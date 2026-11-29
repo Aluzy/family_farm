@@ -236,9 +236,7 @@ def main():
     p = planche()
     p.save(SORTIE)
     print(f'assets/pas_japonais.png : {len(SORTES)} sortes × 64 images de {T} × {T}')
-    for n, (nom, f) in enumerate(SORTES):
-        icone(f, n).save(os.path.join(ASSETS, 'icones', ICONES[nom]))
-    print('assets/icones/' + ', '.join(ICONES.values()))
+    # (les icônes des pas : scripts/icones/hd32.py, en 32 × 32 ; icone() reste pour un aperçu)
     if '--apercu' in sys.argv:
         herbe = Image.open(os.path.join(ASSETS, 'herbe_chemin.png')).convert('RGBA')
         fond = Image.new('RGBA', p.size)
