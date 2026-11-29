@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Les icônes redessinées en 32 × 32 (la planche les garde telles quelles : js/ui/pixel-emoji.js les affiche à la
 taille de l'icône). Chaque dessin est fait de volumes éclairés en haut à gauche (une normale par pixel, une rampe de
-nuances par matière : scripts/carte/nuances.py), les ombres vers le froid et les lumières vers le chaud, un bruit
-fixe ; puis un contour de 2 px, le premier de la teinte de ce qu'il entoure, le second plus sombre.
+nuances par matière : scripts/carte/nuances.py), un bruit fixe. Les règles (tirées d'une planche de référence) :
+  - un contour de 1 px, de la couleur qu'il touche assombrie, plus clair vers la lumière (en haut à gauche), beige
+    autour de la vaisselle ;
+  - des palettes chaudes : les ombres vers le brun, les lumières vers le crème ;
+  - l'assiette vue de haut à 45° (presque ronde, un filet sur le marli), le plat posé dessus en volume ;
+  - des touches de matière (graines, herbes, farine) et des reflets francs ;
+  - une ombre douce au sol, décalée en bas à droite.
 
-Lot 1 : les fruits et les légumes. L'icône de l'objet (son emoji, icones.json) prend le fichier hd_<objet>.png ;
-l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
+Lot 1 : les fruits et les légumes ; lot 2 : les plats. L'icône de l'objet (son emoji, icones.json) prend le fichier
+hd_<objet>.png ; l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
 
     python3 scripts/icones/hd32.py      puis : python3 scripts/icones/build.py
 """
@@ -42,7 +47,7 @@ def lumiere(nx, ny):
 
 
 # Les matières : du plus sombre (froid) au plus clair (chaud).
-ROUGE = rampe('#5a1030', '#9e1c2c', '#d6302a', '#f24c32', '#ff8a5c', '#ffd4a4')
+ROUGE = rampe('#5a1410', '#a01e1c', '#d8302a', '#f24c32', '#ff8a5c', '#ffd4a4')
 ORANGE = rampe('#5a1e10', '#a8420e', '#e2701c', '#f99a3a', '#ffd08a')
 JAUNE = rampe('#5a4210', '#9c7a16', '#d4b028', '#f0d84a', '#fff4a8')
 VERT = rampe('#123020', '#22602e', '#3e9236', '#7cc84c', '#d2f29a')
@@ -69,9 +74,11 @@ class Toile:
     def __init__(self):
         self.im = Image.new('RGBA', (W, W))
         self.px = self.im.load()
+        self.vaisselle = set()   # (les pixels de la vaisselle : leur contour est clair)
 
-    def peindre(self, forme, r, grain=0.03, graine=0, base=0.12, pente=0.86):
-        """forme(x, y) → (nx, ny) dans le volume, ou None : chaque pixel prend sa nuance de la rampe r."""
+    def peindre(self, forme, r, grain=0.03, graine=0, base=0.12, pente=0.86, vaisselle=False):
+        """forme(x, y) → (nx, ny) dans le volume, ou None : chaque pixel prend sa nuance de la rampe r.
+        `vaisselle` : une assiette, un bol… (son contour sera clair)."""
         for y in range(W):
             for x in range(W):
                 n = forme(16 + (x - M + 0.5 - 16) / Z[0], 16 + (y - M + 0.5 - 16) / Z[0])
@@ -79,6 +86,10 @@ class Toile:
                     continue
                 t = base + pente * lumiere(*n) + grain * bruit(x, y, graine)
                 self.px[x, y] = ton(r, t)
+                if vaisselle:
+                    self.vaisselle.add((x, y))
+                else:
+                    self.vaisselle.discard((x, y))
         return self
 
     def point(self, x, y, r, t):
@@ -91,22 +102,40 @@ class Toile:
         return -M <= x < N + M and -M <= y < N + M and self.px[x + M, y + M][3] > 0
 
     def contour(self):
-        """Deux pixels autour : le premier de la teinte qu'il touche (sombre), le second plus sombre encore."""
-        for k, f in ((0, (0.42, 0.34, 0.46)), (1, (0.62, 0.62, 0.66))):
-            px = self.px
-            ajout = {}
-            for y in range(W):
-                for x in range(W):
-                    if px[x, y][3]:
-                        continue
-                    v = [px[i, j] for i, j in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
-                         if 0 <= i < W and 0 <= j < W and px[i, j][3]]
-                    if v:
-                        c = min(v, key=lambda p: sum(p[:3]))
-                        ajout[(x, y)] = (int(c[0] * f[0]), int(c[1] * f[1]), int(c[2] * f[2]), 255)
-            for (x, y), c in ajout.items():
-                px[x, y] = c
+        """Un pixel autour, de la couleur qu'il touche assombrie : moins en haut à gauche (vers la lumière) qu'en bas
+        à droite ; autour de la vaisselle, un beige clair. Puis une ombre douce au sol, décalée en bas à droite."""
+        px = self.px
+        x0, y0, x1, y1 = self.im.getbbox()
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        ajout = {}
+        for y in range(W):
+            for x in range(W):
+                if px[x, y][3]:
+                    continue
+                v = [(i, j) for i, j in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                     if 0 <= i < W and 0 <= j < W and px[i, j][3]]
+                if not v:
+                    continue
+                c = px[min(v, key=lambda q: sum(px[q][:3]))]
+                f = 0.72 if all(q in self.vaisselle for q in v) else 0.52 if (x - cx) + (y - cy) < 0 else 0.32
+                ajout[(x, y)] = (int(c[0] * f), int(c[1] * f * 0.92), int(c[2] * f * 0.85), 255)
+        for (x, y), c in ajout.items():
+            px[x, y] = c
+        self.ombre()
         return self.case()
+
+    def ombre(self):
+        x0, y0, x1, y1 = self.im.getbbox()
+        sol = Image.new('RGBA', (W, W))
+        ps = sol.load()
+        cx, cy, rx, ry = (x0 + x1) / 2 + 2, y1 - 2, (x1 - x0) / 2, 3.2
+        for y in range(W):
+            for x in range(W):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d <= 1:
+                    ps[x, y] = (40, 30, 50, int(70 * (1 - d) + 30))
+        sol.alpha_composite(self.im)
+        self.im, self.px = sol, sol.load()
 
     def case(self):
         """La case de 32 × 32 : le dessin entier (contour compris), centré ; plus grand, il serait coupé : refusé."""
@@ -466,6 +495,347 @@ DESSINS = {
     'salicorne': salicorne, 'riz': riz, 'champignon': champignon, 'myrtille': myrtille, 'baies': baies,
     'chataigne': chataigne, 'mures': mures,
 }
+
+
+# ---------- lot 2 : les plats ----------
+
+BLANC = rampe('#a08460', '#d8c4a0', '#f2e8d4', '#fdf8ee', '#ffffff')   # (la faïence : blanc chaud)
+CROUTE = rampe('#4a2208', '#8a4a14', '#c47a26', '#e8a63c', '#f8d070', '#fff4c4')
+OEUF = rampe('#7a5210', '#c4941e', '#f0c83a', '#ffe470', '#fff8c8')
+CHOCO = rampe('#1a0c06', '#3a1c0c', '#5e3216', '#8a5428', '#c4905a')
+AMBRE = rampe('#4a2006', '#9a4e0e', '#d8861e', '#f4b440', '#ffe49a')
+VERRE = rampe('#3a5a6a', '#7aa2b2', '#b8d8e2', '#e2f2f6', '#ffffff')
+POISSON = rampe('#2a3a4a', '#4e6a7e', '#8aa2b2', '#c4d4dc', '#f2f8fa')
+ROSE = rampe('#7a2a3a', '#c4506a', '#ec8ca0', '#ffc4cc', '#fff0f2')
+VIANDE = rampe('#3a0c0e', '#7a1e1c', '#b8463a', '#e08070', '#fcc4b4')
+POULET = rampe('#4a1e08', '#8c3e12', '#c86a22', '#eca040', '#fcd27a', '#fff0c8')
+FROMAGE = rampe('#6a4a0c', '#b4861c', '#e8bc38', '#ffe070', '#fff6c0')
+
+
+def plat(cx, cy, rx, ry, pente=0.35):
+    """Une surface à plat, vue d'en haut à 45° (un liquide, une garniture) : éclairée presque uniformément."""
+    def f(x, y):
+        nx, ny = (x - cx) / rx, (y - cy) / ry
+        return (nx * pente, -0.45 + ny * 0.25) if nx * nx + ny * ny <= 1 else None
+    return f
+
+
+def coupe(f, y0=None, y1=None):
+    return lambda x, y: f(x, y) if (y0 is None or y >= y0) and (y1 is None or y <= y1) else None
+
+
+def taches(t, r, pts, clair=0.8):
+    for x, y in pts:
+        t.point(x, y, r, clair)
+        t.point(x + 1, y, r, clair - 0.3)
+        t.point(x, y + 1, r, clair - 0.4)
+
+
+def vapeur(t):
+    pass   # (la vapeur : un pixel isolé prend le contour et fait des losanges ; pas de vapeur)
+
+
+def assiette(t, cy=23, rx=15, ry=10.8):
+    """L'assiette, vue de haut à 45° (presque ronde), son marli marqué d'un filet."""
+    t.peindre(plat(16, cy, rx, ry, 0.55), BLANC, base=0.45, pente=0.55, grain=0.01, vaisselle=True)
+    t.peindre(plat(16, cy - 0.5, rx - 3.6, ry - 2.8, 0.2), BLANC, base=0.62, pente=0.38, grain=0.01, vaisselle=True)
+    for k in range(0, 360, 4):
+        a = math.radians(k)
+        t.point(round(16 + (rx - 2.2) * math.cos(a)), round(cy - 0.3 + (ry - 1.8) * math.sin(a)), CREME, 0.6)
+
+
+def bol(t, liseré=BLEU, contenu=None, grain=0.05):
+    """Un bol en faïence (blanc chaud, un liseré de couleur), son contenu à ras bord."""
+    t.peindre(coupe(boule(16, 16, 14.5, 13), y0=15), BLANC, base=0.3, pente=0.7, vaisselle=True)
+    t.peindre(plat(16, 15, 14.5, 7.2, 0.6), BLANC, base=0.6, pente=0.35, vaisselle=True)
+    if contenu:
+        t.peindre(plat(16, 15.3, 12.2, 5.6), contenu, grain=grain, base=0.4, pente=0.6)
+    for x in range(3, 30):
+        y = 22 + round(2.4 * math.sin((x - 3) / 26 * math.pi))
+        t.point(x, y, liseré, 0.55 if x < 16 else 0.4)
+        t.point(x, y + 1, liseré, 0.35)
+
+
+def bocal(t, contenu, couvercle=ROUGE, morceaux=None):
+    def corps(x, y):
+        nx = (x - 16) / 10.5
+        return (nx * 0.9, 0.1) if abs(nx) <= 1 and 10 <= y <= 30 and not (abs(nx) > 0.86 and y > 28.5) else None
+    t.peindre(corps, VERRE, base=0.3, pente=0.6)
+    t.peindre(lambda x, y: (lambda n: n if n and y >= 13 and abs(x - 16) <= 8.6 else None)(corps(x, y)), contenu,
+              grain=0.06, base=0.2, pente=0.75)
+    for x, y in morceaux or []:
+        taches(t, *x) if False else None
+    t.peindre(lambda x, y: ((x - 16) / 11 * 0.8, -0.2) if abs(x - 16) <= 11 and 5 <= y <= 9.5 else None, couvercle,
+              base=0.2, pente=0.8)
+    for x in range(6, 27, 2):
+        t.point(x, 9, couvercle, 0.15)
+    for y in range(14, 28):
+        t.point(9, y, VERRE, 1.0)
+
+
+def tasse(t, r, liquide):
+    t.peindre(coupe(boule(14.5, 19, 11, 11), y0=15), r, base=0.2)
+    t.peindre(plat(14.5, 15, 10.5, 3.2), liquide, base=0.3, pente=0.6)
+    for a in range(0, 360, 12):   # l'anse
+        x, y = 26 + 3.4 * math.cos(math.radians(a)), 21 + 3.6 * math.sin(math.radians(a))
+        if x > 25:
+            t.point(round(x), round(y), r, 0.5 + 0.3 * math.sin(math.radians(a)))
+
+
+def verre(t, liquide, paille=ROUGE):
+    def corps(x, y):
+        w = 7 + (y - 6) * 0.12
+        nx = (x - 16) / w
+        return (nx * 0.9, 0.05) if abs(nx) <= 1 and 6 <= y <= 30 else None
+    t.peindre(corps, VERRE, base=0.4, pente=0.5)
+    t.peindre(lambda x, y: (lambda n: n if n and y >= 11 and abs(x - 16) < 6.4 + (y - 6) * 0.12 else None)(corps(x, y)),
+              liquide, base=0.25, pente=0.7)
+    for k in range(9):
+        t.point(19 + k // 3, 9 - k, paille, 0.6)
+    for y in range(12, 28):
+        t.point(11, y, VERRE, 1.0)
+
+
+def tarte(t, garniture, deco=None):
+    t.peindre(plat(16, 21, 15.5, 10.5, 0.6), CROUTE, base=0.25, pente=0.75, grain=0.05, graine=41)
+    t.peindre(plat(16, 20, 12, 7.6), garniture, base=0.4, pente=0.6, grain=0.06)
+    for k in range(0, 360, 24):   # le bord festonné
+        a = math.radians(k)
+        t.point(round(16 + 14 * math.cos(a)), round(21 + 9.4 * math.sin(a)), CROUTE, 0.95)
+    if deco:
+        deco(t)
+
+
+def pain():
+    t = Toile().peindre(boule(16, 18, 14.5, 10.5), CROUTE, grain=0.04, graine=44, base=0.12, pente=0.88)
+    for k in (-1, 0, 1):   # les grignes
+        for i in range(-4, 5):
+            x, y = 16 + k * 8 + i, 15 + abs(k) - i // 2
+            t.point(x, y, CROUTE, 0.98 if i < 0 else 0.4)
+            t.point(x, y + 1, CROUTE, 0.3)
+    for x, y in ((7, 18), (12, 22), (19, 21), (24, 18), (15, 11), (22, 13)):   # la farine
+        t.point(x, y, CREME, 1.0)
+    return t.contour()
+
+
+def pain_ail():
+    t = Toile().peindre(fuseau(4, 24, 28, 10, 4.6, 4.6), CROUTE, graine=31, base=0.12)
+    for k in range(4):
+        x, y = 8 + k * 5, 21 - k * 3
+        for i in range(3):
+            t.point(x + i, y - i, CROUTE, 0.92)
+    taches(t, VERT, [(10, 17), (17, 13), (22, 11)], 0.7)
+    return t.contour()
+
+
+def pain_epices():
+    def miche(x, y):
+        nx, ny = (x - 16) / 13, (y - 19) / 8
+        return (nx * 0.8, ny * 0.8) if abs(nx) <= 1 and abs(ny) <= 1 else None
+    t = Toile().peindre(miche, CHOCO, graine=32, base=0.35, pente=0.65)
+    t.peindre(plat(16, 12, 13, 2.6), CHOCO, base=0.55, pente=0.4)
+    taches(t, AMBRE, [(9, 12), (15, 11), (21, 12), (12, 18), (19, 20)], 0.9)
+    return t.contour()
+
+
+def omelette(champis=False):
+    t = Toile()
+    assiette(t)
+    t.peindre(coupe(boule(16, 20, 11.5, 8), y1=24), OEUF, base=0.25, pente=0.75, graine=33)
+    reflet(t, OEUF, ((10, 15), (11, 14), (12, 14)))
+    taches(t, VERT, [(12, 17), (19, 19)], 0.6)
+    if champis:
+        taches(t, BRUN, [(10, 20), (16, 16), (21, 20)], 0.6)
+    return t.contour()
+
+
+def soupe(contenu, morceaux, couleur_bol=BLEU, fumee=False):
+    t = Toile()
+    bol(t, couleur_bol, contenu)
+    for r, pts in morceaux:
+        taches(t, r, pts)
+    if fumee:
+        vapeur(t)
+    return t.contour()
+
+
+def gratin():
+    t = Toile()
+    t.peindre(lambda x, y: ((x - 16) / 15 * 0.8, 0.2) if abs(x - 16) <= 15 and 16 <= y <= 27 else None, ROUGE, base=0.2)
+    t.peindre(plat(16, 16, 14, 5), FROMAGE, base=0.35, pente=0.65, grain=0.08, graine=34)
+    taches(t, CROUTE, [(9, 15), (15, 13), (21, 16), (12, 18), (19, 18)], 0.35)
+    return t.contour()
+
+
+def salade():
+    t = Toile()
+    bol(t, BLANC, VERT, grain=0.12)
+    for cx, cy in ((11, 15), (19, 14), (15, 19)):
+        t.peindre(plat(cx, cy, 3.4, 2.4), ROUGE, base=0.5, pente=0.5)
+        t.point(cx, cy, JAUNE, 0.8)
+    return t.contour()
+
+
+def quiche():
+    t = Toile()
+    tarte(t, OEUF, lambda t: taches(t, VERT_SOMBRE, [(10, 20), (15, 18), (20, 21), (13, 23), (19, 23)], 0.55))
+    return t.contour()
+
+
+def tarte_fruits(garniture, fruit):
+    def fruits(t):
+        for cx, cy in ((11, 17), (16, 15), (21, 17), (9, 21), (14, 21), (19, 21), (23, 22), (16, 25), (11, 24),
+                       (21, 25)):
+            t.peindre(boule(cx, cy, 2.8, 2.6), fruit, base=0.2, pente=0.85)
+            t.point(cx - 1, cy - 1, fruit, 1.0)
+    t = Toile()
+    tarte(t, garniture, fruits)
+    return t.contour()
+
+
+def tarte_pommes():
+    t = Toile()
+    def lamelles(t):
+        for k in range(-4, 5):
+            for i in range(-3, 4):
+                t.point(16 + k * 2 + i // 3, 21 + i, AMBRE, 0.85 if i < 0 else 0.55)
+    tarte(t, AMBRE, lamelles)
+    return t.contour()
+
+
+def fromage_frais():
+    t = Toile()
+    t.peindre(plat(16, 25, 14, 5, 0.6), BLEU, base=0.4, pente=0.6)
+    t.peindre(coupe(boule(16, 19, 10, 8), y1=25), BLANC, base=0.35, pente=0.7, grain=0.04, graine=35)
+    for x in range(9, 24, 3):
+        t.point(x, 17 + (x % 2), BLANC, 0.5)
+    return t.contour()
+
+
+def chope():
+    t = Toile()
+    def corps(x, y):
+        nx = (x - 14) / 9
+        return (nx * 0.9, 0.05) if abs(nx) <= 1 and 9 <= y <= 30 else None
+    t.peindre(corps, AMBRE, base=0.25, pente=0.75)
+    t.peindre(coupe(boule(14, 9, 10, 5), y1=11), BLANC, base=0.45, pente=0.6)
+    for a in range(0, 360, 10):
+        x, y = 25 + 3.6 * math.cos(math.radians(a)), 20 + 5 * math.sin(math.radians(a))
+        if x > 24:
+            t.point(round(x), round(y), VERRE, 0.6)
+    for y in range(13, 28, 4):
+        t.point(9, y, AMBRE, 1.0)
+    return t.contour()
+
+
+def creme(r, deco):
+    t = Toile()
+    t.peindre(coupe(boule(16, 18, 12, 10), y0=18), BLANC, base=0.3)
+    t.peindre(plat(16, 18, 11.4, 4), r, base=0.45, pente=0.5)
+    taches(t, *deco)
+    return t.contour()
+
+
+def poisson_grille():
+    t = Toile()
+    assiette(t)
+    t.peindre(fuseau(5, 20, 24, 20, 2.5, 6.4, 0.55), POISSON, base=0.25, graine=36)
+    t.peindre(lambda x, y: (0.3, 0.0) if 24 <= x <= 29 and abs(y - 20) <= (x - 23) * 1.1 else None, POISSON, base=0.3)
+    for x in (10, 14, 18):
+        for i in range(5):
+            t.point(x + i, 17 + i, CHOCO, 0.25)
+    t.point(8, 19, NOIR, 0.05)
+    return t.contour()
+
+
+def raclette():
+    t = Toile()
+    assiette(t)
+    for cx in (11, 20):
+        t.peindre(boule(cx, 22, 4.6, 3.4), PATATE, base=0.25)
+    t.peindre(coupe(boule(16, 17, 9, 6), y1=21), FROMAGE, base=0.4, pente=0.6)
+    for x in (10, 14, 18, 22):
+        for y in range(20, 23 + x % 3):
+            t.point(x, y, FROMAGE, 0.75)
+    return t.contour()
+
+
+def quenelle():
+    t = Toile()
+    assiette(t)
+    t.peindre(plat(16, 23, 12, 4.4, 0.3), ROSE, base=0.2, pente=0.5)
+    for cx in (11, 21):
+        t.peindre(boule(cx, 20, 5.6, 3.6), CREME, base=0.2, pente=0.8)
+    return t.contour()
+
+
+def ragout():
+    return soupe(CHOCO, [(VIANDE, [(10, 16), (17, 15), (21, 18)]), (ORANGE, [(13, 19), (19, 17)]),
+                         (VERT, [(15, 15)])], couleur_bol=CROUTE)
+
+
+def poivrons_farcis():
+    t = Toile()
+    assiette(t)
+    for cx in (11, 21):
+        t.peindre(coupe(boule(cx, 19, 6, 5.4), y0=17), ROUGE, base=0.2)
+        t.peindre(plat(cx, 17, 5.6, 2.2), BRUN, base=0.4, pente=0.6, grain=0.1)
+        tige(t, [(cx, 13), (cx + 1, 16)], VERT, 0.6)
+    return t.contour()
+
+
+def roti_boeuf():
+    t = Toile()
+    t.peindre(lambda x, y: ((x - 16) / 15 * 0.6, 0.2) if abs(x - 16) <= 15 and 22 <= y <= 27 else None, TIGE, base=0.35)
+    t.peindre(coupe(boule(13, 18, 10, 7), y1=23), CROUTE, base=0.12, pente=0.8, graine=37)
+    for x in range(20, 27, 3):   # les tranches
+        t.peindre(lambda xx, yy, x=x: (0.2, 0.1) if abs(xx - x - 1) <= 1.2 and 14 <= yy <= 23 else None, VIANDE, base=0.5)
+    return t.contour()
+
+
+def poulet_roti():
+    t = Toile()
+    assiette(t)
+    t.peindre(coupe(boule(15, 18, 11.5, 9.5), y1=26), POULET, base=0.15, pente=0.85, grain=0.04, graine=40)
+    t.peindre(fuseau(23, 15, 28, 10, 3.2, 2.2), POULET, base=0.2, pente=0.8)   # la cuisse
+    for x, y in ((28, 9), (29, 8)):
+        t.point(x, y, CREME, 0.98)
+    reflet(t, POULET, ((9, 13), (10, 12), (11, 12), (10, 13)))
+    for x, y in ((14, 14), (18, 16), (12, 19), (20, 20), (16, 21)):   # les herbes
+        t.point(x, y, VERT, 0.55)
+    for x, y in ((6, 24), (7, 24), (25, 26), (26, 25)):   # l'ail rôti
+        t.point(x, y, CREME, 0.9)
+    return t.contour()
+
+
+DESSINS.update({
+    'pain': pain, 'omelette': omelette, 'omelette_champignons': lambda: omelette(True),
+    'ratatouille': lambda: soupe(ROUGE, [(VERT_SOMBRE, [(10, 16), (19, 17)]), (VIOLET, [(15, 15)]), (JAUNE, [(13, 19)])],
+                                 couleur_bol=CROUTE, fumee=False),
+    'gratin_patates': gratin,
+    'compote': lambda: soupe(POIRE, [(AMBRE, [(12, 16), (18, 17)])], couleur_bol=BLANC, fumee=False),
+    'jus_fruits': lambda: (lambda t: (verre(t, ROUGE, JAUNE), t.contour())[1])(Toile()),
+    'tarte_pommes': tarte_pommes,
+    'soupe_legumes': lambda: soupe(VERT, [(ORANGE, [(10, 16), (18, 15), (14, 19)]), (VERT_SOMBRE, [(21, 18)])]),
+    'salade_tomates': salade, 'quiche_epinards': quiche, 'fromage_frais': fromage_frais,
+    'riz_au_lait': lambda: soupe(CREME, [(CROUTE, [(11, 16), (17, 15), (20, 18), (14, 19)])], couleur_bol=ROSE,
+                                 fumee=False),
+    'pain_ail': pain_ail, 'tarte_fraises': lambda: tarte_fruits(CREME, ROUGE),
+    'confiture_fraises': lambda: (lambda t: (bocal(t, ROUGE, BLANC), t.contour())[1])(Toile()),
+    'chocolat_chaud': lambda: (lambda t: (tasse(t, ROUGE, BRUN), t.contour())[1])(Toile()),
+    'cafe_boisson': lambda: (lambda t: (tasse(t, BLANC, CHOCO), t.contour())[1])(Toile()),
+    'creme_vanille': lambda: creme(CREME, (CHOCO, [(12, 17), (17, 18), (20, 16)], 0.3)),
+    'biere_artisanale': chope,
+    'bocal_legumes': lambda: (lambda t: (bocal(t, ORANGE, VERT), taches(t, VERT, [(12, 17), (18, 21), (14, 25)]),
+                                         t.contour())[2])(Toile()),
+    'poisson_grille': poisson_grille, 'raclette': raclette,
+    'creme_marrons': lambda: (lambda t: (bocal(t, BRUN, CROUTE), t.contour())[1])(Toile()),
+    'tarte_myrtilles': lambda: tarte_fruits(BLEU, BLEU),
+    'pain_epices': pain_epices,
+    'mayonnaise': lambda: (lambda t: (bocal(t, OEUF, BLANC), t.contour())[1])(Toile()),
+    'quenelle_poisson': quenelle, 'ragout': ragout, 'poivrons_farcis': poivrons_farcis,
+    'roti_boeuf': roti_boeuf, 'poulet_roti_ail': poulet_roti,
+})
 
 
 def icones_des_objets():
