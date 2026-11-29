@@ -140,7 +140,7 @@ function mondesHtml() {
         ${deux}`;
   // (I9f : sur une île, la mise en ligne et les deux îles d'abord, puis ses mondes ; une ferme d'avant, comme avant)
   const listeHtml = mondes === null ? '<p class="muted">Tes mondes en ligne…</p>' : liste || '<p class="muted">Pas encore de monde en ligne.</p>';
-  const temps = enLigne && enLigne.vivante ? '<p class="muted">🕰️ Le temps de ce monde passe quand au moins un joueur y est. Sans personne, il dort.</p>' : '';
+  const temps = enLigne && enLigne.vivante ? '<p class="muted">🕐 Le temps de ce monde passe quand au moins un joueur y est. Sans personne, il dort.</p>' : '';
   return `<div class="stack">
         ${ile ? `${creer}${listeHtml}${temps}` : `${listeHtml}${temps}${creer}`}
       </div>`;

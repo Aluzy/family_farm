@@ -335,7 +335,7 @@ function openAbsenceModal(r) {
     </header>
     <div class="absence-body">
       <p class="absence-ligne"><span aria-hidden="true">📅</span> ${formatDay(state.day)}</p>
-      <p class="absence-ligne"><span aria-hidden="true">🪙</span> <strong class="num">${formatCoins(state.pieces)}</strong> pièces</p>
+      <p class="absence-ligne"><span aria-hidden="true">💰</span> <strong class="num">${formatCoins(state.pieces)}</strong> pièces</p>
       <h3>Biens produits</h3>
       ${biens.length ? `<ul class="absence-biens">${biens.join('')}</ul>` : '<p class="muted">Rien de nouveau.</p>'}
     </div>`, { labelledBy: 'absence-title', focus: '#absence-close', className: 'modal bois item-modal absence-modal' });

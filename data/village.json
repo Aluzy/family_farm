@@ -1517,7 +1517,7 @@
         ]
       },
       "flaneur": {
-        "nom": ["flâneuse", "flâneur"], "icone": "🍃", "oppose": "travailleur", "dit": "à flâner sur un banc ou sur la place",
+        "nom": ["flâneuse", "flâneur"], "icone": "🌿", "oppose": "travailleur", "dit": "à flâner sur un banc ou sur la place",
         "HORAIRE": { "SORTIE": 0.25 },
         "FLANER": [0.2, 0.2],
         "TRAVAIL": { "PAUSE": 1 },
@@ -1545,7 +1545,7 @@
         ]
       },
       "curieux": {
-        "nom": ["curieuse", "curieux"], "icone": "🔍", "oppose": "casanier", "dit": "à regarder partout : le jardin, les bêtes, ce qu'on bâtit",
+        "nom": ["curieuse", "curieux"], "icone": "🔎", "oppose": "casanier", "dit": "à regarder partout : le jardin, les bêtes, ce qu'on bâtit",
         "BUTS": { "voir": 2.2, "port": 3 },
         "POSTE": { "navette": "aime", "cuisine": "boude" },
         "SIGNE": { "buts": ["jardin", "betes", "ouvrage", "port"] },

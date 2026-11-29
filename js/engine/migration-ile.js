@@ -274,7 +274,7 @@ export function lignesRetour(state, o = {}) {
       { icone: '⚓', texte: remplir(T.PORT, { periode: entier(DATA.PORT && DATA.PORT.BAC && DATA.PORT.BAC.PERIODE) || 1 }) },
       { icone: '🧑‍🌾', texte: T.VILLAGEOIS || '' },
       { icone: '💞', texte: amis.length ? remplir(T.AMIS, { amis: liste(amis.length > 6 ? [...amis.slice(0, 5), `${amis.length - 5} autres`] : amis) }) : T.SANS_AMIS || '' },
-      { icone: '🪙', texte: aRendu ? remplir(T.RENDU, { rendu: enTexte({ pieces: entier(rendu.pieces), objets: objet(rendu.objets) ? rendu.objets : {} }) }) : T.SANS_RENDU || '' },
+      { icone: '💰', texte: aRendu ? remplir(T.RENDU, { rendu: enTexte({ pieces: entier(rendu.pieces), objets: objet(rendu.objets) ? rendu.objets : {} }) }) : T.SANS_RENDU || '' },
       { icone: '📈', texte: remplir(T.PRIX, { de: F[0] - 100, a: F[1] - 100, part: entier(DATA.VILLAGE.PART) }) },
     ],
     cadeau: remplir(T.CADEAU, { cadeau: enTexte(r.cadeau || {}) }),
@@ -320,7 +320,7 @@ export function cadeauDuMonde(state, o = {}) {
 function lignesRetourMonde(state, r, o) {
   const T = M().RETOUR || {}, W = M().MONDE || {}, L = lignesRetour(state);
   // (ce qui est propre au monde d'abord : l'horloge, les rôles, la ferme d'avant gardée ; puis les lignes d'I7f)
-  const lignes = [{ icone: '🕰️', texte: W.HORLOGE || '' }];
+  const lignes = [{ icone: '🕐', texte: W.HORLOGE || '' }];
   if (o.proprietaire) {
     lignes.push({ icone: '👥', texte: W.ROLES || '' });
     lignes.push({ icone: '💾', texte: W.SAUVEGARDE || '' });

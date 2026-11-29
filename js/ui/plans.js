@@ -48,7 +48,7 @@ export function carnetPlansHtml() {
       const st = styleInfo(styleDe(x.id)), o = DATA.OBJETS[x.id];
       return x.connu
         ? `<li class="plan connu"><span aria-hidden="true">${o ? o.icone : '📜'}</span> ${escapeHtml(x.nom)}${st ? ` <span class="muted" title="style ${st.nom}">${st.icone}</span>` : ''}${x.de ? ` <span class="muted">· offert par ${escapeHtml(x.de)}</span>` : ''}</li>`
-        : '<li class="plan inconnu"><span aria-hidden="true">❔</span> <span class="muted">à trouver</span></li>';
+        : '<li class="plan inconnu"><span aria-hidden="true">?</span> <span class="muted">à trouver</span></li>';
     }).join('');
     return `<div class="plans-pays"><strong><span aria-hidden="true">${c.icone}</span> ${escapeHtml(c.nom[0].toUpperCase() + c.nom.slice(1))}</strong> <span class="muted num">${n}/${L.length}</span><ul class="plans-liste">${meubles}</ul></div>`;
   }).join('');

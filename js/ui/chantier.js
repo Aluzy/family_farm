@@ -262,12 +262,12 @@ export function buildChipHtml() {
   // l'outil 🧻 (les papiers peints) : à chaque niveau (en bas, à l'étage, au niveau 2) ; allumé, le bouton du
   // motif à poser
   const outilTapis = `<button type="button" class="build-piece build-tapisser${modeTapis ? ' on' : ''}" data-action="build-tapisser" aria-pressed="${modeTapis}" aria-label="Papier peint : touche une pièce close pour tapisser ses murs" title="Papier peint : touche une pièce close pour tapisser ses murs"><span aria-hidden="true">🧻</span></button>`
-    + (modeTapis ? `<button type="button" class="build-piece build-motif" data-action="build-motif" aria-label="Motif : ${nomMotif(motifCourant())}. En changer" title="Motif : ${nomMotif(motifCourant())} (touche pour en changer)"><span class="build-motif-img${motifCourant() === AUCUN ? ' aucun' : ''}" style="--f:${Math.max(0, Object.keys(DATA.PAPIERS_PEINTS || {}).indexOf(motifCourant()))}" aria-hidden="true">${motifCourant() === AUCUN ? '✖' : ''}</span></button>` : '');
+    + (modeTapis ? `<button type="button" class="build-piece build-motif" data-action="build-motif" aria-label="Motif : ${nomMotif(motifCourant())}. En changer" title="Motif : ${nomMotif(motifCourant())} (touche pour en changer)"><span class="build-motif-img${motifCourant() === AUCUN ? ' aucun' : ''}" style="--f:${Math.max(0, Object.keys(DATA.PAPIERS_PEINTS || {}).indexOf(motifCourant()))}" aria-hidden="true">${motifCourant() === AUCUN ? '×' : ''}</span></button>` : '');
   const outilPiece = murEnMain ? `<button type="button" class="build-piece${modePiece ? ' on' : ''}" data-action="build-piece" aria-pressed="${modePiece}" aria-label="Outil pièce : glisser d'un coin à l'autre pour poser tous les murs d'une pièce" title="Outil pièce : glisse d'un coin à l'autre pour poser les murs du pourtour"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="7" y="11.5" width="2.6" height="2.6" fill="#fbd98c"/></svg></button>` : '';
   const choixNiveau = `<div class="build-level"><button type="button" class="build-level-btn" data-action="build-level-menu" aria-haspopup="true" aria-expanded="${niveauListe}" aria-label="Niveau de construction : ${lvl}" title="Niveau de construction (appui long : glisser jusqu'au niveau)">${lvl}</button><div class="build-level-list" role="group" aria-label="Niveaux"${niveauListe ? '' : ' hidden'}><span class="build-level-titre" aria-hidden="true">Niveau</span>${niveaux}</div></div>`;
-  // la pose d'un meuble : ✔️ le pose là où est son aperçu, ❌ sort de ce mode
+  // la pose d'un meuble : ✓ le pose là où est son aperçu, ❌ sort de ce mode
   const m = meubleModele(), ap = m && m.apercu;
-  const pose = m ? `<div class="pose-meuble" role="group" aria-label="Poser le meuble"><span class="pose-meuble-txt">${ap ? (ap.ok ? 'Le poser ici ?' : 'Il ne tient pas ici') : 'Touche une case pour placer le meuble'}</span>${tourneBloc(buildMode) ? `<button type="button" class="pose-meuble-tourne" data-action="meuble-tourner" aria-label="Tourner le meuble : il est ${SENS_NOMS[sensPose]}" title="Tourner le meuble d'un quart de tour (${SENS_NOMS[sensPose]})">↻<span class="pose-meuble-sens" aria-hidden="true">${FLECHES[sensPose]}</span></button>` : ''}${variantesBloc(buildMode).length ? `<button type="button" class="pose-meuble-peint" data-action="meuble-peindre" aria-label="Couleur : ${nomVariante(buildMode, varianteDe(buildMode))}. En changer" title="Couleur : ${nomVariante(buildMode, varianteDe(buildMode))} (touche pour en changer)">🎨</button>` : ''}<button type="button" class="pose-meuble-ok" data-action="meuble-ok"${ap && ap.ok ? '' : ' disabled'} aria-label="Poser le meuble ici" title="Poser le meuble ici">✔️</button><button type="button" class="pose-meuble-non" data-action="meuble-annule" aria-label="Sortir de la pose du meuble" title="Sortir de la pose du meuble">❌</button></div>` : '';
+  const pose = m ? `<div class="pose-meuble" role="group" aria-label="Poser le meuble"><span class="pose-meuble-txt">${ap ? (ap.ok ? 'Le poser ici ?' : 'Il ne tient pas ici') : 'Touche une case pour placer le meuble'}</span>${tourneBloc(buildMode) ? `<button type="button" class="pose-meuble-tourne" data-action="meuble-tourner" aria-label="Tourner le meuble : il est ${SENS_NOMS[sensPose]}" title="Tourner le meuble d'un quart de tour (${SENS_NOMS[sensPose]})">↻<span class="pose-meuble-sens" aria-hidden="true">${FLECHES[sensPose]}</span></button>` : ''}${variantesBloc(buildMode).length ? `<button type="button" class="pose-meuble-peint" data-action="meuble-peindre" aria-label="Couleur : ${nomVariante(buildMode, varianteDe(buildMode))}. En changer" title="Couleur : ${nomVariante(buildMode, varianteDe(buildMode))} (touche pour en changer)">🎨</button>` : ''}<button type="button" class="pose-meuble-ok" data-action="meuble-ok"${ap && ap.ok ? '' : ' disabled'} aria-label="Poser le meuble ici" title="Poser le meuble ici">✓</button><button type="button" class="pose-meuble-non" data-action="meuble-annule" aria-label="Sortir de la pose du meuble" title="Sortir de la pose du meuble">❌</button></div>` : '';
   // les outils (annuler, la gomme, l'outil pièce, le niveau) : une petite fenêtre à part, qu'un
   // appui long rend déplaçable (outilsPos : où on l'a laissée)
   const pos = outilsPos ? ` style="left:${outilsPos.x}px;top:${outilsPos.y}px;right:auto"` : '';
@@ -451,7 +451,7 @@ if (typeof document !== 'undefined') {
 
 // La pose d'un meuble de la maison : un meuble en main (pas un tableau, qui s'accroche à un mur),
 // au sol ou à l'étage, la carte montre un quadrillage ; un appui sur une case y pose son aperçu,
-// calé sur la grille (vert : il tient là ; rouge : non), sans le poser ; ✔️ le pose, ❌ sort de
+// calé sur la grille (vert : il tient là ; rouge : non), sans le poser ; ✓ le pose, ❌ sort de
 // ce mode. poseMeuble : { sorte, case } (l'aperçu), ou null.
 let poseMeuble = null;
 const meubleEnMain = () => {
@@ -559,8 +559,8 @@ const nomMotif = (m) => (m === AUCUN ? 'retirer le papier' : (DATA.PAPIERS_PEINT
 const varianteDe = (sorte) => (variantesBloc(sorte).some((v) => v.id === variantePose[sorte]) ? variantePose[sorte] : null);
 // Le sens du prochain meuble, s'il tourne (sinon 0).
 const sensDe = (sorte) => (tourneBloc(sorte) ? sensPose : 0);
-// Où il regarde : ⬇ de face, ➡ vers la droite, ⬆ de dos, ⬅ vers la gauche.
-const FLECHES = ['⬇', '➡', '⬆', '⬅'];
+// Où il regarde : ↓ de face, → vers la droite, ↑ de dos, ← vers la gauche.
+const FLECHES = ['↓', '→', '↑', '←'];
 const SENS_NOMS = ['de face', 'tourné vers la droite', 'de dos', 'tourné vers la gauche'];
 // Le prochain sens (un quart de tour dans le sens des aiguilles d'une montre : de face, vers la gauche,
 // de dos, vers la droite).
@@ -1024,7 +1024,7 @@ registerActions({
     else notify(raison || `Rien n'a pu être posé.`);
   },
   // La pose d'un meuble : l'aperçu glissé du doigt sur la case `case` (js/farm-stage.js) ;
-  // ✔️ le pose là où est son aperçu ; ❌ sort de ce mode.
+  // ✓ le pose là où est son aperçu ; ❌ sort de ce mode.
   'meuble-place': (target) => {
     if (!meubleEnMain()) return;
     const c = Number(target.dataset.case);

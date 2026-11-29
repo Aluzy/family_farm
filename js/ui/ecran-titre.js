@@ -59,8 +59,8 @@ function htmlChoix(avant, ici) {
 
 function html(partie, confirmer, info = '') {
   const charger = partie
-    ? `<button type="button" class="btn titre-btn titre-charger" data-titre="charger"><span>📂 Charger une partie</span><span class="titre-info">${partie.ligne}</span></button>`
-    : '<button type="button" class="btn titre-btn titre-charger" data-titre="fichier"><span>📂 Charger une partie</span><span class="titre-info">Depuis un fichier de sauvegarde</span></button>';
+    ? `<button type="button" class="btn titre-btn titre-charger" data-titre="charger"><span>🗃️ Charger une partie</span><span class="titre-info">${partie.ligne}</span></button>`
+    : '<button type="button" class="btn titre-btn titre-charger" data-titre="fichier"><span>🗃️ Charger une partie</span><span class="titre-info">Depuis un fichier de sauvegarde</span></button>';
   const boutons = confirmer
     ? `<p class="titre-question">Ta partie en cours sera remplacée par la nouvelle. Commencer quand même ?</p>
        <button type="button" class="btn primary titre-btn" data-titre="nouvelle-oui"><span>🌱 Oui, nouvelle partie</span></button>

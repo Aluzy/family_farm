@@ -189,7 +189,7 @@ function ecranAccueil() {
     case 'nom':
       return ['Et son nom ?', portrait(A) + champ(A.nom, D.NOM_MAX, 'Nom')];
     case 'confirme':
-      return [`OK, donc c'est ${escapeHtml(A.prenom)} ${escapeHtml(A.nom)}, c'est bien ça ?`, `${portrait(A)}<div class="accueil-choix"><button type="button" class="pose-meuble-ok" data-action="accueil-oui" aria-label="Oui, c'est bien ça" title="Oui">✔️</button><button type="button" class="pose-meuble-non" data-action="accueil-non" aria-label="Non, changer" title="Changer">❌</button></div>${retour()}`];
+      return [`OK, donc c'est ${escapeHtml(A.prenom)} ${escapeHtml(A.nom)}, c'est bien ça ?`, `${portrait(A)}<div class="accueil-choix"><button type="button" class="pose-meuble-ok" data-action="accueil-oui" aria-label="Oui, c'est bien ça" title="Oui">✓</button><button type="button" class="pose-meuble-non" data-action="accueil-non" aria-label="Non, changer" title="Changer">❌</button></div>${retour()}`];
     case 'compagnon-perso':
       if (surIle()) return ['Choisis le personnage du compagnon :', grille(A.compagnon.perso) + retour() + fleche(A.compagnon.perso > 0)];
       return ['Qui partage sa vie ? Choisis le personnage du compagnon (il gardera la ferme quand tu partiras explorer) :', grille(A.compagnon.perso) + retour() + fleche(A.compagnon.perso > 0)];
@@ -213,8 +213,8 @@ function ecranAccueil() {
     case 'animal-autre':
       return ['Un autre ?', ouiNon() + retour()];
     default:
-      if (surIle()) return ['Voici ta famille ! Touche ✏️ pour changer quelqu\'un, puis valide.', `${familleChoisie()}<div class="accueil-choix"><button type="button" class="btn primary accueil-valider" data-action="accueil-vers-ile">✔️ Valider</button></div>${retour()}`];
-      return ['Voici ta famille ! Touche ✏️ pour changer quelqu\'un, puis valide.', `${familleChoisie()}<div class="accueil-choix"><button type="button" class="btn primary accueil-valider" data-action="setup-start">✔️ Valider et commencer</button></div>${retour()}`];
+      if (surIle()) return ['Voici ta famille ! Touche ✏️ pour changer quelqu\'un, puis valide.', `${familleChoisie()}<div class="accueil-choix"><button type="button" class="btn primary accueil-valider" data-action="accueil-vers-ile">✓ Valider</button></div>${retour()}`];
+      return ['Voici ta famille ! Touche ✏️ pour changer quelqu\'un, puis valide.', `${familleChoisie()}<div class="accueil-choix"><button type="button" class="btn primary accueil-valider" data-action="setup-start">✓ Valider et commencer</button></div>${retour()}`];
   }
 }
 
@@ -356,7 +356,7 @@ function suiteAccueil() {
   }
 }
 
-// Oui (✔️) ou non (❌) à la question de l'écran en cours.
+// Oui (✓) ou non (❌) à la question de l'écran en cours.
 function reponseAccueil(oui) {
   const A = accueil;
   switch (A.etape) {

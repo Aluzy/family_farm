@@ -23,7 +23,7 @@ const NOMS_ROLE = { entonnoir: 'Entonnoir', reservoir: 'Réservoir', outil: 'Out
 // Une case de la rangée : le dessin du bloc et son nom ; `manque` : un « ? » rouge ; `vide` : la case du bout.
 function caseRangee({ sorte, nom, manque, bout, libre }) {
   if (manque) return `<div class="chaine-case manque"><span class="chaine-vide" aria-hidden="true">?</span><small>${NOMS_ROLE[manque]}</small></div>`;
-  if (bout) return `<div class="chaine-case bout${libre === false ? ' manque' : ''}"><span class="chaine-vide" aria-hidden="true">${libre === false ? '✗' : '⬇'}</span><small>Case libre</small></div>`;
+  if (bout) return `<div class="chaine-case bout${libre === false ? ' manque' : ''}"><span class="chaine-vide" aria-hidden="true">${libre === false ? '✗' : '↓'}</span><small>Case libre</small></div>`;
   return `<div class="chaine-case"><span class="chaine-dessin" aria-hidden="true">${iconeBloc(sorte)}</span><small>${nom || nomBloc(sorte)}</small></div>`;
 }
 const rangeeHtml = (cases, label) => `<div class="chaine-rangee" role="img" aria-label="${label}">${cases.map(caseRangee).join('')}</div>`;
