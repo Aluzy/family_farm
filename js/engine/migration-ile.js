@@ -275,7 +275,7 @@ export function lignesRetour(state, o = {}) {
       { icone: '🧑‍🌾', texte: T.VILLAGEOIS || '' },
       { icone: '💞', texte: amis.length ? remplir(T.AMIS, { amis: liste(amis.length > 6 ? [...amis.slice(0, 5), `${amis.length - 5} autres`] : amis) }) : T.SANS_AMIS || '' },
       { icone: '💰', texte: aRendu ? remplir(T.RENDU, { rendu: enTexte({ pieces: entier(rendu.pieces), objets: objet(rendu.objets) ? rendu.objets : {} }) }) : T.SANS_RENDU || '' },
-      { icone: '📈', texte: remplir(T.PRIX, { de: F[0] - 100, a: F[1] - 100, part: entier(DATA.VILLAGE.PART) }) },
+      { icone: '📊', texte: remplir(T.PRIX, { de: F[0] - 100, a: F[1] - 100, part: entier(DATA.VILLAGE.PART) }) },
     ],
     cadeau: remplir(T.CADEAU, { cadeau: enTexte(r.cadeau || {}) }),
     bouton: T.BOUTON || 'OK',

@@ -46,18 +46,17 @@ export function validFirstName(text) {
 // Emoji d'un portrait : 👩 / 👨 pour un adulte, 👧 / 👦 pour un enfant, suivi de
 // la teinte choisie (rien pour le jaune par défaut). Des valeurs inconnues
 // retombent sur le premier sexe et le jaune.
-export function portraitEmoji(enfant, genre, teint, style = 0) {
+export function portraitEmoji(enfant, genre, teint) {
   const P = DATA.FAMILLE.PROFIL;
   const set = P.PORTRAITS[enfant ? 'enfant' : 'adulte'];
   const base = set[genre] || set[P.GENRES[0]];
-  // version 1.12 : la coiffure (planche d'avatars), jointe par un ZWJ
-  const comp = (P.STYLES[enfant ? 'enfant' : 'adulte'] || [])[style] || '';
-  return base + (P.TEINTS[teint] || '') + (comp ? '\u200D' + comp : '');
+  // (la coiffure ne se voit que sur le personnage dessiné : le portrait en emoji n'en tient pas compte)
+  return base + (P.TEINTS[teint] || '');
 }
 
 // Coiffure d'un membre (0 si elle n'a jamais été choisie).
 export function memberStyle(m) {
-  return m && Number.isInteger(m.style) && m.style >= 0 && m.style < DATA.FAMILLE.PROFIL.STYLES.adulte.length ? m.style : 0;
+  return m && Number.isInteger(m.style) && m.style >= 0 && m.style < DATA.FAMILLE.PROFIL.STYLE_NOMS.adulte.length ? m.style : 0;
 }
 
 // Version 1.17 : l'apparence d'un membre, un des personnages du catalogue : pour un adulte,
@@ -119,7 +118,7 @@ export function memberName(state, id) {
 export function memberPortrait(state, id) {
   const m = findMember(state, id);
   if (!m) return '';
-  return portraitEmoji(m.enfant, m.genre, m.teint, memberStyle(m));
+  return portraitEmoji(m.enfant, m.genre, m.teint);
 }
 
 // Change le profil d'un membre : { prenom, genre, teint, style, perso, apparence }. Un champ absent
@@ -146,7 +145,7 @@ export function setMemberProfile(state, id, profil) {
     next.teint = profil.teint;
   }
   if (profil.style !== undefined) {
-    if (!Number.isInteger(profil.style) || profil.style < 0 || profil.style >= P.STYLES.adulte.length) return fail('Coiffure inconnue.');
+    if (!Number.isInteger(profil.style) || profil.style < 0 || profil.style >= P.STYLE_NOMS.adulte.length) return fail('Coiffure inconnue.');
     next.style = profil.style;
   }
   if (profil.perso !== undefined) {

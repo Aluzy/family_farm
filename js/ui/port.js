@@ -69,7 +69,7 @@ export const PORT_TABS = [
   { id: 'porter', label: 'Porter', icon: '🧺' },
   { id: 'commandes', label: 'Commandes du bac', icon: '📦' },
   { id: 'contrats', label: 'Contrats d\'export', icon: '📜' },
-  { id: 'import', label: 'Import', icon: '🚢' },
+  { id: 'import', label: 'Import', icon: '⛴️' },
   { id: 'niveau', label: 'Le port', icon: '🏗️' },
   { id: 'charrette', label: 'La charrette du village', icon: '🛞' },
 ];
@@ -562,7 +562,7 @@ registerActions({
   },
   'port-importer': (target) => {
     const r = applyResult(executer('port.importer', { article: target.dataset.article, quantite: 1, case: Math.max(0, ouPerso()) }));
-    if (r.ok) { const [nom, icone] = nomArticle(r.article); notify(`🚢 Commandé : ${icone} ${nom} (−${formatCoins(r.cout)} 💰). Il arrive au bac du ${formatDay(r.arrive)}.`, { kind: 'info' }); }
+    if (r.ok) { const [nom, icone] = nomArticle(r.article); notify(`⛴️ Commandé : ${icone} ${nom} (−${formatCoins(r.cout)} 💰). Il arrive au bac du ${formatDay(r.arrive)}.`, { kind: 'info' }); }
   },
   'port-apporter': () => {
     const r = applyResult(executer('port.apporter', { case: Math.max(0, ouPerso()) }));

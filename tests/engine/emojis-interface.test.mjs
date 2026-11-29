@@ -1,8 +1,8 @@
 /* ==========================================================================
    Pas d'emoji à l'écran : chaque emoji des textes du jeu (js/, data/, pages .html, hors commentaires) a son dessin
    dans la planche (assets/icones/, js/ui/icones.generated.js : la plus longue suite connue l'emporte, comme
-   js/ui/pixel-emoji.js). Ceux qui n'en ont pas encore sont dans emojis-a-resorber.json : la liste ne fait que
-   rétrécir. Un emoji neuf se dessine dans scripts/icones/interface.py.
+   js/ui/pixel-emoji.js). Un emoji neuf se dessine dans scripts/icones/interface.py (ou s'écrit en caractère :
+   flèches, coche…).
    Lancer seul : node tests/run-tests.mjs emojis-interface.
    ========================================================================== */
 
@@ -12,7 +12,6 @@ import { ICONES } from '../../js/ui/icones.generated.js';
 import { assert, test } from './aide.mjs';
 
 const RACINE = new URL('../../', import.meta.url);
-const RESORBER = new Set(JSON.parse(readFileSync(new URL('./emojis-a-resorber.json', import.meta.url), 'utf8')).emojis);
 const CLES = Object.keys(ICONES).sort((a, b) => b.length - a.length);
 const SUITE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Emoji_Modifier}|\p{Extended_Pictographic}|⃣)*/gu;
 
@@ -48,12 +47,7 @@ function sansDessin() {
 }
 const MANQUE = sansDessin();
 
-test('chaque emoji des textes du jeu, hors de la liste à résorber, a son dessin', () => {
-  const fautes = [...MANQUE].filter(([e]) => !RESORBER.has(e)).map(([e, l]) => `${e} (${l.slice(0, 3).join(', ')})`);
+test('chaque emoji des textes du jeu a son dessin', () => {
+  const fautes = [...MANQUE].map(([e, l]) => `${e} (${l.slice(0, 3).join(', ')})`);
   assert(!fautes.length, `emojis sans dessin : ${fautes.join(' ; ')}`);
-});
-
-test('la liste à résorber ne garde que des emojis encore sans dessin', () => {
-  const finis = [...RESORBER].filter((e) => !MANQUE.has(e));
-  assert(!finis.length, `à retirer de tests/engine/emojis-a-resorber.json : ${finis.join(' ')}`);
 });
