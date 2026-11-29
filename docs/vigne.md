@@ -29,6 +29,6 @@ Le style **V1** : le cep tordu qui grimpe le long de son tuteur, de grandes feui
 raisin noir ; quatre phases (la bouture, le jeune pied, le feuillage, les grappes). Il est dessiné par
 `scripts/carte/vigne.py` dans la source des cultures (`scripts/carte/sources/cultures.png`, rangée 14, colonnes 0, 2, 4,
 6), puis rangé dans `assets/crops.png` par `scripts/carte/planche_cultures.py`, comme les autres cultures (le milieu de
-sa masse du bas au centre de la tache d'arrosage). Les icônes du raisin et du plant : `scripts/icones/vigne.py`.
+sa masse du bas au centre de la tache d'arrosage). Les icônes du raisin et du plant : `scripts/icones/hd32.py` (32 × 32).
 
 Tests : `tests/engine/vigne.test.mjs`.

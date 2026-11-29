@@ -107,12 +107,7 @@ DESSINS = {
                    '.....wppppw.....', '......wwww......', '................', '................', '................',
                    '................'],
 }
-DEVANT = {
-    'plant_ail_ours': ['....W.W...', '...WWYWW..', '....WWW...', '.....G....', '.gG..G..Gg', '.gGg.G.gGg', '..gGgGgGg.',
-                       '...gGGGg..', '....hGh...', '....hh....'],
-    'plant_salicorne': ['..g....g..', '.gG...gG..', '.G.g..G.g.', '.gGG..GgG.', '..gG.gG...', '..GgGGg...', '...gGG....',
-                        '...GgG....', '....hG....', '....hh....'],
-}
+DEVANT = {}   # (les plants : scripts/icones/hd32.py, en 32 × 32)
 
 
 def grille(lignes):
