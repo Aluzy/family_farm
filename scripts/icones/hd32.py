@@ -15,7 +15,7 @@ La lumière vient d'en haut à gauche, comme sur la carte.
 
 Lot 1 : les fruits et les légumes ; lot 2 : les plats ; lot 3 : les poissons, les viandes, les laitages, les
 ingrédients ; lot 4 : les ressources, les fleurs, le reste ; lot 5 : les graines (le sachet, les graines
-d'arbres, les jeunes arbres). L'icône de l'objet (son emoji, icones.json) prend le fichier
+d'arbres, les jeunes arbres) ; lot 6 : l'équipement et les matériaux d'artisan. L'icône de l'objet (son emoji, icones.json) prend le fichier
 hd_<objet>.png ; l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
 
     python3 scripts/icones/hd32.py      puis : python3 scripts/icones/build.py
@@ -2038,18 +2038,19 @@ def carotte_peinte():
     return t.contour()
 
 
-def pomme_peinte():
+def pomme_peinte(pal=None, reflet_c=None):
+    pal = pal or P_POMME
     def corps(x, y):
         dans = (math.hypot(x - 10.5, y - 14) < 10 or math.hypot(x - 21.5, y - 14) < 10
                 or ((x - 16) / 13.2) ** 2 + ((y - 19) / 11.5) ** 2 < 1)
         if not dans or (abs(x - 16) < 1.6 and y < 7.5):
             return None
         return ((x - 16) / 15.5, (y - 18) / 14)
-    t = Toile().peindre(corps, P_POMME, base=0.14, pente=0.95, taches=0.24, graine=11, pas=5)
-    amas(t, ((8, 10), (8, 11), (7, 12), (7, 13), (8, 12), (9, 10)), P_POMME[6])
-    amas(t, ((8, 10), (8, 11), (7, 12)), hx('#fbb28d')[0])
-    amas(t, ((13, 7), (14, 7), (18, 7), (19, 7), (14, 8), (15, 8), (17, 8), (18, 8), (15, 9), (17, 9)), P_POMME[1])
-    amas(t, ((12, 8), (13, 8), (12, 9)), P_POMME[5])   # (le creux)
+    t = Toile().peindre(corps, pal, base=0.14, pente=0.95, taches=0.24, graine=11, pas=5)
+    amas(t, ((8, 10), (8, 11), (7, 12), (7, 13), (8, 12), (9, 10)), pal[6])
+    amas(t, ((8, 10), (8, 11), (7, 12)), reflet_c or hx('#fbb28d')[0])
+    amas(t, ((13, 7), (14, 7), (18, 7), (19, 7), (14, 8), (15, 8), (17, 8), (18, 8), (15, 9), (17, 9)), pal[1])
+    amas(t, ((12, 8), (13, 8), (12, 9)), pal[5])   # (le creux)
     t.peindre(fuseau(16, 8.5, 18, 1.5, 1.2, 0.9), P_TIGE, base=0.3, graine=12)
     t.peindre(fuseau(18.5, 5, 28, 2, 0.5, 3.0, 0.5), P_FEUILLE, base=0.2, graine=13, pas=2)
     for k in range(8):
@@ -2879,6 +2880,498 @@ DESSINS.update({
     'paille': paille_p, 'bois': rondins_p, 'farine': farine_p, 'epices': epices_p, 'mout_houblon': mout_p,
     'herbes_montagne': herbes_p, 'trilobite': trilobite_p,
     'graine_herbe': graine_de(herbes_p),
+})
+
+
+# ---------- lot 6 : l'équipement et les matériaux d'artisan (de 16 × 16 à 32 × 32, dans le style peint) ----------
+
+P_CASQUE = hx('#6a3a10', '#a36514', '#d19b05', '#f6ab09', '#ffde24', '#fff88f')
+P_CUIR = hx('#1c1018', '#2a212b', '#502a31', '#844939', '#a3723e', '#c88a5e')
+P_TABLIER = hx('#14240c', '#1c2e10', '#36430a', '#3b511a', '#60761e', '#78ac35')
+P_JEAN = hx('#141838', '#1e2a4a', '#27375d', '#375b81', '#6285a7', '#8eacc7')
+P_MANTEAU = hx('#2e0c1e', '#4f142e', '#792020', '#a91e48', '#d15c73')
+P_SAC = hx('#2a1a34', '#3a1838', '#5a2a6a', '#7e3a8e', '#ad62c0', '#d6a2e0')
+P_TENTE = hx('#14240c', '#36430a', '#3b511a', '#60761e', '#78ac35', '#b1d425')
+P_TERRE_CUITE = hx('#4f142e', '#792020', '#a94b19', '#c66f39', '#e7985f', '#fbb28d')
+P_CUIVRE = hx('#4f142e', '#792020', '#a94b19', '#da725c', '#e7985f', '#fbb28d')
+P_OR = hx('#6a3a10', '#a36514', '#d19b05', '#f6ab09', '#ffde24', '#fff88f')
+P_PLATINE = hx('#2a2f3c', '#56555e', '#81889c', '#b8c4d0', '#e2eaf2', '#ffffff')
+P_ROCHE = hx('#1c1820', '#2a212b', '#3e3640', '#5a5366', '#746368', '#9c9186', '#c0b4a8')
+P_FIL = hx('#5e2139', '#911d68', '#c83c90', '#de6fa7', '#f7cacc')
+P_CORDE = hx('#502a31', '#844939', '#a3723e', '#cb9b52', '#e9c86d')
+P_FLAMME = hx('#a36514', '#f6ab09', '#ffde24', '#fff88f', '#ffffff')
+
+
+def casque_lampe():
+    """Un casque de mineur : la bombe jaune et sa nervure, la visière vue de haut, la lampe ronde qui brille."""
+    t = Toile()
+    t.peindre(plat(16, 22, 15, 5.4, 0.5), P_CASQUE, base=0.3, pente=0.6, taches=0.1, graine=140)   # (la visière)
+    t.peindre(lambda x, y: boule(16, 21, 12, 13)(x, y) if y <= 21.5 else None, P_CASQUE, base=0.1, pente=0.95,
+              taches=0.14, graine=141)
+    for y in range(9, 21):   # (la nervure du milieu)
+        t.point(16, y, P_CASQUE, 0.95)
+        t.point(17, y, P_CASQUE, 0.4)
+    t.peindre(boule(16, 15, 4.2, 4), P_FER, base=0.2, pente=0.8, graine=142)   # (la lampe)
+    t.peindre(boule(16, 15, 2.8, 2.6), P_FLAMME, base=0.45, pente=0.6, graine=143, lisere=False)
+    amas(t, ((15, 14), (14, 14)), (255, 255, 255))
+    return t.contour()
+
+
+def chapeau_paille():
+    """Un chapeau de paille vu de trois quarts : le grand bord tressé, la calotte, un ruban rouge."""
+    t = Toile()
+    t.peindre(plat(16, 20, 15.5, 7.4, 0.55), P_PAILLE, base=0.25, pente=0.65, taches=0.2, graine=144, pas=2)
+    for k in range(0, 360, 10):   # (la tresse du bord, en cercles)
+        a = math.radians(k)
+        for rr in (0.6, 0.85):
+            t.point(16 + 15.5 * rr * math.cos(a), 20 + 7.4 * rr * math.sin(a), P_PAILLE, 0.3 + 0.4 * (k % 20 == 0))
+    t.peindre(lambda x, y: boule(16, 18, 8.6, 9)(x, y) if y <= 19 else None, P_PAILLE, base=0.15, pente=0.9,
+              taches=0.2, graine=145, pas=2)
+    for x in range(8, 25):   # (le ruban)
+        y = 16.5 + 1.4 * math.sin((x - 7.4) / 17.2 * math.pi)
+        for k in range(3):
+            if t.plein(x, y + k):
+                t.point(x, y + k, SAUCE, 0.7 - 0.2 * k if x < 16 else 0.45 - 0.15 * k)
+    return t.contour()
+
+
+def bottes():
+    """Une paire de bottes de cuir : la tige, l'ouverture vue d'en haut, le pied, la semelle sombre."""
+    t = Toile()
+    for g, dx in enumerate((8, 0)):   # (la botte de derrière, puis celle de devant)
+        def botte(x, y, dx=dx):
+            x -= dx
+            if 11 <= x <= 19 and 4 <= y <= 25:
+                return ((x - 15) / 4.5 * 0.85, 0.15)
+            if 4 <= x <= 19 and 21 <= y <= 28.5 and not (x < 8 and ((x - 8) / 4) ** 2 + ((y - 25) / 3.6) ** 2 > 1):
+                return ((x - 11) / 8 * 0.5, (y - 23) / 6)
+            return None
+        t.peindre(botte, P_CUIR, base=0.15 - 0.06 * (g == 0), pente=0.9, taches=0.16, graine=146 + g)
+        for x in range(4 + dx, 20 + dx):   # (la semelle)
+            if t.plein(x, 28):
+                t.point(x, 28, P_CUIR, 0.05)
+        t.peindre(plat(15 + dx, 4.4, 4.2, 1.6, 0.2), P_CUIR, base=0.0, pente=0.2, graine=148 + g)   # (l'ouverture)
+        for y in range(7, 22, 5):   # (les plis de la tige)
+            t.point(12 + dx, y, P_CUIR, 0.9)
+            t.point(13 + dx, y, P_CUIR, 0.6)
+    return t.contour()
+
+
+def gants_travail():
+    """Une paire de gants de travail en cuir clair : les doigts, le pouce, le poignet en tissu."""
+    t = Toile()
+    for g, (cx, cy, sg) in enumerate(((20, 15, 1), (12, 18, -1))):
+        def main_(x, y, cx=cx, cy=cy):
+            return boule(cx, cy + 3, 5.4, 5.6)(x, y)
+        for k in range(4):   # (les doigts)
+            fx = cx - 4 + k * 2.6
+            t.peindre(fuseau(fx, cy + 1, fx + sg * 0.3, cy - 8 + abs(k - 1.5) * 1.2, 1.4, 1.2), P_CORDE, base=0.18,
+                      pente=0.85, taches=0.1, graine=150 + g * 5 + k)
+        t.peindre(fuseau(cx - 5 * sg, cy + 4, cx - 9 * sg, cy - 1, 1.7, 1.4), P_CORDE, base=0.2, pente=0.85,
+                  graine=158 + g)   # (le pouce)
+        t.peindre(main_, P_CORDE, base=0.15, pente=0.9, taches=0.14, graine=160 + g)
+        t.peindre(lambda x, y, cx=cx, cy=cy: ((x - cx) / 5.5 * 0.8, 0.2) if abs(x - cx) <= 5.4 and cy + 8 <= y <= cy + 12
+                  else None, P_TABLIER, base=0.25, pente=0.75, graine=162 + g)   # (le poignet)
+    return t.contour()
+
+
+def tablier():
+    """Un tablier de jardinier : la bavette, la grande poche, le cordon du cou, les liens de la taille."""
+    t = Toile()
+    for k in range(0, 181, 8):   # (le cordon du cou)
+        a = math.radians(k)
+        t.point(16 + 5.5 * math.cos(a), 6 - 4 * math.sin(a), P_CUIR, 0.6)
+    def forme(x, y):
+        if 10.5 <= x <= 21.5 and 6 <= y <= 13:
+            return ((x - 16) / 6 * 0.6, 0.0)
+        w = 8 + (y - 13) * 0.35
+        if 13 < y <= 29 and abs(x - 16) <= w and not (y > 26 and abs(x - 16) > w - (y - 26) * 1.4):
+            return ((x - 16) / w * 0.8, 0.15)
+        return None
+    t.peindre(forme, P_TABLIER, base=0.15, pente=0.9, taches=0.16, graine=164)
+    for sg in (-1, 1):   # (les liens)
+        t.peindre(fuseau(16 + sg * 8, 13.5, 16 + sg * 13, 18, 1.0, 0.8), P_TABLIER, base=0.3, graine=166 + sg)
+    t.peindre(lambda x, y: (0.0, 0.2) if 10 <= x <= 22 and 18 <= y <= 24 else None, P_TABLIER, base=0.3, pente=0.6,
+              graine=168)   # (la poche)
+    for x in range(10, 23, 2):   # (la couture de la poche)
+        t.point(x, 18, P_LAIT, 0.7)
+    tige(t, [(13, 17), (14, 14)], P_CUIR, 0.5)   # (un outil dans la poche)
+    return t.contour()
+
+
+def salopette():
+    """Une salopette en jean : la bavette et sa poche, les bretelles à boutons dorés, les deux jambes."""
+    t = Toile()
+    def forme(x, y):
+        if 10 <= x <= 22 and 7 <= y <= 15:
+            return ((x - 16) / 6 * 0.6, 0.0)
+        if 15 < y <= 30 and 6.5 <= x <= 25.5 and not (y > 20 and 14.8 < x < 17.2):
+            return ((x - 16) / 10 * 0.8, 0.1)
+        return None
+    for sg in (-1, 1):   # (les bretelles)
+        t.peindre(fuseau(16 + sg * 5, 8, 16 + sg * 7.5, 1.5, 1.2, 1.2), P_JEAN, base=0.3, graine=170 + sg)
+    t.peindre(forme, P_JEAN, base=0.15, pente=0.9, taches=0.18, graine=172)
+    t.peindre(lambda x, y: (0.0, 0.2) if 12 <= x <= 20 and 9 <= y <= 13 else None, P_JEAN, base=0.4, pente=0.6,
+              graine=173)   # (la poche)
+    for x, y in ((11, 8), (21, 8)):   # (les boutons)
+        t.peindre(boule(x, y, 1.4, 1.4), P_OR, base=0.35, pente=0.8, graine=174, lisere=False)
+    for y in range(17, 30):   # (les coutures)
+        t.point(9, y, P_CASQUE, 0.4)
+        t.point(23, y, P_CASQUE, 0.3)
+    return t.contour()
+
+
+def manteau_chaud():
+    """Un manteau de laine rouge : le col de fourrure crème, les manches, la boutonnière."""
+    t = Toile()
+    for sg in (-1, 1):   # (les manches)
+        t.peindre(fuseau(16 + sg * 8, 10, 16 + sg * 12.5, 26, 3.6, 3.0), P_MANTEAU, base=0.1, pente=0.85,
+                  taches=0.15, graine=176 + sg)
+    t.peindre(lambda x, y: ((x - 16) / 9 * 0.8, 0.1) if abs(x - 16) <= 8.5 + (y - 8) * 0.08 and 8 <= y <= 29.5
+              else None, P_MANTEAU, base=0.15, pente=0.9, taches=0.18, graine=178)
+    for y in range(11, 29):   # (le bord du devant)
+        t.point(16, y, P_MANTEAU, 0.05)
+    for y in (14, 19, 24):   # (les boutons)
+        t.peindre(boule(18, y, 1.3, 1.3), P_CUIR, base=0.3, pente=0.8, graine=179, lisere=False)
+    t.peindre(lambda x, y: boule(16, 9, 9.5, 4.4)(x, y) if not (abs(x - 16) < 3.2 and y > 8) else None, P_LAIT,
+              base=0.3, pente=0.7, taches=0.3, graine=180, pas=1.5)   # (le col de fourrure)
+    return t.contour()
+
+
+def tente():
+    """Une tente canadienne vue de trois quarts : le pan de devant et son ouverture sombre, le toit en pente."""
+    t = Toile()
+    def toit(x, y):   # (le flanc droit, qui fuit vers le fond)
+        if 16 <= x <= 30 and y <= 28 - (x - 16) * 0.35 and y >= 5 + (x - 16) * 0.55 + (x - 16 > 0) * 0:
+            return (0.6, -0.4)
+        return None
+    def devant(x, y):
+        if 5 <= y <= 28 and abs(x - 16) <= (y - 5) * 0.52:
+            return (-0.2, 0.2)
+        return None
+    t.peindre(toit, P_TENTE, base=0.05, pente=0.95, taches=0.16, graine=181)
+    t.peindre(devant, P_TENTE, base=0.2, pente=0.85, taches=0.16, graine=182)
+    t.peindre(lambda x, y: (0.0, 0.0) if 14 <= y <= 28 and abs(x - 16) <= (y - 14) * 0.38 else None, P_ECORCE,
+              base=0.0, pente=0.2, graine=183)   # (l'ouverture)
+    for y in range(5, 29):   # (l'arête et le mât)
+        t.point(16, y, P_TENTE, 1.0 if y < 14 else 0.6)
+    for x, y in ((3, 28), (29, 26)):   # (les piquets)
+        t.point(x, y, P_CUIR, 0.6)
+        t.point(x, y - 1, P_CUIR, 0.8)
+    return t.contour()
+
+
+def lanterne_tempete():
+    """Une lampe tempête : la poignée en anneau, le chapeau de métal, le globe de verre et sa flamme, le réservoir."""
+    t = Toile()
+    for k in range(0, 181, 6):   # (la poignée)
+        a = math.radians(k)
+        t.point(16 + 6.5 * math.cos(a), 6 - 4.5 * math.sin(a), P_FER, 0.75 if k > 90 else 0.45)
+    t.peindre(plat(16, 6.8, 6.5, 2.2, 0.5), P_FER, base=0.3, pente=0.7, graine=184)   # (le chapeau)
+    t.peindre(lambda x, y: ((x - 16) / 7 * 0.8, 0.3) if abs(x - 16) <= 6.5 - (y - 7) * 0.5 and 7 <= y <= 10
+              else None, P_FER, base=0.25, pente=0.75, graine=185)
+    t.peindre(lambda x, y: boule(16, 17.5, 7.2, 7.8)(x, y) if 10 <= y <= 24 else None, P_FLAMME, base=0.1,
+              pente=0.8, taches=0.1, graine=186)   # (le globe éclairé)
+    t.peindre(goutte(16, 19, 2.2, 5.5), P_FLAMME, base=0.75, pente=0.3, graine=187, lisere=False)   # (la flamme)
+    for x in (10.5, 21.5):   # (les montants)
+        for y in range(10, 25):
+            t.point(x, y, P_FER, 0.4)
+    t.peindre(lambda x, y: ((x - 16) / 9 * 0.8, 0.3) if abs(x - 16) <= 8.5 and 24 <= y <= 29 else None, SAUCE,
+              base=0.12, pente=0.85, taches=0.1, graine=188)   # (le réservoir)
+    t.peindre(plat(16, 24, 8.5, 2.4, 0.5), SAUCE, base=0.45, pente=0.5, graine=189)
+    return t.contour()
+
+
+def sac(pal, petit):
+    """Un sac de toile : la panse, le rabat et sa boucle, la bandoulière ; le petit sac laisse dépasser des herbes."""
+    def d():
+        t = Toile()
+        h = 0.8 if petit else 1.0
+        for k in range(0, 181, 6):   # (la bandoulière / les anses)
+            a = math.radians(k)
+            t.point(16 + 9 * math.cos(a), 11 - 8 * h * math.sin(a), P_CUIR, 0.55 if k > 90 else 0.35)
+        if petit:
+            for k, (bx, by) in enumerate(((10, 4), (14, 2), (19, 3.5))):   # (des herbes qui dépassent)
+                t.peindre(fuseau(14 + k * 2, 12, bx, by, 1.4, 0.8), P_VERT, base=0.25, pente=0.8, graine=190 + k)
+        def panse(x, y):
+            if not rond_bas(x, y, 4, 28, 11, 29.5, 6):
+                return None
+            return ((x - 16) / 12 * 0.85, max(0.0, (y - 23) / 7) * 0.5)
+        t.peindre(panse, pal, base=0.15, pente=0.9, taches=0.16, graine=194)
+        t.peindre(lambda x, y: ((x - 16) / 12 * 0.6, -0.2) if rond_bas(x, y, 4.5, 27.5, 10.5, 19.5, 4) else None,
+                  pal, base=0.35, pente=0.7, taches=0.12, graine=195)   # (le rabat)
+        for x in range(6, 27, 2):   # (la couture du rabat)
+            t.point(x, 12, pal, 0.85)
+        t.peindre(lambda x, y: (0.0, 0.0) if 14 <= x <= 18 and 17 <= y <= 21 else None, P_OR, base=0.35,
+                  pente=0.6, graine=196)   # (la boucle)
+        t.point(16, 19, P_OR, 0.05)
+        return t.contour()
+    return d
+
+
+def fibre():
+    """Une botte de fibres végétales : de longs brins verts, nouée au milieu d'un lien de raphia."""
+    t = Toile()
+    for k in range(9):
+        x0 = 9 + k * 1.8
+        ecart = (k - 4) * 0.9
+        t.peindre(fuseau(x0 + ecart * 0.5, 16, x0 + ecart, 2.5 + abs(k - 4) * 0.6, 1.2, 0.6), P_VERT,
+                  base=0.15 + 0.08 * (k % 3), pente=0.8, taches=0.1, graine=200 + k, lisere=k % 2 == 0)
+        t.peindre(fuseau(x0 + ecart * 0.5, 16, x0 + ecart * 1.3, 29.5 - abs(k - 4) * 0.4, 1.2, 0.7), P_VERT,
+                  base=0.1 + 0.08 * (k % 3), pente=0.8, taches=0.1, graine=210 + k, lisere=k % 2 == 0)
+    t.peindre(lambda x, y: ((x - 16) / 9 * 0.8, 0.2) if abs(x - 16) <= 8.5 and 14 <= y <= 18 else None, P_PAILLE,
+              base=0.25, pente=0.75, graine=220)   # (le lien)
+    return t.contour()
+
+
+def planche():
+    """Une planche de bois en diagonale, vue de haut à 45° : le dessus veiné, la tranche, le bout scié."""
+    t = Toile()
+    ax, ay, bx, by = 4, 26, 26, 4
+    lg = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / lg, (by - ay) / lg
+    def dessus(x, y):
+        s_ = ((x - ax) * ux + (y - ay) * uy) / lg
+        d = (x - ax) * -uy + (y - ay) * ux
+        return (-0.2, -0.6) if 0 <= s_ <= 1 and -4.2 <= d <= 0.5 else None
+    def tranche(x, y):
+        s_ = ((x - ax) * ux + (y - ay) * uy) / lg
+        d = (x - ax) * -uy + (y - ay) * ux
+        return (0.3, 0.6) if 0 <= s_ <= 1 and 0.5 < d <= 3.2 else None
+    t.peindre(tranche, P_ECORCE, base=0.25, pente=0.7, taches=0.12, graine=221)
+    t.peindre(dessus, P_BOIS_FIN, base=0.2, pente=0.8, taches=0.2, graine=222, pas=3)
+    for k, off in enumerate((-3.2, -1.8, -0.6)):   # (les veines)
+        for s_ in range(2, int(lg) - 1):
+            if (s_ + k * 3) % 9 < 6:
+                t.point(ax + ux * s_ - uy * off, ay + uy * s_ + ux * off, P_BOIS_FIN, 0.15)
+    t.peindre(boule(ax + ux * 14 - uy * -1.8, ay + uy * 14 + ux * -1.8, 1.4, 1.0), P_ECORCE, base=0.3, pente=0.6,
+              graine=223, lisere=False)   # (un nœud)
+    return t.contour()
+
+
+def cruche():
+    """Une cruche de terre cuite : la panse ronde, le col, le bec, l'anse, un liseré bleu, l'eau vue d'en haut."""
+    t = Toile()
+    for k in range(-70, 100, 6):   # (l'anse)
+        a = math.radians(k)
+        for e in (0, 0.9):
+            t.point(23 + (4.4 - e) * math.cos(a), 14 + (5.5 - e) * math.sin(a), P_TERRE_CUITE, 0.5 - 0.15 * e)
+    t.peindre(boule(15, 21, 11, 9.5), P_TERRE_CUITE, base=0.1, pente=0.95, taches=0.16, graine=224)
+    t.peindre(fuseau(15, 13, 15, 5.5, 5.4, 4.2), P_TERRE_CUITE, base=0.2, pente=0.85, taches=0.12, graine=225)
+    t.peindre(fuseau(10.5, 6.5, 7.5, 4.5, 1.6, 1.2), P_TERRE_CUITE, base=0.3, pente=0.7, graine=226)   # (le bec)
+    t.peindre(plat(15, 5.5, 4.6, 1.7, 0.4), P_TERRE_CUITE, base=0.55, pente=0.4, graine=227)
+    t.peindre(plat(15, 5.6, 3.2, 1.1, 0.2), FILET, base=0.5, pente=0.4, graine=228, lisere=False)   # (l'eau)
+    for x in range(5, 26):   # (le liseré peint)
+        y = 18 + 2 * math.sin((x - 4) / 22 * math.pi)
+        if t.plein(x, y):
+            t.point(x, y, FILET, 0.8 if x < 15 else 0.4)
+    amas(t, ((8, 16), (8, 17), (9, 15)), P_TERRE_CUITE[5])
+    return t.contour()
+
+
+def conserve():
+    """Une boîte de conserve : le cylindre, le couvercle vu de haut et son anneau, l'étiquette rayée."""
+    t = Toile()
+    t.peindre(lambda x, y: ((x - 16) / 10 * 0.9, 0.1) if abs(x - 16) <= 9.8 and 7 <= y <= 27 + 2.6 *
+              math.sqrt(max(0.0, 1 - ((x - 16) / 9.8) ** 2)) else None, P_PLATINE, base=0.15, pente=0.85,
+              graine=229)
+    t.peindre(lambda x, y: ((x - 16) / 10 * 0.9, 0.1) if abs(x - 16) <= 9.8 and 11 <= y <= 24 + 2.6 *
+              math.sqrt(max(0.0, 1 - ((x - 16) / 9.8) ** 2)) else None, SAUCE, base=0.15, pente=0.85, taches=0.1,
+              graine=230)   # (l'étiquette)
+    for y0 in (14.5, 19):   # (les bandes claires de l'étiquette, en courbe)
+        for x in range(6, 27):
+            y = y0 + 2.6 * math.sqrt(max(0.0, 1 - ((x - 16) / 9.8) ** 2))
+            for k in range(2):
+                if t.plein(x, y + k):
+                    t.point(x, y + k, P_LAIT, 0.85 if x < 16 else 0.55)
+    t.peindre(plat(16, 7, 9.8, 2.8, 0.5), P_PLATINE, base=0.5, pente=0.45, graine=231)   # (le couvercle)
+    for k in range(0, 360, 12):   # (son anneau)
+        a = math.radians(k)
+        t.point(16 + 7 * math.cos(a), 7 + 1.9 * math.sin(a), P_PLATINE, 0.25)
+    return t.contour()
+
+
+def clous():
+    """Quatre clous de fer : la tête ronde vue de haut, la tige qui s'effile, un reflet."""
+    t = Toile()
+    for g, (hx_, hy, bx, by) in enumerate(((7, 7, 20, 26), (14, 4, 26, 21), (5, 15, 15, 30), (21, 6, 29, 14))):
+        t.peindre(fuseau(hx_, hy, bx, by, 1.4, 0.4, 1.0), P_FER, base=0.25, pente=0.8, graine=232 + g)
+        t.peindre(boule(hx_, hy, 2.6, 2.0), P_FER, base=0.3, pente=0.8, graine=236 + g)
+        t.point(hx_ - 1, hy - 1, P_FER, 1.0)
+    return t.contour()
+
+
+def charniere():
+    """Une charnière de fer : deux ailes percées de trous de vis, le nœud roulé au milieu."""
+    t = Toile()
+    for g, sg in enumerate((-1, 1)):
+        t.peindre(lambda x, y, sg=sg: ((x - 16) / 13 * 0.4, 0.1) if 0.8 <= (x - 16) * sg <= 12.5 and 9 <= y <= 25
+                  else None, P_FER, base=0.25 + 0.1 * g, pente=0.75, taches=0.08, graine=240 + g)
+        for y in (12, 22):
+            cx = 16 + sg * 7.5
+            t.peindre(boule(cx, y, 1.6, 1.6), P_FER, base=0.0, pente=0.3, graine=242 + g, lisere=False)
+            t.point(cx - 0.5, y - 0.5, P_FER, 0.0)
+    t.peindre(lambda x, y: ((x - 16) / 2 * 0.9, 0.0) if abs(x - 16) <= 1.8 and 7 <= y <= 27 else None, P_FER,
+              base=0.2, pente=0.85, graine=244)
+    for y in (13, 21):
+        t.point(15, y, P_FER, 0.05)
+    return t.contour()
+
+
+def lame():
+    """Une lame d'acier en diagonale : le fil biseauté et brillant, le dos plus sombre, la soie."""
+    t = Toile()
+    t.peindre(fuseau(5, 27, 10, 22, 1.6, 1.6), P_CUIR, base=0.25, pente=0.8, graine=245)   # (la soie)
+    ax, ay, bx, by = 9, 23, 29, 3
+    def lame_(x, y):
+        lg = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / lg, (by - ay) / lg
+        s_ = ((x - ax) * ux + (y - ay) * uy) / lg
+        d = (x - ax) * -uy + (y - ay) * ux
+        w = 3.0 * (1 - max(0.0, s_ - 0.75) * 4) if s_ > 0.75 else 3.0
+        if not 0 <= s_ <= 1 or not -w * 0.4 <= d <= w:
+            return None
+        return (-0.4, -0.5) if d > w * 0.35 else (0.3, 0.4)
+    t.peindre(lame_, P_PLATINE, base=0.15, pente=0.85, graine=246)
+    for k in range(3, 24, 2):   # (l'éclat sur le fil)
+        t.point(ax + k * 0.71 + 1.2, ay - k * 0.71 + 1.2, P_PLATINE, 1.0)
+    return t.contour()
+
+
+def fil():
+    """Une pelote de laine rose : les tours de fil qui se croisent, un bout qui pend."""
+    t = Toile()
+    t.peindre(boule(15, 15, 11, 10.5), P_FIL, base=0.12, pente=0.95, taches=0.1, graine=247)
+    for k, ang in enumerate((-30, 20, 70, 110)):   # (les tours de fil)
+        a = math.radians(ang)
+        for i in range(-10, 11):
+            for off in (-4, 0, 4):
+                x = 15 + i * math.cos(a) - off * math.sin(a)
+                y = 15 + i * math.sin(a) * 0.95 + off * math.cos(a)
+                if t.plein(x, y) and (i + k) % 3:
+                    t.point(x, y, P_FIL, 0.85 if (x - 15) + (y - 15) < 0 else 0.3)
+    tige(t, [(22, 22), (25, 27), (29, 28), (30, 25)], P_FIL, 0.6)
+    return t.contour()
+
+
+def tissu():
+    """Un rouleau de tissu bleu couché, vu de trois quarts : le rouleau, sa tranche en spirale à gauche, un pan
+    déroulé qui retombe devant en plis."""
+    t = Toile()
+    t.peindre(fuseau(9, 13, 27, 13, 6.4, 6.4), P_JEAN, base=0.12, pente=0.92, taches=0.14, graine=249)
+    t.peindre(lambda x, y: (0.0, 0.1 + 0.25 * math.sin(x * 0.9)) if 10 <= x <= 26 and 15 <= y <= 28.5 - (x - 10) * 0.08
+              else None, P_JEAN, base=0.35, pente=0.5, taches=0.1, graine=248)   # (le pan qui retombe, en plis)
+    for x in range(11, 26, 3):   # (les plis)
+        for y in range(17, 28):
+            if t.plein(x, y):
+                t.point(x, y, P_JEAN, 0.2)
+    t.peindre(boule(9, 13, 4.0, 6.4), P_JEAN, base=0.4, pente=0.55, graine=250)   # (la tranche)
+    for k in range(0, 900, 18):   # (la spirale)
+        a = math.radians(k)
+        r = 0.8 + k / 900 * 4.6
+        t.point(9 + r * 0.6 * math.cos(a), 13 + r * math.sin(a), P_JEAN, 0.2)
+    t.peindre(boule(9, 13, 1.0, 1.4), P_BOIS_FIN, base=0.4, pente=0.6, graine=251, lisere=False)   # (le mandrin)
+    return t.contour()
+
+
+def corde():
+    """Une corde lovée vue de haut à 45° : des tours qui s'empilent, torsadés, un bout qui s'échappe."""
+    t = Toile()
+    for k in range(4):   # (du tour du bas, plus large, au tour du haut)
+        rx, ry, cy = 13 - k * 0.8, 7.5 - k * 0.4, 21 - k * 3
+        for a_ in range(0, 360, 4):
+            a = math.radians(a_)
+            x, y = 16 + rx * math.cos(a), cy + ry * math.sin(a)
+            devant = math.sin(a) > -0.2
+            t.peindre(boule(x, y, 1.8, 1.8), P_CORDE, base=0.25 if devant else 0.05, pente=0.8, taches=0.0,
+                      graine=252 + k, lisere=False)
+        for a_ in range(0, 360, 16):   # (la torsade)
+            a = math.radians(a_)
+            t.point(16 + rx * math.cos(a), cy + ry * math.sin(a) + 0.8, P_CORDE, 0.1)
+    t.peindre(fuseau(27, 14, 30, 4, 1.7, 1.4), P_CORDE, base=0.3, pente=0.8, graine=256)
+    return t.contour()
+
+
+def colorant(pal):
+    """Une coupelle de bois pleine de pigment en poudre, en dôme, sa couleur vive."""
+    def d():
+        t = Toile()
+        t.peindre(lambda x, y: ((x - 16) / 13 * 0.9, 0.2) if abs(x - 16) <= 13 - (y - 16) * 0.5 and 16 <= y <= 27
+                  + 1.6 * math.sqrt(max(0.0, 1 - ((x - 16) / 8) ** 2)) else None, P_CUIR, base=0.2, pente=0.8,
+                  taches=0.12, graine=257)
+        t.peindre(plat(16, 16, 13, 4.2, 0.5), P_BOIS_FIN, base=0.3, pente=0.6, graine=258)   # (le bord)
+        t.peindre(lambda x, y: boule(16, 16.5, 11, 8.5)(x, y) if y <= 17.5 else None, pal, base=0.15, pente=0.9,
+                  taches=0.25, graine=259, pas=2)   # (le pigment, en dôme)
+        for x, y in ((10, 12), (13, 10), (19, 11), (22, 14)):   # (des grains plus clairs)
+            t.point(x, y, pal, 1.0)
+        return t.contour()
+    return d
+
+
+def engrais():
+    """Un tas d'engrais : la terre brune et grumeleuse, des éclats violets (sa magie de fertilité)."""
+    t = Toile()
+    t.peindre(lambda x, y: boule(16, 27, 14, 20)(x, y) if y <= 28.5 else None, P_ECORCE, base=0.15, pente=0.9,
+              taches=0.3, graine=260, pas=2)
+    for x, y in ((9, 20), (14, 15), (20, 19), (17, 24), (11, 25), (23, 25)):   # (des mottes)
+        t.peindre(boule(x, y, 1.6, 1.4), P_ECORCE, base=0.35, pente=0.7, graine=261 + x, lisere=False)
+    for x, y in ((5, 9), (25, 6), (28, 15), (19, 4)):   # (les éclats)
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            t.couleur(x + dx, y + dy, P_SAC[4] if dx or dy else (255, 255, 255))
+    return t.contour()
+
+
+def minerai(eclats):
+    """Un bloc de roche, ses facettes, et des éclats du métal qui affleurent."""
+    def d():
+        t = Toile().peindre(boule(16, 18, 14, 11, lobes=5, prof=0.12, rot=0.5), P_ROCHE, base=0.12, pente=0.95,
+                            taches=0.2, graine=270)
+        for i in range(7):   # (une arête)
+            t.point(9 + i, 12 + i // 2, P_ROCHE, 0.95)
+            t.point(9 + i, 13 + i // 2, P_ROCHE, 0.2)
+        for g, (x, y) in enumerate(((10, 18), (17, 14), (22, 20), (14, 23), (20, 11), (8, 14))):
+            t.peindre(boule(x, y, 1.9, 1.5), eclats, base=0.2, pente=0.8, graine=271 + g, lisere=False)
+            t.point(x - 0.6, y - 0.6, eclats, 1.0)
+        return t.contour()
+    return d
+
+
+def lingot(pal):
+    """Un lingot vu de haut à 45° : le dessus clair et son reflet, la face avant, le flanc droit dans l'ombre."""
+    def d():
+        t = Toile()
+        def face(x, y):
+            if 4 <= x <= 24 and 18 <= y <= 26 and x >= 4 + (y - 18) * 0 and not (x < 4 + (26 - y) * 0):
+                return (0.0, 0.4)
+            if 13 <= y < 18 and 6 + (18 - y) * 0.6 <= x <= 24 + (18 - y) * 0.9 - (18 - y) * 0.3:
+                return (-0.3, -0.8)
+            if 24 < x <= 28.5 and 13 + (x - 24) * 0 <= y <= 26 - (x - 24) * 1.2 and y >= 18 - (x - 24) * 1.1:
+                return (0.85, 0.1)
+            return None
+        t.peindre(face, pal, base=0.08, pente=1.0, taches=0.1, graine=280)
+        for x in range(9, 21):   # (le reflet du dessus)
+            t.point(x, 15, pal, 1.0)
+        for y in range(19, 25):
+            t.point(6, y, pal, 0.85)
+        return t.contour()
+    return d
+
+
+DESSINS.update({
+    'casque_lampe': casque_lampe, 'chapeau_paille': chapeau_paille, 'bottes': bottes,
+    'gants_travail': gants_travail, 'tablier': tablier, 'salopette': salopette, 'manteau_chaud': manteau_chaud,
+    'tente': tente, 'lanterne_tempete': lanterne_tempete, 'sac_petit': sac(P_TOILE, True),
+    'sac_grand': sac(P_SAC, False), 'fibre': fibre, 'planche': planche, 'cruche': cruche, 'conserve': conserve,
+    'clous': clous, 'charniere': charniere, 'lame': lame, 'fil': fil, 'tissu': tissu, 'corde': corde,
+    'colorant_rouge': colorant(P_PIMENT), 'colorant_orange': colorant(P_ORANGE), 'colorant_jaune': colorant(P_OR),
+    'colorant_vert': colorant(P_VERT), 'colorant_bleu': colorant(P_SARDINE), 'colorant_violet': colorant(P_SAC),
+    'engrais': engrais,
+    'minerai_fer': minerai(P_CUIVRE), 'minerai_cuivre': minerai(hx('#1c3a30', '#256533', '#4f9673', '#7bcc9c')),
+    'minerai_or': minerai(P_OR), 'minerai_platine': minerai(P_PLATINE),
+    'lingot_fer': lingot(P_FER), 'lingot_cuivre': lingot(P_CUIVRE), 'lingot_or': lingot(P_OR),
+    'lingot_platine': lingot(P_PLATINE),
+    'pomme_doree': lambda: pomme_peinte(hx('#4a2a10', '#6a3a10', '#a36514', '#d19b05', '#f6ab09', '#ffde24', '#fff88f'),
+                                         (255, 255, 255)),
 })
 
 
