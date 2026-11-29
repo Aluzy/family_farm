@@ -4568,6 +4568,166 @@ DESSINS.update({
 })
 
 
+# ---------- lot 8, repris : la caisse en volume (plus de quadrillage), la brouette, la botteleuse ----------
+
+def caisse(t, pal, x0=5, x1=27, yd=11, yf=17, yb=29, interieur=None, planches=4, g=1):
+    """Une caisse de bois vue de haut à 45°, peinte en volume (à l'échelle du dessin, sans quadrillage) : la face
+    avant éclairée à gauche et sombre à droite, ses planches en lignes continues, l'ombre sous le rebord ; le
+    rebord vu d'en haut, les parois intérieures (la gauche éclairée, la droite et le fond dans l'ombre) et ce
+    qu'elle contient, plus clair vers l'avant."""
+    cx, w = (x0 + x1) / 2, (x1 - x0) / 2
+
+    def face(x, y):
+        if not (x0 <= x <= x1 and yf <= y <= yb):
+            return None
+        if y > yb - 1.2 and (x < x0 + 1.2 or x > x1 - 1.2):
+            return None
+        return ((x - cx) / w * 0.75, 0.3 + 0.15 * (y - yf) / max(1, yb - yf))
+    t.peindre(face, pal, base=0.12, pente=0.9, taches=0.1, graine=g)
+    y = yf + planches
+    while y < yb - 0.5:   # (les joints des planches)
+        for x in range(int(x0) + 1, int(x1) + 1):
+            if t.plein(x, y):
+                t.point(x, y, pal, 0.18 if x < cx else 0.08)
+                t.point(x, y - 1, pal, 0.7 if x < cx else 0.5)
+        y += planches
+    for x in range(int(x0) + 1, int(x1) + 1):   # (l'ombre sous le rebord)
+        if t.plein(x, yf + 0.6):
+            t.point(x, yf + 0.6, pal, 0.2)
+    t.peindre(lambda x, y: (-0.2, -0.85) if x0 <= x <= x1 and yd <= y < yf else None, pal, base=0.55, pente=0.45,
+              taches=0.06, graine=g + 1)   # (le rebord)
+    ix0, ix1, iy0, iy1 = x0 + 1.6, x1 - 1.6, yd + 1.2, yf - 1.2
+    if ix1 - ix0 > 2 and iy1 - iy0 > 1:
+        def dedans(x, y):
+            if not (ix0 <= x <= ix1 and iy0 <= y <= iy1):
+                return None
+            if y < iy0 + 1.2:
+                return (0.3, 0.6)   # (la paroi du fond, dans l'ombre)
+            if x < ix0 + 1.0:
+                return (-0.6, -0.3)   # (la paroi gauche, éclairée)
+            if x > ix1 - 1.0:
+                return (0.7, 0.3)   # (la paroi droite, dans l'ombre)
+            return None
+        t.peindre(dedans, pal, base=0.15, pente=0.6, graine=g + 2, lisere=False)
+        if interieur:
+            t.peindre(lambda x, y: (0.0, -0.6 + 0.4 * (y - iy0) / max(1, iy1 - iy0)) if ix0 + 1 <= x <= ix1 - 1
+                      and iy0 + 1.2 <= y <= iy1 else None, interieur, base=0.2, pente=0.7, taches=0.25,
+                      graine=g + 3, pas=2, lisere=False)
+
+
+def ruche():
+    """Une ruche de bois : deux hausses empilées (la jaune devant, la planche dessus), le toit en bâtière vu de
+    trois quarts, le trou d'envol, la planche d'envol et une abeille."""
+    t = Toile()
+    caisse(t, P_OR, 6, 26, 17, 18, 30, None, planches=6, g=455)
+    caisse(t, P_PLANCHE, 6, 26, 9, 10, 18, None, planches=4, g=456)
+    t.peindre(lambda x, y: (-0.2, -0.8) if dans_poly(x, y, [(4, 10), (28, 10), (25, 3), (7, 3)]) else None,
+              P_CHENE, base=0.3, pente=0.75, taches=0.1, graine=457)   # (le toit)
+    for x in range(5, 28):
+        t.point(x, 9.5, P_CHENE, 0.1)
+    t.peindre(lambda x, y: (0.0, 0.5) if 12 <= x <= 20 and 25.5 <= y <= 27 else None, P_ECORCE, base=0.0,
+              pente=0.2, graine=458, lisere=False)   # (le trou d'envol)
+    t.peindre(lambda x, y: (0.0, -0.6) if 9 <= x <= 23 and 27.5 <= y <= 29 else None, P_PLANCHE, base=0.4,
+              pente=0.6, graine=459)   # (la planche d'envol)
+    t.peindre(boule(27, 21, 1.9, 1.5), P_OR, base=0.45, pente=0.6, graine=460)   # (l'abeille)
+    for x in (26.5, 27.5):
+        t.couleur(x, 21, P_ECORCE[0])
+    t.peindre(boule(27.5, 19.5, 1.3, 0.8), P_LAIT, base=0.7, pente=0.3, graine=461, lisere=False)
+    return t.contour()
+
+
+def meule_p():
+    t = Toile()
+    t.peindre(lambda x, y: (0.0, -0.4) if 3 <= x <= 29 and 27 <= y <= 30 else None, P_PLANCHE, base=0.3, pente=0.7,
+              graine=549)   # (le socle)
+    t.peindre(boule(18, 16.5, 11, 13), P_PIERRE, base=0.1, pente=0.7, taches=0.15, graine=550)   # (l'épaisseur)
+    t.peindre(boule(15, 16, 11, 13), P_PIERRE, base=0.3, pente=0.65, taches=0.2, graine=551)
+    for k in range(8):   # (les rainures)
+        a = k * math.pi / 4 + 0.3
+        for r in range(4, 10):
+            t.point(15 + r * 0.85 * math.cos(a), 16 + r * math.sin(a), P_PIERRE, 0.2)
+    t.peindre(boule(15, 16, 2.6, 3), P_ECORCE, base=0.05, pente=0.2, graine=552, lisere=False)
+    return t.contour()
+
+
+def brouette():
+    """Une brouette vue de trois quarts du dessus : la caisse de tôle en auge (ses bords évasés, l'intérieur vu d'en
+    haut, la paroi gauche éclairée), la roue devant avec son moyeu, les deux bras de bois et le pied."""
+    t = Toile()
+    for y0 in (17, 22):   # (les bras, derrière)
+        t.peindre(fuseau(13, y0, 30, y0 + 4, 1.1, 0.9), P_CHENE, base=0.3, pente=0.75, graine=495 + y0)
+    t.peindre(fuseau(21, 24, 22, 30, 1.0, 0.9), P_FER, base=0.3, graine=497)   # (le pied)
+    exterieur = [(2, 9), (23, 9), (20, 23), (6, 23)]
+    t.peindre(lambda x, y: (-0.1 + (x - 13) / 25, 0.45) if dans_poly(x, y, exterieur) else None, P_ROUGE_MACHINE,
+              base=0.15, pente=0.85, taches=0.1, graine=498)   # (la caisse, sa face avant en pente)
+    bord = [(2, 9), (23, 9), (22, 13), (3.5, 13)]
+    t.peindre(lambda x, y: (-0.2, -0.85) if dans_poly(x, y, bord) else None, P_ROUGE_MACHINE, base=0.55, pente=0.45,
+              graine=499)   # (le rebord, vu d'en haut)
+    fond = [(4.5, 10), (20.5, 10), (19.5, 12.4), (5.5, 12.4)]
+    t.peindre(lambda x, y: (0.3 if x > 12.5 else -0.5, 0.5) if dans_poly(x, y, fond) else None, P_ROUGE_MACHINE,
+              base=0.0, pente=0.6, graine=500, lisere=False)   # (l'intérieur : parois et fond)
+    for x in range(3, 23):   # (le bord roulé, brillant)
+        t.point(x, 9.5, P_ROUGE_MACHINE, 1.0 if x < 12 else 0.8)
+    t.peindre(boule(8, 25.5, 4.6, 4.8), P_ECORCE, base=0.12, pente=0.85, graine=501)   # (la roue)
+    t.peindre(boule(8, 25.5, 3.0, 3.2), P_ECORCE, base=0.3, pente=0.6, graine=502, lisere=False)
+    t.peindre(boule(8, 25.5, 1.3, 1.4), P_FER, base=0.5, pente=0.6, graine=503, lisere=False)
+    return t.contour()
+
+
+def botteleuse():
+    """Une botteleuse vue de trois quarts : la caisse rouge (son dessus, sa face, son flanc), la trémie de métal
+    ouverte dessus, une grande roue, la botte de paille qui sort à droite."""
+    t = Toile()
+    caisse(t, P_PAILLE, 19, 31, 14, 18, 27, P_PAILLE, planches=3, g=566)   # (la botte qui sort)
+    face = [(3, 13), (20, 13), (20, 26), (3, 26)]
+    t.peindre(lambda x, y: ((x - 11.5) / 9 * 0.7, 0.35) if dans_poly(x, y, face) else None, P_ROUGE_MACHINE,
+              base=0.12, pente=0.9, taches=0.1, graine=561)
+    t.peindre(lambda x, y: (-0.2, -0.85) if dans_poly(x, y, [(3, 13), (20, 13), (22, 9), (5, 9)]) else None,
+              P_ROUGE_MACHINE, base=0.5, pente=0.45, graine=562)   # (le dessus)
+    t.peindre(lambda x, y: (0.8, 0.2) if dans_poly(x, y, [(20, 13), (22, 9), (22, 22), (20, 26)]) else None,
+              P_ROUGE_MACHINE, base=0.05, pente=0.6, graine=567)   # (le flanc)
+    t.peindre(lambda x, y: ((x - 12) / 6 * 0.6, 0.3) if dans_poly(x, y, [(8, 11), (17, 11), (19, 3), (6, 3)])
+              else None, P_FER, base=0.2, pente=0.75, graine=563)   # (la trémie)
+    t.peindre(plat(12.5, 3.5, 6.5, 1.6, 0.3), P_FER, base=0.05, pente=0.3, graine=568, lisere=False)
+    for x in range(4, 20, 4):   # (les rivets)
+        t.couleur(x, 15, P_ROUGE_MACHINE[5])
+    t.peindre(boule(8, 26, 4.4, 4.6), P_ECORCE, base=0.15, pente=0.85, graine=564)
+    t.peindre(boule(8, 26, 2.6, 2.8), P_ECORCE, base=0.35, pente=0.6, graine=569, lisere=False)
+    t.peindre(boule(8, 26, 1.2, 1.3), P_FER, base=0.5, graine=565, lisere=False)
+    return t.contour()
+
+
+def guirlande(etoiles):
+    """Une guirlande qui pend en deux festons : le fil sombre, des ampoules bombées (ou des étoiles) qui luisent,
+    chacune son halo."""
+    def d():
+        t = Toile()
+        pts = [(2 + i, 7 + 8 * math.sin((i % 14) / 14 * math.pi) * (1 if i < 14 else 0.85)) for i in range(29)]
+        for x, y in pts:
+            t.couleur(x, y, P_CHENE[1])
+        for k, (x, y) in enumerate(pts[2::6] if etoiles else pts[2::4]):
+            if etoiles:
+                etoile = [(x + (4.4 if j % 2 == 0 else 1.9) * math.cos(-math.pi / 2 + j * math.pi / 5),
+                           y + 4.4 + (4.4 if j % 2 == 0 else 1.9) * math.sin(-math.pi / 2 + j * math.pi / 5))
+                          for j in range(10)]
+                t.peindre(lambda xx, yy, e=etoile, x=x, y=y: ((xx - x) / 5, (yy - y - 4.4) / 5) if dans_poly(xx, yy, e)
+                          else None, P_ETOILE, base=0.35, pente=0.65, graine=450 + k)
+                t.couleur(x, y + 3, (255, 255, 255))
+            else:
+                t.peindre(fuseau(x, y + 0.5, x, y + 2, 1.0, 1.0), P_FER, base=0.3, graine=460 + k)   # (la douille)
+                t.peindre(boule(x, y + 4.2, 2.2, 2.6), P_ETOILE if k % 2 else P_FLAMME, base=0.35, pente=0.6,
+                          graine=470 + k)
+                t.couleur(x - 0.8, y + 3.4, (255, 255, 255))
+        return t.contour()
+    return d
+
+
+DESSINS.update({
+    'ruche': ruche, 'meule': meule_p, 'brouette': brouette, 'botteleuse': botteleuse,
+    'guirlande_blanche': guirlande(False), 'guirlande_etoiles': guirlande(True),
+})
+
+
 def icones_des_objets():
     """L'emoji de chaque objet du jeu, tel que le moteur le donne (data/items.json, data/crops.json…)."""
     code = "import('./js/engine/index.js').then(({ DATA }) => console.log(JSON.stringify(" \
