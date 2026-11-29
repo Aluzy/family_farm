@@ -1432,6 +1432,177 @@ DESSINS.update({
 })
 
 
+# ---------- les poissons, les viandes, les laitages, retouchés à la main dans le style peint ----------
+
+P_ARGENT = hx('#191c24', '#2a2f3c', '#56555e', '#81889c', '#b8c4d0', '#eef4fa')
+P_VENTRE = hx('#5a5366', '#9c9186', '#cab9a0', '#f2ead8', '#fffaf0')
+P_TRUITE = hx('#1c2414', '#36430a', '#60761e', '#8a9a5a', '#c4c88a', '#f4f0cc')
+P_SAUMON = hx('#4f142e', '#8f3328', '#da725c', '#e7985f', '#fbb28d', '#fdd39b')
+P_BROCHET = hx('#14240c', '#1c2e10', '#36430a', '#60761e', '#a6b63a', '#d0d095')
+P_SARDINE = hx('#141838', '#27375d', '#375b81', '#6285a7', '#b8c4d0', '#eef4fa')
+P_GOUJON = hx('#2a212b', '#502a31', '#844939', '#a3723e', '#cb9b52', '#e9c86d')
+P_ORANGE = hx('#792020', '#a94b19', '#da4207', '#e86e17', '#fe9234', '#febd4d')
+P_LAIT = hx('#5a5366', '#9c9186', '#cab9a0', '#ece2cc', '#fbf6e8', '#ffffff')
+P_GRAS = hx('#9c7a6a', '#cab0a0', '#ecdccc', '#fbf2e8')
+P_VIANDE = hx('#2e0c1e', '#4f142e', '#792020', '#a91e48', '#d15c73', '#f3a0a8')
+P_VOLAILLE = hx('#5e2139', '#a94b5c', '#d6828a', '#f2b2a8', '#fbd8cc')
+P_OS = hx('#7a6a5a', '#b8a68e', '#e2d6c0', '#f8f0e0', '#ffffff')
+
+
+def poisson(t, corps, ventre=P_VENTRE, lg=26, h=6.0, motif=None, y=17):
+    """Un poisson de profil, tourné vers la gauche : le dos sombre et son reflet, le ventre clair bien séparé, la
+    nageoire du dos et celle du ventre striées, la queue fourchue, l'ouïe en arc, un grand œil brillant."""
+    lg = lg * 1.1
+    x0 = 16 - lg / 2
+    q = x0 + lg - 6
+
+    def f(x, yy):
+        s = (x - x0) / (lg - 6)
+        if not 0 <= s <= 1:
+            return None
+        w = h * math.sin(math.pi * min(1, s * 1.1)) ** 0.7 + 0.6
+        d = (yy - y) / w
+        return (s * 0.4 - 0.2, d * 0.95) if abs(d) <= 1 else None
+    for x_a, x_b, haut in ((0.38, 0.62, -1), (0.45, 0.6, 1)):   # (les nageoires, derrière le corps)
+        def nageoire(x, yy, x_a=x_a, x_b=x_b, haut=haut):
+            if not x0 + lg * x_a <= x <= x0 + lg * x_b:
+                return None
+            k = (x - x0 - lg * x_a) / (lg * (x_b - x_a))
+            bord = y + haut * (h + 0.2 + (3.2 if haut < 0 else 2.2) * (1 - k) ** 0.6)
+            dedans = (bord <= yy <= y + haut * h * 0.6) if haut < 0 else (y + h * 0.6 <= yy <= bord)
+            return (0.2, -0.5 * haut) if dedans else None
+        t.peindre(nageoire, corps, base=0.3, pente=0.6, taches=0.05, graine=90 + haut)
+    t.peindre(lambda x, yy: (0.3, 0.0) if q - 1 <= x <= q + 6.5 and abs(yy - y) <= (x - q + 1) * 1.0 + 0.5 and
+              not (x > q + 3.5 and abs(yy - y) < (x - q - 3.5) * 1.0) else None, corps, base=0.25, pente=0.6,
+              taches=0.08, graine=92)   # (la queue fourchue)
+    for k in (-2, 0, 2):   # (les rayons de la queue)
+        for i in range(2, 6):
+            t.point(q + i, y + k * i / 3.5, corps, 0.15)
+    t.peindre(f, corps, base=0.1, pente=0.95, taches=0.14, graine=50)
+    t.peindre(lambda x, yy: (lambda n: n if n and n[1] > 0.2 else None)(f(x, yy)), ventre, base=0.3, pente=0.75,
+              taches=0.1, graine=93)
+    for x in range(round(x0 + 6), round(q - 1)):   # (le reflet du dos)
+        s = (x - x0) / (lg - 6)
+        w = h * math.sin(math.pi * min(1, s * 1.1)) ** 0.7 + 0.6
+        t.point(x, y - w * 0.45, corps, 0.98)
+    if motif:
+        motif(t, x0, lg, h, y)
+    for k in range(-3, 4):   # (l'ouïe, en arc)
+        t.point(x0 + 6.5 - abs(k) * 0.35, y + k * h / 5.5, corps, 0.12)
+    ex, ey = x0 + 3.3, y - 1.4   # (l'œil)
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        t.couleur(ex + dx, ey + dy, (16, 16, 24))
+    t.couleur(ex, ey, (255, 255, 255))
+    t.couleur(x0 + 0.8, y + 0.6, corps[1])   # (la bouche)
+
+
+def steak():
+    """Une entrecôte : la chair rouge persillée, le bord de gras, un reflet humide."""
+    t = Toile()
+    forme = boule(16, 17, 14.6, 11.4, lobes=3, prof=0.08, rot=0.4)
+    t.peindre(forme, P_GRAS, base=0.3, pente=0.7, taches=0.12, graine=51)
+    t.peindre(boule(15, 16.5, 12, 9, lobes=3, prof=0.08, rot=0.4), P_VIANDE, base=0.12, pente=0.9, taches=0.24,
+              graine=52, pas=3)
+    for k, (x, y) in enumerate(((8, 14), (13, 12), (18, 15), (11, 19), (20, 20), (15, 22), (22, 12))):   # (persillé)
+        for i in range(3):
+            t.point(x + i, y + (i + k) % 2, P_GRAS, 0.8 - 0.15 * i)
+    amas(t, ((8, 11), (9, 11), (10, 10), (8, 12)), P_VIANDE[5])
+    return t.contour()
+
+
+def cotelette():
+    """Une côtelette : la noix de chair, son liseré de gras, l'os du manche avec son bout arrondi."""
+    t = Toile()
+    t.peindre(fuseau(18, 16, 28.5, 5, 2.1, 1.9), P_OS, base=0.25, pente=0.75, graine=95)
+    t.peindre(boule(28, 4.5, 2.8, 2.4), P_OS, base=0.35, pente=0.7, graine=96)
+    t.peindre(boule(13, 19.5, 11.6, 9.4), P_GRAS, base=0.3, pente=0.7, taches=0.1, graine=53)
+    t.peindre(boule(12.4, 19.6, 9, 7.2), P_VIANDE, base=0.14, pente=0.9, taches=0.22, graine=54, pas=3)
+    for x, y in ((9, 18), (14, 21), (11, 23)):
+        t.point(x, y, P_GRAS, 0.75)
+    amas(t, ((7, 15), (8, 15), (7, 16)), P_VIANDE[5])
+    return t.contour()
+
+
+def pilon():
+    """Un pilon de volaille : la chair rose et charnue, la peau qui luit, l'os qui dépasse et ses deux bosses."""
+    t = Toile()
+    t.peindre(fuseau(18, 13, 26.5, 4.5, 2.1, 1.8), P_OS, base=0.25, pente=0.75, graine=97)
+    for cx, cy in ((25.5, 2.8), (28.5, 5.5)):
+        t.peindre(boule(cx, cy, 2.4, 2.2), P_OS, base=0.35, pente=0.7, graine=98)
+    t.peindre(goutte(12.5, 19.5, 10, 14, pointe='haut'), P_VOLAILLE, base=0.12, pente=0.9, taches=0.2, graine=55)
+    amas(t, ((7, 15), (7, 16), (8, 14), (8, 15), (7, 17)), P_VOLAILLE[4])
+    amas(t, ((7, 15), (8, 14)), (255, 240, 232))
+    return t.contour()
+
+
+def oeuf():
+    """Un œuf : plus étroit en haut, la coquille crème, l'ombre qui tire vers le mauve, un reflet net."""
+    def ovale(x, y):
+        k = 1 - 0.14 * max(-1.0, min(1.0, (17.5 - y) / 12))
+        return boule(16, 17.5, 10.4 * k, 13.4)(x, y)
+    t = Toile().peindre(ovale, P_LAIT, base=0.1, pente=0.95, taches=0.1, graine=56)
+    for x, y in ((19, 12), (21, 18), (14, 23), (18, 26), (12, 16)):   # (de fines taches)
+        t.point(x, y, P_LAIT, 0.45)
+    amas(t, ((10, 11), (11, 10), (10, 12), (11, 11), (10, 13)), P_LAIT[5])
+    return t.contour()
+
+
+def bouteille(t, liquide, bouchon, etiquette=None):
+    """Une bouteille au bas arrondi : l'épaule, le goulot, le bouchon vu de haut à 45° (son dessus), le liquide à
+    travers le verre, deux reflets, une étiquette."""
+    def corps(x, y):
+        if 6 <= y <= 9:
+            w = 3.4
+        elif 9 < y <= 14:
+            w = 3.4 + 5.4 * math.sin((y - 9) / 5 * math.pi / 2)
+        elif 14 < y <= 30.5:
+            w = 8.8
+            if y > 26.5:   # (le bas arrondi)
+                w = 8.8 - 4.2 * (1 - math.sqrt(max(0.0, 1 - ((y - 26.5) / 4) ** 2)))
+        else:
+            return None
+        nx = (x - 16) / w
+        return (nx * 0.9, 0.05) if abs(nx) <= 1 else None
+    t.peindre(corps, VERRE, base=0.35, pente=0.55, taches=0.05, graine=99)
+    t.peindre(lambda x, y: (lambda n: n if n and y >= 12.5 and abs(x - 16) <= 7.4 else None)(corps(x, y)), liquide,
+              base=0.2, pente=0.75, taches=0.12, graine=100)
+    t.peindre(lambda x, y: ((x - 16) / 4.4 * 0.8, 0.3) if abs(x - 16) <= 4.4 and 3 <= y <= 6.5 else None, bouchon,
+              base=0.15, pente=0.8, graine=101)   # (le bouchon, sa face avant)
+    t.peindre(plat(16, 3, 4.4, 1.6, 0.4), bouchon, base=0.55, pente=0.4, graine=102)   # (son dessus)
+    if etiquette:
+        t.peindre(lambda x, y: ((x - 16) / 8.8 * 0.8, 0.0) if abs(x - 16) <= 8.6 and 18 <= y <= 25 else None,
+                  etiquette, base=0.45, pente=0.55, taches=0.06, graine=103)
+    for y in range(14, 28):
+        t.couleur(9.5, y, VERRE[4])
+        if 15 < y < 20:
+            t.couleur(11, y, VERRE[3])
+
+
+def lait_dessin(bouchon, etiquette=None):
+    def d():
+        t = Toile()
+        bouteille(t, P_LAIT, bouchon, etiquette)
+        return t.contour()
+    return d
+
+
+DESSINS.update({
+    'poisson': poisson_dessin(P_ARGENT),
+    'truite': poisson_dessin(P_TRUITE, motif=points(P_SAUMON, 7, 0.55, 3)),
+    'brochet': poisson_dessin(P_BROCHET, lg=29, h=4.6, motif=points(P_BROCHET, 10, 0.95, 4)),
+    'omble': poisson_dessin(P_BROCHET, P_ORANGE, motif=points(P_VENTRE, 8, 0.95, 5)),
+    'dorade': poisson_dessin(P_ARGENT, h=7.5, motif=bande(hx('#7a4a10', '#c4941e', '#f6d84a'), 0.75)),
+    'anchois': poisson_dessin(P_ARGENT, lg=24, h=3.6, motif=bande(P_SARDINE, 0.5)),
+    'sardine': poisson_dessin(P_SARDINE, lg=25, h=4.4, motif=points(P_SARDINE, 5, 0.05, 6)),
+    'goujon': poisson_dessin(P_GOUJON, lg=22, h=4.6, motif=points(P_GOUJON, 6, 0.1, 7)),
+    'saumon': poisson_dessin(P_SAUMON, h=6.4, motif=points(P_ARGENT, 6, 0.05, 8)),
+    'bar': poisson_dessin(P_ARGENT, h=6.6, motif=rayures(P_ARGENT, 4, 0.15)),
+    'viande_boeuf': steak, 'viande_mouton': cotelette, 'viande_volaille': pilon, 'oeuf': oeuf,
+    'lait': lait_dessin(hx('#27375d', '#375b81', '#6285a7', '#8eacc7')),
+    'lait_alpage': lait_dessin(SAUCE, P_LAIT),
+})
+
+
 # ---------- lot 4 : les ressources, les trouvailles, les fleurs, le reste ----------
 
 GRIS = rampe('#2e2a30', '#5a5458', '#8a8484', '#bab4ae', '#ece6dc')
