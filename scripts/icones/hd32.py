@@ -3548,35 +3548,38 @@ P_ARROSOIR = hx('#0c2418', '#164a26', '#1f6e3a', '#2e9a4e', '#5cc06a', '#a8e0a0'
 
 
 def lingot(pal):
-    """Un lingot vu en perspective, comme une brique : couché en diagonale, le grand dessus (son biseau clair en
-    haut, sombre en bas), la longue face avant gauche, le bout à droite dans l'ombre ; un poinçon en creux."""
-    def ecran(X, Y, Z):   # (X : la largeur, vers la droite et le bas ; Y : la longueur, vers la gauche et le bas)
-        return (17.5 + (X - Y) * 0.92, 9 + (X + Y) * 0.5 - Z)
+    """Un lingot vu en perspective, comme une brique, en pente régulière de pixel art (deux pixels pour un) : le
+    grand dessus et son biseau (le bord haut clair, le bord bas plus sombre), la face avant, le bout dans
+    l'ombre ; un poinçon en creux. Dessiné à l'échelle 1, pixel pour pixel (les marches restent régulières)."""
+    def ecran(X, Y, Z):   # (X vers la droite et le bas, Y vers la gauche et le bas : pente 1/2)
+        return (20 + 2 * (X - Y), 9 + (X + Y) - Z)
 
     def d():
+        Z[0] = 1.0
         t = Toile()
-        L, l, h = 15, 7, 5.5
+        L, l, h = 8, 4, 5
         dessus = [ecran(0, 0, h), ecran(l, 0, h), ecran(l, L, h), ecran(0, L, h)]
-        gauche = [ecran(0, L, h), ecran(l, L, h), ecran(l, L, 0), ecran(0, L, 0)]   # (la face Y = L)
-        droite = [ecran(l, 0, h), ecran(l, L, h), ecran(l, L, 0), ecran(l, 0, 0)]   # (la face X = l)
-        for k, (poly, n) in enumerate(((gauche, (-0.45, 0.45)), (droite, (0.75, 0.35)), (dessus, (-0.15, -0.9)))):
-            t.peindre(lambda x, y, poly=poly, n=n: n if dans_poly(x, y, poly) else None, pal, base=0.05, pente=1.0,
-                      taches=0.07, graine=290 + k, lisere=False)
-        (ax, ay), (bx, by) = dessus[3], dessus[0]   # (le biseau : l'arête haute claire)
-        for i in range(24):
-            f = i / 23
-            t.point(ax + (bx - ax) * f + 0.6, ay + (by - ay) * f + 0.4, pal, 1.0)
-        (ax, ay), (bx, by) = dessus[0], dessus[1]
-        for i in range(10):
-            f = i / 9
-            t.point(ax + (bx - ax) * f, ay + (by - ay) * f + 0.6, pal, 0.95)
-        for X, Y in ((1.2, 1.5), (5.8, 1.5), (1.2, 13.5), (5.8, 13.5)):   # (les quatre coins piqués)
-            x, y = ecran(X, Y, h)
-            t.point(x, y, pal, 0.35)
-        for k in range(-3, 4):   # (le poinçon, en creux, au milieu du dessus)
-            x, y = ecran(3.5, 7.5 + k, h)
-            t.point(x - 1, y, pal, 0.4)
-            t.point(x + 1, y + 1, pal, 0.85)
+        gauche = [ecran(0, L, h), ecran(l, L, h), ecran(l, L, 0), ecran(0, L, 0)]
+        droite = [ecran(l, 0, h), ecran(l, L, h), ecran(l, L, 0), ecran(l, 0, 0)]
+        pts = {}
+        for k, (poly, tt) in enumerate(((gauche, 0.5), (droite, 0.15), (dessus, 0.72))):
+            for y in range(N):
+                for x in range(N):
+                    if dans_poly(x + 0.5, y + 0.5, poly):
+                        pts[(x, y)] = k
+                        t.couleur(x + 0.5, y + 0.5, ton(pal, tt + 0.08 * (k == 2) * ((x - 14) / 14)))
+        haut = {q for q, k in pts.items() if k == 2}
+        for x, y in haut:   # (le biseau du dessus : il suit les marches)
+            if (x, y - 1) not in haut:
+                t.couleur(x + 0.5, y + 0.5, ton(pal, 1.0))
+            elif (x, y + 1) not in haut:
+                t.couleur(x + 0.5, y + 0.5, ton(pal, 0.55))
+        cx, cy = ecran(l / 2, L / 2, h)
+        for k in range(-3, 3):   # (le poinçon : un trait en creux, dans le sens de la longueur)
+            x, y = cx - 2 * k, cy + k
+            t.couleur(x + 0.5, y + 0.5, ton(pal, 0.4))
+            t.couleur(x + 1.5, y + 0.5, ton(pal, 0.4))
+            t.couleur(x + 0.5, y + 1.5, ton(pal, 0.95))
         return t.contour()
     return d
 
