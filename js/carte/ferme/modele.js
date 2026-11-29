@@ -13,6 +13,10 @@
   const F = global.FermeCarte;
   const { T, SFX, TREE_OBJECT, ORCHARD_ADULT, TREE_BODY, DEFAULT_OBJECTS, WELL, PUMP_SHAKE_MS, TANK, FERMIER_FRAME, ZONE_LABEL_UP, BLOCS_CARTE, SOLEIL } = F.C;
   const { clamp, reducedMotion, v } = F;
+  // Le personnage en essai du mode test (syncPerso ; la planche : scripts/personnage/essai_hd.py ou le Studio de
+  // personnages de worker/src/sprites.html, qui écrivent sa taille de case et son échelle dans assets/personnages/essai_hd.json).
+  // Les constantes frameWidth / frameHeight / echelle restent des valeurs de repli si le JSON n'a pas pu être lu.
+  F.ESSAI_PERSO = { actif: false, cle: 'perso_essai_hd', fichier: 'personnages/essai_hd.png', json: 'personnages/essai_hd.json', frameWidth: 48, frameHeight: 42, echelle: 0.625 };
 
   F.partie({
 
@@ -191,7 +195,37 @@
     // planche est chargée la première fois qu'il est choisi ; d'ici là, la fermière.
     // Étape E6 : son apparence à lui (apparence) remplace son personnage du catalogue (js/carte/planches.js).
     // Étape E7 : coiffe, la pièce d'équipement qu'il porte sur la tête (son casque, son chapeau de paille).
+    // Le mode test, « Personnage en essai » (js/ui/testmode.js) : FermeCarte.ESSAI_PERSO.actif, sa planche
+    // (scripts/personnage/essai_hd.py, des cases de 48 × 42, ou le Studio de personnages, des cases de 48 × 48 :
+    // docs/studio-personnages.md) remplace celle du joueur, à son échelle (la taille des autres personnages).
+    // La taille des cases et l'échelle sont lues dans essai_hd.json avant la planche.
     syncPerso(n, apparence, coiffe) {
+      this.persoArgs = [n, apparence, coiffe];
+      const E = global.FermeCarte.ESSAI_PERSO;
+      if (E.actif && this.fermier) {
+        if (this.persoCle === E.cle) return;
+        this.persoCle = E.cle;
+        const poser = () => { if (this.persoCle === E.cle && this.textures.exists(E.cle)) this.fermier.setSheet(E.cle, E.echelle); };
+        if (this.textures.exists(E.cle)) { poser(); return; }
+        const chargerPlanche = () => {
+          const meta = this.cache && this.cache.json && this.cache.json.get(E.cle + '_meta');
+          if (meta && typeof meta === 'object') {
+            if (Number.isInteger(meta.frameWidth) && meta.frameWidth > 0) E.frameWidth = meta.frameWidth;
+            if (Number.isInteger(meta.frameHeight) && meta.frameHeight > 0) E.frameHeight = meta.frameHeight;
+            if (typeof meta.echelle === 'number' && Number.isFinite(meta.echelle) && meta.echelle > 0) E.echelle = meta.echelle;
+          }
+          if (this.textures.exists(E.cle)) { poser(); return; }
+          this.load.spritesheet(E.cle, v(E.fichier), { frameWidth: E.frameWidth, frameHeight: E.frameHeight });
+          this.load.once('complete', poser);
+          this.load.start();
+        };
+        const cleMeta = E.cle + '_meta';
+        if (!E.json || (this.cache && this.cache.json && this.cache.json.exists(cleMeta))) { chargerPlanche(); return; }
+        this.load.json(cleMeta, v(E.json));
+        this.load.once('complete', chargerPlanche);
+        this.load.start();
+        return;
+      }
       const P = global.CartePlanches;
       const propre = !!(P && (apparence || coiffe));
       const key = propre ? P.cleMembre({ perso: n, enfant: false, apparence, coiffe }) : n ? 'perso_' + n : null;
@@ -268,9 +302,11 @@
     // Le puits est toujours là ; la pompe s'y ajoute une fois achetée. Comme un bâtiment :
     // bas-centre de l'image sur le bas-centre du rectangle, profondeur = y du pied.
     // En marche, la pompe vibre : un pixel à droite, puis à sa place, et ainsi de suite.
+    // Essai : le puits dessiné en définition double (WELL.hd, s'il est chargé) ; la pompe reste celle de puits.png,
+    // posée contre lui (sans le tuyau de l'ancien dessin).
     syncWell(pompe, enMarche) {
       if (!this.has(WELL.key)) return;
-      const F = WELL.frames;
+      const F = WELL.frames, HD = this.has(WELL.hd.key) ? WELL.hd : null;
       // la ferme générée : le puits est un bloc posé (étape 5b-2), sinon il n'y en a pas
       const rect = this.ctx.carte ? this.blockRect('puits') : null;
       const at = rect ? rect.x + ',' + rect.y : '';
@@ -283,11 +319,13 @@
       if (this.ctx.carte && !rect) return;
       // (sa profondeur : 3 px au-dessus de son pied ; qui puise à côté de lui, les pieds 2 px
       // au-dessus du bas de sa case, passe devant son toit, pas derrière : placesPuits, puits.js)
-      if (!this.well) { this.well = this.placeProp(WELL, rect); this.well.setDepth(this.well.y - 3); this.wellAt = at; this.sunDirty = true; }
+      if (!this.well) { this.well = HD ? this.placeProp(HD, rect) : this.placeProp(WELL, rect); this.well.setDepth(this.well.y - 3); this.well.dessinFin = !!HD; this.wellAt = at; this.sunDirty = true; }
       const image = pompe ? F.tuyau : F.puits;
-      if (this.well.frame.name !== image) { this.well.setFrame(image); this.sunDirty = true; }
+      if (!HD && this.well.frame.name !== image) { this.well.setFrame(image); this.sunDirty = true; }
+      // (la place de la pompe : sur le bas de l'ancien dessin ; contre le puits en définition double)
+      const pompeX = this.well.x + (HD ? HD.pompeX : 0);
       if (pompe && !this.pump) {
-        this.pump = this.add.image(this.well.x, this.well.y, WELL.key, F.pompe).setOrigin(0, 1).setDepth(this.well.depth + 0.1);
+        this.pump = this.add.image(pompeX, this.well.y, WELL.key, F.pompe).setOrigin(0, 1).setDepth(this.well.depth + 0.1);
       } else if (!pompe && this.pump) {
         this.pump.destroy();
         this.pump = null;
@@ -296,12 +334,12 @@
       if (shake && !this.pumpShake) {
         this.pumpShake = this.time.addEvent({
           delay: PUMP_SHAKE_MS, loop: true,
-          callback: () => { if (this.pump) this.pump.x = this.pump.x === this.well.x ? this.well.x + 1 : this.well.x; },
+          callback: () => { if (this.pump) this.pump.x = this.pump.x === pompeX ? pompeX + 1 : pompeX; },
         });
       } else if (!shake && this.pumpShake) {
         this.pumpShake.remove();
         this.pumpShake = null;
-        if (this.pump) this.pump.x = this.well.x;
+        if (this.pump) this.pump.x = pompeX;
       }
     },
 
@@ -321,14 +359,16 @@
       this.tank.setFrame(f);
     },
 
-    // Image d'une planche posée comme un bâtiment sur le rectangle `def.object` (ou `rect`).
+    // Image d'une planche posée comme un bâtiment sur le rectangle `def.object` (ou `rect`). Une image seule
+    // dessinée plus fin (def.echelle, sans def.frame : le puits en définition double) : à sa taille affichée.
     placeProp(def, rect) {
       const o = rect || this.objects[def.object] || DEFAULT_OBJECTS[def.object];
-      const w = def.frame.frameWidth;
-      const h = def.frame.frameHeight;
+      const k = def.echelle || 1, src = def.frame ? null : this.textures.get(def.key).getSourceImage();
+      const w = src ? Math.round(src.width * k) : def.frame.frameWidth;
+      const h = src ? Math.round(src.height * k) : def.frame.frameHeight;
       const x = clamp(Math.round(o.x + o.width / 2 - w / 2), 0, this.world.w - w);
       const y = clamp(Math.round(o.y + o.height), h, this.world.h);
-      return this.add.image(x, y, def.key, 0).setOrigin(0, 1).setDepth(y);
+      return (src ? this.add.image(x, y, def.key) : this.add.image(x, y, def.key, 0)).setOrigin(0, 1).setScale(k).setDepth(y);
     },
 
     // De combien de px la plante est remontée au-dessus du bas de sa case (config.js CULTURE_MONTE) : la même pour
