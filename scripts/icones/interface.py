@@ -169,6 +169,162 @@ NOMS = {'🌐': 'globe', '⚓': 'ancre', '🏝': 'ile', '🎁': 'cadeau', '👥'
         '💚': 'coeur_vert', '💞': 'coeurs', '🌈': 'arc_en_ciel', '😄': 'visage_rieur'}
 
 
+# Le second lot : gestes, visages, objets de l'interface.
+G2 = {
+    '👀': ['..WWWW....WWWW..', '.WWWWWW..WWWWWW.', '.WWWkkW..WWWkkW.', '.WWWkkW..WWWkkW.', '.WWWWWW..WWWWWW.',
+          '..wwww....wwww..'],
+    '💪': ['......PP........', '.....PPPP.......', '.....PPQP.......', '....PPP.........', '...PPP...PPPP...',
+          '..PPPPPPPPPPPP..', '..PPPPPPPPPPPQ..', '..QPPPPPPPPPQ...', '...QQQQQQQQQ....'],
+    '🙋': ['.............P..', '....ttttt...PP..', '...tttttt...P...', '...PPPPPP..PP...', '...PkPPkP..P....',
+          '...PPPPPP.PP....', '....PrrP..P.....', '.uuuuuuuuuu.....', 'uUUUUUUUUUu.....', 'uUUUUUUUUUu.....'],
+    '✋': ['....P.P.P.......', '....P.P.P.P.....', '....P.P.P.P.....', '....PPPPPPP.....', '.P..PPPPPPP.....',
+          '.PP.PPPPPPP.....', '..PPPPPPPPP.....', '...PPPPPPPQ.....', '....PPPPPQ......', '.....QQQQ.......'],
+    '👆': ['......PP........', '......PP........', '......PP........', '......PPPPPP....', '....PPPPPPPPP...',
+          '....PPPPPPPPP...', '....PPPPPPPPQ...', '.....PPPPPPQ....', '......QQQQQ.....'],
+    '🧍': ['......tt........', '.....tttt.......', '.....PPPP.......', '.....PPPP.......', '....uuuuuu......',
+          '...uuUUUUuu.....', '...P.uUUu.P.....', '.....uUUu.......', '.....vv.vv......', '.....vv.vv......',
+          '.....ss.ss......'],
+    '👪': ['..tt......tt....', '.tttt....tttt...', '.PPPP....PPPP...', '.PPPP.tt.PPPP...', 'uuuuuuPPMMMMMM..',
+          'uUUUUUPPMnnnnM..', 'uUUUUnnnnnMnnM..', '.vv.vnMMnvMMM...'],
+    '🗣': ['....ttttt.......', '...tttttttt.....', '...PPPPPttt.....', '..PPkPPPtt....W.', '.PPPPPPPPt..W...',
+          '..PPPPPPP......W', '...PrrPPP...W...', '....PPPP......W.', '....uuuuuu......'],
+    '🔄': ['.....uuuuu......', '...uu.....uuU...', '..u.........uU..', '..u........uuuu.', '.uuuu........u..',
+          '..uu.........u..', '..u.........uu..', '...uU.....uu....', '.....uuuuu......'],
+    '🍴': ['..A.A.A.....A...', '..A.A.A....AA...', '..A.A.A....AA...', '..AAAAA....AA...', '...AAA.....AA...',
+          '....A......mA...', '....A.......A...', '....m.......m...', '....m.......m...', '....D.......D...'],
+    '🌹': ['.....rrRr.......', '....rRqRRr......', '....rqRqRr......', '....rRRqrr......', '.....rrrr.......',
+          '......G..gG.....', '...gG.G.gGh.....', '...gGGG.........', '......G.........', '......G.........'],
+    '🏛': ['.......AA.......', '.....AAAAAA.....', '...AAAAAAAAAA...', '..mmmmmmmmmmmm..', '...A.A..A..A....',
+          '...A.A..A..A....', '...A.A..A..A....', '...A.A..A..A....', '..mmmmmmmmmmmm..', '.DDDDDDDDDDDDDD.'],
+    '🪁': ['.......n........', '......nMn.......', '.....nMMMn......', '....nMMyMMn.....', '.....nMyMn......',
+          '......nyn.......', '.......y........', '.......t........', '........t.......', '.......t.r......',
+          '........t.......'],
+    '🎊': ['...y..r...u.....', '.r..u...y..r....', '...TTTTTTTT.....', '..TrrrrrrrrT....', '..TyyyyyyyyT....',
+          '..TuuuuuuuuT....', '...TTTTTTTT.....'],
+    '☁': ['......WWW.......', '....WWWWWWW.....', '...WWWWWWWWWW...', '.WWWWWWWWWWWWWW.', '.WwwwwwwwwwwwwW.',
+          '..xxxxxxxxxxxx..'],
+    '🚩': ['..trrrrrrr......', '..tRRRRRRRr.....', '..tRRRRRRr......', '..trrrrrr.......', '..t.............',
+          '..t.............', '..t.............', '..t.............', '.sss............'],
+    '🧽': ['....yyyyyyyy....', '...YYyYYyYYy....', '...YyYYYYyYz....', '...yYYyYYYyz....', '...GGGGGGGGh....',
+          '...hhhhhhhhh....'],
+    '🏫': ['.......y........', '......rrr.......', '.....rrrrr......', '....rrrrrrr.....', '...EEEEEEEEE....',
+          '...ETTEEETTE....', '...ETTEEETTE....', '...EEEEtEEEE....', '...EEEEtEEEE....', '...sssssssss....'],
+    '🎹': ['.kkkkkkkkkkkkkk.', '.kWkWkWWkWkWkWk.', '.kWkWkWWkWkWkWk.', '.kWkWkWWkWkWkWk.', '.kWWWWWWWWWWWWk.',
+          '.kWWWWWWWWWWWWk.', '.kkkkkkkkkkkkkk.'],
+    '🪷': ['.......M........', '......nMn.......', '...n..nMn..n....', '...nM.nMn.Mn....', '....nMnMnMn.....',
+          '..nnMMMMMMMnn...', '...nnnnnnnnn....', '..GGgGGGGgGGG...', '.uuUuuuuuuUuuu..'],
+    '⛰': ['.......W........', '......WWx.......', '.....WxmmA......', '....mmDmmmA.....', '...mDmmmDmmA....',
+          '..mmmmDmmmmmA...', '.mDmmmmmmDmmmA..', 'mmmmmmmmmmmmmmmA'],
+    '🥪': ['...........E....', '.........EEE....', '.......EEEEE....', '.....EEEEEEE....', '...EEEEEEEEE....',
+          '.GGgGGgGGgGG....', '.rrrRrrrRrrr....', '.yyyyyyyyyyy....', '.TTTTTTTTTTT....'],
+    '🧳': ['......ssss......', '.....s....s.....', '..tttttttttttt..', '..tTTTTTTTTTTt..', '..tTTyTTTTyTTt..',
+          '..tTTTTTTTTTTt..', '..tTTTTTTTTTTt..', '..tTTyTTTTyTTt..', '..tttttttttttt..'],
+    '🏕': ['.......r........', '.......t........', '......OoO.......', '.....OOooo......', '....OOOkooo.....',
+          '...OOOkkkooo....', '..OOOOkkkoooo...', 'GGGGGGGGGGGGGGG.'],
+    '💦': ['...U.......U....', '..UuU.....UuU...', '..uuu.....uuu...', '...u...U...u....', '......UuU.......',
+          '......uuu.......', '.......u........'],
+    '🧹': ['...........t....', '..........t.....', '.........t......', '........t.......', '.......t........',
+          '.....yyy........', '....yYyyy.......', '...yYyYyyz......', '..yYyYyyzz......', '..yyyyzzz.......'],
+    '🌟': ['.......Y........', '.......Y........', '......YYY.......', '.YYYYYYyYYYYYY..', '...YYyyyyyYY....',
+          '....YyyzyyY.....', '....YyzYzyY.....', '...YyY...YyY....', '...Y.......Y....'],
+    '🗓': ['..k.k.k.k.k.....', '.rrrrrrrrrrrr...', '.WWWWWWWWWWWW...', '.WkWkWkWkWkWW...', '.WWWWWWWWWWWW...',
+          '.WkWkWkWrWkWW...', '.WWWWWWWWWWWW...', '.WkWkWkWkWWWW...', '.xxxxxxxxxxxx...'],
+    '💤': ['.........uuuu...', '...........u....', '..........u.....', '.........uuuu...', '....uuu.........',
+          '.....u..........', '....uuu.........', 'uu..............', '.u..............', 'uu..............'],
+    '📤': ['.......G........', '......GGG.......', '.....GGGGG......', '.......G........', '.......G........',
+          '..T....G....T...', '..TTTTTTTTTTT...', '..TtttttttttT...'],
+    '📥': ['.......G........', '.......G........', '.......G........', '.....GGGGG......', '......GGG.......',
+          '..T....G....T...', '..TTTTTTTTTTT...', '..TtttttttttT...'],
+    '🎯': ['....rrrrrr......', '..rrWWWWWWrr....', '.rWWrrrrrrWWr...', '.rWrrWWWWrrWr...', '.rWrWWrrWWrWr...',
+          '.rWrWWrrWWrWr...', '.rWrrWWWWrrWr...', '.rWWrrrrrrWWr...', '..rrWWWWWWrr....', '....rrrrrr......'],
+    '🖋': ['............kk..', '...........kkk..', '..........kkk...', '.........kkk....', '........kAk.....',
+          '.......AAA......', '......AAm.......', '.....AAm........', '....Am..........', '...D............'],
+    '🎄': ['.......y........', '......GgG.......', '.....GgGgG......', '......GrG.......', '....GgGgGgG.....',
+          '...GgGuGgGgG....', '.....GgGyG......', '...GgGgGgGgGg...', '..GgGrGgGgGuGG..', '.......t........',
+          '.....rrrrr......'],
+    '🗜': ['..mmmmmmmmmm....', '..mAAAAAAAAm....', '..mA......Am....', '..mA......Am....', '..mA..AAAAAm....',
+          '..mA..AmmmAm....', '..mA......Am....', '..mAAAAAAAAmm...', '..mmmmmmmmmmDDD.'],
+    '🖼': ['.yyyyyyyyyyyyyy.', '.yzzzzzzzzzzzzy.', '.yzUUUUUUUWUUzy.', '.yzUUUUUUUUUUzy.', '.yzUUUGUUUUUUzy.',
+          '.yzUUGGGUUGUUzy.', '.yzGGGGGGGGGGzy.', '.yzzzzzzzzzzzzy.', '.yyyyyyyyyyyyyy.'],
+    '🔓': ['.........AAAA...', '........A....A..', '........A....A..', '........A.......', '..yyyyyyyyy.....',
+          '..yYYYYYYYz.....', '..yYYYkYYYz.....', '..yYYYkYYYz.....', '..yYYYYYYYz.....', '..zzzzzzzzz.....'],
+    '🐎': ['..........tt....', '.........tTTt...', '........tTkTT...', '.......tTTTTTs..', '..tTTTTTTTt.ss..',
+          '.tTTTTTTTTt.....', '.tTTTTTTTTt.....', '.t.tT..tTt......', '...tT...tT......', '...s.....s......'],
+    '🔊': ['.....k..........', '....kk....u.....', '.kkkAk.u...u....', '.kAAAk..u..u....', '.kAAAk..u..u....',
+          '.kkkAk.u...u....', '....kk....u.....', '.....k..........'],
+    '🔇': ['.....k..........', '....kk..........', '.kkkAk..r...r...', '.kAAAk...r.r....', '.kAAAk....r.....',
+          '.kAAAk...r.r....', '.kkkAk..r...r...', '....kk..........', '.....k..........'],
+    '🎵': ['.....kkkkkk.....', '.....kkkkkk.....', '.....k....k.....', '.....k....k.....', '.....k....k.....',
+          '...kkk..kkk.....', '..kkkk.kkkk.....', '...kk...kk......'],
+    '🎼': ['.wwwwwwwwwwwwww.', '.KKKKKKKKKKKKKK.', '.WWWWWWWWWWkWWW.', '.KKKKKKKKKKkKKK.', '.WWWWWWWWWWkWWW.',
+          '.KKKKKKKKkkkKKK.', '.WWWWWWWWkkkWWW.', '.KKKKKKKKKKKKKK.', '.wwwwwwwwwwwwww.'],
+    '🧈': ['....YYYYYYYY....', '...YYYYYYYYYy...', '..YYYYYYYYYYyy..', '..yyyyyyyyyyyz..', '..yyyyyyyyyyz...',
+          '..WWWWWWWWWWWw..', '..xxxxxxxxxxxx..'],
+    '🚚': ['.rrrrrrrr.......', '.rRRRRRRr.uuu...', '.rRRRRRRr.uWUu..', '.rRRRRRRr.uuuuu.', '.rrrrrrrrruuuuu.',
+          '..kk......kk....', '.kAk.....kAk....', '..kk......kk....'],
+    '🏷': ['......yyyyyyyy..', '.....yYYYYYYYy..', '....yYYkYYYYYy..', '...yYYYYYYYYYy..', '....yYYYYYYYYy..',
+          '.....yYYYYYYYy..', '......zzzzzzzz..'],
+    '💼': ['......ssss......', '.....s....s.....', '..tttttttttttt..', '..tTTTTTTTTTTt..', '..tTTTTyyTTTTt..',
+          '..tttttttttttt..', '..tTTTTTTTTTTt..', '..tTTTTTTTTTTt..', '..tttttttttttt..'],
+}
+LISTE.update({e: (lambda g=g: grille(g)) for e, g in G2.items()})
+
+YEUX = [(5, 6, 'k'), (5, 7, 'k'), (10, 6, 'k'), (10, 7, 'k')]
+FERMES = [(4, 7, 'k'), (5, 6, 'k'), (6, 7, 'k'), (9, 7, 'k'), (10, 6, 'k'), (11, 7, 'k')]
+TRISTES = [(4, 6, 'k'), (5, 7, 'k'), (6, 7, 'k'), (9, 7, 'k'), (10, 7, 'k'), (11, 6, 'k')]
+SOURIRE = [(5, 10, 'q'), (6, 11, 'q'), (7, 11, 'q'), (8, 11, 'q'), (9, 11, 'q'), (10, 10, 'q')]
+MOUE = [(5, 11, 'q'), (6, 10, 'q'), (7, 10, 'q'), (8, 10, 'q'), (9, 10, 'q'), (10, 11, 'q')]
+DROITE = [(6, 11, 'q'), (7, 11, 'q'), (8, 11, 'q'), (9, 11, 'q')]
+ROND = [(7, 10, 'q'), (8, 10, 'q'), (6, 11, 'q'), (9, 11, 'q'), (7, 12, 'q'), (8, 12, 'q'), (7, 11, 'k'), (8, 11, 'k')]
+GRANDS = [(4, 6, 'W'), (5, 6, 'k'), (6, 6, 'W'), (4, 7, 'W'), (5, 7, 'k'), (6, 7, 'W'), (9, 6, 'W'), (10, 6, 'k'),
+          (11, 6, 'W'), (9, 7, 'W'), (10, 7, 'k'), (11, 7, 'W')]
+EN_HAUT = [(4, 6, 'W'), (5, 6, 'k'), (6, 6, 'W'), (4, 7, 'W'), (5, 7, 'W'), (6, 7, 'W'), (9, 6, 'W'), (10, 6, 'k'),
+           (11, 6, 'W'), (9, 7, 'W'), (10, 7, 'W'), (11, 7, 'W')]
+VISAGES = {
+    '🥰': (FERMES, SOURIRE, True, None, [(1, 3, 'r'), (2, 3, 'r'), (1, 4, 'r'), (13, 2, 'r'), (14, 2, 'r'), (14, 3, 'r')]),
+    '🤢': (YEUX, MOUE, False, ('g', 'G', 'h'), []),
+    '😔': (TRISTES, MOUE, False, None, []),
+    '🙄': (EN_HAUT, DROITE, False, None, []),
+    '😜': ([(4, 7, 'k'), (5, 7, 'k'), (6, 7, 'k'), (10, 6, 'k'), (10, 7, 'k')], SOURIRE, False, None,
+          [(8, 12, 'R'), (9, 12, 'R'), (8, 13, 'r')]),
+    '😮': (YEUX, ROND, False, None, []),
+    '☺': (FERMES, SOURIRE[1:-1], True, None, []),
+    '🤫': (YEUX, DROITE, False, None, [(7, 9, 'Q'), (7, 10, 'P'), (7, 11, 'P'), (7, 12, 'P'), (7, 13, 'P'), (8, 13, 'Q')]),
+    '😠': (YEUX, MOUE, False, ('O', 'o', 'p'),
+          [(4, 5, 'k'), (5, 5, 'k'), (6, 6, 'k'), (9, 6, 'k'), (10, 5, 'k'), (11, 5, 'k')]),
+    '😨': (GRANDS, ROND, False, None, [(x, y, 'u') for x in range(5, 11) for y in (2, 3)]),
+    '😢': (YEUX, MOUE, False, None, [(4, 9, 'U'), (4, 10, 'u')]),
+}
+
+
+def visage2(yeux, bouche, joues, teinte, autour):
+    clair, moyen, sombre = teinte or ('Y', 'y', 'z')
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            if math.hypot(x - 7.5, y - 8) <= 6.6:
+                lum = (x - 7.5) * 0.5 + (y - 8) * 0.7
+                px[x, y] = P[clair if lum < -2.5 else moyen if lum < 3 else sombre]
+    for x, y, c in yeux + bouche + ([(4, 10, 'Q'), (11, 10, 'Q')] if joues else []) + autour:
+        px[x, y] = P[c]
+    return graines.contour(im)
+
+
+LISTE.update({e: (lambda v=v: visage2(*v)) for e, v in VISAGES.items()})
+NOMS.update({
+    '👀': 'yeux', '💪': 'biceps', '🙋': 'main_levee', '✋': 'main', '👆': 'index', '🧍': 'debout', '👪': 'famille',
+    '🗣': 'parole', '🔄': 'recommencer', '🍴': 'couverts', '🌹': 'rose', '🏛': 'monument', '🪁': 'cerf_volant',
+    '🎊': 'confettis', '☁': 'nuage', '🚩': 'drapeau', '🧽': 'eponge', '🏫': 'ecole', '🎹': 'clavier', '🪷': 'lotus',
+    '⛰': 'montagne', '🥪': 'sandwich', '🧳': 'valise', '🏕': 'camping', '💦': 'gouttes', '🧹': 'balai',
+    '🌟': 'etoile_brillante', '🗓': 'calendrier', '💤': 'sommeil', '📤': 'envoyer', '📥': 'recevoir', '🎯': 'cible',
+    '🖋': 'plume', '🎄': 'sapin_noel', '🗜': 'serre_joint', '🖼': 'tableau', '🔓': 'ouvert', '🐎': 'cheval',
+    '🔊': 'son', '🔇': 'muet', '🎵': 'musique', '🎼': 'partition', '🧈': 'beurre', '🚚': 'camion', '🏷': 'etiquette',
+    '💼': 'mallette', '🥰': 'visage_amoureux', '🤢': 'visage_malade', '😔': 'visage_triste', '🙄': 'visage_agace',
+    '😜': 'visage_farceur', '😮': 'visage_surpris', '☺': 'visage_doux', '🤫': 'visage_chut', '😠': 'visage_fache',
+    '😨': 'visage_peur', '😢': 'visage_larme'})
+
+
 def main():
     chemin = os.path.join(ICONES, 'icones.json')
     table = json.load(open(chemin, encoding='utf8'))

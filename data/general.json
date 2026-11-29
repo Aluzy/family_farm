@@ -92,7 +92,7 @@
       "GENRES": ["f", "m"],
       "TEINTS": ["", "🏻", "🏼", "🏽", "🏾", "🏿"],
       "PORTRAITS": { "adulte": { "f": "👩", "m": "👨" }, "enfant": { "f": "👧", "m": "👦" } },
-      "STYLES": { "adulte": ["", "🦰", "🦱", "🦳", "👱"], "enfant": ["", "🦰", "🦱", "🧢", "👱"] },
+      
       "STYLE_NOMS": { "adulte": ["Classique", "Roux", "Frisé", "Cheveux gris", "Blond"], "enfant": ["Classique", "Roux", "Frisé", "Casquette", "Blond"] },
       "PERSOS": 50,
       "PERSO_DEFAUT": { "f": 1, "m": 7 },

@@ -1855,7 +1855,7 @@
             "besoin": { "pierre": 30, "planche": 12, "bois": 10 }
           },
           "kiosque": {
-            "nom": "Le kiosque", "icone": "🎶", "journees": 3, "bloc": "kiosque", "palier": "projet:kiosque",
+            "nom": "Le kiosque", "icone": "🎵", "journees": 3, "bloc": "kiosque", "palier": "projet:kiosque",
             "texte": "Un kiosque de bois sur une estrade de pierre, au cœur de la place : on y danse les soirs de fête.",
             "besoin": { "planche": 24, "pierre": 12, "lingot_fer": 2 }
           },

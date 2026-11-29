@@ -281,15 +281,14 @@ test('version 1.12 : le joueur automatique part du départ v2 et termine le chap
 
 test('version 1.12 : planche d\'avatars : 5 coiffures par âge, choisies dans la fiche du membre', () => {
   const P = DATA.FAMILLE.PROFIL;
-  assertEqual([P.STYLES.adulte.length, P.STYLES.enfant.length, P.STYLE_NOMS.adulte, P.STYLE_NOMS.enfant], [5, 5, ['Classique', 'Roux', 'Frisé', 'Cheveux gris', 'Blond'], ['Classique', 'Roux', 'Frisé', 'Casquette', 'Blond']]);
-  assertEqual(portraitEmoji(true, 'f', 5, 4), '👧🏿\u200D👱', 'blonde');
-  assertEqual(portraitEmoji(false, 'f', 0), '👩', 'coiffure 0 : le portrait d\'avant');
-  assertEqual(portraitEmoji(false, 'f', 3, 1), '👩🏽‍🦰');
-  assertEqual(portraitEmoji(true, 'm', 0, 3), '👦‍🧢');
+  assertEqual([P.STYLE_NOMS.adulte, P.STYLE_NOMS.enfant], [['Classique', 'Roux', 'Frisé', 'Cheveux gris', 'Blond'], ['Classique', 'Roux', 'Frisé', 'Casquette', 'Blond']]);
+  assertEqual(portraitEmoji(true, 'f', 5), '👧🏿');
+  assertEqual(portraitEmoji(false, 'f', 0), '👩');
+  assertEqual(portraitEmoji(false, 'f', 3), '👩🏽');
   const s = createInitialState(1);
   assertEqual(memberStyle(findMember(s, 'adulte-1')), 0);
   assert(setMemberProfile(s, 'adulte-1', { style: 2 }).ok);
-  assertEqual([findMember(s, 'adulte-1').style, memberPortrait(s, 'adulte-1')], [2, '👩‍🦱']);
+  assertEqual([findMember(s, 'adulte-1').style, memberPortrait(s, 'adulte-1')], [2, '👩']);
   assertEqual(setMemberProfile(s, 'adulte-1', { style: 5 }).error, 'Coiffure inconnue.');
   assert(setMemberProfile(s, 'adulte-1', { style: 0 }).ok);
   assertEqual('style' in findMember(s, 'adulte-1'), false, 'la coiffure 0 n\'est pas écrite');

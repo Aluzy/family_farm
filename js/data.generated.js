@@ -43,7 +43,6 @@ export const RAW_DATA = {
       "GENRES": ["f", "m"],
       "TEINTS": ["", "🏻", "🏼", "🏽", "🏾", "🏿"],
       "PORTRAITS": { "adulte": { "f": "👩", "m": "👨" }, "enfant": { "f": "👧", "m": "👦" } },
-      "STYLES": { "adulte": ["", "🦰", "🦱", "🦳", "👱"], "enfant": ["", "🦰", "🦱", "🧢", "👱"] },
       "STYLE_NOMS": {
         "adulte": ["Classique", "Roux", "Frisé", "Cheveux gris", "Blond"],
         "enfant": ["Classique", "Roux", "Frisé", "Casquette", "Blond"]
@@ -9932,7 +9931,7 @@ export const RAW_DATA = {
           },
           "kiosque": {
             "nom": "Le kiosque",
-            "icone": "🎶",
+            "icone": "🎵",
             "journees": 3,
             "bloc": "kiosque",
             "palier": "projet:kiosque",
