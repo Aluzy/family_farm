@@ -1160,6 +1160,359 @@ DESSINS.update({
 })
 
 
+# ---------- lot 4 : les ressources, les trouvailles, les fleurs, le reste ----------
+
+GRIS = rampe('#2e2a30', '#5a5458', '#8a8484', '#bab4ae', '#ece6dc')
+ECORCE = rampe('#2a1608', '#4e2e14', '#7a4c24', '#a8743e', '#d4a46a')
+BOIS_CLAIR = rampe('#6a4420', '#a8743e', '#d8a868', '#f0d098', '#fff0cc')
+LAINE = rampe('#8a7a66', '#c4b49c', '#e8dcc6', '#f8f2e6', '#ffffff')
+PAILLE = rampe('#6a4a10', '#a8801e', '#dab43a', '#f4dc6a', '#fff6b8')
+QUARTZ = rampe('#6a7a8a', '#a8bccc', '#d8e6f0', '#f2f8fc', '#ffffff')
+AMETHYSTE = rampe('#2a0e3a', '#5a2478', '#8c48b0', '#bc84dc', '#ecd0fa')
+FOSSILE = rampe('#3a3024', '#6a5a44', '#9a8668', '#c8b494', '#f0e2c6')
+CORAIL = rampe('#6a1424', '#b42e44', '#e8586a', '#ff94a0', '#ffd8dc')
+ETOILE = rampe('#6a2208', '#b44a14', '#ec7a2a', '#ffae5a', '#ffe4b4')
+ALGUE = rampe('#1a2a10', '#34501a', '#58782a', '#8aa84a', '#c8dc8a')
+HOUBLON = rampe('#2a4018', '#4e7028', '#7ea43e', '#b4d270', '#e8f6b4')
+LAVANDE = rampe('#2a1a4a', '#4e3488', '#7a5cbc', '#a88ae0', '#dccafa')
+
+
+def rondins():
+    t = Toile()
+    for cx, cy in ((12, 20), (20, 13)):   # deux rondins, vus en biais : l'écorce puis le bout coupé
+        t.peindre(fuseau(cx - 6, cy + 4, cx + 9, cy - 3, 5.6, 5.6), ECORCE, base=0.15, pente=0.8, graine=70 + cx)
+        t.peindre(boule(cx - 6, cy + 4, 4.6, 5.6), BOIS_CLAIR, base=0.5, pente=0.45)
+        for r in (1.2, 2.6, 3.8):   # les cernes
+            for k in range(0, 360, 20):
+                a = math.radians(k)
+                t.point(round(cx - 6 + r * 0.82 * math.cos(a)), round(cy + 4 + r * math.sin(a)), BOIS_CLAIR, 0.25)
+    return t.contour()
+
+
+def caillou():
+    t = Toile().peindre(boule(16, 19, 13, 10, lobes=5, prof=0.1, rot=0.7), GRIS, base=0.12, pente=0.85, grain=0.06,
+                        graine=72)
+    for i in range(6):   # une arête
+        t.point(10 + i, 13 + i // 2, GRIS, 0.95)
+        t.point(10 + i, 14 + i // 2, GRIS, 0.3)
+    for x, y in ((20, 24), (21, 24), (22, 23)):
+        t.point(x, y, VERT, 0.45)
+    return t.contour()
+
+
+def laine():
+    t = Toile()
+    for cx, cy, r in ((10, 19, 6), (17, 15, 7), (23, 19, 6), (13, 23, 6), (20, 23, 6), (16, 20, 6)):
+        t.peindre(boule(cx, cy, r, r * 0.9), LAINE, base=0.25, pente=0.75, grain=0.06, graine=73)
+    for cx, cy in ((9, 17), (16, 12), (22, 17), (12, 21), (19, 20)):   # les boucles
+        for a in range(0, 300, 40):
+            t.point(round(cx + 1.6 * math.cos(math.radians(a))), round(cy + 1.4 * math.sin(math.radians(a))), LAINE, 0.35)
+    return t.contour()
+
+
+def paille():
+    t = Toile()
+    t.peindre(lambda x, y: (-0.3, -0.6) if 3 <= x <= 25 and 9 <= y <= 14 and x >= 3 + (14 - y) * 0.8 else None, PAILLE,
+              base=0.55, pente=0.45, grain=0.08, graine=74)   # le dessus
+    t.peindre(lambda x, y: (0.0, 0.3) if 3 <= x <= 25 and 14 < y <= 27 else None, PAILLE, base=0.3, pente=0.6, grain=0.1,
+              graine=75)
+    t.peindre(lambda x, y: (0.6, 0.2) if 25 < x <= 29 and 9 + (29 - x) * 0.0 <= y <= 27 and y >= 9 + (x - 25) * 0.0 and
+              y - 9 >= (29 - x) * 0 else None, PAILLE, base=0.2, pente=0.5, grain=0.1)
+    for x in (9, 19):   # les liens
+        for y in range(10, 28):
+            t.point(x, y, ROUGE, 0.4)
+    for k in range(12):   # des brins
+        x, y = 4 + (k * 7) % 21, 16 + (k * 5) % 10
+        t.point(x, y, PAILLE, 0.85)
+        t.point(x + 1, y, PAILLE, 0.6)
+    return t.contour()
+
+
+def cristaux(r, socle=GRIS):
+    def d():
+        t = Toile()
+        t.peindre(boule(16, 25, 13, 5), socle, base=0.2, pente=0.7, grain=0.06)
+        for cx, h, w, a in ((16, 20, 4.2, 0), (9, 13, 3.4, -25), (23, 15, 3.6, 22), (12, 9, 2.6, -10), (20, 10, 2.8, 12)):
+            ar = math.radians(a)
+            bx, by = cx + h * math.sin(ar), 25 - h * math.cos(ar)
+            t.peindre(fuseau(cx, 25, bx, by, w, w * 0.9, 1.0), r, base=0.25, pente=0.75)
+            t.peindre(goutte(bx, by + 1.5, w * 0.85, w * 1.6), r, base=0.5, pente=0.5)   # la pointe
+            for k in range(int(h * 0.7)):
+                t.point(round(cx - w * 0.4 + k * math.sin(ar)), round(25 - k * math.cos(ar) - 1), r, 1.0)
+        return t.contour()
+    return d
+
+
+def ammonite():
+    t = Toile().peindre(boule(16, 17, 13, 12), FOSSILE, base=0.2, pente=0.75, grain=0.05, graine=76)
+    for k in range(260):   # la spirale et ses côtes
+        a = k * 0.07
+        r = 1.2 + a * 1.05
+        if r > 12:
+            break
+        x, y = 16 + r * math.cos(a), 17 + r * 0.92 * math.sin(a)
+        t.point(round(x), round(y), FOSSILE, 0.15)
+        if k % 6 == 0:
+            t.point(round(16 + (r + 1) * math.cos(a)), round(17 + (r + 1) * 0.92 * math.sin(a)), FOSSILE, 0.9)
+    return t.contour()
+
+
+def trilobite():
+    t = Toile().peindre(boule(16, 17, 10, 13), FOSSILE, base=0.18, pente=0.8, graine=77)
+    t.peindre(boule(16, 7, 9, 4.6), FOSSILE, base=0.3, pente=0.7)   # la tête
+    for y in range(11, 30, 2):   # les segments
+        for x in range(5, 28):
+            if t.plein(x, y):
+                t.point(x, y, FOSSILE, 0.15)
+    for y in range(9, 29):   # l'axe
+        t.point(16, y, FOSSILE, 0.9)
+        t.point(17, y, FOSSILE, 0.45)
+    return t.contour()
+
+
+def coquille():
+    t = Toile()
+    def f(x, y):
+        dx, dy = x - 16, 27 - y
+        r, a = math.hypot(dx, dy), math.atan2(dx, dy)
+        if dy < 0 or r > 15 or abs(a) > 1.15:
+            return None
+        return (math.sin(a) * 0.8, -0.4 + 0.3 * math.cos(9 * a))   # (les côtes : la lumière ondule)
+    t.peindre(f, ETOILE, base=0.2, pente=0.85, graine=78)
+    t.peindre(lambda x, y: (0.0, 0.3) if abs(x - 16) <= 4 - (y - 27) * 0.5 and 26 <= y <= 30 else None, ETOILE, base=0.35)
+    return t.contour()
+
+
+def bulot():
+    t = Toile().peindre(goutte(14, 20, 9, 18), FOSSILE, base=0.2, pente=0.8, graine=79)
+    for k in range(4):   # les tours de spire
+        y = 6 + k * 4
+        for x in range(4, 28):
+            if t.plein(x, y) and t.plein(x, y + 1):
+                t.point(x, y, FOSSILE, 0.15)
+    t.peindre(boule(19, 22, 4, 6), ROSE, base=0.35, pente=0.6)   # l'ouverture
+    return t.contour()
+
+
+def corail():
+    t = Toile()
+    def branche(x, y, a, lg, ep):
+        if lg < 3:
+            return
+        ar = math.radians(a)
+        x1, y1 = x + lg * math.sin(ar), y - lg * math.cos(ar)
+        t.peindre(fuseau(x, y, x1, y1, ep, ep * 0.8), CORAIL, base=0.25, pente=0.75)
+        t.peindre(boule(x1, y1, ep * 0.9, ep * 0.9), CORAIL, base=0.4, pente=0.6)
+        branche(x1, y1, a - 28, lg * 0.66, ep * 0.8)
+        branche(x1, y1, a + 30, lg * 0.6, ep * 0.8)
+    branche(16, 31, 0, 12, 3.0)
+    return t.contour()
+
+
+def perle():
+    t = Toile()
+    t.peindre(coupe(boule(16, 20, 14, 9), y0=19), GRIS, base=0.2, pente=0.75, graine=80)   # la coquille du bas
+    t.peindre(plat(16, 19, 13, 5.6), ROSE, base=0.5, pente=0.45)                            # la nacre
+    t.peindre(coupe(boule(16, 12, 13.5, 8), y1=13), GRIS, base=0.25, pente=0.7, graine=81)   # le couvercle
+    t.peindre(boule(16, 18.5, 3.6, 3.4), LAIT, base=0.4, pente=0.6)                         # la perle
+    reflet(t, LAIT, ((15, 17), (14, 17)))
+    return t.contour()
+
+
+def etoile_mer():
+    t = Toile()
+    def f(x, y):
+        dx, dy = x - 16, y - 17
+        r, a = math.hypot(dx, dy), math.atan2(dy, dx) + math.pi / 2
+        rb = 5 + 9.5 * abs(math.cos(2.5 * a)) ** 2.2
+        return (dx / rb * 0.8, dy / rb * 0.8) if r <= rb else None
+    t.peindre(f, ETOILE, base=0.2, pente=0.8, graine=82)
+    for k in range(5):
+        a = -math.pi / 2 + k * 2 * math.pi / 5
+        for r in (4, 7, 10):
+            t.point(round(16 + r * math.cos(a)), round(17 + r * math.sin(a)), LAIT, 0.8)
+    return t.contour()
+
+
+def algues():
+    t = Toile()
+    for x0, ph, h in ((9, 0.0, 26), (16, 1.3, 28), (23, 2.4, 24)):
+        for y in range(30 - h, 31):
+            x = x0 + 2.2 * math.sin((y / 5.0) + ph)
+            w = 2.0 + 0.6 * math.sin(y / 3.0 + ph)
+            t.peindre(lambda xx, yy, x=x, y=y, w=w: ((xx - x) / w * 0.8, 0.0) if abs(yy - y) < 0.6 and abs(xx - x) <= w
+                      else None, ALGUE, base=0.3, pente=0.7)
+    return t.contour()
+
+
+def herbes():
+    t = Toile()
+    for a in (-112, -96, -80, -66):
+        ar = math.radians(a)
+        x1, y1 = 16 + 24 * math.cos(ar), 30 + 24 * math.sin(ar)
+        tige(t, [(16, 30), (round(x1), round(y1))], VERT, 0.5)
+        for i in range(3, 9):
+            x, y = 16 + i * 2.6 * math.cos(ar), 30 + i * 2.6 * math.sin(ar)
+            feuille(t, x, y, a - 50, 4, 1.4, VERT, False)
+            feuille(t, x, y, a + 50, 4, 1.4, VERT, False)
+    for x, y in ((9, 8), (21, 6), (15, 5)):
+        t.peindre(boule(x, y, 1.6, 1.6), LAVANDE, base=0.5)
+    for x in range(13, 20):
+        t.point(x, 25, ROUGE, 0.45)
+    return t.contour()
+
+
+def houblon():
+    t = Toile()
+    tige(t, [(4, 3), (12, 6), (20, 5), (28, 3)], TIGE, 0.5)
+    for cx, cy in ((8, 15), (24, 14), (16, 22)):
+        tige(t, [(cx, 5), (cx, cy - 6)], TIGE, 0.45)
+        for k in range(5):   # les bractées en écailles, de plus en plus étroites
+            w = 4.6 - k * 0.7
+            t.peindre(boule(cx, cy - 4 + k * 2.4, w, 2.0), HOUBLON, base=0.3, pente=0.7)
+    feuille(t, 22, 6, -30, 8, 3)
+    return t.contour()
+
+
+def fleur(petales, r, coeur, n=5, rayon=10.0, forme=0.5, pistil=3.0):
+    """Une fleur de face, un peu de biais, sur sa tige avec une feuille."""
+    def d():
+        t = Toile()
+        tige(t, [(16, 31), (16, 16)], VERT, 0.5)
+        feuille(t, 16, 26, -35, 9, 2.8)
+        cx, cy = 16, 12
+        def f(x, y):
+            dx, dy = x - cx, (y - cy) / 0.85
+            rr, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            rb = rayon * (forme + (1 - forme) * abs(math.cos(n * a / 2)))
+            return (dx / rayon * 0.7, dy / rayon * 0.7) if rr <= rb else None
+        t.peindre(f, r, base=0.25, pente=0.75, graine=83)
+        for k in range(n):   # les sillons entre les pétales
+            a = k * 2 * math.pi / n + math.pi / n
+            for q in range(2, int(rayon * forme) + 1):
+                t.point(round(cx + q * math.cos(a)), round(cy + q * 0.85 * math.sin(a)), r, 0.2)
+        t.peindre(boule(cx, cy, pistil, pistil * 0.85), coeur, base=0.3, pente=0.7)
+        return t.contour()
+    return d
+
+
+def epi_fleuri(r, conique=False):
+    def d():
+        t = Toile()
+        tige(t, [(16, 31), (16, 6)], VERT, 0.5)
+        feuille(t, 16, 27, -40, 8, 2.6)
+        feuille(t, 16, 25, -140, 8, 2.6)
+        for k in range(9):
+            y = 6 + k * 2.2
+            w = (1.6 + k * 0.45) if conique else 2.4
+            t.peindre(boule(16 - w * 0.7, y, w * 0.7, 1.4), r, base=0.3, pente=0.7)
+            t.peindre(boule(16 + w * 0.7, y + 0.8, w * 0.7, 1.4), r, base=0.3, pente=0.7)
+        return t.contour()
+    return d
+
+
+def myosotis():
+    t = Toile()
+    tige(t, [(16, 31), (16, 14)], VERT, 0.5)
+    feuille(t, 16, 26, -30, 9, 2.6)
+    for cx, cy in ((10, 11), (17, 7), (22, 12), (15, 15), (9, 18), (21, 19)):
+        t.peindre(boule(cx, cy, 3.2, 3.0, lobes=5, prof=0.22), BLEU, base=0.4, pente=0.6)
+        t.point(cx, cy, JAUNE, 0.9)
+    return t.contour()
+
+
+def croissant():
+    t = Toile()
+    for k in range(5):   # cinq segments en croissant
+        a = math.radians(200 + k * 35)
+        cx, cy = 16 + 11 * math.cos(a), 21 + 9 * math.sin(a)
+        r = 7.0 if k == 2 else 5.6 if k in (1, 3) else 4.0
+        t.peindre(boule(cx, cy, r, r * 0.85), CROUTE, base=0.2, pente=0.8, graine=84 + k)
+    return t.contour()
+
+
+def pizza():
+    t = Toile()
+    t.peindre(lambda x, y: (-0.2, -0.5) if 5 <= y <= 30 and abs(x - 16) <= (30 - y) * 0.52 else None, FROMAGE,
+              base=0.4, pente=0.55, grain=0.06, graine=85)
+    t.peindre(lambda x, y: (0.0, -0.6) if 3 <= y <= 7 and abs(x - 16) <= 13.5 - (y - 3) * 0.2 else None, CROUTE,
+              base=0.3, pente=0.7)   # la croûte
+    for cx, cy in ((13, 12), (19, 13), (16, 19), (15, 25)):
+        t.peindre(boule(cx, cy, 2.4, 2.1), VIANDE, base=0.25, pente=0.75)
+    for x, y in ((11, 16), (20, 18), (17, 9)):
+        t.point(x, y, VERT, 0.5)
+    return t.contour()
+
+
+def burger():
+    t = Toile()
+    t.peindre(plat(16, 26, 13, 3.6), CROUTE, base=0.3, pente=0.7)                               # le pain du bas
+    t.peindre(lambda x, y: (0, 0.3) if abs(x - 16) <= 14 and 21 <= y <= 25 else None, CHOCO, base=0.3, pente=0.6)   # steak
+    t.peindre(lambda x, y: (0, -0.2) if abs(x - 16) <= 14.5 - (x % 4 == 0) and 19.5 <= y <= 21 else None, VERT,
+              base=0.45)                                                                         # la salade
+    t.peindre(lambda x, y: (0, -0.3) if abs(x - 16) <= 13 and 18.5 <= y <= 20 + (abs(x - 16) % 5 == 0) * 1.5 else None,
+              FROMAGE, base=0.6)                                                                 # le fromage
+    t.peindre(coupe(boule(16, 18, 14, 13), y1=18.5), CROUTE, base=0.15, pente=0.85, graine=86)  # le chapeau
+    for x, y in ((10, 10), (14, 8), (19, 9), (22, 12), (12, 13), (17, 12)):   # le sésame
+        t.point(x, y, LAIT, 1.0)
+    return t.contour()
+
+
+def frites():
+    t = Toile()
+    for k in range(7):
+        x = 8 + k * 2.6
+        h = 9 + (k * 5) % 6
+        t.peindre(fuseau(x, 16, x + (k - 3) * 0.6, 16 - h, 1.2, 1.2), FROMAGE, base=0.4, pente=0.6)
+    t.peindre(lambda x, y: ((x - 16) / 11 * 0.8, 0.2) if 14 <= y <= 30 and abs(x - 16) <= 11 - (y - 14) * 0.18 else None,
+              ROUGE, base=0.25, pente=0.75)
+    t.peindre(boule(16, 22, 3.6, 3.2), FROMAGE, base=0.5)   # un motif sur le cornet
+    return t.contour()
+
+
+def ordinateur():
+    t = Toile()
+    t.peindre(lambda x, y: (0.0, -0.2) if abs(x - 16) <= 13 and 4 <= y <= 20 else None, GRIS, base=0.3, pente=0.6)
+    t.peindre(lambda x, y: (-0.2, -0.3) if abs(x - 16) <= 11 and 6 <= y <= 18 else None, BLEU, base=0.35, pente=0.6)
+    t.peindre(lambda x, y: (0.0, -0.5) if abs(x - 16) <= 15 - (y - 21) * 0.0 and 21 <= y <= 27 and
+              abs(x - 16) <= 13 + (y - 21) * 0.4 else None, GRIS, base=0.45, pente=0.5)   # le clavier
+    for y in (23, 25):
+        for x in range(6, 27, 2):
+            t.point(x, y, GRIS, 0.2)
+    for x, y in ((8, 8), (9, 8), (8, 9)):
+        t.point(x, y, BLEU, 1.0)
+    return t.contour()
+
+
+def mout():
+    t = Toile()
+    t.peindre(lambda x, y: ((x - 16) / 13 * 0.8, 0.2) if 13 <= y <= 29 and abs(x - 16) <= 13 - (y - 13) * 0.12 else None,
+              BOIS_CLAIR, base=0.2, pente=0.75, graine=87)   # la cuve
+    for y in (16, 26):
+        for x in range(3, 30):
+            if t.plein(x, y):
+                t.point(x, y, GRIS, 0.35)
+    t.peindre(plat(16, 13, 13, 4.6), AMBRE, base=0.25, pente=0.6, grain=0.06)
+    for x, y in ((10, 12), (14, 13), (19, 12)):
+        t.point(x, y, LAIT, 0.8)
+    return t.contour()
+
+
+DESSINS.update({
+    'bois': rondins, 'pierre': caillou, 'laine': laine, 'paille': paille, 'quartz': cristaux(QUARTZ),
+    'amethyste': cristaux(AMETHYSTE), 'ammonite': ammonite, 'trilobite': trilobite, 'coquille': coquille,
+    'bulot': bulot, 'corail': corail, 'perle': perle, 'etoile_mer': etoile_mer, 'algues': algues,
+    'herbes_montagne': herbes, 'houblon': houblon,
+    'fleur_coquelicot': fleur(4, ROUGE, NOIR, n=4, rayon=11, forme=0.75, pistil=2.6),
+    'fleur_pavot': fleur(4, ORANGE, OR, n=4, rayon=10.5, forme=0.7, pistil=2.4),
+    'fleur_tournesol': fleur(16, OR, CAFE, n=16, rayon=12, forme=0.7, pistil=5.4),
+    'fleur_myosotis': myosotis, 'fleur_lavande': epi_fleuri(LAVANDE), 'fleur_lupin': epi_fleuri(ROSE, conique=True),
+    'hibiscus': fleur(5, ROUGE, JAUNE, n=5, rayon=12.5, forme=0.6, pistil=1.8),
+    'croissant': croissant, 'pizza': pizza, 'burger': burger, 'frites': frites, 'ordinateur': ordinateur,
+    'mout_houblon': mout,
+})
+
+
 def icones_des_objets():
     """L'emoji de chaque objet du jeu, tel que le moteur le donne (data/items.json, data/crops.json…)."""
     code = "import('./js/engine/index.js').then(({ DATA }) => console.log(JSON.stringify(" \
