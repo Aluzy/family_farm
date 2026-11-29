@@ -54,16 +54,15 @@ def plant():
 
 
 def main():
-    raisin().save(os.path.join(ICONES, 'raisin.png'))
     plant().save(os.path.join(ICONES, 'plant_vigne.png'))
     chemin = os.path.join(ICONES, 'icones.json')
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
-    table['🍇'] = 'raisin.png'
+    # (la grappe de l'inventaire, 🍇 : scripts/icones/hd32.py, en 32 × 32)
     table['🌱‍🍇'] = 'plant_vigne.png'
     with open(chemin, 'w', encoding='utf8') as f:
         json.dump(table, f, ensure_ascii=False, indent=1)
-    print('assets/icones/raisin.png, plant_vigne.png ; puis : python3 scripts/icones/build.py')
+    print('assets/icones/plant_vigne.png ; puis : python3 scripts/icones/build.py')
 
 
 if __name__ == '__main__':
