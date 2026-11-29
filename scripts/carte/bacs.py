@@ -238,9 +238,13 @@ def main():
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
     for emoji, (fichier, forme, fl) in EMOJIS_BACS.items():
+        if table.get(emoji, '').startswith('hd_'):
+            continue  # (dessinée en 32 × 32 : scripts/icones/hd32.py)
         icone_bac(forme, fl).save(os.path.join(ICONES, fichier + '.png'))
         table[emoji] = fichier + '.png'
     for emoji, nom in EMOJIS_GRAINES.items():
+        if table.get(emoji, '').startswith('hd_'):
+            continue  # (dessinée en 32 × 32 : scripts/icones/hd32.py)
         icone_graine(nom).save(os.path.join(ICONES, f'graine_{nom}.png'))
         table[emoji] = f'graine_{nom}.png'
     with open(chemin, 'w', encoding='utf8') as f:
