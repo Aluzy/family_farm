@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 486 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 501 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -68,9 +68,17 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/crescent_moon.png" width="48" height="48" alt=""> | 🌙 | [`crescent_moon.png`](crescent_moon.png) |
 | <img src="apercu/cloud_with_rain.png" width="48" height="48" alt=""> | 🌧 | [`cloud_with_rain.png`](cloud_with_rain.png) |
 | <img src="apercu/chestnut.png" width="48" height="48" alt=""> | 🌰 | [`chestnut.png`](chestnut.png) |
+| <img src="apercu/graine_saule.png" width="48" height="48" alt=""> | 🌰‍☁ | [`graine_saule.png`](graine_saule.png) |
+| <img src="apercu/graine_bouleau.png" width="48" height="48" alt=""> | 🌰‍🍂 | [`graine_bouleau.png`](graine_bouleau.png) |
+| <img src="apercu/graine_arbre_pre.png" width="48" height="48" alt=""> | 🌰‍🍃 | [`graine_arbre_pre.png`](graine_arbre_pre.png) |
+| <img src="apercu/graine_chataignier.png" width="48" height="48" alt=""> | 🌰‍🟢 | [`graine_chataignier.png`](graine_chataignier.png) |
 | <img src="apercu/seedling.png" width="48" height="48" alt=""> | 🌱 | [`seedling.png`](seedling.png) |
+| <img src="apercu/graine_fleur_mauve.png" width="48" height="48" alt=""> | 🌱‍🌸 | [`graine_fleur_mauve.png`](graine_fleur_mauve.png) |
 | <img src="apercu/graine_coquelicot.png" width="48" height="48" alt=""> | 🌱‍🌺 | [`graine_coquelicot.png`](graine_coquelicot.png) |
 | <img src="apercu/seedling+sunflower.png" width="48" height="48" alt=""> | 🌱‍🌻 | [`seedling+sunflower.png`](seedling+sunflower.png) |
+| <img src="apercu/graine_fleurs_champs.png" width="48" height="48" alt=""> | 🌱‍🌼 | [`graine_fleurs_champs.png`](graine_fleurs_champs.png) |
+| <img src="apercu/graine_herbe.png" width="48" height="48" alt=""> | 🌱‍🌾 | [`graine_herbe.png`](graine_herbe.png) |
+| <img src="apercu/spores_champignon.png" width="48" height="48" alt=""> | 🌱‍🍄 | [`spores_champignon.png`](spores_champignon.png) |
 | <img src="apercu/seedling+tomato.png" width="48" height="48" alt=""> | 🌱‍🍅 | [`seedling+tomato.png`](seedling+tomato.png) |
 | <img src="apercu/seedling+aubergine.png" width="48" height="48" alt=""> | 🌱‍🍆 | [`seedling+aubergine.png`](seedling+aubergine.png) |
 | <img src="apercu/plant_vigne.png" width="48" height="48" alt=""> | 🌱‍🍇 | [`plant_vigne.png`](plant_vigne.png) |
@@ -83,11 +91,13 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/graine_myosotis.png" width="48" height="48" alt=""> | 🌱‍💠 | [`graine_myosotis.png`](graine_myosotis.png) |
 | <img src="apercu/graine_lupin.png" width="48" height="48" alt=""> | 🌱‍💮 | [`graine_lupin.png`](graine_lupin.png) |
 | <img src="apercu/seedling+large_orange_circle.png" width="48" height="48" alt=""> | 🌱‍🟠 | [`seedling+large_orange_circle.png`](seedling+large_orange_circle.png) |
+| <img src="apercu/graine_fleur_rouge.png" width="48" height="48" alt=""> | 🌱‍🥀 | [`graine_fleur_rouge.png`](graine_fleur_rouge.png) |
 | <img src="apercu/seedling+cucumber.png" width="48" height="48" alt=""> | 🌱‍🥒 | [`seedling+cucumber.png`](seedling+cucumber.png) |
 | <img src="apercu/seedling+carrot.png" width="48" height="48" alt=""> | 🌱‍🥕 | [`seedling+carrot.png`](seedling+carrot.png) |
 | <img src="apercu/seedling+leafy_green.png" width="48" height="48" alt=""> | 🌱‍🥬 | [`seedling+leafy_green.png`](seedling+leafy_green.png) |
 | <img src="apercu/seedling+onion.png" width="48" height="48" alt=""> | 🌱‍🧅 | [`seedling+onion.png`](seedling+onion.png) |
 | <img src="apercu/graine_lavande.png" width="48" height="48" alt=""> | 🌱‍🪻 | [`graine_lavande.png`](graine_lavande.png) |
+| <img src="apercu/graine_buisson.png" width="48" height="48" alt=""> | 🌱‍🫐 | [`graine_buisson.png`](graine_buisson.png) |
 | <img src="apercu/seedling+bell_pepper.png" width="48" height="48" alt=""> | 🌱‍🫑 | [`seedling+bell_pepper.png`](seedling+bell_pepper.png) |
 | <img src="apercu/evergreen_tree+large_brown_circle.png" width="48" height="48" alt=""> | 🌲‍🟤 | [`evergreen_tree+large_brown_circle.png`](evergreen_tree+large_brown_circle.png) |
 | <img src="apercu/deciduous_tree.png" width="48" height="48" alt=""> | 🌳 | [`deciduous_tree.png`](deciduous_tree.png) |
@@ -505,6 +515,11 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/bell_pepper.png" width="48" height="48" alt=""> | 🫑 | [`bell_pepper.png`](bell_pepper.png) |
 | <img src="apercu/fondue.png" width="48" height="48" alt=""> | 🫕 | [`fondue.png`](fondue.png) |
 | <img src="apercu/beans.png" width="48" height="48" alt=""> | 🫘 | [`beans.png`](beans.png) |
+| <img src="apercu/graine_pommier.png" width="48" height="48" alt=""> | 🫘‍🍎 | [`graine_pommier.png`](graine_pommier.png) |
+| <img src="apercu/graine_poirier.png" width="48" height="48" alt=""> | 🫘‍🍐 | [`graine_poirier.png`](graine_poirier.png) |
+| <img src="apercu/graine_pecher.png" width="48" height="48" alt=""> | 🫘‍🍑 | [`graine_pecher.png`](graine_pecher.png) |
+| <img src="apercu/graine_cerisier.png" width="48" height="48" alt=""> | 🫘‍🍒 | [`graine_cerisier.png`](graine_cerisier.png) |
+| <img src="apercu/graine_abricotier.png" width="48" height="48" alt=""> | 🫘‍🟠 | [`graine_abricotier.png`](graine_abricotier.png) |
 | <img src="apercu/jar.png" width="48" height="48" alt=""> | 🫙 | [`jar.png`](jar.png) |
 | <img src="apercu/jar+chestnut.png" width="48" height="48" alt=""> | 🫙‍🌰 | [`jar+chestnut.png`](jar+chestnut.png) |
 | <img src="apercu/jar+strawberry.png" width="48" height="48" alt=""> | 🫙‍🍓 | [`jar+strawberry.png`](jar+strawberry.png) |

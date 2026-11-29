@@ -31,8 +31,12 @@ test('ce que donne chaque plante : le gland, la pomme de pin, sa graine, celle d
   const d = (id) => semenceDe(cat.parId.get(id));
   assert.equal(d('feuillu'), 'gland');
   for (const c of ['sapin', 'pin_tordu', 'sapin_nain']) assert.equal(d(c), 'pomme_de_pin');
-  for (const p of ['bouleau', 'saule', 'arbre_pre', 'chataignier', 'lavande', 'coquelicot', 'pommier_sauvage'])
+  for (const p of ['bouleau', 'saule', 'arbre_pre', 'chataignier', 'fleur_rouge', 'pommier_sauvage'])
     assert.equal(d(p), 'graine_ile_' + p);
+  // (les fleurs qui ont leur sachet au jeu : ce sachet, pas une graine à elles)
+  assert.equal(d('lavande'), 'graine_lavande');
+  assert.equal(d('coquelicot'), 'graine_coquelicot');
+  assert.equal(d('pavot_californie'), 'graine_pavot');
   assert.equal(d('ronces'), 'graine_buisson');
   assert.equal(d('jonc'), 'graine_herbe');
   assert.equal(d('champignon_bleu'), 'spores_champignon');

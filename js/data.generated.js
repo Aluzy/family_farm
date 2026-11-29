@@ -10055,22 +10055,23 @@ export const RAW_DATA = {
         "champignon": { "objet": "spores_champignon", "choix": "tous" }
       },
       "OBJETS": {
-        "graine_buisson": { "nom": "Graine de buisson", "icone": "🫐" },
-        "graine_herbe": { "nom": "Graine d'herbe", "icone": "🌾" },
-        "spores_champignon": { "nom": "Spores de champignon", "icone": "🍄‍🟫" }
+        "graine_buisson": { "nom": "Graine de buisson", "icone": "🌱‍🫐" },
+        "graine_herbe": { "nom": "Graine d'herbe", "icone": "🌱‍🌾" },
+        "spores_champignon": { "nom": "Spores de champignon", "icone": "🌱‍🍄" }
       },
-      "ICONES": { "arbre": "🌰", "fleur": "🌼", "fruitier": "🫘" },
+      "SACHETS": {
+        "coquelicot": "graine_coquelicot",
+        "pavot_californie": "graine_pavot",
+        "myosotis": "graine_myosotis",
+        "lavande": "graine_lavande",
+        "lupin": "graine_lupin"
+      },
       "NOMS": {
         "bouleau": "Graine de bouleau",
         "saule": "Graine de saule",
         "arbre_pre": "Graine d'arbre des prés",
         "chataignier": "Châtaigne à planter",
         "fleurs": "Graine de fleurs des champs",
-        "coquelicot": "Graine de coquelicot",
-        "pavot_californie": "Graine de pavot de Californie",
-        "myosotis": "Graine de myosotis",
-        "lavande": "Graine de lavande",
-        "lupin": "Graine de lupin",
         "fleur_rouge": "Graine de fleur rouge",
         "fleur_mauve": "Graine de fleur mauve",
         "pommier_sauvage": "Pépin de pommier sauvage",
@@ -10078,6 +10079,20 @@ export const RAW_DATA = {
         "cerisier_sauvage": "Noyau de cerisier sauvage",
         "abricotier_sauvage": "Noyau d'abricotier sauvage",
         "pecher_sauvage": "Noyau de pêcher sauvage"
+      },
+      "ICONES": {
+        "bouleau": "🌰‍🍂",
+        "saule": "🌰‍☁",
+        "arbre_pre": "🌰‍🍃",
+        "chataignier": "🌰‍🟢",
+        "fleurs": "🌱‍🌼",
+        "fleur_rouge": "🌱‍🥀",
+        "fleur_mauve": "🌱‍🌸",
+        "pommier_sauvage": "🫘‍🍎",
+        "poirier_sauvage": "🫘‍🍐",
+        "cerisier_sauvage": "🫘‍🍒",
+        "abricotier_sauvage": "🫘‍🟠",
+        "pecher_sauvage": "🫘‍🍑"
       }
     },
     "ECONOMIE": { "SALAIRE": 30, "TAUX": 5, "TAUX_MIN": 0, "TAUX_MAX": 30, "JOURNAL": 30, "DONS": [10, 50, 100, 500] },
