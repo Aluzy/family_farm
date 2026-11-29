@@ -1,0 +1,368 @@
+{
+ "bac_lavande": [
+  "blocs.png",
+  16,
+  24,
+  242
+ ],
+ "banc_jardin": [
+  "blocs.png",
+  16,
+  24,
+  228
+ ],
+ "banc_pierre": [
+  "blocs.png",
+  16,
+  24,
+  239
+ ],
+ "banc_rondins": [
+  "blocs.png",
+  16,
+  24,
+  233
+ ],
+ "bassin_nenuphars": [
+  "blocs.png",
+  16,
+  24,
+  238
+ ],
+ "boite_aux_lettres": "boite_aux_lettres",
+ "boite_lettres_bois": "boite_lettres_bois",
+ "boite_lettres_email": "boite_lettres_email",
+ "boite_lettres_fer": "boite_lettres_fer",
+ "bonhomme_neige": "bonhomme_neige",
+ "cave_affinage": "cave_affinage",
+ "centrifugeuse": [
+  "blocs.png",
+  16,
+  24,
+  216
+ ],
+ "chaise_jardin": [
+  "blocs.png",
+  16,
+  24,
+  227
+ ],
+ "chaise_peinte": [
+  "blocs.png",
+  16,
+  24,
+  235
+ ],
+ "chalet_chevet": "chalet_chevet",
+ "chalet_lit": "chalet_lit",
+ "chalet_tableau": "chalet_tableau",
+ "chalet_tapis": "chalet_tapis",
+ "chaudron": [
+  "blocs.png",
+  16,
+  24,
+  220
+ ],
+ "cheminee_briques": "cheminee_briques",
+ "cheminee_marbre": "cheminee_marbre",
+ "cheminee_pierre": "cheminee_pierre",
+ "citrouille_halloween": "citrouille_halloween",
+ "comptoir_port": "comptoir",
+ "convoyeur": [
+  "blocs.png",
+  16,
+  24,
+  77
+ ],
+ "cottage_chevet": "cottage_chevet",
+ "cottage_lit": "cottage_lit",
+ "cottage_tableau": "cottage_tableau",
+ "cottage_tapis": "cottage_tapis",
+ "couronne_noel": "couronne_noel",
+ "ensacheuse": [
+  "blocs.png",
+  16,
+  24,
+  224
+ ],
+ "enseigne_bois": "enseigne_bois",
+ "enseigne_boulangerie": "enseigne_boulangerie",
+ "enseigne_email": "enseigne_email",
+ "enseigne_fer": "enseigne_fer",
+ "enseigne_forge": "enseigne_forge",
+ "enseigne_fromagerie": "enseigne_fromagerie",
+ "enseigne_mercerie": "enseigne_mercerie",
+ "enseigne_scierie": "enseigne_scierie",
+ "etal": "etal_vide",
+ "fee_chevet": "fee_chevet",
+ "fee_lit": "fee_lit",
+ "fee_tableau": "fee_tableau",
+ "fee_tapis": "fee_tapis",
+ "fontaine_angelot": "fontaine_angelot",
+ "fontaine_grenouille": "fontaine_grenouille",
+ "fontaine_marbre": "fontaine_marbre",
+ "fontaine_pierre": "fontaine_pierre",
+ "fontaine_village": "fontaine_village",
+ "four_boulanger": "four_boulanger",
+ "four_commun": "four_commun",
+ "four_pierre": "four",
+ "guirlande_coeurs": [
+  "guirlandes.png",
+  16,
+  12,
+  10,
+  "x2"
+ ],
+ "guirlande_multicolore": [
+  "guirlandes.png",
+  16,
+  12,
+  4,
+  "x2"
+ ],
+ "jardiniere_pierre": [
+  "blocs.png",
+  16,
+  24,
+  240
+ ],
+ "jarre_coquillages": [
+  "blocs.png",
+  16,
+  24,
+  236
+ ],
+ "kiosque": "kiosque",
+ "lanterne": [
+  "blocs.png",
+  16,
+  24,
+  66
+ ],
+ "lanterne_papier": [
+  "blocs.png",
+  16,
+  24,
+  237
+ ],
+ "lavoir": "lavoir",
+ "mer_chevet": "mer_chevet",
+ "mer_lit": "mer_lit",
+ "mer_tableau": "mer_tableau",
+ "mer_tapis": "mer_tapis",
+ "meuble_armoire_chene": "armoire_chene",
+ "meuble_armoire_glace": "armoire_glace",
+ "meuble_armoire_peinte": "armoire_peinte",
+ "meuble_bibliotheque": "bibliotheque",
+ "meuble_bibliotheque_vitree": "bibliotheque_vitree",
+ "meuble_buffet": "buffet",
+ "meuble_canape": "canape",
+ "meuble_chaise": "chaise",
+ "meuble_chevet": "chevet",
+ "meuble_coffre_jouets": "coffre_jouets",
+ "meuble_commode": "commode",
+ "meuble_cuisine_porte": "cuisine_porte",
+ "meuble_cuisine_sauge": "cuisine_sauge",
+ "meuble_cuisine_tiroirs": "cuisine_tiroirs",
+ "meuble_lampadaire": "lampadaire",
+ "meuble_lit_adulte": "lit_adulte",
+ "meuble_lit_enfant": "lit_enfant",
+ "meuble_plante_aloe": "plante_aloe",
+ "meuble_plante_bonsai": "plante_bonsai",
+ "meuble_plante_cactus": "plante_cactus",
+ "meuble_plante_citronnier": "plante_citronnier",
+ "meuble_plante_ficus": "plante_ficus",
+ "meuble_plante_fougere": "plante_fougere",
+ "meuble_plante_monstera": "plante_monstera",
+ "meuble_plante_orchidee": "plante_orchidee",
+ "meuble_plante_palmier": "plante_palmier",
+ "meuble_plante_sansevieria": "plante_sansevieria",
+ "meuble_table": "table",
+ "meuble_table_basse": "table_basse",
+ "meuble_tableau_1": "tableau_1",
+ "meuble_tableau_2": "tableau_2",
+ "meuble_tableau_3": "tableau_3",
+ "meuble_tapis_1": "tapis_1",
+ "meuble_tapis_2": "tapis_2",
+ "meuble_tapis_3": "tapis_3",
+ "mixeur": [
+  "blocs.png",
+  16,
+  24,
+  218
+ ],
+ "oeuf_geant": "oeuf_geant",
+ "ornement_cerisier_japon": "ornement_cerisier_japon",
+ "ornement_erable_rouge": "ornement_erable_rouge",
+ "ornement_magnolia": "ornement_magnolia",
+ "ornement_saule_pleureur": "ornement_saule_pleureur",
+ "paillasse": "paillasse",
+ "panier_oeufs": "panier_oeufs",
+ "panneau_village": "panneau_village",
+ "papier_peint_damas": [
+  "papiers_peints.png",
+  16,
+  30,
+  3,
+  "x2"
+ ],
+ "papier_peint_etoiles": [
+  "papiers_peints.png",
+  16,
+  30,
+  5,
+  "x2"
+ ],
+ "papier_peint_feuillages": [
+  "papiers_peints.png",
+  16,
+  30,
+  4,
+  "x2"
+ ],
+ "papier_peint_fleurettes": [
+  "papiers_peints.png",
+  16,
+  30,
+  0,
+  "x2"
+ ],
+ "papier_peint_lambris": [
+  "papiers_peints.png",
+  16,
+  30,
+  6,
+  "x2"
+ ],
+ "papier_peint_nuages": [
+  "papiers_peints.png",
+  16,
+  30,
+  7,
+  "x2"
+ ],
+ "papier_peint_rayures": [
+  "papiers_peints.png",
+  16,
+  30,
+  1,
+  "x2"
+ ],
+ "papier_peint_roses": [
+  "papiers_peints.png",
+  16,
+  30,
+  8,
+  "x2"
+ ],
+ "papier_peint_vagues": [
+  "papiers_peints.png",
+  16,
+  30,
+  9,
+  "x2"
+ ],
+ "papier_peint_vichy": [
+  "papiers_peints.png",
+  16,
+  30,
+  2,
+  "x2"
+ ],
+ "pergola": [
+  "blocs.png",
+  16,
+  24,
+  241
+ ],
+ "piano_droit": "piano_droit",
+ "pont_planches": "pont_planches_eo_0",
+ "pressoir": [
+  "blocs.png",
+  16,
+  24,
+  214
+ ],
+ "reservoir": [
+  "blocs.png",
+  16,
+  24,
+  209
+ ],
+ "rosier_blanc": [
+  "rosiers.png",
+  20,
+  40,
+  2
+ ],
+ "rosier_jaune": [
+  "rosiers.png",
+  20,
+  40,
+  3
+ ],
+ "rosier_multicolore": [
+  "rosiers.png",
+  20,
+  40,
+  0
+ ],
+ "rosier_rouge": [
+  "rosiers.png",
+  20,
+  40,
+  1
+ ],
+ "rouet_metier": "rouet_metier",
+ "sapin_noel": "sapin_noel",
+ "scie_long": "scie_long",
+ "sol_blanchi": [
+  "blocs.png",
+  16,
+  24,
+  274,
+  "x2"
+ ],
+ "sol_flotte": [
+  "blocs.png",
+  16,
+  24,
+  290,
+  "x2"
+ ],
+ "sol_meleze": [
+  "blocs.png",
+  16,
+  24,
+  258,
+  "x2"
+ ],
+ "sol_pastel": [
+  "blocs.png",
+  16,
+  24,
+  306,
+  "x2"
+ ],
+ "table_jardin": [
+  "blocs.png",
+  16,
+  24,
+  226
+ ],
+ "table_rondins": [
+  "blocs.png",
+  16,
+  24,
+  234
+ ],
+ "tableau_ardoise": "tableau_ardoise",
+ "tableau_liege": "tableau_liege",
+ "tas_citrouilles": "tas_citrouilles",
+ "tonneau": [
+  "blocs.png",
+  16,
+  24,
+  222
+ ]
+}

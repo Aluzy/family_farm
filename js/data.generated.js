@@ -743,7 +743,7 @@ export const RAW_DATA = {
     },
     "table_jardin": {
       "nom": "Table de jardin",
-      "icone": "🍽️",
+      "icone": "🍽‍🟨",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -752,7 +752,7 @@ export const RAW_DATA = {
     },
     "chaise_jardin": {
       "nom": "Chaise de jardin",
-      "icone": "🪑",
+      "icone": "🪑‍🟧",
       "prix": 15,
       "mangeable": false,
       "categorie": "matériau",
@@ -761,7 +761,7 @@ export const RAW_DATA = {
     },
     "banc_jardin": {
       "nom": "Banc de jardin",
-      "icone": "🛋️",
+      "icone": "🛋‍🟦",
       "prix": 25,
       "mangeable": false,
       "categorie": "matériau",
@@ -770,7 +770,7 @@ export const RAW_DATA = {
     },
     "banc_rondins": {
       "nom": "Banc en rondins",
-      "icone": "🪵",
+      "icone": "🪵‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -779,7 +779,7 @@ export const RAW_DATA = {
     },
     "table_rondins": {
       "nom": "Table en rondins",
-      "icone": "🪵",
+      "icone": "🪵‍🟨",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -788,7 +788,7 @@ export const RAW_DATA = {
     },
     "chaise_peinte": {
       "nom": "Chaise peinte",
-      "icone": "🪑",
+      "icone": "🪑‍🟨",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -797,7 +797,7 @@ export const RAW_DATA = {
     },
     "jarre_coquillages": {
       "nom": "Jarre aux coquillages",
-      "icone": "🏺",
+      "icone": "🏺‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -806,7 +806,7 @@ export const RAW_DATA = {
     },
     "lanterne_papier": {
       "nom": "Lanterne de papier",
-      "icone": "🏮",
+      "icone": "🏮‍🟧",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -815,7 +815,7 @@ export const RAW_DATA = {
     },
     "bassin_nenuphars": {
       "nom": "Bassin aux nénuphars (ancien)",
-      "icone": "🪷",
+      "icone": "🪷‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -826,7 +826,7 @@ export const RAW_DATA = {
     "bassin": { "nom": "Bassin", "icone": "🪷‍🧱", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "banc_pierre": {
       "nom": "Banc de pierre",
-      "icone": "🪨",
+      "icone": "🪨‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -835,7 +835,7 @@ export const RAW_DATA = {
     },
     "jardiniere_pierre": {
       "nom": "Jardinière de pierre",
-      "icone": "🪴",
+      "icone": "🪴‍🟨",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -844,7 +844,7 @@ export const RAW_DATA = {
     },
     "rosier_multicolore": {
       "nom": "Rosier grimpant multicolore",
-      "icone": "🌹",
+      "icone": "🌹‍🟨",
       "prix": 25,
       "mangeable": false,
       "categorie": "matériau",
@@ -854,7 +854,7 @@ export const RAW_DATA = {
     },
     "rosier_rouge": {
       "nom": "Rosier grimpant rouge",
-      "icone": "🌹",
+      "icone": "🌹‍🟩",
       "prix": 25,
       "mangeable": false,
       "categorie": "matériau",
@@ -864,7 +864,7 @@ export const RAW_DATA = {
     },
     "rosier_blanc": {
       "nom": "Rosier grimpant blanc",
-      "icone": "🌹",
+      "icone": "🌹‍🟥",
       "prix": 25,
       "mangeable": false,
       "categorie": "matériau",
@@ -874,7 +874,7 @@ export const RAW_DATA = {
     },
     "rosier_jaune": {
       "nom": "Rosier grimpant jaune",
-      "icone": "🌹",
+      "icone": "🌹‍🟧",
       "prix": 25,
       "mangeable": false,
       "categorie": "matériau",
@@ -884,7 +884,7 @@ export const RAW_DATA = {
     },
     "papier_peint_fleurettes": {
       "nom": "Papier peint fleurettes",
-      "icone": "🧻",
+      "icone": "🧻‍🟩",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -895,7 +895,7 @@ export const RAW_DATA = {
     },
     "papier_peint_rayures": {
       "nom": "Papier peint rayures",
-      "icone": "🧻",
+      "icone": "🧻‍🟫",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -906,7 +906,7 @@ export const RAW_DATA = {
     },
     "papier_peint_vichy": {
       "nom": "Papier peint carreaux vichy",
-      "icone": "🧻",
+      "icone": "🧻‍🔴",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -917,7 +917,7 @@ export const RAW_DATA = {
     },
     "papier_peint_damas": {
       "nom": "Papier peint damas",
-      "icone": "🧻",
+      "icone": "🧻‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -928,7 +928,7 @@ export const RAW_DATA = {
     },
     "papier_peint_feuillages": {
       "nom": "Papier peint feuillages",
-      "icone": "🧻",
+      "icone": "🧻‍🟨",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -939,7 +939,7 @@ export const RAW_DATA = {
     },
     "papier_peint_etoiles": {
       "nom": "Papier peint étoiles",
-      "icone": "🧻",
+      "icone": "🧻‍🟧",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -961,7 +961,7 @@ export const RAW_DATA = {
     },
     "guirlande_multicolore": {
       "nom": "Guirlande lumineuse multicolore",
-      "icone": "🎆",
+      "icone": "🎆‍🟥",
       "prix": 60,
       "mangeable": false,
       "categorie": "matériau",
@@ -983,7 +983,7 @@ export const RAW_DATA = {
     },
     "guirlande_coeurs": {
       "nom": "Guirlande de cœurs",
-      "icone": "💖",
+      "icone": "💖‍🟥",
       "prix": 60,
       "mangeable": false,
       "categorie": "matériau",
@@ -994,7 +994,7 @@ export const RAW_DATA = {
     },
     "cheminee_pierre": {
       "nom": "Cheminée en pierre",
-      "icone": "🔥",
+      "icone": "🔥‍🟨",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1004,7 +1004,7 @@ export const RAW_DATA = {
     },
     "cheminee_briques": {
       "nom": "Cheminée en briques",
-      "icone": "🔥",
+      "icone": "🔥‍🟥",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1014,7 +1014,7 @@ export const RAW_DATA = {
     },
     "cheminee_marbre": {
       "nom": "Cheminée en marbre",
-      "icone": "🔥",
+      "icone": "🔥‍🟧",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1024,7 +1024,7 @@ export const RAW_DATA = {
     },
     "fontaine_pierre": {
       "nom": "Fontaine en pierre",
-      "icone": "⛲",
+      "icone": "⛲‍🟩",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1034,7 +1034,7 @@ export const RAW_DATA = {
     },
     "fontaine_marbre": {
       "nom": "Fontaine en marbre",
-      "icone": "⛲",
+      "icone": "⛲‍🟨",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1044,7 +1044,7 @@ export const RAW_DATA = {
     },
     "fontaine_grenouille": {
       "nom": "Fontaine à la grenouille",
-      "icone": "⛲",
+      "icone": "⛲‍🟧",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1054,7 +1054,7 @@ export const RAW_DATA = {
     },
     "fontaine_angelot": {
       "nom": "Fontaine à l'angelot",
-      "icone": "⛲",
+      "icone": "⛲‍🟥",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1064,7 +1064,7 @@ export const RAW_DATA = {
     },
     "ornement_cerisier_japon": {
       "nom": "Cerisier du Japon",
-      "icone": "🌳",
+      "icone": "🌳‍🟧",
       "prix": 90,
       "mangeable": false,
       "categorie": "matériau",
@@ -1074,7 +1074,7 @@ export const RAW_DATA = {
     },
     "ornement_erable_rouge": {
       "nom": "Érable rouge",
-      "icone": "🌳",
+      "icone": "🌳‍🟨",
       "prix": 90,
       "mangeable": false,
       "categorie": "matériau",
@@ -1084,7 +1084,7 @@ export const RAW_DATA = {
     },
     "ornement_magnolia": {
       "nom": "Magnolia",
-      "icone": "🌳",
+      "icone": "🌳‍🟩",
       "prix": 90,
       "mangeable": false,
       "categorie": "matériau",
@@ -1094,7 +1094,7 @@ export const RAW_DATA = {
     },
     "ornement_saule_pleureur": {
       "nom": "Saule pleureur",
-      "icone": "🌳",
+      "icone": "🌳‍🟦",
       "prix": 90,
       "mangeable": false,
       "categorie": "matériau",
@@ -1104,7 +1104,7 @@ export const RAW_DATA = {
     },
     "enseigne_bois": {
       "nom": "Enseigne de ferme en bois gravé",
-      "icone": "🪧",
+      "icone": "🪧‍🟥",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1115,7 +1115,7 @@ export const RAW_DATA = {
     },
     "boite_lettres_bois": {
       "nom": "Boîte aux lettres en bois",
-      "icone": "📮",
+      "icone": "📮‍🟥",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1125,7 +1125,7 @@ export const RAW_DATA = {
     },
     "enseigne_email": {
       "nom": "Enseigne de ferme émaillée",
-      "icone": "🪧",
+      "icone": "🪧‍🟨",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1136,7 +1136,7 @@ export const RAW_DATA = {
     },
     "boite_lettres_email": {
       "nom": "Boîte aux lettres émaillée",
-      "icone": "📮",
+      "icone": "📮‍🟧",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1146,7 +1146,7 @@ export const RAW_DATA = {
     },
     "enseigne_fer": {
       "nom": "Enseigne de ferme en fer forgé",
-      "icone": "🪧",
+      "icone": "🪧‍🟩",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1157,7 +1157,7 @@ export const RAW_DATA = {
     },
     "boite_lettres_fer": {
       "nom": "Boîte aux lettres en fer forgé",
-      "icone": "📮",
+      "icone": "📮‍🟨",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1167,7 +1167,7 @@ export const RAW_DATA = {
     },
     "chalet_lit": {
       "nom": "Lit de chalet",
-      "icone": "🛏️",
+      "icone": "🛏‍🟥",
       "prix": 80,
       "mangeable": false,
       "categorie": "matériau",
@@ -1177,7 +1177,7 @@ export const RAW_DATA = {
     },
     "chalet_chevet": {
       "nom": "Chevet de chalet",
-      "icone": "🛋️",
+      "icone": "🛋‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1187,7 +1187,7 @@ export const RAW_DATA = {
     },
     "chalet_tapis": {
       "nom": "Tapis alpin",
-      "icone": "🧶",
+      "icone": "🧶‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1197,7 +1197,7 @@ export const RAW_DATA = {
     },
     "chalet_tableau": {
       "nom": "Tableau : le sommet enneigé",
-      "icone": "🏔️",
+      "icone": "🏔‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1207,7 +1207,7 @@ export const RAW_DATA = {
     },
     "sol_meleze": {
       "nom": "Plancher de mélèze",
-      "icone": "🪵",
+      "icone": "🪵‍🟧",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1218,7 +1218,7 @@ export const RAW_DATA = {
     },
     "papier_peint_lambris": {
       "nom": "Papier peint lambris de pin",
-      "icone": "🧻",
+      "icone": "🧻‍🟦",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1240,7 +1240,7 @@ export const RAW_DATA = {
     },
     "cottage_lit": {
       "nom": "Lit de cottage",
-      "icone": "🛏️",
+      "icone": "🛏‍🟧",
       "prix": 80,
       "mangeable": false,
       "categorie": "matériau",
@@ -1250,7 +1250,7 @@ export const RAW_DATA = {
     },
     "cottage_chevet": {
       "nom": "Chevet de cottage",
-      "icone": "🛋️",
+      "icone": "🛋‍🟧",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1260,7 +1260,7 @@ export const RAW_DATA = {
     },
     "cottage_tapis": {
       "nom": "Tapis aux roses",
-      "icone": "🧶",
+      "icone": "🧶‍🟧",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1270,7 +1270,7 @@ export const RAW_DATA = {
     },
     "cottage_tableau": {
       "nom": "Tableau : le jardin du cottage",
-      "icone": "🖼️",
+      "icone": "🖼‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1280,7 +1280,7 @@ export const RAW_DATA = {
     },
     "sol_blanchi": {
       "nom": "Plancher blanchi",
-      "icone": "🤍",
+      "icone": "🤍‍🟥",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1291,7 +1291,7 @@ export const RAW_DATA = {
     },
     "papier_peint_roses": {
       "nom": "Papier peint roses anglaises",
-      "icone": "🧻",
+      "icone": "🧻‍⬛",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1313,7 +1313,7 @@ export const RAW_DATA = {
     },
     "mer_lit": {
       "nom": "Lit de bord de mer",
-      "icone": "🛏️",
+      "icone": "🛏‍🟩",
       "prix": 80,
       "mangeable": false,
       "categorie": "matériau",
@@ -1323,7 +1323,7 @@ export const RAW_DATA = {
     },
     "mer_chevet": {
       "nom": "Chevet de bord de mer",
-      "icone": "🛋️",
+      "icone": "🛋‍🟨",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1333,7 +1333,7 @@ export const RAW_DATA = {
     },
     "mer_tapis": {
       "nom": "Tapis de jute",
-      "icone": "🧶",
+      "icone": "🧶‍🟨",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1343,7 +1343,7 @@ export const RAW_DATA = {
     },
     "mer_tableau": {
       "nom": "Tableau : le phare",
-      "icone": "🗼",
+      "icone": "🗼‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1353,7 +1353,7 @@ export const RAW_DATA = {
     },
     "sol_flotte": {
       "nom": "Plancher flotté",
-      "icone": "🌊",
+      "icone": "🌊‍🟧",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1364,7 +1364,7 @@ export const RAW_DATA = {
     },
     "papier_peint_vagues": {
       "nom": "Papier peint vagues",
-      "icone": "🧻",
+      "icone": "🧻‍⬜",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1386,7 +1386,7 @@ export const RAW_DATA = {
     },
     "fee_lit": {
       "nom": "Lit féerique",
-      "icone": "🛏️",
+      "icone": "🛏‍🟨",
       "prix": 80,
       "mangeable": false,
       "categorie": "matériau",
@@ -1396,7 +1396,7 @@ export const RAW_DATA = {
     },
     "fee_chevet": {
       "nom": "Chevet féerique",
-      "icone": "🍄",
+      "icone": "🍄‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1406,7 +1406,7 @@ export const RAW_DATA = {
     },
     "fee_tapis": {
       "nom": "Tapis arc-en-ciel",
-      "icone": "🌈",
+      "icone": "🌈‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1416,7 +1416,7 @@ export const RAW_DATA = {
     },
     "fee_tableau": {
       "nom": "Tableau : la licorne",
-      "icone": "🦄",
+      "icone": "🦄‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1426,7 +1426,7 @@ export const RAW_DATA = {
     },
     "sol_pastel": {
       "nom": "Parquet pastel",
-      "icone": "🍬",
+      "icone": "🍬‍🟥",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1437,7 +1437,7 @@ export const RAW_DATA = {
     },
     "papier_peint_nuages": {
       "nom": "Papier peint nuages et étoiles",
-      "icone": "🧻",
+      "icone": "🧻‍🟪",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1459,7 +1459,7 @@ export const RAW_DATA = {
     },
     "sapin_noel": {
       "nom": "Sapin de Noël",
-      "icone": "🎄",
+      "icone": "🎄‍🟥",
       "prix": 120,
       "mangeable": false,
       "categorie": "matériau",
@@ -1469,7 +1469,7 @@ export const RAW_DATA = {
     },
     "couronne_noel": {
       "nom": "Couronne de Noël",
-      "icone": "🎀",
+      "icone": "🎀‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1479,7 +1479,7 @@ export const RAW_DATA = {
     },
     "bonhomme_neige": {
       "nom": "Bonhomme de neige",
-      "icone": "⛄",
+      "icone": "⛄‍🟥",
       "prix": 60,
       "mangeable": false,
       "categorie": "matériau",
@@ -1489,7 +1489,7 @@ export const RAW_DATA = {
     },
     "citrouille_halloween": {
       "nom": "Citrouille sculptée",
-      "icone": "🎃",
+      "icone": "🎃‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1499,7 +1499,7 @@ export const RAW_DATA = {
     },
     "tas_citrouilles": {
       "nom": "Tas de citrouilles",
-      "icone": "🎃",
+      "icone": "🎃‍🟧",
       "prix": 70,
       "mangeable": false,
       "categorie": "matériau",
@@ -1509,7 +1509,7 @@ export const RAW_DATA = {
     },
     "panier_oeufs": {
       "nom": "Panier d'œufs peints",
-      "icone": "🧺",
+      "icone": "🧺‍🟨",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1519,7 +1519,7 @@ export const RAW_DATA = {
     },
     "oeuf_geant": {
       "nom": "Œuf de Pâques géant",
-      "icone": "🥚",
+      "icone": "🥚‍🟥",
       "prix": 60,
       "mangeable": false,
       "categorie": "matériau",
@@ -1529,7 +1529,7 @@ export const RAW_DATA = {
     },
     "pergola": {
       "nom": "Pergola fleurie",
-      "icone": "🌸",
+      "icone": "🌸‍🟧",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1538,7 +1538,7 @@ export const RAW_DATA = {
     },
     "bac_lavande": {
       "nom": "Bac de lavande",
-      "icone": "🪻",
+      "icone": "🪻‍🟥",
       "prix": 30,
       "mangeable": false,
       "categorie": "matériau",
@@ -1574,7 +1574,7 @@ export const RAW_DATA = {
       "invendable": true
     },
     "ruche": { "nom": "Ruche", "icone": "🐝", "prix": 200, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
-    "lanterne": { "nom": "Lanterne scintillante", "icone": "🏮", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "lanterne": { "nom": "Lanterne scintillante", "icone": "🏮‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "candelabre": { "nom": "Réverbère", "icone": "🏮‍🔩", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte": { "nom": "Porte", "icone": "🚪", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte_chene": { "nom": "Porte en chêne", "icone": "🚪‍🟤", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -1584,11 +1584,11 @@ export const RAW_DATA = {
     "porte_fer": { "nom": "Porte en fer", "icone": "🚪‍⬛", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte_ecurie": { "nom": "Porte d'écurie", "icone": "🚪‍🟩", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte_blanche": { "nom": "Porte blanche", "icone": "🚪‍⬜", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "paillasse": { "nom": "Paillasse", "icone": "🛏️", "prix": 3, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "paillasse": { "nom": "Paillasse", "icone": "🛏‍🟫", "prix": 3, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "boite_nourriture": { "nom": "Boîte à nourriture", "icone": "🧺", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "boite_aux_lettres": {
       "nom": "Boîte aux lettres",
-      "icone": "📫",
+      "icone": "📫‍🟥",
       "prix": 4,
       "mangeable": false,
       "categorie": "matériau",
@@ -1597,7 +1597,7 @@ export const RAW_DATA = {
     },
     "pont_planches": {
       "nom": "Pont de planches",
-      "icone": "🌉",
+      "icone": "🌉‍🟥",
       "prix": 4,
       "mangeable": false,
       "categorie": "matériau",
@@ -1614,11 +1614,11 @@ export const RAW_DATA = {
       "invendable": true,
       "village": true
     },
-    "etal": { "nom": "Étal", "icone": "🛒", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
-    "comptoir_port": { "nom": "Comptoir du port", "icone": "⚓", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "etal": { "nom": "Étal", "icone": "🛒‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "comptoir_port": { "nom": "Comptoir du port", "icone": "⚓‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "panneau_village": {
       "nom": "Panneau du village",
-      "icone": "🪧",
+      "icone": "🪧‍⬜",
       "prix": 4,
       "mangeable": false,
       "categorie": "matériau",
@@ -1646,7 +1646,7 @@ export const RAW_DATA = {
     "comptoir": { "nom": "Comptoir", "icone": "🏪", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "enseigne_forge": {
       "nom": "Enseigne du forgeron",
-      "icone": "🪧",
+      "icone": "🪧‍🟦",
       "prix": 20,
       "mangeable": false,
       "categorie": "matériau",
@@ -1655,7 +1655,7 @@ export const RAW_DATA = {
     },
     "scie_long": {
       "nom": "Scie de long et établi",
-      "icone": "🪚",
+      "icone": "🪚‍🟥",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1664,7 +1664,7 @@ export const RAW_DATA = {
     },
     "four_boulanger": {
       "nom": "Four à bois et étal à pains",
-      "icone": "🥖",
+      "icone": "🥖‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",
@@ -1673,7 +1673,7 @@ export const RAW_DATA = {
     },
     "cave_affinage": {
       "nom": "Cave d'affinage",
-      "icone": "🧀",
+      "icone": "🧀‍🟥",
       "prix": 50,
       "mangeable": false,
       "categorie": "matériau",
@@ -1682,7 +1682,7 @@ export const RAW_DATA = {
     },
     "enseigne_scierie": {
       "nom": "Enseigne du menuisier",
-      "icone": "🪧",
+      "icone": "🪧‍⬛",
       "prix": 20,
       "mangeable": false,
       "categorie": "matériau",
@@ -1691,7 +1691,7 @@ export const RAW_DATA = {
     },
     "enseigne_boulangerie": {
       "nom": "Enseigne du boulanger",
-      "icone": "🪧",
+      "icone": "🪧‍🟧",
       "prix": 20,
       "mangeable": false,
       "categorie": "matériau",
@@ -1700,7 +1700,7 @@ export const RAW_DATA = {
     },
     "enseigne_fromagerie": {
       "nom": "Enseigne du fromager",
-      "icone": "🪧",
+      "icone": "🪧‍🟪",
       "prix": 20,
       "mangeable": false,
       "categorie": "matériau",
@@ -1734,7 +1734,7 @@ export const RAW_DATA = {
     "lame": { "nom": "Lame d'outil", "icone": "🔪", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "rouet_metier": {
       "nom": "Rouet et métier à tisser",
-      "icone": "🧶",
+      "icone": "🧶‍🟩",
       "prix": 36,
       "mangeable": false,
       "categorie": "matériau",
@@ -1743,7 +1743,7 @@ export const RAW_DATA = {
     },
     "enseigne_mercerie": {
       "nom": "Enseigne de la mercerie",
-      "icone": "🪧",
+      "icone": "🪧‍🟫",
       "prix": 20,
       "mangeable": false,
       "categorie": "matériau",
@@ -1755,7 +1755,7 @@ export const RAW_DATA = {
     "charrette": { "nom": "Charrette", "icone": "🛞", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "lavoir": {
       "nom": "Lavoir",
-      "icone": "🧺",
+      "icone": "🧺‍🟥",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1765,7 +1765,7 @@ export const RAW_DATA = {
     },
     "kiosque": {
       "nom": "Kiosque",
-      "icone": "🎶",
+      "icone": "🎶‍🟥",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1775,7 +1775,7 @@ export const RAW_DATA = {
     },
     "fontaine_village": {
       "nom": "Fontaine du village",
-      "icone": "⛲",
+      "icone": "⛲‍🟦",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1785,7 +1785,7 @@ export const RAW_DATA = {
     },
     "four_commun": {
       "nom": "Four commun",
-      "icone": "🔥",
+      "icone": "🔥‍🟩",
       "prix": 0,
       "mangeable": false,
       "categorie": "matériau",
@@ -1805,30 +1805,65 @@ export const RAW_DATA = {
     "sac_petit": { "nom": "Petit sac à provisions", "icone": "🎒‍🌿", "prix": 5, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "sac_grand": { "nom": "Grand sac à provisions", "icone": "🎒‍🧶", "prix": 20, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "refrigerateur": { "nom": "Réfrigérateur", "icone": "🧊", "prix": 120, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_chaise": { "nom": "Chaise", "icone": "🪑", "prix": 7, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_table": { "nom": "Table", "icone": "🍽️", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_tapis_1": { "nom": "Tapis tressé", "icone": "🧺", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_tapis_2": { "nom": "Tapis rouge", "icone": "🟥", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_tapis_3": { "nom": "Tapis bleu", "icone": "🟦", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_lit_adulte": { "nom": "Lit adulte", "icone": "🛏️", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_lit_enfant": { "nom": "Lit enfant", "icone": "🛏️", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_chevet": { "nom": "Table de chevet", "icone": "🗄️", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_canape": { "nom": "Canapé", "icone": "🛋️", "prix": 37, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_table_basse": { "nom": "Table basse", "icone": "☕", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "tableau_liege": { "nom": "Tableau en liège", "icone": "📌", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "tableau_ardoise": { "nom": "Tableau noir", "icone": "🧑‍🏫", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "piano_droit": { "nom": "Piano droit", "icone": "🎹", "prix": 120, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_tableau_1": { "nom": "Tableau : la ferme", "icone": "🖼️", "prix": 11, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_tableau_2": { "nom": "Tableau : le bouquet", "icone": "💐", "prix": 13, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_tableau_3": { "nom": "Tableau : la mer", "icone": "🌊", "prix": 17, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_buffet": { "nom": "Buffet vaisselier", "icone": "🍽️", "prix": 35, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_commode": { "nom": "Commode", "icone": "🗄️", "prix": 28, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_armoire_chene": { "nom": "Armoire de chêne", "icone": "🚪", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_armoire_peinte": { "nom": "Armoire peinte", "icone": "🚪", "prix": 45, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_armoire_glace": { "nom": "Armoire à glace", "icone": "🪞", "prix": 32, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_chaise": { "nom": "Chaise", "icone": "🪑‍🟥", "prix": 7, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_table": { "nom": "Table", "icone": "🍽‍🟧", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tapis_1": { "nom": "Tapis tressé", "icone": "🧺‍🟧", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tapis_2": { "nom": "Tapis rouge", "icone": "🟥‍🟥", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tapis_3": { "nom": "Tapis bleu", "icone": "🟦‍🟥", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_lit_adulte": { "nom": "Lit adulte", "icone": "🛏‍🟦", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_lit_enfant": { "nom": "Lit enfant", "icone": "🛏‍🟪", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_chevet": { "nom": "Table de chevet", "icone": "🗄‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_canape": { "nom": "Canapé", "icone": "🛋‍🟩", "prix": 37, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_table_basse": { "nom": "Table basse", "icone": "☕‍🟥", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "tableau_liege": { "nom": "Tableau en liège", "icone": "📌‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "tableau_ardoise": { "nom": "Tableau noir", "icone": "🧑‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "piano_droit": { "nom": "Piano droit", "icone": "🎹‍🟥", "prix": 120, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tableau_1": {
+      "nom": "Tableau : la ferme",
+      "icone": "🖼‍🟧",
+      "prix": 11,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tableau_2": {
+      "nom": "Tableau : le bouquet",
+      "icone": "💐‍🟥",
+      "prix": 13,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tableau_3": { "nom": "Tableau : la mer", "icone": "🌊‍🟥", "prix": 17, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_buffet": { "nom": "Buffet vaisselier", "icone": "🍽‍🟥", "prix": 35, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_commode": { "nom": "Commode", "icone": "🗄‍🟧", "prix": 28, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_armoire_chene": {
+      "nom": "Armoire de chêne",
+      "icone": "🚪‍🟧",
+      "prix": 40,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_armoire_peinte": {
+      "nom": "Armoire peinte",
+      "icone": "🚪‍🟨",
+      "prix": 45,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_armoire_glace": {
+      "nom": "Armoire à glace",
+      "icone": "🪞‍🟥",
+      "prix": 32,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
     "meuble_cuisine_porte": {
       "nom": "Bas de cuisine à porte",
-      "icone": "🍞",
+      "icone": "🍞‍🟥",
       "prix": 12,
       "mangeable": false,
       "categorie": "matériau",
@@ -1836,7 +1871,7 @@ export const RAW_DATA = {
     },
     "meuble_cuisine_tiroirs": {
       "nom": "Bas de cuisine à tiroirs",
-      "icone": "🥄",
+      "icone": "🥄‍🟥",
       "prix": 14,
       "mangeable": false,
       "categorie": "matériau",
@@ -1844,7 +1879,7 @@ export const RAW_DATA = {
     },
     "meuble_cuisine_sauge": {
       "nom": "Bas de cuisine vitré",
-      "icone": "🍵",
+      "icone": "🍵‍🟥",
       "prix": 18,
       "mangeable": false,
       "categorie": "matériau",
@@ -1853,7 +1888,7 @@ export const RAW_DATA = {
     "meuble_poubelle": { "nom": "Poubelle", "icone": "🗑️", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_bibliotheque": {
       "nom": "Bibliothèque étroite",
-      "icone": "📚",
+      "icone": "📚‍🟥",
       "prix": 20,
       "mangeable": false,
       "categorie": "matériau",
@@ -1861,25 +1896,53 @@ export const RAW_DATA = {
     },
     "meuble_bibliotheque_vitree": {
       "nom": "Bibliothèque vitrée",
-      "icone": "📚",
+      "icone": "📚‍🟧",
       "prix": 42,
       "mangeable": false,
       "categorie": "matériau",
       "rachetable": false
     },
-    "meuble_lampadaire": { "nom": "Lampadaire", "icone": "💡", "prix": 11, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_coffre_jouets": { "nom": "Coffre à jouets", "icone": "🧸", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_ficus": { "nom": "Ficus", "icone": "🌳", "prix": 9, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_monstera": { "nom": "Monstera", "icone": "🪴", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_sansevieria": { "nom": "Sansevière", "icone": "🌿", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_cactus": { "nom": "Cactus cierge", "icone": "🌵", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_fougere": { "nom": "Fougère", "icone": "🌿", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_palmier": { "nom": "Palmier kentia", "icone": "🌴", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_citronnier": { "nom": "Citronnier", "icone": "🍋", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_orchidee": { "nom": "Orchidée", "icone": "🌸", "prix": 9, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_aloe": { "nom": "Aloe vera", "icone": "🪴", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "meuble_plante_bonsai": { "nom": "Bonsaï", "icone": "🌲", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "four_pierre": { "nom": "Four de pierre", "icone": "🔥", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_lampadaire": { "nom": "Lampadaire", "icone": "💡‍🟥", "prix": 11, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_coffre_jouets": {
+      "nom": "Coffre à jouets",
+      "icone": "🧸‍🟥",
+      "prix": 15,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_plante_ficus": { "nom": "Ficus", "icone": "🌳‍🟥", "prix": 9, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_monstera": { "nom": "Monstera", "icone": "🪴‍🟧", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_sansevieria": {
+      "nom": "Sansevière",
+      "icone": "🌿‍🟧",
+      "prix": 6,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_plante_cactus": { "nom": "Cactus cierge", "icone": "🌵‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_fougere": { "nom": "Fougère", "icone": "🌿‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_palmier": {
+      "nom": "Palmier kentia",
+      "icone": "🌴‍🟥",
+      "prix": 12,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_plante_citronnier": {
+      "nom": "Citronnier",
+      "icone": "🍋‍🟥",
+      "prix": 15,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_plante_orchidee": { "nom": "Orchidée", "icone": "🌸‍🟥", "prix": 9, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_aloe": { "nom": "Aloe vera", "icone": "🪴‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_bonsai": { "nom": "Bonsaï", "icone": "🌲‍🟥", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "four_pierre": { "nom": "Four de pierre", "icone": "🔥‍🟦", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mortier": { "nom": "Mortier et pilon", "icone": "⚱", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "nichoir": { "nom": "Nichoir", "icone": "🪺", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mangeoire": { "nom": "Mangeoire", "icone": "🛶", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -1894,14 +1957,14 @@ export const RAW_DATA = {
     "botteleuse": { "nom": "Botteleuse", "icone": "⚙️‍🌾", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "distributeur": { "nom": "Distributeur de grain", "icone": "🌾‍⚙️", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mangeoire_grain": { "nom": "Mangeoire à grain", "icone": "🌾‍🛶", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "convoyeur": { "nom": "Convoyeur", "icone": "🛤️", "prix": 3, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "reservoir": { "nom": "Réservoir", "icone": "🛢️", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "pressoir": { "nom": "Presse", "icone": "🗜️", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "centrifugeuse": { "nom": "Centrifugeuse", "icone": "🌀", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "mixeur": { "nom": "Mixeur", "icone": "🥤", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "chaudron": { "nom": "Chaudron", "icone": "🍲", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "tonneau": { "nom": "Tonneau", "icone": "🛢️‍🍺", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "ensacheuse": { "nom": "Ensacheuse", "icone": "🫙‍⚙️", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "convoyeur": { "nom": "Convoyeur", "icone": "🛤‍🟥", "prix": 3, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "reservoir": { "nom": "Réservoir", "icone": "🛢‍🟥", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "pressoir": { "nom": "Presse", "icone": "🗜‍🟥", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "centrifugeuse": { "nom": "Centrifugeuse", "icone": "🌀‍🟥", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "mixeur": { "nom": "Mixeur", "icone": "🥤‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "chaudron": { "nom": "Chaudron", "icone": "🍲‍🟥", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "tonneau": { "nom": "Tonneau", "icone": "🛢‍🟧", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "ensacheuse": { "nom": "Ensacheuse", "icone": "🫙‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "tonnelet": { "nom": "Tonnelet", "icone": "🛢️‍🧀", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "bac_compost": { "nom": "Bac à compost", "icone": "🪵‍🍂", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "engrais": { "nom": "Engrais", "icone": "🟫‍✨", "prix": 5, "mangeable": false, "categorie": "matériau", "comptoir": true },
