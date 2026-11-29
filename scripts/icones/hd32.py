@@ -2650,6 +2650,238 @@ DESSINS.update({
 })
 
 
+# ---------- les ressources et le reste, retouchés à la main dans le style peint ----------
+
+P_PAILLE = hx('#6a3a10', '#a36514', '#d19b05', '#e2a732', '#f7ce6e', '#fff0a0')
+P_BOIS_FIN = hx('#7a4a20', '#b87a47', '#d8a868', '#f0d098', '#fff0cc')
+P_ECORCE = hx('#1c1018', '#2a212b', '#502a31', '#844939', '#96583c', '#c88a5e')
+P_TOILE = hx('#502a31', '#844939', '#a3723e', '#cb9b52', '#e9c86d', '#f6e3c1')
+P_FER = hx('#191c24', '#2a2f3c', '#56555e', '#81889c', '#b8c4d0')
+P_FOSSILE = hx('#2a212b', '#513947', '#746368', '#998466', '#ad9c85', '#cab9a0')
+P_FLEUR = hx('#3a1838', '#5a2a6a', '#912d9a', '#ba4ab5', '#de6fa7')
+
+
+def paille_p():
+    """Une botte de paille vue de haut à 45° : le dessus, la face avant et le flanc droit, des brins qui dépassent,
+    deux ficelles qui passent dessus."""
+    def face(x, y):
+        if 3 <= x <= 23 and 13 <= y <= 28:
+            return (-0.05, 0.35)   # (l'avant)
+        dx = 13 - y   # (le recul vers le fond : 0,9 px à droite par rangée)
+        if 7 <= y < 13 and 3 + dx * 0.9 <= x <= 23 + dx * 0.9:
+            return (-0.25 + 0.15 * math.sin(x * 1.7), -0.7)   # (le dessus)
+        if 23 < x <= 28.4 and 13 - (x - 23) / 0.9 <= y <= 28 - (x - 23) / 0.9 * 1.1:
+            return (0.85, 0.1)   # (le flanc)
+        return None
+    t = Toile().peindre(face, P_PAILLE, base=0.05, pente=1.0, taches=0.3, graine=74, pas=1.6)
+    for k in range(40):   # (les brins : de petits traits clairs et sombres)
+        x, y = 4 + (k * 7.3) % 19, 14 + (k * 5.7) % 13
+        t.point(x, y, P_PAILLE, 0.95 if k % 2 else 0.25)
+        t.point(x + 1, y, P_PAILLE, 0.75 if k % 2 else 0.35)
+    for k in range(46):   # (les brins du dessus : de courts traits en biais, clairs, moyens et sombres)
+        x, y = 5 + (k * 5.3) % 21 + (k % 3), 7.5 + (k * 2.7) % 5.2
+        dx, dy = (0.9, -1) if k % 3 else (1, 0)
+        tt = (1.0, 0.7, 0.45, 0.25)[k % 4]
+        for i in range(3):
+            if t.plein(x + dx * i, y + dy * i):
+                t.point(x + dx * i, y + dy * i, P_PAILLE, tt - 0.1 * i)
+    for x0 in (9, 17):   # (les ficelles : sur l'avant, puis sur le dessus en remontant vers le fond)
+        for y in range(13, 29):
+            t.point(x0, y, SAUCE, 0.55 if y < 20 else 0.35)
+        for k in range(7):
+            t.point(x0 + k * 0.9, 13 - k, SAUCE, 0.75)
+    for x, y in ((2, 16), (2, 22), (3, 29), (12, 29), (20, 29), (29, 10), (29, 17)):   # (des brins qui dépassent)
+        t.point(x, y, P_PAILLE, 0.6)
+    return t.contour()
+
+
+def rondins_p():
+    """Trois rondins couchés, vus de trois quarts du dessus : l'écorce sur toute leur longueur (fissurée, plus claire
+    sur le dessus), le bout coupé en ovale à gauche, ses cernes et son bord d'écorce."""
+    t = Toile()
+    for g, (x0, cy) in enumerate(((8, 17), (12, 10.5), (4.5, 24.5))):   # (derrière, dessus, devant)
+        r, lg = 4.8, 19
+
+        def fut(x, y, x0=x0, cy=cy):
+            if not x0 <= x <= x0 + lg + r * 0.5:
+                return None
+            if x > x0 + lg and ((x - x0 - lg) / (r * 0.5)) ** 2 + ((y - cy) / r) ** 2 > 1:
+                return None
+            if abs(y - cy) > r:
+                return None
+            return (0.05, (y - cy) / r * 0.95)
+        t.peindre(fut, P_ECORCE, base=0.1, pente=0.95, taches=0.18, graine=80 + g)
+        for k in range(7):   # (les fissures de l'écorce, en long)
+            yy = cy - r + 1.4 + (k * 1.37) % (2 * r - 2.2)
+            xa = x0 + 3 + (k * 4.7) % 9
+            for x in range(int(xa), int(xa + 5 + k % 3 * 2)):
+                if t.plein(x, yy):
+                    t.point(x, yy, P_ECORCE, 0.08 if yy > cy - 1 else 0.3)
+                    if yy < cy:
+                        t.point(x, yy - 1, P_ECORCE, 0.85)
+        t.peindre(boule(x0, cy, r * 0.78, r), P_ECORCE, base=0.25, pente=0.6, graine=83 + g)   # (le bout)
+        t.peindre(boule(x0, cy, r * 0.62, r * 0.8), P_BOIS_FIN, base=0.45, pente=0.45, taches=0.1, graine=86 + g,
+                  lisere=False)
+        for rr in (0.35, 0.65):   # (les cernes)
+            for k in range(0, 360, 12):
+                a_ = math.radians(k)
+                t.point(x0 + r * 0.62 * rr * math.cos(a_), cy + r * 0.8 * rr * math.sin(a_), P_BOIS_FIN, 0.15)
+        t.couleur(x0, cy, P_BOIS_FIN[0])
+    return t.contour()
+
+
+def farine_p():
+    """Un sac de farine en toile, debout : la panse ronde et lourde au bas arrondi, le haut ouvert et roulé en
+    bourrelet, la farine en dôme dedans ; un épi de blé imprimé sur le devant."""
+    t = Toile()
+
+    def panse(x, y):
+        if not 10 <= y <= 30.5:
+            return None
+        w = 10.2 + 2.2 * math.sin((y - 10) / 20.5 * math.pi * 0.85)   # (plus large en bas, lourde)
+        if y > 26.5:
+            w -= 4.5 * (1 - math.sqrt(max(0.0, 1 - ((y - 26.5) / 4) ** 2)))
+        if abs(x - 16) > w:
+            return None
+        return ((x - 16) / w * 0.9, max(-0.2, (y - 24) / 8) * 0.5)
+    t.peindre(panse, P_TOILE, base=0.12, pente=0.9, taches=0.16, graine=60)
+    for k, (x0, sg) in enumerate(((10, -1), (13.5, -1), (18.5, 1), (22, 1))):   # (les plis qui tombent du bord)
+        for y in range(12, 18 + k % 2 * 3):
+            x = x0 + sg * (y - 12) * 0.25
+            t.point(x, y, P_TOILE, 0.25)
+            t.point(x - 1, y, P_TOILE, 0.9)
+    t.peindre(plat(16, 10, 11.6, 3.8, 0.5), P_TOILE, base=0.55, pente=0.4, taches=0.1, graine=61)   # (le bourrelet)
+    t.peindre(plat(16, 10.2, 9.2, 2.6, 0.3), P_TOILE, base=0.0, pente=0.2, graine=62)   # (l'ouverture)
+    t.peindre(lambda x, y: boule(16, 10, 8.6, 4.6)(x, y) if y <= 10.5 else None, P_LAIT, base=0.4, pente=0.6,
+              taches=0.1, graine=63)   # (la farine, en dôme)
+    for x, y in ((13, 7), (14, 7), (12, 8)):
+        t.couleur(x, y, P_LAIT[5])
+    for y in range(19, 27):   # (l'épi imprimé, discret)
+        t.point(16, y, P_TOILE, 0.3)
+    for k in range(3):
+        y = 19.5 + k * 2
+        for sg in (-1, 1):
+            t.point(16 + sg * 1.1, y, P_TOILE, 0.3)
+    t.point(16, 18, P_TOILE, 0.3)
+    for x in range(6, 27):   # (le dessous du bourrelet, dans l'ombre)
+        y = 12.6 + 1.2 * math.sin((x - 6) / 20 * math.pi)
+        if t.plein(x, y):
+            t.point(x, y, P_TOILE, 0.15)
+    return t.contour()
+
+
+P_PIMENT = hx('#2e0c1e', '#4f142e', '#792020', '#bb2a2a', '#e5302a', '#fa572e')
+
+
+def epices_p():
+    """Deux piments, l'un devant l'autre : épais sous le calice, effilés, la pointe recourbée ; la peau luisante, un
+    petit calice vert foncé et sa queue fine et courbe."""
+    t = Toile()
+    for g, (ax, ay, bx, by) in enumerate(((19, 4, 5, 23), (27, 9, 12, 28))):
+        t.peindre(fuseau(ax, ay, bx, by, 3.4, 0.9, 1.6), P_PIMENT, base=0.12, pente=0.95, taches=0.16, graine=64 + g)
+        ux, uy = (bx - ax) / 24, (by - ay) / 24
+        t.peindre(fuseau(bx - ux, by - uy, bx - 2.5, by + 2.2, 1.0, 0.6), P_PIMENT, base=0.2, graine=68 + g)   # (la pointe)
+        for k in range(3, 16):   # (le reflet le long du piment)
+            t.couleur(ax + ux * k - uy * 1.2, ay + uy * k + ux * 1.2, hx('#fc9c7c')[0] if k < 8 else P_PIMENT[5])
+        t.peindre(boule(ax + 0.5, ay, 2.6, 1.9), P_EPINARD, base=0.25, pente=0.85, graine=66 + g)   # (le calice)
+        tige(t, [(ax + 1, ay - 1), (ax + 2.5, ay - 3), (ax + 2, ay - 5)], P_VERT, 0.55)
+    return t.contour()
+
+
+def mout_p():
+    """Une cuve de bois cerclée de fer : les douelles, deux cercles, le bord vu de haut, le moût qui mousse."""
+    t = Toile()
+
+    def largeur(y):
+        return 13.2 - (y - 12) * 0.13
+
+    def courbe(x, y):   # (un cercle horizontal vu de haut à 45° : une ellipse, son bord avant plus bas)
+        k = (x - 16) / largeur(y)
+        return 4.2 * math.sqrt(max(0.0, 1 - k * k))
+
+    def cuve(x, y):
+        w = largeur(y)
+        if abs(x - 16) > w or y < 12 or y > 26 + courbe(x, y):
+            return None
+        return ((x - 16) / w * 0.9, 0.15)
+    t.peindre(cuve, P_ECORCE, base=0.2, pente=0.85, taches=0.12, graine=87)
+    for x0 in (7, 11.5, 16, 20.5, 25):   # (les joints des douelles)
+        for y in range(13, 31):
+            if t.plein(x0, y) and t.plein(x0, y + 1):
+                t.point(x0, y, P_ECORCE, 0.3)
+                t.point(x0 + 1, y, P_ECORCE, 0.8 if x0 < 16 else 0.6)
+    for y0 in (13.2, 21.5):   # (les cercles de fer : ils épousent le bois, en courbe)
+        for x in range(2, 31):
+            y = y0 + courbe(x, y0)
+            if t.plein(x, y) and t.plein(x, y + 1):
+                t.point(x, y, P_FER, 1.0 if x < 16 else 0.75)
+                t.point(x, y + 1, P_FER, 0.45 if x < 16 else 0.25)
+    t.peindre(plat(16, 12, 13.2, 4.6, 0.5), P_ECORCE, base=0.55, pente=0.4, graine=88)   # (le bord, vu de haut)
+    t.peindre(plat(16, 12.4, 11, 3.4, 0.3), AMBRE, base=0.3, pente=0.6, taches=0.15, graine=89)   # (le moût)
+    for x, y in ((10, 11), (13, 12.5), (18, 11.5), (21, 12.8), (15, 10.5)):   # (la mousse)
+        t.couleur(x, y, P_LAIT[4])
+        t.couleur(x + 1, y, P_LAIT[3])
+    return t.contour()
+
+
+def herbes_p():
+    """Un bouquet d'herbes de montagne : cinq tiges fines aux petites feuilles par paires, des fleurs mauves au
+    bout, un lien rouge au pied."""
+    t = Toile()
+    for g, a in enumerate((-122, -106, -90, -74, -58)):
+        ar = math.radians(a)
+        ux, uy = math.cos(ar), math.sin(ar)
+        n = 26
+        for i in range(n):
+            t.couleur(16 + ux * i, 30 + uy * i, P_VERT[1])
+        for i in range(9, n - 3, 5):   # (les feuilles, par paires)
+            x, y = 16 + ux * i, 30 + uy * i
+            for sg in (-1, 1):
+                fx, fy = x - uy * sg * 1.6, y + ux * sg * 1.6
+                t.peindre(boule(fx + 0.5, fy + 0.5, 1.2, 1.0), P_VERT, base=0.2 + 0.05 * (i % 2), pente=0.8,
+                          taches=0.0, graine=100 + g * 10 + i, lisere=False)
+        x, y = 16 + ux * n, 30 + uy * n   # (la fleur)
+        t.peindre(boule(x + 0.5, y + 0.5, 1.8, 1.8), P_FLEUR, base=0.3, pente=0.8, graine=130 + g)
+    for x in range(13, 20):   # (le lien)
+        t.point(x, 25, SAUCE, 0.5 if x < 16 else 0.3)
+        t.point(x, 26, SAUCE, 0.25)
+    return t.contour()
+
+
+def trilobite_p():
+    """Un trilobite fossile : le bouclier de la tête et ses deux yeux, trois lobes en long (l'axe bombé), les
+    segments du thorax, la queue arrondie."""
+    def corps(x, y):
+        n = boule(16, 17.5, 10.5, 13)(x, y)
+        if n is None:
+            return None
+        bosse = 0.35 * math.exp(-((x - 16) / 2.6) ** 2) * (1 if y > 10 else 0)
+        return (n[0] * 0.9 - bosse * 0.6, n[1] * 0.9 - bosse)
+    t = Toile().peindre(corps, P_FOSSILE, base=0.12, pente=0.9, taches=0.14, graine=90)
+    for y in range(12, 28, 2):   # (les segments)
+        for x in range(5, 28):
+            if t.plein(x, y):
+                t.point(x, y, P_FOSSILE, 0.2 if abs(x - 16) > 3 else 0.35)
+    for y in range(11, 29):   # (les sillons qui bordent l'axe)
+        for x in (12.5, 19.5):
+            if t.plein(x, y):
+                t.point(x, y, P_FOSSILE, 0.1)
+    for x in range(7, 26):   # (le bord du bouclier de la tête)
+        if t.plein(x, 10.5):
+            t.point(x, 10.5, P_FOSSILE, 0.15)
+    for ex in (10.5, 21.5):   # (les yeux)
+        t.peindre(boule(ex, 8, 1.8, 1.5), P_FOSSILE, base=0.35, pente=0.8, graine=91)
+        t.couleur(ex - 0.5, 7.5, P_FOSSILE[5])
+    return t.contour()
+
+
+DESSINS.update({
+    'paille': paille_p, 'bois': rondins_p, 'farine': farine_p, 'epices': epices_p, 'mout_houblon': mout_p,
+    'herbes_montagne': herbes_p, 'trilobite': trilobite_p,
+    'graine_herbe': graine_de(herbes_p),
+})
+
+
 def icones_des_objets():
     """L'emoji de chaque objet du jeu, tel que le moteur le donne (data/items.json, data/crops.json…)."""
     code = "import('./js/engine/index.js').then(({ DATA }) => console.log(JSON.stringify(" \
