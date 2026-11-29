@@ -19,7 +19,7 @@ import { techAuto, techFlag } from '../engine/techtree.js';
 import { AUTO_TACHES, GROUPE_MIN, groupDiscount, isAutomated } from '../engine/automation.js';
 import { plantableCropsFor } from '../engine/campaign.js';
 import { formatCoins, formatNumber, formatQty } from '../engine/format.js';
-import { enLigne, scytheMode, state } from './store.js';
+import { crucheMode, enLigne, scytheMode, state } from './store.js';
 import { tel } from './consent.js';
 import { applyResult } from './game-actions.js';
 import { artIcon, artPx, coopArtRow } from './animations.js';
@@ -616,6 +616,7 @@ registerActions({
     applyResult(executer('potager.planter', { parcelle: target.dataset.id, culture: target.dataset.crop }));
   },
   'water': (target) => {
+    if (!crucheMode) return;   // (on n'arrose que la cruche prise : la roue des outils)
     applyResult(executer('potager.arroser', { parcelle: target.dataset.id }));
   },
   'harvest': (target) => {

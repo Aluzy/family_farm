@@ -37,7 +37,7 @@ import { farmTerrain } from '../engine/terrain.js';
 import { unlockLevel } from '../engine/levels.js';
 import { marcheOuvert } from '../engine/devices.js';
 import { montrerLieu } from '../engine/monde-vu.js';
-import { buildMode, hoeMode, scytheMode, state } from './store.js';
+import { buildMode, crucheMode, hoeMode, scytheMode, state } from './store.js';
 import { menuOpen, stageWindow } from './stage-windows.js';
 import { roueOuverte } from './outils.js';
 import { persistState } from './storage.js';
@@ -182,8 +182,10 @@ export const ETAPES_UI = {
   // puits le reprendrait ; on la ferme d'abord)
   arroser: {
     texte: () => (buildMode ? 'Le puits est posé ! Ferme d\'abord la fenêtre <b>Construire</b> (✕) : tu pourras alors toucher le puits.'
-      : eauCruche(state) > 0 ? 'Touche ta plante pour l\'<b>arroser</b> avec la cruche.' : 'Touche le <b>puits</b> pour remplir ta cruche.'),
-    cible: () => (buildMode ? '.build-bar-close' : null),
+      : eauCruche(state) <= 0 ? 'Touche le <b>puits</b> pour remplir ta cruche.'
+        : !crucheMode ? 'Prends la <b>cruche</b> : touche la roue des outils, en bas à droite, puis la cruche.'
+          : 'Touche ta plante pour l\'<b>arroser</b> avec la cruche.'),
+    cible: () => (buildMode ? '.build-bar-close' : eauCruche(state) > 0 && !crucheMode ? (roueOuverte ? '.roue-case[data-choix="cruche"]' : '.roue-centre') : null),
     carte: () => (buildMode || eauCruche(state) > 0 ? null : { blocs: ['puits'] }),
   },
   // fiche 9b : le grand monde
