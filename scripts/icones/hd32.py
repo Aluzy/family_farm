@@ -10,7 +10,8 @@ nuances par matière : scripts/carte/nuances.py), un bruit fixe. Les règles (ti
   - une ombre douce au sol, décalée en bas à droite.
 
 Lot 1 : les fruits et les légumes ; lot 2 : les plats ; lot 3 : les poissons, les viandes, les laitages, les
-ingrédients. L'icône de l'objet (son emoji, icones.json) prend le fichier
+ingrédients ; lot 4 : les ressources, les fleurs, le reste ; lot 5 : les graines (le sachet, les graines
+d'arbres, les jeunes arbres). L'icône de l'objet (son emoji, icones.json) prend le fichier
 hd_<objet>.png ; l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
 
     python3 scripts/icones/hd32.py      puis : python3 scripts/icones/build.py
@@ -1510,6 +1511,209 @@ DESSINS.update({
     'hibiscus': fleur(5, ROUGE, JAUNE, n=5, rayon=12.5, forme=0.6, pistil=1.8),
     'croissant': croissant, 'pizza': pizza, 'burger': burger, 'frites': frites, 'ordinateur': ordinateur,
     'mout_houblon': mout,
+})
+
+
+# ---------- lot 5 : les graines (un sachet de papier kraft et ce qui pousse dessus), les graines d'arbres ----------
+
+KRAFT = rampe('#4a2e14', '#8a6234', '#c49a62', '#e6c896', '#fff0d0')
+PAPIER = rampe('#7a6a52', '#b8a684', '#e4d6b4', '#f8f0dc', '#ffffff')
+TERRE = rampe('#1e120a', '#3e2614', '#62401e', '#8a5e30', '#b8884e')
+
+
+def vignette(dessin, z):
+    """Un dessin du jeu, redessiné à l'échelle z (pour le sachet, l'arbre…), contour compris, sans son ombre."""
+    avant, Z[0] = Z[0], z
+    try:
+        im = dessin()
+    finally:
+        Z[0] = avant
+    px = im.load()
+    for y in range(N):
+        for x in range(N):
+            if px[x, y][3] < 255:
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
+def coller(t, im, dx, dy):
+    """La vignette (32 × 32, centrée) posée sur la toile, décalée de (dx, dy)."""
+    src = im.load()
+    for y in range(N):
+        for x in range(N):
+            if src[x, y][3]:
+                i, j = x + dx + M, y + dy + M
+                if 0 <= i < W and 0 <= j < W:
+                    t.px[i, j] = src[x, y]
+                    t.vaisselle.discard((i, j))
+
+
+def sachet(*images, z=0.58):
+    """Un sachet de papier kraft, le haut serti, une fenêtre claire ; ce qui pousse dessus, en bas à droite."""
+    x0, x1, y0, y1 = 4.0, 22.0, 3.0, 28.0
+
+    def papier(x, y):
+        if not (x0 <= x <= x1 and y0 <= y <= y1):
+            return None
+        if y < y0 + 1.5 and int(x) % 2:   # (le bord dentelé)
+            return None
+        return ((x - (x0 + x1) / 2) / (x1 - x0) * 1.1, -0.15)
+    t = Toile().peindre(papier, KRAFT, grain=0.05, graine=40, base=0.2, pente=0.7)
+    for y in range(int(y0), int(y0) + 5):   # (le serti : des plis serrés, plus sombres)
+        for x in range(int(x0), int(x1) + 1):
+            if t.plein(x, y):
+                t.point(x, y, KRAFT, 0.3 + 0.25 * ((x % 2) == 0) + 0.05 * (y == int(y0) + 4))
+    for x in range(int(x0), int(x1) + 1):
+        t.point(x, int(y0) + 5, KRAFT, 0.2)
+    for y in range(int(y0) + 8, int(y1) - 2):   # (l'étiquette claire)
+        for x in range(int(x0) + 2, int(x1) - 1):
+            bord = x == int(x0) + 2 or y == int(y0) + 8
+            t.point(x, y, PAPIER, (0.9 if bord else 0.62) + 0.06 * bruit(x, y, 41) - 0.012 * (y - y0))
+    for x in range(int(x0) + 4, int(x1) - 4, 1):   # (deux lignes d'écriture)
+        if x % 3:
+            t.point(x, int(y0) + 11, KRAFT, 0.3)
+            if x < x1 - 8:
+                t.point(x, int(y0) + 13, KRAFT, 0.38)
+    for (dessin, dx, dy, zz) in images:
+        coller(t, vignette(dessin, zz or z), dx, dy)
+    return t.contour()
+
+
+def graine_de(*dessins):
+    """Le sachet d'un fruit, d'un légume, d'une fleur : son dessin du jeu en bas à droite du sachet."""
+    if len(dessins) == 1:
+        return lambda: sachet((dessins[0], 7, 6, None))
+    return lambda: sachet((dessins[0], 3, 5, 0.5), (dessins[1], 9, 9, 0.5))
+
+
+def pomme_de_pin():
+    t = Toile().peindre(goutte(16, 14, 8.5, 17, pointe='bas'), ECORCE, grain=0.04, graine=42, base=0.18)
+    for y in range(N):   # (les écailles : des losanges, le bord du haut clair, le bas dans l'ombre)
+        for x in range(N):
+            if not t.plein(x, y):
+                continue
+            u, v = (x + y * 0.9) % 5, (x - y * 0.9) % 5
+            if u < 1 or v < 1:
+                t.point(x, y, ECORCE, 0.12)
+            elif u < 2 and v > 2:
+                t.point(x, y, BOIS_CLAIR, 0.45 + 0.25 * lumiere((x - 16) / 9, (y - 14) / 12))
+    tige(t, [(16, 3), (17, 6)], ECORCE, 0.5)
+    return t.contour()
+
+
+def gland():
+    t = Toile().peindre(goutte(16, 17, 8, 13, pointe='bas'), ABRICOT, grain=0.03, graine=43, base=0.1)
+    t.peindre(lambda x, y: boule(16, 15, 10, 7.5)(x, y) if y < 15.5 else None, ECORCE, grain=0.1, graine=44,
+              base=0.2)
+    for y in range(8, 16):   # (les écailles de la cupule)
+        for x in range(6, 27):
+            if t.plein(x, y) and (x + 2 * y) % 4 == 0:
+                t.point(x, y, BOIS_CLAIR, 0.55)
+    tige(t, [(16, 4), (17, 8)], ECORCE, 0.55)
+    reflet(t, ABRICOT, ((11, 19), (11, 20), (12, 21)), 0.98)
+    return t.contour()
+
+
+def bogue():
+    t = Toile()
+    for i in range(26):   # (les piquants)
+        a = i * math.tau / 26
+        for k in range(10, 14):
+            t.point(16 + math.cos(a) * k, 18 + math.sin(a) * k * 0.85, HOUBLON, 0.7 - 0.04 * k + 0.2 * math.cos(a + 2.3))
+    t.peindre(boule(16, 18, 10.5, 9), HOUBLON, grain=0.12, graine=45, base=0.12)
+    t.peindre(goutte(16, 16, 6, 10), BRUN, graine=46, base=0.2)   # (la châtaigne qui sort)
+    for x in range(11, 22):
+        t.point(x, 20, CREME, 0.5)
+    reflet(t, BRUN, ((13, 12), (13, 13), (14, 11)), 0.98)
+    return t.contour()
+
+
+def chatons():
+    """Les chatons du bouleau : trois épis pendants, annelés, et une feuille."""
+    t = Toile()
+    feuille(t, 18, 8, 20, 13, 4.5, VERT)
+    for ax, ay, bx, by in ((9, 5, 7, 27), (15, 6, 15, 29), (21, 7, 24, 25)):
+        t.peindre(fuseau(ax, ay, bx, by, 2.8, 1.6), ECORCE, graine=47 + ax, base=0.25, pente=0.75)
+        for k in range(1, 9):
+            y = ay + (by - ay) * k / 9
+            x = ax + (bx - ax) * k / 9
+            for d in (-2, -1, 0, 1, 2):
+                if t.plein(x + d, y):
+                    t.point(x + d, y, BOIS_CLAIR, 0.55 - 0.08 * d)
+    tige(t, [(8, 3), (16, 3), (22, 5)], ECORCE, 0.4)
+    return t.contour()
+
+
+def duvet():
+    """Les graines du saule : des houppes de duvet blanc, chacune sa petite graine."""
+    t = Toile()
+    for cx, cy, r in ((11, 14, 7), (20, 12, 6.5), (17, 21, 7.5)):
+        t.peindre(boule(cx, cy, r, r * 0.85, lobes=9, prof=0.18), LAINE, grain=0.12, graine=int(cx + cy), base=0.3,
+                  pente=0.7)
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            t.point(cx + dx, cy + dy + 1, BRUN, 0.4)
+    return t.contour()
+
+
+def samares():
+    """Les samares de l'érable : deux ailes veinées, les deux graines au centre."""
+    t = Toile()
+    for angle in (-150, -30):
+        feuille(t, 16, 22, angle, 15, 5.2, BOIS_CLAIR)
+    t.peindre(boule(13.5, 22, 3.2, 3), BRUN, graine=50, base=0.25)
+    t.peindre(boule(18.5, 22, 3.2, 3), BRUN, graine=51, base=0.25)
+    tige(t, [(16, 22), (16, 29)], TIGE, 0.5)
+    return t.contour()
+
+
+def pepins(fruit, noyau=False):
+    """Les graines d'un arbre fruitier : le fruit, petit, et ses pépins (ou son noyau) devant."""
+    def dessin():
+        t = Toile()
+        coller(t, vignette(fruit, 0.66), -4, -5)
+        if noyau:
+            t.peindre(boule(21, 23, 6, 4.6), BRUN, grain=0.12, graine=52, base=0.2)
+            for x in range(17, 26):
+                t.point(x, 23 + (x % 3 == 0), ECORCE, 0.15)
+        else:
+            for cx, cy, a in ((17, 24, 0.6), (22, 22, -0.4), (24, 27, 0.2)):
+                t.peindre(goutte(cx, cy, 2.3, 4.4), ECORCE, graine=53 + cx, base=0.2)
+        return t.contour()
+    return dessin
+
+
+def jeune_arbre(fruit):
+    """Un jeune arbre : une motte de terre, un tronc fin, une couronne de feuilles et un fruit."""
+    def dessin():
+        t = Toile().peindre(lambda x, y: boule(16, 27, 9, 3.5)(x, y), TERRE, grain=0.08, graine=56, base=0.2)
+        t.peindre(fuseau(16, 27, 16, 14, 1.8, 1.3), ECORCE, graine=57, base=0.25)
+        for cx, cy, r in ((12, 12, 6.5), (20, 11, 6.5), (16, 7, 6.5)):
+            t.peindre(boule(cx, cy, r, r * 0.9, lobes=7, prof=0.1), VERT, grain=0.08, graine=58 + cx, base=0.16)
+        coller(t, vignette(fruit, 0.34), 5, -3)
+        return t.contour()
+    return dessin
+
+
+DESSINS.update({
+    'graine_carotte': graine_de(carotte), 'graine_tomate': graine_de(tomate), 'graine_courgette': graine_de(courgette),
+    'graine_aubergine': graine_de(aubergine), 'graine_oignon': graine_de(oignon), 'graine_poivron': graine_de(poivron),
+    'graine_epinard': graine_de(epinard), 'graine_fraise': graine_de(fraise),
+    'graine_tournesol': graine_de(DESSINS['fleur_tournesol']),
+    'graine_coquelicot': graine_de(DESSINS['fleur_coquelicot']), 'graine_pavot': graine_de(DESSINS['fleur_pavot']),
+    'graine_myosotis': graine_de(myosotis), 'graine_lavande': graine_de(DESSINS['fleur_lavande']),
+    'graine_lupin': graine_de(DESSINS['fleur_lupin']),
+    'plant_vigne': graine_de(raisin), 'plant_ail_ours': graine_de(ail_ours), 'plant_salicorne': graine_de(salicorne),
+    'graine_ile_fleurs': graine_de(myosotis, DESSINS['fleur_coquelicot']),
+    'graine_ile_fleur_rouge': graine_de(fleur(5, ROUGE, OR, n=5, rayon=11, forme=0.55, pistil=2.6)),
+    'graine_ile_fleur_mauve': graine_de(fleur(6, LAVANDE, JAUNE, n=6, rayon=11, forme=0.6, pistil=2.6)),
+    'graine_herbe': graine_de(herbes), 'graine_buisson': graine_de(baies), 'spores_champignon': graine_de(champignon),
+    'pomme_de_pin': pomme_de_pin, 'gland': gland, 'graine_ile_chataignier': bogue, 'graine_ile_bouleau': chatons,
+    'graine_ile_saule': duvet, 'graine_ile_arbre_pre': samares,
+    'graine_ile_pommier_sauvage': pepins(pomme), 'graine_ile_poirier_sauvage': pepins(poire),
+    'graine_ile_cerisier_sauvage': pepins(cerise, True), 'graine_ile_abricotier_sauvage': pepins(abricot, True),
+    'graine_ile_pecher_sauvage': pepins(peche, True),
+    'jeune_pommier': jeune_arbre(pomme), 'jeune_poirier': jeune_arbre(poire), 'jeune_cerisier': jeune_arbre(cerise),
+    'jeune_abricotier': jeune_arbre(abricot), 'jeune_pecher': jeune_arbre(peche),
 })
 
 

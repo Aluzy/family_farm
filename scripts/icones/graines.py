@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les icônes des graines, en 16 × 16, dans assets/icones/ ; icones.json reçoit leur emoji.
+"""(Ancien) les icônes des graines, en 16 × 16, dans assets/icones/ ; icones.json reçoit leur emoji.
 
 Une graine qui se sème (fleurs, herbe, buisson, spores) : un sachet de papier, comme les graines du potager, avec la
 plante dessinée devant. Une graine d'arbre : ce qu'on ramasse sous l'arbre (chatons, aigrettes, samare, bogue, petit
@@ -143,26 +143,9 @@ def sachet(nom):
     return im
 
 
-# objet → (emoji de son icône, fichier, dessin)
-LISTE = {
-    'graine_ile_fleurs': ('🌱‍🌼', 'graine_fleurs_champs', lambda: sachet('fleurs')),
-    'graine_ile_fleur_rouge': ('🌱‍🥀', 'graine_fleur_rouge', lambda: sachet('fleur_rouge')),
-    'graine_ile_fleur_mauve': ('🌱‍🌸', 'graine_fleur_mauve', lambda: sachet('fleur_mauve')),
-    'graine_herbe': ('🌱‍🌾', 'graine_herbe', lambda: sachet('herbe')),
-    'graine_buisson': ('🌱‍🫐', 'graine_buisson', lambda: sachet('buisson')),
-    'spores_champignon': ('🌱‍🍄', 'spores_champignon', lambda: sachet('spores')),
-    'graine_ile_bouleau': ('🌰‍🍂', 'graine_bouleau', lambda: contour(grille(ARBRES['bouleau']))),
-    'graine_ile_saule': ('🌰‍☁', 'graine_saule', lambda: contour(grille(ARBRES['saule']))),
-    'graine_ile_arbre_pre': ('🌰‍🍃', 'graine_arbre_pre', lambda: contour(grille(ARBRES['arbre_pre']))),
-    'graine_ile_chataignier': ('🌰‍🟢', 'graine_chataignier', bogue),
-    'graine_ile_pommier_sauvage': ('🫘‍🍎', 'graine_pommier', lambda: contour(grille(ARBRES['pommier_sauvage']))),
-    'graine_ile_poirier_sauvage': ('🫘‍🍐', 'graine_poirier', lambda: contour(grille(ARBRES['poirier_sauvage']))),
-    'graine_ile_cerisier_sauvage': ('🫘‍🍒', 'graine_cerisier', lambda: contour(grille(ARBRES['cerisier_sauvage']))),
-    'graine_ile_abricotier_sauvage': ('🫘‍🟠', 'graine_abricotier',
-                                      lambda: contour(grille(ARBRES['abricotier_sauvage']))),
-    'graine_ile_pecher_sauvage': ('🫘‍🍑', 'graine_pecher', lambda: contour(grille(ARBRES['pecher_sauvage']))),
-}
-
+# Les graines sont désormais dessinées en 32 × 32 (scripts/icones/hd32.py, lot 5) ; ce module garde le sachet et
+# le contour de 16 × 16 dont scripts/icones/objets.py se sert.
+LISTE = {}
 
 def main():
     chemin = os.path.join(ICONES, 'icones.json')
