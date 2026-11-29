@@ -570,8 +570,8 @@ export const RAW_DATA = {
     "ble": { "nom": "Blé", "icone": "🌾", "prix": 1, "mangeable": false, "categorie": "ingrédient" },
     "graine_tournesol": { "nom": "Graines de tournesol", "icone": "🌱‍🌻", "prix": 1, "mangeable": false, "categorie": "graine" },
     "plant_vigne": { "nom": "Plant de vigne", "icone": "🌱‍🍇", "prix": 6, "mangeable": false, "categorie": "graine" },
-    "plant_ail_ours": { "nom": "Plant d'ail des ours", "icone": "🌱‍🌿", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
-    "plant_salicorne": { "nom": "Plant de salicorne", "icone": "🌱‍🌊", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
+    "plant_ail_ours": { "nom": "Plant d'ail des ours", "icone": "🌱‍🟥", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
+    "plant_salicorne": { "nom": "Plant de salicorne", "icone": "🌱‍🟧", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
     "graine_coquelicot": {
       "nom": "Graines de coquelicot",
       "icone": "🌱‍🌺",
@@ -1229,7 +1229,7 @@ export const RAW_DATA = {
     },
     "ensemble_chalet": {
       "nom": "Ensemble chalet de montagne",
-      "icone": "🏔️",
+      "icone": "🏔‍🟧",
       "prix": 220,
       "mangeable": false,
       "categorie": "matériau",
@@ -1302,7 +1302,7 @@ export const RAW_DATA = {
     },
     "ensemble_cottage": {
       "nom": "Ensemble cottage anglais",
-      "icone": "🌹",
+      "icone": "🌹‍🟦",
       "prix": 220,
       "mangeable": false,
       "categorie": "matériau",
@@ -1375,7 +1375,7 @@ export const RAW_DATA = {
     },
     "ensemble_mer": {
       "nom": "Ensemble bord de mer",
-      "icone": "🐚",
+      "icone": "🐚‍🟧",
       "prix": 220,
       "mangeable": false,
       "categorie": "matériau",
@@ -1448,7 +1448,7 @@ export const RAW_DATA = {
     },
     "ensemble_fee": {
       "nom": "Ensemble chambre d'enfant féerique",
-      "icone": "🧚",
+      "icone": "🧚‍🟥",
       "prix": 220,
       "mangeable": false,
       "categorie": "matériau",
@@ -1709,7 +1709,7 @@ export const RAW_DATA = {
     },
     "faisselle": {
       "nom": "Faisselle",
-      "icone": "🫙",
+      "icone": "🫙‍🟧",
       "energie": 40,
       "prix": 22,
       "mangeable": true,
@@ -1720,7 +1720,7 @@ export const RAW_DATA = {
     },
     "tomme_cave": {
       "nom": "Tomme de cave",
-      "icone": "🧀",
+      "icone": "🧀‍🟧",
       "energie": 90,
       "prix": 66,
       "mangeable": true,
@@ -1729,9 +1729,17 @@ export const RAW_DATA = {
       "rachetable": false,
       "village": true
     },
-    "clous": { "nom": "Clous", "icone": "📌", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
-    "charniere": { "nom": "Charnière", "icone": "🔗", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
-    "lame": { "nom": "Lame d'outil", "icone": "🔪", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "clous": { "nom": "Clous", "icone": "📌‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "charniere": {
+      "nom": "Charnière",
+      "icone": "🔗‍🟥",
+      "prix": 10,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "village": true
+    },
+    "lame": { "nom": "Lame d'outil", "icone": "🔪‍🟥", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "rouet_metier": {
       "nom": "Rouet et métier à tisser",
       "icone": "🧶‍🟩",
@@ -1750,9 +1758,17 @@ export const RAW_DATA = {
       "rachetable": false,
       "village": true
     },
-    "fil": { "nom": "Fil de laine", "icone": "🪢", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "fil": { "nom": "Fil de laine", "icone": "🪢‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "brouette": { "nom": "Brouette", "icone": "🛒", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
-    "charrette": { "nom": "Charrette", "icone": "🛞", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "charrette": {
+      "nom": "Charrette",
+      "icone": "🛞‍🟥",
+      "prix": 40,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "village": true
+    },
     "lavoir": {
       "nom": "Lavoir",
       "icone": "🧺‍🟥",
@@ -2021,7 +2037,7 @@ export const RAW_DATA = {
     },
     "coquille": {
       "nom": "Coquille Saint-Jacques",
-      "icone": "🐚",
+      "icone": "🐚‍🟥",
       "prix": 3,
       "mangeable": false,
       "categorie": "produit",
@@ -2138,11 +2154,11 @@ export const RAW_DATA = {
     "graine_epinard": { "nom": "Graines d'épinard", "icone": "🌱‍🥬", "prix": 1, "mangeable": false, "categorie": "graine" },
     "fraise": { "nom": "Fraise", "icone": "🍓", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit" },
     "raisin": { "nom": "Raisin", "icone": "🍇", "energie": 6, "prix": 3, "mangeable": true, "categorie": "fruit" },
-    "ail_ours": { "nom": "Ail des ours", "icone": "🌿", "energie": 5, "prix": 3, "mangeable": true, "categorie": "légume", "rachetable": false },
+    "ail_ours": { "nom": "Ail des ours", "icone": "🌿‍🟨", "energie": 5, "prix": 3, "mangeable": true, "categorie": "légume", "rachetable": false },
     "salicorne": { "nom": "Salicorne", "icone": "🌱", "energie": 5, "prix": 3, "mangeable": true, "categorie": "légume", "rachetable": false },
     "graine_fraise": { "nom": "Graines de fraise", "icone": "🌱‍🍓", "prix": 1, "mangeable": false, "categorie": "graine" },
     "riz": { "nom": "Riz", "icone": "🍚", "energie": 10, "prix": 1, "mangeable": true, "categorie": "légume" },
-    "houblon": { "nom": "Houblon", "icone": "🌿", "prix": 3, "mangeable": false, "categorie": "ingrédient" },
+    "houblon": { "nom": "Houblon", "icone": "🌿‍🟩", "prix": 3, "mangeable": false, "categorie": "ingrédient" },
     "cacao": { "nom": "Cacao", "icone": "🍫", "prix": 8, "mangeable": false, "categorie": "ingrédient" },
     "vanille": { "nom": "Vanille", "icone": "🫘", "prix": 15, "mangeable": false, "categorie": "ingrédient" },
     "cafe": { "nom": "Café", "icone": "☕", "prix": 6, "mangeable": false, "categorie": "ingrédient" },
@@ -2267,7 +2283,7 @@ export const RAW_DATA = {
     "fleur_myosotis": { "nom": "Myosotis", "icone": "💠", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fleur_lavande": { "nom": "Lavande", "icone": "🪻", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fleur_lupin": { "nom": "Lupin", "icone": "💮", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
-    "hibiscus": { "nom": "Hibiscus", "icone": "🌺", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
+    "hibiscus": { "nom": "Hibiscus", "icone": "🌺‍🟥", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "colorant_rouge": { "nom": "Colorant rouge", "icone": "🔴", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "colorant_orange": { "nom": "Colorant orange", "icone": "🟠", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "colorant_jaune": { "nom": "Colorant jaune", "icone": "🟡", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -2278,10 +2294,10 @@ export const RAW_DATA = {
     "algues": { "nom": "Algues", "icone": "🌿‍🌊", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false }
   },
   "PLATS_RETIRES": {
-    "ragout": { "nom": "Ragoût", "icone": "🍖", "energie": 144, "prix": 36 },
-    "poivrons_farcis": { "nom": "Poivrons farcis", "icone": "🫑", "energie": 81, "prix": 26 },
-    "roti_boeuf": { "nom": "Rôti de bœuf", "icone": "🥩", "energie": 144, "prix": 36 },
-    "poulet_roti_ail": { "nom": "Poulet rôti à l'ail", "icone": "🍗", "energie": 75, "prix": 23 }
+    "ragout": { "nom": "Ragoût", "icone": "🍖‍🟥", "energie": 144, "prix": 36 },
+    "poivrons_farcis": { "nom": "Poivrons farcis", "icone": "🫑‍🟥", "energie": 81, "prix": 26 },
+    "roti_boeuf": { "nom": "Rôti de bœuf", "icone": "🥩‍🟥", "energie": 144, "prix": 36 },
+    "poulet_roti_ail": { "nom": "Poulet rôti à l'ail", "icone": "🍗‍🟥", "energie": 75, "prix": 23 }
   },
   "CONSERVATION_CATEGORIE": { "plat": 6 },
   "ORIGINE": { "PRODUIT": "produit", "ACHETE": "acheté", "PAR_CATEGORIE": { "conserve": "acheté" } },
@@ -3879,7 +3895,7 @@ export const RAW_DATA = {
     "compote": { "nom": "Compote", "icone": "🍮", "station": "chaine", "temps": 15, "ingredients": [{ "ou": ["pomme", "poire"], "qte": 3 }] },
     "jus_fruits": {
       "nom": "Jus de fruits",
-      "icone": "🧃",
+      "icone": "🧃‍🟥",
       "station": "chaine",
       "temps": 10,
       "ingredients": [{ "ou": ["pomme", "poire", "fraise"], "qte": 3 }]

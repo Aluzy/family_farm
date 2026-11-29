@@ -2,17 +2,14 @@
    Chaque objet du jeu a son dessin (assets/icones/, js/ui/icones.generated.js) :
    - son icône est une seule case de la planche (pas d'emoji affiché tel quel, pas deux cases mises côte à côte) ;
    - aucun autre objet n'a la même.
-   Les objets qui ne sont pas encore dessinés sont dans icones-a-resorber.json : la liste ne fait que rétrécir (un objet
-   de la liste qui a maintenant son dessin doit en sortir ; un objet qui n'y est pas ne peut pas perdre le sien).
+   Un objet neuf se dessine avec scripts/icones/ (graines.py, objets.py, ou depuis_carte.py s'il a un dessin de carte).
    Lancer seul : node tests/run-tests.mjs icones-objets.
    ========================================================================== */
 
-import { readFileSync } from 'node:fs';
 import { DATA } from '../../js/engine/index.js';
 import { ICONES } from '../../js/ui/icones.generated.js';
 import { assert, test } from './aide.mjs';
 
-const RESORBER = new Set(JSON.parse(readFileSync(new URL('./icones-a-resorber.json', import.meta.url), 'utf8')).objets);
 const sans = (s) => s.replace(/️/g, '');
 const parIcone = new Map();
 for (const [id, o] of Object.entries(DATA.OBJETS)) {
@@ -29,12 +26,7 @@ function defaut(id) {
   return null;
 }
 
-test('chaque objet hors de la liste à résorber a son propre dessin', () => {
-  const fautes = Object.keys(DATA.OBJETS).filter((id) => !RESORBER.has(id) && defaut(id)).map((id) => `${id} (${defaut(id)})`);
+test('chaque objet a son propre dessin', () => {
+  const fautes = Object.keys(DATA.OBJETS).filter((id) => defaut(id)).map((id) => `${id} (${defaut(id)})`);
   assert(!fautes.length, `sans dessin propre : ${fautes.join(' ; ')}`);
-});
-
-test('la liste à résorber ne garde que des objets encore sans dessin propre', () => {
-  const finis = [...RESORBER].filter((id) => !DATA.OBJETS[id] || !defaut(id));
-  assert(!finis.length, `à retirer de tests/engine/icones-a-resorber.json : ${finis.join(', ')}`);
 });

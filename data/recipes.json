@@ -709,7 +709,7 @@
     },
     "jus_fruits": {
       "nom": "Jus de fruits",
-      "icone": "🧃",
+      "icone": "🧃‍🟥",
       "station": "chaine",
       "temps": 10,
       "ingredients": [{ "ou": ["pomme", "poire", "fraise"], "qte": 3 }],
