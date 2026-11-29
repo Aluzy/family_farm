@@ -60,16 +60,21 @@ NOIR = rampe('#0e0816', '#22122e', '#3e2050', '#64347a', '#a06ab4')
 TIGE = rampe('#2a1a0c', '#523218', '#7e5428', '#a8783e', '#d4a86a')
 
 
+Z = [1.0]   # l'échelle du dessin en cours (dessiner : plus petite pour un dessin qui ne tient pas)
+M = 8   # la marge autour de la case, le temps de dessiner (rien n'est coupé ; ce qui dépasse se voit à la mesure)
+W = N + 2 * M
+
+
 class Toile:
     def __init__(self):
-        self.im = Image.new('RGBA', (N, N))
+        self.im = Image.new('RGBA', (W, W))
         self.px = self.im.load()
 
     def peindre(self, forme, r, grain=0.03, graine=0, base=0.12, pente=0.86):
         """forme(x, y) → (nx, ny) dans le volume, ou None : chaque pixel prend sa nuance de la rampe r."""
-        for y in range(N):
-            for x in range(N):
-                n = forme(x + 0.5, y + 0.5)
+        for y in range(W):
+            for x in range(W):
+                n = forme(16 + (x - M + 0.5 - 16) / Z[0], 16 + (y - M + 0.5 - 16) / Z[0])
                 if n is None:
                     continue
                 t = base + pente * lumiere(*n) + grain * bruit(x, y, graine)
@@ -77,26 +82,40 @@ class Toile:
         return self
 
     def point(self, x, y, r, t):
-        if 0 <= x < N and 0 <= y < N:
-            self.px[x, y] = ton(r, t)
+        x, y = round(16 + (x - 16) * Z[0]), round(16 + (y - 16) * Z[0])
+        if -M <= x < N + M and -M <= y < N + M:
+            self.px[x + M, y + M] = ton(r, t)
+
+    def plein(self, x, y):
+        x, y = round(16 + (x - 16) * Z[0]), round(16 + (y - 16) * Z[0])
+        return -M <= x < N + M and -M <= y < N + M and self.px[x + M, y + M][3] > 0
 
     def contour(self):
         """Deux pixels autour : le premier de la teinte qu'il touche (sombre), le second plus sombre encore."""
         for k, f in ((0, (0.42, 0.34, 0.46)), (1, (0.62, 0.62, 0.66))):
             px = self.px
             ajout = {}
-            for y in range(N):
-                for x in range(N):
+            for y in range(W):
+                for x in range(W):
                     if px[x, y][3]:
                         continue
                     v = [px[i, j] for i, j in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
-                         if 0 <= i < N and 0 <= j < N and px[i, j][3]]
+                         if 0 <= i < W and 0 <= j < W and px[i, j][3]]
                     if v:
                         c = min(v, key=lambda p: sum(p[:3]))
                         ajout[(x, y)] = (int(c[0] * f[0]), int(c[1] * f[1]), int(c[2] * f[2]), 255)
             for (x, y), c in ajout.items():
                 px[x, y] = c
-        return self.im
+        return self.case()
+
+    def case(self):
+        """La case de 32 × 32 : le dessin entier (contour compris), centré ; plus grand, il serait coupé : refusé."""
+        x0, y0, x1, y1 = self.im.getbbox()
+        if x1 - x0 > N or y1 - y0 > N:
+            raise ValueError(f'dessin de {x1 - x0} × {y1 - y0} : plus grand que la case')
+        out = Image.new('RGBA', (N, N))
+        out.alpha_composite(self.im.crop((x0, y0, x1, y1)), ((N - (x1 - x0)) // 2, (N - (y1 - y0)) // 2))
+        return out
 
 
 # ---------- les volumes : chacun rend (nx, ny), sa normale à plat, ou None ----------
@@ -152,10 +171,12 @@ def goutte(cx, cy, r, haut, pointe='haut'):
 
 
 def feuille(t, x0, y0, angle, lg, larg, r=VERT, nervure=True):
+    z = Z[0]
+    x0, y0, lg, larg = 16 + (x0 - 16) * z, 16 + (y0 - 16) * z, lg * z, larg * z
     a = math.radians(angle)
     ux, uy = math.cos(a), math.sin(a)
-    for y in range(N):
-        for x in range(N):
+    for y in range(-M, N + M):
+        for x in range(-M, N + M):
             s = ((x + .5 - x0) * ux + (y + .5 - y0) * uy) / lg
             d = (x + .5 - x0) * -uy + (y + .5 - y0) * ux
             if not 0 <= s <= 1:
@@ -166,7 +187,7 @@ def feuille(t, x0, y0, angle, lg, larg, r=VERT, nervure=True):
             tt = 0.25 + 0.6 * lumiere(d / max(w, .5) * -uy * 0.7, d / max(w, .5) * ux * 0.7) + 0.03 * bruit(x, y, 21)
             if nervure and abs(d) < 0.55 and s < 0.9:
                 tt += 0.22
-            t.point(x, y, r, tt)
+            t.px[x + M, y + M] = ton(r, tt)
 
 
 def tige(t, pts, r=TIGE, clair=0.55):
@@ -331,7 +352,7 @@ def fraise():
     t = Toile().peindre(goutte(16, 13, 11, 18, pointe='bas'), ROUGE, graine=17, base=0.2)
     for y in range(9, 30, 3):   # les akènes
         for x in range(6, 27, 4):
-            if t.px[x + (y // 3) % 2 * 2, y][3]:
+            if t.plein(x + (y // 3) % 2 * 2, y):
                 t.point(x + (y // 3) % 2 * 2, y, JAUNE, 0.85)
     for a in range(0, 360, 60):
         feuille(t, 16, 5, a - 90 + 20, 7, 2.2, VERT, False)
@@ -386,7 +407,7 @@ def chataigne():
     t = Toile().peindre(goutte(16, 18, 11.5, 17), BRUN, grain=0.04, graine=19, base=0.14)
     for y in range(23, 30):
         for x in range(N):
-            if t.px[x, y][3]:
+            if t.plein(x, y):
                 t.point(x, y, CREME, 0.45 + 0.2 * (y - 23) / 6)
     reflet(t, BRUN, ((10, 12), (11, 11), (10, 13), (11, 12)), 0.98)
     return t.contour()
@@ -454,6 +475,16 @@ def icones_des_objets():
     return json.loads(subprocess.run(['node', '-e', code], cwd=RACINE, capture_output=True, text=True, check=True).stdout)
 
 
+def dessiner(dessin):
+    """Le dessin dans sa case ; s'il ne tient pas, redessiné plus petit (les volumes recalculés, rien de réduit)."""
+    Z[0] = 1.0
+    while True:
+        try:
+            return dessin()
+        except ValueError:
+            Z[0] -= 0.04
+
+
 def main():
     table = json.load(open(os.path.join(ICONES, 'icones.json'), encoding='utf8'))
     icones = icones_des_objets()
@@ -461,7 +492,7 @@ def main():
     for objet, dessin in DESSINS.items():
         cle = icones[objet].replace('\ufe0f', '')
         fichier = f'hd_{objet}.png'
-        dessin().save(os.path.join(ICONES, fichier))
+        dessiner(dessin).save(os.path.join(ICONES, fichier))
         if table.get(cle) and table[cle] != fichier:
             anciens.add(table[cle])
         table[cle] = fichier
