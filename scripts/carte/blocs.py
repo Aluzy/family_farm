@@ -1308,6 +1308,8 @@ def icones_barrieres():
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
     for (sorte, P) in BARRIERE_COULEURS.items():
+        if table.get('🚧\u200d' + ICONES_BARRIERES[sorte], '').startswith('hd_'):
+            continue   # (dessinée en 32 × 32 : scripts/icones/hd32.py)
         barriere(10, P).crop((0, H - 16, W, H)).save(os.path.join(dossier, f'{sorte}.png'))
         table['🚧\u200d' + ICONES_BARRIERES[sorte]] = f'{sorte}.png'
     cx, cy = PORTAIL_CASE

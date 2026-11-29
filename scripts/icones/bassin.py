@@ -55,10 +55,12 @@ def icone():
 
 def main():
     icones = os.path.join(ASSETS, 'icones')
-    icone().save(os.path.join(icones, 'bassin.png'))
     chemin = os.path.join(icones, 'icones.json')
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
+    if table.get('🪷‍🧱', '').startswith('hd_'):
+        return print('le bassin est dessiné en 32 × 32 : scripts/icones/hd32.py')
+    icone().save(os.path.join(icones, 'bassin.png'))
     table['🪷‍🧱'] = 'bassin.png'
     with open(chemin, 'w', encoding='utf8') as f:
         json.dump(table, f, ensure_ascii=False, indent=1)

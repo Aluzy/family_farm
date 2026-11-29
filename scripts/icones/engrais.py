@@ -103,6 +103,8 @@ def main():
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
     for emoji, fichier, im in (('🪵‍🍂', 'bac_compost', icone_bac()),):   # (l'engrais : hd32.py, en 32 × 32)
+        if table.get(emoji, '').startswith('hd_'):
+            continue  # (dessinée en 32 × 32 : scripts/icones/hd32.py)
         im.save(os.path.join(ICONES, fichier + '.png'))
         table[emoji] = fichier + '.png'
     with open(chemin, 'w', encoding='utf8') as f:
