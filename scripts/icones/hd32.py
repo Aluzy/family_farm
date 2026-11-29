@@ -15,7 +15,7 @@ La lumière vient d'en haut à gauche, comme sur la carte.
 
 Lot 1 : les fruits et les légumes ; lot 2 : les plats ; lot 3 : les poissons, les viandes, les laitages, les
 ingrédients ; lot 4 : les ressources, les fleurs, le reste ; lot 5 : les graines (le sachet, les graines
-d'arbres, les jeunes arbres) ; lot 6 : l'équipement et les matériaux d'artisan. L'icône de l'objet (son emoji, icones.json) prend le fichier
+d'arbres, les jeunes arbres) ; lot 6 : l'équipement et les matériaux d'artisan ; lot 7 : les pièces de construction. L'icône de l'objet (son emoji, icones.json) prend le fichier
 hd_<objet>.png ; l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
 
     python3 scripts/icones/hd32.py      puis : python3 scripts/icones/build.py
@@ -3693,6 +3693,374 @@ def arrosoir():
 DESSINS.update({
     'lingot_fer': lingot(P_FER), 'lingot_cuivre': lingot(P_CUIVRE), 'lingot_or': lingot(P_OR),
     'lingot_platine': lingot(P_PLATINE), 'lanterne_tempete': lanterne_tempete, 'tablier': tablier, 'cruche': arrosoir,
+})
+
+
+# ---------- lot 7 : les pièces de construction (murs, fenêtres, sols, portes, barrières, chemins) ----------
+# Chacune en petit bloc vu de haut à 45° (son dessus, puis sa face avant), tracé pixel pour pixel (échelle 1 :
+# les joints restent droits) ; chaque brique, pierre, planche prend sa nuance (bruit fixe), un biseau clair en
+# haut et sombre en bas.
+
+P_PIERRE = hx('#2a2630', '#4a4450', '#6a6270', '#8a8290', '#aaa2a8', '#ccc4c4')
+P_JOINT = hx('#3a3238', '#5a5258', '#7a7278')
+P_BRIQUE_ROUGE = hx('#3a0c14', '#6a1a1e', '#9a2a26', '#c0402e', '#d86a4a', '#eca078')
+P_BRIQUE_ORANGE = hx('#4a1a0c', '#8a3a14', '#c0561e', '#e0783a', '#f09a5a', '#fcc490')
+P_BRIQUE_OCRE = hx('#4a3410', '#806024', '#b08a3a', '#d0aa58', '#e6c87a', '#f6e2a8')
+P_BRIQUE_BLEUE = hx('#141a34', '#24325a', '#3a5080', '#5a74a4', '#86a0c8', '#bccce4')
+P_TAILLE = hx('#5a5048', '#8a7e70', '#b0a48e', '#d0c6ae', '#e8e0cc', '#f8f4e6')
+P_PLANCHE = hx('#2a160c', '#502a14', '#7a4422', '#a0663a', '#c48a58', '#e2b282')
+P_CHENE = hx('#1a0c08', '#2e1a10', '#4a2a18', '#6a4024', '#8a5a34', '#ac7a4c')
+P_VITRE = hx('#1e3a4a', '#2e5a72', '#4a84a0', '#7ab0c8', '#b4dcec', '#f0fcff')
+P_MARBRE = hx('#6a6670', '#9a96a0', '#c6c2c8', '#e4e0e4', '#f6f4f6', '#ffffff')
+P_HERBE = hx('#14240c', '#1f4a1c', '#2e6e24', '#4a9030', '#72b440', '#a8d860')
+P_TERRE = hx('#2a1a10', '#4a2e18', '#6e4826', '#96683a', '#b88a54', '#d8b07a')
+P_ARDOISE = hx('#14161e', '#22262e', '#363a46', '#4e5464', '#6e7484', '#9298a8')
+P_BLANC_PEINT = hx('#5a5866', '#8c8a96', '#b8b6c0', '#dcdae2', '#f2f0f4', '#ffffff')
+P_VERT_PEINT = hx('#0c2418', '#164a26', '#1f6e3a', '#2e8a48', '#4aa860', '#7ccc88')
+P_LAVANDE_PEINT = hx('#2a2040', '#4a3a6a', '#6a5a94', '#8a7ab8', '#aa9cd4', '#d0c6ec')
+P_GRIS_PEINT = hx('#22242a', '#3a3c44', '#565a62', '#767a84', '#9a9ea8', '#c4c8d0')
+
+
+def bruit01(a, b, g):
+    return bruit(a, b, g) * 0.5 + 0.5
+
+
+def pixels(t, fn, x0, y0, x1, y1):
+    """Peint pixel pour pixel le rectangle [x0, x1[ × [y0, y1[ : fn(u, v) → une couleur ou None (u, v locaux)."""
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            c = fn(x - x0, y - y0)
+            if c is not None:
+                t.couleur(x + 0.5, y + 0.5, c)
+
+
+def appareil(pal, joint, hb, lb, decal=True, graine=1, biseau=True):
+    """Un appareil de briques ou de pierres : des rangées de hauteur hb, des pièces de largeur lb (décalées d'une
+    rangée à l'autre), un joint d'un pixel ; chaque pièce sa nuance, un biseau."""
+    def fn(u, v):
+        r = v // hb
+        du = (lb // 2) * (r % 2) if decal else 0
+        k = (u + du) // lb
+        uu, vv = (u + du) % lb, v % hb
+        if vv == hb - 1 or uu == lb - 1:
+            return joint[1 if (uu == lb - 1) else 0]
+        t_ = 0.35 + 0.35 * bruit01(k, r, graine)
+        if biseau and vv == 0:
+            t_ += 0.25
+        elif biseau and vv == hb - 2:
+            t_ -= 0.2
+        if biseau and uu == 0:
+            t_ += 0.1
+        return ton(pal, t_)
+    return fn
+
+
+def bloc(face, dessus, x0=5, x1=27, yd=4, yf=11, yb=29):
+    """Un bloc : son dessus (de yd à yf) au-dessus de sa face avant (de yf à yb)."""
+    def d():
+        Z[0] = 1.0
+        t = Toile()
+        pixels(t, dessus, x0, yd, x1, yf)
+        pixels(t, face, x0, yf, x1, yb)
+        return t.contour()
+    return d
+
+
+def dessus_mur(pal, graine=2):
+    """Le dessus d'un mur : son chaperon, plus clair, quelques joints en long."""
+    def fn(u, v):
+        if v == 6:
+            return ton(pal, 0.45)
+        if u % 7 == 6:
+            return ton(pal, 0.55)
+        return ton(pal, 0.75 + 0.15 * bruit01(u // 7, 0, graine) - 0.03 * v)
+    return fn
+
+
+def mur(pal, hb=4, lb=7, joint=P_JOINT, decal=True, g=1):
+    return bloc(appareil(pal, joint, hb, lb, decal, g), dessus_mur(pal, g))
+
+
+def mur_bois():
+    def face(u, v):
+        if v % 4 == 3:
+            return ton(P_PLANCHE, 0.12)
+        t_ = 0.45 + 0.25 * bruit01(v // 4, 0, 9) + (0.2 if v % 4 == 0 else 0)
+        if (u * 7 + v * 3) % 11 == 0:
+            t_ -= 0.2   # (le fil du bois)
+        return ton(P_PLANCHE, t_)
+    return bloc(face, dessus_mur(P_PLANCHE, 9))
+
+
+def ouverture(fond, forme, cadre, vitre=P_VITRE, carreaux=True, deco=None):
+    """Un mur percé d'une fenêtre : le cadre, le verre et son reflet en biais, les petits bois."""
+    def face(u, v):
+        f = forme(u, v)
+        if f is None:
+            return fond(u, v)
+        if f == 'cadre':
+            return ton(cadre, 0.7 if (u < 11) else 0.4)
+        if deco:
+            c = deco(u, v)
+            if c is not None:
+                return c
+        if carreaux and (u == 11 or v == 8):
+            return ton(cadre, 0.55)
+        reflet_ = (u + v) % 9 in (0, 1) and u < 11
+        return ton(vitre, 0.95 if reflet_ else 0.3 + 0.35 * (1 - v / 18))
+    return bloc(face, dessus_mur(P_PIERRE, 3))
+
+
+def rect_fen(u, v):
+    if 4 <= u <= 17 and 2 <= v <= 15:
+        return 'cadre' if u in (4, 17) or v in (2, 15) else 'verre'
+    return None
+
+
+def rond_fen(u, v):
+    d_ = math.hypot(u - 10.5, v - 8.5)
+    if d_ <= 7:
+        return 'cadre' if d_ > 5.9 else 'verre'
+    return None
+
+
+def arc_fen(u, v):
+    if 5 <= u <= 16 and 6 <= v <= 16:
+        return 'cadre' if u in (5, 16) or v == 16 else 'verre'
+    d_ = math.hypot(u - 10.5, v - 6)
+    if v < 6 and d_ <= 5.6:
+        return 'cadre' if d_ > 4.6 else 'verre'
+    return None
+
+
+def volets_fen(u, v):
+    if 7 <= u <= 14 and 2 <= v <= 15:
+        return 'cadre' if u in (7, 14) or v in (2, 15) else 'verre'
+    if (2 <= u <= 6 or 15 <= u <= 19) and 2 <= v <= 15:
+        return 'volet'
+    return None
+
+
+def fenetre_volets():
+    pierre = appareil(P_PIERRE, P_JOINT, 4, 7, True, 4)
+
+    def face(u, v):
+        f = volets_fen(u, v)
+        if f is None:
+            return pierre(u, v)
+        if f == 'volet':
+            return ton(P_VERT_PEINT, (0.75 if v % 3 == 0 else 0.45) - (0.15 if u > 14 else 0))
+        if f == 'cadre':
+            return ton(P_BLANC_PEINT, 0.7)
+        return ton(P_VITRE, 0.95 if (u + v) % 7 == 0 else 0.35 + 0.3 * (1 - v / 16))
+    return bloc(face, dessus_mur(P_PIERRE, 4))
+
+
+def vitrail(u, v):
+    if u == 11 or v in (6, 11) or (u + v) % 5 == 0:
+        return ton(P_FER, 0.15)
+    couleurs = (P_PIMENT, P_OR, P_SARDINE, P_VERT, P_SAC)
+    return ton(couleurs[(u // 3 + v // 3) % 5], 0.55 + 0.25 * (1 - v / 16))
+
+
+def pierre_angle():
+    """Une pierre d'angle : un gros bloc taillé, ses arêtes nettes, une équerre gravée."""
+    def face(u, v):
+        t_ = 0.55 + 0.2 * bruit01(u // 5, v // 5, 12) - 0.012 * v + (0.3 if v == 0 else 0) + (0.12 if u == 0 else 0)
+        if (u in (4, 5) and 3 <= v <= 13) or (v in (12, 13) and 4 <= u <= 14):
+            t_ -= 0.35
+        return ton(P_TAILLE, t_)
+    return bloc(face, lambda u, v: ton(P_TAILLE, 0.85 + 0.1 * bruit01(u // 5, v, 13) - 0.04 * v))
+
+
+def paroi_vitree():
+    def face(u, v):
+        if u in (0, 10, 21) or v in (0, 17):
+            return ton(P_FER, 0.5 if u < 11 else 0.3)
+        return ton(P_VITRE, 0.95 if (u + v) % 10 in (0, 1) else 0.35 + 0.35 * (1 - v / 18))
+    return bloc(face, lambda u, v: ton(P_FER, 0.7 - 0.05 * v))
+
+
+def sol(motif, bord):
+    """Un morceau de sol vu de haut à 45° : la surface (le motif), puis son épaisseur, en bas."""
+    return bloc(bord, motif, x0=3, x1=29, yd=7, yf=24, yb=28)
+
+
+def bord_de(pal):
+    return lambda u, v: ton(pal, 0.4 - 0.08 * v)
+
+
+def plancher(u, v):
+    k = v // 4
+    if v % 4 == 3 or (u + k * 9) % 17 == 16:
+        return ton(P_PLANCHE, 0.15)
+    return ton(P_PLANCHE, 0.55 + 0.25 * bruit01(k, (u + k * 9) // 17, 20) + (0.12 if v % 4 == 0 else 0))
+
+
+def chevrons(u, v):
+    k = ((u + v) // 4 if (u // 4) % 2 == 0 else (u - v) // 4)
+    if (u + v) % 4 == 0 and (u // 4) % 2 == 0 or (u - v) % 4 == 0 and (u // 4) % 2 == 1:
+        return ton(P_PLANCHE, 0.2)
+    return ton(P_PLANCHE, 0.5 + 0.3 * bruit01(k, u // 4, 21))
+
+
+def carrelage(u, v):
+    noir = ((u // 4) + (v // 4)) % 2
+    return ton(P_ARDOISE, 0.15 + 0.1 * (v % 4 == 0)) if noir else ton(P_MARBRE, 0.8 + 0.15 * (v % 4 == 0))
+
+
+def marbre(u, v):
+    veine = abs((u * 0.6 + v * 1.1 + 4 * math.sin(u * 0.4)) % 13 - 6.5) < 0.7
+    if u % 13 == 12 or v % 9 == 8:
+        return ton(P_MARBRE, 0.35)
+    return ton(P_MARBRE, 0.45 if veine else 0.75 + 0.15 * bruit01(u // 13, v // 9, 22))
+
+
+def mosaique(u, v):
+    if u % 3 == 2 or v % 3 == 2:
+        return ton(P_MARBRE, 0.7)
+    c = (P_SARDINE, P_OR, P_SARDINE, P_BLANC_PEINT)[int(bruit01(u // 3, v // 3, 23) * 3.99)]
+    return ton(c, 0.55 + 0.2 * bruit01(u // 3, v // 3, 24))
+
+
+def paves(u, v):
+    r = v // 4
+    du = 2 * (r % 2)
+    k = (u + du) // 4
+    if v % 4 == 3 or (u + du) % 4 == 3:
+        return ton(P_TERRE, 0.2)
+    return ton(P_PIERRE, 0.4 + 0.35 * bruit01(k, r, 25) + (0.15 if v % 4 == 0 else 0))
+
+
+def herbe_sol(u, v, g=30):
+    return ton(P_HERBE, 0.45 + 0.35 * bruit01(u, v, g) * (0.6 + 0.4 * ((u + v * 2) % 3 == 0)))
+
+
+def chemin(u, v):
+    bord = abs(u - 13) > 8 + 1.5 * math.sin(v * 0.9)
+    if bord:
+        return herbe_sol(u, v)
+    if bruit01(u, v, 31) > 0.86:
+        return ton(P_PIERRE, 0.75)
+    return ton(P_TERRE, 0.5 + 0.25 * bruit01(u // 2, v // 2, 32))
+
+
+def pas_de(pal, pierres):
+    def fn(u, v):
+        for cx, cy, rx, ry in pierres:
+            d_ = ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2
+            if d_ <= 1:
+                return ton(pal, 0.85 if v < cy - ry * 0.4 else 0.3 if v > cy + ry * 0.5 else 0.6)
+        return herbe_sol(u, v, 33)
+    return fn
+
+
+PAS = ((7, 5, 5, 3.6), (18, 11, 5.5, 3.8), (9, 14, 4.5, 2.6))
+
+
+def porte(pal, deco=None, x0=8, x1=24):
+    """Une porte, debout : le linteau vu de haut, les planches, le cadre, la poignée (et ce qui la distingue)."""
+    def face(u, v):
+        w = x1 - x0
+        if u in (0, w - 1) or v == 0:
+            return ton(pal, 0.25 if u == w - 1 else 0.7)
+        if deco:
+            c = deco(u, v, w)
+            if c is not None:
+                return c
+        if u % 4 == 0:
+            return ton(pal, 0.3)
+        return ton(pal, 0.5 + 0.2 * bruit01(u // 4, 0, 40) - 0.006 * v + (0.1 if u % 4 == 1 else 0))
+    def d():
+        Z[0] = 1.0
+        t = Toile()
+        pixels(t, lambda u, v: ton(pal, 0.85 - 0.1 * v), x0 - 1, 3, x1 + 1, 6)
+        pixels(t, face, x0, 6, x1, 30)
+        t.peindre(boule(x1 - 4, 18.5, 1.4, 1.4), P_OR, base=0.35, pente=0.75, graine=41, lisere=False)
+        return t.contour()
+    return d
+
+
+def deco_vitree(u, v, w):
+    if 3 <= u <= w - 4 and 3 <= v <= 10:
+        if u == w // 2 or v == 6:
+            return ton(P_CHENE, 0.6)
+        return ton(P_VITRE, 0.95 if (u + v) % 6 == 0 else 0.45)
+    return None
+
+
+def deco_grange(u, v, w):
+    if v in (2, 22) or abs(u - v * (w - 1) / 22) < 0.8 or abs((w - 1 - u) - v * (w - 1) / 22) < 0.8:
+        return ton(P_BLANC_PEINT, 0.7)
+    return None
+
+
+def deco_fer(u, v, w):
+    if (u in (2, w - 3) or v in (3, 12, 21)) and (u + v) % 3 == 0:
+        return ton(P_FER, 0.95)
+    return ton(P_FER, 0.35 + 0.15 * bruit01(u // 5, v // 6, 42) + (0.12 if v % 9 == 0 else 0))
+
+
+def deco_ecurie(u, v, w):
+    if v == 11:
+        return ton(P_VERT_PEINT, 0.15)
+    if abs(u - (v % 11) * (w - 1) / 10) < 0.8:
+        return ton(P_VERT_PEINT, 0.85)
+    return None
+
+
+def deco_panneaux(u, v, w):
+    for v0, v1 in ((3, 10), (13, 21)):
+        if 3 <= u <= w - 4 and v0 <= v <= v1:
+            if u in (3, w - 4) or v in (v0, v1):
+                return ton(P_BLANC_PEINT, 0.35 if (u == w - 4 or v == v1) else 0.95)
+            return ton(P_BLANC_PEINT, 0.75)
+    return ton(P_BLANC_PEINT, 0.85)
+
+
+def barriere(pal):
+    """Un bout de barrière : deux poteaux (leur dessus visible), deux lisses entre eux, chaque planche sa nuance."""
+    def d():
+        Z[0] = 1.0
+        t = Toile()
+        for v0 in (12, 20):   # (les lisses, derrière les poteaux)
+            pixels(t, lambda u, v, v0=v0: ton(pal, (0.85 if v == 0 else 0.6 if v == 1 else 0.35) +
+                                                    0.1 * bruit01(u // 6, v0, 50)), 3, v0, 29, v0 + 4)
+        for x0 in (5, 21):   # (les poteaux)
+            pixels(t, lambda u, v: ton(pal, 0.9 - 0.08 * v), x0, 7, x0 + 6, 10)   # (le dessus, en biseau)
+            pixels(t, lambda u, v: ton(pal, (0.7 if u == 0 else 0.3 if u == 5 else 0.5) - 0.006 * v +
+                                       0.05 * bruit01(u, v // 4, 51)), x0, 10, x0 + 6, 29)
+        return t.contour()
+    return d
+
+
+DESSINS.update({
+    'mur_pierre': mur(P_PIERRE, 4, 6, g=1), 'mur_pierre_taille': mur(P_TAILLE, 6, 11, g=2),
+    'mur_brique_rouge': mur(P_BRIQUE_ROUGE, 3, 7, g=3), 'mur_brique_orange': mur(P_BRIQUE_ORANGE, 3, 7, g=4),
+    'mur_brique_ocre': mur(P_BRIQUE_OCRE, 3, 7, g=5), 'mur_brique_bleue': mur(P_BRIQUE_BLEUE, 3, 7, g=6),
+    'mur_bois': mur_bois(), 'pierre_angle': pierre_angle(), 'paroi_vitree': paroi_vitree(),
+    'mur_fenetre': ouverture(appareil(P_PIERRE, P_JOINT, 4, 6, True, 7), rect_fen, P_CHENE),
+    'fenetre_ronde': ouverture(appareil(P_PIERRE, P_JOINT, 4, 6, True, 8), rond_fen, P_TAILLE, carreaux=False),
+    'fenetre_cintree': ouverture(appareil(P_TAILLE, P_JOINT, 6, 11, True, 9), arc_fen, P_TAILLE),
+    'fenetre_volets': fenetre_volets(),
+    'fenetre_vitrail': ouverture(appareil(P_TAILLE, P_JOINT, 6, 11, True, 10), arc_fen, P_FER, deco=vitrail),
+    'plancher': sol(plancher, bord_de(P_PLANCHE)), 'sol_chevrons': sol(chevrons, bord_de(P_PLANCHE)),
+    'sol_dalles': sol(appareil(P_PIERRE, P_JOINT, 8, 9, True, 26), bord_de(P_PIERRE)),
+    'sol_carrelage': sol(carrelage, bord_de(P_MARBRE)), 'sol_marbre': sol(marbre, bord_de(P_MARBRE)),
+    'sol_tomettes': sol(appareil(P_BRIQUE_ORANGE, P_JOINT, 4, 5, True, 27), bord_de(P_BRIQUE_ORANGE)),
+    'sol_paves': sol(paves, bord_de(P_PIERRE)), 'sol_mosaique': sol(mosaique, bord_de(P_MARBRE)),
+    'chemin': sol(chemin, bord_de(P_TERRE)),
+    'sol_pas_ardoise': sol(pas_de(P_ARDOISE, PAS), bord_de(P_TERRE)),
+    'sol_pas_pierre': sol(pas_de(P_PIERRE, PAS), bord_de(P_TERRE)),
+    'sol_pas_bois': sol(pas_de(P_PLANCHE, ((7, 5, 5, 3.2), (18, 11, 5.5, 3.2), (9, 14, 5, 2.6))), bord_de(P_TERRE)),
+    'porte': porte(P_PLANCHE), 'porte_chene': porte(P_CHENE), 'porte_vitree': porte(P_PLANCHE, deco_vitree),
+    'porte_grange': porte(P_PIMENT, deco_grange), 'porte_bleue': porte(P_BRIQUE_BLEUE),
+    'porte_fer': porte(P_FER, deco_fer), 'porte_ecurie': porte(P_VERT_PEINT, deco_ecurie),
+    'porte_blanche': porte(P_BLANC_PEINT, deco_panneaux),
+    'barriere': barriere(P_PLANCHE), 'barriere_blanche': barriere(P_BLANC_PEINT),
+    'barriere_rouge': barriere(P_PIMENT), 'barriere_grise': barriere(P_GRIS_PEINT),
+    'barriere_chene': barriere(P_CHENE), 'barriere_verte': barriere(P_VERT_PEINT),
+    'barriere_lavande': barriere(P_LAVANDE_PEINT),
 })
 
 
