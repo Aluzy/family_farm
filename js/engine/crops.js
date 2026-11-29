@@ -524,7 +524,7 @@ export function waterPlot(state, plot, auto = false, note = true) {
   const litres = waterCost(state, plot);
   // (sans assez d'eau dans le réservoir : celle de la cruche, à la main)
   const cruche = state.eauMl < litres * 1000 && !auto;
-  if (cruche && eauCruche(state) < litres * 1000) return fail(aCruche(state) ? 'La cruche est vide : remplis-la au puits (touche-le).' : 'Pas assez d\'eau dans le réservoir.');
+  if (cruche && eauCruche(state) < litres * 1000) return fail(aCruche(state) ? 'L\'arrosoir est vide : remplis-le au puits (touche-le).' : 'Pas assez d\'eau dans le réservoir.');
   if (!cruche && state.eauMl < litres * 1000) return fail('Pas assez d\'eau dans le réservoir.');
   if (!auto && !canAfford(state, 'arroser')) return fail(TIRED); // version 1.8
   if (cruche) puiserCruche(state, litres * 1000);

@@ -134,7 +134,8 @@ def plant(nom):
     return graines.sachet(nom)
 
 
-LISTE = {k: (lambda v=v: graines.contour(grille(v))) for k, v in DESSINS.items()}
+EN_32 = {'clous', 'charniere', 'lame', 'fil', 'jus_fruits'}   # (dessinés en 32 × 32 : scripts/icones/hd32.py)
+LISTE = {k: (lambda v=v: graines.contour(grille(v))) for k, v in DESSINS.items() if k not in EN_32}
 LISTE.update({f'ensemble_{n}': (lambda n=n: ensemble(n)) for n in EMBLEMES})
 LISTE.update({k: (lambda k=k: plant(k)) for k in DEVANT})
 MARQUES = ['🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜', '🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚫', '⚪']

@@ -173,7 +173,7 @@
     "initiatives à la ferme, de HEURES[0] à HEURES[1] h (jamais après FAMILLE.HORAIRE.FIN_TRAVAIL_ADULTES), tant que sa jauge de faim (FAMILLE.FAIM) est d'au",
     "moins FAIM_MIN. Pour chaque action : PAR_JOUR sorties au plus par jour, ECART_H heures de jeu entre deux",
     "sorties, FAIM points de sa jauge par sortie (moins avec son tablier). ARROSER : PAR_FOIS légumes qui ont",
-    "soif par sortie (une plante = une sortie dans le compte du jour), l'eau du réservoir, sinon sa cruche,",
+    "soif par sortie (une plante = une sortie dans le compte du jour), l'eau du réservoir, sinon son arrosoir,",
     "qu'il remplit au puits. CUISINER : quand la jauge moyenne de la famille est sous FAIM_FAMILLE, la",
     "première recette de RECETTES débloquée dont il a les ingrédients, à la cuisinière ; le plat va au",
     "réfrigérateur, sinon dans la boîte à nourriture. RAMASSER : un objet de SORTES (dans cet ordre) posé",
@@ -200,7 +200,7 @@
       "SANS_BLE": "Il n'y a plus de blé pour les poules.",
       "DEJA_NOURRIES": "Les poules ont déjà toutes mangé aujourd'hui.",
       "SANS_CUISINIERE": "Il n'y a pas de cuisinière : il faudrait en installer une.",
-      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait la citerne, ou une cruche et un puits.",
+      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait la citerne, ou un arrosoir et un puits.",
       "TARD": "Ma journée de travail est finie. Demain, si tu veux !",
       "FAIM_TEXTE": "J'ai trop faim pour travailler, il faut que je mange d'abord."
     }
@@ -317,7 +317,7 @@
     "Le didacticiel d'une nouvelle partie (js/engine/didacticiel.js, js/ui/didacticiel.js) : les jauges, le",
     "déplacement, le ramassage, l'Atelier, la faux, la hache et la pioche, l'abri (des murs en bois, une",
     "porte, une paillasse par membre de la famille), la houe, les graines offertes (GRAINES), LABOURS terres",
-    "à labourer, le semis, le puits et la cruche, l'arrosage ; puis le grand monde (fiche 9b) : la carte du monde,",
+    "à labourer, le semis, le puits et l'arrosoir, l'arrosage ; puis le grand monde (fiche 9b) : la carte du monde,",
     "la sortie de la ferme, une prise dans le monde, la calèche, un hameau choisi pour la boussole et atteint. Fiche 11 : à l'étape",
     "de la carte du monde, un premier sac à provisions (SAC : l'objet, déjà porté, et ce qu'il contient) est offert."
   ],
@@ -339,7 +339,7 @@
         ] },
       { "titre": "L'eau", "intro": "Tes semis ont soif.", "recompense": { "xp": 40, "pieces": 20 },
         "objectifs": [
-          { "id": "eau", "icone": "💧", "libelle": "Arroser tes semis", "sous": "Le puits, la cruche, puis arroser", "taches": [{ "type": "etat", "quoi": "puits", "guide": "puits" }, { "type": "etat", "quoi": "cruche", "guide": "puits" }, { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] },
+          { "id": "eau", "icone": "💧", "libelle": "Arroser tes semis", "sous": "Le puits, l'arrosoir, puis arroser", "taches": [{ "type": "etat", "quoi": "puits", "guide": "puits" }, { "type": "etat", "quoi": "cruche", "guide": "puits" }, { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] },
           { "id": "faux", "icone": "🌾", "libelle": "Faucher l'herbe haute", "sous": "La faux, puis 6 touffes fauchées", "taches": [{ "type": "etat", "quoi": "faux", "guide": "faux" }, { "type": "compte", "quoi": "faucher", "n": 6, "guide": "fibres" }] }
         ] },
       { "titre": "Les outils", "intro": "Du bois et de la pierre pour la suite.", "recompense": { "xp": 50, "pieces": 20, "objets": { "planche": 4 } },

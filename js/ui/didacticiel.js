@@ -175,16 +175,16 @@ export const ETAPES_UI = {
   labour: { texte: () => (hoeMode || tenu('houe') ? 'Touche des cases d\'herbe pour les <b>labourer</b>.' : prendreOutil('<b>houe</b>')), cible: () => (hoeMode ? null : outil('houe')) },
   semis: { texte: () => (document.querySelector('#modal-root [data-action="plant"]') ? 'Choisis la <b>carotte</b>.' : hoeMode ? 'Range la houe (touche-la), puis touche une terre labourée pour <b>semer</b>.' : 'Touche une terre labourée pour y <b>semer</b> tes graines.'), cible: () => (document.querySelector('#modal-root [data-action="plant"]') ? '#modal-root [data-action="plant"]' : hoeMode ? outil('houe') || '.tool-slot[data-outil="houe"]' : null) },
   puits: {
-    texte: () => (countItem(state, 'puits_pierre') > 0 ? (buildMode === 'puits' ? 'Touche une case d\'herbe pour poser le <b>puits</b>.' : 'Pose le <b>puits</b> dehors : 🔨 Construire.') : atelierOuvertFenetre() ? 'Fabrique le <b>puits</b> et une <b>cruche</b> : pour arroser, tu y rempliras la cruche.' : 'Tes graines ont besoin d\'eau : fabrique un <b>puits</b> et une <b>cruche</b> à l\'Atelier.'),
+    texte: () => (countItem(state, 'puits_pierre') > 0 ? (buildMode === 'puits' ? 'Touche une case d\'herbe pour poser le <b>puits</b>.' : 'Pose le <b>puits</b> dehors : 🔨 Construire.') : atelierOuvertFenetre() ? 'Fabrique le <b>puits</b> et un <b>arrosoir</b> : pour arroser, tu y rempliras l\'arrosoir.' : 'Tes graines ont besoin d\'eau : fabrique un <b>puits</b> et un <b>arrosoir</b> à l\'Atelier.'),
     ...puits(),
   },
   // (le puits vient d'être posé : la fenêtre Construire est encore ouverte, et un appui sur le
   // puits le reprendrait ; on la ferme d'abord)
   arroser: {
     texte: () => (buildMode ? 'Le puits est posé ! Ferme d\'abord la fenêtre <b>Construire</b> (✕) : tu pourras alors toucher le puits.'
-      : eauCruche(state) <= 0 ? 'Touche le <b>puits</b> pour remplir ta cruche.'
-        : !crucheMode ? 'Prends la <b>cruche</b> : touche la roue des outils, en bas à droite, puis la cruche.'
-          : 'Touche ta plante pour l\'<b>arroser</b> avec la cruche.'),
+      : eauCruche(state) <= 0 ? 'Touche le <b>puits</b> pour remplir ton arrosoir.'
+        : !crucheMode ? 'Prends l\'<b>arrosoir</b> : touche la roue des outils, en bas à droite, puis l\'arrosoir.'
+          : 'Touche ta plante pour l\'<b>arroser</b> avec l\'arrosoir.'),
     cible: () => (buildMode ? '.build-bar-close' : eauCruche(state) > 0 && !crucheMode ? (roueOuverte ? '.roue-case[data-choix="cruche"]' : '.roue-centre') : null),
     carte: () => (buildMode || eauCruche(state) > 0 ? null : { blocs: ['puits'] }),
   },

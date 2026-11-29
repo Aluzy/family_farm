@@ -74,10 +74,10 @@ const UI = {
   }),
   cruche: () => {
     if (countItem(state, 'puits_pierre') > 0 && !atelierOuvertFenetre()) return { texte: buildMode === 'puits' ? 'Pose le puits sur l\'herbe.' : 'Pose le puits : 🔨 Construire.', cible: construire('puits') };
-    return aLAtelier(['puits_pierre', 'cruche'].filter((id) => (id === 'cruche' ? !aCruche(state) : countItem(state, 'puits_pierre') < 1)), 'le puits et la cruche');
+    return aLAtelier(['puits_pierre', 'cruche'].filter((id) => (id === 'cruche' ? !aCruche(state) : countItem(state, 'puits_pierre') < 1)), 'le puits et l\'arrosoir');
   },
   arroser: () => ({
-    texte: buildMode ? 'Range le menu Construire (✕).' : eauCruche(state) > 0 ? 'Touche ta plante pour l\'arroser.' : 'Remplis la cruche au puits.',
+    texte: buildMode ? 'Range le menu Construire (✕).' : eauCruche(state) > 0 ? 'Touche ta plante pour l\'arroser.' : 'Remplis l\'arrosoir au puits.',
     cible: ETAPES_UI.arroser.cible(), carte: ETAPES_UI.arroser.carte(),
   }),
   recolte: () => ({ texte: 'Ta plante mûrit : récolte-la.' }),

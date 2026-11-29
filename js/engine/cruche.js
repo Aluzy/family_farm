@@ -46,9 +46,9 @@ export function jaugeCruche(state) {
 // Peut-on aller remplir la cruche ? { ok } ou { ok: false, error } (sans cruche, sans puits,
 // déjà pleine) : ce que l'appui sur le puits vérifie avant d'y envoyer le personnage.
 export function crucheARemplir(state) {
-  if (!aCruche(state)) return fail('Il te faut une cruche : fabrique-la à l\'Atelier.');
-  if (!puitsPose(state)) return fail('Il te faut un puits sur la ferme pour remplir la cruche.');
-  if (eauCruche(state) >= crucheCapacite()) return fail('La cruche est déjà pleine.');
+  if (!aCruche(state)) return fail('Il te faut un arrosoir : fabrique-le à l\'Atelier.');
+  if (!puitsPose(state)) return fail('Il te faut un puits sur la ferme pour remplir l\'arrosoir.');
+  if (eauCruche(state) >= crucheCapacite()) return fail('L\'arrosoir est déjà plein.');
   return { ok: true };
 }
 
@@ -57,7 +57,7 @@ export function crucheARemplir(state) {
 export function remplirCruche(state, casePuits) {
   const r = crucheARemplir(state);
   if (!r.ok) return r;
-  if (!Number.isInteger(casePuits) || (state.blocs || {})[casePuits] !== 'puits') return fail('La cruche se remplit au puits : va jusqu\'à lui (touche-le).');
+  if (!Number.isInteger(casePuits) || (state.blocs || {})[casePuits] !== 'puits') return fail('L\'arrosoir se remplit au puits : va jusqu\'à lui (touche-le).');
   state.cruche = { ml: crucheCapacite() };
   return { ok: true, litres: DATA.CRUCHE.LITRES };
 }

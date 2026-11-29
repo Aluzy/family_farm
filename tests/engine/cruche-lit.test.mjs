@@ -68,7 +68,7 @@ test('la jauge de la cruche baisse à chaque arrosage et remonte au puits ; elle
   // au puits : pleine
   assertEqual(remplirCruche(s, puits), { ok: true, litres: DATA.CRUCHE.LITRES });
   assertEqual([jaugeCruche(s).part, jaugeCruche(s).pleine, jaugeCruche(s).litres], [1, true, DATA.CRUCHE.LITRES]);
-  assertEqual(crucheARemplir(s).error, 'La cruche est déjà pleine.');
+  assertEqual(crucheARemplir(s).error, 'L\'arrosoir est déjà plein.');
   assertEqual(remplirCruche(s, puits).ok, false, 'déjà pleine');
   // chaque arrosage la fait baisser
   const parcelles = s.potager.parcelles.filter((p) => !p.culture).slice(0, 3);

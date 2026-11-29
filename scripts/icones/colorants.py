@@ -138,6 +138,8 @@ def main():
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
     for emoji, (fichier, quoi) in EMOJIS.items():
+        if fichier.startswith('colorant_'):
+            continue   # (les colorants : scripts/icones/hd32.py, en 32 × 32)
         im = pot(COULEURS[quoi]) if fichier.startswith('colorant_') else mortier() if quoi == 'mortier' else fleur(quoi)
         im.save(os.path.join(ICONES, fichier + '.png'))
         table[emoji] = fichier + '.png'

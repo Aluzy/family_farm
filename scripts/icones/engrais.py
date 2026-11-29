@@ -102,12 +102,12 @@ def main():
     chemin = os.path.join(ICONES, 'icones.json')
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
-    for emoji, fichier, im in (('🪵‍🍂', 'bac_compost', icone_bac()), ('🟫‍✨', 'engrais', engrais())):
+    for emoji, fichier, im in (('🪵‍🍂', 'bac_compost', icone_bac()),):   # (l'engrais : hd32.py, en 32 × 32)
         im.save(os.path.join(ICONES, fichier + '.png'))
         table[emoji] = fichier + '.png'
     with open(chemin, 'w', encoding='utf8') as f:
         json.dump(table, f, ensure_ascii=False, indent=1)
-    print('2 icônes : le bac à compost, l\'engrais ; puis : python3 scripts/icones/build.py')
+    print('1 icône : le bac à compost ; puis : python3 scripts/icones/build.py')
 
 
 if __name__ == '__main__':
