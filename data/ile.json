@@ -184,7 +184,8 @@
       "de la graine plantée à la pousse, puis de la pousse à la plante ; SANS_POUSSE : les familles qui n'ont pas de pousse",
       "(les champignons : là au bout de tant de nuits, la nuit suivante). Ce que donne chaque plante :",
       "- ARBRES : un arbre qui donne une graine d'avant (le feuillu, le gland ; les conifères, la pomme de pin) ;",
-      "- PROPRES : les familles dont chaque plante a sa graine à elle (graine_ile_<plante> ; NOMS) ;",
+      "- PROPRES : les familles dont chaque plante a sa graine à elle (graine_ile_<plante> ; NOMS, ICONES) ; SACHETS : celles",
+      "  dont la graine est le sachet du jeu (graine_coquelicot…), qui se sème comme lui ;",
       "- FAMILLES : une graine pour toute la famille (OBJETS) ; semée, elle donne une espèce de la famille au hasard,",
       "  `choix` : parmi celles du biome de la case (« biome »), de son sol (« sol »), ou toutes (« tous ») ; sans espèce",
       "  qui y pousse, n'importe laquelle. `herbeHaute` : l'herbe haute (que la faux fauche) en est une aussi ;",
@@ -213,12 +214,13 @@
         "champignon": { "objet": "spores_champignon", "choix": "tous" }
       },
       "OBJETS": {
-        "graine_buisson": { "nom": "Graine de buisson", "icone": "🫐" },
-        "graine_herbe": { "nom": "Graine d'herbe", "icone": "🌾" },
-        "spores_champignon": { "nom": "Spores de champignon", "icone": "🍄‍🟫" }
+        "graine_buisson": { "nom": "Graine de buisson", "icone": "🌱‍🫐" },
+        "graine_herbe": { "nom": "Graine d'herbe", "icone": "🌱‍🌾" },
+        "spores_champignon": { "nom": "Spores de champignon", "icone": "🌱‍🍄" }
       },
-      "ICONES": { "arbre": "🌰", "fleur": "🌼", "fruitier": "🫘" },
-      "NOMS": {"bouleau": "Graine de bouleau", "saule": "Graine de saule", "arbre_pre": "Graine d'arbre des prés", "chataignier": "Châtaigne à planter", "fleurs": "Graine de fleurs des champs", "coquelicot": "Graine de coquelicot", "pavot_californie": "Graine de pavot de Californie", "myosotis": "Graine de myosotis", "lavande": "Graine de lavande", "lupin": "Graine de lupin", "fleur_rouge": "Graine de fleur rouge", "fleur_mauve": "Graine de fleur mauve", "pommier_sauvage": "Pépin de pommier sauvage", "poirier_sauvage": "Pépin de poirier sauvage", "cerisier_sauvage": "Noyau de cerisier sauvage", "abricotier_sauvage": "Noyau d'abricotier sauvage", "pecher_sauvage": "Noyau de pêcher sauvage"}
+      "SACHETS": { "coquelicot": "graine_coquelicot", "pavot_californie": "graine_pavot", "myosotis": "graine_myosotis", "lavande": "graine_lavande", "lupin": "graine_lupin" },
+      "NOMS": {"bouleau": "Graine de bouleau", "saule": "Graine de saule", "arbre_pre": "Graine d'arbre des prés", "chataignier": "Châtaigne à planter", "fleurs": "Graine de fleurs des champs", "fleur_rouge": "Graine de fleur rouge", "fleur_mauve": "Graine de fleur mauve", "pommier_sauvage": "Pépin de pommier sauvage", "poirier_sauvage": "Pépin de poirier sauvage", "cerisier_sauvage": "Noyau de cerisier sauvage", "abricotier_sauvage": "Noyau d'abricotier sauvage", "pecher_sauvage": "Noyau de pêcher sauvage"},
+      "ICONES": {"bouleau": "🌰‍🍂", "saule": "🌰‍☁", "arbre_pre": "🌰‍🍃", "chataignier": "🌰‍🟢", "fleurs": "🌱‍🌼", "fleur_rouge": "🌱‍🥀", "fleur_mauve": "🌱‍🌸", "pommier_sauvage": "🫘‍🍎", "poirier_sauvage": "🫘‍🍐", "cerisier_sauvage": "🫘‍🍒", "abricotier_sauvage": "🫘‍🟠", "pecher_sauvage": "🫘‍🍑"}
     },
     "//ECONOMIE": [
       "L'économie de l'île (docs/economie.md ; js/engine/ile/economie.js) : la bourse du village, à part de celle du",

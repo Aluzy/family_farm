@@ -5,7 +5,7 @@
    Ce que donne une plante coupée (ramassée, cueillie, fauchée), une fois sur CHANCE : sa graine, au sol comme le bois
    (js/engine/monde-recolte.js butinFinal ; l'herbe haute : js/engine/outils.js) :
    - le feuillu, le gland ; les conifères, la pomme de pin (ARBRES : les graines d'avant) ;
-   - les autres arbres, les fleurs, les fruitiers : chacun sa graine (graine_ile_<plante>) ;
+   - les autres arbres, les fleurs, les fruitiers : chacun sa graine (graine_ile_<plante>, ou le sachet du jeu : SACHETS) ;
    - les buissons, les herbes (l'herbe haute comprise), les champignons : une graine (des spores) pour la famille ;
    - une culture sauvage : sa graine du potager.
    Une graine se plante depuis l'Inventaire (« Planter » : js/engine/plantation.js), ni sur l'eau ni sur le sable :
@@ -41,7 +41,7 @@ export function semenceDe(f) {
   const g = G();
   if (!f || f.famille === 'roche' || g.EXCLUES.includes(f.id)) return null;
   if (g.ARBRES[f.id]) return g.ARBRES[f.id];
-  if (g.PROPRES.includes(f.famille)) return PREFIXE + f.id;
+  if (g.PROPRES.includes(f.famille)) return g.SACHETS[f.id] || PREFIXE + f.id;
   if (g.FAMILLES[f.famille]) return g.FAMILLES[f.famille].objet;
   if (f.famille === 'culture') {
     const c = (f.cultures || [])[0],
@@ -63,7 +63,8 @@ export function aPlanter(cat = catalogue()) {
   for (const [objet, v] of Object.entries(g.GROUPES))
     plan[objet] = { plantes: v.plantes, choix: v.choix, sols: v.sols || null };
   for (const f of plantes(cat)) {
-    if (!g.ARBRES[f.id] && g.PROPRES.includes(f.famille)) plan[PREFIXE + f.id] = { plantes: [f.id], choix: 'tous' };
+    if (!g.ARBRES[f.id] && !g.SACHETS[f.id] && g.PROPRES.includes(f.famille))
+      plan[PREFIXE + f.id] = { plantes: [f.id], choix: 'tous' };
   }
   for (const [famille, v] of Object.entries(g.FAMILLES)) {
     const liste = plantes(cat)
@@ -124,8 +125,8 @@ export function ajouterLesGraines(D) {
     ile: true,
   });
   for (const f of plantes(cat)) {
-    if (!g.ARBRES[f.id] && g.PROPRES.includes(f.famille))
-      D.OBJETS[PREFIXE + f.id] = objet(g.NOMS[f.id], g.ICONES[f.famille]);
+    if (!g.ARBRES[f.id] && !g.SACHETS[f.id] && g.PROPRES.includes(f.famille))
+      D.OBJETS[PREFIXE + f.id] = objet(g.NOMS[f.id], g.ICONES[f.id]);
   }
   for (const [id, o] of Object.entries(g.OBJETS)) D.OBJETS[id] = objet(o.nom, o.icone);
   // (un bloc par graine : « Planter » depuis l'Inventaire pose un bloc qui ne reste pas un bloc, js/engine/blocs.js ;

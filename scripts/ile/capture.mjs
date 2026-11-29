@@ -161,7 +161,7 @@ if (args.includes('--graines')) {
     W = ile.n;
   const plantees = [
     ['gland', 2, 0],
-    ['graine_ile_lavande', 3, 0],
+    ['graine_lavande', 3, 0],
     ['spores_champignon', 4, 1],
     ['graine_herbe', 5, 1],
     ['pomme_de_pin', 6, 1],
@@ -180,7 +180,7 @@ if (args.includes('--graines')) {
     'graine_buisson',
     'graine_herbe',
     'spores_champignon',
-    'graine_ile_lupin',
+    'graine_lupin',
   ].forEach((g, k) => lacher(s, g, 1, 0, { carte: 'ferme', coup: [{ x: x0 + 20 + k * 14, y: y0 }] }));
   J.garderIle(s);
 }
