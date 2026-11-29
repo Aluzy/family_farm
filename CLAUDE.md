@@ -34,6 +34,8 @@ pure. Avant de livrer un dessin, vérifier chaque point :
    viser au moins 8 fois le nombre d'un dessin en aplats de la même chose ; pour une pièce phare de la
    boutique (32 px de large et plus), plusieurs centaines. Exception : les tissus qu'on repeint gardent les
    tons exacts de data/meubles.json PALETTES.
+   **Exception : les icônes de l'inventaire** (scripts/icones/hd32.py) suivent l'inverse : peu de couleurs (10 à 30
+   par dessin), posées par taches, un contour noir côté ombre, pas d'ombre au sol (voir la tête du script).
 6. **Le bas de l'image est le bas de la case** (le pied de l'objet) ; un objet qui dépasse vers le haut empiète
    sur la case du dessus, jamais vers le bas. Les motifs qui se répètent d'une case à l'autre (murs, papiers,
    guirlandes, convoyeurs) ont une période qui divise 16 : pas de couture.

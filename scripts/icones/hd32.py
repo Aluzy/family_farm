@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Les icônes redessinées en 32 × 32 (la planche les garde telles quelles : js/ui/pixel-emoji.js les affiche à la
-taille de l'icône). Chaque dessin est fait de volumes éclairés en haut à gauche (une normale par pixel, une rampe de
-nuances par matière : scripts/carte/nuances.py), un bruit fixe. Les règles (tirées d'une planche de référence) :
-  - un contour de 1 px, de la couleur qu'il touche assombrie, plus clair vers la lumière (en haut à gauche), beige
-    autour de la vaisselle ;
-  - des palettes chaudes : les ombres vers le brun, les lumières vers le crème ;
-  - l'assiette vue de haut à 45° (presque ronde, un filet sur le marli), le plat posé dessus en volume ;
-  - des touches de matière (graines, herbes, farine) et des reflets francs ;
-  - une ombre douce au sol, décalée en bas à droite.
+taille de l'icône). Le style « peint », tiré des planches de référence (fruits, légumes, plats) :
+  - peu de couleurs : une palette courte par matière (6 à 8 tons, pas de dégradé lisse), environ 10 à 30 couleurs par
+    dessin ; la couleur se pose par taches (un bruit lent de ~4 px), jamais pixel par pixel ;
+  - des ombres qui tournent : chaque palette descend vers le lie-de-vin (l'olive pour les verts du style peint), les
+    lumières vers l'orange et le crème ; un reflet petit et franc ;
+  - un contour d'un pixel : noir pur côté ombre (en bas, à droite), le ton le plus sombre de la matière côté lumière
+    (en haut, à gauche) ; beige autour de la vaisselle ; un liseré sombre là où une pièce passe devant une autre ;
+  - pas d'ombre au sol ; le dessin remplit sa case (dessiné un peu plus grand, puis plus petit s'il ne tient pas :
+    rien n'est jamais coupé) ;
+  - la forme vraie de l'objet (sa silhouette, asymétrique, ce qui le fait reconnaître : anneaux de la carotte, creux
+    de la pomme, pédoncule en étoile de la tomate) ; les objets longs en diagonale ; les ronds vus de trois quarts.
+La lumière vient d'en haut à gauche, comme sur la carte.
 
 Lot 1 : les fruits et les légumes ; lot 2 : les plats ; lot 3 : les poissons, les viandes, les laitages, les
 ingrédients ; lot 4 : les ressources, les fleurs, le reste ; lot 5 : les graines (le sachet, les graines
@@ -35,8 +39,29 @@ _L = (-0.55, -0.62, 0.56)
 L = tuple(c / math.sqrt(sum(k * k for k in _L)) for c in _L)
 
 
-def rampe(*cles, n=140):
-    return _rampe([tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in cles], n)
+def rampe(*cles, n=None):
+    """Une palette courte : les couleurs clés et une nuance de plus (de 6 à 7 tons par matière, pas de dégradé)."""
+    cles = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in cles]
+    r, g, b = cles[0]   # (une ombre de plus, plus profonde, qui tire vers le lie-de-vin)
+    cles = [(round(r * 0.62 + 14), round(g * 0.45), round(b * 0.6 + 16))] + cles
+    return _rampe(cles, n or len(cles) + 1)
+
+
+def hx(*h):
+    """Des couleurs posées telles quelles (une palette de la planche de référence)."""
+    return [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in h]
+
+
+def tache(x, y, g, pas=4.0):
+    """Un bruit lent, de 0 à 1 (des plaques de ~4 px) : la couleur se pose par taches, pas pixel par pixel."""
+    x, y = x / pas, y / pas
+    i, j = int(math.floor(x)), int(math.floor(y))
+    fx, fy = x - i, y - j
+
+    def h(a, b, f):
+        return a + (b - a) * (f * f * (3 - 2 * f))
+    v = lambda a, b: bruit(a, b, g) * 0.5 + 0.5   # noqa: E731
+    return h(h(v(i, j), v(i + 1, j), fx), h(v(i, j + 1), v(i + 1, j + 1), fx), fy)
 
 
 def ton(r, t):
@@ -70,6 +95,7 @@ TIGE = rampe('#2a1a0c', '#523218', '#7e5428', '#a8783e', '#d4a86a')
 Z = [1.0]   # l'échelle du dessin en cours (dessiner : plus petite pour un dessin qui ne tient pas)
 M = 8   # la marge autour de la case, le temps de dessiner (rien n'est coupé ; ce qui dépasse se voit à la mesure)
 W = N + 2 * M
+NOIR_PUR = (0, 0, 0, 255)
 
 
 class Toile:
@@ -77,21 +103,40 @@ class Toile:
         self.im = Image.new('RGBA', (W, W))
         self.px = self.im.load()
         self.vaisselle = set()   # (les pixels de la vaisselle : leur contour est clair)
+        self.mat = {}            # (x, y) → (sa palette, son calque)
+        self.k = 0
 
-    def peindre(self, forme, r, grain=0.03, graine=0, base=0.12, pente=0.86, vaisselle=False):
-        """forme(x, y) → (nx, ny) dans le volume, ou None : chaque pixel prend sa nuance de la rampe r.
-        `vaisselle` : une assiette, un bol… (son contour sera clair)."""
+    def peindre(self, forme, r, grain=0.03, graine=0, base=0.12, pente=0.86, vaisselle=False, taches=None, pas=4.0,
+                lisere=True):
+        """forme(x, y) → (nx, ny) dans le volume, ou None : chaque pixel prend un ton de la palette r, selon la
+        lumière et des taches lentes (`taches` : leur force ; par défaut, tirée du grain). `vaisselle` : une assiette,
+        un bol… (son contour sera clair). `lisere` : un liseré sombre là où ce calque passe devant un autre, côté
+        ombre (en bas, à droite)."""
+        self.k += 1
+        taches = 0.16 + 1.4 * grain if taches is None else taches
+        neuf = []
         for y in range(W):
             for x in range(W):
                 n = forme(16 + (x - M + 0.5 - 16) / Z[0], 16 + (y - M + 0.5 - 16) / Z[0])
                 if n is None:
                     continue
-                t = base + pente * lumiere(*n) + grain * bruit(x, y, graine)
-                self.px[x, y] = ton(r, t)
+                t = base + pente * lumiere(*n) ** 0.75 + taches * (tache(x, y, graine, pas) - 0.5)
+                self.px[x, y] = tuple(r[max(0, min(len(r) - 1, int(t * len(r))))][:3]) + (255,)
+                neuf.append((x, y))
                 if vaisselle:
                     self.vaisselle.add((x, y))
                 else:
                     self.vaisselle.discard((x, y))
+        if lisere:
+            dedans = set(neuf)
+            avant = {q: self.mat[q] for q in self.mat}
+            for x, y in neuf:
+                for dx, dy in ((1, 0), (0, 1)):
+                    q = (x + dx, y + dy)
+                    if q in avant and q not in dedans:
+                        self.px[x, y] = tuple(r[0][:3]) + (255,)
+        for q in neuf:
+            self.mat[q] = (r, self.k)
         return self
 
     def point(self, x, y, r, t):
@@ -99,16 +144,22 @@ class Toile:
         if -M <= x < N + M and -M <= y < N + M:
             self.px[x + M, y + M] = ton(r, t)
 
+    def couleur(self, x, y, c):
+        """Un pixel d'une couleur posée telle quelle."""
+        x, y = round(16 + (x - 16) * Z[0] - 0.5), round(16 + (y - 16) * Z[0] - 0.5)
+        if -M <= x < N + M and -M <= y < N + M:
+            self.px[x + M, y + M] = tuple(c[:3]) + (255,)
+
     def plein(self, x, y):
         x, y = round(16 + (x - 16) * Z[0]), round(16 + (y - 16) * Z[0])
         return -M <= x < N + M and -M <= y < N + M and self.px[x + M, y + M][3] > 0
 
     def contour(self):
-        """Un pixel autour, de la couleur qu'il touche assombrie : moins en haut à gauche (vers la lumière) qu'en bas
-        à droite ; autour de la vaisselle, un beige clair. Puis une ombre douce au sol, décalée en bas à droite."""
+        """Un pixel autour : noir pur côté ombre (en bas, à droite), le ton le plus sombre de la matière côté lumière
+        (en haut, à gauche) ; autour de la vaisselle, un beige clair. Pas d'ombre au sol."""
         px = self.px
-        x0, y0, x1, y1 = self.im.getbbox()
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        pts = [(x, y) for y in range(W) for x in range(W) if px[x, y][3]]
+        cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
         ajout = {}
         for y in range(W):
             for x in range(W):
@@ -118,26 +169,21 @@ class Toile:
                      if 0 <= i < W and 0 <= j < W and px[i, j][3]]
                 if not v:
                     continue
-                c = px[min(v, key=lambda q: sum(px[q][:3]))]
-                f = 0.72 if all(q in self.vaisselle for q in v) else 0.52 if (x - cx) + (y - cy) < 0 else 0.32
-                ajout[(x, y)] = (int(c[0] * f), int(c[1] * f * 0.92), int(c[2] * f * 0.85), 255)
+                if all(q in self.vaisselle for q in v):
+                    c = px[min(v, key=lambda q: sum(px[q][:3]))]
+                    ajout[(x, y)] = (int(c[0] * 0.72), int(c[1] * 0.66), int(c[2] * 0.6), 255)
+                    continue
+                d = math.hypot(x - cx, y - cy) or 1
+                if -((x - cx) + (y - cy)) * 0.7 / d > 0.25:   # (le côté de la lumière)
+                    q = min(v, key=lambda q: sum(px[q][:3]))
+                    pal = self.mat.get(q, (None,))[0]
+                    c = pal[0] if pal else tuple(int(k * 0.45) for k in px[q][:3])
+                    ajout[(x, y)] = tuple(c[:3]) + (255,)
+                else:
+                    ajout[(x, y)] = NOIR_PUR
         for (x, y), c in ajout.items():
             px[x, y] = c
-        self.ombre()
         return self.case()
-
-    def ombre(self):
-        x0, y0, x1, y1 = self.im.getbbox()
-        sol = Image.new('RGBA', (W, W))
-        ps = sol.load()
-        cx, cy, rx, ry = (x0 + x1) / 2 + 2, y1 - 2, (x1 - x0) / 2, 3.2
-        for y in range(W):
-            for x in range(W):
-                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                if d <= 1:
-                    ps[x, y] = (40, 30, 50, int(70 * (1 - d) + 30))
-        sol.alpha_composite(self.im)
-        self.im, self.px = sol, sol.load()
 
     def case(self):
         """La case de 32 × 32 : le dessin entier (contour compris), centré ; plus grand, il serait coupé : refusé.
@@ -219,7 +265,7 @@ def feuille(t, x0, y0, angle, lg, larg, r=VERT, nervure=True):
             w = larg * math.sin(math.pi * s) ** 0.8
             if abs(d) > w:
                 continue
-            tt = 0.25 + 0.6 * lumiere(d / max(w, .5) * -uy * 0.7, d / max(w, .5) * ux * 0.7) + 0.03 * bruit(x, y, 21)
+            tt = 0.25 + 0.6 * lumiere(d / max(w, .5) * -uy * 0.7, d / max(w, .5) * ux * 0.7) + 0.2 * (tache(x, y, 21, 2.5) - 0.5)
             if nervure and abs(d) < 0.55 and s < 0.9:
                 tt += 0.22
             t.px[x + M, y + M] = ton(r, tt)
@@ -1518,6 +1564,151 @@ DESSINS.update({
 })
 
 
+# ---------- le style peint (planche de référence) : les quatre premiers dessins refaits à la main ----------
+# (une palette courte et fixe par matière, prise sur la planche ; les ombres vers le lie-de-vin et l'olive)
+
+P_TOMATE = hx('#4f142e', '#792020', '#bb2a2a', '#e5302a', '#fa572e', '#fc7c5f')
+P_POMME = hx('#4f142e', '#5e2139', '#982553', '#bb2a2a', '#c82f14', '#e5302a', '#fa572e')
+P_CAROTTE = hx('#7f2115', '#a7412f', '#da4207', '#e86e17', '#fe9234', '#febd4d')
+P_FANE = hx('#36430a', '#60761e', '#78ac35', '#b1d425')
+P_FEUILLE = hx('#1f4a2a', '#256533', '#39922f', '#7dbd4c', '#b2df58')
+P_RAISIN = hx('#191c24', '#502a31', '#5e2139', '#911d68', '#c83c90', '#de6fa7')
+P_TIGE = hx('#502a31', '#73353f', '#96583c', '#c88a5e', '#cea992')
+P_CREME = hx('#f2e7a6')[0]
+
+def amas(t, pts, c):
+    for x, y in pts:
+        t.couleur(x, y, c)
+
+
+def tomate_peinte():
+    def corps(x, y):
+        dx, dy = (x - 16) / 14.8, (y - 17.6) / 12.4
+        if dx * dx + dy * dy > 1:
+            return None
+        cote = 0.14 * math.sin((x - 16) / 14.8 * math.pi * 2.2)   # (les côtes, à peine)
+        return (dx * 0.92 + cote, dy * 0.92)
+    t = Toile().peindre(corps, P_TOMATE, base=0.1, pente=0.95, taches=0.26, graine=3)
+    amas(t, ((8, 12), (9, 11), (10, 11), (8, 13), (9, 12), (10, 12), (11, 11), (7, 14)), P_TOMATE[5])
+    amas(t, ((9, 11), (10, 11), (9, 12)), P_CREME)
+    amas(t, ((24, 15), (25, 16), (25, 17)), P_TOMATE[4])   # (le rebond de lumière côté ombre)
+
+    for k, (bx, by) in enumerate(((6.5, 8.5), (11, 13), (19.5, 13.5), (26, 9.5), (20, 5.5), (11.5, 5.5))):
+        t.peindre(fuseau(16, 9, bx, by, 2.2, 0.5, 0.8), P_FANE, base=0.15, pente=0.9, taches=0.1, graine=40 + k)
+    t.peindre(boule(16, 9, 2.6, 1.8), P_FANE, base=0.05, pente=0.6, graine=4)
+    t.peindre(fuseau(16, 8.5, 17.5, 3, 1.4, 1.1), P_FANE, base=0.35, graine=5)
+    return t.contour()
+
+
+def carotte_peinte():
+    t = Toile()
+    # le corps : une épaule large et ronde, effilé jusqu'à la pointe (en bas à gauche)
+    ax, ay, bx, by = 20.5, 13.5, 4.5, 29.5
+    lg = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / lg, (by - ay) / lg
+
+    def corps(x, y):
+        s_ = ((x - ax) * ux + (y - ay) * uy) / lg
+        d = (x - ax) * -uy + (y - ay) * ux
+        if s_ < 0:   # (l'épaule : un demi-disque)
+            r = math.hypot(x - ax, y - ay)
+            return ((x - ax) / 7.4 * 0.9, (y - ay) / 7.4 * 0.9) if r < 6.6 else None
+        if s_ > 1:
+            return None
+        w = 6.6 * (1 - s_) ** 0.85 + 1.0
+        if abs(d) > w:
+            return None
+        nd = d / w
+        return (nd * -uy * 0.9 + ux * -0.15, nd * ux * 0.9 + uy * -0.15)
+    t.peindre(corps, P_CAROTTE, base=0.14, pente=0.95, taches=0.1, graine=6)
+    # les anneaux : un court sillon sombre côté ombre, un bourrelet clair au-dessus, côté lumière
+    for s_ in (0.12, 0.28, 0.44, 0.6, 0.76):
+        w = 6.6 * (1 - s_) ** 0.85
+        px, py = ax + ux * lg * s_, ay + uy * lg * s_
+        for k in range(int(-w * 0.2), int(w * 0.85)):
+            t.couleur(px - uy * k, py + ux * k, P_CAROTTE[1])
+        for k in range(int(-w * 0.75), int(w * 0.1)):
+            t.couleur(px - uy * k - ux, py + ux * k - uy, P_CAROTTE[5])
+    # les fanes : trois tiges fines, des folioles de part et d'autre, bien séparées
+    for k, (bx, by) in enumerate(((12.5, 2.5), (21, 0.5), (30, 6))):
+        n = 10
+        for i in range(n + 1):
+            x, y = 20.5 + (bx - 20.5) * i / n, 9 + (by - 9) * i / n
+            t.couleur(x, y, P_FANE[1])
+        for j, f in enumerate((0.5, 0.78, 1.0)):
+            x, y = 20.5 + (bx - 20.5) * f, 9 + (by - 9) * f
+            ox, oy = -(by - 9), (bx - 20.5)
+            l = math.hypot(ox, oy); ox, oy = ox / l, oy / l
+            for sg in ((-1, 1) if j < 2 else (0,)):
+                cx, cy = x + sg * ox * 1.7, y + sg * oy * 1.7
+                t.peindre(boule(cx + 0.5, cy + 0.5, 1.25, 1.25), P_FANE, base=0.2 + 0.08 * j, pente=0.85, taches=0.0,
+                          graine=90 + k * 5 + j, lisere=False)
+    return t.contour()
+
+
+def pomme_peinte():
+    def corps(x, y):
+        dans = (math.hypot(x - 10.5, y - 14) < 10 or math.hypot(x - 21.5, y - 14) < 10
+                or ((x - 16) / 13.2) ** 2 + ((y - 19) / 11.5) ** 2 < 1)
+        if not dans or (abs(x - 16) < 1.6 and y < 7.5):
+            return None
+        return ((x - 16) / 15.5, (y - 18) / 14)
+    t = Toile().peindre(corps, P_POMME, base=0.14, pente=0.95, taches=0.24, graine=11, pas=5)
+    amas(t, ((8, 10), (8, 11), (7, 12), (7, 13), (8, 12), (9, 10)), P_POMME[6])
+    amas(t, ((8, 10), (8, 11), (7, 12)), hx('#fbb28d')[0])
+    amas(t, ((13, 7), (14, 7), (18, 7), (19, 7), (14, 8), (15, 8), (17, 8), (18, 8), (15, 9), (17, 9)), P_POMME[1])
+    amas(t, ((12, 8), (13, 8), (12, 9)), P_POMME[5])   # (le creux)
+    t.peindre(fuseau(16, 8.5, 18, 1.5, 1.2, 0.9), P_TIGE, base=0.3, graine=12)
+    t.peindre(fuseau(18.5, 5, 28, 2, 0.5, 3.0, 0.5), P_FEUILLE, base=0.2, graine=13, pas=2)
+    for k in range(8):
+        t.couleur(19 + k * 1.1, 4.8 - k * 0.33, P_FEUILLE[1])
+    return t.contour()
+
+
+P_RAISIN2 = hx('#191c24', '#3a1838', '#5e2139', '#912d9a', '#ba4ab5', '#de6fa7')
+
+
+def raisin_peinte():
+    t = Toile()
+    t.peindre(fuseau(29.5, 0.5, 21, 6.5, 1.1, 1.3), P_TIGE, base=0.3, graine=20, lisere=False)
+
+    # la feuille de vigne : palmée, cinq lobes pointus et dentelés, des nervures en éventail depuis le pétiole
+    fx, fy, R = 8.5, 7.5, 8.4
+
+    def feuille_(x, y):
+        dx, dy = x - fx, (y - fy) / 0.78
+        r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+        u = (a + math.pi / 2) % math.tau   # (0 : vers le haut)
+        lobes = 0.62 + 0.38 * abs(math.cos(2.5 * (a + math.pi / 2)))   # (cinq lobes, sinus entre eux)
+        dents = 0.07 * (abs(math.sin(9 * a)))
+        sinus = 0.55 if abs(u - math.pi) < 0.35 else 1.0   # (l'échancrure du pétiole, en bas)
+        if r > R * (lobes - dents) * sinus:
+            return None
+        return (dx / (R * 1.1), dy / (R * 1.1))
+    t.peindre(feuille_, P_FEUILLE, base=0.2, pente=0.95, taches=0.22, graine=21, pas=3, lisere=False)
+    for ang in (-90, -30, -150, 30, 150):   # (les nervures)
+        a = math.radians(ang)
+        for k in range(1, int(R * 0.8)):
+            x, y = fx + math.cos(a) * k, fy + math.sin(a) * k * 0.78
+            t.couleur(x, y, P_FEUILLE[0] if k < R * 0.5 else P_FEUILLE[1])
+    tige(t, [(fx + 1, fy + 1), (20, 6)], P_TIGE, 0.5)
+    # les grains : une grappe large en haut, qui s'effile vers le bas, un peu penchée à gauche
+    grains = [(13, 10), (19.5, 9.5), (25.5, 11), (9.5, 15), (16, 15), (22.5, 16), (28, 16.5), (8, 20.5), (14, 21),
+              (20.5, 21.5), (11, 26), (17.5, 26.5), (14, 30)]
+    for i, (cx, cy) in enumerate(grains):   # du haut (derrière) vers le bas (devant), plus sombres en bas
+        pal = P_RAISIN2 if i % 3 == 1 else P_RAISIN
+        t.peindre(boule(cx, cy, 3.9, 3.7), pal, base=0.1 - 0.004 * cy, pente=0.95, taches=0.15, graine=30 + i)
+        t.couleur(cx - 1.6, cy - 1.6, pal[5])
+        t.couleur(cx - 0.6, cy - 2.2, pal[5])
+        if i % 2 == 0:
+            t.couleur(cx - 1.6, cy - 1.6, hx('#f7cacc')[0])
+    return t.contour()
+
+
+
+DESSINS.update({'tomate': tomate_peinte, 'carotte': carotte_peinte, 'pomme': pomme_peinte, 'raisin': raisin_peinte})
+
+
 # ---------- lot 5 : les graines (un sachet de papier kraft et ce qui pousse dessus), les graines d'arbres ----------
 
 KRAFT = rampe('#4a2e14', '#8a6234', '#c49a62', '#e6c896', '#fff0d0')
@@ -1693,30 +1884,30 @@ def jeune_arbre(fruit):
         t.peindre(fuseau(16, 27, 16, 14, 1.8, 1.3), ECORCE, graine=57, base=0.25)
         for cx, cy, r in ((12, 12, 6.5), (20, 11, 6.5), (16, 7, 6.5)):
             t.peindre(boule(cx, cy, r, r * 0.9, lobes=7, prof=0.1), VERT, grain=0.08, graine=58 + cx, base=0.16)
-        coller(t, vignette(fruit, 0.34), 5, -3)
+        coller(t, vignette(fruit, 0.27), 5, -3)
         return t.contour()
     return dessin
 
 
 DESSINS.update({
-    'graine_carotte': graine_de(carotte), 'graine_tomate': graine_de(tomate), 'graine_courgette': graine_de(courgette),
+    'graine_carotte': graine_de(DESSINS['carotte']), 'graine_tomate': graine_de(DESSINS['tomate']), 'graine_courgette': graine_de(courgette),
     'graine_aubergine': graine_de(aubergine), 'graine_oignon': graine_de(oignon), 'graine_poivron': graine_de(poivron),
     'graine_epinard': graine_de(epinard), 'graine_fraise': graine_de(fraise),
     'graine_tournesol': graine_de(DESSINS['fleur_tournesol']),
     'graine_coquelicot': graine_de(DESSINS['fleur_coquelicot']), 'graine_pavot': graine_de(DESSINS['fleur_pavot']),
     'graine_myosotis': graine_de(myosotis), 'graine_lavande': graine_de(DESSINS['fleur_lavande']),
     'graine_lupin': graine_de(DESSINS['fleur_lupin']),
-    'plant_vigne': graine_de(raisin), 'plant_ail_ours': graine_de(ail_ours), 'plant_salicorne': graine_de(salicorne),
+    'plant_vigne': graine_de(DESSINS['raisin']), 'plant_ail_ours': graine_de(ail_ours), 'plant_salicorne': graine_de(salicorne),
     'graine_ile_fleurs': graine_de(myosotis, DESSINS['fleur_coquelicot']),
     'graine_ile_fleur_rouge': graine_de(fleur(5, ROUGE, OR, n=5, rayon=11, forme=0.55, pistil=2.6)),
     'graine_ile_fleur_mauve': graine_de(fleur(6, LAVANDE, JAUNE, n=6, rayon=11, forme=0.6, pistil=2.6)),
     'graine_herbe': graine_de(herbes), 'graine_buisson': graine_de(baies), 'spores_champignon': graine_de(champignon),
     'pomme_de_pin': pomme_de_pin, 'gland': gland, 'graine_ile_chataignier': bogue, 'graine_ile_bouleau': chatons,
     'graine_ile_saule': duvet, 'graine_ile_arbre_pre': samares,
-    'graine_ile_pommier_sauvage': pepins(pomme), 'graine_ile_poirier_sauvage': pepins(poire),
+    'graine_ile_pommier_sauvage': pepins(DESSINS['pomme']), 'graine_ile_poirier_sauvage': pepins(poire),
     'graine_ile_cerisier_sauvage': pepins(cerise, True), 'graine_ile_abricotier_sauvage': pepins(abricot, True),
     'graine_ile_pecher_sauvage': pepins(peche, True),
-    'jeune_pommier': jeune_arbre(pomme), 'jeune_poirier': jeune_arbre(poire), 'jeune_cerisier': jeune_arbre(cerise),
+    'jeune_pommier': jeune_arbre(DESSINS['pomme']), 'jeune_poirier': jeune_arbre(poire), 'jeune_cerisier': jeune_arbre(cerise),
     'jeune_abricotier': jeune_arbre(abricot), 'jeune_pecher': jeune_arbre(peche),
 })
 
@@ -1730,7 +1921,7 @@ def icones_des_objets():
 
 def dessiner(dessin):
     """Le dessin dans sa case ; s'il ne tient pas, redessiné plus petit (les volumes recalculés, rien de réduit)."""
-    Z[0] = 1.0
+    Z[0] = 1.1
     while True:
         try:
             return dessin()
