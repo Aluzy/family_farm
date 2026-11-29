@@ -942,30 +942,47 @@ def bol(t, liseré=FILET, contenu=None, grain=0.05):
             t.point(x, y + 1, liseré, 0.3)
 
 
+def rond_bas(x, y, x0, x1, y0, y1, r):
+    """Dans un rectangle aux coins du bas arrondis (rayon r) ?"""
+    if not (x0 <= x <= x1 and y0 <= y <= y1):
+        return False
+    for cx in (x0 + r, x1 - r):
+        cy = y1 - r
+        if y > cy and (x - cx) * (1 if cx > 16 else -1) > 0 and math.hypot(x - cx, y - cy) > r:
+            return False
+    return True
+
+
 def bocal(t, contenu, couvercle=SAUCE, morceaux=None):
-    """Un bocal de verre : la confiture vue à travers, deux reflets en long, un couvercle de tissu noué."""
+    """Un bocal de verre au bas bien arrondi : le contenu vu à travers, deux reflets en long ; le couvercle de tissu
+    vu de haut à 45° (son dessus, ses carreaux) et noué d'une ficelle sur sa face avant."""
     def corps(x, y):
-        nx = (x - 16) / 10.5
-        if abs(nx) > 1 or not 10 <= y <= 30 or (abs(nx) > 0.82 and y > 28.6):
+        if not rond_bas(x, y, 5, 27, 11, 30.5, 6):
             return None
-        return (nx * 0.9, 0.1)
+        return ((x - 16) / 11 * 0.9, max(0.0, (y - 24) / 7) * 0.6)
     t.peindre(corps, VERRE, base=0.3, pente=0.6, taches=0.05, graine=55)
 
     def dedans(x, y):
-        n = corps(x, y)
-        return n if n and y >= 12.5 and abs(x - 16) <= 8.8 else None
+        return corps(x, y) if rond_bas(x, y, 6.8, 25.2, 13.5, 28.8, 4.6) else None
     t.peindre(dedans, contenu, base=0.12, pente=0.85, taches=0.22, graine=56, pas=3)
-    for y in range(13, 28):   # (les reflets du verre)
-        t.couleur(8.5, y, VERRE[4])
+    t.peindre(plat(16, 13.6, 9.2, 1.6, 0.3), contenu, base=0.6, pente=0.3, graine=59)   # (le dessus du contenu)
+    for y in range(14, 27):   # (les reflets du verre)
+        t.couleur(8, y, VERRE[4])
         if 15 < y < 22:
-            t.couleur(10, y, VERRE[3])
-    t.peindre(lambda x, y: ((x - 16) / 12 * 0.8, -0.3) if abs(x - 16) <= 11.8 and 4.5 <= y <= 10 else None, couvercle,
-              base=0.2, pente=0.8, taches=0.15, graine=57)
-    for x in range(5, 28, 3):   # (les carreaux du tissu)
-        t.point(x, 6, couvercle, 0.95)
-        t.point(x + 1, 8, couvercle, 0.2)
-    for x in range(5, 28):   # (la ficelle)
-        t.point(x, 9.5, CROUTE, 0.6)
+            t.couleur(9.5, y, VERRE[3])
+    t.peindre(lambda x, y: ((x - 16) / 12 * 0.7, 0.3) if abs(x - 16) <= 11.6 and 5.5 <= y <= 10.5 else None,
+              couvercle, base=0.12, pente=0.8, taches=0.12, graine=57)   # (la face avant du tissu)
+    t.peindre(plat(16, 5.4, 11.6, 3.0, 0.5), couvercle, base=0.5, pente=0.45, taches=0.1, graine=58)   # (le dessus)
+    for i in range(-3, 4):   # (les carreaux du dessus, en perspective)
+        for j in (-1, 1):
+            x, y = 16 + i * 3.2 + j * 0.8, 5.4 + j * 1.2
+            if t.plein(x, y) and (i + j) % 2 == 0:
+                t.point(x, y, couvercle, 0.95)
+                t.point(x + 1, y, couvercle, 0.85)
+    for x in range(5, 28, 3):   # (les carreaux de la face avant)
+        t.point(x, 8.5, couvercle, 0.25)
+    for x in range(4, 29):   # (la ficelle)
+        t.point(x, 10, CROUTE, 0.62 if x < 16 else 0.45)
 
 
 def tasse(t, r, liquide):
@@ -1015,6 +1032,38 @@ def tarte(t, garniture, deco=None):
         deco(t)
 
 
+def chope():
+    """Une chope de bière au bas arrondi, l'anse à droite ; la mousse vue de haut à 45° (son dessus bombé, ses bulles),
+    qui déborde un peu sur l'avant."""
+    t = Toile()
+    for a in range(-80, 90, 5):   # (l'anse)
+        for e in (0, 0.9, 1.8):
+            x = 22 + (5.2 - e) * math.cos(math.radians(a))
+            y = 20 + (6 - e) * math.sin(math.radians(a))
+            t.point(x, y, VERRE, 0.65 - 0.3 * math.sin(math.radians(a)) - 0.12 * e)
+
+    def corps(x, y):
+        if not rond_bas(x + 3, y, 7, 25, 10, 30.5, 5):   # (centré sur x = 13)
+            return None
+        return ((x - 13) / 9 * 0.9, max(0.0, (y - 25) / 6) * 0.6)
+    t.peindre(corps, AMBRE, base=0.12, pente=0.85, taches=0.2, graine=75)
+    for y in range(13, 27):   # (le verre épais : deux reflets)
+        t.couleur(6.5, y, AMBRE[5])
+        if 14 < y < 21:
+            t.couleur(8, y, AMBRE[4])
+    for x, y in ((10, 22), (15, 18), (12, 26), (17, 24)):   # (des bulles qui montent)
+        t.couleur(x, y, AMBRE[4])
+    t.peindre(lambda x, y: (0.0, 0.35) if abs(x - 13) <= 10.4 and 7.5 <= y <= 11.5 else None, BLANC, base=0.25,
+              pente=0.6, taches=0.12, graine=76)   # (le bord de mousse, devant)
+    for x, h in ((6, 3), (15, 2), (20, 4)):   # (la mousse qui coule)
+        t.peindre(fuseau(x, 11, x, 11 + h, 1.4, 1.1), BLANC, base=0.3, pente=0.6, graine=77 + x)
+    t.peindre(plat(13, 7.2, 10.4, 4.0, 0.5), BLANC, base=0.55, pente=0.45, taches=0.12, graine=80)   # (le dessus)
+    for x, y in ((8, 7), (12, 6), (16, 7.5), (19, 6.5), (10, 9), (14, 9)):   # (les bulles du dessus)
+        t.point(x, y, BLANC, 0.3)
+        t.point(x - 1, y - 1, BLANC, 1.0)
+    return t.contour()
+
+
 def gratin():
     """Un plat à gratin ovale en terre cuite, ses oreilles, le dessus doré et bruni par plaques."""
     t = Toile()
@@ -1058,7 +1107,8 @@ def pain_epices():
     return t.contour()
 
 
-DESSINS.update({'gratin_patates': gratin, 'roti_boeuf': roti_boeuf, 'pain_epices': pain_epices})
+DESSINS.update({'gratin_patates': gratin, 'roti_boeuf': roti_boeuf, 'pain_epices': pain_epices,
+                 'biere_artisanale': chope})
 
 
 # ---------- lot 3 : les poissons, les viandes, les laitages, les ingrédients ----------
