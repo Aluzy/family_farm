@@ -9,7 +9,8 @@ nuances par matière : scripts/carte/nuances.py), un bruit fixe. Les règles (ti
   - des touches de matière (graines, herbes, farine) et des reflets francs ;
   - une ombre douce au sol, décalée en bas à droite.
 
-Lot 1 : les fruits et les légumes ; lot 2 : les plats. L'icône de l'objet (son emoji, icones.json) prend le fichier
+Lot 1 : les fruits et les légumes ; lot 2 : les plats ; lot 3 : les poissons, les viandes, les laitages, les
+ingrédients. L'icône de l'objet (son emoji, icones.json) prend le fichier
 hd_<objet>.png ; l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
 
     python3 scripts/icones/hd32.py      puis : python3 scripts/icones/build.py
@@ -835,6 +836,327 @@ DESSINS.update({
     'mayonnaise': lambda: (lambda t: (bocal(t, OEUF, BLANC), t.contour())[1])(Toile()),
     'quenelle_poisson': quenelle, 'ragout': ragout, 'poivrons_farcis': poivrons_farcis,
     'roti_boeuf': roti_boeuf, 'poulet_roti_ail': poulet_roti,
+})
+
+
+# ---------- lot 3 : les poissons, les viandes, les laitages, les ingrédients ----------
+
+ARGENT = rampe('#2a3240', '#55657a', '#8ea0b4', '#c8d6e2', '#f6fbff')
+TRUITE = rampe('#2a3620', '#556a3a', '#8a9a5a', '#c4c88a', '#f4f0cc')
+SAUMON = rampe('#6a2a1a', '#b4503a', '#e8805a', '#ffb48a', '#ffe8d4')
+OR = rampe('#4a3408', '#8a6a14', '#c8a02a', '#f0d258', '#fff6b8')
+GRAS = rampe('#a08060', '#d8bc98', '#f2e2c8', '#fdf6ea', '#ffffff')
+LAIT = rampe('#9a8a74', '#d0c4b0', '#efe8dc', '#fbf8f2', '#ffffff')
+CROUTE_GRISE = rampe('#3a3430', '#6a6058', '#9a9084', '#c8c0b2', '#ece6da')
+MIEL = rampe('#4a2004', '#9a4e08', '#dc8a14', '#f8c040', '#fff0a0')
+OLIVE = rampe('#2a3008', '#5a6414', '#949a2a', '#cacc5a', '#f4f2a8')
+CAFE = rampe('#1a0e06', '#3e220e', '#683c1a', '#94602c', '#c89258')
+TOILE = rampe('#5a4228', '#957048', '#c8a46e', '#e8d0a0', '#fbf0d6')
+
+
+def poisson(t, corps, ventre=ARGENT, lg=26, h=6.0, motif=None, y=17):
+    """Un poisson de profil, tourné vers la gauche : le corps en fuseau, le ventre plus clair, les nageoires."""
+    x0 = 16 - lg / 2
+
+    def f(x, yy):
+        s = (x - x0) / (lg - 6)
+        if not 0 <= s <= 1:
+            return None
+        w = h * math.sin(math.pi * min(1, s * 1.1)) ** 0.7 + 0.6
+        d = (yy - y) / w
+        return (s * 0.4 - 0.2, d) if abs(d) <= 1 else None
+    t.peindre(f, corps, base=0.15, pente=0.85, graine=50)
+    t.peindre(lambda x, yy: (lambda n: n if n and n[1] > 0.25 else None)(f(x, yy)), ventre, base=0.35, pente=0.7)
+    q = x0 + lg - 6   # la queue : deux lobes
+    t.peindre(lambda x, yy: (0.3, 0.0) if q - 1 <= x <= q + 6 and abs(yy - y) <= (x - q + 1) * 0.9 and
+              not (x > q + 3 and abs(yy - y) < (x - q - 3) * 0.9) else None, corps, base=0.3, pente=0.6)
+    t.peindre(lambda x, yy: (0.1, -0.6) if x0 + lg * 0.35 <= x <= x0 + lg * 0.6 and
+              y - h - 2.4 <= yy <= y - h + 0.6 + (x - x0 - lg * 0.35) * 0.2 else None, corps, base=0.25, pente=0.6)
+    if motif:
+        motif(t, x0, lg, h, y)
+    ex, ey = round(x0 + 3.2), round(y - 1.2)   # l'œil
+    t.point(ex, ey, LAIT, 1.0)
+    t.point(ex + 1, ey, NOIR, 0.05)
+    t.point(ex, ey + 1, NOIR, 0.05)
+    for k in range(3):   # l'ouïe
+        t.point(round(x0 + 6), round(y - 1 + k), corps, 0.15)
+
+
+def points(r, n, clair, graine):
+    def m(t, x0, lg, h, y):
+        for k in range(n):
+            x = x0 + 6 + (bruit(k, 1, graine) * 0.5 + 0.5) * (lg - 13)
+            yy = y - h * 0.6 + (bruit(k, 2, graine) * 0.5 + 0.5) * h * 0.9
+            t.point(round(x), round(yy), r, clair)
+    return m
+
+
+def rayures(r, n, clair=0.15):
+    def m(t, x0, lg, h, y):
+        for k in range(n):
+            x = round(x0 + 8 + k * (lg - 14) / max(1, n - 1))
+            for yy in range(round(y - h + 1), round(y + 1)):
+                t.point(x, yy, r, clair)
+    return m
+
+
+def bande(r, clair):
+    def m(t, x0, lg, h, y):
+        for x in range(round(x0 + 3), round(x0 + lg - 5)):
+            t.point(x, y, r, clair)
+    return m
+
+
+def poisson_dessin(corps, ventre=ARGENT, **k):
+    def d():
+        t = Toile()
+        poisson(t, corps, ventre, **k)
+        return t.contour()
+    return d
+
+
+def steak():
+    t = Toile()
+    t.peindre(boule(16, 17, 14, 11, lobes=3, prof=0.07, rot=0.4), GRAS, base=0.35, pente=0.65, graine=51)
+    t.peindre(boule(15.5, 16.5, 11.5, 8.6, lobes=3, prof=0.07, rot=0.4), VIANDE, base=0.18, pente=0.82, graine=52)
+    for k in range(5):   # le persillé
+        x, y = 9 + k * 3, 14 + (k % 3) * 2
+        for i in range(3):
+            t.point(x + i, y + (i % 2), GRAS, 0.75)
+    reflet(t, VIANDE, ((9, 12), (10, 12), (11, 11)))
+    return t.contour()
+
+
+def cotelette():
+    t = Toile()
+    t.peindre(boule(13, 19, 11, 9), GRAS, base=0.35, pente=0.65, graine=53)
+    t.peindre(boule(12.5, 19, 8.6, 6.8), VIANDE, base=0.2, pente=0.8, graine=54)
+    t.peindre(fuseau(20, 15, 29, 6, 1.8, 1.8), LAIT, base=0.4, pente=0.6)   # l'os
+    t.peindre(boule(28.5, 5.5, 2.6, 2.2), LAIT, base=0.45, pente=0.55)
+    reflet(t, VIANDE, ((8, 16), (9, 15)))
+    return t.contour()
+
+
+def pilon():
+    t = Toile()
+    t.peindre(goutte(13, 19, 9, 13, pointe='haut'), VIANDE, base=0.3, pente=0.7, graine=55)
+    t.peindre(fuseau(19, 12, 27, 4, 2.0, 2.0), LAIT, base=0.4, pente=0.6)
+    for cx, cy in ((26, 2.5), (28.5, 5)):
+        t.peindre(boule(cx, cy, 2.2, 2.0), LAIT, base=0.45, pente=0.55)
+    reflet(t, VIANDE, ((8, 16), (9, 15), (9, 16)))
+    return t.contour()
+
+
+def oeuf():
+    def ovale(x, y):   # (plus étroit en haut)
+        k = 1 - 0.12 * max(-1.0, min(1.0, (17 - y) / 12))
+        return boule(16, 17, 9.6 * k, 12.4)(x, y)
+    t = Toile().peindre(ovale, LAIT, base=0.3, pente=0.7, graine=56)
+    reflet(t, LAIT, ((11, 13), (12, 12), (11, 14), (12, 13)))
+    return t.contour()
+
+
+def bouteille(t, liquide, bouchon, etiquette=None):
+    def corps(x, y):
+        if 4 <= y <= 9:
+            w = 3.2
+        elif 9 < y <= 13:
+            w = 3.2 + (y - 9) * 1.3
+        elif 13 < y <= 30:
+            w = 8.4
+        else:
+            return None
+        nx = (x - 16) / w
+        return (nx * 0.9, 0.05) if abs(nx) <= 1 else None
+    t.peindre(corps, VERRE, base=0.4, pente=0.5)
+    t.peindre(lambda x, y: (lambda n: n if n and y >= 12 and abs(x - 16) <= 7.2 else None)(corps(x, y)), liquide,
+              base=0.35, pente=0.65)
+    t.peindre(lambda x, y: ((x - 16) / 4 * 0.8, -0.3) if abs(x - 16) <= 4 and 1 <= y <= 4.5 else None, bouchon,
+              base=0.3, pente=0.7)
+    if etiquette:
+        t.peindre(lambda x, y: ((x - 16) / 8.4 * 0.8, 0.0) if abs(x - 16) <= 8.4 and 18 <= y <= 25 else None, etiquette,
+                  base=0.45, pente=0.55)
+    for y in range(14, 29):
+        t.point(10, y, VERRE, 1.0)
+
+
+def meule(t, croute, pate, cy=17, rx=14, ry=7, h=8, entaille=True):
+    """Une meule de fromage : le dessus en ellipse, le flanc, une part ôtée qui montre la pâte."""
+    t.peindre(lambda x, y: ((x - 16) / rx * 0.9, 0.35) if abs(x - 16) <= rx and cy <= y <= cy + h and
+              ((x - 16) / rx) ** 2 + ((y - cy - h) / ry) ** 2 <= 1 or (abs(x - 16) <= rx and cy <= y <= cy + h
+              and False) else None, croute, base=0.2, pente=0.7, graine=57)
+    t.peindre(lambda x, y: ((x - 16) / rx * 0.9, 0.3) if abs(x - 16) <= rx and cy <= y <= cy + h else None, croute,
+              base=0.18, pente=0.72, graine=57)
+    t.peindre(lambda x, y: ((x - 16) / rx * 0.9, 0.3) if ((x - 16) / rx) ** 2 + ((y - cy - h) / ry) ** 2 <= 1 else None,
+              croute, base=0.18, pente=0.72, graine=57)
+    t.peindre(plat(16, cy, rx, ry, 0.5), croute, base=0.4, pente=0.55, grain=0.05, graine=58)
+    if entaille:
+        t.peindre(lambda x, y: (0.4, -0.2) if x >= 16 and y >= cy and y <= cy + (x - 16) * 0.5 + 0.5 and
+                  ((x - 16) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 else None, pate, base=0.55, pente=0.4)
+        t.peindre(lambda x, y: (0.5, 0.2) if 16 <= x <= 16 + rx * 0.9 and cy + (x - 16) * 0.5 < y <= cy + h + 1 and
+                  abs(x - 16 - rx * 0.45) < rx * 0.45 else None, pate, base=0.4, pente=0.5)
+
+
+def fromage_meule(croute, pate):
+    def d():
+        t = Toile()
+        meule(t, croute, pate)
+        return t.contour()
+    return d
+
+
+def part_fromage():
+    t = Toile()
+    t.peindre(lambda x, y: (-0.3, -0.5) if 4 <= x <= 28 and 10 <= y <= 17 and y >= 17 - (x - 4) * 0.3 else None,
+              FROMAGE, base=0.5, pente=0.5)   # le dessus
+    t.peindre(lambda x, y: (0.2, 0.3) if 4 <= x <= 28 and 17 < y <= 27 else None, FROMAGE, base=0.3, pente=0.6,
+              graine=59)
+    for cx, cy, r in ((10, 21, 2.0), (18, 23, 2.4), (24, 20, 1.6), (14, 25, 1.4)):   # les trous
+        t.peindre(boule(cx, cy, r, r * 0.9), FROMAGE, base=0.05, pente=0.3)
+    t.peindre(lambda x, y: (0.5, 0.1) if 27 <= x <= 29 and 13 <= y <= 27 else None, CROUTE, base=0.3)
+    return t.contour()
+
+
+def faisselle():
+    t = Toile()
+    t.peindre(lambda x, y: ((x - 16) / (10 - (y - 14) * 0.18) * 0.8, 0.2)
+              if 14 <= y <= 29 and abs(x - 16) <= 10 - (y - 14) * 0.18 else None, LAIT, base=0.4, pente=0.6,
+              vaisselle=True)
+    for y in range(17, 29, 3):   # les trous d'égouttage
+        for x in range(10, 23, 3):
+            if abs(x - 16) < 9 - (y - 14) * 0.18:
+                t.point(x + (y // 3) % 2, y, LAIT, 0.15)
+    t.peindre(coupe(boule(16, 14, 10, 6), y1=15), LAIT, base=0.55, pente=0.45, grain=0.05)
+    return t.contour()
+
+
+def miel():
+    t = Toile()
+    bocal(t, MIEL, TOILE)
+    t.peindre(fuseau(22, 2, 26, 12, 1.0, 1.0), TIGE, base=0.4)   # la cuillère à miel
+    for k in range(3):
+        t.peindre(boule(26.5, 12 + k * 2.2, 2.6, 1.2), TIGE, base=0.35)
+    return t.contour()
+
+
+def ble():
+    t = Toile()
+    for a in (-118, -90, -62):   # trois épis en éventail
+        ar = math.radians(a)
+        ux, uy = math.cos(ar), math.sin(ar)
+        tige(t, [(16, 30), (round(16 + 14 * ux), round(30 + 14 * uy))], OR, 0.45)
+        for i in range(6):   # les grains, deux par deux de part et d'autre de la tige
+            d = 15 + i * 2.2
+            x, y = 16 + d * ux, 30 + d * uy
+            for sgn in (-1, 1):
+                t.peindre(boule(x + sgn * 1.3 * -uy, y + sgn * 1.3 * ux, 1.5, 1.5), OR, base=0.35, pente=0.65)
+        x, y = 16 + 29 * ux, 30 + 29 * uy   # les barbes
+        for k in range(4):
+            t.point(round(x + k * ux), round(y + k * uy), OR, 0.8)
+    for x in range(13, 20):   # le lien
+        t.point(x, 26, ROUGE, 0.45)
+    return t.contour()
+
+
+def farine():
+    t = Toile()
+    t.peindre(boule(16, 21, 12.5, 9.5), TOILE, base=0.2, pente=0.8, graine=60, grain=0.06)
+    t.peindre(lambda x, y: ((x - 16) / 9 * 0.8, -0.2) if abs(x - 16) <= 9 - (13 - y) * 0.6 and 7 <= y <= 13 else None,
+              TOILE, base=0.3, pente=0.7)
+    t.peindre(plat(16, 12.5, 7, 2.4), LAIT, base=0.6, pente=0.4)
+    for x in range(8, 25):   # la ficelle
+        t.point(x, 14, TIGE, 0.3)
+    return t.contour()
+
+
+def huile():
+    t = Toile()
+    bouteille(t, OLIVE, CROUTE, LAIT)
+    t.peindre(boule(16, 21.5, 2.6, 2.4), OLIVE, base=0.3, pente=0.7)   # l'olive de l'étiquette
+    return t.contour()
+
+
+def cacao():
+    t = Toile().peindre(fuseau(5, 24, 27, 8, 5.2, 4.2, 1.0), CROUTE, base=0.15, pente=0.85, graine=61)
+    for k in range(-2, 3):   # les côtes
+        for s in range(3, 20):
+            x, y = 5 + s * 1.1, 24 - s * 0.8 + k * 1.6
+            t.point(round(x), round(y), CROUTE, 0.2)
+    tige(t, [(27, 8), (29, 5)], TIGE, 0.45)
+    return t.contour()
+
+
+def vanille():
+    t = Toile()
+    for x0 in (8, 13):
+        t.peindre(fuseau(x0, 29, x0 + 14, 4, 1.4, 1.0), CAFE, base=0.15, pente=0.8)
+    t.peindre(boule(22, 22, 5, 4.5, lobes=6, prof=0.25), LAIT, base=0.45, pente=0.55)   # la fleur
+    t.peindre(boule(22, 22, 1.6, 1.4), OR, base=0.5)
+    return t.contour()
+
+
+def cafe():
+    t = Toile()
+    for cx, cy, a in ((11, 20, 0.5), (20, 22, -0.4), (16, 14, 0.2), (23, 14, 0.9), (9, 12, -0.6)):
+        t.peindre(boule(cx, cy, 4.6, 3.4, lobes=2, prof=0.04, rot=a), CAFE, base=0.25, pente=0.75)
+        for i in range(-3, 4):   # le sillon
+            t.point(round(cx + i * math.cos(a)), round(cy + i * math.sin(a)), CAFE, 0.05)
+    return t.contour()
+
+
+def sucre():
+    t = Toile()
+    for cx, cy in ((10, 21), (21, 21), (15.5, 12)):
+        t.peindre(lambda x, y, cx=cx, cy=cy: (-0.3, -0.6) if abs(x - cx) <= 5.5 and cy - 6 <= y <= cy - 2.5 + (x - cx) * 0.0
+                  else None, LAIT, base=0.6, pente=0.4, grain=0.06)
+        t.peindre(lambda x, y, cx=cx, cy=cy: (0.3 if x > cx else -0.3, 0.3) if abs(x - cx) <= 5.5 and cy - 2.5 < y <= cy + 4
+                  else None, LAIT, base=0.35, pente=0.6, grain=0.08)
+    return t.contour()
+
+
+def epices():
+    t = Toile()
+    for k, (cx, cy) in enumerate(((13, 17), (20, 21))):   # deux piments recourbés, luisants
+        def f(x, y, cx=cx, cy=cy):
+            s = (x - cx + 9) / 18
+            if not 0 <= s <= 1:
+                return None
+            yc = cy - 6 + 9 * s * s   # la courbe
+            w = 3.4 * (1 - s) ** 0.6 + 0.4
+            d = (y - yc) / w
+            return (s * 0.3 - 0.15, d) if abs(d) <= 1 else None
+        t.peindre(f, ROUGE, base=0.2, pente=0.85, graine=62 + k)
+        for i in range(4):
+            t.point(cx - 7 + i * 2, cy - 7 + i // 2, ROUGE, 1.0)
+        tige(t, [(cx - 9, cy - 6), (cx - 11, cy - 9)], VERT, 0.55)
+    return t.contour()
+
+
+def lait_dessin(bouchon, etiquette=None):
+    def d():
+        t = Toile()
+        bouteille(t, LAIT, bouchon, etiquette)
+        return t.contour()
+    return d
+
+
+DESSINS.update({
+    'poisson': poisson_dessin(ARGENT, LAIT),
+    'truite': poisson_dessin(TRUITE, LAIT, motif=points(ROUGE, 7, 0.45, 3)),
+    'brochet': poisson_dessin(VERT_SOMBRE, POIRE, lg=29, h=4.6, motif=points(POIRE, 10, 0.85, 4)),
+    'omble': poisson_dessin(VERT_SOMBRE, ORANGE, motif=points(LAIT, 8, 0.95, 5)),
+    'dorade': poisson_dessin(ARGENT, LAIT, h=7.5, motif=bande(OR, 0.75)),
+    'anchois': poisson_dessin(ARGENT, LAIT, lg=24, h=3.6, motif=bande(BLEU, 0.6)),
+    'sardine': poisson_dessin(BLEU, ARGENT, lg=25, h=4.4, motif=points(NOIR, 5, 0.15, 6)),
+    'goujon': poisson_dessin(BRUN, PATATE, lg=22, h=4.6, motif=points(CAFE, 6, 0.25, 7)),
+    'saumon': poisson_dessin(SAUMON, LAIT, h=6.4, motif=points(NOIR, 6, 0.15, 8)),
+    'bar': poisson_dessin(ARGENT, LAIT, h=6.6, motif=rayures(ARGENT, 4, 0.2)),
+    'viande_boeuf': steak, 'viande_mouton': cotelette, 'viande_volaille': pilon,
+    'oeuf': oeuf, 'lait': lait_dessin(BLEU), 'lait_alpage': lait_dessin(ROUGE, ROUGE),
+    'faisselle': faisselle, 'tomme_cave': fromage_meule(CROUTE_GRISE, FROMAGE),
+    'tomme_alpage': fromage_meule(CROUTE, FROMAGE), 'fromage_alpage': part_fromage, 'miel': miel,
+    'ble': ble, 'farine': farine, 'huile': huile, 'cacao': cacao, 'vanille': vanille, 'cafe': cafe, 'sucre': sucre,
+    'epices': epices,
 })
 
 
