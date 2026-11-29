@@ -140,8 +140,12 @@ class Toile:
         self.im, self.px = sol, sol.load()
 
     def case(self):
-        """La case de 32 × 32 : le dessin entier (contour compris), centré ; plus grand, il serait coupé : refusé."""
+        """La case de 32 × 32 : le dessin entier (contour compris), centré ; plus grand, il serait coupé : refusé.
+        Un dessin qui touche le bord de la toile y a perdu un morceau (ce qui sort de la marge n'est pas peint) :
+        refusé aussi, il sera redessiné plus petit."""
         x0, y0, x1, y1 = self.im.getbbox()
+        if x0 <= 0 or y0 <= 0 or x1 >= W or y1 >= W:
+            raise ValueError('le dessin touche le bord de la toile')
         if x1 - x0 > N or y1 - y0 > N:
             raise ValueError(f'dessin de {x1 - x0} × {y1 - y0} : plus grand que la case')
         out = Image.new('RGBA', (N, N))
