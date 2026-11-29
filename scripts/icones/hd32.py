@@ -1709,6 +1709,352 @@ def raisin_peinte():
 DESSINS.update({'tomate': tomate_peinte, 'carotte': carotte_peinte, 'pomme': pomme_peinte, 'raisin': raisin_peinte})
 
 
+# ---------- les fruits et les légumes, retouchés à la main dans le style peint ----------
+# (les palettes : celles de la planche de référence quand le fruit y est, sinon de la même famille)
+
+P_PATATE = hx('#502a31', '#844939', '#96583c', '#a3723e', '#c88a5e', '#cb9b52', '#e9c86d')
+P_OIGNON = hx('#4f142e', '#73353f', '#8f3328', '#b35d32', '#c66f39', '#e7985f', '#fdd39b')
+P_EPINARD = hx('#14240c', '#1c2e10', '#36430a', '#256533', '#39922f', '#7dbd4c', '#b2df58')
+P_VERT = hx('#36430a', '#256533', '#39922f', '#7dbd4c', '#b2df58', '#eafe86')
+P_CONCOMBRE = hx('#1c2e10', '#36430a', '#256533', '#39922f', '#78ac35', '#a2ba7d')
+P_AIL = hx('#513947', '#746368', '#998466', '#ad9c85', '#cab9a0', '#f6e3c1', '#fff8e6')
+P_MYRTILLE = hx('#191c24', '#2a2f3c', '#27375d', '#375b81', '#6285a7', '#8eacc7')
+P_POIRE = hx('#36430a', '#60761e', '#718632', '#a6b63a', '#b1d425', '#eafe86')
+P_FRAISE = hx('#5e2139', '#981630', '#bb2a2a', '#e5302a', '#fc7c5f', '#fbb28d')
+P_CERISE = hx('#2e0c1e', '#4f142e', '#792020', '#981630', '#a91e48', '#d15c73', '#fe8aa2')
+P_FRAMBOISE = hx('#4f142e', '#5e2139', '#982553', '#bb2a2a', '#e5302a', '#fc7c5f')
+P_PECHE = hx('#5e2139', '#a91e48', '#e5302a', '#fc7c5f', '#fe9234', '#f6ab09', '#ffde24')
+P_ABRICOT = hx('#792020', '#a94b19', '#da4207', '#e86e17', '#fe9234', '#febd4d', '#f7ce6e')
+P_MURE = hx('#120e18', '#2a212b', '#3a1838', '#5e2139', '#911d68', '#c83c90')
+P_BRUN = hx('#2a212b', '#502a31', '#844939', '#96583c', '#a3723e', '#c88a5e', '#e2b27a')
+P_AUBERGINE = hx('#191c24', '#2a1a34', '#3a1838', '#5a2a6a', '#7e3a8e', '#ad62c0')
+P_BLEU = hx('#191c24', '#27375d', '#375b81', '#6285a7', '#8eacc7', '#d6e4f0')
+BLANC_P = hx('#fff8e6')[0]
+
+
+def reflets(t, pts, c1, c2=None):
+    """Un reflet franc : une tache claire, son cœur presque blanc."""
+    amas(t, pts, c1)
+    if c2:
+        amas(t, pts[:2], c2)
+
+
+def patate_p():
+    t = Toile().peindre(boule(16, 17.5, 14.2, 10.5, lobes=3, prof=0.07, rot=0.6), P_PATATE, base=0.12, pente=0.95,
+                        taches=0.3, graine=8, pas=3.5)
+    for x, y in ((9, 13), (17, 11), (23, 18), (13, 21), (19, 23)):   # (les yeux : un creux sombre, sa lèvre claire)
+        t.couleur(x, y, P_PATATE[0])
+        t.couleur(x + 1, y, P_PATATE[1])
+        t.couleur(x - 1, y - 1, P_PATATE[6])
+    reflets(t, ((8, 10), (9, 10), (10, 10), (8, 11)), P_PATATE[6])
+    return t.contour()
+
+
+def courgette_p():
+    t = Toile()
+    t.peindre(fuseau(27, 4, 5, 27, 4.6, 5.8, 0.6), P_CONCOMBRE, base=0.12, pente=0.95, taches=0.18, graine=12)
+    ux, uy = (5 - 27) / 31.8, (27 - 4) / 31.8
+    for k in (-3, 0, 3):   # (les rayures pâles, le long du fruit)
+        for s in range(4, 30):
+            if s % 3:
+                x, y = 27 + ux * s - uy * k, 4 + uy * s + ux * k
+                if t.plein(x, y):
+                    t.couleur(x, y, P_CONCOMBRE[5] if k < 0 else P_CONCOMBRE[4])
+    t.peindre(fuseau(27.5, 3.5, 29.5, 0.8, 1.6, 1.2), P_FANE, base=0.3, graine=13)   # (le pédoncule)
+    t.peindre(boule(5.5, 26.5, 2.4, 2.4), P_FANE, base=0.35, graine=14)   # (le bout, où était la fleur)
+    return t.contour()
+
+
+def aubergine_p():
+    def corps(x, y):
+        return fuseau(23, 8, 7.5, 26.5, 3.6, 9.6, 0.65)(x, y)
+    t = Toile().peindre(corps, P_AUBERGINE, base=0.1, pente=0.95, taches=0.16, graine=13)
+    reflets(t, ((6, 19), (7, 18), (8, 17), (9, 16), (6, 20), (10, 15)), P_AUBERGINE[5], hx('#e8c8f0')[0])
+    for k, (bx, by) in enumerate(((16, 9), (18.5, 14.5), (25, 15), (27.5, 9.5))):   # (le calice qui retombe)
+        t.peindre(fuseau(23, 8, bx, by, 2.6, 0.6, 0.8), P_FANE, base=0.15, taches=0.1, graine=60 + k)
+    t.peindre(fuseau(23.5, 7.5, 26.5, 1, 1.6, 1.3), P_FANE, base=0.3, graine=15)
+    return t.contour()
+
+
+def poire_p():
+    def f(x, y):
+        return boule(15.5, 21.5, 10.8, 9.6)(x, y) or boule(14.5, 12, 6.2, 7.2)(x, y)
+    t = Toile().peindre(f, P_POIRE, base=0.14, pente=0.95, taches=0.24, graine=6)
+    for x, y in ((11, 20), (18, 17), (14, 25), (21, 23), (10, 14), (17, 27)):   # (les points de la peau)
+        t.couleur(x, y, P_POIRE[2])
+    amas(t, ((21, 25), (22, 24), (23, 22), (22, 26), (20, 27)), hx('#b87a47')[0])   # (une joue rousse, côté ombre)
+    reflets(t, ((9, 17), (9, 18), (10, 16), (10, 17)), P_POIRE[5], BLANC_P)
+    t.peindre(fuseau(15, 5.5, 17, 0.8, 1.1, 0.8), P_TIGE, base=0.3, graine=7)
+    t.peindre(fuseau(16.5, 3.5, 26, 1, 0.5, 3.0, 0.5), P_FEUILLE, base=0.2, graine=70, pas=2)
+    for k in range(7):
+        t.couleur(17 + k * 1.2, 3.3 - k * 0.3, P_FEUILLE[1])
+    return t.contour()
+
+
+def cerise_p():
+    t = Toile()
+    tige(t, [(9, 18), (12, 10), (17, 3)], P_FANE, 0.45)
+    tige(t, [(23, 19), (20, 10), (17, 3)], P_FANE, 0.45)
+    t.peindre(fuseau(17.5, 3, 27, 2, 0.5, 2.8, 0.5), P_FEUILLE, base=0.2, graine=71, pas=2, lisere=False)
+    for cx, cy, g in ((9, 23.5, 2), (23, 24.5, 3)):
+        t.peindre(boule(cx, cy, 7.4, 6.9), P_CERISE, base=0.1, pente=0.95, taches=0.18, graine=g)
+        amas(t, ((cx, cy - 6), (cx + 1, cy - 6)), P_CERISE[0])   # (le creux de la queue)
+        reflets(t, ((cx - 4, cy - 3), (cx - 3, cy - 4), (cx - 4, cy - 2), (cx - 2, cy - 4)), P_CERISE[6], BLANC_P)
+    return t.contour()
+
+
+def abricot_p():
+    t = Toile().peindre(boule(16, 18, 13.4, 12.6), P_ABRICOT, base=0.14, pente=0.95, taches=0.26, graine=9)
+    for y in range(8, 29):   # (le sillon)
+        x = 18 + 3.2 * math.sin((y - 8) / 20 * math.pi)
+        if t.plein(x, y):
+            t.couleur(x, y, P_ABRICOT[1])
+            t.couleur(x - 1, y, P_ABRICOT[5])
+    amas(t, ((21, 22), (22, 21), (23, 23), (22, 24), (20, 24)), P_ABRICOT[2])   # (des taches de rousseur)
+    reflets(t, ((8, 12), (9, 11), (8, 13), (10, 11)), P_ABRICOT[6], BLANC_P)
+    t.peindre(fuseau(16, 6.5, 26, 2.5, 0.6, 3.0, 0.5), P_FEUILLE, base=0.2, graine=72, pas=2)
+    t.peindre(fuseau(15.5, 7, 15, 3, 1.1, 0.9), P_TIGE, base=0.3, graine=73)
+    return t.contour()
+
+
+def peche_p():
+    def corps(x, y):
+        n = boule(16, 18.5, 14, 12.6)(x, y)
+        if n is None or (abs(x - 17) < 1.4 and y < 8):
+            return None
+        return n
+    t = Toile().peindre(corps, P_PECHE, base=0.1, pente=1.0, taches=0.3, graine=10, pas=5)
+    for y in range(7, 29):   # (la fente, nette)
+        x = 17 + 3.4 * math.sin((y - 7) / 21 * math.pi)
+        if t.plein(x, y):
+            t.couleur(x, y, P_PECHE[1])
+    t.peindre(fuseau(17, 7, 7, 2.5, 0.6, 3.2, 0.5), P_FEUILLE, base=0.2, graine=74, pas=2)
+    for k in range(7):
+        t.couleur(16 - k * 1.3, 6.5 - k * 0.55, P_FEUILLE[1])
+    return t.contour()
+
+
+def oignon_p():
+    t = Toile().peindre(goutte(16, 19.5, 11.5, 18), P_OIGNON, base=0.12, pente=0.95, taches=0.2, graine=14)
+    for k in (-7, -3, 1.5, 6):   # (les tuniques : de fines lignes qui suivent le bulbe)
+        for y in range(7, 30):
+            x = 16 + k * math.sin((y - 3) / 28 * math.pi)
+            if t.plein(x, y) and y % 4:
+                t.couleur(x, y, P_OIGNON[1] if k > 0 else P_OIGNON[3])
+    reflets(t, ((9, 15), (9, 16), (10, 14), (10, 15), (9, 17)), P_OIGNON[6])
+    t.peindre(fuseau(16, 4, 17, 0.5, 1.6, 0.9), P_OIGNON, base=0.35, graine=15)   # (le col sec)
+    for x in (12, 14, 16, 18, 20):   # (les racines)
+        t.couleur(x, 31, P_AIL[4])
+        t.couleur(x + (1 if x > 16 else -1 if x < 16 else 0), 32, P_AIL[3])
+    return t.contour()
+
+
+def ail_p():
+    def bulbe(x, y):
+        for cx, r in ((9.5, 6.4), (22.5, 6.4), (16, 8.4)):   # (trois gousses qui bombent)
+            n = boule(cx, 20.5, r, 9)(x, y)
+            if n:
+                return n
+        return goutte(16, 18, 8, 15)(x, y)
+    t = Toile().peindre(bulbe, P_AIL, base=0.16, pente=0.9, taches=0.16, graine=15)
+    for k in (-4.5, 4.5):   # (les sillons entre les gousses)
+        for y in range(12, 29):
+            x = 16 + k * (0.7 + 0.3 * math.sin((y - 12) / 17 * math.pi))
+            if t.plein(x, y):
+                t.couleur(x, y, P_AIL[1])
+    amas(t, ((19, 24), (20, 23), (21, 25), (24, 22)), hx('#b8939b')[0])   # (des veines mauves)
+    reflets(t, ((7, 18), (7, 19), (8, 17), (13, 13), (13, 14)), P_AIL[6])
+    for x in (12, 14, 16, 18, 20):
+        t.couleur(x, 30, P_PATATE[3])
+        t.couleur(x, 31, P_PATATE[2])
+    return t.contour()
+
+
+def poivron_p():
+    """Un poivron : haut et carré, des épaules, quatre bosses en bas, une grosse queue verte recourbée."""
+    def corps(x, y):
+        dx = (x - 16) / 12.8
+        if abs(dx) > 1:
+            return None
+        dy = (y - 19.5) / 10.5
+        if dy > 0:   # (le bas : quatre bosses)
+            dy = (y - 19.5) / (10.0 + 1.8 * abs(math.cos(dx * math.pi * 1.5)))
+        if abs(dx) ** 2.6 + abs(dy) ** 2.6 > 1:
+            return None
+        cote = 0.3 * math.sin(dx * math.pi * 1.5)   # (les côtes, en long)
+        return (dx * 0.8 + cote * 0.4, dy * 0.8)
+    t = Toile().peindre(corps, P_TOMATE, base=0.12, pente=0.95, taches=0.2, graine=16)
+    for cx in (11.5, 20.5):   # (les creux entre les côtes)
+        for y in range(13, 30):
+            if t.plein(cx, y):
+                t.couleur(cx, y, P_TOMATE[1])
+                t.couleur(cx - 1, y, P_TOMATE[4])
+    reflets(t, ((6, 14), (6, 15), (6, 16), (7, 13), (15, 14), (15, 15)), P_TOMATE[5], hx('#fbb28d')[0])
+    t.peindre(boule(16, 10.5, 6.5, 2.8), P_VERT, base=0.1, pente=0.9, graine=17)   # (la collerette)
+    t.peindre(fuseau(16, 10, 18, 4, 2.2, 1.8), P_VERT, base=0.3, graine=18)   # (la queue, épaisse)
+    t.peindre(fuseau(18, 4.5, 21.5, 2.5, 1.8, 1.4), P_VERT, base=0.4, graine=19)
+    return t.contour()
+
+
+def epinard_p():
+    """Une grande feuille en diagonale : la queue en bas à gauche, le limbe ovale, ses nervures en arêtes."""
+    ax, ay, bx, by = 8.5, 24.5, 29, 3
+    lg = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / lg, (by - ay) / lg
+
+    def limbe(x, y):
+        s_ = ((x - ax) * ux + (y - ay) * uy) / lg
+        d = (x - ax) * -uy + (y - ay) * ux
+        if not 0 <= s_ <= 1:
+            return None
+        w = 10.5 * math.sin(math.pi * min(1.0, s_ * 1.08)) ** 0.75
+        if abs(d) > w:
+            return None
+        nd = d / max(w, 0.5)
+        return (nd * -uy * 0.85 - ux * 0.1, nd * ux * 0.85 - uy * 0.1)
+    t = Toile()
+    t.peindre(fuseau(3, 30.5, 10, 23, 1.0, 1.5), P_EPINARD, base=0.3, graine=19)
+    t.peindre(limbe, P_EPINARD, base=0.0, pente=0.95, taches=0.24, graine=20, pas=3)
+    for k in range(int(lg) - 2):   # (la nervure centrale, claire)
+        t.couleur(ax + ux * k, ay + uy * k, P_EPINARD[5])
+    for s_ in (0.22, 0.4, 0.58, 0.76):   # (les nervures secondaires, vers la pointe)
+        px, py = ax + ux * lg * s_, ay + uy * lg * s_
+        w = 10.5 * math.sin(math.pi * s_) ** 0.75 * 0.75
+        for k in range(1, int(w)):
+            for sg in (-1, 1):
+                x = px - uy * k * sg + ux * k * 0.55
+                y = py + ux * k * sg + uy * k * 0.55
+                t.couleur(x, y, P_EPINARD[5] if sg < 0 else P_EPINARD[2])
+    return t.contour()
+
+
+def fraise_p():
+    def corps(x, y):   # (un cœur arrondi : large en haut, une pointe en bas)
+        dx, dy = (x - 16) / 13, (y - 11) / 19
+        if dy < 0:
+            return boule(16, 12, 13, 6)(x, y)
+        w = 1 - dy ** 1.6
+        if dy > 1 or abs(dx) > w:
+            return None
+        return (dx / max(w, 0.1) * 0.9, dy * 0.6)
+    t = Toile().peindre(corps, P_FRAISE, base=0.14, pente=0.95, taches=0.2, graine=17)
+    for j, y in enumerate(range(10, 29, 3)):   # (les akènes : un creux sombre, la graine claire)
+        for x in range(4 + 2 * (j % 2), 29, 4):
+            if t.plein(x, y) and t.plein(x, y + 1):
+                t.couleur(x, y, P_FRAISE[1])
+                t.couleur(x, y + 1, hx('#f2e7a6')[0])
+    for k, (bx, by) in enumerate(((6, 9), (11, 3), (16, 1.5), (21, 3), (26, 8), (16, 9))):   # (le calice)
+        t.peindre(fuseau(16, 6, bx, by, 2.2, 0.7, 0.8), P_FEUILLE, base=0.15, taches=0.1, graine=80 + k)
+    return t.contour()
+
+
+def myrtille_p():
+    t = Toile()
+    for g, (cx, cy) in enumerate(((10, 12), (22, 11), (16, 22))):   # (du fond vers l'avant)
+        t.peindre(boule(cx, cy, 8, 7.6), P_MYRTILLE, base=0.12, pente=0.95, taches=0.2, graine=24 + g)
+        for dx, dy in ((0, -5), (-1, -5), (1, -5), (0, -4), (-1, -6), (1, -6)):   # (la couronne, au sommet)
+            t.couleur(cx + dx, cy + dy, P_MYRTILLE[0])
+        t.couleur(cx, cy - 5, P_MYRTILLE[2])
+        reflets(t, ((cx - 4, cy - 2), (cx - 4, cy - 1), (cx - 3, cy - 3)), P_MYRTILLE[5])
+    return t.contour()
+
+
+def baies_p():
+    t = Toile()
+    tige(t, [(3, 3), (9, 11), (15, 9), (24, 10)], P_TIGE, 0.5)
+    t.peindre(fuseau(7, 8, 1, 14, 0.6, 3.0, 0.5), P_FEUILLE, base=0.2, graine=90, pas=2, lisere=False)
+    for g, (cx, cy) in enumerate(((15, 15), (24, 16), (9, 21), (18, 24))):
+        t.peindre(boule(cx, cy, 5.2, 5.0), P_FRAMBOISE, base=0.12, pente=0.95, taches=0.16, graine=40 + g)
+        reflets(t, ((cx - 2, cy - 2), (cx - 2, cy - 3), (cx - 1, cy - 3)), P_FRAMBOISE[5], BLANC_P)
+    return t.contour()
+
+
+def mures_p():
+    t = Toile()
+    for k, (bx, by) in enumerate(((10, 4), (16, 1), (22, 4))):
+        t.peindre(fuseau(16, 6, bx, by, 2.0, 0.6, 0.8), P_FEUILLE, base=0.15, taches=0.1, graine=91 + k)
+    grains = [(x + 0.5 * (j % 2) * 3, y) for j, y in enumerate(range(9, 29, 3)) for x in range(8, 25, 3)
+              if ((x + 0.5 * (j % 2) * 3 - 16) / 8.6) ** 2 + ((y - 18) / 10.6) ** 2 < 1]
+    for g, (cx, cy) in enumerate(grains):   # (les drupéoles, chacune son reflet)
+        t.peindre(boule(cx, cy, 2.2, 2.2), P_MURE, base=0.1, pente=0.95, taches=0.1, graine=100 + g)
+        t.couleur(cx - 1, cy - 1, P_MURE[5])
+    return t.contour()
+
+
+def chataigne_p():
+    def corps(x, y):
+        return goutte(16, 19, 12, 18)(x, y)
+    t = Toile().peindre(corps, P_BRUN, base=0.12, pente=0.95, taches=0.16, graine=19)
+    for y in range(25, 32):   # (le hile : la base claire, mate)
+        for x in range(N):
+            if t.plein(x, y):
+                t.couleur(x, y, P_AIL[3] if (x + y) % 3 else P_AIL[2])
+    reflets(t, ((9, 13), (9, 14), (10, 12), (10, 13), (9, 15)), P_BRUN[6], hx('#f6e3c1')[0])
+    t.peindre(fuseau(16, 3, 16, 0.5, 1.2, 0.6), P_AIL, base=0.4, graine=21)   # (la pointe, sa houppe)
+    return t.contour()
+
+
+def champignon_p():
+    t = Toile().peindre(fuseau(16, 15, 16.5, 30, 4.6, 5.6), P_AIL, base=0.22, pente=0.85, taches=0.12, graine=20)
+
+    def chapeau(x, y):
+        return boule(16, 15.5, 15, 10.5)(x, y) if y <= 16.5 else None
+    t.peindre(chapeau, P_BRUN, base=0.14, pente=0.95, taches=0.22, graine=22)
+    for x in range(3, 30):   # (le dessous du chapeau, dans l'ombre)
+        if t.plein(x, 17):
+            t.couleur(x, 17, P_AIL[1])
+    reflets(t, ((8, 9), (9, 8), (10, 8), (8, 10), (11, 7)), P_BRUN[6], hx('#f6e3c1')[0])
+    return t.contour()
+
+
+def riz_p():
+    def grains(x, y):
+        return boule(16, 18, 12.5, 9)(x, y) if y < 19.5 else None
+
+    def bol_(x, y):
+        return boule(16, 18, 14.5, 11.5)(x, y) if y >= 18.5 else None
+    t = Toile().peindre(grains, P_AIL, base=0.3, pente=0.7, taches=0.25, graine=23, pas=2)
+    for x, y in ((9, 15), (13, 12), (18, 13), (22, 15), (16, 16), (11, 17), (20, 17)):   # (des grains)
+        t.couleur(x, y, BLANC_P)
+        t.couleur(x + 1, y, P_AIL[2])
+    t.peindre(bol_, P_BLEU, base=0.18, pente=0.9, taches=0.12, graine=24)
+    for x in range(4, 29, 3):   # (le liseré du bol)
+        t.couleur(x, 23, P_BLEU[5])
+    return t.contour()
+
+
+def ail_ours_p():
+    t = Toile()
+    feuille(t, 9, 31, -105, 26, 5.8, P_VERT)
+    feuille(t, 21, 31, -72, 24, 5.8, P_VERT)
+    tige(t, [(16, 12), (16, 30)], P_VERT, 0.6)
+    for x, y in ((13, 7), (17, 5), (20, 8), (15, 10), (11, 10), (19, 11)):   # (l'ombelle de petites étoiles)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+            t.couleur(x + dx, y + dy, BLANC_P if dx + dy < 0 else P_AIL[4])
+        t.couleur(x, y, hx('#e9c86d')[0])
+    return t.contour()
+
+
+def salicorne_p():
+    t = Toile()
+    for g, (x0, haut) in enumerate(((9, 9), (16, 3), (23, 8))):
+        for k, y0 in enumerate(range(haut, 30, 5)):   # (des articles charnus, emboîtés)
+            t.peindre(fuseau(x0, y0, x0, y0 + 5, 1.6, 2.4), P_CONCOMBRE, base=0.2, pente=0.9, taches=0.12,
+                      graine=110 + g * 10 + k)
+        for y, s in ((15, -1), (20, 1)):   # (les rameaux)
+            t.peindre(fuseau(x0, y, x0 + s * 5, y - 5, 1.6, 1.2), P_CONCOMBRE, base=0.25, graine=130 + g + y)
+    return t.contour()
+
+
+DESSINS.update({
+    'patate': patate_p, 'courgette': courgette_p, 'aubergine': aubergine_p, 'poire': poire_p, 'cerise': cerise_p,
+    'abricot': abricot_p, 'peche': peche_p, 'oignon': oignon_p, 'ail': ail_p, 'poivron': poivron_p,
+    'epinard': epinard_p, 'fraise': fraise_p, 'myrtille': myrtille_p, 'baies': baies_p, 'mures': mures_p,
+    'chataigne': chataigne_p, 'champignon': champignon_p, 'riz': riz_p, 'ail_ours': ail_ours_p,
+    'salicorne': salicorne_p,
+})
+
+
 # ---------- lot 5 : les graines (un sachet de papier kraft et ce qui pousse dessus), les graines d'arbres ----------
 
 KRAFT = rampe('#4a2e14', '#8a6234', '#c49a62', '#e6c896', '#fff0d0')
@@ -1890,25 +2236,25 @@ def jeune_arbre(fruit):
 
 
 DESSINS.update({
-    'graine_carotte': graine_de(DESSINS['carotte']), 'graine_tomate': graine_de(DESSINS['tomate']), 'graine_courgette': graine_de(courgette),
-    'graine_aubergine': graine_de(aubergine), 'graine_oignon': graine_de(oignon), 'graine_poivron': graine_de(poivron),
-    'graine_epinard': graine_de(epinard), 'graine_fraise': graine_de(fraise),
+    'graine_carotte': graine_de(DESSINS['carotte']), 'graine_tomate': graine_de(DESSINS['tomate']), 'graine_courgette': graine_de(DESSINS['courgette']),
+    'graine_aubergine': graine_de(DESSINS['aubergine']), 'graine_oignon': graine_de(DESSINS['oignon']), 'graine_poivron': graine_de(DESSINS['poivron']),
+    'graine_epinard': graine_de(DESSINS['epinard']), 'graine_fraise': graine_de(DESSINS['fraise']),
     'graine_tournesol': graine_de(DESSINS['fleur_tournesol']),
     'graine_coquelicot': graine_de(DESSINS['fleur_coquelicot']), 'graine_pavot': graine_de(DESSINS['fleur_pavot']),
     'graine_myosotis': graine_de(myosotis), 'graine_lavande': graine_de(DESSINS['fleur_lavande']),
     'graine_lupin': graine_de(DESSINS['fleur_lupin']),
-    'plant_vigne': graine_de(DESSINS['raisin']), 'plant_ail_ours': graine_de(ail_ours), 'plant_salicorne': graine_de(salicorne),
+    'plant_vigne': graine_de(DESSINS['raisin']), 'plant_ail_ours': graine_de(DESSINS['ail_ours']), 'plant_salicorne': graine_de(DESSINS['salicorne']),
     'graine_ile_fleurs': graine_de(myosotis, DESSINS['fleur_coquelicot']),
     'graine_ile_fleur_rouge': graine_de(fleur(5, ROUGE, OR, n=5, rayon=11, forme=0.55, pistil=2.6)),
     'graine_ile_fleur_mauve': graine_de(fleur(6, LAVANDE, JAUNE, n=6, rayon=11, forme=0.6, pistil=2.6)),
-    'graine_herbe': graine_de(herbes), 'graine_buisson': graine_de(baies), 'spores_champignon': graine_de(champignon),
+    'graine_herbe': graine_de(herbes), 'graine_buisson': graine_de(DESSINS['baies']), 'spores_champignon': graine_de(DESSINS['champignon']),
     'pomme_de_pin': pomme_de_pin, 'gland': gland, 'graine_ile_chataignier': bogue, 'graine_ile_bouleau': chatons,
     'graine_ile_saule': duvet, 'graine_ile_arbre_pre': samares,
-    'graine_ile_pommier_sauvage': pepins(DESSINS['pomme']), 'graine_ile_poirier_sauvage': pepins(poire),
-    'graine_ile_cerisier_sauvage': pepins(cerise, True), 'graine_ile_abricotier_sauvage': pepins(abricot, True),
-    'graine_ile_pecher_sauvage': pepins(peche, True),
-    'jeune_pommier': jeune_arbre(DESSINS['pomme']), 'jeune_poirier': jeune_arbre(poire), 'jeune_cerisier': jeune_arbre(cerise),
-    'jeune_abricotier': jeune_arbre(abricot), 'jeune_pecher': jeune_arbre(peche),
+    'graine_ile_pommier_sauvage': pepins(DESSINS['pomme']), 'graine_ile_poirier_sauvage': pepins(DESSINS['poire']),
+    'graine_ile_cerisier_sauvage': pepins(DESSINS['cerise'], True), 'graine_ile_abricotier_sauvage': pepins(DESSINS['abricot'], True),
+    'graine_ile_pecher_sauvage': pepins(DESSINS['peche'], True),
+    'jeune_pommier': jeune_arbre(DESSINS['pomme']), 'jeune_poirier': jeune_arbre(DESSINS['poire']), 'jeune_cerisier': jeune_arbre(DESSINS['cerise']),
+    'jeune_abricotier': jeune_arbre(DESSINS['abricot']), 'jeune_pecher': jeune_arbre(DESSINS['peche']),
 })
 
 
