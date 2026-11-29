@@ -8,7 +8,7 @@ import { TIRED } from '../engine/stamina.js';
 import { memberName } from '../engine/family.js';
 import { asleep } from '../engine/night.js';
 import { mainCharacter } from '../engine/depart.js';
-import { enLigne, setCoucher, setCrucheMode, state } from './store.js';
+import { crucheMode, enLigne, setCoucher, setCrucheMode, state } from './store.js';
 import { actionGoToBed } from './stage-windows.js';
 import { villageoisDe } from '../engine/villageois.js';
 import { persistState } from './storage.js';
@@ -135,7 +135,7 @@ registerActions({
   // Arroser en glissant (js/farm-stage.js) : `cases`, les cultures tracées, dans l'ordre.
   'water-many': (target) => {
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    setCrucheMode(true);                      // (le geste met la cruche au centre de la roue des outils)
+    if (!crucheMode) return;                  // (on n'arrose que la cruche prise : la roue des outils)
     arroserCases(String(target.dataset.cases || '').split(',').map(Number).filter((t) => Number.isInteger(t)));
   },
   // La carte : un appui sur un lit (`lit` : son couchage, modèle.couchages). Le premier choisit son lit ; sur son lit,

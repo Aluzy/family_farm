@@ -23,16 +23,13 @@ import { ouvrirFicheCheval, rangeeGalopHtml } from './galop.js';
 /* ---------- la roue des outils, en bas à droite de la carte ---------- */
 
 // Un rond, dans le coin en bas à droite, montre ce qu'on a en main : l'outil, la cruche, ou la main
-// (rien). Deux appuis rapides sur lui l'ouvrent : il monte un peu en diagonale et devient une roue,
+// (rien). Un appui sur lui l'ouvre : il monte un peu en diagonale et devient une roue,
 // les choix posés en cercle autour de lui (la main, les outils fabriqués, la cruche, le cheval,
 // Construire : seulement ce qu'on a). Un appui sur un choix le prend et la roue se referme ; un appui
-// sur le rond, la roue ouverte, la referme sans rien changer. La cruche n'a pas besoin d'être prise
-// pour arroser : les gestes qui s'en servent (arroser en glissant, aller au puits) la mettent au
-// centre (js/ui/cruche.js). Le cheval : monter en selle ou en descendre, le centre ne change pas.
+// sur le rond, la roue ouverte, la referme sans rien changer. On n'arrose (d'un appui sur une culture ou
+// en glissant) que la cruche prise ; aller au puits la met au centre (js/ui/cruche.js). Le cheval : monter en selle ou en descendre, le centre ne change pas.
 export let roueOuverte = false;
 const ROUE_RAYON = 118;        // (px : la distance du centre de la roue au centre d'une case)
-const DOUBLE_APPUI_MS = 400;   // (deux appuis sur le rond, à moins de 400 ms l'un de l'autre : l'ouvrir)
-let dernierAppui = 0;
 
 // L'outil en main (la houe, la hache, la pioche, la faux ou la canne), ou null.
 function enMain() {
@@ -86,7 +83,7 @@ export function toolBarHtml() {
     const dx = Math.round(Math.cos(a) * ROUE_RAYON), dy = Math.round(Math.sin(a) * ROUE_RAYON);
     return `<button type="button" class="tool-slot roue-case${x.classe || ''}${x.on ? ' active' : ''}" data-action="${x.action}" data-choix="${x.id}"${x.attrs || ''} style="--dx:${dx}px;--dy:${dy}px" aria-pressed="${x.on}" aria-label="${x.nom}" title="${x.nom}"${roueOuverte ? '' : ' tabindex="-1"'}>${x.html}<span class="roue-nom" aria-hidden="true">${x.nom.split(' : ')[0]}</span></button>`;
   }).join('');
-  const label = `En main : ${c.nom.split(' : ')[0]}. ${roueOuverte ? 'Refermer la roue des outils' : 'Deux appuis pour changer d\'outil'}`;
+  const label = `En main : ${c.nom.split(' : ')[0]}. ${roueOuverte ? 'Refermer la roue des outils' : 'Changer d\'outil'}`;
   const hub = `<button type="button" class="tool-slot roue-centre${c.classe || ''}" data-action="roue-centre" data-outil="${c.id}" aria-expanded="${roueOuverte}" aria-label="${label}" title="${label}">${c.html}</button>`;
   // (en selle, avec la sacoche : ses pommes, au-dessus du rond ; js/ui/galop.js)
   return rangeeGalopHtml() + `<div class="roue" role="group" aria-label="Roue des outils"><div class="roue-cases"${roueOuverte ? '' : ' inert'}>${cases}</div>${hub}</div>`;
@@ -329,13 +326,9 @@ registerActions({
   'cheval-toggle': () => {
     useCheval();
   },
-  // Le rond de la roue des outils : deux appuis rapides l'ouvrent ; ouverte, un appui la referme.
+  // Le rond de la roue des outils : un appui l'ouvre ; ouverte, un appui la referme.
   'roue-centre': () => {
-    const t = Date.now();
-    if (roueOuverte) { roueOuverte = false; dernierAppui = 0; refresh(); return; }
-    if (t - dernierAppui > DOUBLE_APPUI_MS) { dernierAppui = t; return; }
-    dernierAppui = 0;
-    roueOuverte = true;
+    roueOuverte = !roueOuverte;
     refresh();
   },
   // La case de ce qu'on a déjà en main : la roue se referme, rien ne change.

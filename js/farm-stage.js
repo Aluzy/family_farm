@@ -49,6 +49,8 @@
   const K = global.CarteKit;
   const F = global.FermeCarte;
   const { T, MAP, TREE_FRAME, TREE_BODY, SPRINKLER, ROBOT, TALL_GRASS, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, TANK, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, MAX_SPEED, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_HOLD_MS, LONG_PRESS_MS, GROUND_CHECK_MS } = F.C;
+  // Un appui sur une culture qui a soif, sans la cruche en main (la roue des outils) : la bulle.
+  const SANS_CRUCHE = 'Prends la cruche dans la roue des outils pour arroser.';
   const { clamp, pixelRatio, reducedMotion, v } = F;
 
   let game = null;          // le jeu Phaser de toutes les cartes (js/carte/jeu.js)
@@ -386,7 +388,7 @@
           fort: this.chargeStart(wp.x, wp.y),
           // FLU-12 : houe en main, un glissement parti d'une case verte laboure les cases traversées
           labour: null,
-          // sans outil en main, un glissement parti d'une culture à arroser arrose les cultures traversées
+          // la cruche prise, un glissement parti d'une culture à arroser arrose les cultures traversées
           arrose: null,
           // sans outil en main, un glissement parti d'une terre vide sème les terres vides traversées
           seme: null,
@@ -837,7 +839,7 @@
         this.labourMarks = L.marks;
       }
 
-      // Arroser en glissant : sans outil en main, un glissement qui part d'une culture à arroser
+      // Arroser en glissant : la cruche prise (la roue des outils), un glissement qui part d'une culture à arroser
       // (modèle.arrosables) marque, dans l'ordre, les cultures à arroser qu'il traverse (un reflet
       // d'eau sur chacune) ; au relâchement, elles partent toutes ensemble (water-many,
       // js/ui/cruche.js : arrosées une à une, la cruche remplie au puits quand elle est vide).
@@ -1354,7 +1356,8 @@
         if (bulle) { this.showCaseTip(bulle, Math.floor(wx / T) * T + T / 2, Math.floor(wy / T) * T); return; }
         if (!p.culture) this.ctx.bridge.act('plant-open', { id: p.id });
         else if (p.mature) { if (!this.recolterParcelle(p)) this.ctx.bridge.act('harvest', { id: p.id }); }   // (la file des gestes, semis.js)
-        else this.ctx.bridge.act('water', { id: p.id });
+        else if (this.ctx.lastModel && this.ctx.lastModel.cruche) this.ctx.bridge.act('water', { id: p.id });
+        else this.showCaseTip(SANS_CRUCHE, Math.floor(wx / T) * T + T / 2, Math.floor(wy / T) * T);   // (on n'arrose que la cruche prise)
       }
 
       // Version 1.19 : le personnage va ramasser au Poulailler ou à l'Étable. Rien à y prendre :
