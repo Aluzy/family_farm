@@ -50,7 +50,7 @@
   const F = global.FermeCarte;
   const { T, MAP, TREE_FRAME, TREE_BODY, SPRINKLER, ROBOT, TALL_GRASS, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, TANK, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, MAX_SPEED, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_HOLD_MS, LONG_PRESS_MS, GROUND_CHECK_MS } = F.C;
   // Un appui sur une culture qui a soif, sans la cruche en main (la roue des outils) : la bulle.
-  const SANS_CRUCHE = 'Prends la cruche dans la roue des outils pour arroser.';
+  const SANS_CRUCHE = 'Prends l\'arrosoir dans la roue des outils pour arroser.';
   const { clamp, pixelRatio, reducedMotion, v } = F;
 
   let game = null;          // le jeu Phaser de toutes les cartes (js/carte/jeu.js)

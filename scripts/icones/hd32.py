@@ -3540,6 +3540,159 @@ DESSINS.update({
 })
 
 
+# ---------- lot 6, d'après des images de référence : le lingot, la lanterne, le tablier, l'arrosoir ----------
+
+P_LAITON = hx('#2a1a10', '#5a3a10', '#8a5a14', '#c48a1e', '#e8b440', '#ffe08a')
+P_BORDEAUX = hx('#2e0c1e', '#4f142e', '#792036', '#a8344a', '#c84a5e', '#e07080')
+P_ARROSOIR = hx('#0c2418', '#164a26', '#1f6e3a', '#2e9a4e', '#5cc06a', '#a8e0a0')
+
+
+def lingot(pal):
+    """Un lingot vu en perspective, comme une brique : couché en diagonale, le grand dessus (son biseau clair en
+    haut, sombre en bas), la longue face avant gauche, le bout à droite dans l'ombre ; un poinçon en creux."""
+    def ecran(X, Y, Z):   # (X : la largeur, vers la droite et le bas ; Y : la longueur, vers la gauche et le bas)
+        return (17.5 + (X - Y) * 0.92, 9 + (X + Y) * 0.5 - Z)
+
+    def d():
+        t = Toile()
+        L, l, h = 15, 7, 5.5
+        dessus = [ecran(0, 0, h), ecran(l, 0, h), ecran(l, L, h), ecran(0, L, h)]
+        gauche = [ecran(0, L, h), ecran(l, L, h), ecran(l, L, 0), ecran(0, L, 0)]   # (la face Y = L)
+        droite = [ecran(l, 0, h), ecran(l, L, h), ecran(l, L, 0), ecran(l, 0, 0)]   # (la face X = l)
+        for k, (poly, n) in enumerate(((gauche, (-0.45, 0.45)), (droite, (0.75, 0.35)), (dessus, (-0.15, -0.9)))):
+            t.peindre(lambda x, y, poly=poly, n=n: n if dans_poly(x, y, poly) else None, pal, base=0.05, pente=1.0,
+                      taches=0.07, graine=290 + k, lisere=False)
+        (ax, ay), (bx, by) = dessus[3], dessus[0]   # (le biseau : l'arête haute claire)
+        for i in range(24):
+            f = i / 23
+            t.point(ax + (bx - ax) * f + 0.6, ay + (by - ay) * f + 0.4, pal, 1.0)
+        (ax, ay), (bx, by) = dessus[0], dessus[1]
+        for i in range(10):
+            f = i / 9
+            t.point(ax + (bx - ax) * f, ay + (by - ay) * f + 0.6, pal, 0.95)
+        for X, Y in ((1.2, 1.5), (5.8, 1.5), (1.2, 13.5), (5.8, 13.5)):   # (les quatre coins piqués)
+            x, y = ecran(X, Y, h)
+            t.point(x, y, pal, 0.35)
+        for k in range(-3, 4):   # (le poinçon, en creux, au milieu du dessus)
+            x, y = ecran(3.5, 7.5 + k, h)
+            t.point(x - 1, y, pal, 0.4)
+            t.point(x + 1, y + 1, pal, 0.85)
+        return t.contour()
+    return d
+
+
+def lanterne_tempete():
+    """Une lanterne de laiton : l'anneau, le toit bombé, la corniche, la cage de verre où luit la flamme entre
+    quatre montants, le pied à moulures."""
+    t = Toile()
+    for k in range(0, 360, 10):   # (l'anneau)
+        a = math.radians(k)
+        t.point(16 + 2.4 * math.cos(a), 3 + 2 * math.sin(a), P_LAITON, 0.75 if k > 180 else 0.35)
+
+    def corps(x, y):
+        dx = abs(x - 16)
+        if 5 <= y <= 10.5:
+            w = 2.2 + (y - 5) * 1.25
+        elif 10.5 < y <= 12.5:
+            w = 9.6
+        elif 12.5 < y <= 23:
+            w = 7.8
+        elif 23 < y <= 25:
+            w = 9.6
+        elif 25 < y <= 27.5:
+            w = 6.5
+        elif 27.5 < y <= 30.5:
+            w = 9
+        else:
+            return None
+        return ((x - 16) / w * 0.9, 0.0 if 12.5 < y <= 23 else -0.2) if dx <= w else None
+    t.peindre(corps, P_LAITON, base=0.1, pente=0.95, taches=0.12, graine=330)
+    t.peindre(lambda x, y: boule(16, 17.8, 7, 6)(x, y) if 13 <= y <= 22.5 and abs(x - 16) <= 6.8 else None,
+              P_FLAMME, base=0.15, pente=0.6, taches=0.08, graine=331)   # (le verre éclairé)
+    t.peindre(goutte(16, 19.5, 2.2, 5.5), P_FLAMME, base=0.8, pente=0.2, graine=332, lisere=False)   # (la flamme)
+    for x0 in (9, 13.2, 18.8, 23):   # (les montants)
+        for y in range(13, 23):
+            t.point(x0, y, P_LAITON, 0.6 if x0 < 16 else 0.25)
+    for y in (11, 24):   # (les moulures)
+        for x in range(6, 27):
+            if t.plein(x, y):
+                t.point(x, y, P_LAITON, 0.95 if x < 16 else 0.6)
+    t.couleur(11, 15, (255, 255, 255))
+    t.couleur(11, 16, P_FLAMME[3])
+    return t.contour()
+
+
+def tablier():
+    """Un tablier bordeaux, vu un peu de trois quarts : la longue boucle du cou, la bavette droite, la jupe qui
+    s'évase en trapèze, le flanc gauche dans l'ombre, la poche et son étiquette dorée, des rivets aux coins."""
+    t = Toile()
+    for k in range(0, 181, 4):   # (la boucle du cou)
+        a = math.radians(k)
+        t.point(16 + 5 * math.cos(a), 10 - 9 * math.sin(a) ** 0.8, P_BORDEAUX, 0.6 if k < 90 else 0.4)
+
+    def forme(x, y):
+        if not 9 <= y <= 31:
+            return None
+        w = 5.6 if y <= 15 else 5.6 + (y - 15) * 0.38
+        cx = 16.5 - (y - 9) * 0.06
+        if abs(x - cx) > w:
+            return None
+        cote = -0.5 if x < cx - w + 2.2 else 0.0   # (le flanc gauche, qui tourne)
+        return ((x - cx) / w * 0.6 + cote, 0.1)
+    t.peindre(forme, P_BORDEAUX, base=0.12, pente=0.92, taches=0.1, graine=340)
+    for x, y in ((11.6, 10.5), (21, 10.5)):   # (les rivets)
+        t.couleur(x, y, hx('#f0c050')[0])
+    t.peindre(lambda x, y: (0.0, 0.25) if 10.5 <= x <= 23 and 21 <= y <= 25.5 else None, P_BORDEAUX, base=0.3,
+              pente=0.6, taches=0.06, graine=342)   # (la poche)
+    for x in range(11, 23):
+        t.point(x, 21, P_BORDEAUX, 0.1)
+    for x in range(19, 22):   # (l'étiquette dorée)
+        t.couleur(x, 22.5, hx('#f0c050')[0])
+    for y in range(10, 31, 2):   # (la couture du bord)
+        t.point(17 + (y - 9) * 0.0 - (5.6 if y <= 15 else 5.6 + (y - 15) * 0.38) + 1.8, y, P_BORDEAUX, 0.75)
+    return t.contour()
+
+
+def arrosoir():
+    """Un arrosoir vert : la cuve ronde vue de haut à 45° (son ouverture), l'anse de métal par-dessus, la poignée
+    à l'arrière, le long bec qui monte vers la gauche et sa pomme percée."""
+    t = Toile()
+    for k in range(0, 181, 4):   # (l'anse du dessus)
+        a = math.radians(k)
+        for e in (0, 0.9):
+            t.point(19.5 + (5.5 - e) * math.cos(a), 12 - (7 - e) * math.sin(a), P_PLATINE, 0.7 if k > 90 else 0.4)
+    t.peindre(fuseau(14, 23, 4.5, 11, 1.7, 1.2), P_PLATINE, base=0.2, pente=0.8, graine=350)   # (le bec)
+    for k in range(-90, 91, 6):   # (la poignée de l'arrière)
+        a = math.radians(k)
+        for e in (0, 0.9):
+            t.point(27 + (3.6 - e) * math.cos(a), 19 + (5 - e) * math.sin(a), P_ARROSOIR, 0.55 - 0.2 * e)
+
+    def cuve(x, y):
+        w = 7.6
+        if abs(x - 19.5) > w or y < 12 or y > 26.5 + 2.4 * math.sqrt(max(0.0, 1 - ((x - 19.5) / w) ** 2)):
+            return None
+        return ((x - 19.5) / w * 0.9, 0.15)
+    t.peindre(cuve, P_ARROSOIR, base=0.1, pente=0.95, taches=0.12, graine=351)
+    for y0 in (14.5, 24.5):   # (les rebords roulés, en courbe)
+        for x in range(12, 28):
+            y = y0 + 2.4 * math.sqrt(max(0.0, 1 - ((x - 19.5) / 7.6) ** 2))
+            if t.plein(x, y):
+                t.point(x, y, P_ARROSOIR, 0.9 if x < 19.5 else 0.45)
+    t.peindre(plat(19.5, 12, 7.6, 2.6, 0.5), P_ARROSOIR, base=0.55, pente=0.4, graine=352)   # (le bord)
+    t.peindre(plat(19.5, 12.2, 5.8, 1.7, 0.2), P_ARROSOIR, base=0.0, pente=0.2, graine=353)   # (l'ouverture)
+    t.peindre(boule(4, 10, 2.6, 3.0), P_PLATINE, base=0.25, pente=0.8, graine=354)   # (la pomme)
+    for x, y in ((3, 9), (4, 11), (5, 9)):
+        t.point(x, y, P_PLATINE, 0.1)
+    amas(t, ((14, 16), (14, 17), (14, 18), (14, 19)), P_ARROSOIR[5])   # (le reflet)
+    return t.contour()
+
+
+DESSINS.update({
+    'lingot_fer': lingot(P_FER), 'lingot_cuivre': lingot(P_CUIVRE), 'lingot_or': lingot(P_OR),
+    'lingot_platine': lingot(P_PLATINE), 'lanterne_tempete': lanterne_tempete, 'tablier': tablier, 'cruche': arrosoir,
+})
+
+
 def icones_des_objets():
     """L'emoji de chaque objet du jeu, tel que le moteur le donne (data/items.json, data/crops.json…)."""
     code = "import('./js/engine/index.js').then(({ DATA }) => console.log(JSON.stringify(" \

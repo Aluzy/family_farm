@@ -571,7 +571,7 @@ function compagnonCardHtml() {
           <input type="checkbox" id="compagnon-toggle" ${on ? 'checked' : ''}>
           Le laisser aider à la ferme de lui-même
         </label>
-        <span class="muted">De ${C.HEURES[0]} h à ${finAide()} h, quand il n'a pas trop faim, il arrose quelques légumes qui ont soif (il remplit sa cruche au puits), prépare un plat à la cuisinière quand la famille a faim (chacun le mange quand il a faim) et ramasse un peu de bois ou de pierres autour de la ferme. Chaque tâche lui donne faim. Les bêtes, il s'en occupe toujours.</span>
+        <span class="muted">De ${C.HEURES[0]} h à ${finAide()} h, quand il n'a pas trop faim, il arrose quelques légumes qui ont soif (il remplit son arrosoir au puits), prépare un plat à la cuisinière quand la famille a faim (chacun le mange quand il a faim) et ramasse un peu de bois ou de pierres autour de la ferme. Chaque tâche lui donne faim. Les bêtes, il s'en occupe toujours.</span>
         ${on ? `<span class="muted">Aujourd'hui : ${fait || 'rien encore'}.</span>` : ''}
       </div>`;
 }

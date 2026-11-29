@@ -219,7 +219,7 @@ export const RAW_DATA = {
       "SANS_BLE": "Il n'y a plus de blé pour les poules.",
       "DEJA_NOURRIES": "Les poules ont déjà toutes mangé aujourd'hui.",
       "SANS_CUISINIERE": "Il n'y a pas de cuisinière : il faudrait en installer une.",
-      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait la citerne, ou une cruche et un puits.",
+      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait la citerne, ou un arrosoir et un puits.",
       "TARD": "Ma journée de travail est finie. Demain, si tu veux !",
       "FAIM_TEXTE": "J'ai trop faim pour travailler, il faut que je mange d'abord."
     }
@@ -316,7 +316,7 @@ export const RAW_DATA = {
             "id": "eau",
             "icone": "💧",
             "libelle": "Arroser tes semis",
-            "sous": "Le puits, la cruche, puis arroser",
+            "sous": "Le puits, l'arrosoir, puis arroser",
             "taches": [
               { "type": "etat", "quoi": "puits", "guide": "puits" },
               { "type": "etat", "quoi": "cruche", "guide": "puits" },
@@ -669,7 +669,7 @@ export const RAW_DATA = {
       "categorie": "matériau",
       "rachetable": false
     },
-    "cruche": { "nom": "Cruche à eau", "icone": "🏺", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "cruche": { "nom": "Arrosoir", "icone": "🏺", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_bois": { "nom": "Mur en bois", "icone": "🧱‍🟫", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "paroi_vitree": { "nom": "Paroi vitrée", "icone": "🧱‍🪟", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "plancher": { "nom": "Plancher", "icone": "🟫‍🪚", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -5147,7 +5147,7 @@ export const RAW_DATA = {
         "icone": "🏚️",
         "recompense": { "objets": { "bac_carre": 2, "lanterne": 2 } },
         "intro": "« Ne te laisse pas impressionner par la terre », t'écrit ta mère. La ferme du grand-père est à ta famille, mais rien ne fonctionne. Répare la maison, installe le panneau solaire et la pompe, puis le réservoir ; fabrique une houe à l'Atelier, laboure, plante : la première récolte lancera la ferme. Les conserves nourrissent la famille en attendant.",
-        "introSauvage": "« Ne te laisse pas impressionner par la terre », t'écrit ta mère. Celle de ton grand-père est à ta famille, sans maison ni bâtiment : juste un abri de bois, monté pour vous attendre. Ramasse des pierres et du bois, construis l'Atelier, fabrique une houe, laboure, plante et arrose à la cruche, remplie au puits : la première récolte lancera la ferme. Les conserves nourrissent la famille en attendant.",
+        "introSauvage": "« Ne te laisse pas impressionner par la terre », t'écrit ta mère. Celle de ton grand-père est à ta famille, sans maison ni bâtiment : juste un abri de bois, monté pour vous attendre. Ramasse des pierres et du bois, construis l'Atelier, fabrique une houe, laboure, plante et arrose avec l'arrosoir, rempli au puits : la première récolte lancera la ferme. Les conserves nourrissent la famille en attendant.",
         "objectifs": [
           {
             "type": "maison",
@@ -8447,7 +8447,7 @@ export const RAW_DATA = {
               "id": "eau",
               "icone": "💧",
               "libelle": "Arroser tes semis",
-              "sous": "Le puits, la cruche, puis arroser",
+              "sous": "Le puits, l'arrosoir, puis arroser",
               "taches": [
                 { "type": "etat", "quoi": "puits", "guide": "puits" },
                 { "type": "etat", "quoi": "cruche", "guide": "puits" },
@@ -9041,8 +9041,8 @@ export const RAW_DATA = {
         { "id": "houe", "icone": "🛠️", "ligne": "Fabrique la houe à l'Atelier." },
         { "id": "labour", "icone": "🟫", "ligne": "Laboure 3 cases d'herbe." },
         { "id": "semis", "icone": "🌱", "ligne": "Sème une graine." },
-        { "id": "cruche", "icone": "💧", "ligne": "Fabrique le puits et la cruche, pose le puits." },
-        { "id": "arroser", "icone": "💦", "ligne": "Remplis la cruche au puits, arrose." },
+        { "id": "cruche", "icone": "💧", "ligne": "Fabrique le puits et l'arrosoir, pose le puits." },
+        { "id": "arroser", "icone": "💦", "ligne": "Remplis l'arrosoir au puits, arrose." },
         { "id": "recolte", "icone": "🥕", "ligne": "Récolte ta première plante mûre." },
         { "id": "place", "icone": "🪧", "ligne": "Pose le panneau du village : la place, où arrivent les villageois." },
         { "id": "maison", "icone": "🏠", "ligne": "Bâtis une maison libre : un lit, une boîte aux lettres." },

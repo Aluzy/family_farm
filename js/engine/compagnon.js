@@ -295,7 +295,7 @@ export function faireCompagnon(state, lieu) {
   if (sorte === 'puits') {
     const t = Number(ref);
     if (!Number.isInteger(t) || (state.blocs || {})[t] !== 'puits') return fail('Il n\'y a pas de puits ici.');
-    if (!aCruche(state)) return fail('Il faut une cruche.');
+    if (!aCruche(state)) return fail('Il faut un arrosoir.');
     c.ml = crucheCapacite();
     return { ok: true, action: 'puiser', items: {} };
   }
@@ -306,7 +306,7 @@ export function faireCompagnon(state, lieu) {
     const src = sourceEau(state, p), ml = waterCost(state, p) * 1000;
     if (src === 'reservoir') state.eauMl -= ml;
     else if (src === 'cruche') c.ml = eauCompagnon(state) - ml;
-    else return fail(src === 'puits' ? 'Sa cruche est vide : il va au puits.' : 'Pas d\'eau pour arroser.');
+    else return fail(src === 'puits' ? 'Son arrosoir est vide : il va au puits.' : 'Pas d\'eau pour arroser.');
     p.arrose = true;
     p.arroseH = absoluteHours(state);   // elle gagne son stade POUSSE_HEURES heures plus tard
     noteWateredPlots(state);

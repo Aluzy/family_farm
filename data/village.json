@@ -678,7 +678,7 @@
           ] },
         { "titre": "L'eau", "recompense": { "xp": 40, "pieces": 20 },
           "objectifs": [
-            { "id": "eau", "icone": "💧", "libelle": "Arroser tes semis", "sous": "Le puits, la cruche, puis arroser", "taches": [{ "type": "etat", "quoi": "puits", "guide": "puits" }, { "type": "etat", "quoi": "cruche", "guide": "puits" }, { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] },
+            { "id": "eau", "icone": "💧", "libelle": "Arroser tes semis", "sous": "Le puits, l'arrosoir, puis arroser", "taches": [{ "type": "etat", "quoi": "puits", "guide": "puits" }, { "type": "etat", "quoi": "cruche", "guide": "puits" }, { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] },
             { "id": "faux", "icone": "🌾", "libelle": "Faucher l'herbe haute", "sous": "La faux, puis 6 touffes fauchées", "taches": [{ "type": "etat", "quoi": "faux", "guide": "faux" }, { "type": "compte", "quoi": "faucher", "n": 6, "guide": "fibres" }] }
           ] },
         { "titre": "Les outils", "recompense": { "xp": 50, "pieces": 20, "objets": { "planche": 4 } },
@@ -923,8 +923,8 @@
         { "id": "houe", "icone": "🛠️", "ligne": "Fabrique la houe à l'Atelier." },
         { "id": "labour", "icone": "🟫", "ligne": "Laboure 3 cases d'herbe." },
         { "id": "semis", "icone": "🌱", "ligne": "Sème une graine." },
-        { "id": "cruche", "icone": "💧", "ligne": "Fabrique le puits et la cruche, pose le puits." },
-        { "id": "arroser", "icone": "💦", "ligne": "Remplis la cruche au puits, arrose." },
+        { "id": "cruche", "icone": "💧", "ligne": "Fabrique le puits et l'arrosoir, pose le puits." },
+        { "id": "arroser", "icone": "💦", "ligne": "Remplis l'arrosoir au puits, arrose." },
         { "id": "recolte", "icone": "🥕", "ligne": "Récolte ta première plante mûre." },
         { "id": "place", "icone": "🪧", "ligne": "Pose le panneau du village : la place, où arrivent les villageois." },
         { "id": "maison", "icone": "🏠", "ligne": "Bâtis une maison libre : un lit, une boîte aux lettres." },

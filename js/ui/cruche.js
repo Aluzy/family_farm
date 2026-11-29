@@ -38,12 +38,12 @@ export function crucheContenu() {
   if (!j) return null;
   const pct = Math.round(j.part * 100);
   const litres = formatNumber(j.litres);
-  const etat = j.vide ? 'vide' : j.pleine ? 'pleine' : `${litres} L sur ${DATA.CRUCHE.LITRES}`;
+  const etat = j.vide ? 'vide' : j.pleine ? 'plein' : `${litres} L sur ${DATA.CRUCHE.LITRES}`;
   return {
     vide: j.vide,
     label: `Cruche ${etat}`,
     html: `<span class="cruche-icone" aria-hidden="true">${DATA.OBJETS.cruche.icone}</span>`
-      + `<span class="cruche-jauge" role="meter" aria-label="Eau de la cruche" aria-valuemin="0" aria-valuemax="${DATA.CRUCHE.LITRES}" aria-valuenow="${j.litres}" aria-valuetext="${litres} L"><span style="height:${pct}%"></span></span>`
+      + `<span class="cruche-jauge" role="meter" aria-label="Eau de l'arrosoir" aria-valuemin="0" aria-valuemax="${DATA.CRUCHE.LITRES}" aria-valuenow="${j.litres}" aria-valuetext="${litres} L"><span style="height:${pct}%"></span></span>`
       + `<span class="cruche-litres num" aria-hidden="true">${litres}</span>`,
   };
 }
@@ -70,7 +70,7 @@ function arroserCases(cases) {
     const r = executer('potager.arroser', { parcelle: p.id });
     if (r.ok) { n += 1; continue; }
     // (la cruche est vide : la suite attend qu'elle soit remplie)
-    if (aCruche(state) && /cruche est vide/.test(r.error)) { vide = true; arrosageReste = cases.slice(i); break; }
+    if (aCruche(state) && /arrosoir est vide/.test(r.error)) { vide = true; arrosageReste = cases.slice(i); break; }
     raison = raison || r.error;
     if (r.error === TIRED) break;
   }
@@ -79,7 +79,7 @@ function arroserCases(cases) {
   if (n) persistState();
   refresh();
   // (l'arrosage réussi ne se dit pas : seuls les refus s'affichent)
-  if (vide) notify(`${DATA.OBJETS.cruche.icone} La cruche est vide : au puits d'abord, puis on arrose.`);
+  if (vide) notify(`${DATA.OBJETS.cruche.icone} L'arrosoir est vide : au puits d'abord, puis on arrose.`);
   else if (raison) notify(raison, { son: 'erreur' });
   if (vide) allerAuPuits(true);
 }
@@ -93,9 +93,9 @@ export function allerAuPuits(apres = false) {
   const S = window.FarmStage;
   const go = S && S.allerAuPuits ? S.allerAuPuits(apres) : { ok: false, raison: 'sans' };
   if (go.ok) { setCrucheMode(true); refresh(); return; }   // (la cruche au centre de la roue des outils)
-  if (go.raison === 'loin') notify(`${DATA.OBJETS.cruche.icone} Le puits est trop loin d'ici : rapproche-toi de la ferme pour remplir la cruche.`);
+  if (go.raison === 'loin') notify(`${DATA.OBJETS.cruche.icone} Le puits est trop loin d'ici : rapproche-toi de la ferme pour remplir l'arrosoir.`);
   else if (go.raison === 'ferme') notify(`${DATA.OBJETS.cruche.icone} Impossible d'aller au puits : aucun chemin n'y mène (une porte manque, ou le puits est enfermé).`);
-  else notify(`${DATA.OBJETS.cruche.icone} Pour remplir la cruche, va au puits de la ferme : touche-le.`);
+  else notify(`${DATA.OBJETS.cruche.icone} Pour remplir l'arrosoir, va au puits de la ferme : touche-le.`);
 }
 
 // La carte (js/carte/ferme/puits.js) : le personnage a puisé au puits de la case `casePuits`
