@@ -122,16 +122,26 @@
         return;
       }
       if (r) return;
+      this.reflets.set(cle, { copies: this.copiesReflet(m.images), images: m.images, lache: m.lache, decale: (this.reflets.size * 0.17) % 1 });
+      this.stepFile(0);
+    },
+    copiesReflet(images) {
       const P = global.Phaser;
       const copies = [];
-      for (const src of (m.images && m.images()) || []) {
+      for (const src of (images && images()) || []) {
         if (!src || !src.active || !src.texture) continue;
         const img = this.add.image(src.x, src.y, src.texture.key, src.frame.name)
           .setTintMode(P.TintModes.FILL).setBlendMode(P.BlendModes.ADD);
         copies.push({ src, img });
       }
-      this.reflets.set(cle, { copies, lache: m.lache, decale: (this.reflets.size * 0.17) % 1 });
-      this.stepFile(0);
+      return copies;
+    },
+    // Une image de la cible a été refaite (l'île redessine un bloc après une prise) : le reflet passe sur la nouvelle.
+    refaireReflet(r) {
+      const neuves = (r.images && r.images()) || [];
+      if (!neuves.some((src) => src && src.active && !r.copies.some((c) => c.src === src))) return;
+      for (const c of r.copies) c.img.destroy();
+      r.copies = this.copiesReflet(r.images);
     },
 
     // Le pas de la file (chaque image) : les reflets suivent leur image (elle tremble, change
@@ -142,6 +152,7 @@
       this.verifieFile(dt);
       const now = this.time.now, calme = reducedMotion();
       for (const [, r] of this.reflets) {
+        if (r.copies.some((c) => !c.src.active)) this.refaireReflet(r);
         const u = calme ? r.decale : now / REFLET.tour + r.decale;
         const a = calme ? REFLET.calme : REFLET.alpha[0] + (REFLET.alpha[1] - REFLET.alpha[0]) * (0.5 + 0.5 * Math.sin((now / REFLET.ondule + r.decale) * Math.PI * 2));
         for (const c of r.copies) {

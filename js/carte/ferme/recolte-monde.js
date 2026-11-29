@@ -212,11 +212,13 @@
 
     // La hache (la file des gestes, file.js : la pièce scintille, le coup compte à l'arrivée).
     mondeCouper(h, fort) {
-      const o = h.o, foot = { x: h.x, y: h.y };
+      let o = h.o;
+      const foot = { x: h.x, y: h.y };
       const arbre = o.genre === 'arbre' || o.nom === 'sapin_neige';
       const dx = arbre ? 11 : Math.max(9, Math.round(o.w / 2) + 2);
       let M2 = null;
       const faire = () => {
+        o = this.mondeVif(o);
         const p = this.strikeSide(foot, dx), dir = p.x > foot.x ? -1 : 1;
         const ou = this.piecePoints(foot, p, arbre ? dir : null);
         this.mondeOccupe.add(o.id);
@@ -246,13 +248,19 @@
         this.mondeTremble(o);
       };
       this.geste({
-        cle: 'monde:' + o.id, immediat: !!fort, action: 'couper', images: () => [o.img],
-        valide: () => this.mondeDebout(o), faire, coup: hit,
+        cle: 'monde:' + o.id, immediat: !!fort, action: 'couper', images: () => [(o = this.mondeVif(o)).img],
+        valide: () => this.mondeDebout((o = this.mondeVif(o))), faire, coup: hit,
         lance: (opts) => this.fermier.chop(foot, hit, dx, opts),
       });
     },
 
     // La pièce `o` du grand monde est-elle encore là, à prendre (pas abattue, brisée ou prise) ?
+    // La pièce `o` telle qu'elle est maintenant : l'île refait les objets d'un bloc quand elle le redessine (après une
+    // prise voisine) ; un geste en file la retrouve par son identifiant.
+    mondeVif(o) {
+      return (o && this.mondeObjets && this.mondeObjets.get(o.id)) || o;
+    },
+
     mondeDebout(o) {
       return !!(o.img && o.img.active && o.img.visible) && !o.tombe && !o.brise && !o.anim && (!this.mondeObjets || this.mondeObjets.get(o.id) === o);
     },
@@ -335,10 +343,12 @@
     /* ---------- la pioche ---------- */
 
     mondeCasser(h, fort) {
-      const o = h.o, foot = { x: h.x, y: h.y }, half = Math.round(o.w / 2);
+      let o = h.o;
+      const foot = { x: h.x, y: h.y }, half = Math.round(o.w / 2);
       const box = { x0: o.x + 1, x1: o.x + o.w - 1, y0: o.y + 1, y1: o.fy };
       let M2 = null;
       const faire = () => {
+        o = this.mondeVif(o);
         const ou = this.piecePoints(foot, this.strikeSide(foot, Math.max(8, half + 5)), null);
         this.mondeOccupe.add(o.id);
         const got = this.holdPieces(() => this.mondeDemande(h, { ou, fort: !!fort }));
@@ -369,8 +379,8 @@
         this.spawnShards({ box }, ROCKS.shards, false, p ? p.x : null);
       };
       this.geste({
-        cle: 'monde:' + o.id, immediat: !!fort, action: 'piocher', images: () => [o.img],
-        valide: () => this.mondeDebout(o), faire, coup: hit,
+        cle: 'monde:' + o.id, immediat: !!fort, action: 'piocher', images: () => [(o = this.mondeVif(o)).img],
+        valide: () => this.mondeDebout((o = this.mondeVif(o))), faire, coup: hit,
         lance: (opts) => this.fermier.mine(foot, half, hit, opts),
       });
     },
@@ -445,7 +455,8 @@
     },
 
     mondeFaucher(h) {
-      const foot = { x: h.x, y: h.y }, o = h.o;
+      const foot = { x: h.x, y: h.y };
+      let o = h.o;
       const ou = { carte: 'ferme', coup: [{ x: h.x + 3, y: h.y + 1 }], fin: [] };
       let M2 = null, img = null, fait = false, attente = null;
       const fin = () => {
@@ -456,6 +467,7 @@
         if (o) { o.anim = false; o.img.setScale(1).setAlpha(1); this.mondeMontre(o, false); } else if (img) img.destroy();
       };
       const faire = () => {
+        o = this.mondeVif(o);
         this.mondeOccupe.add(h.id);
         const got = this.holdPieces(() => this.mondeDemande(h, { ou }));
         if (!got) { this.mondeOccupe.delete(h.id); return false; }
@@ -480,9 +492,9 @@
       this.geste({
         cle: 'monde:' + h.id, seul: true, action: 'faucher',
         // (la petite pièce est peinte dans le sol : une image passagère porte son reflet)
-        images: () => (o ? [o.img] : [attente || (attente = this.mondeImagePetite(h))]),
+        images: () => (o ? [(o = this.mondeVif(o)).img] : [attente || (attente = this.mondeImagePetite(h))]),
         lache: () => { if (attente) { attente.destroy(); attente = null; } },
-        valide: () => !this.mondeOccupe.has(h.id) && (!o || this.mondeDebout(o)), faire, coup: hit,
+        valide: () => !this.mondeOccupe.has(h.id) && (!o || this.mondeDebout((o = this.mondeVif(o)))), faire, coup: hit,
         lance: (opts) => this.fermier.scythe(foot, hit, opts),
       });
     },
@@ -500,8 +512,9 @@
     // sans ses mûres), la bulle « +2 » au-dessus de lui.
     mondePrendre(h) {
       if (this.mondeOccupe.has(h.id)) return;
-      const o = h.o;
+      let o = h.o;
       const prendre = () => {
+        o = this.mondeVif(o);
         const got = this.mondeDemande(h, {});
         if (!got) { this.mondeOccupe.delete(h.id); return; }
         // (une culture de l'île qui revient à un stade, regle.reste : elle reste là, l'île la redessine à son stade)
@@ -532,9 +545,9 @@
       let attente = null;
       this.geste({
         cle: 'monde:' + h.id, seul: true,
-        images: () => (o ? [o.img] : [attente || (attente = this.mondeImagePetite(h))]),
+        images: () => (o ? [(o = this.mondeVif(o)).img] : [attente || (attente = this.mondeImagePetite(h))]),
         lache: () => { if (attente) { attente.destroy(); attente = null; } },
-        valide: () => !this.mondeOccupe.has(h.id) && (!o || this.mondeDebout(o)),
+        valide: () => !this.mondeOccupe.has(h.id) && (!o || this.mondeDebout((o = this.mondeVif(o)))),
         faire: () => { this.mondeOccupe.add(h.id); }, coup: prendre,
         lance: (opts) => this.fermier.gather({ x: h.x, y: h.y }, prendre, opts),
       });
