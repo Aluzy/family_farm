@@ -30,7 +30,7 @@ const humeurDe = (l) => HUMEUR[l.humeur] || HUMEUR.content;
 const humeurTexte = (l) => humeurDe(l)[l.genre === 'm' ? 1 : 2];
 const icone = (o) => (o === 'pieces' ? '💰' : DATA.OBJETS[o] ? DATA.OBJETS[o].icone : '');
 const nom = (o) => (o === 'pieces' ? 'pièces' : DATA.OBJETS[o] ? DATA.OBJETS[o].nom.toLowerCase() : o);
-const pieces = (n) => `${formatNumber(n)} 🪙`;
+const pieces = (n) => `${formatNumber(n)} 💰`;
 const portrait = (l) => `<span class="tableau-portrait" aria-hidden="true">${persoHtml(l.perso, false, '', '', l.apparence ? plancheAvecChargement(l.apparence, false) : null)}</span>`;
 // (une liste d'objets courte : « 12 🌾 5 🍓 » ; `max` au plus, puis « … »)
 const objetsCourt = (l, max = 4) => l.slice(0, max).map((x) => `${formatNumber(x.n)} ${icone(x.objet)}`).join(' ') + (l.length > max ? ' …' : '');
@@ -203,7 +203,7 @@ export function ouvrirDetail(id) {
     <dl class="tableau-resume">
       <dt>Coût</dt><dd>${pieces(l.cout)} <span class="muted">(repas ${formatNumber(l.repas)}${l.matieres ? `, pris au coffre ${formatNumber(l.matieres)}` : ''}${l.electricite ? `, le courant ${formatNumber(l.electricite)}` : ''}${l.part ? `, sa part ${formatNumber(l.part)}` : ''})</span></dd>
       <dt>Produit</dt><dd>${pieces(l.valeur)}${l.produit.length ? ` <span class="muted">(${objetsCourt(l.produit, 8)})</span>` : ''}</dd>
-      <dt>Solde</dt><dd>${formatSigned(l.solde)} 🪙</dd>
+      <dt>Solde</dt><dd>${formatSigned(l.solde)} 💰</dd>
       <dt>Rendement</dt><dd>${rend}</dd>
     </dl>
     ${manque}

@@ -163,7 +163,7 @@ function itemBodyHtml(o) {
   const aPlanter = o.lieu === 'sac' && stageUsable() && sorteAPlanter(o.item);
   if (it.categorie === 'graine' && !sorteAPlanter(o.item)) lines.push('🌱 Se sème dans la Zone de culture.');
   const massif = aPlanter && DATA.ATELIER.BLOCS[aPlanter].massif;
-  if (aPlanter) lines.push(massif ? `🌼 Se sème dehors, sur une case d'herbe libre : en fleurs dans ${DATA.MASSIFS.NUITS} nuits, à cueillir à la main ; elles refleurissent ensuite. Aussi dans un bac à fleurs.` : '🌳 Se plante dehors, sur une case d\'herbe libre, loin des autres arbres.');
+  if (aPlanter) lines.push(massif ? `🌻 Se sème dehors, sur une case d'herbe libre : en fleurs dans ${DATA.MASSIFS.NUITS} nuits, à cueillir à la main ; elles refleurissent ensuite. Aussi dans un bac à fleurs.` : '🌳 Se plante dehors, sur une case d\'herbe libre, loin des autres arbres.');
   // fiche 11 : une pièce d'équipement, un sac à provisions
   if (estEquipement(o.item)) lines.push(`🧰 ${effetTexte(o.item)} ${sacDef(o.item) ? 'Il se porte dans la quatrième case de ta fiche (Famille).' : 'Elle se porte : Famille, la fiche d\'un membre, une case vide.'}`);
   let actions = '';

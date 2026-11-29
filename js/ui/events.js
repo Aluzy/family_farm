@@ -102,7 +102,7 @@ if (typeof history !== 'undefined' && history.pushState) {
       return;
     }
     quitter = now;
-    notify('↩️ Appuie encore sur Retour pour revenir à l\'accueil (la partie est sauvegardée).');
+    notify('↶ Appuie encore sur Retour pour revenir à l\'accueil (la partie est sauvegardée).');
   });
 }
 

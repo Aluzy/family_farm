@@ -46,7 +46,7 @@
       },
       "forestier": {
         "nom": "forestier",
-        "icone": "🌲",
+        "icone": "🌳",
         "adj": "forestier",
         "blocs": [
           "mur_bois",

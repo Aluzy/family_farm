@@ -150,7 +150,7 @@ function porterHtml() {
   const liste = charges.length
     ? `<ul class="item-lines">${charges.map((k) => `<li>${DATA.OBJETS[k].icone} ${DATA.OBJETS[k].nom} × ${formatQty(c[k])} <span class="muted">(${c[k] * volumeDe(k)} vol.)</span></li>`).join('')}</ul>`
     : '<p class="muted">Rien de chargé.</p>';
-  const actions = `<div class="row">${ferme ? '<button type="button" class="btn primary small" data-action="portage-recoltes">🥕 Charger les récoltes</button>' : ''}${ferme && charges.length ? '<button type="button" class="btn small" data-action="portage-reprendre">↩️ Tout reprendre</button>' : ''}</div>`;
+  const actions = `<div class="row">${ferme ? '<button type="button" class="btn primary small" data-action="portage-recoltes">🥕 Charger les récoltes</button>' : ''}${ferme && charges.length ? '<button type="button" class="btn small" data-action="portage-reprendre">↶ Tout reprendre</button>' : ''}</div>`;
   const aide = ferme ? 'Sur la ferme : choisis comment tu pars et charge ce que tu vendras au port. Ce qui ne tient pas reste ici.' : 'On charge sur la ferme. Sous la halle du port, décharge tout (l\'onglet Vendre) : tout se vend.';
   return `<p class="muted">${aide}</p><div class="row portage-vehicules">${boutons}</div>
     <div class="portage-place" role="meter" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${vol}" aria-label="Place"><span style="width:${pct}%"></span></div>
@@ -163,7 +163,7 @@ function vendreHtml(p) {
   // (l'île : tout ce qu'on a et qui se vend, directement ; un appui ouvre sa fiche : ×1, ×5, tout)
   if (estPartieIle(state)) return slotsHtml(vendablesPort(state).map((k) => venteSlot(k, p.ici)), 'Rien à vendre : récolte, cueille, fabrique, puis reviens.');
   const v = vendablesPort(state), gain = v.reduce((t, k) => t + charge(k) * prixIle(k), 0);
-  const bouton = p.ici && v.length ? `<div class="row"><button type="button" class="btn primary" data-action="port-decharger">⬇️ Tout décharger sous la halle (+${formatCoins(gain)} 💰)</button></div>` : '';
+  const bouton = p.ici && v.length ? `<div class="row"><button type="button" class="btn primary" data-action="port-decharger">↓ Tout décharger sous la halle (+${formatCoins(gain)} 💰)</button></div>` : '';
   // (fiche I1c : des matériaux du chantier du port portés : les y apporter avant de tout vendre)
   const nx = prochainNiveau(state), chantier = nx && Object.keys(nx.manque).some((k) => charge(k) > 0)
     ? `<p class="muted">🧱 Tu portes des matériaux du chantier du port : apporte-les d'abord (l'onglet Le port), sinon ils se vendent avec le reste.</p>` : '';
@@ -305,7 +305,7 @@ function charretteHtml() {
     if (!nx) return `<li><strong>${titre}</strong> : ${actuel}, au plus haut.</li>`;
     const ok = !nx.refus, quoi = b === 'capacite' ? `${nx.valeur} volumes` : `× ${fois(nx.valeur)}`;
     return `<li><strong>${titre}</strong> : ${actuel} (palier ${e[b]} sur ${(b === 'capacite' ? C.CAPACITES : C.VITESSES).length}). Ensuite : ${quoi}, ${nx.nom}.
-      <div class="row"><button type="button" class="btn small${ok ? ' primary' : ''}" data-action="charrette-palier" data-branche="${b}"${ok ? '' : ' disabled'}>⬆️ Améliorer (−${formatCoins(nx.prix)} 💰)</button></div>${nx.refus && nx.refus !== 'Pas assez de pièces.' ? `<p class="muted">${nx.refus}</p>` : ''}</li>`;
+      <div class="row"><button type="button" class="btn small${ok ? ' primary' : ''}" data-action="charrette-palier" data-branche="${b}"${ok ? '' : ' disabled'}>↑ Améliorer (−${formatCoins(nx.prix)} 💰)</button></div>${nx.refus && nx.refus !== 'Pas assez de pièces.' ? `<p class="muted">${nx.refus}</p>` : ''}</li>`;
   };
   const ch = e.cheval ? `<p>🐴 Le cheval de trait ${e.cheval.arrive ? `est à l'Écurie${e.cheval.nourri ? '' : ' (il n\'a pas eu sa paille cette nuit)'}` : `arrive par le bac du ${formatDay(e.cheval.jour)}`}.</p>` : '';
   const r = e.route;
@@ -521,7 +521,7 @@ registerActions({
   },
   'port-decharger': () => {
     const r = applyResult(executer('port.decharger', { case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(`⬇️ Déchargé sous la halle : tout est vendu (+${formatCoins(r.gain)} 💰).`, { kind: 'info' });
+    if (r.ok) notify(`↓ Déchargé sous la halle : tout est vendu (+${formatCoins(r.gain)} 💰).`, { kind: 'info' });
   },
   'portage-vehicule': (target) => {
     const r = applyResult(executer('portage.vehicule', { vehicule: target.dataset.vehicule, case: Math.max(0, ouPerso()) }));
@@ -545,7 +545,7 @@ registerActions({
   },
   'portage-reprendre': () => {
     const r = applyResult(executer('portage.reprendre', { case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(`↩️ Repris à la ferme : ${formatQty(r.n)}.`, { kind: 'info' });
+    if (r.ok) notify(`↶ Repris à la ferme : ${formatQty(r.n)}.`, { kind: 'info' });
   },
   'port-honorer': (target) => {
     const r = applyResult(executer('port.honorer', { commande: target.dataset.commande, case: Math.max(0, ouPerso()) }));

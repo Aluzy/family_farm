@@ -122,7 +122,7 @@ export function openOptionsModal() {
           <div class="row">
             <button class="btn" type="button" data-action="do-export">Générer</button>
             <button class="btn" type="button" data-action="copy-export">Copier</button>
-            <button class="btn" type="button" data-action="download-export">⬇️ Télécharger (.json)</button>
+            <button class="btn" type="button" data-action="download-export">↓ Télécharger (.json)</button>
           </div>
           <p class="muted">Le fichier .json se joint tel quel à un message, et se réimporte ci-dessous.</p>
         </div>
@@ -130,7 +130,7 @@ export function openOptionsModal() {
           <strong>La partie d'avant l'île</strong>
           <p class="muted">Ta partie telle qu'elle était avant de passer sur l'île, gardée sur cet appareil, au cas où.</p>
           <div class="row">
-            <button class="btn" type="button" data-action="download-avant-ile">⬇️ Télécharger la partie d'avant (.json)</button>
+            <button class="btn" type="button" data-action="download-avant-ile">↓ Télécharger la partie d'avant (.json)</button>
           </div>
         </div>` : ''}
         <div class="stack">
@@ -138,7 +138,7 @@ export function openOptionsModal() {
           <textarea id="import-area" rows="4" placeholder="Coller le texte exporté ici"></textarea>
           <div class="row">
             <button class="btn" type="button" data-action="do-import">Importer</button>
-            <button class="btn" type="button" data-action="import-file">📂 Depuis un fichier</button>
+            <button class="btn" type="button" data-action="import-file">🗃️ Depuis un fichier</button>
             <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
           </div>
         </div>

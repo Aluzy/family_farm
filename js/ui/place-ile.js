@@ -29,7 +29,7 @@ export function renderPlaceIle() {
         : "⚓ Le port attend le village : un villageois qui vit sur l'île.";
   const bourse = bourseVillage(state);
   const bouton = p
-    ? `<div class="row"><button class="btn primary" type="button" data-action="place-monter"${bourse < p.prix ? ' disabled' : ''}>⬆️ Niveau ${p.niveau} : ${p.prix} pièces du village (${p.villageois} villageois)</button></div>`
+    ? `<div class="row"><button class="btn primary" type="button" data-action="place-monter"${bourse < p.prix ? ' disabled' : ''}>↑ Niveau ${p.niveau} : ${p.prix} pièces du village (${p.villageois} villageois)</button></div>`
     : '<p class="muted">La place est à son plus haut niveau.</p>';
   // (la bourse du village : la taxe sur les revenus de chacun, prise la nuit, et les dons ; docs/economie.md)
   const dons = DATA.ILE.ECONOMIE.DONS.map(

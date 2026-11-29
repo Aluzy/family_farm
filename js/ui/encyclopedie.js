@@ -89,7 +89,7 @@ function categorieHtml(id) {
     <h2 class="book-title">${escapeHtml(c.nom)}</h2>
     <p class="book-sub num">${n} / ${c.entrees.length} découvertes</p>
     <ul class="encyclo-liste">${items}</ul>
-    <p class="encyclo-retour"><button type="button" class="encyclo-lien-texte" data-action="book-goto" data-page="0">↩ Sommaire</button></p>`;
+    <p class="encyclo-retour"><button type="button" class="encyclo-lien-texte" data-action="book-goto" data-page="0">↶ Sommaire</button></p>`;
 }
 
 function entreeHtml(id) {

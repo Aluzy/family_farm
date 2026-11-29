@@ -378,7 +378,7 @@ function reveilDuMonde() {
   notify(`🌙 Le monde dormait depuis ${duree} : il reprend où il s'était arrêté (jour ${s.day}, ${heure}).${village}`, { duree: 8000 });
 }
 
-export const TEMPS_DU_MONDE = '🕰️ Le temps de ce monde passe quand au moins un joueur y est. Sans personne, il dort.';
+export const TEMPS_DU_MONDE = '🕐 Le temps de ce monde passe quand au moins un joueur y est. Sans personne, il dort.';
 
 // Un trou dans les événements : la partie entière redemandée (un hello sans révision).
 function toutRedemander() {
@@ -739,9 +739,9 @@ async function ouvrirJournal(suite = false) {
 
 // E-12 : les sauvegardes du monde (le propriétaire) : une après chaque nuit, d'autres à la demande ; en
 // restaurer une remplace la partie du monde pour tous (la partie d'avant est sauvée d'abord).
-const RAISONS = { nuit: '🌙 après la nuit', main: '💾 à la main', 'avant-restauration': '↩️ avant une restauration', heure: '🕰️ une heure de jeu', depart: '👋 au départ du dernier joueur',
+const RAISONS = { nuit: '🌙 après la nuit', main: '💾 à la main', 'avant-restauration': '↶ avant une restauration', heure: '🕐 une heure de jeu', depart: '👋 au départ du dernier joueur',
   // (I9f)
-  'avant-ile': '🏝️ avant le passage sur l\'île', 'avant-mise-a-jour': '⬆️ avant une mise à jour du jeu', 'avant-remplacement': '🔄 avant la copie remise à jour' };
+  'avant-ile': '🏝️ avant le passage sur l\'île', 'avant-mise-a-jour': '↑ avant une mise à jour du jeu', 'avant-remplacement': '🔄 avant la copie remise à jour' };
 const SAUVEGARDES_GARDEES = 14;   // (worker/src/monde.mjs, SAUVEGARDES.GARDER)
 let sauvegardesVues = [], aRestaurer = null;
 async function ouvrirSauvegardes(relire = true) {

@@ -12,7 +12,7 @@
     "COLLECTIONS": {
       "foret": {
         "nom": "la forêt",
-        "icone": "🌲",
+        "icone": "🌳",
         "biomes": [
           "foret"
         ],
@@ -70,7 +70,7 @@
       },
       "prairie": {
         "nom": "la prairie",
-        "icone": "🌼",
+        "icone": "🌻",
         "biomes": [
           "prairie",
           "lande"

@@ -7518,7 +7518,7 @@ export const RAW_DATA = {
       },
       "forestier": {
         "nom": "forestier",
-        "icone": "🌲",
+        "icone": "🌳",
         "adj": "forestier",
         "blocs": [
           "mur_bois",
@@ -7614,7 +7614,7 @@ export const RAW_DATA = {
   "PLANS": {
     "AMI": 3,
     "COLLECTIONS": {
-      "foret": { "nom": "la forêt", "icone": "🌲", "biomes": ["foret"], "hameaux": ["foret"], "plans": ["banc_rondins", "table_rondins"] },
+      "foret": { "nom": "la forêt", "icone": "🌳", "biomes": ["foret"], "hameaux": ["foret"], "plans": ["banc_rondins", "table_rondins"] },
       "cote": {
         "nom": "la côte",
         "icone": "🐚",
@@ -7630,7 +7630,7 @@ export const RAW_DATA = {
         "hameaux": ["montagne"],
         "plans": ["banc_pierre", "jardiniere_pierre"]
       },
-      "prairie": { "nom": "la prairie", "icone": "🌼", "biomes": ["prairie", "lande"], "hameaux": ["prairie", "lande"], "plans": ["pergola"] }
+      "prairie": { "nom": "la prairie", "icone": "🌻", "biomes": ["prairie", "lande"], "hameaux": ["prairie", "lande"], "plans": ["pergola"] }
     },
     "TROUVE": [
       "En chemin, tu ramasses un vieux carnet abîmé : le plan {de} ({pays}).",
@@ -9606,7 +9606,7 @@ export const RAW_DATA = {
       },
       "flaneur": {
         "nom": ["flâneuse", "flâneur"],
-        "icone": "🍃",
+        "icone": "🌿",
         "oppose": "travailleur",
         "dit": "à flâner sur un banc ou sur la place",
         "HORAIRE": { "SORTIE": 0.25 },
@@ -9640,7 +9640,7 @@ export const RAW_DATA = {
       },
       "curieux": {
         "nom": ["curieuse", "curieux"],
-        "icone": "🔍",
+        "icone": "🔎",
         "oppose": "casanier",
         "dit": "à regarder partout : le jardin, les bêtes, ce qu'on bâtit",
         "BUTS": { "voir": 2.2, "port": 3 },
