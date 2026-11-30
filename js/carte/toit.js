@@ -3,18 +3,20 @@
  * La ferme (js/carte/ferme/toits.js : un toit sur le dernier niveau de chaque pièce close) pose
  * ce toit, dessiné comme ceux des immeubles de l'ancienne ville vus de 3/4 : un toit
  * à croupes, dont l'emprise est celle du bâtiment, murs compris :
- *   - le pan de devant, face à nous ; celui de derrière vu en raccourci, une bande fine et claire en
- *     haut (TOIT.haut de la profondeur, ou en px) ; aux deux bouts, les croupes en triangle (la
- *     gauche dans la lumière), dont les arêtiers vont des bouts du faîtage aux angles du toit ;
+ *   - le pan de devant, face à nous, fait le sommet : il monte de TOIT.monte px au-dessus de
+ *     l'emprise, le faîtage en haut, le pan de derrière caché ; aux deux bouts, les croupes en
+ *     triangle (la gauche dans la lumière), vues de biais (des rangs serrés, des joints penchés), dont
+ *     les arêtiers vont des bouts du faîtage aux angles de devant ; leur haut descend en biais vers
+ *     les angles du fond ;
  *   - les tuiles plates du puits (assets/puits_hd.png) : des rangs de 6 px, décalés, des tuiles de
  *     longueurs inégales, chacune son ton, de la mousse par plaques ;
  *   - le faîtage, une ligne de tuiles rondes, entre les deux croupes ;
  *   - le bord sombre, un débord de TOIT.debord px sur les côtés ; sous le pan de devant, l'égout,
  *     la planche de rive et l'ombre du toit sur le haut de la façade.
  *
- *   const { cv, c0, r0, r1, dx } = CarteKit.toit(cases, cols)   // cases : les tuiles couvertes
+ *   const { cv, c0, r0, r1, dx, monte } = CarteKit.toit(cases, cols)   // cases : les tuiles couvertes
  *   CarteKit.toit(cases, cols, true)                             // un toit de verre (la Serre)
- *   textures.addCanvas(clé, cv) ; image en (c0 * T − dx, r0 * T − hauteur), origine en haut à gauche
+ *   textures.addCanvas(clé, cv) ; image en (c0 * T − dx, r0 * T − hauteur − monte), origine en haut à gauche
  *
  * Script classique, chargé après le kit (js/carte/kit.js). Voir docs/architecture-phaser.md.
  */
@@ -26,11 +28,11 @@
   // la couverture (les tons du toit du puits : la tuile, son arête claire, le rang sombre, le
   // joint), le contour, l'ombrage de chaque pan (le soleil en haut à gauche : le pan
   // de derrière et la croupe gauche dans la lumière, la croupe droite à l'ombre), l'épaisseur du
-  // pan de derrière (une part de la profondeur, ou des px), le débord sur les côtés (px), la planche de rive sous l'égout,
+  // combien le pan de devant monte au-dessus de l'emprise (px), le débord sur les côtés (px), la planche de rive sous l'égout,
   // l'ombre que le toit porte sur la façade
   const R = K.TOIT = {
     tuile: [128, 64, 56], claire: [160, 92, 70], sombre: [72, 38, 32], joint: [92, 48, 40], contour: [40, 31, 31],
-    ombrage: { bas: 1, haut: 1.14, gauche: 1.1, droite: 0.78 }, haut: 4, debord: 3,
+    ombrage: { bas: 1, haut: 1.14, gauche: 1.1, droite: 0.78 }, monte: 8, debord: 3,
     planche: [[122, 80, 52], [98, 64, 42]], ombre: 0.35,
   };
   const teinte = (c, f) => (f <= 1 ? c.map((v) => Math.round(v * f)) : c.map((v) => Math.round(v + (255 - v) * (f - 1))));
@@ -67,7 +69,7 @@
     const n = (p, q) => brin(p * 13 + 101, q * 17 + 7);
     return n(i, j) * (1 - sx) * (1 - sy) + n(i + 1, j) * sx * (1 - sy) + n(i, j + 1) * (1 - sx) * sy + n(i + 1, j + 1) * sx * sy;
   };
-  function tuile(x, y, sens) {
+  function tuile(x, y, sens, ombre) {
     const [a, b] = sens === 'bas' || sens === 'haut' ? [x, y] : [y, x];
     const L = TUILE.large, H = TUILE.rang, rang = Math.floor(b / H), dec = (rang * 3) % L;
     const joint = (k) => k * L + dec + Math.round(brin(k, rang * 7 + 1) * 2) - 1;
@@ -87,7 +89,7 @@
     // (la mousse : par plaques, au bas des tuiles et dans les joints)
     const m = lent(x, y + 40 * (sens === 'haut'));
     if (m > TUILE.mousseSeuil && tb >= 1 && brin(a * 3, b) < (m - TUILE.mousseSeuil) * 16) c = TUILE.mousse[Math.min(2, Math.floor(brin(a, b * 5) * 2 + (tb >= H - 2 ? 1 : 0)))];
-    return teinte(c, R.ombrage[sens]);
+    return teinte(c, R.ombrage[ombre || sens]);
   }
 
   // L'image d'un toit : un canevas qui couvre les cases `cases` (de la grille à `cols`
@@ -102,7 +104,8 @@
       const c = t % cols, r = Math.floor(t / cols);
       c0 = Math.min(c0, c); c1 = Math.max(c1, c); r0 = Math.min(r0, r); r1 = Math.max(r1, r);
     }
-    const D = R.debord, Wc = (c1 - c0 + 1) * T, E = (r1 - r0 + 1) * T;
+    // (le pan de devant monte de M px au-dessus de l'emprise : il fait le sommet du toit)
+    const M = R.monte, D = R.debord, Wc = (c1 - c0 + 1) * T, E = (r1 - r0 + 1) * T + M;
     const w = Wc + 2 * D, h = E + 7;
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
@@ -110,25 +113,32 @@
     const met = (px, py, c, a = 255) => { const i = (py * w + px) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = a; };
     // (x, y : dans le repère des cases, le débord en x < 0 et x >= Wc)
     const dedans = (x, y) => {
-      const c = c0 + Math.min(c1 - c0, Math.max(0, Math.floor(x / T))), r = r0 + Math.min(r1 - r0, Math.floor(y / T));
+      const c = c0 + Math.min(c1 - c0, Math.max(0, Math.floor(x / T))), r = r0 + Math.min(r1 - r0, Math.floor(Math.max(0, y - M) / T));
       return S.has(r * cols + c);
     };
-    // le pan de derrière : une bande fine en haut (TOIT.haut : une part de la profondeur, ou des px)
-    const faite = Math.max(2, Math.round(R.haut < 1 ? E * R.haut : R.haut)), devant = E - faite;
+    // le pan de devant fait le sommet : le faîtage en haut de l'image (sa ligne de tuiles rondes sur
+    // les 3 premières rangées), le pan de derrière caché derrière lui
+    const faite = 3, devant = E - faite;
     const x0 = -D, x1 = Wc + D;
-    const rentre = Math.min(Math.floor(E / 2), Math.floor((x1 - x0) / 2));
-    // le pan sous le pixel : 'bas' (devant), 'haut' (derrière), 'gauche', 'droite' (les croupes, en
-    // triangle : leurs arêtes vont des bouts du faîtage aux quatre angles du toit ; celles du haut,
-    // presque à plat, bordent la bande fine du pan de derrière)
+    const rentre = Math.min(Math.floor((E - M) / 2), Math.floor((x1 - x0) / 2)), pente = devant / rentre;
+    // les angles du fond, plus bas que le faîtage (B px) : le haut des croupes descend en biais du
+    // bout du faîtage jusqu'à eux ; au-dessus, rien (coupe)
+    const B = M + 4;
+    const coupe = (x, y) => {
+      const dx = Math.min(x - x0, x1 - 1 - x);
+      return dx < rentre && y < (B - (B - faite + 3) * dx / rentre);
+    };
+    // le pan sous le pixel : 'bas' (devant), 'gauche', 'droite' (les croupes, en triangle : leurs
+    // arêtiers vont des bouts du faîtage aux angles de devant)
     const zone = (x, y) => {
-      if (x < x0 + rentre && (y >= faite ? (x - x0) < rentre * (E - y) / devant : (x - x0) < rentre * y / faite)) return 'gauche';
-      if (x >= x1 - rentre && (y >= faite ? (x1 - 1 - x) < rentre * (E - y) / devant : (x1 - 1 - x) < rentre * y / faite)) return 'droite';
-      return y >= faite ? 'bas' : 'haut';
+      if (x < x0 + rentre && (x - x0) < (E - y) / pente) return 'gauche';
+      if (x >= x1 - rentre && (x1 - 1 - x) < (E - y) / pente) return 'droite';
+      return 'bas';
     };
     for (let py = 0; py < h; py++) {
       for (let px = 0; px < w; px++) {
         const x = px - D, y = py;
-        if (!dedans(x, Math.min(y, E - 1))) continue;
+        if (!dedans(x, Math.min(y, E - 1)) || coupe(x, y)) continue;
         // l'égout sous le pan de devant : le rang sombre, la planche de rive, son ombre sur la façade
         if (y >= E) {
           const k = y - E;
@@ -137,10 +147,15 @@
           continue;
         }
         const z = zone(x, y);
-        let [c, a] = verre ? vitre(x, y, z) : [tuile(x, y, z), 255];
+        // (les croupes vues de biais : leurs rangs le long de l'égout du côté, plus serrés, les joints
+        // penchés comme l'arêtier, plus clair vers le haut du pan)
+        const dx = z === 'gauche' ? x - x0 : x1 - 1 - x;
+        let [c, a] = verre ? vitre(x, y, z)
+          : z !== 'bas' ? [teinte(tuile(Math.round(dx * 1.6), Math.round(y - dx * pente * 0.6), z), z === 'gauche' ? 0.9 + 0.14 * dx / rentre : 1.08 - 0.14 * dx / rentre), 255]
+          : [tuile(x, y, z), 255];
         // les arêtiers (là où le pan change), le bord
-        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => zone(x + u, y + v) !== z)) { c = verre ? (z === 'gauche' || z === 'haut' ? VERRE.boisClair : VERRE.boisSombre) : z === 'gauche' || z === 'haut' ? R.claire : R.contour; a = 255; }
-        if (x === x0 || x === x1 - 1 || y === 0 || !dedans(x, y - 1) || !dedans(x - 1, y) || !dedans(x + 1, y)) { c = verre ? VERRE.boisSombre : R.contour; a = 255; }
+        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => zone(x + u, y + v) !== z)) { c = verre ? (z === 'gauche' ? VERRE.boisClair : VERRE.boisSombre) : z === 'gauche' ? R.claire : R.contour; a = 255; }
+        if (x === x0 || x === x1 - 1 || y === 0 || !dedans(x, y - 1) || !dedans(x - 1, y) || !dedans(x + 1, y) || coupe(x, y - 1) || coupe(x - 1, y) || coupe(x + 1, y)) { c = verre ? VERRE.boisSombre : R.contour; a = 255; }
         met(px, py, c, a);
       }
     }
@@ -155,7 +170,7 @@
       }
     }
     g.putImageData(img, 0, 0);
-    return { cv, c0, r0, r1, dx: D };
+    return { cv, c0, r0, r1, dx: D, monte: M };
   }
 
   K.toit = toit;

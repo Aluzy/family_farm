@@ -37,9 +37,9 @@
       const cols = this.grid.cols, dy = BLOCS_CARTE.etage.dy;
       this.toitsN = (this.toitsN || 0) + 1;
       toits.forEach((t, i) => {
-        const { cv, c0, r0, r1, dx } = dessine(t.cases, cols, !!t.verre), key = `toit_${this.toitsN}_${i}`;
+        const { cv, c0, r0, r1, dx, monte } = dessine(t.cases, cols, !!t.verre), key = `toit_${this.toitsN}_${i}`;
         this.textures.addCanvas(key, cv);
-        const lift = dy * (t.niveau + 1), x = c0 * T - dx, y = r0 * T - lift;
+        const lift = dy * (t.niveau + 1), x = c0 * T - dx, y = r0 * T - lift - monte;   // (le pan de devant monte de `monte` px)
         const img = this.add.image(x, y, key).setOrigin(0, 0).setDepth((r1 + 1) * T + R.z);
         // (son ombre, js/carte/ferme/soleil.js : posé à `lift` px sur l'emprise, son faîtage
         // plus haut de ce que le dessin dépasse de l'emprise remontée)

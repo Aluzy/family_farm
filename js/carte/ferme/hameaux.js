@@ -161,17 +161,18 @@
         // (une clé neuve à chaque fois, comme toits.js : une texture retirée ne revient jamais sous
         // la même clé, le rendu pourrait en garder l'ancienne)
         this.hameauxN = (this.hameauxN || 0) + 1;
-        const { cv, c0, r0, r1, dx } = K.toit(cases, W, false), key = `toit_${m.id}_${this.hameauxN}`;
+        const { cv, c0, r0, r1, dx, monte } = K.toit(cases, W, false), key = `toit_${m.id}_${this.hameauxN}`;
         const use = this.toitUse(p.id, m.id);
         if (use) abimer(cv, m.id);
         this.textures.addCanvas(key, cv);
-        // (posé sur les murs, remonté de la hauteur de leur face, comme chez lui : toits.js)
-        const x = c0 * T - dx, y = r0 * T - BLOCS_CARTE.etage.dy, z = (r1 + 1) * T + R.z;
+        // (posé sur les murs, remonté de la hauteur de leur face, comme chez lui : toits.js ; et de ce que le
+        // pan de devant monte au-dessus de l'emprise)
+        const x = c0 * T - dx, y = r0 * T - BLOCS_CARTE.etage.dy - monte, z = (r1 + 1) * T + R.z;
         const img = this.add.image(x, y, key).setOrigin(0, 0).setDepth(z);
         // (la cheminée : au-dessus du foyer, sur le haut du toit ; la fumée en sort)
         let cheminee = null;
         if (m.foyer !== null && m.foyer !== undefined) {
-          const cx = (m.foyer % W) * T + T / 2, cy = y + 3;
+          const cx = (m.foyer % W) * T + T / 2, cy = y + monte + 3;
           cheminee = { img: this.add.image(cx, cy, 'hameau_cheminee_' + couverture).setOrigin(0.5, 1).setDepth(z + 0.01), x: cx, y: cy - CHEMINEE.h, prochain: 0 };
         }
         // (son ombre au soleil, soleil.js sunPrisms : posé à etage.dy px sur l'emprise, comme toits.js)
