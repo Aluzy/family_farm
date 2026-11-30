@@ -325,7 +325,12 @@
       // (la place de la pompe : sur le bas de l'ancien dessin ; contre le puits en définition double)
       const pompeX = this.well.x + (HD ? HD.pompeX : 0);
       if (pompe && !this.pump) {
-        this.pump = this.add.image(pompeX, this.well.y, WELL.key, F.pompe).setOrigin(0, 1).setDepth(this.well.depth + 0.1);
+        // (la pompe en définition double, WELL.pompeHd, si elle est chargée)
+        const PH = WELL.pompeHd;
+        this.pump = this.has(PH.key)
+          ? this.add.image(pompeX + PH.dx, this.well.y - PH.dy, PH.key).setOrigin(0, 1).setScale(PH.echelle).setDepth(this.well.depth + 0.1)
+          : this.add.image(pompeX, this.well.y, WELL.key, F.pompe).setOrigin(0, 1).setDepth(this.well.depth + 0.1);
+        this.pumpX = this.pump.x;   // (sa place : la vibration en part)
       } else if (!pompe && this.pump) {
         this.pump.destroy();
         this.pump = null;
@@ -334,12 +339,12 @@
       if (shake && !this.pumpShake) {
         this.pumpShake = this.time.addEvent({
           delay: PUMP_SHAKE_MS, loop: true,
-          callback: () => { if (this.pump) this.pump.x = this.pump.x === pompeX ? pompeX + 1 : pompeX; },
+          callback: () => { if (this.pump) this.pump.x = this.pump.x === this.pumpX ? this.pumpX + 1 : this.pumpX; },
         });
       } else if (!shake && this.pumpShake) {
         this.pumpShake.remove();
         this.pumpShake = null;
-        if (this.pump) this.pump.x = pompeX;
+        if (this.pump) this.pump.x = this.pumpX;
       }
     },
 
@@ -352,7 +357,7 @@
         if (this.tank) { this.tank.destroy(); this.tank = null; this.sunDirty = true; }
         if (niveau < 0 || !this.has(TANK.key) || (this.ctx.carte && !rect)) return;
       }
-      if (!this.tank) { this.tank = this.placeProp(TANK, rect); this.tankAt = at; this.sunDirty = true; }
+      if (!this.tank) { this.tank = this.placeProp(this.has(TANK.hd.key) ? TANK.hd : TANK, rect); this.tankAt = at; this.sunDirty = true; }
       const f = Math.min(niveau, TANK.max);
       // (un niveau de capacité de plus : la cuve grandit, son ombre aussi)
       if (Math.floor(Number(this.tank.frame.name) / 5) !== Math.floor(f / 5)) this.sunDirty = true;
@@ -364,8 +369,8 @@
     placeProp(def, rect) {
       const o = rect || this.objects[def.object] || DEFAULT_OBJECTS[def.object];
       const k = def.echelle || 1, src = def.frame ? null : this.textures.get(def.key).getSourceImage();
-      const w = src ? Math.round(src.width * k) : def.frame.frameWidth;
-      const h = src ? Math.round(src.height * k) : def.frame.frameHeight;
+      const w = Math.round((src ? src.width : def.frame.frameWidth) * k);
+      const h = Math.round((src ? src.height : def.frame.frameHeight) * k);
       const x = clamp(Math.round(o.x + o.width / 2 - w / 2), 0, this.world.w - w);
       const y = clamp(Math.round(o.y + o.height), h, this.world.h);
       return (src ? this.add.image(x, y, def.key) : this.add.image(x, y, def.key, 0)).setOrigin(0, 1).setScale(k).setDepth(y);

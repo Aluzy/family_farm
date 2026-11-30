@@ -175,6 +175,12 @@ const CULTURE_MONTE = 0;
   // px au-dessus du bas de la paillasse.
   const BLOCS_CARTE = {
     key: 'blocs', file: 'blocs.png', frame: { frameWidth: 16, frameHeight: 24 },
+    // (les machines des chaînes, le réservoir, le panneau solaire et la batterie en définition double, trois fois
+    // plus fins (48 × 72 par image, affichés à `echelle`), tirés de la planche des machines (scripts/carte/machines_hd.py) ;
+    // `frames` : la première image de chacun, dans le même ordre que blocs.png (à l'arrêt puis en marche ; la jauge du
+    // réservoir du vide au plein) ; chantier.js blocHd)
+    hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 48, frameHeight: 72 }, echelle: 1 / 3,
+      frames: { reservoir: 0, pressoir: 5, centrifugeuse: 7, mixeur: 9, chaudron: 11, tonneau: 13, ensacheuse: 15, panneau: 17, batterie: 18 } },
     frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)
@@ -549,13 +555,19 @@ const CULTURE_MONTE = 0;
   // que la définition double : 49 × 53 px de jeu) ; la pompe, une
   // fois achetée, reste celle de puits.png, posée à `pompeX` px de jeu du bord gauche du puits)
   const WELL = { key: 'puits', file: 'puits.png', frame: { frameWidth: 50, frameHeight: 50 }, object: 'puits', frames: { puits: 0, tuyau: 1, pompe: 2 },
-    hd: { key: 'puits_hd', file: 'puits_hd.png', object: 'puits', echelle: 0.5 / 1.3, pompeX: 1 } };
+    hd: { key: 'puits_hd', file: 'puits_hd.png', object: 'puits', echelle: 0.5 / 1.3, pompeX: 1 },
+    // (la pompe en définition double, trois fois plus fine, tirée de la planche des machines ; son pied à
+    // `dy` px de jeu au-dessus du pied du puits, à `dx` px de son bord gauche)
+    pompeHd: { key: 'pompe_hd', file: 'pompe_hd.png', echelle: 1 / 3, dx: 36, dy: 5 } };
   const PUMP_SHAKE_MS = 70;
   // citerne.png (scripts/batiments/citerne.py) : des images de 28×58 vues de haut à 45°, 5 à
   // la suite par niveau du réservoir (la cuve plus haute à chaque niveau), le tube de niveau
   // vide (0) jusqu'à plein (4) : (niveau - 1) × 5 + remplissage. modèle.citerne = cette image, ou
   // -1 tant que le réservoir n'est pas acheté.
-  const TANK = { key: 'citerne', file: 'citerne.png', frame: { frameWidth: 28, frameHeight: 58 }, object: 'citerne', max: 24 };
+  const TANK = { key: 'citerne', file: 'citerne.png', frame: { frameWidth: 28, frameHeight: 58 }, object: 'citerne', max: 24,
+    // (la citerne en définition double, trois fois plus fine, tirée de la planche des machines : les mêmes images, dans
+    // le même ordre (scripts/carte/machines_hd.py), affichées à `echelle`)
+    hd: { key: 'citerne_hd', file: 'citerne_hd.png', frame: { frameWidth: 84, frameHeight: 174 }, object: 'citerne', echelle: 1 / 3 } };
   // Les animaux de compagnie de la vie d'ambiance (chat.png, chien.png…) : 8 cases de 16×16
   // (leur ordre : CAT_FRAMES dans js/ambient-life.js). Sans l'image, pas d'animal ; rien d'autre ne change.
   const CAT_FRAME = { frameWidth: 16, frameHeight: 16 };

@@ -118,6 +118,8 @@
         A.image(this, 'soil_wet', 'soil_wet.png', v);
         A.feuille(this, F.C.RAMASSABLES.key, F.C.RAMASSABLES.file, F.C.RAMASSABLES.frame, v);
         L.spritesheet(F.C.BLOCS_CARTE.key, v(F.C.BLOCS_CARTE.file), F.C.BLOCS_CARTE.frame);
+        L.spritesheet(F.C.BLOCS_CARTE.hd.key, v(F.C.BLOCS_CARTE.hd.file), F.C.BLOCS_CARTE.hd.frame);   // (les machines, le panneau, la batterie en définition double)
+        L.image(F.C.WELL.pompeHd.key, v(F.C.WELL.pompeHd.file));
         A.feuille(this, F.C.BLOCS_CARTE.pasJaponais.key, F.C.BLOCS_CARTE.pasJaponais.file, F.C.BLOCS_CARTE.pasJaponais.frame, v);
         L.spritesheet(F.C.BLOCS_CARTE.hauts.key, v(F.C.BLOCS_CARTE.hauts.file), F.C.BLOCS_CARTE.hauts.frame);
         L.spritesheet(F.C.BLOCS_CARTE.papiers.key, v(F.C.BLOCS_CARTE.papiers.file), F.C.BLOCS_CARTE.papiers.frame);
@@ -152,6 +154,7 @@
         L.image(WELL.hd.key, v(WELL.hd.file));   // (essai : le puits en définition double, modele.js syncWell)
         L.image('silo_hd', v('silo_hd.png'));     // (essai : le silo formé en définition double, silo.js)
         A.feuille(this, TANK.key, TANK.file, TANK.frame, v);
+        L.spritesheet(TANK.hd.key, v(TANK.hd.file), TANK.hd.frame);   // (la citerne en définition double)
         L.tilemapTiledJSON(MAP.key, v(MAP.json));
         A.feuille(this, SPRINKLER.key, SPRINKLER.file, SPRINKLER.frame, v);
         A.feuille(this, ROBOT.key, ROBOT.file, ROBOT.frame, v);
@@ -1165,7 +1168,7 @@
           const st = this.bot.station;
           if (st && st.visible) test(st.x - st.width / 2, st.y, st.width, st.height, st.depth + 1, 'robot');
         }
-        if (this.tank) test(this.tank.x, this.tank.y, this.tank.width, this.tank.height, this.tank.depth + 1, 'eau');
+        if (this.tank) test(this.tank.x, this.tank.y, this.tank.displayWidth, this.tank.displayHeight, this.tank.depth + 1, 'eau');
         // Version 1.13 : un arbre en fruits se cueille, un emplacement libre propose de
         // planter ; un autre arbre ouvre la fenêtre du Verger.
         for (const e of this.trees.values()) {
