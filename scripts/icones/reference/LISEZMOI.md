@@ -1,8 +1,12 @@
 # Icônes de référence
 
-Ces icônes de 32 × 32 viennent d'une planche de référence : une capture de l'inventaire (fruits, légumes,
-confiture, miel). Chaque case a été découpée, son fond et ses chiffres retirés, puis ramenée à 32 × 32 (les
-pixels moyennés, 20 tons par icône).
+Ces icônes de 32 × 32 viennent de planches de référence :
+- une capture de l'inventaire (fruits, légumes, confiture, miel) ;
+- une planche de 5 × 8 icônes générée d'après les anciens dessins (patate, poivron, épinard, ail des ours,
+  salicorne, riz, myrtille, baies, farine, huile, houblon, cacao, vanille, café, sucre, épices, lait, viandes,
+  truite, saumon, faisselle, tomme de cave, pain, et 15 plats).
+Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
+moyennés, 20 tons par icône).
 
 Retouches à la main, là où les chiffres de la capture cachaient le dessin :
 - `champignon` : le pied redessiné ;
