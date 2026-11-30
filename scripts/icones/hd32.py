@@ -18,6 +18,10 @@ ingrédients ; lot 4 : les ressources, les fleurs, le reste ; lot 5 : les graine
 d'arbres, les jeunes arbres) ; lot 6 : l'équipement et les matériaux d'artisan ; lot 7 : les pièces de construction ; lot 8 : les objets de la ferme et les machines. L'icône de l'objet (son emoji, icones.json) prend le fichier
 hd_<objet>.png ; l'ancien dessin de 16 × 16 s'en va s'il ne sert plus.
 
+Des fruits et des légumes ne sont pas dessinés ici : leur icône vient d'une planche de référence, découpée et ramenée
+à 32 × 32 (scripts/icones/reference/<objet>.png, retouchée à la main là où les chiffres de la capture la
+cachaient) ; elle est copiée telle quelle à la place du dessin.
+
     python3 scripts/icones/hd32.py      puis : python3 scripts/icones/build.py
 """
 import json
@@ -4745,6 +4749,9 @@ def dessiner(dessin):
             Z[0] -= 0.04
 
 
+REFERENCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reference')
+
+
 def main():
     table = json.load(open(os.path.join(ICONES, 'icones.json'), encoding='utf8'))
     icones = icones_des_objets()
@@ -4752,7 +4759,8 @@ def main():
     for objet, dessin in DESSINS.items():
         cle = icones[objet].replace('\ufe0f', '')
         fichier = f'hd_{objet}.png'
-        dessiner(dessin).save(os.path.join(ICONES, fichier))
+        ref = os.path.join(REFERENCE, objet + '.png')
+        (Image.open(ref) if os.path.exists(ref) else dessiner(dessin)).save(os.path.join(ICONES, fichier))
         if table.get(cle) and table[cle] != fichier:
             anciens.add(table[cle])
         table[cle] = fichier
