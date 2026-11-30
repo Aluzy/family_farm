@@ -13,7 +13,10 @@ Ces icônes de 32 × 32 viennent de planches de référence :
   pierre) ;
 - une cinquième planche de 5 × 8 (les graines : sachets, plants, jeunes arbres, pépins et noyaux, graines de l'île ;
   le pas japonais en ardoise). Les sachets gardent 32 tons au lieu de 20, pour que leurs fleurs gardent leurs
-  couleurs à côté du papier.
+  couleurs à côté du papier ;
+- une sixième planche de 5 × 9 (les murs, les fenêtres, les sols, les barrières, les portes, les colorants ; les
+  tomettes viennent d'une deuxième version de cette planche). Tout est détouré au contour ; les barrières perdent
+  aussi le fond vu entre leurs lisses.
 Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
 moyennés, 20 tons par icône).
 
