@@ -64,6 +64,8 @@ def main():
             continue
         if not m:
             raise SystemExit(f'{objet} : introuvable dans data/items.json')
+        if table.get(m.group(1).replace('\ufe0f', ''), '').startswith('hd_'):
+            continue   # (passée en 32 × 32 : scripts/icones/hd32.py)
         base = m.group(1).replace('️', '').split('‍')[0]
         cle = next(base + '‍' + q for q in MARQUES if base + '‍' + q not in table)
         fichier = f'objet_{objet}.png'

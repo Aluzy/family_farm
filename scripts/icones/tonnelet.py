@@ -62,6 +62,8 @@ def main():
     for emoji, fichier, im in (('🛢️‍🧀', 'tonnelet', icone_tonnelet()),
                                ('🧀‍⚪', 'tomme_alpage', recolore('cheese_wedge.png', TOMME)),
                                ('🍺‍🟤', 'mout_houblon', recolore('beer_mug.png', MOUT))):
+        if table.get(emoji.replace('\ufe0f', ''), table.get(emoji, '')).startswith('hd_'):
+            continue   # (passée en 32 × 32 : scripts/icones/hd32.py)
         im.save(os.path.join(ICONES, fichier + '.png'))
         table[emoji] = fichier + '.png'
     with open(chemin, 'w', encoding='utf8') as f:

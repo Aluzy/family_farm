@@ -154,7 +154,7 @@ def main():
         items = textes[n]
         m = re.search(motif, items)
         actuel = m.group(1).replace('️', '')
-        if table.get(actuel) == fichier:
+        if table.get(actuel) == fichier or table.get(actuel, '').startswith('hd_'):   # (passée en 32 × 32 : hd32.py)
             continue
         base = actuel.split('‍')[0]
         cle = next(base + '‍' + q for q in MARQUES if base + '‍' + q not in table)

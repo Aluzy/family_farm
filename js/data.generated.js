@@ -1635,7 +1635,7 @@ export const RAW_DATA = {
     },
     "enclume_foyer": {
       "nom": "Enclume et foyer",
-      "icone": "⚒️",
+      "icone": "⚒‍🟥",
       "prix": 40,
       "mangeable": false,
       "categorie": "matériau",

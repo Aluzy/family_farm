@@ -16,7 +16,11 @@ Ces icônes de 32 × 32 viennent de planches de référence :
   couleurs à côté du papier ;
 - une sixième planche de 5 × 9 (les murs, les fenêtres, les sols, les barrières, les portes, les colorants ; les
   tomettes viennent d'une deuxième version de cette planche). Tout est détouré au contour ; les barrières perdent
-  aussi le fond vu entre leurs lisses.
+  aussi le fond vu entre leurs lisses ;
+- une septième planche de 5 × 5 (les machines, l'énergie, les postes des artisans : pompe, citerne, puits, panneau
+  solaire, batterie, station du robot, réservoir, convoyeur, presse, centrifugeuse, mixeur, chaudron, tonneau,
+  ensacheuse, tonnelet, fours, enclume, scie de long, cave d'affinage, rouet, charrette, lavoir, étal). Ces objets
+  ne sont pas dessinés par hd32.py : il copie leur icône seule et l'inscrit à leur emoji (icones.json).
 Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
 moyennés, 20 tons par icône).
 
@@ -27,5 +31,6 @@ Retouches à la main, là où les chiffres de la capture cachaient le dessin :
 - `poisson`, `dorade`, `anchois`, `sardine`, `bar` : bleutés comme le fond de la planche, détourés au contour,
   un contour sombre ajouté, le contraste relevé, l'œil redessiné.
 
-`scripts/icones/hd32.py` copie ces fichiers à la place de ses dessins (hd_<objet>.png) ; pour changer une de ces
+`scripts/icones/hd32.py` copie ces fichiers à la place de ses dessins (hd_<objet>.png), et pour les objets qu'il ne
+dessine pas ; pour changer une de ces
 icônes, on remplace son fichier ici.
