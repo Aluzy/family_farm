@@ -10,7 +10,10 @@ Ces icônes de 32 × 32 viennent de planches de référence :
 - une troisième planche de 5 × 8 (fossiles, pierres précieuses, corail, perle, fleurs, ordinateur, conserve,
   l'équipement, les minerais, les lingots, la pomme dorée, fibre, planche, clous, corde, tissu) ;
 - une quatrième planche de 5 × 8 (l'arrosoir, les objets de la ferme et les machines, le chemin, le pas japonais en
-  pierre).
+  pierre) ;
+- une cinquième planche de 5 × 8 (les graines : sachets, plants, jeunes arbres, pépins et noyaux, graines de l'île ;
+  le pas japonais en ardoise). Les sachets gardent 32 tons au lieu de 20, pour que leurs fleurs gardent leurs
+  couleurs à côté du papier.
 Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
 moyennés, 20 tons par icône).
 
