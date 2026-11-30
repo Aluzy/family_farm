@@ -4,14 +4,18 @@ Ces icônes de 32 × 32 viennent de planches de référence :
 - une capture de l'inventaire (fruits, légumes, confiture, miel) ;
 - une planche de 5 × 8 icônes générée d'après les anciens dessins (patate, poivron, épinard, ail des ours,
   salicorne, riz, myrtille, baies, farine, huile, houblon, cacao, vanille, café, sucre, épices, lait, viandes,
-  truite, saumon, faisselle, tomme de cave, pain, et 15 plats).
+  truite, saumon, faisselle, tomme de cave, pain, et 15 plats) ;
+- une deuxième planche de 5 × 8 (les 15 plats suivants, les poissons, les produits d'alpage, croissant, pizza,
+  burger, frites, moût de houblon, herbes de montagne, algues, étoile de mer, laine, bois, pierre, paille).
 Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
 moyennés, 20 tons par icône).
 
 Retouches à la main, là où les chiffres de la capture cachaient le dessin :
 - `champignon` : le pied redessiné ;
 - `tomate`, `pomme` : le bas droit reconstruit ; le reflet repris en rose clair ; la feuille de la pomme en vert ;
-- `cerise` : la cerise de droite reprise de celle de gauche.
+- `cerise` : la cerise de droite reprise de celle de gauche ;
+- `poisson`, `dorade`, `anchois`, `sardine`, `bar` : bleutés comme le fond de la planche, détourés au contour,
+  un contour sombre ajouté, le contraste relevé, l'œil redessiné.
 
 `scripts/icones/hd32.py` copie ces fichiers à la place de ses dessins (hd_<objet>.png) ; pour changer une de ces
 icônes, on remplace son fichier ici.
