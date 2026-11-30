@@ -18,7 +18,7 @@
 #     nous (le bout vers le sud, la rangée du bas vers l'est ou l'ouest), la face de la poutre de rive et des
 #     pieux sous elle ; deux bittes d'amarrage au bout ;
 #   - la halle (3 × 3 cases) : son plancher (un peu surélevé : sa face avant), ses quatre poteaux (ceux du port
-#     d'avant), son comptoir (celui du port d'avant, trois cases, au milieu) ; son toit de bardeaux à croupes, à part
+#     d'avant), son comptoir (celui du port d'avant, trois cases, au milieu) ; son toit à croupes, des tuiles du puits, à part
 #     (la scène l'efface quand on est dessous).
 #
 # Relancer le script redonne les mêmes images (aucun hasard qui ne soit tiré de clés fixes).
@@ -46,12 +46,15 @@ FACE = 3                                   # la face de la poutre de rive (px)
 PIEU = 4                                   # sous elle, les pieux jusqu'à l'eau (px)
 TETE = 3                                   # la tête d'un potelet dépasse des planches de 3 px
 MARGE = 4                                  # la marge autour du ponton (les potelets débordent)
-BARDEAU = [rampe(c, N) for c in (
-    [(30, 30, 40), (60, 54, 56), (96, 82, 72), (134, 112, 90), (170, 142, 110), (204, 176, 138), (230, 208, 170)],
-    [(28, 32, 42), (56, 58, 62), (90, 88, 82), (126, 118, 100), (162, 150, 122), (198, 184, 150), (226, 214, 182)],
-    [(34, 28, 36), (68, 52, 50), (108, 80, 64), (148, 108, 80), (184, 140, 100), (216, 172, 128), (240, 204, 160)],
-    [(26, 30, 38), (52, 56, 60), (84, 86, 84), (118, 116, 104), (154, 148, 128), (190, 182, 156), (220, 214, 188)],
+# le toit de la halle : les tuiles plates du puits (assets/puits_hd.png), comme tous les toits du jeu
+# (js/carte/toit.js) ; quatre briques proches, l'ombre qui tire vers le lie-de-vin, la lumière vers l'orangé
+TUILES = [rampe(c, N) for c in (
+    [(34, 20, 26), (64, 34, 32), (94, 48, 44), (120, 60, 52), (144, 78, 62), (172, 104, 80), (204, 138, 104)],
+    [(36, 22, 28), (70, 36, 34), (102, 52, 46), (130, 64, 56), (154, 84, 66), (182, 112, 86), (212, 146, 110)],
+    [(32, 20, 24), (60, 32, 30), (88, 46, 42), (112, 56, 50), (136, 72, 58), (164, 98, 76), (196, 130, 98)],
+    [(38, 22, 26), (74, 40, 34), (108, 58, 48), (138, 72, 58), (162, 92, 70), (190, 120, 90), (218, 154, 116)],
 )]
+MOUSSE = rampe([(40, 52, 30), (72, 94, 44), (102, 124, 58), (134, 150, 76), (170, 178, 104)], N)
 
 
 def planche(k, s):
@@ -327,7 +330,7 @@ def dans(px, py, poly):
 
 
 def halle_toit():
-    """Le toit de la halle, à croupes, couvert de bardeaux de bois gris, posé sur ses quatre poteaux : le pan de
+    """Le toit de la halle, à croupes, couvert des tuiles plates du puits, posé sur ses quatre poteaux : le pan de
     devant face à nous, celui de derrière en raccourci (une bande claire), les deux croupes (la gauche dans la
     lumière, la droite à l'ombre), le faîtage, l'égout et sa planche de rive. Son rectangle d'égout couvre les
     poteaux (2 cases d'écart entre ceux du devant et ceux du fond, la largeur de la halle) et déborde de DEBORD px.
@@ -356,7 +359,7 @@ def halle_toit():
             pan = next((k for k, poly in pans.items() if dans(x + 0.5, y + 0.5, poly)), None)
             if not pan:
                 continue
-            # les rangs de bardeaux (4 px), parallèles à l'égout de leur pan ; décalés d'un rang à l'autre
+            # les rangs de tuiles (6 px), parallèles à l'égout de leur pan ; décalés d'un rang à l'autre
             if pan == 'devant':
                 v = eg - y
                 q = x
@@ -369,33 +372,40 @@ def halle_toit():
             else:
                 v = xb - x
                 q = y
-            rang = int(v) // 4
-            qq = q + (rang % 2) * 3
-            bard = qq // 6
-            R = BARDEAU[int((bruit(rang, bard, 100) + 1) * 2) % 4]
-            g = 0.58 + 0.08 * bruit(rang, bard, 101) + 0.03 * bruit(x, y, 102)
-            r = int(v) % 4
-            if r == 0:
-                g -= 0.20                                   # le bas du bardeau : l'ombre du rang qui le recouvre
-            elif r == 3:
-                g += 0.06
-            if qq % 6 == 0:
-                g -= 0.10                                   # le joint entre deux bardeaux
+            rang = int(v) // 6
+            qq = q + (rang % 2) * 4
+            qq -= int(bruit(rang, qq // 8, 104) + 1)          # des joints déplacés : des tuiles de longueurs inégales
+            tl = qq // 8
+            R = TUILES[int((bruit(rang, tl, 100) + 1) * 2) % 4]
+            g = 0.50 + 0.07 * bruit(rang, tl, 101) + 0.03 * bruit(x, y, 102)
+            r = int(v) % 6
+            if r == 5:
+                g -= 0.24                                   # le haut du rang : l'ombre du rang qui le recouvre
+            elif r == 4:
+                g -= 0.10
+            elif r == 0:
+                g += 0.08                                   # le bas de la tuile, éclairé
+            if qq % 8 == 0:
+                g -= 0.14                                   # le joint entre deux tuiles
             g *= ombre[pan]
             if pan == 'devant':
                 g -= 0.06 * (y - yf) / max(1, eg - yf)      # un peu plus sombre vers l'égout (froid)
+            # la mousse, par plaques (un bruit lent), au bas des tuiles et dans les joints
+            m = (bruit(x // 6, y // 6, 105) + bruit(x // 3, y // 3, 106) * 0.5) / 1.5
+            if m > 0.68 and r < 5 and bruit(x, y, 107) < (m - 0.68) * 6 - 0.3:
+                R, g = MOUSSE, (0.45 + 0.25 * (r == 0) + 0.1 * bruit(x, y, 108)) * ombre[pan]
             t.put(x, y, ton(R, max(0.05, min(0.97, g))))
-    # le faîtage : des bardeaux posés à cheval, clairs dessus, leur ombre dessous
+    # le faîtage : des tuiles posées à cheval, clairs dessus, leur ombre dessous
     for x in range(xf0 - 1, xf1 + 2):
         u = (x - xf0) / max(1, xf1 - xf0)
-        t.put(x, yf - 1, ton(BARDEAU[1], 0.88 - 0.16 * u))
-        t.put(x, yf, ton(BARDEAU[1], 0.70 - 0.16 * u))
-        t.put(x, yf + 1, ton(BARDEAU[1], 0.30 - 0.08 * u))
+        t.put(x, yf - 1, ton(TUILES[1], 0.80 - 0.16 * u))
+        t.put(x, yf, ton(TUILES[1], 0.60 - 0.16 * u))
+        t.put(x, yf + 1, ton(TUILES[1], 0.24 - 0.08 * u))
     # les arêtiers : un trait clair (à gauche) ou sombre (à droite)
     for (xs, ys), (xe, ye), c in (((xf0, yf), (xa, ar), 0.86), ((xf0, yf), (xa, eg), 0.80), ((xf1, yf), (xb, ar), 0.40), ((xf1, yf), (xb, eg), 0.26)):
         n = max(abs(xe - xs), abs(ye - ys))
         for k in range(n + 1):
-            t.put(round(xs + (xe - xs) * k / n), round(ys + (ye - ys) * k / n), ton(BARDEAU[0], c))
+            t.put(round(xs + (xe - xs) * k / n), round(ys + (ye - ys) * k / n), ton(TUILES[0], c))
     # l'égout : la planche de rive sous le pan de devant (claire à gauche, à l'ombre à droite)
     for x in range(xa, xb + 1):
         u = (x - xa) / (xb - xa)

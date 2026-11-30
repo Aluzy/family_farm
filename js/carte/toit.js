@@ -6,15 +6,14 @@
  *   - le pan de devant, face à nous ; celui de derrière vu en raccourci, une bande fine et claire en
  *     haut (TOIT.haut de la profondeur, ou en px) ; aux deux bouts, les croupes en triangle (la
  *     gauche dans la lumière), dont les arêtiers vont des bouts du faîtage aux angles du toit ;
- *   - des rangs de tuiles de 8 px, décalés d'un rang à l'autre (batiments.py tuile) ;
+ *   - les tuiles plates du puits (assets/puits_hd.png) : des rangs de 6 px, décalés, des tuiles de
+ *     longueurs inégales, chacune son ton, de la mousse par plaques ;
  *   - le faîtage, une ligne de tuiles rondes, entre les deux croupes ;
  *   - le bord sombre, un débord de TOIT.debord px sur les côtés ; sous le pan de devant, l'égout,
  *     la planche de rive et l'ombre du toit sur le haut de la façade.
  *
  *   const { cv, c0, r0, r1, dx } = CarteKit.toit(cases, cols)   // cases : les tuiles couvertes
  *   CarteKit.toit(cases, cols, true)                             // un toit de verre (la Serre)
- *   CarteKit.toit(cases, cols, false, 'chaume')                  // une autre couverture (les hameaux :
- *                                                                // ardoise, chaume, roseaux)
  *   textures.addCanvas(clé, cv) ; image en (c0 * T − dx, r0 * T − hauteur), origine en haut à gauche
  *
  * Script classique, chargé après le kit (js/carte/kit.js). Voir docs/architecture-phaser.md.
@@ -24,13 +23,13 @@
 
   const K = global.CarteKit;
   const T = K.T;
-  // la couverture (batiments.py COUVERTURES['tuile'] : la tuile, son arête claire, le rang
-  // sombre, le joint), le contour, l'ombrage de chaque pan (le soleil en haut à gauche : le pan
+  // la couverture (les tons du toit du puits : la tuile, son arête claire, le rang sombre, le
+  // joint), le contour, l'ombrage de chaque pan (le soleil en haut à gauche : le pan
   // de derrière et la croupe gauche dans la lumière, la croupe droite à l'ombre), l'épaisseur du
   // pan de derrière (une part de la profondeur, ou des px), le débord sur les côtés (px), la planche de rive sous l'égout,
   // l'ombre que le toit porte sur la façade
   const R = K.TOIT = {
-    tuile: [134, 78, 56], claire: [166, 102, 72], sombre: [88, 50, 38], joint: [104, 60, 44], contour: [40, 31, 31],
+    tuile: [128, 64, 56], claire: [160, 92, 70], sombre: [72, 38, 32], joint: [92, 48, 40], contour: [40, 31, 31],
     ombrage: { bas: 1, haut: 1.14, gauche: 1.1, droite: 0.78 }, haut: 4, debord: 3,
     planche: [[122, 80, 52], [98, 64, 42]], ombre: 0.35,
   };
@@ -51,56 +50,52 @@
     return [teinte(VERRE.vitre, R.ombrage[sens]), VERRE.alpha];
   }
 
-  // Les autres couvertures (les hameaux du grand monde, fiche 7a : js/carte/ferme/hameaux.js) : leurs
-  // tons (la couverture, son arête claire, le rang sombre, le joint), la hauteur d'un rang et la
-  // largeur d'une pièce (px), le grain (0 : des pièces nettes ; plus : des brins qui varient), le
-  // faîtage (ses rangées de couleurs, du haut vers le bas) :
-  //   - l'ardoise de la montagne : de petites plaques gris bleu, nettes, en rangs serrés ;
-  //   - le chaume de la forêt et de la lande : de la paille en rangs épais, ses brins qui varient,
-  //     un faîtage de paille tassée, plus sombre ;
-  //   - les roseaux du marais : le même, plus vert et plus sombre.
-  const COUVERTURES = {
-    ardoise: { tuile: [86, 96, 112], claire: [128, 140, 158], sombre: [48, 54, 66], joint: [62, 70, 84], rang: 5, large: 6, grain: 0,
-      faite: [[40, 31, 31], [118, 128, 146], [92, 102, 118], [70, 78, 92], [48, 54, 66], [40, 31, 31]] },
-    chaume: { tuile: [176, 142, 78], claire: [214, 184, 116], sombre: [112, 84, 42], joint: [146, 112, 58], rang: 6, large: 3, grain: 1,
-      faite: [[40, 31, 31], [150, 118, 62], [132, 100, 52], [120, 90, 46], [96, 72, 36], [40, 31, 31]] },
-    roseaux: { tuile: [150, 136, 82], claire: [188, 176, 116], sombre: [86, 78, 46], joint: [120, 108, 64], rang: 6, large: 3, grain: 1,
-      faite: [[40, 31, 31], [126, 114, 68], [110, 100, 60], [98, 88, 52], [78, 70, 40], [40, 31, 31]] },
-  };
+  // (un hasard fixe, de 0 à 1, pour le pixel ou la pièce (a, b))
   const brin = (a, b) => { let h = Math.imul(a * 374761393 + b * 668265263, 1274126177); h ^= h >>> 13; return ((h >>> 0) % 1000) / 1000; };
 
-  // La pièce de couverture C du pixel (x, y) d'un pan dont l'égout est du côté `sens`.
-  function couvre(x, y, sens, C) {
-    const [a, b] = sens === 'bas' || sens === 'haut' ? [x, y] : [y, x];
-    const rang = Math.floor(b / C.rang), ta = (((a + Math.floor(C.large / 2) * (rang % 2)) % C.large) + C.large) % C.large;
-    let tb = ((b % C.rang) + C.rang) % C.rang;
-    if (sens === 'haut' || sens === 'gauche') tb = C.rang - 1 - tb;
-    let c;
-    if (!C.grain) c = tb === 0 ? C.sombre : tb === C.rang - 1 ? C.claire : ta === 0 ? C.joint : mel(C.tuile, C.claire, (tb - 1) / 8);
-    else {
-      // (des brins : chacun sa teinte, plus sombres sous le rang du dessus)
-      const r = brin(Math.floor(a / C.large) * 3 + (a % C.large), rang);
-      c = tb === 0 ? C.sombre : tb === 1 ? mel(C.sombre, C.joint, r) : r < 0.25 ? C.joint : r > 0.8 ? C.claire : mel(C.tuile, C.claire, (tb - 2) / 6);
-    }
-    return teinte(c, R.ombrage[sens]);
-  }
-
-  // La tuile du pixel (x, y) d'un pan dont l'égout est du côté `sens` (batiments.py tuile).
+  // La tuile du pixel (x, y) d'un pan dont l'égout est du côté `sens` : les tuiles plates du
+  // puits (assets/puits_hd.png). Des rangs de TUILE.rang px, décalés ; dans un rang, des tuiles
+  // de TUILE.large px, leurs joints déplacés d'un pixel au hasard (des longueurs inégales) ; chaque
+  // tuile prend son ton entre la brique sombre et la claire, le haut du rang dans l'ombre de
+  // celui du dessus, le bas éclairé ; çà et là, une tache de mousse.
+  const TUILE = { rang: 6, large: 8, tons: [[110, 56, 48], [124, 62, 54], [134, 68, 58], [144, 78, 62]],
+    mousse: [[78, 98, 46], [102, 124, 58], [128, 146, 72]], mousseSeuil: 0.78 };
+  // (un bruit lent, des cellules de 12 px lissées : où la mousse a pris)
+  const lent = (x, y) => {
+    const u = x / 12, v = y / 12, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    const sx = fu * fu * (3 - 2 * fu), sy = fv * fv * (3 - 2 * fv);
+    const n = (p, q) => brin(p * 13 + 101, q * 17 + 7);
+    return n(i, j) * (1 - sx) * (1 - sy) + n(i + 1, j) * sx * (1 - sy) + n(i, j + 1) * (1 - sx) * sy + n(i + 1, j + 1) * sx * sy;
+  };
   function tuile(x, y, sens) {
     const [a, b] = sens === 'bas' || sens === 'haut' ? [x, y] : [y, x];
-    const rang = Math.floor(b / 8), ta = (a + 4 * (rang % 2)) % 8;
-    let tb = ((b % 8) + 8) % 8;
-    if (sens === 'haut' || sens === 'gauche') tb = 7 - tb;
-    const c = tb <= 1 ? R.sombre : tb === 7 ? R.claire : ta === 0 ? R.joint : mel(R.tuile, R.claire, (tb - 2) / 10);
+    const L = TUILE.large, H = TUILE.rang, rang = Math.floor(b / H), dec = (rang * 3) % L;
+    const joint = (k) => k * L + dec + Math.round(brin(k, rang * 7 + 1) * 2) - 1;
+    let k = Math.floor((a - dec) / L);
+    if (a >= joint(k + 1)) k++;
+    else if (a < joint(k)) k--;
+    const ta = a - joint(k), fin = joint(k + 1) - 1 - a;
+    let tb = ((b % H) + H) % H;
+    if (sens === 'haut' || sens === 'gauche') tb = H - 1 - tb;
+    const base = TUILE.tons[Math.floor(brin(k * 5 + 3, rang) * TUILE.tons.length) % TUILE.tons.length];
+    let c;
+    if (tb === 0) c = R.sombre;                                       // l'ombre du rang du dessus
+    else if (ta === 0) c = tb === 1 ? R.sombre : R.joint;             // le joint
+    else if (tb === 1) c = mel(R.joint, base, 0.5);
+    else if (tb === H - 1) c = ta === 1 || fin === 0 ? mel(R.joint, base, 0.6) : mel(base, R.claire, 0.55);   // le bas, éclairé, ses coins arrondis
+    else c = mel(base, R.claire, (tb - 2) * 0.08 + (brin(a, b) - 0.5) * 0.12);
+    // (la mousse : par plaques, au bas des tuiles et dans les joints)
+    const m = lent(x, y + 40 * (sens === 'haut'));
+    if (m > TUILE.mousseSeuil && tb >= 1 && brin(a * 3, b) < (m - TUILE.mousseSeuil) * 16) c = TUILE.mousse[Math.min(2, Math.floor(brin(a, b * 5) * 2 + (tb >= H - 2 ? 1 : 0)))];
     return teinte(c, R.ombrage[sens]);
   }
 
   // L'image d'un toit : un canevas qui couvre les cases `cases` (de la grille à `cols`
   // colonnes) et le débord ; { cv, c0, r0, r1, dx } (dx : le débord, à gauche des cases).
   // `verre` : un toit de verre (la Serre), on voit au travers.
-  // `couverture` : une autre couverture que la tuile (COUVERTURES : ardoise, chaume, roseaux).
-  function toit(cases, cols, verre = false, couverture = null) {
-    const C = !verre && couverture ? COUVERTURES[couverture] || null : null;
+  // (tous les toits ont les tuiles du puits : les hameaux qui demandaient l'ardoise, le chaume ou les
+  // roseaux aussi)
+  function toit(cases, cols, verre = false) {
     const S = new Set(cases);
     let c0 = Infinity, c1 = -Infinity, r0 = Infinity, r1 = -Infinity;
     for (const t of cases) {
@@ -142,7 +137,7 @@
           continue;
         }
         const z = zone(x, y);
-        let [c, a] = verre ? vitre(x, y, z) : [C ? couvre(x, y, z, C) : tuile(x, y, z), 255];
+        let [c, a] = verre ? vitre(x, y, z) : [tuile(x, y, z), 255];
         // les arêtiers (là où le pan change), le bord
         if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => zone(x + u, y + v) !== z)) { c = verre ? (z === 'gauche' || z === 'haut' ? VERRE.boisClair : VERRE.boisSombre) : z === 'gauche' || z === 'haut' ? R.claire : R.contour; a = 255; }
         if (x === x0 || x === x1 - 1 || y === 0 || !dedans(x, y - 1) || !dedans(x - 1, y) || !dedans(x + 1, y)) { c = verre ? VERRE.boisSombre : R.contour; a = 255; }
@@ -151,12 +146,12 @@
     }
     // le faîtage : une ligne de tuiles rondes entre les deux croupes
     // (de verre : une poutre de bois, plus fine)
-    const rangs = verre ? [VERRE.boisSombre, VERRE.boisClair, VERRE.bois, VERRE.boisSombre] : C ? C.faite : [R.contour, R.claire, teinte(R.claire, 1.08), R.tuile, R.sombre, R.contour];
+    const rangs = verre ? [VERRE.boisSombre, VERRE.boisClair, VERRE.bois, VERRE.boisSombre] : [R.contour, R.claire, teinte(R.claire, 1.08), R.tuile, R.sombre, R.contour];
     for (let x = x0 + rentre; x < x1 - rentre; x++) {
       for (let k = 0; k < rangs.length; k++) {
         const y = faite - (verre ? 2 : 3) + k;
         if (y < 0 || y >= E || !dedans(x, y)) continue;
-        met(x + D, y, !verre && !C && (x - x0) % 6 === 0 && k > 0 && k < 5 ? R.sombre : C && C.grain && k > 0 && k < 5 && brin(x, k) < 0.2 ? C.sombre : rangs[k]);
+        met(x + D, y, !verre && (x - x0) % 6 === 0 && k > 0 && k < 5 ? R.sombre : rangs[k]);
       }
     }
     g.putImageData(img, 0, 0);
