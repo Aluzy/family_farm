@@ -11,8 +11,8 @@
  * marche de la région (le Worker) : on entre par les portes, on bute sur le reste.
  *
  * Ici, ce que la planche ne fait pas :
- *   - les toits : un par maison (CarteKit.toit, js/carte/toit.js : tuiles, ardoise, chaume ou roseaux
- *     selon le style du hameau), faits quand la région du hameau est dessinée, retirés avec elle ; il
+ *   - les toits : un par maison (CarteKit.toit, js/carte/toit.js : les tuiles du puits, quel que soit le
+ *     style du hameau), faits quand la région du hameau est dessinée, retirés avec elle ; il
  *     s'efface quand le personnage est dans la maison, à moitié quand il passe derrière (comme chez
  *     lui, toits.js) ; sa cheminée (au-dessus du foyer), d'où monte la fumée (pas avec « animations
  *     réduites ») ;
@@ -53,7 +53,6 @@
   const FUMEE = { toutes: 520, monte: 26, vie: 2600, vue: 220, max: 60 };
   const PANNEAU = { l: 12, h: 30 };
   const NUIT = { vitre: { rayon: 7, alpha: 0.95, dy: -16 }, sol: { rayon: 22, aplati: 0.55, alpha: 0.55, dy: 8 }, dedans: { alpha: 0.5 } };
-  const TOITS = { tuiles: null, ardoise: 'ardoise', chaume: 'chaume', roseaux: 'roseaux' };
   // la cheminée de chaque matière (des pierres, des briques, du torchis) : son corps, son arête claire
   const BRIQUES = { tuiles: ['#8a4a36', '#b06a4e'], ardoise: ['#6a6660', '#97928a'], chaume: ['#7a6a58', '#a8957c'], roseaux: ['#6e6250', '#9a8a70'] };
 
@@ -162,7 +161,7 @@
         // (une clé neuve à chaque fois, comme toits.js : une texture retirée ne revient jamais sous
         // la même clé, le rendu pourrait en garder l'ancienne)
         this.hameauxN = (this.hameauxN || 0) + 1;
-        const { cv, c0, r0, r1, dx } = K.toit(cases, W, false, TOITS[couverture]), key = `toit_${m.id}_${this.hameauxN}`;
+        const { cv, c0, r0, r1, dx } = K.toit(cases, W, false), key = `toit_${m.id}_${this.hameauxN}`;
         const use = this.toitUse(p.id, m.id);
         if (use) abimer(cv, m.id);
         this.textures.addCanvas(key, cv);
@@ -195,7 +194,7 @@
       for (const t of e.toits) {
         const use = this.toitUse(e.plan.id, t.maison.id);
         if (use === t.use) continue;
-        const { cv } = K.toit(t.cases, W, false, TOITS[t.couverture]);
+        const { cv } = K.toit(t.cases, W, false);
         if (use) abimer(cv, t.maison.id);
         this.hameauxN = (this.hameauxN || 0) + 1;
         const key = `toit_${t.maison.id}_${this.hameauxN}`;
