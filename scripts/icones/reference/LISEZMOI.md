@@ -8,7 +8,9 @@ Ces icônes de 32 × 32 viennent de planches de référence :
 - une deuxième planche de 5 × 8 (les 15 plats suivants, les poissons, les produits d'alpage, croissant, pizza,
   burger, frites, moût de houblon, herbes de montagne, algues, étoile de mer, laine, bois, pierre, paille) ;
 - une troisième planche de 5 × 8 (fossiles, pierres précieuses, corail, perle, fleurs, ordinateur, conserve,
-  l'équipement, les minerais, les lingots, la pomme dorée, fibre, planche, clous, corde, tissu).
+  l'équipement, les minerais, les lingots, la pomme dorée, fibre, planche, clous, corde, tissu) ;
+- une quatrième planche de 5 × 8 (l'arrosoir, les objets de la ferme et les machines, le chemin, le pas japonais en
+  pierre).
 Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
 moyennés, 20 tons par icône).
 
