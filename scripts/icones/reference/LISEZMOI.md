@@ -6,7 +6,9 @@ Ces icônes de 32 × 32 viennent de planches de référence :
   salicorne, riz, myrtille, baies, farine, huile, houblon, cacao, vanille, café, sucre, épices, lait, viandes,
   truite, saumon, faisselle, tomme de cave, pain, et 15 plats) ;
 - une deuxième planche de 5 × 8 (les 15 plats suivants, les poissons, les produits d'alpage, croissant, pizza,
-  burger, frites, moût de houblon, herbes de montagne, algues, étoile de mer, laine, bois, pierre, paille).
+  burger, frites, moût de houblon, herbes de montagne, algues, étoile de mer, laine, bois, pierre, paille) ;
+- une troisième planche de 5 × 8 (fossiles, pierres précieuses, corail, perle, fleurs, ordinateur, conserve,
+  l'équipement, les minerais, les lingots, la pomme dorée, fibre, planche, clous, corde, tissu).
 Chaque case a été découpée, son fond (et les chiffres de la capture) retirés, puis ramenée à 32 × 32 (les pixels
 moyennés, 20 tons par icône).
 
