@@ -167,15 +167,19 @@ def chaud(im, part, graine=0):
 
 
 def rougeoie(im, part, graine=0):
-    """La vitre du four de la cuisinière (les tons sombres du bas, au milieu) qui rougeoie : mêlée d'orangé aux `part`."""
+    """La vitre du four de la cuisinière qui rougeoie (la porte reste noire) : les tons sombres de la vitre (au milieu
+    de la porte, rangées 69 à 83 % de la hauteur, colonnes 27 à 73 % de la largeur), mêlés d'orangé aux `part`, plus
+    chaud vers le bas, avec un peu de hasard (le feu qui danse)."""
     a = np.array(im).astype(float)
     h, w = a.shape[:2]
     lum = a[:, :, :3].mean(2)
+    y0, y1, x0, x1 = int(h * 0.69), int(h * 0.83), int(w * 0.27), int(w * 0.73)
     zone = np.zeros((h, w), bool)
-    zone[int(h * 0.55):int(h * 0.88), int(w * 0.2):int(w * 0.8)] = True
-    vitre = zone & (a[:, :, 3] > 0) & (lum < 60)
-    t = part * (0.8 + 0.4 * np.random.default_rng(graine).random((h, w)))
-    for c, v in enumerate((235, 120, 40)):
+    zone[y0:y1, x0:x1] = True
+    vitre = zone & (a[:, :, 3] > 0) & (lum < 55)
+    bas = np.clip((np.arange(h)[:, None] - y0) / max(1, y1 - y0), 0, 1)
+    t = np.clip(part * (0.75 + 0.35 * bas) * (0.85 + 0.3 * np.random.default_rng(graine).random((h, w))), 0, 0.95)
+    for c, v in enumerate((255, 140, 40)):
         a[:, :, c] = np.where(vitre, a[:, :, c] * (1 - t) + v * t, a[:, :, c])
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
@@ -210,7 +214,7 @@ def blocs_hd():
     cui = contour(reduit(dessin('cuisiniere'), 46, 68))
     correspond[BLOCS['cuisiniere']] = len(images)
     images.append(case(cui, FW, FH))
-    for k, part in enumerate((0.3, 0.45, 0.35, 0.5)):
+    for k, part in enumerate((0.6, 0.8, 0.65, 0.85)):
         correspond[BLOCS['cuisiniere_feu'] + k] = len(images)
         images.append(case(rougeoie(cui, part, k + 1), FW, FH))
     # le convoyeur : le milieu du dessin (sans ses bouts) pour un segment, sa moitié droite pour le bout de la ligne ;
@@ -221,10 +225,13 @@ def blocs_hd():
     # qui se touchent ; le bout, à la même échelle, prend la suite du dessin, son bord gauche contre la case, son
     # contour à droite)
     k = 48 / (w * 0.44)
+    # (tassé en hauteur : 34 px fins, 11 px de carte, à peu près la hauteur de l'ancien convoyeur)
+    tasse = 34 / (h * k)
     for nom, (x0, x1) in (('convoyeur', (0.28, 0.72)), ('convoyeur_bout', (0.72, 1.0))):
         part = conv.crop((int(w * x0), 0, int(w * x1), h))
+        part = part.resize((part.width, round(part.height * tasse)), Image.BOX)
         W = 48 if nom == 'convoyeur' else round(part.width * k)
-        im = contour(reduit(part, W, round(h * k) + 1))
+        im = contour(reduit(part, W, round(part.height * k) + 1))
         a = np.array(im)
         a[:, 0] = 0
         if nom == 'convoyeur':
