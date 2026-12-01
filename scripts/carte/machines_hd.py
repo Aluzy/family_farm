@@ -132,8 +132,8 @@ def blocs_hd():
     FW, FH = 60, 90
     # (la presse, allongée d'un tiers en hauteur)
     etire = {'pressoir': 1.3}
-    # (l'ensacheuse, agrandie d'un tiers : elle déborde un peu de sa case, de chaque côté)
-    grand = {'ensacheuse': 1.3}
+    # (l'ensacheuse et le réservoir, agrandis d'un tiers : ils débordent un peu de leur case, de chaque côté)
+    grand = {'ensacheuse': 1.3, 'reservoir': 1.3}
     ordre = [('reservoir', 5), ('pressoir', 2), ('centrifugeuse', 2), ('mixeur', 2), ('chaudron', 2), ('tonneau', 2),
              ('ensacheuse', 2), ('panneau', 1), ('batterie', 1)]
     source = {'panneau': 'panneau_solaire'}

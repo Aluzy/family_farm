@@ -177,7 +177,7 @@ const CULTURE_MONTE = 0;
     key: 'blocs', file: 'blocs.png', frame: { frameWidth: 16, frameHeight: 24 },
     // (le réservoir, les machines des chaînes, le panneau solaire et la batterie en définition double, trois fois plus fins
     // (60 × 90 par image, posées par le milieu du bas, affichées à `echelle` ; la presse allongée d'un tiers en
-    // hauteur, l'ensacheuse agrandie d'un tiers), tirés de la planche des machines (scripts/carte/machines_hd.py) ;
+    // hauteur, l'ensacheuse et le réservoir agrandis d'un tiers), tirés de la planche des machines (scripts/carte/machines_hd.py) ;
     // `frames` : la première image de chacun, dans le même ordre que blocs.png (à l'arrêt puis en marche ; la jauge
     // du réservoir du vide au plein) ; chantier.js blocHd)
     hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 60, frameHeight: 90 }, echelle: 1 / 3,
