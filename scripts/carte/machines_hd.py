@@ -5,7 +5,7 @@ La planche (scripts/carte/planches/machines.jpg, 5 × 5 cases) est la même que 
 Chaque dessin y est découpé (son fond uni retiré jusqu'à son contour), puis ramené trois fois plus fin que la carte
 et affiché à un tiers (comme le puits, puits_hd.png) : sur un écran de téléphone, il garde son détail.
 
-  - assets/blocs_hd.png : 48 × 72 par image (3 × la case de blocs.png) ; chaque machine des chaînes (à l'arrêt, en
+  - assets/blocs_hd.png : 48 × 90 par image (3 × la case de blocs.png, et de la place au-dessus) ; chaque machine des chaînes (à l'arrêt, en
     marche), le panneau solaire, la batterie. Leur première image : BLOCS_CARTE.hd.frames (js/carte/ferme/config.js),
     imprimée à la fin. (Le réservoir garde son image de blocs.png.)
   - assets/pompe_hd.png : la pompe, posée contre le puits (WELL.pompeHd).
@@ -81,10 +81,11 @@ def dessin(nom, marge=11):
     return im.crop(im.getbbox())
 
 
-def reduit(im, w, h, couleurs=48):
-    """Ramené à w × h au plus (proportions gardées) : les pixels moyennés, le bord net, une palette courte."""
+def reduit(im, w, h, couleurs=48, etire=1.0):
+    """Ramené à w × h au plus (proportions gardées), puis allongé de `etire` en hauteur : les pixels moyennés, le bord
+    net, une palette courte."""
     k = min(w / im.width, h / im.height)
-    W, H = max(1, round(im.width * k)), max(1, round(im.height * k))
+    W, H = max(1, round(im.width * k)), max(1, round(im.height * k * etire))
     pre = np.array(im).astype(float)
     pre[:, :, :3] *= pre[:, :, 3:4] / 255
     p = np.array(Image.fromarray(pre.astype(np.uint8), 'RGBA').resize((W, H), Image.BOX)).astype(float)
@@ -128,14 +129,16 @@ def jauge(c, x, y0, y1, part):
 
 
 def blocs_hd():
-    FW, FH = 48, 72
+    FW, FH = 48, 90
+    # (la presse, allongée d'un tiers en hauteur)
+    etire = {'pressoir': 1.3}
     ordre = [('pressoir', 2), ('centrifugeuse', 2), ('mixeur', 2), ('chaudron', 2), ('tonneau', 2),
              ('ensacheuse', 2), ('panneau', 1), ('batterie', 1)]
     source = {'panneau': 'panneau_solaire'}
     frames, images = {}, []
     for nom, n in ordre:
         frames[nom] = len(images)
-        im = contour(reduit(dessin(source.get(nom, nom)), FW - 4, FH - 4))
+        im = contour(reduit(dessin(source.get(nom, nom)), FW - 4, 68, etire=etire.get(nom, 1.0)))
         for k in range(n):
             c = Image.new('RGBA', (FW, FH))
             c.alpha_composite(im, ((FW - im.width) // 2, FH - im.height))

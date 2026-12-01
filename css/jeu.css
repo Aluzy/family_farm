@@ -1998,8 +1998,6 @@ body.construction .stage-hud > :not(.build-dock):not(.pose-meuble):not(.build-ou
   font-size: 0.72rem; font-weight: 800; line-height: 1;
   color: var(--color-earth);
 }
-/* sur le dessin d'une machine (qui remplit la case), le nombre sur un fond clair */
-.build-slot:has(.build-slot-dessin) .build-slot-n { padding: 1px 2px; border-radius: 3px; background: rgba(var(--wood-bg-rgb), 0.9); }
 /* le style d'aménagement d'un bloc (js/engine/styles.js) : sa petite icône, en haut à gauche */
 .build-slot-style { position: absolute; left: 2px; top: 1px; font-size: 0.62rem; line-height: 1; pointer-events: none; }
 /* A-2 (js/ui/catalogue.js) : un favori, sa petite étoile en haut à droite ; l'appui long qui le met en
@@ -2032,14 +2030,6 @@ body.construction .stage-hud > :not(.build-dock):not(.pose-meuble):not(.build-ou
 .plan.inconnu { opacity: 0.8; }
 .build-slot.epuise { opacity: 0.55; }
 .build-slot-img { max-width: 30px; max-height: 30px; image-rendering: pixelated; pointer-events: none; }
-/* une machine des chaînes de production : son dessin de la carte (une case de 16 × 24 de blocs.png,
-   --f : son rang), agrandi deux fois */
-.build-slot-dessin {
-  display: block; width: 32px; height: 48px; margin: auto;
-  background-repeat: no-repeat; background-size: auto 48px; background-position: calc(var(--f) * -32px) 0;
-  image-rendering: pixelated; pointer-events: none;
-}
-.build-bulle .build-slot-dessin { transform: scale(0.75); }
 /* un rosier grimpant (acheté en gemmes) : son dessin (une case de 20 × 40 de rosiers.png, --f : son coloris) */
 .build-slot-rosier {
   display: block; width: 20px; height: 40px; margin: auto;
@@ -2093,7 +2083,6 @@ body.construction .stage-hud > :not(.build-dock):not(.pose-meuble):not(.build-ou
 .atelier-detail-ico { font-size: 2rem; line-height: 1; }
 /* le dessin d'un bloc dans une pastille (ce que donne la recette) : à sa taille, sans l'agrandir */
 .atelier-mini { display: inline-flex; vertical-align: middle; margin-left: 3px; }
-.atelier-mini .build-slot-dessin { width: 16px; height: 24px; background-size: auto 24px; background-position: calc(var(--f) * -16px) 0; }
 .atelier-mini .build-slot-img { max-width: 20px; max-height: 20px; }
 .atelier-detail-ico .px { --pxs: 40px; }
 .atelier-detail-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
@@ -3907,7 +3896,6 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 .chaine-case { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; min-width: 0; max-width: 70px; }
 .chaine-case small { font-size: 9px !important; line-height: 1.1; text-align: center; white-space: nowrap; color: var(--color-ink); }
 .chaine-case.bout small { white-space: normal; }
-.chaine-dessin .build-slot-dessin { width: 32px; height: 48px; }
 .chaine-vide {
   display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: 16px 0 2px;
   border: 2px dashed var(--color-earth); border-radius: 6px; color: var(--color-earth); font-size: 18px !important;
@@ -3920,7 +3908,6 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 .chaine-recette { display: flex; align-items: center; gap: 4px; padding: 4px 2px; border-bottom: 1px solid var(--border); }
 .chaine-recette.verrou { opacity: 0.45; }
 .chaine-outils { display: flex; flex: 0 0 auto; }
-.chaine-mini .build-slot-dessin { width: 16px; height: 24px; background-size: auto 24px; background-position: calc(var(--f) * -16px) 0; }
 .chaine-fleche { margin: 0 2px; }
 .chaine-produit { font-size: 22px !important; }
 .chaine-recette-txt { display: flex; flex-direction: column; min-width: 0; }
