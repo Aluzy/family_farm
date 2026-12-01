@@ -111,7 +111,7 @@
         // l'écran de chargement (jeu.html) : les images comptent pour 10 à 70 %
         L.on('progress', (p) => { if (global.Chargement) global.Chargement.avance(0.1 + 0.6 * p); });
         L.on('loaderror', (file) => this.missing.add(file.key));
-        L.image('crops', v('crops.png')); L.image('crops_x2', v('crops_x2.png'));
+        L.image('crops', v('crops.png')); L.image('crops_hd', v('crops_hd.png'));
         // (piste 4 : les petites images entrent par leurs atlas, js/carte/atlas.js ; les autres, seules)
         const A = K.atlas;
         A.image(this, 'soil_dry', 'soil_dry.png', v);
@@ -173,7 +173,7 @@
         // la végétation du grand monde (scripts/carte/vegetation.py, js/carte/ferme/vegetation.js)
         if (this.ctx.monde) { L.image('vegetation', v('vegetation.png')); L.json('vegetation_cases', v('vegetation.json')); }
         // ses rochers, ses falaises, sa côte (scripts/carte/roches.py, js/carte/ferme/vegetation.js)
-        if (this.ctx.monde) { L.image('roches', v('roches.png')); L.image('roches_x2', v('roches_x2.png')); L.json('roches_cases', v('roches.json')); }
+        if (this.ctx.monde) { L.image('roches', v('roches.png')); L.image('roches_hd', v('roches_hd.png')); L.json('roches_cases', v('roches.json')); }
         // ses lieux (les coins de pêche, les lieux du récit : scripts/carte/lieux.py) et ses bêtes
         // (scripts/carte/faune.py : une planche par espèce, découpée d'après faune.json ;
         // js/carte/ferme/faune-monde.js)
@@ -189,7 +189,7 @@
           L.json('port_ile_cases', v('port_ile.json'));
           L.json('faune_cases', v('faune.json'));
           // l'île de 300 × 300 : ses cultures sauvages et ses fruitiers (js/carte/ferme/vegetation.js)
-          if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_x2', v('crops_x2.png')); L.image('ile_fruitiers', v('verger.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
+          if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_hd', v('crops_hd.png')); L.image('ile_fruitiers', v('verger.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
         }
       }
 

@@ -78,7 +78,7 @@
   // les deux planches : la végétation (fiche 5b), les rochers (fiche 5c) ; leurs sortes (ctx.monde)
   const PLANCHES = [
     { cle: 'vegetation', json: 'vegetation_cases', donnees: 'vegetation', sortes: 'sortes' },
-    { cle: 'roches', json: 'roches_cases', donnees: 'roches', sortes: 'roches', x2: 'roches_x2' },
+    { cle: 'roches', json: 'roches_cases', donnees: 'roches', sortes: 'roches', hd: 'roches_hd' },
     // les lieux qui ont leur dessin (fiche 6b, js/engine/monde-lieux.js : le
     // ponton et les piquets des coins de pêche ; scripts/carte/lieux.py)
     { cle: 'lieux_monde', json: 'lieux_monde_cases', donnees: 'lieux', sortes: 'lieuxSortes' },
@@ -87,13 +87,15 @@
     { cle: 'hameaux', json: 'hameaux_cases', donnees: 'hameau', sortes: 'hameauSortes' },
     // l'île de 300 × 300 (docs/ile-300.md) : ses cultures sauvages (crops.png) et ses fruitiers (verger.png), une image
     // par stade, découpées d'après la table que donne ctx.monde (js/engine/ile/scene.js planchesDeLIle)
-    { cle: 'ile_cultures', table: 'culturesTable', donnees: 'cultures', sortes: 'cultures', ile: true, x2: 'ile_cultures_x2' },
+    { cle: 'ile_cultures', table: 'culturesTable', donnees: 'cultures', sortes: 'cultures', ile: true, hd: 'ile_cultures_hd' },
     { cle: 'ile_fruitiers', table: 'fruitiersTable', donnees: 'fruitiers', sortes: 'fruitiers', ile: true },
     // (les graines plantées et les pousses : js/engine/ile/scene.js SEMIS)
     { cle: 'ile_semis', table: 'semisTable', donnees: 'semis', sortes: 'semisSortes', ile: true },
   ];
   // (PRES et LOIN : 96 et 384 px, ou 32 et 192 en qualité « économie » : CarteKit.reglages, fiche 9a)
   const BLOC = 16, MASQUE = 4, ECUME = 240;
+  // (les planches en haute définition, P.hd : HD_K px d'image par px de jeu, scripts/carte/village_hd.py K)
+  const HD_K = 4;
   const CORPS = { l: 5, h: 26, pied: 2 };
 
   F.partie({
@@ -121,15 +123,15 @@
           d = g.getImageData(0, 0, src.width, src.height).data;
         } catch (e) { /* sans masques : le rectangle de l'image */ }
         const images = [], cadres = [];
-        // (la planche en définition double, si elle est chargée : les mêmes images, deux fois plus fines,
+        // (la planche en haute définition, si elle est chargée : les mêmes images, HD_K fois plus fines,
         // scripts/carte/village_hd.py)
-        const x2 = P.x2 && this.has(P.x2) ? this.textures.get(P.x2) : null;
-        if (x2) x2.source[0].resolution = 2;   // (le rendu : la découpe 2w × 2h dessinée sur w × h)
+        const hd = P.hd && this.has(P.hd) ? this.textures.get(P.hd) : null;
+        if (hd) hd.source[0].resolution = HD_K;   // (le rendu : la découpe K fois plus grande dessinée sur w × h)
         let n = 0;
         const decoupe = (liste, x, y, w, h, px, py) => {
           tex.add(n, 0, x, y, w, h);
           // (montrée à la taille du jeu : son cadre « rogné » à w × h, l'image prise sur 2w × 2h)
-          if (x2) x2.add(n, 0, x * 2, y * 2, w * 2, h * 2).setTrim(w, h, 0, 0, w, h);
+          if (hd) hd.add(n, 0, x * HD_K, y * HD_K, w * HD_K, h * HD_K).setTrim(w, h, 0, 0, w, h);
           let mask = null;
           if (d) {
             const mw = Math.ceil(w / MASQUE), mh = Math.ceil(h / MASQUE), c = new Uint16Array(mw * mh);
@@ -148,7 +150,7 @@
         for (const [x, y, w, h, px, py] of table.ecume || []) decoupe(ecume, x, y, w, h, px, py);
         // (ce que donne chaque sorte, par son code : RECOLTE.SORTES, ou rien, du décor)
         const regles = M[P.sortes].map((s) => (M.regles && M.regles[s.nom]) || null);
-        planches.push({ cle: P.cle, x2: x2 ? P.x2 : null, donnees: P.donnees, sortes: M[P.sortes], images, cadres, ecume, regles });
+        planches.push({ cle: P.cle, hd: hd ? P.hd : null, donnees: P.donnees, sortes: M[P.sortes], images, cadres, ecume, regles });
       }
       this.veg = { planches };
       this.vegListe = [];        // les arbres, les buissons, les rochers qui ont leur image
@@ -174,7 +176,7 @@
       const pris = this.mondeEtat && this.mondeEtat.pris.size ? this.mondeEtat.pris : null, M = this.ctx.monde;
       for (const P of V.planches) {
         if (!reg[P.donnees]) continue;
-        const b = reg[P.donnees].basses, tex = this.textures.get(P.x2 || P.cle), src = tex.getSourceImage(), k2 = P.x2 ? 2 : 1;
+        const b = reg[P.donnees].basses, tex = this.textures.get(P.hd || P.cle), src = tex.getSourceImage(), k = P.hd ? HD_K : 1;
         for (let k = 0; k < b.length; k += 4) {
           if (P.sortes[b[k]].penche) continue;       // (une petite plante qui penche : son image, vegBlocOn)
           const x = b[k + 1], y = b[k + 2];
@@ -182,7 +184,7 @@
           if (!f) continue;
           if (seules && (x - c.px >= bx1 || x - c.px + c.w <= bx0 || y - c.py >= by1 || y - c.py + c.h <= by0)) continue;
           if (pris && P.regles[b[k]] && pris.has(M.idObjet(P.sortes[b[k]].nom, x, y))) continue;
-          ctx.drawImage(src, f.cutX, f.cutY, c.w * k2, c.h * k2, x - c.px, y - c.py, c.w, c.h);
+          ctx.drawImage(src, f.cutX, f.cutY, c.w * k, c.h * k, x - c.px, y - c.py, c.w, c.h);
         }
       }
     },
@@ -315,7 +317,7 @@
         const hd = Object.prototype.hasOwnProperty.call(PLANTES_HD, s.nom) && this.textures.exists(PLANTES_HD[s.nom].cle) ? PLANTES_HD[s.nom] : null;
         const img = hd
           ? this.add.image(x, y, hd.cle).setOrigin(0.5, hd.pied).setScale(hd.largeur / hd.w).setDepth(y)
-          : this.add.image(x, y, pl.x2 || pl.cle, n).setOrigin(c.px / c.w, c.py / c.h).setDepth(ponton ? 0.3 : y);
+          : this.add.image(x, y, pl.hd || pl.cle, n).setOrigin(c.px / c.w, c.py / c.h).setDepth(ponton ? 0.3 : y);
         // (pas d'ombre : les plantes hautes ; les falaises, dont la face regarde le soleil ; le ponton ; les murs,
         // fenêtres et portes des maisons des hameaux, dont l'ombre est un volume de leur case : hameaux.js hameauxMurs)
         const murHameau = pl.cle === 'hameaux' && SOLEIL.mursHameaux.test(s.nom);
@@ -330,7 +332,7 @@
         if (s.genre === 'mer' && pl.ecume.length) {
           // l'écume autour, sur l'eau (sous le rocher), chaque rocher à son moment
           const e = pl.ecume[0], ce = pl.cadres[e];
-          o.ecume = { img: this.add.image(x, y, pl.x2 || pl.cle, e).setOrigin(ce.px / ce.w, ce.py / ce.h).setDepth(0.2), images: pl.ecume, k: (x + y) % pl.ecume.length };
+          o.ecume = { img: this.add.image(x, y, pl.hd || pl.cle, e).setOrigin(ce.px / ce.w, ce.py / ce.h).setDepth(0.2), images: pl.ecume, k: (x + y) % pl.ecume.length };
         }
         if (id) {
           Object.assign(o, { id, regle, nom: s.nom, genre: s.genre, pl, code: im[k], v, fx: x, fy: y });

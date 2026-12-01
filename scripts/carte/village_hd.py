@@ -2,16 +2,18 @@
 rochers, les cailloux, les sols, les cultures.
 
 Les planches ont été faites d'après celles que donnaient les fichiers du jeu (tout à la même échelle, 1 tuile = 64 px,
-un fond uni) : chaque dessin y est repéré (les taches qui ne sont pas le fond, dans l'ordre de la planche), détouré,
-puis ramené à la taille du dessin qu'il remplace dans le jeu.
+un fond uni) : chaque dessin y est repéré (les taches qui ne sont pas le fond, dans l'ordre de la planche), puis passé
+par le studio (scripts/carte/studio_sprite.py, le pipeline image → sprite de worker/src/sprites.html : le détourage
+Oklab, le médoïde qui garde les vrais pixels du dessin, le verrou des traits sombres, la frange du JPEG retirée) à la
+place et à la taille du dessin qu'il remplace (ORIGINE : les fichiers d'avant).
 
-- le silo : assets/silo_hd.png, en définition double (128 px de large : js/carte/ferme/silo.js HD.k = 2) ;
-- les rochers (rocher_moussu, rocher) : assets/roches.png (la taille du jeu) et assets/roches_x2.png (la définition
-  double, que js/carte/ferme/vegetation.js prend quand elle est chargée) ; les cailloux : assets/ramassables.png,
+- le silo : assets/silo_hd.png, K = 4 px d'image par px de jeu (256 px de large : js/carte/ferme/silo.js HD.k) ;
+- les rochers (rocher_moussu, rocher) : assets/roches.png (la taille du jeu) et assets/roches_hd.png (K fois plus
+  fin, que js/carte/ferme/vegetation.js prend quand elle est chargée) ; les cailloux : assets/ramassables.png,
   l'image 0 ;
-- les cultures : assets/crops.png (24 × 44 la case) et assets/crops_x2.png (la définition double : la ferme,
-  modele.js et semis.js, et l'île, vegetation.js) ; chaque stade garde la place de l'ancien (son pied, son milieu,
-  sa hauteur) ;
+- les cultures : assets/crops.png (24 × 44 la case) et assets/crops_hd.png (K fois plus fin : la ferme, modele.js
+  et semis.js, et l'île, vegetation.js) ; chaque stade à la place de l'ancien (sa hauteur), le milieu de sa masse du
+  bas sur le centre de la tache d'arrosage ;
 - les sols : les 16 tuiles pleines de l'herbe (ses trois teintes, assets/herbe_chemin.png), de la mousse, de la
   terre, des feuilles, de la lande (assets/sols_monde.png) et la terre labourée (assets/soil_dry.png,
   assets/soil_wet.png). Les grandes taches de lumière de la planche sont retirées (une tuile se pose à côté de
@@ -21,16 +23,36 @@ puis ramené à la taille du dessin qu'il remplace dans le jeu.
 
 python3 scripts/carte/village_hd.py
 """
+import io
 import json
 import os
+import subprocess
+import sys
 from collections import deque
 
 import numpy as np
 from PIL import Image, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import studio_sprite as studio  # noqa: E402
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
 A = os.path.join(RACINE, 'assets')
+
+
+# la définition des dessins du silo, des rochers et des cultures : K px d'image par px de jeu (js/carte/ferme/silo.js
+# HD.k, vegetation.js et sol.js : la texture « _hd » en résolution K)
+K = 4
+# les fichiers du jeu d'avant ces dessins : la place et la taille de chaque dessin, les couleurs des sols à remplacer
+# (le script se relance toujours d'après eux)
+ORIGINE = '6db9e93f60125769ce8d2800da122d8e31f9daff'
+
+
+def avant(fichier):
+    """assets/<fichier> tel qu'il était avant ces dessins (git show ORIGINE)."""
+    brut = subprocess.run(['git', 'show', f'{ORIGINE}:assets/{fichier}'], cwd=RACINE, capture_output=True, check=True).stdout
+    return Image.open(io.BytesIO(brut)).convert('RGBA')
 
 
 def planche(nom):
@@ -110,81 +132,44 @@ def sans_legende(a, b, seuil=30, haut=80):
     return (x0, y0, x1, y0 + j + 1)
 
 
-def detoure(a, b, seuil=34, marge=6):
-    """Le dessin du rectangle `b` détouré (RGBA, recadré) : le fond retiré depuis les bords jusqu'au contour, les
-    trous du dessin (entre les feuilles) aussi, les petites taches du JPEG écartées."""
-    x0, y0, x1, y1 = b
-    x0, y0 = max(0, x0 - marge), max(0, y0 - marge)
-    x1, y1 = min(a.shape[1], x1 + marge), min(a.shape[0], y1 + marge)
-    c = a[y0:y1, x0:x1]
-    dist = np.sqrt(((c - fond_de(a)) ** 2).sum(2))
-    objet = dist > seuil
-    lab, info = composantes(objet)
-    grand = max(v[0] for v in info.values())
-    garde = [k for k, v in info.items() if v[0] > max(25, grand * 0.004)]
-    objet = np.isin(lab, garde)
-    # (le liseré clair du JPEG autour du contour)
-    dedans = np.array(Image.fromarray((objet * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0
-    objet &= ~(objet & ~dedans & (dist < 70))
-    img = Image.fromarray(np.dstack([c, objet * 255]).astype(np.uint8), 'RGBA')
-    return img.crop(img.getbbox())
+class Dessin:
+    """Un dessin de la planche, détouré par le studio (scripts/carte/studio_sprite.py) : le fond retiré depuis les
+    bords (Oklab), les petites taches du JPEG écartées ; `boite` : son rectangle dans `rgb`."""
+
+    def __init__(self, a, b, marge=8, **reglages):
+        x0, y0, x1, y1 = b
+        x0, y0 = max(0, x0 - marge), max(0, y0 - marge)
+        x1, y1 = min(a.shape[1], x1 + marge), min(a.shape[0], y1 + marge)
+        self.rgb = a[y0:y1, x0:x1].astype(np.uint8)
+        masque, self.lab, self.fond = studio.detoure(self.rgb, **reglages)
+        etiq, info = composantes(masque)
+        grand = max(v[0] for v in info.values())
+        self.masque = np.isin(etiq, [k for k, v in info.items() if v[0] > max(25, grand * 0.004)])
+        ys, xs = np.nonzero(self.masque)
+        self.boite = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        self.l, self.h = self.boite[2] - self.boite[0], self.boite[3] - self.boite[1]
+
+    def rendu(self, dw, dh):
+        return Image.fromarray(studio.sprite(self.rgb, self.lab, self.masque, self.fond, self.boite, dw, dh), 'RGBA')
 
 
-def reduit(img, W, H, couleurs=40):
-    """`img` ramenée à W × H : les pixels moyennés (le fond n'y entre pas), le bord net, une palette courte, le bruit
-    du JPEG retiré (un pixel qui ne ressemble à aucun voisin prend leur couleur médiane)."""
-    pre = np.array(img).astype(float)
-    pre[:, :, :3] *= pre[:, :, 3:4] / 255
-    p = np.array(Image.fromarray(pre.astype(np.uint8), 'RGBA').resize((W, H), Image.BOX)).astype(float)
-    al = p[:, :, 3:4]
-    p[:, :, :3] = np.clip(np.where(al > 0, p[:, :, :3] * 255 / np.maximum(al, 1), 0), 0, 255)
-    p[:, :, 3] = np.where(al[:, :, 0] > 110, 255, 0)
-    q = p.astype(np.uint8)
-    op = q[:, :, 3] > 0
-    if not op.any():
-        return Image.fromarray(q, 'RGBA')
-    q2 = q.copy()
-    q2[~op, :3] = np.median(q[op, :3], axis=0).astype(np.uint8)
-    rgb = np.array(Image.fromarray(q2[:, :, :3], 'RGB').quantize(couleurs, method=Image.Quantize.MEDIANCUT,
-                                                                   dither=Image.Dither.NONE).convert('RGB')).astype(int)
-    net = rgb.copy()
-    for y, x in zip(*np.nonzero(op)):
-        v = [rgb[j, i] for j in range(y - 1, y + 2) for i in range(x - 1, x + 2)
-             if (j, i) != (y, x) and 0 <= j < H and 0 <= i < W and op[j, i]]
-        if len(v) >= 3 and min(np.abs(rgb[y, x] - u).sum() for u in v) > 80:
-            net[y, x] = np.median(np.array(v), axis=0)
-    q[:, :, :3] = net
-    return Image.fromarray(q, 'RGBA')
-
-
-def ajuste(img, ancien, kx, couleurs=40, echelle=1.0):
-    """`img` ramenée à la place du dessin `ancien` (RGBA) agrandi `kx` fois : la même hauteur (au plus la largeur du
-    cadre), le pied et le milieu du bas au même endroit (`echelle` : plus petite d'autant). Rend une image de la taille
-    du cadre agrandi."""
-    W0, H0 = ancien.width * kx, ancien.height * kx
-    bb = ancien.getbbox()
-    bx0, by0, bx1, by1 = (v * kx for v in bb)
-    h = by1 - by0
-    k = h / img.height
-    if img.width * k > W0:
-        k = W0 / img.width
-    k *= echelle
-    w, h = max(1, round(img.width * k)), max(1, round(img.height * k))
-    petit = reduit(img, w, h, couleurs)
-    out = Image.new('RGBA', (W0, H0))
-    cx = (bx0 + bx1) / 2
-    x = int(round(min(max(0, cx - w / 2), W0 - w)))
-    out.alpha_composite(petit, (x, by1 - h))
+def pose(d, ancien, kx, echelle=1.0, dx=0, dy=0):
+    """Le dessin `d` à la place du dessin `ancien` (RGBA, en px de jeu), `kx` px d'image par px de jeu : la même
+    hauteur (au plus la largeur du cadre ; `echelle` : plus petit d'autant), le pied et le milieu du bas au même
+    endroit, décalé de (dx, dy) px de jeu. Rend une image de la taille du cadre agrandi."""
+    W0, H0 = ancien.width, ancien.height
+    bx0, by0, bx1, by1 = ancien.getbbox()
+    k = min((by1 - by0) / d.h, W0 / d.l) * echelle
+    w, h = d.l * k, d.h * k
+    x = min(max(0.0, (bx0 + bx1) / 2 - w / 2), W0 - w)
+    dw, dh = max(1, round(w * kx)), max(1, round(h * kx))
+    out = Image.new('RGBA', (W0 * kx, H0 * kx))
+    out.alpha_composite(d.rendu(dw, dh), (int(round((x + dx) * kx)), int(round((by1 + dy) * kx)) - dh))
     return out
 
 
-def x2(im):
-    return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
-
-
-def demi(im, couleurs=40):
-    """La définition double ramenée à la taille du jeu."""
-    return reduit(im, im.width // 2, im.height // 2, couleurs)
+def gros(im, k):
+    return im.resize((im.width * k, im.height * k), Image.NEAREST)
 
 
 # ---------- les objets : le silo, les rochers, les cailloux ----------
@@ -196,28 +181,27 @@ def objets():
     rochers, cailloux = rangs[1][:4], rangs[1][4]
     assert len(moussus) == 3 and len(rochers) == 4, rangs
 
-    silo = Image.open(os.path.join(A, 'silo_hd.png')).convert('RGBA')
-    neuf = ajuste(detoure(a, silo_b), silo, 2, couleurs=96)
-    neuf.save(os.path.join(A, 'silo_hd.png'))
+    # (le silo d'avant : 64 × 115 px de jeu)
+    pose(Dessin(a, silo_b), avant('silo_hd.png'), K).save(os.path.join(A, 'silo_hd.png'))
 
-    roches = Image.open(os.path.join(A, 'roches.png')).convert('RGBA')
+    roches = avant('roches.png')
     table = json.load(open(os.path.join(A, 'roches.json')))
-    grand = x2(roches)
+    grand = gros(roches, K)
     for nom, bs in (('rocher_moussu', moussus), ('rocher', rochers)):
         for (x, y, w, h, _, _), b in zip(table[nom], bs):
             ancien = roches.crop((x, y, x + w, y + h))
-            neuf = ajuste(detoure(a, sans_legende(a, b)), ancien, 2, couleurs=40)
-            grand.paste(Image.new('RGBA', (w * 2, h * 2)), (x * 2, y * 2))
-            grand.alpha_composite(neuf, (x * 2, y * 2))
+            d = Dessin(a, sans_legende(a, b))
+            grand.paste(Image.new('RGBA', (w * K, h * K)), (x * K, y * K))
+            grand.alpha_composite(pose(d, ancien, K), (x * K, y * K))
             roches.paste(Image.new('RGBA', (w, h)), (x, y))
-            roches.alpha_composite(demi(neuf, 24), (x, y))
-    grand.save(os.path.join(A, 'roches_x2.png'))
+            roches.alpha_composite(pose(d, ancien, 1), (x, y))
+    grand.save(os.path.join(A, 'roches_hd.png'))
     roches.save(os.path.join(A, 'roches.png'))
 
-    ram = Image.open(os.path.join(A, 'ramassables.png')).convert('RGBA')
+    ram = avant('ramassables.png')
     ancien = ram.crop((0, 0, 16, 16))
     ram.paste(Image.new('RGBA', (16, 16)), (0, 0))
-    ram.alpha_composite(ajuste(detoure(a, cailloux), ancien, 1, couleurs=16), (0, 0))
+    ram.alpha_composite(pose(Dessin(a, cailloux), ancien, 1), (0, 0))
     ram.save(os.path.join(A, 'ramassables.png'))
 
 
@@ -243,37 +227,47 @@ def cale(im, L, H):
 
 def decale(im, dx, dy):
     out = Image.new('RGBA', im.size)
-    out.alpha_composite(im, (dx, dy)) if dx >= 0 and dy >= 0 else out.paste(im, (dx, dy), im)
+    out.paste(im, (dx, dy), im)
     return out
+
+
+# les réglages du détourage d'un dessin, par (rangée, colonne) de crops.png :
+RETOUCHES = {
+    # l'ail des ours en fleurs : ses fleurs blanches ont la teinte du fond et un contour pointillé (les brèches
+    # bouchées plus large, ses trous gardés, pas de second remplissage)
+    (18, 3): {'breche': 3, 'trou_min': None, 'franc': False},
+    # l'ail : son bulbe blanc a la teinte du fond
+    (7, 3): {'trou_franc': False}, (7, 4): {'trou_franc': False},
+    # le blé en herbe : les petits jours entre ses tiges
+    (10, 2): {'breche': 0, 'trou_min': 3},
+}
 
 
 def cultures():
     a = planche('village_plantes.jpg')
     rangs = par_rangees(blocs(a))
-    crops = Image.open(os.path.join(A, 'crops.png')).convert('RGBA')
+    crops = avant('crops.png')
     L, H = 24, 44
     stades = []   # (rangée, colonne) de chaque dessin non vide, dans l'ordre de la planche (deux cultures par ligne)
     for r in range(crops.height // H):
         stades += [(r, c) for c in range(crops.width // L) if crops.crop((c * L, r * H, c * L + L, r * H + H)).getbbox()]
     dessins = [b for rang in rangs for b in rang]
     assert len(dessins) == len(stades), (len(dessins), len(stades))
-    grand = Image.new('RGBA', (crops.width * 2, crops.height * 2))
+    grand = Image.new('RGBA', (crops.width * K, crops.height * K))
     petit = Image.new('RGBA', crops.size)
     for (r, c), b in zip(stades, dessins):
         ancien = crops.crop((c * L, r * H, c * L + L, r * H + H))
-        dessin = detoure(a, sans_legende(a, b))
+        d = Dessin(a, sans_legende(a, b), **RETOUCHES.get((r, c), {}))
         echelle = 1.0
         while True:
-            neuf = ajuste(dessin, ancien, 2, couleurs=32, echelle=echelle)
-            un = demi(neuf, 20)
-            d = cale(un, L, H)
-            if d:
+            un = pose(d, ancien, 1, echelle)
+            dxy = cale(un, L, H)
+            if dxy:
                 break
             echelle *= 0.94
-        dx, dy = d
-        grand.alpha_composite(decale(neuf, 2 * dx, 2 * dy), (c * L * 2, r * H * 2))
-        petit.alpha_composite(decale(un, dx, dy), (c * L, r * H))
-    grand.save(os.path.join(A, 'crops_x2.png'))
+        grand.alpha_composite(pose(d, ancien, K, echelle, *dxy), (c * L * K, r * H * K))
+        petit.alpha_composite(decale(un, *dxy), (c * L, r * H))
+    grand.save(os.path.join(A, 'crops_hd.png'))
     petit.save(os.path.join(A, 'crops.png'))
 
 
@@ -369,8 +363,8 @@ def sols():
     a = planche('village_sols.jpg')
     rangs = par_rangees([b for b in blocs(a) if b[2] - b[0] > 300], ecart=200)
     (h1, h2, h3, mousse), (terre, feuilles, lande, seche, mouillee) = rangs
-    herbe = Image.open(os.path.join(A, 'herbe_chemin.png')).convert('RGBA')
-    monde = Image.open(os.path.join(A, 'sols_monde.png')).convert('RGBA')
+    herbe = avant('herbe_chemin.png')
+    monde = avant('sols_monde.png')
 
     def rangee(im, r):
         return [im.crop((k * 16, r * 16, k * 16 + 16, r * 16 + 16)) for k in range(16)]
@@ -401,11 +395,11 @@ def sols():
     monde.save(os.path.join(A, 'sols_monde.png'))
 
     # la terre labourée : une tuile (elle se répète), sa bordure recolorée
-    vieille = Image.open(os.path.join(A, 'soil_dry.png')).convert('RGBA')
+    vieille = avant('soil_dry.png')
     for fichier, b in (('soil_dry.png', seche), ('soil_wet.png', mouillee)):
         neuves = tuiles_sol(a, b, couleurs=20)
         if fichier == 'soil_dry.png':
-            bords = Image.open(os.path.join(A, 'terre_bords.png')).convert('RGBA')
+            bords = avant('terre_bords.png')
             recolore(bords, table_couleurs([vieille], neuves)).save(os.path.join(A, 'terre_bords.png'))
         neuves[5].save(os.path.join(A, fichier))
 
