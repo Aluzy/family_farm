@@ -393,7 +393,7 @@
         if (p.culture) {
           const framed = this.has('crops') && this.ctx.crops[p.culture];
           if (framed) {
-            e.crop = this.add.image(x, y + T / 2 - this.cultureMonte(p.culture), 'crops', key).setOrigin(0.5, 1);
+            e.crop = this.add.image(x, y + T / 2 - this.cultureMonte(p.culture), this.has('crops_hd') ? 'crops_hd' : 'crops', key).setOrigin(0.5, 1);
             e.crop.fixe = true;
           } else {
             // Sans image : l'emoji de la culture, grossit avec les phases.
