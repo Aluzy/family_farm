@@ -71,6 +71,15 @@
           sp.c.forEach((col, phase) => t.add(name + ':' + phase, 0, col * sp.l, sp.r * sp.h, sp.l, sp.h));
         }
       }
+      // (la définition double, crops_x2.png, scripts/carte/village_hd.py : les mêmes cases, montrées à la taille du
+      // jeu, leur cadre « rogné » à l × h)
+      if (this.has('crops_x2')) {
+        const t = this.textures.get('crops_x2');
+        t.source[0].resolution = 2;   // (le rendu : la découpe 2l × 2h dessinée sur l × h)
+        for (const [name, sp] of Object.entries(this.ctx.crops)) {
+          sp.c.forEach((col, phase) => t.add(name + ':' + phase, 0, col * sp.l * 2, sp.r * sp.h * 2, sp.l * 2, sp.h * 2).setTrim(sp.l, sp.h, 0, 0, sp.l, sp.h));
+        }
+      }
     },
 
 

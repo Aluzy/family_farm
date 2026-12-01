@@ -27,11 +27,12 @@
   // Ce qu'il faut pour un silo (DATA.ATELIER.SILO) : `largeur` colonnes hautes de `hauteur` blocs.
   // Le personnage derrière : l'image à `alpha`.
   const S = { sorte: 'bloc_silo', bloc: 16, dessus: 5, largeur: 2, hauteur: 3, alpha: 0.45 };
-  // Essai : le silo formé dessiné à part (assets/silo_hd.png, 64 px de large), s'il est chargé (js/farm-stage.js) :
+  // Le silo formé dessiné à part (assets/silo_hd.png, 128 px de large : la définition double, scripts/carte/
+  // village_hd.py), s'il est chargé (js/farm-stage.js) :
   // affiché `taille` fois la largeur de ses colonnes (64 px de jeu pour deux colonnes : l'image à 1 pour 1),
   // centré sur elles, il déborde d'autant de chaque côté. Toute l'image du silo est faite `k` fois plus fine, puis
   // affichée à 1 / k. `sol` : le sol sous le milieu du fût, en px de jeu au-dessus du bas de l'image (son ombre).
-  const HD = { cle: 'silo_hd', k: 1, taille: 2, sol: 20 };
+  const HD = { cle: 'silo_hd', k: 2, taille: 2, sol: 20 };
   const C = { trait: '#3b2416', fer: '#4a4e57', caisse: ['#b98450', '#9a6a3c', '#d4a46c'] };
 
   // Les colonnes du silo : [{ case, h, pleine }], de gauche à droite (une même rangée).
