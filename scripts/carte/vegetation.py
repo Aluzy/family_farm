@@ -1315,6 +1315,43 @@ def deco_ferme(rangee, colonnes, assombri=1.0):
     return out
 
 
+def herbe_haute_pre():
+    """Les touffes du pré (touffe_pre) : les dessins de l'herbe haute (assets/herbe_haute.png, scripts/carte/
+    herbe_haute.py : ses rangées vertes sans fleurs, petite, moyenne, grande, et la moyenne retournée), avec leurs cinq
+    images penchées (les mêmes PENTES), assombries comme l'herbe de chaque teinte par rapport à la plus claire (le jeu
+    teint l'herbe haute d'après l'herbe sous son pied, js/carte/ferme/decor.js) : 4 teintes × 4 dessins × 5 images,
+    le pied au milieu du bas."""
+    L, H, NUANCE = 22, 20, 0.94
+    hh = Image.open(os.path.join(ASSETS, 'herbe_haute.png')).convert('RGBA')
+    herbe = Image.open(os.path.join(ASSETS, 'herbe_chemin.png')).convert('RGBA')
+
+    def moyenne(r):
+        a = herbe.crop((0, r * 16, 256, r * 16 + 16))
+        px = [a.getpixel((x, y)) for y in range(16) for x in range(256)]
+        px = [p for p in px if p[3]]
+        return [sum(p[i] for p in px) / len(px) for i in range(3)]
+    teintes = [moyenne(r) for r in range(3)]
+    clair = teintes[0]
+    out = []
+    for te in range(4):
+        c = teintes[min(te, 2)]
+        f = [NUANCE * min(1.0, c[i] / clair[i]) for i in range(3)]
+        for rang, miroir in ((0, False), (1, False), (2, False), (1, True)):
+            images = [hh.crop((k * L, rang * H, k * L + L, rang * H + H)) for k in range(5)]
+            if miroir:
+                # (retournée : l'image qui penche de p est celle qui penchait de -p)
+                images = [images[k].transpose(Image.FLIP_LEFT_RIGHT) for k in (0, 3, 4, 1, 2)]
+            for im in images:
+                px = im.load()
+                for y in range(H):
+                    for x in range(L):
+                        q = px[x, y]
+                        if q[3]:
+                            px[x, y] = (round(q[0] * f[0]), round(q[1] * f[1]), round(q[2] * f[2]), q[3])
+                out.append((im, L // 2, H - 1))
+    return out
+
+
 # ---------- la planche ----------
 
 def charge_sortes():
@@ -1372,7 +1409,7 @@ def dessins():
     out['touffe_mont'] = [touffe_mont(1160 + k * 5, k) for k in range(3)]
     # (les décors de l'herbe de la ferme : une rangée par teinte de l'herbe)
     out['fleurs'] = [im for te in range(4) for im in deco_ferme(4 + te, (1, 5, 9, 14))]
-    out['touffe_pre'] = [im for te in range(4) for im in deco_ferme(te, (0, 3, 7, 13))]
+    out['touffe_pre'] = herbe_haute_pre()
     # les fleurs sauvages
     out['coquelicot'] = [coquelicot(1200 + k * 5, k) for k in range(3)]
     out['pavot_californie'] = [pavot_californie(1220 + k * 5, k) for k in range(3)]
