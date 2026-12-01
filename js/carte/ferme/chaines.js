@@ -110,8 +110,8 @@
         ch.outils.forEach((c, k) => {
           const e = this.blocks.get(c), base = BLOCS_CARTE.frames[ch.sortes[k]];
           if (!e || !e.img || !e.img.active || base === undefined) return;
-          const f = base + (marche ? 1 : 0);
-          if (e.img.frame.name !== f) e.img.setFrame(f);
+          const [key, f] = this.blocHd(ch.sortes[k], BLOCS_CARTE.key, base + (marche ? 1 : 0));
+          if (e.img.frame.name !== f || e.img.texture.key !== key) e.img.setTexture(key, f);
           const dx = marche && !calme ? (Math.floor(t / SECOUSSE_MS + k) % 2 ? 1 : 0) : 0;
           if (e.img.x !== e.x + dx) e.img.x = e.x + dx;
         });
@@ -119,8 +119,8 @@
           const e = this.blocks.get(ch.reservoir);
           if (e && e.img && e.img.active) {
             const niv = ch.capacite > 0 ? Math.round((Math.min(ch.enStock, ch.capacite) / ch.capacite) * (NIVEAUX - 1)) : 0;
-            const f = BLOCS_CARTE.frames.reservoir + niv;
-            if (e.img.frame.name !== f) e.img.setFrame(f);
+            const [key, f] = this.blocHd('reservoir', BLOCS_CARTE.key, BLOCS_CARTE.frames.reservoir + niv);
+            if (e.img.frame.name !== f || e.img.texture.key !== key) e.img.setTexture(key, f);
           }
         }
         if (ch.convoyeurs.length) {

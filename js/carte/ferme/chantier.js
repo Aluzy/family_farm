@@ -106,6 +106,15 @@
 
   F.partie({
 
+    // L'image d'un bloc en définition double (BLOCS_CARTE.hd), si la planche est chargée :
+    // [clé, image] ; sinon celle de blocs.png, inchangée. `f` : son image dans blocs.png (à l'arrêt, en marche, la
+    // jauge du réservoir), reportée dans la planche fine.
+    blocHd(sorte, key, f) {
+      const HD = BLOCS_CARTE.hd, d = HD.frames[sorte], base = BLOCS_CARTE.frames[sorte];
+      if (key !== BLOCS_CARTE.key || d === undefined || base === undefined || !this.has(HD.key)) return [key, f];
+      return [HD.key, d + Math.max(0, f - base)];
+    },
+
     // Les images des blocs : celles du modèle, créées, changées ou ôtées. Les murs et la porte
     // de l'enceinte de la Serre (`serre` : leurs cases) sont en verre et en bois.
     syncBlocks(list, bati, pieces, serre) {
@@ -158,6 +167,8 @@
           let [key, f] = this.blocImage({ case: b.case, sorte: at.get(b.case), pleine: b.pleine, mur: b.mur, niveau: b.niveau }, at, cols);
           // (la tente de l'île, docs/ile-300.md C18 : son dessin, tente.png, celui du bivouac d'avant)
           if (b.sorte === 'tente' && this.textures.exists('tente')) { key = 'tente'; f = '__BASE'; }
+          // (une machine, le panneau, la batterie : en définition double, BLOCS_CARTE.hd)
+          [key, f] = this.blocHd(b.sorte, key, f);
           // (le mobilier de jardin tourné : son image dans ce sens, BLOCS_CARTE.sens ; en miroir vers la gauche)
           const S = BLOCS_CARTE.sens && BLOCS_CARTE.sens[b.sorte], miroir = !!(S && S.miroir[b.sens || 0]);
           if (S) f = S.images[b.sens || 0];
@@ -174,7 +185,7 @@
             // (les flammes du four, la meule qui moud, la lanterne allumée : stepFires, stepLanterns choisissent leur image)
             // (la botteleuse qui travaille, sa bande qui tourne : botteleuse.js)
             const anime = b.sorte === BLOCS_CARTE.feu.sorte || b.sorte === BLOCS_CARTE.meule.sorte || LUMIERES.includes(b.sorte) || (this.botteCycles && this.botteCycles.size && ['botteleuse', 'convoyeur'].includes(b.sorte));
-            if ((e.img.frame.name !== f || e.img.texture.key !== key) && !anime) { e.img.setTexture(key, f); changed = true; }
+            if ((e.img.frame.name !== f || e.img.texture.key !== key) && !anime) { e.img.setTexture(key, f).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1); changed = true; }
             if (e.img.flipX !== miroir) { e.img.setFlipX(miroir); changed = true; }
             e.sens = b.sens || 0;
             const li = linteau(b);
@@ -191,6 +202,7 @@
           // (le portail : son image dépasse de sa case, posée par le milieu du bas de la case ; devant les barrières
           // de sa rangée, sur lesquelles il se rabat ouvert)
           if (key === BLOCS_CARTE.portails.key) img.setOrigin(...BLOCS_CARTE.portails.origine).setDepth(y + 0.5);
+          if (key === BLOCS_CARTE.hd.key) img.setScale(BLOCS_CARTE.hd.echelle);
           img.setFlipX(miroir);
           const ne = { case: b.case, sorte: b.sorte, x, y, img, sens: b.sens || 0, actif: !!b.actif };
           B.set(b.case, ne);

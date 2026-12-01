@@ -24,8 +24,8 @@
       const s = this.tank;
       if (!s) return false;
       const min = (MIN_TAP * pixelRatio()) / this.cameras.main.zoom;
-      const w = Math.max(s.width, min), h = Math.max(s.height, min);
-      const cx = s.x + s.width / 2, cy = s.y - s.height / 2;
+      const w = Math.max(s.displayWidth, min), h = Math.max(s.displayHeight, min);
+      const cx = s.x + s.displayWidth / 2, cy = s.y - s.displayHeight / 2;
       return Math.abs(wx - cx) <= w / 2 && Math.abs(wy - cy) <= h / 2;
     },
 
@@ -71,8 +71,8 @@
       const k = cam.zoom / dpr;
       const left = this.cx - this.scale.width / cam.zoom / 2;
       const top = this.cy - this.scale.height / cam.zoom / 2;
-      const x = (this.tank.x + this.tank.width / 2 - left) * k - this.tipW / 2;
-      const y = Math.max(0, (this.tank.y - this.tank.height - top) * k - this.tipH - LABEL_GAP * 2);
+      const x = (this.tank.x + this.tank.displayWidth / 2 - left) * k - this.tipW / 2;
+      const y = Math.max(0, (this.tank.y - this.tank.displayHeight - top) * k - this.tipH - LABEL_GAP * 2);
       const maxX = this.scale.width / dpr - this.tipW - 4;
       const tr = 'translate(' + Math.round(Math.max(4, Math.min(x, maxX))) + 'px,' + Math.round(y) + 'px)';
       if (tr !== this.tipTr) { this.tipTr = tr; el.style.transform = tr; }

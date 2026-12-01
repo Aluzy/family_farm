@@ -4764,6 +4764,19 @@ def main():
         if table.get(cle) and table[cle] != fichier:
             anciens.add(table[cle])
         table[cle] = fichier
+    # (les objets que ce script ne dessine pas — les machines, l'énergie… : leur icône de référence seule)
+    for f in sorted(os.listdir(REFERENCE)):
+        objet = f[:-4]
+        if not f.endswith('.png') or objet in DESSINS or objet not in icones:
+            continue
+        cle = icones[objet].replace('\ufe0f', '')
+        fichier = f'hd_{objet}.png'
+        Image.open(os.path.join(REFERENCE, f)).save(os.path.join(ICONES, fichier))
+        for k in [k for k in table if k != cle and k.replace('\ufe0f', '') == cle]:   # (la même clé, écrite avec U+FE0F)
+            anciens.add(table.pop(k))
+        if table.get(cle) and table[cle] != fichier:
+            anciens.add(table[cle])
+        table[cle] = fichier
     json.dump(table, open(os.path.join(ICONES, 'icones.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     # (les anciens dessins de 16 × 16 qui ne servent plus, et leurs aperçus)
     for f in anciens - set(table.values()):
