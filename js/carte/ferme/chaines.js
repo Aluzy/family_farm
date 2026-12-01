@@ -129,8 +129,7 @@
             const e = this.blocks.get(c);
             if (!e || !e.img || !e.img.active) return;
             const bout = i === ch.convoyeurs.length - 1;
-            const f = BLOCS_CARTE.frames[bout ? 'convoyeur_bout' : 'convoyeur'] + k;
-            if (e.img.frame.name !== f) e.img.setFrame(f);
+            this.peindreBloc(e.img, 'convoyeur', BLOCS_CARTE.frames[bout ? 'convoyeur_bout' : 'convoyeur'] + k);
           });
         }
       }
