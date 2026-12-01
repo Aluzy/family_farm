@@ -176,7 +176,7 @@
       const pris = this.mondeEtat && this.mondeEtat.pris.size ? this.mondeEtat.pris : null, M = this.ctx.monde;
       for (const P of V.planches) {
         if (!reg[P.donnees]) continue;
-        const b = reg[P.donnees].basses, tex = this.textures.get(P.hd || P.cle), src = tex.getSourceImage(), k = P.hd ? HD_K : 1;
+        const b = reg[P.donnees].basses, tex = this.textures.get(P.hd || P.cle), src = tex.getSourceImage(), kd = P.hd ? HD_K : 1;
         for (let k = 0; k < b.length; k += 4) {
           if (P.sortes[b[k]].penche) continue;       // (une petite plante qui penche : son image, vegBlocOn)
           const x = b[k + 1], y = b[k + 2];
@@ -184,7 +184,7 @@
           if (!f) continue;
           if (seules && (x - c.px >= bx1 || x - c.px + c.w <= bx0 || y - c.py >= by1 || y - c.py + c.h <= by0)) continue;
           if (pris && P.regles[b[k]] && pris.has(M.idObjet(P.sortes[b[k]].nom, x, y))) continue;
-          ctx.drawImage(src, f.cutX, f.cutY, c.w * k, c.h * k, x - c.px, y - c.py, c.w, c.h);
+          ctx.drawImage(src, f.cutX, f.cutY, c.w * kd, c.h * kd, x - c.px, y - c.py, c.w, c.h);
         }
       }
     },
