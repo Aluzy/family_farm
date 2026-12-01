@@ -175,13 +175,15 @@ const CULTURE_MONTE = 0;
   // px au-dessus du bas de la paillasse.
   const BLOCS_CARTE = {
     key: 'blocs', file: 'blocs.png', frame: { frameWidth: 16, frameHeight: 24 },
-    // (le réservoir, les machines des chaînes, le panneau solaire et la batterie en définition double, trois fois plus fins
-    // (60 × 90 par image, posées par le milieu du bas, affichées à `echelle` ; la presse allongée d'un tiers en
-    // hauteur, l'ensacheuse et le réservoir agrandis d'un tiers), tirés de la planche des machines (scripts/carte/machines_hd.py) ;
-    // `frames` : la première image de chacun, dans le même ordre que blocs.png (à l'arrêt puis en marche ; la jauge
-    // du réservoir du vide au plein) ; chantier.js blocHd)
+    // (en définition double, trois fois plus fins (60 × 90 par image, posés par le milieu du bas, affichés à
+    // `echelle`), tirés des planches générées (scripts/carte/machines_hd.py) : le réservoir et sa jauge, les machines
+    // des chaînes (la presse allongée, l'ensacheuse et le réservoir agrandis), le panneau solaire, la batterie, la
+    // cuisinière (et son four qui rougeoie), l'entonnoir, le convoyeur. `images` : pour une image de blocs.png, la
+    // sienne dans blocs_hd.png (chantier.js blocHd). `meubles` : les dessins de meuble qui ont leur version fine,
+    // assets/meublehd_<dessin>.png, chargée à la clé meuble_<dessin>_hd (le four, la boîte aux lettres ; chantier.js meubleHd))
     hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 60, frameHeight: 90 }, echelle: 1 / 3,
-      frames: { reservoir: 0, pressoir: 5, centrifugeuse: 7, mixeur: 9, chaudron: 11, tonneau: 13, ensacheuse: 15, panneau: 17, batterie: 18 } },
+      images: { 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 },
+      meubles: ['four', 'four_feu_0', 'four_feu_1', 'four_feu_2', 'four_feu_3', 'four_feu_4', 'four_feu_5', 'four_feu_6', 'four_feu_7', 'boite_aux_lettres'] },
     frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)

@@ -106,13 +106,23 @@
 
   F.partie({
 
-    // L'image d'un bloc en définition double (BLOCS_CARTE.hd), si la planche est chargée :
-    // [clé, image] ; sinon celle de blocs.png, inchangée. `f` : son image dans blocs.png (à l'arrêt, en marche, la
-    // jauge du réservoir), reportée dans la planche fine.
+    // L'image d'un bloc en définition double (BLOCS_CARTE.hd), si la planche est chargée : [clé, image] ; sinon
+    // celle de blocs.png, inchangée. `f` : son image dans blocs.png (à l'arrêt, en marche, la jauge du réservoir, la
+    // cuisinière qui cuit, la bande du convoyeur), reportée dans la planche fine.
     blocHd(sorte, key, f) {
-      const HD = BLOCS_CARTE.hd, d = HD.frames[sorte], base = BLOCS_CARTE.frames[sorte];
-      if (key !== BLOCS_CARTE.key || d === undefined || base === undefined || !this.has(HD.key)) return [key, f];
-      return [HD.key, d + Math.max(0, f - base)];
+      const HD = BLOCS_CARTE.hd, d = HD.images[f];
+      if (key !== BLOCS_CARTE.key || d === undefined || !this.has(HD.key)) return [key, f];
+      return [HD.key, d];
+    },
+    // Poser l'image `f` de blocs.png (ou sa version fine) sur l'image `img` d'un bloc : sa texture et son échelle.
+    peindreBloc(img, sorte, f) {
+      const [key, g] = this.blocHd(sorte, BLOCS_CARTE.key, f);
+      if (img.frame.name !== g || img.texture.key !== key) img.setTexture(key, g).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1);
+    },
+    // Le dessin de meuble `key` (meuble_<dessin>) en définition double, s'il est chargé (meuble_<dessin>_hd) :
+    // [clé, échelle].
+    meubleHd(key) {
+      return this.textures.exists(key + '_hd') ? [key + '_hd', BLOCS_CARTE.hd.echelle] : [key, 1];
     },
 
     // Les images des blocs : celles du modèle, créées, changées ou ôtées. Les murs et la porte
@@ -460,7 +470,9 @@
       const cols = this.grid.cols, col = b.case % cols, row = Math.floor(b.case / cols);
       const x = Math.round((col + M.largeur / 2) * T), y = (row + 1) * T;
       const depth = M.plat ? y - T * M.hauteur - 0.5 : M.lit ? y - T / 2 : y;
-      const img = this.add.image(x, y - 1, key).setOrigin(0.5, 1).setDepth(depth).setFlipX(!!M.miroir);
+      // (un dessin qui a sa version fine, BLOCS_CARTE.hd.meubles : celle-ci, à l'échelle ; pas un meuble recoloré)
+      const [kf, ech] = key === tourne || key === 'meuble_' + M.dessin ? this.meubleHd(key) : [key, 1];
+      const img = this.add.image(x, y - 1, kf).setOrigin(0.5, 1).setDepth(depth).setFlipX(!!M.miroir).setScale(ech);
       const cases = [];
       for (let dy = 0; dy < M.hauteur; dy++) for (let dx = 0; dx < M.largeur; dx++) cases.push(b.case - dy * cols + dx);
       B.set(b.case, { case: b.case, sorte: b.sorte, x, y, img, cases, bloque: M.bloque, plat: M.plat, lit: M.lit, dessin: M.dessin, sens, variante, couleurs: M.couleurs || null, enseigne: M.enseigne || null });
@@ -625,11 +637,12 @@
           continue;
         }
         if (e.sorte === Fe.sorte && e.dessin) {
-          if (e.img.texture.key !== four && this.textures.exists(four)) e.img.setTexture(four);
+          const [k4, ech] = this.meubleHd(four);
+          if (e.img.texture.key !== k4 && this.textures.exists(k4)) e.img.setTexture(k4).setScale(ech);
           continue;
         }
         const f = e.sorte === Fe.sorte ? feu : e.sorte === M.sorte ? meule : e.sorte === Cu.sorte ? cuisine : null;
-        if (f !== null && e.img.frame.name !== f) e.img.setFrame(f);
+        if (f !== null) this.peindreBloc(e.img, e.sorte, f);
       }
     },
 

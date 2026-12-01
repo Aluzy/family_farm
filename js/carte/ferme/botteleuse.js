@@ -210,8 +210,7 @@
         const e = this.blocks.get(t);
         if (!e || !e.img.active) continue;
         const bout = t === b.convoyeurs[b.convoyeurs.length - 1];
-        const f = BLOCS_CARTE.frames[bout ? 'convoyeur_bout' : 'convoyeur'] + k;
-        if (e.img.frame.name !== f) e.img.setFrame(f);
+        this.peindreBloc(e.img, 'convoyeur', BLOCS_CARTE.frames[bout ? 'convoyeur_bout' : 'convoyeur'] + k);
       }
     },
 

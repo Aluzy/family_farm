@@ -204,6 +204,7 @@
         const L = this.load;
         const A = K.atlas;
         for (const name of MEUBLES) A.image(this, 'meuble_' + name, 'meuble_' + name + '.png', v);
+        for (const name of F.C.BLOCS_CARTE.hd.meubles) L.image('meuble_' + name + '_hd', v('meublehd_' + name + '.png'));   // (leurs versions fines, hors des atlas)
         // (les meubles tournés : de dos, de profil)
         for (const name of MEUBLES_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue, 'meuble_' + name + vue + '.png', v);
         for (const name of LITS) A.image(this, 'meuble_' + name + '_drap', 'meuble_' + name + '_drap.png', v);
