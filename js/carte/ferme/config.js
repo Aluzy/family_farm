@@ -175,12 +175,13 @@ const CULTURE_MONTE = 0;
   // px au-dessus du bas de la paillasse.
   const BLOCS_CARTE = {
     key: 'blocs', file: 'blocs.png', frame: { frameWidth: 16, frameHeight: 24 },
-    // (les machines des chaînes, le panneau solaire et la batterie en définition double, trois fois plus fins
-    // (48 × 90 par image, posées par le bas, affichées à `echelle` ; la presse allongée d'un tiers en hauteur), tirés de la planche des machines (scripts/carte/machines_hd.py) ;
-    // `frames` : la première image de chacun, dans le même ordre que blocs.png (à l'arrêt puis en marche) ;
-    // chantier.js blocHd. Le réservoir garde son image de blocs.png)
-    hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 48, frameHeight: 90 }, echelle: 1 / 3,
-      frames: { pressoir: 0, centrifugeuse: 2, mixeur: 4, chaudron: 6, tonneau: 8, ensacheuse: 10, panneau: 12, batterie: 13 } },
+    // (le réservoir, les machines des chaînes, le panneau solaire et la batterie en définition double, trois fois plus fins
+    // (60 × 90 par image, posées par le milieu du bas, affichées à `echelle` ; la presse allongée d'un tiers en
+    // hauteur, l'ensacheuse agrandie d'un tiers), tirés de la planche des machines (scripts/carte/machines_hd.py) ;
+    // `frames` : la première image de chacun, dans le même ordre que blocs.png (à l'arrêt puis en marche ; la jauge
+    // du réservoir du vide au plein) ; chantier.js blocHd)
+    hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 60, frameHeight: 90 }, echelle: 1 / 3,
+      frames: { reservoir: 0, pressoir: 5, centrifugeuse: 7, mixeur: 9, chaudron: 11, tonneau: 13, ensacheuse: 15, panneau: 17, batterie: 18 } },
     frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)
