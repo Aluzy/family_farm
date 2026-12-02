@@ -264,7 +264,9 @@ float reflet(HP vec2 p, HP float t) {
   return step(abs(v), 0.07);
 }
 void main() {
-  vec2 px = floor(outTexCoord * uTaille) + 0.5;
+  // (bornée à l'image : au bord droit et bas, au zoom non entier d'un téléphone, outTexCoord vaut 1 ; floor
+  // donnait uTaille, une texture qui se répète y lisait sa première colonne, sa première rangée : un trait de sable)
+  vec2 px = min(floor(outTexCoord * uTaille), uTaille - 1.0) + 0.5;
   vec2 uv = px / uTaille;
   vec4 rive = texture2D(uRive, uv);
   if (rive.a > 0.5) { gl_FragColor = rive; return; }
@@ -339,7 +341,9 @@ uniform vec4 uHoule;
 uniform vec4 uRessac;
 uniform vec3 uNappe;
 void main() {
-  vec2 px = floor(outTexCoord * uTaille) + 0.5;
+  // (bornée à l'image : au bord droit et bas, au zoom non entier d'un téléphone, outTexCoord vaut 1 ; floor
+  // donnait uTaille, une texture qui se répète y lisait sa première colonne, sa première rangée : un trait de sable)
+  vec2 px = min(floor(outTexCoord * uTaille), uTaille - 1.0) + 0.5;
   vec2 uv = px / uTaille;
   vec4 ch = texture2D(uChamp, uv);
   float d = ch.r * uPortee;

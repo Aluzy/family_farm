@@ -10104,7 +10104,8 @@ export const RAW_DATA = {
       "BOSQUET": { "rayon": 2 },
       "JEUNES": 0.25,
       "QUOTAS": { "essais": 5000 },
-      "DEPART": { "pierres": 3, "bois_flotte": 3, "distance": [2, 7] }
+      "DEPART": { "pierres": 3, "bois_flotte": 3, "distance": [2, 7] },
+      "RIVAGE": 1
     },
     "VIE": { "REPOUSSE": [5, 8], "SAUVEGARDE": 1 },
     "PARTIE": { "INVENTAIRE": { "tente": 1 }, "TENTE": { "places": 4 }, "EN_LIGNE": false },

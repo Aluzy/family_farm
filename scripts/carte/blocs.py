@@ -603,53 +603,27 @@ def icone_porte(battant):
 HAUTEUR_EN_PLUS = T
 
 
-def porte_haute(fond=None, linteau=None, battant=None):
-    """La porte dans un mur haut : le mur plein (raccordé à gauche et à droite), un linteau
-    (`linteau` : ses tons clair, moyen, des coins du cintre ; de la pierre sans lui), et
-    au-dessous la porte de planches cintrée, ses pentures, sa poignée, le seuil ; ou le
-    battant d'un modèle de porte (`battant`, MODELES_PORTES), cintré de même."""
-    t = Toile(fond(2 | 8) if fond else mur(2 | 8))
-    clair, moyen, coin = linteau or (PIERRE[5], PIERRE[3], PIERRE[2])
-    y0, x0, x1 = H - 22, 2, 13                   # le haut du battant (22 px de porte)
-    for x in range(1, 15):                       # le linteau : clair, son ombre
-        t.put(x, y0 - 3, OUT)
-        t.put(x, y0 - 2, clair)
-        t.put(x, y0 - 1, moyen)
-    bois = planches([CADRE[1], BOIS[1], BOIS[2], BOIS[3]], pas=2, x0=x0)
-    for y in range(y0, H):
-        t.put(1, y, CADRE[0])                    # le chambranle
-        t.put(14, y, CADRE[0])
-        for x in range(x0, x1 + 1):
-            t.put(x, y, battant(y - y0, x - x0, x1 - x0 + 1, BAS - 1 - y0) if battant and y < BAS - 1 else bois(x, y))
-    if battant:
-        for x, y in ((2, y0), (3, y0), (12, y0), (13, y0), (2, y0 + 1), (13, y0 + 1)):
-            t.put(x, y, coin)
-        for x, y in ((4, y0), (11, y0), (3, y0 + 1), (12, y0 + 1)):
-            t.put(x, y, CADRE[0])
-        for x in range(5, 11):
-            t.put(x, y0, CADRE[0])
-        for x in range(1, 15):                   # le seuil
-            t.put(x, BAS - 1, CADRE[2])
-            t.put(x, BAS, OUT)
-        return t.im
-    for x, y in ((2, y0), (3, y0), (12, y0), (13, y0), (2, y0 + 1), (13, y0 + 1)):
-        t.put(x, y, coin)                        # le cintre : les coins du haut restent du linteau
-    for x, y in ((4, y0), (11, y0), (3, y0 + 1), (12, y0 + 1)):
-        t.put(x, y, CADRE[0])
-    for x in range(5, 11):
-        t.put(x, y0, CADRE[0])
-    for x in range(4, 12):                       # le haut du battant, éclairé
-        t.put(x, y0 + 1, BOIS[3] if x % 2 else BOIS[2])
-    for y in (y0 + 4, y0 + 15):                  # les pentures
-        for x in range(x0, x1 + 1):
-            t.put(x, y, FER[1])
-        t.put(x0, y, FER[2])
-        t.put(x1, y, FER[0])
-    t.put(x1 - 2, y0 + 10, FER[4])               # la poignée
-    t.put(x1 - 2, y0 + 11, FER[0])
-    for x in range(1, 15):                       # le seuil
-        t.put(x, BAS - 1, CADRE[2])
-        t.put(x, BAS, OUT)
+PORTE_L, PORTE_H = 14, 24   # la porte posée dans un mur haut (porte_icone), en px de jeu
+
+
+def porte_icone(fond, nom):
+    """La porte `nom` (porte, porte_chene… : MODELES_PORTES) percée au pied du mur haut `fond` (raccordé à gauche et à
+    droite) : le dessin de son icône (scripts/icones/reference/<nom>.png, 32 × 32), ramené à PORTE_L × PORTE_H px par
+    l'échantillonneur du studio (le médoïde de chaque cellule, le verrou des traits), posé au milieu du bas de la case."""
+    import numpy as np
+    import studio_sprite as studio
+    ic = Image.open(os.path.join(ROOT, 'scripts', 'icones', 'reference', nom + '.png')).convert('RGBA')
+    a = np.asarray(ic)
+    rgb, masque = a[..., :3], a[..., 3] > 128
+    ys, xs = np.nonzero(masque)
+    boite = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    dessin, plein = studio.echantillonne(rgb, studio.oklab(rgb), masque, boite, PORTE_L, PORTE_H)
+    t = Toile(fond(2 | 8))
+    x0, y0 = (W - PORTE_L) // 2, H - PORTE_H
+    for v in range(PORTE_H):
+        for u in range(PORTE_L):
+            if plein[v, u]:
+                t.put(x0 + u, y0 + v, tuple(int(c) for c in dessin[v, u]))
     return t.im
 
 
@@ -1120,13 +1094,6 @@ def mur_haut_ville(nom):
     return lambda m: monte(m, tuiles('brique'), mur(m), W, H, CHAPE, OUT, teinte)
 
 
-def linteau_bois():
-    """Le linteau d'une porte dans le mur en bois : les tons clair, moyen et sombre du couronnement des rondins."""
-    from mur_rondins import rondins
-    tons = sorted((tuple(int(c) for c in p) for p in rondins()['dessus'][1:].reshape(-1, 3)), key=sum)
-    return tons[len(tons) * 9 // 10], tons[len(tons) // 2], tons[len(tons) // 6]
-
-
 def murs_hauts():
     """Les 16 murs raccordés et la porte, une case plus hauts (images de 16 × (24 + 16)) ; puis
     les 16 murs à fenêtre et les 16 murs aux pierres d'angle (BLOCS_CARTE.hauts.variantes) ; puis
@@ -1139,7 +1106,7 @@ def murs_hauts():
     seuls, prolongés à gauche, à droite, des deux côtés (306, 322, 338, 354 + masque) et sa
     porte (370) ; puis le mur en bois (371 + masque) ; puis la porte dans les murs des autres
     matières (387 à 391 : briques rouges, orange, bleues, pierre de taille, bois ; celle des
-    briques ocre est la 305), son linteau de pierre, de bois dans le mur en bois ; puis les
+    briques ocre est la 305), le dessin de l'icône de la porte (porte_icone) ; puis les
     modèles de portes (MODELES_PORTES, 392 + 7 × leur rang), chacun dans les 7 murs de
     BLOCS_CARTE.hauts.matieresPortes."""
     global H, BAS, FACE
@@ -1148,19 +1115,19 @@ def murs_hauts():
     # (les modèles de portes, chacun dans les murs de BLOCS_CARTE.hauts.matieresPortes : la
     # pierre, les briques rouges, orange, ocre, bleues, la pierre de taille, le bois)
     ville = {nom: mur_haut_ville(nom) for nom, _, _ in MATIERES_VILLE}
-    fonds_portes = [(mur_pierre_haut, None)] + [(ville[k], None) for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [(mur_bois, linteau_bois())]
+    fonds_portes = [mur_pierre_haut] + [ville[k] for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [mur_bois]
     H += HAUTEUR_EN_PLUS
     BAS, FACE = H - 1, FACE + HAUTEUR_EN_PLUS
     try:
-        return ([mur_pierre_haut(m) for m in range(16)] + [porte_haute(mur_pierre_haut)] + [fenetre(m, 0, mur_pierre_haut) for m in range(16)] + [pierre_angle(m) for m in range(16)]
+        return ([mur_pierre_haut(m) for m in range(16)] + [porte_icone(mur_pierre_haut, 'porte')] + [fenetre(m, 0, mur_pierre_haut) for m in range(16)] + [pierre_angle(m) for m in range(16)]
                 + [fenetre(m, j, mur_pierre_haut) for j in (1, 2, 3) for m in range(16)] + [paroi_vitree(m, j) for j in range(4) for m in range(16)]
                 + [ville[nom](m) for nom, _, _ in MATIERES_VILLE for m in range(16)]
-                + [fenetre(m, j, ocre) for j in range(4) for m in range(16)] + [porte_haute(ocre)]
+                + [fenetre(m, j, ocre) for j in range(4) for m in range(16)] + [porte_icone(ocre, 'porte')]
                 + [verre_serre(m, j) for j in range(4) for m in range(16)] + [porte_serre()]
                 + [mur_bois(m) for m in range(16)]
-                + [porte_haute(ville[nom]) for nom, _, _ in MATIERES_VILLE if nom != 'brique_ocre']
-                + [porte_haute(mur_bois, linteau_bois())]
-                + [porte_haute(fond, linteau, battant) for battant, _ in MODELES_PORTES.values() for fond, linteau in fonds_portes], H)
+                + [porte_icone(ville[nom], 'porte') for nom, _, _ in MATIERES_VILLE if nom != 'brique_ocre']
+                + [porte_icone(mur_bois, 'porte')]
+                + [porte_icone(fond, modele) for modele in MODELES_PORTES for fond in fonds_portes], H)
     finally:
         H, BAS, FACE = garde
 
