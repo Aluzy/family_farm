@@ -1,12 +1,13 @@
 # Les planches de la nature de l'île, à redessiner (comme les planches des murs : scripts/carte/murs_planches.py) :
 # chaque dessin du jeu posé sur un fond blanc, agrandi (k px de planche par px de jeu), les pieds d'une rangée alignés.
 #
-#   python3 scripts/carte/planches_nature.py    écrit dans scripts/carte/planches :
+#   python3 scripts/carte/planches_nature.py [planche…]    écrit dans scripts/carte/planches :
 #     nature_arbres.png         les arbres et les fruitiers (l'arbre, puis en fruits) ;
 #     nature_champignons.png    les champignons ;
 #     nature_sauvages.png       les buissons et les fleurs sauvages (sans les cultures ni les herbes) ;
 #     nature_sol.png            ce qui est posé au sol : le bois (morceau, souche, tronc couché), le bois flotté, les
 #                               coquillages, les étoiles de mer ;
+#     nature_herbes.png         les herbes sauvages (sans la touffe du pré, l'herbe de la ferme) ;
 #     nature_minerais.png       les gisements (fer, cuivre, or, platine) et les cristaux (quartz, améthyste) ;
 #   et pour chacune son relevé (.json) : la place de chaque dessin sur la planche (sa sorte, sa variante, sa boîte
 #   x, y, l, h en px de planche, son pied), pour remettre en jeu une planche redessinée.
@@ -109,6 +110,11 @@ PLANCHES = {
                                           + veg('lupin') + veg('fleur_rouge') + veg('fleur_mauve'))),
     'nature_sol': (14, 170, lambda: (ramassable('morceau_bois', 1) + veg('souche') + veg('tronc_couche') + veg('bois_flotte')
                                      + roche('coquillages') + roche('etoile_mer'))),
+    # les herbes (sans la touffe du pré : l'herbe haute de la ferme, scripts/carte/vegetation.py herbe_haute_pre), une
+    # rangée par sorte
+    'nature_herbes': (12, 200, lambda: [d for m in ('fougere', 'touffe_foret', 'bruyere', 'herbe_seche', 'jonc', 'oyat',
+                                                    'chardon', 'touffe_mont', 'roseaux', 'massette', 'nenuphar')
+                                        for d in veg(m) + [None]]),
     # (une rangée par minerai)
     'nature_minerais': (16, 140, lambda: [d for m in ('gisement_fer', 'gisement_cuivre', 'gisement_or', 'gisement_platine',
                                                       'cristaux_quartz', 'cristaux_amethyste') for d in roche(m) + [None]]),
@@ -161,7 +167,12 @@ def compose(nom, k, largeur, dessins):
 
 
 def main():
-    for nom, (k, largeur, dessins) in PLANCHES.items():
+    # (python3 scripts/carte/planches_nature.py nature_herbes : seulement cette planche ; les autres, déjà redessinées,
+    # suivent maintenant les nouveaux dessins du jeu et ne doivent plus bouger)
+    import sys
+    noms = sys.argv[1:] or list(PLANCHES)
+    for nom in noms:
+        k, largeur, dessins = PLANCHES[nom]
         compose(nom, k, largeur, dessins())
 
 
