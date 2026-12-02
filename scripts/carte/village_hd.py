@@ -195,6 +195,9 @@ def objets():
             grand.alpha_composite(pose(d, ancien, K), (x * K, y * K))
             roches.paste(Image.new('RGBA', (w, h)), (x, y))
             roches.alpha_composite(pose(d, ancien, 1), (x, y))
+    # (les coquillages, les étoiles de mer, les gisements et les cristaux redessinés : scripts/carte/nature_hd.py)
+    from nature_hd import ramassables_nature, roches_nature
+    roches_nature(roches, grand)
     grand.save(os.path.join(A, 'roches_hd.png'))
     roches.save(os.path.join(A, 'roches.png'))
 
@@ -202,6 +205,7 @@ def objets():
     ancien = ram.crop((0, 0, 16, 16))
     ram.paste(Image.new('RGBA', (16, 16)), (0, 0))
     ram.alpha_composite(pose(Dessin(a, cailloux), ancien, 1), (0, 0))
+    ramassables_nature(ram)
     ram.save(os.path.join(A, 'ramassables.png'))
 
 

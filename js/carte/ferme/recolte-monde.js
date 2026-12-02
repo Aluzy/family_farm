@@ -451,7 +451,7 @@
     mondeImagePetite(h) {
       const P = h.planche, n = P && P.images[h.code][h.variante], c = n != null ? P.cadres[n] : null;
       if (!c) return null;
-      return this.add.image(h.x, h.y, P.cle, n).setOrigin(c.px / c.w, c.py / c.h).setDepth(h.y);
+      return this.add.image(h.x, h.y, P.hd || P.cle, n).setOrigin(c.px / c.w, c.py / c.h).setDepth(h.y);
     },
 
     mondeFaucher(h) {
