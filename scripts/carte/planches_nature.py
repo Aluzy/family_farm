@@ -7,6 +7,7 @@
 #     nature_sauvages.png       les buissons et les fleurs sauvages (sans les cultures ni les herbes) ;
 #     nature_sol.png            ce qui est posé au sol : le bois (morceau, souche, tronc couché), le bois flotté, les
 #                               coquillages, les étoiles de mer ;
+#     nature_minerais.png       les gisements (fer, cuivre, or, platine) et les cristaux (quartz, améthyste) ;
 #   et pour chacune son relevé (.json) : la place de chaque dessin sur la planche (sa sorte, sa variante, sa boîte
 #   x, y, l, h en px de planche, son pied), pour remettre en jeu une planche redessinée.
 #
@@ -108,6 +109,9 @@ PLANCHES = {
                                           + veg('lupin') + veg('fleur_rouge') + veg('fleur_mauve'))),
     'nature_sol': (14, 170, lambda: (ramassable('morceau_bois', 1) + veg('souche') + veg('tronc_couche') + veg('bois_flotte')
                                      + roche('coquillages') + roche('etoile_mer'))),
+    # (une rangée par minerai)
+    'nature_minerais': (16, 140, lambda: [d for m in ('gisement_fer', 'gisement_cuivre', 'gisement_or', 'gisement_platine',
+                                                      'cristaux_quartz', 'cristaux_amethyste') for d in roche(m) + [None]]),
 }
 ECART = 8   # entre deux dessins, en px de jeu
 
@@ -116,13 +120,19 @@ def compose(nom, k, largeur, dessins):
     # les rangées : les dessins à la suite, jusqu'à `largeur` px de jeu
     rangs, rang, x = [], [], ECART
     for d in dessins:
+        if d is None:                                    # (une rangée neuve)
+            if rang:
+                rangs.append(rang)
+            rang, x = [], ECART
+            continue
         l = d[2].width / d[5]
         if rang and x + l + ECART > largeur:
             rangs.append(rang)
             rang, x = [], ECART
         rang.append(d)
         x += l + ECART
-    rangs.append(rang)
+    if rang:
+        rangs.append(rang)
     hauts = [max(d[2].height / d[5] for d in r) for r in rangs]
     H = sum(hauts) + ECART * (len(rangs) + 1)
     pl = Image.new('RGB', (round(largeur * k), round(H * k)), (255, 255, 255))
