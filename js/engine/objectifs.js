@@ -11,7 +11,7 @@ import { butBoussole } from './monde-vu.js';
 import { horsDeLaFerme } from './didacticiel.js';
 import { batirAbriDepart } from './abri-depart.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed } from './terrain.js';
 import { marcheOuvert } from './devices.js';
 import { hasTool } from './outils.js';

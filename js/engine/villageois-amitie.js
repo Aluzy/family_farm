@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed } from './terrain.js';
 import { addItem } from './inventory.js';
 import { noterObjectif } from './objectifs-compte.js';

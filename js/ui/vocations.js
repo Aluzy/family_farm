@@ -36,7 +36,6 @@ import { itemsText } from './common.js';
 const objetHtml = (it, n) => { const o = DATA.OBJETS[it] || { nom: it, icone: '' }; return `${n !== undefined ? `${formatNumber(n)} ` : ''}<span aria-hidden="true">${o.icone || ''}</span> ${escapeHtml(o.nom.toLowerCase())}`; };
 const leJour = (jour) => (jour === state.day ? 'aujourd\'hui' : jour === state.day + 1 ? 'demain' : formatDay(jour).toLowerCase().replace(/^(\S+)/, 'le $1'));
 const barre = (n, max, label) => `<span class="bar" role="progressbar" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, n / Math.max(1, max)) * 100)}"><span class="bar-fill" style="width:${Math.round(Math.min(1, n / Math.max(1, max)) * 100)}%"></span></span>`;
-const liste = (noms) => (noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`);
 
 /* -- une vocation -- */
 

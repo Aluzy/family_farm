@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 
 /* ---------- les plans des meubles de collection (data/plans.json, PLANS ; le lot 4) ----------
 

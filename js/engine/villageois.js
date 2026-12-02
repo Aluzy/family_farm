@@ -3,7 +3,7 @@ import { niveauPort } from './port.js';
 import { jourDeBac, prochainBac } from './bac.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { prenomsDuJeu } from './village.js';
 import { hourOfDay, nightActive } from './clock.js';
@@ -330,19 +330,9 @@ export function phraseArrivee(state, id) {
   return [salut, un(ARRIVEE.PHRASES).replace('{prenom}', v.prenom)].filter(Boolean).join(' ');
 }
 
-// La case d'où il arrive : le port (plan.lieux.port, posé par la fiche I1a : une case, ou { case }), sinon le
-// bout du chemin de la ferme (la malle de la calèche, terrain.MALLE), sinon le bord est de la ferme, à mi-hauteur.
-// `plan` : le plan du monde, ou ses lieux (js/ui/monde-sol.js, lieux()) ; null sans lui.
-export function caseArrivee(state, plan = null) {
-  if (estPartieIle(state)) return casePlace(state);   // (l'île : sur la place du village)
-  const L = plan && objet(plan.lieux) ? plan.lieux : plan;
-  const p = L && L.port;
-  if (Number.isInteger(p)) return p;
-  if (objet(p) && Number.isInteger(p.case)) return p.case;
-  const T = farmTerrain(state);
-  if (T.MALLE && Array.isArray(T.MALLE.cases) && T.MALLE.cases.length) return T.MALLE.cases[T.MALLE.cases.length - 1];
-  const F = T.FERME;
-  return F ? (F.Y + (F.HAUTEUR >> 1)) * T.LARGEUR + F.X + F.LARGEUR - 1 : null;
+// La case d'où il arrive : sur la place du village (l'île ; null hors d'elle).
+export function caseArrivee(state) {
+  return estPartieIle(state) ? casePlace(state) : null;
 }
 
 /* ---------- la nuit ---------- */
@@ -557,14 +547,14 @@ export function ficheVillageois(state, id) {
 // Pour la scène (le modèle de la carte) : [{ id, prenom, genre, perso, apparence, accueil, porte (une case d'une
 // porte de sa maison, ou null), lit (son couchage, ou null), piece (une case de sa maison, ou null : la lumière de
 // ses fenêtres, fiche I3b), depart (la case d'où il arrive), toc, phrase }] ;
-// null sans villageois. `plan` : celui du monde (caseArrivee).
+// null sans villageois.
 // (fiche I3b : la page refait ce modèle à chaque rendu ; gardé tant que les pièces, les villageois, la famille et
 // l'heure de leur arrivée ne changent pas, sinon les maisons et les lits de la famille relevés une fois pour tous)
 let carteCle = null, carteMemo = null;
-export function villageoisPourLaCarte(state, plan = null) {
+export function villageoisPourLaCarte(state) {
   const V = villageoisDe(state);
   if (!V.length) return null;
-  const depart = caseArrivee(state, plan);
+  const depart = caseArrivee(state);
   const F = (state.famille && state.famille.membres) || [];
   const cle = [piecesCloses(state), JSON.stringify([V.map((v) => [v.id, v.maison, v.lit, v.accueil, v.perso, v.prenom, v.enfant ? 1 : 0]), F.map((m) => m.id), state.litPrincipal ?? null,
     depart, V.some((v) => v.accueil) ? hourOfDay(state) : 0, farmSeed(state)])];

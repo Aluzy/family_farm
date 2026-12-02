@@ -4,18 +4,18 @@ import { canPay, fail, marcheFerme, marcheOuvert, NO_COINS, spend } from './devi
 import { buyHoe, hasHoe, rockGone, treeGone } from './crops.js';
 import { addItem } from './inventory.js';
 import { farmSeed, farmTerrain, regionVue } from './terrain.js';
-import { blocGid } from './planche.js';
 import { gainActionXp } from './levels.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { techFlag, techSum } from './techtree.js';
 import { casesBaties } from './blocs.js';
-import { FERME_GENEREE, hache as hacheGraine } from './ferme-generee.js';
-import { genererMonde } from './monde.js';
+import { hache as hacheGraine } from './hache.js';
 import { noter } from './journal.js';
 import { chevalMonte, vitesseCheval } from './cheval.js';
 import { bumpCounter } from './campaign.js';
 import { noterObjectif } from './objectifs-compte.js';
 import { estPartieIle } from './ile/jeu.js';
+
+const TUILE = 16; // (une case : 16 px)
 
 /* ---------- les outils : houe, pioche, hache, faux, canne à pêche ---------- */
 
@@ -307,30 +307,10 @@ export function chopTree(state, id, ou, fort = false) {
 // c'est ensuite un arbre de la carte (dessiné au-dessus de sa case, son pied au milieu ;
 // js/carte/ferme/foret.js) : il se coupe comme les autres et laisse sa graine en tombant.
 
-const especes = new Map();   // graine de la ferme → Map(arbre → 'pin' | 'arbre')
-
-// L'espèce de l'arbre `id` de la ferme générée : 'pin' (un sapin) ou 'arbre' ; null ailleurs
-// (la carte de Tiled, les arbres des autres cartes). Un arbre planté : la sienne ; un arbre de
-// la carte : lue dans ses tuiles (planche.js).
+// L'espèce de l'arbre planté `id` ('pin' : un sapin, ou 'arbre'), ou null (les arbres de l'île sont ses objets).
 export function especeArbre(state, id) {
   const plante = foretArbre(state, id);
-  if (plante) return plante.espece;
-  const g = farmSeed(state);
-  if (g === null) return null;
-  if (!especes.has(g)) {
-    const { carte, terrain } = genererMonde(g);
-    const tuiles = (bloc, n) => new Set(Array.from({ length: n }, (_, k) => blocGid(bloc, k)));
-    const pins = tuiles('pin', 16), feuillus = tuiles('arbre', 12);
-    const couches = carte.layers.filter((l) => l.type === 'tilelayer' && l.name.startsWith('layer_tree'));
-    const m = new Map();
-    for (const [aid, cs] of Object.entries(terrain.ARBRES || {})) {
-      let p = 0, a = 0;
-      for (const t of cs) for (const l of couches) { const gid = l.data[t] & 0x0fffffff; if (pins.has(gid)) p++; else if (feuillus.has(gid)) a++; }
-      if (p || a) m.set(aid, p > a ? 'pin' : 'arbre');
-    }
-    especes.set(g, m);
-  }
-  return especes.get(g).get(id) || null;
+  return plante ? plante.espece : null;
 }
 
 // Les arbres plantés (state.foret.arbres).
@@ -576,7 +556,7 @@ export function scytheAround(state, ids, ou) {
 // en est vraiment de l'herbe, de part et d'autre du pied et au-dessus).
 const TOUFFE = { large: 7, haut: 12 };
 function casesTouffe(state, id) {
-  const [x, y] = id.split(',').map(Number), T = FERME_GENEREE.T, W = farmTerrain(state).LARGEUR;
+  const [x, y] = id.split(',').map(Number), T = TUILE, W = farmTerrain(state).LARGEUR;
   const out = new Set();
   for (const px of [x - TOUFFE.large, x, x + TOUFFE.large]) for (const py of [y - TOUFFE.haut, y - 1]) out.add(Math.floor(py / T) * W + Math.floor(px / T));
   return out;
@@ -659,7 +639,7 @@ export function bonusMinerai(state) {
 // La case du pied de la touffe `id` (« x,y » en px) sur le terrain T.
 function caseDuPied(id, T) {
   const [x, y] = String(id).split(',').map(Number);
-  return Math.floor((y - 1) / FERME_GENEREE.T) * T.LARGEUR + Math.floor(x / FERME_GENEREE.T);
+  return Math.floor((y - 1) / TUILE) * T.LARGEUR + Math.floor(x / TUILE);
 }
 
 // La nuit, sur la carte, ne repousse ou n'évolue que ce qui est sur la ferme ou dans une région

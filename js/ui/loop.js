@@ -12,11 +12,9 @@ import { formatCoins, formatDay, formatNumber } from '../engine/format.js';
 import { coucher, enLigne, MAX_FRAME_MS, pasEnLigne, RENDER_THROTTLE_MS, setCoucher, state, tabAvailable, TICK_MS } from './store.js';
 import { persistState } from './storage.js';
 import { showConsentBanner } from './consent.js';
-import { consentBannerDue, consentBannerPending, consentBannerShown, modalRoot, storyOpen, uiCalm } from './calme.js';
+import { consentBannerDue, modalRoot, storyOpen } from './calme.js';
 import { actionNightStart, wakeUp } from './game-actions.js';
-import {
-  lastRenderAt, refresh, render, renderScheduled, setLastRenderAt, setRenderScheduled, setVeilleDemandee, veilleDemandee,
-} from './render.js';
+import { lastRenderAt, render, renderScheduled, setLastRenderAt, setRenderScheduled, setVeilleDemandee, veilleDemandee } from './render.js';
 import { mesurer } from './chrono.js';
 import { watchChapters } from './chapitres.js';
 import { watchLevels } from './niveaux.js';

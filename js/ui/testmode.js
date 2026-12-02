@@ -1,13 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import {
-  testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil,
-  testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddTechPoints, testAddWheat,
-  testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger,
-  testCompleteChapter, testEmptyBatteries, testFillBatteries, testFillTank, testGoToChapter,
-  testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights,
-  testUnlockAllTechs, testWearMill, testWoolReady, testAddXp, testSetLevel, testFarmMap,
-  testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier,
-} from '../engine/testmode.js';
+import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddTechPoints, testAddWheat, testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testFillTank, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights, testUnlockAllTechs, testWearMill, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
 import { levelCount } from '../engine/levels.js';
 import { formatCoins, formatNumber } from '../engine/format.js';
 import { simulateFromCopy } from '../engine/bot.js';
@@ -22,16 +14,6 @@ import { registerActions } from './actions.js';
 import { chartFrame, itemsText } from './common.js';
 import { toutCacher, toutVoir } from '../engine/monde-vu.js';
 import { carteMondeVu } from './carte-monde.js';
-
-// La partie passe sur la ferme générée d'une autre graine (docs/carte-generee.md), puis la page
-// se recharge (la carte de la ferme se lit au montage de la scène).
-function actionTestFarmMap() {
-  const champ = document.getElementById('test-graine');
-  const saisie = champ ? champ.value.trim() : '';
-  testFarmMap(state, saisie || String(Math.floor(Math.random() * 1e6)));
-  persistState();
-  location.reload();
-}
 
 function actionTestNights(count) {
   const { report } = testSleepNights(state, count);
@@ -277,9 +259,6 @@ registerActions({
   },
   'test-nights-5': () => {
     actionTestNights(5);
-  },
-  'test-ferme-generee': () => {
-    actionTestFarmMap();
   },
   // Fiche 8 : le brouillard du grand monde levé partout, ou revenu partout (sauf la ferme et sa prairie)
   'test-tout-voir': () => {

@@ -11,7 +11,7 @@
 
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed } from './terrain.js';
 import { monthName } from './lune.js';
 import { absoluteHours, hourOfDay } from './clock.js';

@@ -15,8 +15,8 @@
    Lancer seul : node --test tests/engine/monde-vu.test.mjs (ou node tests/run-tests.mjs monde-vu).
    ========================================================================== */
 
-import { caseDepart, createInitialState, DATA, elementsSol, farmTerrain, regionDeCase, regionVue, solDirect } from '../../js/engine/index.js';
-import { boussoleMontree, butBoussole, caseVue, choisirBut, deBase64, DECOUVERTE, directionVers, etatBoussole, grilleVu, lieuxDeLaCarte, montrerBoussole, partVue, rayonVue, toutCacher, toutVoir, versBase64, voirAutour, vuDe, vuInitial } from '../../js/engine/monde-vu.js';
+import { createInitialState, DATA, farmTerrain } from '../../js/engine/index.js';
+import { DECOUVERTE, rayonVue, voirAutour } from '../../js/engine/monde-vu.js';
 import { assert, assertEqual, sleepOnce, test } from './aide.mjs';
 
 const copie = (x) => JSON.parse(JSON.stringify(x));
@@ -25,7 +25,6 @@ const partie = (seed = 3) => createInitialState(seed);
 const caseEn = (s, c, r) => r * farmTerrain(s).LARGEUR + c;
 // une case à `d` cases à l'est de la ferme, à mi-hauteur
 const aLEst = (s, d) => { const F = farmTerrain(s).FERME; return caseEn(s, F.X + F.LARGEUR + d, F.Y + (F.HAUTEUR >> 1)); };
-const nbVues = (s) => Math.round(partVue(s) * grilleVu(farmTerrain(s)).L * grilleVu(farmTerrain(s)).H);
 
 /* ---------- le vu ---------- */
 
@@ -46,17 +45,6 @@ test('le vu : la forêt, le marais et la nuit voient moins loin, la montagne plu
 /* ---------- la sauvegarde ---------- */
 
 /* ---------- la carte du monde ---------- */
-
-const MONDE_ESSAI = (() => {
-  let m = null;
-  return () => {
-    if (m) return m;
-    const s = partie(7), T = farmTerrain(s), ctx = solDirect(T).ctx;
-    elementsSol(ctx);
-    m = { s, T, ctx, lieux: ctx.elements.lieux };
-    return m;
-  };
-})();
 
 /* ---------- la boussole ---------- */
 

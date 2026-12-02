@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import { actionsDues, addItem, arriverVillageois, capaciteCharrette, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain, fishLeft, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, portDuMonde, postesDe, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesDuPoste, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, treeGone, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { actionsDues, addItem, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));

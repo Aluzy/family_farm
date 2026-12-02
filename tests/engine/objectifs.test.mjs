@@ -8,11 +8,7 @@
    Lancer seul : node tests/run-tests.mjs objectifs.
    ========================================================================== */
 
-import {
-  allerAuJourObjectifs, buildAtelier, carnetDuJour, commencerObjectifs, countItem, craft, DATA, etapeDidacticiel, ETATS_OBJECTIFS,
-  changerObjectif, hoe, hoeableTiles, majObjectifs, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, plant, SI_OBJECTIFS,
-  ramassables, ramasser, tacheAFaire, testFarmMap,
-} from '../../js/engine/index.js';
+import { allerAuJourObjectifs, buildAtelier, carnetDuJour, commencerObjectifs, countItem, craft, DATA, etapeDidacticiel, ETATS_OBJECTIFS, changerObjectif, hoe, hoeableTiles, majObjectifs, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, plant, SI_OBJECTIFS, tacheAFaire, testFarmMap } from '../../js/engine/index.js';
 import { sacPorte } from '../../js/engine/equipement.js';
 import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
 

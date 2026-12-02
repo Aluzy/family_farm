@@ -13,11 +13,7 @@
    Lancer seul : node tests/run-tests.mjs village-social.
    ========================================================================== */
 
-import {
-  addItem, arriverVillageois, blocsPoses, caseBatissable, casesCouvertes, connaissance, DATA, echangeVillageois, farmTerrain,
-  journeeDuVillage, liensDuVillage, liensPourLaCarte, lieuxDuVillage, maisonsMarquees, meteoDuJour, paroleVillageois, piecesCloses,
-  poserBloc, testMaisonVillageois, BUTS_VILLAGEOIS, testCoinLibre,
-} from '../../js/engine/index.js';
+import { addItem, arriverVillageois, blocsPoses, casesCouvertes, connaissance, DATA, echangeVillageois, farmTerrain, journeeDuVillage, liensDuVillage, liensPourLaCarte, lieuxDuVillage, maisonsMarquees, meteoDuJour, paroleVillageois, piecesCloses, poserBloc, testMaisonVillageois, BUTS_VILLAGEOIS, testCoinLibre } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));

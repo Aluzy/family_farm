@@ -13,7 +13,7 @@
    Lancer seul : node tests/run-tests.mjs village-garde-manger.
    ========================================================================== */
 
-import { addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, caseBatissable, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage, cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger, etatGardeManger, executerCommande, farmSeed, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, moveToFridge, platDuVillage, portDuMonde, postesDe, prochainPlat, reglerReserve, runNight, sourceRepas, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit, testCoinLibre } from '../../js/engine/index.js';
+import { addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage, cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger, etatGardeManger, executerCommande, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, moveToFridge, platDuVillage, postesDe, prochainPlat, reglerReserve, runNight, sourceRepas, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit, testCoinLibre } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, reach, test, poserPortEssai } from './aide.mjs';
 
 const GM = DATA.VILLAGE.GARDE_MANGER;

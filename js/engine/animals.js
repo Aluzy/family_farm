@@ -471,10 +471,6 @@ export function buyCow(state) {
   return { ok: true, cost: price, id: cow.id };
 }
 
-function findCow(state, id) {
-  return state.paturage.vaches.find((v) => v.id === id) || null;
-}
-
 // Un mouton se tond quand il a été nourri le nombre de nuits voulu (2).
 export function woolReady(m) {
   return m.laine >= DATA.ANIMAUX.mouton.joursLaine;

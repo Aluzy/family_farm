@@ -37,7 +37,7 @@ import { EPS } from './base.js';
 import { fail, NO_COINS, pay } from './devices.js';
 import { farmTerrain } from './terrain.js';
 import { comptoirDuPort } from './port.js';
-import { cadrePort, cheminsDehors, horsFerme, railsPoses } from './dehors.js';
+import { cheminsDehors, horsFerme, railsPoses } from './dehors.js';
 import { quaiDeChargement } from './production.js';
 import { etatEcurie } from './blocs.js';
 import { chevalPossede } from './cheval.js';
@@ -297,7 +297,8 @@ const voies = new WeakMap();   // la partie → { rails, quai, cadre, voie }
 // port ne sont pas là), ici (la première case où en poser), trace (incomplète : les cases d'une voie qui l'achèverait,
 // de la gare au port, rails déjà posés compris ; elle ne regarde pas le sol : une case peut refuser les rails) }.
 export function voieDe(state) {
-  const d = state.dehors || {}, quai = quaiDeChargement(state), T = farmTerrain(state), k = cadrePort(T);
+  // (l'emprise du port : celle du grand monde, retiré au lot 1b du ménage ; celle du port de l'île reste à faire)
+  const d = state.dehors || {}, quai = quaiDeChargement(state), T = farmTerrain(state), k = null;
   const m = voies.get(state);
   if (m && m.rails === d.rails && m.quai === quai && m.k === JSON.stringify(k || null)) return m.voie;
   const voie = calculerVoie(state, T, quai, k);

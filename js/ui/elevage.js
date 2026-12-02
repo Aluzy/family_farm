@@ -1,7 +1,7 @@
 import { DATA } from '../engine/catalog.js';
 import { EPS } from '../engine/base.js';
 import { countItem } from '../engine/inventory.js';
-import { energyChip, formatEnergy } from './energie.js';
+import { formatEnergy } from './energie.js';
 import { actionCost, TIRED } from '../engine/stamina.js';
 import {
   allPlots, cropProduct, findPlot, harvestYield, isMature, maxStage, seedStock,

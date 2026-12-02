@@ -24,7 +24,7 @@ import { DATA, prixIle } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
 import { earn } from './compta.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed } from './terrain.js';
 import { keepLots, pullLots } from './inventory.js';
 import { encaisserVente, sellItem, sellPrice, sellableCount } from './market.js';

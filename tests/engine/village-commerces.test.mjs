@@ -15,7 +15,7 @@
    Lancer seul : node tests/run-tests.mjs village-commerces
    ========================================================================== */
 
-import { acheterAuCommerce, acheterAuComptoir, achatsCommercesDuJour, addItem, arriverVillageois, commanderAuCommerce, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, etatCommerce, farmSeed, lotCommerce, ouvrirCommerce, plafondCommerces, portDuMonde, prixArtisan, recetteDebloquee, recettesConnues, recettesDe, runNight, tableauVillage, tacheDef, testMaisonVillageois } from '../../js/engine/index.js';
+import { acheterAuCommerce, acheterAuComptoir, achatsCommercesDuJour, addItem, arriverVillageois, commanderAuCommerce, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, etatCommerce, lotCommerce, ouvrirCommerce, plafondCommerces, prixArtisan, recetteDebloquee, recettesConnues, recettesDe, runNight, tableauVillage, tacheDef, testMaisonVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { platsBonheur } from '../../js/engine/bonheur.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';

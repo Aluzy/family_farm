@@ -9,33 +9,11 @@
    Lancer seul : node tests/run-tests.mjs gisements.
    ========================================================================== */
 
-import { casserMonde, countItem, DATA, farmTerrain, gisementsFerme, MONDE, mineRock, objetsDeRegion, ramasserMonde, RECOLTE, rockGone, solDirect, testFarmMap } from '../../js/engine/index.js';
+import { DATA, RECOLTE } from '../../js/engine/index.js';
 import { SORTES_ROCHES } from '../../js/engine/monde-roches.js';
-import { assert, assertEqual, garden, test } from './aide.mjs';
+import { assert, assertEqual, test } from './aide.mjs';
 
 const METAUX = ['fer', 'cuivre', 'or', 'platine'];
-const W = MONDE.LARGEUR, N = MONDE.REGION;
-
-function partie() {
-  const s = garden();
-  s.outils = { hache: true, pioche: true, faux: true, choisi: 'pioche' };
-  s.energie = DATA.PERSONNAGE.MAX * 1000;
-  return s;
-}
-
-// La première pièce de la sorte `nom` dans les régions du monde, des plus proches de la ferme aux plus loin.
-function trouve(s, nom) {
-  const T = farmTerrain(s), sol = solDirect(T), liste = [];
-  for (let ry = 0; ry * N < MONDE.HAUTEUR; ry++) for (let rx = 0; rx * N < W; rx++) liste.push([rx, ry]);
-  liste.sort((a, b) => Math.hypot(a[0] - 5, a[1] - 4) - Math.hypot(b[0] - 5, b[1] - 4));
-  for (const [rx, ry] of liste) {
-    for (const o of objetsDeRegion(sol.region(rx, ry))) {
-      const X = Math.floor(o.x / 16), Y = Math.floor((o.y - 1) / 16);
-      if (o.nom === nom && Math.floor(X / N) === rx && Math.floor(Y / N) === ry) return o;
-    }
-  }
-  return null;
-}
 
 test('les données : quatre gisements, leur règle (casser, le minerai à la fin), leur dessin', () => {
   for (const m of METAUX) {

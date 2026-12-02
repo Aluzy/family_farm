@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { prenomsDuJeu } from './village.js';
 import { hourOfDay, nightActive } from './clock.js';

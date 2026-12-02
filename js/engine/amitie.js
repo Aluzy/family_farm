@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { countItem, takeItem } from './inventory.js';
 import { STYLES, styleInfo, stylePrefere } from './styles.js';
 import { projetBati } from './ile/economie.js';

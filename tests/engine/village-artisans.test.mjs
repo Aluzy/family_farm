@@ -16,7 +16,7 @@
    Lancer seul : node tests/run-tests.mjs village-artisans.
    ========================================================================== */
 
-import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, portDuMonde, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
+import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';

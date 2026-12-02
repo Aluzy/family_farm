@@ -14,7 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-mercerie.
    ========================================================================== */
 
-import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, donnerOutil, enVenteAuCommerce, executerCommande, farmSeed, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour, ouvrirCommerce, portDuMonde, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
+import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, donnerOutil, enVenteAuCommerce, executerCommande, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour, ouvrirCommerce, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { auChaud } from '../../js/engine/villageois-journee.js';

@@ -6,17 +6,10 @@
 
 import { DATA } from './catalog.js';
 
-// Le dehors d'une partie neuve (fiche I2, js/engine/dehors.js) : le tronçon du port est à convertir en
-// chemins du joueur (le Web Worker du sol le fait, ou dehors.js assurerTroncon dans Node).
+// Le dehors d'une partie neuve (fiche I2, js/engine/dehors.js) : ses chemins et ses rails posés. (« a_poser » : le
+// tronçon du port du grand monde d'avant l'île, retiré au lot 1b du ménage ; il n'y a plus rien à convertir.)
 export function nouveauDehors() {
   return { troncon: 'a_poser', chemins: [] };
-}
-
-// La ferme de la partie est-elle une terre vierge (fiche I7b) ? Une partie commencée par le nouveau départ
-// (depart-ile.js commencerNouveauDepart pose state.dehors.ferme : 'vierge' ; une partie d'avant passée sur l'île garde le
-// chemin peint de sa ferme).
-export function fermeVierge(state) {
-  return !!(state && state.dehors && state.dehors.ferme === 'vierge');
 }
 
 // Le port d'une partie neuve (fiche I1c, js/engine/bac.js : state.port) : son niveau de départ, le dernier

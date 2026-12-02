@@ -17,7 +17,7 @@ import { addItem, blocAt, seedItem, buildAtelier, caseLibreFoyer, choisirLit, co
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 
-// Une ferme générée, l'Atelier bâti, des blocs en main (comme tests/engine/ferme-generee.cas.mjs).
+// Une ferme générée, l'Atelier bâti, des blocs en main.
 function chantier(graine) {
   const s = garden();
   tireless(s);

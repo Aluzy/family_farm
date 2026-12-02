@@ -7,33 +7,8 @@
    Lancer seul : node tests/run-tests.mjs chataignier.
    ========================================================================== */
 
-import { countItem, couperMonde, cueillirMonde, DATA, farmTerrain, MONDE, mondeCueillis, mondePris, objetsDeRegion, prendreParHabitant, recolterMonde, regleGeste, RECOLTE, solDirect } from '../../js/engine/index.js';
-import { assert, assertEqual, garden, test } from './aide.mjs';
-
-const W = MONDE.LARGEUR, N = MONDE.REGION;
-
-function partie() {
-  const s = garden();
-  s.outils = { hache: true, pioche: true, faux: true, choisi: 'hache' };
-  s.energie = DATA.PERSONNAGE.MAX * 1000;
-  return s;
-}
-
-// Les pièces de la sorte `nom` des régions du monde de la partie, des plus proches de la ferme aux plus loin.
-function pieces(s, nom, n = 50) {
-  const T = farmTerrain(s), sol = solDirect(T), out = [];
-  const liste = [];
-  for (let ry = 0; ry * N < MONDE.HAUTEUR; ry++) for (let rx = 0; rx * N < W; rx++) liste.push([rx, ry]);
-  liste.sort((a, b) => Math.hypot(a[0] - 5, a[1] - 4) - Math.hypot(b[0] - 5, b[1] - 4));
-  for (const [rx, ry] of liste) {
-    for (const o of objetsDeRegion(sol.region(rx, ry))) {
-      const X = Math.floor(o.x / 16), Y = Math.floor((o.y - 1) / 16);
-      if (o.nom === nom && Math.floor(X / N) === rx && Math.floor(Y / N) === ry) out.push(o);
-      if (out.length >= n) return out;
-    }
-  }
-  return out;
-}
+import { DATA, regleGeste, RECOLTE } from '../../js/engine/index.js';
+import { assertEqual, test } from './aide.mjs';
 
 test('les données : une sorte de la forêt, un feuillu sur seize ; couper (comme un feuillu) et cueillir', () => {
   const so = DATA.VEGETATION.SORTES.find((x) => x.nom === 'chataignier'), fe = DATA.VEGETATION.SORTES.find((x) => x.nom === 'feuillu');

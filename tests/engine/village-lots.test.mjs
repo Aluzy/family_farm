@@ -10,11 +10,7 @@
    Lancer seul : node tests/run-tests.mjs village-lots.
    ========================================================================== */
 
-import {
-  arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, farmSeed,
-  horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, portDuMonde, roleDemande, simulatePlay,
-  startNight, testMaisonVillageois, tick, villageoisDe,
-} from '../../js/engine/index.js';
+import { arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
 import { reglerLots } from '../../js/engine/blocs.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 

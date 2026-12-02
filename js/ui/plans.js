@@ -2,11 +2,10 @@ import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import { asleep } from '../engine/night.js';
 import { setupPending } from '../engine/depart.js';
-import { collection, deNom, PLANS, plansAAnnoncer, trouverPlanBiome } from '../engine/plans.js';
+import { collection, deNom, PLANS, plansAAnnoncer } from '../engine/plans.js';
 import { styleDe, styleInfo } from '../engine/styles.js';
 import { state } from './store.js';
 import { persistState } from './storage.js';
-import { refresh } from './render.js';
 import { notify } from './toasts.js';
 
 /* ---------- les plans des meubles de collection, côté page (js/engine/plans.js ; le lot 4) ----------
@@ -15,17 +14,6 @@ import { notify } from './toasts.js';
      d'un pays, hors de la ferme, fait trouver un plan, annoncé sur-le-champ ;
    - au matin (watchPlans, js/ui/loop.js) : les plans offerts la nuit par un ami ;
    - l'Atelier (carnetPlansHtml) : le carnet des collections, leurs meubles trouvés ou à trouver. */
-
-// Le personnage est sur une case du biome `biome` (`dehors` : hors de la ferme). → true s'il a trouvé un plan.
-export function planDuBiome(biome, dehors) {
-  const r = trouverPlanBiome(state, biome, dehors);
-  if (!r) return false;
-  const c = PLANS.COLLECTIONS[r.collection];
-  notify(`📜 ${escapeHtml(r.phrase)} Il se fabrique désormais à l'Atelier.`, { kind: 'info', cible: { fenetre: 'atelier' } });
-  if (c) persistState();
-  setTimeout(refresh, 0);
-  return true;
-}
 
 // À chaque image : les plans offerts par un ami (annoncés au réveil, une fois).
 export function watchPlans() {

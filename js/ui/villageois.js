@@ -138,7 +138,7 @@ export function watchVillageois() {
 // Fiche I3b : chacun porte sa journée (journee : les segments de 0 à 24 h, js/engine/villageois-journee.js).
 export function villageoisModele() {
   if (!state || !nombreVillageois(state)) return null;
-  const L = villageoisPourLaCarte(state, null);
+  const L = villageoisPourLaCarte(state);
   const J = journeesPourLaCarte(state) || {}, Tr = travailPourLaCarte(state) || {};
   for (const v of L || []) { v.journee = J[v.id] || null; v.travail = Tr[v.id] || null; }
   return L;

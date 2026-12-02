@@ -2,7 +2,7 @@ import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
 import { hourOfDay } from './clock.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { validApparence } from './family.js';
 import { countItem, takeItem } from './inventory.js';
 import { rassasierFamille, repasJour } from './repas.js';

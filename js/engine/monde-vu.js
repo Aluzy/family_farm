@@ -312,26 +312,3 @@ export function montrerBoussole(state, oui) {
 export function directionVers(x, y, bx, by) {
   return { angle: Math.atan2(by - y, bx - x), distance: Math.round(Math.hypot(bx - x, by - y)) };
 }
-
-// Ce que montre la boussole quand le personnage est en (x, y) (en cases) : { sorte, id, nom, x, y (le
-// but, en cases : le milieu de sa case), angle, distance, arrive }, ou null quand elle se cache : sur la
-// ferme sans but choisi (elle montrerait la ferme, où l'on est), ou dans les Options. Le but : le lieu
-// choisi s'il est encore vu (lieux : ceux du plan), sinon la ferme (le milieu de sa sortie, au bout du
-// chemin : `sortie`, une case). `arrive` : à ARRIVEE cases du lieu choisi.
-export function etatBoussole(state, x, y, lieux, sortie, T = farmTerrain(state)) {
-  if (!T || !T.FERME || !boussoleMontree(state)) return null;
-  const W = T.LARGEUR, F = T.FERME, b = butBoussole(state);
-  let but = null;
-  if (b && lieux) {
-    const l = listeDuBut(lieuxDeLaCarte(state, lieux, T), b.sorte).find((q) => q.id === b.id);
-    if (l) but = { sorte: b.sorte, id: l.id, nom: l.nom, x: (l.case % W) + 0.5, y: Math.floor(l.case / W) + 0.5 };
-  }
-  if (!but) {
-    const surFerme = x >= F.X && y >= F.Y && x < F.X + F.LARGEUR && y < F.Y + F.HAUTEUR;
-    if (surFerme) return null;
-    const c = Number.isInteger(sortie) ? sortie : (F.Y + Math.floor(F.HAUTEUR / 2)) * W + F.X + Math.floor(F.LARGEUR / 2);
-    but = { sorte: 'ferme', id: 'ferme', nom: 'La ferme', x: (c % W) + 0.5, y: Math.floor(c / W) + 0.5 };
-  }
-  const d = directionVers(x, y, but.x, but.y);
-  return { ...but, ...d, arrive: but.sorte !== 'ferme' && Math.hypot(but.x - x, but.y - y) <= DECOUVERTE.ARRIVEE };
-}

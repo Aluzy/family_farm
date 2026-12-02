@@ -26,7 +26,7 @@ import { chainesReprise } from './chaines.js';
 import { noter } from './journal.js';
 import { viderBoite } from './repas.js';
 import { closeFridge, openFridge } from './fridge.js';
-import { cheminDehorsSur, horsFerme, poseDehorsStatus, poserCheminDehors, poserRails, railsStatus, railsSur, retirerCheminDehors, retirerRails } from './dehors.js';
+import { cheminDehorsSur, horsFerme, poserCheminDehors, poserRails, railsStatus, railsSur, retirerCheminDehors, retirerRails } from './dehors.js';
 import { degagerIle, estPartieIle, ileDeLaPartie } from './ile/jeu.js';
 import { refusPoseIle } from './ile/village.js';
 import { choisirPortIle, portIle } from './ile/port-ile.js';
@@ -965,8 +965,8 @@ export function poseStatus(state, sorte, tile, sens = 0) {
         : allPlots(state).some((p) => p.case === tile) ? 'Une terre labourée : rebouche-la d\'abord.' : null;
     return railsStatus(state, tile, { couverte: casesCouvertes(state).has(tile), piece: !!dansPiece(state, tile), bloque });
   }
-  // (le chantier « l'île à bâtir », fiche I2 : hors de la ferme, sur l'île, les blocs de VILLAGE.DEHORS : dehors.js)
-  if (horsFerme(T, tile)) return poseDehorsStatus(state, sorte, tile);
+  // (l'île est toute la ferme : rien ne se pose au-delà)
+  if (horsFerme(T, tile)) return { ok: false, raison: 'Hors de l\'île.' };
   // le même mur posé sur un mur : il se rehausse d'un bloc (jusqu'à HAUTEUR_MAX)
   if (s.mur && blocAt(state, tile) === sorte) {
     return hauteurMur(state, tile) < DATA.ATELIER.HAUTEUR_MAX ? { ok: true } : { ok: false, raison: `Ce mur est déjà haut de ${DATA.ATELIER.HAUTEUR_MAX} blocs.` };

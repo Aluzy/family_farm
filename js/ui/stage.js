@@ -34,7 +34,6 @@ import { farmMap, farmTerrain, tileCount, voirRegion } from '../engine/terrain.j
 import { MONDE } from '../engine/monde.js';
 import { boussoleMontree, voirAutour, vuDe } from '../engine/monde-vu.js';
 import { carteMondeVu } from './carte-monde.js';
-import { tuilesChemins } from '../engine/ferme-generee.js';
 import { vitesseSurCase } from '../engine/dehors.js';
 import { chargeDe, vehiculePortage, volumeCharge } from '../engine/portage.js';
 import { robotBattery, robotChargePct, robotOn, robotStation, robotTrip } from '../engine/automation.js';
@@ -131,15 +130,15 @@ function betesDesEnclos() {
   return out;
 }
 
-// Les chemins posés (le bloc « chemin ») : les tuiles du sol qu'ils changent, calculées une
-// fois par disposition (js/engine/ferme-generee.js, tuilesChemins).
+// Les chemins posés (le bloc « chemin ») : leurs cases, relevées une fois par disposition (le sol de l'île les peint
+// lui-même : pas de tuiles du sol à changer).
 let cheminsCle = null, cheminsVus = null;
 function cheminsDuSol(T) {
   const cases = Object.entries(solsPoses(state)).filter(([, k]) => k === 'chemin').map(([c]) => Number(c));
   const cle = T.LARGEUR + ':' + cases.join(',');
   if (cle !== cheminsCle) {
     cheminsCle = cle;
-    cheminsVus = { cases, tuiles: cases.length ? tuilesChemins(T, new Set(cases)) : [] };
+    cheminsVus = { cases, tuiles: [] };
   }
   return cheminsVus;
 }

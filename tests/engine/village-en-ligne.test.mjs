@@ -13,7 +13,7 @@
    Lancer seul : node tests/run-tests.mjs village-en-ligne.
    ========================================================================== */
 
-import { amitieDuJoueur, arriverVillageois, attribuer, avancerJusqua, clockHours, countItem, DATA, donnerOutil, empreintePartie, executerCommande, farmSeed, horlogeDe, journeeDuVillage, mulberry32, nightActive, pasDe, pasDuMonde, pointsAmitie, portDuMonde, positionVillageois, refusDuRole, tableauVillage, testMaisonVillageois, treeGone, villageoisDe } from '../../js/engine/index.js';
+import { amitieDuJoueur, arriverVillageois, attribuer, avancerJusqua, DATA, donnerOutil, empreintePartie, executerCommande, horlogeDe, journeeDuVillage, mulberry32, pointsAmitie, positionVillageois, refusDuRole, testMaisonVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));

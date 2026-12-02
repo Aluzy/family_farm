@@ -14,7 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-liens.
    ========================================================================== */
 
-import { accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens, caseBatissable, connaissance, DATA, entraidesDuJour, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe, testCoinLibre } from '../../js/engine/index.js';
+import { accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens, connaissance, DATA, entraidesDuJour, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe, testCoinLibre } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));

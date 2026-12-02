@@ -3,10 +3,8 @@
    Lancer seul : node --test tests/engine/outils.test.mjs (ou node tests/run-tests.mjs outils).
    ========================================================================== */
 
-import { actionCost, actionsLeft, actionXp, borderMask, brokenRocks, buyHoe, buyTool, caillou, canBorder, castLine, chopsLeft, chopTree, countItem, createInitialState, cutGrass, DATA, eatSnack, enduranceBonus, energyLevel, energyMax, farmTerrain, fellenTrees, findPlot, fishLeft, grassCut, happinessCostPct, hasHoe, hasTool, hoe, hoeableTiles, hoeStatus, isArable, isBuyable, marcheOuvert, mineRock, morceauxDe, OUTILS, ownedTools, plant, plantAll, plotAtTile, ramasserCaillou, ramasserMorceau, respawnRocks, respawnTrees, restoreEnergy, rockGone, runNight, scytheAround, scytheGrass, selectedTool, selectTool, snackEnergy, soilCap, soilCount, terrainLines, testFillEnergy, testSetEnergyZero, testSetLevel, TIRED, toolDef, wakeEnergy, water, zoneTile } from '../../js/engine/index.js';
-import {
-  assert, assertEqual, champ, garden, growZone, setInv, sleepOnce, T1, test, tireless,
-} from './aide.mjs';
+import { actionCost, actionsLeft, actionXp, brokenRocks, buyHoe, buyTool, castLine, chopsLeft, chopTree, countItem, createInitialState, cutGrass, DATA, eatSnack, enduranceBonus, energyLevel, energyMax, fellenTrees, findPlot, fishLeft, happinessCostPct, hasHoe, hasTool, isBuyable, marcheOuvert, mineRock, morceauxDe, OUTILS, ownedTools, plant, plantAll, ramasserMorceau, restoreEnergy, rockGone, scytheAround, selectedTool, selectTool, snackEnergy, testFillEnergy, testSetEnergyZero, testSetLevel, TIRED, toolDef, wakeEnergy, water } from '../../js/engine/index.js';
+import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
 
 // run-tests.mjs importe ce fichier et lit `results`.
 /* ---------- version 1.8 (v2, lot 4) : l'énergie du personnage ---------- */

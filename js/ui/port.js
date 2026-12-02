@@ -48,8 +48,6 @@ import { lotBtn, shopSlot, slotsHtml } from './comptoir.js';
      propose d'y mener la boussole.
    - Un appui sur le comptoir, sur la carte (js/carte/ferme/hameaux.js, comptoirTouche) : le personnage y va et la
      fenêtre s'ouvre (portComptoir).
-   - Le lieu du port (sa case, le sens de son quai) vient des éléments du monde, tirés par le Web Worker du sol :
-     watchPort le pose dans le moteur (poserPort) dès qu'ils sont là.
    - Le portage (fiche I2, js/engine/portage.js) : ce qu'on vend au port, on l'y porte. L'onglet Porter (sur la
      ferme) : comment on part (à la main, la brouette, la charrette attelée), la place, ce qu'on charge (une case :
      sa fiche, ×1, ×5, tout ce qui tient ; « Charger les récoltes »), ce qu'on reprend. L'onglet Vendre : ce qui est

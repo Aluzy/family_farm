@@ -2,14 +2,8 @@
    Le port sur l'île (docs/ile.md, fiche I1a). Avec l'abri, le seul bâtiment de l'île au début d'une
    partie : un quai sur la mer, une cale, une halle ouverte, au bout de l'île, relié à la sortie de la
    ferme par un chemin. Les réglages : data/village.json (PORT).
-   - Le plan le place (js/engine/monde-gen.js, elementsDuMonde : lieux.port, après les autres lieux, qui ne
-     bougent pas), quand le cadre du monde porte PORT : le niveau du port (js/engine/monde.js, genererMonde ;
-     terrain.js farmTerrain le demande pour une partie où le chantier est allumé).
-   - Le bâti se fait avec les hameaux (js/engine/monde-hameaux.js, planPort : le quai, la halle et son toit,
-     ses objets ; ce qui ferme et ce qui s'ouvre à la marche, ce qui est réservé), ses dessins à la suite des
-     leurs (scripts/carte/port.py) ; la scène l'anime (js/carte/ferme/hameaux.js : les lanternes le soir).
-   - Il est connu dès le départ : la carte du monde le montre, son chemin aussi, et la boussole y mène
-     (js/engine/monde-vu.js, lieuxDeLaCarte).
+   - Le joueur pose son comptoir au bord de la mer (js/engine/ile/port-ile.js) ; le port du grand monde d'avant
+     l'île (son plan, son bâti avec les hameaux) est retiré (lot 1b du ménage).
    Les niveaux se paient (fiche I1c, js/engine/bac.js : agrandirPort ; state.port.niveau), comme le bac, ses commandes
    et le catalogue d'import.
 
@@ -17,11 +11,7 @@
    sur l'île, on achète les semences. C'est la seule interface économique : la calèche
    ne commerce plus (caleche.js). Les prix et les cours sont ceux de market.js (sellItem, buyItem : rien n'est
    dupliqué) ; les écritures des Comptes disent « Port : … ».
-   - Où est le comptoir : le lieu du port (plan.lieux.port : sa case, le sens de son quai) est tiré avec les
-     éléments du monde ; dans le jeu, le Web Worker du sol le donne et la page le pose ici (poserPort, comme la
-     tournée de la calèche) ; dans Node (les tests, le joueur automatique), portDuMonde le calcule d'après le
-     plan (planDuMonde : quelques centaines de ms, une fois par graine). La disposition de la halle
-     (monde-gen.js, dispositionPort) en donne les cases du comptoir.
+   - Où est le comptoir : celui que le joueur a posé au bord de la mer (comptoirDuPort, js/engine/ile/port-ile.js).
    - portOuvert(state, ou) : le personnage, sur la case `ou`, est à PORT.PORTEE cases au plus d'une case du
      comptoir, de PORT.HEURES[0] à PORT.HEURES[1] h, et le commerce est ouvert à son niveau (devices.js,
      marcheOuvert : le niveau de l'élément « marche », comme la calèche avant).
@@ -42,9 +32,7 @@ import { takeStock } from './fridge.js';
 import { chroniqueVente } from './chronique.js';
 import { bumpCounter, isUnlocked } from './campaign.js';
 import { seedItem } from './crops.js';
-import { farmSeed, farmTerrain } from './terrain.js';
-import { planDuMonde } from './monde.js';
-import { dispositionPort } from './monde-gen.js';
+import { farmTerrain } from './terrain.js';
 import { chargeDe, materiauDuChantier, vendreCharge, vendreToutLaCharge } from './portage.js';
 import { objetImporte } from './bac.js';
 import { portIle } from './ile/port-ile.js';
@@ -71,49 +59,23 @@ export function contenuPort(n) {
 
 /* ---------- le commerce (fiche I1b) ---------- */
 
-// Les lieux de port connus, par graine (une partie n'en a qu'un) : { case, sens } (plan.lieux.port).
-const lieuxPorts = new Map();
-
-// Pose le lieu du port de la graine (la page, d'après les lieux que le Worker a tirés ; portDuMonde). → le lieu.
-export function poserPort(graine, lieu) {
-  if (!lieu || !Number.isInteger(lieu.case) || (lieu.sens !== 1 && lieu.sens !== 3)) return null;
-  const l = { case: lieu.case, sens: lieu.sens, chemin: Array.isArray(lieu.chemin) ? lieu.chemin.length : 0 };
-  lieuxPorts.set(String(graine), l);
-  while (lieuxPorts.size > 3) lieuxPorts.delete(lieuxPorts.keys().next().value);
-  return l;
-}
-
-// Le lieu du port de la graine, calculé d'après le plan du monde (Node : les tests, le joueur automatique).
-export function portDuMonde(graine) {
-  const g = String(graine);
-  return lieuxPorts.get(g) || poserPort(g, planDuMonde(g, PORT.NIVEAU_DEPART).lieux.port);
-}
-
 // Le lieu du port de la partie ({ case, sens, chemin : la longueur de son chemin, en cases }), ou null (le
 // chantier éteint, ou pas encore posé). I9c : la partie d'un monde de l'île le porte (state.port.lieu, posé à la mise
 // en ligne : poserLieuDuPort) ; le serveur et chaque joueur lisent alors le même, sans rien demander à la page (le pas du
 // monde le lit : la tournée d'un villageois).
 export function lieuPort(state) {
   const L = state && state.port && state.port.lieu;
-  if (lieuLisible(L)) return L;
-  const g = farmSeed(state);
-  return g === null ? null : lieuxPorts.get(g) || null;
+  return lieuLisible(L) ? L : null;
 }
 export function lieuLisible(L) {
   return !!L && typeof L === 'object' && Number.isInteger(L.case) && L.case >= 0 && (L.sens === 1 || L.sens === 3) && Number.isInteger(L.chemin) && L.chemin >= 0;
 }
 
-// I9c : le lieu du port écrit dans la partie (celle d'un monde de l'île, à sa mise en ligne ou à sa restauration :
-// worker/src/monde.mjs), calculé d'après le plan de sa graine (portDuMonde : ≈ 0,7 s, une fois). → le lieu, ou null.
+// I9c : le lieu du port de la partie, que le serveur lit à la mise en ligne (worker/src/monde.mjs). Le grand monde
+// retiré, rien ne le calcule plus : celui que la partie porte, ou null. → le lieu, ou null.
 export function poserLieuDuPort(state) {
-  if (!state.port || typeof state.port !== 'object') return null;
-  if (lieuLisible(state.port.lieu)) return state.port.lieu;
-  const g = farmSeed(state), l = g === null ? null : portDuMonde(g);
-  if (!l) return null;
-  state.port.lieu = { case: l.case, sens: l.sens, chemin: l.chemin };
-  return state.port.lieu;
+  return state && state.port && lieuLisible(state.port.lieu) ? state.port.lieu : null;
 }
-
 // Le comptoir du port de la partie : { cases (ses trois cases, sous la halle), devant (la case où l'on se tient
 // pour commercer), W }, ou null.
 export function comptoirDuPort(state) {
@@ -128,14 +90,7 @@ export function comptoirDuPort(state) {
     for (let k = 0; k < lg; k++) cases.push(c + k);
     return { cases, devant: c + W, W };
   }
-  const l = lieuPort(state);
-  if (!l) return null;
-  const W = farmTerrain(state).LARGEUR, PP = PORT.PLAN, [HL, HH] = PP.HALLE;
-  const D = dispositionPort(l.case % W, Math.floor(l.case / W), l.sens, PP.QUAI, HL, HH, W);
-  const [cx, cy] = D.objets.comptoir, lg = (PORT.SORTES.find((so) => so.nom === 'comptoir') || {}).largeur || 1;
-  const cases = [];
-  for (let k = 0; k < lg; k++) cases.push(cy * W + cx + k);
-  return { cases, devant: (cy + 1) * W + cx + (lg >> 1), W };
+  return null;
 }
 
 // La distance (en cases, d'un centre à l'autre) de la case `ou` à la case du comptoir la plus proche ; Infinity
