@@ -1067,40 +1067,44 @@ def mur_ville(m, motif, dessus):
 
 
 def mur_bois(m):
-    """Le mur haut de masque m en bois : des planches couchées sur la face (un joint sombre
-    toutes les 4 rangées, les aboutements décalés d'une planche à l'autre, calés sur la case :
-    deux murs voisins se raccordent), une lisse plus claire en haut, une sablière sombre au
-    pied ; le dessus, des planches au soleil ; les bords libres gardent le contour du mur."""
+    """Le mur haut de masque m en bois : les rondins de la planche dessinée (scripts/carte/mur_rondins.py) ; le
+    dessus, les deux planches du couronnement dans le sens du mur (tournées pour un mur qui descend) ; la face, cinq
+    rondins (une tuile de 16 px qui se raccorde : deux murs voisins se suivent sans couture), un poteau à chaque
+    angle libre ; les bords libres gardent le contour du mur."""
+    from mur_rondins import rondins
+    R = rondins()
     t = Toile(mur(m))
+    long = m & 5 and not m & 10                   # un mur qui descend (sans voisin à gauche ni à droite)
     for y in range(H):
         for x in range(W):
             p = t.im.getpixel((x, y))
             if not p[3] or p[:3] == OUT:
                 continue
-            if not m & 4 and CHAPE < y < BAS:
-                r = BAS - y                               # la hauteur au-dessus du pied
-                if y == CHAPE + 1:
-                    col = BOIS[4]                         # la lisse, au soleil
-                elif r <= 2:
-                    col = BOIS[0] if r == 2 else BOIS[1]  # la sablière
-                else:
-                    v = y - CHAPE - 2                     # les rangées de planches, de haut en bas
-                    k = v // 4
-                    if v % 4 == 3:
-                        col = BOIS[0]                     # le joint entre deux planches
-                    elif (x + 8 * (k % 2)) % 16 == 0:
-                        col = BOIS[1]                     # l'aboutement de deux planches
-                    elif v % 4 == 0:
-                        col = BOIS[3]                     # le haut de la planche, éclairé
-                    else:
-                        col = BOIS[2] if hasard(x // 3, k) < 0.25 and (x + v) % 5 == 0 else BOIS[2 if hasard(k, 7) < 0.5 else 3] if v % 4 == 2 else BOIS[3 if hasard(k, 5) < 0.5 else 2]
-                if (not m & 8 and x == 1) or (not m & 2 and x == 14):
-                    col = BOIS[3] if x == 1 else BOIS[1]  # les arêtes : claire à gauche, sombre à droite
+            if not m & 4 and CHAPE <= y < BAS:
+                col = R['face'][y - CHAPE][x]
+                if not m & 8 and x <= 4:
+                    col = R['gauche'][y - CHAPE][x - 1] if x else col
+                if not m & 2 and x >= 11:
+                    col = R['droit'][y - CHAPE][x - 11] if x < 15 else col
+            elif long or y >= CHAPE:
+                col = R['descente'][y % 16][min(13, max(0, x - 1))]
+                if y < CHAPE and not m & 1 and y == 1:
+                    col = R['descente'][y % 16][min(13, max(0, x - 1))] * 1.08
             else:
-                # le dessus : des planches au soleil, dans le sens du mur
-                col = BOIS[4] if y == 1 and not m & 1 else planches([BOIS[1], BOIS[2], BOIS[3], BOIS[4]], 'h' if m & 5 == 0 or m & 10 else 'v')(x, y)
-            t.put(x, y, col)
+                col = R['dessus'][y][x]
+            if not m & 8 and x == 1 and (m & 4 or y < CHAPE):
+                col = [c * 1.1 for c in col]              # le bord gauche du dessus, éclairé
+            if not m & 2 and x == 14 and (m & 4 or y < CHAPE):
+                col = [c * 0.82 for c in col]             # le bord droit, dans l'ombre
+            t.put(x, y, tuple(min(255, round(c)) for c in col))
     return t.im
+
+
+def linteau_bois():
+    """Le linteau d'une porte dans le mur en bois : les tons clair, moyen et sombre du couronnement des rondins."""
+    from mur_rondins import rondins
+    tons = sorted((tuple(int(c) for c in p) for p in rondins()['dessus'][1:].reshape(-1, 3)), key=sum)
+    return tons[len(tons) * 9 // 10], tons[len(tons) // 2], tons[len(tons) // 6]
 
 
 def murs_hauts():
@@ -1125,7 +1129,7 @@ def murs_hauts():
     # (les modèles de portes, chacun dans les murs de BLOCS_CARTE.hauts.matieresPortes : la
     # pierre, les briques rouges, orange, ocre, bleues, la pierre de taille, le bois)
     ville = {nom: (lambda m, mo=mo, de=de: mur_ville(m, mo, de)) for nom, mo, de in MATIERES_VILLE}
-    fonds_portes = [(None, None)] + [(ville[k], None) for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [(mur_bois, (BOIS[4], BOIS[2], BOIS[1]))]
+    fonds_portes = [(None, None)] + [(ville[k], None) for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [(mur_bois, linteau_bois())]
     H += HAUTEUR_EN_PLUS
     BAS, FACE = H - 1, FACE + HAUTEUR_EN_PLUS
     try:
@@ -1136,7 +1140,7 @@ def murs_hauts():
                 + [verre_serre(m, j) for j in range(4) for m in range(16)] + [porte_serre()]
                 + [mur_bois(m) for m in range(16)]
                 + [porte_haute(lambda m, mo=motif, de=dessus: mur_ville(m, mo, de)) for nom, motif, dessus in MATIERES_VILLE if nom != 'brique_ocre']
-                + [porte_haute(mur_bois, (BOIS[4], BOIS[2], BOIS[1]))]
+                + [porte_haute(mur_bois, linteau_bois())]
                 + [porte_haute(fond, linteau, battant) for battant, _ in MODELES_PORTES.values() for fond, linteau in fonds_portes], H)
     finally:
         H, BAS, FACE = garde
