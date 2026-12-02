@@ -137,14 +137,18 @@
       "  plus « rayon » cases du premier. JEUNES : la part des cultures et des fruitiers sauvages qui ne sont pas",
       "  encore mûrs (un stade tiré au hasard ; les autres au dernier). QUOTAS : pour une espèce sous son minimum, le",
       "  nombre d'essais pour planter un bosquet de plus. DEPART : ce qu'on ramasse en arrivant, posé entre",
-      "  « distance » cases du point d'apparition (le reste de la prairie du départ est dégagé)."
+      "  « distance » cases du point d'apparition (le reste de la prairie du départ est dégagé).",
+      "RIVAGE : sur une plage, les plantes (pas les roches : coquillages, étoiles de mer, algues ; ni le bois flotté) ne",
+      "  pousse pas à RIVAGE cases de la mer ou moins (1 : sur les cases qui touchent la mer, même en diagonale ; le",
+      "  rivage dessiné avance sur elles : elle y serait dans l'eau)."
     ],
     "POUSSE": {
       "TOUFFES": { "pas": 9, "min": 0.3, "max": 1.8 },
       "BOSQUET": { "rayon": 2 },
       "JEUNES": 0.25,
       "QUOTAS": { "essais": 5000 },
-      "DEPART": { "pierres": 3, "bois_flotte": 3, "distance": [2, 7] }
+      "DEPART": { "pierres": 3, "bois_flotte": 3, "distance": [2, 7] },
+      "RIVAGE": 1
     },
     "//VIE": [
       "L'île en jeu (docs/ile-300.md, étape 6 : js/engine/ile/vie.js, sauvegarde.js). La carte est plate en jeu : le",

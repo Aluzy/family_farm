@@ -9,7 +9,7 @@ mur_bois, 16 × 40 : 10 rangées de dessus, 30 de face) :
 - la face : cinq rondins (rangées 10 à 38), une tuile de 16 px de large qui se raccorde à elle-même (le morceau de
   la planche dont les deux bouts se ressemblent le plus) ;
 - les poteaux d'angle, gauche et droit (4 px de large).
-La porte de la planche n'est pas reprise : les portes se posent par-dessus le mur (blocs.py porte_haute et les
+La porte de la planche n'est pas reprise : les portes se posent par-dessus le mur (blocs.py porte_icone et les
 modèles de portes).
 """
 import os

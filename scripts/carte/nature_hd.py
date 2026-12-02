@@ -36,6 +36,8 @@ K = 4
 ECART = 8                      # l'écart entre deux dessins des planches, en px de jeu (planches_nature.py)
 MARGE_PENCHE = 3               # vegetation.py MARGE : les images d'une plante qui penche ont 3 px de plus de chaque côté
 OMBRES = ('coquelicot', 'tournesol_sauvage', 'lavande', 'lupin', 'touffe_foret')   # vegetation.py OMBRES : leur ombre est refaite
+# la taille d'un dessin en jeu, plus petite que sur la planche redessinée (l'hibiscus : 18 % de moins)
+ECHELLES = {'fleur_rouge': 0.82}
 # le détourage de chaque planche (les minerais : des ombres portées grises à retirer avec le fond)
 REGLAGES = {'nature_minerais': {'ombre': True, 'trou_min': None}}   # (les veines blanches du platine ne sont pas des trous)
 # les images d'avant les dessins redessinés (relancer le script redonne le même résultat)
@@ -244,7 +246,7 @@ def vegetation(tous):
             a = np.array(ancien)
             a[a[..., 3] < 200] = 0
             ancien = Image.fromarray(a, 'RGBA')
-        un, hd, (dx, dy) = pose(d, ancien)
+        un, hd, (dx, dy) = pose(d, ancien, echelle=ECHELLES.get(sorte, 1.0))
         faits[(sorte, v)] = (un, hd, px - dx, py - dy)
     # les fleurs teintées : les quatre dessins dans la teinte claire (0 à 3), puis assombris pour les teintes 1 à 3
     veg = avant_json('vegetation.json')
