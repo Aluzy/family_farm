@@ -10,7 +10,7 @@ import {
   migrate, nightActive, pasDuMonde, piecesCloses, portDuMonde, poseStatus, testFarmMap, testFermeConstruite, testMaisonVillageois,
   villageoisDe,
 } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, garden, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, garden, partie, test, poserPortEssai } from './aide.mjs';
 
 test('la ferme d\'essai : bâtiments, maisons meublées avec un étage, jardin ; sauvegardée et relue telle quelle', () => {
   const s = garden();
@@ -39,7 +39,7 @@ test('Construire, un mur en main : tester 2 000 cases de la ferme d\'essai prend
   testFarmMap(s, '42');
   testFermeConstruite(s);
   addItem(s, DATA.ATELIER.BLOCS.mur_pierre.objet, 5);
-  const W = 644, coin = Math.min(...Object.keys(etageBlocs(s)).map(Number));
+  const W = 300, coin = Math.min(...Object.keys(etageBlocs(s)).map(Number));
   const cases = [];
   for (let dy = -20; dy < 20; dy++) for (let dx = -25; dx < 25; dx++) cases.push(coin + dy * W + dx);
   poseStatus(s, 'mur_pierre', cases[0]);   // (le terrain tiré une fois)
@@ -57,7 +57,7 @@ test('Construire, un mur en main : tester 2 000 cases de la ferme d\'essai prend
 // lente (le moteur d'avant I9g ne la tenait pas : 37 ms au mieux sur cette île) ; la partie d'une île de quinze tient dans le plafond d'un monde en ligne (VILLAGE.EN_LIGNE.PARTIE_KO).
 test('I9g : la nuit d\'un village de quinze (minuit, un pas du monde) reste sous 30 ms ; sa partie sous le plafond d\'un monde', () => (() => {
   const s = partie(1);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 200 });
   for (let k = 0; k < 15; k++) assert(testMaisonVillageois(s).ok, `la maison ${k + 1}`);
   for (let k = 0; k < 15; k++) assert(arriverVillageois(s, { direct: true }).ok, `le villageois ${k + 1}`);

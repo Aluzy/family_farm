@@ -13,8 +13,8 @@
    Lancer seul : node tests/run-tests.mjs village-garde-manger.
    ========================================================================== */
 
-import { addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, caseBatissable, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage, cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger, etatGardeManger, executerCommande, farmSeed, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, moveToFridge, platDuVillage, portDuMonde, postesDe, prochainPlat, reglerReserve, runNight, sourceRepas, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, reach, test } from './aide.mjs';
+import { addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, caseBatissable, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage, cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger, etatGardeManger, executerCommande, farmSeed, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, moveToFridge, platDuVillage, portDuMonde, postesDe, prochainPlat, reglerReserve, runNight, sourceRepas, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit, testCoinLibre } from '../../js/engine/index.js';
+import { assert, assertEqual, boite, partie, reach, test, poserPortEssai } from './aide.mjs';
 
 const GM = DATA.VILLAGE.GARDE_MANGER;
 const AJ = DATA.FAMILLE.AJ.adulte;
@@ -23,7 +23,7 @@ const AJ = DATA.FAMILLE.AJ.adulte;
 // `dedans`), la cuisinière et le four bâtis.
 function ile(n = 2, dedans = {}) {
   const s = reach(reach(partie(1), 'four'), 'frigo');
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, dedans);
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, 'la maison');
   const V = [];
@@ -137,6 +137,8 @@ test('la fraîcheur (la péremption rétablie, B-1 la coupe) : dans la boîte co
       const n0 = lots()[0].nightsLeft;
       assert(n0 > 1, 'la tomate périt');
       s.villageois = [];   // (personne ne la mange)
+      // (sans la place ni le port d'essai : la nuit de l'île ne la prend pas à la boîte commune)
+      for (const t of Object.keys(s.blocs)) if ([DATA.ILE.VILLAGE.PLACE, DATA.ILE.VILLAGE.PORT].includes(s.blocs[t])) delete s.blocs[t];
       runNight(s);
       if (sorte === 'boite') assertEqual(lots()[0].nightsLeft, n0 - 1, 'la boîte : une nuit de moins');
       else assertEqual(lots()[0].nightsLeft, n0, 'le réfrigérateur : rien ne bouge');
@@ -257,20 +259,8 @@ test('le tableau : la ligne du garde-manger (déposé, cuisiné, mangé, qui cui
 });
 
 // (comme tests/engine/village-journee.test.mjs : un coin libre, poser un bloc, la place et une grande maison avec sa table)
-function coin(s, w, h) {
-  const T = farmTerrain(s), W = T.LARGEUR, F = T.FERME;
-  const cx = F.X + (F.LARGEUR >> 1), cy = F.Y + (F.HAUTEUR >> 1);
-  for (let d = 0; d < 60; d++) {
-    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
-      const c = cx + dx, r = cy + dy;
-      let ok = true;
-      for (let y = -1; y <= h && ok; y++) for (let x = -1; x <= w && ok; x++) ok = caseBatissable(s, (r + y) * W + c + x);
-      if (ok) return r * W + c;
-    }
-  }
-  return null;
-}
+// (le mode test le trouve et le dégage : les arbres et les rochers de l'île)
+const coin = (s, w, h) => testCoinLibre(s, w, h);
 const poser = (s, sorte, t, sens = 0) => {
   addItem(s, DATA.ATELIER.BLOCS[sorte].objet, 1);
   assert(poserBloc(s, sorte, t, sens).ok, `${sorte} en ${t}`);
@@ -278,7 +268,7 @@ const poser = (s, sorte, t, sens = 0) => {
 
 test('la journée : la cuisine du village tournant, on mange à la table commune (même qui a la sienne) ; la vapeur au travail', () => {
   const s = reach(partie(1), 'four');
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { oeuf: 9 });
   const W = farmTerrain(s).LARGEUR;
   // une grande maison avec sa table et deux chaises

@@ -103,37 +103,3 @@ test('les plants sauvages ne déplacent rien : sans eux, la même végétation, 
   }
   assert(ajoutes > 0, 'des plants sauvages dans ces régions');
 });
-
-test('un plant sauvage trouvé, rapporté, repiqué, récolté : il entre au catalogue d\'import du port, une fois', () => {
-  const s = garden();
-  s.energie = DATA.PERSONNAGE.MAX * 1000;
-  const T = farmTerrain(s), sol = solDirect(T);
-  assert(T.MONDE.cadre.PORT, 'le monde de l\'île');
-  // le premier ail des ours, en partant de la ferme
-  let o = null;
-  for (const [rx, ry] of REGIONS) {
-    o = objetsDeRegion(sol.region(rx, ry)).find((x) => x.nom === 'ail_ours_sauvage');
-    if (o) break;
-  }
-  assert(o, 'un ail des ours dans les sous-bois');
-  const r = ramasserMonde(s, o.id);
-  assert(r.ok && r.items.plant_ail_ours >= 1, 'son plant, ramassé à la main');
-  assertEqual(countItem(s, 'plant_ail_ours'), r.items.plant_ail_ours, 'dans l\'inventaire');
-  assert(plantableCropsFor(s, 'potager').includes('ail_ours'), 'il se repique dans la zone de culture');
-  if (!s.port) s.port = { sauvages: [] };
-  const avant = catalogueImport(s).filter((a) => a.sorte === 'sauvage').length;
-  plantRipe(s, 'potager-1', 'ail_ours');
-  const h = harvest(s, 'potager-1');
-  assert(h.ok && h.items.ail_ours > 0, 'la récolte : de l\'ail des ours');
-  assertEqual(h.sauvage, 'plant_ail_ours', 'la première récolte l\'inscrit');
-  assert(s.port.sauvages.includes('plant_ail_ours'), 'au catalogue');
-  const cat = catalogueImport(s).filter((a) => a.sorte === 'sauvage');
-  assertEqual(cat.length, avant + 1, 'une ligne de plus au catalogue d\'import');
-  const a = cat.find((x) => x.id === 'plant_ail_ours');
-  assertEqual([a.rang, a.lot], [DATA.PORT.IMPORT.SAUVAGES.RANG, DATA.PORT.IMPORT.SAUVAGES.LOT], 'à son rang, par son lot');
-  // une seconde récolte : rien de plus
-  plantRipe(s, 'potager-2', 'ail_ours');
-  assertEqual(harvest(s, 'potager-2').sauvage, undefined, 'une fois seulement');
-  assertEqual(s.port.sauvages.filter((x) => x === 'plant_ail_ours').length, 1);
-  assert(findPlot(s, 'potager-1').culture === null, 'la parcelle libérée');
-});

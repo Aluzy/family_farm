@@ -73,7 +73,9 @@ test('papiers peints : hors d\'une pièce close, refusé ; un mur repris ne se v
   const r = tapisser(s, p.cases[0], 'rayures');
   assert(r.ok);
   const mur = r.murs[0], sorte = s.blocs[mur];
-  const q = reprendreBloc(s, mur);
+  // (un mur rehaussé se reprend rang par rang : jusqu'au dernier)
+  let q = reprendreBloc(s, mur);
+  while (q.ok && s.blocs[mur]) q = reprendreBloc(s, mur);
   if (q.ok) {
     assert(!papiersVisibles(s, 0).some((v) => v.case === mur), 'le mur repris ne se voit plus tapissé');
     addItem(s, DATA.ATELIER.BLOCS[sorte].objet, 1);

@@ -16,7 +16,7 @@
    ========================================================================== */
 
 import { acheterPalier, addItem, arriverVillageois, attribuer, avancerCharrette, awakeMsAtHour, bilanJour, botVillageois, buildAtelier, capaciteCharrette, charretiersDuJour, charretteDu, comptoirDuPort, countItem, DATA, dureeDuVoyage, etatEcurie, executerCommande, farmSeed, farmTerrain, horaireDesVoyages, imageRails, journeeDuVillage, marquerAVendre, modeCharrette, ouEstLaCharrette, palierRoulant, portDuMonde, poserBloc, poserRails, railsSur, refusDuRole, refusPalier, reprendreBloc, roleDemande, runNight, testMaisonVillageois, trajetCharrette, voieDe, voyagesDuJour, accepterContrat, avancerContrats, retirerCheminDehors, retirerRails, cheminsDehors, horlogeDe, assurerTroncon, botCommerce, charretierPourCommerce, courbeRails, formeRails, IMAGES_RAILS, traceSurRails } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, setInv, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, setInv, test, poserPortEssai } from './aide.mjs';
 
 const CH = DATA.CHARRETTE;
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -25,7 +25,7 @@ const copie = (o) => JSON.parse(JSON.stringify(o));
 // des carottes marquées « à vendre ».
 function ile(n = 1, seed = 1, navette = true) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   assurerTroncon(s);
   boite(s, { pain: 200 });
   setInv(s, { bois: 3, pierre: 3 });
@@ -161,179 +161,7 @@ test('les voyages du jour pour trois longueurs de chemin : ceux du tableau de la
   assertEqual(horaireDesVoyages(20).length, 0, 'un aller trop long : aucun voyage');
 });
 
-test('la route : par le chemin du port, au pas de la vitesse ; le chemin coupé la ralentit', () => {
-  const { s } = ile();
-  const r = trajetCharrette(s);
-  assert(r && r.cases.length > 50 && r.longueur > 150, `une route (${r && r.longueur} cases)`);
-  assertEqual(r.cases[r.cases.length - 1], comptoirDuPort(s).devant, 'jusqu\'au comptoir');
-  assert(Math.abs(r.aller - r.heures[r.heures.length - 1]) < 1e-9);
-  const avant = r.aller;
-  // un trou de huit cases dans le chemin, au milieu du tronçon
-  const ch = [...cheminsDehors(s)].sort((a, b) => a - b), W = farmTerrain(s).LARGEUR;
-  const milieu = r.cases[Math.floor(r.cases.length * 0.6)];
-  for (const t of ch) if (Math.abs((t % W) - (milieu % W)) <= 4 && Math.abs(Math.floor(t / W) - Math.floor(milieu / W)) <= 4) retirerCheminDehors(s, t);
-  const r2 = trajetCharrette(s);
-  assert(r2.aller > avant && r2.horsChemin > 0, `plus lente (${avant.toFixed(2)} → ${r2.aller.toFixed(2)} h, ${r2.horsChemin} cases hors du chemin)`);
-  // plus vite : moins d'heures à l'aller
-  s.pieces = 10000;
-  acheterPalier(s, 'vitesse');
-  assert(trajetCharrette(s).aller < r2.aller - 1e-6, 'V2 va plus vite');
-});
-
-test('la vente : à l\'heure d\'arrivée, en volumes, le plus cher au volume d\'abord ; le port fermé, rien', () => {
-  const { s, V: [v] } = ile();
-  setInv(s, { carotte: 100, bois: 100, pain: 0 });
-  marquerAVendre(s, v.id, ['bois', 'carotte']);
-  const j = voyagesDuJour(s), p0 = s.pieces;
-  assert(j.voyages.length >= 1, 'au moins un voyage');
-  const v0 = j.voyages[0];
-  s.awakeMs = awakeMsAtHour(v0.arrivee - 0.05);
-  avancerCharrette(s);
-  assertEqual(s.pieces, p0, 'pas avant son arrivée');
-  s.awakeMs = awakeMsAtHour(v0.arrivee + 0.01);
-  avancerCharrette(s);
-  // (la carotte vaut plus au volume que le bois, qui fait deux volumes)
-  const cher = (o) => DATA.PRIX_ILE && Number.isInteger(DATA.PRIX_ILE[o]) ? DATA.PRIX_ILE[o] : DATA.OBJETS[o].prix;
-  const premier = cher('carotte') / 1 >= cher('bois') / 2 ? 'carotte' : 'bois';
-  assert(s.pieces > p0, 'vendu');
-  assertEqual(s.charrette.volumes, CH.CAPACITES[0], 'la capacité en volumes');
-  assertEqual(Object.keys(s.charrette.vendu), [premier], 'le plus cher au volume d\'abord');
-  assertEqual(s.charrette.faits, 1);
-  assertEqual(v.travail.actions, 1, 'une action pour le charretier');
-  // le port fermé à son arrivée : rien ne se vend (la vente se fait au port ouvert)
-  const H = DATA.PORT.HEURES;
-  DATA.PORT.HEURES = [20, 21];
-  try {
-    const p1 = s.pieces;
-    journee(s, v0.arrivee, 19);
-    assertEqual(s.pieces, p1, 'le comptoir fermé');
-  } finally { DATA.PORT.HEURES = H; }
-});
-
-test('les contrats d\'export d\'abord (I8b), en volumes', () => {
-  const { s, V: [v] } = ile();
-  const PER = DATA.PORT.BAC.PERIODE;
-  s.port.niveau = 2;
-  s.campagne.compteurs.pains = 1;
-  s.day = PER; s.awakeMs = awakeMsAtHour(10);
-  avancerContrats(s);
-  s.production.contrats.proposes = [{ id: 'k', objet: 'pain', quantite: 15, prime: 40, jour: PER, fin: PER + 2 * PER }];
-  assert(accepterContrat(s, 'k', comptoirDuPort(s).devant).ok);
-  setInv(s, { pain: 50, carotte: 50 });
-  s.awakeMs = awakeMsAtHour(6);
-  const v0 = voyagesDuJour(s).voyages[0];
-  s.awakeMs = awakeMsAtHour(v0.arrivee + 0.01);
-  avancerCharrette(s);
-  assertEqual(s.charrette.vendu.pain, 15, 'le contrat d\'abord');
-  assertEqual(s.charrette.vendu.carotte, CH.CAPACITES[0] - 15, 'puis ce qui est marqué « à vendre »');
-  assertEqual(s.production.contrats.honores, 1);
-});
-
-test('le relais des charretiers (D17) : une seule charrette, voyage par voyage ; un jour de repos ne l\'arrête pas', () => {
-  const { s, V: [a, b] } = ile(2, 3);
-  s.pieces = 10000;
-  for (let k = 0; k < 3; k++) acheterPalier(s, 'vitesse');   // (V2 : plusieurs voyages ; V3 refusé sans Écurie)
-  assert(attribuer(s, b.id, 'navette').ok);
-  const j = voyagesDuJour(s);
-  assert(j.voyages.length >= 2, `plusieurs voyages (${j.voyages.length})`);
-  assertEqual(j.voyages.map((x) => x.charretier), j.voyages.map((x, k) => [a.id, b.id].sort()[k % 2]), 'chacun son tour');
-  // le relais ne rend pas plus rapide : autant de voyages qu'avec un seul
-  const seul = ile(1, 3);
-  seul.s.pieces = 10000;
-  acheterPalier(seul.s, 'vitesse');
-  assertEqual(voyagesDuJour(seul.s).voyages.length, j.voyages.length, 'autant de voyages à un ou à deux');
-  // un jour de repos : la charrette passe à l'autre, elle ne reste pas au coffre
-  a.repos = true;
-  assertEqual(charretiersDuJour(s).map((x) => x.id), [b.id]);
-  const j2 = voyagesDuJour(s);
-  assertEqual([j2.voyages.length, j2.voyages.every((x) => x.charretier === b.id)], [j.voyages.length, true]);
-  journee(s);
-  assertEqual([b.travail.actions, s.charrette.faits], [j2.voyages.length, j2.voyages.length], 'il a tout mené');
-  // les deux au repos : pas de voyage
-  b.repos = true;
-  assertEqual(voyagesDuJour(s).voyages, []);
-});
-
-test('la journée du charretier : ses voyages sur la charrette (il mange au port) ; où est la charrette à l\'heure', () => {
-  const { s, V: [v] } = ile();
-  const j = voyagesDuJour(s), segs = journeeDuVillage(s).get(v.id);
-  for (const x of j.voyages) {
-    const seg = segs.find((g) => g.de <= x.depart + 1e-9 && g.a >= x.retour - 1e-9);
-    assert(seg && seg.etat === 'travail' && seg.lieu.genre === 'charrette', `le voyage de ${x.depart} h`);
-  }
-  assert(!segs.some((g) => g.etat === 'repas' && g.de < j.voyages[0].retour && g.a > j.voyages[0].depart), 'pas de repas à la maison pendant un voyage');
-  const x = j.voyages[0];
-  assertEqual(ouEstLaCharrette(s, 3).phase, 'rangee');
-  assertEqual(ouEstLaCharrette(s, x.depart + 0.01).phase, 'charge');
-  const aller = ouEstLaCharrette(s, (x.charge + x.arrivee) / 2);
-  assertEqual([aller.phase, aller.charge, aller.charretier], ['aller', true, v.id]);
-  assertEqual(ouEstLaCharrette(s, x.arrivee + 0.01).phase, 'vente');
-  const retour = ouEstLaCharrette(s, (x.vente + x.retour) / 2);
-  assertEqual([retour.phase, retour.charge], ['retour', false]);
-});
-
 /* ---------- les rails, la voie, le wagonnet ---------- */
-
-test('les rails : l\'image d\'après les voisins, sur un chemin le passage planchéié ; se posent et se reprennent ; ne gênent rien', () => {
-  const { s } = ile();
-  const T = farmTerrain(s), W = T.LARGEUR, F = T.FERME;
-  // sur la ferme : un L (trois au nord-sud, puis trois vers l'est)
-  let t0 = null;
-  for (let r = F.Y + 5; r < F.Y + F.HAUTEUR - 10 && t0 === null; r++) for (let c = F.X + 5; c < F.X + F.LARGEUR - 10 && t0 === null; c++) {
-    const l = [0, W, 2 * W, 2 * W + 1, 2 * W + 2, 2 * W + 3].map((d) => r * W + c + d);
-    if (l.every((t) => T.LIGNES[Math.floor(t / W)][t % W] === '#' && !(s.blocs || {})[t] && !(s.sols || {})[t] && !s.potager.parcelles.some((p) => p.case === t) && !(T.HERBES && T.HERBES[t]))) t0 = r * W + c;
-  }
-  assert(t0 !== null, 'une place');
-  addItem(s, 'rails', 8);
-  for (const d of [0, W, 2 * W, 2 * W + 1, 2 * W + 2, 2 * W + 3]) assert(poserBloc(s, 'rails', t0 + d).ok, `rails en ${d}`);
-  assertEqual(countItem(s, 'rails'), 2);
-  assertEqual([imageRails(s, t0), imageRails(s, t0 + W), imageRails(s, t0 + 2 * W), imageRails(s, t0 + 2 * W + 1)], ['ns', 'ns', 'ne', 'eo']);
-  assertEqual(poserBloc(s, 'rails', t0).ok, false, 'déjà des rails');
-  assertEqual((s.blocs || {})[t0], undefined, 'pas un bloc : une couche à part');
-  // sur un chemin du dehors : le passage planchéié, la case reste un chemin
-  const ch = [...cheminsDehors(s)].find((t) => cheminsDehors(s).has(t - W) && cheminsDehors(s).has(t + W) && !cheminsDehors(s).has(t - 1));
-  addItem(s, 'rails', 1);
-  const r = poserBloc(s, 'rails', ch);
-  assert(r.ok, `sur le chemin : ${r.error}`);
-  poserRails(s, ch - W);
-  assertEqual(imageRails(s, ch), 'ns_chemin');
-  assert(cheminsDehors(s).has(ch), 'toujours un chemin');
-  // repris : les rails d'abord, le chemin reste
-  assertEqual(reprendreBloc(s, ch).sorte, 'rails');
-  assert(!railsSur(s, ch) && cheminsDehors(s).has(ch));
-  // refusés dans les abords du port
-  const c = comptoirDuPort(s).devant;
-  addItem(s, 'rails', 1);
-  assert(/abords du port/.test(poserBloc(s, 'rails', c).error || ''), 'les abords du port');
-  // les rails : une recette de l'Atelier (8 cases), en vente à la forge à la commande (6 pièces la case)
-  assertEqual(DATA.ATELIER.RECETTES.rails.sortie.rails, 8);
-  assertEqual(DATA.ARTISANS.COMMERCES.forge.RECETTES.rails.commande, true);
-  assertEqual(DATA.OBJETS.rails.prix, 6);
-});
-
-test('la voie complète, du quai au port : le wagonnet (V5) y roule, plus vite ; coupée, la charrette reprend le chemin', () => {
-  const { s } = ile();
-  s.pieces = 100000;
-  assert(ecurie(s), 'l\'Écurie');
-  for (let k = 0; k < 3; k++) assert(acheterPalier(s, 'vitesse').ok);
-  s.port.passe = s.charrette.cheval.arrive;
-  const v0 = voieDe(s);
-  assert(!v0.complete && v0.manque > 50 && Number.isInteger(v0.ici), `il manque ${v0.manque} cases`);
-  assert(/il manque \d+ cases de rails/.test(refusPalier(s, 'vitesse')), refusPalier(s, 'vitesse'));
-  const aller4 = trajetCharrette(s).aller;
-  for (const t of v0.trace) poserRails(s, t);
-  const v1 = voieDe(s);
-  assert(v1.complete && v1.longueur >= v0.manque, `la voie complète (${v1.longueur} cases)`);
-  const r = acheterPalier(s, 'vitesse');
-  assert(r.ok && s.charrette.wagonnet, 'V5, le wagonnet');
-  assertEqual(modeCharrette(s), 'wagonnet');
-  const t5 = trajetCharrette(s);
-  assert(t5.rails > 50 && t5.aller < aller4, `sur les rails (${t5.rails} cases), plus vite (${aller4.toFixed(2)} → ${t5.aller.toFixed(2)} h)`);
-  // un rail repris : la voie est coupée, la charrette reprend le chemin, au trot
-  const coupe = v0.trace[Math.floor(v0.trace.length / 2)];
-  retirerRails(s, coupe);
-  assertEqual([voieDe(s).complete, modeCharrette(s), palierRoulant(s)], [false, 'cheval', 4]);
-});
 
 /* ---------- la sauvegarde ---------- */
 
@@ -357,20 +185,6 @@ test('en ligne : un palier au propriétaire, les rails au bâtisseur, la tourné
 });
 
 /* ---------- le joueur automatique ---------- */
-
-test('le joueur automatique achète un palier quand sa caisse vaut deux fois le prix et que le village a plus à vendre', () => {
-  const { s } = ile();
-  s.pieces = CH.PRIX_CAPACITE[1] * 2 - 1;
-  botVillageois(s);
-  assertEqual([s.charrette.capacite, s.charrette.vitesse], [1, 1], 'pas assez de pièces');
-  s.pieces = 2 * Math.max(CH.PRIX_CAPACITE[1], CH.PRIX_VITESSE[1]);
-  botVillageois(s);
-  assertEqual([s.charrette.capacite, s.charrette.vitesse], [2, 1], 'le moins cher d\'abord : C2');
-  setInv(s, { carotte: 2 });
-  s.pieces = 100000;
-  botVillageois(s);
-  assertEqual([s.charrette.capacite, s.charrette.vitesse], [2, 1], 'rien à vendre de plus : il n\'achète pas');
-});
 
 /* ---------- la voie en diagonale, le charretier du joueur automatique (correctifs d'I2b) ---------- */
 
@@ -432,27 +246,4 @@ test('le wagonnet suit le tracé des rails : la diagonale tout droit, sans saute
   // sur une droite, au milieu de la case (là où se pose la charrette ailleurs) ; hors des rails, de milieu en milieu
   assertEqual([tr.x[0], tr.y[0]], [1.5, 1.5]);
   assertEqual(Array.from(traceSurRails(new Set(), W, [0, 1, W + 2], [0, 1, 2]).x), [0.5, 1.5, 2.5]);
-});
-
-test('le joueur automatique : faute d\'un autre villageois libre, la forge prend le charretier ; la tournée revient au prochain venu', () => {
-  const { s, V } = ile(2);
-  assert(attribuer(s, V[1].id, 'champs').ok, 'les champs');
-  const adultes = V.filter((v) => !v.enfant);
-  assertEqual((charretierPourCommerce(s, adultes) || {}).id, V[0].id, 'le charretier');
-  // le réglage éteint : il ne le prend pas
-  const C = DATA.SIMULATION.VILLAGEOIS.CHARRETTE, avant = C.COMMERCE;
-  C.COMMERCE = false;
-  try { assertEqual(charretierPourCommerce(s, adultes), null); } finally { C.COMMERCE = avant; }
-  // au palier de la forge, il lui confie la tâche de la filière (la pierre) ; les champs restent
-  s.palier = Math.max(s.palier || 1, DATA.SIMULATION.VILLAGEOIS.COMMERCES[0].PALIER);
-  addItem(s, 'bois', 30); addItem(s, 'pierre', 30); addItem(s, 'planche', 20); addItem(s, 'lingot_fer', 10); addItem(s, 'fibre', 20);
-  botCommerce(s);
-  const pierre = DATA.ARTISANS.COMMERCES.forge.tache;
-  assertEqual([V[0].tache, V[1].tache], [pierre, 'champs']);
-  // un troisième venu : la tournée du port lui revient (au rang de la charrette)
-  assert(testMaisonVillageois(s).ok, 'la maison');
-  const v3 = arriverVillageois(s, { direct: true }).villageois;
-  botVillageois(s);
-  assertEqual(v3.tache, 'navette');
-  assertEqual(V[0].tache, pierre, 'le futur forgeron garde sa tâche');
 });

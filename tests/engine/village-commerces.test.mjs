@@ -20,7 +20,7 @@ import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { platsBonheur } from '../../js/engine/bonheur.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -29,7 +29,7 @@ const SORTES = ['scierie', 'boulangerie', 'fromagerie'];
 // L'île de test : le port au niveau `port`, `n` villageois dans leurs maisons, la boîte pleine.
 function ile(n = 2, port = 1, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 200 });
   s.outils = { hache: true, pioche: true, faux: true, canne: true, choisi: 'hache' };
   s.port = { ...(s.port || {}), niveau: port };

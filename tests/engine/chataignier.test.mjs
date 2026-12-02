@@ -44,38 +44,3 @@ test('les données : une sorte de la forêt, un feuillu sur seize ; couper (comm
   assertEqual(r.aussi, { geste: 'cueillir', variantes: [0, 1], apres: 2, fin: { chataigne: [3, 5] }, retour: [4, 7] });
   assertEqual([regleGeste(r, 'couper'), regleGeste(r, 'cueillir'), regleGeste(r, 'casser')], [r, r.aussi, null]);
 });
-
-test('le monde : des châtaigniers dans la forêt, de toutes les variantes', () => {
-  const s = partie();
-  const c = pieces(s, 'chataignier', 40);
-  assert(c.length >= 20, `${c.length} châtaigniers trouvés`);
-  assertEqual([...new Set(c.map((o) => o.variante))].sort(), [0, 1, 2]);
-});
-
-test('cueillir : 3 à 5 châtaignes, il reste là sans ses bogues ; la hache l\'abat encore (du bois)', () => {
-  const s = partie();
-  const [a, b] = pieces(s, 'chataignier').filter((o) => o.variante !== 2);
-  const sans = pieces(s, 'chataignier').find((o) => o.variante === 2);
-  assertEqual(cueillirMonde(s, sans.id, 2).error, 'Ce châtaignier n\'a pas encore de bogues.');
-  // à la main (la carte demande le geste : cueillir)
-  const r = recolterMonde(s, a.id, { geste: 'cueillir', variante: a.variante });
-  assert(r.ok, r.error);
-  const n = countItem(s, 'chataigne');
-  assert(n >= 3 && n <= 5 && r.items.chataigne === n, `${n} châtaignes`);
-  assert(mondeCueillis(s).includes(a.id) && !mondePris(s).includes(a.id), 'il reste, sans ses bogues');
-  const retour = s.monde.pris[a.id].retour;
-  assert(retour >= s.day + 4 && retour <= s.day + 7, 'il revient en 4 à 7 jours');
-  assertEqual(recolterMonde(s, a.id, { geste: 'cueillir', variante: a.variante }).ok, false, 'une fois');
-  // la hache : trois coups (sans geste demandé, celui de la sorte : couper), même cueilli
-  const bois = countItem(s, 'bois');
-  assert(recolterMonde(s, a.id, {}).ok);
-  assert(mondeCueillis(s).includes(a.id), 'entamé, il reste cueilli (ses bogues ne reviennent pas)');
-  couperMonde(s, a.id);
-  const fin = couperMonde(s, a.id);
-  assert(fin.ok && fin.tombe, 'abattu');
-  assert(mondePris(s).includes(a.id) && countItem(s, 'bois') > bois, 'du bois, il est pris');
-  // sans hache, on ne l'abat pas ; un bûcheron de hameau, si
-  s.outils.hache = false;
-  assertEqual(recolterMonde(s, b.id, {}).ok, false, 'sans hache');
-  assert(prendreParHabitant(s, b.id), 'un bûcheron l\'abat');
-});

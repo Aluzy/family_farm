@@ -14,27 +14,15 @@
    Lancer seul : node tests/run-tests.mjs village-liens.
    ========================================================================== */
 
-import { accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens, caseBatissable, connaissance, DATA, entraidesDuJour, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe } from '../../js/engine/index.js';
+import { accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens, caseBatissable, connaissance, DATA, entraidesDuJour, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe, testCoinLibre } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const LI = DATA.VILLAGE.LIENS, P = LI.PALIERS;
 
 // Un coin libre de w × h cases (tout bâtissable, une case de marge) près du milieu de la ferme : sa case haut-gauche.
-function coin(s, w, h) {
-  const T = farmTerrain(s), W = T.LARGEUR, F = T.FERME;
-  const cx = F.X + (F.LARGEUR >> 1), cy = F.Y + (F.HAUTEUR >> 1);
-  for (let d = 0; d < 60; d++) {
-    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
-      const c = cx + dx, r = cy + dy;
-      let ok = true;
-      for (let y = -1; y <= h && ok; y++) for (let x = -1; x <= w && ok; x++) ok = caseBatissable(s, (r + y) * W + c + x);
-      if (ok) return r * W + c;
-    }
-  }
-  return null;
-}
+// (le mode test le trouve et le dégage : les arbres et les rochers de l'île)
+const coin = (s, w, h) => testCoinLibre(s, w, h);
 
 const poser = (s, sorte, t, sens = 0) => {
   addItem(s, DATA.ATELIER.BLOCS[sorte].objet, 1);
@@ -81,7 +69,7 @@ function nuit(s) {
 }
 
 // Deux villageois ont travaillé à la même tâche aujourd'hui (ce que la nuit lit : v.travail).
-function auPoste(s, ids, tache = 'bois') {
+function auPoste(s, ids, tache = 'cueillette') {
   for (const id of ids) { const v = s.villageois.find((x) => x.id === id); v.tache = tache; v.travail = { jour: s.day, tache, actions: 3, produit: {}, essai: 0 }; }
 }
 
@@ -107,13 +95,15 @@ test('l\'affinité : gardée, elle monte de ce qu\'ils vivent ensemble, jamais n
     for (const v of s.villageois) { v.travail = null; }
     return affiniteGardee(s, a.id, b.id) - affiniteGardee(s, c.id, d.id);
   };
-  assertEqual(delta(() => auPoste(s, [a.id, b.id])), G.POSTE, 'POSTE : la même tâche, le même jour');
+  // (sur l'île, les deux paires ne vivent pas tout à fait la même nuit sans rien de plus : leur écart d'abord)
+  const base = delta(() => {});
+  assertEqual(delta(() => auPoste(s, [a.id, b.id])) - base, G.POSTE, 'POSTE : la même tâche, le même jour');
   for (const v of s.villageois) v.tache = null;
   // (le même repas du joueur : un souvenir du jour, l'invitation de la fiche I6a)
-  assertEqual(delta(() => { for (const v of [a, b]) s.amitie.pnj[v.id].souvenirs = [{ jour: s.day, plat: 'pain', terrasse: false }]; }), G.FETE, 'FETE : le même repas du joueur');
+  assertEqual(delta(() => { for (const v of [a, b]) s.amitie.pnj[v.id].souvenirs = [{ jour: s.day, plat: 'pain', terrasse: false }]; }) - base, G.FETE, 'FETE : le même repas du joueur');
   // (un repas apporté)
   jourSec(s);
-  assert(delta(() => { b.repos = true; s.liens.entraide.push({ jour: s.day, de: a.id, a: b.id }); }) >= G.ENTRAIDE, 'ENTRAIDE');
+  assert(delta(() => { b.repos = true; s.liens.entraide.push({ jour: s.day, de: a.id, a: b.id }); }) - base >= G.ENTRAIDE, 'ENTRAIDE');
   b.repos = false;
   // (jamais de baisse, jamais plus de 100 ; au-delà de LENT, moitié)
   poserAffinite(s, a.id, b.id, LI.LENT + 10);
@@ -185,8 +175,8 @@ test('le bonheur : un ami au village, un proche, un repas apporté', () => {
 test('le travail à deux : deux amis au même poste gagnent une action par jour à eux deux', () => {
   const { s, V: [a, b] } = ile(5, 2);
   s.outils = { hache: true, pioche: true, faux: true, canne: true, choisi: 'hache' };
-  for (const v of [a, b]) { addItem(s, 'hache', 0); v.outil = 'hache'; assert(attribuer(s, v.id, 'bois').ok, 'la tâche'); }
-  const A = DATA.TACHES.LISTE.bois.ACTIONS;
+  for (const v of [a, b]) { v.outil = 'faux'; assert(attribuer(s, v.id, 'fauchage').ok, 'la tâche'); }
+  const A = DATA.TACHES.LISTE.fauchage.ACTIONS;
   poserAffinite(s, a.id, b.id, P.camarade);
   assertEqual([actionsDuJour(s, a), actionsDuJour(s, b)], [A, A], 'des camarades : rien de plus');
   poserAffinite(s, a.id, b.id, P.ami);

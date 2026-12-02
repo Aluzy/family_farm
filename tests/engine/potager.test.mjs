@@ -8,7 +8,7 @@ import {
   harvest, harvestYield, inventoryCounts, isMature, jaugeMembre, mangerMembre, mangeurs, maxStage,
   mulberry32, nextRandom, plant, randomInt, reservableItems, scaleEnergie, seedItem,
   setSeedReserve, sleep, soilCap, soilCapNext, soilCount, startPlots, takeItem, testAddSeeds,
-  testSetLevel, valeurAliment, water, zoneTile,
+  testSetLevel, valeurAliment, water, zoneTile, farmTerrain,
 } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, T1, test, testBase, tireless,
@@ -104,7 +104,7 @@ test('état initial Lot 2 : inventaire, potager de 6 parcelles, famille de 4 à 
   const s = createInitialState(1);
   assertEqual(inventoryCounts(s), { conserve: 160, graine_carotte: 10, patate: 6, graine_tomate: 4 });
   assertEqual(s.pieces, 350);
-  assertEqual([s.potager.parcelles.map((p) => p.case), s.potager.houe, 'niveau' in s.potager], [[0, 1, 2, 5, 6, 7].map((c) => zoneTile(1, c, T1)), false, false], 'version 1.9 : 6 cases en terre, pas encore de houe');
+  assertEqual([s.potager.parcelles.map((p) => p.case), s.potager.houe, 'niveau' in s.potager], [[0, 1, 2, 5, 6, 7].map((c) => zoneTile(1, c, farmTerrain(s))), false, false], 'version 1.9 : 6 cases en terre, pas encore de houe');
   assertEqual(s.potager.parcelles.length, 6);
   assertEqual(s.potager.parcelles.every((p) => p.culture === null && p.stade === 0 && !p.arrose), true);
   assertEqual(s.famille.membres.length, 4);

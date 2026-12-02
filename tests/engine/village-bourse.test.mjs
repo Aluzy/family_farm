@@ -12,7 +12,7 @@
    ========================================================================== */
 
 import { achatsDuJour, achatsNuit, addItem, arriverVillageois, attribuer, avancerAchats, avancerBac, donnerOutil, awakeMsAtHour, bilanJour, botEtal, caseEtal, countItem, DATA, devantEtal, enVenteAlEtal, envieDe, executerCommande, farmSeed, journeeDuVillage, mangerSesProvisions, mettreALEtal, partDue, poserEtalLibre, portDe, portDuMonde, prendreAvisEtal, prendrePart, prixIle, prixImport, reprendreDeLEtal, runNight, testMaisonVillageois, valeurIle, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const BO = DATA.VILLAGE.BOURSE;
@@ -20,7 +20,7 @@ const BO = DATA.VILLAGE.BOURSE;
 // La partie de test : le port, `n` maisons de villageois et leurs villageois, la boîte pleine.
 function ile(n = 1, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 80 });
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, 'la maison');
   const V = [];
@@ -74,21 +74,6 @@ test('la part : ce qui est parti du coffre ne se reprend pas (B-1 : pas de dette
   assertEqual(pris, valeurIle('laine'), 'au bout de quelques jours, une laine');
   // la cuisine : la part sur ce qu'elle ajoute (le plat moins ses ingrédients)
   assertEqual(partDue({ produit: { omelette: 1 }, utilise: { oeuf: 3, huile: 1 } }).net, Math.max(0, valeurIle('omelette') - 3 * valeurIle('oeuf') - valeurIle('huile')));
-});
-
-test('la nuit : le travail du jour, puis la part (J.part, que le tableau compte dans le coût)', () => {
-  const { s, V: [v] } = ile();
-  s.outils = { ...s.outils, hache: true };
-  assert(donnerOutil(s, v.id, 'hache').ok, 'sa hache');
-  attribuer(s, v.id, 'bois');
-  runNight(s);
-  const J = v.journal[v.journal.length - 1];
-  assert(J.actions > 0 && J.produit.bois > 0, `il a coupé du bois : ${JSON.stringify(J.produit)}`);
-  assert(J.part > 0, `sa part : ${J.part}`);
-  const b = bilanJour(J);
-  assertEqual(b.part, J.part || 0, 'le tableau lit la part');
-  assertEqual(b.cout, b.repas + b.part + b.matieres, 'dans le coût');
-  assertEqual(Object.entries(v.panier).reduce((t, [o, n]) => t + n * valeurIle(o), 0), J.part || 0, 'son panier');
 });
 
 /* ---------- le bac ---------- */

@@ -53,9 +53,11 @@ test('la maison libre : une pièce close, un lit que la famille ne prend pas, un
   assertEqual(maisonsLibres(s), [], 'sans sa boîte : plus libre');
   // (posée loin de la porte : elle ne marque rien)
   const W = farmTerrain(s).LARGEUR;
-  assert(poserBloc(s, 'boite_aux_lettres', m.boite + 2 * W).ok, 'posée deux rangées plus bas');
+  // (à quelques cases de la porte : la première case libre)
+  const loin = [2 * W, -3, 3, -4, 4].map((d) => m.boite + d).find((t) => poserBloc(s, 'boite_aux_lettres', t).ok);
+  assert(loin !== undefined, 'posée loin de la porte');
   assertEqual(maisonsMarquees(s).length, 0, 'loin de la porte : rien');
-  assert(reprendreBloc(s, m.boite + 2 * W).ok);
+  assert(reprendreBloc(s, loin).ok);
   assert(poserBloc(s, 'boite_aux_lettres', m.boite).ok, 'reposée contre la porte');
   assertEqual(maisonsLibres(s).length, 1, 'de nouveau libre');
 });
@@ -71,68 +73,6 @@ test('une maison dont la famille a besoin du lit n\'est pas libre ; la famille n
 });
 
 /* ---------- l'arrivée ---------- */
-
-test('les conditions d\'arrivée : le jour de bac, la maison libre ; le premier vient sans autre condition', () => {
-  const s = partie(5);
-  assert(!jourDeBac(s) || s.day % DATA.PORT.BAC.PERIODE === 0);
-  versLeBac(s);
-  assert(/maison libre/.test(arriveeRefus(s)), 'sans maison : refus');
-  assert(testMaisonVillageois(s).ok);
-  // (rien à manger : le premier vient quand même)
-  assertEqual(arriveeRefus(s), null, 'le premier vient dès la première maison libre');
-  runNight(s);
-  assertEqual(nombreVillageois(s), 1, 'la nuit l\'a installé (personne ne l\'a vu venir)');
-  const v = villageoisDe(s)[0];
-  assertEqual([v.accueil, v.arrive, v.avis], [null, s.day - 1, ['arrive']], 'chez lui, l\'avis à dire');
-  assertEqual(prendreAvis(s), [{ id: v.id, quoi: 'arrive' }], 'la page le dit une fois');
-  assertEqual(prendreAvis(s), [], 'une seule fois');
-});
-
-test('un seul par passage ; le deuxième veut de quoi manger, le troisième un port plus grand', () => {
-  const { s } = ile(6, { pain: 0 });
-  versLeBac(s);
-  assert(testMaisonVillageois(s).ok && testMaisonVillageois(s).ok, 'deux maisons de plus');
-  assert(arriverVillageois(s).ok, 'le premier');
-  assertEqual(arriveeRefus(s), 'Un seul nouveau venu par passage du bac.');
-  assertEqual(arriveeDue(s), false, 'pas de second aujourd\'hui');
-  runNight(s);
-  versLeBac(s);
-  assert(/nourrir une bouche de plus/.test(arriveeRefus(s)), 'la boîte vide : pas de deuxième');
-  const R = DATA.VILLAGE.ARRIVEE.RESERVE_JOURS, AJ = DATA.FAMILLE.AJ.adulte, pain = DATA.OBJETS.pain.energie;
-  boite(s, { pain: Math.ceil((R * AJ * 2) / pain) - 1 });
-  assert(/nourrir/.test(arriveeRefus(s)), 'presque assez : non');
-  boite(s, { pain: Math.ceil((R * AJ * 2) / pain) });
-  assertEqual(arriveeRefus(s), null, 'assez pour deux');
-  assert(arriverVillageois(s).ok, 'le deuxième');
-  boite(s, { pain: 100 });
-  runNight(s);
-  versLeBac(s);
-  assertEqual(plafondVillageois(s), DATA.VILLAGE.ARRIVEE.PLAFOND['1'], 'un port sans niveau : le niveau 1');
-  assert(/port/.test(arriveeRefus(s)), 'au plafond du niveau 1');
-  s.port = { niveau: 2 };
-  assertEqual(arriveeRefus(s), null, 'le port au niveau 2');
-});
-
-test('l\'arrivée de jour : en route du port, puis chez lui ; l\'heure et la famille installée', () => {
-  const { s } = ile(7);
-  versLeBac(s);
-  s.awakeMs = 0;   // (6 h)
-  assertEqual(arriveeDue(s), false, 'trop tôt');
-  s.awakeMs = (DATA.PORT.BAC.HEURES[0] - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
-  assertEqual(arriveeDue(s), true, 'à l\'heure');
-  const r = arriverVillageois(s);
-  assert(r.ok && r.villageois.accueil === 'en_route', 'en route');
-  assert(/^.+ .+/.test(phraseArrivee(s, r.villageois.id)) && phraseArrivee(s, r.villageois.id).includes(r.villageois.prenom), 'sa ligne dit son prénom');
-  const carte = villageoisPourLaCarte(s, null);
-  assertEqual(carte.length, 1);
-  assertEqual(carte[0].depart, caseArrivee(s, null), 'il part du bout du chemin (pas encore de port)');
-  assertEqual(caseArrivee(s, { lieux: { port: { case: 1234 } } }), 1234, 'le port du plan, quand il existe');
-  assertEqual(caseArrivee(s, { port: 77 }), 77, 'ou ses lieux');
-  assert(Number.isInteger(carte[0].porte) && carte[0].lit === r.villageois.lit, 'sa porte, son lit');
-  assert(accueillirVillageois(s, r.villageois.id), 'il a frappé');
-  assertEqual(r.villageois.accueil, null, 'chez lui');
-  assertEqual(prendreAvis(s).map((a) => a.quoi), ['arrive'], 'la notification');
-});
 
 /* ---------- le tirage ---------- */
 

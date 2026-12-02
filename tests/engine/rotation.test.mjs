@@ -38,7 +38,7 @@ test('A-1 : chaque meuble posé au sol tourne (les lits et le réfrigérateur au
 
 test('A-1 : en bas, chaque meuble fait un tour complet dans une pièce vide, et revient de face', () => {
   const { s, coin } = foyer();
-  const W = 644, at = (x, y) => coin + y * W + x;   // (le monde : 644 cases de large)
+  const W = 300, at = (x, y) => coin + y * W + x;   // (l'île : 300 cases de large)
   assertEqual(Number(Object.keys(blocsPoses(s)).find((k) => Number(k) === at(0, 0))), at(0, 0), 'le coin du foyer est un mur');
   for (const sorte of MEUBLES) {
     addItem(s, B[sorte].objet, 1);
@@ -60,7 +60,7 @@ test('A-1 : en bas, chaque meuble fait un tour complet dans une pièce vide, et 
 
 test('A-1 : un tableau ou un mur ne tourne pas, avec un message qui dit pourquoi (jamais « ne se tourne pas »)', () => {
   const { s, coin } = foyer();
-  const W = 644, mur = coin + 2;   // (le mur du haut)
+  const W = 300, mur = coin + 2;   // (le mur du haut)
   addItem(s, B.meuble_tableau_1.objet, 1);
   const p = poserBloc(s, 'meuble_tableau_1', mur);
   assert(p.ok, p.error);
@@ -79,7 +79,7 @@ function etage() {
   for (const t of Object.keys(etageBlocs(s)).map(Number)) assert(reprendreEtage(s, t).ok);
   const E = [...etageEmprise(s)].sort((a, b) => a - b);
   // une case de l'étage d'où un lit tient dans les quatre sens (2 cases de large ou de haut)
-  const W = 644, libre = (t) => E.includes(t) && blocsPoses(s)[t] !== 'escalier';
+  const W = 300, libre = (t) => E.includes(t) && blocsPoses(s)[t] !== 'escalier';
   const t = E.find((c) => [c, c - W, c + 1, c - 1, c + W].every(libre) && [c - 2 * W, c + 2, c - 2].every(libre));
   assert(t !== undefined, 'une place libre à l\'étage');
   return { s, t, W };

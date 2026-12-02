@@ -17,7 +17,7 @@
    ========================================================================== */
 
 import { arriverVillageois, attribuer, chroniqueDe, COMMANDES, DATA, empreintePartie, executerCommande, farmSeed, farmTerrain, GRILLE_ILE, horlogeDe, nomDe, noterChronique, portDuMonde, refusDuRole, reglagesMonde, roleDemande, ROLES_MONDE, testMaisonVillageois, trouverVillageois, villageoisDe } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));
 const A = 'c-alex', B = 'c-sam';
@@ -26,7 +26,7 @@ const RANG = Object.fromEntries(ROLES_MONDE.map((r, i) => [r, i]));
 // La partie d'un monde de l'île (comme dans village-en-ligne.test.mjs) : `n` maisons et leurs villageois.
 function ile(n = 2, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 200 });
   const maisons = [];
   for (let k = 0; k < n; k++) { const m = testMaisonVillageois(s); assert(m.ok, `la maison ${k + 1}`); maisons.push(m); }

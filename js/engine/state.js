@@ -13,12 +13,13 @@ import { nouvelleChronique } from './chronique.js';
 import { newTutorial } from './alerts.js';
 import { newProgression } from './levels.js';
 import { energyMax } from './stamina.js';
-import { caseDepart } from './atelier.js';
 import { farmTerrain, regionsFerme } from './terrain.js';
 import { vuDesRegions, vuInitial } from './monde-vu.js';
 import { nouvelEquipement } from './equipement.js';
 import { nouveauCompagnon } from './compagnon.js';
-import { estPartieIle } from './ile/jeu.js';
+import { estPartieIle, installerIle } from './ile/jeu.js';
+import { creerIle } from './ile.js';
+import { depuisSauvegarde, versSauvegarde } from './ile/sauvegarde.js';
 
 // Lot 2 : inventaire de départ, potager, famille et compte rendu de la nuit.
 // Lot 3 : l'inventaire de départ, en lots à conservation pleine.
@@ -98,6 +99,14 @@ function graineDeLaPartie(state) {
   return String((Number(state.rngSeed) >>> 0) % 1000000);
 }
 
+// L'île d'une graine, créée une fois (≈ 400 ms) puis relue de sa sauvegarde (≈ 3 ms) : les parties de test en font
+// des centaines, souvent de la même graine.
+const iles = new Map();
+function creerIleGardee(g) {
+  if (!iles.has(g)) iles.set(g, versSauvegarde(creerIle(g)));
+  return depuisSauvegarde(iles.get(g));
+}
+
 // La ferme de la partie est générée d'après sa graine (state.carte.graine, tirée de `seed`).
 // `sansFerme` (reparerPartie, fiche 9a) : la forme d'une partie neuve sans rien calculer de sa ferme ni
 // du monde (les régions et le vu vides, pas de parcelles) : un modèle des champs et de leurs types.
@@ -148,8 +157,11 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     s.potager.parcelles = [];
     return s;
   }
-  s.monde = { vues: regionsFerme(farmTerrain(s)), pris: {}, hameaux: {}, habitants: {}, vu: vuInitial(farmTerrain(s), caseDepart(farmTerrain(s))), but: null, boussole: true };
-  s.potager.parcelles = startPlots(farmTerrain(s));
+  // (l'île de la graine `seed`, sans la tente du départ : createNewGame la donne, depart.js)
+  installerIle(s, String(seed), () => {}, creerIleGardee);
+  const T = farmTerrain(s);
+  s.monde = { ...s.monde, pris: {}, hameaux: {}, habitants: {}, vu: vuInitial(T, s.monde.ici), but: null, boussole: true };
+  s.potager.parcelles = startPlots(T);
   // l'île à bâtir : la partie suit les paliers de l'île (paliers.js, fiche I7a)
   commencerPaliers(s); s.dehors = nouveauDehors(); s.port = nouveauPort(s.day); s.noms = nouveauxNoms(s); s.chronique = nouvelleChronique();
   return s;
@@ -204,7 +216,7 @@ export function reparerPartie(old) {
   const depart = modeleDepart || (modeleDepart = createInitialState(seed, { sansFerme: true }));
   if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }), generateur: GENERATEUR_VERSION };
   // (le numéro du générateur perdu : le premier, celui de toutes les parties faites avant qu'il soit noté)
-  else if (!(Number.isInteger(state.carte.generateur) && state.carte.generateur >= 1)) state.carte = { ...state.carte, generateur: 1 };
+  else if (!state.carte.ile && !(Number.isInteger(state.carte.generateur) && state.carte.generateur >= 1)) state.carte = { ...state.carte, generateur: 1 };
   const remis = new Set();
   const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const juste = (v, d) => {

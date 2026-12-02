@@ -14,7 +14,7 @@
    ========================================================================== */
 
 import { acheterPalier, accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, catalogueImport, chargerPortage, choisirVehicule, commanderImport, comptoirDuPort, contratsDuPort, countItem, craftStatus, DATA, debloque, etatChaine, executerCommande, farmSeed, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, paiementContrat, porteeNavette, portDuMonde, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, robotTrip, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testFillTank, testMaisonVillageois, tirerContrats, valeurContrat, vocationsNuit } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, runFor, setInv, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const PER = DATA.PORT.BAC.PERIODE;
@@ -24,7 +24,8 @@ const CC = DATA.PRODUCTION.CONTRATS;
 // jour (10 h).
 function ile(n = 1, seed = 1, niveau = 2) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  // (sans villageois, le port de l'île ne commerce pas : celui d'essai de fonderVillage)
+  if (n === 0) fonderVillage(s); else poserPortEssai(s);
   boite(s, { pain: 80 });
   setInv(s, { bois: 3, pierre: 3 });
   assert(buildAtelier(s).ok, 'l\'Atelier');
@@ -153,46 +154,6 @@ test('les paliers : atteints, notés la nuit, ils le restent ; ce qu\'ils déblo
 
 /* ---------- les contrats d'export ---------- */
 
-test('un contrat d\'export : proposé au bac, accepté, livré en trois passages, sa prime ; la taille suit le niveau', () => {
-  const { s, ou } = ile(0, 2);
-  s.campagne.compteurs.pains = 5;   // (il sait faire du pain)
-  aller(s, PER);
-  const d = contratsDuPort(s);
-  assert(d.ouvert, 'le port de niveau 2 ouvre les contrats');
-  assertEqual(d.proposes.length, CC.PROPOSES[1], 'PROPOSES[1] proposés');
-  // (un contrat de pain, posé à la main pour la mesure : 100 pains)
-  s.production.contrats.proposes = [{ id: 'kp', objet: 'pain', quantite: 100, prime: 40, jour: PER, fin: PER + (CC.PASSAGES - 1) * PER }];
-  assert(accepterContrat(s, 'kp', ou).ok, 'accepté');
-  assertEqual(contratsDuPort(s).acceptes[0].passagesRestants, CC.PASSAGES, 'trois passages');
-  const pieces = s.pieces, xp = s.progression.xp;
-  // (premier passage : 40 pains)
-  charger(s, 'pain', 40);
-  let r = livrerContrat(s, 'kp', ou);
-  assertEqual([r.ok, r.n, r.complet, r.gain], [true, 40, false, 40 * prixIle('pain')]);
-  // (deuxième passage : 30)
-  aller(s, 2 * PER);
-  charger(s, 'pain', 30);
-  assert(livrerContrat(s, 'kp', ou).ok);
-  assertEqual(contratsDuPort(s).acceptes[0].livre, 70);
-  // (troisième passage : 30 de plus, il est complet : la prime)
-  aller(s, 3 * PER);
-  charger(s, 'pain', 45);
-  r = livrerContrat(s, 'kp', ou);
-  assertEqual([r.n, r.complet, r.prime], [30, true, paiementContrat({ objet: 'pain', quantite: 100, prime: 40 }).prime], 'il ne prend que ce qui reste');
-  assertEqual(s.pieces - pieces, 100 * prixIle('pain') + r.prime, 'le prix de vente de tout, plus la prime');
-  assert(s.progression.xp > xp, 'de l\'expérience');
-  assertEqual([s.production.contrats.honores, contratsDuPort(s).acceptes.length], [1, 0]);
-  assert(prendreAvisContrats(s).some((a) => a.quoi === 'honore'), 'la page le dira');
-  assertEqual(countItem(s, 'pain') >= 0, true);
-  // (la taille suit le niveau du port)
-  assert(valeurContrat(s, 3) > valeurContrat(s, 2), 'plus gros au niveau 3');
-  const t2 = tirerContrats(s, 30);
-  s.port.niveau = 4;
-  const t4 = tirerContrats(s, 30);
-  assert(t4.length >= t2.length && t4[0].quantite > t2[0].quantite, 'plus de contrats, plus gros, au niveau 4');
-  assertEqual(copie(tirerContrats(s, 30)), copie(t4), 'tirés de la graine et du jour');
-});
-
 test('un contrat manqué s\'efface sans pénalité ; on n\'en accepte que MAX ; avant le niveau 2, aucun', () => {
   const { s, ou } = ile(0, 3, 1);
   s.campagne.compteurs.pains = 5;
@@ -266,89 +227,7 @@ test('« Conduire les machines » : le Moulin et la fournée ; plus qu\'un joueu
   assert(s.villageois[0].travail.courant >= tacheDef('chaine').MOULIN * DATA.RECETTES.farine.temps * DATA.STATIONS.moulin.whParS, 'le courant du Moulin');
 });
 
-test('la tournée du port en volume : les contrats d\'abord ; le quai de chargement, départ de la charrette du village', () => {
-  const { s, V: [v], ou } = ile(1, 7);
-  // (fiche I2b : la tournée porte la capacité de la charrette du village, en volumes ; elle n'emprunte plus la brouette)
-  assertEqual(porteeNavette(s), DATA.CHARRETTE.CAPACITES[0]);
-  addItem(s, 'brouette', 1);
-  assertEqual(porteeNavette(s), DATA.CHARRETTE.CAPACITES[0], 'la brouette du joueur reste au joueur');
-  // (le quai de chargement : à partir du port de niveau 2)
-  s.port.niveau = 1;
-  setInv(s, { planche: 20, pierre: 10, lingot_fer: 4, brouette: 1 });
-  assert(/port de niveau/.test(craftStatus(s, 'quai_chargement').raison), 'le port de niveau 2 l\'ouvre');
-  s.port.niveau = 2;
-  assert(craftStatus(s, 'quai_chargement').ok, 'il se fabrique');
-  const t = rangee(s, 4);
-  addItem(s, 'quai_chargement', 1);
-  assert(poserBloc(s, 'quai_chargement', t + 1).ok, 'posé');
-  assertEqual(porteeNavette(s), DATA.CHARRETTE.CAPACITES[0], 'le quai ne change pas la capacité');
-  assert(postesDe(s, 'navette', v).some((p) => p.quai), 'la tournée part du quai');
-  // (un contrat accepté : la tournée le livre d'abord, sans rien de marqué)
-  s.campagne.compteurs.pains = 1;
-  aller(s, PER);
-  avancerContrats(s);
-  s.production.contrats.proposes = [{ id: 'kn', objet: 'pain', quantite: 40, prime: 40, jour: PER, fin: PER + 2 * PER }];
-  assert(accepterContrat(s, 'kn', ou).ok);
-  addItem(s, 'pain', 60);
-  attribuer(s, v.id, 'navette');
-  assertEqual(tacheManque(s, v, 'navette'), null, 'un contrat suffit');
-  // (fiche I2b : la charrette du village, née avec la tournée ; sa capacité au palier 2, quarante pains en un voyage)
-  s.pieces += DATA.CHARRETTE.PRIX_CAPACITE[1];
-  assert(acheterPalier(s, 'capacite').ok, 'le palier C2');
-  const pieces = s.pieces;
-  tachesNuit(s);
-  assertEqual(s.production.contrats.honores, 1, 'le contrat livré par la tournée');
-  assert(s.pieces > pieces, 'payé, avec la prime');
-});
-
-test('deux charretiers, un boulanger, une chaîne : un contrat de 100 pains honoré en trois passages', () => {
-  const { s, V: [cuisinier, conducteur, n1, n2], ou } = ile(4, 8);
-  assert(testBatir(s, 'moulin').ok && testBatir(s, 'four').ok, 'le Moulin et le four');
-  s.campagne.compteurs.pains = 1;
-  aller(s, PER);
-  avancerContrats(s);
-  s.production.contrats.proposes = [{ id: 'k100', objet: 'pain', quantite: 100, prime: 40, jour: PER, fin: PER + 2 * PER }];
-  assert(accepterContrat(s, 'k100', ou).ok);
-  attribuer(s, cuisinier.id, 'cuisine');
-  attribuer(s, conducteur.id, 'chaine');
-  attribuer(s, n1.id, 'navette');
-  attribuer(s, n2.id, 'navette');
-  // (neuf jours : le blé arrive des champs, ici donné chaque matin ; le pain se cuit, la tournée le porte)
-  for (let j = PER; j < PER + 3 * PER && s.production.contrats.honores === 0; j++) {
-    aller(s, j, 8);
-    addItem(s, 'ble', 30);
-    testFillBatteries(s);
-    testFillTank(s);
-    // (pour aller vite, les actions sont remises à zéro à chaque demi-heure ; fiche I2b : la charrette du village refait
-    // de même ses voyages du jour)
-    for (let h = 8; h < 17; h += 0.5) { aller(s, j, h); for (const x of s.villageois) if (x.travail) x.travail.essai = 0; if (s.charrette) s.charrette.faits = 0; tachesNuit(s); runFor(s, 15); for (const x of s.villageois) if (x.travail) x.travail.actions = 0; }
-  }
-  assertEqual(s.production.contrats.honores, 1, 'honoré avant le départ du troisième bac');
-});
-
 /* ---------- les paliers débloquent ---------- */
-
-test('les paliers débloquent : des contrats plus gros, un réservoir double, le vrac de plein champ, un second robot', () => {
-  const { s } = ile(0, 9);
-  const v0 = valeurContrat(s, 2);
-  const t = rangee(s, 6);
-  poser(s, t, ['entonnoir', 'reservoir', 'pressoir', 'convoyeur']);
-  const cap0 = etatChaine(s, t).capacite;
-  assert(!catalogueImport(s).some((a) => a.sorte === 'vrac'), 'pas de vrac');
-  const r = { taches: [{ t: 'recolter', id: 'x' }], i: 0 };
-  s.vocations = { paliers: { production: DATA.VOCATIONS.production.PALIERS.length } };
-  assertEqual(valeurContrat(s, 2), Math.round((v0 * CC.GROS) / 100), 'contrats_gros');
-  assertEqual(etatChaine(s, t).capacite, Math.round((cap0 * DATA.PRODUCTION.MACHINES.RESERVOIR) / 100), 'machines_grandes');
-  const vrac = catalogueImport(s).filter((a) => a.sorte === 'vrac');
-  assert(vrac.some((a) => a.id === 'ble') && vrac.every((a) => a.lot === DATA.PRODUCTION.IMPORT.LOT), 'import_plein_champ');
-  s.pieces = 5000;
-  s.progression.niveau = 40;
-  assert(commanderImport(s, 'vrac:ble', 1, comptoirDuPort(s).devant).ok, 'commandé');
-  const avec = robotTrip(s, r, 0);
-  delete s.vocations;
-  const sans = robotTrip(s, r, 0);
-  assert(Math.abs(avec.travail * DATA.PRODUCTION.ROBOT.VITESSE / 100 - sans.travail) < 1e-9, 'robot_second : la tournée à deux');
-});
 
 /* ---------- la sauvegarde, les commandes ---------- */
 

@@ -21,7 +21,7 @@ function foyer() {
   testSetLevel(s, levelCount());
   const r = testBatir(s, 'foyer');
   assert(r.ok, r.error);
-  return { s, at: (x, y) => r.coin + y * 644 + x };
+  return { s, at: (x, y) => r.coin + y * 300 + x };
 }
 
 test('A-3 : au moins 5 meubles ont au moins 3 couleurs ; chaque variante recolore des couleurs de son dessin', () => {

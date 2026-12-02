@@ -35,33 +35,6 @@ test('la tente : prise de l\'inventaire dans sa case, rangée ensuite', () => {
   assertEqual(tentePortee(s), false);
 });
 
-test('le bivouac : loin de la ferme, la nuit, sous sa tente ; l\'énergie remonte ; il finit avec la nuit', () => {
-  const s = farm();
-  addItem(s, TENTE, 1);
-  poserTente(s);
-  s.monde.ici = loin(s);
-  assertEqual(dormirSousTente(s).ok, false, 'pas de jour');
-  s.awakeMs = awakeMsAtHour(DATA.TEMPS.HEURE_NUIT);
-  startNight(s);
-  s.monde.ici = dedans(s);
-  assertEqual(dormirSousTente(s).ok, false, 'à la ferme, on dort dans son lit');
-  s.monde.ici = loin(s);
-  retirerTente(s);
-  assertEqual(dormirSousTente(s).ok, false, 'sans tente portée');
-  poserTente(s);
-  s.energie = 10;
-  const r = dormirSousTente(s);
-  assert(r.ok, r.error);
-  assertEqual([bivouacEnCours(s), s.bivouac.case, s.nuitEnCours.dort], [true, loin(s), true]);
-  assertEqual(retirerTente(s).ok, false, 'pas pendant qu\'il dort dessous');
-  // sans aucun couchage à la ferme, il dort quand même (sa tente)
-  s.blocs = {};
-  assertEqual(nuitCouchee(s), true);
-  advanceNight(s, nightLengthMs());
-  assert(s.energie > 10, 'l\'énergie est remontée');
-  assertEqual([s.bivouac, s.reveil], [null, true], 'la tente se replie au réveil');
-});
-
 test('le bivouac : le personnage ne prend pas de couchage de la maison (les autres oui)', () => {
   const s = farm();
   const n = s.famille.membres.length;

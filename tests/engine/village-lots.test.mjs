@@ -16,7 +16,7 @@ import {
   startNight, testMaisonVillageois, tick, villageoisDe,
 } from '../../js/engine/index.js';
 import { reglerLots } from '../../js/engine/blocs.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));
 const texte = (s) => JSON.stringify(s);
@@ -32,7 +32,7 @@ function avec(r, f) {
 const TACHES = [['bois', 'hache'], ['pierre', 'pioche'], ['fauchage', 'faux'], ['cueillette', null], ['peche', 'canne']];
 function ile(n, { monde = true } = {}) {
   const s = partie(1);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 200 });
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, `la maison ${k + 1}`);
   for (let k = 0; k < n; k++) assert(arriverVillageois(s, { direct: true }).ok, `le villageois ${k + 1}`);

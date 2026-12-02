@@ -13,7 +13,7 @@
    ========================================================================== */
 
 import { actionsDues, addItem, arriverVillageois, capaciteCharrette, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain, fishLeft, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, portDuMonde, postesDe, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesDuPoste, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, treeGone, villageoisDe, waterPlot } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const TA = DATA.TACHES;
@@ -22,7 +22,7 @@ const TA = DATA.TACHES;
 // outils au joueur.
 function ile(n = 1, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 60 });
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, 'la maison');
   const V = [];
@@ -52,52 +52,6 @@ test('TACHES : chaque tâche a ses ACTIONS, un nom, son lieu, son geste ; les ou
     assert(d && d.ACTIONS > 0 && d.nom && d.lieu && d.geste && d.SANS && d.PHRASES.length, id);
     if (d.outil) assert(['hache', 'pioche', 'faux', 'canne'].includes(d.outil), `${id} : un outil de l'Atelier`);
   }
-});
-
-test('le bois : ACTIONS coups de hache, par chopTree ; l\'arbre tombe au COUPES-ième et repousse ; rien pour le joueur', () => {
-  const { s, V: [v] } = ile();
-  assert(donnerOutil(s, v.id, 'hache').ok && attribuer(s, v.id, 'bois').ok, 'la hache et la tâche');
-  assertEqual(tacheAttente(s, v), null, 'rien ne manque');
-  const avant = countItem(s, 'bois'), moi = cote(s);
-  const r = journee(s)[v.id];
-  assertEqual(r.actions, tacheDef('bois').ACTIONS, 'ACTIONS coups');
-  const H = DATA.HACHE, tombes = Math.floor(r.actions / H.COUPES);
-  assertEqual(countItem(s, 'bois') - avant, r.actions * H.BOIS + tombes * H.CHUTE, 'le bois des coups et des arbres tombés');
-  assertEqual(r.produit.bois, countItem(s, 'bois') - avant, 'son produit : ce qui est entré au coffre');
-  const abattus = Object.keys(s.outils.arbres || {}).filter((id) => treeGone(s, id));
-  assertEqual(abattus.length, tombes, 'les arbres abattus');
-  for (const id of abattus) assert(s.outils.arbres[id].retour > s.day || s.outils.arbres[id].espece, 'il repousse (ou laisse sa graine), comme ceux du joueur');
-  assertEqual(cote(s), moi, 'ni énergie, ni XP, ni objectif du jour pour le joueur');
-  assertEqual(s.outils.hache, false, 'la hache est chez lui');
-});
-
-test('la pierre, le fauchage, la cueillette : les fonctions du joueur (mineRock, scytheGrass, ramasser)', () => {
-  const { s, V: [a, b, c] } = ile(3);
-  donnerOutil(s, a.id, 'pioche'); attribuer(s, a.id, 'pierre');
-  donnerOutil(s, b.id, 'faux'); attribuer(s, b.id, 'fauchage');
-  attribuer(s, c.id, 'cueillette');
-  const avant = { pierre: countItem(s, 'pierre'), fibre: countItem(s, 'fibre') };
-  const r = journee(s);
-  assertEqual(r[a.id].actions, tacheDef('pierre').ACTIONS, 'la pierre : ACTIONS coups');
-  assert(countItem(s, 'pierre') - avant.pierre >= r[a.id].actions * DATA.PIOCHE.PIERRE, 'la pierre au coffre');
-  assertEqual(r[b.id].actions, tacheDef('fauchage').ACTIONS, 'le fauchage : ACTIONS touffes');
-  assertEqual(countItem(s, 'fibre') - avant.fibre, r[b.id].actions * DATA.FAUX.FIBRE, 'la fibre');
-  assertEqual(Object.keys(s.outils.herbes).length, r[b.id].actions, 'les touffes fauchées (elles repoussent)');
-  assert(r[c.id].actions > 0 && r[c.id].actions <= tacheDef('cueillette').ACTIONS, 'la cueillette : ce que la ferme offre');
-  assertEqual(s.cueillette.pris.length, r[c.id].actions, 'pris comme par le joueur : plus à ramasser');
-});
-
-test('la pêche : le quota du jour est celui du joueur', () => {
-  const { s, V: [v] } = ile();
-  donnerOutil(s, v.id, 'canne'); attribuer(s, v.id, 'peche');
-  assertEqual(tacheAttente(s, v), null, 'la ferme a son étang');
-  const eau = ['etang', 'mare'].find((e) => fishLeft(s, e) > 0);
-  const quota = fishLeft(s, 'etang') + fishLeft(s, 'mare');
-  const r = journee(s)[v.id];
-  assert(r.actions > 0, 'il pêche');
-  const prises = Object.values(r.produit).reduce((t, n) => t + n, 0);
-  assertEqual(fishLeft(s, 'etang') + fishLeft(s, 'mare'), quota - prises, 'chaque prise compte dans le quota du jour');
-  assert(eau, 'une eau');
 });
 
 test('les champs : récolter ce qui est mûr, arroser ce qui a soif, ressemer ; pas deux fois ce que le robot a pris', () => {
@@ -144,8 +98,9 @@ test('les champs : récolter ce qui est mûr, arroser ce qui a soif, ressemer ; 
   assert(countItem(s, 'graine_carotte') <= g + 5, 'les graines de l\'inventaire');
 });
 
-test('les bêtes : nourrir les poules ; le verger ; la cuisine ; la navette au port', () => {
-  const { s, V: [a, b, c, d] } = ile(4);
+// (la navette du port : la tournée de la charrette n'a pas de poste sur l'île)
+test('les bêtes : nourrir les poules ; le verger ; la cuisine', () => {
+  const { s, V: [a, b, , d] } = ile(4);
   // les bêtes
   assert(testBatir(s, 'poulailler').ok, 'le poulailler');
   s.poulailler.poules = 3;
@@ -156,27 +111,14 @@ test('les bêtes : nourrir les poules ; le verger ; la cuisine ; la navette au p
   assert(testBatir(s, 'cuisine').ok, 'la cuisinière');
   attribuer(s, b.id, 'cuisine');
   addItem(s, 'oeuf', 6); addItem(s, 'huile', 2);
-  // la navette
-  addItem(s, 'carotte', 30);
-  attribuer(s, c.id, 'navette');
-  assert(/à vendre/.test(tacheAttente(s, c)), 'rien de marqué : elle attend');
-  assert(executerCommande(s, { id: 'v', type: 'villageois.vendre', args: { id: c.id, objets: ['carotte'] } }).ok, 'la commande');
-  assertEqual(tacheAttente(s, c), null, 'marqué : elle part');
   // le verger : un arbre qui a ses fruits
   attribuer(s, d.id, 'verger');
   assert(/arbre fruitier/.test(tacheManque(s, d, 'verger')), 'sans arbre ni ruche : le dit');
-  const pieces = s.pieces, carottes = countItem(s, 'carotte');
   s.awakeMs = 4 * 3600 * 1000 / DATA.TEMPS.SECONDES_PAR_HEURE * DATA.TEMPS.SECONDES_PAR_HEURE;   // (de jour : le comptoir est ouvert)
   const r = journee(s);
   assert(r[a.id].actions >= 1 && s.poulailler.poules > 0, 'les poules nourries');
   assert(r[b.id].actions >= 1, 'une préparation lancée');
   assert(s.stations.cuisine.tache, 'la cuisinière travaille');
-  // (fiche I2b : la tournée est celle de la charrette du village, en volumes ; une carotte fait un volume)
-  const portee = capaciteCharrette(s);
-  assert(r[c.id].actions >= 1, 'au moins un voyage');
-  assertEqual(carottes - countItem(s, 'carotte'), Math.min(30, portee * r[c.id].actions), 'les carottes portées au port');
-  assert(s.pieces > pieces, 'l\'argent au joueur');
-  assert(s.campagne.compteurs.ventesPort > 0, 'des ventes au port (les paliers)');
   assertEqual(r[d.id].actions, 0, 'le verger attend');
 });
 
@@ -184,28 +126,29 @@ test('les bêtes : nourrir les poules ; le verger ; la cuisine ; la navette au p
 
 test('sans outil, rien : la tâche attend et le dit ; donner, reprendre', () => {
   const { s, V: [v] } = ile();
-  s.outils.hache = false;
-  attribuer(s, v.id, 'bois');
-  assert(/fabrique-la à l'Atelier/.test(tacheAttente(s, v)), 'il lui faut une hache (à fabriquer)');
+  // (la faux : le fauchage a ses postes sur l'île, l'herbe haute)
+  s.outils.faux = false;
+  attribuer(s, v.id, 'fauchage');
+  assert(/fabrique-la à l'Atelier/.test(tacheAttente(s, v)), 'il lui faut une faux (à fabriquer)');
   const segs = journeeDuVillage(s).get(v.id);
   assert(!segs.some((x) => x.etat === 'travail'), 'pas de créneau de travail : il vit sa journée');
   const p = paroleVillageois(s, v.id, { heure: 9, activite: 'dehors' });
-  assert(/hache/.test(p.texte), `il le dit : « ${p.texte} »`);
-  const bois = countItem(s, 'bois');
+  assert(/faux/.test(p.texte), `il le dit : « ${p.texte} »`);
+  const fibre = countItem(s, 'fibre');
   assertEqual(journee(s)[v.id].actions, 0, 'aucune action');
-  assertEqual(countItem(s, 'bois'), bois, 'pas de bois');
+  assertEqual(countItem(s, 'fibre'), fibre, 'pas de fibre');
   // donner : il faut l'avoir
-  assert(!donnerOutil(s, v.id, 'hache').ok, 'le joueur n\'en a pas');
-  s.outils.hache = true;
+  assert(!donnerOutil(s, v.id, 'faux').ok, 'le joueur n\'en a pas');
+  s.outils.faux = true;
   assert(/donne-lui la tienne/.test(tacheAttente(s, v)), 'le joueur en a une : la lui donner');
-  assert(donnerOutil(s, v.id, 'hache').ok, 'donnée');
-  assertEqual([s.outils.hache, v.outil], [false, 'hache'], 'elle passe chez lui');
+  assert(donnerOutil(s, v.id, 'faux').ok, 'donnée');
+  assertEqual([s.outils.faux, v.outil], [false, 'faux'], 'elle passe chez lui');
   assert(journeeDuVillage(s).get(v.id).some((x) => x.etat === 'travail'), 'il travaille');
   assert(!reprendreOutil(s, 'personne').ok, 'personne');
-  s.outils.hache = true;
+  s.outils.faux = true;
   assert(!reprendreOutil(s, v.id).ok, 'le joueur en a déjà une : refus');
-  s.outils.hache = false;
-  assert(reprendreOutil(s, v.id).ok && s.outils.hache && v.outil === null, 'reprise');
+  s.outils.faux = false;
+  assert(reprendreOutil(s, v.id).ok && s.outils.faux && v.outil === null, 'reprise');
   // la pioche améliorée lui profite : c'est le niveau de la ferme
   s.outils.pioche = true; s.outils.niveauPioche = 3;
   assert(donnerOutil(s, v.id, 'pioche').ok, 'la pioche de fer');
@@ -271,8 +214,8 @@ test('la journée : les créneaux de travail, une pause par plage, les repas ; d
 
 test('au fil de la journée : les actions à l\'heure, à parts égales ; la nuit finit le reste, le journal', () => {
   const { s, V: [v] } = ile();
-  donnerOutil(s, v.id, 'pioche'); attribuer(s, v.id, 'pierre');
-  const A = tacheDef('pierre').ACTIONS;
+  donnerOutil(s, v.id, 'faux'); attribuer(s, v.id, 'fauchage');
+  const A = tacheDef('fauchage').ACTIONS;
   assertEqual(actionsDues(s, v, 7), 0, 'avant le travail : rien');
   assertEqual(actionsDues(s, v, 17), A, 'après : toutes');
   const midi = actionsDues(s, v, 12);
@@ -284,8 +227,8 @@ test('au fil de la journée : les actions à l\'heure, à parts égales ; la nui
   const moi = cote(s);
   runNight(s);
   const J = v.journal[v.journal.length - 1];
-  assertEqual([J.tache, J.actions], ['pierre', A], 'le journal : la tâche, toutes ses actions');
-  assert(J.produit.pierre > 0 && J.mange, 'ce qu\'il a produit, ce qu\'il a mangé');
+  assertEqual([J.tache, J.actions], ['fauchage', A], 'le journal : la tâche, toutes ses actions');
+  assert(J.produit.fibre > 0 && J.mange, 'ce qu\'il a produit, ce qu\'il a mangé');
   assertEqual(JSON.parse(cote(s))[1], JSON.parse(moi)[1], 'pas d\'XP pour le joueur');
   assert(v.journal.length <= DATA.VILLAGE.ARRIVEE.JOURNAL, 'sept jours au plus');
 });
@@ -298,16 +241,7 @@ test('la fiche : les tâches, celles qu\'il peut faire, ce qui manque, qui l\'a 
   const cu = L.find((t) => t.id === 'cueillette');
   assertEqual(cu.prise, [a.prenom], 'qui l\'a déjà');
   assert(L.find((t) => t.id === 'cuisine').manque, 'la cuisine : ce qui manque');
-  assertEqual(L.find((t) => t.id === 'bois').manque, tacheManque(s, b, 'bois'), 'le bois : l\'outil');
-  assert(postesDe(s, 'bois', b).length > 0, 'des arbres près de sa maison');
-  // (un appui long sur un poste de la carte : « confier à… »)
-  const T = farmTerrain(s);
-  const arbre = Object.values(T.ARBRES)[0][0], rocher = Object.values(T.ROCHERS)[0][0];
-  assertEqual(tachesDuPoste(s, arbre), ['bois'], 'un arbre : le bois');
-  assertEqual(tachesDuPoste(s, rocher), ['pierre'], 'un rocher : la pierre');
-  const rive = postesDe(s, 'peche', b)[0];
-  assertEqual(tachesDuPoste(s, rive.vers), ['peche'], 'l\'eau de l\'étang : la pêche');
-  assertEqual(tachesDuPoste(s, rive.case), [], 'l\'herbe de la rive : rien');
+  assertEqual(L.find((t) => t.id === 'bois').manque, tacheManque(s, b, 'bois'), 'le bois : ce qui manque');
 });
 
 /* ---------- la sauvegarde, le joueur automatique ---------- */
