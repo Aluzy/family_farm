@@ -256,7 +256,7 @@ const CULTURE_MONTE = 0;
       variantes: { mur_pierre: 0, mur_fenetre: 17, fenetre_ronde: 17, fenetre_cintree: 17, fenetre_volets: 17, fenetre_vitrail: 17, pierre_angle: 33, paroi_vitree: 97,
         // (les murs aux matières des immeubles de la ville : scripts/carte/blocs.py MATIERES_VILLE)
         mur_brique_rouge: 161, mur_brique_orange: 177, mur_brique_ocre: 193, mur_brique_bleue: 209, mur_pierre_taille: 225,
-        // (le mur en bois : des planches couchées, scripts/carte/blocs.py mur_bois)
+        // (le mur en bois : des rondins, scripts/carte/blocs.py mur_bois et scripts/carte/mur_rondins.py)
         mur_bois: 371,
         // (les murs de l'enceinte de la Serre, quels qu'ils soient : du verre dans des arêtes de
         // bois, scripts/carte/blocs.py verre_serre ; sa porte : `porteSerre`)
