@@ -24,7 +24,6 @@ import { hache } from './ferme-generee.js';
 
 export const FAUNE = DATA.FAUNE;
 export const ESPECES_FAUNE = Object.keys(FAUNE.ESPECES);
-export const ESPECE_FAUNE = Object.fromEntries(ESPECES_FAUNE.map((n, k) => [n, k]));
 const DEFS = ESPECES_FAUNE.map((n) => FAUNE.ESPECES[n]);
 const EAUX = new Uint8Array(BIOMES.length);
 for (const b of ['mer', 'lac', 'riviere']) EAUX[BIOME[b]] = 1;

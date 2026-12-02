@@ -1137,22 +1137,6 @@ export function calePossible(i, mer, W, H, L) {
 
 /* ---------- 3. une région ---------- */
 
-// Les biomes de la région « rx,ry » (taille × taille tuiles, bornée au monde) : un Uint8Array,
-// rangée par rangée, les eaux des éléments posées sur les champs. (Le sol d'une région,
-// monde-sol.js, lit de même les champs et les eaux posées, case par case.)
-export function biomesDeRegion(champs, elements, cadre, rx, ry, taille) {
-  const W = cadre.LARGEUR, H = cadre.HAUTEUR;
-  const x0 = rx * taille, y0 = ry * taille, l = Math.max(0, Math.min(taille, W - x0)), h = Math.max(0, Math.min(taille, H - y0));
-  const out = new Uint8Array(l * h), v = [0, 0, 0];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < l; x++) {
-      const e = elements.eaux[(y0 + y) * W + x0 + x];
-      out[y * l + x] = e !== AUCUNE_EAU ? e : champs.valeurs(x0 + x, y0 + y, v)[2];
-    }
-  }
-  return out;
-}
-
 /* ---------- le plan entier ---------- */
 
 // fairePlan(graine, cadre) → { LARGEUR, HAUTEUR, BIOMES (les noms, dans l'ordre des codes), FERME,

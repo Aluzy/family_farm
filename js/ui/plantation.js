@@ -30,10 +30,6 @@ const BOUGE = 3;       // le personnage a bougé de tant de cases : les cases se
 let plante = null;     // { sorte } : l'arbre à planter, ou null
 let cache = null;      // { centre, cases } : les cases proposées autour de `centre`
 
-export function sortePlantee() {
-  return plante ? plante.sorte : null;
-}
-
 function fermer() {
   plante = null;
   cache = null;

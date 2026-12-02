@@ -158,12 +158,6 @@ export function setCoucher(value) {
   coucher = value;
   return value;
 }
-// Version 1.13 : case du Verger dont on choisit l'arbre (null : aucun choix ouvert).
-export let vergerCase = null;
-export function setVergerCase(value) {
-  vergerCase = value;
-  return value;
-}
 // Le mode test (Options) : gardé sur l'appareil. Son panneau s'ouvre par le menu latéral
 // (« 🧪 Test ») et se ferme par son ✕ (testOpen).
 const TEST_KEY = 'ferme-mode-test';
@@ -203,4 +197,3 @@ export function setComptoirTabChoisi(value) {
   comptoirTabChoisi = value;
   return value;
 }
-export const BUY_MAX = 99; // plus grande quantité qu'on peut choisir d'acheter en une fois

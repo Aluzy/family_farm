@@ -1,5 +1,5 @@
 import { DATA } from './catalog.js';
-import { fail, NO_COINS, pay } from './devices.js';
+import { fail } from './devices.js';
 import { addItem, countItem, takeItem } from './inventory.js';
 import { etatEcurie } from './blocs.js';
 import { isUnlocked } from './campaign.js';
@@ -169,15 +169,6 @@ export function accueillirCheval(state) {
   return { ok: true };
 }
 
-// L'ancien achat au Marché (gardé pour les tests).
-export function buyCheval(state) {
-  const refus = chevalRefus(state);
-  if (refus) return fail(refus);
-  if (!pay(state, C().PRIX, `Achat : ${C().NOM}`)) return fail(NO_COINS);
-  state.cheval = { monte: false, nourri: true, attache: null };
-  return { ok: true, cost: C().PRIX };
-}
-
 // Ce qu'il manque pour l'attacher (le poteau, la corde) : [objets], vide s'il ne manque rien.
 export function attacheManque(state) {
   return C().ATTACHE.filter((o) => countItem(state, o) < 1);
@@ -222,15 +213,6 @@ export function toggleCheval(state, lieu) {
   return chevalMonte(state) ? descendreCheval(state, lieu) : monterCheval(state, lieu);
 }
 
-// Le joueur est revenu à la ferme : le cheval attaché ailleurs rentre à l'Écurie (le poteau et
-// la corde reviennent dans l'inventaire). Renvoie vrai s'il a changé quelque chose.
-export function rentrerCheval(state) {
-  if (!chevalPossede(state) || !state.cheval.attache) return false;
-  for (const o of C().ATTACHE) addItem(state, o, 1);
-  state.cheval.attache = null;
-  return true;
-}
-
 // La nuit (js/engine/night.js), après l'Étable : il mange sa ration de paille, s'il y en a.
 export function chevalNuit(state) {
   if (!chevalPossede(state)) return;
@@ -238,12 +220,4 @@ export function chevalNuit(state) {
   const mange = countItem(state, item) >= n;
   if (mange) takeItem(state, item, n);
   state.cheval.nourri = mange;
-}
-
-// Ce que les cartes et les fenêtres montrent du cheval.
-export function chevalVue(state) {
-  if (!chevalPossede(state)) return null;
-  const ch = state.cheval;
-  const g = friandiseGalop(state);
-  return { monte: !!ch.monte, nourri: ch.nourri !== false, attache: ch.attache ? { ...ch.attache } : null, vitesse: ch.nourri === false ? C().VITESSE_FAIM : C().VITESSE, sacoche: sacocheCheval(state), galop: g ? g.place : null };
 }

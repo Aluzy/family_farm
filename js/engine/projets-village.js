@@ -267,12 +267,6 @@ export function dessinProjet(state, sortieBloc) {
   return projetFini(state, b.projetVillage) ? b.dessin : `${b.dessin}_chantier`;
 }
 
-// Pour la scène : le chantier en cours ({ sorte, pose, faites, journees, pret }) ou null.
-export function chantierPourLaCarte(state) {
-  const e = projetEnCours(state);
-  return e ? { sorte: e.sorte, pose: e.pose, faites: e.faites, journees: e.journees, pret: e.pret } : null;
-}
-
 // Les projets d'une sauvegarde (la migration v92 → v93).
 export function reparerProjetsVillage(p) {
   const o = objet(p) ? p : {};
