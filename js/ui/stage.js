@@ -32,16 +32,14 @@ import { asleep, heureDeDormir } from '../engine/night.js';
 import { absoluteHours } from '../engine/clock.js';
 import { farmMap, farmTerrain, tileCount, voirRegion } from '../engine/terrain.js';
 import { MONDE } from '../engine/monde.js';
-import { BIOMES } from '../engine/monde-gen.js';
-import { boussoleMontree, butBoussole, choisirBut, etatBoussole, lieuxDeLaCarte, listeDuBut, voirAutour, vuDe } from '../engine/monde-vu.js';
-import { LIEUX_ICONES, carteMondeVu } from './carte-monde.js';
+import { boussoleMontree, voirAutour, vuDe } from '../engine/monde-vu.js';
+import { carteMondeVu } from './carte-monde.js';
 import { tuilesChemins } from '../engine/ferme-generee.js';
-import { poserCheminsMonde, solDuMonde } from './monde-sol.js';
-import { casesPonts, cheminsPourLeSol, poserSolDehors, poserTroncon, vitesseSurCase } from '../engine/dehors.js';
+import { vitesseSurCase } from '../engine/dehors.js';
 import { chargeDe, vehiculePortage, volumeCharge } from '../engine/portage.js';
 import { robotBattery, robotChargePct, robotOn, robotStation, robotTrip } from '../engine/automation.js';
 import { notify } from './toasts.js';
-import { encyclopedieBiome, encyclopedieFaune, openEncyclopedie } from './encyclopedie.js';
+import { encyclopedieFaune, openEncyclopedie } from './encyclopedie.js';
 import { villageoisDepuisCarte, villageoisHorloge, villageoisModele } from './villageois.js';
 import { caseDansLaFerme } from '../engine/frontiere.js';
 import { fractionDuPas, noterBrouillard, noterDehors } from './en-ligne.js';
@@ -63,8 +61,7 @@ import { registerActions } from './actions.js';
 import { axeChipHtml, chopFromStage, fishFromStage, caillouFromStage, gesteFromStage, mineFromStage, mondeFromStage, morceauFromStage, pickChipHtml, rodChipHtml, scytheAroundFromStage, scytheChipHtml, scytheFromStage } from './outils.js';
 import { recolterFromStage, semerFromStage } from './elevage.js';
 import { invitesDepuisCarte, invitesPourLaCarte } from './invitations.js';
-import { planDuBiome } from './plans.js';
-import { casesOuvertesMonde, mondeCueillis, mondePris, noterIci } from '../engine/monde-recolte.js';
+import { mondeCueillis, mondePris, noterIci } from '../engine/monde-recolte.js';
 import { botteFromStage, ramasserFromStage, verserChaineFromStage, verserFromStage, verserGrainFromStage } from './atelier.js';
 import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
@@ -76,7 +73,7 @@ import { chevalMonte, chevalOu, friandiseGalop, vitesseCheval } from '../engine/
 import { galopDepuisCarte } from './galop.js';
 import { countWithSilo } from '../engine/animals.js';
 import { countItem } from '../engine/inventory.js';
-import { caseDepart, ramassables } from '../engine/atelier.js';
+import { ramassables } from '../engine/atelier.js';
 import { papiersVisibles } from '../engine/papiers.js';
 import { blocAt, blocsPoses, blocsDessusPoses, conseilsPieces, couchages, enLot, etatEcurie, etatEtable, etatMoulin, etatPoulailler, fenetresPosees, genrePiece, hauteurPile, hauteursPosees, mesuresMeuble, piecesCloses, rehaussesPosees, sensBloc, serreMurs, serrePlaces, solsPoses, couleursVariante, varianteBloc } from '../engine/blocs.js';
 import { buildChipHtml, meubleModele, niveauBati, niveauRang, deplacable, deplacePossible, pipetteSorte, traceInfo, tracePosable, vueMeuble } from './chantier.js';
@@ -105,7 +102,7 @@ function ileDepart() {
   if (!ile || t === null) return null;
   return { x: (t % ile.n) * 16 + 8, y: Math.floor(t / ile.n) * 16 + 14, marchable: (c) => c >= 0 && c < ile.n * ile.n && marchableIle(ile, c) };
 }
-import { etapeDidacticiel, horsDeLaFerme } from '../engine/didacticiel.js';
+import { horsDeLaFerme } from '../engine/didacticiel.js';
 import { alerteFaim, alerteSortie, coiffeCarte, vitessePied } from '../engine/equipement.js';
 import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
@@ -360,38 +357,8 @@ function allerA(c) {
 }
 
 // Modèle de vue : tout ce que la carte a le droit de savoir. Aucune référence à `state`.
-// Le chantier « l'île à bâtir », fiche I2 : les chemins possédés hors de la ferme, que le sol du monde peint
-// (js/ui/monde-sol.js) : leur clé (leurs segments), leur état, et le tronçon du port converti par le Web Worker,
-// posé dans la partie (js/engine/dehors.js, poserTroncon).
-poserCheminsMonde({
-  cle: () => (state && state.dehors ? state.dehors.chemins : null),
-  etat: () => cheminsPourLeSol(state),
-  troncon: (cases) => { if (poserTroncon(state, cases)) persistState(); },
-});
-
-// Les ponts de planches posés (fiche I2) : leurs cases s'ouvrent à la marche (avec ce qui est pris dans le monde) ;
-// revus à chaque rendu de la carte (stageModel).
-let pontsVus = new Set(), pontsCle = '', ouvertesVues = { base: undefined, cle: '', set: null };
-function majPonts() {
-  const l = casesPonts(state), cle = l.join(',');
-  if (cle !== pontsCle) { pontsCle = cle; pontsVus = new Set(l); }
-}
-function ouvertesAvecPonts() {
-  const base = casesOuvertesMonde(state);
-  if (!pontsVus.size) return base;
-  if (ouvertesVues.base !== base || ouvertesVues.cle !== pontsCle) {
-    const s = new Set(base || []);
-    for (const t of pontsVus) s.add(t);
-    ouvertesVues = { base, cle: pontsCle, set: s };
-  }
-  return ouvertesVues.set;
-}
 
 export function stageModel() {
-  // (fiche I2 : les chemins possédés, au sol du monde s'ils ont changé ; les ponts)
-  majPonts();
-  const solM = solDuMonde(farmTerrain(state));
-  if (solM && solM.majChemins) solM.majChemins();
   const vue = (p) => {
     if (!p.culture) return { id: p.id, culture: null, icone: '', phase: -1, mature: false, arrosee: !!p.arrose };
     const max = maxStage(p);
@@ -982,23 +949,7 @@ function stageRegion(tile) {
 // boussole, une fois atteint, la rend à la ferme. L'un ou l'autre : la partie est sauvegardée.
 function stageIci(tile) {
   noterIci(state, tile);
-  const biome = biomeDeCase(tile);
-  encyclopedieBiome(biome);   // (D-1 : la page de ce paysage, la première fois)
-  let change = voirAutour(state, tile, { biome, nuit: nightActive(state) }) > 0;
-  // (le lot 4 : le premier passage dans un pays, hors de la ferme, y fait trouver un plan, js/ui/plans.js)
-  if (planDuBiome(biome, horsDeLaFerme(state))) change = true;
-  const T = farmTerrain(state), sol = solDuMonde(T);
-  if (butBoussole(state) && sol) {
-    const e = etatBoussole(state, tile % T.LARGEUR + 0.5, Math.floor(tile / T.LARGEUR) + 0.5, sol.lieux(), T.MONDE.cadre.SORTIE, T);
-    if (e && e.arrive) {
-      choisirBut(state, null);
-      notify(`🧭 Te voilà : ${e.nom}. La boussole montre de nouveau la ferme.`, { kind: 'info' });
-      change = true;
-    }
-  }
-  if (change) { persistState(); carteMondeVu(); }
-  // (le didacticiel, fiche 9b : sorti de la ferme, son étape passe)
-  if (etapeDidacticiel(state) === 'sortie' && horsDeLaFerme(state)) refresh();
+  if (voirAutour(state, tile, { nuit: nightActive(state) }) > 0) { persistState(); carteMondeVu(); }
   expedition(tile);
 }
 
@@ -1009,7 +960,7 @@ function stageIci(tile) {
 function stageIciEnLigne(tile) {
   const m = state.monde && typeof state.monde === 'object' ? state.monde : null;
   const vues = m && Array.isArray(m.vues) ? m.vues.slice() : undefined;
-  const vu = voirAutour(state, tile, { biome: biomeDeCase(tile), nuit: nightActive(state) }) > 0;
+  const vu = voirAutour(state, tile, { nuit: nightActive(state) }) > 0;
   if (state.monde) { if (vues === undefined) delete state.monde.vues; else state.monde.vues = vues; }
   // (en ligne, l'horloge est figée : pas de pas du jeu qui redonnerait son modèle à la carte ; on le redonne)
   if (vu) { noterBrouillard(state.monde.vu); carteMondeVu(); refresh(); }
@@ -1035,17 +986,8 @@ function expedition(tile) {
     notify('🎒 Ton énergie baisse et ton sac à provisions est vide : rentre à la ferme pour manger.', { kind: 'alerte', cible: { fenetre: 'famille' } });
   }
   dehorsAvant = dehors;
-  const ch = vitesseSurCase(state, tile), v = vitessePied(state, biomeDeCase(tile)) * ch;
+  const ch = vitesseSurCase(state, tile), v = vitessePied(state, null) * ch;
   if (v !== piedIci || ch !== cheminIci) { piedIci = v; cheminIci = ch; setLastRenderAt(0); refresh(); }
-}
-
-// Le biome de la case (son nom), d'après l'aperçu des biomes du Web Worker (un par bloc de 8 × 8 cases :
-// js/ui/monde-sol.js), ou null tant qu'il n'est pas là.
-function biomeDeCase(tile) {
-  const T = farmTerrain(state), sol = solDuMonde(T), a = sol && sol.apercu();
-  if (!a) return null;
-  const { pas, l, h, biomes } = a.apercu, c = Math.floor((tile % T.LARGEUR) / pas), r = Math.floor(Math.floor(tile / T.LARGEUR) / pas);
-  return c >= 0 && r >= 0 && c < l && r < h ? BIOMES[biomes[r * l + c]] || null : null;
 }
 
 // Le brouillard pour la carte (js/carte/ferme/brouillard.js) : le vu de la partie (une chaîne base64,
@@ -1059,23 +1001,7 @@ function brouillardModele() {
 // La boussole pour la carte (js/carte/ferme/boussole.js) : le lieu choisi sur la carte du monde (s'il est
 // encore vu), la ferme (le bout de sa sortie), le rectangle de la ferme (en px) ; montree : les Options.
 function boussoleModele() {
-  const T = farmTerrain(state);
-  if (T.ILE) return boussoleIle();
-  const sol = T.MONDE ? solDuMonde(T) : null;
-  if (!T.FERME || !sol) return null;
-  const W = T.LARGEUR, px = (c) => ({ x: (c % W) * 16 + 8, y: Math.floor(c / W) * 16 + 8 }), F = T.FERME;
-  const b = butBoussole(state), lieux = sol.lieux();
-  let but = null;
-  if (b && lieux) {
-    const l = listeDuBut(lieuxDeLaCarte(state, lieux, T), b.sorte).find((q) => q.id === b.id);
-    if (l) but = { ...px(l.case), nom: l.nom, icone: LIEUX_ICONES[b.sorte] };
-  }
-  return {
-    montree: boussoleMontree(state), but,
-    ferme: { ...px(T.MONDE.cadre.SORTIE), nom: 'La ferme', icone: LIEUX_ICONES.ferme },
-    surFerme: { x0: F.X * 16, y0: F.Y * 16, x1: (F.X + F.LARGEUR) * 16, y1: (F.Y + F.HAUTEUR) * 16 },
-    etabli: etabliBoussole(T, px),
-  };
+  return farmTerrain(state).ILE ? boussoleIle() : null;
 }
 
 // Sur l'île de 300 × 300 (docs/ile-300.md) : la boussole montre l'abri (js/ui/abri-ile.js : là où l'on dort) dès
@@ -1089,16 +1015,6 @@ function boussoleIle() {
   return { montree: boussoleMontree(state), but: null, ferme: null, surFerme: { x0: 0, y0: 0, x1: n * 16, y1: n * 16 }, etabli };
 }
 
-// Sur la ferme, la boussole montre le foyer (la porte de la maison : foyerPorte, l'abri de départ compris) quand le
-// personnage s'en éloigne. Pas encore de foyer (une partie d'avant l'abri de départ) : l'Atelier posé, sinon la
-// case où il est apparu (caseDepart).
-function etabliBoussole(T, px) {
-  const porte = foyerPorte();
-  if (porte !== null) return { ...px(porte), nom: 'La maison', icone: '🏠' };
-  const at = Object.entries(blocsPoses(state)).find(([, s]) => s === 'atelier');
-  if (at) return { ...px(Number(at[0])), nom: DATA.ATELIER.NOM, icone: DATA.ATELIER.ICONE };
-  return T.ZONES && T.ZONES[1] ? { ...px(caseDepart(T)), nom: 'Le point de départ', icone: '🚩' } : null;
-}
 
 // Une bête du grand monde paraît pour la première fois dans la vue (js/carte/ferme/faune-monde.js) :
 // sa page de l'encyclopédie se découvre (« faune:<espèce> »).
@@ -1172,21 +1088,12 @@ function stageParcelle(id) {
   return `${def.icone} ${def.nom} · arrosée · ${quand}`;
 }
 
-// Le sol du grand monde pour la carte (js/ui/monde-sol.js), et les cases que ce qui y est pris rend
-// à la marche (casesOuvertesMonde, d'après la partie en cours).
+// Le sol de l'île pour la carte (docs/ile-300.md : d'après l'île vivante de la partie), ou null sans île.
 function mondeDeLaCarte() {
-  // (l'île de 300 × 300, docs/ile-300.md : son sol d'après l'île vivante de la partie)
-  if (estPartieIle(state)) {
-    const sol = solDeLIle(ileDeLaPartie(state), state.carte.graine, MONDE.REGION);
-    // (le ponton du port s'ouvre à la marche, sur la mer : js/engine/ile/port-ile.js)
-    if (sol) sol.ouvertes = ouvertesPortIle;
-    return sol;
-  }
-  const sol = solDuMonde(farmTerrain(state));
-  // (fiche I2 : les ponts de planches posés s'ouvrent aussi ; le moteur lit ce sol pour bâtir dehors, dehors.js)
-  if (sol) sol.ouvertes = () => (ouvertesAvecPonts());
-  // (I9b : en ligne, une région que la page n'a pas encore se tire en direct pour rejouer un bloc posé dehors)
-  poserSolDehors(sol, { repli: () => !!enLigne });
+  if (!estPartieIle(state)) return null;
+  const sol = solDeLIle(ileDeLaPartie(state), state.carte.graine, MONDE.REGION);
+  // (le ponton du port s'ouvre à la marche, sur la mer : js/engine/ile/port-ile.js)
+  if (sol) sol.ouvertes = ouvertesPortIle;
   return sol;
 }
 

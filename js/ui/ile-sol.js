@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Le sol de l'île pour la scène (docs/ile-300.md, étape 7b) : le même objet que js/ui/monde-sol.js solDuMonde (la
-   scène de la ferme le reçoit en ctx.monde), ses régions faites d'après l'île vivante de la partie
+   Le sol de l'île pour la scène (docs/ile-300.md, étape 7b) : la scène de la ferme le reçoit en
+   ctx.monde ; ses régions faites d'après l'île vivante de la partie
    (js/engine/ile/scene.js), en direct, une région par tâche (≈ 7 ms chacune). Une région de l'île qui a changé
    (ile.modifiees) refait les régions de la scène qui la touchent : la scène les repeint (quandRegion).
    ========================================================================== */

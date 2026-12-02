@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : s'orienter (fiche 8 : js/engine/monde-vu.js, js/engine/monde-carte.js).
+   Tests du moteur : s'orienter (fiche 8 : js/engine/monde-vu.js).
    - le vu : marcher découvre ce qui est autour (les cellules de 8 × 8 cases qui touchent le cercle
      de vue) ; la forêt et la nuit voient moins loin, la montagne plus loin ; déterministe ;
    - rien de vu d'office, la ferme comprise (fiche 14b : le cercle de vue autour de la case de départ),
@@ -17,7 +17,6 @@
 
 import { caseDepart, createInitialState, DATA, elementsSol, farmTerrain, regionDeCase, regionVue, solDirect } from '../../js/engine/index.js';
 import { boussoleMontree, butBoussole, caseVue, choisirBut, deBase64, DECOUVERTE, directionVers, etatBoussole, grilleVu, lieuxDeLaCarte, montrerBoussole, partVue, rayonVue, toutCacher, toutVoir, versBase64, voirAutour, vuDe, vuInitial } from '../../js/engine/monde-vu.js';
-import { imageDuMonde } from '../../js/engine/monde-carte.js';
 import { assert, assertEqual, sleepOnce, test } from './aide.mjs';
 
 const copie = (x) => JSON.parse(JSON.stringify(x));

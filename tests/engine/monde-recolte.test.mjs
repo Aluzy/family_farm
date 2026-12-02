@@ -50,39 +50,6 @@ function trouve(s, nom, test = () => true) {
   throw new Error('pas de ' + nom);
 }
 
-test('le monde : les identifiants des pièces ne dépendent ni de l\'ordre des régions, ni du Worker', async () => {
-  const M = genererMonde('recolte-1').terrain.MONDE;
-  const a = contexteSol(M.graine, M.cadre, M.ferme, M.taille), b = contexteSol(M.graine, M.cadre, M.ferme, M.taille);
-  const liste = [[1, 1], [2, 1], [1, 2], [8, 6], [9, 6], [8, 7]];
-  const ra = new Map(), rb = new Map();
-  for (const [rx, ry] of liste) ra.set(rx + ',' + ry, objetsDeRegion(solDeRegion(a, rx, ry)).map((o) => o.id));
-  for (const [rx, ry] of liste.slice().reverse()) rb.set(rx + ',' + ry, objetsDeRegion(solDeRegion(b, rx, ry)).map((o) => o.id));
-  let n = 0;
-  for (const [cle, ids] of ra) {
-    assertEqual(ids, rb.get(cle), 'les pièces de ' + cle);
-    assertEqual(new Set(ids).size, ids.length, 'chacune une fois dans ' + cle);
-    for (const id of ids) { const o = lireIdMonde(id); assert(o && o.regle && idObjetMonde(o.nom, o.x, o.y) === id, id); }
-    n += ids.length;
-  }
-  assert(n > 500, `des pièces à prendre (${n})`);
-  // une petite pièce du bord commun de deux régions voisines : le même identifiant dans les deux
-  const g = new Set(ra.get('1,1')), d = ra.get('2,1').filter((id) => g.has(id));
-  assert(d.length > 0 && d.every((id) => Math.abs(lireIdMonde(id).X - 2 * N) <= 2), 'les pièces du bord, les mêmes');
-  // le Web Worker (js/monde-worker.js) : les mêmes pièces, donc les mêmes identifiants
-  const recus = [];
-  globalThis.self = { postMessage: (msg) => recus.push(msg) };
-  try {
-    await import('../../js/monde-worker.js?recolte');
-    self.onmessage({ data: { type: 'init', graine: M.graine, cadre: M.cadre, ferme: M.ferme, taille: M.taille } });
-    self.onmessage({ data: { type: 'region', rx: 8, ry: 6 } });
-    for (let k = 0; k < 400 && !recus.some((r) => r.type === 'region'); k++) await new Promise((ok) => setTimeout(ok, 10));
-    const r = recus.find((x) => x.type === 'region');
-    assertEqual(objetsDeRegion(r.region).map((o) => o.id), ra.get('8,6'), 'le Worker et le calcul direct');
-  } finally {
-    delete globalThis.self;
-  }
-});
-
 test('le monde : chaque sorte qui se prend a sa règle, son butin existe ; le décor reste du décor', () => {
   const noms = new Set([...SORTES, ...SORTES_ROCHES].map((s) => s.nom));
   for (const [nom, r] of Object.entries(RECOLTE.SORTES)) {

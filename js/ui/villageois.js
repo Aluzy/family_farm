@@ -2,7 +2,6 @@ import { bourseFicheHtml, direAvisEtal } from './etal.js';
 import { DATA } from '../engine/catalog.js';
 import { capaciteCharrette, etatCharrette } from '../engine/charrette.js';
 import { escapeHtml } from '../engine/format.js';
-import { farmTerrain } from '../engine/terrain.js';
 import { setupPending } from '../engine/depart.js';
 import { clockHours, hourOfDay, nightActive } from '../engine/clock.js';
 import {
@@ -22,7 +21,6 @@ import { amitieVillageois, donnerPresent, parlerVillageois } from '../engine/vil
 import { demandeHtml } from './demandes.js';
 import { itemsText } from './common.js';
 import { inventoryCounts } from '../engine/inventory.js';
-import { solDuMonde } from './monde-sol.js';
 import { persoHtml } from './famille.js';
 import { plancheAvecChargement } from './apparence.js';
 import { openModal } from './modal.js';
@@ -136,21 +134,11 @@ export function watchVillageois() {
   }
 }
 
-// Les lieux du plan du monde (le port de la fiche I1a, s'il y est), ou null tant qu'ils ne sont pas tirés.
-function lieuxDuMonde() {
-  try {
-    const sol = solDuMonde(farmTerrain(state));
-    return sol && sol.lieux ? sol.lieux() : null;
-  } catch (e) {
-    return null;
-  }
-}
-
 // Le modèle de la carte (js/ui/stage.js) : null sans villageois.
 // Fiche I3b : chacun porte sa journée (journee : les segments de 0 à 24 h, js/engine/villageois-journee.js).
 export function villageoisModele() {
   if (!state || !nombreVillageois(state)) return null;
-  const L = villageoisPourLaCarte(state, lieuxDuMonde());
+  const L = villageoisPourLaCarte(state, null);
   const J = journeesPourLaCarte(state) || {}, Tr = travailPourLaCarte(state) || {};
   for (const v of L || []) { v.journee = J[v.id] || null; v.travail = Tr[v.id] || null; }
   return L;

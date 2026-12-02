@@ -56,15 +56,16 @@ for (const a of [...registered].filter(tracked).sort()) {
   if (!classified.has(a)) errors.push(`« ${a} » n'est pas classée dans worker/src/report.mjs (GAME_ACTIONS ou INTERFACE_ACTIONS) : elle sortirait « non répertoriée » dans le rapport`);
 }
 // (les actions retirées du jeu que le serveur classe encore : à ôter de worker/src/report.mjs à sa prochaine retouche ;
-// la fenêtre du retour sur l'île est partie avec les migrations des parties d'avant)
-const RETIREES = new Set(['retour-ile-ok']);
+// la fenêtre du retour sur l'île est partie avec les migrations des parties d'avant ; le choix d'un lieu sur la carte,
+// avec le grand monde)
+const RETIREES = new Set(['retour-ile-ok', 'carte-monde-lieu', 'carte-monde-but', 'carte-monde-ferme']);
 for (const a of [...classified].sort()) {
   if (registered.has(a)) continue;
   if (RETIREES.has(a)) warnings.push(`worker/src/report.mjs classe encore « ${a} », retirée du jeu`);
   else errors.push(`worker/src/report.mjs classe « ${a} », qui n'existe plus dans le jeu`);
 }
 // Version 1.19 : la nuit, chaque action de jeu est soit bloquée, soit permise (js/ui/actions.js).
-for (const a of Object.keys(GAME_ACTIONS)) {
+for (const a of Object.keys(GAME_ACTIONS).filter((x) => !RETIREES.has(x))) {
   if (!SOMMEIL_BLOQUEES.has(a) && !SOMMEIL_PERMISES.has(a)) errors.push(`« ${a} » (action de jeu) n'est ni dans SOMMEIL_BLOQUEES ni dans SOMMEIL_PERMISES (js/ui/actions.js) : que fait-elle la nuit ?`);
   if (SOMMEIL_BLOQUEES.has(a) && SOMMEIL_PERMISES.has(a)) errors.push(`« ${a} » est à la fois bloquée et permise la nuit`);
 }
