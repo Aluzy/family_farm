@@ -844,8 +844,8 @@ def fenetres_hautes():
     chacune) ; puis chaque modèle (MODELES_FENETRES) dans chaque matière (16 + masque)."""
     global H, BAS, FACE
     garde = H, BAS, FACE
-    ville = {nom: (lambda m, mo=mo, de=de: mur_ville(m, mo, de)) for nom, mo, de in MATIERES_VILLE}
-    fonds = [None] + [ville[k] for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [mur_bois]
+    ville = {nom: mur_haut_ville(nom) for nom, _, _ in MATIERES_VILLE}
+    fonds = [mur_pierre_haut] + [ville[k] for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [mur_bois]
     H += HAUTEUR_EN_PLUS
     BAS, FACE = H - 1, FACE + HAUTEUR_EN_PLUS
     try:
@@ -1100,6 +1100,26 @@ def mur_bois(m):
     return t.im
 
 
+def mur_pierre_haut(m):
+    """Le mur haut en pierre de masque m : la planche dessinée (scripts/carte/murs_dessines.py), sur la silhouette du
+    mur en pierre."""
+    from murs_dessines import monte, tuiles
+    return monte(m, tuiles('pierre'), mur(m), W, H, CHAPE, OUT)
+
+
+def mur_haut_ville(nom):
+    """Le mur haut d'une matière de la ville (MATIERES_VILLE) : les briques de la planche dessinée
+    (scripts/carte/murs_dessines.py), recolorées pour les briques orange, ocre, bleues ; la pierre de taille,
+    mur_ville."""
+    if not nom.startswith('brique_'):
+        motif, dessus = next((mo, de) for n, mo, de in MATIERES_VILLE if n == nom)
+        return lambda m: mur_ville(m, motif, dessus)
+    from murs_dessines import monte, recoloreur, tuiles
+    couleur = {'brique_rouge': 'rouge', 'brique_orange': 'orange', 'brique_ocre': 'ocre', 'brique_bleue': 'bleu'}[nom]
+    teinte = None if couleur == 'rouge' else recoloreur(VB.BRIQUES['rouge'][0], VB.BRIQUES[couleur][0])
+    return lambda m: monte(m, tuiles('brique'), mur(m), W, H, CHAPE, OUT, teinte)
+
+
 def linteau_bois():
     """Le linteau d'une porte dans le mur en bois : les tons clair, moyen et sombre du couronnement des rondins."""
     from mur_rondins import rondins
@@ -1124,22 +1144,21 @@ def murs_hauts():
     BLOCS_CARTE.hauts.matieresPortes."""
     global H, BAS, FACE
     garde = H, BAS, FACE
-    motif, dessus = next((mo, de) for nom, mo, de in MATIERES_VILLE if nom == 'brique_ocre')
-    ocre = lambda m: mur_ville(m, motif, dessus)   # noqa: E731
+    ocre = mur_haut_ville('brique_ocre')
     # (les modèles de portes, chacun dans les murs de BLOCS_CARTE.hauts.matieresPortes : la
     # pierre, les briques rouges, orange, ocre, bleues, la pierre de taille, le bois)
-    ville = {nom: (lambda m, mo=mo, de=de: mur_ville(m, mo, de)) for nom, mo, de in MATIERES_VILLE}
-    fonds_portes = [(None, None)] + [(ville[k], None) for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [(mur_bois, linteau_bois())]
+    ville = {nom: mur_haut_ville(nom) for nom, _, _ in MATIERES_VILLE}
+    fonds_portes = [(mur_pierre_haut, None)] + [(ville[k], None) for k in ('brique_rouge', 'brique_orange', 'brique_ocre', 'brique_bleue', 'pierre_taille')] + [(mur_bois, linteau_bois())]
     H += HAUTEUR_EN_PLUS
     BAS, FACE = H - 1, FACE + HAUTEUR_EN_PLUS
     try:
-        return ([mur(m) for m in range(16)] + [porte_haute()] + [fenetre(m) for m in range(16)] + [pierre_angle(m) for m in range(16)]
-                + [fenetre(m, j) for j in (1, 2, 3) for m in range(16)] + [paroi_vitree(m, j) for j in range(4) for m in range(16)]
-                + [mur_ville(m, motif, dessus) for _, motif, dessus in MATIERES_VILLE for m in range(16)]
+        return ([mur_pierre_haut(m) for m in range(16)] + [porte_haute(mur_pierre_haut)] + [fenetre(m, 0, mur_pierre_haut) for m in range(16)] + [pierre_angle(m) for m in range(16)]
+                + [fenetre(m, j, mur_pierre_haut) for j in (1, 2, 3) for m in range(16)] + [paroi_vitree(m, j) for j in range(4) for m in range(16)]
+                + [ville[nom](m) for nom, _, _ in MATIERES_VILLE for m in range(16)]
                 + [fenetre(m, j, ocre) for j in range(4) for m in range(16)] + [porte_haute(ocre)]
                 + [verre_serre(m, j) for j in range(4) for m in range(16)] + [porte_serre()]
                 + [mur_bois(m) for m in range(16)]
-                + [porte_haute(lambda m, mo=motif, de=dessus: mur_ville(m, mo, de)) for nom, motif, dessus in MATIERES_VILLE if nom != 'brique_ocre']
+                + [porte_haute(ville[nom]) for nom, _, _ in MATIERES_VILLE if nom != 'brique_ocre']
                 + [porte_haute(mur_bois, linteau_bois())]
                 + [porte_haute(fond, linteau, battant) for battant, _ in MODELES_PORTES.values() for fond, linteau in fonds_portes], H)
     finally:
