@@ -390,6 +390,14 @@ export const T1 = farmTerrain({ carte: { graine: '1' } });
 // près du point d'apparition, le comptoir du port sur la rive la plus proche, un villageois (sans maison) s'il n'y en a
 // pas. → la case du comptoir.
 export function fonderVillage(s) {
+  const port = poserPortEssai(s);
+  if (!Array.isArray(s.villageois)) s.villageois = [];
+  if (!s.villageois.length) s.villageois.push({ id: 'vg-essai', prenom: 'Essai', genre: 'f', perso: 1, maison: null, lit: null, bourse: 0, bonheur: 50, faim: 0, arrive: 0, repos: false, accueil: null, sansMaison: null, avis: [], journal: [], traitsConnus: [], indices: {}, gouts: {}, traits: [] });
+  return port;
+}
+
+// La place du village et le port (comme fonderVillage), sans villageois : la case du comptoir.
+export function poserPortEssai(s) {
   const VI = DATA.ILE.VILLAGE, ile = ileDeLaPartieAide(s), n = ile.n, ici = s.monde.ici;
   if (!s.blocs) s.blocs = {};
   if (!Object.values(s.blocs).includes(VI.PLACE)) s.blocs[ici + 4] = VI.PLACE;
@@ -409,7 +417,5 @@ export function fonderVillage(s) {
     s.portIle = { case: mieux, sens: c.sens, cote: c.cote };
     port = mieux;
   }
-  if (!Array.isArray(s.villageois)) s.villageois = [];
-  if (!s.villageois.length) s.villageois.push({ id: 'vg-essai', prenom: 'Essai', genre: 'f', perso: 1, maison: null, lit: null, bourse: 0, bonheur: 50, faim: 0, arrive: 0, repos: false, accueil: null, sansMaison: null, avis: [], journal: [], traitsConnus: [], indices: {}, gouts: {}, traits: [] });
   return Number(port);
 }

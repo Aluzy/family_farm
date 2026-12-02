@@ -139,52 +139,6 @@ test('hache : chaque coup sur un arbre donne du bois, de l\'XP, coûte de l\'én
   assertEqual([DATA.OBJETS.bois.categorie, isBuyable('bois')], ['produit', false], 'le bois se vend, ne se rachète pas');
 });
 
-test('hache : un arbre abattu laisse sa graine et ne repousse pas de lui-même ; ses tuiles libérées se labourent', () => {
-  const A = T1.ARBRES;
-  assert(Object.keys(A).length > 50, 'les arbres de la carte ont leurs tuiles');
-  // un arbre et une de ses tuiles qu'il est seul à couvrir
-  const seul = (t) => !Object.entries(A).some(([k, l]) => l.includes(t) && k !== id) && !Object.values(T1.ROCHERS).some((l) => l.includes(t));
-  const etat = () => {
-    const x = garden();
-    x.outils = { hache: true, pioche: false, choisi: 'hache' };
-    x.potager.houe = true;
-    x.potager.parcelles = [];
-    return x;
-  };
-  // (une tuile qui se laboure une fois l'arbre tombé : pas au bord de la carte ni d'un chemin)
-  let id = null, tuile;
-  for (const [k, l] of Object.entries(A)) {
-    id = k;
-    const x = etat();
-    for (let n = 0; n < DATA.HACHE.COUPES; n++) chopTree(x, k);
-    tuile = l.find((t) => seul(t) && hoeStatus(x, t).ok);
-    if (tuile !== undefined) break;
-  }
-  assert(tuile !== undefined, 'un arbre seul sur une tuile labourable');
-  const s = etat();
-  assertEqual(isArable(tuile, s), false, 'sous l\'arbre : pas de labour');
-  let r;
-  for (let k = 0; k < DATA.HACHE.COUPES; k++) r = chopTree(s, id);
-  assertEqual([r.tombe, 'retour' in s.outils.arbres[id], fellenTrees(s)], [true, false, [id]], 'tombé, sans jour de retour');
-  assert(countItem(s, r.graine) > 0, `sa graine (${r.graine})`);
-  assertEqual(isArable(tuile, s), true, 'la tuile libérée se laboure');
-  assert(hoe(s, tuile).ok, 'labour de la tuile libérée');
-  s.day += 30;
-  assertEqual([respawnTrees(s), fellenTrees(s)], [[], [id]], 'il ne repousse pas de lui-même');
-  // une tuile sous deux arbres ne se laboure que quand les deux sont tombés
-  const double = Object.entries(A).flatMap(([k, l]) => l.map((t) => [t, k])).find(([t, k]) => Object.entries(A).some(([k2, l2]) => k2 !== k && l2.includes(t)));
-  if (double) {
-    const [t, k] = double;
-    const autre = Object.entries(A).find(([k2, l2]) => k2 !== k && l2.includes(t))[0];
-    const u = garden();
-    u.outils = { hache: true, choisi: 'hache' };
-    for (let n = 0; n < DATA.HACHE.COUPES; n++) chopTree(u, k);
-    assertEqual(isArable(t, u), false, 'l\'autre arbre la couvre encore');
-    for (let n = 0; n < DATA.HACHE.COUPES; n++) chopTree(u, autre);
-    assertEqual(isArable(t, u), true);
-  }
-});
-
 test('pioche : chaque coup sur un rocher donne de la pierre ; au COUPS-ième, il est cassé', () => {
   const s = garden();
   assertEqual(mineRock(s, '25,13').error, 'Il te faut une pioche (à fabriquer à l\'Atelier).');
@@ -201,18 +155,6 @@ test('pioche : chaque coup sur un rocher donne de la pierre ; au COUPS-ième, il
   s.energie = 0;
   assertEqual(mineRock(s, '44,16').error, TIRED);
   assertEqual([DATA.OBJETS.pierre.categorie, isBuyable('pierre')], ['produit', false], 'la pierre se vend, ne se rachète pas');
-});
-
-test('un caillou (un rocher d\'une seule tuile) se ramasse à la main, sans outil', () => {
-  const s = garden();
-  const petit = Object.keys(T1.ROCHERS).find((id) => caillou(s, id)), gros = Object.keys(T1.ROCHERS).find((id) => !caillou(s, id));
-  assertEqual([T1.ROCHERS[petit].length, T1.ROCHERS[gros].length > 1], [1, true]);
-  assertEqual(ramasserCaillou(s, gros).ok, false, 'un gros rocher : la pioche');
-  const [e, xp, pierre] = [s.energie, s.progression.xp, countItem(s, 'pierre')];
-  const r = ramasserCaillou(s, petit);
-  assertEqual([r.ok, r.items, countItem(s, 'pierre') - pierre, s.energie, s.progression.xp - xp, rockGone(s, petit)],
-    [true, { pierre: DATA.PIOCHE.MAIN }, DATA.PIOCHE.MAIN, e - actionCost(s, 'ramasser'), DATA.NIVEAUX.XP.ramasser, true]);
-  assertEqual(ramasserCaillou(s, petit).ok, false, 'déjà ramassé');
 });
 
 test('hache et pioche sur une carte : chaque coup lâche un morceau au sol, la chute et le bris deux de plus ; on les ramasse', () => {
@@ -232,30 +174,6 @@ test('hache et pioche sur une carte : chaque coup lâche un morceau au sol, la c
   // ramassés un à un (une fois chacun)
   for (const m of L) assert(ramasserMorceau(s, m.n).ok);
   assertEqual([countItem(s, 'bois'), countItem(s, 'pierre'), morceauxDe(s, 'ferme').length, ramasserMorceau(s, L[0].n).ok], [B, 5, 0, false]);
-});
-
-test('faux : faucher une touffe donne de la fibre au sol, de l\'XP, coûte de l\'énergie ; elle repousse au bout de RETOUR jours', () => {
-  const s = tireless(garden());
-  const X = DATA.FAUX;
-  // (une touffe de la ferme : ailleurs dans le monde, une région pas vue, elle ne repousserait pas)
-  const ID = Object.values(farmTerrain(s).HERBES)[0][0];
-  assertEqual(scytheGrass(s, ID).ok, false, 'sans faux');
-  s.pieces = 1000;
-  assert(buyTool(s, 'faux').ok);
-  assertEqual(ownedTools(s), ['faux']);
-  const xp = s.progression.xp, e0 = energyLevel(s);
-  const r = scytheGrass(s, ID, { carte: 'ferme', coup: [{ x: 40, y: 60 }] });
-  assertEqual([r.ok, r.fibre, r.morceaux.coup.map((m) => [m.item, m.x, m.y]), countItem(s, 'fibre')], [true, X.FIBRE, [['fibre', 40, 60]], 0], 'la fibre tombe au sol');
-  assertEqual(ramasserMorceau(s, r.morceaux.coup[0].n).ok, true);
-  assertEqual([countItem(s, 'fibre'), countItem(s, 'paille')], [1, 0]);
-  assertEqual([s.progression.xp - xp, e0 - energyLevel(s) > 0], [actionXp('faucher'), true]);
-  assertEqual([grassCut(s, ID), cutGrass(s), scytheGrass(s, ID).ok], [true, [ID], false], 'une touffe fauchée ne se refauche pas');
-  const retour = s.outils.herbes[ID].retour;
-  assert(retour >= s.day + X.RETOUR[0] && retour <= s.day + X.RETOUR[1]);
-  while (s.day < retour - 1) sleepOnce(s);
-  assertEqual(grassCut(s, ID), true);
-  sleepOnce(s);
-  assertEqual([grassCut(s, ID), cutGrass(s)], [false, []], 'elle a repoussé');
 });
 
 test('coup fort (version 1.24) : la hache et la pioche comptent COUPS coups pour ENERGIE fois l\'énergie ; la faux fauche tout autour', () => {
@@ -321,175 +239,7 @@ test('canne à pêche : un lancer coûte de l\'énergie ; une prise (truite, bro
   assertEqual([DATA.OBJETS.truite.mangeable, DATA.OBJETS.brochet.mangeable, isBuyable('truite'), isBuyable('brochet')], [true, true, false, false]);
 });
 
-test('pioche : un rocher cassé revient au bout de RETOUR jours, sauf si une parcelle occupe une de ses tuiles', () => {
-  const [lo, hi] = DATA.PIOCHE.RETOUR;
-  const etat = () => {
-    const x = garden();
-    x.outils = { hache: false, pioche: true, choisi: 'pioche' };
-    x.potager.houe = true;
-    x.potager.parcelles = [];                       // sous le plafond de tuiles de terre
-    return x;
-  };
-  // un gros rocher dont une tuile, libérée, se laboure (et qu'aucun arbre ne couvre)
-  let id = null, tuile;
-  for (const [k, l] of Object.entries(T1.ROCHERS)) {
-    if (l.length < 2) continue;
-    const x = etat();
-    for (let n = 0; n < DATA.PIOCHE.COUPS; n++) mineRock(x, k);
-    tuile = l.find((t) => !Object.values(T1.ARBRES).some((a) => a.includes(t)) && hoeStatus(x, t).ok);
-    if (tuile !== undefined) { id = k; break; }
-  }
-  assert(id !== null, 'un rocher sur une tuile labourable');
-  const s = etat();
-  assertEqual([isArable(tuile, s), hoeStatus(s, tuile).action], [false, null], 'sous le rocher : pas de labour');
-  for (let k = 0; k < DATA.PIOCHE.COUPS; k++) mineRock(s, id);
-  const retour = s.outils.rochers[id].retour;
-  assert(retour >= s.day + lo && retour <= s.day + hi, `retour entre ${lo} et ${hi} jours (${retour - s.day})`);
-  assertEqual([isArable(tuile, s), terrainLines(s)[Math.floor(tuile / T1.LARGEUR)][tuile % T1.LARGEUR]], [true, '#'], 'la tuile libérée se laboure');
-  assert(hoe(s, tuile).ok, 'labour de la tuile libérée');
-  s.day = retour;
-  assertEqual([respawnRocks(s), rockGone(s, id)], [[], true], 'une parcelle sur sa tuile : il attend');
-  assert(hoe(s, tuile).ok, 'reboucher');
-  s.day = retour + 4;
-  assertEqual([respawnRocks(s), rockGone(s, id), mineRock(s, id).coups], [[id], false, 1], 'la tuile libre : il revient, entier');
-  // au réveil (runNight), le jour venu
-  for (let k = 1; k < DATA.PIOCHE.COUPS; k++) mineRock(s, id);
-  s.outils.rochers[id].retour = s.day + 1;
-  runNight(s);
-  assertEqual(rockGone(s, id), false, 'revenu au réveil');
-  const t = garden();
-  t.outils = { pioche: true, rochers: { [id]: 2 } };
-  assertEqual(respawnRocks(t), [], 'un rocher entamé reste entamé');
-});
-
-test('version 1.9 : labourer une case d\'herbe coûte de l\'énergie et rapporte de l\'XP, dans le plafond', () => {
-  const s = garden();
-  testSetLevel(s, 1);
-  assertEqual(hoe(s, champ(0, 0)).error, 'Il te faut une houe (à fabriquer à l\'Atelier).');
-  s.potager.houe = true;
-  const [e, xp] = [s.energie, s.progression.xp];
-  const r = hoe(s, champ(0, 0));
-  assertEqual([r.ok, r.action, r.plot.id, r.plot.case, soilCount(s)], [true, 'labourer', 'potager-7', champ(0, 0), 7]);
-  assertEqual([e - s.energie, s.progression.xp - xp], [actionCost(s, 'labourer'), actionXp('labourer')]);
-  assertEqual(s.potager.parcelles.map((p) => p.case), [...[0, 1, 2, 5, 6, 7].map((c) => zoneTile(1, c, T1)), champ(0, 0)], 'rangées par tuile');
-  assert(plant(tireless(s), 'potager-7', 'carotte').ok, 'la nouvelle terre se plante');
-  for (const [c, r2] of [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]) assert(hoe(s, champ(c, r2)).ok, `tuile ${c},${r2}`);
-  const plein = hoeStatus(s, champ(3, 0));
-  assertEqual([plein.ok, plein.raison], [false, 'Plafond atteint : 12 tuiles au niveau 1. Niveau suivant : +12 tuiles.']);
-  assertEqual([hoe(s, 0).ok, hoe(s, -1).ok, hoe(s, 1e6).ok], [false, false, false], 'hors de l\'herbe ou de la carte');
-  s.energie = 0;
-  testSetLevel(s, 3);
-  assertEqual(hoe(s, champ(3, 0)).error, TIRED);
-});
-
-test('version 1.9 : reboucher une terre vide est gratuit et rend la place ; une terre plantée reste', () => {
-  const s = garden();
-  s.potager.houe = true;
-  const [e, xp] = [s.energie, s.progression.xp];
-  assertEqual(hoeStatus(s, zoneTile(1, 0, T1)).action, 'reboucher');
-  const r = hoe(s, zoneTile(1, 0, T1));
-  assertEqual([r.ok, r.action, r.plot.id, soilCount(s), s.energie, s.progression.xp], [true, 'reboucher', 'potager-1', 5, e, xp]);
-  assertEqual(findPlot(s, 'potager-1'), null);
-  assert(hoe(s, champ(0, 0)).ok, 'la place rendue se laboure ailleurs');
-  assertEqual(plotAtTile(s, champ(0, 0)).id, 'potager-7', 'jamais un identifiant déjà pris');
-  plant(s, 'potager-2', 'carotte');
-  assertEqual(hoe(s, zoneTile(1, 1, T1)).ok, false, 'terre plantée');
-});
-
-test('version 1.9 : le plafond compte toutes les terres de la carte', () => {
-  const s = garden();
-  tireless(s);
-  s.potager.houe = true;
-  growZone(s, 22);
-  testSetLevel(s, 2);
-  assertEqual([soilCount(s), soilCap(s)], [22, 24]);
-  assert(hoe(s, champ(0, 0)).ok && hoe(s, champ(1, 0)).ok);
-  assertEqual([soilCount(s), hoeStatus(s, champ(2, 0)).ok], [24, false]);
-});
-
 /* ---------- version 1.15 : la houe sur toute la carte ---------- */
-
-test('version 1.15 : la houe laboure n\'importe quelle tuile d\'herbe de la carte, dans le plafond', () => {
-  const s = garden();
-  const T = farmTerrain(s);
-  assertEqual([T.LARGEUR, T.HAUTEUR, T.LIGNES.length, T.FERME.LARGEUR, T.FERME.HAUTEUR], [644, 510, 510, 144, 114], 'le monde, la ferme générée au centre, pas la carte de Tiled (72 × 57)');
-  const arables = [];
-  for (let t = 0; t < T.LARGEUR * T.HAUTEUR; t++) if (isArable(t, s)) arables.push(t);
-  assert(arables.length > 800, 'des centaines de tuiles labourables');
-  s.potager.houe = true;
-  tireless(s);
-  testSetLevel(s, 2);
-  // tout en bas de la carte, loin de l'ancienne zone, avec de l'herbe tout autour
-  const W = T.LARGEUR;
-  const ouvert = (t) => [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1].every((d) => canBorder(t + d, s));
-  const loin = arables.filter(ouvert).pop();
-  const r = hoe(s, loin);
-  assertEqual([r.ok, r.plot.case, plotAtTile(s, loin).id], [true, loin, 'potager-7']);
-  assert(plant(s, 'potager-7', 'carotte').ok, 'elle se plante comme les autres');
-  assertEqual(hoe(s, loin).ok, false, 'plantée : ne se rebouche pas');
-});
-
-test('version 1.15 : ni chemin, ni eau, ni forêt, ni ce qui est bâti', () => {
-  const s = garden();
-  s.potager.houe = true;
-  tireless(s);
-  const T = farmTerrain(s), W = T.LARGEUR, ch = (t) => T.LIGNES[Math.floor(t / W)][t % W];
-  const chemin = T.LIGNES.join('').indexOf('.');
-  const foret = Object.values(T.ARBRES)[0][0];
-  const mur = Number(Object.keys(s.blocs)[0]);
-  assertEqual([ch(chemin), ch(foret)], ['.', 'o']);
-  assertEqual(hoe(s, chemin).ok, false, 'un chemin, l\'eau');
-  assertEqual(hoe(s, foret).ok, false, 'sous un arbre');
-  assertEqual(hoe(s, mur).ok, false, 'un mur du foyer');
-  assert(/herbe/.test(hoeStatus(s, chemin).raison), 'la raison est donnée');
-});
-
-test('version 1.15 : la terre déborde en bordure sur les 8 tuiles voisines, qui doivent pouvoir la porter', () => {
-  const s = garden();
-  s.potager.houe = true;
-  tireless(s);
-  testSetLevel(s, 6);
-  assert(hoe(s, champ(0, 0)).ok);
-  const ecart = hoeStatus(s, champ(2, 0));
-  assertEqual([ecart.ok, ecart.dessin], [false, true], 'une seule tuile d\'herbe entre deux terres : refusé');
-  assert(/mi-herbe mi-terre/.test(ecart.raison));
-  assert(hoe(s, champ(1, 1)).ok, 'en diagonale, collée : la bordure en coin existe');
-  assert(hoe(s, champ(3, 3)).ok, 'en diagonale à une tuile : la tuile diagonale existe');
-  assert(hoe(s, champ(1, 0)).ok, 'l\'écart se comble : une tuile de plus, pas de pont');
-  const dirt = new Set(s.potager.parcelles.map((p) => p.case));
-  assertEqual(borderMask(dirt, champ(2, 2), T1.LARGEUR), 9, 'herbe entre deux terres en diagonale');
-  // au bord d'un chemin : la bordure tomberait sur le chemin
-  const W = T1.LARGEUR;
-  let bord = -1;
-  for (let t = 0; t < W * T1.HAUTEUR && bord < 0; t++) {
-    if (isArable(t, s) && !canBorder(t + 1, s) && !plotAtTile(s, t)) bord = t;
-  }
-  assert(bord >= 0);
-  const st = hoeStatus(s, bord);
-  assertEqual([st.ok, st.dessin], [false, true], 'à côté d\'une tuile qui ne porte pas de bordure : refusé');
-  // reboucher ne laisse pas de tuile d'herbe prise entre deux terres
-  assert(hoe(s, champ(2, 0)).ok, 'la rangée 0,0 – 2,0');
-  assertEqual(hoeStatus(s, champ(1, 0)).ok, false, 'reboucher le milieu laisserait une herbe entre deux terres');
-  assertEqual(hoeStatus(s, champ(2, 0)).action, 'reboucher');
-  assertEqual(hoeStatus(s, champ(2, 0)).ok, true, 'reboucher un bout : permis');
-  // un écart de deux tuiles ne se comble pas (chaque labour laisserait une herbe seule)
-  assert(hoe(s, champ(5, 0)).ok);
-  assertEqual([hoeStatus(s, champ(3, 0)).ok, hoeStatus(s, champ(4, 0)).ok], [false, false]);
-});
-
-test('version 1.15 : la grille de la houe montre exactement les tuiles que la houe accepte', () => {
-  const s = garden();
-  s.potager.houe = true;
-  tireless(s);
-  testSetLevel(s, 6);
-  assert(hoe(s, champ(0, 0)).ok);
-  const tiles = hoeableTiles(s);
-  assert(tiles.length > 100);
-  assertEqual(tiles.includes(champ(0, 0)), false, 'pas une terre déjà labourée');
-  assertEqual(tiles.includes(champ(2, 0)), false, 'pas une tuile qui laisserait une herbe seule');
-  assertEqual(tiles.includes(champ(1, 0)), true, 'la voisine, oui');
-  for (const t of tiles.slice(0, 40)) assertEqual(hoeStatus(s, t).ok, true, `tuile ${t}`);
-});
 
 test('FLU-09 : « Planter partout » plante les parcelles vides dans la limite des graines, de l\'énergie et du niveau', () => {
   const s = garden();

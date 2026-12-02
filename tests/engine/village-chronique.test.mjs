@@ -136,17 +136,9 @@ test('chaque moment écrit sa ligne une seule fois', () => {
   assertEqual(noterChronique(s, 'inconnu', {}), null, 'un type inconnu : rien');
 });
 
-test('les moments branchés : le port agrandi, une nuit où deux villageois deviennent proches', () => {
+test('les moments branchés : une nuit où deux villageois deviennent proches', () => {
   const { s, V } = ile(4, 2);
-  // (le port : agrandirPort écrit sa ligne)
-  s.port.niveau = 1;
-  const prix = DATA.PORT.NIVEAUX[1].prix;
-  s.port.chantier = Object.fromEntries(Object.entries(prix).filter(([k]) => k !== 'pieces'));
-  s.pieces = prix.pieces + 10;
-  s.awakeMs = awakeMsAtHour(10);
-  const r = agrandirPort(s, null, { sansPresence: true });
-  assert(r.ok, r.error);
-  assertEqual(lignes(s, 'port').map((l) => l.d.niveau), [2]);
+  // (le port agrandi : sur l'île, un projet du village, js/engine/ile/projets.js)
   // (les liens : une paire passe « proche » pendant la nuit)
   const a = V[0], b = V[1];
   s.liens = { ordre: [a.id, b.id], aff: (74).toString(36).padStart(2, '0'), foyers: [], entraide: [] };

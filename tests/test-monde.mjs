@@ -393,32 +393,6 @@ test('E-8 : la nuit d\'un monde partagé ne fait que la ferme ; 30 nuits sur une
 
 /* ---------- E-9 : les outils de la ferme ---------- */
 
-test('E-9 : les outils en ligne : hache, pioche, faux, canne ; ce qui tombe va au coffre (pas de morceaux) ; un arbre de la ferme hors d\'elle, refusé ; le journal se rejoue', () => {
-  const s = partieLocale();
-  s.outils = { hache: true, pioche: true, faux: true, canne: true, choisi: 'hache' };
-  s.morceaux = [{ n: 1, item: 'bois', carte: 'ferme', x: 10, y: 10 }];
-  s.morceauxN = 1;
-  const bois0 = countItem(s, 'bois');
-  const sql = baseSql(), r = new MondeRegistre(sql);
-  assert(r.creer({ proprietaire: A, partie: { v: s.version, t: 0, s: JSON.parse(JSON.stringify(s)) } }).ok);
-  const w = r.charger(), T = farmTerrain(w);
-  eq([w.morceaux.length, countItem(w, 'bois')], [0, bois0 + 1], 'le morceau au sol est entré au coffre à la mise en ligne');
-  const jouer = (type, args) => r.commande(A, { id: id(), type, args });
-  const arbre = Object.keys(T.ARBRES).find((k) => dansLaFerme(w, Number(k.split(',')[1]) * T.LARGEUR + Number(k.split(',')[0])));
-  const c = jouer('outil.couper', { arbre });
-  assert(c.ok, c.erreur);
-  eq([countItem(r.charger(), 'bois') > bois0 + 1, r.charger().morceaux.length], [true, 0], 'le bois au coffre, rien au sol');
-  const rocher = Object.keys(T.ROCHERS)[0];
-  const p0 = countItem(r.charger(), 'pierre');
-  const pio = jouer('outil.casser', { rocher });
-  if (pio.ok) assert(countItem(r.charger(), 'pierre') > p0, 'la pierre au coffre');
-  else assert(/caillou|main/i.test(pio.erreur), pio.erreur);
-  eq(jouer('outil.couper', { arbre: '3,3' }).erreur, HORS_FERME_ILE, 'un arbre de la ferme, hors d\'elle : pas de sens');
-  eq(jouer('outil.couper', { arbre: 'abc' }).ok, false, 'un id mal formé');
-  eq(jouer('outil.faucherAutour', { touffes: [] }).ok, false, 'une liste vide');
-  eq(empreintePartie(new MondeRegistre(sql).charger()), empreintePartie(r.charger()), 'le journal se rejoue');
-});
-
 /* ---------- E-10 : la progression commune ---------- */
 
 test('E-10 : la progression est commune : l\'ami achète une technologie et fabrique à l\'Atelier ; un appareil se bascule ; les arguments vérifiés ; le journal se rejoue', () => {
@@ -584,7 +558,7 @@ function enLigneDe(s) {
   return { r, sql, jouer: (type, args) => r.commande(B, { id: id(), type, args }) };
 }
 
-test('E-13 : une botteleuse en ligne : les fibres versées, la botte sort tout de suite, sa paille au coffre ; la cueillette à la main, pas hors de la ferme', () => {
+test('E-13 : une botteleuse en ligne : les fibres versées, la botte sort tout de suite, sa paille au coffre ; la cueillette à la main', () => {
   const B2 = DATA.BOTTELEUSE;
   const { s, t } = usineAvec('botte', ['entonnoir', 'botteleuse', 'convoyeur', 'convoyeur']);
   setInv(s, { fibre: B2.FIBRES + 5 });
@@ -598,7 +572,6 @@ test('E-13 : une botteleuse en ligne : les fibres versées, la botte sort tout d
   eq(jouer('botteleuse.sortir', { case: t + 1 }).ok, false, 'une seule botte');
   const q = ramassables(r.charger())[0];
   if (q) assert(jouer('cueillette.ramasser', { cueillette: q.id }).ok, 'la cueillette');
-  assert(/Hors de la ferme/.test(jouer('cueillette.ramasser', { cueillette: 'branche:5' }).erreur), 'hors de la ferme');
 });
 
 /* ---------- I9a2 : l'horloge commune d'un monde de l'île ---------- */

@@ -14,7 +14,7 @@ import {
   entreesPeriode, farmSeed, manqueCourt, portDuMonde, runNight, soldeLePlusBas, tableauVillage, testBatir,
   testMaisonVillageois, trierTableau, valeurPort, prixIle,
 } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 // (I4 : le prix de l'île, celui du port et du tableau)
 const P = (o) => prixIle(o);
@@ -22,7 +22,7 @@ const P = (o) => prixIle(o);
 // La partie de test : le port, `n` maisons de villageois et leurs villageois, la boîte pleine.
 function ile(n = 1, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 60 });
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, 'la maison');
   const V = [];
@@ -144,11 +144,11 @@ test('le total du village, trois soldes différents, le rendement, le tri', () =
 test('ce qui manque, en quelques mots : sans outil, en repos, sans tâche', () => {
   const { s, V: [v] } = ile();
   assertEqual(manqueCourt(s, v), 'sans tâche', 'sans tâche');
-  s.outils.hache = false;
-  attribuer(s, v.id, 'bois');
-  assert(/^sans outil : une hache$/.test(manqueCourt(s, v)), `sans outil : « ${manqueCourt(s, v)} »`);
-  s.outils.hache = true;
-  donnerOutil(s, v.id, 'hache');
+  s.outils.faux = false;
+  attribuer(s, v.id, 'fauchage');
+  assert(/^sans outil : une faux$/.test(manqueCourt(s, v)), `sans outil : « ${manqueCourt(s, v)} »`);
+  s.outils.faux = true;
+  donnerOutil(s, v.id, 'faux');
   assertEqual(manqueCourt(s, v), '', 'rien ne manque');
   v.repos = true; v.faim = 20;
   assertEqual(manqueCourt(s, v), 'en repos : pas assez à manger', 'en repos');
@@ -163,8 +163,8 @@ test('ce qui manque, en quelques mots : sans outil, en repos, sans tâche', () =
 
 test('la nuit : le jour de repos est noté (son repas, aucun produit) ; la cuisine note ce qu\'elle a pris', () => {
   const { s, V: [v, w] } = ile(2);
-  donnerOutil(s, v.id, 'hache');
-  attribuer(s, v.id, 'bois');
+  donnerOutil(s, v.id, 'faux');
+  attribuer(s, v.id, 'fauchage');
   assert(testBatir(s, 'cuisine').ok, 'la cuisinière');
   attribuer(s, w.id, 'cuisine');
   addItem(s, 'oeuf', 6); addItem(s, 'huile', 2);
@@ -172,7 +172,7 @@ test('la nuit : le jour de repos est noté (son repas, aucun produit) ; la cuisi
   const Jc = w.journal[w.journal.length - 1];
   assert(Jc.actions >= 1 && Jc.utilise && Jc.utilise.oeuf >= 3, `la cuisine a pris ses œufs : ${JSON.stringify(Jc.utilise)}`);
   const bc = bilanJour(Jc);
-  assert(bc.matieres > 0 && bc.cout === bc.repas + bc.matieres, 'ce qu\'elle a pris compte dans son coût');
+  assert(bc.matieres > 0 && bc.cout === bc.repas + bc.part + bc.matieres, 'ce qu\'elle a pris compte dans son coût (avec son salaire : l\'île)');
   // il a eu faim : il se repose demain, et ce jour-là s'écrit « repos »
   boite(s, {});
   runNight(s);

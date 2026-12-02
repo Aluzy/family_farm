@@ -16,27 +16,15 @@
 import {
   addItem, arriverVillageois, blocsPoses, caseBatissable, casesCouvertes, connaissance, DATA, echangeVillageois, farmTerrain,
   journeeDuVillage, liensDuVillage, liensPourLaCarte, lieuxDuVillage, maisonsMarquees, meteoDuJour, paroleVillageois, piecesCloses,
-  poserBloc, testMaisonVillageois, BUTS_VILLAGEOIS,
+  poserBloc, testMaisonVillageois, BUTS_VILLAGEOIS, testCoinLibre,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 
 // Un coin libre de w × h cases (tout bâtissable, une case de marge) près du milieu de la ferme : sa case haut-gauche.
-function coin(s, w, h) {
-  const T = farmTerrain(s), W = T.LARGEUR, F = T.FERME;
-  const cx = F.X + (F.LARGEUR >> 1), cy = F.Y + (F.HAUTEUR >> 1);
-  for (let d = 0; d < 60; d++) {
-    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
-      const c = cx + dx, r = cy + dy;
-      let ok = true;
-      for (let y = -1; y <= h && ok; y++) for (let x = -1; x <= w && ok; x++) ok = caseBatissable(s, (r + y) * W + c + x);
-      if (ok) return r * W + c;
-    }
-  }
-  return null;
-}
+// (le mode test le trouve et le dégage : les arbres et les rochers de l'île)
+const coin = (s, w, h) => testCoinLibre(s, w, h);
 
 const poser = (s, sorte, t, sens = 0) => {
   addItem(s, DATA.ATELIER.BLOCS[sorte].objet, 1);

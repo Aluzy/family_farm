@@ -18,7 +18,7 @@ import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, 
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { auChaud } from '../../js/engine/villageois-journee.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS, M = AR.COMMERCES.mercerie;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -26,7 +26,7 @@ const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
 // L'île de test : le port, `n` villageois dans leurs maisons, la boîte pleine, les outils du joueur.
 function ile(n = 2, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 400 });
   s.outils = { hache: true, pioche: true, faux: true, canne: true, choisi: 'hache' };
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, 'la maison');
@@ -148,7 +148,7 @@ test('un villageois achète un manteau (il lui manquait) : il le porte, teint ; 
   // (un autre jour, il n'en rachète pas : il l'a)
   assert(!achatsCommercesDuJour(s, s.day + 1).has(w.id) || achatsCommercesDuJour(s, s.day + 1).get(w.id).objet !== 'manteau_chaud', 'une fois');
   // (sous la pluie : son travail dehors reste à son poste ; sans manteau, il s'abrite)
-  assert(donnerOutil(s, w.id, 'hache').ok && attribuer(s, w.id, 'bois').ok, 'au bois');
+  assert(donnerOutil(s, w.id, 'faux').ok && attribuer(s, w.id, 'fauchage').ok, 'au fauchage');
   let jour = s.day + 1;
   for (; jour < s.day + 400; jour++) { const m = meteoDuJour(s, jour); if (m.sorte === 'pluie' && m.debut <= 10 && m.fin >= 15) break; }
   const m = meteoDuJour(s, jour);

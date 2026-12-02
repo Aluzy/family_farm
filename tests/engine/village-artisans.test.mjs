@@ -20,7 +20,7 @@ import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJ
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -28,7 +28,7 @@ const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
 // L'île de test : le port, `n` villageois dans leurs maisons, la boîte pleine, les outils du joueur.
 function ile(n = 2, seed = 1) {
   const s = partie(seed);
-  portDuMonde(farmSeed(s));
+  poserPortEssai(s);
   boite(s, { pain: 200 });
   s.outils = { hache: true, pioche: true, faux: true, canne: true, choisi: 'hache' };
   for (let k = 0; k < n; k++) assert(testMaisonVillageois(s).ok, 'la maison');

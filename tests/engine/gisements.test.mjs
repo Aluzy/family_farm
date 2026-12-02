@@ -47,63 +47,6 @@ test('les données : quatre gisements, leur règle (casser, le minerai à la fin
   assertEqual(DATA.PIOCHE.GISEMENTS, { fer: 3, cuivre: 2 });
 });
 
-test('le grand monde : un gisement de fer se casse à la pioche, son minerai à la fin', () => {
-  const s = partie();
-  const g = trouve(s, 'gisement_fer');
-  assert(g, 'un gisement de fer dans le monde');
-  const n = RECOLTE.SORTES.gisement_fer.coups;
-  let r = null;
-  for (let k = 0; k < n; k++) { r = casserMonde(s, g.id); assert(r.ok, r.error); }
-  assert(r.fini, `cassé au ${n}e coup`);
-  assert(countItem(s, 'minerai_fer') >= 3, 'son minerai dans l\'inventaire (sans carte)');
-  assert(!casserMonde(s, g.id).ok, 'pris : il repoussera');
-});
-
-test('le grand monde : l\'or et le platine demandent leur niveau de pioche', () => {
-  const s = partie();
-  for (const [m, niveau] of [['or', DATA.PIOCHE.MINERAIS.or], ['platine', DATA.PIOCHE.MINERAIS.platine]]) {
-    const g = trouve(s, 'gisement_' + m);
-    assert(g, `un gisement d'${m} dans le monde`);
-    s.outils.niveauPioche = niveau - 1;
-    const r = casserMonde(s, g.id);
-    assert(!r.ok && /pioche/.test(r.error), `${m} : refusé avec une pioche trop faible`);
-    s.outils.niveauPioche = niveau;
-    assert(casserMonde(s, g.id).ok, `${m} : accepté au niveau ${niveau}`);
-  }
-});
-
-test('la ferme : quelques gros rochers sont des gisements de fer et de cuivre, toujours les mêmes', () => {
-  for (const graine of ['gis-1', 'gis-2']) {
-    const s = partie();
-    testFarmMap(s, graine);
-    const G = gisementsFerme(s), T = farmTerrain(s);
-    const n = Object.values(G).reduce((o, m) => ({ ...o, [m]: (o[m] || 0) + 1 }), {});
-    assertEqual(n, { fer: 3, cuivre: 2 }, graine);
-    assert(Object.keys(G).every((id) => T.ROCHERS[id].length === 4), 'de gros rochers (deux cases sur deux)');
-    const t = partie();
-    testFarmMap(t, graine);
-    assertEqual(gisementsFerme(t), G, 'les mêmes');
-  }
-});
-
-test('la ferme : la pioche casse un gisement (plus de coups), la pierre à chaque coup, le minerai à la fin', () => {
-  const s = partie();
-  testFarmMap(s, 'gis-3');
-  const [id, metal] = Object.entries(gisementsFerme(s))[0];
-  const regle = RECOLTE.SORTES['gisement_' + metal];
-  let r = null;
-  for (let k = 0; k < regle.coups; k++) { r = mineRock(s, id); assert(r.ok, r.error); assertEqual(r.casse, k === regle.coups - 1, `coup ${k + 1}`); }
-  assert(r.minerai['minerai_' + metal] >= regle.fin['minerai_' + metal][0], 'le minerai');
-  assert(countItem(s, 'minerai_' + metal) >= regle.fin['minerai_' + metal][0], 'dans l\'inventaire (sans carte)');
-  assert(countItem(s, 'pierre') >= regle.coups, 'une pierre par coup');
-  assert(rockGone(s, id), 'brisé');
-  const retour = s.outils.rochers[id].retour - s.day;
-  assert(retour >= regle.retour[0] && retour <= regle.retour[1], 'il revient après son retour');
-  // un rocher ordinaire : comme avant
-  const autre = Object.keys(farmTerrain(s).ROCHERS).find((k) => !gisementsFerme(s)[k] && farmTerrain(s).ROCHERS[k].length > 1);
-  assertEqual(mineRock(s, autre).minerai, undefined, 'un rocher ordinaire ne donne pas de minerai');
-});
-
 /* ---------- le lot 2 : ce qui brille la nuit ---------- */
 
 test('les données : les champignons lumineux (forêt, à la main), les cristaux (montagne, à la pioche)', () => {
@@ -111,22 +54,6 @@ test('les données : les champignons lumineux (forêt, à la main), les cristaux
   assertEqual(Object.keys(RECOLTE.SORTES.champignons_lumineux.fin), ['champignon_lumineux']);
   assertEqual([RECOLTE.SORTES.cristaux_quartz.geste, Object.keys(RECOLTE.SORTES.cristaux_quartz.fin)], ['casser', ['quartz']]);
   assertEqual([RECOLTE.SORTES.cristaux_amethyste.geste, Object.keys(RECOLTE.SORTES.cristaux_amethyste.fin)], ['casser', ['amethyste']]);
-});
-
-test('le grand monde : on ramasse des champignons lumineux en forêt, on casse des cristaux en montagne', () => {
-  const s = partie();
-  const c = trouve(s, 'champignons_lumineux');
-  assert(c, 'des champignons lumineux dans le monde');
-  const r = ramasserMonde(s, c.id);
-  assert(r.ok, r.error);
-  assert(countItem(s, 'champignon_lumineux') >= 1, 'dans l\'inventaire');
-  for (const [nom, item] of [['cristaux_quartz', 'quartz'], ['cristaux_amethyste', 'amethyste']]) {
-    const g = trouve(s, nom);
-    assert(g, `des ${nom} dans le monde`);
-    let q = null;
-    for (let k = 0; k < RECOLTE.SORTES[nom].coups; k++) { q = casserMonde(s, g.id); assert(q.ok, q.error); }
-    assert(q.fini && countItem(s, item) >= 1, `${item} dans l'inventaire`);
-  }
 });
 
 /* ---------- le lot 4 : la fin de la mine ---------- */

@@ -9,6 +9,9 @@ import { blocAt, blocsPoses, casesBaties, caseLibreFoyer, couchages, herbesSur, 
 import { poserEtage, poserSolEtage } from './etage.js';
 import { makePlot, allPlots, maxStage, seedItem, serreCap, zoneTile } from './crops.js';
 import { farmTerrain } from './terrain.js';
+import { ileDeLaPartie } from './ile/jeu.js';
+import { retirerObjet } from './ile/vie.js';
+import { catalogue } from './ile/catalogue.js';
 import { coopCapacity, freeCowPlaces, freeSheepPlaces, makeCow, makeSheep, storeWheat } from './animals.js';
 import { arbreProche, openVerger } from './orchard.js';
 import { foretProche } from './outils.js';
@@ -353,6 +356,31 @@ export function testBuildAtelier(state) {
 // Un coin d'herbe libre de w × h cases (coin haut-gauche), une case de marge autour, le plus
 // près possible de la Zone de culture, ou null ; `filtre(tile)` : une condition de plus sur le coin.
 function coinLibre(state, w, h, filtre = null) {
+  const z = coinLibreSur(state, w, h, filtre, false);
+  if (z || !farmTerrain(state).ILE) return z;
+  // (l'île : ses arbres et ses rochers couvrent l'herbe ; le coin le plus proche malgré eux, puis dégagé)
+  const d = coinLibreSur(state, w, h, filtre, true);
+  if (d) degagerCoin(state, d, w, h);
+  return d;
+}
+
+// Un coin libre de w × h cases (une case de marge) près des cultures, dégagé sur l'île : sa case haut-gauche, ou null.
+export function testCoinLibre(state, w, h) {
+  const z = coinLibre(state, w, h);
+  return z ? z.r * z.W + z.c : null;
+}
+
+// Retire les arbres, les rochers et les plantes de l'île autour d'un coin (sa marge comprise).
+function degagerCoin(state, z, w, h) {
+  const ile = ileDeLaPartie(state), n = ile.n, cat = catalogue();
+  for (let r = z.r - 4; r < z.r + h + 4; r++) for (let c = z.c - 4; c < z.c + w + 4; c++) {
+    if (r < 0 || c < 0 || r >= n || c >= n) continue;
+    const i = r * n + c;
+    if (ile.objet[i]) retirerObjet(ile, i, cat);
+  }
+}
+
+function coinLibreSur(state, w, h, filtre, sousLesObjets) {
   const T = farmTerrain(state), W = T.LARGEUR;
   // (sur la ferme seulement : la prairie du monde autour n'a rien où bâtir, monde.js)
   const F = T.FERME || { X: 0, Y: 0, LARGEUR: W, HAUTEUR: T.HAUTEUR }, X0 = F.X, Y0 = F.Y, L = F.LARGEUR, H = F.HAUTEUR;
@@ -362,7 +390,7 @@ function coinLibre(state, w, h, filtre = null) {
   for (let r = 0; r < H; r++) {
     for (let c = 0; c < L; c++) {
       const t = (r + Y0) * W + c + X0, ch = T.LIGNES[r + Y0][c + X0];
-      const occupe = (ch === '#' || ch === '+') && !pris.has(t) && !terres.has(t) && !herbesSur(state, t).length ? 0 : 1;
+      const occupe = (ch === '#' || ch === '+' || (sousLesObjets && ch === 'o')) && !pris.has(t) && !terres.has(t) && !herbesSur(state, t).length ? 0 : 1;
       somme[(r + 1) * (L + 1) + c + 1] = occupe + somme[r * (L + 1) + c + 1] + somme[(r + 1) * (L + 1) + c] - somme[r * (L + 1) + c];
     }
   }

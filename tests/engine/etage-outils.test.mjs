@@ -11,7 +11,7 @@ import {
 } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, test } from './aide.mjs';
 
-const B = DATA.ATELIER.BLOCS, W = 644;
+const B = DATA.ATELIER.BLOCS, W = 300;
 
 // La ferme d'essai : l'étage de la première maison vidé ; deux places libres pour un lit (1 × 2).
 function etage() {

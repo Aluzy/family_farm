@@ -48,10 +48,10 @@ test('caches : les pièces du niveau 1 suivent les hauteurs des murs (un mur reh
   const avant = piecesNiveau(s, 1).length;
   assert(piecesNiveau(s, 1) === piecesNiveau(s, 1), 'gardées');
   // tout le pourtour du foyer rehaussé d'un bloc : il monte au niveau 1
-  const piece = piecesCloses(s).find((p) => p.cases.includes(b.coin + 644 + 1));
+  const piece = piecesCloses(s).find((p) => p.cases.includes(b.coin + 300 + 1));
   assert(piece, 'le foyer est une pièce close');
   const B = blocsPoses(s), bord = new Set();
-  for (const t of piece.cases) for (const d of [-645, -644, -643, -1, 1, 643, 644, 645]) if (DATA.ATELIER.BLOCS[B[t + d]] && DATA.ATELIER.BLOCS[B[t + d]].ferme) bord.add(t + d);
+  for (const t of piece.cases) for (const d of [-301, -300, -299, -1, 1, 299, 300, 301]) if (DATA.ATELIER.BLOCS[B[t + d]] && DATA.ATELIER.BLOCS[B[t + d]].ferme) bord.add(t + d);
   // (la porte aussi : un mur plein posé au-dessus ; la dernière, pour voir qu'avant elle le foyer ne monte pas)
   const porte = [...bord].find((t) => B[t] === 'porte');
   assert(porte !== undefined, 'le foyer a une porte');
@@ -93,7 +93,7 @@ test('caches : dans un lot, poseStatus répond comme hors du lot (2 000 cases, u
   const B = DATA.ATELIER.BLOCS;
   for (const k of ['mur_pierre', 'meuble_chaise', 'plancher']) addItem(s, B[k].objet, 3);
   const coin = Math.min(...Object.keys(etageBlocs(s)).map(Number)), cases = [];
-  for (let dy = -20; dy < 20; dy++) for (let dx = -25; dx < 25; dx++) cases.push(coin + dy * 644 + dx);
+  for (let dy = -20; dy < 20; dy++) for (let dx = -25; dx < 25; dx++) cases.push(coin + dy * 300 + dx);
   for (const sorte of ['mur_pierre', 'meuble_chaise', 'plancher']) {
     const hors = cases.map((t) => JSON.stringify(poseStatus(s, sorte, t)));
     const dans = enLot(s, () => cases.map((t) => JSON.stringify(poseStatus(s, sorte, t))));

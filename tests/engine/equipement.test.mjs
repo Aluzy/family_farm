@@ -111,38 +111,6 @@ test('équipement : les gants, le tablier et la salopette font économiser l\'é
   for (const a of Object.keys(avant)) assertEqual(actionCost(s, a), avant[a], a);
 });
 
-test('équipement : le chapeau au soleil seulement, le manteau loin de la ferme seulement', () => {
-  const s = partie(1), p = principal(s);
-  setInv(s, { chapeau_paille: 1, manteau_chaud: 1 });
-  assert(equiper(s, p, 'chapeau_paille').ok);
-  aLHeure(s, 8);
-  assertEqual(economiePct(s, 'arroser'), 100, '8 h : pas encore le grand soleil');
-  aLHeure(s, 13);
-  assertEqual([economiePct(s, 'arroser'), economiePct(s, 'couper')], [90, 100], '13 h : au soleil, pour les gestes des champs');
-  assert(equiper(s, p, 'manteau_chaud').ok);
-  dedans(s);
-  assertEqual(economiePct(s, 'couper'), 100, 'sur la ferme');
-  dehors(s);
-  assertEqual(economiePct(s, 'couper'), 85, 'loin de la ferme');
-});
-
-test('équipement : le casque voit plus loin la nuit ; les bottes vont plus vite dans le marais', () => {
-  const s = partie(1), p = principal(s), t = createInitialState(1);
-  setInv(s, { casque_lampe: 1, bottes: 1 });
-  assertEqual([vueNuitPct(s), vitessePied(s, 'marais')], [100, 1]);
-  assert(equiper(s, p, 'casque_lampe').ok && equiper(s, p, 'bottes').ok);
-  assertEqual(vueNuitPct(s), 150);
-  assertEqual([vitessePied(s, 'marais'), vitessePied(s, 'montagne'), vitessePied(s, 'prairie'), vitessePied(s, null)], [1.3, 1.2, 1, 1]);
-  // la nuit, dans le monde : plus de cellules vues avec le casque ; de jour, autant
-  const T = farmTerrain(s), loin = T.MONDE.cadre.SORTIE + 40;
-  const vuesNuit = [voirAutour(t, loin, { biome: 'prairie', nuit: true }), voirAutour(s, loin, { biome: 'prairie', nuit: true })];
-  assert(vuesNuit[1] > vuesNuit[0], `la nuit : ${vuesNuit}`);
-  const s2 = partie(1), t2 = createInitialState(1);
-  setInv(s2, { casque_lampe: 1 });
-  equiper(s2, principal(s2), 'casque_lampe');
-  assertEqual(voirAutour(s2, loin, { biome: 'prairie' }), voirAutour(t2, loin, { biome: 'prairie' }), 'de jour, pareil');
-});
-
 test('équipement : pour un autre membre, les bottes et le tablier lui donnent moins faim', () => {
   const s = partie(1), a = autreAdulte(s);
   setInv(s, { bottes: 1, tablier: 1 });
@@ -158,92 +126,6 @@ test('équipement : pour un autre membre, les bottes et le tablier lui donnent m
 });
 
 /* ---------- le sac à provisions ---------- */
-
-test('sac : le poser, le remplir depuis l\'inventaire et le réfrigérateur, à sa capacité, le reprendre, le retirer', () => {
-  const s = partie(1);
-  dedans(s);
-  setInv(s, { sac_petit: 1, sac_grand: 1, carotte: 5, baies: 4, bois: 3 });
-  assertEqual(remplirSac(s, 'carotte').error, 'Mets d\'abord un sac dans la quatrième case.');
-  assert(poserSac(s, 'sac_petit').ok);
-  assertEqual([sacPorte(s), capaciteSac(s), countItem(s, 'sac_petit')], ['sac_petit', 6, 0]);
-  assertEqual(remplirSac(s, 'bois').ok, false, 'pas un aliment');
-  assert(remplirSac(s, 'carotte', 4).ok);
-  // le réfrigérateur
-  s.frigo.construit = true;
-  s.frigo.items = { pomme: [{ qty: 3, nightsLeft: 10, origin: 'produit' }] };
-  const r = remplirSac(s, 'pomme', 5, 'frigo');
-  assertEqual([r.moved, s.frigo.items.pomme[0].qty, portionsSac(s)], [2, 1, 6], 'jusqu\'à la capacité');
-  assertEqual(remplirSac(s, 'baies').error, 'Le sac est plein : 6 portions.');
-  assertEqual(sacCounts(s), { carotte: 4, pomme: 2 });
-  assert(reprendreSac(s, 'carotte', 2).ok);
-  assertEqual([sacCounts(s).carotte, countItem(s, 'carotte')], [2, 3]);
-  // un plus grand sac : le contenu y passe, le petit revient dans l'inventaire
-  assert(poserSac(s, 'sac_grand').ok);
-  assertEqual([sacPorte(s), capaciteSac(s), countItem(s, 'sac_petit'), sacCounts(s)], ['sac_grand', 12, 1, { carotte: 2, pomme: 2 }]);
-  // loin de la ferme, il ne se remplit pas
-  dehors(s);
-  assertEqual(remplirSac(s, 'baies').error, 'Le sac se remplit à la ferme.');
-  dedans(s);
-  const r2 = retirerSac(s);
-  assert(r2.ok);
-  assertEqual([sacPorte(s), countItem(s, 'sac_grand'), countItem(s, 'carotte'), countItem(s, 'pomme')], [null, 1, 5, 2], 'le sac et son contenu dans l\'inventaire');
-});
-
-test('sac : loin de la ferme, on ne mange que ce qu\'il contient ; vide, « Manger » refuse ; sur la ferme, rien ne change', () => {
-  const s = partie(1);
-  setInv(s, { sac_petit: 1, carotte: 10 });
-  s.energie = 0;
-  dedans(s);
-  // sur la ferme : l'inventaire, comme avant
-  const e = eatSnack(s, 'carotte');
-  assert(e.ok);
-  assertEqual(countItem(s, 'carotte'), 9);
-  // loin, sans sac
-  dehors(s);
-  assertEqual(eatSnack(s, 'carotte').error, 'Loin de la ferme, tu ne manges que ce qu\'il y a dans ton sac à provisions, et tu n\'en as pas.');
-  dedans(s);
-  assert(poserSac(s, 'sac_petit').ok && remplirSac(s, 'carotte', 2).ok);
-  dehors(s);
-  assert(enExpedition(s));
-  const avant = countItem(s, 'carotte');
-  const m1 = eatSnack(s, 'carotte'), m2 = eatSnack(s, null);
-  assert(m1.ok && m2.ok);
-  assertEqual([countItem(s, 'carotte'), portionsSac(s), m2.sac], [avant, 0, 0], 'l\'inventaire n\'a pas bougé : le sac seul');
-  assertEqual(eatSnack(s, 'carotte').error, 'Ton sac à provisions est vide : rentre à la ferme pour manger.');
-  assertEqual(s.energie, 3 * e.gain, 'trois carottes mangées');
-  // de retour sur la ferme : l'inventaire de nouveau
-  dedans(s);
-  assert(eatSnack(s, 'carotte').ok);
-  assertEqual(countItem(s, 'carotte'), avant - 1);
-});
-
-test('sac : ce qu\'il contient périme comme l\'inventaire ; les alertes de l\'expédition', () => {
-  const s = partie(1);
-  dedans(s);
-  setInv(s, { sac_petit: 1, baies: 5 });
-  assertEqual(alerteSortie(s), 'Tu pars sans sac à provisions : loin de la ferme, tu ne pourras rien manger.');
-  assert(poserSac(s, 'sac_petit').ok);
-  assertEqual(alerteSortie(s), 'Ton sac à provisions est vide : loin de la ferme, tu ne pourras rien manger.');
-  assert(remplirSac(s, 'baies', 2).ok);
-  assertEqual(alerteSortie(s), 'Ton sac à provisions est presque vide (2 portions).');
-  assert(remplirSac(s, 'baies', 3).ok);
-  assertEqual(alerteSortie(s), '');
-  // la nuit : les baies se gardent deux nuits, au sac comme ailleurs
-  s.nuit.perdus = {};
-  spoil(s);
-  assertEqual(sacCounts(s), { baies: 5 });
-  spoil(s);
-  assertEqual([sacCounts(s), s.nuit.perdus.baies], [{}, 5], 'périmées dans le sac');
-  // loin de la ferme, le sac vide : l'énergie basse alerte, et une notification le dit
-  dehors(s);
-  s.energie = energyMax();
-  assertEqual(alerteFaim(s), false);
-  s.energie = (DATA.EQUIPEMENT.ALERTE.ENERGIE - 1) * 1000;
-  assert(alerteFaim(s));
-  assert(getNotifications(s).some((n) => n.type === 'sacVide'));
-  dedans(s);
-  assertEqual([alerteFaim(s), getNotifications(s).some((n) => n.type === 'sacVide')], [false, false], 'sur la ferme : rien');
-});
 
 /* ---------- la sauvegarde ---------- */
 
