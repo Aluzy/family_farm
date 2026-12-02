@@ -15,15 +15,8 @@
    Lancer seul : node --test tests/engine/monde-vu.test.mjs (ou node tests/run-tests.mjs monde-vu).
    ========================================================================== */
 
-import { readFileSync } from 'node:fs';
-import {
-  caseDepart, createInitialState, createNewGame, DATA, elementsSol, farmTerrain, migrate, regionDeCase, regionsFerme,
-  regionVue, solDirect, STATE_VERSION,
-} from '../../js/engine/index.js';
-import {
-  boussoleMontree, butBoussole, caseVue, cellulesAutour, cellulesFerme, choisirBut, deBase64, DECOUVERTE, directionVers, etatBoussole, grilleVu,
-  lieuxDeLaCarte, montrerBoussole, montrerLieu, partVue, rayonVue, toutCacher, toutVoir, versBase64, voirAutour, vuDe, vuDesRegions, vuInitial,
-} from '../../js/engine/monde-vu.js';
+import { caseDepart, createInitialState, DATA, elementsSol, farmTerrain, regionDeCase, regionVue, solDirect } from '../../js/engine/index.js';
+import { boussoleMontree, butBoussole, caseVue, choisirBut, deBase64, DECOUVERTE, directionVers, etatBoussole, grilleVu, lieuxDeLaCarte, montrerBoussole, partVue, rayonVue, toutCacher, toutVoir, versBase64, voirAutour, vuDe, vuInitial } from '../../js/engine/monde-vu.js';
 import { imageDuMonde } from '../../js/engine/monde-carte.js';
 import { assert, assertEqual, sleepOnce, test } from './aide.mjs';
 
@@ -100,47 +93,6 @@ test('la sauvegarde : un bit par cellule, en base64, la même taille quel que so
   assertEqual([s.monde.but, s.monde.boussole], [null, true]);
 });
 
-test('migration v57 → v58 : les régions déjà vues deviennent vues en entier (celles de la ferme si l\'on est allé au-delà), la ferme d\'office', () => {
-  const s = partie(5), T = farmTerrain(s), W = T.LARGEUR, F = T.FERME;
-  const vieille = copie({ ...s, version: 57 });
-  delete vieille.monde.vu; delete vieille.monde.but; delete vieille.monde.boussole;
-  vieille.monde.vues = [...vieille.monde.vues, '7,3', '0,0'];
-  const m = migrate({ v: 57, t: 0, s: vieille });
-  assertEqual([m.version, m.monde.but, m.monde.boussole], [STATE_VERSION, null, true]);
-  // chaque case des régions vues, vue ; la ferme aussi ; ailleurs, non
-  for (const [rx, ry] of [[7, 3], [0, 0], [3, 3], [6, 4]]) for (const [dx, dy] of [[0, 0], [63, 63], [20, 41]]) assert(caseVue(m, caseEn(m, rx * 64 + dx, ry * 64 + dy)), `${rx},${ry} +${dx},${dy}`);
-  assert(caseVue(m, caseEn(m, F.X + 3, F.Y + 3)), 'la ferme');
-  for (const [c, r] of [[600, 480], [70, 300], [520, 30]]) assert(!caseVue(m, r * W + c), `(${c}, ${r}) pas vue`);
-  assertEqual(m.monde.vu, vuDesRegions(T, vieille.monde.vues));
-  // une partie qui n'a vu que les régions de sa ferme (vues d'office, pas parcourues) : sa ferme et sa
-  // prairie (elle les avait vues : pas de nouveau brouillard dessus, fiche 14b), rien d'autre
-  const casaniere = copie(vieille);
-  casaniere.monde.vues = casaniere.monde.vues.filter((k) => k !== '7,3' && k !== '0,0');
-  const mc = migrate({ v: 57, t: 0, s: casaniere });
-  assertEqual(nbVues(mc), cellulesFerme(T).length);
-  assert(cellulesFerme(T).every((i) => (vuDe(mc).bits[i >> 3] >> (i & 7)) & 1), 'sa ferme et sa prairie, vues');
-  // le reste de la partie ne bouge pas
-  assertEqual([m.monde.vues, m.monde.pris, m.monde.hameaux, m.pieces, m.inventaire], [vieille.monde.vues, vieille.monde.pris, vieille.monde.hameaux, s.pieces, s.inventaire]);
-});
-
-// Fiche 14b : le brouillard que la scène reçoit (modèle.brouillard : la chaîne du vu, lue comme la scène la lit,
-// js/carte/ferme/brouillard.js : un bit par cellule, la cellule cx, cy au bit cy × L + cx ; plus rien de vu
-// d'office). Une nouvelle partie : la ferme sous le brouillard, sauf autour du personnage ; elle se découvre en
-// marchant. Une ancienne partie (chaque témoin migré ; une partie de la fiche 8 à 14, dont le vu portait
-// la ferme et sa prairie) : sa ferme reste découverte, et le reste en marchant ; un vu perdu (pas une
-// chaîne) se refait depuis les régions, ferme comprise (reparerPartie).
-const fermeVue = (s) => {
-  const T = farmTerrain(s), F = T.FERME, M = DECOUVERTE.MARGE_FERME, v = vuDe(s), o = deBase64(v.vu, Math.ceil((v.L * v.H) / 8));
-  let vues = 0, n = 0;
-  for (let r = F.Y - M; r < F.Y + F.HAUTEUR + M; r += 3) {
-    for (let c = F.X - M; c < F.X + F.LARGEUR + M; c += 3) {
-      const i = Math.floor(r / v.C) * v.L + Math.floor(c / v.C);
-      n++;
-      vues += (o[i >> 3] >> (i & 7)) & 1;
-    }
-  }
-  return vues / n;
-};
 /* ---------- la carte du monde ---------- */
 
 const MONDE_ESSAI = (() => {

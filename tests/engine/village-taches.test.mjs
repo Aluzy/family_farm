@@ -12,13 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import {
-  actionsDues, addItem, arriverVillageois, capaciteCharrette, attribuer, avancerTaches, botVillageois, clockHours,
-  countItem, createNewGame, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain, fishLeft, harvestAll,
-  isMature, journeeDuVillage, listeTaches, migrate, maxStage, paroleVillageois, portDuMonde, postesDe, quiFaitQuoi,
-  reprendreOutil, runNight, STATE_VERSION, tacheAttente, tacheDef, tacheManque, tachesDuPoste, tachesNuit,
-  tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, treeGone, villageoisDe, waterPlot,
-} from '../../js/engine/index.js';
+import { actionsDues, addItem, arriverVillageois, capaciteCharrette, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain, fishLeft, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, portDuMonde, postesDe, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesDuPoste, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, treeGone, villageoisDe, waterPlot } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -317,23 +311,6 @@ test('la fiche : les tâches, celles qu\'il peut faire, ce qui manque, qui l\'a 
 });
 
 /* ---------- la sauvegarde, le joueur automatique ---------- */
-
-test('la sauvegarde : v88 → v89 ; la tâche et l\'outil gardés, une valeur abîmée remise à vide', () => {
-  assert(STATE_VERSION >= 89, 'le format 89 ou plus');
-  const { s, V: [v] } = ile();
-  donnerOutil(s, v.id, 'hache'); attribuer(s, v.id, 'bois');
-  journee(s);
-  const m = migrate(copie(s));
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual([m.villageois[0].tache, m.villageois[0].outil], ['bois', 'hache'], 'gardés');
-  assertEqual(m.villageois[0].travail.actions, v.travail.actions, 'sa journée de travail');
-  const vieille = { ...copie(s), version: 88, villageois: [{ ...copie(v), tache: 'danser', outil: 'marteau', vendre: 'tout', semis: [], travail: 'oui' }] };
-  delete vieille.villageois[0].vendre;
-  const r = migrate(vieille).villageois[0];
-  assertEqual([r.tache, r.outil, r.vendre, r.semis, r.travail], [null, null, [], {}, null], 'remis à vide');
-  const sans = migrate({ ...copie(createNewGame(3)), version: 88 });
-  assert(!('villageois' in sans), 'sans villageois : rien');
-});
 
 test('le joueur automatique loge un villageois, lui confie une tâche et son outil', () => {
   const { s } = ile(0);

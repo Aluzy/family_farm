@@ -13,15 +13,7 @@
    Lancer seul : node tests/run-tests.mjs village-production
    ========================================================================== */
 
-import {
-  acheterPalier, accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour,
-  buildAtelier, calculProduction, catalogueImport, chargerPortage, choisirVehicule, commanderImport, comptoirDuPort,
-  contratsDuPort, countItem, craftStatus, DATA, debloque, etatChaine, executerCommande, farmSeed, farmTerrain,
-  listeVocations, livrerContrat, machinesDeLaFerme, migrate, palierVocation, paiementContrat, porteeNavette,
-  portDuMonde, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, robotTrip, scoreVocation,
-  STATE_VERSION, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testFillTank,
-  testMaisonVillageois, tirerContrats, valeurContrat, vocationsNuit,
-} from '../../js/engine/index.js';
+import { acheterPalier, accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, catalogueImport, chargerPortage, choisirVehicule, commanderImport, comptoirDuPort, contratsDuPort, countItem, craftStatus, DATA, debloque, etatChaine, executerCommande, farmSeed, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, paiementContrat, porteeNavette, portDuMonde, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, robotTrip, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testFillTank, testMaisonVillageois, tirerContrats, valeurContrat, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, runFor, setInv, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -359,27 +351,4 @@ test('les paliers débloquent : des contrats plus gros, un réservoir double, le
 });
 
 /* ---------- la sauvegarde, les commandes ---------- */
-
-test('la sauvegarde : v97 → v98 ; la production et les paliers gardés, réparés ; une partie d\'avant laissée telle quelle', () => {
-  assert(STATE_VERSION >= 98, 'le format 98 ou plus');
-  const { s, ou } = ile(0, 10);
-  s.campagne.compteurs.pains = 1;
-  aller(s, PER);
-  avancerContrats(s);
-  s.production.contrats.proposes = [{ id: 'ks', objet: 'pain', quantite: 40, prime: 40, jour: PER, fin: PER + 2 * PER }];
-  assert(executerCommande(s, { id: 'c', type: 'port.contrat', args: { contrat: 'ks', case: ou } }).ok, 'port.contrat');
-  charger(s, 'pain', 10);
-  assert(executerCommande(s, { id: 'l', type: 'port.livrer', args: { contrat: 'ks', case: ou } }).ok, 'port.livrer');
-  s.production.ventes = { [s.day]: 120 };
-  s.vocations = { paliers: { production: 1 } };
-  const m = migrate({ ...copie(s), version: 92 });
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual([m.production.contrats.acceptes[0].livre, m.production.ventes[s.day], m.vocations.paliers.production], [10, 120, 1], 'gardé');
-  const abime = migrate({ ...copie(s), version: 92, production: { ventes: { 3: -4 }, contrats: { acceptes: [{ objet: 'licorne', quantite: 3 }], honores: 'x' } }, vocations: { paliers: { production: -2 } } });
-  assertEqual([abime.production.ventes, abime.production.contrats.acceptes, abime.production.contrats.honores, abime.vocations.paliers], [{}, [], 0, {}], 'réparé');
-});
-
-function recetteQuai(s) {
-  return craftStatus(s, 'quai_chargement').ok;
-}
 

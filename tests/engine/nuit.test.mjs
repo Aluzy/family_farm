@@ -3,42 +3,12 @@
    Lancer seul : node --test tests/engine/nuit.test.mjs (ou node tests/run-tests.mjs nuit).
    ========================================================================== */
 
+import { absoluteHours, actionCost, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, energyMax, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, sleepTarget, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, waterCostFor, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
 import {
-  absoluteHours, actionCost, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom,
-  asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote,
-  canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth,
-  deposit, energyMax, findPlot, fishLeft, formatDay, getNotifications,
-  goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage,
-  midnightMs, MIGRATIONS, mineRock, monthIndex, monthName, moonPhase, nightActive,
-  nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount,
-  simulateOffline, skipNight, sleep, sleepTarget, startNight, startRecipe, STATE_VERSION,
-  strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy,
-  testSetEnergyZero, testWoolReady, tick, TIRED, water, waterCostFor, weekdayName,
-  weekdayShort, woolReady, yearNumber,
-} from '../../js/engine/index.js';
-import {
-  affamer, assert, assertEqual, atelier, AVANT_DEMENAGEMENT, avecLune, boite, farm, garden,
-  migreAvant, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
+  affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- versions 1.1.1 et 1.1.3 : nuit de 22 h, achats par quantité (le repas de 19 h n'est plus) ---------- */
-
-test('fin du repas de 19 h : version 46, la migration retire le repas du jour et ajoute la boîte à nourriture', () => {
-  assertEqual(typeof MIGRATIONS[45], 'function');
-  const s0 = createInitialState(1);
-  assertEqual(['repas' in s0, s0.boite, s0.repasJour], [false, { items: {} }, null]);
-  const v16 = JSON.parse(JSON.stringify(createInitialState(4)));
-  delete v16.boite;
-  delete v16.repasJour;
-  v16.version = 16;
-  v16.pieces = 321;
-  const m = migreAvant({ v: 16, t: 0, s: v16 });
-  assertEqual([m.version, 'repas' in m, m.boite, m.repasJour, m.pieces], [AVANT_DEMENAGEMENT, false, { items: {} }, null, 321]);
-  assertEqual(migreAvant({ v: STATE_VERSION, t: 0, s: JSON.parse(JSON.stringify(m)) }), m, 'recharger ne change rien');
-  const v45 = { ...JSON.parse(JSON.stringify(m)), version: 45, repas: { heure: 19, besoin: 150 } };
-  delete v45.boite;
-  assertEqual('repas' in migreAvant({ v: 45, t: 0, s: v45 }), false, 'le repas pris d\'une partie en cours disparaît');
-});
 
 test('version 1.21 : la journée va de 6 h à 22 h, 30 s par heure (480 s)', () => {
   assertEqual([DATA.TEMPS.HEURE_REVEIL, DATA.TEMPS.HEURE_REPAS, DATA.TEMPS.HEURE_NUIT, DATA.TEMPS.SECONDES_PAR_HEURE], [6, undefined, 22, 30]);

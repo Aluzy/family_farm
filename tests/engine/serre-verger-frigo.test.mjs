@@ -3,23 +3,9 @@
    Lancer seul : node --test tests/engine/serre-verger-frigo.test.mjs (ou node tests/run-tests.mjs serre-verger-frigo).
    ========================================================================== */
 
+import { addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water, waterCostFor } from '../../js/engine/index.js';
 import {
-  addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem,
-  createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount,
-  fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate,
-  fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield,
-  isBroken, lotsOf, maintainCost, maxStage, migrate, migrateFridgeCapacity, migrateOrchard,
-  MIGRATIONS, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant,
-  plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie,
-  majSerre, serreCap, serrePlaces, shelfLife, STATE_VERSION, testAddSeeds, testBatir, testBuildFridge,
-  testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetLevel,
-  testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName,
-  unlockLevel, upgradeCost, upgradeFridge, water, waterCostFor,
-} from '../../js/engine/index.js';
-import {
-  affamer, assert, assertEqual, construireFrigo, AVANT_DEMENAGEMENT, coldRoom, farm, fillCows, fillSheep, garden,
-  kwh, migreAvant, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
-  avantLeMonde, caseDeLaFerme,
+  affamer, assert, assertEqual, construireFrigo, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- Lot 8 : Serre, Verger, Réfrigérateur (les saisons sont retirées en version 1.6) ---------- */
@@ -132,47 +118,6 @@ test('Serre : les mêmes gestes que dehors : avec le personnage, la récolte au 
   // l'automatisation et le compagnon : directement, comme dehors
   plantRipe(s, 'serre-2', culture);
   assertEqual(harvest(s, 'serre-2', true).aRamasser, false);
-});
-
-test('Serre : plus de niveaux ; la taille de sa pièce décide (v76 : les niveaux payés sont rendus)', () => {
-  // (plus d'agrandissement à payer ni de plafond)
-  assertEqual([DATA.SERRE.PARCELLES, DATA.SERRE.PRIX_NIVEAUX], [undefined, undefined]);
-  // une Serre au niveau 4 d'avant : 900 + 1 800 + 3 000 pièces rendues, annoncées au réveil ; son niveau s'en va
-  const v75 = { ...garden(), version: 75 };
-  v75.serre = { construit: true, niveau: 4, parcelles: [] };
-  const avant = v75.pieces;
-  const m = MIGRATIONS[75](structuredClone(v75));
-  assertEqual([m.version, m.pieces - avant, m.serreRendue, m.serre.niveau], [76, 5700, 5700, undefined]);
-  // au niveau 1, ou pas construite : rien à rendre
-  const v1 = MIGRATIONS[75]({ ...structuredClone(v75), serre: { construit: true, niveau: 1, parcelles: [] } });
-  assertEqual([v1.pieces, v1.serreRendue], [avant, undefined]);
-  const non = MIGRATIONS[75]({ ...structuredClone(v75), serre: { construit: false, niveau: 3, parcelles: [] } });
-  assertEqual([non.pieces, non.serreRendue, non.serre.niveau], [avant, undefined, undefined]);
-});
-
-test('Serre : une parcelle du potager sur une case de la Serre y devient un bac (v77 ; majSerre)', () => {
-  const s = garden();
-  s.pieces = 5000;
-  testBatir(reach(s, 'serre'), 'serre');
-  const pl = serrePlaces(s), n = pl.length, pot = s.potager.parcelles.length;
-  // trois cases de la Serre labourées au potager (avant qu'elle ne soit la Serre) : l'une vide, l'une plantée,
-  // l'une plantée où la parcelle de la Serre est vide
-  const [a, b, c] = pl;
-  s.serre.parcelles = s.serre.parcelles.filter((q) => q.case !== a && q.case !== b);
-  s.potager.parcelles.push(
-    { id: 'potager-90', lieu: 'potager', case: a, culture: null, stade: 0, arrose: false, semis: 'meme', verrou: null },
-    { id: 'potager-91', lieu: 'potager', case: b, culture: 'tomate', stade: 2, arrose: true, semis: 'meme', verrou: null },
-    { id: 'potager-92', lieu: 'potager', case: c, culture: 'poivron', stade: 1, arrose: false, semis: 'meme', verrou: null });
-  const m = MIGRATIONS[76](structuredClone({ ...s, version: 76 }));
-  assertEqual([m.version, m.potager.parcelles.length, m.serre.parcelles.length], [77, pot, n]);
-  const at = (k) => m.serre.parcelles.find((q) => q.case === k);
-  assertEqual([at(a).lieu, at(b).culture, at(b).stade, at(b).arrose, at(c).culture], ['serre', 'tomate', 2, true, 'poivron']);
-  assertEqual(new Set(m.serre.parcelles.map((q) => q.id)).size, n, 'des identifiants distincts');
-  // en jeu aussi : une parcelle du potager sur une case de la Serre (un bloc posé, repris) y passe
-  // (ici, la case `b` n'a plus de parcelle : n - 1 parcelles de la Serre une fois `a` rangée)
-  s.potager.parcelles = s.potager.parcelles.filter((q) => q.id === 'potager-90' || !pl.includes(q.case));
-  majSerre(s);
-  assertEqual([s.serre.parcelles.length, !!s.serre.parcelles.find((q) => q.case === a), s.potager.parcelles.some((q) => pl.includes(q.case))], [n - 1, true, false]);
 });
 
 test('Serre : tomate, courgette, aubergine, poivron, cacao, vanille, café', () => {
@@ -635,42 +580,6 @@ test('sérialisation JSON : Serre, Verger et Réfrigérateur font l\'aller-retou
   assertEqual(JSON.parse(JSON.stringify(copy)), JSON.parse(JSON.stringify(s)), 'la partie continue à l\'identique');
 });
 
-test('migration v8 (Lot 7) → v9 (Lot 8) → v10 : Serre, Verger et Réfrigérateur à construire, la partie continue', () => {
-  const v8 = createInitialState(3);
-  delete v8.serre;
-  delete v8.verger;
-  delete v8.frigo;
-  delete v8.nuit.fruits;
-  delete v8.nuit.frigo;
-  v8.version = 8;
-  v8.day = 25;
-  v8.pieces = 321;
-  const m = migreAvant({ v: 8, t: 0, s: v8 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces], [25, 321]);
-  assertEqual(m.serre, { construit: false, parcelles: [] });
-  assertEqual(m.verger.places, 2);
-  assertEqual(m.frigo.construit, false);
-  assertEqual(m.nuit.fruits, {});
-  tick(m, 0.2);
-  assert(sleepOnce(m) !== null, 'la partie migrée passe la nuit');
-  assertEqual(migreAvant({ v: AVANT_DEMENAGEMENT, t: 0, s: JSON.parse(JSON.stringify(m)) }).version, AVANT_DEMENAGEMENT);
-});
-
-test('migration v49 → v50 : les parcelles de la Serre prennent les cases où la carte les montrait', () => {
-  const s = garden();
-  s.pieces = 5000;
-  testBatir(reach(s, 'serre'), 'serre');
-  const cases = s.serre.parcelles.map((p) => p.case);
-  plant(s, 'serre-2', 'tomate');
-  const v49 = avantLeMonde(s, 49);
-  v49.serre.parcelles = v49.serre.parcelles.map(({ case: _c, ...p }) => p);
-  const m = MIGRATIONS[49](v49);
-  assertEqual(m.version, 50);
-  assertEqual(m.serre.parcelles.map((p) => p.case), cases.map(caseDeLaFerme), 'les premières cases de sa pièce, dans l\'ordre');
-  assertEqual(m.serre.parcelles.find((p) => p.id === 'serre-2').culture, 'tomate');
-});
-
 test('mode test Lot 8 : constructions gratuites, batteries vides', () => {
   const t = farm();
   testSetLevel(t, Math.max(unlockLevel('serre'), unlockLevel('frigo')));
@@ -704,20 +613,6 @@ test('rapport de réveil Lot 8 : fruits et état du frigo', () => {
 });
 
 /* ---------- version 1.4 : le Champ (deuxième zone de culture) et le Verger à 12 emplacements ---------- */
-
-test('version 1.4 : format 20, le Champ commence vide et la migration l\'ajoute', () => {
-  assertEqual([typeof MIGRATIONS[19], STATE_VERSION >= 20], ['function', true]);
-  const Z = DATA.POTAGER.ZONE2;
-  assertEqual([Z.ID, Z.CASES, Z.COLONNES, Z.DEBLOCAGE], ['zone2', 64, 8, 'moulin']);
-  const neuf = createInitialState(1);
-  assertEqual([neuf.potager.zone2, allPlots(neuf).length], [[], 6]);
-  const v19 = JSON.parse(JSON.stringify(createInitialState(3)));
-  v19.version = 19;
-  delete v19.potager.zone2;
-  const m = migreAvant({ v: 19, t: 0, s: v19 });
-  assertEqual([m.version, m.potager.zone2, m.potager.parcelles.length], [AVANT_DEMENAGEMENT, [], 6]);
-  assertEqual(migreAvant({ v: STATE_VERSION, t: 0, s: JSON.parse(JSON.stringify(m)) }), m, 'recharger ne change rien');
-});
 
 /* ---------- version 1.10 (v2, lot 6) : le frigo à capacité ---------- */
 
@@ -785,27 +680,6 @@ test('version 1.10 : améliorer le frigo (300 / 700 / 1 500 / 3 000) ; la consom
   setInv(s, { carotte: 120 });
   moveToFridge(s, 'carotte', 120);
   assertEqual(fridgeRate(s), 12000, 'plein au niveau 5 : 12 Wh/s');
-});
-
-test('version 1.10 : migration v27 → v28 : le frigo passe au niveau 1, le surplus revient à l\'inventaire', () => {
-  const s = ranch();
-  s.pieces = 1000;
-  construireFrigo(reach(s, 'frigo'));
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 27;
-  delete old.frigo.niveau;
-  old.frigo.items = {
-    carotte: [{ qty: 20, nightsLeft: 4, origin: 'produit' }],
-    tomate: [{ qty: 15, nightsLeft: 2, origin: 'produit' }],
-  };
-  old.inventaire = { carotte: [{ qty: 3, nightsLeft: 4, origin: 'produit' }] };
-  const m = migrateFridgeCapacity(old);
-  assertEqual([m.version, m.frigo.niveau], [28, 1]);
-  assertEqual([fridgeCount(m, 'tomate'), fridgeCount(m, 'carotte'), fridgeUnits(m)], [15, 10, 25], 'ce qui périme le plus tôt reste au frais');
-  assertEqual(countItem(m, 'carotte'), 13, 'le surplus rejoint l\'inventaire, avec sa conservation');
-  assertEqual(lotsOf(m, 'carotte').map((l) => l.nightsLeft), [4]);
-  const neuf = migrate({ v: 27, t: 0, s: JSON.parse(JSON.stringify(createInitialState(1))) });
-  assertEqual([neuf.version, neuf.frigo.niveau, neuf.frigo.construit], [STATE_VERSION, 1, false]);
 });
 
 /* ---------- version 1.13 (v2, lot 9) : le Verger au clic ---------- */
@@ -897,18 +771,4 @@ test('version 1.13 : Récolte du verger, cueillette la nuit à moitié de l\'XP'
   assertEqual([r.fruits.pomme, countItem(s, 'pomme'), s.verger.arbres[0].fruits], [6, 6, false]);
   assert(s.progression.xp - xp >= 10, 'XP de la cueillette automatique');
   assertEqual(DATA.ARBRE.noeuds.cu_verger_auto.effet, { auto: { recolte: ['verger'] } });
-});
-
-test('migration v29 → v30 : chaque arbre reçoit sa case et garde son calendrier', () => {
-  const s = orchard();
-  s.day = 20;
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 29;
-  old.verger.arbres = [{ id: 'arbre-1', espece: 'pommier', plantee: 1 }, { id: 'arbre-2', espece: 'poirier', plantee: 10 }];
-  const m = migrateOrchard(old);
-  assertEqual(m.version, 30);
-  // arbre 1 : nuits 15, 18, 21… → 21 ; arbre 2 : nuit 24
-  assertEqual(m.verger.arbres.map((t) => [t.case, t.fruits, t.prochaine]), [[0, false, 21], [1, false, 24]]);
-  const all = migreAvant({ v: 29, t: 0, s: old });
-  assertEqual(all.version, AVANT_DEMENAGEMENT);
 });

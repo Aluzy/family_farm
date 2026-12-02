@@ -559,36 +559,3 @@ export function evenementsVillageois(state, id) {
 }
 
 /* ---------- la sauvegarde ---------- */
-
-// Les liens d'une sauvegarde (la migration v91 → v92 ; reparerPartie) : ce qui est lisible est gardé ; l'ordre ne
-// garde que des ids de villageois, la demi-matrice ses chiffres (une paire illisible ou de trop s'en va : son
-// estimation la remplace) ; un foyer garde deux membres qui sont là, son enfant s'il est là ; une entraide, deux ids.
-export function reparerLiens(state) {
-  if (!Array.isArray(state.villageois)) return state;
-  const ids = new Set(state.villageois.filter((v) => v && typeof v.id === 'string').map((v) => v.id));
-  const o = objet(state.liens) ? state.liens : {};
-  const ordre = [];
-  for (const id of Array.isArray(o.ordre) ? o.ordre : []) if (typeof id === 'string' && !ordre.includes(id)) ordre.push(id);
-  // (un id inconnu garde sa place : les rangs des autres ne bougent pas ; il ne compte simplement pour personne)
-  const n = ordre.length, tot = (n * (n - 1)) / 2;
-  let aff = typeof o.aff === 'string' ? o.aff.toLowerCase() : '';
-  const k = Math.min(tot, Math.floor(aff.length / 2));
-  let bon = 0;
-  while (bon < k && /^[0-9a-z]{2}$/.test(aff.slice(bon * 2, bon * 2 + 2)) && parseInt(aff.slice(bon * 2, bon * 2 + 2), 36) <= 100) bon++;
-  aff = aff.slice(0, bon * 2);
-  const foyers = [], dans = new Set();
-  for (const f of Array.isArray(o.foyers) ? o.foyers : []) {
-    if (!objet(f) || !Array.isArray(f.membres)) continue;
-    const m = [...new Set(f.membres.filter((x) => typeof x === 'string' && ids.has(x) && !dans.has(x)))];
-    if (m.length !== 2) continue;
-    m.forEach((x) => dans.add(x));
-    const enfant = typeof f.enfant === 'string' && ids.has(f.enfant) && !dans.has(f.enfant) ? f.enfant : null;
-    if (enfant) dans.add(enfant);
-    foyers.push({ id: typeof f.id === 'string' ? f.id : `fy-${foyers.length + 1}`, membres: m.sort(), maison: Number.isInteger(f.maison) ? f.maison : null, jour: Number.isInteger(f.jour) ? f.jour : 1, enfant, attend: !enfant && !!f.attend });
-  }
-  const entraide = (Array.isArray(o.entraide) ? o.entraide : []).filter((e) => objet(e) && Number.isInteger(e.jour) && ids.has(e.de) && ids.has(e.a)).map((e) => ({ jour: e.jour, de: e.de, a: e.a }));
-  state.liens = { ordre, aff, foyers, entraide };
-  // (un enfant garde son foyer s'il est là, sinon il n'en a plus : il vit avec les siens tout de même)
-  state.villageois = state.villageois.map((v) => (v && v.enfant && !foyers.some((f) => f.enfant === v.id) ? { ...v, foyer: null } : v));
-  return state;
-}

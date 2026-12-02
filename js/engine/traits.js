@@ -318,35 +318,3 @@ export function traitsPourFiche(v) {
 }
 
 /* ---------- la sauvegarde (la migration v92 → v93) ---------- */
-
-// Les traits des villageois d'une sauvegarde : chacun en a de justes (tirés de la graine et de son rang s'ils manquent
-// ou sont abîmés : un villageois arrivé avant la fiche I6c reçoit les siens) ; ceux qui sont connus en font partie ;
-// les indices sont lisibles. `state` est la copie migrée.
-export function reparerTraits(state) {
-  if (!Array.isArray(state.villageois)) return state;
-  const g = graineDe(state), faits = [];
-  state.villageois = state.villageois.map((v, k) => {
-    // (un enfant n'a pas de traits : il joue)
-    if (!objet(v) || typeof v.id !== 'string' || v.enfant) return v;
-    const out = { ...v };
-    const pris = faits.slice();
-    if (!traitsValides(out.traits) || pris.some((l) => cleListe(l) === cleListe(out.traits))) {
-      const m = /^vg-(\d+)$/.exec(v.id), rang = m ? Number(m[1]) : k + 1;
-      out.traits = tirerTraits(`${g}:villageois:${rang}`, pris);
-    } else out.traits = [...out.traits];
-    faits.push(out.traits);
-    out.traitsConnus = Array.isArray(v.traitsConnus) ? v.traitsConnus.filter((t, i, l) => out.traits.includes(t) && l.indexOf(t) === i) : [];
-    const I = {};
-    if (objet(v.indices)) {
-      for (const [c, x] of Object.entries(v.indices)) {
-        const t = c.replace(/:dit$/, '');
-        if (!out.traits.includes(t) || out.traitsConnus.includes(t) || !Array.isArray(x)) continue;
-        const n = Math.max(0, Math.floor(Number(x[0]) || 0)), j = Math.max(0, Math.floor(Number(x[1]) || 0));
-        if (n > 0) I[c] = [n, j];
-      }
-    }
-    out.indices = I;
-    return out;
-  });
-  return state;
-}

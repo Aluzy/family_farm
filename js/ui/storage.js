@@ -1,11 +1,10 @@
 import { GAME_VERSION } from '../engine/base.js';
-import { migrate } from '../engine/state.js';
+import { migrate, partieLisible } from '../engine/state.js';
 import { createNewGame } from '../engine/depart.js';
 import { enLigne, SAVE_KEY, setState, state } from './store.js';
 import { setPendingAbsence, setSimulatedAt, simulatedAt, syncJobs } from './loop.js';
 import { notify } from './toasts.js';
 import { mesurer } from './chrono.js';
-import { copieRetourGardee } from '../engine/migration-ile.js';
 import { garderIle } from '../engine/ile/jeu.js';
 
 /* ---------- stockage : localStorage, toujours entouré de try/catch ---------- */
@@ -37,37 +36,36 @@ export function loadOrCreateState() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return abimee(raw);
     if (typeof parsed.t === 'number' && Number.isFinite(parsed.t)) setSimulatedAt(parsed.t);
+    // (une partie d'avant l'île de 300 × 300 ne se lit plus : gardée à part, une nouvelle partie)
+    if (!partieLisible(parsed)) return ancienne(raw);
     // (migrate répare une partie abîmée : un champ manquant ou d'un autre type reprend sa valeur de
     // départ, js/engine/state.js reparerPartie)
-    return versLIle(demenagement(migrate(parsed), raw), raw);
+    return migrate(parsed);
   } catch (e) {
     return abimee(raw);
   }
 }
 
-/* ---------- fiche I7f : une partie d'avant qui passe sur l'île ---------- */
+/* ---------- les parties d'avant l'île de 300 × 300 ---------- */
 
-// La sauvegarde d'avant le passage sur l'île, gardée sur l'appareil (au cas où) : exportable depuis ⚙️ Options.
+// Elles ne se lisent plus (docs/ile-300.md C5 : le jeu repart de zéro) : la sauvegarde est gardée sur l'appareil, telle
+// quelle (exportable depuis ⚙️ Options), et une nouvelle partie commence ; une annonce le dit au chargement.
 export const SAVE_AVANT_ILE = 'ferme-save-avant-ile';
-
-// Une partie d'avant ouverte y passe sur l'île (js/engine/migration-ile.js : migrate l'a fait). La première fois, la
-// sauvegarde d'avant (`raw`, telle qu'elle était sur l'appareil) est gardée à part, puis la partie est enregistrée.
-function versLIle(s, raw) {
-  if (s && s.retourIle && !s.retourIle.copie && raw) {
-    safeStorageSet(SAVE_AVANT_ILE, raw);
-    copieRetourGardee(s);
-    ileNeuve = true;
-  }
-  return s;
+let avantIle = false;
+function ancienne(raw) {
+  safeStorageSet(SAVE_AVANT_ILE, raw);
+  avantIle = true;
+  setSimulatedAt(Date.now());
+  return nouvellePartie();
 }
-let ileNeuve = false;
 
-// Au démarrage (js/main.js) : la partie qui vient de passer sur l'île est enregistrée tout de suite (la fenêtre du retour,
-// js/ui/retour-ile.js, s'ouvre d'elle-même).
-export function ileAnnonce() {
-  if (!ileNeuve) return;
-  ileNeuve = false;
+// Au démarrage (js/main.js) : l'annonce d'une partie d'avant l'île mise de côté, une fois (la nouvelle est enregistrée,
+// pour que l'ancienne ne soit pas relue à chaque ouverture).
+export function avantIleAnnonce() {
+  if (!avantIle) return;
+  avantIle = false;
   persistState();
+  notify('🏝️ Le jeu a changé : ta partie d\'avant l\'île ne peut plus être reprise, une nouvelle partie commence. L\'ancienne reste gardée sur cet appareil (⚙️ Options pour la télécharger).', { kind: 'info' });
 }
 
 // La sauvegarde d'avant l'île, gardée sur l'appareil (le texte), ou null.
@@ -94,33 +92,9 @@ function abimee(raw) {
   return nouvellePartie();
 }
 
-// La sauvegarde d'avant le déménagement d'une ancienne partie, gardée sur l'appareil (au cas où).
-export const SAVE_AVANT_DEMENAGEMENT = 'ferme-save-avant-demenagement';
-
-// Une nouvelle partie : sur une terre sauvage (la ferme générée de sa graine).
+// Une nouvelle partie : sur une île neuve (tirée de sa graine).
 function nouvellePartie() {
   return createNewGame(makeSeed());
-}
-
-// La ferme du grand-père (la carte de Tiled) n'existe plus : une partie qui y était encore a
-// déménagé sur une terre sauvage en migrant (js/engine/state.js, v46 → v47 ; rien ne se perd, ses
-// bâtiments sont rebâtis en blocs) et le dit (state.demenagee). La partie d'avant reste sur
-// l'appareil ; une annonce le dit au chargement (demenagementAnnonce).
-let demenagee = false;
-function demenagement(s, raw) {
-  if (!s.demenagee) return s;
-  delete s.demenagee;
-  safeStorageSet(SAVE_AVANT_DEMENAGEMENT, raw);
-  demenagee = true;
-  return s;
-}
-
-// Au démarrage (js/main.js) : l'annonce du déménagement, une fois.
-export function demenagementAnnonce() {
-  if (!demenagee) return;
-  demenagee = false;
-  persistState();
-  notify('🚚 La ferme du grand-père n\'existe plus : ta partie a déménagé sur une terre sauvage. Rien ne s\'est perdu, tes bâtiments sont rebâtis en blocs et l\'Atelier est construit (menu, 🔨 Construire).', { kind: 'info' });
 }
 
 // Au démarrage (js/main.js) : l'annonce d'une sauvegarde illisible, une fois.
@@ -226,10 +200,10 @@ export function importSaveText(text) {
     if (!parsed || typeof parsed !== 'object' || !parsed.s) {
       throw new Error('format de sauvegarde invalide');
     }
+    // (une partie d'avant l'île de 300 × 300 ne se lit plus)
+    if (!partieLisible(parsed)) return false;
     // Une sauvegarde importée reprend maintenant : pas de rattrapage hors-ligne.
-    // (fiche I7f : une partie d'avant importée sur l'île y passe ; la copie de sûreté est le texte importé)
-    const s = versLIle(migrate(parsed), JSON.stringify(parsed));
-    delete s.demenagee;
+    const s = migrate(parsed);
     setState(s);
     setSimulatedAt(Date.now());
     setPendingAbsence(null);

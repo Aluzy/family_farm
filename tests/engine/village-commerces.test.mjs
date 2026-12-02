@@ -15,19 +15,13 @@
    Lancer seul : node tests/run-tests.mjs village-commerces
    ========================================================================== */
 
-import {
-  acheterAuCommerce, acheterAuComptoir, achatsCommercesDuJour, addItem, arriverVillageois, commanderAuCommerce,
-  commercesDe, conditionsCommerce, countItem, craftStatus, DATA, etatCommerce, farmSeed, lotCommerce, migrate,
-  ouvrirCommerce, plafondCommerces, portDuMonde, prixArtisan, recetteDebloquee, recettesConnues, recettesDe,
-  runNight, STATE_VERSION, tableauVillage, tacheDef, testMaisonVillageois,
-} from '../../js/engine/index.js';
+import { acheterAuCommerce, acheterAuComptoir, achatsCommercesDuJour, addItem, arriverVillageois, commanderAuCommerce, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, etatCommerce, farmSeed, lotCommerce, ouvrirCommerce, plafondCommerces, portDuMonde, prixArtisan, recetteDebloquee, recettesConnues, recettesDe, runNight, tableauVillage, tacheDef, testMaisonVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { platsBonheur } from '../../js/engine/bonheur.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
-const copie = (o) => JSON.parse(JSON.stringify(o));
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
 const SORTES = ['scierie', 'boulangerie', 'fromagerie'];
@@ -272,17 +266,4 @@ test('la carte : chaque établi qui a une image ouvert est animé (la forge, le 
   assertEqual(['enclume_foyer', 'four_boulanger', 'rouet_metier'].map((k) => !!A[k].lueur), [true, true, false], 'la lueur du soir');
   assertEqual(['enclume_foyer', 'four_boulanger', 'rouet_metier'].map((k) => !!A[k].suite), [false, true, true], 'au hasard ou à la suite');
   for (const k of ['scie_long', 'cave_affinage', 'rouet_metier', 'four_boulanger', 'enclume_foyer']) assertEqual(BC.fenetres[k], 'commerce', k);
-});
-
-test('la sauvegarde : v99 → v100 ; la cave gardée, réparée', () => {
-  assert(STATE_VERSION >= 100, 'le format 100 au moins (I5b : 101)');
-  const { s, V: [v] } = ile(1);
-  const c = ouvrir(s, v, 'fromagerie');
-  c.cave = [{ objet: 'tomme_cave', n: 1, nuits: 2, recette: 'tomme_cave', pour: 'joueur' }];
-  const m = migrate({ ...copie(s), version: 99 });
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual(m.commerces[0].cave, [{ objet: 'tomme_cave', n: 1, nuits: 2, recette: 'tomme_cave', pour: 'joueur' }], 'gardée');
-  const abime = copie(s);
-  abime.commerces[0].cave = [{ objet: 'licorne', n: 1, recette: 'x' }, { objet: 'tomme_cave', n: -2, recette: 'tomme_cave' }, 'x', { objet: 'tomme_cave', n: 1, nuits: 'a', recette: 'tomme_cave' }];
-  assertEqual(migrate({ ...abime, version: 99 }).commerces[0].cave, [{ objet: 'tomme_cave', n: 1, nuits: 0, recette: 'tomme_cave', pour: null }], 'réparée');
 });

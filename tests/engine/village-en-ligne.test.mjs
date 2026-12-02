@@ -13,11 +13,7 @@
    Lancer seul : node tests/run-tests.mjs village-en-ligne.
    ========================================================================== */
 
-import {
-  amitieDuJoueur, arriverVillageois, attribuer, avancerJusqua, clockHours, countItem, DATA, donnerOutil, empreintePartie,
-  executerCommande, farmSeed, horlogeDe, journeeDuVillage, migrate, mulberry32, nightActive, pasDe, pasDuMonde, pointsAmitie,
-  portDuMonde, positionVillageois, refusDuRole, STATE_VERSION, tableauVillage, testMaisonVillageois, treeGone, villageoisDe,
-} from '../../js/engine/index.js';
+import { amitieDuJoueur, arriverVillageois, attribuer, avancerJusqua, clockHours, countItem, DATA, donnerOutil, empreintePartie, executerCommande, farmSeed, horlogeDe, journeeDuVillage, mulberry32, nightActive, pasDe, pasDuMonde, pointsAmitie, portDuMonde, positionVillageois, refusDuRole, tableauVillage, testMaisonVillageois, treeGone, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));
@@ -205,19 +201,4 @@ test('I9d : un villageois et un joueur sur le même arbre : le premier joué l\'
   const bois = countItem(s, 'bois');
   const r = jouer(s, 'outil.couper', { arbre: abattu });
   assertEqual([r.ok, countItem(s, 'bois')], [false, bois], `refusé (${r.error})`);
-});
-
-test('I9d : la sauvegarde passe au format 107, après les charges d\'I9c (l\'amitié de chacun dans la partie d\'un monde ; une partie solo n\'y gagne rien)', () => {
-  assert(STATE_VERSION >= 107);   // (I9e : puis 108, la chronique signée)
-  const s = ile(1);
-  const v106 = { ...cloner(s), version: 106, amities: { [A]: { pnj: { 'vg-1': { pts: 500, gouts: { pomme: 'adore', licorne: 'aime' } }, x: 3 } }, [B]: 'abîmé' } };
-  delete v106.amities[A].visites;
-  const m = migrate({ v: 106, t: 0, s: v106 });
-  assertEqual([m.version, Object.keys(m.amities), m.amities[A].pnj['vg-1'].pts, m.amities[A].pnj['vg-1'].gouts, 'x' in m.amities[A].pnj], [STATE_VERSION, [A], DATA.AMITIE.ECHELLE.MAX, { pomme: 'adore' }, false]);
-  const ancien = { ...cloner(s), version: 106 };
-  delete ancien.amities;
-  assertEqual(migrate({ v: 106, t: 0, s: ancien }).amities, {}, 'un monde d\'avant : chacun commence à l\'accueil');
-  const solo = { ...cloner(s), version: 106, mondePartage: false };
-  delete solo.amities;
-  assertEqual('amities' in migrate({ v: 106, t: 0, s: solo }), false, 'une partie solo n\'y gagne rien');
 });

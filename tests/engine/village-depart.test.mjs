@@ -13,13 +13,8 @@
    Lancer seul : node tests/run-tests.mjs village-depart
    ========================================================================== */
 
-import {
-  addItem, boiteCounts, butBoussole, commencerObjectifs, composeFamily, createNewGame, DATA, didacticielIleActif,
-  etapeIle, familleSeule, farmMap, farmTerrain, fermeVierge, finishSetup, majDidacticielIle, mangeurs, migrate,
-  nomIle, nomIlePropose, nommerIle, passerDidacticielIle, passerEtapeIle, simulatePlay, solsPoses, villageoisDe,
-} from '../../js/engine/index.js';
+import { addItem, commencerObjectifs, composeFamily, createNewGame, DATA, didacticielIleActif, etapeIle, familleSeule, finishSetup, majDidacticielIle, mangeurs, nomIle, nomIlePropose, nommerIle, passerDidacticielIle, passerEtapeIle, simulatePlay, villageoisDe } from '../../js/engine/index.js';
 import { countItem } from '../../js/engine/inventory.js';
-import { blocGid } from '../../js/engine/planche.js';
 import { assert, assertEqual, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -78,8 +73,8 @@ test('le nom de l\'île : proposé d\'après la graine, modifiable, borné comme
 test('le premier jour sans visite : pas de visite ni de scène d\'arrivée ; ni abri ni rien de bâti (C18), rien à manger d\'avance', () => {
   const s = departGarde();
   assertEqual(s.bienvenue.etat, 'faite', 'la visite n\'a pas lieu');
-  // (fiche I7c : la scène d'arrivée n'a plus à être notée dite ; le récit est retiré à la bascule, I9h)
-  assertEqual(s.recit.dites, {}, 'rien n\'est noté au récit');
+  // (le récit est retiré à la bascule, I9h : la partie n'en a plus trace)
+  assertEqual(s.recit, undefined, 'pas de récit');
   const plat = DATA.VILLAGE.DEPART.PLAT;
   assertEqual(s.abriDepart || null, null, 'pas d\'abri de départ (docs/ile-300.md C18)');
   assertEqual(Object.keys(s.blocs || {}).length, 0, 'rien de bâti');
@@ -149,17 +144,3 @@ test('à six, joué par le joueur automatique : le didacticiel jusqu\'au premier
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde : v94 → v95, une partie d\'avant inchangée, ce qui est abîmé réparé', () => {
-  const s = departGarde();
-  const avant = copie(s);
-  delete avant.noms; delete avant.didacticielIle; delete avant.dehors.ferme;
-  const m = migrate({ v: 92, t: 0, s: { ...copie(avant), version: 92 } }, 95);
-  assertEqual(m.version, 95, 'jusqu\'à la fiche I7b (I7g, ensuite, nomme l\'île d\'une partie du chantier)');
-  assertEqual(['noms' in m, 'didacticielIle' in m, m.dehors.ferme], [false, false, undefined], 'rien d\'ajouté à une partie d\'avant');
-  const abime = migrate({ v: 92, t: 0, s: { ...copie(s), version: 92, noms: { ile: 'x', autre: 'Le Village' }, didacticielIle: 'non' } }, 95);
-  assert(abime.noms.ile !== 'x', 'un nom illisible s\'en va (noms.js, reparerNoms : l\'île renommée à la graine)');
-  assertEqual(abime.didacticielIle.fini, true, 'un didacticiel illisible est fini');
-  const bon = migrate({ v: 92, t: 0, s: { ...copie(s), version: 92 } }, 95);
-  assertEqual([bon.noms, bon.didacticielIle, bon.dehors.ferme], [s.noms, s.didacticielIle, 'vierge'], 'gardé tel quel');
-});

@@ -16,11 +16,7 @@
    Lancer seul : node tests/run-tests.mjs village-roles.
    ========================================================================== */
 
-import {
-  arriverVillageois, attribuer, chroniqueDe, COMMANDES, DATA, empreintePartie, executerCommande, farmSeed, farmTerrain,
-  GRILLE_ILE, horlogeDe, migrate, nomDe, noterChronique, portDuMonde, refusDuRole, reglagesMonde, reparerChronique,
-  roleDemande, ROLES_MONDE, STATE_VERSION, testMaisonVillageois, trouverVillageois, villageoisDe,
-} from '../../js/engine/index.js';
+import { arriverVillageois, attribuer, chroniqueDe, COMMANDES, DATA, empreintePartie, executerCommande, farmSeed, farmTerrain, GRILLE_ILE, horlogeDe, nomDe, noterChronique, portDuMonde, refusDuRole, reglagesMonde, roleDemande, ROLES_MONDE, testMaisonVillageois, trouverVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));
@@ -216,26 +212,6 @@ test('I9e : la chronique du monde : une ligne épinglée ou annotée porte le co
   const ls = chroniqueDe(solo).lignes[chroniqueDe(solo).lignes.length - 1];
   assert(executerCommande(solo, { id: 'c-n', type: 'chronique.noter', args: { n: ls.n, texte: 'à moi' } }).ok);
   assertEqual([ls.note, 'par' in ls], ['à moi', false]);
-  // (la réparation garde une signature lisible, retire les autres)
-  const C = reparerChronique({ ...cloner(chroniqueDe(s)), lignes: chroniqueDe(s).lignes.map((x) => (x.n === l.n ? x : { ...x, par: '<b>', epingle: true })) });
-  assertEqual(C.lignes.find((x) => x.n === l.n).par, A);
-  assert(C.lignes.filter((x) => x.n !== l.n).every((x) => !('par' in x)), 'une signature illisible s\'en va');
   // (aucune commande ne renvoie un villageois)
   assertEqual(Object.keys(COMMANDES).filter((t) => /^villageois\.(renvoyer|chasser|retirer|expulser)/.test(t)), []);
-});
-
-test('I9e : la sauvegarde passe au format 108 (la chronique signée d\'un monde ; une partie solo n\'y gagne rien)', () => {
-  assert(STATE_VERSION >= 108);
-  const { s } = ile(1);
-  noterChronique(s, 'recolte', { culture: 'carotte' });
-  const l = chroniqueDe(s).lignes[chroniqueDe(s).lignes.length - 1];
-  l.epingle = true;
-  l.note = 'signée';
-  l.par = B;
-  const v107 = { ...cloner(s), version: 107 };
-  v107.chronique.lignes.push({ ...cloner(l), n: 999, par: 'x y z' });
-  const m = migrate({ v: 107, t: 0, s: v107 });
-  assertEqual([m.version, m.chronique.lignes.find((x) => x.n === l.n).par, 'par' in m.chronique.lignes.find((x) => x.n === 999)], [STATE_VERSION, B, false]);
-  const solo = { ...cloner(partie(1)), version: 107 };
-  assertEqual(migrate({ v: 107, t: 0, s: solo }).version, STATE_VERSION, 'une partie solo : le format seul');
 });

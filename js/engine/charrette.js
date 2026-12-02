@@ -65,22 +65,6 @@ export function nouvelleCharrette() {
   return { capacite: 1, vitesse: 1, cheval: null, wagonnet: false };
 }
 
-// La charrette réparée (une sauvegarde) : des paliers dans leurs bornes, un cheval lisible.
-export function reparerCharrette(c) {
-  if (!objet(c)) return null;
-  const n = (CH().CAPACITES || [0]).length, m = (CH().VITESSES || [0]).length;
-  const out = { capacite: borne(Number.isInteger(c.capacite) ? c.capacite : 1, 1, n), vitesse: borne(Number.isInteger(c.vitesse) ? c.vitesse : 1, 1, m), cheval: null, wagonnet: c.wagonnet === true };
-  if (objet(c.cheval) && Number.isInteger(c.cheval.arrive)) out.cheval = { arrive: c.cheval.arrive, nourri: c.cheval.nourri !== false };
-  if (Number.isInteger(c.jour) && c.jour > 0) {
-    out.jour = c.jour;
-    out.faits = Number.isInteger(c.faits) && c.faits >= 0 ? c.faits : 0;
-    out.vendu = objet(c.vendu) ? Object.fromEntries(Object.entries(c.vendu).filter(([k, v]) => DATA.OBJETS[k] && Number.isInteger(v) && v > 0)) : {};
-    out.gain = Number.isFinite(c.gain) ? Math.max(0, Math.round(c.gain)) : 0;
-    out.volumes = Number.isInteger(c.volumes) && c.volumes >= 0 ? c.volumes : 0;
-  }
-  return out;
-}
-
 // La charrette naît (le premier villageois mis à la tournée du port). → la charrette.
 export function naitreCharrette(state) {
   if (!charretteDu(state)) state.charrette = nouvelleCharrette();

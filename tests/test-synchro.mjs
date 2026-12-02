@@ -5,10 +5,8 @@
 
 import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { addItem, blocAt, caseVue, createNewGame, DATA, empreintePartie, executerCommande, farmTerrain, GAME_VERSION, HORS_FERME_ILE, STATE_VERSION, poseStatus, refusFrontiere, testBatir, testSetLevel, unirVu, voirAutour } from '../js/engine/index.js';
-import { caseDansLaFerme, cheminDehorsSur, countItem, objetsDeRegion, pasDe, solDirect } from '../js/engine/index.js';
-import { avancerJusqua, clockHours, comptoirDuPort, etatBac } from '../js/engine/index.js';
-import { arriverVillageois, attribuer, donnerOutil, tableauVillage, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
+import { addItem, blocAt, createNewGame, DATA, empreintePartie, executerCommande, GAME_VERSION, STATE_VERSION, poseStatus, testBatir, testSetLevel } from '../js/engine/index.js';
+import { pasDe } from '../js/engine/index.js';
 import { partie } from './engine/aide.mjs';
 import { MondeRegistre } from '../worker/src/monde.mjs';
 import { Synchro } from '../js/ui/synchro.js';
@@ -228,81 +226,4 @@ test('I9a2 : mon geste confirmé à un autre pas que celui où je l\'ai joué re
 
 /* ---------- I9b : les changements de l'île ---------- */
 
-// Les pièces du monde autour de la sortie de la ferme, hors d'elle, que le geste `geste` prend (le sol tiré de la graine,
-// comme la carte de chaque joueur le dessine).
-function piecesDehors(w, geste, k, test = () => true) {
-  const T = farmTerrain(w), N = T.MONDE.taille, W = T.LARGEUR, sol = solDirect(T);
-  const S = T.MONDE.cadre.SORTIE, rx = Math.floor((S % W) / N), ry = Math.floor(Math.floor(S / W) / N);
-  const out = [];
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    for (const o of objetsDeRegion(sol.region(rx + dx, ry + dy))) {
-      const c = Math.floor((o.y - 1) / 16) * W + Math.floor(o.x / 16);
-      if (out.length < k && o.regle.geste === geste && !caseDansLaFerme(w, c) && !out.some((x) => x.id === o.id) && test(o)) out.push({ ...o, case: c });
-    }
-  }
-  return out;
-}
-const recolte = (piece) => ({ id: `c-test-${++n}`, type: 'monde.recolter', args: { piece } });
-// Une île en ligne, outillée (pour l'essai : les outils au coffre, posés dans la partie du monde)
-function ileOutillee() {
-  const x = ileEnLigne();
-  const w = x.r.charger();
-  w.outils = { ...(w.outils || {}), hache: true, pioche: true, faux: true, canne: true };
-  addItem(w, DATA.ATELIER.BLOCS.chemin.objet, 10);
-  x.r.instantane();
-  return x;
-}
-
 /* ---------- I9c : le port et la caisse en ligne ---------- */
-
-// Une île au port : le jour 3 (un jour de bac), à `heure` ; au coffre, des carottes, du bois ; A et B sur la ferme.
-function ilePortee(heure = 8.5) {
-  const ile = createNewGame('17', { nom: 'Île' });
-  ile.essais = { ...(ile.essais || {}), village: true };
-  testSetLevel(ile, 5);
-  ile.day = 3;
-  ile.awakeMs = Math.round((heure - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000);
-  addItem(ile, 'carotte', 10);
-  addItem(ile, 'bois', 10);
-  const db = new DatabaseSync(':memory:'), h = { t: 1_700_000_000_000 };
-  const r = new MondeRegistre({ exec(q, ...v) { const x = db.prepare(q).all(...v); return { toArray: () => x }; } }, () => h.t);
-  r.creer({ proprietaire: 'A', partie: ile });
-  r.ajouterMembre('B', 'Sam');
-  const T = farmTerrain(r.charger()), F = T.FERME, W = T.LARGEUR;
-  return { r, h, ferme: (F.Y + (F.HAUTEUR >> 1)) * W + F.X + (F.LARGEUR >> 1), port: comptoirDuPort(r.charger()).devant };
-}
-const geste = (type, args) => ({ id: `c-test-${++n}`, type, args });
-
-test('I9f : un monde d\'avant (une ferme seule, au format d\'avant I9c), migré à sa première ouverture, se joue à deux : les gestes de chacun et une heure de pas ; la même partie chez A, chez B et au monde', () => {
-  // le monde d'avant : une ferme seule (sans port), un mur au journal après son instantané ; sa partie au format 103
-  const { r: vieux, cases } = monde();
-  assert(vieux.commande('B', mur(cases[0])).ok);
-  const sql = vieux.sql, brute = JSON.parse(vieux.un('SELECT json FROM instantane WHERE rev = 0').json);
-  for (const k of ['charges', 'amities', 'sacs', 'energies', 'horloge', 'port', 'dehors', 'palier', 'noms', 'chronique']) delete brute[k];
-  brute.version = 103;
-  sql.exec('UPDATE instantane SET json = ? WHERE rev = 0', JSON.stringify(brute));
-  sql.exec('DELETE FROM meta WHERE cle = ?', 'format');
-  const h = { t: 1_700_000_000_000 }, r = new MondeRegistre(sql, () => h.t);
-  assert(!!r.charger().port && blocAt(r.charger(), cases[0]) === 'mur_pierre', 'migré : une île, la ferme intacte');
-  const a = joueurIle(r, 'A'), b = joueurIle(r, 'B');
-  assert(a.vivante && b.vivante, 'l\'horloge vit chez chacun');
-  let k = 0, n = 1;
-  const debut = h.t;
-  while (h.t < debut + 3600 * 1000) {
-    h.t += 1000;
-    a.avancer(h.t); b.avancer(h.t + 200);
-    if (k % 60 === 0) r.avancer(h.t);   // (l'alarme du monde, toutes les minutes ici)
-    if (++k % 97 || n >= cases.length) continue;
-    const qui = n % 2 ? b : a, compte = n % 2 ? 'B' : 'A', c = mur(cases[n++]);
-    qui.jouer(c);
-    const rep = r.commande(compte, c);
-    if (rep.ok) assert(a.evenement(rep.evt) && b.evenement(rep.evt), 'reçu dans l\'ordre'); else qui.refusee(c.id);
-  }
-  r.avancer(h.t);
-  a.avancer(h.t); b.avancer(h.t);
-  const w = r.charger();
-  a.avancerConfirmee(pasDe(w)); b.avancerConfirmee(pasDe(w));
-  const em = empreintePartie(w);
-  eq([pasDe(w) >= 719, empreintePartie(a.confirmee), empreintePartie(b.confirmee), commeLeMonde(a.locale, w), commeLeMonde(b.locale, w)], [true, em, em, em, em], 'la même partie partout, une heure plus tard');
-  assert(cases.slice(0, n).every((t) => blocAt(w, t) === 'mur_pierre'), 'les murs de chacun');
-});

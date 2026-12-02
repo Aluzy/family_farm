@@ -145,17 +145,6 @@ export function quiDebloque(cle) {
   return null;
 }
 
-// Les paliers d'une sauvegarde (la migration v92 → v93) : des rangs entiers d'une vocation connue, bornés.
-export function reparerPaliersVocations(v) {
-  const o = objet(v) ? v : {};
-  const P = objet(o.paliers) ? o.paliers : {}, paliers = {};
-  for (const [id, n] of Object.entries(P)) {
-    const r = Math.floor(Number(n) || 0);
-    if (r > 0 && donneesVocation(id)) paliers[id] = Math.min(paliersDe(id).length, r);
-  }
-  return { ...o, paliers };
-}
-
 /* ---------- ce que dit un déblocage (la fenêtre « L'île », l'onglet Vocations) ---------- */
 
 // Le texte d'une clé de déblocage, par sa sorte (« plan », « projet »…) : chaque fichier de vocation nomme les siennes

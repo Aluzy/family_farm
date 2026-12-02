@@ -1,11 +1,7 @@
 // Les chaînes de production (js/engine/chaines.js) : un entonnoir, un réservoir (facultatif), des
 // outils et des convoyeurs posés à la suite ; la suite des outils fait la recette, le courant les
 // fait tourner, les produits tombent en tas au bout.
-import {
-  addItem, buildAtelier, chaineDe, chaines, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain,
-  grantTech, migrate, morceauxDe, poserBloc, PRESSE_RENDU, STATE_VERSION, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES,
-  testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces,
-} from '../../js/engine/index.js';
+import { addItem, buildAtelier, chaineDe, chaines, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, grantTech, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, runFor, setInv, test, tireless } from './aide.mjs';
 
 const C = DATA.CHAINES;
@@ -236,19 +232,4 @@ test('chaînes : la cuisine ne fait plus ces recettes ; le joueur automatique le
   assertEqual(startRecipe(s, 'huile').ok, false);
   assertEqual(chainesSansCarte(s, ['huile']), 2);
   assertEqual([countItem(s, 'huile'), countItem(s, 'graine_tournesol')], [2, 1]);
-});
-
-test('migration 66 → 67 : la Presse construite rend son prix et un bloc de presse ; ce qui cuisait et se fait sur une chaîne est fini', () => {
-  const s = usine('migre');
-  s.version = 66;
-  s.stations.presse = { construit: true, tache: { recette: 'huile', resteMs: 4000, dureeMs: 10000 }, appareil: null };
-  s.stations.cuisine.construit = true;
-  s.stations.cuisine.tache = { recette: 'compote', resteMs: 3000, dureeMs: 8000 };
-  s.stations.cuisine.file = [{ recette: 'confiture_fraises', pris: [], eau: 0 }, { recette: 'omelette', pris: [], eau: 0 }];
-  setInv(s, {});
-  const avant = s.pieces;
-  const m = migrate({ v: 66, t: 0, s: JSON.parse(JSON.stringify(s)) });
-  assertEqual([m.version, 'presse' in m.stations, m.pieces, m.presseRendue], [STATE_VERSION, false, avant + PRESSE_RENDU, true]);
-  assertEqual([countItem(m, 'pressoir'), countItem(m, 'huile'), countItem(m, 'compote'), countItem(m, 'confiture_fraises')], [1, 1, 1, 1]);
-  assertEqual([m.stations.cuisine.tache.recette, m.stations.cuisine.file], ['omelette', []], 'l\'omelette qui attendait commence');
 });

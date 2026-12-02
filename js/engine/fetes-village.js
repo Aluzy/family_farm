@@ -253,16 +253,3 @@ export function fetePourLaCarte(state) {
   const f = feteDuJourVillage(state);
   return f ? { nom: f.nom, icone: f.icone, sorte: f.sorte, debut: f.debut, fin: f.fin, lumieres: { ...(FE().LUMIERES || {}) } } : null;
 }
-
-// Les fêtes d'une sauvegarde (la migration v92 → v93) : ce qui est lisible.
-export function reparerFetes(v) {
-  const o = objet(v) ? v : {};
-  const fetes = (Array.isArray(o.fetes) ? o.fetes : []).filter((f) => objet(f) && Number.isInteger(f.jour) && f.jour >= 1 && SORTES_FETES.includes(f.sorte)).map((f) => {
-    const plats = {};
-    for (const [it, q] of Object.entries(objet(f.plats) ? f.plats : {})) if (DATA.OBJETS[it] && Number.isInteger(q) && q > 0) plats[it] = q;
-    return { jour: f.jour, sorte: f.sorte, plats, tenue: !!f.tenue, ...(Number.isInteger(f.venus) ? { venus: f.venus } : {}), ...(typeof f.commerce === 'string' ? { commerce: f.commerce } : {}), ...(typeof f.nom === 'string' ? { nom: f.nom } : {}) };
-  });
-  // (deux fêtes un même jour : la première)
-  const vus = new Set();
-  return { fetes: fetes.filter((f) => (vus.has(f.jour) ? false : vus.add(f.jour))).sort((a, b) => a.jour - b.jour), tenues: Number.isInteger(o.tenues) && o.tenues >= 0 ? o.tenues : 0, ...(Number.isInteger(o.annonce) ? { annonce: o.annonce } : {}) };
-}

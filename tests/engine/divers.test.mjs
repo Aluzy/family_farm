@@ -3,15 +3,9 @@
    Lancer seul : node --test tests/engine/divers.test.mjs (ou node tests/run-tests.mjs divers).
    ========================================================================== */
 
+import { addItem, aidant, aideAFaire, aideBetes, buyFurniture, collectLeftovers, COMPTA_MAX, comptaRecente, countItem, createInitialState, DATA, earn, ecouterJournal, findPlot, furnitureCount, furnitureMax, meublesBonheur, harvest, hensToFeed, layEggs, makeSheep, memberPerso, noteCompta, pickUp, piles, posteCompta, removeMember, setMemberProfile, testBatir } from '../../js/engine/index.js';
 import {
-  addItem, aidant, aideAFaire, aideBetes, buyFurniture, collectLeftovers, COMPTA_MAX,
-  comptaRecente, countItem, createInitialState, DATA, earn, ecouterJournal, findPlot,
-  furnitureCount, furnitureMax, meublesBonheur, harvest, hensToFeed, layEggs, makePlots, makeSheep, memberPerso,
-  noteCompta, pickUp, piles, posteCompta, removeMember, setMemberProfile, testBatir,
-} from '../../js/engine/index.js';
-import {
-  assert, assertEqual, AVANT_DEMENAGEMENT, garden, migreAvant, partie, plantRipe, reach, test,
-  testBase,
+  assert, assertEqual, garden, partie, plantRipe, reach, test, testBase,
 } from './aide.mjs';
 
 test('meubles : achat au Marché, limites selon la famille, la cible du bonheur', () => {
@@ -30,34 +24,6 @@ test('meubles : achat au Marché, limites selon la famille, la cible du bonheur'
   s.pieces = 0;
   assertEqual(buyFurniture(s, 'table').error, 'Pas assez de pièces.');
   assertEqual(furnitureCount(createInitialState(), 'table'), 0);
-});
-
-test('migration v34 → v35 : une Serre construite reçoit les parcelles de son niveau (toute sa terre au niveau 5)', () => {
-  const old = createInitialState();
-  old.version = 34;
-  old.serre = { ...old.serre, construit: true, niveau: 2, parcelles: makePlots(9, 'serre') };
-  old.serre.parcelles[0].culture = 'tomate';
-  const m = migreAvant(old);
-  assertEqual([m.version >= 35, m.serre.parcelles.length, m.serre.parcelles[0].culture, m.serre.parcelles[25].id], [true, 26, 'tomate', 'serre-26']);
-  const vide = createInitialState();
-  vide.version = 34;
-  assertEqual(migreAvant(vide).serre.construit, false, 'pas de Serre : rien ne change');
-});
-
-test('migration v36 → v37 : la Serre aux deux bacs (56) : parcelles de son niveau, les plantées en trop restent', () => {
-  const old = createInitialState();
-  old.version = 36;
-  old.serre = { ...old.serre, construit: true, niveau: 5, parcelles: makePlots(63, 'serre') };
-  old.serre.parcelles[60].culture = 'tomate';
-  const m = migreAvant(old);
-  assertEqual([m.version, m.serre.parcelles.length, m.serre.parcelles[56].id, m.serre.parcelles[56].culture], [AVANT_DEMENAGEMENT, 57, 'serre-61', 'tomate']);
-  const un = createInitialState();
-  un.version = 36;
-  un.serre = { ...un.serre, construit: true, niveau: 1, parcelles: makePlots(15, 'serre') };
-  assertEqual(migreAvant(un).serre.parcelles.map((p) => p.id).slice(-1), ['serre-16'], 'niveau 1 : 16 parcelles');
-  const vide = createInitialState();
-  vide.version = 36;
-  assertEqual(migreAvant(vide).serre.construit, false, 'pas de Serre : rien ne change');
 });
 
 test('Comptes : chaque gain et dépense est noté ; même libellé le même jour : une ligne ; solde d\'avant + somme = pièces', () => {

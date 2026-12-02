@@ -14,20 +14,12 @@
    Lancer seul : node tests/run-tests.mjs village-chronique.
    ========================================================================== */
 
-import {
-  agrandirPort, arriverVillageois, awakeMsAtHour, assurerArrivee, bornerChronique, chroniqueArrivee,
-  chroniqueParMois, chroniqueVente, commerceEnPhrase, commerceOuvert, completeChapter, DATA, epinglerLigne,
-  lignesEpinglees, migrate, noteCropHarvested, nomAffiche, nomDe, nomRefus, nommerCommerce, noterChronique,
-  noterLigne, proposerNom, renommer, renommerEtNoter, reparerChronique, runNight, souvenirsDe, STATE_VERSION,
-  sujetsVillageois, testMaisonVillageois, texteLigne,
-} from '../../js/engine/index.js';
+import { agrandirPort, arriverVillageois, awakeMsAtHour, assurerArrivee, bornerChronique, chroniqueArrivee, chroniqueParMois, chroniqueVente, commerceEnPhrase, commerceOuvert, completeChapter, DATA, epinglerLigne, lignesEpinglees, noteCropHarvested, nomAffiche, nomDe, nomRefus, nommerCommerce, noterChronique, noterLigne, proposerNom, renommer, renommerEtNoter, runNight, souvenirsDe, sujetsVillageois, testMaisonVillageois, texteLigne } from '../../js/engine/index.js';
 import { chroniqueHtml, noteHtml, renommerHtml } from '../../js/ui/chronique-html.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
-const copie = (o) => JSON.parse(JSON.stringify(o));
 const CH = DATA.VILLAGE.CHRONIQUE;
 const lignes = (s, type) => s.chronique.lignes.filter((l) => l.type === type);
-const textes = (s) => s.chronique.lignes.map((l) => texteLigne(l).texte);
 
 // La partie d'essai : n maisons, n villageois arrivés aujourd'hui.
 function ile(seed = 1, n = 3) {
@@ -297,41 +289,4 @@ test('les souvenirs : un villageois reprend une ligne où il figure, après quel
   }
   s.day += CH.SOUVENIR.JUSQUA + 1;
   assertEqual(souvenirsDe(s, a.id).length, 0, 'trop vieux : oublié');
-});
-
-test('la sauvegarde : v95 → v96 (les noms et la chronique réparés ; une partie d\'avant, rien)', () => {
-  assert(STATE_VERSION >= 96, 'le format 96 ou plus');
-  const { s } = ile(10, 3);
-  noterLigne(s, s.chronique.lignes[1].n, 'Ma note');
-  const vieille = copie(s);
-  delete vieille.noms;
-  delete vieille.chronique;
-  vieille.version = 92;
-  const m = migrate({ v: 1, t: 0, s: vieille });
-  assertEqual(m.version, STATE_VERSION);
-  assert(m.noms && nomDe(m, 'ile'), 'l\'île nommée à la graine');
-  assertEqual(nomDe(m, 'ile'), nomDe(s, 'ile'), 'le même nom que la graine donne');
-  assertEqual(m.chronique, { seq: 0, lignes: [], faits: [] }, 'une chronique vide');
-  // (gardée telle quelle)
-  const bonne = copie(s);
-  bonne.version = 92;
-  const m2 = migrate({ v: 1, t: 0, s: bonne });
-  assertEqual(m2.chronique, s.chronique, 'une chronique saine ne change pas');
-  assertEqual(m2.noms, s.noms);
-  // (abîmée : réparée)
-  const abime = copie(s);
-  abime.version = 92;
-  abime.noms = { ile: 'x', village: 42, commerces: { a: '<ok>', b: 'y'.repeat(99) }, maisons: 'non' };
-  abime.chronique = { seq: 'x', lignes: [null, { n: 1, jour: 1, type: 'arrivee', d: { famille: 'A' } }, { n: 1, jour: 2, type: 'fete', d: {} }, { n: 3, jour: 0, type: 'fete' }, { n: 4, jour: 2, type: 'inconnu' }, { n: 5, jour: 2, type: 'fete', d: { nom: 'z' }, note: 'a'.repeat(500), epingle: 'oui' }], faits: [3, 'palier:1'] };
-  const m3 = migrate({ v: 1, t: 0, s: abime });
-  assert(nomRefus(m3.noms.ile) === null && m3.noms.ile !== 'x', 'l\'île renommée à la graine');
-  assertEqual(m3.noms.village, null);
-  assertEqual(m3.noms.commerces, { a: '<ok>' });
-  assertEqual(m3.noms.maisons, {});
-  assertEqual(m3.chronique.lignes.map((l) => l.n), [1, 5]);
-  assertEqual(Array.from(m3.chronique.lignes[1].note).length, CH.NOTE_MAX);
-  assert(!m3.chronique.lignes[1].epingle);
-  assertEqual(m3.chronique.faits, ['palier:1']);
-  assertEqual(m3.chronique.seq, 5);
-  assertEqual(reparerChronique(null), { seq: 0, lignes: [], faits: [] });
 });

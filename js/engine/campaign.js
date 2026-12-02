@@ -88,13 +88,6 @@ export function isUnlocked(state, id) {
   return levelReached(state) >= unlockLevel(id);
 }
 
-// Chapitre qui débloquait chaque élément avant la version 1.7 : sert seulement à
-// dater une très ancienne sauvegarde (inferChapter).
-const LEGACY_CHAPTER = {
-  champ: 3, silo: 3, poulailler: 3, four: 4, cuisine: 4, moulin: 4, presse: 4, tournesol: 4,
-  paturage: 5, moutons: 5, serre: 6, verger: 6, frigo: 6,
-};
-
 // Numéro du premier chapitre qui porte un objectif de ce type (de la liste que suit `state` : ses paliers).
 export function objectiveChapter(type, state = null) {
   return listeDesChapitres(state).findIndex((ch) => ch.objectifs.some((o) => o.type === type)) + 1;
@@ -187,7 +180,6 @@ function noteItemRecords(state) {
 
 // Fiche 9b : ce que l'encyclopédie a noté (les cartes visitées, les bêtes vues : encyclopedie.js).
 const evenements = (state) => (state.encyclopedie && state.encyclopedie.evenements && typeof state.encyclopedie.evenements === 'object' ? state.encyclopedie.evenements : {});
-const evenement = (state, e) => !!evenements(state)[e];
 
 // La part du grand monde vue, en % (arrondie vers le bas ; monde-vu.js). Lue à chaque pas d'horloge
 // quand le chapitre en cours la demande : gardée tant que le vu (sa chaîne) ne change pas.
@@ -421,17 +413,4 @@ export function ownsElement(state, id) {
     case 'frigo': return built(state.frigo);
     default: return false;
   }
-}
-
-// Chapitre d'une ancienne partie : le plus avancé de ceux dont elle possède déjà
-// un élément. Sans aucun élément débloqué : chapitre 2 si elle a déjà passé une
-// nuit ou agrandi le Potager, sinon chapitre 1.
-export function inferChapter(state) {
-  let chapitre = 0;
-  for (const [id, ch] of Object.entries(LEGACY_CHAPTER)) {
-    if (ownsElement(state, id)) chapitre = Math.max(chapitre, ch);
-  }
-  if (chapitre > 0) return chapitre;
-  const niveau = state.potager && typeof state.potager.niveau === 'number' ? state.potager.niveau : 1;
-  return (typeof state.day === 'number' && state.day > 1) || niveau > 1 ? 2 : 1;
 }

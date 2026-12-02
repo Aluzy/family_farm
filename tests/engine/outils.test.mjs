@@ -3,20 +3,9 @@
    Lancer seul : node --test tests/engine/outils.test.mjs (ou node tests/run-tests.mjs outils).
    ========================================================================== */
 
+import { actionCost, actionsLeft, actionXp, borderMask, brokenRocks, buyHoe, buyTool, caillou, canBorder, castLine, chopsLeft, chopTree, countItem, createInitialState, cutGrass, DATA, eatSnack, enduranceBonus, energyLevel, energyMax, farmTerrain, fellenTrees, findPlot, fishLeft, grassCut, happinessCostPct, hasHoe, hasTool, hoe, hoeableTiles, hoeStatus, isArable, isBuyable, marcheOuvert, mineRock, morceauxDe, OUTILS, ownedTools, plant, plantAll, plotAtTile, ramasserCaillou, ramasserMorceau, respawnRocks, respawnTrees, restoreEnergy, rockGone, runNight, scytheAround, scytheGrass, selectedTool, selectTool, snackEnergy, soilCap, soilCount, terrainLines, testFillEnergy, testSetEnergyZero, testSetLevel, TIRED, toolDef, wakeEnergy, water, zoneTile } from '../../js/engine/index.js';
 import {
-  actionCost, actionsLeft, actionXp, borderMask, brokenRocks, buyHoe, buyTool, caillou, canBorder,
-  castLine, chopsLeft, chopTree, countItem, createInitialState, cutGrass, DATA, eatSnack,
-  enduranceBonus, energyLevel, energyMax, farmTerrain, fellenTrees, findPlot,
-  fishLeft, grassCut, happinessCostPct, hasHoe, hasTool, hoe, hoeableTiles, hoeStatus, isArable,
-  isBuyable, makePlot, makePlots, marcheOuvert, migrate, migrateEnergy, migrateHoe, mineRock, morceauxDe,
-  OUTILS, ownedTools, plant, plantAll, plotAtTile, ramasserCaillou, ramasserMorceau, respawnRocks,
-  respawnTrees, restoreEnergy, rockGone, runNight, scytheAround, scytheGrass, selectedTool,
-  selectTool, snackEnergy, soilCap, soilCount, terrainLines, testFillEnergy, testSetEnergyZero,
-  testSetLevel, TIRED, toolDef, TRIPORTEUR_RENDU, vitesseDeplacement, wakeEnergy, water, zoneTile,
-} from '../../js/engine/index.js';
-import {
-  assert, assertEqual, AVANT_DEMENAGEMENT, champ, garden, growZone, migreAvant, setInv, sleepOnce,
-  T1, test, tireless,
+  assert, assertEqual, champ, garden, growZone, setInv, sleepOnce, T1, test, tireless,
 } from './aide.mjs';
 
 // run-tests.mjs importe ce fichier et lit `results`.
@@ -89,25 +78,6 @@ test('version 1.8 : le réveil remonte l\'énergie selon le repas du soir', () =
   assertEqual([energyMax(s), wakeEnergy(s, 100), wakeEnergy(s, 0)], [120000, 120000, 72000 + 10000], 'en % de la jauge, qui grandit avec le niveau');
 });
 
-test('version 1.8 : migration v25 → v26 : santé, soins et nœuds retirés', () => {
-  const s = createInitialState(1);
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 25;
-  delete old.energie;
-  old.famille.soinsPayes = 3;
-  for (const m of old.famille.membres) { m.sante = 40; m.malade = true; }
-  old.technologies = ['fa_remedes', 'fa_menus'];
-  old.pieces = 10;
-  old.pointsTech = { ...old.pointsTech, solde: 0 };
-  old.nuit = { ...(old.nuit || {}), bonusPlats: 2, santeAvant: 50 };
-  const m = migrateEnergy(old);
-  assertEqual([m.version, m.energie, 'soinsPayes' in m.famille], [26, 100000, false]);
-  assertEqual(m.famille.membres.some((x) => 'sante' in x || 'malade' in x), false);
-  assertEqual([m.technologies, m.pieces, m.pointsTech.solde], [[], 410, 2], 'nœuds retirés remboursés');
-  assertEqual(['bonusPlats' in m.nuit, 'santeAvant' in m.nuit], [false, false]);
-  assertEqual(migreAvant({ v: 25, t: 0, s: old }).energie, 100000, 'chargement d\'une ancienne partie');
-});
-
 /* ---------- version 1.9 (v2, lot 5) : la houe ---------- */
 
 test('version 1.9 : la houe s\'achète une fois au Marché', () => {
@@ -148,26 +118,6 @@ test('outils : une partie avec la houe seule l\'a sur le bouton ; le Marché fer
   const t = createInitialState(1);
   t.pieces = 1000;
   assertEqual([marcheOuvert(t), buyTool(t, 'hache').ok], [false, false], 'le Marché ouvre à son niveau');
-});
-
-test('le triporteur n\'existe plus : la migration 65 → 66 le retire et rend ses matériaux', () => {
-  assert(!('TRIPORTEUR' in DATA) && !toolDef('triporteur') && !hasTool(garden(), 'triporteur'));
-  assert(!Object.values(DATA.ATELIER.RECETTES).some((r) => r.outil === 'triporteur'), 'plus de recette à l\'Atelier');
-  const s = garden();
-  assertEqual(vitesseDeplacement(s), 1, 'à pied');
-  // une partie qui l'avait (en selle) : il disparaît, ses matériaux reviennent, une notification l'annonce
-  s.outils = { hache: true, pioche: false, canne: false, choisi: 'hache', triporteur: true, aPied: false };
-  setInv(s, { lingot_fer: 1 });
-  const m = migrate({ v: 65, t: 0, s: { ...JSON.parse(JSON.stringify(s)), version: 65 } }, 66);
-  assertEqual(m.version, 66);
-  assertEqual(m.outils, { hache: true, pioche: false, canne: false, choisi: 'hache' });
-  assertEqual(Object.entries(TRIPORTEUR_RENDU).map(([o]) => countItem(m, o)), [5, 1, 4, 2]);
-  assertEqual([m.triporteurRendu, selectedTool(m)], [true, 'hache']);
-  // une partie sans lui : rien ne change
-  const t = garden();
-  t.outils = { hache: true, pioche: false, canne: false, choisi: 'hache', aPied: true };
-  const n = migrate({ v: 65, t: 0, s: { ...JSON.parse(JSON.stringify(t)), version: 65 } }, 66);
-  assertEqual([n.outils, n.triporteurRendu], [{ hache: true, pioche: false, canne: false, choisi: 'hache' }, undefined]);
 });
 
 test('hache : chaque coup sur un arbre donne du bois, de l\'XP, coûte de l\'énergie ; au COUPES-ième, il tombe', () => {
@@ -457,21 +407,6 @@ test('version 1.9 : le plafond compte toutes les terres de la carte', () => {
   assertEqual([soilCount(s), hoeStatus(s, champ(2, 0)).ok], [24, false]);
 });
 
-test('version 1.9 : migration v26 → v27 : les parcelles prennent une case, la houe est offerte', () => {
-  const s = createInitialState(1);
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 26;
-  old.potager = { niveau: 2, parcelles: makePlots(12), zone2: [1, 2].map((n) => ({ ...makePlot(n), id: `zone2-${n}`, zone: 2 })) };
-  old.potager.parcelles[3].culture = 'carotte';
-  const m = migrateHoe(old);
-  assertEqual([m.version, 'niveau' in m.potager, m.potager.houe], [27, false, true]);
-  assertEqual(m.potager.parcelles.map((p) => p.case), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-  assertEqual([m.potager.parcelles[3].culture, m.potager.zone2.map((p) => p.case)], ['carotte', [0, 1]]);
-  const full = migreAvant({ v: 26, t: 0, s: old });
-  assertEqual([full.version, full.potager.parcelles.length, full.potager.zone2], [AVANT_DEMENAGEMENT, 14, []], 'version 1.15 : le Champ rejoint la liste unique');
-  assert(sleepOnce(full) !== null, 'la partie migrée passe la nuit');
-});
-
 /* ---------- version 1.15 : la houe sur toute la carte ---------- */
 
 test('version 1.15 : la houe laboure n\'importe quelle tuile d\'herbe de la carte, dans le plafond', () => {
@@ -507,20 +442,6 @@ test('version 1.15 : ni chemin, ni eau, ni forêt, ni ce qui est bâti', () => {
   assertEqual(hoe(s, foret).ok, false, 'sous un arbre');
   assertEqual(hoe(s, mur).ok, false, 'un mur du foyer');
   assert(/herbe/.test(hoeStatus(s, chemin).raison), 'la raison est donnée');
-});
-
-test('migration v31 → v32 : les terres de la Zone de culture et du Champ gardent leur place sur la carte', () => {
-  const s = garden();
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 31;
-  old.potager.parcelles = old.potager.parcelles.map((p, i) => ({ ...p, case: [0, 1, 2, 5, 6, 7][i] }));
-  old.potager.zone2 = [{ ...makePlot(1), id: 'zone2-1', zone: 2, case: 9, culture: 'ble', stade: 2 }];
-  const m = migreAvant({ v: 31, t: 0, s: old });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.potager.parcelles.map((p) => p.case), [...[0, 1, 2, 5, 6, 7].map((c) => zoneTile(1, c)), zoneTile(2, 9)]);
-  assertEqual([m.potager.zone2, findPlot(m, 'zone2-1').culture, 'zone' in findPlot(m, 'zone2-1')], [[], 'ble', false]);
-  assert(m.potager.parcelles.every((p) => isArable(p.case)), 'toutes sur de l\'herbe labourable');
-  assert(sleepOnce(m) !== null);
 });
 
 test('version 1.15 : la terre déborde en bordure sur les 8 tuiles voisines, qui doivent pouvoir la porter', () => {
@@ -568,19 +489,6 @@ test('version 1.15 : la grille de la houe montre exactement les tuiles que la ho
   assertEqual(tiles.includes(champ(2, 0)), false, 'pas une tuile qui laisserait une herbe seule');
   assertEqual(tiles.includes(champ(1, 0)), true, 'la voisine, oui');
   for (const t of tiles.slice(0, 40)) assertEqual(hoeStatus(s, t).ok, true, `tuile ${t}`);
-});
-
-test('migration v32 → v33 (FLU-06) : la bulle de la houe n\'est pas remontrée à qui a déjà labouré', () => {
-  const s = garden();
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 32;
-  delete old.potager.houeVue;
-  old.potager.houe = true;
-  assertEqual(migreAvant({ v: 32, t: 0, s: old }).potager.houeVue, true);
-  const neuve = JSON.parse(JSON.stringify(old));
-  neuve.potager.houe = false;
-  assertEqual(migreAvant({ v: 32, t: 0, s: neuve }).potager.houeVue, false);
-  assertEqual(createInitialState(1).potager.houeVue, false);
 });
 
 test('FLU-09 : « Planter partout » plante les parcelles vides dans la limite des graines, de l\'énergie et du niveau', () => {

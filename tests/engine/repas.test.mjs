@@ -3,17 +3,9 @@
    Lancer seul : node --test tests/engine/repas.test.mjs (ou node tests/run-tests.mjs repas).
    ========================================================================== */
 
-import { testSetLevel,
-  aidant, aideBetes, awakeMsAtHour, blocsPoses, boiteCount, boiteCounts, boitePosee, buildAtelier,
-  buildFridge, caseLibreFoyer, countItem, craft, DATA, depenserMembre, deposerBoite, farmTerrain, findMember, jaugeFamille,
-  jaugeMembre, mainCharacter, mangeurs, marcherMembre, placeBoite, poserBloc, poseStatus,
-  fridgeCount, migrate, moveToFridge, repasStep, reprendreBloc, reprendreBoite, sleepTarget, snackEnergy, sourceRepas, spoil,
-  ecouterJournal, STATE_VERSION, startNight, testAddHens, testAddWheat, testBatir, testFarmMap, tick, valeurAliment, wakeEnergy,
-} from '../../js/engine/index.js';
+import { testSetLevel, aidant, aideBetes, awakeMsAtHour, boiteCount, boiteCounts, boitePosee, buildAtelier, buildFridge, caseLibreFoyer, countItem, craft, DATA, depenserMembre, deposerBoite, farmTerrain, findMember, jaugeFamille, jaugeMembre, mainCharacter, mangeurs, marcherMembre, placeBoite, poserBloc, poseStatus, fridgeCount, moveToFridge, repasStep, reprendreBloc, reprendreBoite, sleepTarget, snackEnergy, sourceRepas, spoil, ecouterJournal, startNight, testAddHens, testAddWheat, testBatir, testFarmMap, tick, valeurAliment, wakeEnergy } from '../../js/engine/index.js';
 import {
-  affamer, assert, assertEqual, construireFrigo, AVANT_DEMENAGEMENT, boite, garden, migreAvant, reach, setInv,
-  sleepOnce, test, tireless,
-  avantLeMonde, caseDeLaFerme,
+  affamer, assert, assertEqual, construireFrigo, boite, garden, reach, setInv, sleepOnce, test, tireless,
 } from './aide.mjs';
 
 // Une ferme générée, l'Atelier construit, un foyer clos (murs, porte, paillasses) et la boîte à
@@ -188,35 +180,6 @@ test('le réfrigérateur est un bloc : acheté, il se pose dans la maison ; repr
   assertEqual([s.frigo.construit, sourceRepas(s), countItem(s, 'refrigerateur'), countItem(s, 'carotte'), fridgeCount(s, 'carotte')], [false, null, 1, 4, 0]);
   assert(poserBloc(s, 'refrigerateur', t).ok, 'reposé');
   assertEqual([s.frigo.construit, s.frigo.niveau, sourceRepas(s)], [true, 1, 'frigo']);
-});
-
-test('migration v47 → v48 : le réfrigérateur construit est posé dans le foyer ; sans place, il revient dans l\'inventaire', () => {
-  const { s } = foyerAvecBoite('frigo-migre');
-  s.pieces = 5000;
-  reach(s, 'frigo');
-  assert(construireFrigo(s).ok, 'frigo');
-  const t = Number(Object.keys(blocsPoses(s)).find((k) => blocsPoses(s)[k] === 'refrigerateur'));
-  setInv(s, { carotte: 3 });
-  moveToFridge(s, 'carotte', 3);
-  // (avant la version 48 : le frigo acheté n'était pas un bloc)
-  const v47 = avantLeMonde(s, 47);
-  delete v47.blocs[caseDeLaFerme(t)];
-  const m = migrate({ v: 47, t: 0, s: JSON.parse(JSON.stringify(v47)) });
-  assertEqual([m.version, m.frigo.construit, Object.values(m.blocs).filter((b) => b === 'refrigerateur').length, countItem(m, 'refrigerateur'), fridgeCount(m, 'carotte')], [STATE_VERSION, true, 1, 0, 3]);
-  // sans foyer : dans l'inventaire, avec ce qu'il gardait
-  for (const [k, b] of Object.entries(v47.blocs)) if (b === 'paillasse') delete v47.blocs[k];
-  const n = migrate({ v: 47, t: 0, s: v47 });
-  assertEqual([n.frigo.construit, countItem(n, 'refrigerateur'), countItem(n, 'carotte'), fridgeCount(n, 'carotte')], [false, 1, 3, 0]);
-});
-
-test('migration v45 → v46 : le repas du jour disparaît, la boîte arrive vide, la famille est rassasiée', () => {
-  const v45 = JSON.parse(JSON.stringify(garden()));
-  delete v45.boite;
-  delete v45.repasJour;
-  v45.version = 45;
-  v45.repas = { heure: 19, besoin: 150, energie: 150, couverture: 100, mange: { conserve: 6 } };
-  const m = migreAvant({ v: 45, t: 0, s: v45 });
-  assertEqual([m.version, 'repas' in m, m.boite, m.repasJour, jaugeFamille(m)], [AVANT_DEMENAGEMENT, false, { items: {} }, null, 100]);
 });
 
 // Fiche 16b : plus de repas à table ; chacun mange quand il a faim (repasStep), à n'importe

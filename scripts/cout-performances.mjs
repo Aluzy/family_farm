@@ -16,9 +16,7 @@
 //     la confirmée et la locale refaites, sans la scène) ;
 //   - en solo : la journée de la page (`tick` chaque seconde, de 6 h à 22 h) et la nuit (`advanceNight` jusqu'au
 //     réveil : minuit, `runNight`) ;
-//   - le contrôle des rôles d'un `bloc.reprendre` sur une case d'une maison habitée (`roleDemande`) ;
-//   - un monde d'avant mis à jour à son premier réveil (la partie récente avancée de tests/engine/anciennes-parties.json,
-//     comme scripts/cout-mise-en-ligne.mjs).
+//   - le contrôle des rôles d'un `bloc.reprendre` sur une case d'une maison habitée (`roleDemande`).
 //
 // Usage : node scripts/cout-performances.mjs [--racine <dossier>] [--parties <dossier>] [--json <fichier>] [--seul 15]
 
@@ -35,7 +33,7 @@ const RACINE = resolve(opt('racine', ROOT));
 const PARTIES = opt('parties', null);
 const SEUL = opt('seul', null);
 const E = await import(engineUrl(RACINE));
-const { MondeRegistre, Monde } = await import(pathToFileURL(join(RACINE, 'worker', 'src', 'monde.mjs')).href);
+const { MondeRegistre } = await import(pathToFileURL(join(RACINE, 'worker', 'src', 'monde.mjs')).href);
 const { Synchro } = await import(pathToFileURL(join(RACINE, 'js', 'ui', 'synchro.js')).href);
 // (une copie d'avant la bascule, --racine : son réglage de l'île allumé, VILLAGE.ACTIF, retiré depuis I9h)
 if (E.DATA.VILLAGE && 'ACTIF' in E.DATA.VILLAGE) E.DATA.VILLAGE.ACTIF = true;
@@ -143,28 +141,6 @@ function mesurerRoles(p) {
   return { mur: st(T), role };
 }
 
-// Un monde d'avant mis à jour à son premier réveil (comme scripts/cout-mise-en-ligne.mjs).
-async function mesurerMiseAJour() {
-  const vieille = JSON.parse(readFileSync(join(RACINE, 'tests', 'engine', 'anciennes-parties.json'), 'utf8')).recente_avancee;
-  const sql = baseSql();
-  const r = new MondeRegistre(sql);
-  const c = r.creer({ proprietaire: 'proprio', nom: 'Alex', partie: vieille });
-  if (!c.ok) throw new Error(c.erreur);
-  const brute = JSON.parse(r.un('SELECT json FROM instantane WHERE rev = 0').json);
-  // (une ferme seule : sans ce qu'une île a, son port compris)
-  for (const k of ['charges', 'amities', 'sacs', 'energies', 'horloge', 'port', 'dehors', 'palier', 'noms', 'chronique']) delete brute[k];
-  brute.version = 103;
-  r.faire('UPDATE instantane SET json = ? WHERE rev = 0', JSON.stringify(brute));
-  r.faire('DELETE FROM meta WHERE cle = ?', 'format');
-  const m = new Map();
-  const b = { async put(k, v, o = {}) { m.set(k, { v, o }); }, async get(k) { const x = m.get(k); return x ? { text: async () => x.v } : null; }, async delete(k) { m.delete(k); }, async list({ prefix }) { return { objects: [...m.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ key: k, size: m.get(k).v.length, customMetadata: m.get(k).o.customMetadata })), truncated: false }; } };
-  const d = new Monde({ storage: { sql }, id: { toString: () => 'vieux' }, getWebSockets: () => [], getTags: () => [], waitUntil: (p) => p }, { SESSIONS: b, ILE_ESSAI: '1' });   // (ILE_ESSAI : pour une copie d'avant la bascule ; sans effet depuis)
-  const t0 = performance.now();
-  await d.charger();
-  const ms = performance.now() - t0;
-  return { ms, empreinte: hache(d.registre.charger()) };
-}
-
 /* ---------- le protocole ---------- */
 
 const s10 = ileA(10);
@@ -187,10 +163,6 @@ for (const [nom, f] of parties) {
   };
   sortie.parties[nom] = ligne;
   console.log(`\n${nom} villageois (${ligne.villageois}) : ${JSON.stringify(ligne)}`);
-}
-if (!SEUL) {
-  sortie.miseAJour = await mesurerMiseAJour();
-  console.log(`\nun monde d'avant mis à jour : ${sortie.miseAJour.ms.toFixed(0)} ms (${sortie.miseAJour.empreinte})`);
 }
 console.table(Object.entries(sortie.parties).map(([n, x]) => ({
   villageois: n, 'pas jour moy': x.pasJour.moy, 'p99': x.pasJour.p99, 'nuit moy': x.pasNuit.moy, 'minuit moy': x.minuit.moy, 'minuit max': x.minuit.max,

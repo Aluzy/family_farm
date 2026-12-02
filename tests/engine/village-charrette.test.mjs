@@ -15,16 +15,7 @@
    Lancer seul : node tests/run-tests.mjs village-charrette
    ========================================================================== */
 
-import {
-  acheterPalier, addItem, arriverVillageois, attribuer, avancerCharrette, awakeMsAtHour, bilanJour, botVillageois,
-  buildAtelier, capaciteCharrette, charretiersDuJour, charretteDu, comptoirDuPort, countItem, DATA, dureeDuVoyage,
-  etatEcurie, executerCommande, farmSeed, farmTerrain, horaireDesVoyages, imageRails, journeeDuVillage,
-  marquerAVendre, migrate, modeCharrette, ouEstLaCharrette, palierRoulant, portDuMonde, poserBloc, poserRails,
-  railsPoses, railsSur, refusDuRole, refusPalier, reprendreBloc, roleDemande, runNight, STATE_VERSION,
-  testMaisonVillageois, trajetCharrette, voieDe, voyagesDuJour, accepterContrat, avancerContrats,
-  retirerCheminDehors, retirerRails, cheminsDehors, horlogeDe, assurerTroncon, botCommerce, charretierPourCommerce,
-  courbeRails, formeRails, IMAGES_RAILS, traceSurRails,
-} from '../../js/engine/index.js';
+import { acheterPalier, addItem, arriverVillageois, attribuer, avancerCharrette, awakeMsAtHour, bilanJour, botVillageois, buildAtelier, capaciteCharrette, charretiersDuJour, charretteDu, comptoirDuPort, countItem, DATA, dureeDuVoyage, etatEcurie, executerCommande, farmSeed, farmTerrain, horaireDesVoyages, imageRails, journeeDuVillage, marquerAVendre, modeCharrette, ouEstLaCharrette, palierRoulant, portDuMonde, poserBloc, poserRails, railsSur, refusDuRole, refusPalier, reprendreBloc, roleDemande, runNight, testMaisonVillageois, trajetCharrette, voieDe, voyagesDuJour, accepterContrat, avancerContrats, retirerCheminDehors, retirerRails, cheminsDehors, horlogeDe, assurerTroncon, botCommerce, charretierPourCommerce, courbeRails, formeRails, IMAGES_RAILS, traceSurRails } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, setInv, test } from './aide.mjs';
 
 const CH = DATA.CHARRETTE;
@@ -345,37 +336,6 @@ test('la voie complète, du quai au port : le wagonnet (V5) y roule, plus vite ;
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde v108 → v109 : la tournée reçoit la charrette au palier de ce qu\'elle portait ; sans tournée, rien', () => {
-  assert(STATE_VERSION >= 109);
-  const avant = (f) => {
-    const { s } = ile(1, 1, false);
-    s.villageois[0].tache = 'navette';
-    delete s.charrette;
-    if (f) f(s);
-    return migrate({ v: 108, t: 0, s: { ...copie(s), version: 108 } });
-  };
-  const rien = avant();
-  assertEqual([rien.version, rien.charrette.capacite, rien.charrette.vitesse], [STATE_VERSION, 1, 1], 'rien : C1 V1');
-  const brouette = avant((s) => addItem(s, 'brouette', 1));
-  assertEqual([brouette.charrette.capacite, brouette.charrette.vitesse], [2, 2], 'une brouette : C2 V2');
-  const sansPlace = avant((s) => { addItem(s, 'charrette', 1); s.cheval = { monte: false, nourri: true, attache: null }; });
-  assertEqual([sansPlace.charrette.capacite, sansPlace.charrette.vitesse, sansPlace.charrette.cheval], [3, 2, null], 'la charrette et le cheval, sans Écurie : C3 V2');
-  const avecPlace = avant((s) => { assert(ecurie(s)); addItem(s, 'charrette', 1); s.cheval = { monte: false, nourri: true, attache: null }; });
-  assertEqual([avecPlace.charrette.capacite, avecPlace.charrette.vitesse, avecPlace.charrette.cheval && avecPlace.charrette.cheval.arrive], [3, 3, 0], 'avec l\'Écurie : C3 V3, son cheval offert');
-  // sans tournée : rien
-  const { s } = ile(1, 1, false);
-  assertEqual('charrette' in migrate({ v: 108, t: 0, s: { ...copie(s), version: 108 } }), false);
-  // une partie solo : le format seul
-  const solo = copie(partie(1));
-  assertEqual('charrette' in migrate({ v: 108, t: 0, s: { ...solo, version: 108 } }), false);
-  // une charrette et des rails déjà là sont relus
-  const { s: s2 } = ile();
-  poserRails(s2, 1000); poserRails(s2, 1001);
-  s2.charrette.capacite = 99;
-  const m = migrate({ v: 108, t: 0, s: { ...copie(s2), version: 108 } });
-  assertEqual([m.charrette.capacite, railsPoses(m).size], [CH.CAPACITES.length, 2]);
-});
 
 /* ---------- en ligne : les rôles ---------- */
 

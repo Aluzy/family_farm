@@ -11,7 +11,7 @@
    monde en ligne ; #invitation, #connexion, #ami), ni après un rechargement dans le même onglet.
    La partie d'avant (js/ui/transfert.js) : « 🔎 Retrouver ma partie d'avant » mène à l'ancienne adresse du jeu, qui
    revient ici avec elle ; l'écran le dit, ou demande laquelle garder quand une partie est déjà commencée ici. */
-import { migrate } from '../engine/state.js';
+import { migrate, partieLisible } from '../engine/state.js';
 import { familyName, setupPending } from '../engine/depart.js';
 import { levelReached } from '../engine/levels.js';
 import { SAVE_KEY } from './store.js';
@@ -36,7 +36,10 @@ export function ecranTitreVoulu() {
 export function partieEnregistree(raw = safeStorageGet(SAVE_KEY)) {
   if (!raw) return null;
   try {
-    const s = migrate(JSON.parse(raw));
+    const lue = JSON.parse(raw);
+    // (une partie d'avant l'île ne se reprend plus : comme s'il n'y en avait pas, js/ui/storage.js la met de côté)
+    if (!partieLisible(lue)) return null;
+    const s = migrate(lue);
     if (setupPending(s)) return { commencee: false, ligne: 'Une partie à peine commencée' };
     const nom = familyName(s);
     return { commencee: true, ligne: `${nom ? `Famille ${nom} · ` : ''}Jour ${s.day} · niveau ${levelReached(s)}` };

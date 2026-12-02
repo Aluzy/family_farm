@@ -8,10 +8,7 @@
    Lancer seul : node --test tests/engine/sans-penalite.test.mjs (ou node tests/run-tests.mjs sans-penalite).
    ========================================================================== */
 
-import {
-  addItem, advanceNight, allDevices, awakeMsAtHour, countItem, DATA, migrate, nightLengthMs, objectiveChapter, runNight, startNight,
-  STATE_VERSION, testFarmMap, testFermeConstruite, tick,
-} from '../../js/engine/index.js';
+import { addItem, advanceNight, allDevices, awakeMsAtHour, countItem, DATA, nightLengthMs, objectiveChapter, runNight, startNight, testFarmMap, testFermeConstruite, tick } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, PENALITES_DU_JEU, sansPenalite, test } from './aide.mjs';
 
 // La ferme d'essai (F0-6 : des maisons meublées, des bêtes, des appareils, un frigo), avec des
@@ -93,15 +90,3 @@ test('B-1 : la ration entamée des poules se garde ; un cheval pas nourri n\'est
   assertEqual(s.poulailler.restes, 1);
   assertEqual(DATA.CHEVAL.VITESSE_FAIM, DATA.CHEVAL.VITESSE, 'cheval : la même vitesse, nourri ou pas (vitesseCheval)');
 }));
-
-test('B-1 : une partie d\'avant (v70) retrouve ses appareils à neuf, rallumés s\'ils étaient en panne', () => {
-  const s = ferme();
-  const L = allDevices(s);
-  L[0].usure = DATA.USURE.PANNE; L[0].allume = false;
-  if (L[1]) { L[1].usure = 42; L[1].usureMs = 999; }
-  const m = migrate({ v: 70, t: 0, s: { ...JSON.parse(JSON.stringify(s)), version: 70 } });
-  assertEqual(m.version, STATE_VERSION);
-  const M = allDevices(m);
-  assert(M.every((d) => d.usure === 0 && d.usureMs === 0), 'à neuf');
-  assertEqual(M[0].allume, true, 'la panne l\'avait éteint : rallumé');
-});

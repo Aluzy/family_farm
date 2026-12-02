@@ -14,14 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-amitie.
    ========================================================================== */
 
-import {
-  addItem, amitieAvec, amitieVillageois, amitieVillageoisNuit, arriverVillageois, attribuer, confierGout,
-  connaissance, countItem, createNewGame, DATA, demandesDe, demandesNuit, demandesOuvertes, demandesVillageoisNuit,
-  donnerPresent, echangeVillageois, HAMEAU_VILLAGE, invitationDuMoment, invitationsNuit, invitesModele, inviter,
-  liensPourLaCarte, migrate, offrirVillageois, palierAmitie, parlerVillageois, paroleVillageois, proposVillageois,
-  relationsInvitables, rendreDemande, servirRepas, souvenirParole, STATE_VERSION, sujetsVillageois, tacheSansHumeur,
-  tachesNuit, testMaisonVillageois, trouverPnj, villageoisDe, donnerOutil,
-} from '../../js/engine/index.js';
+import { addItem, amitieAvec, amitieVillageois, amitieVillageoisNuit, arriverVillageois, attribuer, confierGout, connaissance, countItem, DATA, demandesDe, demandesNuit, demandesOuvertes, demandesVillageoisNuit, donnerPresent, echangeVillageois, HAMEAU_VILLAGE, invitationDuMoment, invitationsNuit, invitesModele, inviter, liensPourLaCarte, offrirVillageois, palierAmitie, parlerVillageois, paroleVillageois, proposVillageois, relationsInvitables, rendreDemande, servirRepas, souvenirParole, sujetsVillageois, tacheSansHumeur, tachesNuit, testMaisonVillageois, trouverPnj, villageoisDe, donnerOutil } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -326,32 +319,4 @@ test('les propos : ni hameau, ni calèche, ni cousin, ni fête ; les sujets de l
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde : v90 → v91 ; l\'amitié des villageois réparée, les hameaux intacts ; sans villageois, rien', () => {
-  assert(STATE_VERSION >= 91, 'le format 91 ou plus');
-  const { s, V: [v, w] } = ile();
-  parler(s, v.id);
-  const m = migrate(copie(s));
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual(m.amitie.pnj[v.id], s.amitie.pnj[v.id], 'gardée telle quelle');
-  // (une partie de v89 : sans fiche d'amitié, des goûts abîmés, un présent illisible, la demande d'un parti)
-  const vieille = { ...copie(s), version: 90 };
-  delete vieille.amitie.pnj[v.id];
-  vieille.villageois[1].gouts = { licorne: 'adore' };
-  vieille.amitie.pnj[w.id].present = { objet: 'licorne', n: 2 };
-  vieille.amitie.pnj.hameau_1 = { pts: 33, gouts: {} };
-  vieille.demandes = { seq: 2, faites: 0, annonces: [], liste: [{ id: 'dem-1', hameau: HAMEAU_VILLAGE, membre: 'vg-9', objet: 'pain', n: 1, fin: 99 }, { id: 'dem-2', hameau: 'h1', membre: 'h1:0', objet: 'pain', n: 1, fin: 99 }] };
-  const r = migrate(vieille);
-  assertEqual(r.version, STATE_VERSION);
-  assertEqual(r.amitie.pnj[v.id].pts, A().ACCUEIL, 'l\'accueil');
-  assert(Object.keys(r.villageois[1].gouts).length && Object.keys(r.villageois[1].gouts).every((it) => DATA.OBJETS[it]), 'des goûts tirés');
-  assert(!('present' in r.amitie.pnj[w.id]), 'le présent illisible s\'en va');
-  assertEqual(r.amitie.pnj.hameau_1, { pts: 33, gouts: {} }, 'un habitant : pas touché (I7f)');
-  assertEqual(r.demandes.liste.map((d) => d.id), ['dem-2'], 'la demande d\'un villageois parti s\'oublie');
-  // (sans villageois : rien ne change)
-  const sans = { ...copie(createNewGame(3)), version: 89 };
-  const z = migrate(copie(sans));
-  assert(!('villageois' in z), 'pas de villageois');
-  assertEqual(z.amitie, sans.amitie, 'l\'amitié telle quelle');
-});
 

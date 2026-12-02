@@ -9,16 +9,8 @@
    ========================================================================== */
 
 import { test } from 'node:test';
-import {
-  makePlot,
-  addItem, awakeMsAtHour, boitePosee, buildFridge, decalerPartie, FERME_DANS_MONDE, FERME_GENEREE, MONDE, buyCow,
-  buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, grantTech, farmTerrain, growDue, irrigate,
-  migrate, maxStage, startPlots, openStation, plant, plotAtTile, robotStep, shelfLife, depenserMembre, mangeurs,
-  repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick,
-  unlockLevel, zoneTile,
-} from '../../js/engine/index.js';
+import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, grantTech, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, robotStep, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { noterEncyclopedie, toutVoir } from '../../js/engine/index.js';
-import { ETAPES } from '../../js/engine/didacticiel.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
 import { estEau as estEauAide } from '../../js/engine/ile/vie.js';
 import { refusPoseIle as refusPoseIleAide } from '../../js/engine/ile/village.js';
@@ -296,51 +288,6 @@ export function auto5(...batiments) {
   return s;
 }
 
-// Sauvegarde de la version 14 : une partie d'avant la fusion, avec l'ancien
-// Potager (6 / 9 / 12 / 16 / 20 parcelles) et l'ancien Champ (4 / 6 / 9 / 12 / 16,
-// à construire). `potager` et `champ` : niveaux d'alors (champ 0 : pas construit).
-export function v14State({ potager = 1, champ = 0 } = {}, mutate) {
-  const anciennes = { potager: [6, 9, 12, 16, 20], champ: [4, 6, 9, 12, 16] };
-  const plots = (n, lieu) => Array.from({ length: n }, (_, i) => ({ id: `${lieu}-${i + 1}`, lieu, culture: null, stade: 0, arrose: false, semis: 'meme', verrou: null }));
-  const s = ancienne(6);
-  s.potager = { niveau: potager, parcelles: plots(anciennes.potager[potager - 1], 'potager') };
-  s.champ = champ > 0
-    ? { construit: true, niveau: champ, parcelles: plots(anciennes.champ[champ - 1], 'champ') }
-    : { construit: false, niveau: 1, parcelles: [] };
-  s.nuit.auto = { ...s.nuit.auto, champ: false };
-  s.campagne.chapitre = 4;
-  s.version = 14;
-  if (mutate) mutate(s);
-  return JSON.parse(JSON.stringify(s));
-}
-
-// Une partie d'avant le déménagement, sur la ferme du grand-père (la carte de Tiled, sans
-// graine) : la partie de test, sans sa carte, avec les parcelles de départ de la ferme dessinée.
-// Pour les tests des anciennes migrations.
-export function ancienne(seed = 1) {
-  const s = createInitialState(seed);
-  delete s.carte;
-  s.potager.parcelles = startPlots();
-  return s;
-}
-
-// Les anciennes migrations, jusqu'à la version 46 : la dernière sur la ferme du grand-père,
-// avant le déménagement (v46 → v47, demenagement.test.mjs).
-export const AVANT_DEMENAGEMENT = 46;
-
-// Une partie d'aujourd'hui ramenée d'avant le grand monde (version `v` < 52) : ses cases sur la
-// largeur de sa ferme seule, comme la migration 51 → 52 les trouve (decalerPartie, state.js).
-export function avantLeMonde(s, v) {
-  return { ...decalerPartie(s, -1), version: v };
-}
-
-// La case `i` du monde, sur la largeur de la ferme seule (celle d'une partie d'avant le monde).
-export function caseDeLaFerme(i) {
-  const [ox, oy] = FERME_DANS_MONDE;
-  return (Math.floor(i / MONDE.LARGEUR) - oy) * FERME_GENEREE.LARGEUR + (i % MONDE.LARGEUR) - ox;
-}
-export const migreAvant = (save) => migrate(save, AVANT_DEMENAGEMENT);
-
 // Ce qu'une parcelle porte, sans son identifiant ni son lieu (que la fusion renumérote).
 export function plotContent(p) {
   const { id, lieu, case: kase, ...reste } = p;
@@ -438,25 +385,6 @@ export const champ = (c, r) => zoneTile(2, (r + 1) * 8 + c + 1, T1);
 
 // Le terrain des parties de test (createInitialState(1) : la ferme générée de la graine '1').
 export const T1 = farmTerrain({ carte: { graine: '1' } });
-
-// FLU-42 : une partie migrée qui avait déjà labouré, planté et arrosé (ou dépassé le
-// chapitre 1) a les trois nouvelles étapes du chapitre 1 validées.
-export function chapter1StepsDone(c) {
-  return { ...c, compteurs: { ...c.compteurs, labours: 6, semis: 6, arroseesMax: 6 } };
-}
-
-// La campagne d'une partie migrée avant la v68 (où l'autonomie quitte le jeu), sans les compteurs qu'elle
-// garde jusque-là (ceux des nuits à 100 % et de la tenue) : les tests des anciennes migrations, qui
-// s'arrêtent avant, la comparent à une campagne d'aujourd'hui.
-// Les étapes du didacticiel d'avant la v68 : l'« autonomie » y était la cinquième (une ancienne partie
-// les compte ainsi).
-export const ETAPES_AVANT_68 = [...ETAPES.slice(0, 4), 'autonomie', ...ETAPES.slice(4)];
-
-export function sansCompteurs68(c) {
-  if (!c || !c.compteurs) return c;
-  const { serie100, nuits100, tenue, tenueDerniere, tenueReussie, ...k } = c.compteurs;
-  return { ...c, compteurs: k };
-}
 
 // L'île de 300 × 300 (docs/ile-300.md) : le village fondé, pour les essais du port : la place du village (le panneau)
 // près du point d'apparition, le comptoir du port sur la rive la plus proche, un villageois (sans maison) s'il n'y en a

@@ -14,20 +14,12 @@
    Lancer seul : node tests/run-tests.mjs village-mercerie.
    ========================================================================== */
 
-import {
-  etapesDe,
-  achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer,
-  botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA,
-  donnerOutil, enVenteAuCommerce, executerCommande, farmSeed, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour,
-  migrate, ouvrirCommerce, portDuMonde, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce,
-  runNight, STATE_VERSION, teintesDe, testMaisonVillageois, trouverVillageois,
-} from '../../js/engine/index.js';
+import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, donnerOutil, enVenteAuCommerce, executerCommande, farmSeed, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour, ouvrirCommerce, portDuMonde, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { auChaud } from '../../js/engine/villageois-journee.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
-const copie = (o) => JSON.parse(JSON.stringify(o));
 const AR = DATA.ARTISANS, M = AR.COMMERCES.mercerie;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
 
@@ -57,9 +49,6 @@ function mercerie(n = 2, seed = 1) {
   v.bourse = 2000;
   return { s, V, v, c: r.commerce, local };
 }
-
-// (vide un objet de l'inventaire)
-const vider = (s, o) => { if (s.inventaire && s.inventaire[o]) s.inventaire[o] = []; };
 
 /* ---------- la sorte, ses recettes, leurs prix ---------- */
 
@@ -242,25 +231,6 @@ test('l\'Atelier : sans mercerie, le joueur tisse et coud lui-même ; une mercer
 });
 
 /* ---------- la sauvegarde, le joueur automatique ---------- */
-
-test('la sauvegarde : v100 → v101 ; le second et les teintes gardés, réparés ; une partie d\'avant laissée telle quelle', () => {
-  assertEqual(STATE_VERSION >= 101, true, 'le format 101 (ou après)');
-  const { s, V, c } = mercerie(3);
-  c.second = V[1].id;
-  V[1].tache = 'mercerie'; V[1].commerce = c.id;
-  c.stock = { manteau_chaud: 2 };
-  c.teintes = { manteau_chaud: { rouge: 1, licorne: 4 } };
-  const m = migrate({ ...copie(s), version: 100 });
-  assertEqual(m.version, STATE_VERSION);
-  const mc = m.commerces[0];
-  assertEqual([mc.second, mc.teintes], [V[1].id, { manteau_chaud: { rouge: 1 } }], 'gardé, la couleur inconnue ôtée');
-  const abime = copie(s);
-  abime.commerces[0].second = 'personne';
-  abime.commerces[0].teintes = { manteau_chaud: { rouge: 9 }, fil: { bleu: 2 } };
-  const a = migrate({ ...abime, version: 100 });
-  assertEqual([a.commerces[0].second, a.commerces[0].teintes], [undefined, { manteau_chaud: { rouge: 2 } }], 'réparé : borné par le stock');
-  assertEqual([a.villageois[1].tache, a.villageois[1].commerce], [null, undefined], 'un second sans commerce reprend sans tâche');
-});
 
 test('le joueur automatique : la forge ouverte, il prépare la mercerie (la bergère, le local, les clous de la forge), puis l\'ouvre', () => {
   // (I5c : le plafond, un 2e commerce attend quatre villageois et le port au niveau 2)

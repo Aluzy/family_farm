@@ -1,7 +1,7 @@
 // Le moteur du jeu, en un seul point d'entrée : pour les tests, la simulation et la
 // console. Dans le jeu, chaque module importe directement ce dont il a besoin.
-// (le récit, les hameaux, leurs habitants et la calèche sont retirés à la bascule, fiche I9h ; ce que les migrations des
-// parties d'avant en gardent : migration-avant.js, qui n'est lu que par elles)
+// (le récit, les hameaux, leurs habitants et la calèche sont retirés à la bascule, fiche I9h ; les parties d'avant l'île
+// de 300 × 300 ne se lisent plus, docs/ile-300.md C5)
 
 export { RAW_DATA } from '../data.generated.js';
 export * from './catalog.js';
@@ -74,7 +74,6 @@ export * from './demandes.js';
 export * from './naturaliste.js';
 export * from './meteo.js';
 export * from './voisins.js';
-export * from './demenagement.js';
 export * from './decouverte.js';
 export * from './encyclopedie.js';
 export * from './plantation.js';
@@ -96,7 +95,11 @@ export * from './garde-manger.js';
 export * from './traits.js';
 export * from './noms.js';
 export * from './chronique.js';
-export * from './migration-ile.js';
+// Le passage des fermes d'avant sur l'île n'existe plus (les parties d'avant ne se lisent plus) ; le serveur du jeu en
+// ligne (worker/src/monde.mjs) demande encore ces trois noms : une partie n'est jamais « d'avant », rien ne passe.
+export const partieDAvant = () => false;
+export const migrerVersLIle = () => false;
+export const cadeauDuMonde = () => {};
 export * from './taches.js';
 export * from './tableau.js';
 export * from './bourse.js';

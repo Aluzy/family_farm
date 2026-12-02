@@ -3,27 +3,9 @@
    Lancer seul : node --test tests/engine/cuisine.test.mjs (ou node tests/run-tests.mjs cuisine).
    ========================================================================== */
 
+import { actionCost, addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll, hasTech, ingredientOptions, isBroken, isBuyable, isPerishable, loadShedding, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent, recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, snackEnergy, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects, techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, wakeEnergy, waterAll, waterCostFor, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
 import {
-  startFarm,
-  startHousehold,
-  startLot4,
-  actionCost, addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling,
-  cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy,
-  dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll,
-  hasTech, houseRepaired, ingredientOptions, inventoryCounts, isBroken, isBuyable, isPerishable, loadShedding,
-  lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, migrate, millPending, millTimeLeft,
-  moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent,
-  recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice,
-  shelfLife, simulateOffline, sleep, snackEnergy, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects,
-  techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir,
-  testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel,
-  upgradeCost, upgradeDevice, valeurAliment, wakeEnergy, waterAll, waterCostFor, wheatForHens, wheatTotal, prixIle,
-  roundPct, encaisserVente,
-} from '../../js/engine/index.js';
-import {
-  affamer, assert, assertEqual, construireFrigo, atelier, AVANT_DEMENAGEMENT, boite, coldRoom, farm, fillSheep,
-  garden, kwh, matin, migreAvant, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce,
-  test,
+  affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- Lot 5 : stations, recettes, Livre de recette ---------- */
@@ -756,15 +738,6 @@ test('arbre v2 : arrosage prioritaire quand l\'eau manque', () => {
   assertEqual(findPlot(t, 'potager-2').stade, 4, '24 h après l\'arrosage de 7 h, elle a poussé');
 });
 
-test('version 1.19 : Réveil matinal I et II et Routine familiale sont retirés, remboursés, avec le réglage « Dormir tout seul »', () => {
-  const vieille = { ...createInitialState(1), version: 35, technologies: ['reveil_1', 'reveil_2', 'fa_routine', 'fa_sommeil'], routine: true, pieces: 10 };
-  vieille.pointsTech = { ...vieille.pointsTech, solde: 0 };
-  const m = migreAvant({ v: 35, t: 0, s: vieille });
-  assertEqual([m.version, m.technologies, m.routine, m.pieces, m.pointsTech.solde], [AVANT_DEMENAGEMENT, ['fa_sommeil'], undefined, 10 + 200 + 500 + 2500, 1 + 1 + 3]);
-  for (const id of ['reveil_1', 'reveil_2', 'fa_routine']) assertEqual(DATA.ARBRE.noeuds[id], undefined, id);
-  assertEqual(createInitialState(1).routine, undefined);
-});
-
 test('Pain à l\'ail : retire bien 1 pain du stock, comme n\'importe quel autre ingrédient', () => {
   const s = atelier();
   unlockRecipes(s);
@@ -1355,44 +1328,6 @@ test('sérialisation JSON : préparations en cours, appareils et plats font l\'a
   runFor(copy, 30);
   assertEqual(copy, s, 'la copie continue exactement comme l\'original');
   assertEqual([countItem(copy, 'pain'), countItem(copy, 'farine')], [1, 1]);
-});
-
-test('migration v5 (Lot 4) → v6 (puis v7) : les stations apparaissent, la partie est gardée', () => {
-  const v5 = {
-    version: 5, day: 20, awakeSeconds: 8, pieces: 432, rngSeed: 4, stats: {},
-    unlockedTabs: ['ferme', 'famille', 'inventaire', 'comptoir'], marche: {},
-    ...startFarm(), ...startHousehold(), ...startLot4(),
-  };
-  delete v5.nuit.bonusPlats;
-  const m = migreAvant({ v: 5, t: 0, s: v5 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces], [20, 432]);
-  for (const id of ['four', 'cuisine', 'moulin']) {
-    assertEqual(m.stations[id], { construit: false, tache: null, appareil: null }, id);
-  }
-  assertEqual(['bonusPlats' in m.nuit, m.nuit.termine], [false, {}], 'version 1.8 : plus de bonus de santé');
-  assertEqual(inventoryCounts(m).conserve, 160);
-  // une sauvegarde déjà en v6 n'est pas modifiée par la migration
-  const again = migreAvant({ v: 6, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again.stations, m.stations);
-  // l'état migré (puis déménagé sur sa terre sauvage) construit, cuisine et dort
-  const d = migrate({ v: AVANT_DEMENAGEMENT, t: 0, s: m });
-  assertEqual(houseRepaired(d), true, 'le foyer rebâti');
-  assertEqual(testBatir(reach(d, 'four'), 'four').ok, true);
-  assertEqual(d.unlockedTabs.includes('recettes'), true);
-  addItem(d, 'farine', 2);
-  assertEqual(startRecipe(d, 'pain').ok, false, 'le réservoir de cette sauvegarde est vide');
-  d.eauMl = ml(5);
-  assertEqual(startRecipe(d, 'pain').ok, true);
-  d.awakeMs = 30000;
-  assertEqual(sleep(d).termine, { pain: 1 });
-});
-
-test('migration v0 → version courante : les chaînes mènent au Lot 5', () => {
-  const m = migreAvant({ v: 0, t: 0, s: { day: 2, awakeSeconds: 0, pieces: 55, rngSeed: 3, unlockedTabs: ['ferme'], stats: {} } });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.stations.moulin.construit, false);
-  assertEqual(allDevices(m).length, 3);
 });
 
 // Arbre v2 : offre tous les nœuds de recettes (sans leurs prérequis).

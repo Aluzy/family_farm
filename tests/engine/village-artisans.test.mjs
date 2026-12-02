@@ -16,20 +16,12 @@
    Lancer seul : node tests/run-tests.mjs village-artisans.
    ========================================================================== */
 
-import {
-  achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer,
-  awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe,
-  conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain,
-  journeeDuVillage, locaux, lotCommerce, lotsDuJour, migrate, nomDe, ouvrirCommerce, parlerVillageois,
-  paroleVillageois, portDuMonde, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, STATE_VERSION,
-  tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui,
-} from '../../js/engine/index.js';
+import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmSeed, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, portDuMonde, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
-const copie = (o) => JSON.parse(JSON.stringify(o));
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
 
@@ -291,24 +283,6 @@ test('le tableau : une ligne par commerce ; l\'artisan rapporte ce qu\'il paie �
   const l = T.lignes.find((x) => x.id === v.id);
   assertEqual([l.tache, l.valeur], ['forge', L.paye], 'son produit : ce qu\'il a payé à la ferme');
   assertEqual(l.part, 0, 'pas de part : il est payé par son commerce');
-});
-
-test('la sauvegarde : v98 → v99 ; les commerces et les artisans gardés, réparés ; une partie d\'avant laissée telle quelle', () => {
-  assert(STATE_VERSION >= 99, 'le format 99 au moins (I5c : 100, I5b : 101)');
-  const { s, v, c } = forge();
-  c.stock = { lingot_fer: 2 };
-  c.commandes = [{ n: 1, recette: 'clous', facon: true, prix: 7, jour: 2 }];
-  const m = migrate({ ...copie(s), version: 98 });
-  assertEqual(m.version, STATE_VERSION);
-  const mc = m.commerces[0], mv = m.villageois.find((x) => x.id === v.id);
-  assertEqual([mc.id, mc.stock, mc.commandes.length, mc.ouvert, mv.tache, mv.commerce], [c.id, { lingot_fer: 2 }, 1, true, 'forge', c.id], 'gardé');
-  const abime = copie(s);
-  abime.commerces = [{ id: 'x', sorte: 'licorne' }, { ...copie(c), stock: { lingot_fer: -3, rien: 2 }, commandes: [{ recette: 'nimporte' }], journal: 'x' }];
-  abime.villageois[1].tache = 'forge';
-  abime.villageois[1].envies = { forge: 'x', licorne: 3 };
-  const a = migrate({ ...abime, version: 98 });
-  assertEqual([a.commerces.length, a.commerces[0].stock, a.commerces[0].commandes, a.commerces[0].journal], [1, {}, [], []], 'réparé');
-  assertEqual([a.villageois[1].tache, a.villageois[1].envies], [null, {}], 'pas d\'artisan sans commerce');
 });
 
 test('les commandes du moteur : commerce.ouvrir, commerce.acheter, commerce.commander', () => {

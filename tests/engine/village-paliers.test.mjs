@@ -77,13 +77,6 @@ test('une partie neuve suit les paliers : state.palier, la forme de state.campag
   // rechargée, la partie garde son palier (pas de nouveau format : le champ n'existe que dans une partie neuve)
   const relue = migrate(JSON.parse(JSON.stringify(s)));
   assertEqual([relue.palier, paliersSuivis(relue)], [1, true]);
-  // une partie d'avant (sans palier ni port) : sans palier, elle garde ses chapitres ; rechargée, elle passe sur l'île et
-  // son chapitre devient son palier (fiche I7f, migration-ile.js)
-  const { palier: _p, port: _q, ...avant } = JSON.parse(JSON.stringify(s));
-  avant.campagne.chapitre = 3;
-  assertEqual([paliersSuivis(avant), chapterProgress(avant).titre], [false, DATA.CHAPITRES.liste[2].titre]);
-  const passee = migrate(JSON.parse(JSON.stringify(avant)));
-  assertEqual([passee.palier, paliersSuivis(passee)], [3, true], 'une partie d\'avant passée sur l\'île');
 });
 
 test('chaque objectif du chantier se compte, et un champ absent compte 0', () => {

@@ -11,16 +11,9 @@
    Lancer seul : node --test tests/engine/equipement.test.mjs (ou node tests/run-tests.mjs equipement).
    ========================================================================== */
 
-import {
-  actionCost, addItem, addMember, alerteFaim, alerteSortie, capaciteSac, casesMembre, choixPieces, countItem,
-  createInitialState, DATA, eatSnack, economiePct, enExpedition, equiper, farmTerrain, getNotifications,
-  mainCharacter, marcherMembre, migrate, portionsSac, poserSac, refusPiece, remplirSac, removeMember,
-  reparerPartie, reprendreSac, retirerPiece, retirerSac, sacCounts, sacPorte, spoil, STATE_VERSION, vitessePied,
-  voirAutour, vueNuitPct, aiderMembre, jaugeMembre, botDay, energyMax, craft, craftStatus,
-} from '../../js/engine/index.js';
+import { actionCost, addItem, alerteFaim, alerteSortie, capaciteSac, casesMembre, choixPieces, countItem, createInitialState, DATA, eatSnack, economiePct, enExpedition, equiper, farmTerrain, getNotifications, mainCharacter, marcherMembre, portionsSac, poserSac, refusPiece, remplirSac, removeMember, reprendreSac, retirerPiece, retirerSac, sacCounts, sacPorte, spoil, vitessePied, voirAutour, vueNuitPct, aiderMembre, jaugeMembre, botDay, energyMax, craft, craftStatus } from '../../js/engine/index.js';
 import { assert, assertEqual, partie, reach, setInv, test } from './aide.mjs';
 
-const copie = (x) => JSON.parse(JSON.stringify(x));
 const aLHeure = (s, h) => { s.awakeMs = Math.round((h - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000); return s; };
 const principal = (s) => mainCharacter(s).id;
 const autreAdulte = (s) => s.famille.membres.find((m) => !m.enfant && m.id !== principal(s)).id;
@@ -253,28 +246,6 @@ test('sac : ce qu\'il contient périme comme l\'inventaire ; les alertes de l\'e
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('migration v59 → v60 : personne n\'est équipé, pas de sac ; la partie se répare et se relit', () => {
-  assert(STATE_VERSION >= 60);
-  const neuve = createInitialState(4);
-  assertEqual(neuve.equipement, { membres: {}, sac: null });
-  const { equipement, ...v59 } = copie(neuve);
-  const m = migrate({ v: 59, t: 0, s: { ...v59, version: 59 } }, 60);
-  assertEqual([m.version, m.equipement], [60, { membres: {}, sac: null }]);
-  // une partie équipée se sauvegarde et se relit telle quelle
-  const s = partie(1);
-  setInv(s, { casque_lampe: 1, sac_petit: 1, carotte: 3 });
-  equiper(s, principal(s), 'casque_lampe');
-  poserSac(s, 'sac_petit');
-  remplirSac(s, 'carotte', 3);
-  const relue = migrate({ v: s.version, t: 0, s: copie(s) });
-  assertEqual(relue.equipement, s.equipement);
-  // abîmée : l'équipement en texte reprend la forme de départ
-  const b = copie(s);
-  b.equipement = 'casque';
-  assertEqual(reparerPartie(b).equipement, { membres: {}, sac: null });
-  assertEqual(casesMembre({ ...b, equipement: { membres: { x: 'y' } } }, 'x'), [null, null, null]);
-});
 
 /* ---------- le joueur automatique ---------- */
 

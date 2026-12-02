@@ -4,18 +4,9 @@
    ========================================================================== */
 
 import {
-  blocsPoses, buildCatalog, buildFridge, buyHoe, buyItem, composeFamily, createInitialState,
-  createNewGame, DATA, familyName, farmOpen, farmSeed, findMember, finishSetup, formatNumber,
-  graineDemenagement, houseRepaired, inventoryCounts, isOwned, levelBlock,
-  mainCharacter, marcheFerme, memberPortrait, memberRemovalBlock, memberStyle, migrate,
-  migrateDepart, mulberry32, portraitEmoji, RAW_DATA, removeMember, sellItem, setFamilyName,
-  setMainCharacter, setMemberProfile, setupPending, simulateGame, starterBlock, starterOf,
-  STATE_VERSION, tankCapacity, testBatir, testSetLevel, tick, toggleDevice, unlockLevel,
-  upgradeDevice, upgradeTank,
+  blocsPoses, buildCatalog, buildFridge, buyHoe, buyItem, composeFamily, createInitialState, createNewGame, DATA, familyName, farmOpen, farmSeed, findMember, finishSetup, formatNumber, houseRepaired, inventoryCounts, isOwned, levelBlock, mainCharacter, marcheFerme, memberPortrait, memberRemovalBlock, memberStyle, migrate, mulberry32, portraitEmoji, RAW_DATA, removeMember, sellItem, setFamilyName, setMainCharacter, setMemberProfile, setupPending, simulateGame, starterBlock, starterOf, STATE_VERSION, tankCapacity, testBatir, testSetLevel, tick, toggleDevice, unlockLevel, upgradeDevice, upgradeTank,
 } from '../../js/engine/index.js';
-import {
-  assert, assertEqual, AVANT_DEMENAGEMENT, avecLune, migreAvant, ml, runFor, sansPenalite, test,
-} from './aide.mjs';
+import { assert, assertEqual, avecLune, runFor, sansPenalite, test } from './aide.mjs';
 
 // (le courrier d'avant est retiré à la bascule, I9h : une lettre reçue se lit dans state.courrier)
 const mailReceived = (s, id) => (s.courrier || []).some((l) => l.id === id);
@@ -53,32 +44,6 @@ test('sérialisation JSON aller-retour identique', () => {
   assertEqual(roundTripped, s);
 });
 
-test('migration factice v0 → version courante', () => {
-  const legacy = { day: 3, awakeSeconds: 10, pieces: 80, rngSeed: 9, unlockedTabs: ['ferme'], stats: {} };
-  // pas de champ `version` : doit être traité comme version 0 et migré jusqu'au bout
-  const migrated = migreAvant({ v: 0, t: Date.now(), s: legacy });
-  assertEqual(migrated.version, AVANT_DEMENAGEMENT);
-  assertEqual(migrated.day, 3);
-  assertEqual(migrated.pieces, 80);
-  assertEqual(migrated.panneaux.length, 1);
-});
-
-test('migration v1 (Lot 0) → version courante : garde la partie et ajoute le parc', () => {
-  const v1 = { version: 1, day: 4, awakeSeconds: 12, pieces: 200, rngSeed: 3, unlockedTabs: ['ferme'], stats: { a: 1 } };
-  const m = migreAvant({ v: 1, t: 0, s: v1 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.day, 4);
-  assertEqual(m.pieces, 200);
-  assertEqual(m.stats, { a: 1 });
-  assertEqual(m.panneaux.length, 1);
-  assertEqual(m.batteries.length, 1);
-  assertEqual(m.pompe.id, 'pompe');
-  assertEqual(m.eauMl, ml(0));
-  // l'état migré doit pouvoir tourner
-  tick(m, 0.2);
-  assertEqual(m.awakeMs, 12200, '12 s converties en ms, plus un pas de 0,2 s');
-});
-
 test('migrate() ne plante pas sur une entrée déjà à jour', () => {
   const s = createInitialState(5);
   const migrated = migrate({ v: STATE_VERSION, t: Date.now(), s });
@@ -93,7 +58,7 @@ test('import d\'un texte invalide sans plantage', () => {
     let threw = false;
     let result;
     try {
-      result = migreAvant(bad);
+      result = migrate(bad);
     } catch (e) {
       threw = true;
     }
@@ -178,7 +143,7 @@ test('données : chaque culture connaît sa découpe sur la carte', () => {
 
 test('une nouvelle partie : sur l\'île (docs/ile-300.md), 1 500 pièces, une tente, rien de bâti ni à manger', () => {
   const s = createNewGame(1);
-  assertEqual(farmSeed(s), graineDemenagement(s), 'sa ferme : celle de sa graine');
+  assertEqual(farmSeed(s), String((s.rngSeed >>> 0) % 1000000), 'sa ferme : celle de sa graine');
   assertEqual([s.pieces, inventoryCounts(s), s.potager.parcelles, s.potager.houe, blocsPoses(s)], [1500, { tente: 1 }, [], false, {}]);
   assertEqual([houseRepaired(s), farmOpen(s), tankCapacity(s), s.unlockedTabs.includes('comptoir')], [false, false, 0, false]);
   assertEqual(['panneau', 'batterie', 'pompe', 'reservoir'].map((t) => isOwned(starterOf(s, t))), [false, false, false, false]);
@@ -259,19 +224,6 @@ test('accueil : la famille décrite par le joueur remplace celle de départ', ()
   const seul = createNewGame(2);
   assert(composeFamily(seul, { perso: 1, prenom: 'Max', nom: 'Petit' }).ok);
   assertEqual([seul.famille.membres.length, seul.famille.animaux.length], [1, 0], 'seul, sans animal');
-});
-
-test('version 1.12 : migration v28 → v29 : une partie en cours est déjà installée', () => {
-  const old = JSON.parse(JSON.stringify(createInitialState(1)));
-  old.version = 28;
-  for (const k of ['nom', 'principal', 'configuree']) delete old.famille[k];
-  for (const k of ['recoltes', 'cultures', 'semisBle']) delete old.campagne.compteurs[k];
-  const m = migrateDepart(old);
-  assertEqual([m.version, m.famille.nom, m.famille.principal, m.famille.configuree], [29, '', 'adulte-1', true]);
-  assertEqual([m.campagne.compteurs.recoltes, m.campagne.compteurs.cultures, m.campagne.compteurs.semisBle], [0, [], 0]);
-  assertEqual([farmOpen(m), mailReceived(m, 'maurice_terre')], [true, false]);
-  const full = migreAvant({ v: 28, t: 0, s: old });
-  assertEqual([full.version, setupPending(full)], [AVANT_DEMENAGEMENT, false]);
 });
 
 test('version 1.12 : le joueur automatique part du départ v2 et termine le chapitre 1', () => {

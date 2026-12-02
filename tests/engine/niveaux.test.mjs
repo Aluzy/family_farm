@@ -3,20 +3,8 @@
    Lancer seul : node --test tests/engine/niveaux.test.mjs (ou node tests/run-tests.mjs niveaux).
    ========================================================================== */
 
-import {
-  makeDevice,
-  newCampaignCounters,
-  acknowledgeChapter, acknowledgeLevel, actionXp, addItem, awakeMsAtHour, countItem, createInitialState,
-  cropUnlocked, DATA, feedAllHens, findPlot, gainXp, harvest, ingredientOptions, isUnlocked, levelForXp,
-  levelProgress, levelReached, levelUnlocks, maxStage, migrate, openFridge, openSerre, plant,
-  plantableCropsFor, sellItem, shear, startMilling, startRecipe, STATE_VERSION, tankCapacity, testBatir,
-  testCompleteChapter, testGoToChapter, testSetLevel, testWoolReady, tick, unlockLevel, updateChapters, water,
-} from '../../js/engine/index.js';
-import {
-  assert, assertEqual, atChapter, atelier, auto5, AVANT_DEMENAGEMENT, farm, sansCompteurs68, fillCows, fillSheep,
-  garden, holdNights, kwh, matin, migreAvant, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw,
-  sleepOnce, test,
-} from './aide.mjs';
+import { acknowledgeChapter, acknowledgeLevel, actionXp, addItem, createInitialState, cropUnlocked, DATA, feedAllHens, findPlot, gainXp, harvest, ingredientOptions, isUnlocked, levelForXp, levelProgress, levelReached, levelUnlocks, maxStage, plant, plantableCropsFor, sellItem, shear, startMilling, startRecipe, testBatir, testCompleteChapter, testGoToChapter, testSetLevel, testWoolReady, unlockLevel, updateChapters, water } from '../../js/engine/index.js';
+import { assert, assertEqual, atChapter, atelier, auto5, farm, fillCows, fillSheep, garden, holdNights, matin, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test } from './aide.mjs';
 
 /* ---------- version 1.7 : niveaux d'expérience ---------- */
 
@@ -106,75 +94,6 @@ test('XP : ateliers (Cuisine 40, Four 50, Moulin 10 par blé), tonte 30, chapitr
   assertEqual(c.progression.xp - x, 200, 'chapitre 1 terminé : 200 XP');
 });
 
-test('migration v24 → v25 (version 1.7) : le niveau garde tout ce que les chapitres avaient débloqué', () => {
-  const at = (chapitre, fn) => {
-    const old = createInitialState(1);
-    old.version = 24;
-    delete old.progression;
-    old.campagne.chapitre = chapitre;
-    if (fn) fn(old);
-    return migreAvant({ v: 24, t: 0, s: old });
-  };
-  assertEqual(at(1).progression, { xp: 0, niveau: 1, annonces: [] });
-  assertEqual(at(3).progression.niveau, 3);
-  assertEqual(at(4).progression, { xp: 20000, niveau: 6, annonces: [] }, 'chapitre 4 : Four et Presse');
-  assertEqual(at(6).progression.niveau, 8);
-  assertEqual(at(7, (s) => { s.campagne.fini = true; }).progression.niveau, 8);
-  // une partie au chapitre 1 qui a déjà construit la Serre garde son niveau
-  assertEqual(at(1, (s) => { s.serre.construit = true; }).progression.niveau, 7);
-  assertEqual(at(2, (s) => { s.potager.parcelles[0].culture = 'epinard'; }).progression.niveau, 4, 'un épinard en terre');
-  const m = at(4);
-  assertEqual([m.version, isUnlocked(m, 'chaines'), isUnlocked(m, 'serre')], [AVANT_DEMENAGEMENT, true, false]);
-});
-
-test('migration v23 → v24 (version 1.6) : un seul panneau, une seule batterie, un réservoir à niveaux', () => {
-  const old = createInitialState(1);
-  old.version = 23;
-  old.pieces = 100;
-  old.compteurs = { panneau: 3, batterie: 2 };
-  delete old.reservoir;
-  old.pompe.niveau = 3;
-  old.panneaux = [
-    { ...makeDevice('panneau', 'panneau-1', 0), niveau: 2, usure: 40 },
-    { ...makeDevice('panneau', 'panneau-2', 72), niveau: 3, usure: 10 },
-    { ...makeDevice('panneau', 'panneau-3', 87), niveau: 3, usure: 5 },
-  ];
-  old.batteries = [
-    { ...makeDevice('batterie', 'batterie-1', 0), chargeMwh: kwh(4) },
-    { ...makeDevice('batterie', 'batterie-2', 96), chargeMwh: kwh(4) },
-  ];
-  const m = migreAvant({ v: 23, t: 0, s: old });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.panneaux.map((p) => [p.id, p.niveau, p.usure, p.prix]), [['panneau-1', 3, 5, 87]], 'le plus haut niveau, puis le moins usé');
-  assertEqual(m.batteries.map((b) => [b.id, b.niveau]), [['batterie-1', 1]]);
-  assertEqual(m.batteries[0].chargeMwh, kwh(6), '8 000 Wh au total, plafonnés à 6 000');
-  assertEqual(m.pieces, 100 + 0 + 72 + 96, 'les appareils retirés sont remboursés');
-  assertEqual([m.reservoir, tankCapacity(m)], [{ niveau: 3 }, ml(160)], 'le réservoir garde sa capacité');
-  assertEqual('compteurs' in m, false);
-  m.awakeMs = awakeMsAtHour(8);
-  tick(m, 1);
-  assert(sleepOnce(m) !== null, 'la partie migrée continue');
-});
-
-test('migration v22 → v23 (version 1.6) : l\'hiver réussi devient la série réussie', () => {
-  const old = createInitialState(1);
-  old.version = 22;
-  const { tenue, tenueDerniere, tenueReussie, ...k } = old.campagne.compteurs;
-  old.campagne.compteurs = { ...k, hiver: { debut: 31, nuits: 3, somme: 300, soins: 0 }, hiverDernier: { moyenne: 90, sansSoin: true, reussi: true }, hiverReussi: true };
-  old.report = { saison: 'hiver', nuitDeSaison: 3, oeufs: 2 };
-  const m = migreAvant({ v: 22, t: 0, s: old });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  const c = m.campagne.compteurs;
-  assertEqual([c.tenue, c.tenueDerniere, c.tenueReussie], [null, { moyenne: 90, reussi: true }, true], 'version 1.8 : « sans soin » disparaît');
-  assertEqual(['hiver' in c, 'hiverDernier' in c, 'hiverReussi' in c], [false, false, false]);
-  assertEqual(m.report, { oeufs: 2 });
-  const fresh = createInitialState(1);
-  fresh.version = 22;
-  const { tenue: a, tenueDerniere: b, tenueReussie: d, ...k2 } = fresh.campagne.compteurs;
-  fresh.campagne.compteurs = { ...k2, hiver: null, hiverDernier: null, hiverReussi: false };
-  assertEqual(migreAvant({ v: 22, t: 0, s: fresh }).campagne.compteurs.tenueReussie, false);
-});
-
 /* --- annonces --- */
 
 test('annonces : un écran de fin par chapitre terminé, vidé un à un', () => {
@@ -228,63 +147,6 @@ test('masquage : un niveau plus bas ne détruit rien de ce que la partie possèd
 });
 
 /* --- migration --- */
-
-// Sauvegarde de la version 9 (Lot 8) : une partie sans campagne, avec le Champ
-// de l'époque (à construire).
-function v9State(mutate) {
-  const s = createInitialState(4);
-  s.champ = { construit: false, niveau: 1, parcelles: [] };
-  delete s.campagne;
-  delete s.nuit.energieProduit;
-  delete s.nuit.autonomie;
-  delete s.jour.soins;
-  s.version = 9;
-  if (mutate) mutate(s);
-  return s;
-}
-
-test('migration v9 → v10 : une partie neuve arrive au chapitre 1', () => {
-  const m = migreAvant({ v: 9, t: 0, s: v9State() });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.campagne.chapitre, m.campagne.fini, m.campagne.annonces], [1, false, []]);
-  // FLU-42 : la partie a déjà ses parcelles (anciennes versions) : « Labourer 6 tuiles » est fait
-  assertEqual(sansCompteurs68(m.campagne).compteurs, { ...newCampaignCounters(), labours: 6 });
-  assertEqual([m.nuit.energieProduit, m.nuit.autonomie, 'soins' in m.jour], [0, 0, false], 'version 1.8 : plus de soins');
-});
-
-test('migration v9 → v10 : le chapitre suit ce que la partie possède', () => {
-  const chapitre = (mutate) => migreAvant({ v: 9, t: 0, s: v9State(mutate) }).campagne.chapitre;
-  assertEqual(chapitre((s) => { s.day = 6; }), 2, 'quelques nuits passées, rien de débloqué');
-  assertEqual(chapitre((s) => { s.potager.niveau = 2; }), 2, 'Potager agrandi');
-  assertEqual(chapitre((s) => { s.champ.construit = true; }), 3, 'Champ');
-  assertEqual(chapitre((s) => { s.silo.construit = true; }), 3, 'Silo');
-  assertEqual(chapitre((s) => { s.poulailler.construit = true; }), 3, 'Poulailler');
-  assertEqual(chapitre((s) => { s.stations.four.construit = true; }), 4, 'Four');
-  assertEqual(chapitre((s) => { s.stations.moulin.construit = true; }), 4, 'Moulin');
-  assertEqual(chapitre((s) => { s.paturage.construit = true; }), 5, 'Pâturage');
-  assertEqual(chapitre((s) => { s.paturage.moutons.push({ id: 'mouton-1', poids: 20, laine: 0 }); }), 5, 'mouton');
-  assertEqual(chapitre((s) => { s.serre.construit = true; }), 6, 'Serre');
-  assertEqual(chapitre((s) => { s.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: 1 }); }), 6, 'arbre');
-  assertEqual(chapitre((s) => { s.frigo.construit = true; }), 6, 'Réfrigérateur');
-  assertEqual(chapitre((s) => { s.champ.construit = true; s.paturage.construit = true; s.day = 80; }), 5, 'le plus avancé l\'emporte');
-  assertEqual(chapitre((s) => { s.champ.parcelles = [{ id: 'champ-1', culture: 'tournesol' }]; }), 4, 'tournesol planté');
-});
-
-test('migration v9 → v10 : la partie migrée continue, tout ce qu\'elle possède est visible', () => {
-  const m = migreAvant({ v: 9, t: 0, s: v9State((s) => { s.day = 30; s.pieces = 777; openSerre(s); openFridge(s); }) });
-  assertEqual([m.day, m.pieces, m.campagne.chapitre], [30, 777, 6]);
-  for (const id of ['serre', 'verger', 'frigo', 'champ', 'four', 'moutons']) assertEqual([id, isUnlocked(m, id)], [id, true]);
-  tick(m, 0.2);
-  assert(sleepOnce(m) !== null, 'la partie migrée passe la nuit');
-  assertEqual(JSON.parse(JSON.stringify(m)), m);
-  const again = migreAvant({ v: STATE_VERSION, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again.campagne, m.campagne, 'une partie déjà à jour n\'est pas replacée');
-});
-
-test('migration : une sauvegarde très ancienne traverse toutes les versions jusqu\'au chapitre 2', () => {
-  const m = migreAvant({ v: 0, t: 0, s: { day: 4, awakeSeconds: 0, pieces: 55, rngSeed: 3, unlockedTabs: ['ferme'], stats: {} } });
-  assertEqual([m.version, m.campagne.chapitre], [AVANT_DEMENAGEMENT, 2]);
-});
 
 /* --- mode test --- */
 
@@ -355,22 +217,6 @@ test('le récit, lot 7 : au niveau 10, la veillée à la ferme ; plus de commerc
   assertEqual(DATA.COMMERCE, undefined);
 });
 
-test('le récit, lot 7 : migration v62 → v63, le commerce rendu (la somme des niveaux payés)', () => {
-  const s = farm();
-  const avec = (commerce) => {
-    const old = JSON.parse(JSON.stringify(s));
-    old.version = 62;
-    old.commerce = commerce;
-    return migrate({ v: 62, t: 0, s: old });
-  };
-  const m = avec({ type: 'cremerie', niveau: 3, quota: 35 });
-  assertEqual([m.version, 'commerce' in m, m.pieces - s.pieces, m.remboursementCommerce], [STATE_VERSION, false, 11000, 11000]);
-  const n = avec({ type: null, niveau: 1, quota: 10 });
-  assertEqual([n.pieces - s.pieces, 'remboursementCommerce' in n, 'commerce' in n], [0, false, false], 'sans commerce choisi : rien');
-  const q = avec({ type: 'tissage', niveau: 9, quota: 50 });
-  assertEqual(q.pieces - s.pieces, 31000, 'un niveau trop grand : le maximum');
-});
-
 test('échelle des transformations : une recette sans perte quel que soit l\'intrant', () => {
   // valeur d'une unité prise : le prix effectif de l'intrant le plus cher
   const valeur = (items) => Math.max(...items.map((it) => DATA.OBJETS[it].prix));
@@ -388,14 +234,4 @@ test('échelle des transformations : une recette sans perte quel que soit l\'int
     const cout = r.ingredients.reduce((t, ing) => t + DATA.OBJETS[ing.item].prix * ing.qte, 0);
     assert(DATA.OBJETS['lingot_' + m].prix >= cout, `lingot_${m}`);
   }
-});
-
-test('migration v30 → v31 : un commerce vide (avant son retrait, en v63)', () => {
-  const s = farm();
-  const old = JSON.parse(JSON.stringify(s));
-  old.version = 30;
-  delete old.commerce;
-  const m = migreAvant({ v: 30, t: 0, s: old });
-  assertEqual(m.commerce, { type: null, niveau: 1, quota: 10 }, 'sa forme d\'alors (retiré en v63)');
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
 });

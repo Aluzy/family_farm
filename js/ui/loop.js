@@ -6,7 +6,6 @@ import { tick } from '../engine/energy.js';
 import { asleep, heureDeDormir } from '../engine/night.js';
 import { memberName } from '../engine/family.js';
 import { ecouterJournal } from '../engine/journal.js';
-import { PRESSE_RENDU } from '../engine/state.js';
 import { mergeOfflineReports, simulateOffline } from '../engine/offline.js';
 import { alertSnapshot, tutorialStep } from '../engine/alerts.js';
 import { formatCoins, formatDay, formatNumber } from '../engine/format.js';
@@ -29,7 +28,6 @@ import { pleut } from '../engine/meteo.js';
 import { watchInvitations } from './invitations.js';
 import { watchVocations } from './vocations.js';
 import { watchPlans } from './plans.js';
-import { watchRetourIle } from './retour-ile.js';
 import {
   ALERT_MUTE_AFTER_CATCH_UP_MS, notify, setAlertMuteUntil, setAlertState, watchAlerts,
 } from './toasts.js';
@@ -112,35 +110,6 @@ function watchRobot() {
   const manque = r.sansGraine ? ` ; ${r.sansGraine} sans graine` : '';
   notify(`🤖 Le robot a fini sa liste : ${[recolte ? `récolté ${recolte}` : '', semis].filter(Boolean).join(', ') || 'rien à faire'}${manque}.`, { cible: { fenetre: 'zone' } });
   persistState();
-}
-
-// Les annonces des migrations des parties d'avant (une fois, quand l'écran est calme).
-function watchMigrations() {
-  if (setupPending(state) || consentBannerShown() || consentBannerPending() || !uiCalm()) return;
-  // une partie d'avant le lot 7 : ce que son commerce valait lui a été rendu (la migration 62 → 63)
-  if (state.remboursementCommerce) {
-    notify(`🏪 Les commerces de la ferme d'avant ferment : ${formatNumber(state.remboursementCommerce)} 💰 te sont rendus.`, { kind: 'info' });
-    delete state.remboursementCommerce;
-    persistState();
-  }
-  // une partie qui avait le triporteur : il n'existe plus, ses matériaux sont rendus (la migration 65 → 66)
-  if (state.triporteurRendu) {
-    notify('🔧 Le triporteur n\'existe plus : ses matériaux (fer, cuivre, planches, fibres) sont revenus dans ton inventaire.', { kind: 'info' });
-    delete state.triporteurRendu;
-    persistState();
-  }
-  // une partie qui avait la Presse : les chaînes de production la remplacent (la migration 66 → 67)
-  if (state.presseRendue) {
-    notify(`🗜️ La Presse laisse la place aux chaînes de production : ${formatNumber(PRESSE_RENDU)} 💰 et un bloc de presse te sont rendus. Pose un entonnoir, la presse et un convoyeur à la suite : de l'huile.`, { kind: 'info' });
-    delete state.presseRendue;
-    persistState();
-  }
-  // une partie qui avait agrandi sa Serre : plus de niveaux, toute sa pièce se cultive (la migration 75 → 76)
-  if (state.serreRendue) {
-    notify(`🏡 La Serre n'a plus de niveaux : toutes les cases de sa pièce vitrée se cultivent, et une plus grande pièce fait une plus grande Serre. Ses agrandissements te sont rendus : ${formatNumber(state.serreRendue)} 💰.`, { kind: 'info' });
-    delete state.serreRendue;
-    persistState();
-  }
 }
 
 // Arbre v2 : annonce les points de technologie gagnés (chapitre, maîtrise, mode libre).
@@ -270,7 +239,6 @@ export function frame(now) {
 }
 let derniereVeille = -Infinity;
 function veiller(ticked) {
-  watchMigrations(); // les annonces des migrations d'une partie d'avant
   watchTechPoints();
   watchDay();
   watchPort(); // l'île à bâtir (fiche I1b) : le lieu du port posé dans le moteur
@@ -285,7 +253,6 @@ function veiller(ticked) {
   watchPreparations();
   watchUnlocks();
   if (ticked) watchAlerts();
-  watchRetourIle(); // fiche I7f : une partie d'avant passée sur l'île, la fenêtre du retour (avant celle de l'absence)
   watchAbsence();
   watchChapters();
   watchLevels(); // version 1.7 : après l'écran de fin de chapitre
