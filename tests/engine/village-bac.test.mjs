@@ -6,14 +6,7 @@
 
 import { economie } from '../../js/engine/ile/economie.js';
 import { choisirProjet } from '../../js/engine/ile/projets.js';
-import {
-  acheterAuPort, agrandirPort, apporterAuChantier, articleDe, avancerBac, awakeMsAtHour, bacAQuai, caissesAQuai,
-  catalogueImport, chargerPortage, choisirVehicule, commanderImport, commandesDuBac, comptoirDuPort, contenuPort,
-  countItem, createNewGame, DATA, enVenteAuPort, etalPort, etatBac, executerCommande, farmSeed, honorerCommande,
-  importsAttendus, inscrireSauvage, jourDeBac, migrate, niveauPort, nouveauPort, paiementCommande, plafondVillageois,
-  planConnu, portDe, portDuMonde, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice,
-  STATE_VERSION, testBatir, tirerCommandes, vendreAuPort,
-} from '../../js/engine/index.js';
+import { acheterAuPort, agrandirPort, avancerBac, awakeMsAtHour, bacAQuai, catalogueImport, chargerPortage, choisirVehicule, commanderImport, commandesDuBac, comptoirDuPort, contenuPort, createNewGame, DATA, enVenteAuPort, etalPort, etatBac, executerCommande, honorerCommande, jourDeBac, niveauPort, paiementCommande, plafondVillageois, portDe, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice, tirerCommandes, vendreAuPort } from '../../js/engine/index.js';
 import { jourDeBac as jourDuVillageois } from '../../js/engine/villageois.js';
 import { assert, assertEqual, fonderVillage, reach, setInv, test } from './aide.mjs';
 
@@ -217,23 +210,4 @@ test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai 
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde : v89 → v90 ; le port gardé, un port abîmé réparé, une partie d\'avant sans port laissée telle quelle', () => {
-  assert(STATE_VERSION >= 90, 'le format 90 ou plus');
-  const { s, ou } = auPort('sauvegarde', 2, 10);
-  s.progression.niveau = 40;
-  s.pieces = 300;
-  s.port.imports = [{ cle: 'objet:plant_vigne', quantite: 1, jour: 2, prix: 10 }];
-  s.port.vendu = { carotte: 7 };
-  s.port.chantier = { planche: 3 };
-  const m = migrate({ ...copie(s), version: 89 });
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual([m.port.niveau, m.port.imports.length, m.port.vendu, m.port.chantier], [1, 1, { carotte: 7 }, { planche: 3 }], 'gardé');
-  const abime = migrate({ ...copie(s), version: 89, port: { niveau: 'x', commandes: 'non', imports: [{ cle: 'objet:licorne', quantite: 1 }], vendu: { carotte: -2, inconnu: 4 } } });
-  assertEqual([abime.port.niveau, abime.port.commandes, abime.port.imports, abime.port.vendu], [1, [], [], {}], 'réparé');
-  // (une partie d'avant, sans port, passe ensuite sur l'île avec un port neuf : fiche I7f, migration-ile.js)
-  const { port: _p, ...avant } = copie(s);
-  const v = migrate({ ...avant, version: 89 });
-  assertEqual(v.port, nouveauPort(v.day), 'une partie d\'avant, sur l\'île : un port neuf (fiche I7f)');
-});
 

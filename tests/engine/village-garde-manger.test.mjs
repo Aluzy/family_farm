@@ -13,16 +13,9 @@
    Lancer seul : node tests/run-tests.mjs village-garde-manger.
    ========================================================================== */
 
-import {
-  addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, caseBatissable, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage,
-  cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger,
-  etatGardeManger, executerCommande, farmSeed, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, migrate,
-  moveToFridge, platDuVillage, portDuMonde, postesDe, prochainPlat, reglerReserve, reparerGardeManger, runNight, sourceRepas,
-  STATE_VERSION, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit,
-} from '../../js/engine/index.js';
+import { addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, caseBatissable, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage, cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger, etatGardeManger, executerCommande, farmSeed, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, moveToFridge, platDuVillage, portDuMonde, postesDe, prochainPlat, reglerReserve, runNight, sourceRepas, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, reach, test } from './aide.mjs';
 
-const copie = (o) => JSON.parse(JSON.stringify(o));
 const GM = DATA.VILLAGE.GARDE_MANGER;
 const AJ = DATA.FAMILLE.AJ.adulte;
 
@@ -318,27 +311,6 @@ test('la journée : la cuisine du village tournant, on mange à la table commune
 });
 
 /* ---------- la sauvegarde, les commandes, le joueur automatique ---------- */
-
-test('la sauvegarde : format 103 ; v102 → v103 répare un garde-manger abîmé, une partie d\'avant n\'est pas touchée', () => {
-  assert(STATE_VERSION >= 103, 'le format 103 ou après');
-  const { s } = ile(1);
-  cuisine(s);
-  const ok = migrate({ ...copie(s), version: 101 });
-  assertEqual(ok.version, STATE_VERSION);
-  assertEqual(ok.gardeManger, s.gardeManger, 'un garde-manger lisible ne change pas');
-  const abime = { ...copie(s), version: 101, gardeManger: { commun: 'oui', sorte: 'placard', reserve: 99, cuisines: [1, 1, 'x', -2, 3, 4], journal: [{ jour: 'hier' }, { jour: 3, plats: { pain: 2, licorne: 1 } }] } };
-  const m = migrate(abime);
-  assertEqual(m.gardeManger.commun, false);
-  assertEqual(m.gardeManger.sorte, null);
-  assertEqual(m.gardeManger.reserve, 10);
-  assert(m.gardeManger.cuisines.length <= GM.CUISINE.MAX && m.gardeManger.cuisines.every(Number.isInteger), 'des cases');
-  assertEqual(m.gardeManger.journal, [{ jour: 3, depose: {}, plats: { pain: 2 }, mange: {} }]);
-  assert(!('gardeManger' in migrate({ ...copie(s), version: 101, gardeManger: 'rien' })), 'illisible : retiré');
-  const avant = copie(partie(3));
-  delete avant.gardeManger;
-  assert(!('gardeManger' in migrate({ ...avant, version: 101 })), 'une partie d\'avant : rien');
-  assertEqual(reparerGardeManger(null), undefined);
-});
 
 test('les commandes : village.commun, village.reserve, village.cuisine', () => {
   const { s } = ile(1);

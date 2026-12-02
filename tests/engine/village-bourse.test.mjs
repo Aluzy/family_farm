@@ -11,12 +11,7 @@
    Lancer seul : node tests/run-tests.mjs village-bourse.
    ========================================================================== */
 
-import {
-  achatsDuJour, achatsNuit, addItem, arriverVillageois, attribuer, avancerAchats, avancerBac, donnerOutil, awakeMsAtHour, bilanJour, botEtal,
-  caseEtal, countItem, DATA, devantEtal, enVenteAlEtal, envieDe, executerCommande, farmSeed, journeeDuVillage, mangerSesProvisions,
-  mettreALEtal, migrate, partDue, poserEtalLibre, portDe, portDuMonde, prendreAvisEtal, prendrePart, prixIle, prixImport,
-  reparerBourse, reprendreDeLEtal, runNight, STATE_VERSION, testMaisonVillageois, valeurIle, vendrePaniers, villageoisDe,
-} from '../../js/engine/index.js';
+import { achatsDuJour, achatsNuit, addItem, arriverVillageois, attribuer, avancerAchats, avancerBac, donnerOutil, awakeMsAtHour, bilanJour, botEtal, caseEtal, countItem, DATA, devantEtal, enVenteAlEtal, envieDe, executerCommande, farmSeed, journeeDuVillage, mangerSesProvisions, mettreALEtal, partDue, poserEtalLibre, portDe, portDuMonde, prendreAvisEtal, prendrePart, prixIle, prixImport, reprendreDeLEtal, runNight, testMaisonVillageois, valeurIle, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -248,25 +243,4 @@ test('le joueur automatique pose un étal et y met ce que les villageois aiment'
   assert(botEtal(s), 'l\'étal');
   assert(caseEtal(s) !== null, 'posé');
   assertEqual(enVenteAlEtal(s).map((x) => [x.objet, x.n]), [['fraise', DATA.SIMULATION.VILLAGEOIS.ETAL.PAR_OBJET]], 'garni');
-});
-
-test('la sauvegarde : v92 → v93 (la bourse et l\'étal réparés ; sans villageois, rien)', () => {
-  assert(STATE_VERSION >= 93, 'le format 93 ou plus');
-  const { s, V: [v] } = ile();
-  const vieille = copie(s);
-  vieille.version = 92;
-  delete vieille.villageois[0].panier;
-  vieille.villageois[0].bourse = 12.7;
-  vieille.etal = { objets: { tomate: 3, inconnu: 2, fraise: -1 }, avis: [{ id: 'x' }] };
-  const m = migrate({ v: 1, t: 0, s: vieille });
-  assertEqual(m.version, STATE_VERSION);
-  const w = m.villageois[0];
-  assertEqual([w.bourse, w.panier, w.reste, w.achat, w.achats, w.affaires, w.provisions, w.commande], [13, {}, 0, null, [], {}, {}, null], 'une bourse neuve, lisible');
-  assertEqual(m.etal, { objets: { tomate: 3 }, avis: [] }, 'l\'étal : ce qui est lisible');
-  const abime = reparerBourse({ ...v, panier: { laine: 'x', tomate: 2 }, commande: { objet: 'tarte_pommes', prix: 40, arrive: 9, n: 0 }, achats: [{ jour: 2, objet: 'fraise', prix: 3, ou: 'etal' }, 'x'] });
-  assertEqual([abime.panier, abime.commande.n, abime.achats.length], [{ tomate: 2 }, 1, 1]);
-  const sans = copie(partie(12));
-  sans.version = 92;
-  const m2 = migrate({ v: 1, t: 0, s: sans });
-  assert(!('etal' in m2) && !('villageois' in m2), 'rien sans villageois ni étal');
 });

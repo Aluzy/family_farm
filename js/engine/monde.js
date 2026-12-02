@@ -174,11 +174,6 @@ function sansCheminFerme(m, graine) {
   return { get carte() { return carte(); }, terrain, get plan() { return m.plan; } };
 }
 
-// Une case de la ferme (rangée × largeur de la ferme + colonne) → la même case du monde.
-export function caseDuMonde(i, largeurFerme, [ox, oy] = FERME_DANS_MONDE) {
-  return (Math.floor(i / largeurFerme) + oy) * MONDE.LARGEUR + (i % largeurFerme) + ox;
-}
-
 // Un identifiant « colonne,rangée » (en tuiles) ou « x,y » (en px, `px` : la taille d'une tuile)
 // de la ferme → celui du monde.
 export function idDuMonde(id, px = 1, [ox, oy] = FERME_DANS_MONDE) {

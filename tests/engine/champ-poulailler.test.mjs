@@ -3,20 +3,9 @@
    Lancer seul : node --test tests/engine/champ-poulailler.test.mjs (ou node tests/run-tests.mjs champ-poulailler).
    ========================================================================== */
 
+import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, expiringSoon, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, shelfLife, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
 import {
-  addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture,
-  coopCapacity, coopUpgradeCost, countItem, createInitialState, cropProduct, DATA, depenserMembre,
-  etatSilo, expiringSoon, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty,
-  freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isGraineComptoir, isMature,
-  isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, migrateWheatAndReserve,
-  moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie,
-  seedStock, sellItem, shelfLife, siloCapacity, sleep, stableFree, startFarm, startHousehold,
-  storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel,
-  unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile,
-} from '../../js/engine/index.js';
-import {
-  affamer, assert, assertEqual, construireFrigo, AVANT_DEMENAGEMENT, boite, fillCows, fillSheep, garden, growZone,
-  migreAvant, ml, pature, ranch, reach, setInv, test,
+  affamer, assert, assertEqual, construireFrigo, boite, fillCows, fillSheep, garden, growZone, ml, pature, ranch, reach, setInv, test,
 } from './aide.mjs';
 
 /* ---------- Lot 4 : cultures de plein champ, Silo, Poulailler ---------- */
@@ -444,51 +433,6 @@ test('la famille mange les œufs (valeur 3) : ils périment avant les conserves'
   assertEqual(Object.entries(mangerMembre(s, m).mange), [['oeuf', 4], ['conserve', 12]]);
 });
 
-test('migration v4 (Lot 3) → v5 : Silo et Poulailler apparaissent (plus de Champ), la partie est gardée', () => {
-  const v4 = {
-    version: 4, day: 12, awakeSeconds: 5, pieces: 321, rngSeed: 8, stats: {},
-    unlockedTabs: ['ferme', 'famille', 'inventaire', 'comptoir'], marche: { carotte: 1.5 },
-    ...startFarm(), ...startHousehold(),
-  };
-  delete v4.champ;
-  delete v4.silo;
-  delete v4.poulailler;
-  delete v4.jour.ble;
-  delete v4.nuit.oeufs;
-  const m = migreAvant({ v: 4, t: 0, s: v4 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces], [12, 321]);
-  assertEqual(m.marche, { carotte: 150 }, 'coefficient converti en %');
-  assertEqual('champ' in m, false, 'aucun Champ n\'est créé : la Zone de culture le remplace');
-  assertEqual([m.potager.parcelles.length, 'niveau' in m.potager], [6, false]);
-  assertEqual(m.silo, { construit: false, niveau: 1, ble: 0 });
-  assertEqual(m.poulailler, { construit: false, niveau: 1, poules: 0, nourries: 0, restes: 0 });
-  assertEqual([m.jour.ble, m.nuit.oeufs], [0, 0]);
-  assertEqual(inventoryCounts(m).conserve, 160);
-  // l'état migré tourne, construit et pond
-  m.pieces = 500;
-  assertEqual(testBatir(reach(m, 'poulailler'), 'poulailler').ok, true);
-  buyAnimal(m, 'poule');
-  m.silo.ble = 0;
-  setInv(m, { ble: 2, conserve: 200 });
-  feedHen(m);
-  m.awakeMs = 30000;
-  const report = sleep(m);
-  assertEqual([report.oeufs, countItem(m, 'oeuf')], [1, 1]);
-  // une sauvegarde déjà en v5 n'est pas modifiée par la migration
-  const again = migreAvant({ v: 5, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again.poulailler, m.poulailler);
-});
-
-test('migration v0 → version courante : les chaînes mènent au Lot 4', () => {
-  const m = migreAvant({ v: 0, t: 0, s: { day: 2, awakeSeconds: 0, pieces: 55, rngSeed: 3, unlockedTabs: ['ferme'], stats: {} } });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.silo.construit, false);
-  assertEqual('champ' in m, false);
-  assertEqual(m.potager.parcelles.map((p) => p.id), ['potager-1', 'potager-2', 'potager-3', 'potager-4', 'potager-5', 'potager-6']);
-  assertEqual(m.jour.ble, 0);
-});
-
 test('mode test Lot 4 : +50 blés (Silo puis inventaire) et +4 poules dans la limite de la capacité', () => {
   const s = ranch();
   setInv(s, {});
@@ -624,19 +568,4 @@ test('Étable : des places achetées à la suite pour loger une vache', () => {
   for (let i = 0; i < 3; i++) assert(buyPasture(s).ok, `place ${i + 1}`);
   assertEqual([s.paturage.places, freeCowPlaces(s)], [13, 1]);
   assert(buyCow(s).ok, 'la vache tient dans les 3 places achetées');
-});
-
-test('migration v20 → v21 : la réserve de semences est vidée, le blé de l\'inventaire part à conservation pleine', () => {
-  const v20 = JSON.parse(JSON.stringify(ranch()));
-  v20.version = 20;
-  delete v20.carte;   // (la ferme du grand-père)
-  v20.famille.reserve = { patate: 6, ail: 2 };
-  v20.inventaire.ble = [{ qty: 3, nightsLeft: null, origin: 'produit' }, { qty: 2, nightsLeft: null, origin: 'acheté' }];
-  v20.silo.ble = 12;
-  const m = migreAvant({ v: 20, t: 0, s: v20 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.famille.reserve, {});
-  assertEqual(m.inventaire.ble, [{ qty: 5, nightsLeft: 10, origin: 'produit' }]);
-  assertEqual(m.silo.ble, 12, 'le Silo ne change pas');
-  assertEqual(typeof migrateWheatAndReserve, 'function');
 });

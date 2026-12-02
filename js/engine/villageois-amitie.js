@@ -5,9 +5,7 @@ import { hache } from './ferme-generee.js';
 import { farmSeed } from './terrain.js';
 import { addItem } from './inventory.js';
 import { noterObjectif } from './objectifs-compte.js';
-import {
-  AMITIE, HAMEAU_VILLAGE, amitieAvec, amitieDe, fiche, goutsTires, offrir, palierAmitie, parlerAmitie,
-} from './amitie.js';
+import { AMITIE, HAMEAU_VILLAGE, amitieAvec, amitieDe, fiche, offrir, palierAmitie, parlerAmitie } from './amitie.js';
 import { demandeDe, texteDemande } from './demandes.js';
 import { souvenirParole } from './invitations.js';
 import { CONDITIONS_PROPOS, direSujet } from './propos.js';
@@ -348,30 +346,4 @@ export function accueillirAuVillage(state, id) {
 }
 
 /* ---------- la sauvegarde (la migration v89 → v90) ---------- */
-
-// L'amitié des villageois d'une sauvegarde : chacun a ses goûts (tirés de son id s'ils manquent) et sa fiche d'amitié
-// (ACCUEIL points s'il n'en avait pas : il était déjà là, la famille l'avait accueilli) ; le présent qu'il garde est
-// lisible, sinon il s'en va ; une demande d'un villageois qui n'est plus là est oubliée. `state` est la copie migrée.
-export function reparerAmitieVillageois(state) {
-  if (!Array.isArray(state.villageois)) return state;
-  const ok = (g) => objet(g) && Object.keys(g).length && Object.entries(g).every(([it, s]) => DATA.OBJETS[it] && ['adore', 'aime', 'deteste'].includes(s));
-  state.villageois = state.villageois.map((v) => (v && typeof v === 'object' && typeof v.id === 'string' && !ok(v.gouts) ? { ...v, gouts: goutsTires(`migration:${v.id}`) } : v));
-  state.amitie = JSON.parse(JSON.stringify(objet(state.amitie) ? state.amitie : {}));
-  const a = amitieDe(state), ids = new Set();
-  for (const v of state.villageois) {
-    if (!v || typeof v.id !== 'string') continue;
-    ids.add(v.id);
-    const p = objet(a.pnj[v.id]) ? a.pnj[v.id] : null;
-    if (!p) { a.pnj[v.id] = { pts: Number(A().ACCUEIL) || 0, gouts: {} }; continue; }
-    const pts = Number(p.pts);
-    p.pts = Number.isFinite(pts) ? Math.max(0, Math.min(DATA.AMITIE.ECHELLE.MAX, Math.round(pts))) : Number(A().ACCUEIL) || 0;
-    p.gouts = objet(p.gouts) ? Object.fromEntries(Object.entries(p.gouts).filter(([it, s]) => DATA.OBJETS[it] && ['adore', 'aime', 'neutre', 'deteste'].includes(s))) : {};
-    if ('present' in p && !presentValide(p.present)) delete p.present;
-  }
-  if (objet(state.demandes) && Array.isArray(state.demandes.liste)) {
-    state.demandes = { ...state.demandes };
-    state.demandes.liste = state.demandes.liste.filter((d) => !d || d.hameau !== HAMEAU_VILLAGE || ids.has(d.membre));
-  }
-  return state;
-}
 

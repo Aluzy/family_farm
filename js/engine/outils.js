@@ -628,21 +628,6 @@ export function foulerAutour(state, tile) {
   return n;
 }
 
-// Les touffes d'herbe haute sous ce qui est bâti ou qui débordent dessus (un chemin posé à côté
-// d'elles, une partie d'avant la version 1.26) : fauchées, sans paille ; elles ne repoussent plus
-// tant que la case est bâtie. Renvoie leur nombre.
-export function faucherSousBati(state) {
-  const H = farmTerrain(state).HERBES;
-  if (!H) return 0;
-  const o = outils(state);
-  if (!o.herbes || typeof o.herbes !== 'object') o.herbes = {};
-  const baties = casesBaties(state);
-  if (!baties.size) return 0;
-  let n = 0;
-  for (const ids of Object.values(H)) for (const id of ids) if (!o.herbes[id] && touffeSurBati(state, id, baties)) { o.herbes[id] = { retour: state.day }; n++; }
-  return n;
-}
-
 /* ---------- la pioche : son niveau, le minerai ---------- */
 
 // Le niveau de la pioche (le lot 5 : DATA.PIOCHE.NIVEAUX ; 1 : en pierre, celle d'une partie d'avant), 0 sans pioche.

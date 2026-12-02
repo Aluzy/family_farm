@@ -63,14 +63,6 @@ export function nouveauxNoms(state) {
   return { ile: proposerNom(state, 'ile'), village: null, commerces: {}, maisons: {}, avis: [] };
 }
 
-// Les noms d'une sauvegarde (la migration v92 → v93) : la forme réparée ; l'île nommée si elle ne l'est pas.
-export function reparerNoms(state) {
-  const n = objet(state.noms) ? state.noms : {};
-  state.noms = { ile: n.ile, village: n.village === undefined ? null : n.village, commerces: n.commerces, maisons: n.maisons, avis: n.avis };
-  nomsDe(state);
-  return state.noms;
-}
-
 // Le nom donné à `quoi` ('ile', 'village', 'commerce', 'maison' ; `id` : le commerce, la case de la boîte aux lettres),
 // ou null. Ne crée rien (une partie sans noms : l'île n'a pas encore de nom).
 export function nomDe(state, quoi, id = null) {

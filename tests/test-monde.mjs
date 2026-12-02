@@ -8,26 +8,12 @@
 
 import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import {
-  nouvelleCharrette,
-  addItem, allDevices, caseDansLaFerme, caseVue, commandeHorsDeLaFerme, countItem, createNewGame, DATA, HORS_FERME_ILE, refusFrontiere, unirVu, voirAutour, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, hasTech, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, techPoints, testBatir, testFarmMap, testFermeConstruite,
-} from '../js/engine/index.js';
-import { clockHours, dureeDuPas, energieDe, horlogeVivante, nightActive, pasDe } from '../js/engine/index.js';
-import { cheminDehorsSur, migrate, objetsDeRegion, regionVue, solDirect, STATE_VERSION, surCase } from '../js/engine/index.js';
-import { capacitePortage, chargeDuCompte, COMMANDES_DEHORS, COMMANDES_DU_PORT, comptoirDuPort, enVenteAuPort, lieuPort, prixIle } from '../js/engine/index.js';
-import { arriverVillageois, attribuer, donnerOutil, noterEvenement, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
-import { cheminsDehors, etatTroncon, poidsDuMonde, poserRails } from '../js/engine/index.js';
+import { addItem, allDevices, countItem, createNewGame, DATA, HORS_FERME_ILE, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, hasTech, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, techPoints, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
+import { clockHours, dureeDuPas, energieDe, nightActive, pasDe } from '../js/engine/index.js';
+import { STATE_VERSION } from '../js/engine/index.js';
+import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import { atelier, construireFrigo, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
-import { empreinteDuMonde } from './engine/monde-de-la-graine.mjs';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import {
-  ACTEUR_MONDE, COMMANDES_MONDE, dansLaFerme, etatDesLits, horsDeLaFerme, Monde, MONDE, MondeRegistre, SAUVEGARDES,
-  SauvegardesMonde, traiterMessage,
-} from '../worker/src/monde.mjs';
+import { ACTEUR_MONDE, COMMANDES_MONDE, dansLaFerme, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
 
 const test = (name, fn) => nodeTest(name, () => fn());
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion fausse'); }
@@ -391,14 +377,6 @@ test('E-7 : le journal de la cuisine se rejoue à l\'identique (la nuit comprise
 /* ---------- E-8 : la ferme, frontière du monde ---------- */
 
 /* ---------- I9a : l'île partagée ---------- */
-
-// Une île mise en ligne : une partie neuve, ses murs en main.
-function ileLocale(graine = '13') {
-  const s = createNewGame(graine, { nom: 'Île' });
-  s.essais = { ...(s.essais || {}), village: true };
-  addItem(s, DATA.ATELIER.BLOCS.mur_pierre.objet, 20);
-  return s;
-}
 
 test('E-8 : la nuit d\'un monde partagé ne fait que la ferme ; 30 nuits sur une copie élaguée, le journal se rejoue', () => {
   // (la même nuit, en solo et dans un monde partagé ; la vie des hameaux, que seul le solo faisait, est retirée à la
@@ -814,123 +792,7 @@ test('I9a2 : un joueur en retard de plus de 60 pas reçoit la partie entière ; 
 
 /* ---------- I9b : les changements de l'île ---------- */
 
-// Les pièces du monde autour de la sortie de la ferme (dans sa région et celles autour), hors de la ferme, que le geste
-// `geste` prend : [{ id, nom, x, y, variante, regle, case }] (le sol tiré de la graine, comme chez chaque joueur).
-function piecesDehors(w, geste, k = 1, test = () => true) {
-  const T = farmTerrain(w), N = T.MONDE.taille, W = T.LARGEUR, sol = solDirect(T);
-  const S = T.MONDE.cadre.SORTIE, rx = Math.floor((S % W) / N), ry = Math.floor(Math.floor(S / W) / N);
-  const out = [], vus = new Set();
-  for (let d = 0; d <= 2 && out.length < k; d++) {
-    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
-      for (const o of objetsDeRegion(sol.region(rx + dx, ry + dy))) {
-        const X = Math.floor(o.x / 16), Y = Math.floor((o.y - 1) / 16), c = Y * W + X;
-        if (vus.has(o.id) || out.length >= k || o.regle.geste !== geste || caseDansLaFerme(w, c) || !test(o)) continue;
-        vus.add(o.id);
-        out.push({ ...o, case: c });
-      }
-    }
-  }
-  return out;
-}
-const recolter = (piece, o = {}) => ({ id: id(), type: 'monde.recolter', args: { piece, ...o } });
-// (pour l'essai : les outils au coffre, posés dans la partie du monde, puis un instantané)
-function outille(r) {
-  const w = r.charger();
-  w.outils = { ...(w.outils || {}), hache: true, pioche: true, faux: true, canne: true };
-  r.instantane();
-  return w;
-}
-
-test('I9b : le sac de chacun : celui du propriétaire vient de sa partie, l\'invité arrive sans ; chacun remplit le sien, mange du sien dehors ; format 105', () => {
-  const ile = createNewGame('17', { nom: 'Île' });
-  ile.essais = { ...(ile.essais || {}), village: true };
-  const sacs = Object.keys(DATA.EQUIPEMENT.SACS);
-  addItem(ile, sacs[0], 2);
-  addItem(ile, 'pomme', 12);
-  if (ile.equipement && ile.equipement.sac) ile.equipement.sac = null;
-  assert(executerCommande(ile, { id: 'c-sac', type: 'sac.poser', args: { objet: sacs[0] } }).ok, 'en solo, la commande pose le sac de la partie');
-  const avantSac = JSON.stringify(ile.equipement.sac);
-  const h = { t: 1_700_000_000_000 }, sql = baseSql();
-  const r = new MondeRegistre(sql, () => h.t);
-  assert(r.creer({ proprietaire: A, partie: { v: ile.version, t: 0, s: ile } }).ok);
-  r.ajouterMembre(B, 'Sam', 'batisseur');
-  r.accueil(A, { version: GAME_VERSION, format: STATE_VERSION });
-  const w = r.charger();
-  eq([JSON.stringify(w.sacs[A]), w.equipement.sac, B in w.sacs], [avantSac, null, false], 'A a le sien, B aucun ; celui de la partie, à personne');
-  const jouer = (qui, type, args) => r.commande(qui, { id: id(), type, args });
-  let x = jouer(B, 'sac.poser', { objet: sacs[0] });
-  assert(x.ok, `B prend le second sac du coffre : ${x.erreur}`);
-  x = jouer(B, 'sac.remplir', { objet: 'pomme', quantite: 3 });
-  assert(x.ok, x.erreur);
-  x = jouer(A, 'sac.remplir', { objet: 'pomme', quantite: 1 });
-  assert(x.ok, x.erreur);
-  const nb = (q) => Object.values(q.items).flat().reduce((t, l) => t + l.qty, 0);
-  eq([nb(r.charger().sacs[A]), nb(r.charger().sacs[B]), r.charger().equipement.sac], [1, 3, null], 'chacun le sien');
-  // B a dépensé de l'énergie, puis mange dehors : de son sac
-  r.charger().energies[B] = 1000;
-  r.instantane();
-  const m = jouer(B, 'manger', { dehors: true });
-  assert(m.ok, m.erreur);
-  eq([nb(r.charger().sacs[B]), nb(r.charger().sacs[A])], [2, 1], 'de son sac à lui');
-  eq(jouer(A, 'sac.retirer', {}).ok, true);
-  eq([A in r.charger().sacs, r.charger().equipement.sac], [false, null], 'A a rangé son sac');
-  h.t += 30000;
-  r.avancer();
-  const froid = new MondeRegistre(sql, () => h.t);
-  froid.avancer();
-  eq(empreintePartie(froid.charger()), empreintePartie(r.charger()), 'le journal se rejoue');
-  // le format 105 : la partie d'un monde reçoit ses sacs (lisibles) ; une partie solo, rien
-  // (I9c : puis le format 106, la charge de chacun ; I9d : puis 107, l'amitié de chacun ; la migration va jusqu'au
-  // format du jeu)
-  assert(STATE_VERSION >= 105);
-  const v104 = { ...JSON.parse(JSON.stringify(r.charger())), version: 104, sacs: { [A]: { objet: sacs[0], items: { pomme: [{ qty: 1, nightsLeft: 3 }], licorne: [] } }, [B]: { objet: 'caillou' }, x: 3 } };
-  const mig = migrate({ v: 104, t: 0, s: v104 });
-  eq([mig.version, Object.keys(mig.sacs), Object.keys(mig.sacs[A].items)], [STATE_VERSION, [A], ['pomme']]);
-  const solo = { ...JSON.parse(JSON.stringify(ile)), version: 104 };
-  eq('sacs' in migrate({ v: 104, t: 0, s: solo }), false, 'une partie solo n\'y gagne rien');
-});
-
 /* ---------- I9c : le port et la caisse en ligne ---------- */
-
-// Une île en ligne prête à commercer : le propriétaire A (sa partie : une charge de 3 carottes), l'invité B (`roleB`) ;
-// au coffre commun, des carottes, du bois, une brouette, une charrette et le cheval. Le monde est réveillé, à 8 h.
-function ilePort({ roleB = 'batisseur', graine = '17', heure = 8 } = {}) {
-  const ile = createNewGame(graine, { nom: 'Île' });
-  ile.essais = { ...(ile.essais || {}), village: true };
-  ile.awakeMs = (heure - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
-  testSetLevel(ile, 5);   // (le commerce du port s'ouvre au niveau 3)
-  addItem(ile, 'carotte', 13);
-  addItem(ile, 'bois', 20);
-  addItem(ile, 'brouette', 1);
-  addItem(ile, 'charrette', 1);
-  ile.cheval = { monte: false, nourri: true, attache: null };
-  const T = farmTerrain(ile), F = T.FERME, W = T.LARGEUR;
-  const ferme = (F.Y + (F.HAUTEUR >> 1)) * W + F.X + (F.LARGEUR >> 1);
-  assert(executerCommande(ile, { id: 'c-solo', type: 'portage.charger', args: { objet: 'carotte', quantite: 3, case: ferme } }).ok, 'en solo, A charge 3 carottes');
-  const sql = baseSql(), h = { t: 1_700_000_000_000 };
-  const r = new MondeRegistre(sql, () => h.t);
-  const c = r.creer({ proprietaire: A, nom: 'Alex', partie: { v: ile.version, t: 0, s: ile } });
-  assert(c.ok, c.erreur);
-  r.ajouterMembre(B, 'Sam', roleB);
-  r.accueil(A, { version: GAME_VERSION, format: STATE_VERSION });
-  const w = r.charger(), comptoir = comptoirDuPort(w);
-  const jouer = (qui, type, args) => r.commande(qui, { id: id(), type, args });
-  return { r, sql, h, w, ferme, port: comptoir && comptoir.devant, W, jouer };
-}
-const pieces = (r) => r.charger().pieces;
-
-test('I9c : le format 106 : la partie d\'un monde reçoit les charges de chacun (lisibles) ; une partie solo n\'y gagne rien ; le lieu du port et ce qui est livré se gardent', () => {
-  assert(STATE_VERSION >= 106);
-  const { r } = ilePort();
-  const w = JSON.parse(JSON.stringify(r.charger()));
-  w.port.commandes = [{ id: 'c3-1', objet: 'carotte', quantite: 10, prime: 40, jour: 3, livre: 4 }];
-  const v105 = { ...w, version: 105, charges: { [A]: { vehicule: 'brouette', charge: { carotte: [{ qty: 2, nightsLeft: 3, origin: 'produit' }], licorne: [{ qty: 1 }] } }, [B]: { vehicule: 'mains', charge: {} }, x: 'non' } };
-  const mig = migrate({ v: 105, t: 0, s: v105 });
-  eq([mig.version, Object.keys(mig.charges), Object.keys(mig.charges[A].charge), mig.port.lieu, mig.port.commandes[0].livre], [STATE_VERSION, [A], ['carotte'], w.port.lieu, 4]);
-  const solo = { ...JSON.parse(JSON.stringify(partieLocale())), version: 105 };
-  eq('charges' in migrate({ v: 105, t: 0, s: solo }), false, 'une partie solo n\'y gagne rien');
-});
 
 // I9d : une île à villageois (le chantier allumé pour sa partie), mise en ligne à 8 h, deux villageois au travail.
 function ileAuVillage(n = 2) {
@@ -1040,27 +902,4 @@ test('I9e : la grille d\'une île (fabriquer : l\'ami jardinier)', () => {
 });
 
 /* ---------- I9f : mettre son île en ligne, migrer les mondes d'avant ---------- */
-
-// Une île avancée, en solo : trois villageois au travail (un trait connu, un lien), la charrette du village et des rails,
-// deux arbres abattus et un chemin posé dehors, sa chronique ; son brouillard levé au-delà de la ferme.
-function ileAvancee() {
-  const s = ileAuVillage(3);
-  tireless(s);
-  s.outils = { ...(s.outils || {}), hache: true, pioche: true, faux: true };
-  for (const a of piecesDehors(s, 'couper', 2)) {
-    for (let k = 0; k < a.regle.coups; k++) { const x = executerCommande(s, { id: id(), type: 'monde.recolter', args: { piece: a.id } }); assert(x.ok, x.error); }
-  }
-  addItem(s, DATA.ATELIER.BLOCS.chemin.objet, 3);
-  const T = farmTerrain(s), W = T.LARGEUR, S = T.MONDE.cadre.SORTIE;
-  let t = null;
-  for (let k = 3; k < 60 && t === null; k++) for (const c of [S + k, S + k * W, S - k, S - k * W]) if (t === null && !caseDansLaFerme(s, c) && poseStatus(s, 'chemin', c).ok) t = c;
-  assert(t !== null && executerCommande(s, { id: id(), type: 'bloc.poser', args: { sorte: 'chemin', case: t } }).ok, 'un chemin dehors');
-  s.charrette = { ...nouvelleCharrette(), capacite: 2 };
-  assert(poserRails(s, t + 3 * W), 'des rails');
-  const v = villageoisDe(s)[0];
-  v.traitsConnus = [...(v.traits || []).slice(0, 1)];
-  noterEvenement(s, { sorte: 'visite', qui: villageoisDe(s)[1].id, chez: v.id, jour: s.day });
-  voirAutour(s, S + 40, { biome: 'prairie' });
-  return { s, chemin: t };
-}
 

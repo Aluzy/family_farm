@@ -266,14 +266,3 @@ export function dessinProjet(state, sortieBloc) {
   if (!b || !b.projetVillage) return b ? b.dessin : null;
   return projetFini(state, b.projetVillage) ? b.dessin : `${b.dessin}_chantier`;
 }
-
-// Les projets d'une sauvegarde (la migration v92 → v93).
-export function reparerProjetsVillage(p) {
-  const o = objet(p) ? p : {};
-  const faits = [], vus = new Set();
-  for (const f of Array.isArray(o.faits) ? o.faits : []) if (objet(f) && defProjet(f.sorte) && !vus.has(f.sorte)) { vus.add(f.sorte); faits.push({ sorte: f.sorte, jour: Number.isInteger(f.jour) ? f.jour : 1 }); }
-  const e = objet(o.encours) && defProjet(o.encours.sorte) && !vus.has(o.encours.sorte) ? o.encours : null;
-  const recu = {};
-  if (e) for (const [it, n] of Object.entries(objet(e.recu) ? e.recu : {})) if (DATA.OBJETS[it] && Number.isInteger(n) && n > 0) recu[it] = Math.min(n, (defProjet(e.sorte).besoin || {})[it] || 0);
-  return { encours: e ? { sorte: e.sorte, recu, journees: Number.isInteger(e.journees) && e.journees >= 0 ? e.journees : 0, debut: Number.isInteger(e.debut) ? e.debut : 1 } : null, faits };
-}

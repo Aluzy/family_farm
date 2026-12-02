@@ -3,23 +3,10 @@
    Lancer seul : node --test tests/engine/famille.test.mjs (ou node tests/run-tests.mjs famille).
    ========================================================================== */
 
-import {
-  addMember, addPet, adultCount, alertEvents, alertSnapshot, autoMaintain, autoTasks,
-  averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers,
-  bonheurRepas, countItem, createInitialState, DATA, dishHappiness, energyMax, escapeHtml, meublesBonheur,
-  feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations,
-  fridgeNight, getNotifications, growOrchard, harvest, inventoryCounts, jaugeMembre, layEggs,
-  mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom,
-  MIGRATIONS, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon,
-  petName, petRoom, pets, petSheets, plant, portraitEmoji, rainNight, readyCrops, removeMember,
-  removePet, robotNight, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil,
-  startFarm, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero,
-  validFirstName, water,
-} from '../../js/engine/index.js';
+import { addMember, addPet, adultCount, alertEvents, alertSnapshot, autoMaintain, autoTasks, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, DATA, dishHappiness, energyMax, escapeHtml, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, fridgeNight, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, rainNight, readyCrops, removeMember, removePet, robotNight, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
 import { cibleBonheur, platsBonheur, varieteBonheur } from '../../js/engine/bonheur.js';
 import {
-  affamer, assert, assertEqual, AVANT_DEMENAGEMENT, boite, garden, migreAvant, ml, plantRipe,
-  setInv, sleepOnce, test, versBoite,
+  affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, sleepOnce, test, versBoite,
 } from './aide.mjs';
 
 /* ---------- version 1.1 : prénom, sexe et couleur de peau de chaque membre ---------- */
@@ -129,7 +116,7 @@ test('profil : le prénom sert dans les messages, mais jamais dans les comptes r
   const copy = JSON.parse(JSON.stringify(s));
   assertEqual(copy, s);
   assertEqual(copy.famille.membres.map((m) => memberName(copy, m.id)), prenoms);
-  assertEqual(migreAvant({ v: STATE_VERSION, t: 0, s: copy }), s, 'recharger ne touche pas aux profils');
+  assertEqual(migrate({ v: STATE_VERSION, t: 0, s: copy }), s, 'recharger ne touche pas aux profils');
   // Une nouvelle partie repart d'une famille neuve.
   assertEqual(newGameFrom(s, 4).famille.membres.map((m) => m.prenom), ['Adulte 1', 'Adulte 2', 'Enfant 1', 'Enfant 2']);
 });
@@ -207,33 +194,6 @@ test('mode test Lot 2 : graines, maturité, énergie à 0 puis pleine', () => {
   assertEqual(s.energie, energyMax(s));
 });
 
-test('migration v2 (Lot 1) → version courante : garde la partie, ajoute le potager, la famille et l\'inventaire', () => {
-  const v2 = {
-    version: 2, day: 5, awakeSeconds: 3, pieces: 120, rngSeed: 9, stats: {},
-    unlockedTabs: ['ferme', 'inventaire', 'comptoir'], ...startFarm(),
-  };
-  delete v2.eauMl;
-  v2.eau = 12; // ancienne sauvegarde : litres décimaux
-  const m = migreAvant({ v: 2, t: 0, s: v2 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces, m.eauMl], [5, 120, ml(12)]);
-  assertEqual(m.unlockedTabs, ['ferme', 'famille', 'inventaire', 'comptoir']);
-  assertEqual(inventoryCounts(m), { conserve: 160, graine_carotte: 10, patate: 6, graine_tomate: 4 });
-  assertEqual(m.potager.parcelles.length, 6);
-  assertEqual(m.famille.membres.length, 4);
-  assertEqual(m.famille.reserve, {});
-  assertEqual(m.panneaux.length, 1);
-  m.awakeMs = 30000;
-  assert(sleep(m) !== null, 'l\'état migré peut dormir');
-  assertEqual(countItem(m, 'conserve'), 160, 'personne n\'a eu faim : rien n\'est mangé');
-  // une sauvegarde déjà à jour n'est pas touchée
-  const s = garden();
-  s.pieces = 77;
-  setInv(s, { conserve: 3 });
-  const same = migreAvant({ v: STATE_VERSION, t: 0, s });
-  assertEqual([same.pieces, countItem(same, 'conserve')], [77, 3]);
-});
-
 test('sérialisation JSON aller-retour avec potager, famille et nuit', () => {
   const s = createInitialState(11);
   testAddSeeds(s);
@@ -252,28 +212,6 @@ test('sérialisation JSON aller-retour avec potager, famille et nuit', () => {
 });
 
 /* ---------- version 1.2 : composition de la famille, animaux de compagnie ---------- */
-
-test('version 1.2 : format 18, la migration ajoute les animaux de compagnie et les compteurs sans toucher aux membres', () => {
-  assertEqual(typeof MIGRATIONS[17], 'function');
-  assertEqual(DATA.FAMILLE.COMPOSITION, { MEMBRES_MIN: 1, MEMBRES_MAX: 6, ADULTES_MIN: 1 });
-  assertEqual([DATA.FAMILLE.COMPAGNIE.MAX, Object.keys(DATA.FAMILLE.COMPAGNIE.ESPECES)], [3, ['chien', 'chat']]);
-  const neuf = createInitialState(1);
-  assertEqual([neuf.famille.animaux, neuf.famille.numeros, neuf.famille.membres.length], [[], { adulte: 2, enfant: 2, compagnon: 0 }, 4]);
-  const v17 = JSON.parse(JSON.stringify(createInitialState(7)));
-  v17.version = 17;
-  delete v17.famille.animaux;
-  delete v17.famille.numeros;
-  v17.famille.membres[0].prenom = 'Léa';
-  v17.famille.membres[2].sante = 40;
-  const m = migreAvant({ v: 17, t: 0, s: v17 });
-  assertEqual([m.version, m.famille.animaux, m.famille.numeros], [AVANT_DEMENAGEMENT, [], { adulte: 2, enfant: 2, compagnon: 0 }]);
-  assertEqual(m.famille.membres, v17.famille.membres.map(({ sante, malade, ...x }) => x), 'les membres ne changent pas (sauf la santé, retirée en version 1.8)');
-  assertEqual(migreAvant({ v: STATE_VERSION, t: 0, s: JSON.parse(JSON.stringify(m)) }), m, 'recharger ne change rien');
-  // une sauvegarde abîmée ne fait pas planter la migration
-  for (const bad of [{ version: 17 }, { version: 17, famille: null }, { version: 17, famille: 7 }, { version: 17, famille: { membres: 'x' } }]) {
-    assertEqual(migreAvant(bad).version, AVANT_DEMENAGEMENT);
-  }
-});
 
 test('version 1.2 : ajouter des membres jusqu\'à 6, chacun avec sa jauge de faim', () => {
   const s = garden();
@@ -330,7 +268,7 @@ test('version 1.2 : un identifiant de membre n\'est jamais réutilisé, la famil
   delete s.famille.numeros;
   assertEqual(addMember(s, false).id, 'adulte-3');
   const copie = JSON.parse(JSON.stringify(s));
-  assertEqual(migreAvant({ v: STATE_VERSION, t: 0, s: copie }).famille, s.famille);
+  assertEqual(migrate({ v: STATE_VERSION, t: 0, s: copie }).famille, s.famille);
 });
 
 test('version 1.2 : un adulte seul vit sa nuit (personne d\'autre ne mange), une famille de six aussi', () => {

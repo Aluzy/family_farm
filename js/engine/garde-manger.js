@@ -470,19 +470,3 @@ export function etatGardeManger(state) {
     aujourdhui: journeeGardeManger(state), hier: bilanGardeManger(state, 1),
   };
 }
-
-// La sauvegarde (la migration v101 → v102) : un garde-manger lisible, sinon rien. → l'objet réparé, ou undefined.
-export function reparerGardeManger(g) {
-  if (!objet(g)) return undefined;
-  const ok = (m) => {
-    const out = {};
-    if (!objet(m)) return out;
-    for (const [o, n] of Object.entries(m)) if (DATA.OBJETS[o] && Number.isFinite(Number(n)) && Number(n) > 0) out[o] = Math.floor(Number(n));
-    return out;
-  };
-  const reserve = Number.isFinite(Number(g.reserve)) ? Math.max(0, Math.min(10, Math.floor(Number(g.reserve)))) : Number(GM().RESERVE) || 0;
-  const cuisines = Array.isArray(g.cuisines) ? [...new Set(g.cuisines.filter((t) => Number.isInteger(t) && t >= 0))].slice(0, Math.max(1, entier(CU().MAX) || 2)) : [];
-  const journal = Array.isArray(g.journal) ? g.journal.filter((e) => objet(e) && Number.isInteger(e.jour) && e.jour >= 1)
-    .map((e) => ({ jour: e.jour, depose: ok(e.depose), plats: ok(e.plats), mange: ok(e.mange) })).slice(-(Math.max(1, entier(GM().JOURNAL) || 7) + 1)) : [];
-  return { commun: g.commun === true, sorte: g.sorte === 'boite' || g.sorte === 'frigo' ? g.sorte : null, reserve, cuisines, journal };
-}

@@ -14,14 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-vocations.
    ========================================================================== */
 
-import {
-  addItem, affiniteGardee, apporterAuProjetVillage, annulerFete, arriverVillageois, attribuer, bilanVillageois, caseBatissable,
-  centreDeLaPlace, countItem, craftStatus, DATA, debloque, decorDeLaPlace, dessinProjet, donneesVocation, enregistrerVocation,
-  envoyerAuChantier, farmTerrain, feteDuJourVillage, feteRefus, fetesDuJourVillage, fetesTenues, fetesVillageNuit, fixerFete,
-  idsVocations, journeeDuVillage, jourVeillee, lancerProjet, lancerRefus, listeVocations, liensNuit, meteoDuJour, migrate, palierVocation,
-  paroleVillageois, poserAffinite, poserBloc, projetEnCours, projetFini, projetsVillageNuit, quiFaitQuoi, recetteDebloquee, runNight,
-  scoreVocation, STATE_VERSION, testMaisonVillageois, travailleAujourdhui, villageoisNuit, vocationsNuit,
-} from '../../js/engine/index.js';
+import { addItem, affiniteGardee, apporterAuProjetVillage, annulerFete, arriverVillageois, attribuer, bilanVillageois, caseBatissable, centreDeLaPlace, countItem, craftStatus, DATA, debloque, decorDeLaPlace, dessinProjet, enregistrerVocation, envoyerAuChantier, farmTerrain, feteDuJourVillage, feteRefus, fetesDuJourVillage, fetesTenues, fetesVillageNuit, fixerFete, idsVocations, journeeDuVillage, jourVeillee, lancerProjet, lancerRefus, listeVocations, liensNuit, meteoDuJour, palierVocation, paroleVillageois, poserAffinite, poserBloc, projetEnCours, projetFini, projetsVillageNuit, quiFaitQuoi, recetteDebloquee, runNight, scoreVocation, testMaisonVillageois, travailleAujourdhui, villageoisNuit, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -360,26 +353,3 @@ test('un projet sans bâtiment : la place, sur la place, et son décor dans l\'i
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde : v96 → v97 (les vocations réparées ; sans elles, rien)', () => {
-  assert(STATE_VERSION >= 97, 'le format 97 ou plus');
-  const { s, V } = ile(10, 2);
-  s.version = 92;
-  s.vocations = {
-    paliers: { village: 9, inconnue: 2 },
-    village: { fetes: [{ jour: 30, sorte: 'mois', plats: { pain: 2, rien: 1 } }, { jour: 30, sorte: 'mois' }, { jour: 'x' }, { jour: 31, sorte: 'bal' }], tenues: 2, repas: 1, projets: { encours: { sorte: 'kiosque', recu: { planche: 999, rien: 2 }, journees: 1 }, faits: [{ sorte: 'place', jour: 4 }, { sorte: 'inconnu' }] } },
-  };
-  V[0].chantier = 'kiosque'; V[1].chantier = 'lavoir';
-  const m = migrate({ v: 1, t: 0, s: copie(s) });
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual(m.vocations.paliers, { village: VV.PALIERS.length }, 'bornés, une vocation inconnue s\'en va');
-  assertEqual(m.vocations.village.fetes, [{ jour: 30, sorte: 'mois', plats: { pain: 2 }, tenue: false }]);
-  assertEqual([m.vocations.village.tenues, m.vocations.village.repas], [2, 1]);
-  assertEqual(m.vocations.village.projets, { encours: { sorte: 'kiosque', recu: { planche: VV.PROJETS.SORTES.kiosque.besoin.planche }, journees: 1, debut: 1 }, faits: [{ sorte: 'place', jour: 4 }] });
-  assertEqual(m.villageois.map((v) => v.chantier), ['kiosque', null], 'envoyé à un projet qui n\'est pas en cours : il reprend sa tâche');
-  const sans = partie(10);
-  sans.version = 92;
-  const m2 = migrate({ v: 1, t: 0, s: copie(sans) });
-  assert(!('vocations' in m2), 'rien sans vocations');
-  assertEqual(donneesVocation('village').nom, VV.nom);
-});

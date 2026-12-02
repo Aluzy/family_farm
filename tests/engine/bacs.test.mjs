@@ -8,11 +8,7 @@
    Lancer seul : node tests/run-tests.mjs bacs.
    ========================================================================== */
 
-import {
-  bacsFleuris, blocAt, buildAtelier, buyRuche, couleursVariante, countItem, craft, DATA, deplacerBloc, dessinBac, etapeBac,
-  executerCommande, farmTerrain, fleursPourAbeilles, migrate, nuitsAvantFleurs, peindreBloc, plantBac, poserBloc,
-  pousserBacs, recolterBac, reprendreBloc, semerBac, STATE_VERSION, testFarmMap, varianteBloc, variantesBloc,
-} from '../../js/engine/index.js';
+import { bacsFleuris, blocAt, buildAtelier, buyRuche, couleursVariante, countItem, craft, DATA, deplacerBloc, dessinBac, etapeBac, executerCommande, farmTerrain, fleursPourAbeilles, nuitsAvantFleurs, peindreBloc, plantBac, poserBloc, pousserBacs, recolterBac, reprendreBloc, semerBac, testFarmMap, varianteBloc, variantesBloc } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, setInv, sleepOnce, tireless, test } from './aide.mjs';
 
 // Une ferme générée, l'Atelier construit, une case d'herbe libre de 6 × 3 cases (sa case du coin) ; la faux.
@@ -131,20 +127,4 @@ test('les abeilles butinent les bacs en fleurs ; les graines viennent des fleurs
     assertEqual(DATA.RECOLTE.SORTES[sorte].chance, { [g]: 25 }, sorte);
     assertEqual(DATA.OBJETS[g].categorie, 'graine', g);
   }
-});
-
-test('migration 78 → 79 : les anciens bacs deviennent des bacs carrés en fleurs ; ceux de l\'inventaire aussi', () => {
-  const { s, t } = jardin();
-  const v78 = JSON.parse(JSON.stringify({ ...s, version: 78 }));
-  v78.blocs = { ...v78.blocs, [t]: 'bac_fleurs', [t + 2]: 'bac_lavande' };
-  v78.sens = { [t + 2]: 2 };
-  v78.inventaire.bac_fleurs = [{ qty: 2, nightsLeft: null, origin: 'ferme' }];
-  v78.inventaire.bac_lavande = [{ qty: 1, nightsLeft: null, origin: 'ferme' }];
-  v78.plans = { connus: { bac_lavande: { jour: 3, de: null }, pergola: { jour: 2, de: null } } };
-  const m = migrate(v78);
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual([m.blocs[t], m.blocs[t + 2], m.bacs[t], m.bacs[t + 2], m.sens[t + 2]], ['bac_carre', 'bac_carre', { fleur: 'coquelicot', nuits: 3 }, { fleur: 'lavande', nuits: 3 }, undefined]);
-  assertEqual([etapeBac(m, t), etapeBac(m, t + 2)], [3, 3], 'déjà en fleurs');
-  assertEqual([countItem(m, 'bac_carre'), countItem(m, 'bac_fleurs'), countItem(m, 'bac_lavande')], [3, 0, 0]);
-  assertEqual(Object.keys(m.plans.connus), ['pergola']);
 });

@@ -3,16 +3,9 @@
    Lancer seul : node --test tests/engine/inventaire.test.mjs (ou node tests/run-tests.mjs inventaire).
    ========================================================================== */
 
+import { addItem, buyItem, buyPrice, countItem, createInitialState, DATA, depenserMembre, expiringSoon, harvest, inventoryCounts, isBuyable, isPerishable, lotsOf, mangerMembre, mangeurs, marketCoef, marketFloor, sellItem, setSeedReserve, shelfLife, sleep, spoil, takeItem, testAddFood, testAgeInventory, testBatir, tick } from '../../js/engine/index.js';
 import {
-  startFarm,
-  startHousehold,
-  addItem, buyItem, buyPrice, countItem, createInitialState, DATA, depenserMembre, expiringSoon, harvest,
-  inventoryCounts, isBuyable, isPerishable, lotsOf, mangerMembre, mangeurs, marketCoef, marketFloor, migrate,
-  sellItem, setSeedReserve, shelfLife, sleep, spoil, takeItem, testAddFood, testAgeInventory, testBatir, tick,
-} from '../../js/engine/index.js';
-import {
-  affamer, assertEqual, AVANT_DEMENAGEMENT, garden, migreAvant, plantRipe, reach, setInv, test,
-  testBase, versBoite,
+  affamer, assertEqual, garden, plantRipe, reach, setInv, test, testBase, versBoite,
 } from './aide.mjs';
 
 /* ---------- Lot 3 : inventaire par lots, péremption, Marché ---------- */
@@ -491,43 +484,6 @@ test('mode test Lot 3 : 20 de chaque aliment, puis vieillissement d\'une nuit', 
     conserve: 25, patate: 20, pomme: 20, poire: 20, tomme_cave: 20, ail: 20, riz: 20, miel: 20, fromage_alpage: 20, chataigne: 20, pain: 20,
     fromage_frais: 20, confiture_fraises: 20, biere_artisanale: 20, bocal_legumes: 20,
   });
-});
-
-test('migration v3 (Lot 2) → v4 : l\'inventaire devient des lots à conservation pleine', () => {
-  const v3 = {
-    version: 3, day: 9, awakeSeconds: 4, pieces: 66, rngSeed: 5, stats: {},
-    unlockedTabs: ['ferme', 'famille', 'inventaire', 'comptoir'], ...startFarm(), ...startHousehold(),
-  };
-  v3.inventaire = { conserve: 40, carotte: 7, patate: 6, graine_carotte: 3, tomate: 0 };
-  delete v3.nuit.perdus; // une nuit de Lot 2 ne connaît pas encore les pertes
-  const m = migreAvant({ v: 3, t: 0, s: v3 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces], [9, 66]);
-  assertEqual(inventoryCounts(m), { conserve: 40, carotte: 7, patate: 6, graine_carotte: 3 }, 'un item à zéro disparaît');
-  assertEqual(lotsOf(m, 'carotte'), [{ qty: 7, nightsLeft: 6, origin: 'produit' }]);
-  assertEqual(lotsOf(m, 'patate'), [{ qty: 6, nightsLeft: 7, origin: 'produit' }]);
-  assertEqual(lotsOf(m, 'graine_carotte'), [{ qty: 3, nightsLeft: null, origin: 'produit' }]);
-  assertEqual(lotsOf(m, 'conserve'), [{ qty: 40, nightsLeft: null, origin: 'acheté' }]);
-  assertEqual(m.marche, {});
-  assertEqual(m.nuit.perdus, {});
-  // l'état migré (puis déménagé sur sa terre sauvage) tourne : Dormir, Marché
-  const d = reach(migrate({ v: AVANT_DEMENAGEMENT, t: 0, s: m }), 'marche');
-  d.awakeMs = 30000;
-  assertEqual(sleep(d).nuit, 10, 'l\'état migré dort (son foyer rebâti)');
-  assertEqual(lotsOf(d, 'carotte')[0].nightsLeft, 5, 'la péremption s\'applique à la carotte migrée');
-  d.pieces = 10;
-  assertEqual(buyItem(d, 'graine_carotte').ok, true);
-});
-
-test('migration v1 → version courante : les chaînes de migration mènent à des lots', () => {
-  const v1 = { version: 1, day: 2, awakeSeconds: 0, pieces: 55, rngSeed: 3, unlockedTabs: ['ferme'], stats: {} };
-  const m = migreAvant({ v: 1, t: 0, s: v1 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(lotsOf(m, 'conserve'), [{ qty: 160, nightsLeft: null, origin: 'acheté' }]);
-  assertEqual(m.marche, {});
-  // une sauvegarde déjà en lots n'est pas convertie deux fois
-  const again = migreAvant({ v: 3, t: 0, s: { ...m, version: 3 } });
-  assertEqual(lotsOf(again, 'conserve'), [{ qty: 160, nightsLeft: null, origin: 'acheté' }]);
 });
 
 test('sérialisation JSON : lots et coefficients font l\'aller-retour', () => {

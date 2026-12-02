@@ -135,13 +135,6 @@ export function noterChronique(state, type, donnees = {}) {
   return ecrire(state, type, donnees, jourDe(state));
 }
 
-// Fiche I7f (la migration d'une partie d'avant : migration-ile.js) : une ligne datée du jour `jour` (pas après
-// aujourd'hui), sans écrire l'arrivée de la famille sur l'île (une partie d'avant n'a pas débarqué). → la ligne, ou null.
-export function noterChroniqueLe(state, type, donnees, jour) {
-  if (!state || !TYPES()[type]) return null;
-  return ecrire(state, type, donnees, Math.max(1, Math.min(jourDe(state), Math.floor(Number(jour) || 1))));
-}
-
 /* ---------- les moments branchés ici (les fichiers du jeu appellent ces aides) ---------- */
 
 // La première récolte (campaign.js, noteCropHarvested).
@@ -392,36 +385,3 @@ export function souvenirsDe(state, id) {
 }
 
 /* ---------- la sauvegarde ---------- */
-
-// La chronique d'une sauvegarde (la migration v92 → v93) : les lignes lisibles gardées, leurs notes bornées.
-export function reparerChronique(c) {
-  const o = objet(c) ? c : {};
-  const T = TYPES(), out = nouvelleChronique();
-  const vus = new Set();
-  for (const l of Array.isArray(o.lignes) ? o.lignes : []) {
-    if (!objet(l) || !(T[l.type] || l.type === 'mois')) continue;
-    const n = Number.isInteger(l.n) && l.n > 0 && !vus.has(l.n) ? l.n : null;
-    const jour = Number.isInteger(l.jour) && l.jour >= 1 ? l.jour : null;
-    if (n === null || jour === null) continue;
-    vus.add(n);
-    const r = { n, jour, type: l.type, d: l.type === 'mois' ? reparerResume(l.d, jour) : assainir(l.d) };
-    if (typeof l.cle === 'string' && l.cle) r.cle = l.cle.slice(0, 80);
-    if (l.epingle === true && l.type !== 'mois') r.epingle = true;
-    if (typeof l.note === 'string' && l.type !== 'mois') { const note = nettoyerNote(l.note); if (note) r.note = note; }
-    // (I9e : la signature d'une ligne épinglée ou annotée, dans un monde de l'île)
-    if ((r.epingle || r.note) && typeof l.par === 'string' && PAR_RE.test(l.par)) r.par = l.par;
-    out.lignes.push(r);
-  }
-  out.lignes.sort((x, y) => x.jour - y.jour || x.n - y.n);
-  out.faits = (Array.isArray(o.faits) ? o.faits : []).filter((k) => typeof k === 'string' && k).map((k) => k.slice(0, 80));
-  out.seq = Math.max(Number.isInteger(o.seq) ? o.seq : 0, ...out.lignes.map((l) => l.n), 0);
-  return out;
-}
-
-function reparerResume(d, jour) {
-  const o = objet(d) ? d : {};
-  const de = Number.isInteger(o.de) && o.de >= 1 ? o.de : jour, a = Number.isInteger(o.a) && o.a >= de ? o.a : de;
-  const compte = {};
-  for (const [k, n] of Object.entries(objet(o.compte) ? o.compte : {})) if (/^[a-z_]{1,24}$/.test(k) && Number.isInteger(n) && n > 0) compte[k] = n;
-  return { de, a, compte };
-}

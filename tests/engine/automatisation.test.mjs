@@ -3,27 +3,8 @@
    Lancer seul : node --test tests/engine/automatisation.test.mjs (ou node tests/run-tests.mjs automatisation).
    ========================================================================== */
 
-import {
-  startLot4,
-  startFarm,
-  startLot5,
-  startHousehold,
-  startLot6,
-  absoluteHours, addItem, AUTO_TACHES, awakeMsAtHour, awakeRequired, buyTech, canSleep, checkMastery,
-  completeChapter, coopCapacity, countItem, createInitialState, DATA, farmTerrain, findPlot, grantTech,
-  inventoryCounts, irrigate, isAutomated, isUnlocked, makePlot, maxStage, migrateCropZone, migrateToIntegers,
-  newAutoReport, newNightStats, plant, plantableCropsFor, prepTimeMult, recipeTime, recordNight, robotBattery,
-  robotCapacity, robotChargePct, robotNight, figerStation, robotStation, robotStep, robotTaskCapacity, robotTrip,
-  runRobotCharge, sellItem, setSeedReserve, setSemis, siloCapacity, sleep, soilCap, spend, startRecipe,
-  STATE_VERSION, takeItem, techPoints, techPrereqs, techProgress, techStatus, testAddHens, testAddPieces,
-  testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testUnlockAllTechs, tick,
-  unlockLevel, upgradeRobotBattery, water, wheatTotal, zoneTile,
-} from '../../js/engine/index.js';
-import {
-  assert, assertEqual, atelier, auto5, AVANT_DEMENAGEMENT, chapter1StepsDone, farm, garden, sansCompteurs68,
-  growZone, matin, migreAvant, ml, plantRipe, plotContent, ranch, reach, runFor, setInv, sleepOnce,
-  test, testBase, v14State,
-} from './aide.mjs';
+import { absoluteHours, addItem, AUTO_TACHES, awakeMsAtHour, awakeRequired, buyTech, canSleep, checkMastery, completeChapter, coopCapacity, countItem, createInitialState, DATA, farmTerrain, findPlot, grantTech, irrigate, isAutomated, makePlot, maxStage, newAutoReport, newNightStats, plant, prepTimeMult, recipeTime, recordNight, robotBattery, robotCapacity, robotChargePct, robotNight, figerStation, robotStation, robotStep, robotTaskCapacity, robotTrip, runRobotCharge, sellItem, setSeedReserve, setSemis, siloCapacity, sleep, soilCap, spend, startRecipe, takeItem, techPoints, techPrereqs, techProgress, techStatus, testAddHens, testAddPieces, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testUnlockAllTechs, tick, unlockLevel, upgradeRobotBattery, water, wheatTotal } from '../../js/engine/index.js';
+import { assert, assertEqual, atelier, auto5, farm, garden, growZone, matin, ml, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test, testBase } from './aide.mjs';
 
 // Toute la journée du robot (de 6 h à 20 h) : il fait toute sa liste. Renvoie s.robot
 // (recoltes, semees, sansGraine).
@@ -607,11 +588,6 @@ test('onglet Arbre des technologies : ajouté la première fois qu\'on possède 
   v.pieces = 98;
   assertEqual(sellItem(v, 'conserve', 1).ok, true);
   assertEqual(v.unlockedTabs.includes('techno'), true, '98 + 3 = 101');
-  // une partie chargée qui a déjà 100 pièces l'obtient au premier tick
-  const m = migreAvant({ v: 0, t: 0, s: { day: 2, awakeSeconds: 0, pieces: 500, rngSeed: 3, unlockedTabs: ['ferme'], stats: {} } });
-  assertEqual(m.unlockedTabs.includes('techno'), false);
-  tick(m, 0.2);
-  assertEqual(m.unlockedTabs.includes('techno'), true);
 });
 
 test('mode test Lot 7 : un bâtiment au niveau 5, tous les nœuds débloqués', () => {
@@ -698,106 +674,6 @@ test('progression affichée dans l\'arbre : niveaux des bâtiments et appareils'
   assertEqual(techProgress(createInitialState(1), 'elevage').map((e) => e.niveau), [0, 0], 'pas construits : niveau 0');
 });
 
-test('migration v7 (Lot 6) → v8 : technologies vides, réglage de semis sur chaque parcelle', () => {
-  const v7 = {
-    version: 7, day: 40, awakeSeconds: 5, pieces: 900, rngSeed: 2, stats: {},
-    unlockedTabs: ['ferme', 'famille', 'inventaire', 'comptoir', 'recettes'], marche: {},
-    ...startFarm(), ...startHousehold(), ...startLot4(), ...startLot5(), ...startLot6(),
-  };
-  for (const p of v7.potager.parcelles) {
-    delete p.semis;
-    delete p.verrou;
-  }
-  delete v7.nuit.auto;
-  v7.champ = { construit: true, niveau: 1, parcelles: [{ id: 'champ-1', lieu: 'champ', culture: 'ble', stade: 3, arrose: true }] };
-  const m = migreAvant({ v: 7, t: 0, s: v7 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces], [40, 900]);
-  assertEqual(m.technologies, []);
-  assertEqual(m.potager.parcelles.every((p) => p.semis === 'meme' && p.verrou === null), true);
-  // v15 : la parcelle de l'ancien Champ a rejoint la zone (6 + 1 = 7 parcelles : niveau 2, 12 parcelles)
-  assertEqual('champ' in m, false);
-  assertEqual([m.potager.parcelles.length, 'niveau' in m.potager], [12, false]);
-  assertEqual(m.potager.parcelles[6], { id: 'potager-7', lieu: 'potager', culture: 'ble', stade: 3, arrose: true, semis: 'meme', verrou: null, case: zoneTile(1, 6) });
-  assertEqual(m.nuit.auto, newAutoReport());
-  tick(m, 0.2);
-  assertEqual(m.unlockedTabs.includes('techno'), true, '900 pièces');
-  assert(sleepOnce(m) !== null, 'la partie migrée passe la nuit');
-  const again = migreAvant({ v: 8, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again.potager, m.potager);
-  assertEqual(again.technologies, m.technologies);
-});
-
-test('migration v12 → v13 : une sauvegarde à décimales passe en unités entières', () => {
-  // Une partie v12 : pièces, énergie (kWh), eau (L), temps (s), usure, surface
-  // (ha), poids (kg), coefficients, blé et autonomie décimaux.
-  const s = createInitialState(1);
-  delete s.carte;   // (la ferme du grand-père)
-  s.pieces = 123.68;
-  s.marche = { carotte: 1.5, graine_tomate: 2.1 };
-  delete s.awakeMs;
-  s.awakeSeconds = 12.4;
-  const b = s.batteries[0];
-  delete b.chargeMwh;
-  b.charge = 2.3456;
-  b.usure = 12.75;
-  delete b.usureMs;
-  s.panneaux[0].prix = 86.4;
-  delete s.eauMl;
-  s.eau = 17.25;
-  s.jour.produite = 0.5;
-  s.jour.eau = 3.5;
-  s.jour.ble = 1.5;
-  s.silo.ble = 2.5;
-  s.inventaire.ble = [{ qty: 3.5, nightsLeft: null, origin: 'produit' }];
-  s.paturage = { construit: true, ha: 0.55, compteur: 1, compteurVache: 1, moutons: [{ id: 'mouton-1', poids: 23.6, laine: 3 }], vaches: [{ id: 'vache-1', poids: 41 }] };
-  s.frigo = { ...s.frigo, alimenteS: 10.2, eveilS: 20.4 };
-  delete s.frigo.alimenteMs;
-  delete s.frigo.eveilMs;
-  s.stations.four = { construit: true, tache: { recette: 'pain', reste: 4.4, duree: 10 } };
-  s.campagne.compteurs = { ...s.campagne.compteurs, litres: 41.5, kwhMax: 3.25 };
-  delete s.campagne.compteurs.eauMl;
-  delete s.campagne.compteurs.mwhMax;
-  s.campagne.historique = [{ nuit: 1, pct: 34.6667, energie: 52 }];
-  s.report = { energie: 2.3 };
-  s.version = 12;
-  const m = migreAvant({ v: 12, t: 0, s: JSON.parse(JSON.stringify(s)) });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.pieces, m.marche], [124, { carotte: 150, graine_tomate: 210 }]);
-  assertEqual([m.awakeMs, 'awakeSeconds' in m], [12400, false]);
-  assertEqual([m.batteries[0].chargeMwh, 'charge' in m.batteries[0]], [2345600, false]);
-  assertEqual([m.batteries[0].usure, m.batteries[0].usureMs], [12, 45000], '0,75 point = 45 s de marche');
-  assertEqual(m.panneaux[0].prix, 87);
-  assertEqual([m.eauMl, 'eau' in m], [17250, false]);
-  assertEqual([m.jour.produite, m.jour.eau, m.jour.ble], [500000, 3500, 2]);
-  assertEqual([m.silo.ble, countItem(m, 'ble'), m.poulailler.restes], [2, 3, 0], 'les demis de blé tombent');
-  // (puis la version 16 : 55 a → 11 places, plus de poids, laine 3 / 7 → 0 / 2, et 2 nuits de paille offertes)
-  assertEqual(m.paturage, { construit: true, places: 11, compteur: 1, compteurVache: 1, moutons: [{ id: 'mouton-1', laine: 0 }], vaches: [{ id: 'vache-1' }] });
-  assertEqual(countItem(m, 'paille'), 2 * (1 + 2));
-  // l'étape v12 → v13 elle-même passait bien la surface en ares et les poids en hg
-  const v13 = migrateToIntegers(JSON.parse(JSON.stringify(s)));
-  assertEqual(v13.paturage, { construit: true, ares: 55, compteur: 1, compteurVache: 1, moutons: [{ id: 'mouton-1', poids: 236, laine: 3 }], vaches: [{ id: 'vache-1', poids: 410 }] });
-  assertEqual([m.frigo.alimenteMs, m.frigo.eveilMs], [10200, 20400]);
-  assertEqual(m.stations.four.tache, { recette: 'pain', resteMs: 4400, dureeMs: 10000 });
-  assertEqual([m.campagne.compteurs.eauMl, m.campagne.compteurs.mwhMax], [41500, 3250000]);
-  assertEqual(m.campagne.historique[0].pct, 34);
-  assertEqual(m.report, null, 'l\'ancien rapport (anciennes unités) n\'est pas réaffiché');
-  // plus aucune décimale nulle part, et la partie tourne
-  const decimals = [];
-  const walk = (o, p) => {
-    if (typeof o === 'number' && !Number.isInteger(o)) decimals.push(p);
-    else if (o && typeof o === 'object') for (const k of Object.keys(o)) walk(o[k], `${p}.${k}`);
-  };
-  walk(m, 'state');
-  assertEqual(decimals, []);
-  tick(m, 0.2);
-  m.awakeMs = 30000;
-  assert(sleep(m) !== null, 'la partie migrée peut dormir');
-  // une sauvegarde déjà en v13 n'est pas touchée
-  const again = migreAvant({ v: STATE_VERSION, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again, m);
-});
-
 test('points de technologie : chapitres, jalons de maîtrise, mode libre', () => {
   const s = createInitialState(1);
   assertEqual(s.pointsTech, { solde: 0, gagnes: 0, maitrise: [], libre: 0, annonces: [] });
@@ -825,141 +701,7 @@ test('points de technologie : chapitres, jalons de maîtrise, mode libre', () =>
   assert(techPoints(t).maitrise.includes('repas_5'));
 });
 
-test('migration v13 → v14 : PT des chapitres faits, automatisations et recettes offertes', () => {
-  const s = createInitialState(1);
-  delete s.pointsTech;
-  s.technologies = ['semis_auto'];
-  s.campagne.chapitre = 5; // chapitres 1 à 4 terminés : 2 + 3 + 3 + 4 = 12 PT
-  s.campagne.historique = [{ nuit: 1, pct: 100, energie: 150 }, { nuit: 2, pct: 80, energie: 120 }];
-  delete s.campagne.compteurs.nuits100;
-  s.potager.niveau = 5;
-  s.poulailler.construit = true;
-  s.poulailler.niveau = 5;
-  s.stations.four.construit = true;
-  s.version = 13;
-  const m = migreAvant({ v: 13, t: 0, s: JSON.parse(JSON.stringify(s)) });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.pointsTech.solde, m.pointsTech.gagnes, m.campagne.compteurs.nuits100], [12, 12, 1]);
-  for (const id of ['semis_auto', 'ea_econome', 'ea_irrigation', 'cu_outils', 'cu_recolte_auto', 'el_mangeoire', 'cui_boulangerie']) {
-    assert(m.technologies.includes(id), `${id} offert`);
-  }
-  assertEqual(m.technologies.includes('cui_laiterie'), false, 'pas de moutons ni de vaches : pas de Laiterie');
-  assertEqual([isAutomated(m, 'potager'), isAutomated(m, 'poulailler')], [true, true], 'rien n\'est perdu');
-});
-
 /* --- migration v14 → v15 : le Potager et le Champ deviennent la Zone de culture --- */
-
-test('migration v14 → v15 : Champ non construit, le Potager devient la Zone de culture', () => {
-  const v14 = v14State({ potager: 3 }, (s) => {
-    Object.assign(s.potager.parcelles[0], { culture: 'carotte', stade: 2, arrose: true });
-    Object.assign(s.potager.parcelles[11], { culture: 'patate', stade: 6 });
-    s.pieces = 432;
-  });
-  assertEqual(migrateCropZone(v14).version, 15, 'l\'étape v14 → v15 elle-même');
-  const m = migreAvant({ v: 14, t: 0, s: v14 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual('champ' in m, false, 'state.champ a disparu');
-  // 12 parcelles possédées : niveau 2 de la zone (12 parcelles), rien à compléter
-  assertEqual([m.potager.parcelles.length, 'niveau' in m.potager], [12, false]);
-  assertEqual(m.potager.parcelles.map((p) => p.id), Array.from({ length: 12 }, (_, i) => `potager-${i + 1}`));
-  assertEqual(m.potager.parcelles.map(plotContent), v14.potager.parcelles.map(plotContent), 'chaque parcelle garde tout ce qu\'elle portait');
-  assertEqual([m.pieces, m.inventaire, sansCompteurs68(m.campagne)], [432, v14.inventaire, chapter1StepsDone(v14.campagne)], 'rien d\'autre ne bouge (FLU-42 : étapes du chapitre 1 validées)');
-  assertEqual(m.nuit.auto, newAutoReport(), 'le compte rendu n\'a plus de ligne Champ');
-  // niveau de la zone = le plus petit dont la capacité (6 / 12 / 18 / 24 / 30) contient les parcelles possédées
-  const zone = (potager) => migreAvant({ v: 14, t: 0, s: v14State({ potager }) }).potager.parcelles.length;
-  assertEqual([1, 2, 3, 4, 5].map(zone), [6, 12, 12, 18, 24]);
-  // les parcelles ajoutées pour compléter le niveau sont vides, et la partie continue
-  const z = migreAvant({ v: 14, t: 0, s: v14State({ potager: 2 }) });
-  assertEqual(z.potager.parcelles.slice(9), [9, 10, 11].map((c) => ({ ...makePlot(c + 1), case: zoneTile(1, c) })));
-  assert(sleepOnce(z) !== null, 'la partie migrée passe la nuit');
-  assertEqual([z.potager.houe, 'niveau' in z.potager], [true, false], 'version 1.9 : la zone ne s\'agrandit plus en pièces ; la houe est offerte');
-});
-
-test('migration v14 → v15 : Champ construit avec des cultures, tout est regroupé dans la zone', () => {
-  const v14 = v14State({ potager: 2, champ: 2 }, (s) => {
-    Object.assign(s.potager.parcelles[0], { culture: 'carotte', stade: 4 });
-    Object.assign(s.potager.parcelles[8], { culture: 'tomate', stade: 1, arrose: true, semis: 'off' });
-    Object.assign(s.champ.parcelles[0], { culture: 'ble', stade: 5, arrose: true });
-    Object.assign(s.champ.parcelles[1], { culture: 'tournesol', stade: 7, semis: 'verrou', verrou: 'tournesol' });
-    Object.assign(s.champ.parcelles[3], { culture: 'riz', stade: 2, semis: 'verrou', verrou: 'ble', note: 'champ libre' });
-    s.technologies = ['cu_outils', 'ea_econome', 'ea_irrigation', 'cu_recolte_auto', 'semis_auto'];
-    s.nuit.auto = { ...s.nuit.auto, potager: false, champ: true, arrosees: 3 };
-    s.report = { nuit: 4, auto: { potager: false, champ: true, serre: false, poulailler: false, arrosees: 3, recoltes: { ble: 8 } } };
-    s.silo.construit = true;
-    s.eauMl = ml(40);
-  });
-  const m = migreAvant({ v: 14, t: 0, s: v14 });
-  assertEqual([m.version, 'champ' in m], [AVANT_DEMENAGEMENT, false]);
-  // 9 + 6 = 15 parcelles : niveau 3 (18 parcelles), 3 parcelles vides en plus
-  assertEqual([m.potager.parcelles.length, 'niveau' in m.potager], [18, false]);
-  assertEqual(m.potager.parcelles.map((p) => p.id), Array.from({ length: 18 }, (_, i) => `potager-${i + 1}`));
-  assertEqual(m.potager.parcelles.every((p) => p.lieu === 'potager'), true, 'le lieu « champ » a disparu');
-  // d'abord les parcelles du Potager, puis celles du Champ, dans leur ordre, avec tous leurs champs
-  assertEqual(m.potager.parcelles.slice(0, 15).map(plotContent), [...v14.potager.parcelles, ...v14.champ.parcelles].map(plotContent));
-  assertEqual(m.potager.parcelles[9], { id: 'potager-10', lieu: 'potager', culture: 'ble', stade: 5, arrose: true, semis: 'meme', verrou: null, case: zoneTile(1, 9) });
-  assertEqual(m.potager.parcelles[10], { id: 'potager-11', lieu: 'potager', culture: 'tournesol', stade: 7, arrose: false, semis: 'verrou', verrou: 'tournesol', case: zoneTile(1, 10) });
-  assertEqual(m.potager.parcelles[12], { id: 'potager-13', lieu: 'potager', culture: 'riz', stade: 2, arrose: false, semis: 'verrou', verrou: 'ble', note: 'champ libre', case: zoneTile(1, 12) }, 'même un champ inconnu est gardé');
-  assertEqual(m.potager.parcelles.slice(15), [15, 16, 17].map((c) => ({ ...makePlot(c + 1), case: zoneTile(1, c) })));
-  assertEqual(m.inventaire, v14.inventaire, 'aucun remboursement : rien n\'a été retiré');
-  // ce qui était rangé sous la clé « champ » rejoint la zone
-  assertEqual([m.nuit.auto.potager, 'champ' in m.nuit.auto, m.nuit.auto.arrosees], [true, false, 3]);
-  assertEqual([m.report.auto.potager, 'champ' in m.report.auto, m.report.auto.recoltes], [true, false, { ble: 8 }]);
-  // le déblocage « champ » (chapitre 3) reste acquis : les cultures de plein champ restent plantables
-  assertEqual([isUnlocked(m, 'champ'), plantableCropsFor(m, 'potager').includes('ble')], [true, true]);
-  // les automatisations acquises couvrent maintenant les anciennes parcelles du Champ
-  assertEqual(isAutomated(m, 'potager'), true);
-  sleepOnce(m);
-  matin(m);
-  assertEqual(m.robot.recoltes.graine_tournesol > 0, true, 'le tournesol mûr de l\'ancien Champ est récolté tout seul (le robot)');
-  assertEqual([findPlot(m, 'potager-11').culture, findPlot(m, 'potager-11').stade, findPlot(m, 'potager-11').arrose], ['tournesol', 0, true], 'et replanté (verrou gardé), arrosé à 7 h');
-  assertEqual(findPlot(m, 'potager-10').stade, 6, 'le blé déjà arrosé a poussé');
-  assertEqual(JSON.parse(JSON.stringify(m)), m);
-  // une partie déjà à jour n'est pas retouchée
-  const again = migreAvant({ v: STATE_VERSION, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again, m);
-});
-
-test('migration v14 → v15 : plus de 30 parcelles, on en garde 30 et chaque plante retirée rend une graine', () => {
-  // 20 + 16 = 36 parcelles. 33 sont plantées : 3 vides partent d'abord, puis
-  // les 3 plantes les moins avancées (une carotte, une patate, un blé).
-  const v14 = v14State({ potager: 5, champ: 5 }, (s) => {
-    s.potager.parcelles.forEach((p, i) => Object.assign(p, { culture: i < 10 ? 'carotte' : 'patate', stade: 3 }));
-    s.champ.parcelles.forEach((p, i) => Object.assign(p, { culture: i < 12 ? 'ble' : 'tournesol', stade: 4, semis: 'off' }));
-    Object.assign(s.potager.parcelles[4], { stade: 0 }); // carotte tout juste semée : retirée
-    Object.assign(s.potager.parcelles[15], { stade: 1, arrose: true }); // patate : retirée
-    Object.assign(s.champ.parcelles[2], { stade: 2 }); // blé : retiré
-    for (const i of [13, 14, 15]) Object.assign(s.champ.parcelles[i], { culture: null, stade: 0 }); // vides : retirées sans rien rendre
-    s.inventaire = {};
-    addItem(s, 'graine_carotte', 2);
-    s.silo.construit = true;
-    s.silo.ble = 5;
-  });
-  const before = [...v14.potager.parcelles, ...v14.champ.parcelles];
-  const m = migreAvant({ v: 14, t: 0, s: v14 });
-  assertEqual([m.version, 'champ' in m], [AVANT_DEMENAGEMENT, false]);
-  assertEqual([m.potager.parcelles.length, 'niveau' in m.potager], [30, false]);
-  assertEqual(m.potager.parcelles.map((p) => p.id), Array.from({ length: 30 }, (_, i) => `potager-${i + 1}`));
-  assertEqual(m.potager.parcelles.every((p) => p.lieu === 'potager' && p.culture !== null), true, 'les 30 parcelles gardées sont toutes plantées');
-  // les parcelles gardées restent dans l'ordre, avec tout ce qu'elles portaient
-  const retirees = ['potager-5', 'potager-16', 'champ-3', 'champ-14', 'champ-15', 'champ-16'];
-  assertEqual(m.potager.parcelles.map(plotContent), before.filter((p) => !retirees.includes(p.id)).map(plotContent));
-  // une graine (ou un plant) par plante retirée ; le blé va dans l'inventaire
-  assertEqual([countItem(m, 'graine_carotte'), countItem(m, 'patate'), countItem(m, 'ble'), countItem(m, 'graine_tournesol')], [2 + 1, 1, 1, 0]);
-  assertEqual(Object.keys(inventoryCounts(m)).sort(), ['ble', 'graine_carotte', 'patate']);
-  assertEqual(m.silo.ble, 5, 'le Silo n\'est pas touché');
-  const count = (plots, c) => plots.filter((p) => p.culture === c).length;
-  for (const c of ['carotte', 'patate', 'ble', 'tournesol']) {
-    const rendu = c === 'tournesol' ? 0 : 1;
-    assertEqual([c, count(m.potager.parcelles, c) + rendu], [c, count(before, c)], `${c} : en terre + rendu = avant`);
-  }
-  // 20 + 9 = 29 parcelles, toutes plantées : sous la limite, rien à retirer ni à rendre
-  const pile = migreAvant({ v: 14, t: 0, s: v14State({ potager: 5, champ: 3 }, (s) => {
-    for (const p of [...s.potager.parcelles, ...s.champ.parcelles]) Object.assign(p, { culture: 'patate', stade: 1 });
-    s.inventaire = {};
-  }) });
-  assertEqual([pile.potager.parcelles.length, pile.inventaire], [30, {}]);
-  assertEqual(pile.potager.parcelles.map((p) => p.culture), [...Array(29).fill('patate'), null]);
-});
 
 // Fiche 28 : la station du robot, figée le temps d'un pas ou d'un rattrapage (figerStation) ; hors de là,
 // cherchée à chaque fois (un bloc posé ou ôté se voit tout de suite).

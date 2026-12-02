@@ -3,16 +3,8 @@
    Lancer seul : node --test tests/engine/chapitres.test.mjs (ou node tests/run-tests.mjs chapitres).
    ========================================================================== */
 
-import {
-  addItem, chapterProgress, chapterReached, completeChapter, createInitialState, DATA, feedAllHens, formatPercent,
-  harvest, migrate, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir,
-  testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters,
-} from '../../js/engine/index.js';
-import { ETAPES } from '../../js/engine/didacticiel.js';
-import {
-  assert, assertEqual, atChapter, atelier, farm, fillSheep, garden, kwh, ml, mondeFait, OBJECTIFS_MONDE, plantRipe,
-  reach, runFor, sleepOnce, test, testBase,
-} from './aide.mjs';
+import { addItem, chapterProgress, chapterReached, completeChapter, createInitialState, DATA, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters } from '../../js/engine/index.js';
+import { assert, assertEqual, atChapter, atelier, farm, fillSheep, garden, kwh, ml, OBJECTIFS_MONDE, plantRipe, reach, runFor, sleepOnce, test, testBase } from './aide.mjs';
 
 /* ---------- Lot 9 : chapitres ---------- */
 
@@ -186,32 +178,4 @@ test('chapitres : la campagne finie ne recule pas et ne recompte rien', () => {
 
 test('affichage : pourcentage arrondi vers le bas, 100 % seulement à 100', () => {
   assertEqual([formatPercent(0), formatPercent(37.5), formatPercent(99.99), formatPercent(100), formatPercent(undefined)], ['0\u00a0%', '37\u00a0%', '99\u00a0%', '100\u00a0%', '0\u00a0%']);
-});
-
-// La nouvelle vision : l'autonomie quitte le jeu (v67 → v68).
-test('migration v67 → v68 : l\'étape « autonomie » du didacticiel disparaît, les compteurs de la tenue aussi', () => {
-  const s = createInitialState(1);
-  const vieille = (didacticiel) => {
-    const { repasInvites, ...k } = s.campagne.compteurs;
-    return { v: 67, t: 0, s: { ...JSON.parse(JSON.stringify(s)), version: 67, didacticiel,
-      campagne: { ...s.campagne, compteurs: { ...k, serie100: 3, nuits100: 12, tenue: null, tenueDerniere: null, tenueReussie: true } } } };
-  };
-  const m = migrate(vieille({ etape: 6, fini: false }));   // (« deplacement », la 7e d'alors)
-  assertEqual(ETAPES[m.didacticiel.etape], 'deplacement');
-  assertEqual(ETAPES[migrate(vieille({ etape: 3, fini: false })).didacticiel.etape], 'xp', 'avant : la même');
-  assertEqual(migrate(vieille({ etape: 30, fini: true })).didacticiel, { etape: 30, fini: true }, 'fini : rien ne change');
-  assertEqual(m.campagne.compteurs, s.campagne.compteurs, 'les compteurs d\'aujourd\'hui, le repas partagé à zéro');
-});
-
-// Plus aucun calcul d'autonomie, même en coulisse (v68 → v69).
-test('migration v68 → v69 : l\'historique d\'autonomie, l\'autonomie de la nuit et les points « produits » s\'effacent', () => {
-  const s = createInitialState(1);
-  const v68 = JSON.parse(JSON.stringify(s));
-  Object.assign(v68, { version: 68, repasJour: { mange: { patate: 2 }, energie: 10, produit: 10 } });
-  v68.campagne.historique = [{ nuit: 1, pct: 40, energie: 60 }];
-  Object.assign(v68.nuit, { autonomie: 40, energieProduit: 60 });
-  const m = migrate({ v: 68, t: 0, s: v68 });
-  assertEqual(['historique' in m.campagne, 'autonomie' in m.nuit, 'energieProduit' in m.nuit], [false, false, false]);
-  assertEqual(m.repasJour, { mange: { patate: 2 }, energie: 10 });
-  assertEqual(m.campagne, s.campagne);
 });

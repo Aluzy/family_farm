@@ -3,21 +3,9 @@
    Lancer seul : node --test tests/engine/etable.test.mjs (ou node tests/run-tests.mjs etable).
    ========================================================================== */
 
+import { animalPrice, autoTasks, bottelerSansCarte, buildMorningReport, buyAnimal, buyCow, buyItem, buyPasture, buySheep, countItem, cowCapacity, cowCount, cowPlaces, cowsOnHerbs, createInitialState, DATA, feedLivestock, finishPreparations, freeCowPlaces, freeSheepPlaces, grantTech, herbsOn, herbStock, isBuyable, isGraineComptoir, isPerishable, layEggs, makeDevice, maxCows, maxSheep, moveToFridge, newStableReport, NIGHT_STEPS, nightHarvest, pastureCapacity, pastureCost, recipeNode, recipeUnlocked, roundPct, scaleEnergie, scytheGrass, sellItem, setCowHerbs, shear, sheepCount, sheepPlaces, sheepToShear, shelfLife, stableFree, stableOccupied, startMilling, startRecipe, STATE_VERSION, strawMissing, strawNeed, strawStock, testAddHens, testAddSheep, testAddStraw, testBatir, testFillBatteries, testWoolReady, woolReady, migrate } from '../../js/engine/index.js';
 import {
-  animalPrice, autoTasks, bottelerSansCarte, buildMorningReport, buyAnimal, buyCow, buyItem,
-  buyPasture, buySheep, countItem, cowCapacity, cowCount, cowPlaces, cowsOnHerbs,
-  createInitialState, DATA, feedLivestock, finishPreparations, freeCowPlaces, freeSheepPlaces,
-  grantTech, herbsOn, herbStock, inventoryCounts, isBuyable, isGraineComptoir, isPerishable,
-  layEggs, makeDevice, maxCows, maxSheep, moveToFridge, newStableReport, NIGHT_STEPS, nightHarvest,
-  pastureCapacity, pastureCost, recipeNode, recipeUnlocked, roundPct, scaleEnergie, scytheGrass,
-  sellItem, setCowHerbs, shear, sheepCount, sheepPlaces, sheepToShear, shelfLife, sleep,
-  stableFree, stableOccupied, startFarm, startHousehold, startLot4, startLot5, startMilling,
-  startRecipe, STATE_VERSION, strawMissing, strawNeed, strawStock, testAddHens, testAddSheep,
-  testAddStraw, testBatir, testFillBatteries, testWoolReady, woolReady,
-} from '../../js/engine/index.js';
-import {
-  affamer, assert, assertEqual, atelier, AVANT_DEMENAGEMENT, farm, fillCows, fillSheep, garden,
-  migreAvant, pature, reach, runFor, setInv, setStraw, sleepOnce, test, versBoite,
+  affamer, assert, assertEqual, atelier, farm, fillCows, fillSheep, garden, pature, reach, runFor, setInv, setStraw, sleepOnce, test, versBoite,
 } from './aide.mjs';
 
 /* ---------- Lot 6 : Étable — moutons, vaches, paille, laine, lait ---------- */
@@ -463,7 +451,7 @@ test('sauvegarder et recharger avec des moutons, des vaches et de la paille', ()
   fillCows(s, 2);
   setStraw(s, 9);
   sleepOnce(s);
-  const reloaded = migreAvant({ v: STATE_VERSION, t: Date.now(), s: JSON.parse(JSON.stringify(s)) });
+  const reloaded = migrate({ v: STATE_VERSION, t: Date.now(), s: JSON.parse(JSON.stringify(s)) });
   assertEqual(reloaded, s, 'aucun changement au rechargement (même version)');
   assertEqual([strawStock(reloaded), cowCount(reloaded), sheepCount(reloaded)], [3, 2, 2]);
   // Le jeu continue à fonctionner normalement après le rechargement.
@@ -484,32 +472,4 @@ test('sérialisation JSON : Étable, moutons et paille font l\'aller-retour et l
   }
   assertEqual(copy, s);
   assertEqual([copy.paturage.moutons.map((m) => m.laine), strawStock(copy)], [[2, 2, 2], 0], '14 pailles : 4 nuits nourries à 3 moutons, puis 2 pailles pour deux moutons');
-});
-
-test('migration v6 (Lot 5) → v7 : l\'Étable des moutons apparaît à ouvrir, la partie est gardée', () => {
-  const v6 = {
-    version: 6, day: 30, awakeSeconds: 11, pieces: 640, rngSeed: 2, stats: {},
-    unlockedTabs: ['ferme', 'famille', 'inventaire', 'comptoir', 'recettes'], marche: {},
-    ...startFarm(), ...startHousehold(), ...startLot4(), ...startLot5(),
-  };
-  const m = migreAvant({ v: 6, t: 0, s: v6 });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual([m.day, m.pieces], [30, 640]);
-  assertEqual(m.paturage, { construit: false, places: 0, compteur: 0, compteurVache: 0, moutons: [], vaches: [] });
-  assertEqual(inventoryCounts(m).conserve, 160);
-  m.pieces = 500;
-  assertEqual(testBatir(reach(m, 'paturage'), 'etable').ok, true);
-  assertEqual(buySheep(m).ok, true);
-  m.awakeMs = 30000;
-  assertEqual(sleep(m).moutons, 1);
-  // une sauvegarde déjà en v7 n'est pas modifiée
-  const again = migreAvant({ v: 7, t: 0, s: JSON.parse(JSON.stringify(m)) });
-  assertEqual(again.paturage, m.paturage);
-});
-
-test('migration v0 → version courante : les chaînes mènent au Lot 6', () => {
-  const m = migreAvant({ v: 0, t: 0, s: { day: 2, awakeSeconds: 0, pieces: 55, rngSeed: 3, unlockedTabs: ['ferme'], stats: {} } });
-  assertEqual(m.version, AVANT_DEMENAGEMENT);
-  assertEqual(m.paturage.construit, false);
-  assertEqual(m.paturage.moutons, []);
 });

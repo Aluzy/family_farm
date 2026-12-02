@@ -128,7 +128,7 @@ export function openOptionsModal() {
         </div>
         ${sauvegardeAvantIle() ? `<div class="stack">
           <strong>La partie d'avant l'île</strong>
-          <p class="muted">Ta partie telle qu'elle était avant de passer sur l'île, gardée sur cet appareil, au cas où.</p>
+          <p class="muted">Ta partie d'avant l'île, qui ne peut plus être reprise, gardée telle quelle sur cet appareil.</p>
           <div class="row">
             <button class="btn" type="button" data-action="download-avant-ile">↓ Télécharger la partie d'avant (.json)</button>
           </div>
@@ -173,7 +173,7 @@ export function openOptionsModal() {
   document.getElementById('import-file').addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    f.text().then((texte) => importee(importSaveText(texte), 'Fichier invalide, import annulé.'), () => notify('Fichier illisible, import annulé.'));
+    f.text().then((texte) => importee(importSaveText(texte), 'Fichier invalide (ou partie d\'avant l\'île), import annulé.'), () => notify('Fichier illisible, import annulé.'));
   });
 }
 
@@ -225,7 +225,7 @@ registerActions({
   },
   'do-import': () => {
     const area = document.getElementById('import-area');
-    importee(importSaveText(area.value), 'Texte invalide, import annulé.');
+    importee(importSaveText(area.value), 'Texte invalide (ou partie d\'avant l\'île), import annulé.');
   },
   'download-avant-ile': () => {
     notify(telechargerAvantIle() ? 'Partie d\'avant l\'île téléchargée.' : 'Le téléchargement a échoué.');

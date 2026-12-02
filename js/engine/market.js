@@ -134,8 +134,3 @@ export function encaisserVente(state, item, n, libelle = 'Vente') {
   refreshUnlocks(state);
   return gain;
 }
-
-// Une commande de semences annulée : le cours reprend ses `n` pas.
-export function rendreSemences(state, item, n) {
-  setMarketCoef(state, item, marketCoef(state, item) - DATA.MARCHE.PAS * n);
-}

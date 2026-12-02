@@ -7,10 +7,7 @@
    Lancer seul : node tests/run-tests.mjs chataignier.
    ========================================================================== */
 
-import {
-  countItem, couperMonde, cueillirMonde, DATA, farmTerrain, migrate, MONDE, mondeCueillis, mondePris, objetsDeRegion,
-  prendreParHabitant, recolterMonde, regleGeste, RECOLTE, solDirect, STATE_VERSION,
-} from '../../js/engine/index.js';
+import { countItem, couperMonde, cueillirMonde, DATA, farmTerrain, MONDE, mondeCueillis, mondePris, objetsDeRegion, prendreParHabitant, recolterMonde, regleGeste, RECOLTE, solDirect } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, test } from './aide.mjs';
 
 const W = MONDE.LARGEUR, N = MONDE.REGION;
@@ -81,12 +78,4 @@ test('cueillir : 3 à 5 châtaignes, il reste là sans ses bogues ; la hache l\'
   s.outils.hache = false;
   assertEqual(recolterMonde(s, b.id, {}).ok, false, 'sans hache');
   assert(prendreParHabitant(s, b.id), 'un bûcheron l\'abat');
-});
-
-test('migration 80 → 81 : le générateur 4 (le châtaignier)', () => {
-  const s = garden();
-  const v80 = JSON.parse(JSON.stringify({ ...s, version: 80 }));
-  v80.carte = { ...(v80.carte || {}), graine: '7', generateur: 3 };
-  const m = migrate(v80);
-  assertEqual([m.version, m.carte.generateur], [STATE_VERSION, 9], 'puis le 5, le 6, le 7, le 8, le 9');
 });

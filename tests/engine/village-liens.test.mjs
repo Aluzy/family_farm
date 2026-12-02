@@ -14,13 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-liens.
    ========================================================================== */
 
-import {
-  accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens,
-  caseBatissable, connaissance, DATA, entraidesDuJour, executerCommande, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage,
-  jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, migrate, palierLien,
-  poserAffinite, poserBloc, quiEstLie, reparerLiens, runNight, STATE_VERSION, sujetsVillageois, actionsDuJour, testMaisonVillageois,
-  verifierMaisons, villageoisNuit, voisinsDe,
-} from '../../js/engine/index.js';
+import { accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens, caseBatissable, connaissance, DATA, entraidesDuJour, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -377,36 +371,4 @@ test('déterministe : la même partie, les mêmes nuits, les mêmes liens et la 
   runNight(u); runNight(w);
   assertEqual(u.liens, w.liens, 'runNight');
   assert(u.liens.aff !== s.liens.aff, 'runNight fait monter les liens');
-});
-
-test('la sauvegarde : v91 → v92 (les liens réparés ; sans villageois, rien) ; les commandes', () => {
-  assert(STATE_VERSION >= 92, 'le format 92 ou plus');
-  const { s, V: [a, b, c] } = ile(11, 3, { lits: 2 });
-  // (une partie d'avant : ni liens ; l'estimation d'I3b+ garde ce qu'elle montrait)
-  const vieille = copie(s);
-  delete vieille.liens;
-  vieille.version = 91;
-  const m = migrate({ v: 1, t: 0, s: vieille });
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual(m.liens, { ordre: [], aff: '', foyers: [], entraide: [] }, 'des liens vides');
-  // (abîmés : réparés)
-  const abime = copie(s);
-  abime.liens = { ordre: [a.id, b.id, 'vg-99', 3], aff: '1g2zzz!!', foyers: [{ membres: [a.id, 'vg-99'] }, { id: 'fy-2', membres: [a.id, b.id], maison: a.maison, enfant: 'vg-77', attend: 'oui' }], entraide: [{ jour: 3, de: a.id, a: 'vg-99' }, 'x'] };
-  const R = reparerLiens(abime).liens;
-  assertEqual(R.ordre, [a.id, b.id, 'vg-99']);
-  assertEqual(R.aff, '1g', 'les chiffres lisibles, au plus une paire de trop coupée');
-  assertEqual(R.foyers.length, 1);
-  assertEqual([R.foyers[0].enfant, R.foyers[0].attend], [null, true]);
-  assertEqual(R.entraide, []);
-  // (sans villageois : rien)
-  const sans = copie(partie(12));
-  sans.version = 91;
-  assert(!('liens' in migrate({ v: 1, t: 0, s: sans })), 'rien sans villageois');
-  // les commandes
-  poserAffinite(s, a.id, b.id, P.proche);
-  const r = executerCommande(s, { type: 'villageois.foyer', args: { a: a.id, b: b.id, maison: b.maison } });
-  assert(r.ok, r.error);
-  assertEqual(a.maison, b.maison);
-  assert(!executerCommande(s, { type: 'villageois.enfant', args: { foyer: foyerDe(s, a.id).id } }).ok, 'sans lit d\'enfant');
-  void c;
 });

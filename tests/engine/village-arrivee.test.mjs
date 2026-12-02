@@ -12,12 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-arrivee.
    ========================================================================== */
 
-import {
-  accueillirVillageois, arriveeDue, arriveeRefus, arriverVillageois, boiteCounts, caseArrivee, couchages,
-  createNewGame, DATA, farmTerrain, ficheVillageois, jourDeBac, litsDeLaFamille, maisonsLibres, maisonsMarquees,
-  migrate, nombreVillageois, phraseArrivee, plafondVillageois, poserBloc, prendreAvis, reprendreBloc, runNight,
-  STATE_VERSION, testMaisonVillageois, tirerVillageois, verifierMaisons, villageoisDe, villageoisPourLaCarte,
-} from '../../js/engine/index.js';
+import { accueillirVillageois, arriveeDue, arriveeRefus, arriverVillageois, boiteCounts, caseArrivee, couchages, createNewGame, DATA, farmTerrain, ficheVillageois, jourDeBac, litsDeLaFamille, maisonsLibres, maisonsMarquees, nombreVillageois, phraseArrivee, plafondVillageois, poserBloc, prendreAvis, reprendreBloc, runNight, testMaisonVillageois, tirerVillageois, verifierMaisons, villageoisDe, villageoisPourLaCarte } from '../../js/engine/index.js';
 import { cleDiversite } from '../../js/engine/apparence.js';
 import { assert, assertEqual, boite, partie, sansPenalite, test } from './aide.mjs';
 
@@ -238,23 +233,3 @@ test('sa fiche : prénom, maison, humeur, depuis quand il est là', () => {
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde : v86 → v87, sans villageois rien ne s\'ajoute ; une liste abîmée est réparée', () => {
-  assert(STATE_VERSION >= 87, 'le format 87 au moins');
-  const ancienne = { ...copie(createNewGame(3)), version: 86 };
-  delete ancienne.villageois;
-  const m = migrate(ancienne);
-  assertEqual(m.version, STATE_VERSION);
-  assert(!('villageois' in m), 'une partie d\'avant : pas de champ villageois');
-  const { s } = ile(16);
-  versLeBac(s);
-  arriverVillageois(s, { direct: true });
-  runNight(s);
-  const relue = migrate(copie(s));
-  assertEqual(copie(relue.villageois), copie(s.villageois), 'relue telle quelle');
-  const abimee = { ...copie(s), version: 86, villageois: [{ id: 'vg-1', prenom: 'Léa', maison: 'x', bonheur: 'beaucoup' }, 'n\'importe quoi', null] };
-  const r = migrate(abimee).villageois;
-  assertEqual(r.length, 1, 'le lisible reste');
-  assertEqual([r[0].maison, r[0].lit, r[0].bonheur, r[0].journal, r[0].accueil], [null, null, DATA.BONHEUR.DEPART, [], null], 'réparé');
-  assertEqual(migrate({ ...copie(s), version: 86, villageois: 'rien' }).villageois, [], 'pas une liste : vide');
-});

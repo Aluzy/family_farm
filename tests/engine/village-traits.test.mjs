@@ -12,13 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-traits.
    ========================================================================== */
 
-import {
-  actionsDuJour, addItem, affiniteGardee, caseBatissable, farmTerrain, poserBloc, arriverVillageois, attribuer, bilanVillageois, bonheurDesTraits, causeDesTraits, DATA,
-  direSujet, echangeVillageois, gainAccords, goutTache, horaireDesTraits, journeeDuVillage, liensNuit, liensPourLaCarte,
-  meteoDuJour, migrate, noterIndice, observerTraits, opposes, paroleVillageois, parlerVillageois, partDesTraits, phraseTrait,
-  poserAffinite, positionVillageois, reparerTraits, STATE_VERSION, testMaisonVillageois, tirerTraits, traitsConnus,
-  traitsPourFiche, traitsValides, villageoisNuit, ajouterAmitie,
-} from '../../js/engine/index.js';
+import { actionsDuJour, addItem, affiniteGardee, caseBatissable, farmTerrain, poserBloc, arriverVillageois, attribuer, bilanVillageois, bonheurDesTraits, causeDesTraits, DATA, direSujet, echangeVillageois, gainAccords, goutTache, horaireDesTraits, journeeDuVillage, liensNuit, liensPourLaCarte, meteoDuJour, noterIndice, observerTraits, opposes, paroleVillageois, parlerVillageois, partDesTraits, phraseTrait, poserAffinite, positionVillageois, testMaisonVillageois, tirerTraits, traitsConnus, traitsPourFiche, traitsValides, villageoisNuit, ajouterAmitie } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -317,37 +311,3 @@ test('la découverte : vu trois matins dehors avant les autres, il est « matina
 });
 
 /* ---------- la sauvegarde ---------- */
-
-test('la sauvegarde : v93 → v94, les villageois d\'avant reçoivent leurs traits ; réparés', () => {
-  const { s, V } = ile(9, 4);
-  assertEqual(s.version, STATE_VERSION);
-  const vieille = copie(s);
-  vieille.version = 92;
-  for (const v of vieille.villageois) { delete v.traits; delete v.traitsConnus; delete v.indices; }
-  vieille.villageois[3].enfant = true;
-  const m = migrate({ v: 1, t: 0, s: vieille });
-  assertEqual(m.version, STATE_VERSION);
-  const W = m.villageois.slice(0, 3);
-  for (const v of W) assertEqual([traitsValides(v.traits), v.traitsConnus, v.indices], [true, [], {}]);
-  assertEqual(new Set(W.map((v) => cle(v.traits))).size, 3, 'pas deux fois la même liste');
-  assertEqual(m.villageois[3].traits, undefined, 'un enfant n\'en a pas');
-  assertEqual(copie(migrate({ v: 1, t: 0, s: copie(vieille) }).villageois), copie(m.villageois), 'déterministe');
-  // (tirés de sa graine et de son rang : les mêmes qu'à l'arrivée, s'il était le premier)
-  assertEqual(W[0].traits, V[0].traits, 'le premier : les mêmes traits');
-  // (abîmés : réparés)
-  const abime = copie(s);
-  abime.villageois[0].traits = ['matinal', 'couche_tard'];
-  abime.villageois[2].traits = [...abime.villageois[1].traits];
-  abime.villageois[2].traitsConnus = 'bavard';
-  abime.villageois[3].traitsConnus = ['inconnu', abime.villageois[3].traits[0], abime.villageois[3].traits[0]];
-  abime.villageois[3].indices = { [abime.villageois[3].traits[1]]: [2, 4], zzz: [1, 1], [`${abime.villageois[3].traits[1]}:dit`]: 'x' };
-  const R = reparerTraits(abime).villageois;
-  for (const v of R) assert(traitsValides(v.traits), `${v.id} : ${v.traits}`);
-  assertEqual(new Set(R.map((v) => cle(v.traits))).size, 4, 'quatre listes');
-  assertEqual(R[3].traitsConnus, [s.villageois[3].traits[0]]);
-  assertEqual(R[3].indices, { [s.villageois[3].traits[1]]: [2, 4] });
-  // (une partie neuve, sans villageois : rien)
-  const sans = copie(partie(12));
-  sans.version = 92;
-  assert(!('villageois' in migrate({ v: 1, t: 0, s: sans })), 'rien sans villageois');
-});

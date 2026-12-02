@@ -3,25 +3,10 @@
    Lancer seul : node --test tests/engine/hors-ligne.test.mjs (ou node tests/run-tests.mjs hors-ligne).
    ========================================================================== */
 
+import { addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications, harvest, isBroken, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, tankCapacity, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testSetWear, testUnlockAllTechs, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
 import {
-  addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep,
-  countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications,
-  harvest, isBroken, mergeOfflineReports, MIGRATIONS, moveToFridge, newGameFrom, nightHarvest, notificationCount,
-  plant, seedItem, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, tankCapacity,
-  testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll,
-  testSetLevel, testSetWear, testUnlockAllTechs, testWoolReady, tick, toggleDevice, tutorialStep, water,
-} from '../../js/engine/index.js';
-import {
-  assert, assertEqual, atelier, AVANT_DEMENAGEMENT, coldRoom, farm, fillCows, fillSheep, garden, kwh, migreAvant, ml,
-  near, pature, plantRipe, reach, runFor, setInv, setStraw, sleepOnce, test,
+  assert, assertEqual, atelier, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, near, pature, plantRipe, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
-
-// Version 1.7 : partie de test placée au début du niveau `n` (chapitre 1).
-function atLevel(n) {
-  const s = farm();
-  assert(testSetLevel(s, n).ok, `aller au niveau ${n}`);
-  return s;
-}
 
 /* ---------- Lot 11 : hors-ligne, alertes, bulles d'aide, version ---------- */
 
@@ -440,23 +425,6 @@ test('Lot 11 : nouvelle partie : les bulles déjà vues ne reviennent pas', () =
   assertEqual(newGameFrom(null, 2).aide, { etape: 0, fini: false });
 });
 
-test('migration v10 → v11 : bulles d\'aide seulement pour une partie pas encore commencée', () => {
-  const v10 = (day) => {
-    const s = createInitialState(1);
-    delete s.aide;
-    s.version = 10;
-    s.day = day;
-    return s;
-  };
-  const neuve = migreAvant({ v: 10, t: 0, s: v10(1) });
-  assertEqual([neuve.version, neuve.aide], [AVANT_DEMENAGEMENT, { etape: 0, fini: false }]);
-  const avancee = migreAvant({ v: 10, t: 0, s: v10(9) });
-  assertEqual(avancee.aide.fini, true);
-  assertEqual(avancee.day, 9);
-  assertEqual(JSON.parse(JSON.stringify(avancee)), avancee);
-  assertEqual(migreAvant({ v: 0, t: 0, s: { day: 3, pieces: 10, stats: {} } }).aide.fini, true, 'depuis une très vieille sauvegarde');
-});
-
 // La récolte de la nuit (nightHarvest) : œufs, lait, fruits et récoltes automatiques, par produit.
 const fakeReport = (over = {}) => ({ oeufs: 0, lait: 0, fruits: {}, auto: { recoltes: {} }, autonomie: 100, santeApres: 100, ...over });
 
@@ -472,16 +440,4 @@ test('récolte de la nuit : quantités négatives, nulles ou produits inconnus i
 });
 
 /* ---------- version 1.3 : le courrier (lettre du cousin au déblocage de la Serre) ---------- */
-
-test('version 1.3 : format 19, la boîte aux lettres commence vide et la migration l\'ajoute', () => {
-  assertEqual(typeof MIGRATIONS[18], 'function');
-  const neuf = createInitialState(1);
-  assertEqual([neuf.courrier, notificationCount(neuf) - getNotifications(neuf).length], [[], 0]);
-  const v18 = JSON.parse(JSON.stringify(createInitialState(3)));
-  v18.version = 18;
-  delete v18.courrier;
-  const m = MIGRATIONS[18](v18);
-  assertEqual([m.version, m.courrier], [19, []]);
-  assertEqual(migreAvant({ v: 18, t: 0, s: v18 }).courrier, [], 'la migration complète garde la boîte');
-});
 

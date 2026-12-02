@@ -6,7 +6,7 @@
    Lancer seul : node tests/run-tests.mjs bassins.
    ========================================================================== */
 
-import { blocAt, blocBloque, buildAtelier, countItem, craft, DATA, farmTerrain, migrate, poserBloc, reprendreBloc, STATE_VERSION, testFarmMap } from '../../js/engine/index.js';
+import { blocAt, blocBloque, buildAtelier, countItem, craft, DATA, farmTerrain, poserBloc, reprendreBloc, testFarmMap } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, setInv, tireless, test } from './aide.mjs';
 
 function jardin() {
@@ -47,17 +47,4 @@ test('le bassin : 3 pierres, son plan au marais ; posé dehors, il ferme le pass
   assertEqual([blocAt(s, t + 1), blocBloque(s, t + 1), countItem(s, 'bassin')], ['bassin', true, 1]);
   assert(reprendreBloc(s, t + 1).ok, 'une case se reprend seule');
   assertEqual([blocAt(s, t + 1), countItem(s, 'bassin')], [null, 2]);
-});
-
-test('migration 79 → 80 : l\'ancien bassin aux nénuphars devient une case de bassin ; son plan, celui du bassin', () => {
-  const { s, t } = jardin();
-  const v79 = JSON.parse(JSON.stringify({ ...s, version: 79 }));
-  v79.blocs = { ...v79.blocs, [t]: 'bassin_nenuphars' };
-  v79.sens = { [t]: 2 };
-  v79.inventaire.bassin_nenuphars = [{ qty: 2, nightsLeft: null, origin: 'ferme' }];
-  v79.plans = { connus: { bassin_nenuphars: { jour: 4, de: 'Rose' }, lanterne_papier: { jour: 2, de: null } } };
-  const m = migrate(v79);
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual([m.blocs[t], m.sens[t], countItem(m, 'bassin'), countItem(m, 'bassin_nenuphars')], ['bassin', undefined, 2, 0]);
-  assertEqual(m.plans.connus, { lanterne_papier: { jour: 2, de: null }, bassin: { jour: 4, de: 'Rose' } });
 });

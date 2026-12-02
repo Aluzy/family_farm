@@ -13,11 +13,7 @@
 
 import { readFileSync } from 'node:fs';
 import { assert, assertEqual, garden, partie, setInv, test, tireless } from './aide.mjs';
-import {
-  addItem, blocAt, seedItem, buildAtelier, caseLibreFoyer, choisirLit, couchages, createInitialState, crucheARemplir, DATA, dormeurDuLit, eauCruche,
-  farmTerrain, jaugeCruche, litDuPrincipal, mainCharacter, migrate, nuitSansCouchage, plant, poserBloc, puitsCases,
-  remplirCruche, reparerPartie, reprendreBloc, STATE_VERSION, testFarmMap, water,
-} from '../../js/engine/index.js';
+import { addItem, blocAt, seedItem, buildAtelier, caseLibreFoyer, choisirLit, couchages, crucheARemplir, DATA, dormeurDuLit, eauCruche, farmTerrain, jaugeCruche, litDuPrincipal, mainCharacter, nuitSansCouchage, plant, poserBloc, puitsCases, remplirCruche, reprendreBloc, testFarmMap, water } from '../../js/engine/index.js';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 
@@ -135,26 +131,6 @@ test('le lit choisi est repris : le personnage retrouve le premier couchage', ()
   assertEqual(blocAt(s, lits[1]), null);
   assertEqual(couchages(s)[0], lits[0], 'de nouveau le premier');
   assertEqual(choisirLit(s, lits[1]).ok, false, 'plus un couchage');
-});
-
-test('migration v60 → v61 : pas de lit choisi ; le choix se sauvegarde et se relit', () => {
-  assertEqual(STATE_VERSION >= 61, true);
-  const neuve = createInitialState(4);
-  assertEqual(neuve.litPrincipal, null);
-  const { litPrincipal, ...v60 } = copie(neuve);
-  const m = migrate({ v: 60, t: 0, s: { ...v60, version: 60 } }, 61);
-  assertEqual([m.version, m.litPrincipal], [61, null]);
-  // une partie qui a choisi son lit : relue telle quelle, le même lit en tête
-  const s = partie(3);
-  const lits = couchages(s);
-  assert(choisirLit(s, lits[1]).ok);
-  const relue = migrate({ v: s.version, t: 0, s: copie(s) });
-  assertEqual(relue.litPrincipal, lits[1]);
-  assertEqual(couchages(relue), couchages(s));
-  // abîmée (un lit qui n'existe pas, du texte) : ignorée, le premier couchage revient
-  const b = copie(s);
-  b.litPrincipal = 'n\'importe quoi';
-  assertEqual(couchages(reparerPartie(b))[0], lits[0]);
 });
 
 /* ---------- la carte : aller au puits, toucher un lit ---------- */

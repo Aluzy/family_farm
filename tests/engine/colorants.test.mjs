@@ -8,7 +8,7 @@
    Lancer seul : node --test tests/engine/colorants.test.mjs (ou node tests/run-tests.mjs colorants).
    ========================================================================== */
 
-import { buildAtelier, contexteSol, craft, DATA, genererMonde, migrate, solDeRegion, STATE_VERSION } from '../../js/engine/index.js';
+import { buildAtelier, contexteSol, craft, DATA, genererMonde, solDeRegion } from '../../js/engine/index.js';
 import { openStation, recipeStatus, startRecipe } from '../../js/engine/kitchen.js';
 import { countItem } from '../../js/engine/inventory.js';
 import { assert, assertEqual, atelier, runFor, setInv, test } from './aide.mjs';
@@ -103,16 +103,4 @@ test('les fleurs sauvages : on les cueille dans le monde ; le coquelicot pousse 
     }
     assert(n >= 5, `${g} : ${n} coquelicots autour de la ferme`);
   }
-});
-
-test('migration 77 → 78 : le mortier (à construire), le générateur 3 (les fleurs)', () => {
-  const s = atelier();
-  const v77 = JSON.parse(JSON.stringify({ ...s, version: 77 }));
-  delete v77.stations.mortier;
-  v77.carte = { ...v77.carte, generateur: 2 };
-  const m = migrate(v77);
-  assertEqual(m.version, STATE_VERSION);
-  assertEqual(m.stations.mortier, { construit: false, tache: null, appareil: null });
-  assertEqual(m.stations.four.construit, true, 'les autres stations restent');
-  assertEqual(m.carte.generateur, 9, 'puis le 4 (le châtaignier), le 5, le 6, le 7, le 8, le 9');
 });

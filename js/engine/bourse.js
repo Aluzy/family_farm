@@ -11,7 +11,7 @@ import { takeWheat, wheatTotal } from './animals.js';
 import { goutPour } from './amitie.js';
 import { villageoisDe, trouverVillageois } from './villageois.js';
 import { journeeDuVillage } from './villageois-journee.js';
-import { blocBloque, casesCouvertes, memoEnLot } from './blocs.js';import { estPartieIle } from './ile/jeu.js';
+import { blocBloque, casesCouvertes, memoEnLot } from './blocs.js';
 import { noterRevenu } from './ile/economie.js';
 
 
@@ -546,32 +546,4 @@ export function bourseDe(state, id) {
     affaires: objet(v.affaires) ? { ...v.affaires } : {},
     part: partPct(),
   };
-}
-
-// Ce qu'une sauvegarde garde d'un villageois (la migration 92 → 93) : ce qui est lisible.
-export function reparerBourse(v) {
-  if (!objet(v)) return v;
-  const comptes = (o) => Object.fromEntries(Object.entries(objet(o) ? o : {}).filter(([k, n]) => DATA.OBJETS[k] && Number.isInteger(n) && n > 0));
-  const jourObjet = (x) => (objet(x) && Number.isInteger(x.jour) && DATA.OBJETS[x.objet] ? { jour: x.jour, objet: x.objet } : null);
-  return {
-    ...v,
-    bourse: Math.max(0, entier(v.bourse)),
-    panier: comptes(v.panier),
-    reste: Math.max(0, entier(v.reste)),
-    achat: jourObjet(v.achat),
-    achats: (Array.isArray(v.achats) ? v.achats : []).filter((x) => objet(x) && Number.isInteger(x.jour) && DATA.OBJETS[x.objet])
-      .map((x) => ({ jour: x.jour, objet: x.objet, prix: Math.max(0, entier(x.prix)), ou: x.ou === 'bac' || x.ou === 'commerce' ? x.ou : 'etal' })),
-    affaires: comptes(v.affaires),
-    provisions: comptes(v.provisions),
-    commande: objet(v.commande) && DATA.OBJETS[v.commande.objet] && Number.isInteger(v.commande.arrive)
-      ? { objet: v.commande.objet, n: Math.max(1, entier(v.commande.n) || 1), prix: Math.max(0, entier(v.commande.prix)), arrive: v.commande.arrive } : null,
-    plaisir: objet(v.plaisir) && Number.isInteger(v.plaisir.jour) ? { jour: v.plaisir.jour, bonheur: Math.max(0, entier(v.plaisir.bonheur)) } : null,
-    vente: objet(v.vente) && Number.isInteger(v.vente.jour) ? { jour: v.vente.jour, pieces: Math.max(0, entier(v.vente.pieces)) } : null,
-  };
-}
-
-// L'étal d'une sauvegarde : { objets (lisibles), avis: [] }.
-export function reparerEtal(e) {
-  const o = objet(e) && objet(e.objets) ? e.objets : {};
-  return { objets: Object.fromEntries(Object.entries(o).filter(([k, n]) => DATA.OBJETS[k] && Number.isInteger(n) && n > 0)), avis: [] };
 }
