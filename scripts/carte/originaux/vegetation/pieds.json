@@ -1,7 +1,235 @@
 {
+ "ajonc_0": [
+  15,
+  21
+ ],
+ "ajonc_1": [
+  14,
+  21
+ ],
+ "ajonc_2": [
+  15,
+  21
+ ],
+ "bois_flotte_0": [
+  10,
+  6
+ ],
+ "bois_flotte_1": [
+  10,
+  7
+ ],
+ "buisson_pre_0": [
+  23,
+  23
+ ],
+ "buisson_pre_1": [
+  23,
+  23
+ ],
+ "champignon_blanc_0": [
+  5,
+  11
+ ],
+ "champignon_bleu_0": [
+  6,
+  13
+ ],
+ "champignon_jaune_0": [
+  8,
+  12
+ ],
+ "champignons_0": [
+  7,
+  12
+ ],
+ "champignons_1": [
+  7,
+  10
+ ],
+ "champignons_2": [
+  8,
+  10
+ ],
+ "champignons_3": [
+  7,
+  10
+ ],
+ "champignons_lumineux_0": [
+  9,
+  15
+ ],
+ "champignons_lumineux_1": [
+  9,
+  15
+ ],
+ "champignons_lumineux_2": [
+  9,
+  15
+ ],
+ "coquelicot_0": [
+  8,
+  16
+ ],
+ "coquelicot_1": [
+  4,
+  20
+ ],
+ "coquelicot_2": [
+  8,
+  16
+ ],
  "feuillu_0": [
   25,
   66
+ ],
+ "fleur_mauve_0": [
+  6,
+  17
+ ],
+ "fleur_rouge_0": [
+  8,
+  20
+ ],
+ "fleurs_0": [
+  8,
+  13
+ ],
+ "fleurs_1": [
+  8,
+  13
+ ],
+ "fleurs_10": [
+  8,
+  13
+ ],
+ "fleurs_11": [
+  8,
+  13
+ ],
+ "fleurs_12": [
+  8,
+  13
+ ],
+ "fleurs_13": [
+  8,
+  13
+ ],
+ "fleurs_14": [
+  8,
+  13
+ ],
+ "fleurs_15": [
+  8,
+  13
+ ],
+ "fleurs_2": [
+  8,
+  13
+ ],
+ "fleurs_3": [
+  8,
+  13
+ ],
+ "fleurs_4": [
+  8,
+  13
+ ],
+ "fleurs_5": [
+  8,
+  13
+ ],
+ "fleurs_6": [
+  8,
+  13
+ ],
+ "fleurs_7": [
+  8,
+  13
+ ],
+ "fleurs_8": [
+  8,
+  13
+ ],
+ "fleurs_9": [
+  8,
+  13
+ ],
+ "genet_0": [
+  15,
+  29
+ ],
+ "genet_1": [
+  13,
+  29
+ ],
+ "lavande_0": [
+  8,
+  23
+ ],
+ "lavande_1": [
+  11,
+  21
+ ],
+ "lavande_2": [
+  10,
+  23
+ ],
+ "lupin_0": [
+  7,
+  23
+ ],
+ "lupin_1": [
+  7,
+  23
+ ],
+ "myosotis_0": [
+  10,
+  13
+ ],
+ "myosotis_1": [
+  10,
+  13
+ ],
+ "myosotis_2": [
+  10,
+  13
+ ],
+ "pavot_californie_0": [
+  9,
+  21
+ ],
+ "pavot_californie_1": [
+  10,
+  23
+ ],
+ "pavot_californie_2": [
+  9,
+  21
+ ],
+ "pierre_0": [
+  5,
+  14
+ ],
+ "rhododendron_0": [
+  17,
+  23
+ ],
+ "rhododendron_1": [
+  17,
+  23
+ ],
+ "ronces_0": [
+  17,
+  21
+ ],
+ "ronces_1": [
+  18,
+  21
+ ],
+ "ronces_2": [
+  17,
+  21
  ],
  "sapin_0": [
   20,
@@ -19,29 +247,21 @@
   29,
   63
  ],
- "ronces_2": [
-  17,
-  21
- ],
  "souche_0": [
+  12,
+  14
+ ],
+ "souche_1": [
+  11,
+  14
+ ],
+ "souche_2": [
   12,
   14
  ],
  "touffe_foret_1": [
   9,
   13
- ],
- "coquelicot_0": [
-  7,
-  14
- ],
- "coquelicot_1": [
-  4,
-  18
- ],
- "coquelicot_2": [
-  7,
-  14
  ],
  "tournesol_sauvage_0": [
   6,
@@ -51,48 +271,12 @@
   16,
   24
  ],
- "lavande_0": [
-  8,
-  21
- ],
- "lavande_1": [
-  8,
-  17
- ],
- "lavande_2": [
-  7,
-  21
- ],
- "lupin_0": [
-  6,
-  21
- ],
- "lupin_1": [
-  6,
-  21
- ],
- "fleur_rouge_0": [
-  5,
+ "tronc_couche_0": [
+  11,
   14
  ],
- "pierre_0": [
-  5,
-  14
- ],
- "champignon_blanc_0": [
-  4,
-  10
- ],
- "champignon_jaune_0": [
-  7,
-  11
- ],
- "champignon_bleu_0": [
-  6,
-  12
- ],
- "fleur_mauve_0": [
-  5,
-  15
+ "tronc_couche_1": [
+  11,
+  13
  ]
 }

@@ -77,7 +77,7 @@
   const { reducedMotion } = F;
   // les deux planches : la végétation (fiche 5b), les rochers (fiche 5c) ; leurs sortes (ctx.monde)
   const PLANCHES = [
-    { cle: 'vegetation', json: 'vegetation_cases', donnees: 'vegetation', sortes: 'sortes' },
+    { cle: 'vegetation', json: 'vegetation_cases', donnees: 'vegetation', sortes: 'sortes', hd: 'vegetation_hd' },
     { cle: 'roches', json: 'roches_cases', donnees: 'roches', sortes: 'roches', hd: 'roches_hd' },
     // les lieux qui ont leur dessin (fiche 6b, js/engine/monde-lieux.js : le
     // ponton et les piquets des coins de pêche ; scripts/carte/lieux.py)

@@ -1,0 +1,617 @@
+{
+ "k": 6,
+ "dessins": [
+  {
+   "sorte": "feuillu",
+   "variante": 0,
+   "boite": [
+    48,
+    72,
+    300,
+    438
+   ],
+   "jeu": [
+    50,
+    73
+   ],
+   "pied": [
+    25.0,
+    66.0
+   ]
+  },
+  {
+   "sorte": "feuillu",
+   "variante": 1,
+   "boite": [
+    396,
+    96,
+    384,
+    414
+   ],
+   "jeu": [
+    64,
+    69
+   ],
+   "pied": [
+    32.0,
+    64.0
+   ]
+  },
+  {
+   "sorte": "feuillu",
+   "variante": 2,
+   "boite": [
+    828,
+    48,
+    240,
+    462
+   ],
+   "jeu": [
+    40,
+    77
+   ],
+   "pied": [
+    20.0,
+    72.0
+   ]
+  },
+  {
+   "sorte": "feuillu",
+   "variante": 3,
+   "boite": [
+    1116,
+    84,
+    300,
+    426
+   ],
+   "jeu": [
+    50,
+    71
+   ],
+   "pied": [
+    25.0,
+    66.0
+   ]
+  },
+  {
+   "sorte": "feuillu",
+   "variante": 4,
+   "boite": [
+    1464,
+    96,
+    384,
+    414
+   ],
+   "jeu": [
+    64,
+    69
+   ],
+   "pied": [
+    32.0,
+    64.0
+   ]
+  },
+  {
+   "sorte": "feuillu",
+   "variante": 5,
+   "boite": [
+    1896,
+    48,
+    240,
+    462
+   ],
+   "jeu": [
+    40,
+    77
+   ],
+   "pied": [
+    20.0,
+    72.0
+   ]
+  },
+  {
+   "sorte": "bouleau",
+   "variante": 0,
+   "boite": [
+    2184,
+    126,
+    228,
+    384
+   ],
+   "jeu": [
+    38,
+    64
+   ],
+   "pied": [
+    19.0,
+    60.0
+   ]
+  },
+  {
+   "sorte": "bouleau",
+   "variante": 1,
+   "boite": [
+    48,
+    594,
+    228,
+    384
+   ],
+   "jeu": [
+    38,
+    64
+   ],
+   "pied": [
+    21.0,
+    60.0
+   ]
+  },
+  {
+   "sorte": "bouleau",
+   "variante": 2,
+   "boite": [
+    324,
+    594,
+    228,
+    384
+   ],
+   "jeu": [
+    38,
+    64
+   ],
+   "pied": [
+    21.0,
+    60.0
+   ]
+  },
+  {
+   "sorte": "sapin",
+   "variante": 0,
+   "boite": [
+    600,
+    576,
+    252,
+    402
+   ],
+   "jeu": [
+    42,
+    67
+   ],
+   "pied": [
+    13.78,
+    43.07
+   ]
+  },
+  {
+   "sorte": "saule",
+   "variante": 0,
+   "boite": [
+    900,
+    558,
+    348,
+    420
+   ],
+   "jeu": [
+    58,
+    70
+   ],
+   "pied": [
+    29.0,
+    63.0
+   ]
+  },
+  {
+   "sorte": "saule",
+   "variante": 1,
+   "boite": [
+    1296,
+    564,
+    348,
+    414
+   ],
+   "jeu": [
+    58,
+    69
+   ],
+   "pied": [
+    29.0,
+    63.0
+   ]
+  },
+  {
+   "sorte": "pin_tordu",
+   "variante": 0,
+   "boite": [
+    1692,
+    678,
+    276,
+    300
+   ],
+   "jeu": [
+    46,
+    50
+   ],
+   "pied": [
+    19.0,
+    46.0
+   ]
+  },
+  {
+   "sorte": "pin_tordu",
+   "variante": 1,
+   "boite": [
+    2016,
+    678,
+    276,
+    300
+   ],
+   "jeu": [
+    46,
+    50
+   ],
+   "pied": [
+    27.0,
+    46.0
+   ]
+  },
+  {
+   "sorte": "sapin_nain",
+   "variante": 0,
+   "boite": [
+    48,
+    1410,
+    156,
+    228
+   ],
+   "jeu": [
+    26,
+    38
+   ],
+   "pied": [
+    13.0,
+    35.0
+   ]
+  },
+  {
+   "sorte": "sapin_nain",
+   "variante": 1,
+   "boite": [
+    252,
+    1446,
+    132,
+    192
+   ],
+   "jeu": [
+    22,
+    32
+   ],
+   "pied": [
+    11.0,
+    29.0
+   ]
+  },
+  {
+   "sorte": "sapin_nain",
+   "variante": 2,
+   "boite": [
+    432,
+    1386,
+    168,
+    252
+   ],
+   "jeu": [
+    28,
+    42
+   ],
+   "pied": [
+    14.0,
+    39.0
+   ]
+  },
+  {
+   "sorte": "arbre_pre",
+   "variante": 0,
+   "boite": [
+    648,
+    1254,
+    288,
+    384
+   ],
+   "jeu": [
+    48,
+    64
+   ],
+   "pied": [
+    24.0,
+    61.0
+   ]
+  },
+  {
+   "sorte": "arbre_pre",
+   "variante": 1,
+   "boite": [
+    984,
+    1224,
+    384,
+    414
+   ],
+   "jeu": [
+    64,
+    69
+   ],
+   "pied": [
+    32.0,
+    64.0
+   ]
+  },
+  {
+   "sorte": "arbre_pre",
+   "variante": 2,
+   "boite": [
+    1416,
+    1176,
+    240,
+    462
+   ],
+   "jeu": [
+    40,
+    77
+   ],
+   "pied": [
+    20.0,
+    72.0
+   ]
+  },
+  {
+   "sorte": "arbre_clair",
+   "variante": 0,
+   "boite": [
+    1704,
+    1026,
+    576,
+    612
+   ],
+   "jeu": [
+    96,
+    102
+   ],
+   "pied": [
+    72.0,
+    145.83
+   ]
+  },
+  {
+   "sorte": "chataignier",
+   "variante": 0,
+   "boite": [
+    48,
+    1782,
+    288,
+    384
+   ],
+   "jeu": [
+    48,
+    64
+   ],
+   "pied": [
+    24.0,
+    61.0
+   ]
+  },
+  {
+   "sorte": "chataignier",
+   "variante": 1,
+   "boite": [
+    384,
+    1782,
+    288,
+    384
+   ],
+   "jeu": [
+    48,
+    64
+   ],
+   "pied": [
+    24.0,
+    61.0
+   ]
+  },
+  {
+   "sorte": "chataignier",
+   "variante": 2,
+   "boite": [
+    720,
+    1782,
+    288,
+    384
+   ],
+   "jeu": [
+    48,
+    64
+   ],
+   "pied": [
+    24.0,
+    61.0
+   ]
+  },
+  {
+   "sorte": "pommier_sauvage",
+   "variante": 0,
+   "boite": [
+    1056,
+    1686,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "pommier_sauvage",
+   "variante": 1,
+   "boite": [
+    1584,
+    1686,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "poirier_sauvage",
+   "variante": 0,
+   "boite": [
+    48,
+    2214,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "poirier_sauvage",
+   "variante": 1,
+   "boite": [
+    576,
+    2214,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "cerisier_sauvage",
+   "variante": 0,
+   "boite": [
+    1104,
+    2214,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "cerisier_sauvage",
+   "variante": 1,
+   "boite": [
+    1632,
+    2214,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "abricotier_sauvage",
+   "variante": 0,
+   "boite": [
+    48,
+    2742,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "abricotier_sauvage",
+   "variante": 1,
+   "boite": [
+    576,
+    2742,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "pecher_sauvage",
+   "variante": 0,
+   "boite": [
+    1104,
+    2742,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  },
+  {
+   "sorte": "pecher_sauvage",
+   "variante": 1,
+   "boite": [
+    1632,
+    2742,
+    480,
+    480
+   ],
+   "jeu": [
+    80,
+    80
+   ],
+   "pied": [
+    40.0,
+    74.0
+   ]
+  }
+ ]
+}

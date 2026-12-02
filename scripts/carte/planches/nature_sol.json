@@ -1,0 +1,311 @@
+{
+ "k": 14,
+ "dessins": [
+  {
+   "sorte": "morceau_bois",
+   "variante": 0,
+   "boite": [
+    112,
+    196,
+    224,
+    224
+   ],
+   "jeu": [
+    16,
+    16
+   ],
+   "pied": [
+    8.0,
+    14.0
+   ]
+  },
+  {
+   "sorte": "souche",
+   "variante": 0,
+   "boite": [
+    448,
+    112,
+    322,
+    308
+   ],
+   "jeu": [
+    23,
+    22
+   ],
+   "pied": [
+    12.0,
+    14.0
+   ]
+  },
+  {
+   "sorte": "souche",
+   "variante": 1,
+   "boite": [
+    882,
+    112,
+    308,
+    308
+   ],
+   "jeu": [
+    22,
+    22
+   ],
+   "pied": [
+    11.0,
+    14.0
+   ]
+  },
+  {
+   "sorte": "souche",
+   "variante": 2,
+   "boite": [
+    1302,
+    112,
+    308,
+    308
+   ],
+   "jeu": [
+    22,
+    22
+   ],
+   "pied": [
+    11.0,
+    14.0
+   ]
+  },
+  {
+   "sorte": "tronc_couche",
+   "variante": 0,
+   "boite": [
+    112,
+    532,
+    560,
+    252
+   ],
+   "jeu": [
+    40,
+    18
+   ],
+   "pied": [
+    10.0,
+    13.0
+   ]
+  },
+  {
+   "sorte": "tronc_couche",
+   "variante": 1,
+   "boite": [
+    784,
+    532,
+    560,
+    252
+   ],
+   "jeu": [
+    40,
+    18
+   ],
+   "pied": [
+    10.0,
+    13.0
+   ]
+  },
+  {
+   "sorte": "bois_flotte",
+   "variante": 0,
+   "boite": [
+    1456,
+    658,
+    280,
+    126
+   ],
+   "jeu": [
+    20,
+    9
+   ],
+   "pied": [
+    10.0,
+    6.0
+   ]
+  },
+  {
+   "sorte": "bois_flotte",
+   "variante": 1,
+   "boite": [
+    1848,
+    658,
+    280,
+    126
+   ],
+   "jeu": [
+    20,
+    9
+   ],
+   "pied": [
+    10.0,
+    6.0
+   ]
+  },
+  {
+   "sorte": "coquillages",
+   "variante": 0,
+   "boite": [
+    112,
+    924,
+    168,
+    126
+   ],
+   "jeu": [
+    12,
+    9
+   ],
+   "pied": [
+    1.5,
+    1.75
+   ]
+  },
+  {
+   "sorte": "coquillages",
+   "variante": 1,
+   "boite": [
+    392,
+    924,
+    168,
+    126
+   ],
+   "jeu": [
+    12,
+    9
+   ],
+   "pied": [
+    1.5,
+    1.75
+   ]
+  },
+  {
+   "sorte": "coquillages",
+   "variante": 2,
+   "boite": [
+    672,
+    924,
+    168,
+    126
+   ],
+   "jeu": [
+    12,
+    9
+   ],
+   "pied": [
+    1.5,
+    1.75
+   ]
+  },
+  {
+   "sorte": "coquillages",
+   "variante": 3,
+   "boite": [
+    952,
+    924,
+    168,
+    126
+   ],
+   "jeu": [
+    12,
+    9
+   ],
+   "pied": [
+    1.5,
+    1.75
+   ]
+  },
+  {
+   "sorte": "coquillages",
+   "variante": 4,
+   "boite": [
+    1232,
+    924,
+    168,
+    126
+   ],
+   "jeu": [
+    12,
+    9
+   ],
+   "pied": [
+    1.5,
+    1.75
+   ]
+  },
+  {
+   "sorte": "coquillages",
+   "variante": 5,
+   "boite": [
+    1512,
+    924,
+    168,
+    126
+   ],
+   "jeu": [
+    12,
+    9
+   ],
+   "pied": [
+    1.5,
+    1.75
+   ]
+  },
+  {
+   "sorte": "etoile_mer",
+   "variante": 0,
+   "boite": [
+    1792,
+    896,
+    154,
+    154
+   ],
+   "jeu": [
+    11,
+    11
+   ],
+   "pied": [
+    1.25,
+    2.0
+   ]
+  },
+  {
+   "sorte": "etoile_mer",
+   "variante": 1,
+   "boite": [
+    2058,
+    896,
+    154,
+    154
+   ],
+   "jeu": [
+    11,
+    11
+   ],
+   "pied": [
+    1.25,
+    2.0
+   ]
+  },
+  {
+   "sorte": "etoile_mer",
+   "variante": 2,
+   "boite": [
+    112,
+    1162,
+    154,
+    154
+   ],
+   "jeu": [
+    11,
+    11
+   ],
+   "pied": [
+    1.25,
+    2.0
+   ]
+  }
+ ]
+}

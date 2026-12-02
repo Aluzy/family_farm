@@ -58,7 +58,7 @@
       return PIEDS.map(([dx, dy, v]) => {
         const f = liste[((v + m.case) % nv) * n5], c = P.cadres[f];
         const yy = y + dy;
-        const img = this.add.image(x + dx, yy, P.cle, f).setOrigin(c.px / c.w, c.py / c.h).setScale(k).setDepth(yy);
+        const img = this.add.image(x + dx, yy, P.hd || P.cle, f).setOrigin(c.px / c.w, c.py / c.h).setScale(k).setDepth(yy);
         if (n5 === 5) img.herbe = { img, fleurs: null, x: x + dx, y: yy, base: f, t: -1, dir: 1, inside: false };
         return img;
       });

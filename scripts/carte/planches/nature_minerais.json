@@ -1,0 +1,329 @@
+{
+ "k": 16,
+ "dessins": [
+  {
+   "sorte": "gisement_fer",
+   "variante": 0,
+   "boite": [
+    128,
+    128,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_fer",
+   "variante": 1,
+   "boite": [
+    800,
+    128,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_fer",
+   "variante": 2,
+   "boite": [
+    1472,
+    128,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_cuivre",
+   "variante": 0,
+   "boite": [
+    128,
+    704,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_cuivre",
+   "variante": 1,
+   "boite": [
+    800,
+    704,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_cuivre",
+   "variante": 2,
+   "boite": [
+    1472,
+    704,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_or",
+   "variante": 0,
+   "boite": [
+    128,
+    1280,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_or",
+   "variante": 1,
+   "boite": [
+    800,
+    1280,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_or",
+   "variante": 2,
+   "boite": [
+    1472,
+    1280,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_platine",
+   "variante": 0,
+   "boite": [
+    128,
+    1856,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_platine",
+   "variante": 1,
+   "boite": [
+    800,
+    1856,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "gisement_platine",
+   "variante": 2,
+   "boite": [
+    1472,
+    1856,
+    544,
+    448
+   ],
+   "jeu": [
+    34,
+    28
+   ],
+   "pied": [
+    2.25,
+    6.5
+   ]
+  },
+  {
+   "sorte": "cristaux_quartz",
+   "variante": 0,
+   "boite": [
+    128,
+    2432,
+    320,
+    320
+   ],
+   "jeu": [
+    20,
+    20
+   ],
+   "pied": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "sorte": "cristaux_quartz",
+   "variante": 1,
+   "boite": [
+    576,
+    2432,
+    320,
+    320
+   ],
+   "jeu": [
+    20,
+    20
+   ],
+   "pied": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "sorte": "cristaux_quartz",
+   "variante": 2,
+   "boite": [
+    1024,
+    2432,
+    320,
+    320
+   ],
+   "jeu": [
+    20,
+    20
+   ],
+   "pied": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "sorte": "cristaux_amethyste",
+   "variante": 0,
+   "boite": [
+    128,
+    2880,
+    320,
+    320
+   ],
+   "jeu": [
+    20,
+    20
+   ],
+   "pied": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "sorte": "cristaux_amethyste",
+   "variante": 1,
+   "boite": [
+    576,
+    2880,
+    320,
+    320
+   ],
+   "jeu": [
+    20,
+    20
+   ],
+   "pied": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "sorte": "cristaux_amethyste",
+   "variante": 2,
+   "boite": [
+    1024,
+    2880,
+    320,
+    320
+   ],
+   "jeu": [
+    20,
+    20
+   ],
+   "pied": [
+    2.5,
+    4.5
+   ]
+  }
+ ]
+}

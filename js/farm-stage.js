@@ -171,7 +171,7 @@
         // les sols des biomes du grand monde (scripts/carte/sols_monde.py, js/carte/ferme/sol.js)
         if (this.ctx.monde) L.image('sols_monde', v(this.ctx.monde.tuiles.fichier));
         // la végétation du grand monde (scripts/carte/vegetation.py, js/carte/ferme/vegetation.js)
-        if (this.ctx.monde) { L.image('vegetation', v('vegetation.png')); L.json('vegetation_cases', v('vegetation.json')); }
+        if (this.ctx.monde) { L.image('vegetation', v('vegetation.png')); L.image('vegetation_hd', v('vegetation_hd.png')); L.json('vegetation_cases', v('vegetation.json')); }
         // ses rochers, ses falaises, sa côte (scripts/carte/roches.py, js/carte/ferme/vegetation.js)
         if (this.ctx.monde) { L.image('roches', v('roches.png')); L.image('roches_hd', v('roches_hd.png')); L.json('roches_cases', v('roches.json')); }
         // ses lieux (les coins de pêche, les lieux du récit : scripts/carte/lieux.py) et ses bêtes

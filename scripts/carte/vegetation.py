@@ -1438,6 +1438,11 @@ def dessins():
 # pieds.json) prennent la place des dessins générés, tels quels ; les petites plantes ont leur ombre au pied,
 # posée sous elles comme pour les autres (OMBRES : rx, ry ; l'original n'en a pas).
 ORIG_VEG = os.path.join(ORIG, 'vegetation')
+# leurs versions en haute définition (HD_K px d'image par px de jeu ; scripts/carte/nature_hd.py) : la planche
+# assets/vegetation_hd.png, la même que vegetation.png agrandie, où ces dessins prennent la place des leurs
+ORIG_VEG_HD = os.path.join(ORIG, 'vegetation_hd')
+HD_K = 4
+HD = {}   # (sorte, variante) → l'image HD_K ×
 OMBRES = {'coquelicot': (5, 1.6), 'tournesol_sauvage': (6, 1.6), 'lavande': (5, 1.6), 'lupin': (5, 1.6), 'touffe_foret': (5, 1.6)}
 
 
@@ -1450,13 +1455,21 @@ def originaux(out):
     for nom, (px, py) in pieds.items():
         sorte, k = nom.rsplit('_', 1)
         im = Image.open(os.path.join(ORIG_VEG, nom + '.png')).convert('RGBA')
+        hd = os.path.join(ORIG_VEG_HD, nom + '.png')
+        hd = Image.open(hd).convert('RGBA') if os.path.exists(hd) else None
         if sorte in OMBRES:
             t = Toile(im.width, im.height)
             ombre_pied(t, px + 0.5, py + 0.5, *OMBRES[sorte])
             fond = t.image()
+            if hd:
+                grand = fond.resize((fond.width * HD_K, fond.height * HD_K), Image.NEAREST)
+                grand.alpha_composite(hd)
+                hd = grand
             fond.alpha_composite(im)
             im = fond
         out[sorte][int(k)] = (im, px, py)
+        if hd:
+            HD[(sorte, int(k))] = hd
 
 
 # Une petite plante (genre « basse ») qui penche quand on la traverse (data/monde.json : penche) : ses cinq images
@@ -1465,32 +1478,50 @@ def originaux(out):
 MARGE = 3
 
 
-def penchees_dessin(im, px, py):
+def penchees_dessin(im, px, py, hd=None):
+    """Les cinq images (image, px, py) ; avec `hd` (le même dessin, HD_K ×), les cinq images HD_K × après."""
     bb = im.getbbox() or (0, 0, im.width, im.height)
     haut = max(1, py - bb[1])
     k = min(1.0, max(0.45, haut / 14))
-    out = []
+    out, grands = [], []
     for pente in PENTES:
         t = Image.new('RGBA', (im.width + 2 * MARGE, im.height), (0, 0, 0, 0))
+        g = Image.new('RGBA', (t.width * HD_K, t.height * HD_K), (0, 0, 0, 0)) if hd else None
         for y in range(im.height):
             f = min(1.0, max(0.0, (py - y) / haut))
             dx = int(round(pente * k * f ** 1.4))
             t.alpha_composite(im.crop((0, y, im.width, y + 1)), (MARGE + dx, y))
+            if hd:
+                g.alpha_composite(hd.crop((0, y * HD_K, hd.width, (y + 1) * HD_K)), ((MARGE + dx) * HD_K, y * HD_K))
         out.append((t, px + MARGE, py))
-    return out
+        grands.append(g)
+    return (out, grands) if hd else out
 
 
 def planche(sortes, d):
     """Range les dessins par rangées (de même hauteur, triés), et la table des images."""
     items = []
+    grands = {}   # (nom, k) → l'image HD_K × (les dessins qui en ont une : HD)
     for s in sortes:
         nom, n = s['nom'], s['variantes'] * (5 if s.get('penche') else 1)
         imgs = d.get(nom, [])
         if s.get('penche') and s.get('genre') == 'basse' and len(imgs) == s['variantes']:
-            imgs = [q for im, px, py in imgs for q in penchees_dessin(im, px, py)]
+            tout = []
+            for v, (im, px, py) in enumerate(imgs):
+                if (nom, v) in HD:
+                    cinq, hds = penchees_dessin(im, px, py, HD[(nom, v)])
+                    for j, g in enumerate(hds):
+                        grands[(nom, len(tout) + j)] = g
+                else:
+                    cinq = penchees_dessin(im, px, py)
+                tout += cinq
+            imgs = tout
+        else:
+            for k in range(len(imgs)):
+                if (nom, k) in HD:
+                    grands[(nom, k)] = HD[(nom, k)]
         assert len(imgs) == n, f'{nom} : {len(imgs)} images dessinées, il en faut {n} (data/monde.json)'
         for k, (im, px, py) in enumerate(imgs):
-            bb = im.getbbox() or (0, 0, 1, 1)
             items.append((nom, k, im, px, py))
     # des rangées de gauche à droite, chaque dessin à sa place (1 px d'écart : pas de bavure)
     x = y = haut = 0
@@ -1502,19 +1533,24 @@ def planche(sortes, d):
         x += im.width + 1
         haut = max(haut, im.height)
     out = Image.new('RGBA', (LARGEUR_PLANCHE, y + haut), (0, 0, 0, 0))
+    hd = Image.new('RGBA', (out.width * HD_K, out.height * HD_K), (0, 0, 0, 0))
     table = {}
     for nom, k, im, px, py in items:
         x, y = places[(nom, k)]
         out.alpha_composite(im, (x, y))
+        g = grands.get((nom, k))
+        assert g is None or g.size == (im.width * HD_K, im.height * HD_K), (nom, k, g.size, im.size)
+        hd.alpha_composite(g or im.resize((im.width * HD_K, im.height * HD_K), Image.NEAREST), (x * HD_K, y * HD_K))
         table.setdefault(nom, []).append([x, y, im.width, im.height, px, py])
-    return out, table
+    return out, table, hd
 
 
 def main():
     sortes = charge_sortes()
     d = dessins()
-    img, table = planche(sortes, d)
+    img, table, hd = planche(sortes, d)
     img.save(SORTIE)
+    hd.save(os.path.join(ASSETS, 'vegetation_hd.png'))
     with open(SORTIE_JSON, 'w', encoding='utf-8') as f:
         f.write('{\n' + ',\n'.join(f'  "{k}": {json.dumps(v)}' for k, v in table.items()) + '\n}\n')
     print(f'assets/vegetation.png : {img.width} × {img.height}, {sum(len(v) for v in table.values())} images')

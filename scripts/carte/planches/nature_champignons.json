@@ -1,0 +1,185 @@
+{
+ "k": 16,
+ "dessins": [
+  {
+   "sorte": "champignons",
+   "variante": 0,
+   "boite": [
+    128,
+    192,
+    224,
+    192
+   ],
+   "jeu": [
+    14,
+    12
+   ],
+   "pied": [
+    7.0,
+    10.0
+   ]
+  },
+  {
+   "sorte": "champignons",
+   "variante": 1,
+   "boite": [
+    480,
+    192,
+    224,
+    192
+   ],
+   "jeu": [
+    14,
+    12
+   ],
+   "pied": [
+    7.0,
+    10.0
+   ]
+  },
+  {
+   "sorte": "champignons",
+   "variante": 2,
+   "boite": [
+    832,
+    192,
+    224,
+    192
+   ],
+   "jeu": [
+    14,
+    12
+   ],
+   "pied": [
+    7.0,
+    10.0
+   ]
+  },
+  {
+   "sorte": "champignons",
+   "variante": 3,
+   "boite": [
+    1184,
+    192,
+    224,
+    192
+   ],
+   "jeu": [
+    14,
+    12
+   ],
+   "pied": [
+    7.0,
+    10.0
+   ]
+  },
+  {
+   "sorte": "champignons_lumineux",
+   "variante": 0,
+   "boite": [
+    1536,
+    128,
+    288,
+    256
+   ],
+   "jeu": [
+    18,
+    16
+   ],
+   "pied": [
+    9.0,
+    15.0
+   ]
+  },
+  {
+   "sorte": "champignons_lumineux",
+   "variante": 1,
+   "boite": [
+    1952,
+    128,
+    288,
+    256
+   ],
+   "jeu": [
+    18,
+    16
+   ],
+   "pied": [
+    9.0,
+    15.0
+   ]
+  },
+  {
+   "sorte": "champignons_lumineux",
+   "variante": 2,
+   "boite": [
+    128,
+    512,
+    288,
+    256
+   ],
+   "jeu": [
+    18,
+    16
+   ],
+   "pied": [
+    9.0,
+    15.0
+   ]
+  },
+  {
+   "sorte": "champignon_blanc",
+   "variante": 0,
+   "boite": [
+    544,
+    592,
+    128,
+    176
+   ],
+   "jeu": [
+    8,
+    11
+   ],
+   "pied": [
+    4.0,
+    10.0
+   ]
+  },
+  {
+   "sorte": "champignon_jaune",
+   "variante": 0,
+   "boite": [
+    800,
+    576,
+    224,
+    192
+   ],
+   "jeu": [
+    14,
+    12
+   ],
+   "pied": [
+    7.0,
+    11.0
+   ]
+  },
+  {
+   "sorte": "champignon_bleu",
+   "variante": 0,
+   "boite": [
+    1152,
+    560,
+    208,
+    208
+   ],
+   "jeu": [
+    13,
+    13
+   ],
+   "pied": [
+    6.0,
+    12.0
+   ]
+  }
+ ]
+}
