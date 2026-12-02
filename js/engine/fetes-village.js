@@ -91,12 +91,6 @@ export function feteDuJourVillage(state, jour = jourDe(state)) {
   return fetesDuJourVillage(state, jour)[0] || null;
 }
 
-// La fête en cours à l'heure `heure` (aujourd'hui), ou null.
-export function feteEnCoursVillage(state, heure) {
-  const f = feteDuJourVillage(state);
-  return f && heure >= f.debut && heure < f.fin ? f : null;
-}
-
 // Les fêtes du mois de lune qui contient `jour`, veillée comprise : [fête complétée], par jour (le calendrier).
 export function fetesDuMoisVillage(state, jour = jourDe(state)) {
   const premier = moisDe(jour) * MOIS() + 1, out = [];

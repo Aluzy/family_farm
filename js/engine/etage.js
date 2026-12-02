@@ -653,7 +653,6 @@ export function piecesNiveau(state, n = 1) {
   }
   return out;
 }
-export const piecesNiveau1 = (state) => piecesNiveau(state, 1);
 
 // Les cases où un sol se pose au niveau `n` : le dedans des pièces du niveau n (au niveau 1,
 // aussi de celles qui ont un escalier, sans la case de l'escalier) ; jamais sur un mur du bas.

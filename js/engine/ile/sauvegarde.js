@@ -12,7 +12,7 @@
 
 import { catalogue, renumerotation, tableDesNumeros } from './catalogue.js';
 import { ILE, REGLAGES } from './reglages.js';
-import { deduireBloque, REGIONS } from './vie.js';
+import { deduireBloque } from './vie.js';
 
 const FORMAT = 'ile-300';
 const VERSION = REGLAGES.VIE.SAUVEGARDE;
@@ -246,6 +246,3 @@ export function fusionnerRegions(entiere, partielles) {
   }
   return { ...entiere, table, croissance, repousse, semis, touffes, ...coderTableaux(t) };
 }
-
-/** Le nombre de régions (pour les tests). */
-export const NOMBRE_DE_REGIONS = REGIONS;

@@ -27,9 +27,6 @@ const PREFIXE = 'graine_ile_';
 /** La plante « herbe haute » d'une graine d'herbe (elle n'est pas dans le catalogue : js/engine/ile/herbes.js). */
 export const HERBE_HAUTE = 'herbe_haute';
 
-/** Le numéro (dans le catalogue) de la plante `id`. */
-export const numeroDe = (id, cat = catalogue()) => cat.parId.get(id).numero;
-
 // Les plantes (ni décor ni roche).
 const plantes = (cat) => cat.fiches.filter((f) => f.famille !== 'roche' && !G().EXCLUES.includes(f.id));
 

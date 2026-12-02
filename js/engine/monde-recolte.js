@@ -69,25 +69,12 @@ export function idObjetMonde(nom, x, y) {
   return `${nom}:${x},${y}`;
 }
 
-// L'identifiant de la k-ième pièce (k : son rang × 4) du tableau `liste` des données `cle`
-// ('vegetation' ou 'roches') d'une région ([sorte, x, y, variante]…).
-export function idDansRegion(cle, liste, k) {
-  const so = (cle === 'roches' ? SORTES_ROCHES : SORTES_VEG)[liste[k]];
-  return so ? idObjetMonde(so.nom, liste[k + 1], liste[k + 2]) : null;
-}
-
 // La règle du geste `geste` dans la règle `regle` d'une sorte : elle-même, ou son second geste (`aussi` : le
 // châtaignier se coupe à la hache, et ses châtaignes se cueillent à la main), ou null.
 export function regleGeste(regle, geste) {
   if (!regle) return null;
   if (regle.geste === geste) return regle;
   return regle.aussi && regle.aussi.geste === geste ? regle.aussi : null;
-}
-
-// Ce que donne la sorte `nom` (RECOLTE.SORTES), ou null (du décor).
-export function regleMonde(nom) {
-  const s = PAR_NOM.get(nom);
-  return s ? s.regle : null;
 }
 
 // L'identifiant `id` lu : { nom, x, y, X, Y (la case de son pied), def, regle }, ou null (ce n'est
@@ -173,7 +160,6 @@ export function etatObjetMonde(state, id) {
 const estPrise = (e) => !!e && typeof e === 'object' && !e.cueilli;
 const estCueillie = (e) => !!e && typeof e === 'object' && !!e.cueilli;
 export function objetPris(state, id) { return estPrise(etatObjetMonde(state, id)); }
-export function objetCueilli(state, id) { return estCueillie(etatObjetMonde(state, id)); }
 
 // Les identifiants des pièces prises, des pièces cueillies (pour la scène : js/ui/stage.js).
 export function mondePris(state) {

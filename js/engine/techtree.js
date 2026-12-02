@@ -39,11 +39,6 @@ function techIndex(state) {
   return c;
 }
 
-export function ownedTechs(state) {
-  const c = techIndex(state);
-  return c ? c.owned.slice() : [];
-}
-
 export function hasTech(state, id) {
   const c = techIndex(state);
   return !!c && c.set.has(id);

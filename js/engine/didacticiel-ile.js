@@ -28,7 +28,6 @@ import { maisonsLibres, villageoisDe } from './villageois.js';
 import { casePlace, casePort } from './ile/village.js';
 
 const D = () => DATA.VILLAGE.DEPART;
-export const ETAPES_ILE = () => D().ETAPES.map((e) => e.id);
 const compteurs = (s) => (s.campagne && s.campagne.compteurs) || {};
 const loges = (s) => villageoisDe(s).filter((v) => v && v.maison !== null && v.maison !== undefined);
 
@@ -53,7 +52,6 @@ const BUTS = {
   villageois: (s) => loges(s).length > 0,
   tache: (s) => villageoisDe(s).some((v) => v && v.tache),
 };
-export const BUTS_ILE = Object.keys(BUTS);
 
 export function didacticielIleActif(state) {
   const d = state && state.didacticielIle;

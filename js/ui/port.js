@@ -494,12 +494,6 @@ export function portComptoirDepuisCarte() {
   openStageWindow('comptoir');
 }
 
-// La fenêtre du port, ouverte d'ailleurs (la calèche, la malle) : un mot, puis la fenêtre.
-export function renvoiAuPort(qui) {
-  notify(`${qui} ne commerce plus : vends et achète au port, sous la halle, au bout du chemin.`, { kind: 'info' });
-  openStageWindow('comptoir');
-}
-
 /* ---------- actions ---------- */
 
 registerActions({

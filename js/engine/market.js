@@ -135,21 +135,6 @@ export function encaisserVente(state, item, n, libelle = 'Vente') {
   return gain;
 }
 
-// Une commande de semences à la calèche (caleche.js, la malle) : payée tout de suite, unité par unité au cours
-// qui monte (comme buyItem), sans rien recevoir encore. → { quantite, cout }.
-export function payerSemences(state, item, qty) {
-  const def = DATA.OBJETS[item];
-  let quantite = 0, cout = 0;
-  for (let i = 0; i < Math.max(0, Math.floor(Number(qty)) || 0); i++) {
-    const price = buyPrice(state, item);
-    if (!pay(state, price, `Commande : ${def.nom}`)) break;
-    setMarketCoef(state, item, marketCoef(state, item) + DATA.MARCHE.PAS);
-    quantite += 1;
-    cout += price;
-  }
-  return { quantite, cout };
-}
-
 // Une commande de semences annulée : le cours reprend ses `n` pas.
 export function rendreSemences(state, item, n) {
   setMarketCoef(state, item, marketCoef(state, item) - DATA.MARCHE.PAS * n);

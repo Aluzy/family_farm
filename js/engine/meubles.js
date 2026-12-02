@@ -55,14 +55,3 @@ export function buyFurniture(state, id) {
   return { ...ajouterMeuble(state, id), cost: def.prix };
 }
 
-/* ---------- Pour le dehors de la ferme générée (fabriqué à l'Atelier ; avant, au Marché) ----------
-   DATA.DEHORS : le bac à fleurs… Acheté, il arrive dans l'inventaire (l'objet du même nom) et
-   se pose comme un bloc (DATA.ATELIER.BLOCS.<id>, js/engine/blocs.js). Prix fixe. */
-
-export function buyDehors(state, id) {
-  const def = DATA.DEHORS && DATA.DEHORS[id];
-  if (!def) return fail('Cet article n\'existe pas.');
-  if (!pay(state, def.prix, `Achat : ${def.nom}`)) return fail(NO_COINS);
-  addItem(state, id, 1);
-  return { ok: true, cost: def.prix };
-}

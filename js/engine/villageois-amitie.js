@@ -57,12 +57,6 @@ const quoiTexte = (x) => `${x.n} × ${minuscule(nomObjet(x.objet))}`;
 
 /* ---------- le palier, la fiche ---------- */
 
-// Le palier d'amitié du joueur avec le villageois `id` (0 : inconnu … 4 : intime). I5a (un artisan ami apprend de
-// nouvelles pièces) et les paliers de l'île (paliers.js, amitieVillageois) le lisent.
-export function palierVillageois(state, id) {
-  return palierAmitie(state, id);
-}
-
 // Accepte-t-il une tâche qu'il n'aime pas sans perdre d'humeur ? (dès le palier TACHE_SANS_HUMEUR ; I6c, les traits :
 // traits.js goutTache dit quelle tâche il boude, bonheurDesTraits la lit)
 export function tacheSansHumeur(state, id) {

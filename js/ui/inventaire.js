@@ -23,13 +23,6 @@ import { closeModal, openModal } from './modal.js';
 
 /* ---------- Inventaire ---------- */
 
-// Libellé d'une quantité : « 6 carottes », « 1 carotte », « 1 graine de tomate ».
-export function unitLabel(item, qty) {
-  const name = DATA.OBJETS[item].nom.toLowerCase();
-  if (name.startsWith('graines ')) return qty > 1 ? name : `graine ${name.slice(8)}`;
-  return qty > 1 && !/[sx]$/.test(name) ? `${name}s` : name;
-}
-
 export function nightsLabel(n) {
   return plural(n, 'nuit');
 }

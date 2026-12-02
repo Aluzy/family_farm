@@ -47,10 +47,6 @@ export function sceneSurCarte() {
   return document.body.classList.contains('scene-carte');
 }
 
-export function tutorialShown() {
-  return document.body.classList.contains('has-tuto');
-}
-
 // Bandeau des cookies demandé au chargement : il attend le calme (FLU-17).
 let consentWanted = false;
 export function wantConsentBanner() {

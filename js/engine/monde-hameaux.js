@@ -23,7 +23,6 @@ export const SORTES_HAMEAUX = [...HAMEAUX.SORTES, ...((DATA.PORT && DATA.PORT.SO
 export const SORTE_HAMEAU = Object.fromEntries(SORTES_HAMEAUX.map((s, k) => [s.nom, k]));
 const BLOQUE = new Uint8Array(SORTES_HAMEAUX.length);
 for (const n of [...HAMEAUX.BLOQUE, ...((DATA.PORT && DATA.PORT.BLOQUE) || [])]) BLOQUE[SORTE_HAMEAU[n]] = 1;
-export const STYLES_HAMEAUX = Object.keys(HAMEAUX.STYLES);
 const T = 16;
 const MATIERES = { pierre: 'pierre', taille: 'taille', bois: 'bois' };
 // la terre battue d'une case (la place, une ruelle) : son sol, que monde-sol.js peint comme un chemin
@@ -38,7 +37,6 @@ export const TERRE_HAMEAU = 1;
    (data/monde.json). */
 
 const BATISSES = HAMEAUX.BATISSES || {};
-export const SORTES_BATISSES = Object.keys(BATISSES);
 
 
 // planBatisse(m, l) → { plan, pieces, basses, bloque, terre, emprise } comme planHameau, pour le lieu

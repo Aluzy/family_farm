@@ -32,11 +32,6 @@ export function familyLabelHtml() {
   return nom ? `la famille ${nom}` : 'la famille';
 }
 
-// Texte d'un courrier ou de l'histoire : {nom} devient le nom de famille.
-export function withFamilyName(text) {
-  return escapeHtml(text).replace(/\{nom\}/g, familyNameHtml() || '');
-}
-
 const STARTER_LABELS = {
   panneau: { icone: '☀️', nom: 'Panneau solaire', note: 'produit l\'électricité de 7 h à 19 h ; sans batterie, il alimente directement la pompe' },
   pompe: { icone: '⛲', nom: 'Pompe', note: 'remplit le réservoir avec l\'électricité du panneau' },

@@ -167,7 +167,6 @@ function onglets() {
   return ONGLETS().map((o) => ({ ...o, ids: ids.filter((id) => ongletRecette(id) === o.id) })).filter((o) => o.ids.length);
 }
 const ongletOuvert = (liste = onglets()) => liste.find((o) => o.id === atelierTab) || liste[0] || null;
-export const ongletAtelier = () => { const o = ongletOuvert(); return o ? o.id : atelierTab; };
 const duGroupe = (o, g) => o.ids.filter((id) => groupeDe(id) === g);
 const peut = (id) => craftStatus(state, id).ok;
 // La recette choisie dans l'onglet `o` : la dernière choisie, sinon la première qu'on peut

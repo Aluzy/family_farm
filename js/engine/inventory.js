@@ -184,13 +184,6 @@ export function takeItem(state, item, qty, out = null) {
   return n;
 }
 
-// Nuits restantes du lot le plus ancien d'un item (Infinity s'il n'y en a pas
-// ou s'il ne périme pas).
-export function nextExpiry(state, item) {
-  const lots = lotsOf(state, item);
-  return lots.length ? lotRank(lots[0]) : Infinity;
-}
-
 // Quantités qui périmeront à la prochaine nuit (il leur reste 1 nuit).
 export function expiringSoon(state) {
   const out = {};

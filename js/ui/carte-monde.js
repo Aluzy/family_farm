@@ -470,8 +470,3 @@ registerActions({
     refresh();
   },
 });
-
-// (pour les essais et les mesures : la carte ouverte)
-export function carteMondeEtat() {
-  return C ? { z: C.z, cx: C.cx, cy: C.cy, base: !!base, lieux: C.lieux, choix: C.choix } : null;
-}
