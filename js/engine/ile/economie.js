@@ -1,5 +1,5 @@
 /*
-   L'économie de l'île (docs/economie.md, E1 à E17) : la bourse du village, à part de celle du joueur (state.pieces) et
+   L'économie de l'île (docs/jeu.md, E1 à E17) : la bourse du village, à part de celle du joueur (state.pieces) et
    de celles des villageois (v.bourse) ; la taxe sur les revenus, prise la nuit sur le total du jour ; les dons.
 
    state.economie = { bourse, taux, revenus: { joueur, villageois: { id: n } }, dons, journal: [{ jour, libelle, montant }] }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : les commerces d'artisans et la forge (docs/ile.md, fiche I5a ;
+   Tests du chantier « l'île à bâtir » : les commerces d'artisans et la forge (docs/jeu.md ;
    js/engine/artisans.js).
    - l'envie : JOURS jours à la tâche de la filière (comptés la nuit), une ligne de la chronique, sa bulle ; elle ne
      s'éteint pas ; l'affinité (le palier d'amitié) ; le local (l'établi et le comptoir dans une pièce close, l'enseigne

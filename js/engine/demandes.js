@@ -1,4 +1,4 @@
-/* ---------- V-2 : les petites demandes des villageois (docs/phase-4.md ; data/amitie.json, DEMANDES) ----------
+/* ---------- V-2 : les petites demandes des villageois (docs/jeu.md ; data/amitie.json, DEMANDES) ----------
    Une demande porte sur ce dont un métier a besoin (BESOINS : un objet, une quantité, un motif). Le villageois la dit
    quand on lui parle ; elle s'oublie après DUREE jours, sans rien coûter (un jeu sans pression : demandesNuit). La
    rendre (rendreDemande, depuis la fenêtre « Offrir ») donne AMITIE points d'amitié et un présent de son métier

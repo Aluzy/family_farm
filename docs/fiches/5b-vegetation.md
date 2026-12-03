@@ -10,7 +10,7 @@ Décor seulement : couper, cueillir et ramasser dans le monde viendront à l'ét
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 4 et 5a faites), `docs/fiches/README.md`, puis :
+- Lire d'abord `docs/jeu.md` (étapes 1 à 4 et 5a faites), `docs/fiches/README.md`, puis :
   - le monde : `js/engine/monde-gen.js`, `data/monde.json` (biomes, plan), `js/engine/monde-sol.js`
     (les sols et leurs taches, `caseMarchable`), `js/monde-worker.js`, `js/ui/monde-sol.js` (le
     Worker, le cache par région) ;
@@ -83,7 +83,7 @@ Décor seulement : couper, cueillir et ramasser dans le monde viendront à l'ét
   leurs pieds, on suit les chemins sans être bloqué ; la ferme est identique.
 - La fluidité ne baisse pas de façon notable (mesures avant/après dans le compte rendu) ; une
   région reste rapide à préparer dans le Worker.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 5b fait ;
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md` : 5b fait ;
   `docs/fiches/README.md` : 5b fait).
 
 ## Vérifications

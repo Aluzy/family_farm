@@ -221,7 +221,7 @@ Prototypes `determinisme.mjs` et `synchro-b.mjs`. Résultats :
   île n'en a plus besoin (elles tournent dans les pas) : les garder doublerait leur production. De même, la
   botteleuse n'a plus à sortir sa botte au versement (E-13 : `js/ui/atelier.js`). Ces règles restent pour les
   mondes d'avant, jusqu'à leur migration (I9f).
-- **L'énergie de chacun** (§ 13 de `docs/monde-partage.md`) :
+- **L'énergie de chacun** (§ 13 de `docs/jeu.md`) :
   - elle sort du coffre commun (F.1) et devient **`energies: { <compte>: mWh }`** dans la partie du monde : le
     serveur la vérifie (un geste coûte de l'énergie : `spendEnergy`), elle ne peut donc pas vivre dans le seul
     navigateur ;
@@ -325,7 +325,7 @@ reste à la page ; elle les tire de la partie locale.
      heure, le soir en même temps, une soupe lancée par l'un prête pour l'autre, les deux couchés → la nuit file,
      un seul couché → elle garde son pas).
 4. **Les mesures refaites** sur le code (le script du coût, gardé dans `scripts/`), et les documents :
-   `docs/monde-partage.md` (§ 13 : D13 au lieu de F.2, l'énergie de chacun), `worker/README.md`, `docs/ile.md`.
+   `docs/jeu.md` (§ 13 : D13 au lieu de F.2, l'énergie de chacun), `worker/README.md`, `docs/jeu.md`.
 
 ### Ce qui change dans les fiches suivantes
 

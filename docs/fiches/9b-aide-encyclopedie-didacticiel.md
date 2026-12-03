@@ -10,7 +10,7 @@ mènent dans le monde ; une partie neuve se joue de bout en bout sans accroc.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 8 et 9a faites ; ce qui a été ajouté à chaque
+- Lire d'abord `docs/jeu.md` (étapes 1 à 8 et 9a faites ; ce qui a été ajouté à chaque
   étape), `docs/fiches/README.md`, puis :
   - le didacticiel : `js/engine/didacticiel.js` (`ETAPES`, objectifs, déblocages, graines
     offertes), `js/ui/didacticiel.js` (bulle, surbrillances, compteurs), ses tests ;
@@ -68,7 +68,7 @@ mènent dans le monde ; une partie neuve se joue de bout en bout sans accroc.
 - Une partie neuve mène, par le didacticiel, de la ferme au monde, jusqu'à un hameau et à la
   calèche, sans blocage ; la campagne n'a que des objectifs atteignables, dont plusieurs dans le
   monde ; l'aide et l'encyclopédie décrivent le jeu d'aujourd'hui, sans reste de l'ancien.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 9b et l'étape 9
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md` : 9b et l'étape 9
   faits, le projet terminé, avec un récapitulatif de ce qui reste à vérifier sur un vrai
   appareil ; `docs/fiches/README.md` : 9b fait).
 

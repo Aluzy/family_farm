@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Le contrôle de l'île (docs/ile-300.md, section 11) : la liste des règles qu'une île ne respecte pas (vide :
+   Le contrôle de l'île (docs/jeu.md, section 11) : la liste des règles qu'une île ne respecte pas (vide :
    tout va bien). Pour les tests, et pour relire une sauvegarde douteuse. Parcourt toute l'île : jamais à
    chaque image.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
    ========================================================================== */
 
 import { catalogue } from './catalogue.js';

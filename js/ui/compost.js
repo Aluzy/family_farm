@@ -13,7 +13,7 @@ import { accord, plural } from './common.js';
 import { refresh } from './render.js';
 import { notify } from './toasts.js';
 
-/* ---------- le bac à compost et l'engrais (docs/compost.md ; js/engine/compost.js) ----------
+/* ---------- le bac à compost et l'engrais (docs/jeu.md ; js/engine/compost.js) ----------
    La fenêtre des bacs (un appui sur l'un d'eux, sur la carte) : chacun, ce qu'il contient (une jauge
    jusqu'au plein), ses engrais à prendre (la bulle sur la carte) ; puis les aliments de l'inventaire à y jeter
    (1, ou 10 d'un coup) : chacun fait un engrais.

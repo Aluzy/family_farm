@@ -9,7 +9,7 @@ change pas encore d'aspect. La fiche 4b les dessinera et les rendra marchables.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (décisions : taille, monde fermé, biomes, la ferme au centre,
+- Lire d'abord `docs/jeu.md` (décisions : taille, monde fermé, biomes, la ferme au centre,
   la calèche ; étapes 1 à 3 faites), puis `js/engine/monde.js` (`MONDE` : 644 × 510 tuiles de
   16 px, régions de `MONDE.REGION` = 64 tuiles ; `FERME_DANS_MONDE` ; `genererMonde` : la ferme
   générée posée au centre, une prairie autour qui n'a encore « rien » ; la carte et les coins de
@@ -17,7 +17,7 @@ change pas encore d'aspect. La fiche 4b les dessinera et les rendra marchables.
   générateur de la ferme : `hache`, `bruit`, `teinteHerbe`, son style : un tirage par usage,
   tout déterministe), `js/engine/terrain.js` (`casesDuTerrain`, `regionsVues`) et
   `js/engine/chemin.js` (A* du moteur).
-- Décisions à respecter (`docs/grand-monde.md`) :
+- Décisions à respecter (`docs/jeu.md`) :
   - monde fermé : la mer au sud et à l'est, la montagne au nord et à l'ouest, sans bord visible
     (la mer et les sommets ferment le monde) ;
   - biomes : prairie (autour de la ferme), forêt profonde, marais, lande, montagne, sommets
@@ -85,7 +85,7 @@ change pas encore d'aspect. La fiche 4b les dessinera et les rendra marchables.
   `npm test` n'est pas plus lent de plus de quelques secondes.
 - Les trois aperçus montrent un monde lisible et varié : biomes en bandes et en taches, côte
   découpée, rivières, réseau de chemins qui fait le tour, la ferme au centre dans la prairie.
-- `docs/grand-monde.md` (4a fait, le format du plan) et `docs/fiches/README.md` (fiche 4a :
+- `docs/jeu.md` (4a fait, le format du plan) et `docs/fiches/README.md` (fiche 4a :
   fait) à jour.
 
 ## Vérifications

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : l'île en jeu (js/engine/ile/vie.js, sauvegarde.js, controle.js ; docs/ile-300.md,
+   Tests du moteur : l'île en jeu (js/engine/ile/vie.js, sauvegarde.js, controle.js ; docs/jeu.md,
    étape 6). L'île née de sa graine (la même que le chantier, plate, sous 1 Mo, sans faute) ; la lecture ;
    les règles des modifications (la mer du large, la terre d'un seul tenant, les places prises) ; la
    récolte (une culture sauvage ne repousse pas, un fruitier garde sa taille et refait ses fruits, la vigne

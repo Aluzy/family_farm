@@ -53,7 +53,7 @@ import { brancherEnLigne } from './commandes.js';import { enLigneOuvert } from '
 
 // Le monde demandé par l'adresse (jeu.html?monde=…), ou null.
 export function mondeDemande() {
-  if (!enLigneOuvert()) return null;   // (suspendu : docs/ile-300.md C19)
+  if (!enLigneOuvert()) return null;   // (suspendu : docs/jeu.md C19)
   try {
     const m = new URLSearchParams(location.search).get('monde');
     return m && /^m-[A-Za-z0-9_-]{16,40}$/.test(m) ? m : null;

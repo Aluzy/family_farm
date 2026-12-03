@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le didacticiel de l'île (le chantier « l'île à bâtir », fiche I7b ; docs/ile.md). Les étapes : VILLAGE.DEPART.ETAPES
+   Le didacticiel de l'île (le chantier « l'île à bâtir », fiche I7b ; docs/jeu.md). Les étapes : VILLAGE.DEPART.ETAPES
    (data/village.json), dans l'ordre : ramasser des pierres et du bois, bâtir l'Atelier, la houe, labourer, semer, le
    puits et la cruche, arroser, la première récolte, la charger (le portage), suivre le chemin jusqu'au port, vendre au comptoir, acheter des
    graines, bâtir une maison libre, accueillir le premier villageois, lui donner une tâche. Une ligne chacune, sans
@@ -45,7 +45,7 @@ const BUTS = {
   port: (s) => (compteurs(s).ventesPort || 0) > 0 || distanceAuComptoir(s, s.monde && s.monde.ici) <= D().PORT,
   vendre: (s) => (compteurs(s).ventesPort || 0) > 0,
   graines: (s) => (compteurs(s).achatsPort || 0) > 0,
-  // (l'île de 300 × 300, docs/ile-300.md : la place du village, puis le comptoir du port qu'il bâtit)
+  // (l'île de 300 × 300, docs/jeu.md : la place du village, puis le comptoir du port qu'il bâtit)
   place: (s) => casePlace(s) !== null,
   comptoir: (s) => casePort(s) !== null,
   maison: (s) => maisonsLibres(s).length > 0 || loges(s).length > 0,

@@ -14,7 +14,7 @@ contrats d'export au port, des volumes, des machines, des villageois qui les ser
   `chaines.js` et `data/` (`CHAINES` : pressoir, centrifugeuse, mixeur, chaudron, tonneau,
   ensacheuse), `distributeur.js`, `botteleuse.js`, `energy.js` (panneau, batterie, pompe, citerne).
 - Le robot : `ROBOT` (`data/general.json`), ses paliers de batterie (jusqu'à 30 000 pièces).
-- D5 (`docs/ile.md`) : les commerces restent artisanaux ; le volume est ici.
+- D5 (`docs/jeu.md`) : les commerces restent artisanaux ; le volume est ici.
 
 ## À faire
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Les paliers de l'île (le chantier « l'île à bâtir », docs/ile.md, fiche I7a).
+   Les paliers de l'île (le chantier « l'île à bâtir », docs/jeu.md).
    Les sept chapitres de la campagne
    deviennent sept paliers de l'île (data/village.json, VILLAGE.PALIERS) : des objectifs courts et une
    récompense, sans introduction ni personnage. La mécanique reste celle des chapitres (campaign.js :

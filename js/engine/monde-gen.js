@@ -1,9 +1,9 @@
 import { hache } from './hache.js';
 import { DATA } from './catalog.js';
 
-/* ---------- les biomes et le bruit lisse (docs/ile-300.md) ----------
+/* ---------- les biomes et le bruit lisse (docs/jeu.md) ----------
 
-   Ce qui reste du générateur du grand monde d'avant l'île (docs/grand-monde.md, étape 4 ; retiré au lot 1b du
+   Ce qui reste du générateur du grand monde d'avant l'île (docs/jeu.md ; retiré au lot 1b du
    ménage) : la liste des biomes (data/monde.json BIOMES), dont l'île garde les codes, et le bruit lisse qu'elle tire
    pour peindre ses bords (js/engine/ile/scene.js). */
 

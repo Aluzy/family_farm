@@ -19,7 +19,7 @@ douceur comme quand il marche vers un but.
   (`js/carte/chemins.js`) et un chemin tendu. Arcade apporterait des corps contre une couche de tuiles, mais
   le monde arrive par régions depuis le Worker et ne vit pas dans un Tilemap Phaser ; Matter serait
   surdimensionné. (Le rapport proposait Arcade pour la grotte de la mine : la mine n'est plus,
-  `docs/gisements.md`.)
+  `docs/jeu.md`.)
 - `js/fermier.js` :
   - `walkTo` (vers la ligne 308) vérifie la ligne avec des épaules (`EPAULES` = 3 px de chaque côté, ligne
     153) et monte en vitesse (`Math.min(1, 0.4 + age * 3)`, ligne 334) ;

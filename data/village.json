@@ -2,7 +2,7 @@
   "//VILLAGE": [
     "Le chantier « l'île à bâtir » (novembre 2026) : on arrive sur une île vierge, on vend au port, des",
     "villageois s'installent sur la ferme et y travaillent. Le plan, les décisions et l'ordre des fiches sont",
-    "dans docs/ile.md ; les fiches dans docs/fiches/ile/. Depuis la bascule (fiche I9h, la version 2.0.0), l'île est",
+    "dans docs/jeu.md ; les fiches dans docs/fiches/ile/. Depuis la bascule (fiche I9h, la version 2.0.0), l'île est",
     "le jeu : une partie d'avant y passe à son ouverture (MIGRATION), un monde en ligne d'avant à son réveil par le",
     "serveur (I9f). Le réglage de bascule (ACTIF) et la partie d'essai (jeu.html?village=1) sont retirés.",
     "ARRIVEE (fiche I3a, js/engine/villageois.js) : l'arrivée d'un villageois. Il débarque du bac (fiche I1c,",
@@ -909,7 +909,7 @@
       "d'elle-même, chacune se passe (« Passer »), le tout aussi ; rien ne bloque. On porte au port ce qu'on y vend (le",
       "portage, fiche I2) : la récolte se charge sur la ferme avant de partir. PORT : à combien de cases du comptoir on est",
       "arrivé au port (l'étape du chemin ; la boussole y mène dès qu'elle commence). PIECES : les pièces de départ sur l'île,",
-      "à la place de DEPART.PIECES_SAUVAGE (data/general.json), revues avec la simulation (docs/ile.md, I7b)."
+      "à la place de DEPART.PIECES_SAUVAGE (data/general.json), revues avec la simulation (docs/jeu.md, I7b)."
     ],
     "DEPART": {
       "PHRASE": "Une île, un abri, un port. Tout est à bâtir.",
@@ -935,7 +935,7 @@
       ]
     },
     "//SANS_RECIT": [
-      "Le récit retiré de ce que voit le joueur de l'île (fiche I7d, docs/ile.md « Le récit retiré de l'interface »).",
+      "Le récit retiré de ce que voit le joueur de l'île (fiche I7d, docs/jeu.md « Le récit retiré de l'interface »).",
       "NOMS : les noms du récit (ses personnages, ses lieux) ; MOTS : ce que l'île ne dit plus (la calèche, son cocher,",
       "les hameaux). Aucun texte qu'atteint une partie de l'île ne les contient (tests/engine/village-textes.test.mjs) ;",
       "les prénoms de HABITANTS.PRENOMS qui en sont ne sont pas tirés pour l'île (village.js prenomsDuJeu : les",
@@ -957,7 +957,7 @@
       }
     },
     "//SAUVAGES": [
-      "Les plants sauvages de l'île (fiche I7e, docs/ile.md « Une raison d'explorer ») : l'île n'a plus de hameau à",
+      "Les plants sauvages de l'île (fiche I7e, docs/jeu.md « Une raison d'explorer ») : l'île n'a plus de hameau à",
       "découvrir ; chaque biome a ses plantes, qu'on rapporte et qu'on cultive. PLANTS : la sorte de la végétation du monde",
       "(data/monde.json VEGETATION.SORTES, une petite plante ; ce qu'on y ramasse : RECOLTE.SORTES), son biome et les sols",
       "où elle pousse (ceux de js/engine/monde-sol.js), sa part (des cases libres de ce sol où rien d'autre n'a poussé :",
@@ -1033,7 +1033,7 @@
       }
     },
     "//EN_LIGNE": [
-      "L'île partagée (fiche I9a ; docs/monde-partage.md, « L'île partagée » ; les mesures : docs/ile.md et",
+      "L'île partagée (fiche I9a ; docs/jeu.md, « L'île partagée » ; les mesures : docs/jeu.md et",
       "scripts/poids-ile.mjs) : le plafond de poids d'un monde en ligne de l'île. PARTIE_KO : la partie du monde, en Ko de",
       "JSON : ce que reçoit un joueur qui entre, chaque instantané (toutes les 20 révisions) et chaque sauvegarde du monde",
       "(14 gardées). DEHORS_KO : dans elle, ce que pèse l'île hors de la ferme (ce qui y a été pris et le jour où cela revient,",

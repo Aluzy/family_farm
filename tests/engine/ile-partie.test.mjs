@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : la partie sur l'île de 300 × 300 (js/engine/ile/jeu.js ; docs/ile-300.md, étape 7a).
+   Tests du moteur : la partie sur l'île de 300 × 300 (js/engine/ile/jeu.js ; docs/jeu.md).
    Une partie neuve s'installe sur l'île (C17 : l'île devient la
    ferme ; C18 : rien de bâti, une tente à poser ; C19 : pas de jeu en ligne) ; le terrain de la ferme vient
    de l'île et suit ses changements ; l'île se garde dans la partie et s'y relit ; la tente posée fait dormir

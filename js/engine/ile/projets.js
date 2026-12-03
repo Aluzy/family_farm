@@ -1,5 +1,5 @@
 /*
-   Les projets de développement du village de l'île (docs/economie.md, E15 et E17) : la mairie, l'école, le lieu de
+   Les projets de développement du village de l'île (docs/jeu.md, E15 et E17) : la mairie, l'école, le lieu de
    divertissement, le restaurant communautaire, un logement, développer le port (DATA.ILE.PROJETS).
 
    Le joueur choisit le projet en cours, un seul à la fois (choisirProjet). Dès que la bourse du village a son prix, elle

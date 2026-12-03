@@ -7,7 +7,7 @@ commerces, et une chronique note d'elle-même les moments qui comptent.
 
 ## Contexte
 
-- `docs/ile.md` (« Il n'y a pas de récit écrit »). I7b (le nom de l'île au départ), I5a (le nom d'un
+- `docs/jeu.md` (« Il n'y a pas de récit écrit »). I7b (le nom de l'île au départ), I5a (le nom d'un
   commerce), I7f (le résumé du récit d'avant dans la chronique).
 - Le carnet d'aujourd'hui : `js/ui/carnet.js` (les pages du récit, `carnet` de `recit.js`).
 - Le journal de la partie : `js/engine/journal.js` (hors sauvegarde, pour le suivi de session : ce

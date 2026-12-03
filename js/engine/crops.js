@@ -182,7 +182,7 @@ export function soilLayoutOk(state, tile, labour) {
 // plafond et énergie, qui se disent au moment du labour) : labourables, sans terre, et dont
 // les bordures se dessineraient.
 // `autour` : { centre, rayon } : seulement les cases à au plus `rayon` cases (en ligne, en colonne) de `centre` (l'île de
-// 300 × 300 : la carte autour du personnage, plutôt que ses 90 000 cases à chaque labour ; docs/ile-300.md).
+// 300 × 300 : la carte autour du personnage, plutôt que ses 90 000 cases à chaque labour ; docs/jeu.md).
 export function hoeableTiles(state, autour = null) {
   const T = farmTerrain(state);
   let cases = casesDuTerrain(T, state);   // (la ferme et les régions vues)
@@ -556,7 +556,7 @@ export function harvest(state, plotId, auto = false, direct = false, o = {}) {
 }
 
 // harvest() sur la parcelle elle-même.
-// o.faux : coupée à la faux (docs/ile-300.md C16 : le tournesol donne alors sa fleur, CULTURES.faux, et pas ses graines).
+// o.faux : coupée à la faux (docs/jeu.md C16 : le tournesol donne alors sa fleur, CULTURES.faux, et pas ses graines).
 export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   if (!plot.culture) return fail('Rien à récolter ici.');
   if (!isMature(plot)) return fail('Pas encore mûre.');

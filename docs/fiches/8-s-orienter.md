@@ -9,7 +9,7 @@ boussole aide à revenir à la ferme ou à aller vers un lieu choisi.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 7 faites ; la décision « Découverte » : le monde
+- Lire d'abord `docs/jeu.md` (étapes 1 à 7 faites ; la décision « Découverte » : le monde
   caché au départ, le brouillard qui se lève, la carte qui ne montre que ce qui a été vu),
   `docs/fiches/README.md`, puis :
   - ce qui retient déjà le vu : `state.monde.vues` (les régions de 64 × 64 tuiles vues :
@@ -74,7 +74,7 @@ boussole aide à revenir à la ferme ou à aller vers un lieu choisi.
   y mène ; en rouvrant la partie, tout est retenu.
 - La ferme est identique ; la fluidité ne baisse pas de façon notable ; la sauvegarde reste
   petite.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : étape 8 faite ;
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md` : étape 8 faite ;
   `docs/fiches/README.md` : 8 fait ; aide et encyclopédie).
 
 ## Vérifications

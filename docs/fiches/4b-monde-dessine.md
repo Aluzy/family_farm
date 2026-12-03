@@ -10,7 +10,7 @@ une, avec un cache, sans bloquer la page.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (décisions ; étapes 1 à 3 et 4a faites), `docs/fiches/
+- Lire d'abord `docs/jeu.md` (décisions ; étapes 1 à 3 et 4a faites), `docs/fiches/
   README.md` (conventions), puis :
   - `js/engine/monde-gen.js` et `data/monde.json` (le plan : `champsDuMonde`, `elementsDuMonde`,
     `biomesDeRegion`, `BIOMES`, `PLAN_MONDE`) et `js/engine/monde.js` (`genererMonde` : la ferme
@@ -84,7 +84,7 @@ une, avec un cache, sans bloquer la page.
 - Une partie existante se charge sans changement de sauvegarde (ou avec une migration testée si
   le format change).
 - `npm test` vert (pas plus lent de plus de quelques secondes), test de fumée sans erreur, docs à
-  jour (`docs/grand-monde.md` : 4b fait, l'étape 4 faite ; `docs/fiches/README.md` : 4b fait ;
+  jour (`docs/jeu.md` : 4b fait, l'étape 4 faite ; `docs/fiches/README.md` : 4b fait ;
   `docs/architecture-phaser.md` pour le Worker).
 
 ## Vérifications

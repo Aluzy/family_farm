@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Une capture de la scène d'une partie neuve sur l'île (docs/ile-300.md, étape 7b) : la page servie en local, dans
+// Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
 // Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--port [--sens S]]
 import { createServer } from 'node:http';
@@ -88,7 +88,7 @@ if (args.includes('--village')) {
   console.log('place', JSON.stringify(E.poserBloc(s, 'panneau_village', s.monde.ici - 3)));
 }
 // (--projets, --lits : une pièce close au-dessus du point d'apparition, ses murs en pierre, une porte ; dedans, les meubles clés
-// des projets du village : le tableau en liège et le tableau noir accrochés au mur du haut, le piano droit ; docs/economie.md)
+// des projets du village : le tableau en liège et le tableau noir accrochés au mur du haut, le piano droit ; docs/jeu.md)
 if (args.includes('--projets') || args.includes('--lits')) {
   const W = E.farmTerrain(s).LARGEUR,
     c0 = (s.monde.ici % W) - 4,

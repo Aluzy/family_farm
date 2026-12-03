@@ -7,12 +7,12 @@ l'île**, faits d'objectifs courts et de récompenses, sans introduction ni pers
 
 ## Contexte
 
-- `docs/ile.md` (D2). Le joueur qui ne lit rien doit quand même savoir quoi faire ensuite.
+- `docs/jeu.md` (D2). Le joueur qui ne lit rien doit quand même savoir quoi faire ensuite.
 - La campagne : `data/campaign.json` (`CHAPITRES` : `titre`, `etape`, `intro`, `introSauvage`,
   `objectifs`, `recompense` ; `COURRIER`), `js/engine/campaign.js` (499 lignes), `js/ui/chapitres.js`,
   `tests/engine/chapitres.test.mjs`, `chapitres-recompenses.test.mjs`.
 - Les objectifs du jour : `js/engine/objectifs.js`, `objectifs-compte.js`, `js/ui/objectifs.js`,
-  `data/general.json` (`OBJECTIFS.SEMAINE`, `TIRES`), `docs/didacticiel.md`.
+  `data/general.json` (`OBJECTIFS.SEMAINE`, `TIRES`), `docs/jeu.md`.
 - Ce que les chapitres débloquent : `data/techtree.json` (`ARBRE.PALIERS`, les points par chapitre),
   `data/plans.json`, `js/engine/plans.js`.
 

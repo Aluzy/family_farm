@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le village de l'île (docs/ile-300.md, étapes E à H) : la place, ses niveaux, l'arrivée des villageois, le port bâti.
+   Le village de l'île (docs/jeu.md à H) : la place, ses niveaux, l'arrivée des villageois, le port bâti.
 
    - La place du village : le panneau du village (le bloc ILE.VILLAGE.PLACE), posé où le joueur veut ; un seul. Son
      niveau (state.place.niveau, 1 à sa pose) fixe combien de villageois l'île accueille (NIVEAUX[n − 1].villageois) ;
@@ -69,7 +69,7 @@ export function monterPlace(state) {
   if (casePlace(state) === null) return { ok: false, error: "Pose d'abord le panneau du village : c'est la place." };
   const p = prochainNiveauPlace(state);
   if (!p) return { ok: false, error: 'La place est à son plus haut niveau.' };
-  // (la bourse du village paie : docs/economie.md E14)
+  // (la bourse du village paie : docs/jeu.md E14)
   if (!payerParLeVillage(state, p.prix, `Place niveau ${p.niveau}`))
     return {
       ok: false,

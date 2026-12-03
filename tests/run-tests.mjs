@@ -26,7 +26,7 @@ const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, '..');
 
 // Suites, dans l'ordre d'affichage. Les tests du moteur rangés à part, tests/engine/village-*.test.mjs (ceux de l'île à
-// bâtir, docs/ile.md), forment leur propre suite, jouée en dernier.
+// bâtir, docs/jeu.md), forment leur propre suite, jouée en dernier.
 const MOTEUR = readdirSync(join(ICI, 'engine')).filter((f) => f.endsWith('.test.mjs')).sort();
 const DU_VILLAGE = (f) => f.startsWith('village-');
 const SUITES = [

@@ -1,6 +1,6 @@
 {
   "//NIVEAUX": [
-    "Version 1.7 (v2, lot 3) : niveaux d'expérience (docs/conception-v2.md, section 4).",
+    "Version 1.7 (v2, lot 3) : niveaux d'expérience (docs/jeu.md, section 4).",
     "SEUILS : XP cumulée pour atteindre chaque niveau (index 0 = niveau 1).",
     "liste : ce que chaque niveau débloque : des éléments (ELEMENTS) ou des cultures",
     "(clés de crops). Ce que rien ne débloque est disponible dès le départ.",

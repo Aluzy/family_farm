@@ -48,7 +48,7 @@ export function loadOrCreateState() {
 
 /* ---------- les parties d'avant l'île de 300 × 300 ---------- */
 
-// Elles ne se lisent plus (docs/ile-300.md C5 : le jeu repart de zéro) : la sauvegarde est gardée sur l'appareil, telle
+// Elles ne se lisent plus (docs/jeu.md C5 : le jeu repart de zéro) : la sauvegarde est gardée sur l'appareil, telle
 // quelle (exportable depuis ⚙️ Options), et une nouvelle partie commence ; une annonce le dit au chargement.
 export const SAVE_AVANT_ILE = 'ferme-save-avant-ile';
 let avantIle = false;

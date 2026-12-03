@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : les liens entre villageois (fiche I6b ; docs/ile.md ; js/engine/liens.js).
+   Tests du chantier « l'île à bâtir » : les liens entre villageois (fiche I6b ; docs/jeu.md ; js/engine/liens.js).
    - l'affinité : gardée (une demi-matrice), elle monte chaque nuit selon ce qu'ils ont vécu (l'île, le voisinage, le
      même poste, la même table, une sortie, un repas du joueur, le même toit, un repas apporté) et ne baisse jamais ;
      au-delà de LENT, moitié ; une paire sans valeur part de l'estimation d'I3b+ ; les paliers nommés ;

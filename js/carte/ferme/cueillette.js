@@ -1,6 +1,6 @@
 /* carte/ferme/cueillette.js — la scène de la ferme : ce qu'on ramasse à la main.
  *
- * Sur la ferme générée (docs/carte-generee.md, étape 3), le moteur pose chaque matin des petites
+ * Sur la ferme générée (docs/jeu.md), le moteur pose chaque matin des petites
  * pierres et des morceaux de bois sur l'herbe (js/engine/atelier.js, ramassables) :
  * le modèle les donne (modèle.ramassables : [{ id, sorte, case }]), chacun a son image
  * (assets/ramassables.png, scripts/carte/ramassables.py), rangée selon son pied. Les baies :

@@ -9,7 +9,7 @@
     "d'une préparation (son XP, NIVEAUX.XP, et son énergie, PERSONNAGE.COUTS)."
   ],
   "//ATELIER": [
-    "La ferme générée (docs/carte-generee.md, étape 3) : l'Atelier se construit avec des matériaux",
+    "La ferme générée (docs/jeu.md) : l'Atelier se construit avec des matériaux",
     "(CONSTRUCTION : objet → quantité, pris dans l'inventaire), sans pièces. Une recette (RECETTES)",
     "prend ses entrées dans l'inventaire et donne tout de suite sa sortie (un objet, ou un outil :",
     "« outil » = houe, hache, pioche, faux ou canne ; fiche 7c, ce que vendait le Marché : « animal » = poule, mouton ou vache, qui vient au Poulailler ou à l'Étable s'il y a la place ; « cheval » : le cheval, à l'Écurie ; « meuble » = un meuble de MEUBLES (plus aucune recette de l'Atelier n'en fait : ils s'achètent dans les hameaux, data/ile.json) ; « nom » : le nom d'une recette sans objet) ; c'est le geste « fabriquer »",
@@ -575,7 +575,7 @@
     }
   },
   "//TONNELET": [
-    "Le tonnelet (le lot 6 des évolutions du crafting, docs/tonnelet.md) : un bloc qu'on pose dehors, où s'affine la",
+    "Le tonnelet (le lot 6 des évolutions du crafting, docs/jeu.md) : un bloc qu'on pose dehors, où s'affine la",
     "tomme d'alpage et fermente le moût de houblon (AFFINE : ce qu'on y met → ce qui en sort). Un produit à la fois ;",
     "il y reste NUITS nuits (l'étape de nuit, comme les ruches), puis il attend qu'on le prenne (une bulle, comme le",
     "miel). Les chaînes de production qui faisaient le fromage d'alpage et la bière donnent maintenant leur tomme et",
@@ -583,7 +583,7 @@
   ],
   "TONNELET": { "NOM": "Tonnelet", "ICONE": "🛢️‍🧀", "OBJET": "tonnelet", "NUITS": 2, "AFFINE": { "tomme_alpage": "fromage_alpage", "mout_houblon": "biere_artisanale" } },
   "//COMPOST": [
-    "Le bac à compost (docs/compost.md, js/engine/compost.js) : un bloc qu'on pose dehors. On y jette des aliments (sa",
+    "Le bac à compost (docs/jeu.md, js/engine/compost.js) : un bloc qu'on pose dehors. On y jette des aliments (sa",
     "fenêtre) ; la nuit, ce qui périme y irait aussi tout seul (la péremption est coupée, PENALITES). PAR_ENGRAIS",
     "aliment fait un engrais, au plus MAX_ENGRAIS par bac : ils attendent qu'on les prenne (une bulle, comme le miel).",
     "L'engrais s'achète aussi à la calèche (OBJETS.engrais.comptoir). Pris en main (sa fiche de l'inventaire), il se glisse sur les cultures arrosées (des cases",

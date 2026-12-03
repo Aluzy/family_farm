@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Les graines de l'île (docs/ile-300.md) : ce qui est coupé ne repousse pas tout seul, le joueur replante. Réglages :
+   Les graines de l'île (docs/jeu.md) : ce qui est coupé ne repousse pas tout seul, le joueur replante. Réglages :
    ILE.GRAINES (data/ile.json).
 
    Ce que donne une plante coupée (ramassée, cueillie, fauchée), une fois sur CHANCE : sa graine, au sol comme le bois

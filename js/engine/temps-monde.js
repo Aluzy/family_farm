@@ -34,7 +34,7 @@ import { enLot } from './blocs.js';
      state.horloge = { pas, sommeil, reveils } : le numéro du dernier pas joué ; sommeil, tous les joueurs
        connectés sont couchés (la commande du monde temps.sommeil : la nuit défile alors dix fois plus vite) ;
        reveils, combien de nuits ont fini (un lit ne compte que pour la nuit où l'on s'est couché) ;
-     state.energies = { <compte>: mWh } : l'énergie de chaque joueur (docs/monde-partage.md § 13). Le moteur lit
+     state.energies = { <compte>: mWh } : l'énergie de chaque joueur (docs/jeu.md § 11). Le moteur lit
        state.energie à une centaine d'endroits : une commande y pose l'énergie de son acteur le temps de se
        jouer, puis la range (avecActeur) ; la nuit la rend à chacun. Un compte qui n'y est pas encore a
        l'énergie pleine.
@@ -103,7 +103,7 @@ export function pasDuMonde(state) {
   // (I9d : le pas de jour se joue « en lot » (blocs.js enLot) : ce qui parcourt tous les blocs posés (les pièces closes,
   // les cases couvertes, les maisons des villageois) n'est calculé qu'une fois par pas, au lieu d'une fois par question.
   // Rien dans le pas ne pose ni ne reprend de bloc (les commandes, entre deux pas, le font) : le résultat est le même,
-  // trois fois plus vite avec dix villageois — docs/ile.md, « Les villageois en ligne »)
+  // trois fois plus vite avec dix villageois — docs/jeu.md, « Les villageois en ligne »)
   enLot(state, () => pasDeJour(state, h, dt, ev));
   h.pas += 1;
   return ev;
@@ -194,7 +194,7 @@ export function avecActeur(state, compte, fn) {
   }
 }
 
-/* -- I9d : l'amitié de chacun (docs/monde-partage.md § 13 : son amitié avec chaque villageois) --
+/* -- I9d : l'amitié de chacun (docs/jeu.md § 11 : son amitié avec chaque villageois) --
 
    state.amities = { <compte>: { pnj: { <id du villageois>: sa fiche (amitie.js : pts, parle, cadeau, vu, gouts…) },
    visites, porte } } : l'amitié de chaque joueur d'un monde de l'île, la même forme que state.amitie. Un villageois qui
@@ -255,7 +255,7 @@ function accorderAmitieDuMonde(state, a) {
   }
 }
 
-/* -- I9c : la charge de chacun (docs/monde-partage.md § 13 : ce qu'il porte au port, ses mains, sa brouette) --
+/* -- I9c : la charge de chacun (docs/jeu.md § 11 : ce qu'il porte au port, ses mains, sa brouette) --
 
    state.charges = { <compte>: { vehicule, charge } } (portage.js : le véhicule choisi, les lots chargés) : la charge de
    chaque joueur d'un monde de l'île. Un compte qui n'y est pas porte à la main, rien. Le propriétaire reçoit celle de
@@ -285,7 +285,7 @@ function poserChargeDe(state, compte) {
   };
 }
 
-/* -- I9b : le sac de chacun (docs/monde-partage.md § 13 : ses provisions de sortie) --
+/* -- I9b : le sac de chacun (docs/jeu.md § 11 : ses provisions de sortie) --
 
    state.sacs = { <compte>: { objet, items } } : le sac à provisions de chaque joueur d'un monde de l'île (l'objet du
    sac, ce qu'il contient : equipement.js). Un compte qui n'y est pas n'a pas de sac ; le propriétaire reçoit celui de

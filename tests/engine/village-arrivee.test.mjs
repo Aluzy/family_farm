@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : l'arrivée d'un villageois (docs/ile.md, fiche I3a ; js/engine/villageois.js).
+   Tests du chantier « l'île à bâtir » : l'arrivée d'un villageois (docs/jeu.md ; js/engine/villageois.js).
    - la maison libre : une pièce close avec un lit que la famille ne prend pas, marquée d'une boîte aux lettres
      contre sa porte ; la famille dort d'abord ailleurs ;
    - l'arrivée : un jour de bac, une maison libre ; à partir du deuxième, de quoi manger et un port assez grand ;

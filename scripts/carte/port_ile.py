@@ -1,4 +1,4 @@
-# Le port de l'île (docs/ile-300.md : le bloc « Port », un ponton et sa halle) : ses dessins, dans leur planche
+# Le port de l'île (docs/jeu.md : le bloc « Port », un ponton et sa halle) : ses dessins, dans leur planche
 # (assets/port_ile.png, port_ile.json : pour chaque image, [x, y, largeur, hauteur, pied x, pied y]).
 #
 #   python3 scripts/carte/port_ile.py            écrit la planche ; compte les couleurs de chaque dessin

@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le nouveau départ (docs/ile.md, fiche I7b ; js/engine/depart-ile.js,
+   Tests du chantier « l'île à bâtir » : le nouveau départ (docs/jeu.md ; js/engine/depart-ile.js,
    js/engine/didacticiel-ile.js).
    - l'écran de départ : « Seul » (un adulte tiré de la graine, sans compagnon), le nom de l'île proposé et borné ;
    - la terre vierge : pas de chemin intérieur (ni coins, ni tuiles de chemin dans le sol de la ferme) ; le seul
      chemin part de la porte de l'abri et va, d'un seul tenant, à la sortie de la ferme ; l'abri tel quel ;
    - le premier jour sans visite : la visite de bienvenue et la scène d'arrivée n'ont pas lieu, ni abri ni rien de bâti
-     sur l'île (docs/ile-300.md C18), ni plat ni conserves ;
+     sur l'île (docs/jeu.md C18), ni plat ni conserves ;
    - le didacticiel : ses étapes passent d'elles-mêmes ; chacune se passe, le tout aussi ;
    - une partie seule et une partie à six, jouées par le joueur automatique : elles passent le didacticiel jusqu'au
      premier villageois et à sa tâche ;
@@ -76,7 +76,7 @@ test('le premier jour sans visite : pas de visite ni de scène d\'arrivée ; ni 
   // (le récit est retiré à la bascule, I9h : la partie n'en a plus trace)
   assertEqual(s.recit, undefined, 'pas de récit');
   const plat = DATA.VILLAGE.DEPART.PLAT;
-  assertEqual(s.abriDepart || null, null, 'pas d\'abri de départ (docs/ile-300.md C18)');
+  assertEqual(s.abriDepart || null, null, 'pas d\'abri de départ (docs/jeu.md C18)');
   assertEqual(Object.keys(s.blocs || {}).length, 0, 'rien de bâti');
   assertEqual(countItem(s, plat), 0, 'pas de plat : tout se trouve dans la nature');
   assertEqual(countItem(s, 'conserve'), 0, 'pas de conserves');

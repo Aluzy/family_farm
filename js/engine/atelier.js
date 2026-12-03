@@ -18,7 +18,7 @@ import { noter } from './journal.js';
 
 /* ---------- la ferme générée : ramasser à la main, l'Atelier ---------- */
 
-// docs/carte-generee.md, étape 3. Sur la ferme générée seulement (une partie avec une graine :
+// docs/jeu.md Sur la ferme générée seulement (une partie avec une graine :
 // farmSeed) :
 //   - chaque matin, des petites pierres et des morceaux de bois sont posés sur l'herbe de la
 //     carte (DATA.ATELIER.RAMASSAGE : combien de chaque), à des places tirées d'après la graine

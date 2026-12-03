@@ -1,5 +1,5 @@
 /* ==========================================================================
-   L'île vue par la scène (docs/ile-300.md, étape 7b) : les régions de l'île dans le format que la scène de la ferme
+   L'île vue par la scène (docs/jeu.md) : les régions de l'île dans le format que la scène de la ferme
    sait déjà peindre (celui de js/engine/monde-sol.js solDeRegion : les couches des sols, la marche, la végétation,
    les roches). Le pavage des sols (les coins, les bords arrondis, les rives, l'eau profonde) est celui du grand monde
    d'avant, nourri par les sols de l'île (ctx.solCase) ; les plantes et les pierres viennent des objets de l'île.

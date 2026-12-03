@@ -7,7 +7,7 @@ seul chemin le tronçon de la ferme au port. Le reste du grand monde ne change p
 
 ## Contexte
 
-- `docs/ile.md` (D1, D8, D10). I1c (le port fait tout le commerce), I2 (le chemin possédé),
+- `docs/jeu.md` (D1, D8, D10). I1c (le port fait tout le commerce), I2 (le chemin possédé),
   I7c et I7d (le récit est coupé).
 - Le plan : `js/engine/monde-gen.js` (1 012 lignes : `lieux.hameaux`, `PLAN_MONDE.HAMEAUX`,
   `GARANTIS`, les chemins en boucle), `js/engine/monde-hameaux.js` (783 lignes),
@@ -34,7 +34,7 @@ seul chemin le tronçon de la ferme au port. Le reste du grand monde ne change p
 4. **Ce qui s'y appuyait** : projets, fêtes, demandes et liens ne lisent plus que le village
    (I6a, I6b, I8a) ; la carte du monde et la boussole n'ont plus de hameaux ; les objectifs tirés
    « aller dans un hameau » sortent de la liste `ACTIF`.
-5. **Une raison d'explorer** (la question ouverte de `docs/ile.md`) : proposer, sans la coder ici si
+5. **Une raison d'explorer** (la question ouverte de `docs/jeu.md`) : proposer, sans la coder ici si
    elle dépasse la fiche, ce qui remplace la découverte des hameaux : des **plants sauvages** propres
    à chaque biome, à rapporter et à cultiver (ils s'ajoutent au catalogue : I1c) ; les lieux muets
    gardés par I7c. Coder au moins les plants sauvages de deux biomes pour valider l'idée.

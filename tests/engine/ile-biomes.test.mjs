@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tests du moteur : les lacs, les biomes, les plages et le point d'apparition de l'île de 300 × 300
-   (js/engine/ile.js ; docs/ile-300.md, étape 4). Sur plusieurs graines : chaque case a un biome et un sol
+   (js/engine/ile.js ; docs/jeu.md). Sur plusieurs graines : chaque case a un biome et un sol
    de ce biome ; les lacs (leur nombre, leur eau plate, loin de la mer et du départ, séparés) ; la lande,
    la forêt et la prairie dans leurs parts ; chaque sol présent (les espèces en ont besoin) ; les plages
    basses, au rivage ; la prairie plate du départ, d'où l'on va partout à pied, jusqu'à la mer ; le temps.

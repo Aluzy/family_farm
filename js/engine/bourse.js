@@ -123,7 +123,7 @@ export function prendrePart(state, v, J, pct = partPct()) {
   return prise;
 }
 
-/* ---------- à son compte (l'île, docs/economie.md E12) ----------
+/* ---------- à son compte (l'île, docs/jeu.md E12) ----------
    Un villageois à son compte (v.compte) travaille pour lui : ce que sa tâche produit (cueillir, pêcher, couper,
    cultiver) lui revient tout entier la nuit, dans son panier (sa réserve : il en mange) ; il n'a pas de salaire. Il en
    vend au joueur (sa fiche), aux autres villageois (la nuit, un achat par jour chacun), et le reste part au bac. */
@@ -436,7 +436,7 @@ export function phraseEtal(state, id, o) {
 
 // Il achète `o` à l'étal. → { ok, objet, prix, envie } ou le refus.
 export function acheterALEtal(state, id, o) {
-  // (l'île : les villageois achètent au joueur à l'étal, docs/economie.md E13 ; la vente est un revenu, taxé la nuit)
+  // (l'île : les villageois achètent au joueur à l'étal, docs/jeu.md E13 ; la vente est un revenu, taxé la nuit)
   const v = trouverVillageois(state, id);
   if (!v) return fail('Villageois inconnu.');
   const E = etalDe(state), jour = jourDe(state);

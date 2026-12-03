@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Le catalogue des espèces (docs/ile-300.md, « Le catalogue des espèces ») : construit depuis les données du
+   Le catalogue des espèces (docs/jeu.md, « Le catalogue des espèces ») : construit depuis les données du
    jeu, numéroté, ses tables lues en jeu, la table des numéros de la sauvegarde, et son contrôle.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
    ========================================================================== */
 
 import { DATA } from '../catalog.js';
@@ -243,7 +243,7 @@ function tablesDuCatalogue(fiches, familles) {
 }
 
 /**
- * Le catalogue des espèces, construit depuis les données du jeu (docs/ile-300.md, « Le catalogue des espèces ») :
+ * Le catalogue des espèces, construit depuis les données du jeu (docs/jeu.md, « Le catalogue des espèces ») :
  * les plantes sauvages, puis les formes sauvages des cultures, puis celles des fruitiers, puis les roches, numérotées dans
  * cet ordre.
  * Ne modifie pas les données. Lève une erreur si deux espèces ont le même nom.

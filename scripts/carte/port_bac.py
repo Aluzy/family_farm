@@ -1,4 +1,4 @@
-# Le bac du port (le chantier « l'île à bâtir », docs/ile.md, fiche I1c) : ses dessins, gardés pour le port de l'île.
+# Le bac du port (le chantier « l'île à bâtir », docs/jeu.md) : ses dessins, gardés pour le port de l'île.
 # Ils allaient dans la planche des hameaux, retirée au lot 1c du ménage avec la scène du bac (js/carte/ferme/bac.js,
 # qui ne le montrait que sur le port d'avant) : aucun script ne les pose plus ; port_ile.py pourra les reprendre.
 #

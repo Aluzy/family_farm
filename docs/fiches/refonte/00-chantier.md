@@ -57,7 +57,7 @@ commentaires utiles seulement, une architecture ECS. Aucun joueur ni ancienne sa
 
 ### 5. Documentation (1–2 PR)
 - `docs/architecture.md` : modules, entités, composants, systèmes, flux moteur→vue→réseau.
-- Mettre `CLAUDE.md` et `docs/ile.md` à jour ; archiver les fiches anciennes.
+- Mettre `CLAUDE.md` et `docs/jeu.md` à jour ; archiver les fiches anciennes.
 
 ## Ordre et ampleur
 

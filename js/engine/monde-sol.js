@@ -1,8 +1,8 @@
 import { blocGid } from './planche.js';
 
-/* ---------- le pavage du sol, région par région (docs/ile-300.md) ----------
+/* ---------- le pavage du sol, région par région (docs/jeu.md) ----------
 
-   Né pour le grand monde d'avant l'île (docs/grand-monde.md, fiches 4b et 5a ; retiré au lot 1b du ménage), il pave
+   Né pour le grand monde d'avant l'île (docs/jeu.md ; retiré au lot 1b du ménage), il pave
    aujourd'hui le sol de l'île : js/engine/ile/scene.js (contexteIle) lui donne le sol de chaque case (ctx.solCase) et
    finit chaque région (ctx.finRegion : sa marche, ses objets). Ce qui suit dit comment les coins se peignent. */
 
@@ -286,7 +286,7 @@ export function solDeRegion(ctx, rx, ry) {
       }
     }
   }
-  // (l'île de 300 × 300, docs/ile-300.md : le reste vient d'elle, js/engine/ile/scene.js)
+  // (l'île de 300 × 300, docs/jeu.md : le reste vient d'elle, js/engine/ile/scene.js)
   return ctx.finRegion({ cle: rx + ',' + ry, x0, y0, l, h, couches, cx0, cy0, cl, ch: chh }, t0);
 }
 

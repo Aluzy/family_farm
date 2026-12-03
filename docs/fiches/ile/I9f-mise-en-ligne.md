@@ -118,8 +118,8 @@ Celles du README du chantier, plus les tests du serveur. Mettre à jour `worker/
 
 ## Fait (I9f)
 
-Le détail et les mesures : `docs/ile.md`, « Mettre son île en ligne et migrer les mondes d'avant (I9f, fait) » ;
-`docs/monde-partage.md` § 13, « Ce que fait I9f » ; `worker/README.md`.
+Le détail et les mesures : `docs/jeu.md`, « Mettre son île en ligne et migrer les mondes d'avant (I9f, fait) » ;
+`docs/jeu.md` § 11, « Ce que fait I9f » ; `worker/README.md`.
 
 1. **Mettre son île en ligne** (`MondeRegistre.copie`, la même pour la création et la copie remise à jour) : l'élagage
    d'une île (`elaguer`, `GRAND_MONDE_ILE`) garde `monde.pris`, `monde.vues`, `dehors` (les chemins et les rails),

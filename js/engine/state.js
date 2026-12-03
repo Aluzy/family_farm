@@ -177,7 +177,7 @@ export function grantTech(state, id, avecPrerequis = true) {
 }
 
 // La partie d'une sauvegarde { v, t, s } (ou d'un état brut), réparée (reparerPartie). Les sauvegardes d'avant l'île de
-// 300 × 300 ne sont plus lues (docs/ile-300.md C5 : le jeu repart de zéro ; js/ui/storage.js les garde à part et commence
+// 300 × 300 ne sont plus lues (docs/jeu.md C5 : le jeu repart de zéro ; js/ui/storage.js les garde à part et commence
 // une nouvelle partie) : il n'y a plus de migration, une partie est au format courant ou n'est pas lue. Ne lance jamais
 // d'exception : une entrée invalide retombe sur une partie réparée au mieux. (`jusqua` et `o` : gardés pour le serveur du
 // jeu en ligne, worker/src/monde.mjs, qui les passe encore.)

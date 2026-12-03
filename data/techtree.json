@@ -6,7 +6,7 @@
   ],
   "TECHNO": { "ONGLET": "techno", "SEUIL_PIECES": 100 },
   "//ARBRE": [
-    "Arbre des technologies v2 (docs/arbre_technologique.md). Chaque nœud coûte",
+    "Arbre des technologies v2 (docs/jeu.md). Chaque nœud coûte",
     "des points de technologie (PT) ET des pièces ; son palier demande un",
     "chapitre en cours minimal. Les automatisations (arrosage, récolte, semis,",
     "nourrissage, tonte) viennent toutes de l'arbre, plus du niveau 5.",

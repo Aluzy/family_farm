@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le nouveau départ (le chantier « l'île à bâtir », fiche I7b ; docs/ile.md). Les réglages : VILLAGE.DEPART
+   Le nouveau départ (le chantier « l'île à bâtir », fiche I7b ; docs/jeu.md). Les réglages : VILLAGE.DEPART
    (data/village.json).
 
    - L'écran de départ (js/ui/depart.js) : « Seul » (familleSeule : un adulte tiré de la graine, sans compagnon) ou
@@ -75,7 +75,7 @@ function platDansLAbri(state) {
   state.bienvenue = { etat: 'faite', qui: null, plat, remis: null, jour: state.day };
   const a = state.abriDepart;
   if (!plat) return plat;
-  // (sans abri, l'île de 300 × 300 : pas de plat, le joueur trouve tout dans la nature, docs/ile-300.md)
+  // (sans abri, l'île de 300 × 300 : pas de plat, le joueur trouve tout dans la nature, docs/jeu.md)
   if (!a || !Array.isArray(a.sols)) return null;
   const W = farmTerrain(state).LARGEUR, P = DATA.DIDACTICIEL.ABRI;
   const bas = a.sols.filter((t) => Math.floor(t / W) === a.r + P.PROFONDEUR).sort((x, y) => x - y);

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tests du chantier « l'île à bâtir » : la charrette du village (fiche I2b ; js/engine/charrette.js, taches.js
-   avancerCharrette, dehors.js les rails ; docs/ile.md, D17).
+   avancerCharrette, dehors.js les rails ; docs/jeu.md, D17).
    - la charrette naît avec la tournée du port;
    - les paliers : les prix, l'ordre, le refus sans pièces ; les deux branches libres ; le cheval demande l'Écurie, le
      wagonnet la voie complète ; « Charrette du village : … » aux Comptes ;

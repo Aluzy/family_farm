@@ -7,7 +7,7 @@ jouent en ligne, avec une caisse et un coffre communs, et chacun voit ce que l'a
 
 ## Contexte
 
-- `docs/ile.md` (D11 : vente libre, pas d'entrepôt ; D14 : la caisse en ligne est commune).
+- `docs/jeu.md` (D11 : vente libre, pas d'entrepôt ; D14 : la caisse en ligne est commune).
 - I1b, I1c (`port.js`, `bac.js`, `state.port`), I2 (le portage), I9a2 (l'horloge commune : le port
   a ses heures, le bac ses jours), I9b (les commandes du monde).
 - Les décisions des mondes partagés : F.1, le coffre commun (`worker/src/monde.mjs`) ; les rôles

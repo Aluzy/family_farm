@@ -1,7 +1,7 @@
 /* ==========================================================================
    Les biomes et les sols (biomes), les plages (plages) et la prairie plate du départ (pointApparition)
-   (docs/ile-300.md, étape 4).
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   (docs/jeu.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
    ========================================================================== */
 
 import { limiterLaPente, seuilDeLaPart } from './grille.js';

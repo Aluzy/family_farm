@@ -1,0 +1,599 @@
+# Moon Bloom Village — la conception du jeu
+
+Ce document est **la seule conception qui fait foi**. Il dit ce qu'est le jeu aujourd'hui, ses règles et où elles
+vivent dans le code. Les **chiffres** font foi dans les données (`data/*.json`, compilées dans
+`js/data.generated.js`) : ce document en donne les clés et les valeurs du moment, pour la lecture ; en cas d'écart,
+les données ont raison et ce document se corrige.
+
+Il remplace les documents d'avant (`conception.md`, `conception-v2.md`, `ile.md`, `ile-300.md`, `economie.md`,
+`grand-monde.md`, `carte-generee.md`, `phase-4.md`, `monde-partage.md`, `didacticiel.md`, `arbre_technologique.md` et
+les notes des lots du crafting), supprimés : ils restent dans l'historique git (`git log --all -- docs/ile.md`, puis
+`git show <commit>^:docs/ile.md`), et le jeu d'avant l'île sur la branche `archive/jeu-avant-ile`. Les identifiants de
+décision que citent les commentaires du code (C1 à C19, D1 à D18, E1 à E17) sont repris au § 14.
+
+Restent à part, parce qu'ils ne sont pas de la conception : `architecture-phaser.md` (la scène), `perf.md` (les
+budgets), `son.md`, `icones.md`, `personnage.md`, `personnage-couches.md`, `studio-personnages.md`, `vie-ambiance.md`,
+`chantier-allegement.md`, `test-utilisateur.md`, et les fiches de chantier de `docs/fiches/`.
+
+---
+
+## 1. Le jeu en une page
+
+On arrive sur une **île déserte de 300 × 300 cases**, seul ou en famille, avec une tente. Rien n'est bâti.
+
+1. **On ramasse, on fabrique, on bâtit** : du bois, des pierres, de la fibre ; l'Atelier fait les outils (houe,
+   hache, pioche, faux, canne, cruche) et les blocs ; on bâtit sa maison bloc par bloc, où l'on veut.
+2. **On cultive et on élève** : la houe laboure n'importe quelle terre de l'île, les graines viennent des plantes
+   sauvages ; les bêtes s'attirent à l'Atelier ; on cuisine, on conserve.
+3. **On fonde un village** : le panneau du village fait la place ; un villageois arrive dès qu'une maison l'attend.
+   On lui confie une tâche, il est payé ou se met à son compte ; on se lie d'amitié, les villageois se lient entre eux.
+4. **On exporte** : le port, bâti au bord de la mer, achète les productions de l'île. La taxe remplit la bourse du
+   village, qui fait monter la place de niveau et paie les projets (mairie, école…).
+5. **L'île prend une vocation** : un village convivial (fêtes, projets, repas partagés) ou une ferme productive
+   (machines, énergie, export). Une troisième peut venir.
+
+Il n'y a **pas de récit écrit** : ni personnages imposés, ni courrier, ni scènes, ni fin. Le joueur nomme son île, son
+village, ses commerces ; une chronique note ce qui s'y passe.
+
+**Trois règles de fond** : **sans pénalité** (rien ne se perd par absence, pas de dette, une commande manquée ne coûte
+rien ; § 13), **chiffres entiers** partout, **le hasard à graine** (la même partie rejoue la même chose).
+
+---
+
+## 2. La carte : l'île
+
+Le code : `js/engine/ile.js` et `js/engine/ile/` (génération, lecture, modification, nuit, sauvegarde) ; les
+réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/ile/scene.js`, `js/carte/ferme/`.
+
+### 2.1 Ce qu'elle est
+
+- **300 × 300 cases** de 16 px (C1), **entourée par la mer** (une bande de `BORD_MER` = 12 cases, intouchable : C2).
+- **Entièrement modifiable** (C3) et **toute la ferme** (C17) : il n'y a plus de « ferme » ni de « dehors » ; toutes
+  les règles (bâtir, labourer, planter) valent partout. Seule l'eau ne se laboure pas.
+- **Générée une fois** à la nouvelle partie, puis enregistrée : elle est l'état de la partie (C9). La graine ne sert
+  qu'à la création.
+- **Plate en jeu** (C14) : le relief ne sert qu'à la génération (lacs, plages, lande, minerais des hauts).
+- **Le point d'apparition** : le centre (150, 150), une prairie plate de 6 cases de rayon, sans eau ni arbre, avec 3
+  pierres et 3 morceaux de bois à ramasser ; la mer est accessible à pied (pour le port). Ni ferme ni port n'y sont
+  placés (C8) : le joueur les bâtit où il veut.
+- **Le brouillard** : on ne voit l'île qu'autour de ce qu'on a parcouru.
+
+### 2.2 Les biomes et les espèces
+
+- **Six biomes** : mer, plage, prairie, forêt, lande, lac (`ILE.BIOMES`). Pas de rivière (C13) : l'eau douce, ce sont
+  3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
+  replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).
+- **Toutes les espèces végétales** poussent à l'état sauvage (C4), chacune avec un nombre de pieds minimal : les
+  arbres, buissons, fleurs, herbes, champignons, les **20 cultures** et les **5 fruitiers** (plus le châtaignier).
+  Le catalogue (82 fiches, `js/engine/ile/catalogue.js`) se construit au chargement depuis les données du jeu ;
+  `data/ile.json` ne dit que **où** pousse chaque espèce.
+- **Les roches** : rochers, pierres, coquillages, **gisements** de fer, de cuivre, d'or et de platine, cristaux de
+  quartz et d'améthyste (les minerais précieux sur les hauts de la lande).
+- Une culture sauvage **garde le dessin de la culture** (C12) ; il n'y a **qu'un tournesol**, la culture (C16).
+- **L'herbe haute** (`js/engine/ile/herbes.js`) : des touffes sur la prairie, la clairière et la lande, que la faux
+  fauche (de la fibre).
+- **Pas d'animaux sauvages** : ne vivent sur l'île que les bêtes de la ferme et la vie d'ambiance
+  (`js/ambient-life.js` : oiseaux, papillons…).
+
+### 2.3 Récolter la nature
+
+Les gestes et ce qu'ils donnent : `data/monde.json` (`RECOLTE.SORTES`), `js/engine/monde-recolte.js`,
+`js/engine/ile/recoltes.js`.
+
+- **La main** ramasse (fleurs, champignons, cultures sauvages mûres, bois et pierres au sol) ; **la hache** coupe
+  arbres et buissons (du bois) ; **la pioche** casse les roches (pierre, minerai) ; **la faux** fauche herbes et
+  herbe haute (de la fibre) ; **la canne** pêche dans les lacs et la mer.
+- **Ce qui est coupé ne repousse pas tout seul** : arbre abattu, buisson coupé, fleur ou herbe ramassée, herbe
+  fauchée s'en vont pour de bon. Une **culture sauvage** récoltée ne repousse pas (C15). Une **roche cassée** revient
+  à sa place (si rien n'est bâti dessus). Un **fruitier sauvage** cueilli garde sa taille et refait ses fruits au rythme
+  du verger (C15).
+- **Les graines** (`js/engine/ile/graines.js`, `ILE.GRAINES`) : une coupe, un ramassage, une cueillette ou un coup de
+  faux donne sa graine une fois sur deux (`CHANCE` = 50 %). Le feuillu donne un gland, les conifères une pomme de pin
+  (un conifère du biome), les autres arbres, fleurs et fruitiers leur graine, buissons et herbes une graine de leur
+  famille, les champignons des spores, une culture sauvage sa graine du potager. Tout se plante depuis l'Inventaire
+  (« Planter »), ni sur l'eau ni sur le sable : pousse en 2 nuits, la plante 3 nuits plus tard.
+- **Les gisements** : quelques coups de pioche (6 à 8), chaque coup lâche une pierre, le dernier le minerai. L'or et le
+  platine demandent une pioche de fer puis d'or (§ 4.2).
+
+---
+
+## 3. Le temps, le personnage, la famille
+
+### 3.1 La journée et la nuit
+
+Le code : `js/engine/clock.js`, `js/engine/night.js` ; les réglages : `TEMPS` (`data/general.json`).
+
+- **Une heure de jeu = 30 s** de jeu (`SECONDES_PAR_HEURE`). Le réveil est à 6 h ; la nuit va de **22 h à 6 h**.
+- **Dormir, c'est toucher son lit** : le premier appui sur un lit (une paillasse, un lit d'une pièce close, une place
+  de la tente) en fait le sien ; ensuite, de 20 h à 7 h (`HEURE_COUCHER`, `HEURE_LEVER`), un appui l'y couche et le
+  temps défile en accéléré. Il n'y a plus de bouton « Dormir ».
+- **Les cultures poussent à l'heure** : une parcelle arrosée gagne son stade `POUSSE_HEURES` (24) heures plus tard.
+- **La nuit** fait le reste : repas, pontes (à minuit), lait, laine, la vie de l'île (`ile/vie.js nuit` : repousse
+  des roches, croissance de ce qui a été planté), les villageois, l'économie, les vocations.
+- **La lune** (`js/engine/lune.js`, `LUNE`) : des mois de 14 jours et quatre phases ; elle a des effets sur les
+  cultures (une règle, pas de la magie : D16) et donne la veillée de pleine lune (§ 9.3).
+- **La météo** (`js/engine/meteo.js`, `METEO`) : pluie et brume, tirées du jour.
+- **L'absence** (`js/engine/offline.js`, `HORS_LIGNE`) : jusqu'à 8 h de temps rattrapé à la reprise.
+
+### 3.2 L'énergie du personnage
+
+Le code : `js/engine/stamina.js` ; les réglages : `PERSONNAGE` (`data/general.json`).
+
+- Une jauge de **0 à 100**. Chaque action à la main en coûte (`PERSONNAGE.COUTS`) : ramasser 1, fabriquer 1,
+  couper 3, piocher 3, faucher 3, pêcher 4, labourer 5, planter 3, arroser 2, récolter 4, cueillir 4, tondre 8,
+  cuisiner 3, cuire au four 3, moudre, broyer, presser 1. À 0, plus d'action à la main ; les machines, les achats et
+  les ventes ne coûtent rien.
+- **Coût réel** = coût × (100 − bonheur moyen × `BONHEUR_REDUCTION` %) × (100 − endurance) % ; l'**endurance** monte de
+  `ENDURANCE` (5) % par niveau, sans descendre sous `PLANCHER` (40) % du coût.
+- L'énergie revient en dormant (`REVEIL_BASE`) et en mangeant dans la journée (« Manger » : calories ÷
+  `MANGER_DIVISEUR`).
+
+### 3.3 La famille, le repas, le bonheur
+
+Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; les réglages : `FAMILLE`, `BONHEUR`.
+
+- **Le départ** (`js/ui/depart.js`, `js/engine/depart-ile.js`) : « 🧍 Seul » (un adulte tiré de la graine, trois
+  appuis) ou « 👪 En famille » (1 à 6 membres, jusqu'à 3 chiens ou chats, un compagnon facultatif) ; puis le nom de
+  l'île. On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
+  tout ce qui se mange se trouve dans la nature.
+- **La tente** se pose au sol ; posée, la famille y dort (`ILE.PARTIE.TENTE.places` = 4).
+- **Le repas du soir** : la famille mange ce qui est rangé (la boîte à nourriture, le réfrigérateur), d'abord ce qui
+  périme le plus tôt, et commence par un exemplaire de chacun des **3 meilleurs plats** disponibles.
+- **Le bonheur** de chacun (0 à 100, départ 60) vise une cible : les plats du repas la font monter (Cuisine +3,
+  Four +5, +2 avec huile ou fruit, +4 avec cacao, café ou vanille ; 3 plats différents au plus), la faim la fait
+  baisser, les meubles et la variété aussi comptent (`BONHEUR.CIBLE`). Le bonheur réduit le coût d'énergie des actions.
+- **Le compagnon** (`js/engine/compagnon.js`, `COMPAGNON`) aide dans la journée (arroser, cuisiner) quand le joueur
+  est absent ; **le personnage, ses habits, ses expressions** : `docs/personnage-couches.md`.
+
+### 3.4 L'expérience et les niveaux
+
+Le code : `js/engine/levels.js` ; les réglages : `data/niveaux.json` (`NIVEAUX`).
+
+- **Dix niveaux** (`NIVEAUX.SEUILS` : 0 / 500 / 1 200 / 3 000 / 7 500 / 20 000 / 40 000 / 80 000 / 180 000 /
+  400 000 XP). Chaque geste rapporte de l'XP (`NIVEAUX.XP` : labourer 10, planter 10, arroser 10, récolter 20,
+  pêcher 15, œuf 10, lait 30, tonte 30, plat de la Cuisine 40, du Four 50, vente 1 par pièce…) ; une automatisation
+  rapporte `NIVEAUX.AUTO` (50) % de l'XP de l'action.
+- **Ce que chaque niveau débloque** (`NIVEAUX.liste`) : 1 carotte, patate, tomate ; 2 courgette, aubergine, oignon,
+  Cuisine ; 3 poivron, ail, fraise, blé, Silo, Poulailler ; 4 épinard, tournesol, riz, Moulin ; 5 houblon, Four,
+  pâturage, moutons ; 6 chaînes de production, verger, écurie, vigne ; 7 cacao, vanille, café, Serre, énergie et eau ;
+  8 réfrigérateur ; 10 la veillée.
+- **Le plafond de terre labourée** grandit avec le niveau (`NIVEAUX.TUILES` : 12, 24, 40… 264 tuiles).
+
+---
+
+## 4. Bâtir
+
+### 4.1 L'Atelier et les blocs
+
+Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `js/engine/plans.js`,
+`js/engine/commandes.js` ; les réglages : `ATELIER` (`data/recipes.json`), `data/plans.json`, `data/meubles.json`.
+
+- **L'Atelier** se bâtit d'abord (`ATELIER.CONSTRUCTION` : 3 bois, 3 pierres). Il fabrique les outils, les meubles,
+  les machines et **224 sortes de blocs** (`ATELIER.RECETTES`, `ATELIER.BLOCS`), rangés par catégories dans le mode
+  Construire (Bâtir, Jardin, Élevage, Machines…).
+- **Tout se fabrique** : il n'y a ni maison ni bâtiment tout faits. Une **pièce close** (des murs, une porte) devient
+  une maison, une cuisine, un commerce selon ce qu'on y pose ; les murs se rehaussent, une pièce peut avoir un étage.
+- **Les plans** : certains blocs demandent leur plan (gagné aux paliers, aux vocations, aux collections).
+- **Les styles** (`js/engine/styles.js`, `data/styles.json`) : les meubles et les blocs appartiennent à des styles,
+  qui comptent pour un palier et pour le bonheur des villageois.
+- Chaque geste du chantier est une **commande** nommée, vérifiée et annulable (`commandes.js`) : c'est aussi ce que
+  joue le serveur en ligne.
+
+### 4.2 Les outils
+
+`ATELIER.RECETTES` (`outil`), `js/engine/outils.js`, `js/engine/equipement.js` ; la roue des outils de la page.
+
+- **Houe** (2 bois, 1 pierre, 1 fibre) : laboure une herbe, rebouche une terre vide (§ 5.1).
+- **Hache**, **pioche**, **faux**, **canne** : les gestes de la nature (§ 2.3).
+- **La pioche monte de niveau** (`PIOCHE`, `data/crops.json`) : pierre → cuivre (+25 % de minerai) → fer (+50 %,
+  ouvre l'or) → or (+75 %, ouvre le platine). Chaque amélioration se fabrique sur la précédente avec des lingots.
+- **La cruche** (3 bois) et **le puits** (8 pierres, 2 planches) : l'eau d'arrosage à la main (§ 5.1).
+- **Le portage** : à la main, la brouette, la charrette attelée au cheval (§ 8.2).
+
+### 4.3 L'énergie et l'eau (l'automatisation)
+
+Le code : `js/engine/energy.js`, `js/engine/devices.js` ; les réglages : `RESEAU`, `SOLEIL`, `POMPE`, `USURE`
+(`data/general.json`). Débloqués au niveau 7 (« Énergie et eau ») ; le réservoir avec les chaînes.
+
+- **Un panneau, une batterie, une pompe, un réservoir**, fabriqués à l'Atelier (lingots, planches) et posés ; chacun
+  monte de niveau (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh, pompe 1 → 10 L/s,
+  réservoir 40 → 500 L.
+- **Le soleil** ne produit qu'entre 7 h et 19 h (`SOLEIL`) ; le soir et la nuit, tout vit sur la batterie. Sans
+  batterie, le panneau alimente directement les appareils du moment.
+- **La pompe** tire 10 Wh par litre (`POMPE.WH_PAR_L`) ; l'eau pompée sert l'arrosage automatique.
+- **L'usure** des appareils (`USURE`) existe dans le code mais est **coupée** (`PENALITES.USURE` : § 13).
+
+---
+
+## 5. Cultiver
+
+### 5.1 La zone de culture
+
+Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/cruche.js` ; les réglages : `CULTURES`
+(`data/crops.json`), `HOUE`, `NIVEAUX.TUILES`.
+
+- **La houe laboure n'importe quelle terre libre de l'île** (pas l'eau, le sable, un bloc, une plante qui bloque) ;
+  houe en main, un glissement laboure chaque case traversée. Une terre vide se rebouche. Le plafond de tuiles labourées
+  dépend du niveau (§ 3.4). Une tuile labourée porte des bordures arrondies sur l'herbe voisine.
+- **Planter** une graine de la culture (ou la culture elle-même pour celles qui se replantent : patate, ail, riz,
+  houblon, cacao, vanille, café…) ; « Planter partout » pour toutes les parcelles vides.
+- **Arroser** : à la cruche remplie au puits (ou à l'eau d'un lac), une parcelle par geste ou en glissant ; « Arroser
+  tout ». Une parcelle arrosée gagne un **stade** `POUSSE_HEURES` heures plus tard ; elle stagne sans eau. L'arrosage
+  automatique vient de l'arbre des technologies (§ 10.3) et de la pompe.
+- **Récolter** une culture mûre : la parcelle redevient vide (sauf la vigne, vivace, qui refait ses grappes). Les
+  graines reviennent de la récolte (`CULTURES.*.graines` : 1 à 3 selon la plante) ; manger ou replanter.
+- **L'engrais** (`js/engine/compost.js`, `COMPOST`) : le bac à compost (4 planches, 2 fibres) change chaque aliment
+  jeté en engrais ; un engrais donné à une culture arrosée lui fait gagner un stade tout de suite.
+- **Les 20 cultures** (`CULTURES`) : carotte, patate, tomate, courgette, aubergine, poivron, oignon, ail, épinard,
+  fraise, blé, tournesol, riz, houblon, cacao, vanille, café, vigne, ail des ours, salicorne. Le blé ne se plante
+  qu'une fois le Silo bâti ; cacao, vanille et café ne se mangent pas (vente et recettes de luxe).
+
+### 5.2 La serre, le verger, les bacs à fleurs, les ruches
+
+- **La Serre** (niveau 7) : ses parcelles et ses cultures propres (cacao, vanille, café).
+- **Le verger** (`js/engine/orchard.js`, `VERGER`) : pommier, poirier, cerisier, abricotier, pêcher, plantés sur des
+  emplacements ; 4 stades (`NUITS_STADE` = 5 nuits chacun), premiers fruits à la 15ᵉ nuit (`MATURITE`), puis
+  `FRUITS` (6) toutes les `PERIODE` (3) nuits. Les fruits attendent sur l'arbre ; on les cueille.
+- **Les bacs à fleurs** (`js/engine/bacs.js`, `BACS`, `data/meubles.json`) : rond, carré, long ; une fleur des
+  colorants y fleurit en 3 nuits, sans arrosage, se fauche (2 à 3 fleurs) et refleurit.
+- **Les ruches** (`js/engine/ruches.js`) : les abeilles butinent les fleurs proches ; du miel à ramasser.
+- **Les bassins** (`bassin`, 3 pierres) : posés case par case, ils se raccordent ; l'eau vivante des lacs, des
+  nénuphars.
+
+---
+
+## 6. Élever
+
+Le code : `js/engine/animals.js`, `js/engine/cheval.js` ; les réglages : `ANIMAUX` (`data/animals.json`).
+
+- **Les bêtes s'attirent à l'Atelier**, elles ne s'achètent pas : un **nid garni** (4 fibres, 3 blés) fait venir une
+  poule (le Poulailler, niveau 3) ; une **pierre à sel et du foin** un mouton ou une vache (le pâturage, niveau 5).
+- **La poule** pond un œuf par nuit si elle est nourrie (du blé du Silo : 1 blé pour 2 poules) ; elle pond toute sa
+  vie et peut être abattue (de la volaille).
+- **Le mouton** grossit chaque nuit, se tond (de la laine) et s'abat (de la viande). **La vache** donne un lait par
+  nuit et s'abat (du bœuf). Elles occupent un enclos (`ATELIER.ENCLOS_MAX`).
+- **Le cheval** (l'écurie, niveau 6) : on le monte, il tire la charrette (§ 8.2).
+- **Les chiens et les chats** de la famille vivent sur la carte (aucune production).
+
+---
+
+## 7. Cuisiner et conserver
+
+Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.js`, `js/engine/fridge.js`,
+`js/engine/inventory.js` ; les réglages : `RECETTES`, `STATIONS`, `CHAINES`, `TONNELET` (`data/recipes.json`), `FRIGO`
+(`data/general.json`).
+
+- **Les stations** (`STATIONS`) : la **cuisinière**, le **four**, le **moulin** (la farine), le **mortier** (les
+  colorants : 3 fleurs → 1 colorant). Une préparation à la fois par station ; elle continue la nuit. Le **Livre de
+  recette** liste les 42 recettes, ce qui manque, la station et son état.
+- **La valeur d'un plat** : son énergie est la somme de ses ingrédients × 1,3 (le gratin de patates a une valeur fixe
+  de 150) ; les recettes de luxe (cacao, café, vanille, bière) se vendent × 3.
+- **Les chaînes de production** (niveau 6) : des machines posées en file (centrifugeuse, presse, chaudron, tonneau…)
+  font huile, jus, fromages, compote, confiture, bière. Le **tonnelet** affine la tomme en fromage d'alpage et fait
+  fermenter le moût en bière (2 nuits).
+- **Le réfrigérateur** (niveau 8) : capacité 25 → 120 unités selon son niveau (`FRIGO.CAPACITE`), consommation
+  électrique selon ce qu'il contient ; ce qu'il garde ne vieillit pas.
+- **La péremption** (5 à 7 nuits hors du frigo selon l'aliment) existe dans le code mais est **coupée**
+  (`PENALITES.PEREMPTION` : § 13).
+- **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.
+
+---
+
+## 8. Le village
+
+### 8.1 La place et l'arrivée des villageois
+
+Le code : `js/engine/ile/village.js`, `js/engine/villageois.js` ; les réglages : `ILE.VILLAGE`, `VILLAGE.ARRIVEE`
+(`data/village.json`).
+
+- **La place du village** : le panneau du village (3 planches, 2 bois), posé où l'on veut, un seul. Son **niveau**
+  fixe combien de villageois l'île accueille (`ILE.VILLAGE.NIVEAUX` : 1, 3, 6, 10, 15) ; il monte en payant 600,
+  2 000, 5 000 puis 12 000 pièces **de la bourse du village** (E14).
+- **Un villageois arrive sur la place** (pas du port) quand : la place est posée, une **maison libre** l'attend (une
+  pièce close avec un lit libre et une boîte aux lettres contre sa porte), la boîte à nourriture couvre
+  `ARRIVEE.RESERVE_JOURS` (2) jours de repas des villageois (à partir du deuxième), et la place a de la place. Au plus
+  un tous les `ILE.VILLAGE.ARRIVEE.PERIODE` (2) jours, de 9 h à 17 h.
+- **Le village est fondé** quand la place est posée et qu'un villageois au moins y vit.
+- Chaque villageois est **tiré de la graine** : prénom, personnage, apparence, goûts, 2 ou 3 traits ; jamais deux
+  pareils. Il arrive avec `ARRIVEE.BOURSE` (20) pièces. Deux villageois proches peuvent former un **foyer** (une maison
+  bâtie pour eux), et avoir un enfant.
+
+### 8.2 Les tâches, la journée, le tableau
+
+Le code : `js/engine/taches.js`, `js/engine/villageois-journee.js`, `js/engine/tableau.js` ; les réglages : `TACHES`,
+`VILLAGE.HORAIRE`.
+
+- **C'est le joueur qui confie les tâches** (D15) : les champs, les bêtes, le verger et les ruches, le bois, la pierre
+  et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, la tournée du
+  port. Une tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
+  qu'il aime ou qu'il boude (ses traits).
+- **La journée** se déduit de l'heure et de la partie, sans rien garder : lever, travail, repas de midi et du soir,
+  flânerie sur la place, veillée, coucher (`VILLAGE.HORAIRE`). Deux joueurs voient la même chose.
+- **Le tableau** (D4) : un journal de 7 jours par villageois, ce qu'il coûte et ce qu'il produit.
+- **La tournée du port et la charrette du village** (D17, `js/engine/charrette.js`, `CHARRETTE`) : une charrette au
+  village, menée à tour de rôle par les villageois de la tournée, du coffre (ou du quai de chargement) au comptoir ;
+  sa capacité (20 → 320) et sa vitesse s'achètent ; un cheval et un wagonnet sur rails l'accélèrent.
+- **Le portage du joueur** (`js/engine/portage.js`, `VILLAGE.PORTAGE`) : ce qu'on vend au port, on l'y porte — à la
+  main (12 volumes), en brouette (40), en charrette attelée (160) ; les lourds comptent plus (`VOLUMES`).
+- **Les chemins** (`js/engine/dehors.js`, `VILLAGE.CHEMIN`) : des blocs de chemin et de rails que le joueur pose ; on y
+  va plus vite (`VITESSE`).
+
+### 8.3 Le garde-manger commun et la cuisine du village
+
+`js/engine/garde-manger.js`, `VILLAGE.GARDE_MANGER`. La boîte à nourriture ou le réfrigérateur se rend **commun** :
+les villageois y mangent, le travail y dépose ce qui se mange (jusqu'à une réserve réglée de 0 à 5 jours). Une
+cuisinière ou un four « du village », tenus par un villageois, y cuisinent les plats du menu (`CUISINE.RECETTES`).
+
+### 8.4 L'amitié, les liens, les traits
+
+- **L'amitié avec le joueur** (`js/engine/amitie.js`, `js/engine/villageois-amitie.js`, `data/amitie.json`) : une jauge
+  lue en paliers (inconnu, poli, cordial, proche, intime). Elle monte à la première conversation du jour et avec un
+  cadeau par jour (selon ses goûts : adoré, aimé, neutre, détesté). **Elle ne baisse jamais** avec l'absence. Le
+  villageois fait des demandes, invite à un repas, se confie, se souvient de la chronique.
+- **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
+  qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
+  ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.
+- **Les traits** (`js/engine/traits.js`, `TRAITS`) : 2 ou 3 par villageois, jamais opposés, sans mimiques (D6). Ils
+  décalent l'horaire, colorent la parole, font aimer ou bouder un poste, accordent des affinités. Ils se **découvrent**
+  en le voyant faire ou en l'entendant parler ; ce qu'on en sait est commun à tous les joueurs (D18).
+
+---
+
+## 9. L'économie et le port
+
+### 9.1 Trois bourses
+
+Le code : `js/engine/ile/economie.js` ; les réglages : `ILE.ECONOMIE`.
+
+- **La bourse du joueur** (`state.pieces`) : il gagne en vendant (au port, aux villageois), dépense en achetant aux
+  villageois, en payant ses employés, en faisant des dons (E1).
+- **La bourse du village** (`state.economie.bourse`) : à personne ; elle reçoit la taxe et les dons, paie les niveaux
+  de la place et les projets. Le joueur ne peut pas y puiser (E2).
+- **La bourse de chaque villageois** (`v.bourse`) : son salaire ou son commerce, ses achats (E3).
+- **Aucune bourse ne descend sous zéro** : pas de dette.
+
+### 9.2 La taxe et les dons
+
+- **La taxe** (E7 à E9) : chaque revenu (une vente au port, à un villageois ou au joueur, un salaire) est taxé au profit
+  du village, une fois par nuit, sur le total du jour : ⌈total × taux⌉. Le taux part à **5 %** (`TAUX`), réglable de 0
+  à 30 % (E10) au tableau en liège de la mairie. Un don, une pièce trouvée, un remboursement ne sont pas des revenus.
+- **Les dons** (E16) : le joueur verse des pièces à la bourse du village (10, 50, 100, 500 : `DONS`), au panneau du
+  village ou à la mairie. Un don n'est pas taxé et ne se reprend pas.
+
+### 9.3 Employé ou à son compte
+
+- **Employé** (E11) : il travaille à son poste pour le joueur, ce qu'il produit va au coffre du joueur ; **le joueur
+  le paie chaque jour travaillé** : `SALAIRE` (30) % de ce qu'il a rapporté ce jour-là (la valeur de son produit au
+  prix de l'île, moins ce qu'il a pris au coffre), arrondi au-dessus, payé la nuit. Sans de quoi payer : il n'est pas
+  payé et ne travaille pas le lendemain (pas de dette), il reprend dès que le joueur peut payer.
+- **À son compte** (E12) : tout son produit va dans sa réserve ; il le vend au joueur, aux villageois, puis exporte
+  le reste au port. C'est aussi la forme des **commerces d'artisans** (§ 9.5).
+- **L'étal** (E13, `js/engine/bourse.js`) : les villageois achètent ce qu'ils aiment et ce dont ils ont besoin
+  (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles), de leur bourse, au joueur et entre eux.
+
+### 9.4 Le port
+
+Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ; les réglages : `PORT`
+(`data/village.json`), `ILE.VILLAGE.PORT`.
+
+- **Le port se bâtit** : le bloc du port se pose sur une case de la rive ; il devient un **ponton** de 2 × 8 cases vers
+  la mer et une **halle** de 3 × 3 cases sur la terre, le comptoir au milieu. Un seul par île.
+- **Il n'ouvre qu'une fois le village fondé**, de 6 h à 21 h (`PORT.HEURES`), à 3 cases du comptoir au plus.
+- **Il achète, il ne vend rien** (E4) : on y exporte ce qu'on y a porté, sans limite (D11) ; les graines, les outils,
+  les matériaux viennent de l'île. Les villageois à leur compte y exportent leur surplus (E5).
+- **Le bac** passe tous les `PORT.BAC.PERIODE` (3) jours ; il emporte les caisses vendues et apporte les **commandes**
+  (une prime en plus du prix ; manquées, elles ne coûtent rien). Il n'apporte plus ni import ni villageois sur l'île.
+- **Développer le port** est un projet du village (§ 9.6) : un quai plus long, plus de commandes. Les contrats
+  d'export d'avant sont retirés (E6).
+
+### 9.5 Les commerces d'artisans
+
+Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (`data/village.json`).
+
+- **Cinq commerces** : la forge, la mercerie, la scierie, la boulangerie, la fromagerie. Artisanaux (D5) : un local
+  (une pièce close avec l'établi, le comptoir, l'enseigne), un artisan, peu de pièces par jour, pas d'électricité.
+- **Qui l'ouvre** (D15) : un villageois assez ami du joueur, qui en manifeste l'envie ; le joueur le décide. Le nombre
+  de commerces est plafonné par le nombre de villageois et le niveau du port (`ARTISANS.PLAFOND`).
+- L'artisan achète ses matières au joueur, fabrique (`VILLAGE.PRIX.ARTISANS` : fil, tissu, vêtements, meubles, pain,
+  fromages…), vend au joueur, aux villageois, exporte le reste ; chaque vente est taxée. L'ouverture donne une fête.
+
+### 9.6 Les projets du village
+
+Le code : `js/engine/ile/projets.js` ; les réglages : `ILE.PROJETS`.
+
+| Projet | Prérequis | Prix (bourse du village) | Effet |
+|---|---|---|---|
+| Mairie | place niveau 2 | 1 500 | le tableau en liège (le taux de la taxe), ouvre les autres projets |
+| Logement (répétable) | place | 400 | une maison de plus pour un arrivant |
+| Restaurant communautaire | mairie | 2 500 | les villageois y mangent : plus de repos faute de repas |
+| École | mairie | 3 000 | l'envie d'artisan vient deux fois plus tôt |
+| Lieu de divertissement | mairie | 2 000 | l'amitié monte moitié plus vite |
+| Développer le port | port | selon son niveau | le port monte d'un niveau |
+
+Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
+alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en
+liège) : le joueur les pose où il veut, de la forme qu'il veut. Le bâtiment est **fini** quand tous ses blocs sont
+posés et qu'une pièce close contient son **meuble clé** (tableau en liège, tableau d'ardoise, piano droit, comptoir,
+boîte aux lettres).
+
+---
+
+## 10. La progression
+
+### 10.1 Le didacticiel de l'île
+
+`js/engine/didacticiel-ile.js`, `js/ui/didacticiel-ile.js` ; les étapes : `VILLAGE.DEPART.ETAPES`. Quatorze étapes :
+ramasser, bâtir l'Atelier, la houe, labourer, semer, la cruche, arroser, récolter, poser la place, bâtir une maison,
+accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bulle d'une ligne, une flèche dorée ; une
+étape atteinte passe d'elle-même, chacune se passe, rien ne bloque.
+
+### 10.2 Les paliers de l'île et les objectifs du jour
+
+- **Sept paliers** (`js/engine/paliers.js`, `VILLAGE.PALIERS`) : un titre, des objectifs, une récompense (des plans, des
+  objets, des points de technologie, de l'XP : `NIVEAUX.CHAPITRES_XP`), sans texte à lire. 1 S'installer ; 2 La
+  première vente au port ; 3 Le premier villageois ; 4 Les bêtes ; 5 Trois villageois au travail ; 6 Le premier
+  commerce ; 7 Un village de dix. La fenêtre « L'île » montre le palier en cours.
+- **Les objectifs du jour** (`js/engine/objectifs.js`, `VILLAGE.OBJECTIFS`) : une première semaine écrite, puis des
+  objectifs tirés à la mesure du niveau, chacun sa récompense ; un jour pas fini reste.
+
+### 10.3 L'arbre des technologies
+
+`js/engine/techtree.js`, `data/techtree.json` (`ARBRE`) : **7 branches** (Énergie, Eau, Culture, Élevage, Cuisine,
+Famille, Outils), 37 nœuds, des points de technologie gagnés aux paliers et par des maîtrises (« pomper 2 000 L »…).
+On y gagne les automatisations : arrosage et récolte automatiques, semis automatique, nourrissage, tonte, cueillette du
+verger, préparation plus rapide, outils de jardin.
+
+### 10.4 Les vocations
+
+Le socle : `js/engine/vocations.js` ; les réglages : `VOCATIONS` (`data/village.json`). Une vocation n'est pas un choix
+dans un menu : c'est un **score recalculé** de ce que le joueur bâtit ; ses paliers atteints ne se perdent pas et
+débloquent des plans, des projets, des machines.
+
+- **Le village convivial** (`vocation-village.js`) : le bonheur des villageois, les paires d'amis et de proches, les
+  fêtes tenues, les projets finis, les repas partagés, le décor de la place. Paliers 20 / 50 / 90 / 140.
+  - **Les fêtes** (`fetes-village.js`) : la fête du village (fixée au calendrier, des plats fournis), la veillée de
+    pleine lune, la fête d'ouverture d'un commerce ; tous viennent sur la place, l'affinité et le bonheur montent.
+  - **Les projets de la place** (`projets-village.js`) : aménager la place, le jardin partagé, le lavoir, le kiosque,
+    la fontaine, le four commun ; le joueur apporte les matériaux, les villageois y travaillent (à côté des projets
+    payés par la bourse du village, § 9.6).
+- **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
+  l'énergie produite. Paliers 120 / 300 / 600 / 1 000 (machines plus grandes, robot second…). **Le robot**
+  (`ROBOT`) fait des tâches de la ferme sur sa batterie.
+
+### 10.5 La chronique, les noms, l'encyclopédie
+
+- **La chronique** (`js/engine/chronique.js`) : une liste datée de ce qui compte (l'arrivée, la première récolte, chaque
+  villageois, chaque palier, un commerce ouvert, un foyer, une fête…), résumée au-delà de sa borne ; le joueur épingle
+  et annote.
+- **Les noms** (`js/engine/noms.js`) : l'île, le village (au `NOMS.VILLAGE_A`-ième villageois), chaque commerce, chaque
+  maison si l'on veut ; modifiables, la chronique garde le nom du jour.
+- **L'encyclopédie** (`js/engine/encyclopedie.js`, `encyclopedie_ferme_familiale.json`) et **le naturaliste**
+  (`js/engine/naturaliste.js`) : ce qu'on a découvert.
+
+---
+
+## 11. Le jeu en ligne
+
+Le jeu en ligne est **suspendu sur l'île** (C19 ; `ILE.PARTIE.EN_LIGNE` = `false`) : caché et débranché, **son code
+est gardé** (le serveur `worker/`, `js/engine/temps-monde.js`, `roles.js`, `synchro`…). Ce qu'il était, et ce qu'il
+redeviendrait :
+
+- le monde partagé est **l'île entière** du propriétaire (D9), où les invités co-construisent et produisent ;
+- **l'horloge est commune** (D13) : le serveur fait avancer le temps tant qu'un joueur est connecté ;
+- **la caisse est commune** (D14) ; chacun porte sa charge ;
+- le propriétaire attribue les tâches et décide des commerces, il peut déléguer (D15, la grille des rôles :
+  `js/engine/roles.js`) ;
+- les traits découverts sont communs (D18).
+
+Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vérifier avec
+`npx esbuild worker/src/index.js --bundle --format=esm --outfile=/dev/null --log-level=error --loader:.html=text`.
+
+---
+
+## 12. Le code, la performance, la sauvegarde
+
+- **Le moteur** (`js/engine/`) est pur : sans la page, testé en Node (`node tests/all.mjs`, qui doit finir sur « Tout
+  est vert »). **La page** (`js/ui/`) et **la scène** Phaser (`js/carte/`, `js/farm-stage.js`) le lisent.
+- **Les données** : `data/*.json` → `node scripts/build-data.mjs` → `js/data.generated.js`.
+- **La sauvegarde** (`js/ui/storage.js`, `js/engine/ile/sauvegarde.js`) : l'île est écrite compressée (≈ 60 Ko) quand
+  elle a changé. **Les parties d'avant l'île ne se lisent plus** (C5) : gardées telles quelles sur l'appareil (⚙️ Options
+  pour les télécharger), une nouvelle partie commence ; il n'y a plus de migration.
+- **La performance** (C10, `docs/perf.md`) : 60 images par seconde visées sur le téléphone de référence. Rien de la carte
+  ne se calcule à chaque image ; des tableaux de nombres, pas des objets ; une modification ne repeint que sa région
+  (32 × 32) ; le sol peint d'avance ; deux qualités (« belle », « économie »).
+- **ESLint et Prettier** (C11) : le code neuf les passe (`npm run lint`, `npm run format`) ; un fichier qui rejoint la
+  vérification s'ajoute à `NOUVEAUX` d'`eslint.config.js` et à `.prettierignore`.
+- **Le dessin** : la vue de haut à 45° et ses règles (`CLAUDE.md`).
+- **Le joueur automatique** (`js/engine/bot.js`, `node scripts/simulate.mjs`) joue une partie sans page pour mesurer
+  le rythme.
+
+---
+
+## 13. Les règles qui ne changent pas
+
+- **Sans pénalité** : un villageois mal nourri se repose, il ne part pas ; une commande manquée ne coûte rien ; rien ne
+  se perd par absence ; pas de dette. Les pénalités qui existent dans le code sont **toutes coupées**
+  (`PENALITES`, `data/general.json` : péremption, usure, baisse du bonheur, nuit sans dormir, série remise, ration
+  perdue). Les rallumer est une décision de conception, à écrire ici.
+- **Chiffres entiers** partout (pièces, énergie, parts en %) ; un coût s'arrondit au-dessus, un stock au-dessous.
+- **Le hasard à graine** : l'île, les villageois, les traits, les liens, les commandes se tirent de la graine de la
+  partie.
+- **La vue à 45°** pour tout nouveau dessin (`CLAUDE.md`).
+- **Le français** dans le code, les commentaires et les textes ; le jeu tutoie.
+
+---
+
+## 14. Les décisions et ce qu'elles sont devenues
+
+Les commentaires du code citent ces identifiants ; leur texte d'origine est dans l'historique git (§ en tête).
+
+**La carte (C, l'ancien `ile-300.md`)** — toutes en vigueur, sauf C6 :
+
+| # | Décision |
+|---|---|
+| C1 | 300 × 300 cases de 16 px |
+| C2 | entourée par la mer (une bande intouchable) |
+| C3 | entièrement modifiable |
+| C4 | toutes les espèces végétales à l'état sauvage, avec un minimum chacune |
+| C5 | le jeu repart de zéro : les parties d'avant ne se lisent plus |
+| C6 | « le jeu en ligne peut disparaître » : **non**, il est suspendu et son code gardé (C19) |
+| C7 | marais, falaise, montagne et sommet retirés ; six biomes |
+| C8 | ni ferme ni port placés : le joueur les bâtit |
+| C9 | générée une fois, puis enregistrée |
+| C10 | 60 images par seconde visées |
+| C11 | le code neuf passe ESLint et Prettier |
+| C12 | une culture sauvage garde le dessin de la culture |
+| C13 | pas de rivière : l'eau douce, ce sont les lacs |
+| C14 | la carte est plate en jeu |
+| C15 | une culture sauvage récoltée ne repousse pas ; un fruitier cueilli garde sa taille |
+| C16 | un seul tournesol : la culture |
+| C17 | l'île devient la ferme |
+| C18 | on arrive avec une tente, rien de bâti |
+| C19 | le jeu en ligne est fermé sur l'île |
+
+**L'île à bâtir (D, l'ancien `ile.md`)** :
+
+| # | Décision | Aujourd'hui |
+|---|---|---|
+| D1 | le port remplace la calèche et les hameaux | fait ; le port est bâti par le joueur (C8) |
+| D2 | le récit est retiré | fait |
+| D3 | les villageois vivent sur la terre du joueur et travaillent pour lui | en vigueur |
+| D4 | un tableau de ce que coûte et produit chaque villageois | en vigueur |
+| D5 | des commerces artisanaux | en vigueur |
+| D6 | des traits, sans mimiques | en vigueur |
+| D7 | migration des parties en cours | **remplacée** par C5 |
+| D8 | un chemin modifiable vers le port | le chemin est fait de blocs que le joueur pose ; plus de tronçon ni de dehors |
+| D9 | en ligne, le monde partagé est l'île entière | suspendu (C19) |
+| D10 | « le grand monde reste » | **remplacée** : le grand monde est retiré, l'île le remplace |
+| D11 | la vente au port n'est pas bornée | en vigueur |
+| D12 | la part, l'outil de la tâche, les foyers, les plants sauvages | l'outil et les foyers en vigueur ; la part en nature **remplacée** par le salaire (E11) |
+| D13 | en ligne, l'horloge est commune | suspendu (C19) |
+| D14 | en ligne, la caisse est commune | suspendu (C19) |
+| D15 | le joueur attribue les tâches et décide des commerces | en vigueur |
+| D16 | la pierre de lune n'a plus d'effet magique | en vigueur ; les effets de la lune sur les cultures restent |
+| D17 | le transport vers le port est le métier de villageois | en vigueur (la charrette du village) |
+| D18 | les traits découverts sont communs | en vigueur |
+
+**L'économie (E, l'ancien `economie.md`)** — toutes en vigueur et codées (`js/engine/ile/economie.js`,
+`projets.js`) : E1 à E3 les trois bourses ; E4 le port achète et ne vend rien ; E5 l'export des villageois ; E6 plus de
+contrats d'export ; E7 à E10 la taxe ; E11 l'employé payé ; E12 à son compte ; E13 l'étal ; E14 la place payée par le
+village ; E15 et E17 les projets ; E16 les dons.
+
+---
+
+## 15. Ce qui reste à trancher ou à faire
+
+- **Le wagonnet et les tâches du port** : la voie du wagonnet et les postes de la pêche, du bois, de la pierre et de la
+  tournée cherchent encore le port d'avant ; à brancher sur le port de l'île.
+- **L'ordre des paliers** : le palier 2 demande une vente au port, qui n'ouvre qu'avec un villageois installé (le palier
+  3) ; les paliers 4 et 6 demandent un port de niveau 2 puis 3, qui passe désormais par un projet du village.
+- **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés
+  par la bourse du village (§ 9.6). Les garder distincts ou les fondre.
+- **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; ses commandes existent.
+- **Des textes d'avant** : la note du niveau 3 parle encore de « la calèche » (`NIVEAUX.ELEMENTS.marche`), les phrases
+  d'arrivée de « j'arrive par le bac » (`VILLAGE.ARRIVEE.PHRASES`).
+- **L'ancien parcours** (chapitres, ancien didacticiel, `abri-depart`) reste dans le code derrière les paliers.
+- **Les pénalités** : toutes coupées ; à décider si l'une revient.
+- **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.
+- **La troisième vocation**.
+- **Le test sans aide** (`docs/test-utilisateur.md`) n'a pas été passé.

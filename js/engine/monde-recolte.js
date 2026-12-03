@@ -17,7 +17,7 @@ import { catalogue } from './ile/catalogue.js';
 import { recolter as recolterIle } from './ile/vie.js';
 import { ficheDeLaPiece, semenceDe } from './ile/graines.js';
 
-/* ---------- couper, casser, cueillir et ramasser dans le grand monde (docs/grand-monde.md : fiche 6a) ---------- */
+/* ---------- couper, casser, cueillir et ramasser dans le grand monde (docs/jeu.md : fiche 6a) ---------- */
 
 // Les arbres, les buissons, les plantes et les rochers du monde (fiches 5b et 5c) ne sont pas dans
 // la sauvegarde : chaque région les tire de son plan, dans le Web Worker, toujours les mêmes
@@ -233,7 +233,7 @@ function preparer(state, id, geste, depuis, n = 1) {
     const def = toolDef(G.outil);
     return { refus: fail(`Il te faut ${def.ARTICLE === 'un' ? 'un' : 'une'} ${def.NOM.toLowerCase()} (à fabriquer à l'Atelier).`) };
   }
-  // (un gisement : la pioche doit avoir le niveau de son minerai, PIOCHE.MINERAIS ; docs/gisements.md)
+  // (un gisement : la pioche doit avoir le niveau de son minerai, PIOCHE.MINERAIS ; docs/jeu.md)
   if (regle.minerai && geste === 'casser') { const r = refusMinerai(state, regle.minerai); if (r) return { refus: fail(r) }; }
   const e = etatObjetMonde(state, id);
   if (estPrise(e)) return { refus: fail('Il n\'y a plus rien ici : ça repoussera.') };
@@ -368,7 +368,7 @@ export function recolterMonde(state, id, o = {}) {
 
 /* ---------- I9b : le geste d'un joueur d'une île partagée (la commande monde.recolter) ---------- */
 
-// Le contrôle d'une pièce sans le sol de sa région (docs/ile.md, I9b : le choix du contrôle) : son identifiant se lit
+// Le contrôle d'une pièce sans le sol de sa région (docs/jeu.md, I9b : le choix du contrôle) : son identifiant se lit
 // (une sorte du monde qui se prend), son pied est sur la carte, hors du rectangle de la ferme. Que la pièce soit
 // vraiment là (la région tirée de la graine) n'est pas revu : le joueur ne touche que ce que sa carte dessine, et
 // une pièce prise (ou cueillie) est refusée par le geste même (preparer : un doublon, un second joueur sur le même

@@ -9,7 +9,7 @@ notés aux étapes 5 à 8 sont corrigés ou contournés.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 8 faites ; lire en particulier tous les « Reste »
+- Lire d'abord `docs/jeu.md` (étapes 1 à 8 faites ; lire en particulier tous les « Reste »
   et les mesures de chaque étape), `docs/fiches/README.md`, puis :
   - la sauvegarde : `js/engine/base.js` (`STATE_VERSION`), `js/engine/state.js` (`MIGRATIONS` de
     la première version à aujourd'hui ; `decalerPartie`, `avantLeMonde`), `js/ui/storage.js`,
@@ -51,7 +51,7 @@ notés aux étapes 5 à 8 sont corrigés ou contournés.
      l'être. Chaque gain est mesuré (avant/après), chaque réglage expliqué ;
    - la mémoire : mesurer le tas JavaScript et le nombre de textures après un long voyage ; pas de
      fuite (aller-retour lointain répété : la mémoire revient au même niveau).
-3. **Les défauts connus** (notés dans `docs/grand-monde.md`) : le grand saut d'un coup qui peut
+3. **Les défauts connus** (notés dans `docs/jeu.md`) : le grand saut d'un coup qui peut
    planter le rendu (`setupTextures`) ; l'image tournée mal tracée sous SwiftShader (l'arbre qui
    tombe, l'aigle) — trouver un contournement sans rotation de texture si possible (images
    pré-tournées, ou autre), sinon le noter ; toute erreur de console vue pendant les essais.
@@ -70,7 +70,7 @@ notés aux étapes 5 à 8 sont corrigés ou contournés.
 - Sur le profil mobile, chaque endroit dur est mesuré avant/après, avec un gain net là où c'était
   le plus lent ; sur ordinateur, le rendu et la fluidité sont au moins ceux d'avant.
 - Pas de fuite de mémoire sur les allers-retours ; plus d'erreur de console connue.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 9a fait, avec
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md` : 9a fait, avec
   le tableau des mesures ; `docs/fiches/README.md` : 9a fait).
 
 ## Vérifications

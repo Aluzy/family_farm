@@ -3,11 +3,11 @@
 Périmètre : la zone entre le bandeau « Moon Bloom Village » (titre + indicateurs) et le menu
 du bas, sur l'onglet **Ferme**. Tout le reste du jeu (onglets, fenêtres, moteur) reste en DOM.
 La seule autre carte, la grotte de la mine (`js/grotte.js`), s'affichait au même endroit ; elle n'est
-plus (docs/gisements.md, lot 4). Le kit commun (§ 1 bis) et le jeu Phaser (§ 1 quater) restent. La ville, la transition,
-la montagne, la plage et l'infra-monde ont été retirées (étape 1 de docs/grand-monde.md) ; elles
+plus (docs/jeu.md). Le kit commun (§ 1 bis) et le jeu Phaser (§ 1 quater) restent. La ville, la transition,
+la montagne, la plage et l'infra-monde ont été retirées (étape 1 de docs/jeu.md) ; elles
 restent sur la branche `archive/jeu-avant-grand-monde`.
 
-> **La ferme du grand-père n'existe plus** (docs/carte-generee.md, « Les anciennes parties ») :
+> **La ferme du grand-père n'existe plus** (docs/jeu.md, « Les anciennes parties ») :
 > la carte de la ferme est toujours la ferme générée. Les passages de ce document sur la carte
 > dessinée (bâtiments, ruines, panneaux du toit, intérieurs de la maison et de la Serre, repas
 > à table) décrivent l'histoire du jeu : leur code et leurs images ont été retirés.
@@ -116,8 +116,8 @@ affichée). Les autres méthodes sont dans `js/carte/ferme/`, chaque fichier les
 | `semis.js` | semer avec la file des gestes : une graine irisée posée sur chaque terre choisie (un appui ou un tracé), le personnage va la semer et le jeu sème au geste (`bridge.semer`, js/ui/elevage.js `semerFromStage`) ; `FarmStage.semer`, `FarmStage.semisEnAttente` |
 | `amis.js` | l'amitié (js/engine/amitie.js) vue sur la carte : la couleur d'une émotion sur les habitants — une réaction colore toute leur peau, avec un emoji (`planchePeau` : la planche refaite, ses teintes de peau d'après `assets/personnages/peau.json`, que fait `scripts/personnage/peau_emotions.py`), hors de ces réactions, aucune teinte durable ; les réactions aux coups de hache et de pioche (`habitantsVoient`), au cheval ; les présents des amis devant la porte (`modèle.presents`, `bridge.presents`) ; `FarmStage.emotion` |
 | `invites.js` | les invités d'un repas (js/engine/invitations.js, `modèle.invites`) : la table (`placesTable` : une table de jardin et ses chaises ou ses bancs, la terrasse, sinon la table de la maison), chacun vient à pied du côté de son hameau, s'assoit (les cases `assis_<vue>`), bavarde ; la famille s'attable aux places qui restent (`family.attabler`, js/famille-ferme.js) ; le personnage qui vient à table ouvre « Servir le repas » (`bridge.invites('table', { terrasse })`) ; servis, ils mangent, remercient et repartent ; un appui sur l'un d'eux : un mot |
-| `passages.js` | le retour du personnage à sa place (`makeRetour`, `stepRetour`) et sa position (`stepPosition`) ; l'entrée de la mine et le retour des grottes ne sont plus (docs/gisements.md, lot 4) |
-| `lieux-monde.js` | les lieux du grand monde (fiche 6b) : les coins de pêche (`coinPeche`, leurs remous), les secrets (les entrées des grottes de la montagne ne sont plus : docs/gisements.md, lot 4) |
+| `passages.js` | le retour du personnage à sa place (`makeRetour`, `stepRetour`) et sa position (`stepPosition`) ; l'entrée de la mine et le retour des grottes ne sont plus (docs/jeu.md) |
+| `lieux-monde.js` | les lieux du grand monde (fiche 6b) : les coins de pêche (`coinPeche`, leurs remous), les secrets (les entrées des grottes de la montagne ne sont plus : docs/jeu.md) |
 | `hameaux.js` | les hameaux bâtis du grand monde (fiche 7a) : leurs toits (`CarteKit.toit` : tuiles, ardoise, chaume, roseaux), qui s'effacent quand le personnage entre, leurs cheminées et leur fumée, les fenêtres éclairées la nuit (`stepFenetresHameaux`, dans le voile avec les lanternes), l'arrivée (pont `hameau`), le panneau (pont `hameauPanneau`), les outils qui n'ont rien à y faire (`hameauOutil`, en premier dans `hitAt` ; pont `hameauRefus`) ; leurs murs, meubles, clôtures et objets sont une planche de `vegetation.js` |
 | `habitants.js` | les habitants des hameaux (fiche 7b) : faits avec les toits de leur hameau (la planche de leur personnage chargée à la demande), ils suivent l'horaire (`modèle.habitants`) : au lit la nuit (sous la couverture des lits des maisons), au travail le jour avec le geste de leur métier (le bûcheron abat aussi des arbres du monde : `mondeAbat`), les enfants sur la place, à la maison aux repas ; leurs trajets (`fermier.path`, bornés par image), le personnage qu'ils contournent ; un geste fini (pont `habitantAgit`, la bulle « +x »), un appui (`habitantAt`, en premier dans `hitAt` ; pont `habitantParle`, la bulle de parole) ; les moutons de l'enclos du berger |
 | `faune-monde.js` | les bêtes du grand monde (fiche 6b) : leurs images près de la vue, ce qu'elles font (repos, petits trajets, fuite à la façon de chacune, l'aigle qui tourne et son ombre, le dauphin qui saute), la nuit, « animations réduites », un appui (pont `faune`) et la première vue d'une espèce (pont `fauneVue`) |
@@ -127,7 +127,7 @@ affichée). Les autres méthodes sont dans `js/carte/ferme/`, chaque fichier les
 | `abeilles.js` | les abeilles des ruches : elles sortent par le trou de vol, butinent les fleurs à portée (`modèle.fleurs`, l'herbe haute fleurie), rentrent ; le jour seulement |
 | `modele.js` | `sync(modèle)` et ce qu'il crée (bâtiments, parcelles, Verger, puits, citerne) |
 
-**La grotte** (retirée, docs/gisements.md, lot 4) : `js/grotte.js` était une scène Phaser à elle seule
+**La grotte** (retirée, docs/jeu.md) : `js/grotte.js` était une scène Phaser à elle seule
 (`GrotteScene`), la mine de la ferme et les grottes de la montagne, ouverte dans `#map-stage` par
 `js/ui/excursion.js` (`jeu.html?carte=grotte&…`). Le minerai se prend maintenant sur les gisements, en
 surface ; une ancienne adresse de la mine gardée par le navigateur ramène à la ferme
@@ -615,7 +615,7 @@ est la poignée de débogage posée par `js/main.js`).
 
 - **Animaux au Marché** : l'onglet Animaux revient dans le Marché (`COMPTOIR_TABS`) ; l'Étable n'a plus de lignes d'achat mais un raccourci vers cet onglet. Les arbres restent au Verger.
 - **Achats par quantité** : chaque ligne d'achat (produits, graines, animaux) a « − », « + » et « Max ». Le total affiché est le vrai prix : `buyQuote(state, item, qty)` suit la hausse du prix unité par unité ; `buyAnimals()` et `animalBuyMax()` pour les animaux (prix fixe, limité par les places).
-- **Repas de 19 h** (retiré depuis : la famille mange à la boîte à nourriture quand elle a faim, voir docs/carte-generee.md) : `mealDue(state)` puis `takeMeal(state)` ; le compte du repas attend dans `state.repas` jusqu'à la nuit, qui le recopie dans son compte rendu (`feedFamily`). Si la famille dort avant 19 h, le repas est pris au coucher, comme avant. L'annonce est dans `playMealScene()` : c'est là que se branchera la cinématique.
+- **Repas de 19 h** (retiré depuis : la famille mange à la boîte à nourriture quand elle a faim, voir docs/jeu.md) : `mealDue(state)` puis `takeMeal(state)` ; le compte du repas attend dans `state.repas` jusqu'à la nuit, qui le recopie dans son compte rendu (`feedFamily`). Si la famille dort avant 19 h, le repas est pris au coucher, comme avant. L'annonce est dans `playMealScene()` : c'est là que se branchera la cinématique.
 - **Nuit automatique** (à minuit en 1.1.1, à 22 h depuis la 1.1.3) : `bedtimeDue(state)` ; c'est l'interface qui lance `sleep()` (`watchDay()`, appelée à chaque image, comme `watchRoutine()`). Elle attend qu'une fenêtre de `#modal-root` soit refermée et ne se lance pas tant que l'aide de la première partie est affichée.
 - **Horloge arrêtée** : pendant le départ, l'histoire ou une bulle d'aide (`tick(state, dt, true)`) — il n'y a plus de résumé au réveil ; pendant une absence, `simulateOffline()` n'avance l'horloge que jusqu'à l'éveil minimal (midi), donc ni repas ni nuit ne se déclenchent jeu fermé.
 - **Notifications** : une « cible » (`cibleAlerte(type, id)`) dit où mène chaque alerte : fenêtre de la carte, écran de détail ou onglet du bas, avec l'`id` de la ligne concernée (`animal-…`, `plot-…`, `dev-…`, `moulin-moudre`…). La liste des Notifications et les notifications qui s'affichent en bas de l'écran sont des boutons (`data-action="aller"`, `allerA()`).

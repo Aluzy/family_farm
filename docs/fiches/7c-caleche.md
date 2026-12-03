@@ -10,7 +10,7 @@ animaux, meubles, aliments) se fabrique désormais à l'Atelier.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 6, 7a et 7b faites ; la décision « Le Marché
+- Lire d'abord `docs/jeu.md` (étapes 1 à 6, 7a et 7b faites ; la décision « Le Marché
   devient une calèche »), `docs/fiches/README.md`, puis :
   - le Marché d'aujourd'hui : `js/engine/market.js` (prix, cours, `buyItem`, `sellItem`,
     `sellableCount`), `js/ui/marche.js`, `js/ui/commerce.js`, `js/engine/commerce.js`,
@@ -88,7 +88,7 @@ animaux, meubles, aliments) se fabrique désormais à l'Atelier.
   une houe et un animal se fabriquent à l'Atelier ; une nouvelle partie se joue jusqu'au bout du
   didacticiel.
 - La fluidité ne baisse pas de façon notable ; la ferme et ses récoltes se vendent au même prix.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 7c et l'étape 7
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md` : 7c et l'étape 7
   faits ; `docs/fiches/README.md` : 7c fait ; aide, encyclopédie, campagne).
 
 ## Vérifications

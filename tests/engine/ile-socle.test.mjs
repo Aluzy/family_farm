@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : le socle de l'île de 300 × 300 (js/engine/ile.js, sections 1 à 3 ; docs/ile-300.md,
+   Tests du moteur : le socle de l'île de 300 × 300 (js/engine/ile.js, sections 1 à 3 ; docs/jeu.md,
    étape 2). Les constantes (la taille, les six biomes, les sols) ; le hasard (le même tirage pour la même
    graine, un tirage par étape, le bruit continu et borné, assez rapide pour les 90 000 cases) ; le catalogue
    des espèces (chaque culture, fleur, fruitier et plante sauvage du jeu a sa fiche et sa place, le même
@@ -196,7 +196,7 @@ test('le catalogue : le même, des mêmes données ; les données ne sont pas mo
   assert.equal(JSON.stringify(DATA.ILE), avant);
 });
 
-test('le catalogue : les places voulues (C7, C12 ; docs/ile-300.md, « Les biomes et les espèces »)', () => {
+test('le catalogue : les places voulues (C7, C12 ; docs/jeu.md, « Les biomes et les espèces »)', () => {
   const cat = catalogue();
   const biomesDe = (id) => new Set(cat.parId.get(id).ou.map((p) => p.biome));
   const conditionsDe = (id) => new Set(cat.parId.get(id).ou.map((p) => p.condition));

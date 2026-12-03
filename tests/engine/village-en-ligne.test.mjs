@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les villageois en ligne (fiche I9d ; docs/ile.md, « Les villageois en ligne »). Dans la partie
+   Tests du moteur : les villageois en ligne (fiche I9d ; docs/jeu.md, « Les villageois en ligne »). Dans la partie
    d'un monde de l'île (l'horloge commune, I9a2 : js/engine/temps-monde.js) :
    - la journée du village se joue dans les pas, par les mêmes fonctions qu'en solo : chacun travaille à son heure, le
      bois arrive au coffre commun dans la matinée ; deux joueurs qui jouent les mêmes pas ont la même partie ;

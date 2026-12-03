@@ -1,4 +1,4 @@
-/* carte/ferme/meteo.js — la scène de la ferme : le temps qu'il fait (G-1, docs/phase-4.md).
+/* carte/ferme/meteo.js — la scène de la ferme : le temps qu'il fait (G-1, docs/jeu.md).
  *
  * Le modèle (js/ui/stage.js, stageModel) dit le temps du moment, tiré par le moteur (js/engine/meteo.js) :
  * { pluie: vrai pendant une averse, brume: 0 à 1 (la brume du matin, qui se lève) }. Ici, il se dessine :

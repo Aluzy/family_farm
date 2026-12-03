@@ -10,7 +10,7 @@ téléphone, avec un village complet toujours à l'écran, et corriger ce qui ne
 - Les lots 3, 5, 6 et 8 ont mis sur la ferme ce qui était loin : jusqu'à une quinzaine de
   villageois, des commerces, des fêtes ; le lot 2, des chemins sur toute l'île.
 - Les mesures et leurs méthodes : `docs/perf.md`, `docs/chantier-allegement.md`,
-  `docs/taches-fluidite.json`, `js/ui/mesures.js`, `scripts/mesure-touches.mjs`,
+  `docs/taches-fluidite.json (supprimé : l'historique git)`, `js/ui/mesures.js`, `scripts/mesure-touches.mjs`,
   `tests/engine/perf-ferme.test.mjs`, `cadence.test.mjs`, `ordonnanceur.test.mjs`.
 - Le socle : l'ordonnanceur de la scène (fiche 33), les layers (fiche 26), le sol peint dans un
   Worker (fiche 29), les objets et le sol au GPU (fiches 34 et 35).
@@ -115,7 +115,7 @@ Celles du README du chantier. Joindre le tableau des mesures et les parcours fil
 
 ## Fait (I9g)
 
-Le détail : `docs/ile.md` (« Les performances ») ; les tableaux avant/après : `docs/perf.md` (« L'île à bâtir : un village
+Le détail : `docs/jeu.md` (« Les performances ») ; les tableaux avant/après : `docs/perf.md` (« L'île à bâtir : un village
 de quinze »).
 
 - **Le protocole, dans le dépôt** : `scripts/cout-performances.mjs` (le moteur et le serveur ; les trois parties de

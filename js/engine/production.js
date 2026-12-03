@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Ce que la ferme productive garde de ses jours (le chantier « l'île à bâtir », docs/ile.md, fiche I8b ; les
+   Ce que la ferme productive garde de ses jours (le chantier « l'île à bâtir », docs/jeu.md ; les
    réglages : data/village.json PRODUCTION, VOCATIONS.production).
 
    state.production (né au premier besoin ; productionDe) = {

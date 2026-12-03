@@ -1,5 +1,5 @@
 /* ==========================================================================
-   L'île de 300 × 300 (docs/ile-300.md) : la carte entière, générée une fois en début de partie puis
+   L'île de 300 × 300 (docs/jeu.md) : la carte entière, générée une fois en début de partie puis
    enregistrée ; le joueur la modifie partout. Moteur pur : ni la page, ni le stockage, ni l'horloge ;
    le hasard vient d'une graine. Les réglages sont dans data/ile.json (DATA.ILE).
 
@@ -18,7 +18,7 @@
      controle.js   les règles qu'une île ne respecte pas (verifierIle).
    Ici : l'ordre des étapes (ETAPES), genererChantier et creerIle. Viendra la scène (l'étape 7 du chantier).
 
-   Les performances (60 images par seconde, docs/ile-300.md) : rien ici ne tourne à chaque image ; les
+   Les performances (60 images par seconde, docs/jeu.md) : rien ici ne tourne à chaque image ; les
    fonctions appelées dans les boucles sur les cases (bruit2D, fbm, les tables du catalogue) n'allouent rien.
    ========================================================================== */
 
@@ -80,7 +80,7 @@ export { verifierIle } from './ile/controle.js';
  * @property {Uint8Array} etat          le stade de pousse de ce pied (0 : le premier ; stades - 1 : mûr)
  */
 
-/** Les étapes de la génération, dans l'ordre (docs/ile-300.md, « Le code »). */
+/** Les étapes de la génération, dans l'ordre (docs/jeu.md, « Le code »). */
 export const ETAPES = Object.freeze([
   'forme',
   'relief',
@@ -122,7 +122,7 @@ export function genererChantier(graine, jusqua = ETAPES[ETAPES.length - 1]) {
 }
 
 /**
- * L'île d'une graine, prête à jouer : générée jusqu'au bout, puis faite île (docs/ile-300.md, étape 6). Une fois en
+ * L'île d'une graine, prête à jouer : générée jusqu'au bout, puis faite île (docs/jeu.md). Une fois en
  * début de partie ; ensuite, l'île se sauve et se relit (versSauvegarde, depuisSauvegarde).
  * @param {string | number} graine
  * @returns {import('./ile/vie.js').Ile}

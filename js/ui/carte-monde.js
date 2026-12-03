@@ -121,7 +121,7 @@ function faireBase(img) {
   base = { graine: cleDuMonde(T), cv };
 }
 
-// Ce que le joueur a fait de l'île (docs/ile-300.md) : ses terres labourées, ce qu'il a bâti, par-dessus l'image de l'île.
+// Ce que le joueur a fait de l'île (docs/jeu.md) : ses terres labourées, ce qu'il a bâti, par-dessus l'image de l'île.
 const cleDuMonde = () => 'ile:' + state.carte.graine;
 function peintFerme(T, px) {
   const met = (i, c) => { const o = i * 4; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255; };

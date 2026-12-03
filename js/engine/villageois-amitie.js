@@ -326,7 +326,7 @@ export function offrirVillageois(state, id, item) {
 
 /* ---------- I9d : les commandes (js/engine/commandes.js) ----------
 
-   En ligne, sur une île (le monde partagé : docs/monde-partage.md § 13), parler, offrir et l'accueil d'un nouveau venu
+   En ligne, sur une île (le monde partagé : docs/jeu.md § 11), parler, offrir et l'accueil d'un nouveau venu
    sont des commandes : le monde les joue (avec l'amitié de leur acteur : temps-monde.js avecActeur) et chacun les
    rejoue ; la page la joue d'abord chez elle (la bulle tout de suite). En solo, la page appelle les mêmes fonctions. */
 

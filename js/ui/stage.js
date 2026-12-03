@@ -92,7 +92,7 @@ import { casesPortIle, portIle } from '../engine/ile/port-ile.js';
 import { abriDeLIle } from './abri-ile.js';
 import { marchable as marchableIle } from '../engine/ile/vie.js';
 
-// L'île de 300 × 300 (docs/ile-300.md) : où le personnage apparaît (le point d'apparition, ses pieds en px de la
+// L'île de 300 × 300 (docs/jeu.md) : où le personnage apparaît (le point d'apparition, ses pieds en px de la
 // carte), et si une case est de la terre où l'on marche ; null sur une partie d'avant.
 function ileDepart() {
   if (!estPartieIle(state)) return null;
@@ -993,7 +993,7 @@ function boussoleModele() {
   return farmTerrain(state).ILE ? boussoleIle() : null;
 }
 
-// Sur l'île de 300 × 300 (docs/ile-300.md) : la boussole montre l'abri (js/ui/abri-ile.js : là où l'on dort) dès
+// Sur l'île de 300 × 300 (docs/jeu.md) : la boussole montre l'abri (js/ui/abri-ile.js : là où l'on dort) dès
 // qu'on en est à plus de 6 cases (BO.pres, js/carte/ferme/boussole.js). Ni lieu à choisir, ni ferme : toute l'île
 // compte comme « la ferme ».
 function boussoleIle() {
@@ -1037,7 +1037,7 @@ function stageParcelle(id) {
   return `${def.icone} ${def.nom} · arrosée · ${quand}`;
 }
 
-// Le sol de l'île pour la carte (docs/ile-300.md : d'après l'île vivante de la partie), ou null sans île.
+// Le sol de l'île pour la carte (docs/jeu.md : d'après l'île vivante de la partie), ou null sans île.
 function mondeDeLaCarte() {
   if (!estPartieIle(state)) return null;
   const sol = solDeLIle(ileDeLaPartie(state), state.carte.graine, MONDE.REGION);

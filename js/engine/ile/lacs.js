@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Les lacs (docs/ile-300.md, étape 4) : les creux naturels du relief (Priority-Flood), puis les lacs dessinés.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Les lacs (docs/jeu.md) : les creux naturels du relief (Priority-Flood), puis les lacs dessinés.
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
    ========================================================================== */
 
 import { distanceAux, FileDesPlusBasses, groupesDe, limiterLaPente, relieesA, voisinesDe } from './grille.js';

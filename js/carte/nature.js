@@ -93,7 +93,7 @@
   // peut pas aller est poussé vers le plus proche où l'on peut (`cherche` px au plus). En
   // tombant, le morceau rebondit (`saut` px, `sautMs` ms). Les images : assets/ramassables.png
   // (`images` : la case de chaque objet).
-  // Les graines de l'île (docs/ile-300.md) : au sol et plantées, puis leurs pousses (assets/graines_ile.png,
+  // Les graines de l'île (docs/jeu.md) : au sol et plantées, puis leurs pousses (assets/graines_ile.png,
   // scripts/carte/graines_ile.py : 16 × 16 par image, dans cet ordre).
   const GRAINES_ILE = { key: 'graines_ile', file: 'graines_ile.png', frame: { frameWidth: 16, frameHeight: 16 },
     frames: { graine_ile_bouleau: 0, graine_ile_saule: 1, graine_ile_arbre_pre: 2, graine_ile_chataignier: 3, graine_ile_fleurs: 4, graine_coquelicot: 5, graine_pavot: 6, graine_myosotis: 7, graine_lavande: 8, graine_lupin: 9, graine_ile_fleur_rouge: 10, graine_ile_fleur_mauve: 11, graine_ile_pommier_sauvage: 12, graine_ile_poirier_sauvage: 13, graine_ile_cerisier_sauvage: 14, graine_ile_abricotier_sauvage: 15, graine_ile_pecher_sauvage: 16, graine_buisson: 17, graine_herbe: 18, spores_champignon: 19, pousse_plante: 20, pomme_de_pin: 21, gland: 22, pousse_pin: 23, pousse_arbre: 24 } };
@@ -104,7 +104,7 @@
       huile: 10, jus_fruits: 11, fromage_frais: 12, fromage_alpage: 13, compote: 14, confiture_fraises: 15, biere_artisanale: 16, bocal_legumes: 17,
       // (la tomme d'alpage, le moût de houblon : ceux du fromage frais, de la bière ; ils s'affinent au tonnelet)
       tomme_alpage: 12, mout_houblon: 16,
-      // (les éclats de minerai d'un gisement brisé à la pioche, docs/gisements.md)
+      // (les éclats de minerai d'un gisement brisé à la pioche, docs/jeu.md)
       minerai_fer: 18, minerai_cuivre: 19, minerai_or: 20, minerai_platine: 21,
       // (les éclats des cristaux de la montagne)
       quartz: 22, amethyste: 23 },

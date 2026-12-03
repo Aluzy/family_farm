@@ -1,5 +1,5 @@
 /* ==========================================================================
-   L'île à bâtir (docs/ile.md) : ce qu'une partie neuve reçoit de l'île (le dehors, le port) et les textes
+   L'île à bâtir (docs/jeu.md) : ce qu'une partie neuve reçoit de l'île (le dehors, le port) et les textes
    qui ne disent plus le jeu d'avant (VILLAGE.SANS_RECIT). Le réglage de bascule (VILLAGE.ACTIF, I0a) et la
    partie d'essai (jeu.html?village=1) sont retirés depuis la bascule (fiche I9h) : toute partie est une île.
    ========================================================================== */

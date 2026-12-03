@@ -46,4 +46,4 @@ export const ROCHERS = new Set([466, 467, 541, 542, 616, 617, 691, 692, 764, 765
 for (let k = 0; k < 16; k++) ROCHERS.add(R(k));
 
 // (Le bloc « mine », le tas de terre de l'entrée de la mine, reste dans la planche, mais la ferme ne le pose plus :
-// la mine n'est plus, docs/gisements.md.)
+// la mine n'est plus, docs/jeu.md.)

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les gestes sur l'île (docs/ile-300.md, étape C). Chaque sorte de récolte passe par les gestes de
+   Tests du moteur : les gestes sur l'île (docs/jeu.md). Chaque sorte de récolte passe par les gestes de
    la carte (js/engine/monde-recolte.js recolterMonde) et change l'île même : la hache sur un arbre, la pioche sur une
    roche, la main sur une culture sauvage (elle ne repousse pas, C15), la faux sur le tournesol sauvage (sa fleur,
    C16), un fruitier cueilli (il revient au stade « arbre », C15) ; la faux sur une parcelle de tournesol du potager.

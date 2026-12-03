@@ -1,6 +1,6 @@
 {
   "//DEPART": [
-    "Version 1.12 (v2, lot 8) : départ d'une nouvelle partie (docs/conception-v2.md,",
+    "Version 1.12 (v2, lot 8) : départ d'une nouvelle partie (docs/jeu.md,",
     "sections 2 et 3). La famille arrive à la ferme du grand-père : la maison est à",
     "réparer (MAISON pièces), puis on achète le panneau, la batterie (facultative) et",
     "la pompe (ACHATS) ; panneau ET pompe achetés ouvrent la Zone de culture, le",
@@ -134,7 +134,7 @@
       "membres (adultes ou enfants), dont au moins ADULTES_MIN adulte ; la partie",
       "commence avec les quatre membres de MEMBRES. Chacun (sauf le personnage principal)",
       "a sa jauge de faim (FAIM). AJ servira au besoin journalier des habitants du",
-      "grand monde (docs/grand-monde.md, étape 7)."
+      "grand monde (docs/jeu.md)."
     ],
     "COMPOSITION": { "MEMBRES_MIN": 1, "MEMBRES_MAX": 6, "ADULTES_MIN": 1 },
     "//COMPAGNIE": [
@@ -223,7 +223,7 @@
     "BATTERIE": { "TACHES": 35, "WH_TACHE": 60, "CHARGE_WH_S": 25, "REPRISE": 100, "PALIER_PCT": 5, "PALIER_PRIX": 1500, "PALIERS_MAX": 20 }
   },
   "//PERSONNAGE": [
-    "Version 1.8 (v2, lot 4) : l'énergie du personnage (docs/conception-v2.md, section 5).",
+    "Version 1.8 (v2, lot 4) : l'énergie du personnage (docs/jeu.md, section 5).",
     "Une jauge de 0 à MAX, stockée en millièmes (state.energie). Chaque action au clic",
     "coûte COUTS[action] × (100 − bonheur moyen × BONHEUR_REDUCTION ÷ 100) % × les économies de",
     "l'Arbre des technologies et de l'équipement, jamais moins de PLANCHER % de COUTS[action], arrondi au",
@@ -323,7 +323,7 @@
   ],
   "DIDACTICIEL": { "GRAINES": { "graine_carotte": 6 }, "LABOURS": 3, "SAC": { "objet": "sac_petit", "provisions": { "baies": 4 } }, "ABRI": { "LARGEUR": 6, "PROFONDEUR": 3, "PORTE": 3, "MATIERE": "mur_bois", "SOL": "plancher" } },
   "//OBJECTIFS": [
-    "Les objectifs du jour (la refonte du didacticiel, lot 2 : js/engine/objectifs.js, docs/didacticiel.md) : une nouvelle",
+    "Les objectifs du jour (la refonte du didacticiel, lot 2 : js/engine/objectifs.js, docs/jeu.md) : une nouvelle",
     "partie commence avec la première semaine (SEMAINE, un jour par entrée). Chaque jour a ses objectifs, chacun ses tâches :",
     "« etat » (quoi : ce qui doit être vrai, une fois atteint il le reste) ou « compte » (quoi : ce qui est compté depuis le",
     "début du jour, objectifs-compte.js ; n : combien). guide : la bulle de « Montre-moi » (js/ui/objectifs.js). Le jour fini,",
@@ -401,7 +401,7 @@
     }
   },
   "//BONHEUR": [
-    "Bonheur de la famille (js/engine/bonheur.js ; docs/conception.md §6.12).",
+    "Bonheur de la famille (js/engine/bonheur.js ; docs/jeu.md).",
     "BONHEUR : une jauge par membre, de 0 à MAX ; un nouveau membre arrive à DEPART.",
     "  Version 1.11 (v2, lot 7) : chaque nuit la fait varier pour tous de DECLIN, plus le bonheur des",
     "  plats différents mangés dans la journée (au plus PLATS_MAX, les meilleurs) ; les aliments crus",
