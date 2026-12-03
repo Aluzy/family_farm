@@ -258,6 +258,8 @@ test('les affinités : des traits qui s\'accordent font monter l\'affinité plus
   assertEqual([gainAccords(a, b), gainAccords(c, d)], [2 * TR.ACCORD.GAIN, 0]);
   assertEqual(gainAccords(a, { traits: ['matinal', 'travailleur', 'taquin'] }), TR.ACCORD.MAX * TR.ACCORD.GAIN, 'ACCORD.MAX au plus');
   for (const [x, y] of [[a, b], [c, d]]) poserAffinite(s, x.id, y.id, 20);
+  // (les maisons, posées d'après l'île, peuvent rendre une paire voisine : sans elles, seuls les traits comptent)
+  for (const v of [a, b, c, d]) v.maison = null;
   liensNuit(s);
   const da = affiniteGardee(s, a.id, b.id) - 20, dc = affiniteGardee(s, c.id, d.id) - 20;
   assertEqual(da - dc, 2 * TR.ACCORD.GAIN, `les accords en plus (${da} contre ${dc})`);

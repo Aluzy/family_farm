@@ -1,3 +1,4 @@
+import { cleNiveau, refusNiveau } from './ile/niveaux-outils.js';
 import { DATA } from './catalog.js';
 import { debloque, quiDebloque } from './vocations.js';
 import { mulberry32 } from './base.js';
@@ -222,15 +223,7 @@ export function buildAtelier(state) {
 function aDejaOutil(state, outil) {
   return outil === 'houe' ? hasHoe(state) : !!(state.outils && state.outils[outil]);
 }
-// Une amélioration de la pioche (le lot 5 : niveau) : pourquoi on ne la fabrique pas, ou null. Il faut la pioche du
-// niveau d'avant (pas une plus haute : on ne redescend pas).
-function refusNiveau(state, r) {
-  const n = state.outils && state.outils.pioche ? Math.max(1, Number(state.outils.niveauPioche) || 1) : 0;
-  const N = DATA.PIOCHE.NIVEAUX;
-  if (n >= r.niveau) return `Tu as déjà la pioche en ${N[n - 1].nom}.`;
-  if (n < r.niveau - 1) return n ? `Il te faut d'abord la pioche en ${N[r.niveau - 2].nom}.` : 'Il te faut d\'abord une pioche (en pierre).';
-  return null;
-}
+// Une amélioration d'outil (la pioche, la canne : niveau) : js/engine/ile/niveaux-outils.js refusNiveau.
 
 // Peut-on fabriquer la recette `id` ? { ok, raison, manque }
 // Une recette « debloque » (le bloc de silo) : à partir du niveau de cet élément (NIVEAUX).
@@ -298,7 +291,7 @@ export function craft(state, id) {
   else if (r.outil) {
     if (!state.outils || typeof state.outils !== 'object') state.outils = { hache: false, pioche: false, canne: false, choisi: 'houe' };
     state.outils[r.outil] = true;
-    if (r.niveau) state.outils.niveauPioche = r.niveau;
+    if (r.niveau) state.outils[cleNiveau(r.outil)] = r.niveau;
   }
   if (r.animal) accueillirAnimal(state, r.animal);
   if (r.cheval) accueillirCheval(state);

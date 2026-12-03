@@ -202,7 +202,7 @@
       "CHANCE": 50,
       "NUITS": [2, 3],
       "SANS_POUSSE": { "champignon": 1 },
-      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre"],
+      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage"],
       "ARBRES": {
         "feuillu": "gland", "arbre_clair": "gland", "sapin": "pomme_de_pin", "pin_tordu": "pomme_de_pin", "sapin_nain": "pomme_de_pin",
         "pin_clair": "pomme_de_pin"
@@ -333,10 +333,7 @@
         "fleur": ["fleurs", "fleur_rouge", "fleur_mauve"],
         "fruitier": ["chataignier"]
       },
-      "CULTURES_DEJA_SAUVAGES": {
-        "ail_ours": "ail_ours_sauvage",
-        "salicorne": "salicorne_sauvage"
-      },
+      "CULTURES_DEJA_SAUVAGES": {},
       "EXCLUES": ["tournesol_sauvage"],
       "CONDITIONS": {
         "berge": { "rayon": 2 },

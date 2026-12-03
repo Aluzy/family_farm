@@ -329,8 +329,8 @@
       "coquillages": { "geste": "ramasser", "fin": { "coquille": [1, 1] }, "chance": { "bulot": 30 }, "retour": [2, 4] },
       "etoile_mer": { "geste": "ramasser", "fin": { "etoile_mer": [1, 1] }, "retour": [3, 5] },
       "algues": { "geste": "ramasser", "fin": { "algues": [1, 2] }, "retour": [2, 4] },
-      "ail_ours_sauvage": { "geste": "ramasser", "fin": { "plant_ail_ours": [1, 2] }, "retour": [8, 12] },
-      "salicorne_sauvage": { "geste": "ramasser", "fin": { "plant_salicorne": [1, 2] }, "retour": [8, 12] }
+      "ail_ours_sauvage": { "geste": "ramasser", "fin": { "ail_ours": [2, 3] }, "retour": [4, 6] },
+      "salicorne_sauvage": { "geste": "ramasser", "fin": { "salicorne": [2, 3] }, "retour": [4, 6] }
     }
   },
   "//HABITANTS": [

@@ -235,35 +235,6 @@
       "graines": { "item": "plant_vigne", "mode": "plant" },
       "vivace": { "stade": 4 },
       "sprite": { "r": 17, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
-    },
-    "//ail_ours": [
-      "Les plants sauvages de l'île (le chantier « l'île à bâtir », fiche I7e : data/village.json VILLAGE.SAUVAGES). sauvage :",
-      "le biome où on le trouve. Le plant se ramasse dans le grand monde de l'île (data/monde.json RECOLTE.SORTES, sa sorte",
-      "« <culture>_sauvage »), ne s'achète pas (rachetable : false) ; repiqué dans la zone de culture, il pousse comme une",
-      "autre culture et rend des plants. Sa première récolte l'inscrit au catalogue d'import du port (js/engine/bac.js",
-      "inscrireSauvage). Le jeu d'avant ne les pose nulle part : ils n'y paraissent pas."
-    ],
-    "ail_ours": {
-      "nom": "Ail des ours",
-      "icone": "🌿",
-      "lieux": ["potager"],
-      "sauvage": "foret",
-      "stades": 4,
-      "litres": 2,
-      "rendement": 5,
-      "graines": { "item": "plant_ail_ours", "mode": "recolte", "min": 1, "max": 2 },
-      "sprite": { "r": 18, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
-    },
-    "salicorne": {
-      "nom": "Salicorne",
-      "icone": "🌱",
-      "lieux": ["potager"],
-      "sauvage": "plage",
-      "stades": 5,
-      "litres": 3,
-      "rendement": 6,
-      "graines": { "item": "plant_salicorne", "mode": "recolte", "min": 1, "max": 2 },
-      "sprite": { "r": 19, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
     }
   },
   "//POTAGER": [
@@ -385,31 +356,30 @@
   "COUP_FORT": { "COUPS": 2, "ENERGIE": 2 },
   "FAUX": { "NOM": "Faux", "ICONE": "🌾‍🔪", "PRIX": 50, "FIBRE": 1, "RETOUR": [2, 4], "BOT_TOUFFES": 40 },
   "//CANNE": [
-    "La canne à pêche en main, un appui sur l'eau de la carte y fait pêcher : le personnage va",
-    "sur la rive, lance et attend la touche. Chaque lancer coûte PERSONNAGE.COUTS.pecher",
-    "d'énergie ; une prise rapporte NIVEAUX.XP.pecher d'XP. PRISES[eau] : chances (en %) de",
-    "prendre chaque poisson à un lancer (le reste : rien ne mord). « etang » : le grand étang",
-    "(profond, le brochet y vit) ; « mare » : la petite mare ; « lac » : le lac de la montagne (l'omble",
-    "chevalier y vit, version 1.21 ; on y pêche depuis sa rive) ; « mer » : la mer de la plage (depuis",
-    "le ponton ou le rivage : dorade, sardine, anchois). JOUR[eau] : prises au plus par",
-    "jour dans chaque eau (ensuite, le poisson se fait rare jusqu'au lendemain).",
-    "Le grand monde (fiche 6b) : on pêche au bord de toute son eau, avec le même geste. « lac » : ses",
-    "lacs ; « riviere » : ses rivières (truite, goujon) ; « mer » : sa mer, depuis la plage. Les prises",
-    "se comptent par eau du monde (toutes les rivières ensemble, tous les lacs, la mer : JOUR[eau]).",
-    "COINS : les coins de pêche du plan (lieux.peche, un ponton ou des piquets : à RAYON cases au plus",
-    "de leur case, et sur leur eau) sont de meilleurs coins : leurs propres chances (PRISES[eau], un",
-    "poisson plus rare : le brochet au lac, le saumon en rivière, le bar en mer) et leurs propres",
-    "prises par jour (JOUR[eau], comptées pour chaque coin, à part de son eau)."
+    "La canne à pêche (docs/jeu.md § 16, F11) en main, un appui sur l'eau de l'île y fait pêcher : le personnage va sur",
+    "la rive, lance et attend la touche. Deux eaux : « lac » (eau douce) et « mer ». Une prise rapporte",
+    "NIVEAUX.XP.pecher d'XP. NIVEAUX : la canne en bois (fabriquée d'abord), puis ses améliorations (ATELIER.RECETTES",
+    "canne_cuivre, _fer, _or : niveau) ; chacune fixe l'énergie d'un lancer (energie), ajoute des prises par jour",
+    "(prisesJour, à JOUR[eau]) et une touche au moins (toucheMin, en % : 100, plus jamais bredouille). POISSONS : le",
+    "niveau de canne qu'il faut pour prendre chaque poisson. PRISES[eau] : ses chances (en %) à un lancer ; un poisson",
+    "d'un niveau trop haut ne mord pas (le reste : rien ne mord, sauf la touche au moins : un poisson pris parmi ceux",
+    "du niveau, selon leurs chances). JOUR[eau] : prises au plus par jour dans chaque eau (tous les lacs ensemble, la",
+    "mer), plus prisesJour du niveau."
   ],
   "CANNE": {
     "NOM": "Canne à pêche", "ICONE": "🎣", "PRIX": 60,
-    "PRISES": { "etang": { "truite": 50, "brochet": 25 }, "mare": { "truite": 55, "brochet": 5 }, "lac": { "omble": 40, "truite": 25 }, "mer": { "dorade": 15, "sardine": 30, "anchois": 30 }, "riviere": { "truite": 40, "goujon": 30 } },
-    "JOUR": { "etang": 6, "mare": 3, "lac": 4, "mer": 8, "riviere": 5 },
-    "COINS": {
-      "RAYON": 3,
-      "PRISES": { "lac": { "omble": 45, "truite": 20, "brochet": 15 }, "riviere": { "truite": 35, "goujon": 20, "saumon": 20 }, "mer": { "dorade": 20, "sardine": 25, "anchois": 20, "bar": 15 } },
-      "JOUR": { "lac": 8, "riviere": 8, "mer": 12 }
-    }
+    "NIVEAUX": [
+      { "nom": "bois", "icone": "🎣", "energie": 4, "prisesJour": 0, "toucheMin": 0 },
+      { "nom": "cuivre", "icone": "🎣‍🟠", "energie": 3, "prisesJour": 2, "toucheMin": 0 },
+      { "nom": "fer", "icone": "🎣‍⚙", "energie": 3, "prisesJour": 4, "toucheMin": 85 },
+      { "nom": "or", "icone": "🎣‍🟡", "energie": 2, "prisesJour": 6, "toucheMin": 100 }
+    ],
+    "POISSONS": { "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "brochet": 2, "dorade": 2, "omble": 3, "bar": 3, "saumon": 4 },
+    "PRISES": {
+      "lac": { "goujon": 30, "truite": 30, "brochet": 18, "omble": 14, "saumon": 8 },
+      "mer": { "anchois": 28, "sardine": 28, "dorade": 18, "bar": 14, "saumon": 8 }
+    },
+    "JOUR": { "lac": 6, "mer": 8 }
   },
   "//SERRE": [
     "Serre (sections 1.4 et 8.3) : mêmes parcelles que la Zone de culture. Toutes les cases libres de sa pièce",

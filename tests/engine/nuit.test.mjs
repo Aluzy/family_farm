@@ -73,26 +73,25 @@ test('version 1.1.1 : hors-ligne, l\'horloge s\'arrête à l\'éveil minimal (pa
   assertEqual([t.awakeMs, hourOfDay(t), bedtimeDue(t), t.day], [awakeMsAtHour(20), 20, false, 1]);
 });
 
-test('version 1.21 : les lacs (du grand monde, fiche 6b), l\'omble chevalier', () => {
+test('F11 : le lac de l\'île, à la canne en bois : goujon et truite, JOUR.lac prises par jour', () => {
   assertEqual(DATA.OBJETS.omble.nom, 'Omble chevalier');
-  assertEqual(DATA.CANNE.PRISES.lac, { omble: 40, truite: 25 });
   const s = garden();
   s.outils = { hache: false, pioche: false, canne: true, choisi: 'canne' };
   assertEqual(fishLeft(s, 'lac'), DATA.CANNE.JOUR.lac);
   const prises = new Set();
-  for (let i = 0; i < 60 && fishLeft(s, 'lac') > 0; i++) {
+  for (let i = 0; i < 80 && fishLeft(s, 'lac') > 0; i++) {
     testFillEnergy(s);
     const r = castLine(s, 'lac');
     assert(r.ok, r.error);
     if (r.poisson) prises.add(r.poisson);
   }
-  assertEqual(fishLeft(s, 'lac'), 0, 'quatre prises au plus par jour');
-  assert([...prises].every((p) => p === 'omble' || p === 'truite'), 'omble ou truite');
-  assert(countItem(s, 'omble') + countItem(s, 'truite') === DATA.CANNE.JOUR.lac);
-  assertEqual(castLine(s, 'lac').error, 'Le poisson se fait rare dans les lacs aujourd\'hui : essaie une rivière, la mer, ou reviens demain.');
+  assertEqual(fishLeft(s, 'lac'), 0, 'six prises au plus par jour');
+  assert([...prises].every((p) => p === 'goujon' || p === 'truite'), 'goujon ou truite à la canne en bois');
+  assertEqual(countItem(s, 'goujon') + countItem(s, 'truite'), DATA.CANNE.JOUR.lac);
+  assertEqual(castLine(s, 'lac').error, 'Le poisson se fait rare dans les lacs aujourd\'hui : essaie la mer, ou reviens demain.');
 });
 
-test('version 1.21 : la mer (du grand monde, fiche 6b), dorade, sardine, anchois', () => {
+test('F11 : la mer de l\'île, à la canne en bois : anchois et sardine', () => {
   assertEqual(['dorade', 'anchois', 'sardine'].map((i) => DATA.OBJETS[i].nom), ['Dorade', 'Anchois', 'Sardine']);
   const s = garden();
   s.outils = { hache: false, pioche: false, canne: true, choisi: 'canne' };
@@ -105,8 +104,8 @@ test('version 1.21 : la mer (du grand monde, fiche 6b), dorade, sardine, anchois
     if (r.poisson) prises.add(r.poisson);
   }
   assertEqual(fishLeft(s, 'mer'), 0);
-  assert([...prises].every((p) => ['dorade', 'sardine', 'anchois'].includes(p)), 'des poissons de mer');
-  assertEqual(castLine(s, 'mer').error, 'Le poisson se fait rare en mer aujourd\'hui : essaie un lac, une rivière, ou reviens demain.');
+  assert([...prises].every((p) => ['sardine', 'anchois'].includes(p)), 'des poissons de mer du premier niveau');
+  assertEqual(castLine(s, 'mer').error, 'Le poisson se fait rare en mer aujourd\'hui : essaie un lac, ou reviens demain.');
 });
 
 test('minerais et lingots : les gisements remplissent l\'inventaire, le Four fond 4 minerais et du bois en 1 lingot', () => {

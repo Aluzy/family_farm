@@ -65,7 +65,8 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
   3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
   replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).
 - **Toutes les espèces végétales** poussent à l'état sauvage (C4), chacune avec un nombre de pieds minimal : les
-  arbres, buissons, fleurs, herbes, champignons, les **20 cultures** et les **5 fruitiers** (plus le châtaignier).
+  arbres, buissons, fleurs, herbes, champignons, les **18 cultures** et les **5 fruitiers** (plus le châtaignier),
+  l'ail des ours et la salicorne (sauvages seulement : F15).
   Le catalogue (82 fiches, `js/engine/ile/catalogue.js`) se construit au chargement depuis les données du jeu ;
   `data/ile.json` ne dit que **où** pousse chaque espèce.
 - **Les roches** : rochers, pierres, coquillages, **gisements** de fer, de cuivre, d'or et de platine, cristaux de
@@ -83,7 +84,8 @@ Les gestes et ce qu'ils donnent : `data/monde.json` (`RECOLTE.SORTES`), `js/engi
 
 - **La main** ramasse (fleurs, champignons, cultures sauvages mûres, bois et pierres au sol) ; **la hache** coupe
   arbres et buissons (du bois) ; **la pioche** casse les roches (pierre, minerai) ; **la faux** fauche herbes et
-  herbe haute (de la fibre) ; **la canne** pêche dans les lacs et la mer.
+  herbe haute (de la fibre) ; **la canne** pêche dans les lacs et la mer (§ 4.2). **L'ail des ours** (sous-bois) et
+  **la salicorne** (sable) se ramassent 2 ou 3 à la fois et repoussent en 4 à 6 nuits ; ils ne donnent pas de graine.
 - **Ce qui est coupé ne repousse pas tout seul** : arbre abattu, buisson coupé, fleur ou herbe ramassée, herbe
   fauchée s'en vont pour de bon. Une **culture sauvage** récoltée ne repousse pas (C15). Une **roche cassée** revient
   à sa place (si rien n'est bâti dessus). Un **fruitier sauvage** cueilli garde sa taille et refait ses fruits au rythme
@@ -188,6 +190,11 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **Hache**, **pioche**, **faux**, **canne** : les gestes de la nature (§ 2.3).
 - **La pioche monte de niveau** (`PIOCHE`, `data/crops.json`) : pierre → cuivre (+25 % de minerai) → fer (+50 %,
   ouvre l'or) → or (+75 %, ouvre le platine). Chaque amélioration se fabrique sur la précédente avec des lingots.
+- **La canne monte de niveau** (`CANNE.NIVEAUX`, F11) : bois (4 d'énergie le lancer) → cuivre (3, +2 prises par
+  jour) → fer (3, +4, un poisson à 85 % des lancers au moins) → or (2, +6, jamais bredouille) ; des lingots et des
+  cordes, sur la canne d'avant. Deux eaux, le lac (6 prises par jour) et la mer (8) ; chaque poisson demande son
+  niveau (`CANNE.POISSONS`) : bois goujon, truite, anchois, sardine ; cuivre brochet, dorade ; fer omble, bar ; or
+  saumon. Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
 - **La cruche** (3 bois) et **le puits** (8 pierres, 2 planches) : l'eau d'arrosage à la main (§ 5.1).
 - **Le portage** : à la main, la brouette, la charrette attelée au cheval (§ 8.2).
 
@@ -225,8 +232,8 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/cruche.js`
   graines reviennent de la récolte (`CULTURES.*.graines` : 1 à 3 selon la plante) ; manger ou replanter.
 - **L'engrais** (`js/engine/compost.js`, `COMPOST`) : le bac à compost (4 planches, 2 fibres) change chaque aliment
   jeté en engrais ; un engrais donné à une culture arrosée lui fait gagner un stade tout de suite.
-- **Les 20 cultures** (`CULTURES`) : carotte, patate, tomate, courgette, aubergine, poivron, oignon, ail, épinard,
-  fraise, blé, tournesol, riz, houblon, cacao, vanille, café, vigne, ail des ours, salicorne. Le blé ne se plante
+- **Les 18 cultures** (`CULTURES`) : carotte, patate, tomate, courgette, aubergine, poivron, oignon, ail, épinard,
+  fraise, blé, tournesol, riz, houblon, cacao, vanille, café, vigne. Le blé ne se plante
   qu'une fois le Silo bâti ; cacao, vanille et café ne se mangent pas (vente et recettes de luxe).
 
 ### 5.2 La serre, le verger, les bacs à fleurs, les ruches
@@ -670,7 +677,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 - **F13 — Les recettes corrigées** : le poisson grillé accepte truite, sardine, anchois, goujon (ou le poisson) et
   l'ail ou l'ail des ours ; la quenelle accepte les 9 poissons ; le bocal accepte l'ail des ours et la salicorne ; le
   café chaud et la bière ont une énergie fixée (25 et 45). Le prix d'un plat à choix suit l'option la plus chère
-  (il ne se vend jamais à perte) : poisson grillé 13, quenelle 20, bocal 33.
+  (il ne se vend jamais à perte) : poisson grillé 12, quenelle 20, bocal 27 (avec
+  l'ail des ours à 5, F15).
 - **F14 — Un effet de plat à la fois.** Le café : +25 % de vitesse à pied pendant 6 h de jeu. La bière : −20 % de
   vitesse pendant 4 h, +2 d'amitié par conversation jusqu'au coucher. À suivre (facultatif) : les plats du four et les
   fromages riches (+20 à +45 d'endurance maximale jusqu'à 22 h), les plats des bois (+3 à +4 cases de vue la nuit
@@ -678,7 +686,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 
 **La nature**
 
-- **F15 — L'ail des ours et la salicorne ne se cultivent plus** : ils se cueillent, sauvages, et repoussent en 4 à 6
+- **F15 — L'ail des ours et la salicorne ne se cultivent plus** : ils se ramassent, sauvages, et repoussent en 4 à 6
   nuits (2 à 3 par cueillette) ; leurs plants sont retirés, leur prix passe de 3 à 5, ils ne donnent pas de graine.
 - **F16 — Les bottes** font marcher plus vite en forêt, sur la lande et sur la plage (les biomes d'avant sont partis).
 - **F17 — Les grottes** (plus tard) : dans les collines de la lande, trois paliers ouverts par l'équipement (lanterne,
@@ -702,6 +710,6 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   - **le port ne vend rien et achète au prix actuel** (E4 confirmée) : pas de prix majoré par niveau, pas de
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
-**L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15) ;
+**L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
 et les grottes (F17).

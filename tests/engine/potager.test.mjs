@@ -44,7 +44,7 @@ test('DATA Lot 2 : cultures (stades, eau, rendement, graines)', () => {
     'carotte', 'patate', 'tomate', 'courgette', 'aubergine',
     'poivron', 'oignon', 'ail', 'epinard', 'fraise',
     'ble', 'tournesol', 'riz', 'houblon', 'cacao', 'vanille', 'cafe', 'vigne',
-    'ail_ours', 'salicorne',   // (les plants sauvages de l'île, fiche I7e : le jeu d'avant ne les montre pas)
+    // (F15, docs/jeu.md § 16 : l'ail des ours et la salicorne ne se cultivent plus, ils se ramassent sauvages)
   ]);
   assertEqual(['carotte', 'patate', 'tomate', 'courgette', 'aubergine'].map((k) => c[k].stades), [4, 6, 5, 5, 6]);
   assertEqual(['carotte', 'patate', 'tomate', 'courgette', 'aubergine'].map((k) => c[k].litres), [2, 3, 3, 4, 4]);
@@ -339,4 +339,26 @@ test('réserve de semences (moteur) : réglable par item (la famille, elle, mang
   // Lot « 10 cultures » : ail et riz se replantent aussi eux-mêmes (mode
   // 'plant', comme la patate) et sont comestibles : ils rejoignent la réserve.
   assertEqual(reservableItems(), ['patate', 'ail', 'riz']);
+});
+
+/* ---------- F15 : l'ail des ours et la salicorne, sauvages seulement ---------- */
+
+test('F15 : l\'ail des ours et la salicorne se ramassent sauvages, repoussent, ne donnent ni plant ni graine ; une parcelle qui en portait redevient vide', async () => {
+  const { reparerPartie } = await import('../../js/engine/state.js');
+  const { semenceDe } = await import('../../js/engine/ile/graines.js');
+  const { catalogue } = await import('../../js/engine/ile/catalogue.js');
+  for (const [sorte, produit] of [['ail_ours_sauvage', 'ail_ours'], ['salicorne_sauvage', 'salicorne']]) {
+    assertEqual(DATA.CULTURES[produit], undefined, `${produit} : plus une culture`);
+    assertEqual(DATA.RECOLTE.SORTES[sorte], { geste: 'ramasser', fin: { [produit]: [2, 3] }, retour: [4, 6] });
+    assertEqual([DATA.OBJETS[produit].prix, DATA.OBJETS['plant_' + produit].retire], [5, true]);
+    const f = catalogue().parId.get(sorte);
+    assert(f && f.ou.length > 0 && f.recolte.repousse !== 'jamais', `${sorte} : pousse sur l'île et repousse`);
+    assertEqual(semenceDe(f), null, `${sorte} : pas de graine`);
+  }
+  assertEqual(DATA.VILLAGE.SAUVAGES.PLANTS, {});
+  const s = garden();
+  const p = s.potager.parcelles[0];
+  Object.assign(p, { culture: 'ail_ours', stade: 2, arrose: true, verrou: 'salicorne' });
+  reparerPartie(s);
+  assertEqual([p.culture, p.stade, p.arrose, p.verrou], [null, 0, false, null]);
 });

@@ -1,3 +1,4 @@
+import { energieDuNiveau } from './ile/niveaux-outils.js';
 import { DATA } from './catalog.js';
 import { levelReached } from './levels.js';
 import { techEffects, techFlag } from './techtree.js';
@@ -40,7 +41,8 @@ export function happinessCostPct(state) {
 // action qui ne coûte rien. Bonheur, Arbre des technologies et équipement se cumulent, sans
 // descendre sous PERSONNAGE.PLANCHER % du coût de base.
 export function actionCost(state, action, n = 1) {
-  const base = (DATA.PERSONNAGE.COUTS[action] || 0) * n * MILLE;
+  // (F11 : le niveau de l'outil peut fixer le coût, la canne en or : 2 le lancer)
+  const base = (energieDuNiveau(state, action) ?? (DATA.PERSONNAGE.COUTS[action] || 0)) * n * MILLE;
   if (!base) return 0;
   // arbre des technologies (branche Outils) : economie = { action: % en moins }, cumulés
   const outils = techEffects(state, 'economie').reduce((m, e) => (e[action] ? (m * (100 - e[action])) / 100 : m), 100);
