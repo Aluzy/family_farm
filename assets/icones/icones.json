@@ -118,7 +118,6 @@
  "🏡": "house_with_garden.png",
  "🏪": "convenience_store.png",
  "🏮": "izakaya_lantern.png",
- "🏺": "hd_cruche.png",
  "🐄": "cow.png",
  "🐌": "hd_bulot.png",
  "🐑": "sheep.png",
@@ -779,5 +778,10 @@
  "🛢‍🧀": "hd_tonnelet.png",
  "🎣‍🟠": "canne_cuivre.png",
  "🎣‍⚙": "canne_fer.png",
- "🎣‍🟡": "canne_or.png"
+ "🎣‍🟡": "canne_or.png",
+ "🚿‍🪵": "arrosoir_bois.png",
+ "🚿‍🟠": "arrosoir_cuivre.png",
+ "🚿‍⚙": "arrosoir_fer.png",
+ "🚿‍🟡": "arrosoir_or.png",
+ "🚿‍⚪": "arrosoir_platine.png"
 }

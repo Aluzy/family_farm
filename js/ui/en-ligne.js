@@ -5,7 +5,7 @@
 //   place de la partie solo, qui n'est jamais touchée : rien n'est sauvegardé sur l'appareil en ligne
 //   (storage.js), et le rattrapage d'absence ne joue pas.
 // - F.2 : le monde est figé (loop.js : l'horloge ne tourne pas en ligne). En ligne, on construit ensemble
-//   (le mode Construire), l'on cultive le potager (E-5 : labourer, semer, arroser, récolter, la cruche) et
+//   (le mode Construire), l'on cultive le potager (E-5 : labourer, semer, arroser, récolter, l'arrosoir) et
 //   l'on s'occupe des bêtes (E-6 : les poules, l'Étable, les tas à prendre) ; tout va droit au coffre
 //   commun. E-7 : la cuisine aussi (les recettes, le Moulin, le frigo, la boîte, manger) ; l'horloge
 //   figée, une préparation finit pendant la nuit partagée. Les autres gestes de la ferme viendront ensuite (actionPermise).
@@ -634,7 +634,7 @@ const GESTES = {
   'bloc.tourner': 'a tourné un meuble', 'bloc.orienter': 'a tourné un meuble', 'bloc.peindre': 'a repeint un meuble', 'piece.tapisser': 'a posé du papier peint', 'murs.tapisser': 'a remis le papier peint', 'portail.basculer': 'a ouvert ou fermé un portail',
   'potager.planter': 'a semé', 'potager.arroser': 'a arrosé', 'potager.recolter': 'a récolté', 'potager.labourer': 'a labouré',
   'potager.toutPlanter': 'a tout planté', 'potager.toutArroser': 'a tout arrosé', 'potager.toutRecolter': 'a tout récolté', 'potager.semis': 'a réglé un semis',
-  'cruche.remplir': 'a rempli l\'arrosoir', 'poules.nourrir': 'a nourri une poule', 'poules.toutNourrir': 'a nourri les poules',
+  'arrosoir.remplir': 'a rempli l\'arrosoir', 'poules.nourrir': 'a nourri une poule', 'poules.toutNourrir': 'a nourri les poules',
   'poulailler.agrandir': 'a agrandi le Poulailler', 'etable.tondre': 'a tondu un mouton', 'etable.herbes': 'a changé le foin des vaches', 'etable.place': 'a acheté une place à l\'Étable',
   'ramassage.prendre': 'a ramassé', 'cuisine.lancer': 'a lancé une recette', 'cuisine.annuler': 'a retiré une préparation', 'cuisine.arreter': 'a arrêté une préparation', 'moulin.moudre': 'a moulu du blé', 'moulin.annuler': 'a repris du blé',
   'frigo.ranger': 'a rangé au frigo', 'frigo.sortir': 'a sorti du frigo', 'frigo.toutRanger': 'a tout rangé au frigo', 'frigo.urgent': 'a mis au frais', 'frigo.acheter': 'a acheté le frigo', 'frigo.agrandir': 'a agrandi le frigo',

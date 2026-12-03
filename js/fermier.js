@@ -24,7 +24,7 @@
  * l'ancien dessin de la case (« retenue ») jusqu'au coup de houe ou au geste de la main, puis
  * montre le nouveau. Une retenue ne dure jamais plus de HOLD_MS, sauf celle d'une case où il va faire le geste :
  * elle dure tant que ce geste est dans sa file (arroser : la plante n'est arrosée sur la carte qu'au geste,
- * même s'il passe d'abord au puits remplir la cruche), et pas plus de HOLD_PREVU_MS ; le geste oublié (le
+ * même s'il passe d'abord au puits remplir l'arrosoir), et pas plus de HOLD_PREVU_MS ; le geste oublié (le
  * doigt qui le dirige ailleurs, une file trop longue), la case se montre tout de suite.
  *
  * Son cheval (modèle.cheval : il est en selle ; modèle.chevalVitesse : js/carte/cheval.js) :
@@ -49,7 +49,7 @@
   const BREATH_S = 0.8;          // debout : secondes par souffle
   const HOLD_VILLAGEOIS_MS = 25000;   // …celle qui attend le geste d'un villageois aux champs, pas plus que ça
   const HOLD_MS = 9000;          // une case n'est jamais retenue plus longtemps…
-  const HOLD_PREVU_MS = 90000;   // …sauf s'il y va faire le geste (la cruche à remplir au puits d'abord)
+  const HOLD_PREVU_MS = 90000;   // …sauf s'il y va faire le geste (l'arrosoir à remplir au puits d'abord)
   const MAX_VISITS = 4;          // cases d'un même geste où il va lui-même ; les autres suivent en cascade
   const CASCADE_MS = 90;         // entre deux cases de la cascade
   // le bruit de chaque geste du potager, au coup (js/son.js)
@@ -87,7 +87,7 @@
     // jeter des fibres dans l'entonnoir de la botteleuse : la brassée contre lui, au-dessus de
     // sa tête, lancée (hit : les brins partent)
     jeter: { anim: 'jette', frames: [0, 1, 1, 2, 2], dur: [0.22, 0.3, 0.18, 0.1, 0.3], hit: 3 },
-    // remplir la cruche au puits (fiche 17) : penché sur la margelle, il plonge la cruche, la
+    // remplir l'arrosoir au puits (fiche 17) : penché sur la margelle, il plonge l'arrosoir, la
     // remonte, la replonge et se redresse (hit : elle est pleine)
     puiser: { anim: 'plante', frames: [0, 1, 2, 2, 1, 2, 2, 1, 0], dur: [0.16, 0.16, 0.3, 0.2, 0.14, 0.24, 0.3, 0.16, 0.14], hit: 7 },
   };
@@ -527,7 +527,7 @@
         order.push(c);
         const p = tileXY(c); px = p.x; py = p.y;
       }
-      // (arroser : il va à chaque plante, la cruche à la main : pas de cascade, chacune est arrosée à son geste)
+      // (arroser : il va à chaque plante, l'arrosoir à la main : pas de cascade, chacune est arrosée à son geste)
       const arrose = type === 'arroser';
       const visits = arrose ? order : order.slice(0, MAX_VISITS), rest = arrose ? [] : order.slice(MAX_VISITS);
       if (type === 'recolter') order.forEach((c) => claimed.add(`parcelle:${c}`));
@@ -1007,12 +1007,12 @@
       return true;
     }
 
-    // Fiche 17 : la cruche à remplir. Il marche jusqu'en `spot` (à côté du puits) par un vrai
+    // Fiche 17 : l'arrosoir à remplir. Il marche jusqu'en `spot` (à côté du puits) par un vrai
     // chemin (opts.marche : ni saut ni traversée), tourné vers le puits (`face`, `flip`), et y
-    // puise ; onHit(arrive) au moment où la cruche remonte pleine : `arrive` dit s'il est bien
+    // puise ; onHit(arrive) au moment où l'arrosoir remonte plein : `arrive` dit s'il est bien
     // au puits (un chemin fermé en route : il est resté en chemin). Le doigt qui le dirige
     // l'en détourne : la marche et le geste sont oubliés (comme un double appui). false : il ne
-    // peut pas se tenir là. `apres` : après ce qu'il a déjà à faire (arroser en glissant, la cruche
+    // peut pas se tenir là. `apres` : après ce qu'il a déjà à faire (arroser en glissant, l'arrosoir
     // vide en chemin : il finit d'abord les arrosages faits), sinon tout de suite.
     function puiser(spot, face, flip, onHit, apres) {
       if (!blocked) buildGrid();
@@ -1317,7 +1317,7 @@
       retenue: (c) => !!(holds.get(c) && holds.get(c).villageois),
       // La botteleuse : jeter ses fibres dans l'entonnoir, depuis `spot`.
       jeter,
-      // Le puits : y aller et remplir la cruche, depuis `spot` (fiche 17).
+      // Le puits : y aller et remplir l'arrosoir, depuis `spot` (fiche 17).
       puiser,
       // La canne à pêche : pêcher depuis `spot`, et où est le bout de la canne.
       fish,

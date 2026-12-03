@@ -41,7 +41,7 @@ def bsb(n, page, auteur, titre, coupes, fondus, niveau):
 
 # nom du fichier → l'enregistrement (url, page), auteur, titre, passages gardés et fondus (s), niveau (dB), passe-haut (Hz)
 SONS = {
-    # l'arrosoir de la cruche : trois moments d'un même versé, le premier avec l'eau qui part
+    # l'arrosoir : trois moments d'un même versé, le premier avec l'eau qui part
     'arrosage_1': dict(ARROSOIR, coupes=[(0.75, 2.15)], fondus=(0.01, 0.5), niveau=-15),
     'arrosage_2': dict(ARROSOIR, coupes=[(4.2, 5.6)]),
     'arrosage_3': dict(ARROSOIR, coupes=[(7.0, 8.4)]),

@@ -23,7 +23,7 @@ budgets), `son.md`, `icones.md`, `personnage.md`, `personnage-couches.md`, `stud
 On arrive sur une **île déserte de 300 × 300 cases**, seul ou en famille, avec une tente. Rien n'est bâti.
 
 1. **On ramasse, on fabrique, on bâtit** : du bois, des pierres, de la fibre ; l'Atelier fait les outils (houe,
-   hache, pioche, faux, canne, cruche) et les blocs ; on bâtit sa maison bloc par bloc, où l'on veut.
+   hache, pioche, faux, canne, arrosoir) et les blocs ; on bâtit sa maison bloc par bloc, où l'on veut.
 2. **On cultive et on élève** : la houe laboure n'importe quelle terre de l'île, les graines viennent des plantes
    sauvages ; les bêtes s'attirent à l'Atelier ; on cuisine, on conserve.
 3. **On fonde un village** : le panneau du village fait la place ; un villageois arrive dès qu'une maison l'attend.
@@ -195,7 +195,8 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   cordes, sur la canne d'avant. Deux eaux, le lac (6 prises par jour) et la mer (8) ; chaque poisson demande son
   niveau (`CANNE.POISSONS`) : bois goujon, truite, anchois, sardine ; cuivre brochet, dorade ; fer omble, bar ; or
   saumon. Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
-- **La cruche** (3 bois) et **le puits** (8 pierres, 2 planches) : l'eau d'arrosage à la main (§ 5.1).
+- **L'arrosoir** (3 bois, puis cinq niveaux jusqu'au platine, F8) et **le puits** (8 pierres, 2 planches) : l'eau
+  d'arrosage à la main (§ 5.1).
 - **Le portage** : à la main, la brouette, la charrette attelée au cheval (§ 8.2).
 
 ### 4.3 L'énergie et l'eau (l'automatisation)
@@ -217,7 +218,7 @@ Le code : `js/engine/energy.js`, `js/engine/devices.js` ; les réglages : `RESEA
 
 ### 5.1 La zone de culture
 
-Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/cruche.js` ; les réglages : `CULTURES`
+Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.js` ; les réglages : `CULTURES`
 (`data/crops.json`), `HOUE`, `NIVEAUX.TUILES`.
 
 - **La houe laboure n'importe quelle terre libre de l'île** (pas l'eau, le sable, un bloc, une plante qui bloque) ;
@@ -225,7 +226,8 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/cruche.js`
   dépend du niveau (§ 3.4). Une tuile labourée porte des bordures arrondies sur l'herbe voisine.
 - **Planter** une graine de la culture (ou la culture elle-même pour celles qui se replantent : patate, ail, riz,
   houblon, cacao, vanille, café…) ; « Planter partout » pour toutes les parcelles vides.
-- **Arroser** : à la cruche remplie au puits (ou à l'eau d'un lac), une parcelle par geste ou en glissant ; « Arroser
+- **Arroser** : à l'arrosoir rempli au puits, une charge par parcelle ; un geste arrose la case touchée et celles de
+  la forme du niveau de l'arrosoir (F8), ou en glissant ; « Arroser
   tout ». Une parcelle arrosée gagne un **stade** `POUSSE_HEURES` heures plus tard ; elle stagne sans eau. L'arrosage
   automatique vient de l'arbre des technologies (§ 10.3) et de la pompe.
 - **Récolter** une culture mûre : la parcelle redevient vide (sauf la vigne, vivace, qui refait ses grappes). Les
@@ -432,7 +434,7 @@ boîte aux lettres).
 ### 10.1 Le didacticiel de l'île
 
 `js/engine/didacticiel-ile.js`, `js/ui/didacticiel-ile.js` ; les étapes : `VILLAGE.DEPART.ETAPES`. Quatorze étapes :
-ramasser, bâtir l'Atelier, la houe, labourer, semer, la cruche, arroser, récolter, poser la place, bâtir une maison,
+ramasser, bâtir l'Atelier, la houe, labourer, semer, le puits et l'arrosoir, arroser, récolter, poser la place, bâtir une maison,
 accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bulle d'une ligne, une flèche dorée ; une
 étape atteinte passe d'elle-même, chacune se passe, rien ne bloque.
 
@@ -642,8 +644,10 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   chaînes** (la trémie de 30 ingrédients) reste. Les recettes qui demandent de l'eau (pain, soupe, café, bière, bocal)
   demandent un puits posé sur l'île ; le prix de l'eau dans le prix des plats (`CUISINE.PRIX_EAU`) ne change pas. Les
   villageois et le compagnon arrosent dès qu'un puits existe.
-- **F7 — L'arrosoir remplace la cruche partout** : l'objet, la recette, la sauvegarde (`state.arrosoir`), le code
-  (`js/engine/cruche.js`, `js/ui/cruche.js`), l'icône et son script, le didacticiel. Le mot « cruche » disparaît.
+- **F7 — L'arrosoir remplace l'ancien objet d'arrosage partout** : c'est un outil de l'Atelier (`state.outils.arrosoir`,
+  plus un objet de l'inventaire), sa sauvegarde (`state.arrosoir = { charges }`), le code (`js/engine/arrosoir.js`,
+  `js/ui/arrosoir.js`), ses icônes (`scripts/icones/arrosoirs.py`), le didacticiel. Une vieille partie le retrouve
+  (`reparerPartie`).
 - **F8 — L'arrosoir a cinq niveaux** (`ARROSOIR.NIVEAUX`) ; chaque niveau arrose plus de cases d'un geste et plus de
   cultures par plein (toujours un multiple exact) :
 
@@ -654,6 +658,11 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   | fer | 2 lingots de fer, 1 lingot de cuivre | 3 | 30 | 2 |
   | or | 2 lingots d'or, 1 lingot de fer | 4 | 48 | 1 |
   | platine | 2 lingots de platine, 1 lingot d'or | 6 (2 × 3) | 72 | 1 |
+
+  Un geste arrose la case touchée et celles de sa forme (`ARROSOIR.NIVEAUX[].forme`, des `[dx, dy]` vers la droite
+  et le bas : une ligne de 2 ou 3, un carré de 2 × 2, 3 de large sur 2 de haut), une charge par parcelle qui a soif,
+  l'énergie du geste une fois (`js/engine/crops.js arroserGeste`). Tant que la citerne existe (F6), une parcelle
+  prend son eau au réservoir s'il en a assez, sinon une charge.
 
 - **F9 — L'asperseur remplace l'irrigation.** Un bloc posé sur une tuile arrose chaque matin, tout seul, **les 8
   tuiles qui l'entourent** ; sans pompe ni électricité. Il remplace l'arrosage automatique de l'arbre
@@ -711,5 +720,6 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+3. l'eau (F5 à F10 ; l'arrosoir, F7 et F8, et sa charge par parcelle : **faits** ; la pompe, la citerne, les litres,
+l'asperseur et la lune, F6, F9, F10 : à suivre) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
 et les grottes (F17).

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Tests : le compagnon aide à la ferme (fiche 19, js/engine/compagnon.js).
    - le moteur : il arrose quelques légumes qui ont soif (PAR_FOIS par sortie, ECART_H heures entre
-     deux sorties, PAR_JOUR par jour), avec l'eau du réservoir, sinon sa cruche qu'il remplit au
+     deux sorties, PAR_JOUR par jour), avec l'eau du réservoir, sinon son arrosoir qu'il remplit au
      puits ; il prépare un repas à la cuisinière quand la famille a faim (le plat dans la boîte ou
      au réfrigérateur) ; il ramasse du bois (puis des pierres) autour de la ferme ; chaque action
      lui donne faim et ne coûte rien au personnage ; rien la nuit, hors des heures, le ventre vide,
@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { affamer, assert, assertEqual, atelier, boite, construireFrigo, garden, growZone, partie, reach, setInv, test } from './aide.mjs';
 import {
   addItem, aidant, aRamasserCompagnon, arroseesCompagnon, awakeMsAtHour, boiteCount, compagnonEmpeche, countItem, createInitialState, DATA,
-  ecouterJournal, eauCompagnon, finAide, faireCompagnon, faitsCompagnon, fridgeCount, jaugeMembre, journeeCompagnon, laisserAider,
+  ecouterJournal, chargesArrosoir, chargesCompagnon, finAide, faireCompagnon, faitsCompagnon, fridgeCount, jaugeMembre, journeeCompagnon, laisserAider,
   migrate, plant, plantesASoif, ramassables, recipeOutput, removeMember, reparerPartie, seedItem, simulateOffline,
   startNight, tachesCompagnon, demanderCompagnon, demandeCompagnon, recolteesCompagnon, estTacheCompagnon, maxStage, planterArbre, makePlot,
 } from '../../js/engine/index.js';
@@ -74,26 +74,26 @@ test('arroser : quelques légumes par sortie, un écart entre deux sorties, une 
   assertEqual(faireCompagnon(s, `arroser:${p.case}`).ok, false);
 });
 
-test('arroser sans réservoir : sa cruche, qu\'il va remplir au puits ; sans cruche ni puits, rien', () => {
+test('arroser sans réservoir : son arrosoir, qu\'il va remplir au puits ; sans arrosoir ni puits, rien', () => {
   const s = potager(2);
   s.eauMl = 0;
-  assertEqual(sortes(s, 'arroser:').concat(sortes(s, 'puits:')), [], 'ni réservoir, ni cruche');
-  addItem(s, 'cruche', 1);
-  assertEqual(sortes(s, 'puits:'), [], 'une cruche, mais pas de puits');
+  assertEqual(sortes(s, 'arroser:').concat(sortes(s, 'puits:')), [], 'ni réservoir, ni arrosoir');
+  s.outils = { ...(s.outils || {}), arrosoir: true };
+  assertEqual(sortes(s, 'puits:'), [], 'un arrosoir, mais pas de puits');
   const puits = s.potager.parcelles.find((p) => !p.culture).case;
   s.potager.parcelles = s.potager.parcelles.filter((p) => p.case !== puits);
   s.blocs[puits] = 'puits';
   assertEqual(sortes(s, 'puits:'), [`puits:${puits}`], 'il va d\'abord au puits');
   assertEqual(faireCompagnon(s, `puits:${puits + 1}`).ok, false, 'pas de puits là');
-  const ml = s.cruche ? s.cruche.ml : 0;
+  const avant = chargesArrosoir(s);
   assert(faireCompagnon(s, `puits:${puits}`).ok, 'il puise');
-  assertEqual(eauCompagnon(s), DATA.CRUCHE.LITRES * 1000, 'sa cruche est pleine');
-  assertEqual(s.cruche ? s.cruche.ml : 0, ml, 'la cruche du personnage ne change pas');
+  assertEqual(chargesCompagnon(s), DATA.ARROSOIR.NIVEAUX[0].charges, 'son arrosoir est plein');
+  assertEqual(chargesArrosoir(s), avant, 'l\'arrosoir du personnage ne change pas');
   const [t] = sortes(s, 'arroser:');
   assert(t, 'puis il arrose');
   const r = faireCompagnon(s, t);
   assertEqual([r.ok, r.items], [true, { arrose: 1 }]);
-  assert(eauCompagnon(s) < DATA.CRUCHE.LITRES * 1000, 'avec l\'eau de sa cruche');
+  assertEqual(chargesCompagnon(s), DATA.ARROSOIR.NIVEAUX[0].charges - 1, 'une charge de son arrosoir');
 });
 
 /* ---------- cuisiner ---------- */

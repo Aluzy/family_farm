@@ -1,19 +1,23 @@
 /* ==========================================================================
-   Tests : la cruche (sa jauge, la remplir au puits) et choisir son lit (fiche 17).
-   - le moteur : la jauge de la cruche baisse à chaque arrosage et remonte au puits ; la cruche ne
-     se remplit que sur la case d'un puits posé (remplirCruche(state, casePuits)) ;
+   Tests : l'arrosoir (sa jauge, le remplir au puits, ses niveaux, le geste ; docs/jeu.md § 16, F5, F7, F8) et choisir
+   son lit (fiche 17).
+   - le moteur : la jauge de l'arrosoir baisse d'une charge par parcelle arrosée et remonte au puits ; il ne se remplit
+     que sur la case d'un puits posé (remplirArrosoir(state, casePuits)) ; ses niveaux (l'Atelier), la forme d'un
+     geste et son énergie ; une vieille partie (la cruche de l'inventaire) le retrouve ;
    - le lit choisi (choisirLit) devient le premier couchage, celui du personnage principal ; le
      membre qui l'avait prend l'ancien lit du personnage ; le choix se sauvegarde (v60 → v61) ;
    - la carte (js/fermier.js, js/carte/ferme/puits.js, chantier.js litAt), chargée dans une fenêtre
      d'essai sans Phaser (comme tests/engine/famille-visible.test.mjs) : le personnage marche
      jusqu'au puits par un vrai chemin (par la porte, sans traverser de mur), puise, et alors
-     seulement le jeu remplit la cruche ; un puits enfermé ou trop loin : il ne bouge pas.
-   Lancer seul : node --test tests/engine/cruche-lit.test.mjs (ou node tests/run-tests.mjs cruche-lit).
+     seulement le jeu remplit l'arrosoir ; un puits enfermé ou trop loin : il ne bouge pas.
+   Lancer seul : node --test tests/engine/arrosoir-lit.test.mjs (ou node tests/run-tests.mjs arrosoir-lit).
    ========================================================================== */
 
 import { readFileSync } from 'node:fs';
 import { assert, assertEqual, garden, partie, setInv, test, tireless } from './aide.mjs';
-import { addItem, blocAt, seedItem, buildAtelier, caseLibreFoyer, choisirLit, couchages, crucheARemplir, DATA, dormeurDuLit, eauCruche, farmTerrain, jaugeCruche, litDuPrincipal, mainCharacter, nuitSansCouchage, plant, poserBloc, puitsCases, remplirCruche, reprendreBloc, testFarmMap, water } from '../../js/engine/index.js';
+import { actionCost, arroserGeste, arrosoirARemplir, blocAt, buildAtelier, caseLibreFoyer, chargesArrosoir, choisirLit, couchages, craft, craftStatus, DATA, dormeurDuLit, farmTerrain, jaugeArrosoir, litDuPrincipal, mainCharacter, nuitSansCouchage, parcellesDuGeste, plant, poserBloc, puitsCases, reparerPartie, remplirArrosoir, reprendreBloc, seedItem, testFarmMap, water } from '../../js/engine/index.js';
+import { addItem } from '../../js/engine/inventory.js';
+import { niveauOutil } from '../../js/engine/ile/niveaux-outils.js';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 
@@ -41,47 +45,117 @@ function terrainLibre(s, w, h) {
   return null;
 }
 
-/* ---------- la cruche ---------- */
+/* ---------- l'arrosoir ---------- */
 
-test('la jauge de la cruche baisse à chaque arrosage et remonte au puits ; elle ne se remplit qu\'au puits', () => {
-  const s = chantier('cruche');
-  s.eauMl = 0;                                     // (pas de citerne : on arrose à la cruche)
-  assertEqual(jaugeCruche(s), null, 'sans cruche : pas de jauge');
-  addItem(s, 'cruche', 1);
+const NV = DATA.ARROSOIR.NIVEAUX;
+const avecArrosoir = (s, niveau = 1) => {
+  s.outils = { ...(s.outils || {}), arrosoir: true, niveauArrosoir: niveau };
+  return s;
+};
+
+test('F7 : la jauge de l\'arrosoir baisse d\'une charge par parcelle et remonte au puits ; il ne se remplit qu\'au puits', () => {
+  const s = chantier('arrosoir');
+  s.eauMl = 0;                                     // (pas de citerne : on arrose à l'arrosoir)
+  assertEqual(jaugeArrosoir(s), null, 'sans arrosoir : pas de jauge');
+  avecArrosoir(s);
   addItem(s, seedItem('carotte'), 3);
-  assertEqual(jaugeCruche(s), { ml: 0, capacite: DATA.CRUCHE.LITRES * 1000, part: 0, litres: 0, pleine: false, vide: true });
-  assertEqual(crucheARemplir(s).ok, false, 'pas de puits posé');
+  assertEqual(jaugeArrosoir(s), { charges: 0, plein: NV[0].charges, part: 0, pleine: false, vide: true });
+  assertEqual(arrosoirARemplir(s).ok, false, 'pas de puits posé');
   const z = terrainLibre(s, 4, 4), puits = (z.r + 1) * z.W + z.c + 1;
   assert(poserBloc(s, 'puits', puits).ok, 'le puits');
   assertEqual(puitsCases(s), [puits]);
-  assert(crucheARemplir(s).ok, 'à remplir');
+  assert(arrosoirARemplir(s).ok, 'à remplir');
   // ailleurs qu'au puits : rien
   for (const ou of [undefined, null, puits + 1, 'x', puits - z.W]) {
-    const r = remplirCruche(s, ou);
-    assertEqual([r.ok, eauCruche(s)], [false, 0], `pas au puits (${ou})`);
+    const r = remplirArrosoir(s, ou);
+    assertEqual([r.ok, chargesArrosoir(s)], [false, 0], `pas au puits (${ou})`);
   }
-  assert(/au puits/.test(remplirCruche(s).error), 'le message le dit');
-  // au puits : pleine
-  assertEqual(remplirCruche(s, puits), { ok: true, litres: DATA.CRUCHE.LITRES });
-  assertEqual([jaugeCruche(s).part, jaugeCruche(s).pleine, jaugeCruche(s).litres], [1, true, DATA.CRUCHE.LITRES]);
-  assertEqual(crucheARemplir(s).error, 'L\'arrosoir est déjà plein.');
-  assertEqual(remplirCruche(s, puits).ok, false, 'déjà pleine');
-  // chaque arrosage la fait baisser
+  assert(/au puits/.test(remplirArrosoir(s).error), 'le message le dit');
+  // au puits : plein
+  assertEqual(remplirArrosoir(s, puits), { ok: true, charges: NV[0].charges });
+  assertEqual([jaugeArrosoir(s).part, jaugeArrosoir(s).pleine], [1, true]);
+  assertEqual(arrosoirARemplir(s).error, 'L\'arrosoir est déjà plein.');
+  assertEqual(remplirArrosoir(s, puits).ok, false, 'déjà plein');
+  // chaque parcelle arrosée prend une charge, quelle que soit la plante (F5)
   const parcelles = s.potager.parcelles.filter((p) => !p.culture).slice(0, 3);
   assert(parcelles.length === 3, 'trois parcelles');
-  let avant = jaugeCruche(s).ml;
+  let avant = chargesArrosoir(s);
   for (const p of parcelles) {
     assert(plant(s, p.id, 'carotte').ok, 'planter');
     const r = water(s, p.id);
     assert(r.ok, r.error);
-    const j = jaugeCruche(s);
-    assertEqual(j.ml, avant - r.litres * 1000, 'l\'eau vient de la cruche');
-    assert(j.part < 1 && j.part >= 0, 'la jauge baisse');
-    avant = j.ml;
+    assertEqual(chargesArrosoir(s), avant - 1, 'une charge');
+    avant -= 1;
   }
-  // de nouveau au puits : elle remonte
-  assert(remplirCruche(s, puits).ok);
-  assertEqual(jaugeCruche(s).part, 1);
+  // de nouveau au puits : il remonte
+  assert(remplirArrosoir(s, puits).ok);
+  assertEqual(jaugeArrosoir(s).part, 1);
+});
+
+test('F8 : les cinq niveaux (des charges par plein multiples des cases d\'un geste) et leurs améliorations à l\'Atelier', () => {
+  assertEqual(NV.map((n) => [n.nom, n.forme.length, n.charges, n.energie]), [['bois', 1, 8, 2], ['cuivre', 2, 16, 2], ['fer', 3, 30, 2], ['or', 4, 48, 1], ['platine', 6, 72, 1]]);
+  for (const n of NV) assertEqual(n.charges % n.forme.length, 0, n.nom);
+  const s = chantier('niveaux');
+  setInv(s, { bois: 3, lingot_cuivre: 10, lingot_fer: 10, lingot_or: 10, lingot_platine: 10, planche: 10 });
+  assertEqual(craftStatus(s, 'arrosoir_cuivre').raison, 'Il te faut d\'abord un arrosoir (en bois).');
+  assert(craft(s, 'arrosoir').ok, 'l\'arrosoir en bois');
+  assertEqual(niveauOutil(s, 'arrosoir'), 1);
+  assertEqual(craftStatus(s, 'arrosoir').raison, 'Tu as déjà cet outil.');
+  assertEqual(craftStatus(s, 'arrosoir_fer').raison, 'Il te faut d\'abord l\'arrosoir en cuivre.');
+  for (const id of ['arrosoir_cuivre', 'arrosoir_fer', 'arrosoir_or', 'arrosoir_platine']) assert(craft(s, id).ok, id);
+  assertEqual(niveauOutil(s, 'arrosoir'), 5);
+  assertEqual(craftStatus(s, 'arrosoir_or').raison, 'Tu as déjà l\'arrosoir en platine.');
+  assertEqual(DATA.ATELIER.RECETTES.arrosoir_platine.entrees, { lingot_platine: 2, lingot_or: 1 });
+});
+
+test('F8 : un geste arrose la forme du niveau (une charge par parcelle, l\'énergie une fois) ; un plein, des gestes entiers', () => {
+  const s = chantier('geste');
+  s.eauMl = 0;
+  const W = farmTerrain(s).LARGEUR;
+  // un carré de 3 × 2 parcelles plantées, la case touchée en haut à gauche
+  const ok = (c) => s.potager.parcelles.some((p) => p.case === c);
+  const coin = s.potager.parcelles.map((p) => p.case).find((c) => [0, 1, 2].every((dx) => ok(c + dx) && ok(c + W + dx)));
+  assert(Number.isInteger(coin), 'un carré de parcelles');
+  const carre = [0, 1, 2].flatMap((dx) => [coin + dx, coin + W + dx]).map((c) => s.potager.parcelles.find((p) => p.case === c));
+  addItem(s, seedItem('carotte'), 20);
+  for (const p of carre) assert(plant(s, p.id, 'carotte').ok, 'planter');
+  const cible = carre[0];
+  for (let n = 1; n <= NV.length; n++) {
+    avecArrosoir(s, n);
+    s.arrosoir = { charges: NV[n - 1].charges };
+    for (const p of carre) p.arrose = false;
+    assertEqual(parcellesDuGeste(s, cible).length, NV[n - 1].forme.length, `${NV[n - 1].nom} : la forme`);
+    const cout = actionCost(s, 'arroser'), e = s.energie;
+    const r = arroserGeste(s, cible.id);
+    assert(r.ok, r.error);
+    assertEqual(r.arrosees.length, NV[n - 1].forme.length, `${NV[n - 1].nom} : des parcelles d'un geste`);
+    assertEqual(chargesArrosoir(s), NV[n - 1].charges - NV[n - 1].forme.length, 'une charge par parcelle');
+    assertEqual(e - s.energie, cout, 'l\'énergie d\'un geste, une fois');
+    assertEqual(carre.filter((p) => p.arrose).length, NV[n - 1].forme.length);
+  }
+  assert(actionCost(avecArrosoir(s, 4), 'arroser') < actionCost(avecArrosoir(s, 1), 'arroser'), 'l\'arrosoir en or coûte moins');
+  // une parcelle déjà arrosée dans la forme : passée, sans charge
+  avecArrosoir(s, 2);
+  s.arrosoir = { charges: 5 };
+  for (const p of carre) p.arrose = false;
+  carre.find((p) => p.case === coin + 1).arrose = true;
+  const r = arroserGeste(s, cible.id);
+  assertEqual([r.arrosees.length, chargesArrosoir(s)], [1, 4]);
+  // vide : le message le dit
+  s.arrosoir = { charges: 0 };
+  assert(/arrosoir est vide/.test(arroserGeste(s, carre.find((p) => p.case === coin + W).id).error));
+});
+
+test('F7 : une vieille partie, sa cruche de l\'inventaire et son eau, retrouve l\'arrosoir', () => {
+  const s = garden();
+  s.inventaire.cruche = [{ qty: 1, nightsLeft: null, origin: 'atelier' }];
+  s.cruche = { ml: 4000 };
+  s.compagnon = { ...s.compagnon, ml: 3000 };
+  s.didacticielIle = { etape: 3, fini: false, passees: ['cruche'] };
+  const r = reparerPartie(s);
+  assert(!('cruche' in r.inventaire) && !('cruche' in r), 'plus de cruche');
+  assertEqual([r.outils.arrosoir, chargesArrosoir(r), r.compagnon.charges, 'ml' in r.compagnon], [true, NV[0].charges, NV[0].charges, false]);
+  assertEqual(r.didacticielIle.passees, ['arrosoir']);
 });
 
 /* ---------- le lit ---------- */
@@ -230,7 +304,7 @@ test('toucher le puits : le personnage y marche par la porte, sans traverser de 
   assertEqual(r, { ok: true, puits: F.PUITS });
   assertEqual(s.puise, [], 'pas encore rempli : il y va d\'abord');
   const pas = vivre(s, 30);
-  assertEqual(s.puise, [F.PUITS], 'arrivé, il puise : le jeu remplit la cruche');
+  assertEqual(s.puise, [F.PUITS], 'arrivé, il puise : le jeu remplit l\'arrosoir');
   // tout le trajet : jamais dans un mur, et par la porte
   let porte = false;
   for (const p of pas) {
@@ -299,7 +373,7 @@ test('les blocs qui bloquent (DATA, bloque) ferment leur case sur la carte : ruc
 });
 
 test('arroser loin du puits : il y marche (jamais de saut), et la plante n\'est arrosée sur la carte qu\'à son geste', () => {
-  // Le bug : la cruche remplie au puits, les plantes qui restaient (arrosées par le jeu à ce moment-là) se
+  // Le bug : l'arrosoir rempli au puits, les plantes qui restaient (arrosées par le jeu à ce moment-là) se
   // montraient arrosées pendant qu'il était encore au puits (la retenue durait 9 s au plus), et une plante à plus
   // de 24 cases de chemin le faisait apparaître d'un coup à côté d'elle.
   const F = ferme(), s = scene(F);
@@ -310,7 +384,7 @@ test('arroser loin du puits : il y marche (jamais de saut), et la plante n\'est 
   const avant = { jour: 1, heure: 9, plots: [{ case: P, culture: 'carotte', arrosee: false }] };
   const apres = { jour: 1, heure: 9, plots: [{ case: P, culture: 'carotte', arrosee: true }] };
   s.fermier.filter(avant);
-  // le jeu l'arrose (la cruche remplie, l'arrosage reprend) : la carte la garde sèche jusqu'au geste
+  // le jeu l'arrose (l'arrosoir rempli, l'arrosage reprend) : la carte la garde sèche jusqu'au geste
   const vue = () => s.fermier.filter(apres).plots.find((p) => p.case === P).arrosee;
   assertEqual(vue(), false, 'pas encore : il est au puits');
   const pas = [], vu = [];

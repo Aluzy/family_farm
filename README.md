@@ -214,7 +214,7 @@ vérifiée puis jouée par `executerCommande(state, cmd)` avec les fonctions du 
 rend les commandes inverses qui la défont : le bouton ↶ Annuler du chantier (`js/ui/chantier.js`)
 les joue. Le potager et la nuit passent aussi par des commandes, sans inverse (`potager.planter`,
 `potager.arroser`, `potager.recolter`, `potager.labourer`, `potager.toutPlanter`, `potager.toutArroser`,
-`potager.toutRecolter`, `cruche.remplir`, `poules.nourrir`, `etable.tondre`, `ramassage.prendre`, `cuisine.lancer`, `frigo.ranger`, `manger`…, `nuit.dormir` : les boutons, la carte, les tracés, la cruche,
+`potager.toutRecolter`, `arrosoir.remplir`, `poules.nourrir`, `etable.tondre`, `ramassage.prendre`, `cuisine.lancer`, `frigo.ranger`, `manger`…, `nuit.dormir` : les boutons, la carte, les tracés, l'arrosoir,
 le bouton Dormir ; `nuit.partagee`, la nuit d'un monde en ligne, que seul le monde joue). L'interface les émet par `executer(type, args)` (`js/ui/commandes.js`, qui leur
 donne un identifiant unique et **sauvegarde la partie juste après chaque commande réussie** : une seule
 sauvegarde par geste, même pour un tracé de plusieurs blocs ; la sauvegarde de toutes les 10 s reste

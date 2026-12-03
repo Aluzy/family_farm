@@ -319,7 +319,7 @@ export const RAW_DATA = {
             "sous": "Le puits, l'arrosoir, puis arroser",
             "taches": [
               { "type": "etat", "quoi": "puits", "guide": "puits" },
-              { "type": "etat", "quoi": "cruche", "guide": "puits" },
+              { "type": "etat", "quoi": "arrosoir", "guide": "puits" },
               { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }
             ]
           },
@@ -685,7 +685,6 @@ export const RAW_DATA = {
       "categorie": "matériau",
       "rachetable": false
     },
-    "cruche": { "nom": "Arrosoir", "icone": "🏺", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_bois": { "nom": "Mur en bois", "icone": "🧱‍🟫", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "paroi_vitree": { "nom": "Paroi vitrée", "icone": "🧱‍🪟", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "plancher": { "nom": "Plancher", "icone": "🟫‍🪚", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -2340,7 +2339,11 @@ export const RAW_DATA = {
       "mur_brique_bleue": { "entrees": { "pierre": 3, "colorant_bleu": 1 }, "sortie": { "mur_brique_bleue": 1 }, "coefPrix": 145 },
       "mur_pierre_taille": { "entrees": { "pierre": 5 }, "sortie": { "mur_pierre_taille": 1 }, "coefPrix": 135 },
       "mur_bois": { "entrees": { "bois": 2 }, "sortie": { "mur_bois": 1 }, "coefPrix": 145 },
-      "cruche": { "entrees": { "bois": 3 }, "sortie": { "cruche": 1 }, "coefPrix": 135 },
+      "arrosoir": { "entrees": { "bois": 3 }, "outil": "arrosoir" },
+      "arrosoir_cuivre": { "entrees": { "lingot_cuivre": 2, "planche": 1 }, "outil": "arrosoir", "niveau": 2 },
+      "arrosoir_fer": { "entrees": { "lingot_fer": 2, "lingot_cuivre": 1 }, "outil": "arrosoir", "niveau": 3 },
+      "arrosoir_or": { "entrees": { "lingot_or": 2, "lingot_fer": 1 }, "outil": "arrosoir", "niveau": 4 },
+      "arrosoir_platine": { "entrees": { "lingot_platine": 2, "lingot_or": 1 }, "outil": "arrosoir", "niveau": 5 },
       "paroi_vitree": { "entrees": { "pierre": 2, "lingot_fer": 1 }, "sortie": { "paroi_vitree": 1 }, "coefPrix": 145 },
       "porte": { "entrees": { "planche": 3 }, "sortie": { "porte": 1 }, "coefPrix": 135 },
       "plancher": { "entrees": { "bois": 2 }, "sortie": { "plancher": 1 }, "coefPrix": 145 },
@@ -4448,7 +4451,19 @@ export const RAW_DATA = {
     "GRAINES": { "pin": "pomme_de_pin", "arbre": "gland" },
     "POUSSE": [2, 4]
   },
-  "CRUCHE": { "LITRES": 10 },
+  "ARROSOIR": {
+    "NOM": "Arrosoir",
+    "ARTICLE": "un",
+    "ICONE": "🚿‍🪵",
+    "PRIX": 20,
+    "NIVEAUX": [
+      { "nom": "bois", "icone": "🚿‍🪵", "charges": 8, "energie": 2, "forme": [[0, 0]] },
+      { "nom": "cuivre", "icone": "🚿‍🟠", "charges": 16, "energie": 2, "forme": [[0, 0], [1, 0]] },
+      { "nom": "fer", "icone": "🚿‍⚙", "charges": 30, "energie": 2, "forme": [[0, 0], [1, 0], [2, 0]] },
+      { "nom": "or", "icone": "🚿‍🟡", "charges": 48, "energie": 1, "forme": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+      { "nom": "platine", "icone": "🚿‍⚪", "charges": 72, "energie": 1, "forme": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] }
+    ]
+  },
   "PIOCHE": {
     "NOM": "Pioche",
     "ICONE": "⚒️",
@@ -7888,7 +7903,7 @@ export const RAW_DATA = {
               "sous": "Le puits, l'arrosoir, puis arroser",
               "taches": [
                 { "type": "etat", "quoi": "puits", "guide": "puits" },
-                { "type": "etat", "quoi": "cruche", "guide": "puits" },
+                { "type": "etat", "quoi": "arrosoir", "guide": "puits" },
                 { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }
               ]
             },
@@ -8479,7 +8494,7 @@ export const RAW_DATA = {
         { "id": "houe", "icone": "🛠️", "ligne": "Fabrique la houe à l'Atelier." },
         { "id": "labour", "icone": "🟫", "ligne": "Laboure 3 cases d'herbe." },
         { "id": "semis", "icone": "🌱", "ligne": "Sème une graine." },
-        { "id": "cruche", "icone": "💧", "ligne": "Fabrique le puits et l'arrosoir, pose le puits." },
+        { "id": "arrosoir", "icone": "💧", "ligne": "Fabrique le puits et l'arrosoir, pose le puits." },
         { "id": "arroser", "icone": "💦", "ligne": "Remplis l'arrosoir au puits, arrose." },
         { "id": "recolte", "icone": "🥕", "ligne": "Récolte ta première plante mûre." },
         { "id": "place", "icone": "🪧", "ligne": "Pose le panneau du village : la place, où arrivent les villageois." },

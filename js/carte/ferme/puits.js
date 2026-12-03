@@ -1,12 +1,12 @@
-/* carte/ferme/puits.js — la scène de la ferme : aller remplir la cruche au puits (fiche 17).
+/* carte/ferme/puits.js — la scène de la ferme : aller remplir l'arrosoir au puits (fiche 17).
  *
- * Un appui sur le puits posé (ou sur la case de la cruche, dans la barre d'outils : js/ui/outils.js),
- * la cruche pas pleine : la page demande à la scène d'y envoyer le personnage (FarmStage.allerAuPuits).
+ * Un appui sur le puits posé (ou sur la case de l'arrosoir, dans la barre d'outils : js/ui/outils.js),
+ * l'arrosoir pas plein : la page demande à la scène d'y envoyer le personnage (FarmStage.allerAuPuits).
  * Il y va par un vrai chemin (js/fermier.js puiser : la même recherche que ses autres trajets, qui
  * passe par les portes et contourne les murs, les meubles et les blocs ; jamais sauté), se place à
  * côté du puits, tourné vers lui (dessous d'abord : on le voit de dos ; puis à gauche, à droite, au-
- * dessus), plonge la cruche et la remonte : alors seulement le jeu la remplit (le pont :
- * ctx.bridge.puiser(case du puits), js/engine/cruche.js remplirCruche, qui ne remplit que sur la case
+ * dessus), plonge l'arrosoir et la remonte : alors seulement le jeu la remplit (le pont :
+ * ctx.bridge.puiser(case du puits), js/engine/arrosoir.js remplirArrosoir, qui ne remplit que sur la case
  * d'un puits). Un puits qu'on ne peut pas rejoindre (enfermé, le personnage dans une pièce sans
  * porte) ou trop loin (plus de PUITS_MAX cases de chemin, ou hors de portée de la recherche : dans le
  * grand monde, loin de la ferme) : rien ne bouge, la page le dit.
@@ -20,7 +20,7 @@
   const F = global.FermeCarte;
   const { T } = F.C;
   // Au-delà de tant de cases de chemin, le puits est trop loin : on ne traverse pas la ferme
-  // pour une cruche (la ferme fait 144 cases de large).
+  // pour un arrosoir (la ferme fait 144 cases de large).
   const PUITS_MAX = 90;
 
   F.partie({
@@ -44,8 +44,8 @@
       return out;
     },
 
-    // Fiche 17 : le personnage va remplir la cruche au puits le plus proche par le chemin.
-    // { ok: true } : il y va (le jeu remplit la cruche quand il puise) ; sinon { ok: false,
+    // Fiche 17 : le personnage va remplir l'arrosoir au puits le plus proche par le chemin.
+    // { ok: true } : il y va (le jeu remplit l'arrosoir quand il puise) ; sinon { ok: false,
     // raison } : 'sans' (pas de personnage sur la carte, ou pas de puits posé), 'ferme' (aucun
     // chemin ne mène à un puits), 'loin' (trop loin). `apres` : il y va après ce qu'il a déjà à
     // faire (js/fermier.js puiser).

@@ -2,14 +2,14 @@
  *
  * Le compagnon (le second adulte du foyer, js/famille-ferme.js) a, en plus des bêtes, des tâches à
  * lui (js/engine/compagnon.js tachesCompagnon) : « arroser:<case> » (un légume qui a soif),
- * « puits:<case> » (remplir sa cruche), « cuisiner » (à la cuisinière posée), « ramasser:<id> » (un
+ * « puits:<case> » (remplir son arrosoir), « cuisiner » (à la cuisinière posée), « ramasser:<id> » (un
  * morceau de bois ou une petite pierre posés ce matin, js/carte/ferme/cueillette.js) ; et ce que le joueur
  * lui demande : « recolter:<case> » (un légume mûr), « cueillir:<case> » (un arbre en fruits). Pour chacune,
  * lieuCompagnon donne où il se tient et le geste qu'il y fait :
  *
  *   { x, y (ses pieds), face, flip (tourné vers ce qu'il travaille), geste }
  *
- * geste : 'arroser' (la cruche penchée, les images arrose_<vue>_<n>), 'puiser' (penché sur la
+ * geste : 'arroser' (l'arrosoir penché, les images arrose_<vue>_<n>), 'puiser' (penché sur la
  * margelle, plante_<vue>_<n>, comme le personnage), 'cuisiner' (à la cuisinière, cuisine_<n>),
  * 'ramasser' (il se baisse, ramasse_<n>). Le dessin des gestes est dans js/famille-ferme.js
  * (GESTES) ; le chemin, celui du personnage (fermier.path : par les portes, jamais au travers d'un

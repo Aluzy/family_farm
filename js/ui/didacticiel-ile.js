@@ -12,7 +12,7 @@
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import { countItem } from '../engine/inventory.js';
-import { aCruche, eauCruche } from '../engine/cruche.js';
+import { aArrosoir, chargesArrosoir } from '../engine/arrosoir.js';
 import { etapeIle, majDidacticielIle, passerDidacticielIle, passerEtapeIle } from '../engine/didacticiel-ile.js';
 import { distanceAuComptoir, PORT } from '../engine/port.js';
 import { marcheOuvert } from '../engine/devices.js';
@@ -72,12 +72,12 @@ const UI = {
     texte: document.querySelector('#modal-root [data-action="plant"]') ? 'Choisis la carotte.' : hoeMode ? 'Range la houe (touche-la).' : 'Touche la terre pour semer.',
     cible: ETAPES_UI.semis.cible(),
   }),
-  cruche: () => {
+  arrosoir: () => {
     if (countItem(state, 'puits_pierre') > 0 && !atelierOuvertFenetre()) return { texte: buildMode === 'puits' ? 'Pose le puits sur l\'herbe.' : 'Pose le puits : 🔨 Construire.', cible: construire('puits') };
-    return aLAtelier(['puits_pierre', 'cruche'].filter((id) => (id === 'cruche' ? !aCruche(state) : countItem(state, 'puits_pierre') < 1)), 'le puits et l\'arrosoir');
+    return aLAtelier(['puits_pierre', 'arrosoir'].filter((id) => (id === 'arrosoir' ? !aArrosoir(state) : countItem(state, 'puits_pierre') < 1)), 'le puits et l\'arrosoir');
   },
   arroser: () => ({
-    texte: buildMode ? 'Range le menu Construire (✕).' : eauCruche(state) > 0 ? 'Touche ta plante pour l\'arroser.' : 'Remplis l\'arrosoir au puits.',
+    texte: buildMode ? 'Range le menu Construire (✕).' : chargesArrosoir(state) > 0 ? 'Touche ta plante pour l\'arroser.' : 'Remplis l\'arrosoir au puits.',
     cible: ETAPES_UI.arroser.cible(), carte: ETAPES_UI.arroser.carte(),
   }),
   recolte: () => ({ texte: 'Ta plante mûrit : récolte-la.' }),

@@ -14,20 +14,20 @@ import { ACTIONS, registerActions } from './actions.js';
 import { persistState } from './storage.js';
 import { closeStageWindow, stageInterior, stageWindow } from './stage-windows.js';
 import { buildSlotHtml } from './chantier.js';
-import { crucheContenu } from './cruche.js';
-import { jaugeCruche } from '../engine/cruche.js';
-import { buildMode, crucheMode, setBuildMode, setCrucheMode } from './store.js';
+import { arrosoirContenu } from './arrosoir.js';
+import { jaugeArrosoir } from '../engine/arrosoir.js';
+import { buildMode, arrosoirMode, setBuildMode, setArrosoirMode } from './store.js';
 import { chevalMonte, chevalOu, chevalPossede, toggleCheval } from '../engine/cheval.js';
 import { ouvrirFicheCheval, rangeeGalopHtml } from './galop.js';
 
 /* ---------- la roue des outils, en bas à droite de la carte ---------- */
 
-// Un rond, dans le coin en bas à droite, montre ce qu'on a en main : l'outil, la cruche, ou la main
+// Un rond, dans le coin en bas à droite, montre ce qu'on a en main : l'outil, l'arrosoir, ou la main
 // (rien). Un appui sur lui l'ouvre : il monte un peu en diagonale et devient une roue,
-// les choix posés en cercle autour de lui (la main, les outils fabriqués, la cruche, le cheval,
+// les choix posés en cercle autour de lui (la main, les outils fabriqués, l'arrosoir, le cheval,
 // Construire : seulement ce qu'on a). Un appui sur un choix le prend et la roue se referme ; un appui
 // sur le rond, la roue ouverte, la referme sans rien changer. On n'arrose (d'un appui sur une culture ou
-// en glissant) que la cruche prise ; aller au puits la met au centre (js/ui/cruche.js). Le cheval : monter en selle ou en descendre, le centre ne change pas.
+// en glissant) que l'arrosoir pris ; aller au puits la met au centre (js/ui/arrosoir.js). Le cheval : monter en selle ou en descendre, le centre ne change pas.
 export let roueOuverte = false;
 const ROUE_RAYON = 118;        // (px : la distance du centre de la roue au centre d'une case)
 
@@ -41,10 +41,10 @@ function enMain() {
   return null;
 }
 
-// Ce que montre le centre de la roue : un outil, 'bati' (Construire), 'cruche' ou 'main'.
+// Ce que montre le centre de la roue : un outil, 'bati' (Construire), 'arrosoir' ou 'main'.
 function auCentre() {
   if (buildMode) return 'bati';
-  return enMain() || (crucheMode && jaugeCruche(state) ? 'cruche' : 'main');
+  return enMain() || (arrosoirMode && jaugeArrosoir(state) ? 'arrosoir' : 'main');
 }
 
 // Les choix de la roue, dans l'ordre (la main en haut, puis dans le sens des aiguilles d'une montre) :
@@ -60,8 +60,8 @@ function choixRoue() {
     const tenu = id === centre;
     l.push({ id, nom: pd ? `${def.NOM} en ${pd.nom}` : def.NOM, html: pd ? pd.icone : def.ICONE, action: tenu ? 'roue-fermer' : 'tool-use', attrs: ` data-outil="${id}"`, on: tenu });
   }
-  const cr = crucheContenu();
-  if (cr) l.push({ id: 'cruche', nom: cr.label, html: cr.html, action: 'roue-cruche', classe: ` cruche-slot${cr.vide ? ' vide-eau' : ''}`, on: centre === 'cruche' });
+  const cr = arrosoirContenu();
+  if (cr) l.push({ id: 'arrosoir', nom: cr.label, html: cr.html, action: 'roue-cruche', classe: ` arrosoir-slot${cr.vide ? ' vide-eau' : ''}`, on: centre === 'arrosoir' });
   if (chevalPossede(state)) {
     const C = DATA.CHEVAL, monte = chevalMonte(state);
     l.push({ id: 'cheval', nom: monte ? `${C.NOM} : en descendre` : `${C.NOM} : monter en selle`, html: C.ICONE, action: 'cheval-toggle', on: monte });
@@ -71,7 +71,7 @@ function choixRoue() {
 }
 
 // La roue des outils de la carte, ou '' : sur la carte de la ferme, sans fenêtre ouverte, dès qu'on a
-// autre chose que ses mains (un outil, la cruche, le cheval, Construire).
+// autre chose que ses mains (un outil, l'arrosoir, le cheval, Construire).
 export function toolBarHtml() {
   const l = choixRoue();
   if (l.length < 2) return '';
@@ -335,16 +335,17 @@ registerActions({
   'roue-fermer': () => {
     refresh();
   },
-  // La main : ranger l'outil (et la cruche).
+  // La main : ranger l'outil (et l'arrosoir).
   'roue-main': () => {
     if (hoeMode) ACTIONS['hoe-toggle']();
-    setAxeMode(false); setPickMode(false); setRodMode(false); setScytheMode(false); setCrucheMode(false);
+    setAxeMode(false); setPickMode(false); setRodMode(false); setScytheMode(false); setArrosoirMode(false);
     refresh();
   },
-  // La cruche au centre (l'outil en main est rangé).
+  // L'arrosoir au centre (l'outil en main est rangé).
+  // (l'action garde son nom d'avant, « roue-cruche » : worker/src/report.mjs la classe sous ce nom)
   'roue-cruche': () => {
     if (hoeMode) ACTIONS['hoe-toggle']();
-    setCrucheMode(true);
+    setArrosoirMode(true);
     refresh();
   },
   'axe-toggle': () => {

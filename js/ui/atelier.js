@@ -113,7 +113,7 @@ function besoinHtml(besoin) {
 
 // Le menu de l'Atelier reprend celui de Construire (js/ui/chantier.js) : des onglets
 // intercalaires posés sur une barre de cases (l'ouvert, plus haut, avec son nom ; les autres,
-// leur icône seule) : les outils, les matériaux (planches, cruche…), puis les catégories de
+// leur icône seule) : les outils, les matériaux (planches, cordes…), puis les catégories de
 // Construire (Bâtir, Maison, Élevage, Énergie, Machines), d'après le bloc que donne la recette.
 // Chaque case : ce qu'elle fabrique et combien on en a (pâlie quand il manque de quoi la
 // fabriquer). Tous les murs tiennent dans une case, qui ouvre leur bulle ; de même les portes

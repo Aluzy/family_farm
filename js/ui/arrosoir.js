@@ -1,14 +1,13 @@
-import { DATA } from '../engine/catalog.js';
-import { escapeHtml, formatNumber } from '../engine/format.js';
+import { escapeHtml } from '../engine/format.js';
 import { choisirLit, couchages, dormeurDuLit, litDuPrincipal } from '../engine/blocs.js';
-import { aCruche, crucheARemplir, jaugeCruche, remplirCruche } from '../engine/cruche.js';
+import { aArrosoir, arrosoirARemplir, iconeArrosoir, jaugeArrosoir, niveauArrosoir, remplirArrosoir } from '../engine/arrosoir.js';
 import { executer } from './commandes.js';
 import { GROUPE_MIN, groupDiscount } from '../engine/automation.js';
 import { TIRED } from '../engine/stamina.js';
 import { memberName } from '../engine/family.js';
 import { asleep } from '../engine/night.js';
 import { mainCharacter } from '../engine/depart.js';
-import { crucheMode, enLigne, setCoucher, setCrucheMode, state } from './store.js';
+import { arrosoirMode, enLigne, setCoucher, setArrosoirMode, state } from './store.js';
 import { actionGoToBed } from './stage-windows.js';
 import { villageoisDe } from '../engine/villageois.js';
 import { persistState } from './storage.js';
@@ -17,41 +16,40 @@ import { notify } from './toasts.js';
 import { registerActions, SOMMEIL_MESSAGE } from './actions.js';
 import { closeModal, openModal } from './modal.js';
 
-/* ---------- la cruche et le lit (fiche 17) ----------
-   La cruche : sa case dans la roue des outils (js/ui/outils.js) montre l'eau qui reste, d'une
-   jauge bleue qui baisse à chaque arrosage et remonte au puits. La cruche n'est pas un outil
-   qu'on prend en main (elle sert d'elle-même dès qu'on arrose une plante sans citerne) : sa jauge
-   reste donc toujours en vue, à côté des outils, plutôt que près d'un « outil en main » qui
-   n'existe pas pour elle. Un appui sur cette case, ou sur le puits de la carte, envoie le
-   personnage au puits (FarmStage.allerAuPuits, js/carte/ferme/puits.js) : il y marche, puise, et
-   alors seulement la cruche se remplit (puiserFromStage, js/engine/cruche.js remplirCruche).
+/* ---------- l'arrosoir et le lit (fiche 17 ; docs/jeu.md § 16, F5, F7, F8) ----------
+   L'arrosoir : sa case dans la roue des outils (js/ui/outils.js) montre les charges qui restent, d'une jauge bleue qui
+   baisse à chaque parcelle arrosée (une charge chacune) et remonte au puits. On n'arrose que l'arrosoir pris (un appui
+   sur sa case : il vient au centre de la roue) ; un geste arrose la parcelle touchée et celles de la forme de son
+   niveau (js/engine/crops.js arroserGeste). Un appui sur sa case, ou sur le puits de la carte, envoie le personnage au
+   puits (FarmStage.allerAuPuits, js/carte/ferme/puits.js) : il y marche, puise, et alors seulement l'arrosoir se
+   remplit (puiserFromStage, js/engine/arrosoir.js remplirArrosoir).
    Le lit : le premier appui sur un lit (ou une paillasse) de la carte en fait le lit du personnage principal
    (js/engine/blocs.js choisirLit). Ensuite, un appui sur son lit l'y couche, de 20 h à 7 h (TEMPS.HEURE_COUCHER,
    HEURE_LEVER ; le jour : « Tu ne peux pas dormir la journée. ») ; sur un autre, « Tu veux changer de lit ? » (le
    membre de la famille qui l'avait prend son ancien lit ; celui d'un villageois ne se prend pas). Endormi, un appui
    sur lui demande « Tu veux te lever ? ». */
 
-// La cruche dans la roue des outils (sa case, et le centre quand elle y est : js/ui/outils.js), ou null sans
-// cruche : son icône, une jauge verticale (l'eau, de bas en haut), les litres qui restent, et son nom.
-export function crucheContenu() {
-  const j = jaugeCruche(state);
+// L'arrosoir dans la roue des outils (sa case, et le centre quand il y est : js/ui/outils.js), ou null sans arrosoir :
+// l'icône de son niveau, une jauge verticale (l'eau, de bas en haut), les charges qui restent, et son nom.
+export function arrosoirContenu() {
+  const j = jaugeArrosoir(state);
   if (!j) return null;
   const pct = Math.round(j.part * 100);
-  const litres = formatNumber(j.litres);
-  const etat = j.vide ? 'vide' : j.pleine ? 'plein' : `${litres} L sur ${DATA.CRUCHE.LITRES}`;
+  const d = niveauArrosoir(state);
+  const etat = j.vide ? 'vide' : j.pleine ? 'plein' : `${j.charges} charges sur ${j.plein}`;
   return {
     vide: j.vide,
-    label: `Cruche ${etat}`,
-    html: `<span class="cruche-icone" aria-hidden="true">${DATA.OBJETS.cruche.icone}</span>`
-      + `<span class="cruche-jauge" role="meter" aria-label="Eau de l'arrosoir" aria-valuemin="0" aria-valuemax="${DATA.CRUCHE.LITRES}" aria-valuenow="${j.litres}" aria-valuetext="${litres} L"><span style="height:${pct}%"></span></span>`
-      + `<span class="cruche-litres num" aria-hidden="true">${litres}</span>`,
+    label: `Arrosoir en ${d.nom} ${etat}`,
+    html: `<span class="arrosoir-icone" aria-hidden="true">${iconeArrosoir(state)}</span>`
+      + `<span class="arrosoir-jauge" role="meter" aria-label="Eau de l'arrosoir" aria-valuemin="0" aria-valuemax="${j.plein}" aria-valuenow="${j.charges}" aria-valuetext="${j.charges} charges"><span style="height:${pct}%"></span></span>`
+      + `<span class="arrosoir-charges num" aria-hidden="true">${j.charges}</span>`,
   };
 }
 
-// Arroser en glissant (js/farm-stage.js arroseStart) : les cultures tracées, arrosées une à une
-// dans l'ordre du tracé (le personnage y passe ensuite, js/fermier.js). La cruche vide en chemin :
-// il va la remplir au puits, et les cultures qui restent sont arrosées quand elle est pleine
-// (arrosageReste, repris par puiserFromStage). Plus d'énergie, ou une autre raison : on s'arrête.
+// Arroser en glissant (js/farm-stage.js arroseStart) : les cultures tracées, un geste d'arrosoir sur chacune qui a
+// encore soif, dans l'ordre du tracé (le personnage y passe ensuite, js/fermier.js). L'arrosoir vide en chemin : il va
+// le remplir au puits, et les cultures qui restent sont arrosées quand il est plein (arrosageReste, repris par
+// puiserFromStage). Plus d'énergie, ou une autre raison : on s'arrête.
 let arrosageReste = [];
 
 function parcelleDeCase(c) {
@@ -68,9 +66,9 @@ function arroserCases(cases) {
     const p = parcelleDeCase(cases[i]);
     if (!p || !p.culture || p.arrose) continue;
     const r = executer('potager.arroser', { parcelle: p.id });
-    if (r.ok) { n += 1; continue; }
+    if (r.ok) { n += r.arrosees ? r.arrosees.length : 1; continue; }
     // (la cruche est vide : la suite attend qu'elle soit remplie)
-    if (aCruche(state) && /arrosoir est vide/.test(r.error)) { vide = true; arrosageReste = cases.slice(i); break; }
+    if (aArrosoir(state) && /arrosoir est vide/.test(r.error)) { vide = true; arrosageReste = cases.slice(i); break; }
     raison = raison || r.error;
     if (r.error === TIRED) break;
   }
@@ -79,7 +77,7 @@ function arroserCases(cases) {
   if (n) persistState();
   refresh();
   // (l'arrosage réussi ne se dit pas : seuls les refus s'affichent)
-  if (vide) notify(`${DATA.OBJETS.cruche.icone} L'arrosoir est vide : au puits d'abord, puis on arrose.`);
+  if (vide) notify(`${iconeArrosoir(state)} L'arrosoir est vide : au puits d'abord, puis on arrose.`);
   else if (raison) notify(raison, { son: 'erreur' });
   if (vide) allerAuPuits(true);
 }
@@ -88,14 +86,14 @@ function arroserCases(cases) {
 // arroser en glissant, après les arrosages déjà faits).
 export function allerAuPuits(apres = false) {
   if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-  const r = crucheARemplir(state);
-  if (!r.ok) { notify(`${DATA.OBJETS.cruche.icone} ${r.error}`); return; }
+  const r = arrosoirARemplir(state);
+  if (!r.ok) { notify(`${iconeArrosoir(state)} ${r.error}`); return; }
   const S = window.FarmStage;
   const go = S && S.allerAuPuits ? S.allerAuPuits(apres) : { ok: false, raison: 'sans' };
-  if (go.ok) { setCrucheMode(true); refresh(); return; }   // (la cruche au centre de la roue des outils)
-  if (go.raison === 'loin') notify(`${DATA.OBJETS.cruche.icone} Le puits est trop loin d'ici : rapproche-toi de la ferme pour remplir l'arrosoir.`);
-  else if (go.raison === 'ferme') notify(`${DATA.OBJETS.cruche.icone} Impossible d'aller au puits : aucun chemin n'y mène (une porte manque, ou le puits est enfermé).`);
-  else notify(`${DATA.OBJETS.cruche.icone} Pour remplir l'arrosoir, va au puits de la ferme : touche-le.`);
+  if (go.ok) { setArrosoirMode(true); refresh(); return; }   // (la cruche au centre de la roue des outils)
+  if (go.raison === 'loin') notify(`${iconeArrosoir(state)} Le puits est trop loin d'ici : rapproche-toi de la ferme pour remplir l'arrosoir.`);
+  else if (go.raison === 'ferme') notify(`${iconeArrosoir(state)} Impossible d'aller au puits : aucun chemin n'y mène (une porte manque, ou le puits est enfermé).`);
+  else notify(`${iconeArrosoir(state)} Pour remplir l'arrosoir, va au puits de la ferme : touche-le.`);
 }
 
 // La carte (js/carte/ferme/puits.js) : le personnage a puisé au puits de la case `casePuits`
@@ -103,8 +101,8 @@ export function allerAuPuits(apres = false) {
 export function puiserFromStage(casePuits) {
   if (asleep(state)) return null;
   const c = casePuits === null || casePuits === undefined ? null : Number(casePuits);
-  const r = Number.isInteger(c) && c >= 0 ? executer('cruche.remplir', { case: c }) : remplirCruche(state, c);
-  if (!r.ok) { arrosageReste = []; notify(`${DATA.OBJETS.cruche.icone} ${r.error}`); return r; }
+  const r = Number.isInteger(c) && c >= 0 ? executer('arrosoir.remplir', { case: c }) : remplirArrosoir(state, c);
+  if (!r.ok) { arrosageReste = []; notify(`${iconeArrosoir(state)} ${r.error}`); return r; }
   persistState();
   refresh();
   // (un arrosage en glissant attendait la cruche pleine : il reprend où il s'était arrêté)
@@ -135,7 +133,7 @@ registerActions({
   // Arroser en glissant (js/farm-stage.js) : `cases`, les cultures tracées, dans l'ordre.
   'water-many': (target) => {
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    if (!crucheMode) return;                  // (on n'arrose que la cruche prise : la roue des outils)
+    if (!arrosoirMode) return;                  // (on n'arrose que la cruche prise : la roue des outils)
     arroserCases(String(target.dataset.cases || '').split(',').map(Number).filter((t) => Number.isInteger(t)));
   },
   // La carte : un appui sur un lit (`lit` : son couchage, modèle.couchages). Le premier choisit son lit ; sur son lit,

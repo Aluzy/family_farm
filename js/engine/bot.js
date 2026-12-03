@@ -48,7 +48,7 @@ import { aVendreDeLaTournee, attribuer, donnerOutil, marquerAVendre, postesDe, r
 import { acheterPalier, BRANCHES, charretteDu, etatCharrette } from './charrette.js';
 import { soldeLePlusBas } from './tableau.js';
 import { paliersSuivis } from './paliers.js';
-import { aCruche, crucheCapacite, eauCruche, puitsCases, puitsPose, remplirCruche } from './cruche.js';
+import { chargesArrosoir, chargesPlein, puitsCases, puitsPose, remplirArrosoir } from './arrosoir.js';
 import { atelierConstruit, buildAtelier, commerceQuiLeFait, craft, craftStatus, ramassables, ramasser } from './atelier.js';
 import { commencerObjectifs, majObjectifs } from './objectifs.js';
 import { HAMEAU_VILLAGE, parlerAmitie } from './amitie.js';
@@ -161,7 +161,7 @@ export function botFabriquer(state, id, n = 1) {
   return true;
 }
 
-// Un outil de l'Atelier (houe, faux, hache, pioche, canne), fabriqué s'il manque. → vrai s'il l'a.
+// Un outil de l'Atelier (houe, faux, hache, pioche, canne, arrosoir), fabriqué s'il manque. → vrai s'il l'a.
 function botOutil(state, id) {
   if (id === 'houe' ? hasHoe(state) : hasTool(state, id)) return true;
   return botFabriquer(state, id);
@@ -709,17 +709,17 @@ export function botFarm(state) {
   }
   const thirsty = allPlots(state).filter((p) => p.culture && !p.arrose && !isMature(p));
   thirsty.sort((a, b) => b.stade - a.stade);
-  // (la cruche vide : il va la remplir au puits, puis la parcelle arrosée)
-  for (const p of thirsty) if (!water(state, p.id).ok && remplirCruche(state, puitsCases(state)[0]).ok) water(state, p.id);
+  // (l'arrosoir vide : il va le remplir au puits, puis la parcelle arrosée)
+  for (const p of thirsty) if (!water(state, p.id).ok && remplirArrosoir(state, puitsCases(state)[0]).ok) water(state, p.id);
 }
 
-// Avant la pompe : le puits (son bloc fabriqué à l'Atelier, posé : botBatir) et la cruche (fabriquée à
-// l'Atelier), remplie au puits.
+// Avant la pompe : le puits (son bloc fabriqué à l'Atelier, posé : botBatir) et l'arrosoir (fabriqué à
+// l'Atelier), rempli au puits.
 function botEau(state) {
   if (!houseRepaired(state)) return;
   if (!puitsPose(state) && !botBatir(state, 'puits').buy().ok) return;
-  if (!aCruche(state) && !botFabriquer(state, 'cruche')) return;
-  if (eauCruche(state) < crucheCapacite()) remplirCruche(state, puitsCases(state)[0]);
+  if (!botOutil(state, 'arrosoir')) return;
+  if (chargesArrosoir(state) < chargesPlein(state)) remplirArrosoir(state, puitsCases(state)[0]);
 }
 
 // Tuiles labourables, des plus proches de l'ancienne Zone de culture aux plus lointaines

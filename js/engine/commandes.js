@@ -40,14 +40,14 @@
 
    Les commandes du potager et de la nuit (sans inverse : une graine semée, une parcelle arrosée, une
    récolte, une nuit dormie ne se défont pas ; l'énergie dépensée non plus) :
-     potager.planter  { parcelle, culture }    semer une parcelle (son identifiant), à la main
+     potager.arroser  { parcelle }             un geste d'arrosoir : la parcelle et la forme de son niveau (crops.js arroserGeste)
      potager.arroser  { parcelle }
      potager.recolter { parcelle, direct?, faux? } (direct : à l'inventaire, sans attendre le personnage ; faux : fauchée)
      potager.labourer { case }                 labourer une case d'herbe (ou reboucher une parcelle vide)
      potager.toutPlanter  { lieu, culture }    « Planter partout », « Arroser tout », « Récolter tout »
      potager.toutArroser  { lieu }
      potager.toutRecolter { lieu, direct? }
-     cruche.remplir   { case }                 remplir la cruche au puits de cette case
+     arrosoir.remplir { case }                 remplir l'arrosoir au puits de cette case
      bac.semer        { case, fleur }          semer une graine de fleur dans un bac à fleurs vide (js/engine/bacs.js)
      bac.recolter     { case }                 couper à la faux les fleurs d'un bac en fleurs
      massif.cueillir  { case }                 cueillir à la main les fleurs semées dans l'herbe (js/engine/massifs.js)
@@ -191,9 +191,9 @@ import {
 } from './blocs.js';
 import { AUCUN, tapisserMurs, tapisserPiece } from './papiers.js';
 import { deplacerEtage, dessusEtage, etageBlocs, etageCouvertes, fenetresHautes, peindreEtage, poserEtage, poserSolEtage, reprendreEtage, reprendreSolEtage, sensEtage, solsEtage, tournerEtage } from './etage.js';
-import { harvest, hoe, plant, water } from './crops.js';
+import { arroserGeste, harvest, hoe, plant } from './crops.js';
 import { harvestAll, plantAll, setSemis, upgradeRobotBattery, waterAll } from './automation.js';
-import { remplirCruche } from './cruche.js';
+import { remplirArrosoir } from './arrosoir.js';
 import { buyPasture, feedAllHens, feedHen, setCowHerbs, shear, upgradePoulailler } from './animals.js';
 import { pickUp } from './ramassage.js';
 import { recolterBac, semerBac } from './bacs.js';
@@ -540,7 +540,7 @@ export const COMMANDES = {
   },
   'potager.arroser': {
     args: { parcelle: 'texte' },
-    executer: (state, { parcelle }) => water(state, parcelle),
+    executer: (state, { parcelle }) => arroserGeste(state, parcelle),
   },
   'potager.recolter': {
     args: { parcelle: 'texte', direct: 'drapeau?', faux: 'drapeau?' },
@@ -583,9 +583,9 @@ export const COMMANDES = {
   'compost.jeter': { args: { case: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { case: c, objet, quantite }) => jeterAuCompost(state, c, objet, quantite) },
   'potager.engrais': { args: { parcelle: 'texte' }, executer: (state, { parcelle }) => engraisser(state, parcelle) },
   'tonnelet.remplir': { args: { case: 'case', objet: 'objet' }, executer: (state, { case: c, objet }) => remplirTonnelet(state, c, objet) },
-  'cruche.remplir': {
+  'arrosoir.remplir': {
     args: { case: 'case' },
-    executer: (state, { case: c }) => remplirCruche(state, c),
+    executer: (state, { case: c }) => remplirArrosoir(state, c),
   },
   'poules.nourrir': { args: {}, executer: (state) => feedHen(state) },
   'poules.toutNourrir': { args: {}, executer: (state) => feedAllHens(state) },

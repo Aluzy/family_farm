@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le niveau des outils (docs/jeu.md § 16 : F11 la canne, F12 la hache, la pioche, la houe, la faux). Un outil qui a
+   Le niveau des outils (docs/jeu.md § 16 : F8 l'arrosoir, F11 la canne, F12 la hache, la pioche, la houe, la faux). Un outil qui a
    des niveaux les porte dans ses réglages (data/crops.json <OUTIL>.NIVEAUX : le premier, celui qu'on fabrique d'abord)
    ; une amélioration se fabrique à l'Atelier (ATELIER.RECETTES : outil, niveau), sur le niveau d'avant. La partie garde
    le niveau de chaque outil dans state.outils.niveau<Outil> (la pioche : niveauPioche, comme avant).
@@ -7,7 +7,7 @@
 import { DATA } from '../catalog.js';
 
 // Les réglages de chaque outil (data/crops.json).
-const CLES = { houe: 'HOUE', hache: 'HACHE', pioche: 'PIOCHE', faux: 'FAUX', canne: 'CANNE' };
+const CLES = { houe: 'HOUE', hache: 'HACHE', pioche: 'PIOCHE', faux: 'FAUX', canne: 'CANNE', arrosoir: 'ARROSOIR' };
 
 /**
  * Le champ de la partie qui garde le niveau de l'outil : « niveauPioche », « niveauCanne »…
@@ -65,13 +65,15 @@ export function niveauDef(state, outil) {
 export function refusNiveau(state, r) {
   const N = niveauxDe(r.outil);
   if (!N) return null;
-  const nom = DATA[CLES[r.outil]].NOM.toLowerCase(),
+  const D = DATA[CLES[r.outil]],
+    nom = D.NOM.toLowerCase(),
     n = niveauOutil(state, r.outil);
-  if (n >= r.niveau) return `Tu as déjà la ${nom} en ${N[n - 1].nom}.`;
+  // (l'article : « la canne », « l'arrosoir » ; « une canne », « un arrosoir »)
+  const le = /^[aeiouyéèêh]/.test(nom) ? `l'${nom}` : `${D.ARTICLE === 'un' ? 'le' : 'la'} ${nom}`,
+    un = `${D.ARTICLE === 'un' ? 'un' : 'une'} ${nom}`;
+  if (n >= r.niveau) return `Tu as déjà ${le} en ${N[n - 1].nom}.`;
   if (n < r.niveau - 1) {
-    return n
-      ? `Il te faut d'abord la ${nom} en ${N[r.niveau - 2].nom}.`
-      : `Il te faut d'abord une ${nom} (en ${N[0].nom}).`;
+    return n ? `Il te faut d'abord ${le} en ${N[r.niveau - 2].nom}.` : `Il te faut d'abord ${un} (en ${N[0].nom}).`;
   }
   return null;
 }
@@ -83,7 +85,7 @@ export function refusNiveau(state, r) {
  * @param {string} action
  */
 export function energieDuNiveau(state, action) {
-  const outil = { pecher: 'canne' }[action];
+  const outil = { pecher: 'canne', arroser: 'arrosoir' }[action];
   const d = outil ? niveauDef(state, outil) : null;
   return d && Number.isInteger(d.energie) ? d.energie : null;
 }
