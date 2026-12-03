@@ -585,8 +585,8 @@ village ; E15 et E17 les projets ; E16 les dons.
 
 ## 15. Ce qui reste à trancher ou à faire
 
-- **Le cahier d'évolution** (§ 16) : décidé, à faire par lots. Ce qu'il laisse ouvert : la recette de l'asperseur ;
-  les objets de décoration (`boutique`), que le port ne vend plus.
+- **Le cahier d'évolution** (§ 16) : décidé, à faire par lots. Les objets de décoration (`boutique`) ne s'obtiennent
+  pour l'instant nulle part (le port ne vend rien) ; on les garde, leur source reste à trouver.
 - **Le wagonnet et les tâches du port** : la voie du wagonnet et les postes de la pêche, du bois, de la pierre et de la
   tournée cherchent encore le port d'avant ; à brancher sur le port de l'île.
 - **L'ordre des paliers** : le palier 2 demande une vente au port, qui n'ouvre qu'avec un villageois installé (le palier
@@ -650,7 +650,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 
 - **F9 — L'asperseur remplace l'irrigation.** Un bloc posé sur une tuile arrose chaque matin, tout seul, **les 8
   tuiles qui l'entourent** ; sans pompe ni électricité. Il remplace l'arrosage automatique de l'arbre
-  (`ea_irrigation`, `ea_serre`, `ea_gestion`). Sa recette se fixe au lot de l'eau.
+  (`ea_irrigation`, `ea_serre`, `ea_gestion`). Il se fabrique à l'Atelier avec **3 lingots de platine**.
 - **F10 — La lune décroissante** ne réduit plus des litres : un geste d'arrosoir sur deux ne prend pas de charge.
 
 **Les outils et la pêche**
