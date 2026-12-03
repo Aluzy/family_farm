@@ -14,11 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-journee.
    ========================================================================== */
 
-import {
-  addItem, arriverVillageois, blocsPoses, caseBatissable, casesCouvertes, DATA, farmTerrain, journeeDuVillage,
-  lieuxDuVillage, maisonsMarquees, meteoDuJour, paroleVillageois, piecesCloses, poserBloc, positionVillageois,
-  testMaisonVillageois, ETATS_VILLAGEOIS, testCoinLibre,
-} from '../../js/engine/index.js';
+import { addItem, arriverVillageois, blocsPoses, casesCouvertes, DATA, farmTerrain, journeeDuVillage, lieuxDuVillage, maisonsMarquees, meteoDuJour, paroleVillageois, piecesCloses, poserBloc, positionVillageois, testMaisonVillageois, ETATS_VILLAGEOIS, testCoinLibre } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));

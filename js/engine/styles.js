@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmTerrain } from './terrain.js';
 
 /* ---------- les styles d'aménagement (data/styles.json, STYLES) ----------

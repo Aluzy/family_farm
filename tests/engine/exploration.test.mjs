@@ -6,18 +6,14 @@
    Lancer seul : node tests/run-tests.mjs exploration.
    ========================================================================== */
 
-import {
-  addItem, advanceNight, awakeMsAtHour, countItem, DATA, farmTerrain, nightLengthMs, startNight,
-} from '../../js/engine/index.js';
+import { addItem, countItem, DATA, farmTerrain } from '../../js/engine/index.js';
 import { equipementDe, poserTente, retirerTente, tentePortee } from '../../js/engine/equipement.js';
-import { dormirSousTente } from '../../js/engine/night.js';
-import { bivouacEnCours, nuitCouchee, nuitSansCouchage } from '../../js/engine/blocs.js';
+import { nuitSansCouchage } from '../../js/engine/blocs.js';
 import { assert, assertEqual, farm, test } from './aide.mjs';
 
 const TENTE = DATA.EQUIPEMENT.TENTE;
 // La case d'une partie loin de la ferme (au-delà de son bord est), ou sur la ferme.
 const loin = (s) => { const T = farmTerrain(s), F = T.FERME; return (F.Y + 2) * T.LARGEUR + F.X + F.LARGEUR + 20; };
-const dedans = (s) => { const T = farmTerrain(s), F = T.FERME; return (F.Y + 2) * T.LARGEUR + F.X + 2; };
 
 test('la tente : prise de l\'inventaire dans sa case, rangée ensuite', () => {
   const s = farm();

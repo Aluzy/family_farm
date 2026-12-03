@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { blocsPoses, casesCouvertes, estCloture, etatEnclos, maisonsMarquees, memoEnLot, piecesCloses, solsPoses } from './blocs.js';
 import { lieuPort } from './port.js';
@@ -96,7 +96,6 @@ export const BUTS_VILLAGEOIS = ['visite', 'rdv', 'promenade', 'eau', 'jardin', '
 const graineDe = (state) => farmSeed(state) || 'ile';
 const jourDe = (state) => Math.max(1, Math.floor(Number(state && state.day) || 1));
 const rngDe = (cle) => mulberry32(hache(cle));
-const sorteDe = (s) => DATA.ATELIER.BLOCS[s] || null;
 
 /* ---------- les lieux ---------- */
 

@@ -10,10 +10,8 @@ import { energyChip } from './energie.js';
 import { hoePanelHtml } from './houe.js';
 import { renderStarterCards } from './depart.js';
 import { isUnlocked } from '../engine/campaign.js';
-import {
-  formatCoins, formatLitres, formatLitresRate, formatNumber, formatWh, formatWhRate,
-} from '../engine/format.js';
-import { FERME_LINKS, hoeMode, setEcranFerme, state, tabAvailable, TABS } from './store.js';
+import { formatLitres, formatLitresRate, formatNumber, formatWh, formatWhRate } from '../engine/format.js';
+import { FERME_LINKS, setEcranFerme, state, tabAvailable, TABS } from './store.js';
 import { telView } from './consent.js';
 import { applyResult } from './game-actions.js';
 import { refresh } from './render.js';

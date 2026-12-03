@@ -10,9 +10,7 @@ import {
   setSeedReserve, sleep, soilCap, soilCapNext, soilCount, startPlots, takeItem, testAddSeeds,
   testSetLevel, valeurAliment, water, zoneTile, farmTerrain,
 } from '../../js/engine/index.js';
-import {
-  affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, T1, test, testBase, tireless,
-} from './aide.mjs';
+import { affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, test, testBase, tireless } from './aide.mjs';
 
 /* ---------- Lot 2 : potager, famille, santé, conserves ---------- */
 

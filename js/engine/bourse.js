@@ -3,7 +3,7 @@ import { canPay, fail, NO_COINS, pay } from './devices.js';
 import { earn } from './compta.js';
 import { clockHours, nightActive } from './clock.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { addItem } from './inventory.js';
 import { stockCount, takeStock } from './fridge.js';

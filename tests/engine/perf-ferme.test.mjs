@@ -5,11 +5,7 @@
    Lancer seul : node --test tests/engine/perf-ferme.test.mjs (ou node tests/run-tests.mjs perf-ferme).
    ========================================================================== */
 
-import {
-  addItem, arriverVillageois, attribuer, blocsPoses, DATA, donnerOutil, empreintePartie, escaliers, etageBlocs, farmSeed, horlogeDe,
-  migrate, nightActive, pasDuMonde, piecesCloses, portDuMonde, poseStatus, testFarmMap, testFermeConstruite, testMaisonVillageois,
-  villageoisDe,
-} from '../../js/engine/index.js';
+import { addItem, arriverVillageois, attribuer, blocsPoses, DATA, donnerOutil, empreintePartie, escaliers, etageBlocs, horlogeDe, migrate, nightActive, pasDuMonde, piecesCloses, poseStatus, testFarmMap, testFermeConstruite, testMaisonVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, garden, partie, test, poserPortEssai } from './aide.mjs';
 
 test('la ferme d\'essai : bâtiments, maisons meublées avec un étage, jardin ; sauvegardée et relue telle quelle', () => {

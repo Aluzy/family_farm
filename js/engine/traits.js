@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed } from './terrain.js';
 import { trouverVillageois, villageoisDe } from './villageois.js';
 import { positionVillageois } from './villageois-journee.js';

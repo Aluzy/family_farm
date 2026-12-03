@@ -113,7 +113,6 @@ function prisDe(state) {
   return state.monde.pris;
 }
 
-let version = 0;     // chaque écriture dans state.monde.pris (les cases ouvertes à se refaire)
 function ecrire(state, id, v) {
   const P = prisDe(state);
   // (l'île de 300 × 300 : une pièce prise ou cueillie l'est dans l'île même, qui la fait repousser ; rien n'en reste ici)
@@ -121,7 +120,6 @@ function ecrire(state, id, v) {
   // sans ses fruits (son dessin « apres »), jusqu'à son retour ; son entrée reste ici (repousseMonde l'efface).
   if (v && typeof v === 'object' && estPartieIle(state) && !(v.cueilli && !v.faux && resteCueillie(id))) { recolterSurLIle(state, id, v); v = undefined; }
   if (v === undefined) delete P[id]; else P[id] = v;
-  version++;
 }
 
 // Une pièce cueillie reste-t-elle en place ? Les plantes sauvages du monde (pas les fruitiers ni les cultures de
@@ -159,7 +157,6 @@ export function etatObjetMonde(state, id) {
 // La pièce est-elle prise (ni dessinée, ni fermée à la marche) ? Cueillie (là, sans ses fruits) ?
 const estPrise = (e) => !!e && typeof e === 'object' && !e.cueilli;
 const estCueillie = (e) => !!e && typeof e === 'object' && !!e.cueilli;
-export function objetPris(state, id) { return estPrise(etatObjetMonde(state, id)); }
 
 // Les identifiants des pièces prises, des pièces cueillies (pour la scène : js/ui/stage.js).
 export function mondePris(state) {
@@ -174,26 +171,6 @@ export function mondeCueillis(state) {
 // Les cases de la pièce `o` (lireIdMonde) qui ne se traversent pas (sa sorte : bloque).
 function casesFermees(o, W) {
   return (o.def.bloque || []).map(([dx, dy]) => (o.Y + dy) * W + o.X + dx);
-}
-
-// Les cases que les pièces prises rendent à la marche (un arbre abattu, un rocher cassé) : un Set,
-// refait seulement quand state.monde.pris change (caseMarchable le lit à chaque case examinée d'un
-// trajet : il doit coûter presque rien). Seules les fonctions de ce module l'écrivent (ecrire) ; une
-// partie relue a un autre objet.
-const ouvertesDe = new WeakMap();
-export function casesOuvertesMonde(state) {
-  const P = state && state.monde && state.monde.pris;
-  if (!P) return null;
-  const c = ouvertesDe.get(P);
-  if (c && c.version === version) return c.set;
-  const W = farmTerrain(state).LARGEUR, set = new Set();
-  for (const [id, e] of Object.entries(P)) {
-    if (!estPrise(e)) continue;
-    const o = lireIdMonde(id);
-    if (o) for (const t of casesFermees(o, W)) set.add(t);
-  }
-  ouvertesDe.set(P, { version, set });
-  return set;
 }
 
 // La case où la carte a vu le personnage en dernier (rien n'y repousse ; js/ui/stage.js).
@@ -370,19 +347,6 @@ export function ramasserMonde(state, id, depuis) {
   donner(state, items);
   finir(state, o, G);
   return { ok: true, items };
-}
-
-// Un habitant d'un hameau prend la pièce `id` sous les yeux du joueur (un bûcheron abat un arbre du
-// monde : habitants.js, fiche 7b). Elle suit les règles d'ici : prise jusqu'à son retour (le même
-// tirage que pour le joueur), sa région devient vue (elle repoussera) ; ni outil, ni énergie, ni XP
-// pour le joueur, rien ne tombe au sol (ce qu'elle donne va au foyer de l'habitant). → true, ou
-// false (pas une pièce du monde qui se coupe, ou déjà prise).
-export function prendreParHabitant(state, id) {
-  const o = lireIdMonde(id);
-  if (!o || !o.regle || o.regle.geste !== 'couper' || estPrise(etatObjetMonde(state, id))) return false;
-  ecrire(state, id, { retour: retourDe(state, id, o.regle) });
-  voirRegion(state, o.Y * farmTerrain(state).LARGEUR + o.X);
-  return true;
 }
 
 function donner(state, items) {

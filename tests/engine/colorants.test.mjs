@@ -8,7 +8,7 @@
    Lancer seul : node --test tests/engine/colorants.test.mjs (ou node tests/run-tests.mjs colorants).
    ========================================================================== */
 
-import { buildAtelier, contexteSol, craft, DATA, genererMonde, solDeRegion } from '../../js/engine/index.js';
+import { buildAtelier, craft, DATA } from '../../js/engine/index.js';
 import { openStation, recipeStatus, startRecipe } from '../../js/engine/kitchen.js';
 import { countItem } from '../../js/engine/inventory.js';
 import { assert, assertEqual, atelier, runFor, setInv, test } from './aide.mjs';
@@ -82,25 +82,4 @@ test('les recettes : un colorant à la place du bois des briques et des baies', 
   assertEqual([countItem(s, 'mur_brique_rouge'), countItem(s, 'colorant_rouge'), countItem(s, 'pierre')], [1, 0, 0]);
   setInv(s, { pierre: 3, bois: 1 });
   assertEqual(craft(s, 'mur_brique_rouge').ok, false, 'le bois ne suffit plus');
-});
-
-test('les fleurs sauvages : on les cueille dans le monde ; le coquelicot pousse dans la prairie autour de la ferme', () => {
-  const noms = DATA.VEGETATION.SORTES.map((x) => x.nom);
-  const fleurs = { coquelicot: 'fleur_coquelicot', pavot_californie: 'fleur_pavot', tournesol_sauvage: 'fleur_tournesol', myosotis: 'fleur_myosotis', lavande: 'fleur_lavande', lupin: 'fleur_lupin' };
-  for (const [sorte, item] of Object.entries(fleurs)) {
-    assert(noms.includes(sorte), `${sorte} : une sorte du monde`);
-    assertEqual(DATA.RECOLTE.SORTES[sorte], { geste: 'ramasser', fin: { [item]: [2, 3] }, chance: { [item.replace('fleur_', 'graine_')]: 25 }, retour: [4, 7] }, sorte);
-  }
-  // le coquelicot dans la région de la ferme (la prairie autour), pour trois mondes
-  for (const g of ['1', 'abc', 'colorants-3']) {
-    const M = genererMonde(g).terrain.MONDE, ctx = contexteSol(M.graine, M.cadre, M.ferme, M.taille);
-    const F = M.cadre.FERME, R = M.taille;
-    let n = 0;
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]]) {
-      const r = solDeRegion(ctx, Math.floor((F.X + F.LARGEUR / 2) / R) + dx, Math.floor((F.Y + F.HAUTEUR / 2) / R) + dy);
-      const b = r.vegetation.basses;
-      for (let i = 0; i < b.length; i += 4) if (noms[b[i]] === 'coquelicot') n++;
-    }
-    assert(n >= 5, `${g} : ${n} coquelicots autour de la ferme`);
-  }
 });

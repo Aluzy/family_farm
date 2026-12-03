@@ -9,11 +9,7 @@
    Lancer seul : node tests/run-tests.mjs village-tableau.
    ========================================================================== */
 
-import {
-  addItem, arriverVillageois, attribuer, bilanJour, bilanVillageois, botReattribuer, DATA, donnerOutil,
-  entreesPeriode, farmSeed, manqueCourt, portDuMonde, runNight, soldeLePlusBas, tableauVillage, testBatir,
-  testMaisonVillageois, trierTableau, valeurPort, prixIle,
-} from '../../js/engine/index.js';
+import { addItem, arriverVillageois, attribuer, bilanJour, bilanVillageois, botReattribuer, DATA, donnerOutil, entreesPeriode, manqueCourt, runNight, soldeLePlusBas, tableauVillage, testBatir, testMaisonVillageois, trierTableau, valeurPort, prixIle } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 // (I4 : le prix de l'île, celui du port et du tableau)

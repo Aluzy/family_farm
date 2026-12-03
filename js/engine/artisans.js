@@ -2,7 +2,7 @@ import { DATA, prixIle } from './catalog.js';
 import { fail, canPay, NO_COINS, pay } from './devices.js';
 import { earn } from './compta.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { addItem, countItem, takeItem } from './inventory.js';
 import { goutPour, palierAmitie, pointsAmitie } from './amitie.js';

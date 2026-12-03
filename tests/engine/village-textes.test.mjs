@@ -15,10 +15,7 @@
    Lancer seul : node tests/run-tests.mjs village-textes
    ========================================================================== */
 
-import {
-  choisirBut, commencerObjectifs, composeFamily, createNewGame, DATA, elementsSol, etatBoussole, familleSeule, farmTerrain, finishSetup,
-  levelUnlocks, lieuxDeLaCarte, listeDuBut, niveauPort, planDuMonde, simulatePlay, solDirect, SORTES_BUTS, toutVoir,
-} from '../../js/engine/index.js';
+import { commencerObjectifs, composeFamily, createNewGame, DATA, familleSeule, finishSetup, levelUnlocks, simulatePlay } from '../../js/engine/index.js';
 import { elementDuNiveau, noteDuNiveau, prenomsDuJeu, texteDuRecit } from '../../js/engine/village.js';
 import { listeTiree, semaineDe } from '../../js/engine/objectifs.js';
 import { proposerNom } from '../../js/engine/noms.js';

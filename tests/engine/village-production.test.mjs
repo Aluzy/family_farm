@@ -13,10 +13,9 @@
    Lancer seul : node tests/run-tests.mjs village-production
    ========================================================================== */
 
-import { acheterPalier, accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, catalogueImport, chargerPortage, choisirVehicule, commanderImport, comptoirDuPort, contratsDuPort, countItem, craftStatus, DATA, debloque, etatChaine, executerCommande, farmSeed, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, paiementContrat, porteeNavette, portDuMonde, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, robotTrip, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testFillTank, testMaisonVillageois, tirerContrats, valeurContrat, vocationsNuit } from '../../js/engine/index.js';
+import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, choisirVehicule, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testFillTank, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
-const copie = (o) => JSON.parse(JSON.stringify(o));
 const PER = DATA.PORT.BAC.PERIODE;
 const CC = DATA.PRODUCTION.CONTRATS;
 

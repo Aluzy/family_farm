@@ -1,36 +1,17 @@
 /* ==========================================================================
-   Bâtir hors de la ferme et le chemin du port possédé (le chantier « l'île à bâtir », fiche I2 ; docs/ile.md, D8).
-   Les réglages : data/village.json (VILLAGE.DEHORS, VILLAGE.CHEMIN).
+   Les chemins et les rails posés, et l'effet du chemin (le chantier « l'île à bâtir », fiche I2 ; docs/ile.md, D8).
+   Les réglages : data/village.json (VILLAGE.CHEMIN).
 
-   - Le chemin possédé : dans une partie neuve du chantier, le tronçon généré de la sortie de la ferme au port
-     (monde-gen.js, lieux.port.chemin) devient des blocs de chemin du joueur. state.dehors = { troncon, chemins } :
-       · chemins : les cases de chemin possédées hors de la ferme, sous une forme compacte (encoderSegments : des
-         segments [écart depuis la fin du précédent, longueur], à plat, dans l'ordre des cases ; une rangée de
-         chemin, un segment) ;
-       · troncon : 'a_poser' (une partie neuve : le tronçon n'est pas encore converti ; la page le reçoit du
-         Web Worker du sol, js/ui/monde-sol.js, et le pose ici : poserTroncon ; dans Node, assurerTroncon le calcule
-         d'après le plan), 'pose' (converti : le sol du monde ne le peint plus de lui-même), 'genere' (une partie
-         d'avant : son tronçon généré reste peint tel quel, la fiche I7f le convertira ; les chemins qu'on pose
-         dehors s'y ajoutent).
-     Le sol du monde peint les chemins possédés (js/engine/monde-sol.js : poserCheminsSol, majCheminsSol) : une case
-     possédée sur une rivière est un gué.
-   - Bâtir dehors (poseDehorsStatus, que blocs.js poseStatus demande pour une case hors de la ferme, le chantier
-     allumé) : les blocs de VILLAGE.DEHORS seulement ; ni dans l'eau (le pont de planches sur une rivière, lui
-     seul), ni sur une falaise, ni sur le pied d'un arbre ou d'un rocher, ni dans l'emprise du port ou d'un hameau,
-     ni sur une région que la page n'a pas encore. Les autres blocs (le pont, une lanterne, un banc…) vont dans
-     state.blocs et state.sols comme sur la ferme (leurs cases sont celles du monde).
-   - Le sol du monde, pour ces questions : celui que la page donne (poserSolDehors : js/ui/monde-sol.js, les régions
-     du Web Worker), sinon le calcul direct (monde-sol.js, solDirect : Node, les tests).
+   - state.dehors = { troncon, chemins, rails } : les cases de chemin et de rails posées, sous une forme compacte
+     (encoderSegments : des segments [écart depuis la fin du précédent, longueur], à plat, dans l'ordre des cases).
+     Le grand monde d'avant l'île (son tronçon du port, bâtir hors de la ferme) est retiré (lot 1b du ménage) : l'île
+     est toute la ferme (horsFerme : non).
    - L'effet du chemin : sur une case de chemin (surChemin : un chemin possédé, un chemin posé sur la ferme, le
      chemin de la ferme), on va VILLAGE.CHEMIN.VITESSE % plus vite (bonusChemin ; la page : js/ui/stage.js).
    ========================================================================== */
 
 import { DATA } from './catalog.js';
 import { farmTerrain } from './terrain.js';
-import { BIOMES } from './monde-gen.js';
-import { elementsSol, solDirect, tronconDuPort } from './monde-sol.js';
-import { casesOuvertesMonde } from './monde-recolte.js';
-import { HAMEAUX } from './monde-hameaux.js';
 
 const VIDE = new Set();
 
@@ -305,9 +286,8 @@ export function traceSurRails(R, W, cases, heures, PAS = 6) {
   return { x: Float64Array.from(X), y: Float64Array.from(Y), h: Float64Array.from(H) };
 }
 
-// Peut-on poser des rails sur la case `t` ? { ok, raison }. Sur la ferme : une case sans bloc qui la ferme (l'herbe, un
-// sol, un chemin, un pont), hors d'une pièce close ; dehors : comme les blocs du dehors (ni l'eau profonde, ni la
-// falaise, ni l'emprise du port, ni sous un arbre ou un rocher), et sur une rivière, sur un pont de planches seulement.
+// Peut-on poser des rails sur la case `t` ? { ok, raison }. Sur la ferme (toute l'île) : une case sans bloc qui la ferme
+// (l'herbe, un sol, un chemin, un pont), hors d'une pièce close.
 export function railsStatus(state, t, sur = {}) {
   const T = farmTerrain(state);
   if (railsSur(state, t)) return { ok: false, raison: 'Il y a déjà des rails ici.' };
@@ -321,116 +301,13 @@ export function railsStatus(state, t, sur = {}) {
     if (sur.bloque) return { ok: false, raison: sur.bloque };
     return { ok: true };
   }
-  const e = empriseDe(T, t);
-  if (e === undefined) return { ok: false, raison: 'Cette partie de l\'île n\'est pas encore dessinée : approche-toi.' };
-  if (e === 'port') return { ok: false, raison: 'Pas dans les abords du port : ils restent libres.' };
-  if (e === 'hameau') return { ok: false, raison: 'Pas dans un hameau.' };
-  const ici = infoCase(T, t);
-  if (!ici) return { ok: false, raison: 'Cette partie de l\'île n\'est pas encore dessinée : approche-toi.' };
-  const bi = ici.biome;
-  if (bi === 'mer' || bi === 'lac') return { ok: false, raison: 'Pas dans l\'eau profonde.' };
-  if (bi === 'falaise' || bi === 'sommet') return { ok: false, raison: 'Pas sur une falaise.' };
-  if (bi === 'riviere') return sb && sb.pont ? { ok: true } : { ok: false, raison: 'Une rivière : pose d\'abord un pont de planches, les rails s\'y posent.' };
-  const ouvertes = casesOuvertesMonde(state);
-  if (!ici.marche && !(ouvertes && ouvertes.has(t)) && !cheminDehorsSur(state, t)) return { ok: false, raison: 'Un arbre, un buisson ou un rocher est là : abats-le ou casse-le d\'abord.' };
-  return { ok: true };
+  return { ok: false, raison: 'Hors de l\'île.' };
 }
 
-// Le tronçon converti (ses cases : monde-sol.js, tronconDuPort, tiré dans le Web Worker ou ici) devient les
-// chemins du joueur, s'il était à poser. → vrai si la partie a changé.
-export function poserTroncon(state, cases) {
-  if (etatTroncon(state) !== 'a_poser' || !Array.isArray(cases)) return false;
-  const s = new Set(cheminsDehors(state));
-  for (const c of cases) if (Number.isInteger(c) && c >= 0) s.add(c);
-  garderChemins(state, s);
-  state.dehors.troncon = 'pose';
-  return true;
-}
-
-// Dans Node (les tests, le joueur automatique) : le tronçon converti d'après le plan, s'il est à poser.
-export function assurerTroncon(state) {
-  if (etatTroncon(state) !== 'a_poser') return false;
-  const sol = solDirect(farmTerrain(state));
-  return !!sol && poserTroncon(state, tronconDuPort(sol.ctx));
-}
-
-// Ce que le sol du monde doit savoir des chemins de la partie (js/ui/monde-sol.js, monde-sol.js poserCheminsSol) :
-// { troncon, cases }, ou null (une partie d'avant qui n'a rien posé dehors : le sol d'avant).
-export function cheminsPourLeSol(state) {
-  const e = etatTroncon(state);
-  if (!e || (e === 'genere' && !cheminsDehors(state).size)) return null;
-  return { troncon: e, cases: [...cheminsDehors(state)] };
-}
-
-/* ---------- le sol du monde, pour bâtir dehors ---------- */
-
-let solPage = null, repli = null;
-// La page donne le sol du monde de la partie (js/ui/monde-sol.js : region(rx, ry), hameaux()) ; null : le calcul direct.
-// I9b : `o.repli` (une fonction : vrai en ligne) : une région, ou les plans, que la page n'a pas encore se tirent ici, en
-// direct (solDirect), plutôt que d'être refusés : un bloc posé dehors par un autre joueur, loin de soi, se rejoue chez
-// chacun comme le monde l'a joué (sinon la partie confirmée divergerait, et tout serait redemandé). En solo, comme avant.
-export function poserSolDehors(sol, o = {}) {
-  solPage = sol || null;
-  repli = typeof o.repli === 'function' ? o.repli : null;
-}
-const enRepli = () => !!(repli && repli());
-
-function solDe(T) {
-  return solPage || solDirect(T);
-}
-
-// La région (rx, ry) du sol (celui de la page, ou le calcul direct), ou null si elle n'est pas encore faite.
-function regionDe(T, rx, ry) {
-  const reg = solDe(T) ? solDe(T).region(rx, ry) : null;
-  if (reg || !solPage || !enRepli()) return reg;
-  const d = solDirect(T);
-  return d ? d.region(rx, ry) : null;
-}
-
-// La région de la case t (son biome, si l'on y marche), ou null si elle n'est pas encore faite.
-function infoCase(T, t) {
-  if (!solDe(T) || !T.MONDE) return null;
-  const W = T.LARGEUR, N = T.MONDE.taille, c = t % W, r = Math.floor(t / W);
-  const reg = regionDe(T, Math.floor(c / N), Math.floor(r / N));
-  if (!reg) return null;
-  const k = (r - reg.cy0) * reg.cl + c - reg.cx0;
-  return { biome: BIOMES[reg.biome[k]], marche: reg.marche[k] === 1 };
-}
-
-// Les plans des hameaux et du port (monde-hameaux.js : leur cadre), ou null tant qu'ils ne sont pas là.
-function plansDe(T) {
-  if (solPage) {
-    const p = solPage.hameaux ? solPage.hameaux() : null;
-    if (p || !enRepli()) return p;
-  }
-  const s = solDirect(T);
-  if (!s) return null;
-  elementsSol(s.ctx);
-  return s.ctx.hameaux.plans;
-}
-
-// La case t est-elle dans l'emprise du port (son cadre et HAMEAUX.RESERVE cases autour) ou d'un hameau (son
-// cadre) ? → 'port', 'hameau' ou null ; undefined tant que les plans ne sont pas là.
-export function empriseDe(T, t) {
-  const plans = plansDe(T);
-  if (!plans) return undefined;
-  const W = T.LARGEUR, c = t % W, r = Math.floor(t / W), R = (HAMEAUX && HAMEAUX.RESERVE) || 2;
-  for (const p of plans) {
-    const m = p.batisse === 'port' ? R : 0, k = p.cadre;
-    if (c >= k.x0 - m && c <= k.x1 + m && r >= k.y0 - m && r <= k.y1 + m) return p.batisse === 'port' ? 'port' : 'hameau';
-  }
-  return null;
-}
-
-// Fiche I2b : l'emprise du port (son cadre et HAMEAUX.RESERVE cases autour) : { x0, y0, x1, y1 } (colonnes et rangées,
-// bornes comprises), null sans port, undefined tant que les plans ne sont pas là.
-export function cadrePort(T) {
-  const plans = plansDe(T);
-  if (!plans) return undefined;
-  const R = (HAMEAUX && HAMEAUX.RESERVE) || 2, p = plans.find((q) => q.batisse === 'port');
-  if (!p) return null;
-  const k = p.cadre;
-  return { x0: k.x0 - R, y0: k.y0 - R, x1: k.x1 + R, y1: k.y1 + R };
+// I9b : le serveur d'un monde en ligne convertissait ici le tronçon généré du port (worker/src/monde.mjs) ; l'île n'en a
+// pas (le grand monde est retiré, lot 1b du ménage) : rien à poser.
+export function assurerTroncon() {
+  return false;
 }
 
 // La case t est-elle hors de la ferme (sur le monde de la partie) ?
@@ -439,61 +316,6 @@ export function horsFerme(T, t) {
   if (!F) return false;
   const W = T.LARGEUR, c = t % W, r = Math.floor(t / W);
   return !(c >= F.X && r >= F.Y && c < F.X + F.LARGEUR && r < F.Y + F.HAUTEUR);
-}
-
-// Le bloc `sorte` se pose-t-il hors de la ferme (VILLAGE.DEHORS) ?
-export function blocDuDehors(sorte) {
-  const L = DATA.VILLAGE && DATA.VILLAGE.DEHORS;
-  return Array.isArray(L) && L.includes(sorte);
-}
-
-// Peut-on poser `sorte` sur la case `t`, hors de la ferme ? { ok, raison }. Ce qui est en main
-// est vu avant (blocs.js, poseStatus).
-export function poseDehorsStatus(state, sorte, t) {
-  const T = farmTerrain(state), s = DATA.ATELIER.BLOCS[sorte];
-  if (!s) return { ok: false, raison: 'Bloc inconnu.' };
-  if (!blocDuDehors(sorte)) return { ok: false, raison: `${s.nom} : pas hors de la ferme. Dehors, on pose des chemins, des pas japonais, des lanternes, des réverbères, des ponts, des barrières et des bancs.` };
-  const e = empriseDe(T, t);
-  if (e === undefined) return { ok: false, raison: 'Cette partie de l\'île n\'est pas encore dessinée : approche-toi.' };
-  if (e === 'port') return { ok: false, raison: 'Pas dans les abords du port : ils restent libres.' };
-  if (e === 'hameau') return { ok: false, raison: 'Pas dans un hameau.' };
-  const ici = infoCase(T, t);
-  if (!ici) return { ok: false, raison: 'Cette partie de l\'île n\'est pas encore dessinée : approche-toi.' };
-  const b = ici.biome;
-  if (b === 'mer' || b === 'lac') return { ok: false, raison: 'Pas dans l\'eau profonde.' };
-  if (b === 'falaise' || b === 'sommet') return { ok: false, raison: 'Pas sur une falaise.' };
-  const occupe = blocAtDehors(state, t), sol = solDehors(state, t);
-  if (s.pont) {
-    if (b !== 'riviere') return { ok: false, raison: `${s.nom} : il se pose sur une rivière.` };
-    if (occupe || sol) return { ok: false, raison: 'Il y a déjà quelque chose ici.' };
-    return { ok: true };
-  }
-  if (b === 'riviere') return { ok: false, raison: sol === 'chemin' ? 'Il y a déjà un gué ici.' : 'Une rivière : un pont de planches s\'y pose, pas autre chose.' };
-  const ouvertes = casesOuvertesMonde(state);
-  if (!ici.marche && !(ouvertes && ouvertes.has(t))) return { ok: false, raison: 'Un arbre, un buisson ou un rocher est là : abats-le ou casse-le d\'abord.' };
-  if (s.sol) {
-    if (sol) return { ok: false, raison: `Il y a déjà ${sol === sorte ? 'ce sol' : `un ${(DATA.ATELIER.BLOCS[sol] || {}).nom ? DATA.ATELIER.BLOCS[sol].nom.toLowerCase() : 'sol'}`} ici.` };
-    return { ok: true };
-  }
-  if (occupe) return { ok: false, raison: 'Il y a déjà un bloc ici.' };
-  return { ok: true };
-}
-
-// Le bloc et le sol posés dehors (state.blocs, state.sols ; le chemin possédé : « chemin »).
-function blocAtDehors(state, t) {
-  return (state.blocs && state.blocs[t]) || null;
-}
-function solDehors(state, t) {
-  return (state.sols && state.sols[t]) || (cheminDehorsSur(state, t) ? 'chemin' : null);
-}
-
-/* ---------- les ponts ---------- */
-
-// Les cases des ponts de planches posés (on y passe : la page les ajoute aux cases ouvertes à la marche).
-export function casesPonts(state) {
-  const out = [];
-  for (const [k, sorte] of Object.entries((state && state.blocs) || {})) { const s = DATA.ATELIER.BLOCS[sorte]; if (s && s.pont) out.push(Number(k)); }
-  return out;
 }
 
 /* ---------- l'effet du chemin : on y va plus vite ---------- */

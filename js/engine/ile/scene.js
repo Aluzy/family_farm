@@ -10,7 +10,7 @@
    ========================================================================== */
 
 import { DATA } from '../catalog.js';
-import { hache, teinteHerbe } from '../ferme-generee.js';
+import { hache, teinteHerbe } from '../hache.js';
 import { BIOME, bruitDuMonde } from '../monde-gen.js';
 import { CODES_SOLS, SOLS_MONDE, solDeRegion } from '../monde-sol.js';
 import { SORTES as SORTES_VEG } from '../monde-vegetation.js';

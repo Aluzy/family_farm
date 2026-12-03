@@ -22,7 +22,6 @@ import { texteDuRecit } from './engine/village.js';
 import { stageModel } from './ui/stage.js';
 import { stageWindow } from './ui/stage-windows.js';
 import { wantConsentBanner } from './ui/calme.js';
-import { garderPlusTard, relireFerme } from './ui/ferme-gardee.js';
 import { connexionDuLien } from './ui/compte.js';
 import { bandeau, invitationDuLien, mondeDemande, rejoindre } from './ui/en-ligne.js';
 import { demarrerAmis } from './ui/amis.js';
@@ -89,15 +88,12 @@ document.getElementById('test-chapter').innerHTML =
   DATA.CHAPITRES.liste.map((ch, i) => `<option value="${i + 1}">${i + 1} · ${ch.titre}</option>`).join('') +
   `<option value="${chapterCount() + 1}">Jeu libre (fin)</option>`;
 
-// Le chargement (docs/perf.md) : la ferme générée de la partie, gardée sur l'appareil lors d'une visite
-// précédente, est relue avant la partie (js/ui/ferme-gardee.js : au plus 0,8 s d'attente) ; sinon elle
-// est tirée comme avant, puis gardée une fois le jeu affiché.
+// Le chargement (docs/perf.md).
 async function demarrer() {
   // l'écran d'accueil (js/ui/ecran-titre.js) : Nouvelle partie ou Charger une partie, avant de charger
   // (la partie d'avant, revenue de l'ancienne adresse du jeu : js/ui/transfert.js ; l'écran d'accueil le dit)
   const transfert = await lireTransfert();
   const titre = transfert || ecranTitreVoulu() ? await ecranTitre(transfert) : null;
-  await relireFerme();
   // E-2 : jeu.html?monde=… : la partie du monde en ligne (la partie solo reste intacte sur l'appareil)
   const monde = mondeDemande();
   const partieDuMonde = monde ? await rejoindre(monde) : null;
@@ -135,7 +131,6 @@ async function demarrer() {
     telView();
     telDay();
   } catch (e) { /* le suivi ne doit jamais empêcher de jouer */ }
-  garderPlusTard();
   if (partieDuMonde) entrerDansLeMonde();
   invitationDuLien(); // E-3 : le jeu ouvert par un lien d'invitation (jeu.html#invitation=…)
   connexionDuLien(); // E-0 : le jeu ouvert par le lien de connexion reçu par e-mail (jeu.html#connexion=…)

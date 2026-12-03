@@ -27,7 +27,6 @@ import { GAME_VERSION } from '../engine/base.js';
 import { buildMode, state } from './store.js';
 import { persistState, statsSauvegarde } from './storage.js';
 import { notify } from './toasts.js';
-import { fermeVenue } from './ferme-gardee.js';
 import { registerActions } from './actions.js';
 import { runAction } from './events.js';
 import { chrono, demarrer, noter, postes } from './chrono.js';
@@ -86,7 +85,6 @@ function partie() {
     `Jeu ${GAME_VERSION}, sauvegarde v${state.version} · graine ${state.carte && state.carte.graine}`,
     `Blocs posés : ${sortes.length} (dont ${meubles} meubles) · sols : ${Object.keys(state.sols || {}).length} · étage : ${Object.keys(etageBlocs(state)).length}`,
     `Sauvegarde : ${s.taille ? Math.round(s.taille / 1024) + ' Ko' : '?'} · ${s.n} écritures depuis l'ouverture`,
-    `Ferme générée : ${fermeVenue() === 'appareil' ? 'relue de l\'appareil' : 'tirée de la graine'} à l'ouverture`,
   ];
 }
 

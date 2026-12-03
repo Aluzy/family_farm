@@ -51,11 +51,11 @@ import { paliersSuivis } from './paliers.js';
 import { aCruche, crucheCapacite, eauCruche, puitsCases, puitsPose, remplirCruche } from './cruche.js';
 import { atelierConstruit, buildAtelier, commerceQuiLeFait, craft, craftStatus, ramassables, ramasser } from './atelier.js';
 import { commencerObjectifs, majObjectifs } from './objectifs.js';
-import { HAMEAU_VILLAGE, offrir, parlerAmitie } from './amitie.js';
+import { HAMEAU_VILLAGE, parlerAmitie } from './amitie.js';
 import { invitationDuMoment, invitationsDe, inviter, platsServables, relationsInvitables, servirRepas } from './invitations.js';
 import { buildFridge, FRIGO_OBJET } from './fridge.js';
 import { takeItem } from './inventory.js';
-import { acheterAuPort, dechargerAuPort, niveauPort, PORT, portDuMonde, vendreAuPort } from './port.js';
+import { acheterAuPort, comptoirDuPort, dechargerAuPort, distanceAuComptoir, niveauPort, PORT, vendreAuPort } from './port.js';
 import {
   agrandirPort, apporterAuChantier, articleDe, articleRefus, avancerBac, commanderImport, commandesDuBac, honorerCommande,
   importsAttendus, objetImporte, prochainNiveau,
@@ -1385,11 +1385,12 @@ export function botSortiePort(state, fn) {
   const SP = DATA.SIMULATION.PORT;
   if (!marcheOuvert(state) || sortiesPort.get(state) === state.day) return false;
   if (botValeurAVendre(state) < SP.SEUIL && !botManqueGraines(state) && !botAPorter(state).length) return false;
-  const g = farmSeed(state), lieu = g === null ? null : portDuMonde(g), T = farmTerrain(state);
-  if (!lieu) return false;
+  // (le comptoir que le joueur a posé, à la distance du personnage)
+  if (!comptoirDuPort(state)) return false;
+  const d = distanceAuComptoir(state, state.monde && state.monde.ici);
   const vehicule = botVehicule(state);
   const vitesse = SP.VITESSE * bonusChemin(state) * (vehicule === 'charrette' || chevalPossede(state) ? DATA.CHEVAL.VITESSE : 1);
-  const aller = (lieu.chemin + (T.FERME ? T.FERME.LARGEUR / 2 : 0)) / vitesse;
+  const aller = (Number.isFinite(d) ? d : 0) / vitesse;
   // (il faut arriver au comptoir ouvert)
   const arrivee = awakeHours(state) + aller / DATA.TEMPS.SECONDES_PAR_HEURE;
   if (arrivee < PORT.HEURES[0] || arrivee >= PORT.HEURES[1]) return false;

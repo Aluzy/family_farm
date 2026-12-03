@@ -11,16 +11,12 @@
    Lancer seul : node --test tests/engine/equipement.test.mjs (ou node tests/run-tests.mjs equipement).
    ========================================================================== */
 
-import { actionCost, addItem, alerteFaim, alerteSortie, capaciteSac, casesMembre, choixPieces, countItem, createInitialState, DATA, eatSnack, economiePct, enExpedition, equiper, farmTerrain, getNotifications, mainCharacter, marcherMembre, portionsSac, poserSac, refusPiece, remplirSac, removeMember, reprendreSac, retirerPiece, retirerSac, sacCounts, sacPorte, spoil, vitessePied, voirAutour, vueNuitPct, aiderMembre, jaugeMembre, botDay, energyMax, craft, craftStatus } from '../../js/engine/index.js';
+import { actionCost, addItem, casesMembre, choixPieces, countItem, createInitialState, DATA, economiePct, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus } from '../../js/engine/index.js';
 import { assert, assertEqual, partie, reach, setInv, test } from './aide.mjs';
 
-const aLHeure = (s, h) => { s.awakeMs = Math.round((h - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000); return s; };
 const principal = (s) => mainCharacter(s).id;
 const autreAdulte = (s) => s.famille.membres.find((m) => !m.enfant && m.id !== principal(s)).id;
 const enfant = (s) => s.famille.membres.find((m) => m.enfant).id;
-// Le personnage dans le monde (la sortie de la ferme : hors de son rectangle), ou sur la ferme.
-const dehors = (s) => { s.monde.ici = farmTerrain(s).MONDE.cadre.SORTIE; return s; };
-const dedans = (s) => { const F = farmTerrain(s).FERME; s.monde.ici = (F.Y + 10) * farmTerrain(s).LARGEUR + F.X + 10; return s; };
 
 /* ---------- équiper et retirer ---------- */
 

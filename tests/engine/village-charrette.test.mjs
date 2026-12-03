@@ -15,7 +15,7 @@
    Lancer seul : node tests/run-tests.mjs village-charrette
    ========================================================================== */
 
-import { acheterPalier, addItem, arriverVillageois, attribuer, avancerCharrette, awakeMsAtHour, bilanJour, botVillageois, buildAtelier, capaciteCharrette, charretiersDuJour, charretteDu, comptoirDuPort, countItem, DATA, dureeDuVoyage, etatEcurie, executerCommande, farmSeed, farmTerrain, horaireDesVoyages, imageRails, journeeDuVillage, marquerAVendre, modeCharrette, ouEstLaCharrette, palierRoulant, portDuMonde, poserBloc, poserRails, railsSur, refusDuRole, refusPalier, reprendreBloc, roleDemande, runNight, testMaisonVillageois, trajetCharrette, voieDe, voyagesDuJour, accepterContrat, avancerContrats, retirerCheminDehors, retirerRails, cheminsDehors, horlogeDe, assurerTroncon, botCommerce, charretierPourCommerce, courbeRails, formeRails, IMAGES_RAILS, traceSurRails } from '../../js/engine/index.js';
+import { acheterPalier, addItem, arriverVillageois, attribuer, avancerCharrette, awakeMsAtHour, bilanJour, buildAtelier, capaciteCharrette, charretteDu, countItem, DATA, dureeDuVoyage, etatEcurie, executerCommande, farmTerrain, horaireDesVoyages, marquerAVendre, modeCharrette, palierRoulant, poserBloc, refusDuRole, refusPalier, roleDemande, runNight, testMaisonVillageois, horlogeDe, assurerTroncon, courbeRails, formeRails, IMAGES_RAILS, traceSurRails } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, setInv, test, poserPortEssai } from './aide.mjs';
 
 const CH = DATA.CHARRETTE;
@@ -48,7 +48,7 @@ function journee(s, de = 6, a = 21) {
   for (let h = de; h <= a; h += 0.25) { s.awakeMs = awakeMsAtHour(h); avancerCharrette(s); }
 }
 
-// L'Écurie : une enceinte de murs, une porte sur le dehors, le râtelier (comme ferme-generee.cas.mjs).
+// L'Écurie : une enceinte de murs, une porte sur le dehors, le râtelier.
 function ecurie(s) {
   const T = farmTerrain(s), W = T.LARGEUR;
   setInv(s, { mur_pierre: 30, porte: 2, ratelier: 1, carotte: countItem(s, 'carotte') });

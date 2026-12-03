@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Le sol de l'île pour la scène (docs/ile-300.md, étape 7b) : le même objet que js/ui/monde-sol.js solDuMonde (la
-   scène de la ferme le reçoit en ctx.monde), ses régions faites d'après l'île vivante de la partie
+   Le sol de l'île pour la scène (docs/ile-300.md, étape 7b) : la scène de la ferme le reçoit en
+   ctx.monde ; ses régions faites d'après l'île vivante de la partie
    (js/engine/ile/scene.js), en direct, une région par tâche (≈ 7 ms chacune). Une région de l'île qui a changé
    (ile.modifiees) refait les régions de la scène qui la touchent : la scène les repeint (quandRegion).
    ========================================================================== */
@@ -10,9 +10,6 @@ import { COULEURS_BIOMES, SOLS_MONDE } from '../engine/monde-sol.js';
 import { SORTES_ROCHES } from '../engine/monde-roches.js';
 import { SORTES } from '../engine/monde-vegetation.js';
 import { idObjetMonde, RECOLTE } from '../engine/monde-recolte.js';
-import { SORTES_LIEUX } from '../engine/monde-lieux.js';
-import { FAUNE } from '../engine/monde-faune.js';
-import { HAMEAUX, SORTES_HAMEAUX } from '../engine/monde-hameaux.js';
 import { DATA } from '../engine/catalog.js';
 import { ILE, regionsModifiees } from '../engine/ile.js';
 import { BIOMES as BIOMES_ILE, SOL_BIOME, SOLS } from '../engine/ile/reglages.js';
@@ -197,14 +194,15 @@ function client(ile, graine, taille) {
     idObjet: idObjetMonde,
     ouvertes: null,
     lieux: () => ({}),
-    lieuxSortes: SORTES_LIEUX,
+    lieuxSortes: DATA.LIEUX.SORTES,
     coins: 0,
     // (pas d'animaux sauvages sur l'île, docs/ile-300.md : ceux de la ferme et la petite vie d'ambient-life.js seulement)
-    faune: { especes: [], PRES: FAUNE.PRES, LOIN: FAUNE.LOIN, RAYON: FAUNE.RAYON },
+    faune: { especes: [], PRES: DATA.FAUNE.PRES, LOIN: DATA.FAUNE.LOIN, RAYON: DATA.FAUNE.RAYON },
     hameaux: () => [],
-    hameauSortes: SORTES_HAMEAUX,
-    hameauxStyles: HAMEAUX.STYLES,
-    hameauEnclos: HAMEAUX.ENCLOS,
+    // (les planches des hameaux et du port d'avant, que la scène découpe encore : HAMEAUX.SORTES puis PORT.SORTES)
+    hameauSortes: [...DATA.HAMEAUX.SORTES, ...((DATA.PORT && DATA.PORT.SORTES) || [])],
+    hameauxStyles: DATA.HAMEAUX.STYLES,
+    hameauEnclos: DATA.HAMEAUX.ENCLOS,
     portLanterne: null,
     portBac: (DATA.PORT && DATA.PORT.BAC) || null,
     region(rx, ry) {

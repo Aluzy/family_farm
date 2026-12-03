@@ -201,16 +201,6 @@ export function encyclopedieFaune(espece) {
   return true;
 }
 
-// D-1 : le personnage entre dans un biome du grand monde (js/ui/stage.js, à chaque case : rien la plupart du
-// temps) : la page de ce paysage se découvre (« biome:<biome> »), la première fois.
-export function encyclopedieBiome(biome) {
-  if (!state || !biome) return;
-  const e = state.encyclopedie && state.encyclopedie.evenements;
-  if (e && e[`biome:${biome}`]) return;
-  noterEncyclopedie(state, `biome:${biome}`);
-  majDecouvertes(true);
-}
-
 // Appelé à chaque rendu : les découvertes, puis la page ouverte.
 export function renderEncyclopedie() {
   majDecouvertes();

@@ -14,7 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-chronique.
    ========================================================================== */
 
-import { agrandirPort, arriverVillageois, awakeMsAtHour, assurerArrivee, bornerChronique, chroniqueArrivee, chroniqueParMois, chroniqueVente, commerceEnPhrase, commerceOuvert, completeChapter, DATA, epinglerLigne, lignesEpinglees, noteCropHarvested, nomAffiche, nomDe, nomRefus, nommerCommerce, noterChronique, noterLigne, proposerNom, renommer, renommerEtNoter, runNight, souvenirsDe, sujetsVillageois, testMaisonVillageois, texteLigne } from '../../js/engine/index.js';
+import { arriverVillageois, assurerArrivee, bornerChronique, chroniqueArrivee, chroniqueParMois, chroniqueVente, commerceEnPhrase, commerceOuvert, completeChapter, DATA, epinglerLigne, lignesEpinglees, noteCropHarvested, nomAffiche, nomDe, nomRefus, nommerCommerce, noterChronique, noterLigne, proposerNom, renommer, renommerEtNoter, runNight, souvenirsDe, sujetsVillageois, testMaisonVillageois, texteLigne } from '../../js/engine/index.js';
 import { chroniqueHtml, noteHtml, renommerHtml } from '../../js/ui/chronique-html.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 

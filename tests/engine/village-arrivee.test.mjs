@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-arrivee.
    ========================================================================== */
 
-import { accueillirVillageois, arriveeDue, arriveeRefus, arriverVillageois, boiteCounts, caseArrivee, couchages, createNewGame, DATA, farmTerrain, ficheVillageois, jourDeBac, litsDeLaFamille, maisonsLibres, maisonsMarquees, nombreVillageois, phraseArrivee, plafondVillageois, poserBloc, prendreAvis, reprendreBloc, runNight, testMaisonVillageois, tirerVillageois, verifierMaisons, villageoisDe, villageoisPourLaCarte } from '../../js/engine/index.js';
+import { arriveeRefus, arriverVillageois, boiteCounts, couchages, createNewGame, DATA, farmTerrain, ficheVillageois, jourDeBac, litsDeLaFamille, maisonsLibres, maisonsMarquees, nombreVillageois, poserBloc, prendreAvis, reprendreBloc, runNight, testMaisonVillageois, tirerVillageois, verifierMaisons, villageoisDe } from '../../js/engine/index.js';
 import { cleDiversite } from '../../js/engine/apparence.js';
 import { assert, assertEqual, boite, partie, sansPenalite, test } from './aide.mjs';
 

@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { meteoDuJour } from './meteo.js';
 import { memberName } from './family.js';

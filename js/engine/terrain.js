@@ -1,8 +1,5 @@
 import { DATA } from './catalog.js';
-import { genererFerme } from './ferme-generee.js';
-import { casesDeRegion, genererMonde, regionDeCase, regionsDuRect } from './monde.js';
-import { niveauPort } from './port.js';
-import { fermeVierge } from './village.js';
+import { casesDeRegion, regionDeCase, regionsDuRect } from './monde.js';
 import { carteDeLIle, estPartieIle, terrainDeLIle } from './ile/jeu.js';
 
 /* ---------- le terrain de la ferme ---------- */
@@ -12,31 +9,15 @@ import { carteDeLIle, estPartieIle, terrainDeLIle } from './ile/jeu.js';
 // rocher ou un arbre, « . » rien), ROCHERS, ARBRES (identifiant → tuiles), ZONES (les
 // anciennes zones de culture) }. Une tuile porte le numéro rangée × LARGEUR + colonne.
 //
-// Une partie a toujours une graine (state.carte.graine, docs/carte-generee.md) : sa ferme est
-// générée d'après elle (ferme-generee.js) et posée au centre du grand monde (monde.js) : le
-// terrain est celui du monde, ses cases numérotées sur la largeur du monde. La carte dessinée dans Tiled (data/terrain.json,
-// écrit par scripts/carte/terres.py) ne sert plus qu'aux anciennes sauvegardes, avant qu'elles
-// déménagent (les migrations, demenagement.js), et quand il n'y a pas de partie (`state` absent).
-// Le moteur ne lit le terrain que par ici, sans supposer sa taille.
-//
-// Une partie d'avant le grand monde (version < 52, pendant ses migrations) lit encore le terrain
-// de sa ferme seule (cases sur la largeur de la ferme) : la migration 51 → 52 (state.js) porte
-// ensuite ses cases dans celles du monde.
-//
-// Le chantier « l'île à bâtir » allumé (fiche I1a) : le monde de la partie a son port (niveauPort, port.js ;
-// monde.js genererMonde), le même terrain, son cadre et son plan avec lui. Une partie neuve du nouveau départ (fiche
-// I7b, village.js fermeVierge) : la même ferme sans son chemin peint.
-// L'île de 300 × 300 (docs/ile-300.md, étape 7a : C17) : une partie sur l'île a pour ferme l'île entière
-// (js/engine/ile/jeu.js terrainDeLIle).
+// Une partie est sur l'île de 300 × 300 (docs/ile-300.md, étape 7a : C17) : sa ferme est l'île entière
+// (js/engine/ile/jeu.js terrainDeLIle). La carte dessinée dans Tiled (data/terrain.json) ne sert plus que sans partie
+// (`state` absent, une partie sans île). Le moteur ne lit le terrain que par ici, sans supposer sa taille.
 export function farmTerrain(state) {
   const ile = terrainDeLIle(state);
   if (ile) return ile;
-  const g = farmSeed(state);
-  if (g === null) return DATA.TERRAIN;
-  return avantLeMonde(state) ? genererFerme(g).terrain : genererMonde(g, niveauPort(state), fermeVierge(state)).terrain;
+  // (sans île : la carte de Tiled, un modèle des champs pour une partie sans ferme ; le grand monde n'est plus)
+  return DATA.TERRAIN;
 }
-
-const avantLeMonde = (state) => !!state && Number.isFinite(state.version) && state.version < 52;
 
 // Les régions du monde que le joueur a vues (state.monde.vues : [« rx,ry »…], monde.js) : celles
 // de la ferme d'office (T.FERME), puis celles où le personnage est entré (voirRegion). La nuit, le
@@ -120,9 +101,7 @@ export function farmSeed(state) {
 // tuiles : la scène y met ceux de la carte de Tiled), ou null : la scène charge la carte de Tiled.
 export function farmMap(state) {
   // (l'île de 300 × 300 n'a pas de carte au format de Tiled : la scène la peint d'après l'île, étape 7b)
-  if (estPartieIle(state)) return carteDeLIle(state);
-  const g = farmSeed(state);
-  return g === null ? null : genererMonde(g, niveauPort(state), fermeVierge(state)).carte;
+  return estPartieIle(state) ? carteDeLIle(state) : null;
 }
 
 // Un point de la carte de Tiled (en tuiles) sur la ferme de la partie : là où la cour de la

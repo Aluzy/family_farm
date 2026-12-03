@@ -50,7 +50,7 @@ import { canPay, fail, NO_COINS, pay } from './devices.js';
 import { earn } from './compta.js';
 import { nouveauPort } from './village.js';
 import { clockHours, nightActive } from './clock.js';
-import { hache } from './ferme-generee.js';
+import { hache } from './hache.js';
 import { farmSeed } from './terrain.js';
 import { addLot, keepLots, pullLots } from './inventory.js';
 import { encaisserVente } from './market.js';
@@ -69,7 +69,6 @@ import { noterExport } from './production.js';
 import { debloque } from './vocations.js';
 import { estPartieIle } from './ile/jeu.js';
 
-const P = () => DATA.PORT;
 const B = () => DATA.PORT.BAC;
 const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const entier = (v, d = 0) => (Number.isInteger(v) ? v : d);

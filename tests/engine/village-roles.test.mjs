@@ -16,7 +16,7 @@
    Lancer seul : node tests/run-tests.mjs village-roles.
    ========================================================================== */
 
-import { arriverVillageois, attribuer, chroniqueDe, COMMANDES, DATA, empreintePartie, executerCommande, farmSeed, farmTerrain, GRILLE_ILE, horlogeDe, nomDe, noterChronique, portDuMonde, refusDuRole, reglagesMonde, roleDemande, ROLES_MONDE, testMaisonVillageois, trouverVillageois, villageoisDe } from '../../js/engine/index.js';
+import { arriverVillageois, attribuer, chroniqueDe, COMMANDES, DATA, empreintePartie, executerCommande, farmTerrain, GRILLE_ILE, horlogeDe, nomDe, noterChronique, refusDuRole, reglagesMonde, roleDemande, ROLES_MONDE, testMaisonVillageois, trouverVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));

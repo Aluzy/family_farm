@@ -5,10 +5,7 @@
    ========================================================================== */
 
 import { assert, assertEqual, garden, setInv, test } from './aide.mjs';
-import {
-  CATEGORIES, commencerDidacticiel, conditionRemplie, entreeEncyclopedie, erreurCondition, lirePage, majEncyclopedie,
-  nombreEntrees, noterEncyclopedie, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues, testFarmMap,
-} from '../../js/engine/index.js';
+import { CATEGORIES, commencerDidacticiel, conditionRemplie, entreeEncyclopedie, erreurCondition, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues, testFarmMap } from '../../js/engine/index.js';
 
 test('encyclopédie : chaque entrée dit quand elle se découvre, avec des conditions connues', () => {
   assert(nombreEntrees() > 100, 'toutes les entrées');

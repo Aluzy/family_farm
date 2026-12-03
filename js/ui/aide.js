@@ -536,13 +536,6 @@ function guideElement() {
   return shown(ferme) ? viaMenu(ferme) : null;
 }
 
-// Un autre élément (une fenêtre de la carte) est par-dessus le centre de `el`.
-function covered(el) {
-  const r = el.getBoundingClientRect();
-  const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  return !!top && !el.contains(top);
-}
-
 let guided = null;
 function renderGuide() {
   const el = guideElement();

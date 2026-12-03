@@ -3,17 +3,13 @@
    Lancer seul : node tests/run-tests.mjs village-commerce
    ========================================================================== */
 
-import {
-  acheterAuPort, awakeMsAtHour, buyItem, buyPrice, comptoirDuPort, commencerObjectifs, createNewGame, DATA,
-  distanceAuComptoir, enVenteAuPort, etalPort, executerCommande, farmSeed, isBuyable, lieuPort, marcheFerme,
-  objectiveValue, portDuMonde, portOuvert, sellPrice, simulateGame, unlockLevel, vendreAuPort,
-} from '../../js/engine/index.js';
+import { acheterAuPort, awakeMsAtHour, comptoirDuPort, commencerObjectifs, createNewGame, DATA, distanceAuComptoir, etalPort, executerCommande, marcheFerme, objectiveValue, portOuvert, sellPrice, simulateGame, unlockLevel, vendreAuPort } from '../../js/engine/index.js';
 import { assert, assertEqual, reach, setInv, test, fonderVillage } from './aide.mjs';
 
 const P = DATA.PORT;
 
 
-// Une partie neuve avec son port (le lieu calculé d'après le plan : portDuMonde), au niveau du commerce (celui de
+// Une partie neuve avec son port (le comptoir posé : fonderVillage), au niveau du commerce (celui de
 // l'élément « marche »), à 9 h, et la case devant le comptoir.
 function auPort(seed = 'commerce') {
   const s = reach(createNewGame(seed), 'marche');

@@ -5,9 +5,7 @@ import { clockHours } from '../engine/clock.js';
 import { countItem } from '../engine/inventory.js';
 import { fridgeCount } from '../engine/fridge.js';
 import { sellableCount } from '../engine/market.js';
-import {
-  chargeablesPort, devisPort, etalPort, heuresPort, lieuPort, niveauPort, ouEstLePort, PORT, portOuvert, poserPort, vendablesPort,
-} from '../engine/port.js';
+import { chargeablesPort, devisPort, etalPort, heuresPort, lieuPort, niveauPort, ouEstLePort, PORT, portOuvert, vendablesPort } from '../engine/port.js';
 import { capaciteDe, capacitePortage, chargeDe, vehiculePortage, vehiculesPortage, volumeCharge, volumeDe } from '../engine/portage.js';
 import {
   avancerBac, caissesAQuai, catalogueImport, commandesDuBac, etatBac, heuresBac, importsAttendus, nomArticle,
@@ -21,9 +19,8 @@ import { son } from './son.js';
 import { horsFerme, imageRails, IMAGES_RAILS, railsPoses, traceSurRails } from '../engine/dehors.js';
 import { charretteDu, etatCharrette, voyagesDuJour } from '../engine/charrette.js';
 import { choisirBut } from '../engine/monde-vu.js';
-import { farmSeed, farmTerrain } from '../engine/terrain.js';
+import { farmTerrain } from '../engine/terrain.js';
 import { formatCoins, formatDay, formatQty } from '../engine/format.js';
-import { solDuMonde } from './monde-sol.js';
 import { openStageWindow } from './stage-windows.js';
 import { persistState } from './storage.js';
 import { comptoirTab, enLigne, state, tabAvailable } from './store.js';
@@ -51,8 +48,6 @@ import { lotBtn, shopSlot, slotsHtml } from './comptoir.js';
      propose d'y mener la boussole.
    - Un appui sur le comptoir, sur la carte (js/carte/ferme/hameaux.js, comptoirTouche) : le personnage y va et la
      fenêtre s'ouvre (portComptoir).
-   - Le lieu du port (sa case, le sens de son quai) vient des éléments du monde, tirés par le Web Worker du sol :
-     watchPort le pose dans le moteur (poserPort) dès qu'ils sont là.
    - Le portage (fiche I2, js/engine/portage.js) : ce qu'on vend au port, on l'y porte. L'onglet Porter (sur la
      ferme) : comment on part (à la main, la brouette, la charrette attelée), la place, ce qu'on charge (une case :
      sa fiche, ×1, ×5, tout ce qui tient ; « Charger les récoltes »), ce qu'on reprend. L'onglet Vendre : ce qui est
@@ -412,15 +407,10 @@ function aideTexte(tab) {
 
 /* ---------- la carte : le lieu du port, le comptoir touché ---------- */
 
-// À chaque veille (js/ui/loop.js) : le lieu du port posé dans le moteur dès que le Web Worker a tiré les éléments ;
-// le bac (fiche I1c : watchBac).
+// À chaque veille (js/ui/loop.js) : le bac (fiche I1c : watchBac), les plants sauvages.
 export function watchPort() {
   watchBac();
   watchSauvages();
-  // (I9a2 : en ligne, le lieu du port est posé à la mise en ligne, I9f : la page n'écrit pas dans la partie du monde)
-  if (lieuPort(state) || enLigne) return;
-  const T = farmTerrain(state), sol = T && T.MONDE ? solDuMonde(T) : null, L = sol && sol.lieux ? sol.lieux() : null;
-  if (L && L.port) poserPort(farmSeed(state), L.port);
 }
 
 // Les plants sauvages (fiche I7e, js/engine/sauvages.js) : un plant récolté la première fois s'inscrit au catalogue

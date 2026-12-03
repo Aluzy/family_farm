@@ -56,8 +56,8 @@ export const COMMANDES_DU_PORT = Object.freeze([
 ]);
 // I9b : les commandes qui se jouent hors de la ferme, sur une île partagée : prendre une pièce du monde (couper,
 // casser, faucher, cueillir, ramasser : js/engine/monde-recolte.js), pêcher dans ses eaux, et les blocs du dehors
-// (fiche I2 : un chemin, un pont, une barrière, un banc, une lumière ; blocs.js les vérifie, dehors.js
-// poseDehorsStatus) ; I9c, le port et le portage.
+// (fiche I2 : un chemin, un pont, une barrière, un banc, une lumière ; blocs.js les vérifie ; retirés avec le grand
+// monde, lot 1b du ménage) ; I9c, le port et le portage.
 export const COMMANDES_DEHORS = new Set([
   'monde.recolter', 'outil.pecher',
   'bloc.poser', 'bloc.reprendre', 'bloc.remettre', 'bloc.deplacer', 'bloc.tourner', 'bloc.orienter', 'bloc.peindre', 'portail.basculer',

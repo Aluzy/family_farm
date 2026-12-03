@@ -11,7 +11,7 @@
    Lancer seul : node tests/run-tests.mjs village-bourse.
    ========================================================================== */
 
-import { achatsDuJour, achatsNuit, addItem, arriverVillageois, attribuer, avancerAchats, avancerBac, donnerOutil, awakeMsAtHour, bilanJour, botEtal, caseEtal, countItem, DATA, devantEtal, enVenteAlEtal, envieDe, executerCommande, farmSeed, journeeDuVillage, mangerSesProvisions, mettreALEtal, partDue, poserEtalLibre, portDe, portDuMonde, prendreAvisEtal, prendrePart, prixIle, prixImport, reprendreDeLEtal, runNight, testMaisonVillageois, valeurIle, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
+import { achatsDuJour, achatsNuit, addItem, arriverVillageois, avancerAchats, avancerBac, awakeMsAtHour, botEtal, caseEtal, countItem, DATA, devantEtal, enVenteAlEtal, envieDe, executerCommande, journeeDuVillage, mangerSesProvisions, mettreALEtal, partDue, poserEtalLibre, portDe, prendreAvisEtal, prendrePart, prixIle, prixImport, reprendreDeLEtal, runNight, testMaisonVillageois, valeurIle, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));

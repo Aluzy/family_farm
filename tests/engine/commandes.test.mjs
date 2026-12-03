@@ -13,7 +13,7 @@ import {
 } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
 
-/* ---------- le chantier d'essai (comme tests/engine/ferme-generee.cas.mjs) ---------- */
+/* ---------- le chantier d'essai ---------- */
 
 function chantier(graine) {
   const s = garden();

@@ -1,8 +1,6 @@
 import { DATA } from '../engine/catalog.js';
 import { executer } from './commandes.js';
-import {
-  hasTech, hasTechResources, masteryValue, techFlag, techPoints, techPrereqs, techProgress, techResources, techStatus,
-} from '../engine/techtree.js';
+import { hasTech, hasTechResources, masteryValue, techPoints, techPrereqs, techProgress, techResources, techStatus } from '../engine/techtree.js';
 import { formatCoins, formatNumber } from '../engine/format.js';
 import { state } from './store.js';
 import { applyResult } from './game-actions.js';

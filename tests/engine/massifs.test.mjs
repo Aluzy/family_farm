@@ -7,11 +7,7 @@
    ========================================================================== */
 
 import { assert, assertEqual, garden, setInv, sleepOnce, tireless, test } from './aide.mjs';
-import {
-  buildAtelier, caseDepart, casesAPlanter, countItem, cueillirMassif, DATA, etapeMassif, executerCommande, farmTerrain,
-  isArable, massifsCarte, massifsFleuris, massifSurCase, planterIci, poserBloc, poseStatus, sorteAPlanter, sortesAPlanter,
-  testFarmMap,
-} from '../../js/engine/index.js';
+import { buildAtelier, caseDepart, casesAPlanter, countItem, cueillirMassif, DATA, etapeMassif, executerCommande, farmTerrain, isArable, massifsCarte, massifsFleuris, massifSurCase, planterIci, poseStatus, sorteAPlanter, sortesAPlanter, testFarmMap } from '../../js/engine/index.js';
 
 function pre() {
   const s = garden();
