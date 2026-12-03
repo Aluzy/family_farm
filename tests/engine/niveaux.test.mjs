@@ -226,7 +226,8 @@ test('échelle des transformations : une recette sans perte quel que soit l\'int
     const cout = r.ingredients.reduce((t, ing) => t + valeur(ingredientOptions(ing)) * ing.qte, 0);
     assert(DATA.OBJETS[id].prix >= cout, `${id} : ${DATA.OBJETS[id].prix} < ${cout}`);
   }
-  assertEqual([DATA.OBJETS.bocal_legumes.prix, DATA.OBJETS.quenelle_poisson.prix], [22, 16]);
+  // F13 (docs/jeu.md § 16) : l'ail des ours et la salicorne dans le bocal, le saumon dans la quenelle
+  assertEqual([DATA.OBJETS.bocal_legumes.prix, DATA.OBJETS.quenelle_poisson.prix, DATA.OBJETS.poisson_grille.prix], [33, 20, 13]);
   assert(ingredientOptions(DATA.RECETTES.quenelle_poisson.ingredients[1]).includes('anchois'), 'l\'anchois fait aussi des quenelles');
   // les lingots valent au moins leurs 4 minerais et leur bois
   for (const m of ['fer', 'cuivre', 'or', 'platine']) {

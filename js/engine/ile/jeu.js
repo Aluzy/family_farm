@@ -11,7 +11,7 @@
    ========================================================================== */
 
 import { DATA } from '../catalog.js';
-import { ILE } from './reglages.js';
+import { BIOMES, ILE, SOL_BIOME } from './reglages.js';
 import { depuisSauvegarde, versSauvegarde } from './sauvegarde.js';
 import { auLarge, estEau, indice, retirerObjet, retirerSemis } from './vie.js';
 import { herbesParCase, toutesLesTouffes, touffesVisibles } from './herbes.js';
@@ -52,6 +52,17 @@ const gardees = new WeakMap();
  * Écrit l'île vivante dans la partie (state.ile : la sauvegarde entière). À faire avant d'écrire la partie.
  * @param {object} state
  */
+/**
+ * Le biome d'une case de l'île (« foret », « lande », « plage »…), ou null hors d'une partie de l'île.
+ * @param {object} state
+ * @param {number} tile
+ */
+export function biomeDeLaCase(state, tile) {
+  const ile = ileDeLaPartie(state);
+  if (!ile || !Number.isInteger(tile) || tile < 0 || tile >= ile.sol.length) return null;
+  return BIOMES[SOL_BIOME[ile.sol[tile]]];
+}
+
 export function garderIle(state) {
   const ile = ileDeLaPartie(state);
   if (!ile) return;

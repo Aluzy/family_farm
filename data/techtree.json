@@ -74,9 +74,11 @@
       "Nœuds retirés de l'arbre, avec ce qu'ils coûtaient : une sauvegarde qui en",
       "possède un le perd à la migration et récupère ses points et ses pièces.",
       "Version 1.19 (la nuit défile, le bouton nuit ne sert que la nuit) : Réveil matinal I",
-      "et II et Routine familiale, qui faisaient dormir plus tôt."
+      "et II et Routine familiale, qui faisaient dormir plus tôt.",
+      "L'île (docs/jeu.md § 16, F2) : Boulangerie, Laiterie, Mise en bocaux et Épicerie fine, qui ne",
+      "débloquaient que des recettes, devenues libres."
     ],
-    "NOEUDS_RETIRES": { "cui_rotisserie": { "pt": 1, "prix": 300 }, "fa_remedes": { "pt": 1, "prix": 100 }, "fa_menus": { "pt": 1, "prix": 300 }, "reveil_1": { "pt": 1, "prix": 200 }, "reveil_2": { "pt": 1, "prix": 500 }, "fa_routine": { "pt": 3, "prix": 2500 } },
+    "NOEUDS_RETIRES": { "cui_rotisserie": { "pt": 1, "prix": 300 }, "fa_remedes": { "pt": 1, "prix": 100 }, "fa_menus": { "pt": 1, "prix": 300 }, "reveil_1": { "pt": 1, "prix": 200 }, "reveil_2": { "pt": 1, "prix": 500 }, "fa_routine": { "pt": 3, "prix": 2500 }, "cui_boulangerie": { "pt": 1, "prix": 200 }, "cui_laiterie": { "pt": 1, "prix": 300 }, "cui_conserverie": { "pt": 2, "prix": 600 }, "cui_epicerie": { "pt": 2, "prix": 800 } },
     "noeuds": {
       "//en_entretien": "⚡ Énergie",
       "en_entretien": {
@@ -372,19 +374,6 @@
         "effet": { "tempsPrepa": 80 },
         "description": "Les temps de préparation (Four, Cuisine, Moulin, Presse) baissent de 20 %."
       },
-      "cui_boulangerie": {
-        "branche": "cuisine",
-        "palier": 2,
-        "nom": "Boulangerie",
-        "icone": "🥖",
-        "fonction": "deblocage",
-        "pt": 1,
-        "prix": 200,
-        "ressources": { "pierre": 12, "lingot_fer": 1 },
-        "requiert": [{ "construit": "four" }],
-        "effet": { "recettes": ["pain_ail", "tarte_fraises", "quiche_epinards"] },
-        "description": "Nouvelles recettes au Four : pain à l'ail, tarte aux fraises, quiche aux épinards."
-      },
       "cui_serie": {
         "branche": "cuisine",
         "palier": 3,
@@ -397,19 +386,6 @@
         "requiert": [{ "noeud": "prepa_1" }],
         "effet": { "fileAttente": 10 },
         "description": "Le Four et la Cuisine acceptent jusqu'à 10 préparations à la suite (3 sans elle) : elles s'enchaînent sans clic, ingrédients réservés au lancement. (Le Moulin, lui, moud déjà la quantité de blé que tu choisis.)"
-      },
-      "cui_laiterie": {
-        "branche": "cuisine",
-        "palier": 3,
-        "nom": "Laiterie",
-        "icone": "🧀",
-        "fonction": "deblocage",
-        "pt": 1,
-        "prix": 300,
-        "ressources": { "bois": 6, "lingot_fer": 2 },
-        "requiert": [{ "construit": "paturage" }],
-        "effet": { "recettes": ["fromage_frais", "riz_au_lait", "fromage_alpage"] },
-        "description": "Nouvelles recettes en Cuisine : fromage frais, riz au lait, fromage d'alpage (avec le lait des vaches nourries aux herbes de montagne)."
       },
       "//prepa_2": [
         "(Version 1.1 : le nœud « Rôtisserie », cui_rotisserie, a disparu avec les",
@@ -428,32 +404,6 @@
         "requiert": [{ "noeud": "cui_serie" }],
         "effet": { "tempsPrepa": 80 },
         "description": "Encore −20 % sur les temps de préparation (64 % du temps de départ en tout)."
-      },
-      "cui_conserverie": {
-        "branche": "cuisine",
-        "palier": 4,
-        "nom": "Mise en bocaux",
-        "icone": "🫙",
-        "fonction": "deblocage",
-        "pt": 2,
-        "prix": 600,
-        "ressources": { "lingot_fer": 3, "lingot_cuivre": 2 },
-        "requiert": [{ "noeud": "cui_serie" }, { "noeud": "fa_cellier" }],
-        "effet": { "recettes": ["bocal_legumes", "confiture_fraises"] },
-        "description": "Nouvelles recettes en Cuisine : bocal de légumes (4 légumes d'une même sorte, ne périme pas) et confiture de fraises."
-      },
-      "cui_epicerie": {
-        "branche": "cuisine",
-        "palier": 4,
-        "nom": "Épicerie fine",
-        "icone": "☕",
-        "fonction": "deblocage",
-        "pt": 2,
-        "prix": 800,
-        "ressources": { "lingot_cuivre": 2, "lingot_or": 2 },
-        "requiert": [{ "noeud": "cui_laiterie" }, { "construit": "serre" }],
-        "effet": { "recettes": ["chocolat_chaud", "cafe_boisson", "creme_vanille", "biere_artisanale"] },
-        "description": "Recettes de luxe en Cuisine : chocolat chaud, café, crème à la vanille, bière artisanale."
       },
       "//fa_sommeil": "👨‍👩‍👧‍👦 Famille",
       "fa_sommeil": {

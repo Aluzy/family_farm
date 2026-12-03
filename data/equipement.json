@@ -35,7 +35,7 @@
     "PIECES": {
       "casque_lampe": { "place": "tete", "enfant": false, "vueNuit": 150, "carte": "casque" },
       "chapeau_paille": { "place": "tete", "enfant": true, "carte": "paille", "economie": { "labourer": 10, "planter": 10, "arroser": 10, "recolter": 10, "cueillir": 10, "faucher": 10 }, "soleil": [11, 17] },
-      "bottes": { "place": "pieds", "enfant": true, "pied": { "marais": 130, "montagne": 120, "sommet": 120 }, "faimMarche": 25 },
+      "bottes": { "place": "pieds", "enfant": true, "pied": { "foret": 125, "lande": 125, "plage": 120 }, "faimMarche": 25 },
       "gants_travail": { "place": "mains", "enfant": false, "economie": { "couper": 20, "piocher": 20 } },
       "tablier": { "place": "corps", "enfant": true, "economie": { "labourer": 15, "planter": 15, "arroser": 15, "recolter": 15, "cueillir": 15 }, "faimAide": 25 },
       "salopette": { "place": "corps", "enfant": false, "toutes": 8 },

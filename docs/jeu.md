@@ -9,7 +9,8 @@ Il remplace les documents d'avant (`conception.md`, `conception-v2.md`, `ile.md`
 `grand-monde.md`, `carte-generee.md`, `phase-4.md`, `monde-partage.md`, `didacticiel.md`, `arbre_technologique.md` et
 les notes des lots du crafting), supprimés : ils restent dans l'historique git (`git log --all -- docs/ile.md`, puis
 `git show <commit>^:docs/ile.md`), et le jeu d'avant l'île sur la branche `archive/jeu-avant-ile`. Les identifiants de
-décision que citent les commentaires du code (C1 à C19, D1 à D18, E1 à E17) sont repris au § 14.
+décision que citent les commentaires du code (C1 à C19, D1 à D18, E1 à E17) sont repris au § 14 ; les évolutions
+décidées à faire (F1 à F19) sont au § 16.
 
 Restent à part, parce qu'ils ne sont pas de la conception : `architecture-phaser.md` (la scène), `perf.md` (les
 budgets), `son.md`, `icones.md`, `personnage.md`, `personnage-couches.md`, `studio-personnages.md`, `vie-ambiance.md`,
@@ -265,9 +266,10 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
 
 - **Les stations** (`STATIONS`) : la **cuisinière**, le **four**, le **moulin** (la farine), le **mortier** (les
   colorants : 3 fleurs → 1 colorant). Une préparation à la fois par station ; elle continue la nuit. Le **Livre de
-  recette** liste les 42 recettes, ce qui manque, la station et son état.
+  recette** liste les 42 recettes, toutes libres (F2) : ce qui manque, la station et son état.
 - **La valeur d'un plat** : son énergie est la somme de ses ingrédients × 1,3 (le gratin de patates a une valeur fixe
-  de 150) ; les recettes de luxe (cacao, café, vanille, bière) se vendent × 3.
+  de 150 ; le café 25, la bière 45, le bocal 40) ; les recettes de luxe (cacao, café, vanille, bière) se vendent × 3 ;
+  un plat à choix vaut le prix de son option la plus chère.
 - **Les chaînes de production** (niveau 6) : des machines posées en file (centrifugeuse, presse, chaudron, tonneau…)
   font huile, jus, fromages, compote, confiture, bière. Le **tonnelet** affine la tomme en fromage d'alpage et fait
   fermenter le moût en bière (2 nuits).
@@ -439,7 +441,7 @@ accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bu
 ### 10.3 L'arbre des technologies
 
 `js/engine/techtree.js`, `data/techtree.json` (`ARBRE`) : **7 branches** (Énergie, Eau, Culture, Élevage, Cuisine,
-Famille, Outils), 37 nœuds, des points de technologie gagnés aux paliers et par des maîtrises (« pomper 2 000 L »…).
+Famille, Outils), 33 nœuds (les quatre qui ne débloquaient que des recettes sont retirés : F2), des points de technologie gagnés aux paliers et par des maîtrises (« pomper 2 000 L »…).
 On y gagne les automatisations : arrosage et récolte automatiques, semis automatique, nourrissage, tonte, cueillette du
 verger, préparation plus rapide, outils de jardin.
 
@@ -583,6 +585,8 @@ village ; E15 et E17 les projets ; E16 les dons.
 
 ## 15. Ce qui reste à trancher ou à faire
 
+- **Le cahier d'évolution** (§ 16) : décidé, à faire par lots. Ce qu'il laisse ouvert : la recette de l'asperseur ;
+  les objets de décoration (`boutique`), que le port ne vend plus.
 - **Le wagonnet et les tâches du port** : la voie du wagonnet et les postes de la pêche, du bois, de la pierre et de la
   tournée cherchent encore le port d'avant ; à brancher sur le port de l'île.
 - **L'ordre des paliers** : le palier 2 demande une vente au port, qui n'ouvre qu'avec un villageois installé (le palier
@@ -597,3 +601,107 @@ village ; E15 et E17 les projets ; E16 les dons.
 - **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.
 - **La troisième vocation**.
 - **Le test sans aide** (`docs/test-utilisateur.md`) n'a pas été passé.
+
+---
+
+## 16. Les évolutions décidées (le cahier d'évolution)
+
+Décidées en décembre 2026 à partir d'une note de réflexion (« cahier d'évolution, de simplification et
+d'équilibrage ») ; elles se font **par lots**, et chaque lot réécrit les paragraphes concernés plus haut. Tant qu'un
+lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Identifiants : F1 à F19.
+
+**Les principes**
+
+- **F1 — Des nombres entiers.** Sur de petites valeurs (2 à 6 unités, 1 à 5 d'énergie), un pourcentage tombe à 0 ou
+  fait des seuils : les progressions donnent des gains entiers garantis (+1 ressource, +2 prises, N cases d'un coup,
+  un coup de moins).
+- **F2 — L'arbre des technologies s'efface.** Ses bonus passent à quatre leviers concrets : la qualité des outils
+  (Atelier puis forge), les tenues (Atelier puis mercerie), les plats et boissons, le développement du village (les
+  vocations, le port). Les 12 recettes qu'il gardait deviennent libres (`ARBRE.RECETTES_LIBRES`) : quiche aux épinards,
+  pain à l'ail, tarte aux fraises, fromage frais, fromage d'alpage, riz au lait, bocal de légumes, confiture de
+  fraises, chocolat chaud, café chaud, crème à la vanille, bière artisanale. L'onglet se masque à la fin.
+- **F3 — Les plats ne baissent pas le coût de l'énergie** : le bonheur le fait déjà (jusqu'à −50 %, plancher 40). Ils
+  jouent sur la vitesse de marche, l'endurance maximale, la vue, les récoltes.
+- **F4 — Les icônes** des nouveaux objets viennent des planches générées (`scripts/icones/`), pas d'un emoji ajouté à
+  la main ; un nouvel objet ou établi met à jour son script de dessin.
+
+**L'eau**
+
+- **F5 — Une charge par parcelle.** Le champ `litres` des cultures disparaît : une parcelle qui a soif prend une
+  charge d'arrosoir, quelle que soit la plante. Le **puits** reste la source d'eau, illimitée, où l'on remplit
+  l'arrosoir et où puisent les villageois.
+- **F6 — La pompe et la citerne sont retirées** (`RESEAU.pompe`, `RESEAU.reservoir`, `POMPE`), et la branche Eau de
+  l'arbre avec elles. L'électricité sert le moulin, les chaînes, le réfrigérateur et le robot. **Le réservoir des
+  chaînes** (la trémie de 30 ingrédients) reste. Les recettes qui demandent de l'eau (pain, soupe, café, bière, bocal)
+  demandent un puits posé sur l'île ; le prix de l'eau dans le prix des plats (`CUISINE.PRIX_EAU`) ne change pas. Les
+  villageois et le compagnon arrosent dès qu'un puits existe.
+- **F7 — L'arrosoir remplace la cruche partout** : l'objet, la recette, la sauvegarde (`state.arrosoir`), le code
+  (`js/engine/cruche.js`, `js/ui/cruche.js`), l'icône et son script, le didacticiel. Le mot « cruche » disparaît.
+- **F8 — L'arrosoir a cinq niveaux** (`ARROSOIR.NIVEAUX`) ; chaque niveau arrose plus de cases d'un geste et plus de
+  cultures par plein (toujours un multiple exact) :
+
+  | Niveau | Recette | Cases par geste | Cultures par plein | Énergie par geste |
+  |---|---|---|---|---|
+  | bois | 3 bois | 1 | 8 | 2 |
+  | cuivre | 2 lingots de cuivre, 1 planche | 2 | 16 | 2 |
+  | fer | 2 lingots de fer, 1 lingot de cuivre | 3 | 30 | 2 |
+  | or | 2 lingots d'or, 1 lingot de fer | 4 | 48 | 1 |
+  | platine | 2 lingots de platine, 1 lingot d'or | 6 (2 × 3) | 72 | 1 |
+
+- **F9 — L'asperseur remplace l'irrigation.** Un bloc posé sur une tuile arrose chaque matin, tout seul, **les 8
+  tuiles qui l'entourent** ; sans pompe ni électricité. Il remplace l'arrosage automatique de l'arbre
+  (`ea_irrigation`, `ea_serre`, `ea_gestion`). Sa recette se fixe au lot de l'eau.
+- **F10 — La lune décroissante** ne réduit plus des litres : un geste d'arrosoir sur deux ne prend pas de charge.
+
+**Les outils et la pêche**
+
+- **F11 — La canne a quatre niveaux** (bois, cuivre, fer, or ; des cordes, pas du fil, pour ne pas attendre la
+  mercerie) : moins d'énergie par lancer (4 → 2), plus de prises par jour (+0, +2, +4, +6), une touche minimale (85 %
+  au fer, 100 % à l'or). **Les 9 poissons se pêchent au lac et en mer** selon le niveau : bois goujon, truite, anchois,
+  sardine ; cuivre brochet, dorade ; fer omble, bar ; or saumon (au lac et en mer).
+- **F12 — Hache, pioche, houe, faux ont cinq paliers** (pierre, cuivre, fer, or, platine) : un coup de moins, une
+  ressource garantie de plus, plus de cases d'un coup fort, un rayon de faux plus grand, moins d'énergie. Dès le fer,
+  l'amélioration demande des lames (Atelier, puis la forge seule une fois ouverte). L'outil donné à un villageois
+  augmente ses actions du jour (de 6 · 8 · 12 au palier pierre à 15 · 18 · 22 au platine, pour bois et pierre · faux ·
+  champs). Les chiffres de chaque palier sont ceux de la note, repris dans les données au lot des outils.
+
+**La cuisine**
+
+- **F13 — Les recettes corrigées** : le poisson grillé accepte truite, sardine, anchois, goujon (ou le poisson) et
+  l'ail ou l'ail des ours ; la quenelle accepte les 9 poissons ; le bocal accepte l'ail des ours et la salicorne ; le
+  café chaud et la bière ont une énergie fixée (25 et 45). Le prix d'un plat à choix suit l'option la plus chère
+  (il ne se vend jamais à perte) : poisson grillé 13, quenelle 20, bocal 33.
+- **F14 — Un effet de plat à la fois.** Le café : +25 % de vitesse à pied pendant 6 h de jeu. La bière : −20 % de
+  vitesse pendant 4 h, +2 d'amitié par conversation jusqu'au coucher. À suivre (facultatif) : les plats du four et les
+  fromages riches (+20 à +45 d'endurance maximale jusqu'à 22 h), les plats des bois (+3 à +4 cases de vue la nuit
+  pendant 8 h), les tartes aux fruits (+1 graine au potager pendant 6 h).
+
+**La nature**
+
+- **F15 — L'ail des ours et la salicorne ne se cultivent plus** : ils se cueillent, sauvages, et repoussent en 4 à 6
+  nuits (2 à 3 par cueillette) ; leurs plants sont retirés, leur prix passe de 3 à 5, ils ne donnent pas de graine.
+- **F16 — Les bottes** font marcher plus vite en forêt, sur la lande et sur la plage (les biomes d'avant sont partis).
+- **F17 — Les grottes** (plus tard) : dans les collines de la lande, trois paliers ouverts par l'équipement (lanterne,
+  casque à lampe, manteau, bottes, tente) et la pioche, pas par des combats.
+
+**Le village**
+
+- **F18 — L'épicerie**, sixième commerce. Un villageois qui a fait la cueillette 10 jours et qui est cordial avec le
+  joueur (amitié 2) en a l'envie. Le local : une pièce close avec l'établi de l'épicerie et un comptoir, l'enseigne
+  dehors (deux dessins à faire). **Le sucre et les épices sont en vente dès son ouverture, d'eux-mêmes** : le bac ne
+  la livre pas ; son étal en a toujours (sucre 2 pièces, épices 3). L'épicier prépare aussi l'huile, le bocal de
+  légumes et la crème de marrons en achetant les matières au joueur. Le boulanger et les villageois y achètent, et la
+  vente est taxée.
+- **F19 — Le garde-manger règle la cadence**, un seul plafond d'habitants, le port :
+  - le garde-manger commun donne la cadence du lendemain : disette (moins de 50 d'énergie : repos, pas de salaire,
+    pas d'arrivée ; sauf avec le restaurant), ordinaire, table garnie (2 jours de réserve et 2 plats : +2 actions,
+    +1 lot chez l'artisan), banquet (restaurant, 3 jours et 4 plats : +4 actions, +2 lots) ;
+  - un seul plafond d'habitants, celui des niveaux de la place (`ILE.VILLAGE.NIVEAUX` : 1, 3, 6, 10, 15) ;
+    `VILLAGE.ARRIVEE.PLAFOND` disparaît ;
+  - une maison du village en pierre, au même prix et au même effet que celle en bois, à partir de la mairie ;
+  - **le port ne vend rien et achète au prix actuel** (E4 confirmée) : pas de prix majoré par niveau, pas de
+    colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
+
+**L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15) ;
+3. l'eau (F5 à F10) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+et les grottes (F17).

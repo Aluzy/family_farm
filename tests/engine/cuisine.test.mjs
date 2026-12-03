@@ -356,13 +356,14 @@ test('4 recettes de luxe : prix ×3 sur les ingrédients (pas le coefficient ×1
     // lait 8, café 12, vanille 30, œuf 4, houblon 6, eau 1 L à 1). Avant :
     // 12, 7, 27, 7.
     chocolat_chaud: { energie: 21, prixIngredients: 24 },
-    cafe_boisson: { energie: 0, prixIngredients: 13 },
+    // F13 (docs/jeu.md § 16) : le café et la bière ont une énergie fixée (energieForcee), leurs ingrédients n'en ont pas
+    cafe_boisson: { energie: 25, prixIngredients: 13 },
     creme_vanille: { energie: 75, prixIngredients: 54 },
-    biere_artisanale: { energie: 0, prixIngredients: 13 },
+    biere_artisanale: { energie: 45, prixIngredients: 13 },
   };
   for (const [id, { energie, prixIngredients }] of Object.entries(casLuxe)) {
-    // Énergie : calcul normal (×COEF_PLAT), coefPrix ne la concerne pas.
-    assertEqual(dishEnergy(id), energie, `${id} : énergie normale (×${R.COEF_PLAT})`);
+    // Énergie : calcul normal (×COEF_PLAT) ou fixée, coefPrix ne la concerne pas.
+    assertEqual(dishEnergy(id), energie, `${id} : énergie (×${R.COEF_PLAT} ou fixée)`);
     // Prix : ×3, et surtout pas le ×1,3 qu'aurait donné le coefficient normal.
     assertEqual(dishPrice(id), prixIngredients * 3, `${id} : prix ×3`);
     assert(dishPrice(id) !== Math.round((prixIngredients * R.COEF_PLAT) / 100), `${id} : ne doit pas retomber sur le coefficient de ${R.COEF_PLAT} %`);
@@ -448,24 +449,16 @@ test('mayonnaise (3 œufs) et quenelle de poisson (farine + truite, brochet ou p
   assertEqual(recipeStatus(s, 'quenelle_poisson').code, 'manque', 'sans farine');
 });
 
-test('arbre v2 : 30 recettes libres (dont 6 de la ville, la mayonnaise, la quenelle de poisson, les 4 lingots, le jus de fruits, les 6 colorants du mortier et la pomme dorée du galop), 12 débloquées par un nœud', () => {
+test('F2 : toutes les recettes sont libres, aucune ne passe plus par l\'arbre (le pain à l\'ail, le bocal de légumes)', () => {
   const s = atelier();
   const libres = Object.keys(DATA.RECETTES).filter((id) => recipeUnlocked(s, id));
   assertEqual(libres.sort(), [...DATA.ARBRE.RECETTES_LIBRES].sort());
-  assertEqual(libres.length, 30);
-  assertEqual(Object.keys(DATA.RECETTES).length - libres.length, 12, 'dont le fromage d\'alpage (Laiterie)');
-  for (const id of Object.keys(DATA.RECETTES)) assert(recipeUnlocked(s, id) || recipeNode(id), `${id} : libre ou débloquée par un nœud`);
+  assertEqual(libres.length, Object.keys(DATA.RECETTES).length);
+  for (const id of Object.keys(DATA.RECETTES)) assertEqual(recipeNode(id), null, id);
   setInv(s, { pain: 1, ail: 1, huile: 1 });
-  assertEqual(recipeStatus(s, 'pain_ail').code, 'verrouillee');
-  assertEqual(startRecipe(s, 'pain_ail').error, 'Recette à débloquer dans l\'Arbre des technologies (Boulangerie).');
-  assertEqual(countItem(s, 'pain'), 1, 'rien retiré');
-  grantTech(s, 'cui_boulangerie');
-  assertEqual(startRecipe(s, 'pain_ail').ok, true);
-  // bocal de légumes : 4 légumes d'une même sorte, ne périme pas
-  // (il se fait sur une chaîne de production, une fois la Conserverie débloquée : js/engine/chaines.js)
-  assertEqual(recipeUnlocked(s, 'bocal_legumes'), false);
-  grantTech(s, 'cui_conserverie', false);
-  assertEqual(recipeUnlocked(s, 'bocal_legumes'), true);
+  assertEqual(recipeStatus(s, 'pain_ail').code === 'verrouillee', false);
+  // bocal de légumes : 4 légumes d'une même sorte, ne périme pas ; il se fait sur une chaîne de production
+  // (js/engine/chaines.js), pas en cuisine
   assertEqual(startRecipe(s, 'bocal_legumes').ok, false, 'pas en cuisine');
   assertEqual([shelfLife('bocal_legumes'), DATA.OBJETS.bocal_legumes.energie], [null, 40]);
 });
@@ -931,7 +924,7 @@ test('version 1.1 : plus aucune recette ne demande de viande, les anciens plats 
   assertEqual(PLATS_RETIRES.map((id) => [DATA.OBJETS[id].energie, DATA.OBJETS[id].prix]), [[144, 36], [81, 26], [144, 36], [75, 23]], 'énergie et prix d\'avant');
   assertEqual(Object.keys(DATA.PLATS_RETIRES), PLATS_RETIRES);
   assertEqual(DATA.ARBRE.noeuds.cui_rotisserie, undefined, 'le nœud Rôtisserie a disparu');
-  assertEqual(DATA.ARBRE.NOEUDS_RETIRES, { cui_rotisserie: { pt: 1, prix: 300 }, fa_remedes: { pt: 1, prix: 100 }, fa_menus: { pt: 1, prix: 300 }, reveil_1: { pt: 1, prix: 200 }, reveil_2: { pt: 1, prix: 500 }, fa_routine: { pt: 3, prix: 2500 } });
+  assertEqual(DATA.ARBRE.NOEUDS_RETIRES, { cui_rotisserie: { pt: 1, prix: 300 }, fa_remedes: { pt: 1, prix: 100 }, fa_menus: { pt: 1, prix: 300 }, reveil_1: { pt: 1, prix: 200 }, reveil_2: { pt: 1, prix: 500 }, fa_routine: { pt: 3, prix: 2500 }, cui_boulangerie: { pt: 1, prix: 200 }, cui_laiterie: { pt: 1, prix: 300 }, cui_conserverie: { pt: 2, prix: 600 }, cui_epicerie: { pt: 2, prix: 800 } });
   // Les viandes : ni produites, ni achetables, mais toujours des aliments qui se vendent.
   for (const id of viandes) {
     assertEqual([DATA.OBJETS[id].mangeable, isBuyable(id), buyItem(garden(), id).ok], [true, false, false], id);

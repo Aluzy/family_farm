@@ -153,7 +153,7 @@ export function effetTexte(item) {
   }
   if (p.toutes) out.push(`−${p.toutes} % d'énergie pour tous les gestes${p.horsFerme ? ' loin de la ferme' : ''}`);
   if (p.vueNuit) out.push(`voit ${p.vueNuit === 150 ? 'une fois et demie' : `${p.vueNuit} %`} plus loin la nuit dans le grand monde`);
-  if (p.pied) out.push(`plus vite à pied dans ${Object.keys(p.pied).map((b) => ({ marais: 'le marais', montagne: 'la montagne', sommet: 'les sommets' }[b] || b)).join(', ')}`);
+  if (p.pied) out.push(`plus vite à pied dans ${Object.keys(p.pied).map((b) => ({ foret: 'la forêt', lande: 'la lande', plage: 'la plage' }[b] || b)).join(', ')}`);
   if (p.faimMarche) out.push(`pour un autre membre, −${p.faimMarche} % de faim en marchant`);
   if (p.faimAide) out.push(`pour un autre membre, −${p.faimAide} % de faim quand il aide`);
   const t = out.join(' ; ');

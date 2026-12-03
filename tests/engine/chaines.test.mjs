@@ -156,9 +156,7 @@ test('chaînes : des outils qui ne vont pas ensemble, une recette à débloquer,
   assertEqual(reprendreBloc(s, t + 1).ok && reprendreBloc(s, t + 2).ok, true);
   poser(s, t + 1, ['centrifugeuse', 'pressoir']);   // (le convoyeur est resté en t + 3)
   assertEqual(etatChaine(s, t).recette, 'fromage_frais');
-  // le fromage frais attend la Laiterie de l'Arbre des technologies
-  assert(/à débloquer dans l'Arbre des technologies/.test(etatChaine(s, t).raison));
-  grantTech(s, 'cui_laiterie', false);
+  // le fromage frais est libre (F2, docs/jeu.md § 16) : plus de Laiterie à débloquer
   assertEqual(etatChaine(s, t).ok, true);
   // la case au bout doit rester libre
   poser(s, t + 5, ['mur_pierre']);

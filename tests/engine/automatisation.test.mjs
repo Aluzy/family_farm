@@ -27,12 +27,12 @@ function techReady(s, pt = 99) {
   return s;
 }
 
-test('DATA arbre v2 : 37 nœuds, 7 branches, paliers, points, ressources et prérequis cohérents', () => {
+test('DATA arbre v2 : 33 nœuds, 7 branches, paliers, points, ressources et prérequis cohérents', () => {
   assertEqual(DATA.AUTOMATISATION, undefined, 'plus d\'automatisation par le niveau 5');
   assertEqual(DATA.TECHNO, { ONGLET: 'techno', SEUIL_PIECES: 100 });
   const T = DATA.ARBRE;
   const N = T.noeuds;
-  assertEqual(Object.keys(N).length, 37); // 34 avant la version 1.1 (la Rôtisserie a disparu avec la viande), 33 puis 34 avec la Récolte du verger (1.13), 31 sans Réveil matinal I et II ni Routine familiale (1.19), 37 avec la branche Outils
+  assertEqual(Object.keys(N).length, 33); // 33 sans les quatre nœuds de recettes (F2, docs/jeu.md § 16) ; 34 avant la version 1.1 (la Rôtisserie a disparu avec la viande), 33 puis 34 avec la Récolte du verger (1.13), 31 sans Réveil matinal I et II ni Routine familiale (1.19), 37 avec la branche Outils
   assertEqual(T.branches.map((b) => b.nom), ['Énergie', 'Eau', 'Culture', 'Élevage', 'Cuisine', 'Famille', 'Outils']);
   assertEqual(Object.keys(T.PALIERS).map((p) => T.PALIERS[p].chapitre), [1, 3, 4, 5, 7]);
   assertEqual(T.POINTS.CHAPITRES, [2, 3, 3, 4, 4, 5, 5]);
@@ -57,7 +57,7 @@ test('DATA arbre v2 : 37 nœuds, 7 branches, paliers, points, ressources et pré
       if (r.batiment || r.construit || r.appareil) assert(T.batiments[r.batiment || r.construit || r.appareil], `${id} : bâtiment connu`);
     }
   }
-  assertEqual(pt, 54, '54 PT pour tout l\'arbre (47 avant la branche Outils ; 50 avant la Récolte du verger, version 1.13 ; 52 avant le retrait de Réveil matinal I et II et de la Routine familiale, version 1.19)');
+  assertEqual(pt, 48, '48 PT pour tout l\'arbre (54 avant le retrait des quatre nœuds de recettes, F2 ; 47 avant la branche Outils ; 50 avant la Récolte du verger, version 1.13 ; 52 avant le retrait de Réveil matinal I et II et de la Routine familiale, version 1.19)');
 });
 
 test('état initial Lot 7 : aucune technologie, semis réglé sur « même culture »', () => {

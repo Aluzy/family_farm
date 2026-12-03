@@ -85,9 +85,9 @@ const ingotRecipes = () => Object.values(DATA.RECETTES).filter((r) => r.sortie &
 // Les cultures de rente : celles qui ne poussent qu'à la Serre.
 const cashCrops = () => Object.keys(DATA.CULTURES).filter((c) => DATA.CULTURES[c].lieux.length === 1 && DATA.CULTURES[c].lieux[0] === 'serre');
 
-// Les recettes de luxe (l'Épicerie fine de l'Arbre des technologies), vendues
+// Les recettes de luxe (un coefPrix de 300 % et plus), vendues
 // `coefPrix` % du prix de leurs ingrédients.
-const luxuryRecipes = () => DATA.ARBRE.noeuds.cui_epicerie.effet.recettes.map((id) => DATA.RECETTES[id]).filter((r) => r && r.coefPrix);
+const luxuryRecipes = () => Object.values(DATA.RECETTES).filter((r) => r.coefPrix >= 300);
 
 // Les eaux de la canne à pêche et ce qu'on y prend (la ferme ; le grand monde, fiche 6b).
 const EAUX = { etang: 'Étang de la ferme', mare: 'Mare de la ferme', lac: 'Lacs du monde', riviere: 'Rivières du monde', mer: 'Mer' };
