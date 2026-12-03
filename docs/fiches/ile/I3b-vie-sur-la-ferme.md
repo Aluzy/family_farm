@@ -44,7 +44,7 @@ toujours à l'écran : la fluidité est un critère de la fiche.
 
 ## Hors périmètre
 
-- Les gestes de travail et les postes (I3c) ; les mimiques (écartées, `docs/historique/ile.md` D6) ; les liens
+- Les gestes de travail et les postes (I3c) ; les mimiques (écartées, `docs/jeu.md` D6) ; les liens
   entre villageois (I6b).
 
 ## Critères d'acceptation
@@ -62,7 +62,7 @@ réglages filmés (GIF) et faire choisir, comme la fiche 32. Captures : matin, r
 ## I3b+ (vie sociale)
 
 Fait après la fiche, à la demande de l'utilisateur (« des liens visibles », « plus vivant ») ; le détail est dans
-[`docs/historique/ile.md`](../../historique/ile.md) (« Les villageois : la vie sociale »).
+[`docs/jeu.md`](../../jeu.md) (« Les villageois : la vie sociale »).
 
 - **Les réglages filmés choisis** : « animé » (`VITESSE` 1, `CRENEAU` 0,5, `FLANER` 0,2 et 0,4, `CHEMIN` 1,5).
 - **Qui se connaît** (`js/engine/villageois-liens.js`, `connaissance`) : déduit des jours ensemble, des maisons

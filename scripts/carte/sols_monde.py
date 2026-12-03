@@ -1,4 +1,4 @@
-# Les sols des biomes du grand monde (docs/historique/grand-monde.md, étape 5 : fiche 5a), en tuiles de
+# Les sols des biomes du grand monde (docs/jeu.md), en tuiles de
 # 16 × 16, vue de haut (lumière en haut à gauche), dans les tons de la ferme (son herbe vive, son
 # chemin brun-orangé, son eau claire) : le sable et les galets de la plage, l'eau basse et la vase du
 # marais, la terre nue et l'herbe rase de la lande, les feuilles, les aiguilles et la mousse de la

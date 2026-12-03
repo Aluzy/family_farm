@@ -16,7 +16,7 @@ import { ROOT } from './lib/engine-source.mjs';
 
 const errors = [];
 // Les modules d'un chantier, écrits et testés, que la page n'importe pas encore (aucun pour l'instant : l'île de
-// 300 × 300, docs/historique/ile-300.md, est importée depuis l'étape 7a).
+// 300 × 300, docs/jeu.md, est importée depuis l'étape 7a).
 const EN_CHANTIER = [];
 const html = readFileSync(join(ROOT, 'jeu.html'), 'utf8');
 

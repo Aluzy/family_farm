@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les icônes du tonnelet d'affinage (le lot 6 des évolutions du crafting, docs/historique/tonnelet.md), en 16 × 16, dans
+"""Les icônes du tonnelet d'affinage (le lot 6 des évolutions du crafting, docs/jeu.md), en 16 × 16, dans
 assets/icones/ ; icones.json reçoit leur emoji. Puis : python3 scripts/icones/build.py.
 
 - le tonnelet (🛢️‍🧀) : le bloc (scripts/carte/tonnelet.py) rendu deux fois plus grand, réduit à 16 px de haut ;

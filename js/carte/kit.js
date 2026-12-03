@@ -19,7 +19,7 @@
  *     imageMarche(), allure() : l'image du pas selon le chemin parcouru, le regard lissé (fiche 20) ;
  *   - cases(noms) : les cases d'une planche par leur nom (une table, pas une recherche par image) ;
  *   - VITESSES : la vitesse de marche de chacun, carte par carte (px/s) ;
- *   - REGION : le découpage du sol en régions (docs/historique/grand-monde.md, étape 2) ;
+ *   - REGION : le découpage du sol en régions (docs/jeu.md) ;
  *   - cycle(), imageA(), animTuiles(), pasAnimTuiles() : les tuiles animées de Tiled ;
  *   - TEXTE, texte() : les petits textes qui montent au-dessus du personnage (« … »).
  *

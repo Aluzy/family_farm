@@ -1,6 +1,6 @@
 /* ==========================================================================
    Les réglages de l'île (DATA.ILE, data/ile.json), les types et les constantes : la taille, les biomes, les sols.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
    ========================================================================== */
 
 import { DATA } from '../catalog.js';

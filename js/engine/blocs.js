@@ -39,7 +39,7 @@ import { cleJson } from './cles.js';
 
 /* ---------- la ferme générée : construire bloc par bloc ---------- */
 
-// docs/historique/carte-generee.md, étape 4. Sur la ferme générée, on pose des blocs sur les cases de
+// docs/jeu.md Sur la ferme générée, on pose des blocs sur les cases de
 // la carte (DATA.ATELIER.BLOCS) : murs en pierre, portes, paillasses, et l'Atelier une fois
 // construit. state.blocs = { [case]: sorte } (case = rangée × LARGEUR + colonne du terrain).
 // Un bloc posé quitte l'inventaire ; repris, il y revient.
@@ -748,7 +748,7 @@ export function couchages(state) {
   return l;
 }
 
-// Les couchages des tentes posées (l'île de 300 × 300, docs/historique/ile-300.md C18 : on arrive avec une tente, qu'on pose au
+// Les couchages des tentes posées (l'île de 300 × 300, docs/jeu.md C18 : on arrive avec une tente, qu'on pose au
 // sol pour dormir) : la case de chaque tente, autant de fois qu'elle a de places (ILE.PARTIE.TENTE.places).
 function couchagesDesTentes(state) {
   const B = blocsPoses(state);

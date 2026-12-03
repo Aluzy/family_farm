@@ -1,5 +1,5 @@
 /* carte/ferme/recolte-monde.js — la scène de la ferme : couper, casser, faucher, cueillir et ramasser
- * dans le grand monde (docs/historique/grand-monde.md, fiche 6a).
+ * dans le grand monde (docs/jeu.md).
  *
  * Les pièces du monde (vegetation.js : les arbres, les buissons, les plantes et les rochers des
  * régions, leurs petites pièces peintes dans le sol) ont chacune un identifiant tiré d'elle-même

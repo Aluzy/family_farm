@@ -564,7 +564,7 @@ export const COMMANDES = {
   },
   'bac.semer': { args: { case: 'case', fleur: 'fleur' }, executer: (state, { case: c, fleur }) => semerBac(state, c, fleur) },
   'bac.recolter': { args: { case: 'case' }, executer: (state, { case: c }) => recolterBac(state, c) },
-  // (l'île : monter la place du village d'un niveau, en pièces ; docs/historique/ile-300.md)
+  // (l'île : monter la place du village d'un niveau, en pièces ; docs/jeu.md)
   'place.monter': { args: {}, executer: (state) => monterPlace(state) },
   // (l'île : un don du joueur à la bourse du village ; docs/jeu.md E16)
   'village.don': {

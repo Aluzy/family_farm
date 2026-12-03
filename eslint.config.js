@@ -1,4 +1,4 @@
-// La configuration d'ESLint (docs/jeu.md, étape 1).
+// La configuration d'ESLint (docs/jeu.md).
 //
 // Pour l'instant, seul le code neuf du chantier « l'île de 300 × 300 » est vérifié : la liste NOUVEAUX
 // plus bas. L'ancien code n'est pas encore passé par ESLint ; il le sera plus tard, à part, pour ne pas

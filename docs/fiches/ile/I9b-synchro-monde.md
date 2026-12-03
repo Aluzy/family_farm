@@ -1,6 +1,6 @@
 # Fiche I9b — Les changements du monde, synchronisés par région
 
-> **Fait** (le détail, les mesures, les deux choix : `docs/historique/ile.md`, « Les changements de l'île »). En bref :
+> **Fait** (le détail, les mesures, les deux choix : `docs/jeu.md`, « Les changements de l'île »). En bref :
 > - les gestes du dehors passent par le monde (`monde.recolter`, la pêche, les blocs du dehors) ; ce qu'ils lâchent va
 >   au **coffre commun** (comme les outils de la ferme en ligne) ;
 > - le monde contrôle une pièce **par son identifiant, sans le sol** de sa région (0,5 µs, contre 0,5 s au réveil puis
@@ -63,7 +63,7 @@ cueillette, un chemin posé) soit vu par les autres, en n'envoyant que le strict
   sol de sa région, tiré de la graine : 0,4 à 0,5 s pour le contexte au réveil du monde, puis ≈ 12 ms par région
   (88 régions sur l'île). À trancher ici : le serveur tire les régions où l'on joue (et garde les dernières), ou il
   vérifie l'identifiant sans le sol (la pièce, son jour de retour) et laisse le moteur refuser un doublon.
-- **Le sac de chacun** (ses provisions de sortie : `docs/historique/monde-partage.md` § 13) : il devient celui de chaque joueur
+- **Le sac de chacun** (ses provisions de sortie : `docs/jeu.md` § 11) : il devient celui de chaque joueur
   ici, puisque c'est la fiche qui fait sortir pour de bon.
 
 ## Revu par I9a2 (l'horloge commune)

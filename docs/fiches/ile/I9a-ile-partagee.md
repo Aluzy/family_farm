@@ -9,8 +9,8 @@ la fiche I9a2.
 
 ## Contexte
 
-- `docs/historique/ile.md` (D9 ; D13 : en ligne, l'horloge est commune et vivante ; D14 : la caisse est
-  commune). `docs/historique/monde-partage.md` (ce qu'est un monde partagé ; la frontière E-8 : « le monde
+- `docs/jeu.md` (D9 ; D13 : en ligne, l'horloge est commune et vivante ; D14 : la caisse est
+  commune). `docs/jeu.md` (ce qu'est un monde partagé ; la frontière E-8 : « le monde
   partagé, c'est la ferme » ; les mesures de poids : la partie sans le grand monde, 114 Ko).
 - Le serveur : `worker/src/monde.mjs` (un Durable Object par monde ; il joue les commandes avec le
   même moteur ; coffre commun ; F.2 : horloge figée ; nuit partagée), `worker/src/amis.mjs`,
@@ -24,7 +24,7 @@ la fiche I9a2.
 
 ## À faire
 
-1. **La nouvelle frontière**, écrite dans `docs/historique/monde-partage.md` (une section « L'île partagée »
+1. **La nouvelle frontière**, écrite dans `docs/jeu.md` (une section « L'île partagée »
    qui remplace E-8 et F.2) : ce qui est commun (l'île, ses changements, le coffre, la caisse, le
    port, les villageois, la chronique, **l'heure**), ce qui reste à chacun (son personnage, son
    énergie, son brouillard, son sac, son amitié avec chaque villageois, ses réglages).
@@ -46,7 +46,7 @@ la fiche I9a2.
 
 ## Critères d'acceptation
 
-- La frontière est dans `docs/historique/monde-partage.md` ; les mesures de poids et le plafond sont donnés.
+- La frontière est dans `docs/jeu.md` ; les mesures de poids et le plafond sont donnés.
 - Deux onglets : l'invité suit l'hôte jusqu'au port ; chacun voit l'autre.
 
 ## Vérifications et livraison

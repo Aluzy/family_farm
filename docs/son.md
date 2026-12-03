@@ -76,7 +76,7 @@ n'entrent pas dans la sauvegarde.
   Lise aiguë et rapide, Frida pétillante…) ; un habitant généré, la sienne, tirée de son id selon son
   genre et son âge. Un réglage la coupe (⚙️ Options › Son, « La voix des habitants »).
 
-(La mine, son ambiance de grotte et son thème ne sont plus : docs/historique/gisements.md, lot 4.)
+(La mine, son ambiance de grotte et son thème ne sont plus : docs/jeu.md)
 
 ### Les gestes et l'interface
 

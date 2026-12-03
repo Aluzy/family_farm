@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : l'amitié avec les villageois (fiche I6a ; docs/historique/ile.md ;
+   Tests du chantier « l'île à bâtir » : l'amitié avec les villageois (fiche I6a ; docs/jeu.md ;
    js/engine/villageois-amitie.js, posé sur amitie.js, demandes.js, invitations.js et propos.js).
    - l'arrivée : ACCUEIL points, des goûts tirés (de tous les métiers), qui ne suivent pas la tâche ;
    - parler : les mêmes gains que chez les habitants (la première conversation du jour, les retrouvailles) ;

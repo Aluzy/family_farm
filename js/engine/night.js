@@ -403,7 +403,7 @@ function nuitEnLot(state) {
   // (I6a, villageois-amitie.js : un ami proche prépare parfois un présent, qu'il te donnera en main propre)
   const amisIle = amitieVillageoisNuit(state);
   if (amisIle) state.nuit.amitieVillageois = amisIle;
-  // Une partie solo (pas un monde partagé, qui n'en a pas : docs/historique/monde-partage.md, M.3) : les invitations à un repas
+  // Une partie solo (pas un monde partagé, qui n'en a pas : docs/jeu.md) : les invitations à un repas
   // (invitations.js) : les messages du jour sont passés, les réponses viennent. (Les habitants des hameaux, leur
   // entraide, leurs présents, leurs plans offerts, leurs projets, la visite de bienvenue et le récit sont retirés à la
   // bascule, I9h ; l'amitié et les événements entre voisins gardent leur place dans la partie : amitieDe, voisinsDe.)

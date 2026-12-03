@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : le village de l'île (js/engine/ile/village.js ; docs/historique/ile-300.md, étapes E à H). La place (le
+   Tests du moteur : le village de l'île (js/engine/ile/village.js ; docs/jeu.md à H). La place (le
    panneau du village) fixe combien de villageois arrivent ; elle monte de niveau en pièces ; le comptoir du port se
    pose au bord de la mer, un seul ; le port ne commerce qu'une fois le village fondé.
    Lancer seul : node --test tests/engine/ile-village.test.mjs (ou node tests/run-tests.mjs ile-village).

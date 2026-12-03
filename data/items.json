@@ -118,7 +118,7 @@
     "saumon": { "nom": "Saumon", "icone": "🐟‍🔶", "energie": 42, "prix": 13, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
     "bar": { "nom": "Bar", "icone": "🐟‍🌀", "energie": 38, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
     "pierre": { "nom": "Pierre", "icone": "🪨", "prix": 3, "mangeable": false, "categorie": "produit", "rachetable": false },
-    "//fibre": ["La ferme générée (docs/historique/carte-generee.md) : les touffes d'herbe haute fauchées donnent de la", "fibre (FAUX.FIBRE) ; la botteleuse en fait de la paille (BOTTELEUSE). Les matériaux de l'Atelier (ATELIER.RECETTES) : planche, mur en", "pierre, porte, paillasse. Ni périssables ni comestibles ; ils se vendent peu et ne se rachètent pas."],
+    "//fibre": ["La ferme générée (docs/jeu.md) : les touffes d'herbe haute fauchées donnent de la", "fibre (FAUX.FIBRE) ; la botteleuse en fait de la paille (BOTTELEUSE). Les matériaux de l'Atelier (ATELIER.RECETTES) : planche, mur en", "pierre, porte, paillasse. Ni périssables ni comestibles ; ils se vendent peu et ne se rachètent pas."],
     "fibre": { "nom": "Fibre", "icone": "🪢", "prix": 1, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "planche": { "nom": "Planche", "icone": "🪚‍🟧", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_pierre": { "nom": "Mur en pierre", "icone": "🧱‍🪨", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -158,7 +158,7 @@
     "sol_pas_bois": { "nom": "Pas japonais en bois", "icone": "👣‍🪵", "prix": 2, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "//champignon_lumineux": [
       "La lanterne scintillante (ATELIER : un champignon lumineux et deux bois). Le champignon se ramasse à la main",
-      "dans les forêts du grand monde, où il luit la nuit (RECOLTE.SORTES champignons_lumineux ; docs/historique/gisements.md).",
+      "dans les forêts du grand monde, où il luit la nuit (RECOLTE.SORTES champignons_lumineux ; docs/jeu.md).",
       "Le morceau d'arbre de l'infra-monde, son ancienne matière, ne s'obtient plus (« retire »). Posée sur la ferme,",
       "la lanterne éclaire la nuit (BLOCS lanterne, lumiere)."
     ],
@@ -369,7 +369,7 @@
     "tonneau": { "nom": "Tonneau", "icone": "🛢‍🟧", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "ensacheuse": { "nom": "Ensacheuse", "icone": "🫙‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "tonnelet": { "nom": "Tonnelet", "icone": "🛢️‍🧀", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "//bac_compost": ["Le compost (docs/historique/compost.md) : le bac se pose dehors ; on y jette des aliments, chacun fait un engrais",
+    "//bac_compost": ["Le compost (docs/jeu.md) : le bac se pose dehors ; on y jette des aliments, chacun fait un engrais",
       "(COMPOST.PAR_ENGRAIS). L'engrais, pris en main (sa fiche de l'inventaire) puis glissé sur une culture arrosée, lui fait gagner un cycle ; il s'achète aussi à la calèche",
       "(`comptoir` : vendu avec les semences, js/engine/market.js isBuyable)."],
     "bac_compost": { "nom": "Bac à compost", "icone": "🪵‍🍂", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -392,7 +392,7 @@
     "cuisiniere": { "nom": "Cuisinière", "icone": "🍳‍🟥", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "//ammonite": [
       "Les trouvailles de la montagne (fossiles, pierres, herbes) et de la côte (coquillages, corail,",
-      "perles) : « trouvaille » dit dans quel biome du grand monde elles se trouveront (docs/historique/grand-monde.md,",
+      "perles) : « trouvaille » dit dans quel biome du grand monde elles se trouveront (docs/jeu.md,",
       "étape 6 ; leurs images : assets/trouvailles.png). Ni périssables ni comestibles : elles se vendent.",
       "Elles ne se rachètent pas au Marché."
     ],
@@ -413,7 +413,7 @@
     ],
     "herbes_montagne": { "nom": "Herbes de montagne", "icone": "🌿‍🏔️", "prix": 2, "mangeable": false, "categorie": "produit", "rachetable": false, "trouvaille": "montagne", "conservation": 3 },
     "//minerai_fer": [
-      "Les minerais des gisements (docs/historique/gisements.md : le fer et le cuivre sur la ferme et dans les prés, les forêts,",
+      "Les minerais des gisements (docs/jeu.md : le fer et le cuivre sur la ferme et dans les prés, les forêts,",
       "les landes ; l'or et le platine en montagne), brisés à la pioche. Au Four, 4 minerais et du bois donnent un",
       "lingot (recipes.json : lingot_*). Minerais et lingots (catégorie « matériau ») servent à l'arbre",
       "des technologies : invendables (ni au Marché ni en ville), ils ne se rachètent pas et ne périment pas.",
@@ -519,7 +519,7 @@
     "//ville": [
       "Version 1.5 : denrées venues de l'extérieur (le poisson, le miel, le sucre, les épices, le",
       "fromage d'alpage). Elles s'achetaient au marché de la ville ; depuis le grand monde",
-      "(docs/historique/grand-monde.md), au Marché de la ferme. La cueillette de la forêt (champignon,",
+      "(docs/jeu.md), au Marché de la ferme. La cueillette de la forêt (champignon,",
       "myrtille, châtaigne : \"trouvaille\": \"foret\") ne s'achète nulle part (rachetable: false) :",
       "elle se cueillera dans la forêt du grand monde.",
       "Le fromage d'alpage (fromage au lait de vaches nourries aux herbes de la montagne) se fait en",
@@ -542,7 +542,7 @@
     "frites": { "nom": "Frites", "icone": "🍟", "energie": 30, "prix": 5, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "conservation": 2, "retire": true },
     "ordinateur": { "nom": "Ordinateur", "icone": "💻", "prix": 240, "mangeable": false, "categorie": "produit", "rachetable": false, "retire": true },
     "//tomme_alpage": [
-      "Le lot 6 des évolutions du crafting (docs/historique/tonnelet.md) : la chaîne du fromage d'alpage donne une tomme d'alpage,",
+      "Le lot 6 des évolutions du crafting (docs/jeu.md) : la chaîne du fromage d'alpage donne une tomme d'alpage,",
       "qui s'affine 2 nuits dans un tonnelet (DATA.TONNELET) ; la chaîne de la bière, un moût de houblon, qui y",
       "fermente. Leur prix : celui de leurs ingrédients (3 laits d'alpage ; 2 houblons et 1 L d'eau)."
     ],
@@ -556,7 +556,7 @@
     "baies": { "nom": "Baies sauvages", "icone": "🍒", "energie": 5, "prix": 1, "mangeable": true, "categorie": "fruit", "conservation": 2, "rachetable": false },
     "chataigne": { "nom": "Châtaigne", "icone": "🌰", "energie": 13, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 12, "rachetable": false, "trouvaille": "foret" },
     "//mures": [
-      "Ce qui se prend dans le grand monde (data/monde.json, RECOLTE ; docs/historique/grand-monde.md, fiche 6a) et",
+      "Ce qui se prend dans le grand monde (data/monde.json, RECOLTE ; docs/jeu.md) et",
       "n'existait pas encore : les mûres des ronciers de la forêt (cueillies à la main), l'étoile de mer",
       "et les algues de la plage (ramassées à la main). Ils se vendent (la calèche les achètera, étape 7) ;",
       "ils ne se rachètent pas. Le reste (bois, pierre, fibre, champignon, coquille, bulot, herbes de",

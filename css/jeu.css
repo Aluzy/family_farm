@@ -1654,7 +1654,7 @@ body.didacticiel .stage-chip:not(.hoe):not(.compact), body.didacticiel #tuto-roo
 #farm-stage canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: pixelated; cursor: grab; }
 body.has-stage main { display: none; }
 /* Une autre carte que la ferme (js/carte/jeu.js : #map-stage), à la place de celle de la ferme ; le reste de l'écran
-   (carte du joueur, menu, outils) ne change pas. (La mine, qui s'y affichait, n'est plus : docs/historique/gisements.md.) */
+   (carte du joueur, menu, outils) ne change pas. (La mine, qui s'y affichait, n'est plus : docs/jeu.md.) */
 #map-stage { position: fixed; left: 0; right: 0; top: var(--header-h); bottom: var(--dock); z-index: var(--z-stage); overflow: hidden; background: #5d5562; touch-action: none; -webkit-user-select: none; user-select: none; }
 #map-stage[hidden] { display: none; }
 /* Le même canvas que la ferme (un seul jeu Phaser, js/carte/jeu.js), posé ici pendant l'excursion. */

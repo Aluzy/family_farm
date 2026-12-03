@@ -15,7 +15,7 @@ copie reste dans ⚙️ Options).
 
 - **Version** : 2.0.0 (affichée dans ⚙️ Options › À propos ; format de sauvegarde 109)
 - **Conception** : un seul document, [`docs/jeu.md`](docs/jeu.md), qui fait foi ; les chiffres sont dans
-  `data/*.json` (les anciens documents : [`docs/historique/`](docs/historique/README.md))
+  `data/*.json` (les anciens documents sont dans l'historique git)
 - **Chiffres entiers** : toutes les valeurs du jeu sont entières (pièces, Wh, L,
   %, kg) ; voir `docs/jeu.md`, § 13
 - **Technique** : des pages HTML sans bibliothèque à installer ni serveur :
@@ -149,7 +149,7 @@ se supprime au même endroit. Côté serveur et mise en service : `worker/README
 
 Connecté, on peut **mettre son île en ligne**. C'est une copie : la partie solo reste sur l'appareil,
 intacte. On y entre ensuite par « Entrer » (`jeu.html?monde=…`). **Le monde partagé, c'est l'île entière**
-(`docs/historique/monde-partage.md`, § 13) : ses amis y viennent, co-construisent, cultivent, élèvent, cuisinent, portent au port
+(`docs/jeu.md`, § 11) : ses amis y viennent, co-construisent, cultivent, élèvent, cuisinent, portent au port
 et font travailler les villageois ; chacun sort de la ferme et voit le même grand monde, tiré de la graine. L'horloge
 est commune et vivante : le serveur fait avancer le temps tant qu'un joueur est connecté ; la nuit vient seule à 22 h,
 et file plus vite quand tous les joueurs connectés sont couchés (« 🛏 Se coucher », « 1/2 »). Chaque geste est joué
@@ -539,7 +539,6 @@ copier le rapport ; le téléphone de référence, les budgets et la marche à s
 | Document | Contenu |
 |---|---|
 | [`docs/jeu.md`](docs/jeu.md) | **la conception du jeu** : la boucle, la carte, les règles, le village, l'économie, la progression, les décisions (fait foi) |
-| [`docs/historique/`](docs/historique/README.md) | les anciens documents de conception (ne font plus foi) |
 | [`docs/fiches/`](docs/fiches/README.md) | les fiches de chantier (une fiche, une PR) |
 | [`docs/architecture-phaser.md`](docs/architecture-phaser.md) | la scène Phaser : découpage, pièges à éviter |
 | [`docs/perf.md`](docs/perf.md) | performances : téléphone de référence, budgets, mesures et résultats |

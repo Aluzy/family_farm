@@ -1,8 +1,8 @@
 /* ==========================================================================
-   La partie sur l'île (docs/historique/ile-300.md, étape 7a) : l'île de la partie, vivante en mémoire et gardée dans sa
+   La partie sur l'île (docs/jeu.md) : l'île de la partie, vivante en mémoire et gardée dans sa
    sauvegarde (state.ile) ; le terrain de la ferme qui en découle (l'île devient la ferme : C17) ; une partie
    neuve installée sur l'île (C18 : rien de bâti, une tente à poser).
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
 
    Ce module ne dépend que de l'île et des données : js/engine/terrain.js le lit (farmTerrain) sans cycle.
 

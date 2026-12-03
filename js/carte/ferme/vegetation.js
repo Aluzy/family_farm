@@ -71,7 +71,7 @@
   const PLANCHES = [
     { cle: 'vegetation', json: 'vegetation_cases', donnees: 'vegetation', sortes: 'sortes', hd: 'vegetation_hd' },
     { cle: 'roches', json: 'roches_cases', donnees: 'roches', sortes: 'roches', hd: 'roches_hd' },
-    // l'île de 300 × 300 (docs/historique/ile-300.md) : ses cultures sauvages (crops.png) et ses fruitiers (verger.png), une image
+    // l'île de 300 × 300 (docs/jeu.md) : ses cultures sauvages (crops.png) et ses fruitiers (verger.png), une image
     // par stade, découpées d'après la table que donne ctx.monde (js/engine/ile/scene.js planchesDeLIle)
     { cle: 'ile_cultures', table: 'culturesTable', donnees: 'cultures', sortes: 'cultures', ile: true, hd: 'ile_cultures_hd' },
     { cle: 'ile_fruitiers', table: 'fruitiersTable', donnees: 'fruitiers', sortes: 'fruitiers', ile: true },
@@ -212,7 +212,7 @@
       return blocs;
     },
 
-    // L'île de 300 × 300 (docs/historique/ile-300.md) : des cases de la région `r` ont changé (une plante coupée, ramassée, une
+    // L'île de 300 × 300 (docs/jeu.md) : des cases de la région `r` ont changé (une plante coupée, ramassée, une
     // graine qui pousse), pas leur sol : seuls les blocs de végétation qui les portent sont refaits (leurs images), pas
     // toute la région (un geste coûtait jusqu'à une seconde sur téléphone).
     vegetationCases(r, cases) {

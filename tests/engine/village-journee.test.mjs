@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la vie des villageois sur la ferme (docs/historique/ile.md, fiche I3b ;
+   Tests du chantier « l'île à bâtir » : la vie des villageois sur la ferme (docs/jeu.md ;
    js/engine/villageois-journee.js).
    - la journée : des segments de 0 à 24 h, sans trou, les états de la fiche ; dormir la nuit dans son lit, se lever,
      sortir, manger assis à midi et le soir, rentrer à la veillée ;

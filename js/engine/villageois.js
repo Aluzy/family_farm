@@ -194,7 +194,7 @@ export function reserveSuffit(state, bouches) {
 // pas regarder le jour (ce qu'il manque, hors du bac : la fiche de la maison).
 export function arriveeRefus(state, o = {}) {
   const V = villageoisDe(state), n = V.length, jour = jourDe(state);
-  // (l'île de 300 × 300, docs/historique/ile-300.md : ils arrivent sur la place du village, qui fixe combien elle en accueille)
+  // (l'île de 300 × 300, docs/jeu.md : ils arrivent sur la place du village, qui fixe combien elle en accueille)
   if (estPartieIle(state)) {
     const r = refusArriveeIle(state, jour, o.jour !== false);
     if (r) return r;

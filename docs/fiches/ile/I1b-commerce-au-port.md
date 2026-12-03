@@ -7,7 +7,7 @@ qu'on trouve sur l'île, et on achète les semences. Avec `VILLAGE.ACTIF`, la ca
 
 ## Contexte
 
-- `docs/historique/ile.md` (D1) ; la fiche I1a (le port, sa halle, son comptoir).
+- `docs/jeu.md` (D1) ; la fiche I1a (le port, sa halle, son comptoir).
 - Le commerce d'aujourd'hui : `js/engine/market.js` (`sellPrice`, `buyPrice`, les cours,
   `encaisserVente`, `isBuyable`, `payerSemences`), `js/engine/caleche.js` (la malle, les commandes de
   semences, `PORTEE`), `js/ui/caleche.js` (662 lignes : la fenêtre, ses onglets), `js/ui/commandes.js`,

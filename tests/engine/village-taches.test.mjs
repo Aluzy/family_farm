@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : les tâches attribuées (docs/historique/ile.md, fiche I3c ; js/engine/taches.js).
+   Tests du chantier « l'île à bâtir » : les tâches attribuées (docs/jeu.md ; js/engine/taches.js).
    - chaque tâche produit ce que dit TACHES (ses ACTIONS, par les fonctions du joueur), dans les bornes du monde
      (l'arbre tombe et repousse, le quota de pêche du jour est celui du joueur) ; sans énergie, XP ni objectif du jour
      du joueur ;

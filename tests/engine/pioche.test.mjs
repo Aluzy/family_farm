@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import { bonusMinerai, buildAtelier, countItem, craft, craftStatus, DATA, niveauPioche, piocheDef, refusMinerai } from '../../js/engine/index.js';
-// (la mine n'est plus : la pioche prend le minerai des gisements, docs/historique/gisements.md ; refusMinerai dit si elle le peut)
+// (la mine n'est plus : la pioche prend le minerai des gisements, docs/jeu.md ; refusMinerai dit si elle le peut)
 const prend = (s, m) => refusMinerai(s, m) === null;
 import { assert, assertEqual, atelier, setInv, test, tireless } from './aide.mjs';
 

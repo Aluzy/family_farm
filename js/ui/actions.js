@@ -34,7 +34,7 @@ export const SOMMEIL_PERMISES = new Set([
   'garde-manger-commun', 'garde-manger-reserve', 'cuisine-village', // (I3e : un réglage du village, comme une tâche confiée : il vaut au matin)
 ]);
 export const SOMMEIL_BLOQUEES = new Set([
-  'place-monter', // (la place du village de l'île : monter son niveau, docs/historique/ile-300.md)
+  'place-monter', // (la place du village de l'île : monter son niveau, docs/jeu.md)
   'village-don', // (un don à la bourse du village, docs/jeu.md)
   'projet-choisir', 'projet-abandonner', 'mairie-taux', // (l'île : les projets du village, la taxe à la mairie)
   'villageois-statut', 'villageois-acheter', // (l'île : employé ou à son compte ; acheter à son panier, docs/jeu.md)

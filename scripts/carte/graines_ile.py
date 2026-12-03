@@ -1,4 +1,4 @@
-# Les graines de l'île (docs/historique/ile-300.md) : ce qu'une plante coupée lâche au sol (le personnage les ramasse en marchant
+# Les graines de l'île (docs/jeu.md) : ce qu'une plante coupée lâche au sol (le personnage les ramasse en marchant
 # dessus) et la graine plantée, avant qu'elle ne pousse. Une image de 16 × 16 par graine, côte à côte, le bas de l'image
 # au pied ; puis la pousse d'une plante qui n'est pas un arbre (deux feuilles qui sortent de terre).
 # Vues de haut à 45° (CLAUDE.md) : chaque grain montre son dessus (la lumière en haut à gauche, chaude) et sa face avant

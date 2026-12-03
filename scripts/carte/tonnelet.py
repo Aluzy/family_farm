@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Le tonnelet d'affinage et de fermentation (le lot 6 des évolutions du crafting, docs/historique/tonnelet.md), style P1 :
+"""Le tonnelet d'affinage et de fermentation (le lot 6 des évolutions du crafting, docs/jeu.md), style P1 :
 un tonnelet trapu de chêne miel, deux cercles de fer, vu de haut à 45° comme les autres blocs.
 
 Il est rendu en volume plutôt que dessiné pixel à pixel : un fût (une surface de révolution, renflée au milieu)

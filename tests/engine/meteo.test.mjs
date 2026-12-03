@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : G-1, le temps qu'il fait (js/engine/meteo.js, docs/historique/phase-4.md).
+   Tests du moteur : G-1, le temps qu'il fait (js/engine/meteo.js, docs/jeu.md).
    - le même ciel pour la même partie ; du beau temps, des averses, de la brume ; rien avant DEPUIS ;
    - l'averse a ses heures ; la brume se lève dans la matinée ;
    - la pluie arrose les cultures de la ferme (pas la Serre), sans eau ni énergie, et seulement pendant l'averse ;

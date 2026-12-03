@@ -11,7 +11,7 @@ acheter.
 
 ## Contexte
 
-- Lire d'abord `docs/historique/grand-monde.md` (étapes 1 à 6 et 7a faites ; les décisions : la calèche, les
+- Lire d'abord `docs/jeu.md` (étapes 1 à 6 et 7a faites ; les décisions : la calèche, les
   habitants), `docs/fiches/README.md`, puis :
   - les hameaux : `js/engine/monde-hameaux.js` (le plan : maisons avec `id`, emprise, porte et
     case devant, pièces, lits, foyer ; le métier du hameau ; les lieux de travail ; la place, les
@@ -80,7 +80,7 @@ acheter.
   l'autre ; un hameau d'un autre métier vit autrement.
 - La ferme et sa famille sont identiques ; la fluidité ne baisse pas de façon notable ; la nuit
   reste rapide.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md` : 7b fait ;
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md` : 7b fait ;
   `docs/fiches/README.md` : 7b fait ; aide et encyclopédie).
 
 ## Vérifications

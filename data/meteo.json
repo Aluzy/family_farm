@@ -1,6 +1,6 @@
 {
   "//METEO": [
-    "G-1 (docs/historique/phase-4.md, js/engine/meteo.js) : le temps qu'il fait, tiré de la graine de la ferme et du jour (la même",
+    "G-1 (docs/jeu.md, js/engine/meteo.js) : le temps qu'il fait, tiré de la graine de la ferme et du jour (la même",
     "partie, le même ciel). Chaque jour : clair, pluie (une averse de PLUIE_DUREE heures qui commence entre",
     "PLUIE_HEURES), ou brume (le matin seulement, jusqu'à BRUME_FIN h). CHANCES : la part de chaque temps ; PAR_MOIS :",
     "celle de la pluie, mois par mois (data LUNE.MOIS), quand elle change. Pas de temps avant le jour DEPUIS.",

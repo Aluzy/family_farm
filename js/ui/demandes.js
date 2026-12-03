@@ -1,4 +1,4 @@
-// demandes.js — V-2 (docs/historique/phase-4.md) : les petites demandes des habitants (le moteur : js/engine/demandes.js).
+// demandes.js — V-2 (docs/jeu.md) : les petites demandes des habitants (le moteur : js/engine/demandes.js).
 // - au matin, une nouvelle demande s'annonce (watchDemandes) ;
 // - le carnet des demandes (📜, dans le menu, tant qu'il y en a une) : qui, quoi, ce que tu en as, le temps
 //   qui reste. On la rend en allant voir la personne : sa bulle › 🎁 Offrir › « Donner » (demandeHtml) ;

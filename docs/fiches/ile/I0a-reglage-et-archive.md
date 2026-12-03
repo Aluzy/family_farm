@@ -7,7 +7,7 @@ d'aujourd'hui, le réglage `VILLAGE.ACTIF`, la façon de l'allumer pour un essai
 
 ## Contexte
 
-- Lire `docs/historique/ile.md` (D7, « Le réglage de bascule ») et `docs/fiches/ile/README.md`.
+- Lire `docs/jeu.md` (D7, « Le réglage de bascule ») et `docs/fiches/ile/README.md`.
 - Le précédent : la branche `archive/jeu-avant-grand-monde` (README, premier paragraphe).
 - Les données : `data/index.json` (la liste des fichiers compilés), `scripts/build-data.mjs`,
   `js/engine/catalog.js` (`DATA`), `data/general.json` (`PENALITES` : un réglage du même genre).
@@ -31,7 +31,7 @@ d'aujourd'hui, le réglage `VILLAGE.ACTIF`, la façon de l'allumer pour un essai
    suite avec `false` (comme aujourd'hui), puis les fichiers `tests/engine/village-*.test.mjs` avec
    `true`. Un test vérifie qu'avec `false` une nouvelle partie est identique à celle d'avant (même
    état initial, à la graine près).
-6. **La doc** : `docs/historique/ile.md` et le README (une ligne « Chantier en cours »).
+6. **La doc** : `docs/jeu.md` et le README (une ligne « Chantier en cours »).
 
 ## Hors périmètre
 

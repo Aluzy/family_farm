@@ -11,7 +11,7 @@ file et tisse la laine, teint le tissu et coud des vêtements, quelques pièces 
 - La filière d'aujourd'hui : `data/ile.json` (le tissage : 2 laines → 1 tissu ; la couture : gants,
   manteau, salopette, avec leur façon), `data/equipement.json` et `js/engine/equipement.js`
   (l'équipement de la famille et ses effets), la fiche 11.
-- Les teintures : `docs/historique/colorants.md`, `tests/engine/colorants.test.mjs`, `data/meubles.json`
+- Les teintures : `docs/jeu.md`, `tests/engine/colorants.test.mjs`, `data/meubles.json`
   (`PALETTES`) ; les tapis (`ILE.ATELIERS.tapis`).
 - La laine : `data/animals.json` (mouton : `joursLaine`, `laineParTonte`), `js/engine/animals.js`.
 

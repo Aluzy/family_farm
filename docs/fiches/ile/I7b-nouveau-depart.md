@@ -8,13 +8,13 @@ discours.
 
 ## Contexte
 
-- `docs/historique/ile.md` (« Le jeu visé »). I1b (le port), I3a (le premier villageois), I7a (les paliers).
+- `docs/jeu.md` (« Le jeu visé »). I1b (le port), I3a (le premier villageois), I7a (les paliers).
 - Le départ : `js/engine/depart.js`, `js/ui/depart.js` (composer la famille : 1 à 6 membres, au
   moins un adulte, jusqu'à 3 chiens ou chats ; la graine), `js/engine/abri-depart.js`
   (`DIDACTICIEL.ABRI`), `data/general.json` (`DEPART.PIECES_SAUVAGE` : 300, `DIDACTICIEL`),
   la fiche 18.
 - Le didacticiel : `js/engine/didacticiel.js` (380 lignes), `js/ui/didacticiel.js`,
-  `js/carte/ferme/didacticiel.js`, `docs/historique/didacticiel.md`, `js/ui/ecran-titre.js`.
+  `js/carte/ferme/didacticiel.js`, `docs/jeu.md`, `js/ui/ecran-titre.js`.
 - La visite de bienvenue d'un habitant : `js/engine/bienvenue.js` (elle disparaît : il n'y a
   personne sur l'île au début).
 - La ferme générée : `js/engine/ferme-generee.js` (les chemins tracés sur la ferme).

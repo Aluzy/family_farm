@@ -14,7 +14,7 @@
 > - dix questions à trancher, avec une réponse proposée pour chacune (§ 9 de la note).
 
 > **Fait** (voie b) : `js/engine/temps-monde.js`, `worker/src/monde.mjs`, `js/ui/synchro.js`, `js/ui/en-ligne.js` ; les
-> mesures sur le code (`node scripts/cout-horloge.mjs`) et ce qui reste : `docs/historique/ile.md`, « L'horloge commune ».
+> mesures sur le code (`node scripts/cout-horloge.mjs`) et ce qui reste : `docs/jeu.md`, « L'horloge commune ».
 
 ## Objectif
 
@@ -24,7 +24,7 @@ plantes poussent, les appareils tournent, les préparations cuisent, comme en so
 
 ## Contexte
 
-- `docs/historique/ile.md` (D13). I9a (la frontière : l'heure est commune).
+- `docs/jeu.md` (D13). I9a (la frontière : l'heure est commune).
 - Aujourd'hui (F.2, `worker/src/monde.mjs`) : le temps du monde est figé, les commandes ne font pas
   avancer l'horloge, la nuit entière passe d'un coup quand tous les joueurs connectés sont couchés
   (`nuit.partagee`, l'acteur « monde ») ; une préparation ne finit qu'à la nuit partagée.
@@ -73,7 +73,7 @@ plantes poussent, les appareils tournent, les préparations cuisent, comme en so
   déduit de l'heure du serveur : `temps.pas { jusqua }` rejoue tout l'intervalle), à mesurer avec le reste du coût.
 - **La nuit d'une île** coûte 149 ms au serveur la première fois, puis 16 à 34 ms (six villageois) : la nuit qui vient
   seule à l'heure dite tient dans un pas.
-- **L'énergie de chacun** (la frontière, `docs/historique/monde-partage.md` § 13) : aujourd'hui, celle du personnage est dans la
+- **L'énergie de chacun** (la frontière, `docs/jeu.md` § 11) : aujourd'hui, celle du personnage est dans la
   partie du monde (F.1) ; elle devient celle de chaque joueur dans cette fiche (point 2).
 
 ## Hors périmètre

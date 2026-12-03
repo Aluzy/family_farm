@@ -98,7 +98,7 @@ document.addEventListener('click', (e) => {
 }, true);
 
 // Monter en selle ou descendre du cheval (un appui sur sa case). Sur la ferme seulement pour
-// l'instant : le poteau d'attache servira dans le grand monde (docs/historique/grand-monde.md).
+// l'instant : le poteau d'attache servira dans le grand monde (docs/jeu.md).
 function useCheval() {
   if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
   const C = DATA.CHEVAL;
@@ -227,7 +227,7 @@ export function mineFromStage(id, ou, fort) {
   if (!r.ok) { notify(r.error); return null; }
   persistState();
   refresh();
-  // (un gisement brisé : son minerai aussi, docs/historique/gisements.md)
+  // (un gisement brisé : son minerai aussi, docs/jeu.md)
   return { items: { pierre: r.pierre, ...(r.minerai || {}) }, casse: r.casse, morceaux: r.morceaux };
 }
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le village de l'île (docs/historique/ile-300.md, étapes E à H) : la place, ses niveaux, l'arrivée des villageois, le port bâti.
+   Le village de l'île (docs/jeu.md à H) : la place, ses niveaux, l'arrivée des villageois, le port bâti.
 
    - La place du village : le panneau du village (le bloc ILE.VILLAGE.PLACE), posé où le joueur veut ; un seul. Son
      niveau (state.place.niveau, 1 à sa pose) fixe combien de villageois l'île accueille (NIVEAUX[n − 1].villageois) ;

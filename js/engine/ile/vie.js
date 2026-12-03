@@ -1,8 +1,8 @@
 /* ==========================================================================
-   L'île en jeu (docs/historique/ile-300.md, étape 6) : l'île née d'un chantier, sa lecture, ses modifications par le
+   L'île en jeu (docs/jeu.md) : l'île née d'un chantier, sa lecture, ses modifications par le
    joueur (le sol, les plantes et les roches, la récolte), et ses nuits (la pousse, la repousse). La carte est
    plate en jeu : le relief du chantier ne sert qu'à la génération, il ne passe pas dans l'île.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
 
    Les règles des modifications : la mer du large (la bande de BORD_MER cases) ne se touche pas ; la terre
    reste d'un seul tenant (on ne coupe pas l'île en deux, on ne pose pas de terre au milieu de l'eau). Une
@@ -284,7 +284,7 @@ export function recolter(ile, i, jour, outil = 'main', cat = catalogue()) {
     return { ok: true, fiche: f, recolte: r };
   }
   retirerObjet(ile, i, cat);
-  // (une plante coupée ne repousse pas toute seule : seule une roche cassée revient, docs/historique/ile-300.md)
+  // (une plante coupée ne repousse pas toute seule : seule une roche cassée revient, docs/jeu.md)
   if (r.repousse !== 'jamais' && f.famille === 'roche') {
     const [a, b] = r.retour ?? V.REPOUSSE;
     ile.repousse.push({

@@ -3,7 +3,7 @@ import { fail } from './devices.js';
 import { addItem, countItem, shelfLife, takeItem } from './inventory.js';
 import { allPlots, findPlot, isMature, maxStage } from './crops.js';
 
-/* ---------- le bac à compost et l'engrais (docs/historique/compost.md) ----------
+/* ---------- le bac à compost et l'engrais (docs/jeu.md) ----------
    Un bac à compost se fabrique à l'Atelier et se pose dehors comme un bloc (DATA.ATELIER.BLOCS.compost).
    On y jette des aliments (jeterAuCompost, sa fenêtre) ; chaque nuit, ce qui a périmé (state.nuit.perdus :
    l'inventaire, la boîte à nourriture, le sac, le réfrigérateur) y va aussi tout seul. COMPOST.PAR_ENGRAIS (1)

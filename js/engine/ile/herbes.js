@@ -1,5 +1,5 @@
 /* ==========================================================================
-   L'herbe haute de l'île (docs/historique/ile-300.md) : les touffes que la faux fauche (de la fibre, la paille de la botteleuse),
+   L'herbe haute de l'île (docs/jeu.md) : les touffes que la faux fauche (de la fibre, la paille de la botteleuse),
    comme sur la ferme générée d'avant l'île (retirée au lot 1b du ménage). Elles n'existent que dans la carte : le
    moteur n'en connaît que l'identifiant « x,y » (leur pied, en px), state.outils.herbes garde les fauchées
    (js/engine/outils.js). Tirées de la graine de l'île, case par case : des zones groupées sur l'herbe (la prairie, la

@@ -1,6 +1,6 @@
-/* ---------- les régions (docs/historique/ile-300.md) ----------
+/* ---------- les régions (docs/jeu.md) ----------
 
-   Le grand monde d'avant l'île est retiré (docs/historique/grand-monde.md, le lot 1b du ménage) : il en reste la grille des
+   Le grand monde d'avant l'île est retiré (docs/jeu.md, le lot 1b du ménage) : il en reste la grille des
    régions, que la scène et le moteur partagent (MONDE.REGION), et la taille d'une case (MONDE.T, en px). */
 
 export const MONDE = { LARGEUR: 644, HAUTEUR: 510, T: 16, REGION: 64 };

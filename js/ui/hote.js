@@ -12,7 +12,7 @@ import { ACTIONS } from './actions.js';
    Les scripts classiques des cartes (js/carte/) lisent ici l'heure du jeu (le son, js/son.js), le personnage
    principal (sa planche, js/carte/kit.js) et disent un message (FermeHote.say : l'astuce de la marche au doigt,
    js/carte/gestes.js). La mine et les grottes de la montagne, qui passaient aussi par ici, ne sont plus
-   (docs/historique/gisements.md, lot 4). */
+   (docs/jeu.md). */
 
 // L'heure du jeu : { jour, semaine (0 : lundi), heure, nuit } ; null avant que la partie soit chargée.
 function maintenant() {

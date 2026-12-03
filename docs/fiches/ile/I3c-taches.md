@@ -38,7 +38,7 @@ Permettre au joueur d'attribuer une tâche à chaque villageois, qui la fait cha
    comme au joueur.
 4. **Les automatisations** : une parcelle arrosée par l'asperseur n'est pas arrosée deux fois ; le
    robot et le villageois ne se disputent pas une récolte (le premier passé la prend). Écrire la
-   règle dans `docs/historique/ile.md`.
+   règle dans `docs/jeu.md`.
 5. **La scène** : il va à son poste aux heures de travail et y fait le geste (`gestes.js`) ; ce qui
    se passe sous les yeux du joueur compte une fois (la règle de la fiche 7b).
 6. **L'interface** : la fiche du villageois a un bouton « Tâche » (la liste, celles qu'il peut faire,

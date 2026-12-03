@@ -1,5 +1,5 @@
 /* ==========================================================================
-   La charrette du village (le chantier « l'île à bâtir », fiche I2b ; docs/historique/ile.md, D17). Les réglages :
+   La charrette du village (le chantier « l'île à bâtir », fiche I2b ; docs/jeu.md, D17). Les réglages :
    data/village.json (CHARRETTE). La scène : js/carte/ferme/charrette-village.js ; la fenêtre : l'onglet « La charrette du
    village » du port (js/ui/port.js) ; les dessins : scripts/carte/charrette_village.py.
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : D-1, le carnet du naturaliste (js/engine/naturaliste.js, docs/historique/phase-4.md).
+   Tests du moteur : D-1, le carnet du naturaliste (js/engine/naturaliste.js, docs/jeu.md).
    - les collections : leurs pages existent dans l'Encyclopédie, leur récompense est un meuble ;
    - la condition « biome:<biome> » (un paysage parcouru) découvre sa page ;
    - une collection complète donne sa récompense une fois, et pas avant d'être complète.

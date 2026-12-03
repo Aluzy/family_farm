@@ -8,7 +8,7 @@ donner un sens au trajet : ce qu'on porte au port a un volume.
 
 ## Contexte
 
-- `docs/historique/ile.md` (D8). I1a (le chemin tracé jusqu'au port), I1b (la vente sous la halle).
+- `docs/jeu.md` (D8). I1a (le chemin tracé jusqu'au port), I1b (la vente sous la halle).
 - Les chemins générés : `js/engine/monde-gen.js` (les chemins du plan), `js/engine/monde-sol.js` (le
   sol, `caseMarchable`), `js/carte/chemins.js`, `scripts/carte/bord_chemin.py`, `herbe_chemin.py`,
   la fiche 15 (les bords des chemins).

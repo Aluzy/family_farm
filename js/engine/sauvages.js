@@ -3,7 +3,7 @@ import { DATA } from './catalog.js';
 /* ---------- les plants sauvages de l'île (le chantier « l'île à bâtir », fiche I7e) ----------
 
    L'île n'a plus de hameau à découvrir : chaque biome a ses plantes à lui, qu'on va chercher loin de la ferme,
-   qu'on rapporte et qu'on cultive (data/village.json VILLAGE.SAUVAGES ; docs/historique/ile.md « Une raison d'explorer »).
+   qu'on rapporte et qu'on cultive (data/village.json VILLAGE.SAUVAGES ; docs/jeu.md « Une raison d'explorer »).
      - Dans le monde de l'île (celui d'un port), la végétation pose les plants sauvages (monde-vegetation.js : de
        petites plantes de plus, un tirage à elles, après les autres) ; on les ramasse à la main (data/monde.json
        RECOLTE.SORTES : le plant, « plant_<culture> »), comme une fleur des prés.

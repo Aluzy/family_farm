@@ -19,7 +19,7 @@ export function mulberry32(seed) {
 
 export const STATE_VERSION = 109;
 // Version du générateur de la ferme et du grand monde d'avant l'île, notée dans chaque partie (state.carte.generateur, à
-// côté de sa graine). Le générateur est retiré (lot 1b du ménage : l'île a le sien, docs/historique/ile-300.md) ; le numéro reste
+// côté de sa graine). Le générateur est retiré (lot 1b du ménage : l'île a le sien, docs/jeu.md) ; le numéro reste
 // noté. Son histoire :
 // 2 (D-2) : les secrets du monde (monde-gen.js, lieux.secrets), tirés à part, et la végétation dégagée autour
 // d'eux ; la ferme et tout le reste sont ceux du 1 (la migration 71 → 72 garde les parties du 1).
@@ -29,12 +29,12 @@ export const STATE_VERSION = 109;
 // 4 : le châtaignier (data/monde.json VEGETATION.REMPLACE : un feuillu sur seize des forêts de feuilles et de
 // mousse en devient un, tiré d'après sa case) ; aucun arbre ne bouge (la migration 80 → 81 garde les parties du 3).
 // 5 : les gisements de minerai (data/monde.json ROCHES : gisement_fer, _cuivre, _or, _platine, au bout des tables de
-// leurs sols ; docs/historique/gisements.md) ; la migration 81 → 82 garde les parties du 4.
+// leurs sols ; docs/jeu.md) ; la migration 81 → 82 garde les parties du 4.
 // 6 : ce qui brille la nuit (VEGETATION champignons_lumineux dans les forêts, ROCHES cristaux_quartz, cristaux_amethyste
 // dans les montagnes, au bout des tables de leurs sols) ; la migration 82 → 83 garde les parties du 5.
 // 7 : l'amas d'améthyste de la pierre de lune (lieux.recit, sorte « geode » : la montagne la plus proche de la ferme,
 // sans tirage) ; la migration 83 → 84 garde les parties du 6.
-// 8 : la fin de la mine (docs/historique/gisements.md, lot 4) : ni le tas de la mine sur la ferme (sa place reste une
+// 8 : la fin de la mine (docs/jeu.md) : ni le tas de la mine sur la ferme (sa place reste une
 // clairière : rien d'autre ne bouge), ni les entrées de grotte dans le monde (leur place reste dans le plan, la
 // végétation y repousse) ; la migration 84 → 85 garde les parties du 7.
 // 9 : les décors dessinés à la main (VEGETATION fleur_rouge, fleur_mauve des prés, pierre des montagnes,
@@ -43,7 +43,7 @@ export const STATE_VERSION = 109;
 export const GENERATEUR_VERSION = 9;
 // Version du jeu, affichée dans les Options (À propos) : la dernière version notée dans le
 // code et les données (« version 1.22 » : les objectifs « objet » ; 2.0.0 : la bascule sur l'île à bâtir,
-// fiche I9h, docs/historique/ile.md). Les mondes en ligne la prennent du serveur (worker/src/monde.mjs) : un monde se
+// fiche I9h, docs/jeu.md). Les mondes en ligne la prennent du serveur (worker/src/monde.mjs) : un monde se
 // met à jour à sa première ouverture par un serveur d'une autre version.
 export const GAME_VERSION = '2.0.0';
 export const EPS = 1e-9; // tolérance de calcul flottant (pas une valeur d'équilibrage)

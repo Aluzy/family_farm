@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le commerce au port (docs/historique/ile.md, fiche I1b).
+   Tests du chantier « l'île à bâtir » : le commerce au port (docs/jeu.md).
    Lancer seul : node tests/run-tests.mjs village-commerce
    ========================================================================== */
 

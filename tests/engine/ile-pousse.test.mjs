@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tests du moteur : ce qui pousse sur l'île de 300 × 300 (js/engine/ile/pousse.js : roches, vegetation,
-   quotasEspeces ; docs/historique/ile-300.md, étape 5). Sur plusieurs graines : chaque espèce a au moins son minimum
+   quotasEspeces ; docs/jeu.md). Sur plusieurs graines : chaque espèce a au moins son minimum
    de pieds (C4) ; chaque pied est sur un sol de son espèce, à son stade ; les blocs ont leur empreinte
    et leur écart ; la prairie du départ est dégagée, sauf ce qu'on y ramasse ; les espèces rares restent
    loin du départ ; des cultures et des fruitiers mûrs, et quelques jeunes ; une forêt d'arbres ; le temps.

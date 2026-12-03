@@ -1,5 +1,5 @@
 /* ==========================================================================
-   La fenêtre de la place du village de l'île (docs/historique/ile-300.md, étapes E à H ; docs/jeu.md) : un appui sur le
+   La fenêtre de la place du village de l'île (docs/jeu.md à H ; docs/jeu.md) : un appui sur le
    panneau du village l'ouvre (js/carte/ferme/config.js BLOCS_CARTE.fenetres). Son niveau, combien de villageois elle
    accueille, le prochain niveau (payé par la bourse du village), la bourse du village, la taxe, les dons, le port.
    ========================================================================== */

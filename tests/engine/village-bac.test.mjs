@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tests du chantier « l'île à bâtir » : le bac, ses commandes, le catalogue d'import et les niveaux du port
-   (docs/historique/ile.md, fiche I1c ; js/engine/bac.js).
+   (docs/jeu.md ; js/engine/bac.js).
    Lancer seul : node tests/run-tests.mjs village-bac
    ========================================================================== */
 

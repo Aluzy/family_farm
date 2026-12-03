@@ -15,7 +15,7 @@ import { unlockLevel } from './levels.js';
        cartes ;
      - nourri : il a mangé sa ration la nuit d'avant (chevalNuit) ; sinon il va moins vite ;
      - attache : null (à la ferme, dans l'Écurie, ou monté), ou { carte, x, y } : attaché à son
-       poteau sur une autre carte (le grand monde, docs/historique/grand-monde.md ; x, y : le pied du
+       poteau sur une autre carte (le grand monde, docs/jeu.md ; x, y : le pied du
        poteau, px de la carte).
    Les cartes disent où est le personnage (lieu : { carte, x, y, proche }) : 'ferme', ou une
    autre carte ; proche : il est à côté du cheval attaché. */

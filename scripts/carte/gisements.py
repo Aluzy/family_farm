@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les gisements de minerai (docs/historique/gisements.md), maquette G4 : un tas de blocs de pierre, riche en veines et en
+"""Les gisements de minerai (docs/jeu.md), maquette G4 : un tas de blocs de pierre, riche en veines et en
 pépites de métal, façon mines d'Age of Empires ; vu de haut à 45° comme les rochers du monde (scripts/carte/roches.py :
 la même pierre, taillée en pans plats, éclairée en haut à gauche, un contour sombre).
 

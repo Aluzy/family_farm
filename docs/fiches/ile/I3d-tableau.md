@@ -7,7 +7,7 @@ hier et sur les sept derniers jours, pour décider qui fait quoi.
 
 ## Contexte
 
-- `docs/historique/ile.md` (D4). I3c (le journal de chaque villageois : tâche, actions, produit, repas).
+- `docs/jeu.md` (D4). I3c (le journal de chaque villageois : tâche, actions, produit, repas).
 - Les comptes du joueur : `js/engine/compta.js`, `js/ui/compta.js` (la fenêtre des pièces).
 - La valeur d'un objet : `js/engine/market.js` (`sellPrice`). L'énergie d'un aliment :
   `DATA.OBJETS[...].energie`.

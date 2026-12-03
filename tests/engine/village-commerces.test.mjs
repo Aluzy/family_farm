@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la scierie, la boulangerie, la fromagerie (docs/historique/ile.md, fiche I5c ;
+   Tests du chantier « l'île à bâtir » : la scierie, la boulangerie, la fromagerie (docs/jeu.md ;
    js/engine/artisans.js, data/village.json ARTISANS).
    - les trois sortes sur le socle d'I5a (leurs données, leurs blocs, leurs noms) ; leurs recettes dans la fourchette
      d'I4 ;

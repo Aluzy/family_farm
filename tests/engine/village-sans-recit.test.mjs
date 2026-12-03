@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests de la bascule (fiche I9h, docs/historique/ile.md D16) : le récit, les hameaux et la calèche retirés du jeu.
+   Tests de la bascule (fiche I9h, docs/jeu.md D16) : le récit, les hameaux et la calèche retirés du jeu.
    - les fichiers : les modules du récit, des hameaux et de la calèche n'existent plus, et aucun fichier du jeu
      (js/, worker/src/) ne les importe ; les données n'ont plus leurs sections ;
    - une partie neuve de l'île, 30 nuits du joueur automatique : sans erreur, rien du récit (ni fait, ni courrier),
@@ -22,7 +22,7 @@ const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, '..', '..');
 
 // Les modules retirés à la bascule. (engine/ile.js, le récit de l'île, retiré lui aussi : le nom sert de nouveau à la
-// carte de l'île de 300 × 300, docs/historique/ile-300.md ; de même la clé ILE des données.)
+// carte de l'île de 300 × 300, docs/jeu.md ; de même la clé ILE des données.)
 const RETIRES = [
   'engine/recit.js', 'engine/recit-aiguillage.js', 'engine/recit-ancien.js', 'engine/recit-muet.js', 'engine/fil-lune.js',
   'engine/secrets.js', 'engine/bienvenue.js', 'engine/usure.js', 'engine/habitants.js', 'engine/caleche.js',

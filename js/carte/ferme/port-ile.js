@@ -1,4 +1,4 @@
-/* carte/ferme/port-ile.js — la scène de la ferme : le port de l'île, son ponton et sa halle (docs/historique/ile-300.md).
+/* carte/ferme/port-ile.js — la scène de la ferme : le port de l'île, son ponton et sa halle (docs/jeu.md).
  *
  * Le moteur choisit sa place (js/engine/ile/port-ile.js : le sens du ponton, le côté de la halle) ; le modèle la
  * donne (model.portIle : { racine, sens, cote, halle: { x0, y0 }, poteaux, comptoir, bloquees }). Ici, ses images

@@ -1,4 +1,4 @@
-// chantier.js — la ferme générée (docs/historique/carte-generee.md, étape 4) : le mode « Construire ».
+// chantier.js — la ferme générée (docs/jeu.md) : le mode « Construire ».
 //
 // Une case de la roue des outils (🔨, dès que l'Atelier est construit) ouvre le mode : un menu
 // en haut de l'écran (le HUD du haut s'efface pendant ce temps : body.construction) montre les

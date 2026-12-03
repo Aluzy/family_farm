@@ -19,7 +19,7 @@ monde. Le croquis du joueur (`docs/fiches/11-croquis.jpg`) donne la mise en page
 
 ## Contexte
 
-- Lire d'abord `docs/fiches/README.md` et `docs/historique/grand-monde.md`, puis :
+- Lire d'abord `docs/fiches/README.md` et `docs/jeu.md`, puis :
   - la famille : `js/engine/family.js` (membres, `mainCharacter` dans `js/engine/depart.js`,
     `memberPerso`), `js/ui/famille.js` (la fenêtre Famille d'aujourd'hui, ses portraits, ses
     jauges), `js/ui/stage-windows.js` (la fenêtre `famille` dans le cadre bois) ;
@@ -110,7 +110,7 @@ monde. Le croquis du joueur (`docs/fiches/11-croquis.jpg`) donne la mise en page
 - On fabrique et remplit un sac, on sort de la ferme, on mange depuis le sac jusqu'à ce qu'il soit
   vide, puis « Manger » refuse avec un message clair.
 - Sur téléphone, la fiche tient à l'écran sans défilement horizontal.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md`, section « Après
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/jeu.md`, section « Après
   le projet » ; `docs/fiches/README.md` : 11 fait).
 
 ## Vérifications

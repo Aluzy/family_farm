@@ -1,4 +1,4 @@
-# Les blocs qu'on pose sur la ferme générée (docs/historique/carte-generee.md, étapes 4 et 5b), vus de
+# Les blocs qu'on pose sur la ferme générée (docs/jeu.md), vus de
 # haut à 45° comme la carte et ses bâtiments : de chaque bloc on voit le dessus (raccourci) et
 # la face avant (tournée vers le bas de l'écran). Des images de 16 × 24 côte à côte ; le bas de
 # chaque image est le bas de sa case, le haut dépasse sur la case du dessus.

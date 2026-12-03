@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les icônes du compost (docs/historique/compost.md), en 16 × 16, dans assets/icones/ ; icones.json reçoit leur emoji.
+"""Les icônes du compost (docs/jeu.md), en 16 × 16, dans assets/icones/ ; icones.json reçoit leur emoji.
 Puis : python3 scripts/icones/build.py.
 
 - le bac à compost (🪵‍🍂) : le bloc plein (scripts/carte/compost.py), sans le haut de son couvercle ;

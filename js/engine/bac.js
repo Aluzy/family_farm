@@ -1,6 +1,6 @@
 /* ==========================================================================
    Le bac, ses commandes, le catalogue d'import et les niveaux du port (le chantier « l'île à bâtir »,
-   docs/historique/ile.md, fiche I1c). Les réglages : data/village.json (PORT.BAC, PORT.COMMANDES, PORT.IMPORT,
+   docs/jeu.md). Les réglages : data/village.json (PORT.BAC, PORT.COMMANDES, PORT.IMPORT,
    PORT.NIVEAUX). La scène ne le montre pas encore sur l'île (sa scène d'avant, sur le port des hameaux, est retirée au lot 1c du ménage) ; la fenêtre : js/ui/port.js.
 
    La vente reste libre (fiche I1b) : sous la halle, tout se vend, sans quota ni attente. Le bac « emporte

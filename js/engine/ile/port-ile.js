@@ -1,4 +1,4 @@
-/* js/engine/ile/port-ile.js — le port de l'île : un ponton et sa halle (docs/historique/ile-300.md, « Le port »).
+/* js/engine/ile/port-ile.js — le port de l'île : un ponton et sa halle (docs/jeu.md, « Le port »).
 
    Le bloc du port (ILE.VILLAGE.PORT, « Comptoir du port ») se pose sur une case de la rive : elle devient la culée
    d'un ponton de 2 cases de large et LONG de long, qui part vers la mer (le jeu choisit le sens : là où il y a de

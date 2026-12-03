@@ -175,7 +175,7 @@
         // ses rochers, ses falaises, sa côte (scripts/carte/roches.py, js/carte/ferme/vegetation.js)
         if (this.ctx.monde) { L.image('roches', v('roches.png')); L.image('roches_hd', v('roches_hd.png')); L.json('roches_cases', v('roches.json')); }
         if (this.ctx.monde) {
-          // la tente de l'île (docs/historique/ile-300.md C18 ; scripts/carte/tente.py ; js/carte/ferme/chantier.js)
+          // la tente de l'île (docs/jeu.md C18 ; scripts/carte/tente.py ; js/carte/ferme/chantier.js)
           A.image(this, 'tente', 'tente.png', v);
           // le port de l'île : son ponton et sa halle (scripts/carte/port_ile.py, js/carte/ferme/port-ile.js)
           L.image('port_ile', v('port_ile.png'));

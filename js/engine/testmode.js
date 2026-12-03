@@ -23,7 +23,7 @@ import { gainXp, levelBlock, levelCount } from './levels.js';
 
 /* ---------- actions du mode test ---------- */
 
-// La partie passe sur la ferme générée de la graine `graine` (docs/historique/carte-generee.md). Les
+// La partie passe sur la ferme générée de la graine `graine` (docs/jeu.md). Les
 // terres, les arbres abattus et les rochers cassés de l'autre ferme n'ont pas de sens ici : la
 // partie repart des parcelles de départ, tous les arbres debout et tous les rochers entiers.
 export function testFarmMap(state, graine) {

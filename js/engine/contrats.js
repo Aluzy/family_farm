@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Les contrats d'export (le chantier « l'île à bâtir », docs/historique/ile.md, fiche I8b ; les réglages : data/village.json
+   Les contrats d'export (le chantier « l'île à bâtir », docs/jeu.md ; les réglages : data/village.json
    PRODUCTION.CONTRATS ; la fenêtre : l'onglet Contrats du port, js/ui/port.js).
 
    De grosses commandes sur plusieurs passages du bac (« 100 pains », « 30 fromages frais »), avec une prime. À partir

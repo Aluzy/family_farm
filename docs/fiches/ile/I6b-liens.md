@@ -7,7 +7,7 @@ vivent (voisins, compagnons de travail, amis, couples), et qu'on voit dans le vi
 
 ## Contexte
 
-- `docs/historique/ile.md` (D3). I3b (la scène), I6a (l'amitié avec le joueur).
+- `docs/jeu.md` (D3). I3b (la scène), I6a (l'amitié avec le joueur).
 - Les liens d'aujourd'hui : `js/engine/voisins.js` (un ami et un cousin par adulte, tirés une fois et
   figés ; l'entraide ; les visites), `data/amitie.json` (`VOISINS`), `tests/engine/voisins.test.mjs`.
 - Les foyers : `js/engine/habitants.js` (adultes, enfants, lits), `data/monde.json`

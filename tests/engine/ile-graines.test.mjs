@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les graines de l'île (js/engine/ile/graines.js ; docs/historique/ile-300.md). Ce que donne chaque plante
+   Tests du moteur : les graines de l'île (js/engine/ile/graines.js ; docs/jeu.md). Ce que donne chaque plante
    coupée (le gland, la pomme de pin, une graine propre, celle de sa famille, la graine du potager) ; une chance sur
    deux à chaque coupe ; « Planter » depuis l'Inventaire, ni sur l'eau ni sur le sable ; graine plantée, pousse, puis
    la plante (une espèce de la famille au hasard : du biome, du sol ; l'herbe haute comprise) ; une roche cassée

@@ -1,7 +1,7 @@
 /* carte/ferme/passages.js — la scène de la ferme : où reprend le personnage.
  *
  * La partie reprise, la page rechargée : il réapparaît là où il était (js/ui/position.js). (L'entrée de la mine et
- * le retour des grottes de la montagne, qui passaient ici, ne sont plus : docs/historique/gisements.md, lot 4.)
+ * le retour des grottes de la montagne, qui passaient ici, ne sont plus : docs/jeu.md)
  *
  * Méthodes de la scène de la ferme (js/farm-stage.js), posées sur son prototype : `this` est la
  * scène, `this.ctx` ce que la page lui a donné au montage (voir docs/architecture-phaser.md).
@@ -21,7 +21,7 @@
       this.positionLue = true;
     },
 
-    // L'île de 300 × 300 (docs/historique/ile-300.md) : rien de gardé, ou une place gardée qui n'est pas de la terre où l'on
+    // L'île de 300 × 300 (docs/jeu.md) : rien de gardé, ou une place gardée qui n'est pas de la terre où l'on
     // marche (une partie d'avant, une autre île, un lac) : il apparaît au point d'apparition, la vue sur lui.
     arriveeIle() {
       const B = this.ctx.bridge, D = B && B.ileDepart ? B.ileDepart() : null;

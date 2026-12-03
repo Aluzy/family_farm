@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le port sur l'île (docs/historique/ile.md, fiche I1a). Avec l'abri, le seul bâtiment de l'île au début d'une
+   Le port sur l'île (docs/jeu.md). Avec l'abri, le seul bâtiment de l'île au début d'une
    partie : un quai sur la mer, une cale, une halle ouverte, au bout de l'île, relié à la sortie de la
    ferme par un chemin. Les réglages : data/village.json (PORT).
    - Le joueur pose son comptoir au bord de la mer (js/engine/ile/port-ile.js) ; le port du grand monde d'avant
@@ -130,7 +130,7 @@ export function ouEstLePort(state = null) {
 // Peut-on commercer au port, le personnage sur la case `ou` ? { ok, raison, dist }. `o.sansPresence` : sans
 // case (le joueur automatique) : seuls le chantier, le niveau et les heures comptent.
 export function portOuvert(state, ou = null, o = {}) {
-  // (l'île : le comptoir posé, le village fondé, docs/historique/ile-300.md)
+  // (l'île : le comptoir posé, le village fondé, docs/jeu.md)
   if (estPartieIle(state)) { const r = refusPortIle(state); if (r) return { ok: false, raison: r, dist: Infinity }; }
   if (!marcheOuvert(state)) return { ok: false, raison: marcheFerme(state), dist: Infinity };
   const dist = o.sansPresence ? 0 : distanceAuComptoir(state, ou);

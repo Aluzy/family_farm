@@ -9,7 +9,7 @@ import { carteDeLIle, estPartieIle, terrainDeLIle } from './ile/jeu.js';
 // rocher ou un arbre, « . » rien), ROCHERS, ARBRES (identifiant → tuiles), ZONES (les
 // anciennes zones de culture) }. Une tuile porte le numéro rangée × LARGEUR + colonne.
 //
-// Une partie est sur l'île de 300 × 300 (docs/historique/ile-300.md, étape 7a : C17) : sa ferme est l'île entière
+// Une partie est sur l'île de 300 × 300 (docs/jeu.md) : sa ferme est l'île entière
 // (js/engine/ile/jeu.js terrainDeLIle). La carte dessinée dans Tiled (data/terrain.json) ne sert plus que sans partie
 // (`state` absent, une partie sans île). Le moteur ne lit le terrain que par ici, sans supposer sa taille.
 export function farmTerrain(state) {

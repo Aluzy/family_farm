@@ -373,7 +373,7 @@ export function brokenRocks(state) {
   return r ? Object.keys(r).filter((id) => rockGone(state, id)) : [];
 }
 
-/* ---------- les gisements de la ferme (docs/historique/gisements.md) ----------
+/* ---------- les gisements de la ferme (docs/jeu.md) ----------
    Quelques gros rochers de la ferme (deux cases sur deux) sont des gisements : PIOCHE.GISEMENTS en donne le nombre
    par métal ; lesquels, un tirage fixé par la graine de la ferme (toujours les mêmes). Ils se cassent comme les
    gisements du grand monde (RECOLTE.SORTES gisement_<métal>) : plus de coups, la pierre de chaque coup, le minerai
@@ -495,7 +495,7 @@ export function cutGrass(state) {
 // Un coup de faux sur la touffe `id` : FAUX.FIBRE fibre au sol (aux points `ou.coup`, voir
 // lacher ; sans `ou`, dans l'inventaire), de l'énergie, de l'XP ; la touffe est fauchée. (La
 // botteleuse en fait de la paille : js/engine/botteleuse.js.)
-// L'île (docs/historique/ile-300.md) : une touffe fauchée donne une graine d'herbe, une fois sur ILE.GRAINES.CHANCE (au sol avec la
+// L'île (docs/jeu.md) : une touffe fauchée donne une graine d'herbe, une fois sur ILE.GRAINES.CHANCE (au sol avec la
 // fibre ; sans `ou`, dans l'inventaire). → ses morceaux, ou null.
 function graineDHerbe(state, id, ou) {
   if (!estPartieIle(state) || hacheGraine(`${id}:graine:${state.day}`) * 100 >= DATA.ILE.GRAINES.CHANCE) return null;
@@ -576,7 +576,7 @@ function touffeSurBati(state, id, baties) {
 // région que le joueur n'a pas vue ne bouge pas.
 export function regrowGrass(state) {
   const h = state.outils && state.outils.herbes;
-  // (l'île de 300 × 300 : ce qui est coupé ne repousse pas tout seul, docs/historique/ile-300.md)
+  // (l'île de 300 × 300 : ce qui est coupé ne repousse pas tout seul, docs/jeu.md)
   if (!h || estPartieIle(state)) return [];
   const out = [], baties = casesBaties(state), T = farmTerrain(state);
   for (const id of Object.keys(h)) {
@@ -629,7 +629,7 @@ export function refusMinerai(state, sorte) {
   return `${nom} : il faut une pioche en ${DATA.PIOCHE.NIVEAUX[besoin - 1].nom} au moins (Atelier).`;
 }
 
-// Le bonus de minerai d'un gisement brisé (docs/historique/gisements.md), en % : le niveau de la pioche (DATA.PIOCHE.NIVEAUX
+// Le bonus de minerai d'un gisement brisé (docs/jeu.md), en % : le niveau de la pioche (DATA.PIOCHE.NIVEAUX
 // minerai) et la Lampe de mineur de l'Arbre des technologies (son effet « grotte » : minerai).
 export function bonusMinerai(state) {
   const lampe = techFlag(state, 'grotte');

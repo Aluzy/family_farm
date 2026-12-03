@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Ce que coûte la mise en ligne d'une île (fiche I9f ; docs/historique/ile.md, « Mettre son île
+// Ce que coûte la mise en ligne d'une île (fiche I9f ; docs/jeu.md, « Mettre son île
 // en ligne »). Le vrai monde (worker/src/monde.mjs, MondeRegistre et le Durable Object Monde sur node:sqlite, un bucket
 // R2 en mémoire), le moteur du jeu.
 //

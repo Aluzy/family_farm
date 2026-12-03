@@ -1,7 +1,7 @@
 // Le moteur du jeu, en un seul point d'entrée : pour les tests, la simulation et la
 // console. Dans le jeu, chaque module importe directement ce dont il a besoin.
 // (le récit, les hameaux, leurs habitants et la calèche sont retirés à la bascule, fiche I9h ; les parties d'avant l'île
-// de 300 × 300 ne se lisent plus, docs/historique/ile-300.md C5)
+// de 300 × 300 ne se lisent plus, docs/jeu.md C5)
 
 export { RAW_DATA } from '../data.generated.js';
 export * from './catalog.js';

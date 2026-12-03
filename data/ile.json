@@ -1,6 +1,6 @@
 {
   "//ILE": [
-    "L'île de 300 × 300 (docs/historique/ile-300.md) : les réglages de js/engine/ile.js. La carte entière est générée une fois en",
+    "L'île de 300 × 300 (docs/jeu.md) : les réglages de js/engine/ile.js. La carte entière est générée une fois en",
     "début de partie, puis enregistrée ; le joueur la modifie partout (pas de ferme ni de port placés d'avance).",
     "TAILLE : le côté de l'île, en cases de 16 px. BORD_MER : la bande de mer tout autour, toujours de la mer, qui ne se",
     "  comble pas. REGION : le côté des morceaux que la scène peint d'avance et ne repeint que s'ils changent.",
@@ -10,7 +10,7 @@
     "  ont disparu : C7, C13).",
     "SOLS : les sols de chaque biome, dans l'ordre de leur numéro (un sol n'appartient qu'à un biome) ; « eau » : une",
     "  case d'eau (elle ne se laboure pas, ne se traverse pas à pied).",
-    "ESPECES : le catalogue des espèces (docs/historique/ile-300.md, « Le catalogue des espèces »), voir //ESPECES."
+    "ESPECES : le catalogue des espèces (docs/jeu.md, « Le catalogue des espèces »), voir //ESPECES."
   ],
   "ILE": {
     "TAILLE": 300,
@@ -151,7 +151,7 @@
       "RIVAGE": 1
     },
     "//VIE": [
-      "L'île en jeu (docs/historique/ile-300.md, étape 6 : js/engine/ile/vie.js, sauvegarde.js). La carte est plate en jeu : le",
+      "L'île en jeu (docs/jeu.md : js/engine/ile/vie.js, sauvegarde.js). La carte est plate en jeu : le",
       "  relief ne sert qu'à la génération (les lacs, les plages, la lande, les minerais des hauts).",
       "REPOUSSE : les nuits avant qu'une plante coupée ou ramassée repousse à sa place, quand sa récolte n'en dit rien",
       "  ([au moins, au plus]). Une culture sauvage récoltée ne repousse pas ; un fruitier sauvage cueilli garde sa",
@@ -164,7 +164,7 @@
       "SAUVEGARDE": 1
     },
     "//PARTIE": [
-      "La partie sur l'île (docs/historique/ile-300.md, étape 7 : js/engine/ile/jeu.js) : toute partie neuve se joue sur l'île de",
+      "La partie sur l'île (docs/jeu.md : js/engine/ile/jeu.js) : toute partie neuve se joue sur l'île de",
       "  300 × 300. L'île devient la ferme (C17) : une seule grille, où l'on bâtit, laboure et plante partout. On y arrive sans rien de bâti (C18) :",
       "  INVENTAIRE, ce qu'on a en plus en arrivant (une tente, qu'on pose au sol pour dormir) ; TENTE.places : combien de",
       "  la famille dorment sous une tente posée. Le jeu en ligne est fermé sur l'île (C19)."
@@ -183,7 +183,7 @@
     ],
     "HERBES": { "ECHELLE": 7, "SEUIL": 0.66, "COEUR": 0.08, "DENSITE": [0.9, 0.3], "ZONE": 0.7, "FLEURS": 0.2, "DEPART": 8 },
     "//GRAINES": [
-      "Les graines de l'île (js/engine/ile/graines.js ; docs/historique/ile-300.md). CHANCE : la chance (en %) qu'une coupe, un",
+      "Les graines de l'île (js/engine/ile/graines.js ; docs/jeu.md). CHANCE : la chance (en %) qu'une coupe, un",
       "ramassage, une cueillette ou un coup de faux donne la graine de la plante (au sol, comme le bois). NUITS : les nuits",
       "de la graine plantée à la pousse, puis de la pousse à la plante ; SANS_POUSSE : les familles qui n'ont pas de pousse",
       "(les champignons : là au bout de tant de nuits, la nuit suivante). Ce que donne chaque plante :",
@@ -274,7 +274,7 @@
       "port": { "nom": "Développer le port", "icone": "⚓", "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac." }
     },
     "//VILLAGE": [
-      "Le village de l'île (js/engine/ile/village.js ; docs/historique/ile-300.md, étapes E à H). PLACE : le bloc qui fait la place",
+      "Le village de l'île (js/engine/ile/village.js ; docs/jeu.md à H). PLACE : le bloc qui fait la place",
       "du village (un seul) ; PORT : le bloc du comptoir du port (un seul, au bord de la mer). NIVEAUX : la place, niveau",
       "par niveau : son prix (en pièces, pour y monter ; le premier : la pose) et combien de villageois elle accueille.",
       "ARRIVEE : au plus un nouveau venu toutes les PERIODE journées, de HEURES[0] à HEURES[1] h, sur la place."
@@ -310,7 +310,7 @@
       "  montagne).",
       "PLACEMENTS : pour chaque condition (« partout » : aucune), biome → sol → { espèce : densité } (la part des cases",
       "  de ce sol qui portent l'espèce, avant les bosquets et les quotas). Les plantes du marais et de la montagne",
-      "  sont replacées ici (docs/historique/ile-300.md, « Les biomes et les espèces »).",
+      "  sont replacées ici (docs/jeu.md, « Les biomes et les espèces »).",
       "PAR_FAMILLE : ce que chaque espèce de la famille prend par défaut : groupe (le nombre de pieds d'un bosquet,",
       "  [au moins, au plus]), min (le nombre de pieds garanti sur l'île), loinDuDepart (la distance au point",
       "  d'apparition, en cases, en deçà de laquelle l'espèce ne pousse pas), placement (pour les cultures et les",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Une capture de la scène d'une partie neuve sur l'île (docs/historique/ile-300.md, étape 7b) : la page servie en local, dans
+// Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
 // Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--port [--sens S]]
 import { createServer } from 'node:http';

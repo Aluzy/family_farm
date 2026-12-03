@@ -8,7 +8,7 @@ va, on le voit, on entre sous la halle ; le commerce viendra à la fiche I1b.
 
 ## Contexte
 
-- `docs/historique/ile.md` (D1, D8, D10) ; `docs/historique/grand-monde.md` (les étapes 4 à 7 : le plan, les lieux, les
+- `docs/jeu.md` (D1, D8, D10) ; `docs/jeu.md` (les étapes 4 à 7 : le plan, les lieux, les
   hameaux bâtis) ; `CLAUDE.md` (la vue à 45°, obligatoire).
 - Le plan du monde : `js/engine/monde-gen.js` (`fairePlan` : biomes, côte, `lieux`, les chemins et
   leurs prix, `PLAN_MONDE.CHEMINS`), `js/engine/monde.js` (la ferme au centre), `data/monde.json`.

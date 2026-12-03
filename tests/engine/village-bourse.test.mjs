@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la part, la bourse et l'étal (docs/historique/ile.md, fiche I4 ; js/engine/bourse.js).
+   Tests du chantier « l'île à bâtir » : la part, la bourse et l'étal (docs/jeu.md ; js/engine/bourse.js).
    - la part : prise sur le produit, jamais sur la caisse (B-1 : pas de dette) ; ce qui ne se mange pas d'abord, les
      graines en dernier ; le reste attend le lendemain ; la tournée du port ne prend rien ; la nuit l'écrit (J.part) ;
    - le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; l'import à lui (l'argent quitte l'île),

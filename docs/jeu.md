@@ -5,10 +5,11 @@ vivent dans le code. Les **chiffres** font foi dans les données (`data/*.json`,
 `js/data.generated.js`) : ce document en donne les clés et les valeurs du moment, pour la lecture ; en cas d'écart,
 les données ont raison et ce document se corrige.
 
-Il remplace `conception.md`, `conception-v2.md`, `ile.md`, `ile-300.md`, `economie.md`, `grand-monde.md`,
-`carte-generee.md`, `phase-4.md`, `monde-partage.md` et les notes des lots du crafting, rangés dans
-[`docs/historique/`](historique/README.md) : ils racontent comment le jeu est devenu ce qu'il est, ils ne font plus foi.
-Les identifiants de décision qu'y citent les commentaires du code (C1 à C19, D1 à D18, E1 à E17) sont repris au § 14.
+Il remplace les documents d'avant (`conception.md`, `conception-v2.md`, `ile.md`, `ile-300.md`, `economie.md`,
+`grand-monde.md`, `carte-generee.md`, `phase-4.md`, `monde-partage.md`, `didacticiel.md`, `arbre_technologique.md` et
+les notes des lots du crafting), supprimés : ils restent dans l'historique git (`git log --all -- docs/ile.md`, puis
+`git show <commit>^:docs/ile.md`), et le jeu d'avant l'île sur la branche `archive/jeu-avant-ile`. Les identifiants de
+décision que citent les commentaires du code (C1 à C19, D1 à D18, E1 à E17) sont repris au § 14.
 
 Restent à part, parce qu'ils ne sont pas de la conception : `architecture-phaser.md` (la scène), `perf.md` (les
 budgets), `son.md`, `icones.md`, `personnage.md`, `personnage-couches.md`, `studio-personnages.md`, `vie-ambiance.md`,
@@ -524,9 +525,9 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
 
 ## 14. Les décisions et ce qu'elles sont devenues
 
-Les commentaires du code citent ces identifiants ; leur texte d'origine est dans `docs/historique/`.
+Les commentaires du code citent ces identifiants ; leur texte d'origine est dans l'historique git (§ en tête).
 
-**La carte (C, `historique/ile-300.md`)** — toutes en vigueur, sauf C6 :
+**La carte (C, l'ancien `ile-300.md`)** — toutes en vigueur, sauf C6 :
 
 | # | Décision |
 |---|---|
@@ -550,7 +551,7 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 | C18 | on arrive avec une tente, rien de bâti |
 | C19 | le jeu en ligne est fermé sur l'île |
 
-**L'île à bâtir (D, `historique/ile.md`)** :
+**L'île à bâtir (D, l'ancien `ile.md`)** :
 
 | # | Décision | Aujourd'hui |
 |---|---|---|
@@ -573,7 +574,7 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 | D17 | le transport vers le port est le métier de villageois | en vigueur (la charrette du village) |
 | D18 | les traits découverts sont communs | en vigueur |
 
-**L'économie (E, `historique/economie.md`)** — toutes en vigueur et codées (`js/engine/ile/economie.js`,
+**L'économie (E, l'ancien `economie.md`)** — toutes en vigueur et codées (`js/engine/ile/economie.js`,
 `projets.js`) : E1 à E3 les trois bourses ; E4 le port achète et ne vend rien ; E5 l'export des villageois ; E6 plus de
 contrats d'export ; E7 à E10 la taxe ; E11 l'employé payé ; E12 à son compte ; E13 l'étal ; E14 la place payée par le
 village ; E15 et E17 les projets ; E16 les dons.

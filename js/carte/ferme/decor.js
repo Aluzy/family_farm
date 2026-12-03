@@ -378,7 +378,7 @@
       if (g.fleurs) g.fleurs.setVisible(v);
     },
 
-    // L'île de 300 × 300 (docs/historique/ile-300.md) : l'herbe haute née d'une graine d'herbe (modèle.touffesSemees : [« x,y »,
+    // L'île de 300 × 300 (docs/jeu.md) : l'herbe haute née d'une graine d'herbe (modèle.touffesSemees : [« x,y »,
     // variante]) ; une touffe nouvelle prend sa place parmi les autres (son morceau, sa teinte : celle de sa voisine).
     syncTouffesSemees(list) {
       if (!this.grassAll || !list || !list.length) return;

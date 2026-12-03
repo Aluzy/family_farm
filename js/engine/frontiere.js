@@ -1,6 +1,6 @@
 import { farmTerrain } from './terrain.js';
 
-/* ---------- la frontière d'un monde en ligne (docs/historique/monde-partage.md) ----------
+/* ---------- la frontière d'un monde en ligne (docs/jeu.md) ----------
 
    E-8 : le monde partagé était la ferme ; le monde refuse une commande qui vise une case hors d'elle. Ce
    contrôle était au serveur (worker/src/monde.mjs) ; il est ici depuis la fiche I9a, pour que le jeu le

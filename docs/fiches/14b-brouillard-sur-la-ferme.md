@@ -31,7 +31,7 @@ brouillard couvre **tout**, la ferme comprise, pour que tout soit à découvrir.
   (« Ta ferme n'est qu'un coin du grand monde, caché sous le brouillard » peut rester).
 - **Les anciennes parties** gardent ce qu'elles ont déjà vu : pas de nouveau brouillard sur une
   ferme déjà découverte. Pas de changement de format si possible.
-- **L'aide, l'encyclopédie et les docs** (`docs/historique/grand-monde.md`, la section de la fiche 14) sont
+- **L'aide, l'encyclopédie et les docs** (`docs/jeu.md`, la section de la fiche 14) sont
   mis à jour. Les tests qui affirmaient « la ferme vue d'office » sont réécrits pour dire
   l'inverse.
 

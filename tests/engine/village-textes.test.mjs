@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le contrôle des textes (fiche I7d, docs/historique/ile.md « Le récit retiré de
+   Tests du chantier « l'île à bâtir » : le contrôle des textes (fiche I7d, docs/jeu.md « Le récit retiré de
    l'interface »).
    Aucun texte qu'atteint une partie de l'île ne contient un nom du récit (VILLAGE.SANS_RECIT.NOMS : Maurice,
    Philomène, Adèle, Odile, Achille, Frida, Basile, Théo, Garance, Lise, Fernand, Céron, Cadolon, Le Gué, Bois-Joli,

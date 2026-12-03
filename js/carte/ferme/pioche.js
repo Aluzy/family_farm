@@ -84,7 +84,7 @@
     },
 
     // Les gisements de la ferme (modèle.gisements : { id du rocher: métal }, js/engine/outils.js gisementsFerme ;
-    // docs/historique/gisements.md) : ces gros rochers prennent l'image du gisement de leur métal (la planche des rochers du
+    // docs/jeu.md) : ces gros rochers prennent l'image du gisement de leur métal (la planche des rochers du
     // grand monde) ; s'ils sont déjà dessinés, ils sont repeints.
     syncGisements(map) {
       if (!this.rocks) return;

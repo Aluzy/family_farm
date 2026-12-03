@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le tableau des villageois (docs/historique/ile.md, fiche I3d ; js/engine/tableau.js).
+   Tests du chantier « l'île à bâtir » : le tableau des villageois (docs/jeu.md ; js/engine/tableau.js).
    - coût, produit et solde sur une semaine écrite à la main (des entiers, au prix du port) ; le jour de repos (son
      repas, aucun produit) ; ce que son travail a pris au coffre ; le total du village ; le rendement ;
    - sept jours glissants, et « hier » ; le tri ; ce qui manque, en quelques mots ;

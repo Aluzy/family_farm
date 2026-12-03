@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le portage (le chantier « l'île à bâtir », fiche I2 ; docs/historique/ile.md). Les réglages : data/village.json
+   Le portage (le chantier « l'île à bâtir », fiche I2 ; docs/jeu.md). Les réglages : data/village.json
    (VILLAGE.PORTAGE).
 
    Ce qu'on vend au port, on l'y porte. state.portage = { vehicule, charge } (né au premier chargement, le
@@ -15,7 +15,7 @@
    vendreAuPort ne vend plus que ce qui est chargé). Les semences achetées au port vont droit à la ferme.
    `o.sansPresence` : le joueur automatique (bot.js), qui n'a pas de carte, charge et décharge sans case.
 
-   I9c (le port en ligne, docs/historique/monde-partage.md § 13) : dans la partie d'un monde de l'île, chaque joueur a sa charge,
+   I9c (le port en ligne, docs/jeu.md § 11) : dans la partie d'un monde de l'île, chaque joueur a sa charge,
    state.charges = { <compte>: { vehicule, charge } } (comme son sac : js/engine/temps-monde.js avecActeur la pose dans
    state.portage le temps d'une de ses commandes, puis la range). Ce qu'il charge sort du coffre commun ; ce qu'il vend
    va à la caisse commune. Les véhicules sont ceux de la ferme, à tous : une brouette ne sert qu'à un joueur à la fois

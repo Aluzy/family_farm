@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ce qui brille la nuit dans le grand monde (docs/historique/gisements.md, lot 2) : les champignons lumineux des forêts et les
+"""Ce qui brille la nuit dans le grand monde (docs/jeu.md) : les champignons lumineux des forêts et les
 amas de cristaux (quartz, améthyste) des montagnes. Vus de haut à 45°, la lumière en haut à gauche, un contour sombre
 teinté ; le jour, ils se voient à peine plus que leurs voisins ; la nuit, la scène pose une lueur sur chacun
 (js/carte/ferme/lumineux.js), et leurs teintes vives ressortent.
@@ -136,7 +136,7 @@ def cristaux(sorte, k):
 
 
 # le grand amas d'améthyste du récit (lieux.recit, sorte « geode » : la cachette de Maurice enfant, où dort la pierre
-# de lune ; docs/historique/gisements.md, lot 3) : de hauts prismes sur un socle de granit, trois cases de large
+# de lune ; docs/jeu.md) : de hauts prismes sur un socle de granit, trois cases de large
 GEODE = [(22, 30, 4.2, 0.0), (14, 22, 3.4, -0.35), (30, 24, 3.6, 0.35), (19, 15, 2.6, -0.15), (27, 16, 2.4, 0.25),
          (9, 12, 2.4, -0.55), (35, 13, 2.4, 0.6), (24, 10, 2.0, 0.1)]
 

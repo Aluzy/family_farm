@@ -1,4 +1,4 @@
-# La végétation des biomes du grand monde (docs/historique/grand-monde.md, étape 5 : fiche 5b), dans le style
+# La végétation des biomes du grand monde (docs/jeu.md), dans le style
 # des arbres de la ferme (vue de haut à 45°, lumière en haut à gauche, contour sombre, feuillage en
 # petites touffes claires sur un fond sombre) : les arbres, les buissons, les plantes hautes et les
 # petites plantes de chaque biome.

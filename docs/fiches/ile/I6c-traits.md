@@ -4,7 +4,7 @@
 
 Rendre chaque villageois reconnaissable par son caractère : deux ou trois traits tirés à son arrivée,
 qui changent ses horaires, ce qu'il dit, les postes où il est bien et ceux avec qui il s'entend. Sans
-mimique ni animation nouvelle (`docs/historique/ile.md`, D6).
+mimique ni animation nouvelle (`docs/jeu.md`, D6).
 
 ## Contexte
 

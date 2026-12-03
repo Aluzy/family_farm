@@ -1,5 +1,5 @@
 /* ---------- E-11 : les rôles d'un monde partagé ----------
-   La stratégie (§ 4.4) et docs/historique/monde-partage.md : chaque membre d'un monde a un rôle, et chaque commande
+   La stratégie (§ 4.4) et docs/jeu.md : chaque membre d'un monde a un rôle, et chaque commande
    en demande un au moins. Le monde (worker/src/monde.mjs) le vérifie à chaque commande ; le jeu
    (js/ui/en-ligne.js) aussi, avant de jouer, pour le dire tout de suite.
 
@@ -14,7 +14,7 @@
    I9e, la grille d'une île (depuis la bascule, I9h, la seule : la grille d'E-11 d'une ferme d'avant est retirée) : le monde en ligne est l'île d'un propriétaire, et ses amis invités viennent
    l'aider à faire progresser SON village. Les rôles sont une grille de confiance : l'ami aidant est vraiment utile
    (il produit, vend, se lie aux villageois, leur confie un outil, bâtit), le propriétaire garde ce qui est structurant
-   (GRILLE_ILE, docs/historique/monde-partage.md § 10 et § 13) :
+   (GRILLE_ILE, docs/jeu.md § 11) :
      visiteur     : regarde, parle aux villageois (sa page seule : rien n'est envoyé), dort avec les autres ;
      jardinier    : en plus, récolter sur l'île, vendre au port et à l'étal, parler, offrir, accueillir, fabriquer à
                     l'Atelier, confier ou reprendre un outil, la navette (ce qu'un villageois porte au port), suggérer un

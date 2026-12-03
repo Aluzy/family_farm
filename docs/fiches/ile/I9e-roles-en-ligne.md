@@ -8,12 +8,12 @@ lient avec les villageois.
 
 ## Contexte
 
-- `docs/historique/ile.md` (D15 : le joueur attribue les tâches ; un commerce s'ouvre quand un villageois
+- `docs/jeu.md` (D15 : le joueur attribue les tâches ; un commerce s'ouvre quand un villageois
   assez proche du joueur en manifeste l'envie et que le joueur le décide).
 - I5a (l'envie d'ouvrir un commerce, l'affinité qu'il faut), I9c (le port et la caisse), I9d (le
   village dans l'horloge commune ; l'amitié est par joueur).
 - Les rôles : `js/engine/roles.js` (visiteur, jardinier, bâtisseur, propriétaire ; chaque commande
-  demande un rôle au moins), `docs/historique/monde-partage.md` (E-11), la fenêtre 👥 (`js/ui/en-ligne.js`),
+  demande un rôle au moins), `docs/jeu.md` (E-11), la fenêtre 👥 (`js/ui/en-ligne.js`),
   le journal du monde.
 - Les commandes posées par les lots : `villageois.attribuer`, `villageois.outil` (I3c), celles des
   commerces (I5a), des fêtes et des projets (I8a), des noms (I7g).
@@ -98,7 +98,7 @@ lient avec les villageois.
   refuser la même action avec un message clair, puis l'obtient une fois la délégation allumée ; un
   villageois manifeste son envie, l'invité la suggère, le propriétaire décide ; le journal porte
   chaque ordre et son auteur.
-- La grille est dans `docs/historique/monde-partage.md`.
+- La grille est dans `docs/jeu.md`.
 
 ## Vérifications et livraison
 

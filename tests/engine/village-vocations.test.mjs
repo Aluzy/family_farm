@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : les vocations, et la vocation « village » (fiche I8a ; docs/historique/ile.md ;
+   Tests du chantier « l'île à bâtir » : les vocations, et la vocation « village » (fiche I8a ; docs/jeu.md ;
    js/engine/vocations.js, vocation-village.js, fetes-village.js, projets-village.js).
    - le socle : une vocation enregistrée (une troisième, sans toucher au moteur), son score, ses paliers, notés la
      nuit et jamais perdus, ce qu'ils débloquent ;

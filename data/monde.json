@@ -1,6 +1,6 @@
 {
   "//BIOMES": [
-    "Les biomes du grand monde (docs/historique/grand-monde.md, étape 4), dans l'ordre de leurs codes : le",
+    "Les biomes du grand monde (docs/jeu.md), dans l'ordre de leurs codes : le",
     "plan du monde (js/engine/monde-gen.js) range une valeur par tuile, l'indice du biome dans",
     "cette liste (BIOMES[0] : la mer). Ajouter un biome à la fin, jamais au milieu : les codes",
     "des autres ne bougent pas. « lac » et « riviere » sont les eaux posées par le générateur",
@@ -8,7 +8,7 @@
   ],
   "BIOMES": ["mer", "plage", "falaise", "prairie", "foret", "marais", "lande", "montagne", "sommet", "lac", "riviere"],
   "//VEGETATION": [
-    "La végétation du grand monde (docs/historique/grand-monde.md, fiche 5b), posée région par région par",
+    "La végétation du grand monde (docs/jeu.md), posée région par région par",
     "js/engine/monde-vegetation.js (dans le Worker du sol), dessinée par scripts/carte/vegetation.py",
     "(assets/vegetation.png, vegetation.json : les images de chaque sorte, dans l'ordre des variantes).",
     "SORTES : dans l'ordre de leur code (une plante posée est [sorte, x, y, variante] : n'allonger la",
@@ -134,7 +134,7 @@
     }
   },
   "//ROCHES": [
-    "Les rochers, les falaises et la côte du grand monde (docs/historique/grand-monde.md, fiche 5c), posés région",
+    "Les rochers, les falaises et la côte du grand monde (docs/jeu.md), posés région",
     "par région par js/engine/monde-roches.js (dans le Worker du sol, avec la végétation), dessinés par",
     "scripts/carte/roches.py (assets/roches.png, roches.json : les images de chaque sorte, dans l'ordre",
     "des variantes).",
@@ -241,7 +241,7 @@
     }
   },
   "//RECOLTE": [
-    "Ce que donne chaque pièce du grand monde (docs/historique/grand-monde.md, fiche 6a : js/engine/monde-recolte.js),",
+    "Ce que donne chaque pièce du grand monde (docs/jeu.md : js/engine/monde-recolte.js),",
     "par sorte (les noms de VEGETATION.SORTES et de ROCHES.SORTES) ; une sorte qui n'est pas ici reste",
     "du décor (les falaises, les pitons, les rochers dans l'eau, l'épave, les fleurs et les touffes des",
     "prés, les chardons, les nénuphars, les congères…).",
@@ -258,7 +258,7 @@
     "  ce qu'on prend à la main va dans l'inventaire.",
     "variantes (cueillir) : les dessins de la sorte qui portent des fruits (un roncier en fleur n'en a",
     "  pas) ; apres : le dessin qu'elle prend une fois cueillie, jusqu'à son retour.",
-    "minerai : un gisement (docs/historique/gisements.md) : la pioche doit avoir le niveau de ce minerai (PIOCHE.MINERAIS) ;",
+    "minerai : un gisement (docs/jeu.md) : la pioche doit avoir le niveau de ce minerai (PIOCHE.MINERAIS) ;",
     "  la ferme pose les mêmes sur quelques-uns de ses gros rochers (GISEMENTS.FERME, dans data/crops.json).",
     "retour : [au moins, au plus] jours avant qu'elle revienne (au réveil, dans une région vue, pas",
     "  sous le personnage).",
@@ -466,7 +466,7 @@
       }
     },
     "PROPOS": {
-      "_": ["V-1 (docs/historique/phase-4.md) : ce que disent les habitants de ce qu'ils voient. Chaque sujet a sa condition (js/engine/propos.js) ; {mots} entre accolades : remplacés par la partie. PART : la part des conversations où un sujet est dit (sinon les PHRASES) ; MEMOIRE : les derniers sujets d'un habitant, qu'il ne redit pas ; ENFANTS : les seuls sujets d'un enfant (un adulte dit tous les autres, sauf « …_enfant »)."],
+      "_": ["V-1 (docs/jeu.md) : ce que disent les habitants de ce qu'ils voient. Chaque sujet a sa condition (js/engine/propos.js) ; {mots} entre accolades : remplacés par la partie. PART : la part des conversations où un sujet est dit (sinon les PHRASES) ; MEMOIRE : les derniers sujets d'un habitant, qu'il ne redit pas ; ENFANTS : les seuls sujets d'un enfant (un adulte dit tous les autres, sauf « …_enfant »)."],
       "PART": 0.6,
       "MEMOIRE": 4,
       "ENFANTS": ["meteo_pluie", "meteo_brume", "lune_pleine", "lune_nouvelle", "lune_croissante", "lune_decroissante", "famille_enfant", "ferme_poules_enfant", "jours_enfant", "fete_place", "voisin_enfant", "fete_bientot", "fete_aujourdhui", "fete_souvenir"],

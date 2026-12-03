@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Ce qui pousse sur l'île (docs/historique/ile-300.md, étape 5) : la végétation (vegetation), les roches (roches), et le
+   Ce qui pousse sur l'île (docs/jeu.md) : la végétation (vegetation), les roches (roches), et le
    minimum de chaque espèce (quotasEspeces).
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/jeu.md).
    ========================================================================== */
 
 import { catalogue } from './catalogue.js';

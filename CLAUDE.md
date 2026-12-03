@@ -48,7 +48,7 @@ pure. Avant de livrer un dessin, vérifier chaque point :
 
 - Langue : le code, les commentaires, les messages et les textes du jeu sont en français.
 - Le jeu est « l'île à bâtir » : **docs/jeu.md est la seule conception qui fait foi** (les chiffres font foi dans
-  data/*.json ; une règle qui change s'y écrit ; les anciens documents sont dans docs/historique/). Le jeu d'avant
+  data/*.json ; une règle qui change s'y écrit ; les anciens documents sont dans l'historique git). Le jeu d'avant
   (les hameaux, la calèche, le récit) est sur la branche archive/jeu-avant-ile ; ses parties ne se reprennent plus
   (js/ui/storage.js les met de côté). Les parties de test (createInitialState) sont sur l'île.
 - Les données (data/*.json) se recompilent avec `node scripts/build-data.mjs` (js/data.generated.js) ; les

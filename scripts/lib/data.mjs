@@ -100,7 +100,7 @@ export const EFFETS_TECHNO = [
 ];
 
 // Les façons d'obtenir un objet (liste vide : aucune). Sert à l'avertissement
-// « objet introuvable » de validateData(). (Les minerais viennent des gisements : RECOLTE.SORTES, docs/historique/gisements.md.)
+// « objet introuvable » de validateData(). (Les minerais viennent des gisements : RECOLTE.SORTES, docs/jeu.md.)
 export function sourcesOf(data, id) {
   const out = [];
   const it = data.OBJETS[id] || {};

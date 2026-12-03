@@ -1,5 +1,5 @@
 // FLU-39 : mesure du nombre de touches d'une nouvelle partie, comme un joueur qui connaît
-// le chemin (protocole de docs/historique/taches-fluidite.json, `mesure`) : depuis « Partir pour la
+// le chemin (protocole de docs/taches-fluidite.json (supprimé : l'historique git), `mesure`) : depuis « Partir pour la
 // ferme » jusqu'à 6 parcelles de carottes plantées et arrosées.
 //
 //   node scripts/mesure-touches.mjs            (écran tactile 390 × 844 px)

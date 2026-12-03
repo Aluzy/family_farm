@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la mercerie (docs/historique/ile.md, fiche I5b ; js/engine/artisans.js, la sorte
+   Tests du chantier « l'île à bâtir » : la mercerie (docs/jeu.md ; js/engine/artisans.js, la sorte
    « mercerie » de data/village.json ARTISANS.COMMERCES).
    - la filière de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau (teint s'il y a un colorant),
      en trois jours d'artisan ; chaque étape vaut plus que la précédente, chaque recette dans la fourchette d'I4 ;
