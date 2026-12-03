@@ -35,14 +35,6 @@
  * sous lui, sur l'eau, dont les quatre dessins tournent (ECUME ms chacun ; immobile avec
  * « animations réduites »).
  *
- * Les lieux du plan qui ont leur dessin (fiche 6b, js/engine/monde-lieux.js : reg.lieux, de même
- * forme) suivent encore le même chemin, avec leur planche (assets/lieux_monde.png,
- * scripts/carte/lieux.py) : le ponton
- * d'un coin de pêche, posé sur l'eau sous tout le reste (le personnage y marche) ; les piquets. Et
- * les hameaux bâtis (fiche 7a, js/engine/monde-hameaux.js : reg.hameau ; assets/hameaux.png) : leurs
- * murs, portes, meubles, clôtures, objets et arbres en images ; leurs planchers, pavés et potagers
- * peints dans le sol (leurs toits : hameaux.js).
- *
  * Ce qui se prend (fiche 6a, recolte-monde.js) : chaque image d'une pièce qui se prend porte son
  * identifiant (« sorte:x,y », ctx.monde.idObjet) et sa règle (RECOLTE.SORTES) ; une pièce prise a
  * son image cachée, une plante cueillie son dessin sans fruits (modèle.monde) ; une petite pièce
@@ -73,18 +65,12 @@
 
   const K = global.CarteKit;
   const F = global.FermeCarte;
-  const { T, OCCLUDER_ALPHA, SOLEIL } = F.C;
+  const { T, OCCLUDER_ALPHA } = F.C;
   const { reducedMotion } = F;
   // les deux planches : la végétation (fiche 5b), les rochers (fiche 5c) ; leurs sortes (ctx.monde)
   const PLANCHES = [
     { cle: 'vegetation', json: 'vegetation_cases', donnees: 'vegetation', sortes: 'sortes', hd: 'vegetation_hd' },
     { cle: 'roches', json: 'roches_cases', donnees: 'roches', sortes: 'roches', hd: 'roches_hd' },
-    // les lieux qui ont leur dessin (fiche 6b, js/engine/monde-lieux.js : le
-    // ponton et les piquets des coins de pêche ; scripts/carte/lieux.py)
-    { cle: 'lieux_monde', json: 'lieux_monde_cases', donnees: 'lieux', sortes: 'lieuxSortes' },
-    // les hameaux bâtis (fiche 7a, js/engine/monde-hameaux.js : leurs murs, leurs meubles, leurs
-    // clôtures, leurs objets ; scripts/carte/hameaux.py) ; leurs toits : hameaux.js
-    { cle: 'hameaux', json: 'hameaux_cases', donnees: 'hameau', sortes: 'hameauSortes' },
     // l'île de 300 × 300 (docs/ile-300.md) : ses cultures sauvages (crops.png) et ses fruitiers (verger.png), une image
     // par stade, découpées d'après la table que donne ctx.monde (js/engine/ile/scene.js planchesDeLIle)
     { cle: 'ile_cultures', table: 'culturesTable', donnees: 'cultures', sortes: 'cultures', ile: true, hd: 'ile_cultures_hd' },
@@ -318,17 +304,9 @@
         const img = hd
           ? this.add.image(x, y, hd.cle).setOrigin(0.5, hd.pied).setScale(hd.largeur / hd.w).setDepth(y)
           : this.add.image(x, y, pl.hd || pl.cle, n).setOrigin(c.px / c.w, c.py / c.h).setDepth(ponton ? 0.3 : y);
-        // (pas d'ombre : les plantes hautes ; les falaises, dont la face regarde le soleil ; le ponton ; les murs,
-        // fenêtres et portes des maisons des hameaux, dont l'ombre est un volume de leur case : hameaux.js hameauxMurs)
-        const murHameau = pl.cle === 'hameaux' && SOLEIL.mursHameaux.test(s.nom);
-        const o = { img, x: hd ? x - img.displayWidth / 2 : x - c.px, y: hd ? y - img.displayHeight * hd.pied : y - c.py, w: hd ? img.displayWidth : c.w, h: hd ? img.displayHeight : c.h, foot: ponton ? -Infinity : y, mask: c.mask, alpha: 1, ombre: s.genre !== 'haute' && s.genre !== 'basse' && s.genre !== 'paroi' && !ponton && !murHameau };
+        // (pas d'ombre : les plantes hautes ; les falaises, dont la face regarde le soleil ; le ponton)
+        const o = { img, x: hd ? x - img.displayWidth / 2 : x - c.px, y: hd ? y - img.displayHeight * hd.pied : y - c.py, w: hd ? img.displayWidth : c.w, h: hd ? img.displayHeight : c.h, foot: ponton ? -Infinity : y, mask: c.mask, alpha: 1, ombre: s.genre !== 'haute' && s.genre !== 'basse' && s.genre !== 'paroi' && !ponton };
         if (penche) o.herbe = { img, fleurs: null, x, y, base: n, t: -1, dir: 1, inside: false };
-        // (un arbre d'un jardin de hameau : la hache le dit, hameaux.js)
-        if (pl.cle === 'hameaux' && s.genre === 'arbre') o.nomHameau = s.nom;
-        // (une lanterne du port, fiche I1a : ses images, éteinte puis allumées ; hameaux.js stepLanternesPort)
-        if (pl.cle === 'hameaux' && s.nom === 'lanterne_port') o.lanternePort = pl.images[im[k]];
-        // (un lieu dessiné : sa sorte ; l'amas d'améthyste du récit luit la nuit, lumineux.js)
-        if (pl.cle === 'lieux_monde') o.lieuNom = s.nom;
         if (s.genre === 'mer' && pl.ecume.length) {
           // l'écume autour, sur l'eau (sous le rocher), chaque rocher à son moment
           const e = pl.ecume[0], ce = pl.cadres[e];

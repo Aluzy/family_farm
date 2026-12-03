@@ -7,7 +7,7 @@ import { conditionRemplie } from './decouverte.js';
    en fait js/encyclopedie.generated.js), découverte dès qu'une de ses conditions est remplie
    (js/engine/decouverte.js : un objet obtenu, un outil, une bête vue…).
    state.encyclopedie = { vues: { id: jour de la découverte }, lues: { id: true },
-   evenements: { 'faune:renard': true } }. Sans `vues` (une ancienne partie, ou avant le premier
+   evenements: { 'biome:foret': true } }. Sans `vues` (une ancienne partie, ou avant le premier
    passage) : majEncyclopedie les crée, et ce qui est déjà connu n'est pas « nouveau ».
    Un seul livre depuis la bascule (fiche I9h) : celui de l'île à bâtir (sans le récit, les hameaux ni la calèche ;
    le port, le village). */
@@ -62,7 +62,7 @@ export function pagesConnues(state, categorie = null) {
   return ids.filter((id) => e.vues && e.vues[id] !== undefined);
 }
 
-// Note un événement que l'état ne garde pas (« faune:renard » : une bête du monde vue).
+// Note un événement que l'état ne garde pas (« biome:foret » : un biome où le personnage est entré).
 export function noterEncyclopedie(state, evenement) {
   if (!etat(state)) state.encyclopedie = {};
   state.encyclopedie.evenements = state.encyclopedie.evenements || {};

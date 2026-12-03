@@ -1,10 +1,7 @@
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import { setupPending } from '../engine/depart.js';
-import {
-  categoriesDe, entreeEncyclopedie, lirePage, majEncyclopedie, nombreEntrees, noterEncyclopedie,
-  nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues,
-} from '../engine/encyclopedie.js';
+import { categoriesDe, entreeEncyclopedie, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues } from '../engine/encyclopedie.js';
 import { enLigne, state } from './store.js';
 import { collectionsNaturaliste, recompensesNaturaliste } from '../engine/naturaliste.js';
 import { tel } from './consent.js';
@@ -188,17 +185,6 @@ function majDecouvertes(force = false) {
 // Le nombre de pages pas encore lues (le badge du menu).
 export function encyclopedieNouveautes() {
   return state ? nouveautesEncyclopedie(state).length : 0;
-}
-
-// Une bête du grand monde vue pour la première fois (js/carte/ferme/faune-monde.js) : sa page se
-// découvre (« faune:<espèce> »). Renvoie true si c'est nouveau.
-export function encyclopedieFaune(espece) {
-  if (!state) return false;
-  const e = state.encyclopedie && state.encyclopedie.evenements;
-  if (e && e[`faune:${espece}`]) return false;
-  noterEncyclopedie(state, `faune:${espece}`);
-  majDecouvertes(true);
-  return true;
 }
 
 // Appelé à chaque rendu : les découvertes, puis la page ouverte.

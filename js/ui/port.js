@@ -7,10 +7,7 @@ import { fridgeCount } from '../engine/fridge.js';
 import { sellableCount } from '../engine/market.js';
 import { chargeablesPort, devisPort, etalPort, heuresPort, lieuPort, niveauPort, ouEstLePort, PORT, portOuvert, vendablesPort } from '../engine/port.js';
 import { capaciteDe, capacitePortage, chargeDe, vehiculePortage, vehiculesPortage, volumeCharge, volumeDe } from '../engine/portage.js';
-import {
-  avancerBac, caissesAQuai, catalogueImport, commandesDuBac, etatBac, heuresBac, importsAttendus, nomArticle,
-  prendreAvisBac, prochainNiveau,
-} from '../engine/bac.js';
+import { avancerBac, catalogueImport, commandesDuBac, etatBac, heuresBac, importsAttendus, nomArticle, prendreAvisBac, prochainNiveau } from '../engine/bac.js';
 import { setupPending } from '../engine/depart.js';
 import { avancerContrats, contratsDuPort, prendreAvisContrats } from '../engine/contrats.js';
 import { palierVocation, scoreVocation } from '../engine/vocations.js';
@@ -46,7 +43,7 @@ import { lotBtn, shopSlot, slotsHtml } from './comptoir.js';
    - Au port (le personnage à PORT.PORTEE cases du comptoir, dans ses heures), les cases s'achètent et se vendent ;
      loin de lui, la fenêtre dit où il est et ses heures (les cases restent visibles, pâlies, avec leurs prix), et
      propose d'y mener la boussole.
-   - Un appui sur le comptoir, sur la carte (js/carte/ferme/hameaux.js, comptoirTouche) : le personnage y va et la
+   - Un appui sur le comptoir, sur la carte (js/carte/ferme/port-ile.js, comptoirTouche) : le personnage y va et la
      fenêtre s'ouvre (portComptoir).
    - Le portage (fiche I2, js/engine/portage.js) : ce qu'on vend au port, on l'y porte. L'onglet Porter (sur la
      ferme) : comment on part (à la main, la brouette, la charrette attelée), la place, ce qu'on charge (une case :
@@ -443,13 +440,6 @@ function watchBac() {
   const avis = prendreAvisBac(state);
   if (avisC.length) { persistState(); refresh(); }
   if (avis.length || r.depart || r.arrivees.length) { persistState(); refresh(); }
-}
-
-// Le bac pour la scène (js/carte/ferme/bac.js) : { aQuai, caisses, jour, heures }.
-export function bacModele() {
-  if (!state) return null;
-  const e = etatBac(state);
-  return e ? { aQuai: e.aQuai, caisses: caissesAQuai(state), jour: e.jour, heures: e.heures } : null;
 }
 
 // Fiche I2b : la charrette du village pour la scène (js/carte/ferme/charrette-village.js) : { mode ('bras', 'cheval',

@@ -38,7 +38,6 @@ import { vitesseSurCase } from '../engine/dehors.js';
 import { chargeDe, vehiculePortage, volumeCharge } from '../engine/portage.js';
 import { robotBattery, robotChargePct, robotOn, robotStation, robotTrip } from '../engine/automation.js';
 import { notify } from './toasts.js';
-import { encyclopedieFaune, openEncyclopedie } from './encyclopedie.js';
 import { villageoisDepuisCarte, villageoisHorloge, villageoisModele } from './villageois.js';
 import { caseDansLaFerme } from '../engine/frontiere.js';
 import { fractionDuPas, noterBrouillard, noterDehors } from './en-ligne.js';
@@ -105,8 +104,7 @@ import { horsDeLaFerme } from '../engine/didacticiel.js';
 import { alerteFaim, alerteSortie, coiffeCarte, vitessePied } from '../engine/equipement.js';
 import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
-import { bacModele, charretteModele, portComptoirDepuisCarte } from './port.js';
-import { heuresPort } from '../engine/port.js';
+import { charretteModele, portComptoirDepuisCarte } from './port.js';
 import { mesurer } from './chrono.js';
 
 
@@ -496,10 +494,8 @@ export function stageModel() {
     // le joueur a appuyé sur « Dormir » : le personnage va à son lit (js/fermier.js) ; il y
     // dort (la nuit défile en accéléré), même quand on regarde la carte de la ferme
     coucher: (coucher || asleep(state)) && heureDeDormir(state),
-    // (D16 : la pierre de lune, la lueur de la ferme et de l'amas d'améthyste qui l'accompagnaient, et les toits
-    // usés des hameaux sont retirés avec le récit à la bascule, I9h)
-    toitsUses: {},
-    geodeLuit: false,
+    // (D16 : la pierre de lune, la lueur de la ferme et de l'amas d'améthyste qui l'accompagnaient sont retirés avec
+    // le récit à la bascule, I9h)
     fermeLuit: null,
     // la tente plantée, le bivouac de la nuit (le pied de la tente, px) ; null sinon
     bivouac: state.bivouac && Number.isInteger(state.bivouac.case) ? { x: (state.bivouac.case % farmTerrain(state).LARGEUR) * 16 + 8, y: Math.floor(state.bivouac.case / farmTerrain(state).LARGEUR) * 16 + 14 } : null,
@@ -532,17 +528,11 @@ export function stageModel() {
     // js/carte/ferme/brouillard.js, boussole.js)
     brouillard: brouillardModele(),
     boussole: boussoleModele(),
-    // (le moteur des personnages de la scène, js/carte/ferme/habitants.js, que les villageois reprennent : leur horaire ;
-    // les habitants des hameaux d'avant, leurs fêtes, leurs présents, la visite de bienvenue sont retirés, I9h)
-    habitants: { horaire: DATA.HABITANTS.HORAIRE, hameaux: {} },
     fetes: [],
-    // D-2 : les secrets du monde (muets sur l'île) : une étoile y scintille (js/carte/ferme/lieux-monde.js)
-    secretsOuverts: Object.keys((state.secrets && state.secrets.ouverts) || {}),
     presents: [],
     // l'île à bâtir (fiche I3a, js/engine/villageois.js) : les villageois (celui qui arrive du port, ceux qui dorment
     // dans leur lit : js/carte/ferme/villageois.js) ; null sans villageois
     villageois: villageoisModele(),
-    bac: bacModele(), // (le bac du port, fiche I1c : js/carte/ferme/bac.js)
     charretteVillage: charretteModele(), // (la charrette du village et les rails, fiche I2b : js/carte/ferme/charrette-village.js)
     // (fiche I3b : l'heure, pour que la scène les fasse vivre entre deux modèles)
     villageoisHeure: villageoisHorloge(heureDuJour()),
@@ -1015,21 +1005,6 @@ function boussoleIle() {
 }
 
 
-// Une bête du grand monde paraît pour la première fois dans la vue (js/carte/ferme/faune-monde.js) :
-// sa page de l'encyclopédie se découvre (« faune:<espèce> »).
-function stageFauneVue(espece) {
-  if (DATA.FAUNE && DATA.FAUNE.ESPECES[espece]) encyclopedieFaune(espece);
-}
-
-// Un appui sur une bête du grand monde : son nom, et sa page de l'encyclopédie (découverte s'il le
-// faut). On ne la chasse pas.
-function stageFaune(espece) {
-  const e = DATA.FAUNE && DATA.FAUNE.ESPECES[espece];
-  if (!e) return;
-  encyclopedieFaune(espece);
-  notify(`👀 ${e.nom} — sa page dans l'Encyclopédie.`, { kind: 'info' });
-  openEncyclopedie('faune_' + espece);
-}
 
 // Où est le personnage : { lieu } — « ferme » dans l'enceinte de la ferme, « monde » ailleurs ; null sans carte (le
 // personnage n'est pas posé).
@@ -1037,35 +1012,10 @@ export function lieuDuPerso() {
   const S = window.FarmStage, t = S && S.persoCase ? S.persoCase() : -1;
   if (!stageUsable() || !Number.isInteger(t) || t < 0) return null;
   const T = farmTerrain(state), F = T.FERME;
-  if (!F) return { lieu: 'ferme', hameau: null };
+  if (!F) return { lieu: 'ferme' };
   const x = t % T.LARGEUR, y = Math.floor(t / T.LARGEUR);
   const dedans = x >= F.X && x < F.X + F.LARGEUR && y >= F.Y && y < F.Y + F.HAUTEUR;
-  return { lieu: dedans ? 'ferme' : 'monde', hameau: null };
-}
-
-// Un appui sur le panneau du port (fiche I1a : son nom ; le commerce, fiche I1b : au comptoir, sous la halle).
-function stageHameauPanneau(h) {
-  if (h && h.id === 'port') notify(`⚓ ${h.nom} : le bac y accoste. Au comptoir, sous la halle, on vend et on achète des graines (${heuresPort()}).`, { kind: 'info' });
-}
-
-// Un outil qui n'a rien à faire dans un lieu bâti du monde (js/carte/ferme/hameaux.js, hameauOutil) : il le dit.
-// (une bâtisse muette : la cabane, l'atelier)
-const REFUS_BATISSE = {
-  pioche: '⛏️ On ne casse rien ici : ces vieux murs tiennent encore.',
-  houe: 'On ne laboure pas ici : ce n\'est pas un champ.',
-  bati: 'On ne bâtit pas ici : on ne bâtit que sur la ferme.',
-  planter: 'On ne plante pas d\'arbre ici : on ne plante que sur la ferme.',
-};
-// (le port, fiche I1a : on n'y bâtit, n'y casse, n'y laboure ni n'y plante rien)
-const REFUS_PORT = {
-  pioche: '⛏️ On ne casse rien au port : le quai, la halle et ses lanternes servent à tous.',
-  houe: 'On ne laboure pas au port : c\'est un quai, pas un champ.',
-  bati: '⚓ On ne bâtit pas au port : on ne bâtit que sur la ferme.',
-  planter: 'On ne plante pas d\'arbre au port : on ne plante que sur la ferme.',
-};
-function stageHameauRefus(outil, nom) {
-  if (nom === DATA.PORT.NOM) { if (REFUS_PORT[outil]) notify(REFUS_PORT[outil], { kind: 'info' }); return; }
-  if (REFUS_BATISSE[outil]) notify(REFUS_BATISSE[outil], { kind: 'info' });
+  return { lieu: dedans ? 'ferme' : 'monde' };
 }
 
 // Fiche 21 : un appui sur une parcelle de la carte. Un geste possible (semer, arroser, récolter) :
@@ -1183,10 +1133,10 @@ function terrainNow(rochers) {
 // data-action et ces data-* (en texte, comme dans le DOM) ; suivi et sommeil compris.
 // En ligne (I9a : le monde partagé est l'île entière) : ce qui ne passe pas par le monde ne fait rien, avec un mot quand
 // c'est un geste du joueur.
-const MUETS_EN_LIGNE = ['region', 'ici', 'fauneVue'];
+const MUETS_EN_LIGNE = ['region', 'ici'];
 // (E-9 : la hache, la pioche, la faux, la canne passent par le monde : js/ui/outils.js)
 // (E-13 : les machines de l'Atelier, les morceaux au sol et la cueillette aussi : js/ui/atelier.js, outils.js)
-const REFUSES_EN_LIGNE = ['faune', 'recolte', 'compagnonTouche'];
+const REFUSES_EN_LIGNE = ['recolte', 'compagnonTouche'];
 let dernierMot = 0;
 function pasEnLigne() {
   const t = Date.now();
@@ -1231,7 +1181,7 @@ export function renderStage() {
     el.hidden = false;
     // Ne pas laisser un plantage de Phaser empêcher de jouer : repli sur la liste classique.
     try {
-      if (!FarmStage.mount(el, enLigneSurLaFerme({ act: stageAct, onView: stageOnView, pickup: stagePickup, collect: stageCollect, aide: stageAide, marche: stageMarche, region: stageRegion, ici: stageIci, faune: stageFaune, fauneVue: stageFauneVue, hameauPanneau: stageHameauPanneau, hameauRefus: stageHameauRefus, parcelle: stageParcelle, trace: { info: traceInfo, posable: tracePosable, lot: (f) => enLot(state, f), pipette: pipetteSorte, deplacable, deplacePossible }, portComptoir: portComptoirDepuisCarte, compagnonTouche, villageois: villageoisDepuisCarte, positionGardee, positionNoter, ileDepart, invites: invitesDepuisCarte, regionTuiles: MONDE.REGION, chop: chopFromStage, recolte: mondeFromStage, mine: mineFromStage, caillou: caillouFromStage, semer: semerFromStage, recolter: recolterFromStage, gestePossible: gesteFromStage, scythe: scytheFromStage, scytheAround: scytheAroundFromStage, fish: fishFromStage, ramasser: ramasserFromStage, morceau: morceauFromStage, verser: verserFromStage, puiser: puiserFromStage, verserGrain: verserGrainFromStage, verserChaine: verserChaineFromStage, chaineAide: ouvrirDiagnosticChaine, bacTouche, bacRecolter, galop: galopDepuisCarte, massifTouche, massifCueillir, botte: botteFromStage, asleep: asleepFromStage, icone: (item) => (DATA.OBJETS[item] ? DATA.OBJETS[item].icone : item === 'arrose' ? '💧' : ''), base: 'assets/', crops: cropSprites(), carte: farmMap(state), monde: mondeDeLaCarte() }))) { stageBroken = true; if (window.Chargement) window.Chargement.fini(); }
+      if (!FarmStage.mount(el, enLigneSurLaFerme({ act: stageAct, onView: stageOnView, pickup: stagePickup, collect: stageCollect, aide: stageAide, marche: stageMarche, region: stageRegion, ici: stageIci, parcelle: stageParcelle, trace: { info: traceInfo, posable: tracePosable, lot: (f) => enLot(state, f), pipette: pipetteSorte, deplacable, deplacePossible }, portComptoir: portComptoirDepuisCarte, compagnonTouche, villageois: villageoisDepuisCarte, positionGardee, positionNoter, ileDepart, invites: invitesDepuisCarte, regionTuiles: MONDE.REGION, chop: chopFromStage, recolte: mondeFromStage, mine: mineFromStage, caillou: caillouFromStage, semer: semerFromStage, recolter: recolterFromStage, gestePossible: gesteFromStage, scythe: scytheFromStage, scytheAround: scytheAroundFromStage, fish: fishFromStage, ramasser: ramasserFromStage, morceau: morceauFromStage, verser: verserFromStage, puiser: puiserFromStage, verserGrain: verserGrainFromStage, verserChaine: verserChaineFromStage, chaineAide: ouvrirDiagnosticChaine, bacTouche, bacRecolter, galop: galopDepuisCarte, massifTouche, massifCueillir, botte: botteFromStage, asleep: asleepFromStage, icone: (item) => (DATA.OBJETS[item] ? DATA.OBJETS[item].icone : item === 'arrose' ? '💧' : ''), base: 'assets/', crops: cropSprites(), carte: farmMap(state), monde: mondeDeLaCarte() }))) { stageBroken = true; if (window.Chargement) window.Chargement.fini(); }
     } catch (err) {
       stageBroken = true;
       if (window.Chargement) window.Chargement.fini();

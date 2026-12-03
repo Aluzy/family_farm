@@ -452,67 +452,16 @@ export function validateData(data) {
   const SIM = data.SIMULATION || {};
   if (SIM.DEPANNAGE) needItem('SIMULATION.DEPANNAGE.item', SIM.DEPANNAGE.item);
 
-  /* le plan du grand monde (data/monde.json, lu par js/engine/monde-gen.js) */
-  if (data.BIOMES || data.PLAN_MONDE) {
+  /* les biomes (data/monde.json : le sol de l'île les nomme ; leur code est leur place dans la liste) */
+  if (data.BIOMES) {
     const BI = data.BIOMES;
-    // le générateur nomme ces biomes-là ; leur code est leur place dans la liste (255 : « aucune eau »)
+    // (255 : « aucune eau »)
     const attendus = ['mer', 'plage', 'falaise', 'prairie', 'foret', 'marais', 'lande', 'montagne', 'sommet', 'lac', 'riviere'];
     if (!Array.isArray(BI) || BI.length > 254 || new Set(BI).size !== BI.length || !BI.every((b) => typeof b === 'string')) {
       err('BIOMES', 'une liste de noms, chacun une fois (254 au plus)');
     } else {
-      for (const b of attendus) if (!BI.includes(b)) err('BIOMES', `« ${b} » manque (le générateur du monde le lit)`);
+      for (const b of attendus) if (!BI.includes(b)) err('BIOMES', `« ${b} » manque (le sol les lit)`);
     }
-    const PM = data.PLAN_MONDE || {};
-    const fourchette = (cle, v) => {
-      if (!(Array.isArray(v) && v.length === 2 && v.every((n) => isInt(n) && n >= 0) && v[0] <= v[1])) err(`PLAN_MONDE.${cle}`, `[au moins, au plus] : deux entiers positifs dans l'ordre ; reçu ${JSON.stringify(v)}`);
-    };
-    for (const cle of ['RIVIERES', 'LACS', 'HAMEAUX', 'GROTTES']) fourchette(`${cle}.NOMBRE`, (PM[cle] || {}).NOMBRE);
-    fourchette('LACS.TAILLE', (PM.LACS || {}).TAILLE);
-    const H = PM.HAMEAUX || {};
-    if (!(Array.isArray(H.NOMS) && H.NOMS.length && H.NOMS.every((n) => typeof n === 'string' && n))) err('PLAN_MONDE.HAMEAUX.NOMS', 'une liste de noms');
-    if (H.GUE !== undefined && !(typeof H.GUE === 'string' && H.GUE)) err('PLAN_MONDE.HAMEAUX.GUE', 'le nom du hameau le plus proche de la ferme');
-    // les hameaux garantis du récit : un id, un nom (pas celui du Gué, pas deux fois), un pays, un métier
-    const paysOk = ['cote', 'montagne', 'foret', 'lande'], metiers = Object.keys((data.HAMEAUX && data.HAMEAUX.METIERS && data.HAMEAUX.METIERS.NOMS) || {});
-    const vusG = new Set([H.GUE]);
-    (H.GARANTIS || []).forEach((g, k) => {
-      const w = `PLAN_MONDE.HAMEAUX.GARANTIS[${k}]`;
-      if (!(typeof g.id === 'string' && g.id && g.id !== 'gue')) err(`${w}.id`, 'un id (pas « gue »)');
-      if (!(typeof g.nom === 'string' && g.nom) || vusG.has(g.nom)) err(`${w}.nom`, 'un nom, pris par aucun autre hameau garanti');
-      vusG.add(g.nom);
-      if (!paysOk.includes(g.pays)) err(`${w}.pays`, `un pays parmi ${paysOk.join(', ')}`);
-      if (g.metier !== undefined && !metiers.includes(g.metier)) err(`${w}.metier`, `un métier parmi ${metiers.join(', ')}`);
-    });
-    const PRc = data.PLAN_MONDE.RECIT || {};
-    for (const [lieu, cles] of Object.entries({ CABANE: ['CHEMIN', 'HAMEAU', 'FERME'], ATELIER: ['HAMEAU'], EPAVE: ['HAMEAU'] })) {
-      for (const c of cles) if (PRc[lieu] && !(isInt(PRc[lieu][c]) && PRc[lieu][c] >= 0)) err(`PLAN_MONDE.RECIT.${lieu}.${c}`, 'un entier positif ou nul');
-    }
-    // les bâtisses du récit (la cabane, l'atelier : monde-hameaux.js planBatisse) : un style, une taille, la porte
-    // et les fenêtres dans le mur du bas, des meubles et des objets de la planche des hameaux
-    const HS = (data.HAMEAUX && data.HAMEAUX.SORTES || []).map((x) => x.nom);
-    for (const [id, b] of Object.entries((data.HAMEAUX && data.HAMEAUX.BATISSES) || {})) {
-      const w = `HAMEAUX.BATISSES.${id}`;
-      if (!((data.HAMEAUX.STYLES || {})[b.style])) err(`${w}.style`, 'un style de HAMEAUX.STYLES');
-      if (!(isInt(b.l) && isInt(b.h) && b.l >= 3 && b.h >= 3)) err(w, 'l et h : des entiers, 3 au moins');
-      if (!(isInt(b.porte) && b.porte > 0 && b.porte < b.l - 1)) err(`${w}.porte`, 'une colonne du mur du bas, hors des coins');
-      for (const x of b.fenetres || []) if (!(isInt(x) && x > 0 && x < b.l - 1 && x !== b.porte)) err(`${w}.fenetres`, 'des colonnes du mur du bas, hors des coins et de la porte');
-      for (const [nom, x, y] of [...(b.meubles || []), ...(b.dehors || [])]) {
-        if (!HS.includes(nom)) err(w, `« ${nom} » n'est pas une pièce de HAMEAUX.SORTES`);
-        if (!(isInt(x) && isInt(y))) err(w, `« ${nom} » : une place en cases entières`);
-      }
-      for (const [nom, x, y] of b.meubles || []) if (!(x >= 1 && y >= 1 && x < b.l - 1 && y < b.h - 1)) err(w, `« ${nom} » : dedans, hors des murs`);
-    }
-    for (const so of (data.LIEUX && data.LIEUX.SORTES) || []) {
-      if (so.genre !== 'recit') continue;
-      if (!(Array.isArray(so.bloque) && so.bloque.every((d) => Array.isArray(d) && d.length === 2 && d.every(isInt)))) err(`LIEUX.SORTES.${so.nom}.bloque`, 'des décalages [colonne, rangée] entiers');
-      if (!(Array.isArray(so.boite) && so.boite.length === 2 && so.boite.every((n) => isInt(n) && n > 0))) err(`LIEUX.SORTES.${so.nom}.boite`, '[demi-largeur, hauteur] en px');
-    }
-    for (const [b, c] of Object.entries((PM.CHEMINS || {}).COUTS || {})) {
-      if (b !== 'chemin' && !(Array.isArray(BI) && BI.includes(b))) err('PLAN_MONDE.CHEMINS.COUTS', `« ${b} » n'est pas un biome (BIOMES)`);
-      if (!(typeof c === 'number' && c > 0)) err(`PLAN_MONDE.CHEMINS.COUTS.${b}`, `un nombre positif ; reçu ${JSON.stringify(c)}`);
-    }
-    const S = PM.SEUILS || {};
-    if (!(S.MER < S.MONTAGNE && S.MONTAGNE < S.SOMMET)) err('PLAN_MONDE.SEUILS', 'MER < MONTAGNE < SOMMET');
-    for (const cle of ['GRILLE', 'SAUT', 'LENT']) if (!(isInt(PM[cle]) && PM[cle] >= 1)) err(`PLAN_MONDE.${cle}`, `un entier supérieur à 0 ; reçu ${JSON.stringify(PM[cle])}`);
   }
 
   /* la végétation du grand monde (data/monde.json, lue par js/engine/monde-vegetation.js) */
@@ -603,41 +552,6 @@ export function validateData(data) {
     }
   }
 
-  /* les hameaux bâtis du grand monde (data/monde.json, lus par js/engine/monde-hameaux.js) */
-  if (data.HAMEAUX) {
-    const HA = data.HAMEAUX, genres = ['mur', 'porte', 'meuble', 'barriere', 'objet', 'arbre', 'basse'];
-    const paire = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => isInt(n) && n >= 0) && v[0] <= v[1];
-    for (const cle of ['MAISONS', 'LARGEUR', 'HAUTEUR', 'JARDINS']) if (!paire(HA[cle])) err(`HAMEAUX.${cle}`, '[au moins, au plus] : deux entiers positifs dans l\'ordre');
-    if (paire(HA.MAISONS) && HA.MAISONS[0] < 1) err('HAMEAUX.MAISONS', 'une maison au moins');
-    if (paire(HA.LARGEUR) && HA.LARGEUR[0] < 5) err('HAMEAUX.LARGEUR', '5 cases au moins (des murs, une pièce de trois cases)');
-    if (paire(HA.HAUTEUR) && HA.HAUTEUR[0] < 5) err('HAMEAUX.HAUTEUR', '5 cases au moins');
-    for (const cle of ['RAYON', 'PLACE', 'ESSAIS', 'RUELLE', 'CHAMBRE', 'DEUX_CHAMBRES', 'VERGER', 'TAS', 'RESERVE', 'LIEUX', 'AGRANDI']) if (!(isInt(HA[cle]) && HA[cle] >= 0)) err(`HAMEAUX.${cle}`, `un entier positif ; reçu ${JSON.stringify(HA[cle])}`);
-    const noms = new Map();
-    for (const [k, s2] of (HA.SORTES || []).entries()) {
-      const ou = `HAMEAUX.SORTES[${k}]`;
-      if (!s2 || typeof s2.nom !== 'string' || noms.has(s2.nom)) { err(ou, 'un nom, chacun une fois'); continue; }
-      noms.set(s2.nom, s2);
-      if (!genres.includes(s2.genre)) err(`${ou}.genre`, `l'un de ${genres.join(', ')} ; reçu ${JSON.stringify(s2.genre)}`);
-      if (!(isInt(s2.variantes) && s2.variantes >= 1)) err(`${ou}.variantes`, 'un entier positif');
-      if (s2.genre === 'mur' && s2.variantes !== 16) err(`${ou}.variantes`, '16 (le masque des murs voisins)');
-    }
-    for (const n of HA.BLOQUE || []) if (!noms.has(n)) err('HAMEAUX.BLOQUE', `« ${n} » n'est pas une sorte (SORTES)`);
-    for (const [st, S] of Object.entries(HA.STYLES || {})) {
-      for (const k of ['mur_', 'fenetre_', 'porte_']) if (!noms.has(k + S.mur)) err(`HAMEAUX.STYLES.${st}.mur`, `« ${k}${S.mur} » manque (SORTES)`);
-      if (!noms.has(S.sol) || !noms.has(S.foyer)) err(`HAMEAUX.STYLES.${st}`, 'son sol et son foyer : des sortes (SORTES)');
-      if (!['tuiles', 'ardoise', 'chaume', 'roseaux'].includes(S.toit)) err(`HAMEAUX.STYLES.${st}.toit`, 'tuiles, ardoise, chaume ou roseaux (CarteKit.toit)');
-      if (!['terre', 'paves'].includes(S.place)) err(`HAMEAUX.STYLES.${st}.place`, 'terre ou paves');
-    }
-    if (!HA.STYLES || !HA.STYLES.prairie) err('HAMEAUX.STYLES', '« prairie » manque (le style par défaut)');
-    for (const k of (HA.CARACTERE && HA.CARACTERE.ORDRE) || []) if (!(HA.STYLES || {})[k] || !(HA.CARACTERE.SEUILS[k] > 0)) err('HAMEAUX.CARACTERE', `« ${k} » : un style et un seuil positif`);
-    const metiers = (HA.METIERS && HA.METIERS.ORDRE) || [];
-    if (!metiers.includes('cueilleur')) err('HAMEAUX.METIERS.ORDRE', '« cueilleur » (le métier par défaut) manque');
-    for (const mt of metiers) {
-      const t = (HA.TRAVAIL || {})[mt];
-      if (!t || !['atelier', 'ponton', 'enclos'].includes(t.lieu) || !Array.isArray(t.pieces) || t.pieces.some((n) => !noms.has(n))) err(`HAMEAUX.TRAVAIL.${mt}`, 'son lieu (atelier, ponton, enclos) et ses pièces (des sortes)');
-    }
-  }
-
   /* s'orienter : le vu, le rayon de vue, la boussole (data/monde.json, lus par js/engine/monde-vu.js : fiche 8) */
   if (data.DECOUVERTE) {
     const D = data.DECOUVERTE, BI = data.BIOMES || [];
@@ -711,8 +625,6 @@ export function validateData(data) {
     for (const cle of ['SEUL', 'TRISTE', 'HEUREUX']) if (!(typeof HB[cle] === 'number' && HB[cle] >= 0 && HB[cle] <= 100)) err(`HABITANTS.${cle}`, 'de 0 à 100');
     const S = HB.SECOND || {};
     if (!(S.MEME >= 0 && S.AUTRE >= 0 && S.MEME + S.AUTRE <= 100)) err('HABITANTS.SECOND', 'MEME et AUTRE : des % dont la somme ne passe pas 100');
-    const metiers = (data.HAMEAUX && data.HAMEAUX.METIERS && data.HAMEAUX.METIERS.ORDRE) || [];
-    for (const mt of S.METIERS || []) if (!metiers.includes(mt)) err('HABITANTS.SECOND.METIERS', `« ${mt} » n'est pas un métier (HAMEAUX.METIERS.ORDRE)`);
     for (const g of ['f', 'm']) {
       const L = (HB.PRENOMS || {})[g] || [];
       if (L.length < 20 || new Set(L).size !== L.length || L.some((n) => typeof n !== 'string' || !n || n.length > 12)) err(`HABITANTS.PRENOMS.${g}`, 'au moins 20 prénoms différents, de 12 lettres au plus');
@@ -722,9 +634,8 @@ export function validateData(data) {
       }
     }
     const gestes = ['couper', 'pecher', 'piocher', 'traire', 'cueillir'];
-    for (const mt of metiers) {
-      const M = (HB.METIERS || {})[mt], ou = `HABITANTS.METIERS.${mt}`;
-      if (!M) { err(ou, 'manque : chaque métier des hameaux a ses habitants'); continue; }
+    for (const [mt, M] of Object.entries(HB.METIERS || {})) {
+      const ou = `HABITANTS.METIERS.${mt}`;
       if (!M.nom || !M.nom.f || !M.nom.m) err(`${ou}.nom`, '{ f, m }');
       if (!gestes.includes(M.geste)) err(`${ou}.geste`, `l'un de ${gestes.join(', ')}`);
       if (!(isInt(M.ACTIONS) && M.ACTIONS >= 1)) err(`${ou}.ACTIONS`, 'un entier positif');
@@ -745,7 +656,7 @@ export function validateData(data) {
     const HO = HB.HORAIRE || {}, ordre = ['LEVER', 'TRAVAIL', 'MIDI', 'REPRISE', 'RENTREE', 'COUCHER'];
     if (!ordre.every((k, i) => typeof HO[k] === 'number' && (!i || HO[k] > HO[ordre[i - 1]]))) err('HABITANTS.HORAIRE', `${ordre.join(' < ')}, en heures`);
     const P = HB.PHRASES || {};
-    for (const [cle, liste] of [['salut', ['matin', 'jour', 'soir', 'nuit']], ['activite', ['dort', 'maison', 'chemin', 'joue', 'repas', 'rentre', 'soir']], ['travail', [...metiers, 'jardinier']], ['humeur', ['heureux', 'content', 'triste', 'faim']]]) {
+    for (const [cle, liste] of [['salut', ['matin', 'jour', 'soir', 'nuit']], ['activite', ['dort', 'maison', 'chemin', 'joue', 'repas', 'rentre', 'soir']], ['travail', [...Object.keys(HB.METIERS || {}), 'jardinier']], ['humeur', ['heureux', 'content', 'triste', 'faim']]]) {
       for (const k of liste) if (!(Array.isArray((P[cle] || {})[k]) && P[cle][k].length && P[cle][k].every((t) => typeof t === 'string' && t))) err(`HABITANTS.PHRASES.${cle}.${k}`, 'des phrases');
     }
   }

@@ -2,10 +2,9 @@
  *
  * L'herbe haute de la ferme (decor.js stepTallGrass), les roseaux, les massettes et les petites plantes du grand
  * monde (vegetation.js stepVegetation), les massifs de fleurs semés (massifs.js) penchent quand quelqu'un les
- * traverse (CarteKit.herbes) : le personnage (à pied ou à cheval), sa famille, son compagnon, les habitants des
- * hameaux, les invités, la visite, les autres joueurs (leurs images : personnage), les bêtes de la ferme et les
- * chats et les chiens (ambient-life.js : marcheur), les bêtes du grand monde qui vont à terre (faune-monde.js :
- * marcheur).
+ * traverse (CarteKit.herbes) : le personnage (à pied ou à cheval), sa famille, son compagnon, les villageois,
+ * les invités, la visite, les autres joueurs (leurs images : personnage), les bêtes de la ferme et les chats et les
+ * chiens (ambient-life.js : marcheur).
  *
  *   - marcheurs() : à chaque image, une fois : [{ x, y, dx, bouge }] (leurs pieds ; dx : de combien ils ont
  *     avancé vers la droite depuis l'image d'avant ; bouge : ils ont avancé). Les images qui en montrent un sont

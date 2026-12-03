@@ -45,26 +45,19 @@
     g.putImageData(img, 0, 0);
   }
 
-  // ce que dit un habitant surpris par un coup de hache ou de pioche près de lui
-  const REACTIONS = { hache: 'Oh ! Tu en replanteras un ?', pioche: 'Oh ! Ça résonne jusqu\'ici !' };
+  // une réaction : sa durée, sa couleur
   const EMO = {
     duree: 1800,       // ms : une réaction
     vague: 0.65,       // l'opacité du voile de couleur au plus fort de la réaction (0 : rien, 1 : la couleur pure)
     calme: 0.45,       // mouvements réduits : la réaction, sans vague
-    voient: 6 * T,     // px : à cette distance, un habitant voit le coup de hache ou de pioche
     cheval: 1.6 * T,   // px : un cheval qui passe plus près lui fait peur
     repos: 12000,      // ms : une même émotion ne revient pas plus souvent chez lui
   };
 
   F.partie({
 
-    // L'habitant `id` (de n'importe quel hameau dessiné), ou null.
+    // L'invité `id` d'un repas, à la ferme (invites.js), ou null.
     habitantParId(id) {
-      for (const e of (this.hameauxVus || new Map()).values()) {
-        const G = e.gens;
-        if (G && G.membres.has(id)) return G.membres.get(id);
-      }
-      // (un invité d'un repas, à la ferme : invites.js)
       return this.inviteParId ? this.inviteParId(id) : null;
     },
 
@@ -81,18 +74,6 @@
     },
     emotionHabitant(id, emotion) {
       return this.emouvoir(this.habitantParId(id), emotion, true);
-    },
-
-    // Un coup de hache ou de pioche en (x, y) : ceux qui le voient sont surpris, gentiment (le récit cosy : ni colère
-    // ni peur) ; un adulte le dit, la première fois (REACTIONS : « Oh ! Tu en replanteras un ? »).
-    habitantsVoient(x, y, geste = 'hache') {
-      for (const e of (this.hameauxVus || new Map()).values()) {
-        if (!e.gens) continue;
-        for (const m of e.gens.membres.values()) {
-          if (!m.s || !m.s.visible || m.couche || Math.hypot(m.x - x, m.y - y) > EMO.voient) continue;
-          if (this.emouvoir(m, 'surprise') && !m.def.enfant && this.habitantDit) this.habitantDit(m, REACTIONS[geste] || REACTIONS.hache);
-        }
-      }
     },
 
     // Le petit emoji au-dessus de sa tête, le temps de la réaction (le calque des étiquettes).
@@ -163,7 +144,7 @@
       return { key: cle, base: 0 };
     },
 
-    // À chaque image (stepHabitants, après son image) : la couleur de l'habitant `m` — une réaction colore
+    // À chaque image (villageois.js, après son image) : la couleur de l'habitant `m` — une réaction colore
     // toute sa peau (planchePeau), le temps de la réaction ; ensuite, ses couleurs ; l'emoji suit sa tête. `f` : le cadre de
     // l'écran (screenFrame).
     teinteHabitant(m, now, f) {

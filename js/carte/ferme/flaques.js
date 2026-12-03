@@ -189,9 +189,8 @@
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!brun(X + dx, Y + dy)) return false;
         return brun(X - 2, Y) && brun(X + 2, Y);
       };
-      // (sous un toit : les maisons de la ferme et des hameaux ; leurs cases, réunies)
-      const toits = [...(this.toits || [])];
-      for (const e of (this.hameauxVus ? this.hameauxVus.values() : [])) toits.push(...(e.toits || []));
+      // (sous un toit : les maisons de la ferme ; leurs cases, réunies)
+      const toits = this.toits || [];
       const sous = new Set();
       for (const t of toits) if (t.dedans) for (const c of t.dedans) sous.add(c);
       // les cases où une flaque peut être, et leurs tirages : une fois chacune, dans deux tableaux

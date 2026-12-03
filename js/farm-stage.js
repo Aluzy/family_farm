@@ -174,20 +174,12 @@
         if (this.ctx.monde) { L.image('vegetation', v('vegetation.png')); L.image('vegetation_hd', v('vegetation_hd.png')); L.json('vegetation_cases', v('vegetation.json')); }
         // ses rochers, ses falaises, sa côte (scripts/carte/roches.py, js/carte/ferme/vegetation.js)
         if (this.ctx.monde) { L.image('roches', v('roches.png')); L.image('roches_hd', v('roches_hd.png')); L.json('roches_cases', v('roches.json')); }
-        // ses lieux (les coins de pêche, les lieux du récit : scripts/carte/lieux.py) et ses bêtes
-        // (scripts/carte/faune.py : une planche par espèce, découpée d'après faune.json ;
-        // js/carte/ferme/faune-monde.js)
         if (this.ctx.monde) {
-          L.image('lieux_monde', v('lieux_monde.png'));
-          A.image(this, 'tente', 'tente.png', v); // le récit, lot 8 : la tente du bivouac (scripts/carte/tente.py)
-          L.json('lieux_monde_cases', v('lieux_monde.json'));
-          // les hameaux bâtis (scripts/carte/hameaux.py, js/carte/ferme/hameaux.js)
-          L.image('hameaux', v('hameaux.png'));
-          L.json('hameaux_cases', v('hameaux.json'));
+          // la tente de l'île (docs/ile-300.md C18 ; scripts/carte/tente.py ; js/carte/ferme/chantier.js)
+          A.image(this, 'tente', 'tente.png', v);
           // le port de l'île : son ponton et sa halle (scripts/carte/port_ile.py, js/carte/ferme/port-ile.js)
           L.image('port_ile', v('port_ile.png'));
           L.json('port_ile_cases', v('port_ile.json'));
-          L.json('faune_cases', v('faune.json'));
           // l'île de 300 × 300 : ses cultures sauvages et ses fruitiers (js/carte/ferme/vegetation.js)
           if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_hd', v('crops_hd.png')); L.image('ile_fruitiers', v('verger.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
         }
@@ -195,9 +187,9 @@
 
       // Les images chargées après que la carte a paru (docs/perf.md, le chargement : une centaine de
       // petites images, chacune lue, décodée et envoyée à la carte graphique, retardaient la carte
-      // d'environ 1 s sur téléphone) : les meubles (leurs vues de dos et de profil, les draps des lits)
-      // et les bêtes du grand monde. Jusque-là, un meuble ou une bête sans image ne se montre pas
-      // (syncMeuble, fauneInit) ; à leur arrivée, la carte se resynchronise et ils paraissent.
+      // d'environ 1 s sur téléphone) : les meubles (leurs vues de dos et de profil, les draps des lits).
+      // Jusque-là, un meuble sans image ne se montre pas (syncMeuble) ; à leur arrivée, la carte se
+      // resynchronise et ils paraissent.
       chargerTard() {
         if (this.tardLance) return;
         this.tardLance = true;
@@ -209,15 +201,12 @@
         for (const name of MEUBLES_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue, 'meuble_' + name + vue + '.png', v);
         for (const name of LITS) A.image(this, 'meuble_' + name + '_drap', 'meuble_' + name + '_drap.png', v);
         for (const name of LITS_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue + '_drap', 'meuble_' + name + vue + '_drap.png', v);
-        if (this.ctx.monde) for (const e of this.ctx.monde.faune.especes) A.image(this, 'faune_' + e.cle, 'faune_' + e.cle + '.png', v);
         // (les bacs à fleurs : une planche, découpée en une image par état, BACS)
         A.image(this, BACS.key, BACS.file, v);
         L.once('complete', () => {
           if (!this.sys || !this.sys.isActive()) return;
           this.decouperBacs();
           this.imagesTard = true;
-          this.fauneEtat = undefined;
-          for (const r of this.shownRegions ? this.shownRegions() : []) if (this.fauneRegion) this.fauneRegion(r);
           if (this.rawModel) this.sync(this.rawModel);
         });
         L.start();
@@ -686,10 +675,7 @@
             this.fermier.update(I.delta);
           } },
           { nom: 'regionPerso', cadence: 10, actif: () => !!this.fermier && !fige(), pas: () => this.stepRegionPerso() },   // (la région où il entre devient vue : js/carte/ferme/sol.js)
-          { nom: 'lieuxMonde', cadence: 10, pas: (I) => this.stepLieuxMonde(I.time) },       // (les coins de pêche, les secrets : lieux-monde.js)
-          { nom: 'hameaux', cadence: img, actif: () => !fige(), pas: (I) => this.stepHameaux(I.s) },     // (les hameaux bâtis : leurs toits, leur fumée, l'arrivée : hameaux.js)
           { nom: 'portIle', cadence: img, actif: () => !fige() && !!this.portIleVu, pas: () => this.stepPortIle() },   // (le toit de la halle du port de l'île : port-ile.js)
-          { nom: 'bac', cadence: img, actif: () => !fige() && !!this.stepBac && !!(this.ctx.lastModel && this.ctx.lastModel.bac), pas: () => this.stepBac() },   // (le bac du port, fiche I1c : bac.js)
           { nom: 'charretteVillage', cadence: img, actif: () => !fige() && !!this.stepCharretteVillage && !!(this.ctx.lastModel && (this.ctx.lastModel.charretteVillage || this.cvEtat)), pas: () => this.stepCharretteVillage() },   // (la charrette du village, les rails : charrette-village.js, fiche I2b)
           { nom: 'villageois', cadence: img, actif: () => !fige() && !!this.stepVillageois && !!(this.ctx.lastModel && (this.ctx.lastModel.villageois || this.villageoisVus && this.villageoisVus.size)), pas: (I) => this.stepVillageois(I.s) },   // (l'île à bâtir, fiche I3a : villageois.js)
           // (les présents des amis devant la porte : amis.js ; seulement quand il y en a : l'événement modele:presents)
@@ -712,7 +698,6 @@
           { nom: 'tri', cadence: img, pas: () => this.cullDecor() },
           { nom: 'occultants', cadence: img, pas: (I) => this.stepOccluders(I.delta) },
           { nom: 'vegetation', cadence: img, pas: (I) => this.stepVegetation(I.delta) },
-          { nom: 'faune', cadence: img, pas: (I) => this.stepFaune(I.time, I.delta) },          // (les bêtes du grand monde : faune-monde.js)
           { nom: 'traces', cadence: img, pas: (I) => this.stepTraces(I.time) },                 // (les traces de pas : traces.js)
           { nom: 'brins', cadence: img, pas: (I) => this.stepBrins(I.s) },                      // (les brins d'herbe qui sautent sous les pas : brins.js)
           { nom: 'gravillons', cadence: img, pas: (I) => this.stepGravillons(I.s) },            // (les gravillons qui sautent sous les pas sur un chemin : gravier.js)
@@ -1017,9 +1002,6 @@
           if (f.couche && Math.abs(wx - f.x) <= 12 && wy <= f.y + 6 && wy >= f.y - 30) return { dormeur: true };
         }                            // en mode houe : une tuile qui ne se laboure pas
         // Version 1.18 : la bulle d'un tas à ramasser passe devant tout.
-        // un hameau du grand monde (js/carte/ferme/hameaux.js) : son panneau ; un outil qui n'a rien
-        // à y faire (il le dit)
-        // un habitant d'un hameau (js/carte/ferme/habitants.js) : il parle
         // un villageois (l'île à bâtir, fiches I3a et I3b : js/carte/ferme/villageois.js) : sa bulle
         if (!hoeing && this.villageoisAt && !(this.ctx.lastModel && this.ctx.lastModel.bati)) {
           const vg = this.villageoisAt(wx, wy);
@@ -1032,12 +1014,6 @@
         }
         // le compagnon (js/carte/ferme/etiquettes.js) : il propose son aide
         if (!hoeing && this.compagnonAt && this.compagnonAt(wx, wy)) return { compagnon: true };
-        if (!hoeing && this.habitantAt && !(this.ctx.lastModel && this.ctx.lastModel.bati)) {
-          const hab = this.habitantAt(wx, wy);
-          if (hab) return { habitant: hab };
-        }
-        const ham = this.hameauOutil ? this.hameauOutil(wx, wy) : null;
-        if (ham) return ham;
         // (le comptoir du port de l'île : port-ile.js)
         const pc = this.portIleComptoirAt ? this.portIleComptoirAt(this.tileAtPoint(wx, wy)) : null;
         if (pc) return pc;
@@ -1072,14 +1048,6 @@
         if (!hoeing && this.chevalAt && this.chevalAt(wx, wy)) return { chevalFiche: true };
         const pile = !hoeing ? this.pileAt(wx, wy) : null;
         if (pile) return { pile: pile.id };
-        // le grand monde : un lieu du récit, un secret, une bête (son nom, sa page de l'encyclopédie :
-        // js/carte/ferme/lieux-monde.js, faune-monde.js)
-        if (!hoeing && this.ctx.monde) {
-          const lieu = this.lieuRecitAt(wx, wy);
-          if (lieu) return { lieuRecit: lieu };
-          const bete = this.fauneAt(wx, wy);
-          if (bete) return { faune: bete };
-        }
         // la ferme générée : une pierre, un bout de bois à ramasser à la main
         const brin = !hoeing ? this.gatherAt(wx, wy) : null;
         if (brin) return { gather: brin };
@@ -1316,13 +1284,10 @@
           return;
         }
         if (!hit) return;
-        if (hit.habitant) { this.habitantParle(hit.habitant); return; }
         if (hit.compagnon) { if (this.ctx.bridge.compagnonTouche) this.ctx.bridge.compagnonTouche(); return; }
         if (hit.villageois) { this.villageoisParle(hit.villageois); return; }   // (fiche I3b : sa bulle, villageois.js)
         if (hit.invite) { const G = this.invitesVus; if (G) this.inviteBulle(hit.invite, (G.paroles.table || [])[Math.floor(Math.random() * (G.paroles.table || []).length)], 4500); return; }
         if (hit.comptoir) { this.comptoirTouche(hit.comptoir); return; }
-        if (hit.panneau) { if (this.ctx.bridge.hameauPanneau) this.ctx.bridge.hameauPanneau({ id: hit.panneau.id, nom: hit.panneau.nom, style: hit.panneau.style }); return; }
-        if (hit.hameauRefus) { if (this.ctx.bridge.hameauRefus) this.ctx.bridge.hameauRefus(hit.hameauRefus.outil, hit.hameauRefus.nom); return; }
         if (hit.pile) { if (this.fermier && !(this.ctx.lastModel && this.ctx.lastModel.coucher)) this.fermier.fetch(hit.pile); return; }   // il va au lit ou il dort : rien
         if (hit.window) { this.ctx.bridge.act('stage-open', Number.isInteger(hit.bloc) ? { window: hit.window, bloc: hit.bloc } : { window: hit.window }); return; }
         if (hit.hoe) { K.vibre('houe'); this.ctx.bridge.act('hoe', { zone: hit.hoe.zone, case: hit.hoe.case }); return; }
@@ -1343,8 +1308,6 @@
         if (hit.mine) { this.mine(hit.mine); return; }
         if (hit.scythe) { this.scythe(hit.scythe); return; }
         if (hit.monde) { this.mondeAgir(hit.monde); return; }
-        if (hit.lieuRecit) { this.lieuRecitTouche(hit.lieuRecit); return; }
-        if (hit.faune) { this.fauneTouchee(hit.faune); return; }
         if (hit.fish) { this.goFish(hit.fish, wx, wy); return; }
         if (hit.treeHarvest) { this.ctx.bridge.act('harvest-tree', { id: hit.treeHarvest }); return; }
         this.plotTap(hit, wx, wy);

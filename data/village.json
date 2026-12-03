@@ -1643,19 +1643,13 @@
     "on les y porte, en une ou plusieurs fois, puis on paie ; le niveau 1 est celui du départ, sans prix). Chaque",
     "niveau ouvre aussi un rang du catalogue d'import (IMPORT.RANGS) et accueille plus de villageois",
     "(VILLAGE.ARRIVEE.PLAFOND).",
-    "SORTES : les dessins du port (scripts/carte/port.py), rangés à la suite de ceux des hameaux dans leur",
-    "planche (assets/hameaux.png : HAMEAUX.SORTES puis celles-ci ; à n'allonger qu'à la fin), même forme que",
-    "HAMEAUX.SORTES ; le quai et la cale sont du genre « ponton » (sur l'eau, sous ce qui marche dessus).",
-    "BLOQUE : celles qui ferment leur case à la marche (le quai et la cale s'ouvrent).",
-    "LANTERNE : la lumière des lanternes, le soir (js/carte/ferme/hameaux.js) : une flaque au sol, la lueur de",
-    "la vitre (rayon, aplati, teinte, alpha, dx et dy px depuis le pied), comme le réverbère de la ferme.",
     "Le commerce (fiche I1b, js/engine/port.js ; la fenêtre : js/ui/port.js) : au comptoir de la halle, on vend",
     "tout ce qui se vendait à la calèche, au même prix, et on achète les semences débloquées, à leur cours",
     "(js/engine/market.js) ; la calèche ne commerce plus. PORTEE : à combien de cases au plus d'une case du comptoir",
     "le personnage commerce (toute la halle). HEURES : l'heure d'ouverture et celle de fermeture du comptoir (de 6 h,",
     "le réveil, à 21 h). ICONE : celle du port (la fenêtre, le menu, les messages). ELEMENT : ce que l'écran d'un",
     "niveau dit du commerce qu'il ouvre (à la place de NIVEAUX.ELEMENTS.marche, la calèche).",
-    "Le bac (fiche I1c, js/engine/bac.js ; la scène : js/carte/ferme/bac.js) : il accoste tous les BAC.PERIODE jours",
+    "Le bac (fiche I1c, js/engine/bac.js ; la scène ne le montre pas encore sur l'île) : il accoste tous les BAC.PERIODE jours",
     "(les jours multiples de PERIODE), de BAC.HEURES[0] à BAC.HEURES[1] h, le long du bout du quai ; sa venue se",
     "déduit du jour (rien n'est simulé pas à pas) : la page, la nuit ou un appel du moteur rattrapent les passages",
     "manqués, RATTRAPAGE au plus (les plus récents ; les imports attendus arrivent au premier). Il emporte tout ce",
@@ -1725,26 +1719,6 @@
         ]
       ],
       "SAUVAGES": { "RANG": 5, "MARGE": 300, "LOT": 3 }
-    },
-    "SORTES": [
-      { "nom": "quai", "genre": "ponton", "variantes": 12 },
-      { "nom": "cale_port", "genre": "ponton", "variantes": 2 },
-      { "nom": "poteau_halle", "genre": "objet", "variantes": 1 },
-      { "nom": "comptoir", "genre": "meuble", "variantes": 1, "largeur": 3 },
-      { "nom": "balance", "genre": "objet", "variantes": 1 },
-      { "nom": "caisses", "genre": "objet", "variantes": 2 },
-      { "nom": "tonneaux", "genre": "objet", "variantes": 2 },
-      { "nom": "mat_fanion", "genre": "objet", "variantes": 1 },
-      { "nom": "panneau_port", "genre": "objet", "variantes": 1 },
-      { "nom": "lanterne_port", "genre": "objet", "variantes": 3 },
-      { "nom": "bac_port", "genre": "objet", "variantes": 2 },
-      { "nom": "passerelle_port", "genre": "ponton", "variantes": 2 },
-      { "nom": "caisses_bac", "genre": "objet", "variantes": 3 }
-    ],
-    "BLOQUE": ["poteau_halle", "comptoir", "balance", "caisses", "tonneaux", "mat_fanion", "panneau_port", "lanterne_port"],
-    "LANTERNE": {
-      "sol": { "rayon": 46, "aplati": 0.7, "teinte": 16761968, "alpha": 0.9, "dx": 0, "dy": -4 },
-      "vitre": { "rayon": 11, "teinte": 16769704, "alpha": 0.95, "dx": 0, "dy": -27 }
     }
   },
   "//VOCATIONS": [

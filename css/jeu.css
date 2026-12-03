@@ -3384,7 +3384,7 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
 .tonnelet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .tonnelet-actions .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; }
 
-/* La bulle d'un personnage qu'on touche (js/carte/ferme/habitants.js, le moteur des personnages que reprennent les
+/* La bulle d'un personnage qu'on touche (js/carte/ferme/personnages.js, le moteur des personnages que reprennent les
    villageois) : au-dessus de sa tête (son prénom, sa phrase), dans le calque des étiquettes. */
 .habitant-bulle {
   position: absolute;

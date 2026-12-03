@@ -68,7 +68,7 @@
           p = { img, nom, x: e.x, y: e.y, face: 'bas', flip: false, parcouru: 0, allure: K.allure(), cle: null };
           P.set(id, p);
         }
-        // son personnage : sa planche, chargée la première fois (habitants.js) ; d'ici là, la fermière
+        // son personnage : sa planche, chargée la première fois (personnages.js) ; d'ici là, la fermière
         const look = a.look || { perso: 1, apparence: null };
         const cle = this.clePerso({ perso: look.perso, enfant: false, apparence: look.apparence });
         if (cle !== p.cle) { this.chargePerso(cle, { perso: look.perso, enfant: false, apparence: look.apparence }); if (this.textures.exists(cle)) p.cle = cle; }

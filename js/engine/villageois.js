@@ -27,7 +27,7 @@ import { payerLesSalaires, projetBati, salaireDe } from './ile/economie.js';
 
 /* ---------- les villageois de l'île (le chantier « l'île à bâtir », fiche I3a) ----------
 
-   Le moteur des villageois reprend des habitants des hameaux (habitants.js) ce qui sert : le tirage à graine des
+   Le moteur des villageois reprend des habitants des hameaux d'avant ce qui sert : le tirage à graine des
    prénoms et des personnages (HABITANTS.PRENOMS, PERSOS), l'apparence (apparence.js), les goûts (amitie.js), un
    repas qui couvre le besoin d'un adulte (FAMILLE.AJ.adulte) et le bonheur qui suit les règles de la famille
    (bonheur.js). Il laisse le reste (le métier, le garde-manger, la réserve du hameau) : un villageois mange à la

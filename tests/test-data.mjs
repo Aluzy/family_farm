@@ -149,8 +149,6 @@ refuse('animal : produit inconnu', (d) => { d.ANIMAUX.poule.produit = 'oeufs'; }
 refuse('monde : un biome manque', (d) => { d.BIOMES = d.BIOMES.filter((b) => b !== 'sommet'); delete d.ROCHES.DENSITES.sommet; delete d.ROCHES.BORNES.sommet; }, 'BIOMES : « sommet » manque');
 refuse('rochers : une sorte inconnue dans les densités', (d) => { d.ROCHES.DENSITES.montagne.roche.menhir = 0.01; }, '« menhir » n\'est pas une sorte');
 refuse('rochers : une falaise sans toutes ses colonnes', (d) => { d.ROCHES.SORTES.find((s) => s.nom === 'paroi').variantes = 24; }, 'ROCHES.SORTES[10].variantes');
-refuse('monde : un coût de chemin sur un biome inconnu', (d) => { d.PLAN_MONDE.CHEMINS.COUTS.desert = 3; }, '« desert » n\'est pas un biome');
-refuse('monde : des hameaux en nombre impossible', (d) => { d.PLAN_MONDE.HAMEAUX.NOMBRE = [10, 6]; }, 'PLAN_MONDE.HAMEAUX.NOMBRE');
 refuse('récolte du monde : une sorte inconnue', (d) => { d.RECOLTE.SORTES.baobab = { geste: 'couper', coups: 3, fin: { bois: [1, 2] }, retour: [2, 3] }; }, '« baobab » n\'est pas une sorte du monde');
 refuse('récolte du monde : un butin qui n\'existe pas', (d) => { d.RECOLTE.SORTES.ronces.aussi.fin = { framboise: [1, 2] }; }, 'RECOLTE.SORTES.ronces.aussi.fin');
 refuse('récolte du monde : une falaise reste du décor', (d) => { d.RECOLTE.SORTES.paroi = { geste: 'ramasser', fin: { pierre: [1, 2] }, retour: [2, 3] }; }, 'une paroi reste du décor');
@@ -178,16 +176,6 @@ test('le fromage d\'alpage : herbes de montagne (trouvaille, récolte du grand m
   eq(sourcesOf(DATA, 'lait_alpage'), ['animal vache']);
   eq(sourcesOf(DATA, 'fromage_alpage'), ['recette fromage_alpage', 'Marché']);
 });
-
-/* ---------- le plan du monde : les hameaux garantis, les lieux, les bâtisses (le récit est retiré à la bascule, I9h) ---------- */
-
-refuse('monde : deux hameaux garantis du même nom', (d) => { d.PLAN_MONDE.HAMEAUX.GARANTIS[1].nom = 'Les Mouettes'; }, 'pris par aucun autre hameau garanti');
-refuse('monde : un hameau garanti au pays inconnu', (d) => { d.PLAN_MONDE.HAMEAUX.GARANTIS[0].pays = 'desert'; }, 'un pays parmi');
-refuse('monde : un hameau garanti au métier inconnu', (d) => { d.PLAN_MONDE.HAMEAUX.GARANTIS[0].metier = 'astronaute'; }, 'un métier parmi');
-refuse('monde : un lieu du récit sans cases fermées', (d) => { d.LIEUX.SORTES.find((x) => x.nom === 'epave').bloque = 'tout'; }, 'des décalages');
-refuse('monde : une bâtisse au meuble inconnu', (d) => { d.HAMEAUX.BATISSES.cabane.meubles.push(['piano', 1, 1]); }, '« piano » n\'est pas une pièce');
-refuse('monde : une bâtisse au meuble dans le mur', (d) => { d.HAMEAUX.BATISSES.atelier.meubles[0][1] = 0; }, 'dedans, hors des murs');
-refuse('monde : une bâtisse au style inconnu', (d) => { d.HAMEAUX.BATISSES.cabane.style = 'gothique'; }, 'un style de HAMEAUX.STYLES');
 
 // A-3 : les palettes et les variantes de couleur des meubles
 refuse('variante : une rampe inconnue', (d) => { d.MEUBLES.chaise.variantes[1].remplace = { bois_miel: 'bois_inconnu' }; }, 'des rampes de PALETTES');

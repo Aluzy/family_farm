@@ -10,7 +10,7 @@
 
 import { test } from 'node:test';
 import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, grantTech, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, robotStep, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
-import { noterEncyclopedie, toutVoir } from '../../js/engine/index.js';
+import { toutVoir } from '../../js/engine/index.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
 import { estEau as estEauAide } from '../../js/engine/ile/vie.js';
 import { refusPoseIle as refusPoseIleAide } from '../../js/engine/ile/village.js';
@@ -338,7 +338,6 @@ export function mondeFait(s) {
   s.monde.hameaux = {};
   for (let i = 1; i <= 10; i++) s.monde.hameaux['hameau_' + i] = { nom: 'Hameau ' + i, style: 'prairie', jour: 1 };
   toutVoir(s);
-  for (const e of Object.keys(DATA.FAUNE.ESPECES)) noterEncyclopedie(s, 'faune:' + e);
   return s;
 }
 

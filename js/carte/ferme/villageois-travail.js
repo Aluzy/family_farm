@@ -9,7 +9,7 @@
  *
  *   - arrivé à son poste, il fait le geste de sa tâche en boucle (les gestes des habitants des hameaux, les mêmes cases
  *     des planches de personnages : la hache, la pioche, la faux, la canne, l'arrosoir, se baisser, remuer la marmite ;
- *     CarteKit.GESTES_HABITANTS, habitants.js), tourné vers ce qu'il travaille (de profil pour la hache, la pioche et la
+ *     CarteKit.GESTES_HABITANTS), tourné vers ce qu'il travaille (de profil pour la hache, la pioche et la
  *     faux), une courte pause entre deux ; un geste assis (I5b : « filer », au rouet de la mercerie) le garde assis
  *     entre deux gestes et quand il cause ;
  *   - chaque action que le moteur compte pendant qu'on le regarde fait monter l'emoji de ce qu'elle donne (🪵 🪨 🐟…) :

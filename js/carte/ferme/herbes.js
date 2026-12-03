@@ -1,10 +1,7 @@
 /* carte/ferme/herbes.js — la scène de la ferme : les touffes d'herbe au pied de ce qui est posé.
  *
  * Là où un mur, un poteau de barrière, un sol posé dehors, le puits ou le silo touche l'herbe, la ligne était
- * nette. Les murs et les sols : ceux posés sur la ferme (chantier.js), et ceux des hameaux de tout
- * le grand monde (js/engine/monde-hameaux.js) : les murs de leurs maisons (des images de la planche
- * « hameaux », vegetation.js), leurs dalles (planchers, dalles, tomettes, pavés de la place : peints
- * dans le sol de leur région). De petites touffes en éventail (HERBES) l'adoucissent : le long du bas des murs (pas
+ * nette. Les murs et les sols : ceux posés sur la ferme (chantier.js). De petites touffes en éventail (HERBES) l'adoucissent : le long du bas des murs (pas
  * devant les portes : on y passe), une petite sous chaque poteau, deux au pied du réverbère (aux
  * bouts de son socle), au bas d'un sol posé dehors, le long du contour arrondi du pied du puits et du silo
  * (avec quelques fleurs : piedHerbe),
@@ -44,7 +41,7 @@
   F.partie({
 
     // Refait les touffes si un bloc, un sol ou le sol peint a changé. Chaque source de touffes (le pied
-    // d'un mur ou d'un poteau, d'un mur de hameau, un sol posé dehors) garde les siennes : elles ne sont
+    // d'un mur ou d'un poteau, un sol posé dehors) garde les siennes : elles ne sont
     // refaites que si la source est nouvelle, ou si un morceau du sol peint depuis (sol.js, solSale)
     // touche le rectangle d'herbe qu'elle lit. Une rangée (une couche, son canevas) n'est refaite que si
     // ses sources ont changé. Le sol seul a changé (on marche, des morceaux se peignent) : au plus une
@@ -71,7 +68,7 @@
         sources.set(id, r);
       };
       const cols = this.grid.cols, B = this.blocks || new Map();
-      const S = new Set([...(this.floors || new Map()).keys(), ...this.dallesHameaux()]);
+      const S = new Set((this.floors || new Map()).keys());
       const pris = (c) => B.has(c) || S.has(c);
 
       // Le pied d'une image debout : son image (clé, numéro), son coin haut gauche (x0, y0), le bas
@@ -120,9 +117,6 @@
         const f = im.frame, x0 = Math.round(im.x - im.originX * f.cutWidth), y0 = Math.round(im.y - im.originY * f.cutHeight);
         source(`p${nom}/${im.texture.key}/${f.name}/${x0},${y0}`, () => this.piedHerbe(im.texture.key, f.name, x0, y0, im.depth, nom));
       }
-
-      // le bas des murs des maisons des hameaux (HERBES.mursHameaux ; pas les portes)
-      for (const m of this.mursHameaux()) source(`h${m.case}/${m.n}/${m.x},${m.y}`, () => debout('hameaux', m.n, m.x - m.c.px, m.y - m.c.py, m.y, m.case, false));
 
       // les sols posés dehors : leur bas, leurs côtés
       for (const c of S) {
@@ -213,42 +207,6 @@
         posees.push(x);
         const c = HERBES.couleursFleurs[Math.floor(rng() * HERBES.couleursFleurs.length)];
         out.pixels.push([x, yy, t[0]], [x, yy - 1, t[1]], [x, yy - 3, c], [x - 1, yy - 2, c], [x + 1, yy - 2, c], [x, yy - 2, HERBES.coeurFleur]);
-      }
-      return out;
-    },
-
-    // Les murs des maisons des hameaux, dans les régions dessinées : les images de leur plan
-    // (reg.hameau.images : [sorte, x, y, variante], le pied en px) dont la sorte est un mur ou une
-    // fenêtre (HERBES.mursHameaux) : { n (son numéro dans la planche « hameaux »), c (son cadre), x,
-    // y, case }.
-    mursHameaux() {
-      const M = this.ctx.monde, V = this.veg, out = [];
-      const pl = M && V && V.planches.find((q) => q.cle === 'hameaux');
-      if (!pl) return out;
-      const W = this.grid.cols, murs = pl.sortes.map((s) => HERBES.mursHameaux.test(s.nom));
-      for (const r of this.regions ? this.regions.values() : []) {
-        const reg = r.tex && M.region(r.rx, r.ry), im = reg && reg.hameau && reg.hameau.images;
-        if (!im) continue;
-        for (let q = 0; q < im.length; q += 4) {
-          if (!murs[im[q]]) continue;
-          const n = pl.images[im[q]][im[q + 3]], c = n == null ? null : pl.cadres[n];
-          if (c) out.push({ n, c, x: im[q + 1], y: im[q + 2], case: Math.floor((im[q + 2] - 1) / T) * W + Math.floor(im[q + 1] / T) });
-        }
-      }
-      return out;
-    },
-
-    // Les cases des dalles des hameaux, dans les régions dessinées : les « basses » de leur plan
-    // (reg.hameau.basses : [sorte, x, y, variante], le pied en px) dont la sorte est un sol
-    // (HERBES.dallesHameaux).
-    dallesHameaux() {
-      const M = this.ctx.monde, out = [];
-      if (!M || !M.hameauSortes) return out;
-      const W = this.grid.cols, sortes = M.hameauSortes.map((s) => HERBES.dallesHameaux.test(s.nom));
-      for (const r of this.regions ? this.regions.values() : []) {
-        const reg = r.tex && M.region(r.rx, r.ry), b = reg && reg.hameau && reg.hameau.basses;
-        if (!b) continue;
-        for (let q = 0; q < b.length; q += 4) if (sortes[b[q]]) out.push(Math.floor((b[q + 2] - 1) / T) * W + Math.floor(b[q + 1] / T));
       }
       return out;
     },

@@ -10,7 +10,6 @@ import { COULEURS_BIOMES, SOLS_MONDE } from '../engine/monde-sol.js';
 import { SORTES_ROCHES } from '../engine/monde-roches.js';
 import { SORTES } from '../engine/monde-vegetation.js';
 import { idObjetMonde, RECOLTE } from '../engine/monde-recolte.js';
-import { DATA } from '../engine/catalog.js';
 import { ILE, regionsModifiees } from '../engine/ile.js';
 import { BIOMES as BIOMES_ILE, SOL_BIOME, SOLS } from '../engine/ile/reglages.js';
 import { reglesDeLIle } from '../engine/ile/recoltes.js';
@@ -193,18 +192,6 @@ function client(ile, graine, taille) {
     regles: { ...RECOLTE.SORTES, ...Object.fromEntries(Object.entries(reglesDeLIle()).map(([k, e]) => [k, e.regle])) },
     idObjet: idObjetMonde,
     ouvertes: null,
-    lieux: () => ({}),
-    lieuxSortes: DATA.LIEUX.SORTES,
-    coins: 0,
-    // (pas d'animaux sauvages sur l'île, docs/ile-300.md : ceux de la ferme et la petite vie d'ambient-life.js seulement)
-    faune: { especes: [], PRES: DATA.FAUNE.PRES, LOIN: DATA.FAUNE.LOIN, RAYON: DATA.FAUNE.RAYON },
-    hameaux: () => [],
-    // (les planches des hameaux et du port d'avant, que la scène découpe encore : HAMEAUX.SORTES puis PORT.SORTES)
-    hameauSortes: [...DATA.HAMEAUX.SORTES, ...((DATA.PORT && DATA.PORT.SORTES) || [])],
-    hameauxStyles: DATA.HAMEAUX.STYLES,
-    hameauEnclos: DATA.HAMEAUX.ENCLOS,
-    portLanterne: null,
-    portBac: (DATA.PORT && DATA.PORT.BAC) || null,
     region(rx, ry) {
       suivre();
       const cle = rx + ',' + ry,

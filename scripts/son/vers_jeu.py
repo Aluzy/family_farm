@@ -21,7 +21,6 @@ T = {
  'musique_soir': ('musique', g(f'{M1}/music/evening_theme.wav')),
  'musique_nuit': ('musique', g(f'{M1}/music/night_theme.wav')),
  # G-2 : les musiques des lieux (musique.py)
- 'musique_hameau': ('musique', g(f'{MM}/music/village_theme.wav')),
  'musique_cote': ('musique', g(f'{MM}/music/coast_theme.wav')),
  'musique_montagne': ('musique', g(f'{MM}/music/mountain_theme.wav')),
  'musique_foret': ('musique', g(f'{MM}/music/forest_theme.wav')),
@@ -36,7 +35,6 @@ T = {
  'grenouilles': ('ambiance', g(f'{REC}/grenouilles.flac')),     # une vraie grenouille, la nuit (libres.py)
  'foret': ('ambiance', g(f'{M2}/ambient/forest_loop.wav')),
  'montagne': ('ambiance', g(f'{M2}/ambient/mountain_wind_loop.wav')),
- 'hameau': ('ambiance', g(f'{M2}/ambient/village_loop.wav')),
  'abeilles': ('ambiance', g(f'{M2}/ambient/bees_loop.wav')),
  'moulin': ('ambiance', g(f'{M1}/environment/mill_loop.wav')),
  'feu': ('ambiance', g(f'{M2}/environment/fire_loop.wav')),
@@ -64,13 +62,6 @@ T = {
  'lait': ('animaux', g(f'{M2}/sfx/animals/milk_*.wav')),
  'tonte': ('animaux', g(f'{M2}/sfx/animals/shear_*.wav')),
  'grain': ('animaux', g(f'{M2}/sfx/animals/feed_*.wav')),
- 'aigle': ('faune', g(f'{M2}/sfx/wildlife/eagle_*.wav')),
- 'cygne': ('faune', g(f'{M2}/sfx/wildlife/swan_*.wav')),
- 'ecureuil': ('faune', g(f'{M2}/sfx/wildlife/squirrel_*.wav')),
- 'marmotte': ('faune', g(f'{M2}/sfx/wildlife/marmot_*.wav')),
- 'dauphin': ('faune', g(f'{M2}/sfx/wildlife/dolphin_*.wav')),
- 'lievre': ('faune', g(f'{M2}/sfx/wildlife/hare_*.wav')),
- 'bouquetin': ('faune', g(f'{M2}/sfx/wildlife/ibex_*.wav')),
  # gestes
  'hache': ('outils', g(f'{M1}/sfx/tools/axe_wood_*.wav')),
  'arbre_tombe': ('outils', g(f'{M1}/sfx/tools/tree_fall_*.wav')),

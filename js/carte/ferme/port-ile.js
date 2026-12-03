@@ -10,7 +10,7 @@
  *   - son toit, au-dessus de tout : il s'efface quand le personnage est sous la halle, à moitié quand il passe
  *     derrière (comme celui d'une maison, toits.js) ;
  *   - un appui sur le comptoir (ou la case du dessus, où monte son dessin) : le personnage va devant lui, la fenêtre
- *     du port s'ouvre (hameaux.js comptoirTouche) ; les poteaux et le comptoir ferment la marche (blockCells).
+ *     du port s'ouvre (comptoirTouche) ; les poteaux et le comptoir ferment la marche (blockCells).
  *
  * Méthodes de la scène de la ferme (js/farm-stage.js), posées sur son prototype.
  */
@@ -24,6 +24,14 @@
   const TOIT = { haut: 44 - 5 };
 
   F.partie({
+    // Un appui sur le comptoir `h` ({ comptoir : ses cases }) : le personnage va devant lui, la fenêtre du port s'ouvre
+    // (le pont : ctx.bridge.portComptoir, js/ui/port.js).
+    comptoirTouche(h) {
+      const W = this.grid.cols, B = this.ctx.bridge, c = h.comptoir[h.comptoir.length >> 1] + W;
+      if (this.fermier && this.fermier.goTo) this.fermier.goTo((c % W) * T + T / 2, Math.floor(c / W) * T + T / 2);
+      if (B && B.portComptoir) B.portComptoir();
+    },
+
     // Les images de la planche : la texture (ses cadres ajoutés une fois) et la table.
     portIleTexture() {
       if (this.portIleTex !== undefined) return this.portIleTex;

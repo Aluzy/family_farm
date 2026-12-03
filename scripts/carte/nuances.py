@@ -1,4 +1,4 @@
-# Les nuances partagées par les dessins vus de haut à 45° (scripts/carte/hameaux.py, blocs.py) :
+# Les nuances partagées par les dessins vus de haut à 45° (scripts/carte/blocs.py, port_ile.py) :
 # des rampes de tons interpolés entre quelques couleurs clés, et un bruit fixe (tiré de clés
 # fixes : relancer un script redonne la même image).
 

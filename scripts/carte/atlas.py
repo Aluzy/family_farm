@@ -45,7 +45,6 @@ FERME = [
 
 def meubles():
     noms = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ASSETS, 'meuble_*.png')))
-    noms += sorted(os.path.basename(f) for f in glob.glob(os.path.join(ASSETS, 'faune_*.png')))
     return noms + ['bacs.png']
 
 

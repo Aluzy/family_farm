@@ -8,11 +8,10 @@
  * qui revient vers 0. Un événement lui donne une impulsion (COUPS) ; une pose tenue (ramassé avant
  * de sauter, étiré en l'air) s'ajoute à `s` tant qu'elle dure (TENU). L'image prend
  * scaleY = 1 + s et scaleX = 1 / scaleY : le volume reste à peu près le même, c'est ce qui rend
- * l'effet crédible. L'origine de l'image doit être à ses pieds (setOrigin(x, 1), ou l'ancre de
- * faune.json) : elle s'écrase vers le sol au lieu de rapetisser vers son milieu.
+ * l'effet crédible. L'origine de l'image doit être à ses pieds (setOrigin(x, 1)) : elle s'écrase vers le sol au lieu de rapetisser vers son milieu.
  *
  * Seulement les bêtes (js/ambient-life.js : chats, chiens, vaches, moutons, poules, oiseaux,
- * écureuils ; js/carte/ferme/faune-monde.js : la faune du grand monde, sauf l'aigle) ; ni les
+ * écureuils) ; ni les
  * personnages, ni le cheval (le personnage est assis dessus).
  *
  *   const r = CarteKit.ressort()
@@ -20,8 +19,7 @@
  *   r.maj(dt, tenu).applique(image, échelle)  // à chaque image, après le reste ; tenu : 0 sans pose
  *   r.calme(image, échelle)                   // tout de suite au repos (animations réduites)
  *
- * Avec « réduire les animations », rien ne bouge : la vie d'ambiance s'arrête tout entière et la
- * faune reste immobile (r.calme).
+ * Avec « réduire les animations », rien ne bouge : la vie d'ambiance s'arrête tout entière (r.calme).
  *
  * Script classique, chargé après le kit (js/carte/kit.js). Voir docs/vie-ambiance.md.
  */

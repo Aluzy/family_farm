@@ -161,7 +161,7 @@
             this.vegetationCases(r, info.cases);
             return;
           }
-          if (r && r.tex) { this.paintRegion(r, null, this.regionParts(r).monde); this.eauMondeRegion(r); this.eauMondeCle = null; if (r.vegBlocs) this.dropVegetation(r); this.vegetationRegion(r); this.fauneRegion(r); }
+          if (r && r.tex) { this.paintRegion(r, null, this.regionParts(r).monde); this.eauMondeRegion(r); this.eauMondeCle = null; if (r.vegBlocs) this.dropVegetation(r); this.vegetationRegion(r); }
           // (le flanc des falaises lit les cases voisines : ceux des régions d'à côté, refaits)
           if (r) {
             for (const v of this.regions.values()) {
@@ -252,13 +252,11 @@
       this.showRegionObjs(r);              // ses arbres, ses barrières, ses rochers (decor.js)
       this.eauMondeRegion(r);              // ses blocs d'eau (eau-monde.js)
       this.vegetationRegion(r);            // ses arbres, ses buissons (vegetation.js)
-      this.fauneRegion(r);                 // ses bêtes (faune-monde.js)
       this.falaisesRegion(r);              // le flanc de ses falaises (falaises.js)
     },
 
     dropRegion(r) {
       this.dropFalaises(r);
-      this.dropFaune(r);
       this.dropEauMonde(r);
       this.dropVegetation(r);
       this.dropRegionObjs(r);
