@@ -744,15 +744,10 @@ const CULTURE_MONTE = 0;
   // px au-dessus de son bas ; sous tout ce qui est debout (`depth`). Le canevas couvre la vue et
   // `marge` px autour (la ferme générée est grande) ; une ombre porte jusqu'à `portee` px de son
   // pied.
-  // (mursHameaux : les images des hameaux qui sont des murs, des fenêtres ou des portes : leur ombre
-  // est celle d'un volume de leur case, comme les murs de la ferme, et non celle de leur dessin : soleil.js
-  // sunPrisms, hameaux.js hameauxMurs)
-  const SOLEIL = { pas: 0.1, base: 2, depth: 0.06, marge: 96, portee: 200, mursHameaux: /^(mur_|fenetre_|porte)/ };
+  const SOLEIL = { pas: 0.1, base: 2, depth: 0.06, marge: 96, portee: 200 };
 
   // Les touffes d'herbe au pied de ce qui est posé sur l'herbe (js/carte/ferme/herbes.js) : le
-  // bas des murs (ceux de la ferme, et ceux des maisons des hameaux : `mursHameaux`), le pied des
-  // poteaux de barrière, le bas et les côtés des sols posés dehors (ceux de la ferme, et les dalles
-  // des hameaux : `dallesHameaux`). Une touffe tous les `pas` px (au hasard entre les deux), en
+  // bas des murs, le pied des poteaux de barrière, le bas et les côtés des sols posés dehors. Une touffe tous les `pas` px (au hasard entre les deux), en
   // éventail (`touffe` : décalage, hauteur, penchant de la pointe de chaque brin ; `petite` sous un
   // poteau) ; sur les côtés d'un sol, des brins penchés vers lui, une rangée sur `cotes`. Leurs
   // couleurs : celles de l'herbe juste dessous (sa teinte sombre `teintes[0]`, moyenne, claire :
@@ -761,10 +756,6 @@ const CULTURE_MONTE = 0;
   // image ; sur un sol, à `plat` (au-dessus des sols, sous la terre des parcelles et les ombres).
   const HERBES = {
     pas: [6, 10], cotes: 0.15, fenetre: 4, herbeMin: 0.4, teintes: [0.1, 0.45, 0.75], dessus: 0.02, plat: 0.052,
-    // les dalles des hameaux (assets/hameaux.json) : leurs planchers, dalles, tomettes, pavés
-    dallesHameaux: /^(sol_|paves$)/,
-    // les murs des maisons des hameaux (assets/hameaux.json) : leurs murs et leurs fenêtres
-    mursHameaux: /^(mur_|fenetre_)/,
     touffe: [[-2, 2, -1], [-1, 4, -1], [0, 5, 0], [1, 4, 1], [2, 2, 1]],
     petite: [[-1, 3, -1], [0, 4, 0], [1, 3, 1]],
     // au pied du puits et du silo (herbes.js piedHerbe) : jusqu'à combien de px au-dessus du plus bas le contour

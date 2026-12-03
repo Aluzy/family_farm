@@ -1,14 +1,6 @@
-# Le port de l'île (le chantier « l'île à bâtir », docs/ile.md, fiche I1a) : ses dessins, rangés à la suite de ceux
-# des hameaux dans leur planche (scripts/carte/hameaux.py les y met : assets/hameaux.png, hameaux.json ; les sortes
-# et leurs variantes sont celles de data/village.json, PORT.SORTES).
-#
-#   python3 scripts/carte/port.py               pose les dessins du port dans la planche des hameaux telle qu'elle
-#                                               est (assets/hameaux.png, hameaux.json), sous ses images, sans
-#                                               redessiner celles des hameaux (elles ne bougent pas d'un pixel) ;
-#                                               relancé, il remplace ceux qu'il y avait mis ; compte leurs couleurs
-#   python3 scripts/carte/port.py --apercu      écrit aussi apercu_port.png (les dessins agrandis, sur l'eau et sur
-#                                               l'herbe)
-#   python3 scripts/carte/hameaux.py            refait toute la planche des hameaux, le port compris
+# Les matières et les pièces du port d'avant (le chantier « l'île à bâtir », fiche I1a), reprises par celui de l'île
+# (scripts/carte/port_ile.py les importe : le bois de mer, le chêne, le fer, la toile, le poteau de la halle, le
+# comptoir). Les hameaux, dont la planche les recevait, sont retirés (le ménage, lot 1c) : ce fichier n'écrit rien.
 #
 # Tout est vu de haut à 45° (CLAUDE.md : le dessus et la face avant de chaque chose, la lumière en haut à gauche,
 # un contour sombre d'un pixel, des rampes fines de tons qui glissent du froid dans l'ombre au chaud dans la
@@ -29,7 +21,6 @@
 #     (son drapeau qui flotte, sa drisse), le panneau du port (une ancre peinte) ;
 #   - les lanternes sont les réverbères de la ferme (assets/murs_hauts.png : éteint, puis ses deux images
 #     allumées), repris tels quels ;
-#   - le bac, sa passerelle et les caisses qu'il emporte (fiche I1c) : scripts/carte/port_bac.py.
 # Les objets ont une ombre douce au sol (CLAUDE.md, règle 7 : ceux des hameaux) ; le quai et la cale, posés sur
 # l'eau, n'en ont pas (l'ombre du quai sur l'eau est peinte sous lui).
 #
@@ -721,105 +712,3 @@ def panneau_port():
         t.put(x, y, ton(BLEU, 0.62 - 0.3 * (x - 8) / 9 - 0.04 * (y - 8)))
     im = ombre_portee(t.fini(), 13, 30, 11, 1.8, 65)
     return im, (13, 31)
-
-
-# ---------- la planche ----------
-
-def images(hauts=None, ch=None):
-    """Les images du port, par sorte (dans l'ordre de PORT.SORTES) : {sorte: [(image, pied)…]}. `hauts` : la
-    planche des murs hauts (assets/murs_hauts.png) d'où viennent les lanternes, `ch` ses colonnes."""
-    import port_bac as B
-    if hauts is None:
-        hauts = Image.open(os.path.join(ASSETS, 'murs_hauts.png')).convert('RGBA')
-        ch = hauts.width // 16
-    reverbere = 1337                                          # BLOCS_CARTE.hauts.candelabre (éteint), puis allumé
-    haut = lambda n: hauts.crop(((n % ch) * 16, (n // ch) * 40, (n % ch + 1) * 16, (n // ch + 1) * 40))  # noqa: E731
-    return {
-        'quai': [quai(v) for v in range(12)],
-        'cale_port': [cale(0), cale(1)],
-        'poteau_halle': [poteau_halle()],
-        'comptoir': [comptoir()],
-        'balance': [balance()],
-        'caisses': [caisses(0), caisses(1)],
-        'tonneaux': [tonneaux(0), tonneaux(1)],
-        'mat_fanion': [mat_fanion()],
-        'panneau_port': [panneau_port()],
-        'lanterne_port': [(haut(reverbere + k), None) for k in range(3)],
-        # le bac, sa passerelle, ses caisses (fiche I1c : scripts/carte/port_bac.py)
-        'bac_port': [B.bac(0), B.bac(1)],
-        'passerelle_port': [B.passerelle(0), B.passerelle(1)],
-        'caisses_bac': [B.caisses_bac(v) for v in range(3)],
-    }
-
-
-def couleurs(im):
-    """Le nombre de couleurs opaques distinctes d'une image."""
-    b = im.convert('RGBA').tobytes()
-    return len({b[k:k + 3] for k in range(0, len(b), 4) if b[k + 3] == 255})
-
-
-def poser(im):
-    """Pose les images du port (images()) dans la planche des hameaux telle qu'elle est : sous les images des
-    autres sortes (celles d'une pose précédente du port ôtées), rangées de gauche à droite comme hameaux.py ; la
-    table reçoit leurs entrées à la suite, dans l'ordre de PORT.SORTES."""
-    import json
-    sortes = json.load(open(os.path.join(ROOT, 'data', 'village.json'), encoding='utf-8'))['PORT']['SORTES']
-    noms = {s['nom'] for s in sortes}
-    chemin_png, chemin_json = os.path.join(ASSETS, 'hameaux.png'), os.path.join(ASSETS, 'hameaux.json')
-    planche = Image.open(chemin_png).convert('RGBA')
-    table = {k: v for k, v in json.load(open(chemin_json, encoding='utf-8')).items() if k not in noms}
-    y0 = max(y + h for v in table.values() for x, y, w, h, px, py in v) + 1
-    largeur = planche.width
-    places, x, y, hl = [], 0, y0, 0
-    for s in sortes:
-        liste = im[s['nom']]
-        if len(liste) != s['variantes']:
-            raise SystemExit(f"{s['nom']} : {len(liste)} images pour {s['variantes']} variantes (data/village.json)")
-        table[s['nom']] = []
-        for i, pied in liste:
-            w, h = i.size
-            if x + w > largeur:
-                x, y, hl = 0, y + hl + 1, 0
-            px, py = pied if pied else (w // 2, h)
-            table[s['nom']].append([x, y, w, h, px, py])
-            places.append((i, x, y))
-            x += w + 1
-            hl = max(hl, h)
-    neuve = Image.new('RGBA', (largeur, y + hl), (0, 0, 0, 0))
-    neuve.alpha_composite(planche.crop((0, 0, largeur, min(planche.height, y0))), (0, 0))
-    for i, x0, yy in places:
-        neuve.alpha_composite(i, (x0, yy))
-    neuve.save(chemin_png)
-    with open(chemin_json, 'w', encoding='utf-8') as f:
-        f.write('{\n' + ',\n'.join(f'  "{k}": {json.dumps(v)}' for k, v in table.items()) + '\n}\n')
-    print(f'assets/hameaux.png : {neuve.width} × {neuve.height}, le port posé sous les hameaux (à partir de la rangée {y0})')
-
-
-def main():
-    im = images()
-    poser(im)
-    print('Les couleurs opaques de chaque dessin du port :')
-    for nom, liste in im.items():
-        if nom == 'lanterne_port':
-            continue
-        print(f'  {nom} : ' + ', '.join(f'{couleurs(i)}' for i, _ in liste))
-    if '--apercu' in sys.argv:
-        tout = [(i, nom) for nom, liste in im.items() for i, _ in liste]
-        W = sum(i.width + 4 for i, _ in tout) + 4
-        H = max(i.height for i, _ in tout) + 8
-        fond = Image.new('RGBA', (W, H * 2), (0, 0, 0, 255))
-        for y in range(H):
-            for x in range(W):
-                fond.putpixel((x, y), (58, 112, 150, 255))
-                fond.putpixel((x, y + H), (106, 150, 72, 255))
-        x = 4
-        for i, _ in tout:
-            fond.alpha_composite(i, (x, H - 4 - i.height))
-            fond.alpha_composite(i, (x, 2 * H - 4 - i.height))
-            x += i.width + 4
-        fond.resize((W * 4, H * 8), Image.NEAREST).save(os.path.join(ROOT, 'apercu_port.png'))
-        print('apercu_port.png écrit')
-
-
-if __name__ == '__main__':
-    main()

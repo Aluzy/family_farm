@@ -28,8 +28,8 @@ test('atlas : à jour avec leurs images (sinon : python3 scripts/carte/atlas.py)
   assertEqual(Object.keys(A.sources).sort(), Object.keys(A.cases).sort());
 });
 
-test('atlas : chaque meuble, chaque bête du grand monde et les bacs y sont ; au plus 2 048 px de côté', () => {
-  const attendus = readdirSync(ASSETS).filter((f) => /^(meuble_|faune_).*\.png$/.test(f)).concat('bacs.png');
+test('atlas : chaque meuble et les bacs y sont ; au plus 2 048 px de côté', () => {
+  const attendus = readdirSync(ASSETS).filter((f) => /^meuble_.*\.png$/.test(f)).concat('bacs.png');
   assertEqual(attendus.filter((f) => !A.cases[f]), []);
   for (const [cle, a] of Object.entries(A.atlas)) {
     assertEqual(taillePng(a.fichier), [a.w, a.h], cle);

@@ -101,12 +101,12 @@ test('le livre de l\'île : sans le récit ni les hameaux ; les entrées neuves 
   const ile = categoriesDe(partieIle());
   assert(ile === ENCYCLOPEDIE_ILE.categories, 'l\'île lit son livre');
   const ids = new Set(ile.flatMap((c) => c.entrees.map((e) => e.id)));
-  for (const c of ['ile', 'hameaux', 'secrets', 'commerce']) assert(!ile.some((x) => x.id === c), `la catégorie ${c} sort`);
+  for (const c of ['ile', 'hameaux', 'secrets', 'commerce', 'faune']) assert(!ile.some((x) => x.id === c), `la catégorie ${c} sort`);
   for (const id of ['maurice', 'odile', 'le_gue', 'comptoir', 'courrier', 'carnet', 'veillee_lune', 'hameaux', 'habitants']) assert(!ids.has(id), `${id} sort`);
   for (const id of ['port', 'bac', 'commandes_bac', 'import', 'niveaux_port', 'chemin_port', 'portage', 'village', 'maison_libre', 'villageois', 'taches', 'tableau_villageois', 'part', 'etal', 'amitie_villageois', 'liens_villageois', 'traits', 'commerces', 'vocations', 'fetes_village', 'projets_village', 'chronique', 'noms']) {
     assert(ids.has(id), `l'entrée neuve ${id}`);
   }
-  for (const id of ['tente', 'lanterne_tempete', 'b_foret', 'faune_renard', 'pain']) assert(ids.has(id), `${id} reste`);
+  for (const id of ['tente', 'lanterne_tempete', 'b_foret', 'pain']) assert(ids.has(id), `${id} reste`);
   const L = [];
   for (const c of ile) for (const e of c.entrees) {
     L.push(...fautes([c.nom, e.terme, e.description], `${c.id}/${e.id}`));

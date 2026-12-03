@@ -2,7 +2,7 @@
  *
  * Les bêtes du grand monde, les bêtes de la ferme, les compagnons, la famille, les habitants avaient
  * chacun leur machine à états, leurs fonctions d'avance et leur hasard. Ce socle leur donne la même
- * charpente (la faune du grand monde l'utilise : js/carte/ferme/faune-monde.js ; les autres pourront y
+ * charpente (la faune du grand monde, retirée au lot 1c du ménage, l'utilisait ; les autres pourront y
  * passer une à une, fiche 32) :
  *
  *   - CarteKit.machine(etats, transitions, { cadence, avant }) : une machine à états déclarée.

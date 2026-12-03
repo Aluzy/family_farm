@@ -1,8 +1,8 @@
 /* carte/ferme/portes.js — la scène de la ferme : les portes qui s'ouvrent quand on passe.
  *
  * Une porte percée dans un mur horizontal (à la ferme : la porte de planches, ses modèles, dans chaque
- * matière de mur, au rez-de-chaussée et à l'étage ; dans les hameaux : leurs portes) s'ouvre quand
- * quelqu'un arrive sur sa case ou juste devant (le personnage, sa famille, les habitants, les invités,
+ * matière de mur, au rez-de-chaussée et à l'étage) s'ouvre quand
+ * quelqu'un arrive sur sa case ou juste devant (le personnage, sa famille, les villageois, les invités,
  * le cheval monté : ceux que suivent les traces de pas, traces.js), en deux temps (entrouverte, ouverte :
  * CRAN s chacun), et se referme derrière lui (après ATTENTE s sans personne). Son battant tourne vers
  * l'intérieur : on le voit de chant contre le montant de gauche, de plus en plus étroit et sombre ;
@@ -39,7 +39,7 @@
 
   F.partie({
 
-    // Les images de porte de la ferme (murs_hauts) et des hameaux (leur planche) : { cle → true }.
+    // Les images de porte de la ferme (murs_hauts) : { cle → true }.
     imagesDePortes() {
       if (this.portesImages) return this.portesImages;
       const H = BLOCS_CARTE.hauts, out = new Set();
@@ -48,10 +48,7 @@
         for (const f of Object.values(H.portes || {})) out.add(H.key + ':' + f);
         for (const f of Object.values(H.modelesPortes || {})) for (let k = 0; k < (H.matieresPortes || []).length; k++) out.add(H.key + ':' + (f + k));
       }
-      const pl = this.veg && this.veg.planches ? this.veg.planches.find((p) => p.cle === 'hameaux') : null;
-      if (pl) pl.sortes.forEach((s, j) => { if (/^porte_/.test(s.nom) && s.nom !== 'porte_cote') for (const n of pl.images[j]) out.add('hameaux:' + n); });
-      // (les hameaux pas encore là : la liste sera refaite)
-      if (pl || !this.ctx.monde) this.portesImages = out;
+      this.portesImages = out;
       return out;
     },
 

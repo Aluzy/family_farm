@@ -26,7 +26,6 @@
     musique_matin: ["musique/musique_matin"],
     musique_soir: ["musique/musique_soir"],
     musique_nuit: ["musique/musique_nuit"],
-    musique_hameau: ["musique/musique_hameau"],
     musique_cote: ["musique/musique_cote"],
     musique_montagne: ["musique/musique_montagne"],
     musique_foret: ["musique/musique_foret"],
@@ -40,7 +39,6 @@
     grenouilles: ["ambiance/grenouilles"],
     foret: ["ambiance/foret"],
     montagne: ["ambiance/montagne"],
-    hameau: ["ambiance/hameau"],
     abeilles: ["ambiance/abeilles"],
     moulin: ["ambiance/moulin"],
     feu: ["ambiance/feu"],
@@ -66,13 +64,6 @@
     lait: ["animaux/lait"],
     tonte: ["animaux/tonte"],
     grain: ["animaux/grain"],
-    aigle: ["faune/aigle"],
-    cygne: ["faune/cygne_1", "faune/cygne_2"],
-    ecureuil: ["faune/ecureuil_1", "faune/ecureuil_2"],
-    marmotte: ["faune/marmotte"],
-    dauphin: ["faune/dauphin"],
-    lievre: ["faune/lievre"],
-    bouquetin: ["faune/bouquetin"],
     hache: ["outils/hache_1", "outils/hache_2", "outils/hache_3"],
     arbre_tombe: ["outils/arbre_tombe"],
     pioche: ["outils/pioche_1", "outils/pioche_2", "outils/pioche_3"],
@@ -133,11 +124,11 @@
 
   // le bus et le volume de base de chaque son (sinon : DEFAUT selon son dossier)
   const DOSSIER = { musique: ['musique', 0.8], ambiance: ['nature', 0.6], nature: ['nature', 0.45], animaux: ['monde', 0.6],
-    faune: ['monde', 0.55], outils: ['effets', 0.75], ramasser: ['effets', 0.55], peche: ['effets', 0.65], chantier: ['effets', 0.6],
+    outils: ['effets', 0.75], ramasser: ['effets', 0.55], peche: ['effets', 0.65], chantier: ['effets', 0.6],
     machines: ['monde', 0.55], monde: ['effets', 0.6], pas: ['effets', 0.4], interface: ['interface', 0.5] };
   const PROPRE = {
     moulin: ['monde', 0.5], feu: ['monde', 0.45], asperseur: ['monde', 0.35], pompe: ['monde', 0.35], robot: ['monde', 0.4],
-    abeilles: ['monde', 0.4], hameau: ['monde', 0.5], moulinet: ['effets', 0.45],
+    abeilles: ['monde', 0.4], moulinet: ['effets', 0.45],
     arbre_tombe: ['effets', 0.85], dodo: ['interface', 0.45], echelle: ['effets', 0.6], ouvre: ['interface', 0.35],
     ferme: ['interface', 0.3], onglet: ['interface', 0.35], info: ['interface', 0.3], niveau: ['interface', 0.6],
     chapitre: ['interface', 0.6], techno: ['interface', 0.55], cloche: ['interface', 0.45], coq: ['monde', 0.55],
@@ -353,7 +344,7 @@
     // (un nouveau lieu, un nouveau moment : sa musique vient tout de suite, même au milieu d'un silence)
     if (voulue !== MUS.voulue) { MUS.voulue = voulue; MUS.reposJusqua = 0; }
     let cle = R.mode === 'coupee' ? null : voulue;
-    // (la fête du hameau ne fait pas de pause)
+    // (la fête ne fait pas de pause)
     if (cle && R.mode === 'intermittente' && cle !== 'musique_fete') {
       if (now < MUS.reposJusqua) cle = null;
       else if (MUS.cle && now - MUS.depuis > MUS.duree) { MUS.reposJusqua = now + hasard(70, 160); cle = null; }
@@ -364,18 +355,14 @@
     if (cle) { MUS.depuis = now; MUS.duree = hasard(110, 190); boucle('musique:' + cle, cle, 1, 5); }
   }
 
-  // G-2 : la musique du lieu et du moment. La fête du hameau où il est (le modèle : fetes) ; la nuit, le soir ;
-  // le jour, celle de son lieu : un hameau, la montagne, la côte, la forêt, sinon celle du matin (la ferme, la
+  // G-2 : la musique du lieu et du moment. La nuit, le soir ; le jour, celle de son lieu : la montagne, la côte,
+  // la forêt, sinon celle du matin (la ferme, la
   // prairie, la lande, le marais). Un lieu tenu LIEU_S secondes seulement (pas de va-et-vient à une lisière).
   const LIEU_S = 4;
   const LIEU = { cle: null, voulu: null, depuis: 0 };
-  function musiqueDuLieu(h, b, FS, m) {
-    const hid = FS && FS.hameauIci ? FS.hameauIci : null;
-    const fete = hid && m && Array.isArray(m.fetes) && m.fetes.some((f) => f.hameau === hid && h >= f.debut && h < f.fin);
-    const c = fete ? 'musique_fete'
-      : h < 5.5 || h >= 21 ? 'musique_nuit'
+  function musiqueDuLieu(h, b) {
+    const c = h < 5.5 || h >= 21 ? 'musique_nuit'
         : h >= 17 ? 'musique_soir'
-          : hid ? 'musique_hameau'
             : b === 'montagne' || b === 'sommet' || b === 'falaise' ? 'musique_montagne'
               : b === 'mer' || b === 'plage' ? 'musique_cote'
                 : b === 'foret' ? 'musique_foret' : 'musique_matin';
@@ -507,7 +494,7 @@
   // pas de fond d'eau : ni la mer, ni les lacs, ni les rivières, ni les mares n'ont de boucle (le
   // bruit montait dès qu'on approchait d'une rive) ; restent les pas dans l'eau et les grenouilles
   const NATURE = ['oiseaux_matin', 'oiseaux_jour', 'grillons_soir', 'grillons_nuit', 'vent', 'pluie', 'grenouilles', 'foret', 'montagne'];
-  const SOURCES = ['moulin', 'meule', 'feu', 'pompe', 'asperseur', 'robot', 'abeilles', 'hameau'];
+  const SOURCES = ['moulin', 'meule', 'feu', 'pompe', 'asperseur', 'robot', 'abeilles'];
   // les bêtes de la ferme : le cri de chaque sorte, et ce qu'on entend en plus de temps en temps
   // (les poussins, la clochette d'une vache, le cheval qui s'ébroue). Pas de fond d'ambiance
   // autour des bâtiments : seulement les cris.
@@ -519,9 +506,6 @@
   };
   const SALUT_CASES = 7, ENCLOS_PORTEE = 14;
   const GRENOUILLES = 10;   // (cases : les grenouilles d'une mare s'entendent à moins de 10 cases, la nuit)
-  const CRI = { aigle: ['aigle', 1], mouette: ['aigle', 1.45], cygne: ['cygne', 1], canard: ['cygne', 1.35], ecureuil: ['ecureuil', 1],
-    marmotte: ['marmotte', 1], dauphin: ['dauphin', 1], bouquetin: ['bouquetin', 1], lievre: ['lievre', 1], lapin: ['lievre', 1.15],
-    chevreuil: ['lievre', 0.8], perdrix: ['oiseau', 0.8] };
   // le chat et le chien de la famille : l'attente entre deux cris (s), la portée (cases), et la chance
   // d'un second cri juste après
   const COMPAGNON = { chien: { attente: [30, 80], portee: 24, encore: 0.4 }, chat: { attente: [40, 100], portee: 22, encore: 0.15 } };
@@ -565,7 +549,7 @@
     }
     const foret = b === 'foret' ? 1 : bois.length / 8;
 
-    // sous un toit (une pièce close, un hameau) : le dehors s'étouffe ; endormi : un peu aussi
+    // sous un toit (une pièce close) : le dehors s'étouffe ; endormi : un peu aussi
     let dedans = false;
     if (FS && p && FS.toits && FS.tileAtPoint) {
       const t = FS.tileAtPoint(p.x, p.y - 1);
@@ -614,12 +598,6 @@
       }
       if (pe && pe.d < GRENOUILLES && nuit) boucle('n:grenouilles', 'grenouilles', (1 - pe.d / GRENOUILLES) * etouffe, 3);
 
-      // les hameaux : leurs bruits de travail, le jour
-      const toitsH = [];
-      if (FS.hameauxVus) for (const hm of FS.hameauxVus.values()) for (const tt of (hm.toits || [])) if (tt.cheminee) toitsH.push(tt.cheminee);
-      const ph = toitsH.length ? proche(toitsH, p) : null;
-      source('s:hameau', 'hameau', ph && ph.o, p, 30, h >= 7 && h < 19 ? 1 : 0.15);
-
       // les bêtes de la ferme : de près, elles crient plus souvent ; en arrivant à moins de SALUT_CASES
       // cases, une ou deux saluent (une fois par minute au plus). La nuit, elles sont rentrées : rien.
       const parSorte = {};
@@ -661,13 +639,6 @@
         joue(sorte, { x: cp.x, y: cp.y, portee: C.portee, ecart: 5 });
         if (Math.random() < C.encore) joue(sorte, { x: cp.x, y: cp.y, portee: C.portee, delai: hasard(0.8, 1.4), ecart: 0 });
       }
-      // la faune du grand monde, près de la vue
-      if (FS.fauneEtat && FS.fauneEtat.betes) for (const bt of FS.fauneEtat.betes) {
-        if (!bt.img || !bt.e) continue;
-        const c = CRI[bt.e.cle];
-        if (!c || !bientot('faune:' + bt.e.cle, 14, 35)) continue;
-        if (Math.hypot(bt.x - p.x, bt.y - p.y) / T < 18) joue(c[0], { x: bt.x, y: bt.y, vitesse: c[1], portee: 22, ecart: 4 });
-      }
     }
 
     // les petits oiseaux du jour ; la nuit, la hulotte (« hou… hou-hou-houuu »), de loin en loin :
@@ -688,7 +659,7 @@
     }
 
     // la musique : celle du lieu et du moment (G-2, musiqueDuLieu) ; rien pendant le sommeil
-    musique(dort ? null : musiqueDuLieu(h, b, FS, m));
+    musique(dort ? null : musiqueDuLieu(h, b));
   }
 
   /* ---------- aides pour les scènes ---------- */
@@ -729,12 +700,6 @@
     else joue('pris_herbe', o);
   }
 
-  // le cri d'une bête du grand monde (touchée, ou qui fuit)
-  function cri(cle, x, y, gain = 1) {
-    const c = CRI[cle];
-    if (c) joue(c[0], { x, y, vitesse: c[1], gain, portee: 22, ecart: 1.5 });
-  }
-
   // 6 h : la ritournelle du jour, et le coq s'il y a des poules sur la ferme
   function matin() {
     joue('nouveau_jour');
@@ -752,7 +717,7 @@
       }
       return { n, octets, nLongs, longs };
     },
-    joue, pas, prise, cri, matin, boucle, debloque, babil, voixDe,
+    joue, pas, prise, matin, boucle, debloque, babil, voixDe,
     reglages: () => Object.assign({}, R), regle,
     pret: () => !!(ctx && ctx.state === 'running'),
     // ce qui tourne en ce moment (les boucles audibles et leur niveau), pour les tests et le débogage

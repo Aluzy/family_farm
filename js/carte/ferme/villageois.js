@@ -21,7 +21,7 @@
  * les cases libres (fermier.path : les murs fermés, les portes ouvertes à son passage, portes.js), de préférence par
  * les chemins posés (HORAIRE.CHEMIN : le prix d'un pas hors d'eux), contourne le personnage, la famille, les autres
  * villageois et les bêtes de la ferme (la grille de l'image, CarteKit.perception, et le pas des habitants :
- * habitants.js habAvancer). Les recherches de chemin attendent leur tour (TRAJETS par image). Un trajet impossible :
+ * personnages.js habAvancer). Les recherches de chemin attendent leur tour (TRAJETS par image). Un trajet impossible :
  * hors de la vue, il y est d'un coup ; dans la vue, il renonce et flâne où il est jusqu'au segment suivant.
  *
  * Loin de la vue (LOIN px au-delà), aucun trajet ni image : il est posé où son horaire le veut (le principe de la

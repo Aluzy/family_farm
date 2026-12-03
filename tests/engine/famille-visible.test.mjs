@@ -2,7 +2,7 @@
    Tests : la famille reste visible et ne traverse pas les murs (fiche 16) ; sa soirée dehors,
    ses repas quand elle a faim, son coucher et son lever (fiche 16b).
    Les scripts de la carte (js/carte/kit.js, chemins.js, …, js/fermier.js, js/famille-ferme.js,
-   js/carte/ferme/chantier.js, habitants.js) sont chargés dans une fenêtre d'essai, sans Phaser :
+   js/carte/ferme/chantier.js, personnages.js) sont chargés dans une fenêtre d'essai, sans Phaser :
    la scène est une maquette (ses images ne dessinent rien, elles gardent seulement leur état).
    - les chemins du personnage (fermier.path, que la famille et les habitants prennent aussi)
      passent par les portes et ne touchent jamais une case fermée, même d'un coin ; un but enfermé
@@ -27,7 +27,7 @@ import { assert, assertEqual, test } from './aide.mjs';
 const SCRIPTS = [
   'js/carte/kit.js', 'js/carte/chemins.js', 'js/carte/nature.js', 'js/carte/gestes.js', 'js/carte/lumiere.js', 'js/carte/eau.js', 'js/carte/ressort.js',
   'js/carte/cheval.js', 'js/carte/toit.js', 'js/fermier.js', 'js/famille-ferme.js',
-  'js/carte/ferme/config.js', 'js/carte/ferme/chantier.js', 'js/carte/ferme/habitants.js',
+  'js/carte/ferme/config.js', 'js/carte/ferme/chantier.js', 'js/carte/ferme/personnages.js',
 ];
 const fenetre = { devicePixelRatio: 1, navigator: {}, matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem() {} } };
 for (const f of SCRIPTS) new Function('window', readFileSync(new URL('../../' + f, import.meta.url), 'utf8'))(fenetre);
@@ -83,7 +83,7 @@ function scene(F) {
     // le foyer : la porte de la pièce où l'on dort (le moteur, js/ui/stage.js foyerPorte) : ici la chambre
     ctx: { lastModel: { foyer: F.CHAMBRE } },
   };
-  // les méthodes de la scène de la ferme (chantier.js, habitants.js)
+  // les méthodes de la scène de la ferme (chantier.js, personnages.js)
   for (const p of FermeCarte.parties) Object.assign(s, p);
   // ce que chantier.js tient : les blocs posés et le toit de la maison (son emprise, murs compris)
   s.blocks = new Map();
@@ -309,25 +309,4 @@ test('une journée de 6 h à 23 h et le matin d\'après : visibles, par la porte
   const sans = FamilleFerme.attach(s, { fermier: s.fermier, frames: [], reduced: () => false, file: () => '', maison: () => s.homeInside(), lit: () => null, boite: () => null });
   sans.sync(model);
   assertEqual(sans.allerManger('adulte-2'), false, 'rien où se servir : il n\'y va pas');
-});
-
-/* ---------- les habitants des hameaux ---------- */
-
-test('un habitant dont le but est enfermé reste où il est (ni saut, ni traversée) ; trop loin pour la recherche, il saute', () => {
-  const F = ferme(), s = scene(F), vue = { x: 0, y: 0, right: COLS * T, bottom: ROWS * T };
-  const a = pieds(30, 26), b = pieds(F.ENFERME % COLS, Math.floor(F.ENFERME / COLS));
-  const m = { x: a.x, y: a.y, chemin: [], demande: { x: b.x, y: b.y, puis: () => { m.arrive = true; }, vite: 1 }, attente: 0 };
-  s.habTrajet(m, vue);
-  assert(!m.saut && !m.chemin.length && !m.arrive, 'il reste où il est');
-  assert(m.attente > 0, 'et attend avant de faire autre chose');
-  // (une recherche trop courte : on ne sait pas, il s'efface et reparaît là-bas, comme avant)
-  const loin = { x: a.x, y: a.y, chemin: [], demande: { x: b.x, y: b.y, puis: null, vite: 1 }, attente: 0 };
-  s.fermier = Object.assign({}, s.fermier, { path: (x0, y0, x1, y1, info) => { if (info) info.impossible = false; return null; } });
-  s.habTrajet(loin, vue);
-  assert(loin.saut, 'il saute');
-  // (déjà sur la case du but : il y va tout droit, sans s'effacer)
-  const ici = { x: a.x, y: a.y, chemin: [], demande: { x: a.x + 3, y: a.y, puis: null, vite: 1 }, attente: 0 };
-  s.fermier = Object.assign({}, s.fermier, { path: () => [] });
-  s.habTrajet(ici, vue);
-  assert(!ici.saut && ici.chemin.length === 1, 'tout droit');
 });

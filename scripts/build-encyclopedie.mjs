@@ -18,8 +18,7 @@
 //
 // Fiche 14 : les pages des bêtes montrent leur dessin d'aujourd'hui, pris dans les planches du jeu
 // (« visuels » : une case de la planche, lue ici dans assets/ ; voir VISUELS plus bas) : les bêtes de
-// la ferme et le cheval (scripts/carte/betes.py, scripts/personnage/cheval.py), la faune du grand monde
-// (scripts/carte/faune.py, assets/faune.json : les cases par leur nom) ; la page de la pêche, les icônes
+// la ferme et le cheval (scripts/carte/betes.py, scripts/personnage/cheval.py) ; la page de la pêche, les icônes
 // de ses poissons (« icones », celles du jeu). Une planche ou une case introuvable est une erreur.
 //
 // Une seule source depuis la bascule (fiche I9h) : le livre de l'île à bâtir (encyclopedie_ile.json, qui se lisait
@@ -80,9 +79,7 @@ function taillePng(fichier) {
 
 // Les dessins des bêtes (fiche 14). Les bêtes de la ferme et le cheval : leur planche, la taille d'une case
 // (celle de js/carte/ferme/config.js, HERD_SHEETS, et de js/carte/cheval.js) et la case montrée (à
-// l'arrêt, de profil). La faune : la planche de l'espèce (assets/faune.json), la première image de son
-// repos (ou de son vol, de son saut), celle de chaque variante (la cane) et, pour le canard, debout sur
-// ses pattes. → { id de l'entrée : [{ image, w, h, x, l, hh }] } (x : le bord gauche de la case, en px ;
+// l'arrêt, de profil). → { id de l'entrée : [{ image, w, h, x, l, hh }] } (x : le bord gauche de la case, en px ;
 // l, hh : la taille de la planche).
 const BETES_FERME = {
   poule: { image: 'poule.png', w: 16, h: 16, cases: [0] },
@@ -100,19 +97,6 @@ function visuels() {
     });
   };
   for (const [id, b] of Object.entries(BETES_FERME)) out[id] = casesDe(b.image, b.w, b.h, b.cases);
-  const meta = JSON.parse(readFileSync(join(assets, 'faune.json'), 'utf8')).especes;
-  for (const [esp, e] of Object.entries(DATA.FAUNE.ESPECES)) {
-    const m = meta[esp];
-    if (!m) throw new Error(`assets/faune.json : pas d'espèce ${esp}`);
-    const premiere = (im) => (im.repos || im.vol || [])[0] || (im.saut || [])[1];
-    const noms = [premiere(e.images), ...(e.variantes || []).map((v) => v.repos && v.repos[0]), e.images.terre_repos && e.images.terre_repos[0]];
-    const cases = [...new Set(noms.filter(Boolean))].map((n) => {
-      const k = m.frames.indexOf(n);
-      if (k < 0) throw new Error(`assets/faune.json : pas de case « ${n} » pour ${esp}`);
-      return k;
-    });
-    out[`faune_${esp}`] = casesDe(m.image, m.frameWidth, m.frameHeight, cases);
-  }
   return out;
 }
 const VISUELS = visuels();

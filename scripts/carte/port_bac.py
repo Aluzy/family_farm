@@ -1,6 +1,6 @@
-# Le bac du port (le chantier « l'île à bâtir », docs/ile.md, fiche I1c) : ses dessins, posés avec ceux du port dans
-# la planche des hameaux (scripts/carte/port.py les y range, dans l'ordre de data/village.json PORT.SORTES : bac_port,
-# passerelle_port, caisses_bac). La scène les montre quand le bac est à quai (js/carte/ferme/bac.js).
+# Le bac du port (le chantier « l'île à bâtir », docs/ile.md, fiche I1c) : ses dessins, gardés pour le port de l'île.
+# Ils allaient dans la planche des hameaux, retirée au lot 1c du ménage avec la scène du bac (js/carte/ferme/bac.js,
+# qui ne le montrait que sur le port d'avant) : aucun script ne les pose plus ; port_ile.py pourra les reprendre.
 #
 #   - le bac (bac_port) : un bateau ponté, vu de haut à 45° (CLAUDE.md) : son pont de planches (chacune sa nuance,
 #     ses aboutements), son plat-bord peint en blanc, sa cabine (le toit goudronné, la face aux planches blanches, une

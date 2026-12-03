@@ -1,11 +1,9 @@
-/* carte/ferme/peche.js — la scène de la ferme : la canne à pêche, l'étang et la mare, les eaux du
- * grand monde.
+/* carte/ferme/peche.js — la scène de la ferme : la canne à pêche, les eaux de l'île.
  *
  * Les eaux de la carte, la rive d'où pêcher, le lancer, le bouchon (CarteKit.PECHE), la touche,
- * le poisson qui saute jusqu'au personnage. Le grand monde (fiche 6b) : toute son eau se pêche
- * (« lac », « riviere », « mer » : le biome de la case touchée, d'après sa région, ctx.monde), avec le
- * même geste ; une rive à moins de CANNE.COINS.RAYON cases d'un coin de pêche du plan (lieux-monde.js,
- * coinPeche) pêche « au coin » (ses chances, ses prises du jour : le moteur, castLine).
+ * le poisson qui saute jusqu'au personnage. Toute l'eau de l'île se pêche (« lac », « riviere », « mer » :
+ * le biome de la case touchée, d'après sa région, ctx.monde), avec le même geste. (Les coins de pêche du
+ * grand monde, qui pêchaient « au coin », sont retirés au lot 1c du ménage.)
  *
  * Méthodes de la scène de la ferme (js/farm-stage.js), posées sur son prototype : `this` est la
  * scène, `this.ctx` ce que la page lui a donné au montage (voir docs/architecture-phaser.md).
@@ -102,8 +100,7 @@
       }
       if (!best) return null;
       const { c, r, dc, dr } = best;
-      // (le grand monde : un coin de pêche du plan tout près de la rive choisie)
-      const coin = w.monde && this.coinPeche ? this.coinPeche(w.eau, c, r) : null;
+      const coin = null;   // (les coins de pêche du grand monde sont retirés, lot 1c du ménage)
       let n = 1;
       while (n < FISHING.reach[1] && isW(c + dc * (n + 1), r + dr * (n + 1))) n++;
       n = Math.max(FISHING.reach[0], Math.min(n, FISHING.reach[0] + Math.floor(Math.random() * (FISHING.reach[1] - FISHING.reach[0] + 1))));

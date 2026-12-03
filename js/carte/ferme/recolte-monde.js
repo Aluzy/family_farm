@@ -294,7 +294,7 @@
     // Le dernier coup de hache : l'arbre bascule autour de son pied, du côté opposé au
     // personnage, rebondit au sol en lâchant ses feuilles, puis s'efface (comme ceux de la ferme,
     // hache.js fellTree) ; un buisson, une souche, un tronc couché partent en feuilles et en copeaux.
-    // `calme` : la vue ne tremble pas (un habitant l'abat, js/carte/ferme/habitants.js).
+    // `calme` : la vue ne tremble pas (un villageois l'abat).
     mondeAbat(o, anim, calme) {
       const t = o.tombe;
       if (!t) return;
