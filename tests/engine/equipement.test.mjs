@@ -138,3 +138,22 @@ test('le joueur automatique, équipé (gants, tablier), joue ses journées : moi
   assertEqual(casesMembre(s, p), ['gants_travail', 'tablier', null], 'toujours équipé');
   assert(Number.isFinite(s.energie) && s.day >= 5, `jour ${s.day}`);
 });
+
+/* ---------- F16 : les bottes sur l'île ---------- */
+
+test('bottes (F16) : plus vite à pied en forêt, sur la lande et sur la plage de l\'île, pas en prairie', async () => {
+  const { biomeDeLaCase, ileDeLaPartie } = await import('../../js/engine/ile/jeu.js');
+  const { vitessePied } = await import('../../js/engine/equipement.js');
+  const s = partie();
+  const ile = ileDeLaPartie(s);
+  const caseDe = (b) => { for (let t = 0; t < ile.sol.length; t++) if (biomeDeLaCase(s, t) === b) return t; return -1; };
+  const p = principal(s);
+  addItem(s, 'bottes', 1);
+  assert(equiper(s, p, 'bottes').ok);
+  for (const [b, v] of [['foret', 1.25], ['lande', 1.25], ['plage', 1.2], ['prairie', 1]]) {
+    const t = caseDe(b);
+    assert(t >= 0, `une case de ${b}`);
+    assertEqual(vitessePied(s, biomeDeLaCase(s, t)), v, b);
+  }
+  assertEqual(biomeDeLaCase(s, -1), null);
+});

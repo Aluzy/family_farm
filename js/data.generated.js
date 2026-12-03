@@ -3984,6 +3984,7 @@ export const RAW_DATA = {
       "temps": 10,
       "ingredients": [{ "item": "cafe", "qte": 1 }],
       "eau": 1,
+      "energieForcee": 25,
       "coefPrix": 300
     },
     "creme_vanille": {
@@ -4002,6 +4003,7 @@ export const RAW_DATA = {
       "ingredients": [{ "item": "houblon", "qte": 2 }],
       "eau": 1,
       "cave": "mout_houblon",
+      "energieForcee": 45,
       "coefPrix": 300
     },
     "bocal_legumes": {
@@ -4009,7 +4011,9 @@ export const RAW_DATA = {
       "icone": "🫙",
       "station": "chaine",
       "temps": 60,
-      "ingredients": [{ "ou": ["carotte", "patate", "tomate", "courgette", "aubergine", "oignon", "poivron", "epinard"], "qte": 4 }],
+      "ingredients": [
+        { "ou": ["carotte", "patate", "tomate", "courgette", "aubergine", "oignon", "poivron", "epinard", "ail_ours", "salicorne"], "qte": 4 }
+      ],
       "eau": 1,
       "energieForcee": 40
     },
@@ -4169,7 +4173,7 @@ export const RAW_DATA = {
       "icone": "🐟‍🔥",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "item": "poisson", "qte": 1 }, { "item": "ail", "qte": 1 }]
+      "ingredients": [{ "ou": ["poisson", "truite", "sardine", "anchois", "goujon"], "qte": 1 }, { "ou": ["ail", "ail_ours"], "qte": 1 }]
     },
     "raclette": {
       "nom": "Raclette",
@@ -4205,7 +4209,10 @@ export const RAW_DATA = {
       "icone": "🐟‍🥟",
       "station": "cuisine",
       "temps": 20,
-      "ingredients": [{ "item": "farine", "qte": 1 }, { "ou": ["truite", "brochet", "omble", "dorade", "sardine", "anchois", "poisson"], "qte": 1 }]
+      "ingredients": [
+        { "item": "farine", "qte": 1 },
+        { "ou": ["truite", "brochet", "omble", "dorade", "sardine", "anchois", "goujon", "bar", "saumon", "poisson"], "qte": 1 }
+      ]
     }
   },
   "CULTURES": {
@@ -4621,7 +4628,11 @@ export const RAW_DATA = {
       "fa_menus": { "pt": 1, "prix": 300 },
       "reveil_1": { "pt": 1, "prix": 200 },
       "reveil_2": { "pt": 1, "prix": 500 },
-      "fa_routine": { "pt": 3, "prix": 2500 }
+      "fa_routine": { "pt": 3, "prix": 2500 },
+      "cui_boulangerie": { "pt": 1, "prix": 200 },
+      "cui_laiterie": { "pt": 1, "prix": 300 },
+      "cui_conserverie": { "pt": 2, "prix": 600 },
+      "cui_epicerie": { "pt": 2, "prix": 800 }
     },
     "noeuds": {
       "en_entretien": {
@@ -4910,19 +4921,6 @@ export const RAW_DATA = {
         "effet": { "tempsPrepa": 80 },
         "description": "Les temps de préparation (Four, Cuisine, Moulin, Presse) baissent de 20 %."
       },
-      "cui_boulangerie": {
-        "branche": "cuisine",
-        "palier": 2,
-        "nom": "Boulangerie",
-        "icone": "🥖",
-        "fonction": "deblocage",
-        "pt": 1,
-        "prix": 200,
-        "ressources": { "pierre": 12, "lingot_fer": 1 },
-        "requiert": [{ "construit": "four" }],
-        "effet": { "recettes": ["pain_ail", "tarte_fraises", "quiche_epinards"] },
-        "description": "Nouvelles recettes au Four : pain à l'ail, tarte aux fraises, quiche aux épinards."
-      },
       "cui_serie": {
         "branche": "cuisine",
         "palier": 3,
@@ -4936,19 +4934,6 @@ export const RAW_DATA = {
         "effet": { "fileAttente": 10 },
         "description": "Le Four et la Cuisine acceptent jusqu'à 10 préparations à la suite (3 sans elle) : elles s'enchaînent sans clic, ingrédients réservés au lancement. (Le Moulin, lui, moud déjà la quantité de blé que tu choisis.)"
       },
-      "cui_laiterie": {
-        "branche": "cuisine",
-        "palier": 3,
-        "nom": "Laiterie",
-        "icone": "🧀",
-        "fonction": "deblocage",
-        "pt": 1,
-        "prix": 300,
-        "ressources": { "bois": 6, "lingot_fer": 2 },
-        "requiert": [{ "construit": "paturage" }],
-        "effet": { "recettes": ["fromage_frais", "riz_au_lait", "fromage_alpage"] },
-        "description": "Nouvelles recettes en Cuisine : fromage frais, riz au lait, fromage d'alpage (avec le lait des vaches nourries aux herbes de montagne)."
-      },
       "prepa_2": {
         "branche": "cuisine",
         "palier": 4,
@@ -4961,32 +4946,6 @@ export const RAW_DATA = {
         "requiert": [{ "noeud": "cui_serie" }],
         "effet": { "tempsPrepa": 80 },
         "description": "Encore −20 % sur les temps de préparation (64 % du temps de départ en tout)."
-      },
-      "cui_conserverie": {
-        "branche": "cuisine",
-        "palier": 4,
-        "nom": "Mise en bocaux",
-        "icone": "🫙",
-        "fonction": "deblocage",
-        "pt": 2,
-        "prix": 600,
-        "ressources": { "lingot_fer": 3, "lingot_cuivre": 2 },
-        "requiert": [{ "noeud": "cui_serie" }, { "noeud": "fa_cellier" }],
-        "effet": { "recettes": ["bocal_legumes", "confiture_fraises"] },
-        "description": "Nouvelles recettes en Cuisine : bocal de légumes (4 légumes d'une même sorte, ne périme pas) et confiture de fraises."
-      },
-      "cui_epicerie": {
-        "branche": "cuisine",
-        "palier": 4,
-        "nom": "Épicerie fine",
-        "icone": "☕",
-        "fonction": "deblocage",
-        "pt": 2,
-        "prix": 800,
-        "ressources": { "lingot_cuivre": 2, "lingot_or": 2 },
-        "requiert": [{ "noeud": "cui_laiterie" }, { "construit": "serre" }],
-        "effet": { "recettes": ["chocolat_chaud", "cafe_boisson", "creme_vanille", "biere_artisanale"] },
-        "description": "Recettes de luxe en Cuisine : chocolat chaud, café, crème à la vanille, bière artisanale."
       },
       "fa_sommeil": {
         "branche": "famille",
@@ -5116,6 +5075,18 @@ export const RAW_DATA = {
       "tarte_pommes",
       "soupe_legumes",
       "salade_tomates",
+      "quiche_epinards",
+      "fromage_frais",
+      "fromage_alpage",
+      "riz_au_lait",
+      "pain_ail",
+      "tarte_fraises",
+      "confiture_fraises",
+      "chocolat_chaud",
+      "cafe_boisson",
+      "creme_vanille",
+      "biere_artisanale",
+      "bocal_legumes",
       "farine",
       "huile",
       "lingot_fer",
@@ -5551,7 +5522,7 @@ export const RAW_DATA = {
         "economie": { "labourer": 10, "planter": 10, "arroser": 10, "recolter": 10, "cueillir": 10, "faucher": 10 },
         "soleil": [11, 17]
       },
-      "bottes": { "place": "pieds", "enfant": true, "pied": { "marais": 130, "montagne": 120, "sommet": 120 }, "faimMarche": 25 },
+      "bottes": { "place": "pieds", "enfant": true, "pied": { "foret": 125, "lande": 125, "plage": 120 }, "faimMarche": 25 },
       "gants_travail": { "place": "mains", "enfant": false, "economie": { "couper": 20, "piocher": 20 } },
       "tablier": {
         "place": "corps",
@@ -5719,7 +5690,6 @@ export const RAW_DATA = {
       { "type": "poulailler", "niveau": 3 },
       { "type": "tech", "id": "el_mangeoire" },
       { "type": "tech", "id": "cu_recolte_auto" },
-      { "type": "tech", "id": "cui_boulangerie" },
       { "type": "tech", "id": "prepa_1" },
       { "type": "paturage" },
       { "type": "moutons", "n": 3 },
@@ -5730,7 +5700,6 @@ export const RAW_DATA = {
       { "type": "frigo" },
       { "type": "frigo", "niveau": 2 },
       { "type": "tech", "id": "semis_auto" },
-      { "type": "tech", "id": "cui_laiterie" },
       { "type": "tech", "id": "el_tonte" },
       { "type": "arbres", "n": 4 },
       { "type": "moutons", "n": 6 },

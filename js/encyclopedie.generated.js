@@ -733,7 +733,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "livre_de_recette",
      "terme": "Livre de recette",
-     "description": "Onglet de la Maison (et non un objet possédé) débloqué par la construction du four, qui permet de lancer la préparation des plats à partir des ingrédients disponibles dans l'inventaire. Les recettes non encore débloquées restent visibles, grisées, avec le nom de la technologie qui les ouvre. La farine, elle, se fait directement au moulin.",
+     "description": "Onglet de la Maison (et non un objet possédé) débloqué par la construction du four, qui permet de lancer la préparation des plats à partir des ingrédients disponibles dans l'inventaire. Toutes les recettes sont ouvertes ; il faut leur station et leurs ingrédients. La farine, elle, se fait directement au moulin.",
      "liens": [
       "maison",
       "four",
@@ -750,7 +750,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "arbre_technologique",
      "terme": "Arbre des technologies",
-     "description": "Onglet de la Maison : 37 technologies réparties en 7 branches (Énergie, Eau, Culture, Élevage, Cuisine, Famille, Outils) et 5 paliers. Chaque technologie se paie en points de technologie (PT), en pièces et en ressources : du bois et de la pierre (hache, pioche), puis des lingots fondus au Four avec le minerai des gisements. Elle débloque une automatisation, des recettes ou un effet (moins d'eau, d'usure ou d'électricité, temps de préparation réduit, outils plus efficaces…). Un palier s'ouvre avec le chapitre en cours.",
+     "description": "Onglet de la Maison : 33 technologies réparties en 7 branches (Énergie, Eau, Culture, Élevage, Cuisine, Famille, Outils) et 5 paliers. Chaque technologie se paie en points de technologie (PT), en pièces et en ressources : du bois et de la pierre (hache, pioche), puis des lingots fondus au Four avec le minerai des gisements. Elle débloque une automatisation ou un effet (moins d'eau, d'usure ou d'électricité, temps de préparation réduit, outils plus efficaces…). Un palier s'ouvre avec le chapitre en cours.",
      "liens": [
       "maison",
       "points_technologie",
@@ -1628,7 +1628,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "fromage_d_alpage",
      "terme": "Herbes, lait et fromage d'alpage",
-     "description": "Les herbes de montagne se cueillent à la main dans la montagne du grand monde (les touffes fleuries des pentes) ; elles se gardent 3 nuits. Dans l'Étable, le bouton « Nourrir les vaches aux herbes » les donne aux vaches : chaque nuit, une vache mange 1 herbe à la place de ses 2 pailles et donne du lait d'alpage au lieu du lait ; quand les herbes manquent, elle reprend sa paille. En Cuisine, une fois la Laiterie débloquée, 3 laits d'alpage font un fromage d'alpage, plus cher que le fromage frais. Le fromage d'alpage sert à la raclette.",
+     "description": "Les herbes de montagne se cueillent à la main dans la montagne du grand monde (les touffes fleuries des pentes) ; elles se gardent 3 nuits. Dans l'Étable, le bouton « Nourrir les vaches aux herbes » les donne aux vaches : chaque nuit, une vache mange 1 herbe à la place de ses 2 pailles et donne du lait d'alpage au lieu du lait ; quand les herbes manquent, elle reprend sa paille. Sur une chaîne de production, 3 laits d'alpage font un fromage d'alpage, plus cher que le fromage frais. Le fromage d'alpage sert à la raclette.",
      "liens": [
       "vache",
       "etable",
@@ -2013,7 +2013,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "confiture_de_fraises",
      "terme": "Confiture de fraises",
-     "description": "Plat préparé à la cuisine à partir de fraises, ne périmant pas. Débloqué par la technologie Mise en bocaux.",
+     "description": "Plat préparé à la cuisine à partir de fraises, ne périmant pas.",
      "liens": [
       "cuisine",
       "fraise",
@@ -2028,7 +2028,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bocal_de_legumes",
      "terme": "Bocal de légumes",
-     "description": "Plat préparé à la cuisine à partir de 4 légumes d'une même sorte et de 1 L d'eau ; ne périme pas. Débloqué par la technologie Mise en bocaux.",
+     "description": "Plat préparé à la cuisine à partir de 4 légumes d'une même sorte et de 1 L d'eau ; ne périme pas.",
      "liens": [
       "cuisine",
       "conserve",
@@ -3357,7 +3357,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bottes_de_marche",
      "terme": "Bottes de marche",
-     "description": "Des bottes à semelle de bois, fabriquées à l'Atelier avec une planche et des fibres. À pied, le personnage principal va plus vite dans le marais (130 %) et en montagne (120 %). Un autre membre qui les porte a moins faim en marchant sur la ferme (25 % de moins). Elles existent en taille enfant.",
+     "description": "Des bottes à semelle de bois, fabriquées à l'Atelier avec une planche et des fibres. À pied, le personnage principal va plus vite en forêt et sur la lande (125 %) et sur la plage (120 %). Un autre membre qui les porte a moins faim en marchant sur la ferme (25 % de moins). Elles existent en taille enfant.",
      "liens": [
       "equipement",
       "grand_monde"

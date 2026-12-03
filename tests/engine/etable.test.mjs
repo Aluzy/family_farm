@@ -240,7 +240,7 @@ test('herbes de montagne : une trouvaille de la montagne, fraîche ; le lait d\'
   assert(!isBuyable('herbes_montagne') && !isBuyable('lait_alpage'), 'ni l\'un ni l\'autre ne s\'achète au Marché');
 });
 
-test('fromage d\'alpage : 3 laits d\'alpage sur une chaîne de production (nœud Laiterie), plus cher que le fromage frais', () => {
+test('fromage d\'alpage : 3 laits d\'alpage sur une chaîne de production (libre), plus cher que le fromage frais', () => {
   const r = DATA.RECETTES.fromage_alpage;
   assertEqual([r.station, r.transformation, r.sortie, r.ingredients], ['chaine', true, 'fromage_alpage', [{ item: 'lait_alpage', qte: 3 }]]);
   assertEqual(recipeNode('fromage_alpage'), recipeNode('fromage_frais'));
@@ -251,9 +251,7 @@ test('fromage d\'alpage : 3 laits d\'alpage sur une chaîne de production (nœud
   assert(DATA.OBJETS.fromage_alpage.prix > DATA.OBJETS.fromage_frais.prix, 'plus cher que le fromage frais');
   const s = atelier();
   setInv(s, { lait_alpage: 3 });
-  assertEqual(recipeUnlocked(s, 'fromage_alpage'), false);
-  grantTech(s, 'cui_laiterie', false);
-  assertEqual(recipeUnlocked(s, 'fromage_alpage'), true);
+  assertEqual(recipeUnlocked(s, 'fromage_alpage'), true, 'libre (F2, docs/jeu.md § 16)');
   assertEqual(startRecipe(s, 'fromage_alpage').ok, false, 'pas en cuisine : sur une chaîne (tests/engine/chaines.test.mjs)');
   assertEqual(countItem(s, 'lait_alpage'), 3);
 });

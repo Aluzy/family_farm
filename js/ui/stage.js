@@ -87,7 +87,7 @@ import { surbrillanceDidacticiel } from './didacticiel.js';
 import { surbrillanceObjectifs } from './objectifs.js';
 import { surbrillanceIle } from './didacticiel-ile.js';
 import { solDeLIle } from './ile-sol.js';
-import { estPartieIle, ileDeLaPartie } from '../engine/ile/jeu.js';
+import { biomeDeLaCase, estPartieIle, ileDeLaPartie } from '../engine/ile/jeu.js';
 import { casesPortIle, portIle } from '../engine/ile/port-ile.js';
 import { abriDeLIle } from './abri-ile.js';
 import { marchable as marchableIle } from '../engine/ile/vie.js';
@@ -975,7 +975,7 @@ function expedition(tile) {
     notify('🎒 Ton énergie baisse et ton sac à provisions est vide : rentre à la ferme pour manger.', { kind: 'alerte', cible: { fenetre: 'famille' } });
   }
   dehorsAvant = dehors;
-  const ch = vitesseSurCase(state, tile), v = vitessePied(state, null) * ch;
+  const ch = vitesseSurCase(state, tile), v = vitessePied(state, biomeDeLaCase(state, tile)) * ch;
   if (v !== piedIci || ch !== cheminIci) { piedIci = v; cheminIci = ch; setLastRenderAt(0); refresh(); }
 }
 

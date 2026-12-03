@@ -53,7 +53,9 @@ test('compileData() : conservation et recettes libres rejoignent les tables du m
   eq('farine' in c.CONSERVATION, false, 'la farine ne périme pas : absente de la table');
   eq(c.CONSERVATION.ble, 10, 'le blé de l\'inventaire périme en 10 nuits (celui du Silo, jamais)');
   eq(['conservation' in c.OBJETS.tomate, 'conservation' in c.RECETTES.pain, 'libre' in c.RECETTES.pain], [false, false, false]);
-  eq([c.ARBRE.RECETTES_LIBRES.includes('pain'), c.ARBRE.RECETTES_LIBRES.includes('pain_ail')], [true, false]);
+  // F2 (docs/jeu.md § 16) : toutes les recettes sont libres, plus aucune ne passe par l'arbre
+  eq([c.ARBRE.RECETTES_LIBRES.includes('pain'), c.ARBRE.RECETTES_LIBRES.includes('pain_ail')], [true, true]);
+  eq(c.ARBRE.RECETTES_LIBRES.length, Object.keys(c.RECETTES).length);
   eq(DATA.OBJETS.tomate.conservation, 5, 'les données lues ne sont pas modifiées');
 });
 
@@ -111,7 +113,7 @@ test('recettes en boucle', () => {
   const errors = errorsAfter((d) => { d.RECETTES.pain.ingredients.push({ item: 'pain_ail', qte: 1 }); });
   if (!errors.some((e) => e.includes('recettes en boucle : pain → pain_ail → pain'))) throw new Error(JSON.stringify(errors));
 });
-refuse('arbre : un nœud débloque une recette qui n\'existe pas', (d) => { Object.values(d.ARBRE.noeuds).find((n) => n.effet.recettes).effet.recettes.push('tarte_poires'); }, 'débloque la recette « tarte_poires », qui n\'existe pas');
+refuse('arbre : un nœud débloque une recette qui n\'existe pas', (d) => { Object.values(d.ARBRE.noeuds)[0].effet.recettes = ['tarte_poires']; }, 'débloque la recette « tarte_poires », qui n\'existe pas');
 refuse('arbre : prérequis inconnu', (d) => { Object.values(d.ARBRE.noeuds)[0].requiert.push({ noeud: 'en_fusion' }); }, 'requiert le nœud « en_fusion »');
 
 /* ---------- ajouter un objet, une culture ---------- */

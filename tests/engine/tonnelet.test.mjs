@@ -66,7 +66,6 @@ test('les données : le tonnelet, la tomme d\'alpage, le moût de houblon ; 2 nu
 
 test('la chaîne du fromage d\'alpage donne une tomme ; le joueur automatique, une tomme et un moût', () => {
   const { s, t } = ferme('tomme');
-  grantTech(s, 'cui_laiterie', false);
   poser(s, t, ['entonnoir', 'centrifugeuse', 'pressoir', 'tonneau', 'convoyeur']);
   assertEqual([etatChaine(s, t).ok, etatChaine(s, t).recette], [true, 'fromage_alpage']);
   setInv(s, { lait_alpage: 3 });
