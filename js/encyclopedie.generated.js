@@ -2295,7 +2295,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "canne_a_peche",
      "terme": "Canne à pêche",
-     "description": "Outil fabriqué une fois à l'Atelier (du bois, des fibres pour la ligne, une pierre). Canne en main, un appui sur l'eau lance la ligne (4 énergie) : dans l'étang ou la mare de la ferme, dans un lac, une rivière ou la mer du grand monde. Il arrive que rien ne morde.",
+     "description": "Outil fabriqué à l'Atelier (du bois, des fibres pour la ligne, une pierre), puis amélioré : en cuivre, en fer, en or (des lingots et des cordes, sur la canne d'avant). Canne en main, un appui sur un lac ou sur la mer lance la ligne (4 énergie avec la canne en bois, moins avec les autres). Il arrive que rien ne morde.",
      "liens": [
       "outils",
       "peche"
@@ -2377,7 +2377,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "peche",
      "terme": "Pêche et poissons",
-     "description": "À la canne : truite et brochet dans l'étang (6 prises par jour au plus) et la mare (3) de la ferme. Dans le grand monde, on pêche au bord de toute eau, avec le même geste : l'omble chevalier et la truite dans les lacs (4 prises par jour, tous les lacs ensemble), la truite et le goujon dans les rivières (5), la dorade, la sardine et l'anchois en mer (8). Les coins de pêche (un ponton, ou des piquets et une nasse ; des remous sur l'eau) sont de meilleurs coins : plus de touches, un poisson plus rare (le brochet au lac, le saumon en rivière, le bar en mer) et leurs propres prises du jour (8 au lac, 8 en rivière, 12 en mer, pour chaque coin). Chaque lancer coûte 4 énergie. Le poisson frais se garde 2 nuits : il se mange, se vend ou se cuisine (poisson grillé à l'ail, quenelle de poisson).",
+     "description": "Deux eaux sur l'île : les lacs (eau douce, 6 prises par jour au plus, tous les lacs ensemble) et la mer (8). La canne en bois prend le goujon et la truite au lac, l'anchois et la sardine en mer ; la canne en cuivre y ajoute le brochet et la dorade ; en fer, l'omble chevalier et le bar ; en or, le saumon, au lac comme en mer. Une meilleure canne coûte moins d'énergie le lancer (4 en bois, 2 en or), donne plus de prises par jour (+6 en or) et fait mordre plus souvent : en fer, un poisson à 85 % des lancers au moins ; en or, jamais bredouille. Le poisson frais se garde 2 nuits : il se mange, se vend ou se cuisine (poisson grillé à l'ail, quenelle de poisson).",
      "liens": [
       "canne_a_peche",
       "poisson_grille",
@@ -2392,14 +2392,14 @@ export const ENCYCLOPEDIE = {
       "objet:dorade"
      ],
      "icones": [
+      "🐟‍🪨",
       "🐟‍🌈",
       "🐟‍🦷",
       "🐟‍❄",
-      "🐟‍⭐",
-      "🐟‍🌊",
-      "🐟‍💧",
-      "🐟‍🪨",
       "🐟‍🔶",
+      "🐟‍💧",
+      "🐟‍🌊",
+      "🐟‍⭐",
       "🐟‍🌀"
      ]
     },
@@ -2583,7 +2583,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "truite",
      "terme": "Truite",
-     "description": "Le poisson le plus commun des eaux douces : l'étang et la mare de la ferme, les rivières et les lacs. Tachetée, vive, elle mord volontiers. Elle fait partie de la collection « Poissons d'ici ».",
+     "description": "Le poisson le plus commun des lacs, avec le goujon : la canne en bois la prend. Tachetée, vive, elle mord volontiers. Elle fait partie de la collection « Poissons d'ici ».",
      "liens": [
       "peche",
       "brochet",
@@ -2596,7 +2596,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "brochet",
      "terme": "Brochet",
-     "description": "Le grand chasseur de l'étang, au long museau. Il est rare dans la mare, plus courant dans l'étang de la ferme. Il fait partie de la collection « Poissons d'ici ».",
+     "description": "Le grand chasseur des lacs, au long museau. Il faut une canne en cuivre au moins pour le prendre. Il fait partie de la collection « Poissons d'ici ».",
      "liens": [
       "peche",
       "truite"
@@ -2608,7 +2608,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "omble",
      "terme": "Omble chevalier",
-     "description": "Un poisson des lacs froids, au ventre rouge. Pour le pêcher, il faut aller jusqu'aux lacs du grand monde. Il fait partie de la collection « Poissons d'ici ».",
+     "description": "Un poisson des lacs froids, au ventre rouge. Il faut une canne en fer au moins pour le prendre. Il fait partie de la collection « Poissons d'ici ».",
      "liens": [
       "peche",
       "b_lac"
@@ -2620,7 +2620,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "goujon",
      "terme": "Goujon",
-     "description": "Un petit poisson de rivière, qui file au ras des cailloux. On en pêche dans les rivières du grand monde. Il fait partie de la collection « Poissons d'ici ».",
+     "description": "Un petit poisson des lacs, qui file au ras des cailloux. La canne en bois le prend. Il fait partie de la collection « Poissons d'ici ».",
      "liens": [
       "peche",
       "b_riviere"
@@ -2632,7 +2632,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "dorade",
      "terme": "Dorade",
-     "description": "Un poisson de mer au reflet doré sur la tête. On le pêche depuis la côte, en lançant vers le large. Il fait partie de la collection « Poissons d'ici ».",
+     "description": "Un poisson de mer au reflet doré sur la tête. Il faut une canne en cuivre au moins pour le prendre. Il fait partie de la collection « Poissons d'ici ».",
      "liens": [
       "peche",
       "b_mer"

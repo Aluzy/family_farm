@@ -236,6 +236,15 @@ export function reparerPartie(old) {
   };
   for (const k of Object.keys(depart)) if (k !== 'version' && k !== 'carte') repare(state, k, depart[k], k, 0);
   if (remis.has('rngSeed')) state.rngSeed = seed;
+  // (F15, docs/jeu.md § 16 : une culture retirée des données, l'ail des ours, la salicorne : sa parcelle redevient vide)
+  for (const liste of [state.potager && state.potager.parcelles, state.serre && state.serre.parcelles]) {
+    if (!Array.isArray(liste)) continue;
+    for (const p of liste) {
+      if (!objet(p)) continue;
+      if (p.culture && !DATA.CULTURES[p.culture]) Object.assign(p, { culture: null, stade: 0, arrose: false });
+      if (p.verrou && !DATA.CULTURES[p.verrou]) p.verrou = null;
+    }
+  }
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {
     const T = farmTerrain(state);
     if (remis.has('monde') || remis.has('monde.vues')) state.monde.vues = regionsFerme(T);

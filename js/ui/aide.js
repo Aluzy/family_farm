@@ -90,7 +90,9 @@ const cashCrops = () => Object.keys(DATA.CULTURES).filter((c) => DATA.CULTURES[c
 const luxuryRecipes = () => Object.values(DATA.RECETTES).filter((r) => r.coefPrix >= 300);
 
 // Les eaux de la canne à pêche et ce qu'on y prend (la ferme ; le grand monde, fiche 6b).
-const EAUX = { etang: 'Étang de la ferme', mare: 'Mare de la ferme', lac: 'Lacs du monde', riviere: 'Rivières du monde', mer: 'Mer' };
+const EAUX = { lac: 'Les lacs', mer: 'La mer' };
+// Ce que demande une recette de l'Atelier : « 2 lingots de cuivre, 2 planches… ».
+const ingredientsAtelier = (id) => Object.entries(DATA.ATELIER.RECETTES[id].entrees).map(([o, n]) => `${n} ${DATA.OBJETS[o].nom.toLowerCase()}`).join(', ');
 
 // Coûts des niveaux 2 à 5 d'un appareil : « 150 · 400 · 900 · 2 000 💰 ».
 function levelCosts(type) {
@@ -232,7 +234,7 @@ const HELP = {
         ['Faux', `Touche une touffe d'herbe haute : ${formatNumber(C.faucher)} d'énergie, et ${formatNumber(DATA.FAUX.FIBRE)} fibre qui tombe au sol (marche dessus pour la ramasser). La touffe repousse ${DATA.FAUX.RETOUR[0]} à ${DATA.FAUX.RETOUR[1]} jours plus tard. C'est la seule façon d'avoir de la fibre (l'Atelier, la paille de la botteleuse).`],
         ['Dans le grand monde', 'Hors de la ferme, les mêmes gestes : la hache, la pioche et la faux y prennent le bois, la pierre et la fibre, et la main cueille et ramasse (voir la fiche « Le grand monde »).'],
         ['Coup fort', `Outil en main, garde le doigt appuyé sur ton personnage : il tremble, puis frappe fort quand tu lèves le doigt. La hache ou la pioche comptent ${formatNumber(DATA.COUP_FORT.COUPS)} coups sur l'arbre ou le rocher le plus proche (pour l'énergie de ${formatNumber(DATA.COUP_FORT.ENERGIE)} coups) ; la faux tournoie et fauche toute l'herbe haute autour de lui ; la houe laboure les tuiles autour de lui.`],
-        ['Canne à pêche', `Touche l'eau : ${formatNumber(C.pecher)} d'énergie le lancer (voir la fiche « Pêche »).`],
+        ['Canne à pêche', `Touche l'eau : ${formatNumber(DATA.CANNE.NIVEAUX[0].energie)} d'énergie le lancer, moins avec une meilleure canne (voir la fiche « Pêche »).`],
         // fiche 17 : la cruche, sa jauge, le puits
         ['Arrosoir', `Avant la pompe, on arrose avec lui (${formatNumber(DATA.CRUCHE.LITRES)} L). Sa case, dans la roue des outils, montre l'eau qui reste (la jauge bleue) ; on n'arrose que la cruche prise (un appui sur la roue, puis sur elle). Touche le puits : ton personnage y marche, puise, et elle est pleine. Trop loin, ou sans chemin jusqu'au puits : il te le dit.`],
         ['Arroser en glissant', 'L\'arrosoir en main, glisse le doigt d\'une culture à arroser à l\'autre : elles s\'allument en bleu, puis ton personnage les arrose dans l\'ordre. La cruche vide en chemin, il va la remplir au puits et reprend où il s\'était arrêté.'],
@@ -255,7 +257,7 @@ const HELP = {
         ['La boussole', 'Sous l\'horloge, son aiguille montre la ferme, ou le lieu choisi sur la carte du monde, et sa distance en cases. Arrivé au lieu, elle montre de nouveau la ferme ; sur la ferme, sans lieu choisi, elle se cache. Les Options la retirent.'],
         ['Récolter dans le monde', `Hors de la ferme, les mêmes gestes : la hache abat les arbres, les buissons, les souches et les troncs couchés (un arbre en ${formatNumber(DATA.RECOLTE.SORTES.feuillu.coups)} coups) ; la pioche casse les rochers, les gros blocs, les éboulis, les gisements et les cristaux ; la faux fauche les fougères, la bruyère, les joncs, les roseaux et les oyats. À la main (touche-les), cueille les mûres des ronciers et ramasse les champignons (les lumineux aussi, en forêt), les herbes de montagne, le bois flotté, les galets, les coquillages, les étoiles de mer et les algues. Ce qui est pris revient quelques jours plus tard (${DATA.RECOLTE.SORTES.feuillu.retour[0]} à ${DATA.RECOLTE.SORTES.feuillu.retour[1]} jours pour un arbre), si tu es passé par là.`],
         ['Ce qui luit la nuit', 'En forêt, des champignons lumineux ; en montagne, des amas de quartz et d\'améthyste : le jour, on les voit à peine ; la nuit, chacun luit de sa couleur.'],
-        ['Pêche', 'La canne s\'utilise au bord de toute eau du monde : les lacs, les rivières et la mer ont chacun leurs poissons ; les coins de pêche (un ponton, des piquets et une nasse, des remous) sont meilleurs (voir la fiche « Pêche »).'],
+        ['Pêche', 'La canne s\'utilise au bord des lacs et de la mer, qui ont chacun leurs poissons ; une meilleure canne en prend de plus rares (voir la fiche « Pêche »).'],
         ['Les bêtes du monde', 'Marmottes, bouquetins et aigles en montagne, mouettes, crabes et dauphins sur la côte, canards et cygnes sur les lacs et le marais, chevreuils, renards, lapins et écureuils en forêt, lièvres et perdrix sur la lande : on ne les chasse pas, on les regarde. Elles fuient si tu t\'approches trop. Touche une bête : son nom et sa page de l\'Encyclopédie (elle se découvre la première fois que tu en vois une).'],
         ['L\'Atelier', 'Seules les semences s\'achètent (au port) : les outils, les bêtes (un nid garni pour une poule, une pierre à sel et du foin pour un mouton ou une vache, un licol et des friandises pour le cheval), la ruche et le bac à fleurs se fabriquent à l\'Atelier, avec ce que tu récoltes à la ferme et dans le monde ; les meubles de la maison se commandent au menuisier, dès qu\'un villageois ouvre la scierie. Ce que l\'île ne donne pas se commande au port.'],
         ['Le cheval', 'En selle, il te porte partout dans le pays, plus vite qu\'à pied ; quand tu en descends, il rentre à l\'Écurie. Avec sa sacoche (Atelier) remplie de pommes (sa fiche s\'ouvre quand tu montes en selle, ou touche-le à l\'Écurie), il galope : en selle, touche une pomme au-dessus de la roue des outils (× 2, la pomme dorée du four × 2,5).'],
@@ -298,8 +300,7 @@ const HELP = {
       icone: '🎣',
       lignes: [
         ...Object.entries(C.PRISES).map(([eau, prises]) => [EAUX[eau] || eau, `${capitalize(itemNames(Object.keys(prises)))} ; au plus ${formatNumber(C.JOUR[eau])} prises par jour.`]),
-        ['Coins de pêche', `Dans le grand monde, un ponton, ou des piquets et une nasse, et des remous sur l'eau : pêche tout près, c'est un meilleur coin (plus de touches, ${itemNames(Object.values(C.COINS.PRISES).flatMap((p) => Object.keys(p)).filter((p, k, l) => l.indexOf(p) === k && !Object.values(C.PRISES).some((q) => p in q)))} en plus, jusqu'à ${formatNumber(C.COINS.JOUR.mer)} prises par jour en mer), compté à part de son eau.`],
-        ['Lancer', `La canne en main (Atelier : du bois, des fibres et une pierre), touche l'eau : ${formatNumber(DATA.PERSONNAGE.COUTS.pecher)} d'énergie le lancer, et il arrive que rien ne morde.`],
+        ...C.NIVEAUX.map((nv, k) => [`Canne en ${nv.nom}`, `${k ? `Atelier : ${ingredientsAtelier(Object.keys(DATA.ATELIER.RECETTES).find((id) => DATA.ATELIER.RECETTES[id].outil === 'canne' && DATA.ATELIER.RECETTES[id].niveau === k + 1))}, sur la canne en ${C.NIVEAUX[k - 1].nom} ; ` : 'Atelier : du bois, des fibres et une pierre ; '}${formatNumber(nv.energie)} d'énergie le lancer${nv.prisesJour ? `, ${formatNumber(nv.prisesJour)} prises de plus par jour` : ''}${nv.toucheMin >= 100 ? ', jamais bredouille' : nv.toucheMin ? `, un poisson à ${formatNumber(nv.toucheMin)} % des lancers au moins` : ''} ; ${itemNames(Object.keys(C.POISSONS).filter((p) => C.POISSONS[p] === k + 1))}.`]),
         ['Poissons', `Frais, ils se gardent peu de nuits : mange-les, vends-les ou cuisine-les (${recipesUsing([...poissons, 'poisson']).join(', ')}).`],
       ],
     };

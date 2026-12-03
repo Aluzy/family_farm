@@ -1,3 +1,4 @@
+import { niveauDef, niveauOutil } from './ile/niveaux-outils.js';
 import { DATA } from './catalog.js';
 import { nextRandom, randomInt } from './base.js';
 import { canPay, fail, marcheFerme, marcheOuvert, NO_COINS, spend } from './devices.js';
@@ -612,8 +613,7 @@ export function foulerAutour(state, tile) {
 
 // Le niveau de la pioche (le lot 5 : DATA.PIOCHE.NIVEAUX ; 1 : en pierre, celle d'une partie d'avant), 0 sans pioche.
 export function niveauPioche(state) {
-  if (!hasTool(state, 'pioche')) return 0;
-  return Math.min(DATA.PIOCHE.NIVEAUX.length, Math.max(1, Math.floor(Number(state.outils.niveauPioche) || 1)));
+  return niveauOutil(state, 'pioche');
 }
 // Son niveau : { nom, icone, minerai (le bonus, en %) }, ou null sans pioche.
 export function piocheDef(state) {
@@ -689,80 +689,75 @@ function respawn(state, partis, tuiles) {
   return revenus;
 }
 
-/* ---------- la canne à pêche : l'étang et la mare de la carte, les eaux du grand monde ---------- */
+/* ---------- la canne à pêche : le lac et la mer de l'île (F11, docs/jeu.md § 16) ---------- */
 
-// La carte dit dans quelle eau on pêche (« etang » ou « mare » sur la ferme ; « lac », « riviere »
-// ou « mer » dans le grand monde, voir CANNE.PRISES). Chaque eau donne au plus CANNE.JOUR[eau]
-// prises par jour (state.outils.peche : { jour, prises: { eau: n } }) : les eaux du monde se comptent
-// par sorte (toutes ses rivières ensemble, tous ses lacs, la mer). Un coin de pêche du plan
-// (« peche_<n> », lieux.peche : la carte le dit quand la rive est à CANNE.COINS.RAYON cases de lui)
-// a ses propres chances et ses propres prises du jour (CANNE.COINS), comptées à part, sous son
-// identifiant.
-const COIN = /^peche_\d{1,3}$/;
+// La carte dit dans quelle eau on pêche (« lac » ou « mer », voir CANNE.PRISES). Chaque eau donne au plus
+// CANNE.JOUR[eau] prises par jour, plus celles du niveau de la canne (CANNE.NIVEAUX prisesJour) et du Moulinet de
+// l'arbre (state.outils.peche : { jour, prises: { eau: n } } ; tous les lacs ensemble, la mer).
 function peche(state) {
   const o = outils(state);
   if (!o.peche || o.peche.jour !== state.day) o.peche = { jour: state.day, prises: {} };
   return o.peche;
 }
 
-// Le coin de pêche `coin` sur l'eau `eau` (un identifiant du plan, et des réglages pour cette eau),
-// ou null.
-function coinDe(eau, coin) {
-  const C = DATA.CANNE.COINS;
-  return coin && COIN.test(String(coin)) && C && C.PRISES[eau] && C.JOUR[eau] ? String(coin) : null;
-}
-
-// Prises que l'eau `eau` (ou le coin `coin` sur elle) peut encore donner aujourd'hui.
+// Prises que l'eau `eau` peut encore donner aujourd'hui. (`coin` : les coins de pêche du monde d'avant, sans effet.)
 export function fishLeft(state, eau, coin = null) {
-  const c = coinDe(eau, coin);
-  const J = c ? DATA.CANNE.COINS.JOUR[eau] : DATA.CANNE.JOUR[eau];
+  const J = DATA.CANNE.JOUR[eau];
   if (!J) return 0;
-  const max = J + techSum(state, 'pecheJour');   // le Moulinet en laiton (branche Outils)
+  const niveau = niveauDef(state, 'canne');
+  const max = J + ((niveau && niveau.prisesJour) || 0) + techSum(state, 'pecheJour');   // (le Moulinet en laiton)
   const p = state.outils && state.outils.peche;
-  const faites = p && p.jour === state.day ? p.prises[c || eau] || 0 : 0;
+  const faites = p && p.jour === state.day ? p.prises[eau] || 0 : 0;
   return Math.max(0, max - faites);
 }
 
 // (le poisson se fait rare : le message de chaque eau)
 const RARE = {
-  etang: 'dans l\'étang aujourd\'hui : essaie l\'autre eau, ou reviens demain',
-  mare: 'dans la mare aujourd\'hui : essaie l\'autre eau, ou reviens demain',
-  lac: 'dans les lacs aujourd\'hui : essaie une rivière, la mer, ou reviens demain',
-  riviere: 'dans les rivières aujourd\'hui : essaie un lac, la mer, ou reviens demain',
-  mer: 'en mer aujourd\'hui : essaie un lac, une rivière, ou reviens demain',
+  lac: 'dans les lacs aujourd\'hui : essaie la mer, ou reviens demain',
+  mer: 'en mer aujourd\'hui : essaie un lac, ou reviens demain',
 };
 
-// Un lancer dans l'eau `eau` (depuis le coin de pêche `coin`, s'il est donné) : de l'énergie, puis
-// peut-être un poisson (tiré selon CANNE.PRISES[eau], ou CANNE.COINS.PRISES[eau] à un coin) dans
-// l'inventaire, avec de l'XP. { ok, poisson: id ou null, reste, coin }.
+// Les chances de l'eau `eau` pour la canne du niveau `n` : { poisson: % }, sans les poissons d'un niveau plus haut.
+export function prisesDuNiveau(eau, n) {
+  const C = DATA.CANNE, out = {};
+  for (const [item, pct] of Object.entries(C.PRISES[eau] || {})) if ((C.POISSONS[item] || 1) <= n) out[item] = pct;
+  return out;
+}
+
+// Un lancer dans l'eau `eau` : de l'énergie (celle du niveau de la canne), puis peut-être un poisson (tiré selon
+// CANNE.PRISES[eau], parmi ceux du niveau ; la touche au moins, toucheMin %, fait mordre l'un d'eux) dans
+// l'inventaire, avec de l'XP. { ok, poisson: id ou null, reste, coin: null }.
 export function castLine(state, eau, coin = null) {
   const C = DATA.CANNE;
   if (!hasTool(state, 'canne')) return fail(`Il te faut une canne à pêche (à fabriquer à l'Atelier).`);
-  const c = coinDe(eau, coin);
-  const chances = c ? C.COINS.PRISES[eau] : C.PRISES[eau];
-  if (!chances) return fail('Touche l\'eau pour y pêcher : l\'étang ou la mare de la ferme, un lac, une rivière, la mer.');
-  if (fishLeft(state, eau, c) <= 0) return fail(c ? 'Ce coin de pêche ne donne plus rien aujourd\'hui : pêche un peu plus loin, ou reviens demain.' : `Le poisson se fait rare ${RARE[eau] || 'ici aujourd\'hui : reviens demain'}.`);
+  if (!C.PRISES[eau]) return fail('Touche l\'eau pour y pêcher : un lac, la mer.');
+  if (fishLeft(state, eau) <= 0) return fail(`Le poisson se fait rare ${RARE[eau] || 'ici aujourd\'hui : reviens demain'}.`);
   if (!canAfford(state, 'pecher')) return fail(TIRED);
   spendEnergy(state, 'pecher');
-  const tire = () => {
-    let tirage = nextRandom(state) * 100;
+  const n = niveauOutil(state, 'canne');
+  const chances = prisesDuNiveau(eau, n);
+  const total = Object.values(chances).reduce((a, b) => a + b, 0);
+  // (une touche au moins : avec la canne en fer, 85 % des lancers prennent un poisson ; en or, tous)
+  const touche = Math.max(total, (niveauDef(state, 'canne') || {}).toucheMin || 0);
+  const parmi = () => {
+    let tirage = nextRandom(state) * total;
     for (const [item, pct] of Object.entries(chances)) {
       if (tirage < pct) return item;
       tirage -= pct;
     }
     return null;
   };
-  let poisson = tire();
+  let poisson = total > 0 && nextRandom(state) * 100 < touche ? parmi() : null;
   // le Moulinet en laiton : rien n'a mordu, une chance (pecheTouche %) qu'un poisson morde quand même
-  const touche = techSum(state, 'pecheTouche');
-  if (!poisson && touche > 0 && nextRandom(state) * 100 < touche) poisson = tire();
+  const moulinet = techSum(state, 'pecheTouche');
+  if (!poisson && total > 0 && moulinet > 0 && nextRandom(state) * 100 < moulinet) poisson = parmi();
   if (poisson) {
     const p = peche(state);
-    p.prises[c || eau] = (p.prises[c || eau] || 0) + 1;
+    p.prises[eau] = (p.prises[eau] || 0) + 1;
     addItem(state, poisson, 1);
     if (eau === 'mer') bumpCounter(state, 'pecheMer', 1);   // (la campagne, fiche 9b : pêcher dans la mer)
     noter('ramasse', { item: poisson, n: 1 });
     gainActionXp(state, 'pecher');
   }
-  return { ok: true, poisson, reste: fishLeft(state, eau, c), coin: c };
+  return { ok: true, poisson, reste: fishLeft(state, eau), coin: null };
 }

@@ -385,8 +385,22 @@ export function validateData(data) {
     if (Object.values(p).some((x) => !isInt(x) || x < 0) || total > 100) err(`CANNE.PRISES.${eau}`, 'des pourcentages entiers, 100 au plus en tout');
     if (!(isInt(CN.JOUR && CN.JOUR[eau]) && CN.JOUR[eau] > 0)) err(`CANNE.JOUR.${eau}`, 'un entier supérieur à 0');
   }
-  // les eaux du grand monde (fiche 6b) et ses coins de pêche (CANNE.COINS : leurs chances, leurs prises)
-  for (const eau of ['lac', 'riviere', 'mer']) if (!(CN.PRISES && CN.PRISES[eau])) err(`CANNE.PRISES.${eau}`, 'une eau du grand monde (la scène y pêche)');
+  // les eaux de l'île (la scène y pêche), les niveaux de la canne et le niveau de chaque poisson (F11, docs/jeu.md § 16)
+  for (const eau of ['lac', 'mer']) if (!(CN.PRISES && CN.PRISES[eau])) err(`CANNE.PRISES.${eau}`, 'une eau de l\'île (la scène y pêche)');
+  const NC = CN.NIVEAUX;
+  if (!(Array.isArray(NC) && NC.length)) err('CANNE.NIVEAUX', 'les niveaux de la canne');
+  else NC.forEach((n, i) => {
+    if (!(n && n.nom && n.icone && isInt(n.energie) && n.energie > 0 && isInt(n.prisesJour) && n.prisesJour >= 0 && isInt(n.toucheMin) && n.toucheMin >= 0 && n.toucheMin <= 100)) err(`CANNE.NIVEAUX[${i}]`, 'nom, icone, energie (> 0), prisesJour et toucheMin (0 à 100), des entiers');
+  });
+  for (const eau of Object.keys(CN.PRISES || {})) for (const item of Object.keys(CN.PRISES[eau])) {
+    const nv = CN.POISSONS && CN.POISSONS[item];
+    if (!(isInt(nv) && nv >= 1 && Array.isArray(NC) && nv <= NC.length)) err(`CANNE.POISSONS.${item}`, 'le niveau de canne qu\'il faut (un niveau de CANNE.NIVEAUX)');
+  }
+  for (const [id, r] of Object.entries((data.ATELIER && data.ATELIER.RECETTES) || {})) {
+    if (!r.niveau) continue;
+    const N = { pioche: data.PIOCHE && data.PIOCHE.NIVEAUX, canne: NC }[r.outil];
+    if (!(Array.isArray(N) && isInt(r.niveau) && r.niveau >= 2 && r.niveau <= N.length)) err(`ATELIER.RECETTES.${id}.niveau`, 'un niveau de son outil (2 au moins)');
+  }
   const CC = CN.COINS;
   if (CC) {
     if (!(isInt(CC.RAYON) && CC.RAYON >= 1)) err('CANNE.COINS.RAYON', 'un entier supérieur à 0 (des cases)');

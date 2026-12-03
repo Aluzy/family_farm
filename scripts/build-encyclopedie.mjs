@@ -104,7 +104,7 @@ const VISUELS = visuels();
 // (DATA.CANNE : ses prises, et celles des coins de pêche), dans l'ordre où ils y paraissent.
 const poissons = () => {
   const noms = [];
-  for (const table of [DATA.CANNE.PRISES, DATA.CANNE.COINS.PRISES]) for (const eau of Object.values(table)) for (const n of Object.keys(eau)) if (DATA.OBJETS[n] && !noms.includes(n)) noms.push(n);
+  for (const table of [DATA.CANNE.PRISES]) for (const eau of Object.values(table)) for (const n of Object.keys(eau)) if (DATA.OBJETS[n] && !noms.includes(n)) noms.push(n);
   return noms.map((n) => DATA.OBJETS[n].icone);
 };
 const ICONES = { peche: poissons };

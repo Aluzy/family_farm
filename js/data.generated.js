@@ -569,8 +569,24 @@ export const RAW_DATA = {
     "ble": { "nom": "Blé", "icone": "🌾", "prix": 1, "mangeable": false, "categorie": "ingrédient" },
     "graine_tournesol": { "nom": "Graines de tournesol", "icone": "🌱‍🌻", "prix": 1, "mangeable": false, "categorie": "graine" },
     "plant_vigne": { "nom": "Plant de vigne", "icone": "🌱‍🍇", "prix": 6, "mangeable": false, "categorie": "graine" },
-    "plant_ail_ours": { "nom": "Plant d'ail des ours", "icone": "🌱‍🟥", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
-    "plant_salicorne": { "nom": "Plant de salicorne", "icone": "🌱‍🟧", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
+    "plant_ail_ours": {
+      "nom": "Plant d'ail des ours",
+      "icone": "🌱‍🟥",
+      "prix": 1,
+      "mangeable": false,
+      "categorie": "graine",
+      "rachetable": false,
+      "retire": true
+    },
+    "plant_salicorne": {
+      "nom": "Plant de salicorne",
+      "icone": "🌱‍🟧",
+      "prix": 1,
+      "mangeable": false,
+      "categorie": "graine",
+      "rachetable": false,
+      "retire": true
+    },
     "graine_coquelicot": {
       "nom": "Graines de coquelicot",
       "icone": "🌱‍🌺",
@@ -2153,8 +2169,8 @@ export const RAW_DATA = {
     "graine_epinard": { "nom": "Graines d'épinard", "icone": "🌱‍🥬", "prix": 1, "mangeable": false, "categorie": "graine" },
     "fraise": { "nom": "Fraise", "icone": "🍓", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit" },
     "raisin": { "nom": "Raisin", "icone": "🍇", "energie": 6, "prix": 3, "mangeable": true, "categorie": "fruit" },
-    "ail_ours": { "nom": "Ail des ours", "icone": "🌿‍🟨", "energie": 5, "prix": 3, "mangeable": true, "categorie": "légume", "rachetable": false },
-    "salicorne": { "nom": "Salicorne", "icone": "🌱‍🟨", "energie": 5, "prix": 3, "mangeable": true, "categorie": "légume", "rachetable": false },
+    "ail_ours": { "nom": "Ail des ours", "icone": "🌿‍🟨", "energie": 5, "prix": 5, "mangeable": true, "categorie": "légume", "rachetable": false },
+    "salicorne": { "nom": "Salicorne", "icone": "🌱‍🟨", "energie": 5, "prix": 5, "mangeable": true, "categorie": "légume", "rachetable": false },
     "graine_fraise": { "nom": "Graines de fraise", "icone": "🌱‍🍓", "prix": 1, "mangeable": false, "categorie": "graine" },
     "riz": { "nom": "Riz", "icone": "🍚", "energie": 10, "prix": 1, "mangeable": true, "categorie": "légume" },
     "houblon": { "nom": "Houblon", "icone": "🌿‍🟩", "prix": 3, "mangeable": false, "categorie": "ingrédient" },
@@ -2471,6 +2487,9 @@ export const RAW_DATA = {
       "pioche_or": { "entrees": { "lingot_or": 3, "lingot_fer": 1, "planche": 2 }, "outil": "pioche", "niveau": 4 },
       "faux": { "entrees": { "bois": 3, "pierre": 2 }, "outil": "faux" },
       "canne": { "entrees": { "bois": 3, "fibre": 4, "pierre": 1 }, "outil": "canne" },
+      "canne_cuivre": { "entrees": { "lingot_cuivre": 2, "planche": 2, "corde": 1 }, "outil": "canne", "niveau": 2 },
+      "canne_fer": { "entrees": { "lingot_fer": 2, "lingot_cuivre": 1, "corde": 2 }, "outil": "canne", "niveau": 3 },
+      "canne_or": { "entrees": { "lingot_or": 2, "lingot_fer": 1, "corde": 2 }, "outil": "canne", "niveau": 4 },
       "nid_poule": { "nom": "Nid garni : une poule", "entrees": { "fibre": 4, "ble": 3 }, "animal": "poule", "debloque": "poulailler" },
       "sel_mouton": {
         "nom": "Pierre à sel et foin : un mouton",
@@ -4404,28 +4423,6 @@ export const RAW_DATA = {
       "graines": { "item": "plant_vigne", "mode": "plant" },
       "vivace": { "stade": 4 },
       "sprite": { "r": 17, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
-    },
-    "ail_ours": {
-      "nom": "Ail des ours",
-      "icone": "🌿",
-      "lieux": ["potager"],
-      "sauvage": "foret",
-      "stades": 4,
-      "litres": 2,
-      "rendement": 5,
-      "graines": { "item": "plant_ail_ours", "mode": "recolte", "min": 1, "max": 2 },
-      "sprite": { "r": 18, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
-    },
-    "salicorne": {
-      "nom": "Salicorne",
-      "icone": "🌱",
-      "lieux": ["potager"],
-      "sauvage": "plage",
-      "stades": 5,
-      "litres": 3,
-      "rendement": 6,
-      "graines": { "item": "plant_salicorne", "mode": "recolte", "min": 1, "max": 2 },
-      "sprite": { "r": 19, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
     }
   },
   "POTAGER": {
@@ -4476,23 +4473,18 @@ export const RAW_DATA = {
     "NOM": "Canne à pêche",
     "ICONE": "🎣",
     "PRIX": 60,
+    "NIVEAUX": [
+      { "nom": "bois", "icone": "🎣", "energie": 4, "prisesJour": 0, "toucheMin": 0 },
+      { "nom": "cuivre", "icone": "🎣‍🟠", "energie": 3, "prisesJour": 2, "toucheMin": 0 },
+      { "nom": "fer", "icone": "🎣‍⚙", "energie": 3, "prisesJour": 4, "toucheMin": 85 },
+      { "nom": "or", "icone": "🎣‍🟡", "energie": 2, "prisesJour": 6, "toucheMin": 100 }
+    ],
+    "POISSONS": { "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "brochet": 2, "dorade": 2, "omble": 3, "bar": 3, "saumon": 4 },
     "PRISES": {
-      "etang": { "truite": 50, "brochet": 25 },
-      "mare": { "truite": 55, "brochet": 5 },
-      "lac": { "omble": 40, "truite": 25 },
-      "mer": { "dorade": 15, "sardine": 30, "anchois": 30 },
-      "riviere": { "truite": 40, "goujon": 30 }
+      "lac": { "goujon": 30, "truite": 30, "brochet": 18, "omble": 14, "saumon": 8 },
+      "mer": { "anchois": 28, "sardine": 28, "dorade": 18, "bar": 14, "saumon": 8 }
     },
-    "JOUR": { "etang": 6, "mare": 3, "lac": 4, "mer": 8, "riviere": 5 },
-    "COINS": {
-      "RAYON": 3,
-      "PRISES": {
-        "lac": { "omble": 45, "truite": 20, "brochet": 15 },
-        "riviere": { "truite": 35, "goujon": 20, "saumon": 20 },
-        "mer": { "dorade": 20, "sardine": 25, "anchois": 20, "bar": 15 }
-      },
-      "JOUR": { "lac": 8, "riviere": 8, "mer": 12 }
-    }
+    "JOUR": { "lac": 6, "mer": 8 }
   },
   "SERRE": { "LIEU": "serre", "PRIX_CONSTRUCTION": 1000 },
   "VERGER": {
@@ -6282,8 +6274,8 @@ export const RAW_DATA = {
       "coquillages": { "geste": "ramasser", "fin": { "coquille": [1, 1] }, "chance": { "bulot": 30 }, "retour": [2, 4] },
       "etoile_mer": { "geste": "ramasser", "fin": { "etoile_mer": [1, 1] }, "retour": [3, 5] },
       "algues": { "geste": "ramasser", "fin": { "algues": [1, 2] }, "retour": [2, 4] },
-      "ail_ours_sauvage": { "geste": "ramasser", "fin": { "plant_ail_ours": [1, 2] }, "retour": [8, 12] },
-      "salicorne_sauvage": { "geste": "ramasser", "fin": { "plant_salicorne": [1, 2] }, "retour": [8, 12] }
+      "ail_ours_sauvage": { "geste": "ramasser", "fin": { "ail_ours": [2, 3] }, "retour": [4, 6] },
+      "salicorne_sauvage": { "geste": "ramasser", "fin": { "salicorne": [2, 3] }, "retour": [4, 6] }
     }
   },
   "HABITANTS": {
@@ -8528,13 +8520,7 @@ export const RAW_DATA = {
         }
       }
     },
-    "SAUVAGES": {
-      "LOIN": 40,
-      "PLANTS": {
-        "ail_ours_sauvage": { "biome": "foret", "sols": ["feuilles", "mousse"], "part": 0.004, "culture": "ail_ours" },
-        "salicorne_sauvage": { "biome": "plage", "sols": ["sable"], "part": 0.015, "eau": [1, 3], "culture": "salicorne" }
-      }
-    },
+    "SAUVAGES": { "LOIN": 40, "PLANTS": {} },
     "MIGRATION": {
       "AMI": 2,
       "CADEAU": { "pieces": 300, "objets": { "boite_aux_lettres": 1, "planche": 30, "pierre": 20 } },
@@ -9540,7 +9526,7 @@ export const RAW_DATA = {
       "CHANCE": 50,
       "NUITS": [2, 3],
       "SANS_POUSSE": { "champignon": 1 },
-      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre"],
+      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage"],
       "ARBRES": {
         "feuillu": "gland",
         "arbre_clair": "gland",
@@ -9689,7 +9675,7 @@ export const RAW_DATA = {
         "fleur": ["fleurs", "fleur_rouge", "fleur_mauve"],
         "fruitier": ["chataignier"]
       },
-      "CULTURES_DEJA_SAUVAGES": { "ail_ours": "ail_ours_sauvage", "salicorne": "salicorne_sauvage" },
+      "CULTURES_DEJA_SAUVAGES": {},
       "EXCLUES": ["tournesol_sauvage"],
       "CONDITIONS": { "berge": { "rayon": 2 }, "lisiere": { "rayon": 3 }, "haut": { "hauteur": 0.62 } },
       "PLACEMENTS": {

@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 778 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 781 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -231,6 +231,9 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_sac_grand.png" width="48" height="48" alt=""> | 🎒‍🧶 | [`hd_sac_grand.png`](hd_sac_grand.png) |
 | <img src="apercu/control_knobs.png" width="48" height="48" alt=""> | 🎛 | [`control_knobs.png`](control_knobs.png) |
 | <img src="apercu/fishing_pole_and_fish.png" width="48" height="48" alt=""> | 🎣 | [`fishing_pole_and_fish.png`](fishing_pole_and_fish.png) |
+| <img src="apercu/canne_fer.png" width="48" height="48" alt=""> | 🎣‍⚙ | [`canne_fer.png`](canne_fer.png) |
+| <img src="apercu/canne_cuivre.png" width="48" height="48" alt=""> | 🎣‍🟠 | [`canne_cuivre.png`](canne_cuivre.png) |
+| <img src="apercu/canne_or.png" width="48" height="48" alt=""> | 🎣‍🟡 | [`canne_or.png`](canne_or.png) |
 | <img src="apercu/ui_palette.png" width="48" height="48" alt=""> | 🎨 | [`ui_palette.png`](ui_palette.png) |
 | <img src="apercu/clapper_board.png" width="48" height="48" alt=""> | 🎬 | [`clapper_board.png`](clapper_board.png) |
 | <img src="apercu/performing_arts.png" width="48" height="48" alt=""> | 🎭 | [`performing_arts.png`](performing_arts.png) |

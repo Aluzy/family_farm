@@ -776,5 +776,8 @@
  "🪜‍🟥": "hd_escalier.png",
  "🍳‍🟥": "hd_cuisiniere.png",
  "⚒‍🟥": "hd_enclume_foyer.png",
- "🛢‍🧀": "hd_tonnelet.png"
+ "🛢‍🧀": "hd_tonnelet.png",
+ "🎣‍🟠": "canne_cuivre.png",
+ "🎣‍⚙": "canne_fer.png",
+ "🎣‍🟡": "canne_or.png"
 }

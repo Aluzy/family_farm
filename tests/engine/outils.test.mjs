@@ -203,37 +203,32 @@ test('coup fort (version 1.24) : la hache et la pioche comptent COUPS coups pour
   assertEqual([chopTree(s, 'a2', null, true).ok, (s.outils.arbres || {}).a2], [false, undefined]);
 });
 
-test('canne à pêche : un lancer coûte de l\'énergie ; une prise (truite, brochet) donne le poisson et de l\'XP ; JOUR prises par eau et par jour', () => {
+test('canne à pêche : un lancer coûte de l\'énergie ; une prise donne le poisson et de l\'XP ; JOUR prises par eau et par jour', () => {
   const s = garden();
-  assertEqual(castLine(s, 'etang').error, 'Il te faut une canne à pêche (à fabriquer à l\'Atelier).');
+  assertEqual(castLine(s, 'lac').error, 'Il te faut une canne à pêche (à fabriquer à l\'Atelier).');
   s.outils = { canne: true, choisi: 'canne' };
   assertEqual(castLine(s, 'ocean').ok, false, 'eau inconnue');
+  assertEqual(castLine(s, 'etang').ok, false, 'plus d\'étang sur l\'île');
   const vus = new Set();
   let lancers = 0, rien = 0;
-  const J = DATA.CANNE.JOUR.etang;
-  while (fishLeft(s, 'etang') > 0 && lancers < 200) {
+  const J = DATA.CANNE.JOUR.lac;
+  while (fishLeft(s, 'lac') > 0 && lancers < 200) {
     s.energie = energyMax(s);
     const [e, xp] = [s.energie, s.progression.xp];
-    const r = castLine(s, 'etang');
+    const r = castLine(s, 'lac');
     lancers += 1;
     assert(r.ok, 'lancer');
     assertEqual(s.energie, e - actionCost(s, 'pecher'), 'énergie à chaque lancer');
     if (r.poisson) { vus.add(r.poisson); assertEqual(s.progression.xp - xp, DATA.NIVEAUX.XP.pecher); } else { rien += 1; assertEqual(s.progression.xp, xp, 'pas d\'XP sans prise'); }
   }
-  assertEqual(countItem(s, 'truite') + countItem(s, 'brochet'), J, `${J} prises dans l'étang`);
-  assert(vus.has('truite') && lancers === J + rien, 'des truites ; les lancers vides ne comptent pas');
-  assertEqual(castLine(s, 'etang').ok, false, 'l\'étang ne donne plus aujourd\'hui');
-  assertEqual(fishLeft(s, 'mare'), DATA.CANNE.JOUR.mare, 'la mare, si');
+  assertEqual(countItem(s, 'truite') + countItem(s, 'goujon'), J, `${J} prises au lac`);
+  assert(vus.size > 0 && lancers === J + rien, 'des poissons ; les lancers vides ne comptent pas');
+  assertEqual(castLine(s, 'lac').ok, false, 'le lac ne donne plus aujourd\'hui');
+  assertEqual(fishLeft(s, 'mer'), DATA.CANNE.JOUR.mer, 'la mer, si');
   s.day += 1;
-  assertEqual(fishLeft(s, 'etang'), J, 'le lendemain, l\'étang redonne');
+  assertEqual(fishLeft(s, 'lac'), J, 'le lendemain, le lac redonne');
   s.energie = 0;
-  assertEqual(castLine(s, 'etang').error, TIRED);
-  // sur beaucoup de lancers, le brochet sort (plus rare que la truite)
-  const t = garden();
-  t.outils = { canne: true };
-  const n = { truite: 0, brochet: 0, rien: 0 };
-  for (let k = 0; k < 400; k++) { t.day = k; t.energie = energyMax(t); n[castLine(t, 'etang').poisson || 'rien'] += 1; }
-  assert(n.brochet > 40 && n.truite > n.brochet && n.rien > 40, `répartition ${JSON.stringify(n)}`);
+  assertEqual(castLine(s, 'lac').error, TIRED);
   assertEqual([DATA.OBJETS.truite.mangeable, DATA.OBJETS.brochet.mangeable, isBuyable('truite'), isBuyable('brochet')], [true, true, false, false]);
 });
 
