@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : les traits de personnalité des villageois (fiche I6c ; docs/ile.md ;
+   Tests du chantier « l'île à bâtir » : les traits de personnalité des villageois (fiche I6c ; docs/historique/ile.md ;
    js/engine/traits.js).
    - le tirage : deux ou trois traits, jamais deux opposés, jamais deux villageois avec la même liste, déterministe ;
    - chaque effet lu dans les réglages (TRAITS) : l'horaire (le matinal dehors avant les autres, le couche-tard au

@@ -403,7 +403,7 @@ function nuitEnLot(state) {
   // (I6a, villageois-amitie.js : un ami proche prépare parfois un présent, qu'il te donnera en main propre)
   const amisIle = amitieVillageoisNuit(state);
   if (amisIle) state.nuit.amitieVillageois = amisIle;
-  // Une partie solo (pas un monde partagé, qui n'en a pas : docs/monde-partage.md, M.3) : les invitations à un repas
+  // Une partie solo (pas un monde partagé, qui n'en a pas : docs/historique/monde-partage.md, M.3) : les invitations à un repas
   // (invitations.js) : les messages du jour sont passés, les réponses viennent. (Les habitants des hameaux, leur
   // entraide, leurs présents, leurs plans offerts, leurs projets, la visite de bienvenue et le récit sont retirés à la
   // bascule, I9h ; l'amitié et les événements entre voisins gardent leur place dans la partie : amitieDe, voisinsDe.)
@@ -428,7 +428,7 @@ function nuitEnLot(state) {
     // (une roche cassée ne revient pas sous une construction ; une plante née d'une graine non plus)
     const baties = casesBaties(state), plots = new Set(allPlots(state).map((p) => p.case));
     nuitIle(ileDeLaPartie(state), state.day, undefined, { occupee: (i) => baties.has(i) || plots.has(i) });
-    taxerLaNuit(state); // (la taxe du village sur les revenus du jour : docs/economie.md E9)
+    taxerLaNuit(state); // (la taxe du village sur les revenus du jour : docs/jeu.md E9)
     avancerProjet(state); // (le projet en cours : payé dès que la bourse du village a la somme, fini s'il est bâti)
   }
   composter(state); // ce qui a périmé cette nuit va au bac à compost (compost.js ; après la péremption)

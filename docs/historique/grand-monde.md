@@ -1,5 +1,7 @@
 # Le grand monde (projet)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 > **Depuis la bascule (version 2.0.0, fiche I9h), le jeu est « l'île à bâtir »** ([`ile.md`](ile.md), qui fait foi) :
 > les hameaux, leurs habitants, la calèche et sa tournée, le récit et ses lieux qui parlent sont retirés du jeu (ils
 > restent sur la branche `archive/jeu-avant-ile`). Le grand monde reste (biomes, brouillard, récolte, pêche, faune,

@@ -1,5 +1,7 @@
 # Les bacs à fleurs (lot 2 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Après les colorants (lot 1, `docs/colorants.md`) : des bacs où l'on fait pousser les fleurs des colorants à la ferme,
 et que l'on repeint de leurs couleurs.
 

@@ -9,7 +9,7 @@ que ce dont elle a besoin.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (décisions, étapes 1 à 3 faites), puis `js/engine/monde.js`
+- Lire d'abord `docs/historique/grand-monde.md` (décisions, étapes 1 à 3 faites), puis `js/engine/monde.js`
   (le monde, `FERME_DANS_MONDE`, `MONDE`), `js/engine/terrain.js` (`farmTerrain`,
   `casesDuTerrain`), `js/carte/kit.js` (`REGION` : régions de 64 × 64 tuiles),
   `js/carte/ferme/sol.js` (`makeRegions`, `syncRegions`) et `js/carte/ferme/decor.js`
@@ -65,7 +65,7 @@ que ce dont elle a besoin.
   dans Chromium : quelques millisecondes).
 - Le chargement de la carte n'est pas plus lent qu'avant (le mesurer, le dire dans le commit).
 - `npm test` vert (et pas plus lent qu'avant de plus de quelques secondes), test de fumée sans
-  erreur, docs à jour (`docs/grand-monde.md` : 3b fait ; la fiche passe à « fait » dans
+  erreur, docs à jour (`docs/historique/grand-monde.md` : 3b fait ; la fiche passe à « fait » dans
   `docs/fiches/README.md`).
 
 ## Vérifications

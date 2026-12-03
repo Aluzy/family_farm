@@ -1,4 +1,4 @@
-// L'aperçu de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md) : une image PNG par graine, pour relire la
+// L'aperçu de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md) : une image PNG par graine, pour relire la
 // génération. Trois vues côte à côte : le relief (la mer plus sombre au large, la terre du vert des bas au brun des
 // hauts, les lacs, ombrée par une lumière en haut à gauche), l'humidité (du sable sec au bleu-vert humide) et les
 // sols (une couleur par sol, ombrée comme le relief ; à partir de l'étape « biomes »), puis ce qui pousse (à partir

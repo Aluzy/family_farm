@@ -8,7 +8,7 @@ la ferme ; des animaux vivent dans chaque biome et se laissent regarder.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 5 et 6a faites), `docs/fiches/README.md`, puis :
+- Lire d'abord `docs/historique/grand-monde.md` (étapes 1 à 5 et 6a faites), `docs/fiches/README.md`, puis :
   - le plan : `js/engine/monde-gen.js` (`lieux.grottes` : `{ id, case }`, l'entrée au pied de la
     montagne ; `lieux.peche` : `{ id, case, eau }`, `eau` = `lac`, `riviere` ou `mer`),
     `data/monde.json` (`PLAN_MONDE.GROTTES`, `PLAN_MONDE.PECHE`), `js/engine/monde-sol.js`
@@ -80,7 +80,7 @@ la ferme ; des animaux vivent dans chaque biome et se laissent regarder.
   on approche ; leur page s'ouvre dans l'encyclopédie.
 - La ferme, sa mine et sa pêche se comportent comme avant ; la fluidité ne baisse pas de façon
   notable (mesures avant/après dans le compte rendu).
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 6b et l'étape 6
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md` : 6b et l'étape 6
   faits ; `docs/fiches/README.md` : 6b fait ; l'aide et l'encyclopédie).
 
 ## Vérifications

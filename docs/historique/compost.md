@@ -1,5 +1,7 @@
 # Le bac à compost et l'engrais
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Un bloc du dehors (`js/engine/compost.js`, la carte `js/carte/ferme/engrais.js`, la fenêtre `js/ui/compost.js`).
 
 ## Le bac

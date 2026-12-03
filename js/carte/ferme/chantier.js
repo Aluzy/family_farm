@@ -1,6 +1,6 @@
 /* carte/ferme/chantier.js — la scène de la ferme : les blocs posés et le mode « Construire ».
  *
- * Sur la ferme générée (docs/carte-generee.md, étape 4), le joueur pose des blocs sur les cases
+ * Sur la ferme générée (docs/historique/carte-generee.md, étape 4), le joueur pose des blocs sur les cases
  * de la carte (js/engine/blocs.js) : murs en pierre, portes, paillasses, l'Atelier. Le modèle les
  * donne (modèle.blocs : [{ case, sorte }]) ; chacun a son image (assets/blocs.png,
  * scripts/carte/blocs.py), le bas sur le bas de sa case, rangée selon son pied (la paillasse,
@@ -175,7 +175,7 @@
           // (un meuble de la maison : son propre dessin, assets/meuble_<dessin>.png)
           if (b.meuble) { if (this.syncMeuble(b)) changed = true; continue; }
           let [key, f] = this.blocImage({ case: b.case, sorte: at.get(b.case), pleine: b.pleine, mur: b.mur, niveau: b.niveau }, at, cols);
-          // (la tente de l'île, docs/ile-300.md C18 : son dessin, tente.png, celui du bivouac d'avant)
+          // (la tente de l'île, docs/historique/ile-300.md C18 : son dessin, tente.png, celui du bivouac d'avant)
           if (b.sorte === 'tente' && this.textures.exists('tente')) { key = 'tente'; f = '__BASE'; }
           // (une machine, le panneau, la batterie : en définition double, BLOCS_CARTE.hd)
           [key, f] = this.blocHd(b.sorte, key, f);

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tests du chantier « l'île à bâtir » : le bac, ses commandes, le catalogue d'import et les niveaux du port
-   (docs/ile.md, fiche I1c ; js/engine/bac.js).
+   (docs/historique/ile.md, fiche I1c ; js/engine/bac.js).
    Lancer seul : node tests/run-tests.mjs village-bac
    ========================================================================== */
 
@@ -149,7 +149,7 @@ test('une commande honorée paie le prix de vente, la prime et l\'XP ; manquée,
 
 /* ---------- le catalogue d'import ---------- */
 
-// (l'île : le port ne vend rien, ni au comptoir ni en import ; docs/economie.md E4)
+// (l'île : le port ne vend rien, ni au comptoir ni en import ; docs/jeu.md E4)
 test('l\'île : le port ne vend rien, pas d\'import ni de graine au comptoir', () => {
   const { s, ou } = auPort('catalogue');
   s.progression.niveau = 40;
@@ -183,7 +183,7 @@ test('une absence rattrape les passages manqués, RATTRAPAGE au plus ; la nuit f
 
 /* ---------- les niveaux ---------- */
 
-// (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/economie.md,
+// (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/jeu.md,
 // tests/engine/ile-projets.test.mjs ; ici : ce que chaque niveau apporte)
 test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai s\'allonge, les commandes et les villageois suivent', () => {
   const { s, ou } = auPort('niveaux', 2, 10);

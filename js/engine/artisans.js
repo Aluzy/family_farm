@@ -1084,7 +1084,7 @@ export function commercesAuBac(state, jour, vendu = null) {
   return out;
 }
 
-// Les jours de pratique avant l'envie d'un commerce (JOURS) ; l'île, l'école bâtie : deux fois moins (docs/economie.md E15).
+// Les jours de pratique avant l'envie d'un commerce (JOURS) ; l'île, l'école bâtie : deux fois moins (docs/jeu.md E15).
 function joursEnvie(state) {
   const J = Math.max(1, Math.floor(reglage('JOURS', 10)));
   return projetBati(state, 'ecole') ? Math.max(1, Math.ceil(J / DATA.ILE.PROJETS.ecole.envie)) : J;

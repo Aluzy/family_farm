@@ -1,4 +1,4 @@
-// La configuration d'ESLint (docs/ile-300.md, étape 1).
+// La configuration d'ESLint (docs/jeu.md, étape 1).
 //
 // Pour l'instant, seul le code neuf du chantier « l'île de 300 × 300 » est vérifié : la liste NOUVEAUX
 // plus bas. L'ancien code n'est pas encore passé par ESLint ; il le sera plus tard, à part, pour ne pas
@@ -51,11 +51,11 @@ export default [
       'no-implicit-coercion': ['error', { allow: ['!!'] }],
       'default-case-last': 'error',
       'no-console': ['error', { allow: ['warn', 'error'] }],
-      // La lisibilité : un fichier qui dépasse se découpe en dossier (docs/ile-300.md)
+      // La lisibilité : un fichier qui dépasse se découpe en dossier (docs/jeu.md)
       'max-lines': ['warn', { max: 1200, skipBlankLines: true, skipComments: true }],
       'max-depth': ['warn', 4],
       complexity: ['warn', 20],
-      // Les performances (60 images par seconde, docs/ile-300.md) : pas de construction cachée dans les boucles
+      // Les performances (60 images par seconde, docs/jeu.md) : pas de construction cachée dans les boucles
       'no-loop-func': 'error',
       'no-new-wrappers': 'error',
       'no-array-constructor': 'error',

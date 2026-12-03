@@ -51,7 +51,7 @@ jobs:
         run: node scripts/check-actions.mjs
       - name: Modules et fichiers de la page
         run: node scripts/check-page.mjs
-      # ESLint et Prettier, sur le code neuf de l'île de 300 × 300 seulement (docs/ile-300.md)
+      # ESLint et Prettier, sur le code neuf de l'île de 300 × 300 seulement (docs/jeu.md)
       - name: Style du code neuf (ESLint, Prettier)
         run: npm run lint
       - name: Construire le site

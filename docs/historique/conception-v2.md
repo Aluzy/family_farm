@@ -1,5 +1,7 @@
 # Moon Bloom Village — Conception v2 (niveaux, énergie du personnage, houe)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 > **Statut** : document de travail. Il reprend les notes de game design du 9 octobre 2026,
 > répond aux deux questions qu'elles posent (tuiles voisines de la houe, cultures par
 > niveau) et chiffre ce qu'elles laissent ouvert. Les valeurs proposées ici (et non

@@ -1,5 +1,7 @@
 # Les colorants (lot 1 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Le premier lot du cahier des charges des évolutions (crafting et progression) : des fleurs sauvages qu'on cueille
 dans le grand monde, un mortier et son pilon posé dans la maison qui les broie en colorants, et les recettes de
 l'Atelier qui prenaient du bois (les briques) ou des baies : un colorant à la place. Les lots suivants (les bacs à

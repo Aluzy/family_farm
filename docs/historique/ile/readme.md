@@ -1,5 +1,7 @@
 # Le README de l'île à bâtir (textes préparés, fiche I7d)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../../jeu.md) (voir [l'historique](../README.md)).
+
 > **Mis en place à la bascule (I9h, le retrait)** : `README.md` reprend ces textes. Ce document reste pour l'histoire.
 
 Les passages de `README.md` qui parlent du récit, de la calèche et des hameaux, réécrits pour l'île à bâtir : **la

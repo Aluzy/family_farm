@@ -1,5 +1,5 @@
 /* ==========================================================================
-   La fenêtre de la place du village de l'île (docs/ile-300.md, étapes E à H ; docs/economie.md) : un appui sur le
+   La fenêtre de la place du village de l'île (docs/historique/ile-300.md, étapes E à H ; docs/jeu.md) : un appui sur le
    panneau du village l'ouvre (js/carte/ferme/config.js BLOCS_CARTE.fenetres). Son niveau, combien de villageois elle
    accueille, le prochain niveau (payé par la bourse du village), la bourse du village, la taxe, les dons, le port.
    ========================================================================== */
@@ -31,7 +31,7 @@ export function renderPlaceIle() {
   const bouton = p
     ? `<div class="row"><button class="btn primary" type="button" data-action="place-monter"${bourse < p.prix ? ' disabled' : ''}>↑ Niveau ${p.niveau} : ${p.prix} pièces du village (${p.villageois} villageois)</button></div>`
     : '<p class="muted">La place est à son plus haut niveau.</p>';
-  // (la bourse du village : la taxe sur les revenus de chacun, prise la nuit, et les dons ; docs/economie.md)
+  // (la bourse du village : la taxe sur les revenus de chacun, prise la nuit, et les dons ; docs/jeu.md)
   const dons = DATA.ILE.ECONOMIE.DONS.map(
     (d) =>
       `<button class="btn" type="button" data-action="village-don" data-n="${d}"${(state.pieces || 0) < d ? ' disabled' : ''}>🎁 ${d}</button>`,
@@ -41,7 +41,7 @@ export function renderPlaceIle() {
     .reverse()
     .map((l) => `<li>Jour ${l.jour} · ${l.libelle} : ${l.montant > 0 ? '+' : ''}${l.montant}</li>`)
     .join('');
-  // (les projets du village, docs/economie.md E15 et E17 : un à la fois, payé par la bourse dès qu'elle a la somme)
+  // (les projets du village, docs/jeu.md E15 et E17 : un à la fois, payé par la bourse dès qu'elle a la somme)
   const enCours = projetEnCours(state);
   const reste = resteAPoser(state);
   const nomBloc = (b) => (DATA.ATELIER.BLOCS[b] ? DATA.ATELIER.BLOCS[b].nom : b);

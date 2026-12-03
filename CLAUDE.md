@@ -47,12 +47,12 @@ pure. Avant de livrer un dessin, vérifier chaque point :
 ## Habitudes du dépôt
 
 - Langue : le code, les commentaires, les messages et les textes du jeu sont en français.
-- Le jeu est « l'île à bâtir » (docs/ile.md fait foi ; ses réglages sont dans data/village.json). Le jeu d'avant
+- Le jeu est « l'île à bâtir » : **docs/jeu.md est la seule conception qui fait foi** (les chiffres font foi dans
+  data/*.json ; une règle qui change s'y écrit ; les anciens documents sont dans docs/historique/). Le jeu d'avant
   (les hameaux, la calèche, le récit) est sur la branche archive/jeu-avant-ile ; ses parties ne se reprennent plus
   (js/ui/storage.js les met de côté). Les parties de test (createInitialState) sont sur l'île.
 - Les données (data/*.json) se recompilent avec `node scripts/build-data.mjs` (js/data.generated.js) ; les
   atlas avec `python3 scripts/carte/atlas.py` quand une image de meuble change.
 - Avant une PR : `node tests/all.mjs` doit finir sur « Tout est vert ».
-- Le chantier de la nouvelle carte (l'île de 300 × 300, branche `ile-300`) : `docs/ile-300.md` fait foi pour la carte.
-  Son code neuf passe ESLint et Prettier (`npm run lint`, `npm run format`) ; un fichier qui rejoint la vérification
-  s'ajoute à la liste `NOUVEAUX` d'`eslint.config.js` et à `.prettierignore`.
+- Le code neuf (l'île de 300 × 300 et ce qui suit) passe ESLint et Prettier (`npm run lint`, `npm run format`) ;
+  un fichier qui rejoint la vérification s'ajoute à la liste `NOUVEAUX` d'`eslint.config.js` et à `.prettierignore`.

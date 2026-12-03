@@ -5,7 +5,7 @@ import { vueNuitPct } from './equipement.js';
 
 /* ---------- s'orienter : ce qui a été vu du grand monde, la boussole (fiche 8) ----------
 
-   Le monde est caché au départ (docs/grand-monde.md, « Découverte ») : un brouillard couvre ce que le
+   Le monde est caché au départ (docs/historique/grand-monde.md, « Découverte ») : un brouillard couvre ce que le
    personnage n'a pas encore vu et se lève autour de lui à mesure qu'il marche (la scène :
    js/carte/ferme/brouillard.js) ; la carte du monde ne montre que ce qui a été vu (js/ui/carte-monde.js) ;
    la boussole mène à la ferme ou au lieu choisi sur la carte (js/carte/ferme/boussole.js).

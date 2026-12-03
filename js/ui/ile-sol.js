@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le sol de l'île pour la scène (docs/ile-300.md, étape 7b) : la scène de la ferme le reçoit en
+   Le sol de l'île pour la scène (docs/historique/ile-300.md, étape 7b) : la scène de la ferme le reçoit en
    ctx.monde ; ses régions faites d'après l'île vivante de la partie
    (js/engine/ile/scene.js), en direct, une région par tâche (≈ 7 ms chacune). Une région de l'île qui a changé
    (ile.modifiees) refait les régions de la scène qui la touchent : la scène les repeint (quandRegion).
@@ -115,7 +115,7 @@ function client(ile, graine, taille) {
     for (const f of abonnes) f(cle, { cases });
   };
   // l'île a changé : les régions faites qu'elle touche sont refaites tout de suite (la scène les repeint) ; quand seules
-  // des plantes ont changé (un geste, une graine qui pousse), seulement leurs cases (docs/ile-300.md : un geste refaisait
+  // des plantes ont changé (un geste, une graine qui pousse), seulement leurs cases (docs/historique/ile-300.md : un geste refaisait
   // toute une région de 64 × 64 cases, son sol, toutes ses plantes : jusqu'à une seconde sur téléphone)
   const suivre = () => {
     if ((ile.version ?? 0) === version) return;

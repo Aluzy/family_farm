@@ -1,6 +1,6 @@
 /* ==========================================================================
    Tests du moteur : la forme de l'île de 300 × 300 (js/engine/ile.js, formeIle, relief, humidite ;
-   docs/ile-300.md, étape 3). Sur plusieurs graines : la même île pour la même graine ; la bande de mer
+   docs/historique/ile-300.md, étape 3). Sur plusieurs graines : la même île pour la même graine ; la bande de mer
    tout autour (C2) ; la terre d'un seul tenant, qui porte le point d'apparition ; la mer d'un seul tenant,
    ouverte sur le bord ; une île qui occupe sa place sans la remplir ; la distance au rivage ; le relief
    doux, sans falaise, mer comprise (C7) ; l'humidité ; le temps de génération.

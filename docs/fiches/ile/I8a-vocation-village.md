@@ -8,7 +8,7 @@ choses, sans rien retirer à qui préfère produire.
 
 ## Contexte
 
-- `docs/ile.md` (« Le jeu visé », point 5) : les vocations ne sont pas un choix dans un menu ; elles
+- `docs/historique/ile.md` (« Le jeu visé », point 5) : les vocations ne sont pas un choix dans un menu ; elles
   sortent de ce que le joueur bâtit, et l'on peut suivre les deux.
 - Les fêtes : `js/engine/fetes.js`, `data/amitie.json` (`FETES`), `js/ui/fetes.js`. Les projets :
   `js/engine/projets.js`, `data/projets.json` (aménager la place, le jardin partagé), `js/ui/plans.js`.

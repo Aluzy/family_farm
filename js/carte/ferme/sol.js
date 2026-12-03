@@ -148,7 +148,7 @@
         this.mondeAbonne = true;
         this.ctx.monde.quandRegion((cle, info) => {
           const r = this.regions && this.regions.get(cle);
-          // (l'île de 300 × 300 : des cases dont le sol n'a pas changé, docs/ile-300.md : ces cases et leurs voisines
+          // (l'île de 300 × 300 : des cases dont le sol n'a pas changé, docs/historique/ile-300.md : ces cases et leurs voisines
           // repeintes (les petites plantes y sont peintes), les blocs de végétation qui les portent refaits ; rien d'autre)
           if (info && info.cases) {
             if (!r || !r.tex) return;
@@ -426,7 +426,7 @@
         const parts = this.regionParts(r);
         const monde = only ? only.filter((i) => !parts.dansFerme(i)) : parts.monde;
         this.paintMonde(ctx, r, monde, P);
-        // (l'île de 300 × 300, docs/ile-300.md : toute l'île est la ferme, dessinée comme le monde ; la terre labourée
+        // (l'île de 300 × 300, docs/historique/ile-300.md : toute l'île est la ferme, dessinée comme le monde ; la terre labourée
         // et ses bordures sur l'herbe voisine y sont peintes ici, comme sur la carte de la ferme d'avant)
         if (this.ctx.monde.ile300 && monde.length) this.drawZoneDirt(ctx, raw, monde);
         cells = only ? only.filter((i) => parts.dansFerme(i)) : parts.ferme;

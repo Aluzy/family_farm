@@ -34,10 +34,10 @@ export const SOMMEIL_PERMISES = new Set([
   'garde-manger-commun', 'garde-manger-reserve', 'cuisine-village', // (I3e : un réglage du village, comme une tâche confiée : il vaut au matin)
 ]);
 export const SOMMEIL_BLOQUEES = new Set([
-  'place-monter', // (la place du village de l'île : monter son niveau, docs/ile-300.md)
-  'village-don', // (un don à la bourse du village, docs/economie.md)
+  'place-monter', // (la place du village de l'île : monter son niveau, docs/historique/ile-300.md)
+  'village-don', // (un don à la bourse du village, docs/jeu.md)
   'projet-choisir', 'projet-abandonner', 'mairie-taux', // (l'île : les projets du village, la taxe à la mairie)
-  'villageois-statut', 'villageois-acheter', // (l'île : employé ou à son compte ; acheter à son panier, docs/economie.md)
+  'villageois-statut', 'villageois-acheter', // (l'île : employé ou à son compte ; acheter à son panier, docs/jeu.md)
   'portail',
   'plant', 'boite-deposer', 'boite-reprendre', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'feed-hen', 'feed-all', 'shear', 'start-recipe',
   'port-vendre', 'port-acheter', 'port-decharger', 'port-honorer', 'port-contrat', 'port-livrer', 'port-importer', 'port-apporter', 'port-agrandir', 'charrette-palier', 'portage-charger', 'portage-recoltes', 'portage-reprendre', 'portage-vehicule', 'cheval-toggle', 'galop-pomme', 'cheval-remplir', 'cheval-reprendre', 'plant-all', 'plant-many', 'hoe-many', 'ami-offrir', 'evt-inviter', 'evt-annuler', 'repas-servir',

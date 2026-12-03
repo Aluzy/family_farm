@@ -9,7 +9,7 @@ import { storeWithSilo } from './animals.js';
    production) ; il y reste DATA.TONNELET.NUITS nuits (l'étape de nuit, comme les ruches), puis le produit fini
    (le fromage d'alpage, la bière artisanale) attend qu'on le prenne : une bulle, comme le miel d'une ruche
    pleine (un tas à ramasser « tonnelet:<case> », js/engine/ramassage.js pickUp).
-   state.tonnelets = { [case]: { produit, nuits } } : un tonnelet vide n'y est pas. Voir docs/tonnelet.md. */
+   state.tonnelets = { [case]: { produit, nuits } } : un tonnelet vide n'y est pas. Voir docs/historique/tonnelet.md. */
 
 const PREFIXE = 'tonnelet:';
 const T = () => DATA.TONNELET;

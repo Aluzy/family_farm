@@ -8,7 +8,7 @@ a déjà son remplaçant (les paliers, les commerces, l'amitié) ; cette fiche c
 
 ## Contexte
 
-- `docs/ile.md` (D2). I5a à I5c (les commerces remplacent `ILE.ATELIERS`), I6a (l'amitié sans
+- `docs/historique/ile.md` (D2). I5a à I5c (les commerces remplacent `ILE.ATELIERS`), I6a (l'amitié sans
   personnages écrits), I7a (les paliers remplacent chapitres et courrier).
 - Le récit : `js/engine/recit.js` (609 lignes), `data/recit.json` (11 personnages, 32 scènes, 68
   répliques, `FINS`, `CONFIANCE`, `USURE`, `FIL`, `PROMESSES`), `js/engine/fil-lune.js`,

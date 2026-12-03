@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les meubles clés des projets du village (docs/economie.md, E15), vus de haut à 45° comme les autres meubles :
+"""Les meubles clés des projets du village (docs/jeu.md, E15), vus de haut à 45° comme les autres meubles :
 
   meuble_tableau_liege.png   la mairie : un tableau en liège accroché au mur, des graphiques épinglés (18 × 14)
   meuble_tableau_ardoise.png l'école : un tableau noir en ardoise accroché au mur, sa tablette à craies (26 × 16)

@@ -25,7 +25,7 @@ scierie-menuiserie (le bois), la boulangerie (le blé), la fromagerie (le lait).
    bonheur (les plats, `bonheur.js`).
 3. **La fromagerie** : lait → fromage frais, puis fromage affiné (une cave : des jours d'attente,
    comme le tonnelet, `tonnelets.js`).
-4. **Une règle commune**, à écrire dans `docs/ile.md` : un commerce ne retire rien au joueur (il peut
+4. **Une règle commune**, à écrire dans `docs/historique/ile.md` : un commerce ne retire rien au joueur (il peut
    toujours scier, cuire et cailler lui-même) ; il fait mieux ou autre chose, en petite quantité.
 5. **Les dessins** (45°) : la scie de long et l'établi, le four à bois et l'étal à pains, la cave et
    ses meules, trois enseignes. Réutiliser ce qui existe (`four.py`, les meubles).

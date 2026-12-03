@@ -1,4 +1,4 @@
-/* ---------- V-1 : ce que disent les villageois de ce qu'ils voient (docs/phase-4.md) ----------
+/* ---------- V-1 : ce que disent les villageois de ce qu'ils voient (docs/historique/phase-4.md) ----------
    Les sujets du moment que les villageois reprennent (js/engine/villageois-amitie.js, VILLAGE.PROPOS.GARDES : ta
    ferme, le cadeau que tu lui as fait, ce qu'il aime, la lune, la météo, le mois…), chacun avec sa condition, lue dans
    la partie : il n'est dit que s'il est vrai. Un villageois ne redit pas l'un de ses MEMOIRE derniers sujets

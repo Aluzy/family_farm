@@ -8,7 +8,7 @@ dépensées par jour, par poste).
 
 ## Contexte
 
-- Le constat (`docs/ile.md`, « Les constats ») : en 80 nuits, le joueur appliqué reste au chapitre 3,
+- Le constat (`docs/historique/ile.md`, « Les constats ») : en 80 nuits, le joueur appliqué reste au chapitre 3,
   la famille ne mange pas 71 nuits, une vérification sur trois échoue.
 - `js/engine/bot.js` (837 lignes), `data/simulation.json` (`PRIORITE`, `PLAN`, stratégies),
   `scripts/simulate.mjs`, `tests/engine/bot.test.mjs`.

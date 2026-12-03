@@ -1,5 +1,7 @@
 # Phase 4 : vie sociale, exploration et identité
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 La stratégie (`FAMILY_FARM_STRATEGIE_DEVELOPPEMENT.md`, § 6, phase 4) donne pour cette phase des PNJ
 attachants, des dialogues contextuels, des relations et des activités collectives (axe C), des biomes,
 une encyclopédie et des découvertes (axe D), et un son adaptatif avec un dernier coup de polish (axe G).

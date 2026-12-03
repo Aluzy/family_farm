@@ -393,7 +393,7 @@ export function tachesDuPoste(state, t) {
 export function tacheManque(state, v, id) {
   const def = tacheDef(id);
   if (!def) return 'Tâche inconnue.';
-  // (l'île : son salaire d'hier pas payé, il ne travaille pas ; docs/economie.md E11)
+  // (l'île : son salaire d'hier pas payé, il ne travaille pas ; docs/jeu.md E11)
   if (v && v.impaye) return `Pas payé hier : il reprend quand tu auras ${v.impaye} pièces pour son salaire.`;
   if (def.outil && (!v || v.outil !== def.outil)) {
     const d = toolDef(def.outil), une = d && d.ARTICLE === 'un' ? 'le' : 'la';

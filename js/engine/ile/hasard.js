@@ -1,7 +1,7 @@
 /* ==========================================================================
    Le hasard de l'île : un nombre tiré d'un texte, un tirage par étape, le bruit de valeur et le bruit fractal.
    Rien n'alloue dans les fonctions appelées sur chaque case.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
    ========================================================================== */
 
 import { mulberry32 } from '../base.js';

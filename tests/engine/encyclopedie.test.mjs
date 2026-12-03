@@ -43,7 +43,7 @@ test('encyclopédie : ce qui est connu au début ne compte pas comme nouveau, pu
   // une graine : la page de la culture
   setInv(s, { graine_carotte: 1 });
   assert(majEncyclopedie(s).includes('carotte'));
-  // un minerai en main : la page des gisements (la mine n'est plus : docs/gisements.md, lot 4)
+  // un minerai en main : la page des gisements (la mine n'est plus : docs/historique/gisements.md, lot 4)
   assert(!pageConnue(s, 'gisements'));
   setInv(s, { minerai_fer: 1 });
   assert(majEncyclopedie(s).includes('gisements'));

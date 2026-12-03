@@ -8,7 +8,7 @@ entre biomes (fini l'escalier case par case) et l'eau du monde animée comme cel
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 4 faites), `docs/fiches/README.md`, puis :
+- Lire d'abord `docs/historique/grand-monde.md` (étapes 1 à 4 faites), `docs/fiches/README.md`, puis :
   - `js/engine/monde-sol.js` (le sol de chaque case d'après ses quatre coins, l'ordre des sols,
     l'eau, les chemins, le gué), `js/monde-worker.js`, `js/ui/monde-sol.js` (le Worker, le cache,
     le sol uni provisoire), `js/carte/ferme/sol.js` (`paintMonde`, `paintRegion`, les tuiles
@@ -61,7 +61,7 @@ entre biomes (fini l'escalier case par case) et l'eau du monde animée comme cel
   manquante ni couture ; la ferme identique.
 - L'eau du monde bouge (et reste immobile avec « animations réduites »), sans faire baisser la
   fluidité (mesurer le temps d'une image avant/après en marchant le long de la côte).
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 5a fait ;
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md` : 5a fait ;
   `docs/fiches/README.md` : 5a fait).
 
 ## Vérifications

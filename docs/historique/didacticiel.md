@@ -1,5 +1,7 @@
 # La refonte du didacticiel
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Le didacticiel d'une nouvelle partie (31 étapes en une seule file : `js/engine/didacticiel.js`,
 `js/ui/didacticiel.js`) est refondu en trois lots :
 

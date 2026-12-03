@@ -9,7 +9,7 @@ dans la sauvegarde et repousse avec le temps.
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 5 faites), `docs/fiches/README.md`, puis :
+- Lire d'abord `docs/historique/grand-monde.md` (étapes 1 à 5 faites), `docs/fiches/README.md`, puis :
   - les décors du monde : `js/engine/monde-vegetation.js`, `js/engine/monde-roches.js`,
     `data/monde.json` (`VEGETATION`, `ROCHES`), `js/monde-worker.js`, `js/ui/monde-sol.js` (le
     Worker, le cache par région), `js/carte/ferme/vegetation.js` (les images du monde, les petites
@@ -80,7 +80,7 @@ dans la sauvegarde et repousse avec le temps.
   sont ceux de la ferme, le butin entre dans l'inventaire ; on passe ensuite là où était l'arbre ;
   en partant loin puis en revenant, ce qui a été pris l'est toujours ; après le délai, ça repousse.
 - La ferme et ses arbres, rochers, herbes se comportent comme avant.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 6a fait ;
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md` : 6a fait ;
   `docs/fiches/README.md` : 6a fait ; l'aide et l'encyclopédie pour les nouveaux objets).
 
 ## Vérifications

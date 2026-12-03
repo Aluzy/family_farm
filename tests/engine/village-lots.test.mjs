@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les calculs gardés le temps d'un pas (fiche I9g, les performances ; docs/ile.md, « Les
+   Tests du moteur : les calculs gardés le temps d'un pas (fiche I9g, les performances ; docs/historique/ile.md, « Les
    performances »). Ce qui parcourt tous les blocs posés (les pièces closes, les maisons des villageois, les cases
    couvertes, le quai, les cases devant un comptoir, le nombre de blocs et de sols) n'est relevé qu'une fois par pas « en
    lot » (js/engine/blocs.js enLot) : le pas du monde (I9d), et depuis I9g le tick de la page, le pas de la ferme, la nuit

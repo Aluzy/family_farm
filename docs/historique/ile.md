@@ -1,10 +1,12 @@
 # L'île à bâtir — la conception de référence
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Ce document fait foi pour le jeu depuis la bascule (fiche I9h, version 2.0.0, novembre 2026) : l'île à bâtir est
 le jeu. Il remplace ce que `docs/grand-monde.md` disait des hameaux, des habitants et de la calèche, et
 `docs/recit/` (retiré ; il reste sur la branche `archive/jeu-avant-ile`, avec le jeu d'avant). Pour le reste
 (la ferme, l'énergie, les cultures, les bêtes, la cuisine, la construction), `docs/conception.md` fait foi. Les
-fiches du chantier sont dans [`docs/fiches/ile/`](fiches/ile/README.md) ; les réglages de l'île, dans
+fiches du chantier sont dans [`docs/fiches/ile/`](../fiches/ile/README.md) ; les réglages de l'île, dans
 `data/village.json`.
 
 **L'état du chantier** : terminé. Toutes les fiches sont faites, I9h comprise (l'allumage en 2.0.0, puis le
@@ -630,7 +632,7 @@ Ce que chaque villageois a coûté et produit, hier et sur les sept derniers jou
 avec : dans `node scripts/simulate.mjs --village`, le village restait bloqué à trois villageois. Le moteur :
 `js/engine/garde-manger.js` ; les réglages : `VILLAGE.GARDE_MANGER` (`data/village.json`) et
 `SIMULATION.VILLAGEOIS.GARDE_MANGER` ; la page : `js/ui/garde-manger.js` ; la fiche :
-[`docs/fiches/ile/I3e-cuisine-collective.md`](fiches/ile/I3e-cuisine-collective.md).
+[`docs/fiches/ile/I3e-cuisine-collective.md`](../fiches/ile/I3e-cuisine-collective.md).
 
 - **Le constat, avant** (graine 1, 80 nuits) : la boîte à nourriture tient 6 aliments × 10 ; le réfrigérateur, qui la
   remplace dès son achat (nuit 49 chez le joueur appliqué), 25 unités au niveau 1. Remplis de légumes crus (une carotte :

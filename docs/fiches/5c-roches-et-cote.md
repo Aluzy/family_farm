@@ -9,7 +9,7 @@ déferlent). Décor seulement : casser ou ramasser dans le monde viendra à l'é
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 4, 5a et 5b faites), `docs/fiches/README.md`, puis :
+- Lire d'abord `docs/historique/grand-monde.md` (étapes 1 à 4, 5a et 5b faites), `docs/fiches/README.md`, puis :
   - le monde : `js/engine/monde-gen.js`, `data/monde.json` (biomes, plan, `VEGETATION`),
     `js/engine/monde-sol.js` (sols, raccords, falaise et sa paroi en sol, `caseMarchable`),
     `js/engine/monde-vegetation.js` (la pose par région dans le Worker : listes d'objets
@@ -76,7 +76,7 @@ déferlent). Décor seulement : casser ou ramasser dans le monde viendra à l'é
   la ferme ; on bute sur les gros blocs, on longe les falaises, on suit les chemins ; la ferme est
   identique.
 - La fluidité ne baisse pas de façon notable (mesures avant/après dans le compte rendu).
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 5c et l'étape 5
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md` : 5c et l'étape 5
   faits ; `docs/fiches/README.md` : 5c fait).
 
 ## Vérifications

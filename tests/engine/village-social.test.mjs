@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la vie sociale des villageois (I3b+, après la fiche I3b ; docs/ile.md ;
+   Tests du chantier « l'île à bâtir » : la vie sociale des villageois (I3b+, après la fiche I3b ; docs/historique/ile.md ;
    js/engine/villageois-liens.js, js/engine/villageois-journee.js).
    - qui se connaît (connaissance) : déduit des jours passés ensemble, des maisons voisines, de la table commune et
      d'une affinité tirée de la graine ; symétrique ; la famille, connue dès l'arrivée, amie ensuite ; déterministe ;

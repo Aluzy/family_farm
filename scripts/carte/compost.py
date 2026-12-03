@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Le bac à compost (js/engine/compost.js, docs/compost.md), maquette C3 : un bac de planches debout, son
+"""Le bac à compost (js/engine/compost.js, docs/historique/compost.md), maquette C3 : un bac de planches debout, son
 couvercle relevé contre le fond, vu de haut à 45° comme les autres blocs.
 
 Le dessin est fait en coordonnées continues (une case = 16 unités), échantillonnées au centre de chaque pixel :

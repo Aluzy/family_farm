@@ -14,7 +14,7 @@ tous les joueurs, qui les voient aux mêmes endroits faire les mêmes choses.
   `liens.js` (I6b), les traits (I6c), `vocations.js` (I8a). Tous déterministes, à graine.
 - La position déduite de l'heure (I3b, point 4) : pensée pour cette fiche.
 - Aujourd'hui, la nuit d'un monde partagé ne fait que la ferme et n'a « ni hameaux à faire vivre »
-  (`docs/monde-partage.md`) ; `voisinsNuit` ne tourne pas dans un monde partagé (`voisins.js`).
+  (`docs/historique/monde-partage.md`) ; `voisinsNuit` ne tourne pas dans un monde partagé (`voisins.js`).
 - Le serveur : `worker/src/monde.mjs`, les limites de temps de calcul d'un Durable Object.
 
 ## À faire
@@ -29,7 +29,7 @@ tous les joueurs, qui les voient aux mêmes endroits faire les mêmes choses.
    horaire (mêmes postes, mêmes trajets, à la graine) ; aucune position n'est envoyée. Le geste
    affiché et l'action jouée par le serveur tombent à la même heure. La règle du solo, « ce qui se
    passe sous les yeux compte une fois », devient en ligne « le serveur seul fait compter » :
-   l'écrire dans `docs/monde-partage.md`.
+   l'écrire dans `docs/historique/monde-partage.md`.
 3. **Parler et offrir** : l'amitié est **par joueur** (chacun a la sienne avec chaque villageois) ;
    les liens entre villageois sont du monde. Les commandes `villageois.parler`, `villageois.offrir`.
 4. **Le tableau** (I3d) est celui du monde, le même pour tous.

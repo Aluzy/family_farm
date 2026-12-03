@@ -1,7 +1,7 @@
 /* ==========================================================================
    Les outils de la grille de l'île : les voisines, les cases reliées, les groupes, la distance (chanfrein 3-4),
    les flous, la part de terre autour, le limiteur de pente, la file de priorité, les seuils.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
    ========================================================================== */
 
 // Les quatre voisines d'une case (dx, dy).

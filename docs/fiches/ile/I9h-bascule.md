@@ -8,7 +8,7 @@ documentation.
 
 ## Contexte
 
-- Toutes les fiches du chantier sont faites ; `docs/ile.md` les marque « fait ».
+- Toutes les fiches du chantier sont faites ; `docs/historique/ile.md` les marque « fait ».
 - `VILLAGE.ACTIF` et `villageActif` (I0a) ; la migration solo (I7f) et celle des mondes (I9f) ;
   les textes préparés pour la page d'accueil et le README (I7d).
 - La mise en ligne : `.github/workflows/site.yml` (les tests, les fichiers générés vérifiés, la
@@ -17,7 +17,7 @@ documentation.
 
 ## À faire
 
-> Décision D16 (docs/ile.md) : la pierre de lune n'a plus d'effet magique. En retirant le récit, retirer aussi
+> Décision D16 (docs/historique/ile.md) : la pierre de lune n'a plus d'effet magique. En retirant le récit, retirer aussi
 > l'objet `pierre_lune`, `facteurPousse` (crops.js) et la lueur de la ferme qui l'accompagne (stage.js) ; garder
 > les effets de la lune sur les cultures (`LUNE`, lune.js).
 
@@ -36,9 +36,9 @@ documentation.
    Les migrations d'avant restent (une vieille partie doit toujours pouvoir se charger).
 4. **Renommer** ce qui porte encore un nom d'avant dans le code vivant (habitant → villageois,
    hameau → village) là où c'est sans risque ; lister ce qui reste.
-5. **La documentation** : `README.md` (le jeu, les règles en bref, la structure), `docs/ile.md`
-   (devient la conception de référence), `docs/conception.md` et `docs/grand-monde.md` (une note en
-   tête : ce qui est remplacé), `docs/monde-partage.md`, l'encyclopédie (une seule source),
+5. **La documentation** : `README.md` (le jeu, les règles en bref, la structure), `docs/historique/ile.md`
+   (devient la conception de référence), `docs/historique/conception.md` et `docs/historique/grand-monde.md` (une note en
+   tête : ce qui est remplacé), `docs/historique/monde-partage.md`, l'encyclopédie (une seule source),
    `CLAUDE.md` (les habitudes : `data/village.json`).
 6. **Le site** : la page d'accueil et sa capture, `encyclopedie.html`, les CGV si elles citent le
    jeu.
@@ -54,7 +54,7 @@ documentation.
   par-dessus pour une île (`ilePartagee`). À la bascule, toutes les parties sont des îles : `GRILLE_ILE` devient la
   grille, et la branche « ferme d'avant » de `roleDemande` s'en va avec `villageActif`.
 - **`ROLES_TEXTE`** (`js/ui/en-ligne.js`, la fenêtre 👥) a deux versions, la ferme et l'île : garder celle de l'île.
-- **Le but du jeu en ligne** (aider l'île d'un ami) est dans `docs/monde-partage.md` § 10 et `docs/ile.md` : le reprendre
+- **Le but du jeu en ligne** (aider l'île d'un ami) est dans `docs/historique/monde-partage.md` § 10 et `docs/historique/ile.md` : le reprendre
   dans le README et la page d'accueil.
 
 ## Revu par I9f (la mise en ligne, la migration des mondes)
@@ -108,7 +108,7 @@ livraison se fait en deux PR : la répétition et l'allumage, puis le retrait.
 
 ## Fait : la première PR (la répétition et l'allumage)
 
-Les points 1 et 2 ; rien n'est retiré du jeu d'avant (la seconde PR, plus bas). Le détail : `docs/ile.md`, « La bascule
+Les points 1 et 2 ; rien n'est retiré du jeu d'avant (la seconde PR, plus bas). Le détail : `docs/historique/ile.md`, « La bascule
 (I9h) ».
 
 0. **`main` fusionné** (un commit de fusion : `main` 01f8e5c, le niveau 2 de la maison, les objets accrochés aux murs, les
@@ -200,7 +200,7 @@ la branche « ferme d'avant » des mondes (Revu par I9f) ; refaire les tailles d
 
 ## Fait : la seconde PR (le retrait)
 
-Les points 3 à 6, en commits lisibles (294 fichiers, ≈ 25 000 lignes retirées). Le détail : `docs/ile.md`, « La bascule ».
+Les points 3 à 6, en commits lisibles (294 fichiers, ≈ 25 000 lignes retirées). Le détail : `docs/historique/ile.md`, « La bascule ».
 
 3. **Retiré** : le réglage (`VILLAGE.ACTIF`, `villageActif`, l'essai `?village=1` et son bandeau, `essaiDemande`,
    `allumerEssaiVillage`, `reglage-village.test.mjs`, `JEU_D_AVANT` et les tests du jeu d'avant, `--eteint`/`--village`
@@ -224,10 +224,10 @@ Les points 3 à 6, en commits lisibles (294 fichiers, ≈ 25 000 lignes retirée
    (`js/carte/ferme/habitants.js`) ; les étapes du didacticiel d'avant (`caleche`, `hameau_*` : leur rang est noté
    dans les parties). `grep -rE "recit|caleche|hameau" js/` : 560 lignes dans 90 fichiers, toutes de ces familles
    (les migrations 62, le générateur et le sol du monde 120, la carte 176, le reste : ces clés et des commentaires).
-5. **La documentation** : `README.md` (les textes préparés de `docs/ile/readme.md`), `docs/ile.md` (la conception de
-   référence), les notes de `docs/conception.md` et `docs/grand-monde.md`, `docs/monde-partage.md`, `worker/README.md`,
+5. **La documentation** : `README.md` (les textes préparés de `docs/historique/ile/readme.md`), `docs/historique/ile.md` (la conception de
+   référence), les notes de `docs/historique/conception.md` et `docs/historique/grand-monde.md`, `docs/historique/monde-partage.md`, `worker/README.md`,
    `CLAUDE.md` (les habitudes du dépôt).
-6. **Le site** : `index.html` (les textes préparés de `docs/ile/accueil.md` ; la capture de l'en-tête, une ferme du jeu,
+6. **Le site** : `index.html` (les textes préparés de `docs/historique/ile/accueil.md` ; la capture de l'en-tête, une ferme du jeu,
    gardée), `encyclopedie.html` régénérée ; les CGV ne citent pas le jeu d'avant.
 
 **Le jeu n'a pas changé** : `node scripts/simulate.mjs` (80 nuits) donne le même CSV et le même graphique qu'ad8a6b0

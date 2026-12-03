@@ -1,4 +1,4 @@
-/* ---------- G-1 : le temps qu'il fait (docs/phase-4.md ; data/meteo.json) ----------
+/* ---------- G-1 : le temps qu'il fait (docs/historique/phase-4.md ; data/meteo.json) ----------
    Chaque jour a son temps, tiré de la graine de la ferme et du jour (la même partie, le même ciel ; rien
    n'est gardé, sauf la pluie déjà tombée sur les cultures) : clair, une averse (de `debut` à `fin` h), ou la
    brume du matin (jusqu'à BRUME_FIN h). La carte le montre (la pluie, la brume : js/carte/ferme/meteo.js), le

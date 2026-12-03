@@ -7,7 +7,7 @@ valeur, le villageois garde une part de ce qu'il produit, et sa bourse sert à q
 
 ## Contexte
 
-- `docs/ile.md`, « Les constats » : la laine, le bois et les vêtements perdent de la valeur en étant
+- `docs/historique/ile.md`, « Les constats » : la laine, le bois et les vêtements perdent de la valeur en étant
   transformés ; un villageois rapporterait 2 à 7 fois ce qu'il mange ; les bourses ne sont jamais
   dépensées.
 - Les prix : `data/items.json` (`prix`), `data/general.json` (`MARCHE.MULTIPLICATEUR_PRODUCTION` : 2,

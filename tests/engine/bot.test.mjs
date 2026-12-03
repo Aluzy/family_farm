@@ -217,7 +217,7 @@ test('I0b : les comptes de la simulation, par nuit et par poste, tombent juste',
   const rows = simulatePlay(s, 'applique', 12);
   const somme = (o) => Object.values(o).reduce((t, v) => t + v, 0);
   assertEqual(rows.reduce((t, r) => t + somme(r.gains) - somme(r.depenses), 0), s.pieces - avant, 'gains − dépenses = pièces gagnées');
-  // (l'île : les graines viennent de la nature, le port ne vend rien ; docs/economie.md E4 ; les ventes : village-commerce)
+  // (l'île : les graines viennent de la nature, le port ne vend rien ; docs/jeu.md E4 ; les ventes : village-commerce)
   assert(!rows.some((r) => r.depenses.graines > 0), 'pas de graines achetées');
   assertEqual(
     ['Vente : Carotte', 'Vente : Pain', 'Vente : Œuf', 'Achat : Graines de carotte', 'Achat : Blé', 'Technologie : x', 'Amélioration : Pompe', 'Poulailler agrandi', 'Calèche : Miel'].map(posteSimulation),

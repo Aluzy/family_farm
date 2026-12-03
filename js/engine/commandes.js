@@ -564,9 +564,9 @@ export const COMMANDES = {
   },
   'bac.semer': { args: { case: 'case', fleur: 'fleur' }, executer: (state, { case: c, fleur }) => semerBac(state, c, fleur) },
   'bac.recolter': { args: { case: 'case' }, executer: (state, { case: c }) => recolterBac(state, c) },
-  // (l'île : monter la place du village d'un niveau, en pièces ; docs/ile-300.md)
+  // (l'île : monter la place du village d'un niveau, en pièces ; docs/historique/ile-300.md)
   'place.monter': { args: {}, executer: (state) => monterPlace(state) },
-  // (l'île : un don du joueur à la bourse du village ; docs/economie.md E16)
+  // (l'île : un don du joueur à la bourse du village ; docs/jeu.md E16)
   'village.don': {
     args: { quantite: 'quantite' },
     executer: (state, { quantite }) => {
@@ -575,7 +575,7 @@ export const COMMANDES = {
       return r;
     },
   },
-  // (l'île : les projets du village, le taux de la taxe au panneau de la mairie ; docs/economie.md E10, E15, E17)
+  // (l'île : les projets du village, le taux de la taxe au panneau de la mairie ; docs/jeu.md E10, E15, E17)
   'projet.choisir': { args: { sorte: 'texte' }, executer: (state, { sorte }) => choisirProjet(state, sorte) },
   'projet.abandonner': { args: {}, executer: (state) => abandonnerProjet(state) },
   'mairie.taux': { args: { quantite: 'quantite' }, executer: (state, { quantite }) => reglerTaux(state, quantite) },
@@ -742,7 +742,7 @@ export const COMMANDES = {
     args: { id: 'texte', outil: 'outil' },
     executer: (state, { id, outil }) => (outil === 'reprendre' ? reprendreOutil(state, id) : donnerOutil(state, id, outil)),
   },
-  // (l'île, docs/economie.md E12 : employé du joueur ou à son compte ; acheter à son panier)
+  // (l'île, docs/jeu.md E12 : employé du joueur ou à son compte ; acheter à son panier)
   'villageois.statut': {
     args: { id: 'texte', compte: 'drapeau?' },
     executer: (state, { id, compte = false }) => changerStatut(state, id, compte),

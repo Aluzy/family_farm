@@ -1,6 +1,6 @@
 # Fiche I2b — La charrette du village
 
-> **Fait** (voir « Ce qui est fait », en fin de fiche, et docs/ile.md, « La charrette du village »).
+> **Fait** (voir « Ce qui est fait », en fin de fiche, et docs/historique/ile.md, « La charrette du village »).
 
 ## Objectif
 
@@ -42,7 +42,7 @@ village et le port pour mettre un wagonnet qui serait l'évolution de la charret
   (le lingot de fer 20, la planche 6, la pierre 3, les récoltes 2 à 4, le pain 11, la laine 12).
 - **Les rôles en ligne** (`js/engine/roles.js`, I9e à faire), le village dans l'horloge commune (I9d :
   tout se déduit de l'heure, « le serveur seul fait compter »).
-- `docs/ile.md`, sections I2, I3c, I8b, I9c.
+- `docs/historique/ile.md`, sections I2, I3c, I8b, I9c.
 
 ## Ce qu'est la charrette du village (la proposition)
 

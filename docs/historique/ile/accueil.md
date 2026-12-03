@@ -1,5 +1,7 @@
 # La page d'accueil de l'île à bâtir (textes préparés, fiche I7d)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../../jeu.md) (voir [l'historique](../README.md)).
+
 > **Mis en place à la bascule (I9h, le retrait)** : `index.html` reprend ces textes (la capture de l'en-tête,
 > `assets/accueil_ferme.webp`, une ferme du jeu, n'a rien du récit : gardée). Ce document reste pour l'histoire.
 

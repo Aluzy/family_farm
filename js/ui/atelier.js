@@ -1,4 +1,4 @@
-// atelier.js — la ferme générée (docs/carte-generee.md, étape 3) : l'Atelier (une fenêtre de la
+// atelier.js — la ferme générée (docs/historique/carte-generee.md, étape 3) : l'Atelier (une fenêtre de la
 // carte : un appui sur l'Atelier posé, sur la ferme générée seulement) et ce qu'on ramasse à la
 // main sur la carte.
 //

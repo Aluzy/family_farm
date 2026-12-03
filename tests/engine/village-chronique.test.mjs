@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la chronique et les noms (fiche I7g ; docs/ile.md ; js/engine/chronique.js,
+   Tests du chantier « l'île à bâtir » : la chronique et les noms (fiche I7g ; docs/historique/ile.md ; js/engine/chronique.js,
    js/engine/noms.js, js/ui/chronique-html.js).
    - les noms : l'île nommée à la graine, bornés comme le nom de famille, proposés à la graine (« un autre nom »), le
      village nommé au troisième villageois, un commerce à son ouverture, une maison ;

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   La vocation « ferme productive » (le chantier « l'île à bâtir », docs/ile.md, fiche I8b ; les réglages :
+   La vocation « ferme productive » (le chantier « l'île à bâtir », docs/historique/ile.md, fiche I8b ; les réglages :
    data/village.json VOCATIONS.production ; le socle : js/engine/vocations.js, où son calcul s'enregistre).
 
    Une grosse économie, une ferme presque industrielle et automatisée : le score monte avec

@@ -1,5 +1,7 @@
 # Les gisements de minerai
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 La mine disparaît (un chantier en quatre lots) : le minerai se trouve désormais en surface, dans des **gisements**,
 des tas de blocs de pierre riches en veines et en pépites de métal (maquette G4, façon mines d'Age of Empires).
 

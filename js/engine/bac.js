@@ -1,6 +1,6 @@
 /* ==========================================================================
    Le bac, ses commandes, le catalogue d'import et les niveaux du port (le chantier « l'île à bâtir »,
-   docs/ile.md, fiche I1c). Les réglages : data/village.json (PORT.BAC, PORT.COMMANDES, PORT.IMPORT,
+   docs/historique/ile.md, fiche I1c). Les réglages : data/village.json (PORT.BAC, PORT.COMMANDES, PORT.IMPORT,
    PORT.NIVEAUX). La scène ne le montre pas encore sur l'île (sa scène d'avant, sur le port des hameaux, est retirée au lot 1c du ménage) ; la fenêtre : js/ui/port.js.
 
    La vente reste libre (fiche I1b) : sous la halle, tout se vend, sans quota ni attente. Le bac « emporte
@@ -439,7 +439,7 @@ export function articleRefus(state, a) {
 // plants sauvages inscrits, fiche I7e).
 export function catalogueImport(state) {
   const out = [];
-  if (estPartieIle(state)) return out; // (l'île : rien ne s'achète au port, ni import, docs/economie.md E4)
+  if (estPartieIle(state)) return out; // (l'île : rien ne s'achète au port, ni import, docs/jeu.md E4)
   const R = DATA.PORT.IMPORT.RANGS;
   for (const r of R) {
     for (const a of r) {
@@ -553,7 +553,7 @@ export function prochainNiveau(state) {
   if (n >= N.length) return null;
   const def = N[n], prix = def.prix || {};
   const materiaux = {}, manque = {};
-  // (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/economie.md)
+  // (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/jeu.md)
   if (!estPartieIle(state)) for (const [k, v] of Object.entries(prix)) if (k !== 'pieces' && v > 0) materiaux[k] = v;
   for (const [k, v] of Object.entries(materiaux)) { const r = v - (p.chantier[k] || 0); if (r > 0) manque[k] = r; }
   const plafond = (DATA.VILLAGE.ARRIVEE.PLAFOND || {})[n + 1];

@@ -1,4 +1,4 @@
-# Ce qu'on ramasse sur la ferme générée (docs/carte-generee.md, étape 3) : la petite pierre, le
+# Ce qu'on ramasse sur la ferme générée (docs/historique/carte-generee.md, étape 3) : la petite pierre, le
 # morceau de bois et la fibre que la faux lâche, posés au sol (le bas de l'image est le pied),
 # puis une grappe de baies (posée plusieurs fois sur un buisson), puis la paille (une gerbe
 # couchée, liée au milieu), la pomme de pin et le gland qu'un arbre abattu laisse, les jeunes
@@ -280,7 +280,7 @@ POUSSE_ARBRE = [
 ]
 
 
-# un éclat de minerai (les gisements, docs/gisements.md) : un caillou gris piqué de métal, à la lumière en haut à
+# un éclat de minerai (les gisements, docs/historique/gisements.md) : un caillou gris piqué de métal, à la lumière en haut à
 # gauche ; m, M, W : le métal (sombre, moyen, éclat), dans les teintes des gisements (scripts/carte/gisements.py)
 MINERAI = [
     '.....bbcc.......',

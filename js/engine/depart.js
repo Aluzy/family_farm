@@ -14,7 +14,7 @@ import { vuInitial } from './monde-vu.js';
 
 /* ---------- version 1.12 (v2, lot 8) : le départ d'une nouvelle partie ---------- */
 
-// Une nouvelle partie (docs/carte-generee.md) : la famille arrive sur une terre sauvage, la ferme
+// Une nouvelle partie (docs/historique/carte-generee.md) : la famille arrive sur une terre sauvage, la ferme
 // générée de la graine de la partie (createInitialState). Rien n'y est bâti : le foyer,
 // le panneau, la batterie, la pompe et la citerne se fabriquent à l'Atelier et se posent ; la
 // Zone de culture est en herbe et il n'y a ni houe ni graines : seulement
@@ -40,7 +40,7 @@ export function createNewGame(seed = 1, famille = null) {
   state.famille.nom = D.NOM;
   state.famille.principal = state.famille.membres.find((m) => !m.enfant).id;
   state.famille.configuree = false;
-  // (l'île de 300 × 300, docs/ile-300.md étape 7 : toute partie neuve s'y installe)
+  // (l'île de 300 × 300, docs/historique/ile-300.md étape 7 : toute partie neuve s'y installe)
   installerIle(state, String(seed), addItem, creerIle);
   // (le brouillard, fiche 14b : rien de vu, sauf le cercle de vue autour du point d'apparition)
   state.monde.vu = vuInitial(farmTerrain(state), state.monde.ici);
@@ -54,7 +54,7 @@ export function createNewGame(seed = 1, famille = null) {
 
 /* -- la ferme générée -- */
 
-// La partie passe sur la ferme générée d'après `graine` (docs/carte-generee.md). Les terres, les
+// La partie passe sur la ferme générée d'après `graine` (docs/historique/carte-generee.md). Les terres, les
 // blocs posés, les arbres abattus et les rochers cassés d'une autre ferme n'y ont pas de sens :
 // la partie repart des parcelles de départ (une partie neuve, sans terre, n'en reçoit pas), sans
 // rien de bâti, tous les arbres debout et tous les rochers entiers.

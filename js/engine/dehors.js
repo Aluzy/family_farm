@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Les chemins et les rails posés, et l'effet du chemin (le chantier « l'île à bâtir », fiche I2 ; docs/ile.md, D8).
+   Les chemins et les rails posés, et l'effet du chemin (le chantier « l'île à bâtir », fiche I2 ; docs/historique/ile.md, D8).
    Les réglages : data/village.json (VILLAGE.CHEMIN).
 
    - state.dehors = { troncon, chemins, rails } : les cases de chemin et de rails posées, sous une forme compacte

@@ -1,5 +1,7 @@
 # La vigne (lot 4 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Une culture pérenne de la zone de culture : le pied de vigne reste dans sa parcelle après la vendange et refait ses
 grappes, sans être replanté.
 

@@ -7,7 +7,7 @@ venu débarque, s'y installe, y dort et y mange. Il ne travaille pas encore (I3c
 
 ## Contexte
 
-- `docs/ile.md` (D3, « Sans pénalité »).
+- `docs/historique/ile.md` (D3, « Sans pénalité »).
 - Le moteur des habitants, à reprendre : `js/engine/habitants.js` (un foyer : `membres`, `bourse`,
   `garde`, `bonheur`, `journal` ; le tirage à graine des prénoms et des personnages ; la journée
   d'un foyer la nuit), `data/monde.json` (`HABITANTS` : `PRENOMS`, `PERSOS`, `APPARENCE`, `ARGENT`),

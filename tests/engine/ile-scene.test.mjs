@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : l'île vue par la scène (js/engine/ile/scene.js ; docs/ile-300.md, étape 7b). Les régions ont la
+   Tests du moteur : l'île vue par la scène (js/engine/ile/scene.js ; docs/historique/ile-300.md, étape 7b). Les régions ont la
    forme de celles du grand monde d'avant (la scène les peint sans changer) ; chaque objet de l'île y a son dessin ; la
    marche suit l'île ; une région change quand l'île change.
    Lancer seul : node --test tests/engine/ile-scene.test.mjs (ou node tests/run-tests.mjs ile-scene).

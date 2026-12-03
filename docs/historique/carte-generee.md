@@ -1,5 +1,7 @@
 # La ferme générée (projet)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Une ferme quatre fois plus grande que la carte dessinée dans Tiled, générée d'après une graine,
 sans bâtiment au départ : on ramasse, on fabrique et on construit bloc par bloc.
 

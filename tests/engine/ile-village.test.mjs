@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : le village de l'île (js/engine/ile/village.js ; docs/ile-300.md, étapes E à H). La place (le
+   Tests du moteur : le village de l'île (js/engine/ile/village.js ; docs/historique/ile-300.md, étapes E à H). La place (le
    panneau du village) fixe combien de villageois arrivent ; elle monte de niveau en pièces ; le comptoir du port se
    pose au bord de la mer, un seul ; le port ne commerce qu'une fois le village fondé.
    Lancer seul : node --test tests/engine/ile-village.test.mjs (ou node tests/run-tests.mjs ile-village).
@@ -52,7 +52,7 @@ test('la place pleine refuse ; un niveau de plus, payé en pièces, en accueille
   poser(s, VI.PLACE, s.monde.ici + 5);
   s.villageois = [{ id: 'vg-1', arrive: 1 }];
   assert.match(refusArriveeIle(s, 9), /n'accueille que/);
-  // (la bourse du village paie, docs/economie.md E14)
+  // (la bourse du village paie, docs/jeu.md E14)
   economie(s).bourse = VI.NIVEAUX[1].prix - 1;
   assert.equal(monterPlace(s).ok, false);
   economie(s).bourse = VI.NIVEAUX[1].prix + 10;

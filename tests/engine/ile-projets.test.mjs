@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les projets du village de l'île (js/engine/ile/projets.js ; docs/economie.md E15, E17). Un à la
+   Tests du moteur : les projets du village de l'île (js/engine/ile/projets.js ; docs/jeu.md E15, E17). Un à la
    fois, payé par la bourse du village dès qu'elle a la somme ; le village donne les blocs ; le bâtiment est fini quand
    ils sont tous posés et que le meuble clé est dans une pièce close. Développer le port : le port monte d'un niveau.
    Lancer seul : node --test tests/engine/ile-projets.test.mjs

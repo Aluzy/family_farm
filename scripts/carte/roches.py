@@ -1,4 +1,4 @@
-# Les rochers, les falaises et la côte du grand monde (docs/grand-monde.md, étape 5 : fiche 5c),
+# Les rochers, les falaises et la côte du grand monde (docs/historique/grand-monde.md, étape 5 : fiche 5c),
 # dans le style des rochers de la ferme (scripts/carte/rochers.py : vue de haut à 45°, lumière en
 # haut à gauche, pierre taillée en pans plats, contour sombre d'un pixel, le dessus clair et le
 # flanc avant dans l'ombre) et de la végétation de la fiche 5b (scripts/carte/vegetation.py).

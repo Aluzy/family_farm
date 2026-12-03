@@ -19,7 +19,7 @@ import { estPartieIle } from './ile/jeu.js';
    le plus près possible (en spirale). Les blocs sont posés comme le
    joueur les poserait (poserBloc : leurs objets d'abord dans l'inventaire) : les murs, la porte, le
    plancher, puis les paillasses (elles demandent une pièce close). Le brouillard du départ se lève autour de
-   lui. Voir docs/didacticiel.md. */
+   lui. Voir docs/historique/didacticiel.md. */
 
 const A = () => DATA.DIDACTICIEL.ABRI;
 const TOIT = 4;   // les rangées au-dessus de l'abri que son toit recouvre (à l'écran)
@@ -84,7 +84,7 @@ export function besoinsAbri(state) {
 
 // `o.paye` : le joueur automatique le bâtit sur l'île avec ce qu'il a fabriqué (besoinsAbri), rien n'est donné.
 export function batirAbriDepart(state, o = {}) {
-  // (l'île de 300 × 300, docs/ile-300.md C18 : rien de bâti au départ ; le joueur a sa tente, à poser où il veut)
+  // (l'île de 300 × 300, docs/historique/ile-300.md C18 : rien de bâti au départ ; le joueur a sa tente, à poser où il veut)
   if (estPartieIle(state) && !o.paye) return { ok: false, ile: true };
   if (state.abriDepart) return { ok: true, plan: state.abriDepart };
   const T = farmTerrain(state), W = T.LARGEUR, n = Math.max(1, (state.famille && state.famille.membres.length) || 1);

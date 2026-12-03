@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : les objectifs sans récit, les paliers de l'île (docs/ile.md,
+   Tests du chantier « l'île à bâtir » : les objectifs sans récit, les paliers de l'île (docs/historique/ile.md,
    fiche I7a ; js/engine/paliers.js, data/village.json VILLAGE.PALIERS).
    Lancer seul : node --test tests/engine/village-paliers.test.mjs (ou node tests/run-tests.mjs village-paliers).
 

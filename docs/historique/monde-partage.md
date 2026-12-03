@@ -1,5 +1,7 @@
 # Le monde partagé : la ferme, et seulement la ferme
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Ce document affine l'axe E de la stratégie (« Multijoueur coopératif et mondes persistants ») après les
 lots E-0 à E-7. Il fixe **ce qu'est un monde partagé** : la zone de la ferme. Le reste du grand monde
 reste à la partie solo de son propriétaire.

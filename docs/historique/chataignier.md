@@ -1,5 +1,7 @@
 # Le châtaignier (lot 4 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Un grand arbre des forêts du grand monde, où l'on cueille les châtaignes de la crème de marrons (la recette ne change
 pas : 4 châtaignes et du sucre ou du miel).
 

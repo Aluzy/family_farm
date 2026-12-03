@@ -8,12 +8,12 @@ pièces par jour et les vend dans sa boutique. Tout reste artisanal.
 
 ## Contexte
 
-- `docs/ile.md` (D5, D15). I3c (les tâches), I4 (la fourchette de valeur, la bourse, l'étal), I6a
+- `docs/historique/ile.md` (D5, D15). I3c (les tâches), I4 (la fourchette de valeur, la bourse, l'étal), I6a
   (l'amitié avec le joueur, les demandes).
 - Les ateliers sur commande d'aujourd'hui, à remplacer : `js/engine/ile.js` (`ILE.ATELIERS` : la
   scierie, le tissage, la couture, « commande » et « meubles »), `data/ile.json`.
 - Les bâtiments reconnus par un bloc clé : `js/engine/blocs.js` (nichoir : le Poulailler ; meule : le
-  Moulin…), `js/engine/atelier.js` (recettes, catégories), `docs/gisements.md`, `docs/pioche.md`
+  Moulin…), `js/engine/atelier.js` (recettes, catégories), `docs/historique/gisements.md`, `docs/historique/pioche.md`
   (minerais, lingots, niveaux de pioche).
 - Les enseignes : `scripts/batiments/enseignes.py`, `tests/engine/enseignes.test.mjs`.
 - Le feu et la fumée : `js/carte/ferme/vapeur.js`, `scripts/batiments/cheminees.py`, `four.py`.

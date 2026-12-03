@@ -1,4 +1,7 @@
 # Moon Bloom Village — Idle Game d'autonomie alimentaire
+
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 ## Document de conception v15 : 3 structures organisationnelles & stratégie de développement web
 
 > **Depuis la bascule (version 2.0.0, fiche I9h), le jeu est « l'île à bâtir »** : [`ile.md`](ile.md) fait foi pour
@@ -121,7 +124,7 @@
 >- **Chapitres (FLU-36)** : une tâche oui/non (cible 1 : réparer, acheter…) n'a que sa case,
 >   sans barre de progression.
 >- **Pastille « à faire » de la carte (FLU-37)** : même dessin, mais le bouton mesure 44 × 44 px.
->- **Test sans aide (FLU-40)** : [`docs/test-utilisateur.md`](test-utilisateur.md) : consignes à
+>- **Test sans aide (FLU-40)** : [`docs/test-utilisateur.md`](../test-utilisateur.md) : consignes à
 >   lire, 5 tâches, grille de notes (durée, hésitations de plus de 5 s, questions). Reste à le
 >   faire passer aux bêta-testeuses sur un vrai téléphone.
 >- **Mesure (FLU-39)** : `node scripts/mesure-touches.mjs` compte **22 touches** d'une nouvelle

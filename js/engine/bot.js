@@ -173,7 +173,7 @@ function botOutil(state, id) {
 // n'est libre et que le port en laisse venir un de plus (ses pièces maîtresses fabriquées à l'Atelier, les murs
 // posés d'un coup : testMaisonVillageois) ; puis à chacun la première tâche de TACHES que personne n'a et qui a
 // son poste, avec l'outil qu'elle demande (fabriqué à l'Atelier, puis donné).
-// L'île de 300 × 300 (docs/ile-300.md) : la place du village (le panneau) près de chez lui, puis le comptoir du port sur
+// L'île de 300 × 300 (docs/historique/ile-300.md) : la place du village (le panneau) près de chez lui, puis le comptoir du port sur
 // la rive la plus proche ; fabriqués dès qu'il le peut. → rien.
 function botIle(state) {
   if (!estPartieIle(state)) return;
@@ -1208,7 +1208,7 @@ function botAcheter(state, item, qty) {
   return acheterAuPort(state, item, qty, null, { sansPresence: true });
 }
 
-// L'île (docs/economie.md E4 : le port ne vend rien) : une graine se trouve dans la nature, en récoltant une plante qui
+// L'île (docs/jeu.md E4 : le port ne vend rien) : une graine se trouve dans la nature, en récoltant une plante qui
 // la donne (sa chance, GRAINES.CHANCE), de la plus proche à la plus loin ; quelques plantes au plus par graine.
 function botGraineIle(state, item, qty) {
   const ile = ileDeLaPartie(state), cat = catalogue(), n = ile.n, ici = state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : 0;

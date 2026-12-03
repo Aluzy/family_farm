@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Les contrats d'export (le chantier « l'île à bâtir », docs/ile.md, fiche I8b ; les réglages : data/village.json
+   Les contrats d'export (le chantier « l'île à bâtir », docs/historique/ile.md, fiche I8b ; les réglages : data/village.json
    PRODUCTION.CONTRATS ; la fenêtre : l'onglet Contrats du port, js/ui/port.js).
 
    De grosses commandes sur plusieurs passages du bac (« 100 pains », « 30 fromages frais »), avec une prime. À partir
@@ -74,7 +74,7 @@ export function valeurContrat(state, n) {
 export function tirerContrats(state, jour) {
   const C = CC(), n = niveauPort(state);
   const liste = objetsContrat(state);
-  // (l'île : pas de contrats d'export, docs/economie.md E6)
+  // (l'île : pas de contrats d'export, docs/jeu.md E6)
   const nombre = estPartieIle(state) ? 0 : Math.min(contratsParPassage(n), liste.length);
   const rnd = mulberry32(hache(`${farmSeed(state) || 'ile'}:contrat:${jour}`));
   const out = [], pris = new Set(), valeur = valeurContrat(state, n), pas = Math.max(1, Number(C.ARRONDI) || 1);

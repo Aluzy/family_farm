@@ -32,7 +32,7 @@ import { commencerNouveauDepart } from './depart-ile.js';
    objectifs-compte.js), atteints ([quoi] : les états atteints), base ({ pris : les prises du monde au début du
    jour }), recu (le jour du jeu où sa récompense a été donnée, ou null), tire (après la semaine : le jour tiré,
    { titre, intro, recompense, objectifs }), changes (les objectifs changés aujourd'hui) }.
-   Une partie d'avant (state.didacticiel) n'en a pas : elle garde son didacticiel. Voir docs/didacticiel.md.
+   Une partie d'avant (state.didacticiel) n'en a pas : elle garde son didacticiel. Voir docs/historique/didacticiel.md.
 
    L'île à bâtir (fiche I7a) : la semaine est celle du nouveau départ
    (DATA.VILLAGE.OBJECTIFS.SEMAINE : sans phrase d'ambiance, ni hameau ni calèche) et les objectifs tirés gagnent

@@ -1,5 +1,7 @@
 # Les bassins (lot 3 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Après les colorants (`docs/colorants.md`) et les bacs à fleurs (`docs/bacs-a-fleurs.md`) : des bassins que l'on
 construit case par case, qui se raccordent, avec l'eau vivante des étangs et des nénuphars.
 

@@ -1,31 +1,23 @@
 # 🌾 Moon Bloom Village
 
-Un jeu de gestion et de village en pixel art : on débarque **seul ou en famille** sur une **île vierge**, avec un
-abri sur la terre de la ferme et un **port** au bout du chemin. Tout le reste est à bâtir. On y ramasse des pierres
-et du bois, on fauche l'herbe haute (des fibres, des bottes de paille par la botteleuse), on fabrique à l'Atelier, on
-**construit bloc par bloc** (murs, portes, fenêtres, étage, toits), on cultive, on élève poules, moutons, vaches et
-abeilles, on cuisine, et l'on brise à la pioche les gisements veinés de métal. Ce qu'on a en trop, on le **porte au
-port** : on y vend sans limite (le bac emporte tout), on y achète des graines, on y honore les commandes du bac, on
-y fait venir ce que l'île ne donne pas. Des **villageois** débarquent du bac : on leur bâtit une maison, on leur
-donne une tâche, on se lie d'amitié avec eux ; ils se lient entre eux, ouvrent des **commerces d'artisans**, et l'île
-prend une **vocation** (un village convivial, une ferme productive). La ferme est au centre du **grand monde**, une
-seule carte de biomes (prairie, forêt profonde, marais, lande, montagne, côte, mer) cachée au départ et découverte en
-marchant ou à cheval : des gisements et des cristaux qui luisent la nuit, de quoi ramasser, pêcher et chasser des
-yeux. Il n'y a pas d'histoire écrite : le joueur nomme son île et son village, et une **chronique** note ce qui s'y
-passe ([`docs/ile.md`](docs/ile.md)). Le jeu d'avant l'île à bâtir (son récit, ses hameaux, sa calèche) est gardé tel
-quel sur la branche `archive/jeu-avant-ile` (créée le 14 novembre 2026 depuis `main`, 01f8e5c) ; les anciennes
-autres cartes (la ville, le chemin de transition, la montagne, la plage, le train, l'école, l'infra-monde), sur
-`archive/jeu-avant-grand-monde`. Ce qu'il faut pour qu'une partie d'avant passe sur l'île, une fois, à son
-ouverture (sa copie gardée dans ⚙️ Options), est dans `js/engine/migration-ile.js` et `js/engine/migration-avant.js` ;
-les réglages de l'île sont dans `data/village.json`.
+Un jeu de gestion et de village en pixel art : on débarque **seul ou en famille** sur une **île déserte** de
+300 × 300 cases, avec une tente. Rien n'est bâti. On y ramasse des pierres et du bois, on fauche l'herbe haute, on
+fabrique à l'Atelier, on **construit bloc par bloc** (murs, portes, fenêtres, étage, toits), on cultive les graines
+des plantes sauvages, on élève poules, moutons, vaches et abeilles, on cuisine, et l'on brise à la pioche les
+gisements veinés de métal. On pose le **panneau du village** : des **villageois** s'installent dès qu'une maison les
+attend ; on leur confie une tâche, on les paie ou ils se mettent à leur compte, on se lie d'amitié avec eux ; ils se
+lient entre eux et ouvrent des **commerces d'artisans**. Le **port**, bâti au bord de la mer, achète ce que l'île
+produit ; la taxe remplit la bourse du village, qui fait grandir la place et paie la mairie, l'école, le restaurant.
+L'île prend une **vocation** (un village convivial, une ferme productive). Il n'y a pas d'histoire écrite : le joueur
+nomme son île et son village, et une **chronique** note ce qui s'y passe. Le jeu d'avant (son récit, ses hameaux, sa
+calèche, son grand monde) est gardé sur la branche `archive/jeu-avant-ile` ; ses parties ne se reprennent plus (leur
+copie reste dans ⚙️ Options).
 
 - **Version** : 2.0.0 (affichée dans ⚙️ Options › À propos ; format de sauvegarde 109)
-- **Conception** : [`docs/ile.md`](docs/ile.md) pour l'île (le port, les villageois, le village), qui fait foi pour
-  ce qu'elle a changé, [`docs/conception.md`](docs/conception.md), qui fait foi pour le reste, et
-  [`docs/carte-generee.md`](docs/carte-generee.md) pour la ferme générée et la construction
-  (autres documents : voir « Documentation » plus bas)
+- **Conception** : un seul document, [`docs/jeu.md`](docs/jeu.md), qui fait foi ; les chiffres sont dans
+  `data/*.json` (les anciens documents : [`docs/historique/`](docs/historique/README.md))
 - **Chiffres entiers** : toutes les valeurs du jeu sont entières (pièces, Wh, L,
-  %, kg) ; voir la note v25 de la conception
+  %, kg) ; voir `docs/jeu.md`, § 13
 - **Technique** : des pages HTML sans bibliothèque à installer ni serveur :
   `index.html` (page d'accueil), `jeu.html` (le jeu, dont le style est dans
   `css/` et le code dans `js/`) et `encyclopedie.html` (glossaire du jeu, généré depuis
@@ -142,7 +134,7 @@ Ce qui est publié n'est pas le dépôt tel quel mais le dossier `_site/` que fa
 - **Pas de saisons** : les cultures, l'eau, le soleil et les arbres donnent la même chose
   chaque nuit de l'année.
 
-Le détail (valeurs, formules, tableau d'équilibrage) est dans la conception ; les
+Le détail est dans la conception (`docs/jeu.md`) et les valeurs dans `data/*.json` ; les
 règles principales sont aussi rappelées dans le jeu (⚙️ Options › À propos), et
 chaque bâtiment a son bouton **?** (rôle, consommation, production).
 
@@ -152,9 +144,12 @@ Le jeu solo fonctionne sans compte, sur l'appareil. Pour le jeu en ligne, ⚙️
 ligne » : on donne son adresse e-mail et on reçoit un lien de connexion, sans mot de passe. Le compte
 se supprime au même endroit. Côté serveur et mise en service : `worker/README.md`.
 
+> **Suspendu sur l'île** : le jeu en ligne est caché et débranché (`ILE.PARTIE.EN_LIGNE`), son code est gardé
+> (`docs/jeu.md`, § 11). Ce qui suit dit ce qu'il était.
+
 Connecté, on peut **mettre son île en ligne**. C'est une copie : la partie solo reste sur l'appareil,
 intacte. On y entre ensuite par « Entrer » (`jeu.html?monde=…`). **Le monde partagé, c'est l'île entière**
-(`docs/monde-partage.md`, § 13) : ses amis y viennent, co-construisent, cultivent, élèvent, cuisinent, portent au port
+(`docs/historique/monde-partage.md`, § 13) : ses amis y viennent, co-construisent, cultivent, élèvent, cuisinent, portent au port
 et font travailler les villageois ; chacun sort de la ferme et voit le même grand monde, tiré de la graine. L'horloge
 est commune et vivante : le serveur fait avancer le temps tant qu'un joueur est connecté ; la nuit vient seule à 22 h,
 et file plus vite quand tous les joueurs connectés sont couchés (« 🛏 Se coucher », « 1/2 »). Chaque geste est joué
@@ -468,10 +463,8 @@ plus légers, pixel pour pixel identiques.
   plage, `assets/trouvailles.png` et la faune (`assets/faune.json`, `faune_*.png` : `scripts/carte/faune.py`) restent dans
   `assets/` comme kit de textures pour les biomes du grand monde. Voir
   [`docs/architecture-phaser.md`](docs/architecture-phaser.md).
-- **Le plan du grand monde** (ses biomes, rivières, chemins et lieux, `js/engine/monde-gen.js`) :
-  `node scripts/monde/apercu.mjs <graine> [fichier.png]` en écrit une image pour le relire (sans
-  fichier : `apercu_monde.png` à la racine, ignoré par git). Voir
-  [`docs/grand-monde.md`](docs/grand-monde.md), étape 4.
+- **L'aperçu de l'île** (sa forme, son relief, ses lacs, ses biomes) : `node scripts/ile/apercu.mjs <graine>…`
+  écrit `apercus-ile/ile-<graine>.png` (ignoré par git) ; une capture de la scène : `node scripts/ile/capture.mjs`.
 - **Icônes en pixel art** (elles remplacent les emojis à l'affichage) : une image PNG par icône
   dans [`assets/icones/`](assets/icones) (avec une galerie), à retoucher telle quelle ;
   `python3 scripts/icones/build.py` les assemble en `assets/icones.png` et
@@ -545,23 +538,18 @@ copier le rapport ; le téléphone de référence, les budgets et la marche à s
 
 | Document | Contenu |
 |---|---|
-| [`docs/conception.md`](docs/conception.md) | la conception du jeu : règles, valeurs, équilibrage (fait foi) |
-| [`docs/conception-v2.md`](docs/conception-v2.md) | refonte v2 (niveaux d'XP, énergie du personnage, houe…) : saisons retirées et un seul panneau et une seule batterie (version 1.6), niveaux d'expérience (version 1.7) ; le reste n'est pas encore codé |
-| [`docs/carte-generee.md`](docs/carte-generee.md) | la ferme générée : ramassage, Atelier, construction bloc par bloc, étage, bâtiments, anciennes parties |
-| [`docs/architecture-phaser.md`](docs/architecture-phaser.md) | les cartes Phaser : découpage, cartes Tiled, pièges à éviter |
+| [`docs/jeu.md`](docs/jeu.md) | **la conception du jeu** : la boucle, la carte, les règles, le village, l'économie, la progression, les décisions (fait foi) |
+| [`docs/historique/`](docs/historique/README.md) | les anciens documents de conception (ne font plus foi) |
+| [`docs/fiches/`](docs/fiches/README.md) | les fiches de chantier (une fiche, une PR) |
+| [`docs/architecture-phaser.md`](docs/architecture-phaser.md) | la scène Phaser : découpage, pièges à éviter |
 | [`docs/perf.md`](docs/perf.md) | performances : téléphone de référence, budgets, mesures et résultats |
-| [`docs/chantier-allegement.md`](docs/chantier-allegement.md) | chantier à venir : six pistes mesurées pour alléger le jeu (processeur, mémoire, chargement) sans rien changer pour le joueur |
-| [`docs/personnage.md`](docs/personnage.md) | le personnage et ses gestes sur la carte |
-| [`docs/studio-personnages.md`](docs/studio-personnages.md) | le Studio de personnages de l'atelier des sprites (/admin/sprites) : gabarits Piskel, vérificateur des PNG, assemblage par points d'attache et planche des 111 cases |
-| [`docs/ile.md`](docs/ile.md) | l'île à bâtir : le document de l'île, la conception de référence depuis la bascule (le port, le bac, les villageois, le village, les paliers, les vocations) |
-| [`docs/grand-monde.md`](docs/grand-monde.md) | le grand monde : une seule carte de biomes, ses neuf étapes (terminées) et ce qui a suivi |
-| [`docs/fiches/`](docs/fiches/README.md) | les fiches de tâches du grand monde et d'après (une fiche, une PR) |
-| [`docs/vie-ambiance.md`](docs/vie-ambiance.md) | la vie d'ambiance de la carte (vent, nuages, animaux, habitants) |
+| [`docs/chantier-allegement.md`](docs/chantier-allegement.md) | chantier à venir : six pistes mesurées pour alléger le jeu sans rien changer pour le joueur |
+| [`docs/personnage.md`](docs/personnage.md), [`docs/personnage-couches.md`](docs/personnage-couches.md) | le personnage, ses couches, ses expressions et ses gestes sur la carte |
+| [`docs/studio-personnages.md`](docs/studio-personnages.md) | le Studio de personnages de l'atelier des sprites (/admin/sprites) |
+| [`docs/vie-ambiance.md`](docs/vie-ambiance.md) | la vie d'ambiance de la carte |
 | [`docs/icones.md`](docs/icones.md) | les icônes en pixel art, la police et les jauges |
-| [`docs/son.md`](docs/son.md) | le son : musique, ambiances, bruits, où chacun est joué, réglages, comment en ajouter |
+| [`docs/son.md`](docs/son.md) | le son : musique, ambiances, bruits, réglages |
 | [`docs/test-utilisateur.md`](docs/test-utilisateur.md) | le protocole d'un test sans aide, avec des bêta-testeuses |
-| [`docs/taches-fluidite.json`](docs/taches-fluidite.json) | les tâches de fluidité (audit d'ergonomie de la version 1.14), lues par `scripts/mesure-touches.mjs` |
-| [`docs/arbre_technologique.md`](docs/arbre_technologique.md) | proposition d'arbre des technologies v2, historique (`docs/techtree_v2.js`) ; la source de vérité est `data/techtree.json` |
 | [`worker/README.md`](worker/README.md) | installation du Worker Cloudflare et du rapport quotidien |
 
 ## Suivi de session et politique de cookies

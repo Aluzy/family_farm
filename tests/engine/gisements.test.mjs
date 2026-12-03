@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les gisements de minerai (docs/gisements.md ; js/engine/outils.js gisementsFerme,
+   Tests du moteur : les gisements de minerai (docs/historique/gisements.md ; js/engine/outils.js gisementsFerme,
    js/engine/monde-recolte.js, data/monde.json ROCHES et RECOLTE).
    - les données : quatre sortes de gisements (fer, cuivre, or, platine), leur règle, leurs dessins ;
    - dans le grand monde : on en trouve ; ils se cassent à la pioche (plus de coups qu'un rocher), le minerai à la

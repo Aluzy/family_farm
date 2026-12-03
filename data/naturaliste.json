@@ -1,6 +1,6 @@
 {
   "//NATURALISTE": [
-    "D-1 (docs/phase-4.md, js/engine/naturaliste.js) : le carnet du naturaliste. Les collections de l'Encyclopédie :",
+    "D-1 (docs/historique/phase-4.md, js/engine/naturaliste.js) : le carnet du naturaliste. Les collections de l'Encyclopédie :",
     "quand toutes leurs pages sont découvertes (les trouvailles ramassées, les poissons pêchés, les paysages",
     "parcourus), la collection est complète et donne une fois sa récompense, un meuble à poser (ATELIER.BLOCS, son",
     "objet dans l'inventaire). Pas dans un monde en ligne (l'Encyclopédie est celle de chaque joueur)."

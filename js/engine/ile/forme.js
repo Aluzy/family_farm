@@ -1,7 +1,7 @@
 /* ==========================================================================
-   La forme de l'île (docs/ile-300.md, étape 3) : la terre et la mer (formeIle), le relief doux (relief),
+   La forme de l'île (docs/historique/ile-300.md, étape 3) : la terre et la mer (formeIle), le relief doux (relief),
    l'humidité (humidite).
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
    ========================================================================== */
 
 import { distanceAux, flouterTerre, limiterLaPente, partDeTerreAutour, relieesA, voisinesDeTerre } from './grille.js';

@@ -2,7 +2,7 @@
  *
  * Les champignons lumineux des forêts et les cristaux de quartz et d'améthyste des montagnes (data/monde.json :
  * VEGETATION champignons_lumineux, ROCHES cristaux_quartz, cristaux_amethyste ; dessins : scripts/carte/lumineux.py ;
- * docs/gisements.md, lot 2) ne brillent que la nuit : quand le voile de la nuit tombe (au même seuil que les
+ * docs/historique/gisements.md, lot 2) ne brillent que la nuit : quand le voile de la nuit tombe (au même seuil que les
  * lanternes, BLOCS_CARTE.lanterne.allume), chacun de ceux qui ont leur image près de la vue (vegetation.js,
  * vegListe ; pas ceux qui sont pris) pose dans le voile une lueur de sa couleur : une large, au sol, et une petite,
  * vive, sur lui. Elle respire lentement, chacun à son rythme (rien avec « animations réduites »). Le jour, rien.

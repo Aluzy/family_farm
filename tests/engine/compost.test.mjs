@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : le bac à compost et l'engrais (docs/compost.md ; js/engine/compost.js).
+   Tests du moteur : le bac à compost et l'engrais (docs/historique/compost.md ; js/engine/compost.js).
    - les données : le bac (Atelier, un bloc du dehors), l'engrais (il s'achète à la calèche) ;
    - un aliment jeté au bac fait un engrais, qui attend qu'on le prenne (une bulle, un tas « compost:<case> »),
      jusqu'au plein ; la nuit, ce qui périmerait y va aussi ; la reprise du bac rend ses engrais ;

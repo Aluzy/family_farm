@@ -2,7 +2,7 @@
 // Test de fumée du jeu dans un vrai navigateur (Playwright + Chromium), hors CI.
 // Sert le dépôt avec un petit serveur statique Node sur un port libre, ouvre jeu.html, lance une
 // partie (depuis la bascule, I9h : le départ de l'île, en famille, puis « Commencer »), ouvre la Famille, laisse tourner la ferme, puis rouvre le jeu par une
-// ancienne adresse de la mine (jeu.html?carte=grotte&…) : la mine n'est plus (docs/gisements.md, lot 4),
+// ancienne adresse de la mine (jeu.html?carte=grotte&…) : la mine n'est plus (docs/historique/gisements.md, lot 4),
 // la page oublie l'adresse et revient sur jeu.html.
 // Échoue sur une erreur de la console, une exception de la page ou une réponse HTTP ≥ 400.
 // Sans Playwright ou sans Chromium : message, et sortie 0 (le test est sauté).

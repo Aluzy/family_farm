@@ -66,8 +66,8 @@ la pluie, forêt et lande du grand monde, à pied et à cheval.
 
 ## Livraison
 
-Un commit par groupe (ou un seul) ; `docs/grand-monde.md` (la faune, les habitants) et
-`docs/carte-generee.md` (les bêtes de la ferme) mis à jour.
+Un commit par groupe (ou un seul) ; `docs/historique/grand-monde.md` (la faune, les habitants) et
+`docs/historique/carte-generee.md` (les bêtes de la ferme) mis à jour.
 
 ## Groupe 1, la faune du grand monde : fait (2026-11-10)
 

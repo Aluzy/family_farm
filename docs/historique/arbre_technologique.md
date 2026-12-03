@@ -1,5 +1,7 @@
 # Moon Bloom Village — Arbre des technologies v2
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 > ⚠️ **Document historique.** La source de vérité de l'arbre des technologies est
 > **`data/techtree.json`** (compilé dans `js/data.generated.js` par `scripts/build-data.mjs`).
 > Ce document et `docs/techtree_v2.js` sont la proposition v2 d'origine, gardés pour mémoire :

@@ -1,4 +1,4 @@
-/* ui/abri-ile.js — l'abri sur l'île de 300 × 300 (docs/ile-300.md) : là où l'on dort, que montrent la boussole
+/* ui/abri-ile.js — l'abri sur l'île de 300 × 300 (docs/historique/ile-300.md) : là où l'on dort, que montrent la boussole
  * (js/ui/stage.js, js/carte/ferme/boussole.js) et la carte de l'île (js/ui/carte-monde.js).
  *
  * La maison (la porte d'une pièce close qui a des paillasses), sinon la tente posée, sinon le point d'apparition.

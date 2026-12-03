@@ -1,6 +1,6 @@
 # Les fiches de tâches du grand monde
 
-Chaque tâche du projet du grand monde (`docs/grand-monde.md`) a sa fiche, confiée à un agent
+Chaque tâche du projet du grand monde (`docs/historique/grand-monde.md`) a sa fiche, confiée à un agent
 indépendant, et donne une PR. Une fiche dit :
 
 - **Objectif** : ce que la PR apporte, en une phrase ;
@@ -24,7 +24,7 @@ Conventions communes à toutes les fiches :
   dans `MIGRATIONS` (`js/engine/state.js`), avec un test ;
 - avant le commit : supprimer les `apercu*.png` à la racine, remettre `assets/art.png` s'il a
   changé (`git checkout assets/art.png`) ; ne rien laisser hors du commit ;
-- mettre à jour `docs/grand-monde.md` (l'étape : fait / à faire) et la doc touchée ;
+- mettre à jour `docs/historique/grand-monde.md` (l'étape : fait / à faire) et la doc touchée ;
 - un commit sur la branche de travail, message en français, terminé par les lignes d'attribution
   que la session donne à l'agent ; pas de push, pas de PR (elle est ouverte après relecture) ;
   aucun nom de modèle dans les fichiers du dépôt.

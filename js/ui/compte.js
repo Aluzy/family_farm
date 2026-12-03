@@ -124,7 +124,7 @@ function poidsCopieKo() {
   try { const vu = (state.monde && state.monde.vu) || ''; return Math.max(1, Math.round((JSON.stringify(state).length - String(vu).length) / 1024)); } catch (e) { return null; }
 }
 function mondesHtml() {
-  // (le jeu en ligne est suspendu, docs/ile-300.md C19 : ILE.PARTIE.EN_LIGNE)
+  // (le jeu en ligne est suspendu, docs/historique/ile-300.md C19 : ILE.PARTIE.EN_LIGNE)
   if (!enLigneOuvert()) return '<p class="muted">🌐 Le jeu en ligne est suspendu pour l\'instant.</p>';
   if (!mondesLus) { mondesLus = true; lireMondes(); }
   const ile = ileSolo();

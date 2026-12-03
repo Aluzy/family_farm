@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le garde-manger commun et la cuisine du village (docs/ile.md, fiche I3e ;
+   Tests du chantier « l'île à bâtir » : le garde-manger commun et la cuisine du village (docs/historique/ile.md, fiche I3e ;
    js/engine/garde-manger.js).
    - le garde-manger : rendu commun (la boîte, le réfrigérateur), les refus, la réserve visée ;
    - les dépôts du travail : ce qui se mange, jusqu'à la réserve, le reste au coffre ; rien à 0 ;

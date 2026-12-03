@@ -385,7 +385,7 @@ export const champ = (c, r) => zoneTile(2, (r + 1) * 8 + c + 1, T1);
 // Le terrain des parties de test (createInitialState(1) : la ferme générée de la graine '1').
 export const T1 = farmTerrain(createInitialState(1));
 
-// L'île de 300 × 300 (docs/ile-300.md) : le village fondé, pour les essais du port : la place du village (le panneau)
+// L'île de 300 × 300 (docs/historique/ile-300.md) : le village fondé, pour les essais du port : la place du village (le panneau)
 // près du point d'apparition, le comptoir du port sur la rive la plus proche, un villageois (sans maison) s'il n'y en a
 // pas. → la case du comptoir.
 export function fonderVillage(s) {

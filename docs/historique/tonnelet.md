@@ -1,5 +1,7 @@
 # Le tonnelet d'affinage et de fermentation (lot 6 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Un même bloc pour les deux : la **tomme d'alpage** s'y affine en fromage d'alpage, le **moût de houblon** y fermente
 en bière artisanale. Les chaînes de production qui donnaient le fromage d'alpage et la bière donnent maintenant leur
 tomme et leur moût.

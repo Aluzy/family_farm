@@ -553,7 +553,7 @@ Les mêmes états, octet pour octet : l'empreinte (sha1 du JSON) de chaque parti
 après les trois journées en solo est la même avant et après ; le CSV et le graphique de `node scripts/simulate.mjs`,
 avec et sans `--village`, et la sortie de `--vocations` sont identiques à ceux de la base (`cmp`).
 
-Ce qui a changé (`js/engine/blocs.js`, docs/ile.md « Les performances ») : le lot d'I9d (ce qui parcourt tous les blocs
+Ce qui a changé (`js/engine/blocs.js`, docs/historique/ile.md « Les performances ») : le lot d'I9d (ce qui parcourt tous les blocs
 posés, relevé une fois par pas) couvre aussi le `tick` de la page, le pas de la ferme (le rattrapage hors ligne) et la
 nuit (`advanceNight`, `runNight`) ; les pièces closes se reconnaissent sans refaire le texte de tous les blocs ; les
 maisons des villageois sont relevées d'un coup, et non une fois par boîte ; le quai, le nombre de blocs et de sols, les

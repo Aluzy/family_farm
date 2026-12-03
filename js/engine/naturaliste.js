@@ -1,4 +1,4 @@
-/* ---------- D-1 : le carnet du naturaliste (docs/phase-4.md ; data/naturaliste.json) ----------
+/* ---------- D-1 : le carnet du naturaliste (docs/historique/phase-4.md ; data/naturaliste.json) ----------
    Les collections de l'Encyclopédie : les fossiles et cristaux, les trésors de la plage, la cueillette des
    sous-bois, les poissons, les paysages du grand monde. Une collection est complète quand toutes ses pages
    sont découvertes (js/engine/encyclopedie.js : un objet ramassé, un poisson pêché, un biome parcouru) ; elle

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   La sauvegarde de l'île (docs/ile-300.md, étape 6) : l'île entière (au coucher), ou seulement les régions
+   La sauvegarde de l'île (docs/historique/ile-300.md, étape 6) : l'île entière (au coucher), ou seulement les régions
    changées depuis la dernière fois (pendant le jeu : une écriture courte, sous 2 ms) ; et l'île relue.
-   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/ile-300.md).
+   Une partie de l'île de 300 × 300 (js/engine/ile.js, docs/historique/ile-300.md).
 
    Le format : un objet JSON. Chaque tableau de l'île (le sol, les objets, leur état) est codé par
    plages (une valeur et combien de fois elle se répète : la mer, les sols, les cases vides se répètent beaucoup),

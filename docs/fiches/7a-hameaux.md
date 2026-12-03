@@ -10,7 +10,7 @@ hameaux sont bâtis et vides (portes fermées ou maisons ouvertes sans personne,
 
 ## Contexte
 
-- Lire d'abord `docs/grand-monde.md` (étapes 1 à 6 faites ; les décisions : la calèche, les
+- Lire d'abord `docs/historique/grand-monde.md` (étapes 1 à 6 faites ; les décisions : la calèche, les
   habitants), `docs/fiches/README.md`, puis :
   - le plan : `js/engine/monde-gen.js` (`lieux.hameaux` : `{ id, case, nom }`, la place du
     hameau ; les chemins qui les relient), `data/monde.json` (`PLAN_MONDE.HAMEAUX` : `PLACE`,
@@ -77,7 +77,7 @@ hameaux sont bâtis et vides (portes fermées ou maisons ouvertes sans personne,
   on entre dans une maison (le toit s'efface), on en ressort ; trois hameaux de biomes différents
   ont chacun leur caractère ; la nuit, leurs fenêtres s'éclairent.
 - La ferme est identique ; la fluidité ne baisse pas de façon notable.
-- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/grand-monde.md` : 7a fait ;
+- `npm test` vert, test de fumée sans erreur, docs à jour (`docs/historique/grand-monde.md` : 7a fait ;
   `docs/fiches/README.md` : 7a fait ; aide et encyclopédie).
 
 ## Vérifications

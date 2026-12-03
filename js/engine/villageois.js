@@ -194,7 +194,7 @@ export function reserveSuffit(state, bouches) {
 // pas regarder le jour (ce qu'il manque, hors du bac : la fiche de la maison).
 export function arriveeRefus(state, o = {}) {
   const V = villageoisDe(state), n = V.length, jour = jourDe(state);
-  // (l'île de 300 × 300, docs/ile-300.md : ils arrivent sur la place du village, qui fixe combien elle en accueille)
+  // (l'île de 300 × 300, docs/historique/ile-300.md : ils arrivent sur la place du village, qui fixe combien elle en accueille)
   if (estPartieIle(state)) {
     const r = refusArriveeIle(state, jour, o.jour !== false);
     if (r) return r;
@@ -387,7 +387,7 @@ function nuitDe(state, v, jour, table = null) {
   v.bonheur = Math.max(0, Math.min(DATA.BONHEUR.MAX, Math.round(apres)));
   v.faim = faim;
   const reposDuJour = !!v.repos;   // (I3d : il s'est reposé aujourd'hui, la nuit d'avant l'avait dit)
-  // (l'île : le restaurant communautaire bâti, plus de repos faute de repas ; docs/economie.md E15)
+  // (l'île : le restaurant communautaire bâti, plus de repos faute de repas ; docs/jeu.md E15)
   v.repos = (faim > 0 && !projetBati(state, 'restaurant')) || sansLit;
   const J = { jour, mange: r.mange, energie: r.energie, besoin, lit: v.lit ?? null, bonheur: v.bonheur - Math.round(avant) };
   // (I4 : ce qu'il a mangé de ses provisions, payé de sa bourse : pas un coût pour la ferme)
@@ -477,7 +477,7 @@ export function villageoisNuit(state) {
   // (fiche I4, bourse.js : une fois que tous ont mangé, chacun garde sa part de ce qu'il a produit aujourd'hui, prise
   // sur le produit, jamais sur la caisse ; le tableau la compte dans son coût)
   let part = 0;
-  // (l'île, docs/economie.md E11 : l'employé est payé en pièces par le joueur, pas en nature ; avant la taxe de la nuit)
+  // (l'île, docs/jeu.md E11 : l'employé est payé en pièces par le joueur, pas en nature ; avant la taxe de la nuit)
   if (estPartieIle(state)) {
     const dus = [];
     for (const v of V) {

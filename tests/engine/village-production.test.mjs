@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la vocation « ferme productive » (docs/ile.md, fiche I8b ;
+   Tests du chantier « l'île à bâtir » : la vocation « ferme productive » (docs/historique/ile.md, fiche I8b ;
    js/engine/vocation-production.js, contrats.js, production.js, taches.js « Conduire les machines », le socle minimal
    des vocations : vocations.js).
    - le score et chacune de ses causes ; les paliers notés la nuit, ce qu'ils débloquent ;

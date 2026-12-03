@@ -127,7 +127,7 @@
       "le nom de la culture. Blé : 1 blé = 1 graine. Tournesol : la récolte donne",
       "des graines, à replanter ou à presser (même ressource) ; coupé à la faux (faux :",
       "{ objet : [au moins, au plus] }), il donne sa fleur (le colorant jaune). C'est le",
-      "seul tournesol du jeu (docs/ile-300.md, C16). Le blé ne se plante qu'une fois le",
+      "seul tournesol du jeu (docs/historique/ile-300.md, C16). Le blé ne se plante qu'une fois le",
       "Silo construit."
     ],
     "ble": {
@@ -346,7 +346,7 @@
   ],
   "PIOCHE": { "NOM": "Pioche", "ICONE": "⚒️", "PRIX": 60, "PIERRE": 1, "BRIS": 2, "COUPS": 3, "RETOUR": [1, 3], "MAIN": 1,
     "//GISEMENTS": [
-      "Les gisements de la ferme (docs/gisements.md ; js/engine/outils.js gisementsFerme) : tant de ses gros rochers (deux",
+      "Les gisements de la ferme (docs/historique/gisements.md ; js/engine/outils.js gisementsFerme) : tant de ses gros rochers (deux",
       "cases sur deux) sont des gisements de ce métal ; ils se cassent comme ceux du grand monde (RECOLTE.SORTES",
       "gisement_<métal>, data/monde.json : les coups, la pierre de chaque coup, le minerai de la fin, le retour)."
     ],

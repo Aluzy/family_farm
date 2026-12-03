@@ -56,7 +56,7 @@ Celles du README du chantier. Éteint, le CSV de la simulation est le même octe
 
 ## Ce qui est fait
 
-Voir `docs/ile.md`, « Le garde-manger commun et la cuisine du village (I3e, fait) » : les choix (la tâche `cuisine`
+Voir `docs/historique/ile.md`, « Le garde-manger commun et la cuisine du village (I3e, fait) » : les choix (la tâche `cuisine`
 devient la cuisine du village ; les dépôts automatiques jusqu'à une réserve réglable ; la boîte commune qui reste au
 village le réfrigérateur acheté), les réglages (`VILLAGE.GARDE_MANGER`, `SIMULATION.VILLAGEOIS.GARDE_MANGER`), les
 chiffres de la simulation avant et après, le réglage proposé pour le palier 7, ce qui reste.

@@ -61,7 +61,7 @@
   const START = 2, RUNNING = 5, PAUSED = 6, SLEEPING = 7;
   // La cadence (fiche 25) : le plafond d'images par seconde (0 : l'écran), et à partir de combien d'images
   // par seconde de l'écran on plafonne à 60 ; le plafond de l'économie.
-  // (docs/ile-300.md : 100 images par seconde au moins sur ordinateur, 60 sur téléphone. Un ordinateur n'a pas de
+  // (docs/historique/ile-300.md : 100 images par seconde au moins sur ordinateur, 60 sur téléphone. Un ordinateur n'a pas de
   // plafond : il suit son écran. Un téléphone à l'écran rapide est plafonné à 60, pour sa batterie ; l'économie, à 30.)
   const CADENCE = { RAPIDE: 100, PLAFOND: 60, ECONOMIE: 30, TOLERANCE: 0.1 };
   const auPas = [];           // fn(temps) appelées à chaque pas de la boucle de Phaser (surPas)

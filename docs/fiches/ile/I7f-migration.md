@@ -8,7 +8,7 @@ qui deviennent les premiers candidats à s'installer chez lui.
 
 ## Contexte
 
-- `docs/ile.md` (D7, D8). Toutes les fiches des lots 1 à 7 ont ajouté des champs à la sauvegarde.
+- `docs/historique/ile.md` (D7, D8). Toutes les fiches des lots 1 à 7 ont ajouté des champs à la sauvegarde.
 - Les migrations : `js/engine/state.js` (1 711 lignes : `MIGRATIONS`), `js/engine/base.js`
   (`STATE_VERSION`, 86 au 12 novembre 2026), `tests/engine/migrations.test.mjs`,
   `tests/engine/anciennes-parties.json` (des parties réelles gardées pour les tests), la fiche 9a.

@@ -1,5 +1,7 @@
 # L'économie de l'île — règles à valider
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 Statut : **règles validées, rien n'est codé**. Ce document fixe les règles avant le chantier. Il complète docs/ile-300.md (C1 à C19) et s'appuie sur ce qui existe
 déjà : les tâches des villageois (js/engine/taches.js), leur part (js/engine/bourse.js), les commerces
 d'artisans (js/engine/artisans.js), l'étal, le port (js/engine/port.js).

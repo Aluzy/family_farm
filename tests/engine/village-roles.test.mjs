@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : les rôles en ligne (fiche I9e ; docs/monde-partage.md § 10 et § 13, docs/ile.md, « Les rôles en
+   Tests du moteur : les rôles en ligne (fiche I9e ; docs/historique/monde-partage.md § 10 et § 13, docs/historique/ile.md, « Les rôles en
    ligne »). Le monde en ligne est l'île d'un propriétaire ; ses amis invités viennent l'aider à faire progresser son
    village. Dans la partie d'un monde de l'île (l'horloge commune, I9a2) :
    - la grille complète (js/engine/roles.js, GRILLE_ILE) : chaque commande et son rôle minimal, un tableau de cas ; le

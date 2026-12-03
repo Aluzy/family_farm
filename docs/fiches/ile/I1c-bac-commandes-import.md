@@ -8,7 +8,7 @@ niveaux du port à payer.
 
 ## Contexte
 
-- `docs/ile.md` (D11 : la vente n'est pas bornée, il n'y a pas d'entrepôt ; les constats : l'argent
+- `docs/historique/ile.md` (D11 : la vente n'est pas bornée, il n'y a pas d'entrepôt ; les constats : l'argent
   s'empile, aucune dépense récurrente).
 - I1a (le port prévu en 5 niveaux), I1b (`js/engine/port.js`, `js/ui/port.js` : on vend sous la
   halle, payé tout de suite).

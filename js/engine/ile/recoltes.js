@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Les règles de récolte des plantes propres à l'île (docs/ile-300.md, étape 7c) : les cultures sauvages et les
+   Les règles de récolte des plantes propres à l'île (docs/historique/ile-300.md, étape 7c) : les cultures sauvages et les
    fruitiers, dans la forme des règles du grand monde d'avant (RECOLTE.SORTES : le geste, ce qu'il donne), pour que
    les gestes de la scène et du moteur (js/engine/monde-recolte.js) les prennent comme les autres.
    - une culture sauvage se ramasse à la main (elle s'en va : C15) ; le tournesol, à la faux, donne sa fleur (C16) ;

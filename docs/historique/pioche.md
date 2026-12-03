@@ -1,5 +1,7 @@
 # Les niveaux de la pioche (lot 5 des évolutions du crafting)
 
+> **Historique : ce document ne fait plus foi.** La conception du jeu est dans [`docs/jeu.md`](../jeu.md) (voir [l'historique](README.md)).
+
 La pioche s'améliore à l'Atelier : **pierre → cuivre → fer → or**. Chaque niveau extrait plus de minerai, et les
 minerais précieux demandent une pioche assez solide.
 

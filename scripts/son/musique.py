@@ -139,7 +139,7 @@ THEMES['mine_theme'] = dict(
     bells='D3 0 1 | - | - | - | A2 0 1',
 )
 
-# G-2 (docs/phase-4.md) : les musiques des lieux — le hameau, la côte, la montagne, la forêt, la fête du hameau.
+# G-2 (docs/historique/phase-4.md) : les musiques des lieux — le hameau, la côte, la montagne, la forêt, la fête du hameau.
 THEMES['village_theme'] = dict(
     bpm=100, pad_bright=1700, rev=2.0, rev_damp=6500, rms_db=-19,
     wet={'melody': 0.25, 'harmony': 0.3, 'texture': 0.35},

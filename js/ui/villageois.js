@@ -292,7 +292,7 @@ const produitTexte = (p) => Object.entries(p || {}).filter(([, n]) => n > 0).map
 const ETATS_TACHE = { travail: '🔨 au travail', attend: '⏳ attend', repos: '😴 au repos', libre: '— sans tâche', chantier: '🏗️ au chantier du village' };
 const ilElle = (v) => (v.genre === 'm' ? 'il' : 'elle');
 
-// (l'île, docs/economie.md E11 et E12) : employé du joueur (payé SALAIRE % de ce qu'il rapporte) ou à son compte (ce
+// (l'île, docs/jeu.md E11 et E12) : employé du joueur (payé SALAIRE % de ce qu'il rapporte) ou à son compte (ce
 // qu'il produit est à lui : son panier, où le joueur peut acheter).
 function statutHtml(v) {
   if (!estPartieIle(state) || v.enfant) return '';

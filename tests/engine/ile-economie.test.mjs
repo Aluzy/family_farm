@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du moteur : l'économie de l'île (js/engine/ile/economie.js ; docs/economie.md). La bourse du village à part ;
+   Tests du moteur : l'économie de l'île (js/engine/ile/economie.js ; docs/jeu.md). La bourse du village à part ;
    la taxe prise la nuit sur le total des revenus du jour, arrondie à l'entier supérieur ; les dons ; le port qui
    n'achète que ce que l'île produit, sans rien vendre ni contrats.
    Lancer seul : node --test tests/engine/ile-economie.test.mjs

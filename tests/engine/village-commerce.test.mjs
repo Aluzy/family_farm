@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le commerce au port (docs/ile.md, fiche I1b).
+   Tests du chantier « l'île à bâtir » : le commerce au port (docs/historique/ile.md, fiche I1b).
    Lancer seul : node tests/run-tests.mjs village-commerce
    ========================================================================== */
 
@@ -49,7 +49,7 @@ test('vendre au port (l’île : ce qu’on a, sans rien porter) : le prix de ve
   assert(vendreAuPort(s, 'laine', 2, ou).ok, 'la laine aussi : tout ce qui se vendait à la calèche');
 });
 
-test('acheter au port : rien sur l\'île (docs/economie.md E4)', () => {
+test('acheter au port : rien sur l\'île (docs/jeu.md E4)', () => {
   const { s, ou } = auPort();
   s.pieces = 1000;
   assertEqual(acheterAuPort(s, 'graine_carotte', 2, ou).ok, false);
