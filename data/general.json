@@ -339,7 +339,7 @@
         ] },
       { "titre": "L'eau", "intro": "Tes semis ont soif.", "recompense": { "xp": 40, "pieces": 20 },
         "objectifs": [
-          { "id": "eau", "icone": "💧", "libelle": "Arroser tes semis", "sous": "Le puits, l'arrosoir, puis arroser", "taches": [{ "type": "etat", "quoi": "puits", "guide": "puits" }, { "type": "etat", "quoi": "cruche", "guide": "puits" }, { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] },
+          { "id": "eau", "icone": "💧", "libelle": "Arroser tes semis", "sous": "Le puits, l'arrosoir, puis arroser", "taches": [{ "type": "etat", "quoi": "puits", "guide": "puits" }, { "type": "etat", "quoi": "arrosoir", "guide": "puits" }, { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] },
           { "id": "faux", "icone": "🌾", "libelle": "Faucher l'herbe haute", "sous": "La faux, puis 6 touffes fauchées", "taches": [{ "type": "etat", "quoi": "faux", "guide": "faux" }, { "type": "compte", "quoi": "faucher", "n": 6, "guide": "fibres" }] }
         ] },
       { "titre": "Les outils", "intro": "Du bois et de la pierre pour la suite.", "recompense": { "xp": 50, "pieces": 20, "objets": { "planche": 4 } },

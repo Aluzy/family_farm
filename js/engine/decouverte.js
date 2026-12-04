@@ -37,7 +37,7 @@ import { equipementDe } from './equipement.js';
                          « visite.bois_joli », « lieu.cale »… ; le récit, lot 11 : les pages de l'île de Céron) */
 
 const SEULES = ['depart', 'piece_close', 'veillee', 'courrier', 'technologies', 'hameau', 'villageois'];
-const OUTILS = ['houe', 'hache', 'faux', 'pioche', 'canne'];
+const OUTILS = ['houe', 'hache', 'faux', 'pioche', 'canne', 'arrosoir'];
 const ANIMAUX = ['poule', 'mouton', 'vache'];
 const BATIMENTS = ['silo', 'poulailler', 'paturage', 'serre', 'verger', 'frigo'];
 

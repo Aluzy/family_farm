@@ -479,15 +479,15 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "cruche",
+     "id": "arrosoir",
      "terme": "Arrosoir",
-     "description": "Avant la pompe et la citerne, on arrose avec lui. Il se fabrique à l'Atelier (3 bois) ; il se remplit au puits posé sur la ferme (10 litres) : un appui sur le puits, et le personnage y marche, puise, et l'arrosoir est plein. Une plante qu'on touche pour l'arroser y puise son eau quand la citerne n'en a pas assez ; la jauge bleue de l'arrosoir, dans la roue des outils, dit ce qui reste. Pour arroser plusieurs cultures à la suite, l'arrosoir en main, on glisse le doigt de l'une à l'autre : elles s'allument en bleu, puis le personnage les arrose dans l'ordre ; l'arrosoir vide en chemin, il va le remplir au puits et reprend où il s'était arrêté.",
+     "description": "On arrose avec lui, à la main. Il se fabrique à l'Atelier (3 bois) ; il se remplit au puits posé sur l'île : un appui sur le puits, et le personnage y marche, puise, et l'arrosoir est plein. Chaque parcelle arrosée prend une charge, quelle que soit la plante (8 charges par plein pour l'arrosoir en bois) ; la jauge bleue de l'arrosoir, dans la roue des outils, dit ce qui reste. Il s'améliore à l'Atelier, du cuivre au platine : un meilleur arrosoir arrose plus de cases d'un geste (jusqu'à 6, en 2 × 3, pour le platine), contient plus de charges (72) et fatigue moins. Pour arroser plusieurs cultures à la suite, l'arrosoir en main, on glisse le doigt de l'une à l'autre : elles s'allument en bleu, puis le personnage les arrose dans l'ordre ; l'arrosoir vide en chemin, il va le remplir au puits et reprend où il s'était arrêté.",
      "liens": [
       "puit",
       "reservoir"
      ],
      "decouverte": [
-      "objet:cruche",
+      "outil:arrosoir",
       "didacticiel:puits"
      ]
     },
@@ -1699,13 +1699,14 @@ export const ENCYCLOPEDIE = {
      "description": "Ressource puisée dans le puits par la pompe, stockée dans la citerne (le réservoir), et utilisée pour arroser la Zone de culture et la Serre, à la main ou par les asperseurs, et dans quelques recettes.",
      "liens": [
       "puit",
+      "arrosoir",
       "pompe",
       "reservoir",
       "asperseurs"
      ],
      "decouverte": [
       "objet:puits_pierre",
-      "objet:cruche",
+      "outil:arrosoir",
       "didacticiel:puits"
      ]
     },

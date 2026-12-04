@@ -1,7 +1,7 @@
 /* ==========================================================================
    Le didacticiel de l'île (le chantier « l'île à bâtir », fiche I7b ; docs/jeu.md). Les étapes : VILLAGE.DEPART.ETAPES
    (data/village.json), dans l'ordre : ramasser des pierres et du bois, bâtir l'Atelier, la houe, labourer, semer, le
-   puits et la cruche, arroser, la première récolte, la charger (le portage), suivre le chemin jusqu'au port, vendre au comptoir, acheter des
+   puits et l'arrosoir, arroser, la première récolte, la charger (le portage), suivre le chemin jusqu'au port, vendre au comptoir, acheter des
    graines, bâtir une maison libre, accueillir le premier villageois, lui donner une tâche. Une ligne chacune, sans
    discours : la bulle et la flèche sont dans js/ui/didacticiel-ile.js.
 
@@ -20,7 +20,7 @@ import { fail } from './devices.js';
 import { countItem } from './inventory.js';
 import { atelierConstruit } from './atelier.js';
 import { hasHoe, soilCount } from './crops.js';
-import { aCruche, puitsPose } from './cruche.js';
+import { aArrosoir, puitsPose } from './arrosoir.js';
 import { butBoussole, choisirBut } from './monde-vu.js';
 import { distanceAuComptoir } from './port.js';
 import { chargeDe } from './portage.js';
@@ -38,7 +38,7 @@ const BUTS = {
   houe: (s) => hasHoe(s),
   labour: (s) => (compteurs(s).labours || 0) >= DATA.DIDACTICIEL.LABOURS || soilCount(s) >= DATA.DIDACTICIEL.LABOURS,
   semis: (s) => (compteurs(s).semis || 0) >= 1 || s.potager.parcelles.some((p) => p.culture),
-  cruche: (s) => puitsPose(s) && aCruche(s),
+  arrosoir: (s) => puitsPose(s) && aArrosoir(s),
   arroser: (s) => (compteurs(s).arroseesMax || 0) >= 1 || s.potager.parcelles.some((p) => p.culture && p.arrose),
   recolte: (s) => (compteurs(s).recoltes || 0) >= 1,
   charger: (s) => (compteurs(s).ventesPort || 0) > 0 || Object.keys(chargeDe(s)).length > 0,

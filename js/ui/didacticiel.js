@@ -28,7 +28,7 @@ import { countItem } from '../engine/inventory.js';
 import { craftStatus } from '../engine/atelier.js';
 import { cibleRecette } from './atelier.js';
 import { cibleBloc } from './chantier.js';
-import { eauCruche, aCruche } from '../engine/cruche.js';
+import { chargesArrosoir, aArrosoir } from '../engine/arrosoir.js';
 import {
   casesAbriAPoser, etapeDidacticiel, ETAPES, ETAPES_MONDE, majDidacticiel, objectifDidacticiel, passerDidacticiel, passerEtapeDidacticiel,
   planAbri, suivantDidacticiel,
@@ -37,7 +37,7 @@ import { farmTerrain } from '../engine/terrain.js';
 import { unlockLevel } from '../engine/levels.js';
 import { marcheOuvert } from '../engine/devices.js';
 import { montrerLieu } from '../engine/monde-vu.js';
-import { buildMode, crucheMode, hoeMode, scytheMode, state } from './store.js';
+import { buildMode, arrosoirMode, hoeMode, scytheMode, state } from './store.js';
 import { menuOpen, stageWindow } from './stage-windows.js';
 import { roueOuverte } from './outils.js';
 import { persistState } from './storage.js';
@@ -182,11 +182,11 @@ export const ETAPES_UI = {
   // puits le reprendrait ; on la ferme d'abord)
   arroser: {
     texte: () => (buildMode ? 'Le puits est posé ! Ferme d\'abord la fenêtre <b>Construire</b> (✕) : tu pourras alors toucher le puits.'
-      : eauCruche(state) <= 0 ? 'Touche le <b>puits</b> pour remplir ton arrosoir.'
-        : !crucheMode ? 'Prends l\'<b>arrosoir</b> : touche la roue des outils, en bas à droite, puis l\'arrosoir.'
+      : chargesArrosoir(state) <= 0 ? 'Touche le <b>puits</b> pour remplir ton arrosoir.'
+        : !arrosoirMode ? 'Prends l\'<b>arrosoir</b> : touche la roue des outils, en bas à droite, puis l\'arrosoir.'
           : 'Touche ta plante pour l\'<b>arroser</b> avec l\'arrosoir.'),
-    cible: () => (buildMode ? '.build-bar-close' : eauCruche(state) > 0 && !crucheMode ? (roueOuverte ? '.roue-case[data-choix="cruche"]' : '.roue-centre') : null),
-    carte: () => (buildMode || eauCruche(state) > 0 ? null : { blocs: ['puits'] }),
+    cible: () => (buildMode ? '.build-bar-close' : chargesArrosoir(state) > 0 && !arrosoirMode ? (roueOuverte ? '.roue-case[data-choix="arrosoir"]' : '.roue-centre') : null),
+    carte: () => (buildMode || chargesArrosoir(state) > 0 ? null : { blocs: ['puits'] }),
   },
   // fiche 9b : le grand monde
   carte: {
@@ -228,15 +228,15 @@ function fabriquerAbri() {
   return fabrique(prochaine);
 }
 
-// Le puits et la cruche : les fabriquer, puis poser le puits.
+// Le puits et l'arrosoir : les fabriquer, puis poser le puits.
 function puits() {
   const aFaire = () => {
     const ids = [];
     if (countItem(state, 'puits_pierre') < 1) ids.push('puits_pierre');
-    if (!aCruche(state)) ids.push('cruche');
+    if (!aArrosoir(state)) ids.push('arrosoir');
     return ids;
   };
-  const poser = () => countItem(state, 'puits_pierre') > 0 && (aCruche(state) || !fabricable('cruche'));
+  const poser = () => countItem(state, 'puits_pierre') > 0 && (aArrosoir(state) || !fabricable('arrosoir'));
   return {
     cible: () => (poser() && !atelierOuvertFenetre() ? construire('puits') : aFaire().length ? fabriquer(aFaire()).cible || null : construire('puits')),
     carte: () => (poser() ? null : aFaire().length ? fabriquer(aFaire()).carte || null : null),

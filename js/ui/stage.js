@@ -45,7 +45,7 @@ import { cuisineVillageAllumee, travailPourLaCarte } from '../engine/taches.js';
 import { choisirBloc } from './garde-manger.js';
 import { dessinProjet } from '../engine/projets-village.js';
 import {
-  activeTab, axeMode, buildMode, coucher, crucheMode, ecranFerme, enLigne, engraisMode, hoeMode, pickMode, rodMode, scytheMode, setActiveTab, setComptoirTab, setEcranFerme, setInvTab, state, tabAvailable, TABS, etageVue, setEtageVue,
+  activeTab, axeMode, buildMode, coucher, arrosoirMode, ecranFerme, enLigne, engraisMode, hoeMode, pickMode, rodMode, scytheMode, setActiveTab, setComptoirTab, setEcranFerme, setInvTab, state, tabAvailable, TABS, etageVue, setEtageVue,
 } from './store.js';
 import { telView } from './consent.js';
 import { persistState, safeStorageGet, safeStorageSet } from './storage.js';
@@ -81,8 +81,8 @@ import {
 } from '../engine/etage.js';
 import { closeModal } from './modal.js';
 import { itemsText } from './common.js';
-import { aCruche, crucheCapacite, eauCruche, puitsPose } from '../engine/cruche.js';
-import { allerAuPuits, puiserFromStage } from './cruche.js';
+import { aArrosoir, chargesArrosoir, chargesPlein, puitsPose } from '../engine/arrosoir.js';
+import { allerAuPuits, puiserFromStage } from './arrosoir.js';
 import { surbrillanceDidacticiel } from './didacticiel.js';
 import { surbrillanceObjectifs } from './objectifs.js';
 import { surbrillanceIle } from './didacticiel-ile.js';
@@ -622,7 +622,7 @@ export function stageModel() {
     portage: volumeCharge(state) > 0 ? { vehicule: vehiculePortage(state), charge: Object.keys(chargeDe(state)).length } : null,
     // (l'île : l'herbe haute née des graines d'herbe, js/carte/ferme/decor.js syncTouffesSemees)
     touffesSemees: estPartieIle(state) ? [...ileDeLaPartie(state).touffesSemees] : null,
-    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, robot, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: crucheMode ? arrosables() : null, cruche: crucheMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, pompe, pompeEnMarche, citerne, citerneTexte, meubles,
+    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, robot, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, pompe, pompeEnMarche, citerne, citerneTexte, meubles,
     // (engraissables : l'engrais pris en main, js/ui/compost.js)
   };
 }
@@ -907,7 +907,7 @@ function stagePickup(id) {
 // il prend ce qui l'attend (et tond les moutons prêts). Renvoie ce qu'il a pris, ou null.
 // Le second adulte du foyer a fini au Poulailler ou à l'Étable (appelé par la carte) : ce qu'il
 // a pris ({ item: qté }), ou null.
-// Fiche 19 : ou il a fini une de ses initiatives (arroser une plante, remplir sa cruche au puits,
+// Fiche 19 : ou il a fini une de ses initiatives (arroser une plante, remplir son arrosoir au puits,
 // cuisiner, ramasser) : ce qu'elle a donné (une plante arrosée : { arrose: 1 }, la bulle « +1 💧 »).
 function stageAide(lieu) {
   if (enLigne) return null;   // (E-6 : en ligne, la famille ne fait pas les corvées seule : chaque joueur la verrait les faire)
@@ -1090,8 +1090,8 @@ function collecterEnLigne(lieu) {
 // Version 1.15 : tuiles que la houe peut labourer (la grille verte de la carte en mode houe),
 // recalculées seulement quand la terre change.
 // Les cases des cultures à arroser (une culture, pas arrosée, pas mûre), sur la ferme et dans la
-// Serre : la cruche prise (la roue des outils), un glissement parti de l'une d'elles les arrose à la suite
-// (js/farm-stage.js arroseStart, js/ui/cruche.js water-many).
+// Serre : l'arrosoir pris (la roue des outils), un glissement parti de l'une d'elles les arrose à la suite
+// (js/farm-stage.js arroseStart, js/ui/arrosoir.js water-many).
 function arrosables() {
   const out = [];
   for (const p of state.potager.parcelles.concat(state.serre.construit ? state.serre.parcelles : [])) {
@@ -1309,9 +1309,9 @@ function stagePanToScreen(i) {
 
 registerActions({
   'stage-open': (target) => {
-    // le puits, la cruche pas pleine : le personnage va la remplir au puits (fiche 17,
-    // js/ui/cruche.js) ; sinon sa fenêtre
-    if (target.dataset.window === 'eau' && aCruche(state) && puitsPose(state) && eauCruche(state) < crucheCapacite()) {
+    // le puits, l'arrosoir pas plein : le personnage va la remplir au puits (fiche 17,
+    // js/ui/arrosoir.js) ; sinon sa fenêtre
+    if (target.dataset.window === 'eau' && aArrosoir(state) && puitsPose(state) && chargesArrosoir(state) < chargesPlein(state)) {
       allerAuPuits();
       return;
     }

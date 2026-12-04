@@ -9,7 +9,7 @@
 import {
   blocAt, buildAtelier, buyFurniture, casesCouvertes, COMMANDES, commandeInvalide, countItem, defaire,
   etageBlocs, executerCommande, farmTerrain, findPlot, goToSleep, harvest, hauteurPile, maxStage, plant, poserBloc,
-  rehausser, sensBloc, solsEtage, surCase, testFarmMap, water,
+  rehausser, sensBloc, solsEtage, surCase, testFarmMap, arroserGeste,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
 
@@ -212,13 +212,13 @@ test('commandes : semer, arroser, récolter une parcelle, comme les fonctions du
   ({ s } = commeLaFonction(s, 'potager.planter', { parcelle: p, culture: 'carotte' }, (b) => plant(b, p, 'carotte'), 'semer'));
   assertEqual(findPlot(s, p).culture, 'carotte');
   commeLaFonction(s, 'potager.planter', { parcelle: p, culture: 'carotte' }, (b) => plant(b, p, 'carotte'), 'semer une parcelle déjà semée (refusé)');
-  ({ s } = commeLaFonction(s, 'potager.arroser', { parcelle: p }, (b) => water(b, p), 'arroser'));
+  ({ s } = commeLaFonction(s, 'potager.arroser', { parcelle: p }, (b) => arroserGeste(b, p), 'arroser'));
   assert(findPlot(s, p).arrose);
   commeLaFonction(s, 'potager.recolter', { parcelle: p }, (b) => harvest(b, p), 'récolter trop tôt (refusé)');
   findPlot(s, p).stade = maxStage(findPlot(s, p));
   const { r } = commeLaFonction(s, 'potager.recolter', { parcelle: p }, (b) => harvest(b, p), 'récolter');
   assert(r.ok, r.error);
-  commeLaFonction(s, 'potager.arroser', { parcelle: 'potager-999' }, (b) => water(b, 'potager-999'), 'une parcelle qui n\'existe pas');
+  commeLaFonction(s, 'potager.arroser', { parcelle: 'potager-999' }, (b) => arroserGeste(b, 'potager-999'), 'une parcelle qui n\'existe pas');
   // mal formées : une culture inconnue, pas de parcelle
   assertEqual(jouer(s, 'potager.planter', { parcelle: p, culture: 'licorne' }).error, 'potager.planter : « culture » invalide.');
   assertEqual(jouer(s, 'potager.recolter', {}).error, 'potager.recolter : il manque « parcelle ».');

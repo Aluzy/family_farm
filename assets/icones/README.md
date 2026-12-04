@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 781 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 785 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -268,7 +268,6 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_lanterne_papier.png" width="48" height="48" alt=""> | 🏮‍🟧 | [`objet_lanterne_papier.png`](objet_lanterne_papier.png) |
 | <img src="apercu/hd_fleur_pavot.png" width="48" height="48" alt=""> | 🏵 | [`hd_fleur_pavot.png`](hd_fleur_pavot.png) |
 | <img src="apercu/ui_etiquette.png" width="48" height="48" alt=""> | 🏷 | [`ui_etiquette.png`](ui_etiquette.png) |
-| <img src="apercu/hd_cruche.png" width="48" height="48" alt=""> | 🏺 | [`hd_cruche.png`](hd_cruche.png) |
 | <img src="apercu/objet_jarre_coquillages.png" width="48" height="48" alt=""> | 🏺‍🟥 | [`objet_jarre_coquillages.png`](objet_jarre_coquillages.png) |
 | <img src="apercu/cow.png" width="48" height="48" alt=""> | 🐄 | [`cow.png`](cow.png) |
 | <img src="apercu/hd_bulot.png" width="48" height="48" alt=""> | 🐌 | [`hd_bulot.png`](hd_bulot.png) |
@@ -574,6 +573,11 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_porte_ecurie.png" width="48" height="48" alt=""> | 🚪‍🟩 | [`hd_porte_ecurie.png`](hd_porte_ecurie.png) |
 | <img src="apercu/hd_porte_vitree.png" width="48" height="48" alt=""> | 🚪‍🪟 | [`hd_porte_vitree.png`](hd_porte_vitree.png) |
 | <img src="apercu/shower.png" width="48" height="48" alt=""> | 🚿 | [`shower.png`](shower.png) |
+| <img src="apercu/arrosoir_fer.png" width="48" height="48" alt=""> | 🚿‍⚙ | [`arrosoir_fer.png`](arrosoir_fer.png) |
+| <img src="apercu/arrosoir_platine.png" width="48" height="48" alt=""> | 🚿‍⚪ | [`arrosoir_platine.png`](arrosoir_platine.png) |
+| <img src="apercu/arrosoir_cuivre.png" width="48" height="48" alt=""> | 🚿‍🟠 | [`arrosoir_cuivre.png`](arrosoir_cuivre.png) |
+| <img src="apercu/arrosoir_or.png" width="48" height="48" alt=""> | 🚿‍🟡 | [`arrosoir_or.png`](arrosoir_or.png) |
+| <img src="apercu/arrosoir_bois.png" width="48" height="48" alt=""> | 🚿‍🪵 | [`arrosoir_bois.png`](arrosoir_bois.png) |
 | <img src="apercu/ui_canape.png" width="48" height="48" alt=""> | 🛋 | [`ui_canape.png`](ui_canape.png) |
 | <img src="apercu/objet_chalet_chevet.png" width="48" height="48" alt=""> | 🛋‍🟥 | [`objet_chalet_chevet.png`](objet_chalet_chevet.png) |
 | <img src="apercu/objet_banc_jardin.png" width="48" height="48" alt=""> | 🛋‍🟦 | [`objet_banc_jardin.png`](objet_banc_jardin.png) |

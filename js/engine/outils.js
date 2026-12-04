@@ -26,7 +26,8 @@ const TUILE = 16; // (une case : 16 px)
 // L'ordre est celui de la barre d'outils de la carte.
 export const OUTILS = ['houe', 'pioche', 'hache', 'faux', 'canne'];
 
-const CLES = { houe: 'HOUE', hache: 'HACHE', pioche: 'PIOCHE', faux: 'FAUX', canne: 'CANNE' };
+// (l'arrosoir est un outil de l'Atelier, mais pas de la barre d'outils : sa case à part, js/ui/outils.js)
+const CLES = { houe: 'HOUE', hache: 'HACHE', pioche: 'PIOCHE', faux: 'FAUX', canne: 'CANNE', arrosoir: 'ARROSOIR' };
 
 // { NOM, ICONE, PRIX } d'un outil, ou null.
 export function toolDef(id) {
@@ -80,7 +81,7 @@ export function vitesseDeplacement(state) {
 
 // Choisit un outil (un appui dans la barre d'outils).
 export function selectTool(state, id) {
-  const def = toolDef(id);
+  const def = OUTILS.includes(id) ? toolDef(id) : null;
   if (!def) return fail('Outil inconnu.');
   if (!hasTool(state, id)) return fail(`Il te faut une ${def.NOM.toLowerCase()} (à fabriquer à l'Atelier).`);
   outils(state).choisi = id;

@@ -23,7 +23,7 @@ export * from './monde-recolte.js';
 export * from './monde-vu.js';
 export * from './crops.js';
 export * from './depart.js';
-export * from './cruche.js';
+export * from './arrosoir.js';
 export * from './compagnon.js';
 export * from './didacticiel.js';
 export * from './abri-depart.js';

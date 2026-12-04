@@ -747,10 +747,10 @@ export function renderTabContent() {
 }
 
 // La barre du bas. (Plus de bouton « Dormir » : on se couche d'un appui sur son lit, de 20 h à 7 h,
-// js/ui/cruche.js « lit-choisir ».)
+// js/ui/arrosoir.js « lit-choisir ».)
 export function renderSleepBar() {
   // La roue des outils (js/ui/outils.js), en bas à droite de la carte de la ferme, sans fenêtre
-  // ouverte, dès qu'on a un outil, la cruche, le cheval ou Construire.
+  // ouverte, dès qu'on a un outil, l'arrosoir, le cheval ou Construire.
   const outils = activeTab === 'ferme' && stageActive() && !stageWindow && !stageInterior ? toolBarHtml() : '';
   const barre = document.getElementById('tool-bar');
   morph(barre, outils);

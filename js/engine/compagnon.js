@@ -6,7 +6,7 @@ import { addItem } from './inventory.js';
 import { canFeedHen, countWithSilo, hensToFeed, takeWithSilo } from './animals.js';
 import { harvestPlot, isMature, noteWateredPlots, serrePlots, waterCost } from './crops.js';
 import { harvestTree, ripeTrees } from './orchard.js';
-import { aCruche, crucheCapacite } from './cruche.js';
+import { aArrosoir, chargesPlein } from './arrosoir.js';
 import { aiderMembre, boitePosee, deposerBoite, jaugeFamille, jaugeMembre } from './repas.js';
 import { moveToFridge } from './fridge.js';
 import { ramassables, caseDepart } from './atelier.js';
@@ -22,8 +22,8 @@ import { ETAPES } from './didacticiel.js';
    (DATA.COMPAGNON, data/general.json) :
 
      - arroser quelques légumes de la Zone de culture qui ont soif (ARROSER.PAR_FOIS par sortie,
-       ARROSER.PAR_JOUR par jour) : avec l'eau du réservoir s'il en a assez, sinon avec sa cruche
-       à lui (state.compagnon.ml ; il faut une cruche dans la maison, aCruche), qu'il va remplir
+       ARROSER.PAR_JOUR par jour) : avec l'eau du réservoir s'il en a assez, sinon avec son arrosoir
+       à lui (state.compagnon.charges, une par plante ; il faut un arrosoir à la maison, aArrosoir), qu'il va remplir
        au puits posé quand elle n'a plus assez d'eau (la tâche « puits:<case> ») ;
      - faire à manger : quand la famille a faim (jaugeFamille sous CUISINER.FAIM_FAMILLE) et que
        la cuisinière est bâtie, il prépare à la cuisinière la première recette de
@@ -62,7 +62,7 @@ import { ETAPES } from './didacticiel.js';
    { id, action, items, n }) : la page le dit dans une notification.
 
    state.compagnon = { aide, jour, arroser, cuisiner, ramasser (faits ce jour-là), serie
-   (plantes arrosées dans la sortie en cours), prochain: { action: heure absolue }, ml (sa cruche),
+   (plantes arrosées dans la sortie en cours), prochain: { action: heure absolue }, charges (son arrosoir),
    derniere (la case de la dernière plante arrosée : il continue par la plus proche), arrosees (les cases
    qu'il a arrosées ce jour-là : la carte ne les prend pas pour des gestes du joueur ; recoltees, de même pour
    les légumes qu'il a cueillis), demande ({ quoi, jour } : ce que le joueur lui a demandé) }. Le champ
@@ -73,7 +73,7 @@ const C = () => DATA.COMPAGNON;
 export const ACTIONS_COMPAGNON = ['arroser', 'cuisiner', 'ramasser'];
 
 export function nouveauCompagnon() {
-  return { aide: true, jour: 0, arroser: 0, cuisiner: 0, ramasser: 0, serie: 0, prochain: { arroser: 0, cuisiner: 0, ramasser: 0 }, ml: 0, derniere: null };
+  return { aide: true, jour: 0, arroser: 0, cuisiner: 0, ramasser: 0, serie: 0, prochain: { arroser: 0, cuisiner: 0, ramasser: 0 }, charges: 0, derniere: null };
 }
 
 // L'état du compagnon (créé s'il manque ; les compteurs repartent à zéro chaque jour).
@@ -118,9 +118,9 @@ export function faitsCompagnon(state) {
   return { arroser: c.arroser, cuisiner: c.cuisiner, ramasser: c.ramasser };
 }
 
-// L'eau de sa cruche (ml).
-export function eauCompagnon(state) {
-  return Math.max(0, Math.min(crucheCapacite(), Number(etatCompagnon(state).ml) || 0));
+// Les charges de son arrosoir (au plus un plein de l'arrosoir de la maison).
+export function chargesCompagnon(state) {
+  return Math.max(0, Math.min(chargesPlein(state), Math.floor(Number(etatCompagnon(state).charges) || 0)));
 }
 
 // La fin de sa plage d'aide : HEURES[1], et jamais après la fin du travail des adultes
@@ -169,13 +169,13 @@ export function plantesASoif(state) {
     .sort((a, b) => distCases(state, a.case, ref) - distCases(state, b.case, ref) || a.case - b.case);
 }
 
-// D'où vient l'eau de la plante `p` : 'reservoir', 'cruche' (la sienne), 'puits' (il doit d'abord
-// remplir sa cruche) ou null (pas d'eau du tout).
+// D'où vient l'eau de la plante `p` : 'reservoir', 'arrosoir' (le sien), 'puits' (il doit d'abord
+// remplir son arrosoir) ou null (pas d'eau du tout).
 function sourceEau(state, p) {
   const ml = waterCost(state, p) * 1000;
   if (state.eauMl >= ml) return 'reservoir';
-  if (!aCruche(state) || ml > crucheCapacite()) return null;
-  if (eauCompagnon(state) >= ml) return 'cruche';
+  if (!aArrosoir(state)) return null;
+  if (chargesCompagnon(state) >= 1) return 'arrosoir';
   return puitsDuCompagnon(state) !== null ? 'puits' : null;
 }
 
@@ -233,7 +233,7 @@ export function aRamasserCompagnon(state) {
 /* -- les tâches -- */
 
 // Ses tâches du moment, dans l'ordre où il les ferait : faire à manger (la famille a faim),
-// arroser (ou d'abord remplir sa cruche au puits), ramasser. Une seule de chaque sorte (la
+// arroser (ou d'abord remplir son arrosoir au puits), ramasser. Une seule de chaque sorte (la
 // carte y va, puis redemande). [] s'il ne peut pas (compagnonEmpeche).
 export function tachesCompagnon(state) {
   // (ce que le joueur lui a demandé passe avant tout : une tâche à la fois, jusqu'au bout)
@@ -295,8 +295,9 @@ export function faireCompagnon(state, lieu) {
   if (sorte === 'puits') {
     const t = Number(ref);
     if (!Number.isInteger(t) || (state.blocs || {})[t] !== 'puits') return fail('Il n\'y a pas de puits ici.');
-    if (!aCruche(state)) return fail('Il faut un arrosoir.');
-    c.ml = crucheCapacite();
+    if (!aArrosoir(state)) return fail('Il faut un arrosoir.');
+    c.charges = chargesPlein(state);
+    delete c.ml;
     return { ok: true, action: 'puiser', items: {} };
   }
   if (sorte === 'arroser') {
@@ -305,7 +306,7 @@ export function faireCompagnon(state, lieu) {
     if (!p || !p.culture || p.arrose || isMature(p)) return fail('Cette plante n\'a pas soif.');
     const src = sourceEau(state, p), ml = waterCost(state, p) * 1000;
     if (src === 'reservoir') state.eauMl -= ml;
-    else if (src === 'cruche') c.ml = eauCompagnon(state) - ml;
+    else if (src === 'arrosoir') c.charges = chargesCompagnon(state) - 1;
     else return fail(src === 'puits' ? 'Son arrosoir est vide : il va au puits.' : 'Pas d\'eau pour arroser.');
     p.arrose = true;
     p.arroseH = absoluteHours(state);   // elle gagne son stade POUSSE_HEURES heures plus tard

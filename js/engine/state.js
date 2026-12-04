@@ -129,9 +129,10 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     meubles: {}, // meubles de la maison (fabriqués à l'Atelier ; absent dans une ancienne sauvegarde : aucun)
     equipement: nouvelEquipement(), // fiche 11 : les pièces de chaque membre, le sac (equipement.js)
     litPrincipal: null, // fiche 17 : le lit choisi par le personnage principal (blocs.js choisirLit ; null : le premier)
-    // fiche 19 : le compagnon aide à la ferme (compagnon.js) : l'option, ce qu'il a fait aujourd'hui, sa
-    // cruche. Absent d'une sauvegarde d'avant : reparerPartie le remet (le format ne change pas)
+    // fiche 19 : le compagnon aide à la ferme (compagnon.js) : l'option, ce qu'il a fait aujourd'hui, son
+    // arrosoir. Absent d'une sauvegarde d'avant : reparerPartie le remet (le format ne change pas)
     compagnon: nouveauCompagnon(),
+    arrosoir: { charges: 0 }, // F7 : l'eau de l'arrosoir (js/engine/arrosoir.js ; l'outil : outils.arrosoir)
     amitie: { pnj: {}, visites: {}, porte: [] }, // l'amitié avec les habitants des hameaux (js/engine/amitie.js)
     invitations: { seq: 0, liste: [] },
     plans: { connus: {}, explores: {}, amis: {} },
@@ -245,6 +246,29 @@ export function reparerPartie(old) {
       if (p.verrou && !DATA.CULTURES[p.verrou]) p.verrou = null;
     }
   }
+  // (F7, docs/jeu.md § 16 : la cruche, un objet de l'inventaire, devient l'arrosoir, un outil ; son eau, un plein
+  // s'il en restait ; l'étape du didacticiel passée garde son nom nouveau)
+  const inv = objet(state.inventaire) ? state.inventaire : null;
+  if (inv && 'cruche' in inv) {
+    const avait = Array.isArray(inv.cruche) && inv.cruche.some((lot) => lot && lot.qty > 0);
+    delete inv.cruche;
+    if (avait) {
+      if (!objet(state.outils)) state.outils = {};
+      state.outils.arrosoir = true;
+    }
+  }
+  if ('cruche' in state) {
+    const ml = objet(state.cruche) ? Number(state.cruche.ml) || 0 : 0;
+    const plein = DATA.ARROSOIR.NIVEAUX[0].charges;
+    if (ml > 0 && !(state.arrosoir && state.arrosoir.charges > 0)) state.arrosoir = { charges: plein };
+    delete state.cruche;
+  }
+  if (objet(state.compagnon) && 'ml' in state.compagnon) {
+    if (!(Number(state.compagnon.charges) > 0)) state.compagnon.charges = Number(state.compagnon.ml) > 0 ? DATA.ARROSOIR.NIVEAUX[0].charges : 0;
+    delete state.compagnon.ml;
+  }
+  const dI = state.didacticielIle;
+  if (objet(dI) && Array.isArray(dI.passees)) dI.passees = dI.passees.map((id) => (id === 'cruche' ? 'arrosoir' : id));
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {
     const T = farmTerrain(state);
     if (remis.has('monde') || remis.has('monde.vues')) state.monde.vues = regionsFerme(T);

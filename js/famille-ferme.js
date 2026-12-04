@@ -33,7 +33,7 @@
  *     des initiatives (les lieux suivants : « arroser:<case> », « puits:<case> », « cuisiner »,
  *     « ramasser:<id> », js/engine/compagnon.js) : o.lieu (js/carte/ferme/compagnon.js) dit où se
  *     tenir et le geste (GESTES) ; il y va, fait son geste, puis o.aide fait le travail (la plante
- *     arrosée, sa cruche pleine, le plat préparé, le bois ramassé) et la bulle le dit (« +1 💧 ») ;
+ *     arrosée, son arrosoir plein, le plat préparé, le bois ramassé) et la bulle le dit (« +1 💧 ») ;
  *     une tâche sans chemin est laissée ECHEC s, il passe à la suivante ; il enchaîne ses tâches de
  *     là où il est (SOUFFLE s entre deux), sans repasser par la maison ;
  *   - un adulte qui flâne ne bouge pas pour rien (FLANE) : il reste un moment où il arrive, ne fait
@@ -121,7 +121,7 @@
   // Les gestes du second adulte (fiche 19), les images de son personnage (assets/personnages/
   // cases.json), en séquence sur `dur` s : aux bêtes et à la boîte, il se baisse (ramasse_<n>) ;
   // ses initiatives (js/carte/ferme/compagnon.js lieuCompagnon : spot.geste) : arroser un légume
-  // (la cruche penchée), puiser au puits (penché sur la margelle, comme le personnage), cuisiner à
+  // (l'arrosoir penché), puiser au puits (penché sur la margelle, comme le personnage), cuisiner à
   // la cuisinière, ramasser du bois ou une pierre.
   const GESTES = {
     betes: { dur: GESTE, seq: [0, 1, 2], nom: (vue, n) => `ramasse_${n}` },

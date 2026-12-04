@@ -5,7 +5,7 @@ import { gainXp } from './levels.js';
 import { atelierConstruit } from './atelier.js';
 import { blocsPoses } from './blocs.js';
 import { hasHoe } from './crops.js';
-import { aCruche, puitsPose } from './cruche.js';
+import { aArrosoir, puitsPose } from './arrosoir.js';
 import { offrirSac } from './equipement.js';
 import { butBoussole } from './monde-vu.js';
 import { horsDeLaFerme } from './didacticiel.js';
@@ -59,7 +59,7 @@ const ETATS = {
   hache: (s) => !!(s.outils && s.outils.hache),
   pioche: (s) => !!(s.outils && s.outils.pioche),
   puits: (s) => puitsPose(s),
-  cruche: (s) => aCruche(s),
+  arrosoir: (s) => aArrosoir(s),
   cuisiniere: (s) => Object.values(blocsPoses(s)).includes('cuisiniere'),
   sortie: (s) => horsDeLaFerme(s),
   prise_monde: (s) => prises(s) > ((s.objectifs.base && s.objectifs.base.pris) || 0),

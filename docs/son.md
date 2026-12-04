@@ -195,7 +195,7 @@ couper les grondements, garder les passages choisis, fondus, volume égalisé su
 100 ms la plus forte, crêtes arrondies) qui écrit les FLAC dans `enregistrements/` et leur ligne
 dans `credits.json` :
 
-- **l'arrosage à la cruche** (`arrosage`, trois variantes d'1,4 s, au niveau des autres gestes) :
+- **l'arrosage à l'arrosoir** (`arrosage`, trois variantes d'1,4 s, au niveau des autres gestes) :
   « Watering with a Watering Can » de Bricklover sur Freesound, un arrosoir versé sur la terre ; trois
   moments du même versé, le premier avec l'eau qui part. L'original (MP3) demande un compte : on
   prend l'aperçu Ogg de haute qualité que Freesound publie ;

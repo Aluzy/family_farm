@@ -396,9 +396,18 @@ export function validateData(data) {
     const nv = CN.POISSONS && CN.POISSONS[item];
     if (!(isInt(nv) && nv >= 1 && Array.isArray(NC) && nv <= NC.length)) err(`CANNE.POISSONS.${item}`, 'le niveau de canne qu\'il faut (un niveau de CANNE.NIVEAUX)');
   }
+  // L'arrosoir (docs/jeu.md § 16, F8) : des charges par plein, l'énergie d'un geste, sa forme (la case touchée d'abord).
+  const NA = data.ARROSOIR && data.ARROSOIR.NIVEAUX;
+  if (!(Array.isArray(NA) && NA.length)) err('ARROSOIR.NIVEAUX', 'les niveaux de l\'arrosoir');
+  for (const [i, n] of (Array.isArray(NA) ? NA : []).entries()) {
+    const forme = n && n.forme;
+    const okForme = Array.isArray(forme) && forme.length && forme.every((d) => Array.isArray(d) && d.length === 2 && d.every((x) => isInt(x) && x >= 0)) && forme[0][0] === 0 && forme[0][1] === 0;
+    if (!(n && n.nom && n.icone && isInt(n.charges) && n.charges > 0 && isInt(n.energie) && n.energie > 0 && okForme)) err(`ARROSOIR.NIVEAUX[${i}]`, 'nom, icone, charges et energie (des entiers > 0), forme ([dx, dy] ≥ 0, [0, 0] d\'abord)');
+    else if (n.charges % forme.length) err(`ARROSOIR.NIVEAUX[${i}].charges`, 'un multiple exact des cases d\'un geste');
+  }
   for (const [id, r] of Object.entries((data.ATELIER && data.ATELIER.RECETTES) || {})) {
     if (!r.niveau) continue;
-    const N = { pioche: data.PIOCHE && data.PIOCHE.NIVEAUX, canne: NC }[r.outil];
+    const N = { pioche: data.PIOCHE && data.PIOCHE.NIVEAUX, canne: NC, arrosoir: data.ARROSOIR && data.ARROSOIR.NIVEAUX }[r.outil];
     if (!(Array.isArray(N) && isInt(r.niveau) && r.niveau >= 2 && r.niveau <= N.length)) err(`ATELIER.RECETTES.${id}.niveau`, 'un niveau de son outil (2 au moins)');
   }
   const CC = CN.COINS;
@@ -734,7 +743,7 @@ export function validateData(data) {
       // cheval, un meuble ; la sacoche du cheval, js/engine/cheval.js)
       const effets = ['sortie', 'outil', 'animal', 'cheval', 'meuble', 'sacoche'].filter((k) => r[k]);
       if (effets.length !== 1) err(`ATELIER.RECETTES.${rid}`, 'une sortie, un outil, un animal, le cheval, un meuble ou la sacoche du cheval (l\'un des six)');
-      if (r.outil && !['houe', 'hache', 'pioche', 'faux', 'canne'].includes(r.outil)) err(`ATELIER.RECETTES.${rid}.outil`, 'houe, hache, pioche, faux ou canne');
+      if (r.outil && !['houe', 'hache', 'pioche', 'faux', 'canne', 'arrosoir'].includes(r.outil)) err(`ATELIER.RECETTES.${rid}.outil`, 'houe, hache, pioche, faux, canne ou arrosoir');
       if (r.animal && !['poule', 'mouton', 'vache'].includes(r.animal)) err(`ATELIER.RECETTES.${rid}.animal`, 'poule, mouton ou vache');
       if (r.meuble && !(data.MEUBLES && data.MEUBLES[r.meuble])) err(`ATELIER.RECETTES.${rid}.meuble`, `« ${r.meuble} » n'est pas un meuble (MEUBLES)`);
       if (r.debloque && !(data.NIVEAUX && data.NIVEAUX.ELEMENTS && data.NIVEAUX.ELEMENTS[r.debloque]) && !(data.CULTURES && data.CULTURES[r.debloque])) err(`ATELIER.RECETTES.${rid}.debloque`, `« ${r.debloque} » n'est pas un élément des niveaux`);

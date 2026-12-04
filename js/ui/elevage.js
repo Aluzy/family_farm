@@ -19,7 +19,7 @@ import { techAuto, techFlag } from '../engine/techtree.js';
 import { AUTO_TACHES, GROUPE_MIN, groupDiscount, isAutomated } from '../engine/automation.js';
 import { plantableCropsFor } from '../engine/campaign.js';
 import { formatCoins, formatNumber, formatQty } from '../engine/format.js';
-import { crucheMode, enLigne, scytheMode, state } from './store.js';
+import { arrosoirMode, enLigne, scytheMode, state } from './store.js';
 import { tel } from './consent.js';
 import { applyResult } from './game-actions.js';
 import { artIcon, artPx, coopArtRow } from './animations.js';
@@ -31,7 +31,7 @@ import { asleep } from '../engine/night.js';
 import { persistState } from './storage.js';
 import { refresh } from './render.js';
 import { accord, canPay, costLabel, itemsText, plural } from './common.js';
-import { eauCruche } from '../engine/cruche.js';
+import { chargesArrosoir } from '../engine/arrosoir.js';
 import { closeModal, openModal } from './modal.js';
 import { distributeurs } from '../engine/distributeur.js';
 
@@ -339,7 +339,8 @@ export function groupButtons(lieu) {
     const energie = remise(aArroser.length * actionCost(state, 'arroser'));
     const eau = state.eauMl / 1000;
     let manque = '';
-    if (eau + 1e-9 < litres) manque = `Il manque ${formatQty(litres - eau)} L d'eau pour tout arroser.`;
+    // (sans assez d'eau au réservoir : les charges de l'arrosoir, une par parcelle)
+    if (eau + 1e-9 < litres && chargesArrosoir(state) < aArroser.length) manque = `Il manque ${formatQty(litres - eau)} L d'eau au réservoir, ou des charges d'arrosoir, pour tout arroser.`;
     else if ((Number(state.energie) || 0) < energie) manque = `Il manque ${formatEnergy(energie - (Number(state.energie) || 0))} d'énergie pour tout arroser.`;
     btns.push(`<button type="button" class="btn" data-action="water-all" data-lieu="${lieu}"${manque ? ' disabled' : ''}>💧 Arroser tout (${aArroser.length} · ${formatQty(litres)} L · ⚡ ${formatEnergy(energie)})</button>`);
     if (manque) notes.push(manque);
@@ -421,9 +422,10 @@ export function plotCard(p, n) {
     main = iconBtn('🧺', label, `data-action="harvest" data-id="${p.id}"`, { primary: true });
   } else {
     const litres = waterCost(state, p);
-    const noWater = state.eauMl < litres * 1000 && eauCruche(state) < litres * 1000;   // (la cruche aussi)
+    // (l'eau du réservoir, sinon une charge d'arrosoir : F5, une par parcelle)
+    const noWater = state.eauMl < litres * 1000 && chargesArrosoir(state) < 1;
     const reste = growHoursLeft(state, p);
-    const label = p.arrose ? `Arrosée : un stade dans ${Math.max(1, Math.ceil(reste))} h` : noWater ? `Arroser : il faut ${formatQty(litres)} L d'eau` : `Arroser (${formatQty(litres)} L)`;
+    const label = p.arrose ? `Arrosée : un stade dans ${Math.max(1, Math.ceil(reste))} h` : noWater ? 'Arroser : remplis l\'arrosoir au puits' : 'Arroser';
     main = iconBtn('💧', label, `data-action="water" data-id="${p.id}"`, { done: p.arrose, disabled: p.arrose || noWater });
   }
   return `
@@ -616,7 +618,7 @@ registerActions({
     applyResult(executer('potager.planter', { parcelle: target.dataset.id, culture: target.dataset.crop }));
   },
   'water': (target) => {
-    if (!crucheMode) return;   // (on n'arrose que la cruche prise : la roue des outils)
+    if (!arrosoirMode) return;   // (on n'arrose que l'arrosoir pris : la roue des outils)
     applyResult(executer('potager.arroser', { parcelle: target.dataset.id }));
   },
   'harvest': (target) => {

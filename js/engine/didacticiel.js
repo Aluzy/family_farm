@@ -5,7 +5,7 @@ import { caseDepart } from './atelier.js';
 import { blocAt, blocsPoses, caseBatissable, couchages, piecesCloses } from './blocs.js';
 import { farmTerrain } from './terrain.js';
 import { hasHoe, soilCount } from './crops.js';
-import { aCruche, puitsPose } from './cruche.js';
+import { aArrosoir, puitsPose } from './arrosoir.js';
 import { marcheOuvert } from './devices.js';
 import { butBoussole } from './monde-vu.js';
 import { offrirSac } from './equipement.js';
@@ -55,7 +55,7 @@ const A_LIRE = new Set(['sante', 'endurance', 'bonheur', 'xp', 'argent', 'deplac
 
 // Ce que chaque étape débloque, dès qu'on l'atteint : les recettes de l'Atelier, les blocs du
 // menu Construire. (Après le didacticiel : tout.)
-const RECETTES = { faux: ['faux'], outils: ['hache', 'pioche'], abri_fabriquer: ['planche', 'mur_bois', 'porte', 'paillasse'], houe: ['houe'], puits: ['puits_pierre', 'cruche'], carte: ['sac_petit'] };
+const RECETTES = { faux: ['faux'], outils: ['hache', 'pioche'], abri_fabriquer: ['planche', 'mur_bois', 'porte', 'paillasse'], houe: ['houe'], puits: ['puits_pierre', 'arrosoir'], carte: ['sac_petit'] };
 const BLOCS = { atelier: ['atelier'], abri_construire: ['mur_bois', 'porte'], paillasses: ['paillasse'], puits: ['puits'] };
 
 export function didacticielActif(state) {
@@ -227,8 +227,8 @@ export function objectifDidacticiel(state) {
     case 'puits': {
       const besoin = {};
       if (!puitsPose(state) && countItem(state, 'puits_pierre') < 1) for (const [o, n] of Object.entries(R.puits_pierre.entrees)) besoin[o] = (besoin[o] || 0) + n;
-      if (!aCruche(state)) for (const [o, n] of Object.entries(R.cruche.entrees)) besoin[o] = (besoin[o] || 0) + n;
-      return { compteurs: compte(state, besoin), fait: puitsPose(state) && aCruche(state) };
+      if (!aArrosoir(state)) for (const [o, n] of Object.entries(R.arrosoir.entrees)) besoin[o] = (besoin[o] || 0) + n;
+      return { compteurs: compte(state, besoin), fait: puitsPose(state) && aArrosoir(state) };
     }
     case 'arroser': return { compteurs: [], fait: state.potager.parcelles.some((p) => p.culture && p.arrose) };
     // fiche 9b : le grand monde (des compteurs à cocher : 0 / 1)
