@@ -3,10 +3,10 @@ import { EPS, randomInt } from './base.js';
 import { fail, marcheFerme, marcheOuvert, NO_COINS, pay } from './devices.js';
 import { countWithSilo, takeWithSilo } from './animals.js';
 import { deposit } from './ramassage.js';
-import { techPct, techSum } from './techtree.js';
+import { techSum } from './techtree.js';
 import { bumpCounter, noteCropHarvested, noteWatered } from './campaign.js';
 import { gainActionXp, levelReached } from './levels.js';
-import { moonHarvestPct, moonPhase, moonWaterPct } from './lune.js';
+import { isMoonPhase, moonHarvestPct, moonPhase } from './lune.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { absoluteHours, dayHour } from './clock.js';
 import { aArrosoir, chargesArrosoir, niveauArrosoir, prendreCharge } from './arrosoir.js';
@@ -454,18 +454,6 @@ export function harvestYield(state, culture) {
   return roundPct(DATA.CULTURES[culture].rendement, moonHarvestPct(state));
 }
 
-// Eau d'un arrosage (L entiers) : celle de la culture, arrondie au litre le plus
-// proche, 1 L au minimum.
-export function waterCostFor(state, culture) {
-  // arbre v2 : Arrosage économe et Gestion intelligente de l'eau (en %) ; moins à la lune
-  // décroissante
-  return Math.max(1, roundPct(DATA.CULTURES[culture].litres, roundPct(techPct(state, 'eauArrosage'), moonWaterPct(state))));
-}
-
-export function waterCost(state, plot) {
-  return waterCostFor(state, plot.culture);
-}
-
 // Parcelles mûres regroupées par culture : [{ culture, nombre }].
 export function readyCrops(state) {
   const out = [];
@@ -507,7 +495,7 @@ export function plantPlot(state, plot, culture, auto = false) {
 }
 
 // Une fois par cycle de pousse (TIME.POUSSE_HEURES heures d'horloge, voir growDue) et par
-// parcelle. `auto` : arrosage d'une automatisation (moitié de l'XP, version 1.7 ; l'eau du réservoir).
+// parcelle. `auto` : arrosage d'une automatisation (moitié de l'XP, version 1.7 ; sans charge).
 export function water(state, plotId, auto = false) {
   const plot = findPlot(state, plotId);
   if (!plot) return fail('Parcelle introuvable.');
@@ -534,28 +522,30 @@ export function parcellesDuGeste(state, plot) {
   return out;
 }
 
-// Un geste d'arrosoir (docs/jeu.md § 16, F5, F8) : la parcelle touchée et celles de la forme du niveau, une charge
-// chacune (ou l'eau du réservoir, quand il en a assez) ; l'énergie du geste (celle du niveau) une fois. Les parcelles
-// qui n'ont pas soif sont passées. { ok, arrosees: [leurs identifiants], litres, charges } ou l'erreur de la parcelle touchée.
+// Un geste d'arrosoir (docs/jeu.md § 16, F5, F8, F10) : la parcelle touchée et celles de la forme du niveau, une
+// charge chacune ; l'énergie du geste (celle du niveau) une fois. Les parcelles qui n'ont pas soif sont passées. À la
+// lune décroissante, un geste sur deux ne prend pas de charge (state.arrosoir.lune : le geste d'avant l'était).
+// { ok, arrosees: [leurs identifiants], charges, gratuit } ou l'erreur de la parcelle touchée.
 export function arroserGeste(state, plotId) {
   const plot = findPlot(state, plotId);
   if (!plot) return fail('Parcelle introuvable.');
   const premier = soif(plot);
   if (premier) return fail(premier);
   if (!canAfford(state, 'arroser')) return fail(TIRED);
+  const lune = !!DATA.LUNE.GESTE_GRATUIT && isMoonPhase(state, 'decroissante');
+  const gratuit = lune && !(state.arrosoir && state.arrosoir.lune);
+  if (!gratuit && chargesArrosoir(state) < 1) return fail(videOuSans(state));
   const arrosees = [];
-  let litres = 0, refus = '';
   for (const p of parcellesDuGeste(state, plot)) {
     if (soif(p)) continue;
-    const r = waterPlot(state, p, false, false, true);
-    if (!r.ok) { refus = r.error; break; }
+    const r = waterPlot(state, p, false, false, gratuit ? 'gratuit' : true);
+    if (!r.ok) break;
     arrosees.push(p.id);
-    litres += r.litres || 0;
   }
-  if (!arrosees.length) return fail(refus || 'Rien à arroser.');
   spendEnergy(state, 'arroser');
   noteWateredPlots(state);
-  return { ok: true, arrosees, litres, charges: chargesArrosoir(state) };
+  if (lune && aArrosoir(state)) state.arrosoir = { charges: chargesArrosoir(state), lune: gratuit };
+  return { ok: true, arrosees, charges: chargesArrosoir(state), gratuit };
 }
 
 // Pourquoi la parcelle n'a pas soif (le message), ou '' (elle a soif).
@@ -566,25 +556,29 @@ function soif(plot) {
   return '';
 }
 
+// Pourquoi on ne peut pas arroser à la main : l'arrosoir vide, ou pas d'arrosoir.
+function videOuSans(state) {
+  return aArrosoir(state) ? 'L\'arrosoir est vide : remplis-le au puits (touche-le).' : 'Il te faut un arrosoir : fabrique-le à l\'Atelier.';
+}
+
 // water() sur la parcelle elle-même. `note` = false : le record de parcelles arrosées (noteWateredPlots) est laissé à
-// l'appelant, qui le fait une fois après tout un lot. À la main, l'eau du réservoir s'il en a assez, sinon une charge
-// d'arrosoir (F5 : une charge par parcelle) ; `geste` : dans un geste d'arrosoir (arroserGeste paie l'énergie).
+// l'appelant, qui le fait une fois après tout un lot. À la main, une charge d'arrosoir (F5 : une par parcelle) ;
+// `auto` (l'asperseur, le robot, un villageois au puits : l'appelant l'a vérifié) : sans charge. `geste` : dans un
+// geste d'arrosoir (arroserGeste paie l'énergie) ; 'gratuit' : sans charge non plus (F10, la lune décroissante).
 export function waterPlot(state, plot, auto = false, note = true, geste = false) {
   const non = soif(plot);
   if (non) return fail(non);
-  const litres = waterCost(state, plot);
-  // (sans assez d'eau dans le réservoir : une charge de l'arrosoir, à la main)
-  const reservoir = state.eauMl >= litres * 1000;
-  if (!reservoir && (auto || chargesArrosoir(state) < 1)) return fail(!auto && aArrosoir(state) ? 'L\'arrosoir est vide : remplis-le au puits (touche-le).' : 'Pas assez d\'eau dans le réservoir.');
+  const charge = !auto && geste !== 'gratuit';
+  if (charge && chargesArrosoir(state) < 1) return fail(videOuSans(state));
   if (!auto && !geste && !canAfford(state, 'arroser')) return fail(TIRED); // version 1.8
-  if (reservoir) state.eauMl -= litres * 1000;
-  else prendreCharge(state);
+  if (charge) prendreCharge(state);
   plot.arrose = true;
   plot.arroseH = absoluteHours(state); // elle gagne son stade POUSSE_HEURES heures plus tard
   if (!auto && !geste) spendEnergy(state, 'arroser');
   gainActionXp(state, 'arroser', 1, auto);
+  bumpCounter(state, 'arrosages', 1); // (le jalon de maîtrise « Arroser 500 plantes »)
   if (note) noteWateredPlots(state);
-  return { ok: true, litres: reservoir ? litres : 0 };
+  return { ok: true };
 }
 
 // FLU-42 (chapitre 1) : record de parcelles arrosées en même temps.

@@ -18,7 +18,7 @@ export function moonEffect(phase) {
   switch (phase.id) {
     case 'croissante': return `une plante arrosée a ${L.POUSSE_CHANCE} % de chances de pousser de 2 stades`;
     case 'pleine': return `les récoltes rendent ${L.RECOLTE_PLEINE - 100} % de plus`;
-    case 'decroissante': return `un arrosage coûte ${100 - L.EAU_DECROISSANTE} % d'eau en moins`;
+    case 'decroissante': return 'un geste d\'arrosoir sur deux ne prend pas de charge';
     case 'nouvelle': return L.POUSSE_NOUVELLE > 0 ? `les plantes arrosées gagnent ${L.POUSSE_NOUVELLE} stade` : 'les cultures ne poussent pas la nuit';
     default: return '';
   }

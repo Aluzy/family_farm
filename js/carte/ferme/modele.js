@@ -1,7 +1,7 @@
 /* carte/ferme/modele.js — la scène de la ferme : la synchronisation avec le modèle de vue.
  *
  * sync(modèle) : crée, met à jour ou détruit ce qui a changé (bâtiments, parcelles, arbres du
- * Verger, panneaux solaires, puits, citerne, personnage du joueur) ; idempotent.
+ * Verger, panneaux solaires, puits, personnage du joueur) ; idempotent.
  *
  * Méthodes de la scène de la ferme (js/farm-stage.js), posées sur son prototype : `this` est la
  * scène, `this.ctx` ce que la page lui a donné au montage (voir docs/architecture-phaser.md).
@@ -11,7 +11,7 @@
 
   const K = global.CarteKit;
   const F = global.FermeCarte;
-  const { T, SFX, TREE_OBJECT, ORCHARD_ADULT, TREE_BODY, DEFAULT_OBJECTS, WELL, PUMP_SHAKE_MS, TANK, FERMIER_FRAME, ZONE_LABEL_UP, BLOCS_CARTE, SOLEIL } = F.C;
+  const { T, SFX, TREE_OBJECT, ORCHARD_ADULT, TREE_BODY, DEFAULT_OBJECTS, WELL, FERMIER_FRAME, ZONE_LABEL_UP, BLOCS_CARTE, SOLEIL } = F.C;
   const { clamp, reducedMotion, v } = F;
   // Le personnage en essai du mode test (syncPerso ; la planche : scripts/personnage/essai_hd.py ou le Studio de
   // personnages de worker/src/sprites.html, qui écrivent sa taille de case et son échelle dans assets/personnages/essai_hd.json).
@@ -34,19 +34,15 @@
 
     // Fiche 33 : les parties du modèle qui changent rarement sont annoncées par des événements de la scène
     // (this.events) plutôt que regardées à chaque image : `modele:presents` (la liste des présents devant la
-    // porte : amis.js), `modele:citerne` (le texte de la bulle de la citerne : etiquettes.js). Émis quand la
-    // partie change (et au premier modèle).
+    // porte : amis.js). Émis quand la partie change (et au premier modèle).
     evenementsModele(model) {
-      const E = this.modeleVu || (this.modeleVu = { presents: null, citerne: null });
+      const E = this.modeleVu || (this.modeleVu = { presents: null });
       if (!this.modeleEcoute) {
         this.modeleEcoute = true;
         this.events.on('modele:presents', (L) => { this.presentsLa = L.length > 0; });
-        this.events.on('modele:citerne', (texte) => this.citerneTexte(texte));
       }
       const L = model.presents || [], cle = L.map((x) => x.de + ':' + x.objet + ':' + x.n).join('|');
       if (cle !== E.presents) { E.presents = cle; this.events.emit('modele:presents', L); }
-      const c = model.citerneTexte || '';
-      if (c !== E.citerne) { E.citerne = c; this.events.emit('modele:citerne', c); }
     },
 
     sync(model, force) {
@@ -89,7 +85,7 @@
       this.fireOn = !!model.fourAllume;
       this.cuisineOn = !!model.cuisineAllumee;
       this.meuleOn = !!model.meuleTourne;
-      this.syncBlocks(model.blocs, model.bati, model.pieces, model.serreMurs);   // (avant le puits et la citerne : posés sur leurs blocs)
+      this.syncBlocks(model.blocs, model.bati, model.pieces, model.serreMurs);   // (avant le puits : posé sur son bloc)
       this.syncBassins(model.blocs);      // (les bassins : leur image, leur eau vivante, bassins.js)
       this.syncSilo(model.blocs);         // (les blocs de silo : leurs caisses, ou le silo qu'ils forment, silo.js)
       this.syncAbeilles(model);   // (les abeilles des ruches, et les fleurs où elles butinent)
@@ -103,8 +99,7 @@
       this.syncPapiers(model.papiers, model.papiersEtage, model.papiersNiveau2);                     // (les papiers peints : sur les murs, en bas et à l'étage)
       this.syncToits(model.toits);
       this.syncVoilure(model.moulinTour);
-      this.syncWell(!!model.pompe, !!model.pompeEnMarche);
-      this.syncTank(model.citerne == null ? -1 : model.citerne | 0);
+      this.syncWell();
       this.syncGatherables(model.ramassables);
       this.syncPieces(model.morceaux);
       this.syncSurbrillance(model.surbrillance);   // (le didacticiel : après les ramassables et les blocs)
@@ -299,69 +294,23 @@
       return { w: e.sprite.displayWidth * TREE_BODY, h: 64 };
     },
 
-    // Le puits est toujours là ; la pompe s'y ajoute une fois achetée. Comme un bâtiment :
-    // bas-centre de l'image sur le bas-centre du rectangle, profondeur = y du pied.
-    // En marche, la pompe vibre : un pixel à droite, puis à sa place, et ainsi de suite.
-    // Essai : le puits dessiné en définition double (WELL.hd, s'il est chargé) ; la pompe reste celle de puits.png,
-    // posée contre lui (sans le tuyau de l'ancien dessin).
-    syncWell(pompe, enMarche) {
+    // Le puits (un bloc posé). Comme un bâtiment : bas-centre de l'image sur le bas-centre du rectangle,
+    // profondeur = y du pied. Essai : le puits dessiné en définition double (WELL.hd, s'il est chargé).
+    syncWell() {
       if (!this.has(WELL.key)) return;
-      const F = WELL.frames, HD = this.has(WELL.hd.key) ? WELL.hd : null;
+      const HD = this.has(WELL.hd.key) ? WELL.hd : null;
       // la ferme générée : le puits est un bloc posé (étape 5b-2), sinon il n'y en a pas
       const rect = this.ctx.carte ? this.blockRect('puits') : null;
       const at = rect ? rect.x + ',' + rect.y : '';
       if (this.ctx.carte && this.well && this.wellAt !== at) {
         this.well.destroy(); this.well = null;
-        if (this.pump) { this.pump.destroy(); this.pump = null; }
-        if (this.pumpShake) { this.pumpShake.remove(); this.pumpShake = null; }
         this.sunDirty = true;
       }
       if (this.ctx.carte && !rect) return;
       // (sa profondeur : 3 px au-dessus de son pied ; qui puise à côté de lui, les pieds 2 px
       // au-dessus du bas de sa case, passe devant son toit, pas derrière : placesPuits, puits.js)
       if (!this.well) { this.well = HD ? this.placeProp(HD, rect) : this.placeProp(WELL, rect); this.well.setDepth(this.well.y - 3); this.well.dessinFin = !!HD; this.wellAt = at; this.sunDirty = true; }
-      const image = pompe ? F.tuyau : F.puits;
-      if (!HD && this.well.frame.name !== image) { this.well.setFrame(image); this.sunDirty = true; }
-      // (la place de la pompe : sur le bas de l'ancien dessin ; contre le puits en définition double)
-      const pompeX = this.well.x + (HD ? HD.pompeX : 0);
-      if (pompe && !this.pump) {
-        // (la pompe en définition double, WELL.pompeHd, si elle est chargée)
-        const PH = WELL.pompeHd;
-        this.pump = this.has(PH.key)
-          ? this.add.image(pompeX + PH.dx, this.well.y - PH.dy, PH.key).setOrigin(0, 1).setScale(PH.echelle).setDepth(this.well.depth + 0.1)
-          : this.add.image(pompeX, this.well.y, WELL.key, F.pompe).setOrigin(0, 1).setDepth(this.well.depth + 0.1);
-        this.pumpX = this.pump.x;   // (sa place : la vibration en part)
-      } else if (!pompe && this.pump) {
-        this.pump.destroy();
-        this.pump = null;
-      }
-      const shake = !!this.pump && enMarche && !reducedMotion();
-      if (shake && !this.pumpShake) {
-        this.pumpShake = this.time.addEvent({
-          delay: PUMP_SHAKE_MS, loop: true,
-          callback: () => { if (this.pump) this.pump.x = this.pump.x === this.pumpX ? this.pumpX + 1 : this.pumpX; },
-        });
-      } else if (!shake && this.pumpShake) {
-        this.pumpShake.remove();
-        this.pumpShake = null;
-        if (this.pump) this.pump.x = this.pumpX;
-      }
-    },
-
-    // La citerne, une fois le réservoir acheté : l'eau monte dans son tube de niveau.
-    syncTank(niveau) {
-      // la ferme générée : la citerne est un bloc posé (étape 5b-2)
-      const rect = this.ctx.carte ? this.blockRect('citerne') : null;
-      const at = rect ? rect.x + ',' + rect.y : '';
-      if (niveau < 0 || !this.has(TANK.key) || (this.ctx.carte && !rect) || (this.tank && this.tankAt !== at)) {
-        if (this.tank) { this.tank.destroy(); this.tank = null; this.sunDirty = true; }
-        if (niveau < 0 || !this.has(TANK.key) || (this.ctx.carte && !rect)) return;
-      }
-      if (!this.tank) { this.tank = this.placeProp(this.has(TANK.hd.key) ? TANK.hd : TANK, rect); this.tankAt = at; this.sunDirty = true; }
-      const f = Math.min(niveau, TANK.max);
-      // (un niveau de capacité de plus : la cuve grandit, son ombre aussi)
-      if (Math.floor(Number(this.tank.frame.name) / 5) !== Math.floor(f / 5)) this.sunDirty = true;
-      this.tank.setFrame(f);
+      if (!HD && this.well.frame.name !== WELL.frames.puits) { this.well.setFrame(WELL.frames.puits); this.sunDirty = true; }
     },
 
     // Image d'une planche posée comme un bâtiment sur le rectangle `def.object` (ou `rect`). Une image seule

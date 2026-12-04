@@ -1,6 +1,7 @@
 import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalog.js';
 import { EPS, unlockTab } from './base.js';
-import { buildWith, efficiency, fail, isBroken, makeDevice, perSecond, tankCapacity } from './devices.js';
+import { buildWith, efficiency, fail, isBroken, makeDevice, perSecond } from './devices.js';
+import { puitsPose } from './arrosoir.js';
 import { drawEnergy, loadShedding } from './energy.js';
 import { addItem } from './inventory.js';
 import { availableEnergy } from './fridge.js';
@@ -60,7 +61,8 @@ function recipeLines(state, id) {
     const have = Math.max(...ingredientOptions(ing).map((it) => countWithSilo(state, it)));
     return { options: ingredientOptions(ing), qte: ing.qte, have, ok: item !== null, item };
   });
-  if (r.eau) lines.push({ eau: true, qte: r.eau, have: Math.floor(state.eauMl / 1000), ok: state.eauMl >= r.eau * 1000, item: null });
+  // l'eau : un puits posé suffit, rien ne se consomme (docs/jeu.md § 16, F6)
+  if (r.eau) { const ok = puitsPose(state); lines.push({ eau: true, qte: r.eau, have: ok ? 1 : 0, ok, item: null }); }
   return lines;
 }
 
@@ -105,16 +107,16 @@ function queueRoom(state, stationId) {
   return used < queueCapacity(state);
 }
 
-// Démarre la préparation `recette` sur un atelier libre. `pris` (les ingrédients sortis du stock) et `eau` (L) :
-// ce qui reviendra au stock si on l'arrête (stopCurrent).
-function beginTask(state, stationId, recette, pris = null, eau = 0) {
+// Démarre la préparation `recette` sur un atelier libre. `pris` (les ingrédients sortis du stock) : ce qui
+// reviendra au stock si on l'arrête (stopCurrent).
+function beginTask(state, stationId, recette, pris = null) {
   const temps = recipeTime(state, recette) * 1000;
   const t = { recette, resteMs: temps, dureeMs: temps };
-  if (pris) { t.pris = pris; t.eau = eau || 0; }
+  if (pris) t.pris = pris;
   state.stations[stationId].tache = t;
 }
 
-// Arrête la préparation en cours (pas au Moulin : millCancel) : ses ingrédients et son eau reviennent au
+// Arrête la préparation en cours (pas au Moulin : millCancel) : ses ingrédients reviennent au
 // stock, le temps déjà passé est perdu ; la suivante de la file démarre. (Une préparation lancée avant que
 // la tâche garde ses ingrédients : ceux de la recette, la première option de chacun.)
 export function stopCurrent(state, stationId) {
@@ -124,26 +126,22 @@ export function stopCurrent(state, stationId) {
   const t = st.tache, r = DATA.RECETTES[t.recette];
   const pris = Array.isArray(t.pris) ? t.pris : r.ingredients.map((ing) => ({ item: ingredientOptions(ing)[0], qte: ing.qte }));
   for (const p of pris) storeWithSilo(state, p.item, p.qte);
-  const eau = t.pris ? t.eau : r.eau || 0;
-  if (eau) state.eauMl = Math.min(tankCapacity(state), state.eauMl + eau * 1000);
   st.tache = null;
-  if (Array.isArray(st.file) && st.file.length) { const e = st.file.shift(); beginTask(state, stationId, e.recette, e.pris || [], e.eau); }
+  if (Array.isArray(st.file) && st.file.length) { const e = st.file.shift(); beginTask(state, stationId, e.recette, e.pris || []); }
   return { ok: true, recette: t.recette };
 }
 
-// Annule une préparation en file (pas celle en cours) : ses ingrédients et son
-// eau reviennent au stock.
+// Annule une préparation en file (pas celle en cours) : ses ingrédients reviennent au stock.
 export function cancelQueued(state, stationId, index) {
   const st = state.stations[stationId];
   if (!st || !Array.isArray(st.file) || !st.file[index]) return fail('Rien à annuler.');
   const [entry] = st.file.splice(index, 1);
   for (const p of entry.pris || []) storeWithSilo(state, p.item, p.qte);
-  if (entry.eau) state.eauMl = Math.min(tankCapacity(state), state.eauMl + entry.eau * 1000);
   return { ok: true, recette: entry.recette };
 }
 
 // Lance une préparation : la station doit exister et être libre, les
-// ingrédients (et l'eau) présents. Tout est vérifié avant de retirer quoi que
+// ingrédients présents (et un puits posé pour une recette à l'eau). Tout est vérifié avant de retirer quoi que
 // ce soit ; ensuite les ingrédients partent et le minuteur démarre.
 export function startRecipe(state, id) {
   const r = DATA.RECETTES[id];
@@ -161,28 +159,26 @@ export function startRecipe(state, id) {
   if (st.tache && !queueRoom(state, r.station)) return fail(`${def.nom} : la file est pleine (${queueCapacity(state)} préparations).`);
   const lines = recipeLines(state, id);
   const missing = lines.find((l) => !l.ok);
-  if (missing) return fail(missing.eau ? 'Pas assez d\'eau dans le réservoir.' : 'Il manque des ingrédients.');
+  if (missing) return fail(missing.eau ? 'Il faut de l\'eau : pose un puits.' : 'Il manque des ingrédients.');
   const action = def.action; // énergie pour la lancer (version 1.8) et XP une fois finie (1.7)
   if (!canAfford(state, action)) return fail(TIRED); // version 1.8
   spendEnergy(state, action);
   const pris = [];
   for (const l of lines) {
-    if (l.eau) state.eauMl = Math.max(0, state.eauMl - l.qte * 1000);
-    else {
-      takeWithSilo(state, l.item, l.qte); // le blé compte celui du Silo
-      pris.push({ item: l.item, qte: l.qte });
-    }
+    if (l.eau) continue;
+    takeWithSilo(state, l.item, l.qte); // le blé compte celui du Silo
+    pris.push({ item: l.item, qte: l.qte });
   }
   // Arbre v2 : atelier occupé mais file disponible, la préparation attend son
   // tour (ingrédients déjà réservés).
   if (st.tache) {
     if (!Array.isArray(st.file)) st.file = [];
-    st.file.push({ recette: id, pris, eau: r.eau || 0 });
+    st.file.push({ recette: id, pris });
     return { ok: true, recette: id, enFile: true };
   }
   // Lot 7 : les paliers « Préparation rapide » raccourcissent la préparation à
   // son lancement (une préparation déjà en cours garde son temps).
-  beginTask(state, r.station, id, pris, r.eau || 0);
+  beginTask(state, r.station, id, pris);
   return { ok: true, recette: id };
 }
 
@@ -212,7 +208,7 @@ function completeTask(state, id) {
   } else if (Array.isArray(st.file) && st.file.length) {
     // Arbre v2 : la préparation suivante de la file démarre toute seule.
     const e = st.file.shift();
-    beginTask(state, id, e.recette, e.pris || [], e.eau);
+    beginTask(state, id, e.recette, e.pris || []);
   }
   return { item, qty, sousProduit: extra ? { item: extra.item, qty: extra.qte } : null, suite: enAttente > 0 };
 }

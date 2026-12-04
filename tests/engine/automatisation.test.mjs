@@ -3,8 +3,8 @@
    Lancer seul : node --test tests/engine/automatisation.test.mjs (ou node tests/run-tests.mjs automatisation).
    ========================================================================== */
 
-import { absoluteHours, addItem, AUTO_TACHES, awakeMsAtHour, awakeRequired, buyTech, canSleep, checkMastery, completeChapter, coopCapacity, countItem, createInitialState, DATA, farmTerrain, findPlot, grantTech, irrigate, isAutomated, makePlot, maxStage, newAutoReport, newNightStats, plant, prepTimeMult, recipeTime, recordNight, robotBattery, robotCapacity, robotChargePct, robotNight, figerStation, robotStation, robotStep, robotTaskCapacity, robotTrip, runRobotCharge, sellItem, setSeedReserve, setSemis, siloCapacity, sleep, soilCap, spend, startRecipe, takeItem, techPoints, techPrereqs, techProgress, techStatus, testAddHens, testAddPieces, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testUnlockAllTechs, tick, unlockLevel, upgradeRobotBattery, water, wheatTotal } from '../../js/engine/index.js';
-import { assert, assertEqual, atelier, auto5, farm, garden, growZone, matin, ml, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test, testBase } from './aide.mjs';
+import { absoluteHours, addItem, asperseursPoses, AUTO_TACHES, casesDeLAsperseur, plotAtTile, sousAsperseur, awakeMsAtHour, awakeRequired, buyTech, canSleep, checkMastery, completeChapter, coopCapacity, countItem, createInitialState, DATA, farmTerrain, findPlot, grantTech, irrigate, isAutomated, makePlot, maxStage, newAutoReport, newNightStats, plant, prepTimeMult, recipeTime, recordNight, robotBattery, robotCapacity, robotChargePct, robotNight, figerStation, robotStation, robotStep, robotTaskCapacity, robotTrip, runRobotCharge, sellItem, setSeedReserve, setSemis, siloCapacity, sleep, soilCap, spend, startRecipe, takeItem, techPoints, techPrereqs, techProgress, techStatus, testAddHens, testAddPieces, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testUnlockAllTechs, tick, unlockLevel, upgradeRobotBattery, water, wheatTotal } from '../../js/engine/index.js';
+import { asperseur, assert, assertEqual, atelier, auto5, farm, garden, growZone, matin, ml, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test, testBase } from './aide.mjs';
 
 // Toute la journée du robot (de 6 h à 20 h) : il fait toute sa liste. Renvoie s.robot
 // (recoltes, semees, sansGraine).
@@ -27,13 +27,13 @@ function techReady(s, pt = 99) {
   return s;
 }
 
-test('DATA arbre v2 : 33 nœuds, 7 branches, paliers, points, ressources et prérequis cohérents', () => {
+test('DATA arbre v2 : 27 nœuds, 6 branches, paliers, points, ressources et prérequis cohérents', () => {
   assertEqual(DATA.AUTOMATISATION, undefined, 'plus d\'automatisation par le niveau 5');
   assertEqual(DATA.TECHNO, { ONGLET: 'techno', SEUIL_PIECES: 100 });
   const T = DATA.ARBRE;
   const N = T.noeuds;
-  assertEqual(Object.keys(N).length, 33); // 33 sans les quatre nœuds de recettes (F2, docs/jeu.md § 16) ; 34 avant la version 1.1 (la Rôtisserie a disparu avec la viande), 33 puis 34 avec la Récolte du verger (1.13), 31 sans Réveil matinal I et II ni Routine familiale (1.19), 37 avec la branche Outils
-  assertEqual(T.branches.map((b) => b.nom), ['Énergie', 'Eau', 'Culture', 'Élevage', 'Cuisine', 'Famille', 'Outils']);
+  assertEqual(Object.keys(N).length, 27); // 27 sans la branche Eau (F6, F9 : l'asperseur remplace l'irrigation) ; 33 sans les quatre nœuds de recettes (F2, docs/jeu.md § 16) ; 34 avant la version 1.1 (la Rôtisserie a disparu avec la viande), 33 puis 34 avec la Récolte du verger (1.13), 31 sans Réveil matinal I et II ni Routine familiale (1.19), 37 avec la branche Outils
+  assertEqual(T.branches.map((b) => b.nom), ['Énergie', 'Culture', 'Élevage', 'Cuisine', 'Famille', 'Outils']);
   assertEqual(Object.keys(T.PALIERS).map((p) => T.PALIERS[p].chapitre), [1, 3, 4, 5, 7]);
   assertEqual(T.POINTS.CHAPITRES, [2, 3, 3, 4, 4, 5, 5]);
   assertEqual(T.POINTS.MAITRISE.length, 6);
@@ -57,7 +57,7 @@ test('DATA arbre v2 : 33 nœuds, 7 branches, paliers, points, ressources et pré
       if (r.batiment || r.construit || r.appareil) assert(T.batiments[r.batiment || r.construit || r.appareil], `${id} : bâtiment connu`);
     }
   }
-  assertEqual(pt, 48, '48 PT pour tout l\'arbre (54 avant le retrait des quatre nœuds de recettes, F2 ; 47 avant la branche Outils ; 50 avant la Récolte du verger, version 1.13 ; 52 avant le retrait de Réveil matinal I et II et de la Routine familiale, version 1.19)');
+  assertEqual(pt, 38, '38 PT pour tout l\'arbre (48 avec la branche Eau, F6 ; 54 avant le retrait des quatre nœuds de recettes, F2 ; 47 avant la branche Outils ; 50 avant la Récolte du verger, version 1.13 ; 52 avant le retrait de Réveil matinal I et II et de la Routine familiale, version 1.19)');
 });
 
 test('état initial Lot 7 : aucune technologie, semis réglé sur « même culture »', () => {
@@ -68,19 +68,19 @@ test('état initial Lot 7 : aucune technologie, semis réglé sur « même cultu
   assertEqual(makePlot(3, 'champ').semis, 'meme');
 });
 
-test('arrosage automatique : avec le Réseau d\'irrigation, et pas avant (le niveau 5 ne suffit plus)', () => {
+test('arrosage automatique : par un asperseur posé (F9), et pas avant (le niveau 5 ne suffit pas)', () => {
   const s = garden();
   for (const id of ['potager-1', 'potager-2', 'potager-3']) assert(plant(s, id, 'carotte').ok);
   testSetBuildingLevel5(s, 'potager');
   sleepOnce(s);
-  assertEqual(s.potager.parcelles.slice(0, 3).map((p) => p.stade), [0, 0, 0], 'niveau 5 sans le nœud : personne n\'arrose');
-  assertEqual(s.eauMl, ml(40));
-  grantTech(s, 'ea_irrigation');
+  assertEqual(s.potager.parcelles.slice(0, 3).map((p) => p.stade), [0, 0, 0], 'niveau 5 sans asperseur : personne n\'arrose');
+  asperseur(s, 'potager-1', 'potager-2', 'potager-3');
+  const charges = s.arrosoir.charges;
   const r = sleepOnce(s);
-  assertEqual([r.auto.potager, r.auto.arrosees, s.potager.parcelles[0].arrose], [true, 0, false], 'la nuit, les asperseurs n\'arrosent pas');
+  assertEqual([r.auto.arrosees, s.potager.parcelles[0].arrose], [0, false], 'la nuit, les asperseurs n\'arrosent pas');
   const m = matin(s);
-  assertEqual(s.potager.parcelles.slice(0, 3).map((p) => p.arrose), [true, true, true], 'avec le nœud : arrosées à 7 h');
-  assertEqual(s.eauMl, ml(34), '3 parcelles × 2 L');
+  assertEqual(s.potager.parcelles.slice(0, 3).map((p) => p.arrose), [true, true, true], 'avec l\'asperseur : arrosées à 7 h');
+  assertEqual(s.arrosoir.charges, charges, 'sans charge d\'arrosoir');
   assertEqual([m.arrosees, m.sansEau, s.irrigation.jour, s.irrigation.cases.length], [3, 0, s.day, 3]);
   assertEqual(irrigate(s), null, 'une fois par jour');
   sleepOnce(s);
@@ -89,18 +89,41 @@ test('arrosage automatique : avec le Réseau d\'irrigation, et pas avant (le niv
   assertEqual(s.potager.parcelles.slice(0, 3).map((p) => p.arrose), [true, true, true]);
 });
 
+test('asperseur : ses 8 voisines seulement, sans pompe ni électricité (F9)', () => {
+  const s = garden();
+  const W = farmTerrain(s).LARGEUR;
+  const p1 = findPlot(s, 'potager-1');
+  assertEqual(DATA.ATELIER.RECETTES.asperseur.entrees, { lingot_platine: 3 });
+  assertEqual(DATA.ATELIER.BLOCS.asperseur.dehors, true);
+  // un asperseur au-dessus de potager-1 : sa voisine de droite est couverte, celle qui est à 2 tuiles ne l'est pas
+  const t = p1.case - W;
+  assert(!s.blocs[t] && !plotAtTile(s, t), 'tuile libre au-dessus de potager-1');
+  s.blocs[t] = 'asperseur';
+  assertEqual(asperseursPoses(s), [t]);
+  assertEqual(casesDeLAsperseur(s, t).length, 8);
+  assertEqual(casesDeLAsperseur(s, t).sort((a, b) => a - b), [t - W - 1, t - W, t - W + 1, t - 1, t + 1, t + W - 1, t + W, t + W + 1]);
+  const proche = s.potager.parcelles.find((p) => p.case === p1.case + 1);
+  const loin = s.potager.parcelles.find((p) => p.case === p1.case + 2);
+  assert(proche && loin, 'deux parcelles à droite de potager-1');
+  for (const p of [p1, proche, loin]) assert(plant(s, p.id, 'carotte').ok);
+  s.energie = 0;
+  testEmptyBatteries(s);
+  s.awakeMs = awakeMsAtHour(DATA.TEMPS.ARROSAGE_HEURE);
+  assertEqual(irrigate(s).arrosees, 2);
+  assertEqual([p1.arrose, proche.arrose, loin.arrose], [true, true, false], 'la troisième reste sèche');
+  assertEqual(sousAsperseur(s, loin), false);
+});
+
 test('arrosage automatique : une parcelle déjà arrosée à la main n\'est pas arrosée deux fois, une parcelle mûre n\'est pas arrosée', () => {
   const s = auto5('potager');
   plant(s, 'potager-1', 'carotte');
   plant(s, 'potager-2', 'carotte');
   assert(water(s, 'potager-1').ok);
-  const eau = s.eauMl;
   s.awakeMs = awakeMsAtHour(6.5);
   assertEqual(irrigate(s), null, 'avant 7 h : rien');
   s.awakeMs = awakeMsAtHour(DATA.TEMPS.ARROSAGE_HEURE);
   const rap = irrigate(s);
   assertEqual(rap.arrosees, 1);
-  assertEqual(s.eauMl, eau - ml(2));
 });
 
 test('arrosage automatique : les asperseurs repassent dans la journée pour une plante qui a soif à son tour', () => {
@@ -145,8 +168,8 @@ testBase('récolte automatique : parcelles mûres seulement, carottes et graines
 test('automatisations : elles couvrent toute la Zone de culture, plein champ compris (le blé va au Silo)', () => {
   // les nœuds ne citent plus que la zone ('potager') et la Serre : plus de lieu « champ »
   const N = DATA.ARBRE.noeuds;
-  assertEqual([N.ea_irrigation.effet.auto, N.cu_recolte_auto.effet.auto, N.semis_auto.effet.auto],
-    [{ arrosage: ['potager'] }, { recolte: ['potager'] }, { semis: ['potager'] }]);
+  assertEqual([N.ea_irrigation, N.cu_recolte_auto.effet.auto, N.semis_auto.effet.auto],
+    [undefined, { recolte: ['potager'] }, { semis: ['potager'] }], 'l\'arrosage : les asperseurs (F9)');
   assertEqual(Object.keys(AUTO_TACHES), ['potager', 'serre', 'poulailler', 'paturage', 'verger']);
   assertEqual(newAutoReport(), { potager: false, serre: false, poulailler: false, arrosees: 0, sansEau: 0, recoltes: {}, semees: 0, sansGraine: 0, nourries: 0, sansBle: 0, tondus: 0 });
   const s = auto5('potager');
@@ -156,20 +179,18 @@ test('automatisations : elles couvrent toute la Zone de culture, plein champ com
   plant(s, 'potager-2', 'ble');
   plant(s, 'potager-30', 'carotte'); // la dernière parcelle de la zone, à côté du blé
   const silo = s.silo.ble;
-  const eau = s.eauMl;
   const r = sleepOnce(s);
   const m = matin(s);
   assertEqual(findPlot(s, 'potager-1').culture, null);
   assertEqual(s.silo.ble, silo + 8, '8 blés, comme au clic');
   assertEqual([findPlot(s, 'potager-2').arrose, findPlot(s, 'potager-30').arrose], [true, true]);
-  assertEqual(s.eauMl, eau - ml(2 + 2));
   assertEqual([r.auto.potager, m.arrosees, s.robot.recoltes.ble], [true, 2, 8]);
   assertEqual('champ' in r.auto, false, 'le compte rendu n\'a plus de ligne Champ');
   const t = auto5();
   testAddWheat(t, 10);
   plant(t, 'potager-1', 'ble');
   sleepOnce(t);
-  assertEqual(findPlot(t, 'potager-1').stade, 0, 'sans les nœuds : pas d\'arrosage automatique');
+  assertEqual(findPlot(t, 'potager-1').stade, 0, 'sans asperseur : pas d\'arrosage automatique');
 });
 
 test('automatisations : les 10 nouvelles cultures suivent les mêmes règles que les anciennes', () => {
@@ -188,7 +209,7 @@ test('automatisations : les 10 nouvelles cultures suivent les mêmes règles que
   assertEqual(findPlot(s, 'potager-1').culture, null, 'riz mûr : récolté automatiquement');
   assertEqual(findPlot(s, 'potager-2').culture, null, 'houblon mûr : récolté automatiquement');
   assertEqual(s.robot.recoltes, { riz: 10, houblon: 6 });
-  assertEqual(findPlot(s, 'potager-3').arrose, true, 'riz pas mûr : arrosé à 7 h (4 L, comme au clic), il poussera au bout de 24 h');
+  assertEqual(findPlot(s, 'potager-3').arrose, true, 'riz pas mûr : arrosé à 7 h, il poussera au bout de 24 h');
 
   // Oignon, ail, poivron, épinard, fraise pareil.
   const t = auto5('potager');
@@ -209,7 +230,7 @@ test('automatisations : les 10 nouvelles cultures suivent les mêmes règles que
   assertEqual(findPlot(t, 'potager-3').arrose, true);
 });
 
-test('Serre : ses bacs arrosés par son irrigation sont notés (state.irrigation.serre) : le personnage n\'ira pas refaire le geste', () => {
+test('Serre : ses bacs arrosés par un asperseur sont notés (state.irrigation.serre) : le personnage n\'ira pas refaire le geste', () => {
   const s = garden();
   s.pieces = 5000;
   testBatir(reach(s, 'serre'), 'serre');
@@ -218,8 +239,7 @@ test('Serre : ses bacs arrosés par son irrigation sont notés (state.irrigation
   if (!Number.isInteger(p.case)) p.case = 4242;      // (une case de la carte, comme sur la ferme générée)
   addItem(s, 'cacao', 1);
   assert(plant(s, 'serre-1', 'cacao').ok);
-  grantTech(s, 'ea_irrigation');
-  grantTech(s, 'ea_serre');
+  s.blocs[p.case + 1] = 'asperseur';                // (un asperseur dans la Serre, F9)
   s.awakeMs = awakeMsAtHour(DATA.TEMPS.ARROSAGE_HEURE);
   const r = irrigate(s);
   assert(r && r.arrosees === 1 && findPlot(s, 'serre-1').arrose, 'le bac est arrosé');
@@ -227,14 +247,13 @@ test('Serre : ses bacs arrosés par son irrigation sont notés (state.irrigation
   assertEqual(s.irrigation.cases, [], 'pas d\'asperseur du potager pour lui');
 });
 
-test('Serre : automatisée seulement par ses nœuds (Irrigation de la Serre, Serre autonome)', () => {
+test('Serre : automatisée seulement par ses nœuds (Serre autonome)', () => {
   const s = garden();
   s.pieces = 5000;
   testBatir(reach(s, 'serre'), 'serre');
   s.serre.niveau = DATA.NIVEAU_MAX;
   addItem(s, 'cacao', 3);
   plantRipe(s, 'serre-1', 'cacao');
-  grantTech(s, 'ea_irrigation');
   grantTech(s, 'cu_recolte_auto');
   sleepOnce(s);
   matin(s);
@@ -264,16 +283,15 @@ test('nourrissage automatique : avec la Mangeoire à trémie, et pas avant', () 
   assertEqual(r2.bleConsomme, 2);
 });
 
-test('eau ou blé insuffisants : les automatisations servent ce qu\'elles peuvent et le signalent', () => {
+test('blé insuffisant : les automatisations servent ce qu\'elles peuvent et le signalent (les asperseurs, eux, ne manquent jamais d\'eau)', () => {
   const s = auto5('potager', 'poulailler');
   for (let i = 1; i <= 4; i++) plant(s, `potager-${i}`, 'carotte');
   testAddHens(s, 4);
   s.silo.ble = 1; // de quoi nourrir 2 poules
-  s.eauMl = ml(5); // de quoi arroser 2 parcelles (2 L chacune)
   const r = sleepOnce(s);
   const m = matin(s);
-  assertEqual([m.arrosees, m.sansEau], [2, 2]);
-  assertEqual(s.potager.parcelles.slice(0, 4).map((p) => p.arrose), [true, true, false, false]);
+  assertEqual([m.arrosees, m.sansEau], [4, 0]);
+  assertEqual([1, 2, 3, 4].map((i) => findPlot(s, `potager-${i}`).arrose), [true, true, true, true]);
   assertEqual([r.auto.nourries, r.auto.sansBle], [2, 2]);
   assertEqual(r.oeufs, 2);
   assertEqual(s.silo.ble, 0);
@@ -636,7 +654,6 @@ testBase('rapport de réveil : ce que les automatisations ont fait', () => {
 testBase('une nuit complète au niveau 5 : arrosage, pousse, récolte et semis s\'enchaînent', () => {
   const s = auto5('potager');
   s.technologies.push('semis_auto');
-  s.pompe.allume = true;
   testFillBatteries(s);
   plant(s, 'potager-1', 'patate');
   const stades = [];
@@ -666,8 +683,7 @@ test('progression affichée dans l\'arbre : niveaux des bâtiments et appareils'
   assertEqual(energie.map((e) => [e.cle, e.type, e.niveau]), [['panneau', 'niveau', 1], ['batterie', 'niveau', 1]]);
   s.panneaux[0].niveau = 3;
   assertEqual(techProgress(s, 'energie')[0].niveau, 3);
-  s.reservoir.niveau = 2;
-  assertEqual(techProgress(s, 'eau').map((e) => [e.cle, e.niveau]), [['pompe', 1], ['reservoir', 2]]);
+  assertEqual(DATA.ARBRE.branches.some((b) => b.id === 'eau'), false, 'plus de branche Eau');
   assertEqual(techProgress(s, 'famille'), []);
   const cuisine = techProgress(s, 'cuisine')[0];
   assertEqual(cuisine.ateliers.map((a) => a.construit), [false, false, false, false], 'le four, la cuisine, le moulin, le mortier');

@@ -71,7 +71,7 @@
   // la matière d'un bloc, pour le bruit de sa pose (js/son.js : pose_bois, pose_pierre, pose_metal)
   function matiereBloc(sorte) {
     if (/lanterne|candelabre|panneau|batterie|fer|station|botteleuse|entonnoir|cuisiniere|vitr|convoyeur/.test(sorte)) return 'metal';
-    if (/pierre|brique|four|meule|puits|citerne|silo|dalle|paves|carrelage|marbre|mosaique|tomettes/.test(sorte)) return 'pierre';
+    if (/pierre|brique|four|meule|puits|silo|dalle|paves|carrelage|marbre|mosaique|tomettes/.test(sorte)) return 'pierre';
     return 'bois';
   }
 
@@ -206,7 +206,7 @@
           if (e) { e.img.destroy(); this.syncHauts(e, 0); this.syncDalle(e, true); }
           const x = (b.case % cols) * T + T / 2, y = (Math.floor(b.case / cols) + 1) * T;
           const plat = BLOCS_CARTE.plats.includes(b.sorte);
-          // (le puits et la citerne : leurs propres images, posées par syncWell et syncTank)
+          // (le puits, l'asperseur : leurs propres images, posées par syncWell et syncSprinklers)
           // (le réverbère : son image remontée dans sa case, BLOCS_CARTE.candelabre.pied ; sa profondeur reste celle de la case)
           const img = this.add.image(x, y - piedBloc(b.sorte), key, f).setOrigin(0.5, 1).setDepth(plat ? y - T : y).setVisible(!BLOCS_CARTE.ailleurs.includes(b.sorte));
           // (le portail : son image dépasse de sa case, posée par le milieu du bas de la case ; devant les barrières
@@ -1194,8 +1194,8 @@
       return -1;
     },
 
-    // Le rectangle (px) de la case du premier bloc `sorte` posé, ou null : le puits et la
-    // citerne de la ferme générée y posent leurs images (modele.js, syncWell, syncTank).
+    // Le rectangle (px) de la case du premier bloc `sorte` posé, ou null : le puits de la
+    // ferme générée y pose son image (modele.js, syncWell).
     blockRect(sorte) {
       for (const e of (this.blocks || new Map()).values()) if (e.sorte === sorte) return { x: e.x - T / 2, y: e.y - T, width: T, height: T };
       return null;

@@ -416,7 +416,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "installations",
      "terme": "Installations",
-     "description": "Onglet de la Maison qui regroupe ce qui se gère sans aller sur place : les ateliers (Four, Cuisine), la production et le stockage d'énergie, la pompe, le réservoir, le réfrigérateur et le silo.",
+     "description": "Onglet de la Maison qui regroupe ce qui se gère sans aller sur place : les ateliers (Four, Cuisine), la production et le stockage d'énergie, le réfrigérateur et le silo.",
      "liens": [
       "maison",
       "four",
@@ -424,8 +424,6 @@ export const ENCYCLOPEDIE = {
       "presse",
       "panneau_solaire",
       "batterie",
-      "pompe",
-      "reservoir",
       "refrigerateur",
       "silo"
      ],
@@ -438,7 +436,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "panneau_solaire",
      "terme": "Panneau solaire",
-     "description": "Produit de l'électricité à partir du soleil, de 7 h à 19 h seulement, stockée dans la batterie ; sans batterie (ou batterie pleine), il alimente directement la pompe et les ateliers. Il se fabrique à l'Atelier (2 lingots de fer, 1 de cuivre, 2 planches) et se pose dehors, en mode Construire, une fois le foyer bâti. La ferme n'en a qu'un : il s'améliore en niveau, s'use durant son fonctionnement et peut être coupé par un interrupteur pour éviter cette usure.",
+     "description": "Produit de l'électricité à partir du soleil, de 7 h à 19 h seulement, stockée dans la batterie ; sans batterie (ou batterie pleine), il alimente directement les machines et les ateliers. Il se fabrique à l'Atelier (2 lingots de fer, 1 de cuivre, 2 planches) et se pose dehors, en mode Construire, une fois le foyer bâti. La ferme n'en a qu'un : il s'améliore en niveau, s'use durant son fonctionnement et peut être coupé par un interrupteur pour éviter cette usure.",
      "liens": [
       "atelier",
       "mode_construire",
@@ -453,7 +451,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "batterie",
      "terme": "Batterie",
-     "description": "Stocke l'électricité produite par le panneau solaire, pour le soir et la nuit. Facultative ; elle se fabrique à l'Atelier (2 lingots de cuivre, 1 de fer) et se pose en mode Construire. Alimente la pompe (dont l'eau sert aussi aux asperseurs), le moulin, la presse, le réfrigérateur et la station de charge du robot. La ferme n'en a qu'une : elle s'améliore en niveau.",
+     "description": "Stocke l'électricité produite par le panneau solaire, pour le soir et la nuit. Facultative ; elle se fabrique à l'Atelier (2 lingots de cuivre, 1 de fer) et se pose en mode Construire. Alimente le moulin, la presse, le réfrigérateur et la station de charge du robot. La ferme n'en a qu'une : elle s'améliore en niveau.",
      "liens": [
       "panneau_solaire",
       "atelier",
@@ -467,9 +465,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "puit",
      "terme": "Puits",
-     "description": "Source d'eau illimitée, à laquelle la pompe puise pour remplir le réservoir. Il se fabrique à l'Atelier (8 pierres, 2 planches) et se pose dehors ; la pompe se pose dessus.",
+     "description": "Source d'eau illimitée : l'arrosoir s'y remplit. Il se fabrique à l'Atelier (8 pierres, 2 planches) et se pose dehors. Dès qu'il est posé, les recettes qui demandent de l'eau peuvent se faire (rien ne se consomme), et le compagnon et les villageois arrosent.",
      "liens": [
-      "pompe",
+      "arrosoir",
+      "eau",
       "atelier",
       "mode_construire"
      ],
@@ -481,10 +480,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "arrosoir",
      "terme": "Arrosoir",
-     "description": "On arrose avec lui, à la main. Il se fabrique à l'Atelier (3 bois) ; il se remplit au puits posé sur l'île : un appui sur le puits, et le personnage y marche, puise, et l'arrosoir est plein. Chaque parcelle arrosée prend une charge, quelle que soit la plante (8 charges par plein pour l'arrosoir en bois) ; la jauge bleue de l'arrosoir, dans la roue des outils, dit ce qui reste. Il s'améliore à l'Atelier, du cuivre au platine : un meilleur arrosoir arrose plus de cases d'un geste (jusqu'à 6, en 2 × 3, pour le platine), contient plus de charges (72) et fatigue moins. Pour arroser plusieurs cultures à la suite, l'arrosoir en main, on glisse le doigt de l'une à l'autre : elles s'allument en bleu, puis le personnage les arrose dans l'ordre ; l'arrosoir vide en chemin, il va le remplir au puits et reprend où il s'était arrêté.",
+     "description": "On arrose avec lui, à la main. Il se fabrique à l'Atelier (3 bois) ; il se remplit au puits posé sur l'île : un appui sur le puits, et le personnage y marche, puise, et l'arrosoir est plein. Chaque parcelle arrosée prend une charge, quelle que soit la plante (8 charges par plein pour l'arrosoir en bois) ; la jauge bleue de l'arrosoir, dans la roue des outils, dit ce qui reste. À la lune décroissante, un geste sur deux ne prend pas de charge. Il s'améliore à l'Atelier, du cuivre au platine : un meilleur arrosoir arrose plus de cases d'un geste (jusqu'à 6, en 2 × 3, pour le platine), contient plus de charges (72) et fatigue moins. Pour arroser plusieurs cultures à la suite, l'arrosoir en main, on glisse le doigt de l'une à l'autre : elles s'allument en bleu, puis le personnage les arrose dans l'ordre ; l'arrosoir vide en chemin, il va le remplir au puits et reprend où il s'était arrêté.",
      "liens": [
       "puit",
-      "reservoir"
+      "eau"
      ],
      "decouverte": [
       "outil:arrosoir",
@@ -492,38 +491,11 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "pompe",
-     "terme": "Pompe",
-     "description": "Extrait l'eau du puits et la fait circuler vers le réservoir. Consomme de l'électricité fournie par le panneau solaire ou la batterie. Elle se fabrique à l'Atelier (2 lingots de fer, 1 planche) et se pose sur le puits, une fois le panneau posé.",
-     "liens": [
-      "puit",
-      "reservoir",
-      "panneau_solaire",
-      "atelier"
-     ],
-     "decouverte": [
-      "objet:pompe"
-     ]
-    },
-    {
-     "id": "reservoir",
-     "terme": "Réservoir",
-     "description": "Stock d'eau rempli par la pompe : la citerne, qui se fabrique à l'Atelier (6 planches, 1 lingot de fer) et se pose dehors une fois le panneau et la pompe posés. Elle a ses propres niveaux ; les arrosages, à la main ou par les asperseurs, y puisent.",
-     "liens": [
-      "pompe",
-      "atelier",
-      "eau"
-     ],
-     "decouverte": [
-      "objet:citerne"
-     ]
-    },
-    {
      "id": "potager",
      "terme": "Zone de culture",
-     "description": "Toute l'herbe de la carte où poussent les cultures de plein air : les légumes (carotte, patate, tomate, courgette, aubergine, oignon, poivron, ail, épinard, fraise), le blé (une fois le Silo construit), le tournesol, le riz et le houblon. Chaque culture arrive à son niveau et suit les mêmes règles : une plante arrosée gagne un stade 24 heures plus tard, puis redemande de l'eau. La houe y change une tuile d'herbe en terre, n'importe où sur la carte, sauf sur les chemins, l'eau, les pierres, les arbres et les arbustes, et aux abords des bâtiments. Le nombre de tuiles de terre est plafonné par le niveau. Un appui sur une terre y sème, l'arrose ou la récolte ; s'il n'y a rien à faire, une petite bulle dit où elle en est (arrosée, mûre dans quelques heures). Sans outil en main, un glissement du doigt d'une terre vide à l'autre les allume en vert : au relâchement, on choisit la graine une seule fois : une graine irisée se pose sur chacune, et le personnage va les semer dans l'ordre (la graine et l'énergie partent à chaque geste). Un appui long sur une terre ouvre la fenêtre de la zone : toutes les parcelles, « Planter partout », « Arroser tout », « Récolter tout » et le semis automatique. L'arrosage (asperseurs), la récolte et le semis (robot) s'automatisent dans l'Arbre des technologies.",
+     "description": "Toute l'herbe de la carte où poussent les cultures de plein air : les légumes (carotte, patate, tomate, courgette, aubergine, oignon, poivron, ail, épinard, fraise), le blé (une fois le Silo construit), le tournesol, le riz et le houblon. Chaque culture arrive à son niveau et suit les mêmes règles : une plante arrosée gagne un stade 24 heures plus tard, puis redemande de l'eau. La houe y change une tuile d'herbe en terre, n'importe où sur la carte, sauf sur les chemins, l'eau, les pierres, les arbres et les arbustes, et aux abords des bâtiments. Le nombre de tuiles de terre est plafonné par le niveau. Un appui sur une terre y sème, l'arrose ou la récolte ; s'il n'y a rien à faire, une petite bulle dit où elle en est (arrosée, mûre dans quelques heures). Sans outil en main, un glissement du doigt d'une terre vide à l'autre les allume en vert : au relâchement, on choisit la graine une seule fois : une graine irisée se pose sur chacune, et le personnage va les semer dans l'ordre (la graine et l'énergie partent à chaque geste). Un appui long sur une terre ouvre la fenêtre de la zone : toutes les parcelles, « Planter partout », « Arroser tout », « Récolter tout » et le semis automatique. L'asperseur arrose tout seul les 8 tuiles autour de lui ; la récolte et le semis (robot) s'automatisent dans l'Arbre des technologies.",
      "liens": [
-      "reservoir",
+      "arrosoir",
       "carotte",
       "patate",
       "tomate",
@@ -750,7 +722,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "arbre_technologique",
      "terme": "Arbre des technologies",
-     "description": "Onglet de la Maison : 33 technologies réparties en 7 branches (Énergie, Eau, Culture, Élevage, Cuisine, Famille, Outils) et 5 paliers. Chaque technologie se paie en points de technologie (PT), en pièces et en ressources : du bois et de la pierre (hache, pioche), puis des lingots fondus au Four avec le minerai des gisements. Elle débloque une automatisation ou un effet (moins d'eau, d'usure ou d'électricité, temps de préparation réduit, outils plus efficaces…). Un palier s'ouvre avec le chapitre en cours.",
+     "description": "Onglet de la Maison : 27 technologies réparties en 6 branches (Énergie, Culture, Élevage, Cuisine, Famille, Outils) et 5 paliers. Chaque technologie se paie en points de technologie (PT), en pièces et en ressources : du bois et de la pierre (hache, pioche), puis des lingots fondus au Four avec le minerai des gisements. Elle débloque une automatisation ou un effet (moins d'usure ou d'électricité, temps de préparation réduit, outils plus efficaces…). Un palier s'ouvre avec le chapitre en cours.",
      "liens": [
       "maison",
       "points_technologie",
@@ -886,7 +858,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "atelier",
      "terme": "Atelier",
-     "description": "Le premier bâtiment : il se construit avec 3 bois et 3 pierres, puis se pose sur la carte. On y fabrique les planches, les murs, les fenêtres, les portes, la paillasse, le plancher, le chemin, la barrière, l'escalier, les blocs clés des bâtiments, le four et la cuisinière, le puits, les appareils (panneau, pompe, citerne, batterie, avec des lingots), et tout ce qui ne s'achète pas : les outils (houe, hache, pioche, faux, canne à pêche), de quoi attirer les bêtes (le nid garni d'une poule, la pierre à sel et le foin d'un mouton ou d'une vache, le licol et les friandises du cheval), la ruche, le bac à fleurs, la boîte aux lettres d'une maison de villageois, la brouette, l'étal et le panneau du village. Ce qu'un artisan sait mieux faire viendra des commerces de l'île.",
+     "description": "Le premier bâtiment : il se construit avec 3 bois et 3 pierres, puis se pose sur la carte. On y fabrique les planches, les murs, les fenêtres, les portes, la paillasse, le plancher, le chemin, la barrière, l'escalier, les blocs clés des bâtiments, le four et la cuisinière, le puits, les appareils (panneau, batterie, avec des lingots ; l'asperseur, avec du platine), et tout ce qui ne s'achète pas : les outils (houe, hache, pioche, faux, canne à pêche), de quoi attirer les bêtes (le nid garni d'une poule, la pierre à sel et le foin d'un mouton ou d'une vache, le licol et les friandises du cheval), la ruche, le bac à fleurs, la boîte aux lettres d'une maison de villageois, la brouette, l'étal et le panneau du village. Ce qu'un artisan sait mieux faire viendra des commerces de l'île.",
      "liens": [
       "bois_et_pierre",
       "fibre",
@@ -949,7 +921,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "foyer",
      "terme": "Foyer",
-     "description": "La pièce close où l'on dort, avec une paillasse ou un lit. Tant qu'il n'existe pas, rien d'autre ne s'installe (panneau, pompe…). Il faut un couchage par membre de la famille, dans une pièce close : c'est là que chacun dort et que ton personnage reprend son énergie la nuit. Le personnage rentre au foyer le soir et en ressort le matin. Le premier couchage est le sien ; un appui sur un autre lit lui demande s'il le choisit : il y dormira, et le membre qui y dormait prend son ancien lit.",
+     "description": "La pièce close où l'on dort, avec une paillasse ou un lit. Tant qu'il n'existe pas, rien d'autre ne s'installe (panneau, batterie…). Il faut un couchage par membre de la famille, dans une pièce close : c'est là que chacun dort et que ton personnage reprend son énergie la nuit. Le personnage rentre au foyer le soir et en ressort le matin. Le premier couchage est le sien ; un appui sur un autre lit lui demande s'il le choisit : il y dormira, et le membre qui y dormait prend son ancien lit.",
      "liens": [
       "maison",
       "piece_close",
@@ -1391,10 +1363,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "riz",
      "terme": "Riz",
-     "description": "Culture de la Zone de culture, qui demande deux fois plus d'eau à l'arrosage que le blé.",
+     "description": "Culture de la Zone de culture, comestible directement (contrairement au blé).",
      "liens": [
       "potager",
-      "reservoir",
       "riz_au_lait"
      ],
      "decouverte": [
@@ -1682,7 +1653,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "electricite",
      "terme": "Électricité",
-     "description": "Ressource produite par le panneau solaire (de 7 h à 19 h), stockée dans la batterie, et consommée par la pompe, le moulin, les chaînes de production, le réfrigérateur et la station de charge du robot.",
+     "description": "Ressource produite par le panneau solaire (de 7 h à 19 h), stockée dans la batterie, et consommée par le moulin, les chaînes de production, le réfrigérateur et la station de charge du robot.",
      "liens": [
       "panneau_solaire",
       "batterie",
@@ -1696,12 +1667,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "eau",
      "terme": "Eau",
-     "description": "Ressource puisée dans le puits par la pompe, stockée dans la citerne (le réservoir), et utilisée pour arroser la Zone de culture et la Serre, à la main ou par les asperseurs, et dans quelques recettes.",
+     "description": "L'eau vient du puits : on la puise avec l'arrosoir (une charge par parcelle arrosée), l'asperseur arrose sans rien puiser, et les recettes à l'eau demandent seulement un puits posé. Il n'y a ni pompe ni réservoir, et l'eau ne se compte pas en litres.",
      "liens": [
       "puit",
       "arrosoir",
-      "pompe",
-      "reservoir",
       "asperseurs"
      ],
      "decouverte": [
@@ -2029,7 +1998,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bocal_de_legumes",
      "terme": "Bocal de légumes",
-     "description": "Plat préparé à la cuisine à partir de 4 légumes d'une même sorte et de 1 L d'eau ; ne périme pas.",
+     "description": "Plat préparé à la cuisine à partir de 4 légumes d'une même sorte et d'eau (un puits posé) ; ne périme pas.",
      "liens": [
       "cuisine",
       "conserve",
@@ -3041,16 +3010,14 @@ export const ENCYCLOPEDIE = {
     {
      "id": "usure",
      "terme": "Usure",
-     "description": "Les appareils électriques (panneau, batterie, pompe, moulin, réfrigérateur) ne s'usent pas et ne tombent pas en panne : ils tournent tant qu'ils ont du courant. L'usure, avec son entretien et ses réparations, est gardée pour une variante de jeu plus exigeante.",
+     "description": "Les appareils électriques (panneau, batterie, moulin, réfrigérateur) ne s'usent pas et ne tombent pas en panne : ils tournent tant qu'ils ont du courant. L'usure, avec son entretien et ses réparations, est gardée pour une variante de jeu plus exigeante.",
      "liens": [
       "panneau_solaire",
       "batterie",
-      "pompe",
       "moulin",
       "presse"
      ],
      "decouverte": [
-      "objet:pompe",
       "objet:panneau_solaire",
       "objet:batterie"
      ]
@@ -3061,7 +3028,6 @@ export const ENCYCLOPEDIE = {
      "description": "Bouton marche/arrêt présent sur chaque appareil électrique, qui permet de le couper pour qu'il ne consomme pas d'énergie inutilement.",
      "liens": [],
      "decouverte": [
-      "objet:pompe",
       "objet:panneau_solaire",
       "objet:batterie"
      ]
@@ -3069,7 +3035,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "automatisation",
      "terme": "Automatisation",
-     "description": "Tâche effectuée sans intervention : arrosage (les asperseurs, chaque matin), récolte et semis (le robot, chaque matin), nourrissage des poules, tonte et cueillette du verger (la nuit). Chacune s'obtient par une technologie de l'Arbre des technologies (et non plus par le niveau d'un bâtiment) et ne coûte jamais d'énergie au personnage.",
+     "description": "Tâche effectuée sans intervention : arrosage (les asperseurs posés, chaque matin), récolte et semis (le robot, chaque matin), nourrissage des poules, tonte et cueillette du verger (la nuit). L'asperseur se fabrique à l'Atelier ; le reste s'obtient par une technologie de l'Arbre des technologies. Rien de cela ne coûte d'énergie au personnage.",
      "liens": [
       "arbre_technologique",
       "energie_personnage",
@@ -3077,7 +3043,7 @@ export const ENCYCLOPEDIE = {
       "asperseurs"
      ],
      "decouverte": [
-      "techno:ea_irrigation",
+      "objet:asperseur",
       "techno:cu_recolte_auto",
       "techno:semis_auto"
      ]
@@ -3101,17 +3067,16 @@ export const ENCYCLOPEDIE = {
     {
      "id": "asperseurs",
      "terme": "Asperseurs",
-     "description": "Avec le Réseau d'irrigation (et l'Irrigation de la Serre), des asperseurs tournent au milieu des cultures : chaque matin à 7 h, ils arrosent les parcelles plantées qui ont soif, avec l'eau du réservoir. Ils repassent dans la journée pour les plantes qui ont soif plus tard (semées après 7 h, par le robot ou à la main). Sans eau au réservoir, ils attendent.",
+     "description": "Un bloc de l'Atelier (3 lingots de platine) qui se pose sur une tuile : chaque matin à 7 h, il arrose tout seul les plantes qui ont soif sur les 8 tuiles autour de lui, sans pompe, sans électricité et sans charge d'arrosoir. Il repasse dans la journée pour les plantes qui ont soif plus tard (semées après 7 h, par le robot ou à la main). On en pose autant qu'on veut.",
      "liens": [
       "automatisation",
-      "reservoir",
-      "pompe",
+      "arrosoir",
       "potager",
-      "serre"
+      "serre",
+      "lingot"
      ],
      "decouverte": [
-      "techno:ea_irrigation",
-      "techno:ea_serre"
+      "objet:asperseur"
      ]
     },
     {
@@ -3136,18 +3101,6 @@ export const ENCYCLOPEDIE = {
      ],
      "decouverte": [
       "technologies"
-     ]
-    },
-    {
-     "id": "eau_de_pluie",
-     "terme": "Eau de pluie",
-     "description": "Technologie Récupérateur d'eau de pluie : chaque nuit, 15 L d'eau s'ajoutent au réservoir sans électricité, dans la limite de sa capacité.",
-     "liens": [
-      "arbre_technologique",
-      "reservoir"
-     ],
-     "decouverte": [
-      "techno:ea_pluie"
      ]
     },
     {
@@ -3202,12 +3155,11 @@ export const ENCYCLOPEDIE = {
     {
      "id": "absence",
      "terme": "Absence",
-     "description": "Quand le jeu est fermé, la ferme continue de tourner pendant 8 heures au plus : le panneau charge la batterie (si l'horloge s'est arrêtée entre 7 h et 19 h), la pompe remplit le réservoir, les ateliers finissent leurs préparations. Aucune nuit ne passe (une nuit déjà commencée se termine) et l'horloge s'arrête. Rien ne se perd pendant ton absence : les aliments ne se gâtent pas, les plantes attendent d'être arrosées ou récoltées, les bêtes pas nourries ne produisent rien mais restent, le bonheur de la famille ne baisse pas. Au retour, la fenêtre « Ravi de te revoir ! » donne la date, l'argent et les biens produits pendant l'absence.",
+     "description": "Quand le jeu est fermé, la ferme continue de tourner pendant 8 heures au plus : le panneau charge la batterie (si l'horloge s'est arrêtée entre 7 h et 19 h), les ateliers finissent leurs préparations. Aucune nuit ne passe (une nuit déjà commencée se termine) et l'horloge s'arrête. Rien ne se perd pendant ton absence : les aliments ne se gâtent pas, les plantes attendent d'être arrosées ou récoltées, les bêtes pas nourries ne produisent rien mais restent, le bonheur de la famille ne baisse pas. Au retour, la fenêtre « Ravi de te revoir ! » donne la date, l'argent et les biens produits pendant l'absence.",
      "liens": [
       "horloge",
       "bouton_dormir",
-      "batterie",
-      "reservoir"
+      "batterie"
      ],
      "decouverte": [
       "jour:2"

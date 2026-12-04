@@ -27,7 +27,7 @@
       "CHAPITRES": [2, 3, 3, 4, 4, 5, 5],
       "//MAITRISE": "Jalons de maîtrise : 1 PT chacun, une seule fois, à tout moment. Total 6.",
       "MAITRISE": [
-        { "id": "eau_2000", "compteur": "litres", "cible": 2000, "libelle": "Pomper 2 000 L au total" },
+        { "id": "arrosages_500", "compteur": "arrosages", "cible": 500, "libelle": "Arroser 500 plantes" },
         { "id": "plats_10", "compteur": "plats", "cible": 10, "libelle": "Préparer 10 plats différents" },
         { "id": "pains_50", "compteur": "pains", "cible": 50, "libelle": "Cuire 50 pains" },
         { "id": "laines_40", "compteur": "laines", "cible": 40, "libelle": "Tondre 40 laines" },
@@ -42,20 +42,16 @@
       "serre": { "nom": "Serre", "icone": "🏡" },
       "poulailler": { "nom": "Poulailler", "icone": "🐔" },
       "silo": { "nom": "Silo", "icone": "🛖" },
-      "pompe": { "nom": "Pompe", "icone": "⛲" },
       "paturage": { "nom": "Étable (moutons et vaches)", "icone": "🐑" },
       "four": { "nom": "Four", "icone": "🔥" },
       "frigo": { "nom": "Réfrigérateur", "icone": "🧊" },
       "verger": { "nom": "Verger", "icone": "🌳" },
       "batterie": { "nom": "Batterie", "icone": "🔋" },
-      "panneau": { "nom": "Panneau solaire", "icone": "☀️" },
-      "reservoir": { "nom": "Réservoir", "icone": "💧" }
+      "panneau": { "nom": "Panneau solaire", "icone": "☀️" }
     },
     "suivi": {
       "panneau": { "type": "niveau", "nom": "Panneau solaire", "icone": "☀️" },
       "batterie": { "type": "niveau", "nom": "Batterie", "icone": "🔋" },
-      "pompe": { "type": "niveau", "nom": "Pompe", "icone": "⛲" },
-      "reservoir": { "type": "niveau", "nom": "Réservoir", "icone": "💧" },
       "potager": { "type": "tuiles", "nom": "Zone de culture", "icone": "🌱", "note": "arrosage et récolte automatiques" },
       "poulailler": { "type": "niveau", "nom": "Poulailler", "icone": "🐔", "note": "nourrissage automatique" },
       "silo": { "type": "niveau", "nom": "Silo", "icone": "🛖" },
@@ -63,7 +59,6 @@
     },
     "branches": [
       { "id": "energie", "nom": "Énergie", "icone": "⚡", "suivi": ["panneau", "batterie"] },
-      { "id": "eau", "nom": "Eau", "icone": "💧", "suivi": ["pompe", "reservoir"] },
       { "id": "culture", "nom": "Culture", "icone": "🌱", "suivi": ["potager"] },
       { "id": "elevage", "nom": "Élevage", "icone": "🐔", "suivi": ["poulailler", "silo"] },
       { "id": "cuisine", "nom": "Cuisine", "icone": "🍳", "suivi": ["stations"] },
@@ -78,7 +73,7 @@
       "L'île (docs/jeu.md § 16, F2) : Boulangerie, Laiterie, Mise en bocaux et Épicerie fine, qui ne",
       "débloquaient que des recettes, devenues libres."
     ],
-    "NOEUDS_RETIRES": { "cui_rotisserie": { "pt": 1, "prix": 300 }, "fa_remedes": { "pt": 1, "prix": 100 }, "fa_menus": { "pt": 1, "prix": 300 }, "reveil_1": { "pt": 1, "prix": 200 }, "reveil_2": { "pt": 1, "prix": 500 }, "fa_routine": { "pt": 3, "prix": 2500 }, "cui_boulangerie": { "pt": 1, "prix": 200 }, "cui_laiterie": { "pt": 1, "prix": 300 }, "cui_conserverie": { "pt": 2, "prix": 600 }, "cui_epicerie": { "pt": 2, "prix": 800 } },
+    "NOEUDS_RETIRES": { "cui_rotisserie": { "pt": 1, "prix": 300 }, "fa_remedes": { "pt": 1, "prix": 100 }, "fa_menus": { "pt": 1, "prix": 300 }, "reveil_1": { "pt": 1, "prix": 200 }, "reveil_2": { "pt": 1, "prix": 500 }, "fa_routine": { "pt": 3, "prix": 2500 }, "cui_boulangerie": { "pt": 1, "prix": 200 }, "cui_laiterie": { "pt": 1, "prix": 300 }, "cui_conserverie": { "pt": 2, "prix": 600 }, "cui_epicerie": { "pt": 2, "prix": 800 }, "ea_econome": { "pt": 1, "prix": 150 }, "ea_pluie": { "pt": 1, "prix": 250 }, "ea_irrigation": { "pt": 2, "prix": 900 }, "ea_pompe_eco": { "pt": 1, "prix": 500 }, "ea_serre": { "pt": 2, "prix": 600 }, "ea_gestion": { "pt": 3, "prix": 1500 } },
     "noeuds": {
       "//en_entretien": "⚡ Énergie",
       "en_entretien": {
@@ -146,85 +141,6 @@
         "effet": { "solaireBonus": 110 },
         "description": "Le panneau produit 10 % de plus."
       },
-      "//ea_econome": "💧 Eau",
-      "ea_econome": {
-        "branche": "eau",
-        "palier": 1,
-        "nom": "Arrosage économe",
-        "icone": "💧",
-        "fonction": "productivite",
-        "pt": 1,
-        "prix": 150,
-        "ressources": { "bois": 6, "pierre": 6 },
-        "requiert": [{ "batiment": "pompe", "niveau": 2 }],
-        "effet": { "eauArrosage": 85 },
-        "description": "Chaque arrosage consomme 15 % d'eau en moins."
-      },
-      "ea_pluie": {
-        "branche": "eau",
-        "palier": 2,
-        "nom": "Récupérateur d'eau de pluie",
-        "icone": "🌧️",
-        "fonction": "deblocage",
-        "pt": 1,
-        "prix": 250,
-        "ressources": { "bois": 10, "lingot_fer": 2 },
-        "requiert": [{ "noeud": "ea_econome" }],
-        "effet": { "pluie": 15 },
-        "description": "Chaque nuit, 15 L d'eau de pluie s'ajoutent au réservoir sans électricité."
-      },
-      "ea_irrigation": {
-        "branche": "eau",
-        "palier": 3,
-        "nom": "Réseau d'irrigation",
-        "icone": "🚿",
-        "fonction": "automatisation",
-        "pt": 2,
-        "prix": 900,
-        "ressources": { "lingot_fer": 3, "lingot_cuivre": 4 },
-        "requiert": [{ "noeud": "ea_econome" }, { "batiment": "pompe", "niveau": 3 }, { "tuiles": 18 }],
-        "effet": { "auto": { "arrosage": ["potager"] } },
-        "description": "Chaque matin à 7 h, des asperseurs arrosent toutes les parcelles plantées de la Zone de culture qui ont soif."
-      },
-      "ea_pompe_eco": {
-        "branche": "eau",
-        "palier": 3,
-        "nom": "Pompe à haut rendement",
-        "icone": "⛲",
-        "fonction": "productivite",
-        "pt": 1,
-        "prix": 500,
-        "ressources": { "lingot_fer": 2, "lingot_cuivre": 2 },
-        "requiert": [{ "noeud": "ea_econome" }, { "noeud": "en_entretien" }],
-        "effet": { "whParLitre": 75 },
-        "description": "La pompe consomme 25 % d'électricité en moins par litre."
-      },
-      "ea_serre": {
-        "branche": "eau",
-        "palier": 4,
-        "nom": "Irrigation de la Serre",
-        "icone": "🏡",
-        "fonction": "automatisation",
-        "pt": 2,
-        "prix": 600,
-        "ressources": { "lingot_cuivre": 4, "lingot_or": 1 },
-        "requiert": [{ "noeud": "ea_irrigation" }, { "construit": "serre" }],
-        "effet": { "auto": { "arrosage": ["serre"] } },
-        "description": "Chaque matin à 7 h, les parcelles plantées de la Serre qui ont soif sont arrosées automatiquement."
-      },
-      "ea_gestion": {
-        "branche": "eau",
-        "palier": 5,
-        "nom": "Gestion intelligente de l'eau",
-        "icone": "📟",
-        "fonction": "automatisation",
-        "pt": 3,
-        "prix": 1500,
-        "ressources": { "lingot_cuivre": 3, "lingot_or": 2, "lingot_platine": 1 },
-        "requiert": [{ "noeud": "ea_serre" }, { "noeud": "en_delestage" }],
-        "effet": { "arrosagePrioritaire": true, "eauArrosage": 90 },
-        "description": "Quand l'eau manque, l'arrosage automatique sert d'abord les plantes les plus proches de la récolte. Chaque arrosage consomme encore 10 % d'eau en moins."
-      },
       "//cu_outils": "🌱 Culture",
       "cu_outils": {
         "branche": "culture",
@@ -275,7 +191,7 @@
         "pt": 2,
         "prix": 1200,
         "ressources": { "lingot_fer": 4, "lingot_cuivre": 3, "lingot_or": 1 },
-        "requiert": [{ "noeud": "cu_recolte_auto" }, { "noeud": "ea_irrigation" }],
+        "requiert": [{ "noeud": "cu_recolte_auto" }],
         "effet": { "auto": { "semis": ["potager"] } },
         "description": "Après chaque récolte, le robot replante la parcelle avec la même culture si une graine est disponible au-delà de la réserve de semences. Réglable parcelle par parcelle."
       },
@@ -288,7 +204,7 @@
         "pt": 3,
         "prix": 1500,
         "ressources": { "lingot_fer": 4, "lingot_or": 2, "lingot_platine": 2 },
-        "requiert": [{ "noeud": "semis_auto" }, { "noeud": "ea_serre" }],
+        "requiert": [{ "noeud": "semis_auto" }, { "construit": "serre" }],
         "effet": { "auto": { "recolte": ["serre"], "semis": ["serre"] } },
         "description": "Le robot récolte et replante aussi la Serre chaque matin, avec les mêmes réglages que le semis automatique."
       },

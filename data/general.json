@@ -2,9 +2,9 @@
   "//DEPART": [
     "Version 1.12 (v2, lot 8) : départ d'une nouvelle partie (docs/jeu.md,",
     "sections 2 et 3). La famille arrive à la ferme du grand-père : la maison est à",
-    "réparer (MAISON pièces), puis on achète le panneau, la batterie (facultative) et",
-    "la pompe (ACHATS) ; panneau ET pompe achetés ouvrent la Zone de culture, le",
-    "Marché et l'achat du réservoir. Aucune case en terre, pas de houe, pas de graines :",
+    "réparer (MAISON pièces), puis on achète le panneau et la batterie (facultative)",
+    "(ACHATS) ; le panneau acheté ouvre la Zone de culture et le Marché. Aucune case en",
+    "terre, pas de houe, pas de graines :",
     "seulement INVENTAIRE. NOM : nom de famille proposé ; NOM_MIN / NOM_MAX : sa longueur."
   ],
   "DEPART": {
@@ -13,7 +13,7 @@
     "PIECES_SAUVAGE": 300,
     "INVENTAIRE": {},
     "MAISON": 650,
-    "ACHATS": { "panneau": 150, "batterie": 180, "pompe": 90, "reservoir": 50 },
+    "ACHATS": { "panneau": 150, "batterie": 180 },
     "NOM": "Martin",
     "NOM_MIN": 2,
     "NOM_MAX": 20,
@@ -200,7 +200,7 @@
       "SANS_BLE": "Il n'y a plus de blé pour les poules.",
       "DEJA_NOURRIES": "Les poules ont déjà toutes mangé aujourd'hui.",
       "SANS_CUISINIERE": "Il n'y a pas de cuisinière : il faudrait en installer une.",
-      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait la citerne, ou un arrosoir et un puits.",
+      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait un puits.",
       "TARD": "Ma journée de travail est finie. Demain, si tu veux !",
       "FAIM_TEXTE": "J'ai trop faim pour travailler, il faut que je mange d'abord."
     }

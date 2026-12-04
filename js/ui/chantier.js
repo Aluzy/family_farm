@@ -861,8 +861,7 @@ registerActions({
       refresh();
       return;
     }
-    // (la pompe se pose sur le puits : un appui sur un puits libre la pose, ne reprend pas le puits ; ce qui
-    // s'accroche à un mur (sur: 'mur' : un rosier grimpant, une guirlande, un tableau), sur n'importe quel mur
+    // (ce qui s'accroche à un mur (sur: 'mur' : un rosier grimpant, une guirlande, un tableau), sur n'importe quel mur
     // sans rien dessus : il s'y pose (le moteur dit si c'est la bonne face), le mur n'est pas repris)
     const sur = DATA.ATELIER.BLOCS[buildMode] && DATA.ATELIER.BLOCS[buildMode].sur;
     const sousC = DATA.ATELIER.BLOCS[blocAt(state, c)];

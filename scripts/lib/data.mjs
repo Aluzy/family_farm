@@ -70,13 +70,11 @@ const MODES_GRAINES = ['recolte', 'plant'];
 // effet en jeu : c'est une erreur. test-data.mjs vérifie que chacune est bien
 // lue dans js/ (techEffects, techPct, techSum, techFlag, techAuto…).
 export const EFFETS_TECHNO = [
-  'arrosagePrioritaire', // techFlag (automation.js)
   'auto', // techAuto (techtree.js)
   'conservation', // techSum (fridge.js)
   'coupsMoins', // techSum (outils.js)
   'croissanceSurface', // techFlag (animals.js)
   'delestage', // techFlag (energy.js)
-  'eauArrosage', // techPct (crops.js)
   'economie', // techEffects (energy.js)
   'entretienAuto', // techFlag (devices.js)
   'fileAttente', // techFlag (kitchen.js)
@@ -88,7 +86,6 @@ export const EFFETS_TECHNO = [
   'parBle', // techFlag (animals.js)
   'pecheJour', // techSum (outils.js)
   'pecheTouche', // techSum (outils.js)
-  'pluie', // techFlag (crops.js)
   'poulesParBle', // techFlag (animals.js)
   'recettes', // techEffects (kitchen.js)
   'recolteBonus', // techSum via withBonus() (outils.js)
@@ -96,7 +93,6 @@ export const EFFETS_TECHNO = [
   'solaireBonus', // techFlag (energy.js)
   'tempsPrepa', // techPct (techtree.js)
   'usure', // techPct (devices.js)
-  'whParLitre', // techPct (energy.js)
 ];
 
 // Les façons d'obtenir un objet (liste vide : aucune). Sert à l'avertissement
@@ -230,7 +226,7 @@ export function validateData(data) {
     if (r.station === 'chaine') { if (!(data.CHAINES && data.CHAINES.RECETTES && id in data.CHAINES.RECETTES)) err(where, 'station « chaine » : il lui faut sa chaîne dans CHAINES.RECETTES'); }
     else if (!data.STATIONS[r.station]) err(where, `station « ${r.station} » inconnue (chaine, ${Object.keys(data.STATIONS).join(', ')})`);
     if (!(isInt(r.temps) && r.temps > 0)) err(where, `temps doit être un entier de secondes ; reçu ${JSON.stringify(r.temps)}`);
-    if (r.eau !== undefined && !(isInt(r.eau) && r.eau > 0)) err(where, 'eau doit être un nombre entier de litres');
+    if (r.eau !== undefined && !(isInt(r.eau) && r.eau > 0)) err(where, 'eau doit être un entier > 0 (la recette demande un puits posé : docs/jeu.md § 16, F6)');
     if (!Array.isArray(r.ingredients) || !r.ingredients.length) {
       err(where, 'ingredients est vide');
       continue;
@@ -329,7 +325,7 @@ export function validateData(data) {
     const where = `CULTURES.${id}`;
     if (typeof c.nom !== 'string' || !c.nom) err(where, 'nom manquant');
     if (!Array.isArray(c.lieux) || !c.lieux.length || c.lieux.some((l) => !LIEUX.includes(l))) err(where, `lieux doit contenir ${LIEUX.join(' et/ou ')}`);
-    for (const champ of ['stades', 'litres', 'rendement']) {
+    for (const champ of ['stades', 'rendement']) {
       if (!(isInt(c[champ]) && c[champ] > 0)) err(where, `${champ} doit être un entier supérieur à 0`);
     }
     const recolte = c.produit || id;

@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/nuit.test.mjs (ou node tests/run-tests.mjs nuit).
    ========================================================================== */
 
-import { absoluteHours, actionCost, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, energyMax, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, sleepTarget, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, waterCostFor, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
+import { arroserGeste, chargesArrosoir, absoluteHours, actionCost, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, energyMax, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, sleepTarget, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -51,12 +51,11 @@ test('version 1.21 : 22 h (480 s d\'éveil) rend la nuit due', () => {
 });
 
 test('version 1.1.1 : horloge arrêtée (résumé du réveil ouvert), les flux tournent mais l\'heure n\'avance pas', () => {
-  const s = farm({ pump: true }); // 7 h : au soleil
-  const eau = s.eauMl;
+  const s = farm(); // 7 h : au soleil
   const avant = s.awakeMs;
   tick(s, 5, true);
   assertEqual(s.awakeMs, avant);
-  assert(s.eauMl !== eau || s.jour.produite > 0, 'la ferme continue de produire');
+  assert(s.jour.produite > 0, 'la ferme continue de produire');
   tick(s, 5);
   assertEqual(s.awakeMs, avant + 5000);
 });
@@ -125,7 +124,6 @@ test('minerais et lingots : les gisements remplissent l\'inventaire, le Four fon
   runFor(s, recipeTime(s, 'lingot_fer') + 1);
   assertEqual(countItem(s, 'lingot_fer'), 1);
   // invendables au Marché
-  s.pompe.allume = true;
   assert(/ne se vend pas/.test(sellItem(s, 'lingot_fer', 1).error));
 });
 
@@ -221,9 +219,9 @@ test('Nuit qui défile (version 1.19) : 22 h → minuit (la nuit se calcule) →
   s.awakeMs = awakeMsAtHour(22);
   assertEqual(startNight(s), true);
   assertEqual([nightActive(s), hourOfDay(s), s.day], [true, 22, 1]);
-  const eau = s.eauMl;
+  const charge = s.batteries[0].chargeMwh;
   tick(s, 1);
-  assertEqual([s.nuitEnCours.ms, s.eauMl, s.awakeMs], [1000, eau, awakeMsAtHour(22)], 'la nuit, seule l\'heure avance');
+  assertEqual([s.nuitEnCours.ms, s.batteries[0].chargeMwh, s.awakeMs], [1000, charge, awakeMsAtHour(22)], 'la nuit, seule l\'heure avance');
   tick(s, 1, true);
   assertEqual(s.nuitEnCours.ms, 1000, 'horloge arrêtée : la nuit attend');
   assertEqual(advanceNight(s, H), null, '23 h');
@@ -380,13 +378,14 @@ test('Calendrier lunaire : 12 mois de 14 jours, le jour 1 est le 1er Solaria de 
   assertEqual(phases.join(''), 'cccccppddddd' + 'nn' + 'c');
 });
 
-test('Lune : pleine, récoltes +50 % ; décroissante, arrosage −25 % ; nouvelle, rien ne pousse ; croissante, parfois 2 stades', () => avecLune(() => {
+test('Lune : pleine, récoltes +50 % ; décroissante, un geste d\'arrosoir sur deux sans charge (F10) ; nouvelle, rien ne pousse ; croissante, parfois 2 stades', () => avecLune(() => {
   const serre = (day) => {
     const s = garden();
     s.pieces = 5000;
     testBatir(reach(s, 'serre'), 'serre');
     s.day = day;
     plant(s, 'serre-1', 'tomate');
+    plant(s, 'serre-2', 'tomate');
     return s;
   };
   // pleine lune (jours 6 et 7) : 10 tomates → 15
@@ -395,11 +394,13 @@ test('Lune : pleine, récoltes +50 % ; décroissante, arrosage −25 % ; nouvell
   assertEqual([harvestYield(s, 'tomate'), harvest(s, 'serre-1').items.tomate], [15, 15]);
   s = serre(5);
   assertEqual(harvestYield(s, 'tomate'), 10, 'la veille, rendement de base');
-  // lune décroissante (jours 8 à 12) : 3 L → 2 L
+  // lune décroissante (jours 8 à 12) : un geste d'arrosoir sur deux ne prend pas de charge (F10)
   s = serre(8);
-  let before = s.eauMl;
-  assert(water(s, 'serre-1').ok);
-  assertEqual([waterCostFor(s, 'tomate'), before - s.eauMl], [2, ml(2)]);
+  const plein = chargesArrosoir(s);
+  const g1 = arroserGeste(s, 'serre-1'), g2 = arroserGeste(s, 'serre-2');
+  assertEqual([g1.gratuit, g1.charges, g2.gratuit, g2.charges], [true, plein, false, plein - 1]);
+  s = serre(5);
+  assertEqual([arroserGeste(s, 'serre-1').gratuit, chargesArrosoir(s)], [false, plein - 1], 'hors de la décroissante : une charge');
   // nouvelle lune (jours 13 et 14) : arrosée, elle ne pousse pas
   s = serre(13);
   water(s, 'serre-1');

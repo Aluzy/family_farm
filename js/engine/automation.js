@@ -1,10 +1,11 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { allDevices, fail, maintainDevice, needsService, NO_COINS, pay, perSecond, perTick, tankCapacity } from './devices.js';
+import { allDevices, fail, maintainDevice, needsService, NO_COINS, pay, perSecond, perTick } from './devices.js';
 import { drawEnergy, drawNightEnergy, loadShedding } from './energy.js';
 import { availableEnergy } from './fridge.js';
 import { newNightStats } from './family.js';
-import { allPlots, findPlot, harvest, harvestPlot, isMature, maxStage, noteWateredPlots, plant, plantPlot, seedItem, seedStock, waterPlot } from './crops.js';
+import { asperseursPoses, sousAsperseur } from './ile/asperseur.js';
+import { allPlots, findPlot, harvest, harvestPlot, isMature, noteWateredPlots, plant, plantPlot, seedItem, seedStock, waterPlot } from './crops.js';
 import { plantableCropsFor } from './campaign.js';
 import { feedAllHens, hensToFeed, shear, woolReady } from './animals.js';
 import { techAuto, techFlag } from './techtree.js';
@@ -73,27 +74,17 @@ export function setSemis(state, plotId, mode, culture) {
   return { ok: true };
 }
 
-// Le réseau d'irrigation : tous les jours à TIME.ARROSAGE_HEURE (7 h), les asperseurs des
-// lieux qui ont l'arrosage automatique arrosent les plantes qui ont soif, avec l'eau du
-// réservoir (comme au clic ; la Gestion intelligente de l'eau sert d'abord les plantes les
-// plus proches de la récolte). Ensuite, jusqu'au soir, ils repassent pour toute plante qui
-// a soif à son tour (semée après 7 h, par le robot ou à la main ; ou dont le cycle, commencé
-// plus tard la veille, vient de finir), au plus tôt quand ils ont fini de tourner. Appelée à
-// chaque pas d'horloge (tick, sleep, simulateOffline). Sur la carte, les asperseurs tournent
-// ARROSAGE_S secondes (state.irrigation = { jour, h, cases : celles de ce passage, faites :
+// Les asperseurs (docs/jeu.md § 16, F9 ; js/engine/ile/asperseur.js) : tous les jours à TEMPS.ARROSAGE_HEURE (7 h),
+// chaque asperseur posé arrose les plantes qui ont soif sur les 8 tuiles qui l'entourent (dehors comme dans la Serre),
+// sans charge ni électricité. Ensuite, jusqu'au soir, ils repassent pour toute plante qui a soif à son tour (semée
+// après 7 h, par le robot ou à la main ; ou dont le cycle, commencé plus tard la veille, vient de finir), au plus tôt
+// quand ils ont fini de tourner. Appelée à chaque pas d'horloge (tick, sleep, simulateOffline). Sur la carte, les
+// asperseurs tournent ARROSAGE_S secondes (state.irrigation = { jour, h, cases : celles de ce passage, faites :
 // celles du jour, serre : les bacs de la Serre arrosés ce jour, arrosees, sansEau }).
 // Renvoie { arrosees, sansEau } (ce passage), ou null s'il n'y a pas de passage.
 function thirstyPlots(state) {
-  const prioritaire = !!techFlag(state, 'arrosagePrioritaire');
-  const out = [];
-  for (const lieu of ['potager', 'serre']) {
-    if (!techAuto(state, 'arrosage', lieu)) continue;
-    if (lieu === 'serre' && !(state.serre && state.serre.construit)) continue;
-    let soif = allPlots(state).filter((p) => p.lieu === lieu && p.culture && !p.arrose && !isMature(p));
-    if (prioritaire) soif = soif.slice().sort((x, y) => (maxStage(x) - x.stade) - (maxStage(y) - y.stade));
-    out.push(...soif);
-  }
-  return out;
+  if (!asperseursPoses(state).length) return [];
+  return allPlots(state).filter((p) => p.culture && !p.arrose && !isMature(p) && (p.lieu !== 'serre' || (state.serre && state.serre.construit)) && sousAsperseur(state, p));
 }
 
 export function irrigate(state) {
@@ -361,8 +352,8 @@ export function robotStep(state) {
 // Zone de culture et Serre : plus rien la nuit (la récolte et le semis automatiques sont
 // le travail du robot, à partir de 6 h : robotStep ; l'arrosage, celui des asperseurs, à 7 h :
 // irrigate).
-// Poulailler : nourrissage. Rien n'est réduit par la productivité ; si l'eau ou
-// le blé manquent, on sert ce qu'on peut et le rapport le signale au réveil.
+// Poulailler : nourrissage. Rien n'est réduit par la productivité ; si le blé
+// manque, on sert ce qu'on peut et le rapport le signale au réveil.
 export function autoTasks(state) {
   const rap = newAutoReport();
   const zones = [
@@ -370,9 +361,7 @@ export function autoTasks(state) {
     { id: 'serre', plots: state.serre && state.serre.construit ? state.serre.parcelles : [] },
   ];
   for (const zone of zones) {
-    const recolte = techAuto(state, 'recolte', zone.id);
-    const arrosage = techAuto(state, 'arrosage', zone.id);
-    if (!recolte && !arrosage) continue;
+    if (!techAuto(state, 'recolte', zone.id)) continue;
     rap[zone.id] = true;
   }
   if (techAuto(state, 'nourrissage', 'poulailler')) {
@@ -391,18 +380,6 @@ export function autoTasks(state) {
   }
   state.nuit.auto = rap;
   return rap;
-}
-
-// Arbre v2 (Récupérateur d'eau de pluie) : chaque nuit, `pluie` litres entrent
-// dans le réservoir, sans électricité, dans la limite de sa place.
-export function rainNight(state) {
-  const pluie = techFlag(state, 'pluie');
-  if (!state.nuit) state.nuit = newNightStats();
-  if (!pluie) return 0;
-  const ml = Math.min(pluie * 1000, Math.max(0, tankCapacity(state) - state.eauMl));
-  state.eauMl += ml;
-  state.nuit.pluie = Math.floor(ml / 1000);
-  return ml;
 }
 
 // Arbre v2 (Entretien automatique) : chaque nuit, les appareils à entretenir

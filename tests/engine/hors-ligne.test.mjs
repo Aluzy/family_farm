@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/hors-ligne.test.mjs (ou node tests/run-tests.mjs hors-ligne).
    ========================================================================== */
 
-import { addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications, harvest, isBroken, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, tankCapacity, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testSetWear, testUnlockAllTechs, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
+import { farmTerrain, findPlot, plotAtTile, addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications, harvest, isBroken, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testSetWear, testUnlockAllTechs, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
 import {
   assert, assertEqual, atelier, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, near, pature, plantRipe, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -53,7 +53,6 @@ test('Lot 11 : aucune nuit ne passe hors-ligne', () => {
   const plot = s.potager.parcelles[0];
   plantRipe(s, plot.id, 'carotte');
   plot.stade = 1;
-  s.eauMl = ml(10);
   assert(water(s, plot.id).ok, 'arroser');
   testAddHens(s);
   testAddSheep(s, 2);
@@ -76,7 +75,6 @@ test('Lot 11 : aucune nuit ne passe hors-ligne', () => {
 
 test('Lot 11 : préparations terminées pendant l\'absence', () => {
   const s = atelier();
-  s.eauMl = ml(10);
   setInv(s, { farine: 2 });
   storeWheat(s, 1);
   for (const id of ['pain']) assert(startRecipe(s, id).ok, `lancer ${id}`);
@@ -142,17 +140,17 @@ test('Lot 11 : frigo alimenté pendant toute l\'absence : rien ne vieillit', () 
 });
 
 test('Lot 11 : pas d\'usure hors-ligne, même après 8 h de marche', () => {
-  const s = farm({ pump: true });
+  const s = farm();
   s.panneaux[0].usure = 12;
   const r = simulateOffline(s, 8 * 3600);
-  assert(r.energieProduite > 0 && r.eauPompee > 0, 'le panneau et la pompe ont tourné');
-  assertEqual(allDevices(s).map((d) => d.usure), [12, 0, 0], 'usure inchangée');
+  assert(r.energieProduite > 0, 'le panneau a tourné');
+  assertEqual(allDevices(s).map((d) => d.usure), [12, 0], 'usure inchangée');
   assertEqual(allDevices(s).some(isBroken), false);
 });
 
 test('Lot 11 : hors-ligne, mêmes flux que le jeu, plafonnés par les capacités', () => {
-  const live = farm({ pump: true });
-  const away = farm({ pump: true });
+  const live = farm();
+  const away = farm();
   const usure = DATA.USURE.HEURES_PAR_POINT;
   DATA.USURE.HEURES_PAR_POINT = 1e9; // en jeu, l'usure baisse un peu le débit : on la retire pour comparer les flux
   try {
@@ -161,15 +159,13 @@ test('Lot 11 : hors-ligne, mêmes flux que le jeu, plafonnés par les capacités
     DATA.USURE.HEURES_PAR_POINT = usure;
   }
   const r = simulateOffline(away, 30);
-  assertEqual(live.eauMl, away.eauMl, `eau : ${live.eauMl} mL en jeu, ${away.eauMl} hors-ligne`);
   assertEqual(energyStats(live).charge, energyStats(away).charge, 'même charge');
-  assertEqual(r.eauPompee, away.eauMl, 'bilan d\'eau');
-  const full = farm({ pump: true });
+  assert(r.energieProduite > 0, 'le panneau a produit');
+  const full = farm();
   const r8 = simulateOffline(full, 8 * 3600);
-  assertEqual(full.eauMl, tankCapacity(full), 'réservoir plein, pas au-delà');
   assertEqual(r8.energieFin, batteryCapacity(full.batteries[0]), 'batterie pleine, pas au-delà');
   assert(r8.energiePerdue > 0, 'le surplus est perdu');
-  assertEqual(r8.energieProduite, r8.energiePerdue + (r8.energieFin - r8.energieDebut) + r8.eauPompee * DATA.POMPE.WH_PAR_L, 'bilan énergétique exact, en entiers');
+  assertEqual(r8.energieProduite, r8.energiePerdue + (r8.energieFin - r8.energieDebut), 'bilan énergétique exact, en entiers');
 });
 
 test('Lot 11 : la progression hors-ligne compte pour les objectifs du chapitre', () => {
@@ -179,10 +175,8 @@ test('Lot 11 : la progression hors-ligne compte pour les objectifs du chapitre',
   assert(testBatir(s, 'foyer').ok);
   s.potager.houe = true;
   Object.assign(s.campagne.compteurs, { recoltes: 1, labours: 6, semis: 6, arroseesMax: 6 });
-  s.reservoir.niveau = 2; // réservoir de 80 L : on peut pomper les 50 L de l'objectif
   // l'horloge s'arrête à l'éveil minimal (7 h 40), au soleil : le panneau produit
-  simulateOffline(s, 2 * 3600); // 50 L pompés et 3 000 Wh stockés ; les chapitres sont relus
-  assert(s.campagne.compteurs.eauMl >= ml(50), 'litres comptés');
+  simulateOffline(s, 2 * 3600); // 3 000 Wh stockés ; les chapitres sont relus
   assert(s.campagne.compteurs.mwhMax >= kwh(3), 'record d\'énergie');
   assertEqual(s.campagne.chapitre, 2);
   assertEqual(s.campagne.annonces.map((a) => a.chapitre), [1], 'l\'écran de fin sera montré au retour');
@@ -299,7 +293,7 @@ test('notifications : il manque de la paille pour les moutons et les vaches', ()
   sleepOnce(s);
   assertEqual(notifTypes(s), ['paille'], 'au réveil, la paille de la nuit est mangée : il en faut de nouveau');
   // l'alerte passe après les urgences (priorité 1) et avec les tâches du jour (priorité 2)
-  testSetWear(s, 'pompe', 100);
+  testSetWear(s, 'batterie-1', 100);
   assertEqual(getNotifications(s).map((x) => [x.type, x.priorite]), [['panne', 1], ['paille', 2]]);
 });
 
@@ -368,7 +362,11 @@ test('notifications : les tâches automatisées par la technologie ne sont pas s
   assert(plant(s, 'potager-1', 'carotte').ok);
   assertEqual(notifTypes(s).sort(), ['arrosage', 'poules', 'tonte']);
   testUnlockAllTechs(s);
-  assertEqual(notifTypes(s), [], 'arrosage, nourrissage et tonte sont automatiques');
+  assertEqual(notifTypes(s), ['arrosage'], 'nourrissage et tonte sont automatiques ; l\'arrosage, par un asperseur (F9)');
+  const W = farmTerrain(s).LARGEUR, c = findPlot(s, 'potager-1').case;
+  const voisine = [c - 1, c + 1, c - W, c + W].find((t) => !s.blocs[t] && !plotAtTile(s, t));
+  s.blocs[voisine] = 'asperseur';
+  assertEqual(notifTypes(s), [], 'sous un asperseur : rien à signaler');
   // la paille, elle, n'est automatisée par aucune technologie : il faut la faucher
   setStraw(s, 0);
   assertEqual(notifTypes(s), ['paille']);

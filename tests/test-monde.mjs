@@ -12,7 +12,7 @@ import { addItem, allDevices, countItem, createNewGame, DATA, HORS_FERME_ILE, em
 import { clockHours, dureeDuPas, energieDe, nightActive, pasDe } from '../js/engine/index.js';
 import { STATE_VERSION } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
-import { atelier, construireFrigo, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
+import { atelier, construireFrigo, remplir, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
 import { ACTEUR_MONDE, COMMANDES_MONDE, dansLaFerme, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
 
 const test = (name, fn) => nodeTest(name, () => fn());
@@ -34,7 +34,7 @@ function partieLocale() {
   addItem(s, DATA.ATELIER.BLOCS.mur_pierre.objet, 60);
   addItem(s, DATA.ATELIER.BLOCS.plancher.objet, 5);
   plantRipe(s, 'potager-1', 'carotte');
-  s.eauMl = 200000;   // (E-5 : de l'eau pour arroser)
+  remplir(s);          // (E-5 : un arrosoir plein pour arroser)
   return s;
 }
 // Des cases où un mur se pose.

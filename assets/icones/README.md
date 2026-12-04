@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 785 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 786 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -60,6 +60,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_fontaine_grenouille.png" width="48" height="48" alt=""> | ⛲‍🟧 | [`objet_fontaine_grenouille.png`](objet_fontaine_grenouille.png) |
 | <img src="apercu/objet_fontaine_marbre.png" width="48" height="48" alt=""> | ⛲‍🟨 | [`objet_fontaine_marbre.png`](objet_fontaine_marbre.png) |
 | <img src="apercu/objet_fontaine_pierre.png" width="48" height="48" alt=""> | ⛲‍🟩 | [`objet_fontaine_pierre.png`](objet_fontaine_pierre.png) |
+| <img src="apercu/objet_asperseur.png" width="48" height="48" alt=""> | ⛲‍🟪 | [`objet_asperseur.png`](objet_asperseur.png) |
 | <img src="apercu/ui_bac.png" width="48" height="48" alt=""> | ⛴ | [`ui_bac.png`](ui_bac.png) |
 | <img src="apercu/hd_tente.png" width="48" height="48" alt=""> | ⛺ | [`hd_tente.png`](hd_tente.png) |
 | <img src="apercu/black_scissors.png" width="48" height="48" alt=""> | ✂ | [`black_scissors.png`](black_scissors.png) |

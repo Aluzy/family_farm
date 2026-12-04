@@ -22,12 +22,11 @@ import { renderVocations } from './vocations.js';
 export function objectiveValueText(o) {
   const n = (x) => formatNumber(Math.floor(x));
   switch (o.type) {
-    case 'litres': return `${n(o.valeur)} / ${formatNumber(o.cible)} L`;
     case 'wh': return `${n(o.valeur)} / ${formatNumber(o.cible)} Wh`;
     case 'bonheur': return `${n(o.valeur)} / ${formatNumber(o.cible)}`;
     case 'pontes': return `${n(o.valeur)} / ${formatNumber(o.cible)} nuits`;
     // version 1.12 : étapes faites ou pas (maison, achats, houe, Silo, premier semis ou récolte)
-    case 'maison': case 'panneau': case 'pompe': case 'reservoir': case 'houe': case 'silo':
+    case 'maison': case 'panneau': case 'houe': case 'silo':
       return o.ok ? '✅' : '';
     case 'niveau': return `niv. ${n(o.valeur)} / ${formatNumber(o.cible)}`;
     // fiche 9b : le grand monde

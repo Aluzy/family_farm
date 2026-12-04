@@ -61,7 +61,7 @@ function choixRoue() {
     l.push({ id, nom: pd ? `${def.NOM} en ${pd.nom}` : def.NOM, html: pd ? pd.icone : def.ICONE, action: tenu ? 'roue-fermer' : 'tool-use', attrs: ` data-outil="${id}"`, on: tenu });
   }
   const cr = arrosoirContenu();
-  if (cr) l.push({ id: 'arrosoir', nom: cr.label, html: cr.html, action: 'roue-cruche', classe: ` arrosoir-slot${cr.vide ? ' vide-eau' : ''}`, on: centre === 'arrosoir' });
+  if (cr) l.push({ id: 'arrosoir', nom: cr.label, html: cr.html, action: 'roue-arrosoir', classe: ` arrosoir-slot${cr.vide ? ' vide-eau' : ''}`, on: centre === 'arrosoir' });
   if (chevalPossede(state)) {
     const C = DATA.CHEVAL, monte = chevalMonte(state);
     l.push({ id: 'cheval', nom: monte ? `${C.NOM} : en descendre` : `${C.NOM} : monter en selle`, html: C.ICONE, action: 'cheval-toggle', on: monte });
@@ -342,8 +342,7 @@ registerActions({
     refresh();
   },
   // L'arrosoir au centre (l'outil en main est rangé).
-  // (l'action garde son nom d'avant, « roue-cruche » : worker/src/report.mjs la classe sous ce nom)
-  'roue-cruche': () => {
+  'roue-arrosoir': () => {
     if (hoeMode) ACTIONS['hoe-toggle']();
     setArrosoirMode(true);
     refresh();

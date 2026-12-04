@@ -1,3 +1,4 @@
+import { puitsPose } from '../engine/arrosoir.js';
 import { gemmesHtml } from './gemmes-solde.js';
 import { DATA } from '../engine/catalog.js';
 import { brume as brumeMeteo, pleut } from '../engine/meteo.js';
@@ -113,8 +114,7 @@ export function setMaisonTab(value) {
 }
 
 // FLU-03 : la Maison s'ouvre là où il y a à faire : les Installations (leur propre fenêtre,
-// aussi au menu latéral) tant que la maison est à réparer ou que le panneau, la pompe ou le
-// réservoir manquent, ou tant que la Maison n'a aucun onglet ; sinon le dernier onglet choisi.
+// aussi au menu latéral) tant que la maison est à réparer ou que le panneau manque, ou tant que la Maison n'a aucun onglet ; sinon le dernier onglet choisi.
 function maisonOuInstallations() {
   return !houseRepaired(state) || !MAISON_TABS.some((t) => t.ok()) ? 'installations' : 'maison';
 }
@@ -269,8 +269,7 @@ export const STAGE_WINDOWS = {
     nom: 'Notifications', icone: '✉️', ok: () => true, flottante: true,
     corps: () => renderNotifications(true),
   },
-  // Énergie (un appui sur les panneaux solaires du toit) et Eau (sur la pompe du puits ou la
-  // citerne) : leurs appareils, dès qu'ils sont achetés (les achats se font dans la Maison).
+  // Énergie (un appui sur les panneaux solaires du toit) et Eau (sur le puits) : dès qu'ils sont posés.
   // (l'île : la place du village, un appui sur son panneau ; js/ui/place-ile.js)
   place: {
     nom: 'La place du village', icone: '🪧', ok: () => true, bois: true,
@@ -291,7 +290,7 @@ export const STAGE_WINDOWS = {
     corps: () => renderDeviceFenetre('batteries'),
   },
   eau: {
-    nom: 'Eau', icone: '💧', ok: () => isOwned(starterOf(state, 'pompe')) || isOwned(starterOf(state, 'reservoir')), bois: true,
+    nom: 'Eau', icone: '💧', ok: () => puitsPose(state), bois: true,
     corps: () => renderEauFenetre(),
   },
   // Le robot de la ferme : un appui sur lui ou sur sa station de charge, à côté de la maison.

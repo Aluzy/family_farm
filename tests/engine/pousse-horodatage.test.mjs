@@ -59,7 +59,7 @@ function jouer(s, ev, pasH, finH) {
   for (const e of ev) {
     avancerJusqua(s, e.h, pasH);
     const p = allPlots(s).find((x) => x.id === e.id);
-    if (p.culture && !p.arrose && p.stade < maxStage(p)) assert(waterPlot(s, p).ok, `arroser ${p.id}`);
+    if (p.culture && !p.arrose && p.stade < maxStage(p)) assert(waterPlot(s, p, true).ok, `arroser ${p.id}`);
   }
   avancerJusqua(s, finH, pasH);
   return allPlots(s).map(plotContent);

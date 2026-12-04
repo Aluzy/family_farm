@@ -201,15 +201,19 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 
 ### 4.3 L'énergie et l'eau (l'automatisation)
 
-Le code : `js/engine/energy.js`, `js/engine/devices.js` ; les réglages : `RESEAU`, `SOLEIL`, `POMPE`, `USURE`
-(`data/general.json`). Débloqués au niveau 7 (« Énergie et eau ») ; le réservoir avec les chaînes.
+Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseur.js` ; les réglages : `RESEAU`,
+`SOLEIL`, `USURE` (`data/general.json`). Débloqués au niveau 7 (« Énergie et eau »).
 
-- **Un panneau, une batterie, une pompe, un réservoir**, fabriqués à l'Atelier (lingots, planches) et posés ; chacun
-  monte de niveau (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh, pompe 1 → 10 L/s,
-  réservoir 40 → 500 L.
+- **Un panneau, une batterie**, fabriqués à l'Atelier (lingots, planches) et posés ; chacun monte de niveau
+  (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh. L'électricité sert le moulin, les
+  chaînes, le réfrigérateur et le robot.
 - **Le soleil** ne produit qu'entre 7 h et 19 h (`SOLEIL`) ; le soir et la nuit, tout vit sur la batterie. Sans
   batterie, le panneau alimente directement les appareils du moment.
-- **La pompe** tire 10 Wh par litre (`POMPE.WH_PAR_L`) ; l'eau pompée sert l'arrosage automatique.
+- **L'eau** vient du **puits**, illimitée, sans électricité : on y remplit l'arrosoir, les villageois et le compagnon y
+  puisent, les recettes à l'eau le demandent posé (F6). Plus de pompe ni de citerne.
+- **L'asperseur** (3 lingots de platine à l'Atelier, posé dehors) arrose chaque matin à 7 h (`TEMPS.ARROSAGE_HEURE`)
+  les plantes qui ont soif sur les **8 tuiles qui l'entourent**, sans charge ni électricité ; il repasse dans la
+  journée pour une plante qui a soif à son tour (F9).
 - **L'usure** des appareils (`USURE`) existe dans le code mais est **coupée** (`PENALITES.USURE` : § 13).
 
 ---
@@ -229,7 +233,8 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 - **Arroser** : à l'arrosoir rempli au puits, une charge par parcelle ; un geste arrose la case touchée et celles de
   la forme du niveau de l'arrosoir (F8), ou en glissant ; « Arroser
   tout ». Une parcelle arrosée gagne un **stade** `POUSSE_HEURES` heures plus tard ; elle stagne sans eau. L'arrosage
-  automatique vient de l'arbre des technologies (§ 10.3) et de la pompe.
+  automatique vient des asperseurs (§ 4.3, F9). À la lune décroissante, un geste d'arrosoir sur deux ne prend pas de
+  charge (`LUNE.GESTE_GRATUIT`, F10).
 - **Récolter** une culture mûre : la parcelle redevient vide (sauf la vigne, vivace, qui refait ses grappes). Les
   graines reviennent de la récolte (`CULTURES.*.graines` : 1 à 3 selon la plante) ; manger ou replanter.
 - **L'engrais** (`js/engine/compost.js`, `COMPOST`) : le bac à compost (4 planches, 2 fibres) change chaque aliment
@@ -449,9 +454,10 @@ accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bu
 
 ### 10.3 L'arbre des technologies
 
-`js/engine/techtree.js`, `data/techtree.json` (`ARBRE`) : **7 branches** (Énergie, Eau, Culture, Élevage, Cuisine,
-Famille, Outils), 33 nœuds (les quatre qui ne débloquaient que des recettes sont retirés : F2), des points de technologie gagnés aux paliers et par des maîtrises (« pomper 2 000 L »…).
-On y gagne les automatisations : arrosage et récolte automatiques, semis automatique, nourrissage, tonte, cueillette du
+`js/engine/techtree.js`, `data/techtree.json` (`ARBRE`) : **6 branches** (Énergie, Culture, Élevage, Cuisine,
+Famille, Outils), 27 nœuds (les quatre qui ne débloquaient que des recettes sont retirés : F2 ; la branche Eau aussi :
+F6, F9), des points de technologie gagnés aux paliers et par des maîtrises (« arroser 500 plantes »…).
+On y gagne les automatisations : récolte automatique (l'arrosage : les asperseurs, F9), semis automatique, nourrissage, tonte, cueillette du
 verger, préparation plus rapide, outils de jardin.
 
 ### 10.4 Les vocations
@@ -636,10 +642,11 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 
 **L'eau**
 
-- **F5 — Une charge par parcelle.** Le champ `litres` des cultures disparaît : une parcelle qui a soif prend une
+- **F5 — Une charge par parcelle** (**fait**). Le champ `litres` des cultures disparaît : une parcelle qui a soif prend une
   charge d'arrosoir, quelle que soit la plante. Le **puits** reste la source d'eau, illimitée, où l'on remplit
   l'arrosoir et où puisent les villageois.
-- **F6 — La pompe et la citerne sont retirées** (`RESEAU.pompe`, `RESEAU.reservoir`, `POMPE`), et la branche Eau de
+- **F6 — La pompe et la citerne sont retirées** (**fait** ; une vieille partie est remboursée de ses pompes et
+  citernes, `reparerPartie`) (`RESEAU.pompe`, `RESEAU.reservoir`, `POMPE`), et la branche Eau de
   l'arbre avec elles. L'électricité sert le moulin, les chaînes, le réfrigérateur et le robot. **Le réservoir des
   chaînes** (la trémie de 30 ingrédients) reste. Les recettes qui demandent de l'eau (pain, soupe, café, bière, bocal)
   demandent un puits posé sur l'île ; le prix de l'eau dans le prix des plats (`CUISINE.PRIX_EAU`) ne change pas. Les
@@ -661,13 +668,12 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 
   Un geste arrose la case touchée et celles de sa forme (`ARROSOIR.NIVEAUX[].forme`, des `[dx, dy]` vers la droite
   et le bas : une ligne de 2 ou 3, un carré de 2 × 2, 3 de large sur 2 de haut), une charge par parcelle qui a soif,
-  l'énergie du geste une fois (`js/engine/crops.js arroserGeste`). Tant que la citerne existe (F6), une parcelle
-  prend son eau au réservoir s'il en a assez, sinon une charge.
+  l'énergie du geste une fois (`js/engine/crops.js arroserGeste`).
 
-- **F9 — L'asperseur remplace l'irrigation.** Un bloc posé sur une tuile arrose chaque matin, tout seul, **les 8
+- **F9 — L'asperseur remplace l'irrigation** (**fait** : `js/engine/ile/asperseur.js`, `ATELIER.BLOCS.asperseur`). Un bloc posé sur une tuile arrose chaque matin, tout seul, **les 8
   tuiles qui l'entourent** ; sans pompe ni électricité. Il remplace l'arrosage automatique de l'arbre
   (`ea_irrigation`, `ea_serre`, `ea_gestion`). Il se fabrique à l'Atelier avec **3 lingots de platine**.
-- **F10 — La lune décroissante** ne réduit plus des litres : un geste d'arrosoir sur deux ne prend pas de charge.
+- **F10 — La lune décroissante** (**fait** : `LUNE.GESTE_GRATUIT`) ne réduit plus des litres : un geste d'arrosoir sur deux ne prend pas de charge.
 
 **Les outils et la pêche**
 
@@ -720,6 +726,5 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 ; l'arrosoir, F7 et F8, et sa charge par parcelle : **faits** ; la pompe, la citerne, les litres,
-l'asperseur et la lune, F6, F9, F10 : à suivre) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
 et les grottes (F17).

@@ -285,9 +285,9 @@ function recipeCard(id) {
   const lines = status.lignes
     .map((l) => {
       const what = l.eau
-        ? `${formatQty(l.qte)} L d'eau`
+        ? 'de l\'eau 💧'
         : `${formatQty(l.qte)} ${l.options.map((it) => `${DATA.OBJETS[it].icone} ${DATA.OBJETS[it].nom.toLowerCase()}`).join(' ou ')}`;
-      const have = l.eau ? `${formatNumber(l.have)} L dans le réservoir` : `en stock : ${formatQty(l.have)}`;
+      const have = l.eau ? (l.ok ? 'le puits' : 'il faut un puits') : `en stock : ${formatQty(l.have)}`;
       return `<li class="${l.ok ? 'ok' : 'missing'}"><span aria-hidden="true">${l.ok ? '✅' : '❌'}</span> <span>${what}</span> <span class="muted">(${have})</span></li>`;
     })
     .join('');
@@ -354,10 +354,10 @@ function ficheRecette(id, rid) {
   const used = (st.tache ? 1 : 0) + (Array.isArray(st.file) ? st.file.length : 0);
   const place = Math.max(0, queueCapacity(state) - used);
   const ingr = status.lignes.map((l) => {
-    const what = l.eau ? `${formatQty(l.qte)} L 💧` : `${formatQty(l.qte)} ${l.options.map((it) => DATA.OBJETS[it].icone).join(' ou ')}`;
+    const what = l.eau ? '💧' : `${formatQty(l.qte)} ${l.options.map((it) => DATA.OBJETS[it].icone).join(' ou ')}`;
     const nom = l.eau ? 'eau' : l.options.map((it) => DATA.OBJETS[it].nom.toLowerCase()).join(' ou ');
-    const have = l.eau ? `${formatNumber(l.have)} L` : formatQty(l.have);
-    return `<span class="ingr${l.ok ? '' : ' manque'}" title="${nom}"><span>${what}</span><span class="muted">· tu en as ${have}</span></span>`;
+    const have = l.eau ? (l.ok ? '· le puits' : '· il faut un puits') : `· tu en as ${formatQty(l.have)}`;
+    return `<span class="ingr${l.ok ? '' : ' manque'}" title="${nom}"><span>${what}</span><span class="muted">${have}</span></span>`;
   }).join('');
   let reason = '';
   if (status.code === 'verrouillee') {

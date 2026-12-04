@@ -25,7 +25,6 @@
       "icone": "🥕",
       "lieux": ["potager"],
       "stades": 4,
-      "litres": 2,
       "rendement": 6,
       "graines": { "item": "graine_carotte", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 0, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -35,7 +34,6 @@
       "icone": "🥔",
       "lieux": ["potager"],
       "stades": 6,
-      "litres": 3,
       "rendement": 8,
       "graines": { "item": "patate", "mode": "plant" },
       "sprite": { "r": 1, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -45,7 +43,6 @@
       "icone": "🍅",
       "lieux": ["potager", "serre"],
       "stades": 5,
-      "litres": 3,
       "rendement": 10,
       "graines": { "item": "graine_tomate", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 2, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -55,7 +52,6 @@
       "icone": "🥒",
       "lieux": ["potager", "serre"],
       "stades": 5,
-      "litres": 4,
       "rendement": 6,
       "graines": { "item": "graine_courgette", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 3, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -65,7 +61,6 @@
       "icone": "🍆",
       "lieux": ["potager", "serre"],
       "stades": 6,
-      "litres": 4,
       "rendement": 6,
       "graines": { "item": "graine_aubergine", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 4, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -76,7 +71,6 @@
       "icone": "🫑",
       "lieux": ["potager", "serre"],
       "stades": 6,
-      "litres": 4,
       "rendement": 6,
       "graines": { "item": "graine_poivron", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 5, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -86,7 +80,6 @@
       "icone": "🧅",
       "lieux": ["potager"],
       "stades": 5,
-      "litres": 3,
       "rendement": 8,
       "graines": { "item": "graine_oignon", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 6, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -97,7 +90,6 @@
       "icone": "🧄",
       "lieux": ["potager"],
       "stades": 6,
-      "litres": 2,
       "rendement": 6,
       "graines": { "item": "ail", "mode": "plant" },
       "sprite": { "r": 7, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -107,7 +99,6 @@
       "icone": "🥬",
       "lieux": ["potager"],
       "stades": 3,
-      "litres": 3,
       "rendement": 8,
       "graines": { "item": "graine_epinard", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 8, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -117,7 +108,6 @@
       "icone": "🍓",
       "lieux": ["potager"],
       "stades": 4,
-      "litres": 3,
       "rendement": 10,
       "graines": { "item": "graine_fraise", "mode": "recolte", "min": 2, "max": 3 },
       "sprite": { "r": 9, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -137,7 +127,6 @@
       "pleinChamp": true,
       "requiert": "silo",
       "stades": 7,
-      "litres": 2,
       "rendement": 8,
       "graines": { "item": "ble", "mode": "plant" },
       "sprite": { "r": 10, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -148,7 +137,6 @@
       "lieux": ["potager"],
       "pleinChamp": true,
       "stades": 7,
-      "litres": 2,
       "rendement": 9,
       "produit": "graine_tournesol",
       "faux": { "fleur_tournesol": [1, 2] },
@@ -156,9 +144,7 @@
       "sprite": { "r": 11, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
     },
     "//riz": [
-      "Riz : comestible directement (contrairement au blé), mais demande plus",
-      "d'eau par arrosage (4 L contre 2 L pour le blé) — voir DATA.RESEAU.pompe et",
-      "le point de vigilance signalé en fin de réponse au sujet du débit d'eau."
+      "Riz : comestible directement (contrairement au blé)."
     ],
     "riz": {
       "nom": "Riz",
@@ -166,7 +152,6 @@
       "lieux": ["potager"],
       "pleinChamp": true,
       "stades": 8,
-      "litres": 4,
       "rendement": 10,
       "graines": { "item": "riz", "mode": "plant" },
       "sprite": { "r": 12, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -177,7 +162,6 @@
       "lieux": ["potager"],
       "pleinChamp": true,
       "stades": 6,
-      "litres": 2,
       "rendement": 6,
       "graines": { "item": "houblon", "mode": "plant" },
       "sprite": { "r": 13, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -193,7 +177,6 @@
       "icone": "🍫",
       "lieux": ["serre"],
       "stades": 8,
-      "litres": 3,
       "rendement": 5,
       "graines": { "item": "cacao", "mode": "plant" },
       "sprite": { "r": 14, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -203,7 +186,6 @@
       "icone": "🫘",
       "lieux": ["serre"],
       "stades": 10,
-      "litres": 2,
       "rendement": 3,
       "graines": { "item": "vanille", "mode": "plant" },
       "sprite": { "r": 15, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -213,7 +195,6 @@
       "icone": "☕",
       "lieux": ["serre"],
       "stades": 8,
-      "litres": 3,
       "rendement": 6,
       "graines": { "item": "cafe", "mode": "plant" },
       "sprite": { "r": 16, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -229,7 +210,6 @@
       "icone": "🍇",
       "lieux": ["potager"],
       "stades": 6,
-      "litres": 2,
       "rendement": 4,
       "produit": "raisin",
       "graines": { "item": "plant_vigne", "mode": "plant" },
@@ -449,7 +429,7 @@
     "nuit ou du jour :",
     "  croissante : une plante arrosée qui pousse a POUSSE_CHANCE % de chances de gagner",
     "  un stade de plus ; pleine : une récolte rend RECOLTE_PLEINE % (arrondi) ;",
-    "  decroissante : un arrosage coûte EAU_DECROISSANTE % de son eau ; nouvelle : une plante",
+    "  decroissante : avec GESTE_GRATUIT, un geste d'arrosoir sur deux ne prend pas de charge (F10) ; nouvelle : une plante",
     "  arrosée gagne POUSSE_NOUVELLE stade (0 : elle ne pousse pas, l'arrosage du jour est perdu)."
   ],
   "LUNE": {
@@ -464,6 +444,6 @@
     "POUSSE_CHANCE": 25,
     "POUSSE_NOUVELLE": 0,
     "RECOLTE_PLEINE": 150,
-    "EAU_DECROISSANTE": 75
+    "GESTE_GRATUIT": true
   }
 }

@@ -3,7 +3,7 @@ import { DATA, dishPrice, ingredientOptions } from './catalog.js';
 import { EPS } from './base.js';
 import {
   allDevices, batteryCapacity, canPay, farmOpen, isBroken, isOwned, maintainDevice, needsService, panelOutput,
-  pumpFlow, repairDevice, starterOf, sunlitMs, tankCapacity, toggleDevice, upgradeCost, upgradeDevice, upgradeTank,
+  repairDevice, starterOf, sunlitMs, toggleDevice, upgradeCost, upgradeDevice,
 } from './devices.js';
 import { awakeHours, awakeRequired } from './clock.js';
 import { marcheOuvert } from './devices.js';
@@ -18,7 +18,7 @@ import { levelBlock } from './levels.js';
 import { averageHappiness, dishHappiness } from './bonheur.js';
 import {
   allPlots, cropProduct, harvest, hasHoe, hoe, hoeStatus, isArable, isMature, plant, plotAtTile, seedItem, seedStock,
-  soilCount, water, waterCost,
+  soilCount, water,
 } from './crops.js';
 import {
   buyPasture, canFeedHen, cowCount, freeCowPlaces,
@@ -31,7 +31,6 @@ import { buyTech, hasTech, techPoints, techResources, techStatus } from './techt
 import {
   chapterCount, chapterProgress, chapterReached, cropUnlocked, isUnlocked, objectiveChapter, objectiveDef, plantableCropsFor,
 } from './campaign.js';
-import { isAutomated } from './automation.js';
 import { grassCut, hasTool, scytheGrass } from './outils.js';
 import { bottelerSansCarte } from './botteleuse.js';
 import { chainesSansCarte } from './chaines.js';
@@ -569,17 +568,9 @@ export function botSnack(state) {
   }
 }
 
-// Eau demandée par une journée : toutes les parcelles arrosées, plus la cuisine.
-function botWaterPerDay(state) {
-  const S = DATA.SIMULATION;
-  let litres = S.LITRES_CUISINE;
-  for (const p of allPlots(state)) litres += p.culture ? waterCost(state, p) : S.LITRES_PARCELLE;
-  return litres;
-}
-
-// Énergie demandée par une journée (mWh) : pompe, réfrigérateur, Moulin et Presse.
+// Énergie demandée par une journée (mWh) : réfrigérateur, Moulin et Presse.
 function botEnergyPerDay(state, eveilS) {
-  let mwh = botWaterPerDay(state) * 1000 * DATA.POMPE.WH_PAR_L;
+  let mwh = 0;
   if (state.frigo && state.frigo.construit) mwh += fridgeRate(state) * (eveilS + DATA.FRIGO.BLOC_NUIT_S);
   for (const id of Object.keys(DATA.STATIONS)) {
     const st = state.stations[id];
@@ -588,24 +579,14 @@ function botEnergyPerDay(state, eveilS) {
   return mwh;
 }
 
-// Pompe, réservoir, panneau et batterie : le joueur ne laisse pas la ferme manquer
-// d'eau ni d'énergie. Version 1.6 : un seul appareil de chaque, qu'il améliore ; le
+// Panneau et batterie : le joueur ne laisse pas la ferme manquer d'énergie. Version 1.6 : un seul appareil de chaque, qu'il améliore ; le
 // panneau ne produit qu'au soleil (de 7 h à 19 h), sur la part ensoleillée de son
 // temps d'éveil. Renvoie la prochaine amélioration nécessaire { cost, buy }, ou
 // { done: true }.
 function botInfraInfo(state, eveilS) {
   const S = DATA.SIMULATION;
-  // version 1.12 : rien à améliorer avant d'avoir acheté le panneau, la pompe et le réservoir
-  if (!farmOpen(state) || !isOwned(state.reservoir)) return { locked: true };
-  const litres = botWaterPerDay(state);
-  const pump = state.pompe;
-  const needsFlow = litres * 1000 * 100 > pumpFlow(pump) * eveilS * S.MARGE_EAU;
-  if (pump.niveau < DATA.NIVEAU_MAX && needsFlow) return { cost: upgradeCost(pump), buy: () => upgradeDevice(state, pump.id) };
-  const needsTank = isAutomated(state, 'potager') && litres * 1000 * 100 > tankCapacity(state) * S.MARGE_EAU;
-  if (state.reservoir.niveau < DATA.NIVEAU_MAX && needsTank) {
-    return { cost: upgradeCost({ type: 'reservoir', niveau: state.reservoir.niveau }), buy: () => upgradeTank(state) };
-  }
-
+  // version 1.12 : rien à améliorer avant d'avoir posé le panneau
+  if (!farmOpen(state)) return { locked: true };
   const panel = state.panneaux[0];
   const produced = Math.floor((panelOutput(panel) * sunlitMs(0, eveilS * 1000)) / 1000);
   const need = botEnergyPerDay(state, eveilS);
@@ -713,7 +694,7 @@ export function botFarm(state) {
   for (const p of thirsty) if (!water(state, p.id).ok && remplirArrosoir(state, puitsCases(state)[0]).ok) water(state, p.id);
 }
 
-// Avant la pompe : le puits (son bloc fabriqué à l'Atelier, posé : botBatir) et l'arrosoir (fabriqué à
+// L'eau : le puits (son bloc fabriqué à l'Atelier, posé : botBatir) et l'arrosoir (fabriqué à
 // l'Atelier), rempli au puits.
 function botEau(state) {
   if (!houseRepaired(state)) return;
@@ -856,7 +837,7 @@ export function botRecipeValue(state, id) {
   const r = DATA.RECETTES[id];
   if (r.horsLivre) return 0; // le blé se moud au Moulin : voir botMill()
   if (!recipeUnlocked(state, id)) return 0; // arbre v2 : recette encore verrouillée
-  if (r.eau && state.eauMl < r.eau * 1000) return 0;
+  if (r.eau && !puitsPose(state)) return 0; // l'eau : un puits posé (F6)
   const items = r.ingredients.map((ing) => botIngredient(state, ing));
   if (items.some((i) => i === null)) return 0;
   if (r.transformation) {
@@ -1122,10 +1103,6 @@ export function botStepInfo(state, step, eveilS) {
       }
       // version 1.10 : un niveau de frigo visé (capacité)
       return fridgeLevel(state) >= (step.niveau || 1) ? { done: true } : { cost: fridgeUpgradeCost(state), buy: () => upgradeFridge(state) };
-    case 'pompe':
-      if (chapterReached(state) < 4) return { locked: true }; // d'abord les achats essentiels
-      if (state.pompe.niveau < step.niveau && !hasTech(state, step.niveau === 2 ? 'cu_outils' : 'ea_econome')) return { locked: true }; // après le nœud précédent
-      return state.pompe.niveau >= step.niveau ? { done: true } : { cost: upgradeCost(state.pompe), buy: () => upgradeDevice(state, state.pompe.id) };
     case 'tech': {
       if (hasTech(state, step.id)) return { done: true };
       if (chapterReached(state) < 4) return { locked: true }; // d'abord les achats essentiels
@@ -1154,7 +1131,7 @@ export function botBuy(state, eveilS) {
   const S = DATA.SIMULATION;
   const chapitre = Math.min(chapterReached(state), chapterCount());
   // Version 1.6 : ce qui fait avancer le chapitre passe avant les appareils (une
-  // amélioration coûte désormais 100 à 2 200 pièces ; avant, la pompe pouvait tout
+  // amélioration coûte désormais 100 à 2 200 pièces ; avant, un appareil pouvait tout
   // absorber dès l'ouverture du Champ).
   const steps = [...(S.PRIORITE[chapitre] || []), { type: 'infra' }, ...S.PLAN];
   // (I0b : ce qui échoue sans être une question de pièces, trop fatigué pour fabriquer, pas de place, pas

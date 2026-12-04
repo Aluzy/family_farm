@@ -1,11 +1,11 @@
 import { energyMax } from './stamina.js';
 import { DATA } from './catalog.js';
 import { unlockTab } from './base.js';
-import { batteryCapacity, fail, findDevice, isBroken, tankCapacity } from './devices.js';
+import { batteryCapacity, fail, findDevice, isBroken } from './devices.js';
 import { noteCompta } from './compta.js';
 import { awakeMsAtHour } from './clock.js';
 import { addItem, countItem, spoil, takeItem } from './inventory.js';
-import { blocAt, blocsPoses, casesBaties, caseLibreFoyer, couchages, herbesSur, majPoulailler, poserBloc, serrePlaces } from './blocs.js';
+import { blocsPoses, casesBaties, caseLibreFoyer, couchages, herbesSur, majPoulailler, poserBloc, serrePlaces } from './blocs.js';
 import { poserEtage, poserSolEtage } from './etage.js';
 import { makePlot, allPlots, maxStage, seedItem, serreCap, zoneTile } from './crops.js';
 import { farmTerrain } from './terrain.js';
@@ -73,8 +73,6 @@ export function testSetBuildingLevel5(state, id) {
     state[id].niveau = niveau;
   } else if (id === 'panneau' || id === 'batterie') {
     (id === 'panneau' ? state.panneaux : state.batteries)[0].niveau = niveau;
-  } else if (id === 'pompe' || id === 'reservoir') {
-    state[id].niveau = niveau;
   } else {
     return fail('Bâtiment inconnu.');
   }
@@ -97,11 +95,6 @@ export function testUnlockAllTechs(state) {
 
 export function testFillBatteries(state) {
   for (const b of state.batteries) b.chargeMwh = batteryCapacity(b);
-  return { ok: true };
-}
-
-export function testFillTank(state) {
-  state.eauMl = tankCapacity(state);
   return { ok: true };
 }
 
@@ -448,26 +441,22 @@ function piece(state, z, w, h, hauteur = 1) {
 //   - 'serre' : une pièce close avec le bac à semis, ses cases labourées (testLabourerSerre) ;
 //   - 'moulin' : une tour (murs hauts de MOULIN.HAUTEUR) et sa meule au centre ;
 //   - 'silo' : SILO.LARGEUR colonnes de SILO.HAUTEUR blocs ;
-//   - 'puits', 'panneau', 'batterie', 'citerne', 'pompe', 'station_robot' : posé dehors (la pompe
-//     sur le puits) ;
+//   - 'puits', 'panneau', 'batterie', 'asperseur', 'station_robot' : posé dehors ;
 //   - une espèce du Verger ('pommier'…) : le jeune arbre planté dehors, loin des autres.
 // Pas avant le niveau qui débloque le bâtiment (levelBlock).
 export function testBatir(state, id) {
-  const verrou = { etable: 'paturage', frigo: 'frigo', panneau: 'energie', batterie: 'energie', citerne: 'energie', reservoir: 'energie', pompe: 'energie' }[id]
+  const verrou = { etable: 'paturage', frigo: 'frigo', panneau: 'energie', batterie: 'energie' }[id]
     || (DATA.VERGER.ARBRES[id] ? 'verger' : ['poulailler', 'silo', 'serre', 'moulin', 'four', 'cuisine'].includes(id) ? id : null);
   const bloque = verrou && levelBlock(state, verrou);
   if (bloque) return fail(bloque);
-  const dehors = { station_robot: 'station_robot', puits: 'puits', panneau: 'panneau', batterie: 'batterie', citerne: 'citerne', reservoir: 'citerne', pompe: 'puits' };
-  // (la pompe : sur le puits déjà posé, s'il y en a un)
-  const puits = Object.keys(blocsPoses(state)).map(Number).find((t) => blocAt(state, t) === 'puits');
-  if (id === 'pompe' && puits !== undefined) return poserDonne(state, 'pompe', puits);
+  const dehors = { station_robot: 'station_robot', puits: 'puits', panneau: 'panneau', batterie: 'batterie', asperseur: 'asperseur' };
   if (dehors[id] || DATA.VERGER.ARBRES[id]) {
     const arbre = !dehors[id], e = DATA.ATELIER.ARBRE_ECART;
     const z = coinLibre(state, 1, 1, arbre ? (t) => !arbreProche(state, t, e) && !foretProche(state, t, e) : null);
     if (!z) return fail('Plus de place libre sur la ferme.');
     const t = z.r * z.W + z.c;
     const r = poserDonne(state, arbre ? id : dehors[id], t);
-    return r.ok && id === 'pompe' ? poserDonne(state, 'pompe', t) : r;
+    return r;
   }
   const tailles = { foyer: [8, 6], poulailler: [15, 7], etable: [15, 7], serre: [8, 6], moulin: [5, 5], silo: [DATA.ATELIER.SILO.LARGEUR, 1] };
   const dansFoyer = { four: 'four', cuisine: 'cuisiniere', boite: 'boite_nourriture', frigo: 'refrigerateur' };

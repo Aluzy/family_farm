@@ -2,8 +2,8 @@
   "NIVEAU_MAX": 5,
   "//RESEAU": [
     "Grilles par niveau (index 0 = niveau 1). Version 1.6 (v2, lot 2) : un seul",
-    "panneau, une seule batterie, une pompe et un réservoir, qui montent de niveau.",
-    "Le réservoir ne suit plus le niveau de la pompe : il a ses propres niveaux.",
+    "panneau, une seule batterie, qui montent de niveau (la pompe et le réservoir d'eau : retirés,",
+    "docs/jeu.md § 16, F6).",
     "prixNiveaux : prix pour atteindre chaque niveau (index 0 = niveau 1, non utilisé :",
     "les appareils de départ sont offerts)."
   ],
@@ -15,9 +15,7 @@
       "charge plus s'affiche « Pleine » (Lot 11 : sortie du moteur vers DATA).",
       "pleine en %"
     ],
-    "batterie": { "wh": [6000, 15000, 30000, 60000, 100000], "pleine": 98, "prixNiveaux": [0, 180, 450, 1000, 2200] },
-    "pompe": { "litresParS": [1, 2, 4, 6, 10], "prixNiveaux": [0, 100, 250, 600, 1300] },
-    "reservoir": { "litres": [40, 80, 160, 300, 500], "prixNiveaux": [0, 120, 300, 700, 1500] }
+    "batterie": { "wh": [6000, 15000, 30000, 60000, 100000], "pleine": 98, "prixNiveaux": [0, 180, 450, 1000, 2200] }
   },
   "//SOLEIL": [
     "Le panneau ne produit qu'entre DEBUT h et FIN h (heure de l'horloge du jeu).",
@@ -25,8 +23,6 @@
     "entre ces deux heures."
   ],
   "SOLEIL": { "DEBUT": 7, "FIN": 19 },
-  "//POMPE": "10 Wh par litre, soit 10 mWh par mL",
-  "POMPE": { "WH_PAR_L": 10 },
   "//USURE": [
     "Usure : en points entiers (0 à 100), +1 point toutes les HEURES_PAR_POINT",
     "heures de marche. Rendement (%) = 100 − ⌊usure × 100 ÷ DIVISEUR_RENDEMENT⌋."

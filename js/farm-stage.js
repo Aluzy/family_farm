@@ -48,7 +48,7 @@
 
   const K = global.CarteKit;
   const F = global.FermeCarte;
-  const { T, MAP, TREE_FRAME, TREE_BODY, SPRINKLER, ROBOT, TALL_GRASS, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, TANK, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, MAX_SPEED, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_HOLD_MS, LONG_PRESS_MS, GROUND_CHECK_MS } = F.C;
+  const { T, MAP, TREE_FRAME, TREE_BODY, SPRINKLER, ROBOT, TALL_GRASS, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, MAX_SPEED, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_HOLD_MS, LONG_PRESS_MS, GROUND_CHECK_MS } = F.C;
   // Un appui sur une culture qui a soif, sans l'arrosoir en main (la roue des outils) : la bulle.
   const SANS_ARROSOIR = 'Prends l\'arrosoir dans la roue des outils pour arroser.';
   const { clamp, pixelRatio, reducedMotion, v } = F;
@@ -78,9 +78,6 @@
         this.ctx = ctx;                  // ce que la page a donné au montage (voir mount)
         this.plots = new Map();          // id de parcelle -> { soil, crop, key, tween }
         this.well = null;                // le puits (image)
-        this.pump = null;                // la pompe, une fois achetée (image), et sa vibration :
-        this.pumpShake = null;           //   minuterie qui la décale d'un pixel quand elle tourne
-        this.tank = null;                // la citerne, une fois achetée (image)
         this.trees = new Map();          // case du Verger -> { sprite, key, a } (arbre ou emplacement libre)
         this.labels = new Map();         // id de lieu -> étiquette DOM et son point d'ancrage
         this.hoverId = null;             // lieu survolé (souris) ou touché (doigt) : son nom s'affiche
@@ -119,7 +116,6 @@
         A.feuille(this, F.C.RAMASSABLES.key, F.C.RAMASSABLES.file, F.C.RAMASSABLES.frame, v);
         L.spritesheet(F.C.BLOCS_CARTE.key, v(F.C.BLOCS_CARTE.file), F.C.BLOCS_CARTE.frame);
         L.spritesheet(F.C.BLOCS_CARTE.hd.key, v(F.C.BLOCS_CARTE.hd.file), F.C.BLOCS_CARTE.hd.frame);   // (les machines, le panneau, la batterie en définition double)
-        L.image(F.C.WELL.pompeHd.key, v(F.C.WELL.pompeHd.file));
         A.feuille(this, F.C.BLOCS_CARTE.pasJaponais.key, F.C.BLOCS_CARTE.pasJaponais.file, F.C.BLOCS_CARTE.pasJaponais.frame, v);
         L.spritesheet(F.C.BLOCS_CARTE.hauts.key, v(F.C.BLOCS_CARTE.hauts.file), F.C.BLOCS_CARTE.hauts.frame);
         L.spritesheet(F.C.BLOCS_CARTE.papiers.key, v(F.C.BLOCS_CARTE.papiers.file), F.C.BLOCS_CARTE.papiers.frame);
@@ -153,8 +149,6 @@
         A.feuille(this, WELL.key, WELL.file, WELL.frame, v);
         L.image(WELL.hd.key, v(WELL.hd.file));   // (essai : le puits en définition double, modele.js syncWell)
         L.image('silo_hd', v('silo_hd.png'));     // (essai : le silo formé en définition double, silo.js)
-        A.feuille(this, TANK.key, TANK.file, TANK.frame, v);
-        L.spritesheet(TANK.hd.key, v(TANK.hd.file), TANK.hd.frame);   // (la citerne en définition double)
         L.tilemapTiledJSON(MAP.key, v(MAP.json));
         A.feuille(this, SPRINKLER.key, SPRINKLER.file, SPRINKLER.frame, v);
         A.feuille(this, ROBOT.key, ROBOT.file, ROBOT.frame, v);
@@ -257,7 +251,7 @@
         I.on('pointerupoutside', (p) => this.onUp(p, false));
         // Dehors, le doigt posé puis glissé : le personnage marche dans sa direction tant qu'il
         // reste posé (CarteKit.manette) ; pas quand la houe laboure ni qu'on arrose en glissant, ni
-        // la bulle de la citerne, ni pendant la pêche, ni au lit.
+        // après un appui maintenu, ni pendant la pêche, ni au lit.
         this.manette = K.manette(this, () => this.suitPerso() && !!this.drag && !this.drag.labour && !this.drag.arrose && !this.drag.engrais && !this.drag.seme && !this.drag.trace && !this.drag.deplace && !this.drag.held && !this.drag.meuble
           && !this.fishing && !(this.ctx.lastModel && this.ctx.lastModel.coucher));
         I.on('gameout', () => { if (!this.drag) this.setHover(null); });
@@ -454,16 +448,6 @@
             }, LONG_PRESS_MS);
           }
         }
-        // Appui maintenu sur la citerne : une bulle dit combien de litres elle contient.
-        if (!this.drag.labour && this.onTank(wp.x, wp.y)) {
-          const d = this.drag;
-          d.holdTimer = setTimeout(() => {
-            if (this.drag !== d || d.moved) return;
-            d.held = true;
-            this.setHover(null);
-            this.showTankTip(true);
-          }, LONG_PRESS_MS);
-        }
         // I3c (l'île à bâtir) : appui maintenu sur un poste de travail (un arbre, un rocher, l'étang, le poulailler, la
         // cuisinière…) : « confier à… » (js/ui/villageois.js) ; rien là où aucune tâche ne se fait (l'appui reste un appui).
         const mv = this.ctx.lastModel && this.ctx.lastModel.villageois;
@@ -539,7 +523,7 @@
           if (d.moved) this.traceTo(d, this.cameras.main.getWorldPoint(pointer.x, pointer.y));
           return;
         }
-        if (d.held) return;              // bulle de la citerne : la carte ne bouge pas
+        if (d.held) return;              // après un appui maintenu : la carte ne bouge pas
         // Dehors, la vue suit le personnage (comme sur les autres cartes) : un glissement ne la
         // déplace pas, il annule seulement l'appui.
         if (this.suitPerso()) {
@@ -570,11 +554,7 @@
         this.game.canvas.style.cursor = '';
         clearTimeout(d.holdTimer);
         if (d.fort && this.chargeEnd(d)) return;     // le coup fort (ou une charge lâchée trop tôt)
-        if (d.held) {
-          // La bulle reste un instant après le relâchement ; l'appui n'ouvre rien.
-          this.tankTipUntil = performance.now() + LABEL_HOLD_MS;
-          return;
-        }
+        if (d.held) return;                         // (un appui maintenu n'ouvre rien)
         // Au doigt, rien ne « survole » : le nom reste un instant, puis s'efface.
         if (pointer.wasTouch && this.hoverId) this.hoverUntil = performance.now() + LABEL_HOLD_MS;
         if (d.panSeul && !d.moved) return;          // (le bouton droit, sans glisser : rien)
@@ -656,8 +636,6 @@
           { nom: 'eau', cadence: img, pas: (I) => this.stepEau(I.time, I.s) },                   // (l'eau vivante, js/carte/ferme/eau.js)
           { nom: 'bulles', cadence: img, pas: () => {
             if (this.hoverUntil && !this.drag && performance.now() >= this.hoverUntil) this.setHover(null);
-            if (this.tankTipUntil && performance.now() >= this.tankTipUntil) this.showTankTip(false);
-            this.syncTankTip();
             this.syncCaseTip();                     // (fiche 21 : la bulle d'une case de culture)
           } },
           // Filet de sécurité : le fond est vérifié toutes les quelques secondes.
@@ -1128,8 +1106,6 @@
           if (wx < x - padX || wx > x + w + padX || wy < y - h - padY || wy > y + padY) return;
           if (!best || depth > best.depth) best = { depth, window: win };
         };
-        // La pompe du puits et la citerne : la fenêtre Eau.
-        if (this.pump && this.well) test(this.well.x, this.well.y, this.well.displayWidth, this.well.displayHeight, this.well.depth + 1, 'eau');
         // le robot et sa station de charge : sa fenêtre (batterie, autonomie)
         if (this.bot) {
           const b = this.bot.img;
@@ -1137,7 +1113,6 @@
           const st = this.bot.station;
           if (st && st.visible) test(st.x - st.width / 2, st.y, st.width, st.height, st.depth + 1, 'robot');
         }
-        if (this.tank) test(this.tank.x, this.tank.y, this.tank.displayWidth, this.tank.displayHeight, this.tank.depth + 1, 'eau');
         // Version 1.13 : un arbre en fruits se cueille, un emplacement libre propose de
         // planter ; un autre arbre ouvre la fenêtre du Verger.
         for (const e of this.trees.values()) {

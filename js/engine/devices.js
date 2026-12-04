@@ -7,13 +7,13 @@ import { levelBlock, unlockLevel } from './levels.js';
 /* ---------- appareils : fabrication et sélecteurs ---------- */
 
 export function newDayStats() {
-  // produite, perdue : mWh ; eau : mL pompés ; ble : blé mangé par les poules
-  // pendant la journée (Lot 4). Version 1.8 : plus de soins.
-  return { produite: 0, perdue: 0, eau: 0, ble: 0 };
+  // produite, perdue : mWh ; ble : blé mangé par les poules pendant la journée (Lot 4).
+  // Version 1.8 : plus de soins. (F6 : plus d'eau pompée.)
+  return { produite: 0, perdue: 0, ble: 0 };
 }
 
-// Unités entières du moteur : le temps en ms, l'énergie en mWh, l'eau en mL.
-// Une quantité par seconde (mWh/s, mL/s) × une durée en ms → ⌊taux × ms ÷ 1 000⌋.
+// Unités entières du moteur : le temps en ms, l'énergie en mWh.
+// Une quantité par seconde (mWh/s) × une durée en ms → ⌊taux × ms ÷ 1 000⌋.
 export function perTick(rate, dtMs) {
   return Math.floor((rate * dtMs) / 1000);
 }
@@ -38,9 +38,6 @@ export function makeDevice(type, id, prix) {
     d.sortie = 0; // mWh/s soutirés au dernier tick
   } else if (type === 'panneau') {
     d.prod = 0; // mWh/s produits au dernier tick
-  } else if (type === 'pompe') {
-    d.debit = 0; // mL/s réellement pompés au dernier tick
-    d.conso = 0; // mWh/s consommés au dernier tick
   } else if (drawsPower(type)) {
     d.conso = 0; // mWh/s consommés au dernier tick (0 en pause ou au repos)
   }
@@ -55,21 +52,16 @@ function stationDevices(state) {
     .map((id) => state.stations[id].appareil);
 }
 
-// Appareils et réserves de départ : le panneau, la batterie, la pompe et le
-// réservoir. Version 1.6 : un seul panneau et une seule batterie, qui montent de
-// niveau ; `panneaux` et `batteries` restent des listes (d'un seul appareil) pour
-// que le flux d'énergie garde sa forme. Le réservoir n'est pas un appareil (ni
-// usure, ni interrupteur) : `reservoir.niveau` fixe sa capacité, `eauMl` est son
-// contenu en mL.
+// Appareils de départ : le panneau et la batterie. Version 1.6 : un seul panneau et une seule
+// batterie, qui montent de niveau ; `panneaux` et `batteries` restent des listes (d'un seul
+// appareil) pour que le flux d'énergie garde sa forme. (F6, docs/jeu.md § 16 : la pompe et le
+// réservoir d'eau sont retirés ; le puits est la source d'eau.)
 export function startFarm() {
   const prix = DATA.DEPART.PRIX_APPAREIL;
   return {
     panneaux: [makeDevice('panneau', 'panneau-1', prix)],
     batteries: [makeDevice('batterie', 'batterie-1', prix)],
-    pompe: makeDevice('pompe', 'pompe', prix),
-    reservoir: { niveau: 1 },
-    eauMl: 0,
-    flux: { perdue: 0, eau: 0 }, // mWh/s perdus, mL/s reçus par le réservoir au dernier tick
+    flux: { perdue: 0 }, // mWh/s perdus au dernier tick
     jour: newDayStats(),
     report: null,
   };
@@ -77,14 +69,12 @@ export function startFarm() {
 
 /* ---------- version 1.12 (v2, lot 8) : appareils de départ à acheter ---------- */
 
-// Le panneau, la batterie, la pompe et le réservoir d'une nouvelle partie portent
+// Le panneau et la batterie d'une nouvelle partie portent
 // `achete: false` jusqu'à leur achat (voir depart.js) ; une ancienne partie ou une
 // partie de test n'a pas ce champ : tout y est acheté.
 export function starterOf(state, type) {
   if (type === 'panneau') return state.panneaux[0];
   if (type === 'batterie') return state.batteries[0];
-  if (type === 'pompe') return state.pompe;
-  if (type === 'reservoir') return state.reservoir;
   return null;
 }
 
@@ -92,9 +82,9 @@ export function isOwned(obj) {
   return !!obj && obj.achete !== false;
 }
 
-// Le panneau ET la pompe posés.
+// Le panneau posé (F6 : sans la pompe).
 export function farmOpen(state) {
-  return isOwned(starterOf(state, 'panneau')) && isOwned(starterOf(state, 'pompe'));
+  return isOwned(starterOf(state, 'panneau'));
 }
 
 // La calèche (le Marché de la ferme, devenu voyageur : caleche.js, fiche 7c) commerce-t-elle avec
@@ -117,7 +107,7 @@ function fridgeDevices(state) {
 }
 
 export function allDevices(state) {
-  return [...state.panneaux, ...state.batteries, state.pompe, ...stationDevices(state), ...fridgeDevices(state)];
+  return [...state.panneaux, ...state.batteries, ...stationDevices(state), ...fridgeDevices(state)];
 }
 
 export function findDevice(state, id) {
@@ -164,17 +154,6 @@ export function storageCapacity(state) {
   return state.batteries.reduce((t, b) => t + batteryCapacity(b), 0);
 }
 
-// Débit de la pompe (mL/s) selon son niveau et son rendement.
-export function pumpFlow(d) {
-  return Math.floor((DATA.RESEAU.pompe.litresParS[d.niveau - 1] * 1000 * efficiency(d)) / 100);
-}
-
-// Capacité du réservoir (mL), selon son propre niveau.
-export function tankCapacity(state) {
-  if (!isOwned(state.reservoir)) return 0; // version 1.12 : pas encore acheté
-  return DATA.RESEAU.reservoir.litres[state.reservoir.niveau - 1] * 1000;
-}
-
 // Part (ms) d'une période de l'horloge, de `fromMs` à `fromMs + dtMs` (temps
 // d'éveil), où le soleil brille : entre SOLEIL.DEBUT h et SOLEIL.FIN h, chaque jour
 // de l'horloge (elle repasse à 0 h si personne ne dort).
@@ -199,8 +178,7 @@ export function repairCost(d) {
   return percentCeil(d.prix, DATA.USURE.TAUX_REPARATION);
 }
 
-// Coût du niveau suivant d'un appareil (ou du réservoir : { type: 'reservoir',
-// niveau }). Le Moulin, la Presse et le frigo n'ont pas de niveaux (null).
+// Coût du niveau suivant d'un appareil. Le Moulin, la Presse et le frigo n'ont pas de niveaux (null).
 export function upgradeCost(d) {
   if (!DATA.RESEAU[d.type]) return null;
   return nextLevelCost(DATA.RESEAU[d.type].prixNiveaux, d.niveau);
@@ -279,7 +257,7 @@ export function upgradeWith(state, cost, libelle, monter, maxi = 'Niveau maximum
 }
 
 // Nom d'un appareil, pour les libellés des Comptes (un atelier : son nom, DATA.STATIONS).
-const DEVICE_LABELS = { panneau: 'Panneau solaire', batterie: 'Batterie', pompe: 'Pompe', reservoir: 'Réservoir', frigo: 'Réfrigérateur' };
+const DEVICE_LABELS = { panneau: 'Panneau solaire', batterie: 'Batterie', frigo: 'Réfrigérateur' };
 export function deviceLabel(type) {
   return DEVICE_LABELS[type] || (DATA.STATIONS[type] && DATA.STATIONS[type].nom) || type;
 }
@@ -300,13 +278,6 @@ export function upgradeDevice(state, id) {
   if (!isOwned(d)) return fail(NOT_OWNED);
   if (!DATA.RESEAU[d.type]) return fail('Cet appareil n\'a pas de niveaux.');
   return upgradeWith(state, upgradeCost(d), `Amélioration : ${deviceLabel(d.type)}`, () => { d.niveau += 1; });
-}
-
-// Le réservoir monte de niveau (version 1.6 : il ne suit plus la pompe).
-export function upgradeTank(state) {
-  if (!isOwned(state.reservoir)) return fail('Le réservoir n\'est pas encore acheté.');
-  const cost = upgradeCost({ type: 'reservoir', niveau: state.reservoir.niveau });
-  return upgradeWith(state, cost, 'Amélioration : Réservoir', () => { state.reservoir.niveau += 1; });
 }
 
 export function maintainDevice(state, id) {

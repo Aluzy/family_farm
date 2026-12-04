@@ -1,16 +1,17 @@
 import { DATA } from '../engine/catalog.js';
 import { executer } from './commandes.js';
 import {
-  batteryCapacity, efficiency, isBroken, isOwned, maintainCost, needsService, panelOutput, pumpFlow, repairCost, starterOf, tankCapacity, upgradeCost,
+  batteryCapacity, efficiency, isBroken, isOwned, maintainCost, needsService, panelOutput, repairCost, starterOf, upgradeCost,
 } from '../engine/devices.js';
 import { penalite } from '../engine/inventory.js';
 import { hourOfDay, nightActive } from '../engine/clock.js';
-import { deviceStatus, energyStats } from '../engine/energy.js';
+import { energyStats } from '../engine/energy.js';
 import { energyChip } from './energie.js';
 import { hoePanelHtml } from './houe.js';
 import { renderStarterCards } from './depart.js';
 import { isUnlocked } from '../engine/campaign.js';
-import { formatLitres, formatLitresRate, formatNumber, formatWh, formatWhRate } from '../engine/format.js';
+import { formatNumber, formatWh, formatWhRate } from '../engine/format.js';
+import { aArrosoir, chargesArrosoir, chargesPlein, puitsPose } from '../engine/arrosoir.js';
 import { FERME_LINKS, setEcranFerme, state, tabAvailable, TABS } from './store.js';
 import { telView } from './consent.js';
 import { applyResult } from './game-actions.js';
@@ -34,8 +35,8 @@ import { canPay, costLabel } from './common.js';
 
 /* ---------- Ferme : cartes et écrans de détail ---------- */
 
-const DEVICE_ICONS = { panneau: '☀️', batterie: '🔋', pompe: '⛲', moulin: '⚙️', presse: '🌻', frigo: '🧊' };
-const DEVICE_NAMES = { panneau: 'Panneau solaire', batterie: 'Batterie', pompe: 'Pompe', moulin: 'Moulin', presse: 'Presse', frigo: 'Réfrigérateur' };
+const DEVICE_ICONS = { panneau: '☀️', batterie: '🔋', moulin: '⚙️', presse: '🌻', frigo: '🧊' };
+const DEVICE_NAMES = { panneau: 'Panneau solaire', batterie: 'Batterie', moulin: 'Moulin', presse: 'Presse', frigo: 'Réfrigérateur' };
 
 // Version 1.6 : un seul appareil de chaque type, son nom suffit.
 export function deviceName(d) {
@@ -57,11 +58,7 @@ function powerGauge(prod, max) {
 }
 
 function powerVerdict(e) {
-  const p = state.pompe;
-  const pompe = isOwned(starterOf(state, 'pompe')) && p.allume && !isBroken(p);
   if (e.production <= 0) return e.charge > 0 ? 'La batterie prend le relais.' : 'Les appareils attendent le soleil.';
-  if (pompe && p.debit > 0 && p.debit + 1 < pumpFlow(p)) return '⚠️ Pas assez pour la pompe à plein débit.';
-  if (pompe && p.debit > 0) return '✅ Assez pour la pompe.';
   return e.net > 0 ? '✅ Le surplus charge la batterie.' : '✅ Assez pour les appareils en marche.';
 }
 
@@ -114,14 +111,14 @@ export function renderFerme() {
 }
 
 // Cartes « Énergie et eau », réparties : sur la carte, ⚡ Énergie (panneau, batterie) et
-// 💧 Eau (pompe du puits, citerne) ont leur fenêtre ; les Installations gardent le foyer, les
+// 💧 Eau (le puits) ont leur fenêtre ; les Installations gardent le foyer, les
 // appareils à poser et le frigo. Sans la carte, tout reste ensemble dans la liste de la Ferme.
 export function renderEnergieEau() {
   const p = energieEauParts();
   return `
     <h3 class="section-title">⚡ Énergie et eau</h3>
     <div class="cards">
-      ${p.starters}${p.panneau}${p.batterie}${p.pompe}${p.reservoir}${p.frigo}${p.robot}
+      ${p.starters}${p.panneau}${p.batterie}${p.puits}${p.frigo}${p.robot}
     </div>
   `;
 }
@@ -133,7 +130,7 @@ export function renderEnergieFenetre() {
 
 export function renderEauFenetre() {
   const p = energieEauParts();
-  return `<div class="cards">${p.pompe}${p.reservoir}</div>`;
+  return `<div class="cards">${p.puits}</div>`;
 }
 
 // Fenêtre Installations, avec la carte : le foyer à bâtir, les appareils à poser, le frigo
@@ -145,12 +142,10 @@ export function renderInstallationsMaison() {
 }
 
 function energieEauParts() {
-  const e = energyStats(state), p = state.pompe, ps = deviceStatus(state, p), cap = tankCapacity(state);
-  const tankUp = upgradeCost({ type: 'reservoir', niveau: state.reservoir.niveau });
+  const e = energyStats(state);
   let netText = 'Ni charge ni décharge';
   if (e.net > 0) netText = 'En charge';
   else if (e.net < 0) netText = 'En décharge';
-  const tankText = state.eauMl >= cap ? 'Réservoir plein' : `Vitesse de remplissage : ${formatLitresRate(state.flux.eau)}`;
   // version 1.12 : le foyer à bâtir et les appareils à poser passent en premier ;
   // un appareil pas encore acheté n'a pas de carte
   const owned = (t) => isOwned(starterOf(state, t));
@@ -169,29 +164,20 @@ function energieEauParts() {
         <span class="muted">${netText}</span>
         ${alertLine(e.batteriesAEntretenir, e.batteriesEnPanne)}
       </button>` : '';
-  const pompeCard = owned('pompe') ? `
-      <div class="card ancre${tutoTarget('eau')}" id="dev-pompe">
-        <span class="card-title"><span>${artIcon('pompe')}Pompe · niveau ${p.niveau}</span><span class="chips"><span class="chip${ps.code === 'panne' ? ' panne' : ''}">${ps.label}</span>${helpBtn('pompe')}</span></span>
-        <span class="muted">Débit réel : <span class="num">${formatLitresRate(p.debit)}</span> (max ${formatLitresRate(pumpFlow(p))})</span>
-        ${wearHtml(p)}
-        ${deviceControls(p)}
-      </div>` : '';
-  const reservoirCard = owned('reservoir') ? `
+  // le puits (F6, docs/jeu.md § 16) : il remplit l'arrosoir ; l'eau des recettes, des villageois et du compagnon
+  const plein = chargesPlein(state), charges = chargesArrosoir(state);
+  const puitsCard = puitsPose(state) ? `
       <div class="card${tutoTarget('eau')}">
-        <span class="card-title"><span>${artIcon('reservoir')}Réservoir · niveau ${state.reservoir.niveau}</span>${helpBtn('reservoir')}</span>
-        <span class="big">${formatNumber(Math.floor(state.eauMl / 1000))} / ${formatLitres(cap)}</span>
-        <span class="muted">${tankText}</span>
-        ${tankUp === null
-          ? '<button type="button" class="btn" disabled>Niveau max</button>'
-          : `<button type="button" class="btn" data-action="upgrade-tank"${canPay(tankUp) ? '' : ' disabled'}>Agrandir : ${formatLitres(DATA.RESEAU.reservoir.litres[state.reservoir.niveau] * 1000)} (${costLabel(tankUp)})</button>`}
+        <span class="card-title"><span>💧 Le puits</span></span>
+        <span>${aArrosoir(state) ? `Arrosoir : <span class="num">${formatNumber(charges)} / ${formatNumber(plein)}</span> ${charges >= plein ? '(plein)' : ''}` : 'Fabrique un arrosoir à l\'Atelier pour arroser.'}</span>
+        <span class="muted">Le puits donne l'eau des recettes ; le compagnon et les villageois y puisent pour arroser.</span>
       </div>` : '';
   return {
     robot: renderRobotCard(),
     starters: renderStarterCards(),
     panneau: panneauCard,
     batterie: batterieCard,
-    pompe: pompeCard,
-    reservoir: reservoirCard,
+    puits: puitsCard,
     frigo: isUnlocked(state, 'frigo') ? renderFridgeCard() : '',
   };
 }
@@ -390,9 +376,6 @@ registerActions({
   },
   'upgrade': (target) => {
     applyResult(executer('appareil.ameliorer', { appareil: String(target.dataset.id || '') }));
-  },
-  'upgrade-tank': () => {
-    applyResult(executer('reservoir.agrandir', {}));
   },
   'robot-autonomie': () => {
     applyResult(executer('robot.batterie', {}));

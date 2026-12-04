@@ -13,7 +13,7 @@
    ========================================================================== */
 
 import { actionsDues, addItem, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, avecPuits, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const TA = DATA.TACHES;
@@ -57,7 +57,7 @@ test('TACHES : chaque tâche a ses ACTIONS, un nom, son lieu, son geste ; les ou
 test('les champs : récolter ce qui est mûr, arroser ce qui a soif, ressemer ; pas deux fois ce que le robot a pris', () => {
   const { s, V: [v] } = ile();
   attribuer(s, v.id, 'champs');
-  s.eauMl = 400000;
+  avecPuits(s);
   addItem(s, 'graine_carotte', 10);
   const P = s.potager.parcelles;
   for (const p of P.slice(0, 3)) { p.culture = 'carotte'; p.stade = maxStage(p); }

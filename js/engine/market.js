@@ -108,7 +108,7 @@ export function sellableCount(state, item) {
 // chaque unité vendue retire un pas au coefficient, sans passer sous le plancher.
 // Les articles rangés au frigo se vendent aussi : on vend d'abord ce qui est
 // dans l'inventaire (il périt), puis ce qui est au frais.
-// Version 1.12 : le Marché de la ferme ouvre quand le panneau et la pompe sont achetés (sur une
+// Version 1.12 : le Marché de la ferme ouvre quand le panneau est posé (sur une
 // terre sauvage : à un niveau, devices.js marcheOuvert). `libelle` : le début de l'écriture des Comptes
 // (« Vente », « Port » : fiche I1b).
 export function sellItem(state, item, qty, libelle = 'Vente') {
