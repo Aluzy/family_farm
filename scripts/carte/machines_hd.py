@@ -13,9 +13,6 @@ puits, puits_hd.png) : sur un écran de téléphone, il garde son détail.
     sienne ici, imprimée à la fin.
   - assets/meublehd_<dessin>.png : le four (éteint, puis les 8 images de son feu) et la boîte aux lettres, dessinés
     comme des meubles (BLOCS_CARTE.hd.meubles ; chargés à part, hors des atlas des meubles).
-  - assets/pompe_hd.png : la pompe, posée contre le puits (WELL.pompeHd).
-  - assets/citerne_hd.png : 84 × 174 par image, les 25 images de citerne.png (5 niveaux de capacité, plus haute à
-    chaque niveau ; son tube de niveau, du vide au plein), dans le même ordre (TANK.hd).
 
     python3 scripts/carte/machines_hd.py
 """
@@ -263,32 +260,10 @@ def meubles_hd():
     contour(reduit(dessin('boite_aux_lettres'), 46, 82)).save(os.path.join(ASSETS, 'meublehd_boite_aux_lettres.png'))
 
 
-def citerne_hd():
-    """Les 25 images de citerne.png, trois fois plus fines : le niveau de capacité (5 images chacun, 30 px de haut
-    puis 6 de plus par niveau, comme citerne.png) étire le milieu de la cuve ; le tube de niveau sur sa gauche."""
-    FW, FH, n = 84, 174, 25
-    base = contour(reduit(dessin('citerne'), 72, 90))
-    w, h = base.size
-    haut, mil, bas = base.crop((0, 0, w, int(h * 0.35))), base.crop((0, int(h * 0.35), w, int(h * 0.75))), base.crop((0, int(h * 0.75), w, h))
-    planche = Image.new('RGBA', (FW * n, FH))
-    for f in range(n):
-        cap, part = f // 5, (f % 5) / 4
-        H = (30 + cap * 6) * 3
-        im = Image.new('RGBA', (w, H))
-        im.alpha_composite(haut, (0, 0))
-        im.alpha_composite(mil.resize((w, max(1, H - haut.height - bas.height)), Image.NEAREST), (0, haut.height))
-        im.alpha_composite(bas, (0, H - bas.height))
-        jauge(im, 8, int(H * 0.25), H - 16, part)
-        planche.alpha_composite(im, (f * FW + (FW - w) // 2, FH - H))
-    planche.save(os.path.join(ASSETS, 'citerne_hd.png'))
-
-
 def main():
     correspond = blocs_hd()
-    contour(reduit(dessin('pompe'), 51, 63)).save(os.path.join(ASSETS, 'pompe_hd.png'))
-    citerne_hd()
     meubles_hd()
-    print('blocs_hd.png, pompe_hd.png, citerne_hd.png, meublehd_four(_feu_0…7).png, meublehd_boite_aux_lettres.png')
+    print('blocs_hd.png, meublehd_four(_feu_0…7).png, meublehd_boite_aux_lettres.png')
     print('BLOCS_CARTE.hd.images :', '{ ' + ', '.join(f'{k}: {v}' for k, v in sorted(correspond.items())) + ' }')
 
 

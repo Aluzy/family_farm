@@ -180,7 +180,6 @@ export const GAME_ACTIONS = {
   'pick-toggle': 'Ranger la pioche',
   'rod-toggle': 'Ranger la canne à pêche',
   'scythe-toggle': 'Ranger la faux',
-  'upgrade-tank': 'Améliorer ou agrandir',
   'robot-autonomie': 'Améliorer ou agrandir',
   'upgrade-fridge': 'Améliorer ou agrandir',
   'maintain': 'Entretenir un appareil',

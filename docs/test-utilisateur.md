@@ -16,7 +16,7 @@ Durée : 20 minutes environ. Matériel : son propre téléphone, une nouvelle pa
 | # | Consigne (à lire) | Réussi quand… |
 |---|---|---|
 | 1 | « Installe ta famille et pars pour la ferme. » | la carte de la ferme est affichée |
-| 2 | « Remets la ferme en marche : maison, électricité, eau. » | maison, panneau, pompe et réservoir achetés |
+| 2 | « Remets la ferme en marche : maison, électricité, eau. » | maison et panneau achetés, puits posé |
 | 3 | « Prépare un coin de terre et plante des carottes. » | au moins 1 parcelle de carottes plantée |
 | 4 | « Arrose tes plantations. » | les parcelles plantées sont arrosées |
 | 5 | « Fais ta première récolte. » (dormir jusqu'à ce que ce soit mûr) | une récolte faite |

@@ -27,7 +27,7 @@ ne fait rien : les scènes et l'interface l'appellent toujours par
 |---|---|---|
 | musique | 🎵 Musique | les thèmes |
 | nature | 🌳 Ambiance | oiseaux, grillons, vent, forêt, montagne, grenouilles, cris d'oiseaux et hulotte |
-| monde | 🌳 Ambiance | bêtes de la ferme et du grand monde, moulin, four, pompe, asperseurs, robot, ruches, hameaux, botteleuse |
+| monde | 🌳 Ambiance | bêtes de la ferme et du grand monde, moulin, four, asperseurs, robot, ruches, hameaux, botteleuse |
 | effets | 🪓 Gestes | outils, pas, ramassage, pêche, construction, échelle |
 | interface | 🔔 Fenêtres et messages | fenêtres, onglets, notifications, pièces, niveau, chapitre, technologie |
 
@@ -56,8 +56,8 @@ n'entrent pas dans la sauvegarde.
 - **sous un toit** (une pièce close, une maison de hameau) : le dehors s'étouffe ; **endormi** :
   la nature baisse, la musique se tait ;
 - **ce qui tourne sur la ferme**, placé dans l'espace (volume selon la distance, gauche-droite) :
-  la voilure du Moulin (`moulinTour.enMarche`), la meule (`meuleOn`), le four (`fireOn`), la
-  pompe, les asperseurs en marche, le robot au travail, les ruches (de 7 h à 19 h 30), les
+  la voilure du Moulin (`moulinTour.enMarche`), la meule (`meuleOn`), le four (`fireOn`), les
+  asperseurs en marche, le robot au travail, les ruches (de 7 h à 19 h 30), les
   hameaux (leurs bruits de travail, le jour) ;
 - **les cris des bêtes de la ferme** (voir plus bas), le chat et le chien de la famille,
   la faune du grand monde près de la vue ;

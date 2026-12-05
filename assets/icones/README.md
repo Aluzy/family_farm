@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 786 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 784 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -54,7 +54,6 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/no_entry.png" width="48" height="48" alt=""> | ⛔ | [`no_entry.png`](no_entry.png) |
 | <img src="apercu/ui_montagne.png" width="48" height="48" alt=""> | ⛰ | [`ui_montagne.png`](ui_montagne.png) |
 | <img src="apercu/fountain.png" width="48" height="48" alt=""> | ⛲ | [`fountain.png`](fountain.png) |
-| <img src="apercu/hd_pompe.png" width="48" height="48" alt=""> | ⛲‍🔧 | [`hd_pompe.png`](hd_pompe.png) |
 | <img src="apercu/objet_fontaine_angelot.png" width="48" height="48" alt=""> | ⛲‍🟥 | [`objet_fontaine_angelot.png`](objet_fontaine_angelot.png) |
 | <img src="apercu/objet_fontaine_village.png" width="48" height="48" alt=""> | ⛲‍🟦 | [`objet_fontaine_village.png`](objet_fontaine_village.png) |
 | <img src="apercu/objet_fontaine_grenouille.png" width="48" height="48" alt=""> | ⛲‍🟧 | [`objet_fontaine_grenouille.png`](objet_fontaine_grenouille.png) |
@@ -448,7 +447,6 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/ui_sommeil.png" width="48" height="48" alt=""> | 💤 | [`ui_sommeil.png`](ui_sommeil.png) |
 | <img src="apercu/ui_gouttes.png" width="48" height="48" alt=""> | 💦 | [`ui_gouttes.png`](ui_gouttes.png) |
 | <img src="apercu/droplet.png" width="48" height="48" alt=""> | 💧 | [`droplet.png`](droplet.png) |
-| <img src="apercu/hd_citerne.png" width="48" height="48" alt=""> | 💧‍🛢 | [`hd_citerne.png`](hd_citerne.png) |
 | <img src="apercu/ui_biceps.png" width="48" height="48" alt=""> | 💪 | [`ui_biceps.png`](ui_biceps.png) |
 | <img src="apercu/speech_balloon.png" width="48" height="48" alt=""> | 💬 | [`speech_balloon.png`](speech_balloon.png) |
 | <img src="apercu/ui_pensee.png" width="48" height="48" alt=""> | 💭 | [`ui_pensee.png`](ui_pensee.png) |

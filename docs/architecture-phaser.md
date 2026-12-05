@@ -59,7 +59,7 @@ state ◀── runAction ◀── stageAct(action, données) ◀── scène 
 - **Les événements du modèle** (fiche 33, `evenementsModele`, `js/carte/ferme/modele.js`) : les parties
   du modèle qui changent rarement sont annoncées par la scène (`this.events`) au lieu d'être relues à
   chaque image : `modele:presents` (les présents devant la porte : le système `presents` ne tourne que
-  quand il y en a), `modele:citerne` (le texte de la bulle de la citerne, posé une fois).
+  quand il y en a).
 
 Pour ajouter un élément à la carte : un champ dans `stageModel()`, un bloc dans `sync()`
 (`js/carte/ferme/modele.js`), une action existante dans `tap()` (`js/farm-stage.js`). Jamais
@@ -108,7 +108,7 @@ affichée). Les autres méthodes sont dans `js/carte/ferme/`, chaque fichier les
 | `decor.js` | arbres, buissons et barrières (`findOccluders`), herbe haute ; hors de la vue, ni eux ni les rochers ne sont dessinés (`cullDecor`) |
 | `soleil.js` | les ombres portées qui suivent le soleil : silhouettes des bâtiments, arbres, barrières et rochers, inclinées selon l'heure (vers la gauche le matin, la droite le soir, courtes à midi), peintes dans un seul canevas qui couvre la vue et une marge (`SOLEIL`) |
 | `camera.js` | zoom (et dézoom à deux doigts), glissement, élan, repères, `panTo` |
-| `etiquettes.js` | étiquettes, bulles des tas (et des ruches pleines), bulle « +x », bulle de la citerne, bulles du dialogue du matin (DOM) |
+| `etiquettes.js` | étiquettes, bulles des tas (et des ruches pleines), bulle « +x », bulles du dialogue du matin (DOM) |
 | `hache.js`, `pioche.js`, `peche.js` | les arbres, les buissons (la ferme générée : coupés d'un coup, 2 bois pour un grand, 1 pour un petit), les rochers, l'étang et la mare ; chaque coup de hache ou de pioche lâche ses morceaux au sol |
 | `chantier.js` | la ferme générée : les blocs posés (murs, portes, paillasses, Atelier), le mode Construire, les pièces closes, la paillasse où il dort |
 | `herbes.js` | les touffes d'herbe au pied de ce qui est posé sur l'herbe : le bas des murs, le pied des poteaux, le bas et les côtés des sols posés dehors ; dans les hameaux aussi, le bas des murs des maisons et le bord des dalles (aux couleurs de l'herbe dessous) |
@@ -125,7 +125,7 @@ affichée). Les autres méthodes sont dans `js/carte/ferme/`, chaque fichier les
 | `boussole.js` | la boussole (fiche 8) : un bouton dans la zone de la carte, sous l'horloge, son cadran en gros pixels (un canevas redessiné quand l'aiguille tourne d'un cran), le but (`modèle.boussole` : le lieu choisi sur la carte du monde, sinon la ferme ; sur la ferme sans but : la maison, la porte du foyer (sans foyer : l'établi), `modèle.boussole.etabli`, dès qu'on s'en éloigne) et sa distance ; un appui ouvre la carte du monde (pont `act`) |
 | `machines.js` | les asperseurs, le robot |
 | `abeilles.js` | les abeilles des ruches : elles sortent par le trou de vol, butinent les fleurs à portée (`modèle.fleurs`, l'herbe haute fleurie), rentrent ; le jour seulement |
-| `modele.js` | `sync(modèle)` et ce qu'il crée (bâtiments, parcelles, Verger, puits, citerne) |
+| `modele.js` | `sync(modèle)` et ce qu'il crée (bâtiments, parcelles, Verger, puits) |
 
 **La grotte** (retirée, docs/jeu.md) : `js/grotte.js` était une scène Phaser à elle seule
 (`GrotteScene`), la mine de la ferme et les grottes de la montagne, ouverte dans `#map-stage` par
@@ -410,7 +410,6 @@ poulailler et le moulin n'y ont plus d'image (leur forme de secours).
   | `silo` | `silo.png` (28×62, dessiné par `scripts/batiments/silo.py`) | Silo débloqué ou construit | Silo |
   | `maison` (versant droit du toit) | `panneaux_toit.png` (6 images de 32×47, dessinées par `scripts/batiments/panneaux_toit.py`) | panneau acheté, maison réparée ; niveau du panneau + 1 panneaux | — |
   | `puits` (à défaut : en haut à gauche du Moulin, sous le chemin) | `puits.png` (3 images de 50×50 vues de haut à 45° : puits seul, puits et tuyau, pompe seule ; `scripts/batiments/puits.py`) | toujours ; la pompe une fois achetée, qui vibre d'un pixel quand elle tourne | — |
-  | `citerne` (à défaut : à droite de la pompe) | `citerne.png` (images de 28×58 vues de haut à 45°, 5 à la suite par niveau du réservoir, la cuve plus haute à chaque niveau : tube de niveau vide à plein ; `scripts/batiments/citerne.py`) | réservoir acheté ; l'image suit le remplissage | — |
   | `zone_culture_1` (ou `zone_culture`) | parcelles | toujours | Zone de culture |
   | `zone_culture_2` | parcelles (8 colonnes) | Moulin débloqué | Champ |
   | `arbre_verger_1` à `arbre_verger_12` | `basic_*` (première des 8 images de 80×80, fixe) | un arbre par arbre du Verger, dans l'ordre d'achat | Verger |

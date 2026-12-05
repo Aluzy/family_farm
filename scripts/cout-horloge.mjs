@@ -8,8 +8,8 @@
 // dans chaque instantané, chaque envoi de la partie). --partie <fichier.json> : une partie déjà faite (la fabriquer
 // prend une minute ou deux ; --garder <fichier.json> la garde).
 //
-// Ce qui est mesuré, à 1 et à 4 joueurs connectés (chacun fait --gestes gestes par minute : allumer ou éteindre la
-// pompe ; 0 : le temps seul) : les pas joués par le serveur, les révisions du journal, les octets écrits (ce qui part
+// Ce qui est mesuré, à 1 et à 4 joueurs connectés (chacun fait --gestes gestes par minute : allumer ou éteindre le
+// panneau ; 0 : le temps seul) : les pas joués par le serveur, les révisions du journal, les octets écrits (ce qui part
 // dans les INSERT et UPDATE : journal, instantanés, méta), les octets diffusés (chaque message × chaque joueur), les
 // instantanés, les réveils d'alarme, le calcul du serveur (le temps passé dans le Durable Object), et ce que couvre
 // le journal (le rattrapage). --dorment : tous se couchent à 22 h (la nuit à la cadence du sommeil).
@@ -77,10 +77,10 @@ function mesurer(nom, partie, nJoueurs) {
   const { d, sql, ecrits, h, sockets, diffuse } = nouveauMonde(partie, comptes);
   const r = d.registre, debut = h.t, fin = debut + MINUTES * 60000, pas0 = pasDe(r.charger()), rev0 = r.rev;
   const copieKo = +(JSON.stringify(r.charger()).length / 1024).toFixed(1);
-  const pompe = allDevices(r.charger()).find((x) => x.type === 'pompe');
+  const appareil = allDevices(r.charger()).find((x) => x.type === 'panneau');
   // l'agenda : les gestes de chacun (décalés), l'alarme (programmée par le Durable Object), la fin
   const agenda = [];
-  if (GESTES > 0 && pompe) for (const [j, cpt] of comptes.entries()) for (let t = debut + 7000 + j * 3100; t <= fin; t += 60000 / GESTES) agenda.push([t, 'geste', cpt]);
+  if (GESTES > 0 && appareil) for (const [j, cpt] of comptes.entries()) for (let t = debut + 7000 + j * 3100; t <= fin; t += 60000 / GESTES) agenda.push([t, 'geste', cpt]);
   agenda.sort((a, b) => a[0] - b[0]);
   let calcul = 0, max = 0, refus = 0, instantanes = 0;
   const inst = r.instantane.bind(r);
@@ -99,7 +99,7 @@ function mesurer(nom, partie, nJoueurs) {
     if (t === alarme) { h.alarme = null; h.alarmes += 1; chrono(() => d.alarm()); continue; }
     if (t === prochain) {
       const cpt = agenda[i++][2], w = sockets.find((x) => x.c === cpt);
-      chrono(() => d.webSocketMessage(w, JSON.stringify({ t: 'cmd', id: `g-${++nGeste}-mesure`, type: 'appareil.basculer', args: { appareil: pompe.id } })));
+      chrono(() => d.webSocketMessage(w, JSON.stringify({ t: 'cmd', id: `g-${++nGeste}-mesure`, type: 'appareil.basculer', args: { appareil: appareil.id } })));
       continue;
     }
     if (DORMENT) {
