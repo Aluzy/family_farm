@@ -414,6 +414,15 @@ export function validateData(data) {
     if (!(Array.isArray(N) && N.length === 5)) { err(`${cle}.NIVEAUX`, 'les cinq paliers (pierre, cuivre, fer, or, platine)'); continue; }
     N.forEach((n, i) => { if (!(n && n.nom && n.icone && isInt(n.energie) && n.energie > 0 && ok(n))) err(`${cle}.NIVEAUX[${i}]`, 'nom, icone, energie (un entier > 0) et ses effets (data/crops.json)'); });
   }
+  // (l'effet d'un plat, docs/jeu.md § 16, F14 : RECETTES.<plat>.effet, js/engine/ile/effets-plats.js)
+  for (const [id, r] of Object.entries(data.RECETTES || {})) {
+    const e = r && r.effet;
+    if (e === undefined) continue;
+    const ok = e && typeof e === 'object' && isInt(e.heures) && e.heures > 0 && (e.vitesse !== undefined || e.amitie !== undefined)
+      && (e.vitesse === undefined || (isInt(e.vitesse) && e.vitesse >= 50 && e.vitesse <= 200 && e.vitesse !== 100))
+      && (e.amitie === undefined || (isInt(e.amitie) && e.amitie >= 1));
+    if (!ok) err(`RECETTES.${id}.effet`, 'heures (un entier > 0), et vitesse (en %, 50 à 200) ou amitie (un entier ≥ 1)');
+  }
   // (les actions d'un villageois à chaque palier de son outil, TACHES.LISTE PALIERS)
   for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {
     if (!t.PALIERS) continue;

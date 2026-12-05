@@ -4006,6 +4006,7 @@ export const RAW_DATA = {
       "ingredients": [{ "item": "cafe", "qte": 1 }],
       "eau": 1,
       "energieForcee": 25,
+      "effet": { "vitesse": 125, "heures": 6 },
       "coefPrix": 300
     },
     "creme_vanille": {
@@ -4025,6 +4026,7 @@ export const RAW_DATA = {
       "eau": 1,
       "cave": "mout_houblon",
       "energieForcee": 45,
+      "effet": { "vitesse": 80, "heures": 4, "amitie": 2 },
       "coefPrix": 300
     },
     "bocal_legumes": {

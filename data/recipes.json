@@ -893,6 +893,8 @@
       "ingredients": [{ "item": "cafe", "qte": 1 }],
       "eau": 1,
       "energieForcee": 25,
+      "//effet": "docs/jeu.md § 16, F14 : bu par le joueur, +25 % de vitesse à pied pendant 6 h de jeu (js/engine/ile/effets-plats.js).",
+      "effet": { "vitesse": 125, "heures": 6 },
       "coefPrix": 300,
       "libre": true
     },
@@ -921,6 +923,8 @@
       "eau": 1,
       "cave": "mout_houblon",
       "energieForcee": 45,
+      "//effet": "F14 : −20 % de vitesse à pied pendant 4 h, +2 d'amitié à la première conversation du jour avec chacun, jusqu'au coucher.",
+      "effet": { "vitesse": 80, "heures": 4, "amitie": 2 },
       "coefPrix": 300,
       "libre": true,
       "//conservation": [

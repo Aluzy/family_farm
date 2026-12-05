@@ -716,7 +716,11 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   (il ne se vend jamais à perte) : poisson grillé 12, quenelle 20, bocal 27 (avec
   l'ail des ours à 5, F15).
 - **F14 — Un effet de plat à la fois.** Le café : +25 % de vitesse à pied pendant 6 h de jeu. La bière : −20 % de
-  vitesse pendant 4 h, +2 d'amitié par conversation jusqu'au coucher. À suivre (facultatif) : les plats du four et les
+  vitesse pendant 4 h, +2 d'amitié par conversation jusqu'au coucher. **Fait** pour le café et la bière
+  (`RECETTES.<plat>.effet`, `js/engine/ile/effets-plats.js`) : l'effet commence quand le joueur boit (le bouton
+  « Manger » ; un plat à effet se boit même l'énergie au maximum), le suivant remplace le précédent, le coucher l'arrête.
+  Les +2 de la bière s'ajoutent à la première conversation du jour avec chaque villageois (la seule qui donne des
+  points). L'effet en cours se lit dans le détail de l'énergie. À suivre (facultatif) : les plats du four et les
   fromages riches (+20 à +45 d'endurance maximale jusqu'à 22 h), les plats des bois (+3 à +4 cases de vue la nuit
   pendant 8 h), les tartes aux fruits (+1 graine au potager pendant 6 h).
 
@@ -747,5 +751,5 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : le café et la bière, **faits**) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
 et les grottes (F17).

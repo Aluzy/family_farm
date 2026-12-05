@@ -1,3 +1,4 @@
+import { vitesseDuPlat } from '../engine/ile/effets-plats.js';
 import { niveauDef } from '../engine/ile/niveaux-outils.js';
 import { DATA } from '../engine/catalog.js';
 import { positionGardee, positionNoter } from './position.js';
@@ -932,7 +933,8 @@ function expedition(tile) {
     notify('🎒 Ton énergie baisse et ton sac à provisions est vide : rentre à la ferme pour manger.', { kind: 'alerte', cible: { fenetre: 'famille' } });
   }
   dehorsAvant = dehors;
-  const ch = vitesseSurCase(state, tile), v = vitessePied(state, biomeDeLaCase(state, tile)) * ch;
+  // (F14 : le café ou la bière du joueur changent sa vitesse à pied, effets-plats.js)
+  const ch = vitesseSurCase(state, tile), v = vitessePied(state, biomeDeLaCase(state, tile)) * vitesseDuPlat(state) * ch;
   if (v !== piedIci || ch !== cheminIci) { piedIci = v; cheminIci = ch; setLastRenderAt(0); refresh(); }
 }
 
