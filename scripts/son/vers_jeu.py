@@ -39,7 +39,6 @@ T = {
  'moulin': ('ambiance', g(f'{M1}/environment/mill_loop.wav')),
  'feu': ('ambiance', g(f'{M2}/environment/fire_loop.wav')),
  'asperseur': ('ambiance', g(f'{M2}/environment/sprinkler_loop.wav')),
- 'pompe': ('ambiance', g(f'{M2}/environment/pump_loop.wav')),
  'robot': ('ambiance', g(f'{M2}/environment/robot_loop.wav')),
  'moulinet': ('ambiance', g(f'{M2}/sfx/fishing/reel_loop.wav')),
  # cris ponctuels

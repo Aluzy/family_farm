@@ -129,7 +129,7 @@ test('déblocages : chaque niveau atteint ouvre ses éléments', () => {
 test('déblocages : le Potager, la pompe et le Marché sont là dès le départ', () => {
   const s = createInitialState(1);
   assertEqual(levelReached(s), 1);
-  for (const id of ['potager', 'pompe', 'panneau', 'batterie', 'comptoir']) assertEqual([id, isUnlocked(s, id)], [id, true]);
+  for (const id of ['potager', 'panneau', 'batterie', 'comptoir']) assertEqual([id, isUnlocked(s, id)], [id, true]);
   assertEqual(unlockLevel('potager'), 1);
   assertEqual(['cuisine', 'silo', 'moulin', 'four', 'chaines', 'serre', 'frigo'].map(unlockLevel), [2, 3, 4, 5, 6, 7, 8]);
 });

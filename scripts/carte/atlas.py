@@ -6,7 +6,7 @@ Usage (depuis la racine du dépôt) : python3 scripts/carte/atlas.py
 Rien n'est dessiné ici : chaque petite image de assets/ reste la source (ses scripts la refont comme avant),
 et ce script la recopie, telle quelle, dans une planche :
   assets/atlas_ferme.png    les petites planches chargées avec la carte (les compagnons, les bêtes, le
-                            cheval, le puits, la citerne, le robot, les arbres du verger…)
+                            cheval, le puits, le robot, les arbres du verger…)
   assets/atlas_meubles.png  ce qui est chargé après que la carte a paru (chargerTard) : les meubles (leurs
                             vues de face, de dos, de profil, les draps), les bêtes du grand monde, les bacs
   js/carte/atlas.generated.js  la table : fichier → [atlas, x, y, largeur, hauteur], et l'empreinte de
@@ -37,7 +37,7 @@ FERME = [
     'chat.png', 'chat_2.png', 'chat_3.png', 'chien.png', 'chien_2.png', 'chien_3.png',
     'cheval.png', 'cheval_monte.png', 'poteau_attache.png',
     'vache.png', 'mouton.png', 'poule.png', 'herbe_haute.png', 'herbe_haute_fleurs.png',
-    'puits.png', 'citerne.png', 'asperseur.png', 'robot.png', 'station_robot.png',
+    'puits.png', 'asperseur.png', 'robot.png', 'station_robot.png',
     'verger.png', 'arbre_clair_sp.png', 'pin_clair_sp.png', 'ramassables.png', 'pas_japonais.png',
     'portails.png', 'soil_dry.png', 'soil_wet.png', 'soil_wet_serre.png', 'tente.png', 'brouette.png', 'charrette.png',
 ]

@@ -1,6 +1,6 @@
 # Les dessins
 
-Les 35 dessins sans emoji (bâtiments, arbres, bêtes, boutons), au plus 32×32 : le nom
+Les 34 dessins sans emoji (bâtiments, arbres, bêtes, boutons), au plus 32×32 : le nom
 du fichier est le nom du dessin dans le jeu (`js/ui/pixel-art.js`, `artHtml(nom)`).
 
 ## Télécharger
@@ -32,7 +32,6 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/b-moulin.png" width="96" height="96" alt=""> | [`b-moulin.png`](b-moulin.png) |
 | <img src="apercu/b-panneau.png" width="96" height="96" alt=""> | [`b-panneau.png`](b-panneau.png) |
 | <img src="apercu/b-paturage.png" width="96" height="96" alt=""> | [`b-paturage.png`](b-paturage.png) |
-| <img src="apercu/b-pompe.png" width="96" height="96" alt=""> | [`b-pompe.png`](b-pompe.png) |
 | <img src="apercu/b-potager.png" width="96" height="96" alt=""> | [`b-potager.png`](b-potager.png) |
 | <img src="apercu/b-poulailler.png" width="96" height="96" alt=""> | [`b-poulailler.png`](b-poulailler.png) |
 | <img src="apercu/b-presse.png" width="96" height="96" alt=""> | [`b-presse.png`](b-presse.png) |
