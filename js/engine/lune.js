@@ -49,7 +49,3 @@ export function isMoonPhase(state, id) {
 export function moonHarvestPct(state) {
   return isMoonPhase(state, 'pleine') ? DATA.LUNE.RECOLTE_PLEINE : 100;
 }
-
-export function moonWaterPct(state) {
-  return isMoonPhase(state, 'decroissante') ? DATA.LUNE.EAU_DECROISSANTE : 100;
-}

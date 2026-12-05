@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/famille.test.mjs (ou node tests/run-tests.mjs famille).
    ========================================================================== */
 
-import { addMember, addPet, adultCount, alertEvents, alertSnapshot, autoMaintain, autoTasks, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, DATA, dishHappiness, energyMax, escapeHtml, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, fridgeNight, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, rainNight, readyCrops, removeMember, removePet, robotNight, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
+import { addMember, addPet, adultCount, alertEvents, alertSnapshot, autoMaintain, autoTasks, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, DATA, dishHappiness, energyMax, escapeHtml, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, fridgeNight, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, readyCrops, removeMember, removePet, robotNight, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
 import { cibleBonheur, platsBonheur, varieteBonheur } from '../../js/engine/bonheur.js';
 import {
   affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, sleepOnce, test, versBoite,
@@ -133,9 +133,9 @@ test('profil : un prénom abîmé dans une sauvegarde retombe sur le rôle à l\
 });
 
 test('ordre des étapes nocturnes : ce qui reste à ramasser, repas et santé, automatisations, ponte (la pousse suit l\'horloge), paille des moutons et des vaches, préparations, puis péremption en dernier', () => {
-  // Arbre v2 : la pluie avant les automatisations, l'entretien automatique
+  // Arbre v2 : les automatisations, l'entretien automatique
   // après les préparations et avant le bloc nocturne du frigo.
-  assertEqual(NIGHT_STEPS, [collectLeftovers, feedFamily, rainNight, autoTasks, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, autoMaintain, nightPower, robotNight, fridgeNight, fillSilo, spoil]);
+  assertEqual(NIGHT_STEPS, [collectLeftovers, feedFamily, autoTasks, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, autoMaintain, nightPower, robotNight, fridgeNight, fillSilo, spoil]);
   assert(NIGHT_STEPS[NIGHT_STEPS.length - 1] === spoil, 'la péremption est toujours la dernière étape');
 });
 

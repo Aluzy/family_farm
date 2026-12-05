@@ -1,5 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddTechPoints, testAddWheat, testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testFillTank, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights, testUnlockAllTechs, testWearMill, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
+import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddTechPoints, testAddWheat, testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights, testUnlockAllTechs, testWearMill, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
 import { levelCount } from '../engine/levels.js';
 import { formatCoins, formatNumber } from '../engine/format.js';
 import { simulateFromCopy } from '../engine/bot.js';
@@ -233,9 +233,6 @@ registerActions({
   },
   'test-fill-batteries': () => {
     applyResult(testFillBatteries(state));
-  },
-  'test-fill-tank': () => {
-    applyResult(testFillTank(state));
   },
   'test-wear': () => {
     applyResult(testSetWear(state, document.getElementById('test-device').value, DATA.USURE.PANNE));

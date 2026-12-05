@@ -34,7 +34,7 @@ export function newCampaign() {
 
 export function newCampaignCounters() {
   return {
-    eauMl: 0, // eau pompée au total (mL)
+    arrosages: 0, // plantes arrosées au total (crops.js waterPlot)
     mwhMax: 0, // record d'énergie stockée (mWh)
     carottes: 0,
     serieOeufs: 0,
@@ -200,7 +200,6 @@ export function objectiveValue(state, obj) {
   const ile = compterObjectifIle(state, obj);
   if (ile !== null) return ile;
   switch (obj.type) {
-    case 'litres': return Math.floor((k.eauMl || 0) / 1000);
     case 'wh': return Math.floor((k.mwhMax || 0) / 1000);
     case 'carottes': return k.carottes;
     case 'pontes': return k.serieOeufs;
@@ -217,7 +216,7 @@ export function objectiveValue(state, obj) {
     case 'plans': return Object.keys(state.plans && state.plans.connus && typeof state.plans.connus === 'object' ? state.plans.connus : {}).length;
     // version 1.12 (v2, lot 8) : chapitres 1 et 2
     case 'maison': return houseRepaired(state) ? 1 : 0;
-    case 'panneau': case 'pompe': case 'reservoir': return isOwned(starterOf(state, obj.type)) ? 1 : 0;
+    case 'panneau': return isOwned(starterOf(state, obj.type)) ? 1 : 0;
     case 'houe': return state.potager && state.potager.houe ? 1 : 0;
     case 'recoltes': return k.recoltes || 0;
     case 'niveau': return levelReached(state);
@@ -247,7 +246,7 @@ export function objectiveValue(state, obj) {
 // valeur, ok, ratio }], fait, palier }.
 // Sur une terre sauvage, l'intro et les libellés ont leur version (introSauvage,
 // libelleSauvage) quand elle existe ; les objectifs marqués sauvage: false n'y existent pas (le
-// panneau, la pompe, la citerne).
+// panneau).
 // Une partie qui suit les paliers de l'île (fiche I7a) : le palier en cours (palier: true), sans intro.
 export function chapterProgress(state, chapitre = numeroEnCours(state)) {
   const palier = paliersSuivis(state);

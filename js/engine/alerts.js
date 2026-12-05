@@ -6,6 +6,7 @@ import { availableEnergy } from './fridge.js';
 import { allPlots, isMature } from './crops.js';
 import { hensToFeed, sheepToShear, strawMissing } from './animals.js';
 import { techAuto } from './techtree.js';
+import { sousAsperseur } from './ile/asperseur.js';
 import { createNewGame } from './depart.js';
 import { enExpedition, portionsSac } from './equipement.js';
 
@@ -67,7 +68,8 @@ export function getNotifications(state) {
 
   // 2 : à faire aujourd'hui pour que la nuit se passe bien.
   const plots = allPlots(state).filter((p) => p.culture);
-  const nonArrosees = plots.filter((p) => !p.arrose && !isMature(p) && !auto('arrosage', p.lieu)).length;
+  // (sous un asperseur, la plante s'arrose seule : F9)
+  const nonArrosees = plots.filter((p) => !p.arrose && !isMature(p) && !sousAsperseur(state, p)).length;
   add('arrosage', 2, '💧', nonArrosees, '1 parcelle non arrosée', '{n} parcelles non arrosées');
   const hens = state.poulailler && state.poulailler.construit && !auto('nourrissage', 'poulailler') ? Math.max(0, hensToFeed(state)) : 0;
   add('poules', 2, '🐔', hens, '1 poule à nourrir', '{n} poules à nourrir');

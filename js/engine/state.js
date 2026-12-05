@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { GENERATEUR_VERSION, STATE_VERSION } from './base.js';
 import { startFarm } from './devices.js';
-import { lotsFromCounts } from './inventory.js';
+import { addItem, lotsFromCounts } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
 import { startPlots } from './crops.js';
 import { newTechPoints } from './techtree.js';
@@ -263,10 +263,25 @@ export function reparerPartie(old) {
     if (ml > 0 && !(state.arrosoir && state.arrosoir.charges > 0)) state.arrosoir = { charges: plein };
     delete state.cruche;
   }
-  if (objet(state.compagnon) && 'ml' in state.compagnon) {
-    if (!(Number(state.compagnon.charges) > 0)) state.compagnon.charges = Number(state.compagnon.ml) > 0 ? DATA.ARROSOIR.NIVEAUX[0].charges : 0;
-    delete state.compagnon.ml;
+  if (objet(state.compagnon)) delete state.compagnon.ml;
+  // (F6, docs/jeu.md § 16 : la pompe, la citerne, le réservoir d'eau et ses litres s'en vont ; une pompe ou une
+  // citerne, posée ou dans l'inventaire, rend ce qu'elle avait coûté)
+  const RENDU = { pompe: { lingot_fer: 2, planche: 1 }, citerne: { planche: 6, lingot_fer: 1 } };
+  const rendre = (sorte, n) => { for (const [it, q] of Object.entries(RENDU[sorte])) addItem(state, it, q * n); };
+  for (const [cle, sortes] of [['blocs', state.blocs], ['blocsDessus', state.blocsDessus]]) {
+    if (!objet(sortes)) continue;
+    for (const [t, sorte] of Object.entries(sortes)) if (sorte in RENDU) { delete state[cle][t]; rendre(sorte, 1); }
   }
+  if (inv) for (const sorte of Object.keys(RENDU)) if (sorte in inv) {
+    const n = Array.isArray(inv[sorte]) ? inv[sorte].reduce((t, lot) => t + (lot && lot.qty > 0 ? lot.qty : 0), 0) : 0;
+    delete inv[sorte];
+    if (n > 0) rendre(sorte, n);
+  }
+  for (const k of ['pompe', 'reservoir', 'eauMl']) delete state[k];
+  if (objet(state.flux)) delete state.flux.eau;
+  if (objet(state.nuit)) delete state.nuit.pluie;
+  if (objet(state.compagnon)) delete state.compagnon.charges;
+  if (objet(state.campagne) && objet(state.campagne.compteurs)) delete state.campagne.compteurs.eauMl;
   const dI = state.didacticielIle;
   if (objet(dI) && Array.isArray(dI.passees)) dI.passees = dI.passees.map((id) => (id === 'cruche' ? 'arrosoir' : id));
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {

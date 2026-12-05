@@ -6,6 +6,7 @@
 import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, expiringSoon, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, shelfLife, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, boite, fillCows, fillSheep, garden, growZone, ml, pature, ranch, reach, setInv, test,
+  remplir,
 } from './aide.mjs';
 
 /* ---------- Lot 4 : cultures de plein champ, Silo, Poulailler ---------- */
@@ -16,8 +17,8 @@ test('DATA Lot 4 : Silo, Poulailler, poule, blé, tournesol et œuf (plus de Cha
   assertEqual([DATA.POULAILLER.PRIX_CONSTRUCTION, DATA.POULAILLER.CAPACITE, DATA.POULAILLER.PRIX_NIVEAUX], [40, [4, 8, 12, 16, 24], [0, 100, 220, 450, 900]]);
   assertEqual([DATA.ANIMAUX.poule.prix, DATA.ANIMAUX.poule.poulesParBle, DATA.ANIMAUX.poule.oeufsParNuit], [15, 2, 1]);
   const c = DATA.CULTURES;
-  assertEqual([c.ble.stades, c.ble.litres, c.ble.rendement, c.ble.graines], [7, 2, 8, { item: 'ble', mode: 'plant' }]);
-  assertEqual([c.tournesol.stades, c.tournesol.litres, c.tournesol.rendement], [7, 2, 9]);
+  assertEqual([c.ble.stades, c.ble.rendement, c.ble.graines], [7, 8, { item: 'ble', mode: 'plant' }]);
+  assertEqual([c.tournesol.stades, c.tournesol.rendement], [7, 9]);
   assertEqual(cropProduct('tournesol'), 'graine_tournesol');
   assertEqual(cropProduct('ble'), 'ble');
   // Lot 12 : prix de vente de l'œuf doublé (2 → 4).
@@ -112,12 +113,13 @@ test('cultures de plein champ : la Zone de culture les fait pousser comme les l�
   assertEqual(plant(s, 'potager-5', 'houblon').ok, true);
   assertEqual(plantableCrops('potager'), ['carotte', 'patate', 'tomate', 'courgette', 'aubergine', 'poivron', 'oignon', 'ail', 'epinard', 'fraise', 'ble', 'tournesol', 'riz', 'houblon', 'vigne']);
   assertEqual(plantableCrops('champ'), [], 'plus aucun lieu « champ »');
-  assertEqual(s.eauMl, ml(40));
+  const plein = s.arrosoir.charges;
   assertEqual(water(s, 'potager-1').ok, true);
   assertEqual(water(s, 'potager-2').ok, true);
-  assertEqual(s.eauMl, ml(36), '2 L par arrosage');
+  assertEqual(s.arrosoir.charges, plein - 2, 'une charge par arrosage');
   for (let i = 1; i <= 7; i++) {
     sleep(Object.assign(s, { awakeMs: 30000 }));
+    remplir(s);
     for (const id of ['potager-1', 'potager-2']) if (findPlot(s, id).stade < 7) water(s, id);
   }
   assertEqual(findPlot(s, 'potager-1').stade, 7);

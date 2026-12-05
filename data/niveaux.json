@@ -25,8 +25,8 @@
     "ELEMENTS": {
       "//marche": "Sur une terre sauvage (la ferme générée) seulement : la calèche commerce avec le joueur (le Marché d'avant : devices.js, marcheOuvert ; caleche.js).",
       "marche": { "sauvage": true, "nom": "La calèche", "icone": "🐴", "note": "elle passe à la ferme chaque jour : vends-lui tes récoltes, achète-lui des graines et les produits des hameaux" },
-      "//energie": "Sur une terre sauvage : les recettes et les blocs du panneau, de la pompe, de la citerne et de la batterie.",
-      "energie": { "sauvage": true, "nom": "Énergie et eau", "icone": "☀️", "note": "panneau solaire, pompe, citerne et batterie : l'automatisation commence" },
+      "//energie": "Sur une terre sauvage : les recettes et les blocs du panneau et de la batterie.",
+      "energie": { "sauvage": true, "nom": "Énergie", "icone": "☀️", "note": "panneau solaire et batterie : l'automatisation commence" },
       "silo": { "nom": "Silo", "icone": "🛖", "note": "stock de blé ; le blé ne se plante qu'une fois le Silo construit" },
       "poulailler": { "nom": "Poulailler", "icone": "🐔", "note": "poules et œufs (une poule s'attire à l'Atelier : un nid garni)" },
       "four": { "nom": "Four", "icone": "🔥", "note": "pain, gratin, tartes" },

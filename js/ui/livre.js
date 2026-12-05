@@ -58,9 +58,9 @@ function recipePageHtml(id) {
   const lines = status.lignes
     .map((l) => {
       const what = l.eau
-        ? `${formatQty(l.qte)} L d'eau`
+        ? 'de l\'eau 💧'
         : `${formatQty(l.qte)} ${l.options.map((it) => `${DATA.OBJETS[it].icone} ${DATA.OBJETS[it].nom.toLowerCase()}`).join(' ou ')}`;
-      const have = l.eau ? `${formatNumber(l.have)} L` : `${formatQty(l.have)} en stock`;
+      const have = l.eau ? (l.ok ? 'le puits' : 'il faut un puits') : `${formatQty(l.have)} en stock`;
       return `<li class="${l.ok ? 'ok' : 'missing'}"><span aria-hidden="true">${l.ok ? '✅' : '❌'}</span> <span>${what}</span> <span class="book-note">(${have})</span></li>`;
     })
     .join('');

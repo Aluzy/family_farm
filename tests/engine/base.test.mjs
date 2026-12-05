@@ -4,7 +4,7 @@
    ========================================================================== */
 
 import {
-  blocsPoses, buildCatalog, buildFridge, buyHoe, buyItem, composeFamily, createInitialState, createNewGame, DATA, familyName, farmOpen, farmSeed, findMember, finishSetup, formatNumber, houseRepaired, inventoryCounts, isOwned, levelBlock, mainCharacter, marcheFerme, memberPortrait, memberRemovalBlock, memberStyle, migrate, mulberry32, portraitEmoji, RAW_DATA, removeMember, sellItem, setFamilyName, setMainCharacter, setMemberProfile, setupPending, simulateGame, starterBlock, starterOf, STATE_VERSION, tankCapacity, testBatir, testSetLevel, tick, toggleDevice, unlockLevel, upgradeDevice, upgradeTank,
+  blocsPoses, buildCatalog, buildFridge, buyHoe, buyItem, composeFamily, createInitialState, createNewGame, DATA, familyName, farmOpen, farmSeed, findMember, finishSetup, formatNumber, houseRepaired, inventoryCounts, isOwned, levelBlock, mainCharacter, marcheFerme, memberPortrait, memberRemovalBlock, memberStyle, migrate, mulberry32, portraitEmoji, RAW_DATA, removeMember, sellItem, setFamilyName, setMainCharacter, setMemberProfile, setupPending, simulateGame, starterBlock, starterOf, STATE_VERSION, testBatir, testSetLevel, tick, toggleDevice, unlockLevel, upgradeDevice,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, avecLune, runFor, sansPenalite, test } from './aide.mjs';
 
@@ -145,43 +145,39 @@ test('une nouvelle partie : sur l\'île (docs/jeu.md), 1 500 pièces, une tente,
   const s = createNewGame(1);
   assertEqual(farmSeed(s), String((s.rngSeed >>> 0) % 1000000), 'sa ferme : celle de sa graine');
   assertEqual([s.pieces, inventoryCounts(s), s.potager.parcelles, s.potager.houe, blocsPoses(s)], [1500, { tente: 1 }, [], false, {}]);
-  assertEqual([houseRepaired(s), farmOpen(s), tankCapacity(s), s.unlockedTabs.includes('comptoir')], [false, false, 0, false]);
-  assertEqual(['panneau', 'batterie', 'pompe', 'reservoir'].map((t) => isOwned(starterOf(s, t))), [false, false, false, false]);
-  assertEqual([s.panneaux[0].allume, s.pompe.allume, s.batteries[0].allume], [false, false, false]);
+  assertEqual([houseRepaired(s), farmOpen(s), s.unlockedTabs.includes('comptoir')], [false, false, false]);
+  assertEqual(['panneau', 'batterie'].map((t) => isOwned(starterOf(s, t))), [false, false]);
+  assertEqual([s.panneaux[0].allume, s.batteries[0].allume], [false, false]);
+  assertEqual(['pompe', 'reservoir', 'eauMl'].filter((k) => k in s), [], 'F6 : ni pompe, ni réservoir, ni litres');
   assertEqual([setupPending(s), s.famille.nom, mainCharacter(s).id], [true, DATA.DEPART.NOM, 'adulte-1']);
-  assertEqual(toggleDevice(s, 'pompe').ok, false, 'pas encore achetée');
+  assertEqual(toggleDevice(s, 'panneau-1').ok, false, 'pas encore posé');
   assertEqual(upgradeDevice(s, 'panneau-1').ok, false);
-  assertEqual(upgradeTank(s).ok, false);
   assertEqual(buyItem(s, 'graine_carotte', 1).error, marcheFerme(s));
   assertEqual(sellItem(s, 'conserve', 1).error, marcheFerme(s));
   assertEqual(buyHoe(s).ok, false);
   runFor(s, 60);
-  assertEqual([s.eauMl, s.batteries[0].chargeMwh], [0, 0], 'rien ne tourne');
-  // une partie de test (createInitialState) a ses appareils (panneau, pompe), pas de foyer
+  assertEqual(s.batteries[0].chargeMwh, 0, 'rien ne tourne');
+  // une partie de test (createInitialState) a ses appareils (le panneau), pas de foyer
   const t = createInitialState(1);
   assertEqual([houseRepaired(t), farmOpen(t), setupPending(t)], [false, true, false]);
 });
 
-test('le foyer d\'abord (une pièce close, une paillasse), puis le panneau, la pompe, la citerne, la batterie', () => {
+test('le foyer d\'abord (une pièce close, une paillasse), puis le panneau et la batterie', () => {
   const s = createNewGame(1, { nom: 'Test' });
   testSetLevel(s, unlockLevel('energie'));
   assertEqual(starterBlock(s, 'panneau'), 'Bâtis d\'abord ton foyer : une pièce close avec une paillasse.');
   assertEqual(testBatir(s, 'panneau').error, 'Bâtis d\'abord ton foyer : une pièce close avec une paillasse.');
   assert(testBatir(s, 'foyer').ok);
-  assertEqual([houseRepaired(s), starterBlock(s, 'reservoir')], [true, 'Pose d\'abord le panneau solaire et la pompe.']);
+  assertEqual([houseRepaired(s), starterBlock(s, 'panneau')], [true, '']);
   assert(testBatir(s, 'panneau').ok);
-  assertEqual(farmOpen(s), false);
-  assert(testBatir(s, 'pompe').ok);
-  assertEqual([farmOpen(s), s.unlockedTabs.includes('comptoir')], [true, true], 'panneau et pompe : la ferme s\'ouvre');
-  assert(testBatir(s, 'citerne').ok);
-  assertEqual(tankCapacity(s), DATA.RESEAU.reservoir.litres[0] * 1000);
+  assertEqual([farmOpen(s), s.unlockedTabs.includes('comptoir')], [true, true], 'le panneau : la ferme s\'ouvre');
   assertEqual(isOwned(s.batteries[0]), false, 'la batterie reste facultative');
   assert(testBatir(s, 'batterie').ok);
   assertEqual([s.batteries[0].allume, s.batteries[0].prix, starterBlock(s, 'batterie')], [true, 180, 'Déjà posé.']);
   assertEqual(s.pieces, 1500, 'rien ne s\'achète : tout se fabrique et se pose');
-  // une fois posés, panneau et pompe tournent
+  // une fois posé, le panneau charge la batterie
   runFor(s, 60);
-  assert(s.eauMl > 0, 'la pompe remplit le réservoir');
+  assert(s.batteries[0].chargeMwh > 0, 'le panneau charge la batterie');
 });
 
 test('version 1.12 : configurer la famille : nom, personnage principal, membres', () => {

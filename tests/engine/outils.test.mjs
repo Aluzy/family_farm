@@ -92,6 +92,8 @@ test('version 1.9 : la houe s\'achète une fois au Marché', () => {
 
 test('outils : la hache et la pioche s\'achètent une fois au Marché ; l\'outil choisi va sur le bouton', () => {
   const s = garden();
+  delete s.outils;                                   // (garden donne l'arrosoir)
+  delete s.arrosoir;
   assertEqual([selectedTool(s), ownedTools(s), 'outils' in s], [null, [], false], 'au départ : aucun outil, rien d\'enregistré');
   assertEqual(selectTool(s, 'hache').ok, false, 'pas de hache : on ne la choisit pas');
   s.pieces = DATA.HACHE.PRIX - 1;

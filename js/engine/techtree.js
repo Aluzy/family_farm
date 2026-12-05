@@ -86,11 +86,9 @@ export function recipeTime(state, id) {
 
 // Niveau d'un bâtiment (0 s'il n'est pas construit).
 function buildingLevel(state, id) {
-  if (id === 'pompe') return state.pompe.niveau;
-  // version 1.6 : un seul panneau, une seule batterie ; le réservoir a ses niveaux
+  // version 1.6 : un seul panneau, une seule batterie
   if (id === 'panneau') return state.panneaux[0].niveau;
   if (id === 'batterie') return state.batteries[0].niveau;
-  if (id === 'reservoir') return state.reservoir.niveau;
   const b = state[id];
   return b && b.construit ? b.niveau : 0;
 }
@@ -98,7 +96,7 @@ function buildingLevel(state, id) {
 // Un bâtiment, un atelier ou un appareil est-il construit ?
 export function isBuilt(state, id) {
   if (state.stations && state.stations[id]) return !!state.stations[id].construit;
-  if (['potager', 'pompe', 'panneau', 'batterie', 'reservoir'].includes(id)) return true;
+  if (['potager', 'panneau', 'batterie'].includes(id)) return true;
   const b = state[id];
   return !!(b && b.construit);
 }
@@ -194,7 +192,6 @@ export function buyTech(state, id) {
 export function masteryValue(state, m) {
   const k = state.campagne ? state.campagne.compteurs : {};
   switch (m.compteur) {
-    case 'litres': return Math.floor((k.eauMl || 0) / 1000);
     case 'plats': return Array.isArray(k.plats) ? k.plats.length : 0;
     case 'nuits': return Math.max(0, state.day - 1);
     default: return k[m.compteur] || 0;

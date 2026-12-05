@@ -135,10 +135,11 @@ const CULTURE_MONTE = 0;
   // tour en `period` s et lance une goutte toutes les `de` s : elle part de la tête (`h0` px au-
   // dessus du sol) à la vitesse `v` (au sol) et `vz` (vers le haut), retombe (`g`), son ombre
   // la suit, et elle éclabousse la terre `splash` s. Tout se calcule à partir de l'instant :
-  // aucune goutte n'est gardée d'une image à l'autre.
+  // aucune goutte n'est gardée d'une image à l'autre. La portée (v × ~0,76 s de vol : 8 à 21 px) reste dans les 8
+  // tuiles voisines qu'il arrose (F9 : 16 px de côté, 23 px en diagonale).
   const SPRINKLER = {
     key: 'asperseur', file: 'asperseur.png', frame: { frameWidth: 9, frameHeight: 13 }, frames: 8,
-    period: 2, de: 0.012, h0: 9, g: 160, v: [22, 56], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
+    period: 2, de: 0.012, h0: 9, g: 160, v: [10, 28], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
     water: [0xe8f8ff, 0xb0e2fc, 0x78c0f0], shadow: 0x281e14,
   };
   // Le robot de la ferme (scripts/batiments/robot.py, 6 images : 0-1 roule, 2-4 le bras
@@ -438,14 +439,14 @@ const CULTURE_MONTE = 0;
     // la meule qui moud (le Moulin en marche) : sa pierre et sa manivelle tournent (`fps` images
     // par seconde, un tour en 8 images ; chantier.js stepFires)
     meule: { sorte: 'meule', frames: [81, 82, 83, 84, 85, 86, 87, 88], fps: 8 },
-    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'citerne', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'station_robot', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
-    // dessinés par la scène avec leurs propres images (puits.png et sa pompe, citerne.png ; la
+    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'station_robot', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
+    // dessinés par la scène avec leurs propres images (puits.png ; l'asperseur : asperseur.png, machines.js ; la
     // station du robot : station_robot.png, machines.js ; les blocs de silo : silo.js)
-    ailleurs: ['puits', 'citerne', 'station_robot', 'bloc_silo', 'bassin'],
+    ailleurs: ['puits', 'asperseur', 'station_robot', 'bloc_silo', 'bassin'],
     // un appui sur le four ou la cuisinière ouvre la fenêtre de sa station ; sur le panneau, la
-    // batterie, le puits ou la citerne, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
+    // batterie, le puits, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
-    fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', citerne: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', station_robot: 'robot', boite_nourriture: 'boite', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', etal: 'etal', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
+    fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', station_robot: 'robot', boite_nourriture: 'boite', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', etal: 'etal', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
       rouet_metier: 'commerce', enseigne_mercerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
@@ -543,34 +544,15 @@ const CULTURE_MONTE = 0;
     // Le puits, en haut à gauche du Moulin, sous le chemin (sur ses abords, que la houe ne
     // laboure pas). Dans Tiled : un rectangle nommé `puits` le déplace.
     puits: { x: 596, y: 390, width: 34, height: 38 },
-    // La citerne, juste à droite de la pompe du puits (son tuyau rejoint le moteur).
-    citerne: { x: 629, y: 394, width: 24, height: 34 },
   };
   [[942.9, 510.5], [1024.2, 528.2], [864.1, 545.2], [831.3, 578.6], [958.7, 561.6], [1039.3, 579.2],
     [912, 578], [848.4, 625.2], [944.2, 610.1], [992.1, 627.1], [896.9, 641], [944.8, 673.1]]
     .forEach((p, i) => { DEFAULT_OBJECTS[TREE_OBJECT + (i + 1)] = { x: p[0], y: p[1], width: 63.7, height: 78.2 }; });
-  // puits.png (scripts/batiments/puits.py) : 3 images de 50×50 vues de haut à 45°, le puits
-  // seul (0), le puits avec le tuyau de la pompe (1), la pompe seule (2), posée par-dessus une
-  // fois achetée.
-  // modèle.pompe = la pompe est achetée ; modèle.pompeEnMarche = elle tourne (elle vibre alors
-  // d'un pixel vers la droite, toutes les PUMP_SHAKE_MS).
+  // puits.png (scripts/batiments/puits.py) : des images de 50×50 vues de haut à 45°, le puits seul (0).
   // (essai : le puits dessiné en définition double, 32 px par case, affiché à l'échelle `echelle` (1,3 fois plus petit
-  // que la définition double : 49 × 53 px de jeu) ; la pompe, une
-  // fois achetée, reste celle de puits.png, posée à `pompeX` px de jeu du bord gauche du puits)
-  const WELL = { key: 'puits', file: 'puits.png', frame: { frameWidth: 50, frameHeight: 50 }, object: 'puits', frames: { puits: 0, tuyau: 1, pompe: 2 },
-    hd: { key: 'puits_hd', file: 'puits_hd.png', object: 'puits', echelle: 0.5 / 1.3, pompeX: 1 },
-    // (la pompe en définition double, trois fois plus fine, tirée de la planche des machines ; son pied à
-    // `dy` px de jeu au-dessus du pied du puits, à `dx` px de son bord gauche)
-    pompeHd: { key: 'pompe_hd', file: 'pompe_hd.png', echelle: 1 / 3, dx: 36, dy: 5 } };
-  const PUMP_SHAKE_MS = 70;
-  // citerne.png (scripts/batiments/citerne.py) : des images de 28×58 vues de haut à 45°, 5 à
-  // la suite par niveau du réservoir (la cuve plus haute à chaque niveau), le tube de niveau
-  // vide (0) jusqu'à plein (4) : (niveau - 1) × 5 + remplissage. modèle.citerne = cette image, ou
-  // -1 tant que le réservoir n'est pas acheté.
-  const TANK = { key: 'citerne', file: 'citerne.png', frame: { frameWidth: 28, frameHeight: 58 }, object: 'citerne', max: 24,
-    // (la citerne en définition double, trois fois plus fine, tirée de la planche des machines : les mêmes images, dans
-    // le même ordre (scripts/carte/machines_hd.py), affichées à `echelle`)
-    hd: { key: 'citerne_hd', file: 'citerne_hd.png', frame: { frameWidth: 84, frameHeight: 174 }, object: 'citerne', echelle: 1 / 3 } };
+  // que la définition double : 49 × 53 px de jeu))
+  const WELL = { key: 'puits', file: 'puits.png', frame: { frameWidth: 50, frameHeight: 50 }, object: 'puits', frames: { puits: 0 },
+    hd: { key: 'puits_hd', file: 'puits_hd.png', object: 'puits', echelle: 0.5 / 1.3 } };
   // Les animaux de compagnie de la vie d'ambiance (chat.png, chien.png…) : 8 cases de 16×16
   // (leur ordre : CAT_FRAMES dans js/ambient-life.js). Sans l'image, pas d'animal ; rien d'autre ne change.
   const CAT_FRAME = { frameWidth: 16, frameHeight: 16 };
@@ -732,7 +714,7 @@ const CULTURE_MONTE = 0;
   // en rebondissant) sur la case au bout, à `pose` px sous son haut : le jeu en fait un morceau
   // de paille à ramasser en marchant dessus.
   const BOTTELEUSE = { devant: 6, bouche: 18, volMs: 380, secousse: 1, secousseMs: 60, bandeMs: 110, bande: 7, vitesse: 18, chuteMs: 420, pose: 14 };
-  const LONG_PRESS_MS = 450;   // appui maintenu sur la citerne : sa bulle (litres) s'affiche
+  const LONG_PRESS_MS = 450;   // un appui maintenu (sur une parcelle, un poste de travail…)
   const GROUND_CHECK_MS = 3000; // le fond de la carte est vérifié à ce rythme (voir repairGround)
   const SPRITE_CHECKS = 8;      // et, à chaque fois, autant d'arbres, de barrières ou de rochers
   const ZONE_LABEL_UP = 14;    // px de carte : l'étiquette de la zone passe au-dessus de la barrière
@@ -771,7 +753,7 @@ const CULTURE_MONTE = 0;
 
   const parties = [];
   global.FermeCarte = {
-    C: { T, CULTURE_MONTE, MAP, ZONE_TILES, SFX, VIEW_ROWS, ZOOM, ZONE_OBJECTS, TREE_OBJECT, TREE_FRAME, ORCHARD_FRAMES, ORCHARD_ADULT, TREE_BODY, CHOP_TREES, CHOP_FPS, FISHING, ROCKS, SPRINKLER, ROBOT, OCCLUDER_ALPHA, RAMASSABLES, BLOCS_CARTE, BETES, TALL_GRASS, COUP_FORT, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, PUMP_SHAKE_MS, TANK, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, INERTIA_MS, MAX_SPEED, PAN_MS, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_GAP, LABEL_HOLD_MS, BUBBLE_TIP_X, BUBBLE_TIP_Y, AIDE, ABEILLES, BOTTELEUSE, LONG_PRESS_MS, GROUND_CHECK_MS, SPRITE_CHECKS, ZONE_LABEL_UP, SOLEIL, HERBES },
+    C: { T, CULTURE_MONTE, MAP, ZONE_TILES, SFX, VIEW_ROWS, ZOOM, ZONE_OBJECTS, TREE_OBJECT, TREE_FRAME, ORCHARD_FRAMES, ORCHARD_ADULT, TREE_BODY, CHOP_TREES, CHOP_FPS, FISHING, ROCKS, SPRINKLER, ROBOT, OCCLUDER_ALPHA, RAMASSABLES, BLOCS_CARTE, BETES, TALL_GRASS, COUP_FORT, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, INERTIA_MS, MAX_SPEED, PAN_MS, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_GAP, LABEL_HOLD_MS, BUBBLE_TIP_X, BUBBLE_TIP_Y, AIDE, ABEILLES, BOTTELEUSE, LONG_PRESS_MS, GROUND_CHECK_MS, SPRITE_CHECKS, ZONE_LABEL_UP, SOLEIL, HERBES },
     clamp, pixelRatio, reducedMotion: K.reduit, v: K.v,
     // les méthodes de la scène, fichier par fichier (voir js/farm-stage.js : sceneClass)
     parties,

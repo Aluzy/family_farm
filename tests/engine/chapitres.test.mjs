@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/chapitres.test.mjs (ou node tests/run-tests.mjs chapitres).
    ========================================================================== */
 
-import { addItem, chapterProgress, chapterReached, completeChapter, createInitialState, DATA, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters } from '../../js/engine/index.js';
+import { addItem, plant, water, chapterProgress, chapterReached, completeChapter, createInitialState, DATA, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters } from '../../js/engine/index.js';
 import { assert, assertEqual, atChapter, atelier, farm, fillSheep, garden, kwh, ml, OBJECTIFS_MONDE, plantRipe, reach, runFor, sleepOnce, test, testBase } from './aide.mjs';
 
 /* ---------- Lot 9 : chapitres ---------- */
@@ -20,7 +20,7 @@ test('DATA Lot 9 : sept chapitres, objectifs (version 1.7 : ils ne débloquent p
   assertEqual(L.map((c) => c.etape), ['L\'héritage', 'Le grenier', 'Le poulailler', 'Le four et le livre de recette', 'Le troupeau', 'Toute l\'année', 'La ferme accomplie']);
   assertEqual(L.map((c) => c.debloque), [undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
   assertEqual(L.map((c) => c.objectifs.map((o) => [o.type, o.cible])), [
-    [['maison', 1], ['panneau', 1], ['pompe', 1], ['reservoir', 1], ['houe', 1], ['labours', 6], ['semis', 6], ['arrosees', 6], ['recoltes', 1]],
+    [['maison', 1], ['panneau', 1], ['houe', 1], ['labours', 6], ['semis', 6], ['arrosees', 6], ['recoltes', 1]],
     [['niveau', 2], ['cultures', 4], ['silo', 1], ['semisBle', 1], ['siloBle', 50], ['caleche', 50]],
     [['pontes', 7], ['amis', 1], ['objet', 4], ['hameaux', 1]],
     [['pains', 5], ['plats', 3], ['objet', 1], ['objet', 1], ['monde', 10]],
@@ -43,18 +43,19 @@ test('état initial Lot 9 : chapitre 1, compteurs à zéro, historique vide', ()
   const s = createInitialState(1);
   assertEqual(s.campagne, {
     chapitre: 1, fini: false, annonces: [], recompenses: [],
-    compteurs: { eauMl: 0, mwhMax: 0, carottes: 0, serieOeufs: 0, pains: 0, plats: [], laines: 0, repasInvites: 0, recoltes: 0, cultures: [], semisBle: 0, labours: 0, semis: 0, arroseesMax: 0, objets: {}, calecheVentes: 0, achatsHameaux: 0, pecheMer: 0 },
+    compteurs: { arrosages: 0, mwhMax: 0, carottes: 0, serieOeufs: 0, pains: 0, plats: [], laines: 0, repasInvites: 0, recoltes: 0, cultures: [], semisBle: 0, labours: 0, semis: 0, arroseesMax: 0, objets: {}, calecheVentes: 0, achatsHameaux: 0, pecheMer: 0 },
   });
   assertEqual(chapterReached(s), 1);
 });
 
 /* --- compteurs --- */
 
-test('compteurs : litres pompés au total, record de kWh stockés', () => {
-  const s = farm({ pump: true });
+test('compteurs : plantes arrosées au total, record de kWh stockés', () => {
+  const g = garden();
+  for (const id of ['potager-1', 'potager-2']) { assert(plant(g, id, 'carotte').ok); assert(water(g, id).ok); }
+  assertEqual(g.campagne.compteurs.arrosages, 2, 'une par plante arrosée');
+  const s = farm();
   runFor(s, 10);
-  assertEqual(s.campagne.compteurs.eauMl, s.jour.eau, 'mL pompés au total');
-  assert(s.campagne.compteurs.eauMl > ml(9.9), `eau ${s.campagne.compteurs.eauMl}`);
   const stored = s.batteries[0].chargeMwh;
   assertEqual(s.campagne.compteurs.mwhMax, stored, 'le record suit la charge');
   testFillBatteries(s);

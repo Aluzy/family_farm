@@ -1,5 +1,6 @@
 import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalog.js';
 import { fail } from './devices.js';
+import { puitsPose } from './arrosoir.js';
 import { countItem, freshLot, isFridgeable, keepLots, lotList, lotRank, pullLots, pushLots } from './inventory.js';
 import { boiteCounts, boitePosee, deposerBoite, placeBoite, rangementCommun, rangementDe, reprendreBoite } from './repas.js';
 import { fridgeCounts, fridgeRoom, moveToFridge } from './fridge.js';
@@ -318,7 +319,7 @@ export function lignesPlat(state, r, contenu = contenuGardeManger(state)) {
     if (o) prises.push({ objet: o, qte: ing.qte, garde: auGardeManger(o) });
     else manque.push(opts[0]);
   }
-  if (R.eau && !(state.eauMl >= R.eau * 1000)) manque.push('eau');
+  if (R.eau && !puitsPose(state)) manque.push('eau'); // un puits posé (F6)
   return { ok: !manque.length, prises, manque };
 }
 
@@ -370,7 +371,6 @@ export function platDuVillage(state) {
     } else takeWithSilo(state, x.objet, x.qte);
     utilise[x.objet] = (utilise[x.objet] || 0) + x.qte;
   }
-  if (R.eau) state.eauMl = Math.max(0, state.eauMl - R.eau * 1000);
   // (la boîte pleine de sortes : ce qu'elle n'attend pas retourne au coffre)
   faireDeLaPlace(state, G, sortie);
   const lots = lotList(G.store, sortie);

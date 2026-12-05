@@ -6,7 +6,7 @@
  * matin, vers la droite le soir, longues quand le soleil est bas, courtes à midi (presque
  * cachées derrière). Elles s'estompent à l'aube et au crépuscule ; la nuit, il n'y en a pas.
  *
- * Ce qui porte une ombre : les bâtiments, le puits, la citerne, le silo, les arbres du verger, et les
+ * Ce qui porte une ombre : les bâtiments, le puits, le silo, les arbres du verger, et les
  * arbres, buissons, barrières et rochers de la carte (leurs images, js/carte/ferme/decor.js,
  * pioche.js). Chaque ombre est la silhouette de son image, posée sur son pied et inclinée
  * (une transformation du canevas : cisaillement et écrasement). Les murs bâtis en blocs et les
@@ -70,7 +70,6 @@
         out.push({ src: f.source.image, sx: f.cutX, sy: f.cutY, sw: f.cutWidth, shh: f.cutHeight, x, y, w, h, flip: s.flipX, pied: pied == null ? y + h - SOLEIL.base : pied });
       };
       sprite(this.well);
-      sprite(this.tank);
       if (this.silo) sprite(this.silo.img, this.silo.pied);
       for (const e of (this.trees || new Map()).values()) sprite(e.sprite);
       for (const o of (this.occluders || []).concat(this.rocks || [])) if (o.img && o.tex && !o.gone) sprite(o.img, o.foot);

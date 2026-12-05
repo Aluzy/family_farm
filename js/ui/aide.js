@@ -2,7 +2,7 @@ import { finAide } from '../engine/compagnon.js';
 import { DATA, ingredientOptions } from '../engine/catalog.js';
 import { houseRepaired } from '../engine/depart.js';
 import { GAME_VERSION, STATE_VERSION } from '../engine/base.js';
-import { farmOpen, pumpFlow } from '../engine/devices.js';
+import { farmOpen } from '../engine/devices.js';
 import { energyStats } from '../engine/energy.js';
 import { cropProduct, hasHoe, seedStock } from '../engine/crops.js';
 import { chapterCount, chapterProgress, plantableCropsFor } from '../engine/campaign.js';
@@ -43,9 +43,7 @@ function cropsLine(lieu, what) {
     .map((c) => {
       const d = DATA.CULTURES[c];
       const out = DATA.OBJETS[cropProduct(c)];
-      return what === 'eau'
-        ? `${d.icone} ${d.nom.toLowerCase()} ${formatQty(d.litres)} L`
-        : `${d.icone} ${d.nom.toLowerCase()} : ${d.rendement} ${out.nom.toLowerCase()} en ${daysLabel(d.stades)}`;
+      return `${d.icone} ${d.nom.toLowerCase()} : ${d.rendement} ${out.nom.toLowerCase()} en ${daysLabel(d.stades)}`;
     })
     .join(' · ');
 }
@@ -55,7 +53,7 @@ function stationRecipesLine(id) {
     .map((r) => {
       const def = DATA.RECETTES[r];
       const ing = def.ingredients.map((i) => `${formatQty(i.qte)} ${ingredientOptions(i).map((it) => DATA.OBJETS[it].nom.toLowerCase()).join(' ou ')}`).join(' + ');
-      const eau = def.eau ? ` + ${formatQty(def.eau)} L d'eau` : '';
+      const eau = def.eau ? ' + de l\'eau (un puits)' : '';
       return `${def.icone} ${def.nom} : ${ing}${eau} (${formatQty(def.temps)} s)`;
     })
     .join(' ; ');
@@ -106,40 +104,26 @@ const HELP = {
     role: `Transforme le soleil en électricité, rangée dans la batterie, de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h seulement. Il a son niveau, son usure et son interrupteur.`,
     conso: 'Aucune.',
     prod: `${listNum(DATA.RESEAU.panneau.whParS, 'Wh/s')} selon le niveau. L'usure en retire jusqu'à ${formatNumber((DATA.USURE.PANNE * 100) / DATA.USURE.DIVISEUR_RENDEMENT)} %. En ce moment : ${formatWhRate(energyStats(state).production)}.`,
-    note: `Le soir et la nuit, la pompe et le réfrigérateur vivent sur la batterie. Améliorer : ${levelCosts('panneau')}.`,
+    note: `Le soir et la nuit, les machines et le réfrigérateur vivent sur la batterie. Améliorer : ${levelCosts('panneau')}.`,
   }),
   batterie: () => ({
     nom: 'Batterie',
     role: 'Stocke l\'électricité du panneau, pour le soir et la nuit. Elle ne se décharge jamais d\'elle-même.',
-    conso: 'Aucune : elle alimente la pompe (dont l\'eau sert aussi aux asperseurs), le moulin, les chaînes de production, le réfrigérateur et la station de charge du robot.',
+    conso: 'Aucune : elle alimente le moulin, les chaînes de production, le réfrigérateur et la station de charge du robot.',
     prod: `Capacité : ${listNum(DATA.RESEAU.batterie.wh, 'Wh')} selon le niveau (l'usure réduit la capacité utile). En ce moment : ${formatNumber(Math.floor(energyStats(state).charge / 1000))} / ${formatWh(energyStats(state).capacite)}.`,
     note: `Améliorer : ${levelCosts('batterie')}.`,
-  }),
-  pompe: () => ({
-    nom: 'Pompe',
-    role: 'Tire l\'eau du puits vers le réservoir, tant qu\'il reste de la place.',
-    conso: `${formatNumber(DATA.POMPE.WH_PAR_L)} Wh par litre pompé, soit ${formatWhRate(pumpFlow(state.pompe) * DATA.POMPE.WH_PAR_L)} à plein débit au niveau ${state.pompe.niveau}.`,
-    prod: `Débit : ${listNum(DATA.RESEAU.pompe.litresParS, 'L/s')} selon le niveau.`,
-    note: `Sans énergie, elle attend ; avec peu d'énergie, elle pompe au prorata. Améliorer : ${levelCosts('pompe')}.`,
-  }),
-  reservoir: () => ({
-    nom: 'Réservoir',
-    role: 'Garde l\'eau pompée pour les arrosages et le pain.',
-    conso: 'Aucune.',
-    prod: `Capacité : ${listNum(DATA.RESEAU.reservoir.litres, 'L')} selon son niveau.`,
-    note: `Agrandir : ${levelCosts('reservoir')}.`,
   }),
   potager: () => ({
     nom: DATA.POTAGER.NOM,
     role: `Planter, arroser, récolter : toutes les cultures poussent ici, sur n'importe quelle parcelle. Une plante arrosée gagne un stade ${DATA.TEMPS.POUSSE_HEURES} heures plus tard (de jour comme de nuit), puis redemande de l'eau ; sans eau, elle attend. La parcelle se libère après la récolte ; sur la carte, ta récolte entre dans l'inventaire quand ton personnage la ramasse (une bulle « +x » au-dessus de lui). Chaque culture arrive à son niveau (⭐ dans le bandeau). Le blé nourrit les poules et donne la farine ; il ne se plante qu'une fois le Silo construit. Le tournesol donne l'huile, le riz et le houblon servent en cuisine.`,
-    conso: `Eau par arrosage : ${cropsLine('potager', 'eau')}.`,
+    conso: 'Une charge d\'arrosoir par arrosage (à la lune décroissante, un geste sur deux est gratuit).',
     prod: `${cropsLine('potager', 'recolte')}.`,
-    note: `Version 1.15 : toute l'herbe de la carte se cultive. La houe (fabriquée à l'Atelier) change une tuile d'herbe en terre, ${DATA.PERSONNAGE.COUTS.labourer} d'énergie la tuile ; une terre vide se rebouche gratuitement. Pas sur les chemins, l'eau, les pierres, les arbres et les arbustes, ni aux abords des bâtiments (Poulailler, Étable, Moulin, Serre, Verger). Le nombre de tuiles de terre est plafonné par le niveau (${DATA.NIVEAUX.TUILES.filter((x, i, a) => a.indexOf(x) === i).join(' / ')}). L'arrosage, la récolte et le semis automatiques s'acquièrent dans l'Arbre des technologies (branches Eau et Culture)  : la récolte et le semis, par un robot qui, chaque matin à ${DATA.ROBOT.HEURE} h, dresse sa liste de tâches et les fait une à une (il roule jusqu'à la parcelle puis travaille ${DATA.ROBOT.MINUTES} minutes). Sa batterie tient ${DATA.ROBOT.BATTERIE.TACHES} tâches à 100 % d'autonomie ; vide, il rentre à sa station de charge, à côté de la maison, et reprend sa liste une fois rechargé. La station prend l'électricité de la ferme (${DATA.ROBOT.BATTERIE.WH_TACHE} Wh par tâche, ${DATA.ROBOT.BATTERIE.CHARGE_WH_S} Wh/s), quand il est au repos et la nuit. Un appui sur le robot ou sa station : sa batterie, et +${DATA.ROBOT.BATTERIE.PALIER_PCT} % d'autonomie pour ${DATA.ROBOT.BATTERIE.PALIER_PRIX} 💰 ; l'arrosage, tous les matins à ${DATA.TEMPS.ARROSAGE_HEURE} h, par des asperseurs qui tournent au milieu des cultures (une plante arrosée à ${DATA.TEMPS.ARROSAGE_HEURE} h gagne son stade le lendemain à la même heure) ; ils repassent dans la journée pour les plantes qui ont soif plus tard (semées après ${DATA.TEMPS.ARROSAGE_HEURE} h).`,
+    note: `Version 1.15 : toute l'herbe de la carte se cultive. La houe (fabriquée à l'Atelier) change une tuile d'herbe en terre, ${DATA.PERSONNAGE.COUTS.labourer} d'énergie la tuile ; une terre vide se rebouche gratuitement. Pas sur les chemins, l'eau, les pierres, les arbres et les arbustes, ni aux abords des bâtiments (Poulailler, Étable, Moulin, Serre, Verger). Le nombre de tuiles de terre est plafonné par le niveau (${DATA.NIVEAUX.TUILES.filter((x, i, a) => a.indexOf(x) === i).join(' / ')}). La récolte et le semis automatiques s'acquièrent dans l'Arbre des technologies (branche Culture) : ils se font par un robot qui, chaque matin à ${DATA.ROBOT.HEURE} h, dresse sa liste de tâches et les fait une à une (il roule jusqu'à la parcelle puis travaille ${DATA.ROBOT.MINUTES} minutes). Sa batterie tient ${DATA.ROBOT.BATTERIE.TACHES} tâches à 100 % d'autonomie ; vide, il rentre à sa station de charge, à côté de la maison, et reprend sa liste une fois rechargé. La station prend l'électricité de la ferme (${DATA.ROBOT.BATTERIE.WH_TACHE} Wh par tâche, ${DATA.ROBOT.BATTERIE.CHARGE_WH_S} Wh/s), quand il est au repos et la nuit. Un appui sur le robot ou sa station : sa batterie, et +${DATA.ROBOT.BATTERIE.PALIER_PCT} % d'autonomie pour ${DATA.ROBOT.BATTERIE.PALIER_PRIX} 💰 . L'asperseur (fabriqué à l'Atelier avec ${DATA.ATELIER.RECETTES.asperseur.entrees.lingot_platine} lingots de platine) se pose sur une tuile : chaque matin à ${DATA.TEMPS.ARROSAGE_HEURE} h, il arrose les 8 tuiles autour de lui, sans pompe ni électricité (une plante arrosée à ${DATA.TEMPS.ARROSAGE_HEURE} h gagne son stade le lendemain à la même heure) ; il repasse dans la journée pour les plantes qui ont soif plus tard.`,
   }),
   serre: () => ({
     nom: 'Serre',
     role: `Des légumes à l'abri, et les cultures de rente (${cashCrops().map((c) => DATA.CULTURES[c].nom.toLowerCase()).join(', ')}) qu'on ne trouve qu'ici.`,
-    conso: `Eau par arrosage : ${cropsLine('serre', 'eau')}.`,
+    conso: 'Une charge d\'arrosoir par arrosage.',
     prod: `${cropsLine('serre', 'recolte')}. Les cultures de rente ne se mangent pas : elles servent à la vente et aux recettes de luxe.`,
     note: 'Elle se bâtit : une pièce close avec le bac à semis (fabriqué à l\'Atelier) ; ses parcelles sont les cases libres de la pièce.',
   }),
@@ -272,7 +256,7 @@ const HELP = {
         ['Construire à l\'étage', 'Au-dessus d\'une pièce close qui a un escalier, ou dont tous les murs montent à l\'étage (l\'escalier peut venir à la fin), choisis le niveau 1 dans le mode Construire : on y bâtit comme au sol. Le niveau 2 marche de même, au-dessus d\'une pièce dont les murs font 3 blocs de haut (on y monte par un escalier posé à l\'étage) : les mêmes outils (papier peint 🧻 compris), et on dort dans ses lits. Murs, fenêtres, portes, sols, meubles (qu\'on tourne et qu\'on repeint), tableaux accrochés aux murs, lanternes et décorations du jardin ; Annuler, la pipette (un appui maintenu) et le glissement d\'un meuble pour le déplacer marchent aussi. Le four, la cuisinière, le réfrigérateur et la boîte à nourriture s\'y posent aussi, et y servent comme en bas ; seul ce qui sert dehors reste au sol.'],
         ['Ton lit', 'Ton personnage dort dans le premier lit (ou la première paillasse) de tes pièces closes. Touche un autre lit, toit levé ou à l\'étage : « Tu veux choisir ce lit ? ». Oui, il y dormira ; le membre de la famille qui y dormait prend ton ancien lit.'],
         // fiche 19 : le compagnon aide à la ferme (js/engine/compagnon.js)
-        ['Ton compagnon aide', `L'autre adulte de la famille s'occupe des bêtes et, de ${DATA.COMPAGNON.HEURES[0]} h à ${finAide()} h (le soir, il ne travaille plus), quand il n'a pas trop faim, prend des initiatives : il arrose quelques légumes qui ont soif (${DATA.COMPAGNON.ARROSER.PAR_FOIS} à la fois, ${DATA.COMPAGNON.ARROSER.PAR_JOUR} par jour au plus ; sans eau au réservoir, avec son arrosoir, qu'il remplit au puits), prépare un repas à la cuisinière quand la famille a faim (le plat va au réfrigérateur ou dans la boîte à nourriture : chacun le mange quand il a faim) et ramasse un peu de bois ou de pierres autour de la ferme. Chaque tâche lui donne faim, rien ne te coûte d'énergie, et une notification dit ce qu'il a fait. Dans la Famille, décoche « Le laisser aider à la ferme » pour qu'il te laisse faire.`],
+        ['Ton compagnon aide', `L'autre adulte de la famille s'occupe des bêtes et, de ${DATA.COMPAGNON.HEURES[0]} h à ${finAide()} h (le soir, il ne travaille plus), quand il n'a pas trop faim, prend des initiatives : il arrose quelques légumes qui ont soif (${DATA.COMPAGNON.ARROSER.PAR_FOIS} à la fois, ${DATA.COMPAGNON.ARROSER.PAR_JOUR} par jour au plus ; dès qu'un puits est posé), prépare un repas à la cuisinière quand la famille a faim (le plat va au réfrigérateur ou dans la boîte à nourriture : chacun le mange quand il a faim) et ramasse un peu de bois ou de pierres autour de la ferme. Chaque tâche lui donne faim, rien ne te coûte d'énergie, et une notification dit ce qu'il a fait. Dans la Famille, décoche « Le laisser aider à la ferme » pour qu'il te laisse faire.`],
         ['Demander de l\'aide', `Touche ton compagnon sur la carte : il vient à côté de toi et te demande s'il peut t'aider. Réponds « Oui », puis choisis : ramasser les légumes mûrs de tes cultures (la Serre comprise), arroser ce qui a soif, récolter les fruits de tes arbres, cuisiner un plat à la cuisinière (s'il a les ingrédients), ou nourrir les animaux (les poules, avec ton blé ; les moutons et les vaches mangent la paille d'eux-mêmes la nuit). Il s'y met tout de suite et va jusqu'au bout (ce qu'il récolte va dans l'inventaire), jusqu'à ${DATA.FAMILLE.HORAIRE.FIN_TRAVAIL_ADULTES} h ; s'il a trop faim, ou s'il n'y a rien à faire, il te le dit.`],
         ['Qualité de l\'affichage', 'Sur un téléphone, le jeu se dessine en qualité « économie » pour rester fluide : l\'image un peu moins fine, le brouillard et la lumière de la nuit en plus gros points, la mer sans ses vagues d\'écume, les arbres faits plus près de toi. Les Options (Affichage) la règlent : « Auto » (économie sur un téléphone, normale sur un ordinateur), « Économie » ou « Normale ». Ta partie n\'en dépend pas.'],
       ],
@@ -387,7 +371,7 @@ function openHelpModal(id) {
   if (id === 'chaines') { ouvrirModeEmploi(); return; }   // (le mode d'emploi illustré : js/ui/chaines-aide.js)
   if (!HELP[id]) return;
   const h = HELP[id]();
-  const sym = id === 'reservoir' ? 'b-reservoir' : `b-${id}`;
+  const sym = `b-${id}`;
   openModal(`
     <div class="help-head">${h.icone ? `<span class="help-emoji" aria-hidden="true">${h.icone}</span>` : artPx([sym])}<h2 id="help-title">${h.nom}</h2></div>
     <ul class="help-list">
@@ -412,7 +396,7 @@ const TUTO = {
       ? 'Une terre sauvage, sans maison : ramasse les petites pierres et les morceaux de bois (un appui dessus), cueille les baies des buissons pour reprendre des forces (même épuisé) ou coupe-les à la hache pour leur bois, pose l\'Atelier (menu, 🔨 Construire) et touche-le pour y fabriquer une faux pour faucher l\'herbe haute (ses fibres), puis des murs, une porte et une paillasse, puis bâtis une pièce close avec la case 🔨 de la roue des outils (la porte se pose sur une case libre, ou à la place d\'un mur). Ce sera ton foyer : on y dort.'
       : !farmOpen(state)
       ? `Ton foyer est bâti. Ici, tout se fait d'abord à la main : fabrique à l'Atelier un puits et un arrosoir, pose le puits dehors avec la case 🔨, remplis l'arrosoir au puits (un appui dessus : ton personnage y va et puise ; sa jauge bleue, dans la roue des outils, dit l'eau qui reste) et arrose tes plantes. Le port, au bout du chemin, commerce avec toi à partir du niveau ${unlockLevel('marche')}. Au niveau ${unlockLevel('energie')}, le panneau solaire, la pompe, la citerne et la batterie (il faut des lingots : le minerai des gisements, fondu au four) pomperont l'eau pour toi : l'automatisation commence.`
-      : `Le panneau solaire charge la batterie de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h ; la pompe s'en sert pour remplir le réservoir (${formatNumber(DATA.POMPE.WH_PAR_L)} Wh par litre). Chaque arrosage puise dans le réservoir : maintiens le doigt sur la citerne pour voir son niveau.${stageUsable() ? ' Sur la carte, touche le panneau solaire ou la batterie pour l\'énergie, le puits ou la citerne pour l\'eau.' : ''}`),
+      : `Le panneau solaire charge la batterie de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h ; elle fait tourner les machines. L'arrosoir se remplit au puits ; un asperseur posé arrose chaque matin les 8 tuiles autour de lui.${stageUsable() ? ' Sur la carte, touche le panneau solaire ou la batterie pour l\'énergie, le puits pour l\'eau.' : ''}`),
   },
   potager: {
     titre: '🌱 La zone de culture',
@@ -568,7 +552,7 @@ export function openAboutModal() {
     penalite('PEREMPTION') ? `La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait, et les aliments hors frigo vieillissent (ils périment en ${Math.min(...durees)} à ${Math.max(...durees)} nuits).`
       : 'La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait. Rien ne se perd pendant ton absence : les aliments ne se gâtent pas, les plantes attendent, les bêtes pas nourries ne produisent rien mais ne s\'en vont pas, et le bonheur de la famille ne baisse pas.',
     `Ton énergie (⚡, 0 à ${DATA.PERSONNAGE.MAX}, + ${DATA.PERSONNAGE.ENDURANCE} par niveau : l'endurance) : chaque action au clic en coûte (${Object.entries(DATA.PERSONNAGE.COUTS).map(([a, n]) => `${ACTIONS_NOMS[a] || a} ${formatNumber(n)}`).join(', ')}), un peu moins quand la famille est heureuse (jusqu'à −${DATA.PERSONNAGE.BONHEUR_REDUCTION} %), avec les technologies et l'équipement, mais jamais moins de ${DATA.PERSONNAGE.PLANCHER} % de ce coût. Au réveil, ${DATA.PERSONNAGE.REVEIL_REPAS > 0 ? `elle remonte à ${DATA.PERSONNAGE.REVEIL_BASE} % de la jauge, et jusqu'à la jauge pleine si le reste de la famille se couche rassasié` : `elle remonte à ${DATA.PERSONNAGE.REVEIL_BASE} % de la jauge`} ; un aliment mangé dans la journée rend sa valeur (son énergie ÷ ${DATA.PERSONNAGE.MANGER_DIVISEUR}, + ${DATA.PERSONNAGE.MANGER_BONUS} %, arrondie au-dessus). Les automatisations ne coûtent rien.`,
-    `Électricité : panneau (de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h) → batterie → pompe (son eau sert aussi aux asperseurs de l'arrosage automatique), moulin, chaînes de production, réfrigérateur, station de charge du robot. ${penalite('USURE') ? `Un appareil en marche s'use d'un point toutes les ${formatNumber(DATA.USURE.HEURES_PAR_POINT)} heures de jeu ; l'entretenir coûte ${formatNumber(DATA.USURE.TAUX_ENTRETIEN)} % de son prix, le réparer après une panne ${formatNumber(DATA.USURE.TAUX_REPARATION)} % (arrondis à l'entier supérieur).` : 'Les appareils ne s\'usent pas et ne tombent pas en panne.'}`,
+    `Électricité : panneau (de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h) → batterie → moulin, chaînes de production, réfrigérateur, station de charge du robot. ${penalite('USURE') ? `Un appareil en marche s'use d'un point toutes les ${formatNumber(DATA.USURE.HEURES_PAR_POINT)} heures de jeu ; l'entretenir coûte ${formatNumber(DATA.USURE.TAUX_ENTRETIEN)} % de son prix, le réparer après une panne ${formatNumber(DATA.USURE.TAUX_REPARATION)} % (arrondis à l'entier supérieur).` : 'Les appareils ne s\'usent pas et ne tombent pas en panne.'}`,
     reglesIle(state).commerce,
     reglesIle(state).paliers,
     `Arbre des technologies : ${Object.keys(DATA.ARBRE.noeuds).length} technologies en ${DATA.ARBRE.branches.length} branches, payées en points de technologie (PT : paliers de l'île franchis, jalons de maîtrise, mode libre), en pièces et en ressources (bois, pierre, puis lingots fondus au Four avec le minerai des gisements). Les automatisations (arrosage, récolte, semis, nourrissage, tonte) et certaines recettes s'y débloquent.`,

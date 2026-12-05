@@ -327,7 +327,7 @@ export function newFridgeNightStats() {
 }
 
 export function newNightStats() {
-  return { besoin: 0, energie: 0, couverture: 100, mange: {}, perdus: {}, oeufs: 0, lait: 0, etable: newStableReport(), termine: {}, auto: newAutoReport(), fruits: {}, frigo: newFridgeNightStats(), pluie: 0, entretiens: [] };
+  return { besoin: 0, energie: 0, couverture: 100, mange: {}, perdus: {}, oeufs: 0, lait: 0, etable: newStableReport(), termine: {}, auto: newAutoReport(), fruits: {}, frigo: newFridgeNightStats(), entretiens: [] };
 }
 
 // Première étape nocturne : les enfants mangent (seulement si leur repas de 20 h n'a pas eu lieu :

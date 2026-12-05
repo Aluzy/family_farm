@@ -18,6 +18,7 @@ import {
 import {
   affamer, assert, assertEqual, atChapter, atelier, boite, fillSheep, ml, partie, pature, plantRipe, reach,
   runFor, setInv, sleepOnce, test, tireless,
+  remplir,
 } from './aide.mjs';
 
 const P = () => DATA.VILLAGE.PALIERS;
@@ -132,7 +133,7 @@ test('palier 1 « S\'installer » par les gestes : foyer, houe, labour, semis, a
   addItem(s, 'graine_carotte', 6);
   const ids = s.potager.parcelles.map((p) => p.id);
   for (const id of ids) assert(plant(s, id, 'carotte').ok, `semis ${id}`);
-  s.eauMl = ml(1000);
+  remplir(s);
   for (const id of ids) assert(water(s, id).ok, `arrosage ${id}`);
   assertEqual(oks(s), [true, true, true, true, true, false]);
   updateChapters(s);

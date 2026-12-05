@@ -43,7 +43,6 @@
     moulin: ["ambiance/moulin"],
     feu: ["ambiance/feu"],
     asperseur: ["ambiance/asperseur"],
-    pompe: ["ambiance/pompe"],
     robot: ["ambiance/robot"],
     moulinet: ["ambiance/moulinet"],
     oiseau: ["nature/oiseau_1", "nature/oiseau_2", "nature/oiseau_3", "nature/oiseau_4", "nature/oiseau_5", "nature/oiseau_6", "nature/oiseau_7", "nature/oiseau_8"],
@@ -127,7 +126,7 @@
     outils: ['effets', 0.75], ramasser: ['effets', 0.55], peche: ['effets', 0.65], chantier: ['effets', 0.6],
     machines: ['monde', 0.55], monde: ['effets', 0.6], pas: ['effets', 0.4], interface: ['interface', 0.5] };
   const PROPRE = {
-    moulin: ['monde', 0.5], feu: ['monde', 0.45], asperseur: ['monde', 0.35], pompe: ['monde', 0.35], robot: ['monde', 0.4],
+    moulin: ['monde', 0.5], feu: ['monde', 0.45], asperseur: ['monde', 0.35], robot: ['monde', 0.4],
     abeilles: ['monde', 0.4], moulinet: ['effets', 0.45],
     arbre_tombe: ['effets', 0.85], dodo: ['interface', 0.45], echelle: ['effets', 0.6], ouvre: ['interface', 0.35],
     ferme: ['interface', 0.3], onglet: ['interface', 0.35], info: ['interface', 0.3], niveau: ['interface', 0.6],
@@ -494,7 +493,7 @@
   // pas de fond d'eau : ni la mer, ni les lacs, ni les rivières, ni les mares n'ont de boucle (le
   // bruit montait dès qu'on approchait d'une rive) ; restent les pas dans l'eau et les grenouilles
   const NATURE = ['oiseaux_matin', 'oiseaux_jour', 'grillons_soir', 'grillons_nuit', 'vent', 'pluie', 'grenouilles', 'foret', 'montagne'];
-  const SOURCES = ['moulin', 'meule', 'feu', 'pompe', 'asperseur', 'robot', 'abeilles'];
+  const SOURCES = ['moulin', 'meule', 'feu', 'asperseur', 'robot', 'abeilles'];
   // les bêtes de la ferme : le cri de chaque sorte, et ce qu'on entend en plus de temps en temps
   // (les poussins, la clochette d'une vache, le cheval qui s'ébroue). Pas de fond d'ambiance
   // autour des bâtiments : seulement les cris.
@@ -567,7 +566,6 @@
       source('s:moulin', 'moulin', tour ? { x: (tour.c0 + tour.c1 + 1) / 2 * T, y: (tour.r0 + tour.r1 + 1) / 2 * T } : null, p, 22);
       const pm = proche(meules, p); source('s:meule', 'moulin', pm && pm.o, p, 10, 0.6);
       const pf = proche(fours, p); source('s:feu', 'feu', pf && pf.o, p, 9);
-      source('s:pompe', 'pompe', m && m.pompeEnMarche && (FS.pump || FS.well) ? (FS.pump || FS.well) : null, p, 10);
       const asp = FS.sprinklers ? Array.from(FS.sprinklers.values()).filter((o) => o.on) : [];
       const pa = proche(asp, p); source('s:asperseur', 'asperseur', pa && pa.o, p, 12);
       source('s:robot', 'robot', FS.bot && FS.bot.m && FS.bot.m.etat === 'travail' ? FS.bot : null, p, 12);

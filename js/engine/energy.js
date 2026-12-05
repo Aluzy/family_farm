@@ -1,12 +1,12 @@
 import { DATA } from './catalog.js';
 import {
-  allDevices, batteryCapacity, drawsPower, isBroken, needsService, panelOutput, perSecond, perTick, pumpFlow,
-  storageCapacity, storedEnergy, sunlitMs, tankCapacity,
+  allDevices, batteryCapacity, drawsPower, isBroken, needsService, panelOutput, perSecond, perTick,
+  storageCapacity, storedEnergy, sunlitMs,
 } from './devices.js';
 import { availableEnergy, runFridge } from './fridge.js';
 import { runCooking, runElectricStation } from './kitchen.js';
 import { refreshUnlocks, techFlag, techPct } from './techtree.js';
-import { bumpCounter, chapitresAuPas, noteEnergyRecord } from './campaign.js';
+import { chapitresAuPas, noteEnergyRecord } from './campaign.js';
 import { awakeHours, nightActive } from './clock.js';
 import { growDue } from './crops.js';
 import { figerStation, irrigate, robotStep, runRobotCharge } from './automation.js';
@@ -43,7 +43,7 @@ export function storeEnergy(state, energy) {
 
 // Prélève jusqu'à `energy` mWh dans les batteries, en sens inverse de la liste :
 // la dernière remplie se vide la première. Renvoie l'énergie réellement fournie.
-// Tous les consommateurs (pompe, puis moulin, chaînes, réfrigérateur) passent ici.
+// Tous les consommateurs (réfrigérateur, moulin, chaînes, robot) passent ici.
 export function drawEnergy(state, energy) {
   let rest = energy;
   // version 1.12 : d'abord la production du moment qui n'a pas trouvé de place en batterie
@@ -81,9 +81,8 @@ export function drawNightEnergy(state, energy) {
 // `run(state, dtMs)` prélève son énergie avec drawEnergy().
 export const CONSUMERS = [
   // Lot 8 : le frigo est une charge permanente, servie avant les autres pour que
-  // la nourriture passe avant l'eau et les transformations.
+  // la nourriture passe avant les transformations.
   { id: 'frigo', run: runFridge },
-  { id: 'pompe', run: runPump },
   { id: 'moulin', run: (state, dtMs) => runElectricStation(state, 'moulin', dtMs) },
   // les chaînes de production de la ferme générée (js/engine/chaines.js)
   { id: 'chaines', run: (state, dtMs) => runChaines(state, dtMs) },
@@ -91,7 +90,7 @@ export const CONSUMERS = [
   { id: 'robot', run: (state, dtMs) => runRobotCharge(state, dtMs) },
 ];
 
-// Arbre v2 (Délestage intelligent) : sous le seuil de charge totale, la pompe,
+// Arbre v2 (Délestage intelligent) : sous le seuil de charge totale,
 // le Moulin et la Presse se mettent en pause pour garder le froid du frigo. Ils ne repartent qu'au-dessus
 // de `reprise` % (state.flux.delestage : en pause au début de ce pas, flowStep) : sans cet écart, une
 // batterie qui oscillait autour du seuil (le panneau la remonte, une chaîne la vide) les arrêtait et les
@@ -102,31 +101,6 @@ export function loadShedding(state) {
   const cap = state.batteries.reduce((t, b) => (b.allume && !isBroken(b) ? t + batteryCapacity(b) : t), 0);
   const seuil = state.flux && state.flux.delestage && d.reprise > d.seuil ? d.reprise : d.seuil;
   return cap > 0 && availableEnergy(state) * 100 < cap * seuil;
-}
-
-// La pompe remplit le réservoir si elle est allumée, en état, et que le
-// réservoir n'est pas plein. Si l'énergie manque, elle tourne au prorata
-// (au mL près : chaque mL coûte WH_PAR_L mWh).
-function runPump(state, dtMs) {
-  const p = state.pompe;
-  p.debit = 0;
-  p.conso = 0;
-  if (!p.allume || isBroken(p)) return;
-  const room = tankCapacity(state) - state.eauMl;
-  if (room <= 0) return;
-  if (loadShedding(state)) return; // arbre v2 : délestage
-  // mWh par mL × % (Pompe à haut rendement) : le coût d'un lot de mL est arrondi vers le haut.
-  const kPct = DATA.POMPE.WH_PAR_L * techPct(state, 'whParLitre');
-  const wanted = Math.min(perTick(pumpFlow(p), dtMs), room);
-  const ml = Math.min(wanted, Math.floor((availableEnergy(state) * 100) / kPct));
-  if (ml <= 0) return;
-  const got = drawEnergy(state, Math.ceil((ml * kPct) / 100));
-  state.eauMl += ml;
-  state.jour.eau += ml;
-  bumpCounter(state, 'eauMl', ml); // Lot 9
-  p.debit = perSecond(ml, dtMs);
-  p.conso = perSecond(got, dtMs);
-  state.flux.eau = p.debit;
 }
 
 /* ---------- la boucle de simulation ---------- */
@@ -199,7 +173,6 @@ function flowStep(state, dtMs) {
     b.entree = 0;
     b.sortie = 0;
   }
-  state.flux.eau = 0;
 
   // a. production : le panneau allumé et non en panne, seulement au soleil
   // (version 1.6 : de 7 h à 19 h ; un pas qui chevauche 7 h ou 19 h produit au prorata)
@@ -247,7 +220,6 @@ export function wearStep(state, dtMs) {
     let worked = false;
     if (d.type === 'panneau') worked = d.prod > 0;
     else if (d.type === 'batterie') worked = d.entree > 0 || d.sortie > 0;
-    else if (d.type === 'pompe') worked = d.debit > 0;
     else if (drawsPower(d.type)) worked = d.conso > 0; // Lots 5 et 8 : il tourne vraiment
     if (!worked) continue;
     d.usureMs = (d.usureMs || 0) + dtMs;
@@ -310,12 +282,6 @@ export function deviceStatus(state, d) {
     if (!job) { code = 'repos'; label = 'Au repos'; }
     else if (d.conso > 0) { code = 'marche'; label = 'En marche'; }
     else { code = 'attente'; label = 'En pause : énergie manquante'; }
-  } else {
-    // FLU-34 : pompe achetée sans réservoir : rien à remplir, mais pas « plein »
-    if (state.reservoir && state.reservoir.achete === false) { code = 'sansreservoir'; label = 'Pas encore de réservoir'; }
-    else if (state.eauMl >= tankCapacity(state)) { code = 'plein'; label = 'Réservoir plein'; }
-    else if (d.debit > 0) { code = 'marche'; label = 'En marche'; }
-    else { code = 'attente'; label = 'En attente d\'énergie'; }
-  }
+  } else { code = 'marche'; label = 'En marche'; }
   return { code, label, badge: needsService(d) ? 'À entretenir' : '' };
 }

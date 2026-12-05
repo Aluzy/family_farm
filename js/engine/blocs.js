@@ -72,12 +72,12 @@ export function solAt(state, tile) {
   return solsPoses(state)[tile] || (cheminDehorsSur(state, tile) ? 'chemin' : null);
 }
 
-// Ce qui est posé sur les blocs (la pompe sur le puits, un tableau sur un mur) : { [case]: sorte }.
+// Ce qui est posé sur les blocs (un tableau sur un mur) : { [case]: sorte }.
 export function blocsDessusPoses(state) {
   return state.blocsDessus && typeof state.blocsDessus === 'object' ? state.blocsDessus : {};
 }
 
-// Ce qui est posé sur le bloc de `tile` (la pompe sur le puits : state.blocsDessus), ou null.
+// Ce qui est posé sur le bloc de `tile` (un tableau sur un mur : state.blocsDessus), ou null.
 export function blocDessus(state, tile) {
   return blocsDessusPoses(state)[tile] || null;
 }
@@ -980,14 +980,14 @@ export function poseStatus(state, sorte, tile, sens = 0) {
   if (changeMur(blocAt(state, tile), sorte)) {
     return hauteurMur(state, tile) > 1 ? { ok: false, raison: 'Ce mur est rehaussé : reprends d\'abord ses blocs du dessus.' } : { ok: true };
   }
-  if (s.unique && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà ${s.nom.toLowerCase() === 'citerne' ? 'une' : 'un'} ${s.nom.toLowerCase()} sur la ferme.` };
+  if (s.unique && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà un ${s.nom.toLowerCase()} sur la ferme.` };
   // la station du robot : quand il est là (récolte ou semis automatiques)
   if (s.robot && !robotOn(state)) return { ok: false, raison: 'Il faut d\'abord le robot : la récolte ou le semis automatiques (arbre des technologies).' };
   if (s.appareil) {
     const r = starterBlock(state, s.appareil);
     if (r) return { ok: false, raison: r };
   }
-  // la pompe : sur le puits, sans prendre de case
+  // ce qui s'accroche (un tableau sur un mur) : sans prendre de case
   if (s.sur) {
     const sous = sorteDe(s.sur), b = sorteDe(blocAt(state, tile));
     // (un tableau : sur un mur, quel qu'il soit)
@@ -1215,7 +1215,7 @@ function poser(state, sorte, tile, sens = 0) {
     state.blocs[tile] = sorte;
     setFenetre(state, tile, null);
   }
-  // le panneau, la pompe, la citerne, la batterie : l'appareil est là (étape 5b-2)
+  // le panneau, la batterie : l'appareil est là (étape 5b-2)
   if (s.appareil) installStarter(state, s.appareil);
   // une ruche : vide, elle commence à se remplir (js/engine/ruches.js)
   if (s.ruche) ruchePosee(state, tile);
@@ -1237,7 +1237,7 @@ function poser(state, sorte, tile, sens = 0) {
 
 // Reprend le bloc de `tile` : son objet revient dans l'inventaire (l'Atelier redevient à
 // poser). Une paillasse d'une pièce qui s'ouvre reste là, mais on n'y dort plus. Ce qui est
-// posé dessus d'abord (la pompe sur le puits), puis le bloc, puis le sol (le plancher).
+// posé dessus d'abord (un tableau), puis le bloc, puis le sol (le plancher).
 export function reprendreBloc(state, tile, opts) {
   // (une case couverte par un meuble, un bloc large : lui)
   // (fiche I2b : des rails sur la case, par-dessus le chemin ou le pont : eux d'abord)

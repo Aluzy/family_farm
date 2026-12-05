@@ -5,7 +5,7 @@ import { formatEnergy } from './energie.js';
 import { actionCost, TIRED } from '../engine/stamina.js';
 import {
   allPlots, cropProduct, findPlot, harvestYield, isMature, maxStage, seedStock,
-  growHoursLeft, waterCost, waterCostFor, seedLabel,
+  growHoursLeft, seedLabel,
 } from '../engine/crops.js';
 import { executer } from './commandes.js';
 import {
@@ -335,14 +335,12 @@ export function groupButtons(lieu) {
     btns.push(`<button type="button" class="btn" data-action="plant-all-open" data-lieu="${lieu}">🌱 Planter partout (${plural(vides, 'vide')})</button>`);
   }
   if (aArroser.length) {
-    const litres = aArroser.reduce((t, p) => t + waterCost(state, p), 0);
     const energie = remise(aArroser.length * actionCost(state, 'arroser'));
-    const eau = state.eauMl / 1000;
     let manque = '';
-    // (sans assez d'eau au réservoir : les charges de l'arrosoir, une par parcelle)
-    if (eau + 1e-9 < litres && chargesArrosoir(state) < aArroser.length) manque = `Il manque ${formatQty(litres - eau)} L d'eau au réservoir, ou des charges d'arrosoir, pour tout arroser.`;
+    // (les charges de l'arrosoir, une par parcelle : F5)
+    if (chargesArrosoir(state) < aArroser.length) manque = `Il manque ${plural(aArroser.length - chargesArrosoir(state), 'charge')} d'arrosoir pour tout arroser : remplis-le au puits.`;
     else if ((Number(state.energie) || 0) < energie) manque = `Il manque ${formatEnergy(energie - (Number(state.energie) || 0))} d'énergie pour tout arroser.`;
-    btns.push(`<button type="button" class="btn" data-action="water-all" data-lieu="${lieu}"${manque ? ' disabled' : ''}>💧 Arroser tout (${aArroser.length} · ${formatQty(litres)} L · ⚡ ${formatEnergy(energie)})</button>`);
+    btns.push(`<button type="button" class="btn" data-action="water-all" data-lieu="${lieu}"${manque ? ' disabled' : ''}>💧 Arroser tout (${aArroser.length} · ⚡ ${formatEnergy(energie)})</button>`);
     if (manque) notes.push(manque);
   }
   if (murs) {
@@ -421,9 +419,8 @@ export function plotCard(p, n) {
     const label = `Récolter : +${harvestYield(state, p.culture)} ${DATA.OBJETS[cropProduct(p.culture)].nom.toLowerCase()}`;
     main = iconBtn('🧺', label, `data-action="harvest" data-id="${p.id}"`, { primary: true });
   } else {
-    const litres = waterCost(state, p);
-    // (l'eau du réservoir, sinon une charge d'arrosoir : F5, une par parcelle)
-    const noWater = state.eauMl < litres * 1000 && chargesArrosoir(state) < 1;
+    // (une charge d'arrosoir par parcelle : F5)
+    const noWater = chargesArrosoir(state) < 1;
     const reste = growHoursLeft(state, p);
     const label = p.arrose ? `Arrosée : un stade dans ${Math.max(1, Math.ceil(reste))} h` : noWater ? 'Arroser : remplis l\'arrosoir au puits' : 'Arroser';
     main = iconBtn('💧', label, `data-action="water" data-id="${p.id}"`, { done: p.arrose, disabled: p.arrose || noWater });
@@ -476,7 +473,7 @@ function openPlantModal(plotId) {
       return `
         <button type="button" class="btn plant-choice" data-action="plant" data-id="${plotId}" data-crop="${c}"${n > 0 ? '' : ' disabled'}>
           <span>${def.icone} ${def.nom}</span>
-          <span class="muted">${stock} : ${formatQty(n)} · ${def.stades} jours · ${formatQty(waterCostFor(state, c))} L par arrosage</span>
+          <span class="muted">${stock} : ${formatQty(n)} · ${def.stades} jours</span>
         </button>`;
     })
     .join('');

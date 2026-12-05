@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/serre-verger-frigo.test.mjs (ou node tests/run-tests.mjs serre-verger-frigo).
    ========================================================================== */
 
-import { addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water, waterCostFor } from '../../js/engine/index.js';
+import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -68,7 +68,7 @@ test('version 1.6 : plus de saisons, la même production toute l\'année', () =>
     plantRipe(g, 'potager-1', 'carotte');
     const carottes = harvest(g, 'potager-1').items.carotte;
     plant(g, 'potager-2', 'carotte');
-    const eau = g.eauMl;
+    const charges = chargesArrosoir(g);
     assert(water(g, 'potager-2').ok);
     const p = pature();
     p.day = day;
@@ -76,10 +76,9 @@ test('version 1.6 : plus de saisons, la même production toute l\'année', () =>
     fillCows(p, 1);
     setStraw(p, 4);
     const rep = sleepOnce(p);
-    return [f.panneaux[0].prod, carottes, (eau - g.eauMl) / 1000, harvestYield(g, 'carotte', true), p.paturage.moutons.map((m) => m.laine), rep.lait];
+    return [f.panneaux[0].prod, carottes, charges - chargesArrosoir(g), harvestYield(g, 'carotte', true), p.paturage.moutons.map((m) => m.laine), rep.lait];
   };
-  for (const day of [1, 11, 21, 31, 41]) assertEqual(nightAt(day), [kwh(0.04), 6, 2, 6, [1, 1], 1], `nuit ${day}`);
-  assertEqual([waterCostFor(ranch(), 'ble'), waterCostFor(ranch(), 'riz')], [2, 4], 'l\'eau de la culture, sans facteur');
+  for (const day of [1, 11, 21, 31, 41]) assertEqual(nightAt(day), [kwh(0.04), 6, 1, 6, [1, 1], 1], `nuit ${day}`);
   const s = garden();
   sleepOnce(s);
   assertEqual(['saison' in s.report, 'nuitDeSaison' in s.report], [false, false], 'le réveil ne parle plus de saison');
@@ -174,16 +173,16 @@ test('cultures de rente : jamais mangées par la famille, même affamée', () =>
   assertEqual([countItem(s, 'cacao'), countItem(s, 'vanille'), countItem(s, 'cafe')], [50, 50, 50], 'rien n\'est consommé');
 });
 
-test('Serre : 3 L par arrosage et 10 tomates, chaque nuit de l\'année', () => {
+test('Serre : une charge d\'arrosoir par arrosage et 10 tomates, chaque nuit de l\'année', () => {
   for (const day of [1, 11, 21, 31]) {
     const s = garden();
     s.pieces = 5000;
     testBatir(reach(s, 'serre'), 'serre');
     s.day = day;
     plant(s, 'serre-1', 'tomate');
-    const before = s.eauMl;
+    const before = chargesArrosoir(s);
     assert(water(s, 'serre-1').ok);
-    assertEqual(before - s.eauMl, ml(3), `3 L exactement à la nuit ${day}`);
+    assertEqual(before - chargesArrosoir(s), 1, `une charge à la nuit ${day}`);
     findPlot(s, 'serre-1').stade = maxStage(findPlot(s, 'serre-1'));
     assertEqual(harvest(s, 'serre-1').items.tomate, 10, `10 tomates à la nuit ${day}`);
   }
@@ -267,7 +266,6 @@ test('Verger : chaque arbre donne 6 fruits de son espèce, pas d\'arrosage', () 
   protect(s, 'pomme', 'poire');
   s.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: -50 }, { id: 'arbre-2', espece: 'poirier', plantee: -50 });
   s.day = 18;
-  s.eauMl = ml(0);
   const r = sleepOnce(s);
   assertEqual(r.fruits, { pomme: 6, poire: 6 });
   assertEqual([countItem(s, 'pomme'), countItem(s, 'poire')], [6, 6]);
@@ -314,7 +312,7 @@ test('Réfrigérateur : consommation 100 mWh/s par unité (rien à vide), prise 
   assertEqual(deviceStatus(s, d).code, 'marche');
 });
 
-test('Réfrigérateur : il tire sur la batterie, et il passe avant la pompe', () => {
+test('Réfrigérateur : il tire sur la batterie, le premier', () => {
   assertEqual(CONSUMERS[0].id, 'frigo');
   const s = coldRoom();
   s.batteries[0].chargeMwh = kwh(1);

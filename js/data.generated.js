@@ -11,7 +11,7 @@ export const RAW_DATA = {
     "PIECES_SAUVAGE": 300,
     "INVENTAIRE": {},
     "MAISON": 650,
-    "ACHATS": { "panneau": 150, "batterie": 180, "pompe": 90, "reservoir": 50 },
+    "ACHATS": { "panneau": 150, "batterie": 180 },
     "NOM": "Martin",
     "NOM_MIN": 2,
     "NOM_MAX": 20,
@@ -219,7 +219,7 @@ export const RAW_DATA = {
       "SANS_BLE": "Il n'y a plus de blé pour les poules.",
       "DEJA_NOURRIES": "Les poules ont déjà toutes mangé aujourd'hui.",
       "SANS_CUISINIERE": "Il n'y a pas de cuisinière : il faudrait en installer une.",
-      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait la citerne, ou un arrosoir et un puits.",
+      "SANS_EAU": "Je n'ai pas d'eau pour arroser : il faudrait un puits.",
       "TARD": "Ma journée de travail est finie. Demain, si tu veux !",
       "FAIM_TEXTE": "J'ai trop faim pour travailler, il faut que je mange d'abord."
     }
@@ -529,12 +529,9 @@ export const RAW_DATA = {
   "NIVEAU_MAX": 5,
   "RESEAU": {
     "panneau": { "whParS": [40, 90, 160, 260, 400], "prixNiveaux": [0, 150, 400, 900, 2000] },
-    "batterie": { "wh": [6000, 15000, 30000, 60000, 100000], "pleine": 98, "prixNiveaux": [0, 180, 450, 1000, 2200] },
-    "pompe": { "litresParS": [1, 2, 4, 6, 10], "prixNiveaux": [0, 100, 250, 600, 1300] },
-    "reservoir": { "litres": [40, 80, 160, 300, 500], "prixNiveaux": [0, 120, 300, 700, 1500] }
+    "batterie": { "wh": [6000, 15000, 30000, 60000, 100000], "pleine": 98, "prixNiveaux": [0, 180, 450, 1000, 2200] }
   },
   "SOLEIL": { "DEBUT": 7, "FIN": 19 },
-  "POMPE": { "WH_PAR_L": 10 },
   "USURE": { "HEURES_PAR_POINT": 2, "DIVISEUR_RENDEMENT": 200, "SEUIL_ENTRETIEN": 70, "PANNE": 100, "TAUX_ENTRETIEN": 20, "TAUX_REPARATION": 50 },
   "FRIGO": {
     "PRIX_CONSTRUCTION": 600,
@@ -2006,11 +2003,10 @@ export const RAW_DATA = {
     "jeune_abricotier": { "nom": "Jeune abricotier", "icone": "🌱‍🟠", "prix": 45, "mangeable": false, "categorie": "graine", "arbre": "abricotier" },
     "jeune_pecher": { "nom": "Jeune pêcher", "icone": "🌱‍🍑", "prix": 45, "mangeable": false, "categorie": "graine", "arbre": "pecher" },
     "puits_pierre": { "nom": "Puits de pierre", "icone": "🪣‍🧱", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "pompe": { "nom": "Pompe", "icone": "⛲‍🔧", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "panneau_solaire": { "nom": "Panneau solaire", "icone": "☀‍🟦", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "citerne": { "nom": "Citerne", "icone": "💧‍🛢", "prix": 25, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "batterie": { "nom": "Batterie", "icone": "🔋‍🔩", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "escalier": { "nom": "Escalier", "icone": "🪜‍🟥", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "asperseur": { "nom": "Asperseur", "icone": "⛲‍🟪", "prix": 240, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "station_robot": { "nom": "Station du robot", "icone": "🔌‍🤖", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "cuisiniere": { "nom": "Cuisinière", "icone": "🍳‍🟥", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "ammonite": {
@@ -2401,17 +2397,16 @@ export const RAW_DATA = {
       "bac_semis": { "entrees": { "planche": 8, "pierre": 4, "fibre": 4 }, "sortie": { "bac_semis": 1 }, "coefPrix": 150 },
       "bloc_silo": { "entrees": { "planche": 3, "pierre": 1 }, "sortie": { "bloc_silo": 1 }, "debloque": "silo", "coefPrix": 145 },
       "meule": { "entrees": { "pierre": 10, "planche": 4 }, "sortie": { "meule": 1 }, "coefPrix": 145 },
-      "pompe": { "entrees": { "lingot_fer": 2, "planche": 1 }, "sortie": { "pompe": 1 }, "debloque": "energie", "coefPrix": 145 },
       "panneau_solaire": {
         "entrees": { "lingot_fer": 2, "lingot_cuivre": 1, "planche": 2 },
         "sortie": { "panneau_solaire": 1 },
         "debloque": "energie",
         "coefPrix": 150
       },
-      "citerne": { "entrees": { "planche": 6, "lingot_fer": 1 }, "sortie": { "citerne": 1 }, "debloque": "energie", "coefPrix": 145 },
       "batterie": { "entrees": { "lingot_cuivre": 2, "lingot_fer": 1 }, "sortie": { "batterie": 1 }, "debloque": "energie", "coefPrix": 145 },
       "escalier": { "entrees": { "planche": 6, "bois": 2 }, "sortie": { "escalier": 1 }, "coefPrix": 145 },
       "station_robot": { "entrees": { "lingot_fer": 1, "lingot_cuivre": 1, "planche": 2 }, "sortie": { "station_robot": 1 }, "coefPrix": 150 },
+      "asperseur": { "entrees": { "lingot_platine": 3 }, "sortie": { "asperseur": 1 }, "coefPrix": 145 },
       "entonnoir": { "entrees": { "planche": 2, "pierre": 1 }, "sortie": { "entonnoir": 1 }, "coefPrix": 145 },
       "botteleuse": { "entrees": { "planche": 4, "pierre": 6 }, "sortie": { "botteleuse": 1 }, "coefPrix": 145 },
       "convoyeur": { "entrees": { "planche": 2, "fibre": 2 }, "sortie": { "convoyeur": 2 }, "coefPrix": 145 },
@@ -2845,7 +2840,6 @@ export const RAW_DATA = {
       "bac_semis": { "nom": "Bac à semis", "objet": "bac_semis", "dedans": true, "bloque": true, "unique": true, "batiment": "serre" },
       "bloc_silo": { "nom": "Bloc de silo", "objet": "bloc_silo", "dehors": true, "bloque": true, "silo": true, "debloque": "silo" },
       "puits": { "nom": "Puits", "objet": "puits_pierre", "dehors": true, "bloque": true, "unique": true },
-      "pompe": { "nom": "Pompe", "objet": "pompe", "sur": "puits", "appareil": "pompe", "debloque": "energie" },
       "panneau": {
         "nom": "Panneau solaire",
         "objet": "panneau_solaire",
@@ -2853,15 +2847,6 @@ export const RAW_DATA = {
         "bloque": true,
         "unique": true,
         "appareil": "panneau",
-        "debloque": "energie"
-      },
-      "citerne": {
-        "nom": "Citerne",
-        "objet": "citerne",
-        "dehors": true,
-        "bloque": true,
-        "unique": true,
-        "appareil": "reservoir",
         "debloque": "energie"
       },
       "batterie": { "nom": "Batterie", "objet": "batterie", "bloque": true, "unique": true, "appareil": "batterie", "debloque": "energie" },
@@ -3322,6 +3307,7 @@ export const RAW_DATA = {
       "pergola": { "nom": "Pergola fleurie", "objet": "pergola", "bloque": false, "tourne": "symetrique" },
       "bac_lavande": { "nom": "Bac de lavande (ancien)", "objet": "bac_lavande", "bloque": true, "fleurs": true, "tourne": "symetrique" },
       "station_robot": { "nom": "Station du robot", "objet": "station_robot", "dehors": true, "bloque": true, "unique": true, "robot": true },
+      "asperseur": { "nom": "Asperseur", "objet": "asperseur", "dehors": true, "bloque": true },
       "entonnoir": { "nom": "Entonnoir", "objet": "entonnoir", "bloque": true, "botteleuse": "entonnoir" },
       "botteleuse": { "nom": "Botteleuse", "objet": "botteleuse", "bloque": true, "botteleuse": "machine" },
       "convoyeur": { "nom": "Convoyeur", "objet": "convoyeur", "bloque": true, "botteleuse": "convoyeur" },
@@ -3762,7 +3748,7 @@ export const RAW_DATA = {
           "oeuf_geant"
         ]
       },
-      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "pompe", "citerne", "panneau", "batterie", "station_robot"] },
+      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "panneau", "batterie", "station_robot"] },
       "machines": {
         "nom": "Machines",
         "icone": "⚙️",
@@ -4243,7 +4229,6 @@ export const RAW_DATA = {
       "icone": "🥕",
       "lieux": ["potager"],
       "stades": 4,
-      "litres": 2,
       "rendement": 6,
       "graines": { "item": "graine_carotte", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 0, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4253,7 +4238,6 @@ export const RAW_DATA = {
       "icone": "🥔",
       "lieux": ["potager"],
       "stades": 6,
-      "litres": 3,
       "rendement": 8,
       "graines": { "item": "patate", "mode": "plant" },
       "sprite": { "r": 1, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4263,7 +4247,6 @@ export const RAW_DATA = {
       "icone": "🍅",
       "lieux": ["potager", "serre"],
       "stades": 5,
-      "litres": 3,
       "rendement": 10,
       "graines": { "item": "graine_tomate", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 2, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4273,7 +4256,6 @@ export const RAW_DATA = {
       "icone": "🥒",
       "lieux": ["potager", "serre"],
       "stades": 5,
-      "litres": 4,
       "rendement": 6,
       "graines": { "item": "graine_courgette", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 3, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4283,7 +4265,6 @@ export const RAW_DATA = {
       "icone": "🍆",
       "lieux": ["potager", "serre"],
       "stades": 6,
-      "litres": 4,
       "rendement": 6,
       "graines": { "item": "graine_aubergine", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 4, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -4293,7 +4274,6 @@ export const RAW_DATA = {
       "icone": "🫑",
       "lieux": ["potager", "serre"],
       "stades": 6,
-      "litres": 4,
       "rendement": 6,
       "graines": { "item": "graine_poivron", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 5, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -4303,7 +4283,6 @@ export const RAW_DATA = {
       "icone": "🧅",
       "lieux": ["potager"],
       "stades": 5,
-      "litres": 3,
       "rendement": 8,
       "graines": { "item": "graine_oignon", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 6, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4313,7 +4292,6 @@ export const RAW_DATA = {
       "icone": "🧄",
       "lieux": ["potager"],
       "stades": 6,
-      "litres": 2,
       "rendement": 6,
       "graines": { "item": "ail", "mode": "plant" },
       "sprite": { "r": 7, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -4323,7 +4301,6 @@ export const RAW_DATA = {
       "icone": "🥬",
       "lieux": ["potager"],
       "stades": 3,
-      "litres": 3,
       "rendement": 8,
       "graines": { "item": "graine_epinard", "mode": "recolte", "min": 1, "max": 2 },
       "sprite": { "r": 8, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4333,7 +4310,6 @@ export const RAW_DATA = {
       "icone": "🍓",
       "lieux": ["potager"],
       "stades": 4,
-      "litres": 3,
       "rendement": 10,
       "graines": { "item": "graine_fraise", "mode": "recolte", "min": 2, "max": 3 },
       "sprite": { "r": 9, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4345,7 +4321,6 @@ export const RAW_DATA = {
       "pleinChamp": true,
       "requiert": "silo",
       "stades": 7,
-      "litres": 2,
       "rendement": 8,
       "graines": { "item": "ble", "mode": "plant" },
       "sprite": { "r": 10, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4356,7 +4331,6 @@ export const RAW_DATA = {
       "lieux": ["potager"],
       "pleinChamp": true,
       "stades": 7,
-      "litres": 2,
       "rendement": 9,
       "produit": "graine_tournesol",
       "faux": { "fleur_tournesol": [1, 2] },
@@ -4369,7 +4343,6 @@ export const RAW_DATA = {
       "lieux": ["potager"],
       "pleinChamp": true,
       "stades": 8,
-      "litres": 4,
       "rendement": 10,
       "graines": { "item": "riz", "mode": "plant" },
       "sprite": { "r": 12, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4380,7 +4353,6 @@ export const RAW_DATA = {
       "lieux": ["potager"],
       "pleinChamp": true,
       "stades": 6,
-      "litres": 2,
       "rendement": 6,
       "graines": { "item": "houblon", "mode": "plant" },
       "sprite": { "r": 13, "c": [0, 1, 2, 3], "l": 24, "h": 44 }
@@ -4390,7 +4362,6 @@ export const RAW_DATA = {
       "icone": "🍫",
       "lieux": ["serre"],
       "stades": 8,
-      "litres": 3,
       "rendement": 5,
       "graines": { "item": "cacao", "mode": "plant" },
       "sprite": { "r": 14, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -4400,7 +4371,6 @@ export const RAW_DATA = {
       "icone": "🫘",
       "lieux": ["serre"],
       "stades": 10,
-      "litres": 2,
       "rendement": 3,
       "graines": { "item": "vanille", "mode": "plant" },
       "sprite": { "r": 15, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -4410,7 +4380,6 @@ export const RAW_DATA = {
       "icone": "☕",
       "lieux": ["serre"],
       "stades": 8,
-      "litres": 3,
       "rendement": 6,
       "graines": { "item": "cafe", "mode": "plant" },
       "sprite": { "r": 16, "c": [0, 1, 2, 3, 4], "l": 24, "h": 44 }
@@ -4420,7 +4389,6 @@ export const RAW_DATA = {
       "icone": "🍇",
       "lieux": ["potager"],
       "stades": 6,
-      "litres": 2,
       "rendement": 4,
       "produit": "raisin",
       "graines": { "item": "plant_vigne", "mode": "plant" },
@@ -4534,7 +4502,7 @@ export const RAW_DATA = {
     "POUSSE_CHANCE": 25,
     "POUSSE_NOUVELLE": 0,
     "RECOLTE_PLEINE": 150,
-    "EAU_DECROISSANTE": 75
+    "GESTE_GRATUIT": true
   },
   "SILO": { "ITEM": "ble", "PRIX_CONSTRUCTION": 0, "CAPACITE": [20, 50, 100, 200, 400], "PRIX_NIVEAUX": [0, 30, 80, 180, 400] },
   "RUCHE": { "NOM": "Ruche", "ICONE": "🐝", "OBJET": "ruche", "PRIX": 200, "NUITS": 2, "PRODUIT": "miel", "MIEL": 3 },
@@ -4587,7 +4555,7 @@ export const RAW_DATA = {
     "POINTS": {
       "CHAPITRES": [2, 3, 3, 4, 4, 5, 5],
       "MAITRISE": [
-        { "id": "eau_2000", "compteur": "litres", "cible": 2000, "libelle": "Pomper 2 000 L au total" },
+        { "id": "arrosages_500", "compteur": "arrosages", "cible": 500, "libelle": "Arroser 500 plantes" },
         { "id": "plats_10", "compteur": "plats", "cible": 10, "libelle": "Préparer 10 plats différents" },
         { "id": "pains_50", "compteur": "pains", "cible": 50, "libelle": "Cuire 50 pains" },
         { "id": "laines_40", "compteur": "laines", "cible": 40, "libelle": "Tondre 40 laines" },
@@ -4601,20 +4569,16 @@ export const RAW_DATA = {
       "serre": { "nom": "Serre", "icone": "🏡" },
       "poulailler": { "nom": "Poulailler", "icone": "🐔" },
       "silo": { "nom": "Silo", "icone": "🛖" },
-      "pompe": { "nom": "Pompe", "icone": "⛲" },
       "paturage": { "nom": "Étable (moutons et vaches)", "icone": "🐑" },
       "four": { "nom": "Four", "icone": "🔥" },
       "frigo": { "nom": "Réfrigérateur", "icone": "🧊" },
       "verger": { "nom": "Verger", "icone": "🌳" },
       "batterie": { "nom": "Batterie", "icone": "🔋" },
-      "panneau": { "nom": "Panneau solaire", "icone": "☀️" },
-      "reservoir": { "nom": "Réservoir", "icone": "💧" }
+      "panneau": { "nom": "Panneau solaire", "icone": "☀️" }
     },
     "suivi": {
       "panneau": { "type": "niveau", "nom": "Panneau solaire", "icone": "☀️" },
       "batterie": { "type": "niveau", "nom": "Batterie", "icone": "🔋" },
-      "pompe": { "type": "niveau", "nom": "Pompe", "icone": "⛲" },
-      "reservoir": { "type": "niveau", "nom": "Réservoir", "icone": "💧" },
       "potager": { "type": "tuiles", "nom": "Zone de culture", "icone": "🌱", "note": "arrosage et récolte automatiques" },
       "poulailler": { "type": "niveau", "nom": "Poulailler", "icone": "🐔", "note": "nourrissage automatique" },
       "silo": { "type": "niveau", "nom": "Silo", "icone": "🛖" },
@@ -4622,7 +4586,6 @@ export const RAW_DATA = {
     },
     "branches": [
       { "id": "energie", "nom": "Énergie", "icone": "⚡", "suivi": ["panneau", "batterie"] },
-      { "id": "eau", "nom": "Eau", "icone": "💧", "suivi": ["pompe", "reservoir"] },
       { "id": "culture", "nom": "Culture", "icone": "🌱", "suivi": ["potager"] },
       { "id": "elevage", "nom": "Élevage", "icone": "🐔", "suivi": ["poulailler", "silo"] },
       { "id": "cuisine", "nom": "Cuisine", "icone": "🍳", "suivi": ["stations"] },
@@ -4639,7 +4602,13 @@ export const RAW_DATA = {
       "cui_boulangerie": { "pt": 1, "prix": 200 },
       "cui_laiterie": { "pt": 1, "prix": 300 },
       "cui_conserverie": { "pt": 2, "prix": 600 },
-      "cui_epicerie": { "pt": 2, "prix": 800 }
+      "cui_epicerie": { "pt": 2, "prix": 800 },
+      "ea_econome": { "pt": 1, "prix": 150 },
+      "ea_pluie": { "pt": 1, "prix": 250 },
+      "ea_irrigation": { "pt": 2, "prix": 900 },
+      "ea_pompe_eco": { "pt": 1, "prix": 500 },
+      "ea_serre": { "pt": 2, "prix": 600 },
+      "ea_gestion": { "pt": 3, "prix": 1500 }
     },
     "noeuds": {
       "en_entretien": {
@@ -4707,84 +4676,6 @@ export const RAW_DATA = {
         "effet": { "solaireBonus": 110 },
         "description": "Le panneau produit 10 % de plus."
       },
-      "ea_econome": {
-        "branche": "eau",
-        "palier": 1,
-        "nom": "Arrosage économe",
-        "icone": "💧",
-        "fonction": "productivite",
-        "pt": 1,
-        "prix": 150,
-        "ressources": { "bois": 6, "pierre": 6 },
-        "requiert": [{ "batiment": "pompe", "niveau": 2 }],
-        "effet": { "eauArrosage": 85 },
-        "description": "Chaque arrosage consomme 15 % d'eau en moins."
-      },
-      "ea_pluie": {
-        "branche": "eau",
-        "palier": 2,
-        "nom": "Récupérateur d'eau de pluie",
-        "icone": "🌧️",
-        "fonction": "deblocage",
-        "pt": 1,
-        "prix": 250,
-        "ressources": { "bois": 10, "lingot_fer": 2 },
-        "requiert": [{ "noeud": "ea_econome" }],
-        "effet": { "pluie": 15 },
-        "description": "Chaque nuit, 15 L d'eau de pluie s'ajoutent au réservoir sans électricité."
-      },
-      "ea_irrigation": {
-        "branche": "eau",
-        "palier": 3,
-        "nom": "Réseau d'irrigation",
-        "icone": "🚿",
-        "fonction": "automatisation",
-        "pt": 2,
-        "prix": 900,
-        "ressources": { "lingot_fer": 3, "lingot_cuivre": 4 },
-        "requiert": [{ "noeud": "ea_econome" }, { "batiment": "pompe", "niveau": 3 }, { "tuiles": 18 }],
-        "effet": { "auto": { "arrosage": ["potager"] } },
-        "description": "Chaque matin à 7 h, des asperseurs arrosent toutes les parcelles plantées de la Zone de culture qui ont soif."
-      },
-      "ea_pompe_eco": {
-        "branche": "eau",
-        "palier": 3,
-        "nom": "Pompe à haut rendement",
-        "icone": "⛲",
-        "fonction": "productivite",
-        "pt": 1,
-        "prix": 500,
-        "ressources": { "lingot_fer": 2, "lingot_cuivre": 2 },
-        "requiert": [{ "noeud": "ea_econome" }, { "noeud": "en_entretien" }],
-        "effet": { "whParLitre": 75 },
-        "description": "La pompe consomme 25 % d'électricité en moins par litre."
-      },
-      "ea_serre": {
-        "branche": "eau",
-        "palier": 4,
-        "nom": "Irrigation de la Serre",
-        "icone": "🏡",
-        "fonction": "automatisation",
-        "pt": 2,
-        "prix": 600,
-        "ressources": { "lingot_cuivre": 4, "lingot_or": 1 },
-        "requiert": [{ "noeud": "ea_irrigation" }, { "construit": "serre" }],
-        "effet": { "auto": { "arrosage": ["serre"] } },
-        "description": "Chaque matin à 7 h, les parcelles plantées de la Serre qui ont soif sont arrosées automatiquement."
-      },
-      "ea_gestion": {
-        "branche": "eau",
-        "palier": 5,
-        "nom": "Gestion intelligente de l'eau",
-        "icone": "📟",
-        "fonction": "automatisation",
-        "pt": 3,
-        "prix": 1500,
-        "ressources": { "lingot_cuivre": 3, "lingot_or": 2, "lingot_platine": 1 },
-        "requiert": [{ "noeud": "ea_serre" }, { "noeud": "en_delestage" }],
-        "effet": { "arrosagePrioritaire": true, "eauArrosage": 90 },
-        "description": "Quand l'eau manque, l'arrosage automatique sert d'abord les plantes les plus proches de la récolte. Chaque arrosage consomme encore 10 % d'eau en moins."
-      },
       "cu_outils": {
         "branche": "culture",
         "palier": 1,
@@ -4833,7 +4724,7 @@ export const RAW_DATA = {
         "pt": 2,
         "prix": 1200,
         "ressources": { "lingot_fer": 4, "lingot_cuivre": 3, "lingot_or": 1 },
-        "requiert": [{ "noeud": "cu_recolte_auto" }, { "noeud": "ea_irrigation" }],
+        "requiert": [{ "noeud": "cu_recolte_auto" }],
         "effet": { "auto": { "semis": ["potager"] } },
         "description": "Après chaque récolte, le robot replante la parcelle avec la même culture si une graine est disponible au-delà de la réserve de semences. Réglable parcelle par parcelle."
       },
@@ -4846,7 +4737,7 @@ export const RAW_DATA = {
         "pt": 3,
         "prix": 1500,
         "ressources": { "lingot_fer": 4, "lingot_or": 2, "lingot_platine": 2 },
-        "requiert": [{ "noeud": "semis_auto" }, { "noeud": "ea_serre" }],
+        "requiert": [{ "noeud": "semis_auto" }, { "construit": "serre" }],
         "effet": { "auto": { "recolte": ["serre"], "semis": ["serre"] } },
         "description": "Le robot récolte et replante aussi la Serre chaque matin, avec les mêmes réglages que le semis automatique."
       },
@@ -5124,7 +5015,7 @@ export const RAW_DATA = {
         "etape": "L'héritage",
         "icone": "🏚️",
         "recompense": { "objets": { "bac_carre": 2, "lanterne": 2 } },
-        "intro": "« Ne te laisse pas impressionner par la terre », t'écrit ta mère. La ferme du grand-père est à ta famille, mais rien ne fonctionne. Répare la maison, installe le panneau solaire et la pompe, puis le réservoir ; fabrique une houe à l'Atelier, laboure, plante : la première récolte lancera la ferme. Les conserves nourrissent la famille en attendant.",
+        "intro": "« Ne te laisse pas impressionner par la terre », t'écrit ta mère. La ferme du grand-père est à ta famille, mais rien ne fonctionne. Répare la maison, installe le panneau solaire ; fabrique une houe à l'Atelier, laboure, plante : la première récolte lancera la ferme. Les conserves nourrissent la famille en attendant.",
         "introSauvage": "« Ne te laisse pas impressionner par la terre », t'écrit ta mère. Celle de ton grand-père est à ta famille, sans maison ni bâtiment : juste un abri de bois, monté pour vous attendre. Ramasse des pierres et du bois, construis l'Atelier, fabrique une houe, laboure, plante et arrose avec l'arrosoir, rempli au puits : la première récolte lancera la ferme. Les conserves nourrissent la famille en attendant.",
         "objectifs": [
           {
@@ -5142,15 +5033,6 @@ export const RAW_DATA = {
             "libelleSauvage": "Poser le panneau solaire",
             "unite": ""
           },
-          {
-            "type": "pompe",
-            "sauvage": false,
-            "cible": 1,
-            "libelle": "Acheter la pompe",
-            "libelleSauvage": "Poser la pompe sur le puits",
-            "unite": ""
-          },
-          { "type": "reservoir", "sauvage": false, "cible": 1, "libelle": "Acheter le réservoir", "libelleSauvage": "Poser la citerne", "unite": "" },
           { "type": "houe", "cible": 1, "libelle": "Fabriquer une houe à l'Atelier", "libelleSauvage": "Fabriquer une houe à l'Atelier", "unite": "" },
           { "type": "labours", "cible": 6, "libelle": "Labourer 6 tuiles", "unite": "" },
           { "type": "semis", "cible": 6, "libelle": "Planter 6 parcelles", "unite": "" },
@@ -5261,12 +5143,7 @@ export const RAW_DATA = {
         "icone": "🐴",
         "note": "elle passe à la ferme chaque jour : vends-lui tes récoltes, achète-lui des graines et les produits des hameaux"
       },
-      "energie": {
-        "sauvage": true,
-        "nom": "Énergie et eau",
-        "icone": "☀️",
-        "note": "panneau solaire, pompe, citerne et batterie : l'automatisation commence"
-      },
+      "energie": { "sauvage": true, "nom": "Énergie", "icone": "☀️", "note": "panneau solaire et batterie : l'automatisation commence" },
       "silo": { "nom": "Silo", "icone": "🛖", "note": "stock de blé ; le blé ne se plante qu'une fois le Silo construit" },
       "poulailler": { "nom": "Poulailler", "icone": "🐔", "note": "poules et œufs (une poule s'attire à l'Atelier : un nid garni)" },
       "four": { "nom": "Four", "icone": "🔥", "note": "pain, gratin, tartes" },
@@ -5633,9 +5510,7 @@ export const RAW_DATA = {
       "serre": { "bac_semis": 1 },
       "silo": { "bloc_silo": 6 },
       "panneau": { "panneau_solaire": 1 },
-      "batterie": { "batterie": 1 },
-      "pompe": { "pompe": 1 },
-      "reservoir": { "citerne": 1 }
+      "batterie": { "batterie": 1 }
     },
     "CAISSE": 20,
     "CONSERVES_GARDEES": 96,
@@ -5654,10 +5529,7 @@ export const RAW_DATA = {
     "PAILLE_MAX_NUITS": 6,
     "FARINE_MAX": 12,
     "LANCERS_MER": 8,
-    "LITRES_PARCELLE": 3,
-    "LITRES_CUISINE": 6,
     "MARCHE_STATIONS": 50,
-    "MARGE_EAU": 90,
     "MARGE_ENERGIE": 150,
     "MARGE_BATTERIE": 70,
     "PRIORITE": {
@@ -5677,8 +5549,6 @@ export const RAW_DATA = {
     "PLAN": [
       { "type": "houe" },
       { "type": "achat", "id": "panneau" },
-      { "type": "achat", "id": "pompe" },
-      { "type": "achat", "id": "reservoir" },
       { "type": "achat", "id": "batterie" },
       { "type": "poulailler", "niveau": 1 },
       { "type": "silo", "niveau": 1 },
@@ -5690,10 +5560,6 @@ export const RAW_DATA = {
       { "type": "station", "id": "moulin" },
       { "type": "station", "id": "cuisine" },
       { "type": "tech", "id": "cu_outils" },
-      { "type": "pompe", "niveau": 2 },
-      { "type": "tech", "id": "ea_econome" },
-      { "type": "pompe", "niveau": 3 },
-      { "type": "tech", "id": "ea_irrigation" },
       { "type": "poulailler", "niveau": 3 },
       { "type": "tech", "id": "el_mangeoire" },
       { "type": "tech", "id": "cu_recolte_auto" },
@@ -7202,7 +7068,6 @@ export const RAW_DATA = {
           "ornement_",
           "massif_",
           "bloc_silo",
-          "citerne",
           "compost",
           "station_robot",
           "tonnelet",

@@ -33,14 +33,11 @@ export function familyLabelHtml() {
 }
 
 const STARTER_LABELS = {
-  panneau: { icone: '☀️', nom: 'Panneau solaire', note: 'produit l\'électricité de 7 h à 19 h ; sans batterie, il alimente directement la pompe' },
-  pompe: { icone: '⛲', nom: 'Pompe', note: 'remplit le réservoir avec l\'électricité du panneau' },
-  reservoir: { icone: '💧', nom: 'Réservoir', note: 'garde l\'eau pour arroser' },
+  panneau: { icone: '☀️', nom: 'Panneau solaire', note: 'produit l\'électricité de 7 h à 19 h ; sans batterie, il alimente directement les machines' },
   batterie: { icone: '🔋', nom: 'Batterie (facultative)', note: 'garde l\'électricité pour le soir et la nuit' },
 };
 
-// Fenêtre Installations, avant tout : le foyer à bâtir, puis le panneau, la pompe, la citerne et
-// la batterie, qui se fabriquent à l'Atelier et se posent sur la carte (étape 5b-2).
+// Fenêtre Installations, avant tout : le foyer à bâtir, puis le panneau et la batterie, qui se fabriquent à l'Atelier et se posent sur la carte (étape 5b-2).
 export function renderStarterCards() {
   if (!houseRepaired(state)) {
     return `
@@ -49,24 +46,23 @@ export function renderStarterCards() {
         <span class="muted">Pas de maison sur une terre sauvage : bâtis une pièce close (des murs tout autour, une porte) et pose-y une paillasse. Tant qu'elle n'existe pas, rien d'autre ne s'installe.</span>
       </div>`;
   }
-  const rows = ['panneau', 'pompe', 'reservoir', 'batterie']
+  const rows = ['panneau', 'batterie']
     .filter((t) => !isOwned(starterOf(state, t)))
     .map((t) => {
       const L = STARTER_LABELS[t];
       const raison = starterBlock(state, t);
-      const ou = t === 'pompe' ? 'sur un puits' : 'dehors';
       const verrou = levelBlock(state, 'energie');
       return `
         <div class="starter-row">
           <span><span aria-hidden="true">${L.icone}</span> <strong>${L.nom}</strong><br><span class="muted">${L.note}</span></span>
-          <span class="muted">${verrou || (raison && raison !== 'Achète d\'abord le panneau et la pompe.' ? escapeHtml(raison) : `À fabriquer à l'Atelier, puis à poser ${ou} (🔨).`)}</span>
+          <span class="muted">${verrou || (raison ? escapeHtml(raison) : 'À fabriquer à l\'Atelier, puis à poser dehors (🔨).')}</span>
         </div>`;
     });
   if (!rows.length) return '';
   return `
     <div class="card starter">
       <span class="card-title"><span>🛠️ Installer la ferme</span></span>
-      <span class="muted">Le panneau et la pompe remplissent la citerne pour toi : l'automatisation commence.</span>
+      <span class="muted">Le panneau fait tourner les machines : l'automatisation commence.</span>
       ${rows.join('')}
     </div>`;
 }

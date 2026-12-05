@@ -4,12 +4,7 @@
    ========================================================================== */
 
 import {
-  awakeMsAtHour, canSleep, clockHours, createInitialState, createNewGame, DATA, deviceStatus,
-  drawEnergy, efficiency, energyStats, formatCoins, formatHour, formatLitres, formatLitresRate,
-  formatSigned, formatWh, formatWhRate, hourOfDay, isBroken, maintainCost, maintainDevice,
-  NIGHT_STEPS, repairCost, repairDevice, sleep, storeEnergy, sunlitMs, tankCapacity, testBatir,
-  testFillBatteries, testFillTank, testSetBuildingLevel5, testSetLevel, testSetWear,
-  testSleepNights, tick, toggleDevice, unlockLevel, upgradeDevice, upgradeTank,
+  awakeMsAtHour, canSleep, clockHours, createInitialState, createNewGame, DATA, deviceStatus, drawEnergy, efficiency, energyStats, formatCoins, formatHour, formatLitres, formatLitresRate, formatSigned, formatWh, formatWhRate, hourOfDay, isBroken, maintainCost, maintainDevice, NIGHT_STEPS, repairCost, repairDevice, sleep, storeEnergy, sunlitMs, testBatir, testFillBatteries, testSetBuildingLevel5, testSetLevel, testSetWear, testSleepNights, tick, toggleDevice, unlockLevel, upgradeDevice,
 } from '../../js/engine/index.js';
 import {
   assert, assertEqual, farm, kwh, ml, near, test,
@@ -20,11 +15,8 @@ import {
 test('DATA : grilles par niveau, coûts et départ (version 1.6 : un panneau, une batterie)', () => {
   assertEqual(DATA.RESEAU.panneau.whParS, [40, 90, 160, 260, 400]);
   assertEqual(DATA.RESEAU.batterie.wh, [6000, 15000, 30000, 60000, 100000]);
-  assertEqual(DATA.RESEAU.pompe.litresParS, [1, 2, 4, 6, 10]);
-  assertEqual(DATA.RESEAU.reservoir.litres, [40, 80, 160, 300, 500]);
   assertEqual(Object.fromEntries(Object.entries(DATA.RESEAU).map(([k, v]) => [k, v.prixNiveaux])), {
     panneau: [0, 150, 400, 900, 2000], batterie: [0, 180, 450, 1000, 2200],
-    pompe: [0, 100, 250, 600, 1300], reservoir: [0, 120, 300, 700, 1500],
   });
   assertEqual(DATA.SOLEIL, { DEBUT: 7, FIN: 19 });
   assertEqual(DATA.PURCHASE, undefined, 'plus d\'achat d\'appareil supplémentaire');
@@ -33,11 +25,9 @@ test('DATA : grilles par niveau, coûts et départ (version 1.6 : un panneau, un
   assertEqual(s.batteries.length, 1);
   assertEqual(s.panneaux[0].niveau, 1);
   assertEqual(s.batteries[0].niveau, 1);
-  assertEqual(s.pompe.niveau, 1);
-  assertEqual(s.reservoir, { niveau: 1 });
   assertEqual('compteurs' in s, false);
-  assertEqual(tankCapacity(s), ml(40));
-  assertEqual(s.eauMl, ml(0));
+  assertEqual(['pompe', 'reservoir', 'eauMl'].filter((k) => k in s), [], 'F6 : ni pompe, ni réservoir, ni litres');
+  assertEqual([DATA.RESEAU.pompe, DATA.RESEAU.reservoir, DATA.POMPE], [undefined, undefined, undefined]);
 });
 
 test('production : un panneau de niveau 1 produit 0,04 kWh/s au soleil', () => {
@@ -137,78 +127,6 @@ test('énergie perdue quand toutes les batteries sont coupées', () => {
   assertEqual(s.batteries[0].chargeMwh, 0);
 });
 
-test('pompe : 1 L/s pour 0,01 kWh/L, alimentée par la batterie', () => {
-  const s = farm({ pump: true });
-  toggleDevice(s, 'panneau-1');
-  s.batteries[0].chargeMwh = kwh(1);
-  tick(s, 10);
-  assertEqual(s.eauMl, ml(10), `eau ${s.eauMl}`);
-  assertEqual(s.batteries[0].chargeMwh, kwh(0.9), `charge ${s.batteries[0].chargeMwh}`);
-  assertEqual(s.pompe.debit, ml(1));
-  assertEqual(s.pompe.conso, kwh(0.01));
-});
-
-test('pompe au prorata quand l\'énergie manque', () => {
-  const s = farm({ pump: true });
-  toggleDevice(s, 'panneau-1');
-  s.batteries[0].chargeMwh = kwh(0.001); // il faudrait 0,002 kWh pour 0,2 L
-  tick(s, 0.2);
-  assertEqual(s.eauMl, ml(0.1), `eau ${s.eauMl}`);
-  assertEqual(s.batteries[0].chargeMwh, kwh(0));
-  tick(s, 0.2);
-  assertEqual(s.eauMl, ml(0.1), 'plus d\'énergie : plus d\'eau');
-  assertEqual(deviceStatus(s, s.pompe).code, 'attente');
-});
-
-test('pompe à l\'arrêt si le réservoir est plein : rien consommé, aucune usure', () => {
-  const s = farm({ pump: true });
-  toggleDevice(s, 'panneau-1');
-  testFillTank(s);
-  s.batteries[0].chargeMwh = kwh(1);
-  for (let i = 0; i < 50; i++) tick(s, 0.2);
-  assertEqual(s.batteries[0].chargeMwh, kwh(1));
-  assertEqual(s.pompe.usure, 0);
-  assertEqual(s.eauMl, ml(40));
-  assertEqual(deviceStatus(s, s.pompe).code, 'plein');
-});
-
-test('FLU-34 : panneau et pompe posés sans citerne, la pompe n\'affiche pas « Réservoir plein »', () => {
-  const s = createNewGame(1, { nom: 'Martin' });
-  testSetLevel(s, unlockLevel('energie'));
-  assert(testBatir(s, 'foyer').ok);
-  assert(testBatir(s, 'panneau').ok);
-  assert(testBatir(s, 'pompe').ok);
-  assertEqual(deviceStatus(s, s.pompe), { code: 'sansreservoir', label: 'Pas encore de réservoir', badge: '' });
-  assert(testBatir(s, 'citerne').ok);
-  assert(deviceStatus(s, s.pompe).code !== 'sansreservoir', 'citerne posée : statut habituel');
-});
-
-test('le réservoir ne dépasse jamais sa capacité', () => {
-  const s = farm({ pump: true });
-  s.eauMl = ml(39.95);
-  testFillBatteries(s);
-  tick(s, 10);
-  assertEqual(s.eauMl, ml(40));
-});
-
-test('le réservoir a ses propres niveaux : 120 / 300 / 700 / 1 500 💰', () => {
-  const s = farm();
-  s.pieces = 10000;
-  assert(upgradeDevice(s, 'pompe').ok);
-  assertEqual(tankCapacity(s), ml(40), 'la pompe ne l\'agrandit plus');
-  const costs = [];
-  for (const cap of [80, 160, 300, 500]) {
-    costs.push(upgradeTank(s).cost);
-    assertEqual(tankCapacity(s), ml(cap));
-  }
-  assertEqual(costs, [120, 300, 700, 1500]);
-  assertEqual(upgradeTank(s).ok, false, 'niveau 5 : maximum');
-  const t = farm();
-  t.pieces = 119;
-  assertEqual([upgradeTank(t).ok, t.reservoir.niveau, t.pieces], [false, 1, 119]);
-  assertEqual(DATA.RESEAU.pompe.litresParS[s.pompe.niveau - 1], 2);
-});
-
 test('usure : +1 point toutes les 2 heures de fonctionnement (60 s)', () => {
   const s = farm();
   for (let i = 0; i < 150; i++) tick(s, 0.2); // 30 s : une heure
@@ -219,13 +137,12 @@ test('usure : +1 point toutes les 2 heures de fonctionnement (60 s)', () => {
 });
 
 test('aucune usure sur un appareil éteint, en panne ou sans énergie', () => {
-  const s = farm({ pump: true });
+  const s = farm();
   toggleDevice(s, 'panneau-1');
   toggleDevice(s, 'batterie-1');
   for (let i = 0; i < 150; i++) tick(s, 0.2);
   assertEqual(s.panneaux[0].usure, 0, 'panneau éteint');
   assertEqual(s.batteries[0].usure, 0, 'batterie éteinte');
-  assertEqual(s.pompe.usure, 0, 'pompe sans énergie');
   const t = farm();
   toggleDevice(t, 'panneau-1');
   for (let i = 0; i < 150; i++) tick(t, 0.2);
@@ -273,7 +190,6 @@ test('améliorer : coûts propres à chaque appareil, refus sans pièces et au n
   s.pieces = 100000;
   const cost = (id) => { const c = []; for (let i = 0; i < 4; i++) c.push(upgradeDevice(s, id).cost); return c; };
   assertEqual(cost('batterie-1'), [180, 450, 1000, 2200]);
-  assertEqual(cost('pompe'), [100, 250, 600, 1300]);
   tick(s, 10);
   assertEqual(s.panneaux[0].prod, kwh(0.4), 'niveau 5 : 400 Wh/s');
 });
@@ -429,34 +345,28 @@ test('sleep refusé avant 30 s, puis accepté ; jour +1, éveil à 0, heure à 6
   assertEqual(hourOfDay(s), 6);
 });
 
-test('sleep conserve l\'énergie stockée et l\'eau (la nuit ne produit rien)', () => {
+test('sleep conserve l\'énergie stockée (la nuit ne produit rien)', () => {
   const s = farm();
   s.batteries[0].chargeMwh = kwh(2.5);
-  s.eauMl = ml(12);
   s.awakeMs = 30000;
-  const before = JSON.stringify([s.panneaux, s.batteries, s.pompe]);
+  const before = JSON.stringify([s.panneaux, s.batteries]);
   const report = sleep(s);
-  assertEqual(JSON.stringify([s.panneaux, s.batteries, s.pompe]), before);
+  assertEqual(JSON.stringify([s.panneaux, s.batteries]), before);
   assertEqual(s.batteries[0].chargeMwh, kwh(2.5));
   assertEqual(report.energie, kwh(2.5));
-  assertEqual(report.eau, ml(12));
+  assertEqual(['eau', 'capaciteEau'].filter((k) => k in report), [], 'F6 : plus d\'eau au rapport');
 });
 
-test('rapport de réveil : nuit, énergie, eau, appareils à entretenir ou en panne', () => {
+test('rapport de réveil : nuit, énergie, appareils à entretenir ou en panne', () => {
   const s = farm();
   s.panneaux[0].usure = 75;
-  testSetWear(s, 'pompe', 100);
-  s.eauMl = ml(8);
   testFillBatteries(s);
+  testSetWear(s, 'batterie-1', 100);
   s.awakeMs = 30000;
   const r = sleep(s);
   assertEqual(r.nuit, 2);
-  assertEqual(r.energie, kwh(6));
-  assertEqual(r.capacite, kwh(6));
-  assertEqual(r.eau, ml(8));
-  assertEqual(r.capaciteEau, ml(40));
   assertEqual(r.aEntretenir.map((d) => d.id), ['panneau-1']);
-  assertEqual(r.enPanne.map((d) => d.id), ['pompe']);
+  assertEqual(r.enPanne.map((d) => d.id), ['batterie-1']);
   assertEqual(s.report, r);
 });
 
@@ -481,15 +391,14 @@ test('ordre des étapes nocturnes : dans l\'ordre, avant le changement de jour',
 
 test('mode test : appareils au niveau 5, remplissages, usure, nuits', () => {
   const s = farm();
-  for (const id of ['panneau', 'batterie', 'pompe', 'reservoir']) assert(testSetBuildingLevel5(s, id).ok, id);
-  assertEqual([s.panneaux[0].niveau, s.batteries[0].niveau, s.pompe.niveau, s.reservoir.niveau], [5, 5, 5, 5]);
+  for (const id of ['panneau', 'batterie']) assert(testSetBuildingLevel5(s, id).ok, id);
+  assertEqual([s.panneaux[0].niveau, s.batteries[0].niveau], [5, 5]);
+  assertEqual(testSetBuildingLevel5(s, 'pompe').ok, false, 'F6 : plus de pompe');
   assertEqual(s.pieces, 350);
   testFillBatteries(s);
   assertEqual(energyStats(s).charge, kwh(100));
-  testFillTank(s);
-  assertEqual(s.eauMl, ml(500));
-  testSetWear(s, 'pompe', 100);
-  assertEqual(isBroken(s.pompe), true);
+  testSetWear(s, 'batterie-1', 100);
+  assertEqual(isBroken(s.batteries[0]), true);
   testSleepNights(s, 5);
   assertEqual(s.day, 6);
   assertEqual(s.awakeMs, 0);
@@ -499,7 +408,7 @@ test('sérialisation JSON aller-retour avec le parc et après plusieurs ticks', 
   const s = createInitialState(9);
   s.pieces = 5000;
   upgradeDevice(s, 'panneau-1');
-  upgradeTank(s);
+  upgradeDevice(s, 'batterie-1');
   s.awakeMs = awakeMsAtHour(7) - 10000; // le soleil se lève pendant ces ticks
   for (let i = 0; i < 100; i++) tick(s, 0.2);
   const copy = JSON.parse(JSON.stringify(s));

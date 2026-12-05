@@ -4,7 +4,8 @@ import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
 import { inventoryCounts, takeItem } from './inventory.js';
 import { canFeedHen, feedAllHens, hensToFeed, wheatTotal, woolReady, shear } from './animals.js';
-import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterCost, waterPlot } from './crops.js';
+import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
+import { puitsPose } from './arrosoir.js';
 import { harvestTree, ripeTrees } from './orchard.js';
 import { castLine, chopTree, chopsLeft, fishLeft, foretArbres, foretGrand, grassCut, hasTool, mineRock, scytheGrass, toolDef } from './outils.js';
 import { ramassables, ramasser } from './atelier.js';
@@ -645,7 +646,7 @@ function uneAction(state, v, pres) {
   switch (id) {
     case 'champs': {
       const P = ((state.potager && state.potager.parcelles) || []).filter((p) => Number.isInteger(p.case));
-      const mures = P.filter((p) => p.culture && isMature(p)), soif = P.filter((p) => p.culture && !p.arrose && !isMature(p) && state.eauMl >= waterCost(state, p) * 1000);
+      const mures = P.filter((p) => p.culture && isMature(p)), soif = puitsPose(state) ? P.filter((p) => p.culture && !p.arrose && !isMature(p)) : [];   // (F6 : il arrose dès qu'un puits existe)
       const semis = objet(v.semis) ? v.semis : (v.semis = {});
       const vides = P.filter((p) => !p.culture && semis[p.case] && seedStock(state, semis[p.case]) > 0);
       const p1 = laPlusProche(W, mures, pres);

@@ -13,7 +13,7 @@
    Lancer seul : node tests/run-tests.mjs village-production
    ========================================================================== */
 
-import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, choisirVehicule, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testFillTank, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
+import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, choisirVehicule, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const PER = DATA.PORT.BAC.PERIODE;
@@ -212,7 +212,7 @@ test('« Conduire les machines » : le Moulin et la fournée ; plus qu\'un joueu
   const { s, V: [v] } = ile(1, 6);
   assert(testBatir(s, 'moulin').ok && testBatir(s, 'four').ok, 'le Moulin et le four');
   testFillBatteries(s);
-  testFillTank(s);
+  assert(testBatir(s, 'puits').ok, 'le puits : l\'eau du pain (F6)');
   addItem(s, 'ble', 40);
   addItem(s, 'farine', 4);
   attribuer(s, v.id, 'chaine');

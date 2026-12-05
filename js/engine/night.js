@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { allDevices, fail, isBroken, needsService, newDayStats, storageCapacity, storedEnergy, tankCapacity } from './devices.js';
+import { allDevices, fail, isBroken, needsService, newDayStats, storageCapacity, storedEnergy } from './devices.js';
 import { awakeHours, awakeMsAtHour, awakeRequired, bedtimeDue, midnightMs, nightActive, nightLengthMs } from './clock.js';
 import { expiringSoon, penalite, spoil } from './inventory.js';
 import { fridgeCoversNight, fridgeNight, fridgeUnits, nightPower } from './fridge.js';
@@ -15,7 +15,7 @@ import { chevalNuit } from './cheval.js';
 import { growOrchard } from './orchard.js';
 import { finishPreparations } from './kitchen.js';
 import { refreshUnlocks } from './techtree.js';
-import { newAutoReport, autoMaintain, autoTasks, rainNight, robotNight } from './automation.js';
+import { newAutoReport, autoMaintain, autoTasks, robotNight } from './automation.js';
 import { recordNight, updateChapters } from './campaign.js';
 import { noteTutorialSleep } from './alerts.js';
 import { collectLeftovers } from './ramassage.js';
@@ -72,7 +72,7 @@ import { avancerProjet } from './ile/projets.js';
 // mange sa paille juste après l'Étable (chevalNuit, js/engine/cheval.js).
 // Chaque étape reçoit l'état et le modifie.
 // La pousse des cultures n'en fait plus partie : elle suit l'horloge (growDue).
-export const NIGHT_STEPS = [collectLeftovers, feedFamily, rainNight, autoTasks, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, autoMaintain, nightPower, robotNight, fridgeNight, fillSilo, spoil];
+export const NIGHT_STEPS = [collectLeftovers, feedFamily, autoTasks, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, autoMaintain, nightPower, robotNight, fridgeNight, fillSilo, spoil];
 
 /* ---------- la nuit ---------- */
 
@@ -87,8 +87,6 @@ export function buildMorningReport(state) {
     energie: storedEnergy(state),
     capacite: storageCapacity(state),
     energiePerdue: state.jour.perdue,
-    eau: state.eauMl,
-    capaciteEau: tankCapacity(state),
     aEntretenir: allDevices(state).filter(needsService).map(aSurveiller),
     enPanne: allDevices(state).filter(isBroken).map(aSurveiller),
     // Lot 2 : repas et récoltes prêtes ; version 1.8 : énergie du personnage au réveil.
@@ -136,8 +134,7 @@ export function buildMorningReport(state) {
       unites: fridgeUnits(state),
       couvreLaNuit: fridgeCoversNight(state),
     },
-    // Arbre v2 : eau de pluie reçue et appareils entretenus automatiquement.
-    pluie: state.nuit.pluie || 0,
+    // Arbre v2 : appareils entretenus automatiquement.
     entretiens: [...(state.nuit.entretiens || [])],
     // Lot 9 : chapitre en cours et chapitres terminés au réveil.
     chapitre: state.campagne ? state.campagne.chapitre : 0,

@@ -3,9 +3,9 @@
    Lancer seul : node --test tests/engine/cuisine.test.mjs (ou node tests/run-tests.mjs cuisine).
    ========================================================================== */
 
-import { actionCost, addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll, hasTech, ingredientOptions, isBroken, isBuyable, isPerishable, loadShedding, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent, recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, snackEnergy, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects, techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, wakeEnergy, waterAll, waterCostFor, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
+import { actionCost, addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll, hasTech, ingredientOptions, isBroken, isBuyable, isPerishable, loadShedding, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent, recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, snackEnergy, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects, techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, wakeEnergy, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
 import {
-  affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
+  avecPuits, affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- Lot 5 : stations, recettes, Livre de recette ---------- */
@@ -419,7 +419,7 @@ test('nouvelles recettes : chacune se prépare quand ses conditions sont remplie
     assertEqual(startRecipe(s, id).ok, false, `${id} refusée sans ingrédients`);
     // Avec les ingrédients (et l'eau, si nécessaire) : prête, et se lance.
     setInv(s, stocks[id]);
-    s.eauMl = ml(40);
+    avecPuits(s);
     assertEqual(recipeStatus(s, id).code, 'pret', `${id} avec ses ingrédients`);
     assertEqual(startRecipe(s, id).ok, true, `${id} se lance`);
     assertEqual(s.stations[DATA.RECETTES[id].station].tache.recette, id);
@@ -465,17 +465,17 @@ test('F2 : toutes les recettes sont libres, aucune ne passe plus par l\'arbre (l
 test('la file des ateliers : 3 places, 10 avec les préparations en série', () => {
   const s = atelier();
   setInv(s, { farine: 30 });
-  s.eauMl = ml(38);
+  avecPuits(s);
   assertEqual(queueCapacity(s), 3);
   assert(startRecipe(s, 'pain').ok);
   assertEqual(startRecipe(s, 'pain').enFile, true);
   assertEqual(startRecipe(s, 'pain').enFile, true);
   assertEqual(startRecipe(s, 'pain').ok, false, 'file pleine : 1 en cours + 2 en attente');
   assertEqual(recipeStatus(s, 'pain').code, 'occupee');
-  assertEqual([countItem(s, 'farine'), s.eauMl], [24, ml(35)], 'ingrédients et eau réservés au lancement');
+  assertEqual(countItem(s, 'farine'), 24, 'ingrédients réservés au lancement (l\'eau : le puits, rien ne se prend)');
   // annuler rend les ingrédients
   assert(cancelQueued(s, 'four', 1).ok);
-  assertEqual([countItem(s, 'farine'), s.eauMl, s.stations.four.file.length], [26, ml(36), 1]);
+  assertEqual([countItem(s, 'farine'), s.stations.four.file.length], [26, 1]);
   // la suivante démarre toute seule
   runFor(s, 10.2);
   assertEqual([countItem(s, 'pain'), s.stations.four.tache.recette, s.stations.four.file.length], [1, 'pain', 0]);
@@ -492,27 +492,27 @@ test('la file des ateliers : 3 places, 10 avec les préparations en série', () 
   assertEqual([s.stations.four.tache, s.stations.four.file], [null, []]);
 });
 
-test('arrêter la préparation en cours : ses ingrédients et son eau reviennent, la suivante démarre', () => {
+test('arrêter la préparation en cours : ses ingrédients reviennent, la suivante démarre', () => {
   const s = atelier();
   setInv(s, { farine: 10 });
-  s.eauMl = ml(20);
+  avecPuits(s);
   assert(startRecipe(s, 'pain').ok);
   assert(startRecipe(s, 'pain').ok);
   runFor(s, 4);
-  assertEqual([countItem(s, 'farine'), s.eauMl], [6, ml(18)]);
+  assertEqual(countItem(s, 'farine'), 6);
   const r = stopCurrent(s, 'four');
   assert(r.ok && r.recette === 'pain', r.error);
-  assertEqual([countItem(s, 'farine'), s.eauMl], [8, ml(19)], 'la farine et l\'eau du pain arrêté sont rendues');
+  assertEqual(countItem(s, 'farine'), 8, 'la farine du pain arrêté est rendue');
   // la suivante démarre, du début ; on peut l'arrêter elle aussi (ses ingrédients venaient de la file)
   const t = s.stations.four.tache;
   assertEqual([t.recette, t.resteMs === t.dureeMs, s.stations.four.file.length], ['pain', true, 0]);
   assert(stopCurrent(s, 'four').ok);
-  assertEqual([countItem(s, 'farine'), s.eauMl, s.stations.four.tache], [10, ml(20), null]);
+  assertEqual([countItem(s, 'farine'), s.stations.four.tache], [10, null]);
   assertEqual(stopCurrent(s, 'four').ok, false, 'rien à arrêter');
   // une préparation d'une partie d'avant (la tâche sans ses ingrédients) : ceux de la recette
   s.stations.four.tache = { recette: 'pain', resteMs: 5000, dureeMs: 10000 };
   assert(stopCurrent(s, 'four').ok);
-  assertEqual([countItem(s, 'farine'), s.eauMl], [12, ml(21)]);
+  assertEqual(countItem(s, 'farine'), 12);
 });
 
 test('arbre v2 : les effets suivent la liste des technologies, même modifiée sur place ou remplacée', () => {
@@ -520,19 +520,19 @@ test('arbre v2 : les effets suivent la liste des technologies, même modifiée s
   assertEqual([techPct(s, 'usure'), hasTech(s, 'en_entretien')], [100, false]);
   grantTech(s, 'en_entretien');
   assertEqual([techPct(s, 'usure'), hasTech(s, 'en_entretien')], [75, true]);
-  s.technologies.push('inconnu', 'ea_econome'); // poussé directement : un identifiant inconnu est ignoré
-  assertEqual([techEffects(s, 'eauArrosage'), hasTech(s, 'inconnu')], [[85], false]);
-  techEffects(s, 'eauArrosage').push(1); // la liste rendue est une copie
-  assertEqual(techEffects(s, 'eauArrosage'), [85]);
-  s.technologies.splice(0, 1, 'ea_econome'); // même longueur, autre contenu
-  assertEqual([techPct(s, 'usure'), techEffects(s, 'eauArrosage')], [100, [85, 85]]);
+  s.technologies.push('inconnu', 'prepa_1'); // poussé directement : un identifiant inconnu est ignoré
+  assertEqual([techEffects(s, 'tempsPrepa'), hasTech(s, 'inconnu')], [[80], false]);
+  techEffects(s, 'tempsPrepa').push(1); // la liste rendue est une copie
+  assertEqual(techEffects(s, 'tempsPrepa'), [80]);
+  s.technologies.splice(0, 1, 'prepa_1'); // même longueur, autre contenu
+  assertEqual([techPct(s, 'usure'), techEffects(s, 'tempsPrepa')], [100, [80, 80]]);
   s.technologies = ['en_entretien']; // remplacée (migration)
-  assertEqual([techPct(s, 'usure'), techPct(s, 'eauArrosage'), hasTech(s, 'ea_econome')], [75, 100, false]);
+  assertEqual([techPct(s, 'usure'), techPct(s, 'tempsPrepa'), hasTech(s, 'prepa_1')], [75, 100, false]);
   s.technologies = null;
   assertEqual([techPct(s, 'usure'), hasTech(s, 'en_entretien')], [100, false]);
 });
 
-test('arbre v2 : effets sur l\'énergie (usure, délestage, frigo, panneaux orientables, pompe)', () => {
+test('arbre v2 : effets sur l\'énergie (usure, délestage, frigo, panneaux orientables)', () => {
   // Entretien préventif : 1 point d'usure toutes les 80 s de marche au lieu de 60 s
   const s = farm();
   grantTech(s, 'en_entretien');
@@ -552,48 +552,39 @@ test('arbre v2 : effets sur l\'énergie (usure, délestage, frigo, panneaux orie
   const avant = fridgeRate(f);
   grantTech(f, 'en_frigo_eco');
   assertEqual(fridgeRate(f), Math.floor((avant * 70) / 100));
-  // Pompe à haut rendement : 7,5 mWh par mL au lieu de 10
-  const p = farm({ pump: true });
-  toggleDevice(p, 'panneau-1');
-  p.batteries[0].chargeMwh = kwh(1);
-  grantTech(p, 'ea_pompe_eco');
-  tick(p, 10);
-  assertEqual([p.eauMl, p.batteries[0].chargeMwh], [ml(10), kwh(1) - 75000]);
-  // Délestage : sous 10 % de charge, la pompe s'arrête (le frigo, lui, continue)
-  const d = farm({ pump: true });
+  // Délestage : sous 10 % de charge, les machines s'arrêtent (le frigo, lui, continue)
+  const d = farm();
   toggleDevice(d, 'panneau-1');
   grantTech(d, 'en_delestage');
   d.batteries[0].chargeMwh = kwh(0.5); // 8 % de 6 000 Wh
   tick(d, 1);
-  assertEqual([d.eauMl, loadShedding(d)], [0, true]);
+  assertEqual([d.flux.delestage, loadShedding(d)], [true, true]);
   d.batteries[0].chargeMwh = kwh(1);
   tick(d, 1);
-  assertEqual(d.eauMl, ml(1));
-  // En pause, elle ne repart qu'au-dessus de 15 % (la reprise) : à 12 %, elle attend encore ; au-dessus du
-  // seuil sans avoir été en pause, elle tourne
-  const e = farm({ pump: true });
+  assertEqual(d.flux.delestage, false);
+  // En pause, elles ne repartent qu'au-dessus de 15 % (la reprise) : à 12 %, elles attendent encore ; au-dessus
+  // du seuil sans avoir été en pause, elles tournent
+  const e = farm();
   toggleDevice(e, 'panneau-1');
   grantTech(e, 'en_delestage');
   e.batteries[0].chargeMwh = kwh(0.5);   // 8 %
   tick(e, 1);
-  assertEqual([e.eauMl, e.flux.delestage], [0, true]);
+  assertEqual(e.flux.delestage, true);
   e.batteries[0].chargeMwh = kwh(0.72);  // 12 %
   tick(e, 1);
-  assertEqual([e.eauMl, e.flux.delestage], [0, true], 'entre le seuil et la reprise : encore en pause');
+  assertEqual(e.flux.delestage, true, 'entre le seuil et la reprise : encore en pause');
   e.batteries[0].chargeMwh = kwh(0.96);  // 16 %
   tick(e, 1);
-  assertEqual([e.eauMl, e.flux.delestage], [ml(1), false], 'au-dessus de la reprise : elle repart');
-  e.batteries[0].chargeMwh = kwh(0.72);  // 12 % : pas en pause avant, elle continue
+  assertEqual(e.flux.delestage, false, 'au-dessus de la reprise : elles repartent');
+  e.batteries[0].chargeMwh = kwh(0.72);  // 12 % : pas en pause avant, elles continuent
   tick(e, 1);
-  assertEqual([e.eauMl, e.flux.delestage], [ml(2), false]);
+  assertEqual(e.flux.delestage, false);
 });
 
-test('arbre v2 : entretien automatique et eau de pluie la nuit', () => {
+test('arbre v2 : entretien automatique la nuit', () => {
   const s = farm();
   s.pieces = 1000;
   setInv(s, { conserve: 200 });
-  s.pompe.prix = 72; // une pompe payée 72
-  s.pompe.usure = 75;
   s.panneaux[0].usure = 75; // appareil de départ : entretien gratuit
   s.awakeMs = 30000;
   let r = sleep(s);
@@ -602,29 +593,11 @@ test('arbre v2 : entretien automatique et eau de pluie la nuit', () => {
   const pieces = s.pieces;
   s.awakeMs = 30000;
   r = sleep(s);
-  assertEqual(r.entretiens.map((e) => [e.id, e.cost]), [['panneau-1', 0], ['pompe', 15]]);
-  assertEqual([s.panneaux[0].usure, s.pompe.usure, pieces - s.pieces], [0, 0, 15]);
-  // pluie : 15 L chaque nuit, dans la limite du réservoir
-  grantTech(s, 'ea_pluie');
-  s.eauMl = ml(30);
-  s.awakeMs = 30000;
-  r = sleep(s);
-  assertEqual([r.pluie, s.eauMl], [10, ml(40)], 'plafonné à la place libre');
-  s.eauMl = 0;
-  s.day = 11;
-  s.awakeMs = 30000;
-  assertEqual(sleep(s).pluie, 15);
+  assertEqual(r.entretiens.map((e) => [e.id, e.cost]), [['panneau-1', 0]]);
+  assertEqual([s.panneaux[0].usure, pieces - s.pieces], [0, 0]);
 });
 
 test('arbre v2 : effets sur les cultures et l\'élevage', () => {
-  // Arrosage économe puis Gestion intelligente : 85 % puis 76 %
-  const s = garden();
-  plant(s, 'potager-1', 'courgette'); // 4 L
-  grantTech(s, 'ea_econome');
-  assertEqual(waterCostFor(s, 'courgette', 'potager'), 3, '4 × 85 % = 3,4 → 3');
-  grantTech(s, 'ea_gestion');
-  assertEqual(waterCostFor(s, 'courgette', 'potager'), 3, '4 × 76 % = 3,04 → 3');
-  assertEqual(waterCostFor(s, 'carotte', 'potager'), 2, '2 × 76 % = 1,52 → 2');
   // Fluidité (FLU-10) : Arroser tout, Récolter tout dès le départ ; Outils de jardin :
   // 25 % d'énergie en moins sur ces actions groupées
   const g = garden();
@@ -702,34 +675,6 @@ test('arbre v2 : effets sur la famille (Bon sommeil, Goûter, Cellier)', () => {
   assertEqual([DATA.ARBRE.noeuds.fa_remedes, DATA.ARBRE.noeuds.fa_menus], [undefined, undefined], 'nœuds de santé retirés');
 });
 
-test('arbre v2 : arrosage prioritaire quand l\'eau manque', () => {
-  const s = garden();
-  testAddSeeds(s);
-  grantTech(s, 'ea_irrigation');
-  plant(s, 'potager-1', 'carotte');
-  plant(s, 'potager-2', 'carotte');
-  findPlot(s, 'potager-2').stade = 3; // à un stade de la récolte
-  s.eauMl = ml(2); // de quoi arroser une seule carotte
-  setInv(s, { conserve: 200, graine_carotte: 5 });
-  sleepOnce(s);
-  matin(s);
-  assertEqual([findPlot(s, 'potager-1').arrose, findPlot(s, 'potager-2').arrose], [true, false], 'dans l\'ordre des parcelles sans le nœud');
-  const t = garden();
-  testAddSeeds(t);
-  grantTech(t, 'ea_gestion');
-  plant(t, 'potager-1', 'carotte');
-  plant(t, 'potager-2', 'carotte');
-  findPlot(t, 'potager-2').stade = 3;
-  t.eauMl = ml(2);
-  setInv(t, { conserve: 200, graine_carotte: 5 });
-  sleepOnce(t);
-  matin(t);
-  assertEqual([findPlot(t, 'potager-1').arrose, findPlot(t, 'potager-2').arrose], [false, true], 'la plus proche de la récolte d\'abord');
-  sleepOnce(t);
-  matin(t);
-  assertEqual(findPlot(t, 'potager-2').stade, 4, '24 h après l\'arrosage de 7 h, elle a poussé');
-});
-
 test('Pain à l\'ail : retire bien 1 pain du stock, comme n\'importe quel autre ingrédient', () => {
   const s = atelier();
   unlockRecipes(s);
@@ -768,7 +713,7 @@ test('état initial Lot 5 : quatre stations à construire (le mortier compris), 
   for (const id of ['four', 'cuisine', 'moulin', 'mortier']) {
     assertEqual(s.stations[id], { construit: false, tache: null, appareil: null }, id);
   }
-  assertEqual(allDevices(s).length, 3, 'panneau, batterie, pompe seulement');
+  assertEqual(allDevices(s).length, 2, 'panneau et batterie seulement');
   assertEqual(s.unlockedTabs.includes('recettes'), false);
 });
 
@@ -782,7 +727,7 @@ test('poser le Four (un bloc, dans le foyer) ouvre l\'onglet Livre de recette ; 
   assertEqual(s.unlockedTabs.includes('recettes'), true, 'onglet ouvert par le Four');
   assert(testBatir(s, 'four').ok, 'un second four');
   assertEqual(s.unlockedTabs.filter((t) => t === 'recettes').length, 1);
-  assertEqual(allDevices(s).length, 3, 'le Four n\'est pas un appareil électrique');
+  assertEqual(allDevices(s).length, 2, 'le Four n\'est pas un appareil électrique');
 });
 
 test('la Cuisinière se pose sans le Four, et ouvre le Livre de recette', () => {
@@ -798,7 +743,7 @@ test('le Moulin (sa tour) se construit sans le Four et rejoint le parc', () => {
   const s = ranch();
   assertEqual(testBatir(reach(s, 'moulin'), 'moulin').ok, true);
   assertEqual(s.unlockedTabs.includes('recettes'), false, 'seul le Four ouvre l\'onglet');
-  assertEqual(allDevices(s).map((d) => d.id), ['panneau-1', 'batterie-1', 'pompe', 'moulin']);
+  assertEqual(allDevices(s).map((d) => d.id), ['panneau-1', 'batterie-1', 'moulin']);
   const m = s.stations.moulin.appareil;
   assertEqual([m.type, m.prix, m.allume, m.usure], ['moulin', 120, true, 0]);
   assertEqual(findDevice(s, 'moulin').prix, 120);
@@ -823,7 +768,7 @@ test('startRecipe : refusée sans station construite, sans rien retirer', () => 
   setInv(s, { farine: 2 });
   const r = startRecipe(s, 'pain');
   assertEqual([r.ok, r.error], [false, 'Construis d\'abord le Four.']);
-  assertEqual([countItem(s, 'farine'), s.eauMl], [2, ml(40)]);
+  assertEqual(countItem(s, 'farine'), 2);
   assertEqual(startRecipe(s, 'inconnue').ok, false);
 });
 
@@ -846,16 +791,16 @@ test('les stations travaillent en parallèle : Four, Cuisine et Moulin', () => {
   assertEqual(['four', 'cuisine', 'moulin'].map((k) => s.stations[k].tache.recette), ['pain', 'omelette', 'farine']);
 });
 
-test('les ingrédients sont retirés au lancement (eau comprise)', () => {
+test('les ingrédients sont retirés au lancement (l\'eau : un puits posé, rien ne se prend)', () => {
   const s = atelier();
   setInv(s, { farine: 5 });
   assertEqual(startRecipe(s, 'pain').ok, true);
-  assertEqual([countItem(s, 'farine'), s.eauMl], [3, ml(39)]);
-  assertEqual(s.stations.four.tache, { recette: 'pain', resteMs: 10000, dureeMs: 10000, pris: [{ item: 'farine', qte: 2 }], eau: 1 }, 'la tâche garde ce qu\'elle a pris (pour l\'arrêter)');
+  assertEqual(countItem(s, 'farine'), 3);
+  assertEqual(s.stations.four.tache, { recette: 'pain', resteMs: 10000, dureeMs: 10000, pris: [{ item: 'farine', qte: 2 }] }, 'la tâche garde ce qu\'elle a pris (pour l\'arrêter)');
   assertEqual(countItem(s, 'pain'), 0, 'le pain n\'existe pas avant la fin');
 });
 
-test('ingrédients ou eau manquants : refus net, rien n\'est retiré', () => {
+test('ingrédients ou puits manquants : refus net, rien n\'est retiré', () => {
   const s = atelier();
   setInv(s, { oeuf: 3 }); // il manque l'huile
   const r = startRecipe(s, 'omelette');
@@ -863,10 +808,10 @@ test('ingrédients ou eau manquants : refus net, rien n\'est retiré', () => {
   assertEqual(countItem(s, 'oeuf'), 3);
   assertEqual(s.stations.cuisine.tache, null);
   setInv(s, { farine: 2 });
-  s.eauMl = ml(0.5);
+  for (const c of Object.keys(s.blocs)) if (s.blocs[c] === 'puits') delete s.blocs[c];
   const w = startRecipe(s, 'pain');
-  assertEqual([w.ok, w.error], [false, 'Pas assez d\'eau dans le réservoir.']);
-  assertEqual([countItem(s, 'farine'), s.eauMl], [2, ml(0.5)]);
+  assertEqual([w.ok, w.error], [false, 'Il faut de l\'eau : pose un puits.']);
+  assertEqual(countItem(s, 'farine'), 2);
 });
 
 test('la préparation avance dans tick ; à la fin le plat entre dans l\'inventaire et la station se libère', () => {
@@ -923,7 +868,7 @@ test('version 1.1 : plus aucune recette ne demande de viande, les anciens plats 
   assertEqual(PLATS_RETIRES.map((id) => [DATA.OBJETS[id].energie, DATA.OBJETS[id].prix]), [[144, 36], [81, 26], [144, 36], [75, 23]], 'énergie et prix d\'avant');
   assertEqual(Object.keys(DATA.PLATS_RETIRES), PLATS_RETIRES);
   assertEqual(DATA.ARBRE.noeuds.cui_rotisserie, undefined, 'le nœud Rôtisserie a disparu');
-  assertEqual(DATA.ARBRE.NOEUDS_RETIRES, { cui_rotisserie: { pt: 1, prix: 300 }, fa_remedes: { pt: 1, prix: 100 }, fa_menus: { pt: 1, prix: 300 }, reveil_1: { pt: 1, prix: 200 }, reveil_2: { pt: 1, prix: 500 }, fa_routine: { pt: 3, prix: 2500 }, cui_boulangerie: { pt: 1, prix: 200 }, cui_laiterie: { pt: 1, prix: 300 }, cui_conserverie: { pt: 2, prix: 600 }, cui_epicerie: { pt: 2, prix: 800 } });
+  assertEqual(DATA.ARBRE.NOEUDS_RETIRES, { cui_rotisserie: { pt: 1, prix: 300 }, fa_remedes: { pt: 1, prix: 100 }, fa_menus: { pt: 1, prix: 300 }, reveil_1: { pt: 1, prix: 200 }, reveil_2: { pt: 1, prix: 500 }, fa_routine: { pt: 3, prix: 2500 }, cui_boulangerie: { pt: 1, prix: 200 }, cui_laiterie: { pt: 1, prix: 300 }, cui_conserverie: { pt: 2, prix: 600 }, cui_epicerie: { pt: 2, prix: 800 }, ea_econome: { pt: 1, prix: 150 }, ea_pluie: { pt: 1, prix: 250 }, ea_irrigation: { pt: 2, prix: 900 }, ea_pompe_eco: { pt: 1, prix: 500 }, ea_serre: { pt: 2, prix: 600 }, ea_gestion: { pt: 3, prix: 1500 } });
   // Les viandes : ni produites, ni achetables, mais toujours des aliments qui se vendent.
   for (const id of viandes) {
     assertEqual([DATA.OBJETS[id].mangeable, isBuyable(id), buyItem(garden(), id).ok], [true, false, false], id);
@@ -951,7 +896,7 @@ test('recipeStatus : absente, occupée, manque ou prête, avec le détail des in
   assertEqual(recipeStatus(s, 'gratin_patates').code, 'pret');
   const pain = recipeStatus(s, 'pain');
   assertEqual(pain.code, 'manque');
-  assertEqual(pain.lignes.map((l) => [l.qte, l.have, l.ok]), [[2, 1, false], [1, 40, true]]);
+  assertEqual(pain.lignes.map((l) => [l.qte, l.have, l.ok]), [[2, 1, false], [1, 1, true]]);
   assertEqual(pain.lignes[1].eau, true);
   startRecipe(s, 'gratin_patates');
   assertEqual(recipeStatus(s, 'pain').code, 'manque', 'le Four est pris, mais sa file a de la place');
@@ -1251,13 +1196,13 @@ test('Dormir avec une station libre ou non construite ne change rien', () => {
 test('rapport de réveil : le Moulin en panne ou à entretenir est signalé comme les autres appareils', () => {
   const s = atelier();
   s.stations.moulin.appareil.usure = 75;
-  const pompe = findDevice(s, 'pompe');
-  pompe.usure = 100;
-  pompe.allume = false;
+  const batterie = findDevice(s, 'batterie-1');
+  batterie.usure = 100;
+  batterie.allume = false;
   s.awakeMs = 30000;
   const r = sleep(s);
   assertEqual(r.aEntretenir.map((d) => d.id), ['moulin']);
-  assertEqual(r.enPanne.map((d) => d.id), ['pompe']);
+  assertEqual(r.enPanne.map((d) => d.id), ['batterie-1']);
 });
 
 test('onglet Livre de recette : ouvert par le Four, jamais avant', () => {
@@ -1291,7 +1236,7 @@ test('mode test Lot 5 : stations gratuites, +10 farines, +10 huiles, +20 œufs, 
   assertEqual(s.unlockedTabs.includes('recettes'), true);
   assertEqual(s.stations.moulin.appareil.type, 'moulin');
   testBuildStations(s);
-  assertEqual(allDevices(s).length, 4, 'rien n\'est construit deux fois');
+  assertEqual(allDevices(s).length, 3, 'rien n\'est construit deux fois');
   testAddFlour(s);
   testAddOil(s);
   testAddEggs(s);

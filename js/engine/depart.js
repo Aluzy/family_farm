@@ -16,7 +16,7 @@ import { vuInitial } from './monde-vu.js';
 
 // Une nouvelle partie (docs/jeu.md) : la famille arrive sur une terre sauvage, la ferme
 // générée de la graine de la partie (createInitialState). Rien n'y est bâti : le foyer,
-// le panneau, la batterie, la pompe et la citerne se fabriquent à l'Atelier et se posent ; la
+// le panneau et la batterie se fabriquent à l'Atelier et se posent ; la
 // Zone de culture est en herbe et il n'y a ni houe ni graines : seulement
 // DATA.DEPART.INVENTAIRE et DATA.DEPART.PIECES. `famille` : la configuration choisie avant la
 // partie ({ nom, principal }) ; sans elle, l'écran de configuration s'ouvre au lancement
@@ -30,12 +30,11 @@ export function createNewGame(seed = 1, famille = null) {
   state.inventaire = lotsFromCounts(D.INVENTAIRE);
   state.potager.parcelles = [];
   state.potager.houe = false;
-  for (const type of ['panneau', 'batterie', 'pompe']) {
+  for (const type of ['panneau', 'batterie']) {
     const d = starterOf(state, type);
     d.achete = false;
     d.allume = false;
   }
-  state.reservoir.achete = false;
   state.unlockedTabs = state.unlockedTabs.filter((t) => t !== 'comptoir');
   state.famille.nom = D.NOM;
   state.famille.principal = state.famille.membres.find((m) => !m.enfant).id;
@@ -193,20 +192,16 @@ export function starterBlock(state, type) {
   if (!obj || !(type in DATA.DEPART.ACHATS)) return 'Appareil inconnu.';
   if (isOwned(obj)) return 'Déjà posé.';
   if (!houseRepaired(state)) return 'Bâtis d\'abord ton foyer : une pièce close avec une paillasse.';
-  if (type === 'reservoir' && !farmOpen(state)) return 'Pose d\'abord le panneau solaire et la pompe.';
   return '';
 }
 
-// L'appareil de départ `type` est là (posé : blocs.js), allumé
-// sauf le réservoir ; son prix (entretien, réparation) est celui de DEPART.ACHATS.
+// L'appareil de départ `type` est là (posé : blocs.js), allumé ; son prix (entretien, réparation) est celui de DEPART.ACHATS.
 export function installStarter(state, type) {
   const obj = starterOf(state, type);
   obj.achete = true;
-  if (type !== 'reservoir') {
-    obj.allume = true;
-    obj.prix = DATA.DEPART.ACHATS[type]; // entretien et réparation suivent le prix payé
-  }
-  // panneau et pompe : la Zone de culture et la calèche s'ouvrent
+  obj.allume = true;
+  obj.prix = DATA.DEPART.ACHATS[type]; // entretien et réparation suivent le prix payé
+  // le panneau : la Zone de culture et la calèche s'ouvrent
   if (farmOpen(state)) unlockTab(state, 'comptoir');
   updateChapters(state);
 }
@@ -215,5 +210,5 @@ export function installStarter(state, type) {
 export function removeStarter(state, type) {
   const obj = starterOf(state, type);
   obj.achete = false;
-  if (type !== 'reservoir') obj.allume = false;
+  obj.allume = false;
 }

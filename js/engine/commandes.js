@@ -107,8 +107,7 @@
      appareil.ameliorer { appareil }            son niveau suivant ; appareil.entretenir, appareil.reparer
      appareil.entretenir { appareil }
      appareil.reparer { appareil }
-     reservoir.agrandir { }                     le réservoir d'eau ; robot.batterie : l'autonomie du robot
-     robot.batterie   { }
+     robot.batterie   { }                       l'autonomie du robot
      arbre.planter    { sorte, case }           planter un arbre (un plant, une graine) ou semer une fleur sur une case
      potager.semis    { parcelle, mode, culture? } le semis automatique d'une parcelle
    Les machines de l'Atelier et ce qui traîne au sol (E-13, sans inverse) :
@@ -184,7 +183,7 @@
 
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
-import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice, upgradeTank } from './devices.js';
+import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice } from './devices.js';
 import {
   blocAt, blocDessus, casesCouvertes, deplacerBloc, hauteurPile, matiereDessus, poserBloc, rehausser,
   peindreBloc, reprendreBloc, sensBloc, solAt, basculerPortail, tournerBloc,
@@ -300,7 +299,7 @@ export const COMMANDES = {
     executer(state, { sorte, case: c, sens = 0, variante = null }) {
       const b = DATA.ATELIER.BLOCS[sorte];
       const avant = surCase(state, c), sous = blocAt(state, c);
-      // (la pompe sur un puits libre : posée dessus, le puits reste ; un bloc de silo sur le silo : la
+      // (ce qui se pose sur un bloc libre : posé dessus, le bloc reste ; un bloc de silo sur le silo : la
       // colonne monte, rien à défaire)
       const surLibre = !!b.sur && sous === b.sur && !blocDessus(state, c);
       const empile = !!sous && sous === sorte && !!b.silo;
@@ -655,7 +654,6 @@ export const COMMANDES = {
   'appareil.ameliorer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => upgradeDevice(state, appareil) },
   'appareil.entretenir': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => maintainDevice(state, appareil) },
   'appareil.reparer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => repairDevice(state, appareil) },
-  'reservoir.agrandir': { args: {}, executer: (state) => upgradeTank(state) },
   'robot.batterie': { args: {}, executer: (state) => upgradeRobotBattery(state) },
   'arbre.planter': { args: { sorte: 'sorte', case: 'case' }, executer: (state, { sorte, case: c }) => planterIci(state, sorte, c) },
   'potager.semis': {

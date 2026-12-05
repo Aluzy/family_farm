@@ -157,7 +157,7 @@ function alertMessage(ev) {
   switch (ev.type) {
     case 'panne': return `⛔ ${name} en panne : il faut le réparer.`;
     case 'entretien': return `⚠️ ${name} : usure à ${formatNumber(DATA.USURE.SEUIL_ENTRETIEN)} %, pense à l'entretenir.`;
-    case 'batteriesVides': return '🔋 Batterie vide : la pompe et les ateliers attendent le soleil.';
+    case 'batteriesVides': return '🔋 Batterie vide : les machines et les ateliers attendent le soleil.';
     case 'frigoCoupe': return '🧊 Réfrigérateur hors tension : il manque d\'énergie.';
     case 'pailleManque': return `${DATA.OBJETS[DATA.PATURAGE.NOURRITURE].icone} Il manque de la paille pour les animaux cette nuit : fauche l'herbe haute (la faux en main) et jette ses fibres dans la botteleuse.`;
     default: return '';

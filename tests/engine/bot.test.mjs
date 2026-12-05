@@ -194,7 +194,7 @@ test('Lot 10 : plante, arrose et récolte : les premières carottes arrivent', (
   const strat = DATA.SIMULATION.STRATEGIES.applique;
   for (let i = 0; i < 9; i++) botDay(s, strat, {});
   assert(s.campagne.compteurs.recoltes > 0, 'la ferme a produit');
-  assert(s.campagne.compteurs.eauMl > 0, 'la pompe a tourné');
+  assert(s.campagne.compteurs.arrosages > 0, 'la ferme a été arrosée');
 });
 
 /* --- I0b : le joueur automatique remis d'aplomb (la partie d'aujourd'hui) --- */

@@ -21,7 +21,7 @@ import { choisirPortIle as choisirPortIleAide } from '../../js/engine/ile/port-i
 // lune la rallument le temps du test (avecLune). Chaque fichier de tests importe ce module en
 // premier : le réglage neutre est posé avant le moindre test.
 const LUNE_REGLAGES = { ...DATA.LUNE };
-const LUNE_NEUTRE = { POUSSE_CHANCE: 0, POUSSE_NOUVELLE: 1, RECOLTE_PLEINE: 100, EAU_DECROISSANTE: 100 };
+const LUNE_NEUTRE = { POUSSE_CHANCE: 0, POUSSE_NOUVELLE: 1, RECOLTE_PLEINE: 100, GESTE_GRATUIT: false };
 Object.assign(DATA.LUNE, LUNE_NEUTRE);
 export function avecLune(fn) {
   Object.assign(DATA.LUNE, LUNE_REGLAGES);
@@ -111,7 +111,7 @@ export const kwh = (n) => Math.round(n * 1e6);
 
 export const ml = (n) => Math.round(n * 1000);
 
-// État de test : seul le panneau produit, la pompe est coupée (sauf demande).
+// État de test : seul le panneau produit.
 // Version 1.6 : le panneau ne produit qu'au soleil (7 h – 19 h). La partie de test
 // commence à 7 h (`sun`), pour que les tests de flux d'énergie produisent dès le
 // premier tick ; `sun: false` la laisse à 6 h, l'heure du réveil.
@@ -130,18 +130,48 @@ export function partie(seed = 1) {
   return s;
 }
 
-export function farm({ pump = false, sun = true } = {}) {
+export function farm({ sun = true } = {}) {
   const s = partie();
-  s.pompe.allume = pump;
   if (sun) s.awakeMs = awakeMsAtHour(DATA.SOLEIL.DEBUT);
   return s;
 }
 
-// État de test : réservoir plein d'eau (le potager s'arrose avec).
+// État de test : un puits posé et l'arrosoir plein (le potager s'arrose avec ; F5, F6). `charges` : celles de
+// l'arrosoir (au-delà d'un plein, pour les tests qui arrosent beaucoup : remplir() le refait).
 export function garden() {
   const s = partie();
-  s.pompe.allume = false;
-  s.eauMl = ml(40);
+  assert(testBatir(s, 'puits').ok, 'poser le puits');
+  remplir(s);
+  return s;
+}
+
+// Un puits posé (s'il n'y en a pas) : les recettes à l'eau (F6).
+export function avecPuits(s) {
+  if (!Object.values(s.blocs || {}).includes('puits')) assert(testBatir(s, 'puits').ok, 'poser le puits');
+  return s;
+}
+
+// Des asperseurs (F9) posés sur des tuiles libres pour que chaque parcelle donnée en ait un dans ses 8 voisines
+// (celles qui n'ont aucune voisine libre, au cœur d'une grande zone, comptent sur un asperseur posé pour une autre).
+export function asperseur(s, ...ids) {
+  const W = farmTerrain(s).LARGEUR;
+  if (!s.blocs) s.blocs = {};
+  const couvert = (c) => [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1].some((d) => s.blocs[c + d] === 'asperseur');
+  for (const id of ids) {
+    const p = findPlot(s, id);
+    if (!p || !Number.isInteger(p.case) || couvert(p.case)) continue;
+    const t = [-W, W, -1, 1, -W - 1, -W + 1, W - 1, W + 1].map((d) => p.case + d)
+      .find((t) => t >= 0 && !s.blocs[t] && !(s.blocsDessus && s.blocsDessus[t]) && !plotAtTile(s, t));
+    if (Number.isInteger(t)) s.blocs[t] = 'asperseur';
+  }
+  return s;
+}
+
+// L'arrosoir de la partie, plein (fabriqué s'il le faut).
+export function remplir(s) {
+  if (!s.outils) s.outils = {};
+  s.outils.arrosoir = true;
+  s.arrosoir = { charges: DATA.ARROSOIR.NIVEAUX[Math.max(0, (s.outils.niveauArrosoir || 1) - 1)].charges };
   return s;
 }
 
@@ -279,8 +309,8 @@ export function auto5(...batiments) {
   for (const b of batiments) {
     assert(testSetBuildingLevel5(s, b).ok, `niveau 5 : ${b}`);
     if (b === 'potager') {
-      grantTech(s, 'ea_irrigation');
       grantTech(s, 'cu_recolte_auto');
+      asperseur(s, ...s.potager.parcelles.map((p) => p.id));
       assert(testBatir(s, 'station_robot').ok, 'la station du robot');
     }
     if (b === 'poulailler') grantTech(s, 'el_mangeoire');

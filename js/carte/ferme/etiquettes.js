@@ -1,7 +1,7 @@
 /* carte/ferme/etiquettes.js — la scène de la ferme : ce qui est en DOM par-dessus la carte.
  *
  * Les étiquettes des lieux (nom et pastille « à faire »), les bulles des tas à ramasser, la bulle
- * « +x » au-dessus du personnage, la bulle de la citerne, la bulle du compagnon (son aide) : des
+ * « +x » au-dessus du personnage, la bulle du compagnon (son aide) : des
  * éléments DOM du calque des
  * étiquettes (ctx.labelLayer), replacés à chaque image.
  *
@@ -19,72 +19,13 @@
 
   F.partie({
 
-    // Le point (wx, wy) est-il sur la citerne (zone d'appui élargie à 44 px CSS) ?
-    onTank(wx, wy) {
-      const s = this.tank;
-      if (!s) return false;
-      const min = (MIN_TAP * pixelRatio()) / this.cameras.main.zoom;
-      const w = Math.max(s.displayWidth, min), h = Math.max(s.displayHeight, min);
-      const cx = s.x + s.displayWidth / 2, cy = s.y - s.displayHeight / 2;
-      return Math.abs(wx - cx) <= w / 2 && Math.abs(wy - cy) <= h / 2;
-    },
-
-    // Bulle de la citerne (DOM, par-dessus le canvas), replacée à chaque image tant qu'elle est visible.
-    showTankTip(on) {
-      if (!on) {
-        if (this.tankTip) this.tankTip.hidden = true;
-        this.tankTipUntil = 0;
-        return;
-      }
-      if (!this.tankTip) {
-        const el = document.createElement('div');
-        el.className = 'stage-tip';
-        el.setAttribute('role', 'status');
-        this.ctx.labelLayer.appendChild(el);
-        this.tankTip = el;
-      }
-      this.tankTip.hidden = false;
-      this.tipW = 0;
-      this.tankTipUntil = 0;
-      this.syncTankTip();
-    },
-
-    // Fiche 33 : son texte change (l'événement modele:citerne, js/carte/ferme/modele.js) : posé une fois, sa
-    // taille relue à l'image suivante.
-    citerneTexte(texte) {
-      this.tankTexte = texte;
-      const el = this.tankTip;
-      if (el && el.textContent !== texte) { el.textContent = texte; this.tipW = 0; }
-    },
-
-    syncTankTip() {
-      const el = this.tankTip;
-      if (!el || el.hidden) return;
-      const text = this.tankTexte || '';
-      if (!text || !this.tank) { this.showTankTip(false); return; }
-      // Sa taille n'est relue (lecture qui force la mise en page) que quand son texte change
-      // ou qu'elle réapparaît (showTankTip remet tipW à 0).
-      if (!el.textContent) { el.textContent = text; this.tipW = 0; }
-      if (!this.tipW) { this.tipW = el.offsetWidth; this.tipH = el.offsetHeight; }
-      const dpr = pixelRatio();
-      const cam = this.cameras.main;
-      const k = cam.zoom / dpr;
-      const left = this.cx - this.scale.width / cam.zoom / 2;
-      const top = this.cy - this.scale.height / cam.zoom / 2;
-      const x = (this.tank.x + this.tank.displayWidth / 2 - left) * k - this.tipW / 2;
-      const y = Math.max(0, (this.tank.y - this.tank.displayHeight - top) * k - this.tipH - LABEL_GAP * 2);
-      const maxX = this.scale.width / dpr - this.tipW - 4;
-      const tr = 'translate(' + Math.round(Math.max(4, Math.min(x, maxX))) + 'px,' + Math.round(y) + 'px)';
-      if (tr !== this.tipTr) { this.tipTr = tr; el.style.transform = tr; }
-    },
-
     /* ---------- fiche 21 : la bulle d'une case de culture ---------- */
 
     // Une parcelle où il n'y a rien à faire (déjà arrosée, qui pousse, une terre sans graine) n'ouvre
     // plus de fenêtre : une petite bulle dit, quelques secondes, où elle en est (« 🥕 Carotte ·
     // arrosée · mûre dans 3 h »). Il n'y en a qu'une : un nouvel appui, sur cette case ou une autre,
     // la reprend (texte, place) et relance sa durée ; elles ne s'empilent pas. (x, y) : le haut de
-    // la case, en px de carte. Même dessin que la bulle de la citerne (.stage-tip).
+    // la case, en px de carte (.stage-tip).
     showCaseTip(text, x, y) {
       if (!this.caseTip) {
         const el = document.createElement('div');

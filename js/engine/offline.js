@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { storageCapacity, storedEnergy, tankCapacity } from './devices.js';
+import { storageCapacity, storedEnergy } from './devices.js';
 import { awakeRequired, nightActive, nightLengthMs } from './clock.js';
 import { advanceNight } from './night.js';
 import { farmStep } from './energy.js';
@@ -28,16 +28,14 @@ export function offlineSnapshot(state) {
     stocks: inventoryCounts(state),
     produite: state.jour.produite,
     perdue: state.jour.perdue,
-    eauPompee: state.jour.eau,
     energie: storedEnergy(state),
-    eau: state.eauMl,
     taches,
     frigoEveil: f && f.construit ? f.eveilMs : 0,
     frigoAlimente: f && f.construit ? f.alimenteMs : 0,
   };
 }
 
-// Bilan d'une période hors-ligne : durée demandée et simulée, énergie, eau,
+// Bilan d'une période hors-ligne : durée demandée et simulée, énergie,
 // préparations terminées ou encore en cours, temps sans froid du réfrigérateur.
 export function offlineReport(state, before, demande, simule) {
   // Terminé pendant l'absence : tout ce que les ateliers ont ajouté aux stocks
@@ -69,10 +67,6 @@ export function offlineReport(state, before, demande, simule) {
     energieDebut: before.energie,
     energieFin: storedEnergy(state),
     capacite: storageCapacity(state),
-    eauPompee: state.jour.eau - before.eauPompee,
-    eauDebut: before.eau,
-    eauFin: state.eauMl,
-    capaciteEau: tankCapacity(state),
     terminees,
     enCours,
     frigo: {
@@ -84,7 +78,7 @@ export function offlineReport(state, before, demande, simule) {
 }
 
 // Simule `seconds` secondes d'absence (plafonnées à HORS_LIGNE.MAX_S) par pas de
-// HORS_LIGNE.PAS_S : mêmes flux que tick (panneaux, batteries, pompe, moulin,
+// HORS_LIGNE.PAS_S : mêmes flux que tick (panneaux, batteries, moulin,
 // presse, réfrigérateur, Four et Cuisine), sans usure, et jamais de nuit : ni
 // pousse, ni repas, ni ponte, ni péremption. Le temps simulé s'ajoute au temps
 // d'éveil, mais seulement jusqu'à l'éveil minimal (version 1.1.1) : au retour
@@ -148,8 +142,6 @@ export function mergeOfflineReports(a, b) {
     energieProduite: a.energieProduite + b.energieProduite,
     energiePerdue: a.energiePerdue + b.energiePerdue,
     energieDebut: a.energieDebut,
-    eauPompee: a.eauPompee + b.eauPompee,
-    eauDebut: a.eauDebut,
     terminees,
     frigo: { ...b.frigo, horsTensionS: a.frigo.horsTensionS + b.frigo.horsTensionS },
   };

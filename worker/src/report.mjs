@@ -266,7 +266,7 @@ export const INTERFACE_ACTIONS = new Set([
   'inv-item', // Inventaire : fiche d'un objet
   'port-fiche', 'port-aide', // le port (fiche I1b) : fiche d'un article, aide de l'onglet
   'pet-edit', 'pet-espece', // version 1.2 : fiche d'un animal de compagnie
-  'roue-centre', 'roue-fermer', 'roue-main', 'roue-cruche', // la roue des outils de la carte : l'ouvrir, la refermer, ranger l'outil, prendre la cruche
+  'roue-centre', 'roue-fermer', 'roue-main', 'roue-arrosoir', // la roue des outils de la carte : l'ouvrir, la refermer, ranger l'outil, prendre l'arrosoir
   'lit-choisir', // fiche 17 : un lit touché sur la carte, la question « Tu veux choisir ce lit ? »
 ]);
 

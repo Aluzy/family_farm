@@ -47,7 +47,7 @@ test('DATA Lot 2 : cultures (stades, eau, rendement, graines)', () => {
     // (F15, docs/jeu.md § 16 : l'ail des ours et la salicorne ne se cultivent plus, ils se ramassent sauvages)
   ]);
   assertEqual(['carotte', 'patate', 'tomate', 'courgette', 'aubergine'].map((k) => c[k].stades), [4, 6, 5, 5, 6]);
-  assertEqual(['carotte', 'patate', 'tomate', 'courgette', 'aubergine'].map((k) => c[k].litres), [2, 3, 3, 4, 4]);
+  for (const k of Object.keys(c)) assertEqual(c[k].litres, undefined, `${k} : plus de litres (F5 : une charge d'arrosoir par parcelle)`);
   assertEqual(['carotte', 'patate', 'tomate', 'courgette', 'aubergine'].map((k) => c[k].rendement), [6, 8, 10, 6, 6]);
   assertEqual(c.patate.graines.mode, 'plant');
   for (const k of ['carotte', 'tomate', 'courgette', 'aubergine']) {
@@ -68,8 +68,6 @@ test('DATA « 10 cultures » : stades, eau, rendement, graines, comestibilité, 
   const it = DATA.OBJETS;
   assertEqual(['oignon', 'ail', 'poivron', 'epinard', 'fraise', 'riz', 'houblon', 'cacao', 'vanille', 'cafe'].map((k) => c[k].stades),
     [5, 6, 6, 3, 4, 8, 6, 8, 10, 8]);
-  assertEqual(['oignon', 'ail', 'poivron', 'epinard', 'fraise', 'riz', 'houblon', 'cacao', 'vanille', 'cafe'].map((k) => c[k].litres),
-    [3, 2, 4, 3, 3, 4, 2, 3, 2, 3]);
   assertEqual(['oignon', 'ail', 'poivron', 'epinard', 'fraise', 'riz', 'houblon', 'cacao', 'vanille', 'cafe'].map((k) => c[k].rendement),
     [8, 6, 6, 8, 10, 10, 6, 5, 3, 6]);
   assertEqual([c.oignon.graines.mode, c.oignon.graines.min, c.oignon.graines.max], ['recolte', 1, 2]);
@@ -178,50 +176,45 @@ test('pousse par les nuits : Dormir fait pousser les parcelles arrosées', () =>
   assertEqual(findPlot(s, 'potager-1').stade, 1);
 });
 
-test('arrosage : une fois par nuit et par parcelle, et l\'eau du réservoir est consommée', () => {
+test('arrosage : une fois par nuit et par parcelle, une charge d\'arrosoir chacune (F5)', () => {
   const s = garden();
-  plant(s, 'potager-1', 'carotte'); // 2 L
-  plant(s, 'potager-2', 'patate'); // 3 L
+  const plein = s.arrosoir.charges;
+  plant(s, 'potager-1', 'carotte');
+  plant(s, 'potager-2', 'patate');
   const r = water(s, 'potager-1');
-  assertEqual([r.ok, r.litres], [true, 2]);
-  assertEqual(s.eauMl, ml(38));
+  assertEqual([r.ok, s.arrosoir.charges], [true, plein - 1]);
   assertEqual(water(s, 'potager-1').ok, false, 'une seule fois par nuit');
-  assertEqual(s.eauMl, ml(38), 'le refus ne consomme rien');
+  assertEqual(s.arrosoir.charges, plein - 1, 'le refus ne prend rien');
   assertEqual(water(s, 'potager-2').ok, true);
-  assertEqual(s.eauMl, ml(35));
+  assertEqual(s.arrosoir.charges, plein - 2, 'une charge, quelle que soit la plante');
   assertEqual(water(s, 'potager-3').ok, false, 'parcelle vide');
-  assertEqual(s.eauMl, ml(35));
+  assertEqual(s.arrosoir.charges, plein - 2);
   growAll(s);
   assertEqual(water(s, 'potager-1').ok, true, 'de nouveau possible après la nuit');
-  assertEqual(s.eauMl, ml(33));
+  assertEqual(s.arrosoir.charges, plein - 3);
 });
 
-test('eau insuffisante : arrosage refusé, rien de modifié', () => {
+test('arrosoir vide : arrosage refusé, rien de modifié', () => {
   const s = garden();
   testAddSeeds(s);
-  assertEqual(plant(s, 'potager-1', 'courgette').ok, true); // 4 L
-  assertEqual(plant(s, 'potager-2', 'carotte').ok, true); // 2 L
-  s.eauMl = ml(3);
+  assertEqual(plant(s, 'potager-1', 'courgette').ok, true);
+  s.arrosoir.charges = 0;
   const r = water(s, 'potager-1');
   assertEqual(r.ok, false);
-  assertEqual(s.eauMl, ml(3));
-  assertEqual(findPlot(s, 'potager-1').arrose, false);
+  assertEqual([s.arrosoir.charges, findPlot(s, 'potager-1').arrose], [0, false]);
   growAll(s);
   assertEqual(findPlot(s, 'potager-1').stade, 0, 'sans eau, la plante ne pousse pas');
-  assertEqual(water(s, 'potager-2').ok, true, 'assez pour une carotte');
-  assertEqual(s.eauMl, ml(1));
-  assertEqual(water(s, 'potager-2').ok, false, 'déjà arrosée');
-  plant(s, 'potager-3', 'carotte');
-  assertEqual(water(s, 'potager-3').ok, false, 'il reste 1 L pour 2 L nécessaires');
-  s.eauMl = ml(2); // pile ce qu'il faut
-  assertEqual(water(s, 'potager-3').ok, true);
+  s.arrosoir.charges = 1; // pile ce qu'il faut
+  assertEqual(water(s, 'potager-1').ok, true);
+  assertEqual(s.arrosoir.charges, 0);
 });
 
 test('arroser une parcelle mûre est refusé (l\'eau n\'est pas gaspillée)', () => {
   const s = garden();
+  const plein = s.arrosoir.charges;
   plantRipe(s, 'potager-1', 'carotte');
   assertEqual(water(s, 'potager-1').ok, false);
-  assertEqual(s.eauMl, ml(40));
+  assertEqual(s.arrosoir.charges, plein);
 });
 
 testBase('récolte : le même rendement au clic et en automatique (version 1.8 : plus de productivité)', () => {

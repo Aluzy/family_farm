@@ -29,6 +29,8 @@ function chantier(graine) {
   setInv(s, { bois: 3, pierre: 3 });
   assert(buildAtelier(s).ok);
   setInv(s, { mur_pierre: 60, porte: 6, paillasse: 6, puits_pierre: 2, meuble_lit_adulte: 2 });
+  delete s.outils.arrosoir;                        // (pas encore d'arrosoir)
+  delete s.arrosoir;
   return s;
 }
 
@@ -55,7 +57,7 @@ const avecArrosoir = (s, niveau = 1) => {
 
 test('F7 : la jauge de l\'arrosoir baisse d\'une charge par parcelle et remonte au puits ; il ne se remplit qu\'au puits', () => {
   const s = chantier('arrosoir');
-  s.eauMl = 0;                                     // (pas de citerne : on arrose à l'arrosoir)
+  for (const k of Object.keys(s.blocs || {})) if (s.blocs[k] === 'puits') delete s.blocs[k];   // (sans puits)
   assertEqual(jaugeArrosoir(s), null, 'sans arrosoir : pas de jauge');
   avecArrosoir(s);
   addItem(s, seedItem('carotte'), 3);
@@ -110,7 +112,6 @@ test('F8 : les cinq niveaux (des charges par plein multiples des cases d\'un ges
 
 test('F8 : un geste arrose la forme du niveau (une charge par parcelle, l\'énergie une fois) ; un plein, des gestes entiers', () => {
   const s = chantier('geste');
-  s.eauMl = 0;
   const W = farmTerrain(s).LARGEUR;
   // un carré de 3 × 2 parcelles plantées, la case touchée en haut à gauche
   const ok = (c) => s.potager.parcelles.some((p) => p.case === c);
@@ -154,7 +155,7 @@ test('F7 : une vieille partie, sa cruche de l\'inventaire et son eau, retrouve l
   s.didacticielIle = { etape: 3, fini: false, passees: ['cruche'] };
   const r = reparerPartie(s);
   assert(!('cruche' in r.inventaire) && !('cruche' in r), 'plus de cruche');
-  assertEqual([r.outils.arrosoir, chargesArrosoir(r), r.compagnon.charges, 'ml' in r.compagnon], [true, NV[0].charges, NV[0].charges, false]);
+  assertEqual([r.outils.arrosoir, chargesArrosoir(r), 'charges' in r.compagnon, 'ml' in r.compagnon], [true, NV[0].charges, false, false]);
   assertEqual(r.didacticielIle.passees, ['arrosoir']);
 });
 

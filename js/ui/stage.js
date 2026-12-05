@@ -1,11 +1,11 @@
 import { DATA } from '../engine/catalog.js';
 import { positionGardee, positionNoter } from './position.js';
-import { formatLitres } from '../engine/format.js';
 import { clockHours, nightActive } from '../engine/clock.js';
 import { arroseesParLaPluie, brume as brumeDuMoment, pleut } from '../engine/meteo.js';
 import { familyName, mainCharacter, setupPending } from '../engine/depart.js';
 import { nomAffiche } from '../engine/noms.js';
-import { findDevice, isOwned, starterOf, tankCapacity } from '../engine/devices.js';
+import { findDevice, isOwned, starterOf } from '../engine/devices.js';
+import { asperseursPoses, casesDeLAsperseur, sousAsperseur } from '../engine/ile/asperseur.js';
 import { furnitureCount } from '../engine/meubles.js';
 import { fridgeUnits } from '../engine/fridge.js';
 import { memberApparence, memberPerso, petSheets } from '../engine/family.js';
@@ -198,14 +198,13 @@ function moulinSurPlace() {
 // Où se règle un appareil (panne, entretien) : sa propre carte.
 function lieuAppareil(id) {
   const d = id ? findDevice(state, id) : null;
-  const eau = isOwned(starterOf(state, 'pompe')) ? { fenetre: 'eau' } : { fenetre: 'installations', ancre: 'bat-eau' };
+  const eau = puitsPose(state) ? { fenetre: 'eau' } : { fenetre: 'installations', ancre: 'bat-eau' };
   if (!d) return eau;
   if (d.type === 'panneau') return { ecran: 'panneaux', ancre: `dev-${d.id}` };
   if (d.type === 'batterie') return { ecran: 'batteries', ancre: `dev-${d.id}` };
   if (d.type === 'moulin' && moulinSurPlace()) return { fenetre: 'moulin', ancre: 'moulin-appareil' };
   if (d.type === 'moulin') return { fenetre: 'maison', onglet: 'recettes', ancre: `station-${d.type}` };
   if (d.type === 'frigo') return { fenetre: 'installations', ancre: 'dev-frigo' };
-  if (d.type === 'pompe') return { fenetre: 'eau', ancre: 'dev-pompe' };
   return eau;
 }
 
@@ -220,7 +219,7 @@ function parcellesAFaire(lieu, quoi) {
   return allPlots(state).filter((p) => {
     if (!p.culture || p.lieu !== lieu) return false;
     if (isMature(p)) return quoi !== 'arrosage' && !techAuto(state, 'recolte', lieu);
-    return quoi !== 'recolte' && !p.arrose && !techAuto(state, 'arrosage', lieu);
+    return quoi !== 'recolte' && !p.arrose && !sousAsperseur(state, p);
   }).length;
 }
 
@@ -251,7 +250,7 @@ function premiereParcelle(lieu, quoi) {
   return allPlots(state).find((p) => {
     if (!p.culture || p.lieu !== lieu) return false;
     if (isMature(p)) return quoi === 'recolte' && !techAuto(state, 'recolte', lieu);
-    return quoi === 'arrosage' && !p.arrose && !techAuto(state, 'arrosage', lieu);
+    return quoi === 'arrosage' && !p.arrose && !sousAsperseur(state, p);
   }) || null;
 }
 
@@ -366,10 +365,10 @@ export function stageModel() {
     const phase = mature ? n - 1 : p.stade <= 0 ? 0 : Math.min(n - 2, 1 + Math.floor((p.stade / max) * (n - 2)));
     return { id: p.id, culture: p.culture, icone: DATA.CULTURES[p.culture].icone, phase, mature, arrosee: mouillee(p) };
   };
-  // Avec l'arrosage automatique, la terre sèche la dernière heure du cycle (de 6 h à 7 h pour
-  // une plante arrosée la veille à 7 h) : les asperseurs la mouillent sous les yeux du joueur.
+  // Sous un asperseur, la terre sèche la dernière heure du cycle (de 6 h à 7 h pour une plante
+  // arrosée la veille à 7 h) : l'asperseur la mouille sous les yeux du joueur.
   const seche = DATA.TEMPS.ARROSAGE_HEURE - DATA.TEMPS.HEURE_REVEIL;
-  const mouillee = (p) => !!p.arrose && !(techAuto(state, 'arrosage', p.lieu) && growHoursLeft(state, p) <= seche);
+  const mouillee = (p) => !!p.arrose && !(sousAsperseur(state, p) && growHoursLeft(state, p) <= seche);
   // version 1.9 : chaque parcelle de zone a sa case ; la carte en tire la terre et ses bordures
   const zoneVue = () => (p) => ({ ...vue(p), case: p.case });
   const plots = state.potager.parcelles.map(zoneVue(1));
@@ -427,8 +426,8 @@ export function stageModel() {
   const fauchees = cutGrass(state);
   // la canne à pêche en main : un appui sur l'eau y fait pêcher
   const canne = rodMode && !!(state.outils && state.outils.canne) && !stageInterior;
-  // L'arrosage automatique : des asperseurs au milieu des parcelles (voir sprinklerSpots) ; un
-  // asperseur tourne ARROSAGE_S secondes après l'arrosage de 7 h s'il a arrosé une de ses cases.
+  // Les asperseurs posés (F9, js/engine/ile/asperseur.js) : un asperseur tourne ARROSAGE_S secondes après
+  // l'arrosage de 7 h s'il a arrosé une de ses 8 voisines.
   const asperseurs = sprinklers();
   // le robot de la ferme : sa tâche en cours (voir robotModel)
   const robot = robotModel();
@@ -436,14 +435,6 @@ export function stageModel() {
   // niveau (2 au niveau 1, 6 au niveau 5).
   const panneau = starterOf(state, 'panneau');
   const panneaux = isOwned(panneau) ? panneau.niveau + 1 : 0;
-  // Le puits, en haut à gauche du Moulin : la pompe s'y ajoute une fois achetée.
-  const pompe = isOwned(starterOf(state, 'pompe'));
-  const pompeEnMarche = pompe && state.pompe.debit > 0; // elle remplit la citerne : elle vibre
-  // La citerne (le réservoir), une fois achetée : plus haute à chaque niveau de capacité (5 images
-  // par niveau), son tube de niveau vide (0) à plein (4).
-  const cap = tankCapacity(state);
-  const remplie = cap > 0 ? Math.round((Math.min(state.eauMl, cap) * 4) / cap) : 0;
-  const citerne = isOwned(starterOf(state, 'reservoir')) ? (Math.max(1, state.reservoir.niveau || 1) - 1) * 5 + remplie : -1;
   // Meubles de l'intérieur de la maison : 0 absent (pas encore débloqué), 1 en filigrane (à
   // construire : un appui ouvre sa fiche), 2 construit.
   const meuble = (shown, built) => (built ? 2 : shown ? 1 : 0);
@@ -464,8 +455,6 @@ export function stageModel() {
   const adultes = furnitureCount(state, 'lit_adulte');
   const lits = [...(adultes ? Array(adultes).fill('lit_adulte') : ['paillasse']), ...Array(furnitureCount(state, 'lit_enfant')).fill('lit_enfant')];
   lits.forEach((dessin, i) => { meubles[`lit_${i + 1}`] = { dessin }; });
-  // Appui long sur la citerne : une bulle dit combien de litres elle contient.
-  const citerneTexte = citerne >= 0 ? `💧 ${formatLitres(Math.min(state.eauMl, cap))} / ${formatLitres(cap)}` : '';
   // Pour le personnage (js/fermier.js) : le jour (une case qui change le même jour est un
   // geste du joueur), la préparation en cours, le contenu du frigo.
   const cuisson = ['cuisine', 'four'].find((id) => state.stations[id] && state.stations[id].construit && state.stations[id].tache) || null;
@@ -622,7 +611,7 @@ export function stageModel() {
     portage: volumeCharge(state) > 0 ? { vehicule: vehiculePortage(state), charge: Object.keys(chargeDe(state)).length } : null,
     // (l'île : l'herbe haute née des graines d'herbe, js/carte/ferme/decor.js syncTouffesSemees)
     touffesSemees: estPartieIle(state) ? [...ileDeLaPartie(state).touffesSemees] : null,
-    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, robot, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, pompe, pompeEnMarche, citerne, citerneTexte, meubles,
+    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, robot, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, meubles,
     // (engraissables : l'engrais pris en main, js/ui/compost.js)
   };
 }
@@ -720,44 +709,6 @@ function foyerPorte() {
   const pieces = piecesCloses(state);
   const p = pieces.find((q) => q.paillasses.length) || pieces.find((q) => genrePiece(state, q.cases[0]) === 'maison');
   return p ? p.portes[0] : null;
-}
-
-// Les asperseurs de la carte (voir stageModel) : [{ x, y (px de carte, le pied), on }]. Un
-// asperseur se pose à un coin de case et arrose les 4 × 4 cases autour de lui. Placement
-// glouton, recalculé seulement quand les parcelles changent : pour la première parcelle pas
-// encore couverte (de haut en bas, de gauche à droite), le coin qui couvre le plus de parcelles
-// pas encore couvertes (à égalité, le plus au milieu d'elles).
-let sprinklerCache = { key: null, list: [] };
-function sprinklerSpots() {
-  const cases = state.potager.parcelles.filter((p) => Number.isInteger(p.case)).map((p) => p.case).sort((a, b) => a - b);
-  const W = farmTerrain(state).LARGEUR;
-  const key = W + ':' + cases.join();
-  if (sprinklerCache.key === key) return sprinklerCache.list;
-  const libres = new Set(cases);
-  const couvre = (cx, cy) => {
-    const out = [];
-    for (let r = cy - 2; r <= cy + 1; r++) for (let c = cx - 2; c <= cx + 1; c++) if (c >= 0 && c < W && libres.has(r * W + c)) out.push(r * W + c);
-    return out;
-  };
-  const list = [];
-  for (const t of cases) {
-    if (!libres.has(t)) continue;
-    const c = t % W, r = Math.floor(t / W);
-    let best = null;
-    for (let cy = r - 1; cy <= r + 2; cy++) {
-      for (let cx = c - 1; cx <= c + 2; cx++) {
-        const l = couvre(cx, cy);
-        // à égalité, le coin le plus près du milieu des cases qu'il couvre
-        const mx = l.reduce((a, x) => a + (x % W) + 0.5, 0) / l.length, my = l.reduce((a, x) => a + Math.floor(x / W) + 0.5, 0) / l.length;
-        const d = Math.hypot(cx - mx, cy - my);
-        if (!best || l.length > best.cases.length || (l.length === best.cases.length && d < best.d)) best = { cx, cy, cases: l, d };
-      }
-    }
-    for (const x of best.cases) libres.delete(x);
-    list.push(best);
-  }
-  sprinklerCache = { key, list };
-  return list;
 }
 
 // Les blocs et les tableaux du niveau `n` (≥ 2) pour la carte, ou null s'il n'y a rien.
@@ -873,12 +824,15 @@ function lieuxAide() {
   return demandeCompagnon(state) ? [...taches, ...aideAFaire(state)] : [...aideAFaire(state), ...taches];
 }
 
+// Les asperseurs de la carte (voir stageModel) : [{ x, y (px de carte : le milieu de sa case, son pied), on }].
 function sprinklers() {
-  if (!techAuto(state, 'arrosage', 'potager')) return [];
+  const poses = asperseursPoses(state);
+  if (!poses.length) return [];
   const I = state.irrigation;
   const actif = !!I && I.jour === state.day && (absoluteHours(state) - I.h) * DATA.TEMPS.SECONDES_PAR_HEURE < DATA.TEMPS.ARROSAGE_S;
   const arrosees = new Set(actif ? I.cases || [] : []);
-  return sprinklerSpots().map((a) => ({ x: a.cx * 16, y: a.cy * 16, on: a.cases.some((t) => arrosees.has(t)) }));
+  const W = farmTerrain(state).LARGEUR;
+  return poses.map((t) => ({ x: (t % W) * 16 + 8, y: Math.floor(t / W) * 16 + 15, on: casesDeLAsperseur(state, t).some((c) => arrosees.has(c)) }));
 }
 
 // Version 1.18 : le personnage de la carte ramasse ce qui est produit. Sans lui (pas de
