@@ -270,7 +270,7 @@ export function signatureTaches(state) {
   const S = state.stations || {}, P = state.poulailler, E = state.paturage;
   return [jourDe(state), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0,
     ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
-    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length, lieuPort(state) || comptoirDuPort(state) ? 1 : 0,
+    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length, lieuPort(state) ? 1 : 0,
     estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${(ileDeLaPartie(state) || {}).version || 0}` : 0,
     ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state)].join(':');
 }
@@ -389,8 +389,7 @@ function calculerPostes(state, id, v, def, L) {
     }
     case 'port': {
       const c = comptoirDuPort(state);
-      // (l'île : le comptoir du port posé ; avant, le lieu du port du grand monde)
-      if (!c || (!estPartieIle(state) && !lieuPort(state))) return [];
+      if (!c || !lieuPort(state)) return [];
       // (le coffre : devant la maison de la famille, d'où il part avec ce qu'il porte ; puis le comptoir du port)
       const abri = L.abri && L.abri.length ? L.abri[0] : null;
       // (fiche I8b : un quai de chargement posé regroupe les envois : la tournée y part et y revient)

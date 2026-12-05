@@ -8590,7 +8590,7 @@ export const RAW_DATA = {
         "geste": "ramasse",
         "emoji": "💰",
         "donne": "mener la charrette du village au port, voyage après voyage : les contrats, puis ce qui est marqué « à vendre »",
-        "SANS": "Il n'y a pas de port sur l'île : pose son comptoir sur la rive.",
+        "SANS": "Il n'y a pas de port sur l'île.",
         "PHRASES": ["Je descends au port.", "Le panier est lourd aujourd'hui !", "Je vends tout ça au comptoir."]
       }
     }

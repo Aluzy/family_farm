@@ -161,12 +161,11 @@ test('sans outil, rien : la tâche attend et le dit ; donner, reprendre', () => 
   assertEqual(s.outils.niveauPioche, 3, 'son niveau reste');
 });
 
-test('l\'île : le bois, la pierre, la pêche et la tournée ont leurs postes et produisent, par les gestes du joueur', () => {
-  for (const [id, outil, attendu] of [['bois', 'hache', 'bois'], ['pierre', 'pioche', 'pierre'], ['peche', 'canne', null], ['navette', null, 'pieces']]) {
+test('l\'île : le bois, la pierre et la pêche ont leurs postes et produisent, par les gestes du joueur', () => {
+  for (const [id, outil, attendu] of [['bois', 'hache', 'bois'], ['pierre', 'pioche', 'pierre'], ['peche', 'canne', null]]) {
     const { s, V: [v] } = ile();
     assert(attribuer(s, v.id, id).ok, id);
     if (outil) assert(donnerOutil(s, v.id, outil).ok, `${id} : son outil`);
-    if (id === 'navette') { addItem(s, 'carotte', 20); v.vendre = ['carotte']; }
     assert(postesDe(s, id, v).length > 0, `${id} : des postes sur l'île`);
     assertEqual(tacheAttente(s, v), null, `${id} : rien n'attend`);
     const moi = cote(s), r = journee(s)[v.id];
