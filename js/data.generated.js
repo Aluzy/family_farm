@@ -1738,7 +1738,8 @@ export const RAW_DATA = {
       "categorie": "produit",
       "bonheur": 5,
       "rachetable": false,
-      "village": true
+      "village": true,
+      "effet": { "endurance": 25, "jusqua": 22 }
     },
     "clous": { "nom": "Clous", "icone": "📌‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "charniere": {
@@ -3910,7 +3911,8 @@ export const RAW_DATA = {
       "station": "four",
       "temps": 30,
       "ingredients": [{ "item": "patate", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
-      "energieForcee": 150
+      "energieForcee": 150,
+      "effet": { "endurance": 35, "jusqua": 22 }
     },
     "compote": { "nom": "Compote", "icone": "🍮", "station": "chaine", "temps": 15, "ingredients": [{ "ou": ["pomme", "poire"], "qte": 3 }] },
     "jus_fruits": {
@@ -3925,7 +3927,8 @@ export const RAW_DATA = {
       "icone": "🥧",
       "station": "four",
       "temps": 45,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "pomme", "qte": 3 }, { "item": "oeuf", "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "pomme", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
+      "effet": { "heures": 6, "graines": 1 }
     },
     "soupe_legumes": {
       "nom": "Soupe de légumes",
@@ -3947,7 +3950,8 @@ export const RAW_DATA = {
       "icone": "🥧‍🥬",
       "station": "four",
       "temps": 40,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "oeuf", "qte": 2 }, { "item": "lait", "qte": 1 }, { "item": "epinard", "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "oeuf", "qte": 2 }, { "item": "lait", "qte": 1 }, { "item": "epinard", "qte": 1 }],
+      "effet": { "endurance": 20, "jusqua": 22 }
     },
     "fromage_frais": { "nom": "Fromage frais", "icone": "🧀‍🥛", "station": "chaine", "temps": 60, "ingredients": [{ "item": "lait", "qte": 3 }] },
     "fromage_alpage": {
@@ -3981,7 +3985,8 @@ export const RAW_DATA = {
       "icone": "🍰",
       "station": "four",
       "temps": 40,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "fraise", "qte": 3 }, { "item": "oeuf", "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "fraise", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
+      "effet": { "heures": 6, "graines": 1 }
     },
     "confiture_fraises": {
       "nom": "Confiture de fraises",
@@ -4204,7 +4209,8 @@ export const RAW_DATA = {
       "icone": "🫕",
       "station": "cuisine",
       "temps": 20,
-      "ingredients": [{ "item": "fromage_alpage", "qte": 1 }, { "item": "patate", "qte": 3 }]
+      "ingredients": [{ "item": "fromage_alpage", "qte": 1 }, { "item": "patate", "qte": 3 }],
+      "effet": { "endurance": 45, "jusqua": 22 }
     },
     "creme_marrons": {
       "nom": "Crème de marrons",
@@ -4218,7 +4224,8 @@ export const RAW_DATA = {
       "icone": "🥧‍🫐",
       "station": "four",
       "temps": 30,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "myrtille", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "myrtille", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }],
+      "effet": { "heures": 6, "graines": 1 }
     },
     "pain_epices": {
       "nom": "Pain d'épices",

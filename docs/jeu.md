@@ -722,9 +722,12 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   Les +2 de la bière s'ajoutent à la première conversation du jour avec chaque villageois (la seule qui donne des
   points). L'effet en cours se lit dans le détail de l'énergie. **Les plats des bois** (l'omelette aux champignons, le
   pain d'épices ; **faits**) : pendant 8 h, chaque cueillette ou ramassage de mûres, de champignons, de châtaignes en
-  rapporte une de plus (`effet.recolte`) ; le joueur seul en profite, pas un villageois. À suivre (facultatif) : les
-  plats du four et les fromages riches (+20 à +45 d'endurance maximale jusqu'à 22 h), les tartes aux fruits (+1 graine
-  au potager pendant 6 h).
+  rapporte une de plus (`effet.recolte`) ; le joueur seul en profite, pas un villageois. **Les plats du four et les
+  fromages riches** (**faits**, `effet.endurance`, `jusqua`) : de l'énergie maximale en plus jusqu'à 22 h, quiche aux
+  épinards +20, tomme de cave +25 (son effet est sur l'objet, un plat de la fromagerie), gratin de patates +35,
+  raclette +45 ; à 22 h, l'énergie redescend à la jauge. **Les tartes aux fruits** (pommes, fraises, myrtilles ;
+  **faites**, `effet.graines`) : pendant 6 h, une culture qui rend des graines en donne une de plus, récoltée à la
+  main (pas par l'automatisation) ; c'est l'effet du nœud `cu_semences`, qui part avec l'arbre (F2).
 
 **La nature**
 
@@ -753,5 +756,5 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : le café, la bière et les plats des bois, **faits**) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
 et les grottes (F17).

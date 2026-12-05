@@ -1,3 +1,4 @@
+import { enduranceDuPlat } from './ile/effets-plats.js';
 import { energieDuNiveau } from './ile/niveaux-outils.js';
 import { DATA } from './catalog.js';
 import { levelReached } from './levels.js';
@@ -24,7 +25,8 @@ export function enduranceBonus(state) {
 
 // La jauge pleine (millièmes) : MAX + l'endurance.
 export function energyMax(state) {
-  return (DATA.PERSONNAGE.MAX + enduranceBonus(state)) * MILLE;
+  // (F14 : un plat du four ou un fromage riche en ajoute jusqu'à 22 h, effets-plats.js)
+  return (DATA.PERSONNAGE.MAX + enduranceBonus(state) + enduranceDuPlat(state)) * MILLE;
 }
 
 // Énergie entière affichée (arrondie vers le bas).

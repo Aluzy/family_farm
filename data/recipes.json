@@ -710,7 +710,8 @@
       "temps": 30,
       "ingredients": [{ "item": "patate", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
       "energieForcee": 150,
-      "libre": true
+      "libre": true,
+      "effet": { "endurance": 35, "jusqua": 22 }
     },
     "//compote": [
       "(Version 1.1 : le ragoût, les poivrons farcis, le rôti de bœuf et le poulet",
@@ -738,7 +739,8 @@
       "station": "four",
       "temps": 45,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "pomme", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
-      "libre": true
+      "libre": true,
+      "effet": { "heures": 6, "graines": 1 }
     },
     "//soupe_legumes": [
       "Nouvelles recettes. Aucun nouvel item de base : tous les",
@@ -772,7 +774,8 @@
       "icone": "🥧‍🥬",
       "station": "four",
       "temps": 40,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "oeuf", "qte": 2 }, { "item": "lait", "qte": 1 }, { "item": "epinard", "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "oeuf", "qte": 2 }, { "item": "lait", "qte": 1 }, { "item": "epinard", "qte": 1 }],
+      "effet": { "endurance": 20, "jusqua": 22 }
     },
     "//fromage_frais": [
       "Se conserve mieux que le lait cru (4 nuits, voir DATA.CONSERVATION) :",
@@ -845,7 +848,8 @@
       "icone": "🍰",
       "station": "four",
       "temps": 40,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "fraise", "qte": 3 }, { "item": "oeuf", "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "fraise", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
+      "effet": { "heures": 6, "graines": 1 }
     },
     "//confiture_fraises": [
       "Se conserve bien (demande) : traitée comme une conserve, imperissable",
@@ -1148,7 +1152,8 @@
       "station": "cuisine",
       "temps": 20,
       "ingredients": [{ "item": "fromage_alpage", "qte": 1 }, { "item": "patate", "qte": 3 }],
-      "libre": true
+      "libre": true,
+      "effet": { "endurance": 45, "jusqua": 22 }
     },
     "creme_marrons": {
       "nom": "Crème de marrons",
@@ -1164,7 +1169,8 @@
       "station": "four",
       "temps": 30,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "myrtille", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }],
-      "libre": true
+      "libre": true,
+      "effet": { "heures": 6, "graines": 1 }
     },
     "pain_epices": {
       "nom": "Pain d'épices",

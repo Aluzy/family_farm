@@ -4,7 +4,8 @@
    - bu, l'effet commence ; il dure ses heures de jeu, puis s'arrête ; le coucher l'arrête ;
    - un seul effet à la fois : le suivant remplace le précédent ; un plat à effet se boit l'énergie au maximum ;
    - la bière : +2 à la première conversation du jour avec un villageois, jusqu'au coucher, même sa vitesse passée ;
-   - les plats des bois (l'omelette aux champignons, le pain d'épices) : +1 mûre, champignon, châtaigne pendant 8 h.
+   - les plats des bois (l'omelette aux champignons, le pain d'épices) : +1 mûre, champignon, châtaigne pendant 8 h ;
+   - les plats du four et les fromages riches : de l'énergie maximale jusqu'à 22 h ; les tartes : +1 graine pendant 6 h.
    Lancer seul : node tests/run-tests.mjs ile-effets-plats.
    ========================================================================== */
 
@@ -17,13 +18,22 @@ import {
   parlerVillageois,
   paroleVillageois,
   testMaisonVillageois,
+  tick,
 } from '../../js/engine/index.js';
-import { amitieDuPlat, effetEnCours, texteEffet, vitesseDuPlat } from '../../js/engine/ile/effets-plats.js';
+import {
+  amitieDuPlat,
+  effetDuPlat,
+  effetEnCours,
+  enduranceDuPlat,
+  texteEffet,
+  vitesseDuPlat,
+} from '../../js/engine/ile/effets-plats.js';
+import { harvestPlot } from '../../js/engine/crops.js';
 import { pointsAmitie } from '../../js/engine/amitie.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
 import { cueillirMonde, idObjetMonde, ramasserMonde } from '../../js/engine/monde-recolte.js';
-import { assert, assertEqual, boite, partie, test } from './aide.mjs';
+import { assert, assertEqual, boite, garden, partie, plantRipe, test } from './aide.mjs';
 
 const aHeure = (s, h) => {
   s.awakeMs = (h - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
@@ -144,5 +154,48 @@ test('les plats des bois : +1 mûre, champignon, châtaigne à chaque cueillette
   boire(s, 'pain_epices', 10);
   boire(s, 'cafe_boisson', 11);
   assertEqual(effetEnCours(s).recolte, null, "le café a remplacé le pain d'épices");
-  assertEqual(texteEffet('pain_epices'), '+1 à chaque cueillette de mûres, champignon, châtaigne pendant 8 h');
+  assertEqual(texteEffet('pain_epices'), '+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h');
+});
+
+test("les plats du four et les fromages riches : de l'énergie maximale en plus jusqu'à 22 h", () => {
+  assertEqual(
+    ['quiche_epinards', 'tomme_cave', 'gratin_patates', 'raclette'].map((p) => effetDuPlat(p)),
+    [20, 25, 35, 45].map((endurance) => ({ endurance, jusqua: 22 })),
+  );
+  const s = partie(1);
+  aHeure(s, 9);
+  const max = energyMax(s);
+  boire(s, 'raclette', 18);
+  assertEqual(energyMax(s), max + 45 * 1000, 'la raclette : +45');
+  assertEqual(texteEffet('raclette'), "+45 d'énergie maximale jusqu'à 22 h");
+  s.energie = energyMax(s);
+  aHeure(s, 21.9);
+  assertEqual(energyMax(s), max + 45 * 1000, 'encore à 21 h 54');
+  aHeure(s, 22);
+  assertEqual(energyMax(s), max, 'fini à 22 h');
+  // (le pas du jeu ramène l'énergie à la jauge)
+  tick(s, 0.1);
+  assertEqual(s.energie <= energyMax(s), true, "l'énergie redescend à la jauge");
+  // (la tomme de cave, un plat de la fromagerie, a son effet aussi)
+  const t = partie(1);
+  boire(t, 'tomme_cave', 9);
+  assertEqual(enduranceDuPlat(t), 25);
+});
+
+test('les tartes aux fruits : +1 graine à chaque récolte à la main au potager pendant 6 h', () => {
+  for (const p of ['tarte_pommes', 'tarte_fraises', 'tarte_myrtilles'])
+    assertEqual(effetDuPlat(p), { heures: 6, graines: 1 }, p);
+  const recolte = (tarte, auto = false) => {
+    const s = garden();
+    aHeure(s, 9);
+    if (tarte) boire(s, tarte, 9);
+    const p = plantRipe(s, 'potager-1', 'carotte');
+    const r = harvestPlot(s, p, auto, true);
+    assert(r.ok, r.error);
+    return r.items.graine_carotte || 0;
+  };
+  const sans = recolte(null);
+  assertEqual(recolte('tarte_pommes'), sans + 1, 'la tarte aux pommes');
+  assertEqual(recolte('tarte_myrtilles', true), sans, 'pas pour une récolte automatique');
+  assertEqual(texteEffet('tarte_fraises'), '+1 graine à chaque récolte au potager pendant 6 h');
 });

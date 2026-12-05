@@ -1,4 +1,4 @@
-import { effetEnCours, texteEffet } from '../engine/ile/effets-plats.js';
+import { effetEnCours, texteEffet, texteEnCours } from '../engine/ile/effets-plats.js';
 import { DATA } from '../engine/catalog.js';
 import { formatNumber } from '../engine/format.js';
 import {
@@ -55,10 +55,8 @@ function styleHtml() {
 function effetHtml() {
   const e = effetEnCours(state);
   if (!e) return '';
-  const def = DATA.OBJETS[e.plat] || {}, l = [];
-  if (e.vitesse !== 100) l.push(`${e.vitesse > 100 ? '+' : '−'}${Math.abs(e.vitesse - 100)} % de vitesse à pied encore ${Math.ceil(e.reste)} h`);
-  if (e.amitie) l.push(`+${e.amitie} d'amitié à chaque première conversation du jour jusqu'au coucher`);
-  return `<span>${def.icone || '🍽️'} ${def.nom || e.plat} : ${l.join(', ')}. Un seul effet de plat à la fois : le suivant le remplace.</span>`;
+  const def = DATA.OBJETS[e.plat] || {};
+  return `<span>${def.icone || '🍽️'} ${def.nom || e.plat} : ${texteEnCours(state)}. Un seul effet de plat à la fois : le suivant le remplace.</span>`;
 }
 
 export function energyDetailsHtml() {
