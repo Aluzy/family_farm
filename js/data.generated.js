@@ -8501,7 +8501,7 @@ export const RAW_DATA = {
         "lieu": "arbre",
         "geste": "hache",
         "emoji": "🪵",
-        "donne": "un coup de hache : HACHE.BOIS bois, HACHE.CHUTE de plus quand l'arbre tombe (et sa graine)",
+        "donne": "un coup de hache sur un arbre ou un buisson de l'île, comme le joueur : son bois, et sa graine quand il tombe",
         "SANS": "Il n'y a plus d'arbre debout près de sa maison.",
         "PHRASES": ["Je coupe du bois.", "Attention, ça va tomber !", "Du bon bois bien sec, pour l'hiver."]
       },
@@ -8513,7 +8513,7 @@ export const RAW_DATA = {
         "lieu": "rocher",
         "geste": "pioche",
         "emoji": "🪨",
-        "donne": "un coup de pioche : PIOCHE.PIERRE pierre (le minerai d'un gisement)",
+        "donne": "un coup de pioche sur un rocher de l'île, comme le joueur : sa pierre (le minerai d'un gisement, si la pioche a son niveau)",
         "SANS": "Il n'y a plus de rocher près de sa maison.",
         "PHRASES": ["Je casse des cailloux.", "Il est coriace, celui-là !", "Encore quelques coups…"]
       },
@@ -8525,8 +8525,8 @@ export const RAW_DATA = {
         "lieu": "rive",
         "geste": "peche",
         "emoji": "🐟",
-        "donne": "un lancer dans l'étang ou la mare de la ferme (le quota du jour du joueur)",
-        "SANS": "Il n'y a ni étang ni mare sur la ferme.",
+        "donne": "un lancer dans un lac ou la mer, depuis la rive la plus proche (le quota du jour du joueur)",
+        "SANS": "Il n'y a ni lac ni mer où pêcher.",
         "PHRASES": ["Chut, ça mord !", "Le poisson se fait prier aujourd'hui.", "Rien de tel qu'une ligne à l'eau."]
       },
       "cueillette": {
@@ -8537,8 +8537,8 @@ export const RAW_DATA = {
         "lieu": "cueillette",
         "geste": "ramasse",
         "emoji": "🫐",
-        "donne": "ce que la ferme offre ce matin : une baie, une branche, un caillou",
-        "SANS": "La ferme n'offre rien à cueillir ce matin.",
+        "donne": "ce que l'île offre ce matin autour de sa maison : une baie, une branche, un caillou",
+        "SANS": "L'île n'offre rien à cueillir ce matin.",
         "PHRASES": ["Je fais la cueillette.", "Les buissons sont pleins ce matin !", "Une pour le panier, une pour moi…"]
       },
       "fauchage": {

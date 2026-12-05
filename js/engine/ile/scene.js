@@ -160,6 +160,47 @@ function hasard(g, i) {
 
 const VIDE = () => ({ images: new Int32Array(0), basses: new Int32Array(0) });
 
+// Le pied (en px de la carte) de la pièce de la case (X, Y), d'après le hasard `q` de sa case : le léger décalage qui
+// fait qu'une forêt n'est pas une grille.
+function piedDe(q, X, Y, basse) {
+  return [
+    X * T + 8 + (basse ? ((q >>> 16) % 9) - 4 : ((q >>> 4) % 5) - 2),
+    Y * T + (basse ? 11 + ((q >>> 26) % 5) : 13 + ((q >>> 8) % 3)),
+  ];
+}
+
+/**
+ * La pièce de la case `i` de l'île telle que la scène la dessine : { nom (sa sorte, ou sa fiche pour une culture et un
+ * fruitier), x, y (son pied, en px) }, de quoi faire son identifiant (js/engine/monde-recolte.js idObjetMonde), le même
+ * que celui des gestes du joueur ; null sans pièce.
+ * @param {object} ile
+ * @param {string|number} graine la graine de la carte (state.carte.graine)
+ * @param {number} i
+ */
+export function pieceDeLaCase(ile, graine, i, cat = catalogue()) {
+  const n = ile.objet[i];
+  if (!n) return null;
+  if (!FICHES_PAR_NUMERO) {
+    FICHES_PAR_NUMERO = [];
+    for (const f of cat.fiches) FICHES_PAR_NUMERO[f.numero] = f;
+  }
+  const f = FICHES_PAR_NUMERO[n];
+  if (!f) return null;
+  const d = f.dessin,
+    nom = d.planche === 'vegetation' || d.planche === 'roches' ? d.sorte : f.id;
+  // (une sorte que la scène ne dessine pas, comme finRegion : pas de pièce à prendre)
+  if (
+    (d.planche === 'vegetation' && SORTE_VEG[d.sorte] === undefined) ||
+    (d.planche === 'roches' && SORTE_ROCHE[d.sorte] === undefined)
+  )
+    return null;
+  const X = i % N,
+    Y = (i - X) / N,
+    [x, y] = piedDe(hasard(hache(String(graine) + ':ile:vegetation'), i), X, Y, f.genre === 'basse');
+  return { nom, x, y };
+}
+let FICHES_PAR_NUMERO = null;
+
 // La fin d'une région : sa marche, ses biomes, ses objets rangés par planche.
 function finRegion(ctx, r, t0) {
   const { ile, fiches, gv } = ctx,
@@ -207,8 +248,7 @@ function finRegion(ctx, r, t0) {
         v = ile.etat[i];
       }
       if (code === undefined) continue;
-      const px = X * T + 8 + (basse ? ((q >>> 16) % 9) - 4 : ((q >>> 4) % 5) - 2);
-      const py = Y * T + (basse ? 11 + ((q >>> 26) % 5) : 13 + ((q >>> 8) % 3));
+      const [px, py] = piedDe(q, X, Y, basse);
       listes[cle][basse ? 1 : 0].push(code, px, py, v);
     }
   }
