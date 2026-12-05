@@ -1,3 +1,4 @@
+import { grainesDuPlat } from './ile/effets-plats.js';
 import { DATA, roundPct } from './catalog.js';
 import { EPS, randomInt } from './base.js';
 import { fail, marcheFerme, marcheOuvert, NO_COINS, pay } from './devices.js';
@@ -619,7 +620,8 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   // (l'île à bâtir, fiche I7e : un plant sauvage récolté la première fois s'inscrit au catalogue d'import du port)
   const sauvage = recolteSauvage(state, culture);
   if (def.graines.mode === 'recolte' && !fauchee) {
-    const bonus = techSum(state, 'grainesBonus'); // arbre v2 : Sélection des semences
+    // (arbre v2 : Sélection des semences ; F14 : la tarte aux fruits du joueur, à la main, effets-plats.js)
+    const bonus = techSum(state, 'grainesBonus') + (auto ? 0 : grainesDuPlat(state));
     gain(def.graines.item, randomInt(state, def.graines.min + bonus, def.graines.max + bonus));
   }
   // Version 1.18 : au clic, sur la carte (dehors comme dans la Serre), la récolte reste sur sa

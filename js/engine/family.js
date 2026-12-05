@@ -1,3 +1,4 @@
+import { commencerEffet, effetDuPlat, texteEffet } from './ile/effets-plats.js';
 import { DATA } from './catalog.js';
 import { memberHappiness } from './bonheur.js';
 import { fail } from './devices.js';
@@ -367,7 +368,9 @@ export function eatSnack(state, item, { duSac = false } = {}) {
   if (loin && !sacPorte(state)) return fail('Loin de la ferme, tu ne manges que ce qu\'il y a dans ton sac à provisions, et tu n\'en as pas.');
   if (loin && !portionsSac(state)) return fail(`Ton sac à provisions est vide${enExpedition(state) ? ' : rentre à la ferme pour manger' : ''}.`);
   if (!def || !def.mangeable) return fail('Cela ne se mange pas.');
-  if ((Number(state.energie) || 0) >= energyMax(state)) return fail('Ton énergie est déjà au maximum.');
+  // (F14 : un plat à effet se mange même l'énergie au maximum, pour son effet)
+  const effet = effetDuPlat(item);
+  if (!effet && (Number(state.energie) || 0) >= energyMax(state)) return fail('Ton énergie est déjà au maximum.');
   if (loin) {
     if (!prendreDuSac(state, item)) return fail(`Pas de ${def.nom.toLowerCase()} dans ton sac${enExpedition(state) ? ' : loin de la ferme, tu ne manges que ce qu\'il contient' : ''}.`);
   } else if (countItem(state, item) > 0) takeItem(state, item, 1);
@@ -375,7 +378,9 @@ export function eatSnack(state, item, { duSac = false } = {}) {
   else return fail(`Plus de ${def.nom.toLowerCase()}.`);
   const gain = snackEnergy(state, item);
   state.energie = Math.min(energyMax(state), (Number(state.energie) || 0) + gain);
-  return { ok: true, gain, energie: state.energie, item, ...(loin ? { sac: portionsSac(state) } : {}) };
+  // (F14 : son effet commence, et remplace celui d'avant : un seul à la fois)
+  if (effet) commencerEffet(state, item);
+  return { ok: true, gain, energie: state.energie, item, ...(effet ? { effet: texteEffet(item) } : {}), ...(loin ? { sac: portionsSac(state) } : {}) };
 }
 
 export function findMember(state, id) {

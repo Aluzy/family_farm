@@ -279,7 +279,7 @@
     "enseigne_boulangerie": { "nom": "Enseigne du boulanger", "icone": "🪧‍🟧", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "enseigne_fromagerie": { "nom": "Enseigne du fromager", "icone": "🪧‍🟪", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "faisselle": { "nom": "Faisselle", "icone": "🫙‍🟧", "energie": 40, "prix": 22, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "conservation": 4, "village": true },
-    "tomme_cave": { "nom": "Tomme de cave", "icone": "🧀‍🟧", "energie": 90, "prix": 66, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "conservation": 20, "village": true },
+    "tomme_cave": { "nom": "Tomme de cave", "icone": "🧀‍🟧", "energie": 90, "prix": 66, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "conservation": 20, "village": true, "effet": { "endurance": 25, "jusqua": 22 } },
     "clous": { "nom": "Clous", "icone": "📌‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "charniere": { "nom": "Charnière", "icone": "🔗‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "lame": { "nom": "Lame d'outil", "icone": "🔪‍🟥", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },

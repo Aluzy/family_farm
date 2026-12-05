@@ -414,6 +414,22 @@ export function validateData(data) {
     if (!(Array.isArray(N) && N.length === 5)) { err(`${cle}.NIVEAUX`, 'les cinq paliers (pierre, cuivre, fer, or, platine)'); continue; }
     N.forEach((n, i) => { if (!(n && n.nom && n.icone && isInt(n.energie) && n.energie > 0 && ok(n))) err(`${cle}.NIVEAUX[${i}]`, 'nom, icone, energie (un entier > 0) et ses effets (data/crops.json)'); });
   }
+  // (l'effet d'un plat, docs/jeu.md § 16, F14 : RECETTES.<plat>.effet, js/engine/ile/effets-plats.js)
+  const avecEffet = [...Object.entries(data.RECETTES || {}).map(([id, r]) => [`RECETTES.${id}`, r]), ...Object.entries(data.OBJETS || {}).map(([id, r]) => [`OBJETS.${id}`, r])];
+  for (const [id, r] of avecEffet) {
+    const e = r && r.effet;
+    if (e === undefined) continue;
+    const recolte = e && e.recolte;
+    if (recolte !== undefined) for (const [item, n] of Object.entries(recolte || {})) { needItem(`${id}.effet.recolte`, item); if (!(isInt(n) && n >= 1)) err(`${id}.effet.recolte.${item}`, 'un entier ≥ 1'); }
+    const duree = (isInt(e && e.heures) && e.heures > 0) !== (isInt(e && e.jusqua) && e.jusqua > ((data.TEMPS && data.TEMPS.HEURE_REVEIL) || 6) && e.jusqua <= 24);
+    const entier = (x, min, max = Infinity) => x === undefined || (isInt(x) && x >= min && x <= max);
+    const ok = e && typeof e === 'object' && duree && ['vitesse', 'amitie', 'recolte', 'graines', 'endurance'].some((k) => e[k] !== undefined)
+      && entier(e.graines, 1) && entier(e.endurance, 1, 100)
+      && (recolte === undefined || (recolte && typeof recolte === 'object' && Object.keys(recolte).length > 0))
+      && (e.vitesse === undefined || (isInt(e.vitesse) && e.vitesse >= 50 && e.vitesse <= 200 && e.vitesse !== 100))
+      && (e.amitie === undefined || (isInt(e.amitie) && e.amitie >= 1));
+    if (!ok) err(`${id}.effet`, 'heures (un entier > 0) ou jusqua (une heure du jour), et vitesse (en %, 50 à 200), recolte ({ objet: n }), graines, endurance ou amitie (des entiers ≥ 1)');
+  }
   // (les actions d'un villageois à chaque palier de son outil, TACHES.LISTE PALIERS)
   for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {
     if (!t.PALIERS) continue;

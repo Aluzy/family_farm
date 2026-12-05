@@ -1,3 +1,4 @@
+import { effetEnCours, texteEffet, texteEnCours } from '../engine/ile/effets-plats.js';
 import { DATA } from '../engine/catalog.js';
 import { formatNumber } from '../engine/format.js';
 import {
@@ -50,6 +51,14 @@ function styleHtml() {
   return `<span class="muted">🏡 L'aménagement (sortes de blocs par style) : ${liste}. ${etat}.</span>`;
 }
 
+// L'effet du plat en cours (F14, effets-plats.js), ou ''.
+function effetHtml() {
+  const e = effetEnCours(state);
+  if (!e) return '';
+  const def = DATA.OBJETS[e.plat] || {};
+  return `<span>${def.icone || '🍽️'} ${def.nom || e.plat} : ${texteEnCours(state)}. Un seul effet de plat à la fois : le suivant le remplace.</span>`;
+}
+
 export function energyDetailsHtml() {
   const P = DATA.PERSONNAGE, C = DATA.BONHEUR.CIBLE;
   const endu = enduranceBonus(state), enduMax = P.ENDURANCE * (DATA.NIVEAUX.SEUILS.length - 1);
@@ -66,6 +75,7 @@ export function energyDetailsHtml() {
       <span>😊 Bonheur de la famille : ${bonheur}.</span>
       <span class="muted">Chaque nuit, il fait ${C.VITESSE} % du chemin vers sa cible : ${cible} cette nuit (${C.BASE}, plus les plats différents du jour, plus ${varieteTexte()} pour une table variée, plus ${meubles} pour les meubles, au plus ${C.MEUBLES_MAX}). Qui a eu faim vise un peu plus bas (${C.FAIM}), qui dort sans paillasse aussi.</span>
       ${styleHtml()}
+      ${effetHtml()}
       <span class="muted">Ce que coûte chaque action maintenant : ${costs}. Bonheur, technologies et équipement se cumulent, jamais sous ${P.PLANCHER} % du coût de base.</span>
       <span class="level-line"><span>💪 Endurance : avec ton niveau, ta jauge d'énergie monte à ${P.MAX + endu}</span><span class="num">+${endu}</span></span>
       <span class="bar" role="progressbar" aria-label="Endurance" aria-valuemin="0" aria-valuemax="${enduMax}" aria-valuenow="${endu}"><span class="bar-fill" style="width:${enduMax > 0 ? Math.round((endu * 100) / enduMax) : 0}%"></span></span>
@@ -82,8 +92,8 @@ const ACTION_LABELS = {
 export function eatButton(item, texte = '') {
   const def = DATA.OBJETS[item];
   if (!def || !def.mangeable) return '';
-  const gain = snackEnergy(state, item);
-  return `<button type="button" class="btn" data-action="eat" data-item="${item}" title="Manger : +${formatEnergyGain(gain)} énergie">🍴 ${texte ? `${texte} · ` : ''}+${formatEnergyGain(gain)} ⚡</button>`;
+  const gain = snackEnergy(state, item), effet = texteEffet(item);
+  return `<button type="button" class="btn" data-action="eat" data-item="${item}" title="Manger : +${formatEnergyGain(gain)} énergie${effet ? ` ; ${effet} (un seul effet de plat à la fois)` : ''}">🍴 ${texte ? `${texte} · ` : ''}+${formatEnergyGain(gain)} ⚡</button>`;
 }
 
 /* ---------- actions de cet écran (voir ui/actions.js) ---------- */
@@ -95,5 +105,7 @@ registerActions({
     const r = applyResult(executer('manger', { objet: target.dataset.item || null, ...(dehors ? { dehors: true } : {}) }));
     // fiche 10 : manger plusieurs fois de suite additionne l'énergie dans une seule notification
     if (r && r.ok) notify(null, { cumul: { cle: 'manger', quantites: { gain: r.gain }, texte: (t) => `⚡ +${formatEnergyGain(t.gain)} énergie` } });
+    // (F14 : l'effet du plat, qui remplace celui d'avant)
+    if (r && r.ok && r.effet) notify(`${DATA.OBJETS[r.item] ? DATA.OBJETS[r.item].icone : '🍽️'} ${r.effet}.`);
   },
 });

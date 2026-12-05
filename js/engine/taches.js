@@ -607,10 +607,14 @@ function commeLeJoueur(state, outil, fn) {
   if (!avait) outilsJoueur(state)[outil] = true;
   const avant = stock(state);
   state.energie = 1e12;
+  // (F14 : l'effet du plat du joueur n'est pas le sien)
+  const effet = state.effetPlat;
+  delete state.effetPlat;
   let r;
   try {
     r = fn();
   } finally {
+    if (effet) state.effetPlat = effet;
     state.energie = energie;
     if (prog) state.progression = JSON.parse(prog);
     if (faits) state.objectifs.faits = faits;

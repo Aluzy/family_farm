@@ -1,3 +1,4 @@
+import { amitieDuPlat } from './ile/effets-plats.js';
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
@@ -202,7 +203,8 @@ export function parlerAmitie(state, hameauId, membreId) {
   const R = AMITIE.RETROUVAILLES;
   const premiere = p.parle !== jour;
   const retrouvailles = premiere && avant >= AMITIE.HUMEUR.CONNU && Number.isFinite(p.vu) && jour - p.vu >= R.JOURS;
-  if (premiere) { ajouterAmitie(state, t.cle, AMITIE.PAROLE + (retrouvailles ? R.BONUS : 0)); p.parle = jour; }
+  // (F14 : la bière du joueur, amitieDuPlat, ajoute ses points à la première conversation du jour)
+  if (premiere) { ajouterAmitie(state, t.cle, AMITIE.PAROLE + (retrouvailles ? R.BONUS : 0) + amitieDuPlat(state)); p.parle = jour; }
   p.vu = jour;
   const apres = pointsAmitie(state, t.cle);
   return { gain: apres - avant, premiere, retrouvailles, pts: apres, palier: rangDe(apres), nom: ECHELLE.NOMS[rangDe(apres)], monte: rangDe(apres) > rangDe(avant) };
