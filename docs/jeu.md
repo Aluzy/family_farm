@@ -188,8 +188,9 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 
 - **Houe** (2 bois, 1 pierre, 1 fibre) : laboure une herbe, rebouche une terre vide (§ 5.1).
 - **Hache**, **pioche**, **faux**, **canne** : les gestes de la nature (§ 2.3).
-- **La pioche monte de niveau** (`PIOCHE`, `data/crops.json`) : pierre → cuivre (+25 % de minerai) → fer (+50 %,
-  ouvre l'or) → or (+75 %, ouvre le platine). Chaque amélioration se fabrique sur la précédente avec des lingots.
+- **La hache, la pioche, la houe et la faux ont cinq paliers** (`<OUTIL>.NIVEAUX`, F12) : pierre → cuivre → fer
+  (ouvre l'or à la pioche) → or (ouvre le platine) → platine. Chaque amélioration se fabrique sur la précédente avec
+  des lingots, et des lames dès le fer.
 - **La canne monte de niveau** (`CANNE.NIVEAUX`, F11) : bois (4 d'énergie le lancer) → cuivre (3, +2 prises par
   jour) → fer (3, +4, un poisson à 85 % des lancers au moins) → or (2, +6, jamais bredouille) ; des lingots et des
   cordes, sur la canne d'avant. Deux eaux, le lac (6 prises par jour) et la mer (8) ; chaque poisson demande son
@@ -689,7 +690,23 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   ressource garantie de plus, plus de cases d'un coup fort, un rayon de faux plus grand, moins d'énergie. Dès le fer,
   l'amélioration demande des lames (Atelier, puis la forge seule une fois ouverte). L'outil donné à un villageois
   augmente ses actions du jour (de 6 · 8 · 12 au palier pierre à 15 · 18 · 22 au platine, pour bois et pierre · faux ·
-  champs). Les chiffres de chaque palier sont ceux de la note, repris dans les données au lot des outils.
+  champs). **Fait** (`HACHE`, `PIOCHE`, `HOUE`, `FAUX` : `NIVEAUX` ; `TACHES.LISTE[].PALIERS`) :
+
+  | Palier | Recette | Hache | Pioche | Houe | Faux | Actions (bois et pierre · faux · champs) |
+  |---|---|---|---|---|---|---|
+  | pierre | celle de l'outil | 3 én. | 3 én. | 5 én., coup fort 3 cases | 3 én., 1 fibre, rayon 16 px | 6 · 8 · 12 |
+  | cuivre | 3 lingots de cuivre, 2 planches | −1 coup, 3 én. | −1 coup, +1 pierre au bris, 3 én. | 4 én., 2 × 2 | 2 én., 1 fibre, 24 px | 8 · 10 · 14 |
+  | fer | 3 lingots de fer, 1 de cuivre, 1 lame | −1 coup, +1 bois à la chute, 2 én. | −1, +1 pierre, ouvre l'or, +1 minerai, 2 én. | 3 én., 3 × 2 | 2 én., 2 fibres, 24 px | 10 · 12 · 16 |
+  | or | 3 lingots d'or, 1 de fer, 2 lames | −1, +2 bois, la graine garantie, 2 én. | −1, +1 pierre, ouvre le platine, +2 minerais, +1 quartz, 2 én. | 2 én., les 8 cases autour | 1 én., 2 fibres, 32 px | 12 · 15 · 19 |
+  | platine | 3 lingots de platine, 2 améthystes, 2 lames | abat d'un coup, +2 bois, +1 planche, la graine, 1 én. | −2 coups, +1 pierre, +3 minerais, +1 quartz (2 la nuit), 1 én. | 1 én., 3 × 3 | 1 én., 3 fibres, 40 px | 15 · 18 · 22 |
+
+  Les bonus tombent quand l'arbre tombe ou que le rocher se brise (`js/engine/outils.js bonusDuPalier`, appelé par
+  `js/engine/monde-recolte.js`) : un buisson n'en a que l'énergie, un rocher que la pierre (le minerai et le quartz
+  sont ceux d'un gisement) ; la nuit est hors des heures de `SOLEIL`. Le minerai en plus n'est plus un pourcentage :
+  la Lampe de mineur garde le sien. Le coup fort de la houe laboure les cases de son palier (`HOUE.NIVEAUX[].fort`,
+  chacune à son prix), celui de la faux le cercle de son rayon (`js/carte/ferme/coupfort.js`). Le villageois prend
+  l'outil de la ferme : ses actions suivent son palier (`js/engine/taches.js actionsDuJour`) ; les champs suivent la
+  houe. Les icônes : `scripts/icones/outils_niveaux.py`.
 
 **La cuisine**
 
@@ -730,5 +747,5 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
 et les grottes (F17).

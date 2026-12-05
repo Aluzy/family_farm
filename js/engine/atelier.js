@@ -287,10 +287,11 @@ export function craft(state, id) {
   if (!st.ok) return fail(st.raison);
   const r = DATA.ATELIER.RECETTES[id];
   prendre(state, r.entrees);
-  if (r.outil === 'houe') state.potager.houe = true;
-  else if (r.outil) {
+  if (r.outil) {
     if (!state.outils || typeof state.outils !== 'object') state.outils = { hache: false, pioche: false, canne: false, choisi: 'houe' };
-    state.outils[r.outil] = true;
+    // (la houe est gardée dans le potager ; son niveau, comme celui des autres, dans state.outils)
+    if (r.outil === 'houe') state.potager.houe = true;
+    else state.outils[r.outil] = true;
     if (r.niveau) state.outils[cleNiveau(r.outil)] = r.niveau;
   }
   if (r.animal) accueillirAnimal(state, r.animal);

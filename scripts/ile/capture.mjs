@@ -28,6 +28,12 @@ if (args.includes('--outils')) {
   s.outils = { ...(s.outils || {}), hache: true, pioche: true, faux: true };
   s.stamina = 1000;
 }
+// (--palier <n> : la hache, la pioche, la houe et la faux à ce palier, docs/jeu.md § 16, F12 ; avec --outils)
+if (opt('palier', null)) {
+  const n = Number(opt('palier', 1));
+  s.potager.houe = true;
+  for (const o of ['Hache', 'Pioche', 'Houe', 'Faux']) s.outils['niveau' + o] = n;
+}
 // (--fonde : le village fondé (la place, le port, un villageois : tests/engine/aide.mjs fonderVillage), le personnage
 // devant le comptoir, à 10 h, de quoi vendre)
 if (args.includes('--fonde')) {

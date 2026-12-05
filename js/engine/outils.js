@@ -15,6 +15,7 @@ import { chevalMonte, vitesseCheval } from './cheval.js';
 import { bumpCounter } from './campaign.js';
 import { noterObjectif } from './objectifs-compte.js';
 import { estPartieIle } from './ile/jeu.js';
+import { clockHours } from './clock.js';
 
 const TUILE = 16; // (une case : 16 px)
 
@@ -97,9 +98,31 @@ export function selectTool(state, id) {
 // HACHE.RETOUR jours, tiré au hasard). Ses tuiles libres se labourent en attendant.
 
 // Coups qu'il faut pour abattre un arbre, casser un rocher ou prendre un minerai (`base`) :
-// les Lames affûtées de l'arbre des technologies (branche Outils) en retirent (coupsMoins).
-export function hitsNeeded(state, base) {
-  return Math.max(1, base - techSum(state, 'coupsMoins'));
+// les Lames affûtées de l'arbre des technologies (branche Outils) en retirent (coupsMoins), le palier de
+// l'outil `outil` (la hache, la pioche ; F12 : <OUTIL>.NIVEAUX coupsMoins) aussi ; la hache en platine abat d'un coup.
+export function hitsNeeded(state, base, outil) {
+  const d = (outil && niveauDef(state, outil)) || {};
+  if (d.abat) return 1;
+  return Math.max(1, base - techSum(state, 'coupsMoins') - (d.coupsMoins || 0));
+}
+
+// F12 (docs/jeu.md § 16) : ce que le palier de l'outil ajoute quand une pièce de l'île tombe (la hache : chute, du
+// bois ; planche) ou se brise (la pioche : bris, de la pierre ; d'un gisement de `minerai`, son minerai garanti et des
+// cristaux de quartz, cristalNuit la nuit, hors de SOLEIL ; js/engine/monde-recolte.js). → { objet: nombre }.
+export function bonusDuPalier(state, outil, minerai = null) {
+  const d = niveauDef(state, outil) || {}, out = {};
+  const plus = (item, n) => { if (n > 0) out[item] = (out[item] || 0) + n; };
+  if (outil === 'hache') { plus('bois', d.chute); plus('planche', d.planche); }
+  if (outil === 'pioche') {
+    plus('pierre', d.bris);
+    if (minerai) {
+      const h = clockHours(state), S = DATA.SOLEIL;
+      const nuit = d.cristalNuit && S && (h < S.DEBUT || h >= S.FIN);
+      plus('minerai_' + minerai, d.minerai);
+      plus('quartz', nuit ? d.cristalNuit : d.cristal);
+    }
+  }
+  return out;
 }
 
 // Ce qu'un coup rapporte (`n`) : avec une chance de `pct` % d'en avoir un de plus (la Hotte
@@ -504,6 +527,12 @@ function graineDHerbe(state, id, ou) {
   return lacher(state, DATA.ILE.GRAINES.FAMILLES.herbe.objet, 1, 0, ou);
 }
 
+// La fibre d'une touffe fauchée : le palier de la faux (F12 : FAUX.NIVEAUX fibre), sinon FAUX.FIBRE.
+export function fibreDuPalier(state) {
+  const d = niveauDef(state, 'faux');
+  return d && d.fibre > 0 ? d.fibre : DATA.FAUX.FIBRE;
+}
+
 export function scytheGrass(state, id, ou) {
   const X = DATA.FAUX;
   if (!hasTool(state, 'faux')) return fail(`Il te faut une faux (à fabriquer à l'Atelier).`);
@@ -513,7 +542,7 @@ export function scytheGrass(state, id, ou) {
   const o = outils(state);
   if (!o.herbes || typeof o.herbes !== 'object') o.herbes = {};
   o.herbes[id] = { retour: state.day + randomInt(state, X.RETOUR[0], X.RETOUR[1]) };
-  const fibre = withBonus(state, X.FIBRE, techSum(state, 'recolteBonus'));
+  const fibre = withBonus(state, fibreDuPalier(state), techSum(state, 'recolteBonus'));
   const morceaux = lacher(state, 'fibre', fibre, 0, ou);
   const g = graineDHerbe(state, id, ou);
   if (g && morceaux) morceaux.coup.push(...g.coup);
@@ -539,7 +568,7 @@ export function scytheAround(state, ids, ou) {
   const coup = [];
   for (const id of L) {
     o.herbes[id] = { retour: state.day + randomInt(state, X.RETOUR[0], X.RETOUR[1]) };
-    const n = withBonus(state, X.FIBRE, techSum(state, 'recolteBonus'));
+    const n = withBonus(state, fibreDuPalier(state), techSum(state, 'recolteBonus'));
     fibre += n;
     const pts = ou && ou.points && ou.points[id];
     const m = lacher(state, 'fibre', n, 0, pts ? { carte: ou.carte, coup: pts } : null);
@@ -630,11 +659,11 @@ export function refusMinerai(state, sorte) {
   return `${nom} : il faut une pioche en ${DATA.PIOCHE.NIVEAUX[besoin - 1].nom} au moins (Atelier).`;
 }
 
-// Le bonus de minerai d'un gisement brisé (docs/jeu.md), en % : le niveau de la pioche (DATA.PIOCHE.NIVEAUX
-// minerai) et la Lampe de mineur de l'Arbre des technologies (son effet « grotte » : minerai).
+// Le bonus de minerai d'un gisement brisé (docs/jeu.md), en % : la Lampe de mineur de l'Arbre des technologies (son
+// effet « grotte » : minerai). (Le palier de la pioche en garantit, lui : bonusDuPalier.)
 export function bonusMinerai(state) {
   const lampe = techFlag(state, 'grotte');
-  return (lampe && lampe.minerai ? lampe.minerai : 0) + ((piocheDef(state) || {}).minerai || 0);
+  return lampe && lampe.minerai ? lampe.minerai : 0;
 }
 
 // La case du pied de la touffe `id` (« x,y » en px) sur le terrain T.

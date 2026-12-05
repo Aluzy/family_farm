@@ -1,3 +1,4 @@
+import { niveauDef } from '../engine/ile/niveaux-outils.js';
 import { DATA } from '../engine/catalog.js';
 import { positionGardee, positionNoter } from './position.js';
 import { clockHours, nightActive } from '../engine/clock.js';
@@ -611,6 +612,8 @@ export function stageModel() {
     portage: volumeCharge(state) > 0 ? { vehicule: vehiculePortage(state), charge: Object.keys(chargeDe(state)).length } : null,
     // (l'île : l'herbe haute née des graines d'herbe, js/carte/ferme/decor.js syncTouffesSemees)
     touffesSemees: estPartieIle(state) ? [...ileDeLaPartie(state).touffesSemees] : null,
+    // (F12, docs/jeu.md § 16 : le coup fort suit le palier de l'outil, le cercle de la faux et les cases de la houe)
+    coupFort: { rayonFaux: (niveauDef(state, 'faux') || {}).rayon || null, formeHoue: (niveauDef(state, 'houe') || {}).fort || null },
     houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, robot, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, meubles,
     // (engraissables : l'engrais pris en main, js/ui/compost.js)
   };

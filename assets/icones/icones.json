@@ -782,5 +782,21 @@
  "🚿‍⚙": "arrosoir_fer.png",
  "🚿‍🟡": "arrosoir_or.png",
  "🚿‍⚪": "arrosoir_platine.png",
- "⛲‍🟪": "objet_asperseur.png"
+ "⛲‍🟪": "objet_asperseur.png",
+ "⚒‍⚪": "pioche_platine.png",
+ "🪓‍🪨": "hache_pierre.png",
+ "🪓‍🟠": "hache_cuivre.png",
+ "🪓‍⚙": "hache_fer.png",
+ "🪓‍🟡": "hache_or.png",
+ "🪓‍⚪": "hache_platine.png",
+ "⛏‍🪨": "houe_pierre.png",
+ "⛏‍🟠": "houe_cuivre.png",
+ "⛏‍⚙": "houe_fer.png",
+ "⛏‍🟡": "houe_or.png",
+ "⛏‍⚪": "houe_platine.png",
+ "🌾‍🔪‍🪨": "faux_pierre.png",
+ "🌾‍🔪‍🟠": "faux_cuivre.png",
+ "🌾‍🔪‍⚙": "faux_fer.png",
+ "🌾‍🔪‍🟡": "faux_or.png",
+ "🌾‍🔪‍⚪": "faux_platine.png"
 }

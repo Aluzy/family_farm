@@ -68,8 +68,8 @@ export function refusNiveau(state, r) {
   const D = DATA[CLES[r.outil]],
     nom = D.NOM.toLowerCase(),
     n = niveauOutil(state, r.outil);
-  // (l'article : « la canne », « l'arrosoir » ; « une canne », « un arrosoir »)
-  const le = /^[aeiouyéèêh]/.test(nom) ? `l'${nom}` : `${D.ARTICLE === 'un' ? 'le' : 'la'} ${nom}`,
+  // (l'article : « la canne », « l'arrosoir », « la houe », « la hache » : le h est aspiré ; « une canne », « un arrosoir »)
+  const le = /^[aeiouyéèê]/.test(nom) ? `l'${nom}` : `${D.ARTICLE === 'un' ? 'le' : 'la'} ${nom}`,
     un = `${D.ARTICLE === 'un' ? 'un' : 'une'} ${nom}`;
   if (n >= r.niveau) return `Tu as déjà ${le} en ${N[n - 1].nom}.`;
   if (n < r.niveau - 1) {
@@ -85,7 +85,14 @@ export function refusNiveau(state, r) {
  * @param {string} action
  */
 export function energieDuNiveau(state, action) {
-  const outil = { pecher: 'canne', arroser: 'arrosoir' }[action];
+  const outil = {
+    pecher: 'canne',
+    arroser: 'arrosoir',
+    couper: 'hache',
+    piocher: 'pioche',
+    faucher: 'faux',
+    labourer: 'houe',
+  }[action];
   const d = outil ? niveauDef(state, outil) : null;
   return d && Number.isInteger(d.energie) ? d.energie : null;
 }

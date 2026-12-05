@@ -2478,12 +2478,25 @@ export const RAW_DATA = {
       "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "village": true, "commerce": "mercerie" },
       "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "village": true, "commerce": "mercerie" },
       "houe": { "entrees": { "bois": 2, "pierre": 1, "fibre": 1 }, "outil": "houe" },
+      "houe_cuivre": { "entrees": { "lingot_cuivre": 3, "planche": 2 }, "outil": "houe", "niveau": 2 },
+      "houe_fer": { "entrees": { "lingot_fer": 3, "lingot_cuivre": 1, "lame": 1 }, "outil": "houe", "niveau": 3 },
+      "houe_or": { "entrees": { "lingot_or": 3, "lingot_fer": 1, "lame": 2 }, "outil": "houe", "niveau": 4 },
+      "houe_platine": { "entrees": { "lingot_platine": 3, "amethyste": 2, "lame": 2 }, "outil": "houe", "niveau": 5 },
       "hache": { "entrees": { "bois": 2, "pierre": 2, "fibre": 1 }, "outil": "hache" },
+      "hache_cuivre": { "entrees": { "lingot_cuivre": 3, "planche": 2 }, "outil": "hache", "niveau": 2 },
+      "hache_fer": { "entrees": { "lingot_fer": 3, "lingot_cuivre": 1, "lame": 1 }, "outil": "hache", "niveau": 3 },
+      "hache_or": { "entrees": { "lingot_or": 3, "lingot_fer": 1, "lame": 2 }, "outil": "hache", "niveau": 4 },
+      "hache_platine": { "entrees": { "lingot_platine": 3, "amethyste": 2, "lame": 2 }, "outil": "hache", "niveau": 5 },
       "pioche": { "entrees": { "bois": 2, "pierre": 3, "fibre": 1 }, "outil": "pioche" },
       "pioche_cuivre": { "entrees": { "lingot_cuivre": 3, "planche": 2 }, "outil": "pioche", "niveau": 2 },
-      "pioche_fer": { "entrees": { "lingot_fer": 3, "lingot_cuivre": 1, "planche": 2 }, "outil": "pioche", "niveau": 3 },
-      "pioche_or": { "entrees": { "lingot_or": 3, "lingot_fer": 1, "planche": 2 }, "outil": "pioche", "niveau": 4 },
+      "pioche_fer": { "entrees": { "lingot_fer": 3, "lingot_cuivre": 1, "lame": 1 }, "outil": "pioche", "niveau": 3 },
+      "pioche_or": { "entrees": { "lingot_or": 3, "lingot_fer": 1, "lame": 2 }, "outil": "pioche", "niveau": 4 },
+      "pioche_platine": { "entrees": { "lingot_platine": 3, "amethyste": 2, "lame": 2 }, "outil": "pioche", "niveau": 5 },
       "faux": { "entrees": { "bois": 3, "pierre": 2 }, "outil": "faux" },
+      "faux_cuivre": { "entrees": { "lingot_cuivre": 3, "planche": 2 }, "outil": "faux", "niveau": 2 },
+      "faux_fer": { "entrees": { "lingot_fer": 3, "lingot_cuivre": 1, "lame": 1 }, "outil": "faux", "niveau": 3 },
+      "faux_or": { "entrees": { "lingot_or": 3, "lingot_fer": 1, "lame": 2 }, "outil": "faux", "niveau": 4 },
+      "faux_platine": { "entrees": { "lingot_platine": 3, "amethyste": 2, "lame": 2 }, "outil": "faux", "niveau": 5 },
       "canne": { "entrees": { "bois": 3, "fibre": 4, "pierre": 1 }, "outil": "canne" },
       "canne_cuivre": { "entrees": { "lingot_cuivre": 2, "planche": 2, "corde": 1 }, "outil": "canne", "niveau": 2 },
       "canne_fer": { "entrees": { "lingot_fer": 2, "lingot_cuivre": 1, "corde": 2 }, "outil": "canne", "niveau": 3 },
@@ -4406,7 +4419,18 @@ export const RAW_DATA = {
     "PARCELLES_V1": [6, 12, 18, 24, 30],
     "ZONE2": { "ID": "zone2", "NOM": "Champ", "ICONE": "🌾", "CASES": 64, "COLONNES": 8, "DEBLOCAGE": "moulin" }
   },
-  "HOUE": { "NOM": "Houe", "ICONE": "⛏️", "PRIX": 40 },
+  "HOUE": {
+    "NOM": "Houe",
+    "ICONE": "⛏️",
+    "PRIX": 40,
+    "NIVEAUX": [
+      { "nom": "pierre", "icone": "⛏‍🪨", "energie": 5, "fort": [[-1, 0], [0, 0], [1, 0]] },
+      { "nom": "cuivre", "icone": "⛏‍🟠", "energie": 4, "fort": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+      { "nom": "fer", "icone": "⛏‍⚙", "energie": 3, "fort": [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
+      { "nom": "or", "icone": "⛏‍🟡", "energie": 2, "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
+      { "nom": "platine", "icone": "⛏‍⚪", "energie": 1, "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] }
+    ]
+  },
   "HACHE": {
     "NOM": "Hache",
     "ICONE": "🪓",
@@ -4417,7 +4441,14 @@ export const RAW_DATA = {
     "RETOUR": [1, 3],
     "BUISSONS": { "grand": 2, "petit": 1, "RETOUR": [2, 4] },
     "GRAINES": { "pin": "pomme_de_pin", "arbre": "gland" },
-    "POUSSE": [2, 4]
+    "POUSSE": [2, 4],
+    "NIVEAUX": [
+      { "nom": "pierre", "icone": "🪓‍🪨", "energie": 3 },
+      { "nom": "cuivre", "icone": "🪓‍🟠", "energie": 3, "coupsMoins": 1 },
+      { "nom": "fer", "icone": "🪓‍⚙", "energie": 2, "coupsMoins": 1, "chute": 1 },
+      { "nom": "or", "icone": "🪓‍🟡", "energie": 2, "coupsMoins": 1, "chute": 2, "graine": true },
+      { "nom": "platine", "icone": "🪓‍⚪", "energie": 1, "abat": true, "chute": 2, "graine": true, "planche": 1 }
+    ]
   },
   "ARROSOIR": {
     "NOM": "Arrosoir",
@@ -4443,15 +4474,30 @@ export const RAW_DATA = {
     "MAIN": 1,
     "GISEMENTS": { "fer": 3, "cuivre": 2 },
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "⚒‍🪨", "minerai": 0 },
-      { "nom": "cuivre", "icone": "⚒‍🟠", "minerai": 25 },
-      { "nom": "fer", "icone": "⚒‍⚙", "minerai": 50 },
-      { "nom": "or", "icone": "⚒‍🟡", "minerai": 75 }
+      { "nom": "pierre", "icone": "⚒‍🪨", "energie": 3 },
+      { "nom": "cuivre", "icone": "⚒‍🟠", "energie": 3, "coupsMoins": 1, "bris": 1 },
+      { "nom": "fer", "icone": "⚒‍⚙", "energie": 2, "coupsMoins": 1, "bris": 1, "minerai": 1 },
+      { "nom": "or", "icone": "⚒‍🟡", "energie": 2, "coupsMoins": 1, "bris": 1, "minerai": 2, "cristal": 1 },
+      { "nom": "platine", "icone": "⚒‍⚪", "energie": 1, "coupsMoins": 2, "bris": 1, "minerai": 3, "cristal": 1, "cristalNuit": 2 }
     ],
     "MINERAIS": { "or": 3, "platine": 4 }
   },
   "COUP_FORT": { "COUPS": 2, "ENERGIE": 2 },
-  "FAUX": { "NOM": "Faux", "ICONE": "🌾‍🔪", "PRIX": 50, "FIBRE": 1, "RETOUR": [2, 4], "BOT_TOUFFES": 40 },
+  "FAUX": {
+    "NOM": "Faux",
+    "ICONE": "🌾‍🔪",
+    "PRIX": 50,
+    "FIBRE": 1,
+    "RETOUR": [2, 4],
+    "BOT_TOUFFES": 40,
+    "NIVEAUX": [
+      { "nom": "pierre", "icone": "🌾‍🔪‍🪨", "energie": 3, "fibre": 1, "rayon": 16 },
+      { "nom": "cuivre", "icone": "🌾‍🔪‍🟠", "energie": 2, "fibre": 1, "rayon": 24 },
+      { "nom": "fer", "icone": "🌾‍🔪‍⚙", "energie": 2, "fibre": 2, "rayon": 24 },
+      { "nom": "or", "icone": "🌾‍🔪‍🟡", "energie": 1, "fibre": 2, "rayon": 32 },
+      { "nom": "platine", "icone": "🌾‍🔪‍⚪", "energie": 1, "fibre": 3, "rayon": 40 }
+    ]
+  },
   "CANNE": {
     "NOM": "Canne à pêche",
     "ICONE": "🎣",
@@ -8462,6 +8508,7 @@ export const RAW_DATA = {
         "icone": "🌱",
         "ACTIONS": 12,
         "outil": null,
+        "PALIERS": { "outil": "houe", "ACTIONS": [12, 14, 16, 19, 22] },
         "lieu": "champs",
         "geste": "arrose",
         "emoji": "🌱",
@@ -8498,6 +8545,7 @@ export const RAW_DATA = {
         "icone": "🪵",
         "ACTIONS": 6,
         "outil": "hache",
+        "PALIERS": { "outil": "hache", "ACTIONS": [6, 8, 10, 12, 15] },
         "lieu": "arbre",
         "geste": "hache",
         "emoji": "🪵",
@@ -8510,6 +8558,7 @@ export const RAW_DATA = {
         "icone": "🪨",
         "ACTIONS": 6,
         "outil": "pioche",
+        "PALIERS": { "outil": "pioche", "ACTIONS": [6, 8, 10, 12, 15] },
         "lieu": "rocher",
         "geste": "pioche",
         "emoji": "🪨",
@@ -8546,6 +8595,7 @@ export const RAW_DATA = {
         "icone": "🌾",
         "ACTIONS": 8,
         "outil": "faux",
+        "PALIERS": { "outil": "faux", "ACTIONS": [8, 10, 12, 15, 18] },
         "lieu": "herbe",
         "geste": "faux",
         "emoji": "🌾",

@@ -31,6 +31,7 @@ import { estPartieIle, ileDeLaPartie, biomeDeLaCase } from './ile/jeu.js';
 import { pieceDeLaCase } from './ile/scene.js';
 import { casserMonde, couperMonde, etatObjetMonde, idObjetMonde, lireIdMonde, regleGeste } from './monde-recolte.js';
 import { refusMinerai } from './outils.js';
+import { niveauOutil } from './ile/niveaux-outils.js';
 import { quaiDeChargement } from './production.js';
 import { capaciteCharrette, charretteDuJour, naitreCharrette, rationCheval, voyagesDuJour } from './charrette.js';
 import { volumeDe } from './portage.js';
@@ -842,7 +843,10 @@ export function actionsDuJour(state, v) {
   // (fiche I2b : un charretier fait les voyages de la charrette qui lui reviennent aujourd'hui, ni plus ni moins)
   if (v.tache === 'navette') return voyagesDuJour(state).voyages.filter((x) => x.charretier === v.id).length;
   // (fiche I3e : la cuisine du village fait GARDE_MANGER.CUISINE.ACTIONS plats par jour)
-  const base = v.tache === 'cuisine' && cuisineDuVillage(state) ? Math.max(1, Number(((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {}).ACTIONS) || def.ACTIONS) : def.ACTIONS;
+  // (F12, docs/jeu.md § 16 : l'outil de la ferme à un palier plus haut lui donne plus d'actions, PALIERS)
+  const P = def.PALIERS, palier = P ? niveauOutil(state, P.outil) : 0;
+  const actions = palier && Number.isInteger(P.ACTIONS[palier - 1]) ? P.ACTIONS[palier - 1] : def.ACTIONS;
+  const base = v.tache === 'cuisine' && cuisineDuVillage(state) ? Math.max(1, Number(((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {}).ACTIONS) || def.ACTIONS) : actions;
   return base + (travailADeux(state).get(v.id) || 0);
 }
 
