@@ -418,10 +418,12 @@ export function validateData(data) {
   for (const [id, r] of Object.entries(data.RECETTES || {})) {
     const e = r && r.effet;
     if (e === undefined) continue;
-    const ok = e && typeof e === 'object' && isInt(e.heures) && e.heures > 0 && (e.vitesse !== undefined || e.amitie !== undefined)
+    const recolte = e && e.recolte;
+    if (recolte !== undefined) for (const [item, n] of Object.entries(recolte || {})) { needItem(`RECETTES.${id}.effet.recolte`, item); if (!(isInt(n) && n >= 1)) err(`RECETTES.${id}.effet.recolte.${item}`, 'un entier ≥ 1'); }
+    const ok = e && typeof e === 'object' && isInt(e.heures) && e.heures > 0 && (e.vitesse !== undefined || e.amitie !== undefined || (recolte && typeof recolte === 'object' && Object.keys(recolte).length > 0))
       && (e.vitesse === undefined || (isInt(e.vitesse) && e.vitesse >= 50 && e.vitesse <= 200 && e.vitesse !== 100))
       && (e.amitie === undefined || (isInt(e.amitie) && e.amitie >= 1));
-    if (!ok) err(`RECETTES.${id}.effet`, 'heures (un entier > 0), et vitesse (en %, 50 à 200) ou amitie (un entier ≥ 1)');
+    if (!ok) err(`RECETTES.${id}.effet`, 'heures (un entier > 0), et vitesse (en %, 50 à 200), recolte ({ objet: n }) ou amitie (un entier ≥ 1)');
   }
   // (les actions d'un villageois à chaque palier de son outil, TACHES.LISTE PALIERS)
   for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {

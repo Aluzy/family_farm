@@ -8,6 +8,7 @@ import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { techSum } from './techtree.js';
 import { farmTerrain, regionVue, voirRegion } from './terrain.js';
 import { niveauDef } from './ile/niveaux-outils.js';
+import { recolteDuPlat } from './ile/effets-plats.js';
 import { bonusDuPalier, bonusMinerai, fibreDuPalier, force, hasTool, hitsNeeded, lacher, refusMinerai, toolDef, withBonus } from './outils.js';
 import { SORTES as SORTES_VEG } from './monde-vegetation.js';
 import { SORTES_ROCHES } from './monde-roches.js';
@@ -217,6 +218,8 @@ function butinFinal(state, id, regle) {
     const o = lireIdMonde(id), g = o && semenceDe(ficheDeLaPiece(o.def.nom));
     if (g && (garantie || hache(`${id}:graine:${state.day}`) * 100 < DATA.ILE.GRAINES.CHANCE)) out[g] = (out[g] || 0) + 1;
   }
+  // (F14 : le plat des bois du joueur, une mûre, un champignon, une châtaigne de plus : effets-plats.js)
+  if (regle.geste === 'cueillir' || regle.geste === 'ramasser') for (const item of Object.keys(out)) out[item] += recolteDuPlat(state, item);
   // (F12 : ce que le palier de l'outil ajoute à l'arbre qui tombe, au rocher qui se brise ; un buisson n'en a rien)
   const pierreuse = outil === 'pioche' && !!((regle.coup && regle.coup.pierre) || (regle.fin && regle.fin.pierre));
   if (arbre || pierreuse) for (const [item, n] of Object.entries(bonusDuPalier(state, outil, regle.minerai))) out[item] = (out[item] || 0) + n;

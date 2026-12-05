@@ -3,7 +3,8 @@
    - les données : le café, +25 % à pied pendant 6 h ; la bière, −20 % pendant 4 h et +2 d'amitié ;
    - bu, l'effet commence ; il dure ses heures de jeu, puis s'arrête ; le coucher l'arrête ;
    - un seul effet à la fois : le suivant remplace le précédent ; un plat à effet se boit l'énergie au maximum ;
-   - la bière : +2 à la première conversation du jour avec un villageois, jusqu'au coucher, même sa vitesse passée.
+   - la bière : +2 à la première conversation du jour avec un villageois, jusqu'au coucher, même sa vitesse passée ;
+   - les plats des bois (l'omelette aux champignons, le pain d'épices) : +1 mûre, champignon, châtaigne pendant 8 h.
    Lancer seul : node tests/run-tests.mjs ile-effets-plats.
    ========================================================================== */
 
@@ -19,6 +20,9 @@ import {
 } from '../../js/engine/index.js';
 import { amitieDuPlat, effetEnCours, texteEffet, vitesseDuPlat } from '../../js/engine/ile/effets-plats.js';
 import { pointsAmitie } from '../../js/engine/amitie.js';
+import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
+import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
+import { cueillirMonde, idObjetMonde, ramasserMonde } from '../../js/engine/monde-recolte.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const aHeure = (s, h) => {
@@ -94,4 +98,51 @@ test("la bière : +2 d'amitié à la première conversation du jour avec un vill
   const c = pointsAmitie(s, w.id);
   parler(w.id);
   assertEqual(pointsAmitie(s, w.id), c, 'une seule fois par jour');
+});
+
+// La première pièce de l'île de la sorte `nom` : son identifiant (tests/engine/outils-paliers.test.mjs).
+function pieceDe(s, nom) {
+  const ile = ileDeLaPartie(s);
+  for (let i = 0; i < ile.n * ile.n; i++) {
+    const p = pieceDeLaCase(ile, s.carte.graine, i);
+    if (p && p.nom === nom) return idObjetMonde(p.nom, p.x, p.y);
+  }
+  return null;
+}
+
+test('les plats des bois : +1 mûre, champignon, châtaigne à chaque cueillette pendant 8 h', () => {
+  assertEqual(DATA.RECETTES.omelette_champignons.effet, {
+    heures: 8,
+    recolte: { mures: 1, champignon: 1, chataigne: 1 },
+  });
+  assertEqual(DATA.RECETTES.pain_epices.effet, DATA.RECETTES.omelette_champignons.effet);
+  const prendre = (avec, nom, geste) => {
+    const s = partie(1);
+    aHeure(s, 9);
+    if (avec) boire(s, avec, 9);
+    const id = pieceDe(s, nom);
+    assert(id, nom);
+    const r = geste === 'cueillir' ? cueillirMonde(s, id, 0) : ramasserMonde(s, id);
+    assert(r.ok, r.error);
+    return r.items;
+  };
+  for (const [nom, geste, item] of [
+    ['champignons', 'ramasser', 'champignon'],
+    ['ronces', 'cueillir', 'mures'],
+    ['chataignier', 'cueillir', 'chataigne'],
+  ]) {
+    const sans = prendre(null, nom, geste)[item];
+    assertEqual(prendre('omelette_champignons', nom, geste)[item], sans + 1, `${nom} : l'omelette`);
+    assertEqual(prendre('pain_epices', nom, geste)[item], sans + 1, `${nom} : le pain d'épices`);
+  }
+  // (8 h après, plus rien ; le café remplace l'effet)
+  const s = partie(1);
+  boire(s, 'pain_epices', 9);
+  assertEqual(effetEnCours(s).recolte.champignon, 1);
+  aHeure(s, 17);
+  assertEqual(effetEnCours(s), null, 'fini à 17 h');
+  boire(s, 'pain_epices', 10);
+  boire(s, 'cafe_boisson', 11);
+  assertEqual(effetEnCours(s).recolte, null, "le café a remplacé le pain d'épices");
+  assertEqual(texteEffet('pain_epices'), '+1 à chaque cueillette de mûres, champignon, châtaigne pendant 8 h');
 });

@@ -1,7 +1,9 @@
 /* ==========================================================================
    L'effet d'un plat (docs/jeu.md § 16, F14) : certains plats, mangés par le personnage du joueur (family.js eatSnack),
    lui donnent un effet pour quelques heures de jeu (RECETTES.<plat>.effet : heures, et vitesse, la vitesse à pied en
-   %, ou amitie, les points de plus à la première conversation du jour avec un villageois, jusqu'au coucher). Un
+   %, recolte, { objet: n } de plus à chaque cueillette ou ramassage qui en donne (les plats des bois : mûres,
+   champignons, châtaignes), ou amitie, les points de plus à la première conversation du jour avec un villageois,
+   jusqu'au coucher). Seul le joueur en profite (pas un villageois : taches.js commeLeJoueur). Un
    seul effet à la fois : le plat suivant remplace le précédent. Il s'arrête au coucher (le jour change).
    La partie : state.effetPlat = { plat, jour, debut (l'heure absolue où il a été mangé, clock.js absoluteHours) }.
    ========================================================================== */
@@ -41,9 +43,10 @@ export function effetEnCours(state) {
   if (!e) return null;
   const reste = Math.max(0, p.debut + (Number(e.heures) || 0) - absoluteHours(state));
   const vitesse = e.vitesse && reste > 0 ? e.vitesse : 100;
+  const recolte = e.recolte && reste > 0 ? e.recolte : null;
   const amitie = Number(e.amitie) || 0;
-  if (vitesse === 100 && !amitie) return null;
-  return { plat: p.plat, vitesse, amitie, reste };
+  if (vitesse === 100 && !recolte && !amitie) return null;
+  return { plat: p.plat, vitesse, recolte, amitie, reste };
 }
 
 /**
@@ -53,6 +56,16 @@ export function effetEnCours(state) {
 export function vitesseDuPlat(state) {
   const e = effetEnCours(state);
   return e ? e.vitesse / 100 : 1;
+}
+
+/**
+ * Ce qu'une cueillette ou un ramassage de `item` rapporte de plus à cause de son plat (0 sans effet).
+ * @param {object} state
+ * @param {string} item
+ */
+export function recolteDuPlat(state, item) {
+  const e = effetEnCours(state);
+  return e && e.recolte ? Number(e.recolte[item]) || 0 : 0;
 }
 
 /**
@@ -74,6 +87,10 @@ export function texteEffet(item) {
   const l = [];
   if (e.vitesse)
     l.push(`${e.vitesse > 100 ? '+' : '−'}${Math.abs(e.vitesse - 100)} % de vitesse à pied pendant ${e.heures} h`);
+  if (e.recolte) {
+    const noms = Object.keys(e.recolte).map((k) => (DATA.OBJETS[k] ? DATA.OBJETS[k].nom.toLowerCase() : k));
+    l.push(`+1 à chaque cueillette de ${noms.join(', ')} pendant ${e.heures} h`);
+  }
   if (e.amitie) l.push(`+${e.amitie} d'amitié à chaque première conversation du jour jusqu'au coucher`);
   return l.join(', ');
 }

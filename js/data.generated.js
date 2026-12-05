@@ -4189,7 +4189,8 @@ export const RAW_DATA = {
       "icone": "🍳‍🍄",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "item": "oeuf", "qte": 2 }, { "item": "champignon", "qte": 2 }]
+      "ingredients": [{ "item": "oeuf", "qte": 2 }, { "item": "champignon", "qte": 2 }],
+      "effet": { "heures": 8, "recolte": { "mures": 1, "champignon": 1, "chataigne": 1 } }
     },
     "poisson_grille": {
       "nom": "Poisson grillé à l'ail",
@@ -4224,7 +4225,8 @@ export const RAW_DATA = {
       "icone": "🍞‍🍯",
       "station": "four",
       "temps": 30,
-      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "miel", "qte": 1 }, { "ou": ["epices", "herbes_montagne"], "qte": 1 }]
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "miel", "qte": 1 }, { "ou": ["epices", "herbes_montagne"], "qte": 1 }],
+      "effet": { "heures": 8, "recolte": { "mures": 1, "champignon": 1, "chataigne": 1 } }
     },
     "mayonnaise": { "nom": "Mayonnaise", "icone": "🫙‍🥚", "station": "cuisine", "temps": 10, "ingredients": [{ "item": "oeuf", "qte": 3 }] },
     "quenelle_poisson": {
