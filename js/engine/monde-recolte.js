@@ -7,7 +7,8 @@ import { gainActionXp } from './levels.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { techSum } from './techtree.js';
 import { farmTerrain, regionVue, voirRegion } from './terrain.js';
-import { bonusMinerai, force, hasTool, hitsNeeded, lacher, refusMinerai, toolDef, withBonus } from './outils.js';
+import { niveauDef } from './ile/niveaux-outils.js';
+import { bonusDuPalier, bonusMinerai, fibreDuPalier, force, hasTool, hitsNeeded, lacher, refusMinerai, toolDef, withBonus } from './outils.js';
 import { SORTES as SORTES_VEG } from './monde-vegetation.js';
 import { SORTES_ROCHES } from './monde-roches.js';
 import { noterObjectif } from './objectifs-compte.js';
@@ -207,12 +208,18 @@ function butinFinal(state, id, regle) {
   });
   // (l'île : la graine de la plante, une fois sur ILE.GRAINES.CHANCE ; le gland et la pomme de pin en sont, ils ne
   // tombent plus en plus : js/engine/ile/graines.js)
+  // (F12 : la hache en or et plus garantit la graine d'un arbre ; docs/jeu.md § 16)
+  const outil = regle.geste === 'couper' ? 'hache' : regle.geste === 'casser' ? 'pioche' : null;
+  const arbre = outil === 'hache' && regle.coups > 1, garantie = arbre && !!(niveauDef(state, 'hache') || {}).graine;
   const ile = estPartieIle(state), avant = ile ? Object.values(DATA.ILE.GRAINES.ARBRES) : [];
-  for (const [item, pct] of Object.entries(regle.chance || {})) if (!avant.includes(item) && hache(`${id}:${item}:chance:${state.day}`) * 100 < pct) out[item] = (out[item] || 0) + 1;
+  for (const [item, pct] of Object.entries(regle.chance || {})) if (!avant.includes(item) && (garantie || hache(`${id}:${item}:chance:${state.day}`) * 100 < pct)) out[item] = (out[item] || 0) + 1;
   if (ile) {
     const o = lireIdMonde(id), g = o && semenceDe(ficheDeLaPiece(o.def.nom));
-    if (g && hache(`${id}:graine:${state.day}`) * 100 < DATA.ILE.GRAINES.CHANCE) out[g] = (out[g] || 0) + 1;
+    if (g && (garantie || hache(`${id}:graine:${state.day}`) * 100 < DATA.ILE.GRAINES.CHANCE)) out[g] = (out[g] || 0) + 1;
   }
+  // (F12 : ce que le palier de l'outil ajoute à l'arbre qui tombe, au rocher qui se brise ; un buisson n'en a rien)
+  const pierreuse = outil === 'pioche' && !!((regle.coup && regle.coup.pierre) || (regle.fin && regle.fin.pierre));
+  if (arbre || pierreuse) for (const [item, n] of Object.entries(bonusDuPalier(state, outil, regle.minerai))) out[item] = (out[item] || 0) + n;
   return out;
 }
 
@@ -287,7 +294,8 @@ function frapper(state, id, geste, ou, fort, depuis) {
   // (les coups déjà reçus ; un arbre cueilli les garde avec lui : { retour, cueilli, coups })
   const cueilli = estCueillie(e);
   const coups = (Number.isInteger(e) ? e : cueilli && Number.isInteger(e.coups) ? e.coups : 0) + f.coups;
-  const fini = coups >= hitsNeeded(state, base);
+  const outil = geste === 'couper' ? 'hache' : 'pioche';
+  const fini = coups >= hitsNeeded(state, base, outil);
   const parCoup = {};
   for (const [item, n] of Object.entries(o.regle.coup || {})) parCoup[item] = withBonus(state, n, techSum(state, 'recolteBonus'));
   const fin = fini ? butinFinal(state, id, o.regle) : {};
@@ -295,7 +303,7 @@ function frapper(state, id, geste, ou, fort, depuis) {
   const morceaux = poser(state, parCoup, fin, ou);
   finir(state, o, G, f.energie);
   if (fini) noterObjectif(state, geste === 'couper' ? 'abattu' : 'casse');   // (les objectifs du jour)
-  return { ok: true, coups, fini, reste: fini ? 0 : Math.max(0, hitsNeeded(state, base) - coups), items: somme(parCoup, fin), morceaux, fort: !!fort };
+  return { ok: true, coups, fini, reste: fini ? 0 : Math.max(0, hitsNeeded(state, base, outil) - coups), items: somme(parCoup, fin), morceaux, fort: !!fort };
 }
 
 // La hache en main, un coup sur l'arbre, le buisson, la souche ou le tronc couché `id` : comme un
@@ -317,6 +325,8 @@ export function faucherMonde(state, id, ou, depuis) {
   const { o, G, refus } = preparer(state, id, 'faucher', depuis);
   if (refus) return refus;
   const items = butinFinal(state, id, o.regle);
+  // (F12 : la fibre d'une touffe suit le palier de la faux, FAUX.NIVEAUX fibre, au lieu de la première)
+  if (items.fibre > 0) items.fibre += fibreDuPalier(state) - 1;
   ecrire(state, id, { retour: retourDe(state, id, o.regle), faux: true });
   const morceaux = poser(state, items, {}, ou);
   finir(state, o, G);

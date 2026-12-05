@@ -1,7 +1,8 @@
 import { DATA } from '../engine/catalog.js';
 import { asleep } from '../engine/night.js';
 import { SOMMEIL_MESSAGE } from './actions.js';
-import { castLine, chopTree, hasTool, mineRock, OUTILS, piocheDef, ramasserCaillou, ramasserMorceau, scytheAround, scytheGrass, selectTool, toolDef } from '../engine/outils.js';
+import { niveauDef } from '../engine/ile/niveaux-outils.js';
+import { castLine, chopTree, hasTool, mineRock, OUTILS, ramasserCaillou, ramasserMorceau, scytheAround, scytheGrass, selectTool, toolDef } from '../engine/outils.js';
 import { recolterMonde } from '../engine/monde-recolte.js';
 import { canAfford, TIRED } from '../engine/stamina.js';
 import { axeMode, enLigne, hoeMode, pickMode, rodMode, scytheMode, setAxeMode, setHoeMode, setPickMode, setRodMode, setScytheMode, state } from './store.js';
@@ -55,8 +56,8 @@ function choixRoue() {
   for (const id of OUTILS) {
     if (!hasTool(state, id)) continue;
     const def = toolDef(id);
-    // (la pioche : l'icône de son métal, son nom, le lot 5 : DATA.PIOCHE.NIVEAUX)
-    const pd = id === 'pioche' ? piocheDef(state) : null;
+    // (un outil à paliers : l'icône de son métal, son nom ; docs/jeu.md § 16, F12 : <OUTIL>.NIVEAUX)
+    const pd = niveauDef(state, id);
     const tenu = id === centre;
     l.push({ id, nom: pd ? `${def.NOM} en ${pd.nom}` : def.NOM, html: pd ? pd.icone : def.ICONE, action: tenu ? 'roue-fermer' : 'tool-use', attrs: ` data-outil="${id}"`, on: tenu });
   }

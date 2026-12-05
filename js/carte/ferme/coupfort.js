@@ -111,7 +111,8 @@
     // La faux : il tournoie ; un cercle balayé autour de ses pieds, les touffes à moins de
     // C.rayonFaux px se couchent et s'effacent, leur fibre tombe à leur pied.
     spinScythe(p) {
-      const prises = (this.tallGrass || []).filter((g) => g.img && g.img.visible && !g.cut && !g.tombe && Math.hypot(g.x - p.x, g.y - p.y) <= C.rayonFaux);
+      const rayon = this.rayonFaux();
+      const prises = (this.tallGrass || []).filter((g) => g.img && g.img.visible && !g.cut && !g.tombe && Math.hypot(g.x - p.x, g.y - p.y) <= rayon);
       const points = {};
       for (const g of prises) points[g.id] = [{ x: g.x, y: Math.round(g.y) }];
       const got = prises.length
@@ -135,7 +136,7 @@
         K.vibre('fort');
         K.secousse(this, 'fort');
         if (global.FermeSon) global.FermeSon.joue('faux', { gain: 1.3, vitesse: 0.85, ecart: 0 });
-        this.swoosh(p);
+        this.swoosh(p, rayon);
         const imgs = touffes.flatMap((g) => [g.img, g.fleurs]).filter(Boolean);
         if (!imgs.length || reducedMotion()) { fin(); return; }
         this.tweens.add({ targets: imgs, scaleY: 0.2, alpha: 0, duration: 220, ease: 'Quad.easeIn',
@@ -145,10 +146,10 @@
     },
 
     // Le cercle que la lame balaie : un arc clair qui fait le tour de ses pieds et s'efface.
-    swoosh(p) {
+    swoosh(p, rayon = C.rayonFaux) {
       if (reducedMotion()) return;
       const g = this.add.graphics().setDepth(p.y + 1);
-      const R = C.rayonFaux - 2, cx = p.x, cy = p.y - 3;
+      const R = rayon - 2, cx = p.x, cy = p.y - 3;
       const o = { a: 0 };
       this.tweens.add({
         targets: o, a: 1, duration: 320, ease: 'Sine.easeOut',
@@ -164,7 +165,24 @@
       });
     },
 
-    // La houe : les tuiles labourables (modèle.labourables) à C.rayonHoue tuile(s) autour de la
+    // Le rayon que fauche le coup fort de la faux, en px : celui de son palier (modèle.coupFort.rayonFaux ;
+    // docs/jeu.md § 16, F12), sinon C.rayonFaux.
+    rayonFaux() {
+      const m = this.ctx.lastModel, r = m && m.coupFort && m.coupFort.rayonFaux;
+      return r > 0 ? r : C.rayonFaux;
+    },
+
+    // Les cases [dx, dy] autour de la sienne que laboure le coup fort de la houe : celles de son palier
+    // (modèle.coupFort.formeHoue), sinon le carré de C.rayonHoue tuile(s) autour.
+    formeHoue() {
+      const m = this.ctx.lastModel, f = m && m.coupFort && m.coupFort.formeHoue;
+      if (Array.isArray(f) && f.length) return f;
+      const out = [];
+      for (let dy = -C.rayonHoue; dy <= C.rayonHoue; dy++) for (let dx = -C.rayonHoue; dx <= C.rayonHoue; dx++) out.push([dx, dy]);
+      return out;
+    },
+
+    // La houe : les tuiles labourables (modèle.labourables) de sa forme (formeHoue) autour de la
     // sienne, labourées d'un coup au coup de houe.
     hoeAround(p) {
       const m = this.ctx.lastModel;
@@ -172,11 +190,10 @@
       const ok = new Set((m && m.labourables) || []);
       const c0 = Math.floor(p.x / T), r0 = Math.floor((p.y - 1) / T);
       const cases = [];
-      for (let r = r0 - C.rayonHoue; r <= r0 + C.rayonHoue; r++) {
-        for (let c = c0 - C.rayonHoue; c <= c0 + C.rayonHoue; c++) {
-          if (c < 0 || r < 0 || c >= W || r >= H) continue;
-          if (ok.has(r * W + c)) cases.push(r * W + c);
-        }
+      for (const [dx, dy] of this.formeHoue()) {
+        const c = c0 + dx, r = r0 + dy;
+        if (c < 0 || r < 0 || c >= W || r >= H) continue;
+        if (ok.has(r * W + c)) cases.push(r * W + c);
       }
       this.fermier.actHere('labourer', () => {
         K.vibre('fort');

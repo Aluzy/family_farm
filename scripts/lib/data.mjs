@@ -401,9 +401,29 @@ export function validateData(data) {
     if (!(n && n.nom && n.icone && isInt(n.charges) && n.charges > 0 && isInt(n.energie) && n.energie > 0 && okForme)) err(`ARROSOIR.NIVEAUX[${i}]`, 'nom, icone, charges et energie (des entiers > 0), forme ([dx, dy] ≥ 0, [0, 0] d\'abord)');
     else if (n.charges % forme.length) err(`ARROSOIR.NIVEAUX[${i}].charges`, 'un multiple exact des cases d\'un geste');
   }
+  // La hache, la pioche, la houe et la faux (docs/jeu.md § 16, F12) : cinq paliers, l'énergie d'un geste et leurs effets.
+  const entier = (x, min = 0) => x === undefined || (isInt(x) && x >= min);
+  const PALIERS = {
+    HACHE: (n) => entier(n.coupsMoins) && entier(n.chute) && entier(n.planche) && (n.abat === undefined || n.abat === true) && (n.graine === undefined || n.graine === true),
+    PIOCHE: (n) => entier(n.coupsMoins) && entier(n.bris) && entier(n.minerai) && entier(n.cristal) && entier(n.cristalNuit),
+    HOUE: (n) => Array.isArray(n.fort) && n.fort.length > 0 && n.fort.every((d) => Array.isArray(d) && d.length === 2 && d.every((x) => isInt(x) && Math.abs(x) <= 1)),
+    FAUX: (n) => isInt(n.fibre) && n.fibre >= 1 && isInt(n.rayon) && n.rayon >= 8,
+  };
+  for (const [cle, ok] of Object.entries(PALIERS)) {
+    const N = data[cle] && data[cle].NIVEAUX;
+    if (!(Array.isArray(N) && N.length === 5)) { err(`${cle}.NIVEAUX`, 'les cinq paliers (pierre, cuivre, fer, or, platine)'); continue; }
+    N.forEach((n, i) => { if (!(n && n.nom && n.icone && isInt(n.energie) && n.energie > 0 && ok(n))) err(`${cle}.NIVEAUX[${i}]`, 'nom, icone, energie (un entier > 0) et ses effets (data/crops.json)'); });
+  }
+  // (les actions d'un villageois à chaque palier de son outil, TACHES.LISTE PALIERS)
+  for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {
+    if (!t.PALIERS) continue;
+    const cle = { hache: 'HACHE', pioche: 'PIOCHE', houe: 'HOUE', faux: 'FAUX' }[t.PALIERS.outil], N = cle && data[cle] && data[cle].NIVEAUX;
+    const A = t.PALIERS.ACTIONS;
+    if (!(Array.isArray(N) && Array.isArray(A) && A.length === N.length && A.every((x) => isInt(x) && x >= 1))) err(`TACHES.LISTE.${id}.PALIERS`, 'outil (hache, pioche, houe, faux) et ACTIONS : un entier par palier');
+  }
   for (const [id, r] of Object.entries((data.ATELIER && data.ATELIER.RECETTES) || {})) {
     if (!r.niveau) continue;
-    const N = { pioche: data.PIOCHE && data.PIOCHE.NIVEAUX, canne: NC, arrosoir: data.ARROSOIR && data.ARROSOIR.NIVEAUX }[r.outil];
+    const N = { pioche: data.PIOCHE && data.PIOCHE.NIVEAUX, hache: data.HACHE && data.HACHE.NIVEAUX, houe: data.HOUE && data.HOUE.NIVEAUX, faux: data.FAUX && data.FAUX.NIVEAUX, canne: NC, arrosoir: data.ARROSOIR && data.ARROSOIR.NIVEAUX }[r.outil];
     if (!(Array.isArray(N) && isInt(r.niveau) && r.niveau >= 2 && r.niveau <= N.length)) err(`ATELIER.RECETTES.${id}.niveau`, 'un niveau de son outil (2 au moins)');
   }
   const CC = CN.COINS;

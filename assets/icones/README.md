@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 784 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 800 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -36,6 +36,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/ui_visage_doux.png" width="48" height="48" alt=""> | ☺ | [`ui_visage_doux.png`](ui_visage_doux.png) |
 | <img src="apercu/hammer_and_pick.png" width="48" height="48" alt=""> | ⚒ | [`hammer_and_pick.png`](hammer_and_pick.png) |
 | <img src="apercu/pioche_fer.png" width="48" height="48" alt=""> | ⚒‍⚙ | [`pioche_fer.png`](pioche_fer.png) |
+| <img src="apercu/pioche_platine.png" width="48" height="48" alt=""> | ⚒‍⚪ | [`pioche_platine.png`](pioche_platine.png) |
 | <img src="apercu/pioche_cuivre.png" width="48" height="48" alt=""> | ⚒‍🟠 | [`pioche_cuivre.png`](pioche_cuivre.png) |
 | <img src="apercu/pioche_or.png" width="48" height="48" alt=""> | ⚒‍🟡 | [`pioche_or.png`](pioche_or.png) |
 | <img src="apercu/hd_enclume_foyer.png" width="48" height="48" alt=""> | ⚒‍🟥 | [`hd_enclume_foyer.png`](hd_enclume_foyer.png) |
@@ -50,6 +51,11 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_mortier.png" width="48" height="48" alt=""> | ⚱‍🟥 | [`hd_mortier.png`](hd_mortier.png) |
 | <img src="apercu/objet_bonhomme_neige.png" width="48" height="48" alt=""> | ⛄‍🟥 | [`objet_bonhomme_neige.png`](objet_bonhomme_neige.png) |
 | <img src="apercu/pick.png" width="48" height="48" alt=""> | ⛏ | [`pick.png`](pick.png) |
+| <img src="apercu/houe_fer.png" width="48" height="48" alt=""> | ⛏‍⚙ | [`houe_fer.png`](houe_fer.png) |
+| <img src="apercu/houe_platine.png" width="48" height="48" alt=""> | ⛏‍⚪ | [`houe_platine.png`](houe_platine.png) |
+| <img src="apercu/houe_cuivre.png" width="48" height="48" alt=""> | ⛏‍🟠 | [`houe_cuivre.png`](houe_cuivre.png) |
+| <img src="apercu/houe_or.png" width="48" height="48" alt=""> | ⛏‍🟡 | [`houe_or.png`](houe_or.png) |
+| <img src="apercu/houe_pierre.png" width="48" height="48" alt=""> | ⛏‍🪨 | [`houe_pierre.png`](houe_pierre.png) |
 | <img src="apercu/hd_casque_lampe.png" width="48" height="48" alt=""> | ⛑‍💡 | [`hd_casque_lampe.png`](hd_casque_lampe.png) |
 | <img src="apercu/no_entry.png" width="48" height="48" alt=""> | ⛔ | [`no_entry.png`](no_entry.png) |
 | <img src="apercu/ui_montagne.png" width="48" height="48" alt=""> | ⛰ | [`ui_montagne.png`](ui_montagne.png) |
@@ -156,6 +162,11 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_ble.png" width="48" height="48" alt=""> | 🌾 | [`hd_ble.png`](hd_ble.png) |
 | <img src="apercu/hd_distributeur.png" width="48" height="48" alt=""> | 🌾‍⚙ | [`hd_distributeur.png`](hd_distributeur.png) |
 | <img src="apercu/ear_of_rice+hocho.png" width="48" height="48" alt=""> | 🌾‍🔪 | [`ear_of_rice+hocho.png`](ear_of_rice+hocho.png) |
+| <img src="apercu/faux_fer.png" width="48" height="48" alt=""> | 🌾‍🔪‍⚙ | [`faux_fer.png`](faux_fer.png) |
+| <img src="apercu/faux_platine.png" width="48" height="48" alt=""> | 🌾‍🔪‍⚪ | [`faux_platine.png`](faux_platine.png) |
+| <img src="apercu/faux_cuivre.png" width="48" height="48" alt=""> | 🌾‍🔪‍🟠 | [`faux_cuivre.png`](faux_cuivre.png) |
+| <img src="apercu/faux_or.png" width="48" height="48" alt=""> | 🌾‍🔪‍🟡 | [`faux_or.png`](faux_or.png) |
+| <img src="apercu/faux_pierre.png" width="48" height="48" alt=""> | 🌾‍🔪‍🪨 | [`faux_pierre.png`](faux_pierre.png) |
 | <img src="apercu/hd_mangeoire_grain.png" width="48" height="48" alt=""> | 🌾‍🛶 | [`hd_mangeoire_grain.png`](hd_mangeoire_grain.png) |
 | <img src="apercu/hd_ratelier.png" width="48" height="48" alt=""> | 🌾‍🪜 | [`hd_ratelier.png`](hd_ratelier.png) |
 | <img src="apercu/herb.png" width="48" height="48" alt=""> | 🌿 | [`herb.png`](herb.png) |
@@ -727,6 +738,11 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_chaise_jardin.png" width="48" height="48" alt=""> | 🪑‍🟧 | [`objet_chaise_jardin.png`](objet_chaise_jardin.png) |
 | <img src="apercu/objet_chaise_peinte.png" width="48" height="48" alt=""> | 🪑‍🟨 | [`objet_chaise_peinte.png`](objet_chaise_peinte.png) |
 | <img src="apercu/axe.png" width="48" height="48" alt=""> | 🪓 | [`axe.png`](axe.png) |
+| <img src="apercu/hache_fer.png" width="48" height="48" alt=""> | 🪓‍⚙ | [`hache_fer.png`](hache_fer.png) |
+| <img src="apercu/hache_platine.png" width="48" height="48" alt=""> | 🪓‍⚪ | [`hache_platine.png`](hache_platine.png) |
+| <img src="apercu/hache_cuivre.png" width="48" height="48" alt=""> | 🪓‍🟠 | [`hache_cuivre.png`](hache_cuivre.png) |
+| <img src="apercu/hache_or.png" width="48" height="48" alt=""> | 🪓‍🟡 | [`hache_or.png`](hache_or.png) |
+| <img src="apercu/hache_pierre.png" width="48" height="48" alt=""> | 🪓‍🪨 | [`hache_pierre.png`](hache_pierre.png) |
 | <img src="apercu/hd_lanterne_tempete.png" width="48" height="48" alt=""> | 🪔 | [`hd_lanterne_tempete.png`](hd_lanterne_tempete.png) |
 | <img src="apercu/carpentry_saw.png" width="48" height="48" alt=""> | 🪚 | [`carpentry_saw.png`](carpentry_saw.png) |
 | <img src="apercu/hd_scie_long.png" width="48" height="48" alt=""> | 🪚‍🟥 | [`hd_scie_long.png`](hd_scie_long.png) |

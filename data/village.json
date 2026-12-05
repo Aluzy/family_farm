@@ -1063,7 +1063,8 @@
     "de poisson) se retente ESSAI h plus tard. RAYON : à combien de cases de sa maison il cherche un poste (les",
     "arbres, les rochers, l'herbe haute, les baies de la ferme).",
     "LISTE : les tâches, dans l'ordre de la fiche. Chacune : nom, icone, ACTIONS (les actions qu'il fait par jour, à",
-    "parts égales sur ses créneaux de travail ; la nuit fait celles qui restent), donne (ce que donne une action :",
+    "parts égales sur ses créneaux de travail ; la nuit fait celles qui restent ; PALIERS : avec l'outil `outil` de la",
+    "ferme, ses actions du jour à chacun de ses paliers, docs/jeu.md § 16, F12), donne (ce que donne une action :",
     "celle du joueur), outil (l'outil qu'il faut : le joueur le fabrique à l'Atelier et le lui donne ; null : aucun),",
     "lieu (où est son poste), geste (celui des habitants, js/carte/ferme/habitants.js), emoji (la bulle à chaque action",
     "vue), SANS (ce que dit la fiche quand il n'y a pas de poste), PHRASES (ce qu'il dit au travail, quand on le",
@@ -1095,7 +1096,7 @@
     "RAYON": 28,
     "LISTE": {
       "champs": {
-        "nom": "Les champs", "icone": "🌱", "ACTIONS": 12, "outil": null, "lieu": "champs", "geste": "arrose", "emoji": "🌱",
+        "nom": "Les champs", "icone": "🌱", "ACTIONS": 12, "outil": null, "PALIERS": { "outil": "houe", "ACTIONS": [12, 14, 16, 19, 22] }, "lieu": "champs", "geste": "arrose", "emoji": "🌱",
         "donne": "une parcelle récoltée, arrosée ou ressemée",
         "SANS": "Il n'y a pas de parcelle labourée sur la ferme.",
         "PHRASES": ["Je m'occupe des champs.", "Ça pousse bien, cette année !", "Encore une rangée et je fais une pause."]
@@ -1113,13 +1114,13 @@
         "PHRASES": ["Je surveille le verger.", "Les abeilles sont de bonne humeur !", "Ces fruits sentent bon !"]
       },
       "bois": {
-        "nom": "Le bois", "icone": "🪵", "ACTIONS": 6, "outil": "hache", "lieu": "arbre", "geste": "hache", "emoji": "🪵",
+        "nom": "Le bois", "icone": "🪵", "ACTIONS": 6, "outil": "hache", "PALIERS": { "outil": "hache", "ACTIONS": [6, 8, 10, 12, 15] }, "lieu": "arbre", "geste": "hache", "emoji": "🪵",
         "donne": "un coup de hache sur un arbre ou un buisson de l'île, comme le joueur : son bois, et sa graine quand il tombe",
         "SANS": "Il n'y a plus d'arbre debout près de sa maison.",
         "PHRASES": ["Je coupe du bois.", "Attention, ça va tomber !", "Du bon bois bien sec, pour l'hiver."]
       },
       "pierre": {
-        "nom": "La pierre et le minerai", "icone": "🪨", "ACTIONS": 6, "outil": "pioche", "lieu": "rocher", "geste": "pioche", "emoji": "🪨",
+        "nom": "La pierre et le minerai", "icone": "🪨", "ACTIONS": 6, "outil": "pioche", "PALIERS": { "outil": "pioche", "ACTIONS": [6, 8, 10, 12, 15] }, "lieu": "rocher", "geste": "pioche", "emoji": "🪨",
         "donne": "un coup de pioche sur un rocher de l'île, comme le joueur : sa pierre (le minerai d'un gisement, si la pioche a son niveau)",
         "SANS": "Il n'y a plus de rocher près de sa maison.",
         "PHRASES": ["Je casse des cailloux.", "Il est coriace, celui-là !", "Encore quelques coups…"]
@@ -1137,7 +1138,7 @@
         "PHRASES": ["Je fais la cueillette.", "Les buissons sont pleins ce matin !", "Une pour le panier, une pour moi…"]
       },
       "fauchage": {
-        "nom": "Le fauchage et la paille", "icone": "🌾", "ACTIONS": 8, "outil": "faux", "lieu": "herbe", "geste": "faux", "emoji": "🌾",
+        "nom": "Le fauchage et la paille", "icone": "🌾", "ACTIONS": 8, "outil": "faux", "PALIERS": { "outil": "faux", "ACTIONS": [8, 10, 12, 15, 18] }, "lieu": "herbe", "geste": "faux", "emoji": "🌾",
         "donne": "un coup de faux : FAUX.FIBRE fibre (une botteleuse posée en fait de la paille)",
         "SANS": "Il n'y a plus d'herbe haute près de sa maison.",
         "PHRASES": ["Je fauche l'herbe haute.", "Ça fera de la bonne paille.", "Quel parfum, l'herbe coupée !"]
