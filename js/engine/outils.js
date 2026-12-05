@@ -106,9 +106,9 @@ export function hitsNeeded(state, base, outil) {
   return Math.max(1, base - techSum(state, 'coupsMoins') - (d.coupsMoins || 0));
 }
 
-// F12 (docs/jeu.md § 16) : ce que le palier de l'outil ajoute quand l'arbre tombe (la hache : chute, du bois ;
-// planche) ou que le rocher se brise (la pioche : bris, de la pierre ; d'un gisement de `minerai`, son minerai garanti
-// et des cristaux de quartz, cristalNuit la nuit, hors de SOLEIL). → { objet: nombre }.
+// F12 (docs/jeu.md § 16) : ce que le palier de l'outil ajoute quand une pièce de l'île tombe (la hache : chute, du
+// bois ; planche) ou se brise (la pioche : bris, de la pierre ; d'un gisement de `minerai`, son minerai garanti et des
+// cristaux de quartz, cristalNuit la nuit, hors de SOLEIL ; js/engine/monde-recolte.js). → { objet: nombre }.
 export function bonusDuPalier(state, outil, minerai = null) {
   const d = niveauDef(state, outil) || {}, out = {};
   const plus = (item, n) => { if (n > 0) out[item] = (out[item] || 0) + n; };
@@ -144,7 +144,7 @@ function hit(state, partis, id, base, retour, n = 1) {
   const o = outils(state);
   if (!o[partis] || typeof o[partis] !== 'object') o[partis] = {};
   const coups = (o[partis][id] || 0) + n;
-  const fini = coups >= hitsNeeded(state, base, partis === 'arbres' ? 'hache' : 'pioche');
+  const fini = coups >= hitsNeeded(state, base);
   o[partis][id] = fini ? { retour: state.day + randomInt(state, retour[0], retour[1]) } : coups;
   return { coups, fini };
 }
@@ -153,7 +153,7 @@ function hit(state, partis, id, base, retour, n = 1) {
 export function chopsLeft(state, id) {
   const a = state.outils && state.outils.arbres && state.outils.arbres[id];
   if (a && typeof a === 'object') return 0;
-  return Math.max(0, hitsNeeded(state, DATA.HACHE.COUPES, 'hache') - (a || 0));
+  return Math.max(0, hitsNeeded(state, DATA.HACHE.COUPES) - (a || 0));
 }
 
 // Les arbres abattus (leurs identifiants).
@@ -301,10 +301,8 @@ export function chopTree(state, id, ou, fort = false) {
   delete outils(state).coupes;           // l'ancien compte des coups du jour
   const { coups, fini: tombe } = hit(state, 'arbres', id, H.COUPES, H.RETOUR, f.coups);
   const bois = withBonus(state, H.BOIS, techSum(state, 'recolteBonus'));
-  const palier = tombe ? bonusDuPalier(state, 'hache') : {};
-  const chute = tombe ? (H.CHUTE || 0) + (palier.bois || 0) : 0;
+  const chute = tombe ? H.CHUTE || 0 : 0;
   const morceaux = lacher(state, 'bois', bois, chute, ou);
-  if (palier.planche) { const m = lacher(state, 'planche', 0, palier.planche, ou); if (morceaux && m) morceaux.fin.push(...m.fin); }
   // (un arbre de la ferme générée : sa graine tombe avec lui, et il ne repousse que si on la plante)
   const espece = tombe ? especeArbre(state, id) : null;
   const graine = espece ? H.GRAINES[espece] : null;
@@ -441,7 +439,6 @@ function piocherGisement(state, id, metal, ou, f) {
       const bonus = techSum(state, 'recolteBonus') + bonusMinerai(state);
       minerai[item] = withBonus(state, randomInt(state, a, b), bonus);
     }
-    for (const [item, n] of Object.entries(bonusDuPalier(state, 'pioche', metal))) minerai[item] = (minerai[item] || 0) + n;
   }
   const morceaux = { coup: [], fin: [] };
   const m1 = lacher(state, 'pierre', pierre, 0, ou);
@@ -453,7 +450,7 @@ function piocherGisement(state, id, metal, ou, f) {
   spendEnergy(state, 'piocher', f.energie);
   gainActionXp(state, 'piocher');
   if (casse) noterObjectif(state, 'casse');   // (les objectifs du jour)
-  return { ok: true, pierre, bris: 0, minerai, gisement: metal, morceaux: ou ? morceaux : null, coups, reste: casse ? 0 : Math.max(0, hitsNeeded(state, regle.coups, 'pioche') - coups), casse, fort: f.coups > 1 };
+  return { ok: true, pierre, bris: 0, minerai, gisement: metal, morceaux: ou ? morceaux : null, coups, reste: casse ? 0 : Math.max(0, hitsNeeded(state, regle.coups) - coups), casse, fort: f.coups > 1 };
 }
 
 // Un coup de pioche sur le rocher `id` : PIOCHE.PIERRE pierre au sol, de l'énergie, de l'XP ;
@@ -470,7 +467,7 @@ export function mineRock(state, id, ou, fort = false) {
   if (!canAfford(state, 'piocher', f.energie)) return fail(TIRED);
   const { coups, fini: casse } = hit(state, 'rochers', id, P.COUPS, P.RETOUR, f.coups);
   const pierre = withBonus(state, P.PIERRE, techSum(state, 'recolteBonus'));
-  const bris = casse ? (P.BRIS || 0) + (bonusDuPalier(state, 'pioche').pierre || 0) : 0;
+  const bris = casse ? P.BRIS || 0 : 0;
   const morceaux = lacher(state, 'pierre', pierre, bris, ou);
   spendEnergy(state, 'piocher', f.energie);
   gainActionXp(state, 'piocher');

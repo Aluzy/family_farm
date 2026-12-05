@@ -700,7 +700,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   | or | 3 lingots d'or, 1 de fer, 2 lames | −1, +2 bois, la graine garantie, 2 én. | −1, +1 pierre, ouvre le platine, +2 minerais, +1 quartz, 2 én. | 2 én., les 8 cases autour | 1 én., 2 fibres, 32 px | 12 · 15 · 19 |
   | platine | 3 lingots de platine, 2 améthystes, 2 lames | abat d'un coup, +2 bois, +1 planche, la graine, 1 én. | −2 coups, +1 pierre, +3 minerais, +1 quartz (2 la nuit), 1 én. | 1 én., 3 × 3 | 1 én., 3 fibres, 40 px | 15 · 18 · 22 |
 
-  Les bonus tombent quand l'arbre tombe ou que le rocher se brise (`js/engine/outils.js bonusDuPalier`, sur l'île
+  Les bonus tombent quand l'arbre tombe ou que le rocher se brise (`js/engine/outils.js bonusDuPalier`, appelé par
   `js/engine/monde-recolte.js`) : un buisson n'en a que l'énergie, un rocher que la pierre (le minerai et le quartz
   sont ceux d'un gisement) ; la nuit est hors des heures de `SOLEIL`. Le minerai en plus n'est plus un pourcentage :
   la Lampe de mineur garde le sien. Le coup fort de la houe laboure les cases de son palier (`HOUE.NIVEAUX[].fort`,
