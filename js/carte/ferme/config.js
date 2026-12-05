@@ -135,10 +135,11 @@ const CULTURE_MONTE = 0;
   // tour en `period` s et lance une goutte toutes les `de` s : elle part de la tête (`h0` px au-
   // dessus du sol) à la vitesse `v` (au sol) et `vz` (vers le haut), retombe (`g`), son ombre
   // la suit, et elle éclabousse la terre `splash` s. Tout se calcule à partir de l'instant :
-  // aucune goutte n'est gardée d'une image à l'autre.
+  // aucune goutte n'est gardée d'une image à l'autre. La portée (v × ~0,76 s de vol : 8 à 21 px) reste dans les 8
+  // tuiles voisines qu'il arrose (F9 : 16 px de côté, 23 px en diagonale).
   const SPRINKLER = {
     key: 'asperseur', file: 'asperseur.png', frame: { frameWidth: 9, frameHeight: 13 }, frames: 8,
-    period: 2, de: 0.012, h0: 9, g: 160, v: [22, 56], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
+    period: 2, de: 0.012, h0: 9, g: 160, v: [10, 28], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
     water: [0xe8f8ff, 0xb0e2fc, 0x78c0f0], shadow: 0x281e14,
   };
   // Le robot de la ferme (scripts/batiments/robot.py, 6 images : 0-1 roule, 2-4 le bras

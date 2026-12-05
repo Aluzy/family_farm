@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--port [--sens S]]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--port [--sens S]]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -149,7 +149,21 @@ if (args.includes('--champs')) {
   const r = E.arriverVillageois(s, { direct: true });
   console.log('villageois', r.ok, r.error || (r.villageois && r.villageois.id));
   if (r.ok) console.log('tâche', JSON.stringify(E.attribuer(s, r.villageois.id, 'champs')));
-  s.eauMl = 400000;
+  console.log('puits', JSON.stringify(E.testBatir(s, 'puits'))); // (F6 : les villageois puisent au puits)
+}
+// (--asperseur : avec --labour, des carottes semées sur les neuf terres et un asperseur posé à droite de la rangée du
+// milieu : il arrose à 7 h la colonne de droite (ses voisines), les deux autres restent sèches ; F9)
+if (args.includes('--asperseur')) {
+  const W = E.farmTerrain(s).LARGEUR;
+  for (const q of s.potager.parcelles) {
+    E.addItem(s, 'graine_carotte', 1);
+    s.stamina = 100;
+    const r = E.plant(s, q.id, 'carotte');
+    if (!r.ok) console.log('semis', r.error);
+    else q.stade = 1;
+  }
+  E.addItem(s, 'asperseur', 1);
+  console.log('asperseur', JSON.stringify(E.poserBloc(s, 'asperseur', s.monde.ici - 3 * W + 2)));
 }
 // (--graines : des graines plantées à droite du point d'apparition (graine, puis pousse) et d'autres tombées au sol)
 if (args.includes('--graines')) {
