@@ -323,6 +323,11 @@ Le code : `js/engine/taches.js`, `js/engine/villageois-journee.js`, `js/engine/t
   et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, la tournée du
   port. Une tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
   qu'il aime ou qu'il boude (ses traits).
+- **Sur l'île**, le bûcheron et le mineur prennent les arbres, buissons et rochers à `TACHES.RAYON` cases de leur
+  maison par les gestes du joueur (`couperMonde`, `casserMonde` : le même identifiant que la scène, `pieceDeLaCase`) ;
+  ce qui tombe va au coffre ; un gisement attend la pioche de son niveau. Le pêcheur va à la rive d'un lac ou de la
+  mer la plus proche, même au-delà du rayon. La tournée part dès que le comptoir du port est posé. Un appui long sur
+  un arbre, un rocher ou l'eau propose la tâche.
 - **La journée** se déduit de l'heure et de la partie, sans rien garder : lever, travail, repas de midi et du soir,
   flânerie sur la place, veillée, coucher (`VILLAGE.HORAIRE`). Deux joueurs voient la même chose.
 - **Le tableau** (D4) : un journal de 7 jours par villageois, ce qu'il coûte et ce qu'il produit.
@@ -602,8 +607,8 @@ village ; E15 et E17 les projets ; E16 les dons.
 
 - **Le cahier d'évolution** (§ 16) : décidé, à faire par lots. Les objets de décoration (`boutique`) ne s'obtiennent
   pour l'instant nulle part (le port ne vend rien) ; on les garde, leur source reste à trouver.
-- **Le wagonnet et les tâches du port** : la voie du wagonnet et les postes de la pêche, du bois, de la pierre et de la
-  tournée cherchent encore le port d'avant ; à brancher sur le port de l'île.
+- **Le wagonnet** : sa voie (`voieDe`) cherche encore l'emprise du port d'avant ; à brancher sur le port de l'île (les
+  tâches du bois, de la pierre, de la pêche et de la tournée le sont : § 8.2).
 - **L'ordre des paliers** : le palier 2 demande une vente au port, qui n'ouvre qu'avec un villageois installé (le palier
   3) ; les paliers 4 et 6 demandent un port de niveau 2 puis 3, qui passe désormais par un projet du village.
 - **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés

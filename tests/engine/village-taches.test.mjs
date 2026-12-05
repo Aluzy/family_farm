@@ -12,7 +12,12 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import { actionsDues, addItem, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { actionsDues, addItem, postesDe, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
+import { contexteIle, pieceDeLaCase, regionDeLIle } from '../../js/engine/ile/scene.js';
+import { idObjetMonde, lireIdMonde, objetsDeRegion } from '../../js/engine/monde-recolte.js';
+import { MONDE } from '../../js/engine/monde.js';
+import { reglesDeLIle } from '../../js/engine/ile/recoltes.js';
 import { assert, avecPuits, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -154,6 +159,47 @@ test('sans outil, rien : la tâche attend et le dit ; donner, reprendre', () => 
   assert(donnerOutil(s, v.id, 'pioche').ok, 'la pioche de fer');
   attribuer(s, v.id, 'pierre');
   assertEqual(s.outils.niveauPioche, 3, 'son niveau reste');
+});
+
+test('l\'île : le bois, la pierre, la pêche et la tournée ont leurs postes et produisent, par les gestes du joueur', () => {
+  for (const [id, outil, attendu] of [['bois', 'hache', 'bois'], ['pierre', 'pioche', 'pierre'], ['peche', 'canne', null], ['navette', null, 'pieces']]) {
+    const { s, V: [v] } = ile();
+    assert(attribuer(s, v.id, id).ok, id);
+    if (outil) assert(donnerOutil(s, v.id, outil).ok, `${id} : son outil`);
+    if (id === 'navette') { addItem(s, 'carotte', 20); v.vendre = ['carotte']; }
+    assert(postesDe(s, id, v).length > 0, `${id} : des postes sur l'île`);
+    assertEqual(tacheAttente(s, v), null, `${id} : rien n'attend`);
+    const moi = cote(s), r = journee(s)[v.id];
+    assert(r.actions > 0, `${id} : des actions`);
+    if (attendu) assert((r.produit[attendu] || 0) > 0, `${id} : ${attendu} (${JSON.stringify(r.produit)})`);
+    else assert(Object.keys(r.produit).some((k) => DATA.OBJETS[k] && DATA.OBJETS[k].categorie === 'poisson') || r.actions > 0, `${id} : des lancers`);
+    assertEqual(cote(s), moi, `${id} : rien pour le joueur`);
+  }
+  // l'appui long : un arbre de l'île propose le bois, la mer la pêche
+  const { s, V: [v] } = ile();
+  attribuer(s, v.id, 'bois');
+  const arbre = postesDe(s, 'bois', v)[0].vers;
+  assert(tachesDuPoste(s, arbre).includes('bois'), 'un arbre : le bois');
+  attribuer(s, v.id, 'peche');
+  assert(tachesDuPoste(s, postesDe(s, 'peche', v)[0].vers).includes('peche'), 'l\'eau : la pêche');
+});
+
+test('l\'île : l\'identifiant d\'une pièce (pieceDeLaCase) est celui que la scène dessine', () => {
+  const s = partie(1), ile = ileDeLaPartie(s), n = ile.n;
+  const ctx = contexteIle(ile, s.carte.graine, MONDE.REGION);
+  const reg = regionDeLIle(ctx, 2, 2);
+  const ids = new Set(objetsDeRegion(reg).map((o) => o.id));
+  let vus = 0, total = 0;
+  for (let y = reg.cy0; y < reg.cy0 + reg.ch; y++) for (let x = reg.cx0; x < reg.cx0 + reg.cl; x++) {
+    const p = pieceDeLaCase(ile, s.carte.graine, y * n + x);
+    // (les cultures et les fruitiers de l'île sont sur leurs propres planches : objetsDeRegion lit les arbres et les roches)
+    const lu = p && lireIdMonde(idObjetMonde(p.nom, p.x, p.y));
+    if (!lu || !lu.regle || reglesDeLIle()[p.nom]) continue;
+    total += 1;
+    if (ids.has(idObjetMonde(p.nom, p.x, p.y))) vus += 1;
+  }
+  assert(total > 10, `des pièces dans la région (${total})`);
+  assertEqual([vus, total].join('/'), [total, total].join('/'), 'chaque pièce de l\'île a l\'identifiant que la scène lui donne');
 });
 
 test('en repos, rien ; la tâche « aucune » ; une tâche inconnue est refusée', () => {

@@ -27,6 +27,10 @@ import { chaines, tasDe, verserChaine } from './chaines.js';
 import { ramasserMorceau } from './outils.js';
 import { millPending, startMilling } from './kitchen.js';
 import { contratsAcceptes, livrerDepuisLaFerme } from './contrats.js';
+import { estPartieIle, ileDeLaPartie, biomeDeLaCase } from './ile/jeu.js';
+import { pieceDeLaCase } from './ile/scene.js';
+import { casserMonde, couperMonde, etatObjetMonde, idObjetMonde, lireIdMonde, regleGeste } from './monde-recolte.js';
+import { refusMinerai } from './outils.js';
 import { quaiDeChargement } from './production.js';
 import { capaciteCharrette, charretteDuJour, naitreCharrette, rationCheval, voyagesDuJour } from './charrette.js';
 import { volumeDe } from './portage.js';
@@ -167,9 +171,46 @@ function eauxDeLaFerme(T) {
   return out;
 }
 
+
+// L'île (docs/jeu.md) : ses arbres (geste 'couper') ou ses rochers ('casser') à RAYON cases de `o`, comme les prend le
+// joueur (monde-recolte.js : leur identifiant, celui de la scène) : [{ id, cases (celles qu'ils ferment, leur pied à
+// défaut), case (leur pied) }]. Un gisement dont la pioche n'a pas le niveau est laissé (PIOCHE.MINERAIS).
+function piecesDeLIle(state, geste, o, R) {
+  const ile = ileDeLaPartie(state);
+  if (!ile) return [];
+  const n = ile.n, ox = o % n, oy = Math.floor(o / n), graine = state.carte && state.carte.graine, l = [];
+  for (let y = Math.max(0, oy - R); y <= Math.min(n - 1, oy + R); y++) {
+    for (let x = Math.max(0, ox - R); x <= Math.min(n - 1, ox + R); x++) {
+      const i = y * n + x, p = ile.objet[i] ? pieceDeLaCase(ile, graine, i) : null;
+      if (!p) continue;
+      const id = idObjetMonde(p.nom, p.x, p.y), lu = lireIdMonde(id), regle = lu && regleGeste(lu.regle, geste);
+      if (!regle || (regle.minerai && refusMinerai(state, regle.minerai))) continue;
+      const e = etatObjetMonde(state, id);
+      if (e && typeof e === 'object' && !e.cueilli) continue;
+      const cases = (lu.def.bloque || []).map(([dx, dy]) => (lu.Y + dy) * n + lu.X + dx);
+      l.push({ id, cases: cases.length ? cases : [i], case: i });
+    }
+  }
+  return l;
+}
+
+// L'île : ses rives (une case d'eau d'un lac ou de la mer sous une case de terre, où l'on se tient), toutes, relevées une
+// fois par version de l'île : [{ id, eau ('lac', 'mer'), cases, case }]. Le tri (ciblesDe) garde celles à RAYON cases,
+// sinon les plus proches : l'eau est souvent loin du village.
+const rivesMemo = new WeakMap();
+function rivesDeLIle(state) {
+  const ile = ileDeLaPartie(state);
+  if (!ile) return [];
+  const m = rivesMemo.get(ile);
+  if (m && m.version === ile.version) return m.l;
+  const n = ile.n, l = [], eau = (i) => { const b = biomeDeLaCase(state, i); return b === 'lac' || b === 'mer' ? b : null; };
+  for (let i = n; i < n * n; i++) { const e = eau(i); if (e && !eau(i - n)) l.push({ id: e, eau: e, cases: [i], case: i }); }
+  rivesMemo.set(ile, { version: ile.version, l });
+  return l;
+}
+
 const terrainMemo = new WeakMap();
 
-// Les cibles de la tâche `id` aujourd'hui, les plus proches de `o` d'abord : [{ id, cases, case (où l'on vise) }].
 function ciblesDe(state, id, L, o) {
   const T = farmTerrain(state), W = L.W, F = L.F, R = Math.max(4, Number(TA().RAYON) || 28);
   const surFerme = (t) => { const c = t % W, r = Math.floor(t / W); return c >= F.X && c < F.X + F.LARGEUR && r >= F.Y && r < F.Y + F.HAUTEUR; };
@@ -189,6 +230,9 @@ function ciblesDe(state, id, L, o) {
     terrainMemo.set(T, pt);
   }
   const dans = (l) => { const p = l.filter((x) => distance(W, x.case, o) <= R); return p.length ? p : l; };
+  // (l'île : ses arbres, ses rochers et ses rives, autour de sa maison)
+  if (estPartieIle(state) && (id === 'bois' || id === 'pierre')) return tri(piecesDeLIle(state, id === 'bois' ? 'couper' : 'casser', o, R));
+  if (estPartieIle(state) && id === 'peche') return tri(rivesDeLIle(state).slice());
   if (id === 'bois') {
     const l = [];
     for (const a of dans(pt.arbres)) if (!treeGone(state, a.id) && chopsLeft(state, a.id) > 0) l.push(a);
@@ -226,7 +270,8 @@ export function signatureTaches(state) {
   const S = state.stations || {}, P = state.poulailler, E = state.paturage;
   return [jourDe(state), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0,
     ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
-    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length, lieuPort(state) ? 1 : 0,
+    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length, lieuPort(state) || comptoirDuPort(state) ? 1 : 0,
+    estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${(ileDeLaPartie(state) || {}).version || 0}` : 0,
     ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state)].join(':');
 }
 
@@ -344,7 +389,8 @@ function calculerPostes(state, id, v, def, L) {
     }
     case 'port': {
       const c = comptoirDuPort(state);
-      if (!c || !lieuPort(state)) return [];
+      // (l'île : le comptoir du port posé ; avant, le lieu du port du grand monde)
+      if (!c || (!estPartieIle(state) && !lieuPort(state))) return [];
       // (le coffre : devant la maison de la famille, d'où il part avec ce qu'il porte ; puis le comptoir du port)
       const abri = L.abri && L.abri.length ? L.abri[0] : null;
       // (fiche I8b : un quai de chargement posé regroupe les envois : la tournée y part et y revient)
@@ -376,6 +422,14 @@ export function tachesDuPoste(state, t) {
   if (parCase.has(t)) out.add(parCase.get(t));
   if (foretArbres(state).some((a) => a.case === t)) out.add('bois');
   if (eauxDeLaFerme(T).some((e) => e.cases.has(t))) out.add('peche');
+  // (l'île : sa pièce (un arbre, un rocher, comme le joueur les prend), un lac ou la mer)
+  const ile = ileDeLaPartie(state);
+  if (ile) {
+    const p = pieceDeLaCase(ile, state.carte && state.carte.graine, t), lu = p && lireIdMonde(idObjetMonde(p.nom, p.x, p.y));
+    if (lu && regleGeste(lu.regle, 'couper')) out.add('bois');
+    if (lu && regleGeste(lu.regle, 'casser')) out.add('pierre');
+    if (['lac', 'mer'].includes(biomeDeLaCase(state, t))) out.add('peche');
+  }
   if ((T.HERBES || {})[t]) out.add('fauchage');
   const couvertes = casesCouvertes(state), b = B[couvertes.has(t) ? couvertes.get(t) : t];
   if (((state.verger && state.verger.arbres) || []).some((a) => a.case === t) || b === DATA.RUCHE.OBJET) out.add('verger');
@@ -691,9 +745,13 @@ function uneAction(state, v, pres) {
       const l = ciblesDe(state, id, L, o);
       // (un arbre, un rocher entamé : il le finit d'abord)
       const coups = (k) => (id === 'bois' ? state.outils && state.outils.arbres : id === 'pierre' ? state.outils && state.outils.rochers : null) || {};
-      const entame = l.filter((x) => Number.isFinite(coups()[x.id]) && coups()[x.id] > 0);
+      const ile = estPartieIle(state);
+      const entame = l.filter((x) => { const k = ile ? etatObjetMonde(state, x.id) : coups()[x.id]; return Number.isFinite(k) && k > 0; });
       const c = laPlusProche(W, entame.length ? entame : l, pres);
       if (!c) return fail('Plus rien à faire ici.');
+      // (l'île : les gestes du joueur sur ses pièces, ce qui tombe va droit au coffre)
+      if (ile && id === 'bois') return commeLeJoueur(state, outil, () => couperMonde(state, c.id));
+      if (ile && id === 'pierre') return commeLeJoueur(state, outil, () => casserMonde(state, c.id));
       if (id === 'bois') return commeLeJoueur(state, outil, () => chopTree(state, c.id));
       if (id === 'pierre') return commeLeJoueur(state, outil, () => mineRock(state, c.id));
       if (id === 'cueillette') return commeLeJoueur(state, null, () => ramasser(state, c.id));
@@ -705,8 +763,9 @@ function uneAction(state, v, pres) {
       });
     }
     case 'peche': {
-      const eaux = new Set(eauxDeLaFerme(farmTerrain(state)).map((e) => e.eau));
-      const ordre = ['etang', 'mare'].filter((e) => eaux.has(e) && fishLeft(state, e) > 0);
+      // (l'île : le lac ou la mer de la rive la plus proche d'abord ; la ferme d'avant : l'étang, la mare)
+      const eaux = new Set(estPartieIle(state) ? ciblesDe(state, id, L, o).sort((a, b) => distance(W, a.case, pres ?? o) - distance(W, b.case, pres ?? o)).map((e) => e.eau) : eauxDeLaFerme(farmTerrain(state)).map((e) => e.eau));
+      const ordre = [...eaux, 'etang', 'mare'].filter((e, k, t) => t.indexOf(e) === k && eaux.has(e) && fishLeft(state, e) > 0);
       if (!ordre.length) return fail('Le poisson se fait rare aujourd\'hui.');
       return commeLeJoueur(state, outil, () => castLine(state, ordre[0]));
     }
