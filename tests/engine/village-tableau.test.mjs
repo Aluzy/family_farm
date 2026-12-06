@@ -10,6 +10,8 @@
    ========================================================================== */
 
 import { addItem, arriverVillageois, attribuer, bilanJour, bilanVillageois, botReattribuer, DATA, donnerOutil, entreesPeriode, manqueCourt, runNight, soldeLePlusBas, tableauVillage, testBatir, testMaisonVillageois, trierTableau, valeurPort, prixIle } from '../../js/engine/index.js';
+import { actionsDuJour, tacheDef } from '../../js/engine/taches.js';
+import { cadenceDuRepas } from '../../js/engine/villageois.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 // (I4 : le prix de l'île, celui du port et du tableau)
@@ -146,10 +148,8 @@ test('ce qui manque, en quelques mots : sans outil, en repos, sans tâche', () =
   s.outils.faux = true;
   donnerOutil(s, v.id, 'faux');
   assertEqual(manqueCourt(s, v), '', 'rien ne manque');
-  v.repos = true; v.faim = 20;
-  assertEqual(manqueCourt(s, v), 'en repos : pas assez à manger', 'en repos');
-  v.faim = 0;
-  assertEqual(manqueCourt(s, v), 'en repos : pas de lit', 'sans lit');
+  v.repos = true;
+  assertEqual(manqueCourt(s, v), 'en repos : pas de lit', 'sans lit (F19 : la faim ne le met plus au repos)');
   v.repos = false;
   attribuer(s, v.id, 'navette');
   assertEqual(manqueCourt(s, v), 'rien à porter au port', 'la tournée sans rien à vendre');
@@ -169,18 +169,47 @@ test('la nuit : le jour de repos est noté (son repas, aucun produit) ; la cuisi
   assert(Jc.actions >= 1 && Jc.utilise && Jc.utilise.oeuf >= 3, `la cuisine a pris ses œufs : ${JSON.stringify(Jc.utilise)}`);
   const bc = bilanJour(Jc);
   assert(bc.matieres > 0 && bc.cout === bc.repas + bc.part + bc.matieres, 'ce qu\'elle a pris compte dans son coût (avec son salaire : l\'île)');
-  // il a eu faim : il se repose demain, et ce jour-là s'écrit « repos »
+  // (F19 : il a eu faim : il ne se repose pas, il fait une action de moins le lendemain)
   boite(s, {});
   runNight(s);
-  assert(v.repos, 'mal nourri : au repos demain');
+  assertEqual([v.repos, v.cadence], [false, DATA.VILLAGE.CADENCE.FAIM], 'mal nourri : une action de moins demain');
   boite(s, { pain: 60 });
+  runNight(s);
+  const Jf = v.journal[v.journal.length - 1];
+  assert(!Jf.repos && Jf.actions > 0 && Jf.actions <= tacheDef('fauchage').ACTIONS - 1, `une action de moins : ${Jf.actions}`);
+  // sans lit la nuit d'avant (v.repos) : il se repose, et ce jour-là s'écrit « repos »
+  v.repos = true;
   runNight(s);
   const J = v.journal[v.journal.length - 1];
   assertEqual([J.repos, J.actions, Object.keys(J.produit).length], [true, 0, 0], 'le jour de repos : aucune action, aucun produit');
   const b = bilanJour(J);
   assert(b.cout > 0 && b.valeur === 0 && b.solde === -b.cout, 'son repas compte, rien de produit');
-  assert(!v.journal[v.journal.length - 2].repos, 'la veille, il travaillait (il avait faim le soir)');
+  assert(!v.journal[v.journal.length - 2].repos, 'la veille, il travaillait');
   assertEqual(manqueCourt(s, v), '', 'il a mangé : demain il travaille');
+});
+
+test('la cadence (F19) : la faim, une action de moins ; un plat, une de plus ; au restaurant, deux', () => {
+  const s = partie(1);
+  const C = DATA.VILLAGE.CADENCE;
+  assertEqual(cadenceDuRepas(s, 0, { patate: 3 }), 0, 'des ingrédients de base');
+  assertEqual(cadenceDuRepas(s, 0, { patate: 2, pain: 1 }), C.PLAT, 'un repas mêlé : un plat compte');
+  assertEqual(cadenceDuRepas(s, 5, { pain: 1 }), C.FAIM, 'la faim l\'emporte sur le plat');
+  s.economie = s.economie || {};
+  s.economie.faits = [...(s.economie.faits || []), { sorte: 'restaurant' }];
+  assertEqual(cadenceDuRepas(s, 0, { pain: 1 }), C.PLAT + C.RESTAURANT, 'le restaurant bâti');
+  assertEqual(cadenceDuRepas(s, 0, { patate: 1 }), 0, 'sans plat, le restaurant ne change rien');
+  // (les actions du jour suivent)
+  boite(s, { pain: 80 });
+  assert(testMaisonVillageois(s).ok, 'la maison');
+  const v = arriverVillageois(s, { direct: true }).villageois;
+  donnerOutil(s, v.id, 'faux');
+  attribuer(s, v.id, 'fauchage');
+  v.cadence = 0;
+  const base = actionsDuJour(s, v);
+  v.cadence = 1;
+  assertEqual(actionsDuJour(s, v), base + 1, 'une action de plus');
+  v.cadence = -1;
+  assertEqual(actionsDuJour(s, v), Math.max(0, base - 1), 'une de moins');
 });
 
 /* ---------- le joueur automatique ---------- */

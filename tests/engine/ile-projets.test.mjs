@@ -57,6 +57,22 @@ test('un projet à la fois ; ses conditions (la place, la mairie d’abord)', ()
   assert.equal(projetEnCours(s), null);
 });
 
+test('la maison en pierre (F19) : après la mairie, au même prix et au même effet que celle en bois', () => {
+  const s = partie(1);
+  assert.match(refusProjet(s, 'logement_pierre'), /mairie/);
+  s.economie = { ...(s.economie || {}), faits: [...((s.economie && s.economie.faits) || []), { sorte: 'mairie' }] };
+  assert.equal(refusProjet(s, 'logement_pierre'), null);
+  const b = PR.logement,
+    p = PR.logement_pierre;
+  assert.equal(p.prix, b.prix);
+  assert.equal(p.cle, b.cle);
+  assert.equal(p.repetable, true);
+  const sansMurs = (blocs) =>
+    Object.fromEntries(Object.entries(blocs).filter(([k]) => !k.startsWith('mur_bois') && k !== 'mur_pierre'));
+  assert.deepEqual(sansMurs(p.blocs), sansMurs(b.blocs), 'les mêmes fenêtres, porte, paillasse et boîte aux lettres');
+  assert.equal(p.blocs.mur_pierre, b.blocs.mur_bois, 'autant de murs, en pierre');
+});
+
 test('la bourse du village paie dès qu’elle a la somme ; le village donne les blocs', () => {
   const s = partie();
   s.pieces = 2000;

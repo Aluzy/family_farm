@@ -162,6 +162,16 @@ test('l\'île : le port ne vend rien, pas d\'import ni de graine au comptoir', (
   assertEqual(s.pieces, 1000, 'rien payé');
 });
 
+// (F19 : le port achète au prix actuel, le même à tous ses niveaux ; ses niveaux ajoutent des commandes du bac)
+test('F19 : le port achète au cours du jour, sans prix majoré par niveau ; ses niveaux ajoutent des commandes', () => {
+  const { s } = auPort('cours');
+  const prix = sellPrice('carotte', s);
+  s.port.niveau = DATA.PORT.NIVEAUX.length;
+  assertEqual(sellPrice('carotte', s), prix, 'le même prix au dernier niveau');
+  const C = DATA.PORT.NIVEAUX.map((n) => n.commandes);
+  assert(C.every((c, k) => !k || c >= C[k - 1]) && C[C.length - 1] > C[0], `plus de commandes : ${C}`);
+});
+
 test('une absence rattrape les passages manqués, RATTRAPAGE au plus ; la nuit fait passer le bac du jour', () => {
   const { s, ou } = auPort('absence', 2, 10);
   s.progression.niveau = 40;
@@ -202,7 +212,7 @@ test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai 
   assertEqual(economie(s).bourse, 0, 'la bourse du village paie');
   assertEqual(niveauPort(s), 2);
   assert(contenuPort(2).quai > quai, 'le quai s\'allonge');
-  assert(plafondVillageois(s) > plafond, 'plus de villageois accueillis');
+  assertEqual(plafondVillageois(s), plafond, 'le port ne change pas le plafond (la place du village le fixe)');
   assertEqual(tirerCommandes({ ...s, campagne: { compteurs: { cultures: ['carotte', 'tomate', 'patate', 'oignon'] } } }, 99).length, DATA.PORT.NIVEAUX[1].commandes, 'plus de commandes par passage');
   assertEqual(prochainNiveau(s).niveau, 3);
   s.port.niveau = DATA.PORT.NIVEAUX.length;

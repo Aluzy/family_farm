@@ -11,16 +11,22 @@
     "close du genre maison, marquée par une boîte aux lettres posée dehors contre sa porte, avec un lit que la",
     "famille ne prend pas) ; à partir du deuxième, de quoi nourrir une bouche de plus (le rangement des repas, le",
     "réfrigérateur ou la boîte à nourriture, couvre RESERVE_JOURS jours du besoin de tous les villageois, lui",
-    "compris : FAMILLE.AJ.adulte chacun, en énergie des objets) et un port du niveau qu'il faut (PLAFOND[niveau du",
-    "port] : combien de villageois au plus ; un port sans niveau compte pour le niveau 1). Le premier vient dès la",
+    "compris : FAMILLE.AJ.adulte chacun, en énergie des objets) et de la place au village (un seul plafond : celui",
+    "de la place du village à son niveau, ILE.VILLAGE.NIVEAUX ; le port n'en fait plus venir). Le premier vient dès la",
     "première maison libre. Un seul par passage. BOURSE : ses pièces à l'arrivée. JOURNAL : les jours que garde son",
     "journal. TOC : sa bulle quand il frappe ; PHRASES : la ligne qu'il dit ensuite ({prenom} : son prénom), après",
     "le salut de l'heure (HABITANTS.PHRASES.salut)."
   ],
   "VILLAGE": {
+    "//CADENCE": [
+      "La cadence (docs/jeu.md § 16, F19 ; js/engine/villageois.js nuitDe, taches.js actionsDuJour) : ce qu'un villageois a",
+      "mangé la nuit règle ses actions du lendemain (un artisan : ses lots). FAIM : s'il n'a pas mangé à sa faim (même avec un",
+      "plat) ; PLAT : rassasié, s'il a eu un plat (un plat goûté à la table commune compte) ; RESTAURANT : de plus, le",
+      "restaurant communautaire bâti. Rassasié d'ingrédients de base : la cadence de sa tâche."
+    ],
+    "CADENCE": { "FAIM": -1, "PLAT": 1, "RESTAURANT": 1 },
     "ARRIVEE": {
       "RESERVE_JOURS": 2,
-      "PLAFOND": { "1": 2, "2": 5, "3": 10, "4": 12, "5": 14 },
       "BOURSE": 20,
       "JOURNAL": 7,
       "TOC": "Toc, toc !",
@@ -1640,8 +1646,8 @@
     "fanion, un quai plus long) ; fiche I1c : commandes (combien le bac en apporte à chaque passage) et prix (ce que",
     "coûte d'y passer : des pièces, payées au comptoir, et des matériaux apportés sur place, au chantier du port :",
     "on les y porte, en une ou plusieurs fois, puis on paie ; le niveau 1 est celui du départ, sans prix). Chaque",
-    "niveau ouvre aussi un rang du catalogue d'import (IMPORT.RANGS) et accueille plus de villageois",
-    "(VILLAGE.ARRIVEE.PLAFOND).",
+    "niveau ouvre aussi un rang du catalogue d'import (IMPORT.RANGS) ; le nombre de villageois suit la place du",
+    "village (ILE.VILLAGE.NIVEAUX).",
     "Le commerce (fiche I1b, js/engine/port.js ; la fenêtre : js/ui/port.js) : au comptoir de la halle, on vend",
     "tout ce qui se vendait à la calèche, au même prix, et on achète les semences débloquées, à leur cours",
     "(js/engine/market.js) ; la calèche ne commerce plus. PORTEE : à combien de cases au plus d'une case du comptoir",

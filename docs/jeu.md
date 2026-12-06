@@ -345,6 +345,16 @@ Le code : `js/engine/taches.js`, `js/engine/villageois-journee.js`, `js/engine/t
 les villageois y mangent, le travail y dépose ce qui se mange (jusqu'à une réserve réglée de 0 à 5 jours). Une
 cuisinière ou un four « du village », tenus par un villageois, y cuisinent les plats du menu (`CUISINE.RECETTES`).
 
+**Le repas règle la cadence du lendemain** (F19, `VILLAGE.CADENCE`, `cadenceDuRepas`) : chaque villageois mange une
+fois, la nuit ; ce qu'il a mangé change ses actions du jour suivant (un lot pour un artisan) :
+
+- **pas mangé à sa faim : −1** (la faim l'emporte, même s'il a eu un plat) ;
+- **à sa faim, d'ingrédients de base : rien ne change** ;
+- **un plat** (un objet `plat`, le pain compris, ou un plat à effet ; un repas mêlé compte) : **+1** ; **+2** une fois
+  le restaurant communautaire bâti.
+
+Il ne se repose plus faute de repas : seul un villageois sans lit se repose le lendemain. Sa fiche dit sa cadence.
+
 ### 8.4 L'amitié, les liens, les traits
 
 - **L'amitié avec le joueur** (`js/engine/amitie.js`, `js/engine/villageois-amitie.js`, `data/amitie.json`) : une jauge
@@ -426,7 +436,8 @@ Le code : `js/engine/ile/projets.js` ; les réglages : `ILE.PROJETS`.
 |---|---|---|---|
 | Mairie | place niveau 2 | 1 500 | le tableau en liège (le taux de la taxe), ouvre les autres projets |
 | Logement (répétable) | place | 400 | une maison de plus pour un arrivant |
-| Restaurant communautaire | mairie | 2 500 | les villageois y mangent : plus de repos faute de repas |
+| Logement en pierre (répétable) | mairie | 400 | le même, en murs de pierre |
+| Restaurant communautaire | mairie | 2 500 | les villageois y mangent : un plat donne +2 actions le lendemain au lieu de +1 |
 | École | mairie | 3 000 | l'envie d'artisan vient deux fois plus tôt |
 | Lieu de divertissement | mairie | 2 000 | l'amitié monte moitié plus vite |
 | Développer le port | port | selon son niveau | le port monte d'un niveau |
@@ -533,7 +544,7 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
 
 ## 13. Les règles qui ne changent pas
 
-- **Sans pénalité** : un villageois mal nourri se repose, il ne part pas ; une commande manquée ne coûte rien ; rien ne
+- **Sans pénalité** : un villageois mal nourri fait une action de moins le lendemain, il ne part pas ; une commande manquée ne coûte rien ; rien ne
   se perd par absence ; pas de dette. Les pénalités qui existent dans le code sont **toutes coupées**
   (`PENALITES`, `data/general.json` : péremption, usure, baisse du bonheur, nuit sans dormir, série remise, ration
   perdue). Les rallumer est une décision de conception, à écrire ici.
@@ -745,10 +756,9 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   la livre pas ; son étal en a toujours (sucre 2 pièces, épices 3). L'épicier prépare aussi l'huile, le bocal de
   légumes et la crème de marrons en achetant les matières au joueur. Le boulanger et les villageois y achètent, et la
   vente est taxée.
-- **F19 — Le garde-manger règle la cadence**, un seul plafond d'habitants, le port :
-  - le garde-manger commun donne la cadence du lendemain : disette (moins de 50 d'énergie : repos, pas de salaire,
-    pas d'arrivée ; sauf avec le restaurant), ordinaire, table garnie (2 jours de réserve et 2 plats : +2 actions,
-    +1 lot chez l'artisan), banquet (restaurant, 3 jours et 4 plats : +4 actions, +2 lots) ;
+- **F19 — Le repas règle la cadence**, un seul plafond d'habitants, le port (**fait**) :
+  - le repas de la nuit donne la cadence du lendemain (§ 8.3) : pas mangé à sa faim, −1 action ; à sa faim
+    d'ingrédients de base, rien ; un plat, +1 (+2 avec le restaurant) ; un lot de plus ou de moins chez l'artisan ;
   - un seul plafond d'habitants, celui des niveaux de la place (`ILE.VILLAGE.NIVEAUX` : 1, 3, 6, 10, 15) ;
     `VILLAGE.ARRIVEE.PLAFOND` disparaît ;
   - une maison du village en pierre, au même prix et au même effet que celle en bois, à partir de la mairie ;
@@ -756,5 +766,5 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F18, F19) ; puis l'arbre masqué (F2)
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; puis l'arbre masqué (F2)
 et les grottes (F17).

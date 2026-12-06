@@ -21,7 +21,7 @@ import { chroniqueArrivee } from './chronique.js';
 import { bonheurDeLaFete } from './fetes-village.js';
 import { lienArrivee } from './vocation-village.js';
 import { cuisineDuVillage, desservirLaTable, gardeMangerCommun, noterMange, servirLaTable } from './garde-manger.js';import { estPartieIle } from './ile/jeu.js';
-import { casePlace, heuresArrivee, refusArriveeIle } from './ile/village.js';
+import { capacitePlace, casePlace, heuresArrivee, refusArriveeIle } from './ile/village.js';
 import { payerLesSalaires, projetBati, salaireDe } from './ile/economie.js';
 
 
@@ -42,7 +42,8 @@ import { payerLesSalaires, projetBati, salaireDe } from './ile/economie.js';
      maison (la case de la boîte aux lettres de sa maison, ou null : il attend une maison et dort à l'abri),
      lit (son couchage : une case de sa maison, ou null), bourse (ses pièces), bonheur (0 à BONHEUR.MAX),
      faim (ce qui a manqué à son dernier repas, en énergie : 0, il a mangé à sa faim), arrive (le jour de son
-     arrivée), repos (true : mal nourri ou sans lit la nuit dernière, il se repose aujourd'hui ; il ne part pas),
+     arrivée), repos (true : sans lit la nuit dernière, il se repose aujourd'hui ; il ne part pas), cadence (F19 : les
+     actions de plus ou de moins aujourd'hui, d'après son repas de la nuit, cadenceDuRepas),
      accueil ('en_route' : il marche du port à sa maison, la scène le montre ; null : il est chez lui),
      sansMaison (le jour où il a perdu sa maison, ou null), avis ([« arrive », « sans_maison », « installe »] :
      ce que la page doit encore dire au joueur), journal ([{ jour, mange, energie, besoin, lit, bonheur, et (I3c) tache,
@@ -57,8 +58,8 @@ import { payerLesSalaires, projetBati, salaireDe } from './ile/economie.js';
    famille ne prend pas (la famille dort d'abord dans les autres lits : blocs.js, couchages). L'arrivée
    (VILLAGE.ARRIVEE) : un jour de bac, pendant que le bac est à quai (PORT.BAC.HEURES, js/engine/bac.js ; la page appelle arriveeDue puis arriverVillageois ; la nuit
    installe d'un coup celui qui n'est pas venu), voir arriveeRefus. La nuit (villageoisNuit, appelé par runNight) :
-   chacun mange à la boîte commune, dort dans son lit ; son bonheur suit la règle de la famille ; mal nourri ou
-   sans lit, il se repose le lendemain. Sa maison retirée (sa boîte, son lit ou sa pièce disparus), il dort à
+   chacun mange à la boîte commune, dort dans son lit ; son bonheur suit la règle de la famille ; sans lit, il se
+   repose le lendemain ; son repas règle sa cadence du lendemain (F19, cadenceDuRepas). Sa maison retirée (sa boîte, son lit ou sa pièce disparus), il dort à
    l'abri et attend une maison libre, qu'il prend dès qu'il y en a une (verifierMaisons). */
 
 export const ARRIVEE = (DATA.VILLAGE && DATA.VILLAGE.ARRIVEE) || {};
@@ -174,11 +175,10 @@ export function prendreAvis(state) {
 
 // Le niveau du port : niveauPort (js/engine/port.js, fiche I1a ; un port sans niveau compte pour PORT.NIVEAU_DEPART).
 
-// Combien de villageois au plus avec ce port (PLAFOND[niveau] ; au-delà du dernier niveau réglé : le dernier).
+// Combien de villageois (adultes) au plus : un seul plafond, celui de la place du village à son niveau
+// (ILE.VILLAGE.NIVEAUX ; docs/jeu.md F19). Le port n'en fait plus venir davantage.
 export function plafondVillageois(state) {
-  const P = ARRIVEE.PLAFOND || {}, n = niveauPort(state);
-  const niveaux = Object.keys(P).map(Number).filter((k) => k <= n).sort((a, b) => a - b);
-  return niveaux.length ? P[niveaux[niveaux.length - 1]] : 0;
+  return capacitePlace(state);
 }
 
 // Les jours du bac : ceux du bac de la fiche I1c (js/engine/bac.js : jourDeBac, prochainBac ; PORT.BAC.PERIODE),
@@ -211,7 +211,7 @@ export function arriveeRefus(state, o = {}) {
   if (n >= 1) {
     if (!reserveSuffit(state, n + 1)) return `Il faut de quoi nourrir une bouche de plus : la boîte à nourriture doit couvrir ${ARRIVEE.RESERVE_JOURS} jours de repas des villageois.`;
     // (fiche I6b : les enfants ne comptent pas)
-    if (V.filter((v) => !v.enfant).length >= plafondVillageois(state)) return `Le port ne fait débarquer que ${plafondVillageois(state)} villageois à son niveau.`;
+    if (V.filter((v) => !v.enfant).length >= plafondVillageois(state)) return `La place du village n'accueille que ${plafondVillageois(state)} villageois à son niveau.`;
   }
   return null;
 }
@@ -353,7 +353,16 @@ export function meublesMaison(state, v) {
 // La nuit d'un villageois (le jour `jour`) : il mange au rangement commun (le besoin d'un adulte), dort dans son
 // lit ; son bonheur fait CIBLE.VITESSE % du chemin vers sa cible (la base, ses plats, leur variété, les meubles
 // de sa maison ; CIBLE.FAIM de moins s'il a eu faim) ; sans pénalité (PENALITES.BONHEUR_BAISSE coupée), il ne
-// baisse pas. Mal nourri ou sans lit : il se repose demain. → son entrée du journal.
+// baisse pas. Sans lit : il se repose demain ; ce qu'il a mangé règle sa cadence (cadenceDuRepas). → son entrée du journal.
+// F19 : la cadence de demain d'après le repas de la nuit (`faim` : ce qui a manqué ; `mange` : { objet: n }).
+export function cadenceDuRepas(state, faim, mange) {
+  const C = DATA.VILLAGE.CADENCE || {};
+  if (faim > 0) return Number(C.FAIM) || 0;
+  const plat = Object.entries(mange || {}).some(([o, n]) => n > 0 && DATA.OBJETS[o] && (DATA.OBJETS[o].plat || DATA.OBJETS[o].effet));
+  if (!plat) return 0;
+  return (Number(C.PLAT) || 0) + (projetBati(state, 'restaurant') ? Number(C.RESTAURANT) || 0 : 0);
+}
+
 function nuitDe(state, v, jour, table = null) {
   const besoin = v.enfant ? DATA.FAMILLE.AJ.enfant : besoinAdulte();
   // (fiche I4, bourse.js : il mange d'abord ce qu'il s'est acheté, puis à la boîte commune pour le reste)
@@ -387,12 +396,15 @@ function nuitDe(state, v, jour, table = null) {
   v.bonheur = Math.max(0, Math.min(DATA.BONHEUR.MAX, Math.round(apres)));
   v.faim = faim;
   const reposDuJour = !!v.repos;   // (I3d : il s'est reposé aujourd'hui, la nuit d'avant l'avait dit)
-  // (l'île : le restaurant communautaire bâti, plus de repos faute de repas ; docs/jeu.md E15)
-  v.repos = (faim > 0 && !projetBati(state, 'restaurant')) || sansLit;
+  // (F19 : ce qu'il a mangé règle ses actions de demain, VILLAGE.CADENCE : la faim une de moins, un plat une de plus, au
+  // restaurant une encore ; il ne se repose plus que sans lit)
+  v.cadence = cadenceDuRepas(state, faim, tout);
+  v.repos = sansLit;
   const J = { jour, mange: r.mange, energie: r.energie, besoin, lit: v.lit ?? null, bonheur: v.bonheur - Math.round(avant) };
   // (I4 : ce qu'il a mangé de ses provisions, payé de sa bourse : pas un coût pour la ferme)
   if (Object.keys(siens.mange).length) J.siens = siens.mange;
-  if (reposDuJour) J.repos = true;   // (le tableau, tableau.js : un jour de repos compte son repas et aucun produit)
+  if (reposDuJour) J.repos = true;
+  if (v.cadence) J.cadence = v.cadence;   // (le tableau, tableau.js : un jour de repos compte son repas et aucun produit)
   // (I3c, taches.js : sa journée de travail, que tachesNuit vient de finir ; le tableau la lit : tableau.js)
   const T = v.travail;
   // (fiche I8a, projets-village.js : un jour au chantier du village, à la place de sa tâche : tache « chantier »)
@@ -526,7 +538,7 @@ const HUMEURS = { heureux: ['heureuse', 'heureux'], content: ['contente', 'conte
 
 // La fiche du villageois `id` (un appui sur lui, ou la liste des villageois) : { id, prenom, genre, perso,
 // apparence, maison (un texte : « sa maison », « à l'abri, il attend une maison »), chezLui (bool), humeur (la
-// clé), humeurTexte, bonheur, depuis (le jour de son arrivée), jours (depuis combien de jours il est là), repos,
+// clé), humeurTexte, bonheur, depuis (le jour de son arrivée), jours (depuis combien de jours il est là), repos, cadence (F19),
 // bourse, accueil }, ou null.
 export function ficheVillageois(state, id) {
   const v = trouverVillageois(state, id);
@@ -539,7 +551,7 @@ export function ficheVillageois(state, id) {
   return {
     id: v.id, prenom: v.prenom, genre: v.genre, perso: v.perso, apparence: validApparence(v.apparence, !!v.enfant),
     maison: ou, chezLui, humeur, humeurTexte: HUMEURS[humeur][v.genre === 'm' ? 1 : 0], bonheur: v.bonheur, depuis: v.arrive,
-    jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, bourse: v.bourse, accueil: v.accueil || null,
+    jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, cadence: v.repos ? 0 : Number(v.cadence) || 0, bourse: v.bourse, accueil: v.accueil || null,
     enfant: !!v.enfant, foyer: (foyerDe(state, v.id) || {}).id || null,
   };
 }

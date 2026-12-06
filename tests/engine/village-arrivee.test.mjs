@@ -5,8 +5,8 @@
    - l'arrivée : un jour de bac, une maison libre ; à partir du deuxième, de quoi manger et un port assez grand ;
      un seul par passage ; la nuit installe celui qui n'est pas venu ;
    - le tirage à graine : la même partie rejoue le même villageois, deux villageois ne sont jamais identiques ;
-   - la nuit : il mange à la boîte commune (une part de plus), dort dans son lit ; mal nourri ou sans lit, il se
-     repose le lendemain et ne part pas ; la famille et son bonheur ne changent pas ;
+   - la nuit : il mange à la boîte commune (une part de plus), dort dans son lit ; mal nourri, une action de moins le
+     lendemain (F19) ; sans lit, il se repose ; il ne part pas ; la famille et son bonheur ne changent pas ;
    - la maison retirée : il dort à l'abri, attend, et reprend une maison libre ;
    - la sauvegarde : v86 → v87, la liste réparée.
    Lancer seul : node tests/run-tests.mjs village-arrivee.
@@ -116,7 +116,7 @@ test('la nuit : il mange à la boîte commune (une part de plus) et dort dans so
   assertEqual(s.report.sansCouchage, sans.report.sansCouchage, 'les couchages de la famille aussi');
 });
 
-test('mal nourri ou sans lit : il se repose le lendemain, il ne part pas ; sans pénalité, son bonheur ne baisse pas', () => {
+test('mal nourri : une action de moins ; sans lit : il se repose ; il ne part pas ; sans pénalité, son bonheur ne baisse pas', () => {
   sansPenalite(() => {
     const { s, m } = ile(13, { pain: 0 });
     versLeBac(s);
@@ -124,12 +124,16 @@ test('mal nourri ou sans lit : il se repose le lendemain, il ne part pas ; sans 
     const v = villageoisDe(s)[0], b0 = v.bonheur;
     for (let k = 0; k < 5; k++) runNight(s);
     assertEqual(nombreVillageois(s), 1, 'il est toujours là');
-    assert(v.repos && v.faim === DATA.FAMILLE.AJ.adulte, 'il se repose, il a eu faim');
+    assert(!v.repos && v.faim === DATA.FAMILLE.AJ.adulte, 'il a eu faim, il ne se repose pas');
+    assertEqual(v.cadence, DATA.VILLAGE.CADENCE.FAIM, 'une action de moins demain');
     assert(v.bonheur >= b0, 'son bonheur ne baisse pas');
     assertEqual(ficheVillageois(s, v.id).humeur, 'faim');
+    boite(s, { patate: 40 });
+    runNight(s);
+    assertEqual([v.repos, v.faim, v.cadence], [false, 0, 0], 'nourri de patates : la cadence de sa tâche');
     boite(s, { pain: 10 });
     runNight(s);
-    assertEqual([v.repos, v.faim], [false, 0], 'nourri : il ne se repose plus');
+    assertEqual([v.repos, v.faim, v.cadence], [false, 0, DATA.VILLAGE.CADENCE.PLAT], 'nourri de pain (un plat) : une action de plus');
     // (son lit repris : il dort à l'abri, se repose, ne part pas)
     assert(reprendreBloc(s, m.lits[0]).ok, 'le lit repris');
     runNight(s);

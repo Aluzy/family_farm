@@ -120,7 +120,7 @@ export function bilanJour(J) {
 export function manqueCourt(state, v) {
   if (!v) return '';
   if (v.accueil) return 'en route vers sa maison';
-  if (v.repos) return v.faim > 0 ? 'en repos : pas assez à manger' : 'en repos : pas de lit';
+  if (v.repos) return 'en repos : pas de lit';
   // (I8a : envoyé au chantier du village, mais le chantier attend : des matériaux, d'être posé)
   if (v.chantier && !auChantier(state, v)) return 'au chantier : il attend les matériaux ou le chantier posé';
   if (auChantier(state, v)) return '';

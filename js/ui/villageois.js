@@ -462,7 +462,12 @@ function traitsHtml(id) {
 export function ouvrirFicheVillageois(id) {
   const f = ficheVillageois(state, id);
   if (!f) return;
-  const repos = f.repos ? `<p class="muted">😴 Aujourd'hui, ${f.genre === 'm' ? 'il' : 'elle'} se repose (mal nourri${f.genre === 'm' ? '' : 'e'} ou sans lit la nuit dernière).</p>` : '';
+  const il = f.genre === 'm' ? 'il' : 'elle', pl = (n) => `${n} action${n > 1 ? 's' : ''}`;
+  // (F19 : la cadence du jour, d'après son repas de la nuit)
+  const repos = f.repos
+    ? `<p class="muted">😴 Aujourd'hui, ${il} se repose (sans lit la nuit dernière).</p>`
+    : f.cadence < 0 ? `<p class="muted">🍽️ ${il === 'il' ? 'Il' : 'Elle'} n'a pas mangé à sa faim : ${pl(-f.cadence)} de moins aujourd'hui.</p>`
+    : f.cadence > 0 ? `<p class="muted">🍲 ${il === 'il' ? 'Il' : 'Elle'} a mangé un plat : ${pl(f.cadence)} de plus aujourd'hui.</p>` : '';
   openModal(`
     <h2 id="villageois-title"><span class="villageois-portrait">${portrait(f)}</span> ${escapeHtml(f.prenom)}</h2>
     <p class="muted">${f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.</p>

@@ -37,8 +37,8 @@
 
    Les niveaux (PORT.NIVEAUX[k].prix : des pièces et des matériaux) : on apporte les matériaux au chantier du
    port (apporterAuChantier : depuis ce qu'on a porté, en une ou plusieurs fois), puis on paie (agrandirPort) :
-   le quai s'allonge, un rang du catalogue s'ouvre, plus de commandes par passage, plus de villageois
-   (VILLAGE.ARRIVEE.PLAFOND). Le monde de la partie est celui de son niveau (terrain.js, monde.js : cadre.PORT) :
+   le quai s'allonge, un rang du catalogue s'ouvre, plus de commandes par passage (le nombre
+   de villageois, lui, suit la place du village : ILE.VILLAGE.NIVEAUX). Le monde de la partie est celui de son niveau (terrain.js, monde.js : cadre.PORT) :
    la page recharge la scène.
 
    `o.sansPresence` : le joueur automatique (bot.js), qui n'a pas de carte, commerce sans case (port.js).
@@ -556,10 +556,9 @@ export function prochainNiveau(state) {
   // (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/jeu.md)
   if (!estPartieIle(state)) for (const [k, v] of Object.entries(prix)) if (k !== 'pieces' && v > 0) materiaux[k] = v;
   for (const [k, v] of Object.entries(materiaux)) { const r = v - (p.chantier[k] || 0); if (r > 0) manque[k] = r; }
-  const plafond = (DATA.VILLAGE.ARRIVEE.PLAFOND || {})[n + 1];
   return {
     niveau: n + 1, pieces: prix.pieces || 0, materiaux, apporte: { ...p.chantier }, manque, pret: !Object.keys(manque).length,
-    commandes: commandesParPassage(n + 1), quai: def.quai, rang: (DATA.PORT.IMPORT.RANGS[n] || []).length, plafond: plafond ?? null,
+    commandes: commandesParPassage(n + 1), quai: def.quai, rang: (DATA.PORT.IMPORT.RANGS[n] || []).length,
   };
 }
 
