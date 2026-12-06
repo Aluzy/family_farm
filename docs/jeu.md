@@ -10,7 +10,7 @@ Il remplace les documents d'avant (`conception.md`, `conception-v2.md`, `ile.md`
 les notes des lots du crafting), supprimés : ils restent dans l'historique git (`git log --all -- docs/ile.md`, puis
 `git show <commit>^:docs/ile.md`), et le jeu d'avant l'île sur la branche `archive/jeu-avant-ile`. Les identifiants de
 décision que citent les commentaires du code (C1 à C19, D1 à D18, E1 à E17) sont repris au § 14 ; les évolutions
-décidées à faire (F1 à F19) sont au § 16.
+décidées à faire (F1 à F20) sont au § 16.
 
 Restent à part, parce qu'ils ne sont pas de la conception : `architecture-phaser.md` (la scène), `perf.md` (les
 budgets), `son.md`, `icones.md`, `personnage.md`, `personnage-couches.md`, `studio-personnages.md`, `vie-ambiance.md`,
@@ -639,7 +639,7 @@ village ; E15 et E17 les projets ; E16 les dons.
 
 Décidées en décembre 2026 à partir d'une note de réflexion (« cahier d'évolution, de simplification et
 d'équilibrage ») ; elles se font **par lots**, et chaque lot réécrit les paragraphes concernés plus haut. Tant qu'un
-lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Identifiants : F1 à F19.
+lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Identifiants : F1 à F20.
 
 **Les principes**
 
@@ -765,6 +765,50 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   - **le port ne vend rien et achète au prix actuel** (E4 confirmée) : pas de prix majoré par niveau, pas de
     colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
 
+**Les actions et les compétences**
+
+- **F20 — Des actions par outil, des compétences, des repas qui relancent la journée.** Elle remplace la jauge
+  d'énergie du joueur (`PERSONNAGE.MAX`, `COUTS`, l'endurance par niveau, la baisse du coût par le bonheur) et le
+  nombre d'actions propre à chaque métier des villageois (`TACHES.LISTE.<tâche>.ACTIONS` et leurs `PALIERS`). Elle
+  vaut pareil pour le joueur et pour les villageois. Il n'y a pas de jauge de faim.
+  1. **Les actions** : chacun a **8 actions par jour et par outil** : la houe, la hache, la pioche, la faux, la canne,
+     l'arrosoir ; la cueillette et la cuisine ont aussi les leurs (8). Un compteur par outil, remis à 0 au lever.
+     - **Coûtent une action** : un geste d'outil (labourer, couper, piocher, faucher, lancer la canne, arroser),
+       cueillir (une baie, un fruit sauvage, un champignon), cuisiner (une préparation).
+     - **Ne coûtent rien** : ramasser au sol le bois et les pierres (pour ne pas freiner le début de la partie),
+       semer, récolter (ils comptent pour le niveau d'agriculture), parler, offrir, vendre, bâtir.
+  2. **Le niveau du joueur** : chaque niveau (`NIVEAUX`, 1 à 10) ajoute **1 action par outil** (8 au niveau 1, 17 au
+     niveau 10).
+  3. **La qualité de l'outil élargit le geste** (F8, F12) : un outil d'un niveau de plus fait plus en une action (une
+     houe de niveau 2 laboure 2 tuiles, un arrosoir de niveau 2 arrose plus de cases) ; il ne donne pas d'action de
+     plus.
+  4. **Les compétences** : huit, pour le joueur et pour chaque villageois : **agriculture** (labourer, semer,
+     arroser, récolter, faucher), **cueillette**, **minage**, **bûcheronnage**, **pêche**, **élevage**,
+     **manufacture** (la chaîne, l'artisan), **cuisine**. Chacune a ses niveaux (1 à 10) et monte avec ses gestes,
+     semis et récoltes compris ; celle d'un villageois monte en faisant son métier. Ses niveaux donnent des bonus
+     entiers (F1), réglés dans les données : une action de plus pour ses gestes (agriculture 3 : une culture mûre de
+     plus ramassée), plus par geste (agriculture 5 : +1 par récolte, 12 carottes au lieu de 10 sur une journée),
+     un gros bonus au niveau 10 (minage 10 : +5 minerai). Les nombres sont à fixer au lot.
+  5. **Le repas relance la journée**, quand il est mangé, à n'importe quelle heure : il **remet les compteurs à 0**
+     (l'agriculteur qui a épuisé ses gestes à midi mange, et repart avec ses 8 actions par outil).
+     - **des ingrédients de base** : les compteurs repartent à 0, autant d'actions qu'au lever ;
+     - **un plat** : **+1 action par outil** sur ce qui repart (+2 une fois le restaurant bâti, F19) ; ses effets
+       restent (F14 : vitesse, récoltes, amitié) ; celui des plats du four et des fromages riches (« de l'énergie
+       maximale ») devient des actions de plus ;
+     - **pas mangé de la journée** : **−1 action par outil** le lendemain ;
+     - un artisan garde ses lots (`ARTISANS.LOTS`, 3 à 5) : le plat lui en donne un de plus, la faim un de moins.
+  6. **Les villageois** mangent quand leurs actions sont épuisées (au restaurant s'il est bâti, sinon au frigo ou à
+     la boîte du village), en prenant d'abord le plat qui les rend le plus productifs. Le repas de la nuit de F19
+     devient celui-là.
+  7. **Manger se voit** (le joueur et les villageois) : les bras en l'air, l'icône du plat au-dessus de la tête ;
+     quand il baisse les bras, une légère surbrillance verte et les étincelles du semis (`js/carte/ferme/eclats.js`).
+     La pose « bras en l'air » est à dessiner dans les planches des personnages.
+  8. **Ce qui disparaît** : la réserve de nourriture exigée avant l'arrivée d'un villageois
+     (`VILLAGE.ARRIVEE.RESERVE_JOURS`) ; le coût en énergie de chaque geste et la jauge d'énergie en points ; le
+     bonheur ne joue plus que sur l'amitié.
+  9. **Les lots** : a. les actions par outil du joueur, la jauge remplacée dans l'interface ; b. les villageois à
+     8 actions et leurs repas du jour ; c. les huit compétences et leurs bonus ; d. le geste du repas et ses dessins.
+
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; puis l'arbre masqué (F2)
-et les grottes (F17).
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20) ; puis l'arbre
+masqué (F2) et les grottes (F17).
