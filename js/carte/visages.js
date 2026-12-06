@@ -10,7 +10,7 @@
  *   - la case montre déjà la sienne (le sommeil : les yeux fermés) : rien n'est posé ;
  *   - une réaction (amis.js : joie, colère, peur, tristesse, dégoût) : son expression, le temps de la
  *     réaction (REACTIONS ; une joie forte, un cadeau, fait rire) ;
- *   - sinon, l'expression de fond : concentré pendant les gestes de travail (TRAVAIL), fatigué le soir et
+ *   - sinon, l'expression de fond : joyeux quand il mange (REPAS), concentré pendant les gestes de travail (TRAVAIL), fatigué le soir et
  *     la nuit (de SOIR à MATIN, l'heure du modèle de la carte), neutre le reste du temps ;
  *   - et il cligne des yeux de temps en temps (pas avec « réduire les animations »).
  * Neutre : rien n'est posé (l'image du personnage est déjà son visage neutre).
@@ -33,6 +33,7 @@
 
   const K = global.CarteKit;
   const TRAVAIL = /^(houe|hache|pioche|peche|plante|arrose|jette|faux)_/;
+  const REPAS = /^mange_/;                    // (F20 : il mange, les bras en l'air : la joie)
   const SOIR = 19, MATIN = 6;                 // h : fatigué de SOIR à MATIN
   const CLIGNE_MS = 130;                      // un clignement
   const CLIGNE_ENTRE = [2200, 6500];          // ms entre deux clignements (au hasard)
@@ -61,7 +62,7 @@
   function expression(cas, natif, heure, o, etat, now) {
     if (natif !== 'neutre') return natif;
     if (o && o.reaction && REACTIONS[o.reaction]) return o.reaction === 'joie' && o.fort ? 'rire' : REACTIONS[o.reaction];
-    let e = TRAVAIL.test(cas) ? 'concentre' : heure != null && (heure >= SOIR || heure < MATIN) ? 'fatigue' : 'neutre';
+    let e = REPAS.test(cas) ? 'joie' : TRAVAIL.test(cas) ? 'concentre' : heure != null && (heure >= SOIR || heure < MATIN) ? 'fatigue' : 'neutre';
     if (etat && !reduit()) {
       if (!etat.prochain) etat.prochain = now + hasard(...CLIGNE_ENTRE);
       if (now >= etat.prochain) { etat.jusqua = now + CLIGNE_MS; etat.prochain = now + CLIGNE_MS + hasard(...CLIGNE_ENTRE); }

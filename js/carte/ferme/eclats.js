@@ -8,6 +8,10 @@
  *     instant (une copie d'elle, teinte, qui s'efface), rebondit (POUSSE.REBOND, puis sa taille) et quatre
  *     étincelles vertes montent d'elle. Seulement sur l'écran, POUSSE.MAX à la fois ; quand beaucoup poussent
  *     d'un coup (le réveil), leurs éclats s'étalent sur POUSSE.ETALE s.
+ *   - Un repas (docs/jeu.md § 16, F20 point 7 : le joueur, fermier.js manger ; un villageois, villageois.js) : pendant
+ *     qu'il a les bras en l'air, l'icône du plat au-dessus de sa tête (un élément de la page, comme la bulle « +x » :
+ *     l'emoji y prend son dessin) ; quand il les baisse, il s'éclaire de vert clair un instant (une copie de son image,
+ *     teinte, qui s'efface) et des étincelles vertes montent de lui (eclatRepas).
  * Rien avec « animations réduites ».
  *
  * Méthodes de la scène de la ferme (js/farm-stage.js), posées sur son prototype.
@@ -31,7 +35,67 @@
     ETINCELLES: [[-4, 0], [3, 0.1], [-1, 0.2], [5, 0.3]], MONTE: 12, VIE: 0.6, DUREE: 1,
   };
 
+  const REPAS = {
+    BRAS: 1.32, DUREE: 2.4, DESSUS: 29, SAUTE: 2, ECLAIRE: 0.45, ECLAIRE_MS: 650,
+    // les étincelles : leur place autour de lui (px) et leur départ (s, après les bras baissés) ; leur hauteur, leur vie
+    ETINCELLES: [[-6, 0], [5, 0.08], [-2, 0.16], [7, 0.24], [-7, 0.32]], MONTE: 14, VIE: 0.7,
+  };
+
   F.partie({
+
+    // F20 : `cible` mange ({ pos() : ses pieds ou null, image() : son image ou null }) : l'icône `icone` au-dessus de
+    // sa tête le temps des bras en l'air (REPAS.BRAS), puis la surbrillance et les étincelles.
+    eclatRepas(cible, icone) {
+      if (reducedMotion() || !cible) return;
+      const L = this.eclats || (this.eclats = []);
+      let el = null;
+      if (icone && this.ctx.labelLayer) {
+        el = document.createElement('div');
+        el.className = 'stage-repas';
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = icone;
+        this.ctx.labelLayer.appendChild(el);
+      }
+      L.push({ repas: true, cible, t: 0, el, baisse: false, haut: null, x: 0, y: 0 });
+    },
+
+    // Un repas, à chaque image : l'icône qui suit sa tête, puis (les bras baissés) la surbrillance et les étincelles.
+    pasRepas(e, dt) {
+      e.t += dt;
+      const at = e.cible.pos();
+      if (at) { e.x = Math.round(at.x); e.y = Math.round(at.y); }
+      if (e.el) {
+        if (!at || e.t >= REPAS.BRAS) { e.el.remove(); e.el = null; }
+        else {
+          const f = this.screenFrame(), saute = Math.round(Math.abs(Math.sin((e.t / 0.44) * Math.PI)) * REPAS.SAUTE);
+          e.el.style.transform = `translate(${Math.round((e.x - f.left) * f.k)}px, ${Math.round((e.y - REPAS.DESSUS - saute - f.top) * f.k)}px) translate(-50%, -100%)`;
+        }
+      }
+      if (e.t < REPAS.BRAS) return true;
+      if (!e.baisse) {
+        e.baisse = true;
+        const img = e.cible.image();
+        if (img && img.active && img.visible) {
+          const c = this.add.image(img.x, img.y, img.texture.key, img.frame.name).setOrigin(img.originX, img.originY)
+            .setFlipX(img.flipX).setScale(img.scaleX, img.scaleY).setDepth(img.depth + 0.01).setAlpha(REPAS.ECLAIRE);
+          if (c.setTintMode && global.Phaser && global.Phaser.TintModes) c.setTintMode(global.Phaser.TintModes.FILL);
+          c.setTint(ECLAT.VERT_CLAIR);
+          this.tweens.add({ targets: c, alpha: 0, duration: REPAS.ECLAIRE_MS, onComplete: () => c.destroy() });
+        }
+        e.haut = this.add.graphics().setDepth(e.y + 1);
+      }
+      if (e.t >= REPAS.DUREE) { if (e.haut) e.haut.destroy(); return false; }
+      const h = e.haut.clear().setDepth(e.y + 1), E = ECLAT;
+      for (const [x0, t0] of REPAS.ETINCELLES) {
+        const w = (e.t - REPAS.BRAS - t0) / REPAS.VIE;
+        if (w < 0 || w > 1) continue;
+        const x = Math.round(e.x + x0 + Math.sin(w * 5 + x0) * 1.2), y = Math.round(e.y - 8 - REPAS.MONTE * w), a = 1 - w;
+        h.fillStyle(E.VERT, a);
+        h.fillRect(x, y - 1, 1, 1).fillRect(x - 1, y, 1, 1).fillRect(x + 1, y, 1, 1).fillRect(x, y + 1, 1, 1);
+        h.fillStyle(E.VERT_CLAIR, a).fillRect(x, y, 1, 1);
+      }
+      return true;
+    },
 
     // La plante `img` (une image de la planche des cultures, son pied en (x, y)) vient de passer au stade
     // suivant : son éclat, s'il est sur l'écran (étalé quand beaucoup poussent d'un coup).
@@ -82,6 +146,10 @@
       const E = ECLAT;
       for (let i = L.length - 1; i >= 0; i--) {
         const e = L[i];
+        if (e.repas) {
+          if (!this.pasRepas(e, dt)) L.splice(i, 1);
+          continue;
+        }
         e.t += dt;
         if (e.pousse) {
           // une pousse : son retard, puis ses étincelles qui montent de la plante

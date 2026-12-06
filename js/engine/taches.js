@@ -1168,13 +1168,23 @@ export function cuisineVillageAllumee(state) {
 
 // Pour la scène : { [id]: { tache, actions, emoji, geste } } (ce qu'il a fait aujourd'hui : la bulle à chaque action
 // vue) ; null sans tâche.
+// F20 : son repas de midi d'aujourd'hui, pour la carte (il mange, les bras en l'air) : { jour, icone } (l'icône du plat
+// mangé, sinon de ce qu'il a mangé), ou null (pas encore mangé, ou rien trouvé à manger).
+function repasPourLaCarte(T) {
+  const r = T && objet(T.repas) ? T.repas : null;
+  if (!r) return null;
+  const pris = Object.entries({ ...(r.mange || {}), ...(r.siens || {}) }).filter(([o, n]) => n > 0 && DATA.OBJETS[o]).map(([o]) => o);
+  const o = pris.find((x) => DATA.OBJETS[x].plat) || pris[0];
+  return o ? { jour: T.jour, icone: DATA.OBJETS[o].icone || '🍴' } : null;
+}
+
 export function travailPourLaCarte(state) {
   const out = {};
   for (const v of villageoisDe(state)) {
     const def = tacheDef(v.tache);
     if (!def) continue;
     const T = objet(v.travail) && v.travail.jour === jourDe(state) ? v.travail : null;
-    out[v.id] = { tache: v.tache, actions: T ? T.actions : 0, emoji: def.emoji || '', geste: def.geste || 'ramasse', outil: v.outil || null, champs: T && Array.isArray(T.champs) ? T.champs.slice() : [], champsN: T ? Number(T.champsN) || 0 : 0 };
+    out[v.id] = { tache: v.tache, actions: T ? T.actions : 0, emoji: def.emoji || '', geste: def.geste || 'ramasse', outil: v.outil || null, champs: T && Array.isArray(T.champs) ? T.champs.slice() : [], champsN: T ? Number(T.champsN) || 0 : 0, repas: repasPourLaCarte(T) };
   }
   return Object.keys(out).length ? out : null;
 }

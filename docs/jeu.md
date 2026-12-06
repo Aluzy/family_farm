@@ -825,9 +825,12 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   6. **Les villageois** mangent quand leurs actions sont épuisées (au restaurant s'il est bâti, sinon au frigo ou à
      la boîte du village), en prenant d'abord le plat qui les rend le plus productifs. Le repas de la nuit de F19
      devient celui-là.
-  7. **Manger se voit** (le joueur et les villageois) : les bras en l'air, l'icône du plat au-dessus de la tête ;
-     quand il baisse les bras, une légère surbrillance verte et les étincelles du semis (`js/carte/ferme/eclats.js`).
-     La pose « bras en l'air » est à dessiner dans les planches des personnages.
+  7. **Manger se voit** (le joueur et les villageois ; lot d : **fait**) : les bras en l'air, en V, deux sursauts de
+     joie (les cases `mange_<vue>_0..1` des planches, `scripts/personnage/fermier.py` ; le visage joyeux), l'icône du
+     plat au-dessus de la tête ; quand il baisse les bras, une légère surbrillance verte et les étincelles du semis
+     (`js/carte/ferme/eclats.js eclatRepas`). Le joueur : au bouton « Manger » (`FarmStage.repas`, `js/fermier.js
+     manger`) ; un villageois : à son repas de midi, s'il est dans la vue (`travailPourLaCarte` : `repas`,
+     `js/carte/ferme/villageois.js villageoisRepasPas`). Rien avec « animations réduites ».
   8. **Ce qui disparaît** : la réserve de nourriture exigée avant l'arrivée d'un villageois
      (`VILLAGE.ARRIVEE.RESERVE_JOURS`) ; le coût en énergie de chaque geste et la jauge d'énergie en points ; le
      bonheur ne joue plus que sur l'amitié.
@@ -840,8 +843,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      chaque outil. Le coup fort ne prend qu'un geste) ; b. les villageois à
      8 actions et leurs repas du jour (**fait** : § 8.2, § 8.3 ; deux services de `TACHES.ACTIONS`, le repas de midi,
      +1 par palier d'outil et par service, seuls labourer et arroser comptent aux champs ; le +2 du restaurant pour le
-     joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins.
+     joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins (**fait** : le point 7).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : a, b, c **faits** ; d) ; puis l'arbre
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
 masqué (F2) et les grottes (F17).

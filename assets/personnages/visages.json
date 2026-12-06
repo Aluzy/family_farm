@@ -116,7 +116,13 @@
     "jette_bas_2": {"vue": "bas", "x": 4, "y": 12, "expr": "neutre"},
     "jette_haut_0": null,
     "jette_haut_1": null,
-    "jette_haut_2": null
+    "jette_haut_2": null,
+    "mange_bas_0": null,
+    "mange_bas_1": null,
+    "mange_haut_0": null,
+    "mange_haut_1": null,
+    "mange_cote_0": null,
+    "mange_cote_1": null
   },
   "enfant": {
     "idle_bas_0": {"vue": "bas", "x": 4, "y": 16, "expr": "neutre"},
@@ -229,7 +235,13 @@
     "jette_bas_2": {"vue": "bas", "x": 4, "y": 16, "expr": "neutre"},
     "jette_haut_0": null,
     "jette_haut_1": null,
-    "jette_haut_2": null
+    "jette_haut_2": null,
+    "mange_bas_0": null,
+    "mange_bas_1": null,
+    "mange_haut_0": null,
+    "mange_haut_1": null,
+    "mange_cote_0": null,
+    "mange_cote_1": null
   }
 }
 }

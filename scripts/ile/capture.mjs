@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]] [--competences]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -560,6 +560,26 @@ if (opt('action', null)) {
     if (!/\(root\)|\(program\)|\(idle\)/.test(k)) console.log('  ' + v.toFixed(0).padStart(6) + ' ms  ' + k);
 }
 mkdirSync(dirname(SORTIE), { recursive: true });
+// (--repas : le personnage mange un plat, F20 : une image les bras en l'air (-bras), puis la surbrillance (la sortie))
+if (args.includes('--repas')) {
+  const ok = await page.evaluate(() => {
+    // (et les villageois dans la vue : leur repas de midi, comme s'ils venaient de manger : js/carte/ferme/villageois.js)
+    const sc = window.FarmStage.scene(),
+      md = sc && sc.ctx.lastModel;
+    for (const v of (md && md.villageois) || []) {
+      const m = sc.villageoisVus && sc.villageoisVus.get(v.id);
+      if (m && v.travail) {
+        m.vuRepas = -1;
+        v.travail.repas = { jour: 0, icone: '🥧' };
+      }
+    }
+    return window.FarmStage.repas('🍲');
+  });
+  if (!ok) erreurs.push("repas : le personnage n'est pas sur la carte");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: SORTIE.replace(/\.png$/, '-bras.png') });
+  await page.waitForTimeout(850);
+}
 await page.screenshot({ path: SORTIE });
 console.log(
   JSON.stringify(

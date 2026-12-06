@@ -1,6 +1,6 @@
 # Les personnages en couches (chantier « couches », étape E4 : docs/personnage-couches.md).
 #
-# Une planche (112 cases de 16 × 32) s'assemble à partir de ses éléments et de couches communes :
+# Une planche (117 cases de 16 × 32) s'assemble à partir de ses éléments et de couches communes :
 #   - les éléments du haut du corps (le corps, le haut, le bas, la coupe, le couvre-chef, la barbe, les lunettes…) :
 #     chacun sa grille de 12 × 25 par vue, sans ce qui le recouvre (modeles.elements) ; dans une case, la grille
 #     est seulement posée plus ou moins haut (son décalage, dy) ; quand les bras sont redessinés, le corps et le
@@ -75,7 +75,7 @@ def communes(age, references):
 
 
 def assembler(elts, chapeau, age, communs, jambes, zones):
-    """Les 112 cases d'un personnage, en lettres : {case: [[lettre ou None] * 16] * 32}, après le raccourci d'un
+    """Les 117 cases d'un personnage, en lettres : {case: [[lettre ou None] * 16] * 32}, après le raccourci d'un
     enfant. elts : ses éléments (modeles.elements) ; chapeau : son couvre-chef ; communs : communes(age) ;
     jambes : son jeu de jambes ; zones : {vue: (cases des bras, cases des mains)} (chibi.ZONES, les mêmes pour tous)."""
     out = {}
@@ -427,7 +427,8 @@ def coiffes(cas=(('perso_07', 'casque'), ('enfant_05', 'paille'), ('perso_01', '
     from PIL import Image
     communs = {age: communes(age, REFERENCES) for age in REFERENCES}
     tous = dict(modeles.tous())
-    sortie = Image.new('RGBA', (F.COLS * F.W, 14 * F.H * len(cas)), (0, 0, 0, 0))
+    R = -(-len(F.frames()) // F.COLS)   # (les rangées de cases d'une planche)
+    sortie = Image.new('RGBA', (F.COLS * F.W, R * F.H * len(cas)), (0, 0, 0, 0))
     for r, (nom, coiffe) in enumerate(cas):
         d, age = tous[nom], 'enfant' if nom.startswith('enfant_') else 'adulte'
         elts = [(c, k, g) for c, k, g in modeles.elements(nom, d) if c != 'couvre_chef']
@@ -443,7 +444,7 @@ def coiffes(cas=(('perso_07', 'casque'), ('enfant_05', 'paille'), ('perso_01', '
                     L = grille[y][x]
                     if L is not None:
                         c = chibi.couleur(chibi.ROLES.get(L, L))
-                        sortie.putpixel(((k % F.COLS) * F.W + x, r * 14 * F.H + (k // F.COLS) * F.H + y), c + (255,))
+                        sortie.putpixel(((k % F.COLS) * F.W + x, r * R * F.H + (k // F.COLS) * F.H + y), c + (255,))
     dossier = os.path.join(RACINE, 'tests', 'engine')
     sortie.save(os.path.join(dossier, 'coiffes.png'))
     with open(os.path.join(dossier, 'coiffes.json'), 'w', encoding='utf-8') as f:
