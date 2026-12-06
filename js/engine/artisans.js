@@ -1,4 +1,5 @@
 import { DATA, prixIle } from './catalog.js';
+import { preparationEnDouble, produitDeCompetence } from './competences.js';
 import { fail, canPay, NO_COINS, pay } from './devices.js';
 import { earn } from './compta.js';
 import { mulberry32 } from './base.js';
@@ -759,11 +760,13 @@ export function lotCommerce(state, v) {
   const jour = jourDe(state), J = journalDuJour(c, jour);
   // (ce que son lot rapporte à la ferme : les matières qu'il y a achetées ; le tableau le compte comme les pièces de la
   // tournée du port, J.produit.pieces ; la pièce faite va à son comptoir ou au joueur, pas au coffre)
-  const fini = (r, commande, cout = 0) => {
+  const fini = (r, n, commande, cout = 0) => {
     J.lots += 1;
-    J.fait[r.sortie] = (J.fait[r.sortie] || 0) + r.qte;
-    return { ok: true, produit: cout > 0 ? { pieces: cout } : {}, lot: { recette: r.id, sortie: r.sortie, n: r.qte, commande: commande || null } };
+    J.fait[r.sortie] = (J.fait[r.sortie] || 0) + n;
+    return { ok: true, produit: cout > 0 ? { pieces: cout } : {}, lot: { recette: r.id, sortie: r.sortie, n, commande: commande || null } };
   };
+  // (F20 lot c : sa manufacture, une pièce de plus par niveau de PRODUIT atteint ; le maître, un lot sur cinq en double)
+  const qteDuLot = (r) => r.qte + produitDeCompetence(v, 'manufacture') + (preparationEnDouble(v, 'manufacture') ? r.qte : 0);
   // (1. une commande du joueur : à façon, la matière est là ; payée, il achète la matière comme pour lui ; I5c : ce qui
   // s'affine va d'abord en cave, il le reçoit à sa sortie)
   for (let i = 0; i < c.commandes.length; i++) {
@@ -779,12 +782,13 @@ export function lotCommerce(state, v) {
       cout = D.cout;
     }
     c.commandes.splice(i, 1);
-    if (r.cave) caveDe(c).push({ objet: r.sortie, n: r.qte, nuits: 0, recette: r.id, pour: 'joueur', ...(k.facon ? { facon: true } : {}) });
+    const n = qteDuLot(r);
+    if (r.cave) caveDe(c).push({ objet: r.sortie, n, nuits: 0, recette: r.id, pour: 'joueur', ...(k.facon ? { facon: true } : {}) });
     else {
-      donnerAuJoueur(state, r.sortie, r.qte);
-      avis(c, { sorte: 'commande', objet: r.sortie, n: r.qte, facon: !!k.facon }, state);
+      donnerAuJoueur(state, r.sortie, n);
+      avis(c, { sorte: 'commande', objet: r.sortie, n, facon: !!k.facon }, state);
     }
-    return fini(r, k, cout);
+    return fini(r, n, k, cout);
   }
   // (2. garnir son comptoir : la première recette connue (dans l'ordre des données : il fond d'abord) dont il a moins de
   // STOCK (I5c : ou le stock de la recette ; ce qui est en cave compte), dont il a la matière et de quoi la payer ; pas
@@ -801,10 +805,11 @@ export function lotCommerce(state, v) {
     if (!teint) D = devisMatieres(state, c, r.entrees);
     if (!D.ok || D.cout > entier(caisse.bourse)) continue;
     prendreMatieres(state, c, caisse, D, J);
-    if (r.cave) caveDe(c).push({ objet: r.sortie, n: r.qte, nuits: 0, recette: r.id, pour: null });
-    else c.stock[r.sortie] = Math.max(0, entier(c.stock[r.sortie])) + r.qte;
-    if (teint) ajouterTeinte(c, r.sortie, couleur, r.qte);
-    const res = fini(r, null, D.cout);
+    const n = qteDuLot(r);
+    if (r.cave) caveDe(c).push({ objet: r.sortie, n, nuits: 0, recette: r.id, pour: null });
+    else c.stock[r.sortie] = Math.max(0, entier(c.stock[r.sortie])) + n;
+    if (teint) ajouterTeinte(c, r.sortie, couleur, n);
+    const res = fini(r, n, null, D.cout);
     if (teint) res.lot.teinte = couleur;
     return res;
   }

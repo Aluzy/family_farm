@@ -174,6 +174,7 @@ export function avecActeur(state, compte, fn) {
   const rendreSac = poserSacDe(state, compte);
   const rendreCharge = poserChargeDe(state, compte);
   const rendreAmitie = poserAmitieDe(state, compte);
+  const rendreCompetences = poserCompetencesDe(state, compte);
   const acteurAvant = acteurCourant;
   acteurCourant = String(compte);
   try {
@@ -188,7 +189,32 @@ export function avecActeur(state, compte, fn) {
     rendreSac();
     rendreCharge();
     rendreAmitie();
+    rendreCompetences();
   }
+}
+
+/* -- F20 lot c : les compétences de chacun (state.competencesDes = { <compte>: ses compétences } ; competences.js) --
+   Une commande pose celles de son acteur dans state.competences le temps de se jouer (avecActeur) ; un compte n'y
+   entre qu'une fois qu'il a des points. Les villageois ont les leurs (v.competences). */
+function competencesDesComptes(state) {
+  if (!objetSimple(state.competencesDes)) state.competencesDes = {};
+  return state.competencesDes;
+}
+// Les compétences du joueur `compte` : une copie des siennes, ou undefined (aucun point encore).
+export function competencesDuCompte(state, compte) {
+  const c = state && objetSimple(state.competencesDes) ? state.competencesDes[compte] : undefined;
+  return objetSimple(c) ? JSON.parse(JSON.stringify(c)) : undefined;
+}
+function poserCompetencesDe(state, compte) {
+  const avant = state.competences, c = competencesDuCompte(state, compte), texte = JSON.stringify(c);
+  if (c === undefined) delete state.competences;
+  else state.competences = c;
+  return () => {
+    const apres = state.competences;
+    if (objetSimple(apres) && JSON.stringify(apres) !== texte) competencesDesComptes(state)[compte] = apres;
+    if (avant === undefined) delete state.competences;
+    else state.competences = avant;
+  };
 }
 
 /* -- I9d : l'amitié de chacun (docs/jeu.md § 11 : son amitié avec chaque villageois) --

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]] [--competences]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,6 +32,14 @@ if (args.includes('--outils')) {
     for (let k = 0; k < Number(opt('gestes')); k++) E.spendEnergy(s, 'couper');
     s.outils.choisi = 'hache';
   }
+}
+// (--competences : des points dans chaque compétence, du niveau 1 au maître : leur liste sur la fiche, F20 lot c)
+if (args.includes('--competences')) {
+  const S = E.DATA.COMPETENCES.SEUILS;
+  s.competences = {
+    pts: Object.fromEntries(E.listeCompetences().map((k, i) => [k, S[Math.min(i + 2, S.length - 1)] + 25 * i])),
+    suites: {},
+  };
 }
 // (--palier <n> : la hache, la pioche, la houe et la faux à ce palier, docs/jeu.md § 16, F12 ; avec --outils)
 if (opt('palier', null)) {

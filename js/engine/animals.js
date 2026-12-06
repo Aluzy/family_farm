@@ -293,7 +293,7 @@ export function layEggs(state) {
   const eggs = Math.min(p.nourries, coopCapacity(state)) * def.oeufsParNuit;
   // version 1.18 : les œufs attendent au Poulailler que le personnage vienne les chercher
   if (eggs > 0) deposit(state, 'poulailler', null, { [def.produit]: eggs });
-  gainActionXp(state, 'oeuf', eggs); // version 1.7
+  gainActionXp(state, 'oeuf', eggs, false, false); // version 1.7 (la ponte n'est pas un geste : pas de compétence, F20)
   state.nuit.oeufs = eggs;
   p.nourries = 0;
   if (penalite('RATION_PERDUE')) p.restes = 0; // une ration entamée ne se garde pas (B-1 : si PENALITES.RATION_PERDUE)
@@ -590,7 +590,7 @@ export function feedLivestock(state) {
   if (lait > 0) produit[A.vache.lait] = lait;
   if (laitAlpage > 0) produit[A.vache.laitAlpage] = laitAlpage;
   deposit(state, 'etable', null, produit); // version 1.18 : à l'Étable
-  gainActionXp(state, 'lait', lait + laitAlpage); // version 1.7
+  gainActionXp(state, 'lait', lait + laitAlpage, false, false); // version 1.7 (pas un geste : pas de compétence, F20)
   if (!state.nuit) state.nuit = newNightStats();
   state.nuit.lait = lait;
   state.nuit.laitAlpage = laitAlpage;

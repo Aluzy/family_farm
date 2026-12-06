@@ -131,8 +131,9 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 - **Un repas**, à n'importe quelle heure (« Manger »), remet les compteurs à 0 ; **un plat** donne `PLAT` (1) geste de
   plus par outil jusqu'au repas suivant (un de plus le restaurant bâti, `VILLAGE.CADENCE.RESTAURANT`) ; un aliment simple ne se mange que si un outil a servi. **Une journée sans
   repas** retire `FAIM` (1) geste par outil le lendemain ; une absence de plusieurs jours, rien. Au plus bas, `MIN`.
-- **De plus** : l'Arbre des technologies (`effet.gestes`, `sommeilRepu`, `gouter`) et l'équipement
-  (`EQUIPEMENT.PIECES[].gestes`, `tous`). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
+- **De plus** : l'Arbre des technologies (`effet.gestes`, `sommeilRepu`, `gouter`), l'équipement
+  (`EQUIPEMENT.PIECES[].gestes`, `tous`) et les compétences (niveaux 3 et 7 : une action de plus aux outils de la
+  compétence, § 16 F20). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
 - Le médaillon du bandeau montre les gestes de l'outil en main ; le détail (« ✋ Les gestes du jour ») les montre tous.
 
 ### 3.3 La famille, le repas, le bonheur
@@ -795,13 +796,24 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   3. **La qualité de l'outil élargit le geste** (F8, F12) : un outil d'un niveau de plus fait plus en une action (une
      houe de niveau 2 laboure 2 tuiles, un arrosoir de niveau 2 arrose plus de cases) ; il ne donne pas d'action de
      plus.
-  4. **Les compétences** : huit, pour le joueur et pour chaque villageois : **agriculture** (labourer, semer,
-     arroser, récolter, faucher), **cueillette**, **minage**, **bûcheronnage**, **pêche**, **élevage**,
-     **manufacture** (la chaîne, l'artisan), **cuisine**. Chacune a ses niveaux (1 à 10) et monte avec ses gestes,
-     semis et récoltes compris ; celle d'un villageois monte en faisant son métier. Ses niveaux donnent des bonus
-     entiers (F1), réglés dans les données : une action de plus pour ses gestes (agriculture 3 : une culture mûre de
-     plus ramassée), plus par geste (agriculture 5 : +1 par récolte, 12 carottes au lieu de 10 sur une journée),
-     un gros bonus au niveau 10 (minage 10 : +5 minerai). Les nombres sont à fixer au lot.
+  4. **Les compétences** (lot c : **fait** ; `COMPETENCES`, `data/niveaux.json` ; `js/engine/competences.js`) : huit,
+     pour le joueur et pour chaque villageois : **agriculture** (labourer, semer, arroser, récolter, faucher),
+     **cueillette**, **minage**, **bûcheronnage**, **pêche**, **élevage**, **manufacture** (la chaîne, l'artisan),
+     **cuisine**. Chacune a ses niveaux (1 à 10) et monte d'**un point par geste**, semis et récoltes compris (le
+     joueur) ou par action de son métier (un villageois : bois → bûcheronnage, pierre → minage, champs et fauchage →
+     agriculture, bêtes → élevage, cuisine → cuisine, chaîne et commerce → manufacture, verger et cueillette →
+     cueillette, pêche → pêche). La progression est lente (`SEUILS` : 60, 160, 320, 560, 900, 1360, 2000, 2900 et
+     4000 points pour les niveaux 2 à 10). Les bonus :
+     - **niveaux 3 et 7** (`ACTIONS`) : **une action de plus par jour** (le joueur, aux outils de la compétence ; un
+       villageois, à son matin) ;
+     - **niveaux 5 et 9** (`PRODUIT`) : **un de plus à chaque geste qui produit** (un coup de hache ou de pioche, une
+       récolte, une cueillette, un fauchage, un poisson, un ramassage d'œufs, de lait ou de laine, un plat, un lot) ;
+     - **niveau 10, le maître** (`LISTE.<c>.MAITRE`) : minage, **+5 minerais** au rocher qui se brise ; bûcheronnage,
+       **+5 bois** à l'arbre qui tombe ; pêche, **une touche à chaque lancer**, en **2 secondes** au plus ; cuisine et
+       manufacture, **une préparation sur 5 en double** ; cueillette, **+3** par cueillette ; agriculture, **+5** par
+       récolte ; élevage, **+5** à chaque ramassage d'œufs, de lait ou de laine.
+     Une automatisation n'en profite pas. En ligne, chaque joueur a les siennes (`state.competencesDes[compte]`). La
+     fiche du joueur et celle d'un villageois les montrent (« 🏅 Compétences »).
   5. **Le repas relance la journée**, quand il est mangé, à n'importe quelle heure : il **remet les compteurs à 0**
      (l'agriculteur qui a épuisé ses gestes à midi mange, et repart avec ses 8 actions par outil).
      - **des ingrédients de base** : les compteurs repartent à 0, autant d'actions qu'au lever ;
@@ -828,8 +840,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      chaque outil. Le coup fort ne prend qu'un geste) ; b. les villageois à
      8 actions et leurs repas du jour (**fait** : § 8.2, § 8.3 ; deux services de `TACHES.ACTIONS`, le repas de midi,
      +1 par palier d'outil et par service, seuls labourer et arroser comptent aux champs ; le +2 du restaurant pour le
-     joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus ; d. le geste du repas et ses dessins.
+     joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : a, b **faits**) ; puis l'arbre
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : a, b, c **faits** ; d) ; puis l'arbre
 masqué (F2) et les grottes (F17).

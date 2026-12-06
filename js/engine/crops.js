@@ -16,6 +16,7 @@ import { serrePlaces } from './blocs.js';
 import { recolteSauvage } from './sauvages.js';
 import { degagerIle } from './ile/jeu.js';
 import { hasTool } from './outils.js';
+import { produitDuGeste, savoirDuGeste } from './competences.js';
 
 
 /* ---------- Lot 2 : Zone de culture (identifiant interne : potager) ---------- */
@@ -616,6 +617,8 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   };
   if (fauchee) for (const [item, [a, b]] of Object.entries(def.faux)) gain(item, randomInt(state, a, b));
   else gain(cropProduct(culture), harvestYield(state, culture));
+  // (F20 lot c : l'agriculture, un de plus par niveau de PRODUIT, MAITRE.fin de plus au maître : competences.js)
+  if (savoirDuGeste(state, auto)) produitDuGeste(state, 'agriculture', items, { fin: true });
   noteCropHarvested(state, culture); // version 1.12 : chapitres 1 et 2
   // (l'île à bâtir, fiche I7e : un plant sauvage récolté la première fois s'inscrit au catalogue d'import du port)
   const sauvage = recolteSauvage(state, culture);

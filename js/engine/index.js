@@ -40,6 +40,7 @@ export * from './techtree.js';
 export * from './automation.js';
 export * from './campaign.js';
 export * from './levels.js';
+export * from './competences.js';
 export * from './stamina.js';
 export * from './night.js';
 export * from './ramassage.js';

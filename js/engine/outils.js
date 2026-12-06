@@ -6,6 +6,7 @@ import { buyHoe, hasHoe, rockGone, treeGone } from './crops.js';
 import { addItem } from './inventory.js';
 import { farmSeed, farmTerrain, regionVue } from './terrain.js';
 import { gainActionXp } from './levels.js';
+import { exercer, maitrise, produitDeCompetence, savoirDuGeste } from './competences.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { techFlag, techSum } from './techtree.js';
 import { casesBaties } from './blocs.js';
@@ -767,7 +768,10 @@ export function castLine(state, eau, coin = null) {
   const chances = prisesDuNiveau(eau, n);
   const total = Object.values(chances).reduce((a, b) => a + b, 0);
   // (une touche au moins : avec la canne en fer, 85 % des lancers prennent un poisson ; en or, tous)
-  const touche = Math.max(total, (niveauDef(state, 'canne') || {}).toucheMin || 0);
+  // (les compétences : un point à chaque lancer ; le maître de la pêche a une touche à chaque fois)
+  exercer(state, 'peche');
+  const maitre = maitrise(state, 'peche');
+  const touche = maitre && maitre.touche ? 100 : Math.max(total, (niveauDef(state, 'canne') || {}).toucheMin || 0);
   const parmi = () => {
     let tirage = nextRandom(state) * total;
     for (const [item, pct] of Object.entries(chances)) {
@@ -783,10 +787,12 @@ export function castLine(state, eau, coin = null) {
   if (poisson) {
     const p = peche(state);
     p.prises[eau] = (p.prises[eau] || 0) + 1;
-    addItem(state, poisson, 1);
+    const pris = 1 + (savoirDuGeste(state, false) ? produitDeCompetence(state, 'peche') : 0);
+    addItem(state, poisson, pris);
     if (eau === 'mer') bumpCounter(state, 'pecheMer', 1);   // (la campagne, fiche 9b : pêcher dans la mer)
-    noter('ramasse', { item: poisson, n: 1 });
-    gainActionXp(state, 'pecher');
+    noter('ramasse', { item: poisson, n: pris });
+    gainActionXp(state, 'pecher', 1, false, false);
   }
-  return { ok: true, poisson, reste: fishLeft(state, eau), coin: null };
+  // (attente : le maître attend sa touche MAITRE.attente secondes au plus, la carte la raccourcit)
+  return { ok: true, poisson, reste: fishLeft(state, eau), coin: null, attente: (maitre && maitre.attente) || null };
 }

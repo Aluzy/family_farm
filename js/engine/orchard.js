@@ -5,6 +5,7 @@ import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { gainActionXp } from './levels.js';
 import { techAuto } from './techtree.js';
 import { farmTerrain } from './terrain.js';
+import { produitDuGeste, savoirDuGeste } from './competences.js';
 
 /* ---------- Lot 8 : Verger ---------- */
 
@@ -93,14 +94,17 @@ export function harvestTree(state, id, auto = false) {
   if (!auto && !canAfford(state, 'cueillir')) return fail(TIRED);
   const V = DATA.VERGER;
   const fruit = V.ARBRES[tree.espece].fruit;
-  const aRamasser = deposit(state, 'arbre', tree.case, { [fruit]: V.FRUITS }, !auto && Number.isInteger(tree.case)); // version 1.18
+  // (F20 lot c : la cueillette, un de plus par niveau de PRODUIT, MAITRE.fin de plus au maître : competences.js)
+  const fruits = { [fruit]: V.FRUITS };
+  if (savoirDuGeste(state, auto)) produitDuGeste(state, 'cueillette', fruits, { fin: true });
+  const aRamasser = deposit(state, 'arbre', tree.case, fruits, !auto && Number.isInteger(tree.case)); // version 1.18
   tree.fruits = false;
   // Cueilli dans la journée : les nuits d'aujourd'hui, de demain et d'après-demain ;
   // cueilli la nuit : les trois nuits suivantes.
   tree.prochaine = state.day + V.PERIODE - (auto ? 0 : 1);
   if (!auto) spendEnergy(state, 'cueillir');
   gainActionXp(state, 'cueillir', 1, auto);
-  return { ok: true, item: fruit, qty: V.FRUITS, aRamasser };
+  return { ok: true, item: fruit, qty: fruits[fruit], aRamasser };
 }
 
 // Étape nocturne (après les moutons) : les arbres dont c'est la nuit se couvrent de

@@ -16,6 +16,7 @@ import { noterObjectif } from './objectifs-compte.js';
 import { accueillirCheval, chevalRefus, poserSacoche, sacocheRefus } from './cheval.js';
 import { ajouterMeuble, meubleRefus } from './meubles.js';
 import { noter } from './journal.js';
+import { preparationEnDouble, produitDuGeste } from './competences.js';
 
 /* ---------- la ferme générée : ramasser à la main, l'Atelier ---------- */
 
@@ -297,9 +298,17 @@ export function craft(state, id) {
   if (r.animal) accueillirAnimal(state, r.animal);
   if (r.cheval) accueillirCheval(state);
   if (r.sacoche) poserSacoche(state);
-  const items = { ...(r.sortie || {}) };
+  // (F20 lot c : la manufacture, un de plus par niveau de PRODUIT, une fabrication sur cinq en double pour le maître ;
+  // sur ce qui sort à l'inventaire : pas sur un outil, un meuble, une bête : competences.js)
+  const sortie = { ...(r.sortie || {}) };
+  if (Object.keys(sortie).length) {
+    const double = preparationEnDouble(state, 'manufacture');
+    if (double) for (const k of Object.keys(sortie)) sortie[k] *= 2;
+    produitDuGeste(state, 'manufacture', sortie);
+  }
+  const items = { ...sortie };
   if (r.meuble) { ajouterMeuble(state, r.meuble); items['meuble_' + r.meuble] = 1; }
-  for (const [item, n] of Object.entries(r.sortie || {})) addItem(state, item, n);
+  for (const [item, n] of Object.entries(sortie)) addItem(state, item, n);
   noter('fabrique', { recette: id, items, outil: r.outil || null });
   spendEnergy(state, 'fabriquer');
   gainActionXp(state, 'fabriquer');

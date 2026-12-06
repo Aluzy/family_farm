@@ -9,6 +9,7 @@ import { countWithSilo, storeWheat, storeWithSilo, takeWheat, takeWithSilo, whea
 import { recipeTime, techEffects, techFlag } from './techtree.js';
 import { noteRecipeDone } from './campaign.js';
 import { gainActionXp } from './levels.js';
+import { competenceDuGeste, exercer, preparationEnDouble, produitDeCompetence } from './competences.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 
 /* ---------- Lot 5 : stations, recettes, Livre de recette ---------- */
@@ -109,11 +110,23 @@ function queueRoom(state, stationId) {
 
 // Démarre la préparation `recette` sur un atelier libre. `pris` (les ingrédients sortis du stock) : ce qui
 // reviendra au stock si on l'arrête (stopCurrent).
-function beginTask(state, stationId, recette, pris = null) {
+function beginTask(state, stationId, recette, pris = null, savoir = null) {
   const temps = recipeTime(state, recette) * 1000;
   const t = { recette, resteMs: temps, dureeMs: temps };
   if (pris) t.pris = pris;
+  if (savoir) t.savoir = savoir;
   state.stations[stationId].tache = t;
+}
+
+// F20 lot c : ce que la compétence de qui lance une préparation (la cuisine, la manufacture : competences.js) lui donne,
+// réglé au lancement (le plat sort plus tard, sans lui) : { plus (de plus à la sortie), double (le maître : une sur
+// cinq en double) }, ou null. Le lancement compte un point à sa compétence.
+function savoirDe(state, stationId) {
+  const k = competenceDuGeste(DATA.STATIONS[stationId].action);
+  if (!k) return null;
+  exercer(state, k);
+  const plus = produitDeCompetence(state, k), double = preparationEnDouble(state, k);
+  return plus || double ? { plus, double } : null;
 }
 
 // Arrête la préparation en cours (pas au Moulin : millCancel) : ses ingrédients reviennent au
@@ -127,7 +140,7 @@ export function stopCurrent(state, stationId) {
   const pris = Array.isArray(t.pris) ? t.pris : r.ingredients.map((ing) => ({ item: ingredientOptions(ing)[0], qte: ing.qte }));
   for (const p of pris) storeWithSilo(state, p.item, p.qte);
   st.tache = null;
-  if (Array.isArray(st.file) && st.file.length) { const e = st.file.shift(); beginTask(state, stationId, e.recette, e.pris || []); }
+  if (Array.isArray(st.file) && st.file.length) { const e = st.file.shift(); beginTask(state, stationId, e.recette, e.pris || [], e.savoir || null); }
   return { ok: true, recette: t.recette };
 }
 
@@ -173,12 +186,13 @@ export function startRecipe(state, id) {
   // tour (ingrédients déjà réservés).
   if (st.tache) {
     if (!Array.isArray(st.file)) st.file = [];
-    st.file.push({ recette: id, pris });
+    const savoir = savoirDe(state, r.station);
+    st.file.push({ recette: id, pris, ...(savoir ? { savoir } : {}) });
     return { ok: true, recette: id, enFile: true };
   }
   // Lot 7 : les paliers « Préparation rapide » raccourcissent la préparation à
   // son lancement (une préparation déjà en cours garde son temps).
-  beginTask(state, r.station, id, pris);
+  beginTask(state, r.station, id, pris, savoirDe(state, r.station));
   return { ok: true, recette: id };
 }
 
@@ -194,21 +208,24 @@ function completeTask(state, id) {
   const recette = st.tache.recette;
   const enAttente = queuedWheat(st.tache);
   const item = recipeOutput(recette);
-  const qty = recipeOutputQty(recette);
+  // (F20 lot c : la compétence de qui l'a lancée, savoirDe)
+  const base = recipeOutputQty(recette), sv = st.tache.savoir || {};
+  const qty = base + (Number(sv.plus) || 0) + (sv.double ? base : 0);
   addItem(state, item, qty);
   const extra = DATA.RECETTES[recette].sousProduit || null;
   if (extra) addItem(state, extra.item, extra.qte);
   st.tache = null;
   noteRecipeDone(state, recette, qty); // Lot 9
-  gainActionXp(state, DATA.STATIONS[id].action, 1);
+  // (le point de compétence a été compté au lancement : savoirDe)
+  gainActionXp(state, DATA.STATIONS[id].action, 1, false, false);
   if (enAttente > 0) {
-    // Moulin : le blé suivant du lot se moud à la suite.
-    beginTask(state, id, recette);
+    // Moulin : le blé suivant du lot se moud à la suite (le même savoir, sans le double).
+    beginTask(state, id, recette, null, sv.plus ? { plus: sv.plus } : null);
     st.tache.enAttente = enAttente - 1;
   } else if (Array.isArray(st.file) && st.file.length) {
     // Arbre v2 : la préparation suivante de la file démarre toute seule.
     const e = st.file.shift();
-    beginTask(state, id, e.recette, e.pris || []);
+    beginTask(state, id, e.recette, e.pris || [], e.savoir || null);
   }
   return { item, qty, sousProduit: extra ? { item: extra.item, qty: extra.qte } : null, suite: enAttente > 0 };
 }
@@ -254,7 +271,7 @@ export function startMilling(state, qty = 1) {
   if (st.tache) {
     st.tache.enAttente = queuedWheat(st.tache) + n;
   } else {
-    beginTask(state, 'moulin', recette);
+    beginTask(state, 'moulin', recette, null, savoirDe(state, 'moulin'));
     st.tache.enAttente = n - 1;
   }
   return { ok: true, quantite: n, enAttente: st.tache.enAttente };

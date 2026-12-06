@@ -124,7 +124,8 @@
       if (!got) return;
       const F = { got, target: rive ? rive.target : { x: wx, y: wy }, face: rive ? rive.face : 'bas', bob: null, line: null, t: 0, phase: 'go', reeled: 0 };
       this.fishing = F;
-      const sec = K.PECHE.attente[0] + Math.random() * (K.PECHE.attente[1] - K.PECHE.attente[0]);
+      let sec = K.PECHE.attente[0] + Math.random() * (K.PECHE.attente[1] - K.PECHE.attente[0]);
+      if (got.attente > 0) sec = Math.min(sec, got.attente);   // (le maître de la pêche : sa touche vient vite)
       const hooks = {
         cast: () => this.castBobber(F),
         bite: () => this.biteBobber(F),

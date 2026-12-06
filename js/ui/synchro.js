@@ -24,7 +24,7 @@
 //     pas, puis les pas jusqu'à l'heure ; une commande confirmée au pas où la locale l'avait jouée ne la refait pas.
 // `moi` : son compte (ses gestes se jouent avec ses gestes du jour, F20 ; la locale montre les siens dans state.gestes).
 
-import { amitieDuJoueur, avancerJusqua, chargeDuCompte, dureeDuPas, gestesDuCompte, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
+import { amitieDuJoueur, avancerJusqua, chargeDuCompte, competencesDuCompte, dureeDuPas, gestesDuCompte, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
 import { chargesDe } from '../engine/portage.js';
 import { garderIle } from '../engine/ile/jeu.js';
 
@@ -186,7 +186,7 @@ export class Synchro {
   // I9c : sa charge aussi (state.charges, montrée dans state.portage : ce que lisent la fenêtre du port et la scène ; la
   // page ne la change pas, ses gestes passent par les commandes ; les règles des véhicules la reconnaissent ainsi).
   // I9d : son amitié avec les villageois de même (state.amities, montrée dans state.amitie : une copie, complétée ;
-  // celle du village, à côté).
+  // celle du village, à côté). F20 lot c : ses compétences (state.competencesDes, montrées dans state.competences).
   montrer(locale) {
     if (!this.vivante || !this.moi) return;
     this.gestesDuMonde = 'gestes' in locale ? locale.gestes : undefined;
@@ -208,6 +208,11 @@ export class Synchro {
     const a = amitieDuJoueur(locale, this.moi);
     this.amitiePosee = !!a;
     if (a) { this.amitieDuMonde = locale.amitie; locale.amitie = a; }
+    // (F20 lot c : ses compétences, dans state.competences ; celles de la partie, à côté)
+    this.competencesDuMonde = 'competences' in locale ? locale.competences : undefined;
+    const c = competencesDuCompte(locale, this.moi);
+    if (c === undefined) delete locale.competences; else locale.competences = c;
+    this.competencesPosees = true;
   }
   cacher(locale) {
     if (this.gestesPoses) {
@@ -220,5 +225,9 @@ export class Synchro {
       this.chargePosee = false;
     }
     if (this.amitiePosee) { locale.amitie = this.amitieDuMonde; this.amitiePosee = false; }
+    if (this.competencesPosees) {
+      if (this.competencesDuMonde === undefined) delete locale.competences; else locale.competences = this.competencesDuMonde;
+      this.competencesPosees = false;
+    }
   }
 }

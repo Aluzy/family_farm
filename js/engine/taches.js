@@ -32,6 +32,7 @@ import { pieceDeLaCase } from './ile/scene.js';
 import { casserMonde, couperMonde, etatObjetMonde, idObjetMonde, lireIdMonde, regleGeste } from './monde-recolte.js';
 import { refusMinerai } from './outils.js';
 import { niveauOutil } from './ile/niveaux-outils.js';
+import { actionsDeCompetence, competenceDeLaTache, competencesDe, exercer } from './competences.js';
 import { quaiDeChargement } from './production.js';
 import { capaciteCharrette, charretteDuJour, naitreCharrette, rationCheval, voyagesDuJour } from './charrette.js';
 import { volumeDe } from './portage.js';
@@ -606,12 +607,25 @@ function stock(state) {
   return s;
 }
 
+// Le villageois dont travailler fait l'action en cours (commeLeJoueur y lit ses compétences), ou null.
+let travailleur = null;
+
+// Les préparations en double du maître (competences.js preparationEnDouble) gardent leur compte chez le villageois.
+function suitesDuVillageois(v, c) {
+  if (objet(c.suites)) competencesDe(v).suites = { ...c.suites };
+}
+
 // `fn` comme le joueur le ferait, l'outil `outil` en main, sans rien lui coûter : ses gestes du jour (F20), son expérience et ses
 // objectifs du jour sont remis comme avant (le travail est celui du villageois). → le résultat de fn, avec `produit`
 // ({ objet: n } : ce qui est entré au coffre) et (I3d) `utilise` ({ objet: n } : ce qui en est sorti pour le travail :
 // les ingrédients d'une préparation, la graine ressemée, le blé des poules, ce que la tournée vend).
 function commeLeJoueur(state, outil, fn) {
   const gestes = state.gestes;
+  // (F20 : ses compétences à lui, une copie : les gestes du joueur n'y comptent pas, un villageois gagne ses points à
+  // chaque action de son métier, noterAction ; ses niveaux règlent ce que ses gestes donnent : competences.js)
+  const competences = state.competences;
+  state.competences = travailleur ? { ...JSON.parse(JSON.stringify(competencesDe(travailleur))), auTravail: true } : undefined;
+  const apresPrep = () => { if (travailleur && objet(state.competences)) suitesDuVillageois(travailleur, state.competences); };
   const prog = state.progression ? JSON.stringify(state.progression) : null;
   const faits = state.objectifs && objet(state.objectifs.faits) ? { ...state.objectifs.faits } : null;
   const avait = outil ? hasTool(state, outil) : true;
@@ -624,7 +638,10 @@ function commeLeJoueur(state, outil, fn) {
   let r;
   try {
     r = fn();
+    apresPrep();
   } finally {
+    if (competences === undefined) delete state.competences;
+    else state.competences = competences;
     if (effet) state.effetPlat = effet;
     if (gestes === undefined) delete state.gestes;
     else state.gestes = gestes;
@@ -738,10 +755,10 @@ function uneAction(state, v, pres) {
     case 'betes': {
       const P = state.poulailler, E = state.paturage, a = state.aRamasser || {};
       if (P && P.poules > 0 && hensToFeed(state) > 0 && canFeedHen(state)) return commeLeJoueur(state, null, () => feedAllHens(state));
-      if (a.poulailler) return commeLeJoueur(state, null, () => pickUp(state, 'poulailler'));
+      if (a.poulailler) return commeLeJoueur(state, null, () => pickUp(state, 'poulailler', true));
       const m = E && (E.moutons || []).find(woolReady);
       if (m) return commeLeJoueur(state, null, () => shear(state, m.id, true));
-      if (a.etable) return commeLeJoueur(state, null, () => pickUp(state, 'etable'));
+      if (a.etable) return commeLeJoueur(state, null, () => pickUp(state, 'etable', true));
       return fail('Les bêtes n\'ont besoin de rien.');
     }
     case 'verger': {
@@ -787,7 +804,7 @@ function uneAction(state, v, pres) {
     }
     case 'cuisine': {
       // (fiche I3e : la cuisine du village — un plat du garde-manger commun, rangé au garde-manger)
-      if (cuisineDuVillage(state)) return platDuVillage(state);
+      if (cuisineDuVillage(state)) return platDuVillage(state, travailleur);
       const r0 = (def.RECETTES || []).find((rec) => DATA.RECETTES[rec] && recipeStatus(state, rec).ok);
       if (!r0) return fail('Il n\'y a pas de quoi cuisiner.');
       const r = commeLeJoueur(state, null, () => startRecipe(state, r0));
@@ -898,7 +915,9 @@ export function servicesDuJour(state, v) {
   const base = parService() + Math.max(0, palier - 1);
   // (la faim d'hier, une action de moins pour la journée, et I6b : le travail à deux, une action de plus par jour à eux
   // deux : au premier service)
-  const matin = Math.max(0, base + cadence + (travailADeux(state).get(v.id) || 0));
+  // (F20 : les niveaux d'ACTIONS de la compétence de son métier, au matin : competences.js)
+  const savoir = actionsDeCompetence(v, competenceDeLaTache(v.tache));
+  const matin = Math.max(0, base + cadence + savoir + (travailADeux(state).get(v.id) || 0));
   const r = repasDuJour(state, v);
   const apres = r && !(r.faim > 0) ? Math.max(0, base + bonusDuRepas(state, r)) : 0;
   return [matin, apres];
@@ -940,6 +959,8 @@ export function actionsDues(state, v, h = clockHours(state)) {
 // Une action faite : son compte et ce qu'elle a donné.
 function noterAction(v, T, r) {
   T.actions += 1;
+  // (F20 : un point à la compétence de son métier, competences.js)
+  exercer(v, competenceDeLaTache(v.tache, !!(tacheDef(v.tache) || {}).commerce));
   // (F20 : aux champs, récolter et semer ne coûtent rien)
   if (!(r.champ && (GESTES_LIBRES[v.tache] || []).includes(r.champ.type))) T.gestes = (Number(T.gestes) || 0) + 1;
   for (const [k, n] of Object.entries(r.produit || {})) if (n > 0) T.produit[k] = (T.produit[k] || 0) + n;
@@ -974,7 +995,13 @@ function travailler(state, v, dues, nuit = false) {
     if (s && s.lieu) pres = Number.isInteger(s.lieu.vers) ? s.lieu.vers : s.lieu.case;
   }
   for (let garde = 0; (Number(T.gestes) || 0) < dues && garde < 60; garde++) {
-    const r = uneAction(state, v, pres);
+    travailleur = v;
+    let r;
+    try {
+      r = uneAction(state, v, pres);
+    } finally {
+      travailleur = null;
+    }
     if (!r || !r.ok) { T.essai = maintenant + Math.max(0.1, Number(TA().ESSAI) || 0.5); break; }
     noterAction(v, T, r);
     // (fiche I3e : ce qui se mange va au garde-manger commun, jusqu'à sa réserve ; le plat de la cuisine du village y est déjà ;

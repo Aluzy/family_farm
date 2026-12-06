@@ -431,6 +431,25 @@ export function validateData(data) {
   }
   // (F20 : les actions d'un service, pour toutes les tâches ; PALIERS : l'outil dont chaque palier en ajoute une)
   if (data.TACHES && !(isInt(data.TACHES.ACTIONS) && data.TACHES.ACTIONS >= 1)) err('TACHES.ACTIONS', 'un entier positif');
+  // (F20 lot c : les compétences, js/engine/competences.js)
+  const CO = data.COMPETENCES;
+  if (CO) {
+    const S = CO.SEUILS;
+    if (!Array.isArray(S) || S[0] !== 0 || S.some((x, i) => !isInt(x) || (i > 0 && x <= S[i - 1]))) err('COMPETENCES.SEUILS', '0 puis des entiers croissants');
+    for (const cle of ['ACTIONS', 'PRODUIT']) if (!Array.isArray(CO[cle]) || CO[cle].some((n) => !isInt(n) || n < 2 || n > S.length)) err(`COMPETENCES.${cle}`, `des niveaux de 2 à ${S.length}`);
+    const outils = Object.keys((data.PERSONNAGE && data.PERSONNAGE.GESTES && data.PERSONNAGE.GESTES.OUTILS) || {});
+    const taches = [...Object.keys((data.TACHES && data.TACHES.LISTE) || {}), 'commerce'];
+    const vus = { gestes: new Set(), outils: new Set(), taches: new Set() };
+    for (const [k, c] of Object.entries(CO.LISTE || {})) {
+      if (!c.nom || !c.icone) err(`COMPETENCES.LISTE.${k}`, 'un nom et une icône');
+      for (const g of c.gestes || []) if (!(g in xpActions)) err(`COMPETENCES.LISTE.${k}.gestes`, `« ${g} » n'est pas une action de NIVEAUX.XP`);
+      for (const o of c.outils || []) if (!outils.includes(o)) err(`COMPETENCES.LISTE.${k}.outils`, `« ${o} » n'est pas un outil des gestes`);
+      for (const t of c.taches || []) if (!taches.includes(t)) err(`COMPETENCES.LISTE.${k}.taches`, `« ${t} » n'est pas une tâche`);
+      for (const cle of ['gestes', 'outils', 'taches']) for (const x of c[cle] || []) { if (vus[cle].has(x)) err(`COMPETENCES.LISTE.${k}.${cle}`, `« ${x} » est déjà à une autre compétence`); vus[cle].add(x); }
+      const M = c.MAITRE || {};
+      if (!(isInt(M.fin) && M.fin > 0) && !(isInt(M.double) && M.double > 1) && !(M.touche && M.attente > 0)) err(`COMPETENCES.LISTE.${k}.MAITRE`, 'fin, double ou touche');
+    }
+  }
   for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {
     if (t.ACTIONS !== undefined) err(`TACHES.LISTE.${id}.ACTIONS`, 'plus de nombre d\'actions par tâche (F20) : TACHES.ACTIONS');
     if (!t.PALIERS) continue;
