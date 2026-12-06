@@ -3,14 +3,12 @@ import { farmStep } from './energy.js';
 import { refreshUnlocks } from './techtree.js';
 import { chapitresAuPas } from './campaign.js';
 import { bedtimeDue, hourOfDay, nightActive } from './clock.js';
-import { advanceNight, recoverInSleep, startNight } from './night.js';
+import { advanceNight, startNight } from './night.js';
 import { avancerBac } from './bac.js';
 import { avancerContrats } from './contrats.js';
 import { accueillirVillageois, arriveeDue, arriverVillageois, verifierMaisons, villageoisDe } from './villageois.js';
 import { arriveeEnfantRefus, arriverEnfant } from './liens.js';
 import { assurerArrivee } from './chronique.js';
-import { energyMax } from './stamina.js';
-import { penalite } from './inventory.js';
 import { chargesDe } from './portage.js';
 import { enLot } from './blocs.js';
 
@@ -34,10 +32,11 @@ import { enLot } from './blocs.js';
      state.horloge = { pas, sommeil, reveils } : le numéro du dernier pas joué ; sommeil, tous les joueurs
        connectés sont couchés (la commande du monde temps.sommeil : la nuit défile alors dix fois plus vite) ;
        reveils, combien de nuits ont fini (un lit ne compte que pour la nuit où l'on s'est couché) ;
-     state.energies = { <compte>: mWh } : l'énergie de chaque joueur (docs/jeu.md § 11). Le moteur lit
-       state.energie à une centaine d'endroits : une commande y pose l'énergie de son acteur le temps de se
-       jouer, puis la range (avecActeur) ; la nuit la rend à chacun. Un compte qui n'y est pas encore a
-       l'énergie pleine.
+     state.gestesDes = { <compte>: ses gestes du jour } (F20, js/engine/ile/gestes.js : la forme de state.gestes) :
+       une commande pose ceux de son acteur dans state.gestes le temps de se jouer, puis les range (avecActeur) ;
+       le jour qui change les remet à 0 de lui-même. Un compte qui n'y est pas encore a tous ses gestes.
+       (state.energies, l'énergie en points d'avant F20, n'est plus lue par le moteur ; le serveur du monde la pose
+       encore.)
 
    Les mondes d'avant (une ferme, F.2 : l'horloge figée, la nuit partagée d'un coup) n'ont rien de tout cela
    (horlogeVivante faux) jusqu'à leur migration (I9f). */
@@ -85,10 +84,6 @@ export function pasDuMonde(state) {
   if (nightActive(state)) {
     const n = state.nuitEnCours;
     n.dort = h.sommeil;   // (le personnage du monde dort quand tous dorment : la scène le montre)
-    // l'énergie de chaque joueur remonte, avant minuit comme après (advanceNight fait de même pour celle de la
-    // partie, sur la même durée)
-    // (B-1 : PENALITES.NUIT_SANS_DORMIR coupée, une nuit rend l'énergie couché ou non, comme advanceNight)
-    if (h.sommeil || !penalite('NUIT_SANS_DORMIR')) rendreEnergies(state, Math.max(0, Math.min(dt, nuitRestante(state))));
     const r = advanceNight(state, dt);
     if (r === 'minuit') ev.minuit = true;
     if (r === 'reveil') {
@@ -130,10 +125,6 @@ function pasDeJour(state, h, dt, ev) {
   if (bedtimeDue(state) && startNight(state)) ev.nuit = true;
 }
 const MAISONS_TOUS = 6;   // pas (une heure de jeu)
-function nuitRestante(state) {
-  const T = DATA.TEMPS;
-  return (24 - T.HEURE_NUIT + T.HEURE_REVEIL) * T.SECONDES_PAR_HEURE * 1000 - state.nuitEnCours.ms;
-}
 
 // Les pas jusqu'au pas n° `pas` (compris), un après l'autre. `chaque(ev, duree)` : après chaque pas (ce qui
 // s'est passé, la durée réelle du pas joué). Rend le nombre de pas joués.
@@ -149,18 +140,23 @@ export function avancerJusqua(state, pas, chaque = null) {
   return n;
 }
 
-/* -- l'énergie de chacun -- */
+/* -- les gestes de chacun (F20) -- */
 
+// (l'énergie en points d'avant F20, que le serveur du monde pose encore : worker/src/monde.mjs)
 export function energiesDe(state) {
   if (!state.energies || typeof state.energies !== 'object' || Array.isArray(state.energies)) state.energies = {};
   return state.energies;
 }
-// L'énergie du joueur `compte` (mWh) : la sienne, ou l'énergie pleine s'il n'a encore rien fait.
-export function energieDe(state, compte) {
-  const e = state && state.energies && state.energies[compte];
-  return Number.isFinite(e) ? e : energyMax(state);
+function gestesDesComptes(state) {
+  if (!state.gestesDes || typeof state.gestesDes !== 'object' || Array.isArray(state.gestesDes)) state.gestesDes = {};
+  return state.gestesDes;
 }
-// `fn()` joué avec l'énergie de `compte` dans state.energie, rangée ensuite ; celle de la partie, remise. I9b : son sac
+// Les gestes du jour du joueur `compte` : une copie des siens, ou undefined (il a encore tous ses gestes).
+export function gestesDuCompte(state, compte) {
+  const g = state && state.gestesDes && state.gestesDes[compte];
+  return g && typeof g === 'object' ? JSON.parse(JSON.stringify(g)) : undefined;
+}
+// `fn()` joué avec les gestes de `compte` dans state.gestes, rangés ensuite ; ceux de la partie, remis. I9b : son sac
 // à provisions aussi (state.sacs, posé dans state.equipement.sac le temps de la commande : poserSacDe). I9c : sa charge
 // au port (state.charges, posée dans state.portage : poserChargeDe). I9d : son amitié avec les villageois
 // (state.amities, posée dans state.amitie : poserAmitieDe).
@@ -172,8 +168,9 @@ export function acteurEnCours() {
 }
 export function avecActeur(state, compte, fn) {
   if (!compte || compte === ACTEUR_DU_MONDE || !horlogeVivante(state)) return fn();
-  const E = energiesDe(state), avant = state.energie, e0 = energieDe(state, compte);
-  state.energie = e0;
+  const G = gestesDesComptes(state), avant = state.gestes;
+  state.gestes = gestesDuCompte(state, compte);
+  const g0 = JSON.stringify(state.gestes);
   const rendreSac = poserSacDe(state, compte);
   const rendreCharge = poserChargeDe(state, compte);
   const rendreAmitie = poserAmitieDe(state, compte);
@@ -183,11 +180,11 @@ export function avecActeur(state, compte, fn) {
     return fn();
   } finally {
     acteurCourant = acteurAvant;
-    // (I9c : un compte qui n'a encore rien dépensé n'est noté que si son énergie change : un geste refusé ne touche pas
-    // la partie — le monde le jouait et le refusait, sa partie gagnait l'énergie pleine du compte, pas celle des joueurs)
-    const e = Math.max(0, Math.round(Number(state.energie) || 0));
-    if (compte in E || e !== e0) E[compte] = e;
-    state.energie = avant;
+    // (I9c : un compte n'est noté que si ses gestes changent : un geste refusé ne touche pas la partie)
+    const g = state.gestes;
+    if (g && typeof g === 'object' && (compte in G || (Object.values(g.faits || {}).some((n) => n > 0) || g.mange) && JSON.stringify(g) !== g0)) G[compte] = g;
+    if (avant === undefined) delete state.gestes;
+    else state.gestes = avant;
     rendreSac();
     rendreCharge();
     rendreAmitie();
@@ -313,18 +310,6 @@ function poserSacDe(state, compte) {
     else delete S[compte];
     if (avant === undefined) delete q.sac; else q.sac = avant;
   };
-}
-// La nuit rend l'énergie de chaque joueur (le sommeil, `ms` d'horloge), présent ou non.
-function rendreEnergies(state, ms) {
-  const E = state.energies;
-  if (!E || typeof E !== 'object' || !(ms > 0)) return;
-  const avant = state.energie;
-  for (const compte of Object.keys(E).sort()) {
-    state.energie = E[compte];
-    recoverInSleep(state, ms);
-    E[compte] = state.energie;
-  }
-  state.energie = avant;
 }
 
 // La commande du monde temps.sommeil (worker/src/monde.mjs : tous les joueurs connectés sont couchés, ou plus).

@@ -188,7 +188,7 @@ export function rodChipHtml() {
 // La carte (js/carte/ferme/file.js) : le joueur demande un geste (un coup de hache, de faux…),
 // le `n`-ième en attente qui coûte l'énergie de `action` (null : un geste qui n'en coûte pas).
 // Le jeu ne le joue qu'à l'arrivée du personnage ; ici, on dit tout de suite s'il pourra avoir
-// lieu (il dort, plus assez d'énergie pour celui-ci et ceux qui attendent : un message, false).
+// lieu (il dort, plus de gestes à son outil : un message, false).
 export function gesteFromStage(action, n = 1) {
   if (asleep(state)) { notify(SOMMEIL_MESSAGE); return false; }
   if (action && !canAfford(state, action, n)) { notify(TIRED); return false; }

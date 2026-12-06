@@ -9,7 +9,7 @@
 import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { addItem, allDevices, countItem, createNewGame, DATA, HORS_FERME_ILE, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, hasTech, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, techPoints, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
-import { clockHours, dureeDuPas, energieDe, nightActive, pasDe } from '../js/engine/index.js';
+import { clockHours, dureeDuPas, gestesDuCompte, nightActive, pasDe } from '../js/engine/index.js';
 import { STATE_VERSION } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import { atelier, construireFrigo, remplir, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
@@ -642,7 +642,7 @@ test('I9a2 : un monde de l\'île a une horloge vivante : sans joueur, il dort ; 
   eq([empreintePartie(froid.charger()), froid.reel, froid.actif, pasDe(froid.charger())], [empreintePartie(r.charger()), r.reel, true, 14]);
 });
 
-test('I9a2 : chaque geste porte son pas ; le Durable Object réveillé à froid rejoue le journal pas à pas (la même empreinte) ; l\'énergie est celle de chacun', () => {
+test('I9a2 : chaque geste porte son pas ; le Durable Object réveillé à froid rejoue le journal pas à pas (la même empreinte) ; les gestes sont ceux de chacun', () => {
   const { r, sql, h } = ileEnLigne();
   r.accueil(A, { version: GAME_VERSION, format: STATE_VERSION });
   const cases = casesLibres(r.charger(), 6);
@@ -661,10 +661,9 @@ test('I9a2 : chaque geste porte son pas ; le Durable Object réveillé à froid 
   const om = r.commande(B, { id: id(), type: 'cuisine.lancer', args: { recette: 'omelette' } });
   assert(om.ok, om.erreur);
   const s = r.charger();
-  // (l'énergie de A, le propriétaire, est celle de sa partie à la mise en ligne ; B, arrivé, avait l'énergie pleine et a
-  // lancé une omelette ; celle de la partie du monde ne bouge pas)
-  eq(s.energies[A], s.energie, 'A : celle de sa partie, qu\'il n\'a pas dépensée (poser un mur ne coûte rien)');
-  assert(s.energies[B] < energieDe(s, 'c-inconnu'), `B a dépensé la sienne : ${JSON.stringify(s.energies)}`);
+  // (F20 : A n'a fait que poser des murs, qui ne coûtent rien ; B a lancé une omelette : un geste de cuisine, à lui)
+  eq((gestesDuCompte(s, A) || { faits: {} }).faits.cuisine || 0, 0, 'A : aucun geste de cuisine');
+  eq(gestesDuCompte(s, B).faits.cuisine, 1, `B : le sien : ${JSON.stringify(s.gestesDes)}`);
   h.t += 30000;
   r.avancer();
   const froid = new MondeRegistre(sql, () => h.t);

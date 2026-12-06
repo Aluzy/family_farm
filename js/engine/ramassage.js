@@ -74,8 +74,7 @@ export function pickUp(state, id) {
 
 // Version 1.19 : le joueur envoie le personnage au Poulailler ou à l'Étable (double appui) ; ils
 // ne se vident plus d'eux-mêmes. Au Poulailler, il prend les œufs ; à l'Étable, il tond d'abord
-// les moutons prêts (chaque tonte coûte son énergie, comme le bouton « Tondre » ; à court
-// d'énergie, il s'arrête), puis prend le lait et la laine. Renvoie { ok, items, fatigue }.
+// les moutons prêts (tondre ne prend pas de geste, F20), puis prend le lait et la laine. Renvoie { ok, items, fatigue }.
 export function collectAt(state, lieu) {
   let fatigue = false;
   if (lieu === 'etable' && state.paturage) {

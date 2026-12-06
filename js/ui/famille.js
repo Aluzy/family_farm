@@ -4,14 +4,12 @@ import {
   memberApparence, memberName, memberPerso, memberRemovalBlock, memberRoom, persoMax, petIcon, petName, petRoom, pets,
   removeMember, removePet, setMemberProfile, setPetProfile,
 } from '../engine/family.js';
-import { escapeHtml, formatNumber, formatPercent } from '../engine/format.js';
+import { escapeHtml, formatPercent } from '../engine/format.js';
 import { affames, boiteCounts, jaugeFamille, jaugeMembre, sourceRepas } from '../engine/repas.js';
-import { sleepTarget } from '../engine/night.js';
 import { aidant } from '../engine/ramassage.js';
 import { compagnonAide, faitsCompagnon, finAide, laisserAider } from '../engine/compagnon.js';
-import { energyLevel } from '../engine/stamina.js';
 import { itemsText } from './common.js';
-import { energyDetailsHtml } from './energie.js';
+import { gestesDetailsHtml } from './energie.js';
 import { familyNameHtml } from './depart.js';
 import { mainCharacter } from '../engine/depart.js';
 import { enLigne, state } from './store.js';
@@ -549,7 +547,7 @@ function repasCardHtml() {
       <div class="card">
         <span class="card-title ration-title"><span>🍽️ Famille rassasiée : <span class="num">${formatPercent(jaugeFamille(state))}</span></span><span class="row ration-title-end">${faim ? `<span class="chip warn">⚠️ ${faim} ${faim > 1 ? 'ont' : 'a'} faim</span>` : ''}${helpToggleHtml('ration', 'faim de la famille')}</span></span>
         <span class="muted">${ou}</span>
-        <span class="muted" id="ration-help"${helpOpen.has('ration') ? '' : ' hidden'}>Chaque membre (sauf toi) a une jauge de faim : elle baisse quand il marche et quand il aide. À ${F.SEUIL}, il va manger jusqu'à ${F.MAX} ; s'il ne trouve rien, il perd du bonheur la nuit. Plus la famille est rassasiée au coucher, plus ton énergie remonte en dormant : ${formatNumber(energyLevel({ energie: sleepTarget(state) }))} cette nuit.</span>
+        <span class="muted" id="ration-help"${helpOpen.has('ration') ? '' : ' hidden'}>Chaque membre (sauf toi) a une jauge de faim : elle baisse quand il marche et quand il aide. À ${F.SEUIL}, il va manger jusqu'à ${F.MAX} ; s'il ne trouve rien, il perd du bonheur la nuit.</span>
       </div>`;
 }
 
@@ -591,7 +589,7 @@ export function renderFamille() {
     ${renderPets()}
     <details class="more">
       <summary>En savoir plus</summary>
-      <div class="cards">${energyDetailsHtml()}</div>
+      <div class="cards">${gestesDetailsHtml()}</div>
     </details>`;
 }
 

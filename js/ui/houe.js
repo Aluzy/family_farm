@@ -3,12 +3,12 @@ import {
   hasHoe, hoe, hoeStatus, soilCap, soilCapNext, soilCount,
 } from '../engine/crops.js';
 import { levelReached } from '../engine/levels.js';
-import { actionCost, TIRED } from '../engine/stamina.js';
+import { TIRED } from '../engine/stamina.js';
 import { hoeMode, setHoeMode, state } from './store.js';
 import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
 import { refresh } from './render.js';
-import { formatEnergy } from './energie.js';
+import { gesteChip } from './energie.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
 import { closeStageWindow, stageWindow } from './stage-windows.js';
@@ -42,7 +42,7 @@ export function hoePanelHtml() {
     <div class="hoe-bar">
       <button type="button" class="btn${hoeMode ? ' primary' : ''}" data-action="hoe-toggle" aria-pressed="${hoeMode}">${H.ICONE} ${hoeMode ? 'Ranger la houe' : 'Prendre la houe'}</button>
       ${soilLine()}
-      <span class="chip" title="Énergie pour labourer une case d'herbe">⚡ labourer : ${formatEnergy(actionCost(state, 'labourer'))}</span>
+      ${gesteChip('labourer')}
     </div>`;
   return `${bar}${hoeMode ? '\n    <p class="muted">Touche l\'herbe sur la carte pour labourer.</p>' : ''}`;
 }
@@ -84,7 +84,7 @@ registerActions({
     if (r && r.ok && r.action === 'arracher' && DATA.CULTURES[r.culture]) notify(`${DATA.CULTURES[r.culture].icone} ${DATA.CULTURES[r.culture].nom} arrachée : la parcelle est libre.`);
   },
   // FLU-12 : les cases traversées d'un glissement, labourées dans l'ordre ; on s'arrête au
-  // plafond ou à court d'énergie. Un seul rendu à la fin.
+  // plafond ou à court de gestes. Un seul rendu à la fin.
   'hoe-many': (target) => {
     const tiles = String(target.dataset.cases || '').split(',').map(Number).filter((t) => Number.isInteger(t));
     let n = 0;

@@ -31,7 +31,7 @@ function journeeSansRien(s) {
 
 test('B-1 : les réglages du jeu coupent chaque pénalité', () => {
   assertEqual(PENALITES_DU_JEU.PENALITES, { PEREMPTION: false, USURE: false, BONHEUR_BAISSE: false, NUIT_SANS_DORMIR: false, SERIE_REMISE: false, RATION_PERDUE: false });
-  assertEqual([PENALITES_DU_JEU.FAIM, PENALITES_DU_JEU.SANS_COUCHAGE, PENALITES_DU_JEU.REVEIL_REPAS], [0, 0, 0]);
+  assertEqual([PENALITES_DU_JEU.FAIM, PENALITES_DU_JEU.SANS_COUCHAGE], [0, 0]);
   assertEqual(PENALITES_DU_JEU.CHEVAL, DATA.CHEVAL.VITESSE, 'un cheval pas nourri va aussi vite');
 });
 
@@ -54,14 +54,6 @@ test('B-1 : 30 jours sans rien faire, rien n\'est perdu (aliments, appareils, bo
   assert(allDevices(s).every((d) => d.usure === 0 && d.usureMs === 0), 'aucun appareil usé');
   assert(bonheur().every((x, i) => x >= b0[i]));
   assertEqual(confiance(), c0, 'la confiance des hameaux n\'a pas dérivé');
-}));
-
-test('B-1 : une nuit venue seule rend l\'énergie ; le réveil ne dépend pas du repas de la famille', () => sansPenalite(() => {
-  const s = ferme();
-  s.energie = 10;
-  for (const m of s.famille.membres) m.affame = true;
-  journeeSansRien(s);
-  assert(s.energie >= DATA.PERSONNAGE.REVEIL_BASE * 0.99 || s.energie >= 99, `énergie au réveil : ${s.energie}`);
 }));
 
 test('B-1 : la faim ne fait plus baisser le bonheur ; une nuit sans couchage non plus', () => sansPenalite(() => {

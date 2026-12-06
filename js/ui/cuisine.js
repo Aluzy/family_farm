@@ -3,7 +3,7 @@ import { EPS } from '../engine/base.js';
 import { isBroken, maintainCost, repairCost } from '../engine/devices.js';
 import { deviceStatus } from '../engine/energy.js';
 import { countItem, penalite, shelfLife } from '../engine/inventory.js';
-import { energyChip } from './energie.js';
+import { gesteChip } from './energie.js';
 import { wheatTotal } from '../engine/animals.js';
 import { etatMoulin } from '../engine/blocs.js';
 import {
@@ -423,7 +423,7 @@ export function renderRecettes() {
   return `
     <div class="section-head">
       <h2>📖 Livre de recette</h2>
-      ${energyChip('cuisiner')}
+      ${gesteChip('cuisiner')}
     </div>
     <p><button type="button" class="btn book-open-btn" data-action="book-open">📖 Feuilleter le livre <span class="chip">essai</span></button></p>
     <p class="muted">Jusqu'à ${queueCapacity(state)} préparations à la suite par atelier : elles s'enchaînent sans clic, ingrédients réservés au lancement${queueCapacity(state) < 10 ? ' (les Préparations en série de l\'Arbre des technologies en permettent 10)' : ''}. Tout ce qui est en cours se termine pendant la nuit. Certaines recettes se débloquent dans l'Arbre des technologies. La farine se fait au Moulin, dans son propre menu.</p>

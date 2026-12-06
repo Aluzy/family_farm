@@ -2,14 +2,12 @@ import { DATA } from './catalog.js';
 import { EPS } from './base.js';
 import { allDevices, fail, isBroken, needsService, newDayStats, storageCapacity, storedEnergy } from './devices.js';
 import { awakeHours, awakeMsAtHour, awakeRequired, bedtimeDue, midnightMs, nightActive, nightLengthMs } from './clock.js';
-import { expiringSoon, penalite, spoil } from './inventory.js';
+import { expiringSoon, spoil } from './inventory.js';
 import { fridgeCoversNight, fridgeNight, fridgeUnits, nightPower } from './fridge.js';
 import { feedFamily, newNightStats } from './family.js';
-import { jaugeFamille } from './repas.js';
 import { allPlots, growDue, readyCrops } from './crops.js';
 import { amitieDe } from './amitie.js';
 import { invitationsNuit } from './invitations.js';
-import { energyMax, restoreEnergy, wakeEnergy } from './stamina.js';
 import { newStableReport, feedLivestock, fillSilo, layEggs, sheepToShear, strawNeed, strawStock } from './animals.js';
 import { chevalNuit } from './cheval.js';
 import { growOrchard } from './orchard.js';
@@ -94,7 +92,6 @@ export function buildMorningReport(state) {
     energieMangee: state.nuit.energie,
     couverture: state.nuit.couverture,
     mange: { ...state.nuit.mange },
-    energieReveil: state.energie,
     bonheur: state.nuit.bonheur || 0,
     pretes: readyCrops(state),
     // Lot 3 : ce qui a péri cette nuit, et ce qui périra à la prochaine.
@@ -192,11 +189,8 @@ function nuitEntiere(state) {
   growDue(state);
   const report = runNight(state);
   state.nuitEnCours = null;
-  // toute une nuit de sommeil : l'énergie du réveil (sur la ferme générée, seulement couché
-  // sur une paillasse d'une pièce close : nuitCouchee) ; les cycles de pousse jusqu'à 6 h
-  if (nuitCouchee(state)) restoreEnergy(state, state.nuit.couverture);
+  // les cycles de pousse jusqu'à 6 h (les gestes du jour repartent d'eux-mêmes : F20, gestes.js)
   growDue(state);
-  report.energieReveil = state.energie;
   report.pretes = readyCrops(state);
   state.bivouac = null;
   return report;
@@ -225,11 +219,7 @@ export function advanceNight(state, dtMs) {
 }
 function avancerLaNuit(state, dtMs) {
   const n = state.nuitEnCours;
-  const avant = n.ms;
   n.ms = Math.min(nightLengthMs(), n.ms + Math.max(0, Number(dtMs) || 0));
-  // il dort : l'énergie remonte peu à peu ; une nuit venue seule aussi (B-1 : PENALITES.NUIT_SANS_DORMIR
-  // coupée), le personnage se couche quand le joueur n'a pas touché « Dormir »
-  if (n.dort || !penalite('NUIT_SANS_DORMIR')) recoverInSleep(state, n.ms - avant);
   let event = null;
   // les plantes dont le cycle de pousse s'achève (avant minuit : avant la récolte
   // automatique de la nuit)
@@ -245,33 +235,11 @@ function avancerLaNuit(state, dtMs) {
     state.sommeilJour = !!n.dort && heureLever() > DATA.TEMPS.HEURE_REVEIL;
     state.reveil = true;
     state.bivouac = null; // (le récit, lot 8 : la tente se replie au réveil)
-    // l'énergie et les plantes mûres au réveil, pas à minuit
-    if (state.report) { state.report.energieReveil = state.energie; state.report.pretes = readyCrops(state); }
+    // les plantes mûres au réveil, pas à minuit
+    if (state.report) state.report.pretes = readyCrops(state);
     event = 'reveil';
   }
   return event;
-}
-
-// L'énergie que le sommeil de cette nuit vise : REVEIL_BASE + REVEIL_REPAS × la jauge moyenne
-// de la famille (repas.js). Avant minuit, celle d'à présent ; après, celle du coucher.
-export function sleepTarget(state) {
-  const n = state.nuitEnCours;
-  const couverture = n && n.minuit && state.nuit && Number.isFinite(state.nuit.couverture) ? state.nuit.couverture
-    : jaugeFamille(state);
-  return wakeEnergy(state, couverture);
-}
-
-// En dormant, l'énergie remonte peu à peu : PERSONNAGE.SOMMEIL_HEURES heures de sommeil
-// pour atteindre sleepTarget (`ms` : temps d'horloge dormi). Une énergie plus haute est gardée.
-// Sur la ferme générée, sans paillasse dans une pièce close, on ne dort pas : rien ne revient.
-export function recoverInSleep(state, ms) {
-  if (!(ms > 0) || !nuitCouchee(state)) return state.energie;
-  const cible = sleepTarget(state);
-  const e = Number(state.energie) || 0;
-  if (e >= cible) return e;
-  const parMs = cible / (DATA.PERSONNAGE.SOMMEIL_HEURES * DATA.TEMPS.SECONDES_PAR_HEURE * 1000);
-  state.energie = Math.min(cible, energyMax(state), Math.round(e + parMs * ms));
-  return state.energie;
 }
 
 // « Dormir » : le personnage dort dans son lit, la nuit défile en accéléré (une heure toutes

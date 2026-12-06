@@ -930,7 +930,7 @@ function expedition(tile) {
   if (!dehors) faimDite = false;
   else if (!faimDite && alerteFaim(state)) {
     faimDite = true;
-    notify('🎒 Ton énergie baisse et ton sac à provisions est vide : rentre à la ferme pour manger.', { kind: 'alerte', cible: { fenetre: 'famille' } });
+    notify('🎒 Tes gestes s\'épuisent et ton sac à provisions est vide : rentre à la ferme pour manger.', { kind: 'alerte', cible: { fenetre: 'famille' } });
   }
   dehorsAvant = dehors;
   // (F14 : le café ou la bière du joueur changent sa vitesse à pied, effets-plats.js)

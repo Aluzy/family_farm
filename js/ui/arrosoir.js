@@ -2,12 +2,11 @@ import { escapeHtml } from '../engine/format.js';
 import { choisirLit, couchages, dormeurDuLit, litDuPrincipal } from '../engine/blocs.js';
 import { aArrosoir, arrosoirARemplir, iconeArrosoir, jaugeArrosoir, niveauArrosoir, remplirArrosoir } from '../engine/arrosoir.js';
 import { executer } from './commandes.js';
-import { GROUPE_MIN, groupDiscount } from '../engine/automation.js';
 import { TIRED } from '../engine/stamina.js';
 import { memberName } from '../engine/family.js';
 import { asleep } from '../engine/night.js';
 import { mainCharacter } from '../engine/depart.js';
-import { arrosoirMode, enLigne, setCoucher, setArrosoirMode, state } from './store.js';
+import { arrosoirMode, setCoucher, setArrosoirMode, state } from './store.js';
 import { actionGoToBed } from './stage-windows.js';
 import { villageoisDe } from '../engine/villageois.js';
 import { persistState } from './storage.js';
@@ -49,7 +48,7 @@ export function arrosoirContenu() {
 // Arroser en glissant (js/farm-stage.js arroseStart) : les cultures tracées, un geste d'arrosoir sur chacune qui a
 // encore soif, dans l'ordre du tracé (le personnage y passe ensuite, js/fermier.js). L'arrosoir vide en chemin : il va
 // le remplir au puits, et les cultures qui restent sont arrosées quand il est plein (arrosageReste, repris par
-// puiserFromStage). Plus d'énergie, ou une autre raison : on s'arrête.
+// puiserFromStage). Plus de gestes, ou une autre raison : on s'arrête.
 let arrosageReste = [];
 
 function parcelleDeCase(c) {
@@ -61,7 +60,6 @@ function parcelleDeCase(c) {
 function arroserCases(cases) {
   arrosageReste = [];
   let n = 0, raison = '', vide = false;
-  const avant = Number(state.energie) || 0;
   for (let i = 0; i < cases.length; i++) {
     const p = parcelleDeCase(cases[i]);
     if (!p || !p.culture || p.arrose) continue;
@@ -72,8 +70,6 @@ function arroserCases(cases) {
     raison = raison || r.error;
     if (r.error === TIRED) break;
   }
-  // (un tracé d'au moins GROUPE_MIN cases : une action groupée, comme « Arroser tout »)
-  if (cases.length >= GROUPE_MIN && !enLigne) groupDiscount(state, avant);   // (en ligne, pas de remise)
   if (n) persistState();
   refresh();
   // (l'arrosage réussi ne se dit pas : seuls les refus s'affichent)

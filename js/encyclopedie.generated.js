@@ -493,7 +493,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "potager",
      "terme": "Zone de culture",
-     "description": "Toute l'herbe de la carte où poussent les cultures de plein air : les légumes (carotte, patate, tomate, courgette, aubergine, oignon, poivron, ail, épinard, fraise), le blé (une fois le Silo construit), le tournesol, le riz et le houblon. Chaque culture arrive à son niveau et suit les mêmes règles : une plante arrosée gagne un stade 24 heures plus tard, puis redemande de l'eau. La houe y change une tuile d'herbe en terre, n'importe où sur la carte, sauf sur les chemins, l'eau, les pierres, les arbres et les arbustes, et aux abords des bâtiments. Le nombre de tuiles de terre est plafonné par le niveau. Un appui sur une terre y sème, l'arrose ou la récolte ; s'il n'y a rien à faire, une petite bulle dit où elle en est (arrosée, mûre dans quelques heures). Sans outil en main, un glissement du doigt d'une terre vide à l'autre les allume en vert : au relâchement, on choisit la graine une seule fois : une graine irisée se pose sur chacune, et le personnage va les semer dans l'ordre (la graine et l'énergie partent à chaque geste). Un appui long sur une terre ouvre la fenêtre de la zone : toutes les parcelles, « Planter partout », « Arroser tout », « Récolter tout » et le semis automatique. L'asperseur arrose tout seul les 8 tuiles autour de lui ; la récolte et le semis (robot) s'automatisent dans l'Arbre des technologies.",
+     "description": "Toute l'herbe de la carte où poussent les cultures de plein air : les légumes (carotte, patate, tomate, courgette, aubergine, oignon, poivron, ail, épinard, fraise), le blé (une fois le Silo construit), le tournesol, le riz et le houblon. Chaque culture arrive à son niveau et suit les mêmes règles : une plante arrosée gagne un stade 24 heures plus tard, puis redemande de l'eau. La houe y change une tuile d'herbe en terre, n'importe où sur la carte, sauf sur les chemins, l'eau, les pierres, les arbres et les arbustes, et aux abords des bâtiments. Le nombre de tuiles de terre est plafonné par le niveau. Un appui sur une terre y sème, l'arrose ou la récolte ; s'il n'y a rien à faire, une petite bulle dit où elle en est (arrosée, mûre dans quelques heures). Sans outil en main, un glissement du doigt d'une terre vide à l'autre les allume en vert : au relâchement, on choisit la graine une seule fois : une graine irisée se pose sur chacune, et le personnage va les semer dans l'ordre (la graine part à chaque geste ; semer ne coûte pas de geste). Un appui long sur une terre ouvre la fenêtre de la zone : toutes les parcelles, « Planter partout », « Arroser tout », « Récolter tout » et le semis automatique. L'asperseur arrose tout seul les 8 tuiles autour de lui ; la récolte et le semis (robot) s'automatisent dans l'Arbre des technologies.",
      "liens": [
       "arrosoir",
       "carotte",
@@ -553,7 +553,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "verger",
      "terme": "Verger",
-     "description": "Les arbres fruitiers de la ferme : pommier, poirier, cerisier, abricotier et pêcher. Un jeune arbre se commande au port (le catalogue d'import, dès son premier rang : il arrive au passage suivant du bac) et se plante depuis sa fiche de l'Inventaire (« Planter », puis une case en surbrillance sur la carte), dehors, à au moins 3 cases d'un autre arbre planté. L'arbre passe par 4 dessins : jeune arbre, arbuste, arbre (5 nuits chacun), puis arbre en fruits, 15 nuits après sa plantation. Les fruits attendent sur l'arbre : un appui le cueille (6 fruits, 4 énergie, 20 XP), et l'arbre redonne ses fruits 3 nuits plus tard, toute l'année. La Récolte du verger, dans l'Arbre des technologies, les cueille la nuit ; un villageois au verger aussi. Il ne s'arrose pas.",
+     "description": "Les arbres fruitiers de la ferme : pommier, poirier, cerisier, abricotier et pêcher. Un jeune arbre se commande au port (le catalogue d'import, dès son premier rang : il arrive au passage suivant du bac) et se plante depuis sa fiche de l'Inventaire (« Planter », puis une case en surbrillance sur la carte), dehors, à au moins 3 cases d'un autre arbre planté. L'arbre passe par 4 dessins : jeune arbre, arbuste, arbre (5 nuits chacun), puis arbre en fruits, 15 nuits après sa plantation. Les fruits attendent sur l'arbre : un appui le cueille (6 fruits, un geste de cueillette, 20 XP), et l'arbre redonne ses fruits 3 nuits plus tard, toute l'année. La Récolte du verger, dans l'Arbre des technologies, les cueille la nuit ; un villageois au verger aussi. Il ne s'arrose pas.",
      "liens": [
       "pommier",
       "poirier",
@@ -762,7 +762,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "ramassage",
      "terme": "Ramassage",
-     "description": "Chaque matin, des petites pierres et des morceaux de bois apparaissent sur l'herbe de la ferme, et des baies sur les buissons : un appui les ramasse (pierre, bois, baies), pour un peu d'énergie. Les baies se cueillent sans énergie : de quoi manger quand il n'y a plus rien.",
+     "description": "Chaque matin, des petites pierres et des morceaux de bois apparaissent sur l'herbe de la ferme, et des baies sur les buissons : un appui les ramasse (pierre, bois, baies), sans geste pour la pierre et le bois. Les baies se cueillent pour un geste de cueillette : de quoi manger quand il n'y a plus rien.",
      "liens": [
       "bois_et_pierre",
       "buissons",
@@ -846,7 +846,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "buissons",
      "terme": "Buissons et baies",
-     "description": "Chaque matin, des buissons de la ferme portent des baies (3 sur un petit buisson, 5 sur un grand), qui se cueillent sans énergie. La hache les coupe d'un coup (2 bois pour un grand, 1 pour un petit) ; ils repoussent quelques jours plus tard, sauf si l'on a bâti sur leur place.",
+     "description": "Chaque matin, des buissons de la ferme portent des baies (3 sur un petit buisson, 5 sur un grand), qui se cueillent pour un geste de cueillette. La hache les coupe d'un coup (2 bois pour un grand, 1 pour un petit) ; ils repoussent quelques jours plus tard, sauf si l'on a bâti sur leur place.",
      "liens": [
       "hache",
       "ramassage"
@@ -921,7 +921,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "foyer",
      "terme": "Foyer",
-     "description": "La pièce close où l'on dort, avec une paillasse ou un lit. Tant qu'il n'existe pas, rien d'autre ne s'installe (panneau, batterie…). Il faut un couchage par membre de la famille, dans une pièce close : c'est là que chacun dort et que ton personnage reprend son énergie la nuit. Le personnage rentre au foyer le soir et en ressort le matin. Le premier couchage est le sien ; un appui sur un autre lit lui demande s'il le choisit : il y dormira, et le membre qui y dormait prend son ancien lit.",
+     "description": "La pièce close où l'on dort, avec une paillasse ou un lit. Tant qu'il n'existe pas, rien d'autre ne s'installe (panneau, batterie…). Il faut un couchage par membre de la famille, dans une pièce close : c'est là que chacun dort. Le personnage rentre au foyer le soir et en ressort le matin. Le premier couchage est le sien ; un appui sur un autre lit lui demande s'il le choisit : il y dormira, et le membre qui y dormait prend son ancien lit.",
      "liens": [
       "maison",
       "piece_close",
@@ -1177,7 +1177,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "mures",
      "terme": "Mûres",
-     "description": "Dans les forêts du grand monde, les ronciers qui portent des mûres (noires ou rouges ; un roncier en fleur n'en a pas encore) se cueillent à la main : 2 à 4 mûres, pour un peu d'énergie. Le roncier reste là, sans fruits, et en porte de nouveau 3 à 5 jours plus tard ; la hache en main, il se coupe pour 1 bois. Elles se mangent fraîches (elles se gardent peu) ou se vendent.",
+     "description": "Dans les forêts du grand monde, les ronciers qui portent des mûres (noires ou rouges ; un roncier en fleur n'en a pas encore) se cueillent à la main : 2 à 4 mûres, pour un geste de cueillette. Le roncier reste là, sans fruits, et en porte de nouveau 3 à 5 jours plus tard ; la hache en main, il se coupe pour 1 bois. Elles se mangent fraîches (elles se gardent peu) ou se vendent.",
      "liens": [
       "recolte_du_monde",
       "buissons"
@@ -2187,7 +2187,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "outils",
      "terme": "Outils",
-     "description": "Les outils se fabriquent une fois chacun à l'Atelier (onglet Outils) : la houe, la hache, la pioche et la faux avec du bois, de la pierre et de la fibre, et la canne à pêche avec du bois, de la fibre et une pierre. On choisit celui qu'on tient dans la roue des outils de la carte, puis on touche l'herbe, un arbre, un rocher, une touffe d'herbe haute, un minerai ou l'eau. Un appui maintenu sur le personnage qui tient un outil donne un coup fort : il tremble puis frappe quand on relâche ; la hache ou la pioche comptent 2 coups, la faux tournoie et fauche toute l'herbe haute autour de lui, la houe laboure les tuiles autour de lui. Chaque geste coûte de l'énergie et rapporte de l'XP. La branche Outils de l'Arbre des technologies les rend plus efficaces : moins de coups, plus de bois, de pierre, de minerai et de poisson, moins d'énergie.",
+     "description": "Les outils se fabriquent une fois chacun à l'Atelier (onglet Outils) : la houe, la hache, la pioche et la faux avec du bois, de la pierre et de la fibre, et la canne à pêche avec du bois, de la fibre et une pierre. On choisit celui qu'on tient dans la roue des outils de la carte, puis on touche l'herbe, un arbre, un rocher, une touffe d'herbe haute, un minerai ou l'eau. Un appui maintenu sur le personnage qui tient un outil donne un coup fort : il tremble puis frappe quand on relâche ; la hache ou la pioche comptent 2 coups, la faux tournoie et fauche toute l'herbe haute autour de lui, la houe laboure les tuiles autour de lui. Chaque geste prend un des gestes du jour de son outil et rapporte de l'XP. La branche Outils de l'Arbre des technologies les rend plus efficaces : moins de coups, plus de bois, de pierre, de minerai et de poisson, des gestes de plus.",
      "liens": [
       "houe",
       "hache",
@@ -2208,7 +2208,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "houe",
      "terme": "Houe",
-     "description": "Outil fabriqué une seule fois à l'Atelier, avec du bois, une pierre et de la fibre. Houe en main (roue des outils de la carte), un appui sur une tuile d'herbe de la carte la laboure (5 énergie, 10 XP) et un appui sur une terre vide la rebouche, gratuitement. La terre déborde en bordure mi-herbe mi-terre sur les 8 tuiles autour : si l'une d'elles ne peut pas la porter (chemin, eau, pierre, arbre, ou une seule tuile d'herbe prise entre deux terres), la houe refuse et dit pourquoi, comme sur un chemin ou aux abords d'un bâtiment.",
+     "description": "Outil fabriqué une seule fois à l'Atelier, avec du bois, une pierre et de la fibre. Houe en main (roue des outils de la carte), un appui sur une tuile d'herbe de la carte la laboure (un geste de houe, 10 XP) et un appui sur une terre vide la rebouche, gratuitement. La terre déborde en bordure mi-herbe mi-terre sur les 8 tuiles autour : si l'une d'elles ne peut pas la porter (chemin, eau, pierre, arbre, ou une seule tuile d'herbe prise entre deux terres), la houe refuse et dit pourquoi, comme sur un chemin ou aux abords d'un bâtiment.",
      "liens": [
       "outils",
       "potager",
@@ -2222,7 +2222,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "hache",
      "terme": "Hache",
-     "description": "Outil fabriqué une fois à l'Atelier. Hache en main, un appui sur un arbre de la ferme donne un coup : 3 énergie et 1 bois. L'arbre tombe au 3e coup. Sur la ferme, il laisse sa graine (une pomme de pin pour un sapin, un gland pour un autre arbre) et ne repousse pas : on replante sa graine où l'on veut. Dans le grand monde, il repousse de lui-même 5 à 8 jours plus tard, si l'on est passé par là. Les buissons de la ferme tombent d'un coup, avec leurs baies.",
+     "description": "Outil fabriqué une fois à l'Atelier. Hache en main, un appui sur un arbre de la ferme donne un coup : un geste de hache et 1 bois. L'arbre tombe au 3e coup. Sur la ferme, il laisse sa graine (une pomme de pin pour un sapin, un gland pour un autre arbre) et ne repousse pas : on replante sa graine où l'on veut. Dans le grand monde, il repousse de lui-même 5 à 8 jours plus tard, si l'on est passé par là. Les buissons de la ferme tombent d'un coup, avec leurs baies.",
      "liens": [
       "graines_d_arbre",
       "bois_et_pierre",
@@ -2236,7 +2236,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "faux",
      "terme": "Faux",
-     "description": "Outil fabriqué une fois à l'Atelier. Faux en main, un appui sur une touffe d'herbe haute de la carte la fauche : 3 énergie et 1 fibre qui tombe au sol. La touffe repousse 2 à 4 jours plus tard. C'est la seule façon d'avoir de la fibre, et donc de la paille (la botteleuse).",
+     "description": "Outil fabriqué une fois à l'Atelier. Faux en main, un appui sur une touffe d'herbe haute de la carte la fauche : un geste de faux et 1 fibre qui tombe au sol. La touffe repousse 2 à 4 jours plus tard. C'est la seule façon d'avoir de la fibre, et donc de la paille (la botteleuse).",
      "liens": [
       "outils",
       "fibre",
@@ -2250,7 +2250,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "pioche",
      "terme": "Pioche",
-     "description": "Outil fabriqué une fois à l'Atelier. Pioche en main, un appui sur un rocher donne un coup : 3 énergie et 1 pierre. Le rocher se casse au 3e coup et revient 1 à 3 jours plus tard. Dans le grand monde, elle casse aussi les rochers, les gros blocs et les éboulis de la montagne. Un caillou (un rocher d'une seule case) se ramasse aussi à la main, sans pioche : un appui dessus, et 1 pierre va dans l'inventaire. Elle brise aussi les gisements (leur minerai) et les cristaux de la montagne.",
+     "description": "Outil fabriqué une fois à l'Atelier. Pioche en main, un appui sur un rocher donne un coup : un geste de pioche et 1 pierre. Le rocher se casse au 3e coup et revient 1 à 3 jours plus tard. Dans le grand monde, elle casse aussi les rochers, les gros blocs et les éboulis de la montagne. Un caillou (un rocher d'une seule case) se ramasse aussi à la main, sans pioche : un appui dessus, et 1 pierre va dans l'inventaire. Elle brise aussi les gisements (leur minerai) et les cristaux de la montagne.",
      "liens": [
       "outils",
       "bois_et_pierre",
@@ -2265,7 +2265,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "canne_a_peche",
      "terme": "Canne à pêche",
-     "description": "Outil fabriqué à l'Atelier (du bois, des fibres pour la ligne, une pierre), puis amélioré : en cuivre, en fer, en or (des lingots et des cordes, sur la canne d'avant). Canne en main, un appui sur un lac ou sur la mer lance la ligne (4 énergie avec la canne en bois, moins avec les autres). Il arrive que rien ne morde.",
+     "description": "Outil fabriqué à l'Atelier (du bois, des fibres pour la ligne, une pierre), puis amélioré : en cuivre, en fer, en or (des lingots et des cordes, sur la canne d'avant). Canne en main, un appui sur un lac ou sur la mer lance la ligne (un geste de canne). Il arrive que rien ne morde.",
      "liens": [
       "outils",
       "peche"
@@ -2347,7 +2347,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "peche",
      "terme": "Pêche et poissons",
-     "description": "Deux eaux sur l'île : les lacs (eau douce, 6 prises par jour au plus, tous les lacs ensemble) et la mer (8). La canne en bois prend le goujon et la truite au lac, l'anchois et la sardine en mer ; la canne en cuivre y ajoute le brochet et la dorade ; en fer, l'omble chevalier et le bar ; en or, le saumon, au lac comme en mer. Une meilleure canne coûte moins d'énergie le lancer (4 en bois, 2 en or), donne plus de prises par jour (+6 en or) et fait mordre plus souvent : en fer, un poisson à 85 % des lancers au moins ; en or, jamais bredouille. Le poisson frais se garde 2 nuits : il se mange, se vend ou se cuisine (poisson grillé à l'ail, quenelle de poisson).",
+     "description": "Deux eaux sur l'île : les lacs (eau douce, 6 prises par jour au plus, tous les lacs ensemble) et la mer (8). La canne en bois prend le goujon et la truite au lac, l'anchois et la sardine en mer ; la canne en cuivre y ajoute le brochet et la dorade ; en fer, l'omble chevalier et le bar ; en or, le saumon, au lac comme en mer. Une meilleure canne donne plus de prises par jour (+6 en or) et fait mordre plus souvent : en fer, un poisson à 85 % des lancers au moins ; en or, jamais bredouille. Le poisson frais se garde 2 nuits : il se mange, se vend ou se cuisine (poisson grillé à l'ail, quenelle de poisson).",
      "liens": [
       "canne_a_peche",
       "poisson_grille",
@@ -2903,7 +2903,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bouton_dormir",
      "terme": "Bouton « Zzz » (Dormir)",
-     "description": "Bouton « Zzz », en bas à droite, qui n'apparaît que la nuit (de 22 h à 6 h) : il envoie le personnage dans son lit. Tant qu'il dort, ses actions sont bloquées, la nuit défile en accéléré (une heure toutes les 3 secondes) et son énergie remonte peu à peu (8 heures de sommeil pour celle du réveil). À minuit, la nuit passe : les automatisations récoltent, les poules nourries pondent, les moutons et les vaches mangent leur paille (laine, lait) et les aliments vieillissent.",
+     "description": "Bouton « Zzz », en bas à droite, qui n'apparaît que la nuit (de 22 h à 6 h) : il envoie le personnage dans son lit. Tant qu'il dort, ses actions sont bloquées, la nuit défile en accéléré (une heure toutes les 3 secondes). À minuit, la nuit passe : les automatisations récoltent, les poules nourries pondent, les moutons et les vaches mangent leur paille (laine, lait) et les aliments vieillissent.",
      "liens": [
       "horloge",
       "repas",
@@ -2916,8 +2916,8 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "energie_personnage",
-     "terme": "Énergie du personnage",
-     "description": "Jauge de 0 à 100, plus l'endurance (⚡ dans le bandeau), que dépense chaque action faite au clic : couper 3, piocher 3, pêcher 4, labourer 5, planter 3, arroser 2, récolter 4, cueillir 4, tondre 8, cuisiner 3, cuire au four 3, moudre 1 par blé, presser 1. À 0, plus d'action au clic jusqu'à un en-cas ou une nuit de sommeil. Au réveil, elle remonte à 100 % de la jauge, s'il a un lit dans une pièce close, même si la nuit est venue sans qu'il soit allé se coucher. Le bonheur de la famille, les technologies et l'équipement réduisent ses coûts, jamais sous 40 % du coût de base ; les automatisations n'en dépensent pas.",
+     "terme": "Gestes du jour",
+     "description": "Chaque outil donne au personnage 8 gestes par jour au niveau 1 : la houe (labourer), l'arrosoir, la hache (couper), la pioche, la faux, la canne (pêcher), la cueillette et la cuisine. La médaille du bandeau montre ceux de l'outil en main. Ramasser au sol la pierre et le bois, semer, récolter, tondre, fabriquer, vendre et bâtir ne coûtent rien. Un outil sans geste refuse le suivant ; les autres outils restent. Un meilleur outil élargit le geste sans en donner de plus. Un repas, à n'importe quelle heure, remet tous les compteurs à zéro ; un plat donne 1 geste de plus par outil jusqu'au repas suivant. Une journée sans repas en retire 1 par outil le lendemain. Les technologies et l'équipement en donnent de plus ; les automatisations n'en prennent pas.",
      "liens": [
       "repas",
       "en_cas",
@@ -2932,8 +2932,8 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "endurance",
-     "terme": "Endurance",
-     "description": "Énergie gagnée avec les niveaux : la jauge du personnage grandit de 5 par niveau au-delà du premier (100 au niveau 1, 145 au niveau 10).",
+     "terme": "Gestes et niveaux",
+     "description": "Chaque niveau au-delà du premier donne 1 geste de plus par jour à chaque outil.",
      "liens": [
       "energie_personnage",
       "niveaux"
@@ -2945,7 +2945,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "en_cas",
      "terme": "En-cas",
-     "description": "Aliment mangé dans la journée depuis l'Inventaire (bouton « Manger ») : il rend sa valeur au personnage (son énergie ÷ 5, + 10 %, arrondie au-dessus : la même qu'à la boîte à nourriture), sans dépasser le maximum. La technologie Goûter de l'Arbre des technologies augmente ce gain de 50 %.",
+     "description": "Aliment mangé dans la journée depuis l'Inventaire (bouton « Manger ») : les gestes du jour repartent de zéro. Un plat donne en plus 1 geste par outil jusqu'au repas suivant ; un aliment simple ne se mange que si un outil a déjà servi. La technologie Goûter de l'Arbre des technologies fait compter tout repas comme un plat.",
      "liens": [
       "energie_personnage",
       "arbre_technologique"
@@ -2957,7 +2957,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bonheur",
      "terme": "Bonheur",
-     "description": "Valeur de 0 à 100 pour chaque membre de la famille (60 au départ). Chaque nuit, il fait 25 % du chemin vers sa cible : 40, plus les meubles de la maison (le bonheur de chacun, jusqu'à 30 en tout), plus les plats mangés dans la journée : chacun des 3 meilleurs plats différents ajoute 3 (Cuisine) ou 5 (Four), +2 avec de l'huile ou un fruit, +4 avec du cacao, du café ou de la vanille ; les aliments crus ne donnent rien. Une table variée ajoute encore +4 à partir de 4 plats différents dans la journée, +8 à partir de 6. La nuit, il ne fait que monter : ni la faim, ni une nuit sans paillasse, ni ton absence ne le font baisser. De bons repas et une maison meublée le portent plus haut. Le bonheur moyen réduit les coûts d'énergie du personnage : jusqu'à moitié prix à 100 de bonheur.",
+     "description": "Valeur de 0 à 100 pour chaque membre de la famille (60 au départ). Chaque nuit, il fait 25 % du chemin vers sa cible : 40, plus les meubles de la maison (le bonheur de chacun, jusqu'à 30 en tout), plus les plats mangés dans la journée : chacun des 3 meilleurs plats différents ajoute 3 (Cuisine) ou 5 (Four), +2 avec de l'huile ou un fruit, +4 avec du cacao, du café ou de la vanille ; les aliments crus ne donnent rien. Une table variée ajoute encore +4 à partir de 4 plats différents dans la journée, +8 à partir de 6. La nuit, il ne fait que monter : ni la faim, ni une nuit sans paillasse, ni ton absence ne le font baisser. De bons repas et une maison meublée le portent plus haut. Le bonheur joue sur l'amitié, pas sur les gestes du personnage.",
      "liens": [
       "repas",
       "energie_personnage",
@@ -3035,7 +3035,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "automatisation",
      "terme": "Automatisation",
-     "description": "Tâche effectuée sans intervention : arrosage (les asperseurs posés, chaque matin), récolte et semis (le robot, chaque matin), nourrissage des poules, tonte et cueillette du verger (la nuit). L'asperseur se fabrique à l'Atelier ; le reste s'obtient par une technologie de l'Arbre des technologies. Rien de cela ne coûte d'énergie au personnage.",
+     "description": "Tâche effectuée sans intervention : arrosage (les asperseurs posés, chaque matin), récolte et semis (le robot, chaque matin), nourrissage des poules, tonte et cueillette du verger (la nuit). L'asperseur se fabrique à l'Atelier ; le reste s'obtient par une technologie de l'Arbre des technologies. Rien de cela ne prend de geste au personnage.",
      "liens": [
       "arbre_technologique",
       "energie_personnage",
@@ -3106,7 +3106,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "actions_groupees",
      "terme": "Actions groupées",
-     "description": "Boutons « Arroser tout » et « Récolter tout » de la Zone de culture et de la Serre (technologie Outils de jardin) : une tentative par parcelle, chacune payée en énergie comme un clic.",
+     "description": "Boutons « Arroser tout » et « Récolter tout » de la Zone de culture et de la Serre (technologie Outils de jardin) : une tentative par parcelle, chacune payée d'un geste comme un clic (arroser ; récolter ne coûte rien).",
      "liens": [
       "arbre_technologique",
       "energie_personnage"
@@ -3230,7 +3230,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "personnage_principal",
      "terme": "Personnage principal",
-     "description": "L'adulte de la famille qui tient la ferme au quotidien : c'est son énergie qui baisse à chaque action. Il se choisit sur l'écran « Ta famille », puis dans la Famille (⭐) ; il ne peut pas quitter la famille.",
+     "description": "L'adulte de la famille qui tient la ferme au quotidien : c'est lui qui fait les gestes du jour. Il se choisit sur l'écran « Ta famille », puis dans la Famille (⭐) ; il ne peut pas quitter la famille.",
      "liens": [
       "famille",
       "energie_personnage"
@@ -3298,7 +3298,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "chapeau_de_paille",
      "terme": "Chapeau de paille",
-     "description": "Tressé à l'Atelier avec de la paille et une fibre. Au soleil, de 11 h à 17 h, le personnage principal se fatigue moins pour labourer, planter, arroser, récolter, cueillir et faucher (10 % d'énergie en moins). Il existe en taille enfant.",
+     "description": "Tressé à l'Atelier avec de la paille et une fibre. Au soleil, de 11 h à 17 h, le personnage principal a 1 geste de plus par jour à la houe, à l'arrosoir, à la cueillette et à la faux. Il existe en taille enfant.",
      "liens": [
       "equipement",
       "energie_personnage"
@@ -3322,7 +3322,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "gants_de_travail",
      "terme": "Gants de travail",
-     "description": "Des gants de tissu de laine. Le personnage principal dépense 20 % d'énergie de moins pour couper (la hache) et piocher (la pioche). Pour les adultes seulement. Ils viendront d'un commerce de l'île.",
+     "description": "Des gants de tissu de laine. Le personnage principal a 1 geste de plus par jour à la hache et à la pioche. Pour les adultes seulement. Ils viendront d'un commerce de l'île.",
      "liens": [
       "equipement",
       "hache",
@@ -3335,7 +3335,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "tablier_de_jardinier",
      "terme": "Tablier de jardinier",
-     "description": "Un tablier vert de fibres tressées, fabriqué à l'Atelier. Le personnage principal dépense 15 % d'énergie de moins pour labourer, planter, arroser, récolter et cueillir. Un autre membre qui le porte a moins faim quand il aide (25 % de moins). Il se porte sur le corps, comme la salopette et le manteau : un des trois. Il existe en taille enfant.",
+     "description": "Un tablier vert de fibres tressées, fabriqué à l'Atelier. Le personnage principal a 1 geste de plus par jour à la houe, à l'arrosoir et à la cueillette. Un autre membre qui le porte a moins faim quand il aide (25 % de moins). Il se porte sur le corps, comme la salopette et le manteau : un des trois. Il existe en taille enfant.",
      "liens": [
       "equipement",
       "potager"
@@ -3347,7 +3347,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "salopette_solide",
      "terme": "Salopette solide",
-     "description": "Une salopette de laine épaisse aux boucles de fer. Le personnage principal dépense 8 % d'énergie de moins pour tous ses gestes. Pour les adultes seulement. Elle viendra d'un commerce de l'île.",
+     "description": "Une salopette de laine épaisse aux boucles de fer. Le personnage principal a 1 geste de plus par jour à chaque outil. Pour les adultes seulement. Elle viendra d'un commerce de l'île.",
      "liens": [
       "equipement",
       "energie_personnage"
@@ -3359,7 +3359,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "manteau_chaud",
      "terme": "Manteau chaud",
-     "description": "Un manteau de laine rouge au col fourré. Loin de la ferme, dans le vent et le froid du grand monde, le personnage principal dépense 15 % d'énergie de moins pour tous ses gestes. Il existe en taille enfant. Il viendra d'un commerce de l'île.",
+     "description": "Un manteau de laine rouge au col fourré. Loin de la ferme, dans le vent et le froid du grand monde, le personnage principal a 1 geste de plus par jour à chaque outil. Il existe en taille enfant. Il viendra d'un commerce de l'île.",
      "liens": [
       "equipement",
       "grand_monde"
@@ -3371,7 +3371,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "sac_a_provisions",
      "terme": "Sac à provisions",
-     "description": "La quatrième case de la fiche du personnage principal. Le petit sac (fibres) tient 6 portions, le grand (laine et fibres, dès le niveau des moutons) 12 ; un premier sac est offert au didacticiel, avant de sortir de la ferme. Il se remplit à la ferme, d'aliments de l'inventaire ou du réfrigérateur, et ce qu'il contient périme comme dans l'inventaire. Loin de la ferme, le personnage ne mange que ce qu'il y a dans son sac : « Manger » y puise et dit quand il est vide ; une alerte prévient quand on sort avec un sac vide ou presque, et quand l'énergie baisse loin de la ferme, le sac vide. Sur la ferme, rien ne change.",
+     "description": "La quatrième case de la fiche du personnage principal. Le petit sac (fibres) tient 6 portions, le grand (laine et fibres, dès le niveau des moutons) 12 ; un premier sac est offert au didacticiel, avant de sortir de la ferme. Il se remplit à la ferme, d'aliments de l'inventaire ou du réfrigérateur, et ce qu'il contient périme comme dans l'inventaire. Loin de la ferme, le personnage ne mange que ce qu'il y a dans son sac : « Manger » y puise et dit quand il est vide ; une alerte prévient quand on sort avec un sac vide ou presque, et quand les gestes s'épuisent loin de la ferme, le sac vide. Sur la ferme, rien ne change.",
      "liens": [
       "equipement",
       "energie_personnage",
@@ -3387,7 +3387,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "tente",
      "terme": "Tente et bivouac",
-     "description": "La tente se fabrique à l'Atelier et se porte depuis la fiche du personnage, à côté du sac. Loin de la ferme, la nuit, « Dormir » la plante là où il est : il y dort, son énergie remonte comme dans un lit, et il se réveille au même endroit. Sans tente, il rentre dormir à la ferme. Pendant ce temps, ton compagnon garde la ferme.",
+     "description": "La tente se fabrique à l'Atelier et se porte depuis la fiche du personnage, à côté du sac. Loin de la ferme, la nuit, « Dormir » la plante là où il est : il y dort comme dans un lit, et il se réveille au même endroit. Sans tente, il rentre dormir à la ferme. Pendant ce temps, ton compagnon garde la ferme.",
      "liens": [
       "sac_a_provisions",
       "adulte",

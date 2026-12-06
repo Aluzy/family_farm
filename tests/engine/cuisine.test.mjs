@@ -3,9 +3,9 @@
    Lancer seul : node --test tests/engine/cuisine.test.mjs (ou node tests/run-tests.mjs cuisine).
    ========================================================================== */
 
-import { actionCost, addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll, hasTech, ingredientOptions, isBroken, isBuyable, isPerishable, loadShedding, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent, recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, snackEnergy, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects, techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, wakeEnergy, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
+import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll, hasTech, ingredientOptions, isBroken, isBuyable, isPerishable, loadShedding, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent, recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects, techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
 import {
-  avecPuits, affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
+  avecPuits, affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, gestesFaits, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- Lot 5 : stations, recettes, Livre de recette ---------- */
@@ -598,26 +598,16 @@ test('arbre v2 : entretien automatique la nuit', () => {
 });
 
 test('arbre v2 : effets sur les cultures et l\'élevage', () => {
-  // Fluidité (FLU-10) : Arroser tout, Récolter tout dès le départ ; Outils de jardin :
-  // 25 % d'énergie en moins sur ces actions groupées
+  // Fluidité (FLU-10) : Arroser tout, Récolter tout dès le départ, un geste d'arrosoir par parcelle (F20)
   const g = garden();
   testAddSeeds(g);
   plant(g, 'potager-1', 'carotte');
   plant(g, 'potager-2', 'carotte');
   plantRipe(g, 'potager-3', 'patate');
-  const e0 = g.energie;
-  assertEqual(waterAll(g, 'potager'), { ok: true, arrosees: 2, sansEau: 0, raison: '' }, 'sans le nœud');
-  assertEqual(e0 - g.energie, 2 * actionCost(g, 'arroser'), 'même énergie qu\'à la main');
+  assertEqual(waterAll(g, 'potager'), { ok: true, arrosees: 2, sansEau: 0, raison: '' });
+  assertEqual(gestesFaits(g, 'arrosoir'), 2, 'les gestes qu\'à la main');
   assertEqual(harvestAll(g, 'potager').recoltees, 1);
   assertEqual(harvestAll(g, 'potager').ok, false, 'plus rien de mûr');
-  const o = garden();
-  testAddSeeds(o);
-  grantTech(o, 'cu_outils');
-  plant(o, 'potager-1', 'carotte');
-  plant(o, 'potager-2', 'carotte');
-  const e1 = o.energie;
-  assert(waterAll(o, 'potager').ok);
-  assertEqual(e1 - o.energie, 2 * actionCost(o, 'arroser') - Math.floor((2 * actionCost(o, 'arroser') * 25) / 100), 'Outils de jardin : −25 %');
   // Sélection des semences : +1 graine (carotte : 2 à 3 au lieu de 1 à 2)
   const m = garden();
   grantTech(m, 'cu_semences');
@@ -653,17 +643,10 @@ test('arbre v2 : effets sur les cultures et l\'élevage', () => {
   assertEqual([rep.auto.tondus, countItem(u, 'laine')], [2, 2]);
 });
 
-test('arbre v2 : effets sur la famille (Bon sommeil, Goûter, Cellier)', () => {
+test('arbre v2 : effets sur la famille (Cellier)', () => {
   const s = garden();
   testSetLevel(s, 1);
-  // Bon sommeil : +10 au réveil (repas manqué : 60 → 70 ; repas complet : 100, le maximum)
-  assertEqual(wakeEnergy(s, 0), 60000);
-  grantTech(s, 'fa_sommeil');
-  assertEqual([wakeEnergy(s, 0), wakeEnergy(s, 50), wakeEnergy(s, 100)], [70000, 90000, 100000]);
-  // Goûter : un en-cas rend 50 % de plus (gratin : valeur 33, puis 49,5)
-  assertEqual(snackEnergy(s, 'gratin_patates'), 33000);
-  grantTech(s, 'fa_gouter');
-  assertEqual(snackEnergy(s, 'gratin_patates'), 49500);
+  // (Bon sommeil et Goûter jouaient sur l'énergie en points, partie avec F20)
   // Cellier : +1 nuit hors frigo pour ce qui périme, rien pour le reste
   grantTech(s, 'fa_cellier');
   setInv(s, {});

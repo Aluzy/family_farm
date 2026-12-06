@@ -2,10 +2,10 @@
    Tests du moteur : l'effet d'un plat (docs/jeu.md § 16, F14 ; js/engine/ile/effets-plats.js).
    - les données : le café, +25 % à pied pendant 6 h ; la bière, −20 % pendant 4 h et +2 d'amitié ;
    - bu, l'effet commence ; il dure ses heures de jeu, puis s'arrête ; le coucher l'arrête ;
-   - un seul effet à la fois : le suivant remplace le précédent ; un plat à effet se boit l'énergie au maximum ;
+   - un seul effet à la fois : le suivant remplace le précédent ; un plat à effet se boit sans geste entamé ;
    - la bière : +2 à la première conversation du jour avec un villageois, jusqu'au coucher, même sa vitesse passée ;
    - les plats des bois (l'omelette aux champignons, le pain d'épices) : +1 mûre, champignon, châtaigne pendant 8 h ;
-   - les plats du four et les fromages riches : de l'énergie maximale jusqu'à 22 h ; les tartes : +1 graine pendant 6 h.
+   - les plats du four et les fromages riches : des gestes de plus par outil jusqu'à 22 h ; les tartes : +1 graine pendant 6 h.
    Lancer seul : node tests/run-tests.mjs ile-effets-plats.
    ========================================================================== */
 
@@ -14,17 +14,18 @@ import {
   arriverVillageois,
   DATA,
   eatSnack,
-  energyMax,
+  gestesMax,
   parlerVillageois,
   paroleVillageois,
   testMaisonVillageois,
-  tick,
+  spendEnergy,
+  testFillEnergy,
 } from '../../js/engine/index.js';
 import {
   amitieDuPlat,
   effetDuPlat,
   effetEnCours,
-  enduranceDuPlat,
+  actionsDuPlat,
   texteEffet,
   vitesseDuPlat,
 } from '../../js/engine/ile/effets-plats.js';
@@ -38,11 +39,11 @@ import { assert, assertEqual, boite, garden, partie, plantRipe, test } from './a
 const aHeure = (s, h) => {
   s.awakeMs = (h - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
 };
-// Le joueur boit `item` à `h` heures (un de son inventaire), l'énergie un peu entamée.
+// Le joueur boit `item` à `h` heures (un de son inventaire), un geste entamé.
 function boire(s, item, h = 9) {
   aHeure(s, h);
   addItem(s, item, 1);
-  s.energie = energyMax(s) / 2;
+  spendEnergy(s, 'couper');
   const r = eatSnack(s, item);
   assert(r.ok, r.error);
   return r;
@@ -72,7 +73,7 @@ test("le café : +25 % à pied pendant 6 h de jeu, puis plus rien ; le coucher l
   assertEqual(vitesseDuPlat(s), 1, "le coucher l'a arrêté");
 });
 
-test("un seul effet à la fois : la bière remplace le café ; un plat à effet se boit l'énergie au maximum", () => {
+test('un seul effet à la fois : la bière remplace le café ; un plat à effet se boit sans geste entamé', () => {
   const s = partie(1);
   boire(s, 'cafe_boisson', 9);
   boire(s, 'biere_artisanale', 10);
@@ -80,12 +81,12 @@ test("un seul effet à la fois : la bière remplace le café ; un plat à effet 
   // (la vitesse de la bière dure 4 h ; son amitié, jusqu'au coucher)
   aHeure(s, 14);
   assertEqual([vitesseDuPlat(s), amitieDuPlat(s)], [1, 2]);
-  // (l'énergie au maximum : un plat sans effet ne se mange pas, le café se boit pour son effet)
-  s.energie = energyMax(s);
-  addItem(s, 'pain', 1);
+  // (rien d'entamé : un aliment sans effet ne se mange pas, le café se boit pour son effet)
+  testFillEnergy(s);
+  addItem(s, 'carotte', 1);
   addItem(s, 'cafe_boisson', 1);
-  assertEqual(eatSnack(s, 'pain').ok, false);
-  assert(eatSnack(s, 'cafe_boisson').ok, "le café, l'énergie pleine");
+  assertEqual(eatSnack(s, 'carotte').ok, false);
+  assert(eatSnack(s, 'cafe_boisson').ok, 'le café, rien d’entamé');
   assertEqual([effetEnCours(s).plat, amitieDuPlat(s)], ['cafe_boisson', 0], 'le café a remplacé la bière');
 });
 
@@ -157,29 +158,26 @@ test('les plats des bois : +1 mûre, champignon, châtaigne à chaque cueillette
   assertEqual(texteEffet('pain_epices'), '+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h');
 });
 
-test("les plats du four et les fromages riches : de l'énergie maximale en plus jusqu'à 22 h", () => {
+test("les plats du four et les fromages riches : des gestes de plus par outil jusqu'à 22 h", () => {
   assertEqual(
     ['quiche_epinards', 'tomme_cave', 'gratin_patates', 'raclette'].map((p) => effetDuPlat(p)),
-    [20, 25, 35, 45].map((endurance) => ({ endurance, jusqua: 22 })),
+    [1, 1, 2, 3].map((actions) => ({ actions, jusqua: 22 })),
   );
   const s = partie(1);
   aHeure(s, 9);
-  const max = energyMax(s);
+  const max = gestesMax(s, 'houe');
   boire(s, 'raclette', 18);
-  assertEqual(energyMax(s), max + 45 * 1000, 'la raclette : +45');
-  assertEqual(texteEffet('raclette'), "+45 d'énergie maximale jusqu'à 22 h");
-  s.energie = energyMax(s);
+  const plat = DATA.PERSONNAGE.GESTES.PLAT;
+  assertEqual(gestesMax(s, 'houe'), max + plat + 3, 'la raclette, un plat : +1, et son effet : +3');
+  assertEqual(texteEffet('raclette'), "+3 gestes par outil jusqu'à 22 h");
   aHeure(s, 21.9);
-  assertEqual(energyMax(s), max + 45 * 1000, 'encore à 21 h 54');
+  assertEqual(gestesMax(s, 'houe'), max + plat + 3, 'encore à 21 h 54');
   aHeure(s, 22);
-  assertEqual(energyMax(s), max, 'fini à 22 h');
-  // (le pas du jeu ramène l'énergie à la jauge)
-  tick(s, 0.1);
-  assertEqual(s.energie <= energyMax(s), true, "l'énergie redescend à la jauge");
+  assertEqual(gestesMax(s, 'houe'), max + plat, 'fini à 22 h');
   // (la tomme de cave, un plat de la fromagerie, a son effet aussi)
   const t = partie(1);
   boire(t, 'tomme_cave', 9);
-  assertEqual(enduranceDuPlat(t), 25);
+  assertEqual(actionsDuPlat(t), 1);
 });
 
 test('les tartes aux fruits : +1 graine à chaque récolte à la main au potager pendant 6 h', () => {

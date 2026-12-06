@@ -400,21 +400,11 @@ export function autoMaintain(state) {
 // parcelle compte comme un arrosage manuel). Renvoie { ok, arrosees, sansEau }.
 const inPlace = (lieu) => (p) => p.lieu === lieu;
 
-// Fluidité (FLU-10) : disponible dès le niveau 1, même eau, énergie et XP qu'à la main.
-// Arbre v2 (Outils de jardin) : ces actions groupées coûtent `groupeEconome` % d'énergie en
-// moins (rendus après coup).
+// Fluidité (FLU-10) : disponible dès le niveau 1, mêmes gestes et XP qu'à la main (F20 : un geste par case).
 // Un geste en glissant (arroser, semer) sur au moins GROUPE_MIN cases compte comme une action groupée.
 export const GROUPE_MIN = 3;
 
-// La technologie « groupe économe » : une part de l'énergie dépensée depuis `before` est rendue.
-export function groupDiscount(state, before) {
-  const pct = techFlag(state, 'groupeEconome') || 0;
-  const spent = before - (Number(state.energie) || 0);
-  if (pct > 0 && spent > 0) state.energie += Math.floor((spent * pct) / 100);
-}
-
 export function waterAll(state, lieu) {
-  const before = Number(state.energie) || 0;
   let arrosees = 0;
   let sansEau = 0;
   let raison = '';
@@ -424,7 +414,6 @@ export function waterAll(state, lieu) {
     else { sansEau += 1; raison = raison || r.error; }
   }
   if (arrosees) noteWateredPlots(state); // le record, une fois pour tout le lot
-  groupDiscount(state, before);
   if (arrosees === 0 && sansEau === 0) return fail('Rien à arroser.');
   if (arrosees === 0) return fail(raison);
   return { ok: true, arrosees, sansEau, raison };
@@ -438,7 +427,6 @@ export function plantAll(state, lieu, culture) {
   if (!plantableCropsFor(state, lieu).includes(culture)) return fail(`${DATA.CULTURES[culture].nom} ne se plante pas encore ici.`);
   const vides = allPlots(state).filter(inPlace(lieu)).filter((x) => !x.culture);
   if (!vides.length) return fail('Aucune parcelle vide.');
-  const before = Number(state.energie) || 0;
   let plantees = 0;
   let raison = '';
   for (const p of vides) {
@@ -446,7 +434,6 @@ export function plantAll(state, lieu, culture) {
     if (!r.ok) { raison = r.error; break; }
     plantees += 1;
   }
-  groupDiscount(state, before);
   if (!plantees) return fail(raison);
   return { ok: true, plantees, vides: vides.length, raison };
 }
@@ -454,7 +441,6 @@ export function plantAll(state, lieu, culture) {
 // Arbre v2 (Outils de jardin) : « Récolter tout » d'un lieu (au clic, avec la
 // productivité). Renvoie { ok, recoltees, items }.
 export function harvestAll(state, lieu, direct = false) {
-  const before = Number(state.energie) || 0;
   const items = {};
   let recoltees = 0;
   let raison = '';
@@ -466,7 +452,6 @@ export function harvestAll(state, lieu, direct = false) {
     if (r.aRamasser) aRamasser = true;
     for (const [item, qty] of Object.entries(r.items)) items[item] = (items[item] || 0) + qty;
   }
-  groupDiscount(state, before);
   if (recoltees === 0) return fail(raison || 'Rien à récolter.');
   return { ok: true, recoltees, items, aRamasser };
 }

@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/repas.test.mjs (ou node tests/run-tests.mjs repas).
    ========================================================================== */
 
-import { testSetLevel, aidant, aideBetes, awakeMsAtHour, boiteCount, boiteCounts, boitePosee, buildAtelier, buildFridge, caseLibreFoyer, countItem, craft, DATA, depenserMembre, deposerBoite, farmTerrain, findMember, jaugeFamille, jaugeMembre, mainCharacter, mangeurs, marcherMembre, placeBoite, poserBloc, poseStatus, fridgeCount, moveToFridge, repasStep, reprendreBloc, reprendreBoite, sleepTarget, snackEnergy, sourceRepas, spoil, ecouterJournal, startNight, testAddHens, testAddWheat, testBatir, testFarmMap, tick, valeurAliment, wakeEnergy } from '../../js/engine/index.js';
+import { testSetLevel, aidant, aideBetes, awakeMsAtHour, boiteCount, boiteCounts, boitePosee, buildAtelier, buildFridge, caseLibreFoyer, countItem, craft, DATA, depenserMembre, deposerBoite, farmTerrain, findMember, jaugeFamille, jaugeMembre, mainCharacter, mangeurs, marcherMembre, placeBoite, poserBloc, poseStatus, fridgeCount, moveToFridge, repasStep, reprendreBloc, reprendreBoite, sourceRepas, spoil, ecouterJournal, startNight, testAddHens, testAddWheat, testBatir, testFarmMap, tick, valeurAliment } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, boite, garden, reach, setInv, sleepOnce, test, tireless,
 } from './aide.mjs';
@@ -41,11 +41,10 @@ function foyerAvecBoite(graine = 'boite') {
   return { s, boite };
 }
 
-test('valeur d\'un aliment : la même pour l\'en-cas du personnage et pour la famille', () => {
+test('valeur d\'un aliment pour la famille', () => {
   assertEqual(DATA.PERSONNAGE.MANGER_BONUS, 10);
   for (const item of ['carotte', 'patate', 'baies', 'conserve', 'pain', 'gratin_patates']) {
     assertEqual(valeurAliment(item), Math.ceil((DATA.OBJETS[item].energie * 110) / 500), item);
-    assertEqual(snackEnergy(garden(), item), valeurAliment(item) * 1000, `${item} : l'en-cas`);
   }
 });
 
@@ -89,17 +88,6 @@ test('pas d\'école : les enfants ne rentrent pas affamés en fin d\'après-midi
   s.awakeMs = awakeMsAtHour(17.5);
   tick(s, 1);
   assertEqual(mangeurs(s).map(jaugeMembre), [100, 100, 100]);
-});
-
-test('réveil : 60 % + 40 % × la jauge moyenne de la famille au coucher', () => {
-  const s = garden();
-  testSetLevel(s, 1);
-  setInv(s, {});
-  for (const m of mangeurs(s)) depenserMembre(s, m.id, 50);
-  assertEqual([jaugeFamille(s), sleepTarget(s), wakeEnergy(s, 50)], [50, 80000, 80000]);
-  s.energie = 0;
-  const r = sleepOnce(s);
-  assertEqual([r.couverture, r.energieReveil], [50, 80000]);
 });
 
 test('la boîte à nourriture : un bloc de l\'Atelier, posé dans le foyer ; la famille y mange', () => {

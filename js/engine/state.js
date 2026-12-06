@@ -12,7 +12,6 @@ import { nouveauxNoms } from './noms.js';
 import { nouvelleChronique } from './chronique.js';
 import { newTutorial } from './alerts.js';
 import { newProgression } from './levels.js';
-import { energyMax } from './stamina.js';
 import { farmTerrain, regionsFerme } from './terrain.js';
 import { vuDesRegions, vuInitial } from './monde-vu.js';
 import { nouvelEquipement } from './equipement.js';
@@ -124,7 +123,6 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     stats: {},
     marche: {}, // Lot 3 : coefficients d'achat au-dessus de leur plancher
     progression: newProgression(), // version 1.7 : expérience et niveau
-    energie: energyMax(), // version 1.8 : l'énergie du personnage (millièmes)
     compta: [], // les Comptes : gains et dépenses récents (voir compta.js)
     meubles: {}, // meubles de la maison (fabriqués à l'Atelier ; absent dans une ancienne sauvegarde : aucun)
     equipement: nouvelEquipement(), // fiche 11 : les pièces de chaque membre, le sac (equipement.js)

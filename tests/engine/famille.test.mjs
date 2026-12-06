@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/famille.test.mjs (ou node tests/run-tests.mjs famille).
    ========================================================================== */
 
-import { addMember, addPet, adultCount, alertEvents, alertSnapshot, autoMaintain, autoTasks, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, DATA, dishHappiness, energyMax, escapeHtml, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, fridgeNight, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, readyCrops, removeMember, removePet, robotNight, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
+import { addMember, addPet, adultCount, alertEvents, alertSnapshot, autoMaintain, autoTasks, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, canAfford, DATA, dishHappiness, escapeHtml, gestesMax, gestesRestants, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, fridgeNight, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, readyCrops, removeMember, removePet, robotNight, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
 import { cibleBonheur, platsBonheur, varieteBonheur } from '../../js/engine/bonheur.js';
 import {
   affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, sleepOnce, test, versBoite,
@@ -157,23 +157,17 @@ test('Dormir : repas de la famille, énergie, pousse et rapport de réveil', () 
   assertEqual(findPlot(s, 'potager-2').stade, 1);
   assertEqual(r.mange.patate, 6);
   assertEqual([r.besoin, r.energieMangee, r.couverture, boiteCounts(s).conserve], [30 + 6 * r.mange.conserve, r.besoin, 100, 160 - r.mange.conserve]);
-  assertEqual(r.energieReveil, energyMax(s), 'famille rassasiée : la jauge pleine');
   assertEqual(r.pretes, [{ culture: 'carotte', nombre: 1 }]);
-  // une famille affamée sans rien à manger : l'énergie ne remonte qu'à 60 % + 40 % × 20 % de la jauge
+  // une famille affamée sans rien à manger
   const t = garden();
   setInv(t, {});
-  t.energie = 0;
   affamer(t);
   t.awakeMs = 30000;
   const r2 = sleep(t);
-  assertEqual([r2.energieMangee, r2.couverture, r2.energieReveil, t.energie], [0, 20, Math.floor((energyMax(t) * 68) / 100 / 1000) * 1000, Math.floor((energyMax(t) * 68) / 100 / 1000) * 1000]);
-  // une énergie déjà plus haute que celle du réveil est gardée
-  t.energie = 90000;
-  t.awakeMs = 30000;
-  assertEqual(sleep(t).energieReveil, 90000);
+  assertEqual([r2.energieMangee, r2.couverture], [0, 20]);
 });
 
-test('mode test Lot 2 : graines, maturité, énergie à 0 puis pleine', () => {
+test('mode test Lot 2 : graines, maturité, gestes épuisés puis rendus', () => {
   const s = garden();
   testAddSeeds(s);
   assertEqual(countItem(s, 'graine_carotte'), 20);
@@ -188,10 +182,10 @@ test('mode test Lot 2 : graines, maturité, énergie à 0 puis pleine', () => {
   assertEqual(readyCrops(s).map((c) => [c.culture, c.nombre]), [['carotte', 2], ['aubergine', 1]]);
   assertEqual(s.potager.parcelles.filter((p) => !p.culture).every((p) => p.stade === 0), true);
   testSetEnergyZero(s);
-  assertEqual(s.energie, 0);
-  assertEqual(plant(s, 'potager-4', 'carotte').error, 'Plus assez d\'énergie : mange quelque chose ou va dormir.');
+  assertEqual(gestesRestants(s, 'houe'), 0);
+  assertEqual(canAfford(s, 'arroser'), false, 'plus d\'arrosage');
   testFillEnergy(s);
-  assertEqual(s.energie, energyMax(s));
+  assertEqual(gestesRestants(s, 'houe'), gestesMax(s, 'houe'));
 });
 
 test('sérialisation JSON aller-retour avec potager, famille et nuit', () => {
@@ -276,7 +270,7 @@ test('version 1.2 : un adulte seul vit sa nuit (personne d\'autre ne mange), une
   for (const id of ['adulte-2', 'enfant-1', 'enfant-2']) assert(removeMember(s, id).ok, id);
   setInv(s, { conserve: 200 });
   const r = sleepOnce(s);
-  assertEqual([r.besoin, r.couverture, r.energieReveil, countItem(s, 'conserve')], [0, 100, energyMax(s), 200]);
+  assertEqual([r.besoin, r.couverture, countItem(s, 'conserve')], [0, 100, 200]);
   const t = garden();
   addMember(t, false);
   addMember(t, false);
@@ -288,7 +282,7 @@ test('version 1.2 : un adulte seul vit sa nuit (personne d\'autre ne mange), une
 
 test('version 1.2 : chiens et chats : trois au plus, sans jauge de faim ni bonheur', () => {
   const s = garden();
-  const sante = [averageHappiness(s), s.energie];
+  const sante = [averageHappiness(s), JSON.stringify(s.gestes)];
   assertEqual([pets(s), petRoom(s)], [[], 3]);
   const a = addPet(s, 'chien');
   const b = addPet(s, 'chat');
@@ -297,7 +291,7 @@ test('version 1.2 : chiens et chats : trois au plus, sans jauge de faim ni bonhe
   assertEqual(pets(s), [{ id: 'compagnon-1', espece: 'chien', nom: 'Chien 1' }, { id: 'compagnon-2', espece: 'chat', nom: 'Chat 2' }, { id: 'compagnon-3', espece: 'chat', nom: 'Chat 3' }]);
   assertEqual([addPet(s, 'chien').ok, pets(s).length], [false, 3], 'pas de quatrième animal');
   assertEqual(addPet(garden(), 'poney').ok, false);
-  assertEqual([averageHappiness(s), s.energie, s.famille.membres.length, mangeurs(s).length], [...sante, 4, 3], 'ils ne comptent pas');
+  assertEqual([averageHappiness(s), JSON.stringify(s.gestes), s.famille.membres.length, mangeurs(s).length], [...sante, 4, 3], 'ils ne comptent pas');
   // ils ne mangent pas à la boîte
   boite(s, { conserve: 200 });
   affamer(s);

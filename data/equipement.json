@@ -8,8 +8,8 @@
     "va qu'aux adultes : le casque, les gants et la salopette sont des affaires de grand). Une pièce portée n'est plus",
     "dans l'inventaire (elle ne se vend pas) ; retirée, elle y revient. Ses effets, modestes, valent pour le personnage",
     "principal :",
-    "  economie : { action: % } d'énergie en moins pour ces gestes (PERSONNAGE.COUTS) ; toutes : % en moins pour tous ;",
-    "  soleil : [de, à] heures : l'économie ne vaut qu'au soleil, de jour entre ces heures ; horsFerme : elle ne vaut",
+    "  gestes : { outil: n } des gestes de plus par jour à ces outils (PERSONNAGE.GESTES.OUTILS ; F20) ; tous : n de",
+    "  plus à chaque outil ; soleil : [de, à] heures : ils ne valent qu'au soleil, de jour entre ces heures ; horsFerme : ils ne valent",
     "  que loin de la ferme (dans le grand monde) ;",
     "  vueNuit : le rayon de vue la nuit dans le grand monde (DECOUVERTE), en % ;",
     "  pied : { biome: % } sa vitesse à pied dans ces biomes du grand monde (pas en selle).",
@@ -27,19 +27,19 @@
     "sac) ; loin de la ferme, la nuit, il dort sous sa tente là où il est (le bivouac : js/engine/night.js",
     "dormirSousTente), au lieu de rentrer à son lit ; la famille dort à la ferme, le compagnon la garde.",
     "ALERTE : on sort avec PRESQUE_VIDE portions ou moins (ou sans sac) : une alerte ; loin de la ferme, le sac vide et",
-    "l'énergie sous ENERGIE : une autre."
+    "un outil à GESTES gestes du jour ou moins (F20) : une autre."
   ],
   "EQUIPEMENT": {
     "CASES": 3,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },
     "PIECES": {
       "casque_lampe": { "place": "tete", "enfant": false, "vueNuit": 150, "carte": "casque" },
-      "chapeau_paille": { "place": "tete", "enfant": true, "carte": "paille", "economie": { "labourer": 10, "planter": 10, "arroser": 10, "recolter": 10, "cueillir": 10, "faucher": 10 }, "soleil": [11, 17] },
+      "chapeau_paille": { "place": "tete", "enfant": true, "carte": "paille", "gestes": { "houe": 1, "arrosoir": 1, "cueillette": 1, "faux": 1 }, "soleil": [11, 17] },
       "bottes": { "place": "pieds", "enfant": true, "pied": { "foret": 125, "lande": 125, "plage": 120 }, "faimMarche": 25 },
-      "gants_travail": { "place": "mains", "enfant": false, "economie": { "couper": 20, "piocher": 20 } },
-      "tablier": { "place": "corps", "enfant": true, "economie": { "labourer": 15, "planter": 15, "arroser": 15, "recolter": 15, "cueillir": 15 }, "faimAide": 25 },
-      "salopette": { "place": "corps", "enfant": false, "toutes": 8 },
-      "manteau_chaud": { "place": "corps", "enfant": true, "toutes": 15, "horsFerme": true },
+      "gants_travail": { "place": "mains", "enfant": false, "gestes": { "hache": 1, "pioche": 1 } },
+      "tablier": { "place": "corps", "enfant": true, "gestes": { "houe": 1, "arrosoir": 1, "cueillette": 1 }, "faimAide": 25 },
+      "salopette": { "place": "corps", "enfant": false, "tous": 1 },
+      "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
     },
     "SACS": {
@@ -47,6 +47,6 @@
       "sac_grand": { "portions": 12 }
     },
     "TENTE": "tente",
-    "ALERTE": { "PRESQUE_VIDE": 2, "ENERGIE": 30 }
+    "ALERTE": { "PRESQUE_VIDE": 2, "GESTES": 2 }
   }
 }

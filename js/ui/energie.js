@@ -1,9 +1,7 @@
 import { effetEnCours, texteEffet, texteEnCours } from '../engine/ile/effets-plats.js';
+import { gestesDe, gestesEnMain as gestesEnMainDe, outilDuGeste, tableauGestes } from '../engine/ile/gestes.js';
 import { DATA } from '../engine/catalog.js';
-import { formatNumber } from '../engine/format.js';
-import {
-  actionCost, actionsLeft, energyLevel, energyMax, enduranceBonus, happinessCostPct, snackEnergy,
-} from '../engine/stamina.js';
+import { levelReached } from '../engine/levels.js';
 import { cibleBonheur, meublesBonheur } from '../engine/bonheur.js';
 import { STYLES, styleInfo, styleMaison } from '../engine/styles.js';
 import { state } from './store.js';
@@ -12,30 +10,16 @@ import { executer } from './commandes.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
 
-/* ---------- version 1.8 : l'énergie du personnage ---------- */
+/* ---------- les gestes du jour (F20 ; avant : l'énergie du personnage, version 1.8) ---------- */
 
-// Énergie en points, avec une décimale quand il le faut (« 1,5 »).
-// FLU-23 : un coût s'affiche arrondi à l'entier supérieur (le calcul garde ses millièmes) ;
-// un gain, à l'entier inférieur. Jamais de décimale.
-export function formatEnergy(milli) {
-  return formatNumber(Math.ceil(Math.round(milli) / 1000));
-}
-
-export function formatEnergyGain(milli) {
-  return formatNumber(Math.floor(Math.round(milli) / 1000));
-}
-
-// Puce d'énergie des écrans d'action : énergie restante, et ce que coûte l'action
-// principale de l'écran (`action`, une clé de DATA.PERSONNAGE.COUTS).
-export function energyChip(action) {
-  const e = energyLevel(state), max = energyMax(state) / 1000;
-  const cost = action ? actionCost(state, action) : 0;
-  const low = cost > 0 && actionsLeft(state, action) < 1;
-  const title = cost > 0
-    ? `Énergie : ${e} / ${max}. Cette action en coûte ${formatEnergy(cost)}.`
-    : `Énergie : ${e} / ${max}.`;
-  // FLU-23 : « ⚡ 100 · arroser : 1 », en mots
-  return `<span class="chip${low ? ' warn' : ''}" title="${title}">⚡ ${e}${cost > 0 ? ` · ${ACTION_LABELS[action] || action} : ${formatEnergy(cost)}` : ''}</span>`;
+// Puce des écrans d'action : les gestes qui restent à l'outil du geste `action` (« 🪏 5 / 8 »), ou '' : il ne coûte
+// rien.
+export function gesteChip(action) {
+  const o = outilDuGeste(action);
+  if (!o) return '';
+  const g = tableauGestes(state).find((x) => x.outil === o);
+  const title = `Gestes avec ${g.nom} aujourd'hui : ${g.reste} sur ${g.max}. Un repas les relance.`;
+  return `<span class="chip${g.reste < 1 ? ' warn' : ''}" title="${title}">${g.icone} ${g.reste} / ${g.max}</span>`;
 }
 
 // « 4 plats différents : +4, 6 : +8 »
@@ -59,41 +43,64 @@ function effetHtml() {
   return `<span>${def.icone || '🍽️'} ${def.nom || e.plat} : ${texteEnCours(state)}. Un seul effet de plat à la fois : le suivant le remplace.</span>`;
 }
 
-export function energyDetailsHtml() {
-  const P = DATA.PERSONNAGE, C = DATA.BONHEUR.CIBLE;
-  const endu = enduranceBonus(state), enduMax = P.ENDURANCE * (DATA.NIVEAUX.SEUILS.length - 1);
-  const reduc = 100 - happinessCostPct(state);
-  const bonheur = reduc > 0 ? `tes actions coûtent ${reduc} % d'énergie en moins` : 'il ne change pas encore le coût de tes actions';
+// Ce qui change les gestes aujourd'hui, en mots : le niveau, le plat du dernier repas, la faim d'hier.
+function bonusGestes() {
+  const G = DATA.PERSONNAGE.GESTES, g = gestesDe(state), n = levelReached(state) - 1;
+  const l = [`${G.PAR_JOUR} par outil`];
+  if (n > 0) l.push(`+${n * G.PAR_NIVEAU} avec ton niveau`);
+  if (g.plat) l.push(`+${g.plat} pour le plat de ton dernier repas`);
+  if (g.faim) l.push(`−${g.faim} : tu n'as rien mangé hier`);
+  return l.join(', ');
+}
+
+export function gestesDetailsHtml() {
+  const G = DATA.PERSONNAGE.GESTES, C = DATA.BONHEUR.CIBLE;
   // la cible de cette nuit, avec ce que la famille a déjà mangé aujourd'hui
   const cible = Math.round(cibleBonheur(state, (state.repasJour && state.repasJour.mange) || {}));
   const meubles = meublesBonheur(state);
-  const costs = Object.entries(P.COUTS).map(([a]) => `${ACTION_LABELS[a] || a} ${formatEnergy(actionCost(state, a))}`).join(' · ');
+  const lignes = tableauGestes(state).map((x) => {
+    const pct = x.max > 0 ? Math.round((x.reste * 100) / x.max) : 0;
+    return `<span class="level-line"><span>${x.icone} ${x.nom[0].toUpperCase()}${x.nom.slice(1)}</span><span class="num">${x.reste} / ${x.max}</span></span>
+      <span class="bar" role="progressbar" aria-label="Gestes : ${x.nom}" aria-valuemin="0" aria-valuemax="${x.max}" aria-valuenow="${x.reste}"><span class="bar-fill" style="width:${pct}%"></span></span>`;
+  }).join('');
   return `
     <div class="card">
-      <span class="card-title"><span>⚡ L'énergie en détail</span></span>
-      <span class="muted">Chaque action au clic en dépense ; à 0, plus d'action jusqu'à un en-cas ou une nuit de sommeil (elle remonte peu à peu en dormant). Ce qui tourne seul (automatisations, ateliers, panneau) n'en coûte pas.</span>
-      <span>😊 Bonheur de la famille : ${bonheur}.</span>
+      <span class="card-title"><span>✋ Les gestes du jour</span></span>
+      <span class="muted">Chaque outil a ses gestes pour la journée (${bonusGestes()}) ; chacun de plus par niveau. Ramasser au sol, semer, récolter et fabriquer ne coûtent rien. Un repas, à n'importe quelle heure, les relance tous ; un plat en donne ${G.PLAT} de plus par outil. Une journée sans manger en retire ${G.FAIM} le lendemain.</span>
+      ${lignes}
+      ${effetHtml()}
+      <span>😊 Bonheur de la famille : il joue sur l'amitié, pas sur tes gestes.</span>
       <span class="muted">Chaque nuit, il fait ${C.VITESSE} % du chemin vers sa cible : ${cible} cette nuit (${C.BASE}, plus les plats différents du jour, plus ${varieteTexte()} pour une table variée, plus ${meubles} pour les meubles, au plus ${C.MEUBLES_MAX}). Qui a eu faim vise un peu plus bas (${C.FAIM}), qui dort sans paillasse aussi.</span>
       ${styleHtml()}
-      ${effetHtml()}
-      <span class="muted">Ce que coûte chaque action maintenant : ${costs}. Bonheur, technologies et équipement se cumulent, jamais sous ${P.PLANCHER} % du coût de base.</span>
-      <span class="level-line"><span>💪 Endurance : avec ton niveau, ta jauge d'énergie monte à ${P.MAX + endu}</span><span class="num">+${endu}</span></span>
-      <span class="bar" role="progressbar" aria-label="Endurance" aria-valuemin="0" aria-valuemax="${enduMax}" aria-valuenow="${endu}"><span class="bar-fill" style="width:${enduMax > 0 ? Math.round((endu * 100) / enduMax) : 0}%"></span></span>
-      <span class="muted">Au réveil, l'énergie remonte à ${P.REVEIL_BASE} % de la jauge, + ${P.REVEIL_REPAS} % × la jauge de faim moyenne du reste de la famille au coucher (famille rassasiée : la jauge pleine). Un aliment mangé dans la journée, depuis l'Inventaire, rend son énergie ÷ ${P.MANGER_DIVISEUR}, + ${P.MANGER_BONUS} %, arrondie au-dessus.</span>
     </div>`;
 }
 
-const ACTION_LABELS = {
-  planter: 'planter', arroser: 'arroser', recolter: 'récolter', tondre: 'tondre',
-  cuisiner: 'cuisiner', cuireFour: 'cuire au four', moudre: 'moudre (par blé)', presser: 'presser',
-};
+// Ce qu'un repas de `item` ferait, en mots courts (« relance tes gestes, +1 par outil »).
+export function texteRepas(item) {
+  const def = DATA.OBJETS[item] || {};
+  return `relance tes gestes${def.plat ? `, +${DATA.PERSONNAGE.GESTES.PLAT} par outil` : ''}`;
+}
 
-// Bouton « Manger » d'un aliment de l'Inventaire (ce qu'il rendrait).
+// Bouton « Manger » d'un aliment de l'Inventaire (ce qu'il ferait).
 export function eatButton(item, texte = '') {
   const def = DATA.OBJETS[item];
   if (!def || !def.mangeable) return '';
-  const gain = snackEnergy(state, item), effet = texteEffet(item);
-  return `<button type="button" class="btn" data-action="eat" data-item="${item}" title="Manger : +${formatEnergyGain(gain)} énergie${effet ? ` ; ${effet} (un seul effet de plat à la fois)` : ''}">🍴 ${texte ? `${texte} · ` : ''}+${formatEnergyGain(gain)} ⚡</button>`;
+  const effet = texteEffet(item);
+  return `<button type="button" class="btn" data-action="eat" data-item="${item}" title="Manger : ${texteRepas(item)}${effet ? ` ; ${effet} (un seul effet de plat à la fois)` : ''}">🍴 ${texte || 'Manger'}${def.plat ? ` · +${DATA.PERSONNAGE.GESTES.PLAT}` : ''}</button>`;
+}
+
+// La notification d'un repas réussi (`r` : le résultat de « manger »).
+export function notifierRepas(r) {
+  const def = DATA.OBJETS[r.item] || {};
+  notify(`${def.icone || '🍴'} Tes gestes repartent${r.plat ? ` : +${DATA.PERSONNAGE.GESTES.PLAT} par outil` : ''}.`);
+  // (F14 : l'effet du plat, qui remplace celui d'avant)
+  if (r.effet) notify(`${def.icone || '🍽️'} ${r.effet}.`);
+}
+
+// Les gestes de l'outil en main (la jauge du médaillon) : { outil, nom, icone, reste, max } ; la houe si l'outil en
+// main n'a pas de compteur.
+export function gestesEnMain() {
+  return gestesEnMainDe(state);
 }
 
 /* ---------- actions de cet écran (voir ui/actions.js) ---------- */
@@ -103,9 +110,6 @@ registerActions({
     // (I9b : en ligne, son personnage hors de la ferme : il ne mange que ce que contient son sac, js/ui/en-ligne.js)
     const dehors = typeof window !== 'undefined' && !!(window.FermeEnLigne && window.FermeEnLigne.dehors);
     const r = applyResult(executer('manger', { objet: target.dataset.item || null, ...(dehors ? { dehors: true } : {}) }));
-    // fiche 10 : manger plusieurs fois de suite additionne l'énergie dans une seule notification
-    if (r && r.ok) notify(null, { cumul: { cle: 'manger', quantites: { gain: r.gain }, texte: (t) => `⚡ +${formatEnergyGain(t.gain)} énergie` } });
-    // (F14 : l'effet du plat, qui remplace celui d'avant)
-    if (r && r.ok && r.effet) notify(`${DATA.OBJETS[r.item] ? DATA.OBJETS[r.item].icone : '🍽️'} ${r.effet}.`);
+    if (r && r.ok) notifierRepas(r);
   },
 });

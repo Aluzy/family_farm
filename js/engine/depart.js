@@ -72,7 +72,7 @@ export function familyName(state) {
   return (state.famille && state.famille.nom) || '';
 }
 
-// Le personnage principal : celui qui porte la jauge d'énergie (un adulte).
+// Le personnage principal : celui qui fait les gestes du jour (un adulte).
 export function mainCharacter(state) {
   const f = state.famille;
   return findMember(state, f.principal) || f.membres.find((m) => !m.enfant) || f.membres[0] || null;

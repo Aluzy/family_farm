@@ -6,7 +6,7 @@
    - recolte : { objet: n } de plus à chaque cueillette ou ramassage qui en donne (les plats des bois : mûres,
      champignons, châtaignes) ;
    - graines : les graines de plus d'une culture récoltée à la main qui en rend (les tartes aux fruits) ;
-   - endurance : les points d'énergie maximale de plus (les plats du four, les fromages riches) ;
+   - actions : les gestes de plus par outil (les plats du four, les fromages riches ; F20, gestes.js) ;
    - amitie : les points de plus à la première conversation du jour avec un villageois, jusqu'au coucher (la bière).
    Seul le joueur en profite (pas un villageois : taches.js commeLeJoueur). Un seul effet à la fois : le plat suivant
    remplace le précédent. Il s'arrête au coucher (le jour change).
@@ -39,7 +39,7 @@ export function commencerEffet(state, item) {
 }
 
 /**
- * L'effet en cours : { plat, vitesse (%, 100 sans rien), recolte ({ objet: n } ou null), graines, endurance, amitie,
+ * L'effet en cours : { plat, vitesse (%, 100 sans rien), recolte ({ objet: n } ou null), graines, actions, amitie,
  * reste (les heures qui restent à sa durée) }, ou null. L'amitié dure jusqu'au coucher ; le reste, sa durée.
  * @param {object} state
  */
@@ -56,11 +56,11 @@ export function effetEnCours(state) {
     vitesse: dure && e.vitesse ? e.vitesse : 100,
     recolte: dure && e.recolte ? e.recolte : null,
     graines: dure ? Number(e.graines) || 0 : 0,
-    endurance: dure ? Number(e.endurance) || 0 : 0,
+    actions: dure ? Number(e.actions) || 0 : 0,
     amitie: Number(e.amitie) || 0,
     reste,
   };
-  return out.vitesse !== 100 || out.recolte || out.graines || out.endurance || out.amitie ? out : null;
+  return out.vitesse !== 100 || out.recolte || out.graines || out.actions || out.amitie ? out : null;
 }
 
 /**
@@ -92,12 +92,12 @@ export function grainesDuPlat(state) {
 }
 
 /**
- * Les points d'énergie maximale de plus (0 sans effet).
+ * Les gestes de plus par outil (0 sans effet ; F20, gestes.js).
  * @param {object} state
  */
-export function enduranceDuPlat(state) {
+export function actionsDuPlat(state) {
   const e = effetEnCours(state);
-  return e ? e.endurance : 0;
+  return e ? e.actions : 0;
 }
 
 /**
@@ -122,7 +122,7 @@ function morceaux(e) {
     l.push(`+1 à chaque cueillette (${noms.join(', ')})`);
   }
   if (e.graines) l.push(`+${e.graines} graine à chaque récolte au potager`);
-  if (e.endurance) l.push(`+${e.endurance} d'énergie maximale`);
+  if (e.actions) l.push(`+${e.actions} ${e.actions > 1 ? 'gestes' : 'geste'} par outil`);
   return l;
 }
 

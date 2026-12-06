@@ -230,7 +230,7 @@ function butinFinal(state, id, regle) {
 
 // Ce que tous les gestes vérifient : la pièce, son geste, l'outil, la distance (`depuis` : la case
 // du personnage, s'il est connu), l'énergie (`n` fois l'action). → { o, G } ou un refus.
-function preparer(state, id, geste, depuis, n = 1) {
+function preparer(state, id, geste, depuis) {
   const o = lireIdMonde(id);
   if (!o || !o.regle) return { refus: fail('Il n\'y a rien à prendre ici.') };
   // (l'île de 300 × 300 : la pièce doit y être encore, et un fruitier porter ses fruits pour être cueilli)
@@ -253,7 +253,7 @@ function preparer(state, id, geste, depuis, n = 1) {
     const W = farmTerrain(state).LARGEUR;
     if (Math.max(Math.abs((depuis % W) - o.X), Math.abs(Math.floor(depuis / W) - o.Y)) > RECOLTE.PORTEE) return { refus: fail('C\'est trop loin : approche-toi.') };
   }
-  if (!canAfford(state, G.action, n)) return { refus: fail(TIRED) };
+  if (!canAfford(state, G.action)) return { refus: fail(TIRED) };
   return { o, G };
 }
 
@@ -264,9 +264,9 @@ function refusGeste(geste) {
   return 'Ça se prend à la main.';
 }
 
-// Le geste a eu lieu : l'énergie, l'XP, la région de la pièce devient vue (elle repoussera).
-function finir(state, o, G, n = 1) {
-  spendEnergy(state, G.action, n);
+// Le geste a eu lieu : un geste de son outil, l'XP, la région de la pièce devient vue (elle repoussera).
+function finir(state, o, G) {
+  spendEnergy(state, G.action);
   gainActionXp(state, G.action);
   voirRegion(state, o.Y * farmTerrain(state).LARGEUR + o.X);
 }
@@ -291,7 +291,7 @@ const somme = (a, b) => { const out = { ...a }; for (const [k, n] of Object.entr
 // items (tout ce qui est tombé), morceaux }.
 function frapper(state, id, geste, ou, fort, depuis) {
   const f = force(fort);
-  const { o, G, refus } = preparer(state, id, geste, depuis, f.energie);
+  const { o, G, refus } = preparer(state, id, geste, depuis);
   if (refus) return refus;
   const e = etatObjetMonde(state, id), base = o.regle.coups;
   // (les coups déjà reçus ; un arbre cueilli les garde avec lui : { retour, cueilli, coups })
@@ -304,7 +304,7 @@ function frapper(state, id, geste, ou, fort, depuis) {
   const fin = fini ? butinFinal(state, id, o.regle) : {};
   ecrire(state, id, fini ? { retour: retourDe(state, id, o.regle) } : cueilli ? { ...e, coups } : coups);
   const morceaux = poser(state, parCoup, fin, ou);
-  finir(state, o, G, f.energie);
+  finir(state, o, G);
   if (fini) noterObjectif(state, geste === 'couper' ? 'abattu' : 'casse');   // (les objectifs du jour)
   return { ok: true, coups, fini, reste: fini ? 0 : Math.max(0, hitsNeeded(state, base, outil) - coups), items: somme(parCoup, fin), morceaux, fort: !!fort };
 }

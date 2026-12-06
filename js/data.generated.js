@@ -233,34 +233,36 @@ export const RAW_DATA = {
     "BATTERIE": { "TACHES": 35, "WH_TACHE": 60, "CHARGE_WH_S": 25, "REPRISE": 100, "PALIER_PCT": 5, "PALIER_PRIX": 1500, "PALIERS_MAX": 20 }
   },
   "PERSONNAGE": {
-    "MAX": 100,
-    "COUTS": {
-      "ramasser": 1,
-      "fabriquer": 1,
-      "couper": 3,
-      "piocher": 3,
-      "faucher": 3,
-      "pecher": 4,
-      "labourer": 5,
-      "planter": 3,
-      "arroser": 2,
-      "recolter": 4,
-      "cueillir": 4,
-      "tondre": 8,
-      "cuisiner": 3,
-      "cuireFour": 3,
-      "moudre": 1,
-      "broyer": 1,
-      "presser": 1
-    },
-    "BONHEUR_REDUCTION": 50,
-    "ENDURANCE": 5,
-    "PLANCHER": 40,
-    "REVEIL_BASE": 100,
-    "REVEIL_REPAS": 0,
     "MANGER_DIVISEUR": 5,
     "MANGER_BONUS": 10,
-    "SOMMEIL_HEURES": 8
+    "GESTES": {
+      "PAR_JOUR": 8,
+      "PAR_NIVEAU": 1,
+      "PLAT": 1,
+      "FAIM": 1,
+      "MIN": 1,
+      "ACTIONS": {
+        "labourer": "houe",
+        "arroser": "arrosoir",
+        "couper": "hache",
+        "piocher": "pioche",
+        "faucher": "faux",
+        "pecher": "canne",
+        "cueillir": "cueillette",
+        "cuisiner": "cuisine",
+        "cuireFour": "cuisine"
+      },
+      "OUTILS": {
+        "houe": { "nom": "la houe", "icone": "⛏️" },
+        "arrosoir": { "nom": "l'arrosoir", "icone": "🚿" },
+        "hache": { "nom": "la hache", "icone": "🪓" },
+        "pioche": { "nom": "la pioche", "icone": "⚒️" },
+        "faux": { "nom": "la faux", "icone": "🌾‍🔪" },
+        "canne": { "nom": "la canne", "icone": "🎣" },
+        "cueillette": { "nom": "la cueillette", "icone": "🫐" },
+        "cuisine": { "nom": "la cuisine", "icone": "🍳" }
+      }
+    }
   },
   "MARCHE": { "PLANCHER": { "defaut": 120, "graine": 200 }, "PAS": 10, "MULTIPLICATEUR_PRODUCTION": 2, "TRANSFORMATIONS_DOUBLEES": ["farine"] },
   "HORS_LIGNE": { "MAX_S": 28800, "PAS_S": 5, "USURE": false, "ECRAN_S": 60 },
@@ -1739,7 +1741,7 @@ export const RAW_DATA = {
       "bonheur": 5,
       "rachetable": false,
       "village": true,
-      "effet": { "endurance": 25, "jusqua": 22 }
+      "effet": { "actions": 1, "jusqua": 22 }
     },
     "clous": { "nom": "Clous", "icone": "📌‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "charniere": {
@@ -3912,7 +3914,7 @@ export const RAW_DATA = {
       "temps": 30,
       "ingredients": [{ "item": "patate", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
       "energieForcee": 150,
-      "effet": { "endurance": 35, "jusqua": 22 }
+      "effet": { "actions": 2, "jusqua": 22 }
     },
     "compote": { "nom": "Compote", "icone": "🍮", "station": "chaine", "temps": 15, "ingredients": [{ "ou": ["pomme", "poire"], "qte": 3 }] },
     "jus_fruits": {
@@ -3951,7 +3953,7 @@ export const RAW_DATA = {
       "station": "four",
       "temps": 40,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "oeuf", "qte": 2 }, { "item": "lait", "qte": 1 }, { "item": "epinard", "qte": 1 }],
-      "effet": { "endurance": 20, "jusqua": 22 }
+      "effet": { "actions": 1, "jusqua": 22 }
     },
     "fromage_frais": { "nom": "Fromage frais", "icone": "🧀‍🥛", "station": "chaine", "temps": 60, "ingredients": [{ "item": "lait", "qte": 3 }] },
     "fromage_alpage": {
@@ -4210,7 +4212,7 @@ export const RAW_DATA = {
       "station": "cuisine",
       "temps": 20,
       "ingredients": [{ "item": "fromage_alpage", "qte": 1 }, { "item": "patate", "qte": 3 }],
-      "effet": { "endurance": 45, "jusqua": 22 }
+      "effet": { "actions": 3, "jusqua": 22 }
     },
     "creme_marrons": {
       "nom": "Crème de marrons",
@@ -4435,11 +4437,11 @@ export const RAW_DATA = {
     "ICONE": "⛏️",
     "PRIX": 40,
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "⛏‍🪨", "energie": 5, "fort": [[-1, 0], [0, 0], [1, 0]] },
-      { "nom": "cuivre", "icone": "⛏‍🟠", "energie": 4, "fort": [[0, 0], [1, 0], [0, 1], [1, 1]] },
-      { "nom": "fer", "icone": "⛏‍⚙", "energie": 3, "fort": [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
-      { "nom": "or", "icone": "⛏‍🟡", "energie": 2, "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
-      { "nom": "platine", "icone": "⛏‍⚪", "energie": 1, "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] }
+      { "nom": "pierre", "icone": "⛏‍🪨", "fort": [[-1, 0], [0, 0], [1, 0]] },
+      { "nom": "cuivre", "icone": "⛏‍🟠", "fort": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+      { "nom": "fer", "icone": "⛏‍⚙", "fort": [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
+      { "nom": "or", "icone": "⛏‍🟡", "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
+      { "nom": "platine", "icone": "⛏‍⚪", "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] }
     ]
   },
   "HACHE": {
@@ -4454,11 +4456,11 @@ export const RAW_DATA = {
     "GRAINES": { "pin": "pomme_de_pin", "arbre": "gland" },
     "POUSSE": [2, 4],
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "🪓‍🪨", "energie": 3 },
-      { "nom": "cuivre", "icone": "🪓‍🟠", "energie": 3, "coupsMoins": 1 },
-      { "nom": "fer", "icone": "🪓‍⚙", "energie": 2, "coupsMoins": 1, "chute": 1 },
-      { "nom": "or", "icone": "🪓‍🟡", "energie": 2, "coupsMoins": 1, "chute": 2, "graine": true },
-      { "nom": "platine", "icone": "🪓‍⚪", "energie": 1, "abat": true, "chute": 2, "graine": true, "planche": 1 }
+      { "nom": "pierre", "icone": "🪓‍🪨" },
+      { "nom": "cuivre", "icone": "🪓‍🟠", "coupsMoins": 1 },
+      { "nom": "fer", "icone": "🪓‍⚙", "coupsMoins": 1, "chute": 1 },
+      { "nom": "or", "icone": "🪓‍🟡", "coupsMoins": 1, "chute": 2, "graine": true },
+      { "nom": "platine", "icone": "🪓‍⚪", "abat": true, "chute": 2, "graine": true, "planche": 1 }
     ]
   },
   "ARROSOIR": {
@@ -4467,11 +4469,11 @@ export const RAW_DATA = {
     "ICONE": "🚿‍🪵",
     "PRIX": 20,
     "NIVEAUX": [
-      { "nom": "bois", "icone": "🚿‍🪵", "charges": 8, "energie": 2, "forme": [[0, 0]] },
-      { "nom": "cuivre", "icone": "🚿‍🟠", "charges": 16, "energie": 2, "forme": [[0, 0], [1, 0]] },
-      { "nom": "fer", "icone": "🚿‍⚙", "charges": 30, "energie": 2, "forme": [[0, 0], [1, 0], [2, 0]] },
-      { "nom": "or", "icone": "🚿‍🟡", "charges": 48, "energie": 1, "forme": [[0, 0], [1, 0], [0, 1], [1, 1]] },
-      { "nom": "platine", "icone": "🚿‍⚪", "charges": 72, "energie": 1, "forme": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] }
+      { "nom": "bois", "icone": "🚿‍🪵", "charges": 8, "forme": [[0, 0]] },
+      { "nom": "cuivre", "icone": "🚿‍🟠", "charges": 16, "forme": [[0, 0], [1, 0]] },
+      { "nom": "fer", "icone": "🚿‍⚙", "charges": 30, "forme": [[0, 0], [1, 0], [2, 0]] },
+      { "nom": "or", "icone": "🚿‍🟡", "charges": 48, "forme": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+      { "nom": "platine", "icone": "🚿‍⚪", "charges": 72, "forme": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] }
     ]
   },
   "PIOCHE": {
@@ -4485,15 +4487,15 @@ export const RAW_DATA = {
     "MAIN": 1,
     "GISEMENTS": { "fer": 3, "cuivre": 2 },
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "⚒‍🪨", "energie": 3 },
-      { "nom": "cuivre", "icone": "⚒‍🟠", "energie": 3, "coupsMoins": 1, "bris": 1 },
-      { "nom": "fer", "icone": "⚒‍⚙", "energie": 2, "coupsMoins": 1, "bris": 1, "minerai": 1 },
-      { "nom": "or", "icone": "⚒‍🟡", "energie": 2, "coupsMoins": 1, "bris": 1, "minerai": 2, "cristal": 1 },
-      { "nom": "platine", "icone": "⚒‍⚪", "energie": 1, "coupsMoins": 2, "bris": 1, "minerai": 3, "cristal": 1, "cristalNuit": 2 }
+      { "nom": "pierre", "icone": "⚒‍🪨" },
+      { "nom": "cuivre", "icone": "⚒‍🟠", "coupsMoins": 1, "bris": 1 },
+      { "nom": "fer", "icone": "⚒‍⚙", "coupsMoins": 1, "bris": 1, "minerai": 1 },
+      { "nom": "or", "icone": "⚒‍🟡", "coupsMoins": 1, "bris": 1, "minerai": 2, "cristal": 1 },
+      { "nom": "platine", "icone": "⚒‍⚪", "coupsMoins": 2, "bris": 1, "minerai": 3, "cristal": 1, "cristalNuit": 2 }
     ],
     "MINERAIS": { "or": 3, "platine": 4 }
   },
-  "COUP_FORT": { "COUPS": 2, "ENERGIE": 2 },
+  "COUP_FORT": { "COUPS": 2 },
   "FAUX": {
     "NOM": "Faux",
     "ICONE": "🌾‍🔪",
@@ -4502,11 +4504,11 @@ export const RAW_DATA = {
     "RETOUR": [2, 4],
     "BOT_TOUFFES": 40,
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "🌾‍🔪‍🪨", "energie": 3, "fibre": 1, "rayon": 16 },
-      { "nom": "cuivre", "icone": "🌾‍🔪‍🟠", "energie": 2, "fibre": 1, "rayon": 24 },
-      { "nom": "fer", "icone": "🌾‍🔪‍⚙", "energie": 2, "fibre": 2, "rayon": 24 },
-      { "nom": "or", "icone": "🌾‍🔪‍🟡", "energie": 1, "fibre": 2, "rayon": 32 },
-      { "nom": "platine", "icone": "🌾‍🔪‍⚪", "energie": 1, "fibre": 3, "rayon": 40 }
+      { "nom": "pierre", "icone": "🌾‍🔪‍🪨", "fibre": 1, "rayon": 16 },
+      { "nom": "cuivre", "icone": "🌾‍🔪‍🟠", "fibre": 1, "rayon": 24 },
+      { "nom": "fer", "icone": "🌾‍🔪‍⚙", "fibre": 2, "rayon": 24 },
+      { "nom": "or", "icone": "🌾‍🔪‍🟡", "fibre": 2, "rayon": 32 },
+      { "nom": "platine", "icone": "🌾‍🔪‍⚪", "fibre": 3, "rayon": 40 }
     ]
   },
   "CANNE": {
@@ -4514,10 +4516,10 @@ export const RAW_DATA = {
     "ICONE": "🎣",
     "PRIX": 60,
     "NIVEAUX": [
-      { "nom": "bois", "icone": "🎣", "energie": 4, "prisesJour": 0, "toucheMin": 0 },
-      { "nom": "cuivre", "icone": "🎣‍🟠", "energie": 3, "prisesJour": 2, "toucheMin": 0 },
-      { "nom": "fer", "icone": "🎣‍⚙", "energie": 3, "prisesJour": 4, "toucheMin": 85 },
-      { "nom": "or", "icone": "🎣‍🟡", "energie": 2, "prisesJour": 6, "toucheMin": 100 }
+      { "nom": "bois", "icone": "🎣", "prisesJour": 0, "toucheMin": 0 },
+      { "nom": "cuivre", "icone": "🎣‍🟠", "prisesJour": 2, "toucheMin": 0 },
+      { "nom": "fer", "icone": "🎣‍⚙", "prisesJour": 4, "toucheMin": 85 },
+      { "nom": "or", "icone": "🎣‍🟡", "prisesJour": 6, "toucheMin": 100 }
     ],
     "POISSONS": { "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "brochet": 2, "dorade": 2, "omble": 3, "bar": 3, "saumon": 4 },
     "PRISES": {
@@ -4743,8 +4745,8 @@ export const RAW_DATA = {
         "prix": 100,
         "ressources": { "bois": 8, "pierre": 5 },
         "requiert": [],
-        "effet": { "groupeEconome": 25 },
-        "description": "« Planter partout », « Arroser tout » et « Récolter tout », et semer ou arroser en glissant sur 3 cases ou plus, coûtent 25 % d'énergie en moins."
+        "effet": { "gestes": { "arrosoir": 2 } },
+        "description": "L'arrosoir a 2 gestes de plus par jour."
       },
       "cu_semences": {
         "branche": "culture",
@@ -4912,8 +4914,8 @@ export const RAW_DATA = {
         "prix": 100,
         "ressources": { "bois": 10 },
         "requiert": [],
-        "effet": { "reveilEnergie": 10 },
-        "description": "Au réveil, l'énergie remonte de 10 points de plus."
+        "effet": { "sommeilRepu": true },
+        "description": "Une journée sans repas ne retire plus de geste le lendemain."
       },
       "fa_cellier": {
         "branche": "famille",
@@ -4938,8 +4940,8 @@ export const RAW_DATA = {
         "prix": 300,
         "ressources": { "bois": 8, "lingot_fer": 1 },
         "requiert": [{ "noeud": "fa_cellier" }],
-        "effet": { "gouter": 150 },
-        "description": "Ce que tu manges dans la journée rend 50 % d'énergie en plus."
+        "effet": { "gouter": true },
+        "description": "Tout repas compte comme un plat : un geste de plus par outil."
       },
       "out_hotte": {
         "branche": "outils",
@@ -4977,8 +4979,8 @@ export const RAW_DATA = {
         "prix": 200,
         "ressources": { "bois": 4, "lingot_fer": 2 },
         "requiert": [],
-        "effet": { "economie": { "labourer": 50 } },
-        "description": "La houe coûte 50 % d'énergie en moins."
+        "effet": { "gestes": { "houe": 2 } },
+        "description": "La houe a 2 gestes de plus par jour."
       },
       "out_lampe": {
         "branche": "outils",
@@ -5016,8 +5018,8 @@ export const RAW_DATA = {
         "prix": 1200,
         "ressources": { "lingot_or": 2, "lingot_platine": 2 },
         "requiert": [{ "noeud": "out_lames" }, { "noeud": "out_socs" }],
-        "effet": { "economie": { "couper": 50, "piocher": 50, "labourer": 50, "pecher": 50 } },
-        "description": "Couper, piocher, labourer et pêcher coûtent 50 % d'énergie en moins."
+        "effet": { "gestes": { "hache": 2, "pioche": 2, "houe": 2, "canne": 2 } },
+        "description": "La hache, la pioche, la houe et la canne ont 2 gestes de plus par jour."
       }
     },
     "RECETTES_LIBRES": [
@@ -5460,24 +5462,19 @@ export const RAW_DATA = {
         "place": "tete",
         "enfant": true,
         "carte": "paille",
-        "economie": { "labourer": 10, "planter": 10, "arroser": 10, "recolter": 10, "cueillir": 10, "faucher": 10 },
+        "gestes": { "houe": 1, "arrosoir": 1, "cueillette": 1, "faux": 1 },
         "soleil": [11, 17]
       },
       "bottes": { "place": "pieds", "enfant": true, "pied": { "foret": 125, "lande": 125, "plage": 120 }, "faimMarche": 25 },
-      "gants_travail": { "place": "mains", "enfant": false, "economie": { "couper": 20, "piocher": 20 } },
-      "tablier": {
-        "place": "corps",
-        "enfant": true,
-        "economie": { "labourer": 15, "planter": 15, "arroser": 15, "recolter": 15, "cueillir": 15 },
-        "faimAide": 25
-      },
-      "salopette": { "place": "corps", "enfant": false, "toutes": 8 },
-      "manteau_chaud": { "place": "corps", "enfant": true, "toutes": 15, "horsFerme": true },
+      "gants_travail": { "place": "mains", "enfant": false, "gestes": { "hache": 1, "pioche": 1 } },
+      "tablier": { "place": "corps", "enfant": true, "gestes": { "houe": 1, "arrosoir": 1, "cueillette": 1 }, "faimAide": 25 },
+      "salopette": { "place": "corps", "enfant": false, "tous": 1 },
+      "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
     },
     "SACS": { "sac_petit": { "portions": 6 }, "sac_grand": { "portions": 12 } },
     "TENTE": "tente",
-    "ALERTE": { "PRESQUE_VIDE": 2, "ENERGIE": 30 }
+    "ALERTE": { "PRESQUE_VIDE": 2, "GESTES": 2 }
   },
   "SIMULATION": {
     "NUITS": 80,

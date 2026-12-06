@@ -1,4 +1,4 @@
-import { energyMax } from './stamina.js';
+import { gestesDe, gestesMax, outilsDesGestes } from './ile/gestes.js';
 import { DATA } from './catalog.js';
 import { unlockTab } from './base.js';
 import { batteryCapacity, fail, findDevice, isBroken } from './devices.js';
@@ -265,15 +265,16 @@ export function testRipenAll(state) {
   return { ok: true };
 }
 
-// Version 1.8 : l'énergie du personnage à 0 (à la place de « santé à 0 »).
+// F20 : tous les gestes du jour épuisés.
 export function testSetEnergyZero(state) {
-  state.energie = 0;
+  const g = gestesDe(state);
+  for (const o of outilsDesGestes()) g.faits[o] = gestesMax(state, o);
   return { ok: true };
 }
 
-// Version 1.8 : l'énergie du personnage au maximum.
+// F20 : tous les gestes du jour rendus.
 export function testFillEnergy(state) {
-  state.energie = energyMax(state);
+  gestesDe(state).faits = {};
   return { ok: true };
 }
 

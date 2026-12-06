@@ -6,7 +6,7 @@ import {
 import { penalite } from '../engine/inventory.js';
 import { hourOfDay, nightActive } from '../engine/clock.js';
 import { energyStats } from '../engine/energy.js';
-import { energyChip } from './energie.js';
+import { gesteChip } from './energie.js';
 import { hoePanelHtml } from './houe.js';
 import { renderStarterCards } from './depart.js';
 import { isUnlocked } from '../engine/campaign.js';
@@ -341,7 +341,7 @@ export function renderPotager() {
   return `
     <div class="section-head">
       <h3>${artIcon('potager')}${DATA.POTAGER.NOM} · ${pot.parcelles.length} parcelles</h3>
-      <span class="chips">${autoChip('potager', `Un robot récolte et replante dès ${DATA.ROBOT.HEURE} h, les asperseurs arrosent à ${DATA.TEMPS.ARROSAGE_HEURE} h, à 100 %`)}${energyChip('arroser')}${helpBtn('potager')}</span>
+      <span class="chips">${autoChip('potager', `Un robot récolte et replante dès ${DATA.ROBOT.HEURE} h, les asperseurs arrosent à ${DATA.TEMPS.ARROSAGE_HEURE} h, à 100 %`)}${gesteChip('arroser')}${helpBtn('potager')}</span>
     </div>
     ${hoePanelHtml()}
     ${plots}

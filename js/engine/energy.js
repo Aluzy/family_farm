@@ -13,10 +13,9 @@ import { figerStation, irrigate, robotStep, runRobotCharge } from './automation.
 import { distribuerGrain } from './distributeur.js';
 import { pluieSurLaFerme } from './meteo.js';
 import { runChaines } from './chaines.js';
-import { advanceNight, finDuSommeilJour, nightSpeed, recoverInSleep, vitesseSommeil } from './night.js';
+import { advanceNight, finDuSommeilJour, nightSpeed, vitesseSommeil } from './night.js';
 import { repasStep } from './repas.js';
 import { penalite } from './inventory.js';
-import { energyMax } from './stamina.js';
 import { avancerTaches } from './taches.js';
 import { avancerAchats } from './bourse.js';
 import { avancerCommerces } from './artisans.js';
@@ -130,7 +129,6 @@ function tickEnLot(state, dtMs, horlogeArretee) {
   if (fin < Infinity && !horlogeArretee) {
     const avant = state.awakeMs;
     farmStep(state, dtMs * vitesseSommeil(), { horloge: true, eveilMax: Math.max(avant, fin) });
-    recoverInSleep(state, state.awakeMs - avant);
     if (state.awakeMs >= fin && awakeHours(state) < DATA.TEMPS.HEURE_NUIT && awakeHours(state) < (DATA.TEMPS.HEURE_COUCHER ?? 24)) state.sommeilJour = false;
   } else farmStep(state, dtMs, { horloge: !horlogeArretee });
   refreshUnlocks(state); // Lot 7 : l'arbre des technologies s'ouvre à 100 pièces
@@ -148,8 +146,6 @@ export function farmStep(state, dtMs, opts) {
 }
 function pasDeFerme(state, dtMs, { usure = true, horloge = true, eveilMax = Infinity } = {}) {
   flowStep(state, dtMs);
-  // (F14 : l'énergie maximale d'un plat passée, l'énergie redescend à la jauge)
-  if ((Number(state.energie) || 0) > energyMax(state)) state.energie = energyMax(state);
   // (B-1 : PENALITES.USURE coupée, les appareils ne s'usent plus)
   if (usure && penalite('USURE')) wearStep(state, dtMs);
 

@@ -77,22 +77,3 @@ export function refusNiveau(state, r) {
   }
   return null;
 }
-
-/**
- * Le coût en énergie d'une action quand l'outil qui la fait a un niveau qui le fixe (<OUTIL>.NIVEAUX[].energie), ou
- * null (le coût de PERSONNAGE.COUTS).
- * @param {object} state
- * @param {string} action
- */
-export function energieDuNiveau(state, action) {
-  const outil = {
-    pecher: 'canne',
-    arroser: 'arrosoir',
-    couper: 'hache',
-    piocher: 'pioche',
-    faucher: 'faux',
-    labourer: 'houe',
-  }[action];
-  const d = outil ? niveauDef(state, outil) : null;
-  return d && Number.isInteger(d.energie) ? d.energie : null;
-}
