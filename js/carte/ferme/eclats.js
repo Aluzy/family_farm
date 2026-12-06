@@ -36,7 +36,9 @@
   };
 
   const REPAS = {
-    BRAS: 1.32, DUREE: 2.4, DESSUS: 29, SAUTE: 2, ECLAIRE: 0.45, ECLAIRE_MS: 650,
+    // ECART : px de carte entre le haut de ses mains levées et le bas du dessin du plat ; DESSUS : sans son image, la
+    // hauteur des mains au-dessus des pieds ; CASE : la case d'une icône dans assets/icones.png (scripts/icones)
+    BRAS: 1.32, DUREE: 2.4, ECART: 1, DESSUS: 27, CASE: 32, ECLAIRE: 0.45, ECLAIRE_MS: 650,
     // les étincelles : leur place autour de lui (px) et leur départ (s, après les bras baissés) ; leur hauteur, leur vie
     ETINCELLES: [[-6, 0], [5, 0.08], [-2, 0.16], [7, 0.24], [-7, 0.32]], MONTE: 14, VIE: 0.7,
   };
@@ -59,6 +61,55 @@
       L.push({ repas: true, cible, t: 0, el, baisse: false, haut: null, x: 0, y: 0 });
     },
 
+    // Le haut du dessin de l'image `img` (sa première rangée non transparente), en px de carte ; null sans dessin.
+    // (gardé par image de planche : le geste n'en montre que quelques-unes)
+    hautDuDessin(img) {
+      const memo = this.hautsDessins || (this.hautsDessins = new Map()), cle = img.texture.key + '|' + img.frame.name;
+      if (!memo.has(cle)) {
+        const fr = img.frame;
+        let r = null;
+        for (let y = 0; y < fr.height && r === null; y++) {
+          for (let x = 0; x < fr.width; x++) if (this.textures.getPixelAlpha(x, y, img.texture.key, fr.name) > 0) { r = y; break; }
+        }
+        memo.set(cle, r);
+      }
+      const r = memo.get(cle);
+      return r === null ? null : img.y - img.displayHeight * img.originY + r * img.scaleY;
+    },
+
+    // Le vide sous le dessin de l'icône de l'élément `el` (son <i class="px">, js/ui/pixel-emoji.js), en px de la page :
+    // les rangées transparentes du bas de sa case dans assets/icones.png, lues une fois (0 tant que la planche n'est pas lue).
+    videSousIcone(el) {
+      const i = el.querySelector('.px');
+      if (!i) return 0;
+      const cs = global.getComputedStyle(i), url = (/url\(["']?([^"')]+)["']?\)/.exec(cs.backgroundImage) || [])[1];
+      if (!url) return 0;
+      const P = this.planchesIcones || (this.planchesIcones = new Map());
+      let p = P.get(url);
+      if (!p) {
+        p = { ctx: null, vides: new Map() };
+        P.set(url, p);
+        const im = new global.Image();
+        im.onload = () => {
+          const cv = document.createElement('canvas');
+          cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+          p.ctx = cv.getContext('2d', { willReadFrequently: true });
+          p.ctx.drawImage(im, 0, 0);
+        };
+        im.src = url;
+      }
+      if (!p.ctx) return 0;
+      const cx = Number(i.style.getPropertyValue('--px-x')) || 0, cy = Number(i.style.getPropertyValue('--px-y')) || 0, C = REPAS.CASE;
+      const cle = cx + ',' + cy;
+      if (!p.vides.has(cle)) {
+        const d = p.ctx.getImageData(cx * C, cy * C, C, C).data;
+        let bas = C - 1;
+        while (bas > 0 && ![...Array(C).keys()].some((x) => d[(bas * C + x) * 4 + 3] > 0)) bas--;
+        p.vides.set(cle, C - 1 - bas);
+      }
+      return (p.vides.get(cle) * i.getBoundingClientRect().height) / C;
+    },
+
     // Un repas, à chaque image : l'icône qui suit sa tête, puis (les bras baissés) la surbrillance et les étincelles.
     pasRepas(e, dt) {
       e.t += dt;
@@ -67,8 +118,11 @@
       if (e.el) {
         if (!at || e.t >= REPAS.BRAS) { e.el.remove(); e.el = null; }
         else {
-          const f = this.screenFrame(), saute = Math.round(Math.abs(Math.sin((e.t / 0.44) * Math.PI)) * REPAS.SAUTE);
-          e.el.style.transform = `translate(${Math.round((e.x - f.left) * f.k)}px, ${Math.round((e.y - REPAS.DESSUS - saute - f.top) * f.k)}px) translate(-50%, -100%)`;
+          // (le bas du dessin du plat à ECART px au-dessus du haut de ses mains, qui suit chaque image du geste)
+          const f = this.screenFrame(), img = e.cible.image(), haut = img ? this.hautDuDessin(img) : null;
+          const mains = haut !== null ? haut : e.y - REPAS.DESSUS;
+          const bas = Math.round((mains - REPAS.ECART - f.top) * f.k + this.videSousIcone(e.el));
+          e.el.style.transform = `translate(${Math.round((e.x - f.left) * f.k)}px, ${bas}px) translate(-50%, -100%)`;
         }
       }
       if (e.t < REPAS.BRAS) return true;
