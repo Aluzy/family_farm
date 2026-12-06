@@ -69,6 +69,8 @@
   const JOIE = { reaction: 'joie' };              // (I3b+ : il sourit quand il salue)
   const EMOTION_MS = 2600;                        // (I6a : une réaction, un cadeau, le temps qu'elle dure)
   const VUS_MS = 1000;                            // (I6c : la page apprend qui est dans la vue, une fois par seconde)
+  // (F20 : il mange, les bras en l'air : ses images et la durée de chacune, s ; les mêmes que le joueur, fermier.js ACTS.manger)
+  const REPAS_IMAGES = [0, 1, 0, 1, 0, 0], REPAS_IMAGE = 0.22;
 
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // (le hasard à graine de chacun : son id ; les mêmes coups d'œil pour le même villageois)
@@ -142,6 +144,8 @@
           if (m.seg !== c.seg) { const p = this.villageoisPied(c.seg.lieu.case, m); m.x = p.x; m.y = p.y; m.seg = c.seg; m.etat = 'travail'; m.chemin = []; m.but = null; m.demande = null; m.puis = null; }
           continue;
         }
+        // (F20 : il vient de manger à midi : les bras en l'air, sur place, le temps du geste)
+        if (this.villageoisRepasPas(m, v, dt, c)) continue;
         VIE.pas(m, dt, c);
         this.villageoisImage(m, dt, c);
       }
@@ -463,6 +467,33 @@
           ({ face: m.face, flip: m.flip } = r < 0.3 ? { face: 'bas', flip: false } : r < 0.6 ? { face: 'cote', flip: r < 0.45 } : K.regard(m.h() - 0.5, m.h() - 0.3));
         }
       }
+    },
+
+    // F20 (docs/jeu.md § 16, point 7) : son repas de midi (modèle : travail.repas, { jour, icone }) vient d'être pris :
+    // debout et dans la vue, il lève les bras (mange_<vue>_0..1, comme le joueur : fermier.js ACTS.manger), l'icône du
+    // plat au-dessus de la tête, puis s'éclaire de vert (eclats.js eclatRepas) ; sa journée reprend ensuite. Un repas
+    // déjà pris quand on le voit pour la première fois, loin de la vue, assis ou couché : rien. → true pendant le geste.
+    villageoisRepasPas(m, v, dt, c) {
+      const r = v.travail && v.travail.repas, jour = r ? r.jour : null;
+      if (m.vuRepas === undefined) m.vuRepas = jour;
+      if (jour !== m.vuRepas) {
+        m.vuRepas = jour;
+        const s = m.s, vue = c.vue;
+        const dedans = s && m.alpha > 0 && m.x > vue.x && m.x < vue.right && m.y > vue.y && m.y < vue.bottom + 32;
+        if (r && dedans && !m.couche && !m.assis && !reducedMotion()) {
+          m.mange = { t: 0, face: m.face === 'haut' ? 'bas' : m.face };
+          this.eclatRepas({ pos: () => ({ x: m.x, y: m.y }), image: () => m.s }, r.icone);
+        }
+      }
+      if (!m.mange) return false;
+      m.mange.t += dt;
+      const k = Math.floor(m.mange.t / REPAS_IMAGE);
+      if (k >= REPAS_IMAGES.length) { m.mange = null; return false; }
+      m.s.setVisible(true).setFrame(c.C(`mange_${m.mange.face}_${REPAS_IMAGES[k]}`)).setPosition(Math.round(m.x), Math.round(m.y))
+        .setFlipX(m.flip).setAlpha(m.alpha).setAngle(0).setDepth(m.y);
+      if (global.CarteVisages) global.CarteVisages.suivre(this, m.s);
+      this.villageoisBullePlace(m);
+      return true;
     },
 
     // Son image : marche, assis (il mange au repas), couché, debout ; ni image ni visage loin de la vue.

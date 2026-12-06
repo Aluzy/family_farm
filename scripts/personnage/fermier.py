@@ -43,6 +43,7 @@
 #   peche_<vue>_0..3         pêcher : canne tenue, armée en arrière, lancée (il attend la
 #                            touche), relevée (il ferre). Le fil et le bouchon sont dessinés par
 #                            la carte, depuis le bout de la canne (PECHE_BOUT dans js/fermier.js)
+#   mange_<vue>_0..1         il mange : les bras en l'air, en V ; un petit sursaut de joie
 #
 #   python3 scripts/personnage/fermier.py            écrit les images
 #   python3 scripts/personnage/fermier.py --apercu   écrit aussi apercu_<nom>.png (agrandi)
@@ -662,6 +663,14 @@ def frames(figure=figure):
     F['jette_haut_0'] = figure('haut', hands=((6, 20), (9, 20)), before=brassee(5, 19, 10, 21))
     F['jette_haut_1'] = figure('haut', b=-1, hands=((1, 7), (14, 7)), after=brassee(3, 3, 12, 5))
     F['jette_haut_2'] = figure('haut', hands=((2, 4), (13, 4)), after=brins([(4, 1), (6, 0), (8, 2), (10, 1), (11, 3), (7, 3)]))
+    # il mange (docs/jeu.md § 16, F20 point 7) : les bras en l'air, en V ; 1, un petit sursaut de joie (le corps
+    # monte d'un pixel, les mains plus haut). L'icône du plat est posée par la carte au-dessus de sa tête.
+    F['mange_bas_0'] = figure('bas', hands=((1, 8), (14, 8)))
+    F['mange_bas_1'] = figure('bas', b=-1, hands=((0, 6), (15, 6)))
+    F['mange_haut_0'] = figure('haut', hands=((1, 8), (14, 8)))
+    F['mange_haut_1'] = figure('haut', b=-1, hands=((0, 6), (15, 6)))
+    F['mange_cote_0'] = figure('cote', hands=((13, 7), (11, 8)))
+    F['mange_cote_1'] = figure('cote', b=-1, hands=((14, 5), (12, 6)))
     return F
 
 

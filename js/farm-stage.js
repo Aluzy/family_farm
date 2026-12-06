@@ -1552,6 +1552,16 @@
   }
   // L'amitié (js/carte/ferme/amis.js) : la réaction `emotion` de l'habitant `id` (un cadeau…) ; I6a : ou du
   // villageois `id` (js/carte/ferme/villageois.js villageoisEmotion).
+  // F20 : le personnage mange (l'icône du plat `icone`) : les bras en l'air, puis la surbrillance verte ; false s'il
+  // n'est pas sur la carte (rentré, couché, assis).
+  function repas(icone) {
+    const s = getScene();
+    const f = s && s.ready ? s.fermier : null;
+    if (!f || !f.manger) return false;
+    if (!f.manger(() => {})) return false;
+    s.eclatRepas({ pos: () => f.pos(), image: () => f.image() }, icone);
+    return true;
+  }
   function emotion(id, e) {
     const s = getScene();
     if (!s) return false;
@@ -1562,5 +1572,5 @@
     const s = getScene();
     return !!(s && s.ready && s.villageoisDitParId && s.villageoisDitParId(id, texte, ms));
   }
-  global.FarmStage = { emotion, villageoisDit, compagnonDit, mount, update, show, hide, ready, view, panTo, showTiles, hasFermier, persoCase, perso, goHome, allerManger, allerAuPuits, semer, semisEnAttente, scene: getScene }; // scene() : pour le débogage et les tests
+  global.FarmStage = { emotion, repas, villageoisDit, compagnonDit, mount, update, show, hide, ready, view, panTo, showTiles, hasFermier, persoCase, perso, goHome, allerManger, allerAuPuits, semer, semisEnAttente, scene: getScene }; // scene() : pour le débogage et les tests
 })(window);

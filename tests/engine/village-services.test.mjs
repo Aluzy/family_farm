@@ -6,11 +6,12 @@
    - sans rien à manger : il se repose l'après-midi, une action de moins le lendemain (au matin) ; sa nuit ne le fait
      pas remanger ;
    - aux champs, seuls labourer et arroser comptent ; récolter et semer sont libres ;
-   - l'arrivée ne demande plus de réserve de nourriture.
+   - l'arrivée ne demande plus de réserve de nourriture ;
+   - la carte sait ce qu'il a mangé à midi (travailPourLaCarte : il mange, les bras en l'air, F20 lot d).
    Lancer seul : node tests/run-tests.mjs village-services.
    ========================================================================== */
 
-import { addItem, arriveeRefus, ficheVillageois, arriverVillageois, attribuer, boiteCounts, DATA, donnerOutil, maxStage, repasDuJour, runNight, servicesDuJour, tachesNuit, testMaisonVillageois } from '../../js/engine/index.js';
+import { addItem, arriveeRefus, ficheVillageois, travailPourLaCarte, arriverVillageois, attribuer, boiteCounts, DATA, donnerOutil, maxStage, repasDuJour, runNight, servicesDuJour, tachesNuit, testMaisonVillageois } from '../../js/engine/index.js';
 import { assert, assertEqual, avecPuits, boite, partie, poserPortEssai, test } from './aide.mjs';
 
 const A = DATA.TACHES.ACTIONS, C = DATA.VILLAGE.CADENCE;
@@ -47,6 +48,8 @@ test('deux services : le matin, le repas de midi (un plat d\'abord), l\'après-m
   assertEqual(servicesDuJour(s, v), [A, A + C.PLAT], 'l\'après-midi : une de plus');
   assertEqual(v.travail.gestes, 2 * A + C.PLAT, 'les deux services faits');
   assertEqual(ficheVillageois(s, v.id).midi, { plat: true, faim: false, bonus: C.PLAT }, 'sa fiche le dit');
+  // (F20 lot d : la carte le voit manger, l'icône du plat au-dessus de sa tête)
+  assertEqual(travailPourLaCarte(s)[v.id].repas, { jour: s.day, icone: DATA.OBJETS.pain.icone }, 'la carte : son plat');
 });
 
 test('le restaurant bâti : deux actions de plus après un plat ; sans plat, rien de plus', () => {

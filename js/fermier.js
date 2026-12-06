@@ -87,6 +87,9 @@
     // jeter des fibres dans l'entonnoir de la botteleuse : la brassée contre lui, au-dessus de
     // sa tête, lancée (hit : les brins partent)
     jeter: { anim: 'jette', frames: [0, 1, 1, 2, 2], dur: [0.22, 0.3, 0.18, 0.1, 0.3], hit: 3 },
+    // manger (docs/jeu.md § 16, F20 point 7) : les bras en l'air, un sursaut de joie, deux fois ; hit : il baisse
+    // les bras (la scène pose l'icône du plat et la surbrillance verte : eclats.js eclatRepas)
+    manger: { anim: 'mange', frames: [0, 1, 0, 1, 0, 0], dur: [0.22, 0.22, 0.22, 0.22, 0.22, 0.22], hit: 6 },
     // remplir l'arrosoir au puits (fiche 17) : penché sur la margelle, il plonge l'arrosoir, la
     // remonte, la replonge et se redresse (hit : elle est pleine)
     puiser: { anim: 'plante', frames: [0, 1, 2, 2, 1, 2, 2, 1, 0], dur: [0.16, 0.16, 0.3, 0.2, 0.14, 0.24, 0.3, 0.16, 0.14], hit: 7 },
@@ -444,6 +447,18 @@
       job = null;
       jobs = [act(name, Object.assign(prof, { onHit })), wait(rand(0.4, 0.8))];
       idleAge = 0;
+    }
+    // F20 : il mange, là où il est (debout, ni couché ni assis, sur la carte) : les bras en l'air, tourné vers nous ;
+    // onFin quand il les baisse. Le pas ou le geste en cours finit d'abord ; la suite reprend après. → false s'il ne
+    // peut pas (rentré, couché, assis).
+    function manger(onFin) {
+      if (!shown || home || couche || assis) return false;
+      if (job && job.idle) job = null;
+      const geste = act('manger', { face: face === 'haut' ? 'bas' : face, flip, onHit: onFin });
+      geste.joueur = true;
+      jobs = [geste].concat(jobs.filter((j) => !j.idle));
+      idleAge = 0;
+      return true;
     }
     // Le coup fort de la faux : il tournoie sur lui-même, la lame balaie tout autour (gauche,
     // droite, deux fois). onHit : au milieu du tour.
@@ -1339,6 +1354,9 @@
       // E-4 : ce que voient les autres joueurs d'un monde en ligne : ses pieds, sa hauteur (à l'étage), le nom
       // de son image (sans le cheval), son sens ; null s'il n'est pas sur la carte.
       vu: () => (!shown || home ? null : { x, y, h: lift(), img: drawn, flip }),
+      // F20 : il mange (bras en l'air) ; son image, pour la surbrillance de la fin (eclats.js).
+      manger,
+      image: () => (!shown || home ? null : s),
       destroy() { s.destroy(); for (const k in selles) if (selles[k]) selles[k].destroy(); if (drapDehors) drapDehors.destroy(); zs.forEach((z) => z.destroy()); holds.clear(); },
       // Autre planche (le personnage du joueur a changé) : mêmes cases, dans le même ordre. echelle : sa
       // taille d'affichage (1 ; une planche plus fine, le personnage en essai du mode test, plus petite).

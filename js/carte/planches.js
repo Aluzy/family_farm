@@ -1,7 +1,7 @@
 /* carte/planches.js — les planches de personnages assemblées depuis leurs couches (window.CartePlanches).
  *
  * Chantier « couches », étape E5 (docs/personnage-couches.md). assets/personnages/couches.json (écrit par
- * scripts/personnage/couches.py --exporter) donne de quoi refaire chaque planche (112 cases de 16 × 32, 8 par
+ * scripts/personnage/couches.py --exporter) donne de quoi refaire chaque planche (117 cases de 16 × 32, 8 par
  * rangée : la même que assets/personnages/<nom>.png) à partir de ses éléments :
  *   - les couches communes de chaque case, les mêmes pour tous les personnages d'un âge : les outils derrière et
  *     devant, le bras lointain, les bras qui passent sous le corps, ceux posés dessus (un par un) ; les jambes ;

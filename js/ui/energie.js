@@ -95,6 +95,8 @@ export function notifierRepas(r) {
   notify(`${def.icone || '🍴'} Tes gestes repartent${r.plat ? ` : +${DATA.PERSONNAGE.GESTES.PLAT} par outil` : ''}.`);
   // (F14 : l'effet du plat, qui remplace celui d'avant)
   if (r.effet) notify(`${def.icone || '🍽️'} ${r.effet}.`);
+  // (F20 : manger se voit sur la carte : les bras en l'air, l'icône du plat au-dessus de la tête, js/carte/ferme/eclats.js)
+  if (typeof window !== 'undefined' && window.FarmStage && window.FarmStage.repas) window.FarmStage.repas(def.icone || '🍴');
 }
 
 // Les gestes de l'outil en main (la jauge du médaillon) : { outil, nom, icone, reste, max } ; la houe si l'outil en

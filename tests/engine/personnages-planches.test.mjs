@@ -52,7 +52,7 @@ test('planches assemblées : le nom d\'un personnage d\'après la clé de sa pla
 });
 
 test('planches assemblées : coiffé de son équipement (le casque-lampe, le chapeau de paille ; un retouché aussi)', () => {
-  // tests/engine/coiffes.png : les planches de scripts/personnage/couches.py --coiffes, l'une sous l'autre (14 rangées de cases)
+  // tests/engine/coiffes.png : les planches de scripts/personnage/couches.py --coiffes, l'une sous l'autre (chacune Math.ceil(cases / 8) rangées de cases)
   const F = JSON.parse(readFileSync(new URL('./coiffes.json', import.meta.url), 'utf8'));
   const K = JSON.parse(readFileSync(new URL('../../assets/personnages/catalogue.json', import.meta.url), 'utf8'));
   const png = lirePng('tests/engine/coiffes.png');
@@ -60,7 +60,8 @@ test('planches assemblées : coiffé de son équipement (le casque-lampe, le cha
     const m = /^(perso|enfant)_(\d+)$/.exec(nom);
     const D = CP.defMembre(C, K, { perso: +m[2], enfant: m[1] === 'enfant', apparence: null, coiffe });
     const p = CP.assembler(C, D.def, D.palette);
-    const tranche = { w: png.w, h: 448, px: (x, y) => png.px(x, r * 448 + y) };
+    const h = Math.ceil(C.cases.length / 8) * 32;
+    const tranche = { w: png.w, h, px: (x, y) => png.px(x, r * h + y) };
     compare(p, tranche, `${nom} + ${coiffe}`);
   });
 });
