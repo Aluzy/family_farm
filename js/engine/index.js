@@ -25,6 +25,7 @@ export * from './crops.js';
 export * from './depart.js';
 export * from './arrosoir.js';
 export * from './ile/asperseur.js';
+export * from './ile/gestes.js';
 export * from './compagnon.js';
 export * from './didacticiel.js';
 export * from './abri-depart.js';

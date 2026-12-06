@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import {
-  actionCost, atelierConstruit, botBuy, botDay, botFabriquer, commencerObjectifs, createNewGame, materiauxFournis,
+  actionsLeft, atelierConstruit, botBuy, botDay, botFabriquer, commencerObjectifs, createNewGame, materiauxFournis,
   posteSimulation, botFarm, botFieldTarget, botHoe, botIsFieldCrop, botMill, botRecipeValue, botScythe, botSheep,
   botSnack, botStepInfo, botWheatKept, countItem, cutGrass, DATA, hasHoe, hasTool, millPending, openStation,
   sheepCount, simulateFromCopy, simulateGame, simulatePlay, soilCount, testBatir, testFillBatteries, testSetLevel,
-  testWoolReady,
+  testWoolReady, spendEnergy,
 } from '../../js/engine/index.js';
 import {
-  assert, assertEqual, atChapter, fillCows, fillSheep, growZone, partie, pature, reach, setInv, test,
+  assert, assertEqual, atChapter, fillCows, fillSheep, growZone, partie, pature, reach, setInv, test, tireless,
 } from './aide.mjs';
 
 /* --- Lot 10 : simulation d'un joueur automatique --- */
@@ -92,6 +92,7 @@ test('Lot 10 : le joueur automatique fauche et bottelle la paille de ses moutons
   // 4 pailles par nuit × 3 nuits d'avance = 12 : 20 touffes fauchées, leurs fibres bottelées
   // par 10 (deux bottes de 10 pailles ; la faux achetée)
   s.pieces = 1000;
+  tireless(s);
   botScythe(s);
   assertEqual([hasTool(s, 'faux'), countItem(s, 'paille'), cutGrass(s).length, countItem(s, 'fibre')], [true, 20, 20, 0]);
   botScythe(s);
@@ -121,8 +122,8 @@ test('fiche 7c : le joueur fabrique sa houe (plus de Marché), sans toucher à s
   assertEqual([hasHoe(s), s.pieces], [true, DATA.SIMULATION.CAISSE - 1]);
 });
 
-test('version 1.9 : le joueur automatique laboure jusqu\'au plafond, en gardant de l\'énergie', () => {
-  const s = partie(1);
+test('version 1.9 : le joueur automatique laboure jusqu\'au plafond, tant que la houe a des gestes', () => {
+  const s = tireless(partie(1));
   s.potager.houe = true;
   testSetLevel(s, 2);
   botHoe(s);
@@ -130,9 +131,9 @@ test('version 1.9 : le joueur automatique laboure jusqu\'au plafond, en gardant 
   const t = partie(1);
   t.potager.houe = true;
   testSetLevel(t, 3);
-  t.energie = actionCost(t, 'recolter') * 3 + actionCost(t, 'labourer') * 2;
+  while (actionsLeft(t, 'labourer') > 2) spendEnergy(t, 'labourer');
   botHoe(t);
-  assertEqual(soilCount(t), 8, 'deux labours, puis il garde de quoi récolter');
+  assertEqual(soilCount(t), 8, 'deux gestes de houe : deux labours');
 });
 
 test('Lot 10 : le joueur réserve une part de la Zone de culture au plein champ (blé, tournesol)', () => {
@@ -177,16 +178,16 @@ test('Lot 10 : le joueur réserve une part de la Zone de culture au plein champ 
   assertEqual(cultures(u).every((c) => c !== null && !botIsFieldCrop(c)), true, 'six parcelles de légumes');
 });
 
-test('Lot 10 : à court d\'énergie, le joueur mange un en-cas, jamais la réserve de semences', () => {
+test('Lot 10 : la houe ou l\'arrosoir à court de gestes, le joueur mange (un plat d\'abord), jamais la réserve de semences', () => {
   const s = partie(1);
-  s.energie = 0;
+  while (actionsLeft(s, 'arroser') > 0) spendEnergy(s, 'arroser');
   setInv(s, { patate: 6 });
   s.famille.reserve = { patate: 6 };
   botSnack(s);
-  assertEqual([s.energie, countItem(s, 'patate')], [0, 6], 'la réserve n\'est pas mangée');
-  setInv(s, { conserve: 6, carotte: 30 });
+  assertEqual([actionsLeft(s, 'arroser'), countItem(s, 'patate')], [0, 6], 'la réserve n\'est pas mangée');
+  setInv(s, { pain: 1, carotte: 30 });
   botSnack(s);
-  assert(s.energie >= actionCost(s, 'recolter'), `assez pour récolter : ${s.energie}`);
+  assertEqual([actionsLeft(s, 'arroser') > 0, countItem(s, 'pain'), countItem(s, 'carotte')], [true, 0, 30], 'le pain, un plat, d\'abord');
 });
 
 test('Lot 10 : plante, arrose et récolte : les premières carottes arrivent', () => {

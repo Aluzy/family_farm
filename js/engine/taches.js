@@ -595,18 +595,18 @@ function stock(state) {
   return s;
 }
 
-// `fn` comme le joueur le ferait, l'outil `outil` en main, sans rien lui coûter : son énergie, son expérience et ses
+// `fn` comme le joueur le ferait, l'outil `outil` en main, sans rien lui coûter : ses gestes du jour (F20), son expérience et ses
 // objectifs du jour sont remis comme avant (le travail est celui du villageois). → le résultat de fn, avec `produit`
 // ({ objet: n } : ce qui est entré au coffre) et (I3d) `utilise` ({ objet: n } : ce qui en est sorti pour le travail :
 // les ingrédients d'une préparation, la graine ressemée, le blé des poules, ce que la tournée vend).
 function commeLeJoueur(state, outil, fn) {
-  const energie = state.energie;
+  const gestes = state.gestes;
   const prog = state.progression ? JSON.stringify(state.progression) : null;
   const faits = state.objectifs && objet(state.objectifs.faits) ? { ...state.objectifs.faits } : null;
   const avait = outil ? hasTool(state, outil) : true;
   if (!avait) outilsJoueur(state)[outil] = true;
   const avant = stock(state);
-  state.energie = 1e12;
+  delete state.gestes; // (des gestes neufs, jetés après : ceux du joueur ne bougent pas)
   // (F14 : l'effet du plat du joueur n'est pas le sien)
   const effet = state.effetPlat;
   delete state.effetPlat;
@@ -615,7 +615,8 @@ function commeLeJoueur(state, outil, fn) {
     r = fn();
   } finally {
     if (effet) state.effetPlat = effet;
-    state.energie = energie;
+    if (gestes === undefined) delete state.gestes;
+    else state.gestes = gestes;
     if (prog) state.progression = JSON.parse(prog);
     if (faits) state.objectifs.faits = faits;
     if (!avait) state.outils[outil] = false;

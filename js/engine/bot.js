@@ -13,7 +13,8 @@ import { fridgeLevel, fridgeRate, fridgeUpgradeCost, moveAllToFridge, moveFromFr
 import { buyItem, buyPrice, isBuyable, sellableCount, sellPrice } from './market.js';
 import { eatSnack } from './family.js';
 import { boitePosee, depenserMembre, deposerBoite, jaugeMembre, mangeurs, repasStep, valeurAliment } from './repas.js';
-import { actionCost, energyLevel, energyMax } from './stamina.js';
+import { canAfford } from './stamina.js';
+import { gestesEntames, gestesMax, gestesRestants } from './ile/gestes.js';
 import { levelBlock } from './levels.js';
 import { averageHappiness, dishHappiness } from './bonheur.js';
 import {
@@ -112,12 +113,12 @@ function fournir(state, item, n) {
 }
 
 // Ramasse ce que la ferme offre aujourd'hui : les baies (gratuites, de quoi manger) toujours ; les pierres
-// et le bois tant qu'il en a moins de MATERIAUX_GARDES, en gardant l'énergie de trois récoltes.
+// et le bois tant qu'il en a moins de MATERIAUX_GARDES (ramasser au sol ne coûte pas de geste : F20).
 export function botRamasser(state) {
-  const S = DATA.SIMULATION, reserve = actionCost(state, 'recolter') * 3;
+  const S = DATA.SIMULATION;
   for (const p of ramassables(state)) {
     const def = DATA.ATELIER.RAMASSAGE[p.sorte];
-    if (!def.gratuit && (countItem(state, p.objet) >= S.MATERIAUX_GARDES || state.energie < reserve + actionCost(state, 'ramasser'))) continue;
+    if (!def.gratuit && countItem(state, p.objet) >= S.MATERIAUX_GARDES) continue;
     ramasser(state, p.id);
   }
 }
@@ -555,17 +556,14 @@ function botMaintenance(state) {
   }
 }
 
-// Version 1.8 : quand l'énergie ne suffit plus pour une récolte, le joueur mange un
-// en-cas (l'aliment le plus nourrissant d'abord, hors réserve de semences), et jamais
-// au-delà du maximum.
+// F20 : quand la houe ou l'arrosoir n'a plus de geste, le joueur mange (un plat d'abord, puis l'aliment le plus
+// nourrissant, hors réserve de semences) : ses gestes repartent.
 export function botSnack(state) {
-  for (let guard = 0; guard < 10; guard++) {
-    if (state.energie >= actionCost(state, 'recolter') || state.energie >= energyMax(state)) return;
-    const spare = Object.keys(DATA.OBJETS)
-      .filter((k) => DATA.OBJETS[k].mangeable && countItem(state, k) - (state.famille.reserve[k] || 0) >= 1)
-      .sort((a, b) => DATA.OBJETS[b].energie - DATA.OBJETS[a].energie);
-    if (!spare.length || !eatSnack(state, spare[0]).ok) return;
-  }
+  if (!gestesEntames(state) || (gestesRestants(state, 'houe') > 0 && gestesRestants(state, 'arrosoir') > 0)) return;
+  const spare = Object.keys(DATA.OBJETS)
+    .filter((k) => DATA.OBJETS[k].mangeable && countItem(state, k) - (state.famille.reserve[k] || 0) >= 1)
+    .sort((a, b) => (DATA.OBJETS[b].plat ? 1 : 0) - (DATA.OBJETS[a].plat ? 1 : 0) || DATA.OBJETS[b].energie - DATA.OBJETS[a].energie);
+  if (spare.length) eatSnack(state, spare[0]);
 }
 
 // Énergie demandée par une journée (mWh) : réfrigérateur, Moulin et Presse.
@@ -720,14 +718,13 @@ function botTiles(state) {
   return botTilesCache;
 }
 
-// Version 1.9 : avec la houe, laboure des tuiles d'herbe jusqu'au plafond du niveau, en
-// gardant de l'énergie pour trois récoltes.
+// Version 1.9 : avec la houe, laboure des tuiles d'herbe jusqu'au plafond du niveau, tant que la houe a des gestes
+// (F20).
 export function botHoe(state) {
   if (!hasHoe(state)) return;
-  const reserve = actionCost(state, 'recolter') * 3;
   for (const t of botTiles(state)) {
     if (plotAtTile(state, t)) continue;
-    if (state.energie < reserve + actionCost(state, 'labourer')) return;
+    if (!canAfford(state, 'labourer')) return;
     const st = hoeStatus(state, t);
     if (!st.ok && st.dessin) continue; // version 1.15 : sa bordure ne se dessinerait pas
     if (!st.ok) return;
@@ -1530,9 +1527,7 @@ function botActions(state, strat, options, soir) {
   botRamasser(state); // I0b : les pierres, le bois et les baies que la ferme offre ce matin
   botBuy(state, strat.eveilS);
   botEau(state);
-  // version 1.14 : les plats d'abord (quelques points d'énergie) : sans eux, plus de
-  // bonheur, et chaque action coûte jusqu'au double ; une grande ferme épuisait l'énergie
-  // avant la cuisine.
+  // version 1.14 : les plats d'abord : un plat mangé donne un geste de plus par outil (F20).
   botObjectives(state);
   botCook(state);
   // (I3e : la farine de la cuisine du village se moud avant les champs, qui prennent l'énergie qui reste)
@@ -1673,8 +1668,8 @@ export function simulatePlay(state, strategyId, nights = DATA.SIMULATION.NUITS, 
         nuit,
         chapitre,
         couverture: state.nuit.couverture,
-        energie: energyLevel(state),
-        energieMax: Math.floor(energyMax(state) / 1000),
+        energie: gestesRestants(state, 'houe'),
+        energieMax: gestesMax(state, 'houe'),
         bonheur: averageHappiness(state),
         niveau: state.progression ? state.progression.niveau : 0,
         pieces: state.pieces,

@@ -14,8 +14,8 @@
    ========================================================================== */
 
 import { readFileSync } from 'node:fs';
-import { assert, assertEqual, garden, partie, setInv, test, tireless } from './aide.mjs';
-import { actionCost, arroserGeste, arrosoirARemplir, blocAt, buildAtelier, caseLibreFoyer, chargesArrosoir, choisirLit, couchages, craft, craftStatus, DATA, dormeurDuLit, farmTerrain, jaugeArrosoir, litDuPrincipal, mainCharacter, nuitSansCouchage, parcellesDuGeste, plant, poserBloc, puitsCases, reparerPartie, remplirArrosoir, reprendreBloc, seedItem, testFarmMap, water } from '../../js/engine/index.js';
+import { assert, assertEqual, garden, gestesFaits, partie, setInv, test, tireless } from './aide.mjs';
+import { arroserGeste, arrosoirARemplir, blocAt, buildAtelier, caseLibreFoyer, chargesArrosoir, choisirLit, couchages, craft, craftStatus, DATA, dormeurDuLit, farmTerrain, jaugeArrosoir, litDuPrincipal, mainCharacter, nuitSansCouchage, parcellesDuGeste, plant, poserBloc, puitsCases, reparerPartie, remplirArrosoir, reprendreBloc, seedItem, testFarmMap, water } from '../../js/engine/index.js';
 import { addItem } from '../../js/engine/inventory.js';
 import { niveauOutil } from '../../js/engine/ile/niveaux-outils.js';
 
@@ -95,7 +95,7 @@ test('F7 : la jauge de l\'arrosoir baisse d\'une charge par parcelle et remonte 
 });
 
 test('F8 : les cinq niveaux (des charges par plein multiples des cases d\'un geste) et leurs améliorations à l\'Atelier', () => {
-  assertEqual(NV.map((n) => [n.nom, n.forme.length, n.charges, n.energie]), [['bois', 1, 8, 2], ['cuivre', 2, 16, 2], ['fer', 3, 30, 2], ['or', 4, 48, 1], ['platine', 6, 72, 1]]);
+  assertEqual(NV.map((n) => [n.nom, n.forme.length, n.charges]), [['bois', 1, 8], ['cuivre', 2, 16], ['fer', 3, 30], ['or', 4, 48], ['platine', 6, 72]]);
   for (const n of NV) assertEqual(n.charges % n.forme.length, 0, n.nom);
   const s = chantier('niveaux');
   setInv(s, { bois: 3, lingot_cuivre: 10, lingot_fer: 10, lingot_or: 10, lingot_platine: 10, planche: 10 });
@@ -110,7 +110,7 @@ test('F8 : les cinq niveaux (des charges par plein multiples des cases d\'un ges
   assertEqual(DATA.ATELIER.RECETTES.arrosoir_platine.entrees, { lingot_platine: 2, lingot_or: 1 });
 });
 
-test('F8 : un geste arrose la forme du niveau (une charge par parcelle, l\'énergie une fois) ; un plein, des gestes entiers', () => {
+test('F8 : un geste arrose la forme du niveau (une charge par parcelle, un geste d\'arrosoir) ; un plein, des gestes entiers', () => {
   const s = chantier('geste');
   const W = farmTerrain(s).LARGEUR;
   // un carré de 3 × 2 parcelles plantées, la case touchée en haut à gauche
@@ -126,15 +126,14 @@ test('F8 : un geste arrose la forme du niveau (une charge par parcelle, l\'éner
     s.arrosoir = { charges: NV[n - 1].charges };
     for (const p of carre) p.arrose = false;
     assertEqual(parcellesDuGeste(s, cible).length, NV[n - 1].forme.length, `${NV[n - 1].nom} : la forme`);
-    const cout = actionCost(s, 'arroser'), e = s.energie;
+    const avant = gestesFaits(s, 'arrosoir');
     const r = arroserGeste(s, cible.id);
     assert(r.ok, r.error);
     assertEqual(r.arrosees.length, NV[n - 1].forme.length, `${NV[n - 1].nom} : des parcelles d'un geste`);
     assertEqual(chargesArrosoir(s), NV[n - 1].charges - NV[n - 1].forme.length, 'une charge par parcelle');
-    assertEqual(e - s.energie, cout, 'l\'énergie d\'un geste, une fois');
+    assertEqual(gestesFaits(s, 'arrosoir') - avant, 1, 'un seul geste, quelle que soit la forme');
     assertEqual(carre.filter((p) => p.arrose).length, NV[n - 1].forme.length);
   }
-  assert(actionCost(avecArrosoir(s, 4), 'arroser') < actionCost(avecArrosoir(s, 1), 'arroser'), 'l\'arrosoir en or coûte moins');
   // une parcelle déjà arrosée dans la forme : passée, sans charge
   avecArrosoir(s, 2);
   s.arrosoir = { charges: 5 };

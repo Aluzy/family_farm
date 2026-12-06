@@ -15,7 +15,7 @@ import { findMember, memberName } from '../engine/family.js';
 import { mainCharacter } from '../engine/depart.js';
 import { memberHappiness } from '../engine/bonheur.js';
 import { jaugeMembre } from '../engine/repas.js';
-import { energyLevel, snackEnergy } from '../engine/stamina.js';
+import { gestesEnMain, notifierRepas, texteRepas } from './energie.js';
 import { asleep } from '../engine/night.js';
 import { inventoryCounts } from '../engine/inventory.js';
 import { fridgeCounts } from '../engine/fridge.js';
@@ -35,7 +35,6 @@ import { closeModal, openModal } from './modal.js';
 import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
 import { membrePortraitHtml } from './famille.js';
-import { formatEnergyGain } from './energie.js';
 import { helpBtn } from './aide.js';
 
 // Le membre dont la fiche est ouverte (son id) ; le personnage principal par défaut.
@@ -94,8 +93,8 @@ function barre(icone, nom, v, max, bas = false) {
 function jaugesHtml(m) {
   const B = DATA.BONHEUR.MAX;
   if (estPrincipal(m)) {
-    const P = DATA.PERSONNAGE, e = energyLevel(state), cap = capaciteSac(state);
-    return barre('⚡', 'Énergie', e, P.MAX, e < P.MAX / 4)
+    const g = gestesEnMain(), cap = capaciteSac(state);
+    return barre(g.icone, `Gestes avec ${g.nom}`, g.reste, g.max, g.reste < g.max / 4)
       + barre('😊', 'Bonheur', memberHappiness(m), B, memberHappiness(m) < B / 4)
       + (cap ? barre('🎒', 'Sac', portionsSac(state), cap, portionsSac(state) <= DATA.EQUIPEMENT.ALERTE.PRESQUE_VIDE) : '');
   }
@@ -144,14 +143,14 @@ export function effetTexte(item) {
     const s = sacDef(item);
     return s ? `${s.portions} portions de provisions pour l'expédition.` : '';
   }
-  const noms = { labourer: 'labourer', planter: 'planter', arroser: 'arroser', recolter: 'récolter', cueillir: 'cueillir', faucher: 'faucher', couper: 'couper', piocher: 'piocher' };
+  const O = DATA.PERSONNAGE.GESTES.OUTILS;
   const out = [];
-  if (p.economie) {
-    const pcts = [...new Set(Object.values(p.economie))];
-    const gestes = Object.keys(p.economie).map((a) => noms[a] || a);
-    out.push(`${pcts.length === 1 ? `−${pcts[0]} %` : 'moins'} d'énergie pour ${gestes.slice(0, -1).join(', ')}${gestes.length > 1 ? ' et ' : ''}${gestes[gestes.length - 1]}${p.soleil ? ` au soleil (${p.soleil[0]} h à ${p.soleil[1]} h)` : ''}`);
+  if (p.gestes) {
+    const n = [...new Set(Object.values(p.gestes))];
+    const outils = Object.keys(p.gestes).map((o) => (O[o] ? O[o].nom : o));
+    out.push(`${n.length === 1 ? `+${n[0]} ${n[0] > 1 ? 'gestes' : 'geste'}` : 'des gestes de plus'} par jour pour ${outils.slice(0, -1).join(', ')}${outils.length > 1 ? ' et ' : ''}${outils[outils.length - 1]}${p.soleil ? ` au soleil (${p.soleil[0]} h à ${p.soleil[1]} h)` : ''}`);
   }
-  if (p.toutes) out.push(`−${p.toutes} % d'énergie pour tous les gestes${p.horsFerme ? ' loin de la ferme' : ''}`);
+  if (p.tous) out.push(`+${p.tous} ${p.tous > 1 ? 'gestes' : 'geste'} par jour à chaque outil${p.horsFerme ? ' loin de la ferme' : ''}`);
   if (p.vueNuit) out.push(`voit ${p.vueNuit === 150 ? 'une fois et demie' : `${p.vueNuit} %`} plus loin la nuit dans le grand monde`);
   if (p.pied) out.push(`plus vite à pied dans ${Object.keys(p.pied).map((b) => ({ foret: 'la forêt', lande: 'la lande', plage: 'la plage' }[b] || b)).join(', ')}`);
   if (p.faimMarche) out.push(`pour un autre membre, −${p.faimMarche} % de faim en marchant`);
@@ -218,7 +217,7 @@ function ligneSac(item, n, boutons) {
   const o = DATA.OBJETS[item];
   return `<li class="boite-ligne">
       <span class="item-icon" aria-hidden="true">${o.icone}</span>
-      <span class="boite-nom">${o.nom} <span class="muted">(+${formatEnergyGain(snackEnergy(state, item))} ⚡)</span></span>
+      <span class="boite-nom">${o.nom} <span class="muted">(${texteRepas(item)})</span></span>
       <span class="num">${n}</span>
       <span class="row">${boutons}</span>
     </li>`;
@@ -332,6 +331,9 @@ registerActions({
   },
   'sac-manger': (target) => {
     const r = apres(applyResult(executer('manger', { objet: target.dataset.item || null, sac: true })));
-    if (r && r.ok) notify(null, { cumul: { cle: 'manger-sac', quantites: { gain: r.gain }, texte: (t) => `⚡ +${formatEnergyGain(t.gain)} énergie · 🎒 ${portionsSac(state)} / ${capaciteSac(state)} dans le sac` } });
+    if (r && r.ok) {
+      notifierRepas(r);
+      notify(`🎒 ${portionsSac(state)} / ${capaciteSac(state)} dans le sac`);
+    }
   },
 });

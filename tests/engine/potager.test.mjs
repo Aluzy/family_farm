@@ -106,7 +106,7 @@ test('état initial Lot 2 : inventaire, potager de 6 parcelles, famille de 4 à 
   assertEqual(s.famille.membres.length, 4);
   assertEqual(s.famille.membres.filter((m) => m.enfant).length, 2);
   assertEqual(s.famille.membres.every((m) => !('sante' in m) && !('malade' in m)), true, 'version 1.8 : plus de santé');
-  assertEqual(['soinsPayes' in s.famille, s.energie], [false, 100000], 'l\'énergie du personnage commence pleine');
+  assertEqual(['soinsPayes' in s.famille, 'energie' in s], [false, false], 'F20 : plus d\'énergie en points, des gestes par outil');
 });
 
 test('inventaire : add, take et count', () => {

@@ -10,7 +10,7 @@
 
 import { test } from 'node:test';
 import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, grantTech, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, robotStep, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
-import { toutVoir } from '../../js/engine/index.js';
+import { gestesDe, toutVoir } from '../../js/engine/index.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
 import { estEau as estEauAide } from '../../js/engine/ile/vie.js';
 import { refusPoseIle as refusPoseIleAide } from '../../js/engine/ile/village.js';
@@ -38,16 +38,12 @@ export function avecLune(fn) {
 // réglage) ; ceux de B-1 posent les réglages du jeu le temps du test (sansPenalite).
 const reglagesPenalites = () => ({
   PENALITES: { ...DATA.PENALITES },
-  REVEIL_BASE: DATA.PERSONNAGE.REVEIL_BASE,
-  REVEIL_REPAS: DATA.PERSONNAGE.REVEIL_REPAS,
   FAIM: DATA.BONHEUR.CIBLE.FAIM,
   SANS_COUCHAGE: DATA.ATELIER.BONHEUR_SANS_COUCHAGE,
   CHEVAL: DATA.CHEVAL.VITESSE_FAIM,
 });
 function poserPenalites(r) {
   Object.assign(DATA.PENALITES, r.PENALITES);
-  DATA.PERSONNAGE.REVEIL_BASE = r.REVEIL_BASE;
-  DATA.PERSONNAGE.REVEIL_REPAS = r.REVEIL_REPAS;
   DATA.BONHEUR.CIBLE.FAIM = r.FAIM;
   DATA.ATELIER.BONHEUR_SANS_COUCHAGE = r.SANS_COUCHAGE;
   DATA.CHEVAL.VITESSE_FAIM = r.CHEVAL;
@@ -55,7 +51,7 @@ function poserPenalites(r) {
 const PENALITES_DU_JEU = reglagesPenalites();
 const PENALITES_D_AVANT = {
   PENALITES: Object.fromEntries(Object.keys(DATA.PENALITES).map((k) => [k, true])),
-  REVEIL_BASE: 60, REVEIL_REPAS: 40, FAIM: -8, SANS_COUCHAGE: -32, CHEVAL: 1.3,
+  FAIM: -8, SANS_COUCHAGE: -32, CHEVAL: 1.3,
 };
 poserPenalites(PENALITES_D_AVANT);
 export function sansPenalite(fn) {
@@ -210,12 +206,15 @@ export function versBoite(s) {
   return s;
 }
 
-// Version 1.8 : une partie de test « infatigable », pour les tests qui enchaînent
-// beaucoup d'actions au clic sans parler d'énergie (l'énergie a ses propres tests).
+// Une partie de test « infatigable », pour les tests qui enchaînent beaucoup de gestes sans parler des gestes du
+// jour (F20 : ils ont leurs propres tests, ile-gestes) : des gestes sans fin, pour la journée.
 export function tireless(s) {
-  s.energie = Number.MAX_SAFE_INTEGER;
+  gestesDe(s).plat = 1e9;
   return s;
 }
+
+// F20 : combien de gestes l'outil `outil` a faits aujourd'hui.
+export const gestesFaits = (s, outil) => Number(gestesDe(s).faits[outil]) || 0;
 
 // Version 1.9 : la Zone de culture ne s'agrandit plus en pièces ; les tests qui veulent
 // plus de parcelles les labourent (mode test : sans plafond, énergie ni XP).

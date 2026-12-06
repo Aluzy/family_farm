@@ -131,10 +131,10 @@ export function withBonus(state, n, pct) {
   return n + (pct > 0 && nextRandom(state) * 100 < pct ? 1 : 0);
 }
 
-// Le coup fort (version 1.24, COUP_FORT) : { coups, energie } d'un coup, fort ou non.
+// Le coup fort (version 1.24, COUP_FORT) : { coups } d'un coup, fort ou non (un seul geste, F20).
 export function force(fort) {
   const C = DATA.COUP_FORT;
-  return fort ? { coups: C.COUPS, energie: C.ENERGIE } : { coups: 1, energie: 1 };
+  return { coups: fort ? C.COUPS : 1 };
 }
 
 // Un coup sur l'arbre ou le rocher `id` (`partis` : 'arbres' ou 'rochers' de state.outils) :
@@ -202,13 +202,13 @@ function cutBush(state, id, b, ou, fort) {
   const H = DATA.HACHE, B = H.BUISSONS;
   if (bushCut(state, id)) return fail('Ce buisson est déjà coupé.');
   const f = force(fort);
-  if (!canAfford(state, 'couper', f.energie)) return fail(TIRED);
+  if (!canAfford(state, 'couper')) return fail(TIRED);
   const o = outils(state);
   if (!o.buissons || typeof o.buissons !== 'object') o.buissons = {};
   o.buissons[id] = { retour: state.day + randomInt(state, B.RETOUR[0], B.RETOUR[1]) };
   const bois = withBonus(state, B[b.taille] || B.petit, techSum(state, 'recolteBonus'));
   const morceaux = lacher(state, 'bois', bois, 0, ou);
-  spendEnergy(state, 'couper', f.energie);
+  spendEnergy(state, 'couper');
   gainActionXp(state, 'couper');
   return { ok: true, bois, chute: 0, morceaux, reste: 0, coups: 1, tombe: true, fort: !!fort, buisson: b.taille };
 }
@@ -286,7 +286,7 @@ export function ramasserMorceau(state, n) {
 // Un coup de hache sur l'arbre `id` (ou le buisson : cutBush) : HACHE.BOIS bois au sol (au pied de l'arbre), de
 // l'énergie, de l'XP ; `tombe` : l'arbre vient de tomber, HACHE.CHUTE bois de plus (là où sa
 // cime touche le sol). `ou` : { carte, coup: [points], fin: [points] } (voir lacher).
-// `fort` : le coup fort (COUP_FORT : il compte plusieurs coups, pour plus d'énergie).
+// `fort` : le coup fort (COUP_FORT : il compte plusieurs coups, pour un seul geste).
 export function chopTree(state, id, ou, fort = false) {
   const H = DATA.HACHE;
   if (!hasTool(state, 'hache')) return fail(`Il te faut une hache (à fabriquer à l'Atelier).`);
@@ -297,7 +297,7 @@ export function chopTree(state, id, ou, fort = false) {
   const plante = foretArbre(state, id);
   if (plante && !foretGrand(state, plante)) return fail('Ce n\'est encore qu\'une jeune pousse : laisse-la grandir.');
   const f = force(fort);
-  if (!canAfford(state, 'couper', f.energie)) return fail(TIRED);
+  if (!canAfford(state, 'couper')) return fail(TIRED);
   delete outils(state).coupes;           // l'ancien compte des coups du jour
   const { coups, fini: tombe } = hit(state, 'arbres', id, H.COUPES, H.RETOUR, f.coups);
   const bois = withBonus(state, H.BOIS, techSum(state, 'recolteBonus'));
@@ -316,7 +316,7 @@ export function chopTree(state, id, ou, fort = false) {
     const m = lacher(state, graine, 0, 1, ou);
     if (morceaux && m) morceaux.fin.push(...m.fin);
   }
-  spendEnergy(state, 'couper', f.energie);
+  spendEnergy(state, 'couper');
   gainActionXp(state, 'couper');
   if (tombe) noterObjectif(state, 'abattu');   // (les objectifs du jour)
   return { ok: true, bois, chute, morceaux, reste: chopsLeft(state, id), coups, tombe, fort: !!fort, graine };
@@ -427,7 +427,7 @@ function piocherGisement(state, id, metal, ou, f) {
   const regle = DATA.RECOLTE.SORTES['gisement_' + metal];
   const refus = refusMinerai(state, metal);
   if (refus) return fail(refus);
-  if (!canAfford(state, 'piocher', f.energie)) return fail(TIRED);
+  if (!canAfford(state, 'piocher')) return fail(TIRED);
   // (ses coups se comptent à part, state.outils.gisements : un rocher compte comme cassé à PIOCHE.COUPS coups,
   // rockGone ; brisé, il rejoint les rochers cassés, et revient comme eux)
   const { coups, fini: casse } = hit(state, 'gisements', id, regle.coups, regle.retour, f.coups);
@@ -447,7 +447,7 @@ function piocherGisement(state, id, metal, ou, f) {
     const m = lacher(state, item, 0, n, ou);
     if (m) { morceaux.coup.push(...m.coup); morceaux.fin.push(...m.fin); }
   }
-  spendEnergy(state, 'piocher', f.energie);
+  spendEnergy(state, 'piocher');
   gainActionXp(state, 'piocher');
   if (casse) noterObjectif(state, 'casse');   // (les objectifs du jour)
   return { ok: true, pierre, bris: 0, minerai, gisement: metal, morceaux: ou ? morceaux : null, coups, reste: casse ? 0 : Math.max(0, hitsNeeded(state, regle.coups) - coups), casse, fort: f.coups > 1 };
@@ -464,12 +464,12 @@ export function mineRock(state, id, ou, fort = false) {
   const f = force(fort);
   const metal = gisementsFerme(state)[id];
   if (metal) return piocherGisement(state, id, metal, ou, f);
-  if (!canAfford(state, 'piocher', f.energie)) return fail(TIRED);
+  if (!canAfford(state, 'piocher')) return fail(TIRED);
   const { coups, fini: casse } = hit(state, 'rochers', id, P.COUPS, P.RETOUR, f.coups);
   const pierre = withBonus(state, P.PIERRE, techSum(state, 'recolteBonus'));
   const bris = casse ? P.BRIS || 0 : 0;
   const morceaux = lacher(state, 'pierre', pierre, bris, ou);
-  spendEnergy(state, 'piocher', f.energie);
+  spendEnergy(state, 'piocher');
   gainActionXp(state, 'piocher');
   if (casse) noterObjectif(state, 'casse');   // (les objectifs du jour)
   return { ok: true, pierre, bris, morceaux, coups, casse, fort: !!fort };
@@ -552,7 +552,7 @@ export function scytheGrass(state, id, ou) {
 }
 
 // Le coup fort de la faux (COUP_FORT) : il tournoie et fauche toutes les touffes `ids` (celles
-// autour de lui, que la carte donne), pour COUP_FORT.ENERGIE fois l'énergie d'un fauchage.
+// autour de lui, que la carte donne), pour un seul geste de faux (F20).
 // `ou` : { carte, points: { id: [points] } } (où tombe la fibre de chaque touffe). Renvoie
 // { ok, fauchees: [ids], fibre, morceaux: { coup: [...] } }.
 export function scytheAround(state, ids, ou) {
@@ -560,8 +560,7 @@ export function scytheAround(state, ids, ou) {
   if (!hasTool(state, 'faux')) return fail(`Il te faut une faux (à fabriquer à l'Atelier).`);
   const L = [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id && !grassCut(state, id)))];
   if (!L.length) return fail('Aucune herbe haute à faucher autour de toi.');
-  const E = DATA.COUP_FORT.ENERGIE;
-  if (!canAfford(state, 'faucher', E)) return fail(TIRED);
+  if (!canAfford(state, 'faucher')) return fail(TIRED);
   const o = outils(state);
   if (!o.herbes || typeof o.herbes !== 'object') o.herbes = {};
   let fibre = 0;
@@ -577,7 +576,7 @@ export function scytheAround(state, ids, ou) {
     if (g) coup.push(...g.coup);
     gainActionXp(state, 'faucher');
   }
-  spendEnergy(state, 'faucher', E);
+  spendEnergy(state, 'faucher');
   return { ok: true, fauchees: L, fibre, morceaux: coup.length ? { coup, fin: [] } : null };
 }
 

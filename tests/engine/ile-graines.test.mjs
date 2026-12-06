@@ -9,7 +9,15 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createNewGame, DATA, finishSetup, inventoryCounts, poserBloc, poseStatus } from '../../js/engine/index.js';
+import {
+  createNewGame,
+  DATA,
+  finishSetup,
+  inventoryCounts,
+  poserBloc,
+  poseStatus,
+  testFillEnergy,
+} from '../../js/engine/index.js';
 import { catalogue, SOLS } from '../../js/engine/ile.js';
 import { aPlanter, HERBE_HAUTE, planteSemee, semenceDe } from '../../js/engine/ile/graines.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
@@ -62,7 +70,7 @@ test('couper des arbres : une chance sur deux d’avoir leur graine', () => {
     arbres++;
     const id = `${f.dessin.sorte}:${(i % ile.n) * 16 + 8},${Math.floor(i / ile.n) * 16 + 13}`;
     for (let k = 0; k < 10; k++) {
-      s.stamina = s.energie = 1e9;
+      testFillEnergy(s);
       const r = recolterMonde(s, id, {});
       assert.ok(r.ok, r.error);
       if (r.tombe || r.fini) break;

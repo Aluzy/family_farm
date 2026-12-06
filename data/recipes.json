@@ -711,7 +711,7 @@
       "ingredients": [{ "item": "patate", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
       "energieForcee": 150,
       "libre": true,
-      "effet": { "endurance": 35, "jusqua": 22 }
+      "effet": { "actions": 2, "jusqua": 22 }
     },
     "//compote": [
       "(Version 1.1 : le ragoût, les poivrons farcis, le rôti de bœuf et le poulet",
@@ -775,7 +775,7 @@
       "station": "four",
       "temps": 40,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "oeuf", "qte": 2 }, { "item": "lait", "qte": 1 }, { "item": "epinard", "qte": 1 }],
-      "effet": { "endurance": 20, "jusqua": 22 }
+      "effet": { "actions": 1, "jusqua": 22 }
     },
     "//fromage_frais": [
       "Se conserve mieux que le lait cru (4 nuits, voir DATA.CONSERVATION) :",
@@ -1153,7 +1153,7 @@
       "temps": 20,
       "ingredients": [{ "item": "fromage_alpage", "qte": 1 }, { "item": "patate", "qte": 3 }],
       "libre": true,
-      "effet": { "endurance": 45, "jusqua": 22 }
+      "effet": { "actions": 3, "jusqua": 22 }
     },
     "creme_marrons": {
       "nom": "Crème de marrons",

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Tests du moteur : les cinq paliers de la hache, de la pioche, de la houe et de la faux (docs/jeu.md § 16, F12).
    - les données : cinq paliers chacun, les recettes (des lames dès le fer), les actions des villageois ;
-   - l'énergie d'un geste suit le palier ; une amélioration se fabrique sur le palier d'avant (la houe aussi) ;
+   - un geste coûte un geste à tous les paliers (F20 : l'outil élargit le geste) ; une amélioration se fabrique sur le palier d'avant (la houe aussi) ;
    - sur l'île : la hache abat en moins de coups, du bois, des planches et la graine en plus ; la pioche brise en
      moins de coups, de la pierre, du minerai et des cristaux en plus (plus la nuit) ; la faux, sa fibre ;
    - les actions du jour d'un villageois suivent le palier de son outil.
@@ -69,29 +69,21 @@ test('les données : cinq paliers par outil, leurs recettes (des lames dès le f
   }
   // (la lame se fait à l'Atelier jusqu'à ce que la forge la fasse)
   assertEqual(DATA.ATELIER.RECETTES.lame.commerce, 'forge');
-  assertEqual(DATA.HACHE.NIVEAUX.map((n) => n.energie), [3, 3, 2, 2, 1]);
-  assertEqual(DATA.PIOCHE.NIVEAUX.map((n) => n.energie), [3, 3, 2, 2, 1]);
-  assertEqual(DATA.HOUE.NIVEAUX.map((n) => [n.energie, n.fort.length]), [[5, 3], [4, 4], [3, 6], [2, 8], [1, 9]]);
-  assertEqual(DATA.FAUX.NIVEAUX.map((n) => [n.energie, n.fibre, n.rayon]), [[3, 1, 16], [2, 1, 24], [2, 2, 24], [1, 2, 32], [1, 3, 40]]);
+  assertEqual(DATA.HOUE.NIVEAUX.map((n) => n.fort.length), [3, 4, 6, 8, 9]);
+  assertEqual(DATA.FAUX.NIVEAUX.map((n) => [n.fibre, n.rayon]), [[1, 16], [1, 24], [2, 24], [2, 32], [3, 40]]);
   const T = DATA.TACHES.LISTE;
   assertEqual(['bois', 'pierre', 'fauchage', 'champs'].map((t) => [T[t].PALIERS.outil, T[t].PALIERS.ACTIONS]), [
     ['hache', [6, 8, 10, 12, 15]], ['pioche', [6, 8, 10, 12, 15]], ['faux', [8, 10, 12, 15, 18]], ['houe', [12, 14, 16, 19, 22]],
   ]);
-  // (le palier en pierre ne change rien : l'énergie de PERSONNAGE.COUTS, les ACTIONS de la tâche)
-  const C = DATA.PERSONNAGE.COUTS;
-  assertEqual([DATA.HACHE.NIVEAUX[0].energie, DATA.PIOCHE.NIVEAUX[0].energie, DATA.HOUE.NIVEAUX[0].energie, DATA.FAUX.NIVEAUX[0].energie], [C.couper, C.piocher, C.labourer, C.faucher]);
+  // (le palier en pierre ne change rien : les ACTIONS de la tâche)
   for (const t of ['bois', 'pierre', 'fauchage', 'champs']) assertEqual(T[t].PALIERS.ACTIONS[0], T[t].ACTIONS, t);
 });
 
-/* ---------- l'énergie, les améliorations ---------- */
+/* ---------- les gestes, les améliorations ---------- */
 
-test('l\'énergie d\'un geste suit le palier de l\'outil', () => {
-  const geste = { hache: 'couper', pioche: 'piocher', houe: 'labourer', faux: 'faucher' };
-  for (const [o, a] of Object.entries(geste)) {
-    const couts = [1, 2, 3, 4, 5].map((n) => actionCost(avecPaliers(n), a));
-    const E = DATA[OUTILS[o]].NIVEAUX.map((n) => n.energie);
-    // (le coût suit l'énergie du palier : le bonheur et l'équipement le réduisent de la même part)
-    couts.forEach((c, i) => assert(Math.abs(c * E[0] - couts[0] * E[i]) <= E[0], `${o} palier ${i + 1} : ${c} (${couts[0]} × ${E[i]}/${E[0]})`));
+test('un geste coûte un geste à tous les paliers (F20 : l\'outil élargit le geste, sans geste de plus)', () => {
+  for (const a of ['couper', 'piocher', 'labourer', 'faucher']) {
+    assertEqual([1, 2, 3, 4, 5].map((n) => actionCost(avecPaliers(n), a)), [1, 1, 1, 1, 1], a);
   }
 });
 

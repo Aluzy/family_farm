@@ -5,7 +5,7 @@ import { fail } from './devices.js';
 import { countItem, takeItem } from './inventory.js';
 import { fridgeCount, takeFromFridge } from './fridge.js';
 import { newStableReport } from './animals.js';
-import { energyMax, snackEnergy } from './stamina.js';
+import { gestesEntames, repasDuJoueur } from './ile/gestes.js';
 import { newAutoReport } from './automation.js';
 import { affames, bonheurRepas, jaugeFamille, repasCoucher, repasJour } from './repas.js';
 import { enExpedition, portionsSac, premierDuSac, prendreDuSac, rendreEquipement, sacPorte } from './equipement.js';
@@ -351,13 +351,11 @@ export function feedFamily(state) {
     affames: faim,
   });
   state.repasJour = null;
-  // l'énergie ne remonte plus d'un coup à minuit : en dormant, peu à peu (recoverInSleep)
-  state.nuit.energieReveil = state.energie;
   return state.nuit;
 }
 
-// Version 1.8 : manger un aliment en journée (inventaire d'abord, puis frigo) rend
-// de l'énergie au personnage (snackEnergy), jusqu'au maximum. Fiche 11 : loin de la ferme (en
+// Manger un aliment en journée (inventaire d'abord, puis frigo) relance les gestes du jour (F20, gestes.js :
+// les compteurs repartent à 0 ; un plat, un geste de plus par outil). Fiche 11 : loin de la ferme (en
 // expédition), il ne mange que ce qu'il y a dans son sac à provisions (equipement.js) ; `duSac` : dans
 // le sac même sur la ferme (le bouton « Manger » du sac) ; `item` null : ce qui périt le plus tôt dans
 // le sac.
@@ -368,19 +366,18 @@ export function eatSnack(state, item, { duSac = false } = {}) {
   if (loin && !sacPorte(state)) return fail('Loin de la ferme, tu ne manges que ce qu\'il y a dans ton sac à provisions, et tu n\'en as pas.');
   if (loin && !portionsSac(state)) return fail(`Ton sac à provisions est vide${enExpedition(state) ? ' : rentre à la ferme pour manger' : ''}.`);
   if (!def || !def.mangeable) return fail('Cela ne se mange pas.');
-  // (F14 : un plat à effet se mange même l'énergie au maximum, pour son effet)
+  // (un plat se mange toujours, pour son geste de plus et son effet ; un aliment de base, s'il relance quelque chose)
   const effet = effetDuPlat(item);
-  if (!effet && (Number(state.energie) || 0) >= energyMax(state)) return fail('Ton énergie est déjà au maximum.');
+  if (!effet && !def.plat && !gestesEntames(state)) return fail('Tu as encore tous tes gestes : garde-le pour plus tard.');
   if (loin) {
     if (!prendreDuSac(state, item)) return fail(`Pas de ${def.nom.toLowerCase()} dans ton sac${enExpedition(state) ? ' : loin de la ferme, tu ne manges que ce qu\'il contient' : ''}.`);
   } else if (countItem(state, item) > 0) takeItem(state, item, 1);
   else if (fridgeCount(state, item) > 0) takeFromFridge(state, item, 1);
   else return fail(`Plus de ${def.nom.toLowerCase()}.`);
-  const gain = snackEnergy(state, item);
-  state.energie = Math.min(energyMax(state), (Number(state.energie) || 0) + gain);
+  repasDuJoueur(state, item);
   // (F14 : son effet commence, et remplace celui d'avant : un seul à la fois)
   if (effet) commencerEffet(state, item);
-  return { ok: true, gain, energie: state.energie, item, ...(effet ? { effet: texteEffet(item) } : {}), ...(loin ? { sac: portionsSac(state) } : {}) };
+  return { ok: true, plat: !!def.plat, item, ...(effet ? { effet: texteEffet(item) } : {}), ...(loin ? { sac: portionsSac(state) } : {}) };
 }
 
 export function findMember(state, id) {

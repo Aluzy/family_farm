@@ -118,18 +118,22 @@ Le code : `js/engine/clock.js`, `js/engine/night.js` ; les réglages : `TEMPS` (
 - **La météo** (`js/engine/meteo.js`, `METEO`) : pluie et brume, tirées du jour.
 - **L'absence** (`js/engine/offline.js`, `HORS_LIGNE`) : jusqu'à 8 h de temps rattrapé à la reprise.
 
-### 3.2 L'énergie du personnage
+### 3.2 Les gestes du jour (F20)
 
-Le code : `js/engine/stamina.js` ; les réglages : `PERSONNAGE` (`data/general.json`).
+Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous les gestes) ; l'écran :
+`js/ui/energie.js` ; les réglages : `PERSONNAGE.GESTES` (`data/general.json`).
 
-- Une jauge de **0 à 100**. Chaque action à la main en coûte (`PERSONNAGE.COUTS`) : ramasser 1, fabriquer 1,
-  couper 3, piocher 3, faucher 3, pêcher 4, labourer 5, planter 3, arroser 2, récolter 4, cueillir 4, tondre 8,
-  cuisiner 3, cuire au four 3, moudre, broyer, presser 1. À 0, plus d'action à la main ; les machines, les achats et
-  les ventes ne coûtent rien.
-- **Coût réel** = coût × (100 − bonheur moyen × `BONHEUR_REDUCTION` %) × (100 − endurance) % ; l'**endurance** monte de
-  `ENDURANCE` (5) % par niveau, sans descendre sous `PLANCHER` (40) % du coût.
-- L'énergie revient en dormant (`REVEIL_BASE`) et en mangeant dans la journée (« Manger » : calories ÷
-  `MANGER_DIVISEUR`).
+- **8 gestes par jour et par outil** (`PAR_JOUR`) : la houe, l'arrosoir, la hache, la pioche, la faux, la canne, la
+  cueillette et la cuisine ; **+1 par niveau** du joueur (`PAR_NIVEAU` : 17 au niveau 10). Coûtent un geste
+  (`GESTES.ACTIONS`) : labourer, arroser, couper, piocher, faucher, pêcher, cueillir, cuisiner. Ne coûtent rien :
+  ramasser au sol, semer, récolter, tondre, fabriquer, moudre, vendre, bâtir, parler. Un outil épuisé refuse son geste
+  (les autres restent) ; l'automatisation n'en prend pas ; un meilleur outil élargit le geste sans en donner de plus.
+- **Un repas**, à n'importe quelle heure (« Manger »), remet les compteurs à 0 ; **un plat** donne `PLAT` (1) geste de
+  plus par outil jusqu'au repas suivant ; un aliment simple ne se mange que si un outil a servi. **Une journée sans
+  repas** retire `FAIM` (1) geste par outil le lendemain ; une absence de plusieurs jours, rien. Au plus bas, `MIN`.
+- **De plus** : l'Arbre des technologies (`effet.gestes`, `sommeilRepu`, `gouter`) et l'équipement
+  (`EQUIPEMENT.PIECES[].gestes`, `tous`). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
+- Le médaillon du bandeau montre les gestes de l'outil en main ; le détail (« ✋ Les gestes du jour ») les montre tous.
 
 ### 3.3 La famille, le repas, le bonheur
 
@@ -144,7 +148,7 @@ Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; 
   périme le plus tôt, et commence par un exemplaire de chacun des **3 meilleurs plats** disponibles.
 - **Le bonheur** de chacun (0 à 100, départ 60) vise une cible : les plats du repas la font monter (Cuisine +3,
   Four +5, +2 avec huile ou fruit, +4 avec cacao, café ou vanille ; 3 plats différents au plus), la faim la fait
-  baisser, les meubles et la variété aussi comptent (`BONHEUR.CIBLE`). Le bonheur réduit le coût d'énergie des actions.
+  baisser, les meubles et la variété aussi comptent (`BONHEUR.CIBLE`). Le bonheur joue sur l'amitié, pas sur les gestes (F20).
 - **Le compagnon** (`js/engine/compagnon.js`, `COMPAGNON`) aide dans la journée (arroser, cuisiner) quand le joueur
   est absent ; **le personnage, ses habits, ses expressions** : `docs/personnage-couches.md`.
 
@@ -191,8 +195,8 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **La hache, la pioche, la houe et la faux ont cinq paliers** (`<OUTIL>.NIVEAUX`, F12) : pierre → cuivre → fer
   (ouvre l'or à la pioche) → or (ouvre le platine) → platine. Chaque amélioration se fabrique sur la précédente avec
   des lingots, et des lames dès le fer.
-- **La canne monte de niveau** (`CANNE.NIVEAUX`, F11) : bois (4 d'énergie le lancer) → cuivre (3, +2 prises par
-  jour) → fer (3, +4, un poisson à 85 % des lancers au moins) → or (2, +6, jamais bredouille) ; des lingots et des
+- **La canne monte de niveau** (`CANNE.NIVEAUX`, F11) : bois → cuivre (+2 prises par
+  jour) → fer (+4, un poisson à 85 % des lancers au moins) → or (+6, jamais bredouille) ; des lingots et des
   cordes, sur la canne d'avant. Deux eaux, le lac (6 prises par jour) et la mer (8) ; chaque poisson demande son
   niveau (`CANNE.POISSONS`) : bois goujon, truite, anchois, sardine ; cuivre brochet, dorade ; fer omble, bar ; or
   saumon. Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
@@ -674,17 +678,17 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 - **F8 — L'arrosoir a cinq niveaux** (`ARROSOIR.NIVEAUX`) ; chaque niveau arrose plus de cases d'un geste et plus de
   cultures par plein (toujours un multiple exact) :
 
-  | Niveau | Recette | Cases par geste | Cultures par plein | Énergie par geste |
-  |---|---|---|---|---|
-  | bois | 3 bois | 1 | 8 | 2 |
-  | cuivre | 2 lingots de cuivre, 1 planche | 2 | 16 | 2 |
-  | fer | 2 lingots de fer, 1 lingot de cuivre | 3 | 30 | 2 |
-  | or | 2 lingots d'or, 1 lingot de fer | 4 | 48 | 1 |
-  | platine | 2 lingots de platine, 1 lingot d'or | 6 (2 × 3) | 72 | 1 |
+  | Niveau | Recette | Cases par geste | Cultures par plein |
+  |---|---|---|---|
+  | bois | 3 bois | 1 | 8 |
+  | cuivre | 2 lingots de cuivre, 1 planche | 2 | 16 |
+  | fer | 2 lingots de fer, 1 lingot de cuivre | 3 | 30 |
+  | or | 2 lingots d'or, 1 lingot de fer | 4 | 48 |
+  | platine | 2 lingots de platine, 1 lingot d'or | 6 (2 × 3) | 72 |
 
   Un geste arrose la case touchée et celles de sa forme (`ARROSOIR.NIVEAUX[].forme`, des `[dx, dy]` vers la droite
   et le bas : une ligne de 2 ou 3, un carré de 2 × 2, 3 de large sur 2 de haut), une charge par parcelle qui a soif,
-  l'énergie du geste une fois (`js/engine/crops.js arroserGeste`).
+  un seul geste d'arrosoir (F20 ; `js/engine/crops.js arroserGeste`).
 
 - **F9 — L'asperseur remplace l'irrigation** (**fait** : `js/engine/ile/asperseur.js`, `ATELIER.BLOCS.asperseur`). Un bloc posé sur une tuile arrose chaque matin, tout seul, **les 8
   tuiles qui l'entourent** ; sans pompe ni électricité. Il remplace l'arrosage automatique de l'arbre
@@ -694,11 +698,11 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 **Les outils et la pêche**
 
 - **F11 — La canne a quatre niveaux** (bois, cuivre, fer, or ; des cordes, pas du fil, pour ne pas attendre la
-  mercerie) : moins d'énergie par lancer (4 → 2), plus de prises par jour (+0, +2, +4, +6), une touche minimale (85 %
+  mercerie) : plus de prises par jour (+0, +2, +4, +6), une touche minimale (85 %
   au fer, 100 % à l'or). **Les 9 poissons se pêchent au lac et en mer** selon le niveau : bois goujon, truite, anchois,
   sardine ; cuivre brochet, dorade ; fer omble, bar ; or saumon (au lac et en mer).
 - **F12 — Hache, pioche, houe, faux ont cinq paliers** (pierre, cuivre, fer, or, platine) : un coup de moins, une
-  ressource garantie de plus, plus de cases d'un coup fort, un rayon de faux plus grand, moins d'énergie. Dès le fer,
+  ressource garantie de plus, plus de cases d'un coup fort, un rayon de faux plus grand (F20 : plus de coût d'énergie). Dès le fer,
   l'amélioration demande des lames (Atelier, puis la forge seule une fois ouverte). L'outil donné à un villageois
   augmente ses actions du jour (de 6 · 8 · 12 au palier pierre à 15 · 18 · 22 au platine, pour bois et pierre · faux ·
   champs). **Fait** (`HACHE`, `PIOCHE`, `HOUE`, `FAUX` : `NIVEAUX` ; `TACHES.LISTE[].PALIERS`) :
@@ -729,14 +733,14 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 - **F14 — Un effet de plat à la fois.** Le café : +25 % de vitesse à pied pendant 6 h de jeu. La bière : −20 % de
   vitesse pendant 4 h, +2 d'amitié par conversation jusqu'au coucher. **Fait** pour le café et la bière
   (`RECETTES.<plat>.effet`, `js/engine/ile/effets-plats.js`) : l'effet commence quand le joueur boit (le bouton
-  « Manger » ; un plat à effet se boit même l'énergie au maximum), le suivant remplace le précédent, le coucher l'arrête.
+  « Manger » ; un plat à effet se boit même sans geste entamé), le suivant remplace le précédent, le coucher l'arrête.
   Les +2 de la bière s'ajoutent à la première conversation du jour avec chaque villageois (la seule qui donne des
-  points). L'effet en cours se lit dans le détail de l'énergie. **Les plats des bois** (l'omelette aux champignons, le
+  points). L'effet en cours se lit dans le détail des gestes. **Les plats des bois** (l'omelette aux champignons, le
   pain d'épices ; **faits**) : pendant 8 h, chaque cueillette ou ramassage de mûres, de champignons, de châtaignes en
   rapporte une de plus (`effet.recolte`) ; le joueur seul en profite, pas un villageois. **Les plats du four et les
-  fromages riches** (**faits**, `effet.endurance`, `jusqua`) : de l'énergie maximale en plus jusqu'à 22 h, quiche aux
-  épinards +20, tomme de cave +25 (son effet est sur l'objet, un plat de la fromagerie), gratin de patates +35,
-  raclette +45 ; à 22 h, l'énergie redescend à la jauge. **Les tartes aux fruits** (pommes, fraises, myrtilles ;
+  fromages riches** (**faits**, `effet.actions`, `jusqua` ; F20) : des gestes de plus par outil jusqu'à 22 h, quiche
+  aux épinards +1, tomme de cave +1 (son effet est sur l'objet, un plat de la fromagerie), gratin de patates +2,
+  raclette +3. **Les tartes aux fruits** (pommes, fraises, myrtilles ;
   **faites**, `effet.graines`) : pendant 6 h, une culture qui rend des graines en donne une de plus, récoltée à la
   main (pas par l'automatisation) ; c'est l'effet du nœud `cu_semences`, qui part avec l'arbre (F2).
 
@@ -806,9 +810,15 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   8. **Ce qui disparaît** : la réserve de nourriture exigée avant l'arrivée d'un villageois
      (`VILLAGE.ARRIVEE.RESERVE_JOURS`) ; le coût en énergie de chaque geste et la jauge d'énergie en points ; le
      bonheur ne joue plus que sur l'amitié.
-  9. **Les lots** : a. les actions par outil du joueur, la jauge remplacée dans l'interface ; b. les villageois à
+  9. **Les lots** : a. les actions par outil du joueur, la jauge remplacée dans l'interface (**fait** : § 3.2 ;
+     `PERSONNAGE.GESTES`, `js/engine/ile/gestes.js`, `js/ui/energie.js`. Le +2 du restaurant vient avec le lot b.
+     Les technologies et les pièces d'équipement qui économisaient l'énergie donnent des gestes : Outils de jardin
+     +2 d'arrosoir, Socs en fer +2 de houe, Outils en platine +2 de hache, pioche, houe et canne, Bon sommeil : la faim
+     d'hier ne retire rien, Goûter : tout repas compte comme un plat ; chapeau de paille +1 houe, arrosoir, cueillette
+     et faux au soleil, gants +1 hache et pioche, tablier +1 houe, arrosoir et cueillette, salopette et manteau +1 à
+     chaque outil. Le coup fort ne prend qu'un geste) ; b. les villageois à
      8 actions et leurs repas du jour ; c. les huit compétences et leurs bonus ; d. le geste du repas et ses dessins.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20) ; puis l'arbre
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : a **fait**) ; puis l'arbre
 masqué (F2) et les grottes (F17).

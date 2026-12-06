@@ -23,10 +23,15 @@ if (E.finishSetup) E.finishSetup(s);
 // (--objectifs : la partie commencée comme par l'écran de départ, js/engine/objectifs.js commencerObjectifs)
 if (args.includes('--objectifs')) (await import('../../js/engine/objectifs.js')).commencerObjectifs(s);
 // (--tente : la tente posée deux cases à droite du point d'apparition)
-// (--outils : la hache, la pioche et la faux, et de l'énergie, pour essayer les gestes avec --action)
+// (--outils : la hache, la pioche et la faux, et leurs gestes du jour, pour essayer les gestes avec --action ;
+// --gestes <n> : n gestes de hache déjà faits, la hache en main : le médaillon des gestes, F20)
 if (args.includes('--outils')) {
   s.outils = { ...(s.outils || {}), hache: true, pioche: true, faux: true };
-  s.stamina = 1000;
+  E.testFillEnergy(s);
+  if (opt('gestes')) {
+    for (let k = 0; k < Number(opt('gestes')); k++) E.spendEnergy(s, 'couper');
+    s.outils.choisi = 'hache';
+  }
 }
 // (--palier <n> : la hache, la pioche, la houe et la faux à ce palier, docs/jeu.md § 16, F12 ; avec --outils)
 if (opt('palier', null)) {
@@ -129,7 +134,7 @@ if (args.includes('--labour')) {
   const W = E.farmTerrain(s).LARGEUR;
   for (let dy = -4; dy <= -2; dy++)
     for (let dx = -1; dx <= 1; dx++) {
-      s.stamina = 100;
+      E.testFillEnergy(s);
       const r = E.hoe(s, s.monde.ici + dy * W + dx);
       if (!r.ok) console.log('labour', r.error);
     }
@@ -140,7 +145,7 @@ if (opt('semences', null)) E.addItem(s, E.DATA.CULTURES.carotte.graine || 'grain
 if (args.includes('--mures')) {
   for (const q of s.potager.parcelles) {
     E.addItem(s, E.DATA.CULTURES.carotte.graine || 'graine_carotte', 1);
-    s.stamina = 100;
+    E.testFillEnergy(s);
     const r = E.plant(s, q.id, 'carotte');
     if (!r.ok) console.log('mûres', r.error);
     q.stade = E.maxStage(q);
@@ -171,7 +176,7 @@ if (args.includes('--asperseur')) {
   const W = E.farmTerrain(s).LARGEUR;
   for (const q of s.potager.parcelles) {
     E.addItem(s, 'graine_carotte', 1);
-    s.stamina = 100;
+    E.testFillEnergy(s);
     const r = E.plant(s, q.id, 'carotte');
     if (!r.ok) console.log('semis', r.error);
     else q.stade = 1;
@@ -321,6 +326,17 @@ await page.waitForTimeout(ATTENTE);
 if (opt('clic', null)) {
   await page.click(opt('clic')).catch((e) => erreurs.push('clic : ' + e.message));
   await page.waitForTimeout(2500);
+}
+// (--vers <texte> : les « En savoir plus » ouverts, la fenêtre défile jusqu'au premier élément qui contient ce texte,
+// avec --clic)
+if (opt('vers', null)) {
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+  await page
+    .getByText(opt('vers'))
+    .first()
+    .scrollIntoViewIfNeeded()
+    .catch((e) => erreurs.push('vers : ' + e.message));
+  await page.waitForTimeout(800);
 }
 if (opt('touche', null)) {
   await page.keyboard.press(opt('touche'));

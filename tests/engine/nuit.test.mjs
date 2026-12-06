@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/nuit.test.mjs (ou node tests/run-tests.mjs nuit).
    ========================================================================== */
 
-import { arroserGeste, chargesArrosoir, absoluteHours, actionCost, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, energyMax, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, sleepTarget, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
+import { arroserGeste, chargesArrosoir, absoluteHours, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -142,15 +142,6 @@ test('branche Outils : coups en moins, ressources en plus, énergie, minerai, p�
   let bois = 0;
   for (let i = 0; i < 60; i++) { testFillEnergy(s); bois += chopTree(s, 'a' + i).bois; }
   assert(bois > 60 && bois < 120, `de temps en temps un bois de plus (${bois} pour 60 coups)`);
-  // Socs en fer, puis Outils en platine : l'énergie de la houe, de la hache…
-  // (sans descendre sous PERSONNAGE.PLANCHER % du coût de base)
-  for (const m of s.famille.membres) m.bonheur = 0;
-  const base = actionCost(s, 'labourer'), hache = actionCost(s, 'couper');
-  const plancher = (geste) => (DATA.PERSONNAGE.PLANCHER * DATA.PERSONNAGE.COUTS[geste] * 1000) / 100;
-  grantTech(s, 'out_socs');
-  assertEqual(actionCost(s, 'labourer'), Math.ceil(base / 2));
-  grantTech(s, 'out_platine');
-  assertEqual([actionCost(s, 'labourer'), actionCost(s, 'couper')], [Math.max(plancher('labourer'), Math.ceil(base / 4)), Math.ceil(hache / 2)]);
   // Moulinet en laiton : 2 prises de plus par jour
   grantTech(s, 'out_moulinet');
   assertEqual(fishLeft(s, 'lac'), DATA.CANNE.JOUR.lac + 2);
@@ -272,32 +263,6 @@ test('Pousse calée sur l\'horloge : une plante arrosée à 10 h gagne son stade
   assertEqual([p.stade, p.arrose, 'arroseH' in p], [1, false, false], '10 h : un stade, et elle redemande de l\'eau');
 });
 
-test('Énergie : elle remonte peu à peu en dormant (8 h pour le réveil), rien en restant éveillé la nuit', () => {
-  const s = garden();
-  s.awakeMs = awakeMsAtHour(22);
-  testSetEnergyZero(s);
-  startNight(s);
-  const cible = sleepTarget(s);
-  assert(cible > 0, 'le réveil vise une énergie');
-  const H = DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
-  advanceNight(s, 2 * H);
-  assertEqual(s.energie, 0, 'éveillé : rien ne revient');
-  goToSleep(s);
-  advanceNight(s, 4 * H);
-  assertEqual(Math.abs(s.energie - cible / 2) <= 1, true, '4 h de sommeil : la moitié');
-  advanceNight(s, 2 * H);
-  assertEqual(nightActive(s), false);
-  assertEqual(Math.abs(s.energie - (cible * 6) / 8) <= 2, true, '6 h dormies sur 8 : les trois quarts');
-  assertEqual(s.report.energieReveil, s.energie, 'le résumé du réveil donne l\'énergie de 6 h');
-  const t = garden();
-  t.awakeMs = awakeMsAtHour(22);
-  t.energie = energyMax(t);
-  startNight(t);
-  goToSleep(t);
-  advanceNight(t, nightLengthMs());
-  assertEqual(t.energie, energyMax(t), 'une énergie plus haute est gardée');
-});
-
 test('Dormir : on ne dort que la nuit ; couché, la nuit défile en accéléré (4 s par heure) jusqu\'au réveil', () => {
   const s = partie();
   s.awakeMs = awakeMsAtHour(15);
@@ -321,10 +286,8 @@ test('Le lit : on se couche de 20 h à 7 h ; le soir et le matin défilent en ac
   assertEqual(goToSleep(s).error, 'Tu ne peux pas dormir la journée.', 'à 19 h, pas encore');
   s.awakeMs = awakeMsAtHour(20);
   assertEqual([goToSleep(s).ok, asleep(s), nightActive(s)], [true, true, false], 'à 20 h, couché avant la nuit');
-  s.energie = 0;
   tick(s, 3);
   assertEqual(hourOfDay(s), 21, 'couché le soir : une heure toutes les 3 s');
-  assert(s.energie > 0, 'l\'énergie remonte déjà');
   tick(s, 10);
   assertEqual([hourOfDay(s), asleep(s)], [22, true], 'le soir s\'arrête à 22 h, il dort toujours');
   assert(startNight(s));
@@ -355,7 +318,7 @@ test('Ramassage (version 1.19) : à l\'Étable, le personnage tond les moutons p
   assertEqual(collectAt(s, 'etable').ok, false, 'plus rien');
   testWoolReady(s);
   testSetEnergyZero(s);
-  assertEqual(collectAt(s, 'etable').error, TIRED, 'pas d\'énergie pour tondre');
+  assert(collectAt(s, 'etable').ok, 'tondre ne prend pas de geste (F20)');
   deposit(s, 'poulailler', null, { [DATA.ANIMAUX.poule.produit]: 3 });
   assertEqual(collectAt(s, 'poulailler').items[DATA.ANIMAUX.poule.produit], 3);
 });

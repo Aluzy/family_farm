@@ -127,8 +127,8 @@ function degagerCible() {
 // Les étapes : leur texte (HTML sûr : rien de ce que tape le joueur), et ce qu'elles montrent
 // ({ cible: sélecteur, carte: surbrillance de la scène }).
 export const ETAPES_UI = {
-  sante: { texte: () => 'Bienvenue sur ta ferme ! Voici tes jauges. Le cœur, c\'est ta <b>santé</b> : ton énergie. Chaque action en coûte un peu ; elle remonte en dormant et en mangeant.', cible: () => '.player-gauge:nth-child(1)' },
-  endurance: { texte: () => 'L\'éclair, c\'est ton <b>endurance</b> : plus tu montes de niveau, plus ta jauge d\'énergie est grande.', cible: () => '.player-gauge:nth-child(2)' },
+  sante: { texte: () => 'Bienvenue sur ta ferme ! Voici tes jauges. Le cœur, ce sont tes <b>gestes</b> avec l\'outil en main : chaque outil en a 8 par jour. Ramasser, semer et récolter ne coûtent rien ; un repas les relance tous.', cible: () => '.player-gauge:nth-child(1)' },
+  endurance: { texte: () => 'L\'éclair, c\'est ce que ton <b>niveau</b> ajoute : un geste de plus par outil à chaque niveau.', cible: () => '.player-gauge:nth-child(2)' },
   bonheur: { texte: () => 'Le sourire, c\'est le <b>bonheur</b> de ta famille : de bons repas, un lit pour chacun, et il grimpe.', cible: () => '.player-gauge:nth-child(3)' },
   xp: { texte: () => 'L\'étoile, c\'est ton <b>niveau</b> ; l\'anneau doré autour de ton portrait, ton <b>expérience</b> (XP) : chaque action t\'en rapporte. Anneau plein, tu passes au niveau suivant et de nouvelles choses se débloquent.', cible: () => '.player-level' },
   argent: { texte: () => 'Et voici ton <b>argent</b>, pour commercer au port, au bout du chemin.', cible: () => '.player-money' },

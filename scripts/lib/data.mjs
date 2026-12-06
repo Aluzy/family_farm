@@ -75,21 +75,20 @@ export const EFFETS_TECHNO = [
   'coupsMoins', // techSum (outils.js)
   'croissanceSurface', // techFlag (animals.js)
   'delestage', // techFlag (energy.js)
-  'economie', // techEffects (energy.js)
   'entretienAuto', // techFlag (devices.js)
   'fileAttente', // techFlag (kitchen.js)
   'frigoConso', // techPct (energy.js)
-  'gouter', // techFlag (family.js)
+  'gestes', // techEffects (ile/gestes.js)
+  'gouter', // techFlag (ile/gestes.js)
   'grainesBonus', // techSum (crops.js)
   'grotte', // techFlag (outils.js bonusMinerai : la Lampe de mineur, son bonus de minerai)
-  'groupeEconome', // techFlag (crops.js)
   'parBle', // techFlag (animals.js)
   'pecheJour', // techSum (outils.js)
   'pecheTouche', // techSum (outils.js)
   'poulesParBle', // techFlag (animals.js)
   'recettes', // techEffects (kitchen.js)
   'recolteBonus', // techSum via withBonus() (outils.js)
-  'reveilEnergie', // techFlag (family.js)
+  'sommeilRepu', // techFlag (ile/gestes.js)
   'solaireBonus', // techFlag (energy.js)
   'tempsPrepa', // techPct (techtree.js)
   'usure', // techPct (devices.js)
@@ -372,7 +371,7 @@ export function validateData(data) {
   const RF = FX.RETOUR;
   if (!(Array.isArray(RF) && RF.length === 2 && RF.every((x) => isInt(x) && x >= 1) && RF[0] <= RF[1])) err('FAUX.RETOUR', 'deux entiers [min, max], 1 ≤ min ≤ max');
   const CF = data.COUP_FORT || {};
-  if (!(isInt(CF.COUPS) && CF.COUPS >= 1 && isInt(CF.ENERGIE) && CF.ENERGIE >= 1)) err('COUP_FORT', 'COUPS et ENERGIE : deux entiers d\'au moins 1');
+  if (!(isInt(CF.COUPS) && CF.COUPS >= 1)) err('COUP_FORT', 'COUPS : un entier d\'au moins 1');
   const CN = data.CANNE || {};
   if (!(CN.PRISES && typeof CN.PRISES === 'object' && Object.keys(CN.PRISES).length)) err('CANNE.PRISES', 'les chances de prise par eau');
   for (const [eau, p] of Object.entries(CN.PRISES || {})) {
@@ -386,7 +385,7 @@ export function validateData(data) {
   const NC = CN.NIVEAUX;
   if (!(Array.isArray(NC) && NC.length)) err('CANNE.NIVEAUX', 'les niveaux de la canne');
   else NC.forEach((n, i) => {
-    if (!(n && n.nom && n.icone && isInt(n.energie) && n.energie > 0 && isInt(n.prisesJour) && n.prisesJour >= 0 && isInt(n.toucheMin) && n.toucheMin >= 0 && n.toucheMin <= 100)) err(`CANNE.NIVEAUX[${i}]`, 'nom, icone, energie (> 0), prisesJour et toucheMin (0 à 100), des entiers');
+    if (!(n && n.nom && n.icone && isInt(n.prisesJour) && n.prisesJour >= 0 && isInt(n.toucheMin) && n.toucheMin >= 0 && n.toucheMin <= 100)) err(`CANNE.NIVEAUX[${i}]`, 'nom, icone, prisesJour et toucheMin (0 à 100), des entiers');
   });
   for (const eau of Object.keys(CN.PRISES || {})) for (const item of Object.keys(CN.PRISES[eau])) {
     const nv = CN.POISSONS && CN.POISSONS[item];
@@ -398,7 +397,7 @@ export function validateData(data) {
   for (const [i, n] of (Array.isArray(NA) ? NA : []).entries()) {
     const forme = n && n.forme;
     const okForme = Array.isArray(forme) && forme.length && forme.every((d) => Array.isArray(d) && d.length === 2 && d.every((x) => isInt(x) && x >= 0)) && forme[0][0] === 0 && forme[0][1] === 0;
-    if (!(n && n.nom && n.icone && isInt(n.charges) && n.charges > 0 && isInt(n.energie) && n.energie > 0 && okForme)) err(`ARROSOIR.NIVEAUX[${i}]`, 'nom, icone, charges et energie (des entiers > 0), forme ([dx, dy] ≥ 0, [0, 0] d\'abord)');
+    if (!(n && n.nom && n.icone && isInt(n.charges) && n.charges > 0 && okForme)) err(`ARROSOIR.NIVEAUX[${i}]`, 'nom, icone, charges (un entier > 0), forme ([dx, dy] ≥ 0, [0, 0] d\'abord)');
     else if (n.charges % forme.length) err(`ARROSOIR.NIVEAUX[${i}].charges`, 'un multiple exact des cases d\'un geste');
   }
   // La hache, la pioche, la houe et la faux (docs/jeu.md § 16, F12) : cinq paliers, l'énergie d'un geste et leurs effets.
@@ -412,7 +411,7 @@ export function validateData(data) {
   for (const [cle, ok] of Object.entries(PALIERS)) {
     const N = data[cle] && data[cle].NIVEAUX;
     if (!(Array.isArray(N) && N.length === 5)) { err(`${cle}.NIVEAUX`, 'les cinq paliers (pierre, cuivre, fer, or, platine)'); continue; }
-    N.forEach((n, i) => { if (!(n && n.nom && n.icone && isInt(n.energie) && n.energie > 0 && ok(n))) err(`${cle}.NIVEAUX[${i}]`, 'nom, icone, energie (un entier > 0) et ses effets (data/crops.json)'); });
+    N.forEach((n, i) => { if (!(n && n.nom && n.icone && ok(n))) err(`${cle}.NIVEAUX[${i}]`, 'nom, icone et ses effets (data/crops.json)'); });
   }
   // (l'effet d'un plat, docs/jeu.md § 16, F14 : RECETTES.<plat>.effet, js/engine/ile/effets-plats.js)
   const avecEffet = [...Object.entries(data.RECETTES || {}).map(([id, r]) => [`RECETTES.${id}`, r]), ...Object.entries(data.OBJETS || {}).map(([id, r]) => [`OBJETS.${id}`, r])];
@@ -423,12 +422,12 @@ export function validateData(data) {
     if (recolte !== undefined) for (const [item, n] of Object.entries(recolte || {})) { needItem(`${id}.effet.recolte`, item); if (!(isInt(n) && n >= 1)) err(`${id}.effet.recolte.${item}`, 'un entier ≥ 1'); }
     const duree = (isInt(e && e.heures) && e.heures > 0) !== (isInt(e && e.jusqua) && e.jusqua > ((data.TEMPS && data.TEMPS.HEURE_REVEIL) || 6) && e.jusqua <= 24);
     const entier = (x, min, max = Infinity) => x === undefined || (isInt(x) && x >= min && x <= max);
-    const ok = e && typeof e === 'object' && duree && ['vitesse', 'amitie', 'recolte', 'graines', 'endurance'].some((k) => e[k] !== undefined)
-      && entier(e.graines, 1) && entier(e.endurance, 1, 100)
+    const ok = e && typeof e === 'object' && duree && ['vitesse', 'amitie', 'recolte', 'graines', 'actions'].some((k) => e[k] !== undefined)
+      && entier(e.graines, 1) && entier(e.actions, 1, 10)
       && (recolte === undefined || (recolte && typeof recolte === 'object' && Object.keys(recolte).length > 0))
       && (e.vitesse === undefined || (isInt(e.vitesse) && e.vitesse >= 50 && e.vitesse <= 200 && e.vitesse !== 100))
       && (e.amitie === undefined || (isInt(e.amitie) && e.amitie >= 1));
-    if (!ok) err(`${id}.effet`, 'heures (un entier > 0) ou jusqua (une heure du jour), et vitesse (en %, 50 à 200), recolte ({ objet: n }), graines, endurance ou amitie (des entiers ≥ 1)');
+    if (!ok) err(`${id}.effet`, 'heures (un entier > 0) ou jusqua (une heure du jour), et vitesse (en %, 50 à 200), recolte ({ objet: n }), graines, actions (des gestes par outil) ou amitie (des entiers ≥ 1)');
   }
   // (les actions d'un villageois à chaque palier de son outil, TACHES.LISTE PALIERS)
   for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {
@@ -796,7 +795,7 @@ export function validateData(data) {
   if (E) {
     if (!isInt(E.CASES) || E.CASES < 1) err('EQUIPEMENT.CASES', 'un entier au moins égal à 1');
     const places = Object.keys(E.PLACES || {});
-    const actions = Object.keys((data.PERSONNAGE && data.PERSONNAGE.COUTS) || {});
+    const outilsG = Object.keys((data.PERSONNAGE && data.PERSONNAGE.GESTES && data.PERSONNAGE.GESTES.OUTILS) || {});
     const biomes = Object.keys((data.DECOUVERTE && data.DECOUVERTE.RAYONS) || {});
     const pct = (where, v) => { if (!(typeof v === 'number' && v > 0 && v <= 300)) err(where, 'un pourcentage (de 1 à 300)'); };
     for (const [id, p] of Object.entries(E.PIECES || {})) {
@@ -805,11 +804,11 @@ export function validateData(data) {
       else if (items[id].categorie !== 'équipement') err(where, 'son objet doit être de la catégorie « équipement »');
       if (!places.includes(p.place)) err(`${where}.place`, `une place parmi ${places.join(', ')}`);
       if (typeof p.enfant !== 'boolean') err(`${where}.enfant`, 'true ou false');
-      for (const [a, v] of Object.entries(p.economie || {})) {
-        if (!actions.includes(a)) err(`${where}.economie.${a}`, 'un geste de PERSONNAGE.COUTS');
-        if (!(isInt(v) && v > 0 && v < 100)) err(`${where}.economie.${a}`, 'un pourcentage entier (1 à 99)');
+      for (const [o, v] of Object.entries(p.gestes || {})) {
+        if (!outilsG.includes(o)) err(`${where}.gestes.${o}`, 'un outil de PERSONNAGE.GESTES.OUTILS');
+        if (!(isInt(v) && v > 0 && v <= 10)) err(`${where}.gestes.${o}`, 'un entier (1 à 10)');
       }
-      if (p.toutes !== undefined && !(isInt(p.toutes) && p.toutes > 0 && p.toutes < 100)) err(`${where}.toutes`, 'un pourcentage entier (1 à 99)');
+      if (p.tous !== undefined && !(isInt(p.tous) && p.tous > 0 && p.tous <= 10)) err(`${where}.tous`, 'un entier (1 à 10)');
       if (p.soleil !== undefined && !(Array.isArray(p.soleil) && p.soleil.length === 2 && p.soleil[0] < p.soleil[1])) err(`${where}.soleil`, '[de, à] heures');
       for (const [b, v] of Object.entries(p.pied || {})) { if (!biomes.includes(b)) err(`${where}.pied.${b}`, 'un biome de DECOUVERTE.RAYONS'); pct(`${where}.pied.${b}`, v); }
       for (const k of ['vueNuit']) if (p[k] !== undefined) pct(`${where}.${k}`, p[k]);

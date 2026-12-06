@@ -15,12 +15,12 @@ const avecCanne = (niveau = 1) => {
   const s = garden();
   s.outils = { canne: true, choisi: 'canne', niveauCanne: niveau };
   for (const m of s.famille.membres) m.bonheur = 0;   // (le bonheur baisse le coût : ici, le coût du niveau tel quel)
-  s.energie = DATA.PERSONNAGE.MAX * 1000;
+  tireless(s);
   return s;
 };
 
 test('F11 : les données de la canne (4 niveaux, les 9 poissons, deux eaux)', () => {
-  assertEqual(C.NIVEAUX.map((n) => [n.nom, n.energie, n.prisesJour, n.toucheMin]), [['bois', 4, 0, 0], ['cuivre', 3, 2, 0], ['fer', 3, 4, 85], ['or', 2, 6, 100]]);
+  assertEqual(C.NIVEAUX.map((n) => [n.nom, n.prisesJour, n.toucheMin]), [['bois', 0, 0], ['cuivre', 2, 0], ['fer', 4, 85], ['or', 6, 100]]);
   assertEqual(Object.keys(C.PRISES), ['lac', 'mer']);
   assertEqual(Object.keys(C.POISSONS).sort(), ['anchois', 'bar', 'brochet', 'dorade', 'goujon', 'omble', 'sardine', 'saumon', 'truite']);
   for (const p of Object.keys(C.POISSONS)) assert(Object.values(C.PRISES).some((e) => p in e), `${p} se pêche quelque part`);
@@ -29,18 +29,14 @@ test('F11 : les données de la canne (4 niveaux, les 9 poissons, deux eaux)', ()
   assertEqual(Object.keys(prisesDuNiveau('lac', 4)), ['goujon', 'truite', 'brochet', 'omble', 'saumon']);
 });
 
-test('F11 : chaque niveau fixe l\'énergie d\'un lancer et ajoute des prises par jour', () => {
+test('F11 : chaque niveau ajoute des prises par jour ; un lancer, un geste de canne', () => {
   for (let n = 1; n <= C.NIVEAUX.length; n++) {
     const s = avecCanne(n);
     assertEqual(niveauOutil(s, 'canne'), n);
-    const avant = actionCost(s, 'pecher');
-    assert(avant > 0, `niveau ${n} : un coût`);
+    assertEqual(actionCost(s, 'pecher'), 1, `niveau ${n} : un geste`);
     assertEqual(fishLeft(s, 'lac'), C.JOUR.lac + C.NIVEAUX[n - 1].prisesJour, `niveau ${n} : prises au lac`);
     assertEqual(fishLeft(s, 'mer'), C.JOUR.mer + C.NIVEAUX[n - 1].prisesJour, `niveau ${n} : prises en mer`);
   }
-  // (sans bonheur, le coût est celui du niveau, × le plancher du bonheur nul)
-  assert(actionCost(avecCanne(4), 'pecher') < actionCost(avecCanne(1), 'pecher'), 'la canne en or coûte moins');
-  assertEqual(actionCost(avecCanne(2), 'pecher'), actionCost(avecCanne(3), 'pecher'), 'cuivre et fer : 3 chacune');
 });
 
 test('F11 : la canne en or ne revient jamais bredouille et prend le saumon ; la canne en bois, jamais', () => {
@@ -48,7 +44,7 @@ test('F11 : la canne en or ne revient jamais bredouille et prend le saumon ; la 
   const vus = new Set();
   let lancers = 0;
   while (fishLeft(or, 'lac') > 0 && lancers < 100) {
-    or.energie = DATA.PERSONNAGE.MAX * 1000;
+    tireless(or);
     const r = castLine(or, 'lac');
     lancers++;
     assert(r.ok && r.poisson, 'un poisson à chaque lancer');
@@ -59,7 +55,7 @@ test('F11 : la canne en or ne revient jamais bredouille et prend le saumon ; la 
   const bois = avecCanne(1);
   for (let k = 0; k < 300; k++) {
     bois.day = k;
-    bois.energie = DATA.PERSONNAGE.MAX * 1000;
+    tireless(bois);
     const r = castLine(bois, k % 2 ? 'lac' : 'mer');
     if (r.poisson && C.POISSONS[r.poisson] > 1) saumon = true;
   }
@@ -67,7 +63,7 @@ test('F11 : la canne en or ne revient jamais bredouille et prend le saumon ; la 
   const sur = avecCanne(4);
   for (let k = 0; k < 300 && !vus.has('saumon'); k++) {
     sur.day = k;
-    sur.energie = DATA.PERSONNAGE.MAX * 1000;
+    tireless(sur);
     const r = castLine(sur, 'mer');
     if (r.poisson) vus.add(r.poisson);
   }
@@ -79,7 +75,7 @@ test('F11 : la canne en fer prend un poisson à 85 % des lancers au moins', () =
   let lancers = 0, prises = 0;
   for (let k = 0; k < 400; k++) {
     s.day = k;
-    s.energie = DATA.PERSONNAGE.MAX * 1000;
+    tireless(s);
     const r = castLine(s, 'lac');
     lancers++;
     if (r.poisson) prises++;

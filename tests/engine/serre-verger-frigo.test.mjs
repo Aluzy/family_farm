@@ -3,9 +3,9 @@
    Lancer seul : node --test tests/engine/serre-verger-frigo.test.mjs (ou node tests/run-tests.mjs serre-verger-frigo).
    ========================================================================== */
 
-import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
+import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetEnergyZero, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
 import {
-  affamer, assert, assertEqual, construireFrigo, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
+  affamer, assert, assertEqual, construireFrigo, coldRoom, farm, fillCows, fillSheep, garden, gestesFaits, kwh, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- Lot 8 : Serre, Verger, Réfrigérateur (les saisons sont retirées en version 1.6) ---------- */
@@ -731,18 +731,17 @@ test('le Verger : cinq espèces, chacune son fruit, son jeune arbre et son dessi
   }
 });
 
-test('version 1.13 : la cueillette au clic coûte de l\'énergie et rapporte 20 XP, fruits 3 nuits plus tard', () => {
+test('version 1.13 : la cueillette au clic coûte un geste et rapporte 20 XP, fruits 3 nuits plus tard', () => {
   const s = orchard();
   protect(s, 'poire');
   planter(s, 'poirier');
   const t = s.verger.arbres[0];
   t.fruits = true;
   const xp = s.progression.xp;
-  const e = s.energie;
   const r = harvestTree(s, t.id);
   assertEqual([r.ok, r.qty, countItem(s, 'poire')], [true, 6, 6]);
   assertEqual(s.progression.xp - xp, 20);
-  assert(s.energie < e, 'énergie dépensée');
+  assertEqual(gestesFaits(s, 'cueillette'), 1, 'un geste de cueillette');
   assertEqual([t.fruits, treeStage(s, t)], [false, 0], 'jeune planté du jour : repasse au dessin de son âge');
   assertEqual(harvestTree(s, t.id).ok, false, 'plus de fruits');
   t.plantee = -40; // adulte
@@ -754,8 +753,8 @@ test('version 1.13 : la cueillette au clic coûte de l\'énergie et rapporte 20 
   assertEqual(t.fruits, false);
   sleepOnce(s);
   assertEqual([t.fruits, s.day], [true, day + 3], 'en fruits 3 nuits plus tard');
-  s.energie = 0;
-  assertEqual(harvestTree(s, t.id).ok, false, 'sans énergie');
+  testSetEnergyZero(s);
+  assertEqual(harvestTree(s, t.id).ok, false, 'plus de gestes de cueillette');
 });
 
 test('version 1.13 : Récolte du verger, cueillette la nuit à moitié de l\'XP', () => {

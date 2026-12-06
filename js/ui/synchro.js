@@ -22,9 +22,9 @@
 //     toujours à un pas que la confirmée n'a pas dépassé : sinon, tout est redemandé) ;
 //   - quand la locale est refaite, elle repart de la confirmée : ses commandes en attente rejouées chacune à son
 //     pas, puis les pas jusqu'à l'heure ; une commande confirmée au pas où la locale l'avait jouée ne la refait pas.
-// `moi` : son compte (ses gestes se jouent avec son énergie ; la locale montre la sienne dans state.energie).
+// `moi` : son compte (ses gestes se jouent avec ses gestes du jour, F20 ; la locale montre les siens dans state.gestes).
 
-import { amitieDuJoueur, avancerJusqua, chargeDuCompte, dureeDuPas, energieDe, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
+import { amitieDuJoueur, avancerJusqua, chargeDuCompte, dureeDuPas, gestesDuCompte, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
 import { chargesDe } from '../engine/portage.js';
 
 // La copie d'une partie (JSON). Le mode test (📏 Mesures : js/ui/mesures.js) compte les copies et leur temps.
@@ -52,7 +52,7 @@ export class Synchro {
     this.reelConfirmee = horloge && Number.isFinite(horloge.reel) ? horloge.reel : null;
     this.locale = cloner(partie);
     this.reel = this.reelConfirmee;
-    this.energieDuMonde = null;
+    this.gestesPoses = false;
     this.montrer(this.locale);
   }
 
@@ -175,8 +175,8 @@ export class Synchro {
   acteur(compte) {
     return this.vivante && compte && compte !== 'monde' ? { acteur: compte } : {};
   }
-  // La locale montre l'énergie du joueur dans state.energie (ce que lit la page) ; celle de la partie (à personne, mais
-  // le moteur la lit et l'écrit : le rapport du matin la note) est gardée à côté, et remise avant chaque pas ou geste
+  // La locale montre les gestes du jour du joueur dans state.gestes (ce que lit la page, F20) ; ceux de la partie (à
+  // personne) sont gardés à côté, et remise avant chaque pas ou geste
   // joué sur la locale (cacher) : la locale reste la confirmée, plus ses gestes en attente.
   // I9b : son sac à provisions de même (state.sacs, montré dans state.equipement.sac ; celui de la partie, à côté).
   // I9c : sa charge aussi (state.charges, montrée dans state.portage : ce que lisent la fenêtre du port et la scène ; la
@@ -185,8 +185,10 @@ export class Synchro {
   // celle du village, à côté).
   montrer(locale) {
     if (!this.vivante || !this.moi) return;
-    this.energieDuMonde = locale.energie;
-    locale.energie = energieDe(locale, this.moi);
+    this.gestesDuMonde = 'gestes' in locale ? locale.gestes : undefined;
+    const g = gestesDuCompte(locale, this.moi);
+    if (g === undefined) delete locale.gestes; else locale.gestes = g;
+    this.gestesPoses = true;
     this.sacPose = false;
     if (sacsDe(locale) && locale.equipement && typeof locale.equipement === 'object') {
       this.sacDuMonde = locale.equipement.sac;
@@ -204,7 +206,10 @@ export class Synchro {
     if (a) { this.amitieDuMonde = locale.amitie; locale.amitie = a; }
   }
   cacher(locale) {
-    if (this.vivante && this.moi && this.energieDuMonde !== null) locale.energie = this.energieDuMonde;
+    if (this.gestesPoses) {
+      if (this.gestesDuMonde === undefined) delete locale.gestes; else locale.gestes = this.gestesDuMonde;
+      this.gestesPoses = false;
+    }
     if (this.sacPose && locale.equipement) { locale.equipement.sac = this.sacDuMonde; this.sacPose = false; }
     if (this.chargePosee) {
       if (this.portageDuMonde === undefined) delete locale.portage; else locale.portage = this.portageDuMonde;

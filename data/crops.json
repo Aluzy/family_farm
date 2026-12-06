@@ -255,17 +255,17 @@
     "PERSONNAGE.COUTS.labourer ; XP : NIVEAUX.XP.labourer."
   ],
   "//HOUE_NIVEAUX": [
-    "Les cinq paliers de la houe (docs/jeu.md § 16, F12 ; state.outils.niveauHoue) : energie, le coût d'une case labourée",
-    "(à la place de PERSONNAGE.COUTS.labourer) ; fort, les cases [dx, dy] autour de celle du personnage que laboure le",
+    "Les cinq paliers de la houe (docs/jeu.md § 16, F12 ; state.outils.niveauHoue) : fort, les cases",
+    " [dx, dy] autour de celle du personnage que laboure le",
     "coup fort (chacune à son prix)."
   ],
   "HOUE": { "NOM": "Houe", "ICONE": "⛏️", "PRIX": 40,
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "⛏‍🪨", "energie": 5, "fort": [[-1, 0], [0, 0], [1, 0]] },
-      { "nom": "cuivre", "icone": "⛏‍🟠", "energie": 4, "fort": [[0, 0], [1, 0], [0, 1], [1, 1]] },
-      { "nom": "fer", "icone": "⛏‍⚙", "energie": 3, "fort": [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
-      { "nom": "or", "icone": "⛏‍🟡", "energie": 2, "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
-      { "nom": "platine", "icone": "⛏‍⚪", "energie": 1, "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] }
+      { "nom": "pierre", "icone": "⛏‍🪨", "fort": [[-1, 0], [0, 0], [1, 0]] },
+      { "nom": "cuivre", "icone": "⛏‍🟠", "fort": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+      { "nom": "fer", "icone": "⛏‍⚙", "fort": [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
+      { "nom": "or", "icone": "⛏‍🟡", "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] },
+      { "nom": "platine", "icone": "⛏‍⚪", "fort": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] }
     ]
   },
   "//OUTILS": [
@@ -291,35 +291,35 @@
   ],
   "HACHE": { "NOM": "Hache", "ICONE": "🪓", "PRIX": 60, "BOIS": 1, "CHUTE": 3, "COUPES": 3, "RETOUR": [1, 3], "BUISSONS": { "grand": 2, "petit": 1, "RETOUR": [2, 4] }, "GRAINES": { "pin": "pomme_de_pin", "arbre": "gland" }, "POUSSE": [2, 4],
     "//NIVEAUX": [
-      "Les cinq paliers de la hache (docs/jeu.md § 16, F12 ; state.outils.niveauHache) : energie, le coût d'un coup (à la",
-      "place de PERSONNAGE.COUTS.couper) ; coupsMoins, les coups de moins pour abattre ; abat, l'arbre tombe au premier",
+      "Les cinq paliers de la hache (docs/jeu.md § 16, F12 ; state.outils.niveauHache) : coupsMoins,",
+      " les coups de moins pour abattre ; abat, l'arbre tombe au premier",
       "coup ; chute, le bois de plus quand il tombe ; graine, sa graine (gland, pomme de pin) garantie ; planche, des",
-      "planches de plus quand il tombe. Un buisson (un coup) n'en reçoit que l'énergie."
+      "planches de plus quand il tombe. Chaque coup prend un geste de hache (F20)."
     ],
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "🪓‍🪨", "energie": 3 },
-      { "nom": "cuivre", "icone": "🪓‍🟠", "energie": 3, "coupsMoins": 1 },
-      { "nom": "fer", "icone": "🪓‍⚙", "energie": 2, "coupsMoins": 1, "chute": 1 },
-      { "nom": "or", "icone": "🪓‍🟡", "energie": 2, "coupsMoins": 1, "chute": 2, "graine": true },
-      { "nom": "platine", "icone": "🪓‍⚪", "energie": 1, "abat": true, "chute": 2, "graine": true, "planche": 1 }
+      { "nom": "pierre", "icone": "🪓‍🪨" },
+      { "nom": "cuivre", "icone": "🪓‍🟠", "coupsMoins": 1 },
+      { "nom": "fer", "icone": "🪓‍⚙", "coupsMoins": 1, "chute": 1 },
+      { "nom": "or", "icone": "🪓‍🟡", "coupsMoins": 1, "chute": 2, "graine": true },
+      { "nom": "platine", "icone": "🪓‍⚪", "abat": true, "chute": 2, "graine": true, "planche": 1 }
     ]
   },
   "//ARROSOIR": [
     "L'arrosoir (un outil de l'Atelier ; docs/jeu.md § 16, F5, F7, F8) : on le remplit au puits posé sur l'île (le",
     "personnage y marche et puise : js/carte/ferme/puits.js), d'un plein de « charges » ; une parcelle arrosée à la main",
     "prend une charge, quelle que soit la plante (js/engine/crops.js arroserGeste). Un geste arrose les cases de la",
-    "« forme » du niveau ([dx, dy] autour de la case touchée, elle d'abord) pour l'énergie du niveau, une fois.",
+    "« forme » du niveau ([dx, dy] autour de la case touchée, elle d'abord) pour un seul geste d'arrosoir (F20).",
     "state.outils.arrosoir, state.outils.niveauArrosoir ; l'eau : state.arrosoir = { charges }. Ses améliorations :",
     "ATELIER.RECETTES arrosoir_<métal> (outil, niveau)."
   ],
   "ARROSOIR": {
     "NOM": "Arrosoir", "ARTICLE": "un", "ICONE": "🚿‍🪵", "PRIX": 20,
     "NIVEAUX": [
-      { "nom": "bois", "icone": "🚿‍🪵", "charges": 8, "energie": 2, "forme": [[0, 0]] },
-      { "nom": "cuivre", "icone": "🚿‍🟠", "charges": 16, "energie": 2, "forme": [[0, 0], [1, 0]] },
-      { "nom": "fer", "icone": "🚿‍⚙", "charges": 30, "energie": 2, "forme": [[0, 0], [1, 0], [2, 0]] },
-      { "nom": "or", "icone": "🚿‍🟡", "charges": 48, "energie": 1, "forme": [[0, 0], [1, 0], [0, 1], [1, 1]] },
-      { "nom": "platine", "icone": "🚿‍⚪", "charges": 72, "energie": 1, "forme": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] }
+      { "nom": "bois", "icone": "🚿‍🪵", "charges": 8, "forme": [[0, 0]] },
+      { "nom": "cuivre", "icone": "🚿‍🟠", "charges": 16, "forme": [[0, 0], [1, 0]] },
+      { "nom": "fer", "icone": "🚿‍⚙", "charges": 30, "forme": [[0, 0], [1, 0], [2, 0]] },
+      { "nom": "or", "icone": "🚿‍🟡", "charges": 48, "forme": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+      { "nom": "platine", "icone": "🚿‍⚪", "charges": 72, "forme": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] }
     ]
   },
   "//PIOCHE": [
@@ -344,17 +344,17 @@
       "Les cinq paliers de la pioche (docs/jeu.md § 16, F12 ; js/engine/outils.js niveauPioche) : la pioche de l'Atelier",
       "est en pierre (niveau 1) ; ses améliorations (ATELIER.RECETTES pioche_cuivre, _fer, _or, _platine : niveau) se",
       "fabriquent chacune avec ce que le niveau d'avant extrait. Chacun : son nom, son icône (la tête de la couleur du",
-      "métal), energie (le coût d'un coup, à la place de PERSONNAGE.COUTS.piocher), coupsMoins (les coups de moins pour",
+      "métal), coupsMoins (les coups de moins pour",
       "briser), bris (les pierres de plus quand il se brise), minerai (le minerai garanti de plus d'un gisement brisé),",
       "cristal (des cristaux de quartz de plus d'un gisement brisé ; cristalNuit : la nuit, hors de SOLEIL). MINERAIS :",
       "le niveau qu'il faut pour piocher un minerai (sinon, le niveau 1)."
     ],
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "⚒‍🪨", "energie": 3 },
-      { "nom": "cuivre", "icone": "⚒‍🟠", "energie": 3, "coupsMoins": 1, "bris": 1 },
-      { "nom": "fer", "icone": "⚒‍⚙", "energie": 2, "coupsMoins": 1, "bris": 1, "minerai": 1 },
-      { "nom": "or", "icone": "⚒‍🟡", "energie": 2, "coupsMoins": 1, "bris": 1, "minerai": 2, "cristal": 1 },
-      { "nom": "platine", "icone": "⚒‍⚪", "energie": 1, "coupsMoins": 2, "bris": 1, "minerai": 3, "cristal": 1, "cristalNuit": 2 }
+      { "nom": "pierre", "icone": "⚒‍🪨" },
+      { "nom": "cuivre", "icone": "⚒‍🟠", "coupsMoins": 1, "bris": 1 },
+      { "nom": "fer", "icone": "⚒‍⚙", "coupsMoins": 1, "bris": 1, "minerai": 1 },
+      { "nom": "or", "icone": "⚒‍🟡", "coupsMoins": 1, "bris": 1, "minerai": 2, "cristal": 1 },
+      { "nom": "platine", "icone": "⚒‍⚪", "coupsMoins": 2, "bris": 1, "minerai": 3, "cristal": 1, "cristalNuit": 2 }
     ],
     "MINERAIS": { "or": 3, "platine": 4 }
   },
@@ -369,31 +369,31 @@
   "//COUP_FORT": [
     "Version 1.24 : le coup fort. Un appui maintenu sur le personnage qui tient un outil le fait",
     "trembler, puis frapper plus fort : la hache ou la pioche (sur l'arbre ou le rocher le plus",
-    "proche) compte COUPS coups pour ENERGIE fois l'énergie d'un coup ; la faux tournoie et fauche",
+    "proche) compte COUPS coups pour un seul geste (F20) ; la faux tournoie et fauche",
     "toutes les touffes autour de lui (16 px : la carte, COUP_FORT de js/carte/ferme/config.js),",
-    "pour ENERGIE fois l'énergie d'un fauchage ; la houe laboure les tuiles autour de lui (chacune",
+    "pour un geste de faux ; la houe laboure les tuiles autour de lui (chacune",
     "à son prix)."
   ],
-  "COUP_FORT": { "COUPS": 2, "ENERGIE": 2 },
+  "COUP_FORT": { "COUPS": 2 },
   "//FAUX_NIVEAUX": [
-    "Les cinq paliers de la faux (docs/jeu.md § 16, F12 ; state.outils.niveauFaux) : energie, le coût d'un fauchage (à",
-    "la place de PERSONNAGE.COUTS.faucher) ; fibre, la fibre d'une touffe (à la place de FIBRE et du fin de la sorte) ;",
+    "Les cinq paliers de la faux (docs/jeu.md § 16, F12 ; state.outils.niveauFaux) : fibre,",
+    " la fibre d'une touffe (à la place de FIBRE et du fin de la sorte) ;",
     "rayon, en px, le cercle que fauche le coup fort (à la place de COUP_FORT.rayonFaux de la carte)."
   ],
   "FAUX": { "NOM": "Faux", "ICONE": "🌾‍🔪", "PRIX": 50, "FIBRE": 1, "RETOUR": [2, 4], "BOT_TOUFFES": 40,
     "NIVEAUX": [
-      { "nom": "pierre", "icone": "🌾‍🔪‍🪨", "energie": 3, "fibre": 1, "rayon": 16 },
-      { "nom": "cuivre", "icone": "🌾‍🔪‍🟠", "energie": 2, "fibre": 1, "rayon": 24 },
-      { "nom": "fer", "icone": "🌾‍🔪‍⚙", "energie": 2, "fibre": 2, "rayon": 24 },
-      { "nom": "or", "icone": "🌾‍🔪‍🟡", "energie": 1, "fibre": 2, "rayon": 32 },
-      { "nom": "platine", "icone": "🌾‍🔪‍⚪", "energie": 1, "fibre": 3, "rayon": 40 }
+      { "nom": "pierre", "icone": "🌾‍🔪‍🪨", "fibre": 1, "rayon": 16 },
+      { "nom": "cuivre", "icone": "🌾‍🔪‍🟠", "fibre": 1, "rayon": 24 },
+      { "nom": "fer", "icone": "🌾‍🔪‍⚙", "fibre": 2, "rayon": 24 },
+      { "nom": "or", "icone": "🌾‍🔪‍🟡", "fibre": 2, "rayon": 32 },
+      { "nom": "platine", "icone": "🌾‍🔪‍⚪", "fibre": 3, "rayon": 40 }
     ]
   },
   "//CANNE": [
     "La canne à pêche (docs/jeu.md § 16, F11) en main, un appui sur l'eau de l'île y fait pêcher : le personnage va sur",
     "la rive, lance et attend la touche. Deux eaux : « lac » (eau douce) et « mer ». Une prise rapporte",
     "NIVEAUX.XP.pecher d'XP. NIVEAUX : la canne en bois (fabriquée d'abord), puis ses améliorations (ATELIER.RECETTES",
-    "canne_cuivre, _fer, _or : niveau) ; chacune fixe l'énergie d'un lancer (energie), ajoute des prises par jour",
+    "canne_cuivre, _fer, _or : niveau) ; chacune ajoute des prises par jour",
     "(prisesJour, à JOUR[eau]) et une touche au moins (toucheMin, en % : 100, plus jamais bredouille). POISSONS : le",
     "niveau de canne qu'il faut pour prendre chaque poisson. PRISES[eau] : ses chances (en %) à un lancer ; un poisson",
     "d'un niveau trop haut ne mord pas (le reste : rien ne mord, sauf la touche au moins : un poisson pris parmi ceux",
@@ -403,10 +403,10 @@
   "CANNE": {
     "NOM": "Canne à pêche", "ICONE": "🎣", "PRIX": 60,
     "NIVEAUX": [
-      { "nom": "bois", "icone": "🎣", "energie": 4, "prisesJour": 0, "toucheMin": 0 },
-      { "nom": "cuivre", "icone": "🎣‍🟠", "energie": 3, "prisesJour": 2, "toucheMin": 0 },
-      { "nom": "fer", "icone": "🎣‍⚙", "energie": 3, "prisesJour": 4, "toucheMin": 85 },
-      { "nom": "or", "icone": "🎣‍🟡", "energie": 2, "prisesJour": 6, "toucheMin": 100 }
+      { "nom": "bois", "icone": "🎣", "prisesJour": 0, "toucheMin": 0 },
+      { "nom": "cuivre", "icone": "🎣‍🟠", "prisesJour": 2, "toucheMin": 0 },
+      { "nom": "fer", "icone": "🎣‍⚙", "prisesJour": 4, "toucheMin": 85 },
+      { "nom": "or", "icone": "🎣‍🟡", "prisesJour": 6, "toucheMin": 100 }
     ],
     "POISSONS": { "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "brochet": 2, "dorade": 2, "omble": 3, "bar": 3, "saumon": 4 },
     "PRISES": {

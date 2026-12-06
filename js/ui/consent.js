@@ -1,6 +1,6 @@
 import { DATA } from '../engine/catalog.js';
 import { categorieBloc } from '../engine/blocs.js';
-import { energyLevel } from '../engine/stamina.js';
+import { gestesEnMain } from '../engine/ile/gestes.js';
 import { ecouterJournal } from '../engine/journal.js';
 import { etapeDidacticiel } from '../engine/didacticiel.js';
 import { activeTab, ecranFerme, state, testMode } from './store.js';
@@ -62,7 +62,7 @@ export function telNight(awakeSeconds) {
   const p = state.progression || {};
   tel('night', {
     day: state.day, chapter: chap,
-    pieces: state.pieces, energy: energyLevel(state), awake: awakeSeconds,
+    pieces: state.pieces, energy: gestesEnMain(state).reste, awake: awakeSeconds,
     level: p.niveau, xp: p.xp, adults: membres.filter((m) => !m.enfant).length, children: membres.filter((m) => m.enfant).length,
     wild: true, meal: state.nuit && Number.isFinite(state.nuit.couverture) ? state.nuit.couverture : null,
     tuto: etapeDidacticiel(state),

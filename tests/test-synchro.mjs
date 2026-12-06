@@ -6,7 +6,7 @@
 import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { addItem, blocAt, createNewGame, DATA, empreintePartie, executerCommande, GAME_VERSION, STATE_VERSION, poseStatus, testBatir, testSetLevel } from '../js/engine/index.js';
-import { pasDe } from '../js/engine/index.js';
+import { gestesDuCompte, pasDe } from '../js/engine/index.js';
 import { partie } from './engine/aide.mjs';
 import { MondeRegistre } from '../worker/src/monde.mjs';
 import { Synchro } from '../js/ui/synchro.js';
@@ -131,12 +131,12 @@ function joueurIle(r, compte, o = {}) {
   const a = r.accueil(compte, { version: GAME_VERSION, format: STATE_VERSION });
   return new Synchro({ partie: a.partie, rev: a.rev, executerCommande, moi: compte, horloge: a.horloge, ...o });
 }
-// (la partie locale montre l'énergie du joueur : pour la comparer à celle du monde, celle de la partie)
+// (la partie locale montre les gestes du jour du joueur (F20) : pour la comparer à celle du monde, ceux de la partie)
 // (I9b : et son sac, dans state.equipement.sac : pour comparer, celui de la partie)
 // (I9c : et sa charge, dans state.portage : pour comparer, celle de la partie, à personne)
-const commeLeMonde = (locale, monde_) => empreintePartie({ ...locale, energie: monde_.energie, portage: monde_.portage, ...(locale.equipement ? { equipement: { ...locale.equipement, sac: monde_.equipement ? monde_.equipement.sac : null } } : {}) });
+const commeLeMonde = (locale, monde_) => empreintePartie({ ...locale, gestes: monde_.gestes, portage: monde_.portage, ...(locale.equipement ? { equipement: { ...locale.equipement, sac: monde_.equipement ? monde_.equipement.sac : null } } : {}) });
 
-test('I9a2 : deux joueurs et le monde ont la même partie après une heure de pas (720), des gestes de chacun entre deux ; chacun a son énergie', () => {
+test('I9a2 : deux joueurs et le monde ont la même partie après une heure de pas (720), des gestes de chacun entre deux ; chacun a ses gestes du jour', () => {
   const { r, h, cases } = ileEnLigne();
   const a = joueurIle(r, 'A'), b = joueurIle(r, 'B');
   let k = 0, n = 0;
@@ -161,7 +161,8 @@ test('I9a2 : deux joueurs et le monde ont la même partie après une heure de pa
   const em = empreintePartie(w);
   eq([empreintePartie(a.confirmee), empreintePartie(b.confirmee), commeLeMonde(a.locale, w), commeLeMonde(b.locale, w)], [em, em, em, em], 'la même partie partout');
   eq([a.enAttente.length, b.enAttente.length], [0, 0]);
-  assert(w.energies.A !== undefined && w.energies.B !== undefined && a.locale.energie === w.energies.A && b.locale.energie === w.energies.B, `chacun voit la sienne : ${JSON.stringify(w.energies)}`);
+  const vus = (locale, compte) => JSON.stringify(locale.gestes) === JSON.stringify(gestesDuCompte(w, compte));
+  assert(w.gestesDes.A && w.gestesDes.B && vus(a.locale, 'A') && vus(b.locale, 'B'), `chacun voit les siens : ${JSON.stringify(w.gestesDes)}`);
 });
 
 test('I9a2 : un joueur en retard (déconnecté une minute) rattrape sans écart ; un joueur en avance (son horloge avance de 7 s) se refait sans écart', () => {

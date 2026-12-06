@@ -223,30 +223,34 @@
     "BATTERIE": { "TACHES": 35, "WH_TACHE": 60, "CHARGE_WH_S": 25, "REPRISE": 100, "PALIER_PCT": 5, "PALIER_PRIX": 1500, "PALIERS_MAX": 20 }
   },
   "//PERSONNAGE": [
-    "Version 1.8 (v2, lot 4) : l'énergie du personnage (docs/jeu.md, section 5).",
-    "Une jauge de 0 à MAX, stockée en millièmes (state.energie). Chaque action au clic",
-    "coûte COUTS[action] × (100 − bonheur moyen × BONHEUR_REDUCTION ÷ 100) % × les économies de",
-    "l'Arbre des technologies et de l'équipement, jamais moins de PLANCHER % de COUTS[action], arrondi au",
-    "millième supérieur. À 0, plus d'action au clic. L'endurance agrandit la jauge : MAX + ENDURANCE ×",
-    "(niveau − 1). En dormant, l'énergie remonte peu à peu vers REVEIL_BASE + REVEIL_REPAS × la jauge",
-    "moyenne des autres membres au coucher (en % de la jauge, FAMILLE.FAIM) : une famille rassasiée,",
-    "un meilleur réveil. SOMMEIL_HEURES heures de sommeil pour l'atteindre (moins si elle",
-    "était déjà haute) ; éveillé la nuit, rien ne revient. Une énergie plus haute est gardée. Manger un",
-    "aliment rend sa valeur : énergie ÷ MANGER_DIVISEUR, + MANGER_BONUS %, arrondie au-dessus (la même",
-    "pour la famille à la boîte à nourriture)."
+    "Le personnage (docs/jeu.md § 16, F20) : ses gestes du jour par outil (GESTES). L'énergie en points d'avant",
+    "(la jauge, ses coûts, son réveil) n'est plus. MANGER_DIVISEUR, MANGER_BONUS : ce qu'un aliment rend à la famille",
+    "à la boîte à nourriture (son énergie ÷ MANGER_DIVISEUR, + MANGER_BONUS %, arrondie au-dessus ; js/engine/repas.js)."
   ],
   "PERSONNAGE": {
-    "MAX": 100,
-    "COUTS": { "ramasser": 1, "fabriquer": 1, "couper": 3, "piocher": 3, "faucher": 3, "pecher": 4, "labourer": 5, "planter": 3, "arroser": 2, "recolter": 4, "cueillir": 4, "tondre": 8, "cuisiner": 3, "cuireFour": 3, "moudre": 1, "broyer": 1, "presser": 1 },
-    "BONHEUR_REDUCTION": 50,
-    "ENDURANCE": 5,
-    "PLANCHER": 40,
-    "//REVEIL": "B-1 : le réveil ne dépend plus du repas de la famille (REVEIL_BASE 100, REVEIL_REPAS 0) ; avant : 60 et 40.",
-    "REVEIL_BASE": 100,
-    "REVEIL_REPAS": 0,
     "MANGER_DIVISEUR": 5,
     "MANGER_BONUS": 10,
-    "SOMMEIL_HEURES": 8
+    "//GESTES": [
+      "F20 (docs/jeu.md § 16 ; js/engine/ile/gestes.js) : les gestes du jour, par outil. PAR_JOUR gestes par jour et par",
+      "outil au niveau 1, + PAR_NIVEAU par niveau au-delà. ACTIONS : le compteur de chaque geste qui coûte (les autres,",
+      "ramasser, semer, récolter, fabriquer, ne coûtent rien). Un repas remet les compteurs à 0 ; un plat donne PLAT geste",
+      "de plus par outil jusqu'au repas suivant ; une journée sans repas (ni en journée, ni celui de la famille la nuit)",
+      "en retire FAIM le lendemain, jamais sous MIN. OUTILS : l'ordre, le nom et l'icône de chaque compteur."
+    ],
+    "GESTES": {
+      "PAR_JOUR": 8, "PAR_NIVEAU": 1, "PLAT": 1, "FAIM": 1, "MIN": 1,
+      "ACTIONS": { "labourer": "houe", "arroser": "arrosoir", "couper": "hache", "piocher": "pioche", "faucher": "faux", "pecher": "canne", "cueillir": "cueillette", "cuisiner": "cuisine", "cuireFour": "cuisine" },
+      "OUTILS": {
+        "houe": { "nom": "la houe", "icone": "⛏️" },
+        "arrosoir": { "nom": "l'arrosoir", "icone": "🚿" },
+        "hache": { "nom": "la hache", "icone": "🪓" },
+        "pioche": { "nom": "la pioche", "icone": "⚒️" },
+        "faux": { "nom": "la faux", "icone": "🌾‍🔪" },
+        "canne": { "nom": "la canne", "icone": "🎣" },
+        "cueillette": { "nom": "la cueillette", "icone": "🫐" },
+        "cuisine": { "nom": "la cuisine", "icone": "🍳" }
+      }
+    }
   },
   "//MARCHE": [
     "Marché (sections 1.3, 6.7 et 8.9). Prix d'achat = prix de vente × coefficient.",

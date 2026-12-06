@@ -1,4 +1,5 @@
 import { DATA } from './catalog.js';
+import { gestesRestants, outilsDesGestes } from './ile/gestes.js';
 import { fail } from './devices.js';
 import { addItem, countItem, keepLots, lotList, lotRank, lotsOf, pullLots, pushLots, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
@@ -13,8 +14,8 @@ import { clockHours, nightActive } from './clock.js';
    prend la pièce dans l'inventaire ; retirer l'y rend : une pièce portée n'est pas dans
    l'inventaire, elle ne se vend donc pas.
 
-   Ce qu'elle fait (modeste) vaut pour le personnage principal : moins d'énergie pour certains
-   gestes (economiePct, lue par stamina.js actionCost), plus loin la nuit dans le grand monde (vueNuitPct, monde-vu.js voirAutour), plus
+   Ce qu'elle fait (modeste) vaut pour le personnage principal : des gestes de plus à certains
+   outils (gestesEquipement, lue par ile/gestes.js gestesMax ; F20), plus loin la nuit dans le grand monde (vueNuitPct, monde-vu.js voirAutour), plus
    vite à pied dans certains biomes (vitessePied). Pour un autre membre, ce qu'il fait de lui-même :
    moins de faim quand il marche (faimMarchePct) et quand il aide (faimAidePct, repas.js).
 
@@ -216,25 +217,22 @@ function auSoleil(state, [de, a]) {
   return h >= de && h < a;
 }
 
-// La pièce `item` fait-elle son économie maintenant (soleil, loin de la ferme) ?
-function economieActive(state, p) {
+// La pièce `item` fait-elle son effet maintenant (soleil, loin de la ferme) ?
+function effetActif(state, p) {
   if (p.soleil && !auSoleil(state, p.soleil)) return false;
   if (p.horsFerme && !enExpedition(state)) return false;
   return true;
 }
 
-// Ce que l'équipement du personnage principal laisse du coût de `action` (en %, 100 sans rien),
-// les économies multipliées entre elles.
-export function economiePct(state, action) {
-  let pct = 100;
+// Les gestes de plus par jour que l'équipement du personnage principal donne à `outil` (F20 : gestes, tous).
+export function gestesEquipement(state, outil) {
+  let n = 0;
   for (const item of piecesPrincipal(state)) {
     const p = pieceDef(item);
-    if (!economieActive(state, p)) continue;
-    const e = (p.economie && p.economie[action]) || 0;
-    if (e) pct = (pct * (100 - e)) / 100;
-    if (p.toutes) pct = (pct * (100 - p.toutes)) / 100;
+    if (!effetActif(state, p)) continue;
+    n += ((p.gestes && p.gestes[outil]) || 0) + (p.tous || 0);
   }
-  return pct;
+  return n;
 }
 
 
@@ -418,10 +416,10 @@ export function alerteSortie(state) {
   return '';
 }
 
-// Loin de la ferme, le sac vide et l'énergie basse (sous ALERTE.ENERGIE) : il faut rentrer.
+// Loin de la ferme, le sac vide et un outil à ALERTE.GESTES gestes du jour ou moins (F20) : il faut rentrer.
 export function alerteFaim(state) {
   if (!enExpedition(state) || portionsSac(state) > 0) return false;
-  return Math.floor((Number(state.energie) || 0) / 1000) < E().ALERTE.ENERGIE;
+  return outilsDesGestes().some((o) => gestesRestants(state, o) <= E().ALERTE.GESTES);
 }
 
 /* -- le didacticiel -- */

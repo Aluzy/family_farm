@@ -152,9 +152,9 @@
         "prix": 100,
         "ressources": { "bois": 8, "pierre": 5 },
         "requiert": [],
-        "//effet": "Fluidité (FLU-10) : « Arroser tout », « Récolter tout » et « Planter partout » sont là dès le niveau 1 ; le nœud les rend moins fatigants.",
-        "effet": { "groupeEconome": 25 },
-        "description": "« Planter partout », « Arroser tout » et « Récolter tout », et semer ou arroser en glissant sur 3 cases ou plus, coûtent 25 % d'énergie en moins."
+        "//effet": "F20 : des gestes de plus, chaque jour, aux outils nommés (js/engine/ile/gestes.js).",
+        "effet": { "gestes": { "arrosoir": 2 } },
+        "description": "L'arrosoir a 2 gestes de plus par jour."
       },
       "cu_semences": {
         "branche": "culture",
@@ -332,8 +332,8 @@
         "prix": 100,
         "ressources": { "bois": 10 },
         "requiert": [],
-        "effet": { "reveilEnergie": 10 },
-        "description": "Au réveil, l'énergie remonte de 10 points de plus."
+        "effet": { "sommeilRepu": true },
+        "description": "Une journée sans repas ne retire plus de geste le lendemain."
       },
       "fa_cellier": {
         "branche": "famille",
@@ -358,8 +358,8 @@
         "prix": 300,
         "ressources": { "bois": 8, "lingot_fer": 1 },
         "requiert": [{ "noeud": "fa_cellier" }],
-        "effet": { "gouter": 150 },
-        "description": "Ce que tu manges dans la journée rend 50 % d'énergie en plus."
+        "effet": { "gouter": true },
+        "description": "Tout repas compte comme un plat : un geste de plus par outil."
       },
       "out_hotte": {
         "branche": "outils",
@@ -397,8 +397,8 @@
         "prix": 200,
         "ressources": { "bois": 4, "lingot_fer": 2 },
         "requiert": [],
-        "effet": { "economie": { "labourer": 50 } },
-        "description": "La houe coûte 50 % d'énergie en moins."
+        "effet": { "gestes": { "houe": 2 } },
+        "description": "La houe a 2 gestes de plus par jour."
       },
       "out_lampe": {
         "branche": "outils",
@@ -436,8 +436,8 @@
         "prix": 1200,
         "ressources": { "lingot_or": 2, "lingot_platine": 2 },
         "requiert": [{ "noeud": "out_lames" }, { "noeud": "out_socs" }],
-        "effet": { "economie": { "couper": 50, "piocher": 50, "labourer": 50, "pecher": 50 } },
-        "description": "Couper, piocher, labourer et pêcher coûtent 50 % d'énergie en moins."
+        "effet": { "gestes": { "hache": 2, "pioche": 2, "houe": 2, "canne": 2 } },
+        "description": "La hache, la pioche, la houe et la canne ont 2 gestes de plus par jour."
       }
     }
   }

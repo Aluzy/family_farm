@@ -3,7 +3,6 @@ import { gemmesHtml } from './gemmes-solde.js';
 import { DATA } from '../engine/catalog.js';
 import { brume as brumeMeteo, pleut } from '../engine/meteo.js';
 import { demandesBouton } from './demandes.js';
-import { energyLevel, energyMax, enduranceBonus } from '../engine/stamina.js';
 import { allDevices, isOwned, marcheFerme, starterOf } from '../engine/devices.js';
 import { houseRepaired, mainCharacter } from '../engine/depart.js';
 import { familyNameHtml } from './depart.js';
@@ -13,7 +12,9 @@ import { enExpedition, tentePortee } from '../engine/equipement.js';
 
 import { cowCount, sheepCount } from '../engine/animals.js';
 import { isUnlocked } from '../engine/campaign.js';
-import { levelProgress, unlockLevel } from '../engine/levels.js';
+import { levelProgress, levelReached, unlockLevel } from '../engine/levels.js';
+import { tableauGestes } from '../engine/ile/gestes.js';
+import { gestesEnMain } from './energie.js';
 import { notificationCount } from '../engine/alerts.js';
 import { formatCoins, formatDay, formatNumber, weekdayShort } from '../engine/format.js';
 import { dayOfMonth, monthName, moonPhase } from '../engine/lune.js';
@@ -518,8 +519,8 @@ export function applyAnchor() {
 // (assets/hud, scripts/icones/hud.py ; css/jeu.css .player-card) : le personnage principal
 // dans un médaillon rond (comme le hublot de droite), cerclé de l'anneau doré de l'XP vers le
 // niveau suivant (FLU-30) ; en bas à gauche du médaillon, la grande étoile du niveau, son
-// numéro dedans (ouvre les niveaux). À droite, les jauges d'énergie (❤️), d'endurance (⚡) et de bonheur
-// de la famille (😊), horizontales, puis l'argent (ouvre les comptes). Les valeurs ne sont pas
+// numéro dedans (ouvre les niveaux). À droite, les jauges des gestes de l'outil en main (❤️), des gestes que le
+// niveau ajoute (⚡ ; F20) et du bonheur de la famille (😊), horizontales, puis l'argent (ouvre les comptes). Les valeurs ne sont pas
 // écrites : elles sont dans les infobulles et les libellés.
 let playerHeight = 0;
 let playerHtml = null; // dernier contenu de la carte du joueur
@@ -575,20 +576,20 @@ export function renderIndicators() {
   renderHud();
 }
 
-// À droite du médaillon : les jauges d'énergie, d'endurance (l'énergie que le niveau ajoute à la
-// jauge) et de bonheur de la famille, horizontales, l'une sous l'autre. Elles ouvrent la Famille.
+// À droite du médaillon : les jauges des gestes de l'outil en main (F20), des gestes que le niveau ajoute et du
+// bonheur de la famille, horizontales, l'une sous l'autre. Elles ouvrent la Famille.
 function playerGaugesHtml() {
-  const P = DATA.PERSONNAGE;
-  const e = energyLevel(state), max = energyMax(state) / 1000;
-  const ePct = Math.max(0, Math.min(100, Math.round((e / max) * 100)));
+  const G = DATA.PERSONNAGE.GESTES;
+  const m = gestesEnMain();
+  const ePct = m.max > 0 ? Math.max(0, Math.min(100, Math.round((m.reste * 100) / m.max))) : 0;
   // mêmes seuils que la jauge de bonheur (jaugeClasse) : vert, jaune, rouge
   const eCls = jaugeClasse(ePct);
-  const endu = enduranceBonus(state);
-  const enduMax = P.ENDURANCE * (DATA.NIVEAUX.SEUILS.length - 1);
-  const dPct = enduMax > 0 ? Math.max(0, Math.min(100, Math.round((endu * 100) / enduMax))) : 0;
+  const niveaux = DATA.NIVEAUX.SEUILS.length - 1, plus = (levelReached(state) - 1) * G.PAR_NIVEAU;
+  const dPct = niveaux > 0 ? Math.max(0, Math.min(100, Math.round((plus * 100) / (niveaux * G.PAR_NIVEAU)))) : 0;
   const bonheur = Math.max(0, Math.min(100, averageHappiness(state)));
   const bCls = jaugeClasse(bonheur);
-  const titre = `Énergie : ${e} / ${max}. Endurance : +${endu} d'énergie avec ton niveau. Bonheur de la famille : ${bonheur} %. Ouvrir la Famille`;
+  const autres = tableauGestes(state).filter((x) => x.outil !== m.outil).map((x) => `${x.nom} ${x.reste}`).join(', ');
+  const titre = `Gestes avec ${m.nom} : ${m.reste} / ${m.max} (${autres}). Ton niveau : +${plus} par outil. Bonheur de la famille : ${bonheur} %. Ouvrir la Famille`;
   const jauge = (icone, cls, pct) =>
     `<span class="player-gauge"><i class="hud-ico ${icone}"></i>` +
     `<span class="hud-tube h"><span class="hud-fill${cls ? ` ${cls}` : ''}" style="width:${pct}%"></span></span></span>`;

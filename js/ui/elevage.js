@@ -1,8 +1,7 @@
 import { DATA } from '../engine/catalog.js';
 import { EPS } from '../engine/base.js';
 import { countItem } from '../engine/inventory.js';
-import { formatEnergy } from './energie.js';
-import { actionCost, TIRED } from '../engine/stamina.js';
+import { actionsLeft } from '../engine/stamina.js';
 import {
   allPlots, cropProduct, findPlot, harvestYield, isMature, maxStage, seedStock,
   growHoursLeft, seedLabel,
@@ -15,8 +14,8 @@ import {
   strawNeed, strawStock, wheatTotal, woolReady, coopUpgradeRefus, pastureRefus, stablePlaces,
 } from '../engine/animals.js';
 import { etatEtable, etatPoulailler, etatSilo } from '../engine/blocs.js';
-import { techAuto, techFlag } from '../engine/techtree.js';
-import { AUTO_TACHES, GROUPE_MIN, groupDiscount, isAutomated } from '../engine/automation.js';
+import { techAuto } from '../engine/techtree.js';
+import { AUTO_TACHES, GROUPE_MIN, isAutomated } from '../engine/automation.js';
 import { plantableCropsFor } from '../engine/campaign.js';
 import { formatCoins, formatNumber, formatQty } from '../engine/format.js';
 import { arrosoirMode, enLigne, scytheMode, state } from './store.js';
@@ -321,33 +320,29 @@ export function autoChip(id, title) {
 
 // Arbre v2 (Outils de jardin) : « Arroser tout » et « Récolter tout ».
 // Fluidité (FLU-09, FLU-10, FLU-11) : « Planter partout », « Arroser tout » et « Récolter
-// tout », dès le niveau 1, avec leur coût (eau, énergie) ; un bouton qui ne peut pas servir
+// tout », dès le niveau 1, avec leur coût (eau, gestes) ; un bouton qui ne peut pas servir
 // dit pourquoi, en toutes lettres.
 export function groupButtons(lieu) {
   const plots = allPlots(state).filter((p) => p.lieu === lieu);
   const vides = plots.filter((p) => !p.culture).length;
   const aArroser = plots.filter((p) => p.culture && !p.arrose && !isMature(p));
   const murs = plots.filter((p) => p.culture && isMature(p)).length;
-  const remise = (n) => n - Math.floor((n * (techFlag(state, 'groupeEconome') || 0)) / 100);
   const btns = [];
   const notes = [];
   if (vides) {
     btns.push(`<button type="button" class="btn" data-action="plant-all-open" data-lieu="${lieu}">🌱 Planter partout (${plural(vides, 'vide')})</button>`);
   }
   if (aArroser.length) {
-    const energie = remise(aArroser.length * actionCost(state, 'arroser'));
+    const gestes = actionsLeft(state, 'arroser');
     let manque = '';
-    // (les charges de l'arrosoir, une par parcelle : F5)
+    // (les charges de l'arrosoir, une par parcelle : F5 ; un geste d'arrosoir par parcelle : F20)
     if (chargesArrosoir(state) < aArroser.length) manque = `Il manque ${plural(aArroser.length - chargesArrosoir(state), 'charge')} d'arrosoir pour tout arroser : remplis-le au puits.`;
-    else if ((Number(state.energie) || 0) < energie) manque = `Il manque ${formatEnergy(energie - (Number(state.energie) || 0))} d'énergie pour tout arroser.`;
-    btns.push(`<button type="button" class="btn" data-action="water-all" data-lieu="${lieu}"${manque ? ' disabled' : ''}>💧 Arroser tout (${aArroser.length} · ⚡ ${formatEnergy(energie)})</button>`);
+    else if (gestes < aArroser.length) manque = `Il manque ${plural(aArroser.length - gestes, 'geste')} d'arrosoir pour tout arroser : un repas les relance.`;
+    btns.push(`<button type="button" class="btn" data-action="water-all" data-lieu="${lieu}"${manque ? ' disabled' : ''}>💧 Arroser tout (${aArroser.length} · 🚿 ${plural(aArroser.length, 'geste')})</button>`);
     if (manque) notes.push(manque);
   }
   if (murs) {
-    const energie = remise(murs * actionCost(state, 'recolter'));
-    const manque = (Number(state.energie) || 0) < energie ? `Il manque ${formatEnergy(energie - (Number(state.energie) || 0))} d'énergie pour tout récolter.` : '';
-    btns.push(`<button type="button" class="btn" data-action="harvest-all" data-lieu="${lieu}"${manque ? ' disabled' : ''}>🧺 Récolter tout (${murs} · ⚡ ${formatEnergy(energie)})</button>`);
-    if (manque) notes.push(manque);
+    btns.push(`<button type="button" class="btn" data-action="harvest-all" data-lieu="${lieu}">🧺 Récolter tout (${murs})</button>`);
   }
   return btns.join('') + notes.map((n) => `<span class="muted group-note">${n}</span>`).join('');
 }
@@ -364,13 +359,13 @@ function openPlantAllModal(lieu) {
       return `
         <button type="button" class="btn plant-choice" data-action="plant-all" data-lieu="${lieu}" data-crop="${c}"${n >= 1 ? '' : ' disabled'}>
           <span>${def.icone} ${def.nom}</span>
-          <span class="muted">${stock} : ${formatQty(n)} pour ${plural(vides, 'parcelle')} · ${def.stades} jours · ⚡ ${formatEnergy(Math.min(vides, Math.floor(n)) * actionCost(state, 'planter'))}</span>
+          <span class="muted">${stock} : ${formatQty(n)} pour ${plural(vides, 'parcelle')} · ${def.stades} jours</span>
         </button>`;
     })
     .join('');
   openModal(`
     <h2 id="plant-title">🌱 Planter partout</h2>
-    <p class="muted">La même culture sur les ${plural(vides, 'parcelle')} ${accord(vides, 'vide')}, autant que tes graines et ton énergie le permettent.</p>
+    <p class="muted">La même culture sur les ${plural(vides, 'parcelle')} ${accord(vides, 'vide')}, autant que tes graines le permettent.</p>
     <div class="stack">${rows}</div>
     <button type="button" class="btn" data-action="close-modal">Annuler</button>`, { labelledBy: 'plant-title' });
 }
@@ -509,13 +504,13 @@ function openPlantManyModal(cases) {
       return `
         <button type="button" class="btn plant-choice" data-action="plant-many" data-cases="${liste}" data-crop="${c}"${semees >= 1 ? '' : ' disabled'}>
           <span>${def.icone} ${def.nom}</span>
-          <span class="muted">${seedLabel(c)} : ${formatQty(n)} pour ${plural(ici, 'parcelle')} · ${def.stades} jours · ⚡ ${formatEnergy(semees * actionCost(state, 'planter'))}</span>
+          <span class="muted">${seedLabel(c)} : ${formatQty(n)} pour ${plural(ici, 'parcelle')} · ${def.stades} jours</span>
         </button>`;
     })
     .join('');
   openModal(`
     <h2 id="plant-title">🌱 Semer ${plural(vides.length, 'parcelle')}</h2>
-    <p class="muted">La même graine sur les terres tracées, dans l'ordre, autant que tes graines et ton énergie le permettent.</p>
+    <p class="muted">La même graine sur les terres tracées, dans l'ordre, autant que tes graines le permettent.</p>
     <div class="stack">${rows}</div>
     <button type="button" class="btn" data-action="close-modal">Annuler</button>`, { labelledBy: 'plant-title' });
 }
@@ -528,14 +523,12 @@ function semerCases(cases, culture) {
   // sur la carte, le personnage va semer (la file des gestes), dehors comme dans la Serre ; le reste tout de suite
   const restent = semerParLaCarte(plots, culture, groupe);
   let n = 0, raison = '';
-  const avant = Number(state.energie) || 0;
   for (const p of restent) {
     const r = executer('potager.planter', { parcelle: p.id, culture });
     if (r.ok) { n += 1; continue; }
     raison = r.error;
-    break;   // (plus de graines, ou plus d'énergie)
+    break;   // (plus de graines)
   }
-  if (groupe && !enLigne) groupDiscount(state, avant);   // (en ligne, pas de remise : elle ne passe pas par le monde)
   if (n) persistState();
   refresh();
   if (n) notify(`🌱 ${plural(n, 'parcelle')} de ${def.nom.toLowerCase()} ${accord(n, 'semée')}${raison ? ` · ${raison}` : ''}`);
@@ -544,7 +537,7 @@ function semerCases(cases, culture) {
 
 // La file des gestes (js/carte/ferme/semis.js) : sur les terres de la ferme, une graine posée
 // scintille sur chacune et le personnage va les semer une à une ; le jeu sème au geste
-// (semerFromStage). Autant que les graines et l'énergie le permettent, en comptant celles qui
+// (semerFromStage). Autant que les graines le permettent, en comptant celles qui
 // attendent déjà. Dans la Serre, les mêmes gestes que dehors : ses parcelles ont aussi leur case.
 // Renvoie les parcelles que la carte ne prend pas (sans case, pas de carte) : la page les sème
 // tout de suite.
@@ -555,29 +548,25 @@ function semerParLaCarte(plots, culture, groupe) {
   const autres = plots.filter((p) => !dehors.includes(p));
   if (!dehors.length || !S || !S.semer || asleep(state)) return plots;
   const graines = Math.floor(seedStock(state, culture)) - S.semisEnAttente(culture);
-  const cout = actionCost(state, 'planter');
-  const forces = cout > 0 ? Math.floor((Number(state.energie) || 0) / cout) - S.semisEnAttente() : dehors.length;
-  const n = Math.min(dehors.length, graines, forces);
+  // (semer ne coûte pas de geste : F20 ; seules les graines bornent)
+  const n = Math.min(dehors.length, graines);
   if (n <= 0) {
-    notify(graines <= 0 ? `Pas de graines : ${DATA.CULTURES[culture].nom}.` : TIRED, { son: 'erreur' });
+    notify(`Pas de graines : ${DATA.CULTURES[culture].nom}.`, { son: 'erreur' });
     return autres;
   }
   if (!S.semer(dehors.slice(0, n).map((p) => p.case), culture, groupe)) return plots;   // (la carte ne peut pas)
-  if (n < dehors.length) notify(`🌱 ${plural(n, 'terre')} à semer · ${graines < forces ? 'pas assez de graines' : 'pas assez d\'énergie'} pour les autres.`);
+  if (n < dehors.length) notify(`🌱 ${plural(n, 'terre')} à semer · pas assez de graines pour les autres.`);
   return autres;
 }
 
-// La carte (semis.js) : arrivé sur la terre `c`, le personnage y sème `culture` : la graine et
-// l'énergie partent maintenant (`groupe` : la réduction de groupe d'un tracé). false : refusé
+// La carte (semis.js) : arrivé sur la terre `c`, le personnage y sème `culture` : la graine part maintenant (`groupe` : la réduction de groupe d'un tracé). false : refusé
 // (le message est donné), ou plus rien à faire là.
 export function semerFromStage(c, culture, groupe) {
   if (asleep(state)) { notify(SOMMEIL_MESSAGE); return false; }
   const p = allPlots(state).find((q) => q.case === c && SUR_LA_CARTE.includes(q.lieu));
   if (!p || p.culture) return false;
-  const avant = Number(state.energie) || 0;
   const r = executer('potager.planter', { parcelle: p.id, culture });
   if (!r.ok) { notify(r.error, { son: 'erreur' }); return false; }
-  if (groupe && !enLigne) groupDiscount(state, avant);   // (en ligne, pas de remise : elle ne passe pas par le monde)
   persistState();
   refresh();
   const def = DATA.CULTURES[culture];

@@ -11,7 +11,7 @@
    Lancer seul : node --test tests/engine/equipement.test.mjs (ou node tests/run-tests.mjs equipement).
    ========================================================================== */
 
-import { actionCost, addItem, casesMembre, choixPieces, countItem, createInitialState, DATA, economiePct, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus } from '../../js/engine/index.js';
+import { addItem, gestesMax, casesMembre, choixPieces, countItem, DATA, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus } from '../../js/engine/index.js';
 import { assert, assertEqual, partie, reach, setInv, test } from './aide.mjs';
 
 const principal = (s) => mainCharacter(s).id;
@@ -87,24 +87,24 @@ test('équipement : le casque à lampe se fabrique à l\'Atelier (au niveau du F
 
 /* ---------- les effets ---------- */
 
-test('équipement : les gants, le tablier et la salopette font économiser l\'énergie du principal, seulement portés', () => {
+test('équipement : les gants, le tablier et la salopette donnent des gestes au principal, seulement portés (F20)', () => {
   const s = partie(1), p = principal(s);
   setInv(s, { gants_travail: 1, tablier: 1, salopette: 1 });
-  const avant = Object.fromEntries(Object.keys(DATA.PERSONNAGE.COUTS).map((a) => [a, actionCost(s, a)]));
+  const outils = Object.keys(DATA.PERSONNAGE.GESTES.OUTILS);
+  const avant = Object.fromEntries(outils.map((o) => [o, gestesMax(s, o)]));
+  const plus = () => outils.filter((o) => gestesMax(s, o) !== avant[o]).map((o) => [o, gestesMax(s, o) - avant[o]]);
   // portés par un autre membre : rien ne change pour le principal
   assert(equiper(s, autreAdulte(s), 'gants_travail').ok);
-  assertEqual(actionCost(s, 'couper'), avant.couper);
+  assertEqual(plus(), []);
   assert(retirerPiece(s, autreAdulte(s), 0).ok && equiper(s, p, 'gants_travail').ok);
-  assertEqual([economiePct(s, 'couper'), economiePct(s, 'piocher'), economiePct(s, 'planter')], [80, 80, 100]);
-  assertEqual(actionCost(s, 'couper'), Math.ceil(avant.couper * 0.8 - 1e-9));
-  assertEqual(actionCost(s, 'planter'), avant.planter, 'les gants ne font rien pour planter');
+  assertEqual(plus(), [['hache', 1], ['pioche', 1]], 'les gants : la hache et la pioche');
   assert(equiper(s, p, 'tablier').ok);
-  for (const a of ['labourer', 'planter', 'arroser', 'recolter', 'cueillir']) assertEqual(economiePct(s, a), 85, a);
+  assertEqual(plus(), [['houe', 1], ['arrosoir', 1], ['hache', 1], ['pioche', 1], ['cueillette', 1]], 'le tablier : la houe, l\'arrosoir, la cueillette');
   assert(retirerPiece(s, p, 1).ok && equiper(s, p, 'salopette').ok);
-  for (const a of Object.keys(DATA.PERSONNAGE.COUTS)) assertEqual(economiePct(s, a), a === 'couper' || a === 'piocher' ? (80 * 92) / 100 : 92, a);
-  // retirés : les coûts d'avant
+  for (const o of outils) assertEqual(gestesMax(s, o) - avant[o], o === 'hache' || o === 'pioche' ? 2 : 1, o);
+  // retirés : les gestes d'avant
   for (let k = 0; k < 3; k++) if (casesMembre(s, p)[k]) retirerPiece(s, p, k);
-  for (const a of Object.keys(avant)) assertEqual(actionCost(s, a), avant[a], a);
+  assertEqual(plus(), []);
 });
 
 test('équipement : pour un autre membre, les bottes et le tablier lui donnent moins faim', () => {
@@ -127,16 +127,16 @@ test('équipement : pour un autre membre, les bottes et le tablier lui donnent m
 
 /* ---------- le joueur automatique ---------- */
 
-test('le joueur automatique, équipé (gants, tablier), joue ses journées : moins d\'énergie, rien ne casse', () => {
+test('le joueur automatique, équipé (gants, tablier), joue ses journées : des gestes de plus, rien ne casse', () => {
   const s = partie(2), p = principal(s);
+  const hache = gestesMax(s, 'hache');
   addItem(s, 'gants_travail', 1);
   addItem(s, 'tablier', 1);
   assert(equiper(s, p, 'gants_travail').ok && equiper(s, p, 'tablier').ok);
-  const coutAvant = actionCost(createInitialState(2), 'recolter');
-  assert(actionCost(s, 'recolter') <= coutAvant);
+  assertEqual(gestesMax(s, 'hache') - hache, 1, 'les gants : un geste de hache');
   for (let j = 0; j < 4; j++) botDay(s, { eveilS: 600 }, {});
   assertEqual(casesMembre(s, p), ['gants_travail', 'tablier', null], 'toujours équipé');
-  assert(Number.isFinite(s.energie) && s.day >= 5, `jour ${s.day}`);
+  assert(s.day >= 5, `jour ${s.day}`);
 });
 
 /* ---------- F16 : les bottes sur l'île ---------- */
