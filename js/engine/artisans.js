@@ -84,6 +84,11 @@ import { noterRevenu, projetBati } from './ile/economie.js';
    - au comptoir, ce qui lui manque (VILLAGE.BOURSE.BESOINS : un vêtement, un meuble) est un besoin, comme à l'étal ;
      un vêtement acheté va à ses affaires (un manteau : il ne s'abrite plus sous la pluie, villageois-journee.js).
 
+   F18, l'épicerie, ajoute au socle : ce que l'étal d'une sorte a toujours (TOUJOURS, toujoursDe : le sucre et les
+   épices), en vente sans compte, au prix de l'île, ni lot ni bac ; il s'en sert pour ses recettes ; un autre artisan
+   qui en a besoin l'achète à cet étal (fournisseurDe, devisMatieres `chez`, le journal `chez`), pas au coffre ; une
+   matière au choix (auChoix : le bocal de légumes, la sorte qu'il a le plus, entreesDuLot).
+
    Ce que la partie garde (format 101) : state.commerces ([{ id, sorte, qui, second (I5b), ouvert, depuis, jours, etabli,
    stock, teintes (I5b), commandes, seq, connues, journal, avis, lettres (I8a : la couleur des lettres de l'enseigne,
    couleursEnseigne), cave (I5c : [{ objet, n, nuits, recette, pour ('joueur' : une commande, ou null) }]) }] ; les
@@ -173,7 +178,7 @@ export function recettesDe(sorte) {
     return {
       id, entrees: { ...(r.entrees || {}) }, sortie, qte: Math.max(1, entier(qte)), palier: Math.max(0, entier(r.palier)),
       commande: r.commande === true, stock: Number.isInteger(r.stock) ? Math.max(0, r.stock) : null, cave: Math.max(0, entier(r.cave)),
-      etape: typeof r.etape === 'string' ? r.etape : null, teinte: r.teinte === true,
+      etape: typeof r.etape === 'string' ? r.etape : null, teinte: r.teinte === true, auChoix: auChoixDe(r.auChoix),
     };
   });
   recettesMemo.set(sorte, { d, A, R: d.RECETTES, l });
@@ -181,6 +186,45 @@ export function recettesDe(sorte) {
 }
 
 const recetteDe = (sorte, id) => recettesDe(sorte).find((r) => r.id === id) || null;
+
+// F18 : une matière au choix (auChoix : { n, parmi }, le bocal de légumes de l'épicier : n d'une même sorte), ou null.
+function auChoixDe(x) {
+  const parmi = objet(x) && Array.isArray(x.parmi) ? x.parmi.filter((o) => DATA.OBJETS[o]) : [];
+  return parmi.length ? { n: Math.max(1, entier(x.n)), parmi } : null;
+}
+
+// F18 : ce que l'étal de la sorte a toujours (TOUJOURS : le sucre et les épices de l'épicerie), de lui-même : ni lot, ni
+// stock, ni bac ; il le vend au prix de l'île et s'en sert pour ses recettes.
+export function toujoursDe(sorte) {
+  const T = (defCommerce(sorte) || {}).TOUJOURS;
+  return Array.isArray(T) ? T.filter((o) => DATA.OBJETS[o]) : [];
+}
+const aToujours = (c, o) => !!c && toujoursDe(c.sorte).includes(o);
+
+// F18 : le commerce ouvert (autre que `sauf`) dont l'étal a toujours `o`, et son artisan : où un artisan l'achète (le
+// sucre et les épices du boulanger, à l'épicerie). → le commerce, ou null.
+export function fournisseurDe(state, o, sauf = null) {
+  return commercesOuverts(state).find((c) => c !== sauf && aToujours(c, o) && artisanDe(state, c)) || null;
+}
+
+// F18 : les matières d'un lot de la recette `r` : ses entrées et, pour une matière au choix (auChoix), n de la sorte qu'il
+// a le plus (son stock et le coffre au-delà de GARDE ; `joueur` : l'inventaire du joueur, qui l'apporte à façon) ; à
+// égalité, la première de la liste.
+export function entreesDuLot(state, c, r, joueur = false) {
+  if (!r || !r.auChoix) return { ...((r && r.entrees) || {}) };
+  const garde = joueur ? 0 : Math.max(0, Math.floor(reglage('GARDE', 0))), S = !joueur && c && objet(c.stock) ? c.stock : {};
+  let mieux = r.auChoix.parmi[0], max = -1;
+  for (const o of r.auChoix.parmi) {
+    const k = Math.max(0, entier(S[o])) + Math.max(0, Math.floor(countItem(state, o) + 1e-9) - garde);
+    if (k > max) { mieux = o; max = k; }
+  }
+  return { ...r.entrees, [mieux]: (r.entrees[mieux] || 0) + r.auChoix.n };
+}
+
+// F18 : ce que le joueur apporte pour une commande à façon : les matières du lot, sans ce que l'étal a toujours.
+function matieresAFacon(state, c, r) {
+  return Object.fromEntries(Object.entries(entreesDuLot(state, c, r, true)).filter(([o]) => !aToujours(c, o)));
+}
 
 /* ---------- les commerces de la partie ---------- */
 
@@ -598,7 +642,8 @@ export function pourSonTravail(sorte) {
 function offresDuComptoir(c) {
   const S = objet(c && c.stock) ? c.stock : {};
   const ordre = recettesDe(c && c.sorte).map((r) => r.sortie);
-  const out = [];
+  // (F18 : ce que son étal a toujours, d'abord : sans compte)
+  const out = toujoursDe(c && c.sorte).map((o) => ({ objet: o, teinte: null, n: Infinity, prix: prixArtisan(o), toujours: true }));
   const objets = Object.keys(S).filter((o) => DATA.OBJETS[o] && entier(S[o]) > 0)
     .sort((a, b) => (ordre.indexOf(a) + 1 || 99) - (ordre.indexOf(b) + 1 || 99) || (a < b ? -1 : 1));
   for (const o of objets) {
@@ -645,22 +690,33 @@ function avis(c, a, state = null) {
 }
 
 // Ce que coûteraient les matières `entrees` d'un lot : son stock d'abord, puis le coffre (en laissant GARDE de chaque).
-// → { ok, depuisStock, depuisCoffre, cout } ; ok faux : il en manque au coffre.
+// F18 : ce que son étal a toujours ne lui coûte rien ; ce que l'étal d'un autre commerce a toujours (le sucre, les épices
+// de l'épicerie), il l'y achète (`chez` : { id du commerce: { objets, prix } }), pas au coffre.
+// → { ok, depuisStock, depuisCoffre, chez, cout (au joueur), total (ce qu'il paie) } ; ok faux : il en manque au coffre.
 function devisMatieres(state, c, entrees) {
   const garde = Math.max(0, Math.floor(reglage('GARDE', 0))), stock = objet(c.stock) ? c.stock : {};
-  const depuisStock = {}, depuisCoffre = {};
-  let cout = 0;
+  const depuisStock = {}, depuisCoffre = {}, chez = {};
+  let cout = 0, ailleurs = 0;
   for (const [o, n0] of Object.entries(entrees)) {
+    if (aToujours(c, o)) continue;
     const n = Math.max(0, entier(n0));
     const s = Math.min(n, Math.max(0, entier(stock[o])));
     if (s > 0) depuisStock[o] = s;
     const reste = n - s;
     if (reste <= 0) continue;
+    const f = fournisseurDe(state, o, c);
+    if (f) {
+      const x = chez[f.id] || (chez[f.id] = { objets: {}, prix: 0 });
+      x.objets[o] = reste;
+      x.prix += reste * prixArtisan(o);
+      ailleurs += reste * prixArtisan(o);
+      continue;
+    }
     if (Math.floor(countItem(state, o) + 1e-9) - garde < reste) return { ok: false, manque: o };
     depuisCoffre[o] = reste;
     cout += reste * prixArtisan(o);
   }
-  return { ok: true, depuisStock, depuisCoffre, cout };
+  return { ok: true, depuisStock, depuisCoffre, chez, cout, total: cout + ailleurs };
 }
 
 // Il prend les matières d'un devis : son stock, et ce qu'il achète au coffre de sa bourse (les pièces au joueur ; I5b :
@@ -673,6 +729,17 @@ function prendreMatieres(state, c, v, D, J) {
     earn(state, D.cout, `${nomCommerce(state, c)} : ${Object.entries(D.depuisCoffre).map(([o, n]) => `${n} ${minuscule(nom(o))}`).join(', ')}`);
     noterRevenu(state, 'joueur', D.cout);
     J.paye += D.cout;
+  }
+  // (F18 : ce qu'il achète à l'étal d'un autre commerce : les pièces vont à cet artisan, une vente taxée)
+  for (const [id, x] of Object.entries(D.chez || {})) {
+    const e = commerceDe(state, id), a = artisanDe(state, e);
+    if (!a || x.prix <= 0) continue;
+    v.bourse = Math.max(0, entier(v.bourse) - x.prix);
+    a.bourse = Math.max(0, entier(a.bourse)) + x.prix;
+    noterRevenu(state, a.id, x.prix);
+    journalDuJour(e, jourDe(state)).ventes.villageois += x.prix;
+    if (!objet(J.chez)) J.chez = {};
+    for (const [o, n] of Object.entries(x.objets)) J.chez[o] = (J.chez[o] || 0) + n;
   }
 }
 
@@ -776,8 +843,8 @@ export function lotCommerce(state, v) {
     if (!sonEtape(E, r)) continue;
     let cout = 0;
     if (!k.facon) {
-      const D = devisMatieres(state, c, r.entrees);
-      if (!D.ok || D.cout > entier(caisse.bourse)) continue;
+      const D = devisMatieres(state, c, entreesDuLot(state, c, r));
+      if (!D.ok || D.total > entier(caisse.bourse)) continue;
       prendreMatieres(state, c, caisse, D, J);
       cout = D.cout;
     }
@@ -800,10 +867,11 @@ export function lotCommerce(state, v) {
   for (const { r } of L) {
     // (I5b : un vêtement teint, s'il a un colorant ; sinon sans teinte)
     const couleur = r.teinte ? colorantPourTeindre(state, c) : null, x = couleur && couleurDe(couleur);
-    const avec = x ? { ...r.entrees, [x.colorant]: (r.entrees[x.colorant] || 0) + 1 } : null;
-    let D = avec ? devisMatieres(state, c, avec) : null, teint = !!(D && D.ok && D.cout <= entier(caisse.bourse));
-    if (!teint) D = devisMatieres(state, c, r.entrees);
-    if (!D.ok || D.cout > entier(caisse.bourse)) continue;
+    const base = entreesDuLot(state, c, r);
+    const avec = x ? { ...base, [x.colorant]: (base[x.colorant] || 0) + 1 } : null;
+    let D = avec ? devisMatieres(state, c, avec) : null, teint = !!(D && D.ok && D.total <= entier(caisse.bourse));
+    if (!teint) D = devisMatieres(state, c, base);
+    if (!D.ok || D.total > entier(caisse.bourse)) continue;
     prendreMatieres(state, c, caisse, D, J);
     const n = qteDuLot(r);
     if (r.cave) caveDe(c).push({ objet: r.sortie, n, nuits: 0, recette: r.id, pour: null });
@@ -831,14 +899,17 @@ const artisanDe = (state, c) => (c ? trouverVillageois(state, c.qui) : null);
 export function acheterAuCommerce(state, id, o, n = 1) {
   const c = commerceDe(state, id), v = artisanDe(state, c);
   if (!c || c.ouvert === false || !v) return fail('Ce commerce n\'est pas ouvert.');
-  const q = Math.max(0, Math.floor(Number(n) || 0)), dispo = nonTeints(c, o);
+  // (F18 : ce que son étal a toujours, sans compte)
+  const toujours = aToujours(c, o), q = Math.max(0, Math.floor(Number(n) || 0)), dispo = toujours ? Infinity : nonTeints(c, o);
   if (q <= 0 || dispo < q) return fail(dispo ? `Il n'en a que ${dispo}.` : nbTeints(c, o) ? 'Il ne reste que des pièces teintes : elles sont pour les villageois.' : `Plus de ${minuscule(nom(o))} en vente.`);
   const refus = refusMeubleJoueur(state, o, q);
   if (refus) return fail(refus);
   const prix = q * prixArtisan(o);
   if (!pay(state, prix, `${nomCommerce(state, c)} : ${q} ${minuscule(nom(o))}`)) return fail(NO_COINS);
-  c.stock[o] = entier(c.stock[o]) - q;
-  if (c.stock[o] <= 0) delete c.stock[o];
+  if (!toujours) {
+    c.stock[o] = entier(c.stock[o]) - q;
+    if (c.stock[o] <= 0) delete c.stock[o];
+  }
   donnerAuJoueur(state, o, q);
   v.bourse = Math.max(0, entier(v.bourse)) + prix;
   noterRevenu(state, v.id, prix);
@@ -867,12 +938,13 @@ export function commanderAuCommerce(state, id, recette, o = {}) {
   const facon = !!o.facon, prix = prixCommandeArtisan(r, facon);
   const refus = refusMeubleJoueur(state, r.sortie, r.qte);
   if (refus) return fail(refus);
+  const M = matieresAFacon(state, c, r);
   if (facon) {
-    const manque = Object.entries(r.entrees).filter(([x, n]) => countItem(state, x) + 1e-9 < n);
+    const manque = Object.entries(M).filter(([x, n]) => countItem(state, x) + 1e-9 < n);
     if (manque.length) return fail(`À façon, tu apportes la matière : il te manque ${manque.map(([x, n]) => `${n} ${minuscule(nom(x))}`).join(', ')}.`);
   }
   if (!canPay(state, prix)) return fail(NO_COINS);
-  if (facon) for (const [x, n] of Object.entries(r.entrees)) takeItem(state, x, n);
+  if (facon) for (const [x, n] of Object.entries(M)) takeItem(state, x, n);
   pay(state, prix, `${nomCommerce(state, c)} : ${facon ? 'façon' : 'commande'} (${minuscule(nom(r.sortie))})`);
   v.bourse = Math.max(0, entier(v.bourse)) + prix;
   noterRevenu(state, v.id, prix);
@@ -998,12 +1070,15 @@ export function acheterAuComptoir(state, vid, cid, o, teinte = null) {
   if (objet(v.achatCommerce) && v.achatCommerce.jour === jour) return fail('Déjà un achat au comptoir aujourd\'hui.');
   const x = teinte ? couleurDe(teinte) : null;
   if (teinte && !x) return fail('Couleur inconnue.');
-  if (!((x ? teintesDe(c, o)[teinte] || 0 : nonTeints(c, o)) > 0)) return fail('Plus en vente.');
+  const toujours = !x && aToujours(c, o);
+  if (!toujours && !((x ? teintesDe(c, o)[teinte] || 0 : nonTeints(c, o)) > 0)) return fail('Plus en vente.');
   const envie = envieAuComptoir(v, o, c.sorte, jour), prix = prixTeint(o, x ? teinte : null), pour = besoinAuComptoir(v, o, c.sorte, jour);
   if (!envie) return fail('Il n\'en veut pas.');
   if (entier(v.bourse) < prix) return fail('Pas assez dans sa bourse.');
-  c.stock[o] -= 1;
-  if (c.stock[o] <= 0) delete c.stock[o];
+  if (!toujours) {
+    c.stock[o] -= 1;
+    if (c.stock[o] <= 0) delete c.stock[o];
+  }
   if (x) oterTeinte(c, o, teinte);
   v.bourse = entier(v.bourse) - prix;
   a.bourse = Math.max(0, entier(a.bourse)) + prix;

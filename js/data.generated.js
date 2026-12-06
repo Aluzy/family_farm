@@ -1720,6 +1720,24 @@ export const RAW_DATA = {
       "rachetable": false,
       "village": true
     },
+    "etabli_epicerie": {
+      "nom": "Établi et rayons de l'épicerie",
+      "icone": "🫙‍🟨",
+      "prix": 50,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "village": true
+    },
+    "enseigne_epicerie": {
+      "nom": "Enseigne de l'épicier",
+      "icone": "🪧‍🔴",
+      "prix": 20,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "village": true
+    },
     "faisselle": {
       "nom": "Faisselle",
       "icone": "🫙‍🟧",
@@ -2466,6 +2484,18 @@ export const RAW_DATA = {
         "village": true,
         "coefPrix": 150
       },
+      "etabli_epicerie": {
+        "entrees": { "planche": 8, "clous": 2, "pierre": 2 },
+        "sortie": { "etabli_epicerie": 1 },
+        "village": true,
+        "coefPrix": 150
+      },
+      "enseigne_epicerie": {
+        "entrees": { "planche": 2, "charniere": 2, "clous": 2 },
+        "sortie": { "enseigne_epicerie": 1 },
+        "village": true,
+        "coefPrix": 150
+      },
       "clous": { "entrees": { "lingot_fer": 1 }, "sortie": { "clous": 4 }, "village": true, "commerce": "forge", "coefPrix": 135 },
       "charniere": { "entrees": { "lingot_fer": 1 }, "sortie": { "charniere": 2 }, "village": true, "commerce": "forge", "coefPrix": 135 },
       "lame": { "entrees": { "lingot_fer": 1, "bois": 1 }, "sortie": { "lame": 1 }, "village": true, "commerce": "forge", "coefPrix": 145 },
@@ -2795,6 +2825,27 @@ export const RAW_DATA = {
         "largeur": 2,
         "enseigneCommerce": "mercerie",
         "texte": "#2a1830",
+        "village": true
+      },
+      "etabli_epicerie": {
+        "nom": "Établi et rayons de l'épicerie",
+        "objet": "etabli_epicerie",
+        "dedans": true,
+        "bloque": true,
+        "dessin": "etabli_epicerie",
+        "largeur": 2,
+        "commerce": "epicerie",
+        "village": true
+      },
+      "enseigne_epicerie": {
+        "nom": "Enseigne de l'épicier",
+        "objet": "enseigne_epicerie",
+        "dehors": true,
+        "bloque": true,
+        "dessin": "enseigne_epicerie",
+        "largeur": 2,
+        "enseigneCommerce": "epicerie",
+        "texte": "#2b1a0e",
         "village": true
       },
       "refrigerateur": {
@@ -3799,7 +3850,9 @@ export const RAW_DATA = {
           "enseigne_scierie",
           "enseigne_boulangerie",
           "enseigne_fromagerie",
-          "enseigne_mercerie"
+          "enseigne_mercerie",
+          "etabli_epicerie",
+          "enseigne_epicerie"
         ]
       }
     },
@@ -7715,6 +7768,7 @@ export const RAW_DATA = {
         "scierie": ["la", "Scierie"],
         "boulangerie": ["la", "Boulangerie"],
         "fromagerie": ["la", "Fromagerie"],
+        "epicerie": ["l'", "Épicerie"],
         "*": ["l'", "Échoppe"]
       },
       "COMPLEMENTS": [
@@ -8888,6 +8942,45 @@ export const RAW_DATA = {
           "meuble_tapis_3": { "entrees": { "tissu": 2, "colorant_bleu": 1 }, "sortie": { "meuble_tapis_3": 1 }, "palier": 3, "etape": "coudre" }
         },
         "DEUX": { "VILLAGEOIS": 6, "TITULAIRE": ["filer", "tisser"], "SECOND": ["coudre"] }
+      },
+      "epicerie": {
+        "nom": "L'épicerie",
+        "un": "une épicerie",
+        "icone": "🫙",
+        "metier": "épicier",
+        "tache": "cueillette",
+        "etabli": "etabli_epicerie",
+        "enseigne": "enseigne_epicerie",
+        "LOCAL": { "etabli": "l'établi et les rayons de l'épicerie", "enseigne": "l'enseigne de l'épicier" },
+        "geste": "cuisine",
+        "emoji": "🫙",
+        "ou": "à l'établi",
+        "donne": "un lot à l'établi : il presse l'huile, met des légumes en bocal, fait la crème de marrons",
+        "SANS": "Le local de l'épicerie n'est plus complet : l'établi et ses rayons, le comptoir dans la pièce, l'enseigne dehors.",
+        "ENVIE": [
+          "Tout ce que je cueille… j'en ferais bien des bocaux, dans une épicerie à moi.",
+          "Une épicerie, avec du sucre et des épices venus d'ailleurs : j'y pense souvent.",
+          "J'aimerais ouvrir une épicerie : des rayons pleins, et tout le village qui passe."
+        ],
+        "PHRASES": ["Un bocal de plus sur le rayon !", "Ces marrons feront une crème bien douce.", "Ça sent bon les épices, ici."],
+        "PHRASES_COMPTOIR": ["Pour moi : {objet}, s'il te plaît.", "{objet} ! Voilà les pièces.", "Pour mon garde-manger : {objet}, s'il te plaît."],
+        "TOUJOURS": ["sucre", "epices"],
+        "TOUJOURS_DIT": "du sucre et des épices",
+        "RECETTES": {
+          "huile": { "entrees": { "graine_tournesol": 3 }, "sortie": { "huile": 1 }, "palier": 2 },
+          "bocal_legumes": {
+            "entrees": {},
+            "auChoix": {
+              "n": 4,
+              "parmi": ["carotte", "patate", "tomate", "courgette", "aubergine", "oignon", "poivron", "epinard", "ail_ours", "salicorne"]
+            },
+            "sortie": { "bocal_legumes": 1 },
+            "palier": 2,
+            "stock": 3
+          },
+          "creme_marrons": { "entrees": { "chataigne": 4, "sucre": 1 }, "sortie": { "creme_marrons": 1 }, "palier": 3, "stock": 3 }
+        },
+        "CLIENTS": { "bocal_legumes": "repas", "creme_marrons": "repas" }
       }
     },
     "TEINTURE": {
@@ -9203,13 +9296,7 @@ export const RAW_DATA = {
           { "objet": "jeune_pecher", "prix": 55 },
           { "objet": "plant_vigne", "prix": 30, "lot": 4 }
         ],
-        [
-          { "objet": "cacao", "prix": 40, "lot": 2 },
-          { "objet": "vanille", "prix": 70, "lot": 2 },
-          { "objet": "cafe", "prix": 30, "lot": 2 },
-          { "objet": "sucre", "prix": 24, "lot": 10 },
-          { "objet": "epices", "prix": 34, "lot": 10 }
-        ],
+        [{ "objet": "cacao", "prix": 40, "lot": 2 }, { "objet": "vanille", "prix": 70, "lot": 2 }, { "objet": "cafe", "prix": 30, "lot": 2 }],
         [{ "bete": "poule", "prix": 60 }, { "bete": "mouton", "prix": 160 }, { "bete": "vache", "prix": 260 }],
         [
           { "plan": "banc_rondins", "prix": 300 },

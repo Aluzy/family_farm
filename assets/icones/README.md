@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 800 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 802 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -763,6 +763,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/ui_pancarte.png" width="48" height="48" alt=""> | 🪧 | [`ui_pancarte.png`](ui_pancarte.png) |
 | <img src="apercu/objet_enseigne_scierie.png" width="48" height="48" alt=""> | 🪧‍⬛ | [`objet_enseigne_scierie.png`](objet_enseigne_scierie.png) |
 | <img src="apercu/objet_panneau_village.png" width="48" height="48" alt=""> | 🪧‍⬜ | [`objet_panneau_village.png`](objet_panneau_village.png) |
+| <img src="apercu/objet_enseigne_epicerie.png" width="48" height="48" alt=""> | 🪧‍🔴 | [`objet_enseigne_epicerie.png`](objet_enseigne_epicerie.png) |
 | <img src="apercu/objet_enseigne_bois.png" width="48" height="48" alt=""> | 🪧‍🟥 | [`objet_enseigne_bois.png`](objet_enseigne_bois.png) |
 | <img src="apercu/objet_enseigne_forge.png" width="48" height="48" alt=""> | 🪧‍🟦 | [`objet_enseigne_forge.png`](objet_enseigne_forge.png) |
 | <img src="apercu/objet_enseigne_boulangerie.png" width="48" height="48" alt=""> | 🪧‍🟧 | [`objet_enseigne_boulangerie.png`](objet_enseigne_boulangerie.png) |
@@ -822,4 +823,5 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_confiture_fraises.png" width="48" height="48" alt=""> | 🫙‍🍓 | [`hd_confiture_fraises.png`](hd_confiture_fraises.png) |
 | <img src="apercu/hd_ensacheuse.png" width="48" height="48" alt=""> | 🫙‍🟥 | [`hd_ensacheuse.png`](hd_ensacheuse.png) |
 | <img src="apercu/hd_faisselle.png" width="48" height="48" alt=""> | 🫙‍🟧 | [`hd_faisselle.png`](hd_faisselle.png) |
+| <img src="apercu/objet_etabli_epicerie.png" width="48" height="48" alt=""> | 🫙‍🟨 | [`objet_etabli_epicerie.png`](objet_etabli_epicerie.png) |
 | <img src="apercu/hd_mayonnaise.png" width="48" height="48" alt=""> | 🫙‍🥚 | [`hd_mayonnaise.png`](hd_mayonnaise.png) |

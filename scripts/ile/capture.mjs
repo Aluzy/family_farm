@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas] [--projets --commerce epicerie]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -130,6 +130,14 @@ if (args.includes('--projets') || args.includes('--lits')) {
     poser('paillasse', (r0 + 3) * W + c0 + 2);
     poser('paillasse', (r0 + 3) * W + c0 + 6);
     console.log('lits', (r0 + 3) * W + c0 + 2, (r0 + 3) * W + c0 + 6);
+  } else if (opt('commerce', null)) {
+    // (--projets --commerce <sorte> : la même pièce, le local d'un commerce : son établi, le comptoir ; l'enseigne
+    // dehors, à droite de la porte)
+    const d = E.DATA.ARTISANS.COMMERCES[opt('commerce')];
+    poser(d.etabli, (r0 + 2) * W + c0 + 2);
+    poser(E.DATA.ARTISANS.COMPTOIR, (r0 + 3) * W + c0 + 5);
+    poser(d.enseigne, (r0 + 6) * W + c0 + 5);
+    console.log('dedans', `${c0 + 4},${r0 + 4}`);
   } else {
     poser('tableau_liege', r0 * W + c0 + 2, true);
     poser('tableau_ardoise', r0 * W + c0 + 5, true);

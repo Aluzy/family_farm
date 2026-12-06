@@ -435,8 +435,17 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
 
 Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (`data/village.json`).
 
-- **Cinq commerces** : la forge, la mercerie, la scierie, la boulangerie, la fromagerie. Artisanaux (D5) : un local
-  (une pièce close avec l'établi, le comptoir, l'enseigne), un artisan, peu de pièces par jour, pas d'électricité.
+- **Six commerces** : la forge, la mercerie, la scierie, la boulangerie, la fromagerie, l'épicerie (F18). Artisanaux
+  (D5) : un local (une pièce close avec l'établi, le comptoir, l'enseigne), un artisan, peu de pièces par jour, pas
+  d'électricité.
+- **L'épicerie** (F18) : l'envie vient de la cueillette. Son étal a toujours le sucre et les épices
+  (`ARTISANS.COMMERCES.epicerie.TOUJOURS`), de lui-même, au prix de l'île (2 et 3 pièces) : ni lot, ni stock, ni bac ;
+  le bac ne les importe plus (avant l'épicerie, il n'y a que le miel). L'épicier prépare l'huile (3 graines de
+  tournesol), le bocal de légumes (4 de la sorte que le coffre a le plus au-delà de `GARDE`, sans eau : `auChoix`) et la
+  crème de marrons (4 châtaignes et le sucre de son étal), en achetant les matières au joueur ; ses recettes rendent
+  comme celles du joueur. Un artisan qui a besoin de ce qu'un étal a toujours (le sucre, les épices du boulanger)
+  l'achète à cet étal, pas au coffre ; les villageois y achètent un bocal ou une crème pour leurs repas. Chaque vente est
+  taxée.
 - **Qui l'ouvre** (D15) : un villageois assez ami du joueur, qui en manifeste l'envie ; le joueur le décide. Le nombre
   de commerces est plafonné par le nombre de villageois et le niveau du port (`ARTISANS.PLAFOND`).
 - L'artisan achète ses matières au joueur, fabrique (`VILLAGE.PRIX.ARTISANS` : fil, tissu, vêtements, meubles, pain,
@@ -769,7 +778,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   dehors (deux dessins à faire). **Le sucre et les épices sont en vente dès son ouverture, d'eux-mêmes** : le bac ne
   la livre pas ; son étal en a toujours (sucre 2 pièces, épices 3). L'épicier prépare aussi l'huile, le bocal de
   légumes et la crème de marrons en achetant les matières au joueur. Le boulanger et les villageois y achètent, et la
-  vente est taxée.
+  vente est taxée. **Fait** (§ 9.5 ; le bocal : le légume que le coffre a le plus ; le sucre et les épices sont retirés
+  du bac pour toujours).
 - **F19 — Le repas règle la cadence**, un seul plafond d'habitants, le port (**fait**) :
   - le repas de la nuit donne la cadence du lendemain (§ 8.3) : pas mangé à sa faim, −1 action ; à sa faim
     d'ingrédients de base, rien ; un plat, +1 (+2 avec le restaurant) ; un lot de plus ou de moins chez l'artisan ;
@@ -846,5 +856,5 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins (**fait** : le point 7).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
 masqué (F2) et les grottes (F17).

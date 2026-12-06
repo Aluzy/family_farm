@@ -273,9 +273,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "commerces",
      "terme": "Les commerces",
-     "description": "Un villageois assez proche de toi peut avoir envie d'ouvrir un commerce d'artisan ; c'est toi qui le décides. Il faut qu'il ait pratiqué 10 jours la tâche de sa filière, son amitié, et un local que tu bâtis : une pièce close avec l'établi et le comptoir, l'enseigne près de la porte. Un commerce reste artisanal : 3 lots par jour, un de plus avec l'ancienneté. L'artisan achète sa matière à ton coffre avec sa bourse, et vend au comptoir : à toi, aux villageois, le surplus au bac ; tu peux lui commander une pièce, ou la faire à façon. La forge fond le minerai en lingots et fait des clous, des charnières et des lames ; la mercerie file, tisse et coud la laine. La scierie scie des planches et fait les meubles de la maison : sur ta commande (ils entrent dans ta maison) ou pour les maisons des villageois. La boulangerie cuit le pain et les tartes au four à bois : un villageois qui n'a plus de provisions vient y chercher son pain, qu'il mange à son repas. La fromagerie caille le lait en faisselles et met des tommes à s'affiner en cave, quelques nuits. Un commerce ne te retire rien : tu peux toujours scier, cuire et cailler toi-même ; il fait mieux ou autre chose, en petite quantité. Le village tient d'autant plus de commerces qu'il a de villageois et que son port est grand. Le premier commerce ouvert franchit un palier de l'île, a son nom, et sa fête d'ouverture.",
+     "description": "Un villageois assez proche de toi peut avoir envie d'ouvrir un commerce d'artisan ; c'est toi qui le décides. Il faut qu'il ait pratiqué 10 jours la tâche de sa filière, son amitié, et un local que tu bâtis : une pièce close avec l'établi et le comptoir, l'enseigne près de la porte. Un commerce reste artisanal : 3 lots par jour, un de plus avec l'ancienneté. L'artisan achète sa matière à ton coffre avec sa bourse, et vend au comptoir : à toi, aux villageois, le surplus au bac ; tu peux lui commander une pièce, ou la faire à façon. La forge fond le minerai en lingots et fait des clous, des charnières et des lames ; la mercerie file, tisse et coud la laine. La scierie scie des planches et fait les meubles de la maison : sur ta commande (ils entrent dans ta maison) ou pour les maisons des villageois. La boulangerie cuit le pain et les tartes au four à bois : un villageois qui n'a plus de provisions vient y chercher son pain, qu'il mange à son repas. La fromagerie caille le lait en faisselles et met des tommes à s'affiner en cave, quelques nuits. L'épicerie a toujours du sucre et des épices sur son étal, et prépare l'huile, les bocaux de légumes et la crème de marrons. Un commerce ne te retire rien : tu peux toujours scier, cuire et cailler toi-même ; il fait mieux ou autre chose, en petite quantité. Le village tient d'autant plus de commerces qu'il a de villageois et que son port est grand. Le premier commerce ouvert franchit un palier de l'île, a son nom, et sa fête d'ouverture.",
      "liens": [
       "mercerie",
+      "epicerie",
       "villageois",
       "amitie_villageois",
       "noms",
@@ -294,6 +295,18 @@ export const ENCYCLOPEDIE = {
       "commerces",
       "villageois",
       "etal"
+     ],
+     "decouverte": [
+      "villageois"
+     ]
+    },
+    {
+     "id": "epicerie",
+     "terme": "L'épicerie",
+     "description": "Le commerce de la cueillette. Un villageois qui cueille 10 jours rêve d'une épicerie : son établi et ses rayons, avec le comptoir et l'enseigne près de la porte. Dès son ouverture, son étal a toujours du sucre et des épices, que le bac n'apporte pas : tu les y achètes, et le boulanger aussi pour ses tartes et son pain d'épices. L'épicier presse l'huile des graines de tournesol, met en bocal les légumes que ton coffre a en plus grand nombre, et fait la crème de marrons avec les châtaignes qu'il t'achète ; les villageois y viennent chercher de quoi manger. Chaque vente est taxée.",
+     "liens": [
+      "commerces",
+      "villageois"
      ],
      "decouverte": [
       "villageois"
