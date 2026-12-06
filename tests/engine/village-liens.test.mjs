@@ -176,7 +176,7 @@ test('le travail à deux : deux amis au même poste gagnent une action par jour 
   const { s, V: [a, b] } = ile(5, 2);
   s.outils = { hache: true, pioche: true, faux: true, canne: true, choisi: 'hache' };
   for (const v of [a, b]) { v.outil = 'faux'; assert(attribuer(s, v.id, 'fauchage').ok, 'la tâche'); }
-  const A = DATA.TACHES.LISTE.fauchage.ACTIONS;
+  const A = DATA.TACHES.ACTIONS; // (F20 : le matin, avant le repas de midi)
   poserAffinite(s, a.id, b.id, P.camarade);
   assertEqual([actionsDuJour(s, a), actionsDuJour(s, b)], [A, A], 'des camarades : rien de plus');
   poserAffinite(s, a.id, b.id, P.ami);

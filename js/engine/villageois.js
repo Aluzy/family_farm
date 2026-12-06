@@ -9,7 +9,7 @@ import { prenomsDuJeu } from './village.js';
 import { hourOfDay, nightActive } from './clock.js';
 import { penalite } from './inventory.js';
 import { maisonsMarquees, litsDeLaFamille, piecesCloses } from './blocs.js';
-import { mangerAuRangement, reserveRangement } from './repas.js';
+import { mangerAuRangement } from './repas.js';
 import { platsBonheur, varieteBonheur, versCible } from './bonheur.js';
 import { cleDiversite, tirerApparence } from './apparence.js';
 import { ajouterAmitie, amitieDe, goutsTires } from './amitie.js';
@@ -20,7 +20,9 @@ import { bonheurDesTraits, traitsTires } from './traits.js';
 import { chroniqueArrivee } from './chronique.js';
 import { bonheurDeLaFete } from './fetes-village.js';
 import { lienArrivee } from './vocation-village.js';
-import { cuisineDuVillage, desservirLaTable, gardeMangerCommun, noterMange, servirLaTable } from './garde-manger.js';import { estPartieIle } from './ile/jeu.js';
+import { cuisineDuVillage, desservirLaTable, gardeMangerCommun, noterMange, servirLaTable } from './garde-manger.js';
+import { estTacheCommerce } from './artisans.js';
+import { estPartieIle } from './ile/jeu.js';
 import { capacitePlace, casePlace, heuresArrivee, refusArriveeIle } from './ile/village.js';
 import { payerLesSalaires, projetBati, salaireDe } from './ile/economie.js';
 
@@ -185,11 +187,6 @@ export function plafondVillageois(state) {
 // le seul bac du jeu : c'est lui qui amène les villageois.
 export { jourDeBac, prochainBac };
 
-// Le rangement des repas (frigo ou boîte) couvre-t-il RESERVE_JOURS jours du besoin de `bouches` villageois ?
-export function reserveSuffit(state, bouches) {
-  return reserveRangement(state) >= (Number(ARRIVEE.RESERVE_JOURS) || 0) * besoinAdulte() * bouches;
-}
-
 // Un nouveau venu peut-il débarquer ? null, ou la raison (un texte pour le joueur). `o.jour` : false pour ne
 // pas regarder le jour (ce qu'il manque, hors du bac : la fiche de la maison).
 export function arriveeRefus(state, o = {}) {
@@ -199,7 +196,6 @@ export function arriveeRefus(state, o = {}) {
     const r = refusArriveeIle(state, jour, o.jour !== false);
     if (r) return r;
     if (!maisonsLibres(state).length) return 'Il faut une maison libre : une pièce close avec un lit libre et une boîte aux lettres contre sa porte.';
-    if (n >= 1 && !reserveSuffit(state, n + 1)) return `Il faut de quoi nourrir une bouche de plus : la boîte à nourriture doit couvrir ${ARRIVEE.RESERVE_JOURS} jours de repas des villageois.`;
     return null;
   }
   if (o.jour !== false) {
@@ -207,9 +203,9 @@ export function arriveeRefus(state, o = {}) {
     if (V.some((v) => v.arrive === jour)) return 'Un seul nouveau venu par passage du bac.';
   }
   if (!maisonsLibres(state).length) return 'Il faut une maison libre : une pièce close avec un lit libre et une boîte aux lettres contre sa porte.';
-  // (le premier vient dès la première maison libre ; les suivants veulent de quoi manger et un port assez grand)
+  // (le premier vient dès la première maison libre ; les suivants veulent de la place au village ; F20 : plus de réserve
+  // de nourriture)
   if (n >= 1) {
-    if (!reserveSuffit(state, n + 1)) return `Il faut de quoi nourrir une bouche de plus : la boîte à nourriture doit couvrir ${ARRIVEE.RESERVE_JOURS} jours de repas des villageois.`;
     // (fiche I6b : les enfants ne comptent pas)
     if (V.filter((v) => !v.enfant).length >= plafondVillageois(state)) return `La place du village n'accueille que ${plafondVillageois(state)} villageois à son niveau.`;
   }
@@ -358,17 +354,24 @@ export function meublesMaison(state, v) {
 export function cadenceDuRepas(state, faim, mange) {
   const C = DATA.VILLAGE.CADENCE || {};
   if (faim > 0) return Number(C.FAIM) || 0;
-  const plat = Object.entries(mange || {}).some(([o, n]) => n > 0 && DATA.OBJETS[o] && (DATA.OBJETS[o].plat || DATA.OBJETS[o].effet));
-  if (!plat) return 0;
+  return avecUnPlat(mange) ? bonusDuPlat(state) : 0;
+}
+
+// F19, F20 : ce qu'un plat donne de plus : PLAT, et RESTAURANT le restaurant bâti.
+export function bonusDuPlat(state) {
+  const C = DATA.VILLAGE.CADENCE || {};
   return (Number(C.PLAT) || 0) + (projetBati(state, 'restaurant') ? Number(C.RESTAURANT) || 0 : 0);
 }
 
-function nuitDe(state, v, jour, table = null) {
+// Un plat dans le repas `mange` ({ objet: n }) : un plat, ou un objet à effet (F14).
+const avecUnPlat = (mange) => Object.entries(mange || {}).some(([o, n]) => n > 0 && DATA.OBJETS[o] && (DATA.OBJETS[o].plat || DATA.OBJETS[o].effet));
+
+// Ce qu'il mange (ses provisions, puis `commun`, puis son panier) jusqu'au besoin d'un repas : { siens: { mange,
+// energie }, r0: { mange, energie, source }, besoin } (fiche I4, bourse.js : d'abord ce qu'il s'est acheté).
+function mangerUnRepas(state, v, commun, table = null) {
   const besoin = v.enfant ? DATA.FAMILLE.AJ.enfant : besoinAdulte();
-  // (fiche I4, bourse.js : il mange d'abord ce qu'il s'est acheté, puis à la boîte commune pour le reste)
-  // (fiche I3e : la tablée — ses provisions mangées avant, villageoisNuit lui a servi sa part de la table commune)
   const siens = table ? table.siens : mangerSesProvisions(v, besoin);
-  const r0 = table ? { mange: table.mange, energie: table.energie, source: 'table' } : mangerAuRangement(state, Math.max(0, besoin - siens.energie));
+  const r0 = table ? { mange: table.mange, energie: table.energie, source: 'table' } : commun(Math.max(0, besoin - siens.energie));
   if (!table && gardeMangerCommun(state)) noterMange(state, r0.mange);
   // (encore faim : sa part qui attend le bac est à lui, il en mange)
   const reste = besoin - siens.energie - r0.energie;
@@ -377,6 +380,34 @@ function nuitDe(state, v, jour, table = null) {
     for (const [o, n] of Object.entries(p.mange)) siens.mange[o] = (siens.mange[o] || 0) + n;
     siens.energie += p.energie;
   }
+  return { siens, r0, besoin };
+}
+
+// F20 (docs/jeu.md § 16 ; taches.js servicesDuJour) : le repas de midi d'un villageois au travail, la moitié de ses
+// heures passée. Il mange au garde-manger commun (les plats d'abord : servirLaTable), sinon au réfrigérateur ou à la
+// boîte du village (un plat d'abord). → { jour, mange, siens, energie, besoin, faim, plat, source } (v.travail.repas) :
+// sa nuit ne le fait pas remanger.
+export function repasDuMidi(state, v) {
+  const commun = (besoin) => {
+    if (!gardeMangerCommun(state)) return mangerAuRangement(state, besoin, true);
+    const servi = servirLaTable(state, besoin), mange = {};
+    let energie = 0;
+    for (const u of servi.unites) { mange[u.objet] = (mange[u.objet] || 0) + 1; energie += u.energie; }
+    return { mange, energie, source: 'garde-manger' };
+  };
+  const { siens, r0, besoin } = mangerUnRepas(state, v, commun);
+  const energie = siens.energie + r0.energie;
+  const tout = { ...r0.mange };
+  for (const [o, n] of Object.entries(siens.mange)) tout[o] = (tout[o] || 0) + n;
+  return { jour: jourDe(state), mange: r0.mange, siens: siens.mange, energieCommun: r0.energie, energie, besoin, faim: Math.max(0, besoin - energie), plat: avecUnPlat(tout), source: r0.source };
+}
+
+function nuitDe(state, v, jour, table = null) {
+  // (F20 : au travail, il a mangé à midi, taches.js : sa nuit ne le fait pas remanger)
+  const T0 = v.travail, midi = T0 && T0.jour === jour && objet(T0.repas) ? T0.repas : null;
+  const { siens, r0, besoin } = midi
+    ? { siens: { mange: { ...(midi.siens || {}) }, energie: Math.max(0, midi.energie - midi.energieCommun) }, r0: { mange: { ...(midi.mange || {}) }, energie: midi.energieCommun, source: midi.source }, besoin: midi.besoin }
+    : mangerUnRepas(state, v, (b) => mangerAuRangement(state, b), table);
   const r = { ...r0, energie: r0.energie + siens.energie };
   const tout = { ...r0.mange };
   for (const [o, n] of Object.entries(siens.mange)) tout[o] = (tout[o] || 0) + n;
@@ -396,11 +427,13 @@ function nuitDe(state, v, jour, table = null) {
   v.bonheur = Math.max(0, Math.min(DATA.BONHEUR.MAX, Math.round(apres)));
   v.faim = faim;
   const reposDuJour = !!v.repos;   // (I3d : il s'est reposé aujourd'hui, la nuit d'avant l'avait dit)
-  // (F19 : ce qu'il a mangé règle ses actions de demain, VILLAGE.CADENCE : la faim une de moins, un plat une de plus, au
-  // restaurant une encore ; il ne se repose plus que sans lit)
-  v.cadence = cadenceDuRepas(state, faim, tout);
+  // (F19 : un artisan, ce qu'il a mangé règle ses lots de demain, VILLAGE.CADENCE : la faim un de moins, un plat un de
+  // plus, au restaurant un encore ; F20 : les autres, la faim une action de moins à chaque service, le plat a déjà joué
+  // à midi ; il ne se repose plus que sans lit)
+  v.cadence = estTacheCommerce(v.tache) ? cadenceDuRepas(state, faim, tout) : faim > 0 ? Number((DATA.VILLAGE.CADENCE || {}).FAIM) || 0 : 0;
   v.repos = sansLit;
   const J = { jour, mange: r.mange, energie: r.energie, besoin, lit: v.lit ?? null, bonheur: v.bonheur - Math.round(avant) };
+  if (midi) J.midi = true;   // (F20 : il a mangé à midi)
   // (I4 : ce qu'il a mangé de ses provisions, payé de sa bourse : pas un coût pour la ferme)
   if (Object.keys(siens.mange).length) J.siens = siens.mange;
   if (reposDuJour) J.repos = true;
@@ -480,7 +513,9 @@ export function villageoisNuit(state) {
   const sansLit = [];
   for (const v of V) if (v.accueil === 'en_route') accueillirVillageois(state, v.id);
   // (fiche I3e : la cuisine du village tourne, le village mange ensemble : tablee)
-  const tables = cuisineDuVillage(state) ? tablee(state, V) : null;
+  // (F20 : qui a mangé à midi ne revient pas à table)
+  const aMidi = (v) => objet(v.travail) && v.travail.jour === jour && objet(v.travail.repas);
+  const tables = cuisineDuVillage(state) ? tablee(state, V.filter((v) => !aMidi(v))) : null;
   for (const v of V) {
     const J = nuitDe(state, v, jour, tables ? tables.get(v.id) : null);
     if (J.energie >= J.besoin) repas++;
@@ -536,10 +571,19 @@ export function humeurVillageois(v) {
 
 const HUMEURS = { heureux: ['heureuse', 'heureux'], content: ['contente', 'content'], triste: ['un peu triste', 'un peu triste'], faim: ['a eu faim', 'a eu faim'] };
 
+// F20 : son repas de midi d'aujourd'hui, pour sa fiche : { plat, faim, bonus } (bonus : les actions de plus de son
+// après-midi), ou null (pas encore mangé, ou il ne travaille pas).
+function repasDeMidi(state, v) {
+  const T = v.travail, r = T && T.jour === jourDe(state) && T.repas && typeof T.repas === 'object' ? T.repas : null;
+  if (!r) return null;
+  const faim = r.faim > 0;
+  return { plat: !!r.plat, faim, bonus: !faim && r.plat ? bonusDuPlat(state) : 0 };
+}
+
 // La fiche du villageois `id` (un appui sur lui, ou la liste des villageois) : { id, prenom, genre, perso,
 // apparence, maison (un texte : « sa maison », « à l'abri, il attend une maison »), chezLui (bool), humeur (la
 // clé), humeurTexte, bonheur, depuis (le jour de son arrivée), jours (depuis combien de jours il est là), repos, cadence (F19),
-// bourse, accueil }, ou null.
+// midi (F20 : repasDeMidi), bourse, accueil }, ou null.
 export function ficheVillageois(state, id) {
   const v = trouverVillageois(state, id);
   if (!v) return null;
@@ -551,7 +595,7 @@ export function ficheVillageois(state, id) {
   return {
     id: v.id, prenom: v.prenom, genre: v.genre, perso: v.perso, apparence: validApparence(v.apparence, !!v.enfant),
     maison: ou, chezLui, humeur, humeurTexte: HUMEURS[humeur][v.genre === 'm' ? 1 : 0], bonheur: v.bonheur, depuis: v.arrive,
-    jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, cadence: v.repos ? 0 : Number(v.cadence) || 0, bourse: v.bourse, accueil: v.accueil || null,
+    jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, cadence: v.repos ? 0 : Number(v.cadence) || 0, midi: repasDeMidi(state, v), bourse: v.bourse, accueil: v.accueil || null,
     enfant: !!v.enfant, foyer: (foyerDe(state, v.id) || {}).id || null,
   };
 }

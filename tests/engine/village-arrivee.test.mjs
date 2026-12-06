@@ -2,7 +2,7 @@
    Tests du chantier « l'île à bâtir » : l'arrivée d'un villageois (docs/jeu.md ; js/engine/villageois.js).
    - la maison libre : une pièce close avec un lit que la famille ne prend pas, marquée d'une boîte aux lettres
      contre sa porte ; la famille dort d'abord ailleurs ;
-   - l'arrivée : un jour de bac, une maison libre ; à partir du deuxième, de quoi manger et un port assez grand ;
+   - l'arrivée : un jour de bac, une maison libre ; à partir du deuxième, de la place au village (F20 : sans réserve) ;
      un seul par passage ; la nuit installe celui qui n'est pas venu ;
    - le tirage à graine : la même partie rejoue le même villageois, deux villageois ne sont jamais identiques ;
    - la nuit : il mange à la boîte commune (une part de plus), dort dans son lit ; mal nourri, une action de moins le
@@ -133,7 +133,8 @@ test('mal nourri : une action de moins ; sans lit : il se repose ; il ne part pa
     assertEqual([v.repos, v.faim, v.cadence], [false, 0, 0], 'nourri de patates : la cadence de sa tâche');
     boite(s, { pain: 10 });
     runNight(s);
-    assertEqual([v.repos, v.faim, v.cadence], [false, 0, DATA.VILLAGE.CADENCE.PLAT], 'nourri de pain (un plat) : une action de plus');
+    // (F20 : le plat donne son action de plus le jour même, à midi, au second service : taches.js servicesDuJour)
+    assertEqual([v.repos, v.faim, v.cadence], [false, 0, 0], 'nourri de pain (un plat) : rien de plus le lendemain');
     // (son lit repris : il dort à l'abri, se repose, ne part pas)
     assert(reprendreBloc(s, m.lits[0]).ok, 'le lit repris');
     runNight(s);

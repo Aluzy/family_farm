@@ -132,7 +132,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "maison_libre",
      "terme": "La maison d'un villageois",
-     "description": "Un villageois s'installe dans une maison libre : une pièce close du genre maison, avec un lit que la famille ne prend pas, et une boîte aux lettres (Atelier) posée dehors contre sa porte. Un villageois par maison. Le premier vient dès la première maison libre ; les suivants s'il y a de quoi manger pour tous (la boîte à nourriture, le réfrigérateur) et si le port est assez grand. Sur sa fiche, ✏️ donne un nom à sa maison.",
+     "description": "Un villageois s'installe dans une maison libre : une pièce close du genre maison, avec un lit que la famille ne prend pas, et une boîte aux lettres (Atelier) posée dehors contre sa porte. Un villageois par maison. Le premier vient dès la première maison libre ; les suivants s'il reste de la place au village. Sur sa fiche, ✏️ donne un nom à sa maison.",
      "liens": [
       "villageois",
       "piece_close",
@@ -163,7 +163,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "taches",
      "terme": "Les tâches",
-     "description": "C'est toi qui donnes une tâche à chaque villageois, sur sa fiche : les champs (récolter, arroser, ressemer), les bêtes, le verger et les ruches, le bois (une hache), la pierre et le minerai (une pioche), la pêche (une canne), la cueillette, le fauchage et la paille (une faux), la cuisine (celle du village, s'il y en a une), les machines, la tournée du port (il y vend ce que tu marques « à vendre »). Il la fait chaque jour à son poste, à ses heures de travail ; ce qu'il produit va au coffre de la ferme. L'outil de sa tâche, tu le fabriques et tu le lui donnes : sans lui, ou sans rien à faire, la tâche attend et il le dit.",
+     "description": "C'est toi qui donnes une tâche à chaque villageois, sur sa fiche : les champs (récolter, arroser, ressemer), les bêtes, le verger et les ruches, le bois (une hache), la pierre et le minerai (une pioche), la pêche (une canne), la cueillette, le fauchage et la paille (une faux), la cuisine (celle du village, s'il y en a une), les machines, la tournée du port (il y vend ce que tu marques « à vendre »). Il la fait chaque jour à son poste, à ses heures de travail : 8 actions le matin (une de plus par palier de son outil au-dessus de la pierre), puis il mange (au restaurant, au réfrigérateur ou à la boîte, un plat d'abord) et en refait autant l'après-midi, une de plus après un plat (deux au restaurant) ; sans rien à manger, il se repose l'après-midi et fait une action de moins le lendemain. Aux champs, seuls labourer et arroser comptent. Ce qu'il produit va au coffre de la ferme. L'outil de sa tâche, tu le fabriques et tu le lui donnes : sans lui, ou sans rien à faire, la tâche attend et il le dit.",
      "liens": [
       "villageois",
       "tableau_villageois",
@@ -191,7 +191,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "garde_manger",
      "terme": "Le garde-manger commun et la cuisine du village",
-     "description": "La boîte à nourriture ou le réfrigérateur, rendus communs au village d'un appui (« Le rendre commun ») : les villageois y mangent, et ce que leur travail produit qui se mange y va de lui-même, jusqu'à 3 jours de repas du village (un réglage de sa fenêtre) ; le reste va au coffre. Tu y déposes ce que tu veux. Au réfrigérateur, ce qui périt garde sa fraîcheur ; dans la boîte, il vieillit. Une cuisinière ou un four posés dans une maison deviennent la cuisine du village (« Cuisine du village ») : les villageois à qui tu confies la cuisine y font chacun 4 plats par jour avec le garde-manger (la farine et l'huile au coffre), et les y rangent ; un plat nourrit mieux que ses légumes. Le soir, on mange ensemble à la table commune : les plats se partagent, chacun goûte à tous. Le tableau des villageois a sa ligne.",
+     "description": "La boîte à nourriture ou le réfrigérateur, rendus communs au village d'un appui (« Le rendre commun ») : les villageois y mangent, et ce que leur travail produit qui se mange y va de lui-même, jusqu'à 3 jours de repas du village (un réglage de sa fenêtre) ; le reste va au coffre. Tu y déposes ce que tu veux. Au réfrigérateur, ce qui périt garde sa fraîcheur ; dans la boîte, il vieillit. Une cuisinière ou un four posés dans une maison deviennent la cuisine du village (« Cuisine du village ») : les villageois à qui tu confies la cuisine y font chacun 8 plats le matin et autant l'après-midi après leur repas, avec le garde-manger (la farine et l'huile au coffre), et les y rangent ; un plat nourrit mieux que ses légumes. Le soir, on mange ensemble à la table commune : les plats se partagent, chacun goûte à tous. Le tableau des villageois a sa ligne.",
      "liens": [
       "villageois",
       "taches",

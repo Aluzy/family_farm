@@ -461,12 +461,12 @@ function botGardeManger(state, V) {
   if (v && !tacheManque(state, v, 'cuisine')) attribuer(state, v.id, 'cuisine');
 }
 
-// I3e : la farine que la cuisine du village prend au coffre chaque jour (deux par plat qui en demande, ACTIONS plats par
-// cuisinier) ; 0 sans elle.
+// I3e : la farine que la cuisine du village prend au coffre chaque jour (deux par plat qui en demande, deux services de
+// TACHES.ACTIONS plats par cuisinier, F20) ; 0 sans elle.
 function farineDuVillage(state) {
   if (!cuisineDuVillage(state)) return 0;
   const cuisiniers = villageoisDe(state).filter((v) => v.tache === 'cuisine').length;
-  const A = Number(((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {}).ACTIONS) || 0;
+  const A = 2 * (Number((DATA.TACHES || {}).ACTIONS) || 0);
   return menuDuVillage(state).some((r) => DATA.RECETTES[r].ingredients.some((i) => ingredientOptions(i).includes('farine'))) ? 2 * A * cuisiniers : 0;
 }
 

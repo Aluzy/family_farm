@@ -7,6 +7,7 @@
 
 import { addItem, arriverVillageois, attribuer, blocsPoses, DATA, donnerOutil, empreintePartie, escaliers, etageBlocs, horlogeDe, migrate, nightActive, pasDuMonde, piecesCloses, poseStatus, testFarmMap, testFermeConstruite, testMaisonVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, garden, partie, test, poserPortEssai } from './aide.mjs';
+import { garderIle } from '../../js/engine/ile/jeu.js';
 
 test('la ferme d\'essai : bâtiments, maisons meublées avec un étage, jardin ; sauvegardée et relue telle quelle', () => {
   const s = garden();
@@ -22,7 +23,8 @@ test('la ferme d\'essai : bâtiments, maisons meublées avec un étage, jardin ;
   assertEqual(escaliers(s).length, 2, 'deux maisons à étage');
   assert(Object.keys(etageBlocs(s)).length >= 8, 'des paillasses à l\'étage');
   assert(piecesCloses(s).length >= 6, 'des pièces closes');
-  // sauvegardée (JSON) et relue : la même partie
+  // sauvegardée (JSON, l'île vivante écrite d'abord, comme js/ui/storage.js) et relue : la même partie
+  garderIle(s);
   const lue = migrate(JSON.parse(JSON.stringify({ v: s.version, t: 0, s })));
   assertEqual(empreintePartie(lue), empreintePartie(s));
 });

@@ -212,12 +212,13 @@ export function rangementDe(state, source) {
 
 // Le prochain aliment d'un rangement : ce qui périme le plus tôt, puis le plat qui rend le
 // plus de bonheur, puis ce qui rend le plus.
-function prochainAliment(store) {
+function prochainAliment(store, platsSeuls = false) {
   let best = null;
   for (const item of Object.keys(store)) {
     const def = DATA.OBJETS[item];
     const lots = lotList(store, item);
     if (!def || !def.mangeable || lots.reduce((t, l) => t + l.qty, 0) <= 0) continue;
+    if (platsSeuls && !(def.plat && def.energie > 0)) continue;
     const cle = [lotRank(lots[0]), -dishHappiness(item), -valeurAliment(item)];
     if (!best || cle[0] < best.cle[0] || (cle[0] === best.cle[0] && (cle[1] < best.cle[1] || (cle[1] === best.cle[1] && cle[2] < best.cle[2])))) best = { item, cle };
   }
@@ -227,7 +228,8 @@ function prochainAliment(store) {
 // Le chantier « l'île à bâtir » (fiche I3a, js/engine/villageois.js) : les villageois mangent au même rangement
 // que la famille (le réfrigérateur, sinon la boîte), dans le même ordre (prochainAliment), en énergie des objets
 // (DATA.OBJETS[].energie, comme le besoin FAMILLE.AJ). reserveRangement : l'énergie de tout ce qu'il contient ;
-// mangerAuRangement : des aliments jusqu'à `besoin`, tant qu'il y en a. → { mange: { objet: n }, energie, source }.
+// mangerAuRangement : des aliments jusqu'à `besoin`, tant qu'il y en a (`platDabord` : un plat d'abord, s'il y en a un :
+// F20, le repas de midi d'un villageois). → { mange: { objet: n }, energie, source }.
 // (Fiche I3e : au garde-manger commun s'il y en a un, sourceVillage.)
 export function reserveRangement(state) {
   const store = rangement(state, sourceVillage(state));
@@ -238,11 +240,11 @@ export function reserveRangement(state) {
   }
   return e;
 }
-export function mangerAuRangement(state, besoin) {
+export function mangerAuRangement(state, besoin, platDabord = false) {
   const source = sourceVillage(state), store = rangement(state, source), mange = {};
   let energie = 0;
   while (store && energie < besoin) {
-    const item = prochainAliment(store);
+    const item = (platDabord && !energie && prochainAliment(store, true)) || prochainAliment(store);
     if (!item || !(DATA.OBJETS[item].energie > 0)) break;
     const lots = lotList(store, item);
     pullLots(lots, 1);

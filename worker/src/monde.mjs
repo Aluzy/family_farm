@@ -67,6 +67,7 @@ import {
   chargeVide, COMMANDES_DU_PORT, poserLieuDuPort, reglagesMonde,
   assurerTroncon, cadeauDuMonde, etatTroncon, migrerVersLIle, partieDAvant, poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
 } from '../../js/engine/index.js';
+import { garderIle } from '../../js/engine/ile/jeu.js';
 
 export const MONDE = {
   JOURNAL_GARDE: 500,       // révisions gardées dans le journal avant le dernier instantané (le rattrapage)
@@ -491,6 +492,7 @@ export class MondeRegistre {
     const proprietaire = this.meta('proprietaire');
     const ile = this.ileDue(s);
     // (la partie d'avant, gardée : ici, et dans les sauvegardes du monde)
+    garderIle(s); // (l'île vivante écrite dans la partie)
     const avant = JSON.stringify(s), raison = ile ? 'avant-ile' : 'avant-mise-a-jour';
     this.faire('DELETE FROM avant_migration');
     this.faire('INSERT INTO avant_migration (t, de, rev, json) VALUES (?, ?, ?, ?)', t, `${de.version}/${de.format}`, rev, avant);
@@ -686,6 +688,7 @@ export class MondeRegistre {
         return { ...base, evts };
       }
     }
+    garderIle(s); // (l'île vivante écrite dans la partie : ce qui y a changé depuis le dernier instantané)
     return { ...base, partie: JSON.parse(JSON.stringify(s)) };
   }
 
@@ -754,6 +757,8 @@ export class MondeRegistre {
   // révisions avant lui, et les instantanés d'avant, retirés. I9a2 : avec son pas et son heure (l'ancre).
   instantane() {
     const s = this.charger();
+    // (l'île vivante écrite dans la partie d'abord : ce qui y a changé depuis, un arbre coupé, est dans l'instantané)
+    garderIle(s);
     this.faire('INSERT OR REPLACE INTO instantane (rev, json) VALUES (?, ?)', this.rev, JSON.stringify(s));
     this.faire('DELETE FROM instantane WHERE rev < ?', this.rev);
     this.faire('DELETE FROM journal WHERE rev <= ?', this.rev - MONDE.JOURNAL_GARDE);
@@ -969,6 +974,7 @@ export class Monde {
     const S = this.sauvegardes();
     if (!S || !this.registre.existe()) return null;
     const s = this.registre.charger();
+    garderIle(s); // (l'île vivante écrite dans la partie)
     return S.sauver(s, { rev: this.registre.rev, jour: s.day, raison, t: this.registre.maintenant() });
   }
 

@@ -26,6 +26,8 @@ function monde() {
   for (let t = 0; t < 644 * 400 && cases.length < 12; t += 7) if (poseStatus(s, 'mur_pierre', t).ok) cases.push(t);
   return { r, cases };
 }
+// La partie entière que le monde envoie (son accueil, sans révision : l'île vivante écrite dedans).
+const partieDuMonde = (r) => r.accueil('A', { version: GAME_VERSION, format: STATE_VERSION }).partie;
 // Un joueur : sa synchro, depuis l'accueil du monde.
 function joueur(r, compte) {
   const a = r.accueil(compte, { version: GAME_VERSION, format: STATE_VERSION });
@@ -84,7 +86,7 @@ test('synchro : un geste refusé par le monde est retiré de la partie locale ; 
   // un événement qui saute une révision : la synchro le dit (en-ligne.js redemande tout)
   const r2 = r.commande('A', mur(cases[4])), r3 = r.commande('A', mur(cases[5]));
   eq([a.s.evenement(ra.evt), a.s.evenement(r3.evt)], [true, false], 'la révision 3 sans la 2');
-  a.s.instantane({ rev: r.rev, partie: JSON.parse(JSON.stringify(r.charger())) });
+  a.s.instantane({ rev: r.rev, partie: partieDuMonde(r) });
   eq(empreintePartie(a.s.locale), empreintePartie(r.charger()), 'l\'instantané : de nouveau à jour');
   void r2;
 });

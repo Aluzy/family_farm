@@ -26,11 +26,15 @@
 
 import { amitieDuJoueur, avancerJusqua, chargeDuCompte, dureeDuPas, gestesDuCompte, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
 import { chargesDe } from '../engine/portage.js';
+import { garderIle } from '../engine/ile/jeu.js';
 
-// La copie d'une partie (JSON). Le mode test (📏 Mesures : js/ui/mesures.js) compte les copies et leur temps.
+// La copie d'une partie (JSON), son île vivante écrite d'abord (garderIle : rien à refaire si elle n'a pas changé ;
+// sans elle, la copie perdrait ce qui a changé sur l'île, un arbre coupé). Le mode test (📏 Mesures :
+// js/ui/mesures.js) compte les copies et leur temps.
 export const CLONES = { n: 0, ms: 0 };
 const cloner = (v) => {
   const t = performance.now();
+  garderIle(v);
   const c = JSON.parse(JSON.stringify(v));
   CLONES.n++; CLONES.ms += performance.now() - t;
   return c;

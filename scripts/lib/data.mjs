@@ -429,12 +429,13 @@ export function validateData(data) {
       && (e.amitie === undefined || (isInt(e.amitie) && e.amitie >= 1));
     if (!ok) err(`${id}.effet`, 'heures (un entier > 0) ou jusqua (une heure du jour), et vitesse (en %, 50 à 200), recolte ({ objet: n }), graines, actions (des gestes par outil) ou amitie (des entiers ≥ 1)');
   }
-  // (les actions d'un villageois à chaque palier de son outil, TACHES.LISTE PALIERS)
+  // (F20 : les actions d'un service, pour toutes les tâches ; PALIERS : l'outil dont chaque palier en ajoute une)
+  if (data.TACHES && !(isInt(data.TACHES.ACTIONS) && data.TACHES.ACTIONS >= 1)) err('TACHES.ACTIONS', 'un entier positif');
   for (const [id, t] of Object.entries((data.TACHES && data.TACHES.LISTE) || {})) {
+    if (t.ACTIONS !== undefined) err(`TACHES.LISTE.${id}.ACTIONS`, 'plus de nombre d\'actions par tâche (F20) : TACHES.ACTIONS');
     if (!t.PALIERS) continue;
-    const cle = { hache: 'HACHE', pioche: 'PIOCHE', houe: 'HOUE', faux: 'FAUX' }[t.PALIERS.outil], N = cle && data[cle] && data[cle].NIVEAUX;
-    const A = t.PALIERS.ACTIONS;
-    if (!(Array.isArray(N) && Array.isArray(A) && A.length === N.length && A.every((x) => isInt(x) && x >= 1))) err(`TACHES.LISTE.${id}.PALIERS`, 'outil (hache, pioche, houe, faux) et ACTIONS : un entier par palier');
+    const cle = { hache: 'HACHE', pioche: 'PIOCHE', houe: 'HOUE', faux: 'FAUX' }[t.PALIERS.outil];
+    if (!(cle && data[cle] && Array.isArray(data[cle].NIVEAUX))) err(`TACHES.LISTE.${id}.PALIERS`, 'outil : hache, pioche, houe ou faux');
   }
   for (const [id, r] of Object.entries((data.ATELIER && data.ATELIER.RECETTES) || {})) {
     if (!r.niveau) continue;

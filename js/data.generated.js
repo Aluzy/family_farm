@@ -7061,7 +7061,6 @@ export const RAW_DATA = {
   "VILLAGE": {
     "CADENCE": { "FAIM": -1, "PLAT": 1, "RESTAURANT": 1 },
     "ARRIVEE": {
-      "RESERVE_JOURS": 2,
       "BOURSE": 20,
       "JOURNAL": 7,
       "TOC": "Toc, toc !",
@@ -8371,7 +8370,6 @@ export const RAW_DATA = {
       "JOURNAL": 7,
       "CUISINE": {
         "MAX": 2,
-        "ACTIONS": 4,
         "RECETTES": [
           "soupe_legumes",
           "ratatouille",
@@ -8505,6 +8503,7 @@ export const RAW_DATA = {
   },
   "TACHES": {
     "TRAVAIL": [[8, 11.5], [13.5, 16.5]],
+    "ACTIONS": 8,
     "PAUSE": 1,
     "POSTE": 2,
     "CAUSE": 26,
@@ -8514,9 +8513,8 @@ export const RAW_DATA = {
       "champs": {
         "nom": "Les champs",
         "icone": "🌱",
-        "ACTIONS": 12,
         "outil": null,
-        "PALIERS": { "outil": "houe", "ACTIONS": [12, 14, 16, 19, 22] },
+        "PALIERS": { "outil": "houe" },
         "lieu": "champs",
         "geste": "arrose",
         "emoji": "🌱",
@@ -8527,7 +8525,6 @@ export const RAW_DATA = {
       "betes": {
         "nom": "Les bêtes",
         "icone": "🐔",
-        "ACTIONS": 4,
         "outil": null,
         "lieu": "betes",
         "geste": "ramasse",
@@ -8539,7 +8536,6 @@ export const RAW_DATA = {
       "verger": {
         "nom": "Le verger et les ruches",
         "icone": "🍎",
-        "ACTIONS": 4,
         "outil": null,
         "lieu": "verger",
         "geste": "ramasse",
@@ -8551,9 +8547,8 @@ export const RAW_DATA = {
       "bois": {
         "nom": "Le bois",
         "icone": "🪵",
-        "ACTIONS": 6,
         "outil": "hache",
-        "PALIERS": { "outil": "hache", "ACTIONS": [6, 8, 10, 12, 15] },
+        "PALIERS": { "outil": "hache" },
         "lieu": "arbre",
         "geste": "hache",
         "emoji": "🪵",
@@ -8564,9 +8559,8 @@ export const RAW_DATA = {
       "pierre": {
         "nom": "La pierre et le minerai",
         "icone": "🪨",
-        "ACTIONS": 6,
         "outil": "pioche",
-        "PALIERS": { "outil": "pioche", "ACTIONS": [6, 8, 10, 12, 15] },
+        "PALIERS": { "outil": "pioche" },
         "lieu": "rocher",
         "geste": "pioche",
         "emoji": "🪨",
@@ -8577,7 +8571,6 @@ export const RAW_DATA = {
       "peche": {
         "nom": "La pêche",
         "icone": "🎣",
-        "ACTIONS": 6,
         "outil": "canne",
         "lieu": "rive",
         "geste": "peche",
@@ -8589,7 +8582,6 @@ export const RAW_DATA = {
       "cueillette": {
         "nom": "La cueillette",
         "icone": "🫐",
-        "ACTIONS": 4,
         "outil": null,
         "lieu": "cueillette",
         "geste": "ramasse",
@@ -8601,9 +8593,8 @@ export const RAW_DATA = {
       "fauchage": {
         "nom": "Le fauchage et la paille",
         "icone": "🌾",
-        "ACTIONS": 8,
         "outil": "faux",
-        "PALIERS": { "outil": "faux", "ACTIONS": [8, 10, 12, 15, 18] },
+        "PALIERS": { "outil": "faux" },
         "lieu": "herbe",
         "geste": "faux",
         "emoji": "🌾",
@@ -8614,7 +8605,6 @@ export const RAW_DATA = {
       "cuisine": {
         "nom": "La cuisine",
         "icone": "🍲",
-        "ACTIONS": 2,
         "outil": null,
         "lieu": "cuisine",
         "geste": "cuisine",
@@ -8627,7 +8617,6 @@ export const RAW_DATA = {
       "chaine": {
         "nom": "Conduire les machines",
         "icone": "🏭",
-        "ACTIONS": 16,
         "outil": null,
         "lieu": "machine",
         "geste": "ramasse",
@@ -8642,7 +8631,6 @@ export const RAW_DATA = {
       "navette": {
         "nom": "La tournée du port",
         "icone": "⚓",
-        "ACTIONS": 2,
         "outil": null,
         "lieu": "port",
         "geste": "ramasse",

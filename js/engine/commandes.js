@@ -228,6 +228,8 @@ import { acheterPalier } from './charrette.js';
 import { accueillirEnfant, formerFoyer } from './liens.js';
 import { accueillirAuVillage, offrirVillageois, parlerAuVillageois } from './villageois-amitie.js';
 import { designerCuisine, designerGardeManger, reglerReserve } from './garde-manger.js';
+import { ileDeLaPartie } from './ile/jeu.js';
+import { ileEnDonnees } from './ile/sauvegarde.js';
 import { monterPlace } from './ile/village.js';
 import { donnerAuVillage, reglerTaux } from './ile/economie.js';
 import { abandonnerProjet, avancerProjet, choisirProjet } from './ile/projets.js';
@@ -885,7 +887,9 @@ export function defaire(state, inverses) {
    comme absent (le moteur crée certains tableaux en passant, `hauteurs: {}`, et lit un tableau
    absent comme vide), et en fait 16 chiffres
    hexadécimaux (deux FNV-1a de 32 bits, de graines différentes). Deux parties égales ont la même
-   empreinte ; deux parties différentes, presque sûrement deux empreintes différentes. */
+   empreinte ; deux parties différentes, presque sûrement deux empreintes différentes. Sur l'île, elle lit l'île
+   vivante (ileEnDonnees), pas sa dernière écriture dans la partie (state.ile, que garderIle refait au coucher, à
+   l'instantané du monde) : deux parties qui ont la même île ont la même empreinte, écrite ou non. */
 
 // La valeur `v` (déjà passée par JSON) avec les clés de ses objets triées, à toute profondeur, sans
 // les objets vides.
@@ -904,7 +908,8 @@ function triee(v) {
 }
 
 export function empreintePartie(state) {
-  const texte = JSON.stringify(triee(JSON.parse(JSON.stringify(state))));
+  const ile = ileDeLaPartie(state);
+  const texte = JSON.stringify(triee(JSON.parse(JSON.stringify(ile ? { ...state, ile: ileEnDonnees(ile) } : state))));
   let a = 0x811c9dc5, b = 0x01000193 ^ 0x9e3779b9;
   for (let i = 0; i < texte.length; i++) {
     const c = texte.charCodeAt(i);
