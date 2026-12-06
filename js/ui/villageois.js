@@ -1,4 +1,5 @@
 import { bourseFicheHtml, direAvisEtal } from './etal.js';
+import { competencesHtml } from './competences.js';
 import { DATA } from '../engine/catalog.js';
 import { capaciteCharrette, etatCharrette } from '../engine/charrette.js';
 import { escapeHtml } from '../engine/format.js';
@@ -487,6 +488,7 @@ export function ouvrirFicheVillageois(id) {
       ${f.enfant ? '' : commerceFicheHtml(id)}
       ${f.enfant ? '' : bourseFicheHtml(id)}
     </dl>
+    ${f.enfant ? '' : `<details class="fiche-competences"><summary>🏅 Compétences</summary>${competencesHtml(trouverVillageois(state, id))}</details>`}
     ${repos}${midi}
     <button type="button" class="btn primary" data-action="close-modal" id="villageois-close">Fermer</button>`, { labelledBy: 'villageois-title', className: 'modal bois villageois-modal', focus: '#villageois-close', preventScroll: true });
 }

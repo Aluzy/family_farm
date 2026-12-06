@@ -1,4 +1,5 @@
 import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalog.js';
+import { preparationEnDouble, produitDeCompetence } from './competences.js';
 import { fail } from './devices.js';
 import { puitsPose } from './arrosoir.js';
 import { countItem, freshLot, isFridgeable, keepLots, lotList, lotRank, pullLots, pushLots } from './inventory.js';
@@ -356,13 +357,17 @@ export function prochainPlat(state) {
 
 // Une action du cuisinier de la cuisine du village : un plat (prochainPlat), ses ingrédients pris (au garde-manger, au
 // coffre, l'eau au réservoir), le plat rangé au garde-manger. Il compte pour les paliers comme un plat du joueur (les
-// pains, les plats différents : campaign.js noteRecipeDone). → { ok, recette, produit, utilise } ou un refus.
-export function platDuVillage(state) {
+// pains, les plats différents : campaign.js noteRecipeDone). `v` : le cuisinier (ses compétences). → { ok, recette,
+// produit, utilise } ou un refus.
+export function platDuVillage(state, v = null) {
   if (!cuisineDuVillage(state)) return fail('Pas de cuisine du village.');
   const p = prochainPlat(state);
   if (!p) return fail('Il n\'y a pas de quoi cuisiner au garde-manger.');
   const G = gardeManger(state), R = DATA.RECETTES[p.recette], utilise = {};
-  const sortie = recipeOutput(p.recette), q = recipeOutputQty(p.recette);
+  // (F20 lot c : le cuisinier `v`, un plat de plus par niveau de PRODUIT de sa cuisine ; le maître en fait un sur cinq en
+  // double)
+  const sortie = recipeOutput(p.recette), base = recipeOutputQty(p.recette);
+  const q = base + (v ? produitDeCompetence(v, 'cuisine') + (preparationEnDouble(v, 'cuisine') ? base : 0) : 0);
   for (const x of p.prises) {
     if (x.garde) {
       const lots = lotList(G.store, x.objet);

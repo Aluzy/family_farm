@@ -72,5 +72,29 @@
       "ses chapitres avaient débloqué. Sert aussi au mode test « aller au chapitre »."
     ],
     "CHAPITRE_NIVEAU": [1, 2, 3, 6, 6, 8, 8, 8]
+  },
+  "//COMPETENCES": [
+    "Les compétences (docs/jeu.md § 16, F20 lot c ; js/engine/competences.js) : huit, pour le joueur et chaque",
+    "villageois. SEUILS : les points cumulés de chaque niveau (1 à 10) ; un point par geste de la compétence (gestes :",
+    "les gestes du joueur ; taches : les métiers des villageois, « commerce » pour un artisan). ACTIONS : les niveaux qui",
+    "donnent une action de plus par jour (le joueur : aux outils de la compétence, outils ; un villageois : à son",
+    "matin). PRODUIT : les niveaux qui donnent un de plus par geste qui produit. MAITRE : le bonus du niveau 10 (fin :",
+    "de plus à la récolte, à l'arbre qui tombe, au rocher qui se brise, à la cueillette, au ramassage des bêtes ; l'élevage compte aussi chaque ramassage au Poulailler et à l'Étable, js/engine/ramassage.js ;",
+    "double : une préparation sur tant en double ; touche : une touche à chaque lancer, en `attente` s au plus)."
+  ],
+  "COMPETENCES": {
+    "SEUILS": [0, 60, 160, 320, 560, 900, 1360, 2000, 2900, 4000],
+    "ACTIONS": [3, 7],
+    "PRODUIT": [5, 9],
+    "LISTE": {
+      "agriculture": { "nom": "Agriculture", "icone": "🌾", "gestes": ["labourer", "planter", "arroser", "recolter", "faucher"], "outils": ["houe", "arrosoir", "faux"], "taches": ["champs", "fauchage"], "maitre": "cinq de plus à chaque récolte", "MAITRE": { "fin": 5 } },
+      "cueillette": { "nom": "Cueillette", "icone": "🫐", "gestes": ["cueillir"], "outils": ["cueillette"], "taches": ["verger", "cueillette"], "maitre": "trois de plus à chaque cueillette", "MAITRE": { "fin": 3 } },
+      "minage": { "nom": "Minage", "icone": "⛏️", "gestes": ["piocher"], "outils": ["pioche"], "taches": ["pierre"], "maitre": "cinq minerais de plus à chaque rocher qui se brise", "MAITRE": { "fin": 5 } },
+      "bucheronnage": { "nom": "Bûcheronnage", "icone": "🪓", "gestes": ["couper"], "outils": ["hache"], "taches": ["bois"], "maitre": "cinq bois de plus à chaque arbre qui tombe", "MAITRE": { "fin": 5 } },
+      "peche": { "nom": "Pêche", "icone": "🎣", "gestes": ["pecher"], "outils": ["canne"], "taches": ["peche"], "maitre": "une touche à chaque lancer, en deux secondes au plus", "MAITRE": { "touche": true, "attente": 2 } },
+      "elevage": { "nom": "Élevage", "icone": "🐑", "gestes": ["tondre"], "outils": [], "taches": ["betes"], "maitre": "cinq de plus à chaque ramassage d'œufs, de lait ou de laine", "MAITRE": { "fin": 5 } },
+      "manufacture": { "nom": "Manufacture", "icone": "🧵", "gestes": ["fabriquer", "moudre", "broyer", "presser"], "outils": [], "taches": ["chaine", "commerce"], "maitre": "une préparation sur cinq en double", "MAITRE": { "double": 5 } },
+      "cuisine": { "nom": "Cuisine", "icone": "🍳", "gestes": ["cuisiner", "cuireFour"], "outils": ["cuisine"], "taches": ["cuisine"], "maitre": "un plat sur cinq en double", "MAITRE": { "double": 5 } }
+    }
   }
 }

@@ -15,10 +15,12 @@ import globals from 'globals';
 const NOUVEAUX = [
   'eslint.config.js',
   'js/engine/ile.js',
+  'js/engine/competences.js',
   'js/engine/ile/**/*.js',
   'js/ui/ile-sol.js',
   'js/ui/abri-ile.js',
   'js/ui/place-ile.js',
+  'js/ui/competences.js',
   'scripts/ile/**/*.mjs',
   'tests/engine/ile*.test.mjs',
 ];

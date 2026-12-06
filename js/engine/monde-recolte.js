@@ -18,6 +18,7 @@ import { reglesDeLIle } from './ile/recoltes.js';
 import { catalogue } from './ile/catalogue.js';
 import { recolter as recolterIle } from './ile/vie.js';
 import { ficheDeLaPiece, semenceDe } from './ile/graines.js';
+import { exercer, maitrise, produitDeCompetence, produitDuGeste } from './competences.js';
 
 /* ---------- couper, casser, cueillir et ramasser dans le grand monde (docs/jeu.md : fiche 6a) ---------- */
 
@@ -228,6 +229,17 @@ function butinFinal(state, id, regle) {
 
 /* ---------- les gestes ---------- */
 
+// F20 lot c (competences.js) : ce que la compétence `k` ajoute à un coup : un de plus par niveau de PRODUIT, sur ce qui
+// tombe au coup (sinon à la fin) ; le maître, MAITRE.fin de plus du premier objet de la fin quand l'arbre tombe
+// (bûcheronnage : pas un buisson) ou que le rocher se brise (minage : son minerai, sinon sa pierre).
+function savoirDuCoup(state, k, regle, parCoup, fin, fini) {
+  const plus = produitDeCompetence(state, k), cible = Object.keys(parCoup).find((x) => parCoup[x] > 0) ? parCoup : fin;
+  const premier = Object.keys(cible).find((x) => cible[x] > 0);
+  if (plus && premier) cible[premier] += plus;
+  const M = maitrise(state, k), objetFin = Object.keys(regle.fin || {})[0];
+  if (fini && M && M.fin > 0 && objetFin && (k === 'minage' || regle.coups > 1)) fin[objetFin] = (fin[objetFin] || 0) + M.fin;
+}
+
 // Ce que tous les gestes vérifient : la pièce, son geste, l'outil, la distance (`depuis` : la case
 // du personnage, s'il est connu), l'énergie (`n` fois l'action). → { o, G } ou un refus.
 function preparer(state, id, geste, depuis) {
@@ -302,6 +314,7 @@ function frapper(state, id, geste, ou, fort, depuis) {
   const parCoup = {};
   for (const [item, n] of Object.entries(o.regle.coup || {})) parCoup[item] = withBonus(state, n, techSum(state, 'recolteBonus'));
   const fin = fini ? butinFinal(state, id, o.regle) : {};
+  savoirDuCoup(state, geste === 'couper' ? 'bucheronnage' : 'minage', o.regle, parCoup, fin, fini);
   ecrire(state, id, fini ? { retour: retourDe(state, id, o.regle) } : cueilli ? { ...e, coups } : coups);
   const morceaux = poser(state, parCoup, fin, ou);
   finir(state, o, G);
@@ -330,6 +343,7 @@ export function faucherMonde(state, id, ou, depuis) {
   const items = butinFinal(state, id, o.regle);
   // (F12 : la fibre d'une touffe suit le palier de la faux, FAUX.NIVEAUX fibre, au lieu de la première)
   if (items.fibre > 0) items.fibre += fibreDuPalier(state) - 1;
+  produitDuGeste(state, 'agriculture', items);   // (F20 lot c : un de plus par niveau de PRODUIT)
   ecrire(state, id, { retour: retourDe(state, id, o.regle), faux: true });
   const morceaux = poser(state, items, {}, ou);
   finir(state, o, G);
@@ -343,10 +357,12 @@ export function cueillirMonde(state, id, variante, depuis) {
   const { o, G, refus } = preparer(state, id, 'cueillir', depuis);
   if (refus) return refus;
   if (!o.regle.variantes.includes(Number(variante))) return fail(o.nom === 'ronces' ? 'Ce roncier est en fleur : pas encore de mûres.' : o.nom === 'chataignier' ? 'Ce châtaignier n\'a pas encore de bogues.' : 'Pas encore de fruits.');
-  const items = butinFinal(state, id, o.regle);
+  // (F20 lot c : la cueillette, un de plus par niveau de PRODUIT, MAITRE.fin de plus au maître ; et son point)
+  const items = produitDuGeste(state, 'cueillette', butinFinal(state, id, o.regle), { fin: true });
   ecrire(state, id, { retour: retourDe(state, id, o.regle), cueilli: true });
   donner(state, items);
   finir(state, o, G);
+  exercer(state, 'cueillette');
   return { ok: true, items };
 }
 

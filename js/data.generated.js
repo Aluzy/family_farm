@@ -5249,6 +5249,85 @@ export const RAW_DATA = {
     "CHAPITRES_XP": [200, 500, 1000, 2500, 2000, 4000, 8000],
     "CHAPITRE_NIVEAU": [1, 2, 3, 6, 6, 8, 8, 8]
   },
+  "COMPETENCES": {
+    "SEUILS": [0, 60, 160, 320, 560, 900, 1360, 2000, 2900, 4000],
+    "ACTIONS": [3, 7],
+    "PRODUIT": [5, 9],
+    "LISTE": {
+      "agriculture": {
+        "nom": "Agriculture",
+        "icone": "🌾",
+        "gestes": ["labourer", "planter", "arroser", "recolter", "faucher"],
+        "outils": ["houe", "arrosoir", "faux"],
+        "taches": ["champs", "fauchage"],
+        "maitre": "cinq de plus à chaque récolte",
+        "MAITRE": { "fin": 5 }
+      },
+      "cueillette": {
+        "nom": "Cueillette",
+        "icone": "🫐",
+        "gestes": ["cueillir"],
+        "outils": ["cueillette"],
+        "taches": ["verger", "cueillette"],
+        "maitre": "trois de plus à chaque cueillette",
+        "MAITRE": { "fin": 3 }
+      },
+      "minage": {
+        "nom": "Minage",
+        "icone": "⛏️",
+        "gestes": ["piocher"],
+        "outils": ["pioche"],
+        "taches": ["pierre"],
+        "maitre": "cinq minerais de plus à chaque rocher qui se brise",
+        "MAITRE": { "fin": 5 }
+      },
+      "bucheronnage": {
+        "nom": "Bûcheronnage",
+        "icone": "🪓",
+        "gestes": ["couper"],
+        "outils": ["hache"],
+        "taches": ["bois"],
+        "maitre": "cinq bois de plus à chaque arbre qui tombe",
+        "MAITRE": { "fin": 5 }
+      },
+      "peche": {
+        "nom": "Pêche",
+        "icone": "🎣",
+        "gestes": ["pecher"],
+        "outils": ["canne"],
+        "taches": ["peche"],
+        "maitre": "une touche à chaque lancer, en deux secondes au plus",
+        "MAITRE": { "touche": true, "attente": 2 }
+      },
+      "elevage": {
+        "nom": "Élevage",
+        "icone": "🐑",
+        "gestes": ["tondre"],
+        "outils": [],
+        "taches": ["betes"],
+        "maitre": "cinq de plus à chaque ramassage d'œufs, de lait ou de laine",
+        "MAITRE": { "fin": 5 }
+      },
+      "manufacture": {
+        "nom": "Manufacture",
+        "icone": "🧵",
+        "gestes": ["fabriquer", "moudre", "broyer", "presser"],
+        "outils": [],
+        "taches": ["chaine", "commerce"],
+        "maitre": "une préparation sur cinq en double",
+        "MAITRE": { "double": 5 }
+      },
+      "cuisine": {
+        "nom": "Cuisine",
+        "icone": "🍳",
+        "gestes": ["cuisiner", "cuireFour"],
+        "outils": ["cuisine"],
+        "taches": ["cuisine"],
+        "maitre": "un plat sur cinq en double",
+        "MAITRE": { "double": 5 }
+      }
+    }
+  },
   "PAPIERS_PEINTS": {
     "fleurettes": { "nom": "Fleurettes", "objet": "papier_peint_fleurettes" },
     "rayures": { "nom": "Rayures", "objet": "papier_peint_rayures" },

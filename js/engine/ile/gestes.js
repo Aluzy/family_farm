@@ -10,7 +10,8 @@
    - Une journée sans repas retire FAIM geste par outil le lendemain ; une absence (des jours sans jouer) ne retire
      rien (sans pénalité, § 13). Le repas de la famille, la nuit, nourrit les autres membres, pas le joueur.
    - L'Arbre des technologies (effet gestes : { outil: n } ; sommeilRepu : la faim d'hier ne retire rien ; gouter : tout
-     repas compte comme un plat) et l'équipement (data/equipement.json gestes, tous) en donnent de plus.
+     repas compte comme un plat), l'équipement (data/equipement.json gestes, tous) et les compétences (leurs niveaux
+     d'ACTIONS, js/engine/competences.js) en donnent de plus.
    La partie : state.gestes = { jour, faits: { outil: n }, plat, faim, mange }. Le jour change de lui-même
    (gestesDe : au premier geste du jour) ; en ligne, chaque joueur a les siens (temps-monde.js avecActeur).
    ========================================================================== */
@@ -20,6 +21,7 @@ import { levelReached } from '../levels.js';
 import { techEffects, techFlag } from '../techtree.js';
 import { projetBati } from './economie.js';
 import { actionsDuPlat } from './effets-plats.js';
+import { actionsDeCompetence, competenceDeLOutil } from '../competences.js';
 
 const G = () => DATA.PERSONNAGE.GESTES;
 const objet = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -55,13 +57,14 @@ export function gestesDe(state) {
 }
 
 /**
- * Les gestes de plus que l'Arbre des technologies et l'équipement donnent à `outil`.
+ * Les gestes de plus que l'Arbre des technologies, l'équipement et la compétence de l'outil (ses niveaux d'ACTIONS,
+ * competences.js) donnent à `outil`.
  * @param {object} state
  * @param {string} outil
  */
 export function gestesBonus(state, outil) {
   const arbre = techEffects(state, 'gestes').reduce((t, e) => t + ((objet(e) && Number(e[outil])) || 0), 0);
-  return arbre + gestesEquipement(state, outil);
+  return arbre + gestesEquipement(state, outil) + actionsDeCompetence(state, competenceDeLOutil(outil));
 }
 
 /**

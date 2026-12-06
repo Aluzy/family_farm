@@ -2943,6 +2943,19 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
+     "id": "competences",
+     "terme": "Compétences",
+     "description": "Le personnage et chaque villageois ont huit compétences : agriculture, cueillette, minage, bûcheronnage, pêche, élevage, manufacture et cuisine, chacune de niveau 1 à 10. Chaque geste de la compétence donne un point (semer et récolter comptent pour l'agriculture) ; un villageois en gagne un à chaque action de son métier. Il faut 60 points pour le niveau 2 et 4 000 pour le niveau 10. Aux niveaux 3 et 7, une action de plus par jour pour ses outils (un villageois : à son matin) ; aux niveaux 5 et 9, un de plus à chaque geste qui produit. Le niveau 10 fait un maître : 5 minerais de plus au rocher qui se brise, 5 bois de plus à l'arbre qui tombe, une touche à chaque lancer de canne en 2 secondes au plus, un plat ou un lot sur 5 en double, 3 de plus par cueillette, 5 de plus par récolte, 5 de plus à chaque ramassage d'œufs, de lait ou de laine. Les automatisations n'en profitent pas. La fiche du personnage et celle d'un villageois les montrent.",
+     "liens": [
+      "energie_personnage",
+      "endurance",
+      "outils"
+     ],
+     "decouverte": [
+      "depart"
+     ]
+    },
+    {
      "id": "en_cas",
      "terme": "En-cas",
      "description": "Aliment mangé dans la journée depuis l'Inventaire (bouton « Manger ») : les gestes du jour repartent de zéro. Un plat donne en plus 1 geste par outil jusqu'au repas suivant ; un aliment simple ne se mange que si un outil a déjà servi. La technologie Goûter de l'Arbre des technologies fait compter tout repas comme un plat.",

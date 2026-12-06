@@ -24,6 +24,7 @@ import { aiderMembre } from './repas.js';
 import { recolterRuche, rucheDuTas, ruchesARecolter } from './ruches.js';
 import { recolterTonnelet, tonneletDuTas, tonneletsARecolter } from './tonnelets.js';
 import { compostDuTas, compostsARecolter, recolterCompost } from './compost.js';
+import { exercer, produitDuGeste } from './competences.js';
 
 function pileId(lieu, ref) {
   return ref === null || ref === undefined ? lieu : `${lieu}:${ref}`;
@@ -59,7 +60,10 @@ export function deposit(state, lieu, ref, items, ici = true) {
 
 // Le personnage prend le tas `id` : son contenu entre dans l'inventaire. (Une ruche pleine,
 // « ruche:<case> » : il récolte son miel, js/engine/ruches.js.)
-export function pickUp(state, id) {
+// `geste` : le joueur (ou un villageois aux bêtes) vient les prendre au Poulailler, à l'Étable (F20 lot c : l'élevage,
+// un point, un de plus par niveau de PRODUIT, MAITRE.fin de plus au maître, dès qu'il y a un œuf, du lait ou de la
+// laine : competences.js) ; pas le ramassage de la nuit.
+export function pickUp(state, id, geste = false) {
   if (rucheDuTas(id) !== null) return recolterRuche(state, rucheDuTas(id));
   // (un tonnelet prêt, « tonnelet:<case> » : son fromage, sa bière, js/engine/tonnelets.js)
   if (tonneletDuTas(id) !== null) return recolterTonnelet(state, tonneletDuTas(id));
@@ -68,8 +72,10 @@ export function pickUp(state, id) {
   const pile = state.aRamasser && state.aRamasser[id];
   if (!pile) return fail('Il n\'y a plus rien à ramasser ici.');
   delete state.aRamasser[id];
-  for (const [item, qty] of Object.entries(pile.items)) storeWithSilo(state, item, qty);
-  return { ok: true, lieu: pile.lieu, items: { ...pile.items } };
+  const items = { ...pile.items };
+  if (geste) elevage(state, items);
+  for (const [item, qty] of Object.entries(items)) storeWithSilo(state, item, qty);
+  return { ok: true, lieu: pile.lieu, items };
 }
 
 // Version 1.19 : le joueur envoie le personnage au Poulailler ou à l'Étable (double appui) ; ils
@@ -83,9 +89,20 @@ export function collectAt(state, lieu) {
       if (!shear(state, m.id).ok) { fatigue = true; break; }
     }
   }
-  const r = pickUp(state, lieu);
+  const r = pickUp(state, lieu, true);
   if (!r.ok) return fatigue ? fail(TIRED) : r;
   return { ...r, fatigue };
+}
+
+// Ce que les bêtes ont donné (des œufs, du lait, de la laine) dans `items` : le geste de l'élevage (pickUp).
+function elevage(state, items) {
+  const A = DATA.ANIMAUX, produits = [A.poule.produit, A.vache.lait, A.vache.laitAlpage, A.mouton.laine];
+  const des = {};
+  for (const p of produits) if (items[p] > 0) des[p] = items[p];
+  if (!Object.keys(des).length) return;
+  produitDuGeste(state, 'elevage', des, { fin: true });
+  Object.assign(items, des);
+  exercer(state, 'elevage');
 }
 
 // Tout ce qui attend entre dans l'inventaire. Renvoie { item: qté }.

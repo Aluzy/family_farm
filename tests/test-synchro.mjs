@@ -136,7 +136,7 @@ function joueurIle(r, compte, o = {}) {
 // (la partie locale montre les gestes du jour du joueur (F20) : pour la comparer à celle du monde, ceux de la partie)
 // (I9b : et son sac, dans state.equipement.sac : pour comparer, celui de la partie)
 // (I9c : et sa charge, dans state.portage : pour comparer, celle de la partie, à personne)
-const commeLeMonde = (locale, monde_) => empreintePartie({ ...locale, gestes: monde_.gestes, portage: monde_.portage, ...(locale.equipement ? { equipement: { ...locale.equipement, sac: monde_.equipement ? monde_.equipement.sac : null } } : {}) });
+const commeLeMonde = (locale, monde_) => empreintePartie({ ...locale, gestes: monde_.gestes, competences: monde_.competences, portage: monde_.portage, ...(locale.equipement ? { equipement: { ...locale.equipement, sac: monde_.equipement ? monde_.equipement.sac : null } } : {}) });
 
 test('I9a2 : deux joueurs et le monde ont la même partie après une heure de pas (720), des gestes de chacun entre deux ; chacun a ses gestes du jour', () => {
   const { r, h, cases } = ileEnLigne();

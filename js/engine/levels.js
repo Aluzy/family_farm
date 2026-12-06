@@ -3,6 +3,7 @@ import { floorPercent } from './base.js';
 import { fail } from './devices.js';
 import { noter } from './journal.js';
 import { noterObjectif } from './objectifs-compte.js';
+import { competenceDuGeste, exercer } from './competences.js';
 
 /* ---------- version 1.7 (v2, lot 3) : niveaux d'expérience ---------- */
 
@@ -71,9 +72,12 @@ export function gainXp(state, amount) {
 }
 
 // XP d'une action du joueur (ou d'une automatisation).
-export function gainActionXp(state, action, n = 1, auto = false) {
+// `competence` : false quand le geste a déjà compté pour sa compétence (une préparation, à son lancement : kitchen.js).
+export function gainActionXp(state, action, n = 1, auto = false, competence = true) {
   noter('action', { action, n, auto: !!auto });
   if (!auto) noterObjectif(state, action, n);   // (les objectifs du jour, objectifs.js)
+  // (F20 : un point à la compétence du geste, competences.js ; pas pour une automatisation)
+  if (!auto && competence && state) { const k = competenceDuGeste(action); if (k) exercer(state, k); }
   return gainXp(state, actionXp(action, n, auto));
 }
 

@@ -315,7 +315,7 @@ export function fishFromStage(eau, coin = null) {
   if (!r.ok) { notify(r.error); return null; }
   persistState();
   refresh();
-  return { poisson: r.poisson, coin: r.coin };
+  return { poisson: r.poisson, coin: r.coin, attente: r.attente || null };
 }
 
 /* ---------- actions de cet écran (voir ui/actions.js) ---------- */

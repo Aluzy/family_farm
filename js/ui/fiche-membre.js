@@ -36,6 +36,7 @@ import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
 import { membrePortraitHtml } from './famille.js';
 import { helpBtn } from './aide.js';
+import { competencesHtml } from './competences.js';
 
 // Le membre dont la fiche est ouverte (son id) ; le personnage principal par défaut.
 let ficheId = null;
@@ -183,6 +184,7 @@ export function renderFicheMembre() {
         </div>
         <div class="fiche-jauges">${jaugesHtml(m)}<span class="fiche-aide">${helpBtn('equipement')}</span></div>
       </div>
+      ${estPrincipal(m) ? `<details class="fiche-competences"><summary>🏅 Compétences</summary>${competencesHtml(state)}</details>` : ''}
       ${ongletsHtml(m)}
     </section>`;
 }
