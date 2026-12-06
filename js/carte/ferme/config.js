@@ -448,7 +448,7 @@ const CULTURE_MONTE = 0;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
     fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', station_robot: 'robot', boite_nourriture: 'boite', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', etal: 'etal', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
-      rouet_metier: 'commerce', enseigne_mercerie: 'commerce' },
+      rouet_metier: 'commerce', enseigne_mercerie: 'commerce', etabli_epicerie: 'commerce', enseigne_epicerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
     // le pied de sa première colonne)
     cles: { poulailler: 'nichoir', etable: 'mangeoire', serre: 'bac_semis', silo: 'bloc_silo' },
@@ -609,6 +609,8 @@ const CULTURE_MONTE = 0;
     // (la mercerie, fiche I5b : scripts/batiments/mercerie.py ; le rouet et le métier à tisser, au repos ou le rouet qui
     // tourne, l'enseigne de la mercerie)
     'rouet_metier', 'rouet_metier_0', 'rouet_metier_1', 'rouet_metier_2', 'rouet_metier_3', 'enseigne_mercerie',
+    // (l'épicerie, F18 : scripts/batiments/epicerie.py ; l'établi et ses rayons, l'enseigne de l'épicier)
+    'etabli_epicerie', 'enseigne_epicerie',
     // (le pont de planches, hors de la ferme, l'île à bâtir : scripts/carte/portage.py ; son image suit son sens et ses voisins)
     'pont_planches_ns_0', 'pont_planches_ns_1', 'pont_planches_ns_2', 'pont_planches_ns_3',
     'pont_planches_eo_0', 'pont_planches_eo_1', 'pont_planches_eo_2', 'pont_planches_eo_3',

@@ -199,6 +199,8 @@
       "enseigne_scierie": { "entrees": { "planche": 2, "charniere": 2, "clous": 2 }, "sortie": { "enseigne_scierie": 1 }, "village": true, "coefPrix": 150 },
       "enseigne_boulangerie": { "entrees": { "planche": 2, "charniere": 2, "clous": 2 }, "sortie": { "enseigne_boulangerie": 1 }, "village": true, "coefPrix": 150 },
       "enseigne_fromagerie": { "entrees": { "planche": 2, "charniere": 2, "clous": 2 }, "sortie": { "enseigne_fromagerie": 1 }, "village": true, "coefPrix": 150 },
+      "etabli_epicerie": { "entrees": { "planche": 8, "clous": 2, "pierre": 2 }, "sortie": { "etabli_epicerie": 1 }, "village": true, "coefPrix": 150 },
+      "enseigne_epicerie": { "entrees": { "planche": 2, "charniere": 2, "clous": 2 }, "sortie": { "enseigne_epicerie": 1 }, "village": true, "coefPrix": 150 },
       "clous": { "entrees": { "lingot_fer": 1 }, "sortie": { "clous": 4 }, "village": true, "commerce": "forge", "coefPrix": 135 },
       "charniere": { "entrees": { "lingot_fer": 1 }, "sortie": { "charniere": 2 }, "village": true, "commerce": "forge", "coefPrix": 135 },
       "lame": { "entrees": { "lingot_fer": 1, "bois": 1 }, "sortie": { "lame": 1 }, "village": true, "commerce": "forge", "coefPrix": 145 },
@@ -309,6 +311,8 @@
       "enseigne_fromagerie": { "nom": "Enseigne du fromager", "objet": "enseigne_fromagerie", "dehors": true, "bloque": true, "dessin": "enseigne_fromagerie", "largeur": 2, "enseigneCommerce": "fromagerie", "texte": "#2b1a0e", "village": true },
       "rouet_metier": { "nom": "Rouet et métier à tisser", "objet": "rouet_metier", "dedans": true, "bloque": true, "dessin": "rouet_metier", "ouvert": "rouet_metier_0", "largeur": 2, "commerce": "mercerie", "village": true },
       "enseigne_mercerie": { "nom": "Enseigne de la mercerie", "objet": "enseigne_mercerie", "dehors": true, "bloque": true, "dessin": "enseigne_mercerie", "largeur": 2, "enseigneCommerce": "mercerie", "texte": "#2a1830", "village": true },
+      "etabli_epicerie": { "nom": "Établi et rayons de l'épicerie", "objet": "etabli_epicerie", "dedans": true, "bloque": true, "dessin": "etabli_epicerie", "largeur": 2, "commerce": "epicerie", "village": true },
+      "enseigne_epicerie": { "nom": "Enseigne de l'épicier", "objet": "enseigne_epicerie", "dehors": true, "bloque": true, "dessin": "enseigne_epicerie", "largeur": 2, "enseigneCommerce": "epicerie", "texte": "#2b1a0e", "village": true },
       "refrigerateur": { "nom": "Réfrigérateur", "objet": "refrigerateur", "meuble": "refrigerateur", "dedans": true, "bloque": true, "unique": true, "frigo": true, "debloque": "frigo", "tourne": true },
       "plancher": { "nom": "Plancher", "objet": "plancher", "sol": true },
       "sol_dalles": { "nom": "Dalles de pierre", "objet": "sol_dalles", "sol": true },
@@ -514,7 +518,7 @@
       "jardin": { "nom": "Jardin", "icone": "🌷", "blocs": ["table_jardin", "chaise_jardin", "banc_jardin", "bac_carre", "bac_rond", "bac_long", "banc_rondins", "table_rondins", "chaise_peinte", "jarre_coquillages", "lanterne_papier", "bassin", "banc_pierre", "jardiniere_pierre", "pergola", "bac_fleurs", "bac_lavande", "bassin_nenuphars", "rosier_multicolore", "rosier_rouge", "rosier_blanc", "rosier_jaune", "guirlande_blanche", "guirlande_multicolore", "guirlande_etoiles", "guirlande_coeurs", "fontaine_pierre", "fontaine_marbre", "fontaine_grenouille", "fontaine_angelot", "ornement_cerisier_japon", "ornement_erable_rouge", "ornement_magnolia", "ornement_saule_pleureur", "panneau_village", "enseigne_bois", "boite_lettres_bois", "enseigne_email", "boite_lettres_email", "enseigne_fer", "boite_lettres_fer", "bonhomme_neige", "citrouille_halloween", "tas_citrouilles", "lavoir", "kiosque", "fontaine_village", "four_commun", "panier_oeufs", "oeuf_geant"] },
       "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "panneau", "batterie", "station_robot"] },
       "machines": { "nom": "Machines", "icone": "⚙️", "blocs": ["atelier", "entonnoir", "botteleuse", "convoyeur", "reservoir", "pressoir", "centrifugeuse", "mixeur", "chaudron", "tonneau", "ensacheuse", "tonnelet", "quai_chargement"] },
-      "commerces": { "nom": "Commerces", "icone": "🏪", "blocs": ["comptoir_port", "enclume_foyer", "scie_long", "four_boulanger", "cave_affinage", "rouet_metier", "comptoir", "enseigne_forge", "enseigne_scierie", "enseigne_boulangerie", "enseigne_fromagerie", "enseigne_mercerie"] }
+      "commerces": { "nom": "Commerces", "icone": "🏪", "blocs": ["comptoir_port", "enclume_foyer", "scie_long", "four_boulanger", "cave_affinage", "rouet_metier", "comptoir", "enseigne_forge", "enseigne_scierie", "enseigne_boulangerie", "enseigne_fromagerie", "enseigne_mercerie", "etabli_epicerie", "enseigne_epicerie"] }
     },
     "//SILO": [
       "Le Silo de la ferme générée (js/engine/blocs.js, etatSilo) : des blocs de silo (fabriqués à l'Atelier",
