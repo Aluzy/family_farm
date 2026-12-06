@@ -28,7 +28,7 @@ import { voyagesDuJour } from './charrette.js';
    L'horaire (VILLAGE.HORAIRE, d'après HABITANTS.HORAIRE) fait la journée : dormir (jusqu'au lever, dans son lit),
    lever (chez lui), puis des créneaux dehors (dehors : il va et vient ; flaner : un banc, la place), repas (midi et
    soir, assis), rentrer (la veillée chez lui), dormir. Les états de la fiche : lever, dehors, repas, flaner,
-   rentrer, dormir, repos (il se repose chez lui entre les repas : mal nourri ou sans lit la nuit d'avant) ; et abri
+   rentrer, dormir, repos (il se repose chez lui entre les repas : sans lit la nuit d'avant) ; et abri
    (sous la pluie, chez lui). Chacun a son retard (DECALE), tiré de la graine, du jour et de son id.
 
    Les lieux (lieuxDuVillage, gardés tant que les blocs ne changent pas) :

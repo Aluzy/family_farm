@@ -134,6 +134,7 @@ test('le travail : à l\'établi, LOTS lots par jour ; un de plus avec l\'ancien
   assert(P.length === 1 && P[0].dedans && s.blocs[P[0].case] === undefined, 'un poste dans la pièce');
   assertEqual([P[0].case, P[0].vers], [local.etabli + 1 + farmTerrain(s).LARGEUR, local.etabli + 1], 'devant l\'enclume (la moitié droite de l\'établi)');
   assert(travailleAujourdhui(s, v), 'il travaille');
+  v.cadence = 0; // (le repas de la veille, F19 : ici, sans effet ; voir plus bas)
   assertEqual([lotsDuJour(c), actionsDuJour(s, v)], [AR.LOTS, AR.LOTS], 'LOTS');
   v.bourse = 100000;
   addItem(s, 'minerai_fer', 200); addItem(s, 'bois', 200);
@@ -143,6 +144,12 @@ test('le travail : à l\'établi, LOTS lots par jour ; un de plus avec l\'ancien
   c.jours = 100 * AR.ANCIENNETE;
   assertEqual(lotsDuJour(c), AR.LOTS_MAX, 'LOTS_MAX au plus');
   c.jours = 0;
+  // (F19 : la cadence du repas de la veille : un plat, un lot de plus ; la faim, un de moins)
+  v.cadence = DATA.VILLAGE.CADENCE.PLAT;
+  assertEqual(actionsDuJour(s, v), AR.LOTS + DATA.VILLAGE.CADENCE.PLAT, 'un plat : un lot de plus');
+  v.cadence = DATA.VILLAGE.CADENCE.FAIM;
+  assertEqual(actionsDuJour(s, v), Math.max(0, AR.LOTS + DATA.VILLAGE.CADENCE.FAIM), 'la faim : un lot de moins');
+  v.cadence = 0;
   // (la journée : ses créneaux de travail sont devant l'établi)
   const segs = journeeDuVillage(s).get(v.id).filter((x) => x.etat === 'travail');
   assert(segs.length && segs.every((x) => x.lieu.case === P[0].case && x.lieu.dedans), 'à son poste');
@@ -274,11 +281,12 @@ test('le tableau : une ligne par commerce ; l\'artisan rapporte ce qu\'il paie �
   const { s, v, c } = forge(2);
   addItem(s, 'minerai_fer', 40); addItem(s, 'bois', 40);
   v.bourse = 200;
+  const cadence = Number(v.cadence) || 0; // (F19 : le repas de la veille, un lot de plus ou de moins)
   runNight(s);
   const T = tableauVillage(s, 'hier');
   assertEqual(T.commerces.length, 1);
   const L = T.commerces[0], B = bilanCommerce(s, c, 1);
-  assertEqual([L.id, L.lots, L.prenom], [c.id, AR.LOTS, v.prenom], 'la ligne');
+  assertEqual([L.id, L.lots, L.prenom], [c.id, AR.LOTS + cadence, v.prenom], 'la ligne');
   assert(L.paye > 0 && L.paye === B.paye, `payé à la ferme : ${L.paye}`);
   const l = T.lignes.find((x) => x.id === v.id);
   assertEqual([l.tache, l.valeur], ['forge', L.paye], 'son produit : ce qu\'il a payé à la ferme');

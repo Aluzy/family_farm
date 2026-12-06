@@ -84,6 +84,9 @@ test('de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau
   addItem(s, 'laine', 6 + AR.GARDE);
   addItem(s, 'colorant_rouge', 1 + AR.GARDE);
   const pieces = s.pieces, debut = s.day;
+  // (nourris d'ingrédients de base : la cadence de leur tâche, sans le +1 d'un plat ; docs/jeu.md F19)
+  boite(s, { patate: 400 });
+  v.cadence = 0;
   // (trois journées d'artisan : la nuit fait ses lots, LOTS chacune)
   for (let jour = 0; jour < 3; jour++) runNight(s);
   const J = (d) => (c.journal.find((x) => x.jour === debut + d) || { fait: {}, lots: 0 });

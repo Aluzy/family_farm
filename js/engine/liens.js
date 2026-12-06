@@ -310,7 +310,7 @@ export function liensFinDeNuit(state) {
 }
 
 // L'entraide (reprise de voisins.js : un foyer qui a eu faim reçoit à manger d'un ami) : chaque villageois en repos
-// demain (mal nourri ou sans lit) reçoit, au repas de midi, la visite de son meilleur ami (le degré « ami » ou plus),
+// demain (sans lit) reçoit, au repas de midi, la visite de son meilleur ami (le degré « ami » ou plus),
 // qui n'est ni en repos, ni un enfant, ni sous le même toit, et n'apporte qu'un repas. → [{ de, a }].
 export function planifierEntraide(state, jour) {
   const L = liensEtat(state), V = villageoisDe(state), out = [];

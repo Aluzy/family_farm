@@ -7062,9 +7062,9 @@ export const RAW_DATA = {
     "NOMS": { "clair": "☀️ Beau temps", "pluie": "🌧️ Averse", "brume": "🌫️ Brume du matin" }
   },
   "VILLAGE": {
+    "CADENCE": { "FAIM": -1, "PLAT": 1, "RESTAURANT": 1 },
     "ARRIVEE": {
       "RESERVE_JOURS": 2,
-      "PLAFOND": { "1": 2, "2": 5, "3": 10, "4": 12, "5": 14 },
       "BOURSE": 20,
       "JOURNAL": 7,
       "TOC": "Toc, toc !",
@@ -9548,6 +9548,17 @@ export const RAW_DATA = {
         "blocs": { "mur_bois": 22, "mur_fenetre": 2, "porte": 1, "paillasse": 1, "boite_aux_lettres": 1 },
         "effet": "Une maison de plus pour un villageois qui arrive."
       },
+      "logement_pierre": {
+        "nom": "Logement en pierre",
+        "icone": "🏘️",
+        "prix": 400,
+        "place": 1,
+        "apres": "mairie",
+        "repetable": true,
+        "cle": "boite_aux_lettres",
+        "blocs": { "mur_pierre": 22, "mur_fenetre": 2, "porte": 1, "paillasse": 1, "boite_aux_lettres": 1 },
+        "effet": "Une maison de plus pour un villageois qui arrive, en pierre (même prix, même effet que celle en bois)."
+      },
       "restaurant": {
         "nom": "Restaurant communautaire",
         "icone": "🍲",
@@ -9555,7 +9566,7 @@ export const RAW_DATA = {
         "apres": "mairie",
         "cle": "comptoir",
         "blocs": { "mur_pierre": 32, "mur_fenetre": 4, "porte": 1, "comptoir": 1 },
-        "effet": "Les villageois y mangent : plus de repos faute de repas."
+        "effet": "Les villageois y mangent : un plat y donne une action de plus le lendemain."
       },
       "ecole": {
         "nom": "École",

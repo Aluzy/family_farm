@@ -843,7 +843,9 @@ export function actionsDuJour(state, v) {
   const def = tacheDef(v && v.tache);
   if (!def) return 0;
   // (fiche I5a : un artisan fait ses lots, pas plus : ni à deux ni avec une machine)
-  if (def.commerce) { const c = commerceDuVillageois(state, v.id); return c ? lotsDuJour(c) : 0; }
+  // (F19 : sa cadence, d'après son repas de la nuit : v.cadence, villageois.js cadenceDuRepas)
+  const cadence = Number(v.cadence) || 0;
+  if (def.commerce) { const c = commerceDuVillageois(state, v.id); return c ? Math.max(0, lotsDuJour(c) + cadence) : 0; }
   // (fiche I2b : un charretier fait les voyages de la charrette qui lui reviennent aujourd'hui, ni plus ni moins)
   if (v.tache === 'navette') return voyagesDuJour(state).voyages.filter((x) => x.charretier === v.id).length;
   // (fiche I3e : la cuisine du village fait GARDE_MANGER.CUISINE.ACTIONS plats par jour)
@@ -851,7 +853,7 @@ export function actionsDuJour(state, v) {
   const P = def.PALIERS, palier = P ? niveauOutil(state, P.outil) : 0;
   const actions = palier && Number.isInteger(P.ACTIONS[palier - 1]) ? P.ACTIONS[palier - 1] : def.ACTIONS;
   const base = v.tache === 'cuisine' && cuisineDuVillage(state) ? Math.max(1, Number(((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {}).ACTIONS) || def.ACTIONS) : actions;
-  return base + (travailADeux(state).get(v.id) || 0);
+  return Math.max(0, base + (travailADeux(state).get(v.id) || 0) + cadence);
 }
 
 // Combien d'actions il devrait avoir faites à l'heure `h` : ses actions du jour, à parts égales sur ses heures de

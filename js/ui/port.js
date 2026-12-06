@@ -273,7 +273,7 @@ function niveauHtml(p) {
   }).join('');
   const porte = Object.keys(nx.manque).some((k) => (c[k] || 0) > 0);
   const paye = nx.pret && state.pieces + EPS >= nx.pieces;
-  const ouvre = [`un quai de ${nx.quai} cases`, `${nx.commandes} commandes par passage`, nx.rang ? `le rang ${nx.niveau} du catalogue (${nx.rang} articles)` : null, nx.plafond ? `jusqu'à ${nx.plafond} villageois` : null].filter(Boolean).join(', ');
+  const ouvre = [`un quai de ${nx.quai} cases`, `${nx.commandes} commandes par passage`, nx.rang ? `le rang ${nx.niveau} du catalogue (${nx.rang} articles)` : null].filter(Boolean).join(', ');
   const boutons = `<div class="row">
     <button type="button" class="btn small${porte && p.ici ? ' primary' : ''}" data-action="port-apporter"${porte && p.ici ? '' : ' disabled'}>🧱 Apporter au chantier</button>
     <button type="button" class="btn${paye && p.ici ? ' primary' : ''}" data-action="port-agrandir"${paye && p.ici ? '' : ' disabled'}>🏗️ Agrandir (−${formatCoins(nx.pieces)} 💰)</button></div>`;
