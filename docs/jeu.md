@@ -129,7 +129,7 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
   ramasser au sol, semer, récolter, tondre, fabriquer, moudre, vendre, bâtir, parler. Un outil épuisé refuse son geste
   (les autres restent) ; l'automatisation n'en prend pas ; un meilleur outil élargit le geste sans en donner de plus.
 - **Un repas**, à n'importe quelle heure (« Manger »), remet les compteurs à 0 ; **un plat** donne `PLAT` (1) geste de
-  plus par outil jusqu'au repas suivant ; un aliment simple ne se mange que si un outil a servi. **Une journée sans
+  plus par outil jusqu'au repas suivant (un de plus le restaurant bâti, `VILLAGE.CADENCE.RESTAURANT`) ; un aliment simple ne se mange que si un outil a servi. **Une journée sans
   repas** retire `FAIM` (1) geste par outil le lendemain ; une absence de plusieurs jours, rien. Au plus bas, `MIN`.
 - **De plus** : l'Arbre des technologies (`effet.gestes`, `sommeilRepu`, `gouter`) et l'équipement
   (`EQUIPEMENT.PIECES[].gestes`, `tous`). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
@@ -311,8 +311,8 @@ Le code : `js/engine/ile/village.js`, `js/engine/villageois.js` ; les réglages 
   fixe combien de villageois l'île accueille (`ILE.VILLAGE.NIVEAUX` : 1, 3, 6, 10, 15) ; il monte en payant 600,
   2 000, 5 000 puis 12 000 pièces **de la bourse du village** (E14).
 - **Un villageois arrive sur la place** (pas du port) quand : la place est posée, une **maison libre** l'attend (une
-  pièce close avec un lit libre et une boîte aux lettres contre sa porte), la boîte à nourriture couvre
-  `ARRIVEE.RESERVE_JOURS` (2) jours de repas des villageois (à partir du deuxième), et la place a de la place. Au plus
+  pièce close avec un lit libre et une boîte aux lettres contre sa porte) et la place a de la place (plus de réserve
+  de nourriture exigée, F20). Au plus
   un tous les `ILE.VILLAGE.ARRIVEE.PERIODE` (2) jours, de 9 h à 17 h.
 - **Le village est fondé** quand la place est posée et qu'un villageois au moins y vit.
 - Chaque villageois est **tiré de la graine** : prénom, personnage, apparence, goûts, 2 ou 3 traits ; jamais deux
@@ -323,6 +323,13 @@ Le code : `js/engine/ile/village.js`, `js/engine/villageois.js` ; les réglages 
 
 Le code : `js/engine/taches.js`, `js/engine/villageois-journee.js`, `js/engine/tableau.js` ; les réglages : `TACHES`,
 `VILLAGE.HORAIRE`.
+
+**Deux services par jour** (F20, `TACHES.ACTIONS`, `servicesDuJour`) : un villageois au travail fait **8 actions le
+matin**, réparties sur la première moitié de ses heures de travail ; à la mi-journée il **mange** (au garde-manger
+commun, sinon au réfrigérateur ou à la boîte du village, **un plat d'abord**), puis fait **8 actions l'après-midi**.
+Chaque palier de l'outil de sa tâche au-dessus de la pierre (`PALIERS.outil`) ajoute une action à chaque service. Aux
+champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un artisan garde ses lots, un charretier
+ses voyages : ils mangent la nuit. La nuit finit ce qui reste de la journée, service par service, pour tous à la fois.
 
 - **C'est le joueur qui confie les tâches** (D15) : les champs, les bêtes, le verger et les ruches, le bois, la pierre
   et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, la tournée du
@@ -349,15 +356,17 @@ Le code : `js/engine/taches.js`, `js/engine/villageois-journee.js`, `js/engine/t
 les villageois y mangent, le travail y dépose ce qui se mange (jusqu'à une réserve réglée de 0 à 5 jours). Une
 cuisinière ou un four « du village », tenus par un villageois, y cuisinent les plats du menu (`CUISINE.RECETTES`).
 
-**Le repas règle la cadence du lendemain** (F19, `VILLAGE.CADENCE`, `cadenceDuRepas`) : chaque villageois mange une
-fois, la nuit ; ce qu'il a mangé change ses actions du jour suivant (un lot pour un artisan) :
+**Le repas règle les actions** (F19, F20, `VILLAGE.CADENCE`) : un villageois mange une fois par jour, à midi s'il
+travaille (`repasDuMidi`, sa nuit ne le fait pas remanger), la nuit sinon :
 
-- **pas mangé à sa faim : −1** (la faim l'emporte, même s'il a eu un plat) ;
-- **à sa faim, d'ingrédients de base : rien ne change** ;
-- **un plat** (un objet `plat`, le pain compris, ou un plat à effet ; un repas mêlé compte) : **+1** ; **+2** une fois
-  le restaurant communautaire bâti.
+- **pas mangé à sa faim : il se repose l'après-midi, et −1 le lendemain matin** (la faim l'emporte, même s'il a eu
+  un plat) ;
+- **à sa faim, d'ingrédients de base : l'après-midi comme le matin** ;
+- **un plat** (un objet `plat`, le pain compris, ou un plat à effet ; un repas mêlé compte) : **+1** l'après-midi ;
+  **+2** une fois le restaurant communautaire bâti (le joueur aussi, § 3.2).
 
-Il ne se repose plus faute de repas : seul un villageois sans lit se repose le lendemain. Sa fiche dit sa cadence.
+Un artisan mange la nuit : son repas règle ses lots du lendemain (`cadenceDuRepas` : −1, +1, +2). Seul un villageois
+sans lit se repose toute la journée. Sa fiche dit sa cadence.
 
 ### 8.4 L'amitié, les liens, les traits
 
@@ -811,14 +820,16 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      (`VILLAGE.ARRIVEE.RESERVE_JOURS`) ; le coût en énergie de chaque geste et la jauge d'énergie en points ; le
      bonheur ne joue plus que sur l'amitié.
   9. **Les lots** : a. les actions par outil du joueur, la jauge remplacée dans l'interface (**fait** : § 3.2 ;
-     `PERSONNAGE.GESTES`, `js/engine/ile/gestes.js`, `js/ui/energie.js`. Le +2 du restaurant vient avec le lot b.
+     `PERSONNAGE.GESTES`, `js/engine/ile/gestes.js`, `js/ui/energie.js`. Le +2 du restaurant est venu avec le lot b.
      Les technologies et les pièces d'équipement qui économisaient l'énergie donnent des gestes : Outils de jardin
      +2 d'arrosoir, Socs en fer +2 de houe, Outils en platine +2 de hache, pioche, houe et canne, Bon sommeil : la faim
      d'hier ne retire rien, Goûter : tout repas compte comme un plat ; chapeau de paille +1 houe, arrosoir, cueillette
      et faux au soleil, gants +1 hache et pioche, tablier +1 houe, arrosoir et cueillette, salopette et manteau +1 à
      chaque outil. Le coup fort ne prend qu'un geste) ; b. les villageois à
-     8 actions et leurs repas du jour ; c. les huit compétences et leurs bonus ; d. le geste du repas et ses dessins.
+     8 actions et leurs repas du jour (**fait** : § 8.2, § 8.3 ; deux services de `TACHES.ACTIONS`, le repas de midi,
+     +1 par palier d'outil et par service, seuls labourer et arroser comptent aux champs ; le +2 du restaurant pour le
+     joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus ; d. le geste du repas et ses dessins.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
-3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : a **fait**) ; puis l'arbre
+3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19 : **fait** ; F18) ; 7. les actions et les compétences (F20 : a, b **faits**) ; puis l'arbre
 masqué (F2) et les grottes (F17).

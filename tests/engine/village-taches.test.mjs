@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import { actionsDues, addItem, postesDe, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { actionsDues, repasDuJour, servicesDuJour, addItem, postesDe, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { contexteIle, pieceDeLaCase, regionDeLIle } from '../../js/engine/ile/scene.js';
 import { idObjetMonde, lireIdMonde, objetsDeRegion } from '../../js/engine/monde-recolte.js';
@@ -50,11 +50,12 @@ function journee(s) {
 
 /* ---------- les tâches ---------- */
 
-test('TACHES : chaque tâche a ses ACTIONS, un nom, son lieu, son geste ; les outils sont ceux de l\'Atelier', () => {
+test('TACHES : les ACTIONS d\'un service ; chaque tâche a un nom, son lieu, son geste ; les outils sont ceux de l\'Atelier', () => {
   assert(listeTaches().length >= 10, 'au moins dix tâches');
+  assertEqual(TA.ACTIONS, 8, 'huit actions par service (F20)');
   for (const id of ['champs', 'betes', 'verger', 'bois', 'pierre', 'peche', 'cueillette', 'fauchage', 'cuisine', 'navette']) {
     const d = tacheDef(id);
-    assert(d && d.ACTIONS > 0 && d.nom && d.lieu && d.geste && d.SANS && d.PHRASES.length, id);
+    assert(d && d.ACTIONS === undefined && d.nom && d.lieu && d.geste && d.SANS && d.PHRASES.length, id);
     if (d.outil) assert(['hache', 'pioche', 'faux', 'canne'].includes(d.outil), `${id} : un outil de l'Atelier`);
   }
 });
@@ -257,17 +258,23 @@ test('la journée : les créneaux de travail, une pause par plage, les repas ; d
   assertEqual(JSON.stringify(journeeDuVillage(s2).get(a.id)), JSON.stringify(J.get(a.id)), 'la même journée');
 });
 
-test('au fil de la journée : les actions à l\'heure, à parts égales ; la nuit finit le reste, le journal', () => {
+test('au fil de la journée : le matin à l\'heure, à parts égales, le repas de midi, l\'après-midi ; la nuit finit le reste, le journal', () => {
   const { s, V: [v] } = ile();
   donnerOutil(s, v.id, 'faux'); attribuer(s, v.id, 'fauchage');
-  const A = tacheDef('fauchage').ACTIONS;
+  const [matin, avant] = servicesDuJour(s, v);
+  assertEqual([matin, avant], [TA.ACTIONS, 0], 'le matin : huit actions ; l\'après-midi : rien avant le repas');
   assertEqual(actionsDues(s, v, 7), 0, 'avant le travail : rien');
+  const midi = actionsDues(s, v, 10);
+  assert(midi > 0 && midi < matin, 'au milieu du matin : une partie');
+  // (la journée qui avance : le moteur fait le travail à l'heure, et il mange à la moitié de ses heures)
+  while (!repasDuJour(s, v)) tick(s, 5);
+  assertEqual(v.travail.gestes, matin, 'le matin fini avant le repas');
+  assert(repasDuJour(s, v).mange && repasDuJour(s, v).plat, 'il a mangé un plat (le pain de la boîte)');
+  const [, apres] = servicesDuJour(s, v);
+  assertEqual(apres, TA.ACTIONS + DATA.VILLAGE.CADENCE.PLAT, 'l\'après-midi : huit, une de plus après un plat');
+  const A = matin + apres;
   assertEqual(actionsDues(s, v, 17), A, 'après : toutes');
-  const midi = actionsDues(s, v, 12);
-  assert(midi > 0 && midi < A, 'à midi : une partie');
-  // (la journée qui avance : le moteur fait le travail à l'heure)
-  while (clockHours(s) < 12) tick(s, 5);
-  assertEqual(v.travail.actions, actionsDues(s, v), 'ce que l\'heure doit');
+  assertEqual(v.travail.gestes, actionsDues(s, v), 'ce que l\'heure doit');
   assert(avancerTaches(s) === 0, 'rien de plus d\'ici la prochaine action');
   const moi = cote(s);
   runNight(s);

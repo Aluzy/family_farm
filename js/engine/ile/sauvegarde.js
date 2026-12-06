@@ -106,6 +106,15 @@ function decoderTableaux(s, longueur) {
  */
 export function versSauvegarde(ile, cat = catalogue()) {
   ile.aSauver.clear();
+  return ileEnDonnees(ile, cat);
+}
+
+/**
+ * L'île entière en données, sans rien toucher à l'île (l'empreinte d'une partie : js/engine/commandes.js).
+ * @param {import('./vie.js').Ile} ile
+ * @returns {object}
+ */
+export function ileEnDonnees(ile, cat = catalogue()) {
   return {
     format: FORMAT,
     version: VERSION,

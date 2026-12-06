@@ -15,8 +15,10 @@
 
 import { amitieDuJoueur, arriverVillageois, attribuer, avancerJusqua, DATA, donnerOutil, empreintePartie, executerCommande, horlogeDe, journeeDuVillage, mulberry32, pointsAmitie, positionVillageois, refusDuRole, testMaisonVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { garderIle } from '../../js/engine/ile/jeu.js';
 
-const cloner = (v) => JSON.parse(JSON.stringify(v));
+// (une copie de la partie, son île vivante écrite d'abord, comme le jeu la copie : js/ui/synchro.js)
+const cloner = (v) => { garderIle(v); return JSON.parse(JSON.stringify(v)); };
 const PAS_PAR_HEURE = (DATA.TEMPS.SECONDES_PAR_HEURE * 1000) / DATA.VILLAGE.EN_LIGNE.PAS_MS;   // 6
 const A = 'c-alex', B = 'c-sam';
 const ACCUEIL = DATA.VILLAGE.AMITIE.ACCUEIL;

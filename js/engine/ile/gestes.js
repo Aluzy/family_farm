@@ -5,8 +5,8 @@
    - Un geste qui coûte : GESTES.ACTIONS (labourer, arroser, couper, piocher, faucher, pêcher, cueillir, cuisiner).
      Les autres ne coûtent rien (ramasser au sol, semer, récolter, fabriquer, tondre, moudre…).
    - La qualité de l'outil élargit le geste (F12), elle ne donne pas de geste de plus.
-   - Un repas, à n'importe quelle heure, remet les compteurs à 0 ; un plat donne PLAT geste de plus par outil jusqu'au
-     repas suivant ; les plats du four et les fromages riches, leurs gestes de plus jusqu'à 22 h (effets-plats.js).
+   - Un repas, à n'importe quelle heure, remet les compteurs à 0 ; un plat donne PLAT geste de plus par outil (un de
+     plus le restaurant bâti) jusqu'au repas suivant ; les plats du four et les fromages riches, leurs gestes de plus jusqu'à 22 h (effets-plats.js).
    - Une journée sans repas retire FAIM geste par outil le lendemain ; une absence (des jours sans jouer) ne retire
      rien (sans pénalité, § 13). Le repas de la famille, la nuit, nourrit les autres membres, pas le joueur.
    - L'Arbre des technologies (effet gestes : { outil: n } ; sommeilRepu : la faim d'hier ne retire rien ; gouter : tout
@@ -18,6 +18,7 @@ import { DATA } from '../catalog.js';
 import { gestesEquipement } from '../equipement.js';
 import { levelReached } from '../levels.js';
 import { techEffects, techFlag } from '../techtree.js';
+import { projetBati } from './economie.js';
 import { actionsDuPlat } from './effets-plats.js';
 
 const G = () => DATA.PERSONNAGE.GESTES;
@@ -110,7 +111,7 @@ export function faireGeste(state, action) {
 
 /**
  * Le joueur mange `item` : les compteurs repartent à 0 ; un plat (tout repas, avec le Goûter) donne PLAT geste de plus
- * par outil.
+ * par outil, un de plus le restaurant bâti.
  * @param {object} state
  * @param {string} item
  */
@@ -118,7 +119,9 @@ export function repasDuJoueur(state, item) {
   const g = gestesDe(state);
   const def = DATA.OBJETS[item] || {};
   g.faits = {};
-  g.plat = def.plat || techFlag(state, 'gouter') ? Number(G().PLAT) || 0 : 0;
+  // (F20 : le restaurant bâti, une de plus : VILLAGE.CADENCE.RESTAURANT, comme pour les villageois)
+  const restaurant = projetBati(state, 'restaurant') ? Number((DATA.VILLAGE.CADENCE || {}).RESTAURANT) || 0 : 0;
+  g.plat = def.plat || techFlag(state, 'gouter') ? (Number(G().PLAT) || 0) + restaurant : 0;
   g.mange = true;
 }
 

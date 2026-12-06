@@ -10,7 +10,7 @@
    ========================================================================== */
 
 import { addItem, arriverVillageois, attribuer, bilanJour, bilanVillageois, botReattribuer, DATA, donnerOutil, entreesPeriode, manqueCourt, runNight, soldeLePlusBas, tableauVillage, testBatir, testMaisonVillageois, trierTableau, valeurPort, prixIle } from '../../js/engine/index.js';
-import { actionsDuJour, tacheDef } from '../../js/engine/taches.js';
+import { actionsDuJour } from '../../js/engine/taches.js';
 import { cadenceDuRepas } from '../../js/engine/villageois.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
@@ -176,7 +176,10 @@ test('la nuit : le jour de repos est noté (son repas, aucun produit) ; la cuisi
   boite(s, { pain: 60 });
   runNight(s);
   const Jf = v.journal[v.journal.length - 1];
-  assert(!Jf.repos && Jf.actions > 0 && Jf.actions <= tacheDef('fauchage').ACTIONS - 1, `une action de moins : ${Jf.actions}`);
+  // (F20 : le matin, une de moins ; à midi, du pain : l'après-midi, une de plus)
+  const A = DATA.TACHES.ACTIONS;
+  assert(!Jf.repos, 'il travaille');
+  assertEqual(Jf.actions, A + DATA.VILLAGE.CADENCE.FAIM + A + DATA.VILLAGE.CADENCE.PLAT, `une action de moins le matin : ${Jf.actions}`);
   // sans lit la nuit d'avant (v.repos) : il se repose, et ce jour-là s'écrit « repos »
   v.repos = true;
   runNight(s);

@@ -49,7 +49,7 @@ function cuisine(s) {
 
 test('GARDE_MANGER : la réserve, ses choix, la cuisine du village (ses plats existent, à la cuisinière ou au four)', () => {
   assert(GM && GM.RESERVES.includes(GM.RESERVE), 'la réserve par défaut est un des choix');
-  assert(GM.CUISINE.ACTIONS > DATA.TACHES.LISTE.cuisine.ACTIONS, 'la cuisine du village fait plus de plats que la cuisine d\'I3c');
+  assert(GM.CUISINE.ACTIONS === undefined, 'F20 : les plats d\'un service sont les ACTIONS de toutes les tâches (TACHES.ACTIONS)');
   for (const r of GM.CUISINE.RECETTES) assert(DATA.RECETTES[r] && ['cuisine', 'four'].includes(DATA.RECETTES[r].station), r);
   assert(GM.CUISINE.PHRASES.length && GM.CUISINE.NOM && GM.CUISINE.SANS, 'ses textes');
 });
@@ -167,34 +167,39 @@ test('la cuisine du village : désignée d\'un appui, une cuisinière ou un four
   assert(designerCuisine(s, t, false).ok && !cuisineDuVillage(s), 'reprise');
 });
 
-test('un cuisinier : ACTIONS plats par jour, du garde-manger au garde-manger, l\'huile au coffre ; la file du joueur libre', () => {
+test('un cuisinier : TACHES.ACTIONS plats par service, du garde-manger au garde-manger, l\'huile au coffre ; la file du joueur libre', () => {
   const { s, V: [a] } = ile(1, { oeuf: 10 });
   cuisine(s);
   const huile = countItem(s, 'huile');
   addItem(s, 'huile', 4);
   attribuer(s, a.id, 'cuisine');
   const r = tachesNuit(s)[a.id];
-  assertEqual(r.actions, Math.min(GM.CUISINE.ACTIONS, 3), 'trois plats : dix œufs, trois par plat');
+  assertEqual(r.actions, Math.min(DATA.TACHES.ACTIONS, 3), 'trois plats : dix œufs, trois par plat');
   const plats = etatGardeManger(s).aujourdhui.plats, n = Object.values(plats).reduce((t, x) => t + x, 0);
   assertEqual(n, r.actions, 'autant de plats, rangés au garde-manger');
   assert(plats.omelette >= 1 && plats.mayonnaise >= 1, 'l\'omelette et la mayonnaise : la variété');
-  for (const [o, k] of Object.entries(plats)) assert((contenuGardeManger(s)[o] || 0) >= k, `${o} au garde-manger`);
+  // (F20 : à midi, il a mangé au garde-manger, un plat d'abord)
+  const midi = (a.travail.repas && a.travail.repas.mange) || {};
+  for (const [o, k] of Object.entries(plats)) assert((contenuGardeManger(s)[o] || 0) >= k - (midi[o] || 0), `${o} au garde-manger`);
   assertEqual(contenuGardeManger(s).oeuf || 0, 10 - 3 * n, 'les œufs pris au garde-manger');
   assertEqual(countItem(s, 'huile'), huile + 4 - (plats.omelette || 0), 'l\'huile prise au coffre');
   assertEqual(s.stations.cuisine.tache, null, 'la cuisinière du joueur reste libre');
   assert(a.travail.utilise.oeuf >= 3, 'ce qu\'il a pris compte dans son coût (le tableau)');
 });
 
-test('deux cuisiniers font deux fois plus de plats ; sans ingrédient, la cuisine attend et le dit', () => {
+test('deux cuisiniers font plus de plats qu\'un ; sans ingrédient, la cuisine attend et le dit', () => {
   // (au réfrigérateur commun : pas de limite de sortes, ses unités)
   const { s, V: [a, b] } = ile(2);
   cuisine(s);
   assert(testBatir(s, 'frigo').ok && designerGardeManger(s, true, 'frigo').ok, 'le réfrigérateur commun');
-  addItem(s, 'oeuf', 24); addItem(s, 'champignon', 10); addItem(s, 'huile', 10);
-  assert(moveToFridge(s, 'oeuf', 24).ok && moveToFridge(s, 'champignon', 10).ok, 'rangés au frais');
+  s.frigo.niveau = 3; // (F20 : de quoi faire plus d'un service)
+  addItem(s, 'oeuf', 36); addItem(s, 'champignon', 10); addItem(s, 'huile', 12);
+  assert(moveToFridge(s, 'oeuf', 36).ok && moveToFridge(s, 'champignon', 10).ok, 'rangés au frais');
   attribuer(s, a.id, 'cuisine'); attribuer(s, b.id, 'cuisine');
   const r = tachesNuit(s);
-  assertEqual(r[a.id].actions + r[b.id].actions, 2 * GM.CUISINE.ACTIONS, 'deux fois plus');
+  // (F20 : chacun ses services ; à deux, plus de plats qu'un service seul, jusqu'à ce que les ingrédients manquent)
+  assert(r[a.id].actions > 0 && r[b.id].actions > 0, 'chacun cuisine');
+  assert(r[a.id].actions + r[b.id].actions > DATA.TACHES.ACTIONS, 'deux fois plus qu\'un seul service');
   const vide = ile(1);
   cuisine(vide.s);
   assertEqual(prochainPlat(vide.s), null, 'rien à cuisiner');

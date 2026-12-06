@@ -2,7 +2,7 @@
    Tests du moteur : les gestes du jour (docs/jeu.md § 16, F20 ; js/engine/ile/gestes.js).
    - 8 gestes par jour et par outil au niveau 1, +1 par niveau ; ramasser, semer, récolter ne coûtent rien ;
    - un outil épuisé refuse ses gestes (les autres outils restent) ; l'automatisation ne coûte rien ;
-   - un repas remet les compteurs à 0 ; un plat donne +1 par outil ; manger sans avoir rien entamé ne sert à rien ;
+   - un repas remet les compteurs à 0 ; un plat donne +1 par outil (+2 au restaurant) ; manger sans avoir rien entamé ne sert à rien ;
    - le lendemain : tout repart ; une journée sans repas en retire 1 ; une absence, rien ;
    - les plats du four et les fromages riches : des gestes de plus jusqu'à 22 h.
    Lancer seul : node tests/run-tests.mjs ile-gestes.
@@ -97,6 +97,12 @@ test('un repas relance les gestes ; un plat donne +1 par outil ; manger sans rie
   addItem(s, 'carotte', 1);
   eatSnack(s, 'carotte');
   assertEqual(gestesMax(s, 'hache'), 8, 'le repas suivant, de base : le +1 s’en va');
+  // (le restaurant bâti : un plat donne une de plus, comme aux villageois)
+  s.economie.faits = [...(s.economie.faits || []), { sorte: 'restaurant' }];
+  spendEnergy(s, 'couper');
+  addItem(s, 'pain', 1);
+  eatSnack(s, 'pain');
+  assertEqual(gestesMax(s, 'hache'), 8 + G.PLAT + DATA.VILLAGE.CADENCE.RESTAURANT, 'au restaurant : +2');
 });
 
 test('le lendemain : tout repart ; une journée sans repas en retire 1 ; une absence, rien', () => {

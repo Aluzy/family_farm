@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import { actionCost, arriverVillageois, buildAtelier, attribuer, awakeMsAtHour, countItem, craft, craftStatus, DATA, testMaisonVillageois } from '../../js/engine/index.js';
-import { actionsDuJour } from '../../js/engine/taches.js';
+import { servicesDuJour } from '../../js/engine/taches.js';
 import { niveauOutil } from '../../js/engine/ile/niveaux-outils.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
@@ -72,11 +72,10 @@ test('les données : cinq paliers par outil, leurs recettes (des lames dès le f
   assertEqual(DATA.HOUE.NIVEAUX.map((n) => n.fort.length), [3, 4, 6, 8, 9]);
   assertEqual(DATA.FAUX.NIVEAUX.map((n) => [n.fibre, n.rayon]), [[1, 16], [1, 24], [2, 24], [2, 32], [3, 40]]);
   const T = DATA.TACHES.LISTE;
-  assertEqual(['bois', 'pierre', 'fauchage', 'champs'].map((t) => [T[t].PALIERS.outil, T[t].PALIERS.ACTIONS]), [
-    ['hache', [6, 8, 10, 12, 15]], ['pioche', [6, 8, 10, 12, 15]], ['faux', [8, 10, 12, 15, 18]], ['houe', [12, 14, 16, 19, 22]],
+  // (F20 : chaque palier au-dessus de la pierre ajoute une action par service ; plus d'ACTIONS par tâche)
+  assertEqual(['bois', 'pierre', 'fauchage', 'champs'].map((t) => [T[t].PALIERS, T[t].ACTIONS]), [
+    [{ outil: 'hache' }, undefined], [{ outil: 'pioche' }, undefined], [{ outil: 'faux' }, undefined], [{ outil: 'houe' }, undefined],
   ]);
-  // (le palier en pierre ne change rien : les ACTIONS de la tâche)
-  for (const t of ['bois', 'pierre', 'fauchage', 'champs']) assertEqual(T[t].PALIERS.ACTIONS[0], T[t].ACTIONS, t);
 });
 
 /* ---------- les gestes, les améliorations ---------- */
@@ -150,19 +149,20 @@ test('la faux sur l\'île : la fibre de son palier', () => {
 
 /* ---------- les villageois ---------- */
 
-test('les actions du jour d\'un villageois suivent le palier de son outil', () => {
+test('les actions d\'un service d\'un villageois : une de plus par palier de son outil au-dessus de la pierre', () => {
   const s = avecPaliers(1);
   poserPortEssai(s);
   boite(s, { pain: 60 });
   assert(testMaisonVillageois(s).ok, 'la maison');
   const { villageois: v } = arriverVillageois(s, { direct: true });
-  const actions = (tache) => { assert(attribuer(s, v.id, tache).ok, tache); return actionsDuJour(s, v); };
+  const actions = (tache) => { assert(attribuer(s, v.id, tache).ok, tache); return servicesDuJour(s, v)[0]; };
   const par = (n) => {
     for (const o of Object.keys(OUTILS)) s.outils['niveau' + o.charAt(0).toUpperCase() + o.slice(1)] = n;
     return ['bois', 'pierre', 'fauchage', 'champs'].map(actions);
   };
-  assertEqual([1, 2, 3, 4, 5].map(par), [[6, 6, 8, 12], [8, 8, 10, 14], [10, 10, 12, 16], [12, 12, 15, 19], [15, 15, 18, 22]]);
-  // (sans la houe, les champs gardent leurs ACTIONS)
+  const A = DATA.TACHES.ACTIONS;
+  assertEqual([1, 2, 3, 4, 5].map(par), [0, 1, 2, 3, 4].map((k) => [A + k, A + k, A + k, A + k]));
+  // (sans la houe, les champs gardent les ACTIONS d'un service)
   s.potager.houe = false;
-  assertEqual(actions('champs'), DATA.TACHES.LISTE.champs.ACTIONS);
+  assertEqual(actions('champs'), A);
 });

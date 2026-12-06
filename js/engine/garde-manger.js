@@ -31,7 +31,7 @@ import { dishHappiness } from './bonheur.js';
    La cuisine du village : une cuisinière ou un four posés (dans une pièce close), désignés « du village »
    (state.gardeManger.cuisines : leurs cases, CUISINE.MAX au plus ; la commande village.cuisine). Avec un garde-manger
    commun, la tâche « cuisine » (I3c) devient la cuisine du village (cuisineDuVillage) : le cuisinier se tient devant
-   un de ces blocs (deux postes par bloc : on y cuisine à deux), fait CUISINE.ACTIONS plats par jour (platDuVillage : les
+   un de ces blocs (deux postes par bloc : on y cuisine à deux), fait TACHES.ACTIONS plats par service, deux services par jour (F20 ; platDuVillage : les
    ingrédients qui se mangent pris au garde-manger, ceux qui ne s'y rangent pas — la farine, l'huile, le sucre — au
    coffre, l'eau au réservoir ; le plat rangé au garde-manger, sinon au coffre), sans passer par la file de la station
    du joueur (elle reste libre pour lui). Plusieurs cuisiniers font plus de plats ; deux amis, une action de plus

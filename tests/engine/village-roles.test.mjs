@@ -17,8 +17,10 @@
 
 import { arriverVillageois, attribuer, chroniqueDe, COMMANDES, DATA, empreintePartie, executerCommande, farmTerrain, GRILLE_ILE, horlogeDe, nomDe, noterChronique, refusDuRole, reglagesMonde, roleDemande, ROLES_MONDE, testMaisonVillageois, trouverVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { garderIle } from '../../js/engine/ile/jeu.js';
 
-const cloner = (v) => JSON.parse(JSON.stringify(v));
+// (une copie de la partie, son île vivante écrite d'abord, comme le jeu la copie : js/ui/synchro.js)
+const cloner = (v) => { garderIle(v); return JSON.parse(JSON.stringify(v)); };
 const A = 'c-alex', B = 'c-sam';
 const RANG = Object.fromEntries(ROLES_MONDE.map((r, i) => [r, i]));
 

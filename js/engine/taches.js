@@ -18,7 +18,7 @@ import { comptoirDuPort, lieuPort, portOuvert } from './port.js';
 import { sellItem } from './market.js';
 import { noterVenteBac } from './bac.js';
 import { bumpCounter } from './campaign.js';
-import { trouverVillageois, villageoisDe } from './villageois.js';
+import { bonusDuPlat, repasDuMidi, trouverVillageois, villageoisDe } from './villageois.js';
 import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
 import { connaissance } from './villageois-liens.js';
 import { liensSignature } from './liens.js';
@@ -266,13 +266,24 @@ function ciblesDe(state, id, L, o) {
 // l'herbe fauchée, la cueillette du jour, le verger, les blocs, les stations, les bêtes, le port, les parcelles. Rien
 // n'est parcouru : la journée du village et les postes le relisent souvent. (I9g : le nombre de blocs, compté une fois
 // par pas en lot, blocs.js memoEnLot : la signature est refaite des dizaines de fois par pas)
+// L'île vivante et sa version, pour les clés des postes gardés : ile.version compte ses changements sans être
+// sauvegardée (une île relue repart de 0) ; chaque île vivante a donc son numéro, pour qu'une île relue ne retrouve
+// pas les postes gardés d'une autre (le monde partagé, rejoué à froid, en relit une à côté de la sienne).
+const numerosDesIles = new WeakMap();
+let dernierNumeroIle = 0;
+function versionDeLIle(ile) {
+  if (!ile) return 0;
+  if (!numerosDesIles.has(ile)) numerosDesIles.set(ile, ++dernierNumeroIle);
+  return `${numerosDesIles.get(ile)}.${ile.version || 0}`;
+}
+
 export function signatureTaches(state) {
   const O = state.outils || {}, n = (x) => (x && typeof x === 'object' ? Object.keys(x).length : 0);
   const S = state.stations || {}, P = state.poulailler, E = state.paturage;
   return [jourDe(state), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0,
     ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
     P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length, lieuPort(state) ? 1 : 0,
-    estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${(ileDeLaPartie(state) || {}).version || 0}` : 0,
+    estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${versionDeLIle(ileDeLaPartie(state))}` : 0,
     ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state)].join(':');
 }
 
@@ -505,7 +516,7 @@ export function tachesPour(state, id) {
     // (fiche I3e : la cuisine du village a son nom et ce qu'elle donne)
     const village = t === 'cuisine' && cuisineDuVillage(state), CU = ((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE) || {};
     return {
-      id: t, nom: village ? CU.NOM || d.nom : d.nom, icone: d.icone, outil: d.outil || null, donne: village ? 'des plats pour le garde-manger commun, avec ce qu\'il contient' : d.donne || '', actions: village ? Math.max(1, Number(CU.ACTIONS) || d.ACTIONS) : d.ACTIONS,
+      id: t, nom: village ? CU.NOM || d.nom : d.nom, icone: d.icone, outil: d.outil || null, donne: village ? 'des plats pour le garde-manger commun, avec ce qu\'il contient' : d.donne || '', actions: parService(),
       manque: tacheManque(state, v, t), choisie: v.tache === t, prise: V.filter((x) => x !== v && x.tache === t).map((x) => x.prenom),
     };
   });
@@ -795,8 +806,10 @@ function uneAction(state, v, pres) {
 // Sa journée de travail (v.travail), remise à zéro un autre jour.
 function travailDe(state, v) {
   const j = jourDe(state);
-  if (!objet(v.travail) || v.travail.jour !== j) v.travail = { jour: j, tache: v.tache || null, actions: 0, produit: {}, utilise: {}, essai: 0 };
+  if (!objet(v.travail) || v.travail.jour !== j) v.travail = { jour: j, tache: v.tache || null, actions: 0, gestes: 0, produit: {}, utilise: {}, essai: 0 };
   v.travail.tache = v.tache || null;
+  // (une journée commencée avant F20 : toutes ses actions coûtaient)
+  if (!Number.isFinite(v.travail.gestes)) v.travail.gestes = Number(v.travail.actions) || 0;
   return v.travail;
 }
 
@@ -839,39 +852,96 @@ function travailADeux(state) {
   return m;
 }
 
-// Ses actions du jour : ACTIONS de sa tâche, et (I6b) celle du travail à deux avec un ami.
-export function actionsDuJour(state, v) {
+/* ---------- F20 : deux services par jour, et le repas de midi (docs/jeu.md § 16) ----------
+   Un villageois au travail fait deux services de TACHES.ACTIONS actions (une de plus par palier de l'outil de la ferme
+   au-dessus du premier, PALIERS), chacun sur la moitié de ses heures de travail. À la mi-journée, il mange
+   (villageois.js repasDuMidi : au garde-manger, au réfrigérateur ou à la boîte du village, les plats d'abord) : un plat
+   lui donne VILLAGE.CADENCE.PLAT action de plus au second service (et RESTAURANT, le restaurant bâti) ; sans de quoi
+   manger à sa faim, il se repose l'après-midi, et sa nuit lui retire CADENCE.FAIM action à chaque service le lendemain
+   (v.cadence). Un artisan (ses lots) et la tournée du port (ses voyages) font un seul service et mangent la nuit. Aux
+   champs, seuls labourer et arroser comptent (récolter, semer ne coûtent rien) : T.gestes compte les actions qui
+   coûtent, T.actions toutes. */
+
+const parService = () => Math.max(1, Math.floor(Number(TA().ACTIONS) || 8));
+const GESTES_LIBRES = { champs: ['recolter', 'planter'] };
+
+// Sa tâche se fait-elle en deux services (pas un commerce, pas la tournée du port) ?
+export function auxServices(v) {
   const def = tacheDef(v && v.tache);
-  if (!def) return 0;
-  // (fiche I5a : un artisan fait ses lots, pas plus : ni à deux ni avec une machine)
-  // (F19 : sa cadence, d'après son repas de la nuit : v.cadence, villageois.js cadenceDuRepas)
-  const cadence = Number(v.cadence) || 0;
-  if (def.commerce) { const c = commerceDuVillageois(state, v.id); return c ? Math.max(0, lotsDuJour(c) + cadence) : 0; }
-  // (fiche I2b : un charretier fait les voyages de la charrette qui lui reviennent aujourd'hui, ni plus ni moins)
-  if (v.tache === 'navette') return voyagesDuJour(state).voyages.filter((x) => x.charretier === v.id).length;
-  // (fiche I3e : la cuisine du village fait GARDE_MANGER.CUISINE.ACTIONS plats par jour)
-  // (F12, docs/jeu.md § 16 : l'outil de la ferme à un palier plus haut lui donne plus d'actions, PALIERS)
-  const P = def.PALIERS, palier = P ? niveauOutil(state, P.outil) : 0;
-  const actions = palier && Number.isInteger(P.ACTIONS[palier - 1]) ? P.ACTIONS[palier - 1] : def.ACTIONS;
-  const base = v.tache === 'cuisine' && cuisineDuVillage(state) ? Math.max(1, Number(((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {}).ACTIONS) || def.ACTIONS) : actions;
-  return Math.max(0, base + (travailADeux(state).get(v.id) || 0) + cadence);
+  return !!def && !def.commerce && v.tache !== 'navette';
 }
 
-// Combien d'actions il devrait avoir faites à l'heure `h` : ses actions du jour, à parts égales sur ses heures de
-// travail.
+// Le repas de midi d'aujourd'hui (villageois.js repasDuMidi), ou null.
+export function repasDuJour(state, v) {
+  const T = v && v.travail;
+  return T && T.jour === jourDe(state) && objet(T.repas) ? T.repas : null;
+}
+
+// Ce que le repas `r` ajoute au second service : PLAT (et RESTAURANT) avec un plat ; 0 sans.
+export function bonusDuRepas(state, r) {
+  return r && r.plat ? bonusDuPlat(state) : 0;
+}
+
+// Les actions de ses deux services aujourd'hui : [le matin, l'après-midi] (l'après-midi : 0 avant son repas de midi,
+// ou s'il n'a pas mangé à sa faim). Un commerce, la tournée : [ses lots ou ses voyages, 0].
+export function servicesDuJour(state, v) {
+  const def = tacheDef(v && v.tache);
+  if (!def) return [0, 0];
+  // (F19 : la cadence d'hier, v.cadence, villageois.js : la faim une de moins ; un artisan, son repas de la nuit ±1)
+  const cadence = Number(v.cadence) || 0;
+  // (fiche I5a : un artisan fait ses lots, pas plus : ni à deux ni avec une machine)
+  if (def.commerce) { const c = commerceDuVillageois(state, v.id); return [c ? Math.max(0, lotsDuJour(c) + cadence) : 0, 0]; }
+  // (fiche I2b : un charretier fait les voyages de la charrette qui lui reviennent aujourd'hui, ni plus ni moins)
+  if (v.tache === 'navette') return [voyagesDuJour(state).voyages.filter((x) => x.charretier === v.id).length, 0];
+  // (F12, F20 : l'outil de la ferme à un palier plus haut, une action de plus par service et par palier)
+  const P = def.PALIERS, palier = P ? niveauOutil(state, P.outil) : 0;
+  const base = parService() + Math.max(0, palier - 1);
+  // (la faim d'hier, une action de moins pour la journée, et I6b : le travail à deux, une action de plus par jour à eux
+  // deux : au premier service)
+  const matin = Math.max(0, base + cadence + (travailADeux(state).get(v.id) || 0));
+  const r = repasDuJour(state, v);
+  const apres = r && !(r.faim > 0) ? Math.max(0, base + bonusDuRepas(state, r)) : 0;
+  return [matin, apres];
+}
+
+// Ses actions du jour : celles de ses deux services.
+export function actionsDuJour(state, v) {
+  const [a, b] = servicesDuJour(state, v);
+  return a + b;
+}
+
+// La part de ses heures de travail passée à l'heure `h` : { fait, total }.
+function avanceeDuTravail(state, v, h) {
+  const { l, total } = heuresDeTravail(state, v);
+  return { fait: l.reduce((t, [de, a]) => t + Math.max(0, Math.min(h, a) - de), 0), total };
+}
+
+// Est-ce l'heure de son repas de midi (la moitié de ses heures de travail passée) ?
+function aMidi(state, v, h = clockHours(state)) {
+  const { fait, total } = avanceeDuTravail(state, v, h);
+  return total > 0 && fait >= total / 2 - 1e-9;
+}
+
+// Combien d'actions (qui coûtent) il devrait avoir faites à l'heure `h` : celles de chaque service, à parts égales
+// sur sa moitié de ses heures de travail (un service seul : sur toutes).
 export function actionsDues(state, v, h = clockHours(state)) {
   const def = tacheDef(v.tache);
   if (!def || !travailleAujourdhui(state, v)) return 0;
-  const { l, total } = heuresDeTravail(state, v);
+  const { fait, total } = avanceeDuTravail(state, v, h);
   if (!(total > 0)) return 0;
-  const n = actionsDuJour(state, v);
-  const fait = l.reduce((t, [de, a]) => t + Math.max(0, Math.min(h, a) - de), 0);
-  return Math.min(n, Math.floor((n * fait) / total + 1e-9));
+  const [s1, s2] = servicesDuJour(state, v);
+  const part = (n, f, sur) => Math.min(n, Math.floor((n * f) / sur + 1e-9));
+  if (!auxServices(v)) return part(s1, fait, total);
+  const moitie = total / 2;
+  if (fait < moitie - 1e-9) return part(s1, fait, moitie);
+  return s1 + part(s2, fait - moitie, moitie);
 }
 
 // Une action faite : son compte et ce qu'elle a donné.
 function noterAction(v, T, r) {
   T.actions += 1;
+  // (F20 : aux champs, récolter et semer ne coûtent rien)
+  if (!(r.champ && (GESTES_LIBRES[v.tache] || []).includes(r.champ.type))) T.gestes = (Number(T.gestes) || 0) + 1;
   for (const [k, n] of Object.entries(r.produit || {})) if (n > 0) T.produit[k] = (T.produit[k] || 0) + n;
   // (I3d : ce qu'elle a pris au coffre, que le tableau compte dans son coût : tableau.js)
   if (!objet(T.utilise)) T.utilise = {};
@@ -903,7 +973,7 @@ function travailler(state, v, dues, nuit = false) {
     const s = (journeeDuVillage(state).get(v.id) || []).find((x) => x.etat === 'travail' && h >= x.de && h < x.a);
     if (s && s.lieu) pres = Number.isInteger(s.lieu.vers) ? s.lieu.vers : s.lieu.case;
   }
-  for (let garde = 0; T.actions < dues && garde < 60; garde++) {
+  for (let garde = 0; (Number(T.gestes) || 0) < dues && garde < 60; garde++) {
     const r = uneAction(state, v, pres);
     if (!r || !r.ok) { T.essai = maintenant + Math.max(0.1, Number(TA().ESSAI) || 0.5); break; }
     noterAction(v, T, r);
@@ -929,7 +999,10 @@ export function avancerTaches(state) {
   for (const v of villageoisDe(state)) {
     if (!v.tache || v.tache === 'navette' || !travailleAujourdhui(state, v)) continue;
     const dues = actionsDues(state, v);
-    if (dues > travailDe(state, v).actions) n += travailler(state, v, dues);
+    const T = travailDe(state, v);
+    if (dues > T.gestes) n += travailler(state, v, dues);
+    // (F20 : la moitié de ses heures de travail passée, il mange : villageois.js repasDuMidi)
+    if (auxServices(v) && !repasDuJour(state, v) && aMidi(state, v)) T.repas = repasDuMidi(state, v);
   }
   return n;
 }
@@ -944,12 +1017,15 @@ export function tachesNuit(state) {
   // village, notée au premier charretier du jour)
   avancerCharrette(state, true);
   rationDuCheval(state);
-  for (const v of villageoisDe(state)) {
-    if (!v.tache) continue;
-    const T = travailDe(state, v);
-    if (v.tache !== 'navette' && travailleAujourdhui(state, v)) travailler(state, v, actionsDuJour(state, v), true);
-    out[v.id] = { tache: v.tache, actions: T.actions, produit: { ...T.produit } };
-  }
+  const V = villageoisDe(state).filter((v) => v.tache);
+  for (const v of V) travailDe(state, v);
+  const auTravail = V.filter((v) => v.tache !== 'navette' && travailleAujourdhui(state, v));
+  // (F20 : tous font leur premier service, puis mangent à midi s'ils ne l'ont pas fait, puis le second : comme le
+  // jour, aucun ne prend tout avant les autres)
+  for (const v of auTravail) if (auxServices(v)) travailler(state, v, servicesDuJour(state, v)[0], true);
+  for (const v of auTravail) if (auxServices(v) && !repasDuJour(state, v)) v.travail.repas = repasDuMidi(state, v);
+  for (const v of auTravail) travailler(state, v, actionsDuJour(state, v), true);
+  for (const v of V) out[v.id] = { tache: v.tache, actions: v.travail.actions, produit: { ...v.travail.produit } };
   return Object.keys(out).length ? out : null;
 }
 
@@ -1049,7 +1125,7 @@ export function quiFaitQuoi(state) {
     const etat = chantier ? 'chantier' : !def ? 'libre' : v.repos ? 'repos' : raison ? 'attend' : 'travail';
     return {
       id: v.id, prenom: v.prenom, genre: v.genre, tache: def ? v.tache : null, nom: def ? def.nom : '', icone: def ? def.icone : '', chantier: v.chantier || null,
-      outil: v.outil || null, etat, raison, actions: T ? T.actions : 0, sur: def ? actionsDuJour(state, v) : 0, produit: T ? { ...T.produit } : {},
+      outil: v.outil || null, etat, raison, actions: T ? Number(T.gestes ?? T.actions) || 0 : 0, sur: def ? actionsDuJour(state, v) : 0, produit: T ? { ...T.produit } : {},
     };
   });
 }

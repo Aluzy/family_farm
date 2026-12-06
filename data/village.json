@@ -9,9 +9,7 @@
     "js/engine/bac.js : un jour de bac, PORT.BAC.PERIODE, pendant que le bac est à quai, PORT.BAC.HEURES ; la page le",
     "met en route ; une journée finie avant, la nuit l'installe d'un coup). Il lui faut une maison libre (une pièce",
     "close du genre maison, marquée par une boîte aux lettres posée dehors contre sa porte, avec un lit que la",
-    "famille ne prend pas) ; à partir du deuxième, de quoi nourrir une bouche de plus (le rangement des repas, le",
-    "réfrigérateur ou la boîte à nourriture, couvre RESERVE_JOURS jours du besoin de tous les villageois, lui",
-    "compris : FAMILLE.AJ.adulte chacun, en énergie des objets) et de la place au village (un seul plafond : celui",
+    "famille ne prend pas) ; à partir du deuxième, de la place au village (F20 : plus de réserve de nourriture ; un seul plafond : celui",
     "de la place du village à son niveau, ILE.VILLAGE.NIVEAUX ; le port n'en fait plus venir). Le premier vient dès la",
     "première maison libre. Un seul par passage. BOURSE : ses pièces à l'arrivée. JOURNAL : les jours que garde son",
     "journal. TOC : sa bulle quand il frappe ; PHRASES : la ligne qu'il dit ensuite ({prenom} : son prénom), après",
@@ -19,14 +17,15 @@
   ],
   "VILLAGE": {
     "//CADENCE": [
-      "La cadence (docs/jeu.md § 16, F19 ; js/engine/villageois.js nuitDe, taches.js actionsDuJour) : ce qu'un villageois a",
-      "mangé la nuit règle ses actions du lendemain (un artisan : ses lots). FAIM : s'il n'a pas mangé à sa faim (même avec un",
-      "plat) ; PLAT : rassasié, s'il a eu un plat (un plat goûté à la table commune compte) ; RESTAURANT : de plus, le",
-      "restaurant communautaire bâti. Rassasié d'ingrédients de base : la cadence de sa tâche."
+      "Le repas et les actions (docs/jeu.md § 16, F19 et F20 ; js/engine/villageois.js repasDuMidi, taches.js",
+      "actionsDuJour). Un villageois au travail fait deux services de TACHES.ACTIONS actions : le matin, puis, à la mi-journée,",
+      "il mange (au garde-manger, au réfrigérateur ou à la boîte du village, les plats d'abord) et repart pour le second ;",
+      "PLAT : une action de plus au second service s'il a eu un plat, RESTAURANT : une encore, le restaurant bâti. Sans de",
+      "quoi manger à sa faim, il se repose l'après-midi, et FAIM le lendemain, au premier service. Un artisan garde ses lots et",
+      "mange la nuit : son repas les règle le lendemain (FAIM, PLAT, RESTAURANT). Qui ne travaille pas mange la nuit."
     ],
     "CADENCE": { "FAIM": -1, "PLAT": 1, "RESTAURANT": 1 },
     "ARRIVEE": {
-      "RESERVE_JOURS": 2,
       "BOURSE": 20,
       "JOURNAL": 7,
       "TOC": "Toc, toc !",
@@ -879,7 +878,7 @@
       "aux plats PLACES_PLATS places (des aliments différents de la boîte, qui n'en a que six ; des unités du réfrigérateur). JOURNAL : les jours que le garde-manger garde de ce qu'on y a",
       "déposé, cuisiné, mangé (le tableau des villageois, sa fenêtre).",
       "CUISINE : la cuisine du village, une cuisinière ou un four posés dans une pièce close, désignés « du village » (MAX blocs au",
-      "plus). Avec un garde-manger commun, la tâche « cuisine » est la sienne : le cuisinier fait ACTIONS plats par jour, tirés de",
+      "plus). Avec un garde-manger commun, la tâche « cuisine » est la sienne : le cuisinier fait TACHES.ACTIONS plats par service, tirés de",
       "RECETTES (débloquées, de la station d'un bloc du village) : le plat qui manque le plus au garde-manger, puis celui qui nourrit",
       "le mieux ; ce qui se mange est pris au garde-manger, la farine, l'huile, le sucre au coffre, l'eau au réservoir ; le plat va",
       "au garde-manger. Il ne prend pas la file de la station du joueur. Le soir, le village mange ensemble à la table commune : les",
@@ -894,7 +893,6 @@
       "JOURNAL": 7,
       "CUISINE": {
         "MAX": 2,
-        "ACTIONS": 4,
         "RECETTES": ["soupe_legumes", "ratatouille", "omelette", "omelette_champignons", "mayonnaise", "poisson_grille", "salade_tomates", "riz_au_lait", "gratin_patates", "quiche_epinards", "tarte_pommes", "tarte_fraises", "tarte_myrtilles", "pain_ail", "pain"],
         "NOM": "La cuisine du village",
         "SANS": "Le garde-manger commun n'a pas de quoi faire un plat du menu.",
@@ -1068,9 +1066,11 @@
     "SOCIAL.REPLIQUES.travail toutes les CAUSE s (la scène). ESSAI : une action sans rien à faire (rien de mûr, plus",
     "de poisson) se retente ESSAI h plus tard. RAYON : à combien de cases de sa maison il cherche un poste (les",
     "arbres, les rochers, l'herbe haute, les baies de la ferme).",
-    "LISTE : les tâches, dans l'ordre de la fiche. Chacune : nom, icone, ACTIONS (les actions qu'il fait par jour, à",
-    "parts égales sur ses créneaux de travail ; la nuit fait celles qui restent ; PALIERS : avec l'outil `outil` de la",
-    "ferme, ses actions du jour à chacun de ses paliers, docs/jeu.md § 16, F12), donne (ce que donne une action :",
+    "ACTIONS (F20) : les actions d'un service, pour toutes les tâches (deux services par jour, VILLAGE.CADENCE), à parts",
+    "égales sur la moitié de ses heures de travail ; la nuit fait celles qui restent. Aux champs, seuls labourer et",
+    "arroser comptent (récolter et semer ne coûtent rien, comme au joueur).",
+    "LISTE : les tâches, dans l'ordre de la fiche. Chacune : nom, icone, PALIERS (avec l'outil `outil` de la ferme, une",
+    "action de plus par service à chaque palier au-dessus du premier, docs/jeu.md § 16, F12 et F20), donne (ce que donne une action :",
     "celle du joueur), outil (l'outil qu'il faut : le joueur le fabrique à l'Atelier et le lui donne ; null : aucun),",
     "lieu (où est son poste), geste (celui des habitants, js/carte/ferme/habitants.js), emoji (la bulle à chaque action",
     "vue), SANS (ce que dit la fiche quand il n'y a pas de poste), PHRASES (ce qu'il dit au travail, quand on le",
@@ -1083,8 +1083,8 @@
     "branches, cailloux) ; le fauchage : un coup de faux (la fibre ; une botteleuse posée en fait de la paille) ; la",
     "cuisine : une préparation lancée à la cuisinière ou au four (RECETTES, la première dont les ingrédients sont là) ; la",
     "navette : la tournée du port, faite par la charrette du village (fiche I2b, CHARRETTE) : ses villageois en sont les",
-    "charretiers, qui se relaient ; une action est un voyage entier, la vente au comptoir à l'heure d'arrivée (ACTIONS ne",
-    "sert plus qu'à dire, dans la liste, qu'elle fait plusieurs voyages ; ils se comptent d'après la route et la vitesse).",
+    "charretiers, qui se relaient ; une action est un voyage entier, la vente au comptoir à l'heure d'arrivée (ses voyages se",
+    "comptent d'après la route et la vitesse, pas d'après ACTIONS).",
     "Les machines (fiche I8b, « conduire une chaîne ») : une action est un tour des machines de la ferme : il ramasse",
     "au coffre le tas au bout de chaque chaîne de production (une chaîne au tas plein repart), il jette dans son",
     "entonnoir les ingrédients du coffre, il verse au Moulin jusqu'à MOULIN blés (ceux qui ne sont pas gardés pour les",
@@ -1095,6 +1095,7 @@
   ],
   "TACHES": {
     "TRAVAIL": [[8, 11.5], [13.5, 16.5]],
+    "ACTIONS": 8,
     "PAUSE": 1,
     "POSTE": 2,
     "CAUSE": 26,
@@ -1102,69 +1103,69 @@
     "RAYON": 28,
     "LISTE": {
       "champs": {
-        "nom": "Les champs", "icone": "🌱", "ACTIONS": 12, "outil": null, "PALIERS": { "outil": "houe", "ACTIONS": [12, 14, 16, 19, 22] }, "lieu": "champs", "geste": "arrose", "emoji": "🌱",
+        "nom": "Les champs", "icone": "🌱", "outil": null, "PALIERS": { "outil": "houe" }, "lieu": "champs", "geste": "arrose", "emoji": "🌱",
         "donne": "une parcelle récoltée, arrosée ou ressemée",
         "SANS": "Il n'y a pas de parcelle labourée sur la ferme.",
         "PHRASES": ["Je m'occupe des champs.", "Ça pousse bien, cette année !", "Encore une rangée et je fais une pause."]
       },
       "betes": {
-        "nom": "Les bêtes", "icone": "🐔", "ACTIONS": 4, "outil": null, "lieu": "betes", "geste": "ramasse", "emoji": "🥚",
+        "nom": "Les bêtes", "icone": "🐔", "outil": null, "lieu": "betes", "geste": "ramasse", "emoji": "🥚",
         "donne": "les poules nourries, les œufs pris, un mouton tondu, le lait et la laine pris",
         "SANS": "Il n'y a ni poulailler ni étable avec des bêtes.",
         "PHRASES": ["Je soigne les bêtes.", "Les poules ont bon appétit ce matin !", "Doucement, ma belle…"]
       },
       "verger": {
-        "nom": "Le verger et les ruches", "icone": "🍎", "ACTIONS": 4, "outil": null, "lieu": "verger", "geste": "ramasse", "emoji": "🍎",
+        "nom": "Le verger et les ruches", "icone": "🍎", "outil": null, "lieu": "verger", "geste": "ramasse", "emoji": "🍎",
         "donne": "un arbre en fruits cueilli, une ruche pleine récoltée",
         "SANS": "Il n'y a ni arbre fruitier planté ni ruche.",
         "PHRASES": ["Je surveille le verger.", "Les abeilles sont de bonne humeur !", "Ces fruits sentent bon !"]
       },
       "bois": {
-        "nom": "Le bois", "icone": "🪵", "ACTIONS": 6, "outil": "hache", "PALIERS": { "outil": "hache", "ACTIONS": [6, 8, 10, 12, 15] }, "lieu": "arbre", "geste": "hache", "emoji": "🪵",
+        "nom": "Le bois", "icone": "🪵", "outil": "hache", "PALIERS": { "outil": "hache" }, "lieu": "arbre", "geste": "hache", "emoji": "🪵",
         "donne": "un coup de hache sur un arbre ou un buisson de l'île, comme le joueur : son bois, et sa graine quand il tombe",
         "SANS": "Il n'y a plus d'arbre debout près de sa maison.",
         "PHRASES": ["Je coupe du bois.", "Attention, ça va tomber !", "Du bon bois bien sec, pour l'hiver."]
       },
       "pierre": {
-        "nom": "La pierre et le minerai", "icone": "🪨", "ACTIONS": 6, "outil": "pioche", "PALIERS": { "outil": "pioche", "ACTIONS": [6, 8, 10, 12, 15] }, "lieu": "rocher", "geste": "pioche", "emoji": "🪨",
+        "nom": "La pierre et le minerai", "icone": "🪨", "outil": "pioche", "PALIERS": { "outil": "pioche" }, "lieu": "rocher", "geste": "pioche", "emoji": "🪨",
         "donne": "un coup de pioche sur un rocher de l'île, comme le joueur : sa pierre (le minerai d'un gisement, si la pioche a son niveau)",
         "SANS": "Il n'y a plus de rocher près de sa maison.",
         "PHRASES": ["Je casse des cailloux.", "Il est coriace, celui-là !", "Encore quelques coups…"]
       },
       "peche": {
-        "nom": "La pêche", "icone": "🎣", "ACTIONS": 6, "outil": "canne", "lieu": "rive", "geste": "peche", "emoji": "🐟",
+        "nom": "La pêche", "icone": "🎣", "outil": "canne", "lieu": "rive", "geste": "peche", "emoji": "🐟",
         "donne": "un lancer dans un lac ou la mer, depuis la rive la plus proche (le quota du jour du joueur)",
         "SANS": "Il n'y a ni lac ni mer où pêcher.",
         "PHRASES": ["Chut, ça mord !", "Le poisson se fait prier aujourd'hui.", "Rien de tel qu'une ligne à l'eau."]
       },
       "cueillette": {
-        "nom": "La cueillette", "icone": "🫐", "ACTIONS": 4, "outil": null, "lieu": "cueillette", "geste": "ramasse", "emoji": "🫐",
+        "nom": "La cueillette", "icone": "🫐", "outil": null, "lieu": "cueillette", "geste": "ramasse", "emoji": "🫐",
         "donne": "ce que l'île offre ce matin autour de sa maison : une baie, une branche, un caillou",
         "SANS": "L'île n'offre rien à cueillir ce matin.",
         "PHRASES": ["Je fais la cueillette.", "Les buissons sont pleins ce matin !", "Une pour le panier, une pour moi…"]
       },
       "fauchage": {
-        "nom": "Le fauchage et la paille", "icone": "🌾", "ACTIONS": 8, "outil": "faux", "PALIERS": { "outil": "faux", "ACTIONS": [8, 10, 12, 15, 18] }, "lieu": "herbe", "geste": "faux", "emoji": "🌾",
+        "nom": "Le fauchage et la paille", "icone": "🌾", "outil": "faux", "PALIERS": { "outil": "faux" }, "lieu": "herbe", "geste": "faux", "emoji": "🌾",
         "donne": "un coup de faux : FAUX.FIBRE fibre (une botteleuse posée en fait de la paille)",
         "SANS": "Il n'y a plus d'herbe haute près de sa maison.",
         "PHRASES": ["Je fauche l'herbe haute.", "Ça fera de la bonne paille.", "Quel parfum, l'herbe coupée !"]
       },
       "cuisine": {
-        "nom": "La cuisine", "icone": "🍲", "ACTIONS": 2, "outil": null, "lieu": "cuisine", "geste": "cuisine", "emoji": "🍲",
+        "nom": "La cuisine", "icone": "🍲", "outil": null, "lieu": "cuisine", "geste": "cuisine", "emoji": "🍲",
         "donne": "une préparation lancée à la cuisinière ou au four",
         "RECETTES": ["soupe_legumes", "ratatouille", "omelette", "poisson_grille", "salade_tomates", "pain", "gratin_patates", "tarte_pommes"],
         "SANS": "Il faut une cuisinière ou un four dans le foyer.",
         "PHRASES": ["Je prépare à manger pour tout le monde.", "Ça mijote !", "Une pincée de sel, et voilà."]
       },
       "chaine": {
-        "nom": "Conduire les machines", "icone": "🏭", "ACTIONS": 16, "outil": null, "lieu": "machine", "geste": "ramasse", "emoji": "⚙️",
+        "nom": "Conduire les machines", "icone": "🏭", "outil": null, "lieu": "machine", "geste": "ramasse", "emoji": "⚙️",
         "donne": "un tour des machines : il vide les chaînes, les alimente, les relance ; il verse le blé au Moulin, relance la fournée",
         "MOULIN": 10, "GARDE": 10, "FOURNEE": "pain",
         "SANS": "Il n'y a ni chaîne de production prête, ni Moulin, ni four sur la ferme.",
         "PHRASES": ["Je surveille les machines.", "Tout tourne rond !", "Encore une fournée et je vide la chaîne."]
       },
       "navette": {
-        "nom": "La tournée du port", "icone": "⚓", "ACTIONS": 2, "outil": null, "lieu": "port", "geste": "ramasse", "emoji": "💰",
+        "nom": "La tournée du port", "icone": "⚓", "outil": null, "lieu": "port", "geste": "ramasse", "emoji": "💰",
         "donne": "mener la charrette du village au port, voyage après voyage : les contrats, puis ce qui est marqué « à vendre »",
         "SANS": "Il n'y a pas de port sur l'île.",
         "PHRASES": ["Je descends au port.", "Le panier est lourd aujourd'hui !", "Je vends tout ça au comptoir."]
