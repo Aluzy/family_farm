@@ -54,12 +54,12 @@ const GUIDES = {
     cible: () => outil('pioche'),
   }),
   cuisiniere: () => (countItem(state, 'cuisiniere') > 0
-    ? { texte: () => 'Pose la <b>cuisinière</b> dans ton abri, sur la rangée du bas : 🔨 Construire.', cible: () => construire('cuisiniere') }
+    ? { texte: () => 'Pose la <b>cuisinière</b> dans une pièce close (des murs tout autour, une porte) : 🔨 Construire.', cible: () => construire('cuisiniere') }
     : { texte: () => 'Fabrique la <b>cuisinière</b> à l\'Atelier : 6 pierres et 4 planches.', cible: () => fabriquer(['cuisiniere']).cible || null, carte: () => fabriquer(['cuisiniere']).carte || null }),
-  cueillir: () => ({ texte: () => 'Chaque matin, des <b>buissons</b> portent des baies : touche-en un pour les cueillir.' }),
+  cueillir: () => ({ texte: () => 'Les <b>ronciers</b> portent des mûres, les <b>châtaigniers</b> des châtaignes : touche-en un qui en porte pour cueillir.' }),
   recolter: () => ({ texte: () => 'Touche une plante <b>mûre</b> pour la récolter. (Touche une plante : une bulle te dit quand elle sera mûre.)' }),
   carte: () => ({
-    texte: () => (carteOuverte() ? 'Voici le <b>grand monde</b> : ta ferme au milieu, le reste sous le brouillard.' : menuOpen ? 'Touche 🧭 <b>Carte du monde</b>.' : 'Ouvre la <b>carte du monde</b> : le menu (la flèche), puis 🧭 Carte du monde.'),
+    texte: () => (carteOuverte() ? 'Voici la <b>carte de l\'île</b> : ce que tu n\'as pas encore vu reste sous le brouillard.' : menuOpen ? 'Touche 🧭 <b>Carte de l\'île</b>.' : 'Ouvre la <b>carte de l\'île</b> : le menu (la flèche), puis 🧭 Carte de l\'île.'),
     cible: () => (carteOuverte() ? null : menuCarte()),
   }),
   parler: () => ({ texte: () => 'Touche un <b>villageois</b> pour lui parler.' }),

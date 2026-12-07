@@ -7,15 +7,19 @@
    - le premier jour sans visite : la visite de bienvenue et la scène d'arrivée n'ont pas lieu, ni abri ni rien de bâti
      sur l'île (docs/jeu.md C18), ni plat ni conserves ;
    - le didacticiel : ses étapes passent d'elles-mêmes ; chacune se passe, le tout aussi ;
+   - la première semaine d'objectifs : rien de l'ancienne ferme, la cueillette de l'île se note ;
    - une partie seule et une partie à six, jouées par le joueur automatique : elles passent le didacticiel jusqu'au
      premier villageois et à sa tâche ;
    - la sauvegarde : v94 → v95.
    Lancer seul : node tests/run-tests.mjs village-depart
    ========================================================================== */
 
-import { addItem, commencerObjectifs, composeFamily, createNewGame, DATA, didacticielIleActif, etapeIle, familleSeule, finishSetup, majDidacticielIle, mangeurs, nomIle, nomIlePropose, nommerIle, passerDidacticielIle, passerEtapeIle, simulatePlay, villageoisDe } from '../../js/engine/index.js';
+import { addItem, allerAuJourObjectifs, carnetDuJour, commencerObjectifs, composeFamily, createNewGame, DATA, didacticielIleActif, etapeIle, familleSeule, finishSetup, majDidacticielIle, mangeurs, nomIle, nomIlePropose, nommerIle, passerDidacticielIle, passerEtapeIle, simulatePlay, villageoisDe } from '../../js/engine/index.js';
 import { countItem } from '../../js/engine/inventory.js';
-import { assert, assertEqual, test } from './aide.mjs';
+import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
+import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
+import { cueillirMonde, idObjetMonde } from '../../js/engine/monde-recolte.js';
+import { assert, assertEqual, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 
@@ -141,6 +145,36 @@ test('à six, joué par le joueur automatique : le didacticiel jusqu\'au premier
   const n = jusquauPremierVillageois(s);
   assert(n !== null, `fini (étape ${etapeIle(s) && etapeIle(s).id})`);
   assert(villageoisDe(s).some((v) => v.maison !== null && v.tache), 'un villageois logé, à sa tâche');
+});
+
+/* ---------- les objectifs de la première semaine ---------- */
+
+// La première semaine ne se change pas (objectifs.js, changerObjectif) : une tâche que l'île ne sait pas faire
+// (les baies des buissons de l'ancienne ferme, « sortir de la ferme » quand la ferme est toute l'île) bloque le
+// carnet pour toujours.
+test('la première semaine de l\'île : rien de l\'ancienne ferme, la cueillette se note', () => {
+  const HORS_ILE = ['sortie', 'hameau', 'boussole_hameau'];
+  for (const [k, J] of DATA.VILLAGE.OBJECTIFS.SEMAINE.entries()) {
+    for (const b of J.objectifs) for (const t of b.taches) {
+      assert(!(t.type === 'etat' && HORS_ILE.includes(t.quoi)), `jour ${k + 1}, ${b.id} : ${t.quoi} ne se fait pas sur l'île`);
+    }
+  }
+  const s = partie(1);
+  commencerObjectifs(s);
+  allerAuJourObjectifs(s, 4);
+  s.awakeMs = (9 - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
+  const ile = ileDeLaPartie(s);
+  let id = null;
+  for (let i = 0; i < ile.n * ile.n && !id; i++) {
+    const p = pieceDeLaCase(ile, s.carte.graine, i);
+    if (p && p.nom === 'ronces') id = idObjetMonde(p.nom, p.x, p.y);
+  }
+  assert(id, 'un roncier sur l\'île');
+  const avant = carnetDuJour(s).objectifs.find((b) => b.id === 'cueillir');
+  assert(avant && !avant.fait, 'le jour 4 demande une cueillette');
+  const r = cueillirMonde(s, id, 0);
+  assert(r.ok, r.error);
+  assert(carnetDuJour(s).objectifs.find((b) => b.id === 'cueillir').fait, 'la cueillette de l\'île compte');
 });
 
 /* ---------- la sauvegarde ---------- */
