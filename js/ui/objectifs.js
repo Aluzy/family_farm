@@ -111,10 +111,34 @@ function recompenseTexte(R) {
   return p.join(', ');
 }
 
-// (sous la boussole quand elle est là : le haut de la pastille, en px, ou null pour celui du CSS)
+// (sous la boussole quand elle est là, et alors sous le bouton des amis qui la suit dans la colonne de droite : le haut
+// de la pastille, en px, ou null pour celui du CSS)
+const HAUT_PASTILLE = 40;
 function hautPastille() {
   const bo = element('.boussole');
-  return bo ? Math.round(bo.getBoundingClientRect().bottom + 6) : null;
+  if (!bo) return null;
+  let h = Math.round(bo.getBoundingClientRect().bottom + 6);
+  const amis = element('#amis-bouton'), r = amis && amis.getBoundingClientRect();
+  if (r && r.top < h + HAUT_PASTILLE && r.bottom > h) h = Math.round(r.bottom + 6);
+  return h;
+}
+
+// La boussole paraît (on s'éloigne de l'abri), change de taille ou se cache entre deux rendus du carnet (la scène la
+// dessine à chaque image, js/carte/ferme/boussole.js) : la pastille se replace aussitôt, sans chevaucher.
+function placerPastille() {
+  const p = document.querySelector('#objectifs-root .obj-pastille');
+  if (!p) return;
+  const h = hautPastille(), top = h !== null ? `${h}px` : '';
+  if (p.style.top !== top) p.style.top = top;
+}
+let suivie = null, observateur = null;
+function suivreBoussole() {
+  const bo = document.querySelector('.boussole');
+  if (!bo || bo === suivie || typeof ResizeObserver === 'undefined') return;
+  if (!observateur) observateur = new ResizeObserver(placerPastille);
+  if (suivie) observateur.unobserve(suivie);
+  observateur.observe(bo);
+  suivie = bo;
 }
 
 function pastille(c) {
@@ -184,6 +208,8 @@ export function renderObjectifs() {
       </div>
     </section>` : '';
   morph(root, `${pastille(c)}${ouvert ? carnet(c) : ''}${bulle}`);
+  suivreBoussole();
+  placerPastille();
 }
 
 registerActions({

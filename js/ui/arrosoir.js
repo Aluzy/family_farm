@@ -4,7 +4,7 @@ import { aArrosoir, arrosoirARemplir, iconeArrosoir, jaugeArrosoir, niveauArroso
 import { executer } from './commandes.js';
 import { TIRED } from '../engine/stamina.js';
 import { memberName } from '../engine/family.js';
-import { asleep } from '../engine/night.js';
+import { asleep, heureDeDormir } from '../engine/night.js';
 import { mainCharacter } from '../engine/depart.js';
 import { arrosoirMode, setCoucher, setArrosoirMode, state } from './store.js';
 import { actionGoToBed } from './stage-windows.js';
@@ -144,7 +144,12 @@ registerActions({
     const famille = !!qui && qui !== mainCharacter(state);
     if (!famille && villageoisDe(state).some((v) => v.lit === id)) { notify('🛏️ Tu ne peux pas choisir ce lit.'); return; }
     // (le premier appui : ce lit devient le sien, sans question)
-    if (state.litPrincipal === null || state.litPrincipal === undefined || !couchages(state).includes(state.litPrincipal)) { prendreLit(id); return; }
+    // (le soir, il s'y couche aussitôt : la tente du premier soir, docs/jeu.md § 10.1 « dormir »)
+    if (state.litPrincipal === null || state.litPrincipal === undefined || !couchages(state).includes(state.litPrincipal)) {
+      prendreLit(id);
+      if (litDuPrincipal(state) === id && heureDeDormir(state)) actionGoToBed();
+      return;
+    }
     if (litDuPrincipal(state) === id) { actionGoToBed(); return; }
     const nom = famille ? escapeHtml(memberName(state, qui.id)) : '';
     const dit = nom ? `<p class="muted">C'est le lit de ${nom} : ${nom} prendra le tien.</p>` : '';

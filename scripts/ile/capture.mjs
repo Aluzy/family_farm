@@ -23,8 +23,14 @@ if (E.finishSetup) E.finishSetup(s);
 // (--objectifs : la partie commencée comme par l'écran de départ, js/engine/objectifs.js commencerObjectifs)
 if (args.includes('--objectifs')) (await import('../../js/engine/objectifs.js')).commencerObjectifs(s);
 // (--etape <id> : avec --objectifs, le didacticiel de l'île à cette étape : sa bulle, docs/jeu.md § 10.1)
-if (opt('etape') && s.didacticielIle)
+// (--etape fini : le didacticiel fini, le carnet des objectifs du jour à sa place, en haut à droite ; --but port :
+// la boussole montre le port)
+if (opt('etape') === 'fini' && s.didacticielIle) {
+  E.passerDidacticielIle(s);
+  E.majObjectifs(s);
+} else if (opt('etape') && s.didacticielIle)
   s.didacticielIle.etape = E.DATA.VILLAGE.DEPART.ETAPES.findIndex((e) => e.id === opt('etape'));
+if (opt('but') === 'port') E.choisirBut(s, { sorte: 'port', id: 'port' });
 // (--tente : la tente posée deux cases à droite du point d'apparition)
 // (--outils : la hache, la pioche et la faux, et leurs gestes du jour, pour essayer les gestes avec --action ;
 // --gestes <n> : n gestes de hache déjà faits, la hache en main : le médaillon des gestes, F20)
