@@ -1,7 +1,7 @@
 // Les chaînes de production (js/engine/chaines.js) : un entonnoir, un réservoir (facultatif), des
 // outils et des convoyeurs posés à la suite ; la suite des outils fait la recette, le courant les
 // fait tourner, les produits tombent en tas au bout.
-import { addItem, buildAtelier, chaineDe, chaines, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, grantTech, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
+import { addItem, buildAtelier, chaineDe, chaines, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, runFor, setInv, test, tireless } from './aide.mjs';
 
 const C = DATA.CHAINES;

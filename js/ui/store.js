@@ -19,37 +19,29 @@ export const TABS = [
   { id: 'inventaire', label: 'Inventaire', icon: '📦' },
   { id: 'atelier', label: 'Construire', icon: '🔨' }, // la ferme générée : le menu Construire (l'Atelier : touché sur la carte)
   { id: 'recettes', label: 'Livre de recette', icon: '📖' },
-  { id: 'techno', label: 'Arbre des technologies', icon: '🌳' },
   // le Marché devenu la calèche (fiche 7c, js/ui/caleche.js) ; le chantier « l'île à bâtir » allumé, le port
   // (fiche I1b, js/ui/port.js)
   { id: 'comptoir', get label() { return 'Port'; }, get icon() { return DATA.PORT.ICONE; } },
   { id: 'notifications', label: 'Notifications', icon: '✉️' },
 ];
 
-// Menu latéral : les destinations, les unes au-dessus des autres (l'Arbre des technologies
-// n'y apparaît qu'au premier point de technologie, FLU-28 ; le récit, lot 7 : plus de Commerce).
+// Menu latéral : les destinations, les unes au-dessus des autres (le récit, lot 7 : plus de Commerce ; F2 : plus
+// d'Arbre des technologies).
 // Les Installations n'y sont plus : tout ce qu'elles contiennent s'ouvre depuis la carte.
-export const NAV_TABS = ['ferme', 'inventaire', 'atelier', 'comptoir', 'techno', 'notifications'];
+export const NAV_TABS = ['ferme', 'inventaire', 'atelier', 'comptoir', 'notifications'];
 
 // Écrans ouverts depuis la Ferme (raccourcis en haut de l'écran Ferme). Ils
 // restent des onglets pour le moteur et le suivi, mais n'ont pas d'icône en bas :
 // la barre garde alors « Ferme » allumé.
-export const FERME_LINKS = ['famille', 'recettes', 'techno'];
+export const FERME_LINKS = ['famille', 'recettes'];
 
 // Onglets toujours disponibles, sans passer par state.unlockedTabs (aucune migration).
 const ALWAYS_TABS = ['notifications', 'installations'];
 export function tabAvailable(id) {
-  // FLU-28 : l'Arbre des technologies se montre au premier point de technologie gagné
-  if (id === 'techno' && !techTreeShown()) return false;
   if (id === 'atelier') return true;
   // la calèche commerce à partir du niveau du Marché (devices.js, marcheOuvert)
   if (id === 'comptoir') return marcheOuvert(state);
   return ALWAYS_TABS.includes(id) || state.unlockedTabs.includes(id);
-}
-
-export function techTreeShown() {
-  const pt = state.pointsTech;
-  return !!((pt && pt.gagnes > 0) || (Array.isArray(state.technologies) && state.technologies.length));
 }
 
 // E-2 : en ligne, la synchro du monde (js/ui/synchro.js, js/ui/en-ligne.js), sinon null (le jeu solo).

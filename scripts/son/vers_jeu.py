@@ -39,7 +39,6 @@ T = {
  'moulin': ('ambiance', g(f'{M1}/environment/mill_loop.wav')),
  'feu': ('ambiance', g(f'{M2}/environment/fire_loop.wav')),
  'asperseur': ('ambiance', g(f'{M2}/environment/sprinkler_loop.wav')),
- 'robot': ('ambiance', g(f'{M2}/environment/robot_loop.wav')),
  'moulinet': ('ambiance', g(f'{M2}/sfx/fishing/reel_loop.wav')),
  # cris ponctuels
  'oiseau': ('nature', g(f'{M1}/ambient/oneshots/bird_call_*.wav')),
@@ -111,7 +110,6 @@ T = {
  'cuisine': ('interface', g(f'{M2}/sfx/ui/cook_done_*.wav')),
  'niveau': ('interface', g(f'{M2}/sfx/ui/level_up_*.wav')),
  'chapitre': ('interface', g(f'{M2}/sfx/ui/chapter_done_*.wav')),
- 'techno': ('interface', g(f'{M2}/sfx/ui/tech_unlock_*.wav')),
  'decouverte': ('interface', g(f'{M2}/sfx/ui/discovery_*.wav')),
  'cloche': ('interface', g(f'{M2}/sfx/ui/dinner_bell_*.wav')),
  'nouveau_jour': ('interface', g(f'{M2}/sfx/ui/new_day_*.wav')),

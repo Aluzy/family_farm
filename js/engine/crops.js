@@ -4,7 +4,6 @@ import { EPS, randomInt } from './base.js';
 import { fail, marcheFerme, marcheOuvert, NO_COINS, pay } from './devices.js';
 import { countWithSilo, takeWithSilo } from './animals.js';
 import { deposit } from './ramassage.js';
-import { techSum } from './techtree.js';
 import { bumpCounter, noteCropHarvested, noteWatered } from './campaign.js';
 import { gainActionXp, levelReached } from './levels.js';
 import { isMoonPhase, moonHarvestPct, moonPhase } from './lune.js';
@@ -22,9 +21,7 @@ import { produitDuGeste, savoirDuGeste } from './competences.js';
 /* ---------- Lot 2 : Zone de culture (identifiant interne : potager) ---------- */
 
 export function makePlot(n, lieu = DATA.POTAGER.LIEU) {
-  // Lot 7 : semis = réglage du semis automatique de la parcelle ('meme' : même
-  // culture que la récolte, 'verrou' : toujours `verrou`, 'off' : désactivé).
-  return { id: `${lieu}-${n}`, lieu, culture: null, stade: 0, arrose: false, semis: 'meme', verrou: null };
+  return { id: `${lieu}-${n}`, lieu, culture: null, stade: 0, arrose: false };
 }
 
 export function makePlots(count, lieu = DATA.POTAGER.LIEU) {
@@ -565,7 +562,7 @@ function videOuSans(state) {
 
 // water() sur la parcelle elle-même. `note` = false : le record de parcelles arrosées (noteWateredPlots) est laissé à
 // l'appelant, qui le fait une fois après tout un lot. À la main, une charge d'arrosoir (F5 : une par parcelle) ;
-// `auto` (l'asperseur, le robot, un villageois au puits : l'appelant l'a vérifié) : sans charge. `geste` : dans un
+// `auto` (l'asperseur, un villageois au puits : l'appelant l'a vérifié) : sans charge. `geste` : dans un
 // geste d'arrosoir (arroserGeste paie l'énergie) ; 'gratuit' : sans charge non plus (F10, la lune décroissante).
 export function waterPlot(state, plot, auto = false, note = true, geste = false) {
   const non = soif(plot);
@@ -623,8 +620,8 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   // (l'île à bâtir, fiche I7e : un plant sauvage récolté la première fois s'inscrit au catalogue d'import du port)
   const sauvage = recolteSauvage(state, culture);
   if (def.graines.mode === 'recolte' && !fauchee) {
-    // (arbre v2 : Sélection des semences ; F14 : la tarte aux fruits du joueur, à la main, effets-plats.js)
-    const bonus = techSum(state, 'grainesBonus') + (auto ? 0 : grainesDuPlat(state));
+    // (F14 : la tarte aux fruits du joueur, à la main, effets-plats.js)
+    const bonus = auto ? 0 : grainesDuPlat(state);
     gain(def.graines.item, randomInt(state, def.graines.min + bonus, def.graines.max + bonus));
   }
   // Version 1.18 : au clic, sur la carte (dehors comme dans la Serre), la récolte reste sur sa

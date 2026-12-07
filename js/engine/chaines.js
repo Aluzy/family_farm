@@ -1,12 +1,11 @@
 import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
-import { recipeNode, recipeUnlocked } from './kitchen.js';
 import { noteRecipeDone } from './campaign.js';
 import { fail, perSecond } from './devices.js';
 import { addItem, countItem, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
 import { poserMorceaux } from './outils.js';
 import { availableEnergy } from './fridge.js';
-import { drawEnergy, loadShedding } from './energy.js';
+import { drawEnergy } from './energy.js';
 import { debloque } from './vocations.js';
 
 /* ---------- les chaînes de production ----------
@@ -134,10 +133,6 @@ export function etatChaine(state, e) {
   if (!convoyeurs.length) out.raison = 'Pose au moins un convoyeur juste à droite du dernier outil : le produit en sort.';
   else if (!surLigne(t) || bloque(t)) out.raison = 'La case au bout du convoyeur doit rester libre : les produits y tombent, en tas.';
   else if (!recette) out.raison = `Ces outils ne vont pas ensemble : ${sortes.map((s) => DATA.ATELIER.BLOCS[s].nom.toLowerCase()).join(', puis ')} ne font rien.`;
-  else if (!recipeUnlocked(state, recette)) {
-    const n = DATA.ARBRE.noeuds[recipeNode(recette)];
-    out.raison = `${DATA.RECETTES[recette].nom} : à débloquer dans l'Arbre des technologies${n ? ` (${n.nom})` : ''}.`;
-  }
   out.ok = !out.raison;
   return out;
 }
@@ -194,10 +189,6 @@ export function diagnosticChaine(state, tile) {
   } else {
     const R = DATA.RECETTES[recette], cave = R.cave && DATA.OBJETS[R.cave];
     etapes.push({ id: 'outils', ok: true, texte: `${sortes.map(nomDe).join(' → ')} : ${cave ? `${cave.icone} ${cave.nom} (au tonnelet : ${R.nom.toLowerCase()})` : `${R.icone} ${R.nom}`}` });
-    if (!recipeUnlocked(state, recette)) {
-      const n = DATA.ARBRE.noeuds[recipeNode(recette)];
-      etapes.push({ id: 'techno', ok: false, texte: `${R.nom} : à débloquer dans l'Arbre des technologies${n ? ` (${n.nom})` : ''}.` });
-    }
   }
   if (outils.length) {
     const derOutil = outils[outils.length - 1].case;
@@ -290,7 +281,6 @@ export function verserChaine(state, tile) {
 // courant le permet ; finie, son produit tombe sur le tas. `etat.conso` (mWh/s) pour l'affichage.
 export function runChaines(state, dtMs) {
   if (!state.chaines || !Object.keys(state.chaines).length) return;
-  const coupe = loadShedding(state);
   for (const k of Object.keys(state.chaines)) {
     const st = state.chaines[k];
     st.conso = 0;
@@ -305,7 +295,6 @@ export function runChaines(state, dtMs) {
         for (const [it, n] of Object.entries(pris)) { st.stock[it] -= n; if (st.stock[it] <= 0) delete st.stock[it]; }
         st.cycle = { recette: c.recette, resteMs: c.secondes * 1000, pris };
       }
-      if (coupe) break;
       const runMs = Math.min(left, st.cycle.resteMs, Math.floor(availableEnergy(state) / c.whParS));
       if (runMs <= 0) break;
       got += drawEnergy(state, runMs * c.whParS);

@@ -14,8 +14,7 @@ import {
   strawNeed, strawStock, wheatTotal, woolReady, coopUpgradeRefus, pastureRefus, stablePlaces,
 } from '../engine/animals.js';
 import { etatEtable, etatPoulailler, etatSilo } from '../engine/blocs.js';
-import { techAuto } from '../engine/techtree.js';
-import { AUTO_TACHES, GROUPE_MIN, isAutomated } from '../engine/automation.js';
+import { GROUPE_MIN } from '../engine/automation.js';
 import { plantableCropsFor } from '../engine/campaign.js';
 import { formatCoins, formatNumber, formatQty } from '../engine/format.js';
 import { arrosoirMode, enLigne, scytheMode, state } from './store.js';
@@ -119,13 +118,12 @@ export function renderPoulailler() {
   if (p.poules > cap) hint = `<span class="alert">⚠️ ${plural(p.poules - cap, 'poule')} de trop pour la place : elles ne pondent pas.</span>`;
   else if (p.poules === 0) hint = '<span class="muted">Aucune poule : attire-en une avec un nid garni (Atelier, onglet Élevage).</span>';
   else if (toFeed === 0) hint = '<span class="muted">✅ Toutes nourries : elles pondront cette nuit.</span>';
-  else if (isAutomated(state, 'poulailler')) hint = '<span class="muted">🤖 Nourries toutes seules cette nuit.</span>';
   else if (noWheat) hint = '<span class="alert">⚠️ Pas assez de blé.</span>';
   else hint = '';
   return `
     <div class="section-head">
       <h3>${artIcon('poulailler')}Poulailler · niveau ${p.niveau}</h3>
-      <span class="chips">${autoChip('poulailler', 'Nourrit les poules tout seul, à 100 %, pendant la nuit')}${helpBtn('poulailler')}</span>
+      <span class="chips">${helpBtn('poulailler')}</span>
     </div>
     <div class="card">
       ${coopArtRow()}
@@ -294,7 +292,7 @@ export function renderPaturage() {
   return `
     <div class="section-head">
       <h3>${artIcon('paturage')}Moutons et vaches · ${formatPlaces(places)}</h3>
-      <span class="chips">${autoChip('paturage', 'Tond tout seul les moutons dont la laine est prête, pendant la nuit')}${ready > 0 ? `<span class="chip badge">🧶 ${ready} à tondre</span>` : ''}${helpBtn('paturage')}</span>
+      <span class="chips">${ready > 0 ? `<span class="chip badge">🧶 ${ready} à tondre</span>` : ''}${helpBtn('paturage')}</span>
     </div>
     <div class="card">
       <span class="card-title"><span class="big" aria-label="Moutons et vaches">${M.icone} ${sCount} · ${V.icone} ${cCount}</span><span class="chip num" title="Places occupées">${formatNumber(occupied)} / ${formatNumber(places)} places</span></span>
@@ -311,13 +309,6 @@ export function renderPaturage() {
 }
 
 // Pastille « Automatique » : les tâches que l'Arbre des technologies automatise ici.
-export function autoChip(id, title) {
-  if (!isAutomated(state, id)) return '';
-  const taches = (AUTO_TACHES[id] || []).filter((t) => techAuto(state, t, id));
-  const noms = { arrosage: 'arrosage', recolte: 'récolte', semis: 'semis', nourrissage: 'nourrissage', tonte: 'tonte' };
-  return `<span class="chip auto" title="${title}">🤖 ${taches.map((t) => noms[t]).join(', ')}</span>`;
-}
-
 // Arbre v2 (Outils de jardin) : « Arroser tout » et « Récolter tout ».
 // Fluidité (FLU-09, FLU-10, FLU-11) : « Planter partout », « Arroser tout » et « Récolter
 // tout », dès le niveau 1, avec leur coût (eau, gestes) ; un bouton qui ne peut pas servir
@@ -370,29 +361,14 @@ function openPlantAllModal(lieu) {
     <button type="button" class="btn" data-action="close-modal">Annuler</button>`, { labelledBy: 'plant-title' });
 }
 
-function semisLabel(p) {
-  if (p.semis === 'off') return '⛔ Semis auto : désactivé';
-  if (p.semis === 'verrou' && p.verrou && DATA.CULTURES[p.verrou]) return `🔒 Semis auto : ${DATA.CULTURES[p.verrou].icone} ${DATA.CULTURES[p.verrou].nom}`;
-  return '🔁 Semis auto : même culture';
-}
-
 // Bouton d'icône : l'emoji devient son icône en pixel art ; le libellé est dans title / aria-label.
 function iconBtn(emoji, label, attrs, { primary = false, done = false, disabled = false } = {}) {
   const cls = `btn icon-btn-px${primary ? ' primary' : ''}${done ? ' done' : ''}`;
   return `<button type="button" class="${cls}" ${attrs} title="${label}" aria-label="${label}"${disabled ? ' disabled' : ''}>${emoji}</button>`;
 }
 
-// Automatisation de la parcelle (semis automatique). Tant que l'Arbre des technologies ne
-// l'a pas débloquée, le bouton est là, grisé, pour qu'on sache qu'elle existe.
-function autoButton(p) {
-  // FLU-27 : rien tant que le semis automatique n'est pas débloqué (la carte garde sa hauteur :
-  // le bouton principal reste sur la ligne)
-  if (!techAuto(state, 'semis', p.lieu)) return '';
-  return iconBtn('🤖', semisLabel(p).replace(/^\S+ /, ''), `data-action="semis-open" data-id="${p.id}"`, { done: p.semis !== 'off' });
-}
-
 // Fiche d'une parcelle : « #n », la culture et son icône, une jauge en cases (une par stade,
-// sans texte) et des boutons d'icônes (arroser ou récolter, automatisation).
+// sans texte) et des boutons d'icônes (arroser ou récolter).
 export function plotCard(p, n) {
   const head = (name, emoji) =>
     `<span class="plot-head"><span class="plot-num" role="img" aria-label="Parcelle ${n}">${pxText(`#${n}`)}</span><span class="plot-name">${name}</span>${emoji ? `<span class="plot-ico" aria-hidden="true">${emoji}</span>` : ''}</span>`;
@@ -402,7 +378,7 @@ export function plotCard(p, n) {
       <div class="card plot ancre empty" id="plot-${p.id}">
         ${head('Vide', '')}
         ${pxGauge(0, 4, 'Parcelle vide', 'off')}
-        <span class="plot-btns">${iconBtn('🌱', seedsAvailable ? 'Planter' : 'Planter : aucune graine', `data-action="plant-open" data-id="${p.id}"`, { primary: true, disabled: !seedsAvailable })}${autoButton(p)}</span>
+        <span class="plot-btns">${iconBtn('🌱', seedsAvailable ? 'Planter' : 'Planter : aucune graine', `data-action="plant-open" data-id="${p.id}"`, { primary: true, disabled: !seedsAvailable })}</span>
       </div>`;
   }
   const def = DATA.CULTURES[p.culture];
@@ -424,35 +400,8 @@ export function plotCard(p, n) {
     <div class="card plot ancre${mature ? ' mature' : ''}" id="plot-${p.id}" title="${def.nom} : ${etat}">
       ${head(def.nom, def.icone)}
       ${pxGauge(p.stade, max, `Croissance : ${etat}`, mature ? 'full' : '')}
-      <span class="plot-btns">${main}${autoButton(p)}</span>
+      <span class="plot-btns">${main}</span>
     </div>`;
-}
-
-// Réglage du semis automatique d'une parcelle (Lot 7).
-function openSemisModal(plotId) {
-  const plot = findPlot(state, plotId);
-  if (!plot) return;
-  const choice = (mode, crop, title, sub) => {
-    const pressed = plot.semis === mode && (mode !== 'verrou' || plot.verrou === crop);
-    return `
-      <button type="button" class="btn semis-choice" data-action="semis-set" data-id="${plotId}" data-mode="${mode}"${crop ? ` data-crop="${crop}"` : ''} aria-pressed="${pressed}">
-        <span>${pressed ? '✅ ' : ''}${title}</span>
-        <span class="muted">${sub}</span>
-      </button>`;
-  };
-  const locks = plantableCropsFor(state, plot.lieu).map((c) => {
-    const def = DATA.CULTURES[c];
-    return choice('verrou', c, `🔒 Toujours ${def.icone} ${def.nom}`, `${seedLabel(c)} en stock : ${formatQty(seedStock(state, c))}`);
-  });
-  openModal(`
-    <h2 id="semis-title">🔁 Semis automatique</h2>
-    <p class="muted">Après une récolte automatique, cette parcelle est replantée si une graine reste au-delà de la réserve de semences.</p>
-    <div class="stack">
-      ${choice('meme', null, '🔁 Même culture que la récolte', 'Réglage par défaut.')}
-      ${choice('off', null, '⛔ Désactivé', 'La parcelle reste vide après la récolte.')}
-      ${locks.join('')}
-    </div>
-    <button type="button" class="btn" data-action="close-modal">Fermer</button>`, { labelledBy: 'semis-title' });
 }
 
 // Choix de la graine à planter sur une parcelle vide.
@@ -671,12 +620,5 @@ registerActions({
   'harvest-all': (target) => {
     const result = applyResult(executer('potager.toutRecolter', { lieu: target.dataset.lieu, ...(enLigne ? { direct: true } : {}) }));
     if (result.ok && !result.aRamasser) notify(`🧺 ${itemsText(result.items)}`);
-  },
-  'semis-open': (target) => {
-    openSemisModal(target.dataset.id);
-  },
-  'semis-set': (target) => {
-    closeModal();
-    applyResult(executer('potager.semis', { parcelle: String(target.dataset.id || ''), mode: String(target.dataset.mode || ''), ...(target.dataset.crop ? { culture: target.dataset.crop } : {}) }));
   },
 });

@@ -150,7 +150,6 @@
       this.syncTouffesSemees(model.touffesSemees);
       this.syncCutGrass(model.fauchees);
       this.syncSprinklers(model.asperseurs);
-      this.syncRobot(model.robot);
       this.syncTrees(model.arbres || [], rebuild);
       this.syncPiles(model.ramasser || []);
       // L'ambiance reçoit l'heure et les images des arbres (jamais le modèle) : elle

@@ -12,7 +12,8 @@ test('DATA niveaux : seuils, gains d\'XP, XP des chapitres', () => {
   const N = DATA.NIVEAUX;
   assertEqual(N.SEUILS, [0, 500, 1200, 3000, 7500, 20000, 40000, 80000, 180000, 400000]);
   assertEqual(N.XP, { labourer: 10, ramasser: 2, fabriquer: 10, couper: 10, piocher: 10, faucher: 4, pecher: 15, planter: 10, arroser: 10, recolter: 20, cueillir: 20, oeuf: 10, lait: 30, tondre: 30, cuisiner: 40, cuireFour: 50, moudre: 10, broyer: 10, presser: 10, vendre: 1 });
-  assertEqual([N.AUTO, N.CHAPITRES_XP.slice(0, 4)], [50, [200, 500, 1000, 2500]]);
+  // (F2 : les points de technologie d'avant y sont comptés, 200 XP chacun)
+  assertEqual([N.AUTO, N.CHAPITRES_XP.slice(0, 4)], [50, [600, 1100, 1600, 3300]]);
   assertEqual([0, 499, 500, 1199, 1200, 400000, 10 ** 7].map(levelForXp), [1, 1, 2, 2, 3, 10, 10]);
   assertEqual(createInitialState(1).progression, { xp: 0, niveau: 1, annonces: [] });
   assertEqual(levelUnlocks(3), { niveau: 3, seuil: 1200, elements: ['silo', 'poulailler', 'marche'], cultures: ['poivron', 'ail', 'fraise', 'ble'], note: null });
@@ -46,7 +47,7 @@ test('XP : planter, arroser, récolter, vendre ; un niveau franchi est annoncé 
   assertEqual(levelProgress(s).max, true);
 });
 
-test('XP : les automatisations rapportent la moitié, la nuit donne celle des œufs et du lait', () => {
+test('XP : l\'asperseur rapporte la moitié, la nuit donne celle des œufs et du lait', () => {
   const s = auto5('potager');
   s.campagne.chapitre = 3; // version 1.12 : la récolte ne termine pas le chapitre 1 (son XP fausserait le compte)
   const xp0 = s.progression.xp;
@@ -54,8 +55,8 @@ test('XP : les automatisations rapportent la moitié, la nuit donne celle des œ
   plant(s, 'potager-2', 'carotte'); // 10
   sleepOnce(s);
   const m = matin(s);
-  // récolte du robot 10, arrosage auto de potager-2 à 7 h : 5 (pas de semis automatique ici)
-  assertEqual([s.robot.recoltes.carotte > 0, m.arrosees, s.robot.semees, s.progression.xp - xp0], [true, 1, 0, 20 + 10 + 5]);
+  // arrosage de potager-2 par l'asperseur à 7 h : 5 (F2 : plus de robot, la carotte mûre attend)
+  assertEqual([findPlot(s, 'potager-1').culture, m.arrosees, s.progression.xp - xp0], ['carotte', 1, 20 + 5]);
   const p = ranch();
   p.poulailler.poules = 2;
   setInv(p, { ble: 5, conserve: 30 });
@@ -91,7 +92,7 @@ test('XP : ateliers (Cuisine 40, Four 50, Moulin 10 par blé), tonte 30, chapitr
   const c = farm();
   x = c.progression.xp;
   assert(testCompleteChapter(c).ok);
-  assertEqual(c.progression.xp - x, 200, 'chapitre 1 terminé : 200 XP');
+  assertEqual(c.progression.xp - x, DATA.NIVEAUX.CHAPITRES_XP[0], 'chapitre 1 terminé : 600 XP (F2 : ses 2 points de technologie compris)');
 });
 
 /* --- annonces --- */

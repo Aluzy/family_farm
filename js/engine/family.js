@@ -6,7 +6,6 @@ import { countItem, takeItem } from './inventory.js';
 import { fridgeCount, takeFromFridge } from './fridge.js';
 import { newStableReport } from './animals.js';
 import { gestesEntames, repasDuJoueur } from './ile/gestes.js';
-import { newAutoReport } from './automation.js';
 import { affames, bonheurRepas, jaugeFamille, repasCoucher, repasJour } from './repas.js';
 import { enExpedition, portionsSac, premierDuSac, prendreDuSac, rendreEquipement, sacPorte } from './equipement.js';
 
@@ -328,7 +327,7 @@ export function newFridgeNightStats() {
 }
 
 export function newNightStats() {
-  return { besoin: 0, energie: 0, couverture: 100, mange: {}, perdus: {}, oeufs: 0, lait: 0, etable: newStableReport(), termine: {}, auto: newAutoReport(), fruits: {}, frigo: newFridgeNightStats(), entretiens: [] };
+  return { besoin: 0, energie: 0, couverture: 100, mange: {}, perdus: {}, oeufs: 0, lait: 0, etable: newStableReport(), termine: {}, fruits: {}, frigo: newFridgeNightStats() };
 }
 
 // Première étape nocturne : les enfants mangent (seulement si leur repas de 20 h n'a pas eu lieu :

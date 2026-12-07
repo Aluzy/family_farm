@@ -8,7 +8,7 @@
 
 import { test as nodeTest } from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { EFFETS_TECHNO, compileData, loadData, sourcesOf, stripNotes, validateData } from '../scripts/lib/data.mjs';
+import { compileData, loadData, sourcesOf, stripNotes, validateData } from '../scripts/lib/data.mjs';
 
 // Lancés par node:test (node tests/run-tests.mjs --tous, ou ce fichier seul), dans l'ordre,
 // une fois le fichier chargé ; un test synchrone ou asynchrone (attendu).
@@ -47,15 +47,14 @@ test('les notes ("//clé") sont retirées à tous les niveaux', () => {
   eq(reste, []);
 });
 
-test('compileData() : conservation et recettes libres rejoignent les tables du moteur', () => {
+test('compileData() : la conservation rejoint la table du moteur', () => {
   const c = compileData(DATA);
   eq([c.CONSERVATION.tomate, c.CONSERVATION.pain, c.CONSERVATION.confiture_fraises], [5, 7, null]);
   eq('farine' in c.CONSERVATION, false, 'la farine ne périme pas : absente de la table');
   eq(c.CONSERVATION.ble, 10, 'le blé de l\'inventaire périme en 10 nuits (celui du Silo, jamais)');
-  eq(['conservation' in c.OBJETS.tomate, 'conservation' in c.RECETTES.pain, 'libre' in c.RECETTES.pain], [false, false, false]);
-  // F2 (docs/jeu.md § 16) : toutes les recettes sont libres, plus aucune ne passe par l'arbre
-  eq([c.ARBRE.RECETTES_LIBRES.includes('pain'), c.ARBRE.RECETTES_LIBRES.includes('pain_ail')], [true, true]);
-  eq(c.ARBRE.RECETTES_LIBRES.length, Object.keys(c.RECETTES).length);
+  eq(['conservation' in c.OBJETS.tomate, 'conservation' in c.RECETTES.pain], [false, false]);
+  // F2 (docs/jeu.md § 16) : plus d'arbre des technologies, toutes les recettes sont ouvertes
+  eq('ARBRE' in c, false);
   eq(DATA.OBJETS.tomate.conservation, 5, 'les données lues ne sont pas modifiées');
 });
 
@@ -95,7 +94,7 @@ test('les prix de l\'île : une exception notée passe', () => {
 
 /* ---------- ajouter une recette ---------- */
 
-const recette = (extra = {}) => ({ nom: 'Tarte aux poires', icone: '🥧', station: 'four', temps: 40, ingredients: [{ item: 'farine', qte: 2 }, { item: 'poire', qte: 3 }], libre: true, ...extra });
+const recette = (extra = {}) => ({ nom: 'Tarte aux poires', icone: '🥧', station: 'four', temps: 40, ingredients: [{ item: 'farine', qte: 2 }, { item: 'poire', qte: 3 }], ...extra });
 
 test('une nouvelle recette bien écrite passe', () => {
   eq(errorsAfter((d) => { d.RECETTES.tarte_poires = recette(); }), []);
@@ -105,7 +104,6 @@ refuse('recette : ingrédient inconnu', (d) => { d.RECETTES.tarte_poires = recet
 refuse('recette : station inconnue', (d) => { d.RECETTES.tarte_poires = recette({ station: 'fourneau' }); }, 'station « fourneau » inconnue');
 refuse('atelier : action inconnue', (d) => { d.STATIONS.four.action = 'voler'; }, 'STATIONS.four : action « voler » inconnue');
 refuse('recette : quantité nulle', (d) => { d.RECETTES.tarte_poires = recette({ ingredients: [{ item: 'poire', qte: 0 }] }); }, 'qte doit être un entier supérieur à 0');
-refuse('recette : ni libre ni débloquée par l\'arbre', (d) => { d.RECETTES.tarte_poires = recette({ libre: undefined }); }, 'recette inaccessible');
 refuse('recette : un plat ne peut pas porter le nom d\'un objet', (d) => { d.RECETTES.cafe = recette(); }, '« cafe » est déjà un objet');
 refuse('recette : conservation en texte', (d) => { d.RECETTES.tarte_poires = recette({ conservation: '7' }); }, 'conservation doit être un nombre entier');
 refuse('recette : transformation vers un objet inconnu', (d) => { d.RECETTES.jus = recette({ transformation: true, sortie: 'jus_pomme', qteSortie: 1 }); }, 'sortie « jus_pomme » inconnue');
@@ -113,8 +111,6 @@ test('recettes en boucle', () => {
   const errors = errorsAfter((d) => { d.RECETTES.pain.ingredients.push({ item: 'pain_ail', qte: 1 }); });
   if (!errors.some((e) => e.includes('recettes en boucle : pain → pain_ail → pain'))) throw new Error(JSON.stringify(errors));
 });
-refuse('arbre : un nœud débloque une recette qui n\'existe pas', (d) => { Object.values(d.ARBRE.noeuds)[0].effet.recettes = ['tarte_poires']; }, 'débloque la recette « tarte_poires », qui n\'existe pas');
-refuse('arbre : prérequis inconnu', (d) => { Object.values(d.ARBRE.noeuds)[0].requiert.push({ noeud: 'en_fusion' }); }, 'requiert le nœud « en_fusion »');
 
 /* ---------- ajouter un objet, une culture ---------- */
 
@@ -155,15 +151,8 @@ refuse('récolte du monde : une sorte inconnue', (d) => { d.RECOLTE.SORTES.baoba
 refuse('récolte du monde : un butin qui n\'existe pas', (d) => { d.RECOLTE.SORTES.ronces.aussi.fin = { framboise: [1, 2] }; }, 'RECOLTE.SORTES.ronces.aussi.fin');
 refuse('récolte du monde : une falaise reste du décor', (d) => { d.RECOLTE.SORTES.paroi = { geste: 'ramasser', fin: { pierre: [1, 2] }, retour: [2, 3] }; }, 'une paroi reste du décor');
 
-/* ---------- arbre : clés d'effet ; objets qu'on peut obtenir ---------- */
+/* ---------- objets qu'on peut obtenir ---------- */
 
-refuse('arbre : clé d\'effet que le moteur ne lit pas', (d) => { d.ARBRE.noeuds.cu_outils.effet.vitesseRecolte = 120; }, '« vitesseRecolte » : aucun code du moteur');
-test('chaque clé d\'effet de EFFETS_TECHNO est lue dans js/', () => {
-  // (les sous-dossiers compris : js/engine/ile/, docs/jeu.md)
-  const src = readdirSync('js/engine', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => readFileSync(`js/engine/${f}`, 'utf8')).join('\n');
-  const lue = (cle) => new RegExp(`(tech(Effects|Pct|Sum|Flag)\\(state, '${cle}'|withBonus\\([^)]*'${cle}'|e\\.${cle}\\b|tech\\('${cle}'\\))`).test(src);
-  eq(EFFETS_TECHNO.filter((cle) => !lue(cle)), []);
-});
 test('objet impossible à obtenir : un avertissement, pas une erreur', () => {
   eq(validateData(DATA).warnings.filter((w) => w.includes('aucun moyen de l\'obtenir')), [], 'tout objet du dépôt s\'obtient');
   const d = copy();

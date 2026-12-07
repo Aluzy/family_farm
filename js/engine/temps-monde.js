@@ -1,6 +1,5 @@
 import { DATA } from './catalog.js';
 import { farmStep } from './energy.js';
-import { refreshUnlocks } from './techtree.js';
 import { chapitresAuPas } from './campaign.js';
 import { bedtimeDue, hourOfDay, nightActive } from './clock.js';
 import { advanceNight, startNight } from './night.js';
@@ -75,7 +74,7 @@ export function dureeDuPas(state) {
   return pasMs();
 }
 
-// Un pas du monde (PAS_MS d'horloge) : ce que fait tick en solo (le jour : la ferme, l'arbre des technologies, les
+// Un pas du monde (PAS_MS d'horloge) : ce que fait tick en solo (le jour : la ferme, les
 // objectifs ; la nuit : seule l'heure avance, minuit calcule la nuit), plus ce que les veilleurs de la page font en
 // solo. Rend ce qui s'est passé : { nuit (elle commence), minuit, reveil, bac (il a accosté), arrivee }.
 export function pasDuMonde(state) {
@@ -105,7 +104,6 @@ export function pasDuMonde(state) {
 }
 function pasDeJour(state, h, dt, ev) {
   farmStep(state, dt, { horloge: true });
-  refreshUnlocks(state);
   chapitresAuPas(state);
   // (le bac et les contrats : js/ui/port.js watchBac, en solo)
   const b = avancerBac(state);

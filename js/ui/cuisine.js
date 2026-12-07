@@ -7,9 +7,8 @@ import { gesteChip } from './energie.js';
 import { wheatTotal } from '../engine/animals.js';
 import { etatMoulin } from '../engine/blocs.js';
 import {
-  millPending, millTimeLeft, queueCapacity, recipeStatus, taskTimeLeft,
+  millPending, millTimeLeft, niveauStation, prixNiveauStation, queueCapacity, recipeStatus, recipeTime, taskTimeLeft,
 } from '../engine/kitchen.js';
-import { recipeTime } from '../engine/techtree.js';
 import { isUnlocked } from '../engine/campaign.js';
 import { dishHappiness } from '../engine/bonheur.js';
 import {
@@ -149,7 +148,7 @@ export function renderMoulin() {
   const job = st.tache;
   const pending = millPending(state);
   const flour = DATA.OBJETS[r.sortie];
-  const each = recipeTime(state, 'farine');
+  const each = recipeTime('farine');
   let work;
   if (job) {
     const pct = Math.max(0, Math.min(100, Math.floor(((job.dureeMs - job.resteMs) * 100) / job.dureeMs)));
@@ -213,7 +212,7 @@ export function stationControls(d) {
 // comprise), chacune avec sa croix, ajustée à sa case.
 function preparationHtml(id) {
   const st = state.stations[id];
-  const cap = queueCapacity(state);
+  const cap = queueCapacity(state, id);
   const file = Array.isArray(st.file) ? st.file : [];
   const job = st.tache;
   const used = (job ? 1 : 0) + file.length;
@@ -240,7 +239,19 @@ function preparationHtml(id) {
   return `
     <div class="prep-tete"><span>En préparation</span><span class="muted num" aria-label="${used} sur ${cap} places">${used} / ${cap}</span></div>
     ${encours}
-    ${cap > 1 ? `<div class="prep-file" style="--places:${Math.max(1, cap - 1)}" aria-label="La file : ${plural(file.length, 'plat', formatNumber(file.length))} en attente">${places}</div>` : ''}`;
+    ${cap > 1 ? `<div class="prep-file" style="--places:${Math.max(1, cap - 1)}" aria-label="La file : ${plural(file.length, 'plat', formatNumber(file.length))} en attente">${places}</div>` : ''}
+    ${niveauHtml(id)}`;
+}
+
+// Le niveau du Four ou de la Cuisine (F2) : une place de file de plus, contre des pièces ; '' pour les autres.
+function niveauHtml(id) {
+  if (!DATA.CUISINE.STATIONS_NIVEAUX.includes(id)) return '';
+  const n = niveauStation(state, id);
+  const prix = prixNiveauStation(state, id);
+  if (prix === null) return `<p class="muted prep-niveau">Niveau ${n} : le dernier.</p>`;
+  const peut = state.pieces + EPS >= prix;
+  return `<p class="prep-niveau"><span class="muted">Niveau ${n}</span>
+    <button type="button" class="btn" data-action="station-niveau" data-station="${id}"${peut ? '' : ' disabled'} title="Une place de plus dans la file">🔨 Niveau ${n + 1} : +1 place (${formatCoins(prix)} 💰)</button></p>`;
 }
 
 // Le courant d'un atelier électrique (son état, son usure, ses boutons) ; '' sinon.
@@ -292,16 +303,13 @@ function recipeCard(id) {
     })
     .join('');
   let reason = '';
-  if (status.code === 'verrouillee') {
-    const n = DATA.ARBRE.noeuds[status.noeud];
-    reason = `<span class="alert">🔒 À débloquer dans l'Arbre des technologies : ${n ? `${n.icone} ${n.nom}` : ''}.</span>`;
-  } else if (status.code === 'absente') reason = `<span class="alert">Construis d'abord ${sdef.article} ${sdef.nom}.</span>`;
+  if (status.code === 'absente') reason = `<span class="alert">Construis d'abord ${sdef.article} ${sdef.nom}.</span>`;
   else if (status.code === 'occupee') reason = `<span class="alert">${sdef.nom} : la file est pleine, attends la fin d'une préparation.</span>`;
   else if (status.code === 'manque') reason = '<span class="alert">Il manque des ingrédients.</span>';
   const power = sdef.electrique ? ' · électrique' : '';
   return `
     <article class="card recipe ${status.ok ? 'ready' : 'unavailable'}">
-      <span class="card-title"><span>${r.icone} ${r.nom}</span><span class="chip">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(state, id))} s</span></span>
+      <span class="card-title"><span>${r.icone} ${r.nom}</span><span class="chip">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(id))} s</span></span>
       <span class="muted">${recipeMeta(id)}${power}</span>
       <ul class="ingredients" aria-label="Ingrédients">${lines}</ul>
       ${reason}
@@ -319,31 +327,25 @@ function combienPossible(id) {
 const choix = {};
 const quantite = {};
 
-// Une recette de la grille : son icône seule ; blanchie s'il manque des ingrédients, pâle et cadenassée
-// si elle est à débloquer.
+// Une recette de la grille : son icône seule ; blanchie s'il manque des ingrédients.
 function platCase(id, rid, choisie) {
   const r = DATA.RECETTES[rid];
-  const status = recipeStatus(state, rid), code = status.code;
-  // (blanchie dès qu'il manque un ingrédient, même quand la file est pleine)
-  const manque = code !== 'verrouillee' && status.lignes.some((l) => !l.ok);
-  const sorte = code === 'verrouillee' ? ' verrou' : manque ? ' non' : '';
-  // combien de fois elle peut partir avec le stock : une pastille ambre au coin haut
-  const n = code === 'verrouillee' || manque ? 0 : combienPossible(rid);
-  const dit = code === 'verrouillee' ? ' (à débloquer)' : manque ? ' (il manque des ingrédients)' : ` (de quoi en faire ${n})`;
-  const pastille = n > 0 ? `<span class="plat-nombre" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';
-  return `<button type="button" class="plat-case${sorte}${choisie ? ' choisi' : ''}" data-action="recette-choisir" data-station="${id}" data-recipe="${rid}" aria-pressed="${choisie}" aria-label="${r.nom}${dit}" title="${r.nom}${dit}"><span class="plat-ico">${r.icone}</span>${pastille}${code === 'verrouillee' ? '<span class="plat-cadenas" aria-hidden="true">🔒</span>' : ''}</button>`;
-}
-
-// L'ordre de la grille : celles qu'on peut lancer, puis celles où il manque des ingrédients, puis celles à
-// débloquer (dans l'ordre des recettes, à l'intérieur de chaque groupe).
-function rangRecette(rid) {
   const status = recipeStatus(state, rid);
-  if (status.code === 'verrouillee') return 2;
-  return status.lignes.some((l) => !l.ok) ? 1 : 0;
+  // (blanchie dès qu'il manque un ingrédient, même quand la file est pleine)
+  const manque = status.lignes.some((l) => !l.ok);
+  const sorte = manque ? ' non' : '';
+  // combien de fois elle peut partir avec le stock : une pastille ambre au coin haut
+  const n = manque ? 0 : combienPossible(rid);
+  const dit = manque ? ' (il manque des ingrédients)' : ` (de quoi en faire ${n})`;
+  const pastille = n > 0 ? `<span class="plat-nombre" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';
+  return `<button type="button" class="plat-case${sorte}${choisie ? ' choisi' : ''}" data-action="recette-choisir" data-station="${id}" data-recipe="${rid}" aria-pressed="${choisie}" aria-label="${r.nom}${dit}" title="${r.nom}${dit}"><span class="plat-ico">${r.icone}</span>${pastille}</button>`;
 }
 
-// Les recettes à débloquer, regroupées en une case « 🔒 +n » ; un appui les déplie (la page seulement).
-const deplie = {};
+// L'ordre de la grille : celles qu'on peut lancer, puis celles où il manque des ingrédients (dans l'ordre des
+// recettes, à l'intérieur de chaque groupe).
+function rangRecette(rid) {
+  return recipeStatus(state, rid).lignes.some((l) => !l.ok) ? 1 : 0;
+}
 
 // La fiche de la recette choisie : ce qu'elle donne, ses ingrédients (ce que tu as), combien en lancer.
 function ficheRecette(id, rid) {
@@ -352,7 +354,7 @@ function ficheRecette(id, rid) {
   const status = recipeStatus(state, rid);
   const st = state.stations[id];
   const used = (st.tache ? 1 : 0) + (Array.isArray(st.file) ? st.file.length : 0);
-  const place = Math.max(0, queueCapacity(state) - used);
+  const place = Math.max(0, queueCapacity() - used);
   const ingr = status.lignes.map((l) => {
     const what = l.eau ? '💧' : `${formatQty(l.qte)} ${l.options.map((it) => DATA.OBJETS[it].icone).join(' ou ')}`;
     const nom = l.eau ? 'eau' : l.options.map((it) => DATA.OBJETS[it].nom.toLowerCase()).join(' ou ');
@@ -360,10 +362,7 @@ function ficheRecette(id, rid) {
     return `<span class="ingr${l.ok ? '' : ' manque'}" title="${nom}"><span>${what}</span><span class="muted">${have}</span></span>`;
   }).join('');
   let reason = '';
-  if (status.code === 'verrouillee') {
-    const n = DATA.ARBRE.noeuds[status.noeud];
-    reason = `<p class="alert">🔒 À débloquer dans l'Arbre des technologies : ${n ? `${n.icone} ${n.nom}` : ''}.</p>`;
-  } else if (status.code === 'occupee') reason = `<p class="alert">${status.lignes.some((l) => !l.ok) ? 'Il manque des ingrédients, et la' : 'La'} file est pleine : attends qu'une préparation se termine.</p>`;
+  if (status.code === 'occupee') reason = `<p class="alert">${status.lignes.some((l) => !l.ok) ? 'Il manque des ingrédients, et la' : 'La'} file est pleine : attends qu'une préparation se termine.</p>`;
   else if (status.code === 'manque') reason = '<p class="alert">Il manque des ingrédients.</p>';
   const max = status.ok ? Math.max(1, Math.min(place, combienPossible(rid))) : 1;
   const n = Math.max(1, Math.min(max, quantite[id] || 1));
@@ -378,7 +377,7 @@ function ficheRecette(id, rid) {
   return `
     <div class="fiche-recette">
       <h4>${r.icone} ${r.nom}</h4>
-      <p class="muted">${recipeMeta(rid)} · ${formatNumber(recipeTime(state, rid))} s${sdef.electrique ? ' · électrique' : ''}</p>
+      <p class="muted">${recipeMeta(rid)} · ${formatNumber(recipeTime(rid))} s${sdef.electrique ? ' · électrique' : ''}</p>
       <div class="fiche-ingr" aria-label="Ingrédients">${ingr}</div>
       ${reason}
       <div class="fiche-lancer">${pas}<button type="button" class="btn${status.ok ? ' primary' : ''}" data-action="start-recipe" data-recipe="${rid}" data-n="${n}"${status.ok ? '' : ' disabled'}>${libelle}</button></div>
@@ -397,12 +396,7 @@ export function renderStationFenetre(id, fonte) {
   const tries = recipes.slice().sort((a, b) => rang.get(a) - rang.get(b));
   if (!recipes.includes(choix[id])) choix[id] = tries.find((r) => recipeStatus(state, r).ok) || tries[0];
   const rid = choix[id];
-  // (les recettes à débloquer : regroupées dès qu'il y en a deux, sauf dépliées ou si l'une est choisie)
-  const verrous = tries.filter((r) => rang.get(r) === 2);
-  const groupe = verrous.length >= 2 && !deplie[id] && !verrous.includes(rid);
-  const cases = (groupe ? tries.filter((r) => rang.get(r) < 2) : tries).map((r) => platCase(id, r, r === rid));
-  if (groupe) cases.push(`<button type="button" class="plat-case verrou plat-groupe" data-action="recettes-deplier" data-station="${id}" aria-expanded="false" aria-label="${verrous.length} recettes à débloquer : les montrer" title="${verrous.length} recettes à débloquer"><span class="plat-ico">🔒</span><span class="plat-plus" aria-hidden="true">+${verrous.length}</span></button>`);
-  else if (verrous.length >= 2 && deplie[id]) cases.push(`<button type="button" class="plat-case verrou plat-groupe" data-action="recettes-deplier" data-station="${id}" aria-expanded="true" aria-label="Replier les recettes à débloquer" title="Replier"><span class="plat-ico">🔒</span><span class="plat-plus" aria-hidden="true">−</span></button>`);
+  const cases = tries.map((r) => platCase(id, r, r === rid));
   return `
     <div class="menu-atelier" id="station-${id}">
       <div class="prep">${preparationHtml(id)}${stationPower(id)}</div>
@@ -426,7 +420,7 @@ export function renderRecettes() {
       ${gesteChip('cuisiner')}
     </div>
     <p><button type="button" class="btn book-open-btn" data-action="book-open">📖 Feuilleter le livre <span class="chip">essai</span></button></p>
-    <p class="muted">Jusqu'à ${queueCapacity(state)} préparations à la suite par atelier : elles s'enchaînent sans clic, ingrédients réservés au lancement${queueCapacity(state) < 10 ? ' (les Préparations en série de l\'Arbre des technologies en permettent 10)' : ''}. Tout ce qui est en cours se termine pendant la nuit. Certaines recettes se débloquent dans l'Arbre des technologies. La farine se fait au Moulin, dans son propre menu.</p>
+    <p class="muted">Jusqu'à ${queueCapacity()} préparations à la suite par atelier (une de plus par niveau du Four ou de la Cuisine) : elles s'enchaînent sans clic, ingrédients réservés au lancement. Tout ce qui est en cours se termine pendant la nuit. La farine se fait au Moulin, dans son propre menu.</p>
     <h3 class="section-title">Stations</h3>
     <div class="cards">${ids.map(stationCard).join('')}</div>
     <h3 class="section-title">Recettes</h3>
@@ -466,15 +460,16 @@ registerActions({
     choix[id] = target.dataset.recipe;
     refresh();
   },
-  'recettes-deplier': (target) => {
-    const id = String(target.dataset.station || '');
-    deplie[id] = !deplie[id];
-    refresh();
-  },
   'recette-qte': (target) => {
     const id = String(target.dataset.station || '');
     quantite[id] = Math.max(1, (quantite[id] || 1) + (Number(target.dataset.delta) || 0));
     refresh();
+  },
+  // F2 : monter le Four ou la Cuisine d'un niveau (une place de file de plus)
+  'station-niveau': (target) => {
+    const id = String(target.dataset.station || '');
+    const result = applyResult(executer('cuisine.ameliorer', { station: id }));
+    if (result.ok) notify(`${DATA.STATIONS[id].icone} ${DATA.STATIONS[id].nom} : niveau ${result.niveau}, ${result.places} places (−${formatCoins(result.cost)} 💰)`);
   },
   'build-station': (target) => {
     const id = target.dataset.station;

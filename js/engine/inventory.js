@@ -1,5 +1,4 @@
 import { DATA } from './catalog.js';
-import { techSum } from './techtree.js';
 
 /* ---------- Lots 2 et 3 : inventaire par lots ---------- */
 
@@ -151,9 +150,7 @@ export function inventoryCounts(state) {
 // Ajoute un lot à conservation pleine ; il rejoint le lot existant de même
 // origine et de même fraîcheur.
 export function addLot(state, item, qty, origin) {
-  // arbre v2 (Cellier) : ce qui périme se garde plus longtemps
-  const base = shelfLife(item);
-  const nightsLeft = base === null ? null : base + techSum(state, 'conservation');
+  const nightsLeft = shelfLife(item);
   const lots = lotsOf(state, item);
   const same = lots.find((l) => l.nightsLeft === nightsLeft && l.origin === origin);
   if (same) {

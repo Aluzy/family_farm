@@ -12,8 +12,6 @@ import { newStableReport, feedLivestock, fillSilo, layEggs, sheepToShear, strawN
 import { chevalNuit } from './cheval.js';
 import { growOrchard } from './orchard.js';
 import { finishPreparations } from './kitchen.js';
-import { refreshUnlocks } from './techtree.js';
-import { newAutoReport, autoMaintain, autoTasks, robotNight } from './automation.js';
 import { recordNight, updateChapters } from './campaign.js';
 import { noteTutorialSleep } from './alerts.js';
 import { collectLeftovers } from './ramassage.js';
@@ -57,20 +55,17 @@ import { avancerProjet } from './ile/projets.js';
 // dès le lendemain). Lot 6, revu en version 1.1 : les moutons et les
 // vaches mangent leur paille juste après la ponte (feedLivestock) ; ceux qui ont
 // mangé font avancer leur laine ou donnent leur lait. Lot 3 : la péremption, toujours en dernier. Les
-// lots suivants insèrent leurs fonctions avant `spoil`. Lot 7 : les
-// automatisations du niveau 5 passent juste après le repas, avant la pousse (une
-// parcelle arrosée pousse cette nuit) et avant la ponte (une poule nourrie pond).
+// lots suivants insèrent leurs fonctions avant `spoil`.
 // Lot 8 : le verger donne ses fruits juste après les moutons ; puis le bloc
 // nocturne du réfrigérateur (nightPower), sa panne éventuelle (fridgeNight) et
 // enfin la péremption. Les préparations en cours se terminent avant le frigo :
 // la paille du blé qui finit de se moudre pendant la nuit sert donc à partir
 // de la nuit suivante. Juste avant la péremption, le blé de l'inventaire
-// rejoint le Silo s'il y a de la place (fillSilo) : au Silo, il ne périme pas. Le robot se
-// recharge juste après le frigo (robotNight), sur ce qui reste dans les batteries. Le cheval
+// rejoint le Silo s'il y a de la place (fillSilo) : au Silo, il ne périme pas. Le cheval
 // mange sa paille juste après l'Étable (chevalNuit, js/engine/cheval.js).
 // Chaque étape reçoit l'état et le modifie.
 // La pousse des cultures n'en fait plus partie : elle suit l'horloge (growDue).
-export const NIGHT_STEPS = [collectLeftovers, feedFamily, autoTasks, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, autoMaintain, nightPower, robotNight, fridgeNight, fillSilo, spoil];
+export const NIGHT_STEPS = [collectLeftovers, feedFamily, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, nightPower, fridgeNight, fillSilo, spoil];
 
 /* ---------- la nuit ---------- */
 
@@ -118,8 +113,6 @@ export function buildMorningReport(state) {
     etable: { ...newStableReport(), ...(state.nuit.etable || {}) },
     paille: strawStock(state),
     pailleBesoin: strawNeed(state),
-    // Lot 7 : ce que les automatisations ont fait (ou n'ont pas pu faire) cette nuit.
-    auto: { ...newAutoReport(), ...(state.nuit.auto || {}), recoltes: { ...((state.nuit.auto || {}).recoltes || {}) } },
     // Lot 8 : fruits du verger, nuit du frigo (mWh prélevés, panne de froid, lots
     // qui ont perdu une nuit) et contenu du frigo.
     fruits: { ...(state.nuit.fruits || {}) },
@@ -131,8 +124,6 @@ export function buildMorningReport(state) {
       unites: fridgeUnits(state),
       couvreLaNuit: fridgeCoversNight(state),
     },
-    // Arbre v2 : appareils entretenus automatiquement.
-    entretiens: [...(state.nuit.entretiens || [])],
     // Lot 9 : chapitre en cours et chapitres terminés au réveil.
     chapitre: state.campagne ? state.campagne.chapitre : 0,
     chapitresTermines: state.campagne ? state.campagne.annonces.map((a) => a.chapitre) : [],
@@ -405,7 +396,6 @@ function nuitEnLot(state) {
   // (I6a : celles des villageois)
   const demandeIle = villageoisDe(state).length ? demandesVillageoisNuit(state, villageoisDe(state)) : null;
   if (demandeIle) state.nuit.demandeVillageois = demandeIle;
-  refreshUnlocks(state);
   majDidacticielIle(state); // (fiche I7b : le didacticiel de l'île suit aussi ce qui s'est fait sans la page)
   updateChapters(state); // Lot 9 : un chapitre peut se terminer avec le réveil
   noteTutorialSleep(state); // Lot 11 : la bulle « Dormir » se ferme à la première nuit

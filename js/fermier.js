@@ -581,7 +581,7 @@
       for (const p of (prev.plots || []).concat(prev.serre || [])) before.set(p.case, p);
       for (const p of (next.plots || []).concat(next.serre || [])) after.set(p.case, p);
       const found = {};
-      // ce qu'a fait le robot ou un asperseur : pas un geste du personnage
+      // ce qu'a fait un asperseur, la pluie ou le compagnon : pas un geste du personnage
       const auto = new Set(next.parAuto || []);
       // ce qu'a fait un villageois aux champs : pas un geste du personnage ; la case garde son ancien dessin jusqu'au
       // geste du villageois (js/carte/ferme/villageois-travail.js : relacher)

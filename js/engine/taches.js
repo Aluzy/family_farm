@@ -57,7 +57,7 @@ import { cuisineDuVillage, cuisinesDuVillage, deposerDuTravail, platDuVillage, s
    qu'il produit va au coffre de la ferme (l'inventaire, le blé au Silo).
 
    Les automatisations ne sont pas doublées : tout se lit dans la partie au moment de l'action. Une parcelle arrosée
-   (par l'asperseur, l'averse, le robot, le joueur) n'a plus soif : il ne l'arrose pas ; une récolte prise par le robot
+   (par l'asperseur, l'averse, le joueur) n'a plus soif : il ne l'arrose pas ; une récolte prise par le joueur
    n'est plus mûre : il ne la prend pas, et inversement (le premier passé la prend).
 
    Les outils : une tâche demande le sien (outil) ; le joueur le fabrique à l'Atelier et le lui donne (donnerOutil :

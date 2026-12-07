@@ -9,11 +9,7 @@
    ========================================================================== */
 
 import {
-  addItem, bumpCounter, buyAnimal, carnetDuJour, chapterCount, chapterProgress, chapterReached, commencerObjectifs,
-  completeChapter, compterObjectifIle, countItem, createNewGame, DATA, farmTerrain, feedAllHens, findPlot, harvest, hoe,
-  listeDesChapitres, listeTiree, maxStage, migrate, OBJECTIFS_ILE, objectifsPossibles, objectiveValue, paliersSuivis,
-  plant, semaineDe, shear, SI_OBJECTIFS, startRecipe, techPoints, testAddWheat, testBatir, testGoToChapter, testSetLevel,
-  testWoolReady, updateChapters, water, zoneTile,
+  addItem, bumpCounter, buyAnimal, carnetDuJour, chapterCount, chapterProgress, chapterReached, commencerObjectifs, completeChapter, compterObjectifIle, countItem, createNewGame, DATA, farmTerrain, feedAllHens, findPlot, harvest, hoe, listeDesChapitres, listeTiree, maxStage, migrate, OBJECTIFS_ILE, objectifsPossibles, objectiveValue, paliersSuivis, plant, semaineDe, shear, SI_OBJECTIFS, startRecipe, testAddWheat, testBatir, testGoToChapter, testSetLevel, testWoolReady, updateChapters, water, zoneTile,
 } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atChapter, atelier, boite, fillSheep, ml, partie, pature, plantRipe, reach,
@@ -140,11 +136,10 @@ test('palier 1 « S\'installer » par les gestes : foyer, houe, labour, semis, a
   assertEqual(s.palier, 1, 'il manque la récolte');
   findPlot(s, ids[0]).stade = maxStage(findPlot(s, ids[0]));
   assert(harvest(s, ids[0]).ok);
-  const pt = techPoints(s).gagnes, xp = s.progression.xp;
+  const xp = s.progression.xp;
   updateChapters(s);
   assertEqual([s.palier, s.campagne.chapitre, chapterReached(s)], [2, 2, 2], 'le palier 2 s\'ouvre');
   assertEqual(s.campagne.annonces.map((a) => a.chapitre), [1], 'l\'annonce (la notification)');
-  assertEqual(techPoints(s).gagnes - pt, DATA.ARBRE.POINTS.CHAPITRES[0], 'les points de technologie du chapitre 1');
   assert(s.progression.xp >= xp + DATA.NIVEAUX.CHAPITRES_XP[0], 'l\'XP du chapitre 1');
   assertEqual(countItem(s, 'bac_carre'), 2, 'la récompense');
   assertEqual(s.courrier, [], 'pas de courrier');
@@ -270,7 +265,6 @@ test('les points de technologie, l\'XP et les plans tombent comme avec les chapi
   delete chap.palier;
   finir(chap);
   assertEqual([paliersSuivis(ile), paliersSuivis(chap)], [true, false]);
-  assertEqual(techPoints(ile).gagnes, techPoints(chap).gagnes, 'les points de technologie');
   assertEqual(ile.progression.xp, chap.progression.xp, 'l\'XP');
   assertEqual(Object.keys(ile.plans.connus).sort(), Object.keys(chap.plans.connus).sort(), 'les plans');
   assertEqual(ile.campagne.annonces.map((a) => a.recompense.plans), chap.campagne.annonces.map((a) => a.recompense.plans), 'les plans, palier par palier');

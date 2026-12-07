@@ -47,12 +47,11 @@ export function render() {
 function rendre() {
   // Un onglet non débloqué (sauvegarde importée, par exemple) retombe sur la Ferme.
   if (!tabAvailable(activeTab)) setActiveTab('ferme');
-  // Avec la carte, Famille, Livre de recette et Arbre des technologies n'existent que comme
+  // Avec la carte, Famille et Livre de recette n'existent que comme
   // fenêtres de la carte : une page ouverte avant que la carte soit prête y est ramenée.
   if (FERME_LINKS.includes(activeTab) && stageUsable()) {
-    // La Famille et l'Arbre des technologies ont leur propre fenêtre ; le Livre de recette est
-    // dans la Maison.
-    const propre = ['famille', 'techno'].includes(activeTab) ? activeTab : null;
+    // La Famille a sa propre fenêtre ; le Livre de recette est dans la Maison.
+    const propre = activeTab === 'famille' ? activeTab : null;
     if (!propre) setMaisonTab(activeTab);
     setActiveTab('ferme');
     setEcranFerme(null);

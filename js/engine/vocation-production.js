@@ -4,7 +4,7 @@
 
    Une grosse économie, une ferme presque industrielle et automatisée : le score monte avec
      - la valeur exportée au port sur le mois de lune (production.js exporteDuMois : un point par CAUSES.export.PIECES),
-     - les machines en état de marche (les chaînes de production prêtes, le Moulin bâti, le robot, le quai de
+     - les machines en état de marche (les chaînes de production prêtes, le Moulin bâti, le quai de
        chargement : CAUSES.machines.POINTS chacune),
      - l'énergie produite sur le mois de lune (production.js energieDuMois : un point par CAUSES.energie.WH Wh),
      - les contrats d'export honorés (contrats.js : CAUSES.contrats.POINTS chacun, depuis le début).
@@ -15,19 +15,17 @@ import { DATA } from './catalog.js';
 import { enregistrerVocation } from './vocations.js';
 import { energieDuMois, exporteDuMois, quaiDeChargement } from './production.js';
 import { chaines } from './chaines.js';
-import { robotOn } from './automation.js';
 
 const CAUSES = () => DATA.VOCATIONS.production.CAUSES;
 
-// Les machines de la ferme en état de marche : { chaines, moulin, robot, quai, total }.
+// Les machines de la ferme en état de marche : { chaines, moulin, quai, total }.
 export function machinesEnMarche(state) {
   const n = {
     chaines: chaines(state).filter((c) => c.ok).length,
     moulin: state.stations && state.stations.moulin && state.stations.moulin.construit ? 1 : 0,
-    robot: robotOn(state) ? 1 : 0,
     quai: quaiDeChargement(state) !== null ? 1 : 0,
   };
-  return { ...n, total: n.chaines + n.moulin + n.robot + n.quai };
+  return { ...n, total: n.chaines + n.moulin + n.quai };
 }
 
 // Le score et ses causes : { score, causes: [{ id, nom, valeur }] } (des entiers).

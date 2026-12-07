@@ -4,7 +4,6 @@ import { fail, isOwned, starterOf, storedEnergy } from './devices.js';
 import { addItem, countItem, penalite } from './inventory.js';
 import { averageHappiness } from './bonheur.js';
 import { plantableCrops } from './crops.js';
-import { checkMastery, grantTechPoints, isBuilt, techPoints } from './techtree.js';
 import { gainXp, levelReached, unlockLevel } from './levels.js';
 import { houseRepaired } from './depart.js';
 import { farmTerrain } from './terrain.js';
@@ -166,7 +165,7 @@ function trackedItems(state) {
 }
 
 // Le record de chacun de ces objets dans l'inventaire : un minerai fondu ou un lingot
-// dépensé dans l'Arbre des technologies reste compté. Appelée par updateChapters (à
+// dépensé reste compté. Appelée par updateChapters (à
 // chaque pas d'horloge), dès le début de la partie : ce qu'on a eu avant le chapitre compte.
 function noteItemRecords(state) {
   const c = state.campagne;
@@ -297,18 +296,48 @@ function rattraperRecompenses(state) {
 export function completeChapter(state) {
   const c = state.campagne;
   if (!c || c.fini) return fail('La campagne est terminée.');
-  // (fiche I7a : un palier de l'île compte comme le chapitre de son rang : mêmes points, même XP)
+  // (fiche I7a : un palier de l'île compte comme le chapitre de son rang : même XP)
   const n = numeroEnCours(state), palier = paliersSuivis(state);
   c.annonces.push({ chapitre: n, nuit: state.day, recompense: recompenseChapitre(state, n) });
-  // Arbre v2 : chaque chapitre terminé rapporte des points de technologie.
-  grantTechPoints(state, DATA.ARBRE.POINTS.CHAPITRES[n - 1] || 0, palier ? `Palier ${n} franchi` : `Chapitre ${n} terminé`);
-  // Version 1.7 : et de l'expérience (le succès « chapitre n terminé »).
+  // Version 1.7 : de l'expérience (le succès « chapitre n terminé » ; F2 : les points de l'ancien arbre y sont comptés).
   gainXp(state, DATA.NIVEAUX.CHAPITRES_XP[n - 1] || 0);
   // (fiche I7g : un palier de l'île franchi, dans la chronique)
   if (palier) { const P = listeDesChapitres(state)[n - 1] || {}; noterChronique(state, 'palier', { n, titre: P.titre || '', icone: P.icone || undefined }); }
   if (n >= chapterCount(state)) c.fini = true;
   else poserChapitre(state, n + 1);
   return { ok: true, chapitre: numeroEnCours(state), fini: c.fini };
+}
+
+// F2 : les jalons de maîtrise (NIVEAUX.MAITRISE.LISTE) atteints : MAITRISE.XP chacun, une seule fois
+// (campagne.maitrises : les jalons donnés). Renvoie le nombre de jalons atteints à cet appel.
+export function valeurMaitrise(state, m) {
+  const k = state.campagne ? state.campagne.compteurs : {};
+  if (m.compteur === 'plats') return Array.isArray(k.plats) ? k.plats.length : 0;
+  if (m.compteur === 'nuits') return Math.max(0, state.day - 1);
+  return k[m.compteur] || 0;
+}
+export function verifierMaitrises(state) {
+  const c = state.campagne;
+  if (!c) return 0;
+  const M = DATA.NIVEAUX.MAITRISE;
+  if (!Array.isArray(c.maitrises)) c.maitrises = [];
+  let n = 0;
+  for (const m of M.LISTE) {
+    if (c.maitrises.includes(m.id) || valeurMaitrise(state, m) < m.cible) continue;
+    c.maitrises.push(m.id);
+    gainXp(state, M.XP);
+    n++;
+  }
+  return n;
+}
+
+// Un bâtiment est-il construit ? (les stations de state.stations, ou un bâtiment de la partie ; le potager,
+// le panneau et la batterie sont toujours là).
+export function isBuilt(state, id) {
+  if (state.stations && state.stations[id]) return !!state.stations[id].construit;
+  if (['potager', 'panneau', 'batterie'].includes(id)) return true;
+  const b = state[id];
+  return !!(b && b.construit);
 }
 
 // Passe au chapitre suivant tant que l'objectif du chapitre en cours est rempli.
@@ -323,7 +352,7 @@ export function updateChapters(state) {
     completeChapter(state);
     done++;
   }
-  checkMastery(state); // Arbre v2 : jalons de maîtrise
+  verifierMaitrises(state); // F2 : jalons de maîtrise, en XP
   return done;
 }
 
@@ -363,18 +392,13 @@ export function acknowledgeChapter(state) {
 /* -- compteurs de nuit -- */
 
 // Fin de la nuit (avant le passage au jour suivant) : la série de pontes (remise à zéro dès qu'une nuit
-// l'interrompt) et, en jeu libre, 1 PT toutes les MODE_LIBRE_NUITS nuits.
+// l'interrompt).
 export function recordNight(state) {
   const c = state.campagne;
   if (!c) return;
   const k = c.compteurs;
   // (B-1 : PENALITES.SERIE_REMISE coupée, une nuit sans œuf ne remet pas la série à zéro : les nuits se cumulent)
   if (chapterReached(state) >= objectiveChapter('pontes', state)) k.serieOeufs = (state.nuit.oeufs || 0) > 0 ? k.serieOeufs + 1 : penalite('SERIE_REMISE') ? 0 : k.serieOeufs;
-  if (c.fini) {
-    const pt = techPoints(state);
-    pt.libre += 1;
-    if (pt.libre % DATA.ARBRE.POINTS.MODE_LIBRE_NUITS === 0) grantTechPoints(state, 1, 'Jeu libre');
-  }
 }
 
 /* -- ce que possède une partie (migration) -- */

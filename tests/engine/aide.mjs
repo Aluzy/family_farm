@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import { test } from 'node:test';
-import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, grantTech, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, robotStep, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
+import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { gestesDe, toutVoir } from '../../js/engine/index.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
 import { estEau as estEauAide } from '../../js/engine/ile/vie.js';
@@ -282,14 +282,11 @@ export function sleepOnce(s) {
   return sleep(s);
 }
 
-// Le matin des automatisations : l'horloge à 7 h (les plantes qui ont fini leur cycle
-// poussent), le robot (sa liste de 6 h, chaque tâche après son trajet : quelques parcelles
-// proches avant 7 h), puis les asperseurs (irrigate). Renvoie { arrosees, sansEau } ; le travail du robot
-// est dans s.robot.
+// Le matin des asperseurs : l'horloge à 7 h (les plantes qui ont fini leur cycle poussent), puis les asperseurs
+// (irrigate). Renvoie { arrosees, sansEau }.
 export function matin(s) {
   s.awakeMs = awakeMsAtHour(DATA.TEMPS.ARROSAGE_HEURE);
   growDue(s);
-  robotStep(s);
   return irrigate(s);
 }
 
@@ -301,18 +298,14 @@ export function setStraw(s, n) {
 
 // État de test : riche, réservoir plein, Silo et Poulailler construits (ranch).
 // Les bâtiments demandés passent au niveau 5 ('potager' : la Zone de culture).
-// Arbre v2 : l'ancien « niveau 5 » = le bâtiment au niveau 5 + les nœuds
-// d'automatisation correspondants (comme la migration v14 les offre).
+// La Zone de culture a ses asperseurs (F2 : plus d'autre automatisation).
 export function auto5(...batiments) {
   const s = ranch();
   for (const b of batiments) {
     assert(testSetBuildingLevel5(s, b).ok, `niveau 5 : ${b}`);
     if (b === 'potager') {
-      grantTech(s, 'cu_recolte_auto');
       asperseur(s, ...s.potager.parcelles.map((p) => p.id));
-      assert(testBatir(s, 'station_robot').ok, 'la station du robot');
     }
-    if (b === 'poulailler') grantTech(s, 'el_mangeoire');
   }
   return s;
 }

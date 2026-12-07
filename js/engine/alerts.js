@@ -5,7 +5,6 @@ import { expiringSoon } from './inventory.js';
 import { availableEnergy } from './fridge.js';
 import { allPlots, isMature } from './crops.js';
 import { hensToFeed, sheepToShear, strawMissing } from './animals.js';
-import { techAuto } from './techtree.js';
 import { sousAsperseur } from './ile/asperseur.js';
 import { createNewGame } from './depart.js';
 import { enExpedition, portionsSac } from './equipement.js';
@@ -45,8 +44,7 @@ export function alertEvents(before, after) {
 // chaque appel depuis l'état : rien n'est stocké (pas de migration) et une
 // alerte disparaît dès que sa cause est réglée. Une entrée par catégorie (pas
 // de doublon), triée par priorité (1 = urgent, 2 = utile, 3 = à faire) puis
-// par ordre de définition. Les tâches déjà automatisées par l'arbre des
-// technologies n'y figurent pas : la nuit s'en charge.
+// par ordre de définition.
 // Renvoie [{ id, type, texte, priorite, icone, nombre }].
 export function getNotifications(state) {
   const out = [];
@@ -54,7 +52,6 @@ export function getNotifications(state) {
     if (nombre > 0) out.push({ id: type, type, texte: nombre === 1 ? un : plusieurs.replace('{n}', nombre), priorite, icone, nombre });
   };
   const snap = alertSnapshot(state);
-  const auto = (tache, lieu) => techAuto(state, tache, lieu);
 
   // 1 : la ferme s'arrête ou la famille risque de manquer.
   add('panne', 1, '🔧', snap.panne.length, '1 appareil en panne', '{n} appareils en panne');
@@ -71,7 +68,7 @@ export function getNotifications(state) {
   // (sous un asperseur, la plante s'arrose seule : F9)
   const nonArrosees = plots.filter((p) => !p.arrose && !isMature(p) && !sousAsperseur(state, p)).length;
   add('arrosage', 2, '💧', nonArrosees, '1 parcelle non arrosée', '{n} parcelles non arrosées');
-  const hens = state.poulailler && state.poulailler.construit && !auto('nourrissage', 'poulailler') ? Math.max(0, hensToFeed(state)) : 0;
+  const hens = state.poulailler && state.poulailler.construit ? Math.max(0, hensToFeed(state)) : 0;
   add('poules', 2, '🐔', hens, '1 poule à nourrir', '{n} poules à nourrir');
   // Version 1.1 : les moutons et les vaches mangent de la paille chaque nuit.
   const paille = strawMissing(state);
@@ -79,9 +76,9 @@ export function getNotifications(state) {
   add('entretien', 2, '🛠️', snap.entretien.length, '1 appareil à entretenir', '{n} appareils à entretenir');
 
   // 3 : récoltes et tontes prêtes.
-  const mures = plots.filter((p) => isMature(p) && !auto('recolte', p.lieu)).length;
+  const mures = plots.filter((p) => isMature(p)).length;
   add('recolte', 3, '🧺', mures, '1 récolte prête', '{n} récoltes prêtes');
-  const laine = auto('tonte', 'paturage') ? 0 : sheepToShear(state);
+  const laine = sheepToShear(state);
   add('tonte', 3, '🐑', laine, '1 mouton à tondre', '{n} moutons à tondre');
 
   return out.map((n, i) => ({ n, i })).sort((a, b) => a.n.priorite - b.n.priorite || a.i - b.i).map((x) => x.n);

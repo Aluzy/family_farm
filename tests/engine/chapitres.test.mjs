@@ -31,10 +31,8 @@ test('DATA Lot 9 : sept chapitres, objectifs (version 1.7 : ils ne débloquent p
   // fiche 9b : chaque chapitre après le premier a ses objectifs du grand monde, aucun ne demande la
   // ville, le Marché ou le train
   for (const ch of L.slice(1)) assert(ch.objectifs.some((o) => OBJECTIFS_MONDE.includes(o.type)), `${ch.titre} : un objectif du monde`);
-  // version 1.22 : le palier 2 de l'Arbre des technologies (chapitre 3) demande du fer
+  // version 1.22 : le chapitre 3 demande du minerai de fer, le 4 un lingot
   assertEqual([L[2].objectifs[2].item, L[3].objectifs[2].item], ['minerai_fer', 'lingot_fer']);
-  assertEqual(DATA.ARBRE.PALIERS[2].chapitre, 3);
-  assert(Object.values(DATA.ARBRE.noeuds).some((n) => n.palier === 2 && n.ressources && n.ressources.lingot_fer), 'un nœud du palier 2 demande un lingot de fer');
   assertEqual(DATA.AUTONOMIE, undefined, "l'autonomie a quitté le jeu");
   assertEqual(DATA.CHAPITRES.ELEMENTS, undefined, 'les libellés sont dans DATA.NIVEAUX.ELEMENTS');
 });

@@ -1,5 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddTechPoints, testAddWheat, testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights, testUnlockAllTechs, testWearMill, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
+import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddWheat, testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights, testWearMill, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
 import { levelCount } from '../engine/levels.js';
 import { formatCoins, formatNumber } from '../engine/format.js';
 import { simulateFromCopy } from '../engine/bot.js';
@@ -146,15 +146,9 @@ registerActions({
   'test-straw': () => {
     applyResult(testAddStraw(state));
   },
-  'test-tech-points': () => {
-    applyResult(testAddTechPoints(state, 10));
-  },
   'test-level5': () => {
     const result = applyResult(testSetBuildingLevel5(state, document.getElementById('test-building').value));
     if (result.ok) notify('Bâtiment au niveau 5.');
-  },
-  'test-techs': () => {
-    applyResult(testUnlockAllTechs(state));
   },
   'test-serre': () => {
     applyResult(testBuildSerre(state));

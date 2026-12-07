@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/etable.test.mjs (ou node tests/run-tests.mjs etable).
    ========================================================================== */
 
-import { animalPrice, autoTasks, bottelerSansCarte, buildMorningReport, buyAnimal, buyCow, buyItem, buyPasture, buySheep, countItem, cowCapacity, cowCount, cowPlaces, cowsOnHerbs, createInitialState, DATA, feedLivestock, finishPreparations, freeCowPlaces, freeSheepPlaces, grantTech, herbsOn, herbStock, isBuyable, isGraineComptoir, isPerishable, layEggs, makeDevice, maxCows, maxSheep, moveToFridge, newStableReport, NIGHT_STEPS, nightHarvest, pastureCapacity, pastureCost, recipeNode, recipeUnlocked, roundPct, scaleEnergie, scytheGrass, sellItem, setCowHerbs, shear, sheepCount, sheepPlaces, sheepToShear, shelfLife, stableFree, stableOccupied, startMilling, startRecipe, STATE_VERSION, strawMissing, strawNeed, strawStock, testAddHens, testAddSheep, testAddStraw, testBatir, testFillBatteries, testWoolReady, woolReady, migrate } from '../../js/engine/index.js';
+import { animalPrice, bottelerSansCarte, buildMorningReport, buyAnimal, buyCow, buyItem, buyPasture, buySheep, countItem, cowCapacity, cowCount, cowPlaces, cowsOnHerbs, createInitialState, DATA, feedLivestock, finishPreparations, freeCowPlaces, freeSheepPlaces, herbsOn, herbStock, isBuyable, isGraineComptoir, isPerishable, layEggs, makeDevice, maxCows, maxSheep, moveToFridge, newStableReport, NIGHT_STEPS, nightHarvest, pastureCapacity, pastureCost, roundPct, scaleEnergie, scytheGrass, sellItem, setCowHerbs, shear, sheepCount, sheepPlaces, sheepToShear, shelfLife, stableFree, stableOccupied, startMilling, startRecipe, STATE_VERSION, strawMissing, strawNeed, strawStock, testAddHens, testAddSheep, testAddStraw, testBatir, testFillBatteries, testWoolReady, woolReady, migrate } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atelier, farm, fillCows, fillSheep, garden, pature, reach, runFor, setInv, setStraw, sleepOnce, test, versBoite,
 } from './aide.mjs';
@@ -95,9 +95,6 @@ test('places : 40, 48 puis 58 pièces pour les 11ᵉ, 12ᵉ et 13ᵉ places', ()
   assertEqual(prices, [40, 48, 58], '57,6 arrondi à 58');
   assertEqual([s.paturage.places, sheepCount(s), pastureCapacity(s)], [13, 13, 13]);
   assertEqual(pastureCost(s), 70, '14ᵉ place : 40 × 1,2³ = 69,12, arrondi à 70');
-  // Étable agrandie (arbre) : +10 % par place au lieu de +20 %
-  grantTech(s, 'el_paturage', false);
-  assertEqual(pastureCost(s), 54, '40 × 1,1³ = 53,24, arrondi à 54');
 });
 
 test('places : refusée sans Étable ouverte ou sans pièces ; sinon à la suite, même s\'il en reste de libres', () => {
@@ -240,10 +237,9 @@ test('herbes de montagne : une trouvaille de la montagne, fraîche ; le lait d\'
   assert(!isBuyable('herbes_montagne') && !isBuyable('lait_alpage'), 'ni l\'un ni l\'autre ne s\'achète au Marché');
 });
 
-test('fromage d\'alpage : 3 laits d\'alpage sur une chaîne de production (libre), plus cher que le fromage frais', () => {
+test('fromage d\'alpage : 3 laits d\'alpage sur une chaîne de production, plus cher que le fromage frais', () => {
   const r = DATA.RECETTES.fromage_alpage;
   assertEqual([r.station, r.transformation, r.sortie, r.ingredients], ['chaine', true, 'fromage_alpage', [{ item: 'lait_alpage', qte: 3 }]]);
-  assertEqual(recipeNode('fromage_alpage'), recipeNode('fromage_frais'));
   // le prix et l'énergie suivent la règle des plats : ingrédients × 1,3
   const coef = DATA.CUISINE.COEF_PLAT;
   assertEqual(DATA.OBJETS.fromage_alpage.prix, roundPct(3 * DATA.OBJETS.lait_alpage.prix, coef));
@@ -251,7 +247,6 @@ test('fromage d\'alpage : 3 laits d\'alpage sur une chaîne de production (libre
   assert(DATA.OBJETS.fromage_alpage.prix > DATA.OBJETS.fromage_frais.prix, 'plus cher que le fromage frais');
   const s = atelier();
   setInv(s, { lait_alpage: 3 });
-  assertEqual(recipeUnlocked(s, 'fromage_alpage'), true, 'libre (F2, docs/jeu.md § 16)');
   assertEqual(startRecipe(s, 'fromage_alpage').ok, false, 'pas en cuisine : sur une chaîne (tests/engine/chaines.test.mjs)');
   assertEqual(countItem(s, 'lait_alpage'), 3);
 });
@@ -364,22 +359,7 @@ test('nuit : la paille est mangée juste après la ponte, sans perturber ni le r
   assertEqual(s.paturage.moutons.map((m) => m.laine), [1, 1]);
   assert(rep.energieMangee > 0, 'le repas a bien eu lieu');
   assert(NIGHT_STEPS.indexOf(feedLivestock) === NIGHT_STEPS.indexOf(layEggs) + 1, 'juste après la ponte');
-  assert(NIGHT_STEPS.indexOf(autoTasks) < NIGHT_STEPS.indexOf(feedLivestock), 'la tonte automatique passe avant le repas des moutons');
   assert(NIGHT_STEPS.indexOf(feedLivestock) < NIGHT_STEPS.indexOf(finishPreparations), 'la paille moulue pendant la nuit sert la nuit suivante');
-});
-
-test('tonte automatique : la laine prête est tondue avant le repas, et repart dès cette nuit', () => {
-  const s = pature();
-  fillSheep(s, 2);
-  grantTech(s, 'el_tonte', false);
-  setStraw(s, 10);
-  sleepOnce(s);
-  let rep = sleepOnce(s);
-  assertEqual([rep.auto.tondus, countItem(s, 'laine'), rep.lainePrete], [0, 0, 2], 'prête au 2ᵉ réveil');
-  rep = sleepOnce(s);
-  assertEqual([rep.auto.tondus, countItem(s, 'laine')], [2, 2], 'tondus pendant la nuit suivante');
-  assertEqual(s.paturage.moutons.map((m) => m.laine), [1, 1], 'et déjà une nuit nourrie de plus');
-  assertEqual(s.campagne.compteurs.laines, 2);
 });
 
 test('mode test Lot 6 : +3 moutons, laine prête, +20 pailles', () => {

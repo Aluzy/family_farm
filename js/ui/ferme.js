@@ -21,13 +21,10 @@ import {
   setStageWindow, stageReturn, stageWindow,
 } from './stage-windows.js';
 import { stageUsable } from './stage.js';
-import { autoChip, groupButtons, plotCard, renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
+import { groupButtons, plotCard, renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
 import { renderFridgeCard, renderSerre, renderVerger } from './serre-verger-frigo.js';
 import { renderAteliers, renderMoulin } from './cuisine.js';
 import { renderChapterBanner } from './chapitres.js';
-import {
-  robotAutonomy, robotBattery, robotBusy, robotChargePct, robotOn, robotStation, robotTaskCapacity, robotTasksLeft,
-} from '../engine/automation.js';
 import { artIcon } from './animations.js';
 import { helpBtn, tutoTarget } from './aide.js';
 import { registerActions } from './actions.js';
@@ -63,7 +60,7 @@ function powerVerdict(e) {
 }
 
 function panelsMax() {
-  return state.panneaux.reduce((t, d) => t + (d.allume && !isBroken(d) ? panelOutput(d, state) : 0), 0);
+  return state.panneaux.reduce((t, d) => t + (d.allume && !isBroken(d) ? panelOutput(d) : 0), 0);
 }
 
 function alertLine(aEntretenir, enPanne) {
@@ -78,8 +75,7 @@ export function backToFerme() {
   return '<div class="screen-head"><button type="button" class="btn" data-action="switch-tab" data-tab="ferme">← Ferme</button></div>';
 }
 
-// Raccourcis de la Ferme : Famille, Livre de recette, Arbre des technologies
-// (les deux derniers seulement une fois débloqués).
+// Raccourcis de la Ferme : Famille, Livre de recette (une fois débloqué).
 function renderFermeLinks() {
   const links = FERME_LINKS.filter((id) => tabAvailable(id))
     .map((id) => TABS.find((t) => t.id === id))
@@ -118,7 +114,7 @@ export function renderEnergieEau() {
   return `
     <h3 class="section-title">⚡ Énergie et eau</h3>
     <div class="cards">
-      ${p.starters}${p.panneau}${p.batterie}${p.puits}${p.frigo}${p.robot}
+      ${p.starters}${p.panneau}${p.batterie}${p.puits}${p.frigo}
     </div>
   `;
 }
@@ -173,48 +169,12 @@ function energieEauParts() {
         <span class="muted">Le puits donne l'eau des recettes ; le compagnon et les villageois y puisent pour arroser.</span>
       </div>` : '';
   return {
-    robot: renderRobotCard(),
     starters: renderStarterCards(),
     panneau: panneauCard,
     batterie: batterieCard,
     puits: puitsCard,
     frigo: isUnlocked(state, 'frigo') ? renderFridgeCard() : '',
   };
-}
-
-// Le robot de la ferme (récolte et semis automatiques) : sa batterie, ce qu'il fait, son
-// autonomie et l'achat d'un palier de plus. Sur la carte : un appui sur lui ou sur sa station.
-export function renderRobotCard() {
-  if (!robotOn(state)) return '';
-  const B = DATA.ROBOT.BATTERIE, bat = robotBattery(state), r = state.robot;
-  const pct = robotChargePct(state);
-  const aujourdhui = r && r.jour === state.day;
-  let etat = 'Au repos à sa station : sa liste du jour est faite.';
-  if (aujourdhui && r.charge) etat = `🔋 Sa batterie s'est vidée : il se recharge et reprendra sa liste à ${DATA.ROBOT.BATTERIE.REPRISE} %.`;
-  else if (robotBusy(state)) etat = `🤖 Au travail : tâche ${r.i + 1} / ${r.taches.length}.`;
-  else if (!aujourdhui) etat = `À sa station : il dresse sa liste à ${DATA.ROBOT.HEURE} h.`;
-  let charge = 'Pas de charge en ce moment : pas assez d\'électricité';
-  if (bat.conso > 0) charge = `⚡ En charge : ${formatWhRate(bat.conso)}`;
-  else if (pct >= 100) charge = 'Batterie pleine';
-  else if (robotBusy(state)) charge = 'il se rechargera à sa station';
-  else if (nightActive(state)) charge = 'il se recharge cette nuit';
-  // sur la ferme générée, sa station est un bloc à poser (fabriqué à l'Atelier)
-  const station = robotStation(state);
-  if (station === null) charge = 'pas de station posée : il ne se recharge pas';
-  const cls = pct < 20 ? ' bad' : pct < 40 ? ' warn' : '';
-  const max = bat.paliers >= B.PALIERS_MAX;
-  const btn = max
-    ? '<button type="button" class="btn" disabled>Autonomie maximale</button>'
-    : `<button type="button" class="btn" data-action="robot-autonomie"${canPay(B.PALIER_PRIX) ? '' : ' disabled'}>Autonomie +${B.PALIER_PCT} % (${costLabel(B.PALIER_PRIX)})</button>`;
-  return `
-      <div class="card ancre" id="dev-robot">
-        <span class="card-title"><span><span aria-hidden="true">🤖</span> Robot de la ferme</span><span class="chip">🔋 ${formatNumber(pct)} %</span></span>
-        <span class="bar" role="progressbar" aria-label="Batterie du robot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="bar-fill${cls}" style="width:${pct}%"></span></span>
-        <span class="muted">Encore <span class="num">${formatNumber(robotTasksLeft(state))}</span> tâches · ${charge}</span>
-        <span>${etat}</span>
-        <span class="muted">Autonomie : <span class="num">${formatNumber(robotAutonomy(state))} %</span>, soit ${formatNumber(robotTaskCapacity(state))} tâches batterie pleine. ${station === null ? 'Fabrique sa station de charge à l\'Atelier et pose-la dehors (🔨) : elle le recharge' : station === 'maison' ? 'Sa station, à côté de la maison, le recharge' : 'Sa station le recharge'} sur l'électricité de la ferme (${formatNumber(B.WH_TACHE)} Wh par tâche).</span>
-        <span class="device-actions">${btn}</span>
-      </div>`;
 }
 
 export function wearHtml(d) {
@@ -263,7 +223,7 @@ function deviceRow(d) {
   const st = deviceStatus(state, d);
   let detail;
   if (d.type === 'panneau') {
-    detail = `<span class="muted">Production, de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h :</span>${powerGauge(d.prod, panelOutput(d, state))}`;
+    detail = `<span class="muted">Production, de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h :</span>${powerGauge(d.prod, panelOutput(d))}`;
   } else {
     const cap = batteryCapacity(d);
     let flow = 'Ni charge ni décharge';
@@ -341,7 +301,7 @@ export function renderPotager() {
   return `
     <div class="section-head">
       <h3>${artIcon('potager')}${DATA.POTAGER.NOM} · ${pot.parcelles.length} parcelles</h3>
-      <span class="chips">${autoChip('potager', `Un robot récolte et replante dès ${DATA.ROBOT.HEURE} h, les asperseurs arrosent à ${DATA.TEMPS.ARROSAGE_HEURE} h, à 100 %`)}${gesteChip('arroser')}${helpBtn('potager')}</span>
+      <span class="chips">${gesteChip('arroser')}${helpBtn('potager')}</span>
     </div>
     ${hoePanelHtml()}
     ${plots}
@@ -376,8 +336,5 @@ registerActions({
   },
   'upgrade': (target) => {
     applyResult(executer('appareil.ameliorer', { appareil: String(target.dataset.id || '') }));
-  },
-  'robot-autonomie': () => {
-    applyResult(executer('robot.batterie', {}));
   },
 });

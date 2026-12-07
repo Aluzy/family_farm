@@ -4,7 +4,6 @@ import { fail, marcheFerme, marcheOuvert, NO_COINS, pay, percentCeil } from './d
 import { earn } from './compta.js';
 import { addLot } from './inventory.js';
 import { stockCount, takeStock } from './fridge.js';
-import { refreshUnlocks } from './techtree.js';
 import { fillSilo } from './animals.js';
 import { gainActionXp } from './levels.js';
 import { isGraineComptoir } from './crops.js';
@@ -114,7 +113,7 @@ export function sellableCount(state, item) {
 export function sellItem(state, item, qty, libelle = 'Vente') {
   const def = DATA.OBJETS[item];
   if (!def) return fail('Objet inconnu.');
-  if (def.invendable) return fail(`${def.nom} ne se vend pas : il sert à l'arbre des technologies.`);
+  if (def.invendable) return fail(`${def.nom} ne se vend pas : c'est un matériau de l'Atelier.`);
   if (!marcheOuvert(state)) return fail(marcheFerme(state));
   const wanted = Math.min(Math.floor(Number(qty)) || 0, Math.floor(sellableCount(state, item) + EPS));
   const n = takeStock(state, item, wanted);
@@ -131,6 +130,5 @@ export function encaisserVente(state, item, n, libelle = 'Vente') {
   noterRevenu(state, 'joueur', gain); // (l'île : un revenu, taxé la nuit, docs/jeu.md E8)
   gainActionXp(state, 'vendre', gain); // version 1.7 : 1 XP par pièce gagnée
   setMarketCoef(state, item, marketCoef(state, item) - DATA.MARCHE.PAS * n);
-  refreshUnlocks(state);
   return gain;
 }

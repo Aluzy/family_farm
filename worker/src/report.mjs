@@ -63,6 +63,7 @@ export const GAME_ACTIONS = {
   'shear': 'Tondre les moutons',
   'cow-herbs': 'Nourrir les vaches aux herbes de montagne',
   'start-recipe': 'Cuisiner (préparer une recette)',
+  'station-niveau': 'Monter le niveau d\'un atelier',
   'port-vendre': 'Vendre au port',
   // (l'île à bâtir, fiche I3c : les tâches des villageois, js/ui/villageois.js)
   'villageois-attribuer': 'Confier une tâche à un villageois',
@@ -134,7 +135,6 @@ export const GAME_ACTIONS = {
   'pet-add': 'Adopter un animal de compagnie',
   'pet-save': 'Personnaliser un animal de compagnie',
   'pet-remove': 'Retirer un animal de compagnie',
-  'buy-tech': 'Acquérir une technologie',
   'sleep': 'Dormir',
   'monde-coucher': 'Dormir', // (E-5 : se coucher dans un monde en ligne)
   'demande-rendre': 'Rendre une demande', // (V-2)
@@ -180,7 +180,6 @@ export const GAME_ACTIONS = {
   'pick-toggle': 'Ranger la pioche',
   'rod-toggle': 'Ranger la canne à pêche',
   'scythe-toggle': 'Ranger la faux',
-  'robot-autonomie': 'Améliorer ou agrandir',
   'upgrade-fridge': 'Améliorer ou agrandir',
   'maintain': 'Entretenir un appareil',
   'repair': 'Réparer un appareil',
@@ -203,7 +202,6 @@ export const GAME_ACTIONS = {
   'frigo-ranger': 'Utiliser le réfrigérateur',
   'fridge-out': 'Utiliser le réfrigérateur',
   'toggle': 'Allumer ou éteindre un appareil',
-  'semis-set': 'Régler les semis automatiques',
   // fiche 11 : l'équipement de la famille, le sac à provisions
   'fiche-case': 'Équiper la famille',
   'fiche-equiper': 'Équiper la famille',
@@ -246,8 +244,8 @@ export const INTERFACE_ACTIONS = new Set([
   // (les gemmes : js/ui/gemmes.js)
   'gemmes-ouvrir', 'gemmes-onglet', 'gemmes-pack', 'gemmes-payer', 'gemmes-acheter', 'gemmes-connexion',
   'close-modal', 'close-screen', 'switch-tab', 'open-screen', 'open-options', 'open-about', 'open-levels', 'levels-all', 'open-compta',
-  'open-feedback', 'send-feedback', 'help', 'chaine-mode-emploi', 'tuto-next', 'plant-open', 'semis-open',
-  'cancel-queued', 'stop-recipe', 'recette-choisir', 'recette-qte', 'recettes-deplier', 'ack-chapter',
+  'open-feedback', 'send-feedback', 'help', 'chaine-mode-emploi', 'tuto-next', 'plant-open',
+  'cancel-queued', 'stop-recipe', 'recette-choisir', 'recette-qte', 'ack-chapter',
   'frigo-tiroir', 'frigo-choisir', 'frigo-qte', // la fenêtre du frigo : le tiroir « Ranger au frais », l'aliment, la quantité
   'ask-new-game', 'cancel-new-game', 'copy-export',
   'compte-lien', 'compte-autre', 'compte-deconnexion', 'compte-supprimer', 'compte-supprimer-non', 'compte-supprimer-oui', 'monde-creer', 'monde-quitter', 'monde-membres', 'monde-inviter', 'monde-copier', 'monde-partager', 'monde-retirer', 'monde-retirer-non', 'monde-retirer-oui', 'monde-role', 'monde-journal', 'monde-journal-suite', 'monde-deleguer', 'monde-sauvegardes', 'monde-sauvegarder', 'monde-restaurer', 'monde-restaurer-non', 'monde-restaurer-oui', 'monde-remplacer', 'monde-remplacer-non', 'monde-remplacer-oui', 'demandes-open', // E-0, E-2, E-3, E-11, E-12, I9f ; V-2 : le compte du jeu en ligne, les mondes

@@ -50,11 +50,8 @@ const esc = (s) => String(s)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#x27;');
 
-// Les comptes qu'une description peut citer par leur nom : {{nb_technologies}}.
+// Les comptes qu'une description peut citer par leur nom : {{nb_chapitres}}.
 const VALEURS = {
-  nb_technologies: Object.keys(DATA.ARBRE.noeuds).length,
-  nb_branches: DATA.ARBRE.branches.length,
-  nb_paliers: Object.keys(DATA.ARBRE.PALIERS).length,
   nb_chapitres: DATA.CHAPITRES.liste.length,
 };
 

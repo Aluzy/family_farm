@@ -5,11 +5,10 @@ import { cheminsDehors } from './dehors.js';
 import { noter } from './journal.js';
 import { gainActionXp } from './levels.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
-import { techSum } from './techtree.js';
 import { farmTerrain, regionVue, voirRegion } from './terrain.js';
 import { niveauDef } from './ile/niveaux-outils.js';
 import { recolteDuPlat } from './ile/effets-plats.js';
-import { bonusDuPalier, bonusMinerai, fibreDuPalier, force, hasTool, hitsNeeded, lacher, refusMinerai, toolDef, withBonus } from './outils.js';
+import { bonusDuPalier, fibreDuPalier, force, hasTool, hitsNeeded, lacher, refusMinerai, toolDef } from './outils.js';
 import { SORTES as SORTES_VEG } from './monde-vegetation.js';
 import { SORTES_ROCHES } from './monde-roches.js';
 import { noterObjectif } from './objectifs-compte.js';
@@ -41,7 +40,7 @@ import { exercer, maitrise, produitDeCompetence, produitDuGeste } from './compet
 //
 // Ce que donne chaque sorte : data/monde.json (RECOLTE.SORTES) ; une sorte qui n'y est pas reste du
 // décor. Les gestes sont ceux de la ferme (outils.js) : la hache (couper : l'énergie, l'XP, les coups
-// et la Hotte de bûcheron des arbres de la ferme ; le bois tombe au sol, à ramasser en marchant
+// des arbres de la ferme ; le bois tombe au sol, à ramasser en marchant
 // dessus, state.morceaux), la pioche (casser : comme un rocher), la faux (faucher : la fibre au sol),
 // la main (cueillir, ramasser : dans l'inventaire, l'énergie et l'XP du ramassage).
 
@@ -198,15 +197,11 @@ function retourDe(state, id, regle) {
   return state.day + entre(`${id}:retour:${state.day}`, regle.retour);
 }
 
-// Ce que donne la fin (le dernier coup, la main) : { objet: nombre }, la Hotte de bûcheron sur le
-// premier objet (comme le bois d'un arbre de la ferme), les chances d'un de plus.
+// Ce que donne la fin (le dernier coup, la main) : { objet: nombre }.
 function butinFinal(state, id, regle) {
   const out = {};
-  Object.entries(regle.fin || {}).forEach(([item, q], k) => {
-    const n = entre(`${id}:${item}:${state.day}`, q);
-    // (un gisement : son minerai suit aussi le niveau de la pioche et la Lampe de mineur, outils.js bonusMinerai)
-    const bonus = techSum(state, 'recolteBonus') + (regle.minerai ? bonusMinerai(state) : 0);
-    out[item] = k === 0 && regle.geste !== 'cueillir' && regle.geste !== 'ramasser' ? withBonus(state, n, bonus) : n;
+  Object.entries(regle.fin || {}).forEach(([item, q]) => {
+    out[item] = entre(`${id}:${item}:${state.day}`, q);
   });
   // (l'île : la graine de la plante, une fois sur ILE.GRAINES.CHANCE ; le gland et la pomme de pin en sont, ils ne
   // tombent plus en plus : js/engine/ile/graines.js)
@@ -312,7 +307,7 @@ function frapper(state, id, geste, ou, fort, depuis) {
   const outil = geste === 'couper' ? 'hache' : 'pioche';
   const fini = coups >= hitsNeeded(state, base, outil);
   const parCoup = {};
-  for (const [item, n] of Object.entries(o.regle.coup || {})) parCoup[item] = withBonus(state, n, techSum(state, 'recolteBonus'));
+  for (const [item, n] of Object.entries(o.regle.coup || {})) parCoup[item] = n;
   const fin = fini ? butinFinal(state, id, o.regle) : {};
   savoirDuCoup(state, geste === 'couper' ? 'bucheronnage' : 'minage', o.regle, parCoup, fin, fini);
   ecrire(state, id, fini ? { retour: retourDe(state, id, o.regle) } : cueilli ? { ...e, coups } : coups);

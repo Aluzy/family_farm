@@ -7,7 +7,6 @@
 //   dans les fichiers                          pour le moteur
 //   ----------------------------------------   --------------------------------
 //   "conservation" sur un objet ou un plat     DATA.CONSERVATION[id]
-//   "libre": true sur une recette              DATA.ARBRE.RECETTES_LIBRES
 //   clés "//…" (notes)                         retirées
 //
 // Tout le reste passe tel quel.
@@ -64,35 +63,6 @@ export function loadData(root = ROOT) {
 const CATEGORIES = ['légume', 'fruit', 'graine', 'ingrédient', 'produit', 'conserve', 'matériau', 'équipement', 'souvenir'];
 const LIEUX = ['potager', 'serre'];
 const MODES_GRAINES = ['recolte', 'plant'];
-
-// Les clés d'effet des nœuds de l'arbre (techtree.noeuds[*].effet) que le moteur
-// lit, et où. Une clé écrite dans les données mais absente d'ici n'aurait aucun
-// effet en jeu : c'est une erreur. test-data.mjs vérifie que chacune est bien
-// lue dans js/ (techEffects, techPct, techSum, techFlag, techAuto…).
-export const EFFETS_TECHNO = [
-  'auto', // techAuto (techtree.js)
-  'conservation', // techSum (fridge.js)
-  'coupsMoins', // techSum (outils.js)
-  'croissanceSurface', // techFlag (animals.js)
-  'delestage', // techFlag (energy.js)
-  'entretienAuto', // techFlag (devices.js)
-  'fileAttente', // techFlag (kitchen.js)
-  'frigoConso', // techPct (energy.js)
-  'gestes', // techEffects (ile/gestes.js)
-  'gouter', // techFlag (ile/gestes.js)
-  'grainesBonus', // techSum (crops.js)
-  'grotte', // techFlag (outils.js bonusMinerai : la Lampe de mineur, son bonus de minerai)
-  'parBle', // techFlag (animals.js)
-  'pecheJour', // techSum (outils.js)
-  'pecheTouche', // techSum (outils.js)
-  'poulesParBle', // techFlag (animals.js)
-  'recettes', // techEffects (kitchen.js)
-  'recolteBonus', // techSum via withBonus() (outils.js)
-  'sommeilRepu', // techFlag (ile/gestes.js)
-  'solaireBonus', // techFlag (energy.js)
-  'tempsPrepa', // techPct (techtree.js)
-  'usure', // techPct (devices.js)
-];
 
 // Les façons d'obtenir un objet (liste vide : aucune). Sert à l'avertissement
 // « objet introuvable » de validateData(). (Les minerais viennent des gisements : RECOLTE.SORTES, docs/jeu.md.)
@@ -166,7 +136,7 @@ export function validateData(data) {
   const warnings = [];
   const err = (where, message) => errors.push(`${where} : ${message}`);
   const warn = (where, message) => warnings.push(`${where} : ${message}`);
-  const { OBJETS: items, RECETTES: recipes, CULTURES: crops, ARBRE: techtree } = data;
+  const { OBJETS: items, RECETTES: recipes, CULTURES: crops } = data;
   // Ce qui peut être rangé dans l'inventaire : un objet, ou un plat (recette qui n'est pas une transformation).
   const exists = (id) => id in items || isDish(data, id);
   const needItem = (where, id) => {
@@ -267,7 +237,6 @@ export function validateData(data) {
     }
     if (r.energieForcee != null && !(isInt(r.energieForcee) && r.energieForcee > 0)) err(where, 'energieForcee doit être un entier supérieur à 0');
     if (r.coefPrix != null && !(isInt(r.coefPrix) && r.coefPrix > 0)) err(where, 'coefPrix est un pourcentage entier (130 = ×1,3)');
-    if (r.libre !== undefined && r.libre !== true) err(where, 'libre vaut true, ou n\'est pas écrit');
     conservation(where, r);
   }
 
@@ -286,36 +255,6 @@ export function validateData(data) {
     etat[id] = 'fait';
   };
   Object.keys(recipes).filter((id) => isDish(data, id)).forEach((id) => visiter(id, []));
-
-  /* arbre des technologies : chaque recette est libre, ou débloquée par un nœud */
-  const debloqueePar = {};
-  const paliers = Object.keys(techtree.PALIERS);
-  const branches = techtree.branches.map((b) => b.id);
-  for (const [id, n] of Object.entries(techtree.noeuds)) {
-    const where = `ARBRE.noeuds.${id}`;
-    if (!branches.includes(n.branche)) err(where, `branche « ${n.branche} » inconnue (${branches.join(', ')})`);
-    if (!paliers.includes(String(n.palier))) err(where, `palier ${n.palier} inconnu (${paliers.join(', ')})`);
-    for (const req of n.requiert || []) {
-      if (req.noeud !== undefined && !techtree.noeuds[req.noeud]) err(where, `requiert le nœud « ${req.noeud} », qui n'existe pas`);
-      if (req.noeud === id) err(where, 'un nœud ne peut pas se demander lui-même');
-      if (req.batiment !== undefined && !techtree.batiments[req.batiment]) err(where, `requiert le bâtiment « ${req.batiment} », absent de ARBRE.batiments`);
-      if (req.tuiles !== undefined && !(Number.isInteger(req.tuiles) && req.tuiles > 0)) err(where, 'requiert des tuiles : un entier supérieur à 0');
-    }
-    for (const [item, qte] of Object.entries(n.ressources || {})) {
-      if (!data.OBJETS[item]) err(where, `coûte « ${item} », qui n'existe pas`);
-      else if (!(item === 'bois' || item === 'pierre' || data.OBJETS[item].categorie === 'matériau')) err(where, `coûte « ${item} » : bois, pierre ou un matériau (lingot) seulement`);
-      if (!(Number.isInteger(qte) && qte > 0)) err(where, `ressource « ${item} » : un entier supérieur à 0`);
-    }
-    for (const rid of (n.effet && n.effet.recettes) || []) {
-      if (!recipes[rid]) err(where, `débloque la recette « ${rid} », qui n'existe pas`);
-      (debloqueePar[rid] = debloqueePar[rid] || []).push(id);
-    }
-  }
-  for (const [id, r] of Object.entries(recipes)) {
-    const noeuds = debloqueePar[id] || [];
-    if (!r.libre && !noeuds.length) err(`RECETTES.${id}`, 'recette inaccessible : ni "libre": true, ni débloquée par un nœud de l\'arbre (effet.recettes)');
-    if (r.libre && noeuds.length) warn(`RECETTES.${id}`, `déjà libre : le nœud ${noeuds.join(', ')} ne débloque rien`);
-  }
 
   /* cultures */
   const elements = Object.keys(data.NIVEAUX.ELEMENTS);
@@ -775,13 +714,6 @@ export function validateData(data) {
     }
   }
 
-  /* arbre des technologies : chaque clé d'effet est lue par le moteur */
-  for (const [id, n] of Object.entries(techtree.noeuds)) {
-    for (const cle of Object.keys(n.effet || {})) {
-      if (!EFFETS_TECHNO.includes(cle)) err(`ARBRE.noeuds.${id}.effet`, `« ${cle} » : aucun code du moteur ne lit cette clé (EFFETS_TECHNO, scripts/lib/data.mjs)`);
-    }
-  }
-
   /* chaque objet s'obtient d'une façon ou d'une autre (avertissement seulement) */
   // L'Atelier de la ferme générée : sa construction, ses recettes, ce qui se ramasse.
   const A = data.ATELIER;
@@ -956,11 +888,6 @@ export function compileData(data) {
     }
   }
   out.CONSERVATION = CONSERVATION;
-  out.ARBRE.RECETTES_LIBRES = [];
-  for (const [id, r] of Object.entries(out.RECETTES)) {
-    if (r.libre) out.ARBRE.RECETTES_LIBRES.push(id);
-    delete r.libre;
-  }
   return out;
 }
 

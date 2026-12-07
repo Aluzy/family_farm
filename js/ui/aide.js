@@ -109,7 +109,7 @@ const HELP = {
   batterie: () => ({
     nom: 'Batterie',
     role: 'Stocke l\'électricité du panneau, pour le soir et la nuit. Elle ne se décharge jamais d\'elle-même.',
-    conso: 'Aucune : elle alimente le moulin, les chaînes de production, le réfrigérateur et la station de charge du robot.',
+    conso: 'Aucune : elle alimente le moulin, les chaînes de production, le réfrigérateur ',
     prod: `Capacité : ${listNum(DATA.RESEAU.batterie.wh, 'Wh')} selon le niveau (l'usure réduit la capacité utile). En ce moment : ${formatNumber(Math.floor(energyStats(state).charge / 1000))} / ${formatWh(energyStats(state).capacite)}.`,
     note: `Améliorer : ${levelCosts('batterie')}.`,
   }),
@@ -118,7 +118,7 @@ const HELP = {
     role: `Planter, arroser, récolter : toutes les cultures poussent ici, sur n'importe quelle parcelle. Une plante arrosée gagne un stade ${DATA.TEMPS.POUSSE_HEURES} heures plus tard (de jour comme de nuit), puis redemande de l'eau ; sans eau, elle attend. La parcelle se libère après la récolte ; sur la carte, ta récolte entre dans l'inventaire quand ton personnage la ramasse (une bulle « +x » au-dessus de lui). Chaque culture arrive à son niveau (⭐ dans le bandeau). Le blé nourrit les poules et donne la farine ; il ne se plante qu'une fois le Silo construit. Le tournesol donne l'huile, le riz et le houblon servent en cuisine.`,
     conso: 'Une charge d\'arrosoir par arrosage (à la lune décroissante, un geste sur deux est gratuit).',
     prod: `${cropsLine('potager', 'recolte')}.`,
-    note: `Version 1.15 : toute l'herbe de la carte se cultive. La houe (fabriquée à l'Atelier) change une tuile d'herbe en terre, un geste de houe la tuile ; une terre vide se rebouche gratuitement. Pas sur les chemins, l'eau, les pierres, les arbres et les arbustes, ni aux abords des bâtiments (Poulailler, Étable, Moulin, Serre, Verger). Le nombre de tuiles de terre est plafonné par le niveau (${DATA.NIVEAUX.TUILES.filter((x, i, a) => a.indexOf(x) === i).join(' / ')}). La récolte et le semis automatiques s'acquièrent dans l'Arbre des technologies (branche Culture) : ils se font par un robot qui, chaque matin à ${DATA.ROBOT.HEURE} h, dresse sa liste de tâches et les fait une à une (il roule jusqu'à la parcelle puis travaille ${DATA.ROBOT.MINUTES} minutes). Sa batterie tient ${DATA.ROBOT.BATTERIE.TACHES} tâches à 100 % d'autonomie ; vide, il rentre à sa station de charge, à côté de la maison, et reprend sa liste une fois rechargé. La station prend l'électricité de la ferme (${DATA.ROBOT.BATTERIE.WH_TACHE} Wh par tâche, ${DATA.ROBOT.BATTERIE.CHARGE_WH_S} Wh/s), quand il est au repos et la nuit. Un appui sur le robot ou sa station : sa batterie, et +${DATA.ROBOT.BATTERIE.PALIER_PCT} % d'autonomie pour ${DATA.ROBOT.BATTERIE.PALIER_PRIX} 💰 . L'asperseur (fabriqué à l'Atelier avec ${DATA.ATELIER.RECETTES.asperseur.entrees.lingot_platine} lingots de platine) se pose sur une tuile : chaque matin à ${DATA.TEMPS.ARROSAGE_HEURE} h, il arrose les 8 tuiles autour de lui, sans pompe ni électricité (une plante arrosée à ${DATA.TEMPS.ARROSAGE_HEURE} h gagne son stade le lendemain à la même heure) ; il repasse dans la journée pour les plantes qui ont soif plus tard.`,
+    note: `Version 1.15 : toute l'herbe de la carte se cultive. La houe (fabriquée à l'Atelier) change une tuile d'herbe en terre, un geste de houe la tuile ; une terre vide se rebouche gratuitement. Pas sur les chemins, l'eau, les pierres, les arbres et les arbustes, ni aux abords des bâtiments (Poulailler, Étable, Moulin, Serre, Verger). Le nombre de tuiles de terre est plafonné par le niveau (${DATA.NIVEAUX.TUILES.filter((x, i, a) => a.indexOf(x) === i).join(' / ')}). Récolter et semer se font à la main ou par les villageois (pas de robot). L'asperseur (fabriqué à l'Atelier avec ${DATA.ATELIER.RECETTES.asperseur.entrees.lingot_platine} lingots de platine) se pose sur une tuile : chaque matin à ${DATA.TEMPS.ARROSAGE_HEURE} h, il arrose les 8 tuiles autour de lui, sans pompe ni électricité (une plante arrosée à ${DATA.TEMPS.ARROSAGE_HEURE} h gagne son stade le lendemain à la même heure) ; il repasse dans la journée pour les plantes qui ont soif plus tard.`,
   }),
   serre: () => ({
     nom: 'Serre',
@@ -143,7 +143,7 @@ const HELP = {
     role: 'Loge les poules, attirées par un nid garni (Atelier, onglet Élevage). Une poule pond toute sa vie, tant qu\'elle est nourrie.',
     conso: `1 blé pour ${DATA.ANIMAUX.poule.poulesParBle} poules nourries (une ration entamée se perd à la fin de la nuit).`,
     prod: `${DATA.ANIMAUX.poule.oeufsParNuit} œuf par nuit et par poule nourrie (${DATA.OBJETS.oeuf.energie} énergie).`,
-    note: `Poules par niveau : ${listNum(DATA.POULAILLER.CAPACITE, '')}. Avec la Mangeoire à trémie (Arbre des technologies, branche Élevage), les poules sont nourries toutes seules pendant la nuit.`,
+    note: `Poules par niveau : ${listNum(DATA.POULAILLER.CAPACITE, '')}.`,
   }),
   // 'paturage' : identifiant historique. Le joueur lit « Moutons et vaches » (Étable).
   paturage: () => {
@@ -163,7 +163,7 @@ const HELP = {
     return {
       nom: 'Verger',
       role: 'Pommiers, poiriers et autres fruitiers : commande un jeune arbre au port (l\'import du bac) et plante-le dans le sol, dehors, avec la case 🔨, loin des autres arbres. Il pousse en 4 dessins (jeune arbre, arbuste, arbre, arbre en fruits) et reste en place.',
-      conso: `Aucune : pas d'arrosage. Cueillir un arbre en fruits coûte un geste de cueillette (rien avec la Récolte du verger de l'Arbre des technologies).`,
+      conso: `Aucune : pas d'arrosage. Cueillir un arbre en fruits coûte un geste de cueillette.`,
       prod: `${V.FRUITS} fruits ${nightsLabel(V.MATURITE)} après la plantation, puis ${V.PERIODE} nuits après chaque cueillette, toute l'année. Les fruits attendent sur l'arbre : un appui sur l'arbre les cueille.`,
       note: '',
     };
@@ -174,7 +174,7 @@ const HELP = {
     role: `Cuit le pain et les plats au four, et fond les minerais des gisements en lingots, avec du bois (${ingotRecipes().map((r) => DATA.OBJETS[r.sortie].nom.toLowerCase()).join(', ')}). Une préparation à la fois ; le construire ouvre le Livre de recette.`,
     conso: 'Pas d\'électricité ; le bois des lingots vient des arbres coupés à la hache.',
     prod: `${stationRecipesLine('four')}.`,
-    note: 'Les temps de préparation suivent la productivité de la famille. Les lingots ne se vendent pas : ils paient les technologies (Arbre des technologies).',
+    note: 'Les temps de préparation suivent la productivité de la famille. Les lingots ne se vendent pas : ce sont des matériaux (outils, asperseur, blocs).',
   }),
   cuisine: () => ({
     nom: 'Cuisine',
@@ -201,7 +201,7 @@ const HELP = {
       note: `Une production dure la somme des temps de ses outils. Sans courant, la chaîne attend. Un tas de ${formatNumber(C.TAS)} produits l'arrête : ramasse-le en marchant dessus. Ces produits ne se font plus en cuisine.`,
     };
   },
-  // Les fiches du grand monde, des outils, des gisements, de la pêche et de l'Arbre des technologies
+  // Les fiches du grand monde, des outils, des gisements et de la pêche
   // (ouvertes depuis À propos).
   outils: () => {
     const H = DATA.HACHE;
@@ -222,7 +222,7 @@ const HELP = {
         ['Arrosoir', `On arrose avec lui : chaque parcelle arrosée prend une charge (quelle que soit la plante), ${formatNumber(DATA.ARROSOIR.NIVEAUX[0].charges)} par plein pour l'arrosoir en bois. Sa case, dans la roue des outils, montre les charges qui restent (la jauge bleue) ; on n'arrose que l'arrosoir pris (un appui sur la roue, puis sur lui). Touche le puits : ton personnage y marche, puise, et il est plein. Trop loin, ou sans chemin jusqu'au puits : il te le dit. À l'Atelier, il s'améliore (${DATA.ARROSOIR.NIVEAUX.map((n) => `${n.nom} : ${n.forme.length} case${n.forme.length > 1 ? 's' : ''} d'un geste, ${n.charges} charges`).join(' ; ')}).`],
         ['Arroser en glissant', 'L\'arrosoir en main, glisse le doigt d\'une culture à arroser à l\'autre : elles s\'allument en bleu, puis ton personnage les arrose dans l\'ordre. L\'arrosoir vide en chemin, il va le remplir au puits et reprend où il s\'était arrêté.'],
         ['Semer en glissant', 'Sans outil en main, glisse le doigt d\'une terre labourée vide à l\'autre : elles s\'allument en vert. Au relâchement, choisis la graine une seule fois : une graine irisée se pose sur chacune, et ton personnage va les semer dans l\'ordre (la graine et l\'énergie partent à chaque geste), tant qu\'il reste des graines et de l\'énergie. Un appui sur une seule terre fait de même.'],
-        ['Bois et pierre', 'Ils se vendent, et paient les technologies avec les lingots. La branche Outils de l\'Arbre des technologies rend les outils plus efficaces.'],
+        ['Bois et pierre', 'Ils se vendent, et servent aux recettes de l\'Atelier.'],
       ],
     };
   },
@@ -270,7 +270,7 @@ const HELP = {
         ['Les gisements', `Des tas de blocs de pierre veinés de métal : sur la ferme (du fer et du cuivre, parmi les gros rochers), et dans le grand monde (le fer et le cuivre dans les prés, les forêts et les landes ; l'or et le platine en montagne).`],
         ['À la pioche', `Touche un gisement, la pioche en main : ${formatNumber(G('fer').coups)} coups pour le fer et le cuivre, ${formatNumber(G('or').coups)} pour l'or et le platine (un geste de pioche le coup). Chaque coup lâche une pierre, le dernier le minerai (marche dessus pour le ramasser). L'or demande une pioche en ${DATA.PIOCHE.NIVEAUX[DATA.PIOCHE.MINERAIS.or - 1].nom}, le platine une pioche en ${DATA.PIOCHE.NIVEAUX[DATA.PIOCHE.MINERAIS.platine - 1].nom}. Il revient quelques jours plus tard.`],
         ['Lingots', `Au Four, avec du bois : ${ingotRecipes().map((r) => `${DATA.OBJETS[r.sortie].nom.toLowerCase()} = ${ingredientsText(r)}`).join(' ; ')}.`],
-        ['À quoi ça sert', 'Minerais et lingots ne se vendent pas (ce sont des matériaux) : avec le bois et la pierre, ils paient les technologies de l\'Arbre des technologies.'],
+        ['À quoi ça sert', 'Minerais et lingots ne se vendent pas : ce sont des matériaux, pour les outils et les blocs de l\'Atelier.'],
         ['Cristaux', 'En montagne, des amas de quartz et, plus haut, d\'améthyste, que la pioche brise : ils luisent la nuit.'],
       ],
     };
@@ -311,28 +311,13 @@ const HELP = {
       ],
     };
   },
-  techno: () => {
-    const T = DATA.ARBRE;
-    const noeuds = Object.values(T.noeuds);
-    return {
-      nom: 'Arbre des technologies',
-      icone: '🔬',
-      lignes: [
-        ['PT', `Les points de technologie (PT) : chaque palier de l'île franchi en rapporte (${T.POINTS.CHAPITRES.join(' · ')}), chaque jalon de maîtrise 1, et en jeu libre 1 toutes les ${T.POINTS.MODE_LIBRE_NUITS} nuits.`],
-        ['Coût', 'Une technologie se paie en PT, en pièces et en ressources : du bois et de la pierre (hache, pioche), puis des lingots fondus au Four avec le minerai des gisements.'],
-        ['Paliers', `Les paliers s'ouvrent avec les paliers de l'île : ${Object.entries(T.PALIERS).map(([n, p]) => `${n}. ${p.nom} (palier ${p.chapitre})`).join(' · ')}.`],
-        ['Branches', `${noeuds.length} technologies en ${T.branches.length} branches : ${T.branches.map((b) => `${b.icone} ${b.nom} (${noeuds.filter((x) => x.branche === b.id).length})`).join(' · ')}.`],
-        ['Outils', `${noeuds.filter((x) => x.branche === 'outils').map((x) => x.nom).join(', ')} : moins de coups, plus de bois, de pierre, de minerai et de poisson, des gestes de plus.`],
-      ],
-    };
-  },
   chapitres: () => {
     const c = state.campagne;
     // (le chantier « l'île à bâtir », fiche I7a : les paliers de l'île, sans texte à lire)
     if (paliersSuivis(state)) {
-      return { nom: 'L\'île', icone: '🏝️', lignes: [['Paliers', `L'île se bâtit en ${chapterCount(state)} paliers. Remplis tous les objectifs d'un palier pour passer au suivant : son XP, ses points de technologie et sa récompense (des plans de meubles de collection et du décor) tombent aussitôt. Le dernier franchi, l'île est à toi.`]] };
+      return { nom: 'L\'île', icone: '🏝️', lignes: [['Paliers', `L'île se bâtit en ${chapterCount(state)} paliers. Remplis tous les objectifs d'un palier pour passer au suivant : son XP et sa récompense (des plans de meubles de collection et du décor) tombent aussitôt. Le dernier franchi, l'île est à toi.`]] };
     }
-    const lignes = [['Chapitres', `La campagne compte ${chapterCount()} chapitres. Remplis tous les objectifs d'un chapitre pour passer au suivant et gagner son XP, ses points de technologie et sa récompense : des plans de meubles de collection et du décor, chacun de son style. Le dernier ouvre le jeu libre.`]];
+    const lignes = [['Chapitres', `La campagne compte ${chapterCount()} chapitres. Remplis tous les objectifs d'un chapitre pour passer au suivant et gagner son XP et sa récompense : des plans de meubles de collection et du décor, chacun de son style. Le dernier ouvre le jeu libre.`]];
     if (!c.fini) lignes.push(['Ce chapitre', chapterProgress(state).intro]);
     else lignes.push(['Jeu libre', 'Aménage, invite, aide le village, complète tes collections de plans : à ton rythme.']);
     return { nom: 'Chapitres', icone: '📜', lignes };
@@ -350,7 +335,7 @@ const HELP = {
 HELP.ile = () => ficheIle(state);
 
 // Les fiches sans bâtiment, ouvertes depuis À propos (l'île à bâtir : la sienne en tête).
-const FICHES = ['monde', 'outils', 'equipement', 'gisements', 'peche', 'chaines', 'techno'];
+const FICHES = ['monde', 'outils', 'equipement', 'gisements', 'peche', 'chaines'];
 const fiches = () => (state ? ['ile', ...FICHES] : FICHES);
 
 export function helpBtn(id) {
@@ -544,10 +529,10 @@ export function openAboutModal() {
     penalite('PEREMPTION') ? `La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait, et les aliments hors frigo vieillissent (ils périment en ${Math.min(...durees)} à ${Math.max(...durees)} nuits).`
       : 'La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait. Rien ne se perd pendant ton absence : les aliments ne se gâtent pas, les plantes attendent, les bêtes pas nourries ne produisent rien mais ne s\'en vont pas, et le bonheur de la famille ne baisse pas.',
     `Tes gestes du jour : ${DATA.PERSONNAGE.GESTES.PAR_JOUR} par outil (${Object.values(DATA.PERSONNAGE.GESTES.OUTILS).map((o) => o.nom).join(', ')}), + ${DATA.PERSONNAGE.GESTES.PAR_NIVEAU} par niveau. Ramasser au sol, semer, récolter et fabriquer ne coûtent rien. Un repas, à n'importe quelle heure, les relance tous ; un plat en donne ${DATA.PERSONNAGE.GESTES.PLAT} de plus par outil ; une journée sans manger en retire ${DATA.PERSONNAGE.GESTES.FAIM} le lendemain. Un meilleur outil fait plus en un geste. Les automatisations ne coûtent rien.`,
-    `Électricité : panneau (de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h) → batterie → moulin, chaînes de production, réfrigérateur, station de charge du robot. ${penalite('USURE') ? `Un appareil en marche s'use d'un point toutes les ${formatNumber(DATA.USURE.HEURES_PAR_POINT)} heures de jeu ; l'entretenir coûte ${formatNumber(DATA.USURE.TAUX_ENTRETIEN)} % de son prix, le réparer après une panne ${formatNumber(DATA.USURE.TAUX_REPARATION)} % (arrondis à l'entier supérieur).` : 'Les appareils ne s\'usent pas et ne tombent pas en panne.'}`,
+    `Électricité : panneau (de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h) → batterie → moulin, chaînes de production, réfrigérateur. ${penalite('USURE') ? `Un appareil en marche s'use d'un point toutes les ${formatNumber(DATA.USURE.HEURES_PAR_POINT)} heures de jeu ; l'entretenir coûte ${formatNumber(DATA.USURE.TAUX_ENTRETIEN)} % de son prix, le réparer après une panne ${formatNumber(DATA.USURE.TAUX_REPARATION)} % (arrondis à l'entier supérieur).` : 'Les appareils ne s\'usent pas et ne tombent pas en panne.'}`,
     reglesIle(state).commerce,
     reglesIle(state).paliers,
-    `Arbre des technologies : ${Object.keys(DATA.ARBRE.noeuds).length} technologies en ${DATA.ARBRE.branches.length} branches, payées en points de technologie (PT : paliers de l'île franchis, jalons de maîtrise, mode libre), en pièces et en ressources (bois, pierre, puis lingots fondus au Four avec le minerai des gisements). Les automatisations (arrosage, récolte, semis, nourrissage, tonte) et certaines recettes s'y débloquent.`,
+    `Expérience : chaque palier de l'île franchi en rapporte ; ${DATA.NIVEAUX.MAITRISE.LISTE.length} jalons de maîtrise (${DATA.NIVEAUX.MAITRISE.LISTE.map((m) => m.libelle.toLowerCase()).join(', ')}) ${formatNumber(DATA.NIVEAUX.MAITRISE.XP)} XP chacun. Pas d'automatisation : les villageois font le travail de l'île.`,
     `Absence : jusqu'à ${formatDuration(H.MAX_S)} sont rattrapées au retour (eau, préparations, réfrigérateur), sans nuit${H.USURE ? '' : ' et sans usure'}. Ce temps compte comme temps d'éveil.`,
   ];
   openModal(`

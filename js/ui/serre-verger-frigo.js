@@ -10,13 +10,12 @@ import {
   isTreeAdult, treeAge, treeNextHarvest, treeStageName,
 } from '../engine/orchard.js';
 import { canAfford } from '../engine/stamina.js';
-import { techAuto } from '../engine/techtree.js';
 import { formatCoins, formatNumber, formatWh } from '../engine/format.js';
 import { state } from './store.js';
 import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
 import { wearHtml } from './ferme.js';
-import { autoChip, groupButtons, plotCard } from './elevage.js';
+import { groupButtons, plotCard } from './elevage.js';
 import { stationControls } from './cuisine.js';
 import { nightsLabel } from './inventaire.js';
 import { artIcon, treeArt } from './animations.js';
@@ -39,7 +38,7 @@ export function renderSerre() {
   return `
     <div class="section-head">
       <h3>${artIcon('serre')}Serre</h3>
-      <span class="chips">${autoChip('serre', 'Travaille tout seul, à 100 %, pendant la nuit')}${helpBtn('serre')}</span>
+      <span class="chips">${helpBtn('serre')}</span>
     </div>
     <p class="muted">${g.parcelles.length} / ${serreCap(state)} cases labourées. Prends la houe et laboure les cases de la Serre pour y semer : toutes les cases libres de sa pièce vitrée se cultivent. Pour une plus grande Serre, agrandis sa pièce.</p>
     <div class="plots">${g.parcelles.map((p, i) => plotCard(p, i + 1)).join('')}</div>
@@ -76,11 +75,10 @@ function treeCard(tree) {
 export function renderVerger() {
   const v = state.verger;
   // pas d'emplacements : les arbres plantés dans le sol (étape 5b-8)
-  const auto = techAuto(state, 'recolte', 'verger');
   return `
     <div class="section-head">
       <h3>${artIcon('verger')}Arbres fruitiers · ${v.arbres.length}</h3>
-      <span class="chips">${auto ? autoChip('verger', 'Les arbres en fruits sont cueillis la nuit (Récolte du verger)') : ''}${helpBtn('verger')}</span>
+      <span class="chips">${helpBtn('verger')}</span>
     </div>
     <p class="muted">Commande de jeunes arbres au port (l'import du bac), puis plante-les dans le sol, dehors, avec la case ${DATA.ATELIER.ICONE}. Un appui sur un arbre en fruits le cueille.</p>
     ${v.arbres.length ? `<div class="plots">${v.arbres.map(treeCard).join('')}</div>` : ''}`;

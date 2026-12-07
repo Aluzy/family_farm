@@ -389,7 +389,6 @@
     "batterie": { "nom": "Batterie", "icone": "🔋‍🔩", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "escalier": { "nom": "Escalier", "icone": "🪜‍🟥", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "asperseur": { "nom": "Asperseur", "icone": "⛲‍🟪", "prix": 240, "mangeable": false, "categorie": "matériau", "rachetable": false },
-    "station_robot": { "nom": "Station du robot", "icone": "🔌‍🤖", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "cuisiniere": { "nom": "Cuisinière", "icone": "🍳‍🟥", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "//ammonite": [
       "Les trouvailles de la montagne (fossiles, pierres, herbes) et de la côte (coquillages, corail,",

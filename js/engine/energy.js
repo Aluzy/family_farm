@@ -5,11 +5,10 @@ import {
 } from './devices.js';
 import { availableEnergy, runFridge } from './fridge.js';
 import { runCooking, runElectricStation } from './kitchen.js';
-import { refreshUnlocks, techFlag, techPct } from './techtree.js';
 import { chapitresAuPas, noteEnergyRecord } from './campaign.js';
 import { awakeHours, nightActive } from './clock.js';
 import { growDue } from './crops.js';
-import { figerStation, irrigate, robotStep, runRobotCharge } from './automation.js';
+import { irrigate } from './automation.js';
 import { distribuerGrain } from './distributeur.js';
 import { pluieSurLaFerme } from './meteo.js';
 import { runChaines } from './chaines.js';
@@ -43,7 +42,7 @@ export function storeEnergy(state, energy) {
 
 // Prélève jusqu'à `energy` mWh dans les batteries, en sens inverse de la liste :
 // la dernière remplie se vide la première. Renvoie l'énergie réellement fournie.
-// Tous les consommateurs (réfrigérateur, moulin, chaînes, robot) passent ici.
+// Tous les consommateurs (réfrigérateur, moulin, chaînes) passent ici.
 export function drawEnergy(state, energy) {
   let rest = energy;
   // version 1.12 : d'abord la production du moment qui n'a pas trouvé de place en batterie
@@ -67,7 +66,7 @@ export function drawEnergy(state, energy) {
   return energy - Math.max(0, rest);
 }
 
-// Un prélèvement de la nuit (frigo, robot) : il n'est pas une puissance, les compteurs
+// Un prélèvement de la nuit (frigo) : il n'est pas une puissance, les compteurs
 // d'affichage (mWh/s) des batteries n'y touchent pas. Renvoie l'énergie fournie.
 export function drawNightEnergy(state, energy) {
   const saved = state.batteries.map((b) => b.sortie);
@@ -86,22 +85,7 @@ export const CONSUMERS = [
   { id: 'moulin', run: (state, dtMs) => runElectricStation(state, 'moulin', dtMs) },
   // les chaînes de production de la ferme générée (js/engine/chaines.js)
   { id: 'chaines', run: (state, dtMs) => runChaines(state, dtMs) },
-  // la station de charge du robot, à côté de la maison
-  { id: 'robot', run: (state, dtMs) => runRobotCharge(state, dtMs) },
 ];
-
-// Arbre v2 (Délestage intelligent) : sous le seuil de charge totale,
-// le Moulin et la Presse se mettent en pause pour garder le froid du frigo. Ils ne repartent qu'au-dessus
-// de `reprise` % (state.flux.delestage : en pause au début de ce pas, flowStep) : sans cet écart, une
-// batterie qui oscillait autour du seuil (le panneau la remonte, une chaîne la vide) les arrêtait et les
-// relançait plusieurs fois par seconde.
-export function loadShedding(state) {
-  const d = techFlag(state, 'delestage');
-  if (!d) return false;
-  const cap = state.batteries.reduce((t, b) => (b.allume && !isBroken(b) ? t + batteryCapacity(b) : t), 0);
-  const seuil = state.flux && state.flux.delestage && d.reprise > d.seuil ? d.reprise : d.seuil;
-  return cap > 0 && availableEnergy(state) * 100 < cap * seuil;
-}
 
 /* ---------- la boucle de simulation ---------- */
 
@@ -131,18 +115,16 @@ function tickEnLot(state, dtMs, horlogeArretee) {
     farmStep(state, dtMs * vitesseSommeil(), { horloge: true, eveilMax: Math.max(avant, fin) });
     if (state.awakeMs >= fin && awakeHours(state) < DATA.TEMPS.HEURE_NUIT && awakeHours(state) < (DATA.TEMPS.HEURE_COUCHER ?? 24)) state.sommeilJour = false;
   } else farmStep(state, dtMs, { horloge: !horlogeArretee });
-  refreshUnlocks(state); // Lot 7 : l'arbre des technologies s'ouvre à 100 pièces
   chapitresAuPas(state); // objectifs du chapitre (piste 5 : chaque seconde, et après un geste)
   return state;
 }
 
 // Un pas de jour de la ferme, le même pour tick, simulateOffline et advanceHours : flux, usure (`usure`), puis, si l'heure avance (`horloge`), le temps d'éveil
-// (plafonné à `eveilMax`) et ce qui suit l'horloge : pousse, robot, asperseurs.
+// (plafonné à `eveilMax`) et ce qui suit l'horloge : pousse, asperseurs.
 // Enfin le record d'énergie stockée (Lot 9). Ni nuit, ni repas : chaque appelant s'en charge.
 export function farmStep(state, dtMs, opts) {
-  // (fiche 28 : la station du robot cherchée une fois par pas : aucun bloc ne change pendant un pas ; I9g : le reste de
-  // ce qui parcourt les blocs aussi, en lot, blocs.js enLot)
-  figerStation(state, () => enLot(state, () => pasDeFerme(state, dtMs, opts)));
+  // (I9g : ce qui parcourt les blocs, en lot : aucun bloc ne change pendant un pas, blocs.js enLot)
+  enLot(state, () => pasDeFerme(state, dtMs, opts));
 }
 function pasDeFerme(state, dtMs, { usure = true, horloge = true, eveilMax = Infinity } = {}) {
   flowStep(state, dtMs);
@@ -153,7 +135,6 @@ function pasDeFerme(state, dtMs, { usure = true, horloge = true, eveilMax = Infi
   if (horloge) {
     state.awakeMs = Math.min(eveilMax, state.awakeMs + dtMs);
     growDue(state);
-    robotStep(state);
     irrigate(state);
     distribuerGrain(state); // le distributeur de grain nourrit les poules (distributeur.js)
     pluieSurLaFerme(state); // G-1 : l'averse arrose les cultures de la ferme (meteo.js)
@@ -180,7 +161,7 @@ function flowStep(state, dtMs) {
   for (const p of state.panneaux) {
     p.prod = 0;
     if (p.allume && !isBroken(p) && sun > 0) {
-      const e = perTick(panelOutput(p, state), sun);
+      const e = perTick(panelOutput(p), sun);
       produced += e;
       p.prod = perSecond(e, dtMs);
     }
@@ -191,9 +172,7 @@ function flowStep(state, dtMs) {
   state.flux.direct = storeEnergy(state, produced);
   state.jour.produite += produced;
 
-  // c. consommation : chaque consommateur tire sur ce reste, puis sur les batteries (le délestage, en pause
-  // ou non, décidé une fois pour ce pas : loadShedding)
-  state.flux.delestage = loadShedding(state);
+  // c. consommation : chaque consommateur tire sur ce reste, puis sur les batteries
   for (const c of CONSUMERS) c.run(state, dtMs);
   const lost = Math.max(0, state.flux.direct);
   state.flux.direct = 0;
@@ -213,8 +192,7 @@ function flowStep(state, dtMs) {
 // Phase d de tick : l'usure, seulement pour un appareil qui a réellement
 // fonctionné pendant le pas (d'après les puissances laissées par flowStep).
 export function wearStep(state, dtMs) {
-  // Arbre v2 (Entretien préventif) : usure à 75 % → un point demande plus de marche.
-  const msParPoint = Math.floor((DATA.USURE.HEURES_PAR_POINT * DATA.TEMPS.SECONDES_HEURE_MARCHE * 1000 * 100) / techPct(state, 'usure'));
+  const msParPoint = Math.floor(DATA.USURE.HEURES_PAR_POINT * DATA.TEMPS.SECONDES_HEURE_MARCHE * 1000);
   for (const d of allDevices(state)) {
     let worked = false;
     if (d.type === 'panneau') worked = d.prod > 0;

@@ -27,8 +27,7 @@ import {
   strawNeed, strawStock, upgradePoulailler, wheatTotal, woolReady,
 } from './animals.js';
 import { harvestTree, ripeTrees } from './orchard.js';
-import { millPending, recipeUnlocked, startMilling, startRecipe } from './kitchen.js';
-import { buyTech, hasTech, techPoints, techResources, techStatus } from './techtree.js';
+import { millPending, startMilling, startRecipe } from './kitchen.js';
 import {
   chapterCount, chapterProgress, chapterReached, cropUnlocked, isUnlocked, objectiveChapter, objectiveDef, plantableCropsFor,
 } from './campaign.js';
@@ -833,7 +832,6 @@ export function botRecipeValue(state, id) {
   const S = DATA.SIMULATION;
   const r = DATA.RECETTES[id];
   if (r.horsLivre) return 0; // le blé se moud au Moulin : voir botMill()
-  if (!recipeUnlocked(state, id)) return 0; // arbre v2 : recette encore verrouillée
   if (r.eau && !puitsPose(state)) return 0; // l'eau : un puits posé (F6)
   const items = r.ingredients.map((ing) => botIngredient(state, ing));
   if (items.some((i) => i === null)) return 0;
@@ -885,13 +883,8 @@ function botStartRecipe(state, id) {
   return startRecipe(state, id).ok === true;
 }
 
-// Ce qui manque des ressources d'un nœud de l'arbre, mis dans l'inventaire du bot.
-function botGather(state, id) {
-  for (const r of techResources(state, id)) if (!r.ok) fournir(state, r.item, r.qte - r.stock);
-}
-
 // Les objectifs « objet » du chapitre en cours (gisements, cristaux, Four) : le joueur simulé rapporte
-// les minerais des gisements et le quartz de la montagne (fournis, comme botGather pour l'arbre), et fond un
+// les minerais des gisements et le quartz de la montagne (fournis), et fond un
 // lingot au Four dès qu'il le peut, minerais et bois compris. (I0b : plus de bois offert pour l'objectif
 // « vendre à la calèche » : ce sont ses ventes de tous les jours qui le remplissent.)
 function botObjectives(state) {
@@ -903,7 +896,7 @@ function botObjectives(state) {
     if (o.item.startsWith('minerai_') || o.item === 'quartz') fournir(state, o.item, manque);
     else if (r && r.transformation && r.sortie === o.item) {
       const st = state.stations && state.stations[r.station];
-      if (!st || !st.construit || st.tache || !recipeUnlocked(state, o.item)) continue;
+      if (!st || !st.construit || st.tache) continue;
       for (const ing of r.ingredients) {
         const item = ingredientOptions(ing)[0];
         if (countItem(state, item) + EPS < ing.qte) fournir(state, item, ing.qte - countItem(state, item));
@@ -1100,15 +1093,6 @@ export function botStepInfo(state, step, eveilS) {
       }
       // version 1.10 : un niveau de frigo visé (capacité)
       return fridgeLevel(state) >= (step.niveau || 1) ? { done: true } : { cost: fridgeUpgradeCost(state), buy: () => upgradeFridge(state) };
-    case 'tech': {
-      if (hasTech(state, step.id)) return { done: true };
-      if (chapterReached(state) < 4) return { locked: true }; // d'abord les achats essentiels
-      if (techStatus(state, step.id) !== 'disponible') return { locked: true };
-      if (techPoints(state).solde < DATA.ARBRE.noeuds[step.id].pt) return { locked: true }; // arbre v2 : PT
-      // les ressources (bois, pierre, lingots) : le joueur simulé va les chercher (couper,
-      // piocher, fondre au Four), ce que le bot ne fait pas pas à pas : elles lui sont données
-      return { cost: DATA.ARBRE.noeuds[step.id].prix, buy: () => { botGather(state, step.id); return buyTech(state, step.id); } };
-    }
     default:
       return { done: true };
   }

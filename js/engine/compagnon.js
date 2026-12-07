@@ -10,7 +10,6 @@ import { puitsPose } from './arrosoir.js';
 import { aiderMembre, boitePosee, deposerBoite, jaugeFamille, jaugeMembre } from './repas.js';
 import { moveToFridge } from './fridge.js';
 import { ramassables, caseDepart } from './atelier.js';
-import { recipeUnlocked } from './kitchen.js';
 import { farmTerrain } from './terrain.js';
 import { aidant, aideBetes } from './ramassage.js';
 import { noter } from './journal.js';
@@ -178,7 +177,7 @@ function cuisiniere(state) {
 // Ce qu'il prendrait pour la recette `id` : [{ item, qte } | { eau }], ou null s'il manque quelque chose.
 function ingredients(state, id) {
   const r = DATA.RECETTES[id];
-  if (!r || r.station !== 'cuisine' || !recipeUnlocked(state, id)) return null;
+  if (!r || r.station !== 'cuisine') return null;
   const out = [];
   for (const ing of r.ingredients) {
     const item = ingredientOptions(ing).find((it) => countWithSilo(state, it) + EPS >= ing.qte);
