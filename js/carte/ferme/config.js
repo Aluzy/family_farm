@@ -1,7 +1,7 @@
 /* carte/ferme/config.js — la scène de la ferme : ses réglages (window.FermeCarte).
  *
  * Les tables de la carte de la ferme (la carte Tiled, les bâtiments, les arbres, les rochers, la
- * pêche, les asperseurs, le robot…), lues par js/farm-stage.js et par les
+ * pêche, les asperseurs…), lues par js/farm-stage.js et par les
  * fichiers de js/carte/ferme/. Chacun de ces fichiers ajoute ses méthodes à la scène de la ferme
  * par FermeCarte.partie({ … }) ; js/farm-stage.js les pose sur le prototype de la scène quand
  * il la crée. Les réglages communs à toutes les cartes sont dans js/carte/ (CarteKit).
@@ -141,20 +141,6 @@ const CULTURE_MONTE = 0;
     key: 'asperseur', file: 'asperseur.png', frame: { frameWidth: 9, frameHeight: 13 }, frames: 8,
     period: 2, de: 0.012, h0: 9, g: 160, v: [10, 28], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
     water: [0xe8f8ff, 0xb0e2fc, 0x78c0f0], shadow: 0x281e14,
-  };
-  // Le robot de la ferme (scripts/batiments/robot.py, 6 images : 0-1 roule, 2-4 le bras
-  // descend, 5 au repos ; le bas des chenilles en bas au milieu). Pendant une tâche, il roule
-  // jusqu'à la parcelle (la part `route` de son temps, à sa vitesse : voir robotModel) puis
-  // descend le bras ; sa base : `dock` px à côté de la porte de la maison (ROBOT.BASE du
-  // moteur). Au-dessus de lui, une bulle : la tâche et son rang. `speed` : px/s sans modèle ;
-  // `catchUp` : s, le moins de temps pour rattraper un retard.
-  // Sa station de charge (scripts/batiments/station_robot.py, 5 images : 0 au repos, 1-4 en
-  // charge, une toutes les `period` s) se tient `station` px à gauche de sa base ; quand il s'y
-  // recharge, sa bulle montre sa batterie. Un appui sur lui ou sur elle ouvre sa fenêtre.
-  const ROBOT = {
-    key: 'robot', file: 'robot.png', frame: { frameWidth: 14, frameHeight: 16 },
-    speed: 27, catchUp: 0.6, dock: { dx: -30, dy: 12 }, icone: { recolter: '🧺', planter: '🌱' },
-    station: { key: 'station_robot', file: 'station_robot.png', frame: { frameWidth: 12, frameHeight: 22 }, dx: -12, dy: -1, period: 0.45 },
   };
   // Un arbre ou un buisson devant le personnage, qui le cache : son opacité (voir findOccluders).
   const OCCLUDER_ALPHA = K.NATURE.devant;
@@ -439,14 +425,14 @@ const CULTURE_MONTE = 0;
     // la meule qui moud (le Moulin en marche) : sa pierre et sa manivelle tournent (`fps` images
     // par seconde, un tour en 8 images ; chantier.js stepFires)
     meule: { sorte: 'meule', frames: [81, 82, 83, 84, 85, 86, 87, 88], fps: 8 },
-    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'station_robot', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
+    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
     // dessinés par la scène avec leurs propres images (puits.png ; l'asperseur : asperseur.png, machines.js ; la
-    // station du robot : station_robot.png, machines.js ; les blocs de silo : silo.js)
-    ailleurs: ['puits', 'asperseur', 'station_robot', 'bloc_silo', 'bassin'],
+    // les blocs de silo : silo.js)
+    ailleurs: ['puits', 'asperseur', 'bloc_silo', 'bassin'],
     // un appui sur le four ou la cuisinière ouvre la fenêtre de sa station ; sur le panneau, la
     // batterie, le puits, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
-    fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', station_robot: 'robot', boite_nourriture: 'boite', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', etal: 'etal', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
+    fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', etal: 'etal', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
       rouet_metier: 'commerce', enseigne_mercerie: 'commerce', etabli_epicerie: 'commerce', enseigne_epicerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
@@ -755,7 +741,7 @@ const CULTURE_MONTE = 0;
 
   const parties = [];
   global.FermeCarte = {
-    C: { T, CULTURE_MONTE, MAP, ZONE_TILES, SFX, VIEW_ROWS, ZOOM, ZONE_OBJECTS, TREE_OBJECT, TREE_FRAME, ORCHARD_FRAMES, ORCHARD_ADULT, TREE_BODY, CHOP_TREES, CHOP_FPS, FISHING, ROCKS, SPRINKLER, ROBOT, OCCLUDER_ALPHA, RAMASSABLES, BLOCS_CARTE, BETES, TALL_GRASS, COUP_FORT, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, INERTIA_MS, MAX_SPEED, PAN_MS, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_GAP, LABEL_HOLD_MS, BUBBLE_TIP_X, BUBBLE_TIP_Y, AIDE, ABEILLES, BOTTELEUSE, LONG_PRESS_MS, GROUND_CHECK_MS, SPRITE_CHECKS, ZONE_LABEL_UP, SOLEIL, HERBES },
+    C: { T, CULTURE_MONTE, MAP, ZONE_TILES, SFX, VIEW_ROWS, ZOOM, ZONE_OBJECTS, TREE_OBJECT, TREE_FRAME, ORCHARD_FRAMES, ORCHARD_ADULT, TREE_BODY, CHOP_TREES, CHOP_FPS, FISHING, ROCKS, SPRINKLER, OCCLUDER_ALPHA, RAMASSABLES, BLOCS_CARTE, BETES, TALL_GRASS, COUP_FORT, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, INERTIA_MS, MAX_SPEED, PAN_MS, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_GAP, LABEL_HOLD_MS, BUBBLE_TIP_X, BUBBLE_TIP_Y, AIDE, ABEILLES, BOTTELEUSE, LONG_PRESS_MS, GROUND_CHECK_MS, SPRITE_CHECKS, ZONE_LABEL_UP, SOLEIL, HERBES },
     clamp, pixelRatio, reducedMotion: K.reduit, v: K.v,
     // les méthodes de la scène, fichier par fichier (voir js/farm-stage.js : sceneClass)
     parties,

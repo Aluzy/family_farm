@@ -36,7 +36,6 @@ export * from './objectifs-compte.js';
 export * from './animals.js';
 export * from './orchard.js';
 export * from './kitchen.js';
-export * from './techtree.js';
 export * from './automation.js';
 export * from './campaign.js';
 export * from './levels.js';

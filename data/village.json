@@ -146,7 +146,7 @@
         "RECOIT": 0.1,
         "DUREE": 2,
         "PORT_MAX": 40,
-        "OUVRAGES": ["ruche", "bassin", "fontaine_", "ornement_", "massif_", "bloc_silo", "compost", "station_robot", "tonnelet", "tas_citrouilles", "citrouille_halloween", "bonhomme_neige", "bac_", "pommier", "poirier", "cerisier", "abricotier", "pecher", "mangeoire_grain", "distributeur", "lavoir", "kiosque", "fontaine_village", "four_commun"],
+        "OUVRAGES": ["ruche", "bassin", "fontaine_", "ornement_", "massif_", "bloc_silo", "compost", "tonnelet", "tas_citrouilles", "citrouille_halloween", "bonhomme_neige", "bac_", "pommier", "poirier", "cerisier", "abricotier", "pecher", "mangeoire_grain", "distributeur", "lavoir", "kiosque", "fontaine_village", "four_commun"],
         "EMOJI": { "eau": "💧", "jardin": "🌱", "betes": "🐑", "ouvrage": "👀", "port": "⚓", "promenade": "🌿", "banc": "☺️", "soir": "🌙", "apporte": "🍲", "jeu": "🪁", "fete": "🎉", "chantier": "🔨" }
       },
       "CROISE": { "RAYON": 24, "ATTENTE": 40, "DUREE": [1.6, 2.5], "SIGNE": 0.5, "ENSEMBLE": 0.35, "BOUT": 12, "REGARD": 48, "JOUEUR": 28, "JOUEUR_AMI": 56, "JOUEUR_ATTENTE": 60, "TOUR": 3.2 },
@@ -1892,8 +1892,7 @@
       "PALIERS": [
         { "score": 120, "debloque": ["contrats_gros"] },
         { "score": 300, "debloque": ["machines_grandes"] },
-        { "score": 600, "debloque": ["import_plein_champ"] },
-        { "score": 1000, "debloque": ["robot_second"] }
+        { "score": 600, "debloque": ["import_plein_champ"] }
       ],
       "CAUSES": {
         "export": { "nom": "La valeur exportée ce mois de lune", "PIECES": 25 },
@@ -1904,8 +1903,7 @@
       "TEXTES": {
         "contrats_gros": "des contrats d'export plus gros",
         "machines_grandes": "des machines plus grandes : le réservoir des chaînes double",
-        "import_plein_champ": "les cultures de plein champ en vrac, au catalogue d'import",
-        "robot_second": "un second robot : la tournée du robot va deux fois plus vite"
+        "import_plein_champ": "les cultures de plein champ en vrac, au catalogue d'import"
       }
     }
   },
@@ -1929,8 +1927,8 @@
     "de chargement en est le point de départ (on y charge plus vite) et la gare de la voie du wagonnet.",
     "QUAI : le quai de chargement (un bloc de l'Atelier, deux cases, dehors sur la ferme ; l'image :",
     "scripts/batiments/quai_chargement.py) se fabrique à partir du port de niveau NIVEAU.",
-    "MACHINES, ROBOT, IMPORT : ce que débloquent les paliers de la vocation (VOCATIONS.production) : le réservoir d'une",
-    "chaîne tient RESERVOIR % de CHAINES.RESERVOIR ; la tournée du robot prend 100 / VITESSE de son temps ; les",
+    "MACHINES, IMPORT : ce que débloquent les paliers de la vocation (VOCATIONS.production) : le réservoir d'une",
+    "chaîne tient RESERVOIR % de CHAINES.RESERVOIR ; les",
     "semences des cultures de plein champ (blé, tournesol, riz, houblon) s'importent par LOT, au prix de vente fois",
     "MARGE %, au rang RANG du catalogue."
   ],
@@ -1944,7 +1942,6 @@
     "COURANT": { "WH_PAR_PIECE": 250 },
     "QUAI": { "NIVEAU": 2 },
     "MACHINES": { "RESERVOIR": 200 },
-    "ROBOT": { "VITESSE": 200 },
     "IMPORT": { "RANG": 2, "LOT": 50, "MARGE": 150 }
   },
   "//CHARRETTE": [

@@ -4,7 +4,6 @@ import { fail, growthPrice, nextLevelCost, NO_COINS, pay, upgradeWith } from './
 import { addItem, countItem, penalite, takeItem } from './inventory.js';
 import { deposit } from './ramassage.js';
 import { newNightStats } from './family.js';
-import { techFlag } from './techtree.js';
 import { bumpCounter } from './campaign.js';
 import { gainActionXp } from './levels.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
@@ -227,7 +226,7 @@ export function feedHen(state) {
 function nourrirUne(state, source) {
   const p = state.poulailler;
   if (!(p.restes > 0)) {
-    const r = henRation(state);
+    const r = henRation();
     const ble = source.total() >= r.ble ? r.ble : 1;
     source.prendre(ble);
     state.jour.ble += ble;
@@ -249,11 +248,9 @@ export function feedHensFrom(state, source) {
   return n;
 }
 
-// Ration des poules : { ble, poules } (1 blé → 2 poules, ou 2 blé → 5 poules).
-function henRation(state) {
-  const poules = techFlag(state, 'poulesParBle');
-  const ble = techFlag(state, 'parBle');
-  return poules && ble ? { ble, poules } : { ble: 1, poules: DATA.ANIMAUX.poule.poulesParBle };
+// Ration des poules : { ble, poules } (1 blé → 2 poules).
+function henRation() {
+  return { ble: 1, poules: DATA.ANIMAUX.poule.poulesParBle };
 }
 
 // Peut-on nourrir une poule de plus ? Oui s'il reste une ration entamée ou un blé.
@@ -264,7 +261,7 @@ export function canFeedHen(state) {
 // Blé nécessaire pour nourrir `n` poules de plus (rations entamées déduites).
 export function wheatForHens(state, n) {
   const left = Math.max(0, n - (state.poulailler.restes || 0));
-  const r = henRation(state);
+  const r = henRation();
   return Math.ceil((left * r.ble) / r.poules);
 }
 
@@ -385,9 +382,7 @@ export function freeCowPlaces(state) {
 export function pastureCost(state) {
   const P = DATA.PATURAGE;
   const rank = Math.max(0, state.paturage.places - P.PLACES_DEPART) + 1;
-  // arbre v2 (Étable agrandie) : croissance du prix réduite
-  const croissance = techFlag(state, 'croissanceSurface') || P.CROISSANCE;
-  return growthPrice(P.PRIX_PLACE, croissance, rank - 1);
+  return growthPrice(P.PRIX_PLACE, P.CROISSANCE, rank - 1);
 }
 
 // Pourquoi l'Étable ne peut pas prendre une place de plus (il faut une case libre de plus dans

@@ -171,7 +171,6 @@
       "panneau_solaire": { "entrees": { "lingot_fer": 2, "lingot_cuivre": 1, "planche": 2 }, "sortie": { "panneau_solaire": 1 }, "debloque": "energie", "coefPrix": 150 },
       "batterie": { "entrees": { "lingot_cuivre": 2, "lingot_fer": 1 }, "sortie": { "batterie": 1 }, "debloque": "energie", "coefPrix": 145 },
       "escalier": { "entrees": { "planche": 6, "bois": 2 }, "sortie": { "escalier": 1 }, "coefPrix": 145 },
-      "station_robot": { "entrees": { "lingot_fer": 1, "lingot_cuivre": 1, "planche": 2 }, "sortie": { "station_robot": 1 }, "coefPrix": 150 },
       "asperseur": { "entrees": { "lingot_platine": 3 }, "sortie": { "asperseur": 1 }, "coefPrix": 145 },
       "entonnoir": { "entrees": { "planche": 2, "pierre": 1 }, "sortie": { "entonnoir": 1 }, "coefPrix": 145 },
       "botteleuse": { "entrees": { "planche": 4, "pierre": 6 }, "sortie": { "botteleuse": 1 }, "coefPrix": 145 },
@@ -434,7 +433,6 @@
       "oeuf_geant": { "nom": "Œuf de Pâques géant", "objet": "oeuf_geant", "dehors": true, "bloque": true, "dessin": "oeuf_geant", "boutique": true },
       "pergola": { "nom": "Pergola fleurie", "objet": "pergola", "bloque": false, "tourne": "symetrique" },
       "bac_lavande": { "nom": "Bac de lavande (ancien)", "objet": "bac_lavande", "bloque": true, "fleurs": true, "tourne": "symetrique" },
-      "station_robot": { "nom": "Station du robot", "objet": "station_robot", "dehors": true, "bloque": true, "unique": true, "robot": true },
       "asperseur": { "nom": "Asperseur", "objet": "asperseur", "dehors": true, "bloque": true },
       "entonnoir": { "nom": "Entonnoir", "objet": "entonnoir", "bloque": true, "botteleuse": "entonnoir" },
       "botteleuse": { "nom": "Botteleuse", "objet": "botteleuse", "bloque": true, "botteleuse": "machine" },
@@ -516,7 +514,7 @@
       "meubles": { "nom": "Meubles", "icone": "🛏", "meubles": true },
       "elevage": { "nom": "Élevage", "icone": "🐔", "blocs": ["nichoir", "distributeur", "mangeoire_grain", "mangeoire", "ratelier", "bac_semis", "ruche", "compost", "bloc_silo", "meule"] },
       "jardin": { "nom": "Jardin", "icone": "🌷", "blocs": ["table_jardin", "chaise_jardin", "banc_jardin", "bac_carre", "bac_rond", "bac_long", "banc_rondins", "table_rondins", "chaise_peinte", "jarre_coquillages", "lanterne_papier", "bassin", "banc_pierre", "jardiniere_pierre", "pergola", "bac_fleurs", "bac_lavande", "bassin_nenuphars", "rosier_multicolore", "rosier_rouge", "rosier_blanc", "rosier_jaune", "guirlande_blanche", "guirlande_multicolore", "guirlande_etoiles", "guirlande_coeurs", "fontaine_pierre", "fontaine_marbre", "fontaine_grenouille", "fontaine_angelot", "ornement_cerisier_japon", "ornement_erable_rouge", "ornement_magnolia", "ornement_saule_pleureur", "panneau_village", "enseigne_bois", "boite_lettres_bois", "enseigne_email", "boite_lettres_email", "enseigne_fer", "boite_lettres_fer", "bonhomme_neige", "citrouille_halloween", "tas_citrouilles", "lavoir", "kiosque", "fontaine_village", "four_commun", "panier_oeufs", "oeuf_geant"] },
-      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "panneau", "batterie", "station_robot"] },
+      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "panneau", "batterie"] },
       "machines": { "nom": "Machines", "icone": "⚙️", "blocs": ["atelier", "entonnoir", "botteleuse", "convoyeur", "reservoir", "pressoir", "centrifugeuse", "mixeur", "chaudron", "tonneau", "ensacheuse", "tonnelet", "quai_chargement"] },
       "commerces": { "nom": "Commerces", "icone": "🏪", "blocs": ["comptoir_port", "enclume_foyer", "scie_long", "four_boulanger", "cave_affinage", "rouet_metier", "comptoir", "enseigne_forge", "enseigne_scierie", "enseigne_boulangerie", "enseigne_fromagerie", "enseigne_mercerie", "etabli_epicerie", "enseigne_epicerie"] }
     },
@@ -642,7 +640,14 @@
       "sur ce nouveau temps de base, via recipeTime()."
     ],
     "DIVISEUR_TEMPS": 2,
-    "STATIONS_TEMPS_DIVISE": ["four", "cuisine"]
+    "STATIONS_TEMPS_DIVISE": ["four", "cuisine"],
+    "//FILE": [
+      "La file du Four et de la Cuisine (F2) : BASE places au niveau 1 (celle en cours comprise), une de plus par niveau.",
+      "PRIX[n - 1] : les pièces pour passer du niveau n au niveau n + 1 ; le dernier niveau est PRIX.length + 1. Chaque",
+      "atelier a son niveau (STATIONS_NIVEAUX), payé à part (js/engine/kitchen.js ameliorerStation)."
+    ],
+    "FILE": { "BASE": 3, "PRIX": [250, 600, 1500, 4000] },
+    "STATIONS_NIVEAUX": ["four", "cuisine"]
   },
   "//RECETTES": [
     "Recettes (section 1.3). ingredients : { item, qte } ou { ou: [items], qte }",
@@ -655,8 +660,7 @@
     "cible ne découle pas mathématiquement de cette formule (voir gratin_patates).",
     "Le prix de vente n'est jamais concerné : dishPrice() reste toujours calculé",
     "depuis les ingrédients.",
-    "libre : true = recette toujours disponible dès que son atelier est construit. Sans ce champ, la recette",
-    "doit être débloquée par un nœud de l'arbre des technologies (effet.recettes, dans techtree.json).",
+    "Toutes les recettes sont disponibles dès que leur atelier est construit (F2 : plus d'arbre des technologies).",
     "conservation (facultatif, plats seulement) : nuits hors réfrigérateur ; null = ne périme jamais ; sans ce",
     "champ, la durée de la catégorie « plat » (CONSERVATION_CATEGORIE, dans items.json)."
   ],
@@ -674,16 +678,14 @@
         "le coefficient ×1,3 donnerait 7, donc coefficient dédié 1,6 (5 × 1,6 = 8)."
       ],
       "coefPrix": 160,
-      "conservation": 7,
-      "libre": true
+      "conservation": 7
     },
     "omelette": {
       "nom": "Omelette",
       "icone": "🍳‍🥚",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "item": "oeuf", "qte": 3 }, { "item": "huile", "qte": 1 }],
-      "libre": true
+      "ingredients": [{ "item": "oeuf", "qte": 3 }, { "item": "huile", "qte": 1 }]
     },
     "ratatouille": {
       "nom": "Ratatouille",
@@ -695,8 +697,7 @@
         { "item": "courgette", "qte": 1 },
         { "item": "aubergine", "qte": 1 },
         { "item": "huile", "qte": 1 }
-      ],
-      "libre": true
+      ]
     },
     "//gratin_patates": [
       "Lot 11 (nutrition) : override à 150 (energieForcee) pour qu'une unité de",
@@ -714,7 +715,6 @@
       "temps": 30,
       "ingredients": [{ "item": "patate", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
       "energieForcee": 150,
-      "libre": true,
       "effet": { "actions": 2, "jusqua": 22 }
     },
     "//compote": [
@@ -726,16 +726,14 @@
       "icone": "🍮",
       "station": "chaine",
       "temps": 15,
-      "ingredients": [{ "ou": ["pomme", "poire"], "qte": 3 }],
-      "libre": true
+      "ingredients": [{ "ou": ["pomme", "poire"], "qte": 3 }]
     },
     "jus_fruits": {
       "nom": "Jus de fruits",
       "icone": "🧃‍🟥",
       "station": "chaine",
       "temps": 10,
-      "ingredients": [{ "ou": ["pomme", "poire", "fraise"], "qte": 3 }],
-      "libre": true
+      "ingredients": [{ "ou": ["pomme", "poire", "fraise"], "qte": 3 }]
     },
     "tarte_pommes": {
       "nom": "Tarte aux pommes",
@@ -743,7 +741,6 @@
       "station": "four",
       "temps": 45,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "pomme", "qte": 3 }, { "item": "oeuf", "qte": 1 }],
-      "libre": true,
       "effet": { "heures": 6, "graines": 1 }
     },
     "//soupe_legumes": [
@@ -761,20 +758,17 @@
       "station": "cuisine",
       "temps": 30,
       "ingredients": [{ "item": "carotte", "qte": 1 }, { "item": "oignon", "qte": 1 }, { "item": "patate", "qte": 1 }],
-      "eau": 1,
-      "libre": true
+      "eau": 1
     },
     "salade_tomates": {
       "nom": "Salade de tomates",
       "icone": "🥗",
       "station": "cuisine",
       "temps": 10,
-      "ingredients": [{ "item": "tomate", "qte": 2 }, { "item": "huile", "qte": 1 }],
-      "libre": true
+      "ingredients": [{ "item": "tomate", "qte": 2 }, { "item": "huile", "qte": 1 }]
     },
     "quiche_epinards": {
       "nom": "Quiche aux épinards",
-      "libre": true,
       "icone": "🥧‍🥬",
       "station": "four",
       "temps": 40,
@@ -789,7 +783,6 @@
     ],
     "fromage_frais": {
       "nom": "Fromage frais",
-      "libre": true,
       "icone": "🧀‍🥛",
       "station": "chaine",
       "temps": 60,
@@ -810,7 +803,6 @@
     ],
     "fromage_alpage": {
       "nom": "Fromage d'alpage",
-      "libre": true,
       "icone": "🧀",
       "station": "chaine",
       "temps": 60,
@@ -823,7 +815,6 @@
     },
     "riz_au_lait": {
       "nom": "Riz au lait",
-      "libre": true,
       "icone": "🍚‍🥛",
       "station": "cuisine",
       "temps": 30,
@@ -840,7 +831,6 @@
     ],
     "pain_ail": {
       "nom": "Pain à l'ail",
-      "libre": true,
       "icone": "🥖",
       "station": "four",
       "temps": 15,
@@ -848,7 +838,6 @@
     },
     "tarte_fraises": {
       "nom": "Tarte aux fraises",
-      "libre": true,
       "icone": "🍰",
       "station": "four",
       "temps": 40,
@@ -864,7 +853,6 @@
     ],
     "confiture_fraises": {
       "nom": "Confiture de fraises",
-      "libre": true,
       "icone": "🫙‍🍓",
       "station": "chaine",
       "temps": 30,
@@ -881,7 +869,6 @@
     ],
     "chocolat_chaud": {
       "nom": "Chocolat chaud",
-      "libre": true,
       "icone": "☕‍🍫",
       "station": "cuisine",
       "temps": 20,
@@ -903,12 +890,10 @@
       "energieForcee": 25,
       "//effet": "docs/jeu.md § 16, F14 : bu par le joueur, +25 % de vitesse à pied pendant 6 h de jeu (js/engine/ile/effets-plats.js).",
       "effet": { "vitesse": 125, "heures": 6 },
-      "coefPrix": 300,
-      "libre": true
+      "coefPrix": 300
     },
     "creme_vanille": {
       "nom": "Crème à la vanille",
-      "libre": true,
       "icone": "🍨",
       "station": "cuisine",
       "temps": 45,
@@ -934,7 +919,6 @@
       "//effet": "F14 : −20 % de vitesse à pied pendant 4 h, +2 d'amitié à la première conversation du jour avec chacun, jusqu'au coucher.",
       "effet": { "vitesse": 80, "heures": 4, "amitie": 2 },
       "coefPrix": 300,
-      "libre": true,
       "//conservation": [
         "La bière artisanale et la confiture de fraises sont des plats (donc",
         "normalement CONSERVATION_CATEGORIE.plat = 6 nuits), mais la demande les",
@@ -959,7 +943,6 @@
       "ingredients": [{ "ou": ["carotte", "patate", "tomate", "courgette", "aubergine", "oignon", "poivron", "epinard", "ail_ours", "salicorne"], "qte": 4 }],
       "eau": 1,
       "energieForcee": 40,
-      "libre": true,
       "//conservation": "Arbre v2 (Mise en bocaux) : le bocal de légumes ne périme pas.",
       "conservation": null
     },
@@ -981,8 +964,7 @@
       "coefPrix": 135,
       "sortie": "farine",
       "qteSortie": 1,
-      "horsLivre": true,
-      "libre": true
+      "horsLivre": true
     },
     "huile": {
       "nom": "Huile de tournesol",
@@ -993,8 +975,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "huile",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "//lingot_fer": [
       "Les lingots (items.json : minerai_*, lingot_*) : au Four, 4 minerais et du bois pour le feu",
@@ -1010,8 +991,7 @@
       "transformation": true,
       "coefPrix": 145,
       "sortie": "lingot_fer",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "lingot_cuivre": {
       "nom": "Fondre du cuivre",
@@ -1022,8 +1002,7 @@
       "transformation": true,
       "coefPrix": 145,
       "sortie": "lingot_cuivre",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "lingot_or": {
       "nom": "Fondre de l'or",
@@ -1034,8 +1013,7 @@
       "transformation": true,
       "coefPrix": 145,
       "sortie": "lingot_or",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "pomme_doree": {
       "nom": "Pomme dorée",
@@ -1046,8 +1024,7 @@
       "transformation": true,
       "coefPrix": 145,
       "sortie": "pomme_doree",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "lingot_platine": {
       "nom": "Fondre du platine",
@@ -1058,8 +1035,7 @@
       "transformation": true,
       "coefPrix": 145,
       "sortie": "lingot_platine",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "colorant_rouge": {
       "nom": "Colorant rouge",
@@ -1070,8 +1046,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "colorant_rouge",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "colorant_orange": {
       "nom": "Colorant orange",
@@ -1082,8 +1057,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "colorant_orange",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "colorant_jaune": {
       "nom": "Colorant jaune",
@@ -1094,8 +1068,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "colorant_jaune",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "colorant_vert": {
       "nom": "Colorant vert",
@@ -1106,8 +1079,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "colorant_vert",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "colorant_bleu": {
       "nom": "Colorant bleu",
@@ -1118,8 +1090,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "colorant_bleu",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "colorant_violet": {
       "nom": "Colorant violet",
@@ -1130,8 +1101,7 @@
       "transformation": true,
       "coefPrix": 135,
       "sortie": "colorant_violet",
-      "qteSortie": 1,
-      "libre": true
+      "qteSortie": 1
     },
     "omelette_champignons": {
       "nom": "Omelette aux champignons",
@@ -1139,7 +1109,6 @@
       "station": "cuisine",
       "temps": 15,
       "ingredients": [{ "item": "oeuf", "qte": 2 }, { "item": "champignon", "qte": 2 }],
-      "libre": true,
       "effet": { "heures": 8, "recolte": { "mures": 1, "champignon": 1, "chataigne": 1 } }
     },
     "poisson_grille": {
@@ -1147,8 +1116,7 @@
       "icone": "🐟‍🔥",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "ou": ["poisson", "truite", "sardine", "anchois", "goujon"], "qte": 1 }, { "ou": ["ail", "ail_ours"], "qte": 1 }],
-      "libre": true
+      "ingredients": [{ "ou": ["poisson", "truite", "sardine", "anchois", "goujon"], "qte": 1 }, { "ou": ["ail", "ail_ours"], "qte": 1 }]
     },
     "raclette": {
       "nom": "Raclette",
@@ -1156,7 +1124,6 @@
       "station": "cuisine",
       "temps": 20,
       "ingredients": [{ "item": "fromage_alpage", "qte": 1 }, { "item": "patate", "qte": 3 }],
-      "libre": true,
       "effet": { "actions": 3, "jusqua": 22 }
     },
     "creme_marrons": {
@@ -1164,8 +1131,7 @@
       "icone": "🫙‍🌰",
       "station": "cuisine",
       "temps": 25,
-      "ingredients": [{ "item": "chataigne", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }],
-      "libre": true
+      "ingredients": [{ "item": "chataigne", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }]
     },
     "tarte_myrtilles": {
       "nom": "Tarte aux myrtilles",
@@ -1173,7 +1139,6 @@
       "station": "four",
       "temps": 30,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "myrtille", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }],
-      "libre": true,
       "effet": { "heures": 6, "graines": 1 }
     },
     "pain_epices": {
@@ -1182,7 +1147,6 @@
       "station": "four",
       "temps": 30,
       "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "miel", "qte": 1 }, { "ou": ["epices", "herbes_montagne"], "qte": 1 }],
-      "libre": true,
       "effet": { "heures": 8, "recolte": { "mures": 1, "champignon": 1, "chataigne": 1 } }
     },
     "//mayonnaise": "Trois œufs de la ferme battus en mayonnaise, à la Cuisine.",
@@ -1191,8 +1155,7 @@
       "icone": "🫙‍🥚",
       "station": "cuisine",
       "temps": 10,
-      "ingredients": [{ "item": "oeuf", "qte": 3 }],
-      "libre": true
+      "ingredients": [{ "item": "oeuf", "qte": 3 }]
     },
     "//quenelle_poisson": [
       "Farine et poisson : une truite ou un brochet pêchés sur la ferme, un omble chevalier du lac de la montagne, une dorade ou une sardine de la mer, ou le poisson de la ville.",
@@ -1203,8 +1166,7 @@
       "icone": "🐟‍🥟",
       "station": "cuisine",
       "temps": 20,
-      "ingredients": [{ "item": "farine", "qte": 1 }, { "ou": ["truite", "brochet", "omble", "dorade", "sardine", "anchois", "goujon", "bar", "saumon", "poisson"], "qte": 1 }],
-      "libre": true
+      "ingredients": [{ "item": "farine", "qte": 1 }, { "ou": ["truite", "brochet", "omble", "dorade", "sardine", "anchois", "goujon", "bar", "saumon", "poisson"], "qte": 1 }]
     }
   }
 }

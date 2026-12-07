@@ -7,7 +7,6 @@ import {
 } from './inventory.js';
 import { newFridgeNightStats, newNightStats } from './family.js';
 import { rangerBoite } from './repas.js';
-import { techPct } from './techtree.js';
 
 /* ---------- Lot 8 : réfrigérateur ---------- */
 
@@ -74,7 +73,7 @@ export function upgradeFridge(state) {
 export function fridgeRate(state) {
   const F = DATA.FRIGO;
   const base = F.BASE_WH_S * 1000 + F.PAR_UNITE_MWH_S * fridgeUnits(state);
-  return Math.floor((base * techPct(state, 'frigoConso')) / 100); // arbre v2 : basse consommation
+  return Math.floor(base);
 }
 
 // Énergie que les batteries en service peuvent fournir (mWh).

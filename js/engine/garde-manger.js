@@ -6,7 +6,6 @@ import { countItem, freshLot, isFridgeable, keepLots, lotList, lotRank, pullLots
 import { boiteCounts, boitePosee, deposerBoite, placeBoite, rangementCommun, rangementDe, reprendreBoite } from './repas.js';
 import { fridgeCounts, fridgeRoom, moveToFridge } from './fridge.js';
 import { countWithSilo, takeWithSilo } from './animals.js';
-import { recipeUnlocked } from './kitchen.js';
 import { noteRecipeDone } from './campaign.js';
 import { dishHappiness } from './bonheur.js';
 
@@ -305,7 +304,7 @@ export function designerCuisine(state, t, oui = true) {
 // station. → [ids].
 export function menuDuVillage(state) {
   const stations = new Set(cuisinesDuVillage(state).map((c) => c.station));
-  return (CU().RECETTES || []).filter((r) => DATA.RECETTES[r] && stations.has(DATA.RECETTES[r].station) && recipeUnlocked(state, r));
+  return (CU().RECETTES || []).filter((r) => DATA.RECETTES[r] && stations.has(DATA.RECETTES[r].station));
 }
 
 // Où prendre un ingrédient : ce qui se mange au garde-manger, le reste (farine, huile, sucre, épices) au coffre.

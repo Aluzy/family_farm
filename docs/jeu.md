@@ -131,7 +131,7 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 - **Un repas**, à n'importe quelle heure (« Manger »), remet les compteurs à 0 ; **un plat** donne `PLAT` (1) geste de
   plus par outil jusqu'au repas suivant (un de plus le restaurant bâti, `VILLAGE.CADENCE.RESTAURANT`) ; un aliment simple ne se mange que si un outil a servi. **Une journée sans
   repas** retire `FAIM` (1) geste par outil le lendemain ; une absence de plusieurs jours, rien. Au plus bas, `MIN`.
-- **De plus** : l'Arbre des technologies (`effet.gestes`, `sommeilRepu`, `gouter`), l'équipement
+- **De plus** : l'équipement
   (`EQUIPEMENT.PIECES[].gestes`, `tous`) et les compétences (niveaux 3 et 7 : une action de plus aux outils de la
   compétence, § 16 F20). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
 - Le médaillon du bandeau montre les gestes de l'outil en main ; le détail (« ✋ Les gestes du jour ») les montre tous.
@@ -159,8 +159,9 @@ Le code : `js/engine/levels.js` ; les réglages : `data/niveaux.json` (`NIVEAUX`
 
 - **Dix niveaux** (`NIVEAUX.SEUILS` : 0 / 500 / 1 200 / 3 000 / 7 500 / 20 000 / 40 000 / 80 000 / 180 000 /
   400 000 XP). Chaque geste rapporte de l'XP (`NIVEAUX.XP` : labourer 10, planter 10, arroser 10, récolter 20,
-  pêcher 15, œuf 10, lait 30, tonte 30, plat de la Cuisine 40, du Four 50, vente 1 par pièce…) ; une automatisation
-  rapporte `NIVEAUX.AUTO` (50) % de l'XP de l'action.
+  pêcher 15, œuf 10, lait 30, tonte 30, plat de la Cuisine 40, du Four 50, vente 1 par pièce…) ; l'arrosage d'un
+  asperseur rapporte `NIVEAUX.AUTO` (50) % de l'XP de l'action. Les paliers de l'île et les maîtrises en donnent aussi
+  (§ 10.3).
 - **Ce que chaque niveau débloque** (`NIVEAUX.liste`) : 1 carotte, patate, tomate ; 2 courgette, aubergine, oignon,
   Cuisine ; 3 poivron, ail, fraise, blé, Silo, Poulailler ; 4 épinard, tournesol, riz, Moulin ; 5 houblon, Four,
   pâturage, moutons ; 6 chaînes de production, verger, écurie, vigne ; 7 cacao, vanille, café, Serre, énergie et eau ;
@@ -212,7 +213,7 @@ Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseu
 
 - **Un panneau, une batterie**, fabriqués à l'Atelier (lingots, planches) et posés ; chacun monte de niveau
   (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh. L'électricité sert le moulin, les
-  chaînes, le réfrigérateur et le robot.
+  chaînes, le réfrigérateur.
 - **Le soleil** ne produit qu'entre 7 h et 19 h (`SOLEIL`) ; le soir et la nuit, tout vit sur la batterie. Sans
   batterie, le panneau alimente directement les appareils du moment.
 - **L'eau** vient du **puits**, illimitée, sans électricité : on y remplit l'arrosoir, les villageois et le compagnon y
@@ -285,7 +286,9 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
 (`data/general.json`).
 
 - **Les stations** (`STATIONS`) : la **cuisinière**, le **four**, le **moulin** (la farine), le **mortier** (les
-  colorants : 3 fleurs → 1 colorant). Une préparation à la fois par station ; elle continue la nuit. Le **Livre de
+  colorants : 3 fleurs → 1 colorant). Une préparation à la fois par station ; elle continue la nuit. La file du four et
+  de la cuisinière : 3 places, une de plus par niveau, acheté en pièces (`CUISINE.FILE` : 250, 600, 1 500, 4 000 ;
+  7 places au niveau 5 ; F2). Le **Livre de
   recette** liste les 42 recettes, toutes libres (F2) : ce qui manque, la station et son état.
 - **La valeur d'un plat** : son énergie est la somme de ses ingrédients × 1,3 (le gratin de patates a une valeur fixe
   de 150 ; le café 25, la bière 45, le bocal 40) ; les recettes de luxe (cacao, café, vanille, bière) se vendent × 3 ;
@@ -485,19 +488,23 @@ accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bu
 ### 10.2 Les paliers de l'île et les objectifs du jour
 
 - **Sept paliers** (`js/engine/paliers.js`, `VILLAGE.PALIERS`) : un titre, des objectifs, une récompense (des plans, des
-  objets, des points de technologie, de l'XP : `NIVEAUX.CHAPITRES_XP`), sans texte à lire. 1 S'installer ; 2 La
+  objets, de l'XP : `NIVEAUX.CHAPITRES_XP`), sans texte à lire. 1 S'installer ; 2 La
   première vente au port ; 3 Le premier villageois ; 4 Les bêtes ; 5 Trois villageois au travail ; 6 Le premier
   commerce ; 7 Un village de dix. La fenêtre « L'île » montre le palier en cours.
 - **Les objectifs du jour** (`js/engine/objectifs.js`, `VILLAGE.OBJECTIFS`) : une première semaine écrite, puis des
   objectifs tirés à la mesure du niveau, chacun sa récompense ; un jour pas fini reste.
 
-### 10.3 L'arbre des technologies
+### 10.3 Plus d'arbre des technologies : l'XP
 
-`js/engine/techtree.js`, `data/techtree.json` (`ARBRE`) : **6 branches** (Énergie, Culture, Élevage, Cuisine,
-Famille, Outils), 27 nœuds (les quatre qui ne débloquaient que des recettes sont retirés : F2 ; la branche Eau aussi :
-F6, F9), des points de technologie gagnés aux paliers et par des maîtrises (« arroser 500 plantes »…).
-On y gagne les automatisations : récolte automatique (l'arrosage : les asperseurs, F9), semis automatique, nourrissage, tonte, cueillette du
-verger, préparation plus rapide, outils de jardin.
+L'arbre des technologies est retiré (F2) : plus d'automatisation sur l'île, ce sont les villageois qui font ce travail
+(seul l'asperseur reste, § 4.3) ; le robot est parti avec lui. Ce qu'il donnait passe aux outils, aux tenues, aux plats
+et au village. Ses points deviennent de l'XP (`data/niveaux.json`) :
+
+- **Les paliers de l'île** donnent `NIVEAUX.CHAPITRES_XP` (200 XP par ancien point).
+- **Les maîtrises** (`NIVEAUX.MAITRISE`, `js/engine/campaign.js verifierMaitrises`) : 6 jalons (« arroser 500
+  plantes »…), 200 XP chacun, une fois. Le jeu libre, après le dernier palier, n'en donne pas de plus.
+- **Une partie d'avant** (`reparerPartie`) est remboursée : chaque nœud acheté rend ses ressources
+  (`NIVEAUX.ARBRE_RENDU`), chaque point gagné vaut 200 XP, la station du robot rend ses matériaux ; l'onglet disparaît.
 
 ### 10.4 Les vocations
 
@@ -513,8 +520,8 @@ débloquent des plans, des projets, des machines.
     la fontaine, le four commun ; le joueur apporte les matériaux, les villageois y travaillent (à côté des projets
     payés par la bourse du village, § 9.6).
 - **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
-  l'énergie produite. Paliers 120 / 300 / 600 / 1 000 (machines plus grandes, robot second…). **Le robot**
-  (`ROBOT`) fait des tâches de la ferme sur sa batterie.
+  l'énergie produite. Paliers 120 / 300 / 600 (des contrats plus gros, des
+  machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).
 
 ### 10.5 La chronique, les noms, l'encyclopédie
 
@@ -669,7 +676,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 - **F1 — Des nombres entiers.** Sur de petites valeurs (2 à 6 unités, 1 à 5 d'énergie), un pourcentage tombe à 0 ou
   fait des seuils : les progressions donnent des gains entiers garantis (+1 ressource, +2 prises, N cases d'un coup,
   un coup de moins).
-- **F2 — L'arbre des technologies s'efface.** Ses bonus passent à quatre leviers concrets : la qualité des outils
+- **F2 — L'arbre des technologies s'efface** (**fait** : § 10.3 ; plus d'automatisation, le robot retiré, les
+  points en XP, les parties remboursées ; la file de cuisine grandit avec le niveau du four et de la cuisinière, § 7). Ses bonus passent à quatre leviers concrets : la qualité des outils
   (Atelier puis forge), les tenues (Atelier puis mercerie), les plats et boissons, le développement du village (les
   vocations, le port). Les 12 recettes qu'il gardait deviennent libres (`ARBRE.RECETTES_LIBRES`) : quiche aux épinards,
   pain à l'ail, tarte aux fraises, fromage frais, fromage d'alpage, riz au lait, bocal de légumes, confiture de
@@ -686,7 +694,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   l'arrosoir et où puisent les villageois.
 - **F6 — La pompe et la citerne sont retirées** (**fait** ; une vieille partie est remboursée de ses pompes et
   citernes, `reparerPartie`) (`RESEAU.pompe`, `RESEAU.reservoir`, `POMPE`), et la branche Eau de
-  l'arbre avec elles. L'électricité sert le moulin, les chaînes, le réfrigérateur et le robot. **Le réservoir des
+  l'arbre avec elles. L'électricité sert le moulin, les chaînes et le réfrigérateur. **Le réservoir des
   chaînes** (la trémie de 30 ingrédients) reste. Les recettes qui demandent de l'eau (pain, soupe, café, bière, bocal)
   demandent un puits posé sur l'île ; le prix de l'eau dans le prix des plats (`CUISINE.PRIX_EAU`) ne change pas. Les
   villageois et le compagnon arrosent dès qu'un puits existe.
@@ -857,4 +865,4 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
-masqué (F2) et les grottes (F17).
+retiré (F2 : **fait**) et les grottes (F17).

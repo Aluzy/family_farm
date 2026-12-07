@@ -46,7 +46,7 @@ const PAR_FAMILLE = {
   potager: 'jardinier', arrosoir: 'jardinier', poules: 'jardinier', ramassage: 'jardinier', cuisine: 'jardinier',
   moulin: 'jardinier', boite: 'jardinier', manger: 'jardinier', outil: 'jardinier', verger: 'jardinier', monde: 'jardinier', sac: 'jardinier',
   bloc: 'batisseur', mur: 'batisseur', etage: 'batisseur', solEtage: 'batisseur', arbre: 'batisseur',
-  atelier: 'batisseur', tech: 'batisseur', appareil: 'batisseur', reservoir: 'batisseur', robot: 'batisseur',
+  atelier: 'batisseur', appareil: 'batisseur', reservoir: 'batisseur',
   serre: 'batisseur', poulailler: 'batisseur', piece: 'batisseur', murs: 'batisseur',
   botteleuse: 'jardinier', chaine: 'jardinier', distributeur: 'jardinier', morceau: 'jardinier', cueillette: 'jardinier',
 };
@@ -121,7 +121,7 @@ function toucheUneMaisonHabitee(state, c) {
 // Un bloc dont le retrait est réservé au propriétaire.
 export function sensible(sorte) {
   const b = DATA.ATELIER.BLOCS[sorte];
-  return !!b && !!(b.unique || b.station || b.batiment || b.appareil || b.silo || b.robot || b.ecurie || b.frigo);
+  return !!b && !!(b.unique || b.station || b.batiment || b.appareil || b.silo || b.ecurie || b.frigo);
 }
 
 // Ce que la commande `c` retire (la sorte d'un bloc), s'il y en a un : pour SENSIBLE.

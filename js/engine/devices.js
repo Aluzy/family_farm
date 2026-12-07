@@ -1,6 +1,5 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { techFlag } from './techtree.js';
 import { noteCompta } from './compta.js';
 import { levelBlock, unlockLevel } from './levels.js';
 
@@ -128,16 +127,8 @@ export function needsService(d) {
 }
 
 // Production d'un panneau à son niveau et son usure actuels (mWh/s entiers).
-// Avec `state`, le bonus solaire de l'arbre (Panneaux orientables) s'y applique.
-export function panelOutput(d, state) {
-  const base = Math.floor((DATA.RESEAU.panneau.whParS[d.niveau - 1] * 1000 * efficiency(d)) / 100);
-  return state ? Math.floor((base * solarFactor(state)) / 100) : base;
-}
-
-// Facteur solaire (%) : 100, ou le bonus des Panneaux orientables (version 1.6 :
-// plus de saisons, le nœud donne un bonus toute l'année).
-function solarFactor(state) {
-  return techFlag(state, 'solaireBonus') || 100;
+export function panelOutput(d) {
+  return Math.floor((DATA.RESEAU.panneau.whParS[d.niveau - 1] * 1000 * efficiency(d)) / 100);
 }
 
 // Capacité utile d'une batterie (mWh) : capacité(niveau) × rendement.

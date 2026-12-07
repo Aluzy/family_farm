@@ -8,7 +8,7 @@
    Lancer seul : node tests/run-tests.mjs pioche.
    ========================================================================== */
 
-import { bonusMinerai, buildAtelier, countItem, craft, craftStatus, DATA, niveauPioche, piocheDef, refusMinerai } from '../../js/engine/index.js';
+import { buildAtelier, countItem, craft, craftStatus, DATA, niveauPioche, piocheDef, refusMinerai } from '../../js/engine/index.js';
 // (la mine n'est plus : la pioche prend le minerai des gisements, docs/jeu.md ; refusMinerai dit si elle le peut)
 const prend = (s, m) => refusMinerai(s, m) === null;
 import { assert, assertEqual, atelier, setInv, test, tireless } from './aide.mjs';
@@ -70,10 +70,4 @@ test('les améliorations, dans l\'ordre ; l\'or avec la pioche en fer, le platin
   assertEqual(craftStatus(s, 'pioche_cuivre').raison, 'Tu as déjà la pioche en or.', 'on ne redescend pas');
   assert(craft(s, 'pioche_platine').ok);
   assertEqual([niveauPioche(s), piocheDef(s).nom, countItem(s, 'lame')], [5, 'platine', 5]);
-});
-
-test('le bonus de minerai en % : la Lampe de mineur seule, plus le niveau de la pioche', () => {
-  const s = partie();
-  const m = [1, 2, 3, 4, 5].map((n) => { s.outils.niveauPioche = n; return bonusMinerai(s); });
-  assertEqual(m, [0, 0, 0, 0, 0]);
 });

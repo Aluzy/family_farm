@@ -6,11 +6,9 @@ import { advanceNight } from './night.js';
 import { farmStep } from './energy.js';
 import { inventoryCounts } from './inventory.js';
 import { millPending, millTimeLeft, taskTimeLeft } from './kitchen.js';
-import { refreshUnlocks } from './techtree.js';
 import { updateChapters } from './campaign.js';
 import { nuitCouchee } from './blocs.js';
 import { journeeCompagnon } from './compagnon.js';
-import { figerStation } from './automation.js';
 
 /* ---------- Lot 11 : progression hors-ligne ---------- */
 
@@ -106,20 +104,16 @@ export function simulateOffline(state, seconds) {
     left = Math.max(0, left - reste);
   }
   const eveilMax = Math.max(state.awakeMs, awakeRequired(state) * 1000);
-  // (fiche 28 : la station du robot figée pour tout le rattrapage, où aucun bloc ne se pose)
-  figerStation(state, () => {
-    while (left > 0) {
-      const dtMs = Math.min(H.PAS_S * 1000, left);
-      farmStep(state, dtMs, { usure: !!H.USURE, eveilMax }); // le même pas que tick
-      left -= dtMs;
-    }
-  });
+  while (left > 0) {
+    const dtMs = Math.min(H.PAS_S * 1000, left);
+    farmStep(state, dtMs, { usure: !!H.USURE, eveilMax }); // le même pas que tick
+    left -= dtMs;
+  }
   // fiche 19 : une vraie absence (COMPAGNON.ABSENCE_S au moins ; pas une page rechargée, où on le
   // voit faire sur la carte) : le compagnon a fait ce qu'il fait à cette heure-là (le moteur, sans
   // dessin) ; ce qu'il a ramassé compte dans le bilan (terminees), le détail dans report.compagnon
   const compagnon = simule >= DATA.COMPAGNON.ABSENCE_S ? journeeCompagnon(state) : [];
   if (simule > 0) {
-    refreshUnlocks(state);
     updateChapters(state);
   }
   const report = offlineReport(state, before, demande, simule);

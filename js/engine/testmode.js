@@ -15,7 +15,6 @@ import { catalogue } from './ile/catalogue.js';
 import { coopCapacity, freeCowPlaces, freeSheepPlaces, makeCow, makeSheep, storeWheat } from './animals.js';
 import { arbreProche, openVerger } from './orchard.js';
 import { foretProche } from './outils.js';
-import { grantTechPoints, refreshUnlocks } from './techtree.js';
 import { chapterCount, completeChapter, newCampaignCounters, poserChapitre } from './campaign.js';
 import { sleep } from './night.js';
 import { setFarmSeed } from './depart.js';
@@ -35,7 +34,6 @@ export function testFarmMap(state, graine) {
 export function testAddPieces(state, amount) {
   state.pieces = Math.round(state.pieces + amount);
   noteCompta(state, Math.round(amount), 'Mode test');
-  refreshUnlocks(state);
   return { ok: true };
 }
 
@@ -76,20 +74,6 @@ export function testSetBuildingLevel5(state, id) {
   } else {
     return fail('Bâtiment inconnu.');
   }
-  return { ok: true };
-}
-
-// Lot 7 : débloque tous les nœuds de l'arbre, sans payer ni vérifier les
-// prérequis, et ouvre l'onglet.
-// Arbre v2 : +n points de technologie (mode test).
-export function testAddTechPoints(state, n = 10) {
-  grantTechPoints(state, n, 'Mode test');
-  return { ok: true };
-}
-
-export function testUnlockAllTechs(state) {
-  state.technologies = Object.keys(DATA.ARBRE.noeuds);
-  unlockTab(state, DATA.TECHNO.ONGLET);
   return { ok: true };
 }
 
@@ -442,7 +426,7 @@ function piece(state, z, w, h, hauteur = 1) {
 //   - 'serre' : une pièce close avec le bac à semis, ses cases labourées (testLabourerSerre) ;
 //   - 'moulin' : une tour (murs hauts de MOULIN.HAUTEUR) et sa meule au centre ;
 //   - 'silo' : SILO.LARGEUR colonnes de SILO.HAUTEUR blocs ;
-//   - 'puits', 'panneau', 'batterie', 'asperseur', 'station_robot' : posé dehors ;
+//   - 'puits', 'panneau', 'batterie', 'asperseur' : posé dehors ;
 //   - une espèce du Verger ('pommier'…) : le jeune arbre planté dehors, loin des autres.
 // Pas avant le niveau qui débloque le bâtiment (levelBlock).
 export function testBatir(state, id) {
@@ -450,7 +434,7 @@ export function testBatir(state, id) {
     || (DATA.VERGER.ARBRES[id] ? 'verger' : ['poulailler', 'silo', 'serre', 'moulin', 'four', 'cuisine'].includes(id) ? id : null);
   const bloque = verrou && levelBlock(state, verrou);
   if (bloque) return fail(bloque);
-  const dehors = { station_robot: 'station_robot', puits: 'puits', panneau: 'panneau', batterie: 'batterie', asperseur: 'asperseur' };
+  const dehors = { puits: 'puits', panneau: 'panneau', batterie: 'batterie', asperseur: 'asperseur' };
   if (dehors[id] || DATA.VERGER.ARBRES[id]) {
     const arbre = !dehors[id], e = DATA.ATELIER.ARBRE_ECART;
     const z = coinLibre(state, 1, 1, arbre ? (t) => !arbreProche(state, t, e) && !foretProche(state, t, e) : null);

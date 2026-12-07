@@ -5,7 +5,6 @@ import { allPlots } from './crops.js';
 import { hasTool } from './outils.js';
 import { levelReached } from './levels.js';
 import { isUnlocked } from './campaign.js';
-import { recipeUnlocked } from './kitchen.js';
 import { ETAPES } from './didacticiel.js';
 import { equipementDe } from './equipement.js';
 
@@ -28,7 +27,6 @@ import { equipementDe } from './equipement.js';
                          voyageur trouvée (le jeu d’avant, retiré à la bascule)
      hameau              un hameau du grand monde a été vu (state.monde.hameaux, monde-hameaux.js)
      onglet:<onglet>     l'onglet est ouvert (state.unlockedTabs)
-     techno:<nœud>       la technologie est acquise ; technologies : un point de technologie gagné
      jour:<n>            la partie a atteint le jour n ; niveau:<n> : le niveau n
      piece_close         une pièce close sur la carte ; veillee : la veillée à la ferme (niveau 10) ;
      courrier            une lettre reçue
@@ -36,7 +34,7 @@ import { equipementDe } from './equipement.js';
      fait:<fait>         un fait du récit est noté (state.recit.faits, js/engine/recit.js : « odile.rencontre »,
                          « visite.bois_joli », « lieu.cale »… ; le récit, lot 11 : les pages de l'île de Céron) */
 
-const SEULES = ['depart', 'piece_close', 'veillee', 'courrier', 'technologies', 'hameau', 'villageois'];
+const SEULES = ['depart', 'piece_close', 'veillee', 'courrier', 'hameau', 'villageois'];
 const OUTILS = ['houe', 'hache', 'faux', 'pioche', 'canne', 'arrosoir'];
 const ANIMAUX = ['poule', 'mouton', 'vache'];
 const BATIMENTS = ['silo', 'poulailler', 'paturage', 'serre', 'verger', 'frigo'];
@@ -91,7 +89,7 @@ export function conditionRemplie(state, cond, evenements = {}, memo = null) {
     case 'culture': return objet(state, v, memo) || objet(state, `graine_${v}`, memo) || allPlots(state).some((p) => p.culture === v);
     case 'recette': {
       const r = DATA.RECETTES[v];
-      return !!(r && recipeUnlocked(state, v) && state.stations && state.stations[r.station] && state.stations[r.station].construit);
+      return !!(r && state.stations && state.stations[r.station] && state.stations[r.station].construit);
     }
     case 'animal': return animal(state, v);
     case 'famille': {
@@ -104,8 +102,6 @@ export function conditionRemplie(state, cond, evenements = {}, memo = null) {
     case 'secret': return !!evenements[`secret:${v}`];
     case 'hameau': return Object.keys((state.monde && state.monde.hameaux) || {}).length > 0;
     case 'onglet': return Array.isArray(state.unlockedTabs) && state.unlockedTabs.includes(v);
-    case 'techno': return Array.isArray(state.technologies) && state.technologies.includes(v);
-    case 'technologies': return !!((state.pointsTech && state.pointsTech.gagnes > 0) || (Array.isArray(state.technologies) && state.technologies.length));
     case 'jour': return state.day >= Number(v);
     case 'niveau': return levelReached(state) >= Number(v);
     case 'piece_close': return piecesCloses(state).length > 0;
@@ -135,7 +131,6 @@ export function erreurCondition(cond) {
     biome: () => Array.isArray(DATA.BIOMES) && DATA.BIOMES.includes(v),
     secret: () => /^[a-z0-9_]+$/.test(v || ''),
     onglet: () => typeof v === 'string' && v.length > 0,
-    techno: () => !!DATA.ARBRE.noeuds[v],
     jour: () => Number(v) >= 1,
     niveau: () => Number(v) >= 1,
     fait: () => /^[a-z0-9_]+(\.[a-z0-9_]+)*$/.test(v || ''),

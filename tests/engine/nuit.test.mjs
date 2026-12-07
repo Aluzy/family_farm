@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/nuit.test.mjs (ou node tests/run-tests.mjs nuit).
    ========================================================================== */
 
-import { arroserGeste, chargesArrosoir, absoluteHours, addItem, bonusMinerai, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, grantTech, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
+import { arroserGeste, chargesArrosoir, absoluteHours, addItem, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -121,34 +121,10 @@ test('minerais et lingots : les gisements remplissent l\'inventaire, le Four fon
   addItem(s, 'bois', 3);
   assert(startRecipe(s, 'lingot_fer').ok);
   assertEqual([countItem(s, 'minerai_fer'), countItem(s, 'bois')], [0, 0]);
-  runFor(s, recipeTime(s, 'lingot_fer') + 1);
+  runFor(s, recipeTime('lingot_fer') + 1);
   assertEqual(countItem(s, 'lingot_fer'), 1);
   // invendables au Marché
   assert(/ne se vend pas/.test(sellItem(s, 'lingot_fer', 1).error));
-});
-
-test('branche Outils : coups en moins, ressources en plus, énergie, minerai, pêche', () => {
-  const s = garden();
-  s.outils = { hache: true, pioche: true, canne: true, choisi: 'hache' };
-  // Lames affûtées : 2 coups au lieu de 3
-  grantTech(s, 'out_lames');
-  assertEqual(hitsNeeded(s, DATA.HACHE.COUPES), DATA.HACHE.COUPES - 1);
-  chopTree(s, '14,25');
-  assertEqual(chopTree(s, '14,25').tombe, true, 'il tombe au 2e coup');
-  mineRock(s, 'x');
-  assertEqual(mineRock(s, 'x').casse, true);
-  // Hotte de bûcheron : parfois un bois de plus
-  grantTech(s, 'out_hotte');
-  let bois = 0;
-  for (let i = 0; i < 60; i++) { testFillEnergy(s); bois += chopTree(s, 'a' + i).bois; }
-  assert(bois > 60 && bois < 120, `de temps en temps un bois de plus (${bois} pour 60 coups)`);
-  // Moulinet en laiton : 2 prises de plus par jour
-  grantTech(s, 'out_moulinet');
-  assertEqual(fishLeft(s, 'lac'), DATA.CANNE.JOUR.lac + 2);
-  // Lampe de mineur : +25 % de minerai aux gisements brisés
-  const b0 = bonusMinerai(s);
-  grantTech(s, 'out_lampe');
-  assertEqual(bonusMinerai(s), b0 + 25);
 });
 
 test('version 1.1.1 : devis d\'achat (buyQuote) = ce que buyItem achète, prix montant compris', () => {

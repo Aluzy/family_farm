@@ -14,7 +14,6 @@ import { memberApparence, memberPerso, petSheets } from '../engine/family.js';
 import { allPlots, findPlot, growHoursLeft, hoeableTiles, terrainLines, isMature, maxStage, seedStock, soilCap, soilCount } from '../engine/crops.js';
 import { ripeTrees, treeInBloom, treeStage } from '../engine/orchard.js';
 import { coopCapacity, sheepToShear, stableHoused, woolReady } from '../engine/animals.js';
-import { techAuto } from '../engine/techtree.js';
 import { isUnlocked, plantableCropsFor } from '../engine/campaign.js';
 import { alertSnapshot, getNotifications } from '../engine/alerts.js';
 import { aidant, aideAFaire, aideBetes, collectAt, pickUp, pickUpAll, piles } from '../engine/ramassage.js';
@@ -38,7 +37,6 @@ import { boussoleMontree, voirAutour, vuDe } from '../engine/monde-vu.js';
 import { carteMondeVu } from './carte-monde.js';
 import { vitesseSurCase } from '../engine/dehors.js';
 import { chargeDe, vehiculePortage, volumeCharge } from '../engine/portage.js';
-import { robotBattery, robotChargePct, robotOn, robotStation, robotTrip } from '../engine/automation.js';
 import { notify } from './toasts.js';
 import { villageoisDepuisCarte, villageoisHorloge, villageoisModele } from './villageois.js';
 import { caseDansLaFerme } from '../engine/frontiere.js';
@@ -216,11 +214,11 @@ function fenetreDeCible(c) {
 }
 
 // Parcelles d'un lieu ('potager' ou 'serre') qui attendent un geste, avec les règles des
-// notifications : à arroser, ou mûres (sauf ce que l'Arbre des technologies automatise).
+// notifications : à arroser, ou mûres .
 function parcellesAFaire(lieu, quoi) {
   return allPlots(state).filter((p) => {
     if (!p.culture || p.lieu !== lieu) return false;
-    if (isMature(p)) return quoi !== 'arrosage' && !techAuto(state, 'recolte', lieu);
+    if (isMature(p)) return quoi !== 'arrosage';
     return quoi !== 'recolte' && !p.arrose && !sousAsperseur(state, p);
   }).length;
 }
@@ -251,7 +249,7 @@ function aFaireParLieu() {
 function premiereParcelle(lieu, quoi) {
   return allPlots(state).find((p) => {
     if (!p.culture || p.lieu !== lieu) return false;
-    if (isMature(p)) return quoi === 'recolte' && !techAuto(state, 'recolte', lieu);
+    if (isMature(p)) return quoi === 'recolte';
     return quoi === 'arrosage' && !p.arrose && !sousAsperseur(state, p);
   }) || null;
 }
@@ -310,7 +308,7 @@ export function cibleNom(c) {
   if (c.page) return TABS.find((t) => t.id === c.page).label;
   if (c.ecran) return c.ecran === 'panneaux' ? 'Panneaux solaires' : 'Batteries';
   if (!stageUsable()) return 'Ferme';
-  if (c.fenetre === 'maison' && (c.onglet === 'famille' || c.onglet === 'techno')) return STAGE_WINDOWS[c.onglet].nom; // ancienne cible
+  if (c.fenetre === 'maison' && c.onglet === 'famille') return STAGE_WINDOWS[c.onglet].nom; // ancienne cible
   if (c.fenetre === 'maison' && c.onglet === 'batiments') return STAGE_WINDOWS.installations.nom;
   const w = STAGE_WINDOWS[c.fenetre];
   const onglet = c.fenetre === 'maison' && c.onglet ? MAISON_TABS.find((t) => t.id === c.onglet) : null;
@@ -431,8 +429,6 @@ export function stageModel() {
   // Les asperseurs posés (F9, js/engine/ile/asperseur.js) : un asperseur tourne ARROSAGE_S secondes après
   // l'arrosage de 7 h s'il a arrosé une de ses 8 voisines.
   const asperseurs = sprinklers();
-  // le robot de la ferme : sa tâche en cours (voir robotModel)
-  const robot = robotModel();
   // Panneaux solaires sur le toit de la maison une fois le panneau acheté : un de plus par
   // niveau (2 au niveau 1, 6 au niveau 5).
   const panneau = starterOf(state, 'panneau');
@@ -615,7 +611,7 @@ export function stageModel() {
     touffesSemees: estPartieIle(state) ? [...ileDeLaPartie(state).touffesSemees] : null,
     // (F12, docs/jeu.md § 16 : le coup fort suit le palier de l'outil, le cercle de la faux et les cases de la houe)
     coupFort: { rayonFaux: (niveauDef(state, 'faux') || {}).rayon || null, formeHoue: (niveauDef(state, 'houe') || {}).fort || null },
-    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, robot, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, meubles,
+    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, meubles,
     // (engraissables : l'engrais pris en main, js/ui/compost.js)
   };
 }
@@ -751,45 +747,10 @@ function etageModel() {
   };
 }
 
-// Le robot (récolte et semis automatiques) pour la carte : null sans lui ; { etat: 'repos' }
-// quand sa liste du jour est faite (ou pas commencée) ; { etat: 'charge' } rentré recharger sa
-// batterie vide (batterie : sa charge en % ; enCharge : sa station le recharge) ; sinon sa tâche en cours : la case
-// visée (une tuile de la carte, ou 'serre'), 'recolter' ou 'planter', où elle en est (prog,
-// de 0 à 1 ; elle dure dureeS secondes, dont la part `route` à rouler jusqu'à la parcelle), et
-// son rang dans la liste. `vitesse` : la sienne, en px par seconde (le retour à sa base).
-// `station` : sa station de charge (robotStation : la case du bloc posé, null, ou 'maison').
-function robotModel() {
-  if (!robotOn(state)) return null;
-  const R = DATA.ROBOT, S = DATA.TEMPS.SECONDES_PAR_HEURE;
-  const vitesse = (R.VITESSE * 16 * 60) / S;
-  const r = state.robot;
-  // sa batterie (en %) ; enCharge : sa station la recharge en ce moment
-  const batterie = robotChargePct(state), enCharge = robotBattery(state).conso > 0;
-  // sa station : la case du bloc posé, null s'il n'est pas posé (ferme générée), 'maison'
-  const station = robotStation(state);
-  if (nightActive(state) || !r || r.jour !== state.day || r.i >= r.taches.length) return { etat: 'repos', vitesse, batterie, enCharge, station };
-  if (r.charge) return { etat: 'charge', vitesse, batterie, enCharge, station };
-  const tache = r.taches[r.i];
-  const p = allPlots(state).find((x) => x.id === tache.id);
-  const d = robotTrip(state, r, r.i), duree = d.route + d.travail;
-  return {
-    etat: 'travail', t: tache.t, a: p && p.lieu === 'potager' && Number.isInteger(p.case) ? p.case : 'serre',
-    prog: Math.max(0, Math.min(1, (absoluteHours(state) - r.debut) / duree)), dureeS: duree * S, route: d.route / duree,
-    n: r.i + 1, total: r.taches.length, vitesse, batterie, enCharge, station,
-  };
-}
-
-// Ce que les automatisations et le compagnon ont fait aujourd'hui dans la Zone de culture
+// Ce que les asperseurs, la pluie et le compagnon ont fait aujourd'hui dans la Zone de culture
 // (« recolter:12 », « planter:12 », « arroser:12 ») : le personnage ne va pas refaire ces gestes sur la carte.
 function autoDone() {
   const out = [];
-  const r = state.robot;
-  if (r && r.jour === state.day) {
-    for (const tache of r.taches.slice(0, r.i)) {
-      const p = allPlots(state).find((x) => x.id === tache.id);
-      if (p && Number.isInteger(p.case)) out.push(`${tache.t}:${p.case}`);
-    }
-  }
   const I = state.irrigation;
   if (I && I.jour === state.day) for (const c of (I.faites || I.cases || []).concat(I.serre || [])) out.push(`arroser:${c}`);   // (le potager, et les bacs de la Serre)
   // (le compagnon arrose de lui-même, fiche 19 : il fait son geste, pas le personnage)

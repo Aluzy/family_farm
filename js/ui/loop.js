@@ -60,18 +60,7 @@ let lastFrameTime = null;
 // « prêt ! » quand une préparation se termine pendant que le joueur joue.
 let lastJobs = {};
 
-// Lot 7 : l'onglet Arbre des technologies était-il déjà visible ? (pour annoncer son arrivée :
-// au premier point de technologie, FLU-28 ; pas au lancement d'une nouvelle partie)
-let technoOpened = false;
-
-function watchUnlocks() {
-  const opened = tabAvailable(DATA.TECHNO.ONGLET);
-  if (opened && !technoOpened) notify('🌳 Nouvel onglet : Arbre des technologies');
-  technoOpened = opened;
-}
-
 export function syncJobs() {
-  technoOpened = tabAvailable(DATA.TECHNO.ONGLET);
   lastJobs = {};
   for (const id of Object.keys(DATA.STATIONS)) {
     const job = state.stations[id].tache;
@@ -90,35 +79,6 @@ function watchPreparations() {
     }
     lastJobs[id] = job ? job.recette : null;
   }
-}
-
-// Le robot a fini sa liste du jour : une annonce (ce qu'il a récolté et semé), une fois.
-// Batterie vide en pleine liste : une annonce par panne (il rentre se recharger).
-function watchRobot() {
-  const r = state.robot;
-  if (r && r.jour === state.day && r.charge && (r.annonceCharge || 0) < (r.pannes || 0)) {
-    r.annonceCharge = r.pannes;
-    notify(`🔋 Batterie du robot vide : il rentre à sa station et reprendra sa liste (${plural(r.taches.length - r.i, 'tâche')}) une fois rechargé.`, { cible: { fenetre: 'robot' } });
-    persistState();
-  }
-  if (!r || r.annonce || r.jour !== state.day || !r.taches.length || r.i < r.taches.length) return;
-  r.annonce = true;
-  const recolte = itemsText(r.recoltes);
-  const semis = r.semees ? `${plural(r.semees, 'parcelle')} ${accord(r.semees, 'replantée')}` : '';
-  const manque = r.sansGraine ? ` ; ${r.sansGraine} sans graine` : '';
-  notify(`🤖 Le robot a fini sa liste : ${[recolte ? `récolté ${recolte}` : '', semis].filter(Boolean).join(', ') || 'rien à faire'}${manque}.`, { cible: { fenetre: 'zone' } });
-  persistState();
-}
-
-// Arbre v2 : annonce les points de technologie gagnés (chapitre, maîtrise, mode libre).
-function watchTechPoints() {
-  const pt = state.pointsTech;
-  if (!pt || !pt.annonces || !pt.annonces.length) return;
-  const premier = pt.gagnes > 0 && pt.gagnes === pt.annonces.reduce((t, a) => t + a.pt, 0);
-  for (const a of pt.annonces.splice(0)) notify(`🔬 +${formatNumber(a.pt)} PT : ${a.raison}`);
-  // FLU-28 : le premier point fait apparaître l'Arbre des technologies dans le menu latéral
-  if (premier) notify('🌳 L\'Arbre des technologies est ouvert : dépense tes points depuis le menu (🌳).', { cible: { fenetre: 'techno' } });
-  persistState();
 }
 
 // La journée suit l'horloge : de 6 h à 22 h, 30 s par heure. Version 1.19 : à 22 h, la famille va dormir et la nuit défile à la même
@@ -237,12 +197,10 @@ export function frame(now) {
 }
 let derniereVeille = -Infinity;
 function veiller(ticked) {
-  watchTechPoints();
   watchDay();
   watchPort(); // l'île à bâtir (fiche I1b) : le lieu du port posé dans le moteur
   watchVillageois(); // l'île à bâtir (fiche I3a) : un jour de bac, un villageois arrive ; ses maisons, ses avis
   watchChronique(); // l'île à bâtir (fiche I7g) : l'arrivée notée, le baptême du village
-  watchRobot();
   watchDemandes(); // V-2 : les petites demandes des villageois, annoncées au matin
   watchMeteo(); // G-1 : l'averse qui commence
   watchInvitations(); // les invitations à un repas : les réponses au matin, les invités en route

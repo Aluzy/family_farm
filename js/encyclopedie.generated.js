@@ -412,13 +412,12 @@ export const ENCYCLOPEDIE = {
     {
      "id": "maison",
      "terme": "Maison",
-     "description": "La maison de la famille, c'est le foyer qu'on bâtit soi-même : une pièce close (des murs tout autour et une porte) où l'on pose une paillasse ou un lit. On peut l'agrandir de plusieurs pièces, y poser le four, la cuisinière et les meubles fabriqués à l'Atelier, et lui ajouter un étage. Le soir, la famille y rentre dormir, et chaque matin le personnage en ressort. Sa fenêtre regroupe la Famille, le Livre de recette, l'Arbre des technologies et les Installations.",
+     "description": "La maison de la famille, c'est le foyer qu'on bâtit soi-même : une pièce close (des murs tout autour et une porte) où l'on pose une paillasse ou un lit. On peut l'agrandir de plusieurs pièces, y poser le four, la cuisinière et les meubles fabriqués à l'Atelier, et lui ajouter un étage. Le soir, la famille y rentre dormir, et chaque matin le personnage en ressort. Sa fenêtre regroupe la Famille, le Livre de recette et les Installations.",
      "liens": [
       "foyer",
       "piece_close",
       "famille",
       "livre_de_recette",
-      "arbre_technologique",
       "installations",
       "meubles"
      ],
@@ -464,7 +463,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "batterie",
      "terme": "Batterie",
-     "description": "Stocke l'électricité produite par le panneau solaire, pour le soir et la nuit. Facultative ; elle se fabrique à l'Atelier (2 lingots de cuivre, 1 de fer) et se pose en mode Construire. Alimente le moulin, la presse, le réfrigérateur et la station de charge du robot. La ferme n'en a qu'une : elle s'améliore en niveau.",
+     "description": "Stocke l'électricité produite par le panneau solaire, pour le soir et la nuit. Facultative ; elle se fabrique à l'Atelier (2 lingots de cuivre, 1 de fer) et se pose en mode Construire. Alimente le moulin, la presse et le réfrigérateur. La ferme n'en a qu'une : elle s'améliore en niveau.",
      "liens": [
       "panneau_solaire",
       "atelier",
@@ -506,7 +505,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "potager",
      "terme": "Zone de culture",
-     "description": "Toute l'herbe de la carte où poussent les cultures de plein air : les légumes (carotte, patate, tomate, courgette, aubergine, oignon, poivron, ail, épinard, fraise), le blé (une fois le Silo construit), le tournesol, le riz et le houblon. Chaque culture arrive à son niveau et suit les mêmes règles : une plante arrosée gagne un stade 24 heures plus tard, puis redemande de l'eau. La houe y change une tuile d'herbe en terre, n'importe où sur la carte, sauf sur les chemins, l'eau, les pierres, les arbres et les arbustes, et aux abords des bâtiments. Le nombre de tuiles de terre est plafonné par le niveau. Un appui sur une terre y sème, l'arrose ou la récolte ; s'il n'y a rien à faire, une petite bulle dit où elle en est (arrosée, mûre dans quelques heures). Sans outil en main, un glissement du doigt d'une terre vide à l'autre les allume en vert : au relâchement, on choisit la graine une seule fois : une graine irisée se pose sur chacune, et le personnage va les semer dans l'ordre (la graine part à chaque geste ; semer ne coûte pas de geste). Un appui long sur une terre ouvre la fenêtre de la zone : toutes les parcelles, « Planter partout », « Arroser tout », « Récolter tout » et le semis automatique. L'asperseur arrose tout seul les 8 tuiles autour de lui ; la récolte et le semis (robot) s'automatisent dans l'Arbre des technologies.",
+     "description": "Toute l'herbe de la carte où poussent les cultures de plein air : les légumes (carotte, patate, tomate, courgette, aubergine, oignon, poivron, ail, épinard, fraise), le blé (une fois le Silo construit), le tournesol, le riz et le houblon. Chaque culture arrive à son niveau et suit les mêmes règles : une plante arrosée gagne un stade 24 heures plus tard, puis redemande de l'eau. La houe y change une tuile d'herbe en terre, n'importe où sur la carte, sauf sur les chemins, l'eau, les pierres, les arbres et les arbustes, et aux abords des bâtiments. Le nombre de tuiles de terre est plafonné par le niveau. Un appui sur une terre y sème, l'arrose ou la récolte ; s'il n'y a rien à faire, une petite bulle dit où elle en est (arrosée, mûre dans quelques heures). Sans outil en main, un glissement du doigt d'une terre vide à l'autre les allume en vert : au relâchement, on choisit la graine une seule fois : une graine irisée se pose sur chacune, et le personnage va les semer dans l'ordre (la graine part à chaque geste ; semer ne coûte pas de geste). Un appui long sur une terre ouvre la fenêtre de la zone : toutes les parcelles, « Planter partout », « Arroser tout » et « Récolter tout ». L'asperseur arrose tout seul les 8 tuiles autour de lui ; récolter et semer, ce sont le personnage et les villageois.",
      "liens": [
       "arrosoir",
       "carotte",
@@ -525,8 +524,7 @@ export const ENCYCLOPEDIE = {
       "houblon",
       "houe",
       "tuiles_de_terre",
-      "asperseurs",
-      "robot"
+      "asperseurs"
      ],
      "decouverte": [
       "outil:houe",
@@ -566,7 +564,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "verger",
      "terme": "Verger",
-     "description": "Les arbres fruitiers de la ferme : pommier, poirier, cerisier, abricotier et pêcher. Un jeune arbre se commande au port (le catalogue d'import, dès son premier rang : il arrive au passage suivant du bac) et se plante depuis sa fiche de l'Inventaire (« Planter », puis une case en surbrillance sur la carte), dehors, à au moins 3 cases d'un autre arbre planté. L'arbre passe par 4 dessins : jeune arbre, arbuste, arbre (5 nuits chacun), puis arbre en fruits, 15 nuits après sa plantation. Les fruits attendent sur l'arbre : un appui le cueille (6 fruits, un geste de cueillette, 20 XP), et l'arbre redonne ses fruits 3 nuits plus tard, toute l'année. La Récolte du verger, dans l'Arbre des technologies, les cueille la nuit ; un villageois au verger aussi. Il ne s'arrose pas.",
+     "description": "Les arbres fruitiers de la ferme : pommier, poirier, cerisier, abricotier et pêcher. Un jeune arbre se commande au port (le catalogue d'import, dès son premier rang : il arrive au passage suivant du bac) et se plante depuis sa fiche de l'Inventaire (« Planter », puis une case en surbrillance sur la carte), dehors, à au moins 3 cases d'un autre arbre planté. L'arbre passe par 4 dessins : jeune arbre, arbuste, arbre (5 nuits chacun), puis arbre en fruits, 15 nuits après sa plantation. Les fruits attendent sur l'arbre : un appui le cueille (6 fruits, un geste de cueillette, 20 XP), et l'arbre redonne ses fruits 3 nuits plus tard, toute l'année. Un villageois au verger les cueille aussi. Il ne s'arrose pas.",
      "liens": [
       "pommier",
       "poirier",
@@ -724,30 +722,11 @@ export const ENCYCLOPEDIE = {
       "four",
       "cuisine",
       "moulin",
-      "inventaire",
-      "arbre_technologique"
+      "inventaire"
      ],
      "decouverte": [
       "objet:four_pierre",
       "objet:cuisiniere"
-     ]
-    },
-    {
-     "id": "arbre_technologique",
-     "terme": "Arbre des technologies",
-     "description": "Onglet de la Maison : 27 technologies réparties en 6 branches (Énergie, Culture, Élevage, Cuisine, Famille, Outils) et 5 paliers. Chaque technologie se paie en points de technologie (PT), en pièces et en ressources : du bois et de la pierre (hache, pioche), puis des lingots fondus au Four avec le minerai des gisements. Elle débloque une automatisation ou un effet (moins d'usure ou d'électricité, temps de préparation réduit, outils plus efficaces…). Un palier s'ouvre avec le chapitre en cours.",
-     "liens": [
-      "maison",
-      "points_technologie",
-      "automatisation",
-      "semis_automatique",
-      "chapitres",
-      "bois_et_pierre",
-      "lingot",
-      "outils"
-     ],
-     "decouverte": [
-      "technologies"
      ]
     }
    ]
@@ -1666,11 +1645,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "electricite",
      "terme": "Électricité",
-     "description": "Ressource produite par le panneau solaire (de 7 h à 19 h), stockée dans la batterie, et consommée par le moulin, les chaînes de production, le réfrigérateur et la station de charge du robot.",
+     "description": "Ressource produite par le panneau solaire (de 7 h à 19 h), stockée dans la batterie, et consommée par le moulin, les chaînes de production et le réfrigérateur.",
      "liens": [
       "panneau_solaire",
-      "batterie",
-      "robot"
+      "batterie"
      ],
      "decouverte": [
       "objet:panneau_solaire",
@@ -1695,7 +1673,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "pieces",
      "terme": "Pièces",
-     "description": "Monnaie du jeu, obtenue en vendant les surplus de la ferme au port (et en honorant les commandes du bac, à l'étal quand un villageois y achète), et dépensée au port : les semences, le catalogue d'import, les niveaux du port ; et pour les améliorations et les technologies.",
+     "description": "Monnaie du jeu, obtenue en vendant les surplus de la ferme au port (et en honorant les commandes du bac, à l'étal quand un villageois y achète), et dépensée au port : les semences, le catalogue d'import, les niveaux du port ; et pour les améliorations.",
      "liens": [
       "port",
       "import",
@@ -2000,8 +1978,7 @@ export const ENCYCLOPEDIE = {
      "liens": [
       "cuisine",
       "fraise",
-      "bocal_de_legumes",
-      "arbre_technologique"
+      "bocal_de_legumes"
      ],
      "decouverte": [
       "objet:confiture_fraises",
@@ -2014,8 +1991,7 @@ export const ENCYCLOPEDIE = {
      "description": "Plat préparé à la cuisine à partir de 4 légumes d'une même sorte et d'eau (un puits posé) ; ne périme pas.",
      "liens": [
       "cuisine",
-      "conserve",
-      "arbre_technologique"
+      "conserve"
      ],
      "decouverte": [
       "objet:bocal_legumes",
@@ -2200,7 +2176,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "outils",
      "terme": "Outils",
-     "description": "Les outils se fabriquent une fois chacun à l'Atelier (onglet Outils) : la houe, la hache, la pioche et la faux avec du bois, de la pierre et de la fibre, et la canne à pêche avec du bois, de la fibre et une pierre. On choisit celui qu'on tient dans la roue des outils de la carte, puis on touche l'herbe, un arbre, un rocher, une touffe d'herbe haute, un minerai ou l'eau. Un appui maintenu sur le personnage qui tient un outil donne un coup fort : il tremble puis frappe quand on relâche ; la hache ou la pioche comptent 2 coups, la faux tournoie et fauche toute l'herbe haute autour de lui, la houe laboure les tuiles autour de lui. Chaque geste prend un des gestes du jour de son outil et rapporte de l'XP. La branche Outils de l'Arbre des technologies les rend plus efficaces : moins de coups, plus de bois, de pierre, de minerai et de poisson, des gestes de plus.",
+     "description": "Les outils se fabriquent une fois chacun à l'Atelier (onglet Outils) : la houe, la hache, la pioche et la faux avec du bois, de la pierre et de la fibre, et la canne à pêche avec du bois, de la fibre et une pierre. On choisit celui qu'on tient dans la roue des outils de la carte, puis on touche l'herbe, un arbre, un rocher, une touffe d'herbe haute, un minerai ou l'eau. Un appui maintenu sur le personnage qui tient un outil donne un coup fort : il tremble puis frappe quand on relâche ; la hache ou la pioche comptent 2 coups, la faux tournoie et fauche toute l'herbe haute autour de lui, la houe laboure les tuiles autour de lui. Chaque geste prend un des gestes du jour de son outil et rapporte de l'XP.",
      "liens": [
       "houe",
       "hache",
@@ -2290,11 +2266,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bois_et_pierre",
      "terme": "Bois et pierre",
-     "description": "Ressources de la carte : le bois tombe des arbres coupés à la hache, la pierre des rochers cassés à la pioche ; sur la ferme, on ramasse aussi à la main des petites pierres et des morceaux de bois. Ils ne périment pas et se vendent au port, mais servent surtout à l'Atelier (planches, murs, outils…), au chantier du port et à payer les technologies de l'Arbre des technologies ; le bois sert aussi au Four pour fondre les lingots. Un villageois au bois ou à la pierre en rapporte chaque jour.",
+     "description": "Ressources de la carte : le bois tombe des arbres coupés à la hache, la pierre des rochers cassés à la pioche ; sur la ferme, on ramasse aussi à la main des petites pierres et des morceaux de bois. Ils ne périment pas et se vendent au port, mais servent surtout à l'Atelier (planches, murs, outils…) et au chantier du port ; le bois sert aussi au Four pour fondre les lingots. Un villageois au bois ou à la pierre en rapporte chaque jour.",
      "liens": [
       "ramassage",
-      "atelier",
-      "arbre_technologique"
+      "atelier"
      ],
      "decouverte": [
       "objet:bois",
@@ -2321,11 +2296,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "lingot",
      "terme": "Lingot",
-     "description": "Lingot de fer, de cuivre, d'or ou de platine, fondu au Four à partir de 4 minerais et de bois (le fer en premier : 20 secondes). Matériau invendable, il paie, avec le bois et la pierre, la plupart des technologies à partir du palier 2 de l'Arbre des technologies.",
+     "description": "Lingot de fer, de cuivre, d'or ou de platine, fondu au Four à partir de 4 minerais et de bois (le fer en premier : 20 secondes). Matériau invendable : il sert aux outils, à l'asperseur et aux blocs de l'Atelier.",
      "liens": [
       "minerai",
       "four",
-      "arbre_technologique",
       "bois_et_pierre"
      ],
      "decouverte": [
@@ -2930,7 +2904,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "energie_personnage",
      "terme": "Gestes du jour",
-     "description": "Chaque outil donne au personnage 8 gestes par jour au niveau 1 : la houe (labourer), l'arrosoir, la hache (couper), la pioche, la faux, la canne (pêcher), la cueillette et la cuisine. La médaille du bandeau montre ceux de l'outil en main. Ramasser au sol la pierre et le bois, semer, récolter, tondre, fabriquer, vendre et bâtir ne coûtent rien. Un outil sans geste refuse le suivant ; les autres outils restent. Un meilleur outil élargit le geste sans en donner de plus. Un repas, à n'importe quelle heure, remet tous les compteurs à zéro ; un plat donne 1 geste de plus par outil jusqu'au repas suivant. Une journée sans repas en retire 1 par outil le lendemain. Les technologies et l'équipement en donnent de plus ; les automatisations n'en prennent pas.",
+     "description": "Chaque outil donne au personnage 8 gestes par jour au niveau 1 : la houe (labourer), l'arrosoir, la hache (couper), la pioche, la faux, la canne (pêcher), la cueillette et la cuisine. La médaille du bandeau montre ceux de l'outil en main. Ramasser au sol la pierre et le bois, semer, récolter, tondre, fabriquer, vendre et bâtir ne coûtent rien. Un outil sans geste refuse le suivant ; les autres outils restent. Un meilleur outil élargit le geste sans en donner de plus. Un repas, à n'importe quelle heure, remet tous les compteurs à zéro ; un plat donne 1 geste de plus par outil jusqu'au repas suivant. Une journée sans repas en retire 1 par outil le lendemain. L'équipement en donne de plus ; les asperseurs n'en prennent pas.",
      "liens": [
       "repas",
       "en_cas",
@@ -2971,10 +2945,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "en_cas",
      "terme": "En-cas",
-     "description": "Aliment mangé dans la journée depuis l'Inventaire (bouton « Manger ») : les gestes du jour repartent de zéro. Un plat donne en plus 1 geste par outil jusqu'au repas suivant ; un aliment simple ne se mange que si un outil a déjà servi. La technologie Goûter de l'Arbre des technologies fait compter tout repas comme un plat.",
+     "description": "Aliment mangé dans la journée depuis l'Inventaire (bouton « Manger ») : les gestes du jour repartent de zéro. Un plat donne en plus 1 geste par outil jusqu'au repas suivant ; un aliment simple ne se mange que si un outil a déjà servi.",
      "liens": [
-      "energie_personnage",
-      "arbre_technologique"
+      "energie_personnage"
      ],
      "decouverte": [
       "jour:2"
@@ -2996,9 +2969,8 @@ export const ENCYCLOPEDIE = {
     {
      "id": "chapitres",
      "terme": "Les paliers de l'île",
-     "description": "7 paliers, sans histoire à lire : S'installer, La première vente au port, Le premier villageois, Les bêtes, Trois villageois au travail, Le premier commerce, puis Un village de dix. Chacun a ses objectifs (la fenêtre « L'île », dans le menu, les coche) ; tous remplis, le palier est franchi : une notification, de l'expérience, des points de technologie, un palier de l'Arbre des technologies et sa récompense (des plans de meubles de collection, du décor) tombent aussitôt. Le dernier ouvre le jeu libre : agrandir le port, accueillir, bâtir le village.",
+     "description": "7 paliers, sans histoire à lire : S'installer, La première vente au port, Le premier villageois, Les bêtes, Trois villageois au travail, Le premier commerce, puis Un village de dix. Chacun a ses objectifs (la fenêtre « L'île », dans le menu, les coche) ; tous remplis, le palier est franchi : une notification, de l'expérience et sa récompense (des plans de meubles de collection, du décor) tombent aussitôt. Le dernier ouvre le jeu libre : agrandir le port, accueillir, bâtir le village.",
      "liens": [
-      "points_technologie",
       "niveaux",
       "port",
       "villageois",
@@ -3061,39 +3033,19 @@ export const ENCYCLOPEDIE = {
     {
      "id": "automatisation",
      "terme": "Automatisation",
-     "description": "Tâche effectuée sans intervention : arrosage (les asperseurs posés, chaque matin), récolte et semis (le robot, chaque matin), nourrissage des poules, tonte et cueillette du verger (la nuit). L'asperseur se fabrique à l'Atelier ; le reste s'obtient par une technologie de l'Arbre des technologies. Rien de cela ne prend de geste au personnage.",
+     "description": "Ce qui se fait sans geste du personnage : l'arrosage des asperseurs posés, chaque matin. Il n'y a pas d'autre automatisation sur l'île : récolter, semer, nourrir les bêtes, tondre et cueillir, ce sont les villageois qui le font (chacun à sa tâche), ou le personnage.",
      "liens": [
-      "arbre_technologique",
       "energie_personnage",
-      "robot",
       "asperseurs"
      ],
      "decouverte": [
-      "objet:asperseur",
-      "techno:cu_recolte_auto",
-      "techno:semis_auto"
-     ]
-    },
-    {
-     "id": "robot",
-     "terme": "Robot",
-     "description": "Avec la Récolte automatique (puis le Semis automatique), un robot travaille dans la Zone de culture : chaque matin à 6 h, il dresse sa liste de tâches (récolter les parcelles mûres, puis les replanter) et les fait une à une, en roulant jusqu'à chaque parcelle (4 minutes de travail par tâche). Sa batterie tient 35 tâches ; vide, il rentre à sa station de charge (fabriquée à l'Atelier et posée dehors), qui prend l'électricité de la ferme (60 Wh par tâche). Un appui sur le robot ou sa station montre sa batterie et propose plus d'autonomie, contre des pièces.",
-     "liens": [
-      "automatisation",
-      "semis_automatique",
-      "batterie",
-      "electricite",
-      "potager"
-     ],
-     "decouverte": [
-      "techno:cu_recolte_auto",
-      "objet:station_robot"
+      "objet:asperseur"
      ]
     },
     {
      "id": "asperseurs",
      "terme": "Asperseurs",
-     "description": "Un bloc de l'Atelier (3 lingots de platine) qui se pose sur une tuile : chaque matin à 7 h, il arrose tout seul les plantes qui ont soif sur les 8 tuiles autour de lui, sans pompe, sans électricité et sans charge d'arrosoir. Il repasse dans la journée pour les plantes qui ont soif plus tard (semées après 7 h, par le robot ou à la main). On en pose autant qu'on veut.",
+     "description": "Un bloc de l'Atelier (3 lingots de platine) qui se pose sur une tuile : chaque matin à 7 h, il arrose tout seul les plantes qui ont soif sur les 8 tuiles autour de lui, sans pompe, sans électricité et sans charge d'arrosoir. Il repasse dans la journée pour les plantes qui ont soif plus tard (semées après 7 h). On en pose autant qu'on veut.",
      "liens": [
       "automatisation",
       "arrosoir",
@@ -3106,76 +3058,25 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "semis_automatique",
-     "terme": "Semis automatique",
-     "description": "Technologie qui fait replanter par le robot une parcelle qu'il vient de récolter, avec la même culture, si une graine est disponible au-delà de la réserve de semences. Réglable parcelle par parcelle.",
-     "liens": [
-      "arbre_technologique",
-      "robot"
-     ],
-     "decouverte": [
-      "techno:semis_auto"
-     ]
-    },
-    {
-     "id": "points_technologie",
-     "terme": "Points de technologie",
-     "description": "Monnaie de l'Arbre des technologies (PT), en plus des pièces et des ressources. On en gagne à chaque chapitre terminé (2, 3, 3, 4, 4, 5 puis 5), à six jalons de maîtrise (2 000 L pompés, 10 plats différents, 50 pains, 40 laines, 40 nuits jouées, 5 repas partagés avec des invités) et, en jeu libre, 1 point toutes les 5 nuits.",
-     "liens": [
-      "arbre_technologique",
-      "chapitres"
-     ],
-     "decouverte": [
-      "technologies"
-     ]
-    },
-    {
      "id": "actions_groupees",
      "terme": "Actions groupées",
-     "description": "Boutons « Arroser tout » et « Récolter tout » de la Zone de culture et de la Serre (technologie Outils de jardin) : une tentative par parcelle, chacune payée d'un geste comme un clic (arroser ; récolter ne coûte rien).",
+     "description": "Boutons « Arroser tout » et « Récolter tout » de la Zone de culture et de la Serre : une tentative par parcelle, chacune payée d'un geste comme un clic (arroser ; récolter ne coûte rien).",
      "liens": [
-      "arbre_technologique",
       "energie_personnage"
      ],
      "decouverte": [
-      "techno:cu_outils"
+      "didacticiel:houe"
      ]
     },
     {
      "id": "file_de_preparations",
      "terme": "File de préparations",
-     "description": "Technologie Préparations en série : chaque atelier garde jusqu'à 3 préparations en attente. Les ingrédients sont retirés à la mise en file et rendus si l'on annule.",
+     "description": "Chaque atelier garde jusqu'à 3 préparations, celle en cours comprise. Les ingrédients sont retirés à la mise en file et rendus si l'on annule.",
      "liens": [
-      "arbre_technologique",
       "livre_de_recette"
      ],
      "decouverte": [
-      "techno:cui_serie"
-     ]
-    },
-    {
-     "id": "delestage",
-     "terme": "Délestage",
-     "description": "Technologie Délestage intelligent : sous 10 % de charge de la batterie, le Moulin, les chaînes de production et la Pompe sont suspendus pour garder l'électricité du réfrigérateur ; ils repartent seuls quand la charge remonte.",
-     "liens": [
-      "arbre_technologique",
-      "batterie",
-      "refrigerateur"
-     ],
-     "decouverte": [
-      "techno:en_delestage"
-     ]
-    },
-    {
-     "id": "entretien_automatique",
-     "terme": "Entretien automatique",
-     "description": "Technologie de l'Arbre des technologies : chaque nuit, tout appareil usé à 70 % ou plus est entretenu au prix normal si les pièces suffisent. Les appareils ne s'usant plus, elle ne sert que dans une variante de jeu plus exigeante.",
-     "liens": [
-      "arbre_technologique",
-      "usure"
-     ],
-     "decouverte": [
-      "techno:en_entretien_auto"
+      "objet:four_pierre"
      ]
     },
     {

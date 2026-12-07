@@ -4,14 +4,13 @@ import { startFarm } from './devices.js';
 import { addItem, lotsFromCounts } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
 import { startPlots } from './crops.js';
-import { newTechPoints } from './techtree.js';
 import { newCampaign } from './campaign.js';
 import { nouveauDehors, nouveauPort } from './village.js';
 import { commencerPaliers } from './paliers.js';
 import { nouveauxNoms } from './noms.js';
 import { nouvelleChronique } from './chronique.js';
 import { newTutorial } from './alerts.js';
-import { newProgression } from './levels.js';
+import { gainXp, newProgression } from './levels.js';
 import { farmTerrain, regionsFerme } from './terrain.js';
 import { vuDesRegions, vuInitial } from './monde-vu.js';
 import { nouvelEquipement } from './equipement.js';
@@ -67,11 +66,6 @@ export function startLot6() {
   return {
     paturage: { construit: false, places: 0, compteur: 0, compteurVache: 0, moutons: [], vaches: [] },
   };
-}
-
-// Lot 7 : aucune technologie acquise au départ.
-function startLot7() {
-  return { technologies: [], pointsTech: newTechPoints() };
 }
 
 // Lot 8 : Serre, Verger et Réfrigérateur, tous à construire.
@@ -140,7 +134,6 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     ...startLot4(),
     ...startLot5(),
     ...startLot6(),
-    ...startLot7(),
     ...startLot8(),
     ...startLot9(),
     ...startLot11(),
@@ -164,15 +157,6 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
   // l'île à bâtir : la partie suit les paliers de l'île (paliers.js, fiche I7a)
   commencerPaliers(s); s.dehors = nouveauDehors(); s.port = nouveauPort(s.day); s.noms = nouveauxNoms(s); s.chronique = nouvelleChronique();
   return s;
-}
-
-// Offre un nœud (et, si `avecPrerequis`, ses prérequis de type nœud) sans rien payer.
-export function grantTech(state, id, avecPrerequis = true) {
-  const n = DATA.ARBRE.noeuds[id];
-  if (!n) return;
-  if (!Array.isArray(state.technologies)) state.technologies = [];
-  if (avecPrerequis) for (const r of n.requiert) if (r.noeud) grantTech(state, r.noeud, true);
-  if (!state.technologies.includes(id)) state.technologies.push(id);
 }
 
 // La partie d'une sauvegarde { v, t, s } (ou d'un état brut), réparée (reparerPartie). Les sauvegardes d'avant l'île de
@@ -205,6 +189,31 @@ export function partieLisible(save) {
 // ferme est celle de la partie (sa graine) : sans graine lisible, celle d'une partie neuve ; des parcelles
 // remises à zéro sont vides ; des régions vues ou un vu remis sont ceux de sa ferme (et des régions qu'elle
 // garde). Une partie saine ne coûte presque rien (aucune ferme n'est faite). Renvoie la partie (modifiée).
+function rendreLArbre(state) {
+  const R = DATA.NIVEAUX.ARBRE_RENDU;
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (Array.isArray(state.technologies)) {
+    for (const id of new Set(state.technologies)) {
+      const n = R.NOEUDS[id];
+      if (!n) continue;
+      if (Number.isFinite(state.pieces)) state.pieces += n.prix;
+      for (const [it, q] of Object.entries(n.ressources || {})) addItem(state, it, q);
+    }
+  }
+  const pt = objet(state.pointsTech) ? state.pointsTech : null;
+  if (pt && Number(pt.gagnes) > 0) gainXp(state, Math.floor(Number(pt.gagnes)) * DATA.NIVEAUX.MAITRISE.XP);
+  if (pt && Array.isArray(pt.maitrise) && objet(state.campagne)) {
+    const c = state.campagne;
+    c.maitrises = [...new Set([...(Array.isArray(c.maitrises) ? c.maitrises : []), ...pt.maitrise])];
+  }
+  for (const k of ['technologies', 'pointsTech', 'robot']) delete state[k];
+  if (Array.isArray(state.unlockedTabs)) state.unlockedTabs = state.unlockedTabs.filter((t) => t !== 'techno');
+  if (objet(state.nuit)) { delete state.nuit.auto; delete state.nuit.entretiens; }
+  for (const liste of [state.potager && state.potager.parcelles, state.serre && state.serre.parcelles]) {
+    if (Array.isArray(liste)) for (const p of liste) if (objet(p)) { delete p.semis; delete p.verrou; }
+  }
+}
+
 let modeleDepart = null;
 export function reparerPartie(old) {
   const state = old && typeof old === 'object' && !Array.isArray(old) ? old : {};
@@ -241,7 +250,6 @@ export function reparerPartie(old) {
     for (const p of liste) {
       if (!objet(p)) continue;
       if (p.culture && !DATA.CULTURES[p.culture]) Object.assign(p, { culture: null, stade: 0, arrose: false });
-      if (p.verrou && !DATA.CULTURES[p.verrou]) p.verrou = null;
     }
   }
   // (F7, docs/jeu.md § 16 : la cruche, un objet de l'inventaire, devient l'arrosoir, un outil ; son eau, un plein
@@ -264,7 +272,8 @@ export function reparerPartie(old) {
   if (objet(state.compagnon)) delete state.compagnon.ml;
   // (F6, docs/jeu.md § 16 : la pompe, la citerne, le réservoir d'eau et ses litres s'en vont ; une pompe ou une
   // citerne, posée ou dans l'inventaire, rend ce qu'elle avait coûté)
-  const RENDU = { pompe: { lingot_fer: 2, planche: 1 }, citerne: { planche: 6, lingot_fer: 1 } };
+  // (F2 : la station du robot aussi, posée ou en main)
+  const RENDU = { pompe: { lingot_fer: 2, planche: 1 }, citerne: { planche: 6, lingot_fer: 1 }, station_robot: DATA.NIVEAUX.ARBRE_RENDU.STATION_ROBOT };
   const rendre = (sorte, n) => { for (const [it, q] of Object.entries(RENDU[sorte])) addItem(state, it, q * n); };
   for (const [cle, sortes] of [['blocs', state.blocs], ['blocsDessus', state.blocsDessus]]) {
     if (!objet(sortes)) continue;
@@ -280,6 +289,10 @@ export function reparerPartie(old) {
   if (objet(state.nuit)) delete state.nuit.pluie;
   if (objet(state.compagnon)) delete state.compagnon.charges;
   if (objet(state.campagne) && objet(state.campagne.compteurs)) delete state.campagne.compteurs.eauMl;
+  // (F2, docs/jeu.md § 16 : l'arbre des technologies, ses automatisations et le robot s'en vont. Chaque nœud acquis rend
+  // son prix et ses ressources ; chaque point de technologie gagné devient de l'XP ; les jalons de maîtrise déjà donnés
+  // le restent)
+  rendreLArbre(state);
   const dI = state.didacticielIle;
   if (objet(dI) && Array.isArray(dI.passees)) dI.passees = dI.passees.map((id) => (id === 'cruche' ? 'arrosoir' : id));
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {

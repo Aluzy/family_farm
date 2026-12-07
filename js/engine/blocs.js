@@ -13,7 +13,6 @@ import { arbreProche, arbreSurCase, planterArbre } from './orchard.js';
 import { isUnlocked } from './campaign.js';
 import { unlockLevel } from './levels.js';
 import { installStarter, removeStarter, starterBlock } from './depart.js';
-import { robotOn } from './automation.js';
 import { couchagesEtage, etageBlocs, etageEmprise, etageHorsEmprise, fenetresHautes, niveauxEtage, rangerEtage, sortePosee } from './etage.js';
 import { ruchePosee, rucheReprise } from './ruches.js';
 import { tonneletPose, tonneletRepris } from './tonnelets.js';
@@ -420,16 +419,13 @@ export function changeSol(ancien, sorte) {
 
 // Le bloc `sorte` est-il débloqué (le menu Construire le montre) ? En main ou déjà posé ; sinon,
 // une fois son niveau atteint (son bâtiment, sa station, son « debloque »), si une recette de
-// l'Atelier débloquée le fabrique (l'Atelier, lui, toujours : il se pose en premier ; la station
-// du robot, avec le robot). Un meuble,
-// un meuble, une ruche, le réfrigérateur : seulement en main ou posé.
+// l'Atelier débloquée le fabrique (l'Atelier, lui, toujours : il se pose en premier). Un meuble, une ruche, le réfrigérateur : seulement en main ou posé.
 export function blocDebloque(state, sorte) {
   const s = sorteDe(sorte);
   if (!s) return false;
   if (blocsEnMain(state, sorte) > 0 || Object.values(blocsPoses(state)).includes(sorte)) return true;
   const verrou = s.batiment || s.debloque || s.station;
   if (verrou && !isUnlocked(state, verrou)) return false;
-  if (s.robot && !robotOn(state)) return false;   // (la station du robot : avec le robot)
   if (sorte === 'atelier') return true;
   const R = DATA.ATELIER.RECETTES;
   return Object.keys(R).some((id) => R[id].sortie && s.objet in R[id].sortie && recetteDebloquee(state, id));
@@ -981,8 +977,6 @@ export function poseStatus(state, sorte, tile, sens = 0) {
     return hauteurMur(state, tile) > 1 ? { ok: false, raison: 'Ce mur est rehaussé : reprends d\'abord ses blocs du dessus.' } : { ok: true };
   }
   if (s.unique && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà un ${s.nom.toLowerCase()} sur la ferme.` };
-  // la station du robot : quand il est là (récolte ou semis automatiques)
-  if (s.robot && !robotOn(state)) return { ok: false, raison: 'Il faut d\'abord le robot : la récolte ou le semis automatiques (arbre des technologies).' };
   if (s.appareil) {
     const r = starterBlock(state, s.appareil);
     if (r) return { ok: false, raison: r };

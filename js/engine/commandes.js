@@ -69,6 +69,7 @@
      cuisine.lancer   { recette }               lancer une recette à son atelier
      cuisine.annuler  { station, rang }         retirer la préparation en attente n° `rang` de la file
      cuisine.arreter  { station }               arrêter la préparation en cours (ses ingrédients rendus)
+     cuisine.ameliorer { station }              monter le Four ou la Cuisine d'un niveau (une place de file de plus)
      moulin.moudre    { quantite }              verser du blé au Moulin
      moulin.annuler   { }                       reprendre le blé du Moulin
      frigo.ranger     { objet, quantite }       mettre au réfrigérateur ; frigo.sortir : l'en sortir
@@ -100,16 +101,13 @@
                                                 lâche va au coffre commun ; pêcher dehors : outil.pecher (lac,
                                                 riviere, mer) ; bâtir dehors : bloc.poser, bloc.reprendre…
    La progression de la ferme (E-10, M.5 : commune à tous ses joueurs ; sans inverse) :
-     tech.acheter     { noeud }                 un nœud de l'arbre des technologies
      atelier.fabriquer { recette }              une recette de l'Atelier (un bloc, un outil, un meuble…)
      atelier.construire { station }             construire un atelier qui s'achète (la Presse)
      appareil.basculer  { appareil }            allumer ou éteindre un appareil
      appareil.ameliorer { appareil }            son niveau suivant ; appareil.entretenir, appareil.reparer
      appareil.entretenir { appareil }
      appareil.reparer { appareil }
-     robot.batterie   { }                       l'autonomie du robot
      arbre.planter    { sorte, case }           planter un arbre (un plant, une graine) ou semer une fleur sur une case
-     potager.semis    { parcelle, mode, culture? } le semis automatique d'une parcelle
    Les machines de l'Atelier et ce qui traîne au sol (E-13, sans inverse) :
      botteleuse.verser { case }                 jeter ses fibres dans l'entonnoir d'une botteleuse
      botteleuse.sortir { case }                 la botte d'une botteleuse pleine : sa paille à l'inventaire
@@ -191,7 +189,7 @@ import {
 import { AUCUN, tapisserMurs, tapisserPiece } from './papiers.js';
 import { deplacerEtage, dessusEtage, etageBlocs, etageCouvertes, fenetresHautes, peindreEtage, poserEtage, poserSolEtage, reprendreEtage, reprendreSolEtage, sensEtage, solsEtage, tournerEtage } from './etage.js';
 import { arroserGeste, harvest, hoe, plant } from './crops.js';
-import { harvestAll, plantAll, setSemis, upgradeRobotBattery, waterAll } from './automation.js';
+import { harvestAll, plantAll, waterAll } from './automation.js';
 import { remplirArrosoir } from './arrosoir.js';
 import { buyPasture, feedAllHens, feedHen, setCowHerbs, shear, upgradePoulailler } from './animals.js';
 import { pickUp } from './ramassage.js';
@@ -203,7 +201,7 @@ import { acheterAuCommerce, choisirLettres, commanderAuCommerce, ouvrirCommerce,
 import { epinglerLigne, noterLigne, renommerEtNoter } from './chronique.js';
 import { nomsDe } from './noms.js';
 import { engraisser, jeterAuCompost } from './compost.js';
-import { buildStation, cancelMilling, cancelQueued, startMilling, startRecipe, stopCurrent } from './kitchen.js';
+import { ameliorerStation, buildStation, cancelMilling, cancelQueued, startMilling, startRecipe, stopCurrent } from './kitchen.js';
 import { buildFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, upgradeFridge } from './fridge.js';
 import { deposerBoite, reprendreBoite } from './repas.js';
 import { eatSnack } from './family.js';
@@ -215,7 +213,6 @@ import { verserGrain } from './distributeur.js';
 import { craft, ramasser } from './atelier.js';
 import { harvestTree } from './orchard.js';
 import { recolterPieceMonde } from './monde-recolte.js';
-import { buyTech } from './techtree.js';
 import { planterIci } from './plantation.js';
 import { goToSleep, nuitPartagee, seLever } from './night.js';
 import { avecActeur, poserSommeil } from './temps-monde.js';
@@ -270,7 +267,6 @@ const CONTROLES = {
   // (I9b : une pièce du grand monde, « sorte:x,y » ; le geste qu'on y fait)
   piece: (v) => typeof v === 'string' && /^[a-z_]{1,30}:\d{1,6},\d{1,6}$/.test(v),
   geste: (v) => v === 'couper' || v === 'casser' || v === 'faucher' || v === 'cueillir' || v === 'ramasser',
-  noeud: (v) => typeof v === 'string' && !!DATA.ARBRE.noeuds[v],
   recetteAtelier: (v) => typeof v === 'string' && !!DATA.ATELIER.RECETTES[v],
   station: (v) => typeof v === 'string' && !!DATA.STATIONS[v],
   appareil: (v) => typeof v === 'string' && /^[A-Za-z0-9_:-]{1,40}$/.test(v),
@@ -613,6 +609,7 @@ export const COMMANDES = {
     args: { station: 'texte' },
     executer: (state, { station }) => (DATA.STATIONS[station] ? stopCurrent(state, station) : fail('Atelier inconnu.')),
   },
+  'cuisine.ameliorer': { args: { station: 'texte' }, executer: (state, { station }) => ameliorerStation(state, station) },
   'moulin.moudre': { args: { quantite: 'quantite' }, executer: (state, { quantite }) => startMilling(state, Math.max(1, Math.floor(quantite))) },
   'moulin.annuler': { args: {}, executer: (state) => cancelMilling(state) },
   'frigo.ranger': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => moveToFridge(state, objet, quantite) },
@@ -649,19 +646,13 @@ export const COMMANDES = {
     args: { piece: 'piece', geste: 'geste?', fort: 'drapeau?', variante: 'case?', depuis: 'case?' },
     executer: (state, { piece, geste, fort = false, variante, depuis }) => recolterPieceMonde(state, piece, { geste, fort, variante, depuis }),
   },
-  'tech.acheter': { args: { noeud: 'noeud' }, executer: (state, { noeud }) => buyTech(state, noeud) },
   'atelier.fabriquer': { args: { recette: 'recetteAtelier' }, executer: (state, { recette }) => craft(state, recette) },
   'atelier.construire': { args: { station: 'station' }, executer: (state, { station }) => buildStation(state, station) },
   'appareil.basculer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => toggleDevice(state, appareil) },
   'appareil.ameliorer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => upgradeDevice(state, appareil) },
   'appareil.entretenir': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => maintainDevice(state, appareil) },
   'appareil.reparer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => repairDevice(state, appareil) },
-  'robot.batterie': { args: {}, executer: (state) => upgradeRobotBattery(state) },
   'arbre.planter': { args: { sorte: 'sorte', case: 'case' }, executer: (state, { sorte, case: c }) => planterIci(state, sorte, c) },
-  'potager.semis': {
-    args: { parcelle: 'texte', mode: 'mode', culture: 'culture?' },
-    executer: (state, { parcelle, mode, culture = null }) => setSemis(state, parcelle, mode, culture),
-  },
   'botteleuse.verser': { args: { case: 'case' }, executer: (state, { case: c }) => verserFibres(state, c) },
   'botteleuse.sortir': { args: { case: 'case' }, executer: (state, { case: c }) => sortirBotte(state, c, null) },
   'chaine.verser': { args: { case: 'case' }, executer: (state, { case: c }) => verserChaine(state, c) },

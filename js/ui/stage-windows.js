@@ -31,13 +31,11 @@ import { morph, morphSlots, refresh, setLastRenderAt } from './render.js';
 import { heureDuJour, setStagePan, STAGE_LIEUX, stageActive, stageUsable } from './stage.js';
 import {
   backToFerme, deviceName, renderDeviceFenetre, renderDeviceScreen, renderEauFenetre, renderEnergieFenetre, renderFerme,
-  renderInstallationsMaison, renderPotager, renderRobotCard,
+  renderInstallationsMaison, renderPotager,
 } from './ferme.js';
-import { robotOn } from '../engine/automation.js';
 import { renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
 import { renderFridgeCard, renderSerre, renderVerger } from './serre-verger-frigo.js';
 import { renderAteliers, renderMoulin, renderRecettes, renderStationFenetre } from './cuisine.js';
-import { renderTechno } from './techno.js';
 import { villageoisCarteHtml } from './villageois.js';
 import { tableauCarteHtml } from './tableau.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
@@ -130,12 +128,11 @@ export const MAISON_TABS = [
   { id: 'recettes', label: 'Livre de recette', court: 'Recettes', icon: '📖', ok: () => tabAvailable('recettes'), corps: () => renderRecettes() },
 ];
 
-// La Famille et l'Arbre des technologies ne sont plus des onglets de la Maison : la Famille a
-// sa fenêtre (carte du joueur), l'Arbre la sienne (menu latéral). Une ancienne cible
-// « Maison › Famille » ou « Maison › Techno » (notification sauvegardée) y mène aussi.
+// La Famille n'est plus un onglet de la Maison : elle a sa fenêtre (carte du joueur). Une ancienne cible
+// « Maison › Famille » (notification sauvegardée) y mène aussi.
 function lieuFamille(fenetre, onglet) {
   if (fenetre !== 'maison') return fenetre;
-  if (onglet === 'famille' || onglet === 'techno') return onglet;
+  if (onglet === 'famille') return onglet;
   // les Installations ont quitté la Maison (onglet « batiments » des anciennes cibles)
   if (onglet === 'batiments') return 'installations';
   if (onglet) return MAISON_TABS.some((t) => t.id === onglet && t.ok()) ? 'maison' : 'installations';
@@ -294,11 +291,6 @@ export const STAGE_WINDOWS = {
     nom: 'Eau', icone: '💧', ok: () => puitsPose(state), bois: true,
     corps: () => renderEauFenetre(),
   },
-  // Le robot de la ferme : un appui sur lui ou sur sa station de charge, à côté de la maison.
-  robot: {
-    nom: 'Robot', icone: '🤖', ok: () => robotOn(state), bois: true,
-    corps: () => `<div class="cards">${renderRobotCard()}</div>`,
-  },
   // La boîte à nourriture posée dans le foyer : ce qu'elle contient, la remplir.
   boite: {
     // (fiche I3e : sur l'île, la boîte rendue commune au village sert encore, le réfrigérateur acheté ; sa carte en tête)
@@ -360,11 +352,6 @@ export const STAGE_WINDOWS = {
   calendrier: {
     nom: 'Calendrier', icone: '📅', ok: () => true, bois: true,
     corps: () => renderCalendrier(),
-  },
-  // Arbre des technologies (menu latéral, dès le premier point) : dans le cadre bois.
-  techno: {
-    nom: 'Arbre des technologies', icone: '🌳', ok: () => tabAvailable('techno'), haute: true, sansTitre: true, bois: true,
-    corps: () => renderTechno(),
   },
   // Fenêtre de la Famille (carte du joueur, en haut à gauche) : dans le cadre bois des cartes.
   famille: {
@@ -499,7 +486,7 @@ export function allerAuLieu(fenetre, onglet, ancre) {
   } else {
     stageWindow = null;
     stageInterior = null;
-    setActiveTab(['famille', 'inventaire', 'comptoir', 'techno'].includes(fenetre) && tabAvailable(fenetre) ? fenetre : fenetre === 'installations' ? 'ferme' : fenetre === 'maison' && FERME_LINKS.includes(onglet) && tabAvailable(onglet) ? onglet : 'ferme');
+    setActiveTab(['famille', 'inventaire', 'comptoir'].includes(fenetre) && tabAvailable(fenetre) ? fenetre : fenetre === 'installations' ? 'ferme' : fenetre === 'maison' && FERME_LINKS.includes(onglet) && tabAvailable(onglet) ? onglet : 'ferme');
   }
   ancreVoulue = ancre || null;
   telView();
@@ -683,7 +670,7 @@ function carteMondeBouton() {
 }
 
 export function renderTabbar() {
-  const current = ['inventaire', 'atelier', 'comptoir', 'techno'].includes(stageWindow) ? stageWindow : FERME_LINKS.includes(activeTab) ? 'ferme' : activeTab;
+  const current = ['inventaire', 'atelier', 'comptoir'].includes(stageWindow) ? stageWindow : FERME_LINKS.includes(activeTab) ? 'ferme' : activeTab;
   const alerts = notificationCount(state);
   const nav = document.getElementById('bottom-nav');
   if (!menuClickBound) {
@@ -738,7 +725,6 @@ const TAB_RENDERERS = {
   inventaire: () => [renderInventaire()],
   comptoir: () => [renderPort()],
   recettes: () => [backToFerme() + renderRecettes()],
-  techno: () => [backToFerme() + renderTechno()],
   notifications: () => [renderNotifications()],
 };
 
@@ -846,7 +832,7 @@ registerActions({
   'switch-tab': (target) => {
     son('onglet');
     // L'Inventaire et la calèche, avec la carte, sont des fenêtres flottantes par-dessus elle.
-    if (['installations', 'inventaire', 'atelier', 'comptoir', 'techno', 'notifications'].includes(target.dataset.tab) && stageUsable()) {
+    if (['installations', 'inventaire', 'atelier', 'comptoir', 'notifications'].includes(target.dataset.tab) && stageUsable()) {
       if (target.dataset.tab === 'comptoir') setComptoirTab(comptoirTabAOuvrir()); // FLU-13
       allerAuLieu(target.dataset.tab);
       return;

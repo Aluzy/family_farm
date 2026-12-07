@@ -10,7 +10,7 @@
 
 import {
   addItem, aideAFaire, buildAtelier, chainesSansCarte, countItem, craft, DATA, etatChaine, etatTonnelet, executerCommande,
-  farmTerrain, grantTech, morceauxDe, pickUp, poserBloc, remplirTonnelet, reprendreBloc, testFarmMap, testFillBatteries,
+  farmTerrain, morceauxDe, pickUp, poserBloc, remplirTonnelet, reprendreBloc, testFarmMap, testFillBatteries,
   testSetLevel, tonneletActif, tonneletsARecolter, verserChaine,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, runFor, setInv, sleepOnce, test, tireless } from './aide.mjs';

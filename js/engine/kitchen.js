@@ -1,12 +1,11 @@
 import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalog.js';
 import { EPS, unlockTab } from './base.js';
-import { buildWith, efficiency, fail, isBroken, makeDevice, perSecond } from './devices.js';
+import { buildWith, efficiency, fail, isBroken, makeDevice, NO_COINS, pay, perSecond } from './devices.js';
 import { puitsPose } from './arrosoir.js';
-import { drawEnergy, loadShedding } from './energy.js';
+import { drawEnergy } from './energy.js';
 import { addItem } from './inventory.js';
 import { availableEnergy } from './fridge.js';
 import { countWithSilo, storeWheat, storeWithSilo, takeWheat, takeWithSilo, wheatTotal } from './animals.js';
-import { recipeTime, techEffects, techFlag } from './techtree.js';
 import { noteRecipeDone } from './campaign.js';
 import { gainActionXp } from './levels.js';
 import { competenceDuGeste, exercer, preparationEnDouble, produitDeCompetence } from './competences.js';
@@ -76,42 +75,62 @@ export function recipeStatus(state, id) {
   let code = 'pret';
   // (elle se fait sur une chaîne de production, js/engine/chaines.js : pas en cuisine)
   if (r.station === 'chaine') code = 'chaine';
-  else if (!recipeUnlocked(state, id)) code = 'verrouillee';
   else if (!st.construit) code = 'absente';
   else if (st.tache && !queueRoom(state, r.station)) code = 'occupee';
   else if (lines.some((l) => !l.ok)) code = 'manque';
-  return { code, lignes: lines, ok: code === 'pret', noeud: recipeNode(id) };
+  return { code, lignes: lines, ok: code === 'pret' };
 }
 
-// Arbre v2 : une recette est libre (RECETTES_LIBRES) ou débloquée par un nœud.
-export function recipeUnlocked(state, id) {
-  return DATA.ARBRE.RECETTES_LIBRES.includes(id) || techEffects(state, 'recettes').some((l) => l.includes(id));
+// Les places de la file d'un atelier (celle en cours comprise) : CUISINE.FILE.BASE, une de plus par niveau du Four ou
+// de la Cuisine (F2 : ameliorerStation, contre des pièces). Sans atelier nommé, la base.
+export const FILE_BASE = DATA.CUISINE.FILE.BASE;
+export function niveauStation(state, stationId) {
+  if (!DATA.CUISINE.STATIONS_NIVEAUX.includes(stationId)) return 1;
+  const st = state && state.stations && state.stations[stationId];
+  const n = Math.floor(Number(st && st.niveau) || 1);
+  return Math.max(1, Math.min(n, DATA.CUISINE.FILE.PRIX.length + 1));
+}
+export function queueCapacity(state = null, stationId = null) {
+  return FILE_BASE + (stationId ? niveauStation(state, stationId) - 1 : 0);
 }
 
-// Nœud qui débloque une recette (null si elle est libre).
-export function recipeNode(id) {
-  if (DATA.ARBRE.RECETTES_LIBRES.includes(id)) return null;
-  return Object.keys(DATA.ARBRE.noeuds).find((n) => (DATA.ARBRE.noeuds[n].effet.recettes || []).includes(id)) || null;
+// Le prix du niveau suivant du Four ou de la Cuisine, ou null (au dernier niveau, ou pour un autre atelier).
+export function prixNiveauStation(state, stationId) {
+  if (!DATA.CUISINE.STATIONS_NIVEAUX.includes(stationId)) return null;
+  const p = DATA.CUISINE.FILE.PRIX[niveauStation(state, stationId) - 1];
+  return p === undefined ? null : p;
 }
 
-// Préparations en série : places totales d'un atelier (celle en cours comprise) : FILE_BASE sans le nœud,
-// sa valeur avec (10).
-export const FILE_BASE = 3;
-export function queueCapacity(state) {
-  return Math.max(FILE_BASE, techFlag(state, 'fileAttente') || FILE_BASE);
+// Monte le Four ou la Cuisine d'un niveau : une place de plus dans sa file, contre des pièces.
+export function ameliorerStation(state, stationId) {
+  const def = DATA.STATIONS[stationId];
+  if (!def) return fail('Atelier inconnu.');
+  if (!DATA.CUISINE.STATIONS_NIVEAUX.includes(stationId)) return fail(`${def.nom} : pas de niveau à monter.`);
+  if (!state.stations[stationId].construit) return fail(`Construis d'abord ${def.article} ${def.nom}.`);
+  const cost = prixNiveauStation(state, stationId);
+  if (cost === null) return fail(`${def.nom} : déjà au dernier niveau.`);
+  if (!pay(state, cost, `Amélioration : ${def.nom}`)) return fail(NO_COINS);
+  const niveau = niveauStation(state, stationId) + 1;
+  state.stations[stationId].niveau = niveau;
+  return { ok: true, cost, niveau, places: queueCapacity(state, stationId) };
+}
+
+// Le temps de préparation d'une recette, en secondes entières à vitesse 1.
+export function recipeTime(id) {
+  return Math.ceil(DATA.RECETTES[id].temps);
 }
 
 // Reste-t-il une place dans la file d'un atelier occupé ?
 function queueRoom(state, stationId) {
   const st = state.stations[stationId];
   const used = (st.tache ? 1 : 0) + (Array.isArray(st.file) ? st.file.length : 0);
-  return used < queueCapacity(state);
+  return used < queueCapacity(state, stationId);
 }
 
 // Démarre la préparation `recette` sur un atelier libre. `pris` (les ingrédients sortis du stock) : ce qui
 // reviendra au stock si on l'arrête (stopCurrent).
 function beginTask(state, stationId, recette, pris = null, savoir = null) {
-  const temps = recipeTime(state, recette) * 1000;
+  const temps = recipeTime(recette) * 1000;
   const t = { recette, resteMs: temps, dureeMs: temps };
   if (pris) t.pris = pris;
   if (savoir) t.savoir = savoir;
@@ -164,12 +183,8 @@ export function startRecipe(state, id) {
   if (r.station === 'chaine') return fail(`${r.nom} : elle se fait sur une chaîne de production (l'Atelier, ${DATA.CHAINES.RECETTES[id].length > 1 ? 'ses outils' : 'son outil'} à la suite d'un entonnoir).`);
   const def = DATA.STATIONS[r.station];
   const st = state.stations[r.station];
-  if (!recipeUnlocked(state, id)) {
-    const n = DATA.ARBRE.noeuds[recipeNode(id)];
-    return fail(`Recette à débloquer dans l'Arbre des technologies${n ? ` (${n.nom})` : ''}.`);
-  }
   if (!st.construit) return fail(`Construis d'abord ${def.article} ${def.nom}.`);
-  if (st.tache && !queueRoom(state, r.station)) return fail(`${def.nom} : la file est pleine (${queueCapacity(state)} préparations).`);
+  if (st.tache && !queueRoom(state, r.station)) return fail(`${def.nom} : la file est pleine (${queueCapacity(state, r.station)} préparations).`);
   const lines = recipeLines(state, id);
   const missing = lines.find((l) => !l.ok);
   if (missing) return fail(missing.eau ? 'Il faut de l\'eau : pose un puits.' : 'Il manque des ingrédients.');
@@ -245,7 +260,7 @@ export function millTimeLeft(state) {
   if (!job) return 0;
   const v = stationSpeed(state, 'moulin');
   if (!(v > 0)) return Infinity;
-  const ms = job.resteMs + (millPending(state) - 1) * recipeTime(state, job.recette) * 1000;
+  const ms = job.resteMs + (millPending(state) - 1) * recipeTime(job.recette) * 1000;
   return Math.ceil((ms * 100) / v / 1000);
 }
 
@@ -312,7 +327,6 @@ export function runElectricStation(state, id, dtMs) {
   if (!st.tache || !d.allume || isBroken(d)) return;
   const speed = stationSpeed(state, id);
   if (!(speed > 0)) return;
-  if (loadShedding(state)) return; // arbre v2 : délestage
   // ms de marche nécessaires pour finir, puis ms que l'énergie disponible
   // permet (whParS Wh/s = whParS mWh par ms).
   const whParS = DATA.STATIONS[id].whParS;

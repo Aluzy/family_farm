@@ -10,7 +10,6 @@
 
 import { DATA } from '../engine/catalog.js';
 import { diagnosticChaine } from '../engine/chaines.js';
-import { recipeUnlocked } from '../engine/kitchen.js';
 import { state } from './store.js';
 import { openModal } from './modal.js';
 import { registerActions } from './actions.js';
@@ -31,18 +30,18 @@ const rangeeHtml = (cases, label) => `<div class="chaine-rangee" role="img" aria
 // Chaque recette des chaînes : ses outils → son produit ; à débloquer : grisée, avec un cadenas.
 function recettesHtml() {
   return Object.entries(DATA.CHAINES.RECETTES).map(([id, suite]) => {
-    const R = DATA.RECETTES[id], ok = recipeUnlocked(state, id);
+    const R = DATA.RECETTES[id];
     const ing = R.ingredients.map((g) => `${formatNumber(g.qte)} ${(g.ou || [g.item]).map((it) => DATA.OBJETS[it].nom.toLowerCase()).join(' ou ')}`).join(' + ');
     const outils = suite.map((s) => `<span class="chaine-mini" title="${nomBloc(s)}">${iconeBloc(s)}</span>`).join('');
     // (le fromage d'alpage, la bière : la chaîne donne leur tomme, leur moût, qui s'affinent 2 nuits au tonnelet)
     const cave = R.cave ? DATA.OBJETS[R.cave] : null;
     const nom = cave ? cave.nom : R.nom, icone = cave ? cave.icone : R.icone;
     const suiteTxt = cave ? ` ; puis ${DATA.TONNELET.NUITS} nuits au tonnelet : ${R.nom.toLowerCase()}` : '';
-    return `<li class="chaine-recette${ok ? '' : ' verrou'}" aria-label="${nom} : ${suite.map((s) => nomBloc(s).toLowerCase()).join(' puis ')}, avec ${ing}${suiteTxt}${ok ? '' : ' (à débloquer)'}">
+    return `<li class="chaine-recette" aria-label="${nom} : ${suite.map((s) => nomBloc(s).toLowerCase()).join(' puis ')}, avec ${ing}${suiteTxt}">
       <span class="chaine-outils" aria-hidden="true">${outils}</span><span class="chaine-fleche" aria-hidden="true">→</span>
       <span class="chaine-produit" aria-hidden="true">${icone}</span>
       <span class="chaine-recette-txt" aria-hidden="true"><span>${nom}</span><small>${ing}${cave ? ` · ${DATA.TONNELET.NUITS} nuits au tonnelet → ${R.nom.toLowerCase()}` : ''}</small></span>
-      ${ok ? '' : '<span class="chaine-cadenas" aria-hidden="true">🔒</span>'}</li>`;
+</li>`;
   }).join('');
 }
 

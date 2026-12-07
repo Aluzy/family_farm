@@ -8,7 +8,6 @@ import { farmSeed, farmTerrain, regionVue } from './terrain.js';
 import { gainActionXp } from './levels.js';
 import { exercer, maitrise, produitDeCompetence, savoirDuGeste } from './competences.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
-import { techFlag, techSum } from './techtree.js';
 import { casesBaties } from './blocs.js';
 import { hache as hacheGraine } from './hache.js';
 import { noter } from './journal.js';
@@ -99,12 +98,12 @@ export function selectTool(state, id) {
 // HACHE.RETOUR jours, tiré au hasard). Ses tuiles libres se labourent en attendant.
 
 // Coups qu'il faut pour abattre un arbre, casser un rocher ou prendre un minerai (`base`) :
-// les Lames affûtées de l'arbre des technologies (branche Outils) en retirent (coupsMoins), le palier de
-// l'outil `outil` (la hache, la pioche ; F12 : <OUTIL>.NIVEAUX coupsMoins) aussi ; la hache en platine abat d'un coup.
+// le palier de l'outil `outil` (la hache, la pioche ; F12 : <OUTIL>.NIVEAUX coupsMoins) en retire ; la hache en platine
+// abat d'un coup.
 export function hitsNeeded(state, base, outil) {
   const d = (outil && niveauDef(state, outil)) || {};
   if (d.abat) return 1;
-  return Math.max(1, base - techSum(state, 'coupsMoins') - (d.coupsMoins || 0));
+  return Math.max(1, base - (d.coupsMoins || 0));
 }
 
 // F12 (docs/jeu.md § 16) : ce que le palier de l'outil ajoute quand une pièce de l'île tombe (la hache : chute, du
@@ -124,12 +123,6 @@ export function bonusDuPalier(state, outil, minerai = null) {
     }
   }
   return out;
-}
-
-// Ce qu'un coup rapporte (`n`) : avec une chance de `pct` % d'en avoir un de plus (la Hotte
-// de bûcheron, recolteBonus ; la Lampe de mineur, grotte.minerai).
-export function withBonus(state, n, pct) {
-  return n + (pct > 0 && nextRandom(state) * 100 < pct ? 1 : 0);
 }
 
 // Le coup fort (version 1.24, COUP_FORT) : { coups } d'un coup, fort ou non (un seul geste, F20).
@@ -207,7 +200,7 @@ function cutBush(state, id, b, ou, fort) {
   const o = outils(state);
   if (!o.buissons || typeof o.buissons !== 'object') o.buissons = {};
   o.buissons[id] = { retour: state.day + randomInt(state, B.RETOUR[0], B.RETOUR[1]) };
-  const bois = withBonus(state, B[b.taille] || B.petit, techSum(state, 'recolteBonus'));
+  const bois = B[b.taille] || B.petit;
   const morceaux = lacher(state, 'bois', bois, 0, ou);
   spendEnergy(state, 'couper');
   gainActionXp(state, 'couper');
@@ -301,7 +294,7 @@ export function chopTree(state, id, ou, fort = false) {
   if (!canAfford(state, 'couper')) return fail(TIRED);
   delete outils(state).coupes;           // l'ancien compte des coups du jour
   const { coups, fini: tombe } = hit(state, 'arbres', id, H.COUPES, H.RETOUR, f.coups);
-  const bois = withBonus(state, H.BOIS, techSum(state, 'recolteBonus'));
+  const bois = H.BOIS;
   const chute = tombe ? H.CHUTE || 0 : 0;
   const morceaux = lacher(state, 'bois', bois, chute, ou);
   // (un arbre de la ferme générée : sa graine tombe avec lui, et il ne repousse que si on la plante)
@@ -433,12 +426,11 @@ function piocherGisement(state, id, metal, ou, f) {
   // rockGone ; brisé, il rejoint les rochers cassés, et revient comme eux)
   const { coups, fini: casse } = hit(state, 'gisements', id, regle.coups, regle.retour, f.coups);
   if (casse) { const o = outils(state); if (!o.rochers || typeof o.rochers !== 'object') o.rochers = {}; o.rochers[id] = o.gisements[id]; delete o.gisements[id]; }
-  const pierre = withBonus(state, (regle.coup && regle.coup.pierre) || 0, techSum(state, 'recolteBonus'));
+  const pierre = (regle.coup && regle.coup.pierre) || 0;
   const minerai = {};
   if (casse) {
     for (const [item, [a, b]] of Object.entries(regle.fin || {})) {
-      const bonus = techSum(state, 'recolteBonus') + bonusMinerai(state);
-      minerai[item] = withBonus(state, randomInt(state, a, b), bonus);
+      minerai[item] = randomInt(state, a, b);
     }
   }
   const morceaux = { coup: [], fin: [] };
@@ -467,7 +459,7 @@ export function mineRock(state, id, ou, fort = false) {
   if (metal) return piocherGisement(state, id, metal, ou, f);
   if (!canAfford(state, 'piocher')) return fail(TIRED);
   const { coups, fini: casse } = hit(state, 'rochers', id, P.COUPS, P.RETOUR, f.coups);
-  const pierre = withBonus(state, P.PIERRE, techSum(state, 'recolteBonus'));
+  const pierre = P.PIERRE;
   const bris = casse ? P.BRIS || 0 : 0;
   const morceaux = lacher(state, 'pierre', pierre, bris, ou);
   spendEnergy(state, 'piocher');
@@ -543,7 +535,7 @@ export function scytheGrass(state, id, ou) {
   const o = outils(state);
   if (!o.herbes || typeof o.herbes !== 'object') o.herbes = {};
   o.herbes[id] = { retour: state.day + randomInt(state, X.RETOUR[0], X.RETOUR[1]) };
-  const fibre = withBonus(state, fibreDuPalier(state), techSum(state, 'recolteBonus'));
+  const fibre = fibreDuPalier(state);
   const morceaux = lacher(state, 'fibre', fibre, 0, ou);
   const g = graineDHerbe(state, id, ou);
   if (g && morceaux) morceaux.coup.push(...g.coup);
@@ -568,7 +560,7 @@ export function scytheAround(state, ids, ou) {
   const coup = [];
   for (const id of L) {
     o.herbes[id] = { retour: state.day + randomInt(state, X.RETOUR[0], X.RETOUR[1]) };
-    const n = withBonus(state, fibreDuPalier(state), techSum(state, 'recolteBonus'));
+    const n = fibreDuPalier(state);
     fibre += n;
     const pts = ou && ou.points && ou.points[id];
     const m = lacher(state, 'fibre', n, 0, pts ? { carte: ou.carte, coup: pts } : null);
@@ -659,13 +651,6 @@ export function refusMinerai(state, sorte) {
   return `${nom} : il faut une pioche en ${DATA.PIOCHE.NIVEAUX[besoin - 1].nom} au moins (Atelier).`;
 }
 
-// Le bonus de minerai d'un gisement brisé (docs/jeu.md), en % : la Lampe de mineur de l'Arbre des technologies (son
-// effet « grotte » : minerai). (Le palier de la pioche en garantit, lui : bonusDuPalier.)
-export function bonusMinerai(state) {
-  const lampe = techFlag(state, 'grotte');
-  return lampe && lampe.minerai ? lampe.minerai : 0;
-}
-
 // La case du pied de la touffe `id` (« x,y » en px) sur le terrain T.
 function caseDuPied(id, T) {
   const [x, y] = String(id).split(',').map(Number);
@@ -722,8 +707,8 @@ function respawn(state, partis, tuiles) {
 /* ---------- la canne à pêche : le lac et la mer de l'île (F11, docs/jeu.md § 16) ---------- */
 
 // La carte dit dans quelle eau on pêche (« lac » ou « mer », voir CANNE.PRISES). Chaque eau donne au plus
-// CANNE.JOUR[eau] prises par jour, plus celles du niveau de la canne (CANNE.NIVEAUX prisesJour) et du Moulinet de
-// l'arbre (state.outils.peche : { jour, prises: { eau: n } } ; tous les lacs ensemble, la mer).
+// CANNE.JOUR[eau] prises par jour, plus celles du niveau de la canne (CANNE.NIVEAUX prisesJour)
+// (state.outils.peche : { jour, prises: { eau: n } } ; tous les lacs ensemble, la mer).
 function peche(state) {
   const o = outils(state);
   if (!o.peche || o.peche.jour !== state.day) o.peche = { jour: state.day, prises: {} };
@@ -735,7 +720,7 @@ export function fishLeft(state, eau, coin = null) {
   const J = DATA.CANNE.JOUR[eau];
   if (!J) return 0;
   const niveau = niveauDef(state, 'canne');
-  const max = J + ((niveau && niveau.prisesJour) || 0) + techSum(state, 'pecheJour');   // (le Moulinet en laiton)
+  const max = J + ((niveau && niveau.prisesJour) || 0);
   const p = state.outils && state.outils.peche;
   const faites = p && p.jour === state.day ? p.prises[eau] || 0 : 0;
   return Math.max(0, max - faites);
@@ -780,10 +765,7 @@ export function castLine(state, eau, coin = null) {
     }
     return null;
   };
-  let poisson = total > 0 && nextRandom(state) * 100 < touche ? parmi() : null;
-  // le Moulinet en laiton : rien n'a mordu, une chance (pecheTouche %) qu'un poisson morde quand même
-  const moulinet = techSum(state, 'pecheTouche');
-  if (!poisson && total > 0 && moulinet > 0 && nextRandom(state) * 100 < moulinet) poisson = parmi();
+  const poisson = total > 0 && nextRandom(state) * 100 < touche ? parmi() : null;
   if (poisson) {
     const p = peche(state);
     p.prises[eau] = (p.prises[eau] || 0) + 1;

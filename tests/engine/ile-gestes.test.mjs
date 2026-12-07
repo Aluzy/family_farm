@@ -18,7 +18,6 @@ import {
   gestesDe,
   gestesMax,
   gestesRestants,
-  grantTech,
   plant,
   spendEnergy,
   testFillEnergy,
@@ -132,30 +131,4 @@ test('les plats du four et les fromages riches : des gestes de plus jusqu’à 2
   assertEqual(gestesMax(s, 'houe'), 8 + G.PLAT + 3, 'la raclette : le plat +1, son effet +3');
   aHeure(s, 22);
   assertEqual(gestesMax(s, 'houe'), 8 + G.PLAT, 'à 22 h, l’effet passe');
-});
-
-test('l’Arbre des technologies : des gestes de plus, la faim d’hier oubliée, tout repas compté comme un plat', () => {
-  const s = garden();
-  testSetLevel(s, 1);
-  grantTech(s, 'out_socs');
-  assertEqual([gestesMax(s, 'houe'), gestesMax(s, 'hache')], [10, 8], 'les socs : +2 à la houe');
-  grantTech(s, 'out_platine');
-  assertEqual(
-    ['houe', 'hache', 'pioche', 'canne', 'arrosoir'].map((o) => gestesMax(s, o)),
-    [12, 10, 10, 10, 8],
-    'le platine : +2 à la hache, la pioche, la houe, la canne',
-  );
-  spendEnergy(s, 'couper');
-  s.day += 1;
-  assertEqual(gestesMax(s, 'hache'), 10 - G.FAIM, 'rien mangé hier : −1');
-  grantTech(s, 'fa_sommeil');
-  assertEqual(gestesMax(s, 'hache'), 10, 'le Bon sommeil : rien de moins');
-  grantTech(s, 'fa_gouter');
-  setInv(s, { carotte: 1 });
-  spendEnergy(s, 'couper');
-  assertEqual(
-    [eatSnack(s, 'carotte').plat, gestesMax(s, 'hache')],
-    [false, 10 + G.PLAT],
-    'le Goûter : une carotte vaut un plat',
-  );
 });

@@ -1,6 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { recipeStatus } from '../engine/kitchen.js';
-import { recipeTime } from '../engine/techtree.js';
+import { recipeStatus, recipeTime } from '../engine/kitchen.js';
 import { formatNumber, formatQty } from '../engine/format.js';
 import { state } from './store.js';
 import { tel } from './consent.js';
@@ -65,16 +64,13 @@ function recipePageHtml(id) {
     })
     .join('');
   let reason = '';
-  if (status.code === 'verrouillee') {
-    const n = DATA.ARBRE.noeuds[status.noeud];
-    reason = `🔒 À débloquer dans l'Arbre des technologies${n ? ` : ${n.icone} ${n.nom}` : ''}.`;
-  } else if (status.code === 'absente') reason = `Construis d'abord ${sdef.article} ${sdef.nom}.`;
+  if (status.code === 'absente') reason = `Construis d'abord ${sdef.article} ${sdef.nom}.`;
   else if (status.code === 'occupee') reason = `${sdef.nom} : ${sdef.article === 'la' ? 'occupée' : 'occupé'}, attends la fin de la préparation.`;
   else if (status.code === 'manque') reason = 'Il manque des ingrédients.';
   return `
     <div class="book-dish" aria-hidden="true">${r.icone}</div>
     <h2 class="book-title">${r.nom}</h2>
-    <p class="book-sub">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(state, id))} s${sdef.electrique ? ' · électrique' : ''}</p>
+    <p class="book-sub">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(id))} s${sdef.electrique ? ' · électrique' : ''}</p>
     <p class="book-meta">${recipeMeta(id)}</p>
     <h3 class="book-h3">Ingrédients</h3>
     <ul class="book-ingredients">${lines}</ul>

@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/cuisine.test.mjs (ou node tests/run-tests.mjs cuisine).
    ========================================================================== */
 
-import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, grantTech, harvest, harvestAll, hasTech, ingredientOptions, isBroken, isBuyable, isPerishable, loadShedding, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, panelOutput, pastureCost, plant, productionItemKeys, queueCapacity, recipeNode, stopCurrent, recipeStatus, recipeUnlocked, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, techEffects, techPct, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
+import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, harvest, harvestAll, ingredientOptions, isBroken, isBuyable, isPerishable, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, pastureCost, plant, productionItemKeys, queueCapacity, ameliorerStation, niveauStation, prixNiveauStation, stopCurrent, recipeStatus, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
 import {
   avecPuits, affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, gestesFaits, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
 } from './aide.mjs';
@@ -389,7 +389,6 @@ test('fromage frais : se conserve mieux que le lait cru (8 nuits contre 4)', () 
 
 test('nouvelles recettes : chacune se prépare quand ses conditions sont remplies', () => {
   const s = atelier();
-  unlockRecipes(s); // arbre v2 : la plupart sont débloquées par un nœud
   const stocks = {
     soupe_legumes: { carotte: 1, oignon: 1, patate: 1 },
     salade_tomates: { tomate: 2, huile: 1 },
@@ -429,7 +428,7 @@ test('nouvelles recettes : chacune se prépare quand ses conditions sont remplie
 test('mayonnaise (3 œufs) et quenelle de poisson (farine + truite, brochet ou poisson de la ville), à la Cuisine, dès sa construction', () => {
   const s = atelier();
   for (const id of ['mayonnaise', 'quenelle_poisson']) {
-    assertEqual([DATA.RECETTES[id].station, recipeUnlocked(s, id), DATA.OBJETS[id].mangeable], ['cuisine', true, true], id);
+    assertEqual([DATA.RECETTES[id].station, DATA.OBJETS[id].mangeable], ['cuisine', true], id);
   }
   setInv(s, { oeuf: 2 });
   assertEqual(recipeStatus(s, 'mayonnaise').code, 'manque', 'deux œufs ne suffisent pas');
@@ -450,10 +449,7 @@ test('mayonnaise (3 œufs) et quenelle de poisson (farine + truite, brochet ou p
 
 test('F2 : toutes les recettes sont libres, aucune ne passe plus par l\'arbre (le pain à l\'ail, le bocal de légumes)', () => {
   const s = atelier();
-  const libres = Object.keys(DATA.RECETTES).filter((id) => recipeUnlocked(s, id));
-  assertEqual(libres.sort(), [...DATA.ARBRE.RECETTES_LIBRES].sort());
-  assertEqual(libres.length, Object.keys(DATA.RECETTES).length);
-  for (const id of Object.keys(DATA.RECETTES)) assertEqual(recipeNode(id), null, id);
+  assertEqual('ARBRE' in DATA, false, 'plus d\'arbre des technologies');
   setInv(s, { pain: 1, ail: 1, huile: 1 });
   assertEqual(recipeStatus(s, 'pain_ail').code === 'verrouillee', false);
   // bocal de légumes : 4 légumes d'une même sorte, ne périme pas ; il se fait sur une chaîne de production
@@ -462,11 +458,32 @@ test('F2 : toutes les recettes sont libres, aucune ne passe plus par l\'arbre (l
   assertEqual([shelfLife('bocal_legumes'), DATA.OBJETS.bocal_legumes.energie], [null, 40]);
 });
 
-test('la file des ateliers : 3 places, 10 avec les préparations en série', () => {
+test('F2 : le niveau du Four et de la Cuisine, une place de file de plus contre des pièces', () => {
   const s = atelier();
   setInv(s, { farine: 30 });
   avecPuits(s);
-  assertEqual(queueCapacity(s), 3);
+  assertEqual(DATA.CUISINE.FILE, { BASE: 3, PRIX: [250, 600, 1500, 4000] });
+  assertEqual([niveauStation(s, 'four'), queueCapacity(s, 'four'), prixNiveauStation(s, 'four')], [1, 3, 250]);
+  assertEqual(ameliorerStation(s, 'moulin').ok, false, 'le Moulin n\'a pas de niveau');
+  s.pieces = 100;
+  assertEqual(ameliorerStation(s, 'four').error, 'Pas assez de pièces.');
+  s.pieces = 10000;
+  const r = ameliorerStation(s, 'four');
+  assertEqual([r.ok, r.cost, r.niveau, r.places, s.pieces], [true, 250, 2, 4, 9750]);
+  assertEqual([queueCapacity(s, 'four'), queueCapacity(s, 'cuisine')], [4, 3], 'chaque atelier a son niveau');
+  for (let i = 0; i < 4; i++) assert(startRecipe(s, 'pain').ok, `pain ${i + 1}`);
+  assertEqual(startRecipe(s, 'pain').ok, false, 'niveau 2 : 1 en cours + 3 en attente');
+  for (const p of [600, 1500, 4000]) assertEqual(ameliorerStation(s, 'four').cost, p);
+  assertEqual([niveauStation(s, 'four'), queueCapacity(s, 'four'), prixNiveauStation(s, 'four')], [5, 7, null]);
+  assertEqual(ameliorerStation(s, 'four').error, 'Four : déjà au dernier niveau.');
+  assertEqual(s.pieces, 10000 - 250 - 600 - 1500 - 4000);
+});
+
+test('la file des ateliers : 3 places (F2 : plus de préparations en série)', () => {
+  const s = atelier();
+  setInv(s, { farine: 30 });
+  avecPuits(s);
+  assertEqual(queueCapacity(), 3);
   assert(startRecipe(s, 'pain').ok);
   assertEqual(startRecipe(s, 'pain').enFile, true);
   assertEqual(startRecipe(s, 'pain').enFile, true);
@@ -479,16 +496,13 @@ test('la file des ateliers : 3 places, 10 avec les préparations en série', () 
   // la suivante démarre toute seule
   runFor(s, 10.2);
   assertEqual([countItem(s, 'pain'), s.stations.four.tache.recette, s.stations.four.file.length], [1, 'pain', 0]);
-  // le nœud : 10 places
-  grantTech(s, 'cui_serie');
-  assertEqual(queueCapacity(s), 10);
-  for (let k = 0; k < 9; k++) assert(startRecipe(s, 'pain').ok, `la place ${k + 2}`);
-  assertEqual([startRecipe(s, 'pain').ok, s.stations.four.file.length], [false, 9]);
+  assert(startRecipe(s, 'pain').ok && startRecipe(s, 'pain').ok, 'la file se remplit de nouveau');
+  assertEqual([startRecipe(s, 'pain').ok, s.stations.four.file.length], [false, 2]);
   // la nuit termine tout ce qui est en cours
   setInv(s, { farine: countItem(s, 'farine'), pain: countItem(s, 'pain'), conserve: 200 });
   s.awakeMs = 30000;
   const r = sleep(s);
-  assertEqual(r.termine.pain, 10);
+  assertEqual(r.termine.pain, 3);
   assertEqual([s.stations.four.tache, s.stations.four.file], [null, []]);
 });
 
@@ -515,159 +529,15 @@ test('arrêter la préparation en cours : ses ingrédients reviennent, la suivan
   assertEqual(countItem(s, 'farine'), 12);
 });
 
-test('arbre v2 : les effets suivent la liste des technologies, même modifiée sur place ou remplacée', () => {
-  const s = farm();
-  assertEqual([techPct(s, 'usure'), hasTech(s, 'en_entretien')], [100, false]);
-  grantTech(s, 'en_entretien');
-  assertEqual([techPct(s, 'usure'), hasTech(s, 'en_entretien')], [75, true]);
-  s.technologies.push('inconnu', 'prepa_1'); // poussé directement : un identifiant inconnu est ignoré
-  assertEqual([techEffects(s, 'tempsPrepa'), hasTech(s, 'inconnu')], [[80], false]);
-  techEffects(s, 'tempsPrepa').push(1); // la liste rendue est une copie
-  assertEqual(techEffects(s, 'tempsPrepa'), [80]);
-  s.technologies.splice(0, 1, 'prepa_1'); // même longueur, autre contenu
-  assertEqual([techPct(s, 'usure'), techEffects(s, 'tempsPrepa')], [100, [80, 80]]);
-  s.technologies = ['en_entretien']; // remplacée (migration)
-  assertEqual([techPct(s, 'usure'), techPct(s, 'tempsPrepa'), hasTech(s, 'prepa_1')], [75, 100, false]);
-  s.technologies = null;
-  assertEqual([techPct(s, 'usure'), hasTech(s, 'en_entretien')], [100, false]);
-});
-
-test('arbre v2 : effets sur l\'énergie (usure, délestage, frigo, panneaux orientables)', () => {
-  // Entretien préventif : 1 point d'usure toutes les 80 s de marche au lieu de 60 s
-  const s = farm();
-  grantTech(s, 'en_entretien');
-  runFor(s, 60);
-  assertEqual(s.panneaux[0].usure, 0);
-  runFor(s, 20);
-  assertEqual(s.panneaux[0].usure, 1);
-  // Panneaux orientables : +10 % toute l'année (version 1.6 : plus d'hiver)
-  const h = farm();
-  assertEqual(panelOutput(h.panneaux[0], h), kwh(0.04));
-  grantTech(h, 'en_hiver');
-  assertEqual(panelOutput(h.panneaux[0], h), kwh(0.044));
-  h.day = 31;
-  assertEqual(panelOutput(h.panneaux[0], h), kwh(0.044), 'le même chaque nuit');
-  // Réfrigérateur basse consommation : 70 %
-  const f = coldRoom();
-  const avant = fridgeRate(f);
-  grantTech(f, 'en_frigo_eco');
-  assertEqual(fridgeRate(f), Math.floor((avant * 70) / 100));
-  // Délestage : sous 10 % de charge, les machines s'arrêtent (le frigo, lui, continue)
-  const d = farm();
-  toggleDevice(d, 'panneau-1');
-  grantTech(d, 'en_delestage');
-  d.batteries[0].chargeMwh = kwh(0.5); // 8 % de 6 000 Wh
-  tick(d, 1);
-  assertEqual([d.flux.delestage, loadShedding(d)], [true, true]);
-  d.batteries[0].chargeMwh = kwh(1);
-  tick(d, 1);
-  assertEqual(d.flux.delestage, false);
-  // En pause, elles ne repartent qu'au-dessus de 15 % (la reprise) : à 12 %, elles attendent encore ; au-dessus
-  // du seuil sans avoir été en pause, elles tournent
-  const e = farm();
-  toggleDevice(e, 'panneau-1');
-  grantTech(e, 'en_delestage');
-  e.batteries[0].chargeMwh = kwh(0.5);   // 8 %
-  tick(e, 1);
-  assertEqual(e.flux.delestage, true);
-  e.batteries[0].chargeMwh = kwh(0.72);  // 12 %
-  tick(e, 1);
-  assertEqual(e.flux.delestage, true, 'entre le seuil et la reprise : encore en pause');
-  e.batteries[0].chargeMwh = kwh(0.96);  // 16 %
-  tick(e, 1);
-  assertEqual(e.flux.delestage, false, 'au-dessus de la reprise : elles repartent');
-  e.batteries[0].chargeMwh = kwh(0.72);  // 12 % : pas en pause avant, elles continuent
-  tick(e, 1);
-  assertEqual(e.flux.delestage, false);
-});
-
-test('arbre v2 : entretien automatique la nuit', () => {
-  const s = farm();
-  s.pieces = 1000;
-  setInv(s, { conserve: 200 });
-  s.panneaux[0].usure = 75; // appareil de départ : entretien gratuit
-  s.awakeMs = 30000;
-  let r = sleep(s);
-  assertEqual(r.entretiens, [], 'sans le nœud : rien');
-  grantTech(s, 'en_entretien_auto');
-  const pieces = s.pieces;
-  s.awakeMs = 30000;
-  r = sleep(s);
-  assertEqual(r.entretiens.map((e) => [e.id, e.cost]), [['panneau-1', 0]]);
-  assertEqual([s.panneaux[0].usure, pieces - s.pieces], [0, 0]);
-});
-
-test('arbre v2 : effets sur les cultures et l\'élevage', () => {
-  // Fluidité (FLU-10) : Arroser tout, Récolter tout dès le départ, un geste d'arrosoir par parcelle (F20)
-  const g = garden();
-  testAddSeeds(g);
-  plant(g, 'potager-1', 'carotte');
-  plant(g, 'potager-2', 'carotte');
-  plantRipe(g, 'potager-3', 'patate');
-  assertEqual(waterAll(g, 'potager'), { ok: true, arrosees: 2, sansEau: 0, raison: '' });
-  assertEqual(gestesFaits(g, 'arrosoir'), 2, 'les gestes qu\'à la main');
-  assertEqual(harvestAll(g, 'potager').recoltees, 1);
-  assertEqual(harvestAll(g, 'potager').ok, false, 'plus rien de mûr');
-  // Sélection des semences : +1 graine (carotte : 2 à 3 au lieu de 1 à 2)
-  const m = garden();
-  grantTech(m, 'cu_semences');
-  plantRipe(m, 'potager-1', 'carotte');
-  const avant = countItem(m, 'graine_carotte');
-  const gagnees = harvest(m, 'potager-1').items.graine_carotte;
-  assert(gagnees === 2 || gagnees === 3, `2 ou 3 graines, obtenu ${gagnees}`);
-  assertEqual(countItem(m, 'graine_carotte') - avant, gagnees);
-  // Ration équilibrée : 2 blé pour 5 poules
-  const r = ranch();
-  grantTech(r, 'el_ration');
-  r.poulailler.niveau = 2; // 8 places
-  testAddHens(r, 5);
-  testAddWheat(r, 10);
-  feedAllHens(r);
-  assertEqual([r.poulailler.nourries, r.jour.ble], [5, 2]);
-  assertEqual(wheatForHens(r, 10), 4);
-  // Étable agrandie : +10 % par achat au lieu de +20 %
-  const t = pature();
-  fillSheep(t, 10);
-  buyPasture(t);
-  buySheep(t);
-  assertEqual(pastureCost(t), 48);
-  grantTech(t, 'el_paturage');
-  assertEqual(pastureCost(t), 44);
-  // Tonte planifiée
-  const u = pature();
-  fillSheep(u, 2);
-  testWoolReady(u);
-  grantTech(u, 'el_tonte');
-  setInv(u, { conserve: 200 });
-  const rep = sleepOnce(u);
-  assertEqual([rep.auto.tondus, countItem(u, 'laine')], [2, 2]);
-});
-
-test('arbre v2 : effets sur la famille (Cellier)', () => {
-  const s = garden();
-  testSetLevel(s, 1);
-  // (Bon sommeil et Goûter jouaient sur l'énergie en points, partie avec F20)
-  // Cellier : +1 nuit hors frigo pour ce qui périme, rien pour le reste
-  grantTech(s, 'fa_cellier');
-  setInv(s, {});
-  addItem(s, 'carotte', 1);
-  addItem(s, 'ble', 1);
-  assertEqual([lotsOf(s, 'carotte')[0].nightsLeft, lotsOf(s, 'ble')[0].nightsLeft], [7, 11]);
-  addItem(s, 'conserve', 1);
-  assertEqual(lotsOf(s, 'conserve')[0].nightsLeft, null);
-  assertEqual([DATA.ARBRE.noeuds.fa_remedes, DATA.ARBRE.noeuds.fa_menus], [undefined, undefined], 'nœuds de santé retirés');
-});
-
 test('Pain à l\'ail : retire bien 1 pain du stock, comme n\'importe quel autre ingrédient', () => {
   const s = atelier();
-  unlockRecipes(s);
   setInv(s, { pain: 3, ail: 1, huile: 1 });
   assertEqual(startRecipe(s, 'pain_ail').ok, true);
   assertEqual(countItem(s, 'pain'), 2, 'un seul pain consommé');
   assertEqual(countItem(s, 'ail'), 0);
   assertEqual(countItem(s, 'huile'), 0);
   // Sans pain, la recette est refusée et rien n'est retiré.
-  const t = unlockRecipes(atelier());
+  const t = atelier();
   setInv(t, { ail: 1, huile: 1 });
   assertEqual(recipeStatus(t, 'pain_ail').code, 'manque');
   assertEqual(startRecipe(t, 'pain_ail').ok, false);
@@ -842,16 +712,12 @@ test('version 1.1 : plus aucune recette ne demande de viande, les anciens plats 
   }
   for (const id of PLATS_RETIRES) {
     assertEqual(DATA.RECETTES[id], undefined, `${id} n'est plus une recette`);
-    assertEqual(DATA.ARBRE.RECETTES_LIBRES.includes(id), false, id);
-    for (const n of Object.values(DATA.ARBRE.noeuds)) assertEqual((n.effet.recettes || []).includes(id), false, `${id} dans ${n.nom}`);
     const it = DATA.OBJETS[id];
     assertEqual([it.categorie, it.plat, it.mangeable, it.retire], ['plat', true, true, true], id);
     assertEqual([isBuyable(id), shelfLife(id)], [false, 6], `${id} : ne s'achète pas, se garde comme un plat`);
   }
   assertEqual(PLATS_RETIRES.map((id) => [DATA.OBJETS[id].energie, DATA.OBJETS[id].prix]), [[144, 36], [81, 26], [144, 36], [75, 23]], 'énergie et prix d\'avant');
   assertEqual(Object.keys(DATA.PLATS_RETIRES), PLATS_RETIRES);
-  assertEqual(DATA.ARBRE.noeuds.cui_rotisserie, undefined, 'le nœud Rôtisserie a disparu');
-  assertEqual(DATA.ARBRE.NOEUDS_RETIRES, { cui_rotisserie: { pt: 1, prix: 300 }, fa_remedes: { pt: 1, prix: 100 }, fa_menus: { pt: 1, prix: 300 }, reveil_1: { pt: 1, prix: 200 }, reveil_2: { pt: 1, prix: 500 }, fa_routine: { pt: 3, prix: 2500 }, cui_boulangerie: { pt: 1, prix: 200 }, cui_laiterie: { pt: 1, prix: 300 }, cui_conserverie: { pt: 2, prix: 600 }, cui_epicerie: { pt: 2, prix: 800 }, ea_econome: { pt: 1, prix: 150 }, ea_pluie: { pt: 1, prix: 250 }, ea_irrigation: { pt: 2, prix: 900 }, ea_pompe_eco: { pt: 1, prix: 500 }, ea_serre: { pt: 2, prix: 600 }, ea_gestion: { pt: 3, prix: 1500 } });
   // Les viandes : ni produites, ni achetables, mais toujours des aliments qui se vendent.
   for (const id of viandes) {
     assertEqual([DATA.OBJETS[id].mangeable, isBuyable(id), buyItem(garden(), id).ok], [true, false, false], id);
@@ -1126,16 +992,6 @@ test('Moulin : un long pas de temps moud plusieurs blés à la suite (hors-ligne
   assertEqual([countItem(s, 'farine'), countItem(s, 'paille')], [6, 0]);
 });
 
-test('Moulin : la Préparation rapide raccourcit chaque blé du lot', () => {
-  const s = atelier();
-  s.technologies.push('prepa_1');
-  setInv(s, { ble: 3 });
-  startMilling(s, 3);
-  assertEqual([s.stations.moulin.tache.dureeMs, millTimeLeft(s)], [4000, 12]);
-  runFor(s, 12.6);
-  assertEqual([countItem(s, 'farine'), countItem(s, 'paille')], [3, 0]);
-});
-
 test('Dormir : une préparation en cours se termine immédiatement', () => {
   const s = atelier();
   setInv(s, { farine: 2, ble: 1, conserve: 200 });
@@ -1249,12 +1105,6 @@ test('sérialisation JSON : préparations en cours, appareils et plats font l\'a
   assertEqual(copy, s, 'la copie continue exactement comme l\'original');
   assertEqual([countItem(copy, 'pain'), countItem(copy, 'farine')], [1, 1]);
 });
-
-// Arbre v2 : offre tous les nœuds de recettes (sans leurs prérequis).
-function unlockRecipes(s) {
-  for (const [id, n] of Object.entries(DATA.ARBRE.noeuds)) if (n.effet.recettes) grantTech(s, id, false);
-  return s;
-}
 
 /* ---------- le chantier « l'île à bâtir », fiche I4 : les prix de l'île ---------- */
 

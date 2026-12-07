@@ -9,8 +9,7 @@
      plus le restaurant bâti) jusqu'au repas suivant ; les plats du four et les fromages riches, leurs gestes de plus jusqu'à 22 h (effets-plats.js).
    - Une journée sans repas retire FAIM geste par outil le lendemain ; une absence (des jours sans jouer) ne retire
      rien (sans pénalité, § 13). Le repas de la famille, la nuit, nourrit les autres membres, pas le joueur.
-   - L'Arbre des technologies (effet gestes : { outil: n } ; sommeilRepu : la faim d'hier ne retire rien ; gouter : tout
-     repas compte comme un plat), l'équipement (data/equipement.json gestes, tous) et les compétences (leurs niveaux
+   - L'équipement (data/equipement.json gestes, tous) et les compétences (leurs niveaux
      d'ACTIONS, js/engine/competences.js) en donnent de plus.
    La partie : state.gestes = { jour, faits: { outil: n }, plat, faim, mange }. Le jour change de lui-même
    (gestesDe : au premier geste du jour) ; en ligne, chaque joueur a les siens (temps-monde.js avecActeur).
@@ -18,7 +17,6 @@
 import { DATA } from '../catalog.js';
 import { gestesEquipement } from '../equipement.js';
 import { levelReached } from '../levels.js';
-import { techEffects, techFlag } from '../techtree.js';
 import { projetBati } from './economie.js';
 import { actionsDuPlat } from './effets-plats.js';
 import { actionsDeCompetence, competenceDeLOutil } from '../competences.js';
@@ -57,14 +55,13 @@ export function gestesDe(state) {
 }
 
 /**
- * Les gestes de plus que l'Arbre des technologies, l'équipement et la compétence de l'outil (ses niveaux d'ACTIONS,
- * competences.js) donnent à `outil`.
+ * Les gestes de plus que l'équipement et la compétence de l'outil (ses niveaux d'ACTIONS, competences.js) donnent à
+ * `outil`.
  * @param {object} state
  * @param {string} outil
  */
 export function gestesBonus(state, outil) {
-  const arbre = techEffects(state, 'gestes').reduce((t, e) => t + ((objet(e) && Number(e[outil])) || 0), 0);
-  return arbre + gestesEquipement(state, outil) + actionsDeCompetence(state, competenceDeLOutil(outil));
+  return gestesEquipement(state, outil) + actionsDeCompetence(state, competenceDeLOutil(outil));
 }
 
 /**
@@ -74,7 +71,7 @@ export function gestesBonus(state, outil) {
  */
 export function gestesMax(state, outil) {
   const g = gestesDe(state);
-  const faim = techFlag(state, 'sommeilRepu') ? 0 : g.faim;
+  const faim = g.faim;
   const base = Number(G().PAR_JOUR) + Number(G().PAR_NIVEAU) * (levelReached(state) - 1);
   const n = base + g.plat + actionsDuPlat(state) + gestesBonus(state, outil) - faim;
   return Math.max(Number(G().MIN) || 0, outil ? n : 0);
@@ -124,7 +121,7 @@ export function repasDuJoueur(state, item) {
   g.faits = {};
   // (F20 : le restaurant bâti, une de plus : VILLAGE.CADENCE.RESTAURANT, comme pour les villageois)
   const restaurant = projetBati(state, 'restaurant') ? Number((DATA.VILLAGE.CADENCE || {}).RESTAURANT) || 0 : 0;
-  g.plat = def.plat || techFlag(state, 'gouter') ? (Number(G().PLAT) || 0) + restaurant : 0;
+  g.plat = def.plat ? (Number(G().PLAT) || 0) + restaurant : 0;
   g.mange = true;
 }
 

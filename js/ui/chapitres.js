@@ -93,7 +93,7 @@ function renderIle() {
   const rec = recompenseItems(L[p.chapitre - 1].recompense || {});
   return `
     <div class="card chapter-card ile-card">
-      <span class="card-title"><span>${p.icone} ${escapeHtml(p.titre)}</span><span class="chips"><span class="chip" title="Palier de l'île">${p.chapitre} / ${N}</span><span class="chip" title="Récompense du palier">⭐ ${formatNumber(DATA.NIVEAUX.CHAPITRES_XP[p.chapitre - 1] || 0)} XP</span><span class="chip" title="Points de technologie">🔬 ${formatNumber(DATA.ARBRE.POINTS.CHAPITRES[p.chapitre - 1] || 0)}</span>${helpBtn('chapitres')}</span></span>
+      <span class="card-title"><span>${p.icone} ${escapeHtml(p.titre)}</span><span class="chips"><span class="chip" title="Palier de l'île">${p.chapitre} / ${N}</span><span class="chip" title="Récompense du palier">⭐ ${formatNumber(DATA.NIVEAUX.CHAPITRES_XP[p.chapitre - 1] || 0)} XP</span>${helpBtn('chapitres')}</span></span>
       <ul class="objectives">${p.objectifs.map(objectiveHtml).join('')}</ul>
       ${rec.length ? `<span class="muted chapitre-recompense-titre">🎁 ${rec.join(' · ')}</span>` : ''}
       ${passesHtml}
@@ -115,7 +115,7 @@ function annoncerPaliers() {
   const c = state.campagne, L = listeDesChapitres(state);
   while (c.annonces.length) {
     const a = c.annonces[0], d = L[a.chapitre - 1];
-    const gains = [`+${formatNumber(DATA.NIVEAUX.CHAPITRES_XP[a.chapitre - 1] || 0)} XP`, `+${formatNumber(DATA.ARBRE.POINTS.CHAPITRES[a.chapitre - 1] || 0)} PT`, ...recompenseTextes(a.recompense || {})];
+    const gains = [`+${formatNumber(DATA.NIVEAUX.CHAPITRES_XP[a.chapitre - 1] || 0)} XP`, ...recompenseTextes(a.recompense || {})];
     const suite = L[a.chapitre] ? ` Palier suivant : ${L[a.chapitre].icone} ${L[a.chapitre].titre}.` : ' L\'île est à toi.';
     notify(`🏝️ Palier ${a.chapitre} franchi : ${d.icone} ${d.titre} ! ${gains.join(' · ')}.${suite}`, { kind: 'succes', son: 'chapitre', cible: { fenetre: 'chapitres' } });
     acknowledgeChapter(state);
@@ -183,12 +183,12 @@ function openChapterModal() {
        <p class="muted">${next.intro}</p>
        <ul class="objectives">${next.objectifs.map((o) => `<li class="objective"><span class="objective-label">⬜ ${o.libelle}</span></li>`).join('')}</ul>`
     : `<h3>🌈 Le jeu libre commence</h3>
-       <p>Ce n'est pas une fin : la ferme est à toi, à ton rythme. Toutes les ${DATA.ARBRE.POINTS.MODE_LIBRE_NUITS} nuits, 1 point de technologie de plus.</p>
+       <p>Ce n'est pas une fin : la ferme est à toi, à ton rythme.</p>
        ${jeuLibreHtml()}`;
   openModal(`
     <h2 id="chapter-title">🎉 Chapitre ${a.chapitre} terminé</h2>
     <p><strong>${done.icone} ${done.titre}</strong></p>
-    <p>⭐ +${formatNumber(DATA.NIVEAUX.CHAPITRES_XP[a.chapitre - 1] || 0)} XP · 🔬 +${formatNumber(DATA.ARBRE.POINTS.CHAPITRES[a.chapitre - 1] || 0)} points de technologie, à dépenser dans l'Arbre des technologies.</p>
+    <p>⭐ +${formatNumber(DATA.NIVEAUX.CHAPITRES_XP[a.chapitre - 1] || 0)} XP</p>
     ${recompenseHtml(a.recompense)}
     ${body}
     <button type="button" class="btn primary" data-action="ack-chapter" id="chapter-close">Continuer</button>`, {

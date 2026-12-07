@@ -48,7 +48,7 @@
 
   const K = global.CarteKit;
   const F = global.FermeCarte;
-  const { T, MAP, TREE_FRAME, TREE_BODY, SPRINKLER, ROBOT, TALL_GRASS, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, MAX_SPEED, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_HOLD_MS, LONG_PRESS_MS, GROUND_CHECK_MS } = F.C;
+  const { T, MAP, TREE_FRAME, TREE_BODY, SPRINKLER, TALL_GRASS, DEFAULT_W, DEFAULT_H, DEFAULT_OBJECTS, WELL, CAT_FRAME, COMPAGNONS, FERMIER_FRAME, PERSONNAGE, HERD_SHEETS, MEUBLES, MEUBLES_SENS, LITS, LITS_SENS, BACS, TAP_SLOP, DOUBLE_TAP_MS, DOUBLE_TAP_PX, MIN_TAP, MAX_SPEED, FOLLOW_MS, FOLLOW_UP, CONSTRUCTIBLE, LABEL_HOLD_MS, LONG_PRESS_MS, GROUND_CHECK_MS } = F.C;
   // Un appui sur une culture qui a soif, sans l'arrosoir en main (la roue des outils) : la bulle.
   const SANS_ARROSOIR = 'Prends l\'arrosoir dans la roue des outils pour arroser.';
   const { clamp, pixelRatio, reducedMotion, v } = F;
@@ -151,8 +151,6 @@
         L.image('silo_hd', v('silo_hd.png'));     // (essai : le silo formé en définition double, silo.js)
         L.tilemapTiledJSON(MAP.key, v(MAP.json));
         A.feuille(this, SPRINKLER.key, SPRINKLER.file, SPRINKLER.frame, v);
-        A.feuille(this, ROBOT.key, ROBOT.file, ROBOT.frame, v);
-        A.feuille(this, ROBOT.station.key, ROBOT.station.file, ROBOT.station.frame, v);
         // (les meubles et les bêtes du grand monde : chargés après que la carte a paru, chargerTard)
         L.image(MAP.tiles, v(MAP.image));
         A.feuille(this, 'verger', 'verger.png', TREE_FRAME, v);
@@ -705,7 +703,6 @@
           { nom: 'rougesGorges', cadence: img, pas: (I) => this.stepRougegorges(I.delta / 1000) },   // (les rouges-gorges des barrières : rougegorges.js)
           { nom: 'botteleuses', cadence: img, pas: (I) => this.stepBotteleuses(I.dt) },
           { nom: 'chaines', cadence: img, pas: (I) => this.stepChaines(I.dt) },                 // (les chaînes de production qui tournent : chaines.js)
-          { nom: 'robot', cadence: img, pas: (I) => this.stepRobot(I.dt) },
           { nom: 'peche', cadence: img, pas: (I) => this.stepFishing(I.delta) },
           { nom: 'soleil', cadence: 10, pas: () => this.stepSun() },                            // (les ombres du soleil, repeintes quand il le faut : soleil.js)
           { nom: 'brouillard', cadence: img, actif: () => !!this.stepBrouillard, pas: (I) => this.stepBrouillard(I.time, I.delta) },   // (le brouillard du grand monde : brouillard.js)
@@ -1106,13 +1103,6 @@
           if (wx < x - padX || wx > x + w + padX || wy < y - h - padY || wy > y + padY) return;
           if (!best || depth > best.depth) best = { depth, window: win };
         };
-        // le robot et sa station de charge : sa fenêtre (batterie, autonomie)
-        if (this.bot) {
-          const b = this.bot.img;
-          test(b.x - b.width / 2, b.y, b.width, b.height, b.depth + 1, 'robot');
-          const st = this.bot.station;
-          if (st && st.visible) test(st.x - st.width / 2, st.y, st.width, st.height, st.depth + 1, 'robot');
-        }
         // Version 1.13 : un arbre en fruits se cueille, un emplacement libre propose de
         // planter ; un autre arbre ouvre la fenêtre du Verger.
         for (const e of this.trees.values()) {

@@ -8,7 +8,7 @@
 
 import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { addItem, allDevices, countItem, createNewGame, DATA, HORS_FERME_ILE, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, hasTech, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, techPoints, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
+import { addItem, allDevices, countItem, createNewGame, DATA, HORS_FERME_ILE, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
 import { clockHours, dureeDuPas, gestesDuCompte, nightActive, pasDe } from '../js/engine/index.js';
 import { STATE_VERSION } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
@@ -395,32 +395,28 @@ test('E-8 : la nuit d\'un monde partagé ne fait que la ferme ; 30 nuits sur une
 
 /* ---------- E-10 : la progression commune ---------- */
 
-test('E-10 : la progression est commune : l\'ami achète une technologie et fabrique à l\'Atelier ; un appareil se bascule ; les arguments vérifiés ; le journal se rejoue', () => {
+test('E-10 : la progression est commune : l\'ami fabrique à l\'Atelier ; un appareil se bascule ; les arguments vérifiés ; le journal se rejoue', () => {
   const s = garden();
   testFarmMap(s, '42');
   testFermeConstruite(s);
   s.atelier = { construit: true, niveau: 1 };
   s.pieces = 50000;
   for (const it of ['bois', 'pierre', 'fibre', 'planche', 'fer', 'ble', 'laine', 'cuir']) if (DATA.OBJETS[it]) addItem(s, it, 200);
-  techPoints(s).solde = 1000;
-  // (une technologie que la partie peut acheter, et une recette qu'elle peut fabriquer : cherchées sur une copie)
+  // (une recette qu'elle peut fabriquer : cherchée sur une copie)
   const essai = (type, args) => executerCommande(JSON.parse(JSON.stringify(s)), { type, args }).ok;
-  const noeud = Object.keys(DATA.ARBRE.noeuds).find((n) => essai('tech.acheter', { noeud: n }));
   const recette = Object.keys(DATA.ATELIER.RECETTES).find((r) => essai('atelier.fabriquer', { recette: r }));
   const appareil = allDevices(s).map((d) => d.id).find((d) => essai('appareil.basculer', { appareil: d }));
-  assert(noeud && recette && appareil, `de quoi essayer : ${noeud}, ${recette}, ${appareil}`);
+  assert(recette && appareil, `de quoi essayer : ${recette}, ${appareil}`);
   const sql = baseSql(), r = new MondeRegistre(sql);
   assert(r.creer({ proprietaire: A, partie: { v: s.version, t: 0, s: JSON.parse(JSON.stringify(s)) } }).ok);
   r.ajouterMembre(B, 'Sam');
   const jouer = (type, args) => r.commande(B, { id: id(), type, args });
-  const solde = techPoints(r.charger()).solde;
-  for (const [type, args] of [['tech.acheter', { noeud }], ['atelier.fabriquer', { recette }], ['appareil.basculer', { appareil }]]) {
+  for (const [type, args] of [['atelier.fabriquer', { recette }], ['appareil.basculer', { appareil }]]) {
     const x = jouer(type, args);
     assert(x.ok, `${type} : ${x.erreur}`);
   }
-  eq([hasTech(r.charger(), noeud), techPoints(r.charger()).solde < solde], [true, true], 'la technologie est au monde, ses points dépensés');
-  eq(jouer('tech.acheter', { noeud }).ok, false, 'déjà acquise');
-  for (const [type, args] of [['tech.acheter', { noeud: 'inexistant' }], ['atelier.fabriquer', { recette: 'licorne' }], ['atelier.construire', { station: 'fusee' }], ['appareil.basculer', { appareil: 'a b' }], ['arbre.planter', { sorte: 'mur_pierre', case: -1 }]]) {
+  eq(jouer('tech.acheter', { noeud: 'cu_outils' }).ok, false, 'F2 : plus d\'arbre des technologies');
+  for (const [type, args] of [['atelier.fabriquer', { recette: 'licorne' }], ['atelier.construire', { station: 'fusee' }], ['appareil.basculer', { appareil: 'a b' }], ['arbre.planter', { sorte: 'mur_pierre', case: -1 }]]) {
     eq(jouer(type, args).ok, false, `${type} ${JSON.stringify(args)} refusé`);
   }
   eq(empreintePartie(new MondeRegistre(sql).charger()), empreintePartie(r.charger()), 'le journal se rejoue');

@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/serre-verger-frigo.test.mjs (ou node tests/run-tests.mjs serre-verger-frigo).
    ========================================================================== */
 
-import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, grantTech, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetEnergyZero, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
+import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetEnergyZero, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, coldRoom, farm, fillCows, fillSheep, garden, gestesFaits, kwh, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -213,34 +213,48 @@ test('Verger : un jeune arbre se plante dans le sol, sur l\'herbe ; le premier o
   assertEqual(testBatir(reach(garden(), 'verger'), 'cerisier').ok, true, 'cinq espèces');
 });
 
+// F2 : plus de cueillette automatique la nuit ; le matin, les arbres en fruits sont cueillis comme elle le faisait
+// (harvestTree, auto : sans geste). Renvoie les fruits cueillis.
+function cueillirLeMatin(s) {
+  const out = {};
+  for (const t of s.verger.arbres) {
+    if (!t.fruits) continue;
+    s.day -= 1;   // (cueillis comme la nuit d'avant : le prochain passage suit la même règle)
+    const r = harvestTree(s, t.id, true);
+    s.day += 1;
+    if (r.ok) out[r.item] = (out[r.item] || 0) + r.qty;
+  }
+  return out;
+}
+
 test('Verger : première récolte 15 nuits après la plantation', () => {
   const s = orchard();
-  grantTech(s, 'cu_verger_auto'); // version 1.13 : cueillis la nuit
   protect(s, 'pomme');
   s.day = 10;
   planter(s, 'pommier');
   const fruits = {};
   while (s.day <= 30) {
     const day = s.day;
-    const r = sleepOnce(s);
-    if (r.fruits.pomme) fruits[day] = r.fruits.pomme;
+    sleepOnce(s);
+    const f = cueillirLeMatin(s);
+    if (f.pomme) fruits[day] = f.pomme;
   }
   // production les nuits 18, 21, 24, 27, 30 : les nuits 18 et 21 sont trop tôt
   // (9 et 12 nuits), la première récolte tombe à la 15ᵉ nuit, la nuit 24
   assertEqual(fruits, { 24: 6, 27: 6, 30: 6 });
-  assertEqual(countItem(s, 'pomme'), 12, 'les pommes de la nuit 24 ont déjà péri (7 nuits)');
+  assertEqual(countItem(s, 'pomme'), 18, 'cueillies le matin (F2) : celles de la nuit 24 tiennent encore (7 nuits)');
 });
 
 test('Verger : arbre planté à la nuit 1, première récolte à la nuit 15, puis toutes les 3 nuits', () => {
   const s = orchard();
-  grantTech(s, 'cu_verger_auto');
   protect(s, 'poire');
   planter(s, 'poirier');
   const fruits = {};
   while (s.day <= 30) {
     const day = s.day;
-    const r = sleepOnce(s);
-    if (r.fruits.poire) fruits[day] = r.fruits.poire;
+    sleepOnce(s);
+    const f = cueillirLeMatin(s);
+    if (f.poire) fruits[day] = f.poire;
   }
   assertEqual(fruits, { 15: 6, 18: 6, 21: 6, 24: 6, 27: 6, 30: 6 });
 });
@@ -251,29 +265,28 @@ test('Verger : version 1.6, des fruits toute l\'année, chaque arbre à son ryth
   assertEqual(treeNextHarvest({ day: 2 }, newTree('arbre-9', 'pommier', 2, 0)), 16, 'planté nuit 2 : nuit 16');
   const s = orchard();
   s.verger.construit = true;
-  grantTech(s, 'cu_verger_auto');
   protect(s, 'pomme');
   s.verger.arbres.push({ id: 'arbre-9', espece: 'pommier', plantee: -100 });
   let total = 0;
-  for (let i = 0; i < 40; i++) total += sleepOnce(s).fruits.pomme || 0;
+  for (let i = 0; i < 40; i++) { sleepOnce(s); total += cueillirLeMatin(s).pomme || 0; }
   assertEqual(total, 14 * 6, '40 nuits : 14 récoltes de 6 fruits (une toutes les 3 nuits)');
 });
 
 test('Verger : chaque arbre donne 6 fruits de son espèce, pas d\'arrosage', () => {
   const s = orchard();
   s.verger.construit = true;
-  grantTech(s, 'cu_verger_auto');
   protect(s, 'pomme', 'poire');
   s.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: -50 }, { id: 'arbre-2', espece: 'poirier', plantee: -50 });
   s.day = 18;
-  const r = sleepOnce(s);
-  assertEqual(r.fruits, { pomme: 6, poire: 6 });
+  sleepOnce(s);
+  assertEqual(cueillirLeMatin(s), { pomme: 6, poire: 6 });
   assertEqual([countItem(s, 'pomme'), countItem(s, 'poire')], [6, 6]);
-  assertEqual(lotsOf(s, 'pomme')[0].nightsLeft, 6, 'fruits de 7 nuits, dont une déjà passée');
+  assertEqual(lotsOf(s, 'pomme')[0].nightsLeft, 7, 'fruits de 7 nuits, cueillis le matin (F2)');
   const noVerger = garden();
   noVerger.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: -50 });
   noVerger.day = 18;
-  assertEqual(sleepOnce(noVerger).fruits, {}, 'rien sans Verger aménagé');
+  sleepOnce(noVerger);
+  assertEqual(noVerger.verger.arbres[0].fruits, undefined, 'rien sans Verger aménagé');
 });
 
 /* --- Réfrigérateur --- */
@@ -548,7 +561,6 @@ test('ordre nocturne complet : verger avant le frigo, péremption après', () =>
   protect(s, 'pomme');
   setInv(s, { carotte: 2, conserve: 500 });
   s.verger.construit = true;
-  grantTech(s, 'cu_verger_auto');
   s.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: -50 });
   s.day = 18;
   moveToFridge(s, 'carotte', 2);
@@ -556,7 +568,7 @@ test('ordre nocturne complet : verger avant le frigo, péremption après', () =>
   s.frigo.eveilMs = 30000;
   s.batteries[0].chargeMwh = kwh(5);
   const r = sleepOnce(s);
-  assertEqual(r.fruits.pomme, 6, 'le verger a donné ses fruits');
+  assertEqual(s.verger.arbres[0].fruits, true, 'le verger a donné ses fruits');
   assert(r.frigo.mwh > 0, 'puis le frigo a pris son bloc');
   assertEqual(s.day, 19, 'puis nuit + 1');
   assertEqual(s.awakeMs, 0, 'réveil');
@@ -755,17 +767,4 @@ test('version 1.13 : la cueillette au clic coûte un geste et rapporte 20 XP, fr
   assertEqual([t.fruits, s.day], [true, day + 3], 'en fruits 3 nuits plus tard');
   testSetEnergyZero(s);
   assertEqual(harvestTree(s, t.id).ok, false, 'plus de gestes de cueillette');
-});
-
-test('version 1.13 : Récolte du verger, cueillette la nuit à moitié de l\'XP', () => {
-  const s = orchard();
-  protect(s, 'pomme');
-  grantTech(s, 'cu_verger_auto');
-  planter(s, 'pommier');
-  s.verger.arbres[0].prochaine = s.day;
-  const xp = s.progression.xp;
-  const r = sleepOnce(s);
-  assertEqual([r.fruits.pomme, countItem(s, 'pomme'), s.verger.arbres[0].fruits], [6, 6, false]);
-  assert(s.progression.xp - xp >= 10, 'XP de la cueillette automatique');
-  assertEqual(DATA.ARBRE.noeuds.cu_verger_auto.effet, { auto: { recolte: ['verger'] } });
 });

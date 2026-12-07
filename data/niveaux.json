@@ -64,8 +64,81 @@
       "plus (on peut toujours reboucher une terre vide pour labourer ailleurs)."
     ],
     "TUILES": [12, 24, 40, 60, 84, 112, 144, 180, 220, 264],
-    "//CHAPITRES_XP": "XP du succès « chapitre n terminé » (index 0 = chapitre 1).",
-    "CHAPITRES_XP": [200, 500, 1000, 2500, 2000, 4000, 8000],
+    "//CHAPITRES_XP": [
+      "XP du succès « chapitre n terminé » (index 0 = chapitre 1) ; F2 (docs/jeu.md § 16) : les points de technologie",
+      "qu'il rapportait y sont comptés, MAITRISE.XP chacun (2, 3, 3, 4, 4, 5, 5 points)."
+    ],
+    "CHAPITRES_XP": [600, 1100, 1600, 3300, 2800, 5000, 9000],
+    "//MAITRISE": [
+      "F2 : les jalons de maîtrise (l'ancien arbre des technologies : 1 point chacun) rapportent XP d'XP, une fois chacun",
+      "(js/engine/campaign.js verifierMaitrises ; compteur : un compteur de la campagne, plats : le nombre de plats",
+      "différents, nuits : les nuits passées)."
+    ],
+    "MAITRISE": {
+      "XP": 200,
+      "LISTE": [
+        { "id": "arrosages_500", "compteur": "arrosages", "cible": 500, "libelle": "Arroser 500 plantes" },
+        { "id": "plats_10", "compteur": "plats", "cible": 10, "libelle": "Préparer 10 plats différents" },
+        { "id": "pains_50", "compteur": "pains", "cible": 50, "libelle": "Cuire 50 pains" },
+        { "id": "laines_40", "compteur": "laines", "cible": 40, "libelle": "Tondre 40 laines" },
+        { "id": "annee_1", "compteur": "nuits", "cible": 40, "libelle": "Traverser une année complète (40 nuits)" },
+        { "id": "repas_5", "compteur": "repasInvites", "cible": 5, "libelle": "Partager 5 repas avec des invités" }
+      ]
+    },
+    "//ARBRE_RENDU": [
+      "F2 : l'arbre des technologies, le robot et sa station s'en vont (docs/jeu.md). Une partie qui les avait les",
+      "retrouve en ouvrant (js/engine/state.js reparerPartie) : chaque nœud acquis rend son prix (pièces) et ses",
+      "ressources (NOEUDS) ; chaque point de technologie gagné devient MAITRISE.XP d'XP ; une station du robot, posée",
+      "ou en main, rend ce qu'elle avait coûté (STATION_ROBOT)."
+    ],
+    "ARBRE_RENDU": {
+      "NOEUDS": {
+        "en_entretien": { "prix": 100, "ressources": { "bois": 6, "pierre": 4 } },
+        "en_delestage": { "prix": 400, "ressources": { "lingot_fer": 3, "lingot_cuivre": 2 } },
+        "en_entretien_auto": { "prix": 500, "ressources": { "lingot_fer": 4, "lingot_cuivre": 1 } },
+        "en_frigo_eco": { "prix": 600, "ressources": { "lingot_cuivre": 3, "lingot_or": 1 } },
+        "en_hiver": { "prix": 800, "ressources": { "lingot_fer": 4, "lingot_cuivre": 3, "lingot_or": 1 } },
+        "cu_outils": { "prix": 100, "ressources": { "bois": 8, "pierre": 5 } },
+        "cu_semences": { "prix": 200, "ressources": { "bois": 6, "pierre": 4 } },
+        "cu_recolte_auto": { "prix": 900, "ressources": { "lingot_fer": 5, "lingot_cuivre": 2 } },
+        "semis_auto": { "prix": 1200, "ressources": { "lingot_fer": 4, "lingot_cuivre": 3, "lingot_or": 1 } },
+        "cu_serre_auto": { "prix": 1500, "ressources": { "lingot_fer": 4, "lingot_or": 2, "lingot_platine": 2 } },
+        "cu_verger_auto": { "prix": 800, "ressources": { "bois": 10, "lingot_fer": 3, "lingot_cuivre": 2 } },
+        "el_ration": { "prix": 200, "ressources": { "bois": 8, "lingot_fer": 1 } },
+        "el_mangeoire": { "prix": 600, "ressources": { "bois": 6, "lingot_fer": 3 } },
+        "el_tonte": { "prix": 500, "ressources": { "lingot_fer": 3, "lingot_or": 1 } },
+        "el_paturage": { "prix": 400, "ressources": { "bois": 20, "pierre": 10 } },
+        "prepa_1": { "prix": 300, "ressources": { "pierre": 4, "lingot_fer": 2 } },
+        "cui_serie": { "prix": 500, "ressources": { "lingot_fer": 3, "lingot_cuivre": 1 } },
+        "prepa_2": { "prix": 700, "ressources": { "lingot_cuivre": 3, "lingot_or": 1 } },
+        "fa_sommeil": { "prix": 100, "ressources": { "bois": 10 } },
+        "fa_cellier": { "prix": 250, "ressources": { "pierre": 12, "bois": 6 } },
+        "fa_gouter": { "prix": 300, "ressources": { "bois": 8, "lingot_fer": 1 } },
+        "out_hotte": { "prix": 80, "ressources": { "bois": 12, "pierre": 2 } },
+        "out_lames": { "prix": 200, "ressources": { "bois": 4, "lingot_fer": 2 } },
+        "out_socs": { "prix": 200, "ressources": { "bois": 4, "lingot_fer": 2 } },
+        "out_lampe": { "prix": 300, "ressources": { "lingot_fer": 1, "lingot_cuivre": 2 } },
+        "out_moulinet": { "prix": 300, "ressources": { "lingot_fer": 1, "lingot_cuivre": 2 } },
+        "out_platine": { "prix": 1200, "ressources": { "lingot_or": 2, "lingot_platine": 2 } },
+        "cui_rotisserie": { "prix": 300 },
+        "fa_remedes": { "prix": 100 },
+        "fa_menus": { "prix": 300 },
+        "reveil_1": { "prix": 200 },
+        "reveil_2": { "prix": 500 },
+        "fa_routine": { "prix": 2500 },
+        "cui_boulangerie": { "prix": 200 },
+        "cui_laiterie": { "prix": 300 },
+        "cui_conserverie": { "prix": 600 },
+        "cui_epicerie": { "prix": 800 },
+        "ea_econome": { "prix": 150 },
+        "ea_pluie": { "prix": 250 },
+        "ea_irrigation": { "prix": 900 },
+        "ea_pompe_eco": { "prix": 500 },
+        "ea_serre": { "prix": 600 },
+        "ea_gestion": { "prix": 1500 }
+      },
+      "STATION_ROBOT": { "lingot_fer": 1, "lingot_cuivre": 1, "planche": 2 }
+    },
     "//CHAPITRE_NIVEAU": [
       "Niveau qu'une partie d'avant la version 1.7 reçoit selon le chapitre atteint",
       "(index 0 = chapitre 1 ; dernier = campagne finie) : de quoi garder tout ce que",

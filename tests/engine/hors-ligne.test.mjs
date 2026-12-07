@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/hors-ligne.test.mjs (ou node tests/run-tests.mjs hors-ligne).
    ========================================================================== */
 
-import { farmTerrain, findPlot, plotAtTile, addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications, harvest, isBroken, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testSetWear, testUnlockAllTechs, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
+import { farmTerrain, findPlot, plotAtTile, addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications, harvest, isBroken, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testSetWear, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
 import {
   assert, assertEqual, atelier, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, near, pature, plantRipe, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -361,15 +361,14 @@ test('notifications : les tâches automatisées par la technologie ne sont pas s
   testWoolReady(s);
   assert(plant(s, 'potager-1', 'carotte').ok);
   assertEqual(notifTypes(s).sort(), ['arrosage', 'poules', 'tonte']);
-  testUnlockAllTechs(s);
-  assertEqual(notifTypes(s), ['arrosage'], 'nourrissage et tonte sont automatiques ; l\'arrosage, par un asperseur (F9)');
+  // (F2 : nourrir et tondre ne s'automatisent plus ; l'arrosage, par un asperseur, F9)
   const W = farmTerrain(s).LARGEUR, c = findPlot(s, 'potager-1').case;
   const voisine = [c - 1, c + 1, c - W, c + W].find((t) => !s.blocs[t] && !plotAtTile(s, t));
   s.blocs[voisine] = 'asperseur';
-  assertEqual(notifTypes(s), [], 'sous un asperseur : rien à signaler');
-  // la paille, elle, n'est automatisée par aucune technologie : il faut la faucher
+  assertEqual(notifTypes(s).sort(), ['poules', 'tonte'], 'sous un asperseur : plus d\'arrosage à signaler');
+  // la paille : il faut la faucher
   setStraw(s, 0);
-  assertEqual(notifTypes(s), ['paille']);
+  assertEqual(notifTypes(s).sort(), ['paille', 'poules', 'tonte']);
 });
 
 test('notifications : entiers, identifiants uniques, texte et icône présents', () => {

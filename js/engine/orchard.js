@@ -3,7 +3,6 @@ import { fail } from './devices.js';
 import { deposit } from './ramassage.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { gainActionXp } from './levels.js';
-import { techAuto } from './techtree.js';
 import { farmTerrain } from './terrain.js';
 import { produitDuGeste, savoirDuGeste } from './competences.js';
 
@@ -108,18 +107,13 @@ export function harvestTree(state, id, auto = false) {
 }
 
 // Étape nocturne (après les moutons) : les arbres dont c'est la nuit se couvrent de
-// fruits ; avec la Récolte du verger, ils sont aussitôt cueillis.
+// fruits (F2 : plus de cueillette automatique, les villageois cueillent).
 export function growOrchard(state) {
   const v = state.verger;
   if (!v || !v.construit) return;
   if (!state.nuit.fruits) state.nuit.fruits = {};
-  const auto = techAuto(state, 'recolte', 'verger');
   for (const tree of v.arbres) {
     if (!Number.isFinite(tree.prochaine)) tree.prochaine = tree.plantee + DATA.VERGER.MATURITE - 1;
     if (!tree.fruits && state.day >= tree.prochaine) tree.fruits = true;
-    if (auto && tree.fruits) {
-      const r = harvestTree(state, tree.id, true);
-      if (r.ok) state.nuit.fruits[r.item] = (state.nuit.fruits[r.item] || 0) + r.qty;
-    }
   }
 }
