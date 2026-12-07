@@ -190,7 +190,7 @@ registerActions({
   'objectifs-carnet': () => { ouvert = !ouvert; refresh(); },
   'objectifs-montrer': () => { ouvert = false; guide = true; refresh(); },
   'objectifs-arreter': () => { guide = false; refresh(); },
-  // (après la première semaine : un objectif tiré se change, une fois par jour)
+  // (un objectif se change, une fois par jour : la première semaine aussi, docs/jeu.md § 10.2)
   'objectifs-changer': (target) => {
     const r = applyResult(changerObjectif(state, target.dataset.id));
     if (r.ok) persistState();

@@ -14,7 +14,8 @@
    Lancer seul : node tests/run-tests.mjs village-depart
    ========================================================================== */
 
-import { addItem, allerAuJourObjectifs, carnetDuJour, commencerObjectifs, composeFamily, createNewGame, DATA, didacticielIleActif, etapeIle, familleSeule, finishSetup, majDidacticielIle, mangeurs, nomIle, nomIlePropose, nommerIle, passerDidacticielIle, passerEtapeIle, simulatePlay, villageoisDe } from '../../js/engine/index.js';
+import { BUTS_ILE, chapitreFiniPar } from '../../js/engine/didacticiel-ile.js';
+import { addItem, allerAuJourObjectifs, carnetDuJour, commencerObjectifs, composeFamily, createNewGame, DATA, didacticielIleActif, etapeIle, familleSeule, finishSetup, majDidacticielIle, mangeurs, nomIle, nomIlePropose, nommerIle, passerDidacticielIle, passerEtapeIle, reparerPartie, simulatePlay, villageoisDe } from '../../js/engine/index.js';
 import { countItem } from '../../js/engine/inventory.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
@@ -91,9 +92,11 @@ test('le premier jour sans visite : pas de visite ni de scène d\'arrivée ; ni 
 
 test('le didacticiel : les étapes passent d\'elles-mêmes, chacune se passe, le tout aussi', () => {
   const s = departGarde(), L = DATA.VILLAGE.DEPART.ETAPES;
-  assertEqual(etapeIle(s).id, 'ramasser', 'la première étape');
+  assertEqual(etapeIle(s).id, 'tente', 'la première étape');
   assertEqual(etapeIle(s).total, L.length);
-  for (const e of L) assert(e.ligne.length <= 70 && !e.ligne.includes('\n'), `${e.id} : une ligne`);
+  for (const e of L) assert(e.ligne.length <= 80 && !e.ligne.includes('\n'), `${e.id} : une ligne`);
+  assert(passerEtapeIle(s).ok);
+  assertEqual(etapeIle(s).id, 'ramasser', 'la tente passée : ramasser');
   addItem(s, 'pierre', 3); addItem(s, 'bois', 3);
   majDidacticielIle(s);
   assertEqual(etapeIle(s).id, 'atelier', 'ramassé : l\'Atelier');
@@ -110,6 +113,37 @@ test('le didacticiel : les étapes passent d\'elles-mêmes, chacune se passe, le
   assertEqual(didacticielIleActif(s), false, 'fini');
   assertEqual(etapeIle(s), null);
   assertEqual(passerEtapeIle(s).ok, false, 'plus rien à passer');
+});
+
+test('les chapitres : chaque étape a son but et son chapitre, dans l\'ordre ; le dernier pas d\'un chapitre l\'annonce', () => {
+  const D = DATA.VILLAGE.DEPART, L = D.ETAPES;
+  assertEqual(D.CHAPITRES.length, 4);
+  let avant = 0;
+  for (const e of L) {
+    assert(BUTS_ILE.includes(e.id), `${e.id} : un but`);
+    assert(Number.isInteger(e.chapitre) && e.chapitre >= avant && e.chapitre < D.CHAPITRES.length, `${e.id} : son chapitre, dans l'ordre`);
+    avant = e.chapitre;
+  }
+  assertEqual(new Set(L.map((e) => e.id)).size, L.length, 'chaque étape une fois');
+  assertEqual(L.filter((e) => chapitreFiniPar(e.id)).map((e) => e.id), ['semis', 'recolte', 'tache', 'vendre']);
+  assertEqual(chapitreFiniPar('recolte').titre, D.CHAPITRES[1].titre);
+  assertEqual(chapitreFiniPar('labour'), null);
+  const s = departGarde();
+  assertEqual(etapeIle(s).chapitre, { n: 1, total: 4, titre: D.CHAPITRES[0].titre, icone: D.CHAPITRES[0].icone, dernier: false });
+});
+
+test('une partie d\'avant la refonte : le didacticiel reprend au début et passe ce qui est fait ou passé, sans l\'annoncer', () => {
+  const s = departGarde();
+  addItem(s, 'pierre', 3); addItem(s, 'bois', 3);
+  s.didacticielIle = { etape: 9, fini: false, passees: ['tente'] };
+  const r = reparerPartie(s);
+  assertEqual(majDidacticielIle(r), [], 'rien d\'annoncé');
+  assertEqual(etapeIle(r).id, 'atelier', 'la tente passée, le ramassage fait : l\'Atelier');
+  assertEqual(r.didacticielIle.v, 2);
+  assert(!('reprise' in r.didacticielIle), 'la reprise est faite');
+  const fini = departGarde();
+  fini.didacticielIle = { etape: 13, fini: true, passees: [] };
+  assertEqual(reparerPartie(fini).didacticielIle.fini, true, 'un didacticiel fini le reste');
 });
 
 /* ---------- le joueur automatique ---------- */
@@ -161,7 +195,7 @@ test('la première semaine de l\'île : rien de l\'ancienne ferme, la cueillette
   }
   const s = partie(1);
   commencerObjectifs(s);
-  allerAuJourObjectifs(s, 4);
+  allerAuJourObjectifs(s, 2);
   s.awakeMs = (9 - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
   const ile = ileDeLaPartie(s);
   let id = null;
@@ -171,7 +205,7 @@ test('la première semaine de l\'île : rien de l\'ancienne ferme, la cueillette
   }
   assert(id, 'un roncier sur l\'île');
   const avant = carnetDuJour(s).objectifs.find((b) => b.id === 'cueillir');
-  assert(avant && !avant.fait, 'le jour 4 demande une cueillette');
+  assert(avant && !avant.fait, 'le jour 2 demande une cueillette');
   const r = cueillirMonde(s, id, 0);
   assert(r.ok, r.error);
   assert(carnetDuJour(s).objectifs.find((b) => b.id === 'cueillir').fait, 'la cueillette de l\'île compte');

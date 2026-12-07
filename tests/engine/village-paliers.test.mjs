@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import {
-  addItem, bumpCounter, buyAnimal, carnetDuJour, chapterCount, chapterProgress, chapterReached, commencerObjectifs, completeChapter, compterObjectifIle, countItem, createNewGame, DATA, farmTerrain, feedAllHens, findPlot, harvest, hoe, listeDesChapitres, listeTiree, maxStage, migrate, OBJECTIFS_ILE, objectifsPossibles, objectiveValue, paliersSuivis, plant, semaineDe, shear, SI_OBJECTIFS, startRecipe, testAddWheat, testBatir, testGoToChapter, testSetLevel, testWoolReady, updateChapters, water, zoneTile,
+  addItem, bumpCounter, buyAnimal, carnetDuJour, chapterCount, chapterProgress, chapterReached, commencerObjectifs, completeChapter, compterObjectifIle, countItem, createNewGame, DATA, farmTerrain, feedAllHens, findPlot, harvest, hoe, listeDesChapitres, listeTiree, majObjectifs, maxStage, passerDidacticielIle, migrate, OBJECTIFS_ILE, objectifsPossibles, objectiveValue, paliersSuivis, plant, semaineDe, shear, SI_OBJECTIFS, startRecipe, testAddWheat, testBatir, testGoToChapter, testSetLevel, testWoolReady, updateChapters, water, zoneTile,
 } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atChapter, atelier, boite, fillSheep, ml, partie, pature, plantRipe, reach,
@@ -304,9 +304,14 @@ test('les objectifs du jour : la semaine du nouveau départ, sans phrase d\'ambi
   assertEqual(semaineDe(s), S);
   for (const J of S) {
     assert(!J.intro, `${J.titre} : pas d'intro`);
-    for (const b of J.objectifs) for (const t of b.taches) assert(!['caleche', 'hameau', 'boussole_hameau', 'parler'].includes(t.quoi), `${J.titre} : ${t.quoi}`);
+    for (const b of J.objectifs) for (const t of b.taches) assert(!['caleche', 'hameau', 'boussole_hameau', 'sortie'].includes(t.quoi), `${J.titre} : ${t.quoi}`);
   }
   commencerObjectifs(s);
+  // (la semaine attend la fin du didacticiel de l'île, docs/jeu.md § 10.2)
+  assertEqual(carnetDuJour(s), null, 'pendant le didacticiel : pas de carnet');
+  assertEqual(majObjectifs(s), null);
+  assert(passerDidacticielIle(s).ok);
+  assertEqual(majObjectifs(s), { nouveau: 1 }, 'le didacticiel fini : le premier jour');
   const c = carnetDuJour(s);
   assertEqual([c.titre, c.intro], [S[0].titre, '']);
   // les objectifs tirés : la vente au port, et ce qui demande un villageois ou une commande du bac
@@ -323,5 +328,5 @@ test('les objectifs du jour : la semaine du nouveau départ, sans phrase d\'ambi
   assert(ids().includes('parler') && ids().includes('cadeau') && ids().includes('commande'), 'avec un villageois et une commande du bac');
   // (la semaine du chantier n'a que des états connus du moteur)
   assertEqual(listeDesChapitres(s), P());
-  assertEqual(countItem(s, 'graine_carotte') >= S[0].offre.graine_carotte, true, 'les graines du premier potager');
+  assertEqual(countItem(s, 'graine_carotte') >= DATA.VILLAGE.DEPART.GRAINES.graine_carotte, true, 'les graines du premier potager');
 });

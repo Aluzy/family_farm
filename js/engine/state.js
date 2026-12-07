@@ -295,6 +295,9 @@ export function reparerPartie(old) {
   rendreLArbre(state);
   const dI = state.didacticielIle;
   if (objet(dI) && Array.isArray(dI.passees)) dI.passees = dI.passees.map((id) => (id === 'cruche' ? 'arrosoir' : id));
+  // (la refonte du didacticiel, docs/jeu.md § 10.1 : d'autres étapes, en quatre chapitres. Un didacticiel en cours
+  // reprend au début et passe de lui-même, sans l'annoncer, ce que la partie a fait ou passé : didacticiel-ile.js)
+  if (objet(dI) && !dI.fini && dI.v !== 2) Object.assign(dI, { v: 2, etape: 0, reprise: true });
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {
     const T = farmTerrain(state);
     if (remis.has('monde') || remis.has('monde.vues')) state.monde.vues = regionsFerme(T);

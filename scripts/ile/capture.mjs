@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas] [--projets --commerce epicerie]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -22,6 +22,9 @@ const s = E.createNewGame(Number(opt('graine', 1)), { nom: 'Essai' });
 if (E.finishSetup) E.finishSetup(s);
 // (--objectifs : la partie commencée comme par l'écran de départ, js/engine/objectifs.js commencerObjectifs)
 if (args.includes('--objectifs')) (await import('../../js/engine/objectifs.js')).commencerObjectifs(s);
+// (--etape <id> : avec --objectifs, le didacticiel de l'île à cette étape : sa bulle, docs/jeu.md § 10.1)
+if (opt('etape') && s.didacticielIle)
+  s.didacticielIle.etape = E.DATA.VILLAGE.DEPART.ETAPES.findIndex((e) => e.id === opt('etape'));
 // (--tente : la tente posée deux cases à droite du point d'apparition)
 // (--outils : la hache, la pioche et la faux, et leurs gestes du jour, pour essayer les gestes avec --action ;
 // --gestes <n> : n gestes de hache déjà faits, la hache en main : le médaillon des gestes, F20)
