@@ -14,7 +14,7 @@
    ========================================================================== */
 
 import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, choisirVehicule, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
+import { assert, assertEqual, auCoffre, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const PER = DATA.PORT.BAC.PERIODE;
 const CC = DATA.PRODUCTION.CONTRATS;
@@ -185,7 +185,9 @@ test('« Conduire les machines » : il vide la chaîne, l\'alimente, la relance 
   assert(postesDe(s, 'chaine', v).some((p) => p.vers === t), 'son poste : devant l\'entonnoir');
   assert(tachesDuPoste(s, t + 1).includes('chaine'), 'un appui long sur la presse propose la tâche');
   assert(machinesDeLaFerme(s).some((m) => m.sorte === 'chaine' && m.case === t));
-  setInv(s, { graine_tournesol: 30 });
+  // (F21 : il puise au coffre)
+  setInv(s, {});
+  auCoffre(s, 'graine_tournesol', 30);
   // (la journée : à chaque tour, il ramasse le tas et verse ; la chaîne tourne entre deux tours)
   let huile = 0;
   for (let k = 0; k < 6; k++) {
@@ -213,8 +215,8 @@ test('« Conduire les machines » : le Moulin et la fournée ; plus qu\'un joueu
   assert(testBatir(s, 'moulin').ok && testBatir(s, 'four').ok, 'le Moulin et le four');
   testFillBatteries(s);
   assert(testBatir(s, 'puits').ok, 'le puits : l\'eau du pain (F6)');
-  addItem(s, 'ble', 40);
-  addItem(s, 'farine', 4);
+  auCoffre(s, 'ble', 40);
+  auCoffre(s, 'farine', 4);
   attribuer(s, v.id, 'chaine');
   assertEqual(tacheManque(s, v, 'chaine'), null);
   const r = tachesNuit(s)[v.id];

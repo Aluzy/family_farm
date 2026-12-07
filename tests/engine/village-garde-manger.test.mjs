@@ -14,7 +14,7 @@
    ========================================================================== */
 
 import { addItem, arriverVillageois, attribuer, awakeMsAtHour, besoinDuVillage, farmTerrain, meteoDuJour, poserBloc, positionVillageois, boiteCounts, botVillageois, contenuGardeManger, countItem, cuisineDuVillage, cuisinesDuVillage, cuisineVillageAllumee, DATA, deposerDuTravail, designerCuisine, designerGardeManger, energieGardeManger, etatGardeManger, executerCommande, fridgeCounts, gardeManger, journeeDuVillage, lieuxDuVillage, ligneGardeManger, moveToFridge, platDuVillage, postesDe, prochainPlat, reglerReserve, runNight, sourceRepas, tableauVillage, tachesNuit, tachesPour, testBatir, testMaisonVillageois, villageoisDe, villageoisNuit, testCoinLibre } from '../../js/engine/index.js';
-import { assert, assertEqual, boite, partie, reach, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, boite, partie, reach, test, poserPortEssai } from './aide.mjs';
 
 const GM = DATA.VILLAGE.GARDE_MANGER;
 const AJ = DATA.FAMILLE.AJ.adulte;
@@ -171,7 +171,7 @@ test('un cuisinier : TACHES.ACTIONS plats par service, du garde-manger au garde-
   const { s, V: [a] } = ile(1, { oeuf: 10 });
   cuisine(s);
   const huile = countItem(s, 'huile');
-  addItem(s, 'huile', 4);
+  auCoffre(s, 'huile', 4);
   attribuer(s, a.id, 'cuisine');
   const r = tachesNuit(s)[a.id];
   assertEqual(r.actions, Math.min(DATA.TACHES.ACTIONS, 3), 'trois plats : dix œufs, trois par plat');

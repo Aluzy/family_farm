@@ -20,7 +20,7 @@ import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJ
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';
-import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -137,7 +137,7 @@ test('le travail : à l\'établi, LOTS lots par jour ; un de plus avec l\'ancien
   v.cadence = 0; // (le repas de la veille, F19 : ici, sans effet ; voir plus bas)
   assertEqual([lotsDuJour(c), actionsDuJour(s, v)], [AR.LOTS, AR.LOTS], 'LOTS');
   v.bourse = 100000;
-  addItem(s, 'minerai_fer', 200); addItem(s, 'bois', 200);
+  auCoffre(s, 'minerai_fer', 200); auCoffre(s, 'bois', 200);
   assertEqual(actionsDuJour(s, v), AR.LOTS, 'l\'argent ne change rien');
   c.jours = AR.ANCIENNETE;
   assertEqual(lotsDuJour(c), AR.LOTS + 1, 'l\'ancienneté : un lot de plus');
@@ -279,7 +279,7 @@ test('l\'Atelier : sans forge, le joueur fait ses clous, ses charnières, ses la
 
 test('le tableau : une ligne par commerce ; l\'artisan rapporte ce qu\'il paie à la ferme', () => {
   const { s, v, c } = forge(2);
-  addItem(s, 'minerai_fer', 40); addItem(s, 'bois', 40);
+  auCoffre(s, 'minerai_fer', 40); auCoffre(s, 'bois', 40);
   v.bourse = 200;
   const cadence = Number(v.cadence) || 0; // (F19 : le repas de la veille, un lot de plus ou de moins)
   runNight(s);
