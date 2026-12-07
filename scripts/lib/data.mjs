@@ -106,6 +106,7 @@ export function sourcesOf(data, id) {
   for (const [nom, r0] of Object.entries((data.RECOLTE && data.RECOLTE.SORTES) || {})) for (const r of [r0, r0.aussi].filter(Boolean)) if (id in (r.fin || {}) || id in (r.coup || {}) || id in (r.chance || {})) out.push(`récolte du grand monde (${nom})`);
   if (it.cueillette) out.push(`cueillette (${it.cueillette})`);
   if (data.DEPART && id in data.DEPART.INVENTAIRE) out.push('DEPART.INVENTAIRE');
+  if (data.ILE && data.ILE.PARTIE && id in (data.ILE.PARTIE.INVENTAIRE || {})) out.push('ILE.PARTIE.INVENTAIRE');
   if (data.DEPART && data.DEPART.ETAT_INITIAL && id in data.DEPART.ETAT_INITIAL.INVENTAIRE) out.push('DEPART.ETAT_INITIAL.INVENTAIRE');
   if (data.FAMILLE && id in data.FAMILLE.RESERVE_DEPART) out.push('FAMILY.RESERVE_DEPART');
   if (it.rachetable !== false) out.push('Marché');

@@ -17,6 +17,7 @@ const NOUVEAUX = [
   'js/engine/ile.js',
   'js/engine/competences.js',
   'js/engine/rangement.js',
+  'js/ui/coffre.js',
   'tests/engine/rangement.test.mjs',
   'js/engine/ile/**/*.js',
   'js/ui/ile-sol.js',

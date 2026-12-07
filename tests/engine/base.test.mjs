@@ -141,10 +141,10 @@ test('données : chaque culture connaît sa découpe sur la carte', () => {
 
 /* ---------- version 1.12 (v2, lot 8) : le départ d'une nouvelle partie ---------- */
 
-test('une nouvelle partie : sur l\'île (docs/jeu.md), 1 500 pièces, une tente, rien de bâti ni à manger', () => {
+test('une nouvelle partie : sur l\'île (docs/jeu.md), 1 500 pièces, une tente, un coffre, rien de bâti ni à manger', () => {
   const s = createNewGame(1);
   assertEqual(farmSeed(s), String((s.rngSeed >>> 0) % 1000000), 'sa ferme : celle de sa graine');
-  assertEqual([s.pieces, inventoryCounts(s), s.potager.parcelles, s.potager.houe, blocsPoses(s)], [1500, { tente: 1 }, [], false, {}]);
+  assertEqual([s.pieces, inventoryCounts(s), s.potager.parcelles, s.potager.houe, blocsPoses(s)], [1500, { tente: 1, coffre: 1 }, [], false, {}]);
   assertEqual([houseRepaired(s), farmOpen(s), s.unlockedTabs.includes('comptoir')], [false, false, false]);
   assertEqual(['panneau', 'batterie'].map((t) => isOwned(starterOf(s, t))), [false, false]);
   assertEqual([s.panneaux[0].allume, s.batteries[0].allume], [false, false]);
