@@ -123,7 +123,7 @@ export function renderAteliers() {
 
 // Corps du menu du Moulin : pas encore construit, son bouton de construction ;
 // construit, le blé disponible (inventaire et Silo), « Moudre » par lot (×1, ×5, ×10), la
-// farine en stock (version 1.23 : la paille se fauche, elle n'est plus ici), puis l'état de l'appareil (énergie, usure, interrupteur).
+// farine en stock (version 1.23 : la paille se fauche, elle n'est plus ici), sans courant ni usure (il tourne comme le four).
 // Les règles (ce que donne un blé, la nuit, le Silo) sont dans « ? ».
 export function renderMoulin() {
   if (!isUnlocked(state, 'moulin')) return '';
@@ -143,8 +143,6 @@ export function renderMoulin() {
   }
   const r = DATA.RECETTES.farine;
   const wheat = Math.floor(wheatTotal(state) + EPS);
-  const d = st.appareil;
-  const ds = deviceStatus(state, d);
   const job = st.tache;
   const pending = millPending(state);
   const flour = DATA.OBJETS[r.sortie];
@@ -162,7 +160,6 @@ export function renderMoulin() {
     work = '<span class="muted">Le Moulin est prêt.</span>';
   }
   const lot = (n) => `<button type="button" class="btn lot-btn${n === 1 ? ' primary' : ''}" data-action="mill-start" data-q="${n}"${wheat >= n ? '' : ' disabled'}><span>×${n}</span><small>${formatNumber(n * each)} s</small></button>`;
-  const stopped = !d.allume || isBroken(d);
   const chip = job ? '<span class="chip">⏳ En marche</span>' : '<span class="chip">✅ Libre</span>';
   return `
     <div class="section-head">
@@ -174,18 +171,11 @@ export function renderMoulin() {
         <span class="card-title"><span>🌾 Moudre : <span class="num">${formatQty(wheat)}</span> ${accord(wheat, 'blé')}</span><span class="chip">${formatNumber(each)} s par blé</span></span>
         <div class="row item-actions lot-btns">${lot(1)}${lot(5)}${lot(10)}</div>
         ${wheat < 1 ? '<span class="alert">Pas de blé à moudre : récolte du blé (le port en vend, pour le semer).</span>' : ''}
-        ${stopped && (job || wheat >= 1) ? `<span class="alert">${isBroken(d) ? '⛔ Le Moulin est en panne : il faut le réparer.' : '⚠️ Le Moulin est arrêté : remets-le en marche.'}</span>` : ''}
         ${work}
       </div>
       <div class="card">
         <span class="card-title"><span>📦 En stock</span></span>
         <span class="mill-stock"><span><span aria-hidden="true">${flour.icone}</span> ${flour.nom} : <strong class="num">${formatQty(countItem(state, r.sortie))}</strong></span></span>
-      </div>
-      <div class="card ancre" id="moulin-appareil">
-        <span class="card-title"><span>⚡ Appareil</span><span class="chip${ds.code === 'panne' ? ' panne' : ''}">${ds.label}</span></span>
-        ${ds.badge ? `<span class="chip warn">⚠️ ${ds.badge}</span>` : ''}
-        ${wearHtml(d)}
-        ${stationControls(d)}
       </div>
     </div>`;
 }

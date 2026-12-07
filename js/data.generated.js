@@ -3916,7 +3916,7 @@ export const RAW_DATA = {
       "debloque": ["recettes"],
       "action": "cuisiner"
     },
-    "moulin": { "nom": "Moulin", "article": "le", "icone": "⚙️", "prixConstruction": 120, "electrique": true, "whParS": 20, "action": "moudre" },
+    "moulin": { "nom": "Moulin", "article": "le", "icone": "⚙️", "prixConstruction": 120, "electrique": false, "action": "moudre" },
     "mortier": { "nom": "Mortier", "article": "le", "icone": "⚱", "prixConstruction": 0, "electrique": false, "action": "broyer" }
   },
   "CUISINE": {
@@ -4774,8 +4774,8 @@ export const RAW_DATA = {
       { "debloque": ["poivron", "ail", "fraise", "ble", "silo", "poulailler", "marche"] },
       { "debloque": ["epinard", "tournesol", "riz", "moulin"] },
       { "debloque": ["houblon", "four", "paturage", "moutons"] },
-      { "debloque": ["chaines", "verger", "ecurie", "vigne"] },
-      { "debloque": ["cacao", "vanille", "cafe", "serre", "energie"] },
+      { "debloque": ["chaines", "verger", "ecurie", "vigne", "energie"] },
+      { "debloque": ["cacao", "vanille", "cafe", "serre"] },
       { "debloque": ["frigo"] },
       { "debloque": [], "note": "une carte postale de Maurice : une enveloppe pour l'île" },
       { "debloque": ["veillee"] }
@@ -4787,7 +4787,7 @@ export const RAW_DATA = {
         "icone": "🐴",
         "note": "elle passe à la ferme chaque jour : vends-lui tes récoltes, achète-lui des graines et les produits des hameaux"
       },
-      "energie": { "sauvage": true, "nom": "Énergie", "icone": "☀️", "note": "panneau solaire et batterie : l'automatisation commence" },
+      "energie": { "sauvage": true, "nom": "Énergie", "icone": "☀️", "note": "panneau solaire et batterie : le courant des chaînes de production" },
       "silo": { "nom": "Silo", "icone": "🛖", "note": "stock de blé ; le blé ne se plante qu'une fois le Silo construit" },
       "poulailler": { "nom": "Poulailler", "icone": "🐔", "note": "poules et œufs (une poule s'attire à l'Atelier : un nid garni)" },
       "four": { "nom": "Four", "icone": "🔥", "note": "pain, gratin, tartes" },

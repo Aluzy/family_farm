@@ -1,7 +1,7 @@
 // Les chaînes de production (js/engine/chaines.js) : un entonnoir, un réservoir (facultatif), des
 // outils et des convoyeurs posés à la suite ; la suite des outils fait la recette, le courant les
 // fait tourner, les produits tombent en tas au bout.
-import { addItem, buildAtelier, chaineDe, chaines, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
+import { addItem, buildAtelier, chaineDe, chaines, COURANT, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, runFor, setInv, test, tireless } from './aide.mjs';
 
 const C = DATA.CHAINES;
@@ -127,6 +127,24 @@ test('chaîne d\'huile : entonnoir, presse, convoyeur ; 3 graines jetées, une h
   testFillBatteries(s);
   runFor(s, secondes + 1);
   assertEqual(morceauxDe(s, 'ferme').length, 1, 'le courant revenu, elle finit');
+});
+
+test('chaînes : seules elles demandent le courant, il faut le panneau solaire ET la batterie posés', () => {
+  const s = usine('huile');
+  const t = rangee(s, 5);
+  poser(s, t, ['entonnoir', 'pressoir', 'convoyeur']);
+  assertEqual(etatChaine(s, t).ok, true);
+  const P = s.panneaux[0], B = s.batteries[0];
+  for (const [p, b] of [[false, true], [true, false], [false, false]]) {
+    P.achete = p;
+    B.achete = b;
+    const c = etatChaine(s, t);
+    assertEqual([c.ok, c.raison], [false, COURANT], `panneau ${p}, batterie ${b}`);
+    assertEqual(diagnosticChaine(s, t).etapes.find((e) => e.id === 'courant').ok, false);
+  }
+  P.achete = true;
+  B.achete = true;
+  assertEqual([etatChaine(s, t).ok, diagnosticChaine(s, t).ok], [true, true]);
 });
 
 test('chaîne de jus avec un réservoir : elle travaille tant qu\'il reste des fruits, les jus s\'entassent au bout', () => {

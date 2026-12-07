@@ -4,7 +4,7 @@ import {
   storageCapacity, storedEnergy, sunlitMs,
 } from './devices.js';
 import { availableEnergy, runFridge } from './fridge.js';
-import { runCooking, runElectricStation } from './kitchen.js';
+import { runCooking } from './kitchen.js';
 import { chapitresAuPas, noteEnergyRecord } from './campaign.js';
 import { awakeHours, nightActive } from './clock.js';
 import { growDue } from './crops.js';
@@ -82,7 +82,6 @@ export const CONSUMERS = [
   // Lot 8 : le frigo est une charge permanente, servie avant les autres pour que
   // la nourriture passe avant les transformations.
   { id: 'frigo', run: runFridge },
-  { id: 'moulin', run: (state, dtMs) => runElectricStation(state, 'moulin', dtMs) },
   // les chaînes de production de la ferme générée (js/engine/chaines.js)
   { id: 'chaines', run: (state, dtMs) => runChaines(state, dtMs) },
 ];

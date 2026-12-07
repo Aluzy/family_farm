@@ -164,7 +164,7 @@ Le code : `js/engine/levels.js` ; les réglages : `data/niveaux.json` (`NIVEAUX`
   (§ 10.3).
 - **Ce que chaque niveau débloque** (`NIVEAUX.liste`) : 1 carotte, patate, tomate ; 2 courgette, aubergine, oignon,
   Cuisine ; 3 poivron, ail, fraise, blé, Silo, Poulailler ; 4 épinard, tournesol, riz, Moulin ; 5 houblon, Four,
-  pâturage, moutons ; 6 chaînes de production, verger, écurie, vigne ; 7 cacao, vanille, café, Serre, énergie et eau ;
+  pâturage, moutons ; 6 chaînes de production, verger, écurie, vigne, énergie (le panneau, la batterie) ; 7 cacao, vanille, café, Serre ;
   8 réfrigérateur ; 10 la veillée.
 - **Le plafond de terre labourée** grandit avec le niveau (`NIVEAUX.TUILES` : 12, 24, 40… 264 tuiles).
 
@@ -209,11 +209,12 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 ### 4.3 L'énergie et l'eau (l'automatisation)
 
 Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseur.js` ; les réglages : `RESEAU`,
-`SOLEIL`, `USURE` (`data/general.json`). Débloqués au niveau 7 (« Énergie et eau »).
+`SOLEIL`, `USURE` (`data/general.json`). Débloqués au niveau 6, avec les chaînes de production.
 
 - **Un panneau, une batterie**, fabriqués à l'Atelier (lingots, planches) et posés ; chacun monte de niveau
-  (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh. L'électricité sert le moulin, les
-  chaînes, le réfrigérateur.
+  (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh. L'électricité sert les
+  chaînes de production, qui demandent **le panneau et la batterie posés** (`chaines.js courantPose`), et le
+  réfrigérateur. Le moulin tourne sans courant, comme le four et la cuisinière.
 - **Le soleil** ne produit qu'entre 7 h et 19 h (`SOLEIL`) ; le soir et la nuit, tout vit sur la batterie. Sans
   batterie, le panneau alimente directement les appareils du moment.
 - **L'eau** vient du **puits**, illimitée, sans électricité : on y remplit l'arrosoir, les villageois et le compagnon y
@@ -694,7 +695,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   l'arrosoir et où puisent les villageois.
 - **F6 — La pompe et la citerne sont retirées** (**fait** ; une vieille partie est remboursée de ses pompes et
   citernes, `reparerPartie`) (`RESEAU.pompe`, `RESEAU.reservoir`, `POMPE`), et la branche Eau de
-  l'arbre avec elles. L'électricité sert le moulin, les chaînes et le réfrigérateur. **Le réservoir des
+  l'arbre avec elles. L'électricité sert les chaînes et le réfrigérateur (plus le moulin). **Le réservoir des
   chaînes** (la trémie de 30 ingrédients) reste. Les recettes qui demandent de l'eau (pain, soupe, café, bière, bocal)
   demandent un puits posé sur l'île ; le prix de l'eau dans le prix des plats (`CUISINE.PRIX_EAU`) ne change pas. Les
   villageois et le compagnon arrosent dès qu'un puits existe.

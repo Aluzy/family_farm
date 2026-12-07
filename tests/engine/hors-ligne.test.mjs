@@ -98,14 +98,14 @@ test('Lot 11 : une préparation plus longue que l\'absence reste en cours', () =
   assert(near(r.enCours[0].reste, 2, 1e-6), `reste ${r.enCours[0].reste}`);
 });
 
-test('Lot 11 : le Moulin s\'arrête hors-ligne quand les batteries sont vides', () => {
+test('le Moulin moud hors-ligne même les batteries vides : il tourne sans courant', () => {
   const s = atelier({ stations: ['four', 'cuisine', 'moulin'] });
   testEmptyBatteries(s);
   storeWheat(s, 1);
   assert(startMilling(s, 1).ok);
   const r = simulateOffline(s, 3600);
-  assertEqual(r.terminees, {}, 'sans énergie, pas de farine');
-  assertEqual(s.stations.moulin.tache.recette, 'farine');
+  assertEqual(r.terminees, { farine: 1 }, 'sans énergie, la farine sort quand même');
+  assertEqual(s.stations.moulin.tache, null);
 });
 
 test('Lot 11 : frigo en panne si la batterie s\'est vidée pendant l\'absence', () => {

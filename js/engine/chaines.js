@@ -1,6 +1,6 @@
 import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
 import { noteRecipeDone } from './campaign.js';
-import { fail, perSecond } from './devices.js';
+import { fail, isOwned, perSecond, starterOf } from './devices.js';
 import { addItem, countItem, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
 import { poserMorceaux } from './outils.js';
@@ -103,6 +103,13 @@ function prelevement(stock, id) {
 // convoyeurs: [cases], bout, recette, produit, ok, raison, capacite, stock, enStock, cycle,
 // tas, whParS, secondes }, ou null (pas d'outil juste après l'entonnoir et son réservoir : ce
 // n'est pas une chaîne, une botteleuse ou un distributeur peut-être).
+// Le courant des chaînes : seules elles en demandent (le moulin tourne sans) ; il faut le panneau solaire ET la
+// batterie posés (docs/jeu.md § 4.3).
+export const COURANT = 'Il faut un panneau solaire et une batterie posés : la chaîne tourne à l\'électricité.';
+export function courantPose(state) {
+  return isOwned(starterOf(state, 'panneau')) && isOwned(starterOf(state, 'batterie'));
+}
+
 export function etatChaine(state, e) {
   const blocs = state.blocs || {}, W = farmTerrain(state).LARGEUR;
   if (role(blocs[e]) !== 'entonnoir') return null;
@@ -133,6 +140,7 @@ export function etatChaine(state, e) {
   if (!convoyeurs.length) out.raison = 'Pose au moins un convoyeur juste à droite du dernier outil : le produit en sort.';
   else if (!surLigne(t) || bloque(t)) out.raison = 'La case au bout du convoyeur doit rester libre : les produits y tombent, en tas.';
   else if (!recette) out.raison = `Ces outils ne vont pas ensemble : ${sortes.map((s) => DATA.ATELIER.BLOCS[s].nom.toLowerCase()).join(', puis ')} ne font rien.`;
+  else if (!courantPose(state)) out.raison = COURANT;
   out.ok = !out.raison;
   return out;
 }
@@ -202,6 +210,8 @@ export function diagnosticChaine(state, tile) {
     bout = { case: fin, libre };
     etapes.push({ id: 'bout', ok: libre, texte: libre ? 'Case libre au bout : les produits y tombent' : 'La case au bout du convoyeur doit rester libre : les produits y tombent, en tas.' });
   }
+  const courant = courantPose(state);
+  etapes.push({ id: 'courant', ok: courant, texte: courant ? 'Panneau solaire et batterie posés' : COURANT });
   const O = C().OUTILS, whParS = sortes.reduce((n, o) => n + ((O[o] && O[o].whParS) || 0), 0);
   const e = ent ? etatChaine(state, suite[0].case) : null;
   return {

@@ -699,15 +699,12 @@ function tourDesMachines(state, def) {
         ajoute({ ok: true, utilise: r.utilise });
       }
     } else if (m.sorte === 'moulin') {
-      const d = state.stations.moulin.appareil;
-      if (d && !d.allume) continue;
       if (millPending(state) > 1) continue;
       const poules = state.poulailler ? Math.ceil((state.poulailler.poules || 0) / Math.max(1, DATA.ANIMAUX.poule.poulesParBle)) * 3 : 0;
       const n = Math.min(Math.max(1, Number(def.MOULIN) || 10), Math.floor(wheatTotal(state)) - (Number(def.GARDE) || 0) - poules);
       if (n < 1) continue;
       const r = commeLeJoueur(state, null, () => startMilling(state, n));
       if (r && r.ok) {
-        courant += n * DATA.RECETTES.farine.temps * DATA.STATIONS.moulin.whParS;
         ajoute({ ok: true, utilise: r.utilise, produit: { [recipeOutput('farine')]: n * recipeOutputQty('farine') } });
       }
     } else if (m.sorte === 'four') {
