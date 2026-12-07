@@ -24,6 +24,9 @@
   // moins `tache` px de rayon (plus large que l'objet), son opacité de `alpha[0]` à `alpha[1]`, qui respire en
   // `periode` ms ; le liseré blanc de l'objet : `lisere` px. (`couleur` : celle des cases à bâtir sans sorte connue.)
   const S = { max: 6, periode: 2000, lueur: 0xffffff, tache: 14, alpha: [0.55, 0.9], lisere: 1, couleur: 0xffd23f };
+  // Les cases à bâtir qui pulsent : leur couleur selon ce qui s'y pose (sinon S.couleur), l'opacité de leur fond et
+  // de leur bord au creux de la pulsation (les paillasses : « les cases vertes qui brillent », js/ui/didacticiel.js).
+  const CASES = { paillasse: 0x7be36b, fond: 0.12, bord: 0.35 };
   const { T } = F.C;
 
   // Une image toute blanche (Phaser 4 : la teinte pleine, comme amis.js, file.js).
