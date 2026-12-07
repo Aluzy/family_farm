@@ -7503,63 +7503,14 @@ export const RAW_DATA = {
     "OBJECTIFS": {
       "SEMAINE": [
         {
-          "titre": "S'installer",
-          "offre": { "graine_carotte": 6 },
-          "recompense": { "xp": 30, "pieces": 20 },
-          "objectifs": [
-            {
-              "id": "atelier",
-              "icone": "🔨",
-              "libelle": "Poser l'Atelier",
-              "sous": "3 pierres et 3 bois, ramassés autour de toi",
-              "taches": [{ "type": "etat", "quoi": "atelier", "guide": "atelier" }]
-            },
-            {
-              "id": "potager",
-              "icone": "🌱",
-              "libelle": "Préparer le potager",
-              "sous": "La houe, 3 cases labourées, un semis",
-              "taches": [
-                { "type": "etat", "quoi": "houe", "guide": "houe" },
-                { "type": "compte", "quoi": "labourer", "n": 3, "guide": "labour" },
-                { "type": "compte", "quoi": "planter", "n": 1, "guide": "semis" }
-              ]
-            }
-          ]
-        },
-        {
-          "titre": "L'eau",
-          "recompense": { "xp": 40, "pieces": 20 },
-          "objectifs": [
-            {
-              "id": "eau",
-              "icone": "💧",
-              "libelle": "Arroser tes semis",
-              "sous": "Le puits, l'arrosoir, puis arroser",
-              "taches": [
-                { "type": "etat", "quoi": "puits", "guide": "puits" },
-                { "type": "etat", "quoi": "arrosoir", "guide": "puits" },
-                { "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }
-              ]
-            },
-            {
-              "id": "faux",
-              "icone": "🌾",
-              "libelle": "Faucher l'herbe haute",
-              "sous": "La faux, puis 6 touffes fauchées",
-              "taches": [{ "type": "etat", "quoi": "faux", "guide": "faux" }, { "type": "compte", "quoi": "faucher", "n": 6, "guide": "fibres" }]
-            }
-          ]
-        },
-        {
           "titre": "Les outils",
-          "recompense": { "xp": 50, "pieces": 20, "objets": { "planche": 4 } },
+          "recompense": { "xp": 40, "pieces": 20, "objets": { "planche": 4 } },
           "objectifs": [
             {
               "id": "outils",
               "icone": "🪓",
               "libelle": "Fabriquer la hache et la pioche",
-              "sous": "Bois, pierres et fibres",
+              "sous": "Bois, pierres et fibres, à l'Atelier",
               "taches": [{ "type": "etat", "quoi": "hache", "guide": "outils" }, { "type": "etat", "quoi": "pioche", "guide": "outils" }]
             },
             {
@@ -7579,7 +7530,34 @@ export const RAW_DATA = {
           ]
         },
         {
-          "titre": "Le confort",
+          "titre": "La nature",
+          "recompense": { "xp": 40, "pieces": 20 },
+          "objectifs": [
+            {
+              "id": "faux",
+              "icone": "🌾",
+              "libelle": "Faucher l'herbe haute",
+              "sous": "La faux, puis 6 touffes fauchées",
+              "taches": [{ "type": "etat", "quoi": "faux", "guide": "faux" }, { "type": "compte", "quoi": "faucher", "n": 6, "guide": "fibres" }]
+            },
+            {
+              "id": "cueillir",
+              "icone": "🫐",
+              "libelle": "Cueillir des fruits sauvages",
+              "sous": "Des mûres sur un roncier, des châtaignes",
+              "taches": [{ "type": "compte", "quoi": "cueillir", "n": 1, "guide": "cueillir" }]
+            },
+            {
+              "id": "ramasser",
+              "icone": "🐚",
+              "libelle": "Ramasser 5 trouvailles",
+              "sous": "Galets, coquillages, champignons : touche-les",
+              "taches": [{ "type": "compte", "quoi": "ramasser", "n": 5, "guide": "recolte_monde" }]
+            }
+          ]
+        },
+        {
+          "titre": "La cuisine",
           "recompense": { "xp": 50, "pieces": 30 },
           "objectifs": [
             {
@@ -7590,18 +7568,38 @@ export const RAW_DATA = {
               "taches": [{ "type": "etat", "quoi": "cuisiniere", "guide": "cuisiniere" }]
             },
             {
-              "id": "cueillir",
-              "icone": "🫐",
-              "libelle": "Cueillir des fruits sauvages",
-              "sous": "Des mûres sur un roncier, des châtaignes",
-              "taches": [{ "type": "compte", "quoi": "cueillir", "n": 1, "guide": "cueillir" }]
+              "id": "plat",
+              "icone": "🍲",
+              "libelle": "Préparer un plat",
+              "sous": "À la cuisinière : un plat rend un geste de plus à chaque outil",
+              "taches": [{ "type": "compte", "quoi": "cuisiner", "n": 1, "guide": "cuisiner" }]
+            }
+          ]
+        },
+        {
+          "titre": "Le potager",
+          "recompense": { "xp": 60, "pieces": 30 },
+          "objectifs": [
+            {
+              "id": "semer",
+              "icone": "🌱",
+              "libelle": "Semer 6 parcelles",
+              "sous": "Laboure d'abord, puis sème",
+              "taches": [{ "type": "compte", "quoi": "planter", "n": 6, "guide": "semis" }]
             },
             {
-              "id": "soigner",
+              "id": "arroser",
               "icone": "💧",
-              "libelle": "Arroser tes plantes",
+              "libelle": "Arroser 6 plantes",
               "sous": "Chaque jour, elles grandissent",
-              "taches": [{ "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }]
+              "taches": [{ "type": "compte", "quoi": "arroser", "n": 6, "guide": "arroser" }]
+            },
+            {
+              "id": "recolter",
+              "icone": "🥕",
+              "libelle": "Récolter 3 cultures",
+              "sous": "Touche une plante mûre",
+              "taches": [{ "type": "compte", "quoi": "recolter", "n": 3, "guide": "recolter" }]
             }
           ]
         },
@@ -7620,33 +7618,35 @@ export const RAW_DATA = {
               "id": "prise",
               "icone": "🍄",
               "libelle": "Récolter quelque chose dehors",
+              "sous": "Un arbre, un rocher, des mûres…",
               "taches": [{ "type": "etat", "quoi": "prise_monde", "guide": "recolte_monde" }]
             }
           ]
         },
         {
-          "titre": "La première vente",
+          "titre": "Le village",
           "recompense": { "xp": 80, "pieces": 40 },
           "objectifs": [
             {
-              "id": "recolte",
-              "icone": "🥕",
-              "libelle": "Récolter une culture",
-              "sous": "Touche une plante mûre",
-              "taches": [{ "type": "compte", "quoi": "recolter", "n": 1, "guide": "recolter" }]
+              "id": "parler",
+              "icone": "💬",
+              "libelle": "Parler à un villageois",
+              "sous": "Touche-le",
+              "taches": [{ "type": "compte", "quoi": "parler", "n": 1, "guide": "parler" }]
+            },
+            {
+              "id": "cadeau",
+              "icone": "🎁",
+              "libelle": "Offrir un cadeau à un villageois",
+              "sous": "Sur sa fiche, ce qu'il aime",
+              "taches": [{ "type": "compte", "quoi": "cadeau_villageois", "n": 1, "guide": "parler" }]
             },
             {
               "id": "vente",
               "icone": "⚓",
-              "libelle": "Vendre une récolte au port",
-              "sous": "Sous la halle, au bout du chemin",
-              "taches": [{ "type": "compte", "quoi": "vendre", "n": 1, "guide": "port" }]
-            },
-            {
-              "id": "replanter",
-              "icone": "🌱",
-              "libelle": "Replanter",
-              "taches": [{ "type": "compte", "quoi": "planter", "n": 1, "guide": "semis" }]
+              "libelle": "Gagner 30 pièces au port",
+              "sous": "Sous la halle, au comptoir",
+              "taches": [{ "type": "compte", "quoi": "vendre", "n": 30, "guide": "port" }]
             }
           ]
         }
@@ -8111,25 +8111,35 @@ export const RAW_DATA = {
       "PHRASE": "Une île, un abri, un port. Tout est à bâtir.",
       "PIECES": 450,
       "PLAT": "gratin_patates",
+      "GRAINES": { "graine_carotte": 6 },
       "LARGEUR": 2,
       "SORTIE": 6,
       "HORS_COULOIR": 4,
-      "PORT": 12,
+      "CHAPITRES": [
+        { "titre": "S'installer", "icone": "⛺" },
+        { "titre": "Faire pousser", "icone": "🌱" },
+        { "titre": "Le village", "icone": "🏘️" },
+        { "titre": "Le port", "icone": "⚓" }
+      ],
       "ETAPES": [
-        { "id": "ramasser", "icone": "🪨", "ligne": "Ramasse 3 pierres et 3 morceaux de bois." },
-        { "id": "atelier", "icone": "🔨", "ligne": "Bâtis l'Atelier." },
-        { "id": "houe", "icone": "🛠️", "ligne": "Fabrique la houe à l'Atelier." },
-        { "id": "labour", "icone": "🟫", "ligne": "Laboure 3 cases d'herbe." },
-        { "id": "semis", "icone": "🌱", "ligne": "Sème une graine." },
-        { "id": "arrosoir", "icone": "💧", "ligne": "Fabrique le puits et l'arrosoir, pose le puits." },
-        { "id": "arroser", "icone": "💦", "ligne": "Remplis l'arrosoir au puits, arrose." },
-        { "id": "recolte", "icone": "🥕", "ligne": "Récolte ta première plante mûre." },
-        { "id": "place", "icone": "🪧", "ligne": "Pose le panneau du village : la place, où arrivent les villageois." },
-        { "id": "maison", "icone": "🏠", "ligne": "Bâtis une maison libre : un lit, une boîte aux lettres." },
-        { "id": "villageois", "icone": "🧑‍🌾", "ligne": "Accueille le premier villageois, sur la place." },
-        { "id": "tache", "icone": "📋", "ligne": "Donne-lui une tâche, sur sa fiche." },
-        { "id": "comptoir", "icone": "⚓", "ligne": "Construis le port, au bord de la mer : son ponton et sa halle." },
-        { "id": "vendre", "icone": "💰", "ligne": "Vends au comptoir du port : le seul moyen de gagner de l'argent." }
+        { "id": "tente", "chapitre": 0, "icone": "⛺", "ligne": "Pose ta tente : c'est là que tu dormiras." },
+        { "id": "ramasser", "chapitre": 0, "icone": "🪨", "ligne": "Ramasse 3 pierres et 3 morceaux de bois." },
+        { "id": "atelier", "chapitre": 0, "icone": "🔨", "ligne": "Bâtis l'Atelier." },
+        { "id": "houe", "chapitre": 0, "icone": "🛠️", "ligne": "Fabrique la houe à l'Atelier." },
+        { "id": "labour", "chapitre": 0, "icone": "🟫", "ligne": "Laboure 3 cases d'herbe." },
+        { "id": "semis", "chapitre": 0, "icone": "🌱", "ligne": "Sème une graine." },
+        { "id": "arrosoir", "chapitre": 1, "icone": "💧", "ligne": "Fabrique le puits et l'arrosoir, pose le puits." },
+        { "id": "arroser", "chapitre": 1, "icone": "💦", "ligne": "Remplis l'arrosoir au puits, arrose." },
+        { "id": "dormir", "chapitre": 1, "icone": "🌙", "ligne": "Le soir, touche ta tente pour dormir : la plante pousse la nuit." },
+        { "id": "recolte", "chapitre": 1, "icone": "🥕", "ligne": "Récolte ta première plante mûre." },
+        { "id": "place", "chapitre": 2, "icone": "🪧", "ligne": "Pose le panneau du village : la place, où arrivent les villageois." },
+        { "id": "murs", "chapitre": 2, "icone": "🧱", "ligne": "Ferme une pièce : des murs tout autour, une porte." },
+        { "id": "lit", "chapitre": 2, "icone": "🛏️", "ligne": "Pose une paillasse dans la pièce." },
+        { "id": "maison", "chapitre": 2, "icone": "🏠", "ligne": "Pose une boîte aux lettres dehors, contre la porte : la maison est libre." },
+        { "id": "villageois", "chapitre": 2, "icone": "🧑‍🌾", "ligne": "Attends le premier villageois : il arrive sur la place, de jour." },
+        { "id": "tache", "chapitre": 2, "icone": "📋", "ligne": "Donne-lui une tâche, sur sa fiche." },
+        { "id": "comptoir", "chapitre": 3, "icone": "⚓", "ligne": "Construis le port, au bord de la mer : son ponton et sa halle." },
+        { "id": "vendre", "chapitre": 3, "icone": "💰", "ligne": "Vends au comptoir du port : le seul moyen de gagner de l'argent." }
       ]
     },
     "SANS_RECIT": {

@@ -17,6 +17,7 @@ import { marcheOuvert } from './devices.js';
 import { hasTool } from './outils.js';
 import { cowCount } from './animals.js';
 import { commencerNouveauDepart } from './depart-ile.js';
+import { didacticielIleActif } from './didacticiel-ile.js';
 
 /* ---------- les objectifs du jour (la refonte du didacticiel, lot 2) ----------
    Une nouvelle partie (commencerObjectifs) commence dans son abri (abri-depart.js) avec la première semaine
@@ -37,7 +38,9 @@ import { commencerNouveauDepart } from './depart-ile.js';
    L'île à bâtir (fiche I7a) : la semaine est celle du nouveau départ
    (DATA.VILLAGE.OBJECTIFS.SEMAINE : sans phrase d'ambiance, ni hameau ni calèche) et les objectifs tirés gagnent
    ceux du port et du village (DATA.VILLAGE.OBJECTIFS.TIRES.LISTE, ajoutés à la liste ; une entrée de même id
-   remplace celle d'avant). */
+   remplace celle d'avant). La refonte du didacticiel (docs/jeu.md § 10.2) : la semaine attend que le didacticiel de
+   l'île finisse (state.objectifs.attente) et ne le répète pas ; un de ses objectifs se change aussi, une fois par
+   jour (state.objectifs.remplaces : { id de l'objectif de la semaine: l'objectif tiré qui le remplace }). */
 
 const ileObjectifs = (state) => (DATA.VILLAGE && DATA.VILLAGE.OBJECTIFS) || null;
 export function semaineDe(state) {
@@ -143,16 +146,18 @@ function jourDef(state) {
 }
 
 // Changer l'objectif `id` du jour tiré (TIRES.CHANGER fois par jour) : un autre est tiré à sa place.
+// (la première semaine aussi, docs/jeu.md § 10.2 : l'objectif changé s'y garde à part, o.remplaces[id])
 export function changerObjectif(state, id) {
-  const o = state.objectifs;
-  if (!o || !o.tire) return fail('Les objectifs de la première semaine ne se changent pas.');
+  const o = state.objectifs, J = o && !o.attente ? jourDef(state) : null;
+  if (!J) return fail('Pas d\'objectifs aujourd\'hui.');
   if (o.recu !== null) return fail('La journée est déjà faite.');
   if ((o.changes || 0) >= TIRES().CHANGER) return fail('Tu as déjà changé un objectif aujourd\'hui.');
-  const i = o.tire.objectifs.findIndex((b) => b.id === id);
+  const liste = objectifsDuJour(state, J), i = liste.findIndex((b) => b.id === id);
   if (i < 0) return fail('Cet objectif n\'est pas au carnet.');
-  const [nouveau] = tirer(state, 1, o.tire.objectifs.map((b) => b.id), `change${o.changes || 0}`);
+  const [nouveau] = tirer(state, 1, liste.map((b) => b.id), `change${o.changes || 0}`);
   if (!nouveau) return fail('Il n\'y a pas d\'autre objectif à tirer pour l\'instant.');
-  o.tire.objectifs[i] = nouveau;
+  if (o.tire) o.tire.objectifs[i] = nouveau;
+  else o.remplaces = { ...(o.remplaces || {}), [id]: nouveau };
   o.changes = (o.changes || 0) + 1;
   return { ok: true, objectif: nouveau };
 }
@@ -160,7 +165,13 @@ export function changerObjectif(state, id) {
 // Peut-on encore changer un objectif aujourd'hui ?
 export function changementPossible(state) {
   const o = state.objectifs;
-  return !!(o && o.tire && o.recu === null && (o.changes || 0) < TIRES().CHANGER);
+  return !!(o && !o.attente && jourDef(state) && o.recu === null && (o.changes || 0) < TIRES().CHANGER);
+}
+
+// Les objectifs du jour `J` : ceux de la semaine, l'objectif changé à sa place.
+function objectifsDuJour(state, J) {
+  const R = state.objectifs.remplaces;
+  return R && typeof R === 'object' ? J.objectifs.map((b) => R[b.id] || b) : J.objectifs;
 }
 
 // Une nouvelle partie : son abri, ses pièces de départ, et le premier jour d'objectifs.
@@ -169,9 +180,11 @@ export function commencerObjectifs(state) {
   if (state.aide) state.aide.fini = true;
   batirAbriDepart(state);
   state.objectifs = { jour: -1, debut: state.day, faits: {}, atteints: [], base: {}, recu: null, fini: false };
-  entrer(state, 0);
   // (fiche I7b : le nouveau départ, la terre vierge, le plat dans l'abri, le didacticiel de l'île)
   if (!state.didacticielIle) commencerNouveauDepart(state);
+  // (docs/jeu.md § 10.2 : la semaine attend que le didacticiel finisse, majObjectifs ; elle ne le répète pas)
+  if (didacticielIleActif(state)) state.objectifs.attente = true;
+  else entrer(state, 0);
   return { ok: true };
 }
 
@@ -179,6 +192,7 @@ export function commencerObjectifs(state) {
 function entrer(state, k) {
   const o = state.objectifs;
   o.jour = k; o.debut = state.day; o.faits = {}; o.atteints = []; o.base = { pris: prises(state) }; o.recu = null; o.changes = 0;
+  delete o.remplaces;
   // (après la semaine : les objectifs tirés du jour)
   o.tire = k >= SEMAINE(state).length ? { titre: 'Les objectifs du jour', intro: '', recompense: recompenseTiree(state), objectifs: tirer(state, TIRES().NOMBRE) } : null;
   const J = SEMAINE(state)[k];
@@ -204,9 +218,9 @@ function avancee(state, t) {
 // attente (fini, le suivant vient demain) } ; null sans objectifs.
 export function carnetDuJour(state) {
   if (!objectifsActifs(state)) return null;
-  const o = state.objectifs, J = jourDef(state);
+  const o = state.objectifs, J = o.attente ? null : jourDef(state);
   if (!J) return null;
-  const objectifs = J.objectifs.map((b) => {
+  const objectifs = objectifsDuJour(state, J).map((b) => {
     const taches = b.taches.map((t) => ({ ...t, ...avancee(state, t) }));
     // (un objectif d'une seule tâche « compte » montre son compte ; sinon ses tâches faites sur leur nombre)
     const une = taches.length === 1 ? taches[0] : null;
@@ -234,6 +248,13 @@ export function tacheAFaire(state) {
 export function majObjectifs(state) {
   if (!objectifsActifs(state)) return null;
   const o = state.objectifs;
+  // (la semaine attend la fin du didacticiel de l'île ; elle commence alors, ce jour-là)
+  if (o.attente) {
+    if (didacticielIleActif(state)) return null;
+    delete o.attente;
+    entrer(state, 0);
+    return { nouveau: 1 };
+  }
   // (une partie du lot 2 qui avait fini sa semaine : le jour suivant, tiré)
   if (o.fini) { o.fini = false; o.recu = Math.min(o.recu === null || o.recu === undefined ? state.day - 1 : o.recu, state.day - 1); }
   if (o.recu !== null && o.recu !== undefined) {
@@ -243,7 +264,7 @@ export function majObjectifs(state) {
   }
   const J = jourDef(state);
   if (!J) { entrer(state, o.jour); return null; }
-  for (const b of J.objectifs) for (const t of b.taches) {
+  for (const b of objectifsDuJour(state, J)) for (const t of b.taches) {
     if (t.type === 'etat' && !o.atteints.includes(t.quoi) && ETATS[t.quoi] && ETATS[t.quoi](state)) o.atteints.push(t.quoi);
   }
   const c = carnetDuJour(state);
@@ -261,6 +282,7 @@ export function allerAuJourObjectifs(state, k) {
   if (!state.objectifs) return fail('Pas d\'objectifs du jour.');
   if (!(k >= 1)) return fail('Ce jour n\'existe pas.');
   state.objectifs.fini = false;
+  delete state.objectifs.attente;
   entrer(state, k - 1);
   return { ok: true };
 }

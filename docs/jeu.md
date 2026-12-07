@@ -481,10 +481,22 @@ boîte aux lettres).
 
 ### 10.1 Le didacticiel de l'île
 
-`js/engine/didacticiel-ile.js`, `js/ui/didacticiel-ile.js` ; les étapes : `VILLAGE.DEPART.ETAPES`. Quatorze étapes :
-ramasser, bâtir l'Atelier, la houe, labourer, semer, le puits et l'arrosoir, arroser, récolter, poser la place, bâtir une maison,
-accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bulle d'une ligne, une flèche dorée ; une
-étape atteinte passe d'elle-même, chacune se passe, rien ne bloque.
+`js/engine/didacticiel-ile.js`, `js/ui/didacticiel-ile.js` ; les étapes : `VILLAGE.DEPART.ETAPES`, les chapitres :
+`VILLAGE.DEPART.CHAPITRES`. Dix-huit étapes en **quatre chapitres** :
+
+1. **S'installer** : poser la tente, ramasser, bâtir l'Atelier, la houe, labourer, semer (les graines du premier semis
+   sont données au départ, `DEPART.GRAINES`) ;
+2. **Faire pousser** : le puits et l'arrosoir, arroser, dormir (toucher sa tente le soir), récolter ;
+3. **Le village** : poser la place, fermer une pièce (des murs, une porte), y poser une paillasse, poser la boîte aux
+   lettres contre la porte (la maison est libre), attendre le premier villageois (la bulle dit ce qui manque : la
+   maison, le délai, les heures d'arrivée), lui confier une tâche ;
+4. **Le port** (il n'ouvre qu'une fois le village fondé, § 9.4) : le bâtir, y vendre (la bulle dit le niveau qui
+   ouvre la vente et les heures du port).
+
+Une bulle d'une ligne, une flèche dorée, le chapitre et le rang (« 🌱 Faire pousser · 8 / 18 ») ; un chapitre fini
+s'annonce. Une étape atteinte passe d'elle-même, chacune se passe, rien ne bloque ; une étape sans bulle écrite montre
+sa ligne des données. Une partie d'avant la refonte reprend au début du nouveau didacticiel et passe d'elle-même, sans
+l'annoncer, ce qu'elle a fait ou passé.
 
 ### 10.2 Les paliers de l'île et les objectifs du jour
 
@@ -492,8 +504,11 @@ accueillir un villageois, lui confier une tâche, bâtir le port, vendre. Une bu
   objets, de l'XP : `NIVEAUX.CHAPITRES_XP`), sans texte à lire. 1 S'installer ; 2 La
   première vente au port ; 3 Le premier villageois ; 4 Les bêtes ; 5 Trois villageois au travail ; 6 Le premier
   commerce ; 7 Un village de dix. La fenêtre « L'île » montre le palier en cours.
-- **Les objectifs du jour** (`js/engine/objectifs.js`, `VILLAGE.OBJECTIFS`) : une première semaine écrite, puis des
-  objectifs tirés à la mesure du niveau, chacun sa récompense ; un jour pas fini reste.
+- **Les objectifs du jour** (`js/engine/objectifs.js`, `VILLAGE.OBJECTIFS`) : ils **commencent quand le didacticiel
+  finit** (ou est passé) et ne le répètent pas. Une première semaine écrite de six jours (les outils, la nature, la
+  cuisine, le potager, l'île, le village), puis des objectifs tirés à la mesure du niveau, chacun sa récompense ; un
+  jour pas fini reste. **Un objectif se change, une fois par jour, la première semaine aussi** (`TIRES.CHANGER`) : une
+  tâche impossible ne bloque jamais le carnet.
 
 ### 10.3 Plus d'arbre des technologies : l'XP
 

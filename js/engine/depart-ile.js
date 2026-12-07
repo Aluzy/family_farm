@@ -91,7 +91,7 @@ function platDansLAbri(state) {
 /* ---------- la partie commence ---------- */
 
 // Une partie neuve du chantier commence (après l'abri : objectifs.js commencerObjectifs) : le nom de l'île (proposé
-// s'il n'est pas choisi), ses pièces de départ (DEPART.PIECES, à la place de DEPART.PIECES_SAUVAGE), le plat dans l'abri, le didacticiel de l'île. Une fois
+// s'il n'est pas choisi), ses pièces de départ (DEPART.PIECES, à la place de DEPART.PIECES_SAUVAGE), le plat dans l'abri, les graines du premier semis, le didacticiel de l'île. Une fois
 // par partie (state.didacticielIle le dit). → { ok, plat }.
 export function commencerNouveauDepart(state) {
   if (state.didacticielIle) return fail('Le nouveau départ est déjà fait.');
@@ -102,6 +102,8 @@ export function commencerNouveauDepart(state) {
   if (!state.dehors || typeof state.dehors !== 'object') state.dehors = nouveauDehors();
   state.dehors.ferme = 'vierge';
   const plat = platDansLAbri(state);
+  // (les graines du premier semis du didacticiel : la semaine d'objectifs, qui les offrait, attend qu'il finisse)
+  for (const [item, n] of Object.entries(D().GRAINES || {})) addItem(state, item, n);
   commencerDidacticielIle(state);
   return { ok: true, plat };
 }
