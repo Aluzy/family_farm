@@ -139,8 +139,9 @@ export function ageLots(store, nuits, perdus) {
    ensemble, takeItem prend au sac d'abord, puis au coffre. Ce qui entre (addItem) va au sac ; quand la carte a son
    personnage (state.ramassage : le vrai jeu, pas les essais ni le monde en ligne), seulement ce qui y tient, le reste
    tombe au sol en tas à reprendre (state.auSol = [{ id, case, items: { item: qté } }] : la case est celle du
-   personnage, posée par la carte). Le travail d'un villageois (taches.js, state.versCoffre le temps de son geste)
-   entre au coffre. Le reste du jeu (le sac, le coffre, le sol) : js/engine/rangement.js. */
+   personnage, posée par la carte). Le travail d'un villageois (taches.js) se fait avec son sac : state.inventaire est
+   le sien le temps de son geste, et state.porteur = { cases } (RANGEMENT.VILLAGEOIS) ; son sac plein, il le vide au
+   coffre (viderAuCoffre) ; le coffre plein, le reste tombe au sol au pied du coffre (c'est au joueur, rien ne se perd). Le reste du jeu (le sac, le coffre, le sol) : js/engine/rangement.js. */
 
 // Le coffre (créé s'il manque) : { items }.
 export function coffreDe(state) {
@@ -165,6 +166,7 @@ export function niveauRangement(state, sorte) {
 }
 // Les cases du sac et du coffre, à leur niveau (Infinity sans réglage).
 export function casesDuSac(state) {
+  if (state && state.porteur) return state.porteur.cases;
   const L = DATA.RANGEMENT && DATA.RANGEMENT.SAC;
   return Array.isArray(L) ? L[niveauRangement(state, 'sac') - 1] : Infinity;
 }
@@ -198,20 +200,47 @@ export function placeAuCoffre(state, item) {
 // Le sac est-il limité ? (le vrai jeu : la carte a son personnage ; RANGEMENT.LIMITE, le temps que l'interface montre
 // le coffre et le sol)
 export function sacLimite(state) {
+  if (state && state.porteur) return true;
   return !!(state && state.ramassage && DATA.RANGEMENT && DATA.RANGEMENT.LIMITE !== false);
 }
 
 // Pose `qty` unités de `item` au sol, au pied du personnage (un tas sans case : la carte lui donne la sienne).
-export function poserAuSol(state, item, qty) {
+// `ou` 'coffre' : au pied du coffre (ce qu'un villageois y apporte, le coffre plein : un tas marqué coffre, que la carte
+// pose à côté de lui).
+export function poserAuSol(state, item, qty, ou = null) {
   if (!(qty > 0)) return;
   if (!Array.isArray(state.auSol)) state.auSol = [];
-  let tas = state.auSol.find((t) => t && t.case === null);
+  const auCoffre = ou === 'coffre';
+  let tas = state.auSol.find((t) => t && t.case === null && !!t.coffre === auCoffre);
   if (!tas) {
     const id = state.auSol.reduce((m, t) => Math.max(m, (t && t.id) || 0), 0) + 1;
-    tas = { id, case: null, items: {} };
+    tas = { id, case: null, ...(auCoffre ? { coffre: true } : {}), items: {} };
     state.auSol.push(tas);
   }
   tas.items[item] = (tas.items[item] || 0) + qty;
+}
+
+// Vide tout le rangement `store` ({ item: [lots] } : le sac d'un villageois) : au coffre, autant qu'il y tient ; le
+// reste tombe au sol au pied du coffre (ce qu'il porte est au joueur : il ne le garde pas). → { coffre: { item: n },
+// sol: { item: n } }.
+export function viderAuCoffre(state, store) {
+  const out = { coffre: {}, sol: {} };
+  const C = coffreDe(state).items;
+  for (const item of Object.keys(store || {}).sort()) {
+    const lots = lotList(store, item);
+    const q = lots.reduce((t, l) => t + l.qty, 0);
+    const n = Math.min(q, placePour(C, casesDuCoffre(state), item));
+    if (n > 0) {
+      rangerLots(C, item, pullLots(lots, n));
+      out.coffre[item] = n;
+    }
+    if (q - n > 0) {
+      poserAuSol(state, item, q - n, 'coffre');
+      out.sol[item] = q - n;
+    }
+    delete store[item];
+  }
+  return out;
 }
 
 // Le sac seul, sans le coffre.
@@ -223,14 +252,19 @@ export function countCoffre(state, item) {
 }
 
 // Ce dont le joueur dispose : le sac et le coffre.
+// (un villageois au travail, tant que le joueur ne peut pas encore déposer au coffre, RANGEMENT.LIMITE éteint : il
+// puise aussi, en dernier, dans le sac du joueur, state.porteur.aussi ; taches.js avecSonSac)
+function aussi(state) {
+  return state.porteur && state.porteur.aussi && typeof state.porteur.aussi === 'object' ? state.porteur.aussi : null;
+}
 export function countItem(state, item) {
-  return countSac(state, item) + countCoffre(state, item);
+  return countSac(state, item) + countCoffre(state, item) + lotList(aussi(state), item).reduce((t, lot) => t + lot.qty, 0);
 }
 
 // Quantités totales par item (le sac et le coffre) : { item: quantité }, sans les items à zéro.
 export function inventoryCounts(state) {
   const out = {};
-  for (const item of new Set([...Object.keys(state.inventaire), ...Object.keys(coffreItems(state) || {})])) {
+  for (const item of new Set([...Object.keys(state.inventaire), ...Object.keys(coffreItems(state) || {}), ...Object.keys(aussi(state) || {})])) {
     const n = countItem(state, item);
     if (n > 0) out[item] = n;
   }
@@ -259,11 +293,16 @@ function rangerLots(store, item, pulled) {
 // villageois.
 export function addLot(state, item, qty, origin) {
   const morceau = (n) => [newLot(n, shelfLife(item), origin)];
-  if (state.versCoffre) {
-    rangerLots(coffreDe(state).items, item, morceau(qty));
+  let n = sacLimite(state) ? Math.min(qty, placeDansLeSac(state, item)) : qty;
+  // (un villageois au travail, son sac plein : il le vide au coffre, puis y range ; ce qui ne tient toujours pas tombe
+  // au pied du coffre)
+  if (state.porteur && n < qty) {
+    viderAuCoffre(state, state.inventaire);
+    n = Math.min(qty, placeDansLeSac(state, item));
+    if (n > 0) rangerLots(state.inventaire, item, morceau(n));
+    poserAuSol(state, item, qty - n, 'coffre');
     return;
   }
-  const n = sacLimite(state) ? Math.min(qty, placeDansLeSac(state, item)) : qty;
   if (n > 0) rangerLots(state.inventaire, item, morceau(n));
   if (qty - n > 0) poserAuSol(state, item, qty - n);
 }
@@ -279,7 +318,7 @@ export function addItem(state, item, qty) {
 export function tirerLots(state, item, n) {
   const out = [];
   let reste = Math.max(0, n);
-  for (const store of [state.inventaire, coffreItems(state)]) {
+  for (const store of [state.inventaire, coffreItems(state), aussi(state)]) {
     if (!store || reste <= 0) continue;
     const lots = lotList(store, item);
     const pris = pullLots(lots, reste);

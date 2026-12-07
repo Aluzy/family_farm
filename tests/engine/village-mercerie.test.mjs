@@ -18,7 +18,7 @@ import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, 
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { auChaud } from '../../js/engine/villageois-journee.js';
-import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS, M = AR.COMMERCES.mercerie;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -81,8 +81,8 @@ test('la mercerie : la tâche des bêtes, le rouet et le métier, son enseigne ;
 
 test('de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau teint, en trois jours d\'artisan', () => {
   const { s, v, c } = mercerie();
-  addItem(s, 'laine', 6 + AR.GARDE);
-  addItem(s, 'colorant_rouge', 1 + AR.GARDE);
+  auCoffre(s, 'laine', 6 + AR.GARDE);
+  auCoffre(s, 'colorant_rouge', 1 + AR.GARDE);
   const pieces = s.pieces, debut = s.day;
   // (nourris d'ingrédients de base : la cadence de leur tâche, sans le +1 d'un plat ; docs/jeu.md F19)
   boite(s, { patate: 400 });

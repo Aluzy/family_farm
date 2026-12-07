@@ -2,7 +2,7 @@ import { DATA, prixIle, recipeOutput, recipeOutputQty } from './catalog.js';
 import { fail } from './devices.js';
 import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
-import { inventoryCounts, takeItem } from './inventory.js';
+import { casesPrises, inventoryCounts, takeItem, viderAuCoffre } from './inventory.js';
 import { canFeedHen, feedAllHens, hensToFeed, wheatTotal, woolReady, shear } from './animals.js';
 import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
 import { puitsPose } from './arrosoir.js';
@@ -635,16 +635,11 @@ function commeLeJoueur(state, outil, fn) {
   // (F14 : l'effet du plat du joueur n'est pas le sien)
   const effet = state.effetPlat;
   delete state.effetPlat;
-  // (le coffre : ce que produit son travail y entre, pas dans le sac du joueur ; inventory.js addLot)
-  const versCoffre = state.versCoffre;
-  state.versCoffre = true;
   let r;
   try {
     r = fn();
     apresPrep();
   } finally {
-    if (versCoffre === undefined) delete state.versCoffre;
-    else state.versCoffre = versCoffre;
     if (competences === undefined) delete state.competences;
     else state.competences = competences;
     if (effet) state.effetPlat = effet;
@@ -982,6 +977,43 @@ function noterAction(v, T, r) {
 }
 const CHAMPS_GARDES = 60;
 
+/* ---------- F21 lot 2 : le sac du villageois (docs/jeu.md § 16) ----------
+   Chacun a son sac (v.sac = { items: { objet: [lots] } }) de RANGEMENT.VILLAGEOIS cases (de RANGEMENT.PILE). Le temps
+   de son travail, c'est son inventaire (avecSonSac : state.inventaire, state.porteur ; inventory.js) : ce qu'il produit
+   y entre, ce qu'il utilise vient de son sac puis du coffre (et, tant que RANGEMENT.LIMITE est éteint, en dernier du sac
+   du joueur, qui ne peut pas encore déposer au coffre). Il le vide au coffre quand il est plein (inventory.js
+   addLot), quand ses actions du jour sont faites, et la nuit ; ce qu'il porte est au joueur : le coffre plein, ce qui
+   n'y tient pas tombe au sol au pied du coffre (state.auSol, un tas « coffre »), son sac se vide toujours. */
+
+// Le sac du villageois `v` (créé s'il manque) : { items }.
+export function sacDuVillageois(v) {
+  if (!objet(v.sac) || !objet(v.sac.items)) v.sac = { items: {} };
+  return v.sac;
+}
+const casesVillageois = () => (DATA.RANGEMENT && DATA.RANGEMENT.VILLAGEOIS) || 10;
+
+// `fn()` avec le sac de `v` pour inventaire. → son résultat.
+function avecSonSac(state, v, fn) {
+  const sac = sacDuVillageois(v), inv = state.inventaire, porteur = state.porteur;
+  state.inventaire = sac.items;
+  // (tant que le joueur ne peut pas encore déposer au coffre, RANGEMENT.LIMITE éteint : il puise aussi, en dernier, dans
+  // le sac du joueur ; inventory.js)
+  state.porteur = { cases: casesVillageois(), ...(DATA.RANGEMENT && DATA.RANGEMENT.LIMITE === false ? { aussi: inv } : {}) };
+  try {
+    return fn();
+  } finally {
+    sac.items = objet(state.inventaire) ? state.inventaire : {};
+    state.inventaire = inv;
+    if (porteur === undefined) delete state.porteur;
+    else state.porteur = porteur;
+  }
+}
+
+// Il vide son sac au coffre ; ce qui n'y tient pas tombe au pied du coffre. → { coffre: { objet: n }, sol: { objet: n } }.
+export function deposerSonSac(state, v) {
+  return viderAuCoffre(state, sacDuVillageois(v).items);
+}
+
 // Il fait ses actions dues jusqu'à `dues` ; une action sans rien à faire se retente ESSAI h plus tard (sauf la
 // nuit, qui fait le reste d'un coup : `nuit`). → les actions faites.
 function travailler(state, v, dues, nuit = false) {
@@ -997,10 +1029,12 @@ function travailler(state, v, dues, nuit = false) {
     if (s && s.lieu) pres = Number.isInteger(s.lieu.vers) ? s.lieu.vers : s.lieu.case;
   }
   for (let garde = 0; (Number(T.gestes) || 0) < dues && garde < 60; garde++) {
+    // (F21 : son sac plein, il le vide au coffre, le reste au pied du coffre)
+    if (casesPrises(sacDuVillageois(v).items) >= casesVillageois()) deposerSonSac(state, v);
     travailleur = v;
     let r;
     try {
-      r = uneAction(state, v, pres);
+      r = avecSonSac(state, v, () => uneAction(state, v, pres));
     } finally {
       travailleur = null;
     }
@@ -1008,9 +1042,11 @@ function travailler(state, v, dues, nuit = false) {
     noterAction(v, T, r);
     // (fiche I3e : ce qui se mange va au garde-manger commun, jusqu'à sa réserve ; le plat de la cuisine du village y est déjà ;
     // un artisan vend ce qu'il fait à son comptoir, rien n'en vient au coffre)
-    if (!r.garde && !(tacheDef(v.tache) || {}).commerce) deposerDuTravail(state, r.produit);
+    if (!r.garde && !(tacheDef(v.tache) || {}).commerce) avecSonSac(state, v, () => deposerDuTravail(state, r.produit));
     n++;
   }
+  // (F21 : ses actions du jour faites, il vide son sac au coffre)
+  if ((Number(T.gestes) || 0) >= actionsDuJour(state, v)) deposerSonSac(state, v);
   return n;
 }
 
@@ -1055,6 +1091,8 @@ export function tachesNuit(state) {
   for (const v of auTravail) if (auxServices(v) && !repasDuJour(state, v)) v.travail.repas = repasDuMidi(state, v);
   for (const v of auTravail) travailler(state, v, actionsDuJour(state, v), true);
   for (const v of V) out[v.id] = { tache: v.tache, actions: v.travail.actions, produit: { ...v.travail.produit } };
+  // (F21 : la nuit, chacun vide son sac au coffre ; le coffre plein, le reste au pied du coffre)
+  for (const v of villageoisDe(state)) if (objet(v.sac)) deposerSonSac(state, v);
   return Object.keys(out).length ? out : null;
 }
 

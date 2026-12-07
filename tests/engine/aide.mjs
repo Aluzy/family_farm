@@ -11,6 +11,8 @@
 import { test } from 'node:test';
 import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { gestesDe, toutVoir } from '../../js/engine/index.js';
+import { coffreDe as coffreDeAide, freshLot as freshLotAide } from '../../js/engine/inventory.js';
+import { deposerSonSac as deposerSonSacAide } from '../../js/engine/taches.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
 import { estEau as estEauAide } from '../../js/engine/ile/vie.js';
 import { refusPoseIle as refusPoseIleAide } from '../../js/engine/ile/village.js';
@@ -439,4 +441,17 @@ export function poserPortEssai(s) {
     port = mieux;
   }
   return Number(port);
+}
+
+// F21 (le sac et le coffre) : les villageois puisent dans leur sac et dans le coffre, pas dans le sac du joueur.
+// auCoffre : `n` unités de `item` posées au coffre (sans limite de cases) ; toutDeposes : chaque villageois vide son sac
+// au coffre (ce qu'il a produit, que le joueur compte ensuite).
+export function auCoffre(s, item, n) {
+  const C = coffreDeAide(s).items;
+  C[item] = [...(Array.isArray(C[item]) ? C[item] : []), freshLotAide(item, n)];
+  return s;
+}
+export function toutDeposes(s) {
+  for (const v of Array.isArray(s.villageois) ? s.villageois : []) deposerSonSacAide(s, v);
+  return s;
 }
