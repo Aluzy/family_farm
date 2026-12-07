@@ -358,6 +358,7 @@ export function cueillirMonde(state, id, variante, depuis) {
   donner(state, items);
   finir(state, o, G);
   exercer(state, 'cueillette');
+  noterObjectif(state, 'cueillir');   // (les objectifs du jour : sur l'île, la cueillette se note ici)
   return { ok: true, items };
 }
 

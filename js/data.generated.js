@@ -7585,15 +7585,15 @@ export const RAW_DATA = {
             {
               "id": "cuisiniere",
               "icone": "🍳",
-              "libelle": "Poser la cuisinière dans l'abri",
-              "sous": "6 pierres, 4 planches",
+              "libelle": "Poser la cuisinière dans une pièce close",
+              "sous": "Des murs tout autour, une porte ; 6 pierres, 4 planches",
               "taches": [{ "type": "etat", "quoi": "cuisiniere", "guide": "cuisiniere" }]
             },
             {
               "id": "cueillir",
               "icone": "🫐",
-              "libelle": "Cueillir des baies",
-              "sous": "Touche un buisson qui en porte",
+              "libelle": "Cueillir des fruits sauvages",
+              "sous": "Des mûres sur un roncier, des châtaignes",
               "taches": [{ "type": "compte", "quoi": "cueillir", "n": 1, "guide": "cueillir" }]
             },
             {
@@ -7615,13 +7615,6 @@ export const RAW_DATA = {
               "icone": "🧭",
               "libelle": "Ouvrir la carte de l'île",
               "taches": [{ "type": "compte", "quoi": "carte", "n": 1, "guide": "carte" }]
-            },
-            {
-              "id": "sortie",
-              "icone": "🛤",
-              "libelle": "Sortir de la ferme",
-              "sous": "Suis le chemin de terre",
-              "taches": [{ "type": "etat", "quoi": "sortie", "guide": "sortie" }]
             },
             {
               "id": "prise",
