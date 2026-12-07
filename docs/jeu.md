@@ -302,6 +302,12 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   **Le bonus de fraîcheur** : un plat à effet pris au frigo alimenté (on le prend là d'abord) fait durer son effet
   **1,5 fois plus longtemps** (`FRIGO.FRAICHEUR` : le café 6 h → 9 h, la tarte 6 h → 9 h, la bière 4 h → 6 h) ; les
   plats « jusqu'au soir » (22 h) n'en gagnent rien, la nuit les arrête de toute façon (`js/engine/ile/effets-plats.js`).
+- **Le sac et le coffre** (F21 ; `js/engine/rangement.js`, `RANGEMENT` dans `data/equipement.json`) : le sac (l'inventaire)
+  et le coffre de la maison ont des cases de 99 unités d'un même objet, plus nombreuses à chaque niveau (l'Atelier). Le
+  joueur puise dans les deux ; ce qui ne tient pas dans le sac tombe au sol (`state.auSol`), en tas à reprendre
+  (`sol.ramasser`). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
+  (`coffre.*`). Une partie d'avant range au coffre ce qui ne tient pas dans son sac (les graines et les aliments
+  restent au sac), rien ne se perd.
 - **La péremption** (5 à 7 nuits hors du frigo selon l'aliment) existe dans le code mais est **coupée**
   (`PENALITES.PEREMPTION` : § 13).
 - **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.
@@ -881,6 +887,16 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      8 actions et leurs repas du jour (**fait** : § 8.2, § 8.3 ; deux services de `TACHES.ACTIONS`, le repas de midi,
      +1 par palier d'outil et par service, seuls labourer et arroser comptent aux champs ; le +2 du restaurant pour le
      joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins (**fait** : le point 7).
+- **F21 — Le sac et le coffre.** Le sac du joueur a des **cases** : une case tient **99 unités** d'un même objet
+  (`RANGEMENT.PILE`) ; le sac a **12, 18, 24, 32, 40 cases** selon son niveau, le coffre de la maison **24, 36, 48, 72,
+  96** (`RANGEMENT.SAC`, `COFFRE`) ; le niveau suivant se fabrique à l'Atelier (`sac_2`… `coffre_2`…). Le nouveau sac
+  remplace le sac à provisions. Le joueur **puise dans son sac et dans le coffre** (bâtir, cuisiner, fabriquer) ; ce qui
+  ne tient plus dans le sac **tombe au sol**, en tas à reprendre. Un villageois a un sac de **10 cases**
+  (`RANGEMENT.VILLAGEOIS`) : ce qu'il produit y entre, il le dépose au coffre. Le menu du coffre envoie les aliments au
+  réfrigérateur ou à la boîte à nourriture. Les lots : 1. le moteur (**fait** : le sac, le coffre, le sol, les niveaux,
+  la reprise des parties ; le travail des villageois entre au coffre ; la limite du sac reste éteinte, `LIMITE`, tant
+  que l'interface ne montre pas le sol) ; 2. le sac des villageois et le dépôt ; 3. l'interface (le coffre, le sol, le
+  dessin du coffre) et le retrait du sac à provisions.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

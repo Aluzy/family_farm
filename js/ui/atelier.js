@@ -12,7 +12,7 @@ import { executer } from './commandes.js';
 import { atelierConstruit, craftStatus, ramasser, recetteDebloquee } from '../engine/atelier.js';
 import { carnetPlansHtml } from './plans.js';
 import { recettesDidacticiel } from '../engine/didacticiel.js';
-import { countItem } from '../engine/inventory.js';
+import { countItem, niveauRangement } from '../engine/inventory.js';
 import { hasTool, toolDef } from '../engine/outils.js';
 import { niveauOutil, niveauxDe } from '../engine/ile/niveaux-outils.js';
 import { cowCount, sheepCount } from '../engine/animals.js';
@@ -150,6 +150,8 @@ export function ongletRecette(id) {
   if (r.outil) return 'outils';
   // (fiche 7c : les bêtes qu'on attire, le cheval : l'Élevage)
   if (r.animal || r.cheval || r.sacoche) return 'elevage';
+  // (le niveau suivant du sac ou du coffre : js/engine/rangement.js)
+  if (r.rangement) return 'equipement';
   if (estEquipement(sortieDe(id)) || sortieDe(id) === DATA.EQUIPEMENT.TENTE) return 'equipement';
   const b = blocDe(id);
   return (b && categorieBloc(b)) || 'materiaux';
@@ -201,6 +203,7 @@ function icone(id) {
   if (r.animal) return DATA.ANIMAUX[r.animal].icone;
   if (r.cheval) return DATA.CHEVAL.ICONE;
   if (r.sacoche) return '👜';
+  if (r.rangement) return r.rangement === 'sac' ? '🎒' : '🧰';
   // (un bloc : la même icône que dans le menu Construire ; une machine, son dessin de la carte)
   const b = !r.outil && blocDe(id);
   if (b) return iconeBloc(b);
@@ -220,6 +223,7 @@ function stock(id) {
   if (r.animal) return String(r.animal === 'poule' ? state.poulailler.poules : r.animal === 'mouton' ? sheepCount(state) : cowCount(state));
   if (r.cheval) return chevalPossede(state) ? '✓' : '';
   if (r.sacoche) return sacocheCheval(state) ? '✓' : '';
+  if (r.rangement) return niveauRangement(state, r.rangement) >= r.niveau ? '✓' : '';
   // (un outil à niveaux, la pioche, la canne : ✓ sur celui qu'on a, et les niveaux d'avant)
   if (r.outil && niveauxDe(r.outil)) return niveauOutil(state, r.outil) >= (r.niveau || 1) ? '✓' : '';
   return r.outil ? (hasTool(state, r.outil) ? '✓' : '') : String(countItem(state, sortieDe(id)));
@@ -235,7 +239,7 @@ function caseRecette(id, choisie) {
 // le bouton Fabriquer (grisé, avec ce qui manque).
 function detailHtml(id) {
   const r = DATA.ATELIER.RECETTES[id], st = craftStatus(state, id), n = stock(id);
-  const garde = r.sacoche ? (n ? 'sur ton cheval' : '') : r.outil || r.cheval ? (n ? (r.cheval ? 'il est à l\'Écurie' : 'déjà dans ta roue des outils') : '') : r.animal ? `${n} à la ferme` : `${n} en stock`;
+  const garde = r.rangement ? (n ? 'déjà à ce niveau' : `aujourd'hui au niveau ${niveauRangement(state, r.rangement)}`) : r.sacoche ? (n ? 'sur ton cheval' : '') : r.outil || r.cheval ? (n ? (r.cheval ? 'il est à l\'Écurie' : 'déjà dans ta roue des outils') : '') : r.animal ? `${n} à la ferme` : `${n} en stock`;
   // (un bloc : son icône du menu, en petit)
   const ico = (item) => (blocDe(id) && DATA.ATELIER.BLOCS[blocDe(id)].objet === item ? `<span class="atelier-mini">${icone(id)}</span>` : DATA.OBJETS[item].icone);
   const donne = r.sortie ? Object.entries(r.sortie).map(([item, q]) => `<span class="chip">${q} ${ico(item)}</span>`).join('') : `<span class="chip">${icone(id)}</span>`;
@@ -245,7 +249,7 @@ function detailHtml(id) {
       <div class="atelier-detail-txt">
         <span class="atelier-detail-nom">${nom(id)}${garde ? ` <span class="muted">(${garde})</span>` : ''}</span>
         <span class="chips">${besoinHtml(r.entrees)}<span class="atelier-fleche" aria-hidden="true">➜</span>${donne}</span>
-        ${estEquipement(sortieDe(id)) ? `<span class="muted">${effetTexte(sortieDe(id))} Se porte depuis la Famille.</span>` : sortieDe(id) === DATA.EQUIPEMENT.TENTE ? '<span class="muted">Pour dormir loin de la ferme. Se porte depuis la Famille (à côté du sac).</span>' : ''}
+        ${r.rangement ? `<span class="muted">${DATA.RANGEMENT[r.rangement === 'sac' ? 'SAC' : 'COFFRE'][r.niveau - 1]} cases (une case tient ${DATA.RANGEMENT.PILE} d'un même objet).</span>` : estEquipement(sortieDe(id)) ? `<span class="muted">${effetTexte(sortieDe(id))} Se porte depuis la Famille.</span>` : sortieDe(id) === DATA.EQUIPEMENT.TENTE ? '<span class="muted">Pour dormir loin de la ferme. Se porte depuis la Famille (à côté du sac).</span>' : ''}
       </div>
       <button type="button" class="btn${st.ok ? ' primary' : ''}" data-action="atelier-fabriquer" data-recette="${id}"${st.ok ? '' : ` disabled title="${st.raison}"`}>Fabriquer</button>
     </div>`;
@@ -319,6 +323,7 @@ registerActions({
     if (r.animal === 'cheval') notify(`${DATA.CHEVAL.ICONE} Un cheval s'approche, attiré par les friandises : le voilà à l'Écurie. Monte en selle avec sa case de la roue des outils.`);
     else if (r.animal) notify(`${DATA.ANIMAUX[r.animal].icone} ${r.animal === 'poule' ? 'Une poule du pays vient s\'installer au Poulailler' : `${r.animal === 'mouton' ? 'Un mouton' : 'Une vache'} des prés voisins vient à l'Étable`}.`);
     else if (r.outil) notify(`${toolDef(r.outil).ICONE} ${nom(target.dataset.recette)} : ${toolDef(r.outil).ARTICLE === 'un' ? 'fabriqué' : 'fabriquée'}.`);
+    else if (R.rangement) notify(`${icone(target.dataset.recette)} ${R.rangement === 'sac' ? 'Ton sac' : 'Le coffre'} passe au niveau ${R.niveau} : ${DATA.RANGEMENT[R.rangement === 'sac' ? 'SAC' : 'COFFRE'][R.niveau - 1]} cases.`);
     else if (R.meuble) notify(`🏠 ${DATA.MEUBLES[R.meuble].nom} : dans l'inventaire, à poser dans la maison avec 🔨${DATA.MEUBLES[R.meuble].bonheur ? ` · 😊 +${DATA.MEUBLES[R.meuble].bonheur}` : ''}`);
     // fiche 10 : « Fabriquer » répété fait monter une seule notification (« +1 », « +2 »…) ;
     // une autre recette en commence une autre

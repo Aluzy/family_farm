@@ -3,7 +3,7 @@ import { EPS } from './base.js';
 import { buildWith, fail, isBroken, makeDevice, nextLevelCost, perSecond, perTick, upgradeWith } from './devices.js';
 import { drawEnergy, drawNightEnergy } from './energy.js';
 import {
-  addItem, ageLots, countItem, penalite, isFridgeable, isPerishable, keepLots, lotList, lotRank, lotsOf, pullLots, pushLots, takeItem,
+  addItem, ageLots, countItem, countSac, penalite, isFridgeable, isPerishable, keepLots, lotList, lotRank, lotsOf, placeDansLeSac, pullLots, pushLots, rentrerLots, sacLimite, takeItem, tirerLots,
 } from './inventory.js';
 import { newFridgeNightStats, newNightStats } from './family.js';
 import { rangerBoite } from './repas.js';
@@ -128,9 +128,7 @@ export function moveToFridge(state, item, qty) {
   // version 1.10 : seulement ce qui tient
   const n = Math.min(asked, fridgeRoom(state));
   if (n <= 0) return fail(`Le frigo est plein (${fridgeCapacity(state)} unités).`);
-  const inv = lotsOf(state, item);
-  const pulled = pullLots(inv, n);
-  keepLots(state.inventaire, item, inv);
+  const pulled = tirerLots(state, item, n);
   const lots = fridgeLots(state, item);
   pushLots(lots, pulled);
   state.frigo.items[item] = lots;
@@ -148,7 +146,7 @@ export function moveAllToFridge(state, garder = {}) {
   let total = 0;
   for (const item of Object.keys(state.inventaire)) {
     if (!isFridgeable(item)) continue;
-    let libre = Math.floor(countItem(state, item) - (garder[item] || 0) + EPS);
+    let libre = Math.floor(countSac(state, item) - (garder[item] || 0) + EPS);
     if (libre <= 0) continue;
     total += libre;
     // les lots les plus anciens partent les premiers (comme moveToFridge)
@@ -215,14 +213,15 @@ export function moveExpiringToFridge(state) {
 // Sort `qty` unités du frigo vers l'inventaire. Leur compteur reprend.
 export function moveFromFridge(state, item, qty) {
   if (!state.frigo.construit) return fail('Construis d\'abord le Réfrigérateur.');
-  const n = Math.min(Math.floor(Number(qty)) || 0, fridgeCount(state, item));
-  if (n <= 0) return fail('Rien à sortir.');
+  const voulu = Math.min(Math.floor(Number(qty)) || 0, fridgeCount(state, item));
+  if (voulu <= 0) return fail('Rien à sortir.');
+  // (seulement ce qui tient dans le sac : js/engine/rangement.js)
+  const n = sacLimite(state) ? Math.min(voulu, placeDansLeSac(state, item)) : voulu;
+  if (n <= 0) return fail('Ton sac est plein.');
   const lots = fridgeLots(state, item);
   const pulled = pullLots(lots, n);
   keepLots(state.frigo.items, item, lots);
-  const inv = lotsOf(state, item);
-  pushLots(inv, pulled);
-  state.inventaire[item] = inv;
+  rentrerLots(state, item, pulled);
   return { ok: true, moved: n };
 }
 

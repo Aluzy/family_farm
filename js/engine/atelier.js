@@ -14,6 +14,7 @@ import { cutBushCases } from './outils.js';
 import { accueillirAnimal, animalRefus } from './animals.js';
 import { noterObjectif } from './objectifs-compte.js';
 import { accueillirCheval, chevalRefus, poserSacoche, sacocheRefus } from './cheval.js';
+import { agrandirRangement, rangementRefus } from './rangement.js';
 import { ajouterMeuble, meubleRefus } from './meubles.js';
 import { noter } from './journal.js';
 import { preparationEnDouble, produitDuGeste } from './competences.js';
@@ -272,7 +273,7 @@ export function craftStatus(state, id) {
   }
   if (!recetteDebloquee(state, id)) return { ok: false, raison: `Se débloque au niveau ${unlockLevel(r.debloque)}.`, manque: {} };
   // (ce qui doit trouver sa place : l'animal, le cheval, le meuble)
-  const refus = r.animal ? animalRefus(state, r.animal) : r.cheval ? chevalRefus(state) : r.sacoche ? sacocheRefus(state) : r.meuble ? meubleRefus(state, r.meuble) : null;
+  const refus = r.animal ? animalRefus(state, r.animal) : r.cheval ? chevalRefus(state) : r.sacoche ? sacocheRefus(state) : r.rangement ? rangementRefus(state, r.rangement, r.niveau) : r.meuble ? meubleRefus(state, r.meuble) : null;
   if (refus) return { ok: false, raison: refus, manque: {} };
   const m = manque(state, r.entrees);
   if (Object.keys(m).length) return { ok: false, raison: 'Il manque des matériaux.', manque: m };
@@ -298,6 +299,7 @@ export function craft(state, id) {
   if (r.animal) accueillirAnimal(state, r.animal);
   if (r.cheval) accueillirCheval(state);
   if (r.sacoche) poserSacoche(state);
+  if (r.rangement) agrandirRangement(state, r.rangement, r.niveau);
   // (F20 lot c : la manufacture, un de plus par niveau de PRODUIT, une fabrication sur cinq en double pour le maître ;
   // sur ce qui sort à l'inventaire : pas sur un outil, un meuble, une bête : competences.js)
   const sortie = { ...(r.sortie || {}) };

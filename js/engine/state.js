@@ -14,6 +14,7 @@ import { gainXp, newProgression } from './levels.js';
 import { farmTerrain, regionsFerme } from './terrain.js';
 import { vuDesRegions, vuInitial } from './monde-vu.js';
 import { nouvelEquipement } from './equipement.js';
+import { rangerSurplus } from './rangement.js';
 import { nouveauCompagnon } from './compagnon.js';
 import { estPartieIle, installerIle } from './ile/jeu.js';
 import { creerIle } from './ile.js';
@@ -109,6 +110,9 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     day: 1,
     awakeMs: 0,
     boite: { items: {} }, // la boîte à nourriture : { item: [lots] } (repas.js)
+    rangement: { sac: 1, coffre: 1 }, // les niveaux du sac (state.inventaire) et du coffre (rangement.js)
+    coffre: { items: {} }, // le coffre de la maison : { item: [lots] } (inventory.js, rangement.js)
+    auSol: [], // ce qui n'a pas tenu dans le sac : [{ id, case, items: { item: qté } }] (inventory.js poserAuSol)
     repasJour: null, // ce que la famille a mangé aujourd'hui (repas.js : repasJour)
     courrier: [], // version 1.3 : lettres reçues [{ id, nuit, lu }] (voir deliverMail)
     pieces: DATA.DEPART.ETAT_INITIAL.PIECES,
@@ -298,6 +302,12 @@ export function reparerPartie(old) {
   // (la refonte du didacticiel, docs/jeu.md § 10.1 : d'autres étapes, en quatre chapitres. Un didacticiel en cours
   // reprend au début et passe de lui-même, sans l'annoncer, ce que la partie a fait ou passé : didacticiel-ile.js)
   if (objet(dI) && !dI.fini && dI.v !== 2) Object.assign(dI, { v: 2, etape: 0, reprise: true });
+  // (le sac et le coffre, docs/jeu.md § 7 : un objet illisible du coffre s'en va, un tas au sol illisible aussi ; une
+  // partie d'avant, à l'inventaire sans limite, range au coffre ce qui ne tient pas dans son sac : rangement.js)
+  for (const k of Object.keys(state.coffre.items)) if (!Array.isArray(state.coffre.items[k])) delete state.coffre.items[k];
+  state.auSol = state.auSol.filter((t) => objet(t) && Number.isInteger(t.id) && objet(t.items));
+  for (const k of ['sac', 'coffre']) if (!Number.isInteger(state.rangement[k]) || state.rangement[k] < 1) state.rangement[k] = 1;
+  rangerSurplus(state);
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {
     const T = farmTerrain(state);
     if (remis.has('monde') || remis.has('monde.vues')) state.monde.vues = regionsFerme(T);
