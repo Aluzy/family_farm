@@ -82,7 +82,7 @@ export function etatRangement(state) {
       contenu: coffreContenu(state),
     },
     auSol: Array.isArray(state.auSol)
-      ? state.auSol.map((t) => ({ id: t.id, case: t.case, items: { ...t.items } }))
+      ? state.auSol.map((t) => ({ id: t.id, case: t.case, coffre: !!t.coffre, items: { ...t.items } }))
       : [],
   };
 }

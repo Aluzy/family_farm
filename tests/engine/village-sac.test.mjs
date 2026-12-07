@@ -1,8 +1,9 @@
 // F21 lot 2 : le sac du villageois (docs/jeu.md § 16 ; js/engine/taches.js avecSonSac, deposerSonSac ; inventory.js).
 // Ce qu'il produit entre dans son sac (RANGEMENT.VILLAGEOIS cases), pas dans celui du joueur ; il le vide au coffre
-// quand ses actions du jour sont faites, quand il est plein, et la nuit ; le coffre plein, le reste attend chez lui.
+// quand ses actions du jour sont faites, quand il est plein, et la nuit ; le coffre plein, ce qu'il porte (au joueur)
+// tombe au pied du coffre.
 
-import { addItem, arriverVillageois, attribuer, testBatir, avancerTaches, awakeMsAtHour, casesPrises, countCoffre, countSac, DATA, donnerOutil, journeeDuVillage, sacDuVillageois, deposerSonSac, tachesNuit, testMaisonVillageois } from '../../js/engine/index.js';
+import { addItem, etatRangement, arriverVillageois, attribuer, testBatir, avancerTaches, awakeMsAtHour, casesPrises, countCoffre, countSac, DATA, donnerOutil, journeeDuVillage, sacDuVillageois, deposerSonSac, tachesNuit, testMaisonVillageois } from '../../js/engine/index.js';
 import { assert, assertEqual, auCoffre, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 function bucheron() {
@@ -43,32 +44,32 @@ test('ce qu\'il coupe entre dans son sac ; ses actions faites, la nuit, il le vi
   assert(countCoffre(s, 'bois') > 0, 'le bois au coffre');
 });
 
-test('il puise dans son sac et le coffre, jamais dans le sac du joueur', () => {
+test('il vide son sac au coffre', () => {
   const { s, v } = bucheron();
-  auCoffre(s, 'bois', 5);
   const sac = sacDuVillageois(v);
   sac.items.pierre = [{ qty: 3, nightsLeft: null, origin: 'produit' }];
-  assertEqual(deposerSonSac(s, v), { pierre: 3 });
+  assertEqual(deposerSonSac(s, v), { coffre: { pierre: 3 }, sol: {} });
   assertEqual([countCoffre(s, 'pierre'), Object.keys(sac.items).length], [3, 0]);
 });
 
-test('le coffre plein : le reste attend dans son sac ; son sac plein aussi, il ne travaille plus', () => {
+test('le coffre plein : ce qu\'il porte tombe au pied du coffre (c\'est au joueur) ; il continue de travailler', () => {
   const { s, v } = bucheron();
   // (le coffre plein : 24 sortes)
   const M = Object.keys(DATA.OBJETS).filter((k) => DATA.OBJETS[k].categorie === 'matériau' && k !== 'bois');
   for (const k of M.slice(0, DATA.RANGEMENT.COFFRE[0])) auCoffre(s, k, 99);
   const sac = sacDuVillageois(v);
   for (const k of M.slice(40, 40 + DATA.RANGEMENT.VILLAGEOIS)) sac.items[k] = [{ qty: 99, nightsLeft: null, origin: 'produit' }];
-  assertEqual(deposerSonSac(s, v), {}, 'rien n\'entre au coffre plein');
-  assertEqual(casesPrises(sac.items), 10);
+  const d = deposerSonSac(s, v);
+  assertEqual([Object.keys(d.coffre).length, Object.keys(d.sol).length, casesPrises(sac.items)], [0, 10, 0], 'tout au sol, son sac vide');
+  assertEqual(s.auSol.length, 1);
+  assert(s.auSol[0].coffre && s.auSol[0].case === null, 'un tas au pied du coffre (la carte le pose à côté de lui)');
+  // (son sac plein au travail : il le vide, puis travaille)
+  for (const k of M.slice(40, 40 + DATA.RANGEMENT.VILLAGEOIS)) sac.items[k] = [{ qty: 99, nightsLeft: null, origin: 'produit' }];
   auTravail(s, v);
   avancerTaches(s);
-  assert(v.travail.plein, 'son sac et le coffre pleins : il attend');
-  assertEqual(v.travail.gestes || 0, 0, 'aucun geste');
-  // (le coffre vidé d'une sorte : il y dépose, puis reprend le travail)
-  delete s.coffre.items[M[0]];
-  const d = deposerSonSac(s, v);
-  assertEqual(Object.values(d).reduce((t, n) => t + n, 0), 99, 'une pile déposée');
+  assert(v.travail.gestes > 0, 'il a travaillé');
+  assertEqual(etatRangement(s).auSol.filter((t) => t.coffre).length, 1, 'le même tas au pied du coffre');
+  assertEqual(etatRangement(s).auSol[0].items[M[40]], 198, 'les deux piles déposées');
 });
 
 test('RANGEMENT.LIMITE éteint (le coffre pas encore dans l\'interface) : il puise aussi dans le sac du joueur ; allumé, jamais', () => {

@@ -982,8 +982,8 @@ const CHAMPS_GARDES = 60;
    de son travail, c'est son inventaire (avecSonSac : state.inventaire, state.porteur ; inventory.js) : ce qu'il produit
    y entre, ce qu'il utilise vient de son sac puis du coffre (et, tant que RANGEMENT.LIMITE est éteint, en dernier du sac
    du joueur, qui ne peut pas encore déposer au coffre). Il le vide au coffre quand il est plein (inventory.js
-   addLot), quand ses actions du jour sont faites, et la nuit ; le coffre plein, ce qui n'y tient pas reste dans son sac,
-   et son sac plein lui aussi, il ne travaille plus (v.travail.plein) jusqu'à ce que le coffre ait de la place. */
+   addLot), quand ses actions du jour sont faites, et la nuit ; ce qu'il porte est au joueur : le coffre plein, ce qui
+   n'y tient pas tombe au sol au pied du coffre (state.auSol, un tas « coffre »), son sac se vide toujours. */
 
 // Le sac du villageois `v` (créé s'il manque) : { items }.
 export function sacDuVillageois(v) {
@@ -1009,7 +1009,7 @@ function avecSonSac(state, v, fn) {
   }
 }
 
-// Il vide son sac au coffre (autant qu'il y tient). → { objet: n } déposés.
+// Il vide son sac au coffre ; ce qui n'y tient pas tombe au pied du coffre. → { coffre: { objet: n }, sol: { objet: n } }.
 export function deposerSonSac(state, v) {
   return viderAuCoffre(state, sacDuVillageois(v).items);
 }
@@ -1028,13 +1028,9 @@ function travailler(state, v, dues, nuit = false) {
     const s = (journeeDuVillage(state).get(v.id) || []).find((x) => x.etat === 'travail' && h >= x.de && h < x.a);
     if (s && s.lieu) pres = Number.isInteger(s.lieu.vers) ? s.lieu.vers : s.lieu.case;
   }
-  delete T.plein;
   for (let garde = 0; (Number(T.gestes) || 0) < dues && garde < 60; garde++) {
-    // (F21 : son sac plein, il le vide au coffre ; le coffre plein aussi, il attend)
-    if (casesPrises(sacDuVillageois(v).items) >= casesVillageois()) {
-      deposerSonSac(state, v);
-      if (casesPrises(v.sac.items) >= casesVillageois()) { T.plein = true; T.essai = maintenant + Math.max(0.1, Number(TA().ESSAI) || 0.5); break; }
-    }
+    // (F21 : son sac plein, il le vide au coffre, le reste au pied du coffre)
+    if (casesPrises(sacDuVillageois(v).items) >= casesVillageois()) deposerSonSac(state, v);
     travailleur = v;
     let r;
     try {
@@ -1095,7 +1091,7 @@ export function tachesNuit(state) {
   for (const v of auTravail) if (auxServices(v) && !repasDuJour(state, v)) v.travail.repas = repasDuMidi(state, v);
   for (const v of auTravail) travailler(state, v, actionsDuJour(state, v), true);
   for (const v of V) out[v.id] = { tache: v.tache, actions: v.travail.actions, produit: { ...v.travail.produit } };
-  // (F21 : la nuit, chacun vide son sac au coffre ; le coffre plein, le reste attend dans son sac)
+  // (F21 : la nuit, chacun vide son sac au coffre ; le coffre plein, le reste au pied du coffre)
   for (const v of villageoisDe(state)) if (objet(v.sac)) deposerSonSac(state, v);
   return Object.keys(out).length ? out : null;
 }
