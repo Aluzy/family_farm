@@ -635,11 +635,16 @@ function commeLeJoueur(state, outil, fn) {
   // (F14 : l'effet du plat du joueur n'est pas le sien)
   const effet = state.effetPlat;
   delete state.effetPlat;
+  // (le coffre : ce que produit son travail y entre, pas dans le sac du joueur ; inventory.js addLot)
+  const versCoffre = state.versCoffre;
+  state.versCoffre = true;
   let r;
   try {
     r = fn();
     apresPrep();
   } finally {
+    if (versCoffre === undefined) delete state.versCoffre;
+    else state.versCoffre = versCoffre;
     if (competences === undefined) delete state.competences;
     else state.competences = competences;
     if (effet) state.effetPlat = effet;

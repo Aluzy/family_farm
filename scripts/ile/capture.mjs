@@ -58,6 +58,16 @@ if (opt('palier', null)) {
 }
 // (--fonde : le village fondé (la place, le port, un villageois : tests/engine/aide.mjs fonderVillage), le personnage
 // devant le comptoir, à 10 h, de quoi vendre)
+// (--atelier <recette> [--onglet equipement] : l'Atelier bâti, de quoi fabriquer ; sa fenêtre ouverte sur l'onglet, la
+// recette choisie : le niveau suivant du sac, sac_2, F21)
+if (opt('atelier', null)) {
+  s.progression.niveau = Math.max(s.progression.niveau, E.unlockLevel('atelier'));
+  s.pieces = Math.max(s.pieces, 5000);
+  for (const [k, n] of Object.entries(E.DATA.ATELIER.CONSTRUCTION)) E.addItem(s, k, n);
+  console.log('atelier', JSON.stringify(E.buildAtelier(s)).slice(0, 80));
+  for (const [k, n] of Object.entries({ fibre: 20, tissu: 6, laine: 4, planche: 30, lingot_fer: 4 }))
+    E.addItem(s, k, n);
+}
 if (args.includes('--fonde')) {
   const { fonderVillage, reach } = await import('../../tests/engine/aide.mjs');
   reach(s, 'marche');
@@ -363,6 +373,26 @@ if (Number(opt('processeur', 1)) > 1) {
 }
 await page.goto(`${BASE}/${opt('page', 'jeu.html?fps=1')}`, { waitUntil: 'load' });
 await page.waitForTimeout(ATTENTE);
+if (opt('atelier', null)) {
+  const id = opt('atelier');
+  await page.evaluate(() => {
+    const b = document.createElement('button');
+    Object.assign(b.dataset, { action: 'switch-tab', tab: 'atelier' });
+    document.body.append(b);
+    b.click();
+    b.remove();
+  });
+  await page.waitForTimeout(1500);
+  const onglet = opt('onglet', 'equipement');
+  await page
+    .click(`[data-action="atelier-tab"][data-tab="${onglet}"]`)
+    .catch((e) => erreurs.push('onglet : ' + e.message));
+  await page.waitForTimeout(800);
+  await page
+    .click(`[data-action="atelier-choisir"][data-recette="${id}"]`)
+    .catch((e) => erreurs.push('recette : ' + e.message));
+  await page.waitForTimeout(800);
+}
 // (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple)
 if (opt('clic', null)) {
   await page.click(opt('clic')).catch((e) => erreurs.push('clic : ' + e.message));

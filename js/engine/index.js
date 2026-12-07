@@ -12,6 +12,7 @@ export * from './lune.js';
 export * from './energy.js';
 export * from './inventory.js';
 export * from './fridge.js';
+export * from './rangement.js';
 export * from './market.js';
 export * from './family.js';
 export * from './apparence.js';

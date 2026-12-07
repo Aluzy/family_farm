@@ -27,7 +27,7 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
 import { fail } from './devices.js';
-import { keepLots, lotsOf, pullLots, pushLots } from './inventory.js';
+import { keepLots, pullLots, pushLots, rentrerLots, tirerLots } from './inventory.js';
 import { fridgeLots } from './fridge.js';
 import { encaisserVente, sellableCount } from './market.js';
 import { bumpCounter } from './campaign.js';
@@ -190,8 +190,8 @@ export function chargerPortage(state, item, qty, ou = null, o = {}) {
   const tient = Math.floor(placeRestante(state) / volumeDe(item));
   const n = Math.min(voulu, tient);
   if (n <= 0) return fail(`Plus de place (${capacitePortage(state)} volumes : ${def.nom.toLowerCase()} en prend ${volumeDe(item)}).`);
-  const pris = [], inv = lotsOf(state, item), a = pullLots(inv, n);
-  keepLots(state.inventaire, item, inv);
+  // (le sac, puis le coffre : js/engine/rangement.js)
+  const pris = [], a = tirerLots(state, item, n);
   pris.push(...a);
   let reste = n - nLots(a);
   if (reste > 0 && state.frigo && state.frigo.items) {
@@ -218,10 +218,9 @@ export function dechargerPortage(state, item = null, qty = Infinity, ou = null, 
     if (!(q > 0)) continue;
     const pris = pullLots(lots, q);
     keepLots(p.charge, k, lots);
-    const inv = lotsOf(state, k);
-    pushLots(inv, pris);
     if (!state.inventaire) state.inventaire = {};
-    keepLots(state.inventaire, k, inv);
+    // (au sac ; ce qui n'y tient pas, au coffre : on est sur la ferme)
+    rentrerLots(state, k, pris, 'coffre');
     n += q;
   }
   return n > 0 ? { ok: true, n } : fail('Rien à reprendre.');

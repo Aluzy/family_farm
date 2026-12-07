@@ -397,6 +397,12 @@ export function validateData(data) {
   }
   for (const [id, r] of Object.entries((data.ATELIER && data.ATELIER.RECETTES) || {})) {
     if (!r.niveau) continue;
+    // (le sac et le coffre : leur niveau suivant, js/engine/rangement.js)
+    if (r.rangement) {
+      const RG = data.RANGEMENT && data.RANGEMENT[{ sac: 'SAC', coffre: 'COFFRE' }[r.rangement]];
+      if (!(Array.isArray(RG) && isInt(r.niveau) && r.niveau >= 2 && r.niveau <= RG.length)) err(`ATELIER.RECETTES.${id}.niveau`, 'un niveau du sac ou du coffre (RANGEMENT, 2 au moins)');
+      continue;
+    }
     const N = { pioche: data.PIOCHE && data.PIOCHE.NIVEAUX, hache: data.HACHE && data.HACHE.NIVEAUX, houe: data.HOUE && data.HOUE.NIVEAUX, faux: data.FAUX && data.FAUX.NIVEAUX, canne: NC, arrosoir: data.ARROSOIR && data.ARROSOIR.NIVEAUX }[r.outil];
     if (!(Array.isArray(N) && isInt(r.niveau) && r.niveau >= 2 && r.niveau <= N.length)) err(`ATELIER.RECETTES.${id}.niveau`, 'un niveau de son outil (2 au moins)');
   }
@@ -724,13 +730,15 @@ export function validateData(data) {
       for (const item of Object.keys(r.sortie || {})) needItem(`ATELIER.RECETTES.${rid}.sortie`, item);
       // (fiche 7c : ce que vendait le Marché se fabrique ici : un outil, un animal qu'on attire, le
       // cheval, un meuble ; la sacoche du cheval, js/engine/cheval.js)
-      const effets = ['sortie', 'outil', 'animal', 'cheval', 'meuble', 'sacoche'].filter((k) => r[k]);
-      if (effets.length !== 1) err(`ATELIER.RECETTES.${rid}`, 'une sortie, un outil, un animal, le cheval, un meuble ou la sacoche du cheval (l\'un des six)');
+      // (le niveau suivant du sac ou du coffre : « rangement », js/engine/rangement.js)
+      const effets = ['sortie', 'outil', 'animal', 'cheval', 'meuble', 'sacoche', 'rangement'].filter((k) => r[k]);
+      if (effets.length !== 1) err(`ATELIER.RECETTES.${rid}`, 'une sortie, un outil, un animal, le cheval, un meuble, la sacoche du cheval ou un niveau du sac ou du coffre (l\'un des sept)');
+      if (r.rangement && !['sac', 'coffre'].includes(r.rangement)) err(`ATELIER.RECETTES.${rid}.rangement`, 'sac ou coffre');
       if (r.outil && !['houe', 'hache', 'pioche', 'faux', 'canne', 'arrosoir'].includes(r.outil)) err(`ATELIER.RECETTES.${rid}.outil`, 'houe, hache, pioche, faux, canne ou arrosoir');
       if (r.animal && !['poule', 'mouton', 'vache'].includes(r.animal)) err(`ATELIER.RECETTES.${rid}.animal`, 'poule, mouton ou vache');
       if (r.meuble && !(data.MEUBLES && data.MEUBLES[r.meuble])) err(`ATELIER.RECETTES.${rid}.meuble`, `« ${r.meuble} » n'est pas un meuble (MEUBLES)`);
       if (r.debloque && !(data.NIVEAUX && data.NIVEAUX.ELEMENTS && data.NIVEAUX.ELEMENTS[r.debloque]) && !(data.CULTURES && data.CULTURES[r.debloque])) err(`ATELIER.RECETTES.${rid}.debloque`, `« ${r.debloque} » n'est pas un élément des niveaux`);
-      if ((r.animal || r.cheval || r.meuble || r.sacoche) && typeof r.nom !== 'string' && !r.meuble) err(`ATELIER.RECETTES.${rid}.nom`, 'le nom de la recette (elle ne donne pas d\'objet)');
+      if ((r.animal || r.cheval || r.meuble || r.sacoche || r.rangement) && typeof r.nom !== 'string' && !r.meuble) err(`ATELIER.RECETTES.${rid}.nom`, 'le nom de la recette (elle ne donne pas d\'objet)');
     }
     for (const [bid, b] of Object.entries(A.BLOCS || {})) {
       if (b.objet) needItem(`ATELIER.BLOCS.${bid}.objet`, b.objet);
@@ -743,6 +751,14 @@ export function validateData(data) {
     }
   }
   // Fiche 11 : l'équipement de la famille et les sacs à provisions (data/equipement.json).
+  // (le sac et le coffre : js/engine/rangement.js)
+  const RG = data.RANGEMENT;
+  if (RG) {
+    if (!(isInt(RG.PILE) && RG.PILE >= 1)) err('RANGEMENT.PILE', 'un entier au moins égal à 1');
+    for (const k of ['SAC', 'COFFRE']) if (!(Array.isArray(RG[k]) && RG[k].length && RG[k].every((n, i) => isInt(n) && n >= 1 && (i === 0 || n > RG[k][i - 1])))) err(`RANGEMENT.${k}`, 'des cases par niveau : des entiers qui montent');
+    if (!(isInt(RG.VILLAGEOIS) && RG.VILLAGEOIS >= 1)) err('RANGEMENT.VILLAGEOIS', 'un entier au moins égal à 1');
+    if (RG.LIMITE !== undefined && typeof RG.LIMITE !== 'boolean') err('RANGEMENT.LIMITE', 'vrai ou faux');
+  }
   const E = data.EQUIPEMENT;
   if (E) {
     if (!isInt(E.CASES) || E.CASES < 1) err('EQUIPEMENT.CASES', 'un entier au moins égal à 1');

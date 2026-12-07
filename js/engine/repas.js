@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { addItem, countItem, keepLots, lotList, lotRank, lotsOf, penalite, pullLots, pushLots } from './inventory.js';
+import { addItem, countItem, keepLots, lotList, lotRank, placeDansLeSac, penalite, pullLots, pushLots, rentrerLots, sacLimite, tirerLots } from './inventory.js';
 import { mainCharacter } from './depart.js';
 import { cibleBonheur, dishHappiness, memberHappiness, setHappiness, versCible } from './bonheur.js';
 import { noter } from './journal.js';
@@ -128,9 +128,7 @@ export function deposerBoite(state, item, qty = 1) {
   const place = placeBoite(state, item);
   if (!place) return fail(boiteCount(state, item) ? `La boîte a déjà ${B().QUANTITE} ${def.nom.toLowerCase()}.` : `La boîte a déjà ${B().PLATS} aliments différents.`);
   const n = Math.min(place, countItem(state, item), Math.max(1, Math.floor(Number(qty) || 1)));
-  const inv = lotsOf(state, item);
-  const pulled = pullLots(inv, n);
-  keepLots(state.inventaire, item, inv);
+  const pulled = tirerLots(state, item, n);
   const lots = lotList(boiteItems(state), item);
   pushLots(lots, pulled);
   boiteItems(state)[item] = lots;
@@ -139,14 +137,15 @@ export function deposerBoite(state, item, qty = 1) {
 
 // Reprend `qty` unités de `item` de la boîte dans l'inventaire.
 export function reprendreBoite(state, item, qty = 1) {
-  const n = Math.min(boiteCount(state, item), Math.max(1, Math.floor(Number(qty) || 1)));
-  if (!(n > 0)) return fail('Il n\'y en a pas dans la boîte.');
+  const voulu = Math.min(boiteCount(state, item), Math.max(1, Math.floor(Number(qty) || 1)));
+  if (!(voulu > 0)) return fail('Il n\'y en a pas dans la boîte.');
+  // (seulement ce qui tient dans le sac : js/engine/rangement.js)
+  const n = sacLimite(state) ? Math.min(voulu, placeDansLeSac(state, item)) : voulu;
+  if (n <= 0) return fail('Ton sac est plein.');
   const lots = lotList(boiteItems(state), item);
   const pulled = pullLots(lots, n);
   keepLots(boiteItems(state), item, lots);
-  const inv = lotsOf(state, item);
-  pushLots(inv, pulled);
-  state.inventaire[item] = inv;
+  rentrerLots(state, item, pulled);
   return { ok: true, moved: n };
 }
 

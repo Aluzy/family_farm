@@ -2544,6 +2544,19 @@ export const RAW_DATA = {
         "cheval": true,
         "debloque": "ecurie"
       },
+      "sac_2": { "nom": "Sac (niveau 2)", "entrees": { "fibre": 10, "tissu": 2 }, "rangement": "sac", "niveau": 2 },
+      "sac_3": { "nom": "Sac (niveau 3)", "entrees": { "tissu": 4, "laine": 4 }, "rangement": "sac", "niveau": 3 },
+      "sac_4": { "nom": "Sac (niveau 4)", "entrees": { "tissu": 6, "lingot_fer": 2 }, "rangement": "sac", "niveau": 4 },
+      "sac_5": { "nom": "Sac (niveau 5)", "entrees": { "tissu": 10, "lingot_fer": 4, "lingot_or": 1 }, "rangement": "sac", "niveau": 5 },
+      "coffre_2": { "nom": "Coffre (niveau 2)", "entrees": { "planche": 10, "lingot_fer": 1 }, "rangement": "coffre", "niveau": 2 },
+      "coffre_3": { "nom": "Coffre (niveau 3)", "entrees": { "planche": 20, "lingot_fer": 3 }, "rangement": "coffre", "niveau": 3 },
+      "coffre_4": { "nom": "Coffre (niveau 4)", "entrees": { "planche": 30, "lingot_fer": 6, "lingot_or": 1 }, "rangement": "coffre", "niveau": 4 },
+      "coffre_5": {
+        "nom": "Coffre (niveau 5)",
+        "entrees": { "planche": 40, "lingot_fer": 10, "lingot_platine": 1 },
+        "rangement": "coffre",
+        "niveau": 5
+      },
       "sacoche_cheval": { "nom": "La sacoche du cheval", "entrees": { "fibre": 6, "planche": 2 }, "sacoche": true, "debloque": "ecurie" },
       "sac_petit": { "entrees": { "fibre": 6 }, "sortie": { "sac_petit": 1 }, "coefPrix": 135 },
       "tente": { "entrees": { "fibre": 12, "planche": 2, "corde": 2 }, "sortie": { "tente": 1 }, "coefPrix": 150 },
@@ -5177,6 +5190,7 @@ export const RAW_DATA = {
     "plante_aloe": { "nom": "Aloe vera", "piece": "cuisine", "prix": 20, "bonheur": 1 },
     "plante_bonsai": { "nom": "Bonsaï", "piece": "salon", "prix": 70, "bonheur": 3 }
   },
+  "RANGEMENT": { "LIMITE": false, "PILE": 99, "SAC": [12, 18, 24, 32, 40], "COFFRE": [24, 36, 48, 72, 96], "VILLAGEOIS": 10 },
   "EQUIPEMENT": {
     "CASES": 3,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },

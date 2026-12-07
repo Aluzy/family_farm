@@ -131,35 +131,141 @@ export function ageLots(store, nuits, perdus) {
   return perdus;
 }
 
-/* -- l'inventaire -- */
+/* -- l'inventaire : le sac du joueur et le coffre de la maison (docs/jeu.md § 7) --
 
-export function countItem(state, item) {
-  return lotsOf(state, item).reduce((t, lot) => t + lot.qty, 0);
+   state.inventaire est le sac ; state.coffre.items, le coffre ({ item: [lots] } tous deux). Une case tient
+   RANGEMENT.PILE unités d'un même objet ; le sac a RANGEMENT.SAC[niveau - 1] cases, le coffre RANGEMENT.COFFRE
+   (state.rangement = { sac, coffre } : leurs niveaux). Le joueur puise dans les deux : countItem les compte
+   ensemble, takeItem prend au sac d'abord, puis au coffre. Ce qui entre (addItem) va au sac ; quand la carte a son
+   personnage (state.ramassage : le vrai jeu, pas les essais ni le monde en ligne), seulement ce qui y tient, le reste
+   tombe au sol en tas à reprendre (state.auSol = [{ id, case, items: { item: qté } }] : la case est celle du
+   personnage, posée par la carte). Le travail d'un villageois (taches.js, state.versCoffre le temps de son geste)
+   entre au coffre. Le reste du jeu (le sac, le coffre, le sol) : js/engine/rangement.js. */
+
+// Le coffre (créé s'il manque) : { items }.
+export function coffreDe(state) {
+  if (!state.coffre || typeof state.coffre !== 'object' || Array.isArray(state.coffre)) state.coffre = { items: {} };
+  if (!state.coffre.items || typeof state.coffre.items !== 'object' || Array.isArray(state.coffre.items)) state.coffre.items = {};
+  return state.coffre;
+}
+function coffreItems(state) {
+  return state.coffre && state.coffre.items && typeof state.coffre.items === 'object' ? state.coffre.items : null;
 }
 
-// Quantités totales par item : { item: quantité }, sans les items à zéro.
+// Combien une case tient d'unités d'un même objet.
+export function pile() {
+  return (DATA.RANGEMENT && DATA.RANGEMENT.PILE) || 99;
+}
+// Les niveaux du sac et du coffre (1 sans réglage).
+export function niveauRangement(state, sorte) {
+  const R = state && state.rangement;
+  const n = R && Number.isInteger(R[sorte]) ? R[sorte] : 1;
+  const L = (DATA.RANGEMENT && DATA.RANGEMENT[sorte === 'sac' ? 'SAC' : 'COFFRE']) || [];
+  return Math.max(1, Math.min(n, L.length || 1));
+}
+// Les cases du sac et du coffre, à leur niveau (Infinity sans réglage).
+export function casesDuSac(state) {
+  const L = DATA.RANGEMENT && DATA.RANGEMENT.SAC;
+  return Array.isArray(L) ? L[niveauRangement(state, 'sac') - 1] : Infinity;
+}
+export function casesDuCoffre(state) {
+  const L = DATA.RANGEMENT && DATA.RANGEMENT.COFFRE;
+  return Array.isArray(L) ? L[niveauRangement(state, 'coffre') - 1] : Infinity;
+}
+// Les cases prises dans un rangement { item: [lots] } (une case par PILE unités d'un objet).
+export function casesPrises(store) {
+  let t = 0;
+  for (const item of Object.keys(store || {})) {
+    const q = lotList(store, item).reduce((a, l) => a + l.qty, 0);
+    if (q > 0) t += Math.ceil(q / pile());
+  }
+  return t;
+}
+// Combien d'unités de `item` tiennent encore dans un rangement de `cases` cases (le reste de sa dernière pile,
+// plus les cases libres).
+export function placePour(store, cases, item) {
+  if (cases === Infinity) return Infinity;
+  const q = lotList(store, item).reduce((a, l) => a + l.qty, 0);
+  const libres = Math.max(0, cases - casesPrises(store));
+  return (q > 0 ? Math.ceil(q / pile()) * pile() - q : 0) + libres * pile();
+}
+export function placeDansLeSac(state, item) {
+  return placePour(state.inventaire, casesDuSac(state), item);
+}
+export function placeAuCoffre(state, item) {
+  return placePour(coffreItems(state) || {}, casesDuCoffre(state), item);
+}
+// Le sac est-il limité ? (le vrai jeu : la carte a son personnage ; RANGEMENT.LIMITE, le temps que l'interface montre
+// le coffre et le sol)
+export function sacLimite(state) {
+  return !!(state && state.ramassage && DATA.RANGEMENT && DATA.RANGEMENT.LIMITE !== false);
+}
+
+// Pose `qty` unités de `item` au sol, au pied du personnage (un tas sans case : la carte lui donne la sienne).
+export function poserAuSol(state, item, qty) {
+  if (!(qty > 0)) return;
+  if (!Array.isArray(state.auSol)) state.auSol = [];
+  let tas = state.auSol.find((t) => t && t.case === null);
+  if (!tas) {
+    const id = state.auSol.reduce((m, t) => Math.max(m, (t && t.id) || 0), 0) + 1;
+    tas = { id, case: null, items: {} };
+    state.auSol.push(tas);
+  }
+  tas.items[item] = (tas.items[item] || 0) + qty;
+}
+
+// Le sac seul, sans le coffre.
+export function countSac(state, item) {
+  return lotsOf(state, item).reduce((t, lot) => t + lot.qty, 0);
+}
+export function countCoffre(state, item) {
+  return lotList(coffreItems(state), item).reduce((t, lot) => t + lot.qty, 0);
+}
+
+// Ce dont le joueur dispose : le sac et le coffre.
+export function countItem(state, item) {
+  return countSac(state, item) + countCoffre(state, item);
+}
+
+// Quantités totales par item (le sac et le coffre) : { item: quantité }, sans les items à zéro.
 export function inventoryCounts(state) {
   const out = {};
-  for (const item of Object.keys(state.inventaire)) {
+  for (const item of new Set([...Object.keys(state.inventaire), ...Object.keys(coffreItems(state) || {})])) {
     const n = countItem(state, item);
     if (n > 0) out[item] = n;
   }
   return out;
 }
 
-// Ajoute un lot à conservation pleine ; il rejoint le lot existant de même
-// origine et de même fraîcheur.
-export function addLot(state, item, qty, origin) {
-  const nightsLeft = shelfLife(item);
-  const lots = lotsOf(state, item);
-  const same = lots.find((l) => l.nightsLeft === nightsLeft && l.origin === origin);
-  if (same) {
-    same.qty += qty;
-  } else {
-    lots.push(newLot(qty, nightsLeft, origin));
-    lots.sort(compareLots);
+// Le sac seul : { item: quantité }.
+export function sacContenu(state) {
+  const out = {};
+  for (const item of Object.keys(state.inventaire)) {
+    const n = countSac(state, item);
+    if (n > 0) out[item] = n;
   }
-  state.inventaire[item] = lots;
+  return out;
+}
+
+// Range des morceaux de lots dans un rangement { item: [lots] }.
+function rangerLots(store, item, pulled) {
+  const lots = lotList(store, item);
+  pushLots(lots, pulled);
+  if (lots.length) store[item] = lots;
+}
+
+// Ajoute un lot à conservation pleine ; il rejoint le lot existant de même
+// origine et de même fraîcheur. Au sac (ce qui n'y tient pas : au sol), ou au coffre pendant le travail d'un
+// villageois.
+export function addLot(state, item, qty, origin) {
+  const morceau = (n) => [newLot(n, shelfLife(item), origin)];
+  if (state.versCoffre) {
+    rangerLots(coffreDe(state).items, item, morceau(qty));
+    return;
+  }
+  const n = sacLimite(state) ? Math.min(qty, placeDansLeSac(state, item)) : qty;
+  if (n > 0) rangerLots(state.inventaire, item, morceau(n));
+  if (qty - n > 0) poserAuSol(state, item, qty - n);
 }
 
 export function addItem(state, item, qty) {
@@ -168,16 +274,46 @@ export function addItem(state, item, qty) {
   return qty;
 }
 
-// Retire jusqu'à `qty` unités, toujours dans le lot le plus ancien, et renvoie
+// Retire jusqu'à `n` unités de `item` (le sac d'abord, puis le coffre ; le plus ancien d'abord dans chacun) et
+// renvoie les morceaux retirés [{ qty, nightsLeft, origin }].
+export function tirerLots(state, item, n) {
+  const out = [];
+  let reste = Math.max(0, n);
+  for (const store of [state.inventaire, coffreItems(state)]) {
+    if (!store || reste <= 0) continue;
+    const lots = lotList(store, item);
+    const pris = pullLots(lots, reste);
+    keepLots(store, item, lots);
+    for (const p of pris) reste -= p.qty;
+    out.push(...pris);
+  }
+  return out;
+}
+
+// Rentre des morceaux de lots au sac (ce qui n'y tient pas : au coffre, `surplus` 'coffre', ou au sol).
+export function rentrerLots(state, item, pulled, surplus = 'sol') {
+  let place = sacLimite(state) ? placeDansLeSac(state, item) : Infinity;
+  const auSac = [], reste = [];
+  for (const p of pulled) {
+    const n = Math.min(p.qty, place);
+    place -= n;
+    if (n > 0) auSac.push({ ...p, qty: n });
+    if (p.qty - n > 0) reste.push({ ...p, qty: p.qty - n });
+  }
+  if (auSac.length) rangerLots(state.inventaire, item, auSac);
+  if (!reste.length) return;
+  if (surplus === 'coffre') rangerLots(coffreDe(state).items, item, reste);
+  else poserAuSol(state, item, reste.reduce((t, p) => t + p.qty, 0));
+}
+
+// Retire jusqu'à `qty` unités (le sac d'abord, puis le coffre), toujours dans le lot le plus ancien, et renvoie
 // le nombre réellement retiré. Lot 9 : si `out` est un tableau, il reçoit les
 // morceaux retirés { qty, origin } (l'autonomie compte l'origine des repas).
 export function takeItem(state, item, qty, out = null) {
   const n = Math.min(countItem(state, item), qty);
   if (!(n > 0)) return 0;
-  const lots = lotsOf(state, item);
-  const pulled = pullLots(lots, n);
+  const pulled = tirerLots(state, item, n);
   if (out) for (const p of pulled) out.push({ qty: p.qty, origin: p.origin });
-  keepLots(state.inventaire, item, lots);
   return n;
 }
 
@@ -208,6 +344,7 @@ export function spoil(state) {
   // (B-1 : PENALITES.PEREMPTION coupée, rien ne se gâte)
   if (!penalite('PEREMPTION')) return {};
   const perdus = ageLots(state.inventaire, 1, {});
+  if (coffreItems(state)) ageLots(coffreItems(state), 1, perdus);
   // (la boîte à nourriture ne garde pas au frais : ce qu'elle contient périme aussi)
   if (state.boite && state.boite.items) ageLots(state.boite.items, 1, perdus);
   // (fiche 11 : le sac à provisions non plus)

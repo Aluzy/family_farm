@@ -80,6 +80,11 @@
      frigo.agrandir   { }
      boite.deposer    { objet, quantite }       la boîte à nourriture du foyer ; boite.reprendre
      boite.reprendre  { objet, quantite }
+     coffre.deposer   { objet, quantite }       le sac et le coffre (rangement.js) : du sac au coffre ; coffre.reprendre :
+     coffre.reprendre { objet, quantite }       du coffre au sac ; coffre.toutDeposer : tout le sac au coffre
+     coffre.toutDeposer { }
+     coffre.envoyer   { objet, quantite, vers } un aliment du coffre au réfrigérateur (« frigo ») ou à la boîte (« boite »)
+     sol.ramasser     { tas }                   reprendre un tas tombé au sol, le sac plein (son id)
      manger           { objet?, sac?, dehors? } manger sur le pouce (sac : ce qui est dans le sac ; dehors, I9b : le
                                                 personnage est hors de la ferme, il ne mange que ce que contient son sac)
      sac.poser        { objet }                 I9b : mettre un sac à provisions (de l'inventaire) ; sac.retirer : l'ôter
@@ -179,6 +184,7 @@
                                                 l'île, la ligne porte le compte de qui l'a épinglée ou annotée (par)
 */
 
+import { deposerAuCoffre, envoyerDuCoffre, ramasserAuSol, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
 import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice } from './devices.js';
@@ -620,6 +626,15 @@ export const COMMANDES = {
   'frigo.agrandir': { args: {}, executer: (state) => upgradeFridge(state) },
   'boite.deposer': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => deposerBoite(state, objet, quantite) },
   'boite.reprendre': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => reprendreBoite(state, objet, quantite) },
+  // (le sac et le coffre, docs/jeu.md § 7 : rangement.js)
+  'coffre.deposer': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => deposerAuCoffre(state, objet, quantite) },
+  'coffre.reprendre': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => reprendreDuCoffre(state, objet, quantite) },
+  'coffre.toutDeposer': { args: {}, executer: (state) => toutDeposer(state) },
+  'coffre.envoyer': {
+    args: { objet: 'objet', quantite: 'quantite', vers: 'texte' },
+    executer: (state, { objet, quantite, vers }) => envoyerDuCoffre(state, objet, quantite, vers),
+  },
+  'sol.ramasser': { args: { tas: 'case' }, executer: (state, { tas }) => ramasserAuSol(state, tas) },
   'manger': {
     args: { objet: 'objet?', sac: 'drapeau?', dehors: 'drapeau?' },
     // (I9b : dehors, le personnage du joueur est hors de la ferme : il ne mange que ce qu'il y a dans son sac ; le monde
