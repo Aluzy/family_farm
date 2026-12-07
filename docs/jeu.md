@@ -298,7 +298,10 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   font huile, jus, fromages, compote, confiture, bière. Le **tonnelet** affine la tomme en fromage d'alpage et fait
   fermenter le moût en bière (2 nuits).
 - **Le réfrigérateur** (niveau 8) : capacité 25 → 120 unités selon son niveau (`FRIGO.CAPACITE`), consommation
-  électrique selon ce qu'il contient ; ce qu'il garde ne vieillit pas.
+  électrique selon ce qu'il contient ; ce qu'il garde ne vieillit pas. Sans courant, il ne garde plus au frais.
+  **Le bonus de fraîcheur** : un plat à effet pris au frigo alimenté (on le prend là d'abord) fait durer son effet
+  **1,5 fois plus longtemps** (`FRIGO.FRAICHEUR` : le café 6 h → 9 h, la tarte 6 h → 9 h, la bière 4 h → 6 h) ; les
+  plats « jusqu'au soir » (22 h) n'en gagnent rien, la nuit les arrête de toute façon (`js/engine/ile/effets-plats.js`).
 - **La péremption** (5 à 7 nuits hors du frigo selon l'aliment) existe dans le code mais est **coupée**
   (`PENALITES.PEREMPTION` : § 13).
 - **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.

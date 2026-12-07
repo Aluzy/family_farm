@@ -10,7 +10,11 @@
    - amitie : les points de plus à la première conversation du jour avec un villageois, jusqu'au coucher (la bière).
    Seul le joueur en profite (pas un villageois : taches.js commeLeJoueur). Un seul effet à la fois : le plat suivant
    remplace le précédent. Il s'arrête au coucher (le jour change).
-   La partie : state.effetPlat = { plat, jour, debut (l'heure absolue où il a été mangé, clock.js absoluteHours) }.
+   Frais du frigo (construit et alimenté : FRIGO.FRAICHEUR, data/energy.json) : un effet en heures dure 1,5 fois plus
+   longtemps (le café, la bière, les plats des bois, les tartes) ; ceux qui vont jusqu'au soir (jusqua) n'en ont pas
+   besoin : la nuit les arrête de toute façon.
+   La partie : state.effetPlat = { plat, jour, debut (l'heure absolue où il a été mangé, clock.js absoluteHours),
+   frais (vrai : pris au frigo alimenté) }.
    ========================================================================== */
 import { DATA } from '../catalog.js';
 import { absoluteHours, dayHour, nightActive } from '../clock.js';
@@ -30,12 +34,46 @@ export function effetDuPlat(item) {
  * Le plat `item` vient d'être mangé : son effet commence (et remplace celui d'avant). → l'effet, ou null.
  * @param {object} state
  * @param {string} item
+ * @param {boolean} [frais] pris au frigo alimenté : il dure plus longtemps
  */
-export function commencerEffet(state, item) {
+export function commencerEffet(state, item, frais = false) {
   const e = effetDuPlat(item);
   if (!e) return null;
-  state.effetPlat = { plat: item, jour: Number(state.day) || 1, debut: absoluteHours(state) };
+  state.effetPlat = {
+    plat: item,
+    jour: Number(state.day) || 1,
+    debut: absoluteHours(state),
+    ...(frais ? { frais: true } : {}),
+  };
   return e;
+}
+
+/**
+ * Combien de fois plus longtemps dure l'effet d'un plat mangé frais du frigo (FRIGO.FRAICHEUR ; 1 sinon).
+ * @param {boolean} frais
+ */
+export function fraicheur(frais) {
+  const F = DATA.FRIGO && Number(DATA.FRIGO.FRAICHEUR);
+  return frais && F > 1 ? F : 1;
+}
+
+/**
+ * La durée en heures de l'effet `e` (null pour un effet qui va jusqu'à une heure du jour), frais ou non.
+ * @param {object} e
+ * @param {boolean} frais
+ */
+function heuresDe(e, frais) {
+  return Number.isFinite(e.jusqua) ? null : (Number(e.heures) || 0) * fraicheur(frais);
+}
+
+/**
+ * L'heure absolue où finit l'effet `e` du plat pris `p` (jusqu'à une heure du jour, ou sa durée, frais ou non).
+ * @param {object} state
+ * @param {object} p
+ * @param {object} e
+ */
+function finDeLEffet(state, p, e) {
+  return Number.isFinite(e.jusqua) ? dayHour(state, e.jusqua) : p.debut + heuresDe(e, !!p.frais);
 }
 
 /**
@@ -48,8 +86,7 @@ export function effetEnCours(state) {
   if (!p || p.jour !== (Number(state.day) || 1) || nightActive(state)) return null;
   const e = effetDuPlat(p.plat);
   if (!e) return null;
-  const fin = Number.isFinite(e.jusqua) ? dayHour(state, e.jusqua) : p.debut + (Number(e.heures) || 0);
-  const reste = Math.max(0, fin - absoluteHours(state)),
+  const reste = Math.max(0, finDeLEffet(state, p, e) - absoluteHours(state)),
     dure = reste > 0;
   const out = {
     plat: p.plat,
@@ -127,14 +164,19 @@ function morceaux(e) {
 }
 
 /**
- * L'effet du plat `item` en mots (« +25 % de vitesse à pied pendant 6 h »), ou ''.
+ * L'effet du plat `item` en mots (« +25 % de vitesse à pied pendant 6 h »), ou ''. `frais` : pris au frigo.
  * @param {string} item
+ * @param {boolean} [frais]
  */
-export function texteEffet(item) {
+export function texteEffet(item, frais = false) {
   const e = effetDuPlat(item);
   if (!e) return '';
   const l = morceaux(e);
-  const duree = Number.isFinite(e.jusqua) ? `jusqu'à ${e.jusqua} h` : `pendant ${e.heures} h`;
+  const h = heuresDe(e, frais);
+  const duree =
+    h === null
+      ? `jusqu'à ${e.jusqua} h`
+      : `pendant ${Math.round(h * 10) / 10} h${frais && h !== e.heures ? ' (frais du frigo)' : ''}`;
   const out = l.length ? [`${l.join(', ')} ${duree}`] : [];
   if (e.amitie) out.push(`+${e.amitie} d'amitié à chaque première conversation du jour jusqu'au coucher`);
   return out.join(', ');

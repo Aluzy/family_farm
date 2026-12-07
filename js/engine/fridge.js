@@ -109,6 +109,13 @@ export function runFridge(state, dtMs) {
   f.alimenteMs += dtMs;
 }
 
+// Le frigo est-il construit et alimenté (au dernier tick) ? Ce qui en sort est frais : un plat à effet y gagne
+// de la durée (FRIGO.FRAICHEUR, effets-plats.js). Sans courant, rien.
+export function frigoAlimente(state) {
+  const f = state && state.frigo;
+  return !!(f && f.construit && f.alimente);
+}
+
 // Déplace `qty` unités d'un aliment périssable de l'inventaire vers le frigo.
 // Les lots gardent leur compteur de conservation, qui se fige au frais.
 export function moveToFridge(state, item, qty) {
