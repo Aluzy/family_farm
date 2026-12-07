@@ -535,7 +535,8 @@ export const RAW_DATA = {
     "PRIX_NIVEAUX": [0, 300, 700, 1500, 3000],
     "BLOC_NUIT_S": 30,
     "SEUIL_ALIMENTE": 50,
-    "PERTE_NUITS": 1
+    "PERTE_NUITS": 1,
+    "FRAICHEUR": 1.5
   },
   "NUTRITION": { "AUGMENTATION": 125 },
   "OBJETS": {

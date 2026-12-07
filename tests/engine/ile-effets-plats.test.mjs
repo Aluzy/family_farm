@@ -21,6 +21,8 @@ import {
   spendEnergy,
   testFillEnergy,
 } from '../../js/engine/index.js';
+import { fridgeCount, moveToFridge } from '../../js/engine/fridge.js';
+import { countItem } from '../../js/engine/inventory.js';
 import {
   amitieDuPlat,
   effetDuPlat,
@@ -34,7 +36,7 @@ import { pointsAmitie } from '../../js/engine/amitie.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
 import { cueillirMonde, idObjetMonde, ramasserMonde } from '../../js/engine/monde-recolte.js';
-import { assert, assertEqual, boite, garden, partie, plantRipe, test } from './aide.mjs';
+import { assert, assertEqual, boite, construireFrigo, garden, partie, plantRipe, reach, test } from './aide.mjs';
 
 const aHeure = (s, h) => {
   s.awakeMs = (h - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
@@ -71,6 +73,42 @@ test("le café : +25 % à pied pendant 6 h de jeu, puis plus rien ; le coucher l
   s.day += 1;
   aHeure(s, 7);
   assertEqual(vitesseDuPlat(s), 1, "le coucher l'a arrêté");
+});
+
+test('frais du frigo alimenté : un effet en heures dure 1,5 fois plus longtemps ; sans courant, comme hors du frigo', () => {
+  assertEqual(DATA.FRIGO.FRAICHEUR, 1.5);
+  assertEqual(texteEffet('cafe_boisson', true), '+25 % de vitesse à pied pendant 9 h (frais du frigo)');
+  assertEqual(
+    texteEffet('gratin_patates', true),
+    texteEffet('gratin_patates'),
+    "jusqu'au soir : la nuit l'arrête de toute façon",
+  );
+  const s = reach(partie(1), 'frigo');
+  s.pieces = 10000;
+  assert(construireFrigo(s).ok, 'le frigo');
+  aHeure(s, 9);
+  addItem(s, 'cafe_boisson', 1);
+  assert(moveToFridge(s, 'cafe_boisson', 1).ok, 'au frigo');
+  addItem(s, 'cafe_boisson', 1);
+  s.frigo.alimente = true;
+  const r = eatSnack(s, 'cafe_boisson');
+  assert(r.ok, r.error);
+  assertEqual(
+    [r.frais, fridgeCount(s, 'cafe_boisson'), countItem(s, 'cafe_boisson')],
+    [true, 0, 1],
+    "pris d'abord au frigo",
+  );
+  assertEqual(effetEnCours(s).reste, 9);
+  aHeure(s, 17.5);
+  assertEqual(vitesseDuPlat(s), 1.25, 'encore à 17 h 30');
+  aHeure(s, 18);
+  assertEqual(effetEnCours(s), null, 'fini à 18 h');
+  // (sans courant : le frigo ne garde plus frais ; l'inventaire d'abord, la durée ordinaire)
+  addItem(s, 'cafe_boisson', 1);
+  assert(moveToFridge(s, 'cafe_boisson', 1).ok);
+  s.frigo.alimente = false;
+  const r2 = eatSnack(s, 'cafe_boisson');
+  assertEqual([r2.frais, effetEnCours(s).reste, fridgeCount(s, 'cafe_boisson')], [false, 6, 1]);
 });
 
 test('un seul effet à la fois : la bière remplace le café ; un plat à effet se boit sans geste entamé', () => {

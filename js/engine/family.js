@@ -3,7 +3,7 @@ import { DATA } from './catalog.js';
 import { memberHappiness } from './bonheur.js';
 import { fail } from './devices.js';
 import { countItem, takeItem } from './inventory.js';
-import { fridgeCount, takeFromFridge } from './fridge.js';
+import { fridgeCount, frigoAlimente, takeFromFridge } from './fridge.js';
 import { newStableReport } from './animals.js';
 import { gestesEntames, repasDuJoueur } from './ile/gestes.js';
 import { affames, bonheurRepas, jaugeFamille, repasCoucher, repasJour } from './repas.js';
@@ -353,7 +353,7 @@ export function feedFamily(state) {
   return state.nuit;
 }
 
-// Manger un aliment en journée (inventaire d'abord, puis frigo) relance les gestes du jour (F20, gestes.js :
+// Manger un aliment en journée (inventaire d'abord, puis frigo ; un plat à effet, d'abord le frigo alimenté) relance les gestes du jour (F20, gestes.js :
 // les compteurs repartent à 0 ; un plat, un geste de plus par outil). Fiche 11 : loin de la ferme (en
 // expédition), il ne mange que ce qu'il y a dans son sac à provisions (equipement.js) ; `duSac` : dans
 // le sac même sur la ferme (le bouton « Manger » du sac) ; `item` null : ce qui périt le plus tôt dans
@@ -368,15 +368,18 @@ export function eatSnack(state, item, { duSac = false } = {}) {
   // (un plat se mange toujours, pour son geste de plus et son effet ; un aliment de base, s'il relance quelque chose)
   const effet = effetDuPlat(item);
   if (!effet && !def.plat && !gestesEntames(state)) return fail('Tu as encore tous tes gestes : garde-le pour plus tard.');
+  // (un plat à effet se prend d'abord au frigo alimenté : frais, son effet dure plus longtemps, effets-plats.js)
+  const frais = !loin && !!effet && frigoAlimente(state) && fridgeCount(state, item) > 0;
   if (loin) {
     if (!prendreDuSac(state, item)) return fail(`Pas de ${def.nom.toLowerCase()} dans ton sac${enExpedition(state) ? ' : loin de la ferme, tu ne manges que ce qu\'il contient' : ''}.`);
-  } else if (countItem(state, item) > 0) takeItem(state, item, 1);
+  } else if (frais) takeFromFridge(state, item, 1);
+  else if (countItem(state, item) > 0) takeItem(state, item, 1);
   else if (fridgeCount(state, item) > 0) takeFromFridge(state, item, 1);
   else return fail(`Plus de ${def.nom.toLowerCase()}.`);
   repasDuJoueur(state, item);
   // (F14 : son effet commence, et remplace celui d'avant : un seul à la fois)
-  if (effet) commencerEffet(state, item);
-  return { ok: true, plat: !!def.plat, item, ...(effet ? { effet: texteEffet(item) } : {}), ...(loin ? { sac: portionsSac(state) } : {}) };
+  if (effet) commencerEffet(state, item, frais);
+  return { ok: true, plat: !!def.plat, item, ...(effet ? { effet: texteEffet(item, frais), frais } : {}), ...(loin ? { sac: portionsSac(state) } : {}) };
 }
 
 export function findMember(state, id) {
