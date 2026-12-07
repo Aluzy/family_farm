@@ -613,7 +613,7 @@
   "STATIONS": {
     "four": { "nom": "Four", "article": "le", "icone": "🔥", "prixConstruction": 100, "electrique": false, "debloque": ["recettes"], "action": "cuireFour" },
     "cuisine": { "nom": "Cuisine", "article": "la", "icone": "🍳", "prixConstruction": 150, "electrique": false, "debloque": ["recettes"], "action": "cuisiner" },
-    "moulin": { "nom": "Moulin", "article": "le", "icone": "⚙️", "prixConstruction": 120, "electrique": true, "whParS": 20, "action": "moudre" },
+    "moulin": { "nom": "Moulin", "article": "le", "icone": "⚙️", "prixConstruction": 120, "electrique": false, "action": "moudre" },
     "mortier": { "nom": "Mortier", "article": "le", "icone": "⚱", "prixConstruction": 0, "electrique": false, "action": "broyer" }
   },
   "//CUISINE": [

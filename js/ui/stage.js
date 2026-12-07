@@ -54,7 +54,6 @@ import {
   allerAuLieu, asleepFromStage, MAISON_TABS, openStageWindow, renderTabContent, setAncreVoulue,
   setStageInterior, setStageReturn, setStageWindow, stageInterior, STAGE_WINDOWS, windowLocked,
 } from './stage-windows.js';
-import { renderMoulin } from './cuisine.js';
 import { registerActions } from './actions.js';
 import { axeChipHtml, chopFromStage, fishFromStage, caillouFromStage, gesteFromStage, mineFromStage, mondeFromStage, morceauFromStage, pickChipHtml, rodChipHtml, scytheAroundFromStage, scytheChipHtml, scytheFromStage } from './outils.js';
 import { recolterFromStage, semerFromStage } from './elevage.js';
@@ -183,12 +182,6 @@ export function heureDuJour() {
 // Lieux de la carte qui portent une étiquette (et une fenêtre du même nom).
 export const STAGE_LIEUX = ['maison', 'etable', 'poulailler', 'moulin', 'serre', 'zone', 'silo'];
 
-// Le Moulin a-t-il sa propre fenêtre de travail (renderMoulin) ? Sinon ses commandes
-// restent dans le Livre de recette.
-function moulinSurPlace() {
-  return typeof renderMoulin === 'function';
-}
-
 // Une « cible » dit où mène une notification, un indicateur ou un raccourci :
 //   { fenetre, onglet, ancre } : une fenêtre de la carte (et, pour la Maison, son onglet) ;
 //   { ecran, ancre }           : un écran de détail (panneaux, batteries) ;
@@ -202,7 +195,6 @@ function lieuAppareil(id) {
   if (!d) return eau;
   if (d.type === 'panneau') return { ecran: 'panneaux', ancre: `dev-${d.id}` };
   if (d.type === 'batterie') return { ecran: 'batteries', ancre: `dev-${d.id}` };
-  if (d.type === 'moulin' && moulinSurPlace()) return { fenetre: 'moulin', ancre: 'moulin-appareil' };
   if (d.type === 'moulin') return { fenetre: 'maison', onglet: 'recettes', ancre: `station-${d.type}` };
   if (d.type === 'frigo') return { fenetre: 'installations', ancre: 'dev-frigo' };
   return eau;

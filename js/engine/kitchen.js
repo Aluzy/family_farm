@@ -351,7 +351,7 @@ export function runElectricStation(state, id, dtMs) {
 // Étape nocturne : toute préparation en cours se termine immédiatement, puis
 // celles de la file (arbre v2). Au Moulin, seul le blé en train d'être moulu se
 // termine : le blé en attente reste au Moulin et reprend au réveil (sinon un
-// gros lot lancé juste avant de dormir serait moulu sans électricité ni usure).
+// gros lot lancé juste avant de dormir serait moulu d'un coup).
 export function finishPreparations(state) {
   const done = {};
   const add = (item, qty) => { done[item] = (done[item] || 0) + qty; };

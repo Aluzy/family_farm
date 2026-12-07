@@ -5,7 +5,7 @@ import {
 } from '../engine/devices.js';
 import { penalite } from '../engine/inventory.js';
 import { hourOfDay, nightActive } from '../engine/clock.js';
-import { energyStats } from '../engine/energy.js';
+import { deviceStatus, energyStats } from '../engine/energy.js';
 import { gesteChip } from './energie.js';
 import { hoePanelHtml } from './houe.js';
 import { renderStarterCards } from './depart.js';

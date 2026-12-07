@@ -7,7 +7,8 @@ fond uni retiré jusqu'à son contour), puis ramené trois fois plus fin que la 
 puits, puits_hd.png) : sur un écran de téléphone, il garde son détail.
 
   - assets/blocs_hd.png : 60 × 90 par image (3 × la case de blocs.png, et de la place autour) : le réservoir (sa jauge
-    du vide au plein), chaque machine des chaînes (à l'arrêt, en marche), le panneau solaire, la batterie, la
+    du vide au plein), chaque machine des chaînes (à l'arrêt, en marche), le panneau solaire (le tournesol : panneau_tournesol.py, pas la
+    planche), la batterie, la
     cuisinière (éteinte, puis son four qui rougeoie), l'entonnoir, le convoyeur (un segment, puis le bout ; sa bande
     à l'arrêt, puis décalée). BLOCS_CARTE.hd.images (js/carte/ferme/config.js) : pour chaque image de blocs.png, la
     sienne ici, imprimée à la fin.
@@ -21,6 +22,8 @@ from collections import deque
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+import panneau_tournesol
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(ICI, '..', '..', 'assets')
@@ -195,14 +198,14 @@ def blocs_hd():
     grand = {'ensacheuse': 1.3, 'reservoir': 1.3}
     ordre = [('reservoir', 5), ('pressoir', 2), ('centrifugeuse', 2), ('mixeur', 2), ('chaudron', 2), ('tonneau', 2),
              ('ensacheuse', 2), ('panneau', 1), ('batterie', 1), ('entonnoir', 1)]
-    source = {'panneau': 'panneau_solaire'}
     correspond, images = {}, []
     for nom, n in ordre:
         g = grand.get(nom, 1.0)
-        im = contour(reduit(dessin(source.get(nom, nom)), round(44 * g), round(68 * g), etire=etire.get(nom, 1.0)))
+        # (le panneau solaire : « le tournesol », dessiné à part en 60 × 90, scripts/carte/panneau_tournesol.py)
+        im = None if nom == 'panneau' else contour(reduit(dessin(nom), round(44 * g), round(68 * g), etire=etire.get(nom, 1.0)))
         for k in range(n):
             correspond[BLOCS[nom] + k] = len(images)
-            c = case(im, FW, FH)
+            c = panneau_tournesol.dessin() if nom == 'panneau' else case(im, FW, FH)
             if nom == 'reservoir':
                 # (sa jauge : un tube de niveau sur la cuve, du vide au plein)
                 jauge(c, FW // 2 + 2, FH - im.height + int(im.height * 0.28), FH - int(im.height * 0.2) - 1, k / (n - 1))

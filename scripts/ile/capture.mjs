@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas] [--projets --commerce epicerie]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas] [--projets --commerce epicerie]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -105,6 +105,22 @@ if (args.includes('--tente')) console.log('tente', JSON.stringify(E.poserBloc(s,
 if (args.includes('--village')) {
   E.addItem(s, 'panneau_village', 1);
   console.log('place', JSON.stringify(E.poserBloc(s, 'panneau_village', s.monde.ici - 3)));
+}
+// (--panneau : le panneau solaire (le tournesol) et la batterie posés à droite du point d'apparition, le niveau de
+// l'énergie atteint)
+if (args.includes('--panneau')) {
+  const { reach } = await import('../../tests/engine/aide.mjs');
+  reach(s, 'energie');
+  console.log('foyer', JSON.stringify(E.testBatir(s, 'foyer')).slice(0, 80)); // (la pose demande un foyer bâti)
+  // (dehors : la première case libre sous le point d'apparition, en descendant)
+  const W = E.farmTerrain(s).LARGEUR;
+  for (const sorte of ['panneau', 'batterie']) {
+    E.addItem(s, E.DATA.ATELIER.BLOCS[sorte].objet, 1);
+    let r = null;
+    for (let k = 1; k < 12 && !(r && r.ok); k++)
+      r = E.poserBloc(s, sorte, s.monde.ici + k * W + (sorte === 'batterie' ? 2 : 0));
+    console.log(sorte, r.ok ? 'posé' : r.error || r.raison);
+  }
 }
 // (--projets, --lits : une pièce close au-dessus du point d'apparition, ses murs en pierre, une porte ; dedans, les meubles clés
 // des projets du village : le tableau en liège et le tableau noir accrochés au mur du haut, le piano droit ; docs/jeu.md)

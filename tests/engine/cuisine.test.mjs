@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/cuisine.test.mjs (ou node tests/run-tests.mjs cuisine).
    ========================================================================== */
 
-import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, harvest, harvestAll, ingredientOptions, isBroken, isBuyable, isPerishable, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, pastureCost, plant, productionItemKeys, queueCapacity, ameliorerStation, niveauStation, prixNiveauStation, stopCurrent, recipeStatus, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWearMill, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
+import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, harvest, harvestAll, ingredientOptions, isBroken, isBuyable, isPerishable, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, pastureCost, plant, productionItemKeys, queueCapacity, ameliorerStation, niveauStation, prixNiveauStation, stopCurrent, recipeStatus, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
 import {
   avecPuits, affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, gestesFaits, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
 } from './aide.mjs';
@@ -13,8 +13,8 @@ import {
 test('DATA Lot 5 : stations, recettes, farine et huile', () => {
   const S = DATA.STATIONS;
   assertEqual([S.four.prixConstruction, S.cuisine.prixConstruction, S.moulin.prixConstruction], [100, 150, 120]);
-  assertEqual([S.four.electrique, S.cuisine.electrique, S.moulin.electrique], [false, false, true]);
-  assertEqual(S.moulin.whParS, 20);
+  assertEqual([S.four.electrique, S.cuisine.electrique, S.moulin.electrique], [false, false, false], 'le Moulin tourne sans courant');
+  assertEqual(S.moulin.whParS, undefined);
   assertEqual(S.presse, undefined, 'la Presse a laissé la place aux chaînes de production');
   assertEqual(S.cuisine.requiert, undefined, 'version 1.7 : la Cuisine (niveau 2) arrive avant le Four (niveau 5)');
   assertEqual([S.four.debloque, S.cuisine.debloque], [['recettes'], ['recettes']]);
@@ -592,28 +592,12 @@ test('la Cuisinière se pose sans le Four, et ouvre le Livre de recette', () => 
   assertEqual(s.unlockedTabs.includes('recettes'), true, 'version 1.7 : la Cuisine ouvre le Livre de recette');
 });
 
-test('le Moulin (sa tour) se construit sans le Four et rejoint le parc', () => {
+test('le Moulin (sa tour) se construit sans le Four ; ce n\'est pas un appareil électrique', () => {
   const s = ranch();
   assertEqual(testBatir(reach(s, 'moulin'), 'moulin').ok, true);
   assertEqual(s.unlockedTabs.includes('recettes'), false, 'seul le Four ouvre l\'onglet');
-  assertEqual(allDevices(s).map((d) => d.id), ['panneau-1', 'batterie-1', 'moulin']);
-  const m = s.stations.moulin.appareil;
-  assertEqual([m.type, m.prix, m.allume, m.usure], ['moulin', 120, true, 0]);
-  assertEqual(findDevice(s, 'moulin').prix, 120);
-  assertEqual(s.stations.four.appareil, null);
-});
-
-test('le Moulin n\'a pas de niveaux, mais s\'entretient et se répare', () => {
-  const s = atelier();
-  assertEqual(upgradeCost(s.stations.moulin.appareil), null);
-  const r = upgradeDevice(s, 'moulin');
-  assertEqual([r.ok, r.error], [false, 'Cet appareil n\'a pas de niveaux.']);
-  s.stations.moulin.appareil.usure = 40;
-  assertEqual(maintainCost(s.stations.moulin.appareil), 24, 'entretien : 20 % de 120');
-  assertEqual(repairCost(s.stations.moulin.appareil), 60, 'réparation : 50 % de 120');
-  const before = s.pieces;
-  assertEqual(maintainDevice(s, 'moulin').ok, true);
-  assertEqual([s.stations.moulin.appareil.usure, s.pieces], [0, before - 24]);
+  assertEqual(allDevices(s).map((d) => d.id), ['panneau-1', 'batterie-1']);
+  assertEqual([s.stations.moulin.appareil, s.stations.four.appareil], [null, null]);
 });
 
 test('startRecipe : refusée sans station construite, sans rien retirer', () => {
@@ -753,21 +737,18 @@ test('recipeStatus : absente, occupée, manque ou prête, avec le détail des in
   assertEqual(recipeStatus(s, 'pain').code, 'occupee', 'le Four et sa file sont pleins');
 });
 
-test('Moulin : 1 blé → 1 farine (sans paille) en 5 s, 0,02 kWh/s pris sur les batteries', () => {
+test('Moulin : 1 blé → 1 farine (sans paille) en 5 s, sans courant', () => {
   const s = atelier();
+  s.batteries[0].chargeMwh = kwh(0);
+  for (const d of [...s.panneaux, ...s.batteries]) d.achete = false;
   setInv(s, { ble: 1 });
   assertEqual(startMilling(s, 1), { ok: true, quantite: 1, enAttente: 0 });
   assertEqual(countItem(s, 'ble'), 0);
   runFor(s, 4.8);
   assertEqual([countItem(s, 'farine'), countItem(s, 'paille')], [0, 0]);
-  assertEqual(s.stations.moulin.appareil.conso, kwh(0.02), 'consommation 0,02 kWh/s');
-  // (l'usure, qui monte pendant la marche, allonge la préparation de quelques millisecondes)
   runFor(s, 0.4);
-  assertEqual([countItem(s, 'farine'), countItem(s, 'paille')], [1, 0], '1 blé donne 1 farine, pas de paille');
+  assertEqual([countItem(s, 'farine'), countItem(s, 'paille')], [1, 0], '1 blé donne 1 farine, pas de paille, sans panneau ni batterie');
   assertEqual(s.stations.moulin.tache, null);
-  assertEqual(s.batteries[0].chargeMwh, kwh(6 - 0.1), `5 s × 0,02 = 0,1 kWh : ${s.batteries[0].chargeMwh}`);
-  tick(s, 0.2);
-  assertEqual(s.stations.moulin.appareil.conso, 0, 'libre : il ne consomme plus');
 });
 
 test('Moulin : le blé se prend d\'abord dans l\'inventaire, puis dans le Silo', () => {
@@ -782,100 +763,6 @@ test('Moulin : le blé se prend d\'abord dans l\'inventaire, puis dans le Silo',
   s.silo.ble = 0;
   s.stations.moulin.tache = null;
   assertEqual(startMilling(s, 1).ok, false, 'plus de blé du tout');
-});
-
-test('Moulin en pause quand l\'énergie manque, et il reprend quand elle revient', () => {
-  const s = atelier();
-  s.batteries[0].chargeMwh = kwh(0);
-  setInv(s, { ble: 1 });
-  startMilling(s, 1);
-  runFor(s, 10);
-  const m = s.stations.moulin;
-  assertEqual(countItem(s, 'farine'), 0, 'rien ne sort sans énergie');
-  assertEqual(m.tache.resteMs, 5000, 'le minuteur n\'a pas bougé');
-  assertEqual(m.appareil.conso, 0);
-  assertEqual(m.appareil.usure, 0, 'en pause, il ne s\'use pas');
-  assertEqual(deviceStatus(s, m.appareil).code, 'attente');
-  s.batteries[0].chargeMwh = kwh(1);
-  runFor(s, 5.4);
-  assertEqual(countItem(s, 'farine'), 1, 'il reprend seul');
-  assertEqual(deviceStatus(s, m.appareil).code, 'repos');
-});
-
-test('Moulin : avec un peu d\'énergie seulement, il avance au prorata', () => {
-  const s = atelier();
-  s.batteries[0].chargeMwh = kwh(0.05); // 2,5 s de marche à 0,02 kWh/s
-  setInv(s, { ble: 1 });
-  startMilling(s, 1);
-  runFor(s, 10);
-  assertEqual(s.stations.moulin.tache.resteMs, 2500, `reste ${s.stations.moulin.tache.resteMs}`);
-  assertEqual(s.batteries[0].chargeMwh, kwh(0), 'toute l\'énergie est passée dans le travail');
-  assertEqual(countItem(s, 'farine'), 0);
-});
-
-test('Moulin éteint : il ne progresse pas, ne consomme pas et ne s\'use pas', () => {
-  const s = atelier();
-  setInv(s, { ble: 1 });
-  startMilling(s, 1);
-  assertEqual(toggleDevice(s, 'moulin').ok, true);
-  assertEqual(s.stations.moulin.appareil.allume, false);
-  runFor(s, 30);
-  const m = s.stations.moulin;
-  assertEqual([m.appareil.usure, m.tache.resteMs, s.batteries[0].chargeMwh], [0, 5000, kwh(6)]);
-  assertEqual(deviceStatus(s, m.appareil).code, 'arret');
-  toggleDevice(s, 'moulin');
-  runFor(s, 5.4);
-  assertEqual(countItem(s, 'farine'), 1, 'rallumé, il termine');
-});
-
-test('Moulin allumé : il s\'use en tournant (1 point par 2 heures de marche), pas au repos', () => {
-  const s = atelier();
-  runFor(s, 30); // au repos
-  assertEqual([s.stations.moulin.appareil.usure, s.stations.moulin.appareil.usureMs], [0, 0]);
-  setInv(s, { ble: 1 });
-  startMilling(s, 1);
-  runFor(s, 5.4);
-  assertEqual(countItem(s, 'farine'), 1);
-  const d = s.stations.moulin.appareil;
-  // 5 s de marche, au pas de tick près : le temps de marche s'accumule (1 point = 60 s)
-  assert(d.usure === 0 && d.usureMs >= 5000 && d.usureMs <= 5400, `usure ${d.usure} + ${d.usureMs} ms`);
-  const marche = d.usureMs;
-  runFor(s, 30);
-  assertEqual(d.usureMs, marche, 'plus d\'usure une fois libre');
-});
-
-test('l\'usure ralentit le Moulin (rendement = 1 − usure ÷ 200)', () => {
-  const s = atelier();
-  s.stations.moulin.appareil.usure = 50; // rendement 75 %
-  setInv(s, { ble: 1 });
-  startMilling(s, 1);
-  assertEqual(taskTimeLeft(s, 'moulin'), 7, '5 s ÷ 75 % = 6,7 s, arrondi à 7');
-  runFor(s, 6.4);
-  assertEqual(countItem(s, 'farine'), 0, 'pas fini à 6,4 s');
-  runFor(s, 0.4);
-  assertEqual(countItem(s, 'farine'), 1);
-});
-
-test('Moulin : panne à 100 % d\'usure, la préparation attend la réparation', () => {
-  const s = atelier();
-  setInv(s, { ble: 2 });
-  startMilling(s, 1);
-  s.stations.moulin.appareil.usure = 99;
-  s.stations.moulin.appareil.usureMs = 59500; // à 0,5 s de marche de la panne
-  runFor(s, 1);
-  const d = s.stations.moulin.appareil;
-  assertEqual([d.usure, d.allume, isBroken(d)], [100, false, true]);
-  assertEqual(deviceStatus(s, d).code, 'panne');
-  const left = s.stations.moulin.tache.resteMs;
-  runFor(s, 10);
-  assertEqual(s.stations.moulin.tache.resteMs, left, 'la panne fige la préparation');
-  assertEqual(toggleDevice(s, 'moulin').ok, false, 'on ne rallume pas un appareil en panne');
-  assertEqual(repairDevice(s, 'moulin').ok, true);
-  assertEqual(s.pieces, 1000 - 60, 'réparation : 50 % de 120');
-  assertEqual([d.usure, d.allume], [0, false], 'réparé mais encore éteint');
-  toggleDevice(s, 'moulin');
-  runFor(s, 6);
-  assertEqual(countItem(s, 'farine'), 1);
 });
 
 /* ---------- version 1.1 : le Moulin moud par quantité (la paille : version 1.23, la faux) ---------- */
@@ -903,8 +790,6 @@ test('Moulin : moudre 3 blés donne 3 farines, un blé après l\'autre', () => {
   runFor(s, 5.4);
   assertEqual([countItem(s, 'farine'), countItem(s, 'paille'), millPending(s)], [3, 0, 0]);
   assertEqual([s.stations.moulin.tache, millTimeLeft(s), countItem(s, 'ble')], [null, 0, 2]);
-  // 3 blés × 5 s × 0,02 kWh/s = 0,3 kWh : la même énergie que trois moutures séparées
-  assertEqual(s.batteries[0].chargeMwh, kwh(6 - 0.3));
   assertEqual(s.campagne.compteurs.plats, [], 'moudre n\'est pas préparer un plat');
 });
 
@@ -1032,18 +917,6 @@ test('Dormir avec une station libre ou non construite ne change rien', () => {
   assertEqual(s.stations.four, { construit: false, tache: null, appareil: null });
 });
 
-test('rapport de réveil : le Moulin en panne ou à entretenir est signalé comme les autres appareils', () => {
-  const s = atelier();
-  s.stations.moulin.appareil.usure = 75;
-  const batterie = findDevice(s, 'batterie-1');
-  batterie.usure = 100;
-  batterie.allume = false;
-  s.awakeMs = 30000;
-  const r = sleep(s);
-  assertEqual(r.aEntretenir.map((d) => d.id), ['moulin']);
-  assertEqual(r.enPanne.map((d) => d.id), ['batterie-1']);
-});
-
 test('onglet Livre de recette : ouvert par le Four, jamais avant', () => {
   const s = createInitialState(1);
   assertEqual(s.unlockedTabs, ['ferme', 'famille', 'inventaire', 'comptoir']);
@@ -1064,31 +937,20 @@ test('plats et ingrédients se vendent au prix de l\'île', () => {
   assertEqual(s.pieces, before + P[0] + P[1] + P[2]);
 });
 
-test('mode test Lot 5 : stations gratuites, +10 farines, +10 huiles, +20 œufs, moulin usé', () => {
+test('mode test Lot 5 : stations gratuites, +10 farines, +10 huiles, +20 œufs', () => {
   const s = createInitialState(1);
   testSetLevel(s, unlockLevel('four'));
   s.pieces = 0;
-  assertEqual(testWearMill(s).ok, false, 'pas de Moulin, pas d\'usure');
   assertEqual(testBuildStations(s).ok, true);
   assertEqual(s.pieces, 0, 'gratuit');
   for (const id of ['four', 'cuisine', 'moulin']) assertEqual(s.stations[id].construit, true, id);
   assertEqual(s.unlockedTabs.includes('recettes'), true);
-  assertEqual(s.stations.moulin.appareil.type, 'moulin');
   testBuildStations(s);
-  assertEqual(allDevices(s).length, 3, 'rien n\'est construit deux fois');
+  assertEqual(allDevices(s).length, 2, 'rien n\'est construit deux fois (le panneau, la batterie)');
   testAddFlour(s);
   testAddOil(s);
   testAddEggs(s);
   assertEqual([countItem(s, 'farine'), countItem(s, 'huile'), countItem(s, 'oeuf')], [10, 10, 20]);
-  assertEqual(testWearMill(s).ok, true);
-  const m = s.stations.moulin.appareil;
-  assertEqual([m.usure, m.allume, isBroken(m)], [100, false, true]);
-});
-
-test('mode test : l\'usure d\'un appareil choisi marche aussi pour le Moulin', () => {
-  const s = atelier();
-  assertEqual(testSetWear(s, 'moulin', 100).ok, true);
-  assertEqual(isBroken(s.stations.moulin.appareil), true);
 });
 
 test('sérialisation JSON : préparations en cours, appareils et plats font l\'aller-retour', () => {

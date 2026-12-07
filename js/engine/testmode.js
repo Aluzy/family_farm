@@ -178,13 +178,6 @@ export function testAddEggs(state, qty = 20) {
   return { ok: true };
 }
 
-// Lot 5 : le Moulin passe à 100 % d'usure (panne).
-export function testWearMill(state) {
-  const d = state.stations.moulin.appareil;
-  if (!d) return fail('Construis d\'abord le Moulin.');
-  return testSetWear(state, d.id, DATA.USURE.PANNE);
-}
-
 // Lot 9 : valide le chapitre en cours sans remplir son objectif (le suivant
 // s'ouvre, son écran de fin apparaît). Après le chapitre 7, la campagne est finie.
 export function testCompleteChapter(state) {

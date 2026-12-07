@@ -207,7 +207,6 @@ function veiller(ticked) {
   watchVocations(); // l'île à bâtir (fiche I8a) : au matin, la fête d'hier, le chantier du village, les paliers
   watchPlans(); // les plans de meubles offerts (une récompense, annoncée au matin)
   watchPreparations();
-  watchUnlocks();
   if (ticked) watchAlerts();
   watchAbsence();
   watchChapters();

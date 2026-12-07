@@ -223,7 +223,7 @@ test('« Conduire les machines » : le Moulin et la fournée ; plus qu\'un joueu
   assert(s.stations.four.tache && s.stations.four.tache.recette === 'pain', 'la fournée au four');
   assertEqual(r.produit.farine, tacheDef('chaine').MOULIN, 'la farine comptée au lancement');
   assertEqual(r.produit.pain, 1, 'le pain compté au lancement');
-  assert(s.villageois[0].travail.courant >= tacheDef('chaine').MOULIN * DATA.RECETTES.farine.temps * DATA.STATIONS.moulin.whParS, 'le courant du Moulin');
+  assertEqual(s.villageois[0].travail.courant || 0, 0, 'le Moulin ne prend pas de courant');
 });
 
 /* ---------- les paliers débloquent ---------- */
