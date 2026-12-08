@@ -28,7 +28,7 @@
 
   const M = K.MORCEAUX;
   // La planche des icônes de l'inventaire (scripts/icones : 32 × 32 par case), pour les tas sans image au sol.
-  const ICONES = { key: 'icones_objets', file: 'icones.png', frame: { frameWidth: 32, frameHeight: 32 }, echelle: 0.5 };
+  const ICONES = { key: 'icones_objets', file: 'icones.png', frame: { frameWidth: 32, frameHeight: 32 }, echelle: 0.35 };
   const reduit = () => K.reduit();
 
   F.partie({
@@ -89,7 +89,7 @@
     showPiece(m, saute) {
       // (la botte de la botteleuse : son image, et toute sa paille d'un coup)
       // (une graine de l'île qui n'a pas d'image parmi les ramassables : la sienne, assets/graines_ile.png)
-      // (un tas d'un sac plein, d'un objet sans image au sol : son icône, réduite de moitié, ICONES)
+      // (un tas d'un sac plein, d'un objet sans image au sol : son icône, réduite à 35 %, ICONES)
       const GI = global.CarteKit.GRAINES_ILE, gi = GI && M.images[m.image || m.item] === undefined ? GI.frames[m.item] : undefined;
       const ic = this.iconeDuTas(m);
       const img = ic !== null && this.textures.exists(ICONES.key)
