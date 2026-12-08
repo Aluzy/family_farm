@@ -25,7 +25,7 @@ export const SOMMEIL_PERMISES = new Set([
   'port-boussole', // (le port, I1b : la boussole y mène, rien ne bouge)
   'fiche-case', 'fiche-equiper', 'fiche-tente', // (fiche 11 : habiller la famille ; le récit, lot 8 : la tente)
   'cheval-fiche', 'cheval-aide', // (le galop : voir la fiche du cheval)
-  'villageois-attribuer', 'villageois-donner', 'villageois-reprendre', 'villageois-vendre-ok', // (I3c : confier une tâche, un outil, ce qu'il porte au port : il s'y mettra au matin)
+  'villageois-attribuer', 'villageois-donner', 'villageois-reprendre', // (I3c : confier une tâche, un outil : il s'y mettra au matin)
   'liens-foyer-ok', 'liens-enfant', // (I6b : un foyer, un enfant attendu : ils s'installent, l'enfant viendra par le bac)
   'chronique-epingler', 'chronique-note-ok', 'chronique-note-effacer', 'noms-ok', // (I7g : la chronique et les noms : rien ne bouge sur la ferme)
   'vocation-projet-envoyer', 'vocation-projet-abandonner', // (I8a : envoyer au chantier du village, ou l'en rappeler ; abandonner un projet)
@@ -40,7 +40,7 @@ export const SOMMEIL_BLOQUEES = new Set([
   'villageois-statut', 'villageois-acheter', // (l'île : employé ou à son compte ; acheter à son panier, docs/jeu.md)
   'portail',
   'plant', 'boite-deposer', 'boite-reprendre', 'coffre-deposer', 'coffre-reprendre', 'coffre-tout-deposer', 'coffre-envoyer', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'feed-hen', 'feed-all', 'shear', 'start-recipe',
-  'port-vendre', 'port-acheter', 'port-decharger', 'port-honorer', 'port-contrat', 'port-livrer', 'port-importer', 'port-apporter', 'port-agrandir', 'charrette-palier', 'portage-charger', 'portage-recoltes', 'portage-reprendre', 'portage-vehicule', 'cheval-toggle', 'galop-pomme', 'cheval-remplir', 'cheval-reprendre', 'plant-all', 'plant-many', 'hoe-many', 'ami-offrir', 'evt-inviter', 'evt-annuler', 'repas-servir',
+  'port-vendre', 'port-acheter', 'port-decharger', 'port-honorer', 'port-contrat', 'port-livrer', 'port-importer', 'port-apporter', 'port-agrandir', 'portage-charger', 'portage-recoltes', 'portage-reprendre', 'cheval-toggle', 'galop-pomme', 'cheval-remplir', 'cheval-reprendre', 'plant-all', 'plant-many', 'hoe-many', 'ami-offrir', 'evt-inviter', 'evt-annuler', 'repas-servir',
   'vocation-fete-fixer', 'evt-fete', 'vocation-fete-annuler', 'vocation-projet-lancer', 'vocation-projet-apporter', // (I8a : les fêtes et les projets du village)
   'harvest-tree',
   'buy-pasture', 'mill-start', 'mill-cancel',

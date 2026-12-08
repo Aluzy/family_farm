@@ -1,7 +1,6 @@
 import { bourseFicheHtml, direAvisEtal } from './etal.js';
 import { competencesHtml } from './competences.js';
 import { DATA } from '../engine/catalog.js';
-import { capaciteCharrette, etatCharrette } from '../engine/charrette.js';
 import { escapeHtml } from '../engine/format.js';
 import { setupPending } from '../engine/depart.js';
 import { clockHours, hourOfDay, nightActive } from '../engine/clock.js';
@@ -13,7 +12,7 @@ import { journeeDuVillage, journeesPourLaCarte, lieuxDuVillage, paroleVillageois
 import { fetePourLaCarte } from '../engine/fetes-village.js';
 import { echangeVillageois, liensPourLaCarte } from '../engine/villageois-liens.js';
 import {
-  attribuer, donnerOutil, marquerAVendre, outilsDesTaches, quiFaitQuoi, reprendreOutil, tacheDef, tacheManque, tachesDuPoste, tachesPour,
+  attribuer, donnerOutil, outilsDesTaches, quiFaitQuoi, reprendreOutil, tacheDef, tacheManque, tachesDuPoste, tachesPour,
   travailPourLaCarte,
 } from '../engine/taches.js';
 import { hasTool, toolDef } from '../engine/outils.js';
@@ -21,7 +20,6 @@ import { HAMEAU_VILLAGE } from '../engine/amitie.js';
 import { amitieVillageois, donnerPresent, parlerVillageois } from '../engine/villageois-amitie.js';
 import { demandeHtml } from './demandes.js';
 import { itemsText } from './common.js';
-import { inventoryCounts } from '../engine/inventory.js';
 import { persoHtml } from './famille.js';
 import { plancheAvecChargement } from './apparence.js';
 import { openModal } from './modal.js';
@@ -55,8 +53,7 @@ import { gestePermis, mondeActuel } from './en-ligne.js';
      - la carte du joueur compte les villageois (villageoisCarteHtml) ; un appui ouvre leur liste ;
      - sa fiche : prénom, maison, humeur, depuis quand il est là ;
      - I3c (les tâches, js/engine/taches.js) : sur sa fiche, sa tâche (ce qu'il a fait aujourd'hui, ce qui lui manque),
-       le bouton « Tâche » (la liste : celles qu'il peut faire, ce qui manque), son outil (« Donner », « Reprendre »),
-       et pour la navette ce qu'il porte au port (« à vendre ») ; la liste des villageois dit qui fait quoi ; un appui
+       le bouton « Tâche » (la liste : celles qu'il peut faire, ce qui manque), son outil (« Donner », « Reprendre ») ; la liste des villageois dit qui fait quoi ; un appui
        long sur un poste de la carte (un arbre, un rocher, l'étang, le poulailler) : « confier à… » (ouvrirConfier) ; le modèle
        de la carte porte sa journée de travail (travail : la scène, js/carte/ferme/villageois-travail.js) ;
      - I6a (l'amitié, js/engine/villageois-amitie.js) : parler fait monter l'amitié (sa bulle montre son palier, sa
@@ -71,9 +68,9 @@ import { gestePermis, mondeActuel } from './en-ligne.js';
        fiche montre ses traits connus et un « ? » pour chacun des autres (une ligne), la liste des tâches et le tableau
        marquent celle qui est « à son goût » ou « pas son goût ».
      - I9e (en ligne, les rôles : js/engine/roles.js) : les gestes de sa fiche sont des commandes du monde
-       (villageois.attribuer, villageois.outil, villageois.vendre ; les liens : js/ui/liens.js) ; qui fait quoi se lit par
+       (villageois.attribuer, villageois.outil ; les liens : js/ui/liens.js) ; qui fait quoi se lit par
        tous, et ses boutons ne paraissent qu'à qui a le droit (gestePermis) : attribuer une tâche est au propriétaire (ou
-       aux bâtisseurs s'il le délègue), confier un outil et la navette à l'ami jardinier. */
+       aux bâtisseurs s'il le délègue), confier un outil à l'ami jardinier. */
 
 const WATCH_MS = 1000;
 let derniereVeille = -Infinity;
@@ -329,18 +326,12 @@ function tacheHtml(id) {
     : '<span class="muted">aucun</span>';
   const donner = !outilPermis ? '' : outilsDesTaches().filter((o) => o !== v.outil && hasTool(state, o))
     .map((o) => `<button type="button" class="btn small" data-action="villageois-donner" data-id="${e}" data-outil="${o}">${T(o).ICONE} Donner ${mon(o)} ${escapeHtml(T(o).NOM.toLowerCase())}</button>`).join(' ');
-  const liste = (v.vendre || []).filter((o) => DATA.OBJETS[o]);
-  const vendre = q.tache === 'navette' ? `<dt>⚓ À vendre</dt><dd>${liste.length ? liste.map((o) => `${icone(o)} ${escapeHtml(DATA.OBJETS[o].nom)}`).join(', ') : '<span class="muted">rien</span>'}${gestePermis('villageois.vendre', { id, objets: [] }) ? ` <button type="button" class="btn small" data-action="villageois-vendre" data-id="${e}">Choisir</button>` : ''}</dd>` : '';
-  // (fiche I2b : un charretier mène la charrette du village ; ses voyages d'aujourd'hui)
-  const ec = q.tache === 'navette' ? etatCharrette(state) : null;
-  const sesVoyages = ec ? ec.voyages.filter((x) => x.charretier === id).length : 0;
-  const charrette = ec ? `<dt>🛞 La charrette</dt><dd>${sesVoyages ? `${sesVoyages} voyage${sesVoyages > 1 ? 's' : ''} aujourd'hui` : 'pas de voyage pour lui aujourd\'hui'}, ${ec.volumes} volumes chacun (la fenêtre du port, 🛞)</dd>` : '';
   // (I5a : l'artisan tient son commerce, c'est sa tâche : pas de liste, la fenêtre du commerce)
   const bouton = def && def.commerce ? '<button type="button" class="btn small" data-action="stage-open" data-window="commerce">Le commerce</button>'
     : tachePermise ? `<button type="button" class="btn small" data-action="villageois-taches" data-id="${e}" id="villageois-tache">Tâche</button>`
     : '<span class="muted villageois-droit" id="villageois-tache-droit">🔒 Le propriétaire de l\'île attribue les tâches.</span>';
   return `<dt>🧺 Tâche</dt><dd>${etat} ${bouton}</dd>
-      <dt>🧰 Outil</dt><dd>${outil}${donner ? ` <span class="villageois-outils">${donner}</span>` : ''}</dd>${vendre}${charrette}${statutHtml(v)}`;
+      <dt>🧰 Outil</dt><dd>${outil}${donner ? ` <span class="villageois-outils">${donner}</span>` : ''}</dd>${statutHtml(v)}`;
 }
 
 // La liste des tâches pour le villageois `id` : celles qu'il peut faire, ce qui manque aux autres.
@@ -362,21 +353,6 @@ export function ouvrirTachesVillageois(id) {
     ${autres.length ? `<h3>Ce qui manque</h3><ul class="villageois-liste">${autres.map(ligne).join('')}</ul>` : ''}
     <div class="row"><button type="button" class="btn" data-action="villageois-attribuer" data-id="${e}" data-tache="">Pas de tâche</button>
     <button type="button" class="btn primary" data-action="villageois-fiche" data-id="${e}" id="villageois-taches-close">Retour</button></div>`, { labelledBy: 'villageois-taches-title', className: 'modal bois villageois-modal', focus: '#villageois-taches-close', preventScroll: true });
-}
-
-// La navette : ce qu'il porte au port (ce que l'inventaire a qui se vend).
-function ouvrirAVendre(id) {
-  const v = trouverVillageois(state, id);
-  if (!v) return;
-  const marque = new Set(v.vendre || []);
-  const objets = Object.keys(inventoryCounts(state)).filter((o) => DATA.OBJETS[o] && DATA.OBJETS[o].prix > 0 && !DATA.OBJETS[o].village)
-    .concat([...marque]).filter((o, k, l) => DATA.OBJETS[o] && l.indexOf(o) === k);
-  const cases = objets.map((o) => `<label class="villageois-vendre"><input type="checkbox" name="vendre" value="${o}"${marque.has(o) ? ' checked' : ''}> ${icone(o)} ${escapeHtml(DATA.OBJETS[o].nom)}</label>`).join('');
-  openModal(`
-    <h2 id="villageois-vendre-title">⚓ Ce que ${escapeHtml(v.prenom)} porte au port</h2>
-    <p class="muted">Coche ce qui est « à vendre » : la charrette du village en porte à chaque voyage jusqu'à sa capacité (${capaciteCharrette(state)} volumes), les contrats d'abord, et ${ilElle(v)} le vend au comptoir ; l'argent est pour toi.</p>
-    <form class="villageois-vendre-liste" id="villageois-vendre-form">${cases || '<p class="muted">L\'inventaire n\'a rien qui se vende.</p>'}</form>
-    <button type="button" class="btn primary" data-action="villageois-vendre-ok" data-id="${escapeHtml(id)}" id="villageois-vendre-ok">C'est noté</button>`, { labelledBy: 'villageois-vendre-title', className: 'modal bois villageois-modal', focus: '#villageois-vendre-ok', preventScroll: true });
 }
 
 // Un appui long sur la case `t` de la carte : les tâches qui s'y font, « confier à… » un villageois. → { ok } (rien à
@@ -530,7 +506,7 @@ registerActions({
     // (I9e : en ligne, une commande du monde : villageois.attribuer, au propriétaire, signée au journal)
     const r = enLigne ? executer('villageois.attribuer', { id, tache: t || 'aucune' }) : attribuer(state, id, t), def = tacheDef(t);
     const texte = !r.ok ? '' : def ? `${def.icone} ${v.prenom} : ${def.nom.toLowerCase()}${r.manque ? ` (${r.manque})` : ', dès son prochain créneau de travail.'}` : `${v.prenom} n'a plus de tâche.`;
-    if (apres(r, id, texte) && t === 'navette' && !(v.vendre || []).length) ouvrirAVendre(id);
+    apres(r, id, texte);
   },
   'villageois-donner': (target) => {
     const id = target.dataset.id, o = target.dataset.outil, v = trouverVillageois(state, id), d = toolDef(o);
@@ -542,7 +518,6 @@ registerActions({
     if (!d) return;
     apres(enLigne ? executer('villageois.outil', { id, outil: 'reprendre' }) : reprendreOutil(state, id), id, `${d.ICONE} Tu as repris ${d.ARTICLE === 'un' ? 'le' : 'la'} ${d.NOM.toLowerCase()} de ${v.prenom}.`);
   },
-  'villageois-vendre': (target) => ouvrirAVendre(target.dataset.id),
   'villageois-statut': (target) => {
     const id = target.dataset.id;
     apres(executer('villageois.statut', { id, compte: !!target.dataset.compte }), id, '');
@@ -550,10 +525,5 @@ registerActions({
   'villageois-acheter': (target) => {
     const id = target.dataset.id;
     apres(executer('villageois.acheter', { id, objet: target.dataset.objet, quantite: 1 }), id, '');
-  },
-  'villageois-vendre-ok': (target) => {
-    const id = target.dataset.id, f = document.getElementById('villageois-vendre-form');
-    const objets = f ? [...f.querySelectorAll('input[name="vendre"]:checked')].map((i) => i.value) : [];
-    apres(enLigne ? executer('villageois.vendre', { id, objets }) : marquerAVendre(state, id, objets), id, '');
   },
 });

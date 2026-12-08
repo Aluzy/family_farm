@@ -7,13 +7,12 @@
      pénalité ; la taille suit le niveau du port ;
    - la tâche « Conduire les machines » : une chaîne vidée, alimentée, relancée ; le Moulin ; le four ; le courant
      dans le coût du tableau ;
-   - la tournée du port en volume : les contrats d'abord, la brouette, le quai de chargement ;
    - les paliers : les contrats gros, le réservoir double, le vrac de plein champ, le second robot ;
    - la sauvegarde v97 → v98 ; les commandes.
    Lancer seul : node tests/run-tests.mjs village-production
    ========================================================================== */
 
-import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, choisirVehicule, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
+import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, auCoffre, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const PER = DATA.PORT.BAC.PERIODE;
@@ -84,12 +83,14 @@ function aller(s, jour, h = 10) {
   s.awakeMs = awakeMsAtHour(h);
 }
 
-// Charger `n` unités de `item` (posées à la ferme), à la brouette.
+// Charger `n` unités de `item` (posées à la ferme), à la main (MAINS volumes, élargis le temps de l'essai).
 function charger(s, item, n) {
   addItem(s, item, n);
-  addItem(s, 'brouette', 1);
-  choisirVehicule(s, 'brouette', null, { sansPresence: true });
-  assert(chargerPortage(s, item, n, null, { sansPresence: true }).ok, `${item} chargé`);
+  const P = DATA.VILLAGE.PORTAGE, m = P.MAINS;
+  P.MAINS = 999;
+  try {
+    assert(chargerPortage(s, item, n, null, { sansPresence: true }).ok, `${item} chargé`);
+  } finally { P.MAINS = m; }
 }
 
 /* ---------- le score ---------- */

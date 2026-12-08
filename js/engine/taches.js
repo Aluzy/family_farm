@@ -1,8 +1,8 @@
-import { DATA, prixIle, recipeOutput, recipeOutputQty } from './catalog.js';
+import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
 import { fail } from './devices.js';
 import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
-import { casesPrises, inventoryCounts, takeItem, viderAuCoffre } from './inventory.js';
+import { casesPrises, inventoryCounts, viderAuCoffre } from './inventory.js';
 import { canFeedHen, feedAllHens, hensToFeed, wheatTotal, woolReady, shear } from './animals.js';
 import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
 import { puitsPose } from './arrosoir.js';
@@ -14,10 +14,6 @@ import { pickUp } from './ramassage.js';
 import { botteleuses, sortirBotte, verserFibres } from './botteleuse.js';
 import { recipeStatus, startRecipe } from './kitchen.js';
 import { casesCouvertes, memoEnLot, piecesCloses } from './blocs.js';
-import { comptoirDuPort, lieuPort, portOuvert } from './port.js';
-import { sellItem } from './market.js';
-import { noterVenteBac } from './bac.js';
-import { bumpCounter } from './campaign.js';
 import { bonusDuPlat, repasDuMidi, trouverVillageois, villageoisDe } from './villageois.js';
 import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
 import { connaissance } from './villageois-liens.js';
@@ -26,23 +22,19 @@ import { auChantier } from './projets-village.js';
 import { chaines, tasDe, verserChaine } from './chaines.js';
 import { ramasserMorceau } from './outils.js';
 import { millPending, startMilling } from './kitchen.js';
-import { contratsAcceptes, livrerDepuisLaFerme } from './contrats.js';
 import { estPartieIle, ileDeLaPartie, biomeDeLaCase } from './ile/jeu.js';
 import { pieceDeLaCase } from './ile/scene.js';
 import { casserMonde, couperMonde, etatObjetMonde, idObjetMonde, lireIdMonde, regleGeste } from './monde-recolte.js';
 import { refusMinerai } from './outils.js';
 import { niveauOutil } from './ile/niveaux-outils.js';
 import { actionsDeCompetence, competenceDeLaTache, competencesDe, exercer } from './competences.js';
-import { quaiDeChargement } from './production.js';
-import { capaciteCharrette, charretteDuJour, naitreCharrette, rationCheval, voyagesDuJour } from './charrette.js';
-import { volumeDe } from './portage.js';
 import { commerceDuVillageois, estTacheCommerce, lotCommerce, lotsDuJour, postesCommerce, secondDe, tacheCommerce } from './artisans.js';
 import { cuisineDuVillage, cuisinesDuVillage, deposerDuTravail, platDuVillage, signatureGardeManger } from './garde-manger.js';
 
 /* ---------- les tâches attribuées (le chantier « l'île à bâtir », fiche I3c) ----------
 
    Le joueur confie une tâche à chaque villageois (attribuer) : les champs, les bêtes, le verger et les ruches, le
-   bois, la pierre, la pêche, la cueillette, le fauchage, la cuisine, la navette du port (DATA.TACHES.LISTE,
+   bois, la pierre, la pêche, la cueillette, le fauchage, la cuisine (DATA.TACHES.LISTE,
    data/village.json). Il la fait chaque jour à son poste, aux heures de travail (TACHES.TRAVAIL : la journée,
    villageois-journee.js, lui donne des créneaux « travail » à la place de sorties), et la nuit fait ce qui reste de
    ses ACTIONS du jour (tachesNuit, avant villageoisNuit). Le moteur fait le travail à l'heure (avancerTaches, à chaque
@@ -67,7 +59,7 @@ import { cuisineDuVillage, cuisinesDuVillage, deposerDuTravail, platDuVillage, s
    joueur. En repos (v.repos, I3a), il ne fait rien.
 
    Ce que la partie garde (format 88) : v.tache (l'id de sa tâche, ou null), v.outil (l'outil confié, ou null),
-   v.vendre (la navette : les objets que le joueur a marqués « à vendre »), v.semis ({ case: culture } : ce qu'il
+   v.semis ({ case: culture } : ce qu'il
    ressèmera là), v.travail ({ jour, tache, actions, produit: { objet: n }, utilise (I3d : ce qu'il a pris au coffre),
    essai } : sa journée de travail). Le journal du villageois (villageois.js, nuitDe) reçoit chaque nuit { jour, tache,
    actions, produit, utilise, mange } (le tableau des villageois le lit : tableau.js). Les tests :
@@ -283,7 +275,7 @@ export function signatureTaches(state) {
   const S = state.stations || {}, P = state.poulailler, E = state.paturage;
   return [jourDe(state), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0,
     ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
-    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length, lieuPort(state) ? 1 : 0,
+    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length,
     estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${versionDeLIle(ileDeLaPartie(state))}` : 0,
     ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state)].join(':');
 }
@@ -328,13 +320,6 @@ export function machinesDeLaFerme(state) {
     if (sorte === 'four' && S.four && S.four.construit) { const f = dansPiece(t); out.push({ sorte: 'four', case: t, ...(f ? { dedans: true, libre: f } : {}) }); }
   }
   return out;
-}
-
-// Ce que porte la tournée du port à chaque voyage, en volumes (fiche I2b) : la capacité de la charrette du village (ses
-// paliers, charrette.js). Avant I2b, PORTEE objets, plus avec la brouette ou la charrette du joueur et le quai : la
-// tournée n'emprunte plus les véhicules du joueur, le quai est le départ de la charrette.
-export function porteeNavette(state) {
-  return capaciteCharrette(state);
 }
 
 function calculerPostes(state, id, v, def, L) {
@@ -400,18 +385,6 @@ function calculerPostes(state, id, v, def, L) {
       }
       return proche(l);
     }
-    case 'port': {
-      const c = comptoirDuPort(state);
-      if (!c || !lieuPort(state)) return [];
-      // (le coffre : devant la maison de la famille, d'où il part avec ce qu'il porte ; puis le comptoir du port)
-      const abri = L.abri && L.abri.length ? L.abri[0] : null;
-      // (fiche I8b : un quai de chargement posé regroupe les envois : la tournée y part et y revient)
-      const quai = quaiDeChargement(state);
-      const devantQuai = quai !== null ? [quai + W, quai + 1 + W, quai - 1, quai + 2].find((t) => L.libre(t)) : undefined;
-      if (devantQuai !== undefined) return [{ case: devantQuai, vers: quai, coffre: true, quai: true }, { case: c.devant, vers: c.cases[0], port: true }];
-      const coffre = abri !== null ? [abri + W, abri].find((t) => t !== null) : origineDe(state, null, L);
-      return [{ case: coffre, vers: null, coffre: true, dedans: !!L.abri }, { case: c.devant, vers: c.cases[0], port: true }];
-    }
     default: return [];
   }
 }
@@ -469,7 +442,6 @@ export function tacheManque(state, v, id) {
       : `Il lui faut ${unOutil(def.outil)} : fabrique-${une} à l'Atelier, puis donne-${une}-lui.`;
   }
   if (!postesDe(state, id, v).length) return def.SANS || 'Pas de poste pour cette tâche.';
-  if (id === 'navette' && !aVendreDeLaTournee(state, v).length && !contratsAcceptes(state).length) return 'Rien n\'est marqué « à vendre » : coche sur sa fiche ce qu\'il doit porter au port.';
   return null;
 }
 
@@ -478,7 +450,6 @@ export function manqueDit(state, v) {
   const def = v && tacheDef(v.tache);
   if (!def || !tacheAttente(state, v)) return '';
   if (def.outil && v.outil !== def.outil) return `il me faut ${unOutil(def.outil)}.`;
-  if (v.tache === 'navette' && postesDe(state, 'navette', v).length) return 'dis-moi ce que je dois porter au port.';
   const s = def.SANS || '';
   return s ? s[0].toLowerCase() + s.slice(1) : '';
 }
@@ -488,10 +459,7 @@ export function manqueDit(state, v) {
 const attenteMemo = new Map();
 export function tacheAttente(state, v) {
   if (!v || !tacheDef(v.tache)) return null;
-  // (fiche I8b : la tournée part aussi pour un contrat d'export accepté)
-  const P = state.production && state.production.contrats, contrats = P && Array.isArray(P.acceptes) ? P.acceptes.length : 0;
-  const vendre = v.tache === 'navette' ? aVendreDeLaTournee(state, v).length : (v.vendre || []).length;
-  const cle = `${v.impaye || 0}:${v.tache}:${v.outil || ''}:${v.maison ?? ''}:${vendre}:${hasTool(state, tacheDef(v.tache).outil || 'houe') ? 1 : 0}:${contrats}:${signatureTaches(state)}`;
+  const cle = `${v.impaye || 0}:${v.tache}:${v.outil || ''}:${v.maison ?? ''}:${hasTool(state, tacheDef(v.tache).outil || 'houe') ? 1 : 0}:${signatureTaches(state)}`;
   const m = attenteMemo.get(v.id);
   if (m && m.cle === cle && m.s === state) return m.r;
   const r = tacheManque(state, v, v.tache);
@@ -538,30 +506,8 @@ export function attribuer(state, id, tache) {
   if (!sien && estTacheCommerce(tache)) return fail('On ne la confie pas : elle vient avec l\'ouverture du commerce, sur sa fiche.');
   const avant = v.tache || null;
   v.tache = tache || null;
-  if (!Array.isArray(v.vendre)) v.vendre = [];
-  // (fiche I2b : le premier villageois mis à la tournée du port, la charrette du village naît)
-  if (v.tache === 'navette') naitreCharrette(state);
   // (I9e : la tâche d'avant et le prénom, pour le journal du monde : qui a changé quoi)
   return { ok: true, tache: v.tache, avant, prenom: v.prenom, manque: v.tache ? tacheManque(state, v, v.tache) : null };
-}
-
-// La navette : ce que le joueur marque « à vendre » (des objets de l'inventaire qui se vendent). → { ok, vendre }.
-export function marquerAVendre(state, id, objets) {
-  const v = trouverVillageois(state, id);
-  if (!v) return fail('Villageois inconnu.');
-  const l = Array.isArray(objets) ? objets : [];
-  v.vendre = [...new Set(l.filter((o) => typeof o === 'string' && DATA.OBJETS[o] && DATA.OBJETS[o].prix > 0))].slice(0, 40);
-  return { ok: true, vendre: v.vendre };
-}
-
-// Fiche I2b : ce que porte la charrette du village, marqué « à vendre » sur la fiche de ses charretiers (la réunion des
-// listes des villageois de la tournée, dans l'ordre des id ; `v` : celui qu'on regarde, compté même s'il n'y est pas
-// encore). → [objet].
-export function aVendreDeLaTournee(state, v = null) {
-  const V = villageoisDe(state).filter((x) => x.tache === 'navette' || x === v).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const out = [];
-  for (const x of V) for (const o of Array.isArray(x.vendre) ? x.vendre : []) if (!out.includes(o)) out.push(o);
-  return out;
 }
 
 const outilsJoueur = (state) => {
@@ -810,7 +756,6 @@ function uneAction(state, v, pres) {
       return r;
     }
     case 'chaine': return tourDesMachines(state, def);
-    case 'navette': return fail('La tournée du port se fait par la charrette du village : avancerCharrette.');
     default: return fail('Tâche inconnue.');
   }
 }
@@ -879,10 +824,10 @@ function travailADeux(state) {
 const parService = () => Math.max(1, Math.floor(Number(TA().ACTIONS) || 8));
 const GESTES_LIBRES = { champs: ['recolter', 'planter'] };
 
-// Sa tâche se fait-elle en deux services (pas un commerce, pas la tournée du port) ?
+// Sa tâche se fait-elle en deux services (pas un commerce) ?
 export function auxServices(v) {
   const def = tacheDef(v && v.tache);
-  return !!def && !def.commerce && v.tache !== 'navette';
+  return !!def && !def.commerce;
 }
 
 // Le repas de midi d'aujourd'hui (villageois.js repasDuMidi), ou null.
@@ -897,7 +842,7 @@ export function bonusDuRepas(state, r) {
 }
 
 // Les actions de ses deux services aujourd'hui : [le matin, l'après-midi] (l'après-midi : 0 avant son repas de midi,
-// ou s'il n'a pas mangé à sa faim). Un commerce, la tournée : [ses lots ou ses voyages, 0].
+// ou s'il n'a pas mangé à sa faim). Un commerce : [ses lots, 0].
 export function servicesDuJour(state, v) {
   const def = tacheDef(v && v.tache);
   if (!def) return [0, 0];
@@ -905,8 +850,6 @@ export function servicesDuJour(state, v) {
   const cadence = Number(v.cadence) || 0;
   // (fiche I5a : un artisan fait ses lots, pas plus : ni à deux ni avec une machine)
   if (def.commerce) { const c = commerceDuVillageois(state, v.id); return [c ? Math.max(0, lotsDuJour(c) + cadence) : 0, 0]; }
-  // (fiche I2b : un charretier fait les voyages de la charrette qui lui reviennent aujourd'hui, ni plus ni moins)
-  if (v.tache === 'navette') return [voyagesDuJour(state).voyages.filter((x) => x.charretier === v.id).length, 0];
   // (F12, F20 : l'outil de la ferme à un palier plus haut, une action de plus par service et par palier)
   const P = def.PALIERS, palier = P ? niveauOutil(state, P.outil) : 0;
   const base = parService() + Math.max(0, palier - 1);
@@ -1056,10 +999,9 @@ export function avancerTaches(state) {
   const t = absoluteHours(state);
   if (t - (derniers.get(state) ?? -Infinity) < 0.1) return 0;
   derniers.set(state, t);
-  // (fiche I2b : la tournée du port, voyage par voyage, par la charrette du village)
-  let n = avancerCharrette(state);
+  let n = 0;
   for (const v of villageoisDe(state)) {
-    if (!v.tache || v.tache === 'navette' || !travailleAujourdhui(state, v)) continue;
+    if (!v.tache || !travailleAujourdhui(state, v)) continue;
     const dues = actionsDues(state, v);
     const T = travailDe(state, v);
     if (dues > T.gestes) n += travailler(state, v, dues);
@@ -1075,13 +1017,9 @@ export function avancerTaches(state) {
 export function tachesNuit(state) {
   if (!Array.isArray(state.villageois)) return null;
   const out = {};
-  // (fiche I2b : les voyages de la charrette qui restent, chacun vendu à son heure d'arrivée ; puis la ration du cheval du
-  // village, notée au premier charretier du jour)
-  avancerCharrette(state, true);
-  rationDuCheval(state);
   const V = villageoisDe(state).filter((v) => v.tache);
   for (const v of V) travailDe(state, v);
-  const auTravail = V.filter((v) => v.tache !== 'navette' && travailleAujourdhui(state, v));
+  const auTravail = V.filter((v) => travailleAujourdhui(state, v));
   // (F20 : tous font leur premier service, puis mangent à midi s'ils ne l'ont pas fait, puis le second : comme le
   // jour, aucun ne prend tout avant les autres)
   for (const v of auTravail) if (auxServices(v)) travailler(state, v, servicesDuJour(state, v)[0], true);
@@ -1091,89 +1029,6 @@ export function tachesNuit(state) {
   // (F21 : la nuit, chacun vide son sac au coffre ; le coffre plein, le reste au pied du coffre)
   for (const v of villageoisDe(state)) if (objet(v.sac)) deposerSonSac(state, v);
   return Object.keys(out).length ? out : null;
-}
-
-/* ---------- fiche I2b : la tournée du port, par la charrette du village ---------- */
-
-// Un voyage de la charrette, vendu au comptoir à l'heure `heure` (son arrivée) : ce qu'elle porte, jusqu'à sa capacité
-// en volumes : les contrats acceptés d'abord (I8b), puis ce qui est marqué « à vendre » (aVendreDeLaTournee), le plus
-// cher au volume d'abord, de ce que la ferme a. Comme la navette d'avant, sans le portage du joueur : elle vend depuis le
-// stock, au comptoir ouvert à cette heure. → { ok, vendu, gain, volumes, produit, utilise } ou un refus (rien à porter).
-function vendreUnVoyage(state, heure) {
-  const c = comptoirDuPort(state);
-  if (!c) return fail('Pas de port.');
-  const o = { heure };
-  let reste = capaciteCharrette(state), gain = 0, volumes = 0;
-  const vendu = {}, utilise = {};
-  const ajoute = (r, vol) => {
-    reste -= vol; volumes += vol; gain += r.gain || 0;
-    for (const [k, n] of Object.entries(r.utilise || {})) utilise[k] = (utilise[k] || 0) + n;
-  };
-  if (contratsAcceptes(state).length) {
-    const r = commeLeJoueur(state, null, () => {
-      const l = livrerDepuisLaFerme(state, reste, c.devant, { volumes: true, heure });
-      return l.n > 0 ? { ok: true, ...l } : fail('Rien pour les contrats.');
-    });
-    if (r && r.ok) { ajoute(r, r.volumes); for (const [k, n] of Object.entries(r.livre)) vendu[k] = (vendu[k] || 0) + n; }
-  }
-  const liste = aVendreDeLaTournee(state).filter((it) => DATA.OBJETS[it]);
-  liste.sort((a, b) => prixIle(b) / volumeDe(b) - prixIle(a) / volumeDe(a) || (a < b ? -1 : 1));
-  for (const it of liste) {
-    const vol = volumeDe(it), n = Math.min(Math.floor(reste / vol), Math.floor((stock(state)[it] || 0) + 1e-9));
-    if (n <= 0) continue;
-    const r = commeLeJoueur(state, null, () => {
-      const ici = portOuvert(state, c.devant, o);
-      if (!ici.ok) return fail(ici.raison);
-      const v = sellItem(state, it, n, 'Port');
-      if (v.ok) { bumpCounter(state, 'ventesPort', v.gain); noterVenteBac(state, it, v.sold); }   // (les paliers de l'île, paliers.js : ventesPort ; I1c : les caisses du bac)
-      return v;
-    });
-    if (r && r.ok) { ajoute(r, r.sold * vol); vendu[it] = (vendu[it] || 0) + r.sold; }
-  }
-  if (!gain) return fail('Rien à porter au port.');
-  return { ok: true, vendu, gain, volumes, produit: { pieces: gain }, utilise };
-}
-
-// La tournée de la charrette à l'heure qu'il est (à chaque pas de la ferme ; `nuit` : la nuit fait ce qui reste) :
-// chaque voyage du jour dont l'heure d'arrivée est passée est vendu à cette heure-là, une fois ; il compte au
-// charretier qui l'a mené (une action, ce qu'il a vendu). → les voyages vendus.
-export function avancerCharrette(state, nuit = false) {
-  const c = charretteDuJour(state);
-  if (!c) return 0;
-  const j = voyagesDuJour(state), h = nuit ? Infinity : clockHours(state);
-  let n = 0;
-  for (const v of j.voyages) {
-    if (v.k < (c.faits || 0)) continue;
-    if (v.arrivee > h + 1e-9) break;
-    c.faits = v.k + 1;
-    const r = vendreUnVoyage(state, v.arrivee);
-    if (!r.ok) continue;
-    c.gain = (c.gain || 0) + r.gain;
-    c.volumes = (c.volumes || 0) + r.volumes;
-    for (const [k, q] of Object.entries(r.vendu)) c.vendu[k] = (c.vendu[k] || 0) + q;
-    const x = trouverVillageois(state, v.charretier);
-    if (x) noterAction(x, travailDe(state, x), r);
-    n++;
-  }
-  return n;
-}
-
-// La nuit : le cheval du village mange sa ration au coffre (charrette.js rationCheval), notée au premier charretier du
-// jour (le tableau la compte dans son coût : « la ration du cheval »).
-function rationDuCheval(state) {
-  const n = rationCheval(state, (q) => {
-    if ((stock(state)[DATA.PATURAGE.NOURRITURE] || 0) + 1e-9 < q) return false;
-    takeItem(state, DATA.PATURAGE.NOURRITURE, q);
-    return true;
-  });
-  if (!n) return;
-  const j = voyagesDuJour(state), id = j.voyages.length ? j.voyages[0].charretier : (villageoisDe(state).find((v) => v.tache === 'navette') || {}).id;
-  const x = id && trouverVillageois(state, id);
-  if (!x) return;
-  const T = travailDe(state, x);
-  if (!objet(T.utilise)) T.utilise = {};
-  T.utilise[DATA.PATURAGE.NOURRITURE] = (T.utilise[DATA.PATURAGE.NOURRITURE] || 0) + n;
-  T.cheval = (Number(T.cheval) || 0) + n;
 }
 
 /* ---------- qui fait quoi ---------- */

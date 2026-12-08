@@ -1616,7 +1616,8 @@ export const RAW_DATA = {
       "categorie": "matériau",
       "rachetable": false,
       "invendable": true,
-      "village": true
+      "village": true,
+      "retire": true
     },
     "etal": { "nom": "Étal", "icone": "🛒‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "comptoir_port": { "nom": "Comptoir du port", "icone": "⚓‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -1782,7 +1783,16 @@ export const RAW_DATA = {
       "village": true
     },
     "fil": { "nom": "Fil de laine", "icone": "🪢‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
-    "brouette": { "nom": "Brouette", "icone": "🛒‍🟧", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "brouette": {
+      "nom": "Brouette",
+      "icone": "🛒‍🟧",
+      "prix": 12,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "village": true,
+      "retire": true
+    },
     "charrette": {
       "nom": "Charrette",
       "icone": "🛞‍🟥",
@@ -1790,7 +1800,8 @@ export const RAW_DATA = {
       "mangeable": false,
       "categorie": "matériau",
       "rachetable": false,
-      "village": true
+      "village": true,
+      "retire": true
     },
     "lavoir": {
       "nom": "Lavoir",
@@ -2403,16 +2414,7 @@ export const RAW_DATA = {
       "boite_nourriture": { "entrees": { "planche": 3 }, "sortie": { "boite_nourriture": 1 }, "coefPrix": 135 },
       "boite_aux_lettres": { "entrees": { "planche": 2, "bois": 1 }, "sortie": { "boite_aux_lettres": 1 }, "village": true, "coefPrix": 145 },
       "pont_planches": { "entrees": { "planche": 3, "bois": 2 }, "sortie": { "pont_planches": 2 }, "village": true, "coefPrix": 145 },
-      "rails": { "entrees": { "lingot_fer": 1, "planche": 2, "pierre": 1 }, "sortie": { "rails": 8 }, "village": true },
       "etal": { "entrees": { "planche": 4, "fibre": 3 }, "sortie": { "etal": 1 }, "village": true, "coefPrix": 145 },
-      "brouette": { "entrees": { "planche": 4, "lingot_fer": 1, "bois": 2 }, "sortie": { "brouette": 1 }, "village": true, "coefPrix": 150 },
-      "charrette": {
-        "entrees": { "planche": 10, "lingot_fer": 3, "bois": 6, "corde": 2 },
-        "sortie": { "charrette": 1 },
-        "village": true,
-        "debloque": "ecurie",
-        "coefPrix": 150
-      },
       "four_pierre": { "entrees": { "pierre": 8, "planche": 2 }, "sortie": { "four_pierre": 1 }, "coefPrix": 145 },
       "cuisiniere": { "entrees": { "pierre": 6, "planche": 4 }, "sortie": { "cuisiniere": 1 }, "coefPrix": 145 },
       "mortier": { "entrees": { "pierre": 4, "planche": 1 }, "sortie": { "mortier": 1 }, "coefPrix": 145 },
@@ -2693,7 +2695,6 @@ export const RAW_DATA = {
         "tourne": true,
         "village": true
       },
-      "rails": { "nom": "Rails", "objet": "rails", "dehors": true, "rails": true, "plat": true, "village": true },
       "etal": {
         "nom": "Étal",
         "objet": "etal",
@@ -3738,7 +3739,6 @@ export const RAW_DATA = {
           "sol_pastel",
           "chemin",
           "pont_planches",
-          "rails",
           "sol_pas_ardoise",
           "sol_pas_pierre",
           "sol_pas_bois",
@@ -5269,13 +5269,7 @@ export const RAW_DATA = {
         { "PALIER": 4, "SORTE": "forge", "MATIERES": { "minerai_fer": 12, "bois": 8 } },
         { "PALIER": 6, "SORTE": "mercerie", "MATIERES": {}, "GARDER": { "laine": 12 }, "AVANCE": 60 }
       ],
-      "GARDE_MANGER": { "CUISINIERS": { "3": 1, "6": 2 }, "GARDE": 6 },
-      "CHARRETTE": {
-        "RANG": 2,
-        "VENDRE": ["fraise", "poivron", "tomate", "aubergine", "epinard", "oignon", "carotte", "courgette", "pomme", "poire", "baies"],
-        "MARGE": 2,
-        "COMMERCE": true
-      }
+      "GARDE_MANGER": { "CUISINIERS": { "3": 1, "6": 2 }, "GARDE": 6 }
     },
     "VOCATIONS": {
       "village": { "nom": "Vocation village", "eveilS": 60 },
@@ -5287,7 +5281,6 @@ export const RAW_DATA = {
           "champs": 1,
           "chaine": 1,
           "cuisine": 1,
-          "navette": 1,
           "betes": 1,
           "verger": 1,
           "peche": 1,
@@ -5299,7 +5292,6 @@ export const RAW_DATA = {
         "REATTRIBUER": false,
         "QUAI": true,
         "FARINE_MAX": 80,
-        "VENDRE": ["pain"],
         "CONTRATS": ["pain", "laine", "oeuf", "lait"]
       }
     },
@@ -7167,7 +7159,6 @@ export const RAW_DATA = {
         "champs": "jardinier",
         "fauchage": "jardinier",
         "cuisine": "jardinier",
-        "navette": "jardinier",
         "forge": "mineur",
         "*": "jardinier"
       },
@@ -7727,7 +7718,6 @@ export const RAW_DATA = {
       "lanterne",
       "candelabre",
       "pont_planches",
-      "rails",
       "barriere",
       "barriere_blanche",
       "barriere_rouge",
@@ -7742,8 +7732,6 @@ export const RAW_DATA = {
     "CHEMIN": { "VITESSE": 100, "PINCEAU": 2, "PRES_FERME": 8 },
     "PORTAGE": {
       "MAINS": 12,
-      "BROUETTE": 40,
-      "CHARRETTE": 160,
       "VOLUMES": {
         "bois": 2,
         "planche": 2,
@@ -8374,17 +8362,6 @@ export const RAW_DATA = {
         "FOURNEE": "pain",
         "SANS": "Il n'y a ni chaîne de production prête, ni Moulin, ni four sur la ferme.",
         "PHRASES": ["Je surveille les machines.", "Tout tourne rond !", "Encore une fournée et je vide la chaîne."]
-      },
-      "navette": {
-        "nom": "La tournée du port",
-        "icone": "⚓",
-        "outil": null,
-        "lieu": "port",
-        "geste": "ramasse",
-        "emoji": "💰",
-        "donne": "mener la charrette du village au port, voyage après voyage : les contrats, puis ce qui est marqué « à vendre »",
-        "SANS": "Il n'y a pas de port sur l'île.",
-        "PHRASES": ["Je descends au port.", "Le panier est lourd aujourd'hui !", "Je vends tout ça au comptoir."]
       }
     }
   },
@@ -8435,8 +8412,7 @@ export const RAW_DATA = {
           "charniere": { "entrees": { "lingot_fer": 1 }, "sortie": { "charniere": 2 }, "palier": 3 },
           "lame": { "entrees": { "lingot_fer": 1, "bois": 1 }, "sortie": { "lame": 1 }, "palier": 2 },
           "lingot_cuivre": { "entrees": { "minerai_cuivre": 4, "bois": 3 }, "sortie": { "lingot_cuivre": 1 }, "palier": 3 },
-          "lingot_or": { "entrees": { "minerai_or": 4, "bois": 4 }, "sortie": { "lingot_or": 1 }, "palier": 4 },
-          "rails": { "entrees": { "lingot_fer": 1, "planche": 2, "pierre": 1 }, "sortie": { "rails": 8 }, "palier": 2, "commande": true }
+          "lingot_or": { "entrees": { "minerai_or": 4, "bois": 4 }, "sortie": { "lingot_or": 1 }, "palier": 4 }
         },
         "CLIENTS": { "lame": "outil" }
       },
@@ -8694,7 +8670,7 @@ export const RAW_DATA = {
         "BUTS": { "visite": 1.5, "rdv": 1.6 },
         "PAROLE": { "PART": 2 },
         "SCENE": { "CAUSE": 1.6, "EMOJI": "😄" },
-        "POSTE": { "navette": "aime", "peche": "boude" },
+        "POSTE": { "betes": "aime", "peche": "boude" },
         "SIGNE": { "buts": ["visite", "rdv", "promenade", "banc"] },
         "PROPOS": { "village_ami": 2, "village_voisin": 2, "voisin": 2, "lien_ami": 2, "visite_recue": 2, "visite_faite": 2 },
         "PHRASES": [
@@ -8717,7 +8693,7 @@ export const RAW_DATA = {
         "BUTS": { "visite": 0.6, "rdv": 0.5, "voir": 1.5, "eau": 1.3 },
         "PAROLE": { "PART": 0.4, "BREF": true },
         "SCENE": { "CAUSE": 0.6 },
-        "POSTE": { "peche": "aime", "navette": "boude" },
+        "POSTE": { "peche": "aime", "cuisine": "boude" },
         "SIGNE": { "buts": ["eau", "jardin", "betes", "ouvrage"] },
         "PHRASES": [
           "Je parle peu. Mais j'écoute beaucoup.",
@@ -8772,7 +8748,7 @@ export const RAW_DATA = {
         "HORAIRE": { "VEILLEE": -0.25 },
         "CHEZ_LUI": 0.3,
         "BUTS": { "voir": 0.4, "port": 0, "promenade": 0.6 },
-        "POSTE": { "cuisine": "aime", "navette": "boude" },
+        "POSTE": { "cuisine": "aime", "cueillette": "boude" },
         "SIGNE": { "etats": ["rentrer"], "heures": [[8, 18]] },
         "PROPOS": { "foyer": 2, "voisin": 2, "ferme_maison": 1.5 },
         "PHRASES": [
@@ -8787,7 +8763,7 @@ export const RAW_DATA = {
         "oppose": "casanier",
         "dit": "à regarder partout : le jardin, les bêtes, ce qu'on bâtit",
         "BUTS": { "voir": 2.2, "port": 3 },
-        "POSTE": { "navette": "aime", "cuisine": "boude" },
+        "POSTE": { "cueillette": "aime", "cuisine": "boude" },
         "SIGNE": { "buts": ["jardin", "betes", "ouvrage", "port"] },
         "PROPOS": { "ferme_maison": 2, "port_bac": 3, "village_nouveau": 3 },
         "PHRASES": [
@@ -9131,36 +9107,6 @@ export const RAW_DATA = {
     "QUAI": { "NIVEAU": 2 },
     "MACHINES": { "RESERVOIR": 200 },
     "IMPORT": { "RANG": 2, "LOT": 50, "MARGE": 150 }
-  },
-  "CHARRETTE": {
-    "JOUR": [7, 17],
-    "CHARGE": 0.25,
-    "QUAI": 0.1,
-    "VENTE": 0.25,
-    "MARCHE": 217.5,
-    "HORS_CHEMIN": 50,
-    "ABORDS": 6,
-    "CAPACITES": [20, 40, 80, 160, 320],
-    "PRIX_CAPACITE": [0, 300, 1000, 2500, 6000],
-    "VITESSES": [0.75, 1, 1.4, 2, 3],
-    "PRIX_VITESSE": [0, 400, 1500, 3000, 5000],
-    "CHEVAL": { "PALIER": 3, "RATION": 2, "SANS_CHEVAL": 2 },
-    "WAGONNET": 5,
-    "RAILS": { "BLOC": "rails" },
-    "NOMS_CAPACITE": [
-      "la caisse nue, ridelles basses",
-      "des ridelles plus hautes",
-      "les rehausses à claire-voie",
-      "les rehausses et une bâche",
-      "la longue charrette à quatre roues"
-    ],
-    "NOMS_VITESSE": [
-      "tirée à bras, à petit pas",
-      "roues cerclées de fer, moyeux graissés",
-      "le cheval de trait, au pas",
-      "le cheval ferré, au trot",
-      "le wagonnet sur la voie, au halage"
-    ]
   },
   "ILE": {
     "TAILLE": 300,

@@ -532,7 +532,7 @@ const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet
 export const FAMILLE_EN_LIGNE = 'En ligne, la famille, ses habits et ses animaux ne changent pas : on les change dans sa partie solo.';
 // (I9e : les commerces et l'étal d'une île en ligne : des commandes du monde, js/ui/commerce.js, js/ui/etal.js)
 const PAS_ENCORE_ILE = new Set(['vocation-projet-envoyer', 'vocation-projet-abandonner']);
-const ILE_EN_LIGNE = new Set(['charrette-palier', 'commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', 'etal-mettre', 'etal-reprendre']);
+const ILE_EN_LIGNE = new Set(['commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', 'etal-mettre', 'etal-reprendre']);
 export function actionPermise(action, bloquees) {
   if (JAMAIS.test(action)) return 'Pas dans un monde en ligne : reviens à ta ferme solo (🌐 › Ma ferme solo).';
   if (action === 'sleep') return 'En ligne, on se couche par le bandeau (🛏 Se coucher) : la nuit passe quand tout le monde dort.';
@@ -647,14 +647,14 @@ const GESTES = {
   'port.vendre': 'a vendu au port', 'port.decharger': 'a tout vendu au port', 'port.acheter': 'a acheté au port', 'port.honorer': 'a livré une commande du bac',
   'port.livrer': 'a livré un contrat d\'export', 'port.importer': 'a commandé au catalogue d\'import', 'port.contrat': 'a accepté un contrat d\'export',
   'port.apporter': 'a apporté au chantier du port', 'port.agrandir': 'a agrandi le port',
-  'portage.charger': 'a chargé pour le port', 'portage.reprendre': 'a déchargé à la ferme', 'portage.vehicule': 'a choisi comment porter',
+  'portage.charger': 'a chargé pour le port', 'portage.reprendre': 'a déchargé à la ferme',
   'nuit.partagee': 'tout le monde a dormi : la nuit est passée',
   'temps.sommeil': 'tous couchés (la nuit file), ou l\'un s\'est levé',
   'monde.restaurer': 'a restauré une sauvegarde',
   // (I9f : la mise à jour du monde, la copie remise à jour)
   'monde.migrer': 'est passé à la version du serveur', 'monde.remplacer': 'a remis l\'île en ligne à jour depuis sa partie solo',
   // (I9e : les gestes du village)
-  'villageois.attribuer': 'a confié une tâche', 'villageois.outil': 'a confié un outil', 'villageois.vendre': 'a choisi ce qu\'un villageois porte au port',
+  'villageois.attribuer': 'a confié une tâche', 'villageois.outil': 'a confié un outil',
   'villageois.foyer': 'a proposé un foyer', 'villageois.enfant': 'a proposé un enfant', 'villageois.parler': 'a parlé à un villageois',
   'villageois.offrir': 'a offert un cadeau', 'villageois.accueillir': 'a accueilli un nouveau venu',
   'commerce.ouvrir': 'a ouvert un commerce', 'commerce.rejoindre': 'a fait rejoindre un commerce', 'commerce.suggerer': 'a suggéré un commerce',
@@ -662,8 +662,6 @@ const GESTES = {
   'etal.mettre': 'a mis à l\'étal', 'etal.reprendre': 'a repris de l\'étal', 'nom.donner': 'a donné un nom',
   'chronique.epingler': 'a épinglé une ligne de la chronique', 'chronique.noter': 'a écrit dans la chronique',
   'village.commun': 'a réglé le garde-manger du village', 'village.reserve': 'a réglé la réserve du village', 'village.cuisine': 'a réglé la cuisine du village',
-  // (I2b : la charrette du village)
-  'charrette.palier': 'a amélioré la charrette du village',
 };
 const FAMILLES_GESTES = { mur: 'a bâti un mur', etage: 'a bâti à l\'étage', solEtage: 'a posé un sol à l\'étage' };
 export function gesteEnMots(type, bilan = null, caisse = false) {
@@ -701,13 +699,11 @@ function villageEnMots(type, b) {
   switch (type) {
     case 'villageois.attribuer': return `a confié à ${quiV(b)} : ${nomTache(b.apres)} (avant : ${nomTache(b.avant)})`;
     case 'villageois.outil': return b.repris ? `a repris son outil à ${quiV(b)}` : `a confié un outil à ${quiV(b)}`;
-    case 'villageois.vendre': return `a choisi ce que ${quiV(b)} porte au port (${Number(b.n) || 0})`;
     case 'villageois.foyer': return `a proposé un foyer à ${echapper(b.a || '?')} et ${echapper(b.b || '?')}`;
     case 'villageois.enfant': return 'a proposé à un foyer d\'accueillir un enfant';
     case 'commerce.ouvrir': return `a décidé : ${quiV(b)} ouvre ${echapper(b.nom || nomSorte(b.sorte))}`;
     case 'commerce.rejoindre': return `a décidé : ${quiV(b)} rejoint un commerce`;
     case 'commerce.suggerer': return `suggère que ${quiV(b)} ouvre ${echapper(nomSorte(b.sorte))}`;
-    case 'charrette.palier': return `a amélioré la charrette du village : ${b.branche === 'capacite' ? 'sa capacité' : 'sa vitesse'}, palier ${Number(b.palier) || '?'}${b.nom ? ` (${echapper(b.nom)})` : ''}, −${pieces(b.prix)} de la caisse commune`;
     case 'nom.donner': return `a nommé ${{ ile: 'l\'île', village: 'le village', maison: 'une maison', commerce: 'un commerce' }[b.quoi] || 'quelque chose'} : ${echapper(b.nom || '—')}`;
     default: return null;
   }

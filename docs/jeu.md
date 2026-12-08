@@ -205,7 +205,7 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   saumon. Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
 - **L'arrosoir** (3 bois, puis cinq niveaux jusqu'au platine, F8) et **le puits** (8 pierres, 2 planches) : l'eau
   d'arrosage à la main (§ 5.1).
-- **Le portage** : à la main, la brouette, la charrette attelée au cheval (§ 8.2).
+- **Le portage** : à la main (§ 8.2) ; la brouette et la charrette attelée sont retirées.
 
 ### 4.3 L'énergie et l'eau (l'automatisation)
 
@@ -276,7 +276,7 @@ Le code : `js/engine/animals.js`, `js/engine/cheval.js` ; les réglages : `ANIMA
   vie et peut être abattue (de la volaille).
 - **Le mouton** grossit chaque nuit, se tond (de la laine) et s'abat (de la viande). **La vache** donne un lait par
   nuit et s'abat (du bœuf). Elles occupent un enclos (`ATELIER.ENCLOS_MAX`).
-- **Le cheval** (l'écurie, niveau 6) : on le monte, il tire la charrette (§ 8.2).
+- **Le cheval** (l'écurie, niveau 6) : on le monte.
 - **Les chiens et les chats** de la famille vivent sur la carte (aucune production).
 
 ---
@@ -349,12 +349,11 @@ Le code : `js/engine/taches.js`, `js/engine/villageois-journee.js`, `js/engine/t
 matin**, réparties sur la première moitié de ses heures de travail ; à la mi-journée il **mange** (au garde-manger
 commun, sinon au réfrigérateur ou à la boîte du village, **un plat d'abord**), puis fait **8 actions l'après-midi**.
 Chaque palier de l'outil de sa tâche au-dessus de la pierre (`PALIERS.outil`) ajoute une action à chaque service. Aux
-champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un artisan garde ses lots, un charretier
-ses voyages : ils mangent la nuit. La nuit finit ce qui reste de la journée, service par service, pour tous à la fois.
+champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un artisan garde ses lots : il mange la nuit. La nuit finit ce qui reste de la journée, service par service, pour tous à la fois.
 
 - **C'est le joueur qui confie les tâches** (D15) : les champs, les bêtes, le verger et les ruches, le bois, la pierre
-  et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, la tournée du
-  port. Une tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
+  et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines. Une
+  tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
   qu'il aime ou qu'il boude (ses traits).
 - **Sur l'île**, le bûcheron et le mineur prennent les arbres, buissons et rochers à `TACHES.RAYON` cases de leur
   maison par les gestes du joueur (`couperMonde`, `casserMonde` : le même identifiant que la scène, `pieceDeLaCase`) ;
@@ -363,13 +362,13 @@ ses voyages : ils mangent la nuit. La nuit finit ce qui reste de la journée, se
 - **La journée** se déduit de l'heure et de la partie, sans rien garder : lever, travail, repas de midi et du soir,
   flânerie sur la place, veillée, coucher (`VILLAGE.HORAIRE`). Deux joueurs voient la même chose.
 - **Le tableau** (D4) : un journal de 7 jours par villageois, ce qu'il coûte et ce qu'il produit.
-- **La tournée du port et la charrette du village** (D17, `js/engine/charrette.js`, `CHARRETTE`) : une charrette au
-  village, menée à tour de rôle par les villageois de la tournée, du coffre (ou du quai de chargement) au comptoir ;
-  sa capacité (20 → 320) et sa vitesse s'achètent ; un cheval et un wagonnet sur rails l'accélèrent.
-- **Le portage du joueur** (`js/engine/portage.js`, `VILLAGE.PORTAGE`) : ce qu'on vend au port, on l'y porte — à la
-  main (12 volumes), en brouette (40), en charrette attelée (160) ; les lourds comptent plus (`VOLUMES`).
-- **Les chemins** (`js/engine/dehors.js`, `VILLAGE.CHEMIN`) : des blocs de chemin et de rails que le joueur pose ; on y
-  va plus vite (`VITESSE`).
+- **Plus de tournée du port** : la charrette du village, le wagonnet, les rails et la tâche de la tournée sont
+  retirés. Une ancienne partie rend leurs matériaux (la brouette, la charrette, les rails : `reparerPartie`,
+  `js/engine/state.js`) et le villageois de la tournée se retrouve sans tâche.
+- **Le portage du joueur** (`js/engine/portage.js`, `VILLAGE.PORTAGE`) : ce qu'on vend au port, on l'y porte à la
+  main (12 volumes) ; les lourds comptent plus (`VOLUMES`).
+- **Les chemins** (`js/engine/dehors.js`, `VILLAGE.CHEMIN`) : des blocs de chemin que le joueur pose ; on y va plus
+  vite (`VITESSE`).
 
 ### 8.3 Le garde-manger commun et la cuisine du village
 
@@ -666,7 +665,7 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 | D14 | en ligne, la caisse est commune | suspendu (C19) |
 | D15 | le joueur attribue les tâches et décide des commerces | en vigueur |
 | D16 | la pierre de lune n'a plus d'effet magique | en vigueur ; les effets de la lune sur les cultures restent |
-| D17 | le transport vers le port est le métier de villageois | en vigueur (la charrette du village) |
+| D17 | le transport vers le port est le métier de villageois | **retirée** : la tournée et la charrette du village sont retirées |
 | D18 | les traits découverts sont communs | en vigueur |
 
 **L'économie (E, l'ancien `economie.md`)** — toutes en vigueur et codées (`js/engine/ile/economie.js`,
@@ -680,8 +679,6 @@ village ; E15 et E17 les projets ; E16 les dons.
 
 - **Le cahier d'évolution** (§ 16) : décidé, à faire par lots. Les objets de décoration (`boutique`) ne s'obtiennent
   pour l'instant nulle part (le port ne vend rien) ; on les garde, leur source reste à trouver.
-- **Le wagonnet et la tournée du port** : la voie du wagonnet (`voieDe`) et les postes de la tournée cherchent encore le
-  port d'avant ; à brancher sur le port de l'île (le bois, la pierre et la pêche le sont : § 8.2).
 - **L'ordre des paliers** : le palier 2 demande une vente au port, qui n'ouvre qu'avec un villageois installé (le palier
   3) ; les paliers 4 et 6 demandent un port de niveau 2 puis 3, qui passe désormais par un projet du village.
 - **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés

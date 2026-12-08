@@ -388,7 +388,7 @@
       "CONFIE": { "PALIER": 2, "CHANCE": 0.35 },
       "TACHE_SANS_HUMEUR": 3,
       "PROPOS_PART": 0.4,
-      "METIERS": { "bois": "bucheron", "pierre": "mineur", "peche": "pecheur", "betes": "berger", "cueillette": "cueilleur", "verger": "cueilleur", "champs": "jardinier", "fauchage": "jardinier", "cuisine": "jardinier", "navette": "jardinier", "forge": "mineur", "*": "jardinier" },
+      "METIERS": { "bois": "bucheron", "pierre": "mineur", "peche": "pecheur", "betes": "berger", "cueillette": "cueilleur", "verger": "cueilleur", "champs": "jardinier", "fauchage": "jardinier", "cuisine": "jardinier", "forge": "mineur", "*": "jardinier" },
       "DEMANDES": { "CHANCE": 0.35, "MAX": 2, "DEPUIS": 2 },
       "PHRASES": {
         "cadeau": {
@@ -730,7 +730,7 @@
       "cassé, sa case se libère), ni dans l'emprise du port (le port, ses abords et une marge : la halle, le quai, la",
       "cale) ou d'un hameau (son cadre), ni sur une région de l'île que la page n'a pas encore dessinée."
     ],
-    "DEHORS": ["chemin", "sol_pas_ardoise", "sol_pas_pierre", "sol_pas_bois", "lanterne", "candelabre", "pont_planches", "rails",
+    "DEHORS": ["chemin", "sol_pas_ardoise", "sol_pas_pierre", "sol_pas_bois", "lanterne", "candelabre", "pont_planches",
       "barriere", "barriere_blanche", "barriere_rouge", "barriere_grise", "barriere_chene", "barriere_verte", "barriere_lavande",
       "banc_jardin", "banc_rondins", "banc_pierre"],
     "//CHEMIN": [
@@ -749,14 +749,12 @@
       "Le portage (fiche I2, js/engine/portage.js ; la fenêtre du port, js/ui/port.js) : ce qu'on vend au port, on l'y",
       "porte. Sur la ferme, on charge (de l'inventaire et du réfrigérateur, avec leur fraîcheur) ; sous la halle, on",
       "décharge : tout ce qui est chargé se vend d'un coup, au prix du port. Chaque objet a un volume (un par défaut,",
-      "VOLUMES pour les lourds). On porte MAINS volumes à la main ; une brouette (BROUETTE volumes) ou la charrette",
-      "attelée au cheval (CHARRETTE volumes, en selle seulement) en portent davantage : on choisit sur la ferme comment",
-      "on part. Ce qui ne tient pas reste à la ferme (rien ne se perd) ; on peut tout décharger à la ferme. Les semences",
-      "achetées au port vont droit à la ferme (elles ne pèsent rien). La brouette et la charrette se fabriquent à",
-      "l'Atelier (la charrette : avec un cheval)."
+      "VOLUMES pour les lourds). On porte MAINS volumes à la main (la brouette et la charrette attelée sont retirées).",
+      "Ce qui ne tient pas reste à la ferme (rien ne se perd) ; on peut tout décharger à la ferme. Les semences achetées",
+      "au port vont droit à la ferme (elles ne pèsent rien)."
     ],
     "PORTAGE": {
-      "MAINS": 12, "BROUETTE": 40, "CHARRETTE": 160,
+      "MAINS": 12,
       "VOLUMES": { "bois": 2, "planche": 2, "pierre": 3, "minerai_fer": 3, "minerai_cuivre": 3, "minerai_or": 3, "minerai_platine": 3,
         "lingot_fer": 3, "lingot_cuivre": 3, "lingot_or": 3, "lingot_platine": 3, "bloc_silo": 4, "pierre_angle": 3 }
     },
@@ -1093,17 +1091,13 @@
     "pioche (le minerai d'un gisement aussi ; la pioche améliorée lui profite) ; la pêche : un lancer dans l'étang ou",
     "la mare de la ferme (le quota du jour du joueur) ; la cueillette : ce que la ferme offre ce matin (baies,",
     "branches, cailloux) ; le fauchage : un coup de faux (la fibre ; une botteleuse posée en fait de la paille) ; la",
-    "cuisine : une préparation lancée à la cuisinière ou au four (RECETTES, la première dont les ingrédients sont là) ; la",
-    "navette : la tournée du port, faite par la charrette du village (fiche I2b, CHARRETTE) : ses villageois en sont les",
-    "charretiers, qui se relaient ; une action est un voyage entier, la vente au comptoir à l'heure d'arrivée (ses voyages se",
-    "comptent d'après la route et la vitesse, pas d'après ACTIONS).",
+    "cuisine : une préparation lancée à la cuisinière ou au four (RECETTES, la première dont les ingrédients sont là).",
     "Les machines (fiche I8b, « conduire une chaîne ») : une action est un tour des machines de la ferme : il ramasse",
     "au coffre le tas au bout de chaque chaîne de production (une chaîne au tas plein repart), il jette dans son",
     "entonnoir les ingrédients du coffre, il verse au Moulin jusqu'à MOULIN blés (ceux qui ne sont pas gardés pour les",
     "semis), il relance au four la FOURNEE dès qu'il est libre. Une chaîne servie tourne tout le jour : un villageois",
     "en tire bien plus que le joueur, qui n'a pas le temps d'y revenir. Le courant que ses machines consomment entre dans",
-    "son coût (PRODUCTION.COURANT, le tableau). La tournée du port (fiches I8b, I2b) : elle livre d'abord les contrats",
-    "d'export acceptés, puis ce qui est marqué « à vendre », en volumes, dans la charrette du village (CHARRETTE)."
+    "son coût (PRODUCTION.COURANT, le tableau)."
   ],
   "TACHES": {
     "TRAVAIL": [[8, 11.5], [13.5, 16.5]],
@@ -1175,12 +1169,6 @@
         "MOULIN": 10, "GARDE": 10, "FOURNEE": "pain",
         "SANS": "Il n'y a ni chaîne de production prête, ni Moulin, ni four sur la ferme.",
         "PHRASES": ["Je surveille les machines.", "Tout tourne rond !", "Encore une fournée et je vide la chaîne."]
-      },
-      "navette": {
-        "nom": "La tournée du port", "icone": "⚓", "outil": null, "lieu": "port", "geste": "ramasse", "emoji": "💰",
-        "donne": "mener la charrette du village au port, voyage après voyage : les contrats, puis ce qui est marqué « à vendre »",
-        "SANS": "Il n'y a pas de port sur l'île.",
-        "PHRASES": ["Je descends au port.", "Le panier est lourd aujourd'hui !", "Je vends tout ça au comptoir."]
       }
     }
   },
@@ -1289,8 +1277,7 @@
           "charniere": { "entrees": { "lingot_fer": 1 }, "sortie": { "charniere": 2 }, "palier": 3 },
           "lame": { "entrees": { "lingot_fer": 1, "bois": 1 }, "sortie": { "lame": 1 }, "palier": 2 },
           "lingot_cuivre": { "entrees": { "minerai_cuivre": 4, "bois": 3 }, "sortie": { "lingot_cuivre": 1 }, "palier": 3 },
-          "lingot_or": { "entrees": { "minerai_or": 4, "bois": 4 }, "sortie": { "lingot_or": 1 }, "palier": 4 },
-          "rails": { "entrees": { "lingot_fer": 1, "planche": 2, "pierre": 1 }, "sortie": { "rails": 8 }, "palier": 2, "commande": true }
+          "lingot_or": { "entrees": { "minerai_or": 4, "bois": 4 }, "sortie": { "lingot_or": 1 }, "palier": 4 }
         },
         "CLIENTS": { "lame": "outil" }
       },
@@ -1522,7 +1509,7 @@
         "BUTS": { "visite": 1.5, "rdv": 1.6 },
         "PAROLE": { "PART": 2 },
         "SCENE": { "CAUSE": 1.6, "EMOJI": "😄" },
-        "POSTE": { "navette": "aime", "peche": "boude" },
+        "POSTE": { "betes": "aime", "peche": "boude" },
         "SIGNE": { "buts": ["visite", "rdv", "promenade", "banc"] },
         "PROPOS": { "village_ami": 2, "village_voisin": 2, "voisin": 2, "lien_ami": 2, "visite_recue": 2, "visite_faite": 2 },
         "PHRASES": [
@@ -1542,7 +1529,7 @@
         "BUTS": { "visite": 0.6, "rdv": 0.5, "voir": 1.5, "eau": 1.3 },
         "PAROLE": { "PART": 0.4, "BREF": true },
         "SCENE": { "CAUSE": 0.6 },
-        "POSTE": { "peche": "aime", "navette": "boude" },
+        "POSTE": { "peche": "aime", "cuisine": "boude" },
         "SIGNE": { "buts": ["eau", "jardin", "betes", "ouvrage"] },
         "PHRASES": [
           "Je parle peu. Mais j'écoute beaucoup.",
@@ -1588,7 +1575,7 @@
         "HORAIRE": { "VEILLEE": -0.25 },
         "CHEZ_LUI": 0.3,
         "BUTS": { "voir": 0.4, "port": 0, "promenade": 0.6 },
-        "POSTE": { "cuisine": "aime", "navette": "boude" },
+        "POSTE": { "cuisine": "aime", "cueillette": "boude" },
         "SIGNE": { "etats": ["rentrer"], "heures": [[8, 18]] },
         "PROPOS": { "foyer": 2, "voisin": 2, "ferme_maison": 1.5 },
         "PHRASES": [
@@ -1600,7 +1587,7 @@
       "curieux": {
         "nom": ["curieuse", "curieux"], "icone": "🔎", "oppose": "casanier", "dit": "à regarder partout : le jardin, les bêtes, ce qu'on bâtit",
         "BUTS": { "voir": 2.2, "port": 3 },
-        "POSTE": { "navette": "aime", "cuisine": "boude" },
+        "POSTE": { "cueillette": "aime", "cuisine": "boude" },
         "SIGNE": { "buts": ["jardin", "betes", "ouvrage", "port"] },
         "PROPOS": { "ferme_maison": 2, "port_bac": 3, "village_nouveau": 3 },
         "PHRASES": [
@@ -1935,8 +1922,6 @@
     "dernier passage reparti sans qu'il soit complet, il s'efface sans pénalité (ce qui est livré est payé).",
     "COURANT : le tableau des villageois compte l'énergie que consomment les machines qu'un villageois conduit (ce qu'il",
     "y verse) dans son coût, une pièce par WH_PAR_PIECE Wh.",
-    "La tournée du port en volume : depuis la fiche I2b, c'est la charrette du village qui la fait (CHARRETTE) ; le quai",
-    "de chargement en est le point de départ (on y charge plus vite) et la gare de la voie du wagonnet.",
     "QUAI : le quai de chargement (un bloc de l'Atelier, deux cases, dehors sur la ferme ; l'image :",
     "scripts/batiments/quai_chargement.py) se fabrique à partir du port de niveau NIVEAU.",
     "MACHINES, IMPORT : ce que débloquent les paliers de la vocation (VOCATIONS.production) : le réservoir d'une",
@@ -1955,49 +1940,5 @@
     "QUAI": { "NIVEAU": 2 },
     "MACHINES": { "RESERVOIR": 200 },
     "IMPORT": { "RANG": 2, "LOT": 50, "MARGE": 150 }
-  },
-  "//CHARRETTE": [
-    "La charrette du village (fiche I2b ; le moteur : js/engine/charrette.js ; la scène : js/carte/ferme/charrette-village.js ;",
-    "la fenêtre : l'onglet « La charrette du village » du port, js/ui/port.js ; les dessins : scripts/carte/charrette_village.py).",
-    "Une seule charrette, au village : elle naît au premier villageois mis à la tournée du port (TACHES.LISTE.navette), aux",
-    "paliers 1 des deux branches. Les villageois de la tournée en sont les charretiers (D17) : un seul la mène à la fois,",
-    "voyage par voyage ; au retour, elle passe au suivant de la tournée qui travaille aujourd'hui (ni au repos, ni à",
-    "l'accueil, ni au chantier du village). Le relais l'empêche de s'arrêter ; il ne la rend pas plus rapide.",
-    "JOUR : sa journée (de 7 h à 17 h) ; elle enchaîne des voyages entiers : charger (CHARGE h au coffre, QUAI h au quai de",
-    "chargement), l'aller, décharger et vendre au comptoir (VENTE h, à l'heure d'arrivée, le port ouvert), le retour. Un",
-    "voyage ne part que s'il revient avant la fin de JOUR. Le charretier mange au port : son repas compte comme les autres.",
-    "MARCHE : le pas d'un personnage à pied sur un chemin, en cases par heure de jeu (58 px/s doublés, 30 s l'heure) : la",
-    "vitesse × 1. La route va du coffre (ou du quai) au comptoir par le plus court, au pas de la vitesse sur les chemins et",
-    "sur la ferme, à HORS_CHEMIN % ailleurs (un chemin coupé) ; le wagonnet sur la voie complète, au pas de son palier.",
-    "CAPACITES, PRIX_CAPACITE : les paliers de la capacité (en volumes par voyage, VILLAGE.PORTAGE.VOLUMES ; le prix en",
-    "pièces, le premier offert) ; VITESSES, PRIX_VITESSE : ceux de la vitesse (en fois MARCHE). Les deux branches sont",
-    "libres : un palier de l'une ne demande aucun palier de l'autre ; on monte chaque branche dans l'ordre. CHEVAL : le",
-    "palier de vitesse qui amène le cheval de trait (par le bac, au passage suivant ; il prend une place à l'Écurie, à",
-    "côté de celui du joueur : CHEVAL.PLACES ; sans Écurie ou sans place, le palier est refusé) ; il mange RATION pailles",
-    "par nuit, du coffre, après le cheval du joueur (le tableau la compte dans le coût du charretier). Tant qu'il n'est pas",
-    "arrivé, la charrette garde le pas d'avant (SANS_CHEVAL, le palier). WAGONNET : le palier du wagonnet, qui demande la",
-    "voie complète ; la voie coupée, la charrette prend le chemin, au palier d'avant.",
-    "RAILS : les rails (un bloc de l'Atelier : 1 lingot de fer, 2 planches, 1 pierre pour 8 cases ; le forgeron les fait",
-    "aussi, à la commande). La voie est complète quand des rails voisins vont de la gare (une case de rails contre le quai",
-    "de chargement, à défaut contre le bord de la ferme) jusqu'au bord des abords du port. ABORDS : à cette distance du",
-    "comptoir (en cases), la route est au pas du chemin (les quais du port)."
-  ],
-  "CHARRETTE": {
-    "JOUR": [7, 17],
-    "CHARGE": 0.25,
-    "QUAI": 0.1,
-    "VENTE": 0.25,
-    "MARCHE": 217.5,
-    "HORS_CHEMIN": 50,
-    "ABORDS": 6,
-    "CAPACITES": [20, 40, 80, 160, 320],
-    "PRIX_CAPACITE": [0, 300, 1000, 2500, 6000],
-    "VITESSES": [0.75, 1, 1.4, 2, 3],
-    "PRIX_VITESSE": [0, 400, 1500, 3000, 5000],
-    "CHEVAL": { "PALIER": 3, "RATION": 2, "SANS_CHEVAL": 2 },
-    "WAGONNET": 5,
-    "RAILS": { "BLOC": "rails" },
-    "NOMS_CAPACITE": ["la caisse nue, ridelles basses", "des ridelles plus hautes", "les rehausses à claire-voie", "les rehausses et une bâche", "la longue charrette à quatre roues"],
-    "NOMS_VITESSE": ["tirée à bras, à petit pas", "roues cerclées de fer, moyeux graissés", "le cheval de trait, au pas", "le cheval ferré, au trot", "le wagonnet sur la voie, au halage"]
   }
 }

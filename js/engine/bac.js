@@ -224,7 +224,7 @@ export function prendreAvisBac(state) {
 
 /* ---------- ce qui part avec le bac ---------- */
 
-// Une vente au port (portage.js vendreCharge, la tournée d'un villageois : taches.js) : elle attend le bac.
+// Une vente au port (portage.js vendreCharge) : elle attend le bac.
 export function noterVenteBac(state, item, n) {
   const p = portDe(state);
   if (!p || !(n > 0) || !DATA.OBJETS[item]) return;

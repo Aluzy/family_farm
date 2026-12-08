@@ -33,7 +33,6 @@ test('les rampes des scripts : clés et n tels qu\'écrits, N du fichier (ou de 
   eq(par['port.EAU'].n, 140, 'N = 140 dans port.py');
   eq(par['port_bac.VITRE'].n, 140, 'N = P.N dans port_bac.py (import port as P)');
   eq(par['sauvages.BLANC'].n, 128);
-  eq(par['charrette_village.CREME'].n, 120, 'un n écrit en chiffres');
   assert(!par['hameaux.CHENE'] && par['blocs.R_CHENE'].aussi.includes('hameaux.CHENE'), 'le chêne des hameaux est celui des blocs : un seul');
   for (const r of rampes) assert(r.cles.length >= 2 && r.n >= 2 && r.cles.every((c) => c.length === 3), r.id);
   eq(new Set(rampes.map((r) => r.id)).size, rampes.length, 'des id uniques');

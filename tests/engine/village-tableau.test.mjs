@@ -151,8 +151,6 @@ test('ce qui manque, en quelques mots : sans outil, en repos, sans tâche', () =
   v.repos = true;
   assertEqual(manqueCourt(s, v), 'en repos : pas de lit', 'sans lit (F19 : la faim ne le met plus au repos)');
   v.repos = false;
-  attribuer(s, v.id, 'navette');
-  assertEqual(manqueCourt(s, v), 'rien à porter au port', 'la tournée sans rien à vendre');
 });
 
 /* ---------- le journal de la nuit ---------- */

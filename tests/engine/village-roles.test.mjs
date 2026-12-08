@@ -5,8 +5,8 @@
      visiteur, l'ami jardinier, le bâtisseur, le propriétaire ;
    - la délégation : un réglage du monde (taches) confie l'attribution des tâches aux bâtisseurs ;
    - la maison d'un villageois (sa boîte aux lettres, sa porte, son lit, ses murs) ne se retire que par le propriétaire ;
-   - les gestes de gestion du village sont des commandes (villageois.attribuer, villageois.outil, villageois.vendre,
-     villageois.foyer, villageois.enfant, nom.donner) : jouées avec leur acteur, elles font ce que fait le moteur en solo ;
+   - les gestes de gestion du village sont des commandes (villageois.attribuer, villageois.outil, villageois.foyer,
+     villageois.enfant, nom.donner) : jouées avec leur acteur, elles font ce que fait le moteur en solo ;
    - la suggestion d'un invité (commerce.suggerer) : il faut l'envie du villageois et l'amitié de l'invité ; rien ne
      change dans la partie ;
    - la chronique du monde : une ligne épinglée ou annotée porte le compte de qui l'a fait (par) ; un villageois ne se
@@ -53,7 +53,6 @@ const CAS = (v) => [
   ['villageois.offrir', { id: v, objet: 'pomme' }, 'jardinier'],
   ['villageois.accueillir', { id: v }, 'jardinier'],
   ['villageois.outil', { id: v, outil: 'hache' }, 'jardinier'],
-  ['villageois.vendre', { id: v, objets: ['bois'] }, 'jardinier'],
   ['atelier.fabriquer', { recette: 'x' }, 'jardinier'],
   ['etal.mettre', { objet: 'pomme', quantite: 1 }, 'jardinier'],
   ['etal.reprendre', { objet: 'pomme', quantite: 1 }, 'jardinier'],
@@ -70,7 +69,7 @@ const CAS = (v) => [
   ['village.reserve', { jours: 2 }, 'batisseur'],
   ['village.cuisine', { case: 1, oui: true }, 'batisseur'],
   ['tech.acheter', { noeud: 'x' }, 'batisseur'],
-  ['charrette.ameliorer', {}, 'batisseur'],   // (I2b, à venir : une famille inconnue, le bâtisseur par défaut)
+  ['geste.inconnu', {}, 'batisseur'],   // (une famille inconnue : le bâtisseur par défaut)
   // le propriétaire : ce qui est structurant
   ['villageois.attribuer', { id: v, tache: 'bois' }, 'proprietaire'],
   ['villageois.foyer', { a: v, b: v }, 'proprietaire'],
@@ -79,9 +78,6 @@ const CAS = (v) => [
   ['commerce.rejoindre', { id: v, commerce: 'forge-1' }, 'proprietaire'],
   ['commerce.lettres', { commerce: 'forge-1' }, 'proprietaire'],
   ['nom.donner', { quoi: 'village', texte: 'Bourg' }, 'proprietaire'],
-  // (I2b : un palier de la charrette du village, au propriétaire ; les rails, des blocs, au bâtisseur)
-  ['charrette.palier', { branche: 'capacite' }, 'proprietaire'],
-  ['bloc.poser', { sorte: 'rails', case: 1 }, 'batisseur'],
   ['port.agrandir', { case: 1 }, 'proprietaire'],
 ];
 
@@ -153,13 +149,11 @@ test('I9e : les gestes de gestion du village sont des commandes ; jouées par le
   assert(attribuer(solo, v.id, 'bois').ok);
   assertEqual(trouverVillageois(s, v.id).tache, trouverVillageois(solo, v.id).tache);
   assertEqual(jouer(s, 'villageois.attribuer', { id: v.id, tache: 'aucune' }).avant, 'bois', 'puis plus de tâche');
-  // l'outil, rendu, la navette
+  // l'outil, rendu
   assert(jouer(s, 'villageois.outil', { id: w.id, outil: 'hache' }).ok);
   assertEqual([trouverVillageois(s, w.id).outil, s.outils.hache], ['hache', false]);
   assert(jouer(s, 'villageois.outil', { id: w.id, outil: 'reprendre' }).ok);
   assertEqual([trouverVillageois(s, w.id).outil, s.outils.hache], [null, true]);
-  assert(jouer(s, 'villageois.vendre', { id: w.id, objets: ['bois'] }).ok);
-  assertEqual(trouverVillageois(s, w.id).vendre, ['bois']);
   // un foyer, un enfant : le moteur dit pourquoi pas (ils ne sont pas proches), la commande le rend
   const f = jouer(s, 'villageois.foyer', { a: v.id, b: w.id });
   assertEqual(f.ok, false);

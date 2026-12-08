@@ -2,11 +2,8 @@
    Le portage (le chantier « l'île à bâtir », fiche I2 ; docs/jeu.md). Les réglages : data/village.json
    (VILLAGE.PORTAGE).
 
-   Ce qu'on vend au port, on l'y porte. state.portage = { vehicule, charge } (né au premier chargement, le
-   chantier allumé) :
-     - vehicule : 'mains' (MAINS volumes), 'brouette' (BROUETTE volumes : une brouette dans l'inventaire) ou
-       'charrette' (CHARRETTE volumes : une charrette dans l'inventaire et un cheval ; elle s'attelle au cheval,
-       on la mène en selle) ;
+   Ce qu'on vend au port, on l'y porte, à la main (MAINS volumes ; la brouette et la charrette attelée sont retirées).
+   state.portage = { vehicule: 'mains', charge } (né au premier chargement, le chantier allumé) :
      - charge : { objet: [lots] } : ce qui est chargé, sorti de l'inventaire et du réfrigérateur avec sa
        fraîcheur (comme la malle de la calèche, caleche.js).
    Chaque objet a un volume (volumeDe : un, ou VOLUMES pour les lourds). On charge sur la ferme (chargerPortage :
@@ -18,10 +15,7 @@
    I9c (le port en ligne, docs/jeu.md § 11) : dans la partie d'un monde de l'île, chaque joueur a sa charge,
    state.charges = { <compte>: { vehicule, charge } } (comme son sac : js/engine/temps-monde.js avecActeur la pose dans
    state.portage le temps d'une de ses commandes, puis la range). Ce qu'il charge sort du coffre commun ; ce qu'il vend
-   va à la caisse commune. Les véhicules sont ceux de la ferme, à tous : une brouette ne sert qu'à un joueur à la fois
-   (autant de joueurs que de brouettes au coffre), la charrette est attelée par un seul (elle s'attelle au cheval). Un
-   joueur qui la tient, sa charge vide, la laisse au premier qui la demande (elle redevient « à la main » pour lui) ;
-   chargée, elle est à lui jusqu'à ce qu'il la vide. Sans state.charges (le jeu solo, une ferme d'avant), rien ne change.
+   va à la caisse commune. Sans state.charges (le jeu solo, une ferme d'avant), rien ne change.
    ========================================================================== */
 
 import { DATA } from './catalog.js';
@@ -32,14 +26,13 @@ import { fridgeLots } from './fridge.js';
 import { encaisserVente, sellableCount } from './market.js';
 import { bumpCounter } from './campaign.js';
 import { farmTerrain } from './terrain.js';
-import { chevalPossede } from './cheval.js';
 import { horsFerme } from './dehors.js';
 import { noterVenteBac } from './bac.js';
 import { chroniqueVente } from './chronique.js';
 
 const P = () => DATA.VILLAGE.PORTAGE;
 const nLots = (lots) => (Array.isArray(lots) ? lots.reduce((t, l) => t + (l.qty || 0), 0) : 0);
-export const VEHICULES = ['mains', 'brouette', 'charrette'];
+export const VEHICULES = ['mains'];
 
 // Un matériau du chantier du port (fiche I1c : PORT.NIVEAUX[].prix, les planches, la pierre, les lingots) : il se
 // porte au port même s'il ne se vend pas (les lingots) ; déchargé sous la halle, ce qui ne se vend pas reste chargé.
@@ -62,93 +55,20 @@ export function portageDe(state) {
   return p;
 }
 
-// Ce que porte le véhicule `v` (en volumes).
-export function capaciteDe(v) {
-  return v === 'charrette' ? P().CHARRETTE : v === 'brouette' ? P().BROUETTE : P().MAINS;
-}
-
-// Peut-on partir avec `v` ? null, ou la raison. (I9c : en ligne, et que les autres joueurs ne la tiennent pas déjà.)
-export function refusVehicule(state, v) {
-  if (v === 'mains') return null;
-  if (v === 'brouette') {
-    const n = state.inventaire ? nLots(state.inventaire.brouette) : 0;
-    if (n <= 0) return 'Il te faut une brouette (l\'Atelier).';
-    if (vehiculesTenus(state, v).filter((x) => x.chargee).length >= n) return n > 1 ? `Les ${n} brouettes de la ferme sont prises par d'autres joueurs (chargées).` : 'La brouette de la ferme est prise par un autre joueur (chargée) : attends qu\'il la vide, ou fabriques-en une autre (l\'Atelier).';
-    return null;
-  }
-  if (v === 'charrette') {
-    if (!(state.inventaire && nLots(state.inventaire.charrette) > 0)) return 'Il te faut une charrette (l\'Atelier).';
-    if (!chevalPossede(state)) return 'La charrette s\'attelle au cheval : il te faut un cheval.';
-    if (vehiculesTenus(state, v).some((x) => x.chargee)) return 'La charrette est attelée par un autre joueur (chargée) : elle est à lui jusqu\'à ce qu\'il la vide.';
-    return null;
-  }
-  return 'Véhicule inconnu.';
-}
-
 /* -- I9c : la charge de chacun, en ligne -- */
 
 // Les charges de chacun (la partie d'un monde de l'île), ou null.
 export function chargesDe(state) {
   return state && state.charges && typeof state.charges === 'object' && !Array.isArray(state.charges) ? state.charges : null;
 }
-// Combien d'exemplaires du véhicule `v` la ferme a (la charrette : une, attelée au cheval).
-function exemplaires(state, v) {
-  if (v === 'charrette') return 1;
-  return v === 'brouette' && state.inventaire ? nLots(state.inventaire.brouette) : Infinity;
-}
-// Les autres joueurs qui tiennent le véhicule `v` : [{ compte, p (leur charge), chargee }] (par compte, dans l'ordre :
-// le même chez tous). « Les autres » : tous, sauf la charge posée dans state.portage (celle de l'acteur).
-export function vehiculesTenus(state, v) {
-  const C = chargesDe(state);
-  if (!C) return [];
-  const out = [];
-  for (const compte of Object.keys(C).sort()) {
-    const p = C[compte];
-    if (!p || p === state.portage || p.vehicule !== v) continue;
-    out.push({ compte, p, chargee: Object.values(p.charge || {}).some((l) => nLots(l) > 0) });
-  }
-  return out;
-}
-// Le véhicule `v` pris par l'acteur : ceux qui le tenaient sans rien dessus le lâchent (ils reviennent à la main), tant
-// qu'il n'y en a pas assez pour tous.
-function lacherVehicule(state, v) {
-  if (v === 'mains') return;
-  const n = exemplaires(state, v), tenus = vehiculesTenus(state, v);
-  let trop = tenus.length + 1 - n;
-  // (vide et à la main, sa charge ne se garde pas : temps-monde.js avecActeur fait de même pour l'acteur)
-  for (const x of tenus) { if (trop <= 0) break; if (!x.chargee) { delete chargesDe(state)[x.compte]; trop -= 1; } }
-}
-
-// Les façons de porter : [{ id, nom, icone, capacite, refus }].
-export function vehiculesPortage(state) {
-  const N = { mains: ['À la main', '🧺'], brouette: ['La brouette', '🛒'], charrette: ['La charrette attelée', '🐴'] };
-  return VEHICULES.map((id) => ({ id, nom: N[id][0], icone: N[id][1], capacite: capaciteDe(id), refus: refusVehicule(state, id) }));
-}
-
-// Le véhicule de la partie : celui choisi, s'il est encore possible (une brouette vendue, un cheval parti : à la
-// main). La scène montre la brouette devant le personnage à pied, la charrette attelée au cheval en selle.
-export function vehiculePortage(state) {
-  const p = portageDe(state);
-  if (!p) return 'mains';
-  return refusVehicule(state, p.vehicule) ? 'mains' : p.vehicule;
-}
-
-// Choisir comment porter (sur la ferme). → { ok, vehicule } ou le refus.
-export function choisirVehicule(state, v, ou = null, o = {}) {
-  const p = portageDe(state);
-  if (!p) return fail('Il n\'y a pas de port.');
-  if (!VEHICULES.includes(v)) return fail('Véhicule inconnu.');
-  const r = refusVehicule(state, v);
-  if (r) return fail(r);
-  if (!o.sansPresence && !surLaFerme(state, ou)) return fail('On choisit son véhicule sur la ferme.');
-  lacherVehicule(state, v);   // (I9c : en ligne, un véhicule libre passe à qui le prend)
-  p.vehicule = v;
-  return { ok: true, vehicule: v };
+// Le véhicule de la partie : toujours à la main (la brouette et la charrette attelée sont retirées).
+export function vehiculePortage() {
+  return 'mains';
 }
 
 // La capacité du moment (en volumes).
-export function capacitePortage(state) {
-  return capaciteDe(vehiculePortage(state));
+export function capacitePortage() {
+  return P().MAINS;
 }
 
 // Ce qui est chargé : { objet: n }.
@@ -165,8 +85,7 @@ export function volumeCharge(state) {
   return Object.entries(chargeDe(state)).reduce((t, [k, n]) => t + n * volumeDe(k), 0);
 }
 
-// La place qui reste (en volumes ; 0 au plus bas : un chargement fait avec la charrette, en selle, reste chargé à
-// pied, rien ne se perd).
+// La place qui reste (en volumes ; 0 au plus bas).
 export function placeRestante(state) {
   return Math.max(0, capacitePortage(state) - volumeCharge(state));
 }

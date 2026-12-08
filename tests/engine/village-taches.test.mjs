@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import { actionsDues, repasDuJour, servicesDuJour, addItem, postesDe, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { actionsDues, repasDuJour, servicesDuJour, addItem, postesDe, reparerPartie, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { contexteIle, pieceDeLaCase, regionDeLIle } from '../../js/engine/ile/scene.js';
 import { idObjetMonde, lireIdMonde, objetsDeRegion } from '../../js/engine/monde-recolte.js';
@@ -53,7 +53,7 @@ function journee(s) {
 test('TACHES : les ACTIONS d\'un service ; chaque tâche a un nom, son lieu, son geste ; les outils sont ceux de l\'Atelier', () => {
   assert(listeTaches().length >= 10, 'au moins dix tâches');
   assertEqual(TA.ACTIONS, 8, 'huit actions par service (F20)');
-  for (const id of ['champs', 'betes', 'verger', 'bois', 'pierre', 'peche', 'cueillette', 'fauchage', 'cuisine', 'navette']) {
+  for (const id of ['champs', 'betes', 'verger', 'bois', 'pierre', 'peche', 'cueillette', 'fauchage', 'cuisine']) {
     const d = tacheDef(id);
     assert(d && d.ACTIONS === undefined && d.nom && d.lieu && d.geste && d.SANS && d.PHRASES.length, id);
     if (d.outil) assert(['hache', 'pioche', 'faux', 'canne'].includes(d.outil), `${id} : un outil de l'Atelier`);
@@ -104,7 +104,6 @@ test('les champs : récolter ce qui est mûr, arroser ce qui a soif, ressemer ; 
   assert(countItem(s, 'graine_carotte') <= g + 5, 'les graines de l\'inventaire');
 });
 
-// (la navette du port : la tournée de la charrette n'a pas de poste sur l'île)
 test('les bêtes : nourrir les poules ; le verger ; la cuisine', () => {
   const { s, V: [a, b, , d] } = ile(4);
   // les bêtes
@@ -312,4 +311,27 @@ test('le joueur automatique loge un villageois, lui confie une tâche et son out
   assert(v.tache, `une tâche : ${v.tache}`);
   assertEqual(tacheAttente(s, v), null, 'rien ne lui manque');
   if (tacheDef(v.tache).outil) assertEqual(v.outil, tacheDef(v.tache).outil, 'son outil');
+});
+
+/* ---------- la tournée du port, retirée ---------- */
+
+test('une partie d\'avant : la brouette, la charrette et les rails rendent leurs matériaux ; la tournée et la charrette du village s\'effacent', () => {
+  const { s, V: [v] } = ile(1);
+  addItem(s, 'brouette', 1);
+  addItem(s, 'charrette', 1);
+  const avant = { planche: countItem(s, 'planche'), lingot_fer: countItem(s, 'lingot_fer'), bois: countItem(s, 'bois'), corde: countItem(s, 'corde'), pierre: countItem(s, 'pierre') };
+  s.dehors = { ...(s.dehors || {}), rails: [5, 10] };   // (dix cases de rails : deux recettes rendues)
+  s.charrette = { capacite: 2, vitesse: 1 };
+  v.tache = 'navette';
+  v.vendre = ['bois'];
+  const r = reparerPartie(s);
+  assertEqual([countItem(r, 'brouette'), countItem(r, 'charrette')], [0, 0], 'plus de véhicule');
+  assertEqual(countItem(r, 'planche') - avant.planche, 4 + 10 + 2 * 2, 'les planches');
+  assertEqual(countItem(r, 'lingot_fer') - avant.lingot_fer, 1 + 3 + 2, 'le fer');
+  assertEqual(countItem(r, 'bois') - avant.bois, 2 + 6, 'le bois');
+  assertEqual(countItem(r, 'corde') - avant.corde, 2, 'les cordes');
+  assertEqual(countItem(r, 'pierre') - avant.pierre, 2, 'les pierres des rails');
+  assert(!('charrette' in r) && !('rails' in (r.dehors || {})), 'la charrette du village et les rails effacés');
+  const w = r.villageois.find((x) => x.id === v.id);
+  assertEqual([w.tache, 'vendre' in w], [null, false], 'le villageois de la tournée sans tâche');
 });

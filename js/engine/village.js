@@ -6,7 +6,7 @@
 
 import { DATA } from './catalog.js';
 
-// Le dehors d'une partie neuve (fiche I2, js/engine/dehors.js) : ses chemins et ses rails posés. (« a_poser » : le
+// Le dehors d'une partie neuve (fiche I2, js/engine/dehors.js) : ses chemins posés. (« a_poser » : le
 // tronçon du port du grand monde d'avant l'île, retiré au lot 1b du ménage ; il n'y a plus rien à convertir.)
 export function nouveauDehors() {
   return { troncon: 'a_poser', chemins: [] };

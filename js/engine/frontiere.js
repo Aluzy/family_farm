@@ -52,7 +52,7 @@ export function commandeHorsDeLaFerme(state, args) {
 // I9c : les commandes du port et du portage (commandes.js ; elles portent toutes `case`).
 export const COMMANDES_DU_PORT = Object.freeze([
   'port.vendre', 'port.acheter', 'port.honorer', 'port.importer', 'port.contrat', 'port.livrer', 'port.apporter', 'port.agrandir', 'port.decharger',
-  'portage.charger', 'portage.reprendre', 'portage.vehicule',
+  'portage.charger', 'portage.reprendre',
 ]);
 // I9b : les commandes qui se jouent hors de la ferme, sur une île partagée : prendre une pièce du monde (couper,
 // casser, faucher, cueillir, ramasser : js/engine/monde-recolte.js), pêcher dans ses eaux, et les blocs du dehors
@@ -75,7 +75,7 @@ export function refusFrontiere(state, args, type = null) {
 }
 
 // I9f : ce que pèse la partie d'un monde (en octets de JSON) : { partie, dehors } ; dehors, l'île hors de la ferme (ce qui
-// y a été pris et quand cela revient, les chemins et les rails, les blocs posés dehors, les herbes fauchées et la cueillette
+// y a été pris et quand cela revient, les chemins, les blocs posés dehors, les herbes fauchées et la cueillette
 // prise dehors). Le plafond est VILLAGE.EN_LIGNE (PARTIE_KO, DEHORS_KO) ; ce qui se tire de la graine n'y est jamais.
 export function poidsDuMonde(state) {
   const taille = (v) => (v === undefined ? 0 : JSON.stringify(v).length);

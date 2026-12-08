@@ -276,7 +276,7 @@ function accorderAmitieDuMonde(state, a) {
   }
 }
 
-/* -- I9c : la charge de chacun (docs/jeu.md § 11 : ce qu'il porte au port, ses mains, sa brouette) --
+/* -- I9c : la charge de chacun (docs/jeu.md § 11 : ce qu'il porte au port, à la main) --
 
    state.charges = { <compte>: { vehicule, charge } } (portage.js : le véhicule choisi, les lots chargés) : la charge de
    chaque joueur d'un monde de l'île. Un compte qui n'y est pas porte à la main, rien. Le propriétaire reçoit celle de

@@ -19,9 +19,8 @@ const jourDe = (state) => Math.max(1, Math.floor(Number(state && state.day) || 1
 // Les jours d'un mois de lune (la fenêtre des causes du score : la valeur exportée, l'énergie produite).
 export const joursDuMois = () => Math.max(1, Math.floor(Number(DATA.LUNE && DATA.LUNE.JOURS_MOIS) || 14));
 
-// Le quai de chargement posé sur la ferme (sa case, celle de gauche), ou null.
-// (I9g : relevé une fois par pas en lot, blocs.js memoEnLot : la route de la charrette le demande à chaque signature de
-// la journée du village, des dizaines de fois par pas)
+// Le quai de chargement posé sur la ferme (sa case, celle de gauche), ou null. (I9g : relevé une fois par pas en lot,
+// blocs.js memoEnLot)
 export function quaiDeChargement(state) {
   return memoEnLot(state, 'quai', () => {
     for (const [k, sorte] of Object.entries((state && state.blocs) || {})) if (sorte === 'quai_chargement') return Number(k);
