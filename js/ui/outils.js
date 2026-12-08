@@ -292,11 +292,16 @@ function mondeEnLigne(id, o) {
   return enLigneGain(r, Object.fromEntries(Object.keys(r.items).map((item) => [item, (x) => x.items[item]])));
 }
 
+let sacPleinDit = 0;
+const SAC_PLEIN_MS = 6000;
+
 // La carte : le personnage a marché sur le morceau `n` (bois, pierre) : dans l'inventaire.
 // Renvoie { ok, item, n } ou null (il dort, ou le morceau n'est plus là).
 export function morceauFromStage(n) {
   if (asleep(state)) return null;
   const r = enLigne ? executer('morceau.ramasser', { n: Number(n) }) : ramasserMorceau(state, n);   // (E-13 : en ligne, par le monde)
+  // (F21 : le sac plein, le tas reste au sol ; le dire, sans le répéter à chaque pas)
+  if (!r.ok && r.plein && Date.now() - sacPleinDit > SAC_PLEIN_MS) { sacPleinDit = Date.now(); notify(`🎒 ${r.error}`); }
   if (!r.ok) return null;
   persistState();
   refresh();

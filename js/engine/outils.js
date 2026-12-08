@@ -3,7 +3,7 @@ import { DATA } from './catalog.js';
 import { nextRandom, randomInt } from './base.js';
 import { canPay, fail, marcheFerme, marcheOuvert, NO_COINS, spend } from './devices.js';
 import { buyHoe, hasHoe, rockGone, treeGone } from './crops.js';
-import { addItem } from './inventory.js';
+import { addItem, casesDuSac, placeDansLeSac, sacLimite } from './inventory.js';
 import { farmSeed, farmTerrain, regionVue } from './terrain.js';
 import { gainActionXp } from './levels.js';
 import { exercer, maitrise, produitDeCompetence, savoirDuGeste } from './competences.js';
@@ -264,17 +264,22 @@ export function lacher(state, item, n, extra, ou) {
   return { coup: poserMorceaux(state, item, n, ou.carte, ou.coup), fin: poserMorceaux(state, item, extra, ou.carte, ou.fin || ou.coup) };
 }
 
-// Le morceau `n` ramassé : dans l'inventaire (sans énergie ; une botte : toute sa paille).
-// { ok, item, n } ou un refus.
+// Le morceau `n` ramassé : dans l'inventaire (sans énergie ; une botte : toute sa paille ; un tas : ce qui tient dans
+// le sac, le reste demeure, F21). { ok, item, n, reste } ou un refus (le sac plein : `plein`).
 export function ramasserMorceau(state, n) {
   const L = state.morceaux || [];
   const i = L.findIndex((m) => m.n === n);
   if (i < 0) return fail('Ce morceau n\'est plus là.');
-  const [m] = L.splice(i, 1);
+  const m = L[i];
   const q = m.qte > 1 ? m.qte : 1;
-  addItem(state, m.item, q);
-  noter('ramasse', { item: m.item, n: q });
-  return { ok: true, item: m.item, n: q };
+  // (un villageois au travail prend tout : son sac plein, il le vide au coffre, inventory.js addLot)
+  const pris = sacLimite(state) && !state.porteur ? Math.min(q, placeDansLeSac(state, m.item)) : q;
+  if (pris <= 0) return { ...fail(`Ton sac est plein (${casesDuSac(state)} cases) : dépose au coffre.`), plein: true };
+  if (pris < q) m.qte = q - pris;
+  else L.splice(i, 1);
+  addItem(state, m.item, pris);
+  noter('ramasse', { item: m.item, n: pris });
+  return { ok: true, item: m.item, n: pris, reste: q - pris };
 }
 
 // Un coup de hache sur l'arbre `id` (ou le buisson : cutBush) : HACHE.BOIS bois au sol (au pied de l'arbre), de

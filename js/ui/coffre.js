@@ -64,7 +64,18 @@ function envois(item, n) {
   );
 }
 
-// La fenêtre : le coffre, puis le sac.
+// Ce qui attend au sol, tombé d'un sac ou d'un coffre plein (rien : pas de carte).
+function auSol(contenu) {
+  const L = tries(contenu);
+  if (!L.length) return '';
+  return `<div class="card">
+        <span class="card-title"><span>📦 Au sol</span></span>
+        <span class="muted">Ce qui n'a pas tenu dans un sac ou dans le coffre attend en tas, devant le coffre ou là où tu étais : marche dessus pour le ramasser.</span>
+        <ul class="boite-liste">${L.map((k) => ligne(k, contenu[k], '')).join('')}</ul>
+      </div>`;
+}
+
+// La fenêtre : le coffre, puis le sac, puis ce qui attend au sol.
 export function renderCoffre() {
   const R = etatRangement(state);
   const coffre = tries(R.coffre.contenu),
@@ -88,6 +99,7 @@ export function renderCoffre() {
         ${sac.length ? '<button type="button" class="btn primary" data-action="coffre-tout-deposer">Tout déposer au coffre</button>' : ''}
         ${dansSac}
       </div>
+      ${auSol(R.auSol)}
     </div>`;
 }
 

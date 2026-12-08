@@ -27,6 +27,8 @@
   const { T, RAMASSABLES } = F.C;
 
   const M = K.MORCEAUX;
+  // La planche des icônes de l'inventaire (scripts/icones : 32 × 32 par case), pour les tas sans image au sol.
+  const ICONES = { key: 'icones_objets', file: 'icones.png', frame: { frameWidth: 32, frameHeight: 32 }, echelle: 0.5 };
   const reduit = () => K.reduit();
 
   F.partie({
@@ -62,6 +64,8 @@
       for (const m of list || []) {
         seen.add(m.n);
         if (this.pieces.has(m.n) || this.piecesWait.has(m.n)) continue;
+        // (un tas d'un objet sans image au sol : son icône, assets/icones.png, chargée à la première fois)
+        if (this.iconeDuTas(m) !== null && !this.textures.exists(ICONES.key)) { this.chargerIcones(); continue; }
         if (this.piecesHold) { this.piecesWait.set(m.n, m); continue; }
         this.showPiece(m, false);
       }
@@ -69,11 +73,28 @@
       for (const n of [...this.piecesWait.keys()]) if (!seen.has(n)) this.piecesWait.delete(n);
     },
 
+    // La case de l'icône d'un tas tombé d'un sac ou d'un coffre plein (F21) dont l'objet n'a pas d'image au sol, ou null.
+    iconeDuTas(m) {
+      if (!m.tas || !Number.isInteger(m.icone)) return null;
+      const GI = global.CarteKit.GRAINES_ILE;
+      return M.images[m.image || m.item] === undefined && !(GI && GI.frames[m.item] !== undefined) ? m.icone : null;
+    },
+    chargerIcones() {
+      if (this.iconesCharge) return;
+      this.iconesCharge = true;
+      this.load.spritesheet(ICONES.key, F.v(ICONES.file), ICONES.frame);
+      if (!this.load.isLoading()) this.load.start();
+    },
+
     showPiece(m, saute) {
       // (la botte de la botteleuse : son image, et toute sa paille d'un coup)
       // (une graine de l'île qui n'a pas d'image parmi les ramassables : la sienne, assets/graines_ile.png)
+      // (un tas d'un sac plein, d'un objet sans image au sol : son icône, réduite de moitié, ICONES)
       const GI = global.CarteKit.GRAINES_ILE, gi = GI && M.images[m.image || m.item] === undefined ? GI.frames[m.item] : undefined;
-      const img = gi !== undefined && this.has(GI.key)
+      const ic = this.iconeDuTas(m);
+      const img = ic !== null && this.textures.exists(ICONES.key)
+        ? this.add.image(m.x, m.y, ICONES.key, ic).setOrigin(0.5, 1).setScale(ICONES.echelle).setDepth(m.y - 1)
+        : gi !== undefined && this.has(GI.key)
         ? this.add.image(m.x, m.y, GI.key, gi).setOrigin(0.5, 1).setDepth(m.y - 1)
         : this.add.image(m.x, m.y, RAMASSABLES.key, M.images[m.image || m.item] || 0).setOrigin(0.5, 1).setDepth(m.y - 1);
       this.pieces.set(m.n, { n: m.n, item: m.item, x: m.x, y: m.y, img });
@@ -130,6 +151,8 @@
         if (e.pris || Math.abs(p.x - e.x) > M.prise || Math.abs(p.y - e.y) > M.prise) continue;
         const got = this.ctx.bridge && this.ctx.bridge.morceau ? this.ctx.bridge.morceau(e.n) : null;
         if (!got) continue;
+        // (un tas dont une partie seulement tient dans le sac : le reste demeure, F21)
+        if (got.reste > 0) { this.showGain({ [got.item]: got.n }); K.vibre('ramasse'); continue; }
         e.pris = true;
         this.showGain({ [got.item]: got.n });
         K.vibre('ramasse');

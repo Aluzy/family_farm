@@ -980,10 +980,9 @@ const CHAMPS_GARDES = 60;
 /* ---------- F21 lot 2 : le sac du villageois (docs/jeu.md § 16) ----------
    Chacun a son sac (v.sac = { items: { objet: [lots] } }) de RANGEMENT.VILLAGEOIS cases (de RANGEMENT.PILE). Le temps
    de son travail, c'est son inventaire (avecSonSac : state.inventaire, state.porteur ; inventory.js) : ce qu'il produit
-   y entre, ce qu'il utilise vient de son sac puis du coffre (et, tant que RANGEMENT.LIMITE est éteint, en dernier du sac
-   du joueur, qui ne peut pas encore déposer au coffre). Il le vide au coffre quand il est plein (inventory.js
+   y entre, ce qu'il utilise vient de son sac puis du coffre, jamais du sac du joueur. Il le vide au coffre quand il est plein (inventory.js
    addLot), quand ses actions du jour sont faites, et la nuit ; ce qu'il porte est au joueur : le coffre plein, ce qui
-   n'y tient pas tombe au sol au pied du coffre (state.auSol, un tas « coffre »), son sac se vide toujours. */
+   n'y tient pas tombe au sol devant le coffre (inventory.js poserAuSol : des morceaux à ramasser), son sac se vide toujours. */
 
 // Le sac du villageois `v` (créé s'il manque) : { items }.
 export function sacDuVillageois(v) {
@@ -996,9 +995,7 @@ const casesVillageois = () => (DATA.RANGEMENT && DATA.RANGEMENT.VILLAGEOIS) || 1
 function avecSonSac(state, v, fn) {
   const sac = sacDuVillageois(v), inv = state.inventaire, porteur = state.porteur;
   state.inventaire = sac.items;
-  // (tant que le joueur ne peut pas encore déposer au coffre, RANGEMENT.LIMITE éteint : il puise aussi, en dernier, dans
-  // le sac du joueur ; inventory.js)
-  state.porteur = { cases: casesVillageois(), ...(DATA.RANGEMENT && DATA.RANGEMENT.LIMITE === false ? { aussi: inv } : {}) };
+  state.porteur = { cases: casesVillageois() };
   try {
     return fn();
   } finally {

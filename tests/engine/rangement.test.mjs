@@ -17,7 +17,8 @@ import {
   executerCommande,
   fridgeCount,
   boiteCount,
-  ramasserAuSol,
+  ramasserMorceau,
+  tasAuSol,
   rangerSurplus,
   reparerPartie,
   reprendreDuCoffre,
@@ -25,9 +26,6 @@ import {
   toutDeposer,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, construireFrigo, partie, reach, test } from './aide.mjs';
-
-// (le sac limité en jeu : RANGEMENT.LIMITE, éteint le temps que l'interface montre le coffre et le sol)
-DATA.RANGEMENT.LIMITE = true;
 
 // Une partie au sac vide, la carte avec son personnage (le sac limité).
 function vide() {
@@ -62,10 +60,23 @@ test('une case tient 99 unités ; le sac du niveau 1 a 12 cases ; le surplus tom
   assertEqual(countSac(s, 'carotte'), 198);
   addItem(s, 'patate', 120);
   assertEqual([countSac(s, 'patate'), casesPrises(s.inventaire), casesDuSac(s)], [99, 12, 12]);
-  assertEqual(s.auSol.length, 1);
-  assertEqual(s.auSol[0].items, { patate: 21 }, 'ce qui ne tient pas, au sol');
+  assertEqual(tasAuSol(s), { patate: 21 }, 'ce qui ne tient pas, au sol');
+  const [m] = s.morceaux;
+  assertEqual(
+    [m.item, m.qte, m.tas, m.carte],
+    ['patate', 21, true, 'ferme'],
+    'un morceau à ramasser, au pied du personnage',
+  );
+  const W = DATA.ILE.TAILLE;
+  assertEqual([m.x, m.y], [(s.monde.ici % W) * 16 + 8, Math.floor(s.monde.ici / W) * 16 + 14]);
+  addItem(s, 'patate', 100);
+  assertEqual(
+    s.morceaux.map((x) => x.qte),
+    [99, 22],
+    'le tas se complète, puis un autre tas à côté',
+  );
   addItem(s, 'oeuf', 3);
-  assertEqual(s.auSol[0].items, { patate: 21, oeuf: 3 }, 'le même tas (sans case encore)');
+  assertEqual(tasAuSol(s), { patate: 121, oeuf: 3 });
   // (sans personnage : les essais, le monde en ligne : pas de limite)
   const t = vide();
   t.ramassage = false;
@@ -73,18 +84,27 @@ test('une case tient 99 unités ; le sac du niveau 1 a 12 cases ; le surplus tom
   assertEqual(casesPrises(t.inventaire), 30);
 });
 
-test('on reprend un tas au sol : ce qui tient dans le sac, le reste demeure', () => {
+test('on ramasse un tas en marchant dessus : ce qui tient dans le sac, le reste demeure', () => {
   const s = vide();
   remplir(s, 11);
   addItem(s, 'patate', 150);
-  const id = s.auSol[0].id;
-  const r = ramasserAuSol(s, id);
-  assert(!r.ok, 'le sac plein');
+  const n = s.morceaux[0].n;
+  const r = ramasserMorceau(s, n);
+  assert(!r.ok && r.plein, 'le sac plein');
   assert(deposerAuCoffre(s, 'patate', 99).ok);
-  const r2 = ramasserAuSol(s, id);
+  const r2 = ramasserMorceau(s, n);
   assert(r2.ok, r2.error);
-  assertEqual([r2.items, s.auSol.length], [{ patate: 51 }, 0]);
+  assertEqual([r2.n, r2.reste, s.morceaux.length], [51, 0, 0]);
   assertEqual(countItem(s, 'patate'), 150, 'le sac et le coffre comptent ensemble');
+  // (une partie : le reste demeure, le tas plus petit)
+  const t = vide();
+  const g = remplir(t, 12);
+  addItem(t, 'carotte', 99);
+  assertEqual(tasAuSol(t), { carotte: 99 });
+  assert(deposerAuCoffre(t, g[0], 1).ok);
+  addItem(t, 'carotte', 60);
+  const r3 = ramasserMorceau(t, t.morceaux[0].n);
+  assertEqual([r3.n, r3.reste, tasAuSol(t), countSac(t, 'carotte')], [39, 60, { carotte: 60 }, 99]);
 });
 
 test('le joueur puise dans le sac puis le coffre ; déposer, reprendre, tout déposer', () => {
@@ -178,11 +198,11 @@ test("une partie d'avant : ce qui ne tient pas dans le sac va au coffre, les gra
   remplir(t, 20);
   delete t.coffre;
   delete t.rangement;
-  delete t.auSol;
+  t.auSol = [{ id: 1, case: null, coffre: true, items: { patate: 30 } }];
   const u = reparerPartie(JSON.parse(JSON.stringify(t)));
   assertEqual(
-    [casesPrises(u.inventaire), casesPrises(u.coffre.items), u.rangement, u.auSol],
-    [12, 8, { sac: 1, coffre: 1 }, []],
+    [casesPrises(u.inventaire), casesPrises(u.coffre.items), u.rangement, u.auSol, tasAuSol(u)],
+    [12, 8, { sac: 1, coffre: 1 }, undefined, { patate: 30 }],
   );
 });
 
