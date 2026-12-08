@@ -7,8 +7,8 @@
      - développer le port : le port monte d'un niveau, c'est fini ;
      - un bâtiment : le village donne au joueur les blocs de sa liste (BLOCS), qu'il pose où il veut, de la forme qu'il
        veut, avec les siens en plus s'il le souhaite. Le bâtiment est fini (verifierProjet : à chaque bloc posé, et la
-       nuit) quand tous les blocs donnés sont posés ET qu'une pièce close contient son meuble clé (CLE : accroché au mur,
-       la case sous lui est dans la pièce ; le logement : sa boîte aux lettres contre une maison, comme les autres).
+       nuit) quand tous les blocs donnés sont posés ET qu'une pièce close contient son meuble clé (CLE : accroché à un
+       mur de la pièce, dedans ou sur la façade ; le logement : sa boîte aux lettres contre une maison, comme les autres).
 
    La partie garde (state.economie) : projet { sorte, jour, paye, base: { sorte de bloc: posés au paiement } } ou absent ;
    faits [{ sorte, jour }].
@@ -151,7 +151,8 @@ export function avancerProjet(state) {
   return { paye: true, fini: false };
 }
 
-// Le meuble clé est-il dans une pièce close ? (accroché au mur : la case sous lui ; le logement : une maison)
+// Le meuble clé est-il dans une pièce close ? (le logement : sa boîte aux lettres contre une maison ; accroché à un
+// mur : un mur de la pièce, d'un côté ou de l'autre — la façade, dont on voit la face dehors, compte aussi)
 function cleDansUnePiece(state, d) {
   const W = farmTerrain(state).LARGEUR;
   const sol = blocsPoses(state),
@@ -161,7 +162,13 @@ function cleDansUnePiece(state, d) {
     const t = Number(k);
     if (d.cle === 'boite_aux_lettres' ? maisonDeBoite(state, t) : pieceDe(state, t)) return true;
   }
-  for (const [k, s] of Object.entries(mur)) if (s === d.cle && pieceDe(state, Number(k) + W)) return true;
+  for (const [k, s] of Object.entries(mur)) {
+    if (s !== d.cle) continue;
+    const t = Number(k),
+      c = t % W;
+    const voisines = [t + W, t - W, c > 0 ? t - 1 : -1, c < W - 1 ? t + 1 : -1];
+    if (voisines.some((v) => v >= 0 && pieceDe(state, v))) return true;
+  }
   return false;
 }
 
@@ -180,6 +187,23 @@ export function verifierProjet(state) {
   if (d.cle && !cleDansUnePiece(state, d)) return false;
   finir(state, p);
   return true;
+}
+
+/**
+ * Pourquoi le bâtiment du chantier ouvert n'est pas encore fini, tous ses blocs posés : le meuble clé (null : rien ne
+ * manque, ou il reste des blocs à poser).
+ * @param {object} state
+ */
+export function cleQuiManque(state) {
+  const p = projetEnCours(state),
+    reste = resteAPoser(state);
+  if (!p || !reste || Object.keys(reste).length) return null;
+  const d = P()[p.sorte];
+  if (!d.cle || cleDansUnePiece(state, d)) return null;
+  const nom = DATA.ATELIER.BLOCS[d.cle] ? DATA.ATELIER.BLOCS[d.cle].nom : d.cle;
+  if (d.cle === 'boite_aux_lettres')
+    return `${nom} : à poser contre une maison (une pièce close avec une porte et un couchage).`;
+  return `${nom} : dans une pièce close (des murs tout autour, une porte au milieu d'un mur, pas dans un coin)${DATA.ATELIER.BLOCS[d.cle] && DATA.ATELIER.BLOCS[d.cle].sur === 'mur' ? ", accroché à l'un de ses murs" : ''}.`;
 }
 
 /**

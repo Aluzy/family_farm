@@ -3,6 +3,7 @@
 import {
   addItem,
   createNewGame,
+  poseStatus,
   poserBloc,
   casesDuSac,
   casesPrises,
@@ -211,6 +212,7 @@ test("le coffre de la maison : on l'a en arrivant, on le pose ; une partie d'ava
   assertEqual([countItem(s, 'coffre'), s.coffreRecu], [1, true]);
   assert(poserBloc(s, 'coffre', s.monde.ici - 2).ok, 'le coffre se pose');
   assertEqual(countItem(s, 'coffre'), 0);
+  assert(/déjà un coffre/.test(poseStatus(s, 'coffre', s.monde.ici - 4).raison), 'un seul : pas « fabrique-en »');
   // (posé, il ne revient pas au rechargement)
   const posee = reparerPartie(JSON.parse(JSON.stringify({ ...s, coffreRecu: undefined })));
   assertEqual([countItem(posee, 'coffre'), posee.coffreRecu], [0, true]);
