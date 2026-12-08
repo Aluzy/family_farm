@@ -20,6 +20,7 @@ import { jaugeArrosoir } from '../engine/arrosoir.js';
 import { buildMode, arrosoirMode, setBuildMode, setArrosoirMode } from './store.js';
 import { chevalMonte, chevalOu, chevalPossede, toggleCheval } from '../engine/cheval.js';
 import { ouvrirFicheCheval, rangeeGalopHtml } from './galop.js';
+import { fermerSac } from './sac.js';
 
 /* ---------- la roue des outils, en bas à droite de la carte ---------- */
 
@@ -30,6 +31,10 @@ import { ouvrirFicheCheval, rangeeGalopHtml } from './galop.js';
 // sur le rond, la roue ouverte, la referme sans rien changer. On n'arrose (d'un appui sur une culture ou
 // en glissant) que l'arrosoir pris ; aller au puits la met au centre (js/ui/arrosoir.js). Le cheval : monter en selle ou en descendre, le centre ne change pas.
 export let roueOuverte = false;
+/** La roue des outils se referme (la roue du sac s'ouvre : js/ui/sac.js). */
+export function fermerRoueOutils() {
+  roueOuverte = false;
+}
 const ROUE_RAYON = 118;        // (px : la distance du centre de la roue au centre d'une case)
 
 // L'outil en main (la houe, la hache, la pioche, la faux ou la canne), ou null.
@@ -335,6 +340,7 @@ registerActions({
   // Le rond de la roue des outils : un appui l'ouvre ; ouverte, un appui la referme.
   'roue-centre': () => {
     roueOuverte = !roueOuverte;
+    if (roueOuverte) fermerSac();
     refresh();
   },
   // La case de ce qu'on a déjà en main : la roue se referme, rien ne change.

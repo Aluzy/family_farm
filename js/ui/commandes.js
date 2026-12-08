@@ -17,6 +17,7 @@ import { defaire as defaireMoteur } from '../engine/index.js';
 import { persistState } from './storage.js';
 import { telCommande } from './consent.js';
 import { mesurer } from './chrono.js';
+import { noterUsage, photoSac } from './sac-usage.js';
 
 let compteur = 0;
 // (combien de commandes ont été jouées : un cache de l'interface sait ainsi que la partie a pu changer)
@@ -39,10 +40,16 @@ function sauvegarderApres() {
 // Réussie, la partie est sauvegardée juste après le geste.
 export function executer(type, args) {
   compteur += 1;
+  // (la roue du sac retient ce que la commande a pris au sac : js/ui/sac-usage.js)
+  const avant = photoSac(state);
   // E-2 : en ligne, la commande est jouée sur la partie du monde et envoyée (js/ui/en-ligne.js)
-  if (enLigne) return enLigneJouer({ id: `c-${session}-${compteur}`, type, args });
+  if (enLigne) {
+    const e = enLigneJouer({ id: `c-${session}-${compteur}`, type, args });
+    if (e && e.ok) noterUsage(state, avant);
+    return e;
+  }
   const r = mesurer('moteur : commande', () => executerCommande(state, { id: `c-${session}-${compteur}`, type, args }));
-  if (r.ok) { sauvegarderApres(); telCommande(type, args, r); }
+  if (r.ok) { sauvegarderApres(); telCommande(type, args, r); noterUsage(state, avant); }
   return r;
 }
 

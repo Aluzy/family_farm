@@ -20,6 +20,7 @@ import { stageUsable } from './stage.js';
 import { accord, costLabel, itemsText, plural } from './common.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
+import { estEpingle } from './sac-usage.js';
 import { closeModal, openModal } from './modal.js';
 
 /* ---------- Inventaire ---------- */
@@ -126,8 +127,9 @@ export function renderInventaire(fenetre = false) {
   if (tab.id === 'frigo') return `${head}${fridgeSlots()}`;
   // (le sac et le coffre, F21 : l'inventaire montre le sac, ses cases prises ; le coffre a sa fenêtre, un appui sur lui)
   const items = Object.keys(DATA.OBJETS).filter((k) => tab.match(k) && countSac(state, k) > 0);
-  const R = etatRangement(state), auCoffre = Object.keys(R.coffre.contenu).length;
-  const cases = `<p class="inv-fridge"><span aria-hidden="true">🎒</span> <span class="num">${R.sac.prises} / ${R.sac.cases}</span> cases${auCoffre ? ` · <span aria-hidden="true">🧰</span> ${auCoffre} ${auCoffre > 1 ? 'objets' : 'objet'} au coffre` : ''}</p>`;
+  // (le coffre ne s'y montre pas : son contenu ne se voit qu'en le touchant sur la carte)
+  const R = etatRangement(state);
+  const cases = `<p class="inv-fridge"><span aria-hidden="true">🎒</span> <span class="num">${R.sac.prises} / ${R.sac.cases}</span> cases</p>`;
   return `${head}${cases}
     ${items.length ? `<div class="inv-slots">${items.map((k) => slotHtml(k, countSac(state, k), 'sac')).join('')}</div>` : `<p class="hint">${tab.empty}</p>`}
     ${tab.id === 'frais' ? fridgeAllButton(items) : ''}`;
@@ -186,7 +188,14 @@ function itemBodyHtml(o) {
       <span class="item-title"><strong id="item-title">${it.nom}</strong><span class="num">${o.lieu === 'frigo' ? 'Au frigo' : 'Quantité'} : ${formatQty(n)}</span></span>
     </div>
     ${lines.length ? `<ul class="item-lines">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
-    ${actions ? `<div class="row item-actions">${actions}</div>` : ''}`;
+    ${actions ? `<div class="row item-actions">${actions}</div>` : ''}${epingleHtml(o)}`;
+}
+
+// (le sac : épingler l'objet à la roue du sac, js/ui/sac.js)
+function epingleHtml(o) {
+  if (o.lieu !== 'sac' || countSac(state, o.item) <= 0) return '';
+  const ep = estEpingle(o.item);
+  return `<div class="row item-actions"><button type="button" class="btn" data-action="sac-epingler" data-item="${o.item}" aria-pressed="${ep}">📌 ${ep ? 'Désépingler de la roue du sac' : 'Épingler à la roue du sac'}</button></div>`;
 }
 
 function openItemModal(item, lieu) {

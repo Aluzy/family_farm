@@ -3165,6 +3165,29 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
   height: var(--roue);
 }
 .tool-bar[hidden] { display: none; }
+/* la roue du sac (js/ui/sac.js) : le même rond, en bas à gauche ; ouverte, elle monte vers la droite */
+.tool-bar.sac-bar { right: auto; left: calc(12px + env(safe-area-inset-left, 0px)); }
+.tool-bar.sac-bar.roue-ouverte .roue { transform: translate(112px, -126px); }
+.sac-bar .sac-centre { font-size: 1.7rem; }
+.sac-bar .sac-cases {
+  position: absolute; right: -10px; top: -6px;
+  font-size: 0.66rem; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--color-ink);
+  background: var(--wood-cream); border: 2px solid var(--prune); border-radius: 9px; padding: 0 5px;
+}
+.sac-bar .sac-qte {
+  position: absolute; right: -5px; bottom: -5px;
+  font-size: 0.66rem; font-weight: 700; line-height: 16px; color: #fff; background: var(--prune); border-radius: 9px; padding: 0 5px;
+}
+.sac-bar .sac-tout { font-size: 1.1rem; font-weight: 700; }
+.sac-grille {
+  position: absolute; left: 0; bottom: calc(100% + 14px);
+  width: min(300px, calc(100vw - 24px)); max-height: 56vh; overflow: auto;
+  padding: 10px; border-radius: 14px; background: var(--wood-cream); border: 3px solid var(--prune);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.sac-grille-titre { margin: 0 0 6px; font-weight: 700; }
+.sac-grille .inv-slots { grid-template-columns: repeat(4, 1fr); }
+.sac-grille .sac-vide { opacity: 0.45; pointer-events: none; }
 .roue { position: absolute; inset: 0; transition: transform 0.24s ease-out; }
 .tool-bar.roue-ouverte .roue { transform: translate(-130px, -130px); }
 .tool-bar .tool-slot.roue-centre, .tool-bar .tool-slot.roue-case {

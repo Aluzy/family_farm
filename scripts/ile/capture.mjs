@@ -389,11 +389,6 @@ if (!args.includes('--vierge'))
       if (pos) localStorage.setItem('ferme-position', pos);
       else localStorage.removeItem('ferme-position');
       sessionStorage.setItem('ferme-titre-vu', '1');
-      // (le bandeau du consentement : refusé d'avance, pour qu'il ne cache pas le bas de l'écran)
-      localStorage.setItem(
-        'ferme-consent',
-        JSON.stringify({ choice: 'denied', at: new Date().toISOString(), policy: '1.5' }),
-      );
     },
     [SAUVEGARDE, POSITION],
   );
@@ -478,10 +473,16 @@ if (args.includes('--fenetre')) {
   );
   await page.waitForTimeout(1500);
 }
-// (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple)
-if (opt('clic', null)) {
-  await page.click(opt('clic')).catch((e) => erreurs.push('clic : ' + e.message));
-  await page.waitForTimeout(2500);
+// (--cacher <sélecteurs> : des éléments masqués pour la capture, par exemple « #toast-root » : les notifications)
+if (opt('cacher', null))
+  await page
+    .addStyleTag({ content: `${opt('cacher')} { display: none !important; }` })
+    .catch((e) => erreurs.push('cacher : ' + e.message));
+// (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple ; --clic2 : un second, après)
+for (const k of ['clic', 'clic2']) {
+  if (!opt(k, null)) continue;
+  await page.click(opt(k)).catch((e) => erreurs.push(k + ' : ' + e.message));
+  await page.waitForTimeout(1500);
 }
 // (--vers <texte> : les « En savoir plus » ouverts, la fenêtre défile jusqu'au premier élément qui contient ce texte,
 // avec --clic)
