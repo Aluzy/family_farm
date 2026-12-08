@@ -17,14 +17,13 @@
    (GRILLE_ILE, docs/jeu.md § 11) :
      visiteur     : regarde, parle aux villageois (sa page seule : rien n'est envoyé), dort avec les autres ;
      jardinier    : en plus, récolter sur l'île, vendre au port et à l'étal, parler, offrir, accueillir, fabriquer à
-                    l'Atelier, confier ou reprendre un outil, la navette (ce qu'un villageois porte au port), suggérer un
+                    l'Atelier, confier ou reprendre un outil, suggérer un
                     commerce au propriétaire, épingler et annoter la chronique (signé) ;
      batisseur    : en plus, Construire (sur l'île aussi), acheter (au port, aux commerces), les réglages de la cuisine
                     du village ; attribuer les tâches si le propriétaire le lui délègue (le réglage du monde `taches`) ;
      proprietaire : en plus, attribuer les tâches, décider qu'un villageois ouvre (ou rejoint) un commerce, former un
                     foyer, accueillir un enfant, nommer (l'île, le village, une maison, un commerce, son enseigne),
-                    agrandir le port, retirer la maison d'un villageois (sa boîte aux lettres, sa porte, ses murs, son lit),
-                    acheter un palier de la charrette du village (I2b ; les rails, eux, se posent au bâtisseur).
+                    agrandir le port, retirer la maison d'un villageois (sa boîte aux lettres, sa porte, ses murs, son lit).
    Un villageois ne se renvoie pas : aucune commande ne le fait. Une ferme d'avant (E-8, sans le chantier) garde la
    grille d'E-11 telle quelle.
 
@@ -58,7 +57,7 @@ const PAR_TYPE = {
   // contrat) et porter, l'ami jardinier ; acheter (les semences, l'import), s'engager (un contrat), apporter au chantier
   // du port, le bâtisseur ; agrandir le port, le propriétaire. Le visiteur ne vend ni n'achète.
   'port.vendre': 'jardinier', 'port.decharger': 'jardinier', 'port.honorer': 'jardinier', 'port.livrer': 'jardinier',
-  'portage.charger': 'jardinier', 'portage.reprendre': 'jardinier', 'portage.vehicule': 'jardinier',
+  'portage.charger': 'jardinier', 'portage.reprendre': 'jardinier',
   'port.acheter': 'batisseur', 'port.importer': 'batisseur', 'port.contrat': 'batisseur', 'port.apporter': 'batisseur',
   'port.agrandir': 'proprietaire',
   // (I9d : parler à un villageois, lui offrir un cadeau, le nouveau venu à sa porte : ce que fait un ami jardinier ; le
@@ -69,20 +68,16 @@ const PAR_TYPE = {
 export const GRILLE_ILE = Object.freeze({
   // (l'ami jardinier : il produit, vend, se lie, outille ; il fabrique à l'Atelier — un outil à confier, un meuble)
   'atelier.fabriquer': 'jardinier',
-  'villageois.outil': 'jardinier', 'villageois.vendre': 'jardinier', 'commerce.suggerer': 'jardinier',
+  'villageois.outil': 'jardinier', 'commerce.suggerer': 'jardinier',
   'etal.mettre': 'jardinier', 'etal.reprendre': 'jardinier',
   'chronique.epingler': 'jardinier', 'chronique.noter': 'jardinier',
   // (le bâtisseur : ce qui dépense la caisse ou règle le village au quotidien)
   'commerce.acheter': 'batisseur', 'commerce.commander': 'batisseur',
   'village.commun': 'batisseur', 'village.reserve': 'batisseur', 'village.cuisine': 'batisseur',
-  // (I2b : les rails se posent et se reprennent par les blocs, au bâtisseur ; mettre un villageois à la tournée est
-  // l'attribution d'une tâche, plus bas)
   // (le propriétaire : ce qui est structurant pour son village)
   'villageois.attribuer': 'proprietaire', 'villageois.foyer': 'proprietaire', 'villageois.enfant': 'proprietaire',
   'commerce.ouvrir': 'proprietaire', 'commerce.rejoindre': 'proprietaire', 'commerce.lettres': 'proprietaire',
   'nom.donner': 'proprietaire',
-  // (I2b : un palier de la charrette du village, une grosse dépense de la caisse commune, comme agrandir le port)
-  'charrette.palier': 'proprietaire',
 });
 // Les réglages du monde que le propriétaire peut changer (worker/src/monde.mjs, la table meta ; diffusés à tous) :
 // taches : l'attribution des tâches déléguée aux bâtisseurs (éteint par défaut).
@@ -160,7 +155,6 @@ const AU_PROPRIETAIRE = {
   'villageois.foyer': 'Seul le propriétaire de l\'île propose à deux villageois de former un foyer.',
   'villageois.enfant': 'Seul le propriétaire de l\'île propose à un foyer d\'accueillir un enfant.',
   'nom.donner': 'Seul le propriétaire de l\'île nomme l\'île, le village, les maisons et les commerces.',
-  'charrette.palier': 'Seul le propriétaire de l\'île améliore la charrette du village (une grosse dépense de la caisse commune).',
 };
 
 // null si le rôle `role` permet la commande `c`, sinon la raison (à dire au joueur). `reglages` : ceux du monde (I9e).

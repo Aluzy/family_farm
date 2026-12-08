@@ -236,7 +236,7 @@ if (args.includes('--champs')) {
   console.log('maison', JSON.stringify(E.testMaisonVillageois(s)));
   const r = E.arriverVillageois(s, { direct: true });
   console.log('villageois', r.ok, r.error || (r.villageois && r.villageois.id));
-  // (--tache id : une autre tâche que les champs, son outil donné : bois, pierre, peche, navette…)
+  // (--tache id : une autre tâche que les champs, son outil donné : bois, pierre, peche…)
   const tache = opt('tache', 'champs');
   if (r.ok) console.log('tâche', JSON.stringify(E.attribuer(s, r.villageois.id, tache)));
   const outil = r.ok && E.tacheDef(tache) && E.tacheDef(tache).outil;

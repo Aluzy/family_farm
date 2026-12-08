@@ -112,8 +112,7 @@ export function heuresPort() {
   return `de ${heure(a)} à ${heure(b)}`;
 }
 
-// Le port est-il dans ses heures ? (`h` : à cette heure-là, plutôt que l'heure de la partie : fiche I2b, la vente d'un
-// voyage de la charrette du village, à l'heure de son arrivée)
+// Le port est-il dans ses heures ? (`h` : à cette heure-là, plutôt que l'heure de la partie)
 export function portDansSesHeures(state, h = clockHours(state)) {
   const [a, b] = PORT.HEURES;
   return h + EPS >= a && h < b - EPS;

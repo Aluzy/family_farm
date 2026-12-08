@@ -244,6 +244,47 @@ function defaireSacsAProvisions(state) {
   for (const [sac, k] of Object.entries(n)) for (const [it, q2] of Object.entries(SACS_RENDUS[sac])) addItem(state, it, q2 * k);
 }
 
+// La charrette du village, le wagonnet, les rails, la brouette et la charrette du joueur, la tournée du port s'en vont :
+// chaque objet (au sac, au coffre, dans le sac d'un villageois ; les rails posés aussi) rend ce qu'il a coûté à
+// l'Atelier (les rails : par huit, arrondi au-dessus) ; la tâche de la tournée est rendue libre.
+const VEHICULES_RENDUS = {
+  brouette: { planche: 4, lingot_fer: 1, bois: 2 },
+  charrette: { planche: 10, lingot_fer: 3, bois: 6, corde: 2 },
+  rails: { lingot_fer: 1, planche: 2, pierre: 1 },
+};
+function defaireCharrettes(state) {
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const n = {};
+  const qte = (lots) => (Array.isArray(lots) ? lots.reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : Number(lots) > 0 ? Number(lots) : 0);
+  const V = Array.isArray(state.villageois) ? state.villageois.filter(objet) : [];
+  const stores = [state.inventaire, objet(state.coffre) ? state.coffre.items : null, ...V.map((v) => (objet(v.sac) ? v.sac.items || v.sac : null))];
+  for (const store of stores) {
+    if (!objet(store)) continue;
+    for (const it of Object.keys(VEHICULES_RENDUS)) {
+      if (!(it in store)) continue;
+      n[it] = (n[it] || 0) + qte(store[it]);
+      delete store[it];
+    }
+  }
+  if (Array.isArray(state.morceaux)) state.morceaux = state.morceaux.filter((m) => {
+    if (!objet(m) || !(m.item in VEHICULES_RENDUS)) return true;
+    n[m.item] = (n[m.item] || 0) + (Number(m.qte) > 0 ? Number(m.qte) : 1);
+    return false;
+  });
+  if (objet(state.dehors) && Array.isArray(state.dehors.rails)) {
+    // (les segments : [écart, longueur…], dehors.js encoderSegments)
+    for (let k = 1; k < state.dehors.rails.length; k += 2) n.rails = (n.rails || 0) + Math.max(0, Number(state.dehors.rails[k]) || 0);
+    delete state.dehors.rails;
+  }
+  if (n.rails) n.rails = Math.ceil(n.rails / 8);
+  for (const [it, k] of Object.entries(n)) if (k > 0) for (const [o, q] of Object.entries(VEHICULES_RENDUS[it])) addItem(state, o, q * k);
+  delete state.charrette;
+  for (const v of V) {
+    if (v.tache === 'navette') v.tache = null;
+    delete v.vendre;
+  }
+}
+
 let modeleDepart = null;
 export function reparerPartie(old) {
   const state = old && typeof old === 'object' && !Array.isArray(old) ? old : {};
@@ -343,6 +384,7 @@ export function reparerPartie(old) {
   // (F21 : le sac à provisions s'en va. Porté, ce qu'il contient revient au sac du joueur ; chaque sac à provisions,
   // porté, au sac ou au coffre, rend ce qu'il a coûté à l'Atelier)
   defaireSacsAProvisions(state);
+  defaireCharrettes(state);
   // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne
   // l'a ni posé ni en main ; une partie neuve est notée l'avoir reçu, installerIle)
   if (estPartieIle(state) && state.coffreRecu !== true) {

@@ -131,7 +131,6 @@ export function manqueCourt(state, v) {
     const o = toolDef(def.outil), nom = o && o.NOM ? o.NOM.toLowerCase() : def.outil;
     return `sans outil : ${o && o.ARTICLE === 'un' ? 'un' : 'une'} ${nom}`;
   }
-  if (v.tache === 'navette' && !(Array.isArray(v.vendre) && v.vendre.length)) return 'rien à porter au port';
   return `sans poste : ${(def.SANS || '').replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())}`;
 }
 

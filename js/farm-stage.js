@@ -132,10 +132,6 @@
         for (const k of COMPAGNONS) A.feuille(this, k, k + '.png', CAT_FRAME, v);
         // le cheval : sellé, seul (à l'Écurie), son poteau (js/carte/cheval.js)
         if (K.chargeCheval) K.chargeCheval(this, v);
-        // la brouette et la charrette attelée (l'île à bâtir, fiche I2 : js/carte/portage.js)
-        if (K.chargePortage) K.chargePortage(this, v);
-        // la charrette du village et les rails (l'île à bâtir, fiche I2b : js/carte/ferme/charrette-village.js)
-        if (K.chargeCharretteVillage && this.ctx.monde && this.ctx.monde.ile) K.chargeCharretteVillage(this, v);
         L.spritesheet('fermier', v(PERSONNAGE + '.png'), FERMIER_FRAME);
         L.json('fermier_cases', v(PERSONNAGE + '.json'));
         L.json('perso_cases', v('personnages/cases.json'));
@@ -652,7 +648,6 @@
           } },
           { nom: 'regionPerso', cadence: 10, actif: () => !!this.fermier && !fige(), pas: () => this.stepRegionPerso() },   // (la région où il entre devient vue : js/carte/ferme/sol.js)
           { nom: 'portIle', cadence: img, actif: () => !fige() && !!this.portIleVu, pas: () => this.stepPortIle() },   // (le toit de la halle du port de l'île : port-ile.js)
-          { nom: 'charretteVillage', cadence: img, actif: () => !fige() && !!this.stepCharretteVillage && !!(this.ctx.lastModel && (this.ctx.lastModel.charretteVillage || this.cvEtat)), pas: () => this.stepCharretteVillage() },   // (la charrette du village, les rails : charrette-village.js, fiche I2b)
           { nom: 'villageois', cadence: img, actif: () => !fige() && !!this.stepVillageois && !!(this.ctx.lastModel && (this.ctx.lastModel.villageois || this.villageoisVus && this.villageoisVus.size)), pas: (I) => this.stepVillageois(I.s) },   // (l'île à bâtir, fiche I3a : villageois.js)
           // (les présents des amis devant la porte : amis.js ; seulement quand il y en a : l'événement modele:presents)
           { nom: 'presents', cadence: img, actif: () => !fige() && !!this.stepPresents && (this.presentsLa || !!this.presentsPaquet), pas: () => this.stepPresents() },

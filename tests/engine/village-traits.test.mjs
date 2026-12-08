@@ -227,7 +227,7 @@ test('les postes : plus heureux à la tâche qu\'il aime, un peu moins à celle 
   // (une tâche qu'un trait aime et qu'un autre boude ne compte pas)
   assertEqual(goutTache({ traits: ['couche_tard', 'reserve'] }, 'peche'), 'aime');
   assertEqual(goutTache({ traits: ['bavard', 'reveur'] }, 'peche'), 'boude');
-  assertEqual(goutTache({ traits: ['reserve', 'bavard', 'soigneux'] }, 'navette'), null, 'aimée et boudée : rien');
+  assertEqual(goutTache({ traits: ['reserve', 'bavard', 'soigneux'] }, 'peche'), null, 'aimée et boudée : rien');
   const auPoste = (v, tache, actions = 3) => { v.tache = tache; v.travail = { jour: s.day, tache, actions, produit: {}, essai: 0 }; };
   auPoste(a, aime);
   assertEqual(bonheurDesTraits(s, a), P.AIME, 'à la tâche qu\'il aime');

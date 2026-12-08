@@ -3525,7 +3525,6 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 }
 .port-bandeau.ici { background: rgba(190, 226, 140, 0.55); }
 /* le portage (l'île à bâtir, fiche I2 : js/ui/port.js, l'onglet Porter) : la place prise */
-.portage-vehicules { flex-wrap: wrap; gap: 0.3rem; }
 .portage-place { height: 0.6rem; border-radius: 0.3rem; background: rgba(60, 40, 20, 0.18); overflow: hidden; margin: 0.5rem 0 0.2rem; }
 .portage-place span { display: block; height: 100%; background: #b98a4a; }
 .port-bandeau .port-ico { font-size: 1.5rem; flex: none; }
@@ -4064,8 +4063,6 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .villageois-ligne.villageois-tache.choisie { border-color: var(--rose); box-shadow: 0 0 0 2px var(--rose) inset; }
 .villageois-outils { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .villageois-modal h3 { margin: 10px 0 4px; font-size: 1em; }
-.villageois-vendre-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 10px; margin: 8px 0 12px; }
-.villageois-vendre { display: flex; align-items: center; gap: 6px; }
 .villageois-modal .btn.small { padding: 2px 8px; font-size: 0.85em; min-height: 0; }
 /* I6c : les traits de personnalité, sur une ligne de la fiche ; « ? » pour ceux qui restent à découvrir */
 .villageois-trait { display: inline-block; padding: 0 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card, #fff8ee); font-size: 0.88em; white-space: nowrap; }

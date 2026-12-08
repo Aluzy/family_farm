@@ -97,7 +97,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "portage",
      "terme": "Porter au port",
-     "description": "Ce qu'on vend au port, on l'y porte. Chaque objet a un volume (un ; le bois et les planches 2, la pierre, les minerais et les lingots 3). À la main, 12 volumes ; avec la brouette (Atelier), 40 ; avec la charrette attelée au cheval, 160. On charge sur la ferme (la fenêtre du port, onglet Porter : de l'inventaire puis du réfrigérateur), on reprend sur la ferme, on décharge sous la halle : tout ce qui est chargé se vend. Les semences achetées vont droit à la ferme.",
+     "description": "Ce qu'on vend au port, on l'y porte. Chaque objet a un volume (un ; le bois et les planches 2, la pierre, les minerais et les lingots 3). À la main, 12 volumes. On charge sur la ferme (la fenêtre du port, onglet Porter : de l'inventaire puis du réfrigérateur), on reprend sur la ferme, on décharge sous la halle : tout ce qui est chargé se vend. Les semences achetées vont droit à la ferme.",
      "liens": [
       "port",
       "chemin_port",
@@ -163,7 +163,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "taches",
      "terme": "Les tâches",
-     "description": "C'est toi qui donnes une tâche à chaque villageois, sur sa fiche : les champs (récolter, arroser, ressemer), les bêtes, le verger et les ruches, le bois (une hache), la pierre et le minerai (une pioche), la pêche (une canne), la cueillette, le fauchage et la paille (une faux), la cuisine (celle du village, s'il y en a une), les machines, la tournée du port (il y vend ce que tu marques « à vendre »). Il la fait chaque jour à son poste, à ses heures de travail : 8 actions le matin (une de plus par palier de son outil au-dessus de la pierre), puis il mange (au restaurant, au réfrigérateur ou à la boîte, un plat d'abord) et en refait autant l'après-midi, une de plus après un plat (deux au restaurant) ; sans rien à manger, il se repose l'après-midi et fait une action de moins le lendemain. Aux champs, seuls labourer et arroser comptent. Ce qu'il produit va au coffre de la ferme. L'outil de sa tâche, tu le fabriques et tu le lui donnes : sans lui, ou sans rien à faire, la tâche attend et il le dit.",
+     "description": "C'est toi qui donnes une tâche à chaque villageois, sur sa fiche : les champs (récolter, arroser, ressemer), les bêtes, le verger et les ruches, le bois (une hache), la pierre et le minerai (une pioche), la pêche (une canne), la cueillette, le fauchage et la paille (une faux), la cuisine (celle du village, s'il y en a une), les machines. Il la fait chaque jour à son poste, à ses heures de travail : 8 actions le matin (une de plus par palier de son outil au-dessus de la pierre), puis il mange (au restaurant, au réfrigérateur ou à la boîte, un plat d'abord) et en refait autant l'après-midi, une de plus après un plat (deux au restaurant) ; sans rien à manger, il se repose l'après-midi et fait une action de moins le lendemain. Aux champs, seuls labourer et arroser comptent. Ce qu'il produit va au coffre de la ferme. L'outil de sa tâche, tu le fabriques et tu le lui donnes : sans lui, ou sans rien à faire, la tâche attend et il le dit.",
      "liens": [
       "villageois",
       "tableau_villageois",
@@ -850,7 +850,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "atelier",
      "terme": "Atelier",
-     "description": "Le premier bâtiment : il se construit avec 3 bois et 3 pierres, puis se pose sur la carte. On y fabrique les planches, les murs, les fenêtres, les portes, la paillasse, le plancher, le chemin, la barrière, l'escalier, les blocs clés des bâtiments, le four et la cuisinière, le puits, les appareils (panneau, batterie, avec des lingots ; l'asperseur, avec du platine), et tout ce qui ne s'achète pas : les outils (houe, hache, pioche, faux, canne à pêche), de quoi attirer les bêtes (le nid garni d'une poule, la pierre à sel et le foin d'un mouton ou d'une vache, le licol et les friandises du cheval), la ruche, le bac à fleurs, la boîte aux lettres d'une maison de villageois, la brouette, l'étal et le panneau du village. Ce qu'un artisan sait mieux faire viendra des commerces de l'île.",
+     "description": "Le premier bâtiment : il se construit avec 3 bois et 3 pierres, puis se pose sur la carte. On y fabrique les planches, les murs, les fenêtres, les portes, la paillasse, le plancher, le chemin, la barrière, l'escalier, les blocs clés des bâtiments, le four et la cuisinière, le puits, les appareils (panneau, batterie, avec des lingots ; l'asperseur, avec du platine), et tout ce qui ne s'achète pas : les outils (houe, hache, pioche, faux, canne à pêche), de quoi attirer les bêtes (le nid garni d'une poule, la pierre à sel et le foin d'un mouton ou d'une vache, le licol et les friandises du cheval), la ruche, le bac à fleurs, la boîte aux lettres d'une maison de villageois, l'étal et le panneau du village. Ce qu'un artisan sait mieux faire viendra des commerces de l'île.",
      "liens": [
       "bois_et_pierre",
       "fibre",

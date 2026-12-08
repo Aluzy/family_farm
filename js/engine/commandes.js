@@ -137,11 +137,6 @@
    Les tâches des villageois (l'île à bâtir, fiche I3c ; js/engine/taches.js, sans inverse) :
      villageois.attribuer { id, tache }        confier une tâche (TACHES.LISTE) au villageois `id` ; « aucune » : plus de tâche
      villageois.outil     { id, outil }        lui donner son outil (hache, pioche, faux, canne) ; « reprendre » : le reprendre
-     villageois.vendre    { id, objets }       la navette : ce qu'il porte au port (les objets marqués « à vendre »)
-   La charrette du village (l'île à bâtir, fiche I2b ; js/engine/charrette.js, sans inverse ; les rails se posent et se
-   reprennent par bloc.poser, bloc.reprendre, comme les autres blocs) :
-     charrette.palier     { branche }          acheter le palier suivant de sa capacité (« capacite ») ou de sa vitesse
-                                                (« vitesse »), payé en pièces ; le palier du cheval : il vient par le bac
    Les liens entre villageois (l'île à bâtir, fiche I6b ; js/engine/liens.js, sans inverse) :
      villageois.foyer     { a, b, maison? }     proposer à deux proches de vivre ensemble (la maison : sa boîte aux lettres)
      villageois.enfant    { foyer }             proposer à un foyer d'accueillir un enfant (il viendra par le prochain bac)
@@ -218,9 +213,8 @@ import { avecActeur, poserSommeil } from './temps-monde.js';
 import { acheterAuPort, dechargerAuPort, vendreAuPort } from './port.js';
 import { agrandirPort, apporterAuChantier, commanderImport, honorerCommande } from './bac.js';
 import { accepterContrat, livrerContrat } from './contrats.js';
-import { chargerPortage, choisirVehicule, dechargerPortage } from './portage.js';
-import { attribuer, donnerOutil, marquerAVendre, reprendreOutil } from './taches.js';
-import { acheterPalier } from './charrette.js';
+import { chargerPortage, dechargerPortage } from './portage.js';
+import { attribuer, donnerOutil, reprendreOutil } from './taches.js';
 import { accueillirEnfant, formerFoyer } from './liens.js';
 import { accueillirAuVillage, offrirVillageois, parlerAuVillageois } from './villageois-amitie.js';
 import { designerCuisine, designerGardeManger, reglerReserve } from './garde-manger.js';
@@ -719,10 +713,6 @@ export const COMMANDES = {
     args: { objet: 'objet?', case: 'case' },
     executer: (state, { objet = null, case: c }) => dechargerPortage(state, objet, Infinity, c),
   },
-  'portage.vehicule': {
-    args: { vehicule: 'texte', case: 'case' },
-    executer: (state, { vehicule, case: c }) => choisirVehicule(state, vehicule, c),
-  },
   'villageois.attribuer': {
     args: { id: 'texte', tache: 'tache' },
     executer: (state, { id, tache }) => attribuer(state, id, tache === 'aucune' ? null : tache),
@@ -739,15 +729,6 @@ export const COMMANDES = {
   'villageois.acheter': {
     args: { id: 'texte', objet: 'objet', quantite: 'quantite' },
     executer: (state, { id, objet, quantite }) => acheterAuVillageois(state, id, objet, quantite),
-  },
-  'villageois.vendre': {
-    args: { id: 'texte', objets: 'objets' },
-    executer: (state, { id, objets }) => marquerAVendre(state, id, objets),
-  },
-  // (fiche I2b : la charrette du village, un palier de l'une de ses deux branches)
-  'charrette.palier': {
-    args: { branche: 'mot' },
-    executer: (state, { branche }) => acheterPalier(state, branche),
   },
   // (I9d : parler, offrir, l'accueil d'un nouveau venu ; en ligne, avec l'amitié de l'acteur)
   'villageois.parler': {

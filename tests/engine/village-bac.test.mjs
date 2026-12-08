@@ -6,7 +6,7 @@
 
 import { economie } from '../../js/engine/ile/economie.js';
 import { choisirProjet } from '../../js/engine/ile/projets.js';
-import { acheterAuPort, agrandirPort, avancerBac, awakeMsAtHour, bacAQuai, catalogueImport, chargerPortage, choisirVehicule, commanderImport, commandesDuBac, comptoirDuPort, contenuPort, createNewGame, DATA, enVenteAuPort, etalPort, etatBac, executerCommande, honorerCommande, jourDeBac, niveauPort, paiementCommande, plafondVillageois, portDe, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice, tirerCommandes, vendreAuPort } from '../../js/engine/index.js';
+import { acheterAuPort, agrandirPort, avancerBac, awakeMsAtHour, bacAQuai, catalogueImport, chargerPortage, commanderImport, commandesDuBac, comptoirDuPort, contenuPort, createNewGame, DATA, enVenteAuPort, etalPort, etatBac, executerCommande, honorerCommande, jourDeBac, niveauPort, paiementCommande, plafondVillageois, portDe, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice, tirerCommandes, vendreAuPort } from '../../js/engine/index.js';
 import { jourDeBac as jourDuVillageois } from '../../js/engine/villageois.js';
 import { assert, assertEqual, fonderVillage, reach, setInv, test } from './aide.mjs';
 
@@ -23,11 +23,14 @@ function auPort(seed = 'bac', jour = 1, h = 10) {
   return { s, ou: comptoirDuPort(s).devant };
 }
 
-// Charger `inv` (posé dans l'inventaire), sur la ferme.
+// Charger `inv` (posé dans l'inventaire), sur la ferme, à la main (MAINS volumes, élargis le temps de l'essai).
 function charger(s, inv) {
-  setInv(s, { ...inv, brouette: 1 });
-  assert(choisirVehicule(s, 'brouette', null, { sansPresence: true }).ok, 'la brouette');
-  for (const [k, n] of Object.entries(inv)) assert(chargerPortage(s, k, n, null, { sansPresence: true }).ok, `${k} chargé`);
+  setInv(s, inv);
+  const P = DATA.VILLAGE.PORTAGE, m = P.MAINS;
+  P.MAINS = 999;
+  try {
+    for (const [k, n] of Object.entries(inv)) assert(chargerPortage(s, k, n, null, { sansPresence: true }).ok, `${k} chargé`);
+  } finally { P.MAINS = m; }
 }
 
 // Aller au jour `jour`, à `h` h (sans nuit : le bac se déduit du jour).

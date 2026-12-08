@@ -37,7 +37,6 @@ import { MONDE } from '../engine/monde.js';
 import { boussoleMontree, voirAutour, vuDe } from '../engine/monde-vu.js';
 import { carteMondeVu } from './carte-monde.js';
 import { vitesseSurCase } from '../engine/dehors.js';
-import { chargeDe, vehiculePortage, volumeCharge } from '../engine/portage.js';
 import { notify } from './toasts.js';
 import { villageoisDepuisCarte, villageoisHorloge, villageoisModele } from './villageois.js';
 import { caseDansLaFerme } from '../engine/frontiere.js';
@@ -109,7 +108,7 @@ function ileDepart() {
 import { coiffeCarte, vitessePied } from '../engine/equipement.js';
 import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
-import { charretteModele, portComptoirDepuisCarte } from './port.js';
+import { portComptoirDepuisCarte } from './port.js';
 import { mesurer } from './chrono.js';
 
 
@@ -518,7 +517,6 @@ export function stageModel() {
     // l'île à bâtir (fiche I3a, js/engine/villageois.js) : les villageois (celui qui arrive du port, ceux qui dorment
     // dans leur lit : js/carte/ferme/villageois.js) ; null sans villageois
     villageois: villageoisModele(),
-    charretteVillage: charretteModele(), // (la charrette du village et les rails, fiche I2b : js/carte/ferme/charrette-village.js)
     // (fiche I3b : l'heure, pour que la scène les fasse vivre entre deux modèles)
     villageoisHeure: villageoisHorloge(heureDuJour()),
     // les invitations à un repas (js/engine/invitations.js) : les invités du moment, qui viennent s'asseoir à la
@@ -602,9 +600,6 @@ export function stageModel() {
     toits: stageInterior ? null : toits(state),
     couchages: couchages(state),
     foyer: foyerPorte(),
-    // (fiche I2, le portage : la brouette devant le personnage à pied, la charrette attelée au cheval en selle, quand
-    // quelque chose est chargé ; js/carte/portage.js)
-    portage: volumeCharge(state) > 0 ? { vehicule: vehiculePortage(state), charge: Object.keys(chargeDe(state)).length } : null,
     // (l'île : l'herbe haute née des graines d'herbe, js/carte/ferme/decor.js syncTouffesSemees)
     touffesSemees: estPartieIle(state) ? [...ileDeLaPartie(state).touffesSemees] : null,
     // (F12, docs/jeu.md § 16 : le coup fort suit le palier de l'outil, le cercle de la faux et les cases de la houe)
@@ -668,7 +663,7 @@ function texteEnseigne(b, teinte) {
 }
 
 // Le pont de planches (fiche I2) : son image selon son sens (0 et 2 : on le traverse du nord au sud ; 1 et 3 : d'ouest
-// en est) et ses voisins du même sens (assets/meuble_pont_planches_<ns|eo>_<m>.png, scripts/carte/portage.py).
+// en est) et ses voisins du même sens (assets/meuble_pont_planches_<ns|eo>_<m>.png, scripts/carte/pont_planches.py).
 function dessinPont(tile) {
   const W = farmTerrain(state).LARGEUR, eo = sensBloc(state, tile) % 2 === 1;
   const est = (t) => blocAt(state, t) === 'pont_planches' && (sensBloc(state, t) % 2 === 1) === eo;
