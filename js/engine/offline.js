@@ -2,7 +2,7 @@ import { DATA } from './catalog.js';
 import { EPS } from './base.js';
 import { storageCapacity, storedEnergy } from './devices.js';
 import { awakeRequired, nightActive, nightLengthMs } from './clock.js';
-import { advanceNight } from './night.js';
+import { advanceNight, heureDeDormir } from './night.js';
 import { farmStep } from './energy.js';
 import { inventoryCounts } from './inventory.js';
 import { millPending, millTimeLeft, taskTimeLeft } from './kitchen.js';
@@ -101,6 +101,9 @@ export function simulateOffline(state, seconds) {
     state.nuitEnCours.dort = nuitCouchee(state);
     advanceNight(state, left);
     if (nightActive(state)) state.nuitEnCours.dort = dormait;
+    // (la nuit finie pendant l'absence : il ne reste couché au matin que s'il s'était couché ; sinon, au retour, il
+    // serait au lit sans l'avoir demandé)
+    else if (!dormait) state.sommeilJour = false;
     left = Math.max(0, left - reste);
   }
   const eveilMax = Math.max(state.awakeMs, awakeRequired(state) * 1000);
@@ -109,6 +112,8 @@ export function simulateOffline(state, seconds) {
     farmStep(state, dtMs, { usure: !!H.USURE, eveilMax }); // le même pas que tick
     left -= dtMs;
   }
+  // (couché au matin, l'heure du lever passée pendant l'absence : il est levé, comme tick le fait)
+  if (state.sommeilJour && !nightActive(state) && !heureDeDormir(state)) state.sommeilJour = false;
   // fiche 19 : une vraie absence (COMPAGNON.ABSENCE_S au moins ; pas une page rechargée, où on le
   // voit faire sur la carte) : le compagnon a fait ce qu'il fait à cette heure-là (le moteur, sans
   // dessin) ; ce qu'il a ramassé compte dans le bilan (terminees), le détail dans report.compagnon

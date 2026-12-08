@@ -12,7 +12,7 @@ import { irrigate } from './automation.js';
 import { distribuerGrain } from './distributeur.js';
 import { pluieSurLaFerme } from './meteo.js';
 import { runChaines } from './chaines.js';
-import { advanceNight, finDuSommeilJour, nightSpeed, vitesseSommeil } from './night.js';
+import { advanceNight, finDuSommeilJour, heureDeDormir, nightSpeed, vitesseSommeil } from './night.js';
 import { repasStep } from './repas.js';
 import { penalite } from './inventory.js';
 import { avancerTaches } from './taches.js';
@@ -108,6 +108,8 @@ function tickEnLot(state, dtMs, horlogeArretee) {
     return state;
   }
   // couché le soir ou le matin (night.js goToSleep) : le temps défile en accéléré jusqu'à la nuit ou au lever
+  // (couché hors des heures de sommeil, une partie reprise par exemple : il est levé, sinon il dormirait jusqu'à 22 h)
+  if (state.sommeilJour && !heureDeDormir(state)) state.sommeilJour = false;
   const fin = finDuSommeilJour(state);
   if (fin < Infinity && !horlogeArretee) {
     const avant = state.awakeMs;
