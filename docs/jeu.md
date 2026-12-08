@@ -309,7 +309,8 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   la pioche et des chaînes (`state.morceaux`, `inventory.js` poserAuSol : un tas par pile de 99, au pied du personnage,
   ou devant le coffre pour ce qu'un villageois y apporte le coffre plein) ; on le ramasse en marchant dessus, ce qui
   tient dans le sac (le reste demeure ; « Ton sac est plein » sinon). Un objet sans image au sol s'y montre par son
-  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac n'est limité qu'en jeu (la carte a son personnage). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
+  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre dans **la roue du sac**, en bas à gauche
+  (F22 ; `js/ui/sac.js`) ; le coffre ne s'y montre pas. Le sac n'est limité qu'en jeu (la carte a son personnage). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
   (`coffre.*`). Le coffre est un **objet à poser** (un bloc de la maison, unique, `BLOCS.coffre` dans
   `data/recipes.json`) : on l'a en arrivant sur l'île avec la tente (`ILE.PARTIE.INVENTAIRE`) ; le toucher ouvre sa
   fenêtre (`js/ui/coffre.js`) ; l'inventaire montre le sac, ses cases prises, et ce que tient le coffre. Une partie
@@ -488,7 +489,8 @@ Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie 
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en
 liège) : le joueur les pose où il veut, de la forme qu'il veut. Le bâtiment est **fini** quand tous ses blocs sont
 posés et qu'une pièce close contient son **meuble clé** (tableau en liège, tableau d'ardoise, piano droit, comptoir,
-boîte aux lettres).
+boîte aux lettres). Un tableau s'accroche à l'un des murs de la pièce, dedans ou sur la façade (la face qu'on voit
+dehors) ; tant qu'il n'y est pas, la fenêtre de la place le dit (`cleQuiManque`).
 
 ---
 
@@ -910,6 +912,18 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   3c. le retrait du sac à provisions (**fait** : ni case, ni recette, ni alerte en sortant ; « Manger » puise dans le
   sac et le coffre ; une partie qui en avait un le retrouve défait, son contenu au sac, chaque sac rendu en ses
   matériaux ; la fiche du personnage montre les cases prises de son sac).
+- **F22 — La roue du sac, les coffres et la proximité.** Le **sac** est un rond 🎒 en bas à gauche de la carte (ses
+  cases prises), comme celui des outils à droite : il s'ouvre en roue de **cinq raccourcis** (les objets épinglés, puis
+  les derniers utilisés, puis les plus grosses piles) et d'une case **« Tout le sac »** qui montre toutes ses cases ; un
+  appui sur un objet ouvre sa fiche, un appui long (ou le bouton de la fiche) l'épingle. Le **coffre** est un objet à
+  poser dont le contenu ne se voit **qu'en le touchant** sur la carte. Les règles décidées : **plusieurs coffres**, qui
+  se fabriquent, chacun son contenu et son niveau ; **fabriquer** prend dans le sac ou dans les coffres à moins de
+  **10 cases de l'Atelier** ; **cuisiner** prend dans le sac ou dans les coffres et le réfrigérateur à moins de 10 cases
+  du four ou de la cuisinière ; **bâtir** : un bloc qu'on n'a pas se pose en **plan fantôme**, qui se bâtit si un coffre
+  à moins de 10 cases en a le matériau (ou le sac du joueur), par le joueur ou par un villageois à la tâche
+  **« Bâtir »** (sans outil) ; **chaque commerce a son coffre**. Les lots : 1. la roue du sac, le coffre seulement à son
+  appui (**fait** : `js/ui/sac.js`, les raccourcis `js/ui/sac-usage.js`, un réglage de l'appareil) ; 2. plusieurs
+  coffres ; 3. la proximité (fabriquer, cuisiner) ; 4. le plan fantôme et la tâche « Bâtir ».
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

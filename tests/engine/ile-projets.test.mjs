@@ -15,6 +15,7 @@ import {
   choisirProjet,
   projetEnCours,
   refusProjet,
+  cleQuiManque,
   resteAPoser,
   verifierProjet,
 } from '../../js/engine/ile/projets.js';
@@ -103,6 +104,25 @@ test('le bâtiment fini : tous les blocs posés et le meuble clé dans une pièc
   assert.ok(reglerTaux(s, 10).ok);
   assert.match(refusProjet(s, 'mairie'), /déjà fait/);
   assert.equal(refusProjet(s, 'ecole'), null, 'les autres projets s’ouvrent');
+});
+
+test('le tableau en liège sur la façade (la face du mur qu’on voit dehors) compte aussi ; sinon la fenêtre dit ce qui manque', () => {
+  const s = partie();
+  economie(s).bourse = PR.mairie.prix;
+  choisirProjet(s, 'mairie');
+  batir(s, null);
+  const W = farmTerrain(s).LARGEUR,
+    x0 = (s.monde.ici % W) - 20,
+    y0 = Math.floor(s.monde.ici / W) - 20;
+  // (un mur seul, loin de la pièce : le tableau y est accroché, mais pas à la mairie)
+  s.blocs[(y0 + 20) * W + x0] = 'mur_pierre';
+  s.blocsDessus = { ...(s.blocsDessus || {}), [(y0 + 20) * W + x0]: 'tableau_liege' };
+  assert.equal(verifierProjet(s), false);
+  assert.match(cleQuiManque(s), /Tableau en liège : dans une pièce close/);
+  delete s.blocsDessus[(y0 + 20) * W + x0];
+  s.blocsDessus[(y0 + 8) * W + x0 + 6] = 'tableau_liege';
+  assert.equal(verifierProjet(s), true, 'accroché au mur du bas, côté dehors');
+  assert.equal(projetBati(s, 'mairie'), true);
 });
 
 test('développer le port : payé par la bourse du village, sans matériaux ; le port monte', () => {

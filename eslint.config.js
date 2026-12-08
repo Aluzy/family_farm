@@ -18,6 +18,8 @@ const NOUVEAUX = [
   'js/engine/competences.js',
   'js/engine/rangement.js',
   'js/ui/coffre.js',
+  'js/ui/sac.js',
+  'js/ui/sac-usage.js',
   'tests/engine/rangement.test.mjs',
   'js/engine/ile/**/*.js',
   'js/ui/ile-sol.js',

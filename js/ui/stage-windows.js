@@ -41,6 +41,7 @@ import { tableauCarteHtml } from './tableau.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
+import { fermerSac, sacBarHtml, sacOuvert } from './sac.js';
 import { renderCoffre } from './coffre.js';
 import { sortePosee } from '../engine/etage.js';
 import { renderAtelier } from './atelier.js';
@@ -749,6 +750,13 @@ export function renderSleepBar() {
   morph(barre, outils);
   barre.hidden = !outils;
   barre.classList.toggle('roue-ouverte', roueOuverte);
+  // La roue du sac (js/ui/sac.js), en bas à gauche, aux mêmes moments.
+  const sac = activeTab === 'ferme' && stageActive() && !stageWindow && !stageInterior ? sacBarHtml() : '';
+  const barreSac = document.getElementById('sac-bar');
+  if (!sac) fermerSac();
+  morph(barreSac, sac);
+  barreSac.hidden = !sac;
+  barreSac.classList.toggle('roue-ouverte', sacOuvert === 'roue');
   morph(document.getElementById('sleep-fab'), '');
 }
 
