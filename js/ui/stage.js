@@ -106,8 +106,7 @@ function ileDepart() {
   if (!ile || t === null) return null;
   return { x: (t % ile.n) * 16 + 8, y: Math.floor(t / ile.n) * 16 + 14, marchable: (c) => c >= 0 && c < ile.n * ile.n && marchableIle(ile, c) };
 }
-import { horsDeLaFerme } from '../engine/didacticiel.js';
-import { alerteFaim, alerteSortie, coiffeCarte, vitessePied } from '../engine/equipement.js';
+import { coiffeCarte, vitessePied } from '../engine/equipement.js';
 import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
 import { charretteModele, portComptoirDepuisCarte } from './port.js';
@@ -258,7 +257,6 @@ function premiereParcelle(lieu, quoi) {
 export function cibleAlerte(type, id) {
   switch (type) {
     case 'peremption': return { page: 'inventaire', sous: 'frais' };
-    case 'sacVide': return { fenetre: 'famille' }; // (fiche 11 : la fiche du personnage, son sac)
     case 'panne': case 'entretien': return lieuAppareil(id || alertSnapshot(state)[type][0]);
     case 'batteriesVides': return { ecran: 'batteries' };
     case 'frigoCoupe': return { fenetre: 'installations', ancre: 'dev-frigo' };
@@ -875,25 +873,12 @@ function stageIciEnLigne(tile) {
   noterDehors(Number.isInteger(tile) && !caseDansLaFerme(state, tile));
 }
 
-// Fiche 11 : l'expédition. En sortant de la ferme, une alerte si le sac à provisions manque, est vide
-// ou presque (loin de la ferme, il ne mange que ce qu'il contient) ; loin de la ferme, une alerte (une
-// fois par sortie) quand l'énergie baisse et que le sac est vide. Ses bottes : sa vitesse à pied dans
-// le biome de sa case (modèle.pied, js/fermier.js).
-let piedIci = 1, dehorsAvant = null, faimDite = false;
+// Fiche 11 : ses bottes : sa vitesse à pied dans le biome de sa case (modèle.pied, js/fermier.js). (Les alertes du
+// sac à provisions en sortant de la ferme s'en sont allées avec lui, F21.)
+let piedIci = 1;
 // (fiche I2 : sur un chemin, il va VILLAGE.CHEMIN.VITESSE % plus vite, à pied comme à cheval : js/engine/dehors.js)
 let cheminIci = 1;
 function expedition(tile) {
-  const dehors = horsDeLaFerme(state);
-  if (dehors && dehorsAvant === false) {
-    const t = alerteSortie(state);
-    if (t) notify(`🎒 ${t}`, { kind: 'alerte', cible: { fenetre: 'famille' } });
-  }
-  if (!dehors) faimDite = false;
-  else if (!faimDite && alerteFaim(state)) {
-    faimDite = true;
-    notify('🎒 Tes gestes s\'épuisent et ton sac à provisions est vide : rentre à la ferme pour manger.', { kind: 'alerte', cible: { fenetre: 'famille' } });
-  }
-  dehorsAvant = dehors;
   // (F14 : le café ou la bière du joueur changent sa vitesse à pied, effets-plats.js)
   const ch = vitesseSurCase(state, tile), v = vitessePied(state, biomeDeLaCase(state, tile)) * vitesseDuPlat(state) * ch;
   if (v !== piedIci || ch !== cheminIci) { piedIci = v; cheminIci = ch; setLastRenderAt(0); refresh(); }

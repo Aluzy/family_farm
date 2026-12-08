@@ -305,10 +305,9 @@
     "déplacement, le ramassage, l'Atelier, la faux, la hache et la pioche, l'abri (des murs en bois, une",
     "porte, une paillasse par membre de la famille), la houe, les graines offertes (GRAINES), LABOURS terres",
     "à labourer, le semis, le puits et l'arrosoir, l'arrosage ; puis le grand monde (fiche 9b) : la carte du monde,",
-    "la sortie de la ferme, une prise dans le monde, la calèche, un hameau choisi pour la boussole et atteint. Fiche 11 : à l'étape",
-    "de la carte du monde, un premier sac à provisions (SAC : l'objet, déjà porté, et ce qu'il contient) est offert."
+    "la sortie de la ferme, une prise dans le monde, la calèche, un hameau choisi pour la boussole et atteint."
   ],
-  "DIDACTICIEL": { "GRAINES": { "graine_carotte": 6 }, "LABOURS": 3, "SAC": { "objet": "sac_petit", "provisions": { "baies": 4 } }, "ABRI": { "LARGEUR": 6, "PROFONDEUR": 3, "PORTE": 3, "MATIERE": "mur_bois", "SOL": "plancher" } },
+  "DIDACTICIEL": { "GRAINES": { "graine_carotte": 6 }, "LABOURS": 3, "ABRI": { "LARGEUR": 6, "PROFONDEUR": 3, "PORTE": 3, "MATIERE": "mur_bois", "SOL": "plancher" } },
   "//OBJECTIFS": [
     "Les objectifs du jour (la refonte du didacticiel, lot 2 : js/engine/objectifs.js, docs/jeu.md) : une nouvelle",
     "partie commence avec la première semaine (SEMAINE, un jour par entrée). Chaque jour a ses objectifs, chacun ses tâches :",
@@ -341,7 +340,7 @@
           { "id": "cueillir", "icone": "🫐", "libelle": "Cueillir des baies", "sous": "Touche un buisson qui en porte", "taches": [{ "type": "compte", "quoi": "cueillir", "n": 1, "guide": "cueillir" }] },
           { "id": "soigner", "icone": "💧", "libelle": "Arroser tes plantes", "sous": "Chaque jour, elles grandissent", "taches": [{ "type": "compte", "quoi": "arroser", "n": 1, "guide": "arroser" }] }
         ] },
-      { "titre": "Le grand monde", "intro": "Ta ferme n'est qu'un coin du monde.", "offre": { "sac": 1 }, "recompense": { "xp": 60, "pieces": 30 },
+      { "titre": "Le grand monde", "intro": "Ta ferme n'est qu'un coin du monde.", "recompense": { "xp": 60, "pieces": 30 },
         "objectifs": [
           { "id": "carte", "icone": "🧭", "libelle": "Ouvrir la carte du monde", "taches": [{ "type": "compte", "quoi": "carte", "n": 1, "guide": "carte" }] },
           { "id": "sortie", "icone": "🛤", "libelle": "Sortir de la ferme", "sous": "Suis le chemin de terre vers l'est", "taches": [{ "type": "etat", "quoi": "sortie", "guide": "sortie" }] },

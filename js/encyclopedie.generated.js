@@ -3191,7 +3191,7 @@ export const ENCYCLOPEDIE = {
       "salopette_solide",
       "manteau_chaud",
       "lanterne_tempete",
-      "sac_a_provisions",
+      "sac_et_coffre",
       "tente",
       "atelier"
      ],
@@ -3204,8 +3204,6 @@ export const ENCYCLOPEDIE = {
       "objet:salopette",
       "objet:manteau_chaud",
       "objet:lanterne_tempete",
-      "objet:sac_petit",
-      "objet:sac_grand",
       "objet:tente"
      ]
     },
@@ -3296,27 +3294,23 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "sac_a_provisions",
-     "terme": "Sac à provisions",
-     "description": "La quatrième case de la fiche du personnage principal. Le petit sac (fibres) tient 6 portions, le grand (laine et fibres, dès le niveau des moutons) 12 ; un premier sac est offert au didacticiel, avant de sortir de la ferme. Il se remplit à la ferme, d'aliments de l'inventaire ou du réfrigérateur, et ce qu'il contient périme comme dans l'inventaire. Loin de la ferme, le personnage ne mange que ce qu'il y a dans son sac : « Manger » y puise et dit quand il est vide ; une alerte prévient quand on sort avec un sac vide ou presque, et quand les gestes s'épuisent loin de la ferme, le sac vide. Sur la ferme, rien ne change.",
+     "id": "sac_et_coffre",
+     "terme": "Sac et coffre",
+     "description": "Ce que porte le personnage tient dans son sac : 12 cases au départ, chacune de 99 d'un même objet ; le coffre de la maison, posé comme un meuble, en a 24. Leurs niveaux suivants se fabriquent à l'Atelier. On puise dans les deux pour bâtir, cuisiner et fabriquer ; les villageois déposent leur travail au coffre. Le sac plein, ce que l'on prend tombe au sol en tas : on le ramasse en marchant dessus, une fois de la place faite. Un aliment du coffre s'envoie au réfrigérateur ou à la boîte à nourriture.",
      "liens": [
       "equipement",
-      "energie_personnage",
-      "grand_monde",
       "personnage_principal"
      ],
      "decouverte": [
-      "objet:sac_petit",
-      "objet:sac_grand",
-      "didacticiel:sortie"
+      "objet:coffre"
      ]
     },
     {
      "id": "tente",
      "terme": "Tente et bivouac",
-     "description": "La tente se fabrique à l'Atelier et se porte depuis la fiche du personnage, à côté du sac. Loin de la ferme, la nuit, « Dormir » la plante là où il est : il y dort comme dans un lit, et il se réveille au même endroit. Sans tente, il rentre dormir à la ferme. Pendant ce temps, ton compagnon garde la ferme.",
+     "description": "La tente se fabrique à l'Atelier et se porte depuis la fiche du personnage. Loin de la ferme, la nuit, « Dormir » la plante là où il est : il y dort comme dans un lit, et il se réveille au même endroit. Sans tente, il rentre dormir à la ferme. Pendant ce temps, ton compagnon garde la ferme.",
      "liens": [
-      "sac_a_provisions",
+      "sac_et_coffre",
       "adulte",
       "bouton_dormir"
      ],

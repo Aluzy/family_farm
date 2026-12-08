@@ -1,17 +1,16 @@
 /* ==========================================================================
-   Tests du moteur : l'équipement de la famille et le sac à provisions (fiche 11).
+   Tests du moteur : l'équipement de la famille (fiche 11).
    - équiper et retirer : l'inventaire est juste, pas de doublon, une pièce par place, un enfant
      seulement à sa taille ; un membre qui part rend ses pièces ;
    - chaque effet s'applique, et seulement quand la pièce est portée (par le personnage principal,
      ou pour la faim d'un autre membre) ;
-   - le sac : le remplir (inventaire, réfrigérateur), loin de la ferme on ne mange que lui, le sac
-     vide refuse, sur la ferme rien ne change ; il périme ; les alertes ;
+   - le sac à provisions s'en est allé (F21) : une partie qui en avait un le retrouve défait ;
    - la migration v59 → v60, la réparation d'une partie ;
    - le joueur automatique, équipé, tient la route.
    Lancer seul : node --test tests/engine/equipement.test.mjs (ou node tests/run-tests.mjs equipement).
    ========================================================================== */
 
-import { addItem, gestesMax, casesMembre, choixPieces, countItem, DATA, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus } from '../../js/engine/index.js';
+import { addItem, gestesMax, casesMembre, choixPieces, countItem, DATA, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus, reparerPartie } from '../../js/engine/index.js';
 import { assert, assertEqual, partie, reach, setInv, test } from './aide.mjs';
 
 const principal = (s) => mainCharacter(s).id;
@@ -20,11 +19,11 @@ const enfant = (s) => s.famille.membres.find((m) => m.enfant).id;
 
 /* ---------- équiper et retirer ---------- */
 
-test('équipement : les données (8 pièces, la lanterne-tempête comprise, deux sacs, chacune un objet fabriqué à l\'Atelier)', () => {
+test('équipement : les données (8 pièces, la lanterne-tempête comprise, chacune un objet fabriqué à l\'Atelier)', () => {
   const Q = DATA.EQUIPEMENT;
   assertEqual(Object.keys(Q.PIECES).length, 8);
-  assertEqual(Object.keys(Q.SACS), ['sac_petit', 'sac_grand']);
-  for (const id of [...Object.keys(Q.PIECES), ...Object.keys(Q.SACS)]) {
+  assertEqual(Q.SACS, undefined, 'plus de sac à provisions (F21)');
+  for (const id of Object.keys(Q.PIECES)) {
     assertEqual(DATA.OBJETS[id].categorie, 'équipement', id);
     assert(DATA.ATELIER.RECETTES[id] && DATA.ATELIER.RECETTES[id].sortie[id] === 1, `${id} : sa recette`);
   }
@@ -121,7 +120,20 @@ test('équipement : pour un autre membre, les bottes et le tablier lui donnent m
   assertEqual(jaugeMembre(s.famille.membres.find((m) => m.id === a)), avant - 3, '−25 % en aidant');
 });
 
-/* ---------- le sac à provisions ---------- */
+/* ---------- le sac à provisions, retiré (F21) ---------- */
+
+test('le sac à provisions retiré : porté, son contenu revient au sac ; chaque sac rend ses matériaux', () => {
+  const s = partie(1);
+  setInv(s, { sac_grand: 1 });
+  s.coffre.items.sac_petit = [{ qty: 2, nightsLeft: null, origin: 'produit' }];
+  s.equipement.sac = { objet: 'sac_petit', items: { pomme: [{ qty: 3, nightsLeft: 5, origin: 'produit' }] } };
+  const u = reparerPartie(JSON.parse(JSON.stringify(s)));
+  assertEqual(
+    [u.equipement.sac, countItem(u, 'sac_petit'), countItem(u, 'sac_grand'), countItem(u, 'pomme'), countItem(u, 'fibre'), countItem(u, 'laine')],
+    [undefined, 0, 0, 3, 6 * 3 + 6, 3],
+  );
+  assert(!DATA.ATELIER.RECETTES.sac_petit && !DATA.ATELIER.RECETTES.sac_grand, 'plus de recette');
+});
 
 /* ---------- la sauvegarde ---------- */
 

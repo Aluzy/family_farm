@@ -701,7 +701,7 @@
             { "id": "arroser", "icone": "💧", "libelle": "Arroser 6 plantes", "sous": "Chaque jour, elles grandissent", "taches": [{ "type": "compte", "quoi": "arroser", "n": 6, "guide": "arroser" }] },
             { "id": "recolter", "icone": "🥕", "libelle": "Récolter 3 cultures", "sous": "Touche une plante mûre", "taches": [{ "type": "compte", "quoi": "recolter", "n": 3, "guide": "recolter" }] }
           ] },
-        { "titre": "L'île", "offre": { "sac": 1 }, "recompense": { "xp": 60, "pieces": 30 },
+        { "titre": "L'île", "recompense": { "xp": 60, "pieces": 30 },
           "objectifs": [
             { "id": "carte", "icone": "🧭", "libelle": "Ouvrir la carte de l'île", "taches": [{ "type": "compte", "quoi": "carte", "n": 1, "guide": "carte" }] },
             { "id": "prise", "icone": "🍄", "libelle": "Récolter quelque chose dehors", "sous": "Un arbre, un rocher, des mûres…", "taches": [{ "type": "etat", "quoi": "prise_monde", "guide": "recolte_monde" }] }

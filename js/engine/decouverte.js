@@ -54,10 +54,10 @@ function pose(state, id, memo) {
   return poses(state).has(id);
 }
 
-// (fiche 11 : une pièce portée par un membre, le sac porté, comptent aussi)
+// (fiche 11 : une pièce portée par un membre compte aussi)
 function porteParQuelquun(state, id) {
   const q = equipementDe(state);
-  return (q.sac && q.sac.objet === id) || Object.values(q.membres).some((c) => Array.isArray(c) && c.includes(id));
+  return Object.values(q.membres).some((c) => Array.isArray(c) && c.includes(id));
 }
 
 function objet(state, id, memo) {

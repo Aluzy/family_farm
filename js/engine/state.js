@@ -218,6 +218,32 @@ function rendreLArbre(state) {
   }
 }
 
+const SACS_RENDUS = { sac_petit: { fibre: 6 }, sac_grand: { laine: 3, fibre: 6 } };
+function defaireSacsAProvisions(state) {
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const q = state.equipement;
+  const n = {};
+  // (le jeu en ligne y pose encore le sac d'un joueur, le temps d'une commande : temps-monde.js ; pas sur l'île)
+  if (objet(q) && objet(q.sac) && estPartieIle(state)) {
+    if (q.sac.objet in SACS_RENDUS) n[q.sac.objet] = 1;
+    for (const [item, lots] of Object.entries(objet(q.sac.items) ? q.sac.items : {})) {
+      const k = Array.isArray(lots) ? lots.reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : 0;
+      if (k > 0) addItem(state, item, k);
+    }
+  }
+  if (objet(q) && 'sac' in q && estPartieIle(state)) delete q.sac;
+  for (const store of [state.inventaire, objet(state.coffre) ? state.coffre.items : null]) {
+    if (!objet(store)) continue;
+    for (const sac of Object.keys(SACS_RENDUS)) {
+      if (!(sac in store)) continue;
+      const k = Array.isArray(store[sac]) ? store[sac].reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : 0;
+      delete store[sac];
+      n[sac] = (n[sac] || 0) + k;
+    }
+  }
+  for (const [sac, k] of Object.entries(n)) for (const [it, q2] of Object.entries(SACS_RENDUS[sac])) addItem(state, it, q2 * k);
+}
+
 let modeleDepart = null;
 export function reparerPartie(old) {
   const state = old && typeof old === 'object' && !Array.isArray(old) ? old : {};
@@ -314,6 +340,9 @@ export function reparerPartie(old) {
   delete state.auSol;
   for (const k of ['sac', 'coffre']) if (!Number.isInteger(state.rangement[k]) || state.rangement[k] < 1) state.rangement[k] = 1;
   rangerSurplus(state);
+  // (F21 : le sac à provisions s'en va. Porté, ce qu'il contient revient au sac du joueur ; chaque sac à provisions,
+  // porté, au sac ou au coffre, rend ce qu'il a coûté à l'Atelier)
+  defaireSacsAProvisions(state);
   // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne
   // l'a ni posé ni en main ; une partie neuve est notée l'avoir reçu, installerIle)
   if (estPartieIle(state) && state.coffreRecu !== true) {

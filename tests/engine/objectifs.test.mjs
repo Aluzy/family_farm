@@ -3,13 +3,12 @@
    - les données : la première semaine, sept jours, chaque tâche lit un état connu ou un compte noté ;
    - une nouvelle partie : les pièces, les graines ; la semaine (de l'île) attend la fin du didacticiel de l'île ;
    - le premier jour, fait geste par geste : sa récompense ; le suivant le lendemain matin, ses compteurs à zéro ;
-   - un jour pas fini reste ; un état atteint le reste ; le sac du cinquième jour ; un objectif de la semaine se change ;
+   - un jour pas fini reste ; un état atteint le reste ;  un objectif de la semaine se change ;
    - après la semaine (lot 3) : les objectifs tirés chaque jour, selon ce qu'on peut faire et le niveau ; un se change.
    Lancer seul : node tests/run-tests.mjs objectifs.
    ========================================================================== */
 
 import { allerAuJourObjectifs, buildAtelier, carnetDuJour, changementPossible, commencerObjectifs, countItem, craft, DATA, etapeDidacticiel, ETATS_OBJECTIFS, changerObjectif, majObjectifs, passerDidacticielIle, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, SI_OBJECTIFS, tacheAFaire, testFarmMap } from '../../js/engine/index.js';
-import { sacPorte } from '../../js/engine/equipement.js';
 import { assert, assertEqual, fonderVillage, garden, setInv, test, tireless } from './aide.mjs';
 
 // Les comptes que les gestes notent (objectifs-compte.js) : les actions qui rapportent de l'XP et les événements.
@@ -111,11 +110,8 @@ test('les comptes : les gestes qui rapportent de l\'XP, et les événements not�
   assertEqual([s.objectifs.faits.vendre, s.objectifs.faits.caleche], [12, 1], 'vendre, c\'est aussi rencontrer la calèche');
 });
 
-test('le cinquième jour offre le sac ; la semaine faite, le jour 8 tire ses objectifs', () => {
+test('la semaine faite, le jour 8 tire ses objectifs', () => {
   const s = nouvelle('objectifs-fin');
-  assertEqual(sacPorte(s), null);
-  allerAuJourObjectifs(s, 5);
-  assertEqual(sacPorte(s), DATA.DIDACTICIEL.SAC.objet, 'le sac à provisions, avant de sortir de la ferme');
   allerAuJourObjectifs(s, 7);
   s.objectifs.recu = s.day;
   s.day += 1;

@@ -130,7 +130,7 @@ const ONGLETS = () => [
   { id: 'outils', nom: 'Outils', icone: '⛏️' },
   { id: 'materiaux', nom: 'Matériaux', icone: DATA.OBJETS.planche.icone },
   // fiche 11 : l'équipement de la famille et les sacs à provisions (js/engine/equipement.js)
-  { id: 'equipement', nom: 'Équipement', icone: DATA.OBJETS.sac_petit.icone },
+  { id: 'equipement', nom: 'Équipement', icone: '🎒' },
   ...Object.entries(DATA.ATELIER.CATEGORIES).map(([id, c]) => ({ id, nom: c.nom, icone: c.icone })),
 ];
 

@@ -84,12 +84,7 @@
      coffre.reprendre { objet, quantite }       du coffre au sac ; coffre.toutDeposer : tout le sac au coffre
      coffre.toutDeposer { }
      coffre.envoyer   { objet, quantite, vers } un aliment du coffre au réfrigérateur (« frigo ») ou à la boîte (« boite »)
-     manger           { objet?, sac?, dehors? } manger sur le pouce (sac : ce qui est dans le sac ; dehors, I9b : le
-                                                personnage est hors de la ferme, il ne mange que ce que contient son sac)
-     sac.poser        { objet }                 I9b : mettre un sac à provisions (de l'inventaire) ; sac.retirer : l'ôter
-     sac.retirer      { }
-     sac.remplir      { objet, quantite, source? } y mettre des aliments (de l'inventaire, ou « frigo ») ; sac.reprendre
-     sac.reprendre    { objet, quantite }       (dans un monde de l'île, le sac est celui de l'acteur : temps-monde.js)
+     manger           { objet? }                manger sur le pouce (sac?, dehors? : acceptés, sans effet ; F21)
    Les outils de la ferme (E-9, sans inverse ; sans positions de chute : ce qui tombe va droit à
    l'inventaire, comme dans un monde en ligne, qui ne ramasse pas) :
      outil.couper     { arbre, fort? }          un coup de hache (un arbre, un buisson : « col,rang » de son pied)
@@ -210,7 +205,6 @@ import { ameliorerStation, buildStation, cancelMilling, cancelQueued, startMilli
 import { buildFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, upgradeFridge } from './fridge.js';
 import { deposerBoite, reprendreBoite } from './repas.js';
 import { eatSnack } from './family.js';
-import { poserSac, remplirSac, reprendreSac, retirerSac } from './equipement.js';
 import { castLine, chopTree, mineRock, ramasserCaillou, ramasserMorceau, scytheAround, scytheGrass } from './outils.js';
 import { sortirBotte, verserFibres } from './botteleuse.js';
 import { verserChaine } from './chaines.js';
@@ -634,19 +628,10 @@ export const COMMANDES = {
     executer: (state, { objet, quantite, vers }) => envoyerDuCoffre(state, objet, quantite, vers),
   },
   'manger': {
+    // (sac, dehors : envoyés par d'anciennes pages, du temps du sac à provisions ; sans effet, F21)
     args: { objet: 'objet?', sac: 'drapeau?', dehors: 'drapeau?' },
-    // (I9b : dehors, le personnage du joueur est hors de la ferme : il ne mange que ce qu'il y a dans son sac ; le monde
-    // ne sait pas où il est, la page le dit)
-    executer: (state, { objet = null, sac = false, dehors = false }) => eatSnack(state, objet, { duSac: sac || dehors }),
+    executer: (state, { objet = null }) => eatSnack(state, objet),
   },
-  // (I9b : le sac à provisions de chacun, dans un monde de l'île : temps-monde.js sacDe ; ailleurs, celui de la partie)
-  'sac.poser': { args: { objet: 'objet' }, executer: (state, { objet }) => poserSac(state, objet) },
-  'sac.retirer': { args: {}, executer: (state) => retirerSac(state) },
-  'sac.remplir': {
-    args: { objet: 'objet', quantite: 'quantite', source: 'texte?' },
-    executer: (state, { objet, quantite, source = 'inventaire' }) => remplirSac(state, objet, Math.max(1, Math.floor(quantite)), source === 'frigo' ? 'frigo' : 'inventaire'),
-  },
-  'sac.reprendre': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => reprendreSac(state, objet, Math.max(1, Math.floor(quantite))) },
   'outil.couper': { args: { arbre: 'coord', fort: 'drapeau?' }, executer: (state, { arbre, fort = false }) => chopTree(state, arbre, null, fort) },
   'outil.casser': { args: { rocher: 'coord', fort: 'drapeau?' }, executer: (state, { rocher, fort = false }) => mineRock(state, rocher, null, fort) },
   'outil.caillou': { args: { rocher: 'coord' }, executer: (state, { rocher }) => ramasserCaillou(state, rocher) },

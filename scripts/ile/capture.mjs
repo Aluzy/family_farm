@@ -412,13 +412,18 @@ if (opt('atelier', null)) {
   await page.waitForTimeout(800);
 }
 if (args.includes('--fenetre')) {
-  await page.evaluate(() => {
-    const b = document.createElement('button');
-    Object.assign(b.dataset, { action: 'open-screen', screen: 'coffre' });
-    document.body.append(b);
-    b.click();
-    b.remove();
-  });
+  // (--fenetre [nom] : la fenêtre du coffre, ou celle nommée : famille…)
+  const nomF = opt('fenetre', 'coffre');
+  await page.evaluate(
+    (fenetre) => {
+      const b = document.createElement('button');
+      Object.assign(b.dataset, { action: 'open-screen', screen: fenetre });
+      document.body.append(b);
+      b.click();
+      b.remove();
+    },
+    nomF.startsWith('--') ? 'coffre' : nomF,
+  );
   await page.waitForTimeout(1500);
 }
 // (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple)

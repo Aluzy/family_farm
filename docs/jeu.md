@@ -909,7 +909,9 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   3a. le coffre (**fait** : son dessin, `scripts/carte/coffre.py`, un bloc à poser, sa fenêtre, le sac dans
   l'inventaire) ; 3b. les tas au sol (**fait** : des morceaux à ramasser en marchant dessus ; la limite du sac allumée, le villageois
   ne puise plus dans le sac du joueur) ;
-  3c. le retrait du sac à provisions.
+  3c. le retrait du sac à provisions (**fait** : ni case, ni recette, ni alerte en sortant ; « Manger » puise dans le
+  sac et le coffre ; une partie qui en avait un le retrouve défait, son contenu au sac, chaque sac rendu en ses
+  matériaux ; la fiche du personnage montre les cases prises de son sac).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
