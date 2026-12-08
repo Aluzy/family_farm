@@ -109,7 +109,8 @@ Le code : `js/engine/clock.js`, `js/engine/night.js` ; les réglages : `TEMPS` (
 - **Une heure de jeu = 30 s** de jeu (`SECONDES_PAR_HEURE`). Le réveil est à 6 h ; la nuit va de **22 h à 6 h**.
 - **Dormir, c'est toucher son lit** : le premier appui sur un lit (une paillasse, un lit d'une pièce close, une place
   de la tente) en fait le sien ; ensuite, de 20 h à 7 h (`HEURE_COUCHER`, `HEURE_LEVER`), un appui l'y couche et le
-  temps défile en accéléré. Il n'y a plus de bouton « Dormir ».
+  temps défile en accéléré. Il n'y a plus de bouton « Dormir ». C'est toujours le joueur qui le couche : une nuit
+  passée jeu fermé ne le laisse pas au lit au retour, et hors de 20 h à 7 h, il n'est jamais couché.
 - **Les cultures poussent à l'heure** : une parcelle arrosée gagne son stade `POUSSE_HEURES` (24) heures plus tard.
 - **La nuit** fait le reste : repas, pontes (à minuit), lait, laine, la vie de l'île (`ile/vie.js nuit` : repousse
   des roches, croissance de ce qui a été planté), les villageois, l'économie, les vocations.

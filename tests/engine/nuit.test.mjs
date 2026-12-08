@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/nuit.test.mjs (ou node tests/run-tests.mjs nuit).
    ========================================================================== */
 
-import { arroserGeste, chargesArrosoir, absoluteHours, addItem, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
+import { arroserGeste, chargesArrosoir, absoluteHours, addItem, createNewGame, finishSetup, poserBloc, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -362,3 +362,31 @@ test('Lune : pleine, récoltes +50 % ; décroissante, un geste d\'arrosoir sur d
     DATA.LUNE.POUSSE_CHANCE = chance;
   }
 }));
+
+test('Une partie reprise : la nuit finie pendant l\'absence ne le couche pas ; couché hors des heures de sommeil, il se lève', () => {
+  // (une partie neuve de l'île, sa tente posée : un couchage, la nuit rend son énergie)
+  const neuve = () => {
+    const s = createNewGame(1, { nom: 'Essai' });
+    if (finishSetup) finishSetup(s);
+    assert(poserBloc(s, 'tente', s.monde.ici + 3).ok, 'la tente posée');
+    s.awakeMs = awakeMsAtHour(23);
+    assert(startNight(s));
+    return s;
+  };
+  // parti la nuit sans s'être couché : au retour, le matin, il est debout (il dormait jusqu'à 22 h)
+  let s = neuve();
+  simulateOffline(s, 9 * 3600);
+  assertEqual([nightActive(s), asleep(s), !!s.sommeilJour], [false, false, false], 'revenu le matin : debout');
+  // parti couché : la nuit finie, il est levé (l'heure du lever passée), pas au lit jusqu'au soir
+  s = neuve();
+  assert(goToSleep(s).ok);
+  simulateOffline(s, 9 * 3600);
+  assertEqual([nightActive(s), asleep(s)], [false, false], 'couché la nuit, levé au retour');
+  // une sauvegarde couchée en plein jour (l'ancien défaut) : le premier pas le lève, l'heure ne défile pas en accéléré
+  s = neuve();
+  s.nuitEnCours = null;
+  s.awakeMs = awakeMsAtHour(9);
+  s.sommeilJour = true;
+  tick(s, 1);
+  assertEqual([asleep(s), hourOfDay(s)], [false, 9], 'à 9 h, il se lève');
+});

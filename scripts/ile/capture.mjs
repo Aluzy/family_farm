@@ -120,6 +120,14 @@ if (args.includes('--chemin')) {
   }
 }
 if (args.includes('--tente')) console.log('tente', JSON.stringify(E.poserBloc(s, 'tente', s.monde.ici + 3)));
+// (--poser <sorte> : un bloc de plus, trois cases à gauche du point d'apparition : l'atelier…)
+if (opt('poser', null)) {
+  const sorte = opt('poser');
+  const o = E.DATA.ATELIER.BLOCS[sorte];
+  if (o && o.objet) E.addItem(s, o.objet, 1);
+  for (const k of ['bois', 'pierre', 'planche']) E.addItem(s, k, 20);
+  console.log(sorte, JSON.stringify(E.poserBloc(s, sorte, s.monde.ici - 3)));
+}
 // (--coffre : le coffre de la maison posé deux cases à gauche du point d'apparition, des récoltes dedans et dans le
 // sac ; --fenetre : sa fenêtre ouverte)
 if (args.includes('--coffre')) {
@@ -289,6 +297,13 @@ if (args.includes('--graines')) {
 s.awakeMs = 3 * 3600 * 1000 * (E.DATA.TEMPS.SECONDES_PAR_HEURE / 3600);
 // (--heure h : l'horloge à h heures, 20 pour essayer le lit le soir)
 if (opt('heure', null)) s.awakeMs = E.awakeMsAtHour(Number(opt('heure')));
+// (--dort : avec --heure 23, la nuit commencée, le personnage couché : il va à son couchage, la tente par exemple)
+if (args.includes('--dort')) {
+  const N = await import('../../js/engine/night.js');
+  N.startNight(s);
+  console.log('dort', JSON.stringify(N.goToSleep(s)));
+}
+if (args.includes('--sommeil-jour')) s.sommeilJour = true;
 const SAUVEGARDE = JSON.stringify({ v: s.version, t: Date.now(), s });
 // (--foret : le personnage repart du cœur de la forêt la plus dense, le carré de 16 × 16 qui a le plus d'objets)
 let POSITION = null;
@@ -367,6 +382,9 @@ const ctx = await nav.newContext({ viewport: { width: VL, height: VH }, isMobile
 if (!args.includes('--vierge'))
   await ctx.addInitScript(
     ([v, pos]) => {
+      // (une fois : une page rechargée, --recharger, reprend la partie telle que le jeu l'a sauvée)
+      if (sessionStorage.getItem('capture-pose')) return;
+      sessionStorage.setItem('capture-pose', '1');
       localStorage.setItem('ferme-save', v);
       if (pos) localStorage.setItem('ferme-position', pos);
       else localStorage.removeItem('ferme-position');
@@ -391,6 +409,35 @@ if (Number(opt('processeur', 1)) > 1) {
 }
 await page.goto(`${BASE}/${opt('page', 'jeu.html?fps=1')}`, { waitUntil: 'load' });
 await page.waitForTimeout(ATTENTE);
+// (--suivre <s> : chaque seconde, ce que la carte sait du personnage : couché, endormi, sa place ; --recharger : la page
+// rechargée ensuite, et suivie de nouveau, comme un retour sur la partie)
+async function suivre(n) {
+  for (let k = 0; k < n; k++) {
+    console.log(
+      await page.evaluate(() => {
+        const sc = window.FarmStage && window.FarmStage.scene && window.FarmStage.scene();
+        const m = sc && sc.ctx && sc.ctx.lastModel;
+        const f = sc && sc.fermier;
+        const p = f && f.pos ? f.pos() : null;
+        const h = document.querySelector('.hud-heure, .clock, [class*=heure]');
+        return JSON.stringify({
+          coucher: m && m.coucher,
+          dort: m && m.dort,
+          pos: p && { x: Math.round(p.x), y: Math.round(p.y) },
+          heure: h && h.textContent,
+        });
+      }),
+    );
+    await page.waitForTimeout(1000);
+  }
+}
+await suivre(Number(opt('suivre', 0)));
+if (args.includes('--recharger')) {
+  console.log('— rechargée —');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(ATTENTE);
+  await suivre(Number(opt('suivre', 0)));
+}
 if (opt('atelier', null)) {
   const id = opt('atelier');
   await page.evaluate(() => {
