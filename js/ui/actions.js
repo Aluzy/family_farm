@@ -39,7 +39,7 @@ export const SOMMEIL_BLOQUEES = new Set([
   'projet-choisir', 'projet-abandonner', 'mairie-taux', // (l'île : les projets du village, la taxe à la mairie)
   'villageois-statut', 'villageois-acheter', // (l'île : employé ou à son compte ; acheter à son panier, docs/jeu.md)
   'portail',
-  'plant', 'boite-deposer', 'boite-reprendre', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'feed-hen', 'feed-all', 'shear', 'start-recipe',
+  'plant', 'boite-deposer', 'boite-reprendre', 'coffre-deposer', 'coffre-reprendre', 'coffre-tout-deposer', 'coffre-envoyer', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'feed-hen', 'feed-all', 'shear', 'start-recipe',
   'port-vendre', 'port-acheter', 'port-decharger', 'port-honorer', 'port-contrat', 'port-livrer', 'port-importer', 'port-apporter', 'port-agrandir', 'charrette-palier', 'portage-charger', 'portage-recoltes', 'portage-reprendre', 'portage-vehicule', 'cheval-toggle', 'galop-pomme', 'cheval-remplir', 'cheval-reprendre', 'plant-all', 'plant-many', 'hoe-many', 'ami-offrir', 'evt-inviter', 'evt-annuler', 'repas-servir',
   'vocation-fete-fixer', 'evt-fete', 'vocation-fete-annuler', 'vocation-projet-lancer', 'vocation-projet-apporter', // (I8a : les fêtes et les projets du village)
   'harvest-tree',

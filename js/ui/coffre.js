@@ -16,7 +16,7 @@ import { itemsText } from './common.js';
    envoyer un aliment du coffre au réfrigérateur ou à la boîte à nourriture. Le moteur : js/engine/rangement.js. */
 
 const nomDe = (k) => (DATA.OBJETS[k] ? DATA.OBJETS[k].nom : k);
-const iconeDe = (k) => (DATA.OBJETS[k] ? DATA.OBJETS[k].icone : '❔');
+const iconeDe = (k) => (DATA.OBJETS[k] ? DATA.OBJETS[k].icone : '📦');
 
 /**
  * Un bouton d'action du coffre.
