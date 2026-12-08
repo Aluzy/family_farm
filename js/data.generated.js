@@ -1841,6 +1841,7 @@ export const RAW_DATA = {
     "tablier": { "nom": "Tablier de jardinier", "icone": "🥼‍🌱", "prix": 8, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "salopette": { "nom": "Salopette solide", "icone": "👖‍🔧", "prix": 34, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "manteau_chaud": { "nom": "Manteau chaud", "icone": "🧥‍❄", "prix": 36, "mangeable": false, "categorie": "équipement", "rachetable": false },
+    "coffre": { "nom": "Coffre", "icone": "🧰", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "lanterne_tempete": { "nom": "Lanterne-tempête", "icone": "🪔", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "sac_petit": { "nom": "Petit sac à provisions", "icone": "🎒‍🌿", "prix": 5, "mangeable": false, "categorie": "équipement", "rachetable": false },
@@ -2617,6 +2618,7 @@ export const RAW_DATA = {
       "porte_blanche": { "nom": "Porte blanche", "objet": "porte_blanche", "porte": true, "ferme": true },
       "paillasse": { "nom": "Paillasse", "objet": "paillasse", "dedans": true },
       "boite_nourriture": { "nom": "Boîte à nourriture", "objet": "boite_nourriture", "dedans": true, "bloque": true, "unique": true, "boite": true },
+      "coffre": { "nom": "Coffre", "objet": "coffre", "bloque": true, "unique": true, "coffre": true },
       "boite_aux_lettres": {
         "nom": "Boîte aux lettres",
         "objet": "boite_aux_lettres",
@@ -3745,6 +3747,7 @@ export const RAW_DATA = {
         "blocs": [
           "tente",
           "paillasse",
+          "coffre",
           "boite_nourriture",
           "boite_aux_lettres",
           "etal",
@@ -9211,7 +9214,7 @@ export const RAW_DATA = {
       "RIVAGE": 1
     },
     "VIE": { "REPOUSSE": [5, 8], "SAUVEGARDE": 1 },
-    "PARTIE": { "INVENTAIRE": { "tente": 1 }, "TENTE": { "places": 4 }, "EN_LIGNE": false },
+    "PARTIE": { "INVENTAIRE": { "tente": 1, "coffre": 1 }, "TENTE": { "places": 4 }, "EN_LIGNE": false },
     "HERBES": { "ECHELLE": 7, "SEUIL": 0.66, "COEUR": 0.08, "DENSITE": [0.9, 0.3], "ZONE": 0.7, "FLEURS": 0.2, "DEPART": 8 },
     "GRAINES": {
       "CHANCE": 50,

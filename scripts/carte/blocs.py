@@ -78,6 +78,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tonnelet import tonnelet as _tonnelet  # noqa: E402
 from compost import compost as _compost  # noqa: E402
+from coffre import coffre as _coffre  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))  # scripts/pixel.py
@@ -3148,6 +3149,8 @@ SOLS_BOUTIQUE = {'sol_meleze': (motif_meleze, ton(MELEZES[2], 0.9), ton(MELEZES[
                  'sol_pastel': (motif_pastel, ton(PASTELS[0], 0.95), ton(PASTELS[2], 0.15))}
 SOLS_BOUTIQUE_DEBUT = len(DESSINS)                # 16 images par sol (BLOCS_CARTE.modelesSols)
 DESSINS += [sol_modele(m, *SOLS_BOUTIQUE[k]) for k in SOLS_BOUTIQUE for m in range(16)]
+COFFRE = len(DESSINS)                            # le coffre de la maison (BLOCS_CARTE.frames.coffre ; scripts/carte/coffre.py)
+DESSINS += [_coffre()]
 
 
 def masque(g, x, y):

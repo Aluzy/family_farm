@@ -41,6 +41,8 @@ import { tableauCarteHtml } from './tableau.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
+import { renderCoffre } from './coffre.js';
+import { sortePosee } from '../engine/etage.js';
 import { renderAtelier } from './atelier.js';
 import { encyclopedieNouveautes } from './encyclopedie.js';
 import { couchages } from '../engine/blocs.js';
@@ -296,6 +298,11 @@ export const STAGE_WINDOWS = {
     // (fiche I3e : sur l'île, la boîte rendue commune au village sert encore, le réfrigérateur acheté ; sa carte en tête)
     nom: 'Boîte à nourriture', icone: '🧺', ok: () => boitePosee(state), bois: true,
     corps: () => renderBoite(carteGardeManger('boite')),
+  },
+  // Le coffre de la maison (un appui sur lui ; le sac et le coffre, F21) : déposer, reprendre, envoyer au frigo, à la boîte.
+  coffre: {
+    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre'), bois: true,
+    corps: () => renderCoffre(),
   },
   // Les tonnelets posés dehors (un appui sur l'un d'eux) : ce qui s'y affine, y mettre une tomme ou un moût.
   tonnelet: {

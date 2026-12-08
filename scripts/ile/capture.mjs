@@ -120,6 +120,16 @@ if (args.includes('--chemin')) {
   }
 }
 if (args.includes('--tente')) console.log('tente', JSON.stringify(E.poserBloc(s, 'tente', s.monde.ici + 3)));
+// (--coffre : le coffre de la maison posé deux cases à gauche du point d'apparition, des récoltes dedans et dans le
+// sac ; --fenetre : sa fenêtre ouverte)
+if (args.includes('--coffre')) {
+  console.log('coffre', JSON.stringify(E.poserBloc(s, 'coffre', s.monde.ici - 2)));
+  for (const [k, n] of Object.entries({ carotte: 40, pomme_de_terre: 120, bois: 60, pierre: 25 })) {
+    E.addItem(s, k, n);
+  }
+  E.toutDeposer(s);
+  for (const [k, n] of Object.entries({ tomate: 6, graine_carotte: 10 })) E.addItem(s, k, n);
+}
 // (--village : le panneau du village posé trois cases à gauche du point d'apparition)
 if (args.includes('--village')) {
   E.addItem(s, 'panneau_village', 1);
@@ -392,6 +402,16 @@ if (opt('atelier', null)) {
     .click(`[data-action="atelier-choisir"][data-recette="${id}"]`)
     .catch((e) => erreurs.push('recette : ' + e.message));
   await page.waitForTimeout(800);
+}
+if (args.includes('--fenetre')) {
+  await page.evaluate(() => {
+    const b = document.createElement('button');
+    Object.assign(b.dataset, { action: 'open-screen', screen: 'coffre' });
+    document.body.append(b);
+    b.click();
+    b.remove();
+  });
+  await page.waitForTimeout(1500);
 }
 // (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple)
 if (opt('clic', null)) {

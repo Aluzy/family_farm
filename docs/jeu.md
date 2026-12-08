@@ -306,8 +306,11 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   et le coffre de la maison ont des cases de 99 unités d'un même objet, plus nombreuses à chaque niveau (l'Atelier). Le
   joueur puise dans les deux ; ce qui ne tient pas dans le sac tombe au sol (`state.auSol`), en tas à reprendre
   (`sol.ramasser`). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
-  (`coffre.*`). Une partie d'avant range au coffre ce qui ne tient pas dans son sac (les graines et les aliments
-  restent au sac), rien ne se perd.
+  (`coffre.*`). Le coffre est un **objet à poser** (un bloc de la maison, unique, `BLOCS.coffre` dans
+  `data/recipes.json`) : on l'a en arrivant sur l'île avec la tente (`ILE.PARTIE.INVENTAIRE`) ; le toucher ouvre sa
+  fenêtre (`js/ui/coffre.js`) ; l'inventaire montre le sac, ses cases prises, et ce que tient le coffre. Une partie
+  d'avant range au coffre ce qui ne tient pas dans son sac (les graines et les aliments restent au sac), rien ne se
+  perd ; une partie de l'île d'avant le coffre le reçoit une fois (`coffreRecu`).
 - **La péremption** (5 à 7 nuits hors du frigo selon l'aliment) existe dans le code mais est **coupée**
   (`PENALITES.PEREMPTION` : § 13).
 - **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.
@@ -900,8 +903,10 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   coffre, **jamais dans le sac du joueur** (tant que `LIMITE` est éteint, le joueur ne pouvant pas encore déposer au
   coffre, il y puise en dernier) ; il vide son sac au coffre quand il est plein, ses actions du jour faites, et
   la nuit ; ce qu'il porte est au joueur, il ne le garde pas : le coffre plein, le reste **tombe au sol au pied du
-  coffre**, en tas à reprendre ; ce qui se mange va encore droit au garde-manger commun ; `js/engine/taches.js` avecSonSac) ; 3. l'interface (le coffre, le sol, le
-  dessin du coffre) et le retrait du sac à provisions.
+  coffre**, en tas à reprendre ; ce qui se mange va encore droit au garde-manger commun ; `js/engine/taches.js` avecSonSac) ; 3. l'interface :
+  3a. le coffre (**fait** : son dessin, `scripts/carte/coffre.py`, un bloc à poser, sa fenêtre, le sac dans
+  l'inventaire) ; 3b. les tas au sol sur la carte, à ramasser d'un geste, et la limite du sac allumée (`LIMITE`) ;
+  3c. le retrait du sac à provisions.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

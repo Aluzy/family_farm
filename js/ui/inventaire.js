@@ -2,7 +2,8 @@ import { DATA } from '../engine/catalog.js';
 import { estEquipement, sacDef } from '../engine/equipement.js';
 import { effetTexte } from './fiche-membre.js';
 import { dishHappiness } from '../engine/bonheur.js';
-import { countItem, isFridgeable, isPerishable, lotsOf, penalite } from '../engine/inventory.js';
+import { countItem, countSac, isFridgeable, isPerishable, lotsOf, penalite } from '../engine/inventory.js';
+import { etatRangement } from '../engine/rangement.js';
 import { fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeRoom, fridgeUnits } from '../engine/fridge.js';
 import { isUnlocked } from '../engine/campaign.js';
 import { sorteAPlanter } from '../engine/plantation.js';
@@ -97,7 +98,7 @@ export function slotHtml(item, n, lieu, o = {}) {
 // « Tout ranger » : un seul bouton pour mettre au frigo tous les aliments frais.
 function fridgeAllButton(items) {
   if (!state.frigo.construit) return '';
-  const n = items.filter(isFridgeable).reduce((t, k) => t + countItem(state, k), 0);
+  const n = items.filter(isFridgeable).reduce((t, k) => t + countSac(state, k), 0);
   if (n < 1) return '';
   const room = fridgeRoom(state);
   if (room < 1) return `<button type="button" class="btn inv-all" disabled>🧊 Frigo plein (${fridgeUnits(state)} / ${fridgeCapacity(state)})</button>`;
@@ -123,9 +124,12 @@ export function renderInventaire(fenetre = false) {
   const tab = currentTab();
   const head = fenetre ? '' : `<h2>📦 Inventaire</h2>${inventoryTabsHtml()}`;
   if (tab.id === 'frigo') return `${head}${fridgeSlots()}`;
-  const items = Object.keys(DATA.OBJETS).filter((k) => tab.match(k) && countItem(state, k) > 0);
-  return `${head}
-    ${items.length ? `<div class="inv-slots">${items.map((k) => slotHtml(k, countItem(state, k), 'sac')).join('')}</div>` : `<p class="hint">${tab.empty}</p>`}
+  // (le sac et le coffre, F21 : l'inventaire montre le sac, ses cases prises ; le coffre a sa fenêtre, un appui sur lui)
+  const items = Object.keys(DATA.OBJETS).filter((k) => tab.match(k) && countSac(state, k) > 0);
+  const R = etatRangement(state), auCoffre = Object.keys(R.coffre.contenu).length;
+  const cases = `<p class="inv-fridge"><span aria-hidden="true">🎒</span> <span class="num">${R.sac.prises} / ${R.sac.cases}</span> cases${auCoffre ? ` · <span aria-hidden="true">🧰</span> ${auCoffre} ${auCoffre > 1 ? 'objets' : 'objet'} au coffre` : ''}</p>`;
+  return `${head}${cases}
+    ${items.length ? `<div class="inv-slots">${items.map((k) => slotHtml(k, countSac(state, k), 'sac')).join('')}</div>` : `<p class="hint">${tab.empty}</p>`}
     ${tab.id === 'frais' ? fridgeAllButton(items) : ''}`;
 }
 

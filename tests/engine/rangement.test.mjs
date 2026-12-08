@@ -2,6 +2,8 @@
 
 import {
   addItem,
+  createNewGame,
+  poserBloc,
   casesDuSac,
   casesPrises,
   countCoffre,
@@ -182,4 +184,20 @@ test("une partie d'avant : ce qui ne tient pas dans le sac va au coffre, les gra
     [casesPrises(u.inventaire), casesPrises(u.coffre.items), u.rangement, u.auSol],
     [12, 8, { sac: 1, coffre: 1 }, []],
   );
+});
+
+test("le coffre de la maison : on l'a en arrivant, on le pose ; une partie d'avant le reçoit une fois", () => {
+  const s = createNewGame(1, { nom: 'Essai' });
+  assertEqual([countItem(s, 'coffre'), s.coffreRecu], [1, true]);
+  assert(poserBloc(s, 'coffre', s.monde.ici - 2).ok, 'le coffre se pose');
+  assertEqual(countItem(s, 'coffre'), 0);
+  // (posé, il ne revient pas au rechargement)
+  const posee = reparerPartie(JSON.parse(JSON.stringify({ ...s, coffreRecu: undefined })));
+  assertEqual([countItem(posee, 'coffre'), posee.coffreRecu], [0, true]);
+  // (une partie de l'île d'avant le coffre, sans lui : il arrive au sac, une seule fois)
+  const t = JSON.parse(JSON.stringify(vide()));
+  delete t.coffreRecu;
+  const u = reparerPartie(t);
+  assertEqual([countItem(u, 'coffre'), u.coffreRecu], [1, true]);
+  assertEqual(countItem(reparerPartie(JSON.parse(JSON.stringify(u))), 'coffre'), 1);
 });

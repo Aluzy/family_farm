@@ -146,7 +146,7 @@ export function degagerIle(state, t) {
 
 /**
  * Installe l'île de la graine `graine` dans une partie neuve (js/engine/depart.js createNewGame) : l'île (state.ile), la graine de la carte, le personnage au point d'apparition (state.monde.ici), rien de
- * bâti ni de labouré, et ce qu'on a en plus en arrivant (PARTIE.INVENTAIRE : la tente). Le jeu en ligne est fermé
+ * bâti ni de labouré, et ce qu'on a en plus en arrivant (PARTIE.INVENTAIRE : la tente et le coffre). Le jeu en ligne est fermé
  * sur l'île (C19).
  * @param {object} state
  * @param {string} graine
@@ -164,6 +164,7 @@ export function installerIle(state, graine, ajouter, creer) {
   for (const k of ['blocs', 'sols', 'blocsDessus', 'hauteurs', 'rehausses', 'etage', 'solsEtage', 'solsHauts'])
     state[k] = {};
   for (const [item, n] of Object.entries(P().INVENTAIRE)) ajouter(state, item, n);
+  state.coffreRecu = true; // (le coffre de la maison est dans PARTIE.INVENTAIRE : state.js reparerPartie)
   return state;
 }
 

@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { GENERATEUR_VERSION, STATE_VERSION } from './base.js';
 import { startFarm } from './devices.js';
-import { addItem, lotsFromCounts } from './inventory.js';
+import { addItem, countItem, lotsFromCounts } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
 import { startPlots } from './crops.js';
 import { newCampaign } from './campaign.js';
@@ -15,6 +15,7 @@ import { farmTerrain, regionsFerme } from './terrain.js';
 import { vuDesRegions, vuInitial } from './monde-vu.js';
 import { nouvelEquipement } from './equipement.js';
 import { rangerSurplus } from './rangement.js';
+import { sortePosee } from './etage.js';
 import { nouveauCompagnon } from './compagnon.js';
 import { estPartieIle, installerIle } from './ile/jeu.js';
 import { creerIle } from './ile.js';
@@ -308,6 +309,12 @@ export function reparerPartie(old) {
   state.auSol = state.auSol.filter((t) => objet(t) && Number.isInteger(t.id) && objet(t.items));
   for (const k of ['sac', 'coffre']) if (!Number.isInteger(state.rangement[k]) || state.rangement[k] < 1) state.rangement[k] = 1;
   rangerSurplus(state);
+  // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne
+  // l'a ni posé ni en main ; une partie neuve est notée l'avoir reçu, installerIle)
+  if (estPartieIle(state) && state.coffreRecu !== true) {
+    if (!sortePosee(state, 'coffre') && !countItem(state, 'coffre')) addItem(state, 'coffre', 1);
+    state.coffreRecu = true;
+  }
   if (remis.has('monde') || remis.has('monde.vues') || remis.has('monde.vu')) {
     const T = farmTerrain(state);
     if (remis.has('monde') || remis.has('monde.vues')) state.monde.vues = regionsFerme(T);
