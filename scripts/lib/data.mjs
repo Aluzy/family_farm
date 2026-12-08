@@ -758,7 +758,6 @@ export function validateData(data) {
     if (!(isInt(RG.PILE) && RG.PILE >= 1)) err('RANGEMENT.PILE', 'un entier au moins égal à 1');
     for (const k of ['SAC', 'COFFRE']) if (!(Array.isArray(RG[k]) && RG[k].length && RG[k].every((n, i) => isInt(n) && n >= 1 && (i === 0 || n > RG[k][i - 1])))) err(`RANGEMENT.${k}`, 'des cases par niveau : des entiers qui montent');
     if (!(isInt(RG.VILLAGEOIS) && RG.VILLAGEOIS >= 1)) err('RANGEMENT.VILLAGEOIS', 'un entier au moins égal à 1');
-    if (RG.LIMITE !== undefined && typeof RG.LIMITE !== 'boolean') err('RANGEMENT.LIMITE', 'vrai ou faux');
   }
   const E = data.EQUIPEMENT;
   if (E) {

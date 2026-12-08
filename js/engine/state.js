@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { GENERATEUR_VERSION, STATE_VERSION } from './base.js';
 import { startFarm } from './devices.js';
-import { addItem, countItem, lotsFromCounts } from './inventory.js';
+import { addItem, countItem, lotsFromCounts, poserAuSol } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
 import { startPlots } from './crops.js';
 import { newCampaign } from './campaign.js';
@@ -113,7 +113,6 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     boite: { items: {} }, // la boîte à nourriture : { item: [lots] } (repas.js)
     rangement: { sac: 1, coffre: 1 }, // les niveaux du sac (state.inventaire) et du coffre (rangement.js)
     coffre: { items: {} }, // le coffre de la maison : { item: [lots] } (inventory.js, rangement.js)
-    auSol: [], // ce qui n'a pas tenu dans le sac : [{ id, case, items: { item: qté } }] (inventory.js poserAuSol)
     repasJour: null, // ce que la famille a mangé aujourd'hui (repas.js : repasJour)
     courrier: [], // version 1.3 : lettres reçues [{ id, nuit, lu }] (voir deliverMail)
     pieces: DATA.DEPART.ETAT_INITIAL.PIECES,
@@ -303,10 +302,16 @@ export function reparerPartie(old) {
   // (la refonte du didacticiel, docs/jeu.md § 10.1 : d'autres étapes, en quatre chapitres. Un didacticiel en cours
   // reprend au début et passe de lui-même, sans l'annoncer, ce que la partie a fait ou passé : didacticiel-ile.js)
   if (objet(dI) && !dI.fini && dI.v !== 2) Object.assign(dI, { v: 2, etape: 0, reprise: true });
-  // (le sac et le coffre, docs/jeu.md § 7 : un objet illisible du coffre s'en va, un tas au sol illisible aussi ; une
+  // (le sac et le coffre, docs/jeu.md § 7 : un objet illisible du coffre s'en va ; une
   // partie d'avant, à l'inventaire sans limite, range au coffre ce qui ne tient pas dans son sac : rangement.js)
   for (const k of Object.keys(state.coffre.items)) if (!Array.isArray(state.coffre.items[k])) delete state.coffre.items[k];
-  state.auSol = state.auSol.filter((t) => objet(t) && Number.isInteger(t.id) && objet(t.items));
+  // (les tas au sol d'avant, state.auSol : des morceaux à ramasser, devant le coffre ou au pied du personnage)
+  if (Array.isArray(state.auSol)) {
+    for (const t of state.auSol) {
+      if (objet(t) && objet(t.items)) for (const [k, q] of Object.entries(t.items)) poserAuSol(state, k, Math.floor(Number(q)) || 0, t.coffre ? 'coffre' : null);
+    }
+  }
+  delete state.auSol;
   for (const k of ['sac', 'coffre']) if (!Number.isInteger(state.rangement[k]) || state.rangement[k] < 1) state.rangement[k] = 1;
   rangerSurplus(state);
   // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne

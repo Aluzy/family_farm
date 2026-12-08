@@ -84,7 +84,6 @@
      coffre.reprendre { objet, quantite }       du coffre au sac ; coffre.toutDeposer : tout le sac au coffre
      coffre.toutDeposer { }
      coffre.envoyer   { objet, quantite, vers } un aliment du coffre au réfrigérateur (« frigo ») ou à la boîte (« boite »)
-     sol.ramasser     { tas }                   reprendre un tas tombé au sol, le sac plein (son id)
      manger           { objet?, sac?, dehors? } manger sur le pouce (sac : ce qui est dans le sac ; dehors, I9b : le
                                                 personnage est hors de la ferme, il ne mange que ce que contient son sac)
      sac.poser        { objet }                 I9b : mettre un sac à provisions (de l'inventaire) ; sac.retirer : l'ôter
@@ -184,7 +183,7 @@
                                                 l'île, la ligne porte le compte de qui l'a épinglée ou annotée (par)
 */
 
-import { deposerAuCoffre, envoyerDuCoffre, ramasserAuSol, reprendreDuCoffre, toutDeposer } from './rangement.js';
+import { deposerAuCoffre, envoyerDuCoffre, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
 import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice } from './devices.js';
@@ -634,7 +633,6 @@ export const COMMANDES = {
     args: { objet: 'objet', quantite: 'quantite', vers: 'texte' },
     executer: (state, { objet, quantite, vers }) => envoyerDuCoffre(state, objet, quantite, vers),
   },
-  'sol.ramasser': { args: { tas: 'case' }, executer: (state, { tas }) => ramasserAuSol(state, tas) },
   'manger': {
     args: { objet: 'objet?', sac: 'drapeau?', dehors: 'drapeau?' },
     // (I9b : dehors, le personnage du joueur est hors de la ferme : il ne mange que ce qu'il y a dans son sac ; le monde

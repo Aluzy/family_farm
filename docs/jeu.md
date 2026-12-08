@@ -304,8 +304,11 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   plats « jusqu'au soir » (22 h) n'en gagnent rien, la nuit les arrête de toute façon (`js/engine/ile/effets-plats.js`).
 - **Le sac et le coffre** (F21 ; `js/engine/rangement.js`, `RANGEMENT` dans `data/equipement.json`) : le sac (l'inventaire)
   et le coffre de la maison ont des cases de 99 unités d'un même objet, plus nombreuses à chaque niveau (l'Atelier). Le
-  joueur puise dans les deux ; ce qui ne tient pas dans le sac tombe au sol (`state.auSol`), en tas à reprendre
-  (`sol.ramasser`). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
+  joueur puise dans les deux ; ce qui ne tient pas dans le sac tombe au sol en tas, comme les morceaux de la hache, de
+  la pioche et des chaînes (`state.morceaux`, `inventory.js` poserAuSol : un tas par pile de 99, au pied du personnage,
+  ou devant le coffre pour ce qu'un villageois y apporte le coffre plein) ; on le ramasse en marchant dessus, ce qui
+  tient dans le sac (le reste demeure ; « Ton sac est plein » sinon). Un objet sans image au sol s'y montre par son
+  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac n'est limité qu'en jeu (la carte a son personnage). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
   (`coffre.*`). Le coffre est un **objet à poser** (un bloc de la maison, unique, `BLOCS.coffre` dans
   `data/recipes.json`) : on l'a en arrivant sur l'île avec la tente (`ILE.PARTIE.INVENTAIRE`) ; le toucher ouvre sa
   fenêtre (`js/ui/coffre.js`) ; l'inventaire montre le sac, ses cases prises, et ce que tient le coffre. Une partie
@@ -898,14 +901,14 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   (`RANGEMENT.VILLAGEOIS`) : ce qu'il produit y entre le temps de l'apporter au coffre ; le coffre plein, ça tombe au
   sol au pied du coffre (c'est au joueur, il ne le garde pas). Le menu du coffre envoie les aliments au
   réfrigérateur ou à la boîte à nourriture. Les lots : 1. le moteur (**fait** : le sac, le coffre, le sol, les niveaux,
-  la reprise des parties ; la limite du sac reste éteinte, `LIMITE`, tant que l'interface ne montre pas le sol) ; 2. le
+  la reprise des parties) ; 2. le
   sac des villageois (**fait** : le temps de son travail, son sac est son inventaire ; il puise dans son sac puis le
-  coffre, **jamais dans le sac du joueur** (tant que `LIMITE` est éteint, le joueur ne pouvant pas encore déposer au
-  coffre, il y puise en dernier) ; il vide son sac au coffre quand il est plein, ses actions du jour faites, et
+  coffre, **jamais dans le sac du joueur** ; il vide son sac au coffre quand il est plein, ses actions du jour faites, et
   la nuit ; ce qu'il porte est au joueur, il ne le garde pas : le coffre plein, le reste **tombe au sol au pied du
   coffre**, en tas à reprendre ; ce qui se mange va encore droit au garde-manger commun ; `js/engine/taches.js` avecSonSac) ; 3. l'interface :
   3a. le coffre (**fait** : son dessin, `scripts/carte/coffre.py`, un bloc à poser, sa fenêtre, le sac dans
-  l'inventaire) ; 3b. les tas au sol sur la carte, à ramasser d'un geste, et la limite du sac allumée (`LIMITE`) ;
+  l'inventaire) ; 3b. les tas au sol (**fait** : des morceaux à ramasser en marchant dessus ; la limite du sac allumée, le villageois
+  ne puise plus dans le sac du joueur) ;
   3c. le retrait du sac à provisions.
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;

@@ -7,7 +7,7 @@
    js/engine/inventory.js ; ici, ce que fait le joueur :
      - deposerAuCoffre, reprendreDuCoffre, toutDeposer : entre le sac et le coffre ;
      - envoyerDuCoffre : un aliment du coffre au réfrigérateur ou à la boîte à nourriture ;
-     - ramasserAuSol : reprendre un tas tombé au sol (ce qui tient dans le sac) ; placerTas : la carte lui donne sa case ;
+     - tasAuSol : ce qui attend au sol (des morceaux qu'on ramasse en marchant dessus, outils.js ramasserMorceau) ;
      - rangementRefus, agrandirRangement : le niveau suivant (l'Atelier) ;
      - rangerSurplus : une partie d'avant (un inventaire sans limite) range au coffre ce qui ne tient pas dans le sac.
    ========================================================================== */
@@ -31,7 +31,6 @@ import {
   pullLots,
   pushLots,
   sacContenu,
-  shelfLife,
 } from './inventory.js';
 import { fridgeCapacity, fridgeLots, fridgeRoom } from './fridge.js';
 import { boiteCount, boiteItems, placeBoite, rangementCommun } from './repas.js';
@@ -63,6 +62,18 @@ export function coffreContenu(state) {
 }
 
 /**
+ * Ce qui attend au sol en tas, tombé d'un sac plein ou d'un coffre plein (inventory.js poserAuSol) : { item: quantité }.
+ * @param {object} state
+ */
+export function tasAuSol(state) {
+  const out = {};
+  for (const m of Array.isArray(state.morceaux) ? state.morceaux : []) {
+    if (m && m.tas && DATA.OBJETS[m.item]) out[m.item] = (out[m.item] || 0) + (m.qte > 1 ? m.qte : 1);
+  }
+  return out;
+}
+
+/**
  * Le sac, le coffre et le sol, pour l'interface : { sac: { niveau, cases, prises, contenu }, coffre: { … }, auSol }.
  * @param {object} state
  */
@@ -81,9 +92,7 @@ export function etatRangement(state) {
       prises: casesPrises(coffreDe(state).items),
       contenu: coffreContenu(state),
     },
-    auSol: Array.isArray(state.auSol)
-      ? state.auSol.map((t) => ({ id: t.id, case: t.case, coffre: !!t.coffre, items: { ...t.items } }))
-      : [],
+    auSol: tasAuSol(state),
   };
 }
 
@@ -213,49 +222,6 @@ export function envoyerDuCoffre(state, item, qty, vers) {
     B[item] = dans;
   }
   return { ok: true, n, reste: voulu - n };
-}
-
-/**
- * Le tas au sol `id` reçoit sa case (la carte la lui donne : celle du personnage quand il est tombé).
- * @param {object} state
- * @param {number} id
- * @param {number} c
- */
-export function placerTas(state, id, c) {
-  const t = Array.isArray(state.auSol) ? state.auSol.find((x) => x && x.id === id) : null;
-  if (t && t.case === null && Number.isInteger(c)) t.case = c;
-}
-
-/**
- * Reprend le tas au sol `id` : ce qui tient dans le sac (le reste demeure au sol). → { ok, items, reste } ou le refus.
- * @param {object} state
- * @param {number} id
- */
-export function ramasserAuSol(state, id) {
-  const L = Array.isArray(state.auSol) ? state.auSol : [];
-  const t = L.find((x) => x && x.id === Number(id));
-  if (!t) return fail("Il n'y a plus rien ici.");
-  const items = {};
-  let reste = 0;
-  for (const [item, q] of Object.entries(t.items || {})) {
-    if (!DATA.OBJETS[item] || !(q > 0)) {
-      delete t.items[item];
-      continue;
-    }
-    const n = Math.min(q, placeDansLeSac(state, item));
-    if (n > 0) {
-      const dans = lotList(state.inventaire, item);
-      pushLots(dans, [{ qty: n, nightsLeft: shelfLife(item), origin: DATA.ORIGINE.PRODUIT }]);
-      state.inventaire[item] = dans;
-      items[item] = n;
-    }
-    if (q - n > 0) t.items[item] = q - n;
-    else delete t.items[item];
-    reste += q - n;
-  }
-  if (!Object.keys(t.items).length) state.auSol = L.filter((x) => x !== t);
-  if (!Object.keys(items).length) return fail(`Ton sac est plein (${casesDuSac(state)} cases).`);
-  return { ok: true, items, reste };
 }
 
 /**

@@ -1,6 +1,7 @@
 import { vitesseDuPlat } from '../engine/ile/effets-plats.js';
 import { niveauDef } from '../engine/ile/niveaux-outils.js';
 import { DATA } from '../engine/catalog.js';
+import { ICONES } from './icones.generated.js';
 import { positionGardee, positionNoter } from './position.js';
 import { clockHours, nightActive } from '../engine/clock.js';
 import { arroseesParLaPluie, brume as brumeDuMoment, pleut } from '../engine/meteo.js';
@@ -93,6 +94,12 @@ import { marchable as marchableIle } from '../engine/ile/vie.js';
 
 // L'île de 300 × 300 (docs/jeu.md) : où le personnage apparaît (le point d'apparition, ses pieds en px de la
 // carte), et si une case est de la terre où l'on marche ; null sur une partie d'avant.
+// La case de l'icône de l'objet `item` dans assets/icones.png (un tas au sol sans image à lui, F21), ou undefined.
+function iconeCase(item) {
+  const o = DATA.OBJETS[item];
+  return o && o.icone ? ICONES[o.icone.replace(/\uFE0F/g, '')] : undefined;
+}
+
 function ileDepart() {
   if (!estPartieIle(state)) return null;
   const ile = ileDeLaPartie(state), t = state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : null;
@@ -499,7 +506,8 @@ export function stageModel() {
     // la ferme générée : ce qui est à ramasser à la main (js/engine/atelier.js)
     ramassables: ramassables(state).map((r) => ({ id: r.id, sorte: r.sorte, case: r.case, buisson: !!r.buisson })),
     // le bois et la pierre lâchés par la hache et la pioche, à ramasser en marchant dessus
-    morceaux: morceauxDe(state, 'ferme').map((m) => ({ n: m.n, item: m.item, x: m.x, y: m.y, ...(m.image ? { image: m.image } : {}) })),
+    // (F21 : un tas tombé d'un sac ou d'un coffre plein, `tas` ; la case de l'icône de son objet, assets/icones.png)
+    morceaux: morceauxDe(state, 'ferme').map((m) => ({ n: m.n, item: m.item, x: m.x, y: m.y, ...(m.image ? { image: m.image } : {}), ...(m.tas ? { tas: true, icone: iconeCase(m.item) } : {}) })),
     // le grand monde : ce qui y est pris (ni dessiné, ni fermé à la marche), ce qui y est cueilli
     // (sans ses fruits), par identifiant (js/engine/monde-recolte.js, js/carte/ferme/recolte-monde.js)
     monde: { pris: mondePris(state), cueillis: mondeCueillis(state) },

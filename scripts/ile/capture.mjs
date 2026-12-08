@@ -130,6 +130,14 @@ if (args.includes('--coffre')) {
   E.toutDeposer(s);
   for (const [k, n] of Object.entries({ tomate: 6, graine_carotte: 10 })) E.addItem(s, k, n);
 }
+// (--tas : avec --coffre, le sac plein ; des tas au sol devant le coffre et au pied du personnage, F21)
+if (args.includes('--tas')) {
+  const M = Object.keys(E.DATA.OBJETS).filter((k) => E.DATA.OBJETS[k].categorie === 'matériau' && !(k in s.inventaire));
+  for (const k of M.slice(0, E.casesDuSac(s) - E.casesPrises(s.inventaire))) E.addItem(s, k, 99);
+  for (const [k, n] of Object.entries({ carotte: 150, oeuf: 12, tomate: 30 })) E.poserAuSol(s, k, n, 'coffre');
+  for (const [k, n] of Object.entries({ bois: 20, pomme: 8 })) E.poserAuSol(s, k, n);
+  console.log('au sol', JSON.stringify(E.tasAuSol(s)));
+}
 // (--village : le panneau du village posé trois cases à gauche du point d'apparition)
 if (args.includes('--village')) {
   E.addItem(s, 'panneau_village', 1);
