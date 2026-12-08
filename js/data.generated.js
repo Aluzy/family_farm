@@ -270,7 +270,6 @@ export const RAW_DATA = {
   "DIDACTICIEL": {
     "GRAINES": { "graine_carotte": 6 },
     "LABOURS": 3,
-    "SAC": { "objet": "sac_petit", "provisions": { "baies": 4 } },
     "ABRI": { "LARGEUR": 6, "PROFONDEUR": 3, "PORTE": 3, "MATIERE": "mur_bois", "SOL": "plancher" }
   },
   "OBJECTIFS": {
@@ -385,7 +384,6 @@ export const RAW_DATA = {
       {
         "titre": "Le grand monde",
         "intro": "Ta ferme n'est qu'un coin du monde.",
-        "offre": { "sac": 1 },
         "recompense": { "xp": 60, "pieces": 30 },
         "objectifs": [
           {
@@ -1844,8 +1842,24 @@ export const RAW_DATA = {
     "coffre": { "nom": "Coffre", "icone": "🧰", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "lanterne_tempete": { "nom": "Lanterne-tempête", "icone": "🪔", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
-    "sac_petit": { "nom": "Petit sac à provisions", "icone": "🎒‍🌿", "prix": 5, "mangeable": false, "categorie": "équipement", "rachetable": false },
-    "sac_grand": { "nom": "Grand sac à provisions", "icone": "🎒‍🧶", "prix": 20, "mangeable": false, "categorie": "équipement", "rachetable": false },
+    "sac_petit": {
+      "nom": "Petit sac à provisions",
+      "icone": "🎒‍🌿",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "équipement",
+      "rachetable": false,
+      "retire": true
+    },
+    "sac_grand": {
+      "nom": "Grand sac à provisions",
+      "icone": "🎒‍🧶",
+      "prix": 20,
+      "mangeable": false,
+      "categorie": "équipement",
+      "rachetable": false,
+      "retire": true
+    },
     "refrigerateur": { "nom": "Réfrigérateur", "icone": "🧊‍🟥", "prix": 120, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_chaise": { "nom": "Chaise", "icone": "🪑‍🟥", "prix": 7, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_table": { "nom": "Table", "icone": "🍽‍🟧", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -2559,14 +2573,12 @@ export const RAW_DATA = {
         "niveau": 5
       },
       "sacoche_cheval": { "nom": "La sacoche du cheval", "entrees": { "fibre": 6, "planche": 2 }, "sacoche": true, "debloque": "ecurie" },
-      "sac_petit": { "entrees": { "fibre": 6 }, "sortie": { "sac_petit": 1 }, "coefPrix": 135 },
       "tente": { "entrees": { "fibre": 12, "planche": 2, "corde": 2 }, "sortie": { "tente": 1 }, "coefPrix": 150 },
       "lanterne_tempete": {
         "entrees": { "lingot_fer": 1, "planche": 1, "champignon_lumineux": 1 },
         "sortie": { "lanterne_tempete": 1 },
         "coefPrix": 150
       },
-      "sac_grand": { "entrees": { "laine": 3, "fibre": 6 }, "sortie": { "sac_grand": 1 }, "debloque": "moutons", "coefPrix": 145 },
       "chapeau_paille": { "entrees": { "paille": 4, "fibre": 1 }, "sortie": { "chapeau_paille": 1 }, "coefPrix": 145 },
       "tablier": { "entrees": { "fibre": 8 }, "sortie": { "tablier": 1 }, "commerce": "mercerie", "coefPrix": 135 },
       "bottes": { "entrees": { "planche": 1, "fibre": 6 }, "sortie": { "bottes": 1 }, "coefPrix": 145 },
@@ -5213,9 +5225,7 @@ export const RAW_DATA = {
       "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
     },
-    "SACS": { "sac_petit": { "portions": 6 }, "sac_grand": { "portions": 12 } },
-    "TENTE": "tente",
-    "ALERTE": { "PRESQUE_VIDE": 2, "GESTES": 2 }
+    "TENTE": "tente"
   },
   "SIMULATION": {
     "NUITS": 80,
@@ -7623,7 +7633,6 @@ export const RAW_DATA = {
         },
         {
           "titre": "L'île",
-          "offre": { "sac": 1 },
           "recompense": { "xp": 60, "pieces": 30 },
           "objectifs": [
             {

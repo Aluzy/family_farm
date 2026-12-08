@@ -751,7 +751,7 @@ export function validateData(data) {
       if (r.quantite !== undefined && (!isInt(r.quantite) || r.quantite < 1)) err(`ATELIER.RAMASSAGE.${rid}.quantite`, 'un entier au moins égal à 1');
     }
   }
-  // Fiche 11 : l'équipement de la famille et les sacs à provisions (data/equipement.json).
+  // Fiche 11 : l'équipement de la famille (data/equipement.json).
   // (le sac et le coffre : js/engine/rangement.js)
   const RG = data.RANGEMENT;
   if (RG) {
@@ -782,18 +782,9 @@ export function validateData(data) {
       for (const k of ['vueNuit']) if (p[k] !== undefined) pct(`${where}.${k}`, p[k]);
       for (const k of ['faimMarche', 'faimAide']) if (p[k] !== undefined && !(isInt(p[k]) && p[k] > 0 && p[k] < 100)) err(`${where}.${k}`, 'un pourcentage entier (1 à 99)');
     }
-    for (const [id, sac] of Object.entries(E.SACS || {})) {
-      if (!items[id]) err(`EQUIPEMENT.SACS.${id}`, `« ${id} » n'est pas un objet (OBJETS)`);
-      if (!isInt(sac.portions) || sac.portions < 1) err(`EQUIPEMENT.SACS.${id}.portions`, 'un entier au moins égal à 1');
-      if (E.PIECES && E.PIECES[id]) err(`EQUIPEMENT.SACS.${id}`, 'un sac n\'est pas une pièce d\'équipement');
-    }
     for (const [id, it] of Object.entries(items)) {
-      if (it.categorie === 'équipement' && !(E.PIECES && E.PIECES[id]) && !(E.SACS && E.SACS[id]) && E.TENTE !== id) err(`OBJETS.${id}`, 'un équipement sans réglage (EQUIPEMENT.PIECES, SACS ou TENTE)');
-    }
-    const S = data.DIDACTICIEL && data.DIDACTICIEL.SAC;
-    if (S) {
-      if (!(E.SACS && E.SACS[S.objet])) err('DIDACTICIEL.SAC.objet', 'un sac de EQUIPEMENT.SACS');
-      for (const item of Object.keys(S.provisions || {})) if (!(items[item] && items[item].mangeable)) err(`DIDACTICIEL.SAC.provisions.${item}`, 'un aliment');
+      // (un objet retiré du jeu, gardé pour les anciennes parties : les sacs à provisions, F21)
+      if (it.categorie === 'équipement' && !it.retire && !(E.PIECES && E.PIECES[id]) && E.TENTE !== id) err(`OBJETS.${id}`, 'un équipement sans réglage (EQUIPEMENT.PIECES ou TENTE)');
     }
   }
   for (const id of Object.keys(items)) {

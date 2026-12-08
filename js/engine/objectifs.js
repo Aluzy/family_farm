@@ -6,7 +6,6 @@ import { atelierConstruit } from './atelier.js';
 import { blocsPoses } from './blocs.js';
 import { hasHoe } from './crops.js';
 import { aArrosoir, puitsPose } from './arrosoir.js';
-import { offrirSac } from './equipement.js';
 import { butBoussole } from './monde-vu.js';
 import { horsDeLaFerme } from './didacticiel.js';
 import { batirAbriDepart } from './abri-depart.js';
@@ -197,8 +196,7 @@ function entrer(state, k) {
   o.tire = k >= SEMAINE(state).length ? { titre: 'Les objectifs du jour', intro: '', recompense: recompenseTiree(state), objectifs: tirer(state, TIRES().NOMBRE) } : null;
   const J = SEMAINE(state)[k];
   for (const [item, n] of Object.entries((J && J.offre) || {})) {
-    if (item === 'sac') offrirSac(state);
-    else addItem(state, item, n);
+    if (item !== 'sac') addItem(state, item, n); // (le sac à provisions d'une ancienne semaine : retiré, F21)
   }
 }
 

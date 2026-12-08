@@ -47,7 +47,6 @@ const CAS = (v) => [
   // le visiteur ne change rien ; l'ami jardinier produit, vend, se lie, outille
   ['potager.arroser', { parcelle: 'potager-1' }, 'jardinier'],
   ['monde.recolter', { piece: 'arbre:10,10', geste: 'couper' }, 'jardinier'],
-  ['sac.remplir', { objet: 'pomme', quantite: 1 }, 'jardinier'],
   ['port.vendre', { objet: 'bois', quantite: 1, case: 1 }, 'jardinier'],
   ['portage.charger', { objet: 'bois', quantite: 1, case: 1 }, 'jardinier'],
   ['villageois.parler', { id: v }, 'jardinier'],
