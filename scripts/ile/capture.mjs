@@ -390,7 +390,10 @@ if (!args.includes('--vierge'))
       else localStorage.removeItem('ferme-position');
       sessionStorage.setItem('ferme-titre-vu', '1');
       // (le bandeau du consentement : refusé d'avance, pour qu'il ne cache pas le bas de l'écran)
-      localStorage.setItem('ferme-consent', JSON.stringify({ choice: 'denied', at: new Date().toISOString(), policy: '1.5' }));
+      localStorage.setItem(
+        'ferme-consent',
+        JSON.stringify({ choice: 'denied', at: new Date().toISOString(), policy: '1.5' }),
+      );
     },
     [SAUVEGARDE, POSITION],
   );
