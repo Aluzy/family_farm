@@ -67,6 +67,7 @@
  "cheminee_marbre": "cheminee_marbre",
  "cheminee_pierre": "cheminee_pierre",
  "citrouille_halloween": "citrouille_halloween",
+ "coffre_commun": "coffre_commun_garni",
  "comptoir_port": "comptoir",
  "convoyeur": [
   "blocs.png",
@@ -95,7 +96,6 @@
  "enseigne_mercerie": "enseigne_mercerie",
  "enseigne_scierie": "enseigne_scierie",
  "etabli_epicerie": "etabli_epicerie",
- "etal": "etal_vide",
  "fee_chevet": "fee_chevet",
  "fee_lit": "fee_lit",
  "fee_tableau": "fee_tableau",

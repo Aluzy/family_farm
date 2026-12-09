@@ -4,7 +4,8 @@ import { unlockTab } from './base.js';
 import { batteryCapacity, fail, findDevice, isBroken } from './devices.js';
 import { noteCompta } from './compta.js';
 import { awakeMsAtHour } from './clock.js';
-import { addItem, countItem, spoil, takeItem } from './inventory.js';
+import { addItem, aPortee, countItem, spoil, takeItem } from './inventory.js';
+import { casePlace } from './ile/village.js';
 import { blocsPoses, casesBaties, caseLibreFoyer, couchages, herbesSur, majPoulailler, poserBloc, serrePlaces } from './blocs.js';
 import { poserEtage, poserSolEtage } from './etage.js';
 import { makePlot, allPlots, maxStage, seedItem, serreCap, zoneTile } from './crops.js';
@@ -501,13 +502,16 @@ export function testLocalCommerce(state, sorte = 'forge', donner = true) {
   return { ok: true, coin: at(0, 0), porte: at(3, 4), etabli: at(1, 1), comptoir: at(3, 2), enseigne: at(4, 5) };
 }
 
-// Fiche I4 (l'étal du joueur, bourse.js) : pose l'étal de l'inventaire dans un coin libre de la ferme (deux cases de
-// large, la case de devant libre), comme le joueur ; `donner` : l'objet donné juste avant (les tests). → { ok, case }.
-export function poserEtalLibre(state, donner = false) {
-  const z = coinLibre(state, 2, 2);
-  if (!z) return fail('Plus de place libre sur la ferme.');
+// F22 lot A (le coffre commun, bourse.js) : pose le coffre commun de l'inventaire sur une case libre à
+// RANGEMENT.PORTEE cases au plus du panneau du village (la case de devant libre), comme le joueur ; `donner` : l'objet
+// donné juste avant (les tests). → { ok, case }.
+export function poserCommunLibre(state, donner = false) {
+  const p = casePlace(state);
+  if (p === null) return fail('Pose d\'abord le panneau du village.');
+  const z = coinLibre(state, 1, 2, (t) => aPortee(p, t));
+  if (!z) return fail('Plus de place libre près de la place.');
   const t = z.r * z.W + z.c;
-  const r = donner ? poserDonne(state, 'etal', t) : poserBloc(state, 'etal', t);
+  const r = donner ? poserDonne(state, 'coffre_commun', t) : poserBloc(state, 'coffre_commun', t);
   return r.ok ? { ok: true, case: t } : r;
 }
 

@@ -1,7 +1,7 @@
 // avis-en-ligne.js — I9d : les avis du village (un achat à l'étal, une vente au comptoir d'un commerce, une commande
 // livrée) dits une fois, en ligne.
 //
-// En solo, la page prend les avis de la partie (prendreAvisEtal, prendreAvisCommerces) et les dit. Sur une île en ligne,
+// En solo, la page prend les avis de la partie (prendreAvisCommun, prendreAvisCommerces) et les dit. Sur une île en ligne,
 // la partie locale est refaite depuis celle du monde (js/ui/synchro.js), qui les a encore : sans garde, chacun serait
 // redit. Dans la partie d'un monde de l'île, un avis porte le pas où il est né (bourse.js, artisans.js) : ce pas, ce
 // qu'il dit et son rang parmi les avis pareils du même pas le distinguent ; un avis déjà dit ne l'est plus.

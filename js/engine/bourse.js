@@ -29,14 +29,14 @@ import { noterRevenu } from './ile/economie.js';
    partent avec le bac, dans ses caisses (state.port.vendu).
 
    La bourse dépensée (VILLAGE.BOURSE) :
-   - à l'étal du joueur : un bloc de l'Atelier (« etal », posé dehors, un seul) où le joueur met en vente (state.etal :
-     { objets: { objet: n }, avis }) ; au prix de vente de l'île. Chaque jour, achatsDuJour décide qui y va (dans
-     l'ordre des id, un objet chacun au plus, ACHATS) : ce qu'il adore, ce dont il a besoin (BESOINS : un vêtement, un
-     meuble, une fois chacun ; v.affaires), puis ce qu'il aime, s'il a de quoi le payer ; jamais ce qu'il déteste. Sa
-     journée (villageois-journee.js) lui donne un créneau de la fin d'après-midi devant l'étal (le but « etal ») ; le
-     moteur fait l'achat au milieu de ce créneau (avancerAchats, à chaque pas de la ferme ; la nuit fait celui qu'on
-     n'a pas vu : achatsNuit). L'objet quitte l'étal, ses pièces vont au joueur (« Étal : … »), son plaisir monte sa
-     cible de bonheur cette nuit-là (v.plaisir : BONHEUR.adore, aime, besoin) ;
+   - au coffre commun (F22 : il remplace l'étal du joueur ; plus bas) : chaque lot y garde son déposant (state.commun).
+     Chaque jour, achatsDuJour décide qui y va (dans l'ordre des id, un objet chacun au plus, ACHATS) : ce qu'il adore,
+     ce dont il a besoin (BESOINS : un vêtement, un meuble, une fois chacun ; v.affaires), puis ce qu'il aime, s'il a
+     de quoi le payer ; jamais ce qu'il déteste, ni ce qu'il y a mis. Sa journée (villageois-journee.js) lui donne un
+     créneau de la fin d'après-midi devant le coffre commun (le but « commun ») ; le moteur fait l'achat au milieu de ce
+     créneau (avancerAchats, à chaque pas de la ferme ; la nuit fait celui qu'on n'a pas vu : achatsNuit). L'objet
+     quitte le coffre commun, ses pièces vont au déposant (« Coffre commun : … »), son plaisir monte sa cible de bonheur
+     cette nuit-là (v.plaisir : BONHEUR.adore, aime, besoin) ;
    - puis aux commerces (le lot 5) ;
    - enfin par le bac (IMPORT) : au passage du bac, qui a IMPORT.SEUIL pièces ou plus commande pour lui un objet qu'il
      adore (le prix de l'île × MARGE %, MIN au moins ; IMPORT.MAX au plus, sans descendre sous IMPORT.GARDE pièces) :
@@ -47,9 +47,9 @@ import { noterRevenu } from './ile/economie.js';
    ne compte pas : il l'a payé).
 
    Ce que la partie garde (format 93) : v.panier ({ objet: n }), v.reste (pièces), v.achat ({ jour, objet } : son achat
-   du jour), v.achats ([{ jour, objet, prix, ou ('etal' | 'bac') }] : les ACHATS_GARDES derniers), v.affaires ({ objet:
+   du jour), v.achats ([{ jour, objet, prix, ou ('commun' | 'bac'), l'étal d'avant : 'etal' }] : les ACHATS_GARDES derniers), v.affaires ({ objet:
    n } : ses vêtements et ses meubles), v.provisions ({ objet: n } : ce qu'il s'est acheté à manger), v.commande ({ objet, n, prix (pour tout), arrive } ou null), v.plaisir ({ jour, bonheur } ou
-   null), v.vente ({ jour, pieces } : la dernière vente de son panier) ; state.etal. Des entiers partout.
+   null), v.vente ({ jour, pieces } : la dernière vente de son panier) ; state.commun. Des entiers partout.
    Les tests : tests/engine/village-bourse.test.mjs. */
 
 const VG = () => DATA.VILLAGE || {};
@@ -278,70 +278,152 @@ export function vendrePaniers(state, jour, vendu = null) {
 
 /* ---------- l'étal ---------- */
 
-const ET = () => BO().ETAL || {};
+const CO = () => BO().COMMUN || {};
 
-// La case de l'étal posé (le premier), ou null.
-export function caseEtal(state) {
+/* ---------- le coffre commun (F22 lot A : il remplace l'étal du joueur) ----------
+   Un bloc (« coffre_commun », posé à RANGEMENT.PORTEE cases au plus du panneau du village, un seul). Chacun y dépose :
+   chaque lot garde son déposant (state.commun.lots : { objet: [{ par ('joueur' ou l'id d'un villageois), n }] }, dans
+   l'ordre des dépôts). Qui en prend paie le déposant au prix de vente de l'île (un revenu, taxé la nuit) : un
+   villageois y achète (acheterAuCommun), le joueur aussi (ce que les villageois y ont mis : joueurAcheteAuCommun) ;
+   le joueur reprend ce qu'il a déposé, sans rien payer. COMMUN.CASES cases de RANGEMENT.PILE. */
+
+// La case du coffre commun posé, ou null.
+export function caseCommun(state) {
   const B = state && state.blocs;
   if (!B) return null;
   // (I9d : une fois par pas du monde, blocs.js memoEnLot)
-  return memoEnLot(state, 'caseEtal', () => {
-    for (const [c, s] of Object.entries(B)) if (s === 'etal') return Number(c);
+  return memoEnLot(state, 'caseCommun', () => {
+    for (const [c, s] of Object.entries(B)) if (DATA.ATELIER.BLOCS[s] && DATA.ATELIER.BLOCS[s].commun) return Number(c);
     return null;
   });
 }
 
-// L'étal de la partie (créé au besoin) : { objets: { objet: n }, avis: [] }.
-export function etalDe(state) {
-  if (!objet(state.etal)) state.etal = { objets: {}, avis: [] };
-  if (!objet(state.etal.objets)) state.etal.objets = {};
-  if (!Array.isArray(state.etal.avis)) state.etal.avis = [];
-  return state.etal;
+// Le coffre commun de la partie (créé au besoin) : { lots: { objet: [{ par, n }] }, avis: [] }.
+export function communDe(state) {
+  if (!objet(state.commun)) state.commun = { lots: {}, avis: [] };
+  if (!objet(state.commun.lots)) state.commun.lots = {};
+  if (!Array.isArray(state.commun.avis)) state.commun.avis = [];
+  return state.commun;
+}
+const lotsDe = (state, o) => (objet(state.commun) && objet(state.commun.lots) && Array.isArray(state.commun.lots[o]) ? state.commun.lots[o] : []);
+
+// Combien de `o` au coffre commun (`sauf` : sans ce que ce déposant y a mis ; `seul` : ce qu'il y a mis).
+export function auCommun(state, o, { sauf = null, seul = null } = {}) {
+  return lotsDe(state, o).reduce((t, l) => t + (l && l.n > 0 && (sauf === null || l.par !== sauf) && (seul === null || l.par === seul) ? l.n : 0), 0);
 }
 
-// Ce qui est en vente à l'étal : [{ objet, n, prix }], dans l'ordre des noms.
-export function enVenteAlEtal(state) {
-  const E = objet(state.etal) && objet(state.etal.objets) ? state.etal.objets : {};
-  return Object.entries(E).filter(([o, n]) => DATA.OBJETS[o] && n > 0).map(([o, n]) => ({ objet: o, n, prix: valeurIle(o) }))
+// Ce qui est au coffre commun : [{ objet, n, prix, joueur (ce que le joueur y a mis) }], dans l'ordre des noms.
+export function enVenteAuCommun(state) {
+  const L = objet(state.commun) && objet(state.commun.lots) ? Object.keys(state.commun.lots) : [];
+  return L.filter((o) => DATA.OBJETS[o] && auCommun(state, o) > 0)
+    .map((o) => ({ objet: o, n: auCommun(state, o), prix: valeurIle(o), joueur: auCommun(state, o, { seul: 'joueur' }) }))
     .sort((a, b) => nom(a.objet).localeCompare(nom(b.objet), 'fr'));
 }
 
-// L'étal a-t-il quelque chose en vente (la scène : l'étal garni) ?
-export function etalGarni(state) {
-  return enVenteAlEtal(state).length > 0;
+// Le coffre commun a-t-il quelque chose ?
+export function communGarni(state) {
+  return enVenteAuCommun(state).length > 0;
 }
 
-// Ce qui peut se mettre en vente : ce qui se vend sur l'île (un prix, ni invendable ni objet du chantier), sauf les
-// outils et les pièces.
-export function vendableALEtal(o) {
+// Ses cases : prises, et en tout.
+const PILE = () => Math.max(1, entier((DATA.RANGEMENT || {}).PILE) || 99);
+export const casesDuCommun = () => Math.max(1, entier(CO().CASES) || 24);
+export function casesPrisesCommun(state) {
+  return enVenteAuCommun(state).reduce((t, x) => t + Math.ceil(x.n / PILE()), 0);
+}
+// Combien de `o` y tiennent encore.
+function placeAuCommun(state, o) {
+  const deja = auCommun(state, o), libres = casesDuCommun() - casesPrisesCommun(state);
+  return Math.max(0, libres * PILE() + (deja % PILE() ? PILE() - (deja % PILE()) : 0));
+}
+
+// Ce qui peut s'y déposer : ce qui se vend sur l'île (un prix, ni invendable ni objet du chantier), sauf les outils et
+// les pièces.
+export function vendableAuCommun(o) {
   const d = DATA.OBJETS[o];
   return !!d && !d.invendable && !d.village && valeurIle(o) > 0;
 }
 
-// Le joueur met `n` unités de `o` en vente (de l'inventaire, puis du réfrigérateur). → { ok, n } ou le refus.
-export function mettreALEtal(state, o, n = 1) {
-  if (caseEtal(state) === null) return fail('Pose d\'abord ton étal (Atelier), dehors.');
-  if (!vendableALEtal(o)) return fail(`${nom(o)} ne se vend pas à l'étal.`);
-  const E = etalDe(state), places = Math.max(1, entier(ET().PLACES) || 6), max = Math.max(1, entier(ET().QUANTITE) || 20);
-  const deja = entier(E.objets[o]);
-  if (!deja && Object.values(E.objets).filter((x) => x > 0).length >= places) return fail(`L'étal est plein : ${places} sortes au plus.`);
-  const q = Math.min(Math.max(0, Math.floor(Number(n)) || 0), max - deja, Math.floor(stockCount(state, o) + 1e-9));
-  if (q <= 0) return fail(deja >= max ? `Pas plus de ${max} ${nom(o).toLowerCase()} à l'étal.` : `Tu n'as pas de ${nom(o).toLowerCase()}.`);
+// `n` unités de `o` déposées au nom de `par` (le joueur, un villageois), sans rien prendre ailleurs. → combien.
+export function deposerAuCommunPar(state, par, o, n) {
+  if (caseCommun(state) === null || !vendableAuCommun(o)) return 0;
+  const q = Math.min(Math.max(0, Math.floor(Number(n)) || 0), placeAuCommun(state, o));
+  if (q <= 0) return 0;
+  const C = communDe(state), L = Array.isArray(C.lots[o]) ? C.lots[o] : (C.lots[o] = []);
+  const der = L[L.length - 1];
+  if (der && der.par === par) der.n += q;
+  else L.push({ par, n: q });
+  return q;
+}
+
+// Le joueur dépose `n` unités de `o` (de son sac et des coffres, puis du réfrigérateur). → { ok, n } ou le refus.
+export function deposerAuCommun(state, o, n = 1) {
+  if (caseCommun(state) === null) return fail('Pose d\'abord le coffre commun, près de la place du village.');
+  if (!vendableAuCommun(o)) return fail(`${nom(o)} ne se dépose pas au coffre commun.`);
+  const q = Math.min(Math.max(0, Math.floor(Number(n)) || 0), Math.floor(stockCount(state, o) + 1e-9), placeAuCommun(state, o));
+  if (q <= 0) return fail(placeAuCommun(state, o) <= 0 ? 'Le coffre commun est plein.' : `Tu n'as pas de ${nom(o).toLowerCase()}.`);
   const pris = takeStock(state, o, q);
-  if (pris <= 0) return fail('Rien à mettre en vente.');
-  E.objets[o] = deja + pris;
+  if (pris <= 0) return fail('Rien à déposer.');
+  deposerAuCommunPar(state, 'joueur', o, pris);
   return { ok: true, objet: o, n: pris };
 }
 
-// Le joueur reprend `n` unités de `o` de l'étal (à l'inventaire). → { ok, n } ou le refus.
-export function reprendreDeLEtal(state, o, n = 1) {
-  const E = etalDe(state), deja = entier(E.objets[o]);
-  const q = Math.min(deja, Math.max(0, Math.floor(Number(n)) || 0));
-  if (q <= 0) return fail('Rien à reprendre.');
+// Retire `n` unités de `o` du coffre commun, les plus anciens dépôts d'abord, parmi ceux que `garde(par)` accepte.
+// → [{ par, n }] (ce qui a été pris, par déposant).
+function tirerDuCommun(state, o, n, garde = () => true) {
+  const L = lotsDe(state, o), out = [];
+  let reste = n;
+  for (const l of L) {
+    if (reste <= 0) break;
+    if (!(l.n > 0) || !garde(l.par)) continue;
+    const k = Math.min(reste, l.n);
+    l.n -= k;
+    reste -= k;
+    const d = out.find((x) => x.par === l.par);
+    if (d) d.n += k;
+    else out.push({ par: l.par, n: k });
+  }
+  const C = communDe(state);
+  C.lots[o] = L.filter((l) => l.n > 0);
+  if (!C.lots[o].length) delete C.lots[o];
+  return out;
+}
+
+// Paie `prix` au déposant `par` (le joueur, ou un villageois ; parti de l'île : la bourse du village le garde).
+function payerDeposant(state, par, prix, o) {
+  if (!(prix > 0)) return;
+  if (par === 'joueur') {
+    earn(state, prix, `Coffre commun : ${nom(o)}`);
+    noterRevenu(state, 'joueur', prix);
+    return;
+  }
+  const w = trouverVillageois(state, par);
+  if (w) {
+    w.bourse = entier(w.bourse) + prix;
+    noterRevenu(state, par, prix);
+  } else if (objet(state.economie)) state.economie.bourse = entier(state.economie.bourse) + prix;
+}
+
+// Le joueur reprend `n` unités de `o` qu'il a déposées (à son sac), sans rien payer. → { ok, n } ou le refus.
+export function reprendreDuCommun(state, o, n = 1) {
+  const q = Math.min(auCommun(state, o, { seul: 'joueur' }), Math.max(0, Math.floor(Number(n)) || 0));
+  if (q <= 0) return fail('Tu n\'as rien déposé de tel au coffre commun.');
+  tirerDuCommun(state, o, q, (par) => par === 'joueur');
   addItem(state, o, q);
-  if (deja - q > 0) E.objets[o] = deja - q;
-  else delete E.objets[o];
   return { ok: true, objet: o, n: q };
+}
+
+// Le joueur achète `n` unités de `o` que les villageois ont déposées : chacune paie son déposant. → { ok, n, prix }.
+export function joueurAcheteAuCommun(state, o, n = 1) {
+  const dispo = auCommun(state, o, { sauf: 'joueur' }), p = valeurIle(o);
+  const q = Math.min(dispo, Math.max(0, Math.floor(Number(n)) || 0));
+  if (q <= 0) return fail('Les villageois n\'en ont pas déposé.');
+  if (!canPay(state, q * p)) return fail(NO_COINS);
+  const pris = tirerDuCommun(state, o, q, (par) => par !== 'joueur');
+  pay(state, q * p, `Coffre commun : ${nom(o)}`);
+  for (const x of pris) payerDeposant(state, x.par, x.n * p, o);
+  addItem(state, o, q);
+  return { ok: true, objet: o, n: q, prix: q * p };
 }
 
 /* ---------- les achats ---------- */
@@ -365,21 +447,22 @@ export function envieDe(v, o) {
   return g === 'aime' ? 'aime' : null;
 }
 
-// Peut-il aller à l'étal aujourd'hui (un adulte chez lui, qui ne se repose pas) ?
+// Peut-il aller au coffre commun aujourd'hui (un adulte chez lui, qui ne se repose pas) ?
 function acheteur(v) {
   return !v.enfant && !v.repos && !v.accueil;
 }
 
 let memoCle = null, memoAchats = null;
 
-// Qui va à l'étal aujourd'hui, et pour quoi : Map(id → { objet, fait }) (fait : il l'a déjà acheté). Dans l'ordre des
-// id, chacun prend ce qu'il préfère parmi ce qui reste (ce qu'il adore, ce dont il a besoin, ce qu'il aime ; à égalité,
-// le plus cher qu'il peut payer) ; ACHATS par jour au plus (un). Rien sans étal posé.
+// Qui va au coffre commun aujourd'hui, et pour quoi : Map(id → { objet, fait }) (fait : il l'a déjà acheté). Dans
+// l'ordre des id, chacun prend ce qu'il préfère parmi ce qui reste (ce qu'il adore, ce dont il a besoin, ce qu'il aime ;
+// à égalité, le plus cher qu'il peut payer ; jamais ce qu'il a déposé lui-même) ; ACHATS par jour au plus (un). Rien
+// sans coffre commun posé.
 export function achatsDuJour(state, jour = jourDe(state)) {
   const out = new Map();
-  if (caseEtal(state) === null) return out;
+  if (caseCommun(state) === null) return out;
   const V = [...villageoisDe(state)].sort((a, b) => (a.id < b.id ? -1 : 1));
-  const stock = { ...((objet(state.etal) && state.etal.objets) || {}) };
+  const stock = Object.fromEntries(enVenteAuCommun(state).map((x) => [x.objet, x.n]));
   const cle = JSON.stringify([jour, stock, V.map((v) => [v.id, entier(v.bourse), !!v.enfant, !!v.repos, v.accueil || 0, v.maison ?? null, v.affaires || 0, v.achat || 0, v.gouts || 0])]);
   if (memoCle === cle && memoAchats && memoAchats.s === state) return memoAchats.m;
   for (const v of V) {
@@ -387,7 +470,7 @@ export function achatsDuJour(state, jour = jourDe(state)) {
     if (!acheteur(v) || entier(BO().ACHATS) <= 0) continue;
     let mieux = null;
     for (const [o, n] of Object.entries(stock)) {
-      if (!(n > 0) || !DATA.OBJETS[o]) continue;
+      if (!(n > 0) || !DATA.OBJETS[o] || n - auCommun(state, o, { seul: v.id }) <= 0) continue;
       const e = envieDe(v, o), p = valeurIle(o);
       if (!e || p <= 0 || p > entier(v.bourse)) continue;
       const c = { o, r: RANG[e], p };
@@ -402,19 +485,19 @@ export function achatsDuJour(state, jour = jourDe(state)) {
   return out;
 }
 
-// La signature des achats du jour (la clé de la journée, villageois-journee.js) : qui va à l'étal, et la case de l'étal.
+// La signature des achats du jour (la clé de la journée, villageois-journee.js) : qui va au coffre commun, et sa case.
 export function achatsSignature(state, jour = jourDe(state)) {
   const m = achatsDuJour(state, jour);
-  return m.size ? [caseEtal(state), [...m].map(([id, a]) => [id, a.objet])] : 0;
+  return m.size ? [caseCommun(state), [...m].map(([id, a]) => [id, a.objet])] : 0;
 }
 
-// Les cases d'où l'on achète à l'étal : celles du dessous de ses deux cases (devant lui), sinon à ses côtés, sinon
-// derrière ; celles où l'on passe (pas un bloc qui bloque, ni une case couverte par un meuble). → [case].
-export function devantEtal(state) {
-  const c = caseEtal(state);
+// Les cases d'où l'on prend au coffre commun : celle du dessous (devant lui), sinon à ses côtés, sinon derrière ;
+// celles où l'on passe (pas un bloc qui bloque, ni une case couverte par un meuble). → [case].
+export function devantCommun(state) {
+  const c = caseCommun(state);
   if (c === null) return [];
   const T = farmTerrain(state), W = T.LARGEUR, H = T.HAUTEUR || Infinity;
-  const larg = Math.max(1, entier((DATA.ATELIER.BLOCS.etal || {}).largeur) || 1);
+  const larg = Math.max(1, entier((DATA.ATELIER.BLOCS[state.blocs[c]] || {}).largeur) || 1);
   const couvertes = casesCouvertes(state);
   const libre = (t) => t >= 0 && Math.floor(t / W) < H && !blocBloque(state, t) && !couvertes.has(t);
   const rangs = [Array.from({ length: larg }, (_, k) => c + k + W), [c - 1, c + larg], Array.from({ length: larg }, (_, k) => c + k - W)];
@@ -425,60 +508,61 @@ export function devantEtal(state) {
   return [];
 }
 
-// Ce qu'il dit en arrivant à l'étal (BOURSE.PHRASES, tirée du jour et de son id).
-export function phraseEtal(state, id, o) {
+// Ce qu'il dit en arrivant au coffre commun (BOURSE.PHRASES, tirée du jour et de son id).
+export function phraseCommun(state, id, o) {
   const P = BO().PHRASES || [];
   if (!P.length || !DATA.OBJETS[o]) return '';
-  const p = P[Math.floor(rngDe(`${farmSeed(state) || 'ile'}:etal:${id}:${jourDe(state)}`)() * P.length)];
+  const p = P[Math.floor(rngDe(`${farmSeed(state) || 'ile'}:commun:${id}:${jourDe(state)}`)() * P.length)];
   const d = DATA.OBJETS[o], n = d.nom.charAt(0).toLowerCase() + d.nom.slice(1);
   return p.replace('{objet}', `${n} ${d.icone}`).replace(/^./, (x) => x.toUpperCase());
 }
 
-// Il achète `o` à l'étal. → { ok, objet, prix, envie } ou le refus.
-export function acheterALEtal(state, id, o) {
-  // (l'île : les villageois achètent au joueur à l'étal, docs/jeu.md E13 ; la vente est un revenu, taxé la nuit)
+// Il achète `o` au coffre commun (le dépôt le plus ancien qui n'est pas le sien) : ses pièces vont au déposant.
+// → { ok, objet, prix, envie, par } ou le refus.
+export function acheterAuCommun(state, id, o) {
+  // (l'île : les villageois achètent au coffre commun, docs/jeu.md F22 ; la vente est un revenu du déposant, taxé la nuit)
   const v = trouverVillageois(state, id);
   if (!v) return fail('Villageois inconnu.');
-  const E = etalDe(state), jour = jourDe(state);
-  if (caseEtal(state) === null) return fail('Pas d\'étal posé.');
-  if (!(entier(E.objets[o]) > 0)) return fail('Plus en vente.');
+  const jour = jourDe(state);
+  if (caseCommun(state) === null) return fail('Pas de coffre commun posé.');
+  if (!(auCommun(state, o, { sauf: v.id }) > 0)) return fail('Plus au coffre commun.');
   if (objet(v.achat) && v.achat.jour === jour) return fail('Déjà un achat aujourd\'hui.');
   const envie = envieDe(v, o), prix = valeurIle(o);
   if (!envie || prix <= 0) return fail('Il n\'en veut pas.');
   if (entier(v.bourse) < prix) return fail('Pas assez dans sa bourse.');
-  E.objets[o] = entier(E.objets[o]) - 1;
-  if (E.objets[o] <= 0) delete E.objets[o];
+  const [pris] = tirerDuCommun(state, o, 1, (par) => par !== v.id);
   v.bourse = entier(v.bourse) - prix;
-  earn(state, prix, `Étal : ${nom(o)}`);
-  noterRevenu(state, 'joueur', prix);
+  payerDeposant(state, pris.par, prix, o);
   v.achat = { jour, objet: o };
-  noterAchat(v, { jour, objet: o, prix, ou: 'etal' });
+  noterAchat(v, { jour, objet: o, prix, ou: 'commun' });
   if (envie === 'besoin') { if (!objet(v.affaires)) v.affaires = {}; v.affaires[o] = (v.affaires[o] || 0) + 1; }
   // (ce qui se mange, il le mange : ses provisions, à son prochain repas)
   else if (DATA.OBJETS[o].energie > 0) { if (!objet(v.provisions)) v.provisions = {}; v.provisions[o] = (v.provisions[o] || 0) + 1; }
   plaisir(v, jour, entier((BO().BONHEUR || {})[envie]));
   // (I9d : dans la partie d'un monde de l'île, l'avis porte son pas : la page ne le redit pas quand sa partie est refaite)
-  E.avis.push({ id: v.id, objet: o, prix, envie, ...(state.horloge && Number.isInteger(state.horloge.pas) ? { pas: state.horloge.pas } : {}) });
-  if (E.avis.length > 20) E.avis.splice(0, E.avis.length - 20);
-  return { ok: true, objet: o, prix, envie };
+  const C = communDe(state);
+  C.avis.push({ id: v.id, objet: o, prix, envie, par: pris.par, ...(state.horloge && Number.isInteger(state.horloge.pas) ? { pas: state.horloge.pas } : {}) });
+  if (C.avis.length > 20) C.avis.splice(0, C.avis.length - 20);
+  return { ok: true, objet: o, prix, envie, par: pris.par };
 }
 
-// Le créneau de l'étal de `id` aujourd'hui (sa journée) : { de, a } ou null.
-function creneauEtal(state, id) {
+// Le créneau du coffre commun de `id` aujourd'hui (sa journée) : { de, a } ou null.
+function creneauCommun(state, id) {
   const segs = journeeDuVillage(state).get(id) || [];
-  const s = segs.find((x) => x.but && x.but.sorte === 'etal');
+  const s = segs.find((x) => x.but && x.but.sorte === 'commun');
   return s ? { de: s.de, a: s.a } : null;
 }
 
-// À chaque pas de la ferme (energy.js) : qui est à l'étal depuis la moitié de son créneau y achète. → les achats faits.
+// À chaque pas de la ferme (energy.js) : qui est au coffre commun depuis la moitié de son créneau y achète. → les
+// achats faits.
 export function avancerAchats(state) {
-  if (nightActive(state) || caseEtal(state) === null || !Array.isArray(state.villageois) || !state.villageois.length) return 0;
+  if (nightActive(state) || caseCommun(state) === null || !Array.isArray(state.villageois) || !state.villageois.length) return 0;
   const h = clockHours(state);
   let n = 0;
   for (const [id, a] of achatsDuJour(state)) {
     if (a.fait) continue;
-    const c = creneauEtal(state, id);
-    if (c && h >= (c.de + c.a) / 2 && acheterALEtal(state, id, a.objet).ok) n++;
+    const c = creneauCommun(state, id);
+    if (c && h >= (c.de + c.a) / 2 && acheterAuCommun(state, id, a.objet).ok) n++;
   }
   return n;
 }
@@ -486,9 +570,9 @@ export function avancerAchats(state) {
 // La nuit (runNight, avant la nuit des villageois) : l'achat du jour qu'on n'a pas vu (la page fermée) se fait. → les
 // achats faits.
 export function achatsNuit(state) {
-  if (caseEtal(state) === null) return 0;
+  if (caseCommun(state) === null) return 0;
   let n = 0;
-  for (const [id, a] of achatsDuJour(state)) if (!a.fait && creneauEtal(state, id) && acheterALEtal(state, id, a.objet).ok) n++;
+  for (const [id, a] of achatsDuJour(state)) if (!a.fait && creneauCommun(state, id) && acheterAuCommun(state, id, a.objet).ok) n++;
   return n;
 }
 
@@ -525,10 +609,10 @@ export function plaisirDuJour(v, jour) {
 }
 
 // Ce que la page doit dire (un achat à l'étal) : [{ id, objet, prix, envie }] ; retirés.
-export function prendreAvisEtal(state) {
-  if (!objet(state.etal) || !Array.isArray(state.etal.avis) || !state.etal.avis.length) return [];
-  const out = state.etal.avis;
-  state.etal.avis = [];
+export function prendreAvisCommun(state) {
+  if (!objet(state.commun) || !Array.isArray(state.commun.avis) || !state.commun.avis.length) return [];
+  const out = state.commun.avis;
+  state.commun.avis = [];
   return out;
 }
 

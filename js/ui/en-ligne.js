@@ -530,9 +530,9 @@ const JAMAIS = /^(test-|do-import|do-new-game|ask-new-game|demarrer|accueil-)/;
 // lit-oui, l'est déjà : SOMMEIL_BLOQUEES)
 const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet-add', 'pet-save', 'pet-remove', 'fiche-case', 'fiche-equiper', 'fiche-tente']);
 export const FAMILLE_EN_LIGNE = 'En ligne, la famille, ses habits et ses animaux ne changent pas : on les change dans sa partie solo.';
-// (I9e : les commerces et l'étal d'une île en ligne : des commandes du monde, js/ui/commerce.js, js/ui/etal.js)
+// (I9e : les commerces et le coffre commun d'une île en ligne : des commandes du monde, js/ui/commerce.js, js/ui/commun.js)
 const PAS_ENCORE_ILE = new Set(['vocation-projet-envoyer', 'vocation-projet-abandonner']);
-const ILE_EN_LIGNE = new Set(['commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', 'etal-mettre', 'etal-reprendre']);
+const ILE_EN_LIGNE = new Set(['commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', 'commun-deposer', 'commun-reprendre', 'commun-acheter']);
 export function actionPermise(action, bloquees) {
   if (JAMAIS.test(action)) return 'Pas dans un monde en ligne : reviens à ta ferme solo (🌐 › Ma ferme solo).';
   if (action === 'sleep') return 'En ligne, on se couche par le bandeau (🛏 Se coucher) : la nuit passe quand tout le monde dort.';
@@ -659,7 +659,7 @@ const GESTES = {
   'villageois.offrir': 'a offert un cadeau', 'villageois.accueillir': 'a accueilli un nouveau venu',
   'commerce.ouvrir': 'a ouvert un commerce', 'commerce.rejoindre': 'a fait rejoindre un commerce', 'commerce.suggerer': 'a suggéré un commerce',
   'commerce.acheter': 'a acheté à un commerce', 'commerce.commander': 'a commandé à un commerce', 'commerce.lettres': 'a changé une enseigne',
-  'etal.mettre': 'a mis à l\'étal', 'etal.reprendre': 'a repris de l\'étal', 'nom.donner': 'a donné un nom',
+  'commun.deposer': 'a déposé au coffre commun', 'commun.reprendre': 'a repris du coffre commun', 'commun.acheter': 'a acheté au coffre commun', 'nom.donner': 'a donné un nom',
   'chronique.epingler': 'a épinglé une ligne de la chronique', 'chronique.noter': 'a écrit dans la chronique',
   'village.commun': 'a réglé le garde-manger du village', 'village.reserve': 'a réglé la réserve du village', 'village.cuisine': 'a réglé la cuisine du village',
 };

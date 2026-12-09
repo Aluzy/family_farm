@@ -440,8 +440,14 @@ Le code : `js/engine/ile/economie.js` ; les réglages : `ILE.ECONOMIE`.
   payé et ne travaille pas le lendemain (pas de dette), il reprend dès que le joueur peut payer.
 - **À son compte** (E12) : tout son produit va dans sa réserve ; il le vend au joueur, aux villageois, puis exporte
   le reste au port. C'est aussi la forme des **commerces d'artisans** (§ 9.5).
-- **L'étal** (E13, `js/engine/bourse.js`) : les villageois achètent ce qu'ils aiment et ce dont ils ont besoin
-  (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles), de leur bourse, au joueur et entre eux.
+- **Le coffre commun** (E13, F23, `js/engine/bourse.js`) : le marché de l'île, qui remplace l'étal du joueur. Un seul,
+  posé à `RANGEMENT.PORTEE` (10) cases au plus du panneau du village (Atelier : 10 planches et un lingot de fer),
+  `VILLAGE.BOURSE.COMMUN.CASES` (24) cases de piles. Chaque dépôt garde son **déposant** (`state.commun.lots` :
+  `{ objet: [{ par, n }] }`, le joueur ou un villageois). Les villageois y achètent ce qu'ils aiment et ce dont ils ont
+  besoin (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles), de leur bourse, jamais ce qu'ils y ont mis eux-mêmes ; le
+  prix (celui de l'île) **va au déposant** (un revenu, taxé la nuit). Le joueur y dépose ce qui se vend, reprend ses
+  dépôts sans rien payer et achète ceux des villageois. Une partie qui avait un étal le retrouve en coffre commun, ses
+  objets en dépôts du joueur.
 
 ### 9.4 Le port
 
@@ -679,7 +685,7 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 
 **L'économie (E, l'ancien `economie.md`)** — toutes en vigueur et codées (`js/engine/ile/economie.js`,
 `projets.js`) : E1 à E3 les trois bourses ; E4 le port achète et ne vend rien ; E5 l'export des villageois ; E6 plus de
-contrats d'export ; E7 à E10 la taxe ; E11 l'employé payé ; E12 à son compte ; E13 l'étal ; E14 la place payée par le
+contrats d'export ; E7 à E10 la taxe ; E11 l'employé payé ; E12 à son compte ; E13 le coffre commun (l'étal d'avant) ; E14 la place payée par le
 village ; E15 et E17 les projets ; E16 les dons.
 
 ---
@@ -937,6 +943,18 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   coffres à portée d'un bloc de la station et le réfrigérateur s'il est à portée ; **un commerce** n'achète que dans les
   coffres à portée de son établi ou de son comptoir : son coffre. Le reste (semer, nourrir les bêtes, bâtir jusqu'au
   lot 4) puise encore dans tous les coffres) ; 4. le plan fantôme et la tâche « Bâtir ».
+- **F23 — Le coffre commun, les coffres des villageois et des commerces.** Chaque villageois a **son petit coffre** dans
+  sa maison (il le bâtit lui-même en achetant ses matériaux ; plus tard, il pourra l'acheter chez un marchand du
+  village) ; **chaque commerce a son coffre** dans son local ; un **coffre commun**, près de la place du village, est le
+  marché : le joueur et les villageois y déposent, les villageois y achètent directement, et **le déposant est payé**
+  au prix de l'île (un revenu taxé) ; le joueur reprend ses dépôts gratuitement et achète ceux des villageois. Le
+  coffre commun **remplace l'étal**. L'artisan achète ses matières **au coffre commun** (plus aux coffres du joueur) ;
+  les employés ne changent pas (leur produit va aux coffres du joueur). Les lots : A. le coffre commun et le marché,
+  l'étal retiré (**fait** : `bourse.js`, la fenêtre `js/ui/commun.js`, les commandes `commun.deposer`,
+  `commun.reprendre`, `commun.acheter`, le dessin de la caisse de collecte, garnie ou vide) ; B. les commerces (le coffre du local,
+  l'achat au coffre commun, le travail à façon par ce coffre) ; C. le coffre de la maison (le villageois achète ses
+  planches, le bâtit et le pose) ; D. les villageois à leur compte déposent leur surplus au coffre commun ; E. le plan
+  fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

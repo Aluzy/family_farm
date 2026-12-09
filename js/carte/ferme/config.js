@@ -434,7 +434,7 @@ const CULTURE_MONTE = 0;
     // un appui sur le four ou la cuisinière ouvre la fenêtre de sa station ; sur le panneau, la
     // batterie, le puits, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
-    fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', etal: 'etal', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
+    fenetres: { panneau_village: 'place', tableau_liege: 'place', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
       rouet_metier: 'commerce', enseigne_mercerie: 'commerce', etabli_epicerie: 'commerce', enseigne_epicerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
@@ -622,8 +622,8 @@ const CULTURE_MONTE = 0;
     // suit le blé qu'ils contiennent)
     'distributeur_0', 'distributeur_1', 'distributeur_2', 'distributeur_3', 'distributeur_4',
     'mangeoire_grain_vide', 'mangeoire_grain_pleine',
-    // l'étal du joueur (l'île à bâtir, fiche I4 : scripts/batiments/etal.py) : vide, ou garni de ce qu'il vend
-    'etal_vide', 'etal_garni',
+    // le coffre commun (docs/jeu.md F23 : la caisse de collecte) : vide, ou garni de ce qu'on y a déposé
+    'coffre_commun_vide', 'coffre_commun_garni',
     // le râtelier de l'Écurie (scripts/personnage/cheval.py)
     'ratelier',
     // le four, redessiné par le joueur (scripts/batiments/four.py) : éteint, puis les images de son feu (FOUR)

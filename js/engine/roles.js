@@ -69,7 +69,7 @@ export const GRILLE_ILE = Object.freeze({
   // (l'ami jardinier : il produit, vend, se lie, outille ; il fabrique à l'Atelier — un outil à confier, un meuble)
   'atelier.fabriquer': 'jardinier',
   'villageois.outil': 'jardinier', 'commerce.suggerer': 'jardinier',
-  'etal.mettre': 'jardinier', 'etal.reprendre': 'jardinier',
+  'commun.deposer': 'jardinier', 'commun.reprendre': 'jardinier', 'commun.acheter': 'jardinier',
   'chronique.epingler': 'jardinier', 'chronique.noter': 'jardinier',
   // (le bâtisseur : ce qui dépense la caisse ou règle le village au quotidien)
   'commerce.acheter': 'batisseur', 'commerce.commander': 'batisseur',

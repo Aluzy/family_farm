@@ -209,7 +209,7 @@ export const ENCYCLOPEDIE = {
      "liens": [
       "taches",
       "tableau_villageois",
-      "etal",
+      "coffre_commun",
       "bac"
      ],
      "decouverte": [
@@ -217,9 +217,9 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "etal",
-     "terme": "L'étal et la bourse",
-     "description": "La bourse d'un villageois sert à ses plaisirs. L'étal (Atelier : des planches et des fibres), posé dehors, est ta boutique : tu y mets jusqu'à 6 sortes d'objets de l'inventaire. En fin d'après-midi, un villageois vient y acheter ce qu'il adore, ce dont il a besoin (un vêtement, un meuble pour sa maison), puis ce qu'il aime, s'il peut le payer : ses pièces sont pour toi, et il est plus heureux cette nuit-là. Avec assez de pièces, il commande aussi au bac un objet qu'il adore.",
+     "id": "coffre_commun",
+     "terme": "Le coffre commun et la bourse",
+     "description": "La bourse d'un villageois sert à ses plaisirs. Le coffre commun (Atelier : des planches et un lingot de fer), posé près de la place du village, à 10 cases au plus du panneau, est le marché de l'île : tu y déposes ce que tu veux vendre, jusqu'à 24 cases. En fin d'après-midi, un villageois vient y acheter ce qu'il adore, ce dont il a besoin (un vêtement, un meuble pour sa maison), puis ce qu'il aime, s'il peut le payer : ses pièces vont à qui l'a déposé, et il est plus heureux cette nuit-là. Tu reprends ce que tu y as mis sans rien payer, et tu achètes ce que les villageois y ont déposé. Avec assez de pièces, un villageois commande aussi au bac un objet qu'il adore.",
      "liens": [
       "part",
       "villageois",
@@ -294,7 +294,7 @@ export const ENCYCLOPEDIE = {
      "liens": [
       "commerces",
       "villageois",
-      "etal"
+      "coffre_commun"
      ],
      "decouverte": [
       "villageois"
@@ -850,7 +850,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "atelier",
      "terme": "Atelier",
-     "description": "Le premier bâtiment : il se construit avec 3 bois et 3 pierres, puis se pose sur la carte. On y fabrique les planches, les murs, les fenêtres, les portes, la paillasse, le plancher, le chemin, la barrière, l'escalier, les blocs clés des bâtiments, le four et la cuisinière, le puits, les appareils (panneau, batterie, avec des lingots ; l'asperseur, avec du platine), et tout ce qui ne s'achète pas : les outils (houe, hache, pioche, faux, canne à pêche), de quoi attirer les bêtes (le nid garni d'une poule, la pierre à sel et le foin d'un mouton ou d'une vache, le licol et les friandises du cheval), la ruche, le bac à fleurs, la boîte aux lettres d'une maison de villageois, l'étal et le panneau du village. Ce qu'un artisan sait mieux faire viendra des commerces de l'île.",
+     "description": "Le premier bâtiment : il se construit avec 3 bois et 3 pierres, puis se pose sur la carte. On y fabrique les planches, les murs, les fenêtres, les portes, la paillasse, le plancher, le chemin, la barrière, l'escalier, les blocs clés des bâtiments, le four et la cuisinière, le puits, les appareils (panneau, batterie, avec des lingots ; l'asperseur, avec du platine), et tout ce qui ne s'achète pas : les outils (houe, hache, pioche, faux, canne à pêche), de quoi attirer les bêtes (le nid garni d'une poule, la pierre à sel et le foin d'un mouton ou d'une vache, le licol et les friandises du cheval), la ruche, le bac à fleurs, la boîte aux lettres d'une maison de villageois, le coffre commun et le panneau du village. Ce qu'un artisan sait mieux faire viendra des commerces de l'île.",
      "liens": [
       "bois_et_pierre",
       "fibre",
@@ -1023,10 +1023,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "meubles",
      "terme": "Meubles",
-     "description": "Chaises, tables, tapis, lits (adulte, enfant ; deux lits côte à côte font un lit deux places), tables de chevet, canapés, tables basses, tableaux, mais aussi buffet, commode, armoires, bas de cuisine, poubelle, bibliothèques, lampadaire, coffre à jouets et dix plantes vertes : sur l'île, le menuisier les fait (la scierie, un commerce) : commandés, ils entrent dans ta maison ; ils se posent dans la maison, et un villageois peut en acheter un pour la sienne, à l'étal ou au comptoir du menuisier. Chacun élève pour de bon le bonheur que vise la famille (voir « Bonheur »). Une grille aide à les placer ; les tableaux s'accrochent à un mur. Presque tous se tournent (en mode Construire, le bouton ↻) : de face, de dos ou de profil ; de profil, un meuble long (la table, le canapé, l'armoire) prend sa longueur vers le haut. Les lits, les tableaux et le réfrigérateur restent de face.",
+     "description": "Chaises, tables, tapis, lits (adulte, enfant ; deux lits côte à côte font un lit deux places), tables de chevet, canapés, tables basses, tableaux, mais aussi buffet, commode, armoires, bas de cuisine, poubelle, bibliothèques, lampadaire, coffre à jouets et dix plantes vertes : sur l'île, le menuisier les fait (la scierie, un commerce) : commandés, ils entrent dans ta maison ; ils se posent dans la maison, et un villageois peut en acheter un pour la sienne, au coffre commun ou au comptoir du menuisier. Chacun élève pour de bon le bonheur que vise la famille (voir « Bonheur »). Une grille aide à les placer ; les tableaux s'accrochent à un mur. Presque tous se tournent (en mode Construire, le bouton ↻) : de face, de dos ou de profil ; de profil, un meuble long (la table, le canapé, l'armoire) prend sa longueur vers le haut. Les lits, les tableaux et le réfrigérateur restent de face.",
      "liens": [
       "maison",
-      "etal",
+      "coffre_commun",
       "commerces"
      ],
      "decouverte": [
@@ -1673,11 +1673,11 @@ export const ENCYCLOPEDIE = {
     {
      "id": "pieces",
      "terme": "Pièces",
-     "description": "Monnaie du jeu, obtenue en vendant les surplus de la ferme au port (et en honorant les commandes du bac, à l'étal quand un villageois y achète), et dépensée au port : les semences, le catalogue d'import, les niveaux du port ; et pour les améliorations.",
+     "description": "Monnaie du jeu, obtenue en vendant les surplus de la ferme au port (et en honorant les commandes du bac, au coffre commun quand un villageois y achète ce que tu as déposé), et dépensée au port : les semences, le catalogue d'import, les niveaux du port ; et pour les améliorations.",
      "liens": [
       "port",
       "import",
-      "etal"
+      "coffre_commun"
      ],
      "decouverte": [
       "depart"

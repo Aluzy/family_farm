@@ -336,6 +336,43 @@ function migrerCoffres(state) {
   } else delete state.coffresEnMain;
 }
 
+// F22 lot A : l'étal du joueur devient le coffre commun. L'étal posé devient le coffre commun, sur sa case ; un étal
+// en main, un coffre commun ; ce qui était en vente y reste, déposé par le joueur.
+function etalEnCoffreCommun(state) {
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (objet(state.blocs)) for (const [t, sorte] of Object.entries(state.blocs)) if (sorte === 'etal') state.blocs[t] = 'coffre_commun';
+  const V = Array.isArray(state.villageois) ? state.villageois.filter(objet) : [];
+  const stores = [state.inventaire, ...(objet(state.coffres) ? Object.values(state.coffres).map((k) => (objet(k) ? k.items : null)) : []), ...V.map((v) => (objet(v.sac) ? v.sac.items : null))];
+  for (const store of stores) {
+    if (!objet(store) || !('etal' in store)) continue;
+    const L = Array.isArray(store.etal) ? store.etal : [];
+    delete store.etal;
+    if (L.length) store.coffre_commun = [...(Array.isArray(store.coffre_commun) ? store.coffre_commun : []), ...L];
+  }
+  if (objet(state.etal)) {
+    const E = objet(state.etal.objets) ? state.etal.objets : {};
+    for (const [o, n] of Object.entries(E)) {
+      const q = Math.floor(Number(n)) || 0;
+      if (q <= 0 || !DATA.OBJETS[o]) continue;
+      if (!objet(state.commun)) state.commun = { lots: {}, avis: [] };
+      if (!objet(state.commun.lots)) state.commun.lots = {};
+      state.commun.lots[o] = [...(Array.isArray(state.commun.lots[o]) ? state.commun.lots[o] : []), { par: 'joueur', n: q }];
+    }
+    delete state.etal;
+  }
+  // (le coffre commun : des lots lisibles)
+  if (objet(state.commun)) {
+    const C = state.commun;
+    if (!objet(C.lots)) C.lots = {};
+    for (const o of Object.keys(C.lots)) {
+      const L = Array.isArray(C.lots[o]) && DATA.OBJETS[o] ? C.lots[o].filter((l) => objet(l) && (l.par === 'joueur' || typeof l.par === 'string') && Number.isInteger(l.n) && l.n > 0) : [];
+      if (L.length) C.lots[o] = L;
+      else delete C.lots[o];
+    }
+    if (!Array.isArray(C.avis)) C.avis = [];
+  }
+}
+
 export function reparerPartie(old) {
   const state = old && typeof old === 'object' && !Array.isArray(old) ? old : {};
   const seed = Number.isInteger(state.rngSeed) && state.rngSeed >= 0 ? state.rngSeed : 1;
@@ -366,6 +403,7 @@ export function reparerPartie(old) {
   for (const k of Object.keys(depart)) if (k !== 'version' && k !== 'carte') repare(state, k, depart[k], k, 0);
   if (remis.has('rngSeed')) state.rngSeed = seed;
   migrerCoffres(state);
+  etalEnCoffreCommun(state);
   // (F15, docs/jeu.md § 16 : une culture retirée des données, l'ail des ours, la salicorne : sa parcelle redevient vide)
   for (const liste of [state.potager && state.potager.parcelles, state.serre && state.serre.parcelles]) {
     if (!Array.isArray(liste)) continue;

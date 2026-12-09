@@ -147,8 +147,9 @@
      villageois.offrir    { id, objet }         lui offrir un cadeau (un par jour)
      villageois.accueillir { id }               le nouveau venu a frappé à sa porte : il est chez lui
    L'étal du joueur (l'île à bâtir, fiche I4 ; js/engine/bourse.js, l'inverse l'un de l'autre) :
-     etal.mettre      { objet, quantite }       mettre en vente à l'étal (de l'inventaire, puis du réfrigérateur)
-     etal.reprendre   { objet, quantite }       reprendre de l'étal (à l'inventaire)
+     commun.deposer   { objet, quantite }       déposer au coffre commun (du sac et des coffres, puis du réfrigérateur)
+     commun.reprendre { objet, quantite }       reprendre ce qu'on y a déposé (au sac)
+     commun.acheter   { objet, quantite }       acheter ce que les villageois y ont déposé (chacun paie son déposant)
    Le garde-manger commun et la cuisine du village (l'île à bâtir, fiche I3e ; js/engine/garde-manger.js, sans
    inverse : la même commande, oui à faux, reprend ce qu'elle a donné) :
      village.commun   { oui, sorte? }           rendre la boîte à nourriture (« boite ») ou le réfrigérateur (« frigo ») commun au village, ou non
@@ -191,7 +192,7 @@ import { pickUp } from './ramassage.js';
 import { recolterBac, semerBac } from './bacs.js';
 import { cueillirMassif } from './massifs.js';
 import { remplirTonnelet } from './tonnelets.js';
-import { acheterAuVillageois, changerStatut, mettreALEtal, reprendreDeLEtal } from './bourse.js';
+import { acheterAuVillageois, changerStatut, deposerAuCommun, joueurAcheteAuCommun, reprendreDuCommun } from './bourse.js';
 import { acheterAuCommerce, choisirLettres, commanderAuCommerce, ouvrirCommerce, rejoindreCommerce, suggererCommerce } from './artisans.js';
 import { epinglerLigne, noterLigne, renommerEtNoter } from './chronique.js';
 import { nomsDe } from './noms.js';
@@ -765,13 +766,17 @@ export const COMMANDES = {
     args: { case: 'case', oui: 'drapeau' },
     executer: (state, { case: c, oui }) => designerCuisine(state, c, oui),
   },
-  'etal.mettre': {
+  'commun.deposer': {
     args: { objet: 'objet', quantite: 'quantite' },
-    executer: (state, { objet, quantite }) => mettreALEtal(state, objet, quantite),
+    executer: (state, { objet, quantite }) => deposerAuCommun(state, objet, quantite),
   },
-  'etal.reprendre': {
+  'commun.reprendre': {
     args: { objet: 'objet', quantite: 'quantite' },
-    executer: (state, { objet, quantite }) => reprendreDeLEtal(state, objet, quantite),
+    executer: (state, { objet, quantite }) => reprendreDuCommun(state, objet, quantite),
+  },
+  'commun.acheter': {
+    args: { objet: 'objet', quantite: 'quantite' },
+    executer: (state, { objet, quantite }) => joueurAcheteAuCommun(state, objet, quantite),
   },
   'commerce.ouvrir': {
     args: { id: 'texte', sorte: 'texte' },

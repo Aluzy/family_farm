@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 802 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 803 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -695,6 +695,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/test_tube.png" width="48" height="48" alt=""> | 🧪 | [`test_tube.png`](test_tube.png) |
 | <img src="apercu/compass.png" width="48" height="48" alt=""> | 🧭 | [`compass.png`](compass.png) |
 | <img src="apercu/toolbox.png" width="48" height="48" alt=""> | 🧰 | [`toolbox.png`](toolbox.png) |
+| <img src="apercu/objet_coffre_commun.png" width="48" height="48" alt=""> | 🧰‍🟥 | [`objet_coffre_commun.png`](objet_coffre_commun.png) |
 | <img src="apercu/brick.png" width="48" height="48" alt=""> | 🧱 | [`brick.png`](brick.png) |
 | <img src="apercu/hd_mur_pierre_taille.png" width="48" height="48" alt=""> | 🧱‍⬜ | [`hd_mur_pierre_taille.png`](hd_mur_pierre_taille.png) |
 | <img src="apercu/hd_pierre_angle.png" width="48" height="48" alt=""> | 🧱‍📐 | [`hd_pierre_angle.png`](hd_pierre_angle.png) |
