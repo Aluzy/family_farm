@@ -53,7 +53,7 @@ export const SOMMEIL_BLOQUEES = new Set([
   'bac-semer', // (les bacs à fleurs : semer une graine de fleur)
   'tonnelet-remplir', // (le tonnelet : y mettre une tomme d'alpage, un moût de houblon)
   'compost-jeter', 'engrais-many', 'engrais-toggle', // (le bac à compost : y jeter des aliments ; prendre l'engrais en main, le glisser sur les cultures)
-  'etal-mettre', 'etal-reprendre', // (I4 : l'étal des villageois, comme la boîte)
+  'commun-deposer', 'commun-reprendre', 'commun-acheter', // (F22 : le coffre commun, comme la boîte)
   'commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', // (I5a : ouvrir un commerce, y acheter, lui commander une pièce ; les lettres de son enseigne ; I5b : le rejoindre en second)
 ]);
 

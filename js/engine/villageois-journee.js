@@ -10,7 +10,7 @@ import { humeurVillageois, trouverVillageois, villageoisDe } from './villageois.
 import { connaissance } from './villageois-liens.js';
 import { manqueDit, postesDe, signatureTaches, tacheDef, travailleAujourdhui } from './taches.js';
 import { entraidesDuJour, foyerDe, liensSignature } from './liens.js';
-import { achatsDuJour, achatsSignature, caseEtal, devantEtal, phraseEtal } from './bourse.js';
+import { achatsDuJour, achatsSignature, caseCommun, devantCommun, phraseCommun } from './bourse.js';
 import { achatsCommercesDuJour, commerceDe, commercesSignature, devantComptoir, localDe, phraseComptoir } from './artisans.js';
 import { brefDesTraits, butsDesTraits, horaireDesTraits, soirDesTraits, traitsDe } from './traits.js';
 import { feteDuJourVillage, presentsALaFete, signatureFetes } from './fetes-village.js';
@@ -90,7 +90,7 @@ const TABLES_DEHORS = new Set(['table_jardin', 'table_rondins']);
 const TABLES = new Set([...TABLES_DEHORS, 'meuble_table']);
 export const ETATS_VILLAGEOIS = ['lever', 'dehors', 'repas', 'flaner', 'rentrer', 'dormir', 'repos', 'abri', 'recoit', 'travail'];
 // (I3b+ : les buts d'une sortie, SOCIAL.BUTS ; le but d'un segment : seg.but.sorte)
-export const BUTS_VILLAGEOIS = ['visite', 'rdv', 'promenade', 'eau', 'jardin', 'betes', 'ouvrage', 'port', 'banc', 'jeu', 'etal', 'fete', 'commerce'];
+export const BUTS_VILLAGEOIS = ['visite', 'rdv', 'promenade', 'eau', 'jardin', 'betes', 'ouvrage', 'port', 'banc', 'jeu', 'commun', 'fete', 'commerce'];
 
 const graineDe = (state) => farmSeed(state) || 'ile';
 const jourDe = (state) => Math.max(1, Math.floor(Number(state && state.day) || 1));
@@ -444,16 +444,16 @@ function calculerJournee(state, jour, V, L) {
   return out;
 }
 
-// I4 (bourse.js) : ceux qui vont à l'étal aujourd'hui y passent un créneau de l'après-midi, le premier qui commence
-// après le travail (TACHES.TRAVAIL) et qu'il ne fait pas avec un autre (sinon le dernier) ; devant l'étal (bourse.js
-// devantEtal),
-// tourné vers lui (le but « etal », son emoji et ce qu'il dit en arrivant). Remplit x.plan.
+// I4, F22 (bourse.js) : ceux qui vont au coffre commun aujourd'hui y passent un créneau de l'après-midi, le premier qui
+// commence après le travail (TACHES.TRAVAIL) et qu'il ne fait pas avec un autre (sinon le dernier) ; devant le coffre
+// commun (bourse.js devantCommun), tourné vers lui (le but « commun », son emoji et ce qu'il dit en arrivant). Remplit
+// x.plan.
 function planDesAchats(state, jour, gens, prendre) {
-  const achats = achatsDuJour(state, jour), etal = caseEtal(state), devant = devantEtal(state);
-  if (!achats.size || etal === null || !devant.length) return;
+  const achats = achatsDuJour(state, jour), commun = caseCommun(state), devant = devantCommun(state);
+  if (!achats.size || commun === null || !devant.length) return;
   const plages = Array.isArray((DATA.TACHES || {}).TRAVAIL) ? DATA.TACHES.TRAVAIL : [];
   const fin = plages.length ? Math.max(...plages.map((p) => p[1])) : 16.5;
-  const emoji = ((DATA.VILLAGE.BOURSE || {}).ETAL || {}).EMOJI || '';
+  const emoji = ((DATA.VILLAGE.BOURSE || {}).COMMUN || {}).EMOJI || '';
   for (const x of gens) {
     const a = achats.get(x.v.id);
     if (!a) continue;
@@ -461,13 +461,13 @@ function planDesAchats(state, jour, gens, prendre) {
     // (tout l'après-midi avec d'autres : le dernier créneau, l'autre ira seul)
     const p = libres.find((q) => q.x >= fin - 1e-9) || libres[libres.length - 1] || x.apres[x.apres.length - 1];
     if (!p) continue;
-    const t = devant.find((c) => prendre(`etal:${p.k}`, c)) ?? devant[0];
-    x.plan.set(p.k, { etat: 'dehors', lieu: { genre: 'devant', case: t, vers: etal }, but: { sorte: 'etal', cle: `etal:${x.v.id}:${jour}`, avec: [], emoji, dit: phraseEtal(state, x.v.id, a.objet), objet: a.objet } });
+    const t = devant.find((c) => prendre(`commun:${p.k}`, c)) ?? devant[0];
+    x.plan.set(p.k, { etat: 'dehors', lieu: { genre: 'devant', case: t, vers: commun }, but: { sorte: 'commun', cle: `commun:${x.v.id}:${jour}`, avec: [], emoji, dit: phraseCommun(state, x.v.id, a.objet), objet: a.objet } });
   }
 }
 
 // Fiche I5a (artisans.js) : ceux qui vont au comptoir d'un commerce aujourd'hui y passent un créneau de l'après-midi
-// (après le travail, pas celui de l'étal ni un qu'il fait avec un autre ; sinon le dernier) : dans la pièce du
+// (après le travail, pas celui du coffre commun ni un qu'il fait avec un autre ; sinon le dernier) : dans la pièce du
 // commerce, devant le comptoir, tourné vers lui (le but « commerce », son emoji et ce qu'il dit en arrivant).
 function planDesCommerces(state, jour, gens, prendre) {
   const achats = achatsCommercesDuJour(state, jour);
@@ -480,7 +480,7 @@ function planDesCommerces(state, jour, gens, prendre) {
     if (!a) continue;
     const c = commerceDe(state, a.commerce), l = c && localDe(state, c), devant = c ? devantComptoir(state, c) : [];
     if (!l || l.comptoir === null || !devant.length) continue;
-    const libres = x.apres.filter((p) => { const q = x.plan.get(p.k); return !(q && q.but && ((q.but.avec && q.but.avec.length) || q.but.sorte === 'etal')); });
+    const libres = x.apres.filter((p) => { const q = x.plan.get(p.k); return !(q && q.but && ((q.but.avec && q.but.avec.length) || q.but.sorte === 'commun')); });
     const p = libres.find((q) => q.x >= fin - 1e-9) || libres[libres.length - 1];
     if (!p) continue;
     const t = devant.find((q) => prendre(`commerce:${p.k}`, q)) ?? devant[0];

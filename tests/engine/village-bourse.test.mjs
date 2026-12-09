@@ -1,17 +1,18 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : la part, la bourse et l'étal (docs/jeu.md ; js/engine/bourse.js).
+   Tests du chantier « l'île à bâtir » : la part, la bourse et le coffre commun (docs/jeu.md ; js/engine/bourse.js).
    - la part : prise sur le produit, jamais sur la caisse (B-1 : pas de dette) ; ce qui ne se mange pas d'abord, les
      graines en dernier ; le reste attend le lendemain ; la tournée du port ne prend rien ; la nuit l'écrit (J.part) ;
    - le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; l'import à lui (l'argent quitte l'île),
      livré au passage suivant ; ce qui se mange, il le mange ;
-   - l'étal : poser, mettre en vente, reprendre, les refus ; qui y va (ses goûts, ce qui lui manque, sa bourse), son
-     créneau devant l'étal, l'achat au milieu de son créneau, puis la nuit ; un achat par jour ; jamais ce qu'il
-     déteste ; son plaisir ; des entiers partout ;
-   - le joueur automatique pose un étal et le garnit ; la sauvegarde (92 → 93) et les commandes.
+   - le coffre commun : poser près de la place, déposer, reprendre, acheter, les refus ; qui y va (ses goûts, ce qui lui
+     manque, sa bourse, pas ses propres dépôts), son créneau devant le coffre, l'achat au milieu de son créneau, puis
+     la nuit ; le déposant payé ; un achat par jour ; jamais ce qu'il déteste ; son plaisir ; des entiers partout ;
+   - le joueur automatique pose le coffre commun et le garnit ; l'étal d'avant repris ; les commandes.
    Lancer seul : node tests/run-tests.mjs village-bourse.
    ========================================================================== */
 
-import { achatsDuJour, achatsNuit, addItem, arriverVillageois, avancerAchats, avancerBac, awakeMsAtHour, botEtal, caseEtal, countItem, DATA, devantEtal, enVenteAlEtal, envieDe, executerCommande, journeeDuVillage, mangerSesProvisions, mettreALEtal, partDue, poserEtalLibre, portDe, prendreAvisEtal, prendrePart, prixIle, prixImport, reprendreDeLEtal, runNight, testMaisonVillageois, valeurIle, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
+import { achatsDuJour, achatsNuit, addItem, aPortee, arriverVillageois, auCommun, avancerAchats, avancerBac, awakeMsAtHour, botCommun, caseCommun, countItem, DATA, deposerAuCommun, deposerAuCommunPar, devantCommun, enVenteAuCommun, envieDe, executerCommande, joueurAcheteAuCommun, journeeDuVillage, mangerSesProvisions, partDue, poserCommunLibre, portDe, prendreAvisCommun, prendrePart, prixIle, prixImport, reparerPartie, reprendreDuCommun, runNight, testMaisonVillageois, valeurIle, vendableAuCommun, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
+import { casePlace, refusPoseIle } from '../../js/engine/ile/village.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -120,60 +121,98 @@ test('le bac du moteur : à son arrivée, avancerBac vend les paniers', () => {
   assertEqual(v.bourse, valeurIle('laine'), 'vendue au passage du bac');
 });
 
-/* ---------- l'étal ---------- */
+/* ---------- le coffre commun ---------- */
 
-test('l\'étal : posé dehors, deux cases ; mettre en vente, reprendre ; les refus', () => {
+test('le coffre commun : près de la place ; déposer, reprendre, les refus', () => {
   const { s } = ile();
   addItem(s, 'tomate', 30); addItem(s, 'lingot_fer', 2);
-  assert(!mettreALEtal(s, 'tomate', 1).ok, 'sans étal posé : refusé');
-  const r = poserEtalLibre(s, true);
+  assert(!deposerAuCommun(s, 'tomate', 1).ok, 'sans coffre commun posé : refusé');
+  const r = poserCommunLibre(s, true);
   assert(r.ok, r.error);
-  assertEqual(caseEtal(s), r.case);
-  assertEqual(devantEtal(s).length, 2, 'deux cases devant');
-  assert(mettreALEtal(s, 'tomate', 5).ok);
-  assertEqual([countItem(s, 'tomate'), enVenteAlEtal(s)[0].n, enVenteAlEtal(s)[0].prix], [25, 5, prixIle('tomate')], 'de l\'inventaire à l\'étal, au prix de l\'île');
-  assert(!mettreALEtal(s, 'lingot_fer', 1).ok, 'ce qui ne se vend pas');
-  assert(!mettreALEtal(s, 'tomate', BO.ETAL.QUANTITE).ok || enVenteAlEtal(s)[0].n <= BO.ETAL.QUANTITE, 'pas plus de QUANTITE');
-  assert(reprendreDeLEtal(s, 'tomate', 2).ok);
-  assertEqual(countItem(s, 'tomate'), 30 - enVenteAlEtal(s)[0].n, 'reprises');
+  assertEqual(caseCommun(s), r.case);
+  assert(aPortee(casePlace(s), r.case), 'à portée du panneau du village');
+  assert(devantCommun(s).length >= 1, 'des cases devant');
+  assert(deposerAuCommun(s, 'tomate', 5).ok);
+  assertEqual([countItem(s, 'tomate'), enVenteAuCommun(s)[0].n, enVenteAuCommun(s)[0].prix, enVenteAuCommun(s)[0].joueur], [25, 5, prixIle('tomate'), 5], 'de l\'inventaire au coffre commun, au prix de l\'île');
+  assert(!deposerAuCommun(s, 'lingot_fer', 1).ok || vendableAuCommun('lingot_fer'), 'ce qui ne se vend pas');
+  assert(!deposerAuCommun(s, 'coffre_commun', 1).ok, 'pas un objet du village');
+  assert(reprendreDuCommun(s, 'tomate', 2).ok);
+  assertEqual(countItem(s, 'tomate'), 30 - auCommun(s, 'tomate'), 'reprises');
+  // ce qu'un villageois y a mis ne se reprend pas : il s'achète
+  deposerAuCommunPar(s, 'vg-x', 'tomate', 4);
+  assertEqual(auCommun(s, 'tomate', { sauf: 'joueur' }), 4);
+  const avant = countItem(s, 'tomate');
+  assert(reprendreDuCommun(s, 'tomate', 99).ok);
+  assertEqual([countItem(s, 'tomate') - avant, auCommun(s, 'tomate')], [3, 4], 'seulement les siennes');
+  assert(!reprendreDuCommun(s, 'tomate', 1).ok, 'plus rien à lui');
   // les commandes
-  assert(executerCommande(s, { type: 'etal.mettre', args: { objet: 'tomate', quantite: 1 } }).ok);
-  assert(executerCommande(s, { type: 'etal.reprendre', args: { objet: 'tomate', quantite: 1 } }).ok);
+  assert(executerCommande(s, { type: 'commun.deposer', args: { objet: 'tomate', quantite: 1 } }).ok);
+  assert(executerCommande(s, { type: 'commun.reprendre', args: { objet: 'tomate', quantite: 1 } }).ok);
 });
 
-test('l\'achat : ce qu\'il adore, ce qui lui manque, ce qu\'il aime ; jamais ce qu\'il déteste ; sa bourse', () => {
+test('le coffre commun : posé loin de la place, refusé ; unique', () => {
+  const { s } = ile();
+  const p = casePlace(s);
+  assert(p !== null, 'la place');
+  const loin = p + 12;
+  assert(refusPoseIle(s, 'coffre_commun', [loin]) !== null, 'à plus de PORTEE cases du panneau : refusé');
+  const r = poserCommunLibre(s, true);
+  assert(r.ok, r.error);
+  addItem(s, 'coffre_commun', 1);
+  assert(!poserCommunLibre(s).ok, 'un seul coffre commun');
+});
+
+test('le joueur achète ce qu\'un villageois a déposé : ses pièces au déposant', () => {
+  const { s, V: [v] } = ile();
+  assert(poserCommunLibre(s, true).ok);
+  v.bourse = 0;
+  assertEqual(deposerAuCommunPar(s, v.id, 'tomate', 3), 3);
+  s.pieces = 1000;
+  const r = joueurAcheteAuCommun(s, 'tomate', 2);
+  assert(r.ok, r.error);
+  assertEqual([s.pieces, v.bourse, countItem(s, 'tomate'), auCommun(s, 'tomate')], [1000 - 2 * prixIle('tomate'), 2 * prixIle('tomate'), 2, 1], 'payé au déposant');
+  assert(executerCommande(s, { type: 'commun.acheter', args: { objet: 'tomate', quantite: 1 } }).ok);
+  assert(!joueurAcheteAuCommun(s, 'tomate', 1).ok, 'plus rien');
+  s.pieces = 0;
+  deposerAuCommunPar(s, v.id, 'tomate', 1);
+  assert(!joueurAcheteAuCommun(s, 'tomate', 1).ok, 'sans le sou');
+});
+
+test('l\'achat : ce qu\'il adore, ce qui lui manque, ce qu\'il aime ; jamais ce qu\'il déteste ; sa bourse ; pas ses dépôts', () => {
   const { s, V: [v] } = ile();
   gouts(v, { tarte_pommes: 'adore', fraise: 'aime', tomate: 'deteste' });
   assertEqual([envieDe(v, 'tarte_pommes'), envieDe(v, 'fraise'), envieDe(v, 'tomate'), envieDe(v, 'carotte')], ['adore', 'aime', null, null]);
   assertEqual(envieDe(v, 'manteau_chaud'), 'besoin', 'un vêtement qui lui manque');
   v.affaires = { manteau_chaud: 1 };
   assertEqual(envieDe(v, 'manteau_chaud'), null, 'une fois');
-  assert(poserEtalLibre(s, true).ok);
+  assert(poserCommunLibre(s, true).ok);
   addItem(s, 'tomate', 5); addItem(s, 'fraise', 5); addItem(s, 'tarte_pommes', 2);
-  mettreALEtal(s, 'tomate', 5); mettreALEtal(s, 'fraise', 5);
+  deposerAuCommun(s, 'tomate', 5); deposerAuCommun(s, 'fraise', 5);
   v.bourse = 0;
   assertEqual(achatsDuJour(s).size, 0, 'sans le sou : il ne vient pas');
   v.bourse = 100;
   assertEqual(achatsDuJour(s).get(v.id).objet, 'fraise', 'ce qu\'il aime (jamais ce qu\'il déteste)');
-  mettreALEtal(s, 'tarte_pommes', 2);
+  deposerAuCommunPar(s, v.id, 'tarte_pommes', 2);
+  assertEqual(achatsDuJour(s).get(v.id).objet, 'fraise', 'pas ce qu\'il a déposé lui-même');
+  deposerAuCommun(s, 'tarte_pommes', 2);
   assertEqual(achatsDuJour(s).get(v.id).objet, 'tarte_pommes', 'ce qu\'il adore d\'abord');
   v.bourse = prixIle('tarte_pommes') - 1;
   assertEqual(achatsDuJour(s).get(v.id).objet, 'fraise', 'ce qu\'il peut payer');
 });
 
-test('l\'achat dans la journée : son créneau devant l\'étal après le travail, l\'achat au milieu ; ses pièces au joueur ; un par jour', () => {
+test('l\'achat dans la journée : son créneau devant le coffre commun après le travail, l\'achat au milieu ; ses pièces au déposant ; un par jour', () => {
   const { s, V: [v, w] } = ile(2);
   gouts(v, { fraise: 'adore' }); gouts(w, { fraise: 'aime' });
-  assert(poserEtalLibre(s, true).ok);
+  assert(poserCommunLibre(s, true).ok);
   addItem(s, 'fraise', 1);
-  mettreALEtal(s, 'fraise', 1);
+  deposerAuCommun(s, 'fraise', 1);
   v.bourse = 50; w.bourse = 50;
   const A = achatsDuJour(s);
   assertEqual([A.has(v.id), A.has(w.id)], [true, false], 'une fraise : le premier (dans l\'ordre des id) la prend');
-  const seg = journeeDuVillage(s).get(v.id).find((x) => x.but && x.but.sorte === 'etal');
-  assert(seg, 'son créneau devant l\'étal');
-  assert(seg.de >= 16.5 - 1e-9 || seg.de >= 13, `l'après-midi (${seg.de})`);
-  assert(devantEtal(s).includes(seg.lieu.case) && seg.lieu.vers === caseEtal(s), 'devant l\'étal, tourné vers lui');
+  const seg = journeeDuVillage(s).get(v.id).find((x) => x.but && x.but.sorte === 'commun');
+  assert(seg, 'son créneau devant le coffre commun');
+  assert(seg.de >= 13, `l'après-midi (${seg.de})`);
+  assert(devantCommun(s).includes(seg.lieu.case) && seg.lieu.vers === caseCommun(s), 'devant le coffre, tourné vers lui');
   assert(seg.but.dit && seg.but.dit.toLowerCase().includes('fraise'), `ce qu'il dit : ${seg.but.dit}`);
   // avant le milieu : rien ; après : l'achat
   s.awakeMs = awakeMsAtHour(seg.de);
@@ -181,28 +220,29 @@ test('l\'achat dans la journée : son créneau devant l\'étal après le travail
   const caisse = s.pieces;
   s.awakeMs = awakeMsAtHour((seg.de + seg.a) / 2 + 0.01);
   assertEqual(avancerAchats(s), 1, 'il achète');
-  assertEqual([s.pieces - caisse, v.bourse, enVenteAlEtal(s).length], [prixIle('fraise'), 50 - prixIle('fraise'), 0], 'ses pièces au joueur ; l\'étal se vide');
+  assertEqual([s.pieces - caisse, v.bourse, enVenteAuCommun(s).length], [prixIle('fraise'), 50 - prixIle('fraise'), 0], 'ses pièces au joueur, qui l\'a déposée ; le coffre se vide');
   assert(Number.isInteger(s.pieces) && Number.isInteger(v.bourse), 'des entiers');
   assertEqual(v.plaisir, { jour: s.day, bonheur: BO.BONHEUR.adore }, 'son plaisir');
   assertEqual(v.provisions.fraise, 1, 'une fraise se mange : ses provisions');
-  const avis = prendreAvisEtal(s);
-  assertEqual(avis.map((a) => [a.id, a.objet, a.prix]), [[v.id, 'fraise', prixIle('fraise')]], 'la page le dira');
-  // le même jour, son créneau reste (il est allé à l'étal) ; pas d'autre achat
-  assert(journeeDuVillage(s).get(v.id).some((x) => x.but && x.but.sorte === 'etal'), 'son créneau reste');
-  addItem(s, 'fraise', 1);
-  mettreALEtal(s, 'fraise', 1);
+  const avis = prendreAvisCommun(s);
+  assertEqual(avis.map((a) => [a.id, a.objet, a.prix, a.par]), [[v.id, 'fraise', prixIle('fraise'), 'joueur']], 'la page le dira');
+  // le même jour, son créneau reste ; pas d'autre achat
+  assert(journeeDuVillage(s).get(v.id).some((x) => x.but && x.but.sorte === 'commun'), 'son créneau reste');
+  // une fraise déposée par v : w l'achète, et v est payé
+  const bv = v.bourse, bw = w.bourse;
+  deposerAuCommunPar(s, v.id, 'fraise', 1);
   s.awakeMs = awakeMsAtHour(18);
   avancerAchats(s);
   assertEqual(v.achats.length, 1, 'un achat par jour pour lui');
-  assertEqual([w.achats && w.achats.length, enVenteAlEtal(s).length], [1, 0], 'la fraise remise en vente : l\'autre, qui l\'aime, en profite');
+  assertEqual([w.achats && w.achats.length, enVenteAuCommun(s).length, v.bourse - bv, bw - w.bourse], [1, 0, prixIle('fraise'), prixIle('fraise')], 'l\'autre l\'achète : les pièces vont de l\'un à l\'autre');
 });
 
 test('la nuit fait l\'achat qu\'on n\'a pas vu ; son plaisir monte sa cible ; ce qu\'il a acheté le nourrit', () => {
   const { s, V: [v] } = ile();
   gouts(v, { tarte_pommes: 'adore' });
-  assert(poserEtalLibre(s, true).ok);
+  assert(poserCommunLibre(s, true).ok);
   addItem(s, 'tarte_pommes', 1);
-  mettreALEtal(s, 'tarte_pommes', 1);
+  deposerAuCommun(s, 'tarte_pommes', 1);
   v.bourse = 100;
   const t = copie(s), u = copie(s);
   assertEqual(achatsNuit(t), 1, 'la nuit : l\'achat');
@@ -213,19 +253,37 @@ test('la nuit fait l\'achat qu\'on n\'a pas vu ; son plaisir monte sa cible ; ce
   assert(!(J.mange && J.mange.tarte_pommes), 'pas comptée dans son repas de la boîte');
   // sans l'achat, la même nuit : sa cible de bonheur est plus basse
   const sans = copie(s);
-  sans.etal.objets = {};
+  sans.commun.lots = {};
   runNight(sans);
   assert(villageoisDe(u)[0].bonheur >= villageoisDe(sans)[0].bonheur, 'le plaisir d\'un achat');
 });
 
 /* ---------- le joueur automatique, la sauvegarde ---------- */
 
-test('le joueur automatique pose un étal et y met ce que les villageois aiment', () => {
+test('le joueur automatique pose le coffre commun et y dépose ce que les villageois aiment', () => {
   const { s, V: [v] } = ile();
   gouts(v, { fraise: 'adore' });
-  addItem(s, 'etal', 1);
+  addItem(s, 'coffre_commun', 1);
   addItem(s, 'fraise', DATA.SIMULATION.VIVRES_GARDES * 2 + 5);
-  assert(botEtal(s), 'l\'étal');
-  assert(caseEtal(s) !== null, 'posé');
-  assertEqual(enVenteAlEtal(s).map((x) => [x.objet, x.n]), [['fraise', DATA.SIMULATION.VILLAGEOIS.ETAL.PAR_OBJET]], 'garni');
+  assert(botCommun(s), 'le coffre commun');
+  assert(caseCommun(s) !== null, 'posé');
+  assertEqual(enVenteAuCommun(s).map((x) => [x.objet, x.n]), [['fraise', DATA.SIMULATION.VILLAGEOIS.COMMUN.PAR_OBJET]], 'garni');
+});
+
+test('la sauvegarde : l\'étal d\'avant devient le coffre commun, ses objets des dépôts du joueur', () => {
+  const { s } = ile();
+  const t = poserCommunLibre(s, true).case;
+  s.blocs[t] = 'etal';
+  delete s.commun;
+  s.etal = { objets: { fraise: 3 }, avis: [] };
+  // (l'objet « etal » n'existe plus : son lot, écrit à la main comme une vieille sauvegarde)
+  addItem(s, 'coffre_commun', 1);
+  s.inventaire.etal = s.inventaire.coffre_commun;
+  delete s.inventaire.coffre_commun;
+  const r = reparerPartie(s);
+  const u = r && r.blocs ? r : s;
+  assertEqual(u.blocs[t], 'coffre_commun', 'le bloc');
+  assertEqual([countItem(u, 'etal'), countItem(u, 'coffre_commun')], [0, 1], 'l\'objet');
+  assertEqual(u.etal, undefined);
+  assertEqual(auCommun(u, 'fraise', { seul: 'joueur' }), 3, 'ses objets');
 });

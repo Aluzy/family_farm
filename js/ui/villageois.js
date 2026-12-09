@@ -1,4 +1,4 @@
-import { bourseFicheHtml, direAvisEtal } from './etal.js';
+import { bourseFicheHtml, direAvisCommun } from './commun.js';
 import { competencesHtml } from './competences.js';
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
@@ -123,7 +123,7 @@ export function watchVillageois() {
   const avis = villageoisDe(state).some((v) => Array.isArray(v.avis) && v.avis.length);
   if (avis) direAvis();
   // (I4 : un achat à l'étal, une notification)
-  if (direAvisEtal()) change = true;
+  if (direAvisCommun()) change = true;
   // (I5a : une vente au comptoir d'un commerce, une commande livrée ; au réveil, une envie née)
   if (watchCommerces()) change = true;
   if (change || avis) {

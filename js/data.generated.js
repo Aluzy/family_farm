@@ -1619,7 +1619,15 @@ export const RAW_DATA = {
       "village": true,
       "retire": true
     },
-    "etal": { "nom": "Étal", "icone": "🛒‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
+    "coffre_commun": {
+      "nom": "Coffre commun",
+      "icone": "🧰‍🟥",
+      "prix": 30,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "village": true
+    },
     "comptoir_port": { "nom": "Comptoir du port", "icone": "⚓‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "panneau_village": {
       "nom": "Panneau du village",
@@ -2414,7 +2422,7 @@ export const RAW_DATA = {
       "boite_nourriture": { "entrees": { "planche": 3 }, "sortie": { "boite_nourriture": 1 }, "coefPrix": 135 },
       "boite_aux_lettres": { "entrees": { "planche": 2, "bois": 1 }, "sortie": { "boite_aux_lettres": 1 }, "village": true, "coefPrix": 145 },
       "pont_planches": { "entrees": { "planche": 3, "bois": 2 }, "sortie": { "pont_planches": 2 }, "village": true, "coefPrix": 145 },
-      "etal": { "entrees": { "planche": 4, "fibre": 3 }, "sortie": { "etal": 1 }, "village": true, "coefPrix": 145 },
+      "coffre_commun": { "entrees": { "planche": 10, "lingot_fer": 1 }, "sortie": { "coffre_commun": 1 }, "village": true, "coefPrix": 145 },
       "four_pierre": { "entrees": { "pierre": 8, "planche": 2 }, "sortie": { "four_pierre": 1 }, "coefPrix": 145 },
       "cuisiniere": { "entrees": { "pierre": 6, "planche": 4 }, "sortie": { "cuisiniere": 1 }, "coefPrix": 145 },
       "mortier": { "entrees": { "pierre": 4, "planche": 1 }, "sortie": { "mortier": 1 }, "coefPrix": 145 },
@@ -2696,15 +2704,13 @@ export const RAW_DATA = {
         "tourne": true,
         "village": true
       },
-      "etal": {
-        "nom": "Étal",
-        "objet": "etal",
+      "coffre_commun": {
+        "nom": "Coffre commun",
+        "objet": "coffre_commun",
         "dehors": true,
         "bloque": true,
         "unique": true,
-        "dessin": "etal_vide",
-        "largeur": 2,
-        "etal": true,
+        "commun": true,
         "village": true
       },
       "panneau_village": {
@@ -3763,7 +3769,7 @@ export const RAW_DATA = {
           "coffre",
           "boite_nourriture",
           "boite_aux_lettres",
-          "etal",
+          "coffre_commun",
           "refrigerateur",
           "four",
           "cuisiniere",
@@ -5265,7 +5271,7 @@ export const RAW_DATA = {
         "GARDER": ["champs"],
         "VERS": ["betes", "verger", "peche", "bois", "pierre", "fauchage", "cueillette"]
       },
-      "ETAL": { "PAR_OBJET": 2 },
+      "COMMUN": { "PAR_OBJET": 2 },
       "COMMERCES": [
         { "PALIER": 4, "SORTE": "forge", "MATIERES": { "minerai_fer": 12, "bois": 8 } },
         { "PALIER": 6, "SORTE": "mercerie", "MATIERES": {}, "GARDER": { "laine": 12 }, "AVANCE": 60 }
@@ -7127,7 +7133,7 @@ export const RAW_DATA = {
       },
       "ACTIVITE": {
         "visite": ["Je rends visite à un ami.", "On cause un peu, devant la porte.", "Je passais dire bonjour."],
-        "etal": ["Je fais mes courses à ton étal.", "Je regarde ce que tu vends.", "Ton étal est bien garni !"],
+        "commun": ["Je fais mes courses au coffre commun.", "Je regarde ce qu'il y a au coffre commun.", "Le coffre commun est bien garni !"],
         "commerce": ["Je fais un tour au comptoir.", "Je viens voir ce que l'artisan a fait aujourd'hui.", "Une petite emplette au commerce."],
         "rdv": ["On se retrouve entre amis.", "On bavarde un peu, ici.", "On refait le monde, sur la place."],
         "promenade": ["On se promène à deux.", "Un petit tour avec un ami.", "On marche un peu ensemble."],
@@ -8062,7 +8068,7 @@ export const RAW_DATA = {
     },
     "PART": 30,
     "BOURSE": {
-      "ETAL": { "PLACES": 6, "QUANTITE": 20, "EMOJI": "🛒" },
+      "COMMUN": { "CASES": 24, "EMOJI": "🧰" },
       "ACHATS": 1,
       "ACHATS_GARDES": 6,
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },

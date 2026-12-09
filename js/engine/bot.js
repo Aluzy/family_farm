@@ -1,4 +1,4 @@
-import { caseEtal, envieDe, mettreALEtal, vendableALEtal } from './bourse.js';
+import { auCommun, caseCommun, deposerAuCommun, envieDe, vendableAuCommun } from './bourse.js';
 import { DATA, dishPrice, ingredientOptions } from './catalog.js';
 import { EPS } from './base.js';
 import {
@@ -37,7 +37,7 @@ import { chainesSansCarte } from './chaines.js';
 import { sleep } from './night.js';
 import { casesDuTerrain, farmSeed, farmTerrain } from './terrain.js';
 import { createNewGame, houseRepaired, starterBlock } from './depart.js';
-import { poserEtalLibre, testBatir, testLabourerSerre, testLocalCommerce, testMaisonVillageois } from './testmode.js';
+import { poserCommunLibre, testBatir, testLabourerSerre, testLocalCommerce, testMaisonVillageois } from './testmode.js';
 import {
   acheterAuCommerce, commanderAuCommerce, commerceDuVillageois, commerceOuvertDeSorte, commercesOuverts, conditionsCommerce, defCommerce, enVenteAuCommerce,
   localLibre, locaux, ouvrirCommerce, recettesDe,
@@ -251,7 +251,7 @@ export function botVillageois(state) {
   botGardeManger(state, V);
   if (strat && strat.REATTRIBUER === false) return;
   botReattribuer(state, V);
-  botEtal(state, V);
+  botCommun(state, V);
   botCommerce(state, V);
 }
 
@@ -425,21 +425,22 @@ function farineDuVillage(state) {
   return menuDuVillage(state).some((r) => DATA.RECETTES[r].ingredients.some((i) => ingredientOptions(i).includes('farine'))) ? 2 * A * cuisiniers : 0;
 }
 
-// I4 (bourse.js) : l'étal. Dès qu'un villageois est là, il le fabrique et le pose ; chaque jour, il y met de ce qu'un
-// villageois adore, aime ou dont il a besoin (ETAL.PAR_OBJET unités au plus de chaque objet), sans passer sous
-// VIVRES_GARDES dans l'inventaire (deux fois autant de ce qui se mange : la boîte commune passe avant).
-export function botEtal(state, V = villageoisDe(state)) {
-  const E = DATA.SIMULATION.VILLAGEOIS && DATA.SIMULATION.VILLAGEOIS.ETAL;
+// I4, F22 (bourse.js) : le coffre commun. Dès qu'un villageois est là, il le fabrique et le pose près de la place ;
+// chaque jour, il y dépose de ce qu'un villageois adore, aime ou dont il a besoin (COMMUN.PAR_OBJET unités au plus de
+// chaque objet), sans passer sous VIVRES_GARDES dans l'inventaire (deux fois autant de ce qui se mange : la boîte
+// commune passe avant).
+export function botCommun(state, V = villageoisDe(state)) {
+  const E = DATA.SIMULATION.VILLAGEOIS && DATA.SIMULATION.VILLAGEOIS.COMMUN;
   if (!E || !V.some((v) => !v.enfant && !v.accueil)) return false;
-  if (caseEtal(state) === null) {
-    if (!countItem(state, 'etal') && !botFabriquer(state, 'etal')) return false;
-    if (!poserEtalLibre(state).ok) return false;
+  if (caseCommun(state) === null) {
+    if (!countItem(state, 'coffre_commun') && !botFabriquer(state, 'coffre_commun')) return false;
+    if (!poserCommunLibre(state).ok) return false;
   }
-  const garde = DATA.SIMULATION.VIVRES_GARDES || 0, deja = (state.etal && state.etal.objets) || {};
-  const voulus = Object.keys(inventoryCounts(state)).filter((o) => vendableALEtal(o) && V.some((v) => !v.enfant && envieDe(v, o))).sort();
+  const garde = DATA.SIMULATION.VIVRES_GARDES || 0;
+  const voulus = Object.keys(inventoryCounts(state)).filter((o) => vendableAuCommun(o) && V.some((v) => !v.enfant && envieDe(v, o))).sort();
   for (const o of voulus) {
-    const n = Math.min(E.PAR_OBJET - (deja[o] || 0), Math.floor(countItem(state, o)) - garde * (DATA.OBJETS[o].energie > 0 ? 2 : 1));
-    if (n > 0) mettreALEtal(state, o, n);
+    const n = Math.min(E.PAR_OBJET - auCommun(state, o, { seul: 'joueur' }), Math.floor(countItem(state, o)) - garde * (DATA.OBJETS[o].energie > 0 ? 2 : 1));
+    if (n > 0) deposerAuCommun(state, o, n);
   }
   return true;
 }

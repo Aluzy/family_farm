@@ -16,6 +16,7 @@ import { DATA } from '../catalog.js';
 import { ileDeLaPartie, estPartieIle } from './jeu.js';
 import { bourseVillage, payerParLeVillage } from './economie.js';
 import { choisirPortIle } from './port-ile.js';
+import { aPortee, porteeRayon } from '../inventory.js';
 
 const V = () => DATA.ILE.VILLAGE;
 
@@ -116,6 +117,13 @@ export function refusPoseIle(state, sorte, cases, libre = () => true) {
   if (!estPartieIle(state)) return null;
   if (sorte === V().PLACE && casePlace(state) !== null)
     return "Le village n'a qu'une place : son panneau est déjà posé.";
+  // (F22 : le coffre commun, près de la place)
+  if (DATA.ATELIER.BLOCS[sorte] && DATA.ATELIER.BLOCS[sorte].commun) {
+    const p = casePlace(state);
+    if (p === null) return "Le coffre commun se pose près de la place du village : pose d'abord son panneau.";
+    if (!aPortee(p, cases[0]))
+      return `Le coffre commun se pose à ${porteeRayon()} cases au plus du panneau du village.`;
+  }
   if (sorte !== V().PORT) return null;
   if (casePort(state) !== null) return "L'île n'a qu'un port : son comptoir est déjà posé.";
   const ile = ileDeLaPartie(state);

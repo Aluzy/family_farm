@@ -62,7 +62,6 @@ import { mondeCueillis, mondePris, noterIci } from '../engine/monde-recolte.js';
 import { botteFromStage, ramasserFromStage, verserChaineFromStage, verserFromStage, verserGrainFromStage } from './atelier.js';
 import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
-import { etalGarni } from '../engine/bourse.js';
 import { commercesOuverts, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
 import { chaines } from '../engine/chaines.js';
 import { distributeurDe, distributeurs, grainDans } from '../engine/distributeur.js';
@@ -675,8 +674,6 @@ function dessinPont(tile) {
 // meuble_distributeur_<0 à 4>.png : vide à plein), la mangeoire pleine tant qu'il en a.
 function dessinBloc(b, tile, sorte) {
   if (b.pont) return dessinPont(tile);
-  // (I4 : l'étal, garni tant qu'il a quelque chose en vente : assets/meuble_etal_<vide|garni>.png)
-  if (b.etal) return etalGarni(state) ? 'etal_garni' : 'etal_vide';
   // (fiches I5a, I5b, I5c : l'établi d'un commerce ouvert qui a une image `ouvert` : la forge allumée, ses braises
   // rougeoient ; le four du boulanger, son feu ; le rouet de la mercerie, qui tourne ; chantier.js stepFires,
   // BLOCS_CARTE.commerces)

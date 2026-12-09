@@ -56,9 +56,9 @@ import { paliersSuivis } from '../engine/paliers.js';
 import { renderBoite } from './boite.js';
 import { carteCuisineVillage, carteGardeManger } from './garde-manger.js';
 import { renderTonnelets } from './tonnelet.js';
-import { renderEtal } from './etal.js';
+import { renderCommun } from './commun.js';
 import { commerceFenetreOk, renderCommerce, renderCommerceOnglets } from './commerce.js';
-import { caseEtal } from '../engine/bourse.js';
+import { caseCommun } from '../engine/bourse.js';
 import { tonneletsPoses } from '../engine/tonnelets.js';
 import { renderComposts } from './compost.js';
 import { compostsPoses } from '../engine/compost.js';
@@ -310,10 +310,10 @@ export const STAGE_WINDOWS = {
     nom: 'Tonnelets', icone: DATA.TONNELET.ICONE, ok: () => tonneletsPoses(state).length > 0, bois: true,
     corps: () => renderTonnelets(),
   },
-  // L'étal du joueur (l'île à bâtir, fiche I4 ; un appui sur lui) : ce qui y est en vente aux villageois, y mettre.
-  etal: {
-    nom: 'Étal', icone: '🛒', ok: () => caseEtal(state) !== null, bois: true,
-    corps: () => renderEtal(),
+  // Le coffre commun (F22 lot A, il remplace l'étal ; un appui sur lui) : ce que chacun y a déposé, y déposer, acheter.
+  commun: {
+    nom: 'Coffre commun', icone: '🧰', ok: () => caseCommun(state) !== null, bois: true,
+    corps: () => renderCommun(),
   },
   // Un commerce d'artisan (l'île à bâtir, fiche I5a ; un appui sur son établi, son comptoir, son enseigne, ou la fiche
   // de l'artisan) : ce qu'il fait aujourd'hui, ce qu'il a en vente, lui commander une pièce ; un onglet par commerce.

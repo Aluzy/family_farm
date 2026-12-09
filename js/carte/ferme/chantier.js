@@ -1402,8 +1402,8 @@
         // (I4 : l'étal du joueur, deux cases de large et son auvent)
         // (I5a, I5b, I5c : l'établi, le comptoir et l'enseigne d'un commerce — ceux qui ouvrent sa fenêtre —, deux cases de
         // large ; l'établi et l'enseigne, hauts)
-        const win = BLOCS_CARTE.fenetres[e.sorte], commerce = win === 'commerce', large = e.sorte === 'etal' || commerce;
-        const h = e.sorte === 'refrigerateur' ? 34 : e.sorte === 'etal' ? 30 : commerce && e.sorte !== 'comptoir' ? 40 : 24, demi = large ? T + 2 : T / 2 + 2;
+        const win = BLOCS_CARTE.fenetres[e.sorte], commerce = win === 'commerce', large = commerce;
+        const h = e.sorte === 'refrigerateur' ? 34 : commerce && e.sorte !== 'comptoir' ? 40 : 24, demi = large ? T + 2 : T / 2 + 2;
         // (fiche I3e : la case du bloc touché, pour la cuisine du village : farm-stage.js la passe à la fenêtre)
         if (win && Math.abs(wx - e.x) <= demi && wy <= e.y + 2 && wy >= e.y - h) { this.blocTouche = e.case; return win; }
       }

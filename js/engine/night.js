@@ -326,9 +326,9 @@ function nuitEnLot(state) {
   // (I3c, taches.js : avant, chacun finit ses actions du jour ; sa nuit les met dans son journal)
   const taches = tachesNuit(state);
   if (taches) state.nuit.taches = taches;
-  // (fiche I4, bourse.js : l'achat à l'étal qu'on n'a pas vu se fait)
+  // (fiche I4, F22, bourse.js : l'achat au coffre commun qu'on n'a pas vu se fait)
   const achats = achatsNuit(state);
-  if (achats) state.nuit.achatsEtal = achats;
+  if (achats) state.nuit.achatsCommun = achats;
   // (fiche I5a, artisans.js : l'achat au comptoir qu'on n'a pas vu ; les jours de pratique, l'envie d'un commerce,
   // l'ancienneté de l'artisan, ce que l'amitié lui a appris)
   const artisans = artisansNuit(state);
