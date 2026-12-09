@@ -283,15 +283,23 @@ export function botCommerce(state, V = villageoisDe(state)) {
 // (I5b : une caisse sous AVANCE pièces — une artisane qui n'a pas de quoi acheter sa laine — : il lui commande, payées
 // d'avance, des pièces de la première recette dont le coffre a la matière ; ses pièces vont à sa bourse, elle achète la
 // matière au joueur, la pièce revient au joueur)
+// (F23 lot B : l'artisan achète au coffre commun : il y dépose les MATIERES, à son nom)
 function botEntretenirCommerce(state, S) {
-  for (const [o, n] of Object.entries(S.MATIERES || {})) fournir(state, o, Math.max(0, n - Math.floor(countItem(state, o))));
+  if (botPoserCommun(state)) {
+    for (const [o, n] of Object.entries(S.MATIERES || {})) {
+      const manque = n - auCommun(state, o, { seul: 'joueur' });
+      if (manque <= 0) continue;
+      fournir(state, o, Math.max(0, manque - Math.floor(countItem(state, o))));
+      deposerAuCommun(state, o, manque);
+    }
+  }
   const c = commercesOuverts(state).find((x) => x.sorte === S.SORTE), m = candidatDe(state, S.SORTE);
   if (c && m.jour !== state.day) {
     m.jour = state.day;
     parlerAmitie(state, HAMEAU_VILLAGE, c.qui);
-    const v = trouverVillageois(state, c.qui), garde = Math.max(0, Number((DATA.ARTISANS || {}).GARDE) || 0);
+    const v = trouverVillageois(state, c.qui);
     if (v && S.AVANCE > 0 && (v.bourse || 0) < S.AVANCE) {
-      const r = recettesDe(c.sorte).find((x) => (c.connues || []).includes(x.id) && Object.entries(x.entrees).every(([o, n]) => countItem(state, o) - garde >= n * 3));
+      const r = recettesDe(c.sorte).find((x) => (c.connues || []).includes(x.id) && Object.entries(x.entrees).every(([o, n]) => auCommun(state, o) >= n * 3));
       for (let k = (c.commandes || []).length; r && k < Math.max(1, Number((DATA.ARTISANS || {}).COMMANDES) || 1); k++) if (!commanderAuCommerce(state, c.id, r.id).ok) break;
     }
   }
@@ -429,13 +437,16 @@ function farineDuVillage(state) {
 // chaque jour, il y dépose de ce qu'un villageois adore, aime ou dont il a besoin (COMMUN.PAR_OBJET unités au plus de
 // chaque objet), sans passer sous VIVRES_GARDES dans l'inventaire (deux fois autant de ce qui se mange : la boîte
 // commune passe avant).
+// Le coffre commun posé (fabriqué au besoin, près de la place). → vrai : il l'est.
+function botPoserCommun(state) {
+  if (caseCommun(state) !== null) return true;
+  if (!countItem(state, 'coffre_commun') && !botFabriquer(state, 'coffre_commun')) return false;
+  return poserCommunLibre(state).ok;
+}
 export function botCommun(state, V = villageoisDe(state)) {
   const E = DATA.SIMULATION.VILLAGEOIS && DATA.SIMULATION.VILLAGEOIS.COMMUN;
   if (!E || !V.some((v) => !v.enfant && !v.accueil)) return false;
-  if (caseCommun(state) === null) {
-    if (!countItem(state, 'coffre_commun') && !botFabriquer(state, 'coffre_commun')) return false;
-    if (!poserCommunLibre(state).ok) return false;
-  }
+  if (!botPoserCommun(state)) return false;
   const garde = DATA.SIMULATION.VIVRES_GARDES || 0;
   const voulus = Object.keys(inventoryCounts(state)).filter((o) => vendableAuCommun(o) && V.some((v) => !v.enfant && envieDe(v, o))).sort();
   for (const o of voulus) {

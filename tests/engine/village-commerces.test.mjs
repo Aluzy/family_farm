@@ -20,7 +20,7 @@ import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { platsBonheur } from '../../js/engine/bonheur.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCommunTest, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -92,7 +92,7 @@ test('les trois filières dans la fourchette d\'I4 : chaque recette rend entre 1
 test('la scierie : des planches au comptoir, des meubles pour les maisons ; les autres seulement commandés', () => {
   const { s, V: [v] } = ile(1);
   const c = ouvrir(s, v, 'scierie');
-  addItem(s, 'bois', 60); addItem(s, 'planche', 40);
+  auCommunTest(s, 'bois', 60); auCommunTest(s, 'planche', 40);
   v.bourse = 1000;
   const faits = [];
   for (let k = 0; k < 8; k++) { const r = lotCommerce(s, v); if (r.ok) faits.push(r.lot.recette); }
@@ -103,13 +103,14 @@ test('la scierie : des planches au comptoir, des meubles pour les maisons ; les 
   assert(c.stock.meuble_chaise === 1, 'un de chaque meuble au comptoir (stock 1)');
   // (l'Atelier du joueur scie toujours : un commerce ne retire rien au joueur)
   s.atelier = { construit: true, niveau: DATA.ATELIER.NIVEAU };
+  addItem(s, 'bois', 10);
   assert(recetteDebloquee(s, 'planche') && craftStatus(s, 'planche').ok, 'le joueur scie lui-même');
 });
 
 test('un meuble commandé au menuisier entre dans la maison du joueur (son bonheur), jamais plus que la maison n\'en prend', () => {
   const { s, V: [v] } = ile(1);
   const c = ouvrir(s, v, 'scierie');
-  addItem(s, 'planche', 20);
+  auCommunTest(s, 'planche', 20);
   s.pieces = 1000; v.bourse = 0;
   const avant = (s.meubles || {}).table || 0;
   const k = commanderAuCommerce(s, c.id, 'meuble_table');
@@ -144,7 +145,7 @@ test('un villageois achète au menuisier le meuble qui manque à sa maison ; il 
 test('la boulangerie : le pain au four à bois ; un villageois sans provisions l\'achète et le mange à son repas', () => {
   const { s, V: [v, w] } = ile(2);
   const c = ouvrir(s, v, 'boulangerie');
-  addItem(s, 'farine', 40);
+  auCommunTest(s, 'farine', 40);
   v.bourse = 200;
   const r = lotCommerce(s, v);
   assert(r.ok && r.lot.recette === 'pain', 'une fournée');
@@ -172,7 +173,7 @@ test('la boulangerie : le pain au four à bois ; un villageois sans provisions l
 test('la fromagerie : la faisselle, puis la tomme en cave ; ses nuits d\'affinage ; une tomme commandée sort de cave pour le joueur', () => {
   const { s, V: [v] } = ile(1);
   const c = ouvrir(s, v, 'fromagerie');
-  addItem(s, 'lait', 30);
+  auCommunTest(s, 'lait', 30);
   v.bourse = 500;
   // (il garnit d'abord son comptoir de faisselles, STOCK ; puis il en met deux en cave : une tomme)
   for (let k = 0; k < AR.STOCK; k++) assertEqual(lotCommerce(s, v).lot.recette, 'faisselle');
@@ -234,7 +235,7 @@ test('trois commerces ouverts dans un village de huit ; trois lignes « commerce
   for (const [k, sorte] of SORTES.entries()) ouvrir(s, V[k], sorte);
   assertEqual(commercesDe(s).map((c) => c.sorte), SORTES);
   assert(plafondCommerces(s).max >= 3, 'huit villageois, le port au niveau 4');
-  addItem(s, 'bois', 40); addItem(s, 'farine', 40); addItem(s, 'lait', 40);
+  auCommunTest(s, 'bois', 40); auCommunTest(s, 'farine', 40); auCommunTest(s, 'lait', 40);
   for (const v of V.slice(0, 3)) v.bourse = 300;
   runNight(s);
   assertEqual(tableauVillage(s, 'hier').commerces.length, 3, 'trois lignes');

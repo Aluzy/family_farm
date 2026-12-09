@@ -14,6 +14,8 @@ import { gestesDe, toutVoir } from '../../js/engine/index.js';
 import { porteeAtelier as porteeAtelierAide } from '../../js/engine/atelier.js';
 import { porteeCuisine as porteeCuisineAide } from '../../js/engine/kitchen.js';
 import { porteeCommerce as porteeCommerceAide } from '../../js/engine/artisans.js';
+import { caseCommun as caseCommunAide, deposerAuCommunPar as deposerAuCommunParAide } from '../../js/engine/bourse.js';
+import { poserCommunLibre as poserCommunLibreAide } from '../../js/engine/testmode.js';
 import { coffreDe as coffreDeAide, freshLot as freshLotAide, listeCoffres as listeCoffresAide } from '../../js/engine/inventory.js';
 import { deposerSonSac as deposerSonSacAide } from '../../js/engine/taches.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
@@ -477,6 +479,13 @@ export function auCoffrePres(s, quoi, item, n) {
   if (!s.coffres || typeof s.coffres !== 'object') s.coffres = {};
   const k = s.coffres[ou[0]] || (s.coffres[ou[0]] = { items: {}, niveau: 1 });
   k.items[item] = [...(Array.isArray(k.items[item]) ? k.items[item] : []), freshLotAide(item, n)];
+  return s;
+}
+// F23 : `n` unités de `item` déposées au coffre commun au nom de `par` (le joueur, ou l'id d'un villageois) ; le coffre
+// commun posé au besoin, près de la place du village (poserPortEssai l'a posée).
+export function auCommunTest(s, item, n, par = 'joueur') {
+  if (caseCommunAide(s) === null) assert(poserCommunLibreAide(s, true).ok, 'le coffre commun');
+  assertEqual(deposerAuCommunParAide(s, par, item, n), n, `${n} ${item} au coffre commun`);
   return s;
 }
 export function toutDeposes(s) {

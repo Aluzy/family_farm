@@ -14,11 +14,11 @@
    Lancer seul : node tests/run-tests.mjs village-mercerie.
    ========================================================================== */
 
-import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, donnerOutil, enVenteAuCommerce, executerCommande, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour, ouvrirCommerce, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
+import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, auCommun, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, donnerOutil, enVenteAuCommerce, executerCommande, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour, ouvrirCommerce, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { auChaud } from '../../js/engine/villageois-journee.js';
-import { assert, assertEqual, auCoffre, auCoffrePres, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, auCoffrePres, auCommunTest, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS, M = AR.COMMERCES.mercerie;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -81,8 +81,8 @@ test('la mercerie : la tâche des bêtes, le rouet et le métier, son enseigne ;
 
 test('de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau teint, en trois jours d\'artisan', () => {
   const { s, v, c } = mercerie();
-  auCoffrePres(s, c, 'laine', 6 + AR.GARDE);
-  auCoffrePres(s, c, 'colorant_rouge', 1 + AR.GARDE);
+  auCommunTest(s, 'laine', 6);
+  auCommunTest(s, 'colorant_rouge', 1);
   const pieces = s.pieces, debut = s.day;
   // (nourris d'ingrédients de base : la cadence de leur tâche, sans le +1 d'un plat ; docs/jeu.md F19)
   boite(s, { patate: 400 });
@@ -96,7 +96,7 @@ test('de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau
   assertEqual(J(2).fait.manteau_chaud, 1, 'le troisième : il coud le manteau');
   assertEqual(teintesDe(c, 'manteau_chaud'), { rouge: 1 }, 'teint en rouge, gardé avec sa couleur');
   assert(s.pieces > pieces, 'la laine et le colorant payés au joueur');
-  assertEqual(countItem(s, 'laine'), AR.GARDE, 'GARDE laissé au coffre');
+  assertEqual(auCommun(s, 'laine'), 0, 'toute la laine prise au coffre commun');
   assertEqual(v.journal[v.journal.length - 1].tache, 'mercerie', 'son journal');
 });
 
@@ -121,10 +121,10 @@ test('la teinture : un colorant existant, la pièce teinte et son prix ; le joue
   assert(!r.ok && /villageois/.test(r.error), `les teintes sont pour les villageois : ${r.error}`);
   // (sans colorant, la pièce reste sans teinte ; le colorant le plus fourni d'abord)
   const { s: s2, v: v2, c: c2 } = mercerie();
-  addItem(s2, 'tissu', 3 + AR.GARDE);
+  auCommunTest(s2, 'tissu', 3);
   const r2 = lotCommerce(s2, v2);
   assert(r2.ok && r2.lot.recette === 'manteau_chaud' && !r2.lot.teinte, 'sans colorant : sans teinte');
-  addItem(s2, 'tissu', 3); addItem(s2, 'colorant_bleu', 2 + AR.GARDE); addItem(s2, 'colorant_jaune', 1 + AR.GARDE);
+  auCommunTest(s2, 'tissu', 3); auCommunTest(s2, 'colorant_bleu', 2); auCommunTest(s2, 'colorant_jaune', 1);
   const r3 = lotCommerce(s2, v2);
   assertEqual([r3.lot.recette, r3.lot.teinte], ['manteau_chaud', 'bleu'], 'le colorant qu\'il a le plus');
   assertEqual(teintesDe(c2, 'manteau_chaud'), { bleu: 1 });
@@ -207,7 +207,7 @@ test('à deux : quand le village a grandi, un second la rejoint (le joueur le d�
   const J = journeeDuVillage(s), tv = J.get(v.id).filter((x) => x.etat === 'travail'), tw = J.get(w.id).filter((x) => x.etat === 'travail');
   assert(tw.length >= tv.length - 1 && tv.some((a) => tw.some((b) => b.de < a.a && a.de < b.a && b.lieu.case !== a.lieu.case)), 'ensemble, chacun son poste');
   // (le second coud ; le titulaire file et tisse ; la bourse du titulaire paie)
-  addItem(s, 'laine', 4 + AR.GARDE); addItem(s, 'tissu', 3 + AR.GARDE);
+  auCommunTest(s, 'laine', 4); auCommunTest(s, 'tissu', 3);
   const bv = v.bourse, bw = w.bourse;
   const lw = lotCommerce(s, w), lv = lotCommerce(s, v);
   assertEqual([lw.lot.recette, lv.lot.recette], ['manteau_chaud', 'fil'], 'chacun son étape');
@@ -260,7 +260,7 @@ test('le joueur automatique : la forge ouverte, il prépare la mercerie (la berg
     id = botCommerce(s);
     // (la forge fait ses lots : les clous et charnières que le bot lui commande ou lui achète)
     const forge = commercesDe(s).find((c) => c.sorte === 'forge'), fv = trouverVillageois(s, forge.qui);
-    fv.bourse = 1000; addItem(s, 'minerai_fer', 20); addItem(s, 'bois', 20);
+    fv.bourse = 1000; auCommunTest(s, 'minerai_fer', 20); auCommunTest(s, 'bois', 20);
     for (let n = 0; n < 3; n++) lotCommerce(s, fv);
   }
   const mc = commercesDe(s).find((c) => c.sorte === 'mercerie');

@@ -8380,7 +8380,6 @@ export const RAW_DATA = {
     "LOTS_MAX": 5,
     "ANCIENNETE": 20,
     "STOCK": 4,
-    "GARDE": 2,
     "BAC": 1,
     "FACON": 25,
     "FACON_MIN": 2,

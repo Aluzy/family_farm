@@ -6,8 +6,8 @@
      dehors près de la porte) ; la décision du joueur, ce qui manque dit sans détour ; à l'ouverture, le nom, la
      chronique, la fête, la tâche du commerce ;
    - le travail : le poste devant l'établi ; LOTS lots par jour, un de plus avec l'ancienneté, jamais avec l'argent ;
-     les matières achetées au coffre de sa bourse (les pièces au joueur), son stock d'abord ; bourse vide : rien que
-     les commandes ; l'amitié lui apprend des pièces ;
+     les matières achetées au coffre commun de sa bourse (les pièces à chaque déposant), son stock d'abord ; bourse
+     vide : rien que les commandes ; l'amitié lui apprend des pièces ;
    - la vente : au joueur, aux villageois (leur créneau au comptoir, ce dont ils ont besoin), au bac ; le travail à
      façon ; les commandes payées ;
    - l'Atelier du joueur : ce que la forge fait, il ne le fait plus, seulement si une forge est ouverte ;
@@ -16,11 +16,11 @@
    Lancer seul : node tests/run-tests.mjs village-artisans.
    ========================================================================== */
 
-import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
+import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, auCommun, auCoffreDuCommerce, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';
-import { assert, assertEqual, auCoffre, auCoffrePres, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, auCoffrePres, auCommunTest, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -137,7 +137,7 @@ test('le travail : à l\'établi, LOTS lots par jour ; un de plus avec l\'ancien
   v.cadence = 0; // (le repas de la veille, F19 : ici, sans effet ; voir plus bas)
   assertEqual([lotsDuJour(c), actionsDuJour(s, v)], [AR.LOTS, AR.LOTS], 'LOTS');
   v.bourse = 100000;
-  auCoffrePres(s, c, 'minerai_fer', 200); auCoffrePres(s, c, 'bois', 200);
+  auCommunTest(s, 'minerai_fer', 200); auCommunTest(s, 'bois', 200);
   assertEqual(actionsDuJour(s, v), AR.LOTS, 'l\'argent ne change rien');
   c.jours = AR.ANCIENNETE;
   assertEqual(lotsDuJour(c), AR.LOTS + 1, 'l\'ancienneté : un lot de plus');
@@ -161,15 +161,18 @@ test('le travail : à l\'établi, LOTS lots par jour ; un de plus avec l\'ancien
   assertEqual(c.journal.find((x) => x.jour === s.day - 1).lots, AR.LOTS, 'le journal du commerce');
 });
 
-test('les matières : son stock d\'abord, puis le coffre, achetées de sa bourse au prix de vente (les pièces au joueur) ; bourse vide, rien', () => {
-  const { s, v, c } = forge();
+test('les matières : son stock d\'abord, puis le coffre commun, achetées de sa bourse au prix de l\'île (les pièces au déposant) ; bourse vide, rien', () => {
+  const { s, V: [, w], v, c } = forge();
+  // (le coffre du joueur ne compte plus : l'artisan achète au coffre commun, F23 lot B)
   addItem(s, 'minerai_fer', 8); addItem(s, 'bois', 8);
   v.bourse = 30;
+  assert(!lotCommerce(s, v).ok, 'rien au coffre commun');
+  auCommunTest(s, 'minerai_fer', 8); auCommunTest(s, 'bois', 8);
   const pieces = s.pieces, minerai = countItem(s, 'minerai_fer');
   const r = lotCommerce(s, v);
   assert(r.ok && r.lot.recette === 'lingot_fer', 'un lingot d\'abord (rien en vente)');
   const cout = 4 * prixArtisan('minerai_fer') + 3 * prixArtisan('bois');
-  assertEqual([s.pieces - pieces, 30 - v.bourse, minerai - countItem(s, 'minerai_fer')], [cout, cout, 4], 'payé au joueur, de sa bourse');
+  assertEqual([s.pieces - pieces, 30 - v.bourse, 8 - auCommun(s, 'minerai_fer'), countItem(s, 'minerai_fer')], [cout, cout, 4, minerai], 'payé au joueur, qui l\'a déposé, de sa bourse ; rien pris à son coffre');
   assertEqual(r.produit, { pieces: cout }, 'son produit pour le tableau : ce qu\'il a payé à la ferme');
   assertEqual(c.stock, { lingot_fer: 1 }, 'au comptoir');
   // (il fond d'abord, jusqu'à STOCK lingots ; puis des clous : de son lingot, rien acheté)
@@ -178,14 +181,17 @@ test('les matières : son stock d\'abord, puis le coffre, achetées de sa bourse
   const r2 = lotCommerce(s, v);
   assert(r2.ok && r2.lot.recette === 'clous' && s.pieces === p2, 'son stock d\'abord');
   assertEqual(c.stock, { lingot_fer: AR.STOCK - 1, clous: 4 });
-  // (GARDE : il laisse au coffre de quoi au joueur)
-  for (const o of ['minerai_fer', 'bois']) { const n = countItem(s, o); if (n) s.inventaire[o] = []; }
-  addItem(s, 'minerai_fer', 4); addItem(s, 'bois', 3 + AR.GARDE - 1);
-  v.bourse = 1000;
+  // (ce qu'un villageois a déposé : ses pièces vont à lui ; ce que l'artisan a déposé lui-même ne lui coûte rien)
+  c.stock = {};
+  s.commun.lots = {};
+  auCommunTest(s, 'minerai_fer', 4, w.id); auCommunTest(s, 'bois', 3, v.id);
+  v.bourse = 1000; w.bourse = 0;
+  const p3 = s.pieces;
   const r3 = lotCommerce(s, v);
-  assert(!r3.ok || r3.lot.recette !== 'lingot_fer', 'pas sous GARDE');
+  assert(r3.ok && r3.lot.recette === 'lingot_fer', 'le lingot');
+  assertEqual([w.bourse, 1000 - v.bourse, s.pieces - p3, r3.produit], [4 * prixArtisan('minerai_fer'), 4 * prixArtisan('minerai_fer'), 0, {}], 'le minerai payé au mineur, son bois gratuit');
   // (bourse vide : rien à son compte)
-  addItem(s, 'bois', 10); addItem(s, 'minerai_fer', 10);
+  auCommunTest(s, 'bois', 10); auCommunTest(s, 'minerai_fer', 10);
   c.stock = {};
   v.bourse = 0;
   assert(!lotCommerce(s, v).ok, 'bourse vide : il attend les commandes');
@@ -231,21 +237,31 @@ test('la vente : au joueur (ses pièces à l\'artisan), aux villageois (leur cr�
   assertEqual(v.bourse - vb2, out[c.id], 'pour sa bourse');
 });
 
-test('le travail à façon : le joueur apporte la matière et paie la façon ; la pièce lui revient, même bourse vide', () => {
+test('le travail à façon : le joueur dépose la matière dans le coffre du commerce et paie la façon ; la pièce lui revient, même bourse vide', () => {
   const { s, v, c } = forge();
   s.pieces = 300; v.bourse = 0;
-  assert(!commanderAuCommerce(s, c.id, 'clous', { facon: true }).ok, 'sans la matière');
   addItem(s, 'lingot_fer', 1);
+  assert(/coffre/.test(commanderAuCommerce(s, c.id, 'clous', { facon: true }).error), 'sans coffre au commerce');
+  auCoffrePres(s, c, 'bois', 1);
+  assert(/manque 1 lingot/.test(commanderAuCommerce(s, c.id, 'clous', { facon: true }).error), 'la matière dans son sac ne compte pas');
+  auCoffrePres(s, c, 'lingot_fer', 1);
   const k = commanderAuCommerce(s, c.id, 'clous', { facon: true });
   assert(k.ok, 'commandé');
   const facon = Math.max(AR.FACON_MIN, Math.floor((4 * prixArtisan('clous') * AR.FACON) / 100));
-  assertEqual([k.commande.prix, s.pieces, v.bourse, countItem(s, 'lingot_fer')], [facon, 300 - facon, facon, 0], 'la façon, la matière apportée');
+  assertEqual([k.commande.prix, s.pieces, v.bourse, auCoffreDuCommerce(s, c, 'lingot_fer')], [facon, 300 - facon, facon, 1], 'la façon ; la matière attend le lot au coffre du commerce');
   const avant = countItem(s, 'clous');
   const r = lotCommerce(s, v);
   assert(r.ok && r.lot.commande && r.lot.commande.facon, 'au lot suivant, avant le reste');
-  assertEqual([countItem(s, 'clous') - avant, c.commandes.length], [4, 0], 'les clous dans l\'inventaire');
-  // (payée d'avance : le prix de la pièce ; il achète la matière comme pour lui)
-  addItem(s, 'minerai_fer', 8); addItem(s, 'bois', 8);
+  assertEqual([countItem(s, 'clous') - avant, c.commandes.length, auCoffreDuCommerce(s, c, 'lingot_fer'), countItem(s, 'lingot_fer')], [4, 0, 0, 1], 'les clous dans l\'inventaire ; le lingot pris au coffre du commerce, pas au sac');
+  // (la matière reprise avant le lot : il attend)
+  auCoffrePres(s, c, 'lingot_fer', 1);
+  assert(commanderAuCommerce(s, c.id, 'clous', { facon: true }).ok, 'commandé');
+  c.stock = { clous: AR.STOCK, lingot_fer: AR.STOCK, lame: AR.STOCK };
+  for (const k of Object.values(s.coffres)) delete k.items.lingot_fer;
+  assert(!lotCommerce(s, v).ok && c.commandes.length === 1, 'il attend la matière');
+  c.commandes = []; c.stock = {};
+  // (payée d'avance : le prix de la pièce ; il achète la matière au coffre commun comme pour lui)
+  auCommunTest(s, 'minerai_fer', 8); auCommunTest(s, 'bois', 8);
   const k2 = commanderAuCommerce(s, c.id, 'lingot_fer');
   assert(k2.ok && k2.commande.prix === prixArtisan('lingot_fer'), 'payée');
   const l0 = countItem(s, 'lingot_fer');
@@ -279,7 +295,7 @@ test('l\'Atelier : sans forge, le joueur fait ses clous, ses charnières, ses la
 
 test('le tableau : une ligne par commerce ; l\'artisan rapporte ce qu\'il paie à la ferme', () => {
   const { s, v, c } = forge(2);
-  auCoffrePres(s, c, 'minerai_fer', 40); auCoffrePres(s, c, 'bois', 40);
+  auCommunTest(s, 'minerai_fer', 40); auCommunTest(s, 'bois', 40);
   v.bourse = 200;
   const cadence = Number(v.cadence) || 0; // (F19 : le repas de la veille, un lot de plus ou de moins)
   runNight(s);
@@ -304,7 +320,7 @@ test('les commandes du moteur : commerce.ouvrir, commerce.acheter, commerce.comm
   c.stock = { clous: 4 };
   s.pieces = 100;
   assert(executerCommande(s, { id: 'a', type: 'commerce.acheter', args: { commerce: c.id, objet: 'clous', quantite: 2 } }).ok, 'acheté');
-  addItem(s, 'lingot_fer', 1);
+  auCoffrePres(s, c, 'lingot_fer', 1);
   assert(executerCommande(s, { id: 'c', type: 'commerce.commander', args: { commerce: c.id, recette: 'clous', facon: true } }).ok, 'commandé');
   assert(!executerCommande(s, { id: 'x', type: 'commerce.acheter', args: { commerce: c.id, objet: 'licorne', quantite: 1 } }).ok, 'mal formée');
   // (I8a : les lettres de l'enseigne, une fois débloquées par le village convivial)
@@ -314,7 +330,7 @@ test('les commandes du moteur : commerce.ouvrir, commerce.acheter, commerce.comm
   assertEqual(lettresCommerce(s, c), DATA.VOCATIONS.village.ENSEIGNES.find((x) => x.id === 'or').texte);
 });
 
-test('le joueur automatique : un mineur, une conversation par jour, le local, la décision ; puis il garde du minerai au coffre', () => {
+test('le joueur automatique : un mineur, une conversation par jour, le local, la décision ; puis il dépose du minerai au coffre commun', () => {
   const { s, V } = ile(3);
   s.palier = DATA.SIMULATION.VILLAGEOIS.COMMERCES[0].PALIER;
   botCommerce(s);
@@ -326,5 +342,5 @@ test('le joueur automatique : un mineur, une conversation par jour, le local, la
   const id = botCommerce(s);
   assert(id && commercesDe(s)[0].qui === v.id, `ouvert : ${id}`);
   botCommerce(s);
-  assert(countItem(s, 'minerai_fer') >= DATA.SIMULATION.VILLAGEOIS.COMMERCES[0].MATIERES.minerai_fer, 'du minerai au coffre');
+  assert(auCommun(s, 'minerai_fer') >= DATA.SIMULATION.VILLAGEOIS.COMMERCES[0].MATIERES.minerai_fer, 'du minerai au coffre commun');
 });
