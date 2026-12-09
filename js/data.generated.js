@@ -8069,7 +8069,7 @@ export const RAW_DATA = {
     },
     "PART": 30,
     "BOURSE": {
-      "COMMUN": { "CASES": 24, "EMOJI": "🧰" },
+      "COMMUN": { "CASES": 24, "EMOJI": "🧰", "GARDE_COMPTE": 4 },
       "ACHATS": 1,
       "ACHATS_GARDES": 6,
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },

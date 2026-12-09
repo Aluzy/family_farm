@@ -439,7 +439,9 @@ Le code : `js/engine/ile/economie.js` ; les réglages : `ILE.ECONOMIE`.
   prix de l'île, moins ce qu'il a pris au coffre), arrondi au-dessus, payé la nuit. Sans de quoi payer : il n'est pas
   payé et ne travaille pas le lendemain (pas de dette), il reprend dès que le joueur peut payer.
 - **À son compte** (E12) : tout son produit va dans sa réserve ; il le vend au joueur, aux villageois, puis exporte
-  le reste au port. C'est aussi la forme des **commerces d'artisans** (§ 9.5).
+  le reste au port. Quand le coffre commun est posé, chaque nuit après ses ventes il y **dépose son surplus** à son nom
+  (F23 lot D) : il garde `VILLAGE.BOURSE.COMMUN.GARDE_COMPTE` (4) de chaque aliment pour lui, le reste part au coffre
+  commun, et il est payé quand le joueur ou un villageois l'achète. C'est aussi la forme des **commerces d'artisans** (§ 9.5).
 - **Le coffre commun** (E13, F23, `js/engine/bourse.js`) : le marché de l'île, qui remplace l'étal du joueur. Un seul,
   posé à `RANGEMENT.PORTEE` (10) cases au plus du panneau du village (Atelier : 10 planches et un lingot de fer),
   `VILLAGE.BOURSE.COMMUN.CASES` (24) cases de piles. Chaque dépôt garde son **déposant** (`state.commun.lots` :
@@ -965,7 +967,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   recette du coffre, 6 planches, de sa bourse, puis le pose dans un coin de sa pièce qui laisse le passage ouvert ; ce
   coffre est à lui, `state.coffres[case].a` : le joueur n'y dépose ni n'y reprend, ne le ramasse pas, ses gestes et les
   dépôts des villageois au travail n'y puisent pas ; sa fenêtre montre ce qu'il garde ; un villageois parti, son coffre
-  revient au joueur ; l'achat chez un marchand du village viendra plus tard) ; D. les villageois à leur compte déposent leur surplus au coffre commun ; E. le plan
+  revient au joueur ; l'achat chez un marchand du village viendra plus tard) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
+  `deposerSurplusAuCommun`, la nuit après leurs ventes ; la fenêtre du coffre commun nomme les déposants) ; E. le plan
   fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;

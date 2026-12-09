@@ -2,7 +2,7 @@ import { DATA, prixIle } from '../engine/catalog.js';
 import { inventoryCounts } from '../engine/inventory.js';
 import { stockCount } from '../engine/fridge.js';
 import {
-  bourseDe, caseCommun, casesDuCommun, casesPrisesCommun, enVenteAuCommun, envieDe, prendreAvisCommun, vendableAuCommun,
+  bourseDe, caseCommun, deposantsDe, casesDuCommun, casesPrisesCommun, enVenteAuCommun, envieDe, prendreAvisCommun, vendableAuCommun,
 } from '../engine/bourse.js';
 import { trouverVillageois, villageoisDe } from '../engine/villageois.js';
 import { escapeHtml, formatCoins, formatDay } from '../engine/format.js';
@@ -49,7 +49,10 @@ export function renderCommun() {
       const autres = x.n - x.joueur;
       const b = (x.joueur ? bouton('commun-reprendre', x.objet, 1, '−1', true) + bouton('commun-reprendre', x.objet, x.joueur, 'Reprendre', true) : '')
         + (autres ? bouton('commun-acheter', x.objet, 1, `Acheter (${formatCoins(x.prix)} 💰)`, state.pieces >= x.prix) : '');
-      const qui = x.joueur && autres ? `à toi : ${x.joueur}, aux villageois : ${autres}` : x.joueur ? 'à toi' : 'aux villageois';
+      // (F23 lot D : qui l'y a déposé, par son prénom)
+      const D = deposantsDe(state, x.objet);
+      const noms = Object.entries(D).filter(([p]) => p !== 'joueur').map(([p, n]) => `${escapeHtml((trouverVillageois(state, p) || { prenom: 'un villageois' }).prenom)} : ${n}`).join(', ');
+      const qui = [x.joueur ? `à toi : ${x.joueur}` : '', noms].filter(Boolean).join(', ');
       return ligne(x.objet, x.n, b, `<span class="muted">${qui}</span>${amateurs(x.objet) ? ` · ${amateurs(x.objet)}` : ''}`);
     }).join('')}</ul>`
     : '<p class="muted">Le coffre commun est vide : les villageois passent sans rien acheter.</p>';

@@ -842,7 +842,8 @@
       "    d'après-midi : la journée, villageois-journee.js), un achat par jour au plus (ACHATS), au milieu de son créneau",
       "    (la nuit fait celui qu'on n'a pas vu), au prix de vente de l'île : ses pièces vont au déposant (le joueur, ou un",
       "    villageois) ; ce qu'il adore, ce qu'il aime, ce qui lui manquait monte son bonheur cette nuit-là (BONHEUR) ;",
-      "    ce qu'il déteste, il ne l'achète pas ;",
+      "    ce qu'il déteste, il ne l'achète pas. Un villageois à son compte (F23 lot D) garde dans sa réserve COMMUN.GARDE_COMPTE",
+      "    unités de chaque aliment de son produit (de quoi manger) et dépose la nuit le reste au coffre commun, à son nom ;",
       "  - puis aux commerces (le lot 5) ;",
       "  - enfin par le bac (IMPORT) : au passage du bac, qui a IMPORT.SEUIL pièces ou plus commande pour lui un objet qu'il",
       "    adore (au prix de l'île × IMPORT.MARGE %, IMPORT.MIN au moins ; IMPORT.MAX unités au plus, en gardant IMPORT.GARDE",
@@ -852,7 +853,7 @@
       "les ACHATS_GARDES derniers ; v.affaires : ses vêtements et ses meubles)."
     ],
     "BOURSE": {
-      "COMMUN": { "CASES": 24, "EMOJI": "🧰" },
+      "COMMUN": { "CASES": 24, "EMOJI": "🧰", "GARDE_COMPTE": 4 },
       "ACHATS": 1,
       "ACHATS_GARDES": 6,
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },
