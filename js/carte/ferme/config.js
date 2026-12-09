@@ -186,8 +186,6 @@ const CULTURE_MONTE = 0;
       tonnelet: 254,
       // le coffre de la maison (scripts/carte/coffre.py ; le sac et le coffre, docs/jeu.md F21)
       coffre: 322,
-      // le coffre commun (F22 : près de la place ; le dessin du coffre, pour l'instant)
-      coffre_commun: 322,
       // le bac à compost : vide, moins de la moitié de ses engrais, la moitié au moins (+ son niveau, js/engine/compost.js)
       compost: 255 },
     // le mobilier de jardin tourné (js/engine/blocs.js, sensBloc ; scripts/carte/blocs.py) : son image dans
@@ -429,7 +427,7 @@ const CULTURE_MONTE = 0;
     // la meule qui moud (le Moulin en marche) : sa pierre et sa manivelle tournent (`fps` images
     // par seconde, un tour en 8 images ; chantier.js stepFires)
     meule: { sorte: 'meule', frames: [81, 82, 83, 84, 85, 86, 87, 88], fps: 8 },
-    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_commun', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
+    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
     // dessinés par la scène avec leurs propres images (puits.png ; l'asperseur : asperseur.png, machines.js ; la
     // les blocs de silo : silo.js)
     ailleurs: ['puits', 'asperseur', 'bloc_silo', 'bassin'],
@@ -624,6 +622,8 @@ const CULTURE_MONTE = 0;
     // suit le blé qu'ils contiennent)
     'distributeur_0', 'distributeur_1', 'distributeur_2', 'distributeur_3', 'distributeur_4',
     'mangeoire_grain_vide', 'mangeoire_grain_pleine',
+    // le coffre commun (docs/jeu.md F23 : la caisse de collecte) : vide, ou garni de ce qu'on y a déposé
+    'coffre_commun_vide', 'coffre_commun_garni',
     // le râtelier de l'Écurie (scripts/personnage/cheval.py)
     'ratelier',
     // le four, redessiné par le joueur (scripts/batiments/four.py) : éteint, puis les images de son feu (FOUR)

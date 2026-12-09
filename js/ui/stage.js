@@ -63,6 +63,7 @@ import { botteFromStage, ramasserFromStage, verserChaineFromStage, verserFromSta
 import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
 import { commercesOuverts, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
+import { communGarni } from '../engine/bourse.js';
 import { chaines } from '../engine/chaines.js';
 import { distributeurDe, distributeurs, grainDans } from '../engine/distributeur.js';
 import { chevalMonte, chevalOu, friandiseGalop, vitesseCheval } from '../engine/cheval.js';
@@ -674,6 +675,8 @@ function dessinPont(tile) {
 // meuble_distributeur_<0 à 4>.png : vide à plein), la mangeoire pleine tant qu'il en a.
 function dessinBloc(b, tile, sorte) {
   if (b.pont) return dessinPont(tile);
+  // (F23 : le coffre commun, garni tant qu'on y a déposé quelque chose : assets/meuble_coffre_commun_<vide|garni>.png)
+  if (b.commun) return communGarni(state) ? 'coffre_commun_garni' : 'coffre_commun_vide';
   // (fiches I5a, I5b, I5c : l'établi d'un commerce ouvert qui a une image `ouvert` : la forge allumée, ses braises
   // rougeoient ; le four du boulanger, son feu ; le rouet de la mercerie, qui tourne ; chantier.js stepFires,
   // BLOCS_CARTE.commerces)

@@ -951,7 +951,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   coffre commun **remplace l'étal**. L'artisan achète ses matières **au coffre commun** (plus aux coffres du joueur) ;
   les employés ne changent pas (leur produit va aux coffres du joueur). Les lots : A. le coffre commun et le marché,
   l'étal retiré (**fait** : `bourse.js`, la fenêtre `js/ui/commun.js`, les commandes `commun.deposer`,
-  `commun.reprendre`, `commun.acheter`, le dessin du coffre pour l'instant) ; B. les commerces (le coffre du local,
+  `commun.reprendre`, `commun.acheter`, le dessin de la caisse de collecte, garnie ou vide) ; B. les commerces (le coffre du local,
   l'achat au coffre commun, le travail à façon par ce coffre) ; C. le coffre de la maison (le villageois achète ses
   planches, le bâtit et le pose) ; D. les villageois à leur compte déposent leur surplus au coffre commun ; E. le plan
   fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22).

@@ -2710,6 +2710,7 @@ export const RAW_DATA = {
         "dehors": true,
         "bloque": true,
         "unique": true,
+        "dessin": "coffre_commun_vide",
         "commun": true,
         "village": true
       },
