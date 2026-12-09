@@ -16,7 +16,7 @@ import { cleDiversite, tirerApparence } from './apparence.js';
 import { ajouterAmitie, amitieDe, goutsTires } from './amitie.js';
 import { validApparence } from './family.js';
 import { bonheurDesLiens, foyerDe, poserAffinite } from './liens.js';
-import { mangerSesProvisions, mangerSonPanier, partDue, plaisirDuJour, prendrePart, ventesEntreVillageois } from './bourse.js';
+import { deposerSurplusAuCommun, mangerSesProvisions, mangerSonPanier, partDue, plaisirDuJour, prendrePart, ventesEntreVillageois } from './bourse.js';
 import { bonheurDesTraits, traitsTires } from './traits.js';
 import { chroniqueArrivee } from './chronique.js';
 import { bonheurDeLaFete } from './fetes-village.js';
@@ -539,7 +539,9 @@ export function villageoisNuit(state) {
     const r = payerLesSalaires(state, dus.filter((d) => !d.v.compte));
     for (const { v, net, J } of dus) if (!v.compte && !v.impaye) J.salaire = salaireDe(net);
     const ventes = ventesEntreVillageois(state, jour);
-    return { arrive, repas, sansLit, part: 0, salaires: r.paye, impayes: r.impayes, ventes };
+    // (F23 lot D : à son compte, il garde de quoi manger et dépose le reste au coffre commun)
+    const depots = deposerSurplusAuCommun(state);
+    return { arrive, repas, sansLit, part: 0, salaires: r.paye, impayes: r.impayes, ventes, depots };
   }
   for (const v of V) {
     const J = Array.isArray(v.journal) ? v.journal[v.journal.length - 1] : null;

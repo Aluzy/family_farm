@@ -11,7 +11,7 @@
    Lancer seul : node tests/run-tests.mjs village-bourse.
    ========================================================================== */
 
-import { achatsDuJour, achatsNuit, addItem, aPortee, arriverVillageois, auCommun, avancerAchats, avancerBac, awakeMsAtHour, botCommun, caseCommun, countItem, DATA, deposerAuCommun, deposerAuCommunPar, devantCommun, enVenteAuCommun, envieDe, executerCommande, joueurAcheteAuCommun, journeeDuVillage, mangerSesProvisions, partDue, poserCommunLibre, portDe, prendreAvisCommun, prendrePart, prixIle, prixImport, reparerPartie, reprendreDuCommun, runNight, testMaisonVillageois, valeurIle, vendableAuCommun, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
+import { acheterAuCommun, achatsDuJour, achatsNuit, addItem, deposantsDe, deposerSurplusAuCommun, aPortee, arriverVillageois, auCommun, avancerAchats, avancerBac, awakeMsAtHour, botCommun, caseCommun, countItem, DATA, deposerAuCommun, deposerAuCommunPar, devantCommun, enVenteAuCommun, envieDe, executerCommande, joueurAcheteAuCommun, journeeDuVillage, mangerSesProvisions, partDue, poserCommunLibre, portDe, prendreAvisCommun, prendrePart, prixIle, prixImport, reparerPartie, reprendreDuCommun, runNight, testMaisonVillageois, valeurIle, vendableAuCommun, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
 import { casePlace, refusPoseIle } from '../../js/engine/ile/village.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
@@ -256,6 +256,27 @@ test('la nuit fait l\'achat qu\'on n\'a pas vu ; son plaisir monte sa cible ; ce
   sans.commun.lots = {};
   runNight(sans);
   assert(villageoisDe(u)[0].bonheur >= villageoisDe(sans)[0].bonheur, 'le plaisir d\'un achat');
+});
+
+test('à son compte (F23 lot D) : il garde de quoi manger et dépose le reste au coffre commun, à son nom', () => {
+  const { s, V: [v, w] } = ile(2);
+  const G = BO.COMMUN.GARDE_COMPTE;
+  v.compte = true; v.bourse = 0;
+  v.panier = { pomme: 10, bois: 5 };
+  w.panier = { pomme: 3 };
+  assertEqual(deposerSurplusAuCommun(s), {}, 'sans coffre commun : rien');
+  assert(poserCommunLibre(s, true).ok);
+  assertEqual(deposerSurplusAuCommun(s), { [v.id]: 10 - G + 5 }, 'déposé');
+  assertEqual([v.panier, w.panier], [{ pomme: G }, { pomme: 3 }], 'il garde GARDE_COMPTE de chaque aliment ; l\'employé ne dépose rien');
+  assertEqual(deposantsDe(s, 'pomme'), { [v.id]: 10 - G }, 'à son nom');
+  // (le joueur lui achète son bois ; un autre villageois, une pomme : les pièces sont pour lui)
+  s.pieces = 500;
+  assert(joueurAcheteAuCommun(s, 'bois', 2).ok);
+  assertEqual(v.bourse, 2 * prixIle('bois'), 'payé par le joueur');
+  gouts(w, { pomme: 'adore' }); w.bourse = 50;
+  assert(acheterAuCommun(s, w.id, 'pomme').ok);
+  assertEqual([v.bourse, w.bourse], [2 * prixIle('bois') + prixIle('pomme'), 50 - prixIle('pomme')], 'payé par l\'autre villageois');
+  assert(!acheterAuCommun(s, v.id, 'pomme').ok, 'il n\'achète pas ce qu\'il a déposé');
 });
 
 /* ---------- le joueur automatique, la sauvegarde ---------- */

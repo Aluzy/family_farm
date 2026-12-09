@@ -126,7 +126,9 @@ export function prendrePart(state, v, J, pct = partPct()) {
 /* ---------- à son compte (l'île, docs/jeu.md E12) ----------
    Un villageois à son compte (v.compte) travaille pour lui : ce que sa tâche produit (cueillir, pêcher, couper,
    cultiver) lui revient tout entier la nuit, dans son panier (sa réserve : il en mange) ; il n'a pas de salaire. Il en
-   vend au joueur (sa fiche), aux autres villageois (la nuit, un achat par jour chacun), et le reste part au bac. */
+   vend au joueur (sa fiche), aux autres villageois (la nuit, un achat par jour chacun) ; F23 lot D : il garde de quoi
+   manger et dépose le reste au coffre commun, à son nom (deposerSurplusAuCommun) ; sans coffre commun, il part au
+   bac. */
 
 // Met le villageois `id` à son compte (true) ou employé du joueur (false).
 export function changerStatut(state, id, compte) {
@@ -188,6 +190,36 @@ export function ventesEntreVillageois(state, jour = jourDe(state)) {
     n++;
   }
   return n;
+}
+
+// F23 lot D : la nuit, chaque villageois à son compte garde dans sa réserve (son panier) COMMUN.GARDE_COMPTE unités de
+// chaque aliment, de quoi manger, et dépose le reste de ce qui se dépose au coffre commun, à son nom (autant qu'il y
+// tient) : le joueur et les villageois l'y achètent, les pièces sont pour lui. → { id: unités déposées }.
+export function deposerSurplusAuCommun(state) {
+  const out = {};
+  if (caseCommun(state) === null) return out;
+  const G = Math.max(0, entier(CO().GARDE_COMPTE ?? 4));
+  for (const v of villageoisDe(state)) {
+    if (!v.compte || v.enfant || !objet(v.panier)) continue;
+    for (const o of Object.keys(v.panier).sort()) {
+      const garde = DATA.OBJETS[o] && DATA.OBJETS[o].energie > 0 ? G : 0;
+      const q = entier(v.panier[o]) - garde;
+      if (q <= 0 || !vendableAuCommun(o)) continue;
+      const d = deposerAuCommunPar(state, v.id, o, q);
+      if (d <= 0) continue;
+      v.panier[o] -= d;
+      if (v.panier[o] <= 0) delete v.panier[o];
+      out[v.id] = (out[v.id] || 0) + d;
+    }
+  }
+  return out;
+}
+
+// Ce que chacun a déposé de `o` au coffre commun : { par: n } (le joueur, les villageois).
+export function deposantsDe(state, o) {
+  const out = {};
+  for (const l of lotsDe(state, o)) if (l && l.n > 0) out[l.par] = (out[l.par] || 0) + l.n;
+  return out;
 }
 
 // La valeur de son panier (ce qui attend le bac).
