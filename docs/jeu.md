@@ -188,6 +188,15 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   qui comptent pour un palier et pour le bonheur des villageois.
 - Chaque geste du chantier est une **commande** nommée, vérifiée et annulable (`commandes.js`) : c'est aussi ce que
   joue le serveur en ligne.
+- **Le plan fantôme** (F22 lot 4, F23 lot E ; `js/engine/fantomes.js`, `js/carte/ferme/fantomes.js`) : un bloc qu'on
+  n'a pas se pose quand même, en plan (un appui, ou ce qui dépasse d'un tracé), dessiné en transparence ; sa case est
+  prise. Il se bâtit avec le bloc, ou de quoi le fabriquer (sa recette de l'Atelier, l'énergie d'une fabrication), pris
+  dans le sac et les coffres à `RANGEMENT.PORTEE` (10) cases **du plan** : par le joueur, d'un appui sur le plan (la
+  fenêtre du tracé propose de bâtir tout de suite ceux qui peuvent l'être), ou par un villageois à la tâche **« Bâtir »**
+  (sans outil, `TACHES.LISTE.batir` : à côté du plan, avec son sac et ces coffres, jamais le sac du joueur ; compétence
+  manufacture). En mode Construire, un appui sur un plan le retire. Se pose en plan un bloc d'une case que l'Atelier
+  fabrique (l'Atelier bâti, sa recette débloquée) : pas un meuble, ni ce qui s'accroche, se plante ou se sème, ni un
+  bloc unique, ni un coffre. La partie garde `state.fantomes` (`{ case: { sorte, sens } }`).
 
 ### 4.2 Les outils
 
@@ -360,7 +369,7 @@ Chaque palier de l'outil de sa tâche au-dessus de la pierre (`PALIERS.outil`) a
 champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un artisan garde ses lots : il mange la nuit. La nuit finit ce qui reste de la journée, service par service, pour tous à la fois.
 
 - **C'est le joueur qui confie les tâches** (D15) : les champs, les bêtes, le verger et les ruches, le bois, la pierre
-  et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines. Une
+  et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, bâtir (les plans fantômes, § 4.1). Une
   tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
   qu'il aime ou qu'il boude (ses traits).
 - **Sur l'île**, le bûcheron et le mineur prennent les arbres, buissons et rochers à `TACHES.RAYON` cases de leur
@@ -951,7 +960,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   seul) ; **cuisiner** (le four, la cuisinière, le mortier, le joueur comme le villageois de la cuisine) dans le sac, les
   coffres à portée d'un bloc de la station et le réfrigérateur s'il est à portée ; **un commerce** n'achète que dans les
   coffres à portée de son établi ou de son comptoir : son coffre. Le reste (semer, nourrir les bêtes, bâtir jusqu'au
-  lot 4) puise encore dans tous les coffres) ; 4. le plan fantôme et la tâche « Bâtir ».
+  lot 4) puise encore dans tous les coffres) ; 4. le plan fantôme et la tâche « Bâtir » (**fait** : F23 lot E, § 4.1).
 - **F23 — Le coffre commun, les coffres des villageois et des commerces.** Chaque villageois a **son petit coffre** dans
   sa maison (il le bâtit lui-même en achetant ses matériaux ; plus tard, il pourra l'acheter chez un marchand du
   village) ; **chaque commerce a son coffre** dans son local ; un **coffre commun**, près de la place du village, est le
@@ -969,7 +978,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   dépôts des villageois au travail n'y puisent pas ; sa fenêtre montre ce qu'il garde ; un villageois parti, son coffre
   revient au joueur ; l'achat chez un marchand du village viendra plus tard) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
   `deposerSurplusAuCommun`, la nuit après leurs ventes ; la fenêtre du coffre commun nomme les déposants) ; E. le plan
-  fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22).
+  fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22 ; **fait** : § 4.1, `js/engine/fantomes.js`).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

@@ -405,6 +405,13 @@ export function reparerPartie(old) {
   for (const k of Object.keys(depart)) if (k !== 'version' && k !== 'carte') repare(state, k, depart[k], k, 0);
   if (remis.has('rngSeed')) state.rngSeed = seed;
   migrerCoffres(state);
+  // (F23 lot E, js/engine/fantomes.js : les plans d'une sorte inconnue, ou sur une case déjà bâtie, sont oubliés)
+  if (state.fantomes && typeof state.fantomes === 'object' && !Array.isArray(state.fantomes)) {
+    for (const [k, f] of Object.entries(state.fantomes)) {
+      const s = f && typeof f === 'object' && DATA.ATELIER.BLOCS[f.sorte];
+      if (!s || !/^\d+$/.test(k) || (s.sol ? (state.sols || {})[k] : (state.blocs || {})[k])) delete state.fantomes[k];
+    }
+  } else delete state.fantomes;
   etalEnCoffreCommun(state);
   // (F15, docs/jeu.md § 16 : une culture retirée des données, l'ail des ours, la salicorne : sa parcelle redevient vide)
   for (const liste of [state.potager && state.potager.parcelles, state.serre && state.serre.parcelles]) {

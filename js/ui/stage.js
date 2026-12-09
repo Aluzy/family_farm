@@ -551,6 +551,8 @@ export function stageModel() {
     // (une fenêtre percée dans un mur : la matière de ce mur)
     // (le port de l'île : son ponton et sa halle, js/carte/ferme/port-ile.js ; son bloc n'a pas d'autre dessin)
     portIle: portIleModele(),
+    // (F23 lot E : les plans fantômes, js/engine/fantomes.js ; js/carte/ferme/fantomes.js)
+    fantomes: Object.entries(state.fantomes || {}).map(([c, f]) => ({ case: Number(c), sorte: f.sorte, sens: f.sens || 0 })),
     blocs: Object.entries(blocsPoses(state)).filter(([c]) => !(state.portIle && Number(c) === state.portIle.case && portIle(state))).map(([c, sorte]) => ({ case: Number(c), sorte, ...meubleDe(sorte, Number(c)), ...(hauteurs[c] > 1 ? { hauteur: hauteurs[c] } : {}), ...(sorte === 'ruche' && ruchePleine(state, Number(c)) ? { pleine: true } : {}), ...(sorte === 'tonnelet' && tonneletActif(state, Number(c)) ? { actif: true } : {}), ...(sorte === 'compost' ? { niveau: etatCompost(state, Number(c)).niveau } : {}), ...(fenetres[c] ? { mur: fenetres[c] } : {}), ...(rehausses[c] && hauteurs[c] > 1 ? { dessus: rehausses[c] } : {}), ...(hauteurs[c] > 1 && hautes.some((H) => H[c]) ? { fenetresHautes: hautes.map((H) => H[c] || null) } : {}) })),
     // le Moulin de la ferme générée (version 1.25) : sa tour bâtie, ses bornes (les cases de la
     // pièce) ; la voilure tourne quand il moud (batiments.moulin.enMarche)

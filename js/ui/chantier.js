@@ -13,9 +13,9 @@
 // récents) ; sous les onglets, des filtres (ce que j'ai, la pièce des meubles, le style).
 
 import { DATA } from '../engine/catalog.js';
-import { atelierConstruit, craftStatus } from '../engine/atelier.js';
-import { countItem } from '../engine/inventory.js';
+import { atelierConstruit } from '../engine/atelier.js';
 import { blocsDidacticiel } from '../engine/didacticiel.js';
+import { besoinsFantome, fantomeAt, fantomeStatus } from '../engine/fantomes.js';
 import { setStageWindow, stageWindow } from './stage-windows.js';
 import { blocAt, blocDebloque, blocDessus, blocsEnMain, casesCouvertes, categorieBloc, changeMur, changeSol, couchages, couleursVariante, deplacerStatus, hauteurPile, matiereDessus, mesuresMeuble, nomVariante, rehausseStatus, poseStatus, solAt, tourneBloc, varianteBloc, variantesBloc, varianteSuivante } from '../engine/blocs.js';
 import { asleep } from '../engine/night.js';
@@ -31,7 +31,6 @@ import { styleDe, styleInfo } from '../engine/styles.js';
 import { AUCUN, papiersDebloques } from '../engine/papiers.js';
 import { surCase as surCaseMoteur } from '../engine/commandes.js';
 import { commandesJouees, defaireCommandes, executer } from './commandes.js';
-import { itemsText } from './common.js';
 import { tel } from './consent.js';
 import { basculerFavori, estFavori, filtrer, filtres, filtresPossibles, noterRecent, sortesEtoile } from './catalogue.js';
 
@@ -533,7 +532,10 @@ export function tracePosable(c) {
   }
   const x = blocAt(state, c), bx = x && DATA.ATELIER.BLOCS[x];
   if (b.mur ? bx && bx.mur : b.cloture ? x === buildMode : b.sol && solAt(state, c)) return 'fait';
-  return poseStatus(state, buildMode, c).ok ? 'ok' : false;
+  // (F23 lot E : un plan déjà posé de ce bloc ; un bloc qu'on n'a plus se pose en plan fantôme)
+  const f = fantomeAt(state, c);
+  if (f) return f.sorte === buildMode ? 'fait' : false;
+  return poseStatus(state, buildMode, c).ok || (!blocsEnMain(state, buildMode) && fantomeStatus(state, buildMode, c).ok) ? 'ok' : false;
 }
 // L'outil pièce (le bouton au bout de la barre, un mur en main) : un glissement trace une pièce.
 let modePiece = false;
@@ -636,42 +638,41 @@ function reprendreIci(c) {
   return executer('bloc.reprendre', { case: c });
 }
 
-// Fabriquer sur place ce qui manque : un tracé en voulait plus qu'on n'en avait en main. La
-// recette de l'Atelier qui donne ce bloc (celle de son nom, sinon une dont la sortie le contient),
-// ou null (un bloc qui ne se fabrique pas à l'Atelier : celui d'un atelier de hameau).
-function recetteDuBloc(sorte) {
-  const b = DATA.ATELIER.BLOCS[sorte], obj = b && b.objet, R = DATA.ATELIER.RECETTES;
-  if (!obj) return null;
-  if (R[sorte] && R[sorte].sortie && R[sorte].sortie[obj]) return sorte;
-  return Object.keys(R).find((k) => R[k].sortie && R[k].sortie[obj] && !R[k].outil && !R[k].meuble) || null;
-}
-// Combien de fois la recette `id` peut se faire avec l'inventaire (sans compter l'énergie).
-function foisPossibles(id) {
-  const e = DATA.ATELIER.RECETTES[id].entrees || {};
-  return Math.min(...Object.entries(e).map(([item, n]) => Math.floor(countItem(state, item) / n)));
-}
-// Le tracé qui attend ses blocs : { sorte, cases, id, fois } (la fenêtre « Fabriquer et poser »).
+// F23 lot E : ce qui manque d'un tracé (ou d'un appui) se pose en plans fantômes (js/engine/fantomes.js) ; ceux qu'on
+// peut bâtir tout de suite (le bloc, ou de quoi le fabriquer, dans le sac et les coffres à portée du plan), la fenêtre
+// propose de les bâtir.
 let enAttente = null;
-// La fenêtre : il manque `cases.length` blocs `sorte` ; les fabriquer (autant que les matériaux le
-// permettent) et les poser ? Sans recette, ou sans de quoi en faire un seul : un message.
-function proposerFabrication(sorte, cases) {
-  const b = DATA.ATELIER.BLOCS[sorte], nom = b.nom.toLowerCase(), n = cases.length, id = recetteDuBloc(sorte);
-  if (!id) { notify(`Il manque ${n} × ${nom}, qui ne se fabrique pas à l'Atelier.`); return; }
-  const R = DATA.ATELIER.RECETTES[id], par = R.sortie[b.objet], voulu = Math.ceil(n / par);
-  const st = craftStatus(state, id);
-  if (!st.ok && !(st.manque && Object.keys(st.manque).length)) { notify(`Il manque ${n} × ${nom} · ${st.raison}`); return; }
-  const fois = Math.min(voulu, foisPossibles(id));
-  const cout = Object.fromEntries(Object.entries(R.entrees || {}).map(([item, q]) => [item, q * voulu]));
-  if (!fois) { notify(`Il manque ${n} × ${nom} · pour les fabriquer, il faut ${itemsText(cout, 'nom')}.`); return; }
-  enAttente = { sorte, cases, id, fois };
-  const faits = Math.min(n, fois * par), coutFait = Object.fromEntries(Object.entries(R.entrees || {}).map(([item, q]) => [item, q * fois]));
-  const partiel = faits < n ? `<p>Tu as de quoi en fabriquer ${faits} sur ${n} : le reste du tracé attendra.</p>` : '';
+function poserLesPlans(sorte, cases) {
+  const nom = DATA.ATELIER.BLOCS[sorte].nom.toLowerCase(), gestes = [];
+  let n = 0, raison = '';
+  for (const c of cases) {
+    const r = executer('fantome.poser', { sorte, case: c });
+    if (r.ok) { n += 1; gestes.push(...r.inverses); }
+    else raison = raison || r.error;
+  }
+  noter(gestes);
+  if (n) persistState();
+  refresh();
+  if (!n) { if (raison) notify(raison); return; }
+  const poses = cases.filter((c) => fantomeAt(state, c) && fantomeAt(state, c).sorte === sorte);
+  const prets = poses.filter((c) => { const b = besoinsFantome(state, c); return b && b.ok; });
+  notify(`🧱 ${n} plan${n > 1 ? 's' : ''} de ${nom} posé${n > 1 ? 's' : ''} : touche un plan pour le bâtir (ton sac et les coffres à 10 cases), ou confie la tâche « Bâtir » à un villageois.`, { duree: CONSEIL_MS * 2 });
+  if (!prets.length) return;
+  enAttente = { sorte, cases: prets };
   openModal(`
-    <h2 id="bloc-fabriquer-titre"><span aria-hidden="true">${DATA.ATELIER.ICONE}</span> Il manque ${n} × ${nom}</h2>
-    <p>Les fabriquer et les poser maintenant ? ${fois > 1 ? `${fois} fois la recette` : 'La recette'} de l'Atelier : ${itemsText(coutFait, 'nom')}.</p>
-    ${partiel}
-    <div class="row"><button type="button" class="btn primary" data-action="bloc-fabriquer">Fabriquer et poser ${faits}</button><button type="button" class="btn" data-action="close-modal">Non merci</button></div>`,
+    <h2 id="bloc-fabriquer-titre"><span aria-hidden="true">🧱</span> ${n} plan${n > 1 ? 's' : ''} de ${nom}</h2>
+    <p>${prets.length > 1 ? `${prets.length} d'entre eux peuvent` : 'Il peut'} se bâtir tout de suite, avec ton sac et les coffres à 10 cases (le bloc, ou de quoi le fabriquer). Les bâtir maintenant ?</p>
+    <div class="row"><button type="button" class="btn primary" data-action="bloc-fabriquer">Bâtir</button><button type="button" class="btn" data-action="close-modal">Plus tard</button></div>`,
   { labelledBy: 'bloc-fabriquer-titre', className: 'modal bois item-modal', focus: '[data-action="bloc-fabriquer"]', onClose: () => { enAttente = null; } });
+}
+// Bâtir le plan de la case `c` (un appui sur lui, hors du mode Construire).
+function batirLePlan(c) {
+  const f = fantomeAt(state, c);
+  const r = executer('fantome.batir', { case: c });
+  if (!r.ok) { notify(`🧱 ${r.error}`); return; }
+  persistState();
+  refresh();
+  notify(`${DATA.ATELIER.ICONE} ${DATA.ATELIER.BLOCS[f.sorte].nom} bâti${r.fabrique ? ' (fabriqué sur place)' : ''}.`);
 }
 
 // (le bloc en main : un de ceux qui se posent au niveau où l'on construit)
@@ -802,9 +803,13 @@ registerActions({
     refresh();
   },
   'bloc': (target) => {
-    if (!buildMode) return;
-    if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
     const c = Number(target.dataset.case);
+    // (F23 lot E : hors du mode Construire, un appui sur un plan fantôme le bâtit)
+    if (!buildMode) {
+      if (fantomeAt(state, c)) { if (asleep(state)) notify(SOMMEIL_MESSAGE); else batirLePlan(c); }
+      return;
+    }
+    if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
     // (l'outil 🧻 allumé : un appui dans une pièce close tapisse ses murs du motif choisi)
     if (modeTapis) { tapisser(c); return; }
     // au niveau 1, un sol en main : le poser (un autre sol : le changer), ou reprendre le même
@@ -888,6 +893,17 @@ registerActions({
     }
     // (un meuble en main, sur une case libre : son aperçu, pas encore posé)
     if (!reprend && meubleEnMain()) { poseMeuble = { sorte: buildMode, case: c }; refresh(); return; }
+    // (F23 lot E : un appui sur un plan fantôme le retire ; un bloc qu'on n'a plus se pose en plan)
+    if (fantomeAt(state, c)) {
+      const f = executer('fantome.retirer', { case: c });
+      if (!f.ok) { notify(f.error); return; }
+      noter(f.inverses);
+      persistState();
+      refresh();
+      notify(`🧱 Plan retiré : ${DATA.ATELIER.BLOCS[f.sorte].nom.toLowerCase()}.`, { duree: CONSEIL_MS });
+      return;
+    }
+    if (!reprend && !blocsEnMain(state, buildMode) && fantomeStatus(state, buildMode, c).ok) { poserLesPlans(buildMode, [c]); return; }
     const r = reprend ? executer('bloc.reprendre', { case: c }) : executer('bloc.poser', { sorte: buildMode, case: c, sens: sensDe(buildMode) });
     if (!r.ok) { notify(r.error); return; }
     // (pour Annuler : la reprise, la pose, ou le changement d'un mur, d'un sol ; pas le silo)
@@ -918,7 +934,7 @@ registerActions({
     onglet = categorieBloc(s) || onglet;
     setBuildMode(s);
     const n = blocsEnMain(state, s);
-    notify(`🎯 ${DATA.ATELIER.BLOCS[s].nom} en main${n ? ` · ${n}` : ' · plus aucun : un tracé proposera d\'en fabriquer'}.`, { duree: CONSEIL_MS });
+    notify(`🎯 ${DATA.ATELIER.BLOCS[s].nom} en main${n ? ` · ${n}` : ' · plus aucun : il se posera en plans fantômes'}.`, { duree: CONSEIL_MS });
     refresh();
   },
   // Déplacer (un glissement parti d'un meuble ou d'un bloc seul, js/farm-stage.js) : de sa case
@@ -989,38 +1005,28 @@ registerActions({
     const reste = blocsEnMain(state, sorte);
     if (n) notify(`${DATA.ATELIER.ICONE} ${n} × ${nom} posé${n > 1 ? 's' : ''}${restants.length ? ` · il en manque ${restants.length}` : reste ? ` · encore ${reste} en main` : ' · plus rien en main'}${raison ? ` · ${raison}` : ''}`);
     else if (raison && !restants.length) notify(raison);
-    // (il en manque : les fabriquer sur place, si l'Atelier sait les faire)
-    if (restants.length) proposerFabrication(sorte, restants);
+    // (il en manque : leurs plans fantômes, F23 lot E)
+    if (restants.length) poserLesPlans(sorte, restants);
   },
-  // La fenêtre « Fabriquer et poser » : la recette autant de fois que prévu, puis la pose des cases
-  // qui attendaient, dans l'ordre du tracé.
+  // La fenêtre des plans (poserLesPlans) : ceux qu'on peut bâtir, bâtis dans l'ordre du tracé, jusqu'au premier qui
+  // manque de quoi (sans inverse : la fabrication ne se défait pas ; Annuler retire les plans qui restent).
   'bloc-fabriquer': () => {
     const a = enAttente;
     enAttente = null;
     closeModal();
     if (!a) return;
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    let faits = 0, raison = '';
-    for (let k = 0; k < a.fois; k++) {
-      const r = executer('atelier.fabriquer', { recette: a.id });
-      if (!r.ok) { raison = r.error; break; }
-      faits += 1;
-    }
-    const nom = DATA.ATELIER.BLOCS[a.sorte].nom.toLowerCase();
-    let n = 0;
-    const gestes = [];
+    let n = 0, raison = '';
     for (const c of a.cases) {
-      if (!blocsEnMain(state, a.sorte)) break;
-      const r = poserIci(a.sorte, c);
-      if (r.ok) { n += 1; gestes.push(...r.inverses); }
+      const r = executer('fantome.batir', { case: c });
+      if (!r.ok) { raison = r.error; break; }
+      n += 1;
     }
-    // (Annuler reprend ces blocs : ils reviennent dans l'inventaire, la fabrication reste faite)
-    noter(gestes);
-    if (faits || n) persistState();
+    if (n) persistState();
     refresh();
-    const manque = a.cases.length - n;
-    if (n) notify(`${DATA.ATELIER.ICONE} ${n} × ${nom} fabriqué${n > 1 ? 's' : ''} et posé${n > 1 ? 's' : ''}${manque ? ` · il en manque encore ${manque}` : ''}${raison ? ` · ${raison}` : ''}`);
-    else notify(raison || `Rien n'a pu être posé.`);
+    const nom = DATA.ATELIER.BLOCS[a.sorte].nom.toLowerCase(), reste = Object.values(state.fantomes || {}).filter((f) => f.sorte === a.sorte).length;
+    if (n) notify(`${DATA.ATELIER.ICONE} ${n} × ${nom} bâti${n > 1 ? 's' : ''}${reste ? ` · ${reste} plan${reste > 1 ? 's' : ''} attend${reste > 1 ? 'ent' : ''} encore` : ''}.`);
+    else notify(raison || 'Rien n\'a pu être bâti.');
   },
   // La pose d'un meuble : l'aperçu glissé du doigt sur la case `case` (js/farm-stage.js) ;
   // ✓ le pose là où est son aperçu ; ❌ sort de ce mode.
