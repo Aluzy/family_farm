@@ -11,12 +11,12 @@
    Lancer seul : node tests/run-tests.mjs village-epicerie
    ========================================================================== */
 
-import { acheterAuCommerce, acheterAuComptoir, achatsCommercesDuJour, addItem, arriverVillageois, commanderAuCommerce, countItem, DATA, enVenteAuCommerce, entreesDuLot, etatCommerce, lotCommerce, ouvrirCommerce, prixArtisan, recettesDe, tacheDef, testMaisonVillageois } from '../../js/engine/index.js';
+import { acheterAuCommerce, acheterAuComptoir, achatsCommercesDuJour, addItem, arriverVillageois, auCommun, commanderAuCommerce, countItem, DATA, enVenteAuCommerce, entreesDuLot, etatCommerce, lotCommerce, ouvrirCommerce, prixArtisan, recettesDe, tacheDef, testMaisonVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { economie } from '../../js/engine/ile/economie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { existsSync } from 'node:fs';
-import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffrePres, auCommunTest, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS;
 const SEUIL = DATA.AMITIE.ECHELLE.PALIERS[AR.AMITIE];
@@ -79,27 +79,27 @@ test('ses recettes : l\'huile, le bocal du légume le plus abondant, la crème d
   const { s, V: [v] } = ile(1);
   const c = ouvrir(s, v, 'epicerie', 3);
   v.bourse = 500;
-  addItem(s, 'graine_tournesol', 3 * AR.STOCK + AR.GARDE);
+  auCommunTest(s, 'graine_tournesol', 3 * AR.STOCK);
   for (let k = 0; k < AR.STOCK; k++) assertEqual(lotCommerce(s, v).lot.recette, 'huile');
   assertEqual(c.stock.huile, AR.STOCK);
-  // (le bocal : 4 de la sorte que le coffre a le plus au-delà de GARDE)
-  addItem(s, 'carotte', 6);
-  addItem(s, 'courgette', 9);
+  // (le bocal : 4 de la sorte que le coffre commun a le plus)
+  auCommunTest(s, 'carotte', 6);
+  auCommunTest(s, 'courgette', 9);
   const r = recettesDe('epicerie').find((x) => x.id === 'bocal_legumes');
   assertEqual(entreesDuLot(s, c, r), { courgette: 4 });
   const avant = s.pieces;
   const b = lotCommerce(s, v);
-  assertEqual([b.lot.recette, c.stock.bocal_legumes, countItem(s, 'courgette'), countItem(s, 'carotte')], ['bocal_legumes', 1, 5, 6]);
-  assertEqual(s.pieces - avant, 4 * prixArtisan('courgette'), 'les courgettes payées au joueur');
-  // (la crème : quatre châtaignes du coffre, le sucre de son étal, rien de plus)
+  assertEqual([b.lot.recette, c.stock.bocal_legumes, auCommun(s, 'courgette'), auCommun(s, 'carotte')], ['bocal_legumes', 1, 5, 6]);
+  assertEqual(s.pieces - avant, 4 * prixArtisan('courgette'), 'les courgettes payées au joueur, qui les a déposées');
+  // (la crème : quatre châtaignes du coffre commun, le sucre de son étal, rien de plus)
   c.stock.bocal_legumes = 3;
-  addItem(s, 'chataigne', 4 + AR.GARDE);
+  auCommunTest(s, 'chataigne', 4);
   const p = s.pieces;
   const m = lotCommerce(s, v);
   assertEqual([m.lot.recette, c.stock.creme_marrons, s.pieces - p, countItem(s, 'sucre')], ['creme_marrons', 1, 4 * prixArtisan('chataigne'), 0]);
-  // (à façon : le joueur apporte ses châtaignes, pas le sucre)
+  // (à façon : le joueur dépose ses châtaignes au coffre du commerce, pas le sucre)
   s.pieces = 100;
-  addItem(s, 'chataigne', 4);
+  auCoffrePres(s, c, 'chataigne', 4);
   const f = commanderAuCommerce(s, c.id, 'creme_marrons', { facon: true });
   assert(f.ok, f.error);
   assertEqual(countItem(s, 'sucre'), 0);
@@ -109,8 +109,8 @@ test('le boulanger achète son sucre et ses épices à l\'épicier, pas au coffr
   const { s, V: [v, w, x] } = ile(4, 2);
   const e = ouvrir(s, v, 'epicerie');
   const b = ouvrir(s, w, 'boulangerie', 4);
-  addItem(s, 'farine', 20);
-  addItem(s, 'myrtille', 10);
+  auCommunTest(s, 'farine', 20);
+  auCommunTest(s, 'myrtille', 10);
   addItem(s, 'sucre', 5);
   b.stock = { pain: 6, tarte_pommes: 2 };
   w.bourse = 100;

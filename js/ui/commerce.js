@@ -2,10 +2,10 @@ import { DATA } from '../engine/catalog.js';
 import { escapeHtml, formatCoins, formatDay } from '../engine/format.js';
 import { setupPending } from '../engine/depart.js';
 import { asleep } from '../engine/night.js';
-import { countItem } from '../engine/inventory.js';
+import { porteeRayon } from '../engine/inventory.js';
 import { trouverVillageois } from '../engine/villageois.js';
 import {
-  commerceDuVillageois, commercesOuverts, commercesPourLaFiche, defCommerce, entreesDuLot, etatCommerce, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
+  auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, defCommerce, entreesDuLot, etatCommerce, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
 } from '../engine/artisans.js';
 import { nomRefus, proposerNom, renommer } from '../engine/noms.js';
 import { commerceEnPhrase } from '../engine/noms.js';
@@ -26,7 +26,7 @@ import { gestePermis } from './en-ligne.js';
    Le moteur : js/engine/artisans.js. Ici :
      - la fenêtre du commerce (un appui sur son établi, son comptoir ou son enseigne : BLOCS_CARTE.fenetres ; la fiche
        de l'artisan, « Le commerce ») : son nom (le nommer), ce qu'il fait aujourd'hui, ce qu'il a en vente (l'acheter),
-       lui commander une pièce (payée d'avance, ou à façon : tu apportes la matière), ses commandes en attente, sa bourse,
+       lui commander une pièce (payée d'avance, ou à façon : tu déposes la matière dans le coffre du commerce), ses commandes en attente, sa bourse,
        sa semaine ; un onglet par commerce ouvert ;
      - sur la fiche du villageois (js/ui/villageois.js) : son envie d'un commerce, ce qui manque (les trois conditions),
        le bouton qui décide l'ouverture ; l'artisan, son commerce ;
@@ -81,7 +81,7 @@ export function renderCommerce() {
   const ventes = J.ventes.joueur + J.ventes.villageois + J.ventes.bac;
   const aujourdhui = `<ul class="commerce-jour">
       <li>${E.def.emoji || '🔨'} ${E.lots.faits} / ${E.lots.du} lot${E.lots.du > 1 ? 's' : ''}${s2 ? ' (à deux)' : ''}${fait ? ` : ${fait}` : ''}</li>
-      <li>🧺 Acheté au coffre de la ferme : ${achete ? `${achete} <span class="muted">(+${formatCoins(J.paye)} 💰 pour toi)</span>` : '<span class="muted">rien encore</span>'}</li>${J.chez ? `
+      <li>🧺 Acheté au coffre commun : ${achete ? `${achete} <span class="muted">(${formatCoins(J.paye)} 💰 à ceux qui l'y ont déposé)</span>` : '<span class="muted">rien encore</span>'}</li>${J.chez ? `
       <li>🛒 Acheté à un autre étal : ${liste(J.chez)}</li>` : ''}
       <li>🏪 Vendu : ${ventes ? `${formatCoins(ventes)} 💰 <span class="muted">(toi ${formatCoins(J.ventes.joueur)}, les villageois ${formatCoins(J.ventes.villageois)}, le bac ${formatCoins(J.ventes.bac)})</span>` : '<span class="muted">rien encore</span>'}${J.facon ? ` · façon ${formatCoins(J.facon)} 💰` : ''}</li>
     </ul>`;
@@ -95,17 +95,18 @@ export function renderCommerce() {
   const toujours = toujoursDe(c.sorte).length ? ` Son étal a toujours ${escapeHtml(E.def.TOUJOURS_DIT || '')} ${toujoursDe(c.sorte).map((o) => OBJ(o).icone).join(' ')}, de lui-même : ni lot ni bac ; les artisans et les villageois l'y achètent.` : '';
   const recettes = `<ul class="boite-liste commerce-recettes">${E.recettes.map((r) => {
     // (F18 : une matière au choix, n d'une même sorte ; ce que son étal a toujours, il le met de lui-même)
-    const T = toujoursDe(c.sorte);
+    const T = toujoursDe(c.sorte), coffre = aUnCoffre(state, c);
     const entrees = [...Object.entries(r.entrees).map(([o, n]) => `${n} ${OBJ(o) ? OBJ(o).icone : o}${T.includes(o) ? ' de son étal' : ''}`),
       ...(r.auChoix ? [`${r.auChoix.n} d'une sorte : ${r.auChoix.parmi.map((o) => OBJ(o).icone).join('')} (celle qu'il y a le plus)`] : [])].join(' + ');
-    const peut = Object.entries(entreesDuLot(state, c, r, true)).every(([o, n]) => T.includes(o) || countItem(state, o) >= n);
+    // (F23 lot B : à façon, la matière est dans le coffre du commerce)
+    const peut = coffre && Object.entries(entreesDuLot(state, c, r, true)).every(([o, n]) => T.includes(o) || auCoffreDuCommerce(state, c, o) >= n);
     // (I5c : sur commande seulement, ses nuits de cave ; un meuble que la maison a déjà en assez)
     const notes = [r.commande ? 'sur commande' : '', r.cave ? `${r.cave} nuits en cave` : ''].filter(Boolean).join(', ');
     const refus = r.refus ? `<br><span class="muted">🏠 ${escapeHtml(r.refus)}</span>` : '';
     return `<li class="boite-ligne${r.connue ? '' : ' muted'}"><span class="item-icon" aria-hidden="true">${OBJ(r.sortie).icone}</span>
       <span class="boite-nom">${r.qte > 1 ? `${r.qte} × ` : ''}${escapeHtml(OBJ(r.sortie).nom)} <span class="muted">(${entrees}${notes ? ` · ${notes}` : ''})</span>${r.connue ? refus : `<br><span class="muted">📖 Il l'apprendra quand votre amitié sera « ${escapeHtml(r.palierNom)} ».</span>`}</span>
       <span class="row">${r.connue ? bouton('commerce-commander', `data-recette="${r.id}"`, `Commander · ${formatCoins(r.prix)} 💰`, !r.refus && state.pieces >= r.prix, r.refus || '')
-        + bouton('commerce-commander', `data-recette="${r.id}" data-facon="1"`, `À façon · ${formatCoins(r.facon)} 💰`, !r.refus && peut && state.pieces >= r.facon, peut ? r.refus || '' : `Tu apportes la matière : ${entrees}`) : ''}</span></li>`;
+        + bouton('commerce-commander', `data-recette="${r.id}" data-facon="1"`, `À façon · ${formatCoins(r.facon)} 💰`, !r.refus && peut && state.pieces >= r.facon, peut ? r.refus || '' : coffre ? `Dépose la matière dans le coffre du commerce : ${entrees}` : 'Pose un coffre dans le local : la matière à façon s\'y dépose.') : ''}</span></li>`;
   }).join('')}</ul>`;
   // (I5c : la cave du fromager, ce qui s'y affine et quand il en sortira)
   const cave = E.caveMax ? `<p>🕯️ En cave (${E.cave.reduce((t, x) => t + x.n, 0)} / ${E.caveMax}) : ${E.cave.length ? E.cave.map((x) => `${x.n > 1 ? `${x.n} × ` : ''}${nomObjet(x.objet)} <span class="muted">(${x.reste ? `prête dans ${x.reste} nuit${x.reste > 1 ? 's' : ''}` : 'prête cette nuit'}${x.pour === 'joueur' ? ', pour toi' : ''})</span>`).join(', ') : '<span class="muted">vide : il y met une tomme quand il a des faisselles</span>'}.</p>` : '';
@@ -137,7 +138,7 @@ export function renderCommerce() {
       </div>
       <div class="card">
         <span class="card-title"><span>📋 Lui commander une pièce</span></span>
-        <span class="muted">Payée d'avance, ${il} achète la matière au coffre ; à façon, tu l'apportes et tu ne paies que son travail (${Number(A.FACON) || 25} %). ${A.COMMANDES || 3} commandes en attente au plus.</span>
+        <span class="muted">Payée d'avance, ${il} achète la matière au coffre commun ; à façon, tu la déposes dans le coffre du commerce (à ${porteeRayon()} cases de son établi) et tu ne paies que son travail (${Number(A.FACON) || 25} %). ${A.COMMANDES || 3} commandes en attente au plus.</span>
         ${commandes}
         ${cave}
         ${recettes}

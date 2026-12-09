@@ -316,7 +316,7 @@ export function auCommun(state, o, { sauf = null, seul = null } = {}) {
 export function enVenteAuCommun(state) {
   const L = objet(state.commun) && objet(state.commun.lots) ? Object.keys(state.commun.lots) : [];
   return L.filter((o) => DATA.OBJETS[o] && auCommun(state, o) > 0)
-    .map((o) => ({ objet: o, n: auCommun(state, o), prix: valeurIle(o), joueur: auCommun(state, o, { seul: 'joueur' }) }))
+    .map((o) => ({ objet: o, n: auCommun(state, o), prix: prixCommun(o), joueur: auCommun(state, o, { seul: 'joueur' }) }))
     .sort((a, b) => nom(a.objet).localeCompare(nom(b.objet), 'fr'));
 }
 
@@ -337,11 +337,16 @@ function placeAuCommun(state, o) {
   return Math.max(0, libres * PILE() + (deja % PILE() ? PILE() - (deja % PILE()) : 0));
 }
 
-// Ce qui peut s'y déposer : ce qui se vend sur l'île (un prix, ni invendable ni objet du chantier), sauf les outils et
-// les pièces.
-export function vendableAuCommun(o) {
+// Le prix d'une unité de `o` au coffre commun : son prix sur l'île (aussi ce qui ne se vend pas au port, le minerai et les
+// lingots, matières des artisans, F23 lot B) ; 0 : ce qui ne s'y dépose pas.
+export function prixCommun(o) {
   const d = DATA.OBJETS[o];
-  return !!d && !d.invendable && !d.village && valeurIle(o) > 0;
+  return d && !d.village && !d.retire ? Math.max(0, entier(prixIle(o))) : 0;
+}
+
+// Ce qui peut s'y déposer : ce qui a un prix sur l'île (ni objet du chantier du village, ni retiré du jeu).
+export function vendableAuCommun(o) {
+  return prixCommun(o) > 0;
 }
 
 // `n` unités de `o` déposées au nom de `par` (le joueur, un villageois), sans rien prendre ailleurs. → combien.
@@ -415,7 +420,7 @@ export function reprendreDuCommun(state, o, n = 1) {
 
 // Le joueur achète `n` unités de `o` que les villageois ont déposées : chacune paie son déposant. → { ok, n, prix }.
 export function joueurAcheteAuCommun(state, o, n = 1) {
-  const dispo = auCommun(state, o, { sauf: 'joueur' }), p = valeurIle(o);
+  const dispo = auCommun(state, o, { sauf: 'joueur' }), p = prixCommun(o);
   const q = Math.min(dispo, Math.max(0, Math.floor(Number(n)) || 0));
   if (q <= 0) return fail('Les villageois n\'en ont pas déposé.');
   if (!canPay(state, q * p)) return fail(NO_COINS);
@@ -424,6 +429,32 @@ export function joueurAcheteAuCommun(state, o, n = 1) {
   for (const x of pris) payerDeposant(state, x.par, x.n * p, o);
   addItem(state, o, q);
   return { ok: true, objet: o, n: q, prix: q * p };
+}
+
+// F23 lot B : ce que coûteraient `n` unités de `o` prises au coffre commun par `par` (un artisan) : ses propres dépôts
+// d'abord (gratuits), puis ceux des autres, au prix de l'île. → le prix, ou null (il n'y en a pas assez).
+export function devisAuCommun(state, par, o, n) {
+  const q = Math.max(0, Math.floor(Number(n)) || 0);
+  if (caseCommun(state) === null || auCommun(state, o) < q) return null;
+  return Math.max(0, q - auCommun(state, o, { seul: par })) * prixCommun(o);
+}
+
+// F23 lot B : `par` (un artisan) prend `n` unités de `o` au coffre commun : ses dépôts d'abord, puis ceux des autres, les
+// plus anciens d'abord ; chaque déposant est payé (le joueur, un villageois). L'acheteur paie de sa bourse ou de sa caisse
+// (l'appelant la débite). → { prix (payé en tout), joueur (ce qui en est allé au joueur) }, ou null (il n'y en a pas
+// assez : rien n'est pris).
+export function prendreAuCommun(state, par, o, n) {
+  const q = Math.max(0, Math.floor(Number(n)) || 0), prix = devisAuCommun(state, par, o, q);
+  if (prix === null) return null;
+  const siens = Math.min(q, auCommun(state, o, { seul: par }));
+  if (siens > 0) tirerDuCommun(state, o, siens, (x) => x === par);
+  const p = prixCommun(o);
+  let joueur = 0;
+  for (const x of q - siens > 0 ? tirerDuCommun(state, o, q - siens, (y) => y !== par) : []) {
+    payerDeposant(state, x.par, x.n * p, o);
+    if (x.par === 'joueur') joueur += x.n * p;
+  }
+  return { prix, joueur };
 }
 
 /* ---------- les achats ---------- */
@@ -471,7 +502,7 @@ export function achatsDuJour(state, jour = jourDe(state)) {
     let mieux = null;
     for (const [o, n] of Object.entries(stock)) {
       if (!(n > 0) || !DATA.OBJETS[o] || n - auCommun(state, o, { seul: v.id }) <= 0) continue;
-      const e = envieDe(v, o), p = valeurIle(o);
+      const e = envieDe(v, o), p = prixCommun(o);
       if (!e || p <= 0 || p > entier(v.bourse)) continue;
       const c = { o, r: RANG[e], p };
       if (!mieux || c.r > mieux.r || (c.r === mieux.r && (c.p > mieux.p || (c.p === mieux.p && o < mieux.o)))) mieux = c;
@@ -527,7 +558,7 @@ export function acheterAuCommun(state, id, o) {
   if (caseCommun(state) === null) return fail('Pas de coffre commun posé.');
   if (!(auCommun(state, o, { sauf: v.id }) > 0)) return fail('Plus au coffre commun.');
   if (objet(v.achat) && v.achat.jour === jour) return fail('Déjà un achat aujourd\'hui.');
-  const envie = envieDe(v, o), prix = valeurIle(o);
+  const envie = envieDe(v, o), prix = prixCommun(o);
   if (!envie || prix <= 0) return fail('Il n\'en veut pas.');
   if (entier(v.bourse) < prix) return fail('Pas assez dans sa bourse.');
   const [pris] = tirerDuCommun(state, o, 1, (par) => par !== v.id);

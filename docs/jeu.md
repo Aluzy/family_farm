@@ -474,15 +474,22 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
 - **L'épicerie** (F18) : l'envie vient de la cueillette. Son étal a toujours le sucre et les épices
   (`ARTISANS.COMMERCES.epicerie.TOUJOURS`), de lui-même, au prix de l'île (2 et 3 pièces) : ni lot, ni stock, ni bac ;
   le bac ne les importe plus (avant l'épicerie, il n'y a que le miel). L'épicier prépare l'huile (3 graines de
-  tournesol), le bocal de légumes (4 de la sorte que le coffre a le plus au-delà de `GARDE`, sans eau : `auChoix`) et la
-  crème de marrons (4 châtaignes et le sucre de son étal), en achetant les matières au joueur ; ses recettes rendent
+  tournesol), le bocal de légumes (4 de la sorte que le coffre commun a le plus, sans eau : `auChoix`) et la
+  crème de marrons (4 châtaignes et le sucre de son étal), en achetant les matières au coffre commun ; ses recettes rendent
   comme celles du joueur. Un artisan qui a besoin de ce qu'un étal a toujours (le sucre, les épices du boulanger)
-  l'achète à cet étal, pas au coffre ; les villageois y achètent un bocal ou une crème pour leurs repas. Chaque vente est
+  l'achète à cet étal, pas au coffre commun ; les villageois y achètent un bocal ou une crème pour leurs repas. Chaque vente est
   taxée.
 - **Qui l'ouvre** (D15) : un villageois assez ami du joueur, qui en manifeste l'envie ; le joueur le décide. Le nombre
   de commerces est plafonné par le nombre de villageois et le niveau du port (`ARTISANS.PLAFOND`).
-- L'artisan achète ses matières au joueur, fabrique (`VILLAGE.PRIX.ARTISANS` : fil, tissu, vêtements, meubles, pain,
-  fromages…), vend au joueur, aux villageois, exporte le reste ; chaque vente est taxée. L'ouverture donne une fête.
+- L'artisan achète ses matières **au coffre commun** (F23 lot B, `bourse.js` `prendreAuCommun`) : ce qu'il y a déposé
+  lui-même d'abord, gratuit, puis le reste au prix de l'île, de sa bourse (la caisse du commerce) ; les pièces vont à
+  chaque déposant (le joueur, un villageois). Il fabrique (`VILLAGE.PRIX.ARTISANS` : fil, tissu, vêtements, meubles,
+  pain, fromages…), vend au joueur, aux villageois, exporte le reste ; chaque vente est taxée. L'ouverture donne une
+  fête.
+- **Le coffre du commerce** : un coffre posé à `RANGEMENT.PORTEE` (10) cases de son établi ou de son comptoir. À façon,
+  le joueur y dépose la matière (sans coffre, ni matière, la commande à façon est refusée) et paie `FACON` % du prix ; le
+  lot l'y prend (le joueur l'a reprise : la commande attend). Payée d'avance, l'artisan achète la matière au coffre
+  commun comme pour lui.
 
 ### 9.6 Les projets du village
 
@@ -951,8 +958,9 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   coffre commun **remplace l'étal**. L'artisan achète ses matières **au coffre commun** (plus aux coffres du joueur) ;
   les employés ne changent pas (leur produit va aux coffres du joueur). Les lots : A. le coffre commun et le marché,
   l'étal retiré (**fait** : `bourse.js`, la fenêtre `js/ui/commun.js`, les commandes `commun.deposer`,
-  `commun.reprendre`, `commun.acheter`, le dessin de la caisse de collecte, garnie ou vide) ; B. les commerces (le coffre du local,
-  l'achat au coffre commun, le travail à façon par ce coffre) ; C. le coffre de la maison (le villageois achète ses
+  `commun.reprendre`, `commun.acheter`, le dessin de la caisse de collecte, garnie ou vide) ; B. les commerces (**fait** : l'achat
+  des matières au coffre commun, `ARTISANS.GARDE` retiré ; le travail à façon par le coffre du local ; le joueur
+  automatique y dépose les `MATIERES` des commerces) ; C. le coffre de la maison (le villageois achète ses
   planches, le bâtit et le pose) ; D. les villageois à leur compte déposent leur surplus au coffre commun ; E. le plan
   fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22).
 

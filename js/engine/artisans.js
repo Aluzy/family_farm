@@ -1,11 +1,10 @@
 import { DATA, prixIle } from './catalog.js';
 import { preparationEnDouble, produitDeCompetence } from './competences.js';
 import { fail, canPay, NO_COINS, pay } from './devices.js';
-import { earn } from './compta.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
-import { addItem, avecPortee, countItem, porteeRayon, takeItem } from './inventory.js';
+import { addItem, avecPortee, coffresAccessibles, countCoffre, keepLots, lotList, porteeRayon, pullLots } from './inventory.js';
 import { goutPour, palierAmitie, pointsAmitie } from './amitie.js';
 import { trouverVillageois, villageoisDe } from './villageois.js';
 import { blocBloque, casesCouvertes, memoEnLot, piecesCloses } from './blocs.js';
@@ -14,7 +13,7 @@ import { commerceEnPhrase, nomDe } from './noms.js';
 import { fixerFeteOuverture } from './fetes-village.js';
 import { couleursEnseigne } from './vocation-village.js';
 import { journeeDuVillage } from './villageois-journee.js';
-import { besoinDe, plaisirAchat } from './bourse.js';
+import { auCommun, besoinDe, devisAuCommun, plaisirAchat, prendreAuCommun } from './bourse.js';
 import { clockHours, nightActive } from './clock.js';
 import { ajouterMeuble, furnitureCount, furnitureMax, meubleRefus } from './meubles.js';
 import { niveauPort } from './port.js';
@@ -43,9 +42,11 @@ import { noterRevenu, projetBati } from './ile/economie.js';
      action est un lot (lotCommerce) ; LOTS lots par jour, un de plus tous les ANCIENNETE jours de travail, LOTS_MAX au
      plus (lotsDuJour) ; l'amitié lui apprend des recettes (le palier de chacune : recettesConnues). Un lot : d'abord une
      commande du joueur (payée d'avance, ou à façon : il a apporté la matière), sinon la première recette connue (dans
-     l'ordre des données : il fond d'abord ses lingots) dont son comptoir a moins de STOCK. Les matières : son stock, puis les coffres à RANGEMENT.PORTEE cases de son établi ou de son comptoir (F22 : chaque commerce a son coffre ; en laissant
-     GARDE de chacune), achetées de sa bourse au prix de vente de l'île (prixArtisan) : les pièces vont au joueur. Sa
-     bourse vide, il ne fait que les commandes.
+     l'ordre des données : il fond d'abord ses lingots) dont son comptoir a moins de STOCK. Les matières : son stock, puis
+     le coffre commun (F23 lot B, bourse.js prendreAuCommun : ce qu'il y a déposé d'abord, puis le reste, acheté de sa
+     bourse au prix de l'île : les pièces vont à chaque déposant, le joueur ou un villageois). À façon, le joueur dépose la
+     matière dans le coffre du commerce (un coffre à RANGEMENT.PORTEE cases de son établi ou de son comptoir) : le lot
+     l'y prend. Sa bourse vide, il ne fait que les commandes.
    - La vente : au joueur (acheterAuCommerce, au prix de vente) ; aux villageois (achatsCommercesDuJour : un achat par
      jour au plus, après le travail, au comptoir : ce qu'ils aiment, et ce dont ils ont besoin, CLIENTS : une lame tous
      les ENTRETIEN jours pour qui tient un outil ; leur journée leur donne ce créneau, villageois-journee.js ; le moteur
@@ -208,14 +209,14 @@ export function fournisseurDe(state, o, sauf = null) {
 }
 
 // F18 : les matières d'un lot de la recette `r` : ses entrées et, pour une matière au choix (auChoix), n de la sorte qu'il
-// a le plus (son stock et le coffre au-delà de GARDE ; `joueur` : l'inventaire du joueur, qui l'apporte à façon) ; à
+// a le plus (son stock et le coffre commun ; `joueur` : à façon, ce que le joueur a mis dans le coffre du commerce) ; à
 // égalité, la première de la liste.
 export function entreesDuLot(state, c, r, joueur = false) {
   if (!r || !r.auChoix) return { ...((r && r.entrees) || {}) };
-  const garde = joueur ? 0 : Math.max(0, Math.floor(reglage('GARDE', 0))), S = !joueur && c && objet(c.stock) ? c.stock : {};
+  const S = !joueur && c && objet(c.stock) ? c.stock : {};
   let mieux = r.auChoix.parmi[0], max = -1;
   for (const o of r.auChoix.parmi) {
-    const k = Math.max(0, entier(S[o])) + Math.max(0, Math.floor(countItem(state, o) + 1e-9) - garde);
+    const k = joueur ? auCoffreDuCommerce(state, c, o) : Math.max(0, entier(S[o])) + auCommun(state, o);
     if (k > max) { mieux = o; max = k; }
   }
   return { ...r.entrees, [mieux]: (r.entrees[mieux] || 0) + r.auChoix.n };
@@ -224,6 +225,33 @@ export function entreesDuLot(state, c, r, joueur = false) {
 // F18 : ce que le joueur apporte pour une commande à façon : les matières du lot, sans ce que l'étal a toujours.
 function matieresAFacon(state, c, r) {
   return Object.fromEntries(Object.entries(entreesDuLot(state, c, r, true)).filter(([o]) => !aToujours(c, o)));
+}
+
+// F23 lot B : le coffre du commerce, les coffres posés à RANGEMENT.PORTEE cases de son établi ou de son comptoir (pas le
+// sac de l'artisan ni celui du joueur) : combien de `o` y est.
+export function auCoffreDuCommerce(state, c, o) {
+  return avecPortee(state, porteeCommerce(state, c), () => countCoffre(state, o));
+}
+// Le commerce a-t-il un coffre (un coffre posé à portée de son établi ou de son comptoir) ?
+export function aUnCoffre(state, c) {
+  return avecPortee(state, porteeCommerce(state, c), () => coffresAccessibles(state).length > 0);
+}
+// Prend `n` unités de `o` dans le coffre du commerce (les lots les plus anciens d'abord). → combien.
+function prendreAuCoffreDuCommerce(state, c, o, n) {
+  return avecPortee(state, porteeCommerce(state, c), () => {
+    let reste = Math.max(0, entier(n));
+    for (const k of coffresAccessibles(state)) {
+      if (reste <= 0) break;
+      const lots = lotList(k.items, o), pris = pullLots(lots, reste);
+      keepLots(k.items, o, lots);
+      for (const p of pris) reste -= p.qty;
+    }
+    return Math.max(0, entier(n)) - reste;
+  });
+}
+// À façon : manque-t-il au coffre du commerce de la matière du lot `r` ? → [[objet, n]] (ce qui manque).
+function manqueAFacon(state, c, r) {
+  return Object.entries(matieresAFacon(state, c, r)).filter(([x, n]) => auCoffreDuCommerce(state, c, x) < n);
 }
 
 /* ---------- les commerces de la partie ---------- */
@@ -619,12 +647,12 @@ function oterTeinte(c, o, couleur, n = 1) {
 }
 
 // La couleur dont il teindra le prochain vêtement : le colorant qu'il a le plus (son stock, puis le coffre au-delà de
-// GARDE), à égalité dans l'ordre des couleurs ; null : il n'en a pas (la pièce reste sans teinte).
+// F23 : au coffre commun), à égalité dans l'ordre des couleurs ; null : il n'en a pas (la pièce reste sans teinte).
 export function colorantPourTeindre(state, c) {
-  const garde = Math.max(0, Math.floor(reglage('GARDE', 0))), S = objet(c && c.stock) ? c.stock : {};
+  const S = objet(c && c.stock) ? c.stock : {};
   let mieux = null;
   for (const x of couleursTeinture()) {
-    const n = Math.max(0, entier(S[x.colorant])) + Math.max(0, Math.floor(countItem(state, x.colorant) + 1e-9) - garde);
+    const n = Math.max(0, entier(S[x.colorant])) + auCommun(state, x.colorant);
     if (n > 0 && (!mieux || n > mieux.n)) mieux = { id: x.id, n };
   }
   return mieux ? mieux.id : null;
@@ -689,13 +717,14 @@ function avis(c, a, state = null) {
   if (c.avis.length > 20) c.avis.splice(0, c.avis.length - 20);
 }
 
-// Ce que coûteraient les matières `entrees` d'un lot : son stock d'abord, puis le coffre (en laissant GARDE de chaque).
-// F18 : ce que son étal a toujours ne lui coûte rien ; ce que l'étal d'un autre commerce a toujours (le sucre, les épices
-// de l'épicerie), il l'y achète (`chez` : { id du commerce: { objets, prix } }), pas au coffre.
-// → { ok, depuisStock, depuisCoffre, chez, cout (au joueur), total (ce qu'il paie) } ; ok faux : il en manque au coffre.
-function devisMatieres(state, c, entrees) {
-  const garde = Math.max(0, Math.floor(reglage('GARDE', 0))), stock = objet(c.stock) ? c.stock : {};
-  const depuisStock = {}, depuisCoffre = {}, chez = {};
+// Ce que coûteraient les matières `entrees` d'un lot pour `par` (l'id de qui paie : l'artisan, ou la caisse du commerce) :
+// son stock d'abord, puis le coffre commun (F23 lot B : ce qu'il y a déposé ne lui coûte rien, le reste au prix de
+// l'île). F18 : ce que son étal a toujours ne lui coûte rien ; ce que l'étal d'un autre commerce a toujours (le sucre, les
+// épices de l'épicerie), il l'y achète (`chez` : { id du commerce: { objets, prix } }), pas au coffre commun.
+// → { ok, depuisStock, depuisCommun, chez, cout (au coffre commun), total (ce qu'il paie) } ; ok faux : il en manque.
+function devisMatieres(state, c, entrees, par) {
+  const stock = objet(c.stock) ? c.stock : {};
+  const depuisStock = {}, depuisCommun = {}, chez = {};
   let cout = 0, ailleurs = 0;
   for (const [o, n0] of Object.entries(entrees)) {
     if (aToujours(c, o)) continue;
@@ -712,23 +741,26 @@ function devisMatieres(state, c, entrees) {
       ailleurs += reste * prixArtisan(o);
       continue;
     }
-    if (Math.floor(countItem(state, o) + 1e-9) - garde < reste) return { ok: false, manque: o };
-    depuisCoffre[o] = reste;
-    cout += reste * prixArtisan(o);
+    const p = devisAuCommun(state, par, o, reste);
+    if (p === null) return { ok: false, manque: o };
+    depuisCommun[o] = reste;
+    cout += p;
   }
-  return { ok: true, depuisStock, depuisCoffre, chez, cout, total: cout + ailleurs };
+  return { ok: true, depuisStock, depuisCommun, chez, cout, total: cout + ailleurs };
 }
 
-// Il prend les matières d'un devis : son stock, et ce qu'il achète au coffre de sa bourse (les pièces au joueur ; I5b :
-// `v`, la caisse du commerce, la bourse du titulaire).
+// Il prend les matières d'un devis : son stock, et ce qu'il achète au coffre commun de sa bourse (I5b : `v`, la caisse du
+// commerce, la bourse du titulaire ; F23 : les pièces vont aux déposants). → ce qui en est allé au joueur.
 function prendreMatieres(state, c, v, D, J) {
   for (const [o, n] of Object.entries(D.depuisStock)) { c.stock[o] -= n; if (c.stock[o] <= 0) delete c.stock[o]; }
-  for (const [o, n] of Object.entries(D.depuisCoffre)) { takeItem(state, o, n); J.achete[o] = (J.achete[o] || 0) + n; }
-  if (D.cout > 0) {
-    v.bourse = Math.max(0, entier(v.bourse) - D.cout);
-    earn(state, D.cout, `${nomCommerce(state, c)} : ${Object.entries(D.depuisCoffre).map(([o, n]) => `${n} ${minuscule(nom(o))}`).join(', ')}`);
-    noterRevenu(state, 'joueur', D.cout);
-    J.paye += D.cout;
+  let auJoueur = 0;
+  for (const [o, n] of Object.entries(D.depuisCommun)) {
+    const x = prendreAuCommun(state, v.id, o, n);
+    if (!x) continue;
+    J.achete[o] = (J.achete[o] || 0) + n;
+    v.bourse = Math.max(0, entier(v.bourse) - x.prix);
+    J.paye += x.prix;
+    auJoueur += x.joueur;
   }
   // (F18 : ce qu'il achète à l'étal d'un autre commerce : les pièces vont à cet artisan, une vente taxée)
   for (const [id, x] of Object.entries(D.chez || {})) {
@@ -741,6 +773,7 @@ function prendreMatieres(state, c, v, D, J) {
     if (!objet(J.chez)) J.chez = {};
     for (const [o, n] of Object.entries(x.objets)) J.chez[o] = (J.chez[o] || 0) + n;
   }
+  return auJoueur;
 }
 
 /* ---------- I5c : ce qui revient au joueur, la cave ---------- */
@@ -817,11 +850,10 @@ export function affinerCaves(state) {
 export function lotCommerce(state, v) {
   const c = v && commerceDuVillageois(state, v.id);
   if (!c) return fail('Pas de commerce.');
-  // (F22 lot 3 : chaque commerce a son coffre : il n'achète que ce qui est dans les coffres à moins de RANGEMENT.PORTEE
-  // cases de son établi ou de son comptoir, inventory.js avecPortee)
-  return avecPortee(state, porteeCommerce(state, c), () => lotCommerceIci(state, v, c));
+  // (F23 lot B : il achète ses matières au coffre commun ; à façon, il les prend dans le coffre du commerce)
+  return lotCommerceIci(state, v, c);
 }
-// La portée du commerce `c` : son établi et son comptoir. → { ou, rayon, frigo }.
+// La portée du commerce `c` : son établi et son comptoir (son coffre y est). → { ou, rayon, frigo }.
 export function porteeCommerce(state, c) {
   const l = localDe(state, c);
   return { ou: l ? [l.etabli, l.comptoir].filter((t) => Number.isInteger(t)) : [], rayon: porteeRayon(), frigo: false };
@@ -853,10 +885,13 @@ function lotCommerceIci(state, v, c) {
     if (!sonEtape(E, r)) continue;
     let cout = 0;
     if (!k.facon) {
-      const D = devisMatieres(state, c, entreesDuLot(state, c, r));
+      const D = devisMatieres(state, c, entreesDuLot(state, c, r), caisse.id);
       if (!D.ok || D.total > entier(caisse.bourse)) continue;
-      prendreMatieres(state, c, caisse, D, J);
-      cout = D.cout;
+      cout = prendreMatieres(state, c, caisse, D, J);
+    } else {
+      // (F23 lot B : à façon, la matière est dans le coffre du commerce ; le joueur l'a reprise : il attend)
+      if (manqueAFacon(state, c, r).length) continue;
+      for (const [x, n] of Object.entries(matieresAFacon(state, c, r))) prendreAuCoffreDuCommerce(state, c, x, n);
     }
     c.commandes.splice(i, 1);
     const n = qteDuLot(r);
@@ -879,19 +914,19 @@ function lotCommerceIci(state, v, c) {
     const couleur = r.teinte ? colorantPourTeindre(state, c) : null, x = couleur && couleurDe(couleur);
     const base = entreesDuLot(state, c, r);
     const avec = x ? { ...base, [x.colorant]: (base[x.colorant] || 0) + 1 } : null;
-    let D = avec ? devisMatieres(state, c, avec) : null, teint = !!(D && D.ok && D.total <= entier(caisse.bourse));
-    if (!teint) D = devisMatieres(state, c, base);
+    let D = avec ? devisMatieres(state, c, avec, caisse.id) : null, teint = !!(D && D.ok && D.total <= entier(caisse.bourse));
+    if (!teint) D = devisMatieres(state, c, base, caisse.id);
     if (!D.ok || D.total > entier(caisse.bourse)) continue;
-    prendreMatieres(state, c, caisse, D, J);
+    const auJoueur = prendreMatieres(state, c, caisse, D, J);
     const n = qteDuLot(r);
     if (r.cave) caveDe(c).push({ objet: r.sortie, n, nuits: 0, recette: r.id, pour: null });
     else c.stock[r.sortie] = Math.max(0, entier(c.stock[r.sortie])) + n;
     if (teint) ajouterTeinte(c, r.sortie, couleur, n);
-    const res = fini(r, n, null, D.cout);
+    const res = fini(r, n, null, auJoueur);
     if (teint) res.lot.teinte = couleur;
     return res;
   }
-  return fail(L.length ? 'Il manque des matières au coffre du commerce, ou de quoi les payer.' : 'Le comptoir est garni.');
+  return fail(L.length ? 'Il manque des matières au coffre commun, ou de quoi les payer.' : 'Le comptoir est garni.');
 }
 
 /* ---------- la vente au joueur, les commandes ---------- */
@@ -934,8 +969,8 @@ export function prixCommandeArtisan(r, facon = false) {
   return facon ? Math.max(Math.floor(reglage('FACON_MIN', 1)), Math.floor((prix * Math.floor(reglage('FACON', 25))) / 100)) : prix;
 }
 
-// Le joueur lui commande la recette `recette` : payée d'avance (`o.facon` faux) ou à façon (la matière quitte son
-// inventaire maintenant). Elle passe avant le reste, au lot suivant ; la pièce entre dans son inventaire. COMMANDES en
+// Le joueur lui commande la recette `recette` : payée d'avance (`o.facon` faux) ou à façon (F23 lot B : la matière est
+// dans le coffre du commerce ; son lot l'y prend). Elle passe avant le reste, au lot suivant ; la pièce entre dans son inventaire. COMMANDES en
 // attente au plus. → { ok, commande } ou un refus.
 export function commanderAuCommerce(state, id, recette, o = {}) {
   const c = commerceDe(state, id), v = artisanDe(state, c);
@@ -948,13 +983,13 @@ export function commanderAuCommerce(state, id, recette, o = {}) {
   const facon = !!o.facon, prix = prixCommandeArtisan(r, facon);
   const refus = refusMeubleJoueur(state, r.sortie, r.qte);
   if (refus) return fail(refus);
-  const M = matieresAFacon(state, c, r);
+  // (F23 lot B : à façon, le joueur dépose la matière dans le coffre du commerce ; le lot l'y prendra)
   if (facon) {
-    const manque = Object.entries(M).filter(([x, n]) => countItem(state, x) + 1e-9 < n);
-    if (manque.length) return fail(`À façon, tu apportes la matière : il te manque ${manque.map(([x, n]) => `${n} ${minuscule(nom(x))}`).join(', ')}.`);
+    if (!aUnCoffre(state, c)) return fail(`À façon, la matière se dépose dans le coffre du commerce : pose un coffre à ${porteeRayon()} cases de son établi.`);
+    const manque = manqueAFacon(state, c, r);
+    if (manque.length) return fail(`À façon, dépose la matière dans le coffre du commerce : il y manque ${manque.map(([x, n]) => `${n - auCoffreDuCommerce(state, c, x)} ${minuscule(nom(x))}`).join(', ')}.`);
   }
   if (!canPay(state, prix)) return fail(NO_COINS);
-  if (facon) for (const [x, n] of Object.entries(M)) takeItem(state, x, n);
   pay(state, prix, `${nomCommerce(state, c)} : ${facon ? 'façon' : 'commande'} (${minuscule(nom(r.sortie))})`);
   v.bourse = Math.max(0, entier(v.bourse)) + prix;
   noterRevenu(state, v.id, prix);
