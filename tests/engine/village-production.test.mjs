@@ -13,7 +13,7 @@
    ========================================================================== */
 
 import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, vocationsNuit } from '../../js/engine/index.js';
-import { assert, assertEqual, auCoffre, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
+import { assert, assertEqual, auCoffre, auCoffrePres, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const PER = DATA.PORT.BAC.PERIODE;
 const CC = DATA.PRODUCTION.CONTRATS;
@@ -217,7 +217,7 @@ test('« Conduire les machines » : le Moulin et la fournée ; plus qu\'un joueu
   testFillBatteries(s);
   assert(testBatir(s, 'puits').ok, 'le puits : l\'eau du pain (F6)');
   auCoffre(s, 'ble', 40);
-  auCoffre(s, 'farine', 4);
+  auCoffrePres(s, 'four', 'farine', 4);
   attribuer(s, v.id, 'chaine');
   assertEqual(tacheManque(s, v, 'chaine'), null);
   const r = tachesNuit(s)[v.id];

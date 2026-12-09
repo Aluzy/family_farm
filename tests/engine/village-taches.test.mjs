@@ -18,7 +18,7 @@ import { contexteIle, pieceDeLaCase, regionDeLIle } from '../../js/engine/ile/sc
 import { idObjetMonde, lireIdMonde, objetsDeRegion } from '../../js/engine/monde-recolte.js';
 import { MONDE } from '../../js/engine/monde.js';
 import { reglesDeLIle } from '../../js/engine/ile/recoltes.js';
-import { assert, auCoffre, avecPuits, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, auCoffre, auCoffrePres, avecPuits, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const TA = DATA.TACHES;
@@ -115,7 +115,7 @@ test('les bêtes : nourrir les poules ; le verger ; la cuisine', () => {
   // la cuisine
   assert(testBatir(s, 'cuisine').ok, 'la cuisinière');
   attribuer(s, b.id, 'cuisine');
-  auCoffre(s, 'oeuf', 6); auCoffre(s, 'huile', 2);
+  auCoffrePres(s, 'cuisine', 'oeuf', 6); auCoffrePres(s, 'cuisine', 'huile', 2);
   // le verger : un arbre qui a ses fruits
   attribuer(s, d.id, 'verger');
   assert(/arbre fruitier/.test(tacheManque(s, d, 'verger')), 'sans arbre ni ruche : le dit');

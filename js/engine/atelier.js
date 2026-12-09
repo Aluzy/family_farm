@@ -3,7 +3,8 @@ import { DATA } from './catalog.js';
 import { debloque, quiDebloque } from './vocations.js';
 import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
-import { addItem, countItem, takeItem } from './inventory.js';
+import { addItem, avecPortee, countItem, porteeRayon, takeItem } from './inventory.js';
+import { casesPosees } from './etage.js';
 import { gainActionXp, unlockLevel } from './levels.js';
 import { isUnlocked } from './campaign.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
@@ -256,7 +257,16 @@ export function planTrouve(state, id) {
   return !!(P && P.connus && P.connus[id]) || debloque(state, `plan:${id}`);
 }
 
+// F22 lot 3 : on fabrique avec le sac et les coffres à moins de RANGEMENT.PORTEE cases de l'Atelier posé (inventory.js
+// avecPortee) ; l'Atelier repris, avec le sac seul.
+export function porteeAtelier(state) {
+  return { ou: casesPosees(state, (sorte) => sorte === 'atelier'), rayon: porteeRayon(), frigo: false };
+}
+
 export function craftStatus(state, id) {
+  return avecPortee(state, porteeAtelier(state), () => craftStatusIci(state, id));
+}
+function craftStatusIci(state, id) {
   const r = DATA.ATELIER.RECETTES[id];
   if (!r) return { ok: false, raison: 'Recette inconnue.', manque: {} };
   if (r.plan && !planTrouve(state, id)) {
@@ -276,7 +286,7 @@ export function craftStatus(state, id) {
   const refus = r.animal ? animalRefus(state, r.animal) : r.cheval ? chevalRefus(state) : r.sacoche ? sacocheRefus(state) : r.rangement ? rangementRefus(state, r.rangement, r.niveau) : r.meuble ? meubleRefus(state, r.meuble) : null;
   if (refus) return { ok: false, raison: refus, manque: {} };
   const m = manque(state, r.entrees);
-  if (Object.keys(m).length) return { ok: false, raison: 'Il manque des matériaux.', manque: m };
+  if (Object.keys(m).length) return { ok: false, raison: `Il manque des matériaux (ton sac et les coffres à ${porteeRayon()} cases de l'Atelier).`, manque: m };
   if (!canAfford(state, 'fabriquer')) return { ok: false, raison: TIRED, manque: {} };
   return { ok: true, manque: {} };
 }
@@ -285,7 +295,10 @@ export function craftStatus(state, id) {
 // l'outil est là ; l'animal attiré vient au Poulailler ou à l'Étable, le cheval à l'Écurie ; le meuble
 // entre dans l'inventaire, à poser, et donne son bonheur à la famille).
 export function craft(state, id) {
-  const st = craftStatus(state, id);
+  return avecPortee(state, porteeAtelier(state), () => craftIci(state, id));
+}
+function craftIci(state, id) {
+  const st = craftStatusIci(state, id);
   if (!st.ok) return fail(st.raison);
   const r = DATA.ATELIER.RECETTES[id];
   prendre(state, r.entrees);

@@ -50,6 +50,16 @@ export function sortePosee(state, sorte) {
   return Object.values(blocsPoses(state)).includes(sorte) || niveauxEtage().some((n) => Object.values(etageBlocs(state, n)).includes(sorte));
 }
 
+// Les cases des blocs posés (en bas et à chaque étage) dont la sorte passe `test(sorte, def)` : [case] (F22 lot 3 : la
+// portée de l'Atelier, du four, de la cuisinière, du réfrigérateur).
+export function casesPosees(state, test) {
+  const out = [];
+  const voir = (B) => { for (const [t, sorte] of Object.entries(B)) if (test(sorte, DATA.ATELIER.BLOCS[sorte] || {})) out.push(Number(t)); };
+  voir(blocsPoses(state));
+  for (const n of niveauxEtage()) voir(etageBlocs(state, n));
+  return out;
+}
+
 // Les niveaux où l'on bâtit au-dessus du sol : 1 à ATELIER.HAUTEUR_MAX - 1 (chaque niveau, les mêmes
 // mécaniques : le créateur, novembre 2026).
 export const niveauxEtage = () => Array.from({ length: Math.max(0, DATA.ATELIER.HAUTEUR_MAX - 1) }, (_, i) => i + 1);

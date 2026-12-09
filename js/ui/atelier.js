@@ -9,10 +9,10 @@
 
 import { DATA } from '../engine/catalog.js';
 import { executer } from './commandes.js';
-import { atelierConstruit, craftStatus, ramasser, recetteDebloquee } from '../engine/atelier.js';
+import { atelierConstruit, craftStatus, porteeAtelier, ramasser, recetteDebloquee } from '../engine/atelier.js';
 import { carnetPlansHtml } from './plans.js';
 import { recettesDidacticiel } from '../engine/didacticiel.js';
-import { countItem, niveauRangement } from '../engine/inventory.js';
+import { avecPortee, countItem, niveauRangement } from '../engine/inventory.js';
 import { hasTool, toolDef } from '../engine/outils.js';
 import { niveauOutil, niveauxDe } from '../engine/ile/niveaux-outils.js';
 import { cowCount, sheepCount } from '../engine/animals.js';
@@ -106,8 +106,9 @@ export function botteFromStage(tile, ou) {
 // « 2 🪵 bois (1 en stock) » pour chaque objet demandé ; ce qui manque est marqué.
 function besoinHtml(besoin) {
   return Object.entries(besoin).map(([item, n]) => {
-    const o = DATA.OBJETS[item], a = countItem(state, item);
-    return `<span class="chip${a < n ? ' warn' : ''}" title="${o.nom} : ${a} en stock">${n} ${o.icone}</span>`;
+    // (F22 lot 3 : le sac et les coffres à portée de l'Atelier)
+    const o = DATA.OBJETS[item], a = avecPortee(state, porteeAtelier(state), () => countItem(state, item));
+    return `<span class="chip${a < n ? ' warn' : ''}" title="${o.nom} : ${a} dans ton sac et les coffres à ${DATA.RANGEMENT.PORTEE} cases de l'Atelier">${n} ${o.icone}</span>`;
   }).join('');
 }
 

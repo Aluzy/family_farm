@@ -177,6 +177,41 @@ export function coffresPres(state, ou = null) {
   const d = (c) => Math.max(Math.abs((c % W) - (ou % W)), Math.abs(Math.floor(c / W) - Math.floor(ou / W)));
   return L.sort((a, b) => d(a.case) - d(b.case) || a.case - b.case);
 }
+// F22 lot 3 : la portée d'un geste. Fabriquer à l'Atelier, cuisiner, le lot d'un commerce ne puisent que dans le sac
+// et les coffres à moins de RANGEMENT.PORTEE cases (Tchebychev) d'une des cases `ou` (l'Atelier, le four ou la
+// cuisinière, l'établi et le comptoir) ; `frigo` : le réfrigérateur compte aussi (il est à portée du four ou de la
+// cuisinière). Le temps de `fn()` : state.portee = { ou, rayon, frigo } (jamais sauvegardé). → le résultat de fn().
+export const porteeRayon = () => (DATA.RANGEMENT && Number.isInteger(DATA.RANGEMENT.PORTEE) ? DATA.RANGEMENT.PORTEE : 10);
+export const ecartCases = (a, b) => {
+  const W = (DATA.ILE && DATA.ILE.TAILLE) || 300;
+  return Math.max(Math.abs((a % W) - (b % W)), Math.abs(Math.floor(a / W) - Math.floor(b / W)));
+};
+export function aPortee(ou, t, rayon = porteeRayon()) {
+  return (Array.isArray(ou) ? ou : [ou]).some((o) => Number.isInteger(o) && ecartCases(o, t) <= rayon);
+}
+export function avecPortee(state, portee, fn) {
+  const avant = state.portee;
+  state.portee = portee;
+  try {
+    return fn();
+  } finally {
+    if (avant === undefined) delete state.portee;
+    else state.portee = avant;
+  }
+}
+// Les coffres où l'on puise : tous, ou ceux à portée du geste en cours.
+export function coffresAccessibles(state) {
+  const P = state && state.portee, L = listeCoffres(state);
+  return P ? L.filter((k) => aPortee(P.ou, k.case, P.rayon)) : L;
+}
+// (le réfrigérateur, à portée du geste en cours : ses lots comptent avec les coffres)
+const frigoAccessible = (state) => (state && state.portee && state.portee.frigo && state.frigo && state.frigo.construit && state.frigo.items && typeof state.frigo.items === 'object' ? state.frigo.items : null);
+// Les rangements où l'on puise, après le sac : les coffres accessibles, puis le réfrigérateur à portée.
+function reservesAccessibles(state) {
+  const f = frigoAccessible(state);
+  return [...coffresAccessibles(state).map((k) => k.items), ...(f ? [f] : [])];
+}
+
 // La pose et la reprise d'un coffre (js/engine/blocs.js, F22) : posé, il est vide, au plus haut niveau des coffres
 // repris (state.coffresEnMain) ; repris vide, son niveau va dans state.coffresEnMain ; déplacé (`deplacement`), il
 // emporte son contenu et son niveau jusqu'à sa nouvelle case.
@@ -340,20 +375,23 @@ export function countSac(state, item) {
   return lotsOf(state, item).reduce((t, lot) => t + lot.qty, 0);
 }
 // Tous les coffres posés (ou celui de la case `t`).
+// Tous les coffres posés (ou celui de la case `t`) ; pendant un geste qui a sa portée, ceux à portée.
 export function countCoffre(state, item, t = null) {
-  const L = t === null ? listeCoffres(state) : coffreDe(state, t) ? [coffreDe(state, t)] : [];
+  const L = t === null ? coffresAccessibles(state) : coffreDe(state, t) ? [coffreDe(state, t)] : [];
   return L.reduce((n, k) => n + lotList(k.items, item).reduce((a, lot) => a + lot.qty, 0), 0);
 }
 
-// Ce dont le joueur dispose : le sac et le coffre (un villageois au travail : son sac et le coffre, taches.js).
+// Ce dont le joueur dispose : le sac et les coffres (un villageois au travail : son sac et les coffres, taches.js) ;
+// pendant un geste qui a sa portée, les coffres à portée et le réfrigérateur s'il l'est (avecPortee).
 export function countItem(state, item) {
-  return countSac(state, item) + countCoffre(state, item);
+  const f = frigoAccessible(state);
+  return countSac(state, item) + countCoffre(state, item) + (f ? lotList(f, item).reduce((a, lot) => a + lot.qty, 0) : 0);
 }
 
 // Quantités totales par item (le sac et le coffre) : { item: quantité }, sans les items à zéro.
 export function inventoryCounts(state) {
   const out = {};
-  for (const item of new Set([...Object.keys(state.inventaire), ...listeCoffres(state).flatMap((k) => Object.keys(k.items))])) {
+  for (const item of new Set([...Object.keys(state.inventaire), ...reservesAccessibles(state).flatMap((k) => Object.keys(k))])) {
     const n = countItem(state, item);
     if (n > 0) out[item] = n;
   }
@@ -406,12 +444,12 @@ export function addItem(state, item, qty) {
   return qty;
 }
 
-// Retire jusqu'à `n` unités de `item` (le sac d'abord, puis les coffres dans l'ordre de leurs cases ; le plus ancien
-// d'abord dans chacun) et renvoie les morceaux retirés [{ qty, nightsLeft, origin }].
+// Retire jusqu'à `n` unités de `item` (le sac d'abord, puis les coffres dans l'ordre de leurs cases, ceux à portée
+// pendant un geste qui en a une, puis le réfrigérateur à portée ; le plus ancien d'abord dans chacun) et renvoie les morceaux retirés [{ qty, nightsLeft, origin }].
 export function tirerLots(state, item, n) {
   const out = [];
   let reste = Math.max(0, n);
-  for (const store of [state.inventaire, ...listeCoffres(state).map((k) => k.items)]) {
+  for (const store of [state.inventaire, ...reservesAccessibles(state)]) {
     if (!store || reste <= 0) continue;
     const lots = lotList(store, item);
     const pris = pullLots(lots, reste);

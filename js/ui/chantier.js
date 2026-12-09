@@ -659,7 +659,7 @@ function proposerFabrication(sorte, cases) {
   if (!id) { notify(`Il manque ${n} × ${nom}, qui ne se fabrique pas à l'Atelier.`); return; }
   const R = DATA.ATELIER.RECETTES[id], par = R.sortie[b.objet], voulu = Math.ceil(n / par);
   const st = craftStatus(state, id);
-  if (!st.ok && st.raison !== 'Il manque des matériaux.') { notify(`Il manque ${n} × ${nom} · ${st.raison}`); return; }
+  if (!st.ok && !(st.manque && Object.keys(st.manque).length)) { notify(`Il manque ${n} × ${nom} · ${st.raison}`); return; }
   const fois = Math.min(voulu, foisPossibles(id));
   const cout = Object.fromEntries(Object.entries(R.entrees || {}).map(([item, q]) => [item, q * voulu]));
   if (!fois) { notify(`Il manque ${n} × ${nom} · pour les fabriquer, il faut ${itemsText(cout, 'nom')}.`); return; }

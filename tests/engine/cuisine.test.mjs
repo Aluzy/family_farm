@@ -641,7 +641,7 @@ test('ingrédients ou puits manquants : refus net, rien n\'est retiré', () => {
   const s = atelier();
   setInv(s, { oeuf: 3 }); // il manque l'huile
   const r = startRecipe(s, 'omelette');
-  assertEqual([r.ok, r.error], [false, 'Il manque des ingrédients.']);
+  assert(!r.ok && /^Il manque des ingrédients \(ton sac, les coffres et le réfrigérateur à 10 cases de la cuisinière\)\.$/.test(r.error), r.error);
   assertEqual(countItem(s, 'oeuf'), 3);
   assertEqual(s.stations.cuisine.tache, null);
   setInv(s, { farine: 2 });

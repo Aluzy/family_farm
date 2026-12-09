@@ -318,7 +318,7 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   niveau** (`state.coffres` : `{ case: { items, niveau } }`) ; le toucher ouvre sa fenêtre (`js/ui/coffre.js`), qui
   l'améliore au niveau suivant (la recette `coffre_<n>`, plus à l'Atelier). Un coffre qui contient quelque chose ne se
   reprend pas (on le vide d'abord) ; déplacé, il emporte son contenu ; repris vide, son niveau va au prochain coffre
-  posé (`state.coffresEnMain`). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
+  posé (`state.coffresEnMain`). Fabriquer, cuisiner et le lot d'un commerce ne puisent que dans les coffres à 10 cases (F22 lot 3). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
   aux suivants s'il est plein, puis au sol au pied du plus proche. Une partie d'avant range aux coffres ce qui ne tient
   pas dans son sac (les graines et les aliments restent au sac), rien ne se perd ; le coffre unique d'avant devient
   celui de sa case (pas posé : son contenu tombe au pied du personnage) ; une partie de l'île d'avant le coffre le
@@ -931,7 +931,12 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   **« Bâtir »** (sans outil) ; **chaque commerce a son coffre**. Les lots : 1. la roue du sac, le coffre seulement à son
   appui (**fait** : `js/ui/sac.js`, les raccourcis `js/ui/sac-usage.js`, un réglage de l'appareil) ; 2. plusieurs
   coffres (**fait** : `state.coffres`, la recette `coffre` de l'Atelier, l'amélioration dans la fenêtre du coffre, le
-  dépôt des villageois au plus proche ; le joueur puise encore dans tous les coffres jusqu'au lot 3) ; 3. la proximité (fabriquer, cuisiner) ; 4. le plan fantôme et la tâche « Bâtir ».
+  dépôt des villageois au plus proche) ; 3. la proximité (**fait** : `RANGEMENT.PORTEE` 10 cases, Tchebychev,
+  `inventory.js` avecPortee : **fabriquer** prend dans le sac et les coffres à portée de l'Atelier posé (repris : le sac
+  seul) ; **cuisiner** (le four, la cuisinière, le mortier, le joueur comme le villageois de la cuisine) dans le sac, les
+  coffres à portée d'un bloc de la station et le réfrigérateur s'il est à portée ; **un commerce** n'achète que dans les
+  coffres à portée de son établi ou de son comptoir : son coffre. Le reste (semer, nourrir les bêtes, bâtir jusqu'au
+  lot 4) puise encore dans tous les coffres) ; 4. le plan fantôme et la tâche « Bâtir ».
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
