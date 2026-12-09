@@ -1,4 +1,5 @@
 import { auCommun, caseCommun, deposerAuCommun, envieDe, vendableAuCommun } from './bourse.js';
+import { caseCoffreMaison, matieresCoffreMaison } from './coffre-maison.js';
 import { DATA, dishPrice, ingredientOptions } from './catalog.js';
 import { EPS } from './base.js';
 import {
@@ -451,6 +452,12 @@ export function botCommun(state, V = villageoisDe(state)) {
   const voulus = Object.keys(inventoryCounts(state)).filter((o) => vendableAuCommun(o) && V.some((v) => !v.enfant && envieDe(v, o))).sort();
   for (const o of voulus) {
     const n = Math.min(E.PAR_OBJET - auCommun(state, o, { seul: 'joueur' }), Math.floor(countItem(state, o)) - garde * (DATA.OBJETS[o].energie > 0 ? 2 : 1));
+    if (n > 0) deposerAuCommun(state, o, n);
+  }
+  // (F23 lot C : les planches des coffres de maison, pour ceux qui n'en ont pas encore, de ce qu'il a en plus)
+  const sans = V.filter((v) => !v.enfant && v.maison !== null && v.maison !== undefined && caseCoffreMaison(state, v.id) === null).length;
+  for (const [o, q] of Object.entries(sans ? matieresCoffreMaison() : {})) {
+    const n = Math.min(sans * q - auCommun(state, o, { seul: 'joueur' }), Math.floor(countItem(state, o)) - (DATA.SIMULATION.MATERIAUX_GARDES || 0));
     if (n > 0) deposerAuCommun(state, o, n);
   }
   return true;

@@ -3,6 +3,8 @@ import { coffresPres, isFridgeable } from '../engine/inventory.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
 import { blocChoisi } from './garde-manger.js';
+import { proprietaireCoffre } from '../engine/coffre-maison.js';
+import { trouverVillageois } from '../engine/villageois.js';
 import { state } from './store.js';
 import { persistState } from './storage.js';
 import { applyResult } from './game-actions.js';
@@ -96,8 +98,39 @@ function amelioration(t) {
 }
 
 // La fenêtre : le coffre, puis le sac, puis ce qui attend au sol.
+/**
+ * F23 lot C : le coffre de la maison d'un villageois, à lui : ce qu'il y range, et ce qu'il garde (son panier, ses
+ * provisions) ; on n'y touche pas.
+ * @param {number} t
+ * @param {string} id
+ */
+function coffreDeVillageois(t, id) {
+  const v = trouverVillageois(state, id);
+  const R = etatRangement(state, t);
+  const prenom = v ? v.prenom : 'un villageois';
+  const liste = (contenu) => {
+    const L = tries(Object.fromEntries(Object.entries(contenu || {}).filter(([k, n]) => DATA.OBJETS[k] && n > 0)));
+    return L.length ? `<ul class="boite-liste">${L.map((k) => ligne(k, contenu[k], '')).join('')}</ul>` : '';
+  };
+  const dedans = R.coffre ? liste(R.coffre.contenu) : '';
+  const panier = v ? liste(v.panier) : '';
+  const provisions = v ? liste(v.provisions) : '';
+  return `
+    <div class="cards">
+      <div class="card">
+        <span class="card-title"><span>🧰 Le coffre de ${prenom}</span></span>
+        <span class="muted">Il l'a bâti lui-même, de planches achetées au coffre commun : il y range ses affaires. Ce coffre est à lui : on n'y touche pas.</span>
+        ${dedans || '<p class="muted">Rien d\'autre que ses affaires de tous les jours.</p>'}
+        ${panier ? `<p>🧺 Ce qu'il garde pour lui :</p>${panier}` : ''}
+        ${provisions ? `<p>🍞 Ses provisions :</p>${provisions}` : ''}
+      </div>
+    </div>`;
+}
+
 export function renderCoffre() {
   const t = caseDuCoffre();
+  const a = Number.isInteger(t) ? proprietaireCoffre(state, t) : null;
+  if (a) return coffreDeVillageois(t, a);
   const R = etatRangement(state, t);
   if (!R.coffre)
     return '<div class="cards"><div class="card"><p class="muted">Aucun coffre n\'est posé. Un coffre se fabrique à l\'Atelier et se pose sur la carte ; touche-le pour l\'ouvrir.</p></div></div>';

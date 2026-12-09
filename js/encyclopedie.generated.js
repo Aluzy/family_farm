@@ -219,7 +219,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "coffre_commun",
      "terme": "Le coffre commun et la bourse",
-     "description": "La bourse d'un villageois sert à ses plaisirs. Le coffre commun (Atelier : des planches et un lingot de fer), posé près de la place du village, à 10 cases au plus du panneau, est le marché de l'île : tu y déposes ce que tu veux vendre, jusqu'à 24 cases. En fin d'après-midi, un villageois vient y acheter ce qu'il adore, ce dont il a besoin (un vêtement, un meuble pour sa maison), puis ce qu'il aime, s'il peut le payer : ses pièces vont à qui l'a déposé, et il est plus heureux cette nuit-là. Tu reprends ce que tu y as mis sans rien payer, et tu achètes ce que les villageois y ont déposé. Avec assez de pièces, un villageois commande aussi au bac un objet qu'il adore.",
+     "description": "La bourse d'un villageois sert à ses plaisirs. Le coffre commun (Atelier : des planches et un lingot de fer), posé près de la place du village, à 10 cases au plus du panneau, est le marché de l'île : tu y déposes ce que tu veux vendre, jusqu'à 24 cases. En fin d'après-midi, un villageois vient y acheter ce qu'il adore, ce dont il a besoin (un vêtement, un meuble pour sa maison), puis ce qu'il aime, s'il peut le payer : ses pièces vont à qui l'a déposé, et il est plus heureux cette nuit-là. Tu reprends ce que tu y as mis sans rien payer, et tu achètes ce que les villageois y ont déposé. Un villageois qui a une maison y achète aussi les planches de son coffre, qu'il bâtit et pose chez lui pour ses affaires : ce coffre est à lui. Avec assez de pièces, un villageois commande aussi au bac un objet qu'il adore.",
      "liens": [
       "part",
       "villageois",

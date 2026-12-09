@@ -1,4 +1,5 @@
 import { DATA } from './catalog.js';
+import { coffresDesMaisons } from './coffre-maison.js';
 import { niveauPort } from './port.js';
 import { jourDeBac, prochainBac } from './bac.js';
 import { mulberry32 } from './base.js';
@@ -110,7 +111,7 @@ export function maisonsLibres(state) {
 // La maison du villageois `v` telle qu'elle est sur la carte : { boite, piece, lits (ceux que la famille ne
 // prend pas) }, ou null (sa boîte, sa pièce ou ses lits disparus).
 // `deja` : { marquees, famille } (maisonsMarquees, litsDeLaFamille), relevés une fois pour tous (la carte, fiche I3b).
-function maisonDe(state, v, deja = null) {
+export function maisonDe(state, v, deja = null) {
   if (v.maison === null || v.maison === undefined) return null;
   const m = (deja ? deja.marquees : maisonsMarquees(state)).find((x) => x.boite === v.maison);
   if (!m) return null;
@@ -501,6 +502,8 @@ function tablee(state, V) {
 // mangé à leur faim), sansLit (leurs id) } ; null sans villageois.
 export function villageoisNuit(state) {
   verifierMaisons(state);
+  // (F23 lot C : qui a une maison et pas de coffre bâtit le sien, de planches achetées au coffre commun)
+  coffresDesMaisons(state);
   let arrive = null;
   if (arriveeRefus(state) === null) {
     const r = arriverVillageois(state, { direct: true });
