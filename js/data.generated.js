@@ -2565,6 +2565,7 @@ export const RAW_DATA = {
       "sac_3": { "nom": "Sac (niveau 3)", "entrees": { "tissu": 4, "laine": 4 }, "rangement": "sac", "niveau": 3 },
       "sac_4": { "nom": "Sac (niveau 4)", "entrees": { "tissu": 6, "lingot_fer": 2 }, "rangement": "sac", "niveau": 4 },
       "sac_5": { "nom": "Sac (niveau 5)", "entrees": { "tissu": 10, "lingot_fer": 4, "lingot_or": 1 }, "rangement": "sac", "niveau": 5 },
+      "coffre": { "nom": "Coffre", "entrees": { "planche": 6 }, "sortie": { "coffre": 1 }, "coefPrix": 135 },
       "coffre_2": { "nom": "Coffre (niveau 2)", "entrees": { "planche": 10, "lingot_fer": 1 }, "rangement": "coffre", "niveau": 2 },
       "coffre_3": { "nom": "Coffre (niveau 3)", "entrees": { "planche": 20, "lingot_fer": 3 }, "rangement": "coffre", "niveau": 3 },
       "coffre_4": { "nom": "Coffre (niveau 4)", "entrees": { "planche": 30, "lingot_fer": 6, "lingot_or": 1 }, "rangement": "coffre", "niveau": 4 },
@@ -2632,7 +2633,7 @@ export const RAW_DATA = {
       "porte_blanche": { "nom": "Porte blanche", "objet": "porte_blanche", "porte": true, "ferme": true },
       "paillasse": { "nom": "Paillasse", "objet": "paillasse", "dedans": true },
       "boite_nourriture": { "nom": "Boîte à nourriture", "objet": "boite_nourriture", "dedans": true, "bloque": true, "unique": true, "boite": true },
-      "coffre": { "nom": "Coffre", "objet": "coffre", "bloque": true, "unique": true, "coffre": true },
+      "coffre": { "nom": "Coffre", "objet": "coffre", "bloque": true, "coffre": true },
       "boite_aux_lettres": {
         "nom": "Boîte aux lettres",
         "objet": "boite_aux_lettres",

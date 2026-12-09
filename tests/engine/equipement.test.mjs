@@ -11,7 +11,7 @@
    ========================================================================== */
 
 import { addItem, gestesMax, casesMembre, choixPieces, countItem, DATA, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus, reparerPartie } from '../../js/engine/index.js';
-import { assert, assertEqual, partie, reach, setInv, test } from './aide.mjs';
+import { assert, assertEqual, CASE_COFFRE_TEST, partie, reach, setInv, test } from './aide.mjs';
 
 const principal = (s) => mainCharacter(s).id;
 const autreAdulte = (s) => s.famille.membres.find((m) => !m.enfant && m.id !== principal(s)).id;
@@ -125,7 +125,7 @@ test('équipement : pour un autre membre, les bottes et le tablier lui donnent m
 test('le sac à provisions retiré : porté, son contenu revient au sac ; chaque sac rend ses matériaux', () => {
   const s = partie(1);
   setInv(s, { sac_grand: 1 });
-  s.coffre.items.sac_petit = [{ qty: 2, nightsLeft: null, origin: 'produit' }];
+  s.coffres[CASE_COFFRE_TEST].items.sac_petit = [{ qty: 2, nightsLeft: null, origin: 'produit' }];
   s.equipement.sac = { objet: 'sac_petit', items: { pomme: [{ qty: 3, nightsLeft: 5, origin: 'produit' }] } };
   const u = reparerPartie(JSON.parse(JSON.stringify(s)));
   assertEqual(

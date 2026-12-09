@@ -935,10 +935,12 @@ export function sacDuVillageois(v) {
 const casesVillageois = () => (DATA.RANGEMENT && DATA.RANGEMENT.VILLAGEOIS) || 10;
 
 // `fn()` avec le sac de `v` pour inventaire. → son résultat.
-function avecSonSac(state, v, fn) {
+function avecSonSac(state, v, fn, ou = null) {
   const sac = sacDuVillageois(v), inv = state.inventaire, porteur = state.porteur;
   state.inventaire = sac.items;
-  state.porteur = { cases: casesVillageois() };
+  // (son sac plein, il le vide au coffre le plus proche de son poste, sinon de sa maison : inventory.js addLot)
+  const o = Number.isInteger(ou) ? ou : Number.isInteger(v && v.maison) ? v.maison : null;
+  state.porteur = { cases: casesVillageois(), ...(o === null ? {} : { ou: o }) };
   try {
     return fn();
   } finally {
@@ -949,9 +951,10 @@ function avecSonSac(state, v, fn) {
   }
 }
 
-// Il vide son sac au coffre ; ce qui n'y tient pas tombe au pied du coffre. → { coffre: { objet: n }, sol: { objet: n } }.
-export function deposerSonSac(state, v) {
-  return viderAuCoffre(state, sacDuVillageois(v).items);
+// Il vide son sac au coffre le plus proche de `ou` (sans `ou` : de sa maison), les suivants s'il est plein ; ce qui
+// n'y tient pas tombe au pied du coffre (F22). → { coffre: { objet: n }, sol: { objet: n } }.
+export function deposerSonSac(state, v, ou = null) {
+  return viderAuCoffre(state, sacDuVillageois(v).items, Number.isInteger(ou) ? ou : Number.isInteger(v && v.maison) ? v.maison : null);
 }
 
 // Il fait ses actions dues jusqu'à `dues` ; une action sans rien à faire se retente ESSAI h plus tard (sauf la
@@ -970,11 +973,11 @@ function travailler(state, v, dues, nuit = false) {
   }
   for (let garde = 0; (Number(T.gestes) || 0) < dues && garde < 60; garde++) {
     // (F21 : son sac plein, il le vide au coffre, le reste au pied du coffre)
-    if (casesPrises(sacDuVillageois(v).items) >= casesVillageois()) deposerSonSac(state, v);
+    if (casesPrises(sacDuVillageois(v).items) >= casesVillageois()) deposerSonSac(state, v, pres);
     travailleur = v;
     let r;
     try {
-      r = avecSonSac(state, v, () => uneAction(state, v, pres));
+      r = avecSonSac(state, v, () => uneAction(state, v, pres), pres);
     } finally {
       travailleur = null;
     }
@@ -982,11 +985,11 @@ function travailler(state, v, dues, nuit = false) {
     noterAction(v, T, r);
     // (fiche I3e : ce qui se mange va au garde-manger commun, jusqu'à sa réserve ; le plat de la cuisine du village y est déjà ;
     // un artisan vend ce qu'il fait à son comptoir, rien n'en vient au coffre)
-    if (!r.garde && !(tacheDef(v.tache) || {}).commerce) avecSonSac(state, v, () => deposerDuTravail(state, r.produit));
+    if (!r.garde && !(tacheDef(v.tache) || {}).commerce) avecSonSac(state, v, () => deposerDuTravail(state, r.produit), pres);
     n++;
   }
   // (F21 : ses actions du jour faites, il vide son sac au coffre)
-  if ((Number(T.gestes) || 0) >= actionsDuJour(state, v)) deposerSonSac(state, v);
+  if ((Number(T.gestes) || 0) >= actionsDuJour(state, v)) deposerSonSac(state, v, pres);
   return n;
 }
 

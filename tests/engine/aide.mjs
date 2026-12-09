@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { gestesDe, toutVoir } from '../../js/engine/index.js';
-import { coffreDe as coffreDeAide, freshLot as freshLotAide } from '../../js/engine/inventory.js';
+import { coffreDe as coffreDeAide, freshLot as freshLotAide, listeCoffres as listeCoffresAide } from '../../js/engine/inventory.js';
 import { deposerSonSac as deposerSonSacAide } from '../../js/engine/taches.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
 import { estEau as estEauAide } from '../../js/engine/ile/vie.js';
@@ -125,7 +125,19 @@ export function reach(s, id) {
 export function partie(seed = 1) {
   const s = reach(createInitialState(seed), 'marche');
   assert(testBatir(s, 'foyer').ok, 'bâtir le foyer');
+  coffreTest(s);
   return s;
+}
+
+// F22 : un coffre posé (vide, niveau 1) sur la case `t` (par défaut une case loin de tout, au bord de l'île), là
+// où les villageois déposent leur travail. → sa case.
+export const CASE_COFFRE_TEST = DATA.ILE.TAILLE + 1;
+export function coffreTest(s, t = CASE_COFFRE_TEST) {
+  if (!s.blocs || typeof s.blocs !== 'object') s.blocs = {};
+  s.blocs[t] = 'coffre';
+  if (!s.coffres || typeof s.coffres !== 'object') s.coffres = {};
+  if (!s.coffres[t]) s.coffres[t] = { items: {}, niveau: 1 };
+  return t;
 }
 
 export function farm({ sun = true } = {}) {
@@ -447,7 +459,8 @@ export function poserPortEssai(s) {
 // auCoffre : `n` unités de `item` posées au coffre (sans limite de cases) ; toutDeposes : chaque villageois vide son sac
 // au coffre (ce qu'il a produit, que le joueur compte ensuite).
 export function auCoffre(s, item, n) {
-  const C = coffreDeAide(s).items;
+  const k = listeCoffresAide(s)[0] || coffreDeAide(s, coffreTest(s));
+  const C = k.items;
   C[item] = [...(Array.isArray(C[item]) ? C[item] : []), freshLotAide(item, n)];
   return s;
 }

@@ -166,7 +166,7 @@ const choix = {}, choisi = {};
 // seulement les recettes qu'il a débloquées).
 function onglets() {
   const vues = recettesDidacticiel(state);
-  const ids = Object.keys(DATA.ATELIER.RECETTES).filter((id) => (!vues || vues.has(id)) && recetteDebloquee(state, id));
+  const ids = Object.keys(DATA.ATELIER.RECETTES).filter((id) => (!vues || vues.has(id)) && recetteDebloquee(state, id) && DATA.ATELIER.RECETTES[id].rangement !== 'coffre'); // (F22 : un coffre s'améliore depuis sa fenêtre)
   return ONGLETS().map((o) => ({ ...o, ids: ids.filter((id) => ongletRecette(id) === o.id) })).filter((o) => o.ids.length);
 }
 const ongletOuvert = (liste = onglets()) => liste.find((o) => o.id === atelierTab) || liste[0] || null;

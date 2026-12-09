@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { GENERATEUR_VERSION, STATE_VERSION } from './base.js';
 import { startFarm } from './devices.js';
-import { addItem, countItem, lotsFromCounts, poserAuSol } from './inventory.js';
+import { addItem, countItem, listeCoffres, lotsFromCounts, poserAuSol } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
 import { startPlots } from './crops.js';
 import { newCampaign } from './campaign.js';
@@ -111,8 +111,8 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     day: 1,
     awakeMs: 0,
     boite: { items: {} }, // la boîte à nourriture : { item: [lots] } (repas.js)
-    rangement: { sac: 1, coffre: 1 }, // les niveaux du sac (state.inventaire) et du coffre (rangement.js)
-    coffre: { items: {} }, // le coffre de la maison : { item: [lots] } (inventory.js, rangement.js)
+    rangement: { sac: 1 }, // le niveau du sac (state.inventaire, rangement.js)
+    coffres: {}, // les coffres posés (F22) : { case: { items: { item: [lots] }, niveau } } (inventory.js, rangement.js)
     repasJour: null, // ce que la famille a mangé aujourd'hui (repas.js : repasJour)
     courrier: [], // version 1.3 : lettres reçues [{ id, nuit, lu }] (voir deliverMail)
     pieces: DATA.DEPART.ETAT_INITIAL.PIECES,
@@ -232,7 +232,7 @@ function defaireSacsAProvisions(state) {
     }
   }
   if (objet(q) && 'sac' in q && estPartieIle(state)) delete q.sac;
-  for (const store of [state.inventaire, objet(state.coffre) ? state.coffre.items : null]) {
+  for (const store of [state.inventaire, ...listeCoffres(state).map((k) => k.items)]) {
     if (!objet(store)) continue;
     for (const sac of Object.keys(SACS_RENDUS)) {
       if (!(sac in store)) continue;
@@ -257,7 +257,7 @@ function defaireCharrettes(state) {
   const n = {};
   const qte = (lots) => (Array.isArray(lots) ? lots.reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : Number(lots) > 0 ? Number(lots) : 0);
   const V = Array.isArray(state.villageois) ? state.villageois.filter(objet) : [];
-  const stores = [state.inventaire, objet(state.coffre) ? state.coffre.items : null, ...V.map((v) => (objet(v.sac) ? v.sac.items || v.sac : null))];
+  const stores = [state.inventaire, ...listeCoffres(state).map((k) => k.items), ...V.map((v) => (objet(v.sac) ? v.sac.items || v.sac : null))];
   for (const store of stores) {
     if (!objet(store)) continue;
     for (const it of Object.keys(VEHICULES_RENDUS)) {
@@ -286,6 +286,56 @@ function defaireCharrettes(state) {
 }
 
 let modeleDepart = null;
+// F22 : plusieurs coffres, chacun son contenu et son niveau (state.coffres). Le coffre unique d'avant (state.coffre,
+// son niveau dans state.rangement.coffre) devient celui de la case où il est posé ; pas posé, son contenu tombe au
+// pied du personnage et son niveau attend dans state.coffresEnMain. Un coffre illisible, ou sans bloc de coffre sur sa
+// case, s'en va (son contenu au sol, là où il était) ; un coffre posé sans entrée en reçoit une, vide.
+function migrerCoffres(state) {
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const C = objet(state.coffres) ? state.coffres : (state.coffres = {});
+  const blocs = objet(state.blocs) ? state.blocs : {};
+  const estCoffre = (t) => !!(DATA.ATELIER.BLOCS[blocs[t]] && DATA.ATELIER.BLOCS[blocs[t]].coffre);
+  const poses = Object.keys(blocs).filter(estCoffre).map(Number).sort((a, b) => a - b);
+  const auSol = (items, ou) => {
+    for (const [k, L] of Object.entries(objet(items) ? items : {})) {
+      const q = Array.isArray(L) ? L.reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : 0;
+      if (q > 0) poserAuSol(state, k, q, ou);
+    }
+  };
+  const lisible = (items) => {
+    const o = {};
+    for (const [k, L] of Object.entries(objet(items) ? items : {})) if (Array.isArray(L) && DATA.OBJETS[k]) o[k] = L;
+    return o;
+  };
+  if (objet(state.coffre) || (objet(state.rangement) && 'coffre' in state.rangement)) {
+    const items = lisible(objet(state.coffre) ? state.coffre.items : null);
+    const n = objet(state.rangement) && Number.isInteger(state.rangement.coffre) && state.rangement.coffre > 1 ? state.rangement.coffre : 1;
+    const t = poses.find((c) => !C[c]);
+    if (t !== undefined) C[t] = { items, niveau: n };
+    else {
+      auSol(items, null);
+      if (n > 1) state.coffresEnMain = [...(Array.isArray(state.coffresEnMain) ? state.coffresEnMain : []), n];
+    }
+    delete state.coffre;
+    if (objet(state.rangement)) delete state.rangement.coffre;
+  }
+  for (const t of Object.keys(C)) {
+    const k = C[t];
+    if (!objet(k) || !estCoffre(t)) {
+      if (objet(k)) auSol(k.items, Number(t));
+      delete C[t];
+      continue;
+    }
+    k.items = lisible(k.items);
+    if (!Number.isInteger(k.niveau) || k.niveau < 1) k.niveau = 1;
+  }
+  for (const t of poses) if (!C[t]) C[t] = { items: {}, niveau: 1 };
+  if (Array.isArray(state.coffresEnMain)) {
+    state.coffresEnMain = state.coffresEnMain.filter((n) => Number.isInteger(n) && n > 1);
+    if (!state.coffresEnMain.length) delete state.coffresEnMain;
+  } else delete state.coffresEnMain;
+}
+
 export function reparerPartie(old) {
   const state = old && typeof old === 'object' && !Array.isArray(old) ? old : {};
   const seed = Number.isInteger(state.rngSeed) && state.rngSeed >= 0 ? state.rngSeed : 1;
@@ -315,6 +365,7 @@ export function reparerPartie(old) {
   };
   for (const k of Object.keys(depart)) if (k !== 'version' && k !== 'carte') repare(state, k, depart[k], k, 0);
   if (remis.has('rngSeed')) state.rngSeed = seed;
+  migrerCoffres(state);
   // (F15, docs/jeu.md § 16 : une culture retirée des données, l'ail des ours, la salicorne : sa parcelle redevient vide)
   for (const liste of [state.potager && state.potager.parcelles, state.serre && state.serre.parcelles]) {
     if (!Array.isArray(liste)) continue;
@@ -371,15 +422,14 @@ export function reparerPartie(old) {
   if (objet(dI) && !dI.fini && dI.v !== 2) Object.assign(dI, { v: 2, etape: 0, reprise: true });
   // (le sac et le coffre, docs/jeu.md § 7 : un objet illisible du coffre s'en va ; une
   // partie d'avant, à l'inventaire sans limite, range au coffre ce qui ne tient pas dans son sac : rangement.js)
-  for (const k of Object.keys(state.coffre.items)) if (!Array.isArray(state.coffre.items[k])) delete state.coffre.items[k];
   // (les tas au sol d'avant, state.auSol : des morceaux à ramasser, devant le coffre ou au pied du personnage)
   if (Array.isArray(state.auSol)) {
     for (const t of state.auSol) {
-      if (objet(t) && objet(t.items)) for (const [k, q] of Object.entries(t.items)) poserAuSol(state, k, Math.floor(Number(q)) || 0, t.coffre ? 'coffre' : null);
+      if (objet(t) && objet(t.items)) for (const [k, q] of Object.entries(t.items)) poserAuSol(state, k, Math.floor(Number(q)) || 0, t.coffre && listeCoffres(state).length ? listeCoffres(state)[0].case : null);
     }
   }
   delete state.auSol;
-  for (const k of ['sac', 'coffre']) if (!Number.isInteger(state.rangement[k]) || state.rangement[k] < 1) state.rangement[k] = 1;
+  if (!Number.isInteger(state.rangement.sac) || state.rangement.sac < 1) state.rangement.sac = 1;
   rangerSurplus(state);
   // (F21 : le sac à provisions s'en va. Porté, ce qu'il contient revient au sac du joueur ; chaque sac à provisions,
   // porté, au sac ou au coffre, rend ce qu'il a coûté à l'Atelier)

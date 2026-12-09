@@ -5,6 +5,8 @@ import {
   createNewGame,
   poseStatus,
   poserBloc,
+  reprendreBloc,
+  deplacerBloc,
   casesDuSac,
   casesPrises,
   countCoffre,
@@ -26,13 +28,23 @@ import {
   takeItem,
   toutDeposer,
 } from '../../js/engine/index.js';
-import { assert, assertEqual, construireFrigo, partie, reach, test } from './aide.mjs';
+import {
+  assert,
+  assertEqual,
+  CASE_COFFRE_TEST as K,
+  coffreTest,
+  construireFrigo,
+  partie,
+  reach,
+  test,
+} from './aide.mjs';
 
 // Une partie au sac vide, la carte avec son personnage (le sac limité).
 function vide() {
   const s = partie(1);
   s.inventaire = {};
-  s.coffre = { items: {} };
+  s.coffres = {};
+  coffreTest(s);
   s.ramassage = true;
   return s;
 }
@@ -92,7 +104,7 @@ test('on ramasse un tas en marchant dessus : ce qui tient dans le sac, le reste 
   const n = s.morceaux[0].n;
   const r = ramasserMorceau(s, n);
   assert(!r.ok && r.plein, 'le sac plein');
-  assert(deposerAuCoffre(s, 'patate', 99).ok);
+  assert(deposerAuCoffre(s, K, 'patate', 99).ok);
   const r2 = ramasserMorceau(s, n);
   assert(r2.ok, r2.error);
   assertEqual([r2.n, r2.reste, s.morceaux.length], [51, 0, 0]);
@@ -102,7 +114,7 @@ test('on ramasse un tas en marchant dessus : ce qui tient dans le sac, le reste 
   const g = remplir(t, 12);
   addItem(t, 'carotte', 99);
   assertEqual(tasAuSol(t), { carotte: 99 });
-  assert(deposerAuCoffre(t, g[0], 1).ok);
+  assert(deposerAuCoffre(t, K, g[0], 1).ok);
   addItem(t, 'carotte', 60);
   const r3 = ramasserMorceau(t, t.morceaux[0].n);
   assertEqual([r3.n, r3.reste, tasAuSol(t), countSac(t, 'carotte')], [39, 60, { carotte: 60 }, 99]);
@@ -111,33 +123,35 @@ test('on ramasse un tas en marchant dessus : ce qui tient dans le sac, le reste 
 test('le joueur puise dans le sac puis le coffre ; déposer, reprendre, tout déposer', () => {
   const s = vide();
   addItem(s, 'planche', 10);
-  assert(deposerAuCoffre(s, 'planche', 6).ok);
+  assert(deposerAuCoffre(s, K, 'planche', 6).ok);
   assertEqual([countSac(s, 'planche'), countCoffre(s, 'planche'), countItem(s, 'planche')], [4, 6, 10]);
   assertEqual(takeItem(s, 'planche', 7), 7);
   assertEqual([countSac(s, 'planche'), countCoffre(s, 'planche')], [0, 3], "le sac d'abord");
-  assert(reprendreDuCoffre(s, 'planche', 2).ok);
+  assert(reprendreDuCoffre(s, K, 'planche', 2).ok);
   assertEqual([countSac(s, 'planche'), countCoffre(s, 'planche')], [2, 1]);
   remplir(s, 11);
-  assert(!reprendreDuCoffre(s, 'carotte', 1).ok, 'rien de tel au coffre');
-  const r = toutDeposer(s);
+  assert(!reprendreDuCoffre(s, K, 'carotte', 1).ok, 'rien de tel au coffre');
+  const r = toutDeposer(s, K);
   assert(r.ok, r.error);
   assertEqual([casesPrises(s.inventaire), countCoffre(s, 'planche')], [0, 3]);
   // (le coffre plein : on n'y dépose plus)
   const t = vide();
   t.ramassage = false;
   remplir(t, 30);
-  const r2 = toutDeposer(t);
-  assertEqual([r2.ok, casesPrises(t.coffre.items), casesPrises(t.inventaire)], [true, 24, 6]);
-  assert(!deposerAuCoffre(t, Object.keys(t.inventaire)[0], 1).ok, 'le coffre plein');
+  const r2 = toutDeposer(t, K);
+  assertEqual([r2.ok, casesPrises(t.coffres[K].items), casesPrises(t.inventaire)], [true, 24, 6]);
+  assert(!deposerAuCoffre(t, K, Object.keys(t.inventaire)[0], 1).ok, 'le coffre plein');
 });
 
 test("par les commandes ; l'état pour l'interface", () => {
   const s = vide();
   addItem(s, 'carotte', 5);
-  assert(executerCommande(s, { id: 1, type: 'coffre.deposer', args: { objet: 'carotte', quantite: 3 } }).ok);
-  assert(executerCommande(s, { id: 2, type: 'coffre.reprendre', args: { objet: 'carotte', quantite: 1 } }).ok);
-  assert(executerCommande(s, { id: 3, type: 'coffre.toutDeposer', args: {} }).ok);
-  const e = etatRangement(s);
+  assert(executerCommande(s, { id: 1, type: 'coffre.deposer', args: { coffre: K, objet: 'carotte', quantite: 3 } }).ok);
+  assert(
+    executerCommande(s, { id: 2, type: 'coffre.reprendre', args: { coffre: K, objet: 'carotte', quantite: 1 } }).ok,
+  );
+  assert(executerCommande(s, { id: 3, type: 'coffre.toutDeposer', args: { coffre: K } }).ok);
+  const e = etatRangement(s, K);
   assertEqual(
     [e.pile, e.sac.niveau, e.sac.cases, e.sac.prises, e.coffre.cases, e.coffre.contenu],
     [99, 1, 12, 0, 24, { carotte: 5 }],
@@ -148,18 +162,18 @@ test('le coffre envoie les aliments au frigo ou à la boîte', () => {
   const s = vide();
   addItem(s, 'carotte', 8);
   addItem(s, 'planche', 2);
-  toutDeposer(s);
-  assert(!envoyerDuCoffre(s, 'planche', 1, 'boite').ok, 'pas un aliment');
-  const b = envoyerDuCoffre(s, 'carotte', 3, 'boite');
+  toutDeposer(s, K);
+  assert(!envoyerDuCoffre(s, K, 'planche', 1, 'boite').ok, 'pas un aliment');
+  const b = envoyerDuCoffre(s, K, 'carotte', 3, 'boite');
   assert(b.ok, b.error);
   assertEqual([boiteCount(s, 'carotte'), countCoffre(s, 'carotte')], [3, 5]);
-  assert(!envoyerDuCoffre(s, 'carotte', 1, 'frigo').ok, 'sans frigo');
+  assert(!envoyerDuCoffre(s, K, 'carotte', 1, 'frigo').ok, 'sans frigo');
   s.pieces = 10000;
   assert(construireFrigo(reach(s, 'frigo')).ok);
   const f = executerCommande(s, {
     id: 1,
     type: 'coffre.envoyer',
-    args: { objet: 'carotte', quantite: 4, vers: 'frigo' },
+    args: { coffre: K, objet: 'carotte', quantite: 4, vers: 'frigo' },
   });
   assert(f.ok, f.error);
   assertEqual([fridgeCount(s, 'carotte'), countCoffre(s, 'carotte')], [4, 1]);
@@ -179,8 +193,52 @@ test("le sac et le coffre montent de niveau à l'Atelier, l'un après l'autre", 
   assert(r.ok, r.error);
   assertEqual([s.rangement.sac, casesDuSac(s)], [2, 18]);
   assert(!craft(s, 'sac_2').ok, 'déjà au niveau 2');
-  assert(craft(s, 'coffre_2').ok);
-  assertEqual(etatRangement(s).coffre.cases, 36);
+  // (F22 : un coffre s'améliore depuis sa fenêtre, chacun le sien)
+  assert(!craft(s, 'coffre_2').ok, "pas à l'Atelier");
+  const autre = coffreTest(s, s.monde.ici - 2);
+  assert(
+    !executerCommande(s, { id: 1, type: 'coffre.ameliorer', args: { coffre: s.monde.ici } }).ok,
+    'pas de coffre ici',
+  );
+  const a = executerCommande(s, { id: 2, type: 'coffre.ameliorer', args: { coffre: K } });
+  assert(a.ok, a.error);
+  assertEqual([a.niveau, etatRangement(s, K).coffre.cases, etatRangement(s, autre).coffre.cases], [2, 36, 24]);
+  assertEqual([countItem(s, 'planche'), countItem(s, 'lingot_fer')], [30, 9], 'sa recette payée');
+  // (repris vide, son niveau le suit : le prochain coffre posé l'a)
+  assert(reprendreBloc(s, K).ok);
+  assertEqual(s.coffresEnMain, [2]);
+  assert(poserBloc(s, 'coffre', s.monde.ici - 4).ok, 'reposé');
+  assertEqual([etatRangement(s, s.monde.ici - 4).coffre.niveau, s.coffresEnMain], [2, undefined]);
+});
+
+test('F22 : plusieurs coffres, chacun son contenu ; plein, on ne le reprend pas ; déplacé, il emporte son contenu', () => {
+  const s = vide();
+  s.ramassage = false;
+  addItem(s, 'coffre', 2);
+  const a = s.monde.ici - 2,
+    b = s.monde.ici - 4;
+  assert(poserBloc(s, 'coffre', a).ok && poserBloc(s, 'coffre', b).ok, 'deux coffres posés');
+  addItem(s, 'planche', 10);
+  assert(deposerAuCoffre(s, a, 'planche', 6).ok && deposerAuCoffre(s, b, 'planche', 3).ok);
+  assertEqual(
+    [countCoffre(s, 'planche', a), countCoffre(s, 'planche', b), countCoffre(s, 'planche'), countItem(s, 'planche')],
+    [6, 3, 9, 10],
+  );
+  assert(!deposerAuCoffre(s, s.monde.ici, 'planche', 1).ok, 'pas de coffre ici');
+  assert(/pas vide/.test(reprendreBloc(s, a).error || reprendreBloc(s, a).raison || ''), 'plein : il reste');
+  const c = s.monde.ici - 6;
+  assert(deplacerBloc(s, a, c).ok, 'déplacé');
+  assertEqual([countCoffre(s, 'planche', c), etatRangement(s, a).coffre], [6, null], 'son contenu avec lui');
+  assert(reprendreDuCoffre(s, b, 'planche', 3).ok && reprendreBloc(s, b).ok, 'vidé, il se reprend');
+  assertEqual(
+    [
+      countItem(s, 'coffre'),
+      Object.keys(s.coffres)
+        .map(Number)
+        .sort((x, y) => x - y),
+    ],
+    [1, [K, c].sort((x, y) => x - y)],
+  );
 });
 
 test("une partie d'avant : ce qui ne tient pas dans le sac va au coffre, les graines et les aliments restent", () => {
@@ -197,13 +255,37 @@ test("une partie d'avant : ce qui ne tient pas dans le sac va au coffre, les gra
   const t = vide();
   t.ramassage = false;
   remplir(t, 20);
-  delete t.coffre;
+  delete t.coffres;
   delete t.rangement;
   t.auSol = [{ id: 1, case: null, coffre: true, items: { patate: 30 } }];
   const u = reparerPartie(JSON.parse(JSON.stringify(t)));
   assertEqual(
-    [casesPrises(u.inventaire), casesPrises(u.coffre.items), u.rangement, u.auSol, tasAuSol(u)],
-    [12, 8, { sac: 1, coffre: 1 }, undefined, { patate: 30 }],
+    [casesPrises(u.inventaire), casesPrises(u.coffres[K].items), u.rangement, u.auSol, tasAuSol(u)],
+    [12, 8, { sac: 1 }, undefined, { patate: 30 }],
+  );
+});
+
+test("F22 : le coffre unique d'avant devient celui de sa case ; pas posé, son contenu tombe au sol", () => {
+  const t = vide();
+  delete t.coffres;
+  t.coffre = { items: { planche: [{ qty: 12, nightsLeft: null, origin: 'produit' }], inconnu: [{ qty: 1 }] } };
+  t.rangement = { sac: 1, coffre: 3 };
+  const u = reparerPartie(JSON.parse(JSON.stringify(t)));
+  assertEqual(
+    [u.coffre, u.rangement, u.coffres[K].niveau, countCoffre(u, 'planche', K), Object.keys(u.coffres[K].items)],
+    [undefined, { sac: 1 }, 3, 12, ['planche']],
+  );
+  // (pas posé : au pied du personnage ; son niveau attend le prochain coffre posé)
+  delete t.blocs[K];
+  const w = reparerPartie(JSON.parse(JSON.stringify(t)));
+  assertEqual([w.coffres, w.coffresEnMain, tasAuSol(w), countCoffre(w, 'planche')], [{}, [3], { planche: 12 }, 0]);
+  // (une entrée sans bloc de coffre s'en va, son contenu au sol ; un coffre posé sans entrée en reçoit une)
+  const x = vide();
+  x.coffres = { 5: { items: { pierre: [{ qty: 2, nightsLeft: null, origin: 'produit' }] }, niveau: 2 } };
+  const y = reparerPartie(JSON.parse(JSON.stringify(x)));
+  assertEqual(
+    [Object.keys(y.coffres), y.coffres[K], tasAuSol(y)],
+    [[String(K)], { items: {}, niveau: 1 }, { pierre: 2 }],
   );
 });
 
@@ -212,13 +294,19 @@ test("le coffre de la maison : on l'a en arrivant, on le pose ; une partie d'ava
   assertEqual([countItem(s, 'coffre'), s.coffreRecu], [1, true]);
   assert(poserBloc(s, 'coffre', s.monde.ici - 2).ok, 'le coffre se pose');
   assertEqual(countItem(s, 'coffre'), 0);
-  assert(/déjà un coffre/.test(poseStatus(s, 'coffre', s.monde.ici - 4).raison), 'un seul : pas « fabrique-en »');
+  assert(
+    /fabrique/.test(poseStatus(s, 'coffre', s.monde.ici - 4).raison),
+    'un autre se fabrique (F22 : plusieurs coffres)',
+  );
+  assert(DATA.ATELIER.RECETTES.coffre && DATA.ATELIER.RECETTES.coffre.sortie.coffre === 1, "à l'Atelier");
   // (posé, il ne revient pas au rechargement)
   const posee = reparerPartie(JSON.parse(JSON.stringify({ ...s, coffreRecu: undefined })));
   assertEqual([countItem(posee, 'coffre'), posee.coffreRecu], [0, true]);
   // (une partie de l'île d'avant le coffre, sans lui : il arrive au sac, une seule fois)
   const t = JSON.parse(JSON.stringify(vide()));
   delete t.coffreRecu;
+  delete t.blocs[K];
+  t.coffres = {};
   const u = reparerPartie(t);
   assertEqual([countItem(u, 'coffre'), u.coffreRecu], [1, true]);
   assertEqual(countItem(reparerPartie(JSON.parse(JSON.stringify(u))), 'coffre'), 1);

@@ -1,14 +1,17 @@
 /* ---------- le sac et le coffre (docs/jeu.md § 7 ; les réglages : data/equipement.json RANGEMENT) ----------
 
-   Le sac est l'inventaire du joueur (state.inventaire) ; le coffre est dans la maison (state.coffre.items). Une case
-   tient RANGEMENT.PILE unités d'un même objet ; le niveau du sac et celui du coffre (state.rangement = { sac, coffre })
-   règlent leurs cases (RANGEMENT.SAC, RANGEMENT.COFFRE) et se fabriquent à l'Atelier (ATELIER.RECETTES sac_2…,
-   coffre_2… : « rangement », « niveau »). Le cœur (compter, prendre, ajouter, le surplus au sol) est dans
-   js/engine/inventory.js ; ici, ce que fait le joueur :
-     - deposerAuCoffre, reprendreDuCoffre, toutDeposer : entre le sac et le coffre ;
-     - envoyerDuCoffre : un aliment du coffre au réfrigérateur ou à la boîte à nourriture ;
+   Le sac est l'inventaire du joueur (state.inventaire) ; les coffres sont des blocs posés, autant qu'on veut, chacun
+   son contenu et son niveau (state.coffres : { case: { items, niveau } }, F22). Une case tient RANGEMENT.PILE unités
+   d'un même objet ; le niveau du sac (state.rangement.sac) et celui d'un coffre règlent leurs cases (RANGEMENT.SAC,
+   RANGEMENT.COFFRE). Le sac passe au niveau suivant à l'Atelier (ATELIER.RECETTES sac_2… : « rangement », « niveau ») ;
+   un coffre, depuis sa fenêtre, au prix de la recette coffre_2… (ameliorerCoffre). Le cœur (compter, prendre,
+   ajouter, le surplus au sol) est dans js/engine/inventory.js ; ici, ce que fait le joueur, au coffre touché (sa case
+   `t`) :
+     - deposerAuCoffre, reprendreDuCoffre, toutDeposer : entre le sac et ce coffre ;
+     - envoyerDuCoffre : un aliment de ce coffre au réfrigérateur ou à la boîte à nourriture ;
      - tasAuSol : ce qui attend au sol (des morceaux qu'on ramasse en marchant dessus, outils.js ramasserMorceau) ;
-     - rangementRefus, agrandirRangement : le niveau suivant (l'Atelier) ;
+     - rangementRefus, agrandirRangement : le niveau suivant du sac (l'Atelier) ; refusCoffre, ameliorerCoffre : celui
+       d'un coffre ;
      - rangerSurplus : une partie d'avant (un inventaire sans limite) range au coffre ce qui ne tient pas dans le sac.
    ========================================================================== */
 
@@ -31,6 +34,9 @@ import {
   pullLots,
   pushLots,
   sacContenu,
+  takeItem,
+  countItem,
+  viderAuCoffre,
 } from './inventory.js';
 import { fridgeCapacity, fridgeLots, fridgeRoom } from './fridge.js';
 import { boiteCount, boiteItems, placeBoite, rangementCommun } from './repas.js';
@@ -49,17 +55,25 @@ function niveaux(state) {
 }
 
 /**
- * Ce que contient le coffre : { item: quantité }.
+ * Ce que contient le coffre de la case `t` : { item: quantité } (vide sans coffre).
  * @param {object} state
+ * @param {number} t
  */
-export function coffreContenu(state) {
+export function coffreContenu(state, t) {
   const out = {};
-  for (const item of Object.keys(coffreDe(state).items)) {
-    const n = countCoffre(state, item);
+  const k = coffreDe(state, t);
+  for (const item of Object.keys(k ? k.items : {})) {
+    const n = countCoffre(state, item, t);
     if (n > 0) out[item] = n;
   }
   return out;
 }
+
+// Le coffre de la case `t`, ou le refus (pas de coffre là).
+function leCoffre(state, t) {
+  return coffreDe(state, Number(t)) || null;
+}
+const PAS_DE_COFFRE = "Il n'y a pas de coffre ici.";
 
 /**
  * Ce qui attend au sol en tas, tombé d'un sac plein ou d'un coffre plein (inventory.js poserAuSol) : { item: quantité }.
@@ -74,10 +88,13 @@ export function tasAuSol(state) {
 }
 
 /**
- * Le sac, le coffre et le sol, pour l'interface : { sac: { niveau, cases, prises, contenu }, coffre: { … }, auSol }.
+ * Le sac, le coffre de la case `t` (s'il y en a un) et le sol, pour l'interface : { sac: { niveau, cases, prises,
+ * contenu }, coffre: { case, niveau, cases, prises, contenu } ou null, auSol }.
  * @param {object} state
+ * @param {number|null} [t]
  */
-export function etatRangement(state) {
+export function etatRangement(state, t = null) {
+  const k = t === null ? null : coffreDe(state, t);
   return {
     pile: pile(),
     sac: {
@@ -86,32 +103,38 @@ export function etatRangement(state) {
       prises: casesPrises(state.inventaire),
       contenu: sacContenu(state),
     },
-    coffre: {
-      niveau: niveauRangement(state, 'coffre'),
-      cases: casesDuCoffre(state),
-      prises: casesPrises(coffreDe(state).items),
-      contenu: coffreContenu(state),
-    },
+    coffre: k
+      ? {
+          case: t,
+          niveau: niveauRangement(state, 'coffre', t),
+          cases: casesDuCoffre(state, t),
+          prises: casesPrises(k.items),
+          contenu: coffreContenu(state, t),
+        }
+      : null,
     auSol: tasAuSol(state),
   };
 }
 
 /**
- * Pose `qty` unités de `item` du sac au coffre (autant qu'il y tient). → { ok, n, reste } ou le refus.
+ * Pose `qty` unités de `item` du sac au coffre de la case `t` (autant qu'il y tient). → { ok, n, reste } ou le refus.
  * @param {object} state
+ * @param {number} t
  * @param {string} item
  * @param {number} qty
  */
-export function deposerAuCoffre(state, item, qty) {
+export function deposerAuCoffre(state, t, item, qty) {
+  const k = leCoffre(state, t);
+  if (!k) return fail(PAS_DE_COFFRE);
   if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
   const voulu = Math.min(entier(qty), countSac(state, item));
   if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ton sac.`);
-  const n = Math.min(voulu, placeAuCoffre(state, item));
-  if (n <= 0) return fail(`Le coffre est plein (${casesDuCoffre(state)} cases).`);
+  const n = Math.min(voulu, placeAuCoffre(state, item, Number(t)));
+  if (n <= 0) return fail(`Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`);
   const lots = lotList(state.inventaire, item);
   const pris = pullLots(lots, n);
   keepLots(state.inventaire, item, lots);
-  const C = coffreDe(state).items,
+  const C = k.items,
     dans = lotList(C, item);
   pushLots(dans, pris);
   C[item] = dans;
@@ -119,18 +142,22 @@ export function deposerAuCoffre(state, item, qty) {
 }
 
 /**
- * Reprend `qty` unités de `item` du coffre dans le sac (autant qu'il y tient). → { ok, n, reste } ou le refus.
+ * Reprend `qty` unités de `item` du coffre de la case `t` dans le sac (autant qu'il y tient). → { ok, n, reste } ou le
+ * refus.
  * @param {object} state
+ * @param {number} t
  * @param {string} item
  * @param {number} qty
  */
-export function reprendreDuCoffre(state, item, qty) {
+export function reprendreDuCoffre(state, t, item, qty) {
+  const k = leCoffre(state, t);
+  if (!k) return fail(PAS_DE_COFFRE);
   if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
-  const voulu = Math.min(entier(qty), countCoffre(state, item));
-  if (voulu <= 0) return fail(`Pas de ${nom(item)} dans le coffre.`);
+  const voulu = Math.min(entier(qty), countCoffre(state, item, Number(t)));
+  if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ce coffre.`);
   const n = Math.min(voulu, placeDansLeSac(state, item));
   if (n <= 0) return fail(`Ton sac est plein (${casesDuSac(state)} cases).`);
-  const C = coffreDe(state).items,
+  const C = k.items,
     lots = lotList(C, item);
   const pris = pullLots(lots, n);
   keepLots(C, item, lots);
@@ -141,21 +168,24 @@ export function reprendreDuCoffre(state, item, qty) {
 }
 
 /**
- * « Tout déposer » : le sac au coffre, autant qu'il y tient. → { ok, items ({ item: n }), reste } ou le refus.
+ * « Tout déposer » : le sac au coffre de la case `t`, autant qu'il y tient. → { ok, items ({ item: n }), reste } ou le
+ * refus.
  * @param {object} state
+ * @param {number} t
  */
-export function toutDeposer(state) {
+export function toutDeposer(state, t) {
+  if (!leCoffre(state, t)) return fail(PAS_DE_COFFRE);
   const items = {};
   let reste = 0;
   for (const [item, q] of Object.entries(sacContenu(state))) {
-    const r = deposerAuCoffre(state, item, q);
+    const r = deposerAuCoffre(state, t, item, q);
     if (r.ok) items[item] = r.n;
     reste += r.ok ? r.reste : q;
   }
   if (!Object.keys(items).length)
     return fail(
       Object.keys(sacContenu(state)).length
-        ? `Le coffre est plein (${casesDuCoffre(state)} cases).`
+        ? `Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`
         : 'Ton sac est vide.',
     );
   return { ok: true, items, reste };
@@ -185,18 +215,21 @@ function refusEnvoi(state, item, vers) {
 }
 
 /**
- * Envoie `qty` unités d'un aliment du coffre au réfrigérateur (`vers` 'frigo') ou à la boîte à nourriture ('boite'),
- * autant qu'il y tient. → { ok, n, reste } ou le refus.
+ * Envoie `qty` unités d'un aliment du coffre de la case `t` au réfrigérateur (`vers` 'frigo') ou à la boîte à
+ * nourriture ('boite'), autant qu'il y tient. → { ok, n, reste } ou le refus.
  * @param {object} state
+ * @param {number} t
  * @param {string} item
  * @param {number} qty
  * @param {string} vers
  */
-export function envoyerDuCoffre(state, item, qty, vers) {
+export function envoyerDuCoffre(state, t, item, qty, vers) {
+  const k = leCoffre(state, t);
+  if (!k) return fail(PAS_DE_COFFRE);
   const refus = refusEnvoi(state, item, vers);
   if (refus) return fail(refus);
-  const voulu = Math.min(entier(qty), countCoffre(state, item));
-  if (voulu <= 0) return fail(`Pas de ${nom(item)} dans le coffre.`);
+  const voulu = Math.min(entier(qty), countCoffre(state, item, Number(t)));
+  if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ce coffre.`);
   const place = vers === 'frigo' ? fridgeRoom(state) : placeBoite(state, item);
   const n = Math.min(voulu, place);
   if (n <= 0)
@@ -207,7 +240,7 @@ export function envoyerDuCoffre(state, item, qty, vers) {
           ? `La boîte n'a plus de place pour ${nom(item)}.`
           : "La boîte n'a plus de place.",
     );
-  const C = coffreDe(state).items,
+  const C = k.items,
     lots = lotList(C, item);
   const pris = pullLots(lots, n);
   keepLots(C, item, lots);
@@ -231,6 +264,8 @@ export function envoyerDuCoffre(state, item, qty, vers) {
  * @param {number} niveau
  */
 export function rangementRefus(state, sorte, niveau) {
+  // (un coffre s'améliore depuis sa fenêtre, F22 : ameliorerCoffre)
+  if (sorte === 'coffre') return 'Un coffre s’améliore depuis sa fenêtre (touche-le sur la carte).';
   const n = niveauRangement(state, sorte),
     quoi = sorte === 'sac' ? 'Ton sac' : 'Le coffre';
   if (n >= niveau) return `${quoi} est déjà au niveau ${n}.`;
@@ -239,7 +274,7 @@ export function rangementRefus(state, sorte, niveau) {
 }
 
 /**
- * Le sac ou le coffre passe au niveau `niveau` (fabriqué à l'Atelier : js/engine/atelier.js).
+ * Le sac passe au niveau `niveau` (fabriqué à l'Atelier : js/engine/atelier.js).
  * @param {object} state
  * @param {string} sorte
  * @param {number} niveau
@@ -252,8 +287,48 @@ export function agrandirRangement(state, sorte, niveau) {
 }
 
 /**
- * Une partie d'avant le sac (un inventaire sans limite) : ce qui ne tient pas dans le sac va au coffre, rien ne se
- * perd (le coffre peut déborder : on n'y dépose plus tant qu'il déborde). Le sac garde d'abord les graines, puis les
+ * La recette du niveau suivant du coffre de la case `t` (ATELIER.RECETTES coffre_<n>), ou null au dernier.
+ * @param {object} state
+ * @param {number} t
+ */
+export function recetteCoffreSuivante(state, t) {
+  const n = niveauRangement(state, 'coffre', t) + 1;
+  const R = (DATA.ATELIER && DATA.ATELIER.RECETTES) || {};
+  const id = Object.keys(R).find((k) => R[k].rangement === 'coffre' && R[k].niveau === n);
+  return id ? { id, niveau: n, entrees: R[id].entrees || {}, cases: (DATA.RANGEMENT.COFFRE || [])[n - 1] } : null;
+}
+
+/**
+ * Peut-on améliorer le coffre de la case `t` ? null, ou la raison.
+ * @param {object} state
+ * @param {number} t
+ */
+export function refusCoffre(state, t) {
+  if (!coffreDe(state, Number(t))) return PAS_DE_COFFRE;
+  const r = recetteCoffreSuivante(state, Number(t));
+  if (!r) return `Ce coffre est à son dernier niveau (${niveauRangement(state, 'coffre', Number(t))}).`;
+  const manque = Object.entries(r.entrees).filter(([o, q]) => countItem(state, o) < q);
+  if (manque.length) return `Il manque : ${manque.map(([o, q]) => `${q - countItem(state, o)} ${nom(o)}`).join(', ')}.`;
+  return null;
+}
+
+/**
+ * Le coffre de la case `t` passe au niveau suivant, au prix de sa recette (coffre_<n>). → { ok, niveau, cases }.
+ * @param {object} state
+ * @param {number} t
+ */
+export function ameliorerCoffre(state, t) {
+  const refus = refusCoffre(state, t);
+  if (refus) return fail(refus);
+  const r = recetteCoffreSuivante(state, Number(t));
+  for (const [o, q] of Object.entries(r.entrees)) takeItem(state, o, q);
+  coffreDe(state, Number(t)).niveau = r.niveau;
+  return { ok: true, niveau: r.niveau, cases: r.cases };
+}
+
+/**
+ * Une partie d'avant le sac (un inventaire sans limite) : ce qui ne tient pas dans le sac va aux coffres posés, le
+ * plus proche du personnage d'abord, puis au sol à ses pieds : rien ne se perd. Le sac garde d'abord les graines, puis les
  * aliments, puis le reste, les plus nombreux d'abord. → { item: quantité rangée au coffre }.
  * @param {object} state
  */
@@ -278,10 +353,7 @@ export function rangerSurplus(state) {
     const lots = lotList(state.inventaire, item);
     const pris = pullLots(lots, q);
     keepLots(state.inventaire, item, lots);
-    const C = coffreDe(state).items,
-      dans = lotList(C, item);
-    pushLots(dans, pris);
-    C[item] = dans;
+    viderAuCoffre(state, { [item]: pris }, state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : null);
     out[item] = q;
   }
   return out;
