@@ -4,7 +4,7 @@
 // tombe au pied du coffre.
 
 import { addItem, etatRangement, tasAuSol, arriverVillageois, attribuer, testBatir, avancerTaches, awakeMsAtHour, casesPrises, countCoffre, countSac, DATA, donnerOutil, journeeDuVillage, sacDuVillageois, deposerSonSac, tachesNuit, testMaisonVillageois } from '../../js/engine/index.js';
-import { assert, assertEqual, auCoffre, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, boite, CASE_COFFRE_TEST, coffreTest, partie, test, poserPortEssai } from './aide.mjs';
 
 function bucheron() {
   const s = partie(1);
@@ -17,7 +17,8 @@ function bucheron() {
   const v = r.villageois;
   assert(attribuer(s, v.id, 'bois').ok && donnerOutil(s, v.id, 'hache').ok, 'au bois, sa hache');
   s.inventaire = {};
-  s.coffre = { items: {} };
+  s.coffres = {};
+  coffreTest(s);
   return { s, v };
 }
 
@@ -61,12 +62,9 @@ test('le coffre plein : ce qu\'il porte tombe au pied du coffre (c\'est au joueu
   for (const k of M.slice(40, 40 + DATA.RANGEMENT.VILLAGEOIS)) sac.items[k] = [{ qty: 99, nightsLeft: null, origin: 'produit' }];
   const d = deposerSonSac(s, v);
   assertEqual([Object.keys(d.coffre).length, Object.keys(d.sol).length, casesPrises(sac.items)], [0, 10, 0], 'tout au sol, son sac vide');
-  const W = DATA.ILE.TAILLE, c = s.monde.ici - 2;
   assertEqual(Object.keys(tasAuSol(s)).length, 10, 'des tas à ramasser');
-  // (le coffre posé : devant lui, la case du dessous)
-  s.blocs[c] = 'coffre';
-  for (const k of M.slice(40, 40 + DATA.RANGEMENT.VILLAGEOIS)) sac.items[k] = [{ qty: 1, nightsLeft: null, origin: 'produit' }];
-  deposerSonSac(s, v);
+  // (devant le coffre, la case du dessous)
+  const W = DATA.ILE.TAILLE, c = CASE_COFFRE_TEST;
   const m = s.morceaux[s.morceaux.length - 1];
   assert(m.tas && Math.abs(m.x - ((c % W) * 16 + 8)) <= 11 && Math.abs(m.y - (Math.floor(c / W + 1) * 16 + 14)) <= 6, 'devant le coffre');
   // (son sac plein au travail : il le vide, puis travaille)
@@ -74,7 +72,24 @@ test('le coffre plein : ce qu\'il porte tombe au pied du coffre (c\'est au joueu
   auTravail(s, v);
   avancerTaches(s);
   assert(v.travail.gestes > 0, 'il a travaillé');
-  assertEqual(etatRangement(s).auSol[M[40]], 199, 'les piles déposées, au sol');
+  assertEqual(etatRangement(s).auSol[M[40]], 198, 'les piles déposées, au sol');
+  // (F22 : un autre coffre, vide, le reçoit)
+  const c2 = coffreTest(s, s.monde.ici - 2);
+  sac.items = { [M[41]]: [{ qty: 5, nightsLeft: null, origin: 'produit' }] };
+  assertEqual(deposerSonSac(s, v).coffre, { [M[41]]: 5 });
+  assertEqual(countCoffre(s, M[41], c2), 5, 'au coffre qui a de la place');
+});
+
+test('F22 : il dépose au coffre le plus proche de son poste', () => {
+  const { s, v } = bucheron();
+  const loin = CASE_COFFRE_TEST, pres = coffreTest(s, s.monde.ici - 2);
+  const sac = sacDuVillageois(v);
+  sac.items.pierre = [{ qty: 4, nightsLeft: null, origin: 'produit' }];
+  deposerSonSac(s, v, s.monde.ici);
+  assertEqual([countCoffre(s, 'pierre', pres), countCoffre(s, 'pierre', loin)], [4, 0]);
+  sac.items.pierre = [{ qty: 2, nightsLeft: null, origin: 'produit' }];
+  deposerSonSac(s, v, loin);
+  assertEqual([countCoffre(s, 'pierre', pres), countCoffre(s, 'pierre', loin), countCoffre(s, 'pierre')], [4, 2, 6]);
 });
 
 test('il ne puise jamais dans le sac du joueur', () => {

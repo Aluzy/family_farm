@@ -30,6 +30,8 @@ let blocTouche = null;
 export function choisirBloc(t) {
   blocTouche = Number.isInteger(t) ? t : null;
 }
+// (F22 : le coffre touché, pour sa fenêtre : js/ui/coffre.js)
+export const blocChoisi = () => blocTouche;
 
 const bouton = (action, texte, data = {}, primaire = false) => `<button type="button" class="btn${primaire ? ' primary' : ''}" data-action="${action}"${Object.entries(data).map(([k, v]) => ` data-${k}="${escapeHtml(String(v))}"`).join('')}>${texte}</button>`;
 

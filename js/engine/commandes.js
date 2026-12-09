@@ -173,7 +173,7 @@
                                                 l'île, la ligne porte le compte de qui l'a épinglée ou annotée (par)
 */
 
-import { deposerAuCoffre, envoyerDuCoffre, reprendreDuCoffre, toutDeposer } from './rangement.js';
+import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
 import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice } from './devices.js';
@@ -613,14 +613,16 @@ export const COMMANDES = {
   'frigo.agrandir': { args: {}, executer: (state) => upgradeFridge(state) },
   'boite.deposer': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => deposerBoite(state, objet, quantite) },
   'boite.reprendre': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => reprendreBoite(state, objet, quantite) },
-  // (le sac et le coffre, docs/jeu.md § 7 : rangement.js)
-  'coffre.deposer': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => deposerAuCoffre(state, objet, quantite) },
-  'coffre.reprendre': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => reprendreDuCoffre(state, objet, quantite) },
-  'coffre.toutDeposer': { args: {}, executer: (state) => toutDeposer(state) },
+  // (le sac et les coffres, docs/jeu.md § 7 : rangement.js)
+  // (F22 : plusieurs coffres ; `coffre`, la case du coffre touché)
+  'coffre.deposer': { args: { coffre: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { coffre, objet, quantite }) => deposerAuCoffre(state, coffre, objet, quantite) },
+  'coffre.reprendre': { args: { coffre: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { coffre, objet, quantite }) => reprendreDuCoffre(state, coffre, objet, quantite) },
+  'coffre.toutDeposer': { args: { coffre: 'case' }, executer: (state, { coffre }) => toutDeposer(state, coffre) },
   'coffre.envoyer': {
-    args: { objet: 'objet', quantite: 'quantite', vers: 'texte' },
-    executer: (state, { objet, quantite, vers }) => envoyerDuCoffre(state, objet, quantite, vers),
+    args: { coffre: 'case', objet: 'objet', quantite: 'quantite', vers: 'texte' },
+    executer: (state, { coffre, objet, quantite, vers }) => envoyerDuCoffre(state, coffre, objet, quantite, vers),
   },
+  'coffre.ameliorer': { args: { coffre: 'case' }, executer: (state, { coffre }) => ameliorerCoffre(state, coffre) },
   'manger': {
     // (sac, dehors : envoyés par d'anciennes pages, du temps du sac à provisions ; sans effet, F21)
     args: { objet: 'objet?', sac: 'drapeau?', dehors: 'drapeau?' },

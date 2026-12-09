@@ -61,6 +61,8 @@ export function setFarmSeed(state, graine) {
   state.carte = { graine: String(graine), generateur: GENERATEUR_VERSION };
   state.potager.parcelles = state.potager.parcelles.length ? startPlots(farmTerrain(state)) : [];
   for (const k of ['blocs', 'sols', 'blocsDessus', 'hauteurs', 'rehausses', 'etage', 'solsEtage', 'solsHauts']) if (state[k]) state[k] = {};
+  // (les coffres posés s'en vont avec leurs blocs, F22)
+  if (state.coffres) state.coffres = {};
   if (state.outils) { state.outils.arbres = {}; state.outils.rochers = {}; }
   majPoulailler(state);
   return { ok: true, graine: state.carte.graine };

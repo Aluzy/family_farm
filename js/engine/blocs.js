@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { addItem, countItem, takeItem } from './inventory.js';
+import { addItem, coffreNonVide, coffrePose, coffreRepris, countItem, oublierCoffreQuiBouge, takeItem } from './inventory.js';
 import { atelierConstruit, atelierStatus, buildAtelier, recetteDebloquee } from './atelier.js';
 import { farmSeed, farmTerrain, tileCount } from './terrain.js';
 import { mainCharacter } from './depart.js';
@@ -1046,7 +1046,7 @@ export function poseStatus(state, sorte, tile, sens = 0) {
 // est reposé où il était, et rien n'a changé : { ok: false, raison }. Sinon { ok: true, sorte, de
 // (son ancienne case d'ancrage), vers }.
 export function deplacerBloc(state, de, vers) {
-  const r = reprendreBloc(state, de);
+  const r = reprendreBloc(state, de, { deplacement: true });
   if (!r.ok) return r;
   // (il garde son sens et sa couleur ; un bac à fleurs, ce qui y pousse)
   const sens = r.sens || 0, v = r.variante || null;
@@ -1063,7 +1063,8 @@ export function deplacerBloc(state, de, vers) {
 // change. { ok, raison, cases } (cases : celles qu'il couvrirait, pour l'aperçu).
 export function deplacerStatus(state, de, vers) {
   const copie = structuredClone(state);
-  const r = reprendreBloc(copie, de);
+  const r = reprendreBloc(copie, de, { deplacement: true });
+  oublierCoffreQuiBouge();
   if (!r.ok) return { ok: false, raison: r.error, cases: [vers] };
   const cases = empriseMeuble(copie, r.sorte, vers, r.sens || 0) || [vers];
   const st = poseStatus(copie, r.sorte, vers, r.sens || 0);
@@ -1210,6 +1211,8 @@ function poser(state, sorte, tile, sens = 0) {
   if (s.compost) compostPose(state, tile);
   // le réfrigérateur : construit, la famille y mange (la boîte revient dans l'inventaire)
   if (s.frigo) openFridge(state);
+  // un coffre : vide, ou celui qu'on déplace, son contenu avec lui (F22 : js/engine/inventory.js)
+  if (s.coffre) coffrePose(state, tile);
   // le bloc clé d'un bâtiment (le nichoir : le Poulailler ; la mangeoire : l'Étable , le bac à semis : la Serre) : le bâtiment est construit
   if (s.batiment) ouvrirBatiment(state, s.batiment);
   // un four, une cuisinière : la station est là (étape 5b, la maison) ; la meule : le Moulin
@@ -1271,6 +1274,8 @@ export function reprendreBloc(state, tile, opts) {
     const { [tile]: _ote, ...reste } = blocsPoses(state);
     if (etageEmprise(state).has(tile) && etageEnPeril(state, reste)) return fail(`${sorteDe(bloc).nom} : il porte l'étage. Reprends d'abord ce qui est posé à l'étage au-dessus.`);
   }
+  // (un coffre qui contient quelque chose : on le vide d'abord ; déplacé, il emporte son contenu)
+  if (!dessus && bloc && sorteDe(bloc).coffre && !(opts && opts.deplacement) && coffreNonVide(state, tile)) return fail('Ce coffre n\'est pas vide : reprends d\'abord ce qu\'il contient (touche-le pour ouvrir sa fenêtre).');
   const sens = !dessus && bloc ? sensBloc(state, tile) : 0;
   const variante = !dessus && bloc ? varianteBloc(state, tile) : null;
   if (dessus) delete state.blocsDessus[tile];
@@ -1285,6 +1290,7 @@ export function reprendreBloc(state, tile, opts) {
   if (s && s.tonnelet) tonneletRepris(state, tile);
   // (un bac à compost : ses engrais reviennent, js/engine/compost.js)
   if (s && s.compost) compostRepris(state, tile);
+  if (s && s.coffre && !dessus) coffreRepris(state, tile, !!(opts && opts.deplacement));
   // (un bac à fleurs : ce qui y pousse s'en va avec lui, js/engine/bacs.js ; déplacé, il le garde)
   const plante = s && s.bac ? bacRepris(state, tile) : null;
   // (une botteleuse : les fibres qu'elle a reçues reviennent, js/engine/botteleuse.js)

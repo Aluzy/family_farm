@@ -310,12 +310,19 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   ou devant le coffre pour ce qu'un villageois y apporte le coffre plein) ; on le ramasse en marchant dessus, ce qui
   tient dans le sac (le reste demeure ; « Ton sac est plein » sinon). Un objet sans image au sol s'y montre par son
   icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre dans **la roue du sac**, en bas à gauche
-  (F22 ; `js/ui/sac.js`) ; le coffre ne s'y montre pas. Le sac n'est limité qu'en jeu (la carte a son personnage). Le coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte
-  (`coffre.*`). Le coffre est un **objet à poser** (un bloc de la maison, unique, `BLOCS.coffre` dans
-  `data/recipes.json`) : on l'a en arrivant sur l'île avec la tente (`ILE.PARTIE.INVENTAIRE`) ; le toucher ouvre sa
-  fenêtre (`js/ui/coffre.js`) ; l'inventaire montre le sac, ses cases prises, et ce que tient le coffre. Une partie
-  d'avant range au coffre ce qui ne tient pas dans son sac (les graines et les aliments restent au sac), rien ne se
-  perd ; une partie de l'île d'avant le coffre le reçoit une fois (`coffreRecu`).
+  (F22 ; `js/ui/sac.js`) ; les coffres ne s'y montrent pas. Le sac n'est limité qu'en jeu (la carte a son personnage).
+  Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
+  (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
+  `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente
+  (`ILE.PARTIE.INVENTAIRE`), les autres se fabriquent à l'Atelier (6 planches). Chaque coffre a **son contenu et son
+  niveau** (`state.coffres` : `{ case: { items, niveau } }`) ; le toucher ouvre sa fenêtre (`js/ui/coffre.js`), qui
+  l'améliore au niveau suivant (la recette `coffre_<n>`, plus à l'Atelier). Un coffre qui contient quelque chose ne se
+  reprend pas (on le vide d'abord) ; déplacé, il emporte son contenu ; repris vide, son niveau va au prochain coffre
+  posé (`state.coffresEnMain`). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
+  aux suivants s'il est plein, puis au sol au pied du plus proche. Une partie d'avant range aux coffres ce qui ne tient
+  pas dans son sac (les graines et les aliments restent au sac), rien ne se perd ; le coffre unique d'avant devient
+  celui de sa case (pas posé : son contenu tombe au pied du personnage) ; une partie de l'île d'avant le coffre le
+  reçoit une fois (`coffreRecu`).
 - **La péremption** (5 à 7 nuits hors du frigo selon l'aliment) existe dans le code mais est **coupée**
   (`PENALITES.PEREMPTION` : § 13).
 - **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.
@@ -895,7 +902,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins (**fait** : le point 7).
 - **F21 — Le sac et le coffre.** Le sac du joueur a des **cases** : une case tient **99 unités** d'un même objet
   (`RANGEMENT.PILE`) ; le sac a **12, 18, 24, 32, 40 cases** selon son niveau, le coffre de la maison **24, 36, 48, 72,
-  96** (`RANGEMENT.SAC`, `COFFRE`) ; le niveau suivant se fabrique à l'Atelier (`sac_2`… `coffre_2`…). Le nouveau sac
+  96** (`RANGEMENT.SAC`, `COFFRE`) ; le niveau suivant se fabrique à l'Atelier (`sac_2`…) ; celui d'un coffre, dans sa fenêtre (`coffre_2`…, F22). Le nouveau sac
   remplace le sac à provisions. Le joueur **puise dans son sac et dans le coffre** (bâtir, cuisiner, fabriquer) ; ce qui
   ne tient plus dans le sac **tombe au sol**, en tas à reprendre. Un villageois a un sac de **10 cases**
   (`RANGEMENT.VILLAGEOIS`) : ce qu'il produit y entre le temps de l'apporter au coffre ; le coffre plein, ça tombe au
@@ -923,7 +930,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   à moins de 10 cases en a le matériau (ou le sac du joueur), par le joueur ou par un villageois à la tâche
   **« Bâtir »** (sans outil) ; **chaque commerce a son coffre**. Les lots : 1. la roue du sac, le coffre seulement à son
   appui (**fait** : `js/ui/sac.js`, les raccourcis `js/ui/sac-usage.js`, un réglage de l'appareil) ; 2. plusieurs
-  coffres ; 3. la proximité (fabriquer, cuisiner) ; 4. le plan fantôme et la tâche « Bâtir ».
+  coffres (**fait** : `state.coffres`, la recette `coffre` de l'Atelier, l'amélioration dans la fenêtre du coffre, le
+  dépôt des villageois au plus proche ; le joueur puise encore dans tous les coffres jusqu'au lot 3) ; 3. la proximité (fabriquer, cuisiner) ; 4. le plan fantôme et la tâche « Bâtir ».
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre
