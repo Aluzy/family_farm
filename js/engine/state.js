@@ -232,7 +232,7 @@ function defaireSacsAProvisions(state) {
     }
   }
   if (objet(q) && 'sac' in q && estPartieIle(state)) delete q.sac;
-  for (const store of [state.inventaire, ...listeCoffres(state).map((k) => k.items)]) {
+  for (const store of [state.inventaire, ...listeCoffres(state, true).map((k) => k.items)]) {
     if (!objet(store)) continue;
     for (const sac of Object.keys(SACS_RENDUS)) {
       if (!(sac in store)) continue;
@@ -257,7 +257,7 @@ function defaireCharrettes(state) {
   const n = {};
   const qte = (lots) => (Array.isArray(lots) ? lots.reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : Number(lots) > 0 ? Number(lots) : 0);
   const V = Array.isArray(state.villageois) ? state.villageois.filter(objet) : [];
-  const stores = [state.inventaire, ...listeCoffres(state).map((k) => k.items), ...V.map((v) => (objet(v.sac) ? v.sac.items || v.sac : null))];
+  const stores = [state.inventaire, ...listeCoffres(state, true).map((k) => k.items), ...V.map((v) => (objet(v.sac) ? v.sac.items || v.sac : null))];
   for (const store of stores) {
     if (!objet(store)) continue;
     for (const it of Object.keys(VEHICULES_RENDUS)) {
@@ -328,6 +328,8 @@ function migrerCoffres(state) {
     }
     k.items = lisible(k.items);
     if (!Number.isInteger(k.niveau) || k.niveau < 1) k.niveau = 1;
+    // (F23 lot C : le coffre de la maison d'un villageois ; parti de l'île, son coffre revient au joueur)
+    if ('a' in k && !(typeof k.a === 'string' && Array.isArray(state.villageois) && state.villageois.some((v) => objet(v) && v.id === k.a))) delete k.a;
   }
   for (const t of poses) if (!C[t]) C[t] = { items: {}, niveau: 1 };
   if (Array.isArray(state.coffresEnMain)) {

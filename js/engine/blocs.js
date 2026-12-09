@@ -1275,6 +1275,8 @@ export function reprendreBloc(state, tile, opts) {
     if (etageEmprise(state).has(tile) && etageEnPeril(state, reste)) return fail(`${sorteDe(bloc).nom} : il porte l'étage. Reprends d'abord ce qui est posé à l'étage au-dessus.`);
   }
   // (un coffre qui contient quelque chose : on le vide d'abord ; déplacé, il emporte son contenu)
+  // (F23 lot C : le coffre de la maison d'un villageois est à lui)
+  if (!dessus && bloc && sorteDe(bloc).coffre && state.coffres && state.coffres[tile] && typeof state.coffres[tile].a === 'string') return fail('Ce coffre est celui d\'un villageois : il y range ses affaires.');
   if (!dessus && bloc && sorteDe(bloc).coffre && !(opts && opts.deplacement) && coffreNonVide(state, tile)) return fail('Ce coffre n\'est pas vide : reprends d\'abord ce qu\'il contient (touche-le pour ouvrir sa fenêtre).');
   const sens = !dessus && bloc ? sensBloc(state, tile) : 0;
   const variante = !dessus && bloc ? varianteBloc(state, tile) : null;

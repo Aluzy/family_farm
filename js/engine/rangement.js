@@ -74,6 +74,8 @@ function leCoffre(state, t) {
   return coffreDe(state, Number(t)) || null;
 }
 const PAS_DE_COFFRE = "Il n'y a pas de coffre ici.";
+// (F23 lot C : le coffre de la maison d'un villageois est à lui : on n'y touche pas)
+const SIEN = "Ce coffre est celui d'un villageois : il y range ses affaires.";
 
 /**
  * Ce qui attend au sol en tas, tombé d'un sac plein ou d'un coffre plein (inventory.js poserAuSol) : { item: quantité }.
@@ -126,6 +128,7 @@ export function etatRangement(state, t = null) {
 export function deposerAuCoffre(state, t, item, qty) {
   const k = leCoffre(state, t);
   if (!k) return fail(PAS_DE_COFFRE);
+  if (typeof k.a === 'string') return fail(SIEN);
   if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
   const voulu = Math.min(entier(qty), countSac(state, item));
   if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ton sac.`);
@@ -152,6 +155,7 @@ export function deposerAuCoffre(state, t, item, qty) {
 export function reprendreDuCoffre(state, t, item, qty) {
   const k = leCoffre(state, t);
   if (!k) return fail(PAS_DE_COFFRE);
+  if (typeof k.a === 'string') return fail(SIEN);
   if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
   const voulu = Math.min(entier(qty), countCoffre(state, item, Number(t)));
   if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ce coffre.`);
@@ -175,6 +179,7 @@ export function reprendreDuCoffre(state, t, item, qty) {
  */
 export function toutDeposer(state, t) {
   if (!leCoffre(state, t)) return fail(PAS_DE_COFFRE);
+  if (typeof leCoffre(state, t).a === 'string') return fail(SIEN);
   const items = {};
   let reste = 0;
   for (const [item, q] of Object.entries(sacContenu(state))) {
@@ -226,6 +231,7 @@ function refusEnvoi(state, item, vers) {
 export function envoyerDuCoffre(state, t, item, qty, vers) {
   const k = leCoffre(state, t);
   if (!k) return fail(PAS_DE_COFFRE);
+  if (typeof k.a === 'string') return fail(SIEN);
   const refus = refusEnvoi(state, item, vers);
   if (refus) return fail(refus);
   const voulu = Math.min(entier(qty), countCoffre(state, item, Number(t)));
@@ -305,6 +311,7 @@ export function recetteCoffreSuivante(state, t) {
  */
 export function refusCoffre(state, t) {
   if (!coffreDe(state, Number(t))) return PAS_DE_COFFRE;
+  if (typeof coffreDe(state, Number(t)).a === 'string') return SIEN;
   const r = recetteCoffreSuivante(state, Number(t));
   if (!r) return `Ce coffre est à son dernier niveau (${niveauRangement(state, 'coffre', Number(t))}).`;
   const manque = Object.entries(r.entrees).filter(([o, q]) => countItem(state, o) < q);

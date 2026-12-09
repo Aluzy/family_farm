@@ -149,12 +149,13 @@ export function coffresDe(state) {
   if (!state.coffres || typeof state.coffres !== 'object' || Array.isArray(state.coffres)) state.coffres = {};
   return state.coffres;
 }
-// Les coffres posés, dans l'ordre de leurs cases : [{ case, items, niveau }] (sans les créer).
-export function listeCoffres(state) {
+// Les coffres posés, dans l'ordre de leurs cases : [{ case, items, niveau }] (sans les créer). F23 lot C : sans les
+// coffres des maisons des villageois (k.a : à qui il est), sauf `siens` (tous : le vieillissement, la sauvegarde).
+export function listeCoffres(state, siens = false) {
   const C = state && state.coffres && typeof state.coffres === 'object' ? state.coffres : {};
   return Object.keys(C)
     .map(Number)
-    .filter((c) => Number.isInteger(c) && C[c] && typeof C[c] === 'object')
+    .filter((c) => Number.isInteger(c) && C[c] && typeof C[c] === 'object' && (siens || typeof C[c].a !== 'string'))
     .sort((a, b) => a - b)
     .map((c) => {
       const k = C[c];
@@ -519,7 +520,7 @@ export function spoil(state) {
   // (B-1 : PENALITES.PEREMPTION coupée, rien ne se gâte)
   if (!penalite('PEREMPTION')) return {};
   const perdus = ageLots(state.inventaire, 1, {});
-  for (const k of listeCoffres(state)) ageLots(k.items, 1, perdus);
+  for (const k of listeCoffres(state, true)) ageLots(k.items, 1, perdus);
   // (la boîte à nourriture ne garde pas au frais : ce qu'elle contient périme aussi)
   if (state.boite && state.boite.items) ageLots(state.boite.items, 1, perdus);
   // (fiche 11 : le sac à provisions non plus)

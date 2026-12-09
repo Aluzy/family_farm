@@ -103,6 +103,7 @@ export const cadeauDuMonde = () => {};
 export * from './taches.js';
 export * from './tableau.js';
 export * from './bourse.js';
+export * from './coffre-maison.js';
 export * from './artisans.js';
 export * from './port.js';
 export * from './dehors.js';
