@@ -11,6 +11,9 @@
 import { test } from 'node:test';
 import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { gestesDe, toutVoir } from '../../js/engine/index.js';
+import { porteeAtelier as porteeAtelierAide } from '../../js/engine/atelier.js';
+import { porteeCuisine as porteeCuisineAide } from '../../js/engine/kitchen.js';
+import { porteeCommerce as porteeCommerceAide } from '../../js/engine/artisans.js';
 import { coffreDe as coffreDeAide, freshLot as freshLotAide, listeCoffres as listeCoffresAide } from '../../js/engine/inventory.js';
 import { deposerSonSac as deposerSonSacAide } from '../../js/engine/taches.js';
 import { ileDeLaPartie as ileDeLaPartieAide } from '../../js/engine/ile/jeu.js';
@@ -462,6 +465,18 @@ export function auCoffre(s, item, n) {
   const k = listeCoffresAide(s)[0] || coffreDeAide(s, coffreTest(s));
   const C = k.items;
   C[item] = [...(Array.isArray(C[item]) ? C[item] : []), freshLotAide(item, n)];
+  return s;
+}
+// F22 lot 3 : `n` unités de `item` au coffre à portée de `quoi` (inventory.js avecPortee) : 'atelier', une station
+// ('four', 'cuisine', 'mortier') ou un commerce (son objet, ou son id). Le coffre est noté sur la case même (sans son
+// bloc : il ne gêne aucun passage ; une partie relue l'oublierait, state.js migrerCoffres).
+export function auCoffrePres(s, quoi, item, n) {
+  const c = typeof quoi === 'object' && quoi ? quoi : Array.isArray(s.commerces) ? s.commerces.find((x) => x && x.id === quoi) : null;
+  const ou = c ? porteeCommerceAide(s, c).ou : quoi === 'atelier' ? porteeAtelierAide(s).ou : porteeCuisineAide(s, quoi).ou;
+  assert(ou.length, `rien de posé pour ${typeof quoi === 'string' ? quoi : 'ce commerce'}`);
+  if (!s.coffres || typeof s.coffres !== 'object') s.coffres = {};
+  const k = s.coffres[ou[0]] || (s.coffres[ou[0]] = { items: {}, niveau: 1 });
+  k.items[item] = [...(Array.isArray(k.items[item]) ? k.items[item] : []), freshLotAide(item, n)];
   return s;
 }
 export function toutDeposes(s) {

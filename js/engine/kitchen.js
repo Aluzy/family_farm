@@ -3,7 +3,8 @@ import { EPS, unlockTab } from './base.js';
 import { buildWith, efficiency, fail, isBroken, makeDevice, NO_COINS, pay, perSecond } from './devices.js';
 import { puitsPose } from './arrosoir.js';
 import { drawEnergy } from './energy.js';
-import { addItem } from './inventory.js';
+import { addItem, aPortee, avecPortee, porteeRayon } from './inventory.js';
+import { casesPosees } from './etage.js';
 import { availableEnergy } from './fridge.js';
 import { countWithSilo, storeWheat, storeWithSilo, takeWheat, takeWithSilo, wheatTotal } from './animals.js';
 import { noteRecipeDone } from './campaign.js';
@@ -66,9 +67,23 @@ function recipeLines(state, id) {
   return lines;
 }
 
+// F22 lot 3 : on cuisine avec le sac, les coffres à moins de RANGEMENT.PORTEE cases d'un four (ou d'une cuisinière)
+// posé, et le réfrigérateur s'il est à cette portée (inventory.js avecPortee). → { ou, rayon, frigo }.
+const PRES_DE = { four: 'du four', cuisine: 'de la cuisinière', mortier: 'du mortier' };
+export function porteeCuisine(state, stationId) {
+  const rayon = porteeRayon();
+  const ou = casesPosees(state, (sorte, b) => b.station === stationId);
+  const frigos = casesPosees(state, (sorte, b) => !!b.frigo);
+  return { ou, rayon, frigo: frigos.some((f) => aPortee(ou, f, rayon)) };
+}
+
 // État d'une recette pour l'interface : 'absente' (station non construite),
 // 'occupee', 'manque' (ingrédients) ou 'pret'.
 export function recipeStatus(state, id) {
+  const r = DATA.RECETTES[id];
+  return r && r.station !== 'chaine' && DATA.STATIONS[r.station] ? avecPortee(state, porteeCuisine(state, r.station), () => recipeStatusIci(state, id)) : recipeStatusIci(state, id);
+}
+function recipeStatusIci(state, id) {
   const r = DATA.RECETTES[id];
   const st = state.stations[r.station];
   const lines = recipeLines(state, id);
@@ -178,6 +193,12 @@ export function cancelQueued(state, stationId, index) {
 export function startRecipe(state, id) {
   const r = DATA.RECETTES[id];
   if (!r) return fail('Recette inconnue.');
+  if (r.station === 'chaine' || r.horsLivre || !DATA.STATIONS[r.station]) return startRecipeIci(state, id);
+  return avecPortee(state, porteeCuisine(state, r.station), () => startRecipeIci(state, id));
+}
+function startRecipeIci(state, id) {
+  const r = DATA.RECETTES[id];
+  if (!r) return fail('Recette inconnue.');
   // Version 1.1 : le blé se moud dans le Moulin lui-même (startMilling()).
   if (r.horsLivre) return fail('Le blé se moud directement au Moulin.');
   if (r.station === 'chaine') return fail(`${r.nom} : elle se fait sur une chaîne de production (l'Atelier, ${DATA.CHAINES.RECETTES[id].length > 1 ? 'ses outils' : 'son outil'} à la suite d'un entonnoir).`);
@@ -187,7 +208,7 @@ export function startRecipe(state, id) {
   if (st.tache && !queueRoom(state, r.station)) return fail(`${def.nom} : la file est pleine (${queueCapacity(state, r.station)} préparations).`);
   const lines = recipeLines(state, id);
   const missing = lines.find((l) => !l.ok);
-  if (missing) return fail(missing.eau ? 'Il faut de l\'eau : pose un puits.' : 'Il manque des ingrédients.');
+  if (missing) return fail(missing.eau ? 'Il faut de l\'eau : pose un puits.' : `Il manque des ingrédients (ton sac, les coffres et le réfrigérateur à ${porteeRayon()} cases ${PRES_DE[r.station] || `de ${def.article} ${def.nom.toLowerCase()}`}).`);
   const action = def.action; // énergie pour la lancer (version 1.8) et XP une fois finie (1.7)
   if (!canAfford(state, action)) return fail(TIRED); // version 1.8
   spendEnergy(state, action);

@@ -13,6 +13,15 @@ import {
   countItem,
   countSac,
   craft,
+  craftStatus,
+  porteeAtelier,
+  porteeCuisine,
+  porteeCommerce,
+  casesPosees,
+  testBatir,
+  avecPortee,
+  recipeStatus,
+  startRecipe,
   DATA,
   deposerAuCoffre,
   envoyerDuCoffre,
@@ -310,4 +319,74 @@ test("le coffre de la maison : on l'a en arrivant, on le pose ; une partie d'ava
   const u = reparerPartie(t);
   assertEqual([countItem(u, 'coffre'), u.coffreRecu], [1, true]);
   assertEqual(countItem(reparerPartie(JSON.parse(JSON.stringify(u))), 'coffre'), 1);
+});
+
+/* ---------- F22 lot 3 : la portée (fabriquer, cuisiner, les commerces) ---------- */
+
+// Un coffre posé sur la case `t`, avec `items` ({ objet: n }).
+function coffreAvec(s, t, items) {
+  coffreTest(s, t);
+  for (const [o, n] of Object.entries(items)) s.coffres[t].items[o] = [{ qty: n, nightsLeft: null, origin: 'produit' }];
+  return t;
+}
+
+test("F22 : on fabrique avec le sac et les coffres à moins de 10 cases de l'Atelier", () => {
+  const s = vide();
+  s.ramassage = false;
+  s.coffres = {};
+  const W = DATA.ILE.TAILLE,
+    A = s.monde.ici;
+  s.blocs[A] = 'atelier';
+  s.atelier = { construit: true, niveau: DATA.ATELIER.NIVEAU };
+  assertEqual(DATA.RANGEMENT.PORTEE, 10);
+  coffreAvec(s, A + 11, { planche: 50 });
+  assert(!craftStatus(s, 'coffre').ok, 'le coffre à 11 cases : hors de portée');
+  assertEqual(countItem(s, 'planche'), 50, 'hors du geste, il compte toujours');
+  coffreAvec(s, A + 10 * W - 10, { planche: 4 });
+  addItem(s, 'planche', 2);
+  const r = craft(s, 'coffre');
+  assert(r.ok, r.error);
+  assertEqual(
+    [countSac(s, 'planche'), countCoffre(s, 'planche', A + 10 * W - 10), countCoffre(s, 'planche', A + 11)],
+    [0, 0, 50],
+    'le sac, puis le coffre à portée',
+  );
+  assertEqual(s.portee, undefined, 'la portée ne reste pas dans la partie');
+  // (l'Atelier repris : le sac seul)
+  delete s.blocs[A];
+  addItem(s, 'planche', 6);
+  assert(craftStatus(s, 'coffre').ok, 'le sac suffit');
+  assertEqual(porteeAtelier(s).ou, []);
+});
+
+test('F22 : on cuisine avec les coffres et le réfrigérateur à moins de 10 cases du four ou de la cuisinière', () => {
+  const s = vide();
+  s.ramassage = false;
+  s.coffres = {};
+  s.pieces = 10000;
+  assert(construireFrigo(reach(s, 'frigo')).ok, 'le réfrigérateur');
+  assert(testBatir(s, 'cuisine').ok, 'la cuisinière');
+  const [C] = casesPosees(s, (sorte, b) => b.station === 'cuisine');
+  assert(Number.isInteger(C), 'une cuisinière posée');
+  assert(porteeCuisine(s, 'cuisine').frigo, 'le réfrigérateur posé près de la cuisinière (testBatir) : à portée');
+  coffreAvec(s, C + 30, { oeuf: 6, huile: 2 });
+  assertEqual(recipeStatus(s, 'omelette').code, 'manque', 'le coffre loin de la cuisinière');
+  coffreAvec(s, C + 3, { oeuf: 3 });
+  s.frigo.items.huile = [{ qty: 1, nightsLeft: 9, origin: 'produit' }];
+  assertEqual(recipeStatus(s, 'omelette').code, 'pret', "l'huile du frigo à portée");
+  const r = startRecipe(s, 'omelette');
+  assert(r.ok, r.error);
+  assertEqual([countCoffre(s, 'oeuf', C + 3), fridgeCount(s, 'huile'), countCoffre(s, 'oeuf', C + 30)], [0, 0, 6]);
+  // (le frigo hors de portée : son huile ne compte plus)
+  s.frigo.items.huile = [{ qty: 1, nightsLeft: 9, origin: 'produit' }];
+  coffreAvec(s, C + 2, { oeuf: 3 });
+  assertEqual(
+    avecPortee(s, { ou: [C], rayon: 10, frigo: false }, () => countItem(s, 'huile')),
+    0,
+  );
+});
+
+test('F22 : chaque commerce a son coffre (sa portée : son établi et son comptoir)', () => {
+  const s = vide();
+  assertEqual(porteeCommerce(s, { id: 'x', sorte: 'forge' }).ou, [], 'sans local : aucun coffre');
 });

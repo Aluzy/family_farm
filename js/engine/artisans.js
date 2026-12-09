@@ -5,7 +5,7 @@ import { earn } from './compta.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
-import { addItem, countItem, takeItem } from './inventory.js';
+import { addItem, avecPortee, countItem, porteeRayon, takeItem } from './inventory.js';
 import { goutPour, palierAmitie, pointsAmitie } from './amitie.js';
 import { trouverVillageois, villageoisDe } from './villageois.js';
 import { blocBloque, casesCouvertes, memoEnLot, piecesCloses } from './blocs.js';
@@ -43,7 +43,7 @@ import { noterRevenu, projetBati } from './ile/economie.js';
      action est un lot (lotCommerce) ; LOTS lots par jour, un de plus tous les ANCIENNETE jours de travail, LOTS_MAX au
      plus (lotsDuJour) ; l'amitié lui apprend des recettes (le palier de chacune : recettesConnues). Un lot : d'abord une
      commande du joueur (payée d'avance, ou à façon : il a apporté la matière), sinon la première recette connue (dans
-     l'ordre des données : il fond d'abord ses lingots) dont son comptoir a moins de STOCK. Les matières : son stock, puis le coffre de la ferme (l'inventaire du joueur, en lui laissant
+     l'ordre des données : il fond d'abord ses lingots) dont son comptoir a moins de STOCK. Les matières : son stock, puis les coffres à RANGEMENT.PORTEE cases de son établi ou de son comptoir (F22 : chaque commerce a son coffre ; en laissant
      GARDE de chacune), achetées de sa bourse au prix de vente de l'île (prixArtisan) : les pièces vont au joueur. Sa
      bourse vide, il ne fait que les commandes.
    - La vente : au joueur (acheterAuCommerce, au prix de vente) ; aux villageois (achatsCommercesDuJour : un achat par
@@ -817,6 +817,16 @@ export function affinerCaves(state) {
 export function lotCommerce(state, v) {
   const c = v && commerceDuVillageois(state, v.id);
   if (!c) return fail('Pas de commerce.');
+  // (F22 lot 3 : chaque commerce a son coffre : il n'achète que ce qui est dans les coffres à moins de RANGEMENT.PORTEE
+  // cases de son établi ou de son comptoir, inventory.js avecPortee)
+  return avecPortee(state, porteeCommerce(state, c), () => lotCommerceIci(state, v, c));
+}
+// La portée du commerce `c` : son établi et son comptoir. → { ou, rayon, frigo }.
+export function porteeCommerce(state, c) {
+  const l = localDe(state, c);
+  return { ou: l ? [l.etabli, l.comptoir].filter((t) => Number.isInteger(t)) : [], rayon: porteeRayon(), frigo: false };
+}
+function lotCommerceIci(state, v, c) {
   // (I5b : la caisse, la bourse du titulaire ; ses étapes, s'ils sont deux)
   const caisse = caisseDe(state, c) || v, E = etapesDe(c, v);
   const l = localDe(state, c);
@@ -881,7 +891,7 @@ export function lotCommerce(state, v) {
     if (teint) res.lot.teinte = couleur;
     return res;
   }
-  return fail(L.length ? 'Il manque des matières au coffre, ou de quoi les payer.' : 'Le comptoir est garni.');
+  return fail(L.length ? 'Il manque des matières au coffre du commerce, ou de quoi les payer.' : 'Le comptoir est garni.');
 }
 
 /* ---------- la vente au joueur, les commandes ---------- */

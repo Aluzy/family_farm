@@ -12,7 +12,7 @@
 import { addItem, arriverVillageois, attribuer, bilanJour, bilanVillageois, botReattribuer, DATA, donnerOutil, entreesPeriode, manqueCourt, runNight, soldeLePlusBas, tableauVillage, testBatir, testMaisonVillageois, trierTableau, valeurPort, prixIle } from '../../js/engine/index.js';
 import { actionsDuJour } from '../../js/engine/taches.js';
 import { cadenceDuRepas } from '../../js/engine/villageois.js';
-import { assert, assertEqual, auCoffre, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { assert, assertEqual, auCoffre, auCoffrePres, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 // (I4 : le prix de l'île, celui du port et du tableau)
 const P = (o) => prixIle(o);
@@ -161,7 +161,7 @@ test('la nuit : le jour de repos est noté (son repas, aucun produit) ; la cuisi
   attribuer(s, v.id, 'fauchage');
   assert(testBatir(s, 'cuisine').ok, 'la cuisinière');
   attribuer(s, w.id, 'cuisine');
-  auCoffre(s, 'oeuf', 6); auCoffre(s, 'huile', 2);
+  auCoffrePres(s, 'cuisine', 'oeuf', 6); auCoffrePres(s, 'cuisine', 'huile', 2);
   runNight(s);
   const Jc = w.journal[w.journal.length - 1];
   assert(Jc.actions >= 1 && Jc.utilise && Jc.utilise.oeuf >= 3, `la cuisine a pris ses œufs : ${JSON.stringify(Jc.utilise)}`);
