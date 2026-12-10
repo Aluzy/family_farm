@@ -116,7 +116,7 @@
         "eboulis": { "sapin_nain": 0.05, "rhododendron": 0.02, "touffe_mont": 0.1, "lupin": 0.008, "pierre": 0.06, "fleur_mauve": 0.002 }
       },
       "prairie": {
-        "herbe": { "arbre_pre": 0.004, "buisson_pre": 0.004, "fleurs": 0.03, "touffe_pre": 0.05, "coquelicot": 0.006, "pavot_californie": 0.002, "tournesol_sauvage": 0.002, "lupin": 0.002, "myosotis": 0.002, "fleur_rouge": 0.012, "fleur_mauve": 0.012, "pierre": 0.002, "champignon_blanc": 0.001 }
+        "herbe": { "arbre_pre": 0.004, "fleurs": 0.03, "touffe_pre": 0.05, "coquelicot": 0.006, "pavot_californie": 0.002, "tournesol_sauvage": 0.002, "lupin": 0.002, "myosotis": 0.002, "fleur_rouge": 0.012, "fleur_mauve": 0.012, "pierre": 0.002, "champignon_blanc": 0.001 }
       }
     },
     "LISIERE": { "MIN": 0.3, "RAYON": 4 },

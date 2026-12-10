@@ -168,7 +168,11 @@ test('le catalogue : toutes les cultures, les fleurs, les fruitiers et les plant
   for (const arbre of Object.keys(DATA.VERGER.ARBRES)) {
     assert.equal(cat.parId.get(`${arbre}_sauvage`)?.famille, 'fruitier', arbre);
   }
-  for (const sorte of DATA.VEGETATION.SORTES) assert.ok(cat.parId.has(sorte.nom), sorte.nom);
+  // (sauf celles qui ne vont pas sur l'île : EXCLUES ; le tournesol sauvage y est, avec le dessin de la culture)
+  for (const sorte of DATA.VEGETATION.SORTES) {
+    if (sorte.nom !== 'tournesol_sauvage' && DATA.ILE.ESPECES.EXCLUES.includes(sorte.nom)) continue;
+    assert.ok(cat.parId.has(sorte.nom), sorte.nom);
+  }
 });
 
 test('le catalogue : les numéros vont de 1 à n, sans trou, et les tables suivent les fiches', () => {
