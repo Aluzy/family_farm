@@ -88,6 +88,7 @@
       this.syncBlocks(model.blocs, model.bati, model.pieces, model.serreMurs);   // (avant le puits : posé sur son bloc)
       this.syncBassins(model.blocs);      // (les bassins : leur image, leur eau vivante, bassins.js)
       this.syncSilo(model.blocs);         // (les blocs de silo : leurs caisses, ou le silo qu'ils forment, silo.js)
+      this.syncFantomes(model.fantomes, model.blocs);   // (F23 lot E : les plans fantômes, fantomes.js)
       this.syncAbeilles(model);   // (les abeilles des ruches, et les fleurs où elles butinent)
       this.syncBotteleuses(model.botteleuses, model.botteVibre, model.fibres);   // (après les blocs : leurs images)
       this.syncDistributeurs(model.distributeurs, model.grainEnMain);

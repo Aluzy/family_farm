@@ -166,7 +166,7 @@
       "bucheronnage": { "nom": "Bûcheronnage", "icone": "🪓", "gestes": ["couper"], "outils": ["hache"], "taches": ["bois"], "maitre": "cinq bois de plus à chaque arbre qui tombe", "MAITRE": { "fin": 5 } },
       "peche": { "nom": "Pêche", "icone": "🎣", "gestes": ["pecher"], "outils": ["canne"], "taches": ["peche"], "maitre": "une touche à chaque lancer, en deux secondes au plus", "MAITRE": { "touche": true, "attente": 2 } },
       "elevage": { "nom": "Élevage", "icone": "🐑", "gestes": ["tondre"], "outils": [], "taches": ["betes"], "maitre": "cinq de plus à chaque ramassage d'œufs, de lait ou de laine", "MAITRE": { "fin": 5 } },
-      "manufacture": { "nom": "Manufacture", "icone": "🧵", "gestes": ["fabriquer", "moudre", "broyer", "presser"], "outils": [], "taches": ["chaine", "commerce"], "maitre": "une préparation sur cinq en double", "MAITRE": { "double": 5 } },
+      "manufacture": { "nom": "Manufacture", "icone": "🧵", "gestes": ["fabriquer", "moudre", "broyer", "presser"], "outils": [], "taches": ["chaine", "commerce", "batir"], "maitre": "une préparation sur cinq en double", "MAITRE": { "double": 5 } },
       "cuisine": { "nom": "Cuisine", "icone": "🍳", "gestes": ["cuisiner", "cuireFour"], "outils": ["cuisine"], "taches": ["cuisine"], "maitre": "un plat sur cinq en double", "MAITRE": { "double": 5 } }
     }
   }

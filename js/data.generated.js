@@ -4994,7 +4994,7 @@ export const RAW_DATA = {
         "icone": "🧵",
         "gestes": ["fabriquer", "moudre", "broyer", "presser"],
         "outils": [],
-        "taches": ["chaine", "commerce"],
+        "taches": ["chaine", "commerce", "batir"],
         "maitre": "une préparation sur cinq en double",
         "MAITRE": { "double": 5 }
       },
@@ -8370,6 +8370,17 @@ export const RAW_DATA = {
         "FOURNEE": "pain",
         "SANS": "Il n'y a ni chaîne de production prête, ni Moulin, ni four sur la ferme.",
         "PHRASES": ["Je surveille les machines.", "Tout tourne rond !", "Encore une fournée et je vide la chaîne."]
+      },
+      "batir": {
+        "nom": "Bâtir",
+        "icone": "🧱",
+        "outil": null,
+        "lieu": "fantome",
+        "geste": "ramasse",
+        "emoji": "🧱",
+        "donne": "un plan fantôme bâti : le bloc, ou de quoi le fabriquer, pris dans son sac et les coffres à 10 cases du plan",
+        "SANS": "Il n'y a pas de plan à bâtir : pose-en en mode Construire (un bloc que tu n'as pas).",
+        "PHRASES": ["Je bâtis ce qui est prévu.", "Un mur de plus !", "Pierre après pierre…"]
       }
     }
   },

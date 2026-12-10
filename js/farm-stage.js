@@ -561,8 +561,8 @@
         }
         if (d.trace && d.moved) {
           this.clearTraceMarks();
-          // (toutes les cases où le bloc se pose, dans l'ordre : au-delà du stock, la page propose de
-          // fabriquer ce qui manque, js/ui/chantier.js)
+          // (toutes les cases où le bloc se pose, dans l'ordre : au-delà du stock, la page pose des plans
+          // fantômes, js/ui/chantier.js)
           const gomme = d.trace.info.gomme, poses = d.trace.cases.filter((c, i) => d.trace.etat[i] === (gomme ? 'fait' : 'ok'));
           if (poses.length) this.ctx.bridge.act('bloc-many', { cases: poses.join(','), gomme: gomme ? 1 : 0 });
           return;
@@ -1026,6 +1026,9 @@
           const caillou = this.rockAt(wx, wy);
           if (caillou && caillou.cells.size === 1) return { caillou };
         }
+        // un plan fantôme (F23 lot E, js/carte/ferme/fantomes.js) : un appui le bâtit
+        const fantome = !hoeing && this.fantomeAt ? this.fantomeAt(wx, wy) : -1;
+        if (fantome >= 0) return { fantome };
         // un portail : un appui l'ouvre ou le ferme (js/carte/ferme/chantier.js portailAt)
         const portail = !hoeing ? this.portailAt(wx, wy) : -1;
         if (portail >= 0) return { portail };
@@ -1256,6 +1259,7 @@
         if (hit.etage) { this.ctx.bridge.act('etage-toggle', { niveau: hit.vers }); return; }
         if (hit.gather) { this.gather(hit.gather); return; }
         if (hit.caillou) { this.pickRock(hit.caillou); return; }
+        if (hit.fantome !== undefined) { this.ctx.bridge.act('bloc', { case: hit.fantome }); return; }
         if (hit.portail !== undefined) { this.ctx.bridge.act('portail', { case: hit.portail }); return; }
         if (hit.chaine !== undefined) { this.jeterChaine(hit.chaine); return; }
         if (hit.machineSeule !== undefined) { this.machineSeule(hit.machineSeule); return; }

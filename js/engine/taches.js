@@ -29,6 +29,7 @@ import { refusMinerai } from './outils.js';
 import { niveauOutil } from './ile/niveaux-outils.js';
 import { actionsDeCompetence, competenceDeLaTache, competencesDe, exercer } from './competences.js';
 import { commerceDuVillageois, estTacheCommerce, lotCommerce, lotsDuJour, postesCommerce, secondDe, tacheCommerce } from './artisans.js';
+import { batirFantome, fantomesPrets } from './fantomes.js';
 import { cuisineDuVillage, cuisinesDuVillage, deposerDuTravail, platDuVillage, signatureGardeManger } from './garde-manger.js';
 
 /* ---------- les tâches attribuées (le chantier « l'île à bâtir », fiche I3c) ----------
@@ -277,7 +278,7 @@ export function signatureTaches(state) {
     ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
     P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length,
     estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${versionDeLIle(ileDeLaPartie(state))}` : 0,
-    ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state)].join(':');
+    ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state), Object.keys(state.fantomes || {}).join(',')].join(':');
 }
 
 // (gardés tant que le jour, les lieux, sa maison et ce qui change les cibles (les arbres abattus, les rochers cassés,
@@ -385,6 +386,15 @@ function calculerPostes(state, id, v, def, L) {
       }
       return proche(l);
     }
+    case 'fantome': {
+      // (F23 lot E : à côté de chaque plan fantôme, tourné vers lui)
+      const l = [], pris = new Set();
+      for (const t of Object.keys(state.fantomes || {}).map(Number)) {
+        const q = [t + W, t - 1, t + 1, t - W].find((x) => !pris.has(x) && L.libre(x) && !(state.fantomes || {})[x]);
+        if (q !== undefined) { pris.add(q); l.push({ case: q, vers: t }); }
+      }
+      return proche(l);
+    }
     default: return [];
   }
 }
@@ -416,6 +426,7 @@ export function tachesDuPoste(state, t) {
     if (['lac', 'mer'].includes(biomeDeLaCase(state, t))) out.add('peche');
   }
   if ((T.HERBES || {})[t]) out.add('fauchage');
+  if ((state.fantomes || {})[t]) out.add('batir');
   const couvertes = casesCouvertes(state), b = B[couvertes.has(t) ? couvertes.get(t) : t];
   if (((state.verger && state.verger.arbres) || []).some((a) => a.case === t) || b === DATA.RUCHE.OBJET) out.add('verger');
   if (b === 'cuisiniere' || b === 'four') out.add('cuisine');
@@ -756,6 +767,13 @@ function uneAction(state, v, pres) {
       return r;
     }
     case 'chaine': return tourDesMachines(state, def);
+    case 'batir': {
+      // (F23 lot E : le plan le plus proche dont le matériau est dans son sac ou les coffres à portée du plan ; son sac
+      // est son inventaire ici, jamais celui du joueur)
+      const t = fantomesPrets(state, pres ?? o, W)[0];
+      if (t === undefined) return fail(Object.keys(state.fantomes || {}).length ? 'Les plans attendent leurs matériaux dans un coffre proche.' : 'Il n\'y a pas de plan à bâtir.');
+      return commeLeJoueur(state, null, () => batirFantome(state, t));
+    }
     default: return fail('Tâche inconnue.');
   }
 }

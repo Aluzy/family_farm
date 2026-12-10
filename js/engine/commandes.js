@@ -34,6 +34,10 @@
      etage.orienter   { case, sorte, sens }    remettre un meuble de l'étage dans le sens `sens`
      etage.peindre    { case, variante }       repeindre un meuble de l'étage (A-3)
    (bloc.poser et etage.poser prennent aussi `variante?` : la couleur d'un meuble qui en a plusieurs)
+     fantome.poser    { sorte, case, sens? }   poser le plan fantôme d'un bloc qu'on n'a pas (F23 lot E, fantomes.js)
+     fantome.retirer  { case, attendu? }       retirer un plan
+     fantome.batir    { case }                 bâtir un plan : le bloc, ou de quoi le fabriquer, du sac et des coffres à
+                                                portée du plan (sans inverse : la fabrication ne se défait pas)
      solEtage.poser   { sorte, case, niveau }  un sol aux niveaux 1 et 2
      solEtage.reprendre { case, niveau, attendu? }
      solEtage.remettre { case, niveau, avant, apres } défaire un sol changé pour un autre
@@ -174,6 +178,7 @@
                                                 l'île, la ligne porte le compte de qui l'a épinglée ou annotée (par)
 */
 
+import { batirFantome, fantomeAt, poserFantome, retirerFantome } from './fantomes.js';
 import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
@@ -302,6 +307,26 @@ export const COMMANDES = {
           : [cmd('bloc.reprendre', { case: c, attendu: sorte })];
       return { ...r, inverses };
     },
+  },
+  'fantome.poser': {
+    args: { sorte: 'sorte', case: 'case', sens: 'sens?' },
+    executer(state, { sorte, case: c, sens = 0 }) {
+      const r = poserFantome(state, sorte, c, sens);
+      return r.ok ? { ...r, inverses: [cmd('fantome.retirer', { case: c, attendu: sorte })] } : r;
+    },
+  },
+  'fantome.retirer': {
+    args: { case: 'case', attendu: 'sorte?' },
+    executer(state, { case: c, attendu }) {
+      const f = fantomeAt(state, c);
+      if (attendu && (!f || f.sorte !== attendu)) return fail(CHANGE);
+      const r = retirerFantome(state, c);
+      return r.ok ? { ...r, inverses: [cmd('fantome.poser', { sorte: r.sorte, case: c, sens: r.sens || 0 })] } : r;
+    },
+  },
+  'fantome.batir': {
+    args: { case: 'case' },
+    executer: (state, { case: c }) => batirFantome(state, c),
   },
   'bloc.reprendre': {
     args: { case: 'case', attendu: 'sorte?' },
