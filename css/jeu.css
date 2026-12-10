@@ -3195,6 +3195,7 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sac-grille-titre { margin: 0 0 6px; font-weight: 700; }
 .sac-grille .inv-slots { grid-template-columns: repeat(4, 1fr); }
 .sac-grille .sac-vide { opacity: 0.45; pointer-events: none; }
+.sac-grille .sac-ranger { width: 100%; margin: 2px 0 4px; }
 .roue { position: absolute; inset: 0; transition: transform 0.24s ease-out; }
 .tool-bar.roue-ouverte .roue { transform: translate(-130px, -130px); }
 .tool-bar .tool-slot.roue-centre, .tool-bar .tool-slot.roue-case {
