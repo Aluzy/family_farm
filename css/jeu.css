@@ -927,6 +927,13 @@ select {
 .frigo-qte { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
 .frigo-qte .num { font-size: 1.4rem; min-width: 2ch; text-align: center; }
 .frigo-curseur { flex: 1; min-width: 120px; accent-color: var(--color-sun); }
+/* la fenêtre du coffre (js/ui/coffre.js) : le coffre et le sac en grilles, comme le sac ; la case choisie et ses boutons */
+.coffre-grille { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 5px; margin: 6px 0 10px; }
+.coffre-grille .inv-slot-icon { font-size: 1.6rem; }
+.coffre-grille .sac-vide { opacity: 0.45; pointer-events: none; }
+.coffre-grille .inv-slot:disabled { cursor: default; opacity: 1; }
+.coffre-barre { margin: 0 0 12px; padding: 8px 10px; border: 3px solid var(--color-sun); border-radius: 10px; background: rgba(241, 226, 249, 0.6); }
+.coffre-barre .frigo-choisi { margin-top: 0; }
 .inv-fridge.warm { color: var(--danger); }
 .inv-all { width: 100%; margin-bottom: 8px; }
 
