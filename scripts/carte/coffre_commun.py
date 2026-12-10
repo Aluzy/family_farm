@@ -14,7 +14,11 @@ bas et la droite sombres), l'occlusion dans les angles et au pied, un contour so
   4. les casiers : un meuble bas à trois niches ouvertes, un fanion rouge ; garni, des paniers dans les niches ;
   5. le coffre de pierre : un socle de pierres taillées, un couvercle de planches ; garni, des paniers posés dessus.
 
-  python3 scripts/carte/coffre_commun.py : les aperçus agrandis (apercu_coffre_commun.png) et le nombre de couleurs
+Le jeu a retenu la 3 (la malle rouge) : `--ecrire` refait assets/meuble_coffre_commun_vide.png et _garni.png (puis
+python3 scripts/carte/atlas.py et l'icône, scripts/icones/depuis_carte.py). Les autres restent ici pour les comparer.
+
+  python3 scripts/carte/coffre_commun.py [apercu.png] : les aperçus agrandis et le nombre de couleurs
+  python3 scripts/carte/coffre_commun.py --ecrire : les deux images du jeu
 """
 import sys
 
@@ -511,7 +515,23 @@ def couleurs(im):
     return len({im.getpixel((x, y)) for x in range(im.width) for y in range(im.height) if im.getpixel((x, y))[3]})
 
 
+RETENU = malle_rouge
+
+
+def ecrire():
+    import os
+    assets = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets')
+    for garni, nom in ((False, 'vide'), (True, 'garni')):
+        im = RETENU(garni)
+        chemin = os.path.normpath(os.path.join(assets, f'meuble_coffre_commun_{nom}.png'))
+        im.save(chemin)
+        print(f'{chemin} : {couleurs(im)} couleurs opaques')
+
+
 if __name__ == '__main__':
+    if '--ecrire' in sys.argv:
+        ecrire()
+        sys.exit(0)
     from PIL import ImageDraw, ImageFont
     Z = 10
     herbe = (104, 146, 80)
