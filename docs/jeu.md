@@ -327,7 +327,10 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
   `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente
   (`ILE.PARTIE.INVENTAIRE`), les autres se fabriquent à l'Atelier (6 planches). Chaque coffre a **son contenu et son
-  niveau** (`state.coffres` : `{ case: { items, niveau } }`) ; le toucher ouvre sa fenêtre (`js/ui/coffre.js`), qui
+  niveau** (`state.coffres` : `{ case: { items, niveau } }`) ; le toucher ouvre sa fenêtre (`js/ui/coffre.js`) : le
+  coffre puis le sac **en grilles, comme le sac** (le dessin, la quantité en bas à droite, les cases libres en creux) ;
+  un appui choisit une case (cadre doré) et ouvre sous sa grille ses boutons : combien (−, +, un curseur, tout), puis
+  prendre, déposer, envoyer au frigo ou à la boîte ; la fenêtre
   l'améliore au niveau suivant (la recette `coffre_<n>`, plus à l'Atelier). Un coffre qui contient quelque chose ne se
   reprend pas (on le vide d'abord) ; déplacé, il emporte son contenu ; repris vide, son niveau va au prochain coffre
   posé (`state.coffresEnMain`). Fabriquer, cuisiner et le lot d'un commerce ne puisent que dans les coffres à 10 cases (F22 lot 3). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
