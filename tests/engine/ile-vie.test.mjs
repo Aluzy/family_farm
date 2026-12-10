@@ -315,18 +315,27 @@ test('la sauvegarde entière : aller et retour, par JSON, sous 150 Ko ; la crois
 
 test('la sauvegarde par régions : un geste du jour, une région, en moins de 2 ms', () => {
   const ile = copie();
-  changerSol(ile, DEPART, SOL.terre);
-  versSauvegardeRegions(ile); // (une première écriture, à chaud)
-  changerSol(ile, DEPART, SOL.herbe);
-  const debut = performance.now();
-  const partielle = versSauvegardeRegions(ile);
-  const duree = performance.now() - debut;
-  assert.deepEqual(
-    partielle.regions.map((r) => r.r),
-    [regionDe(DEPART)],
-  );
-  assert.equal(ile.aSauver.size, 0);
-  assert.ok(duree < 2, `${duree.toFixed(2)} ms`);
+  // (la durée : la médiane de 21 écritures, après 10 pour chauffer ; une seule mesure, sur une machine chargée
+  // comme celle de l'intégration continue, prend parfois une pause du ramasse-miettes ou la compilation à chaud :
+  // 2 ms et plus, pour 0,2 ms d'habitude)
+  for (let k = 0; k < 10; k++) {
+    changerSol(ile, DEPART, k % 2 ? SOL.herbe : SOL.terre);
+    versSauvegardeRegions(ile);
+  }
+  const durees = [];
+  for (let k = 0; k < 21; k++) {
+    changerSol(ile, DEPART, k % 2 ? SOL.terre : SOL.herbe);
+    const debut = performance.now();
+    const partielle = versSauvegardeRegions(ile);
+    durees.push(performance.now() - debut);
+    assert.deepEqual(
+      partielle.regions.map((r) => r.r),
+      [regionDe(DEPART)],
+    );
+    assert.equal(ile.aSauver.size, 0);
+  }
+  const duree = durees.sort((a, b) => a - b)[10];
+  assert.ok(duree < 2, `médiane ${duree.toFixed(2)} ms`);
 });
 
 test('la sauvegarde par régions : fusionnées dans la sauvegarde entière, l’île à jour (après une nuit aussi)', () => {
