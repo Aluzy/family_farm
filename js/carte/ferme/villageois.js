@@ -72,6 +72,8 @@
   // (F20 : il mange, les bras en l'air : ses images et la durée de chacune, s ; les mêmes que le joueur, fermier.js ACTS.manger)
   const REPAS_IMAGES = [0, 1, 0, 1, 0, 0], REPAS_IMAGE = 0.22;
 
+  // (la tête de son humeur, dans la bulle quand on le touche : paroleVillageois, humeur)
+  const HUMEUR_TETE = { heureux: '😄', content: '🙂', triste: '😔', faim: '🍽️' };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // (le hasard à graine de chacun : son id ; les mêmes coups d'œil pour le même villageois)
   const entre = (h, a, b) => a + h() * (b - a);
@@ -555,21 +557,33 @@
 
     /* ---------- parler ---------- */
 
-    // Un appui sur lui : il s'arrête, se tourne vers le personnage ; sa bulle (le pont : paroleVillageois) dit son
-    // prénom, le salut de l'heure, ce qu'il fait, son humeur, et un bouton ouvre sa fiche.
+    // Un appui sur lui : il s'arrête, se tourne vers le personnage ; sa bulle (le pont : paroleVillageois), courte (la
+    // refonte des bulles, lot A) : son prénom, une tête pour son humeur, l'icône de son métier ; une seule phrase (ce
+    // qu'il fait, sinon le salut de l'heure) ; l'amitié en quatre cœurs (un par palier) et ce que la conversation a
+    // donné ; deux boutons en icônes, 🎁 offrir et 📋 sa fiche. Le tout est dit en entier aux lecteurs d'écran.
     villageoisParle(id) {
       const m = this.villageoisVus && this.villageoisVus.get(id), B = this.ctx.bridge;
       if (!m || !B || !B.villageois) return;
       const activite = m.phase !== 'vie' ? 'dehors' : m.couche ? 'dormir' : m.renonce ? 'flaner' : m.etat;
       const r = B.villageois('parle', id, { activite, n: m.n++, but: m.seg && m.seg.but ? m.seg.but.sorte : null });
       if (!r || !r.prenom) return;
-      const humeur = r.humeurTexte ? `<span class="habitant-bulle-metier">${esc(r.humeurTexte)}</span>` : '';      const texte = [r.salut, r.texte].filter(Boolean).join(' ');
-      // (I6a : l'amitié, comme chez les habitants : son palier, sa jauge, ce que la conversation a donné, « Offrir »)
+      const texte = [r.salut, r.texte].filter(Boolean).join(' ');
+      const phrase = r.texte || r.salut || '';
+      // (son humeur, en tête ; un réservé ne la dit pas : pas de tête ; il dort : 💤)
+      const tete = r.etat === 'dormir' ? '💤' : r.humeurTexte ? HUMEUR_TETE[r.humeur] || '' : '';
+      const metier = r.metier ? `<span class="bulle-metier" title="${esc(r.metier.nom)}">${esc(r.metier.icone)}</span>` : '';
+      // (I6a : l'amitié — quatre cœurs, un par palier passé ; ce que la conversation a donné —, et « offrir »)
       const A = r.amitie;
-      const ami = A ? `<span class="habitant-bulle-ami"><span class="ami-coeur" aria-hidden="true">💛</span> ${esc(A.nom)}<span class="ami-jauge" role="img" aria-label="Amitié : ${A.pts} sur ${A.max}"><span style="width:${Math.round((A.pts * 100) / A.max)}%"></span></span>${A.gain > 0 ? `<span class="ami-gain">+${A.gain}</span>` : ''}</span>`
-        + `<button type="button" class="habitant-bulle-offrir" data-action="ami-offrir-open" data-hameau="village" data-id="${esc(id)}">🎁 Offrir</button>` : '';
-      this.villageoisBulle(m, `<strong>${esc(r.prenom)}</strong><span class="habitant-bulle-texte">${esc(texte)}</span>${humeur}${ami}`
-        + `<button type="button" class="habitant-bulle-offrir" data-action="villageois-fiche" data-id="${esc(id)}">📋 Sa fiche</button>`, PAROLE_MS);
+      const coeurs = A
+        ? `<span class="bulle-coeurs" title="Amitié : ${esc(A.nom)}">${[1, 2, 3, 4].map((k) => `<span class="bulle-coeur${k <= A.palier ? '' : ' vide'}">💛</span>`).join('')}</span>${A.gain > 0 ? `<span class="ami-gain">+${A.gain}</span>` : ''}`
+        : '';
+      const boutons = (A ? `<button type="button" class="bulle-ic" data-action="ami-offrir-open" data-hameau="village" data-id="${esc(id)}" aria-label="Offrir" title="Offrir">🎁</button>` : '')
+        + `<button type="button" class="bulle-ic" data-action="villageois-fiche" data-id="${esc(id)}" aria-label="Sa fiche" title="Sa fiche">📋</button>`;
+      const dit = [`${r.prenom} :`, texte, r.humeurTexte, A ? `Amitié : ${A.nom}${A.gain > 0 ? `, plus ${A.gain}` : ''}.` : ''].filter(Boolean).join(' ');
+      this.villageoisBulle(m, `<span class="visually-hidden">${esc(dit)}</span>`
+        + `<span class="bulle-tete" aria-hidden="true"><strong>${esc(r.prenom)}</strong>${tete ? `<span class="bulle-humeur">${tete}</span>` : ''}${metier}</span>`
+        + (phrase ? `<span class="habitant-bulle-texte" aria-hidden="true">${esc(phrase)}</span>` : '')
+        + `<span class="bulle-bas"><span class="bulle-amitie" aria-hidden="true">${coeurs}</span><span class="bulle-boutons">${boutons}</span></span>`, PAROLE_MS);
       // (sa joie de te voir, de te retrouver ; le présent qu'il te tend)
       if (r.present) this.villageoisEmotion(id, 'present');
       else if (r.emotion) this.villageoisEmotion(id, r.emotion);

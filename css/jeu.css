@@ -3506,6 +3506,25 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
   cursor: pointer;
 }
 .habitant-bulle-offrir:hover, .habitant-bulle-offrir:focus-visible { background: #ffd970; }
+/* la bulle d'un villageois qu'on touche (js/carte/ferme/villageois.js villageoisParle) : courte, en icônes */
+.bulle-tete { display: flex; align-items: center; gap: 6px; }
+.bulle-humeur .px { --pxs: 18px; }
+.bulle-metier { margin-left: auto; padding-left: 6px; }
+.bulle-metier .px { --pxs: 18px; }
+.bulle-bas { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.bulle-amitie { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; }
+.bulle-coeurs { display: inline-flex; gap: 1px; }
+.bulle-coeur .px { --pxs: 14px; }
+.bulle-coeur.vide { filter: grayscale(1); opacity: 0.35; }
+.bulle-boutons { margin-left: auto; display: flex; gap: 4px; }
+.bulle-ic {
+  pointer-events: auto;
+  width: 32px; height: 32px; padding: 0;
+  display: grid; place-items: center;
+  font: inherit; font-size: 1.05rem;
+  background: #d8c1e6; border: 2px solid #412a4e; border-radius: 6px; cursor: pointer;
+}
+.bulle-ic:hover, .bulle-ic:focus-visible { background: #ffd970; }
 /* l'émotion d'une réaction (js/carte/ferme/amis.js) : un emoji au-dessus de la tête */
 .habitant-emo {
   position: absolute;

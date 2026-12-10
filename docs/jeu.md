@@ -419,6 +419,12 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   lue en paliers (inconnu, poli, cordial, proche, intime). Elle monte à la première conversation du jour et avec un
   cadeau par jour (selon ses goûts : adoré, aimé, neutre, détesté). **Elle ne baisse jamais** avec l'absence. Le
   villageois fait des demandes, invite à un repas, se confie, se souvient de la chronique.
+- **Sa bulle, quand on le touche** (`js/carte/ferme/villageois.js` villageoisParle ; la refonte des bulles, lot A :
+  moins de texte, des icônes) : son prénom, une tête pour son humeur (😄 🙂 😔 🍽️ ; aucune pour un réservé, 💤
+  endormi) et l'icône de son métier ; **une seule phrase** (ce qu'il fait, sinon le salut de l'heure) ; l'amitié en
+  **quatre cœurs**, un par palier passé (le nom du palier au survol), et ce que la conversation a donné (+2) ; deux
+  boutons en icônes, 🎁 offrir et 📋 sa fiche. Le salut, la phrase d'humeur et le palier restent dits en entier aux
+  lecteurs d'écran.
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
   ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.
