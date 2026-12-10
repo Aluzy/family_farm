@@ -3192,9 +3192,13 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
   padding: 10px; border-radius: 14px; background: var(--wood-cream); border: 3px solid var(--prune);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
-.sac-grille-titre { margin: 0 0 6px; font-weight: 700; }
+.sac-grille-titre { margin: 0 0 6px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sac-grille .inv-slots { grid-template-columns: repeat(4, 1fr); }
 .sac-grille .sac-vide { opacity: 0.45; pointer-events: none; }
+.sac-ranger { flex: none; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 3px solid var(--color-earth); border-radius: 8px; background: var(--lavande, #e9dcf3); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5); cursor: pointer; }
+.sac-ranger img { width: 32px; height: 32px; image-rendering: pixelated; }
+.sac-ranger:active { transform: translateY(1px); }
+.sac-ranger.loin { opacity: 0.45; }
 .roue { position: absolute; inset: 0; transition: transform 0.24s ease-out; }
 .tool-bar.roue-ouverte .roue { transform: translate(-130px, -130px); }
 .tool-bar .tool-slot.roue-centre, .tool-bar .tool-slot.roue-case {

@@ -1,5 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { coffresPres, isFridgeable } from '../engine/inventory.js';
+import { coffresPres, ecartCases, isFridgeable } from '../engine/inventory.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
 import { blocChoisi } from './garde-manger.js';
@@ -14,6 +14,7 @@ import { notify } from './toasts.js';
 import { itemsText } from './common.js';
 import { slotHtml } from './inventaire.js';
 import { refresh } from './render.js';
+import { caseDuPersonnage } from './position.js';
 
 /* ---------- un coffre (un appui sur lui, sur la carte ; le sac et les coffres, docs/jeu.md F21, F22) ----------
    Le sac (ce que le joueur porte) et le coffre touché, chacun avec ses cases prises sur ses cases (une case tient
@@ -208,6 +209,49 @@ document.addEventListener('input', (e) => {
   for (const b of box.querySelectorAll('[data-n]')) /** @type {HTMLElement} */ (b).dataset.n = String(choix.qte);
 });
 
+// Le rayon du bouton « tout ranger » de la grille du sac (RANGEMENT.RANGER_SAC cases).
+export const rayonRanger = () =>
+  DATA.RANGEMENT && Number.isInteger(DATA.RANGEMENT.RANGER_SAC) ? DATA.RANGEMENT.RANGER_SAC : 50;
+
+/**
+ * Les coffres du joueur à moins de RANGEMENT.RANGER_SAC cases du personnage, le plus proche d'abord ; [] hors de la carte.
+ * @returns {number[]}
+ */
+export function coffresAPortee() {
+  const ici = caseDuPersonnage();
+  if (ici === null) return [];
+  return coffresPres(state, ici)
+    .map((c) => c.case)
+    .filter((c) => ecartCases(c, ici) <= rayonRanger());
+}
+
+// « Tout ranger » de la grille du sac : tout le sac au coffre le plus proche, puis aux suivants s'il est plein.
+function rangerLeSac() {
+  const L = coffresAPortee();
+  if (!L.length) {
+    notify(`Aucun coffre à moins de ${rayonRanger()} cases : approche-toi d'un coffre.`, { kind: 'info' });
+    return;
+  }
+  const items = {};
+  let refus = null;
+  for (const t of L) {
+    const r = executer('coffre.toutDeposer', { coffre: t });
+    if (r && r.ok) for (const [k, n] of Object.entries(r.items)) items[k] = (items[k] || 0) + n;
+    else if (r && !refus) refus = r.error;
+    if (!Object.keys(etatRangement(state).sac.contenu).length) break;
+  }
+  if (!Object.keys(items).length) {
+    notify(refus || "Rien n'a pu être rangé.");
+    return;
+  }
+  const reste = Object.keys(etatRangement(state).sac.contenu).length;
+  notify(
+    `🧰 Rangé au coffre : ${itemsText(items, 'gain')}${reste ? ' (les coffres proches sont pleins : le reste est resté dans ton sac)' : ''}`,
+  );
+  persistState();
+  refresh();
+}
+
 // Le résultat d'une action : l'erreur dite, sinon ce qui reste sans place.
 function apres(r, sansPlace) {
   const ok = applyResult(r);
@@ -279,7 +323,9 @@ registerActions({
           }),
           'Plus de place : le reste est resté au coffre.',
         ),
-  'coffre-tout-deposer': () => {
+  // (depuis la grille du sac, data-depuis="sac" : aux coffres à portée du personnage, le plus proche d'abord)
+  'coffre-tout-deposer': (target) => {
+    if (target && target.dataset && target.dataset.depuis === 'sac') return rangerLeSac();
     const r = applyResult(executer('coffre.toutDeposer', { coffre: caseDuCoffre() }));
     if (r && r.ok) {
       notify(

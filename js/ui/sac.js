@@ -11,13 +11,15 @@ import { basculerEpingle, raccourcisSac } from './sac-usage.js';
 import { executer } from './commandes.js';
 import { caseDuPersonnage } from './position.js';
 import { persistState } from './storage.js';
+import { coffresAPortee, rayonRanger } from './coffre.js';
 
 /* ---------- la roue du sac, en bas à gauche de la carte (docs/jeu.md F21) ----------
    Un rond 🎒 montre les cases prises du sac. Un appui l'ouvre : il monte un peu en diagonale et devient une roue de
    six cases, comme celle des outils : cinq raccourcis (les objets épinglés, puis les derniers utilisés, puis les plus
    grosses piles : js/ui/sac-usage.js) et « Tout le sac », qui ouvre la grille de toutes ses cases. Un appui sur un
    objet ouvre sa fiche (manger, semer, ranger au frigo, l'épingler) ; un appui long l'épingle ou le désépingle. Le
-   coffre n'est pas là : son contenu ne se voit qu'en le touchant sur la carte (js/ui/coffre.js). */
+   coffre n'est pas là : son contenu ne se voit qu'en le touchant sur la carte (js/ui/coffre.js) ; la grille a un petit
+   bouton coffre, qui vide le sac aux coffres du joueur à moins de RANGEMENT.RANGER_SAC cases. */
 
 const RACCOURCIS = 5;
 const RAYON = 100; // (px : du centre de la roue au centre d'une case)
@@ -66,15 +68,26 @@ export function sacBarHtml() {
   const vides = Math.max(0, R.cases - R.prises);
   const grille =
     sacOuvert === 'tout'
-      ? `<div class="sac-grille bois" role="dialog" aria-label="Le sac"><p class="sac-grille-titre">🎒 Le sac · ${R.prises} / ${R.cases} cases</p><div class="inv-slots">${contenu
+      ? `<div class="sac-grille bois" role="dialog" aria-label="Le sac"><p class="sac-grille-titre"><span>🎒 Le sac · ${R.prises} / ${R.cases} cases</span>${contenu.length ? rangerHtml() : ''}</p><div class="inv-slots">${contenu
           .map((k) => slotHtml(k, countSac(state, k), 'sac'))
           .join('')}${'<span class="inv-slot sac-vide" aria-hidden="true"></span>'.repeat(Math.min(vides, 40))}</div>${
           contenu.length
-            ? '<p class="hint">Un appui : la fiche de l’objet. Un appui long sur un raccourci : l’épingler.</p>'
+            ? `<p class="hint">Un appui : la fiche de l’objet. Un appui long sur un raccourci : l’épingler.</p>`
             : '<p class="hint">Le sac est vide.</p>'
         }</div>`
       : '';
   return `${grille}<div class="roue" role="group" aria-label="Roue du sac"><div class="roue-cases"${sacOuvert === 'roue' ? '' : ' inert'}>${roue}</div>${hub}</div>`;
+}
+
+// « Tout ranger » : un petit bouton, le dessin du coffre seul (assets/coffre_bouton.png, scripts/carte/coffre.py) :
+// tout le sac aux coffres du joueur à moins de RANGEMENT.RANGER_SAC cases (js/ui/coffre.js) ; pâli sans coffre si
+// près (l'appui le dit).
+function rangerHtml() {
+  const loin = !coffresAPortee().length;
+  const dit = loin
+    ? `Aucun coffre à moins de ${rayonRanger()} cases`
+    : `Tout ranger aux coffres (à moins de ${rayonRanger()} cases)`;
+  return `<button type="button" class="sac-ranger${loin ? ' loin' : ''}" data-action="coffre-tout-deposer" data-depuis="sac" aria-label="${dit}" title="${dit}"><img src="assets/coffre_bouton.png" alt="" width="16" height="16"></button>`;
 }
 
 /* ---------- l'appui long : épingler un raccourci ---------- */
