@@ -30,6 +30,7 @@ import {
   fridgeCount,
   boiteCount,
   ramasserMorceau,
+  poserDuSac,
   tasAuSol,
   rangerSurplus,
   reparerPartie,
@@ -389,4 +390,17 @@ test('F22 : on cuisine avec les coffres et le réfrigérateur à moins de 10 cas
 test('F22 : chaque commerce a son coffre (sa portée : son établi et son comptoir)', () => {
   const s = vide();
   assertEqual(porteeCommerce(s, { id: 'x', sorte: 'forge' }).ou, [], 'sans local : aucun coffre');
+});
+
+test("poser au sol ce qu'on sort du sac : un tas sur la case du personnage, marqué posé, qui se ramasse", () => {
+  const s = vide();
+  addItem(s, 'bois', 30);
+  const ici = s.monde.ici;
+  assert(!poserDuSac(s, 'pierre', 3, ici).ok, 'rien à poser');
+  const r = executerCommande(s, { type: 'sac.poser', args: { objet: 'bois', quantite: 50, case: ici } });
+  assertEqual([r.ok, r.n, countSac(s, 'bois'), tasAuSol(s)], [true, 30, 0, { bois: 30 }], 'tout le bois, pas plus');
+  const tas = s.morceaux.find((m) => m.tas && m.item === 'bois');
+  assertEqual([tas.pose, Math.floor(tas.x / 16) + Math.floor(tas.y / 16) * 300], [true, ici], 'sur sa case, marqué');
+  assert(ramasserMorceau(s, tas.n).ok, 'il se reprend');
+  assertEqual(countSac(s, 'bois'), 30);
 });

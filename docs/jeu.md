@@ -317,7 +317,10 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   joueur puise dans les deux ; ce qui ne tient pas dans le sac tombe au sol en tas, comme les morceaux de la hache, de
   la pioche et des chaînes (`state.morceaux`, `inventory.js` poserAuSol : un tas par pile de 99, au pied du personnage,
   ou devant le coffre pour ce qu'un villageois y apporte le coffre plein) ; on le ramasse en marchant dessus, ce qui
-  tient dans le sac (le reste demeure ; « Ton sac est plein » sinon). Un objet sans image au sol s'y montre par son
+  tient dans le sac (le reste demeure ; « Ton sac est plein » sinon). Le joueur peut aussi **poser au sol** ce qu'il
+  sort de son sac (la fiche d'un objet : « Poser 1 au sol », « Tout poser au sol » ; la commande `sac.poser`, `rangement.js`
+  poserDuSac) : de quoi faire de la place dans un sac plein ; ce tas posé ne se ramasse qu'une fois que le personnage
+  s'en est éloigné, puis y revient. Un objet sans image au sol s'y montre par son
   icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre dans **la roue du sac**, en bas à gauche
   (F22 ; `js/ui/sac.js`) ; les coffres ne s'y montrent pas. Le sac n'est limité qu'en jeu (la carte a son personnage).
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
@@ -973,7 +976,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   des matières au coffre commun, `ARTISANS.GARDE` retiré ; le travail à façon par le coffre du local ; le joueur
   automatique y dépose les `MATIERES` des commerces) ; C. le coffre de la maison (**fait** :
   `js/engine/coffre-maison.js` : la nuit, qui a une maison et pas de coffre achète au coffre commun les matières de la
-  recette du coffre, 6 planches, de sa bourse, puis le pose dans un coin de sa pièce qui laisse le passage ouvert ; ce
+  recette du coffre, 6 planches, de sa bourse, puis le pose dans un coin de sa pièce qui laisse le passage ouvert, jamais sur une case couverte par un meuble
+  (le pied d'un lit ; un coffre mal posé avant cette règle est déplacé la nuit, avec son contenu) ; ce
   coffre est à lui, `state.coffres[case].a` : le joueur n'y dépose ni n'y reprend, ne le ramasse pas, ses gestes et les
   dépôts des villageois au travail n'y puisent pas ; sa fenêtre montre ce qu'il garde ; un villageois parti, son coffre
   revient au joueur ; l'achat chez un marchand du village viendra plus tard) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`

@@ -30,6 +30,7 @@ import {
   niveauRangement,
   pile,
   placeAuCoffre,
+  poserAuSol,
   placeDansLeSac,
   pullLots,
   pushLots,
@@ -142,6 +143,26 @@ export function deposerAuCoffre(state, t, item, qty) {
   pushLots(dans, pris);
   C[item] = dans;
   return { ok: true, n, reste: voulu - n };
+}
+
+/**
+ * Pose `qty` unités de `item` du sac au sol, en tas sur la case `ici` (celle du personnage) : de quoi faire de la place
+ * dans un sac plein. Le tas est marqué `pose` : la carte ne le ramasse que quand le personnage s'en est éloigné puis y
+ * revient (js/carte/ferme/cueillette.js stepPieces). → { ok, n } ou le refus.
+ * @param {object} state
+ * @param {string} item
+ * @param {number} qty
+ * @param {number} ici
+ */
+export function poserDuSac(state, item, qty, ici) {
+  if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
+  const n = Math.min(entier(qty), countSac(state, item));
+  if (n <= 0) return fail(`Pas de ${nom(item)} dans ton sac.`);
+  const lots = lotList(state.inventaire, item);
+  pullLots(lots, n);
+  keepLots(state.inventaire, item, lots);
+  for (const m of poserAuSol(state, item, n, null, Number.isInteger(ici) && ici >= 0 ? ici : null)) m.pose = true;
+  return { ok: true, n };
 }
 
 /**

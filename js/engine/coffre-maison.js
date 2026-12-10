@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { blocBloque } from './blocs.js';
+import { blocBloque, casesCouvertes } from './blocs.js';
 import { farmTerrain } from './terrain.js';
 import { devisAuCommun, prendreAuCommun } from './bourse.js';
 import { maisonDe, villageoisDe } from './villageois.js';
@@ -60,8 +60,11 @@ export function caseLibreDansMaison(state, m) {
   const W = farmTerrain(state).LARGEUR;
   const dans = new Set(m.piece.cases);
   const B = state.blocs || {};
+  // (une case couverte par un meuble de plusieurs cases, le pied d'un lit, une table : jamais, même si elle n'a pas de
+  // bloc à elle)
+  const couvertes = casesCouvertes(state);
   const voisins = (t) => [t - 1, t + 1, t - W, t + W];
-  const libre = (t) => dans.has(t) && !blocBloque(state, t) && !m.piece.paillasses.includes(t);
+  const libre = (t) => dans.has(t) && !blocBloque(state, t) && !m.piece.paillasses.includes(t) && !couvertes.has(t);
   const libres = m.piece.cases.filter(libre);
   // (devant une porte : jamais)
   const devantPorte = (t) => voisins(t).some((x) => m.piece.portes.includes(x));
@@ -129,9 +132,37 @@ export function batirCoffreMaison(state, v) {
  */
 export function coffresDesMaisons(state) {
   const out = [];
+  replacerCoffresMalPoses(state);
   for (const v of villageoisDe(state)) {
     if (v.enfant || v.maison === null || v.maison === undefined || caseCoffreMaison(state, v.id) !== null) continue;
     if (batirCoffreMaison(state, v).ok) out.push(v.id);
   }
   return out;
+}
+
+/**
+ * Les coffres des villageois posés sur une case couverte par un meuble (avant décembre 2026 : le pied d'un lit de deux
+ * cases n'était pas vu) vont à une case libre de leur maison, avec leur contenu ; sans place, ils restent. → le nombre
+ * de coffres déplacés.
+ * @param {any} state
+ * @returns {number}
+ */
+export function replacerCoffresMalPoses(state) {
+  if (!objet(state.coffres) || !state.blocs) return 0;
+  let n = 0;
+  for (const v of villageoisDe(state)) {
+    const c = caseCoffreMaison(state, v.id);
+    if (c === null || !casesCouvertes(state).has(c)) continue;
+    const m = maisonDe(state, v);
+    if (!m) continue;
+    const k = state.coffres[c];
+    delete state.blocs[c];
+    delete state.coffres[c];
+    const t = caseLibreDansMaison(state, m);
+    const ou = t === null ? c : t;
+    state.blocs[ou] = 'coffre';
+    state.coffres[ou] = k;
+    if (t !== null) n += 1;
+  }
+  return n;
 }

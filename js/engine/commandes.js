@@ -88,6 +88,7 @@
      coffre.reprendre { objet, quantite }       du coffre au sac ; coffre.toutDeposer : tout le sac au coffre
      coffre.toutDeposer { }
      coffre.envoyer   { objet, quantite, vers } un aliment du coffre au réfrigérateur (« frigo ») ou à la boîte (« boite »)
+     sac.poser        { objet, quantite, case } poser au sol, en tas sur la case du personnage, ce qu'on sort du sac
      manger           { objet? }                manger sur le pouce (sac?, dehors? : acceptés, sans effet ; F21)
    Les outils de la ferme (E-9, sans inverse ; sans positions de chute : ce qui tombe va droit à
    l'inventaire, comme dans un monde en ligne, qui ne ramasse pas) :
@@ -179,7 +180,7 @@
 */
 
 import { batirFantome, fantomeAt, poserFantome, retirerFantome } from './fantomes.js';
-import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, reprendreDuCoffre, toutDeposer } from './rangement.js';
+import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, poserDuSac, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
 import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice } from './devices.js';
@@ -641,6 +642,7 @@ export const COMMANDES = {
   'boite.reprendre': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => reprendreBoite(state, objet, quantite) },
   // (le sac et les coffres, docs/jeu.md § 7 : rangement.js)
   // (F22 : plusieurs coffres ; `coffre`, la case du coffre touché)
+  'sac.poser': { args: { objet: 'objet', quantite: 'quantite', case: 'case' }, executer: (state, { objet, quantite, case: c }) => poserDuSac(state, objet, quantite, c) },
   'coffre.deposer': { args: { coffre: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { coffre, objet, quantite }) => deposerAuCoffre(state, coffre, objet, quantite) },
   'coffre.reprendre': { args: { coffre: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { coffre, objet, quantite }) => reprendreDuCoffre(state, coffre, objet, quantite) },
   'coffre.toutDeposer': { args: { coffre: 'case' }, executer: (state, { coffre }) => toutDeposer(state, coffre) },
