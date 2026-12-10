@@ -8,6 +8,9 @@ import { notify } from './toasts.js';
 import { slotHtml } from './inventaire.js';
 import { fermerRoueOutils } from './outils.js';
 import { basculerEpingle, raccourcisSac } from './sac-usage.js';
+import { executer } from './commandes.js';
+import { caseDuPersonnage } from './position.js';
+import { persistState } from './storage.js';
 
 /* ---------- la roue du sac, en bas à gauche de la carte (docs/jeu.md F21) ----------
    Un rond 🎒 montre les cases prises du sac. Un appui l'ouvre : il monte un peu en diagonale et devient une roue de
@@ -138,6 +141,24 @@ registerActions({
       basculerEpingle(item) ? `📌 ${nomDe(item)} : épinglé à la roue du sac.` : `${nomDe(item)} : n’est plus épinglé.`,
       { kind: 'info' },
     );
+    refresh();
+  },
+  // (depuis la fiche d'un objet : le poser au sol, en tas sous les pieds du personnage ; il le reprend en y revenant)
+  'sac-au-sol': (el) => {
+    const item = el.dataset.item;
+    const quantite = el.dataset.qty === 'all' ? countSac(state, item) : 1;
+    const ici = caseDuPersonnage();
+    if (ici === null) {
+      notify('Sors sur la carte pour poser quelque chose au sol.', { kind: 'info' });
+      return;
+    }
+    const r = executer('sac.poser', { objet: item, quantite, case: ici });
+    if (!r.ok) {
+      notify(r.error);
+      return;
+    }
+    notify(`🎒 ${nomDe(item)} × ${r.n} au sol : éloigne-toi, puis reviens dessus pour le reprendre.`, { kind: 'info' });
+    persistState();
     refresh();
   },
 });

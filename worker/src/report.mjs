@@ -269,7 +269,7 @@ export const INTERFACE_ACTIONS = new Set([
   'port-fiche', 'port-aide', // le port (fiche I1b) : fiche d'un article, aide de l'onglet
   'pet-edit', 'pet-espece', // version 1.2 : fiche d'un animal de compagnie
   'roue-centre', 'roue-fermer', 'roue-main', 'roue-arrosoir', // la roue des outils de la carte : l'ouvrir, la refermer, ranger l'outil, prendre l'arrosoir
-  'sac-centre', 'sac-tout', 'sac-epingler', // la roue du sac (js/ui/sac.js) : l'ouvrir, tout le sac, épingler un raccourci
+  'sac-centre', 'sac-tout', 'sac-epingler', 'sac-au-sol', // la roue du sac (js/ui/sac.js) : l'ouvrir, tout le sac, épingler un raccourci, poser au sol
   'lit-choisir', // fiche 17 : un lit touché sur la carte, la question « Tu veux choisir ce lit ? »
 ]);
 

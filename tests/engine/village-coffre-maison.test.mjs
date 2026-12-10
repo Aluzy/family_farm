@@ -9,7 +9,7 @@
    Lancer seul : node tests/run-tests.mjs village-coffre-maison.
    ========================================================================== */
 
-import { addItem, arriverVillageois, auCommun, batirCoffreMaison, caseCoffreMaison, coffresDesMaisons, countItem, deposerAuCoffre, listeCoffres, matieresCoffreMaison, prixArtisan, proprietaireCoffre, reparerPartie, reprendreBloc, reprendreDuCoffre, runNight, testMaisonVillageois } from '../../js/engine/index.js';
+import { addItem, arriverVillageois, auCommun, batirCoffreMaison, caseCoffreMaison, caseLibreDansMaison, casesCouvertes, replacerCoffresMalPoses, coffresDesMaisons, countItem, deposerAuCoffre, listeCoffres, matieresCoffreMaison, prixArtisan, proprietaireCoffre, reparerPartie, reprendreBloc, reprendreDuCoffre, runNight, testMaisonVillageois } from '../../js/engine/index.js';
 import { maisonDe } from '../../js/engine/villageois.js';
 import { assert, assertEqual, auCommunTest, boite, partie, test, poserPortEssai } from './aide.mjs';
 
@@ -72,4 +72,23 @@ test('la nuit le fait ; parti de l\'île, son coffre revient au joueur', () => {
   const u = reparerPartie(s);
   const w = u && u.coffres ? u : s;
   assertEqual(proprietaireCoffre(w, t), null, 'au joueur');
+});
+
+test('jamais sur une case couverte par un meuble (le pied d\'un lit) ; un coffre mal posé est déplacé la nuit', () => {
+  const { s, v } = ile();
+  const m = maisonDe(s, v);
+  // une table basse (deux cases) dans la pièce : sa deuxième case n'a pas de bloc à elle
+  const dans = new Set(m.piece.cases);
+  const a = m.piece.cases.find((t) => s.blocs[t] === undefined && s.blocs[t + 1] === undefined && dans.has(t + 1) && !m.piece.paillasses.includes(t));
+  assert(a !== undefined, 'deux cases libres côte à côte');
+  s.blocs[a] = 'meuble_table_basse';
+  assert(casesCouvertes(s).has(a + 1), 'la table couvre la case voisine');
+  assert(caseLibreDansMaison(s, m) !== a + 1, 'pas sous la table');
+  // un coffre posé là autrefois : la nuit le déplace, avec son contenu
+  s.blocs[a + 1] = 'coffre';
+  s.coffres = { ...(s.coffres || {}), [a + 1]: { items: { pomme: [{ qty: 2, fresh: 9, origin: 'achat' }] }, niveau: 1, a: v.id } };
+  assertEqual(replacerCoffresMalPoses(s), 1, 'un coffre déplacé');
+  const t = caseCoffreMaison(s, v.id);
+  assert(t !== null && t !== a + 1 && !casesCouvertes(s).has(t), 'sur une case libre');
+  assertEqual([s.blocs[a + 1], s.coffres[a + 1], s.coffres[t].items.pomme[0].qty], [undefined, undefined, 2], 'avec ce qu\'il gardait');
 });

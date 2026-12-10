@@ -504,7 +504,7 @@ export function stageModel() {
     ramassables: ramassables(state).map((r) => ({ id: r.id, sorte: r.sorte, case: r.case, buisson: !!r.buisson })),
     // le bois et la pierre lâchés par la hache et la pioche, à ramasser en marchant dessus
     // (F21 : un tas tombé d'un sac ou d'un coffre plein, `tas` ; la case de l'icône de son objet, assets/icones.png)
-    morceaux: morceauxDe(state, 'ferme').map((m) => ({ n: m.n, item: m.item, x: m.x, y: m.y, ...(m.image ? { image: m.image } : {}), ...(m.tas ? { tas: true, icone: iconeCase(m.item) } : {}) })),
+    morceaux: morceauxDe(state, 'ferme').map((m) => ({ n: m.n, item: m.item, x: m.x, y: m.y, ...(m.image ? { image: m.image } : {}), ...(m.tas ? { tas: true, icone: iconeCase(m.item) } : {}), ...(m.pose ? { pose: true } : {}) })),
     // le grand monde : ce qui y est pris (ni dessiné, ni fermé à la marche), ce qui y est cueilli
     // (sans ses fruits), par identifiant (js/engine/monde-recolte.js, js/carte/ferme/recolte-monde.js)
     monde: { pris: mondePris(state), cueillis: mondeCueillis(state) },

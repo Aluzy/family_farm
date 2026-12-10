@@ -5,12 +5,13 @@
    graine de la partie ; elle l'y remet en se créant (makeRetour). Rien de noté (null) : il est rentré chez lui,
    ou à l'étage ; il repart alors de sa porte, comme avant. Une autre partie (une autre graine) ne le reprend
    pas. */
-import { farmSeed } from '../engine/terrain.js';
+import { farmSeed, farmTerrain } from '../engine/terrain.js';
 import { state } from './store.js';
 import { safeStorageGet, safeStorageSet } from './storage.js';
 
 const CLE = 'ferme-position';
 let derniere = null;   // (la dernière valeur écrite : on n'écrit que ce qui change)
+let ou = null;         // (la dernière position notée, { x, y }, dans cette page)
 
 // La position notée pour cette partie : { x, y }, ou null.
 export function positionGardee() {
@@ -28,8 +29,18 @@ export function positionGardee() {
 export function positionNoter(p) {
   const g = state ? farmSeed(state) : null;
   if (g === null) return;
+  ou = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
   const v = JSON.stringify(p ? { graine: g, x: Math.round(p.x), y: Math.round(p.y) } : { graine: g, x: null, y: null });
   if (v === derniere) return;
   derniere = v;
   safeStorageSet(CLE, v);
+}
+
+// La case du personnage sur la carte : sa dernière position notée (en ligne aussi), sinon celle que le jeu a vue
+// (state.monde.ici), sinon null. Sert à poser au sol ce qu'on sort du sac (js/ui/sac.js).
+export function caseDuPersonnage() {
+  const W = state ? farmTerrain(state).LARGEUR : 0;
+  if (ou && W > 0) return Math.floor(ou.y / 16) * W + Math.floor(ou.x / 16);
+  const ici = state && state.monde ? state.monde.ici : null;
+  return Number.isInteger(ici) && ici >= 0 ? ici : null;
 }

@@ -314,15 +314,17 @@ export function sacLimite(state) {
 // villageois y apporte, les coffres pleins). Un tas du même objet au même endroit, pas encore plein, se complète d'abord.
 const TAS_T = 16, TAS_PIED = 14;
 const TAS_PLACES = [[0, 0], [-6, -3], [6, -3], [-6, 3], [6, 3], [0, -6], [0, 6], [-11, 0], [11, 0]];
-function caseDuTas(state, ou) {
+// (`sur` : la case même du tas, au lieu de « devant `ou` » : le joueur qui pose un objet de son sac, rangement.js)
+function caseDuTas(state, ou, sur) {
+  if (Number.isInteger(sur) && sur >= 0) return sur;
   if (Number.isInteger(ou) && ou >= 0) return ou + ((DATA.ILE && DATA.ILE.TAILLE) || 300);
   const ici = state.monde && state.monde.ici;
   return Number.isInteger(ici) && ici >= 0 ? ici : 0;
 }
-export function poserAuSol(state, item, qty, ou = null) {
+export function poserAuSol(state, item, qty, ou = null, sur = null) {
   if (!(qty > 0) || !DATA.OBJETS[item]) return [];
   if (!Array.isArray(state.morceaux)) state.morceaux = [];
-  const W = (DATA.ILE && DATA.ILE.TAILLE) || 300, c = caseDuTas(state, ou);
+  const W = (DATA.ILE && DATA.ILE.TAILLE) || 300, c = caseDuTas(state, ou, sur);
   const bx = (c % W) * TAS_T + TAS_T / 2, by = Math.floor(c / W) * TAS_T + TAS_PIED;
   const ici = state.morceaux.filter((m) => m.tas && m.carte === 'ferme' && Math.abs(m.x - bx) <= 11 && Math.abs(m.y - by) <= 6);
   const out = [];

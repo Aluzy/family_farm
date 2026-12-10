@@ -27,6 +27,8 @@
   const { T, RAMASSABLES } = F.C;
 
   const M = K.MORCEAUX;
+  // (un tas posé du sac : ramassé seulement après que le personnage s'en est éloigné de tant de px, deux cases)
+  const LOIN = 32;
   // La planche des icônes de l'inventaire (scripts/icones : 32 × 32 par case), pour les tas sans image au sol.
   const ICONES = { key: 'icones_objets', file: 'icones.png', frame: { frameWidth: 32, frameHeight: 32 }, echelle: 0.35 };
   const reduit = () => K.reduit();
@@ -97,7 +99,7 @@
         : gi !== undefined && this.has(GI.key)
         ? this.add.image(m.x, m.y, GI.key, gi).setOrigin(0.5, 1).setDepth(m.y - 1)
         : this.add.image(m.x, m.y, RAMASSABLES.key, M.images[m.image || m.item] || 0).setOrigin(0.5, 1).setDepth(m.y - 1);
-      this.pieces.set(m.n, { n: m.n, item: m.item, x: m.x, y: m.y, img });
+      this.pieces.set(m.n, { n: m.n, item: m.item, x: m.x, y: m.y, img, pose: !!m.pose, loin: false });
       if (saute && !reduit()) this.tweens.add({ targets: img, y: { from: m.y - M.saut, to: m.y }, duration: M.sautMs, ease: 'Bounce.easeOut' });
     },
 
@@ -142,12 +144,17 @@
     },
 
     // Chaque image : le morceau sous les pieds du personnage est ramassé (le pont :
-    // ctx.bridge.morceau) ; la bulle « +1 » monte. Refusé (il dort) : il reste là.
+    // ctx.bridge.morceau) ; la bulle « +1 » monte. Refusé (il dort) : il reste là. Un tas que le joueur a posé de son
+    // sac (pose) attend qu'il s'en soit éloigné (LOIN px) : il ne revient pas dans le sac aussitôt posé.
     stepPieces() {
       if (!this.pieces || !this.pieces.size) return;
       const p = this.fermier && this.fermier.pos();
       if (!p) return;
       for (const e of this.pieces.values()) {
+        if (e.pose && !e.loin) {
+          if (Math.abs(p.x - e.x) > LOIN || Math.abs(p.y - e.y) > LOIN) e.loin = true;
+          continue;
+        }
         if (e.pris || Math.abs(p.x - e.x) > M.prise || Math.abs(p.y - e.y) > M.prise) continue;
         const got = this.ctx.bridge && this.ctx.bridge.morceau ? this.ctx.bridge.morceau(e.n) : null;
         if (!got) continue;
