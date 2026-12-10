@@ -1,5 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { coffresPres, ecartCases, isFridgeable, porteeRayon } from '../engine/inventory.js';
+import { coffresPres, ecartCases, isFridgeable } from '../engine/inventory.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
 import { blocChoisi } from './garde-manger.js';
@@ -209,8 +209,12 @@ document.addEventListener('input', (e) => {
   for (const b of box.querySelectorAll('[data-n]')) /** @type {HTMLElement} */ (b).dataset.n = String(choix.qte);
 });
 
+// Le rayon du bouton « tout ranger » de la grille du sac (RANGEMENT.RANGER_SAC cases).
+export const rayonRanger = () =>
+  DATA.RANGEMENT && Number.isInteger(DATA.RANGEMENT.RANGER_SAC) ? DATA.RANGEMENT.RANGER_SAC : 50;
+
 /**
- * Les coffres du joueur à portée du personnage (RANGEMENT.PORTEE cases), le plus proche d'abord ; [] hors de la carte.
+ * Les coffres du joueur à moins de RANGEMENT.RANGER_SAC cases du personnage, le plus proche d'abord ; [] hors de la carte.
  * @returns {number[]}
  */
 export function coffresAPortee() {
@@ -218,14 +222,14 @@ export function coffresAPortee() {
   if (ici === null) return [];
   return coffresPres(state, ici)
     .map((c) => c.case)
-    .filter((c) => ecartCases(c, ici) <= porteeRayon());
+    .filter((c) => ecartCases(c, ici) <= rayonRanger());
 }
 
 // « Tout ranger » de la grille du sac : tout le sac au coffre le plus proche, puis aux suivants s'il est plein.
 function rangerLeSac() {
   const L = coffresAPortee();
   if (!L.length) {
-    notify(`Aucun coffre à moins de ${porteeRayon()} cases : approche-toi d'un coffre.`, { kind: 'info' });
+    notify(`Aucun coffre à moins de ${rayonRanger()} cases : approche-toi d'un coffre.`, { kind: 'info' });
     return;
   }
   const items = {};

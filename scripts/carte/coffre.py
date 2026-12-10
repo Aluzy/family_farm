@@ -13,7 +13,9 @@ le fil du bois, le dessus plus clair vers la gauche, l'occlusion sous le couverc
 ont leurs rampes et leur reflet ; un contour sombre teinté du ton voisin.
 
   coffre()        l'image du bloc, 16 × 24 (scripts/carte/blocs.py la range dans assets/blocs.png)
-  python3 scripts/carte/coffre.py : un aperçu agrandi (apercu_coffre.png) et le nombre de couleurs
+  python3 scripts/carte/coffre.py : un aperçu agrandi (apercu_coffre.png), le nombre de couleurs, et
+                  assets/coffre_bouton.png : le même dessin, rogné à la malle, l'icône du bouton « tout ranger »
+                  de la grille du sac (js/ui/sac.js)
 """
 from PIL import Image
 
@@ -133,3 +135,6 @@ if __name__ == '__main__':
     fond = Image.new('RGBA', (W, H), (106, 150, 84, 255))
     fond.alpha_composite(im)
     fond.resize((W * 12, H * 12), Image.NEAREST).save('apercu_coffre.png')
+    import os
+    racine = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+    im.crop(im.getbbox()).save(os.path.join(racine, 'assets', 'coffre_bouton.png'))

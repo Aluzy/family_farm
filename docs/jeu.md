@@ -330,8 +330,9 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   niveau** (`state.coffres` : `{ case: { items, niveau } }`) ; le toucher ouvre sa fenêtre (`js/ui/coffre.js`) : le
   coffre puis le sac **en grilles, comme le sac** (le dessin, la quantité en bas à droite, les cases libres en creux) ;
   un appui choisit une case (cadre doré) et ouvre sous sa grille ses boutons : combien (−, +, un curseur, tout), puis
-  prendre, déposer, envoyer au frigo ou à la boîte ; la grille du sac (« Tout le sac ») a **« Tout ranger au coffre »** : tout le sac au
-  coffre le plus proche du personnage, puis aux suivants s'il est plein, à portée (`RANGEMENT.PORTEE` cases) ; la fenêtre
+  prendre, déposer, envoyer au frigo ou à la boîte ; la grille du sac (« Tout le sac ») a **un petit bouton coffre** (le dessin du coffre,
+  `assets/coffre_bouton.png`) : tout le sac aux coffres du joueur à moins de `RANGEMENT.RANGER_SAC` (50) cases du
+  personnage, le plus proche d'abord, puis les suivants s'il est plein ; la fenêtre
   l'améliore au niveau suivant (la recette `coffre_<n>`, plus à l'Atelier). Un coffre qui contient quelque chose ne se
   reprend pas (on le vide d'abord) ; déplacé, il emporte son contenu ; repris vide, son niveau va au prochain coffre
   posé (`state.coffresEnMain`). Fabriquer, cuisiner et le lot d'un commerce ne puisent que dans les coffres à 10 cases (F22 lot 3). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
