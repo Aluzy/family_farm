@@ -5701,7 +5701,6 @@ export const RAW_DATA = {
       "prairie": {
         "herbe": {
           "arbre_pre": 0.004,
-          "buisson_pre": 0.004,
           "fleurs": 0.03,
           "touffe_pre": 0.05,
           "coquelicot": 0.006,
@@ -9354,7 +9353,7 @@ export const RAW_DATA = {
         "fruitier": ["chataignier"]
       },
       "CULTURES_DEJA_SAUVAGES": {},
-      "EXCLUES": ["tournesol_sauvage"],
+      "EXCLUES": ["tournesol_sauvage", "buisson_pre"],
       "CONDITIONS": { "berge": { "rayon": 2 }, "lisiere": { "rayon": 3 }, "haut": { "hauteur": 0.62 } },
       "PLACEMENTS": {
         "partout": {
@@ -9363,7 +9362,6 @@ export const RAW_DATA = {
               "arbre_pre": 0.004,
               "arbre_clair": 0.0015,
               "pin_clair": 0.0008,
-              "buisson_pre": 0.0015,
               "fleurs": 0.03,
               "touffe_pre": 0.05,
               "coquelicot": 0.006,
@@ -9504,9 +9502,7 @@ export const RAW_DATA = {
           "prairie": { "herbe": { "saule": 0.012, "roseaux": 0.15, "massette": 0.03, "jonc": 0.14, "myosotis": 0.02 } },
           "foret": { "mousse": { "saule": 0.01, "jonc": 0.06, "myosotis": 0.01 } }
         },
-        "lisiere": {
-          "foret": { "clairiere": { "rhododendron": 0.006, "sapin_nain": 0.004, "arbre_clair": 0.004, "pin_clair": 0.002, "buisson_pre": 0.003 } }
-        },
+        "lisiere": { "foret": { "clairiere": { "rhododendron": 0.006, "sapin_nain": 0.004, "arbre_clair": 0.004, "pin_clair": 0.002 } } },
         "haut": {
           "lande": {
             "lande": { "bloc": 0.008, "gisement_or": 0.0015, "gisement_platine": 0.0012, "cristaux_quartz": 0.003, "cristaux_amethyste": 0.0015 },
@@ -9543,7 +9539,6 @@ export const RAW_DATA = {
         "ail_ours_sauvage": { "groupe": [3, 8] },
         "arbre_clair": { "groupe": [3, 8], "min": 30, "loinDuDepart": 6 },
         "pin_clair": { "groupe": [3, 7], "min": 20, "loinDuDepart": 6 },
-        "buisson_pre": { "groupe": [2, 6], "min": 30, "loinDuDepart": 6 },
         "salicorne_sauvage": { "groupe": [3, 8] },
         "chataignier": { "min": 10 },
         "pin_tordu": { "min": 15 },

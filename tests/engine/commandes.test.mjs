@@ -114,8 +114,16 @@ test('commandes : au sol, chaque geste du chantier se défait à l\'identique', 
   const p = piece(s, 8, 7);
   assert(poserBloc(s, 'paillasse', p.dedans).ok);
   for (const id of ['table', 'chaise']) assert(buyFurniture(s, id).ok, id);
-  // un mur seul, dehors
-  const dehors = p.at(-2, 3);
+  // un mur seul, dehors : une case où il se pose sans rien faucher (pas d'herbe haute ni de touffe au sol, que poser
+  // coupe pour de bon), essayée sur une copie
+  const sansHerbe = (t) => {
+    const essai = JSON.parse(JSON.stringify(s));
+    return poserBloc(essai, 'mur_pierre', t).ok && JSON.stringify(essai.outils) === JSON.stringify(s.outils);
+  };
+  const autour = [];
+  for (let dr = -4; dr < 11; dr++) for (let dc = -4; dc < 12; dc++) if (dr < -1 || dr > 7 || dc < -1 || dc > 8) autour.push(p.at(dc, dr));
+  const dehors = autour.find(sansHerbe);
+  assert(dehors !== undefined, 'une case libre près de la pièce');
   allerRetour(s, 'bloc.poser', { sorte: 'mur_pierre', case: dehors }, 'un mur posé');
   allerRetour(s, 'bloc.reprendre', { case: dehors }, 'un mur repris');
   // une fenêtre sur un mur : un changement, défait par bloc.remettre (la fenêtre reprise rend son mur)

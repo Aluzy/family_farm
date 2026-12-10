@@ -309,7 +309,8 @@
       "CULTURES_DEJA_SAUVAGES : une culture qui a déjà sa plante sauvage (son dessin et sa récolte) ; les autres",
       "  prennent la forme <culture>_sauvage, avec le dessin de la culture (crops.png, tous ses stades : C12).",
       "EXCLUES : les plantes sauvages de monde.json qui ne vont pas sur l'île : le tournesol sauvage des fleurs (le seul",
-      "  tournesol du jeu est la culture, C16 : son tournesol_sauvage prend le dessin de crops.png).",
+      "  tournesol du jeu est la culture, C16 : son tournesol_sauvage prend le dessin de crops.png) ; le buisson du pré,",
+      "  retiré (décembre 2026 : ses pieds d'une partie en cours disparaissent à la renumérotation).",
       "CONDITIONS : berge (à au plus « rayon » cases d'un lac), lisiere (à au plus « rayon » cases d'un autre",
       "  biome que le sien), haut (à « hauteur » ou plus : les hauts de l'île, où vont les minerais de l'ancienne",
       "  montagne).",
@@ -339,7 +340,7 @@
         "fruitier": ["chataignier"]
       },
       "CULTURES_DEJA_SAUVAGES": {},
-      "EXCLUES": ["tournesol_sauvage"],
+      "EXCLUES": ["tournesol_sauvage", "buisson_pre"],
       "CONDITIONS": {
         "berge": { "rayon": 2 },
         "lisiere": { "rayon": 3 },
@@ -349,7 +350,7 @@
         "partout": {
           "prairie": {
             "herbe": {
-              "arbre_pre": 0.004, "arbre_clair": 0.0015, "pin_clair": 0.0008, "buisson_pre": 0.0015, "fleurs": 0.03, "touffe_pre": 0.05, "coquelicot": 0.006,
+              "arbre_pre": 0.004, "arbre_clair": 0.0015, "pin_clair": 0.0008, "fleurs": 0.03, "touffe_pre": 0.05, "coquelicot": 0.006,
               "pavot_californie": 0.002, "lupin": 0.002, "myosotis": 0.002,
               "fleur_rouge": 0.012, "fleur_mauve": 0.012, "pierre": 0.002, "champignon_blanc": 0.001,
               "rocher": 0.002, "pierres": 0.006, "gisement_fer": 0.0005
@@ -410,7 +411,7 @@
         },
         "lisiere": {
           "foret": {
-            "clairiere": { "rhododendron": 0.006, "sapin_nain": 0.004, "arbre_clair": 0.004, "pin_clair": 0.002, "buisson_pre": 0.003 }
+            "clairiere": { "rhododendron": 0.006, "sapin_nain": 0.004, "arbre_clair": 0.004, "pin_clair": 0.002 }
           }
         },
         "haut": {
@@ -456,7 +457,6 @@
         "ail_ours_sauvage": { "groupe": [3, 8] },
         "arbre_clair": { "groupe": [3, 8], "min": 30, "loinDuDepart": 6 },
         "pin_clair": { "groupe": [3, 7], "min": 20, "loinDuDepart": 6 },
-        "buisson_pre": { "groupe": [2, 6], "min": 30, "loinDuDepart": 6 },
         "salicorne_sauvage": { "groupe": [3, 8] },
         "chataignier": { "min": 10 },
         "pin_tordu": { "min": 15 },

@@ -1443,6 +1443,10 @@ ORIG_VEG = os.path.join(ORIG, 'vegetation')
 ORIG_VEG_HD = os.path.join(ORIG, 'vegetation_hd')
 HD_K = 4
 HD = {}   # (sorte, variante) → l'image HD_K ×
+# (décembre 2026) les buissons et les fleurs sauvages restent à la définition du jeu : leur dessin HD n'est pas pris,
+# la planche HD les montre agrandis (comme les rosiers et l'herbe haute fleurie)
+SANS_HD = {'ronces', 'ajonc', 'genet', 'rhododendron', 'bruyere', 'fleurs', 'coquelicot', 'pavot_californie',
+           'tournesol_sauvage', 'myosotis', 'lavande', 'lupin', 'fleur_rouge', 'fleur_mauve'}
 OMBRES = {'coquelicot': (5, 1.6), 'tournesol_sauvage': (6, 1.6), 'lavande': (5, 1.6), 'lupin': (5, 1.6), 'touffe_foret': (5, 1.6)}
 
 
@@ -1468,8 +1472,11 @@ def originaux(out):
             fond.alpha_composite(im)
             im = fond
         out[sorte][int(k)] = (im, px, py)
-        if hd:
+        if hd and sorte not in SANS_HD:
             HD[(sorte, int(k))] = hd
+    # (décembre 2026) le roncier sec (la première variante) est retiré : elle prend le dessin du roncier aux mûres
+    # (le code de la variante reste : data/monde.json RECOLTE.ronces)
+    out['ronces'][0] = out['ronces'][1]
 
 
 # Une petite plante (genre « basse ») qui penche quand on la traverse (data/monde.json : penche) : ses cinq images
