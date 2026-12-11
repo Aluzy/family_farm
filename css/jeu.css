@@ -4130,6 +4130,10 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .villageois-ligne.villageois-tache.choisie { border-color: var(--rose); box-shadow: 0 0 0 2px var(--rose) inset; }
 /* (la refonte de la fiche, lot B : la tâche en jauge, les outils en cases, les pastilles) */
 .fiche-pastille { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 10px; background: rgba(107, 79, 42, 0.1); white-space: nowrap; }
+.fiche-gouts { display: flex; flex-wrap: wrap; gap: 4px; }
+.fiche-pastille.inconnu { min-width: 22px; justify-content: center; color: var(--color-earth, #6b4f2a); }
+.fiche-pastille.prete { background: rgba(80, 160, 70, 0.18); }
+.villageois-fiche .liens-liste { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .fiche-tache, .fiche-bourse { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .fiche-tache-nom { font-weight: 700; }
 .fiche-jauge { display: inline-flex; align-items: center; gap: 4px; }
@@ -4209,7 +4213,6 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .lien-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .lien-qui { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .lien-portrait .perso-px { --s: var(--portrait-32, 32px); }
-.lien-etat { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.9em; }
 .lien-palier { white-space: nowrap; }
 .lien-jauge { width: 52px; }
 /* I7g : la chronique de l'île et les noms */

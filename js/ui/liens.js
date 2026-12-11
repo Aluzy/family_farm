@@ -34,12 +34,6 @@ const portrait = (v) => persoHtml(v.perso, !!v.enfant, '', '', v.apparence ? pla
 const ICONES = { connaissance: '👋', camarade: '🙂', ami: '😊', proche: '💞' };
 const accord = (v, f, m) => (v && v.genre === 'm' ? m : f);
 
-// La jauge d'un lien : le palier, la barre (le score sur 100), ce qu'il reste jusqu'au suivant.
-function jaugeLien(l) {
-  const suite = l.prochain !== null ? `encore ${l.prochain - l.score} pour « ${NOMS_LIENS[l.palier + 1]} »` : 'le plus fort des liens';
-  return `<span class="lien-palier">${ICONES[l.nom] || '·'} ${escapeHtml(l.nom)}</span> <span class="ami-jauge lien-jauge" role="img" aria-label="Lien : ${l.score} sur 100, ${escapeHtml(suite)}"><span style="width:${l.score}%"></span></span>`;
-}
-
 // Ce que la fiche du villageois `id` dit de ses liens (des lignes de la liste <dl> de la fiche).
 export function liensFicheHtml(id) {
   const v = trouverVillageois(state, id);
@@ -48,12 +42,14 @@ export function liensFicheHtml(id) {
   const connus = L.filter((l) => l.palier >= 1);
   const ligne = (l) => {
     const refus = l.palier >= 4 && !f && !v.enfant && !l.enfant ? foyerRefus(state, id, l.id, { maison: false }) : 'non';
-    const foyer = refus === null && gestePermis('villageois.foyer', { a: id, b: l.id }) ? ` <button type="button" class="btn small" data-action="liens-foyer" data-a="${e}" data-b="${escapeHtml(l.id)}">🏡 Leur proposer un foyer</button>` : '';
-    return `<li class="lien-ligne"><button type="button" class="lien-qui" data-action="villageois-fiche" data-id="${escapeHtml(l.id)}"><span class="villageois-portrait lien-portrait">${portrait(l)}</span> <strong>${escapeHtml(l.prenom)}</strong></button>
-      <span class="lien-etat">${jaugeLien(l)}${l.foyer ? ' <span class="muted">· sous le même toit</span>' : ''}</span>${foyer}</li>`;
+    const foyer = refus === null && gestePermis('villageois.foyer', { a: id, b: l.id }) ? ` <button type="button" class="btn small" data-action="liens-foyer" data-a="${e}" data-b="${escapeHtml(l.id)}" title="Leur proposer un foyer">🏡 Un foyer</button>` : '';
+    // (la refonte de la fiche, lot C : un portrait, le prénom, l'icône du lien ; son nom et la jauge au survol)
+    const suite = l.prochain !== null ? `encore ${l.prochain - l.score} pour « ${NOMS_LIENS[l.palier + 1]} »` : 'le plus fort des liens';
+    const t = `${l.prenom} : ${l.nom} (${l.score}/100, ${suite})${l.foyer ? ', sous le même toit' : ''}`;
+    return `<li class="lien-ligne"><button type="button" class="lien-qui" data-action="villageois-fiche" data-id="${escapeHtml(l.id)}" title="${escapeHtml(t)}"><span class="villageois-portrait lien-portrait">${portrait(l)}</span> <strong>${escapeHtml(l.prenom)}</strong> <span class="lien-palier" aria-hidden="true">${ICONES[l.nom] || '·'}${l.foyer ? '🏡' : ''}</span><span class="visually-hidden"> : ${escapeHtml(t)}</span></button>${foyer}</li>`;
   };
-  const liste = connus.length ? `<ul class="liens-liste">${connus.slice(0, 8).map(ligne).join('')}</ul>${connus.length > 8 ? `<span class="muted">et ${connus.length - 8} autre${connus.length > 9 ? 's' : ''}.</span>` : ''}`
-    : `<span class="muted">${accord(v, 'Elle', 'Il')} ne connaît encore personne : les jours, le travail, les repas les lieront.</span>`;
+  // (personne encore : pas de ligne, plutôt qu'une phrase)
+  const liste = connus.length ? `<ul class="liens-liste">${connus.slice(0, 8).map(ligne).join('')}</ul>${connus.length > 8 ? `<span class="muted">+${connus.length - 8}</span>` : ''}` : '';
   let foyer = '';
   if (f) {
     const autres = f.membres.filter((x) => x !== id).map((x) => trouverVillageois(state, x)).filter(Boolean);
@@ -62,12 +58,12 @@ export function liensFicheHtml(id) {
     const qui = v.enfant ? `l'enfant de ${parents.map((p) => escapeHtml(p.prenom)).join(' et ')}` : `${accord(v, 'elle', 'il')} vit avec ${autres.map((p) => escapeHtml(p.prenom)).join(', ')}`;
     const refus = v.enfant || enfant || f.attend ? 'non' : enfantRefus(state, f.id);
     const gestes = enfant && !v.enfant ? ` · 👶 ${escapeHtml(enfant.prenom)}, leur enfant`
-      : f.attend ? ' · 👶 un enfant viendra par le prochain bac'
+      : f.attend ? ' · <span title="Un enfant viendra par le prochain bac">👶 ⛴️</span>'
       : refus === null && gestePermis('villageois.enfant', { foyer: f.id }) ? ` <button type="button" class="btn small" data-action="liens-enfant" data-foyer="${escapeHtml(f.id)}" data-id="${e}">👶 Accueillir un enfant</button>`
-      : !v.enfant && /lit d'enfant/.test(refus || '') ? ` <span class="muted">· avec un lit d'enfant chez eux, ils pourraient accueillir un enfant</span>` : '';
+      : !v.enfant && /lit d'enfant/.test(refus || '') ? ' <span class="muted" title="Avec un lit d\'enfant chez eux, ils pourraient accueillir un enfant">· 👶 un lit d\'enfant ?</span>' : '';
     foyer = `<dt>🏡 Foyer</dt><dd>${qui}${gestes}</dd>`;
   }
-  return `${foyer}<dt>🤝 Liens</dt><dd>${liste}</dd>`;
+  return `${foyer}${liste ? `<dt>🤝 Liens</dt><dd>${liste}</dd>` : ''}`;
 }
 
 // Le joueur propose à `a` et `b` de vivre ensemble : les maisons à deux lits qui conviennent.
