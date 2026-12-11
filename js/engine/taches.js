@@ -14,7 +14,7 @@ import { pickUp } from './ramassage.js';
 import { botteleuses, sortirBotte, verserFibres } from './botteleuse.js';
 import { recipeStatus, startRecipe } from './kitchen.js';
 import { casesCouvertes, memoEnLot, piecesCloses } from './blocs.js';
-import { bonusDuPlat, repasDuMidi, trouverVillageois, villageoisDe } from './villageois.js';
+import { bonusDuPlat, humeurVillageois, repasDuMidi, trouverVillageois, villageoisDe } from './villageois.js';
 import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
 import { connaissance } from './villageois-liens.js';
 import { liensSignature } from './liens.js';
@@ -463,6 +463,25 @@ export function manqueDit(state, v) {
   if (def.outil && v.outil !== def.outil) return `il me faut ${unOutil(def.outil)}.`;
   const s = def.SANS || '';
   return s ? s[0].toLowerCase() + s.slice(1) : '';
+}
+
+// La refonte des bulles, lot B : qui a besoin de quoi, pour la bulle de besoin de la carte : { [id]: { icone, texte } }.
+// Sa tâche attend (impayé : VILLAGE.SOCIAL.BESOIN.impaye ; l'outil qui manque : l'icône de l'outil ; sans poste :
+// BESOIN.poste), sinon il a faim (BESOIN.faim). Rien pour un villageois qui n'en a pas besoin.
+export function besoinsDesVillageois(state) {
+  const B = (DATA.VILLAGE.SOCIAL || {}).BESOIN || {}, out = {};
+  for (const v of villageoisDe(state)) {
+    if (v.accueil) continue;
+    const def = tacheDef(v.tache);
+    if (def && tacheAttente(state, v)) {
+      const outil = def.outil && v.outil !== def.outil ? toolDef(def.outil) : null;
+      const icone = v.impaye ? B.impaye : outil ? outil.ICONE : B.poste || def.icone;
+      const dit = manqueDit(state, v);
+      const texte = v.impaye ? `Pas payé hier : il me faut ${v.impaye} pièces.` : dit ? dit[0].toUpperCase() + dit.slice(1) : '';
+      if (icone) out[v.id] = { icone, texte };
+    } else if (humeurVillageois(v) === 'faim' && B.faim) out[v.id] = { icone: B.faim, texte: "J'ai faim." };
+  }
+  return out;
 }
 
 // Sa tâche attend-elle ? null (il travaille aujourd'hui, ou n'a pas de tâche), ou la raison. (Gardé tant que rien ne

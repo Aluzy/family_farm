@@ -256,6 +256,10 @@ test('les répliques : tirées de la graine, selon le degré ; le salut au perso
     assertEqual(echangeVillageois(copie(s), a, b, { n: 2, sorte: 'croise', heure: 9 }), e, 'le même échange');
     assert(e.degre >= 1 && e.lignes.length === 2 && e.lignes.every((x) => x && !/[{}]/.test(x)), `deux répliques remplies : ${JSON.stringify(e.lignes)}`);
     assert(e.emoji.every((x) => typeof x === 'string'), 'les émotions');
+    // (la refonte des bulles, lot B : le sujet de l'échange, et son icône dans SOCIAL.SUJETS)
+    const SU = DATA.VILLAGE.SOCIAL.SUJETS;
+    assert(SU[e.sujet], `un sujet qui a son icône : ${e.sujet}`);
+    assert([...Array(12).keys()].some((n) => echangeVillageois(s, a, b, { n, sorte: 'repas', heure: 12 }).sujet === 'repas'), 'à table, on parle du repas');
     const autres = new Set();
     for (let n = 0; n < 12; n++) autres.add(echangeVillageois(s, a, b, { n, sorte: 'groupe', heure: 15 }).lignes[0]);
     assert(autres.size >= 4, `variées (${autres.size})`);
@@ -267,6 +271,7 @@ test('les répliques : tirées de la graine, selon le degré ; le salut au perso
     // le personnage du joueur
     const j = echangeVillageois(s, a, 'joueur', { n: 1 });
     assert(j.lignes.length === 1 && j.lignes[0] && !/[{}]/.test(j.lignes[0]), `un salut : ${j.lignes[0]}`);
+    assert(SU[j.sujet], `le salut au joueur a son icône : ${j.sujet}`);
     // (sa bulle, à un but : ce qu'il y fait)
     const p = paroleVillageois(s, a, { heure: 9, activite: 'dehors', but: 'eau', n: 0 });
     assert(DATA.VILLAGE.SOCIAL.ACTIVITE.eau.includes(p.texte), 'il puise de l\'eau');

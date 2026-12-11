@@ -242,7 +242,8 @@
         m.phase = 'porte';
         m.until = now + TOC_MS;
         this.villageoisRegardePorte(m);
-        this.villageoisBulle(m, `<span class="habitant-bulle-texte">${esc(m.v.toc)}</span>`, TOC_MS);
+        // (la refonte des bulles, lot B : toc-toc, 🚪 ; sa ligne d'arrivée, ensuite, reste en mots)
+        this.villageoisBulle(m, `<span class="visually-hidden">${esc(m.v.toc)}</span><span class="bulle-emo" aria-hidden="true">🚪</span>`, TOC_MS);
       } else if (m.phase === 'porte' && now >= m.until) {
         // sa ligne (son prénom, ce qu'il dit) ; la page l'apprend : la notification
         m.phase = 'parle';
@@ -509,7 +510,24 @@
       // (un salut : il sourit ; I6a : une réaction, un cadeau, le temps qu'elle dure)
       if (m.reaction && now >= m.reaction.fin) m.reaction = null;
       if (global.CarteVisages) global.CarteVisages.suivre(this, s, m.salut ? JOIE : m.reaction || undefined);
+      this.villageoisBesoin(m, now);
       this.villageoisBullePlace(m);
+    },
+
+    // La refonte des bulles, lot B : la bulle de besoin. Sa tâche attend (un outil, un poste, son salaire) ou il a
+    // faim (le modèle : villageoisHeure.besoins, js/engine/taches.js besoinsDesVillageois) : tant que rien d'autre ne
+    // se dit, une petite bulle orange au-dessus de lui, ❗ et l'icône de ce qui manque ; le toucher le dit en mots.
+    villageoisBesoin(m, now) {
+      const H = this.ctx.lastModel && this.ctx.lastModel.villageoisHeure;
+      const b = m.phase === 'vie' && !m.couche && H && H.besoins ? H.besoins[m.id] : null;
+      // (une autre bulle — il parle, on lui parle — passe devant)
+      if (m.bulle && !m.bulle.besoin && now < m.bulle.until) return;
+      if (!b) { if (m.bulle && m.bulle.besoin) this.villageoisBulleOff(m); return; }
+      const cle = `${b.icone}|${b.texte}`;
+      if (m.bulle && m.bulle.besoin === cle) { m.bulle.until = now + 1000; return; }
+      this.villageoisBulle(m, `<span class="visually-hidden">${esc(b.texte)}</span><span class="bulle-emo" aria-hidden="true"><span class="bulle-besoin-signe">!</span>${esc(b.icone)}</span>`, 1000);
+      m.bulle.besoin = cle;
+      m.bulle.el.classList.add('besoin');
     },
 
     // Il se couche dans son lit (L : bedSpotOf) : sous la couverture, comme la famille (famille-ferme.js, coucher).
@@ -568,7 +586,11 @@
       const r = B.villageois('parle', id, { activite, n: m.n++, but: m.seg && m.seg.but ? m.seg.but.sorte : null });
       if (!r || !r.prenom) return;
       const texte = [r.salut, r.texte].filter(Boolean).join(' ');
-      const phrase = r.texte || r.salut || '';
+      // (il parlait à un autre — sa bulle en icônes, lot B — : c'est cette réplique qu'on lit)
+      const ambiance = m.ditAmbiance && performance.now() < m.ditAmbiance.fin ? m.ditAmbiance.texte : '';
+      // (il a un besoin — sa bulle de besoin, lot B — : il le dit court, « Il me faut une hache. »)
+      const H = this.ctx.lastModel && this.ctx.lastModel.villageoisHeure, besoin = H && H.besoins && H.besoins[id];
+      const phrase = ambiance || (besoin && r.etat !== 'dormir' && besoin.texte) || r.texte || r.salut || '';
       // (son humeur, en tête ; un réservé ne la dit pas : pas de tête ; il dort : 💤)
       const tete = r.etat === 'dormir' ? '💤' : r.humeurTexte ? HUMEUR_TETE[r.humeur] || '' : '';
       const metier = r.metier ? `<span class="bulle-metier" title="${esc(r.metier.nom)}">${esc(r.metier.icone)}</span>` : '';
@@ -627,6 +649,8 @@
         m.bulle = { el, w: 0, h: 0, until: 0 };
       }
       m.bulle.el.innerHTML = html;
+      // (une bulle de besoin remplacée : elle redevient une bulle ordinaire)
+      if (m.bulle.besoin) { m.bulle.besoin = null; m.bulle.el.classList.remove('besoin'); }
       m.bulle.w = 0;
       m.bulle.until = performance.now() + ms;
     },
