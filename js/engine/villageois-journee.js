@@ -462,7 +462,7 @@ function planDesAchats(state, jour, gens, prendre) {
     const p = libres.find((q) => q.x >= fin - 1e-9) || libres[libres.length - 1] || x.apres[x.apres.length - 1];
     if (!p) continue;
     const t = devant.find((c) => prendre(`commun:${p.k}`, c)) ?? devant[0];
-    x.plan.set(p.k, { etat: 'dehors', lieu: { genre: 'devant', case: t, vers: commun }, but: { sorte: 'commun', cle: `commun:${x.v.id}:${jour}`, avec: [], emoji, dit: phraseCommun(state, x.v.id, a.objet), objet: a.objet } });
+    x.plan.set(p.k, { etat: 'dehors', lieu: { genre: 'devant', case: t, vers: commun }, but: { sorte: 'commun', cle: `commun:${x.v.id}:${jour}`, avec: [], emoji, dit: phraseCommun(state, x.v.id, a.objet), objet: a.objet, icone: iconeObjet(a.objet) } });
   }
 }
 
@@ -484,7 +484,7 @@ function planDesCommerces(state, jour, gens, prendre) {
     const p = libres.find((q) => q.x >= fin - 1e-9) || libres[libres.length - 1];
     if (!p) continue;
     const t = devant.find((q) => prendre(`commerce:${p.k}`, q)) ?? devant[0];
-    x.plan.set(p.k, { etat: 'dehors', lieu: { genre: 'devant', case: t, vers: l.comptoir, dedans: true }, but: { sorte: 'commerce', cle: `commerce:${x.v.id}:${jour}`, avec: [], emoji, dit: phraseComptoir(state, x.v.id, a.objet, c.sorte), objet: a.objet, ...(a.teinte ? { teinte: a.teinte } : {}), commerce: c.id } });
+    x.plan.set(p.k, { etat: 'dehors', lieu: { genre: 'devant', case: t, vers: l.comptoir, dedans: true }, but: { sorte: 'commerce', cle: `commerce:${x.v.id}:${jour}`, avec: [], emoji, dit: phraseComptoir(state, x.v.id, a.objet, c.sorte), objet: a.objet, icone: iconeObjet(a.objet), ...(a.teinte ? { teinte: a.teinte } : {}), commerce: c.id } });
   }
 }
 
@@ -916,6 +916,9 @@ export function positionVillageois(state, id, heure) {
   const h = ((Number(heure) % 24) + 24) % 24;
   return segs.find((s) => h >= s.de && h < s.a) || segs[segs.length - 1];
 }
+
+// L'icône d'un objet (la bulle d'un achat : 🛒 et elle), '' s'il n'en a pas.
+const iconeObjet = (k) => (DATA.OBJETS[k] && DATA.OBJETS[k].icone) || '';
 
 /* ---------- parler ---------- */
 

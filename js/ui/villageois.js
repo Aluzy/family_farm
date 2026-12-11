@@ -12,7 +12,7 @@ import { journeeDuVillage, journeesPourLaCarte, lieuxDuVillage, paroleVillageois
 import { fetePourLaCarte } from '../engine/fetes-village.js';
 import { echangeVillageois, liensPourLaCarte } from '../engine/villageois-liens.js';
 import {
-  attribuer, donnerOutil, outilsDesTaches, quiFaitQuoi, reprendreOutil, tacheDef, tacheManque, tachesDuPoste, tachesPour,
+  attribuer, besoinsDesVillageois, donnerOutil, outilsDesTaches, quiFaitQuoi, reprendreOutil, tacheDef, tacheManque, tachesDuPoste, tachesPour,
   travailPourLaCarte,
 } from '../engine/taches.js';
 import { hasTool, toolDef } from '../engine/outils.js';
@@ -158,6 +158,9 @@ export function villageoisHorloge(heure = null) {
     vitesse: Number(DATA.VILLAGE.HORAIRE.VITESSE) || 1, chemin: Number(DATA.VILLAGE.HORAIRE.CHEMIN) || 1,
     liens: liensPourLaCarte(state), social: { ...((DATA.VILLAGE.SOCIAL || {}).CROISE || {}), CAUSE: (DATA.TACHES || {}).CAUSE || 26 },
     fete: feteDeLaCarte(),
+    // (la refonte des bulles, lot B : les icônes des sujets ; qui a besoin de quoi, la bulle de besoin)
+    sujets: (DATA.VILLAGE.SOCIAL || {}).SUJETS || {},
+    besoins: besoinsDesVillageois(state),
   };
 }
 

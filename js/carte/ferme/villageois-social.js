@@ -85,6 +85,11 @@
       const H = this.ctx.lastModel && this.ctx.lastModel.villageoisHeure, L = H && H.liens;
       return !!(L && L.present && L.present[a]);
     },
+    // La bulle d'une réplique : 💬 et l'icône de son sujet (VILLAGE.SOCIAL.SUJETS, par le modèle).
+    villageoisSujet(k) {
+      const H = this.ctx.lastModel && this.ctx.lastModel.villageoisHeure, S = (H && H.sujets) || {};
+      return `💬 ${S[k] || ''}`.trim();
+    },
     villageoisDegre(a, b) {
       const H = this.ctx.lastModel && this.ctx.lastModel.villageoisHeure, L = H && H.liens;
       if (!L) return 0;
@@ -92,11 +97,16 @@
       return (L.paires && L.paires[a] && L.paires[a][b]) || 0;
     },
 
-    // Il dit `texte` (une bulle courte, `ms`) ; son babil près du personnage.
-    villageoisDit(m, texte, ms, c) {
+    // Il dit `texte` (`ms`) ; son babil près du personnage. La refonte des bulles, lot B : `emo` donné, la bulle ne
+    // montre que des icônes (💬 et le sujet, 🛒 et l'objet, 🚪) ; la réplique est dite aux lecteurs d'écran et se lit en
+    // le touchant pendant qu'il parle (villageoisParle : m.ditAmbiance).
+    villageoisDit(m, texte, ms, c, emo = '') {
       // (I6a : il parle au personnage — sa bulle, un cadeau, un goût confié — : une causerie ne la recouvre pas)
       if (!texte || (m.parle && performance.now() < m.parle.until)) return;
-      this.villageoisBulle(m, `<span class="habitant-bulle-texte">${esc(texte)}</span>`, ms);
+      if (emo) {
+        this.villageoisBulle(m, `<span class="visually-hidden">${esc(texte)}</span><span class="bulle-emo" aria-hidden="true">${esc(emo)}</span>`, ms);
+        m.ditAmbiance = { texte, fin: performance.now() + ms + 1500 };
+      } else this.villageoisBulle(m, `<span class="habitant-bulle-texte">${esc(texte)}</span>`, ms);
       const j = c && c.joueur;
       const now = performance.now();
       if (j && this.habitantBabil && now >= (this.villageoisBabilT || 0) && Math.hypot(j.x - m.x, j.y - m.y) < BABIL.px) { this.villageoisBabilT = now + BABIL.ms; this.habitantBabil(m, texte); }
@@ -157,7 +167,7 @@
       if (but.role === 'visiteur') {
         // (il frappe à la porte de son ami, tourné vers elle ; l'ami déjà dehors : il le salue)
         m.toque = now;
-        this.villageoisDit(m, (m.v && m.v.toc) || 'Toc, toc !', TOC_MS);
+        this.villageoisDit(m, (m.v && m.v.toc) || 'Toc, toc !', TOC_MS, null, '🚪');
         // (I6b : le repas qu'il apporte, 🍲 ; la visite du soir, 🌙)
         if (but.emoji) this.villageoisEmoji(m, but.emoji, EMOJI_MS + TOC_MS);
         return;
@@ -165,7 +175,7 @@
       if (but.emoji && !(but.avec && but.avec.length)) this.villageoisEmoji(m, but.emoji, EMOJI_MS);
       // (I4 : à l'étal du joueur, ce qu'il vient y prendre ; le moteur fait l'achat, bourse.js)
       // (I5a : au comptoir d'un commerce, de même ; artisans.js)
-      if ((but.sorte === 'commun' || but.sorte === 'commerce') && but.dit) this.villageoisDit(m, but.dit, ACHAT_MS);
+      if ((but.sorte === 'commun' || but.sorte === 'commerce') && but.dit) this.villageoisDit(m, but.dit, ACHAT_MS, null, `🛒 ${but.icone || ''}`.trim());
       if (but.sorte === 'eau' && !reducedMotion()) m.geste = { fin: now + PUISE_MS, t0: now };
     },
 
@@ -180,7 +190,7 @@
           const o = S.joueur ? c.joueur : S.o;
           if (o && !m.assis) ({ face: m.face, flip: m.flip } = K.regard(o.x - m.x, o.y - m.y));
           // (sa réponse : la bulle de l'autre s'efface, chacun son tour)
-          if (S.dit && now >= S.dit.t) { if (S.o && S.o.bulle) S.o.bulle.until = now; this.villageoisDit(m, S.dit.texte, S.dit.ms, c); S.dit = null; }
+          if (S.dit && now >= S.dit.t) { if (S.o && S.o.bulle) S.o.bulle.until = now; this.villageoisDit(m, S.dit.texte, S.dit.ms, c, S.dit.emo); S.dit = null; }
           m.marchait = false;
           return true;
         }
@@ -339,7 +349,8 @@
             this.villageoisEmoji(m, bm && bm.emoji && (bm.apporte || bm.soir) ? bm.emoji : m === b ? r.emoji[1] : r.emoji[0], EMOJI_MS);
           }
         }
-        this.villageoisDit(a, r.lignes[0], tour * 0.9, c);
+        const emo = this.villageoisSujet(r.sujet);
+        this.villageoisDit(a, r.lignes[0], tour * 0.9, c, emo);
         cs.parle = { m: a, fin: now + tour * 0.5 };
         if (r.lignes[1]) {
           b.salut = null;
@@ -349,7 +360,7 @@
             if (!b.s || !b.s.visible || b.parle || !(b.seg && (b.seg.but ? b.seg.but.cle === cle : b.assis))) return;
             // (chacun son tour : la bulle de l'autre s'efface)
             if (a.bulle && !a.parle) a.bulle.until = performance.now();
-            this.villageoisDit(b, rep, tour * 0.9, c);
+            this.villageoisDit(b, rep, tour * 0.9, c, emo);
             cs.parle = { m: b, fin: performance.now() + tour * 0.5 };
           });
         }
@@ -387,7 +398,7 @@
             const ms = r.cadeau ? 3200 : proche ? 2400 : 1600;
             m.salut = { joueur: true, fin: now + ms, dit: null };
             this.villageoisEmoji(m, r.cadeau ? '🎁' : r.emoji[0], ms);
-            this.villageoisDit(m, r.lignes[0], ms + 200, c);
+            this.villageoisDit(m, r.lignes[0], ms + 200, c, this.villageoisSujet(r.sujet));
             // (le présent donné : la page l'a mis dans l'inventaire ; il ne le redonne pas avant le prochain modèle)
             if (r.cadeau && this.ctx.lastModel && this.ctx.lastModel.villageoisHeure && this.ctx.lastModel.villageoisHeure.liens) delete (this.ctx.lastModel.villageoisHeure.liens.present || {})[m.id];
             continue;
@@ -438,11 +449,12 @@
       const r = B && B.villageois ? B.villageois('echange', m.id, { avec: o.id, n, sorte: 'croise' }) : null;
       const L = (r && r.lignes) || [];
       m.salut = { o, fin: now + duree, dit: null };
-      o.salut = { o: m, fin: now + duree, dit: L[1] ? { t: now + duree * 0.45, texte: L[1], ms: Math.max(1600, duree * 0.8) } : null };
+      const emo = this.villageoisSujet(r && r.sujet);
+      o.salut = { o: m, fin: now + duree, dit: L[1] ? { t: now + duree * 0.45, texte: L[1], ms: Math.max(1600, duree * 0.8), emo } : null };
       // (chacun reprend sa route un moment avant d'en saluer un autre)
       m.salutApres = o.salutApres = now + duree + REPRISE_MS;
       if (r) { this.villageoisEmoji(m, r.emoji[0], duree); this.villageoisEmoji(o, r.emoji[1], duree); }
-      if (L[0]) this.villageoisDit(m, L[0], duree * 0.5, c);
+      if (L[0]) this.villageoisDit(m, L[0], duree * 0.5, c, emo);
       // des amis : un bout de chemin ensemble (l'un suit l'autre, s'il n'a pas d'ami qui l'attend)
       if (deg >= 2 && h() < (R.ENSEMBLE || 0) && !reducedMotion()) {
         const seul = (x) => !(x.seg && x.seg.but && x.seg.but.avec && x.seg.but.avec.length);

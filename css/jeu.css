@@ -3525,6 +3525,12 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
   background: #d8c1e6; border: 2px solid #412a4e; border-radius: 6px; cursor: pointer;
 }
 .bulle-ic:hover, .bulle-ic:focus-visible { background: #ffd970; }
+/* lot B : une bulle d'ambiance en icônes (💬 et le sujet, 🛒 et l'objet, 🚪), une bulle de besoin (❗ et ce qui manque) */
+.bulle-emo { display: flex; align-items: center; gap: 3px; font-size: 1.15rem; line-height: 1; }
+.bulle-emo .px { --pxs: 24px; }
+.habitant-bulle.besoin { border-color: #c0392b; background: #fff1dc; }
+.habitant-bulle.besoin::after { border-top-color: #c0392b; }
+.bulle-besoin-signe { color: #c0392b; font-weight: 800; font-size: 1.1rem; }
 /* l'émotion d'une réaction (js/carte/ferme/amis.js) : un emoji au-dessus de la tête */
 .habitant-emo {
   position: absolute;

@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import { actionsDues, repasDuJour, servicesDuJour, addItem, postesDe, reparerPartie, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { actionsDues, besoinsDesVillageois, repasDuJour, servicesDuJour, addItem, postesDe, reparerPartie, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { contexteIle, pieceDeLaCase, regionDeLIle } from '../../js/engine/ile/scene.js';
 import { idObjetMonde, lireIdMonde, objetsDeRegion } from '../../js/engine/monde-recolte.js';
@@ -334,4 +334,16 @@ test('une partie d\'avant : la brouette, la charrette et les rails rendent leurs
   assert(!('charrette' in r) && !('rails' in (r.dehors || {})), 'la charrette du village et les rails effacés');
   const w = r.villageois.find((x) => x.id === v.id);
   assertEqual([w.tache, 'vendre' in w], [null, false], 'le villageois de la tournée sans tâche');
+});
+
+test('la bulle de besoin (refonte des bulles, lot B) : l\'outil qui manque, son icône ; rien quand il travaille', () => {
+  const { s, V } = ile(2, 3);
+  const [a, b] = V;
+  assertEqual(besoinsDesVillageois(s), {}, 'sans tâche, aucun besoin');
+  attribuer(s, a.id, 'bois');
+  const B = besoinsDesVillageois(s);
+  assertEqual(B[a.id], { icone: DATA.HACHE.ICONE, texte: 'Il me faut une hache.' }, 'il lui faut une hache');
+  assert(!B[b.id], 'l\'autre n\'a besoin de rien');
+  assert(donnerOutil(s, a.id, 'hache').ok, 'on lui donne la hache');
+  assert(!besoinsDesVillageois(s)[a.id] || besoinsDesVillageois(s)[a.id].icone !== DATA.HACHE.ICONE, 'la hache donnée : ce besoin s\'efface');
 });

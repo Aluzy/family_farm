@@ -174,7 +174,7 @@ export function echangeVillageois(state, a, b, o = {}) {
     const sorte = A.present ? 'present' : A.retrouvailles ? 'retrouvailles' : A.palier >= 4 ? 'intime' : A.palier >= 3 ? 'proche' : DEGRES[d];
     const L = (J[sorte] && J[sorte].length ? J[sorte] : null) || J[DEGRES[d]] || J.connaissance;
     const t = un(rnd, L) || '';
-    return { degre: d, palier: A.palier, sorte, present: A.present, emoji: [un(rnd, E[sorte] || E[DEGRES[d]]) || '👋'], lignes: [remplir(t, null, nom)] };
+    return { degre: d, palier: A.palier, sorte, sujet: sorte, present: A.present, emoji: [un(rnd, E[sorte] || E[DEGRES[d]]) || '👋'], lignes: [remplir(t, null, nom)] };
   }
   const vb = trouverVillageois(state, b);
   if (!vb) return null;
@@ -185,18 +185,21 @@ export function echangeVillageois(state, a, b, o = {}) {
   // font, d'abord : une visite parle de visite, un groupe de ce qui se dit en groupe)
   const m = meteoDuJour(state, jourDe(state)), pluie = m.sorte === 'pluie' && h >= m.debut && h < m.fin;
   const triste = [va, vb].some((v) => ['triste', 'faim'].includes(humeurVillageois(v)));
-  const pool = [...(R[DEGRES[d]] || []), ...(d >= 2 ? R.connaissance || [] : []), ...(d >= 3 ? R.ami || [] : []), ...(R[momentDe(h)] || [])];
-  if (pluie) pool.push(...(R.pluie || []), ...(R.pluie || []));
-  else if (m.sorte === 'clair') pool.push(...(R.clair || []));
-  if (triste) pool.push(...(R.triste || []), ...(R.triste || []));
+  // (chaque réplique garde le nom de sa liste : son sujet, l'icône de la bulle, SOCIAL.SUJETS)
+  const de = (k) => (R[k] || []).map((p) => ({ p, k }));
+  const pool = [...de(DEGRES[d]), ...(d >= 2 ? de('connaissance') : []), ...(d >= 3 ? de('ami') : []), ...de(momentDe(h))];
+  if (pluie) pool.push(...de('pluie'), ...de('pluie'));
+  else if (m.sorte === 'clair') pool.push(...de('clair'));
+  if (triste) pool.push(...de('triste'), ...de('triste'));
   // (le rang `n` de l'échange avance dans les listes depuis un point tiré pour la paire et le jour : une causerie ne
   // redit pas la même chose avant d'avoir fait le tour ; ce qu'ils font, un échange sur deux)
-  const propres = R[o.sorte] && R[o.sorte].length ? R[o.sorte] : (o.sorte || 'croise') === 'croise' && (R[momentDe(h)] || []).length ? R[momentDe(h)] : null;
+  const propres = R[o.sorte] && R[o.sorte].length ? de(o.sorte) : (o.sorte || 'croise') === 'croise' && (R[momentDe(h)] || []).length ? de(momentDe(h)) : null;
   const base = rngDe(`${graineDe(state)}:echange:${paire(a, b)}:${jourDe(state)}:${o.sorte || 'croise'}`)();
   const pris = (l, k) => (l.length ? l[(Math.floor(base * l.length) + k) % l.length] : null);
-  const p = (propres ? (n % 2 === 0 || !pool.length ? pris(propres, n >> 1) : pris(pool, n >> 1)) : pris(pool, n)) || ['Bonjour !', 'Bonjour !'];
+  const q = (propres ? (n % 2 === 0 || !pool.length ? pris(propres, n >> 1) : pris(pool, n >> 1)) : pris(pool, n)) || { p: ['Bonjour !', 'Bonjour !'], k: DEGRES[d] };
+  const p = q.p;
   const emo = (rnd2) => (triste && rnd2() < 0.4 ? un(rnd2, E.triste) : un(rnd2, E[DEGRES[d]])) || '';
-  const out = { degre: d, emoji: [emo(rnd), emo(rnd)], lignes: [remplir(p[0], vb), remplir(p[1], va)] };
+  const out = { degre: d, sujet: q.k, emoji: [emo(rnd), emo(rnd)], lignes: [remplir(p[0], vb), remplir(p[1], va)] };
   // (fiche I6c, traits.js : une fois sur TRAITS.PAROLE.REPLIQUE, en croisant un autre, il dit une réplique de l'un de
   // ses traits (le bavard raconte, le taquin taquine, le réservé dit à peine bonjour) ; son tirage est à part, le reste
   // ne change pas ; pas au travail ni à table)
@@ -206,6 +209,7 @@ export function echangeVillageois(state, a, b, o = {}) {
       out.lignes = [remplir(t.paire[0], vb), t.paire[1] ? remplir(t.paire[1], va) : ''].filter(Boolean);
       if (t.emoji) out.emoji[0] = t.emoji;
       out.trait = t.trait;
+      out.sujet = 'trait';
     }
   }
   return out;

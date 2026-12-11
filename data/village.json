@@ -137,9 +137,20 @@
       "la même table ; travail : au même poste, fiche I3c ; en se croisant : ceux du moment, un échange sur deux) ;",
       "JOUEUR : ce qu'un villageois dit au personnage du joueur (par degré ; I6a : par palier d'amitié, proche et intime",
       "plus chaleureux ; retrouvailles, revu après AMITIE.RETROUVAILLES.JOURS jours ; present, quand il en a un pour lui).",
-      "CROISE.JOUEUR_AMI (I6a) : la distance d'où un ami proche, ou celui qui a un présent, salue le personnage."
+      "CROISE.JOUEUR_AMI (I6a) : la distance d'où un ami proche, ou celui qui a un présent, salue le personnage.",
+      "SUJETS (la refonte des bulles, lot B) : l'icône de la bulle d'une réplique, par sa liste (REPLIQUES, JOUEUR ; trait :",
+      "une réplique d'un trait) ; la bulle montre 💬 et cette icône, la réplique se lit en touchant le villageois.",
+      "BESOIN : les icônes de la bulle de besoin (une tâche qui attend : impayé, sans poste ; l'outil qui manque a celle de",
+      "l'outil ; faim : il a faim)."
     ],
     "SOCIAL": {
+      "SUJETS": {
+        "connaissance": "👋", "ami": "😊", "proche": "🤝", "intime": "🥰", "retrouvailles": "😄", "present": "🎁",
+        "matin": "🌅", "jour": "☀️", "soir": "🌙", "pluie": "🌧️", "clair": "☀️", "triste": "😔", "visite": "🏠",
+        "groupe": "💬", "repas": "🍲", "soiree": "🌙", "apporte": "🧺", "banc": "🪑", "promenade": "🌿", "travail": "🔨",
+        "fete": "🎉", "chantier": "🏗️", "trait": "💬", "achat": "🛒", "toc": "🚪"
+      },
+      "BESOIN": { "impaye": "💰", "poste": "🏗️", "faim": "🍞" },
       "CONNAISSANCE": { "PAR_JOUR": 2, "VOISIN": 2, "VOISINE": 14, "TABLE": 1, "AFFINITE": 30, "COLLEGUE": 2 },
       "BUTS": {
         "POIDS": { "visite": 2, "rdv": 1.5, "promenade": 2, "banc": 1.5, "eau": 1.5, "voir": 2.5, "port": 1 },

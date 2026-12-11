@@ -425,6 +425,13 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   **quatre cœurs**, un par palier passé (le nom du palier au survol), et ce que la conversation a donné (+2) ; deux
   boutons en icônes, 🎁 offrir et 📋 sa fiche. Le salut, la phrase d'humeur et le palier restent dits en entier aux
   lecteurs d'écran.
+- **Ses bulles d'ambiance et de besoin** (lot B : `js/carte/ferme/villageois-social.js` villageoisDit,
+  `VILLAGE.SOCIAL.SUJETS` et `BESOIN`, `js/engine/taches.js` besoinsDesVillageois) : ce qu'ils se disent en passant
+  ne s'écrit plus, une **icône** le résume — 💬 et le sujet de l'échange (🍲 le repas, 🌧️ la pluie, 🤝 deux
+  proches…), 🛒 et l'objet qu'il achète, 🚪 quand il frappe ; le toucher à ce moment-là lit la réplique. Quand
+  il est bloqué, une **bulle de besoin** orange reste au-dessus de lui : « ! » et ce qui manque (l'outil de sa
+  tâche, 💰 sa paie d'hier, 🏗️ un poste à bâtir, 🍞 la faim) ; le toucher dit la phrase (« Il me faut une
+  hache. »), elle s'efface quand le besoin est comblé. La phrase de son arrivée reste écrite.
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
   ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.
