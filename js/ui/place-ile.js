@@ -7,7 +7,7 @@
 import { DATA } from '../engine/catalog.js';
 import { executer } from './commandes.js';
 import { bourseVillage, economie, tauxTaxe } from '../engine/ile/economie.js';
-import { cleQuiManque, projetEnCours, projetFait, projetsIle, resteAPoser } from '../engine/ile/projets.js';
+import { cleQuiManque, projetEnCours, projetFait, projetsIle } from '../engine/ile/projets.js';
 import { capacitePlace, casePort, niveauPlace, prochainNiveauPlace, villageFonde } from '../engine/ile/village.js';
 import { registerActions } from './actions.js';
 import { applyResult } from './game-actions.js';
@@ -43,20 +43,14 @@ export function renderPlaceIle() {
     .join('');
   // (les projets du village, docs/jeu.md E15 et E17 : un à la fois, payé par la bourse dès qu'elle a la somme)
   const enCours = projetEnCours(state);
-  const reste = resteAPoser(state);
-  const nomBloc = (b) => (DATA.ATELIER.BLOCS[b] ? DATA.ATELIER.BLOCS[b].nom : b);
+  // (le bâtiment est fini quand son meuble clé est dans une pièce close aux bons murs ; les blocs donnés ne se comptent
+  // pas : cleQuiManque dit ce qui manque)
   const cle = cleQuiManque(state);
   const chantier = !enCours
     ? '<p class="muted">Pas de projet en cours : choisis-en un.</p>'
-    : reste && cle
-      ? `<p>🏗️ Chantier ouvert : tous les blocs sont posés ; il manque le meuble clé à sa place. ${cle}</p>`
-      : reste
-        ? `<p>🏗️ Chantier ouvert : pose les blocs donnés par le village (où tu veux, de la forme que tu veux) ; il reste ${Object.entries(
-            reste,
-          )
-            .map(([b, k]) => `${k} ${nomBloc(b).toLowerCase()}`)
-            .join(', ')}. Le bâtiment est fini quand son meuble clé est dans une pièce close.</p>`
-        : `<p>⏳ En attente : la bourse du village le paiera dès qu'elle aura la somme.</p><div class="row"><button class="btn" type="button" data-action="projet-abandonner">Renoncer</button></div>`;
+    : enCours.paye
+      ? `<p>🏗️ Chantier ouvert : bâtis avec les blocs donnés par le village (où tu veux, de la forme que tu veux ; ce qui reste est à toi).${cle ? ` Il manque : ${cle}` : ''}</p>`
+      : `<p>⏳ En attente : la bourse du village le paiera dès qu'elle aura la somme.</p><div class="row"><button class="btn" type="button" data-action="projet-abandonner">Renoncer</button></div>`;
   const projets = projetsIle(state)
     .map(
       (pr) =>

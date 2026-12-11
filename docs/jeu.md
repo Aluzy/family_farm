@@ -580,10 +580,14 @@ Le code : `js/engine/ile/projets.js` ; les réglages : `ILE.PROJETS`.
 
 Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en
-liège) : le joueur les pose où il veut, de la forme qu'il veut. Le bâtiment est **fini** quand tous ses blocs sont
-posés et qu'une pièce close contient son **meuble clé** (tableau en liège, tableau d'ardoise, piano droit, comptoir,
-boîte aux lettres). Un tableau s'accroche à l'un des murs de la pièce, dedans ou sur la façade (la face qu'on voit
-dehors) ; tant qu'il n'y est pas, la fenêtre de la place le dit (`cleQuiManque`).
+liège) : le joueur les pose où il veut, de la forme qu'il veut. Le bâtiment est **fini** quand son **meuble clé**
+(tableau en liège, tableau d'ardoise, piano droit, comptoir, boîte aux lettres), posé depuis le paiement, est dans une
+pièce close **aux murs du bâtiment** (la mairie, l'école, le restaurant, le logement en pierre : en pierre ; le
+logement et le lieu de divertissement : en bois ; portes et fenêtres comptent pour tous). Les blocs donnés **ne se
+comptent pas** : une pièce plus petite, un mur perdu ou vendu ne bloquent pas le bâtiment, et ce qui reste est au
+joueur. Le logement : sa boîte aux lettres contre une maison qui n'en a pas encore. Un tableau s'accroche à l'un des
+murs de la pièce, dedans ou sur la façade (la face qu'on voit dehors) ; tant qu'il manque quelque chose, la fenêtre de
+la place le dit (`cleQuiManque`).
 
 ---
 
