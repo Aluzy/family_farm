@@ -79,18 +79,27 @@ export function renderCommun() {
     </div>`;
 }
 
-// La bourse d'un villageois, pour sa fiche : ses pièces, sa part qui attend le bac, ses derniers achats, sa commande.
+// La bourse d'un villageois, pour sa fiche (la refonte de la fiche, lot B : en icônes) : ses pièces, sa part qui attend
+// le bac, ses derniers achats, sa commande ; les mots au survol et aux lecteurs d'écran.
 export function bourseFicheHtml(id) {
   const b = bourseDe(state, id);
   if (!b) return '';
-  const nomDe = (o) => `${OBJ(o).icone} ${escapeHtml(OBJ(o).nom.toLowerCase())}`;
-  const elle = (trouverVillageois(state, id) || {}).genre === 'f', lui = elle ? 'elle' : 'lui';
+  const elle = (trouverVillageois(state, id) || {}).genre === 'f', il = elle ? 'elle' : 'il', lui = elle ? 'elle' : 'lui';
+  const pastille = (html, t) => `<span class="fiche-pastille" title="${escapeHtml(t)}">${html}<span class="visually-hidden"> : ${escapeHtml(t)}</span></span>`;
+  const nom = (o) => OBJ(o).nom.toLowerCase();
   const panier = b.panier.length
-    ? `${b.panier.map((x) => `${x.n} ${OBJ(x.objet).icone}`).join(' ')} (<span class="num">${formatCoins(b.valeurPanier)}</span> 💰, vendu pour ${lui} au prochain bac)`
-    : '<span class="muted">rien en attente</span>';
-  const achats = b.achats.slice(0, 3).map((a) => `${nomDe(a.objet)} <span class="muted">(${a.ou === 'bac' ? 'par le bac' : a.ou === 'etal' ? 'à ton étal' : 'au coffre commun'}, ${formatDay(a.jour)})</span>`).join(', ');
-  const commande = b.commande ? `<br><span class="muted">⛴️ Attend du bac : ${b.commande.n > 1 ? `${b.commande.n} × ` : ''}${nomDe(b.commande.objet)} (${formatCoins(b.commande.prix)} 💰)</span>` : '';
-  return `<dt>👛 Bourse</dt><dd><span class="num">${formatCoins(b.bourse)}</span> 💰 · sa part (${b.part} % de ce qu'${elle ? 'elle' : 'il'} produit) : ${panier}${achats ? `<br>Derniers achats : ${achats}` : ''}${commande}</dd>`;
+    ? pastille(`🧺 ${b.panier.map((x) => `${x.n} ${OBJ(x.objet).icone}`).join(' ')} · <span class="num">${formatCoins(b.valeurPanier)}</span> 💰`,
+      `Sa part (${b.part} % de ce qu'${il} produit), vendue pour ${lui} au prochain bac`)
+    : '';
+  const achats = b.achats.slice(0, 3)
+    .map((a) => `<span title="${escapeHtml(`${OBJ(a.objet).nom} : ${a.ou === 'bac' ? 'par le bac' : a.ou === 'etal' ? 'à ton étal' : 'au coffre commun'}, ${formatDay(a.jour)}`)}">${OBJ(a.objet).icone}</span>`).join(' ');
+  const achatsTexte = b.achats.slice(0, 3).map((a) => nom(a.objet)).join(', ');
+  const commande = b.commande
+    ? pastille(`⛴️ ${b.commande.n > 1 ? `${b.commande.n} ` : ''}${OBJ(b.commande.objet).icone} · <span class="num">${formatCoins(b.commande.prix)}</span> 💰`,
+      `Attend du bac : ${b.commande.n > 1 ? `${b.commande.n} × ` : ''}${nom(b.commande.objet)}`)
+    : '';
+  const bourse = `<span class="fiche-pastille" title="${escapeHtml(`Ses pièces ; sa part : ${b.part} % de ce qu'${il} produit`)}"><span class="num">${formatCoins(b.bourse)}</span> 💰</span>`;
+  return `<dt>👛 Bourse</dt><dd class="fiche-bourse">${bourse}${panier}${achats ? `<span class="fiche-pastille">🛒 ${achats}<span class="visually-hidden"> : ses derniers achats, ${escapeHtml(achatsTexte)}</span></span>` : ''}${commande}</dd>`;
 }
 
 // Les achats au coffre commun du moteur : une notification chacun (ce que le joueur y avait mis : ses pièces). → true

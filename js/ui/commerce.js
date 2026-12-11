@@ -221,7 +221,9 @@ export function commerceFicheHtml(id) {
   return commercesPourLaFiche(state, id).map((x) => {
     if (x.commerce) {
       const second = x.commerce.second === id;
-      return `<dt>${x.icone} Commerce</dt><dd>${il === 'il' ? 'Il' : 'Elle'} ${second ? 'travaille à' : 'tient'} ${escapeHtml(commerceEnPhrase(nomCommerce(state, x.commerce), x.sorte))}${second ? ', en second' : ''}. <button type="button" class="btn small" data-action="stage-open" data-window="commerce" data-commerce="${escapeHtml(x.commerce.id)}">Le commerce</button></dd>`;
+      // (la refonte de la fiche, lot B : un lien vers sa fenêtre, rien du commerce n'est redit ici)
+      const t = `${il === 'il' ? 'Il' : 'Elle'} ${second ? 'travaille à' : 'tient'} ${commerceEnPhrase(nomCommerce(state, x.commerce), x.sorte)}${second ? ', en second' : ''}`;
+      return `<dt>${x.icone} Commerce</dt><dd><button type="button" class="btn small" data-action="stage-open" data-window="commerce" data-commerce="${escapeHtml(x.commerce.id)}" title="${escapeHtml(t)}">${x.icone} ${escapeHtml(nomCommerce(state, x.commerce))}<span class="visually-hidden"> : ${escapeHtml(t)}</span></button>${second ? ' <span class="muted">en second</span>' : ''}</dd>`;
     }
     // (I5b : un commerce de la sorte est déjà ouvert, qui peut le prendre en second)
     if (x.rejoindre) {

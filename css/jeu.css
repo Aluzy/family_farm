@@ -4128,7 +4128,20 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .villageois-manque { display: block; font-size: 0.9em; color: var(--warn, #a0522d); }
 .villageois-tache-icone { font-size: 1.6em; width: 1.6em; text-align: center; flex-shrink: 0; }
 .villageois-ligne.villageois-tache.choisie { border-color: var(--rose); box-shadow: 0 0 0 2px var(--rose) inset; }
-.villageois-outils { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+/* (la refonte de la fiche, lot B : la tâche en jauge, les outils en cases, les pastilles) */
+.fiche-pastille { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 10px; background: rgba(107, 79, 42, 0.1); white-space: nowrap; }
+.fiche-tache, .fiche-bourse { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.fiche-tache-nom { font-weight: 700; }
+.fiche-jauge { display: inline-flex; align-items: center; gap: 4px; }
+.villageois-fiche .fiche-jauge .bar { width: 64px; }
+.fiche-produit { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.fiche-outils { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: 4px; }
+.fiche-outil { width: 44px; height: 44px; min-height: 0; padding: 0; }
+.fiche-outil .inv-slot-icon { font-size: 1.4rem; }
+.fiche-outil .inv-slot-icon .px { --pxs: 24px; }
+.fiche-outil.sien { border-color: var(--color-sun); }
+.fiche-outil.a-donner { opacity: 0.6; }
+.fiche-outil-geste { position: absolute; right: 2px; bottom: 0; font-weight: 700; font-size: 0.8rem; color: var(--color-earth, #6b4f2a); }
 .villageois-modal h3 { margin: 10px 0 4px; font-size: 1em; }
 .villageois-modal .btn.small { padding: 2px 8px; font-size: 0.85em; min-height: 0; }
 /* I6c : les traits de personnalité, sur une ligne de la fiche ; « ? » pour ceux qui restent à découvrir */

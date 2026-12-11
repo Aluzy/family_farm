@@ -442,6 +442,11 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   bulle, l'icône de ce qu'il fait — et un ℹ️ pour sa maison (à nommer, ✏️) et son arrivée. Dessous, une grille de
   titres et de valeurs (caractère, amitié, goûts, liens, tâche, outil, statut, bourse) : chaque valeur a son titre
   (un test le garde), et les mots s'accordent à son genre (employée, ce qu'elle produit).
+  Le lot B met le travail et l'argent en icônes : sa tâche, une jauge de ses actions du jour et ce qu'elles ont produit
+  en pastilles ; ses outils en cases (le sien, − pour le reprendre ; les tiens qu'il n'a pas, en pâle, + pour le lui
+  donner) ; son statut en une pastille (🤝 employé · 30 %, 🏷️ à son compte) ; son commerce, un lien vers sa fenêtre ;
+  sa bourse, ses pièces, sa part qui attend le bac (🧺), ses derniers achats (🛒), sa commande (⛴️). Les phrases sont
+  au survol et aux lecteurs d'écran.
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
   ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.
