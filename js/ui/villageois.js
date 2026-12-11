@@ -197,6 +197,11 @@ export function villageoisDepuisCarte(geste, id, o = {}) {
     // (I6a : l'amitié complète sa bulle ; un palier passé, un présent reçu : une notification. I9d, en ligne : une
     // commande, jouée chez soi puis par le monde, avec son amitié à soi ; le visiteur parle sans rien changer)
     const r = enLigne ? parlerEnLigne(id, o) : parlerVillageois(state, id, paroleVillageois(state, id, { ...o, heure: clockHours(state) }), { n: o.n });
+    // (la bulle : l'icône et le nom de son métier, sa tâche)
+    if (r && r.tache && !r.metier) {
+      const d = tacheDef(r.tache);
+      if (d) r.metier = { icone: d.icone, nom: d.nom };
+    }
     // (I6c : il a parlé d'un de ses traits, qui se révèle : la notification aussitôt)
     if (r && r.revele) direAvis();
     if (r && r.amitie) {
