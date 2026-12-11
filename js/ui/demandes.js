@@ -77,8 +77,10 @@ registerActions({
     persistState();
     refresh();
     notify(`📜 ${r.prenom} : « ${r.merci} » · 💛 +${r.points}${r.monte ? ' · un palier de plus !' : ''}`, { kind: 'info' });
-    if (dem && window.FarmStage && window.FarmStage.emotion) window.FarmStage.emotion(dem.membre, 'joie');
-    // (I6a : un villageois te remercie dans sa bulle)
-    if (dem && dem.hameau === HAMEAU_VILLAGE && window.FarmStage && window.FarmStage.villageoisDit) window.FarmStage.villageoisDit(dem.membre, r.merci, 4000);
+    // (I6a : un villageois te remercie dans sa bulle ; la refonte des bulles, lot C : en icônes, 😊 et ce qu'il te
+    // donne en retour, la phrase dite aux lecteurs d'écran)
+    const S = window.FarmStage, rendu = r.cadeau && DATA.OBJETS[r.cadeau.item];
+    const bulle = !!(dem && dem.hameau === HAMEAU_VILLAGE && S && S.villageoisDit && S.villageoisDit(dem.membre, r.merci, 4000, `😊 ${rendu ? `🎁 ${rendu.icone}` : '💛'}`));
+    if (dem && S && S.emotion) S.emotion(dem.membre, 'joie', { sansEmoji: bulle });
   },
 });
