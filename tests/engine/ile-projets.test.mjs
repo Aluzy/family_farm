@@ -1,7 +1,8 @@
 /* ==========================================================================
    Tests du moteur : les projets du village de l'île (js/engine/ile/projets.js ; docs/jeu.md E15, E17). Un à la
    fois, payé par la bourse du village dès qu'elle a la somme ; le village donne les blocs ; le bâtiment est fini quand
-   ils sont tous posés et que le meuble clé est dans une pièce close. Développer le port : le port monte d'un niveau.
+   son meuble clé est dans une pièce close aux murs du bâtiment (les blocs donnés ne se comptent pas). Développer le
+   port : le port monte d'un niveau.
    Lancer seul : node --test tests/engine/ile-projets.test.mjs
    ========================================================================== */
 
@@ -32,18 +33,20 @@ function partie(niveau = 2) {
   return s;
 }
 
-// Une pièce close de 8 × 7 cases (les murs autour : 34 cases) au nord-ouest du personnage : `murs` le nombre de murs
-// en pierre, quatre fenêtres, la porte au milieu du mur du bas (une porte dans un coin ne s'ouvre sur rien) ; le meuble clé accroché au mur du haut (la case sous lui : la pièce).
-function batir(s, cle) {
+// Une pièce close de 8 × (haut − 1) cases au nord-ouest du personnage (par défaut 8 × 7 : les murs autour, 34 cases) :
+// des murs `mur`, quatre fenêtres, la porte dans le mur du bas (une porte dans un coin ne s'ouvre sur rien) ; le meuble
+// clé accroché au mur du haut (la case sous lui : la pièce).
+function batir(s, cle, haut = 8, mur = 'mur_pierre') {
   const W = farmTerrain(s).LARGEUR,
     x0 = (s.monde.ici % W) - 20,
     y0 = Math.floor(s.monde.ici / W) - 20;
   const anneau = [];
-  for (let x = x0; x < x0 + 10; x++) anneau.push(y0 * W + x, (y0 + 8) * W + x);
-  for (let y = y0 + 1; y < y0 + 8; y++) anneau.push(y * W + x0, y * W + x0 + 9);
+  for (let x = x0; x < x0 + 10; x++) anneau.push(y0 * W + x, (y0 + haut) * W + x);
+  for (let y = y0 + 1; y < y0 + haut; y++) anneau.push(y * W + x0, y * W + x0 + 9);
   s.blocs = { ...s.blocs };
-  anneau.forEach((t, k) => (s.blocs[t] = k === 9 ? 'porte' : k < 6 && k > 1 ? 'mur_fenetre' : 'mur_pierre'));
+  anneau.forEach((t, k) => (s.blocs[t] = k === 9 ? 'porte' : k < 6 && k > 1 ? 'mur_fenetre' : mur));
   if (cle) s.blocsDessus = { ...(s.blocsDessus || {}), [y0 * W + x0 + 4]: cle };
+  return anneau.filter((t) => s.blocs[t] === mur).length;
 }
 
 test('un projet à la fois ; ses conditions (la place, la mairie d’abord)', () => {
@@ -90,7 +93,7 @@ test('la bourse du village paie dès qu’elle a la somme ; le village donne les
   assert.deepEqual(resteAPoser(s), PR.mairie.blocs);
 });
 
-test('le bâtiment fini : tous les blocs posés et le meuble clé dans une pièce close ; la mairie règle la taxe', () => {
+test('le bâtiment fini : le meuble clé dans une pièce close ; la mairie règle la taxe', () => {
   const s = partie();
   economie(s).bourse = PR.mairie.prix;
   choisirProjet(s, 'mairie');
@@ -104,6 +107,36 @@ test('le bâtiment fini : tous les blocs posés et le meuble clé dans une pièc
   assert.ok(reglerTaux(s, 10).ok);
   assert.match(refusProjet(s, 'mairie'), /déjà fait/);
   assert.equal(refusProjet(s, 'ecole'), null, 'les autres projets s’ouvrent');
+});
+
+test('les blocs donnés ne se comptent pas : une pièce plus petite, un mur perdu (la partie du jour 99)', () => {
+  const s = partie();
+  economie(s).bourse = PR.mairie.prix;
+  choisirProjet(s, 'mairie');
+  // (10 × 8 avec ses murs : 32 cases, 27 murs en pierre, quand le village en a donné 28)
+  const n = batir(s, 'tableau_liege', 7);
+  assert.ok(n < PR.mairie.blocs.mur_pierre, `${n} murs en pierre posés`);
+  assert.deepEqual(resteAPoser(s), { mur_pierre: PR.mairie.blocs.mur_pierre - n });
+  assert.equal(cleQuiManque(s), null, 'rien ne manque');
+  assert.equal(verifierProjet(s), true);
+  assert.equal(projetBati(s, 'mairie'), true);
+});
+
+test('le bâtiment a ses murs : une mairie en bois ne compte pas ; un tableau posé avant le paiement non plus', () => {
+  const s = partie();
+  batir(s, 'tableau_liege', 8, 'mur_bois');
+  economie(s).bourse = PR.mairie.prix;
+  choisirProjet(s, 'mairie');
+  assert.equal(verifierProjet(s), false, 'le tableau était là avant le paiement');
+  assert.match(cleQuiManque(s), /Tableau en liège : dans une pièce close \(des murs tout autour, aux murs en pierre/);
+  const W = farmTerrain(s).LARGEUR,
+    x0 = (s.monde.ici % W) - 20,
+    y0 = Math.floor(s.monde.ici / W) - 20;
+  s.blocsDessus[y0 * W + x0 + 6] = 'tableau_liege';
+  assert.equal(verifierProjet(s), false, 'un second tableau, mais la pièce est en bois');
+  assert.match(cleQuiManque(s), /des murs en pierre tout autour/);
+  batir(s, null);
+  assert.equal(verifierProjet(s), true, 'les murs refaits en pierre');
 });
 
 test('le tableau en liège sur la façade (la face du mur qu’on voit dehors) compte aussi ; sinon la fenêtre dit ce qui manque', () => {
