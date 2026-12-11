@@ -542,6 +542,11 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   dans le coffre du commerce) ; une pièce pas encore apprise, en grisé, 🔒 et les 💛 du palier d'amitié qui l'apprend ;
   les commandes en attente en tête (⏳ leurs dessins · 1/3), la cave du fromager en une ligne. Les explications de
   chaque carte sont dans son ℹ️.
+  Les notifications (lot C) : une vente, « 🏪 Paul · 🔩 · +8 💰 (Forge du Coq) » ; les ventes d'un commerce dans la même
+  heure s'ajoutent à la notification affichée (« 🏪 Paul, Léa · 2🔩 🪚 · +23 💰 ») ; une commande prête, « 📦 Commande
+  prête : 4 🔩 clous · dans ton inventaire ». Sur la fiche du villageois, son envie dit ses conditions en mots courts
+  (« ⛏️ 6/10 j », « 💛💛 cordial (+15) », « 🏪 un comptoir », « 🏘️ 2/4 villageois · ⚓ port niv. 2 » : le `court` de
+  `conditionsCommerce`), la phrase entière au survol et aux lecteurs d'écran.
   Une notification est du texte : rien ne s'y échappe en HTML (tests/engine/notifications-texte).
 
 ### 9.6 Les projets du village

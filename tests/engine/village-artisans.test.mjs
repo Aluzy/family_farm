@@ -92,6 +92,9 @@ test('les conditions : l\'envie, l\'affinité, le local ; la fiche dit ce qui ma
   let C = conditionsCommerce(s, v.id, 'forge');
   assertEqual([C.ok, C.envie.ok, C.amitie.ok, C.local.ok], [false, false, false, false], 'rien encore');
   assert(/10 jours/.test(C.envie.texte) && /cordial/.test(C.amitie.texte) && /enclume/.test(C.local.texte), `dit : ${C.envie.texte} / ${C.amitie.texte} / ${C.local.texte}`);
+  // (la refonte des textes des commerces, lot C : les mêmes en mots courts, pour la fiche)
+  assertEqual([C.envie.court, C.amitie.court.replace(/ \(\+\d+\)$/, ''), C.local.court], [`${DATA.TACHES.LISTE.pierre.icone} 0/10 j`, '💛💛 cordial', '🏠 un local à bâtir'], 'en mots courts');
+  assert(/^🏘️/.test(C.plafond.court) || /⚓/.test(C.plafond.court), `le plafond : ${C.plafond.court}`);
   assert(!ouvrirCommerce(s, v.id, 'forge').ok, 'refusé');
   v.envies = { forge: s.day };
   ajouterAmitie(s, v.id, SEUIL);
