@@ -350,6 +350,16 @@ function manqueLocal(state, sorte) {
   return 'un local libre : celui-ci est déjà tenu';
 }
 
+// La même chose en mots courts, pour la fiche du villageois (la refonte des textes des commerces, lot C).
+function manqueLocalCourt(state, sorte) {
+  const L = locaux(state, sorte);
+  if (localLibre(state, sorte)) return '🏠 le local est prêt';
+  if (!L.length) return '🏠 un local à bâtir';
+  if (L[0].comptoir === null) return '🏪 un comptoir';
+  if (L[0].enseigne === null) return '🪧 l\'enseigne dehors';
+  return '🏠 un local libre';
+}
+
 // Le poste de l'artisan (taches.js, le lieu « commerce ») : la case libre devant son établi (dessous, sinon à côté), dans
 // la pièce, tourné vers lui. → [{ case, vers, dedans }] ou [] (le local n'est plus complet : la tâche attend).
 export function postesCommerce(state, v) {
@@ -441,12 +451,13 @@ export function plafondCommerces(state) {
 // La condition du plafond, pour la fiche : { ok, texte }.
 function conditionPlafond(state) {
   const P = plafondCommerces(state), s = (k) => (k > 1 ? 's' : '');
-  if (P.ouverts < P.max) return { ok: true, texte: P.max === Infinity ? 'Le village peut tenir un commerce de plus.' : `Le village peut tenir ${P.max} commerce${s(P.max)} (${P.ouverts} ouvert${s(P.ouverts)}).` };
-  if (!P.prochain) return { ok: false, texte: `Le village tient déjà tous ses commerces (${P.ouverts}).` };
+  if (P.ouverts < P.max) return { ok: true, texte: P.max === Infinity ? 'Le village peut tenir un commerce de plus.' : `Le village peut tenir ${P.max} commerce${s(P.max)} (${P.ouverts} ouvert${s(P.ouverts)}).`, court: P.max === Infinity ? '🏘️ de la place' : `🏘️ ${P.ouverts}/${P.max} commerces` };
+  if (!P.prochain) return { ok: false, texte: `Le village tient déjà tous ses commerces (${P.ouverts}).`, court: `🏘️ ${P.ouverts}/${P.ouverts} commerces` };
   const manque = [];
   if (P.villageois < P.prochain.villageois) manque.push(`${P.prochain.villageois} villageois (${P.villageois} aujourd'hui)`);
   if (P.port < P.prochain.port) manque.push(`le port au niveau ${P.prochain.port} (${P.port} aujourd'hui)`);
-  return { ok: false, texte: `Un ${P.prochain.rang === 1 ? 'premier' : `${P.prochain.rang}e`} commerce attend ${manque.join(' et ')}.` };
+  const court = [P.villageois < P.prochain.villageois ? `🏘️ ${P.villageois}/${P.prochain.villageois} villageois` : '', P.port < P.prochain.port ? `⚓ port niv. ${P.prochain.port}` : ''].filter(Boolean).join(' · ');
+  return { ok: false, texte: `Un ${P.prochain.rang === 1 ? 'premier' : `${P.prochain.rang}e`} commerce attend ${manque.join(' et ')}.`, court };
 }
 
 // Les conditions d'ouverture du commerce `sorte` par le villageois `vid` : { ok, envie: { ok, texte }, amitie: { ok,
@@ -463,9 +474,11 @@ export function conditionsCommerce(state, vid, sorte) {
   const deja = commerceDuVillageois(state, vid);
   const Il = v.genre === 'm' ? 'Il' : 'Elle', lui = v.genre === 'm' ? 'lui' : 'elle';
   const out = {
-    envie: { ok: envie, texte: envie ? `${Il} en a envie (depuis le jour ${v.envies[sorte]}).` : `${Il} en aura envie après ${J} jours à « ${T.nom || d.tache} » (${Math.min(fait, J)} / ${J}).` },
-    amitie: { ok: p >= voulu, texte: p >= voulu ? `Votre amitié est « ${nomPalier(p)} ».` : `Il faut être « ${nomPalier(voulu)} » avec ${lui} (encore ${pts} point${pts > 1 ? 's' : ''} d'amitié).`, manque: p >= voulu ? 0 : pts },
-    local: { ok: !manque, texte: manque ? `Il manque ${manque}.` : 'Le local est bâti.' },
+    // (`court` : les mêmes, en mots courts, pour la fiche du villageois ; `texte` reste la phrase entière, au survol, aux
+    // lecteurs d'écran et dans les refus)
+    envie: { ok: envie, texte: envie ? `${Il} en a envie (depuis le jour ${v.envies[sorte]}).` : `${Il} en aura envie après ${J} jours à « ${T.nom || d.tache} » (${Math.min(fait, J)} / ${J}).`, court: envie ? '💭 en a envie' : `${T.icone || '🔨'} ${Math.min(fait, J)}/${J} j` },
+    amitie: { ok: p >= voulu, texte: p >= voulu ? `Votre amitié est « ${nomPalier(p)} ».` : `Il faut être « ${nomPalier(voulu)} » avec ${lui} (encore ${pts} point${pts > 1 ? 's' : ''} d'amitié).`, manque: p >= voulu ? 0 : pts, court: `${'💛'.repeat(Math.max(1, voulu))} ${nomPalier(voulu)}${p >= voulu ? '' : ` (+${pts})`}` },
+    local: { ok: !manque, texte: manque ? `Il manque ${manque}.` : 'Le local est bâti.', court: manqueLocalCourt(state, sorte) },
     plafond: conditionPlafond(state),
     deja,
   };
@@ -571,9 +584,9 @@ export function conditionsSecond(state, vid, cid) {
   const n = villageoisDe(state).length, voulu = Math.max(2, Math.floor(Number(D.VILLAGEOIS) || 2));
   const l = localDe(state, c), postes = l && l.complet ? casesDevantEtabli(state, c, l).length : 0;
   const out = {
-    village: { ok: n >= voulu, texte: n >= voulu ? `Le village a ${n} villageois : assez pour tenir ${minuscule(defCommerce(c.sorte).nom)} à deux.` : `Il faut un village de ${voulu} villageois pour la tenir à deux (encore ${voulu - n}).` },
+    village: { ok: n >= voulu, texte: n >= voulu ? `Le village a ${n} villageois : assez pour tenir ${minuscule(defCommerce(c.sorte).nom)} à deux.` : `Il faut un village de ${voulu} villageois pour la tenir à deux (encore ${voulu - n}).`, court: `🏘️ ${Math.min(n, voulu)}/${voulu} villageois` },
     envie: base.envie, amitie: base.amitie,
-    poste: { ok: postes >= 2, texte: postes >= 2 ? 'Il y a la place pour deux devant l\'établi.' : 'Il faut deux cases libres devant l\'établi (ou à ses côtés).' },
+    poste: { ok: postes >= 2, texte: postes >= 2 ? 'Il y a la place pour deux devant l\'établi.' : 'Il faut deux cases libres devant l\'établi (ou à ses côtés).', court: postes >= 2 ? '🧍🧍 deux places' : '🧍 deux places à l\'établi' },
   };
   out.ok = out.village.ok && out.envie.ok && out.amitie.ok && out.poste.ok;
   return out;

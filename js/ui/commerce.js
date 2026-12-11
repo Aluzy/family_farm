@@ -4,6 +4,7 @@ import { setupPending } from '../engine/depart.js';
 import { asleep } from '../engine/night.js';
 import { porteeRayon } from '../engine/inventory.js';
 import { trouverVillageois } from '../engine/villageois.js';
+import { clockHours } from '../engine/clock.js';
 import { avanceeDuLot } from '../engine/taches.js';
 import {
   auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, defCommerce, entreesDuLot, etatCommerce, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
@@ -208,6 +209,10 @@ function lettresHtml(c) {
 
 /* -- la fiche du villageois -- */
 
+// Une condition de son envie (la refonte des textes des commerces, lot C) : ✅ ou ⏳ et ses mots courts ; la phrase
+// entière au survol et aux lecteurs d'écran.
+const puceCondition = (k) => (k ? `<li title="${escapeHtml(k.texte)}">${k.ok ? '✅' : '⏳'} <span aria-hidden="true">${escapeHtml(k.court || k.texte)}</span><span class="visually-hidden">${escapeHtml(k.texte)}</span></li>` : '');
+
 // Sa fiche : son envie d'un commerce (ce qui manque, « Ouvrir »), ou le commerce qu'il tient.
 export function commerceFicheHtml(id) {
   const v = trouverVillageois(state, id);
@@ -220,19 +225,19 @@ export function commerceFicheHtml(id) {
     }
     // (I5b : un commerce de la sorte est déjà ouvert, qui peut le prendre en second)
     if (x.rejoindre) {
-      const R = x.rejoindre.conditions, p = (k) => `<li>${R[k].ok ? '✅' : '⏳'} ${escapeHtml(R[k].texte)}</li>`, cid = escapeHtml(x.rejoindre.commerce.id);
+      const R = x.rejoindre.conditions, p = (k) => puceCondition(R[k]), cid = escapeHtml(x.rejoindre.commerce.id);
       const ou = commerceEnPhrase(nomCommerce(state, x.rejoindre.commerce), x.sorte);
       return `<dt>💭 Envie</dt><dd class="commerce-envie"><strong>${il === 'il' ? 'Il' : 'Elle'} aimerait travailler à ${escapeHtml(ou)}.</strong>
         <ul class="commerce-conditions">${['village', 'envie', 'amitie', 'poste'].map(p).join('')}</ul>
         ${gestePermis('commerce.rejoindre', { id, commerce: x.rejoindre.commerce.id }) ? `<button type="button" class="btn small primary" data-action="commerce-rejoindre" data-id="${e}" data-commerce="${cid}"${R.ok ? '' : ' disabled'} id="commerce-rejoindre">${x.icone} Rejoindre ${escapeHtml(ou)}</button>` : '<span class="muted">🔒 Le propriétaire de l\'île en décide.</span>'}
-        <span class="muted">À deux, ils font deux fois plus de lots, sans machine : l'un file et tisse, l'autre coud.</span></dd>`;
+        <span class="muted">À deux : deux fois plus de lots.</span></dd>`;
     }
-    const C = x.conditions, puce = (k) => `<li>${C[k].ok ? '✅' : '⏳'} ${escapeHtml(C[k].texte)}</li>`;
+    const C = x.conditions, puce = (k) => puceCondition(C[k]);
     return `<dt>💭 Envie</dt><dd class="commerce-envie"><strong>${il === 'il' ? 'Il' : 'Elle'} aimerait ouvrir ${escapeHtml((defCommerce(x.sorte) || {}).un || x.nom.toLowerCase())}.</strong>
         <ul class="commerce-conditions">${['envie', 'amitie', 'local', 'plafond'].filter((k) => C[k]).map(puce).join('')}</ul>
         ${gestePermis('commerce.ouvrir', { id, sorte: x.sorte }) ? `<button type="button" class="btn small primary" data-action="commerce-ouvrir" data-id="${e}" data-sorte="${escapeHtml(x.sorte)}"${C.ok ? '' : ' disabled'} id="commerce-ouvrir">${x.icone} Ouvrir ${escapeHtml(x.nom.toLowerCase())}</button>`
     : suggestionHtml(e, x, C)}
-        <span class="muted">Rien ne presse : son envie ne s'éteint pas. Ouverte, ${il} y deviendra ${il === 'il' ? 'artisan' : 'artisane'}, à la place de sa tâche.</span></dd>`;
+        <span class="muted" title="Rien ne presse : son envie ne s'éteint pas. Ouverte, ${il} y deviendra ${il === 'il' ? 'artisan' : 'artisane'}, à la place de sa tâche.">Ouvert, ${il} quitte sa tâche ; son envie ne s'éteint pas.</span></dd>`;
   }).join('');
 }
 
@@ -248,6 +253,15 @@ function suggestionHtml(e, x, C) {
 
 let annonce = null;
 
+// Le texte d'une notification de ventes cumulées (`t` : { pieces, 'o:<objet>': n, 'v:<prénom>': n }) : qui a acheté
+// (deux prénoms, puis « +n »), quoi (les dessins, et combien), ce que le commerce a gagné.
+function venteTexte(t, nomCommerce) {
+  const qui = Object.keys(t).filter((k) => k.startsWith('v:')).map((k) => k.slice(2));
+  const quoi = Object.entries(t).filter(([k]) => k.startsWith('o:')).map(([k, n]) => `${n > 1 ? n : ''}${OBJ(k.slice(2)) ? OBJ(k.slice(2)).icone : ''}`).join(' ');
+  const gens = qui.length > 2 ? `${qui.slice(0, 2).join(', ')} +${qui.length - 2}` : qui.join(', ');
+  return `🏪 ${gens} · ${quoi} · +${formatCoins(t.pieces || 0)} 💰 (${nomCommerce})`;
+}
+
 // À chaque image (js/ui/loop.js) : les ventes au comptoir, les commandes livrées ; au réveil, une envie née, une pièce
 // apprise. → vrai s'il y a eu quelque chose.
 export function watchCommerces() {
@@ -257,10 +271,14 @@ export function watchCommerces() {
   for (const a of avisNeufs(prendreAvisCommerces(state), (x) => `${x.commerce}:${x.sorte}:${x.id || ''}:${x.objet}:${x.n || x.prix || ''}`)) {
     const c = commercesOuverts(state).find((x) => x.id === a.commerce), nom = c ? nomCommerce(state, c) : 'Le commerce';
     if (a.sorte === 'vente') {
-      const v = trouverVillageois(state, a.id);
-      const pour = { outil: ' (pour son outil)', repas: ' (pour son repas)', maison: ' (pour sa maison)', vetement: ` (${ilElle(v)} n'en avait pas)` }[a.pour] || ' (pour son outil)';
-      if (v) notify(`🏪 ${v.prenom} a acheté ${nomTexte(a.objet)}${teinteTexte(a.objet, a.teinte)} à ${commerceEnPhrase(nom, c && c.sorte)}${a.envie === 'besoin' ? pour : a.envie === 'adore' ? ' ❤️' : ''} : ${formatCoins(a.prix)} 💰 pour l'artisan.`, { kind: 'info' });
-    } else if (a.sorte === 'commande') notify(`📦 Ta commande est prête : ${a.n > 1 ? `${a.n} × ` : ''}${nomTexte(a.objet)}${a.facon ? ' (à façon)' : ''}${a.cave ? ', sortie de cave' : ''}, dans ton inventaire${/^meuble_/.test(a.objet) ? ' (à poser dans la maison)' : ''}.`, { kind: 'succes' });
+      // (la refonte des textes des commerces, lot C : « 🏪 Paul · 🔩 · +8 💰 » ; les ventes d'un commerce dans la même
+      // heure s'ajoutent à la même notification, tant qu'elle est affichée : « 🏪 Paul, Léa · 2🔩 🪚 · +23 💰 »)
+      const v = trouverVillageois(state, a.id), o = OBJ(a.objet);
+      if (v && o) {
+        const cle = `commerce-vente:${a.commerce}:${state.day}:${Math.floor(clockHours(state))}`;
+        notify(null, { kind: 'info', cumul: { cle, quantites: { pieces: a.prix, [`o:${a.objet}`]: 1, [`v:${v.prenom}`]: 1 }, texte: (t) => venteTexte(t, nom) } });
+      }
+    } else if (a.sorte === 'commande') notify(`📦 Commande prête : ${a.n > 1 ? `${a.n} ` : ''}${OBJ(a.objet) ? OBJ(a.objet).icone : ''} ${OBJ(a.objet) ? OBJ(a.objet).nom.toLowerCase() : a.objet} · dans ton inventaire${/^meuble_/.test(a.objet) ? ', à poser' : ''}.`, { kind: 'succes' });
     n++;
   }
   if (!asleep(state) && annonce !== state.day && state.nuit) {
