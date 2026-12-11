@@ -44,6 +44,16 @@ export function demandeHtml(id) {
     <button type="button" class="btn${ok ? ' primary' : ''}" data-action="demande-rendre" data-id="${escapeHtml(dem.id)}"${ok ? '' : ' disabled'}>${ok ? `Donner ${dem.n} × ${nom(dem.objet)}` : `Il t'en manque ${formatQty(dem.n - a)}`}</button></div>`;
 }
 
+// Sa demande, sur sa fiche (la refonte de la fiche, lot C : en pastille) : combien de quoi, ce que tu en as, le temps
+// qui reste ; ce qu'il dit au survol. Elle se rend dans « 🎁 Offrir ».
+export function demandeCourteHtml(id) {
+  const dem = demandeDe(state, id);
+  if (!dem) return '';
+  const a = countItem(state, dem.objet), O = DATA.OBJETS[dem.objet] || { icone: '', nom: dem.objet };
+  const t = `${dem.n} × ${O.nom.toLowerCase()} · tu en as ${formatQty(a)} · ${reste(dem)} · « ${texteDemande(dem)} »`;
+  return `<span class="fiche-pastille${a >= dem.n ? ' prete' : ''}" title="${escapeHtml(t)}">📜 ${dem.n} ${O.icone} · <span class="num">${formatQty(Math.min(a, dem.n))}/${dem.n}</span>${a >= dem.n ? ' ✓' : ''}<span class="visually-hidden"> : ${escapeHtml(t)}</span></span>`;
+}
+
 // Le carnet des demandes.
 function ouvrirCarnet() {
   const L = demandesOuvertes(state);

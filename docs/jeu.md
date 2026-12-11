@@ -447,6 +447,11 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   donner) ; son statut en une pastille (🤝 employé · 30 %, 🏷️ à son compte) ; son commerce, un lien vers sa fenêtre ;
   sa bourse, ses pièces, sa part qui attend le bac (🧺), ses derniers achats (🛒), sa commande (⛴️). Les phrases sont
   au survol et aux lecteurs d'écran.
+  Le lot C fait de même pour l'amitié et la journée : la jauge et ses points (le palier suivant au survol), 🤝 sans
+  bouder ; ses goûts en pastilles (❤️ 👍 👎 et les objets ; « ? » tant qu'on n'en connaît aucun) ; le présent qu'il
+  garde (🎁 3 🪵), sa demande (📜 4 🪨 · 0/4) ; deux gestes, 🎁 Offrir et 🍽️ Inviter ; ses liens, un portrait, le
+  prénom et l'icône du lien (aucune ligne tant qu'il ne connaît personne) ; sa journée dans l'en-tête (😴 au repos,
+  🍽️ −2 ou 🍲 +1 selon son repas, 🍽️ 😴 sans repas à midi).
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
   ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.

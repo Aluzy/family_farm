@@ -18,7 +18,7 @@ import {
 import { hasTool, toolDef } from '../engine/outils.js';
 import { HAMEAU_VILLAGE } from '../engine/amitie.js';
 import { amitieVillageois, donnerPresent, parlerVillageois } from '../engine/villageois-amitie.js';
-import { demandeHtml } from './demandes.js';
+import { demandeCourteHtml } from './demandes.js';
 import { itemsText } from './common.js';
 import { persoHtml } from './famille.js';
 import { plancheAvecChargement } from './apparence.js';
@@ -425,30 +425,49 @@ function apres(r, id, texte) {
 /* ---------- I6a : l'amitié ---------- */
 
 const GOUTS = { adore: ['❤️', 'Adore'], aime: ['👍', 'Aime'], deteste: ['👎', 'Déteste'] };
-const nomObjet = (o) => (DATA.OBJETS[o] ? `${DATA.OBJETS[o].icone} ${escapeHtml(DATA.OBJETS[o].nom)}` : escapeHtml(o));
 
-// Sa jauge d'amitié : le palier, la barre, ce qu'il reste jusqu'au suivant.
+// Sa jauge d'amitié : le palier, la barre, ses points ; ce qu'il reste jusqu'au palier suivant, au survol.
 function jaugeAmitie(A) {
   const suite = A.prochain !== null ? `encore ${A.prochain - A.pts} pour « ${DATA.AMITIE.ECHELLE.NOMS[A.palier + 1]} »` : 'le plus haut palier';
-  return `<span class="ami-palier">💛 ${escapeHtml(A.nom)}</span> <span class="ami-jauge grande" role="img" aria-label="Amitié : ${A.pts} sur ${A.max}"><span style="width:${Math.round((A.pts * 100) / A.max)}%"></span></span> <span class="muted num">${A.pts}/${A.max} · ${suite}</span>`;
+  return `<span class="ami-palier">💛 ${escapeHtml(A.nom)}</span> <span class="ami-jauge grande" role="img" aria-label="Amitié : ${A.pts} sur ${A.max}, ${suite}" title="${suite}"><span style="width:${Math.round((A.pts * 100) / A.max)}%"></span></span> <span class="muted num">${A.pts}/${A.max}</span>`;
 }
 
-// Ce que la fiche dit de l'amitié : le palier, les goûts connus, le présent qu'il garde, sa demande, les gestes.
+// Une pastille de la fiche : `html` à voir, `t` la phrase (au survol et aux lecteurs d'écran).
+const pastille = (html, t, cls = '') => `<span class="fiche-pastille${cls}" title="${escapeHtml(t)}">${html}<span class="visually-hidden"> : ${escapeHtml(t)}</span></span>`;
+const iconeObjet = (o) => `<span title="${escapeHtml(DATA.OBJETS[o].nom)}" role="img" aria-label="${escapeHtml(DATA.OBJETS[o].nom)}">${DATA.OBJETS[o].icone}</span>`;
+
+// Ce que la fiche dit de l'amitié (la refonte de la fiche, lot C : en icônes) : le palier, ses goûts connus en
+// pastilles (❤️ 👍 👎 et les objets), le présent qu'il garde, sa demande, les deux gestes.
 function amitieHtml(id, f) {
   const A = amitieVillageois(state, id);
   if (!A) return '';
-  const e = escapeHtml(id), il = f.genre === 'm' ? 'il' : 'elle';
+  const e = escapeHtml(id), il = f.genre === 'm' ? 'il' : 'elle', Il = il === 'il' ? 'Il' : 'Elle';
   const par = { adore: [], aime: [], deteste: [] };
-  for (const [it, g] of Object.entries(A.gouts)) if (par[g] && DATA.OBJETS[it]) par[g].push(nomObjet(it));
-  const gouts = Object.entries(par).filter(([, l]) => l.length).map(([g, l]) => `<li>${GOUTS[g][0]} ${GOUTS[g][1]} : ${l.join(', ')}</li>`).join('');
-  // (dans la valeur de l'amitié, jamais seule : une valeur sans son titre décale toute la grille de la fiche)
-  const sansHumeur = A.sansHumeur ? `<span class="muted fiche-sans-humeur">🤝 ${il === 'il' ? 'Il' : 'Elle'} accepte une tâche qu'${il} n'aime pas sans perdre d'humeur.</span>` : '';
+  for (const [it, g] of Object.entries(A.gouts)) if (par[g] && DATA.OBJETS[it]) par[g].push(it);
+  const gouts = Object.entries(par).filter(([, l]) => l.length)
+    .map(([g, l]) => `<span class="fiche-pastille"><span aria-hidden="true">${GOUTS[g][0]}</span><span class="visually-hidden">${GOUTS[g][1]} :</span> ${l.map(iconeObjet).join(' ')}</span>`).join('');
+  const inconnus = pastille('?', `Tu ne connais pas encore ses goûts : offre-lui un cadeau, ou deviens son ami${f.genre === 'm' ? '' : 'e'}, ${il} te les dira`, ' inconnu');
+  const sansHumeur = A.sansHumeur ? pastille('🤝 sans bouder', `${Il} accepte une tâche qu'${il} n'aime pas sans perdre d'humeur`) : '';
+  const present = A.present ? pastille(`🎁 ${A.present.n} ${iconeObjet(A.present.objet)}`, `${Il} garde ${A.present.n} × ${DATA.OBJETS[A.present.objet] ? DATA.OBJETS[A.present.objet].nom.toLowerCase() : A.present.objet} pour toi : va lui dire bonjour !`) : '';
   return `<dt>💛 Amitié</dt><dd class="ami-ligne">${jaugeAmitie(A)}${sansHumeur}</dd>
-      <dt>🍽️ Goûts</dt><dd>${gouts ? `<ul class="ami-gouts">${gouts}</ul>` : `<span class="muted">Tu ne connais pas encore ses goûts : offre-lui un cadeau, ou deviens son ami${f.genre === 'm' ? '' : 'e'}, ${il} te les dira.</span>`}</dd>
-      ${A.present ? `<dt>🎁 Un présent</dt><dd>${il === 'il' ? 'Il' : 'Elle'} garde ${nomObjet(A.present.objet)} × ${A.present.n} pour toi : va lui dire bonjour !</dd>` : ''}
-      ${A.demande ? `<dt>📜 Demande</dt><dd>${demandeHtml(id)}</dd>` : ''}
+      <dt>🍽️ Goûts</dt><dd class="fiche-gouts">${gouts || inconnus}</dd>
+      ${present ? `<dt>🎁 Présent</dt><dd>${present}</dd>` : ''}
+      ${A.demande ? `<dt>📜 Demande</dt><dd>${demandeCourteHtml(id)}</dd>` : ''}
       <dt></dt><dd class="villageois-amitie-gestes"><button type="button" class="btn small" data-action="ami-offrir-open" data-hameau="${HAMEAU_VILLAGE}" data-id="${e}" id="villageois-offrir">🎁 Offrir</button>
-        <button type="button" class="btn small" data-action="evt-open" data-jour="${state.day + 1}" data-qui="${HAMEAU_VILLAGE}|${e}">🍽️ L'inviter à un repas</button></dd>`;
+        <button type="button" class="btn small" data-action="evt-open" data-jour="${state.day + 1}" data-qui="${HAMEAU_VILLAGE}|${e}" title="L'inviter à un repas">🍽️ Inviter</button></dd>`;
+}
+
+// (lot C : sa journée en pastilles dans l'en-tête — le repos, le repas de la nuit, celui de midi ; rien quand tout va)
+function journeeHtml(f) {
+  const il = f.genre === 'm' ? 'il' : 'elle', Il = il === 'il' ? 'Il' : 'Elle', pl = (n) => `${n} action${n > 1 ? 's' : ''}`;
+  const L = [];
+  if (f.repos) L.push(pastille('😴', `Aujourd'hui, ${il} se repose (sans lit la nuit dernière)`));
+  else if (f.cadence < 0) L.push(pastille(`🍽️ <span class="num">−${-f.cadence}</span>`, `${Il} n'a pas mangé à sa faim : ${pl(-f.cadence)} de moins aujourd'hui`));
+  else if (f.cadence > 0) L.push(pastille(`🍲 <span class="num">+${f.cadence}</span>`, `${Il} a mangé un plat : ${pl(f.cadence)} de plus aujourd'hui`));
+  const m = f.midi;
+  if (m && m.faim) L.push(pastille('🍽️ 😴', `${Il} n'a pas trouvé de quoi manger à midi : ${il} se repose cet après-midi`));
+  else if (m && m.bonus > 0) L.push(pastille(`🍲 <span class="num">+${m.bonus}</span>`, `${Il} a mangé un plat à midi : ${pl(m.bonus)} de plus cet après-midi`));
+  return L.join('');
 }
 
 /* ---------- I6c : les traits ---------- */
@@ -482,6 +501,7 @@ function enTeteHtml(id, f) {
       <div class="fiche-etat">
         <span class="fiche-humeur" title="${escapeHtml(humeur)}"><span aria-hidden="true">${HUMEUR_ICONE[f.humeur] || '🙂'}</span><span class="visually-hidden">Humeur : ${escapeHtml(humeur)}</span> ${bonheurHtml(f)}</span>
         ${coeurs}
+        ${journeeHtml(f)}
         ${metier ? `<span class="fiche-metier" title="${escapeHtml(metier[1])}"><span aria-hidden="true">${metier[0]}</span><span class="visually-hidden">${escapeHtml(metier[1])}</span></span>` : ''}
       </div>
       <div class="commerce-volets"><details class="commerce-volet" id="villageois-info"><summary title="Sa maison, son arrivée">ℹ️<span class="visually-hidden"> Sa maison, son arrivée</span></summary><div>
@@ -493,18 +513,6 @@ function enTeteHtml(id, f) {
 export function ouvrirFicheVillageois(id) {
   const f = ficheVillageois(state, id);
   if (!f) return;
-  const il = f.genre === 'm' ? 'il' : 'elle', pl = (n) => `${n} action${n > 1 ? 's' : ''}`;
-  // (F19 : la cadence du jour, d'après son repas de la nuit)
-  const repos = f.repos
-    ? `<p class="muted">😴 Aujourd'hui, ${il} se repose (sans lit la nuit dernière).</p>`
-    : f.cadence < 0 ? `<p class="muted">🍽️ ${il === 'il' ? 'Il' : 'Elle'} n'a pas mangé à sa faim : ${pl(-f.cadence)} de moins aujourd'hui.</p>`
-    : f.cadence > 0 ? `<p class="muted">🍲 ${il === 'il' ? 'Il' : 'Elle'} a mangé un plat : ${pl(f.cadence)} de plus aujourd'hui.</p>` : '';
-  // (F20 : son repas de midi règle son après-midi)
-  const Il = il === 'il' ? 'Il' : 'Elle', m = f.midi;
-  const midi = !m ? ''
-    : m.faim ? `<p class="muted">🍽️ ${Il} n'a pas trouvé de quoi manger à midi : ${il} se repose cet après-midi.</p>`
-    : m.bonus > 0 ? `<p class="muted">🍲 ${Il} a mangé un plat à midi : ${pl(m.bonus)} de plus cet après-midi.</p>`
-    : `<p class="muted">🍽️ ${Il} a mangé à midi.</p>`;
   openModal(`
     ${enTeteHtml(id, f)}
     <dl class="villageois-fiche">
@@ -516,7 +524,6 @@ export function ouvrirFicheVillageois(id) {
       ${f.enfant ? '' : bourseFicheHtml(id)}
     </dl>
     ${f.enfant ? '' : `<details class="fiche-competences"><summary>🏅 Compétences</summary>${competencesHtml(trouverVillageois(state, id))}</details>`}
-    ${repos}${midi}
     <button type="button" class="btn primary" data-action="close-modal" id="villageois-close">Fermer</button>`, { labelledBy: 'villageois-title', className: 'modal bois villageois-modal', focus: '#villageois-close', preventScroll: true });
 }
 
