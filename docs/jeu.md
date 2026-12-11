@@ -437,6 +437,11 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   qu'il a comptés (trois, deux, un, aucun) ; un goût qu'il te confie, ❤️ (👍, 👎) et l'objet, noté sur sa fiche ; une
   demande rendue, 😊 et ce qu'il te donne en retour. La phrase reste dite aux lecteurs d'écran, et le toucher à ce
   moment-là la lit.
+- **Sa fiche** (`js/ui/villageois.js` ouvrirFicheVillageois ; la refonte de la fiche, lot A) : un en-tête en icônes
+  — son portrait, son prénom, la tête de son humeur et sa barre de bonheur, l'amitié en quatre cœurs comme dans sa
+  bulle, l'icône de ce qu'il fait — et un ℹ️ pour sa maison (à nommer, ✏️) et son arrivée. Dessous, une grille de
+  titres et de valeurs (caractère, amitié, goûts, liens, tâche, outil, statut, bourse) : chaque valeur a son titre
+  (un test le garde), et les mots s'accordent à son genre (employée, ce qu'elle produit).
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
   ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.

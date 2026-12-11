@@ -308,14 +308,14 @@ function statutHtml(v) {
   const e = escapeHtml(v.id), S = DATA.ILE.ECONOMIE.SALAIRE;
   const statut = v.compte
     ? `🏷️ À son compte <button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="">L'employer</button>`
-    : `🤝 Employé (${S} % de ce qu'${ilElle(v)} rapporte, payé la nuit) <button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="1">À son compte</button>`;
+    : `🤝 Employé${v.genre === 'm' ? '' : 'e'} (${S} % de ce qu'${ilElle(v)} rapporte, payé la nuit) <button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="1">À son compte</button>`;
   const panier = v.compte
     ? Object.entries(v.panier || {})
         .filter(([o, n]) => n > 0 && DATA.OBJETS[o] && valeurIle(o) > 0)
         .map(([o, n]) => `<button type="button" class="btn small" data-action="villageois-acheter" data-id="${e}" data-objet="${o}">${icone(o)} ${escapeHtml(DATA.OBJETS[o].nom)} ×${n} · ${valeurIle(o)} 💰</button>`)
         .join(' ')
     : '';
-  return `<dt>💼 Statut</dt><dd>${statut}</dd>${v.compte ? `<dt>🧺 Il vend</dt><dd>${panier || '<span class="muted">rien pour l\'instant</span>'}</dd>` : ''}`;
+  return `<dt>💼 Statut</dt><dd>${statut}</dd>${v.compte ? `<dt>🧺 ${v.genre === 'm' ? 'Il' : 'Elle'} vend</dt><dd>${panier || '<span class="muted">rien pour l\'instant</span>'}</dd>` : ''}`;
 }
 
 // Ce que dit la fiche de sa tâche : la tâche, où il en est aujourd'hui, ce qui lui manque, son outil.
@@ -421,8 +421,9 @@ function amitieHtml(id, f) {
   const par = { adore: [], aime: [], deteste: [] };
   for (const [it, g] of Object.entries(A.gouts)) if (par[g] && DATA.OBJETS[it]) par[g].push(nomObjet(it));
   const gouts = Object.entries(par).filter(([, l]) => l.length).map(([g, l]) => `<li>${GOUTS[g][0]} ${GOUTS[g][1]} : ${l.join(', ')}</li>`).join('');
-  const sansHumeur = A.sansHumeur ? `<dd class="muted">🤝 ${il === 'il' ? 'Il' : 'Elle'} accepte une tâche qu'${il} n'aime pas sans perdre d'humeur.</dd>` : '';
-  return `<dt>💛 Amitié</dt><dd class="ami-ligne">${jaugeAmitie(A)}</dd>${sansHumeur}
+  // (dans la valeur de l'amitié, jamais seule : une valeur sans son titre décale toute la grille de la fiche)
+  const sansHumeur = A.sansHumeur ? `<span class="muted fiche-sans-humeur">🤝 ${il === 'il' ? 'Il' : 'Elle'} accepte une tâche qu'${il} n'aime pas sans perdre d'humeur.</span>` : '';
+  return `<dt>💛 Amitié</dt><dd class="ami-ligne">${jaugeAmitie(A)}${sansHumeur}</dd>
       <dt>🍽️ Goûts</dt><dd>${gouts ? `<ul class="ami-gouts">${gouts}</ul>` : `<span class="muted">Tu ne connais pas encore ses goûts : offre-lui un cadeau, ou deviens son ami${f.genre === 'm' ? '' : 'e'}, ${il} te les dira.</span>`}</dd>
       ${A.present ? `<dt>🎁 Un présent</dt><dd>${il === 'il' ? 'Il' : 'Elle'} garde ${nomObjet(A.present.objet)} × ${A.present.n} pour toi : va lui dire bonjour !</dd>` : ''}
       ${A.demande ? `<dt>📜 Demande</dt><dd>${demandeHtml(id)}</dd>` : ''}
@@ -446,6 +447,28 @@ function traitsHtml(id) {
   return `<dt>✨ Caractère</dt><dd>${puces}${postes ? ` <span class="muted villageois-trait-postes">· ${postes}</span>` : ''}</dd>`;
 }
 
+// (la refonte de la fiche, lot A : l'en-tête en icônes — la tête de son humeur et sa barre de bonheur, l'amitié en
+// quatre cœurs comme dans sa bulle, l'icône de ce qu'il fait ; le reste, son arrivée et sa maison, dans le ℹ️)
+function enTeteHtml(id, f) {
+  const v = trouverVillageois(state, id), A = amitieVillageois(state, id);
+  const q = quiFaitQuoi(state).find((x) => x.id === id), def = q && tacheDef(q.tache);
+  const metier = f.enfant ? ['🪁', 'joue sur la place'] : q && q.etat === 'chantier' ? ['🏗️', 'au chantier du village'] : def ? [def.icone, def.nom.toLowerCase()] : null;
+  const humeur = `${f.humeurTexte} · bonheur ${Math.round(f.bonheur)} / ${DATA.BONHEUR.MAX}`;
+  const coeurs = A ? `<span class="bulle-coeurs fiche-coeurs" title="Amitié : ${escapeHtml(A.nom)} (${A.pts}/${A.max})">${[1, 2, 3, 4].map((k) => `<span class="bulle-coeur${k <= A.palier ? '' : ' vide'}" aria-hidden="true">💛</span>`).join('')}<span class="visually-hidden">Amitié : ${escapeHtml(A.nom)}</span></span>` : '';
+  const qui = `${f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.`;
+  const maison = `🏠 ${escapeHtml(f.maison)}${maisonNomHtml(state, v, { nommer: gestePermis('nom.donner', { quoi: 'maison', texte: 'x' }) })}`;
+  return `<div class="fiche-tete">
+      <h2 id="villageois-title"><span class="villageois-portrait">${portrait(f)}</span> ${escapeHtml(f.prenom)}</h2>
+      <div class="fiche-etat">
+        <span class="fiche-humeur" title="${escapeHtml(humeur)}"><span aria-hidden="true">${HUMEUR_ICONE[f.humeur] || '🙂'}</span><span class="visually-hidden">Humeur : ${escapeHtml(humeur)}</span> ${bonheurHtml(f)}</span>
+        ${coeurs}
+        ${metier ? `<span class="fiche-metier" title="${escapeHtml(metier[1])}"><span aria-hidden="true">${metier[0]}</span><span class="visually-hidden">${escapeHtml(metier[1])}</span></span>` : ''}
+      </div>
+      <div class="commerce-volets"><details class="commerce-volet" id="villageois-info"><summary title="Sa maison, son arrivée">ℹ️<span class="visually-hidden"> Sa maison, son arrivée</span></summary><div>
+        <p>${maison}</p><p class="muted">${qui}</p></div></details></div>
+    </div>`;
+}
+
 // La fiche du villageois `id`.
 export function ouvrirFicheVillageois(id) {
   const f = ficheVillageois(state, id);
@@ -463,11 +486,8 @@ export function ouvrirFicheVillageois(id) {
     : m.bonus > 0 ? `<p class="muted">🍲 ${Il} a mangé un plat à midi : ${pl(m.bonus)} de plus cet après-midi.</p>`
     : `<p class="muted">🍽️ ${Il} a mangé à midi.</p>`;
   openModal(`
-    <h2 id="villageois-title"><span class="villageois-portrait">${portrait(f)}</span> ${escapeHtml(f.prenom)}</h2>
-    <p class="muted">${f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.</p>
+    ${enTeteHtml(id, f)}
     <dl class="villageois-fiche">
-      <dt>🏠 Maison</dt><dd>${escapeHtml(f.maison)}${maisonNomHtml(state, trouverVillageois(state, id), { nommer: gestePermis('nom.donner', { quoi: 'maison', texte: 'x' }) })}</dd>
-      <dt>${HUMEUR_ICONE[f.humeur] || '🙂'} Humeur</dt><dd>${escapeHtml(f.humeurTexte)} · bonheur ${bonheurHtml(f)}</dd>
       ${traitsHtml(id)}
       ${amitieHtml(id, f)}
       ${liensFicheHtml(id)}
