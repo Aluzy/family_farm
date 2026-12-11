@@ -536,6 +536,12 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   ses ventes à toi, aux villageois, au bac, le travail à façon — et le solde ; `bilanCommerce`), ✏️ (le nom, les
   lettres de l'enseigne) et ℹ️ (depuis quand il est ouvert, l'artisanat sans machine). Ce qu'il a produit dans la
   journée ne s'affiche pas : la jauge et ce qui est en vente suffisent.
+  **En vente** (lot B) : une grille comme le sac et le coffre — le dessin, combien (∞ : ce que son étal a toujours),
+  le prix ; un appui achète une pièce ; une pièce teinte (un point de couleur) est pour les villageois. **Commander** :
+  une ligne par pièce — sa matière en icônes, 📋 le prix payé d'avance, 🧺 le prix à façon (allumé quand la matière est
+  dans le coffre du commerce) ; une pièce pas encore apprise, en grisé, 🔒 et les 💛 du palier d'amitié qui l'apprend ;
+  les commandes en attente en tête (⏳ leurs dessins · 1/3), la cave du fromager en une ligne. Les explications de
+  chaque carte sont dans son ℹ️.
   Une notification est du texte : rien ne s'y échappe en HTML (tests/engine/notifications-texte).
 
 ### 9.6 Les projets du village
