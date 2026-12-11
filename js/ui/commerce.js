@@ -38,7 +38,6 @@ const OBJ = (o) => DATA.OBJETS[o];
 const nomObjet = (o) => (OBJ(o) ? `${OBJ(o).icone} ${escapeHtml(OBJ(o).nom.toLowerCase())}` : escapeHtml(o));
 // (dans une notification : du texte, toasts.js l'écrit tel quel)
 const nomTexte = (o) => (OBJ(o) ? `${OBJ(o).icone} ${OBJ(o).nom.toLowerCase()}` : o);
-const liste = (o) => Object.entries(o || {}).filter(([, n]) => n > 0).map(([x, n]) => `${n} ${OBJ(x) ? OBJ(x).icone : x}`).join(' ');
 const ilElle = (v) => (v && v.genre === 'm' ? 'il' : 'elle');
 // (I5b : une pièce teinte, « teint en rouge » ; ARTISANS.TEINTURE)
 const couleurT = (id) => ((((DATA.ARTISANS || {}).TEINTURE || {}).COULEURS || {})[id] || {});
@@ -75,18 +74,6 @@ export function renderCommerce() {
   const J = E.aujourdhui, A = (DATA.ARTISANS || {});
   const jours = Math.max(0, Number(c.jours) || 0);
   const local = E.local && E.local.complet ? '' : `<p class="villageois-manque">⏳ ${escapeHtml(E.def.SANS)}</p>`;
-  const fait = liste(J.fait), achete = liste(J.achete);
-  const ventes = J.ventes.joueur + J.ventes.villageois + J.ventes.bac;
-  // (la refonte des textes des commerces, lot A : aujourd'hui en trois chiffres — ce qu'il a fait, ce qu'il a payé au
-  // coffre commun, ce qu'il a vendu — ; le détail des ventes quand on touche leur chiffre)
-  const detailVentes = `toi ${formatCoins(J.ventes.joueur)} 💰, les villageois ${formatCoins(J.ventes.villageois)} 💰, le bac ${formatCoins(J.ventes.bac)} 💰${J.facon ? `, à façon ${formatCoins(J.facon)} 💰` : ''}`;
-  const vendu = ventes + (Number(J.facon) || 0);
-  const aujourdhui = `<div class="commerce-jour" role="group" aria-label="Aujourd'hui">
-      <span title="Fait aujourd'hui">${E.def.emoji || '🔨'} ${fait || '<span class="muted">rien</span>'}</span>
-      <span title="Acheté au coffre commun${achete ? ` : ${escapeHtml(achete)}` : ''} (les pièces vont à ceux qui l'y ont déposé)">🧺 ${J.paye ? `−${formatCoins(J.paye)} 💰` : '<span class="muted">0</span>'}</span>${J.chez ? `
-      <span title="Acheté à un autre étal">🛒 ${liste(J.chez)}</span>` : ''}
-      <details class="commerce-ventes"><summary title="Vendu aujourd'hui">🏪 ${vendu ? `+${formatCoins(vendu)} 💰` : '<span class="muted">0</span>'}</summary><span class="muted">${escapeHtml(detailVentes)}</span></details>
-    </div>`;
   const bouton = (action, attrs, texte, ok, titre = '') => `<button type="button" class="btn small" data-action="${action}" data-commerce="${e}" ${attrs}${ok ? '' : ' disabled'}${titre ? ` title="${escapeHtml(titre)}"` : ''}>${texte}</button>`;
   const vente = E.enVente.length
     ? `<ul class="boite-liste">${E.enVente.map((x) => `<li class="boite-ligne"><span class="item-icon" aria-hidden="true">${OBJ(x.objet).icone}</span>
@@ -115,8 +102,6 @@ export function renderCommerce() {
   const commandes = E.commandes.length
     ? `<p>⏳ En attente : ${E.commandes.map((k) => `${nomObjet(E.recettes.find((r) => r.id === k.recette).sortie)} <span class="muted">(${k.facon ? 'à façon' : 'payée'}, ${formatDay(k.jour)})</span>`).join(', ')} : ${il} les fait avant le reste, et tu les retrouves dans ton inventaire.</p>`
     : '';
-  const B = E.bilan;
-  const semaine = B.lots ? `<p class="muted commerce-semaine" title="Ces 7 jours : ${escapeHtml(liste(B.fait))} ; payé au coffre commun ${formatCoins(B.paye)} 💰">📅 7 j : ${B.lots} lots · +${formatCoins(B.total)} 💰</p>` : '';
   const nom = E.nom;
   const peutNommer = gestePermis('nom.donner', { quoi: 'commerce', texte: nom, id: c.id });
   const lettres = gestePermis('commerce.lettres', { commerce: c.id }) ? lettresHtml(c) : '';
@@ -133,10 +118,9 @@ export function renderCommerce() {
               <button type="button" class="btn small" data-action="commerce-nom-autre" data-commerce="${e}" aria-label="Un autre nom" title="Un autre nom">🎲</button>
               <button type="button" class="btn small" data-action="commerce-nommer" data-commerce="${e}">✏️ Nommer</button></div>` : ''}
             ${lettres}</div></details>` : ''}
+          <details class="commerce-volet"><summary title="Les comptes du commerce">📊<span class="visually-hidden"> Les comptes du commerce</span></summary><div>${comptesHtml(J, E.bilan)}</div></details>
           <details class="commerce-volet"><summary title="En savoir plus">ℹ️<span class="visually-hidden"> En savoir plus</span></summary><div class="muted">${infoHtml(c, E, jours)}</div></details>
         </div>
-        ${aujourdhui}
-        ${semaine}
       </div>
       <div class="card">
         <span class="card-title"><span>🏪 En vente au comptoir</span></span>
@@ -157,6 +141,29 @@ export function renderCommerce() {
 function infoHtml(c, E, jours) {
   return `<p>Ouvert depuis ${escapeHtml(formatDay(c.depuis))} : ${jours} jour${jours > 1 ? 's' : ''} de travail.</p>
     <p>Un commerce reste artisanal : quelques lots par jour, ${escapeHtml(E.def.ou || 'à l\'établi')}, sans machine.</p>`;
+}
+
+// Le 📊 : les comptes du commerce, aujourd'hui et les 7 jours d'avant (artisans.js : le journal du commerce,
+// bilanCommerce) — ce que l'artisan a dépensé pour lui (les matières au coffre commun, ce qu'il prend à l'étal d'un autre
+// commerce), ce qu'il a rapporté (ses ventes à toi, aux villageois, au bac ; le travail à façon), et le solde.
+function comptesHtml(J, B) {
+  const V = (x) => x.ventes || {}, n = (x) => Math.max(0, Math.round(Number(x) || 0));
+  const lignes = [
+    ['🧺 Matières, au coffre commun', (x) => -n(x.paye)],
+    ['🛒 À l\'étal d\'un autre commerce', (x) => -n(x.payeEtal)],
+    ['🧑 Ventes à toi', (x) => n(V(x).joueur)],
+    ['🏘️ Ventes aux villageois', (x) => n(V(x).villageois)],
+    ['⛴️ Ventes au bac', (x) => n(V(x).bac)],
+    ['🧵 Travail à façon', (x) => n(x.facon)],
+  ];
+  const somme = (x) => lignes.reduce((t, [, f]) => t + f(x), 0);
+  const cell = (k) => `<td class="num${k < 0 ? ' perte' : k > 0 ? ' gain' : ''}">${k ? `${k > 0 ? '+' : '−'}${formatCoins(Math.abs(k))}` : '—'}</td>`;
+  const rangs = lignes.filter(([, f]) => f(J) || f(B)).map(([nom, f]) => `<tr><th scope="row">${nom}</th>${cell(f(J))}${cell(f(B))}</tr>`).join('');
+  return `<table class="commerce-comptes"><caption>📊 Les comptes du commerce (💰)</caption>
+      <thead><tr><th scope="col"></th><th scope="col">Aujourd'hui</th><th scope="col">7 jours d'avant</th></tr></thead>
+      <tbody>${rangs || '<tr><td colspan="3" class="muted">Rien encore : ni dépense ni vente.</td></tr>'}</tbody>
+      <tfoot><tr><th scope="row">Solde</th>${cell(somme(J))}${cell(somme(B))}</tr></tfoot>
+    </table>`;
 }
 
 // La jauge du lot en cours (comme la cuisine et le four) : le rang du lot, ce qu'il lui reste ; les lots se font à parts
