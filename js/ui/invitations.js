@@ -236,7 +236,7 @@ registerActions({
     // (ceux qui ont admiré le coin de la table, de leur style : js/engine/styles.js)
     for (const x of r.invites.filter((i) => i.admire)) {
       const st = styleInfo(x.style);
-      if (st) notify(`${st.icone} ${escapeHtml(x.prenom)} adore ce coin ${escapeHtml(st.adj)} : c'est tout à fait son style !`, { kind: 'info' });
+      if (st) notify(`${st.icone} ${x.prenom} adore ce coin ${st.adj} : c'est tout à fait son style !`, { kind: 'info' });
     }
     for (const x of r.invites) if (x.emotion && window.FarmStage && window.FarmStage.emotion) window.FarmStage.emotion(x.id, x.emotion);
   },

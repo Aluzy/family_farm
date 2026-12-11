@@ -114,13 +114,13 @@ export function direAvisLien(v, quoi) {
   const [sorte, autre] = String(quoi).split(':');
   const o = autre ? trouverVillageois(state, autre) : null;
   if (!o) return false;
-  if (sorte === 'lien_ami') notify(`😊 ${escapeHtml(v.prenom)} et ${escapeHtml(o.prenom)} sont devenus amis.`, { kind: 'info' });
-  else if (sorte === 'lien_proche') notify(`💞 ${escapeHtml(v.prenom)} et ${escapeHtml(o.prenom)} sont maintenant proches : ils ne se quittent plus.`, { kind: 'info' });
-  else if (sorte === 'foyer') notify(`🏡 ${escapeHtml(v.prenom)} et ${escapeHtml(o.prenom)} s'installent ensemble.`, { kind: 'info' });
-  else if (sorte === 'enfant') notify(`👶 ${escapeHtml(o.prenom)} est arrivé${accord(o, 'e', '')} par le bac : ${accord(o, 'elle', 'il')} vit chez ${escapeHtml(v.prenom)}.`, { kind: 'info' });
-  else if (sorte === 'entraide') notify(`🍲 ${escapeHtml(o.prenom)} a apporté un repas à ${escapeHtml(v.prenom)}, qui se reposait.`, { kind: 'info' });
+  if (sorte === 'lien_ami') notify(`😊 ${v.prenom} et ${o.prenom} sont devenus amis.`, { kind: 'info' });
+  else if (sorte === 'lien_proche') notify(`💞 ${v.prenom} et ${o.prenom} sont maintenant proches : ils ne se quittent plus.`, { kind: 'info' });
+  else if (sorte === 'foyer') notify(`🏡 ${v.prenom} et ${o.prenom} s'installent ensemble.`, { kind: 'info' });
+  else if (sorte === 'enfant') notify(`👶 ${o.prenom} est arrivé${accord(o, 'e', '')} par le bac : ${accord(o, 'elle', 'il')} vit chez ${v.prenom}.`, { kind: 'info' });
+  else if (sorte === 'entraide') notify(`🍲 ${o.prenom} a apporté un repas à ${v.prenom}, qui se reposait.`, { kind: 'info' });
   // (I8a, un village convivial : le nouveau venu y avait déjà un ami, un parent)
-  else if (sorte === 'lien_arrivee') notify(`🤝 ${escapeHtml(v.prenom)} n'arrive pas en inconnu${accord(v, 'e', '')} : ${v.lienArrivee && v.lienArrivee.sorte === 'parent' ? `c'est de la famille de ${escapeHtml(o.prenom)}` : `${escapeHtml(o.prenom)} est un vieil ami`}.`, { kind: 'info' });
+  else if (sorte === 'lien_arrivee') notify(`🤝 ${v.prenom} n'arrive pas en inconnu${accord(v, 'e', '')} : ${v.lienArrivee && v.lienArrivee.sorte === 'parent' ? `c'est de la famille de ${o.prenom}` : `${o.prenom} est un vieil ami`}.`, { kind: 'info' });
   else return false;
   return true;
 }
@@ -134,7 +134,7 @@ registerActions({
     const r = enLigne ? executer('villageois.foyer', { a, b, maison }) : formerFoyer(state, a, b, maison);
     if (!r.ok) { notify(r.error, { kind: 'alerte' }); return; }
     const va = trouverVillageois(state, a), vb = trouverVillageois(state, b);
-    notify(`🏡 ${escapeHtml(va.prenom)} et ${escapeHtml(vb.prenom)} s'installent ensemble.`, { kind: 'info' });
+    notify(`🏡 ${va.prenom} et ${vb.prenom} s'installent ensemble.`, { kind: 'info' });
     if (!enLigne && Array.isArray(va.avis)) va.avis = va.avis.filter((x) => !x.startsWith('foyer:'));
     persistState();
     refresh();

@@ -22,7 +22,7 @@ export function watchPlans() {
   if (!L.length) return;
   for (const p of L) {
     const nom = DATA.ATELIER.BLOCS[p.id].nom;
-    notify(p.de ? `📜 ${escapeHtml(p.de)} t'a laissé un cadeau d'ami : le plan ${escapeHtml(deNom(nom))}. Il se fabrique désormais à l'Atelier.` : `📜 Le plan ${escapeHtml(deNom(nom))} se fabrique désormais à l'Atelier.`, { kind: 'info', cible: { fenetre: 'atelier' } });
+    notify(p.de ? `📜 ${p.de} t'a laissé un cadeau d'ami : le plan ${(deNom(nom))}. Il se fabrique désormais à l'Atelier.` : `📜 Le plan ${(deNom(nom))} se fabrique désormais à l'Atelier.`, { kind: 'info', cible: { fenetre: 'atelier' } });
   }
   persistState();
 }

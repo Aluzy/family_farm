@@ -59,7 +59,7 @@ export function watchChronique() {
     if (enLigne) baptemePropose = true;
     else n.avis = n.avis.filter((a) => a !== 'village');
     persistState();
-    notify(`🏘️ L'île a maintenant un village : ${escapeHtml(nomDe(state, 'village') || '')}.`, { kind: 'info' });
+    notify(`🏘️ L'île a maintenant un village : ${(nomDe(state, 'village') || '')}.`, { kind: 'info' });
     ouvrirRenommer('village', 0, { bapteme: true, valeur: nomDe(state, 'village') || '' });
   }
 }
@@ -80,7 +80,7 @@ registerActions({
   'chronique-epingler': (target) => {
     const n = Number(target.dataset.n), l = (state.chronique && state.chronique.lignes || []).find((x) => x.n === n);
     const r = enLigne ? executer('chronique.epingler', { n, oui: !(l && l.epingle) }) : epinglerLigne(state, n, !(l && l.epingle));
-    if (!r.ok) { notify(escapeHtml(r.error), { kind: 'alerte' }); return; }
+    if (!r.ok) { notify(r.error, { kind: 'alerte' }); return; }
     persistState();
     ouvrirChronique();
   },
@@ -111,7 +111,7 @@ registerActions({
     if (!r.ok) { erreur('noms-erreur', r.error); return; }
     persistState();
     refresh();
-    if (r.avant !== r.nom) notify(`${quoi === 'ile' ? '🏝️ L\'île' : quoi === 'maison' ? '🏠 La maison' : '🏘️ Le village'} s'appelle ${escapeHtml(r.nom)}.`, { kind: 'info' });
+    if (r.avant !== r.nom) notify(`${quoi === 'ile' ? '🏝️ L\'île' : quoi === 'maison' ? '🏠 La maison' : '🏘️ Le village'} s'appelle ${r.nom}.`, { kind: 'info' });
     if (o.retour) ouvrirFicheVillageois(o.retour);
     else ouvrirChronique();
   },

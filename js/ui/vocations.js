@@ -168,22 +168,22 @@ export function watchVocations() {
   V.annonce = state.day;
   const N = state.nuit || {};
   const f = N.feteVillage;
-  if (f) notify(`${f.icone} ${escapeHtml(f.nom)} : ${f.venus > 1 ? `${f.venus} villageois sont venus` : 'un villageois est venu'} sur la place. Les liens se sont resserrés, et tout le monde s'est couché le cœur léger.`, { kind: 'succes', cible: { fenetre: 'chapitres' } });
+  if (f) notify(`${f.icone} ${f.nom} : ${f.venus > 1 ? `${f.venus} villageois sont venus` : 'un villageois est venu'} sur la place. Les liens se sont resserrés, et tout le monde s'est couché le cœur léger.`, { kind: 'succes', cible: { fenetre: 'chapitres' } });
   const c = N.chantierVillage;
-  if (c && c.fini) notify(`${c.icone} ${escapeHtml(c.nom)} : c'est fini ! Le village l'a bâti ensemble${Object.keys(c.donne || {}).length ? ` ; dans ton inventaire : ${itemsText(c.donne, 'gain')}` : ''}.`, { kind: 'succes', cible: { fenetre: 'chapitres' } });
-  else if (c && c.equipe.length) notify(`🔨 Le chantier (${escapeHtml(c.nom.toLowerCase())}) avance : ${c.faites} / ${c.journees} journées.`, { kind: 'info' });
+  if (c && c.fini) notify(`${c.icone} ${c.nom} : c'est fini ! Le village l'a bâti ensemble${Object.keys(c.donne || {}).length ? ` ; dans ton inventaire : ${itemsText(c.donne, 'gain')}` : ''}.`, { kind: 'succes', cible: { fenetre: 'chapitres' } });
+  else if (c && c.equipe.length) notify(`🔨 Le chantier (${(c.nom.toLowerCase())}) avance : ${c.faites} / ${c.journees} journées.`, { kind: 'info' });
   for (const p of N.vocations || []) {
     const v = (DATA.VOCATIONS || {})[p.id] || {};
-    notify(`${v.icone || '⭐'} ${escapeHtml(v.nom || p.id)} : palier ${p.palier}, ${p.icone} ${escapeHtml(p.nom)} ! Débloqué : ${p.debloque.map((k) => escapeHtml(texteDeblocage(k))).join(' · ')}.`, { kind: 'succes', son: 'chapitre', cible: { fenetre: 'chapitres' } });
+    notify(`${v.icone || '⭐'} ${(v.nom || p.id)} : palier ${p.palier}, ${p.icone} ${p.nom} ! Débloqué : ${p.debloque.map((k) => (texteDeblocage(k))).join(' · ')}.`, { kind: 'succes', son: 'chapitre', cible: { fenetre: 'chapitres' } });
   }
-  for (const x of fetesAVenirVillage(state)) notify(`${x.icone} ${escapeHtml(x.nom)} : ${leJour(x.jour)}, de ${heure(x.debut)} à ${heure(x.fin)}, sur la place. Tout le village y sera !`, { kind: 'info' });
+  for (const x of fetesAVenirVillage(state)) notify(`${x.icone} ${x.nom} : ${leJour(x.jour)}, de ${heure(x.debut)} à ${heure(x.fin)}, sur la place. Tout le village y sera !`, { kind: 'info' });
   persistState();
 }
 
 /* -- les actions -- */
 
 function apres(r, texte) {
-  if (!r.ok) { notify(escapeHtml(r.error), { kind: 'alerte' }); return false; }
+  if (!r.ok) { notify(r.error, { kind: 'alerte' }); return false; }
   if (texte) notify(texte, { kind: 'info' });
   persistState();
   refresh();

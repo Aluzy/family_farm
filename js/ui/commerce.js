@@ -75,22 +75,27 @@ export function renderCommerce() {
   const anc = Math.max(1, Number(A.ANCIENNETE) || 20), jours = Math.max(0, Number(c.jours) || 0);
   // (les lots d'un artisan : à deux, E.lots.du compte ceux des deux)
   const parArtisan = E.lots.du / (s2 ? 2 : 1);
-  const prochain = parArtisan < (Number(A.LOTS_MAX) || parArtisan) ? ` · un lot de plus dans ${anc - (jours % anc)} jour${anc - (jours % anc) > 1 ? 's' : ''} de travail` : ' · le plus de lots qu\'un artisan fasse';
+  const lotDans = anc - (jours % anc);
+  const prochain = parArtisan < (Number(A.LOTS_MAX) || parArtisan) ? `+1 lot dans ${lotDans} j` : 'le plus de lots';
   const local = E.local && E.local.complet ? '' : `<p class="villageois-manque">⏳ ${escapeHtml(E.def.SANS)}</p>`;
   const fait = liste(J.fait), achete = liste(J.achete);
   const ventes = J.ventes.joueur + J.ventes.villageois + J.ventes.bac;
-  const aujourdhui = `<ul class="commerce-jour">
-      <li>${E.def.emoji || '🔨'} ${E.lots.faits} / ${E.lots.du} lot${E.lots.du > 1 ? 's' : ''}${s2 ? ' (à deux)' : ''}${fait ? ` : ${fait}` : ''}</li>
-      <li>🧺 Acheté au coffre commun : ${achete ? `${achete} <span class="muted">(${formatCoins(J.paye)} 💰 à ceux qui l'y ont déposé)</span>` : '<span class="muted">rien encore</span>'}</li>${J.chez ? `
-      <li>🛒 Acheté à un autre étal : ${liste(J.chez)}</li>` : ''}
-      <li>🏪 Vendu : ${ventes ? `${formatCoins(ventes)} 💰 <span class="muted">(toi ${formatCoins(J.ventes.joueur)}, les villageois ${formatCoins(J.ventes.villageois)}, le bac ${formatCoins(J.ventes.bac)})</span>` : '<span class="muted">rien encore</span>'}${J.facon ? ` · façon ${formatCoins(J.facon)} 💰` : ''}</li>
-    </ul>`;
+  // (la refonte des textes des commerces, lot A : aujourd'hui en trois chiffres — ce qu'il a fait, ce qu'il a payé au
+  // coffre commun, ce qu'il a vendu — ; le détail des ventes quand on touche leur chiffre)
+  const detailVentes = `toi ${formatCoins(J.ventes.joueur)} 💰, les villageois ${formatCoins(J.ventes.villageois)} 💰, le bac ${formatCoins(J.ventes.bac)} 💰${J.facon ? `, à façon ${formatCoins(J.facon)} 💰` : ''}`;
+  const vendu = ventes + (Number(J.facon) || 0);
+  const aujourdhui = `<div class="commerce-jour" role="group" aria-label="Aujourd'hui">
+      <span title="Fait aujourd'hui">${E.def.emoji || '🔨'} ${fait || '<span class="muted">rien</span>'}</span>
+      <span title="Acheté au coffre commun${achete ? ` : ${escapeHtml(achete)}` : ''} (les pièces vont à ceux qui l'y ont déposé)">🧺 ${J.paye ? `−${formatCoins(J.paye)} 💰` : '<span class="muted">0</span>'}</span>${J.chez ? `
+      <span title="Acheté à un autre étal">🛒 ${liste(J.chez)}</span>` : ''}
+      <details class="commerce-ventes"><summary title="Vendu aujourd'hui">🏪 ${vendu ? `+${formatCoins(vendu)} 💰` : '<span class="muted">0</span>'}</summary><span class="muted">${escapeHtml(detailVentes)}</span></details>
+    </div>`;
   const bouton = (action, attrs, texte, ok, titre = '') => `<button type="button" class="btn small" data-action="${action}" data-commerce="${e}" ${attrs}${ok ? '' : ' disabled'}${titre ? ` title="${escapeHtml(titre)}"` : ''}>${texte}</button>`;
   const vente = E.enVente.length
     ? `<ul class="boite-liste">${E.enVente.map((x) => `<li class="boite-ligne"><span class="item-icon" aria-hidden="true">${OBJ(x.objet).icone}</span>
         <span class="boite-nom">${x.teinte ? `<span aria-hidden="true" style="color:${escapeHtml(pointTeinte(x.teinte))}">●</span> ` : ''}${escapeHtml(OBJ(x.objet).nom + teinteTexte(x.objet, x.teinte))} <span class="muted">(${formatCoins(x.prix)} 💰)</span></span><span class="num">${x.toujours ? '<span class="muted">toujours</span>' : x.n}</span>
         <span class="row">${x.teinte ? '<span class="muted">pour les villageois</span>' : bouton('commerce-acheter', `data-item="${x.objet}" data-n="1"`, 'Acheter', state.pieces >= x.prix)}</span></li>`).join('')}</ul>`
-    : '<p class="muted">Rien en vente pour l\'instant : il garnit son comptoir au fil de ses lots.</p>';
+    : `<p class="muted">Rien en vente pour l'instant : ${il} garnit son comptoir au fil de ses lots.</p>`;
   // (F18 : ce que son étal a toujours)
   const toujours = toujoursDe(c.sorte).length ? ` Son étal a toujours ${escapeHtml(E.def.TOUJOURS_DIT || '')} ${toujoursDe(c.sorte).map((o) => OBJ(o).icone).join(' ')}, de lui-même : ni lot ni bac ; les artisans et les villageois l'y achètent.` : '';
   const recettes = `<ul class="boite-liste commerce-recettes">${E.recettes.map((r) => {
@@ -104,7 +109,7 @@ export function renderCommerce() {
     const notes = [r.commande ? 'sur commande' : '', r.cave ? `${r.cave} nuits en cave` : ''].filter(Boolean).join(', ');
     const refus = r.refus ? `<br><span class="muted">🏠 ${escapeHtml(r.refus)}</span>` : '';
     return `<li class="boite-ligne${r.connue ? '' : ' muted'}"><span class="item-icon" aria-hidden="true">${OBJ(r.sortie).icone}</span>
-      <span class="boite-nom">${r.qte > 1 ? `${r.qte} × ` : ''}${escapeHtml(OBJ(r.sortie).nom)} <span class="muted">(${entrees}${notes ? ` · ${notes}` : ''})</span>${r.connue ? refus : `<br><span class="muted">📖 Il l'apprendra quand votre amitié sera « ${escapeHtml(r.palierNom)} ».</span>`}</span>
+      <span class="boite-nom">${r.qte > 1 ? `${r.qte} × ` : ''}${escapeHtml(OBJ(r.sortie).nom)} <span class="muted">(${entrees}${notes ? ` · ${notes}` : ''})</span>${r.connue ? refus : `<br><span class="muted">📖 ${il === 'il' ? 'Il' : 'Elle'} l'apprendra quand votre amitié sera « ${escapeHtml(r.palierNom)} ».</span>`}</span>
       <span class="row">${r.connue ? bouton('commerce-commander', `data-recette="${r.id}"`, `Commander · ${formatCoins(r.prix)} 💰`, !r.refus && state.pieces >= r.prix, r.refus || '')
         + bouton('commerce-commander', `data-recette="${r.id}" data-facon="1"`, `À façon · ${formatCoins(r.facon)} 💰`, !r.refus && peut && state.pieces >= r.facon, peut ? r.refus || '' : coffre ? `Dépose la matière dans le coffre du commerce : ${entrees}` : 'Pose un coffre dans le local : la matière à façon s\'y dépose.') : ''}</span></li>`;
   }).join('')}</ul>`;
@@ -114,26 +119,31 @@ export function renderCommerce() {
     ? `<p>⏳ En attente : ${E.commandes.map((k) => `${nomObjet(E.recettes.find((r) => r.id === k.recette).sortie)} <span class="muted">(${k.facon ? 'à façon' : 'payée'}, ${formatDay(k.jour)})</span>`).join(', ')} : ${il} les fait avant le reste, et tu les retrouves dans ton inventaire.</p>`
     : '';
   const B = E.bilan;
-  const semaine = B.lots ? `<p class="muted">Ces 7 jours : ${B.lots} lots (${liste(B.fait)}) · payé à la ferme ${formatCoins(B.paye)} 💰 · vendu ${formatCoins(B.total)} 💰.</p>` : '';
-  const nom = E.nom;
+  const semaine = B.lots ? `<p class="muted commerce-semaine" title="Ces 7 jours : ${escapeHtml(liste(B.fait))} ; payé au coffre commun ${formatCoins(B.paye)} 💰">📅 7 j : ${B.lots} lots · +${formatCoins(B.total)} 💰</p>` : '';
+  const nom = E.nom, bourse = v ? Math.max(0, Math.round(v.bourse || 0)) : 0;
+  const peutNommer = gestePermis('nom.donner', { quoi: 'commerce', texte: nom, id: c.id });
+  const lettres = gestePermis('commerce.lettres', { commerce: c.id }) ? lettresHtml(c) : '';
   return `
     <div class="cards">
-      <div class="card">
+      <div class="card commerce-tete">
         <span class="card-title"><span>${E.def.icone} ${escapeHtml(nom)}</span></span>
-        <span class="muted">${v ? `${escapeHtml(v.prenom)} y est ${v.genre === 'm' ? 'artisan' : 'artisane'} depuis ${formatDay(c.depuis)} (${jours} jour${jours > 1 ? 's' : ''} de travail${prochain}).${s2 ? ` ${escapeHtml(s2.prenom)} y travaille aussi : ${escapeHtml(roles(E))}.` : ''} Un commerce reste artisanal : quelques lots par jour, ${escapeHtml(E.def.ou || 'à l\'établi')}, sans machine.` : ''}</span>
+        ${v ? `<p class="commerce-resume"><strong>${escapeHtml(v.prenom)}</strong>${s2 ? ` et <strong>${escapeHtml(s2.prenom)}</strong>` : ''} · <span title="Les lots du jour">${E.def.emoji || '🔨'} <span class="num">${E.lots.faits}/${E.lots.du}</span></span> · <span title="Sa bourse : de quoi acheter ses matières">👛 <span class="num">${formatCoins(bourse)}</span> 💰</span>${bourse <= 0 ? ' <span class="muted">(à façon seulement)</span>' : ''} <span class="muted">· ${prochain}</span></p>` : ''}
         ${local}
-        ${gestePermis('nom.donner', { quoi: 'commerce', texte: nom, id: c.id }) ? `<div class="row commerce-nom"><label for="commerce-nom-champ" class="sr-only">Le nom du commerce</label>
-          <input type="text" id="commerce-nom-champ" class="member-input" maxlength="${DATA.DEPART.NOM_MAX}" autocomplete="off" spellcheck="false" value="${escapeHtml(nom)}">
-          <button type="button" class="btn small" data-action="commerce-nom-autre" data-commerce="${e}">🎲</button>
-          <button type="button" class="btn small" data-action="commerce-nommer" data-commerce="${e}">✏️ Nommer</button></div>` : ''}
-        ${gestePermis('commerce.lettres', { commerce: c.id }) ? lettresHtml(c) : ''}
-        <h3>Aujourd'hui</h3>${aujourdhui}
-        ${v ? `<span class="muted">👛 Sa bourse : <span class="num">${formatCoins(Math.max(0, Math.round(v.bourse || 0)))}</span> 💰 : ${il} y prend de quoi acheter ses matières${(v.bourse || 0) <= 0 ? ' ; vide, il ne travaille plus qu\'à façon' : ''}.</span>` : ''}
+        <div class="commerce-volets">
+          ${peutNommer || lettres ? `<details class="commerce-volet" id="commerce-renommer"><summary title="Le nom et l'enseigne">✏️<span class="visually-hidden"> Le nom et l'enseigne</span></summary><div>
+            ${peutNommer ? `<div class="row commerce-nom"><label for="commerce-nom-champ" class="sr-only">Le nom du commerce</label>
+              <input type="text" id="commerce-nom-champ" class="member-input" maxlength="${DATA.DEPART.NOM_MAX}" autocomplete="off" spellcheck="false" value="${escapeHtml(nom)}">
+              <button type="button" class="btn small" data-action="commerce-nom-autre" data-commerce="${e}" aria-label="Un autre nom" title="Un autre nom">🎲</button>
+              <button type="button" class="btn small" data-action="commerce-nommer" data-commerce="${e}">✏️ Nommer</button></div>` : ''}
+            ${lettres}</div></details>` : ''}
+          <details class="commerce-volet"><summary title="En savoir plus">ℹ️<span class="visually-hidden"> En savoir plus</span></summary><div class="muted">${infoHtml(c, E, v, s2, jours, il)}</div></details>
+        </div>
+        ${aujourdhui}
         ${semaine}
       </div>
       <div class="card">
         <span class="card-title"><span>🏪 En vente au comptoir</span></span>
-        <span class="muted">Au prix de vente de l'île : tes pièces vont dans sa bourse. Les villageois y passent après le travail ; ce qui dépasse part avec le bac${E.recettes.some((r) => r.teinte) ? ', sauf ce qu\'il garde pour son travail. Les pièces teintes sont pour les villageois : un vêtement de couleur, ils le portent' : ''}.${toujours}</span>
+        <span class="muted">Au prix de vente de l'île : tes pièces vont dans sa bourse. Les villageois y passent après le travail ; ce qui dépasse part avec le bac${E.recettes.some((r) => r.teinte) ? `, sauf ce qu'${il} garde pour son travail. Les pièces teintes sont pour les villageois : un vêtement de couleur, ils le portent` : ''}.${toujours}</span>
         ${vente}
       </div>
       <div class="card">
@@ -144,6 +154,16 @@ export function renderCommerce() {
         ${recettes}
       </div>
     </div>`;
+}
+
+// Ce que l'en-tête ne dit plus qu'en chiffres (le ⓘ ; aux lecteurs d'écran toujours) : depuis quand, à deux qui fait
+// quoi, l'artisanat sans machine, sa bourse.
+function infoHtml(c, E, v, s2, jours, il) {
+  if (!v) return '';
+  const art = v.genre === 'm' ? 'artisan' : 'artisane';
+  return `<p>${escapeHtml(v.prenom)} y est ${art} depuis ${escapeHtml(formatDay(c.depuis))} : ${jours} jour${jours > 1 ? 's' : ''} de travail. Un lot de plus tous les ${Math.max(1, Number((DATA.ARTISANS || {}).ANCIENNETE) || 20)} jours de travail.${s2 ? ` ${escapeHtml(s2.prenom)} y travaille aussi : ${escapeHtml(roles(E))}.` : ''}</p>
+    <p>Un commerce reste artisanal : quelques lots par jour, ${escapeHtml(E.def.ou || 'à l\'établi')}, sans machine.</p>
+    <p>👛 Sa bourse : ${il} y prend de quoi acheter ses matières au coffre commun ; vide, ${il} ne travaille plus qu'à façon.</p>`;
 }
 
 // (I5b : ce que fait chacun, à deux : « Paul file et tisse, Léa coud »)
@@ -294,6 +314,8 @@ registerActions({
     const r = enLigne ? executer('nom.donner', { quoi: 'commerce', texte: champ.value, id: c.id }) : renommer(state, 'commerce', champ.value, c.id);
     if (!r.ok) { notify(r.error, { kind: 'alerte' }); return; }
     persistState();
+    const volet = document.getElementById('commerce-renommer');
+    if (volet) volet.open = false;
     notify(`✏️ Le commerce s'appelle ${r.nom} : son enseigne le dit.`, { kind: 'info' });
     refresh();
   },

@@ -4209,3 +4209,22 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .chronique-note { flex-basis: 100%; margin: 0 0 2px 4.6em; font-style: italic; overflow-wrap: anywhere; }
 .chronique-champ { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
 .chronique-modal input.member-input, .chronique-modal textarea.member-input { width: 100%; box-sizing: border-box; padding: 6px 8px; font-family: inherit; font-size: 1.05rem; border: 1px solid var(--border); border-radius: 8px; margin: 4px 0; }
+
+/* La fenêtre du commerce (la refonte des textes des commerces, lot A) : l'en-tête en une ligne, ✏️ et ℹ️ en haut à
+   droite (leur volet s'ouvre par-dessus la carte), aujourd'hui en trois chiffres. */
+.commerce-tete { position: relative; }
+.commerce-tete .card-title { padding-right: 76px; }
+.commerce-resume { margin: 2px 0; }
+.commerce-volets { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; justify-content: flex-end; gap: 4px; pointer-events: none; }
+.commerce-volet { pointer-events: auto; }
+.commerce-volet > summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--color-earth, #6b4f2a); border-radius: 8px; background: #fff8ea; font-size: 1rem; }
+.commerce-volet > summary::-webkit-details-marker { display: none; }
+.commerce-volet[open] > summary { background: #ffe7b8; }
+.commerce-volet[open] > :not(summary) { position: absolute; left: 0; right: 0; top: 38px; z-index: 3; padding: 8px 10px; border: 2px solid var(--color-earth, #6b4f2a); border-radius: 8px; background: #fffaf0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18); }
+.commerce-volet p { margin: 0 0 6px; }
+.commerce-volet .commerce-lettres { margin-top: 6px; }
+.commerce-jour { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 6px 0 2px; font-size: 1.05em; }
+.commerce-ventes { display: inline; }
+.commerce-ventes > summary { display: inline; cursor: pointer; text-decoration: underline dotted; }
+.commerce-ventes[open] > span { display: block; font-size: 0.9em; }
+.commerce-semaine { margin: 2px 0 0; }
