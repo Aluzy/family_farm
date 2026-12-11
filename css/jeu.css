@@ -4230,3 +4230,23 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .commerce-comptes tfoot th, .commerce-comptes tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid rgba(107, 79, 42, 0.45); }
 .commerce-comptes .gain { color: #2f7a3a; }
 .commerce-comptes .perte { color: #a0392b; }
+/* (lot B : le comptoir en grille, comme le sac et le coffre ; les recettes sur une ligne ; l'ℹ️ de chaque carte) */
+.commerce-grille { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 5px; margin: 6px 0 4px; }
+.commerce-case { overflow: hidden; }
+.commerce-case:disabled { cursor: default; opacity: 0.55; }
+.commerce-case.pour-eux { cursor: default; opacity: 0.8; }
+.commerce-case .inv-slot-icon { font-size: 1.6rem; margin-bottom: 10px; }
+.commerce-qte { position: absolute; right: 3px; top: 1px; font-size: 0.75rem; font-weight: 700; color: #fff; text-shadow: 1px 1px 0 #1e1424, -1px 0 0 #1e1424; }
+.commerce-prix { position: absolute; left: 0; right: 0; bottom: 0; font-size: 0.7rem; text-align: center; background: rgba(255, 238, 200, 0.92); color: #5a3d14; }
+.commerce-teinte { position: absolute; left: 4px; top: 4px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.commerce-recettes { list-style: none; margin: 4px 0 0; padding: 0; }
+.commerce-recette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 0; border-bottom: 1px solid rgba(107, 79, 42, 0.18); }
+.commerce-recette .item-icon { flex: none; }
+.commerce-recette-nom { flex: 1; min-width: 0; }
+.commerce-mat { white-space: nowrap; font-size: 0.85em; }
+.commerce-boutons { display: flex; gap: 4px; margin-left: auto; }
+.commerce-boutons .btn { padding-inline: 8px; white-space: nowrap; }
+.commerce-cle { margin-left: auto; white-space: nowrap; }
+.commerce-refus { flex-basis: 100%; font-size: 0.85em; }
+.commerce-attente, .commerce-cave { margin: 4px 0; }
+.commerce-prix .px { --pxs: 10px; }
