@@ -306,16 +306,24 @@ const ilElle = (v) => (v.genre === 'm' ? 'il' : 'elle');
 function statutHtml(v) {
   if (!estPartieIle(state) || v.enfant) return '';
   const e = escapeHtml(v.id), S = DATA.ILE.ECONOMIE.SALAIRE;
-  const statut = v.compte
-    ? `🏷️ À son compte <button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="">L'employer</button>`
-    : `🤝 Employé${v.genre === 'm' ? '' : 'e'} (${S} % de ce qu'${ilElle(v)} rapporte, payé la nuit) <button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="1">À son compte</button>`;
+  // (la refonte de la fiche, lot B : une pastille ; ce qu'elle veut dire, au survol et aux lecteurs d'écran)
+  const il = ilElle(v), Il = il === 'il' ? 'Il' : 'Elle';
+  const [pastille, dit] = v.compte
+    ? ['🏷️ à son compte', `${Il} est à son compte : ce qu'${il} produit est à ${il === 'il' ? 'lui' : 'elle'}, tu peux le lui acheter.`]
+    : [`🤝 employé${v.genre === 'm' ? '' : 'e'} · ${S} %`, `${Il} travaille pour toi : ${S} % de ce qu'${il} rapporte, payé la nuit.`];
+  const bouton = v.compte
+    ? `<button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="">L'employer</button>`
+    : `<button type="button" class="btn small" data-action="villageois-statut" data-id="${e}" data-compte="1">À son compte</button>`;
   const panier = v.compte
     ? Object.entries(v.panier || {})
         .filter(([o, n]) => n > 0 && DATA.OBJETS[o] && valeurIle(o) > 0)
-        .map(([o, n]) => `<button type="button" class="btn small" data-action="villageois-acheter" data-id="${e}" data-objet="${o}">${icone(o)} ${escapeHtml(DATA.OBJETS[o].nom)} ×${n} · ${valeurIle(o)} 💰</button>`)
+        .map(([o, n]) => {
+          const t = `Acheter : ${DATA.OBJETS[o].nom} (${n}), ${valeurIle(o)} pièces`;
+          return `<button type="button" class="btn small" data-action="villageois-acheter" data-id="${e}" data-objet="${o}" title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}">${icone(o)} ×${n} · ${valeurIle(o)} 💰</button>`;
+        })
         .join(' ')
     : '';
-  return `<dt>💼 Statut</dt><dd>${statut}</dd>${v.compte ? `<dt>🧺 ${v.genre === 'm' ? 'Il' : 'Elle'} vend</dt><dd>${panier || '<span class="muted">rien pour l\'instant</span>'}</dd>` : ''}`;
+  return `<dt>💼 Statut</dt><dd><span class="fiche-pastille" title="${escapeHtml(dit)}">${pastille}<span class="visually-hidden"> : ${escapeHtml(dit)}</span></span> ${bouton}</dd>${v.compte ? `<dt>🧺 ${Il} vend</dt><dd>${panier || '<span class="muted">rien</span>'}</dd>` : ''}`;
 }
 
 // Ce que dit la fiche de sa tâche : la tâche, où il en est aujourd'hui, ce qui lui manque, son outil.
@@ -325,24 +333,36 @@ function tacheHtml(id) {
   const v = trouverVillageois(state, id), il = ilElle(v), e = escapeHtml(id);
   const def = tacheDef(q.tache);
   // (I8a : envoyé au chantier du village, il y travaille à la place de sa tâche)
-  const etat = q.etat === 'chantier' ? `${ETATS_TACHE.chantier}${def ? ` <span class="muted">(sa tâche, ${def.icone} ${escapeHtml(def.nom.toLowerCase())}, attend la fin du chantier)</span>` : ''}`
-    : !def ? `<span class="muted">Pas de tâche : ${il} vit sa journée sur l'île.</span>`
-    : q.etat === 'repos' ? `${def.icone} ${escapeHtml(def.nom)} · <span class="muted">${il} se repose aujourd'hui.</span>`
-    : q.etat === 'attend' ? `${def.icone} ${escapeHtml(def.nom)} · <span class="villageois-manque">⏳ ${escapeHtml(q.raison)}</span>`
-    : `${def.icone} ${escapeHtml(def.nom)} · ${q.actions} / ${q.sur} aujourd'hui${produitTexte(q.produit) ? ` : ${produitTexte(q.produit)}` : ''}`;
-  const T = (o) => toolDef(o), mon = (o) => (T(o).ARTICLE === 'un' ? 'mon' : 'ma');
+  // (la refonte de la fiche, lot B : sa tâche, une jauge de ses actions du jour et ce qu'elles ont produit, en pastilles)
+  const nom = def ? `<span class="fiche-tache-nom">${def.icone} ${escapeHtml(def.nom)}</span>` : '';
+  const produit = Object.entries(q.produit || {}).filter(([, n]) => n > 0)
+    .map(([o, n]) => `<span class="fiche-pastille" title="${escapeHtml(DATA.OBJETS[o] ? DATA.OBJETS[o].nom : o)}">${n} ${icone(o)}</span>`).join('');
+  const jauge = () => {
+    const t = `${q.actions} actions sur ${q.sur} aujourd'hui`;
+    return `<span class="fiche-jauge" title="${t}"><span class="bar" role="progressbar" aria-label="${t}" aria-valuemin="0" aria-valuemax="${q.sur}" aria-valuenow="${q.actions}"><span class="bar-fill" style="width:${q.sur ? Math.round((q.actions * 100) / q.sur) : 0}%"></span></span> <span class="num">${q.actions}/${q.sur}</span></span>`;
+  };
+  const etat = q.etat === 'chantier' ? `<span title="${def ? escapeHtml(`Sa tâche, ${def.nom.toLowerCase()}, attend la fin du chantier`) : ''}">${ETATS_TACHE.chantier}</span>`
+    : !def ? `<span class="muted" title="${escapeHtml(`Pas de tâche : ${il} vit sa journée sur l'île`)}">${ETATS_TACHE.libre}</span>`
+    : q.etat === 'repos' ? `${nom} <span class="muted">${ETATS_TACHE.repos}</span>`
+    : q.etat === 'attend' ? `${nom} <span class="villageois-manque">⏳ ${escapeHtml(q.raison)}</span>`
+    : `${nom} ${jauge()}${produit ? ` <span class="fiche-produit">${produit}</span>` : ''}`;
+  const T = (o) => toolDef(o), ton = (o) => (T(o).ARTICLE === 'un' ? 'ton' : 'ta');
   // (I9e : en ligne, les boutons ne paraissent qu'à qui a le droit ; ce qui se fait se lit par tous)
   const outilPermis = gestePermis('villageois.outil', { id, outil: 'reprendre' }), tachePermise = gestePermis('villageois.attribuer', { id, tache: 'aucune' });
-  const outil = v.outil ? `${T(v.outil).ICONE} ${escapeHtml(T(v.outil).NOM)}${outilPermis ? ` <button type="button" class="btn small" data-action="villageois-reprendre" data-id="${e}">Reprendre</button>` : ''}`
-    : '<span class="muted">aucun</span>';
+  // (lot B : ses outils en cases — le sien, − : un appui le reprend ; les tiens qu'il n'a pas, en pâle, un appui le lui donne)
+  const caseOutil = (o, action, t, cls) => (outilPermis
+    ? `<button type="button" class="inv-slot fiche-outil${cls}" data-action="${action}" data-id="${e}"${action === 'villageois-donner' ? ` data-outil="${o}"` : ''} title="${escapeHtml(t)}" aria-label="${escapeHtml(t)}"><span class="inv-slot-icon" aria-hidden="true">${T(o).ICONE}</span><span class="fiche-outil-geste" aria-hidden="true">${action === 'villageois-donner' ? '+' : '−'}</span></button>`
+    : `<span class="inv-slot fiche-outil${cls}" role="img" aria-label="${escapeHtml(T(o).NOM)}" title="${escapeHtml(T(o).NOM)}"><span class="inv-slot-icon" aria-hidden="true">${T(o).ICONE}</span></span>`);
+  const outil = v.outil ? caseOutil(v.outil, 'villageois-reprendre', `${T(v.outil).NOM} : la reprendre`, ' sien') : '';
   const donner = !outilPermis ? '' : outilsDesTaches().filter((o) => o !== v.outil && hasTool(state, o))
-    .map((o) => `<button type="button" class="btn small" data-action="villageois-donner" data-id="${e}" data-outil="${o}">${T(o).ICONE} Donner ${mon(o)} ${escapeHtml(T(o).NOM.toLowerCase())}</button>`).join(' ');
-  // (I5a : l'artisan tient son commerce, c'est sa tâche : pas de liste, la fenêtre du commerce)
-  const bouton = def && def.commerce ? '<button type="button" class="btn small" data-action="stage-open" data-window="commerce">Le commerce</button>'
+    .map((o) => caseOutil(o, 'villageois-donner', `Lui donner ${ton(o)} ${T(o).NOM.toLowerCase()}`, ' a-donner')).join('');
+  // (I5a : l'artisan tient son commerce, c'est sa tâche : pas de liste ; le lien vers sa fenêtre est sur la ligne
+  // « Commerce » de la fiche)
+  const bouton = def && def.commerce ? ''
     : tachePermise ? `<button type="button" class="btn small" data-action="villageois-taches" data-id="${e}" id="villageois-tache">Tâche</button>`
     : '<span class="muted villageois-droit" id="villageois-tache-droit">🔒 Le propriétaire de l\'île attribue les tâches.</span>';
-  return `<dt>🧺 Tâche</dt><dd>${etat} ${bouton}</dd>
-      <dt>🧰 Outil</dt><dd>${outil}${donner ? ` <span class="villageois-outils">${donner}</span>` : ''}</dd>${statutHtml(v)}`;
+  return `<dt>🧺 Tâche</dt><dd class="fiche-tache">${etat} ${bouton}</dd>
+      <dt>🧰 Outil</dt><dd>${outil || donner ? `<span class="inv-slots fiche-outils">${outil}${donner}</span>` : ''}${outil ? '' : '<span class="muted">aucun</span>'}</dd>${statutHtml(v)}`;
 }
 
 // La liste des tâches pour le villageois `id` : celles qu'il peut faire, ce qui manque aux autres.
