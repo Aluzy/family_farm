@@ -16,7 +16,7 @@
    Lancer seul : node tests/run-tests.mjs village-artisans.
    ========================================================================== */
 
-import { achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, auCommun, auCoffreDuCommerce, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
+import { achatsCommercesDuJour, actionsDues, avanceeDuLot, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, auCommun, auCoffreDuCommerce, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';
@@ -343,4 +343,22 @@ test('le joueur automatique : un mineur, une conversation par jour, le local, la
   assert(id && commercesDe(s)[0].qui === v.id, `ouvert : ${id}`);
   botCommerce(s);
   assert(auCommun(s, 'minerai_fer') >= DATA.SIMULATION.VILLAGEOIS.COMMERCES[0].MATIERES.minerai_fer, 'du minerai au coffre commun');
+});
+
+test('la jauge du lot en cours (la fenêtre du commerce) : la part du lot, qui avance avec ses heures de travail ; finie le soir', () => {
+  const { s, v } = forge();
+  const n = actionsDuJour(s, v);
+  assert(n > 0, `des lots aujourd'hui (${n})`);
+  let avant = -1, vuAuTravail = false;
+  for (let h = 0; h <= 24; h += 0.25) {
+    const L = avanceeDuLot(s, v, h);
+    assert(L && L.part >= 0 && L.part <= 1, `une part entre 0 et 1 à ${h} h`);
+    // (les lots faits et la part du lot en cours : ne reculent jamais)
+    const t = L.fini ? n : actionsDues(s, v, h) + L.part;
+    assert(t >= avant - 1e-9, `elle avance à ${h} h (${t} après ${avant})`);
+    avant = t;
+    if (L.auTravail) { vuAuTravail = true; assert(L.heures > 0, 'les heures qu\'il reste au lot'); }
+  }
+  assert(vuAuTravail, 'des heures de travail');
+  assert(avanceeDuLot(s, v, 24).fini, 'le soir, les lots du jour sont faits');
 });

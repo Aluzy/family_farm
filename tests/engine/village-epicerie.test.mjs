@@ -120,6 +120,7 @@ test('le boulanger achète son sucre et ses épices à l\'épicier, pas au coffr
   assertEqual(r.lot.recette, 'tarte_myrtilles');
   assertEqual([countItem(s, 'sucre'), v.bourse, revenus(s).villageois[v.id] - avant], [5, 2, 2], 'le sucre de l\'épicier, taxé');
   assertEqual(b.journal[b.journal.length - 1].chez, { sucre: 1 });
+  assertEqual(b.journal[b.journal.length - 1].payeEtal, 2, 'ce qu\'il y a payé : les comptes du commerce');
   assertEqual(e.journal[e.journal.length - 1].ventes.villageois, 2);
   // (un villageois sans provisions : un bocal pour son repas)
   e.stock = { bocal_legumes: 2 };

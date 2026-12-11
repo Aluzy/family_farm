@@ -210,8 +210,8 @@ export function villageoisDepuisCarte(geste, id, o = {}) {
     // (I6c : il a parlé d'un de ses traits, qui se révèle : la notification aussitôt)
     if (r && r.revele) direAvis();
     if (r && r.amitie) {
-      if (r.present) notify(`🎁 ${escapeHtml(r.prenom)} t'a donné : ${itemsText({ [r.present.objet]: r.present.n }, 'gain')}`, { son: 'ramasse' });
-      if (r.monte) notify(`💛 ${escapeHtml(r.prenom)} et toi : ${r.amitie.nom} (amitié ${r.amitie.pts}/${r.amitie.max})`, { kind: 'info' });
+      if (r.present) notify(`🎁 ${r.prenom} t'a donné : ${itemsText({ [r.present.objet]: r.present.n }, 'gain')}`, { son: 'ramasse' });
+      if (r.monte) notify(`💛 ${r.prenom} et toi : ${r.amitie.nom} (amitié ${r.amitie.pts}/${r.amitie.max})`, { kind: 'info' });
       persistState();
       if (r.present || r.monte) setTimeout(refresh, 0);
     }
@@ -227,7 +227,7 @@ export function villageoisDepuisCarte(geste, id, o = {}) {
       const p = donnerPresent(state, id), v = trouverVillageois(state, id);
       if (p && v) {
         r.cadeau = { objet: p.objet, n: p.n };
-        notify(`🎁 ${escapeHtml(v.prenom)} t'a donné : ${itemsText({ [p.objet]: p.n }, 'gain')}`, { son: 'ramasse' });
+        notify(`🎁 ${v.prenom} t'a donné : ${itemsText({ [p.objet]: p.n }, 'gain')}`, { son: 'ramasse' });
         persistState();
         setTimeout(refresh, 0);
       }

@@ -772,6 +772,8 @@ function prendreMatieres(state, c, v, D, J) {
     journalDuJour(e, jourDe(state)).ventes.villageois += x.prix;
     if (!objet(J.chez)) J.chez = {};
     for (const [o, n] of Object.entries(x.objets)) J.chez[o] = (J.chez[o] || 0) + n;
+    // (ce qu'il y a payé : les comptes du commerce, la fenêtre du commerce)
+    J.payeEtal = entier(J.payeEtal) + x.prix;
   }
   return auJoueur;
 }
@@ -1299,9 +1301,9 @@ export function bilanCommerce(state, c, jours = 7) {
   const aujourdhui = jourDe(state), depuis = aujourdhui - jours, v = artisanDe(state, c), d = defCommerce(c.sorte);
   const E = (Array.isArray(c.journal) ? c.journal : []).filter((J) => objet(J) && J.jour >= depuis && J.jour < aujourdhui).sort((a, b) => a.jour - b.jour);
   const fait = {}, achete = {}, ventes = { joueur: 0, villageois: 0, bac: 0 };
-  let lots = 0, paye = 0, facon = 0;
+  let lots = 0, paye = 0, payeEtal = 0, facon = 0;
   for (const J of E) {
-    lots += entier(J.lots); paye += entier(J.paye); facon += entier(J.facon);
+    lots += entier(J.lots); paye += entier(J.paye); payeEtal += entier(J.payeEtal); facon += entier(J.facon);
     for (const [o, n] of Object.entries(J.fait || {})) fait[o] = (fait[o] || 0) + entier(n);
     for (const [o, n] of Object.entries(J.achete || {})) achete[o] = (achete[o] || 0) + entier(n);
     for (const k of Object.keys(ventes)) ventes[k] += entier((J.ventes || {})[k]);
@@ -1309,7 +1311,7 @@ export function bilanCommerce(state, c, jours = 7) {
   const stock = Object.fromEntries(Object.entries(c.stock || {}).filter(([o, n]) => DATA.OBJETS[o] && n > 0));
   const s = secondDe(c) && trouverVillageois(state, secondDe(c));
   return {
-    id: c.id, sorte: c.sorte, nom: nomCommerce(state, c), icone: d.icone, qui: c.qui, prenom: v ? v.prenom : '', second: s ? s.id : null, prenomSecond: s ? s.prenom : '', lots, fait, achete, paye, ventes, facon,
+    id: c.id, sorte: c.sorte, nom: nomCommerce(state, c), icone: d.icone, qui: c.qui, prenom: v ? v.prenom : '', second: s ? s.id : null, prenomSecond: s ? s.prenom : '', lots, fait, achete, paye, payeEtal, ventes, facon,
     total: ventes.joueur + ventes.villageois + ventes.bac + facon, stock, valeurStock: Object.entries(stock).reduce((t, [o, n]) => t + n * prixArtisan(o), 0),
     bourse: v ? Math.max(0, entier(v.bourse)) : 0, lotsParJour: lotsDuJour(c) * (s ? 2 : 1), jours: E, depuis: c.depuis,
   };

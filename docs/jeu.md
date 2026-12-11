@@ -527,6 +527,16 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   le joueur y dépose la matière (sans coffre, ni matière, la commande à façon est refusée) et paie `FACON` % du prix ; le
   lot l'y prend (le joueur l'a reprise : la commande attend). Payée d'avance, l'artisan achète la matière au coffre
   commun comme pour lui.
+- **Sa fenêtre** (`js/ui/commerce.js` ; la refonte des textes des commerces, lot A) : c'est la fiche du commerce, pas
+  celle de l'artisan (son nom, sa bourse : sa fiche). Sous le nom, la **jauge du lot en cours**, comme la cuisine et le
+  four : « Lot 1 / 3 », ce qu'il lui reste (« encore 80 s », « reprend à 13 h », « commence à 8 h »), les lots se
+  faisant à parts égales sur les heures de travail de l'artisan (`taches.js` avanceeDuLot). En volets, en haut à
+  droite : 📊 **les comptes du commerce** (aujourd'hui et les 7 jours d'avant : ce que l'artisan a dépensé pour lui — les
+  matières au coffre commun, ce qu'il prend à l'étal d'un autre commerce (`payeEtal` du journal) —, ce qu'il a rapporté —
+  ses ventes à toi, aux villageois, au bac, le travail à façon — et le solde ; `bilanCommerce`), ✏️ (le nom, les
+  lettres de l'enseigne) et ℹ️ (depuis quand il est ouvert, l'artisanat sans machine). Ce qu'il a produit dans la
+  journée ne s'affiche pas : la jauge et ce qui est en vente suffisent.
+  Une notification est du texte : rien ne s'y échappe en HTML (tests/engine/notifications-texte).
 
 ### 9.6 Les projets du village
 

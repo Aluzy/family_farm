@@ -84,8 +84,8 @@ registerActions({
     if (!r.ok) { notify(r.error, { son: 'erreur' }); return; }
     persistState();
     refresh();
-    const o = DATA.OBJETS[item], n = escapeHtml(r.prenom);
-    const quoi = `${o.icone} ${escapeHtml(o.nom)}`;
+    const o = DATA.OBJETS[item], n = r.prenom; // (une notification : du texte, toasts.js l'écrit tel quel)
+    const quoi = `${o.icone} ${o.nom}`;
     const texte = r.gout === 'adore' ? `❤️ ${n} adore ça : ${quoi} ! (+${r.points})`
       : r.gout === 'aime' ? `😊 ${n} aime bien : ${quoi}. (+${r.points})`
         : r.gout === 'deteste' ? `🤢 ${n} n'aime pas du tout : ${quoi}… (−${Math.abs(r.points)})`
@@ -104,7 +104,7 @@ registerActions({
     }
     if (village && r.confie) {
       const c = DATA.OBJETS[r.confie.objet];
-      notify(`💬 ${n} te confie un goût : ${r.confie.gout === 'adore' ? '❤️ adore' : r.confie.gout === 'aime' ? '👍 aime' : '👎 déteste'} ${c.icone} ${escapeHtml(c.nom)}.`, { kind: 'info' });
+      notify(`💬 ${n} te confie un goût : ${r.confie.gout === 'adore' ? '❤️ adore' : r.confie.gout === 'aime' ? '👍 aime' : '👎 déteste'} ${c.icone} ${c.nom}.`, { kind: 'info' });
     }
   },
 });
