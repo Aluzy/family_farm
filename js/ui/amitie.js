@@ -64,6 +64,11 @@ function openOffrir(hameau, id) {
     <button type="button" class="btn" data-action="close-modal">Fermer</button>`, { labelledBy: 'ami-titre', className: 'modal bois ami-modal' });
 }
 
+// (la refonte des bulles, lot C : la tête de sa réaction à un cadeau, le signe d'un goût confié)
+const REACTION_TETE = { adore: '🥰', aime: '😊', neutre: '🙂', deteste: '🤢' };
+const GOUT_SIGNE = { adore: '❤️', aime: '👍', deteste: '👎' };
+const COEURS = { adore: 3, aime: 2, neutre: 1 }; // (les cœurs de sa bulle : ce que le cadeau a compté)
+
 registerActions({
   'ami-offrir-open': (target) => {
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
@@ -86,11 +91,16 @@ registerActions({
         : r.gout === 'deteste' ? `🤢 ${n} n'aime pas du tout : ${quoi}… (−${Math.abs(r.points)})`
           : `🙂 ${n} te remercie pour : ${quoi}. (+${r.points})`;
     notify(texte + (r.monte ? ` · 💛 ${r.nom}` : ''), { kind: 'info' });
-    if (r.emotion && window.FarmStage && window.FarmStage.emotion) window.FarmStage.emotion(id, r.emotion);
-    // (un villageois : sa réaction dans sa bulle ; un palier passé, il te confie un goût)
-    if (village && window.FarmStage && window.FarmStage.villageoisDit) {
-      if (r.phrase) window.FarmStage.villageoisDit(id, r.phrase, 2600);
-      if (r.confie) setTimeout(() => window.FarmStage.villageoisDit(id, r.confie.texte, 3800), 2800);
+    // (un villageois : sa réaction dans sa bulle, en icônes — la refonte des bulles, lot C : sa tête, l'objet, les cœurs
+    // gagnés — ; un palier passé, il te confie un goût : ❤ et l'objet. La phrase reste dite aux lecteurs d'écran.)
+    const S = window.FarmStage;
+    const bulle = village && S && S.villageoisDit && r.phrase
+      ? S.villageoisDit(id, r.phrase, 2600, `${REACTION_TETE[r.gout] || '🙂'} ${o.icone} ${'💛'.repeat(COEURS[r.gout] || 0)}`.trim())
+      : false;
+    if (r.emotion && S && S.emotion) S.emotion(id, r.emotion, { sansEmoji: bulle });
+    if (village && S && S.villageoisDit && r.confie) {
+      const c = DATA.OBJETS[r.confie.objet];
+      setTimeout(() => S.villageoisDit(id, r.confie.texte, 3800, `${GOUT_SIGNE[r.confie.gout] || ''} ${c ? c.icone : ''}`.trim()), 2800);
     }
     if (village && r.confie) {
       const c = DATA.OBJETS[r.confie.objet];

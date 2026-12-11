@@ -1551,15 +1551,16 @@
     s.eclatRepas({ pos: () => f.pos(), image: () => f.image() }, icone);
     return true;
   }
-  function emotion(id, e) {
+  function emotion(id, e, o) {
     const s = getScene();
     if (!s) return false;
-    return !!((s.emotionHabitant && s.emotionHabitant(id, e)) || (s.villageoisEmotion && s.villageoisEmotion(id, e)));
+    return !!((s.emotionHabitant && s.emotionHabitant(id, e)) || (s.villageoisEmotion && s.villageoisEmotion(id, e, o)));
   }
-  // I6a : le villageois `id` dit `texte` (sa réaction à un cadeau, un goût qu'il confie), `ms` millisecondes.
-  function villageoisDit(id, texte, ms) {
+  // I6a : le villageois `id` dit `texte` (sa réaction à un cadeau, un goût qu'il confie), `ms` millisecondes ; `emo`
+  // (la refonte des bulles, lot C) : sa bulle n'est que ces icônes, la phrase dite aux lecteurs d'écran.
+  function villageoisDit(id, texte, ms, emo) {
     const s = getScene();
-    return !!(s && s.ready && s.villageoisDitParId && s.villageoisDitParId(id, texte, ms));
+    return !!(s && s.ready && s.villageoisDitParId && s.villageoisDitParId(id, texte, ms, emo));
   }
   global.FarmStage = { emotion, repas, villageoisDit, compagnonDit, mount, update, show, hide, ready, view, panTo, showTiles, hasFermier, persoCase, perso, goHome, allerManger, allerAuPuits, semer, semisEnAttente, scene: getScene }; // scene() : pour le débogage et les tests
 })(window);

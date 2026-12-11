@@ -432,6 +432,11 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   il est bloqué, une **bulle de besoin** orange reste au-dessus de lui : « ! » et ce qui manque (l'outil de sa
   tâche, 💰 sa paie d'hier, 🏗️ un poste à bâtir, 🍞 la faim) ; le toucher dit la phrase (« Il me faut une
   hache. »), elle s'efface quand le besoin est comblé. La phrase de son arrivée reste écrite.
+- **Ses réactions** (lot C : `js/ui/amitie.js`, `js/ui/demandes.js`, FarmStage.villageoisDit et son `emo`) : un cadeau
+  reçu, sa bulle n'est que des icônes — sa tête (🥰 adore, 😊 aime, 🙂 neutre, 🤢 déteste), l'objet et les cœurs
+  qu'il a comptés (trois, deux, un, aucun) ; un goût qu'il te confie, ❤️ (👍, 👎) et l'objet, noté sur sa fiche ; une
+  demande rendue, 😊 et ce qu'il te donne en retour. La phrase reste dite aux lecteurs d'écran, et le toucher à ce
+  moment-là la lit.
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
   ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.
@@ -563,7 +568,9 @@ dehors) ; tant qu'il n'y est pas, la fenêtre de la place le dit (`cleQuiManque`
    ouvre la vente et les heures du port).
 
 Une bulle d'une ligne, une flèche dorée, le chapitre et le rang (« 🌱 Faire pousser · 8 / 18 ») ; un chapitre fini
-s'annonce. Une étape atteinte passe d'elle-même, chacune se passe, rien ne bloque ; une étape sans bulle écrite montre
+s'annonce. La ligne (la refonte des bulles, lot C) : l'icône de l'étape, **cinq mots au plus** et le compte
+(« 🪨 Ramasse les pierres qui brillent. · 2/3 » ; tests/engine/bulles-courtes) ; la phrase des données, plus longue,
+au survol et aux lecteurs d'écran. Une étape atteinte passe d'elle-même, chacune se passe, rien ne bloque ; une étape sans bulle écrite montre
 sa ligne des données. Une partie d'avant la refonte reprend au début du nouveau didacticiel et passe d'elle-même, sans
 l'annoncer, ce qu'elle a fait ou passé.
 

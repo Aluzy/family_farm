@@ -37,15 +37,15 @@ import {
 // Prendre l'outil `id` (son nom `nom`) : la ligne et la cible.
 function prendre(id, nom) {
   if (stageWindow) return { texte: 'Ferme la fenêtre (✕).', cible: '#stage-window-close' };
-  if (!roueOuverte) return { texte: 'Touche deux fois le rond, en bas à droite.', cible: '.roue-centre' };
-  return { texte: `Prends la ${nom} dans la roue.`, cible: outil(id) };
+  if (!roueOuverte) return { texte: 'Touche deux fois le rond.', cible: '.roue-centre' };
+  return { texte: `Prends la ${nom}.`, cible: outil(id) };
 }
 // Fabriquer à l'Atelier les recettes `ids` (`nom` : ce que c'est).
 function aLAtelier(ids, nom) {
   const f = fabriquer(ids);
   if (buildMode) return { texte: 'Range le menu Construire (✕).', cible: '.build-bar-close' };
   if (!atelierOuvertFenetre()) return { texte: 'Touche l\'Atelier.', carte: f.carte || { blocs: ['atelier'] } };
-  return { texte: ids.some(fabricable) ? `Fabrique ${nom}.` : 'Il te manque du bois ou des pierres.', cible: f.cible || null };
+  return { texte: ids.some(fabricable) ? `Fabrique ${nom}.` : 'Il manque bois ou pierres.', cible: f.cible || null };
 }
 // Poser le bloc `id` (`nom` : ce que c'est ; `ligne` : ce qu'il faut faire, le bloc en main) : d'abord le fabriquer à
 // l'Atelier s'il n'est pas dans l'inventaire (sauf `donne` : la tente, qu'on a en arrivant).
@@ -58,14 +58,14 @@ function poser(id, nom, ligne, donne = false) {
 }
 // La fenêtre du port, sur l'onglet `onglet` (`texte` : la ligne pour le toucher) ; null quand elle y est.
 const ouvrirPort = (onglet, texte) => {
-  if (stageWindow !== 'comptoir') return { texte: menuOpen ? 'Touche ⚓ le port, dans le menu.' : 'Ouvre le menu (la flèche).', cible: menu('comptoir') };
+  if (stageWindow !== 'comptoir') return { texte: menuOpen ? 'Touche ⚓ le port.' : 'Ouvre le menu (la flèche).', cible: menu('comptoir') };
   if (comptoirTab !== onglet) return { texte, cible: `.inv-tab[data-tab="${onglet}"]` };
   return null;
 };
 const persoCase = () => { const S = window.FarmStage; return S && S.persoCase ? S.persoCase() : -1; };
 const compte = (icone, n, besoin) => ({ icone, n: Math.min(n, besoin), besoin });
 
-// Chaque étape : sa ligne (courte : elle tient sur une ligne d'un téléphone), sa cible (un sélecteur), ce qui brille sur la
+// Chaque étape : sa ligne (courte : cinq mots au plus, la refonte des bulles, lot C ; tests/engine/bulles-courtes), sa cible (un sélecteur), ce qui brille sur la
 // carte, son compteur. → { texte, cible, carte, compteur: { icone, n, besoin } }.
 const UI = {
   tente: () => poser('tente', 'la tente', 'Pose la tente sur l\'herbe.', true),
@@ -98,36 +98,37 @@ const UI = {
   dormir: () => {
     const h = clockHours(state), soir = h >= DATA.TEMPS.HEURE_COUCHER || h < DATA.TEMPS.HEURE_LEVER;
     return soir ? { texte: 'Touche ta tente pour dormir.', carte: { blocs: ['tente'] } }
-      : { texte: `Ta plante pousse. Dès ${DATA.TEMPS.HEURE_COUCHER} h, touche ta tente pour dormir.` };
+      : { texte: `Dors à la tente dès ${DATA.TEMPS.HEURE_COUCHER} h.` };
   },
   recolte: () => ({ texte: 'Ta plante mûrit : récolte-la.' }),
-  place: () => poser('panneau_village', 'le panneau du village', 'Pose le panneau : la place du village.'),
+  place: () => poser('panneau_village', 'le panneau du village', 'Pose le panneau du village.'),
   murs: () => {
-    if (countItem(state, 'mur_bois') < 1 && countItem(state, 'porte') < 1 && !buildMode) return aLAtelier(['mur_bois', 'porte'], 'des murs et une porte');
+    if (countItem(state, 'mur_bois') < 1 && countItem(state, 'porte') < 1 && !buildMode) return aLAtelier(['mur_bois', 'porte'], 'murs et porte');
     return {
-      texte: buildMode === 'porte' ? 'Mets la porte dans un mur.' : buildMode ? 'Des murs tout autour, une porte.' : menuOpen ? 'Touche 🔨 Construire.' : 'Ouvre le menu (la flèche).',
+      texte: buildMode === 'porte' ? 'Mets la porte au mur.' : buildMode ? 'Murs tout autour, une porte.' : menuOpen ? 'Touche 🔨 Construire.' : 'Ouvre le menu (la flèche).',
       cible: buildMode ? null : menu('atelier'),
     };
   },
   lit: () => {
-    if (countItem(state, 'paillasse') > 0 || buildMode) return poser('paillasse', 'la paillasse', 'Pose la paillasse dans la pièce.');
+    if (countItem(state, 'paillasse') > 0 || buildMode) return poser('paillasse', 'la paillasse', 'Pose la paillasse dedans.');
     if (countItem(state, 'fibre') >= 2) return aLAtelier(['paillasse'], 'la paillasse');
     if (!hasTool(state, 'faux')) return aLAtelier(['faux'], 'la faux');
     const c = compte('🌾', countItem(state, 'fibre'), 2);
-    return tenu('faux') ? { texte: 'Fauche l\'herbe haute : 2 fibres.', compteur: c } : { ...prendre('faux', 'faux'), compteur: c };
+    return tenu('faux') ? { texte: 'Fauche l\'herbe haute.', compteur: c } : { ...prendre('faux', 'faux'), compteur: c };
   },
   maison: () => poser('boite_aux_lettres', 'la boîte aux lettres', 'Pose-la dehors, contre la porte.'),
   villageois: () => {
     const refus = arriveeRefus(state), [h0, h1] = heuresArrivee();
-    return { texte: refus || `Il arrive sur la place, entre ${h0} h et ${h1} h.` };
+    // (la raison du refus, sa première proposition : « Il faut une maison libre. »)
+    return { texte: refus ? `${refus.split(/ [:(]/)[0].replace(/[.…]$/, '')}.` : `Il arrive entre ${h0} et ${h1} h.` };
   },
-  comptoir: () => poser('comptoir_port', 'le port', 'Pose-le sur la rive, face à la mer.'),
+  comptoir: () => poser('comptoir_port', 'le port', 'Pose-le sur la rive.'),
   vendre: () => {
-    if (!marcheOuvert(state)) return { texte: `Le port achète dès le niveau ${unlockLevel('marche')} : continue, la bulle attend.` };
-    if (!portDansSesHeures(state)) return { texte: `Le port est ouvert ${heuresPort()} : reviens à ces heures-là.` };
-    if (distanceAuComptoir(state, persoCase()) > PORT.PORTEE && stageWindow !== 'comptoir') return { texte: 'Touche le comptoir, sous la halle.' };
+    if (!marcheOuvert(state)) return { texte: `Le port ouvre au niveau ${unlockLevel('marche')}.` };
+    if (!portDansSesHeures(state)) return { texte: `Port ouvert ${heuresPort()}.` };
+    if (distanceAuComptoir(state, persoCase()) > PORT.PORTEE && stageWindow !== 'comptoir') return { texte: 'Touche le comptoir.' };
     // (l'île : le port achète directement ce qu'on a ; un appui sur un objet, puis combien)
-    return ouvrirPort('vendre', 'Touche 💰 Vendre.') || { texte: 'Touche ce que tu vends, puis combien.', cible: visibleSel('.port-modal [data-action="port-vendre"]') || visibleSel('[data-action="port-fiche"][data-mode="vendre"]') };
+    return ouvrirPort('vendre', 'Touche 💰 Vendre.') || { texte: 'Choisis quoi, puis combien.', cible: visibleSel('.port-modal [data-action="port-vendre"]') || visibleSel('[data-action="port-fiche"][data-mode="vendre"]') };
   },
   tache: () => ({
     texte: visibleSel('[data-action="villageois-attribuer"]') ? 'Choisis sa tâche.' : visibleSel('#villageois-tache') ? 'Touche « Tâche ».' : 'Touche 🏝️ : ton villageois.',
@@ -186,11 +187,14 @@ export function renderDidacticielIle() {
     fleche = `<span class="ile-fleche${bas ? ' vers-haut' : ''}" style="left:${x}px;top:${y}px" aria-hidden="true"></span>`;
   }
   const haut = el && el.getBoundingClientRect().top > window.innerHeight * 0.55;
-  const c = b.compteur ? `<span class="ile-compte num${c0(b.compteur)}">${b.compteur.icone} ${b.compteur.n} / ${b.compteur.besoin}</span>` : '';
+  // (la refonte des bulles, lot C : l'icône, cinq mots au plus et le compte, sur la même ligne ; la phrase des données,
+  // plus longue, au survol et aux lecteurs d'écran)
+  const c = b.compteur ? ` <span class="ile-compte num${c0(b.compteur)}">· ${b.compteur.icone === e.icone ? '' : `${b.compteur.icone} `}${b.compteur.n}/${b.compteur.besoin}</span>` : '';
+  const complet = e.ligne && e.ligne !== b.texte ? `<span class="visually-hidden"> ${escapeHtml(e.ligne)}</span>` : '';
   morph(root, `${fleche}<section class="didac-bulle ile-bulle${haut ? ' haut' : ''}" aria-live="polite" aria-label="Didacticiel de l'île">
-      <p class="ile-ligne"><span class="ile-icone" aria-hidden="true">${e.icone}</span> ${escapeHtml(b.texte)}</p>
+      <p class="ile-ligne" title="${escapeHtml(e.ligne || '')}"><span class="ile-icone" aria-hidden="true">${e.icone}</span> ${escapeHtml(b.texte)}${c}${complet}</p>
       <div class="ile-pied">
-        <span class="ile-rang muted" title="Chapitre ${e.chapitre.n} sur ${e.chapitre.total}, étape ${e.n} sur ${e.total}">${e.chapitre.icone} ${escapeHtml(e.chapitre.titre)} · <span class="num">${e.n} / ${e.total}</span></span>${c}
+        <span class="ile-rang muted" title="Chapitre ${e.chapitre.n} sur ${e.chapitre.total}, étape ${e.n} sur ${e.total}">${e.chapitre.icone} ${escapeHtml(e.chapitre.titre)} · <span class="num">${e.n} / ${e.total}</span></span>
         <button type="button" class="ile-passer" data-action="ile-passer" title="Passer cette étape">Passer ›</button>
         <button type="button" class="ile-arreter" data-action="ile-arreter" title="Arrêter le didacticiel" aria-label="Arrêter le didacticiel">✕</button>
       </div>

@@ -205,6 +205,8 @@ export function villageoisDepuisCarte(geste, id, o = {}) {
       const d = tacheDef(r.tache);
       if (d) r.metier = { icone: d.icone, nom: d.nom };
     }
+    // (la refonte des bulles, lot C : un goût qu'il te confie se montre en icônes, ❤ et l'objet)
+    if (r && r.gout && DATA.OBJETS[r.gout.objet]) r.gout = { ...r.gout, icone: DATA.OBJETS[r.gout.objet].icone };
     // (I6c : il a parlé d'un de ses traits, qui se révèle : la notification aussitôt)
     if (r && r.revele) direAvis();
     if (r && r.amitie) {

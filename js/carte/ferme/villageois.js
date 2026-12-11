@@ -74,6 +74,7 @@
 
   // (la tête de son humeur, dans la bulle quand on le touche : paroleVillageois, humeur)
   const HUMEUR_TETE = { heureux: '😄', content: '🙂', triste: '😔', faim: '🍽️' };
+  const GOUT_SIGNE = { adore: '❤️', aime: '👍', deteste: '👎' }; // (lot C : un goût qu'il te confie)
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // (le hasard à graine de chacun : son id ; les mêmes coups d'œil pour le même villageois)
   const entre = (h, a, b) => a + h() * (b - a);
@@ -593,6 +594,8 @@
       const phrase = ambiance || (besoin && r.etat !== 'dormir' && besoin.texte) || r.texte || r.salut || '';
       // (son humeur, en tête ; un réservé ne la dit pas : pas de tête ; il dort : 💤)
       const tete = r.etat === 'dormir' ? '💤' : r.humeurTexte ? HUMEUR_TETE[r.humeur] || '' : '';
+      // (lot C : un goût qu'il te confie, en icônes : ❤ et l'objet ; la phrase reste dite aux lecteurs d'écran)
+      const G = !ambiance && r.gout && r.gout.icone ? `${GOUT_SIGNE[r.gout.gout] || ''} ${r.gout.icone}`.trim() : '';
       const metier = r.metier ? `<span class="bulle-metier" title="${esc(r.metier.nom)}">${esc(r.metier.icone)}</span>` : '';
       // (I6a : l'amitié — quatre cœurs, un par palier passé ; ce que la conversation a donné —, et « offrir »)
       const A = r.amitie;
@@ -604,7 +607,7 @@
       const dit = [`${r.prenom} :`, texte, r.humeurTexte, A ? `Amitié : ${A.nom}${A.gain > 0 ? `, plus ${A.gain}` : ''}.` : ''].filter(Boolean).join(' ');
       this.villageoisBulle(m, `<span class="visually-hidden">${esc(dit)}</span>`
         + `<span class="bulle-tete" aria-hidden="true"><strong>${esc(r.prenom)}</strong>${tete ? `<span class="bulle-humeur">${tete}</span>` : ''}${metier}</span>`
-        + (phrase ? `<span class="habitant-bulle-texte" aria-hidden="true">${esc(phrase)}</span>` : '')
+        + (G ? `<span class="bulle-emo" aria-hidden="true">${esc(G)}</span>` : phrase ? `<span class="habitant-bulle-texte" aria-hidden="true">${esc(phrase)}</span>` : '')
         + `<span class="bulle-bas"><span class="bulle-amitie" aria-hidden="true">${coeurs}</span><span class="bulle-boutons">${boutons}</span></span>`, PAROLE_MS);
       // (sa joie de te voir, de te retrouver ; le présent qu'il te tend)
       if (r.present) this.villageoisEmotion(id, 'present');
@@ -617,21 +620,27 @@
 
     // I6a : une réaction du villageois `id` (un cadeau reçu, la joie de te voir, un présent qu'il te tend) : un emoji
     // au-dessus de sa tête, son visage (la joie, ou les yeux plissés du dégoût), le temps EMOTION_MS. → true s'il est là.
-    villageoisEmotion(id, emotion) {
+    // `o.sansEmoji` : sa bulle montre déjà la tête de sa réaction (la refonte des bulles, lot C), seulement son visage.
+    villageoisEmotion(id, emotion, o = {}) {
       const m = this.villageoisVus && this.villageoisVus.get(id);
       if (!m || !m.s || m.invite) return false;
       const E = { joie: ['😊', 'joie'], present: ['🎁', 'joie'], degout: ['🤢', 'degout'], tristesse: ['😔', 'tristesse'], surprise: ['😮', 'surprise'] }[emotion];
       if (!E) return false;
-      if (this.villageoisEmoji) this.villageoisEmoji(m, E[0], EMOTION_MS);
+      if (this.villageoisEmoji && !o.sansEmoji) this.villageoisEmoji(m, E[0], EMOTION_MS);
       m.reaction = { reaction: E[1], fort: emotion !== 'degout', fin: performance.now() + EMOTION_MS };
       return true;
     },
     // I6a : il dit `texte` (sa réaction à un cadeau, un goût qu'il confie), tourné vers le personnage. → true s'il est là.
-    villageoisDitParId(id, texte, ms = PAROLE_MS) {
+    // La refonte des bulles, lot C : avec `emo`, sa bulle n'est que des icônes (🥰 🍓 💛💛 ; ❤ 🍓 pour un goût confié) ;
+    // la phrase est dite aux lecteurs d'écran, et le toucher à ce moment-là la lit.
+    villageoisDitParId(id, texte, ms = PAROLE_MS, emo = '') {
       const m = this.villageoisVus && this.villageoisVus.get(id);
       if (!m || !m.s || m.invite || !texte) return false;
       const v = m.v || {};
-      this.villageoisBulle(m, `<strong>${esc(v.prenom || '')}</strong><span class="habitant-bulle-texte">${esc(texte)}</span>`, ms);
+      if (emo) {
+        this.villageoisBulle(m, `<span class="visually-hidden">${esc(v.prenom || '')} : ${esc(texte)}</span><span class="bulle-emo" aria-hidden="true">${esc(emo)}</span>`, ms);
+        m.ditAmbiance = { texte, fin: performance.now() + ms + 1500 };
+      } else this.villageoisBulle(m, `<strong>${esc(v.prenom || '')}</strong><span class="habitant-bulle-texte">${esc(texte)}</span>`, ms);
       if (m.phase === 'vie' && !m.couche) m.parle = { until: performance.now() + ms };
       const j = this.fermier && this.fermier.pos ? this.fermier.pos() : null;
       if (j && !m.couche && !m.assis) ({ face: m.face, flip: m.flip } = K.regard(j.x - m.x, j.y - m.y));
