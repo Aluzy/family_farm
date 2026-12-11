@@ -933,6 +933,25 @@ export function actionsDues(state, v, h = clockHours(state)) {
   return s1 + part(s2, fait - moitie, moitie);
 }
 
+// Où en est son lot en cours, à l'heure `h` (un artisan : la jauge de la fenêtre du commerce, comme la cuisine et le
+// four) : ses lots (un seul service) se font à parts égales sur ses heures de travail. → null (pas de travail
+// aujourd'hui), ou { part (0 à 1, la part du lot en cours), fini (ses lots du jour sont faits), auTravail (l'heure est
+// dans ses heures de travail : sinon la jauge attend), heures (les heures de travail qu'il reste au lot), reprise (l'heure
+// où il s'y remet, hors de ses heures de travail ; null) }.
+export function avanceeDuLot(state, v, h = clockHours(state)) {
+  const def = tacheDef(v && v.tache);
+  if (!def || !travailleAujourdhui(state, v)) return null;
+  const { l, total } = heuresDeTravail(state, v);
+  const n = servicesDuJour(state, v)[0];
+  if (!(total > 0) || !(n > 0)) return null;
+  const fait = l.reduce((t, [de, a]) => t + Math.max(0, Math.min(h, a) - de), 0);
+  const x = (n * fait) / total;
+  if (x >= n - 1e-9) return { part: 1, fini: true, auTravail: false, heures: 0 };
+  const part = x - Math.floor(x + 1e-9);
+  const suite = l.map(([de]) => de).filter((de) => de > h).sort((p, q) => p - q)[0];
+  return { part: Math.max(0, part), fini: false, auTravail: l.some(([de, a]) => h >= de && h < a), heures: ((1 - part) * total) / n, reprise: suite ?? null };
+}
+
 // Une action faite : son compte et ce qu'elle a donné.
 function noterAction(v, T, r) {
   T.actions += 1;

@@ -4,6 +4,7 @@ import { setupPending } from '../engine/depart.js';
 import { asleep } from '../engine/night.js';
 import { porteeRayon } from '../engine/inventory.js';
 import { trouverVillageois } from '../engine/villageois.js';
+import { avanceeDuLot } from '../engine/taches.js';
 import {
   auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, defCommerce, entreesDuLot, etatCommerce, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
 } from '../engine/artisans.js';
@@ -70,13 +71,9 @@ export function renderCommerceOnglets() {
 export function renderCommerce() {
   const c = commerceVu();
   if (!c) return '<p class="muted">Aucun commerce n\'est ouvert.</p>';
-  const E = etatCommerce(state, c.id), v = E.artisan, s2 = E.second, il = ilElle(v), e = escapeHtml(c.id);
+  const E = etatCommerce(state, c.id), v = E.artisan, il = ilElle(v), e = escapeHtml(c.id);
   const J = E.aujourdhui, A = (DATA.ARTISANS || {});
-  const anc = Math.max(1, Number(A.ANCIENNETE) || 20), jours = Math.max(0, Number(c.jours) || 0);
-  // (les lots d'un artisan : à deux, E.lots.du compte ceux des deux)
-  const parArtisan = E.lots.du / (s2 ? 2 : 1);
-  const lotDans = anc - (jours % anc);
-  const prochain = parArtisan < (Number(A.LOTS_MAX) || parArtisan) ? `+1 lot dans ${lotDans} j` : 'le plus de lots';
+  const jours = Math.max(0, Number(c.jours) || 0);
   const local = E.local && E.local.complet ? '' : `<p class="villageois-manque">⏳ ${escapeHtml(E.def.SANS)}</p>`;
   const fait = liste(J.fait), achete = liste(J.achete);
   const ventes = J.ventes.joueur + J.ventes.villageois + J.ventes.bac;
@@ -120,14 +117,14 @@ export function renderCommerce() {
     : '';
   const B = E.bilan;
   const semaine = B.lots ? `<p class="muted commerce-semaine" title="Ces 7 jours : ${escapeHtml(liste(B.fait))} ; payé au coffre commun ${formatCoins(B.paye)} 💰">📅 7 j : ${B.lots} lots · +${formatCoins(B.total)} 💰</p>` : '';
-  const nom = E.nom, bourse = v ? Math.max(0, Math.round(v.bourse || 0)) : 0;
+  const nom = E.nom;
   const peutNommer = gestePermis('nom.donner', { quoi: 'commerce', texte: nom, id: c.id });
   const lettres = gestePermis('commerce.lettres', { commerce: c.id }) ? lettresHtml(c) : '';
   return `
     <div class="cards">
       <div class="card commerce-tete">
         <span class="card-title"><span>${E.def.icone} ${escapeHtml(nom)}</span></span>
-        ${v ? `<p class="commerce-resume"><strong>${escapeHtml(v.prenom)}</strong>${s2 ? ` et <strong>${escapeHtml(s2.prenom)}</strong>` : ''} · <span title="Les lots du jour">${E.def.emoji || '🔨'} <span class="num">${E.lots.faits}/${E.lots.du}</span></span> · <span title="Sa bourse : de quoi acheter ses matières">👛 <span class="num">${formatCoins(bourse)}</span> 💰</span>${bourse <= 0 ? ' <span class="muted">(à façon seulement)</span>' : ''} <span class="muted">· ${prochain}</span></p>` : ''}
+        ${jaugeLot(E, v)}
         ${local}
         <div class="commerce-volets">
           ${peutNommer || lettres ? `<details class="commerce-volet" id="commerce-renommer"><summary title="Le nom et l'enseigne">✏️<span class="visually-hidden"> Le nom et l'enseigne</span></summary><div>
@@ -136,7 +133,7 @@ export function renderCommerce() {
               <button type="button" class="btn small" data-action="commerce-nom-autre" data-commerce="${e}" aria-label="Un autre nom" title="Un autre nom">🎲</button>
               <button type="button" class="btn small" data-action="commerce-nommer" data-commerce="${e}">✏️ Nommer</button></div>` : ''}
             ${lettres}</div></details>` : ''}
-          <details class="commerce-volet"><summary title="En savoir plus">ℹ️<span class="visually-hidden"> En savoir plus</span></summary><div class="muted">${infoHtml(c, E, v, s2, jours, il)}</div></details>
+          <details class="commerce-volet"><summary title="En savoir plus">ℹ️<span class="visually-hidden"> En savoir plus</span></summary><div class="muted">${infoHtml(c, E, jours)}</div></details>
         </div>
         ${aujourdhui}
         ${semaine}
@@ -156,21 +153,33 @@ export function renderCommerce() {
     </div>`;
 }
 
-// Ce que l'en-tête ne dit plus qu'en chiffres (le ⓘ ; aux lecteurs d'écran toujours) : depuis quand, à deux qui fait
-// quoi, l'artisanat sans machine, sa bourse.
-function infoHtml(c, E, v, s2, jours, il) {
-  if (!v) return '';
-  const art = v.genre === 'm' ? 'artisan' : 'artisane';
-  return `<p>${escapeHtml(v.prenom)} y est ${art} depuis ${escapeHtml(formatDay(c.depuis))} : ${jours} jour${jours > 1 ? 's' : ''} de travail. Un lot de plus tous les ${Math.max(1, Number((DATA.ARTISANS || {}).ANCIENNETE) || 20)} jours de travail.${s2 ? ` ${escapeHtml(s2.prenom)} y travaille aussi : ${escapeHtml(roles(E))}.` : ''}</p>
-    <p>Un commerce reste artisanal : quelques lots par jour, ${escapeHtml(E.def.ou || 'à l\'établi')}, sans machine.</p>
-    <p>👛 Sa bourse : ${il} y prend de quoi acheter ses matières au coffre commun ; vide, ${il} ne travaille plus qu'à façon.</p>`;
+// Le ⓘ : ce qui concerne le commerce lui-même (pas son artisan : sa fiche le dit, sa bourse comprise).
+function infoHtml(c, E, jours) {
+  return `<p>Ouvert depuis ${escapeHtml(formatDay(c.depuis))} : ${jours} jour${jours > 1 ? 's' : ''} de travail.</p>
+    <p>Un commerce reste artisanal : quelques lots par jour, ${escapeHtml(E.def.ou || 'à l\'établi')}, sans machine.</p>`;
 }
 
-// (I5b : ce que fait chacun, à deux : « Paul file et tisse, Léa coud »)
-function roles(E) {
-  const D = E.deux || {}, mots = { filer: 'file', tisser: 'tisse', coudre: 'coud' };
-  const dit = (L) => (L || []).map((x) => mots[x] || x).join(' et ');
-  return `${E.artisan.prenom} ${dit(D.TITULAIRE)}, ${E.second.prenom} ${dit(D.SECOND)}`;
+// La jauge du lot en cours (comme la cuisine et le four) : le rang du lot, ce qu'il lui reste ; les lots se font à parts
+// égales sur les heures de travail de l'artisan (taches.js avanceeDuLot). À deux, la jauge suit le titulaire.
+function jaugeLot(E, v) {
+  const du = E.lots.du, faits = Math.min(E.lots.faits, du), L = v ? avanceeDuLot(state, v) : null;
+  let pct = 0, dit;
+  if (!du || !L) dit = 'pas de travail aujourd\'hui';
+  else if (L.fini || faits >= du) { pct = 100; dit = 'les lots du jour sont faits'; }
+  else {
+    pct = Math.round(L.part * 100);
+    const s = Math.max(1, Math.round(L.heures * (Number((DATA.TEMPS || {}).SECONDES_PAR_HEURE) || 60)));
+    const hh = (x) => `${Math.floor(x)} h${x % 1 ? String(Math.round((x % 1) * 60)).padStart(2, '0') : ''}`;
+    dit = L.auTravail ? `encore <span class="num">${s < 90 ? `${s} s` : `${Math.round(s / 60)} min`}</span>`
+      : L.reprise != null ? `${faits || L.part > 0 ? 'reprend' : 'commence'} à <span class="num">${hh(L.reprise)}</span>` : 'en pause';
+  }
+  const rang = du ? Math.min(du, faits + (pct < 100 ? 1 : 0)) : 0;
+  return `<div class="prep-encours commerce-lot">
+      <span class="prep-ico" aria-hidden="true">${E.def.emoji || '🔨'}</span>
+      <span class="prep-txt"><span>Lot <span class="num">${rang} / ${du}</span></span><small>${dit}</small>
+        <span class="bar" role="progressbar" aria-label="Avancement du lot en cours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="bar-fill" style="width:${pct}%"></span></span>
+      </span>
+    </div>`;
 }
 
 // Les lettres de son enseigne (I8a : les couleurs que le village convivial débloque, couleursEnseigne) ; rien tant
