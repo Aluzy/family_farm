@@ -74,7 +74,7 @@ import { renderPlaceIle } from './place-ile.js';
 import { renderEcole } from './ecole.js';
 import { renderBanque } from './banque.js';
 import { renderRestaurant } from './restaurant.js';
-import { renderMairie } from './mairie.js';
+import { ongletsMairie, renderMairie } from './mairie.js';
 
 /* ---------- Fenêtres de la carte ---------- */
 
@@ -287,6 +287,7 @@ export const STAGE_WINDOWS = {
   banque: { nom: 'La banque de graines', icone: '🌱', ok: () => true, bois: true, corps: () => renderBanque() },
   mairie: {
     nom: 'La mairie', icone: '🏛️', ok: () => true, bois: true,
+    onglets: () => ongletsMairie(),
     corps: () => renderMairie(),
   },
   energie: {

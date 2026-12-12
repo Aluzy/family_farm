@@ -634,7 +634,10 @@ moyen, les maisons libres, une ligne par villageois (son humeur, sa tâche, 🤝
 une maison ; un appui : sa fiche), et les chemins du 📊 tableau, des liens du village et de la chronique. **L'économie** :
 le coffre commun (ses cases prises ; un appui l'ouvre), le niveau du port, une ligne par commerce ouvert (qui le tient,
 ses lots par jour, ce qu'il a vendu les 7 jours d'avant ; un appui ouvre sa fenêtre, sur son onglet). Rien ne s'y
-règle d'autre que la taxe : la mairie montre, les leviers restent où ils sont.
+règle d'autre que la taxe : la mairie montre, les leviers restent où ils sont. Seule exception, **l'onglet
+« 💭 Vocations »** (à côté de « 🏛️ Le village ») : chaque villageois qui a l'envie d'un commerce, ses conditions
+(l'envie, l'amitié, le local, le nombre de commerces) et, le local bâti, **« Lui confier »** (le même geste que sur sa
+fiche : `commerce.ouvrir`) ou « Le rejoindre en second » ; ceux à qui on peut le confier tout de suite d'abord.
 
 Les meubles clés ouvrent leur bâtiment d'un appui (`BLOCS_CARTE.fenetres` ; un tableau accroché au mur se touche
 sur son image, `stationAt`). Tant que le bâtiment n'est pas fini, sa fenêtre dit ce qui lui manque et mène à la place.
