@@ -135,7 +135,7 @@
         for (const [x, y, w, h, px, py] of table.ecume || []) decoupe(ecume, x, y, w, h, px, py);
         // (ce que donne chaque sorte, par son code : RECOLTE.SORTES, ou rien, du décor)
         const regles = M[P.sortes].map((s) => (M.regles && M.regles[s.nom]) || null);
-        planches.push({ cle: P.cle, hd: hd ? P.hd : null, donnees: P.donnees, sortes: M[P.sortes], images, cadres, ecume, regles });
+        planches.push({ cle: P.cle, ile: !!P.ile, hd: hd ? P.hd : null, donnees: P.donnees, sortes: M[P.sortes], images, cadres, ecume, regles });
       }
       this.veg = { planches };
       this.vegListe = [];        // les arbres, les buissons, les rochers qui ont leur image
