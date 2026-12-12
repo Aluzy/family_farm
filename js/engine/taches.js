@@ -3,7 +3,7 @@ import { aLEcole } from './ile/ecole.js';
 import { fail } from './devices.js';
 import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
-import { casesPrises, inventoryCounts, viderAuCoffre } from './inventory.js';
+import { casesPrises, countSac, inventoryCounts, viderAuCoffre } from './inventory.js';
 import { canFeedHen, feedAllHens, hensToFeed, wheatTotal, woolReady, shear } from './animals.js';
 import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
 import { puitsPose } from './arrosoir.js';
@@ -14,7 +14,10 @@ import { ruchesPosees, recolterRuche, ruchesARecolter } from './ruches.js';
 import { pickUp } from './ramassage.js';
 import { botteleuses, sortirBotte, verserFibres } from './botteleuse.js';
 import { recipeStatus, startRecipe } from './kitchen.js';
-import { casesCouvertes, memoEnLot, piecesCloses } from './blocs.js';
+import { casesCouvertes, memoEnLot, piecesCloses, poseStatus, poserBloc } from './blocs.js';
+import { aPlanter } from './ile/graines.js';
+import { catalogue } from './ile/catalogue.js';
+import { refusSemis } from './ile/vie.js';
 import { bonusDuPlat, humeurVillageois, repasDuMidi, trouverVillageois, villageoisDe } from './villageois.js';
 import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
 import { connaissance } from './villageois-liens.js';
@@ -697,6 +700,66 @@ function tourDesMachines(state, def) {
 }
 
 // Une action de la tâche de `v`, près de la case `pres` (ce qu'il a devant lui à son poste). → { ok, produit } ou un
+/* ---------- replanter : le bûcheron et le faucheur (docs/jeu.md § 8) ----------
+   Sur l'île, ce qui est coupé ne repousse pas tout seul : le bûcheron replante des arbres, le faucheur de l'herbe, là
+   où ils ont coupé (v.replanter : les cases vidées, les REPLANTER dernières), avec les graines que leurs coupes leur
+   donnent (une fois sur deux). Ils les gardent dans leur sac au lieu de les déposer au coffre (avecSonSac : garder). Une
+   graine en main et une case à replanter : il plante (une action), sinon il coupe ; plus rien à couper, il plante
+   autour de sa maison (REPLANTER_RAYON cases) plutôt que de rester les bras croisés. */
+const REPLANTER = 40, REPLANTER_RAYON = 6;
+const garderMemo = new Map();
+// Le villageois de la tâche `tache` garde-t-il la graine `objet` pour la replanter ? Le bûcheron : une graine dont
+// sortent des arbres (le gland, la pomme de pin…) ; le faucheur : la graine d'herbe (l'herbe haute en sort).
+export function graineAReplanter(tache, objet) {
+  if (tache !== 'bois' && tache !== 'fauchage') return false;
+  const k = `${tache}:${objet}`;
+  if (!garderMemo.has(k)) {
+    const p = aPlanter()[objet], cat = catalogue();
+    garderMemo.set(k, !!p && (tache === 'fauchage' ? !!p.herbeHaute : p.plantes.length > 0 && p.plantes.every((id) => (cat.parId.get(id) || {}).famille === 'arbre')));
+  }
+  return garderMemo.get(k);
+}
+// Le bloc d'une graine de l'île (ATELIER.BLOCS : son objet), pour la planter comme le joueur (blocs.js poserBloc).
+const blocDeGraine = (objet) => Object.keys(DATA.ATELIER.BLOCS).find((k) => DATA.ATELIER.BLOCS[k].objet === objet && (DATA.ATELIER.BLOCS[k].ileGraine || DATA.ATELIER.BLOCS[k].semis)) || null;
+
+// Une case vidée par le villageois `v` (un arbre abattu, une touffe fauchée) : à replanter.
+function aReplanter(v, t) {
+  if (!Number.isInteger(t)) return;
+  const L = Array.isArray(v.replanter) ? v.replanter.filter((x) => x !== t) : [];
+  L.push(t);
+  v.replanter = L.slice(-REPLANTER);
+}
+
+// Il replante, s'il a une graine de sa tâche et une case où la mettre : celles qu'il a vidées, la plus proche de `pres`
+// d'abord ; `autour` (plus rien à couper) : sinon une case libre autour de `o`. → le résultat de la plantation, ou null.
+function replanter(state, v, W, pres, o, autour = false) {
+  const ile = ileDeLaPartie(state);
+  if (!ile) return null;
+  const graine = Object.keys(state.inventaire || {}).find((k) => graineAReplanter(v.tache, k) && countSac(state, k) > 0 && blocDeGraine(k));
+  if (!graine) return null;
+  const sorte = blocDeGraine(graine);
+  const libre = (t) => !refusSemis(ile, t) && poseStatus(state, sorte, t).ok;
+  const L = (Array.isArray(v.replanter) ? v.replanter : []).filter(libre);
+  v.replanter = L;
+  let t = laPlusProche(W, L.map((c) => ({ case: c })), pres ?? o);
+  if (!t && autour && Number.isInteger(o)) {
+    const ox = o % W, oy = Math.floor(o / W), proches = [];
+    for (let dy = -REPLANTER_RAYON; dy <= REPLANTER_RAYON; dy++) {
+      for (let dx = -REPLANTER_RAYON; dx <= REPLANTER_RAYON; dx++) {
+        const x = ox + dx, y = oy + dy;
+        if ((dx || dy) && x > 0 && y > 0 && x < W - 1 && y < W - 1 && libre(y * W + x)) proches.push({ case: y * W + x });
+      }
+    }
+    t = laPlusProche(W, proches, o);
+  }
+  if (!t) return null;
+  return commeLeJoueur(state, null, () => {
+    const r = poserBloc(state, sorte, t.case);
+    if (r.ok) v.replanter = v.replanter.filter((x) => x !== t.case);
+    return r.ok ? { ...r, replante: t.case } : r;
+  });
+}
+
 // refus (rien à faire : rien de mûr, plus de poisson…).
 function uneAction(state, v, pres) {
   const id = v.tache, def = tacheDef(id);
@@ -749,21 +812,39 @@ function uneAction(state, v, pres) {
       return fail('Rien n\'est mûr au verger.');
     }
     case 'bois': case 'pierre': case 'fauchage': case 'cueillette': {
+      // (sur l'île, le bûcheron et le faucheur replantent d'abord, s'ils ont une graine et une case vidée)
+      const ile = estPartieIle(state);
+      if (ile && (id === 'bois' || id === 'fauchage')) {
+        const r = replanter(state, v, W, pres, o);
+        if (r && r.ok) return r;
+      }
       const l = ciblesDe(state, id, L, o);
       // (un arbre, un rocher entamé : il le finit d'abord)
       const coups = (k) => (id === 'bois' ? state.outils && state.outils.arbres : id === 'pierre' ? state.outils && state.outils.rochers : null) || {};
-      const ile = estPartieIle(state);
       const entame = l.filter((x) => { const k = ile ? etatObjetMonde(state, x.id) : coups()[x.id]; return Number.isFinite(k) && k > 0; });
       const c = laPlusProche(W, entame.length ? entame : l, pres);
-      if (!c) return fail('Plus rien à faire ici.');
-      // (l'île : les gestes du joueur sur ses pièces, ce qui tombe va droit au coffre)
-      if (ile && id === 'bois') return commeLeJoueur(state, outil, () => couperMonde(state, c.id));
+      if (!c) {
+        // (plus rien à couper : il plante autour de sa maison, s'il a de quoi)
+        const r = ile && (id === 'bois' || id === 'fauchage') ? replanter(state, v, W, pres, o, true) : null;
+        return r && r.ok ? r : fail('Plus rien à faire ici.');
+      }
+      // (l'île : les gestes du joueur sur ses pièces, ce qui tombe va droit au coffre ; l'arbre abattu laisse sa case
+      // à replanter)
+      if (ile && id === 'bois') {
+        return commeLeJoueur(state, outil, () => {
+          const r = couperMonde(state, c.id);
+          if (r.ok && r.tombe) aReplanter(v, c.case);
+          return r;
+        });
+      }
       if (ile && id === 'pierre') return commeLeJoueur(state, outil, () => casserMonde(state, c.id));
       if (id === 'bois') return commeLeJoueur(state, outil, () => chopTree(state, c.id));
       if (id === 'pierre') return commeLeJoueur(state, outil, () => mineRock(state, c.id));
       if (id === 'cueillette') return commeLeJoueur(state, null, () => ramasser(state, c.id));
       return commeLeJoueur(state, outil, () => {
         const r = scytheGrass(state, c.id);
+        // (la dernière touffe de la case fauchée : la case est à replanter)
+        if (r.ok && ile && (!Array.isArray(c.ids) || c.ids.length <= 1)) aReplanter(v, c.case);
         // (une botteleuse posée : la fibre devient de la paille, comme quand le joueur la verse)
         if (r.ok) for (const b of botteleuses(state)) if (b.ok && verserFibres(state, b.case).pleine) sortirBotte(state, b.case);
         return r;
@@ -997,7 +1078,8 @@ function avecSonSac(state, v, fn, ou = null) {
   state.inventaire = sac.items;
   // (son sac plein, il le vide au coffre le plus proche de son poste, sinon de sa maison : inventory.js addLot)
   const o = Number.isInteger(ou) ? ou : Number.isInteger(v && v.maison) ? v.maison : null;
-  state.porteur = { cases: casesVillageois(), ...(o === null ? {} : { ou: o }) };
+  // (le bûcheron, le faucheur : les graines qu'il replante restent dans son sac)
+  state.porteur = { cases: casesVillageois(), ...(o === null ? {} : { ou: o }), garder: (item) => graineAReplanter(v && v.tache, item) };
   try {
     return fn();
   } finally {
@@ -1011,7 +1093,7 @@ function avecSonSac(state, v, fn, ou = null) {
 // Il vide son sac au coffre le plus proche de `ou` (sans `ou` : de sa maison), les suivants s'il est plein ; ce qui
 // n'y tient pas tombe au pied du coffre (F22). → { coffre: { objet: n }, sol: { objet: n } }.
 export function deposerSonSac(state, v, ou = null) {
-  return viderAuCoffre(state, sacDuVillageois(v).items, Number.isInteger(ou) ? ou : Number.isInteger(v && v.maison) ? v.maison : null);
+  return viderAuCoffre(state, sacDuVillageois(v).items, Number.isInteger(ou) ? ou : Number.isInteger(v && v.maison) ? v.maison : null, (item) => graineAReplanter(v && v.tache, item));
 }
 
 // Il fait ses actions dues jusqu'à `dues` ; une action sans rien à faire se retente ESSAI h plus tard (sauf la

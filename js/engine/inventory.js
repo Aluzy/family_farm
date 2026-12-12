@@ -431,13 +431,15 @@ export function poserLotsAuSol(state, item, pulled, ou = null, sur = null) {
 
 // Vide tout le rangement `store` ({ item: [lots] } : le sac d'un villageois) aux coffres, le plus proche de la case
 // `ou` d'abord, autant qu'il y tient ; le reste tombe au sol au pied du plus proche (sans coffre : devant `ou`) : ce
-// qu'il porte est au joueur, il ne le garde pas. → { coffre: { item: n }, sol: { item: n } }.
-export function viderAuCoffre(state, store, ou = null) {
+// qu'il porte est au joueur, il ne le garde pas. → { coffre: { item: n }, sol: { item: n } }. `garder(item)` : ce qu'il
+// garde dans son sac (le bûcheron, le faucheur : les graines qu'il replante, js/engine/taches.js).
+export function viderAuCoffre(state, store, ou = null, garder = null) {
   const out = { coffre: {}, sol: {} };
   // (les blocs à poser vont d'abord au coffre de construction ; le reste, aux autres coffres)
   const L = coffresPres(state, ou).filter((k) => !k.construction), K = coffreConstruction(state);
   const pied = L.length ? L[0].case : K ? K.case : Number.isInteger(ou) ? ou - ((DATA.ILE && DATA.ILE.TAILLE) || 300) : null;
   for (const item of Object.keys(store || {}).sort()) {
+    if (garder && garder(item)) continue;
     const lots = lotList(store, item);
     let q = lots.reduce((t, l) => t + l.qty, 0);
     for (const k of K && estBlocAPoser(item) ? [K, ...L] : L) {
@@ -511,7 +513,7 @@ export function addLot(state, item, qty, origin, etoiles = 1) {
   // au pied du coffre)
   if (state.porteur && n < qty) {
     const ou = Number.isInteger(state.porteur.ou) ? state.porteur.ou : null;
-    viderAuCoffre(state, state.inventaire, ou);
+    viderAuCoffre(state, state.inventaire, ou, state.porteur.garder || null);
     n = Math.min(qty, placeDansLeSac(state, item));
     if (n > 0) rangerLots(state.inventaire, item, morceau(n));
     if (qty - n > 0) {

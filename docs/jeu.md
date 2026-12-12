@@ -416,6 +416,12 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
   maison par les gestes du joueur (`couperMonde`, `casserMonde` : le même identifiant que la scène, `pieceDeLaCase`) ;
   ce qui tombe va au coffre ; un gisement attend la pioche de son niveau. Le pêcheur va à la rive d'un lac ou de la
   mer la plus proche, même au-delà du rayon. Un appui long sur un arbre, un rocher ou l'eau propose la tâche.
+- **Le bûcheron et le faucheur replantent** (`taches.js` replanter) : ce qu'ils coupent ne repoussant pas, ils
+  gardent dans leur sac les graines que leurs coupes donnent (le bûcheron celles des arbres : gland, pomme de pin,
+  graines d'arbres de l'île ; le faucheur la graine d'herbe) au lieu de les déposer au coffre, et retiennent les cases
+  qu'ils ont vidées (un arbre abattu, la dernière touffe d'une case : `v.replanter`, les 40 dernières). Une graine en
+  main et une de ces cases libre : il plante (une action) avant de couper. Plus rien à couper : il plante autour de
+  sa maison (6 cases), plutôt que de rester les bras croisés.
 - **La journée** se déduit de l'heure et de la partie, sans rien garder : lever, travail, repas de midi et du soir,
   flânerie sur la place, veillée, coucher (`VILLAGE.HORAIRE`). Deux joueurs voient la même chose.
 - **Le tableau** (D4) : un journal de 7 jours par villageois, ce qu'il coûte et ce qu'il produit.
