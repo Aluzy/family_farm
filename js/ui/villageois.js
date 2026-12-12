@@ -282,8 +282,8 @@ export function villageoisCarteHtml() {
   return `<button type="button" class="player-villageois" data-action="villageois-liste" title="${t}" aria-label="${t}"><span aria-hidden="true">🏝️</span> <span class="num">${n}</span></button>`;
 }
 
-const portrait = (f) => persoHtml(f.perso, !!f.enfant, '', '', f.apparence ? plancheAvecChargement(f.apparence, !!f.enfant) : null);
-const HUMEUR_ICONE = { heureux: '😊', content: '🙂', triste: '😔', faim: '🍽️' };
+export const portrait = (f) => persoHtml(f.perso, !!f.enfant, '', '', f.apparence ? plancheAvecChargement(f.apparence, !!f.enfant) : null);
+export const HUMEUR_ICONE = { heureux: '😊', content: '🙂', triste: '😔', faim: '🍽️' };
 
 function bonheurHtml(f) {
   const b = Math.round(f.bonheur), H = DATA.HABITANTS;

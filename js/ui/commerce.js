@@ -55,6 +55,11 @@ export function commerceFenetreOk() {
   return commercesOuverts(state).length > 0;
 }
 
+// Le commerce à montrer à la prochaine ouverture de la fenêtre (un lien `data-commerce` : la fiche de l'artisan, la mairie).
+export function choisirCommerce(id) {
+  if (id) ongletCommerce = id;
+}
+
 function commerceVu() {
   const L = commercesOuverts(state);
   return L.find((c) => c.id === ongletCommerce) || L[0] || null;

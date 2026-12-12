@@ -62,6 +62,7 @@ import { mondeCueillis, mondePris, noterIci } from '../engine/monde-recolte.js';
 import { botteFromStage, ramasserFromStage, verserChaineFromStage, verserFromStage, verserGrainFromStage } from './atelier.js';
 import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
+import { choisirCommerce } from './commerce.js';
 import { commercesOuverts, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
 import { communGarni } from '../engine/bourse.js';
 import { chaines } from '../engine/chaines.js';
@@ -1219,6 +1220,8 @@ registerActions({
     }
     // (fiche I3e : le bloc touché sur la carte — quelle cuisinière, quel four —, pour la cuisine du village)
     choisirBloc(target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null);
+    // (le lien vers un commerce : la fenêtre s'ouvre sur son onglet)
+    if (target.dataset.window === 'commerce') choisirCommerce(target.dataset.commerce);
     openStageWindow(target.dataset.window);
   },
   'aller': (target) => {
