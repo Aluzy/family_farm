@@ -11,12 +11,12 @@ import { state } from './store.js';
 const NOMS = ['une étoile', 'deux étoiles', 'trois étoiles', 'l’étoile violette'];
 
 /**
- * Les étoiles d'une note : 1 à 3 dorées, la 4e une seule violette.
+ * Les étoiles d'une note : 1 à 3 dorées, la 4e une seule violette (le dessin ⭐ du niveau du joueur, teinté en CSS).
  * @param {number} n
  */
 export function etoilesHtml(n) {
   const e = Math.max(1, Math.min(4, Math.floor(n) || 1));
-  return `<span class="etoiles e${e}" role="img" aria-label="${NOMS[e - 1]}">${e === 4 ? '★' : '★'.repeat(e)}</span>`;
+  return `<span class="etoiles e${e}" role="img" aria-label="${NOMS[e - 1]}">${e === 4 ? '⭐' : '⭐'.repeat(e)}</span>`;
 }
 
 /**

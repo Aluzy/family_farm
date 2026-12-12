@@ -293,7 +293,7 @@ Le code : `js/engine/etoiles.js`, `js/ui/etoiles.js` ; les réglages : `ETOILES`
 - **Le prix** : une unité se vend au prix de l'île × `ETOILES.COEF` (100, 130, 170, 200 %) au port et au marché ; le
   bac et les contrats paient le prix d'une étoile. On prend toujours d'abord la note la plus basse (on garde la
   meilleure).
-- **À l'écran** : un objet noté garde **une seule case** ; un badge en haut à droite dit sa meilleure note (un « + »
+- **À l'écran** : les étoiles sont le dessin ⭐ du niveau du joueur (la violette : le même, teinté) ; un objet noté garde **une seule case** ; un badge en haut à droite dit sa meilleure note (un « + »
   quand il y en a plusieurs). Sa fiche, et sa case choisie au coffre, ouvre sa **sous-pile** : une ligne par note,
   combien, et le prix d'une unité.
 
