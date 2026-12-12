@@ -5,7 +5,6 @@ import { allPlots } from './crops.js';
 import { hasTool } from './outils.js';
 import { levelReached } from './levels.js';
 import { isUnlocked } from './campaign.js';
-import { ETAPES } from './didacticiel.js';
 import { equipementDe } from './equipement.js';
 
 /* ---------- quand une page de l'encyclopédie se découvre ----------
@@ -20,7 +19,6 @@ import { equipementDe } from './equipement.js';
      animal:<animal>     une poule, un mouton, une vache à la ferme
      famille:enfant      un enfant dans la famille ; famille:animal : un animal de compagnie
      construit:<bât.>    state[<bât.>].construit (silo, poulailler, paturage, serre, verger, frigo)
-     didacticiel:<étape> le didacticiel a atteint l'étape (ou il est fini, ou la partie n'en a pas)
      biome:<biome>       D-1 : le personnage est entré dans ce biome du grand monde (noterEncyclopedie,
                          la première fois : DATA.BIOMES, data/monde.json)
      secret:<sorte|page> D-2 : un secret du monde de cette sorte a été ouvert, ou cette page du carnet du
@@ -71,12 +69,6 @@ function animal(state, id) {
   return Array.isArray(liste) && liste.length > 0;
 }
 
-function etapeAtteinte(state, etape) {
-  const d = state.didacticiel;
-  if (!d || d.fini) return true;
-  return d.etape >= ETAPES.indexOf(etape);
-}
-
 // La condition `cond` (« sorte:valeur ») est-elle remplie ? `evenements` : ce qui a été noté
 // (les cartes visitées). `memo` (facultatif, un objet vide le temps de plusieurs conditions) : ce qui
 // se relève une fois pour toutes (les objets posés).
@@ -97,7 +89,6 @@ export function conditionRemplie(state, cond, evenements = {}, memo = null) {
       return v === 'enfant' ? (f.membres || []).some((m) => m.enfant) : (f.animaux || []).length > 0;
     }
     case 'construit': return !!(state[v] && state[v].construit);
-    case 'didacticiel': return etapeAtteinte(state, v);
     case 'biome': return !!evenements[`biome:${v}`];
     case 'secret': return !!evenements[`secret:${v}`];
     case 'hameau': return Object.keys((state.monde && state.monde.hameaux) || {}).length > 0;
@@ -127,7 +118,6 @@ export function erreurCondition(cond) {
     animal: () => ANIMAUX.includes(v),
     famille: () => v === 'enfant' || v === 'animal',
     construit: () => BATIMENTS.includes(v),
-    didacticiel: () => ETAPES.includes(v),
     biome: () => Array.isArray(DATA.BIOMES) && DATA.BIOMES.includes(v),
     secret: () => /^[a-z0-9_]+$/.test(v || ''),
     onglet: () => typeof v === 'string' && v.length > 0,

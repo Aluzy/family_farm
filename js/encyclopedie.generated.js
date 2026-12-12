@@ -486,7 +486,7 @@ export const ENCYCLOPEDIE = {
      ],
      "decouverte": [
       "objet:puits_pierre",
-      "didacticiel:puits"
+      "depart"
      ]
     },
     {
@@ -499,7 +499,7 @@ export const ENCYCLOPEDIE = {
      ],
      "decouverte": [
       "outil:arrosoir",
-      "didacticiel:puits"
+      "depart"
      ]
     },
     {
@@ -528,7 +528,7 @@ export const ENCYCLOPEDIE = {
      ],
      "decouverte": [
       "outil:houe",
-      "didacticiel:houe"
+      "depart"
      ]
     },
     {
@@ -541,7 +541,7 @@ export const ENCYCLOPEDIE = {
       "potager"
      ],
      "decouverte": [
-      "didacticiel:labour",
+      "depart",
       "outil:houe"
      ]
     },
@@ -863,7 +863,7 @@ export const ENCYCLOPEDIE = {
       "port"
      ],
      "decouverte": [
-      "didacticiel:atelier"
+      "depart"
      ]
     },
     {
@@ -877,7 +877,7 @@ export const ENCYCLOPEDIE = {
       "etage"
      ],
      "decouverte": [
-      "didacticiel:atelier"
+      "depart"
      ]
     },
     {
@@ -893,7 +893,7 @@ export const ENCYCLOPEDIE = {
       "objet:mur_bois",
       "objet:mur_pierre",
       "objet:porte",
-      "didacticiel:abri_construire"
+      "depart"
      ]
     },
     {
@@ -1667,7 +1667,7 @@ export const ENCYCLOPEDIE = {
      "decouverte": [
       "objet:puits_pierre",
       "outil:arrosoir",
-      "didacticiel:puits"
+      "depart"
      ]
     },
     {
@@ -1720,7 +1720,7 @@ export const ENCYCLOPEDIE = {
      ],
      "decouverte": [
       "objet:graine_carotte",
-      "didacticiel:graines"
+      "depart"
      ]
     },
     {
@@ -2191,7 +2191,7 @@ export const ENCYCLOPEDIE = {
       "outil:faux",
       "outil:pioche",
       "outil:canne",
-      "didacticiel:faux"
+      "depart"
      ]
     },
     {
@@ -3065,7 +3065,7 @@ export const ENCYCLOPEDIE = {
       "energie_personnage"
      ],
      "decouverte": [
-      "didacticiel:houe"
+      "depart"
      ]
     },
     {

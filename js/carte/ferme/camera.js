@@ -190,12 +190,12 @@
       this.ctx.bridge.onView(v);
     },
 
-    // Le didacticiel (js/ui/didacticiel.js) : quand sa bulle passe sur le personnage (au bord de la
+    // Le didacticiel de l'île (js/ui/didacticiel-ile.js) : quand sa bulle passe sur le personnage (au bord de la
     // carte, la vue ne le garde plus au milieu de l'écran), elle devient transparente
-    // (#didacticiel-root.transparente : jeu.css). Regardé dix fois par seconde (l'ordonnanceur, fiche 33) ;
+    // (#ile-guide-root.transparente : jeu.css). Regardé dix fois par seconde (l'ordonnanceur, fiche 33) ;
     // la page n'est touchée que quand cela change.
     stepBulleDidacticiel() {
-      const root = document.getElementById('didacticiel-root');
+      const root = document.getElementById('ile-guide-root');
       if (!root) return;
       const bulle = root.querySelector('.didac-bulle:not(.reduite)'), p = this.fermier && this.fermier.pos ? this.fermier.pos() : null;
       let dessous = false;

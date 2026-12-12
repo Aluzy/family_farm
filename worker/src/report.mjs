@@ -71,7 +71,6 @@ export const GAME_ACTIONS = {
   'villageois-attribuer': 'Confier une tâche à un villageois',
   'villageois-donner': 'Donner un outil à un villageois',
   'villageois-reprendre': 'Reprendre l\'outil d\'un villageois',
-  'villageois-vendre-ok': 'Marquer ce qui est à vendre (la tournée du port)',
   // (fiche I6b : les liens entre villageois, js/ui/liens.js)
   'liens-foyer-ok': 'Installer deux villageois proches dans un foyer',
   'liens-enfant': 'Proposer à un foyer d\'accueillir un enfant',
@@ -99,11 +98,9 @@ export const GAME_ACTIONS = {
   'port-apporter': 'Apporter des matériaux au chantier du port',
   'port-agrandir': 'Agrandir le port (le niveau suivant)',
   // (fiche I2b : la charrette du village)
-  'charrette-palier': 'Améliorer la charrette du village (un palier)',
   'portage-charger': 'Charger pour le port (sur la ferme)',
   'portage-recoltes': 'Charger les récoltes pour le port',
   'portage-reprendre': 'Reprendre à la ferme ce qui était chargé',
-  'portage-vehicule': 'Choisir comment porter au port (à la main, la brouette, la charrette)',
   'port-boussole': 'Mener la boussole au port',
   'bac-semer': 'Semer une graine de fleur dans un bac à fleurs',
   'galop-pomme': 'Lancer ou arrêter le galop du cheval (une pomme de la sacoche)',
@@ -115,8 +112,6 @@ export const GAME_ACTIONS = {
   'compost-jeter': 'Jeter des aliments dans un bac à compost',
   'engrais-many': 'Glisser l\'engrais sur des cultures arrosées',
   'engrais-toggle': 'Prendre l\'engrais en main ou le ranger',
-  'carte-monde-but': 'Choisir le but de la boussole (carte du monde)',
-  'carte-monde-ferme': 'Ramener la boussole à la ferme',
   'plant-all': 'Planter partout',
   'hoe-many': 'Labourer en glissant',
   'water-many': 'Arroser en glissant',
@@ -213,11 +208,6 @@ export const GAME_ACTIONS = {
   'fiche-case': 'Équiper la famille',
   'fiche-equiper': 'Équiper la famille',
   'fiche-tente': 'Porter ou ranger la tente (le bivouac, le récit)',
-  'sac-poser': 'Remplir le sac à provisions',
-  'sac-retirer': 'Remplir le sac à provisions',
-  'sac-remplir': 'Remplir le sac à provisions',
-  'sac-reprendre': 'Remplir le sac à provisions',
-  'sac-manger': 'Manger un en-cas',
   // fiche 17 : la cruche remplie au puits, choisir son lit
   'lit-oui': 'Choisir son lit',
   'lit-lever': 'Se lever',
@@ -232,10 +222,8 @@ export const INTERFACE_ACTIONS = new Set([
   'amis-visite', 'amis-signe', 'amis-retirer', 'amis-retirer-non', 'amis-retirer-oui', 'amis-message', 'amis-copier', 'amis-partager', 'amis-connexion',
   // (l'île à bâtir, fiche I3a : la liste des villageois, la fiche d'un villageois : js/ui/villageois.js)
   'villageois-liste', 'villageois-fiche',
-  // (fiche I3c : la liste des tâches, ce que porte la tournée du port)
-  'villageois-taches', 'villageois-vendre',
-  // (fiche I2b : montrer où manquent des rails)
-  'charrette-voie',
+  // (fiche I3c : la liste des tâches)
+  'villageois-taches',
   // (fiche I3d : le tableau des villageois : js/ui/tableau.js)
   'tableau-ouvrir', 'tableau-periode', 'tableau-tri', 'tableau-detail',
   // (fiche I6b : la vue d'ensemble des liens, proposer un foyer)
@@ -247,26 +235,26 @@ export const INTERFACE_ACTIONS = new Set([
   // (fiche I8a : les onglets de la fenêtre « L'île »)
   'ile-onglet',
   // (fiche I7f : la fenêtre du retour d'une partie d'avant passée sur l'île ; sa sauvegarde d'avant, téléchargée)
-  'retour-ile-ok', 'download-avant-ile',
+  'download-avant-ile',
   // (les gemmes : js/ui/gemmes.js)
   'gemmes-ouvrir', 'gemmes-onglet', 'gemmes-pack', 'gemmes-payer', 'gemmes-acheter', 'gemmes-connexion',
   'close-modal', 'close-screen', 'switch-tab', 'open-screen', 'open-options', 'open-about', 'open-levels', 'levels-all', 'open-compta',
   'open-feedback', 'send-feedback', 'help', 'chaine-mode-emploi', 'tuto-next', 'plant-open',
-  'cancel-queued', 'stop-recipe', 'recette-choisir', 'recette-qte', 'ack-chapter',
+  'cancel-queued', 'stop-recipe', 'recette-choisir', 'recette-qte',
   'frigo-tiroir', 'frigo-choisir', 'frigo-qte', // la fenêtre du frigo : le tiroir « Ranger au frais », l'aliment, la quantité
   'coffre-choisir', 'coffre-qte', // la fenêtre du coffre : la case choisie, la quantité
   'ask-new-game', 'cancel-new-game', 'copy-export',
   'compte-lien', 'compte-autre', 'compte-deconnexion', 'compte-supprimer', 'compte-supprimer-non', 'compte-supprimer-oui', 'monde-creer', 'monde-quitter', 'monde-membres', 'monde-inviter', 'monde-copier', 'monde-partager', 'monde-retirer', 'monde-retirer-non', 'monde-retirer-oui', 'monde-role', 'monde-journal', 'monde-journal-suite', 'monde-deleguer', 'monde-sauvegardes', 'monde-sauvegarder', 'monde-restaurer', 'monde-restaurer-non', 'monde-restaurer-oui', 'monde-remplacer', 'monde-remplacer-non', 'monde-remplacer-oui', 'demandes-open', // E-0, E-2, E-3, E-11, E-12, I9f ; V-2 : le compte du jeu en ligne, les mondes
-  'accueil-suite', 'accueil-oui', 'accueil-non', 'accueil-perso', 'accueil-apparence', 'accueil-apparence-hasard', 'accueil-apparence-retour', 'accueil-espece', 'accueil-retour', 'accueil-modifier', 'accueil-retirer', 'accueil-ajouter', 'accueil-seul', 'accueil-famille', 'accueil-vers-ile', 'didacticiel-suivant', 'didacticiel-passer', 'didacticiel-passer-etape', 'didacticiel-deplier', 'ile-passer', 'ile-arreter', 'objectifs-carnet', 'objectifs-montrer', 'objectifs-arreter', 'objectifs-changer',
+  'accueil-suite', 'accueil-oui', 'accueil-non', 'accueil-perso', 'accueil-apparence', 'accueil-apparence-hasard', 'accueil-apparence-retour', 'accueil-espece', 'accueil-retour', 'accueil-modifier', 'accueil-retirer', 'accueil-ajouter', 'accueil-seul', 'accueil-famille', 'accueil-vers-ile', 'ile-passer', 'ile-arreter', 'objectifs-carnet', 'objectifs-montrer', 'objectifs-arreter', 'objectifs-changer',
   'do-export', 'do-import', 'download-export', 'import-file', 'tuto-skip', 'do-new-game',
   'stage-open', 'stage-close', 'maison-tab', 'four-tab', 'atelier-tab', 'atelier-groupe', 'atelier-choisir', 'silo-agrandir', // carte de la ferme : fenêtres et onglets de la maison
   // versions 1.1 et 1.1.1 : déplacements sur la carte, raccourcis des notifications,
   // réglages de quantité (Moulin, achats), fiche d'un membre de la famille
   'stage-goto', 'stage-pan', 'stage-pan-down', 'market-locked', 'plant-all-open', 'plant-many-open', 'ami-offrir-open', 'evt-open', 'aller', 'comptoir-tab', 'inv-tab',
-  'compagnon-aide', 'compagnon-demande', 'member-edit', 'member-perso', 'member-apparence', 'member-apparence-hasard', 'fiche-onglet', 'fiche-sac', // fiche 11 : l'onglet d'un membre, ouvrir le sac
+  'compagnon-aide', 'compagnon-demande', 'member-edit', 'member-perso', 'member-apparence', 'member-apparence-hasard', 'fiche-onglet', // fiche 11 : l'onglet d'un membre
   'family-edit', 'family-help', 'pets-edit', 'menu-toggle', 'book-open', 'book-next', 'book-prev', 'book-goto', // essai : le Livre de recette en livre
   'encyclo-open', 'encyclo-page',
-  'carte-monde-open', 'carte-monde-zoom', 'carte-monde-centre', 'carte-monde-lieu', // fiche 8 : la carte du monde (l'ouvrir, la régler, choisir un lieu)
+  'carte-monde-open', 'carte-monde-zoom', 'carte-monde-centre', // fiche 8 : la carte de l'île (l'ouvrir, la régler)
   'arbre-planter', 'arbre-annuler', 'arbre-case', // planter un arbre depuis l'Inventaire : choisir la case // l'Encyclopédie, un livre qui se remplit au fil de la partie
   'inv-item', // Inventaire : fiche d'un objet
   'port-fiche', 'port-aide', // le port (fiche I1b) : fiche d'un article, aide de l'onglet

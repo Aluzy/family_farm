@@ -6,7 +6,6 @@ import { farmOpen } from '../engine/devices.js';
 import { energyStats } from '../engine/energy.js';
 import { cropProduct, hasHoe, seedStock } from '../engine/crops.js';
 import { chapterCount, chapterProgress, plantableCropsFor } from '../engine/campaign.js';
-import { paliersSuivis } from '../engine/paliers.js';
 import { setupPending } from '../engine/depart.js';
 import { unlockLevel } from '../engine/levels.js';
 import { farmTerrain } from '../engine/terrain.js';
@@ -153,7 +152,7 @@ const HELP = {
     return {
       nom: 'Moutons et vaches',
       role: `Les moutons et les vaches vivent à l'Étable ; une pierre à sel et du foin (Atelier, onglet Élevage) en font venir un. Un mouton prend ${formatPlaces(P.PLACES_PAR_MOUTON)}, une vache ${formatPlaces(P.PLACES_PAR_VACHE)}. Une place achetée reste acquise.`,
-      conso: `Chaque nuit, ${formatStraw(M.pailleParNuit)} par mouton et ${formatStraw(V.pailleParNuit)} par vache. La paille sort de la botteleuse : la faux en main (Atelier), chaque touffe d'herbe haute de la carte fauchée donne ${DATA.FAUX.FIBRE} fibre, à ramasser au sol (la touffe repousse ${DATA.FAUX.RETOUR[0]} à ${DATA.FAUX.RETOUR[1]} jours plus tard) ; ${DATA.BOTTELEUSE.FIBRES} fibres jetées dans la botteleuse font une botte de ${formatStraw(DATA.BOTTELEUSE.PAILLE)}. Elle ne s'achète pas : la calèche n'en vend pas.`,
+      conso: `Chaque nuit, ${formatStraw(M.pailleParNuit)} par mouton et ${formatStraw(V.pailleParNuit)} par vache. La paille sort de la botteleuse : la faux en main (Atelier), chaque touffe d'herbe haute de la carte fauchée donne ${DATA.FAUX.FIBRE} fibre, à ramasser au sol (la touffe repousse ${DATA.FAUX.RETOUR[0]} à ${DATA.FAUX.RETOUR[1]} jours plus tard) ; ${DATA.BOTTELEUSE.FIBRES} fibres jetées dans la botteleuse font une botte de ${formatStraw(DATA.BOTTELEUSE.PAILLE)}. Elle ne s'achète pas.`,
       prod: `Un mouton nourri ${M.joursLaine} nuits donne ${M.laineParTonte} laine (à tondre). Une vache nourrie donne ${V.laitParNuit} lait la nuit même.`,
       note: `L'Étable se bâtit : une enceinte de murs avec la mangeoire (fabriquée à l'Atelier), reliée à un enclos de barrières ; puis ${formatNumber(P.PRIX_PLACE)} 💰 la place, +${formatNumber(P.CROISSANCE - 100)} % à chaque achat. S'il n'y a pas assez de paille, les animaux mangent dans l'ordre de la liste (les moutons, puis les vaches). Un animal qui n'a pas mangé ne donne rien cette nuit-là ; il ne lui arrive rien d'autre.`,
     };
@@ -310,17 +309,7 @@ const HELP = {
       ],
     };
   },
-  chapitres: () => {
-    const c = state.campagne;
-    // (le chantier « l'île à bâtir », fiche I7a : les paliers de l'île, sans texte à lire)
-    if (paliersSuivis(state)) {
-      return { nom: 'L\'île', icone: '🏝️', lignes: [['Paliers', `L'île se bâtit en ${chapterCount(state)} paliers. Remplis tous les objectifs d'un palier pour passer au suivant : son XP et sa récompense (des plans de meubles de collection et du décor) tombent aussitôt. Le dernier franchi, l'île est à toi.`]] };
-    }
-    const lignes = [['Chapitres', `La campagne compte ${chapterCount()} chapitres. Remplis tous les objectifs d'un chapitre pour passer au suivant et gagner son XP et sa récompense : des plans de meubles de collection et du décor, chacun de son style. Le dernier ouvre le jeu libre.`]];
-    if (!c.fini) lignes.push(['Ce chapitre', chapterProgress(state).intro]);
-    else lignes.push(['Jeu libre', 'Aménage, invite, aide le village, complète tes collections de plans : à ton rythme.']);
-    return { nom: 'Chapitres', icone: '📜', lignes };
-  },
+  chapitres: () => ({ nom: 'L\'île', icone: '🏝️', lignes: [['Paliers', `L'île se bâtit en ${chapterCount(state)} paliers. Remplis tous les objectifs d'un palier pour passer au suivant : son XP et sa récompense (des plans de meubles de collection et du décor) tombent aussitôt. Le dernier franchi, l'île est à toi.`]] }),
   frigo: () => ({
     nom: 'Réfrigérateur',
     role: `${penalite('PEREMPTION') ? 'Les aliments rangés au frais ne vieillissent plus, tant qu\'il est alimenté.' : 'Un garde-manger : la famille y prend à manger (rien ne se gâte, ni là ni ailleurs).'} Capacité : ${DATA.FRIGO.CAPACITE.join(' / ')} unités selon le niveau ; plein, « Ranger » est grisé${penalite('PEREMPTION') ? ' et « Tout ranger » range d\'abord ce qui périme le plus tôt' : ''}.`,

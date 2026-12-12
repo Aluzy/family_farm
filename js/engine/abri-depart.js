@@ -1,14 +1,13 @@
 import { DATA } from './catalog.js';
-import { addItem, countItem } from './inventory.js';
+import { countItem } from './inventory.js';
 import { caseDepart, ramassables } from './atelier.js';
 import { caseBatissable, poserBloc } from './blocs.js';
 import { farmTerrain } from './terrain.js';
 import { montrerLieu } from './monde-vu.js';
-import { estPartieIle } from './ile/jeu.js';
 
-/* ---------- l'abri de départ d'une nouvelle partie (la refonte du didacticiel, lot 1) ----------
-   Une nouvelle partie sur la ferme générée commence avec un abri déjà bâti, près de l'endroit où le
-   personnage apparaît : des murs en bois autour de DIDACTICIEL.ABRI.LARGEUR × PROFONDEUR cases (6 × 3 ;
+/* ---------- l'abri du joueur automatique ----------
+   Sur l'île, on arrive avec une tente, rien de bâti (docs/jeu.md C18). Le joueur automatique (js/engine/bot.js) se
+   bâtit d'abord un abri, avec ce qu'il a fabriqué, près de l'endroit où il apparaît : des murs en bois autour de DIDACTICIEL.ABRI.LARGEUR × PROFONDEUR cases (6 × 3 ;
    8 × 5 avec ses murs), un plancher dedans, une porte dans le mur du bas (sa PORTE-ième case du dedans), et
    une paillasse par membre de la famille, sur la rangée du haut. La rangée du bas reste libre : le four
    (2 cases) et la cuisinière (1) s'y posent sans agrandir, la case derrière la porte restant le passage.
@@ -82,21 +81,16 @@ export function besoinsAbri(state) {
   return besoinsDuPlan(planAbriDepart(farmTerrain(state).LARGEUR, lieu.c, lieu.r, n));
 }
 
-// `o.paye` : le joueur automatique le bâtit sur l'île avec ce qu'il a fabriqué (besoinsAbri), rien n'est donné.
-export function batirAbriDepart(state, o = {}) {
-  // (l'île de 300 × 300, docs/jeu.md C18 : rien de bâti au départ ; le joueur a sa tente, à poser où il veut)
-  if (estPartieIle(state) && !o.paye) return { ok: false, ile: true };
+// Le joueur automatique le bâtit avec ce qu'il a fabriqué (besoinsAbri) : rien n'est donné.
+export function batirAbriDepart(state) {
   if (state.abriDepart) return { ok: true, plan: state.abriDepart };
   const T = farmTerrain(state), W = T.LARGEUR, n = Math.max(1, (state.famille && state.famille.membres.length) || 1);
   const lieu = placeAbriDepart(state);
   if (!lieu) return { ok: false };
   const plan = planAbriDepart(W, lieu.c, lieu.r, n);
-  if (o.paye) {
-    const B = besoinsDuPlan(plan);
-    if (Object.entries(B).some(([k, v]) => countItem(state, k) < v)) return { ok: false, besoin: B };
-  }
+  const B = besoinsDuPlan(plan);
+  if (Object.entries(B).some(([k, v]) => countItem(state, k) < v)) return { ok: false, besoin: B };
   const poser = (sorte, t) => {
-    if (!o.paye) addItem(state, DATA.ATELIER.BLOCS[sorte].objet, 1);
     const r = poserBloc(state, sorte, t);
     if (!r.ok) throw new Error(`abri de départ : ${sorte} en ${t} : ${r.error}`);
   };

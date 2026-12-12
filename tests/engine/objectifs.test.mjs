@@ -8,11 +8,11 @@
    Lancer seul : node tests/run-tests.mjs objectifs.
    ========================================================================== */
 
-import { allerAuJourObjectifs, buildAtelier, carnetDuJour, changementPossible, commencerObjectifs, countItem, craft, DATA, etapeDidacticiel, ETATS_OBJECTIFS, changerObjectif, majObjectifs, passerDidacticielIle, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, SI_OBJECTIFS, tacheAFaire, testFarmMap } from '../../js/engine/index.js';
+import { allerAuJourObjectifs, listeTiree, buildAtelier, carnetDuJour, changementPossible, commencerObjectifs, countItem, craft, DATA, ETATS_OBJECTIFS, changerObjectif, majObjectifs, passerDidacticielIle, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, SI_OBJECTIFS, tacheAFaire, testFarmMap } from '../../js/engine/index.js';
 import { assert, assertEqual, fonderVillage, garden, setInv, test, tireless } from './aide.mjs';
 
 // Les comptes que les gestes notent (objectifs-compte.js) : les actions qui rapportent de l'XP et les événements.
-const COMPTES = ['labourer', 'planter', 'arroser', 'faucher', 'couper', 'piocher', 'recolter', 'cueillir', 'vendre', 'abattu', 'casse', 'carte', 'caleche', 'parler'];
+const COMPTES = ['labourer', 'planter', 'arroser', 'faucher', 'couper', 'piocher', 'recolter', 'cueillir', 'vendre', 'abattu', 'casse', 'carte', 'caleche', 'parler', 'ramasser', 'cadeau_villageois', 'cuisiner'];
 
 function nouvelle(graine = 'objectifs') {
   const s = garden();
@@ -28,8 +28,8 @@ function nouvelle(graine = 'objectifs') {
 const SEMAINE = () => DATA.VILLAGE.OBJECTIFS.SEMAINE;
 
 test('les données : sept jours, chaque tâche lit un état connu ou un compte noté', () => {
-  const S = DATA.OBJECTIFS.SEMAINE;
-  assertEqual(S.length, 7);
+  const S = SEMAINE();
+  assert(S.length >= 5, 'une semaine');
   for (const [k, J] of S.entries()) {
     assert(J.titre && J.objectifs.length >= 2 && J.objectifs.length <= 3, `jour ${k + 1} : 2 ou 3 objectifs`);
     assert(J.recompense && J.recompense.xp > 0, `jour ${k + 1} : une récompense`);
@@ -51,7 +51,7 @@ test('une nouvelle partie : pas d\'abri sur l\'île, les pièces, les graines ; 
   commencerObjectifs(s);
   assert(objectifsActifs(s));
   // (l'île : rien de bâti au départ, la tente à poser)
-  assertEqual([piecesCloses(s).length, s.pieces, etapeDidacticiel(s)], [0, DATA.VILLAGE.DEPART.PIECES, null]);
+  assertEqual([piecesCloses(s).length, s.pieces], [0, DATA.VILLAGE.DEPART.PIECES]);
   assertEqual(countItem(s, 'graine_carotte'), DATA.VILLAGE.DEPART.GRAINES.graine_carotte, 'les graines du premier semis');
   assertEqual([carnetDuJour(s), majObjectifs(s), changementPossible(s)], [null, null, false], 'pendant le didacticiel : rien');
   noterObjectif(s, 'abattu');
@@ -181,7 +181,7 @@ test('les objectifs tirés : le même tirage pour la même partie le même jour 
   assertEqual(haut.recompense, { xp: R.xp[0] + 5 * R.xp[1], pieces: R.pieces[0] + 5 * R.pieces[1] });
   // (le nombre demandé : base + parNiveau × (niveau − 1), au plus max)
   for (const o of haut.objectifs) {
-    const d = T.LISTE.find((x) => x.id === o.id);
+    const d = listeTiree().find((x) => x.id === o.id);
     assertEqual(o.taches[0].besoin, Math.max(1, Math.min(d.n[2], Math.round(d.n[0] + d.n[1] * 5))), o.id);
     assert(o.libelle.includes(String(o.taches[0].besoin)) && !o.libelle.includes('{'), `${o.id} : ${o.libelle}`);
     if (o.taches[0].besoin === 1) assert(!/ 1 \S+s\b/.test(o.libelle) || /fois/.test(o.libelle), `${o.id} : au singulier (${o.libelle})`);

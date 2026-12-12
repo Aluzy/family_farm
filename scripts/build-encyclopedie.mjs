@@ -52,7 +52,7 @@ const esc = (s) => String(s)
 
 // Les comptes qu'une description peut citer par leur nom : {{nb_chapitres}}.
 const VALEURS = {
-  nb_chapitres: DATA.CHAPITRES.liste.length,
+  nb_chapitres: DATA.VILLAGE.PALIERS.length,
 };
 
 // Remplace {{nom}} (VALEURS) et {{DATA.chemin.vers.valeur}} dans le texte de l'entrée `id`.

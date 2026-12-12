@@ -1,16 +1,13 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { fail, isOwned, starterOf, storedEnergy } from './devices.js';
+import { fail, storedEnergy } from './devices.js';
 import { addItem, countItem, penalite } from './inventory.js';
-import { averageHappiness } from './bonheur.js';
 import { plantableCrops } from './crops.js';
 import { gainXp, levelReached, unlockLevel } from './levels.js';
 import { houseRepaired } from './depart.js';
-import { farmTerrain } from './terrain.js';
-import { partVue } from './monde-vu.js';
 import { offrirPlan } from './plans.js';
 import { styleMaison } from './styles.js';
-import { compterObjectifIle, listeDesChapitres, paliersSuivis } from './paliers.js';
+import { compterObjectifIle, listeDesChapitres } from './paliers.js';
 import { chroniqueRecolte, noterChronique } from './chronique.js';
 
 /* ---------- Lot 9 : chapitres ---------- */
@@ -63,15 +60,14 @@ export function chapterCount(state = null) {
   return listeDesChapitres(state).length;
 }
 
-// Le numéro du chapitre (ou du palier) en cours : state.palier pour une partie qui suit les paliers,
-// state.campagne.chapitre sinon. poserChapitre les tient égaux (ce qui lit state.campagne.chapitre, le
-// compte rendu de la nuit, la mesure d'audience, les migrations, voit le palier).
+// Le numéro du palier en cours : state.campagne.chapitre, que poserChapitre tient égal à state.palier (ce qui
+// lit state.campagne.chapitre, le compte rendu de la nuit, la mesure d'audience, voit le palier).
 function numeroEnCours(state) {
-  return paliersSuivis(state) ? state.palier : state.campagne.chapitre;
+  return state.campagne.chapitre;
 }
 export function poserChapitre(state, n) {
   state.campagne.chapitre = n;
-  if (paliersSuivis(state)) state.palier = n;
+  state.palier = n;
 }
 
 // Chapitre atteint : 1 à 7 pendant la campagne, 8 en mode libre (tout est débloqué).
@@ -177,21 +173,6 @@ function noteItemRecords(state) {
   }
 }
 
-// Fiche 9b : ce que l'encyclopédie a noté (les cartes visitées, les bêtes vues : encyclopedie.js).
-const evenements = (state) => (state.encyclopedie && state.encyclopedie.evenements && typeof state.encyclopedie.evenements === 'object' ? state.encyclopedie.evenements : {});
-
-// La part du grand monde vue, en % (arrondie vers le bas ; monde-vu.js). Lue à chaque pas d'horloge
-// quand le chapitre en cours la demande : gardée tant que le vu (sa chaîne) ne change pas.
-let vuMemo = { s: null, T: null, pct: 0 };
-function partDuMonde(state) {
-  const s = state.monde && typeof state.monde.vu === 'string' ? state.monde.vu : '';
-  const T = farmTerrain(state);
-  if (!T || !T.FERME) return 0;
-  if (vuMemo.s !== s || vuMemo.T !== T) vuMemo = { s, T, pct: Math.floor(partVue(state, T) * 100 + EPS) };
-  return vuMemo.pct;
-}
-
-
 // Valeur actuelle d'un objectif.
 export function objectiveValue(state, obj) {
   const k = state.campagne.compteurs;
@@ -199,23 +180,12 @@ export function objectiveValue(state, obj) {
   const ile = compterObjectifIle(state, obj);
   if (ile !== null) return ile;
   switch (obj.type) {
-    case 'wh': return Math.floor((k.mwhMax || 0) / 1000);
-    case 'carottes': return k.carottes;
     case 'pontes': return k.serieOeufs;
-    case 'bonheur': return averageHappiness(state); // version 1.8 (à la place de la santé)
     case 'pains': return k.pains;
     case 'plats': return k.plats.length;
     case 'laines': return k.laines;
-    // la nouvelle vision (après le lot 6, à la place de l'autonomie) : les amis, les repas partagés, les
-    // projets des hameaux, les styles, les plans
-    case 'amis': return 0;   // (les amis des hameaux d'avant : retirés à la bascule, I9h ; l'île compte amitieVillageois)
-    case 'repas': return k.repasInvites || 0;
-    case 'projets': return Object.values(state.projets && typeof state.projets === 'object' ? state.projets : {}).reduce((n, p) => n + (p && Array.isArray(p.faits) ? p.faits.length : 0), 0);
     case 'styles': { const m = styleMaison(state); return m.complet ? obj.cible : Math.min(obj.cible, m.varies.length); }
-    case 'plans': return Object.keys(state.plans && state.plans.connus && typeof state.plans.connus === 'object' ? state.plans.connus : {}).length;
-    // version 1.12 (v2, lot 8) : chapitres 1 et 2
     case 'maison': return houseRepaired(state) ? 1 : 0;
-    case 'panneau': return isOwned(starterOf(state, obj.type)) ? 1 : 0;
     case 'houe': return state.potager && state.potager.houe ? 1 : 0;
     case 'recoltes': return k.recoltes || 0;
     case 'niveau': return levelReached(state);
@@ -229,32 +199,19 @@ export function objectiveValue(state, obj) {
     case 'arrosees': return k.arroseesMax || 0;
     // version 1.22 : le plus d'exemplaires d'un objet (`item`) eus en même temps
     case 'objet': return Math.max(countItem(state, obj.item), (k.objets && k.objets[obj.item]) || 0);
-    // fiche 9b : le grand monde
-    // (l'île, fiche I1b : les ventes au port comptent ; celles d'une partie d'avant à la calèche aussi)
-    case 'caleche': return Math.floor((k.calecheVentes || 0) + (k.ventesPort || 0));
-    case 'achatsHameaux': return Math.floor(k.achatsHameaux || 0);
-    case 'pecheMer': return Math.floor(k.pecheMer || 0);
-    case 'hameaux': return Object.keys((state.monde && state.monde.hameaux) || {}).length;
-    case 'monde': return partDuMonde(state);
-    case 'faune': return Object.keys(evenements(state)).filter((e) => e.startsWith('faune:')).length;
     default: return 0;
   }
 }
 
-// Progression d'un chapitre : { chapitre, titre, icone, intro, objectifs: [{ ...objectif,
-// valeur, ok, ratio }], fait, palier }.
-// Sur une terre sauvage, l'intro et les libellés ont leur version (introSauvage,
-// libelleSauvage) quand elle existe ; les objectifs marqués sauvage: false n'y existent pas (le
-// panneau).
-// Une partie qui suit les paliers de l'île (fiche I7a) : le palier en cours (palier: true), sans intro.
+// Progression d'un palier de l'île : { chapitre, titre, icone, intro (vide), objectifs: [{ ...objectif, valeur, ok,
+// ratio }], fait, palier (vrai) }.
 export function chapterProgress(state, chapitre = numeroEnCours(state)) {
-  const palier = paliersSuivis(state);
   const def = listeDesChapitres(state)[chapitre - 1];
-  const objectifs = def.objectifs.filter((o) => o.sauvage !== false).map((o) => {
+  const objectifs = def.objectifs.map((o) => {
     const valeur = objectiveValue(state, o);
-    return { ...o, libelle: o.libelleSauvage || o.libelle, valeur, ok: valeur + EPS >= o.cible, ratio: Math.max(0, Math.min(1, valeur / o.cible)) };
+    return { ...o, valeur, ok: valeur + EPS >= o.cible, ratio: Math.max(0, Math.min(1, valeur / o.cible)) };
   });
-  return { chapitre, titre: def.titre, icone: def.icone, intro: palier ? '' : def.introSauvage || def.intro, objectifs, fait: objectifs.every((o) => o.ok), palier };
+  return { chapitre, titre: def.titre, icone: def.icone, intro: '', objectifs, fait: objectifs.every((o) => o.ok), palier: true };
 }
 
 // Le lot 6 : la récompense du chapitre `n` (data/campaign.json recompense), donnée une fois : ses plans
@@ -278,31 +235,19 @@ export function recompenseChapitre(state, n, annonce = true) {
   return out;
 }
 
-// Une partie d'avant le lot 6 : les chapitres déjà terminés donnent leurs plans (annoncés au matin), sans
-// leurs objets.
-function rattraperRecompenses(state) {
-  const c = state.campagne;
-  if (Array.isArray(c.recompenses)) return;
-  c.recompenses = [];
-  const faits = c.fini ? chapterCount(state) : Math.max(0, (numeroEnCours(state) || 1) - 1);
-  for (let n = 1; n <= faits; n++) {
-    c.recompenses.push(n);
-    for (const id of (listeDesChapitres(state)[n - 1].recompense || {}).plans || []) offrirPlan(state, id, false);
-  }
-}
-
 // Terminer le chapitre en cours : on l'annonce, puis le suivant s'ouvre (ou la
 // campagne s'achève : le jeu libre).
 export function completeChapter(state) {
   const c = state.campagne;
   if (!c || c.fini) return fail('La campagne est terminée.');
   // (fiche I7a : un palier de l'île compte comme le chapitre de son rang : même XP)
-  const n = numeroEnCours(state), palier = paliersSuivis(state);
+  const n = numeroEnCours(state);
   c.annonces.push({ chapitre: n, nuit: state.day, recompense: recompenseChapitre(state, n) });
   // Version 1.7 : de l'expérience (le succès « chapitre n terminé » ; F2 : les points de l'ancien arbre y sont comptés).
   gainXp(state, DATA.NIVEAUX.CHAPITRES_XP[n - 1] || 0);
   // (fiche I7g : un palier de l'île franchi, dans la chronique)
-  if (palier) { const P = listeDesChapitres(state)[n - 1] || {}; noterChronique(state, 'palier', { n, titre: P.titre || '', icone: P.icone || undefined }); }
+  const P = listeDesChapitres(state)[n - 1] || {};
+  noterChronique(state, 'palier', { n, titre: P.titre || '', icone: P.icone || undefined });
   if (n >= chapterCount(state)) c.fini = true;
   else poserChapitre(state, n + 1);
   return { ok: true, chapitre: numeroEnCours(state), fini: c.fini };
@@ -346,7 +291,6 @@ export function updateChapters(state) {
   const c = state.campagne;
   if (!c) return 0;
   noteItemRecords(state);
-  rattraperRecompenses(state);
   let done = 0;
   while (!c.fini && done < chapterCount(state) && chapterProgress(state).fait) {
     completeChapter(state);

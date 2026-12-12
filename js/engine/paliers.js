@@ -7,9 +7,7 @@
    s'y accroche (les points de technologie, l'XP, les paliers de l'arbre, les plans) tombe comme avant.
 
    La partie : state.palier, le numéro du palier en cours (1 à 7 : la forme de state.campagne.chapitre,
-   que campaign.js tient égal) ; il naît avec toute partie neuve. Une partie d'avant n'en a pas : elle garde ses chapitres tant qu'elle
-   n'est pas passée sur l'île ; sa migration (fiche I7f, migration-ile.js) lui donne le palier du rang de son
-   chapitre. Les compteurs restent ceux de state.campagne.
+   que campaign.js tient égal) ; il naît avec toute partie neuve. Les compteurs restent ceux de state.campagne.
 
    Les objectifs du chantier (OBJECTIFS_ILE) lisent l'état de façon défensive : un champ absent compte 0.
    Ils attendent des fiches suivantes :
@@ -31,14 +29,9 @@ import { palierAmitie } from './amitie.js';
 const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const entier = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0);
 
-// La partie suit-elle les paliers de l'île (et non les chapitres) ?
-export function paliersSuivis(state) {
-  return !!state && Number.isInteger(state.palier) && Array.isArray(DATA.VILLAGE && DATA.VILLAGE.PALIERS);
-}
-
-// La liste que la partie suit : les paliers de l'île, ou les chapitres de la campagne.
-export function listeDesChapitres(state) {
-  return paliersSuivis(state) ? DATA.VILLAGE.PALIERS : DATA.CHAPITRES.liste;
+// La liste des paliers de l'île (les chapitres d'avant, data/campaign.json, sont retirés).
+export function listeDesChapitres() {
+  return DATA.VILLAGE.PALIERS;
 }
 
 // Une partie neuve : elle commence au premier palier. (Une partie déjà commencée, ou

@@ -685,6 +685,12 @@ au survol et aux lecteurs d'écran. Une étape atteinte passe d'elle-même, chac
 sa ligne des données. Une partie d'avant la refonte reprend au début du nouveau didacticiel et passe d'elle-même, sans
 l'annoncer, ce qu'elle a fait ou passé.
 
+L'ancien parcours est retiré : le didacticiel de la ferme générée (son abri offert, le grand monde), les sept chapitres
+de la campagne (`data/campaign.json`) et la première semaine d'objectifs d'avant (la calèche, les hameaux). Restent
+`js/ui/didacticiel.js` (les guides des étapes, que le didacticiel de l'île et « Montre-moi » des objectifs reprennent)
+et `js/engine/abri-depart.js` (l'abri que se bâtit le joueur automatique). La mécanique des chapitres
+(`js/engine/campaign.js`) sert aux paliers.
+
 ### 10.2 Les paliers de l'île et les objectifs du jour
 
 - **Sept paliers** (`js/engine/paliers.js`, `VILLAGE.PALIERS`) : un titre, des objectifs, une récompense (des plans, des
@@ -856,9 +862,6 @@ village ; E15 et E17 les projets ; E16 les dons.
 - **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés
   par la bourse du village (§ 9.6). Les garder distincts ou les fondre.
 - **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; ses commandes existent.
-- **Des textes d'avant** : la note du niveau 3 parle encore de « la calèche » (`NIVEAUX.ELEMENTS.marche`), les phrases
-  d'arrivée de « j'arrive par le bac » (`VILLAGE.ARRIVEE.PHRASES`).
-- **L'ancien parcours** (chapitres, ancien didacticiel, `abri-depart`) reste dans le code derrière les paliers.
 - **Les pénalités** : toutes coupées ; à décider si l'une revient.
 - **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.
 - **La troisième vocation**.

@@ -4,7 +4,7 @@
      deux sorties, PAR_JOUR par jour), dès qu'un puits est posé (F6) ; il prépare un repas à la cuisinière quand la famille a faim (le plat dans la boîte ou
      au réfrigérateur) ; il ramasse du bois (puis des pierres) autour de la ferme ; chaque action
      lui donne faim et ne coûte rien au personnage ; rien la nuit, hors des heures, le ventre vide,
-     pendant le didacticiel, seul adulte, ni l'option ôtée ; l'option se sauvegarde (sans changer
+     seul adulte, ni l'option ôtée ; l'option se sauvegarde (sans changer
      le format : une partie qui n'a pas le champ le reçoit) ; une absence le fait travailler aussi ;
    - la carte (js/famille-ferme.js, js/carte/ferme/compagnon.js), chargée sans Phaser comme
      tests/engine/famille-visible.test.mjs : il va à chaque tâche par un chemin, sans traverser de
@@ -154,7 +154,7 @@ test('ramasser : du bois d\'abord, autour de la ferme, quelques fois par jour', 
 
 /* ---------- quand il n'aide pas ---------- */
 
-test('il n\'aide pas : l\'option ôtée, la nuit, hors des heures, le ventre vide, pendant le didacticiel, seul adulte', () => {
+test('il n\'aide pas : l\'option ôtée, la nuit, hors des heures, le ventre vide, seul adulte', () => {
   const s = potager(3);
   assertEqual(compagnonEmpeche(s), null);
   laisserAider(s, false);
@@ -179,9 +179,6 @@ test('il n\'aide pas : l\'option ôtée, la nuit, hors des heures, le ventre vid
   aidant(s).energie = C.FAIM_MIN - 1;
   assertEqual(compagnonEmpeche(s), 'faim');
   aidant(s).energie = DATA.FAMILLE.FAIM.MAX;
-  s.didacticiel = { etape: 3, fini: false };
-  assertEqual(compagnonEmpeche(s), 'didacticiel', 'le joueur apprend encore la ferme');
-  s.didacticiel.fini = true;
   assertEqual(compagnonEmpeche(s), null);
   removeMember(s, 'adulte-2');
   assertEqual([compagnonEmpeche(s), tachesCompagnon(s)], ['seul', []]);

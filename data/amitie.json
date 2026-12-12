@@ -88,7 +88,7 @@
       "SOUVENIR": { "RECENT": 7, "ANCIEN": 30, "MAX": 3 },
       "PAROLES": {
         "ARRIVE": ["Bonjour ! Merci pour l'invitation.", "Me voilà ! Ça sent bon, ici.", "Quelle bonne idée, ce repas !"],
-        "TABLE": ["Tu as une belle ferme.", "Le temps est doux, aujourd'hui.", "Chez nous, on parle de ta famille.", "Ça fait du bien de s'asseoir un peu.", "Tu as vu la calèche, ce matin ?"],
+        "TABLE": ["Tu as une belle ferme.", "Le temps est doux, aujourd'hui.", "Chez nous, on parle de ta famille.", "Ça fait du bien de s'asseoir un peu.", "Tu as vu passer le bac, ce matin ?"],
         "MERCI": ["Merci pour ce repas, c'était délicieux !", "Quel bon moment. À bientôt !", "Merci ! Je reviendrai avec plaisir."],
         "SEUL": ["Personne à table… Je reviendrai une autre fois.", "Tu étais occupé, on dirait. Ce n'est rien !"],
         "SOUVENIR_TERRASSE": "Le repas sur ta terrasse, quel bon moment ! Et ton « {plat} », je m'en souviens encore.",

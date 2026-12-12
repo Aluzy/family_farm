@@ -330,7 +330,6 @@ Toutes les valeurs du jeu sont dans `data/`, un fichier JSON par domaine :
 | `monde.json` | le grand monde : les biomes (`BIOMES`), les réglages de son générateur (`PLAN_MONDE`), sa végétation, ses roches, ce qui s'y ramasse, sa faune |
 | `village.json` | l'île à bâtir : le port, le bac, les villageois, leurs tâches, leurs liens et leurs traits, les paliers, les vocations, la chronique |
 | `techtree.json` | arbre des technologies |
-| `campaign.json` | chapitres (les paliers de l'île les reprennent : `village.json`) |
 | `niveaux.json` | niveaux d'expérience : seuils, déblocages, XP des actions et des chapitres |
 | `energy.json` | panneau, batterie, pompe, réservoir, soleil, usure, réfrigérateur |
 | `general.json` | départ, horloge, famille, compagnon, bonheur, prix de vente, absence, didacticiel |

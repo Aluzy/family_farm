@@ -14,7 +14,6 @@
 
 import { DATA } from '../engine/catalog.js';
 import { atelierConstruit } from '../engine/atelier.js';
-import { blocsDidacticiel } from '../engine/didacticiel.js';
 import { besoinsFantome, fantomeAt, fantomeStatus } from '../engine/fantomes.js';
 import { setStageWindow, stageWindow } from './stage-windows.js';
 import { blocAt, blocDebloque, blocDessus, blocsEnMain, casesCouvertes, categorieBloc, changeMur, changeSol, couchages, couleursVariante, deplacerStatus, hauteurPile, matiereDessus, mesuresMeuble, nomVariante, rehausseStatus, poseStatus, solAt, tourneBloc, varianteBloc, variantesBloc, varianteSuivante } from '../engine/blocs.js';
@@ -92,8 +91,6 @@ function leLotTrace() {
 // (à l'étage : seulement ceux qui s'y posent ; plus haut que le sol : les murs)
 // (les meubles de la maison : seulement ceux qu'on a en main, ou celui qu'on pose)
 const enMain = (s) => !DATA.ATELIER.BLOCS[s].meuble || s === buildMode || blocsEnMain(state, s) > 0;
-// (pendant le didacticiel : seulement les blocs qu'il a débloqués, js/engine/didacticiel.js)
-const vu = (s) => { const v = blocsDidacticiel(state); return !v || v.has(s); };
 // (les arbres, graines et jeunes arbres fruitiers, et les graines de fleurs, se plantent depuis l'Inventaire : js/ui/plantation.js)
 const bati = (s) => !DATA.ATELIER.BLOCS[s].semis && !DATA.ATELIER.BLOCS[s].arbre && !DATA.ATELIER.BLOCS[s].massif;
 // (seulement ceux qui sont débloqués : en main, posés, ou que l'Atelier sait fabriquer)
