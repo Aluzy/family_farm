@@ -949,6 +949,11 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
     const r = refusSemis(ile, tile);
     return r ? { ok: false, raison: `${s.nom} : ${r}.` } : { ok: true };
   }
+  // (l'île : une graine en terre garde sa case ; rien ne se pose dessus, ni un arbre ni un bloc)
+  if (estPartieIle(state)) {
+    const ile = ileDeLaPartie(state);
+    if (ile && ile.semis && !s.sur && (empriseMeuble(state, sorte, tile, sens) || [tile]).some((t) => ile.semis.has(t))) return { ok: false, raison: 'Une graine pousse ici.' };
+  }
   // (l'île : une seule place, un seul port, au bord de la mer : js/engine/ile/village.js)
   const refusIle = refusPoseIle(state, sorte, empriseMeuble(state, sorte, tile, sens) || [tile], libreIle(state));
   if (refusIle) return { ok: false, raison: refusIle };

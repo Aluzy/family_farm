@@ -40,7 +40,8 @@ export function casesAPlanter(state, sorte, centre, rayon) {
 // Plante `sorte` sur la case `tile` (la graine ou le jeune arbre quitte l'inventaire).
 export function planterIci(state, sorte, tile) {
   const s = DATA.ATELIER.BLOCS[sorte];
-  if (!s || !(s.semis || s.arbre || s.massif)) return fail('Ce n\'est pas un arbre ni une fleur à planter.');
+  // (les graines de l'île, js/engine/ile/graines.js : `ileGraine` ; avant, elles étaient refusées ici)
+  if (!s || !(s.semis || s.arbre || s.massif || s.ileGraine)) return fail('Ce n\'est pas une graine ni un arbre à planter.');
   if (countItem(state, s.objet) < 1) return fail(`Plus de ${DATA.OBJETS[s.objet].nom.toLowerCase()} dans l'inventaire.`);
   return poserBloc(state, sorte, tile);
 }

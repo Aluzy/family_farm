@@ -25,6 +25,7 @@ import { closeModal, openModal } from './modal.js';
    faire et combien il en reste, et permet de s'arrêter. */
 
 const RAYON = 10;      // les cases proposées : à au plus tant de cases du personnage
+const PINCEAU = 'graine_herbe'; // la graine qui se sème au pinceau, d'un glissement
 const BOUGE = 3;       // le personnage a bougé de tant de cases : les cases se recalculent
 
 let plante = null;     // { sorte } : l'arbre à planter, ou null
@@ -54,7 +55,9 @@ export function plantationModele() {
   const W = farmTerrain(state).LARGEUR;
   const loin = !cache || Math.max(Math.abs((c % W) - (cache.centre % W)), Math.abs(Math.floor(c / W) - Math.floor(cache.centre / W))) >= BOUGE;
   if (loin) cache = { centre: c, cases: casesAPlanter(state, plante.sorte, c, RAYON) };
-  return { cases: cache.cases };
+  // (la graine d'herbe : le pinceau, un glissement sème le cercle de 3 × 3 cases autour du doigt, js/farm-stage.js)
+  const b = DATA.ATELIER.BLOCS[plante.sorte];
+  return b.objet === PINCEAU ? { cases: cache.cases, pinceau: true, stock: countItem(state, b.objet) } : { cases: cache.cases };
 }
 
 // Le bandeau du bas : ce qu'on plante, quoi faire, « Annuler ».
@@ -66,7 +69,7 @@ export function renderPlantation() {
   const b = DATA.ATELIER.BLOCS[plante.sorte], o = DATA.OBJETS[b.objet], n = countItem(state, b.objet);
   const quoi = b.massif ? `semer des ${b.nom.toLowerCase()}` : `planter ${b.semis ? 'une graine' : `un ${b.nom.toLowerCase()}`}`;
   morph(root, `<div class="plantation-bandeau" role="status">
-    <span>${o.icone} Touche une case en surbrillance pour y ${quoi} (<span class="num">${n}</span> ${n > 1 ? 'restent' : 'reste'}).</span>
+    <span>${o.icone} ${b.objet === PINCEAU ? 'Glisse le doigt sur les cases en surbrillance pour semer l\'herbe au pinceau, ou touche une case' : `Touche une case en surbrillance pour y ${quoi}`} (<span class="num">${n}</span> ${n > 1 ? 'restent' : 'reste'}).</span>
     <button type="button" class="btn" data-action="arbre-annuler">${plante.plantes ? 'Terminer' : 'Annuler'}</button>
   </div>`);
 }
@@ -91,6 +94,8 @@ registerActions({
   // La carte : un appui sur une case.
   'arbre-case': (target) => {
     if (!plante) return;
+    // (le pinceau : plusieurs cases d'un glissement, sans question)
+    if (target.dataset.cases) { planterPlusieurs(String(target.dataset.cases).split(',').map(Number).filter(Number.isInteger)); return; }
     const c = Number(target.dataset.case);
     const st = poseStatus(state, plante.sorte, c);
     if (!st.ok) { notify(st.raison); return; }
@@ -108,6 +113,27 @@ registerActions({
     if (plante) planter(Number(target.dataset.case));
   },
 });
+
+// Le pinceau : la graine en cours sur les cases `cases`, dans l'ordre, tant qu'il en reste ; une seule notification.
+function planterPlusieurs(cases) {
+  if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
+  const b = DATA.ATELIER.BLOCS[plante.sorte];
+  let n = 0, raison = '';
+  for (const c of cases) {
+    if (!countItem(state, b.objet)) break;
+    const r = executer('arbre.planter', { sorte: plante.sorte, case: c });
+    if (r.ok) n += 1;
+    else raison = raison || r.error;
+  }
+  plante.plantes += n;
+  cache = null;
+  const reste = countItem(state, b.objet);
+  if (!reste) fermer();
+  if (n) persistState();
+  if (n) notify(`🌱 ${n} × ${b.nom.toLowerCase()} semé${n > 1 ? 's' : ''}${reste ? ` · encore ${reste}` : ' · plus rien en main'}${raison ? ` · ${raison}` : ''}`);
+  else if (raison) notify(raison);
+  refresh();
+}
 
 // Plante l'arbre en cours sur la case `c` ; il en reste : on continue, sinon c'est fini.
 function planter(c) {
