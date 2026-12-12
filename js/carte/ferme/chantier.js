@@ -1407,6 +1407,13 @@
         // (fiche I3e : la case du bloc touché, pour la cuisine du village : farm-stage.js la passe à la fenêtre)
         if (win && Math.abs(wx - e.x) <= demi && wy <= e.y + 2 && wy >= e.y - h) { this.blocTouche = e.case; return win; }
       }
+      // (les tableaux accrochés aux murs, syncTableaux : le tableau en liège de la mairie, le tableau noir de l'école ;
+      // un appui sur son image, tant que son mur se voit)
+      for (const [c, e] of this.tableaux || new Map()) {
+        const win = BLOCS_CARTE.fenetres[e.key.replace(/^meuble_/, '')], img = e.img;
+        if (!win || !img.visible || img.alpha < 0.5) continue;
+        if (Math.abs(wx - img.x) <= img.width / 2 + 3 && wy <= img.y + 3 && wy >= img.y - img.height - 3) { this.blocTouche = c; return win; }
+      }
       return null;
     },
 

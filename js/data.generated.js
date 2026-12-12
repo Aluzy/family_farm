@@ -9329,7 +9329,8 @@ export const RAW_DATA = {
         "cle": "tableau_ardoise",
         "blocs": { "mur_pierre": 32, "mur_fenetre": 6, "porte": 1, "tableau_ardoise": 1 },
         "envie": 2,
-        "effet": "Un villageois apprend un métier plus vite : l'envie d'artisan vient deux fois plus tôt."
+        "formation": { "prix": 100, "niveauMax": 5, "attente": 7 },
+        "effet": "Un villageois apprend un métier plus vite : l'envie d'artisan vient deux fois plus tôt. Son tableau noir envoie un villageois s'y former, payé par la bourse du village."
       },
       "divertissement": {
         "nom": "Lieu de divertissement",

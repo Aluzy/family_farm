@@ -63,7 +63,8 @@ import { botteFromStage, ramasserFromStage, verserChaineFromStage, verserFromSta
 import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
 import { choisirCommerce } from './commerce.js';
-import { commercesOuverts, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
+import { comptoirDuRestaurant } from './restaurant.js';
+import { commerceDuComptoir, commercesOuverts, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
 import { communGarni } from '../engine/bourse.js';
 import { chaines } from '../engine/chaines.js';
 import { distributeurDe, distributeurs, grainDans } from '../engine/distributeur.js';
@@ -1220,9 +1221,17 @@ registerActions({
     }
     // (fiche I3e : le bloc touché sur la carte — quelle cuisinière, quel four —, pour la cuisine du village)
     choisirBloc(target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null);
-    // (le lien vers un commerce : la fenêtre s'ouvre sur son onglet)
-    if (target.dataset.window === 'commerce') choisirCommerce(target.dataset.commerce);
-    openStageWindow(target.dataset.window);
+    // (le lien vers un commerce : la fenêtre s'ouvre sur son onglet ; un comptoir touché : celui de son commerce, ou le
+    // restaurant du village — un comptoir hors des commerces ouverts, le restaurant bâti ou en chantier)
+    let w = target.dataset.window;
+    if (w === 'commerce') {
+      const t = target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null;
+      const c = t !== null && blocAt(state, t) === 'comptoir' ? commerceDuComptoir(state, t) : null;
+      if (c) choisirCommerce(c.id);
+      else if (t !== null && blocAt(state, t) === 'comptoir' && comptoirDuRestaurant(state)) w = 'restaurant';
+      else choisirCommerce(target.dataset.commerce);
+    }
+    openStageWindow(w);
   },
   'aller': (target) => {
     closeModal();

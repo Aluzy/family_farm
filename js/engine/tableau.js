@@ -1,4 +1,5 @@
 import { DATA, prixIle } from './catalog.js';
+import { aLEcole } from './ile/ecole.js';
 import { humeurVillageois, trouverVillageois, villageoisDe } from './villageois.js';
 import { tacheAttente, tacheDef } from './taches.js';
 import { goutTache } from './traits.js';
@@ -120,6 +121,7 @@ export function bilanJour(J) {
 export function manqueCourt(state, v) {
   if (!v) return '';
   if (v.accueil) return 'en route vers sa maison';
+  if (aLEcole(state, v)) return "à l'école : il se forme";
   if (v.repos) return 'en repos : pas de lit';
   // (I8a : envoyé au chantier du village, mais le chantier attend : des matériaux, d'être posé)
   if (v.chantier && !auChantier(state, v)) return 'au chantier : il attend les matériaux ou le chantier posé';

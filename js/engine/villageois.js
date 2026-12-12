@@ -26,6 +26,7 @@ import { estTacheCommerce } from './artisans.js';
 import { estPartieIle } from './ile/jeu.js';
 import { capacitePlace, casePlace, heuresArrivee, refusArriveeIle } from './ile/village.js';
 import { payerLesSalaires, projetBati, salaireDe } from './ile/economie.js';
+import { aLEcole, formationLaNuit } from './ile/ecole.js';
 
 
 /* ---------- les villageois de l'île (le chantier « l'île à bâtir », fiche I3a) ----------
@@ -432,7 +433,9 @@ function nuitDe(state, v, jour, table = null) {
   // plus, au restaurant un encore ; F20 : les autres, la faim une action de moins à chaque service, le plat a déjà joué
   // à midi ; il ne se repose plus que sans lit)
   v.cadence = estTacheCommerce(v.tache) ? cadenceDuRepas(state, faim, tout) : faim > 0 ? Number((DATA.VILLAGE.CADENCE || {}).FAIM) || 0 : 0;
-  v.repos = sansLit;
+  // (l'école, ile/ecole.js : le soir de son jour d'école, le niveau gagné ; envoyé s'y former, il y passe demain)
+  const ecoleDemain = formationLaNuit(v, jour);
+  v.repos = sansLit || ecoleDemain;
   const J = { jour, mange: r.mange, energie: r.energie, besoin, lit: v.lit ?? null, bonheur: v.bonheur - Math.round(avant) };
   if (midi) J.midi = true;   // (F20 : il a mangé à midi)
   // (I4 : ce qu'il a mangé de ses provisions, payé de sa bourse : pas un coût pour la ferme)
@@ -600,7 +603,7 @@ export function ficheVillageois(state, id) {
   return {
     id: v.id, prenom: v.prenom, genre: v.genre, perso: v.perso, apparence: validApparence(v.apparence, !!v.enfant),
     maison: ou, chezLui, humeur, humeurTexte: HUMEURS[humeur][v.genre === 'm' ? 1 : 0], bonheur: v.bonheur, depuis: v.arrive,
-    jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, cadence: v.repos ? 0 : Number(v.cadence) || 0, midi: repasDeMidi(state, v), bourse: v.bourse, accueil: v.accueil || null,
+    jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, ecole: aLEcole(state, v), cadence: v.repos ? 0 : Number(v.cadence) || 0, midi: repasDeMidi(state, v), bourse: v.bourse, accueil: v.accueil || null,
     enfant: !!v.enfant, foyer: (foyerDe(state, v.id) || {}).id || null,
   };
 }

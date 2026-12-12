@@ -154,11 +154,12 @@ test('les comptes du village : aujourd’hui et les 7 jours d’avant ; les dons
     { jour: s.day - 3, libelle: 'Taxe', montant: 12 },
     { jour: s.day - 2, libelle: 'Place niveau 3', montant: -1000 },
     { jour: s.day - 1, libelle: 'Mairie', montant: -1500 },
+    { jour: s.day - 1, libelle: 'Formation', montant: -300 },
   ];
   for (let k = 0; k < 18; k++) donnerAuVillage(s, 500);
-  assert.equal(e.journal.length, 5, 'dix-huit dons, une ligne');
-  assert.equal(e.journal[4].montant, 9000);
+  assert.equal(e.journal.length, 6, 'dix-huit dons, une ligne');
+  assert.equal(e.journal[5].montant, 9000);
   const C = comptesVillage(s);
-  assert.deepEqual(C.aujourdhui, { taxe: 0, dons: 9000, place: 0, projets: 0, solde: 9000 });
-  assert.deepEqual(C.semaine, { taxe: 12, dons: 0, place: -1000, projets: -1500, solde: -2488 });
+  assert.deepEqual(C.aujourdhui, { taxe: 0, dons: 9000, place: 0, projets: 0, formations: 0, solde: 9000 });
+  assert.deepEqual(C.semaine, { taxe: 12, dons: 0, place: -1000, projets: -1500, formations: -300, solde: -2788 });
 });

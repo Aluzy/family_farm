@@ -331,6 +331,11 @@ export function localDe(state, c) {
   return L.find((l) => l.complet && !pris.has(l.etabli)) || null;
 }
 
+// Le commerce ouvert dont le comptoir est en `t` (la case du comptoir de son local), ou null.
+export function commerceDuComptoir(state, t) {
+  return commercesOuverts(state).find((c) => { const l = localDe(state, c); return !!l && l.comptoir === t; }) || null;
+}
+
 // Un local complet de la sorte, libre (aucun commerce ouvert ne le tient), ou null.
 export function localLibre(state, sorte) {
   const pris = new Set(commercesOuverts(state).filter((c) => c.sorte === sorte).map((c) => c.etabli));

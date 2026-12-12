@@ -34,17 +34,19 @@ const volet = (titre, html) =>
 const versPlace =
   '<button class="btn small" type="button" data-action="stage-open" data-window="place">🪧 La place</button>';
 
-// La mairie pas encore finie : ce qui lui manque, et le chemin de la place.
-function pasFinieHtml() {
-  const p = projetEnCours(state);
+// Un bâtiment du village pas encore fini (la mairie, l'école, le restaurant) : ce qui lui manque, et le chemin de la
+// place. `fini` : ce qu'il fera, fini.
+export function batimentPasFiniHtml(sorte, fini) {
+  const d = DATA.ILE.PROJETS[sorte] || { nom: sorte, icone: '🏗️' },
+    p = projetEnCours(state);
   const texte =
-    p && p.sorte === 'mairie'
+    p && p.sorte === sorte
       ? p.paye
-        ? `🏗️ Le chantier est ouvert. Il manque : ${escapeHtml(cleQuiManque(state) || 'rien, elle sera finie au prochain bloc posé.')}`
+        ? `🏗️ Le chantier est ouvert. Il manque : ${escapeHtml(cleQuiManque(state) || 'rien, il sera fini au prochain bloc posé.')}`
         : '⏳ Le projet attend que la bourse du village ait la somme.'
-      : 'Choisis le projet « Mairie » à la place du village : la bourse du village le paie, le village donne les blocs.';
-  return `<div class="cards"><div class="card"><span class="card-title"><span>🏛️ La mairie n'est pas finie</span></span>
-    <p>${texte}</p><p class="muted">Finie, son tableau en liège règle la taxe du village.</p><div class="row">${versPlace}</div></div></div>`;
+      : `Choisis le projet « ${escapeHtml(d.nom)} » à la place du village : la bourse du village le paie, le village donne les blocs.`;
+  return `<div class="cards"><div class="card"><span class="card-title"><span>${d.icone} ${escapeHtml(d.nom)} : pas encore fini</span></span>
+    <p>${texte}</p><p class="muted">${fini}</p><div class="row">${versPlace}</div></div></div>`;
 }
 
 // La taxe : − / +, ce qu'elle prendra cette nuit, qui la paie.
@@ -82,6 +84,7 @@ function comptesHtml() {
     ['🎁 Dons', 'dons'],
     ['🪧 Niveaux de la place', 'place'],
     ['🏗️ Projets', 'projets'],
+    ['🏫 Formations', 'formations'],
   ];
   const cell = (k) =>
     `<td class="num${k < 0 ? ' perte' : k > 0 ? ' gain' : ''}">${k ? `${k > 0 ? '+' : '−'}${formatCoins(Math.abs(k))}` : '—'}</td>`;
@@ -111,11 +114,13 @@ function habitantsHtml() {
     const q = Q.get(v.id);
     const tache = f.enfant
       ? ['🪁', 'joue sur la place']
-      : q && q.etat === 'chantier'
-        ? ['🏗️', 'au chantier du village']
-        : q && q.tache
-          ? [q.icone, `${q.nom}${q.etat === 'travail' ? '' : q.etat === 'repos' ? ' (au repos)' : ' (attend)'}`]
-          : ['—', 'sans tâche'];
+      : q && q.etat === 'ecole'
+        ? ['🏫', "à l'école"]
+        : q && q.etat === 'chantier'
+          ? ['🏗️', 'au chantier du village']
+          : q && q.tache
+            ? [q.icone, `${q.nom}${q.etat === 'travail' ? '' : q.etat === 'repos' ? ' (au repos)' : ' (attend)'}`]
+            : ['—', 'sans tâche'];
     const statut = f.enfant ? null : v.compte ? ['🏷️', 'à son compte'] : ['🤝', `employé${f.genre === 'm' ? '' : 'e'}`];
     const dit = [f.humeurTexte, tache[1], statut && statut[1], f.chezLui ? '' : 'attend une maison']
       .filter(Boolean)
@@ -179,7 +184,8 @@ function economieHtml() {
 }
 
 export function renderMairie() {
-  if (!projetBati(state, 'mairie')) return pasFinieHtml();
+  if (!projetBati(state, 'mairie'))
+    return batimentPasFiniHtml('mairie', 'Finie, son tableau en liège règle la taxe du village.');
   const nom = nomAffiche(state) || 'Le village';
   return `<div class="cards">
     <div class="card mairie-tete">

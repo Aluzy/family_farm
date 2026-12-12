@@ -1,4 +1,5 @@
 import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
+import { aLEcole } from './ile/ecole.js';
 import { fail } from './devices.js';
 import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
@@ -1100,7 +1101,7 @@ export function quiFaitQuoi(state) {
     const def = tacheDef(v.tache), T = objet(v.travail) && v.travail.jour === jourDe(state) ? v.travail : null;
     const raison = def ? tacheAttente(state, v) : null;
     const chantier = auChantier(state, v);
-    const etat = chantier ? 'chantier' : !def ? 'libre' : v.repos ? 'repos' : raison ? 'attend' : 'travail';
+    const etat = aLEcole(state, v) ? 'ecole' : chantier ? 'chantier' : !def ? 'libre' : v.repos ? 'repos' : raison ? 'attend' : 'travail';
     return {
       id: v.id, prenom: v.prenom, genre: v.genre, tache: def ? v.tache : null, nom: def ? def.nom : '', icone: def ? def.icone : '', chantier: v.chantier || null,
       outil: v.outil || null, etat, raison, actions: T ? Number(T.gestes ?? T.actions) || 0 : 0, sur: def ? actionsDuJour(state, v) : 0, produit: T ? { ...T.produit } : {},
