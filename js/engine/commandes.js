@@ -180,6 +180,7 @@
 */
 
 import { envoyerEnFormation } from './ile/ecole.js';
+import { deposerALaBanque, rendreDeLaBanque } from './ile/banque.js';
 import { batirFantome, fantomeAt, poserFantome, retirerFantome } from './fantomes.js';
 import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, poserDuSac, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
@@ -599,6 +600,8 @@ export const COMMANDES = {
   'mairie.taux': { args: { quantite: 'quantite' }, executer: (state, { quantite }) => reglerTaux(state, quantite) },
   // (l'école : envoyer un villageois s'y former, payé par la bourse du village ; ile/ecole.js)
   'ecole.former': { args: { id: 'texte', competence: 'texte' }, executer: (state, { id, competence }) => envoyerEnFormation(state, id, competence) },
+  'banque.deposer': { args: { objet: 'objet' }, executer: (state, { objet }) => deposerALaBanque(state, objet) },
+  'banque.rendre': { args: { objet: 'objet' }, executer: (state, { objet }) => rendreDeLaBanque(state, objet) },
   'massif.cueillir': { args: { case: 'case' }, executer: (state, { case: c }) => cueillirMassif(state, c) },
   'compost.jeter': { args: { case: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { case: c, objet, quantite }) => jeterAuCompost(state, c, objet, quantite) },
   'potager.engrais': { args: { parcelle: 'texte' }, executer: (state, { parcelle }) => engraisser(state, parcelle) },

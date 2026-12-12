@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 803 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 804 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -539,6 +539,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_bloc_silo.png" width="48" height="48" alt=""> | 🗃‍🟥 | [`hd_bloc_silo.png`](hd_bloc_silo.png) |
 | <img src="apercu/objet_meuble_chevet.png" width="48" height="48" alt=""> | 🗄‍🟥 | [`objet_meuble_chevet.png`](objet_meuble_chevet.png) |
 | <img src="apercu/objet_meuble_commode.png" width="48" height="48" alt=""> | 🗄‍🟧 | [`objet_meuble_commode.png`](objet_meuble_commode.png) |
+| <img src="apercu/objet_grainetier.png" width="48" height="48" alt=""> | 🗄‍🟨 | [`objet_grainetier.png`](objet_grainetier.png) |
 | <img src="apercu/wastebasket.png" width="48" height="48" alt=""> | 🗑 | [`wastebasket.png`](wastebasket.png) |
 | <img src="apercu/hd_meuble_poubelle.png" width="48" height="48" alt=""> | 🗑‍🟥 | [`hd_meuble_poubelle.png`](hd_meuble_poubelle.png) |
 | <img src="apercu/ui_calendrier.png" width="48" height="48" alt=""> | 🗓 | [`ui_calendrier.png`](ui_calendrier.png) |

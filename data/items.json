@@ -322,6 +322,7 @@
     "tableau_liege": { "nom": "Tableau en liège", "icone": "📌‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "tableau_ardoise": { "nom": "Tableau noir", "icone": "🧑‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "piano_droit": { "nom": "Piano droit", "icone": "🎹‍🟥", "prix": 120, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "grainetier": { "nom": "Grainetier", "icone": "🗄‍🟨", "prix": 60, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_tableau_1": { "nom": "Tableau : la ferme", "icone": "🖼‍🟧", "prix": 11, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_tableau_2": { "nom": "Tableau : le bouquet", "icone": "💐‍🟥", "prix": 13, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_tableau_3": { "nom": "Tableau : la mer", "icone": "🌊‍🟥", "prix": 17, "mangeable": false, "categorie": "matériau", "rachetable": false },

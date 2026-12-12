@@ -927,6 +927,19 @@ select {
 .sous-pile-note .item-icon .px { --pxs: 26px; }
 .sous-pile-note .etoiles { min-width: 50px; }
 .sous-pile-note .muted { margin-left: auto; font-size: 0.85em; }
+/* la banque de graines (js/ui/banque.js) : un onglet par collection, une grille de cases comme le sac ; grisée, la
+   banque n'a pas encore la semence ; un point sur l'onglet où il y a à faire */
+.banque-bloc { display: flex; flex-direction: column; }
+.banque-onglets { flex-wrap: wrap; }
+.banque-onglets .build-tab { position: relative; }
+.banque-onglets .build-tab.a-faire::after { content: ''; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-sun); box-shadow: 0 0 0 1px var(--prune); }
+.banque-titre { margin: 2px 0 0; }
+.banque-grille .inv-slots { grid-template-columns: repeat(5, 1fr); }
+.banque-case.grise .inv-slot-icon { filter: grayscale(1) brightness(1.15); opacity: 0.4; }
+.banque-case.a-deposer .inv-slot-icon { opacity: 0.7; }
+.banque-case.a-deposer { border-color: var(--color-sun); }
+.banque-case.deposee { background: rgba(214, 236, 200, 0.6); }
+.banque-case.a-rendre { border-color: var(--color-sun); border-style: dashed; }
 .inv-fridge { margin: 0 0 8px; font-weight: 700; }
 /* la fenêtre du frigo (js/ui/frigo.js) : ce qui périt cette nuit, la case « + », le tiroir « Ranger au frais » */
 .frigo-urgent { margin-bottom: 10px; background: #ecdcf5; border-color: var(--danger); }

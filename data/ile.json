@@ -280,6 +280,12 @@
         "amitie": 1.5,
         "effet": "L'amitié monte moitié plus vite au village."
       },
+      "banque_graines": {
+        "nom": "Banque de graines", "icone": "🌱", "prix": 2000, "apres": "mairie", "cle": "grainetier",
+        "blocs": { "mur_bois": 28, "mur_fenetre": 4, "porte": 1, "grainetier": 1 },
+        "banque": { "rendre": 3, "attente": 7, "xp": 150, "bonheur": 5 },
+        "effet": "Elle garde une semence de chaque espèce de l'île, en collections (arbres, fruitiers, buissons, fleurs, herbes, champignons, potager) ; une espèce perdue, elle en rend des semences. Elle ne vend rien."
+      },
       "port": { "nom": "Développer le port", "icone": "⚓", "repetable": true, "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac." }
     },
     "//VILLAGE": [

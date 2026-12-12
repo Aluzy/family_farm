@@ -600,6 +600,7 @@ Le code : `js/engine/ile/projets.js` ; les réglages : `ILE.PROJETS`.
 | Restaurant communautaire | mairie | 2 500 | les villageois y mangent : un plat donne +2 actions le lendemain au lieu de +1 |
 | École | mairie | 3 000 | l'envie d'artisan vient deux fois plus tôt ; son tableau noir envoie un villageois se former |
 | Lieu de divertissement | mairie | 2 000 | l'amitié monte moitié plus vite |
+| Banque de graines | mairie | 2 000 | son grainetier garde une semence de chaque espèce, en collections ; rend une espèce perdue |
 | Développer le port (répétable) | le port posé | selon son niveau | le port monte d'un niveau, jusqu'au dernier |
 
 **La fenêtre de la place** (`js/ui/place-ile.js` ; la refonte de la place, lot A) : un en-tête en icônes — le niveau
@@ -630,6 +631,17 @@ paie `formation.prix` (100) × le niveau visé (journal : « Formation ») ; le 
 (il ne travaille pas ce jour-là : `v.repos`, posé la nuit ; sa fiche et la mairie disent 🏫 à l'école) et gagne le
 niveau le soir (les points jusqu'au niveau suivant). Jusqu'au niveau `formation.niveauMax` (5) : au-delà, on apprend en
 pratiquant. Une formation à la fois, `formation.attente` (7) jours entre deux (`data/ile.json` PROJETS.ecole).
+
+**La fenêtre de la banque de graines** (F25 ; `js/ui/banque.js`, `js/engine/ile/banque.js`, `ILE.PROJETS.banque_graines`) :
+un appui sur son **grainetier** (un meuble de chêne à douze tiroirs, `scripts/batiments/projets.py`). Elle **ne vend
+rien** : elle garde une semence de chaque espèce de l'île. Un **onglet par collection** — les arbres, les fruitiers,
+les buissons, les fleurs, les herbes, les champignons, le potager (la famille de la plante qui sort de la semence ;
+buissons, herbes et champignons n'ont qu'une semence de famille) ; un point sur l'onglet où il y a à faire —, une
+**grille de cases** comme le sac, une case par semence : son dessin **grisé** tant que la banque ne l'a pas (le nombre
+que le joueur en a, s'il en a), en couleur une fois déposée. **Un appui sur la case** dépose une semence (la banque garde
+l'unité) ; sur une **espèce perdue** (la banque l'a, le joueur n'en a plus une seule, ni au sac ni aux coffres), la
+banque en rend 3, au plus une fois tous les 7 jours par semence (`banque.rendre`, `attente`). Une **collection complète** : 150 XP, +5 de bonheur à chaque villageois, une ligne de la chronique.
+La partie garde `state.banque` (`depots`, `rendus`, `completes`).
 
 **La fenêtre du restaurant** (`js/ui/restaurant.js`) : un appui sur un comptoir qui n'est pas celui d'un commerce
 ouvert (celui d'un commerce ouvre sa fenêtre, sur son onglet), le restaurant bâti ou en chantier. Le restaurant n'a pas
@@ -1116,8 +1128,11 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   arrosoir au dernier niveau, semé un jour de pleine lune, de l'engrais) : 4 étoiles ; sinon le hasard, avec peu de
   chances de plus d'une étoile quand les outils sont au niveau 1 et la compétence basse. Un plat prend la note de ses
   ingrédients de base. Des objets de notes différentes gardent **une seule pile** ; un appui ouvre sa **sous-pile**,
-  combien de chaque note (**fait** : § 5.3). À venir : la banque de graines (les collections de l'île, les semences
-  d'une espèce disparue).
+  combien de chaque note (**fait** : § 5.3).
+- **F25 — La banque de graines.** Un projet du village (après la mairie) qui ne vend rien : le garant des espèces de
+  l'île. On y dépose une semence de chaque espèce, rangée en collections (arbres, fruitiers, buissons, fleurs, herbes,
+  champignons, potager) ; une collection complète donne de l'XP et du bonheur au village ; une espèce perdue, elle en
+  rend des semences (**fait** : § 9.6).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

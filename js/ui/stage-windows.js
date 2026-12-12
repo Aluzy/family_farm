@@ -73,6 +73,7 @@ import { son } from './son.js';
 import { persistState } from './storage.js';
 import { renderPlaceIle } from './place-ile.js';
 import { renderEcole } from './ecole.js';
+import { renderBanque } from './banque.js';
 import { renderRestaurant } from './restaurant.js';
 import { renderMairie } from './mairie.js';
 
@@ -283,6 +284,8 @@ export const STAGE_WINDOWS = {
   // L'école et le restaurant (un appui sur le tableau noir ; sur un comptoir hors des commerces ouverts, stage.js)
   ecole: { nom: "L'école", icone: '🏫', ok: () => true, bois: true, corps: () => renderEcole() },
   restaurant: { nom: 'Le restaurant', icone: '🍲', ok: () => true, bois: true, corps: () => renderRestaurant() },
+  // (la banque de graines : un appui sur son grainetier ; js/ui/banque.js)
+  banque: { nom: 'La banque de graines', icone: '🌱', ok: () => true, bois: true, corps: () => renderBanque() },
   mairie: {
     nom: 'La mairie', icone: '🏛️', ok: () => true, bois: true,
     corps: () => renderMairie(),

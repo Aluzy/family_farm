@@ -6,6 +6,9 @@
   meuble_piano_droit.png     le lieu de divertissement : un piano droit, deux cases de large (32 × 30) ; il tourne
                              comme les autres meubles : meuble_piano_droit_dos.png (32 × 24), _cote.png (16 × 44)
 
+  meuble_grainetier.png      la banque de graines : un grainetier de chêne à douze tiroirs de semences (16 × 26)
+                             ; il tourne : meuble_grainetier_dos.png (16 × 26), _cote.png (16 × 30)
+
 (la boîte aux lettres d'un logement et le comptoir du restaurant sont ceux qui existent déjà.)
 
 La projection (scripts/carte/blocs.py) : une hauteur de h px se voit sur h × 14/16 rangées, une profondeur de p px sur
@@ -384,6 +387,166 @@ def piano_cote():
     return t.im
 
 
+def grainetier():
+    """La banque de graines : un grainetier de chêne (16 × 26), un meuble à tiroirs de semences : 14 px de large, 8 de
+    fond (le dessus : 5 rangées), haut de 22 px (sa face : 19 rangées). Le dessus : deux planches, un bocal de graines et
+    des sachets posés ; la face : douze tiroirs (3 × 4), chacun sa planche, son étiquette (la couleur de sa semence),
+    son bouton de laiton ; le socle en retrait, son ombre au sol (dedans)."""
+    t = Toile(16, 26)
+    X0, X1 = 1, 14
+    # le dessus (5 rangées) : deux planches, plus clair vers l'avant et à gauche
+    for y in range(0, 5):
+        for x in range(X0, X1 + 1):
+            pl = glisse(CHENE, 5 if y < 2 else -4)
+            v = 0.6 + 0.2 * y / 4 - 0.2 * (x - X0) / (X1 - X0) + 0.04 * bruit(x, y, 61)
+            if y == 0:
+                v -= 0.1
+            t.mettre(x, y, ton(pl, v))
+    for x in range(X0, X1 + 1):                                           # le chant avant, éclairé
+        t.mettre(x, 4, ton(rampe(CHENE, N), 0.95 - 0.25 * (x - X0) / (X1 - X0)))
+    # un bocal de verre plein de graines (à gauche) : son col, son ventre, un reflet
+    ve, gr = rampe([(70, 96, 104), (150, 186, 190), (220, 240, 236)], N), glisse(JAUNE, -12)
+    for y in range(0, 4):
+        for x in range(3, 6):
+            t.mettre(x, y, ton(gr, 0.5 + 0.2 * (x == 3) - 0.1 * (y == 3) + 0.06 * bruit(x, y, 7)))
+    for x in range(3, 6):
+        t.mettre(x, 0, ton(ve, 0.75 - 0.2 * (x - 3)))                     # le couvercle (le dessus, clair)
+    t.mettre(3, 1, ton(ve, 0.95))                                          # le reflet du verre
+    t.assombrir(6, 2, 0.72)                                                # son ombre sur le dessus
+    t.assombrir(6, 3, 0.78)
+    # deux sachets de graines couchés (à droite) : du papier, une image de couleur
+    for sx, sy, c in ((8, 1, ROUGE), (11, 2, VERT)):
+        pr = glisse(PAPIER, sx - 9)
+        for y in range(sy, sy + 2):
+            for x in range(sx, sx + 3):
+                t.mettre(x, y, ton(pr, 0.82 - 0.08 * (y - sy) - 0.05 * (x - sx) + 0.02 * bruit(x, y, sx)))
+        t.mettre(sx + 1, sy, ton(rampe(c, N), 0.65))
+        t.mettre(sx + 1, sy + 1, ton(rampe(c, N), 0.4))
+        t.assombrir(sx + 3, sy + 1, 0.74)
+        t.assombrir(sx + 1, sy + 2, 0.8)
+    # la face : le bâti (les montants, la traverse du haut), éclairé à gauche
+    bati = [glisse(CHENE, d) for d in (-2, 4, -6)]
+    t.pave(X0, 5, X1, 23, bati[0], 0.4, pente=0.3, biseau=0.08, s=71)
+    for y in range(5, 24):
+        t.mettre(X0, y, ton(bati[1], 0.7 - 0.2 * (y - 5) / 18 + 0.03 * bruit(X0, y, 2)))
+        t.mettre(X1, y, ton(bati[2], 0.26 - 0.08 * (y - 5) / 18))
+    for x in range(X0 + 1, X1):                                           # l'ombre sous le dessus qui avance
+        t.assombrir(x, 5, 0.66)
+    # les tiroirs : 3 × 4, chacun sa planche, son étiquette (sa semence), son bouton
+    teintes = [ROUGE, JAUNE, VERT, BLEU, VERT, ROUGE, JAUNE, BLEU, ROUGE, VERT, JAUNE, BLEU]
+    la = rampe(LAITON, N)
+    k = 0
+    for r, y0 in enumerate((6, 10, 14, 18)):
+        for c, x0 in enumerate((2, 6, 10)):
+            ti = glisse(CHENE, ((k * 5) % 11) - 5)
+            base = 0.62 - 0.05 * c - 0.06 * r
+            t.pave(x0, y0, x0 + 2, y0 + 2, ti, base, pente=0.22, biseau=0.14, grain=0.05, s=80 + k)
+            et = glisse(PAPIER, (k % 3) - 1)                                # l'étiquette : du papier, la couleur de sa semence
+            t.mettre(x0, y0 + 1, ton(et, 0.86 - 0.04 * c))
+            t.mettre(x0 + 1, y0 + 1, ton(rampe(teintes[k], N), 0.62 - 0.05 * r))
+            t.mettre(x0 + 2, y0 + 1, ton(et, 0.7 - 0.04 * c))
+            t.mettre(x0 + 1, y0 + 2, ton(la, 0.84 - 0.06 * c))            # le bouton de laiton
+            k += 1
+    for y in range(6, 22):                                                 # les joints entre les tiroirs, dans l'ombre
+        for x in (5, 9, 13):
+            t.assombrir(x, y, 0.5)
+    for y in (9, 13, 17, 21):
+        for x in range(X0 + 1, X1):
+            t.assombrir(x, y, 0.56)
+    # le socle (en retrait, dans l'ombre des tiroirs) et l'ombre au pied
+    t.pave(X0 + 1, 22, X1 - 1, 24, glisse(CHENE, -8), 0.26, pente=0.2, biseau=0.08, s=95)
+    for x in range(X0 + 1, X1):
+        t.assombrir(x, 22, 0.7)
+    for x in range(X0 + 1, X1):
+        t.mettre(x, 25, ton(rampe(NOYER, N), 0.12 + 0.03 * bruit(x, 25, 6)))
+    t.contour()
+    return t.im
+
+
+def grainetier_dos():
+    """Le grainetier tourné, vu de dos (16 × 26) : le dessus (5 rangées, le bocal et les sachets de l'autre côté), puis
+    son dos : des planches verticales, une traverse, plus sombre (le dos ne prend pas la lumière), le socle, l'ombre."""
+    t = Toile(16, 26)
+    X0, X1 = 1, 14
+    for y in range(0, 5):
+        for x in range(X0, X1 + 1):
+            pl = glisse(CHENE, -4 if y < 2 else 5)
+            v = 0.58 + 0.2 * y / 4 - 0.2 * (x - X0) / (X1 - X0) + 0.04 * bruit(x, y, 63)
+            t.mettre(x, y, ton(pl, v - (0.1 if y == 0 else 0)))
+    for x in range(X0, X1 + 1):
+        t.mettre(x, 4, ton(rampe(CHENE, N), 0.9 - 0.25 * (x - X0) / (X1 - X0)))
+    ve, gr = rampe([(70, 96, 104), (150, 186, 190), (220, 240, 236)], N), glisse(JAUNE, -12)
+    for y in range(0, 3):                                                 # le bocal, de l'autre côté (à droite)
+        for x in range(10, 13):
+            t.mettre(x, y, ton(gr, 0.5 + 0.2 * (x == 10) + 0.06 * bruit(x, y, 9)))
+    for x in range(10, 13):
+        t.mettre(x, 0, ton(ve, 0.75 - 0.2 * (x - 10)))
+    t.assombrir(13, 2, 0.74)
+    pr = glisse(PAPIER, 0)                                                # un sachet
+    for x in range(3, 6):
+        t.mettre(x, 2, ton(pr, 0.8 - 0.05 * (x - 3)))
+    t.mettre(4, 2, ton(rampe(VERT, N), 0.55))
+    t.assombrir(4, 3, 0.8)
+    for k, x0 in enumerate(range(X0, X1 + 1, 4)):                         # les planches du dos, chacune sa rampe
+        r = glisse(CHENE, (k % 3 - 1) * 5 - 6)
+        t.pave(x0, 5, min(X1, x0 + 3), 22, r, 0.3 - 0.05 * (k % 2), pente=0.2, biseau=0.1, grain=0.05, s=72 + k)
+    t.pave(X0, 13, X1, 14, glisse(CHENE, -10), 0.34, pente=0.25, biseau=0.12, s=88)   # la traverse
+    for x in range(X0 + 1, X1):
+        t.assombrir(x, 5, 0.66)
+    t.pave(X0 + 1, 22, X1 - 1, 24, glisse(CHENE, -8), 0.22, pente=0.2, biseau=0.08, s=96)
+    for x in range(X0 + 1, X1):
+        t.assombrir(x, 22, 0.7)
+        t.mettre(x, 25, ton(rampe(NOYER, N), 0.12 + 0.03 * bruit(x, 25, 7)))
+    t.contour()
+    return t.im
+
+
+def grainetier_cote():
+    """Le grainetier tourné de profil, ses tiroirs à droite (16 × 30) : le dessus s'allonge vers le haut (14 px de long :
+    9 rangées), puis sa joue (19 rangées), un panneau encadré ; à droite, le chant des tiroirs et leurs boutons."""
+    t = Toile(16, 30)
+    X0, X1 = 4, 11
+    for y in range(0, 9):                                                 # le dessus : deux planches en long
+        for x in range(X0, X1 + 1):
+            pl = glisse(CHENE, 5 if x < 8 else -4)
+            v = 0.62 + 0.16 * y / 8 - 0.12 * (x - X0) / (X1 - X0) + 0.04 * bruit(x, y, 65)
+            t.mettre(x, y, ton(pl, v - (0.1 if x == X0 else 0)))
+    for y in range(0, 9):
+        t.mettre(X1, y, ton(rampe(CHENE, N), 0.88 - 0.2 * y / 8))         # le bord avant (côté tiroirs)
+    ve, gr = rampe([(70, 96, 104), (150, 186, 190), (220, 240, 236)], N), glisse(JAUNE, -12)
+    for y in range(1, 4):                                                 # le bocal (au fond, à gauche de la face)
+        for x in range(6, 9):
+            t.mettre(x, y, ton(gr, 0.5 + 0.2 * (x == 6) - 0.1 * (y == 3) + 0.06 * bruit(x, y, 8)))
+    for x in range(6, 9):
+        t.mettre(x, 1, ton(ve, 0.75 - 0.2 * (x - 6)))
+    t.assombrir(9, 3, 0.74)
+    for sy, c in ((5, ROUGE),):                                           # un sachet
+        pr = glisse(PAPIER, 0)
+        for x in range(6, 9):
+            t.mettre(x, sy, ton(pr, 0.82 - 0.05 * (x - 6)))
+            t.mettre(x, sy + 1, ton(pr, 0.72 - 0.05 * (x - 6)))
+        t.mettre(7, sy, ton(rampe(c, N), 0.62))
+        t.assombrir(7, sy + 2, 0.8)
+    # la joue : un panneau encadré, éclairé à gauche
+    t.pave(X0, 9, X1 - 1, 26, glisse(CHENE, 2), 0.42, pente=0.3, biseau=0.1, s=97)
+    t.pave(X0 + 2, 11, X1 - 3, 23, glisse(CHENE, -5), 0.34, pente=0.24, biseau=0.14, s=98)
+    for x in range(X0, X1):
+        t.assombrir(x, 9, 0.66)
+    # le chant de la face, à droite : les tiroirs de biais, leurs boutons
+    la = rampe(LAITON, N)
+    for y in range(9, 27):
+        t.mettre(X1, y, ton(glisse(CHENE, -6), 0.36 - 0.1 * (y - 9) / 17))
+    for y0 in (10, 14, 18, 22):
+        t.mettre(X1 + 1, y0 + 1, ton(la, 0.8))
+        t.mettre(X1, y0 + 3, ton(glisse(CHENE, -8), 0.14))
+    for x in range(X0 + 1, X1 + 1):                                       # le socle, l'ombre
+        t.mettre(x, 27, ton(glisse(CHENE, -8), 0.2 + 0.03 * bruit(x, 27, 3)))
+        t.mettre(x, 28, ton(glisse(CHENE, -8), 0.14))
+        t.mettre(x, 29, ton(rampe(NOYER, N), 0.12 + 0.03 * bruit(x, 29, 6)))
+    t.contour()
+    return t.im
+
+
 def couleurs(im):
     return len({im.getpixel((x, y)) for x in range(im.width) for y in range(im.height) if im.getpixel((x, y))[3]})
 
@@ -395,6 +558,9 @@ def main():
         'meuble_piano_droit.png': piano_droit(),
         'meuble_piano_droit_dos.png': piano_dos(),
         'meuble_piano_droit_cote.png': piano_cote(),
+        'meuble_grainetier.png': grainetier(),
+        'meuble_grainetier_dos.png': grainetier_dos(),
+        'meuble_grainetier_cote.png': grainetier_cote(),
     }
     for nom, im in images.items():
         im.save(os.path.join(ASSETS, nom))
