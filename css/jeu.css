@@ -4243,6 +4243,17 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .mairie-taux .btn.small { padding: 2px 12px; min-height: 0; }
 .place-tete .row .btn.small, .mairie-tete .row .btn.small, .card .row .btn.small[data-window] { padding: 3px 12px; font-size: 0.95em; min-height: 0; }
 .mairie-qui > summary { cursor: pointer; font-size: 0.9em; }
+/* (lot C : les habitants, deux par rang, leur portrait petit ; les commerces ; le coffre commun en lien) */
+.mairie-habitants { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px; margin: 6px 0 8px; }
+.mairie-habitant { gap: 6px; padding: 2px 6px; }
+.mairie-habitant .villageois-portrait .perso-px { --s: 32px; }
+.mairie-habitant strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mairie-icones { white-space: nowrap; }
+.mairie-commerces th .btn.small { padding: 2px 8px; min-height: 0; font-size: 0.9em; text-align: left; white-space: nowrap; }
+.mairie-qui-tient { display: block; font-size: 0.85em; font-weight: normal; }
+.mairie-commerces thead th:first-child { text-align: left; }
+.mairie-liens .btn.small { padding: 3px 10px; font-size: 0.9em; min-height: 0; }
+button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: pointer; font: inherit; color: inherit; }
 .place-jauge { display: block; width: 100%; max-width: 220px; margin: 2px 0 6px; }
 .place-etat { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .place-bourse { margin: 0 0 6px; font-size: 1.4rem; font-weight: 700; }

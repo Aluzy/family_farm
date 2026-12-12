@@ -590,7 +590,12 @@ n'est pas finie, elle dit ce qui lui manque et mène à la place. Finie : le nom
 villageois ; **la taxe** (− / +, le seul levier, E10), ce qu'elle prendra cette nuit sur les revenus du jour jusqu'ici
 (`taxeEstimee`) et qui la paie (revenus du jour, taxe de chacun) ; **les comptes** de la bourse du village, aujourd'hui
 et les 7 jours d'avant (`comptesVillage` : taxe, dons, niveaux de la place, projets, solde). Le journal de la bourse
-garde 60 lignes (`ECONOMIE.JOURNAL`) ; les dons d'un même jour s'y ajoutent sur une ligne.
+garde 60 lignes (`ECONOMIE.JOURNAL`) ; les dons d'un même jour s'y ajoutent sur une ligne. **Les habitants** (lot C) : le bonheur
+moyen, les maisons libres, une ligne par villageois (son humeur, sa tâche, 🤝 employé ou 🏷️ à son compte, ⛺ s'il attend
+une maison ; un appui : sa fiche), et les chemins du 📊 tableau, des liens du village et de la chronique. **L'économie** :
+le coffre commun (ses cases prises ; un appui l'ouvre), le niveau du port, une ligne par commerce ouvert (qui le tient,
+ses lots par jour, ce qu'il a vendu les 7 jours d'avant ; un appui ouvre sa fenêtre, sur son onglet). Rien ne s'y
+règle d'autre que la taxe : la mairie montre, les leviers restent où ils sont.
 
 Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en
