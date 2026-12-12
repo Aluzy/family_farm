@@ -9341,7 +9341,12 @@ export const RAW_DATA = {
         "amitie": 1.5,
         "effet": "L'amitié monte moitié plus vite au village."
       },
-      "port": { "nom": "Développer le port", "icone": "⚓", "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac." }
+      "port": {
+        "nom": "Développer le port",
+        "icone": "⚓",
+        "repetable": true,
+        "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac."
+      }
     },
     "VILLAGE": {
       "PLACE": "panneau_village",

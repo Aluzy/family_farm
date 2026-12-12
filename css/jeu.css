@@ -4237,6 +4237,26 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 /* La fenêtre du commerce (la refonte des textes des commerces, lot A) : la jauge du lot en cours, 📊 ✏️ ℹ️ en haut à
    droite (leur volet s'ouvre par-dessus la carte), les comptes en tableau. */
 .commerce-tete { position: relative; }
+/* (la refonte de la place, lot A) */
+.place-jauge { display: block; width: 100%; max-width: 220px; margin: 2px 0 6px; }
+.place-etat { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.place-bourse { margin: 0 0 6px; font-size: 1.4rem; font-weight: 700; }
+.place-monter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+.place-monter .place-jauge { flex: 1 1 100px; margin: 0; }
+.place-dons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.place-taxe { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+.place-chantier { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 8px; }
+.place-chantier .place-jauge { width: 80px; margin: 0; }
+.place-chantier-nom { font-weight: 700; }
+.place-projet { overflow: hidden; }
+.place-projet .inv-slot-icon { font-size: 1.6rem; margin-bottom: 10px; }
+.place-projet.fait { opacity: 0.75; }
+.place-projet.attend { cursor: default; opacity: 0.6; }
+.place-chantier .btn.small, .place-dons .btn.small, .place-taxe .btn.small { padding: 2px 10px; font-size: 0.9em; min-height: 0; }
+.place-projet.ferme { cursor: default; opacity: 0.45; filter: grayscale(0.6); }
+.place-projet.en-cours { border-color: var(--color-sun); box-shadow: 0 0 0 2px var(--color-sun); }
+.place-projet-marque { position: absolute; top: 2px; right: 3px; font-size: 0.75rem; font-weight: 700; }
+
 .commerce-tete .card-title { padding-right: 76px; }
 .commerce-volets { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; justify-content: flex-end; gap: 4px; pointer-events: none; }
 .commerce-volet { pointer-events: auto; }
