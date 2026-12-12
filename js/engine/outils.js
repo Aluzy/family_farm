@@ -277,7 +277,7 @@ export function ramasserMorceau(state, n) {
   if (pris <= 0) return { ...fail(`Ton sac est plein (${casesDuSac(state)} cases) : dépose au coffre.`), plein: true };
   if (pris < q) m.qte = q - pris;
   else L.splice(i, 1);
-  addItem(state, m.item, pris);
+  addItem(state, m.item, pris, m.etoiles > 1 ? m.etoiles : 1);
   noter('ramasse', { item: m.item, n: pris });
   return { ok: true, item: m.item, n: pris, reste: q - pris };
 }

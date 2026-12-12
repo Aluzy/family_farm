@@ -4650,6 +4650,14 @@ export const RAW_DATA = {
     "RECOLTE_PLEINE": 150,
     "GESTE_GRATUIT": true
   },
+  "ETOILES": {
+    "MAX": 4,
+    "COEF": [100, 130, 170, 200],
+    "POIDS": { "houe": 1, "arrosoir": 1, "agriculture": 2, "engrais": 1, "lune": 1 },
+    "LUNE": "pleine",
+    "TROIS": [1, 35],
+    "DEUX": [8, 45]
+  },
   "SILO": { "ITEM": "ble", "PRIX_CONSTRUCTION": 0, "CAPACITE": [20, 50, 100, 200, 400], "PRIX_NIVEAUX": [0, 30, 80, 180, 400] },
   "RUCHE": { "NOM": "Ruche", "ICONE": "🐝", "OBJET": "ruche", "PRIX": 200, "NUITS": 2, "PRODUIT": "miel", "MIEL": 3 },
   "CHEVAL": {
@@ -5213,7 +5221,15 @@ export const RAW_DATA = {
     "plante_aloe": { "nom": "Aloe vera", "piece": "cuisine", "prix": 20, "bonheur": 1 },
     "plante_bonsai": { "nom": "Bonsaï", "piece": "salon", "prix": 70, "bonheur": 3 }
   },
-  "RANGEMENT": { "PILE": 99, "SAC": [12, 18, 24, 32, 40], "COFFRE": [24, 36, 48, 72, 96], "VILLAGEOIS": 10, "PORTEE": 10, "RANGER_SAC": 50 },
+  "RANGEMENT": {
+    "PILE": 99,
+    "SAC": [12, 18, 24, 32, 40],
+    "POCHE": [8, 12, 16, 20, 24],
+    "COFFRE": [24, 36, 48, 72, 96],
+    "VILLAGEOIS": 10,
+    "PORTEE": 10,
+    "RANGER_SAC": 50
+  },
   "EQUIPEMENT": {
     "CASES": 3,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },

@@ -913,6 +913,20 @@ select {
 .inv-slot-qty .pxt { --p: 2px; }
 .inv-slot.soon { border-color: var(--danger); }
 .inv-slot-soon { position: absolute; top: 3px; left: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--wood-cream); }
+/* F24 : les étoiles (js/ui/etoiles.js) : dorées de 1 à 3, la 4e violette ; le badge d'une case (sa meilleure note,
+   un point s'il y en a plusieurs) ; la sous-pile d'un objet noté, une ligne par note */
+.etoiles { display: inline-flex; gap: 0; line-height: 1; vertical-align: middle; }
+.etoiles .px { --pxs: 16px; }
+.etoiles.e4 .px { filter: hue-rotate(218deg) saturate(2.2) brightness(0.78) drop-shadow(0 0 2px rgba(160, 80, 255, 0.75)); }
+.inv-slot-etoiles { position: absolute; top: 2px; right: 3px; pointer-events: none; display: flex; align-items: center; }
+.inv-slot-etoiles .etoiles .px { --pxs: 12px; }
+.inv-slot-etoiles.mele::after { content: '+'; color: var(--color-ink); font-size: 0.9em; font-weight: 700; margin-left: 1px; }
+.sous-pile { list-style: none; margin: 6px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.sous-pile-note { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 8px; background: rgba(241, 226, 249, 0.55); border: 2px solid rgba(58, 42, 85, 0.25); }
+.sous-pile-note .item-icon { width: 34px; height: 34px; border-width: 2px; font-size: 1.3rem; }
+.sous-pile-note .item-icon .px { --pxs: 26px; }
+.sous-pile-note .etoiles { min-width: 50px; }
+.sous-pile-note .muted { margin-left: auto; font-size: 0.85em; }
 .inv-fridge { margin: 0 0 8px; font-weight: 700; }
 /* la fenêtre du frigo (js/ui/frigo.js) : ce qui périt cette nuit, la case « + », le tiroir « Ranger au frais » */
 .frigo-urgent { margin-bottom: 10px; background: #ecdcf5; border-color: var(--danger); }
@@ -3199,6 +3213,10 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sac-ranger img { width: 32px; height: 32px; image-rendering: pixelated; }
 .sac-ranger:active { transform: translateY(1px); }
 .sac-ranger.loin { opacity: 0.45; }
+/* (la bascule sac / poche à graines, à côté de « tout ranger ») */
+.sac-boutons { display: flex; gap: 6px; flex: none; }
+.sac-bascule { width: auto; min-width: 40px; padding: 0 6px; display: flex; gap: 3px; font-size: 1.1em; }
+.sac-bascule .sac-bascule-n { font-size: 0.7em; font-weight: 700; }
 .roue { position: absolute; inset: 0; transition: transform 0.24s ease-out; }
 .tool-bar.roue-ouverte .roue { transform: translate(-130px, -130px); }
 .tool-bar .tool-slot.roue-centre, .tool-bar .tool-slot.roue-case {

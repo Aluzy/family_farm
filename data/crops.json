@@ -488,5 +488,22 @@
     "POUSSE_NOUVELLE": 0,
     "RECOLTE_PLEINE": 150,
     "GESTE_GRATUIT": true
+  },
+  "//ETOILES": [
+    "F24 : la note d'une récolte, de 1 à 4 étoiles (la 4e est violette), tirée à la récolte d'après la culture",
+    "(js/engine/etoiles.js) : le niveau de la houe qui a labouré la parcelle, celui de l'arrosoir (le plus bas des",
+    "arrosages ; l'asperseur compte comme le dernier niveau), l'agriculture de qui a semé, l'engrais (une fois au moins)",
+    "et la lune du semis (pleine). Tout au maximum : 4 étoiles, toujours. Sinon un score de 0 à 1 (la moyenne de",
+    "POIDS) donne les chances de 3 et de 2 étoiles, de [score 0, score 1] en ligne droite (%), le reste : 1 étoile.",
+    "Les plats (data/recipes.json RECETTES) prennent la note de leurs ingrédients notés : la moyenne par quantité,",
+    "arrondie, 3 au plus si un seul n'a pas 4 étoiles. COEF : le prix de vente d'une unité selon sa note (%)."
+  ],
+  "ETOILES": {
+    "MAX": 4,
+    "COEF": [100, 130, 170, 200],
+    "POIDS": { "houe": 1, "arrosoir": 1, "agriculture": 2, "engrais": 1, "lune": 1 },
+    "LUNE": "pleine",
+    "TROIS": [1, 35],
+    "DEUX": [8, 45]
   }
 }

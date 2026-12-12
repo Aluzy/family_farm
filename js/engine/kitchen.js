@@ -9,6 +9,7 @@ import { availableEnergy } from './fridge.js';
 import { countWithSilo, storeWheat, storeWithSilo, takeWheat, takeWithSilo, wheatTotal } from './animals.js';
 import { noteRecipeDone } from './campaign.js';
 import { gainActionXp } from './levels.js';
+import { estNote, noteDuPlat } from './etoiles.js';
 import { competenceDuGeste, exercer, preparationEnDouble, produitDeCompetence } from './competences.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 
@@ -144,11 +145,12 @@ function queueRoom(state, stationId) {
 
 // Démarre la préparation `recette` sur un atelier libre. `pris` (les ingrédients sortis du stock) : ce qui
 // reviendra au stock si on l'arrête (stopCurrent).
-function beginTask(state, stationId, recette, pris = null, savoir = null) {
+function beginTask(state, stationId, recette, pris = null, savoir = null, etoiles = 1) {
   const temps = recipeTime(recette) * 1000;
   const t = { recette, resteMs: temps, dureeMs: temps };
   if (pris) t.pris = pris;
   if (savoir) t.savoir = savoir;
+  if (etoiles > 1) t.etoiles = etoiles;   // (F24 : la note du plat)
   state.stations[stationId].tache = t;
 }
 
@@ -213,22 +215,30 @@ function startRecipeIci(state, id) {
   if (!canAfford(state, action)) return fail(TIRED); // version 1.8
   spendEnergy(state, action);
   const pris = [];
+  const notes = [];   // (F24 : les morceaux des ingrédients notés, pour la note du plat, etoiles.js)
   for (const l of lines) {
     if (l.eau) continue;
-    takeWithSilo(state, l.item, l.qte); // le blé compte celui du Silo
+    const out = estNote(l.item) ? [] : null;
+    takeWithSilo(state, l.item, l.qte, out); // le blé compte celui du Silo
+    if (out) {
+      // (le blé du Silo n'a pas de note : une étoile)
+      const notees = out.reduce((t, p) => t + p.qty, 0);
+      notes.push(...out, ...(notees < l.qte ? [{ qty: l.qte - notees }] : []));
+    }
     pris.push({ item: l.item, qte: l.qte });
   }
+  const etoiles = estNote(recipeOutput(id)) ? noteDuPlat(notes) : 1;
   // Arbre v2 : atelier occupé mais file disponible, la préparation attend son
   // tour (ingrédients déjà réservés).
   if (st.tache) {
     if (!Array.isArray(st.file)) st.file = [];
     const savoir = savoirDe(state, r.station);
-    st.file.push({ recette: id, pris, ...(savoir ? { savoir } : {}) });
+    st.file.push({ recette: id, pris, ...(savoir ? { savoir } : {}), ...(etoiles > 1 ? { etoiles } : {}) });
     return { ok: true, recette: id, enFile: true };
   }
   // Lot 7 : les paliers « Préparation rapide » raccourcissent la préparation à
   // son lancement (une préparation déjà en cours garde son temps).
-  beginTask(state, r.station, id, pris, savoirDe(state, r.station));
+  beginTask(state, r.station, id, pris, savoirDe(state, r.station), etoiles);
   return { ok: true, recette: id };
 }
 
@@ -247,7 +257,7 @@ function completeTask(state, id) {
   // (F20 lot c : la compétence de qui l'a lancée, savoirDe)
   const base = recipeOutputQty(recette), sv = st.tache.savoir || {};
   const qty = base + (Number(sv.plus) || 0) + (sv.double ? base : 0);
-  addItem(state, item, qty);
+  addItem(state, item, qty, st.tache.etoiles > 1 ? st.tache.etoiles : 1);
   const extra = DATA.RECETTES[recette].sousProduit || null;
   if (extra) addItem(state, extra.item, extra.qte);
   st.tache = null;
@@ -261,7 +271,7 @@ function completeTask(state, id) {
   } else if (Array.isArray(st.file) && st.file.length) {
     // Arbre v2 : la préparation suivante de la file démarre toute seule.
     const e = st.file.shift();
-    beginTask(state, id, e.recette, e.pris || [], e.savoir || null);
+    beginTask(state, id, e.recette, e.pris || [], e.savoir || null, e.etoiles > 1 ? e.etoiles : 1);
   }
   return { item, qty, sousProduit: extra ? { item: extra.item, qty: extra.qte } : null, suite: enAttente > 0 };
 }

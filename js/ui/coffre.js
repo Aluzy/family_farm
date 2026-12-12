@@ -1,5 +1,6 @@
 import { DATA } from '../engine/catalog.js';
-import { coffresPres, ecartCases, isFridgeable } from '../engine/inventory.js';
+import { coffreDe, coffresPres, ecartCases, isFridgeable, lotList } from '../engine/inventory.js';
+import { sousPileHtml } from './etoiles.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
 import { blocChoisi } from './garde-manger.js';
@@ -61,12 +62,27 @@ const choix = { lieu: null, item: null, qte: 1 };
  * @param {number} libres
  * @param {string|null} lieu
  */
+// Le sac et sa poche à graines (etatRangement : les graines à part quand le sac a sa poche).
+const sacEtPoche = (R) => ({ ...R.sac.contenu, ...(R.poche ? R.poche.contenu : {}) });
+
+// F24 : les lots d'une case (le coffre ouvert, ou le sac), pour sa note.
+function lotsDe(lieu, k) {
+  const t = caseDuCoffre();
+  if (lieu === 'sac') return lotList(state.inventaire, k);
+  const c = Number.isInteger(t) ? coffreDe(state, t) : null;
+  return c ? lotList(c.items, k) : [];
+}
+
 function grille(contenu, libres, lieu) {
   const cases = tries(contenu)
     .filter((k) => DATA.OBJETS[k] && contenu[k] > 0)
     .map((k) =>
       lieu
-        ? slotHtml(k, contenu[k], lieu, { action: 'coffre-choisir', choisi: choix.lieu === lieu && choix.item === k })
+        ? slotHtml(k, contenu[k], lieu, {
+            action: 'coffre-choisir',
+            choisi: choix.lieu === lieu && choix.item === k,
+            lots: lotsDe(lieu, k),
+          })
         : slotHtml(k, contenu[k], 'coffre').replace(/ data-action="[^"]*"/, ' disabled'),
     )
     .join('');
@@ -107,6 +123,7 @@ function barre(lieu, max) {
       : bouton('coffre-deposer', k, q, '🧰 Déposer <span class="coffre-qte-n">' + q + '</span>', '', 'primary');
   return `<div class="coffre-barre">
       <div class="frigo-choisi"><span class="item-icon" aria-hidden="true">${iconeDe(k)}</span><span><b>${nomDe(k)}</b><br><span class="muted">${max} ${ou}</span></span></div>
+      ${sousPileHtml(k, lotsDe(lieu, k))}
       <div class="frigo-qte">
         <button type="button" class="btn" data-action="coffre-qte" data-delta="-1" aria-label="Un de moins"${q > 1 ? '' : ' disabled'}>−</button>
         <span class="num coffre-qte-n" aria-live="polite">${q}</span>
@@ -173,13 +190,14 @@ export function renderCoffre() {
   if (!R.coffre)
     return '<div class="cards"><div class="card"><p class="muted">Aucun coffre n\'est posé. Un coffre se fabrique à l\'Atelier et se pose sur la carte ; touche-le pour l\'ouvrir.</p></div></div>';
   // (la case choisie n'est plus là : rien de choisi)
-  const de = (lieu) => (lieu === 'coffre' ? R.coffre.contenu : R.sac.contenu);
+  const de = (lieu) => (lieu === 'coffre' ? R.coffre.contenu : sacEtPoche(R));
   const max = choix.lieu ? Math.floor(de(choix.lieu)[choix.item] || 0) : 0;
   if (max < 1) choix.lieu = choix.item = null;
   const titre = (icone, texte, x) =>
     `<span class="card-title"><span>${icone} ${texte}</span><span class="muted"><span class="num">${x.prises} / ${x.cases}</span> cases</span></span>`;
   const coffreVide = !tries(R.coffre.contenu).length;
-  const sacVide = !tries(R.sac.contenu).length;
+  const sacVide = !tries(sacEtPoche(R)).length;
+  const dansPoche = !!(R.poche && choix.lieu === 'sac' && R.poche.contenu[choix.item]);
   return `
     <div class="cards">
       <div class="card">
@@ -189,7 +207,8 @@ export function renderCoffre() {
         ${coffreVide ? '<p class="hint">Ce coffre est vide. Ce que font les villageois arrive au coffre le plus proche de leur poste.</p>' : ''}
         ${titre('🎒', `Ton sac · niveau ${R.sac.niveau}`, R.sac)}
         ${grille(R.sac.contenu, R.sac.cases - R.sac.prises, 'sac')}
-        ${choix.lieu === 'sac' ? barre('sac', max) : ''}
+        ${choix.lieu === 'sac' && !dansPoche ? barre('sac', max) : ''}
+        ${R.poche ? `<details class="coffre-poche"${dansPoche ? ' open' : ''}><summary>🌱 Ta poche à graines · <span class="num">${R.poche.prises} / ${R.poche.cases}</span> cases</summary>${grille(R.poche.contenu, R.poche.cases - R.poche.prises, 'sac')}${dansPoche ? barre('sac', max) : ''}</details>` : ''}
         ${sacVide ? '<p class="hint">Ton sac est vide.</p>' : '<button type="button" class="btn primary" data-action="coffre-tout-deposer">Tout déposer dans ce coffre</button>'}
         <p class="hint">Un appui choisit une case : combien en prendre, en déposer${state.frigo && state.frigo.construit ? ', en envoyer au frigo (🧊)' : ''}${boitePosee(state) ? ' ou à la boîte (🧺)' : ''}. Une case tient ${R.pile} d'un même objet.</p>
         ${amelioration(t)}
@@ -238,13 +257,13 @@ function rangerLeSac() {
     const r = executer('coffre.toutDeposer', { coffre: t });
     if (r && r.ok) for (const [k, n] of Object.entries(r.items)) items[k] = (items[k] || 0) + n;
     else if (r && !refus) refus = r.error;
-    if (!Object.keys(etatRangement(state).sac.contenu).length) break;
+    if (!Object.keys(sacEtPoche(etatRangement(state))).length) break;
   }
   if (!Object.keys(items).length) {
     notify(refus || "Rien n'a pu être rangé.");
     return;
   }
-  const reste = Object.keys(etatRangement(state).sac.contenu).length;
+  const reste = Object.keys(sacEtPoche(etatRangement(state))).length;
   notify(
     `🧰 Rangé au coffre : ${itemsText(items, 'gain')}${reste ? ' (les coffres proches sont pleins : le reste est resté dans ton sac)' : ''}`,
   );
@@ -278,7 +297,7 @@ registerActions({
     if (choix.lieu === lieu && choix.item === item) choix.lieu = choix.item = null;
     else {
       const R = etatRangement(state, caseDuCoffre());
-      const c = lieu === 'sac' ? R.sac.contenu : R.coffre ? R.coffre.contenu : {};
+      const c = lieu === 'sac' ? sacEtPoche(R) : R.coffre ? R.coffre.contenu : {};
       Object.assign(choix, { lieu, item, qte: Math.max(1, Math.floor(c[item] || 1)) });
     }
     refresh();
@@ -286,7 +305,7 @@ registerActions({
   'coffre-qte': (target) => {
     if (!choix.lieu) return;
     const R = etatRangement(state, caseDuCoffre());
-    const c = choix.lieu === 'sac' ? R.sac.contenu : R.coffre ? R.coffre.contenu : {};
+    const c = choix.lieu === 'sac' ? sacEtPoche(R) : R.coffre ? R.coffre.contenu : {};
     const max = Math.max(1, Math.floor(c[choix.item] || 1));
     choix.qte =
       target.dataset.qte === 'tout' ? max : Math.max(1, Math.min(max, choix.qte + Number(target.dataset.delta || 0)));

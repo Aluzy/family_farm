@@ -273,6 +273,30 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 - **Les bassins** (`bassin`, 3 pierres) : posés case par case, ils se raccordent ; l'eau vivante des lacs, des
   nénuphars.
 
+### 5.3 Les étoiles (F24)
+
+Le code : `js/engine/etoiles.js`, `js/ui/etoiles.js` ; les réglages : `ETOILES` (`data/crops.json`).
+
+- **Ce qui se note** : ce que rendent les cultures et qui se cuisine (légumes, fruits, blé, houblon, cacao…), pas les
+  graines ; puis les plats de la cuisine et du four faits d'un ingrédient noté (pas les colorants du mortier). Une
+  étoile par défaut.
+- **La parcelle garde ce qui fera la note** (`plot.note`) : le niveau de la **houe** qui l'a labourée (`plot.houe` ; une
+  parcelle labourée avant les étoiles : la houe d'aujourd'hui), au **semis** le niveau d'**agriculture** de qui sème (le
+  joueur ou le villageois) et la **lune** (pleine ou non), le niveau de l'**arrosoir** (le plus bas des arrosages ;
+  l'eau de l'asperseur compte comme le dernier niveau), l'**engrais** (une fois au moins). La vigne garde son semis.
+- **La récolte** : tout au maximum, **4 étoiles**, toujours. Sinon un score de 0 à 1 (la moyenne pondérée de chaque
+  part, `ETOILES.POIDS` : l'agriculture compte double) donne les chances de 3 étoiles (`TROIS` : 1 % à 35 %) et de 2
+  (`DEUX` : 8 % à 45 %), le reste une étoile ; une note pour toute la récolte. Le tas à ramasser, les tas au sol et les
+  lots du sac, des coffres et du frigo gardent la note (`lot.etoiles`) ; le Silo mêle le blé (sans note).
+- **Un plat** prend la moyenne des notes de ses ingrédients notés (par quantité, arrondie) ; la violette seulement si
+  tous l'ont.
+- **Le prix** : une unité se vend au prix de l'île × `ETOILES.COEF` (100, 130, 170, 200 %) au port et au marché ; le
+  bac et les contrats paient le prix d'une étoile. On prend toujours d'abord la note la plus basse (on garde la
+  meilleure).
+- **À l'écran** : les étoiles sont le dessin ⭐ du niveau du joueur (la violette : le même, teinté) ; un objet noté garde **une seule case** ; un badge en haut à droite dit sa meilleure note (un « + »
+  quand il y en a plusieurs). Sa fiche, et sa case choisie au coffre, ouvre sa **sous-pile** : une ligne par note,
+  combien, et le prix d'une unité.
+
 ---
 
 ## 6. Élever
@@ -1030,7 +1054,10 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 - **F21 — Le sac et le coffre.** Le sac du joueur a des **cases** : une case tient **99 unités** d'un même objet
   (`RANGEMENT.PILE`) ; le sac a **12, 18, 24, 32, 40 cases** selon son niveau, le coffre de la maison **24, 36, 48, 72,
   96** (`RANGEMENT.SAC`, `COFFRE`) ; le niveau suivant se fabrique à l'Atelier (`sac_2`…) ; celui d'un coffre, dans sa fenêtre (`coffre_2`…, F22). Le nouveau sac
-  remplace le sac à provisions. Le joueur **puise dans son sac et dans le coffre** (bâtir, cuisiner, fabriquer) ; ce qui
+  remplace le sac à provisions. **La poche à graines** : les graines (catégorie « graine » : semences, glands, jeunes
+  arbres) ont leurs cases à elles, **8, 12, 16, 20, 24** selon le niveau du sac (`RANGEMENT.POCHE`) ; elles ne prennent
+  plus de case du sac (tout se sème sur l'île : chaque récolte rend ses graines). La poche pleine, une graine de plus
+  tombe au sol ; le sac d'un villageois n'a pas de poche. Le joueur **puise dans son sac et dans le coffre** (bâtir, cuisiner, fabriquer) ; ce qui
   ne tient plus dans le sac **tombe au sol**, en tas à reprendre. Un villageois a un sac de **10 cases**
   (`RANGEMENT.VILLAGEOIS`) : ce qu'il produit y entre le temps de l'apporter au coffre ; le coffre plein, ça tombe au
   sol au pied du coffre (c'est au joueur, il ne le garde pas). Le menu du coffre envoie les aliments au
@@ -1083,6 +1110,14 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   revient au joueur ; l'achat chez un marchand du village viendra plus tard) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
   `deposerSurplusAuCommun`, la nuit après leurs ventes ; la fenêtre du coffre commun nomme les déposants) ; E. le plan
   fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22 ; **fait** : § 4.1, `js/engine/fantomes.js`).
+- **F24 — Les étoiles.** Ce qui se cuisine et se sème a une **note de 1 à 4 étoiles** (la 4ᵉ est **violette**), qui
+  fait le prix de vente (× 1 ; × 1,3 ; × 1,7 ; × 2). Elle vient de la culture : le niveau de la houe qui a labouré, celui
+  de l'arrosoir, l'agriculture de qui a semé, l'engrais, la lune du semis ; tout au maximum (agriculture 10, houe et
+  arrosoir au dernier niveau, semé un jour de pleine lune, de l'engrais) : 4 étoiles ; sinon le hasard, avec peu de
+  chances de plus d'une étoile quand les outils sont au niveau 1 et la compétence basse. Un plat prend la note de ses
+  ingrédients de base. Des objets de notes différentes gardent **une seule pile** ; un appui ouvre sa **sous-pile**,
+  combien de chaque note (**fait** : § 5.3). À venir : la banque de graines (les collections de l'île, les semences
+  d'une espèce disparue).
 
 **L'ordre des lots** : 1. les correctifs (F2 les recettes libres, F13, F16 : **faits**) ; 2. la nature et la pêche (F11, F15 : **faits**) ;
 3. l'eau (F5 à F10 : **faits**) ; 4. les outils (F12 : **fait**) ; 5. les plats (F14 : **fait**) ; 6. le village (F19, F18 : **faits**) ; 7. les actions et les compétences (F20 : **fait**) ; puis l'arbre

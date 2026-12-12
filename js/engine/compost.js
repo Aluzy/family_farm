@@ -2,6 +2,7 @@ import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { addItem, countItem, shelfLife, takeItem } from './inventory.js';
 import { allPlots, findPlot, isMature, maxStage } from './crops.js';
+import { noterEngrais } from './etoiles.js';
 
 /* ---------- le bac à compost et l'engrais (docs/jeu.md) ----------
    Un bac à compost se fabrique à l'Atelier et se pose dehors comme un bloc (DATA.ATELIER.BLOCS.compost).
@@ -180,6 +181,7 @@ export function engraisser(state, plotId) {
   takeItem(state, C().ENGRAIS, 1);
   p.stade = Math.min(maxStage(p), p.stade + 1);
   p.engrais = true;
+  noterEngrais(p);   // (F24 : la note de la récolte, etoiles.js)
   const mure = p.stade >= maxStage(p);
   // (mûre d'un coup : l'eau de ce cycle n'a plus d'usage, elle attend la récolte)
   if (mure) { p.arrose = false; delete p.arroseH; delete p.engrais; }
