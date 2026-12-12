@@ -1893,6 +1893,7 @@ export const RAW_DATA = {
     "tableau_liege": { "nom": "Tableau en liège", "icone": "📌‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "tableau_ardoise": { "nom": "Tableau noir", "icone": "🧑‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "piano_droit": { "nom": "Piano droit", "icone": "🎹‍🟥", "prix": 120, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "grainetier": { "nom": "Grainetier", "icone": "🗄‍🟨", "prix": 60, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_tableau_1": {
       "nom": "Tableau : la ferme",
       "icone": "🖼‍🟧",
@@ -3517,6 +3518,16 @@ export const RAW_DATA = {
         "tourne": true,
         "piece": "salon",
         "village": true
+      },
+      "grainetier": {
+        "nom": "Grainetier",
+        "objet": "grainetier",
+        "meuble": "grainetier",
+        "dedans": true,
+        "bloque": true,
+        "piece": "salon",
+        "village": true,
+        "tourne": true
       },
       "meuble_tableau_1": { "nom": "Tableau : la ferme", "objet": "meuble_tableau_1", "meuble": "tableau_1", "sur": "mur" },
       "meuble_tableau_2": { "nom": "Tableau : le bouquet", "objet": "meuble_tableau_2", "meuble": "tableau_2", "sur": "mur" },
@@ -7475,7 +7486,8 @@ export const RAW_DATA = {
         "proche": { "icone": "💞", "texte": "{pa} et {pb} deviennent proches.", "cle": "proche:{a}|{b}" },
         "foyer": { "icone": "🏡", "texte": "{pa} et {pb} s'installent ensemble.", "cle": "foyer:{id}" },
         "fete": { "icone": "🎊", "texte": "{Nom} {lieu}.", "cle": "fete:{id}:{jour}" },
-        "projet": { "icone": "🧱", "texte": "{Lieu} achève son projet : {nom}.", "cle": "projet:{id}" }
+        "projet": { "icone": "🧱", "texte": "{Lieu} achève son projet : {nom}.", "cle": "projet:{id}" },
+        "collection": { "icone": "🌱", "texte": "La banque de graines a sa collection complète : {nom}.", "cle": "collection:{id}" }
       },
       "RESUME": {
         "villageois": ["un villageois arrivé", "{n} villageois arrivés"],
@@ -9357,6 +9369,16 @@ export const RAW_DATA = {
         "blocs": { "mur_bois": 32, "mur_fenetre": 4, "porte": 1, "piano_droit": 1 },
         "amitie": 1.5,
         "effet": "L'amitié monte moitié plus vite au village."
+      },
+      "banque_graines": {
+        "nom": "Banque de graines",
+        "icone": "🌱",
+        "prix": 2000,
+        "apres": "mairie",
+        "cle": "grainetier",
+        "blocs": { "mur_bois": 28, "mur_fenetre": 4, "porte": 1, "grainetier": 1 },
+        "banque": { "rendre": 3, "attente": 7, "xp": 150, "bonheur": 5 },
+        "effet": "Elle garde une semence de chaque espèce de l'île, en collections (arbres, fruitiers, buissons, fleurs, herbes, champignons, potager) ; une espèce perdue, elle en rend des semences. Elle ne vend rien."
       },
       "port": {
         "nom": "Développer le port",

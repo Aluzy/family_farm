@@ -24,6 +24,9 @@
 !js/engine/etoiles.js
 !js/ui/etoiles.js
 !tests/engine/etoiles.test.mjs
+!js/engine/ile/banque.js
+!js/ui/banque.js
+!tests/engine/ile-banque.test.mjs
 !js/ui/competences.js
 !scripts/ile/**/*.mjs
 !tests/engine/ile*.test.mjs

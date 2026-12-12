@@ -569,7 +569,8 @@
         "proche": { "icone": "💞", "texte": "{pa} et {pb} deviennent proches.", "cle": "proche:{a}|{b}" },
         "foyer": { "icone": "🏡", "texte": "{pa} et {pb} s'installent ensemble.", "cle": "foyer:{id}" },
         "fete": { "icone": "🎊", "texte": "{Nom} {lieu}.", "cle": "fete:{id}:{jour}" },
-        "projet": { "icone": "🧱", "texte": "{Lieu} achève son projet : {nom}.", "cle": "projet:{id}" }
+        "projet": { "icone": "🧱", "texte": "{Lieu} achève son projet : {nom}.", "cle": "projet:{id}" },
+        "collection": { "icone": "🌱", "texte": "La banque de graines a sa collection complète : {nom}.", "cle": "collection:{id}" }
       },
       "RESUME": {
         "villageois": ["un villageois arrivé", "{n} villageois arrivés"],

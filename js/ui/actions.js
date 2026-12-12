@@ -36,7 +36,7 @@ export const SOMMEIL_PERMISES = new Set([
 export const SOMMEIL_BLOQUEES = new Set([
   'place-monter', // (la place du village de l'île : monter son niveau, docs/jeu.md)
   'village-don', // (un don à la bourse du village, docs/jeu.md)
-  'projet-choisir', 'projet-abandonner', 'mairie-taux', 'ecole-former', // (l'île : les projets du village, la taxe à la mairie)
+  'projet-choisir', 'projet-abandonner', 'mairie-taux', 'ecole-former', 'banque-graines', // (l'île : les projets du village, la taxe à la mairie)
   'villageois-statut', 'villageois-acheter', // (l'île : employé ou à son compte ; acheter à son panier, docs/jeu.md)
   'portail',
   'plant', 'boite-deposer', 'boite-reprendre', 'coffre-deposer', 'coffre-reprendre', 'coffre-tout-deposer', 'coffre-envoyer', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'feed-hen', 'feed-all', 'shear', 'start-recipe',

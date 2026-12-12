@@ -927,6 +927,17 @@ select {
 .sous-pile-note .item-icon .px { --pxs: 26px; }
 .sous-pile-note .etoiles { min-width: 50px; }
 .sous-pile-note .muted { margin-left: auto; font-size: 0.85em; }
+/* la banque de graines (js/ui/banque.js) : un volet par collection, une ligne par semence ; déposée, plus douce */
+.banque-collections { display: flex; flex-direction: column; gap: 6px; }
+.banque-collection > summary { cursor: pointer; padding: 4px 2px; }
+.banque-collection.complete > summary { color: var(--color-earth); }
+.banque-semences { list-style: none; margin: 4px 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.banque-semence { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 8px; background: rgba(241, 226, 249, 0.55); border: 2px solid rgba(58, 42, 85, 0.25); }
+.banque-semence.deposee { background: rgba(214, 236, 200, 0.55); }
+.banque-semence .item-icon { width: 34px; height: 34px; border-width: 2px; font-size: 1.3rem; }
+.banque-semence .item-icon .px { --pxs: 26px; }
+.banque-nom { flex: 1; min-width: 0; line-height: 1.25; }
+.banque-semence .btn { flex: none; }
 .inv-fridge { margin: 0 0 8px; font-weight: 700; }
 /* la fenêtre du frigo (js/ui/frigo.js) : ce qui périt cette nuit, la case « + », le tiroir « Ranger au frais » */
 .frigo-urgent { margin-bottom: 10px; background: #ecdcf5; border-color: var(--danger); }
