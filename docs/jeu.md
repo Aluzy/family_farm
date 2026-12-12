@@ -669,7 +669,9 @@ de réserve à lui : les villageois y mangent au garde-manger commun (la boîte 
 fenêtre montre ce qu'il a à servir : **les plats** en cases (le dessin, combien), le reste qui se mange dans un volet,
 ce que la cuisine du village a fait et ce qu'on a mangé aujourd'hui ; un lien vers la boîte ou le réfrigérateur.
 
-Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
+Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Il s'annule à la
+place (« Renoncer » avant le paiement ; « Annuler le projet » une fois le chantier ouvert, après une question : la bourse
+n'est pas remboursée, les blocs donnés restent au joueur, le projet se rechoisit et se repaie). Le village donne
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en
 liège) : le joueur les pose où il veut, de la forme qu'il veut. Le bâtiment est **fini** quand son **meuble clé**
 (tableau en liège, tableau d'ardoise, piano droit, comptoir, boîte aux lettres), posé depuis le paiement, est dans une

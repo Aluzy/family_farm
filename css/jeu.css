@@ -4273,10 +4273,13 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .mairie-qui > summary { cursor: pointer; font-size: 0.9em; }
 /* (lot C : les habitants, deux par rang, leur portrait petit ; les commerces ; le coffre commun en lien) */
 .mairie-habitants { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px; margin: 6px 0 8px; }
-.mairie-habitant { gap: 6px; padding: 2px 6px; }
+/* (le portrait à gauche ; le prénom en entier sur sa ligne, les icônes dessous : sur un téléphone, côte à côte, le
+   prénom n'avait plus que deux lettres de large et se coupait lettre par lettre) */
+.mairie-habitant { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "portrait nom" "portrait icones"; column-gap: 6px; row-gap: 0; padding: 2px 6px; }
+.mairie-habitant .villageois-portrait { grid-area: portrait; }
 .mairie-habitant .villageois-portrait .perso-px { --s: 32px; }
-.mairie-habitant strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.mairie-icones { white-space: nowrap; }
+.mairie-habitant strong { grid-area: nom; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mairie-icones { grid-area: icones; white-space: nowrap; }
 .mairie-commerces th .btn.small { padding: 2px 8px; min-height: 0; font-size: 0.9em; text-align: left; white-space: nowrap; }
 .mairie-qui-tient { display: block; font-size: 0.85em; font-weight: normal; }
 .mairie-commerces thead th:first-child { text-align: left; }

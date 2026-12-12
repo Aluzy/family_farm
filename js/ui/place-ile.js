@@ -14,6 +14,8 @@ import { capacitePlace, casePort, niveauPlace, prochainNiveauPlace, villageFonde
 import { niveauPort } from '../engine/port.js';
 import { registerActions } from './actions.js';
 import { applyResult } from './game-actions.js';
+import { closeModal, openModal } from './modal.js';
+import { notify } from './toasts.js';
 import { refresh } from './render.js';
 import { state } from './store.js';
 
@@ -109,7 +111,7 @@ function chantierHtml() {
     return `<div class="place-chantier"><span class="place-chantier-nom">${d.icone} ${escapeHtml(d.nom)}</span> ${jauge(b, prix, `La bourse du village : ${b} sur ${prix} pièces`)} <span class="num">${formatCoins(Math.min(b, prix))}/${formatCoins(prix)}</span> 💰 <button class="btn small" type="button" data-action="projet-abandonner">Renoncer</button></div>`;
   }
   const cle = cleQuiManque(state);
-  return `<div class="place-chantier"><span class="place-chantier-nom">${d.icone} ${escapeHtml(d.nom)}</span> ${pastille('🏗️ chantier ouvert', 'Bâtis avec les blocs donnés par le village, où tu veux, de la forme que tu veux ; ce qui reste est à toi')}${cle ? `<span class="villageois-manque">⏳ ${escapeHtml(cle)}</span>` : ''}</div>`;
+  return `<div class="place-chantier"><span class="place-chantier-nom">${d.icone} ${escapeHtml(d.nom)}</span> ${pastille('🏗️ chantier ouvert', 'Bâtis avec les blocs donnés par le village, où tu veux, de la forme que tu veux ; ce qui reste est à toi')}${cle ? `<span class="villageois-manque">⏳ ${escapeHtml(cle)}</span>` : ''} <button class="btn small" type="button" data-action="projet-abandonner">Annuler le projet</button></div>`;
 }
 
 export function renderPlaceIle() {
@@ -136,8 +138,26 @@ registerActions({
     applyResult(executer('projet.choisir', { sorte: el.dataset.sorte }));
     refresh();
   },
-  'projet-abandonner': () => {
-    applyResult(executer('projet.abandonner', {}));
+  // (un chantier ouvert : une question d'abord, la bourse ne le reprend pas ; « Oui » revient ici, data-confirme)
+  'projet-abandonner': (el) => {
+    const p = projetEnCours(state);
+    if (p && p.paye && el.dataset.confirme !== '1') {
+      const d = projetsIle(state).find((x) => x.sorte === p.sorte) || { icone: '🏗️', nom: p.sorte };
+      openModal(
+        `<p id="projet-annuler-question"><strong>Annuler le projet « ${escapeHtml(d.nom)} » ?</strong></p>
+        <p class="muted">Le village l'a déjà payé : la bourse ne sera pas remboursée, et les blocs donnés restent à toi. Le projet pourra être choisi de nouveau (et payé de nouveau).</p>
+        <div class="row"><button type="button" class="btn primary" data-action="projet-abandonner" data-confirme="1">Oui, annuler</button>
+        <button type="button" class="btn" data-action="close-modal">Non</button></div>`,
+        { labelledBy: 'projet-annuler-question', className: 'modal bois', focus: '[data-action="close-modal"]' },
+      );
+      return;
+    }
+    if (el.dataset.confirme === '1') closeModal();
+    const r = applyResult(executer('projet.abandonner', {}));
+    if (r && r.ok)
+      notify(
+        r.paye ? '🏗️ Projet annulé : son chantier est fermé. Les blocs donnés restent à toi.' : '🏗️ Projet abandonné.',
+      );
     refresh();
   },
   'village-don': (el) => {
