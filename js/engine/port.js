@@ -190,9 +190,10 @@ export function vendreStockAuPort(state, item, qty) {
   const def = DATA.OBJETS[item];
   if (!def) return fail('Objet inconnu.');
   if (!vendableAuPortIle(state, item)) return fail(`${def.nom} ne se vend pas.`);
-  const n = takeStock(state, item, Math.min(Math.floor(Number(qty)) || 0, Math.floor(sellableCount(state, item) + EPS)));
+  const pris = [];   // (F24 : chaque unité se paie selon sa note)
+  const n = takeStock(state, item, Math.min(Math.floor(Number(qty)) || 0, Math.floor(sellableCount(state, item) + EPS)), pris);
   if (!(n > 0)) return fail(`${def.nom} : tu n'en as pas.`);
-  const gain = encaisserVente(state, item, n, 'Port');
+  const gain = encaisserVente(state, item, n, 'Port', pris);
   bumpCounter(state, 'ventesPort', gain);   // (les paliers de l'île, paliers.js : ventesPort)
   chroniqueVente(state, item);              // (la première vente au port, dans la chronique)
   return { ok: true, sold: n, gain };

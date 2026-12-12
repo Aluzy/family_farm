@@ -2,9 +2,10 @@ import { DATA } from '../engine/catalog.js';
 import { estEquipement } from '../engine/equipement.js';
 import { effetTexte } from './fiche-membre.js';
 import { dishHappiness } from '../engine/bonheur.js';
-import { countItem, countSac, isFridgeable, isPerishable, lotsOf, penalite } from '../engine/inventory.js';
+import { countItem, countSac, isFridgeable, isPerishable, lotsAccessibles, lotsOf, penalite } from '../engine/inventory.js';
 import { etatRangement } from '../engine/rangement.js';
-import { fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeRoom, fridgeUnits } from '../engine/fridge.js';
+import { fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeRoom, fridgeUnits } from '../engine/fridge.js';
+import { badgeEtoiles, sousPileHtml } from './etoiles.js';
 import { isUnlocked } from '../engine/campaign.js';
 import { sorteAPlanter } from '../engine/plantation.js';
 import { formatQty } from '../engine/format.js';
@@ -85,15 +86,17 @@ export function inventoryTabsHtml() {
 
 // Une case : le dessin, la quantité (police pixel, en bas à droite), et un point rouge si
 // une partie périt à la prochaine nuit. `lieu` : 'sac' (l'inventaire) ou 'frigo'. `o` (facultatif) :
-// { action (au lieu d'ouvrir sa fiche : inv-item), choisi (la case est entourée) }.
+// { action (au lieu d'ouvrir sa fiche : inv-item), choisi (la case est entourée), lots (F24 : ceux de la case, pour
+// le badge de sa meilleure note ; par défaut ceux du sac ou du frigo) }.
 export function slotHtml(item, n, lieu, o = {}) {
+  const lots = o.lots || (lieu === 'frigo' ? fridgeLots(state, item) : lieu === 'sac' ? lotsOf(state, item) : []);
   const it = DATA.OBJETS[item];
   const soon = lieu === 'sac' && isPerishable(item) ? expiringTonight(item) : 0;
   const label = `${it.nom} : ${formatQty(n)}${lieu === 'frigo' ? ' au frais' : ''}${soon ? `, dont ${formatQty(soon)} ${accord(soon, 'périt', 'périssent')} cette nuit` : ''}`;
   return `<button type="button" class="inv-slot${soon ? ' soon' : ''}${o.choisi ? ' choisi' : ''}" data-action="${o.action || 'inv-item'}" data-item="${item}" data-lieu="${lieu}" title="${it.nom}" aria-label="${label}"${o.action ? ` aria-pressed="${!!o.choisi}"` : ''}>` +
     `<span class="inv-slot-icon" aria-hidden="true">${it.icone}</span>` +
     `<span class="inv-slot-qty">${pxText(String(Math.round(n)), 'light')}</span>` +
-    `${soon ? '<span class="inv-slot-soon" aria-hidden="true"></span>' : ''}</button>`;
+    `${soon ? '<span class="inv-slot-soon" aria-hidden="true"></span>' : ''}${badgeEtoiles(item, lots)}</button>`;
 }
 
 // « Tout ranger » : un seul bouton pour mettre au frigo tous les aliments frais.
@@ -153,6 +156,8 @@ function itemBodyHtml(o) {
   const n = itemQty(o);
   const nom = it.nom.toLowerCase();
   const lines = [];
+  // (F24 : la sous-pile d'un objet noté, combien de chaque note : le sac et les coffres, ou le frigo)
+  const sousPile = sousPileHtml(o.item, o.lieu === 'frigo' ? fridgeLots(state, o.item) : lotsAccessibles(state, o.item));
   if (it.energie) lines.push(`🍽️ ${it.energie} cal${it.mangeable ? '' : ' (ingrédient)'}`);
   if (dishHappiness(o.item)) lines.push(`😊 +${dishHappiness(o.item)} bonheur`);
   if (o.lieu === 'sac' && isPerishable(o.item) && penalite('PEREMPTION')) {
@@ -191,6 +196,7 @@ function itemBodyHtml(o) {
       <span class="item-icon" aria-hidden="true">${it.icone}</span>
       <span class="item-title"><strong id="item-title">${it.nom}</strong><span class="num">${o.lieu === 'frigo' ? 'Au frigo' : 'Quantité'} : ${formatQty(n)}</span></span>
     </div>
+    ${sousPile}
     ${lines.length ? `<ul class="item-lines">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
     ${actions ? `<div class="row item-actions">${actions}</div>` : ''}${epingleHtml(o)}`;
 }

@@ -16,6 +16,7 @@ import { recolteSauvage } from './sauvages.js';
 import { degagerIle } from './ile/jeu.js';
 import { hasTool } from './outils.js';
 import { produitDuGeste, savoirDuGeste } from './competences.js';
+import { estNote, etoilesDeLaRecolte, noterArrosage, noterLabour, noterSemis } from './etoiles.js';
 
 
 /* ---------- Lot 2 : Zone de culture (identifiant interne : potager) ---------- */
@@ -372,6 +373,7 @@ export function hoe(state, tile) {
     return { ok: true, action: 'reboucher', plot };
   }
   const plot = { ...makePlot(nextPlotNumber(list, lieu), lieu), case: tile };
+  noterLabour(state, plot);   // (F24 : le niveau de la houe fera la note des récoltes, etoiles.js)
   list.push(plot);
   list.sort((a, b) => a.case - b.case);
   spendEnergy(state, 'labourer');
@@ -486,6 +488,7 @@ export function plantPlot(state, plot, culture, auto = false) {
   plot.culture = culture;
   plot.stade = 0;
   plot.arrose = false;
+  noterSemis(state, plot);   // (F24 : la houe, l'agriculture, la lune du semis)
   if (!auto) spendEnergy(state, 'planter');
   gainActionXp(state, 'planter', 1, auto);
   if (culture === DATA.SILO.ITEM) bumpCounter(state, 'semisBle', 1); // version 1.12 : chapitre 2
@@ -571,6 +574,8 @@ export function waterPlot(state, plot, auto = false, note = true, geste = false)
   if (charge && chargesArrosoir(state) < 1) return fail(videOuSans(state));
   if (!auto && !geste && !canAfford(state, 'arroser')) return fail(TIRED); // version 1.8
   if (charge) prendreCharge(state);
+  // (F24 : le niveau de l'arrosoir ; l'eau d'une automatisation, l'asperseur, compte comme le dernier niveau)
+  noterArrosage(state, plot, !savoirDuGeste(state, auto));
   plot.arrose = true;
   plot.arroseH = absoluteHours(state); // elle gagne son stade POUSSE_HEURES heures plus tard
   if (!auto && !geste) spendEnergy(state, 'arroser');
@@ -624,19 +629,29 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
     const bonus = auto ? 0 : grainesDuPlat(state);
     gain(def.graines.item, randomInt(state, def.graines.min + bonus, def.graines.max + bonus));
   }
+  // (F24 : la note de ce qui se cuisine, une pour toute la récolte ; pas les graines)
+  const notes = {};
+  const quelles = Object.keys(items).filter((it) => estNote(it) && it !== def.graines.item);
+  if (quelles.length) {
+    const e = etoilesDeLaRecolte(state, plot);
+    if (e > 1) for (const it of quelles) notes[it] = e;
+  }
   // Version 1.18 : au clic, sur la carte (dehors comme dans la Serre), la récolte reste sur sa
   // case jusqu'à ce que le personnage la ramasse ; sinon (automatisation, sans carte) elle va à
   // l'inventaire (le blé d'abord au Silo).
-  const aRamasser = deposit(state, 'parcelle', plot.case, items, !auto && !direct && (plot.lieu === 'potager' || plot.lieu === 'serre') && Number.isInteger(plot.case));
+  const aRamasser = deposit(state, 'parcelle', plot.case, items, !auto && !direct && (plot.lieu === 'potager' || plot.lieu === 'serre') && Number.isInteger(plot.case), notes);
   // (une culture vivace, la vigne : le pied reste, revenu à son feuillage ; il refait ses fruits)
   plot.culture = def.vivace ? culture : null;
   plot.stade = def.vivace ? def.vivace.stade : 0;
   plot.arrose = false;
   delete plot.engrais;
+  // (la vigne garde son semis, pas son eau ni son engrais)
+  if (def.vivace && plot.note) Object.assign(plot.note, { arrosoir: null, engrais: false });
+  else delete plot.note;
   if (items.carotte) bumpCounter(state, 'carottes', items.carotte); // Lot 9
   if (!auto) spendEnergy(state, 'recolter');
   gainActionXp(state, 'recolter', 1, auto); // version 1.7
-  return { ok: true, culture, items, aRamasser, ...(sauvage ? { sauvage } : {}) };
+  return { ok: true, culture, items, aRamasser, ...(Object.keys(notes).length ? { notes } : {}), ...(sauvage ? { sauvage } : {}) };
 }
 
 // Deuxième étape nocturne : +1 stade si la parcelle a été arrosée (jusqu'au

@@ -4650,6 +4650,14 @@ export const RAW_DATA = {
     "RECOLTE_PLEINE": 150,
     "GESTE_GRATUIT": true
   },
+  "ETOILES": {
+    "MAX": 4,
+    "COEF": [100, 130, 170, 200],
+    "POIDS": { "houe": 1, "arrosoir": 1, "agriculture": 2, "engrais": 1, "lune": 1 },
+    "LUNE": "pleine",
+    "TROIS": [1, 35],
+    "DEUX": [8, 45]
+  },
   "SILO": { "ITEM": "ble", "PRIX_CONSTRUCTION": 0, "CAPACITE": [20, 50, 100, 200, 400], "PRIX_NIVEAUX": [0, 30, 80, 180, 400] },
   "RUCHE": { "NOM": "Ruche", "ICONE": "🐝", "OBJET": "ruche", "PRIX": 200, "NUITS": 2, "PRODUIT": "miel", "MIEL": 3 },
   "CHEVAL": {

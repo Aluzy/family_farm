@@ -1,3 +1,4 @@
+import { etoilesDe, prixNote } from './etoiles.js';
 import { DATA, prixIle } from './catalog.js';
 import { EPS } from './base.js';
 import { fail, marcheFerme, marcheOuvert, NO_COINS, pay, percentCeil } from './devices.js';
@@ -116,16 +117,29 @@ export function sellItem(state, item, qty, libelle = 'Vente') {
   if (def.invendable) return fail(`${def.nom} ne se vend pas : c'est un matériau de l'Atelier.`);
   if (!marcheOuvert(state)) return fail(marcheFerme(state));
   const wanted = Math.min(Math.floor(Number(qty)) || 0, Math.floor(sellableCount(state, item) + EPS));
-  const n = takeStock(state, item, wanted);
+  const pris = [];
+  const n = takeStock(state, item, wanted, pris);
   if (n <= 0) return fail('Rien à vendre.');
-  const gain = encaisserVente(state, item, n, libelle);
+  const gain = encaisserVente(state, item, n, libelle, pris);
   return { ok: true, sold: n, gain };
 }
 
 // Le paiement de `n` unités vendues (déjà sorties du stock : sellItem, ou la malle de la calèche, caleche.js) :
 // les pièces au prix de vente, l'XP, le cours qui baisse d'un pas par unité, les déblocages. → le gain.
-export function encaisserVente(state, item, n, libelle = 'Vente') {
-  const gain = n * sellPrice(item, state);
+// `pris` (F24) : les morceaux vendus { qty, etoiles } ; chaque morceau se paie selon sa note (etoiles.js prixNote).
+export function encaisserVente(state, item, n, libelle = 'Vente', pris = null) {
+  const prix = sellPrice(item, state);
+  let gain = n * prix;
+  if (Array.isArray(pris) && pris.length) {
+    let q = 0;
+    gain = 0;
+    for (const p of pris) {
+      const k = Math.max(0, Math.min(n - q, p.qty));
+      gain += prixNote(k * prix, etoilesDe(p));   // (arrondi sur le morceau : 2 carottes à 2,6 = 5)
+      q += k;
+    }
+    gain += (n - q) * prix;
+  }
   earn(state, gain, `${libelle} : ${DATA.OBJETS[item].nom}`, n);
   noterRevenu(state, 'joueur', gain); // (l'île : un revenu, taxé la nuit, docs/jeu.md E8)
   gainActionXp(state, 'vendre', gain); // version 1.7 : 1 XP par pièce gagnée

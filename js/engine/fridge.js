@@ -230,7 +230,7 @@ export function moveFromFridge(state, item, qty) {
 export function takeFromFridge(state, item, qty, out = null) {
   const lots = fridgeLots(state, item);
   const pulled = pullLots(lots, qty);
-  if (out) out.push(...pulled.map((p) => ({ qty: p.qty, origin: p.origin })));
+  if (out) out.push(...pulled.map((p) => ({ qty: p.qty, origin: p.origin, etoiles: p.etoiles > 1 ? p.etoiles : 1 })));
   const taken = pulled.reduce((t, p) => t + p.qty, 0);
   keepLots(state.frigo.items, item, lots);
   return taken;
@@ -243,10 +243,11 @@ export function stockCount(state, item) {
   return countItem(state, item) + fridgeCount(state, item);
 }
 
-// Prend `qty` unités : dans l'inventaire (il périt), puis au frigo. Renvoie ce qui a été pris.
-export function takeStock(state, item, qty) {
-  const a = takeItem(state, item, qty);
-  return a + (qty - a > 0 ? takeFromFridge(state, item, qty - a) : 0);
+// Prend `qty` unités : dans l'inventaire (il périt), puis au frigo. Renvoie ce qui a été pris (`out` : les morceaux
+// { qty, origin, etoiles }, F24 : la vente paie la note).
+export function takeStock(state, item, qty, out = null) {
+  const a = takeItem(state, item, qty, out);
+  return a + (qty - a > 0 ? takeFromFridge(state, item, qty - a, out) : 0);
 }
 
 function nightFridgeStats(state) {

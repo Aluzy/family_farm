@@ -34,7 +34,7 @@ import {
   niveauRangement,
   pile,
   placeAuCoffre,
-  poserAuSol,
+  poserLotsAuSol,
   placeDansLeSac,
   pullLots,
   pushLots,
@@ -171,9 +171,10 @@ export function poserDuSac(state, item, qty, ici) {
   const n = Math.min(entier(qty), countSac(state, item));
   if (n <= 0) return fail(`Pas de ${nom(item)} dans ton sac.`);
   const lots = lotList(state.inventaire, item);
-  pullLots(lots, n);
+  const pris = pullLots(lots, n);
   keepLots(state.inventaire, item, lots);
-  for (const m of poserAuSol(state, item, n, null, Number.isInteger(ici) && ici >= 0 ? ici : null)) m.pose = true;
+  for (const m of poserLotsAuSol(state, item, pris, null, Number.isInteger(ici) && ici >= 0 ? ici : null))
+    m.pose = true;
   return { ok: true, n };
 }
 

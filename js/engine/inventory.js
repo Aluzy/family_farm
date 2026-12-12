@@ -35,9 +35,13 @@ export function defaultOrigin(item) {
 
 /* -- les lots, dans un rangement { item: [lots] } : l'inventaire ou le frigo (fridge.js) -- */
 
-function newLot(qty, nightsLeft, origin) {
-  return { qty, nightsLeft, origin };
+// (F24 : `etoiles`, la note d'une récolte ou d'un plat, 2 à 4 : absente, une étoile ; js/engine/etoiles.js)
+function newLot(qty, nightsLeft, origin, etoiles = 1) {
+  const lot = { qty, nightsLeft, origin };
+  if (etoiles > 1) lot.etoiles = etoiles;
+  return lot;
 }
+const etoilesDuLot = (lot) => (lot && lot.etoiles > 1 ? lot.etoiles : 1);
 
 // Un lot à conservation pleine, d'origine par défaut (inventaire de départ, migrations).
 export function freshLot(item, qty) {
@@ -78,9 +82,10 @@ export function lotRank(lot) {
   return lot.nightsLeft === null ? Infinity : lot.nightsLeft;
 }
 
-// Ordre des lots : le plus ancien en tête (tri stable).
+// Ordre des lots : le plus ancien en tête ; à fraîcheur égale, le moins noté d'abord (F24 : on garde le meilleur).
 function compareLots(a, b) {
-  return lotRank(a) === lotRank(b) ? 0 : lotRank(a) < lotRank(b) ? -1 : 1;
+  if (lotRank(a) !== lotRank(b)) return lotRank(a) < lotRank(b) ? -1 : 1;
+  return etoilesDuLot(a) - etoilesDuLot(b);
 }
 
 // Retire jusqu'à `qty` unités d'une liste de lots (le plus ancien d'abord) et
@@ -93,7 +98,7 @@ export function pullLots(lots, qty) {
     if (rest <= 0) break;
     const n = Math.min(lot.qty, rest);
     if (n > 0) {
-      out.push(newLot(n, lot.nightsLeft, lot.origin));
+      out.push(newLot(n, lot.nightsLeft, lot.origin, etoilesDuLot(lot)));
       lot.qty -= n;
       rest -= n;
     }
@@ -102,10 +107,10 @@ export function pullLots(lots, qty) {
 }
 
 // Range des morceaux dans une liste de lots, en les fusionnant s'ils ont la même
-// conservation et la même origine ; le plus ancien reste en tête.
+// conservation, la même origine et la même note ; le plus ancien reste en tête.
 export function pushLots(lots, pulled) {
   for (const p of pulled) {
-    const same = lots.find((l) => l.nightsLeft === p.nightsLeft && l.origin === p.origin);
+    const same = lots.find((l) => l.nightsLeft === p.nightsLeft && l.origin === p.origin && etoilesDuLot(l) === etoilesDuLot(p));
     if (same) same.qty += p.qty;
     else lots.push({ ...p });
   }
@@ -208,6 +213,11 @@ export function coffresAccessibles(state) {
 // (le réfrigérateur, à portée du geste en cours : ses lots comptent avec les coffres)
 const frigoAccessible = (state) => (state && state.portee && state.portee.frigo && state.frigo && state.frigo.construit && state.frigo.items && typeof state.frigo.items === 'object' ? state.frigo.items : null);
 // Les rangements où l'on puise, après le sac : les coffres accessibles, puis le réfrigérateur à portée.
+// F24 : les lots de `item` dont le joueur dispose (le sac, les coffres et le frigo à portée : countItem) — la sous-pile.
+export function lotsAccessibles(state, item) {
+  return [state.inventaire, ...reservesAccessibles(state)].flatMap((st) => lotList(st, item));
+}
+
 function reservesAccessibles(state) {
   const f = frigoAccessible(state);
   return [...coffresAccessibles(state).map((k) => k.items), ...(f ? [f] : [])];
@@ -339,7 +349,7 @@ function caseDuTas(state, ou, sur) {
   const ici = state.monde && state.monde.ici;
   return Number.isInteger(ici) && ici >= 0 ? ici : 0;
 }
-export function poserAuSol(state, item, qty, ou = null, sur = null) {
+export function poserAuSol(state, item, qty, ou = null, sur = null, etoiles = 1) {
   if (!(qty > 0) || !DATA.OBJETS[item]) return [];
   if (!Array.isArray(state.morceaux)) state.morceaux = [];
   const W = (DATA.ILE && DATA.ILE.TAILLE) || 300, c = caseDuTas(state, ou, sur);
@@ -348,7 +358,7 @@ export function poserAuSol(state, item, qty, ou = null, sur = null) {
   const out = [];
   let reste = qty;
   for (const m of ici) {
-    if (m.item !== item || reste <= 0) continue;
+    if (m.item !== item || reste <= 0 || (m.etoiles > 1 ? m.etoiles : 1) !== (etoiles > 1 ? etoiles : 1)) continue;
     const n = Math.min(reste, pile() - (m.qte || 1));
     if (n > 0) { m.qte = (m.qte || 1) + n; reste -= n; out.push(m); }
   }
@@ -358,10 +368,20 @@ export function poserAuSol(state, item, qty, ou = null, sur = null) {
     state.morceauxN = (state.morceauxN || 0) + 1;
     const m = { n: state.morceauxN, item, carte: 'ferme', x: bx + dx, y: by + dy, tas: true };
     if (q > 1) m.qte = q;
+    if (etoiles > 1) m.etoiles = etoiles;
     state.morceaux.push(m);
     out.push(m);
     reste -= q;
   }
+  return out;
+}
+
+// Des morceaux de lots au sol : un tas par note (F24), les mêmes arguments que poserAuSol.
+export function poserLotsAuSol(state, item, pulled, ou = null, sur = null) {
+  const par = new Map();
+  for (const p of pulled) if (p.qty > 0) par.set(etoilesDuLot(p), (par.get(etoilesDuLot(p)) || 0) + p.qty);
+  const out = [];
+  for (const [e, q] of [...par].sort((a, b) => a[0] - b[0])) out.push(...poserAuSol(state, item, q, ou, sur, e));
   return out;
 }
 
@@ -383,7 +403,7 @@ export function viderAuCoffre(state, store, ou = null) {
       q -= n;
     }
     if (q > 0) {
-      poserAuSol(state, item, q, pied);
+      poserLotsAuSol(state, item, pullLots(lots, q), pied);
       out.sol[item] = q;
     }
     delete store[item];
@@ -439,8 +459,8 @@ export function rangerLots(store, item, pulled) {
 // Ajoute un lot à conservation pleine ; il rejoint le lot existant de même
 // origine et de même fraîcheur. Au sac (ce qui n'y tient pas : au sol), ou au coffre pendant le travail d'un
 // villageois.
-export function addLot(state, item, qty, origin) {
-  const morceau = (n) => [newLot(n, shelfLife(item), origin)];
+export function addLot(state, item, qty, origin, etoiles = 1) {
+  const morceau = (n) => [newLot(n, shelfLife(item), origin, etoiles)];
   let n = sacLimite(state) ? Math.min(qty, placeDansLeSac(state, item)) : qty;
   // (un villageois au travail, son sac plein : il le vide au coffre, puis y range ; ce qui ne tient toujours pas tombe
   // au pied du coffre)
@@ -451,17 +471,18 @@ export function addLot(state, item, qty, origin) {
     if (n > 0) rangerLots(state.inventaire, item, morceau(n));
     if (qty - n > 0) {
       const L = coffresPres(state, ou);
-      poserAuSol(state, item, qty - n, L.length ? L[0].case : null);
+      poserAuSol(state, item, qty - n, L.length ? L[0].case : null, null, etoiles);
     }
     return;
   }
   if (n > 0) rangerLots(state.inventaire, item, morceau(n));
-  if (qty - n > 0) poserAuSol(state, item, qty - n);
+  if (qty - n > 0) poserAuSol(state, item, qty - n, null, null, etoiles);
 }
 
-export function addItem(state, item, qty) {
+// `etoiles` (F24) : la note de ce qui entre (une récolte, un plat ; 1 par défaut).
+export function addItem(state, item, qty, etoiles = 1) {
   if (!DATA.OBJETS[item] || !(qty > 0)) return 0;
-  addLot(state, item, qty, defaultOrigin(item));
+  addLot(state, item, qty, defaultOrigin(item), etoiles);
   return qty;
 }
 
@@ -499,17 +520,17 @@ export function rentrerLots(state, item, pulled, surplus = 'sol') {
     const tas = {};
     for (const p of reste) tas[item] = [...(tas[item] || []), p];
     viderAuCoffre(state, tas, ici);
-  } else poserAuSol(state, item, reste.reduce((t, p) => t + p.qty, 0));
+  } else poserLotsAuSol(state, item, reste);
 }
 
 // Retire jusqu'à `qty` unités (le sac d'abord, puis les coffres), toujours dans le lot le plus ancien, et renvoie
 // le nombre réellement retiré. Lot 9 : si `out` est un tableau, il reçoit les
-// morceaux retirés { qty, origin } (l'autonomie compte l'origine des repas).
+// morceaux retirés { qty, origin, etoiles } (l'autonomie compte l'origine des repas ; F24 : la note, le prix, le plat).
 export function takeItem(state, item, qty, out = null) {
   const n = Math.min(countItem(state, item), qty);
   if (!(n > 0)) return 0;
   const pulled = tirerLots(state, item, n);
-  if (out) for (const p of pulled) out.push({ qty: p.qty, origin: p.origin });
+  if (out) for (const p of pulled) out.push({ qty: p.qty, origin: p.origin, etoiles: etoilesDuLot(p) });
   return n;
 }
 

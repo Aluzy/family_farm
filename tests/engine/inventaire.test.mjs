@@ -407,6 +407,8 @@ test('les 10 nouvelles cultures : récolte stockée dans l\'inventaire, puis ven
   assertEqual(harvest(s, 'potager-2').items.riz, 10);
   assertEqual(harvest(s, 'serre-1').items.cacao, 5);
   assertEqual([countItem(s, 'oignon'), countItem(s, 'riz'), countItem(s, 'cacao')], [8, 10, 5], 'récoltes bien dans l\'inventaire');
+  // (F24 : la récolte a sa note, tirée ; à une étoile, le prix de base : tests/engine/etoiles.test.mjs pour les autres)
+  for (const k of ['oignon', 'riz', 'cacao']) for (const l of s.inventaire[k] || []) delete l.etoiles;
   // Lot 12 : prix de vente doublés (oignon 2, riz 2, cacao 16).
   assertEqual(sellItem(s, 'oignon', 8), { ok: true, sold: 8, gain: 16 });
   assertEqual(sellItem(s, 'riz', 10), { ok: true, sold: 10, gain: 20 });

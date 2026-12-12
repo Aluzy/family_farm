@@ -1,5 +1,6 @@
 import { DATA } from '../engine/catalog.js';
-import { coffresPres, ecartCases, isFridgeable } from '../engine/inventory.js';
+import { coffreDe, coffresPres, ecartCases, isFridgeable, lotList } from '../engine/inventory.js';
+import { sousPileHtml } from './etoiles.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
 import { blocChoisi } from './garde-manger.js';
@@ -64,12 +65,24 @@ const choix = { lieu: null, item: null, qte: 1 };
 // Le sac et sa poche à graines (etatRangement : les graines à part quand le sac a sa poche).
 const sacEtPoche = (R) => ({ ...R.sac.contenu, ...(R.poche ? R.poche.contenu : {}) });
 
+// F24 : les lots d'une case (le coffre ouvert, ou le sac), pour sa note.
+function lotsDe(lieu, k) {
+  const t = caseDuCoffre();
+  if (lieu === 'sac') return lotList(state.inventaire, k);
+  const c = Number.isInteger(t) ? coffreDe(state, t) : null;
+  return c ? lotList(c.items, k) : [];
+}
+
 function grille(contenu, libres, lieu) {
   const cases = tries(contenu)
     .filter((k) => DATA.OBJETS[k] && contenu[k] > 0)
     .map((k) =>
       lieu
-        ? slotHtml(k, contenu[k], lieu, { action: 'coffre-choisir', choisi: choix.lieu === lieu && choix.item === k })
+        ? slotHtml(k, contenu[k], lieu, {
+            action: 'coffre-choisir',
+            choisi: choix.lieu === lieu && choix.item === k,
+            lots: lotsDe(lieu, k),
+          })
         : slotHtml(k, contenu[k], 'coffre').replace(/ data-action="[^"]*"/, ' disabled'),
     )
     .join('');
@@ -110,6 +123,7 @@ function barre(lieu, max) {
       : bouton('coffre-deposer', k, q, '🧰 Déposer <span class="coffre-qte-n">' + q + '</span>', '', 'primary');
   return `<div class="coffre-barre">
       <div class="frigo-choisi"><span class="item-icon" aria-hidden="true">${iconeDe(k)}</span><span><b>${nomDe(k)}</b><br><span class="muted">${max} ${ou}</span></span></div>
+      ${sousPileHtml(k, lotsDe(lieu, k))}
       <div class="frigo-qte">
         <button type="button" class="btn" data-action="coffre-qte" data-delta="-1" aria-label="Un de moins"${q > 1 ? '' : ' disabled'}>−</button>
         <span class="num coffre-qte-n" aria-live="polite">${q}</span>

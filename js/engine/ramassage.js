@@ -12,7 +12,7 @@
 // traîne encore le soir est rentré au début de la nuit (collectLeftovers) : rien ne se
 // perd et les repas de la nuit le trouvent.
 //
-// state.aRamasser = { [id]: { lieu, ref, items: { item: qté } } } ; id = lieu, ou
+// state.aRamasser = { [id]: { lieu, ref, items: { item: qté }, notes? } } ; id = lieu, ou
 // « lieu:ref » (parcelle : sa case sur la carte ; arbre : sa case du Verger).
 
 import { DATA } from './catalog.js';
@@ -43,18 +43,27 @@ export function piles(state) {
 
 // Pose `items` ({ item: qté }) en tas à ramasser à (lieu, ref), ou les donne tout de suite
 // si le personnage ne ramasse pas ou si `ici` est faux (automatisation, Serre…). Renvoie
-// true si un tas a été posé.
-export function deposit(state, lieu, ref, items, ici = true) {
+// true si un tas a été posé. `notes` (F24) : { item: étoiles } de ce qui est noté (le tas les garde : notes,
+// { item: { étoiles: qté } }).
+export function deposit(state, lieu, ref, items, ici = true, notes = null) {
   const list = Object.entries(items || {}).filter(([item, qty]) => DATA.OBJETS[item] && qty > 0);
   if (!list.length) return false;
+  const note = (item) => (notes && notes[item] > 1 ? notes[item] : 1);
   if (!ici || !pickupOn(state)) {
-    for (const [item, qty] of list) storeWithSilo(state, item, qty);
+    for (const [item, qty] of list) storeWithSilo(state, item, qty, note(item));
     return false;
   }
   if (!state.aRamasser || typeof state.aRamasser !== 'object') state.aRamasser = {};
   const id = pileId(lieu, ref);
   const pile = state.aRamasser[id] || (state.aRamasser[id] = { lieu, ref: ref === undefined ? null : ref, items: {} });
-  for (const [item, qty] of list) pile.items[item] = (pile.items[item] || 0) + qty;
+  for (const [item, qty] of list) {
+    pile.items[item] = (pile.items[item] || 0) + qty;
+    if (note(item) > 1) {
+      if (!pile.notes) pile.notes = {};
+      const n = pile.notes[item] || (pile.notes[item] = {});
+      n[note(item)] = (n[note(item)] || 0) + qty;
+    }
+  }
   return true;
 }
 
@@ -74,7 +83,16 @@ export function pickUp(state, id, geste = false) {
   delete state.aRamasser[id];
   const items = { ...pile.items };
   if (geste) elevage(state, items);
-  for (const [item, qty] of Object.entries(items)) storeWithSilo(state, item, qty);
+  for (const [item, qty] of Object.entries(items)) {
+    // (F24 : ce qui est noté entre avec sa note, le reste à une étoile)
+    let reste = qty;
+    for (const [e, q] of Object.entries((pile.notes && pile.notes[item]) || {})) {
+      const n = Math.min(reste, Math.floor(Number(q)) || 0);
+      if (n > 0) storeWithSilo(state, item, n, Number(e));
+      reste -= Math.max(0, n);
+    }
+    if (reste > 0) storeWithSilo(state, item, reste);
+  }
   return { ok: true, lieu: pile.lieu, items };
 }
 

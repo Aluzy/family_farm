@@ -21,6 +21,9 @@
 !js/ui/restaurant.js
 !js/engine/ile/ecole.js
 !tests/engine/ile-ecole.test.mjs
+!js/engine/etoiles.js
+!js/ui/etoiles.js
+!tests/engine/etoiles.test.mjs
 !js/ui/competences.js
 !scripts/ile/**/*.mjs
 !tests/engine/ile*.test.mjs

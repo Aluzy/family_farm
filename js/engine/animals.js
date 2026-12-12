@@ -28,13 +28,13 @@ export function wheatTotal(state) {
 
 // Range du blé récolté : d'abord dans le Silo jusqu'à sa capacité, le surplus
 // dans l'inventaire. Renvoie { silo, inventaire }.
-export function storeWheat(state, qty) {
+export function storeWheat(state, qty, etoiles = 1) {
   if (!(qty > 0)) return { silo: 0, inventaire: 0 };
   const room = Math.max(0, siloCapacity(state) - state.silo.ble);
   const silo = Math.min(room, qty);
   state.silo.ble += silo;
   const inventaire = qty - silo;
-  if (inventaire > 0) addItem(state, DATA.SILO.ITEM, inventaire);
+  if (inventaire > 0) addItem(state, DATA.SILO.ITEM, inventaire, etoiles);
   return { silo, inventaire };
 }
 
@@ -80,15 +80,16 @@ export function countWithSilo(state, item) {
 
 // Retire `qty` unités (le blé : tout ou rien, l'inventaire d'abord, puis le Silo) ;
 // renvoie la quantité retirée.
-export function takeWithSilo(state, item, qty) {
+export function takeWithSilo(state, item, qty, out = null) {
   if (item === DATA.SILO.ITEM) return takeWheat(state, qty, 'inventaire') ? qty : 0;
-  return takeItem(state, item, qty);
+  return takeItem(state, item, qty, out);
 }
 
 // Range un produit : le blé d'abord au Silo (storeWheat), le reste dans l'inventaire.
-export function storeWithSilo(state, item, qty) {
-  if (item === DATA.SILO.ITEM) storeWheat(state, qty);
-  else addItem(state, item, qty);
+// (F24 : `etoiles`, la note d'une récolte ; le Silo ne garde pas la note du blé, il le mêle)
+export function storeWithSilo(state, item, qty, etoiles = 1) {
+  if (item === DATA.SILO.ITEM) storeWheat(state, qty, etoiles);
+  else addItem(state, item, qty, etoiles);
 }
 
 /* ---------- Lot 4 : Poulailler et poules ---------- */
