@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createNewGame, DATA, finishSetup } from '../../js/engine/index.js';
 import {
+  comptesVillage,
   donnerAuVillage,
   economie,
   noterRevenu,
@@ -16,6 +17,7 @@ import {
   salaireDe,
   reglerTaux,
   taxeDe,
+  taxeEstimee,
   taxerLaNuit,
 } from '../../js/engine/ile/economie.js';
 import { etalPort } from '../../js/engine/port.js';
@@ -129,4 +131,34 @@ test('à son compte : son produit lui revient, le joueur et les autres villageoi
   assert.equal(ventesEntreVillageois(s), 1);
   assert.deepEqual([w.panier.pomme, w.bourse > avant, a.bourse < 100], [7, true, true]);
   assert.equal(ventesEntreVillageois(s), 0, 'un achat par jour');
+});
+
+test('la mairie annonce la taxe de la nuit (taxeEstimee) : la même que celle que la nuit prend', () => {
+  const s = partie();
+  s.pieces = 1000;
+  noterRevenu(s, 'joueur', 120);
+  const est = taxeEstimee(s);
+  assert.equal(est.joueur.revenu, 120);
+  assert.equal(est.joueur.taxe, taxeDe(120, economie(s).taux));
+  assert.equal(taxeEstimee(s, 20).total, 24, 'à un autre taux');
+  assert.equal(taxerLaNuit(s).total, est.total, 'la nuit prend ce qui était annoncé');
+  assert.equal(taxeEstimee(s).total, 0, 'les revenus remis à zéro');
+});
+
+test('les comptes du village : aujourd’hui et les 7 jours d’avant ; les dons d’un jour sur une ligne', () => {
+  const s = partie();
+  s.pieces = 10000;
+  const e = economie(s);
+  e.journal = [
+    { jour: s.day - 8, libelle: 'Taxe', montant: 99 },
+    { jour: s.day - 3, libelle: 'Taxe', montant: 12 },
+    { jour: s.day - 2, libelle: 'Place niveau 3', montant: -1000 },
+    { jour: s.day - 1, libelle: 'Mairie', montant: -1500 },
+  ];
+  for (let k = 0; k < 18; k++) donnerAuVillage(s, 500);
+  assert.equal(e.journal.length, 5, 'dix-huit dons, une ligne');
+  assert.equal(e.journal[4].montant, 9000);
+  const C = comptesVillage(s);
+  assert.deepEqual(C.aujourdhui, { taxe: 0, dons: 9000, place: 0, projets: 0, solde: 9000 });
+  assert.deepEqual(C.semaine, { taxe: 12, dons: 0, place: -1000, projets: -1500, solde: -2488 });
 });

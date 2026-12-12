@@ -72,6 +72,7 @@ import { jaugeClasse, plural } from './common.js';
 import { son } from './son.js';
 import { persistState } from './storage.js';
 import { renderPlaceIle } from './place-ile.js';
+import { renderMairie } from './mairie.js';
 
 /* ---------- Fenêtres de la carte ---------- */
 
@@ -275,6 +276,11 @@ export const STAGE_WINDOWS = {
   place: {
     nom: 'La place du village', icone: '🪧', ok: () => true, bois: true,
     corps: () => renderPlaceIle(),
+  },
+  // (l'île : la mairie, un appui sur son tableau en liège ; js/ui/mairie.js)
+  mairie: {
+    nom: 'La mairie', icone: '🏛️', ok: () => true, bois: true,
+    corps: () => renderMairie(),
   },
   energie: {
     nom: 'Énergie', icone: '⚡', ok: () => isOwned(starterOf(state, 'panneau')), bois: true,

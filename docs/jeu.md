@@ -583,7 +583,14 @@ et sa jauge, 👥 les villageois sur ce que la place accueille, ⚓ le niveau du
 grand, « ↑ Niv. 4 · 5 000 💰 » avec la jauge de la bourse vers ce prix, les dons (🎁 10 · 50 · 100 · 500) — puis les
 projets en cases : l'icône, le prix, ✅ fait (×2 pour un projet refait), 🔒 ce qui manque, ⏳ en cours (le chantier en
 tête : la jauge de la bourse vers son prix, ou ce qui manque au bâtiment). Les explications sont dans les ℹ️, au survol
-et aux lecteurs d'écran ; la taxe se règle dans le volet 📌 une fois la mairie bâtie.
+et aux lecteurs d'écran ; une fois la mairie bâtie, un lien « 🏛️ La mairie ».
+
+**La fenêtre de la mairie** (`js/ui/mairie.js` ; lot B) : un appui sur son tableau en liège l'ouvre. Tant qu'elle
+n'est pas finie, elle dit ce qui lui manque et mène à la place. Finie : le nom du village, la bourse, la taxe, les
+villageois ; **la taxe** (− / +, le seul levier, E10), ce qu'elle prendra cette nuit sur les revenus du jour jusqu'ici
+(`taxeEstimee`) et qui la paie (revenus du jour, taxe de chacun) ; **les comptes** de la bourse du village, aujourd'hui
+et les 7 jours d'avant (`comptesVillage` : taxe, dons, niveaux de la place, projets, solde). Le journal de la bourse
+garde 60 lignes (`ECONOMIE.JOURNAL`) ; les dons d'un même jour s'y ajoutent sur une ligne.
 
 Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en
