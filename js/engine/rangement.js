@@ -19,8 +19,12 @@ import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import {
   casesDuCoffre,
+  casesDeLaPoche,
   casesDuSac,
   casesPrises,
+  casesPrisesPoche,
+  casesPrisesSac,
+  estGraine,
   coffreDe,
   countCoffre,
   countSac,
@@ -96,16 +100,24 @@ export function tasAuSol(state) {
  * @param {object} state
  * @param {number|null} [t]
  */
+const sansGraines = (c) => Object.fromEntries(Object.entries(c).filter(([o]) => !estGraine(o)));
+const grainesDe = (c) => Object.fromEntries(Object.entries(c).filter(([o]) => estGraine(o)));
+
 export function etatRangement(state, t = null) {
   const k = t === null ? null : coffreDe(state, t);
   return {
     pile: pile(),
+    // (la poche à graines : les graines y sont comptées à part, RANGEMENT.POCHE ; sans poche, tout est au sac)
     sac: {
       niveau: niveauRangement(state, 'sac'),
       cases: casesDuSac(state),
-      prises: casesPrises(state.inventaire),
-      contenu: sacContenu(state),
+      prises: casesPrisesSac(state),
+      contenu: casesDeLaPoche(state) > 0 ? sansGraines(sacContenu(state)) : sacContenu(state),
     },
+    poche:
+      casesDeLaPoche(state) > 0
+        ? { cases: casesDeLaPoche(state), prises: casesPrisesPoche(state), contenu: grainesDe(sacContenu(state)) }
+        : null,
     coffre: k
       ? {
           case: t,
@@ -181,7 +193,12 @@ export function reprendreDuCoffre(state, t, item, qty) {
   const voulu = Math.min(entier(qty), countCoffre(state, item, Number(t)));
   if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ce coffre.`);
   const n = Math.min(voulu, placeDansLeSac(state, item));
-  if (n <= 0) return fail(`Ton sac est plein (${casesDuSac(state)} cases).`);
+  if (n <= 0)
+    return fail(
+      casesDeLaPoche(state) > 0 && estGraine(item)
+        ? `Ta poche à graines est pleine (${casesDeLaPoche(state)} cases).`
+        : `Ton sac est plein (${casesDuSac(state)} cases).`,
+    );
   const C = k.items,
     lots = lotList(C, item);
   const pris = pullLots(lots, n);
@@ -362,27 +379,33 @@ export function ameliorerCoffre(state, t) {
  */
 export function rangerSurplus(state) {
   const out = {};
-  const cases = casesDuSac(state);
-  if (!(cases < Infinity) || casesPrises(state.inventaire) <= cases) return out;
-  const rang = (item) => {
-    const d = DATA.OBJETS[item] || {};
-    return d.categorie === 'graine' ? 0 : d.mangeable ? 1 : 2;
-  };
-  const tous = Object.entries(sacContenu(state)).sort(
-    (a, b) => rang(a[0]) - rang(b[0]) || b[1] - a[1] || (a[0] < b[0] ? -1 : 1),
-  );
-  let prises = 0;
-  for (const [item, q] of tous) {
-    const c = Math.ceil(q / pile());
-    if (prises + c <= cases) {
-      prises += c;
-      continue;
+  const poche = casesDeLaPoche(state) > 0;
+  // (le sac, sans les graines s'il a sa poche ; puis la poche, ses seules graines)
+  for (const [cases, prises, garde] of [
+    [casesDuSac(state), casesPrisesSac(state), (o) => !poche || !estGraine(o)],
+    [poche ? casesDeLaPoche(state) : Infinity, casesPrisesPoche(state), (o) => poche && estGraine(o)],
+  ]) {
+    if (!(cases < Infinity) || prises <= cases) continue;
+    const rang = (item) => {
+      const d = DATA.OBJETS[item] || {};
+      return d.categorie === 'graine' ? 0 : d.mangeable ? 1 : 2;
+    };
+    const tous = Object.entries(sacContenu(state))
+      .filter(([o]) => garde(o))
+      .sort((a, b) => rang(a[0]) - rang(b[0]) || b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    let n = 0;
+    for (const [item, q] of tous) {
+      const c = Math.ceil(q / pile());
+      if (n + c <= cases) {
+        n += c;
+        continue;
+      }
+      const lots = lotList(state.inventaire, item);
+      const pris = pullLots(lots, q);
+      keepLots(state.inventaire, item, lots);
+      viderAuCoffre(state, { [item]: pris }, state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : null);
+      out[item] = q;
     }
-    const lots = lotList(state.inventaire, item);
-    const pris = pullLots(lots, q);
-    keepLots(state.inventaire, item, lots);
-    viderAuCoffre(state, { [item]: pris }, state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : null);
-    out[item] = q;
   }
   return out;
 }

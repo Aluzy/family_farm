@@ -5213,7 +5213,15 @@ export const RAW_DATA = {
     "plante_aloe": { "nom": "Aloe vera", "piece": "cuisine", "prix": 20, "bonheur": 1 },
     "plante_bonsai": { "nom": "Bonsaï", "piece": "salon", "prix": 70, "bonheur": 3 }
   },
-  "RANGEMENT": { "PILE": 99, "SAC": [12, 18, 24, 32, 40], "COFFRE": [24, 36, 48, 72, 96], "VILLAGEOIS": 10, "PORTEE": 10, "RANGER_SAC": 50 },
+  "RANGEMENT": {
+    "PILE": 99,
+    "SAC": [12, 18, 24, 32, 40],
+    "POCHE": [8, 12, 16, 20, 24],
+    "COFFRE": [24, 36, 48, 72, 96],
+    "VILLAGEOIS": 10,
+    "PORTEE": 10,
+    "RANGER_SAC": 50
+  },
   "EQUIPEMENT": {
     "CASES": 3,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },

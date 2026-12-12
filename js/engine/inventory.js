@@ -278,10 +278,23 @@ export function casesDuCoffre(state, t) {
   const L = DATA.RANGEMENT && DATA.RANGEMENT.COFFRE;
   return Array.isArray(L) ? L[niveauRangement(state, 'coffre', t) - 1] : Infinity;
 }
-// Les cases prises dans un rangement { item: [lots] } (une case par PILE unités d'un objet).
-export function casesPrises(store) {
+// Une graine ? (la poche à graines du sac : RANGEMENT.POCHE)
+export const estGraine = (item) => (DATA.OBJETS[item] || {}).categorie === 'graine';
+// Les cases de la poche à graines du sac du joueur, au niveau du sac (0 : pas de poche — le sac d'un villageois,
+// ou sans réglage —, les graines prennent les cases du sac).
+export function casesDeLaPoche(state) {
+  if (state && state.porteur) return 0;
+  const L = DATA.RANGEMENT && DATA.RANGEMENT.POCHE;
+  return Array.isArray(L) && L.length ? L[Math.min(L.length, niveauRangement(state, 'sac')) - 1] : 0;
+}
+// Ce qui compte dans les cases du sac : tout, ou tout sauf les graines quand il a sa poche.
+const quoiDuSac = (state) => (casesDeLaPoche(state) > 0 ? 'autres' : null);
+// Les cases prises dans un rangement { item: [lots] } (une case par PILE unités d'un objet) ; `quoi` : 'graines'
+// (seulement elles), 'autres' (tout sauf elles), ou tout.
+export function casesPrises(store, quoi = null) {
   let t = 0;
   for (const item of Object.keys(store || {})) {
+    if (quoi && (quoi === 'graines') !== estGraine(item)) continue;
     const q = lotList(store, item).reduce((a, l) => a + l.qty, 0);
     if (q > 0) t += Math.ceil(q / pile());
   }
@@ -289,15 +302,20 @@ export function casesPrises(store) {
 }
 // Combien d'unités de `item` tiennent encore dans un rangement de `cases` cases (le reste de sa dernière pile,
 // plus les cases libres).
-export function placePour(store, cases, item) {
+export function placePour(store, cases, item, quoi = null) {
   if (cases === Infinity) return Infinity;
   const q = lotList(store, item).reduce((a, l) => a + l.qty, 0);
-  const libres = Math.max(0, cases - casesPrises(store));
+  const libres = Math.max(0, cases - casesPrises(store, quoi));
   return (q > 0 ? Math.ceil(q / pile()) * pile() - q : 0) + libres * pile();
 }
+// (une graine : dans la poche, s'il en a une ; le reste : les cases du sac)
 export function placeDansLeSac(state, item) {
-  return placePour(state.inventaire, casesDuSac(state), item);
+  if (casesDeLaPoche(state) > 0 && estGraine(item)) return placePour(state.inventaire, casesDeLaPoche(state), item, 'graines');
+  return placePour(state.inventaire, casesDuSac(state), item, quoiDuSac(state));
 }
+// Les cases prises du sac (sans les graines quand il a sa poche) et de la poche.
+export const casesPrisesSac = (state) => casesPrises(state.inventaire, quoiDuSac(state));
+export const casesPrisesPoche = (state) => (casesDeLaPoche(state) > 0 ? casesPrises(state.inventaire, 'graines') : 0);
 // (dans le coffre de la case `t` ; 0 s'il n'y en a pas)
 export function placeAuCoffre(state, item, t) {
   const k = coffreDe(state, t);

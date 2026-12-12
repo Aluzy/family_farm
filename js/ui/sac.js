@@ -66,12 +66,23 @@ export function sacBarHtml() {
   const hub = `<button type="button" class="tool-slot roue-centre sac-centre" data-action="sac-centre" aria-expanded="${!!sacOuvert}" aria-label="${label}" title="${label}">🎒<span class="sac-cases" aria-hidden="true">${R.prises}/${R.cases}</span></button>`;
   const contenu = Object.keys(R.contenu || {}).filter((k) => DATA.OBJETS[k] && countSac(state, k) > 0);
   const vides = Math.max(0, R.cases - R.prises);
+  // (la poche à graines : ses cases à elle, sous celles du sac)
+  const P = etatRangement(state).poche;
+  const poche = P ? Object.keys(P.contenu).filter((k) => DATA.OBJETS[k] && countSac(state, k) > 0) : null;
   const grille =
     sacOuvert === 'tout'
-      ? `<div class="sac-grille bois" role="dialog" aria-label="Le sac"><p class="sac-grille-titre"><span>🎒 Le sac · ${R.prises} / ${R.cases} cases</span>${contenu.length ? rangerHtml() : ''}</p><div class="inv-slots">${contenu
+      ? `<div class="sac-grille bois" role="dialog" aria-label="Le sac"><p class="sac-grille-titre"><span>🎒 Le sac · ${R.prises} / ${R.cases} cases</span>${contenu.length || (poche && poche.length) ? rangerHtml() : ''}</p><div class="inv-slots">${contenu
           .map((k) => slotHtml(k, countSac(state, k), 'sac'))
           .join('')}${'<span class="inv-slot sac-vide" aria-hidden="true"></span>'.repeat(Math.min(vides, 40))}</div>${
-          contenu.length
+          poche
+            ? `<p class="sac-grille-titre"><span>🌱 La poche à graines · ${P.prises} / ${P.cases} cases</span></p><div class="inv-slots">${poche
+                .map((k) => slotHtml(k, countSac(state, k), 'sac'))
+                .join(
+                  '',
+                )}${'<span class="inv-slot sac-vide" aria-hidden="true"></span>'.repeat(Math.min(Math.max(0, P.cases - P.prises), 40))}</div>`
+            : ''
+        }${
+          contenu.length || (poche && poche.length)
             ? `<p class="hint">Un appui : la fiche de l’objet. Un appui long sur un raccourci : l’épingler.</p>`
             : '<p class="hint">Le sac est vide.</p>'
         }</div>`

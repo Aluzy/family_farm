@@ -17,7 +17,7 @@ import { memberHappiness } from '../engine/bonheur.js';
 import { jaugeMembre } from '../engine/repas.js';
 import { gestesEnMain } from './energie.js';
 import { asleep } from '../engine/night.js';
-import { casesDuSac, casesPrises } from '../engine/inventory.js';
+import { casesDuSac, casesPrisesSac } from '../engine/inventory.js';
 import {
   casesMembre, choixPieces, enExpedition, equiper, pieceDef, piecesEquipement, poserTente, retirerPiece, retirerTente,
   tentePortee,
@@ -92,7 +92,7 @@ function jaugesHtml(m) {
   const B = DATA.BONHEUR.MAX;
   if (estPrincipal(m)) {
     // (F21 : le sac du joueur, ses cases prises ; plein, ce qu'il prend tombe au sol)
-    const g = gestesEnMain(), prises = casesPrises(state.inventaire), cases = casesDuSac(state);
+    const g = gestesEnMain(), prises = casesPrisesSac(state), cases = casesDuSac(state);
     return barre(g.icone, `Gestes avec ${g.nom}`, g.reste, g.max, g.reste < g.max / 4)
       + barre('😊', 'Bonheur', memberHappiness(m), B, memberHappiness(m) < B / 4)
       + barre('🎒', 'Sac (cases)', prises, cases, prises >= cases);

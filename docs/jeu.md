@@ -1030,7 +1030,10 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 - **F21 — Le sac et le coffre.** Le sac du joueur a des **cases** : une case tient **99 unités** d'un même objet
   (`RANGEMENT.PILE`) ; le sac a **12, 18, 24, 32, 40 cases** selon son niveau, le coffre de la maison **24, 36, 48, 72,
   96** (`RANGEMENT.SAC`, `COFFRE`) ; le niveau suivant se fabrique à l'Atelier (`sac_2`…) ; celui d'un coffre, dans sa fenêtre (`coffre_2`…, F22). Le nouveau sac
-  remplace le sac à provisions. Le joueur **puise dans son sac et dans le coffre** (bâtir, cuisiner, fabriquer) ; ce qui
+  remplace le sac à provisions. **La poche à graines** : les graines (catégorie « graine » : semences, glands, jeunes
+  arbres) ont leurs cases à elles, **8, 12, 16, 20, 24** selon le niveau du sac (`RANGEMENT.POCHE`) ; elles ne prennent
+  plus de case du sac (tout se sème sur l'île : chaque récolte rend ses graines). La poche pleine, une graine de plus
+  tombe au sol ; le sac d'un villageois n'a pas de poche. Le joueur **puise dans son sac et dans le coffre** (bâtir, cuisiner, fabriquer) ; ce qui
   ne tient plus dans le sac **tombe au sol**, en tas à reprendre. Un villageois a un sac de **10 cases**
   (`RANGEMENT.VILLAGEOIS`) : ce qu'il produit y entre le temps de l'apporter au coffre ; le coffre plein, ça tombe au
   sol au pied du coffre (c'est au joueur, il ne le garde pas). Le menu du coffre envoie les aliments au

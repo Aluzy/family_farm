@@ -129,7 +129,11 @@ export function renderInventaire(fenetre = false) {
   const items = Object.keys(DATA.OBJETS).filter((k) => tab.match(k) && countSac(state, k) > 0);
   // (le coffre ne s'y montre pas : son contenu ne se voit qu'en le touchant sur la carte)
   const R = etatRangement(state);
-  const cases = `<p class="inv-fridge"><span aria-hidden="true">🎒</span> <span class="num">${R.sac.prises} / ${R.sac.cases}</span> cases</p>`;
+  // (la poche à graines : ses cases à elle, RANGEMENT.POCHE)
+  const poche = R.poche
+    ? ` · <span title="La poche à graines : les graines n'y prennent pas de case du sac"><span aria-hidden="true">🌱</span> <span class="num">${R.poche.prises} / ${R.poche.cases}</span><span class="visually-hidden"> cases de la poche à graines</span></span>`
+    : '';
+  const cases = `<p class="inv-fridge"><span aria-hidden="true">🎒</span> <span class="num">${R.sac.prises} / ${R.sac.cases}</span> cases${poche}</p>`;
   return `${head}${cases}
     ${items.length ? `<div class="inv-slots">${items.map((k) => slotHtml(k, countSac(state, k), 'sac')).join('')}</div>` : `<p class="hint">${tab.empty}</p>`}
     ${tab.id === 'frais' ? fridgeAllButton(items) : ''}`;

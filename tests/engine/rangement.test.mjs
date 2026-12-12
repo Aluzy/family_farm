@@ -9,6 +9,8 @@ import {
   deplacerBloc,
   casesDuSac,
   casesPrises,
+  casesPrisesPoche,
+  casesPrisesSac,
   countCoffre,
   countItem,
   countSac,
@@ -258,8 +260,12 @@ test("une partie d'avant : ce qui ne tient pas dans le sac va au coffre, les gra
   addItem(s, 'carotte', 250);
   const m = remplir(s, 20);
   const r = rangerSurplus(s);
-  assertEqual([casesPrises(s.inventaire), countSac(s, 'graine_carotte'), countSac(s, 'carotte')], [12, 5, 250]);
-  assertEqual(Object.keys(r).length, 12, 'les matériaux de trop');
+  // (la graine est dans la poche à graines : elle ne prend pas de case du sac, un matériau de plus y tient)
+  assertEqual(
+    [casesPrisesSac(s), casesPrisesPoche(s), countSac(s, 'graine_carotte'), countSac(s, 'carotte')],
+    [12, 1, 5, 250],
+  );
+  assertEqual(Object.keys(r).length, 11, 'les matériaux de trop');
   for (const k of m) assertEqual(countItem(s, k), 1, 'rien ne se perd');
   // (à l'ouverture d'une sauvegarde)
   const t = vide();
@@ -403,4 +409,22 @@ test("poser au sol ce qu'on sort du sac : un tas sur la case du personnage, marq
   assertEqual([tas.pose, Math.floor(tas.x / 16) + Math.floor(tas.y / 16) * 300], [true, ici], 'sur sa case, marqué');
   assert(ramasserMorceau(s, tas.n).ok, 'il se reprend');
   assertEqual(countSac(s, 'bois'), 30);
+});
+
+test('la poche à graines : les graines ont leurs cases à elles, un sac plein en prend encore ; pleine, au sol', () => {
+  assertEqual(DATA.RANGEMENT.POCHE, [8, 12, 16, 20, 24], 'les réglages proposés');
+  const s = vide();
+  remplir(s, 12);
+  assertEqual(casesPrisesSac(s), 12, 'le sac est plein');
+  addItem(s, 'graine_carotte', 150);
+  assertEqual([countSac(s, 'graine_carotte'), casesPrisesPoche(s), casesPrisesSac(s)], [150, 2, 12], 'dans la poche');
+  const graines = Object.keys(DATA.OBJETS).filter(
+    (k) => DATA.OBJETS[k].categorie === 'graine' && k !== 'graine_carotte',
+  );
+  for (const k of graines.slice(0, 7)) addItem(s, k, 1);
+  assertEqual(casesPrisesPoche(s), 8, 'la poche est pleine');
+  addItem(s, graines[7], 3);
+  assertEqual(countSac(s, graines[7]), 0, 'pleine : au sol');
+  addItem(s, 'graine_carotte', 48);
+  assertEqual(countSac(s, 'graine_carotte'), 198, 'sa dernière pile se complète');
 });
