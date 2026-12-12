@@ -95,8 +95,15 @@ test('la bourse du village paie dès qu’elle a la somme ; le village donne les
   assert.equal(economie(s).bourse, 0);
   assert.equal(countItem(s, 'tableau_liege'), 1);
   assert.equal(countItem(s, 'mur_pierre'), PR.mairie.blocs.mur_pierre);
-  assert.equal(abandonnerProjet(s).ok, false, 'payé : le chantier est ouvert');
   assert.deepEqual(resteAPoser(s), PR.mairie.blocs);
+  // (le chantier ouvert s'annule : la bourse n'est pas remboursée, les blocs restent au joueur, le projet se rechoisit)
+  const r = abandonnerProjet(s);
+  assert.equal(r.ok && r.paye, true, 'payé : il s’annule');
+  assert.equal(projetEnCours(s), null);
+  assert.equal(economie(s).bourse, 0, 'pas remboursé');
+  assert.equal(countItem(s, 'mur_pierre'), PR.mairie.blocs.mur_pierre, 'les blocs restent');
+  assert.equal(choisirProjet(s, 'mairie').ok, true, 'il se rechoisit');
+  assert.equal(projetEnCours(s).paye, false, 'et se repaie');
 });
 
 test('le bâtiment fini : le meuble clé dans une pièce close ; la mairie règle la taxe', () => {

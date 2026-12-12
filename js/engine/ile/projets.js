@@ -113,13 +113,17 @@ export function choisirProjet(state, sorte) {
   return { ok: true, sorte, paye: !!(a && a.paye) || projetFait(state, sorte) };
 }
 
-/** Le joueur renonce au projet en cours, tant qu'il n'est pas payé. */
+/**
+ * Le joueur renonce au projet en cours. Pas encore payé : rien n'est perdu. Son chantier ouvert (payé) : la bourse du
+ * village ne le reprend pas, et les blocs donnés restent au joueur ; le projet n'est pas compté fait, il se rechoisit
+ * (et se repaie). → { ok, paye } (paye : c'était un chantier ouvert).
+ * @param {object} state
+ */
 export function abandonnerProjet(state) {
   const p = projetEnCours(state);
   if (!p) return refus('Pas de projet en cours.');
-  if (p.paye) return refus('Le village l’a déjà payé : son chantier est ouvert.');
   delete economie(state).projet;
-  return { ok: true };
+  return { ok: true, sorte: p.sorte, paye: !!p.paye };
 }
 
 function finir(state, p) {
