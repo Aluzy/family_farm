@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import {
-  addItem, bumpCounter, buyAnimal, carnetDuJour, chapterCount, chapterProgress, chapterReached, commencerObjectifs, completeChapter, compterObjectifIle, countItem, createNewGame, DATA, farmTerrain, feedAllHens, findPlot, harvest, hoe, listeDesChapitres, listeTiree, majObjectifs, maxStage, passerDidacticielIle, migrate, OBJECTIFS_ILE, objectifsPossibles, objectiveValue, paliersSuivis, plant, semaineDe, shear, SI_OBJECTIFS, startRecipe, testAddWheat, testBatir, testGoToChapter, testSetLevel, testWoolReady, updateChapters, water, zoneTile,
+  addItem, bumpCounter, buyAnimal, carnetDuJour, chapterCount, chapterProgress, chapterReached, commencerObjectifs, completeChapter, compterObjectifIle, countItem, createNewGame, DATA, farmTerrain, feedAllHens, findPlot, harvest, hoe, listeDesChapitres, listeTiree, majObjectifs, maxStage, passerDidacticielIle, migrate, OBJECTIFS_ILE, objectifsPossibles, objectiveValue, plant, semaineDe, shear, SI_OBJECTIFS, startRecipe, testAddWheat, testBatir, testGoToChapter, testSetLevel, testWoolReady, updateChapters, water, zoneTile,
 } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atChapter, atelier, boite, fillSheep, ml, partie, pature, plantRipe, reach,
@@ -38,7 +38,6 @@ function amis(s, n, points) {
 }
 
 test('VILLAGE.PALIERS : sept paliers, comme les chapitres, sans texte d\'introduction', () => {
-  assertEqual(P().length, DATA.CHAPITRES.liste.length, 'autant que de chapitres');
   assertEqual(P().length, 7);
   for (const [i, p] of P().entries()) {
     const nom = `palier ${i + 1}`;
@@ -58,22 +57,17 @@ test('VILLAGE.PALIERS : sept paliers, comme les chapitres, sans texte d\'introdu
   }
   // les types du chantier sont tous dans un palier
   for (const t of OBJECTIFS_ILE) assert(P().some((p) => p.objectifs.some((o) => o.type === t)), `le type ${t} sert`);
-  // les plans et le décor des chapitres sont tous repris, au même rang
-  DATA.CHAPITRES.liste.forEach((ch, i) => {
-    assertEqual(P()[i].recompense.plans || [], (ch.recompense || {}).plans || [], `palier ${i + 1} : les plans du chapitre`);
-    for (const [id, n] of Object.entries((ch.recompense || {}).objets || {})) assertEqual(P()[i].recompense.objets[id], n, `palier ${i + 1} : ${id}`);
-  });
 });
 
 test('une partie neuve suit les paliers : state.palier, la forme de state.campagne.chapitre', () => {
   const s = createNewGame(5);
-  assertEqual([s.palier, s.campagne.chapitre, paliersSuivis(s)], [1, 1, true]);
+  assertEqual([s.palier, s.campagne.chapitre], [1, 1]);
   assertEqual(chapterCount(s), 7);
   const p = chapterProgress(s);
   assertEqual([p.palier, p.titre, p.icone, p.intro], [true, P()[0].titre, P()[0].icone, '']);
   // rechargée, la partie garde son palier (pas de nouveau format : le champ n'existe que dans une partie neuve)
   const relue = migrate(JSON.parse(JSON.stringify(s)));
-  assertEqual([relue.palier, paliersSuivis(relue)], [1, true]);
+  assertEqual(relue.palier, 1);
 });
 
 test('chaque objectif du chantier se compte, et un champ absent compte 0', () => {
@@ -258,44 +252,27 @@ test('palier 7 « Un village de dix » : trois styles mêlés ; dix villageois, 
   assertEqual(completeChapter(s).ok, false, 'fini, rien ne se recompte');
 });
 
-test('les points de technologie, l\'XP et les plans tombent comme avec les chapitres', () => {
-  const finir = (s) => { for (let i = 0; i < 7; i++) assert(completeChapter(s).ok, `palier ${i + 1}`); return s; };
-  const ile = finir(partie(4));
-  const chap = partie(4);
-  delete chap.palier;
-  finir(chap);
-  assertEqual([paliersSuivis(ile), paliersSuivis(chap)], [true, false]);
-  assertEqual(ile.progression.xp, chap.progression.xp, 'l\'XP');
-  assertEqual(Object.keys(ile.plans.connus).sort(), Object.keys(chap.plans.connus).sort(), 'les plans');
-  assertEqual(ile.campagne.annonces.map((a) => a.recompense.plans), chap.campagne.annonces.map((a) => a.recompense.plans), 'les plans, palier par palier');
-  assertEqual([ile.campagne.fini, chapterReached(ile)], [true, 8]);
+test('l\'XP et les plans des paliers tombent, palier par palier', () => {
+  const s = partie(4);
+  const xp0 = s.progression.xp;
+  for (let i = 0; i < 7; i++) assert(completeChapter(s).ok, `palier ${i + 1}`);
+  const xp = DATA.NIVEAUX.CHAPITRES_XP.reduce((a, b) => a + b, 0);
+  assert(s.progression.xp >= xp0 + xp, 'l\'XP des sept paliers');
+  assertEqual(s.campagne.annonces.map((a) => a.recompense.plans.length > 0 || Object.keys(a.recompense.objets).length > 0), P().map(() => true), 'chaque palier donne sa récompense');
+  assertEqual([s.campagne.fini, chapterReached(s)], [true, 8]);
 });
 
-test('aucun texte des chapitres ni du courrier n\'est lu avec ACTIF', () => {
-  const lus = [];
-  const L = DATA.CHAPITRES.liste;
-  const avant = L.map((ch) => ({ ...ch }));
-  L.forEach((ch, i) => {
-    for (const k of ['intro', 'introSauvage', 'etape']) {
-      if (!(k in ch)) continue;
-      Object.defineProperty(ch, k, { configurable: true, enumerable: true, get: () => { lus.push(`${i + 1}.${k}`); return ''; } });
-    }
-  });
-  try {
-    const s = createNewGame(2, { nom: 'Martin' });
-    for (let n = 1; n <= 8; n++) {
-      chapterProgress(s);
-      updateChapters(s);
-      if (n <= 7) completeChapter(s);
-    }
-    assertEqual(s.campagne.fini, true);
-    testGoToChapter(s, 3);
+test('aucune carte postale ni lettre au fil des paliers', () => {
+  const s = createNewGame(2, { nom: 'Martin' });
+  for (let n = 1; n <= 8; n++) {
     chapterProgress(s);
-    assertEqual(lus, [], 'aucune intro lue');
-    assertEqual(s.courrier, [], 'aucune lettre, aucune carte postale');
-  } finally {
-    L.forEach((ch, i) => { for (const k of ['intro', 'introSauvage', 'etape']) if (k in avant[i]) Object.defineProperty(ch, k, { configurable: true, enumerable: true, writable: true, value: avant[i][k] }); });
+    updateChapters(s);
+    if (n <= 7) completeChapter(s);
   }
+  assertEqual(s.campagne.fini, true);
+  testGoToChapter(s, 3);
+  chapterProgress(s);
+  assertEqual(s.courrier, [], 'aucune lettre, aucune carte postale');
 });
 
 test('les objectifs du jour : la semaine du nouveau départ, sans phrase d\'ambiance ; le port et le village tirés', () => {

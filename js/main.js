@@ -82,9 +82,9 @@ for (const it of Object.values(DATA.OBJETS)) {
 setEmojiNames(Object.fromEntries(Object.entries(emojiNames).filter(([, nom]) => nom)));
 watchEmojis(); // emojis → icônes en pixel art partout dans la page (pixel-emoji.js)
 
-// Lot 9 : les chapitres proposés par le mode test viennent de DATA.
+// Lot 9 : les paliers de l'île proposés par le mode test viennent de DATA.
 document.getElementById('test-chapter').innerHTML =
-  DATA.CHAPITRES.liste.map((ch, i) => `<option value="${i + 1}">${i + 1} · ${ch.titre}</option>`).join('') +
+  DATA.VILLAGE.PALIERS.map((ch, i) => `<option value="${i + 1}">${i + 1} · ${ch.titre}</option>`).join('') +
   `<option value="${chapterCount() + 1}">Jeu libre (fin)</option>`;
 
 // Le chargement (docs/perf.md).

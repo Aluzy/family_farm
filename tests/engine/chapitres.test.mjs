@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/chapitres.test.mjs (ou node tests/run-tests.mjs chapitres).
    ========================================================================== */
 
-import { addItem, plant, water, chapterProgress, chapterReached, completeChapter, createInitialState, DATA, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters } from '../../js/engine/index.js';
+import { addItem, plant, water, chapterProgress, chapterReached, completeChapter, createInitialState, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters } from '../../js/engine/index.js';
 import { assert, assertEqual, atChapter, atelier, farm, fillSheep, garden, kwh, ml, OBJECTIFS_MONDE, plantRipe, reach, runFor, sleepOnce, test, testBase } from './aide.mjs';
 
 /* ---------- Lot 9 : chapitres ---------- */
@@ -12,30 +12,6 @@ import { assert, assertEqual, atChapter, atelier, farm, fillSheep, garden, kwh, 
 function okList(s) {
   return chapterProgress(s).objectifs.filter((o) => !OBJECTIFS_MONDE.includes(o.type)).map((o) => o.ok);
 }
-
-test('DATA Lot 9 : sept chapitres, objectifs (version 1.7 : ils ne débloquent plus rien)', () => {
-  const L = DATA.CHAPITRES.liste;
-  // le lot 6 : les titres d'un foyer qui prend vie ; l'ancien titre, l'étape de la ferme, en sous-titre
-  assertEqual(L.map((c) => c.titre), ['Notre nouveau chez-nous', 'Une maison à notre image', 'Les premiers animaux', 'Les plaisirs de la cuisine', 'Une ferme pleine de vie', 'Au rythme de la nature', 'Notre petit coin de paradis']);
-  assertEqual(L.map((c) => c.etape), ['L\'héritage', 'Le grenier', 'Le poulailler', 'Le four et le livre de recette', 'Le troupeau', 'Toute l\'année', 'La ferme accomplie']);
-  assertEqual(L.map((c) => c.debloque), [undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
-  assertEqual(L.map((c) => c.objectifs.map((o) => [o.type, o.cible])), [
-    [['maison', 1], ['panneau', 1], ['houe', 1], ['labours', 6], ['semis', 6], ['arrosees', 6], ['recoltes', 1]],
-    [['niveau', 2], ['cultures', 4], ['silo', 1], ['semisBle', 1], ['siloBle', 50], ['caleche', 50]],
-    [['pontes', 7], ['amis', 1], ['objet', 4], ['hameaux', 1]],
-    [['pains', 5], ['plats', 3], ['objet', 1], ['objet', 1], ['monde', 10]],
-    [['laines', 10], ['repas', 1], ['hameaux', 3], ['pecheMer', 1]],
-    [['projets', 1], ['achatsHameaux', 5], ['faune', 6]],
-    [['styles', 3], ['plans', 7], ['hameaux', 5], ['monde', 15]],
-  ]);
-  // fiche 9b : chaque chapitre après le premier a ses objectifs du grand monde, aucun ne demande la
-  // ville, le Marché ou le train
-  for (const ch of L.slice(1)) assert(ch.objectifs.some((o) => OBJECTIFS_MONDE.includes(o.type)), `${ch.titre} : un objectif du monde`);
-  // version 1.22 : le chapitre 3 demande du minerai de fer, le 4 un lingot
-  assertEqual([L[2].objectifs[2].item, L[3].objectifs[2].item], ['minerai_fer', 'lingot_fer']);
-  assertEqual(DATA.AUTONOMIE, undefined, "l'autonomie a quitté le jeu");
-  assertEqual(DATA.CHAPITRES.ELEMENTS, undefined, 'les libellés sont dans DATA.NIVEAUX.ELEMENTS');
-});
 
 test('état initial Lot 9 : chapitre 1, compteurs à zéro, historique vide', () => {
   const s = createInitialState(1);

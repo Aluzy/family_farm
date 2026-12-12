@@ -44,7 +44,6 @@ test('vendre au port (l’île : ce qu’on a, sans rien porter) : le prix de ve
   assertEqual(l.montant, r.gain);
   assertEqual(s.campagne.compteurs.ventesPort, r.gain, 'les paliers : ventesPort');
   assertEqual(objectiveValue(s, { type: 'ventesPort' }), r.gain, 'l\'objectif du palier');
-  assertEqual(objectiveValue(s, { type: 'caleche' }), r.gain, 'l\'objectif de campagne « caleche » compte les ventes au port');
   assert((s.objectifs.faits.vendre || 0) >= r.gain, 'l\'objectif du jour « vendre »');
   assert(vendreAuPort(s, 'laine', 2, ou).ok, 'la laine aussi : tout ce qui se vendait à la calèche');
 });

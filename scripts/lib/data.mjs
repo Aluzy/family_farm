@@ -803,10 +803,11 @@ export function validateData(data) {
     }
   });
   // (une culture qu'aucun niveau ne cite est disponible dès le niveau 1)
-  // le lot 6 : la récompense d'un chapitre (des plans de meubles de collection, des objets)
+  // le lot 6 : la récompense d'un palier de l'île (des plans de meubles de collection, des objets)
   const plansCollections = new Set(Object.values((data.PLANS && data.PLANS.COLLECTIONS) || {}).flatMap((c) => c.plans || []));
-  data.CHAPITRES.liste.forEach((ch, i) => {
-    const r = ch.recompense, where = `CHAPITRES.liste[${i}].recompense`;
+  const PALIERS_ILE = (data.VILLAGE && data.VILLAGE.PALIERS) || [];
+  PALIERS_ILE.forEach((ch, i) => {
+    const r = ch.recompense, where = `VILLAGE.PALIERS[${i}].recompense`;
     if (r === undefined) return;
     for (const id of r.plans || []) if (!plansCollections.has(id)) err(where, `${id} : un meuble d'une collection de plans`);
     for (const [id, n] of Object.entries(r.objets || {})) {
@@ -814,8 +815,8 @@ export function validateData(data) {
       if (!(isInt(n) && n > 0)) err(where, `${id} : un nombre entier positif`);
     }
   });
-  if (!Array.isArray(N.CHAPITRES_XP) || N.CHAPITRES_XP.length !== data.CHAPITRES.liste.length) err('NIVEAUX.CHAPITRES_XP', 'un nombre par chapitre');
-  if (!Array.isArray(N.CHAPITRE_NIVEAU) || N.CHAPITRE_NIVEAU.length !== data.CHAPITRES.liste.length + 1) err('NIVEAUX.CHAPITRE_NIVEAU', 'un niveau par chapitre, plus un pour la campagne finie');
+  if (!Array.isArray(N.CHAPITRES_XP) || N.CHAPITRES_XP.length !== PALIERS_ILE.length) err('NIVEAUX.CHAPITRES_XP', 'un nombre par palier');
+  if (!Array.isArray(N.CHAPITRE_NIVEAU) || N.CHAPITRE_NIVEAU.length !== PALIERS_ILE.length + 1) err('NIVEAUX.CHAPITRE_NIVEAU', 'un niveau par palier, plus un pour les paliers finis');
 
   // Le chantier « l'île à bâtir », fiche I4 : les prix des filières. Toute transformation (une recette de l'Atelier qui
   // rend un objet, une transformation des stations, une recette d'artisan de VILLAGE.PRIX.ARTISANS) porte un coefPrix

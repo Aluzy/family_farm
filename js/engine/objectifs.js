@@ -6,10 +6,9 @@ import { atelierConstruit } from './atelier.js';
 import { blocsPoses } from './blocs.js';
 import { hasHoe } from './crops.js';
 import { aArrosoir, puitsPose } from './arrosoir.js';
-import { butBoussole } from './monde-vu.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
-import { farmSeed, farmTerrain } from './terrain.js';
+import { farmSeed } from './terrain.js';
 import { marcheOuvert } from './devices.js';
 import { hasTool } from './outils.js';
 import { cowCount } from './animals.js';
@@ -18,7 +17,7 @@ import { didacticielIleActif } from './didacticiel-ile.js';
 
 /* ---------- les objectifs du jour (la refonte du didacticiel, lot 2) ----------
    Une nouvelle partie (commencerObjectifs) commence dans son abri (abri-depart.js) avec la première semaine
-   d'objectifs (DATA.OBJECTIFS.SEMAINE) : chaque jour, deux ou trois objectifs, chacun ses tâches. Une tâche
+   d'objectifs (DATA.VILLAGE.OBJECTIFS.SEMAINE) : chaque jour, deux ou trois objectifs, chacun ses tâches. Une tâche
    « etat » (quoi : ce qui doit être vrai : l'Atelier posé, la houe, le puits…) reste faite une fois atteinte ;
    une tâche « compte » compte ce qui est fait depuis le début du jour (objectifs-compte.js : noterObjectif).
    Le jour fini (majObjectifs, à chaque rendu), sa récompense (XP, pièces, objets) ; le suivant commence le
@@ -30,7 +29,6 @@ import { didacticielIleActif } from './didacticiel-ile.js';
    objectifs-compte.js), atteints ([quoi] : les états atteints), base ({ pris : les prises du monde au début du
    jour }), recu (le jour du jeu où sa récompense a été donnée, ou null), tire (après la semaine : le jour tiré,
    { titre, intro, recompense, objectifs }), changes (les objectifs changés aujourd'hui) }.
-   Une partie d'avant (state.didacticiel) n'en a pas : elle garde son didacticiel. Voir docs/jeu.md.
 
    L'île à bâtir (fiche I7a) : la semaine est celle du nouveau départ
    (DATA.VILLAGE.OBJECTIFS.SEMAINE : sans phrase d'ambiance, ni hameau ni calèche) et les objectifs tirés gagnent
@@ -39,29 +37,15 @@ import { didacticielIleActif } from './didacticiel-ile.js';
    l'île finisse (state.objectifs.attente) et ne le répète pas ; un de ses objectifs se change aussi, une fois par
    jour (state.objectifs.remplaces : { id de l'objectif de la semaine: l'objectif tiré qui le remplace }). */
 
-const ileObjectifs = (state) => (DATA.VILLAGE && DATA.VILLAGE.OBJECTIFS) || null;
-export function semaineDe(state) {
-  const I = ileObjectifs(state);
-  return (I && Array.isArray(I.SEMAINE) && I.SEMAINE) || DATA.OBJECTIFS.SEMAINE;
+// La première semaine : celle de l'île (la semaine d'avant, avec la calèche et les hameaux, est retirée).
+export function semaineDe() {
+  return DATA.VILLAGE.OBJECTIFS.SEMAINE;
 }
 const SEMAINE = (state) => semaineDe(state);
 
-// Le personnage est-il hors de la ferme (sa case : state.monde.ici, que la carte donne à chaque pas) ?
-function horsDeLaFerme(state) {
-  const t = state.monde && state.monde.ici,
-    T = farmTerrain(state),
-    F = T.FERME;
-  if (!F || !Number.isInteger(t)) return false;
-  const c = t % T.LARGEUR,
-    r = Math.floor(t / T.LARGEUR);
-  return c < F.X || r < F.Y || c >= F.X + F.LARGEUR || r >= F.Y + F.HAUTEUR;
-}
 const prises = (state) => Object.keys((state.monde && state.monde.pris) || {}).length;
 
 // Les états qu'une tâche « etat » peut demander : vrai quand c'est fait.
-// Les hameaux d'avant que la partie a vus (state.monde.hameaux ; une partie de l'île n'en a pas : ses objectifs n'en
-// demandent pas).
-const hameauxVus = (s) => (s.monde && s.monde.hameaux && typeof s.monde.hameaux === 'object' ? s.monde.hameaux : {});
 
 const ETATS = {
   atelier: (s) => atelierConstruit(s),
@@ -72,10 +56,7 @@ const ETATS = {
   puits: (s) => puitsPose(s),
   arrosoir: (s) => aArrosoir(s),
   cuisiniere: (s) => Object.values(blocsPoses(s)).includes('cuisiniere'),
-  sortie: (s) => horsDeLaFerme(s),
   prise_monde: (s) => prises(s) > ((s.objectifs.base && s.objectifs.base.pris) || 0),
-  boussole_hameau: (s) => { const b = butBoussole(s); return !!(b && b.sorte === 'hameau'); },
-  hameau: (s) => Object.keys(hameauxVus(s)).length > 0,
 };
 export const ETATS_OBJECTIFS = Object.keys(ETATS);
 
@@ -101,7 +82,6 @@ const SI = {
   marche: (s) => marcheOuvert(s),
   poules: (s) => !!(s.poulailler && s.poulailler.poules > 0),
   vaches: (s) => cowCount(s) > 0,
-  hameau: (s) => Object.keys(hameauxVus(s)).length > 0,
   // le chantier « l'île à bâtir » (fiche I7a), lus de façon défensive : un villageois installé (state.villageois,
   // fiche I3a), une commande du bac en cours (state.port.commandes, fiche I1c)
   villageois: (s) => Array.isArray(s.villageois) && s.villageois.some((v) => v && typeof v === 'object'),
@@ -110,14 +90,12 @@ const SI = {
 export const SI_OBJECTIFS = Object.keys(SI);
 
 // La liste des objectifs qui se tirent : celle d'OBJECTIFS.TIRES, et celle du port et du
-// village (une entrée de même id remplace celle d'avant, à sa place ; les autres s'ajoutent à la fin).
-// (fiche I7e : sur l'île, ce qui se fait dans un hameau — `si: 'hameau'` — sort de la liste : elle n'en a pas)
-export function listeTiree(state) {
-  const I = ileObjectifs(state), L = TIRES().LISTE;
-  const ile = (I && I.TIRES && Array.isArray(I.TIRES.LISTE) && I.TIRES.LISTE) || [];
-  if (!ile.length) return L;
+// village (VILLAGE.OBJECTIFS.TIRES.LISTE ; une entrée de même id remplace celle d'avant, à sa place ; les autres
+// s'ajoutent à la fin).
+export function listeTiree() {
+  const L = TIRES().LISTE, ile = DATA.VILLAGE.OBJECTIFS.TIRES.LISTE;
   const parId = new Map(ile.map((d) => [d.id, d]));
-  return [...L.map((d) => parId.get(d.id) || d), ...ile.filter((d) => !L.some((x) => x.id === d.id))].filter((d) => d.si !== 'hameau');
+  return [...L.map((d) => parId.get(d.id) || d), ...ile.filter((d) => !L.some((x) => x.id === d.id))];
 }
 
 // Les objectifs de la liste que la partie peut faire aujourd'hui.

@@ -11,8 +11,6 @@ import { craftStatus } from '../engine/atelier.js';
 import { cibleRecette } from './atelier.js';
 import { cibleBloc } from './chantier.js';
 import { chargesArrosoir, aArrosoir } from '../engine/arrosoir.js';
-import { unlockLevel } from '../engine/levels.js';
-import { marcheOuvert } from '../engine/devices.js';
 import { buildMode, arrosoirMode, hoeMode, scytheMode, state } from './store.js';
 import { menuOpen, stageWindow } from './stage-windows.js';
 import { roueOuverte } from './outils.js';
@@ -102,10 +100,6 @@ export const ETAPES_UI = {
       : stageWindow ? prendreOutil('<b>hache</b>')
       : 'Dehors, tout se récolte avec les gestes de la ferme : coupe un <b>arbre</b> à la hache, casse un <b>rocher</b> à la pioche, ou ramasse à la main des <b>mûres</b>, des champignons, des galets… (touche-les).'),
     cible: () => (tenu('hache') || tenu('pioche') ? null : outil('hache')),
-  },
-  caleche: {
-    texte: () => (marcheOuvert(state) ? 'Le <b>port</b>, au bout du chemin, achète ce que tu produis : va y <b>vendre</b> quelque chose (une récolte, du bois, des mûres…), ou passe cette étape.'
-      : `Le <b>port</b>, au bout du chemin, commercera avec toi dès le niveau ${unlockLevel('marche')} : passe cette étape en attendant.`),
   },
 };
 

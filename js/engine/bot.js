@@ -46,7 +46,6 @@ import {
 import { maisonsLibres, plafondVillageois, trouverVillageois, villageoisDe } from './villageois.js';
 import { attribuer, donnerOutil, postesDe, reprendreOutil, tacheDef, tacheManque } from './taches.js';
 import { soldeLePlusBas } from './tableau.js';
-import { paliersSuivis } from './paliers.js';
 import { chargesArrosoir, chargesPlein, puitsCases, puitsPose, remplirArrosoir } from './arrosoir.js';
 import { atelierConstruit, buildAtelier, commerceQuiLeFait, craft, craftStatus, ramassables, ramasser } from './atelier.js';
 import { commencerObjectifs, majObjectifs } from './objectifs.js';
@@ -215,7 +214,7 @@ export function botVillageois(state) {
   botIle(state);
   if (!S) return;
   const V = villageoisDe(state);
-  const palier = paliersSuivis(state) ? state.palier : Infinity;
+  const palier = state.palier || 1;
   // (l'île : la place posée, il bâtit la maison du premier villageois sans attendre son palier)
   if ((palier >= S.MAISON_PALIER || (estPartieIle(state) && casePlace(state) !== null)) && !maisonsLibres(state).length && !V.some((v) => v.maison === null || v.maison === undefined)
     && (V.length === 0 || V.length < plafondVillageois(state))) {
@@ -341,7 +340,7 @@ function botPiecesDuCommerce(state, o, n) {
 // murs d'un coup : testLocalCommerce ; les clous et charnières qu'une forge fait désormais, achetés à son comptoir),
 // puis il décide l'ouverture quand tout y est. → l'id du commerce ouvert aujourd'hui, ou null.
 function botUnCommerce(state, V, S) {
-  const d = defCommerce(S.SORTE), palier = paliersSuivis(state) ? state.palier : Infinity;
+  const d = defCommerce(S.SORTE), palier = state.palier || 1;
   if (palier < (S.PALIER || 1)) return null;
   const adultes = V.filter((v) => !v.enfant && !v.accueil && !commerceDuVillageois(state, v.id));
   if (!adultes.length) return null;
@@ -592,14 +591,6 @@ function botHasSeed(state, culture) {
   return seedStock(state, culture) >= 1 - EPS || botBuySeed(state, seedItem(culture));
 }
 
-// Vrai tant que l'objectif « carottes récoltées » du chapitre en cours n'est pas
-// couvert par les récoltes faites et les carottes déjà en terre.
-function botWantsCarrots(state) {
-  const obj = objectiveDef('carottes');
-  if (!obj || chapterReached(state) > objectiveChapter('carottes')) return false;
-  const inGround = allPlots(state).filter((p) => p.culture === 'carotte').length * DATA.CULTURES.carotte.rendement;
-  return state.campagne.compteurs.carottes + inGround < obj.cible;
-}
 
 // Une culture de plein champ (blé, tournesol, riz, houblon).
 export function botIsFieldCrop(culture) {
@@ -641,7 +632,6 @@ function botPickCrop(state, plot) {
   const foods = options.filter((c) => !botIsFieldCrop(c) && DATA.OBJETS[cropProduct(c)].mangeable)
     .sort((a, b) => presence(a) - presence(b) || botCropScore(b) - botCropScore(a));
   // l'objectif du chapitre 2 demande des carottes : elles passent devant
-  if (botWantsCarrots(state)) foods.sort((a, b) => (b === 'carotte') - (a === 'carotte'));
   return foods.find((c) => botHasSeed(state, c)) || null;
 }
 

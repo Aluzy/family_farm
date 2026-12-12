@@ -588,7 +588,7 @@
     },
     "//PALIERS": [
       "Les paliers de l'île (fiche I7a, js/engine/paliers.js) : une partie neuve suit ces sept paliers à la",
-      "place des sept chapitres de la campagne (data/campaign.json), sans introduction ni personnage : un titre, une",
+      "place des sept chapitres de la campagne d'avant (retirés), sans introduction ni personnage : un titre, une",
       "icône, des objectifs, une récompense. Le palier n tient la place du chapitre n : il rapporte les mêmes points de",
       "technologie (ARBRE.POINTS.CHAPITRES) et la même XP (NIVEAUX.CHAPITRES_XP), ouvre les mêmes paliers de l'arbre ;",
       "sa récompense reprend les plans et le décor du chapitre, et ce que le courrier offrait (il n'y en a plus sur",
