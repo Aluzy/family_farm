@@ -856,8 +856,6 @@ village ; E15 et E17 les projets ; E16 les dons.
 - **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés
   par la bourse du village (§ 9.6). Les garder distincts ou les fondre.
 - **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; ses commandes existent.
-- **Des textes d'avant** : la note du niveau 3 parle encore de « la calèche » (`NIVEAUX.ELEMENTS.marche`), les phrases
-  d'arrivée de « j'arrive par le bac » (`VILLAGE.ARRIVEE.PHRASES`).
 - **L'ancien parcours** (chapitres, ancien didacticiel, `abri-depart`) reste dans le code derrière les paliers.
 - **Les pénalités** : toutes coupées ; à décider si l'une revient.
 - **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.

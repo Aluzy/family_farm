@@ -30,7 +30,7 @@
       "JOURNAL": 7,
       "TOC": "Toc, toc !",
       "PHRASES": [
-        "Je suis {prenom}, j'arrive par le bac : c'est ma maison ?",
+        "Je suis {prenom}, on m'a dit qu'une maison m'attendait : c'est celle-ci ?",
         "Moi, c'est {prenom}. Merci pour la maison, je m'installe !",
         "{prenom}, pour te servir : me voilà chez moi."
       ]
@@ -1738,7 +1738,7 @@
     "NIVEAU_DEPART": 1,
     "PORTEE": 3,
     "HEURES": [6, 21],
-    "ELEMENT": { "nom": "Le port", "icone": "⚓", "note": "au comptoir de la halle, au bout du chemin : vends tes récoltes, achète des graines" },
+    "ELEMENT": { "nom": "Le port", "icone": "⚓", "note": "sa halle sur la rive, une fois le village fondé : vends-y tes récoltes ; le bac passe prendre les caisses et apporte des commandes" },
     "PLAN": { "QUAI": 12, "LARGEUR": 2, "EAU": 3, "HALLE": [6, 4], "FERME": 80, "LOIN": 100, "HAMEAU": 26, "LIEUX": 12, "PRIX_MAX": 2400, "PAS": 2, "ESSAIS": 8 },
     "NIVEAUX": [
       { "quai": 8, "ajoute": ["halle", "comptoir", "balance", "cale", "panneau", "lanternes"], "commandes": 2 },

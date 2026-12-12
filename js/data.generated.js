@@ -6544,7 +6544,7 @@ export const RAW_DATA = {
           "Le temps est doux, aujourd'hui.",
           "Chez nous, on parle de ta famille.",
           "Ça fait du bien de s'asseoir un peu.",
-          "Tu as vu la calèche, ce matin ?"
+          "Tu as vu passer le bac, ce matin ?"
         ],
         "MERCI": ["Merci pour ce repas, c'était délicieux !", "Quel bon moment. À bientôt !", "Merci ! Je reviendrai avec plaisir."],
         "SEUL": ["Personne à table… Je reviendrai une autre fois.", "Tu étais occupé, on dirait. Ce n'est rien !"],
@@ -6836,7 +6836,7 @@ export const RAW_DATA = {
       "JOURNAL": 7,
       "TOC": "Toc, toc !",
       "PHRASES": [
-        "Je suis {prenom}, j'arrive par le bac : c'est ma maison ?",
+        "Je suis {prenom}, on m'a dit qu'une maison m'attendait : c'est celle-ci ?",
         "Moi, c'est {prenom}. Merci pour la maison, je m'installe !",
         "{prenom}, pour te servir : me voilà chez moi."
       ]
@@ -8921,7 +8921,11 @@ export const RAW_DATA = {
     "NIVEAU_DEPART": 1,
     "PORTEE": 3,
     "HEURES": [6, 21],
-    "ELEMENT": { "nom": "Le port", "icone": "⚓", "note": "au comptoir de la halle, au bout du chemin : vends tes récoltes, achète des graines" },
+    "ELEMENT": {
+      "nom": "Le port",
+      "icone": "⚓",
+      "note": "sa halle sur la rive, une fois le village fondé : vends-y tes récoltes ; le bac passe prendre les caisses et apporte des commandes"
+    },
     "PLAN": {
       "QUAI": 12,
       "LARGEUR": 2,
