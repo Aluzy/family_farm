@@ -13,7 +13,7 @@ import { executer } from './commandes.js';
 import { bourseVillage, comptesVillage, projetBati, taxeEstimee, tauxTaxe } from '../engine/ile/economie.js';
 import { cleQuiManque, projetEnCours } from '../engine/ile/projets.js';
 import { capacitePlace, casePort, villageFonde } from '../engine/ile/village.js';
-import { bilanCommerce, commercesOuverts } from '../engine/artisans.js';
+import { bilanCommerce, commercesOuverts, commercesPourLaFiche, nomCommerce } from '../engine/artisans.js';
 import { caseCommun, casesDuCommun, casesPrisesCommun } from '../engine/bourse.js';
 import { niveauPort } from '../engine/port.js';
 import { quiFaitQuoi } from '../engine/taches.js';
@@ -21,6 +21,7 @@ import { nomAffiche } from '../engine/noms.js';
 import { ficheVillageois, maisonsLibres, trouverVillageois, villageoisDe } from '../engine/villageois.js';
 import { HUMEUR_ICONE, portrait } from './villageois.js';
 import { registerActions } from './actions.js';
+import { gestePermis } from './en-ligne.js';
 import { applyResult } from './game-actions.js';
 import { refresh } from './render.js';
 import { state } from './store.js';
@@ -183,9 +184,76 @@ function economieHtml() {
     </div>`;
 }
 
+/* -- les onglets : la gestion du village, les vocations (qui a l'envie d'un commerce : ses conditions, « Lui confier »
+   quand le local est bâti). Les onglets passent par l'action « stage-open » (data-onglet : js/ui/stage.js). -- */
+const ONGLETS = [
+  { id: 'village', icon: '🏛️', label: 'Le village' },
+  { id: 'vocations', icon: '💭', label: 'Vocations' },
+];
+let onglet = 'village';
+export function ouvrirOngletMairie(id) {
+  onglet = ONGLETS.some((t) => t.id === id) ? id : 'village';
+}
+export function ongletsMairie() {
+  if (!projetBati(state, 'mairie')) return '';
+  return `<div class="subtabs" role="group" aria-label="Sections">${ONGLETS.map(
+    (t) =>
+      `<button type="button" class="subtab-btn${t.id === onglet ? ' active' : ''}" data-action="stage-open" data-window="mairie" data-onglet="${t.id}" aria-pressed="${t.id === onglet}" title="${t.label}"><span class="subtab-icon" aria-hidden="true">${t.icon}</span><span class="subtab-label">${t.label}</span></button>`,
+  ).join('')}</div>`;
+}
+
+// Une condition : ✅ ou ⏳ et ses mots courts ; la phrase entière au survol et aux lecteurs d'écran.
+const puce = (k) =>
+  k
+    ? `<li title="${escapeHtml(k.texte)}">${k.ok ? '✅' : '⏳'} <span aria-hidden="true">${escapeHtml(k.court || k.texte)}</span><span class="visually-hidden">${escapeHtml(k.texte)}</span></li>`
+    : '';
+
+// Les vocations : chaque villageois qui a l'envie d'un commerce (ou en tient un), commerce par commerce.
+export function vocationsHtml() {
+  const lignes = [];
+  for (const v of (state.villageois || []).filter((x) => !x.enfant)) {
+    for (const x of commercesPourLaFiche(state, v.id)) lignes.push({ v, x });
+  }
+  if (!lignes.length)
+    return `<div class="cards"><div class="card"><span class="card-title"><span>💭 Les vocations</span></span>
+      <p class="muted">Personne n'a encore l'envie d'un commerce. Un villageois en a envie après quelques jours à la tâche du métier (le bois pour le menuisier, la pierre pour le forgeron…).</p></div></div>`;
+  const carte = ({ v, x }) => {
+    const e = escapeHtml(v.id),
+      f = ficheVillageois(state, v.id) || v;
+    const fiche = `<button type="button" class="villageois-ligne mairie-habitant" data-action="villageois-fiche" data-id="${e}" title="La fiche de ${escapeHtml(v.prenom)}"><span class="villageois-portrait">${portrait(f)}</span><strong>${escapeHtml(v.prenom)}</strong></button>`;
+    let corps;
+    if (x.commerce) {
+      corps = `<p>${x.commerce.second === v.id ? 'Y travaille, en second' : 'Le tient'} : <button type="button" class="btn small" data-action="stage-open" data-window="commerce" data-commerce="${escapeHtml(x.commerce.id)}">${x.icone} ${escapeHtml(nomCommerce(state, x.commerce))}</button></p>`;
+    } else if (x.rejoindre) {
+      const R = x.rejoindre.conditions,
+        cid = escapeHtml(x.rejoindre.commerce.id);
+      corps = `<ul class="commerce-conditions">${['village', 'envie', 'amitie', 'poste'].map((k) => puce(R[k])).join('')}</ul>
+        ${gestePermis('commerce.rejoindre', { id: v.id, commerce: x.rejoindre.commerce.id }) ? `<button type="button" class="btn small primary" data-action="commerce-rejoindre" data-id="${e}" data-commerce="${cid}"${R.ok ? '' : ' disabled'}>${x.icone} Le rejoindre en second</button>` : ''}`;
+    } else {
+      const C = x.conditions;
+      const bouton = !C.local.ok
+        ? `<span class="muted">🏗️ Le local n'est pas bâti.</span>`
+        : gestePermis('commerce.ouvrir', { id: v.id, sorte: x.sorte })
+          ? `<button type="button" class="btn small primary" data-action="commerce-ouvrir" data-id="${e}" data-sorte="${escapeHtml(x.sorte)}"${C.ok ? '' : ' disabled'}>${x.icone} Lui confier</button>`
+          : '<span class="muted">🔒 Le propriétaire de l\'île en décide.</span>';
+      corps = `<ul class="commerce-conditions">${['envie', 'amitie', 'local', 'plafond']
+        .filter((k) => C[k])
+        .map((k) => puce(C[k]))
+        .join('')}</ul>${bouton}`;
+    }
+    return `<div class="card mairie-vocation"><span class="card-title"><span>${x.icone} ${escapeHtml(x.nom)}</span></span>${fiche}${corps}</div>`;
+  };
+  // (ceux à qui on peut le confier tout de suite d'abord, puis le local bâti, puis les autres ; ceux qui le tiennent à la fin)
+  const rang = ({ x }) =>
+    x.commerce ? 3 : x.conditions && x.conditions.ok ? 0 : x.conditions && x.conditions.local.ok ? 1 : 2;
+  lignes.sort((a, b) => rang(a) - rang(b));
+  return `<div class="cards">${lignes.map(carte).join('')}</div>`;
+}
+
 export function renderMairie() {
   if (!projetBati(state, 'mairie'))
     return batimentPasFiniHtml('mairie', 'Finie, son tableau en liège règle la taxe du village.');
+  if (onglet === 'vocations') return vocationsHtml();
   const nom = nomAffiche(state) || 'Le village';
   return `<div class="cards">
     <div class="card mairie-tete">

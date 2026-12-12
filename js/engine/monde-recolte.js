@@ -15,7 +15,7 @@ import { noterObjectif } from './objectifs-compte.js';
 import { estPartieIle, ileDeLaPartie } from './ile/jeu.js';
 import { reglesDeLIle } from './ile/recoltes.js';
 import { catalogue } from './ile/catalogue.js';
-import { recolter as recolterIle } from './ile/vie.js';
+import { recolter as recolterIle, refusRecolte } from './ile/vie.js';
 import { ficheDeLaPiece, semenceDe } from './ile/graines.js';
 import { exercer, maitrise, produitDeCompetence, produitDuGeste } from './competences.js';
 
@@ -139,7 +139,10 @@ function surLIle(state, o, geste) {
   if (!FICHES) { FICHES = []; for (const f of catalogue().fiches) FICHES[f.numero] = f; }
   const i = o.Y * ile.n + o.X, f = FICHES[ile.objet[i]];
   if (!f || (f.id !== o.def.nom && f.dessin.sorte !== o.def.nom)) return false;
-  return !(geste === 'cueillir' && f.dessin.planche === 'verger' && ile.etat[i] !== f.stades - 1);
+  // (à la main ou à la faux, ce qui se cueille doit être mûr : une culture sauvage, la vigne revenue à son feuillage,
+  // un fruitier sans ses fruits ; sinon l'île refuserait la récolte après coup, et le geste donnerait sans fin)
+  if (geste === 'couper' || geste === 'casser') return true;
+  return !refusRecolte(ile, i, geste === 'faucher' ? 'faux' : 'main');
 }
 
 // La pièce `id` prise (ou cueillie : v.cueilli ; fauchée : v.faux) sur l'île de la partie : sa case suit la récolte
@@ -241,7 +244,7 @@ function preparer(state, id, geste, depuis) {
   const o = lireIdMonde(id);
   if (!o || !o.regle) return { refus: fail('Il n\'y a rien à prendre ici.') };
   // (l'île de 300 × 300 : la pièce doit y être encore, et un fruitier porter ses fruits pour être cueilli)
-  if (estPartieIle(state) && !surLIle(state, o, geste)) return { refus: fail('Il n\'y a plus rien ici : ça repoussera.') };
+  if (estPartieIle(state) && !surLIle(state, o, geste)) return { refus: fail('Ce n\'est pas encore mûr, ou il n\'y a plus rien ici.') };
   const regle = regleGeste(o.regle, geste);
   if (!regle) return { refus: fail(refusGeste(o.regle.geste)) };
   o.regle = regle;

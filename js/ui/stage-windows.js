@@ -74,7 +74,7 @@ import { renderPlaceIle } from './place-ile.js';
 import { renderEcole } from './ecole.js';
 import { renderBanque } from './banque.js';
 import { renderRestaurant } from './restaurant.js';
-import { renderMairie } from './mairie.js';
+import { ongletsMairie, renderMairie } from './mairie.js';
 
 /* ---------- Fenêtres de la carte ---------- */
 
@@ -287,6 +287,7 @@ export const STAGE_WINDOWS = {
   banque: { nom: 'La banque de graines', icone: '🌱', ok: () => true, bois: true, corps: () => renderBanque() },
   mairie: {
     nom: 'La mairie', icone: '🏛️', ok: () => true, bois: true,
+    onglets: () => ongletsMairie(),
     corps: () => renderMairie(),
   },
   energie: {
@@ -315,7 +316,7 @@ export const STAGE_WINDOWS = {
   },
   // Le coffre de la maison (un appui sur lui ; le sac et le coffre, F21) : déposer, reprendre, envoyer au frigo, à la boîte.
   coffre: {
-    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre'), bois: true,
+    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre') || sortePosee(state, 'coffre_construction'), bois: true,
     corps: () => renderCoffre(),
   },
   // Les tonnelets posés dehors (un appui sur l'un d'eux) : ce qui s'y affine, y mettre une tomme ou un moût.

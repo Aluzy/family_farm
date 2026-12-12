@@ -111,6 +111,7 @@ import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
 import { portComptoirDepuisCarte } from './port.js';
 import { mesurer } from './chrono.js';
+import { ouvrirOngletMairie } from './mairie.js';
 
 
 // Le Poulailler et l'Étable, bâtis (js/engine/blocs.js, etatEnclos) : les cases libres de
@@ -1223,6 +1224,8 @@ registerActions({
     // (le lien vers un commerce : la fenêtre s'ouvre sur son onglet ; un comptoir touché : celui de son commerce, ou le
     // restaurant du village — un comptoir hors des commerces ouverts, le restaurant bâti ou en chantier)
     let w = target.dataset.window;
+    // (la mairie : l'onglet demandé, le village ou les vocations)
+    if (w === 'mairie') ouvrirOngletMairie(target.dataset.onglet);
     if (w === 'commerce') {
       const t = target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null;
       const c = t !== null && blocAt(state, t) === 'comptoir' ? commerceDuComptoir(state, t) : null;

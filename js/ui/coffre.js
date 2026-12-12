@@ -1,5 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { coffreDe, coffresPres, ecartCases, isFridgeable, lotList } from '../engine/inventory.js';
+import { coffreDe, coffresPres, ecartCases, estBlocAPoser, isFridgeable, lotList } from '../engine/inventory.js';
 import { sousPileHtml } from './etoiles.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
@@ -198,20 +198,34 @@ export function renderCoffre() {
   const coffreVide = !tries(R.coffre.contenu).length;
   const sacVide = !tries(sacEtPoche(R)).length;
   const dansPoche = !!(R.poche && choix.lieu === 'sac' && R.poche.contenu[choix.item]);
+  // (le coffre de construction : sans limite ni niveau, les blocs à poser seulement ; ils servent à tous les chantiers)
+  const chantier = !!(coffreDe(state, t) || {}).construction;
+  const blocsDuSac = Object.keys(sacEtPoche(R)).filter(estBlocAPoser).length;
+  const entete = chantier
+    ? `<span class="card-title"><span>🧱 Le coffre de construction</span><span class="muted">sans limite</span></span>
+        <span class="muted">Il ne garde que les blocs à poser (murs, sols, portes, meubles…). Ce qu'il contient sert à tous les chantiers de l'île, où qu'ils soient : la pose d'un bloc, un plan bâti par toi ou par un villageois. Les blocs que tu ranges dans un autre coffre arrivent ici d'eux-mêmes, comme ceux que donne le village pour un projet.</span>`
+    : titre('🧰', `Ce coffre · niveau ${R.coffre.niveau}`, R.coffre);
+  const toutDeposer = chantier
+    ? blocsDuSac
+      ? '<button type="button" class="btn primary" data-action="coffre-tout-deposer">Déposer tous les blocs du sac</button>'
+      : '<p class="hint">Pas de bloc à poser dans ton sac.</p>'
+    : sacVide
+      ? '<p class="hint">Ton sac est vide.</p>'
+      : '<button type="button" class="btn primary" data-action="coffre-tout-deposer">Tout déposer dans ce coffre</button>';
   return `
     <div class="cards">
       <div class="card">
-        ${titre('🧰', `Ce coffre · niveau ${R.coffre.niveau}`, R.coffre)}
-        ${grille(R.coffre.contenu, R.coffre.cases - R.coffre.prises, 'coffre')}
+        ${entete}
+        ${grille(R.coffre.contenu, chantier ? 0 : R.coffre.cases - R.coffre.prises, 'coffre')}
         ${choix.lieu === 'coffre' ? barre('coffre', max) : ''}
-        ${coffreVide ? '<p class="hint">Ce coffre est vide. Ce que font les villageois arrive au coffre le plus proche de leur poste.</p>' : ''}
+        ${coffreVide ? `<p class="hint">${chantier ? "Ce coffre est vide. Fabrique des blocs à l'Atelier, puis range-les dans un coffre." : 'Ce coffre est vide. Ce que font les villageois arrive au coffre le plus proche de leur poste.'}</p>` : ''}
         ${titre('🎒', `Ton sac · niveau ${R.sac.niveau}`, R.sac)}
         ${grille(R.sac.contenu, R.sac.cases - R.sac.prises, 'sac')}
         ${choix.lieu === 'sac' && !dansPoche ? barre('sac', max) : ''}
         ${R.poche ? `<details class="coffre-poche"${dansPoche ? ' open' : ''}><summary>🌱 Ta poche à graines · <span class="num">${R.poche.prises} / ${R.poche.cases}</span> cases</summary>${grille(R.poche.contenu, R.poche.cases - R.poche.prises, 'sac')}${dansPoche ? barre('sac', max) : ''}</details>` : ''}
-        ${sacVide ? '<p class="hint">Ton sac est vide.</p>' : '<button type="button" class="btn primary" data-action="coffre-tout-deposer">Tout déposer dans ce coffre</button>'}
-        <p class="hint">Un appui choisit une case : combien en prendre, en déposer${state.frigo && state.frigo.construit ? ', en envoyer au frigo (🧊)' : ''}${boitePosee(state) ? ' ou à la boîte (🧺)' : ''}. Une case tient ${R.pile} d'un même objet.</p>
-        ${amelioration(t)}
+        ${toutDeposer}
+        <p class="hint">Un appui choisit une case : combien en prendre, en déposer${!chantier && state.frigo && state.frigo.construit ? ', en envoyer au frigo (🧊)' : ''}${!chantier && boitePosee(state) ? ' ou à la boîte (🧺)' : ''}.${chantier ? '' : ` Une case tient ${R.pile} d'un même objet.`}</p>
+        ${chantier ? '' : amelioration(t)}
       </div>
       ${auSol(R.auSol)}
     </div>`;
@@ -255,7 +269,8 @@ function rangerLeSac() {
   let refus = null;
   for (const t of L) {
     const r = executer('coffre.toutDeposer', { coffre: t });
-    if (r && r.ok) for (const [k, n] of Object.entries(r.items)) items[k] = (items[k] || 0) + n;
+    if (r && r.ok)
+      for (const [k, n] of Object.entries({ ...r.items, ...(r.construction || {}) })) items[k] = (items[k] || 0) + n;
     else if (r && !refus) refus = r.error;
     if (!Object.keys(sacEtPoche(etatRangement(state))).length) break;
   }
@@ -275,6 +290,8 @@ function rangerLeSac() {
 function apres(r, sansPlace) {
   const ok = applyResult(r);
   if (ok && ok.ok) {
+    if (ok.construction !== undefined && ok.construction !== caseDuCoffre())
+      notify(`🧱 ${ok.n} ${nomDe(ok.item).toLowerCase()} : au coffre de construction (il garde les blocs à poser).`);
     if (ok.reste > 0) notify(sansPlace);
     persistState();
   }
@@ -347,9 +364,11 @@ registerActions({
     if (target && target.dataset && target.dataset.depuis === 'sac') return rangerLeSac();
     const r = applyResult(executer('coffre.toutDeposer', { coffre: caseDuCoffre() }));
     if (r && r.ok) {
-      notify(
-        `🧰 Au coffre : ${itemsText(r.items, 'gain')}${r.reste > 0 ? ' (le coffre est plein : le reste est resté dans ton sac)' : ''}`,
-      );
+      if (Object.keys(r.items).length)
+        notify(
+          `🧰 Au coffre : ${itemsText(r.items, 'gain')}${r.reste > 0 ? ' (le coffre est plein : le reste est resté dans ton sac)' : ''}`,
+        );
+      if (r.construction) notify(`🧱 Au coffre de construction : ${itemsText(r.construction, 'gain')}`);
       persistState();
     }
   },

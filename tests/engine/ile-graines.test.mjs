@@ -157,3 +157,34 @@ test('le gland : un arbre clair dans une clairière, un feuillu ailleurs', () =>
   assert.equal(planteSemee(ile, clairiere, 'gland', 3), 'arbre_clair');
   assert.equal(planteSemee(ile, herbe, 'gland', 3), 'feuillu');
 });
+
+test('une culture sauvage pas mûre ne se cueille pas ; la vigne cueillie attend d’être mûre à nouveau', () => {
+  const s = partie(),
+    ile = ileDeLaPartie(s),
+    fi = [];
+  for (const f of cat.fiches) fi[f.numero] = f;
+  const idDe = (f, i) => `${f.id}:${(i % ile.n) * 16 + 8},${Math.floor(i / ile.n) * 16 + 13}`;
+  let vigne = -1;
+  for (let i = 0; i < ile.objet.length; i++) {
+    const f = fi[ile.objet[i]];
+    if (f && f.id === 'vigne_sauvage') {
+      vigne = i;
+      break;
+    }
+  }
+  assert.ok(vigne >= 0, 'une vigne sauvage sur l’île');
+  const f = fi[ile.objet[vigne]];
+  ile.etat[vigne] = f.stades - 1;
+  testFillEnergy(s);
+  const avant = inventoryCounts(s).raisin || 0;
+  const r = recolterMonde(s, idDe(f, vigne), {});
+  assert.ok(r.ok, r.error);
+  const apres = inventoryCounts(s).raisin || 0;
+  assert.ok(apres > avant);
+  assert.ok(ile.etat[vigne] < f.stades - 1, 'revenue à son feuillage');
+  for (let k = 0; k < 5; k++) {
+    testFillEnergy(s);
+    assert.equal(recolterMonde(s, idDe(f, vigne), {}).ok, false, 'pas encore mûre');
+  }
+  assert.equal(inventoryCounts(s).raisin || 0, apres, 'rien de plus');
+});

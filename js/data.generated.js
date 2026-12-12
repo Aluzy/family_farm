@@ -1658,6 +1658,15 @@ export const RAW_DATA = {
     "salopette": { "nom": "Salopette solide", "icone": "👖‍🔧", "prix": 34, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "manteau_chaud": { "nom": "Manteau chaud", "icone": "🧥‍❄", "prix": 36, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "coffre": { "nom": "Coffre", "icone": "🧰", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
+    "coffre_construction": {
+      "nom": "Coffre de construction",
+      "icone": "🧰‍🟧",
+      "prix": 60,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "lanterne_tempete": { "nom": "Lanterne-tempête", "icone": "🪔", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "sac_petit": {
@@ -2374,6 +2383,12 @@ export const RAW_DATA = {
       "sac_4": { "nom": "Sac (niveau 4)", "entrees": { "tissu": 6, "lingot_fer": 2 }, "rangement": "sac", "niveau": 4 },
       "sac_5": { "nom": "Sac (niveau 5)", "entrees": { "tissu": 10, "lingot_fer": 4, "lingot_or": 1 }, "rangement": "sac", "niveau": 5 },
       "coffre": { "nom": "Coffre", "entrees": { "planche": 6 }, "sortie": { "coffre": 1 }, "coefPrix": 135 },
+      "coffre_construction": {
+        "nom": "Coffre de construction",
+        "entrees": { "planche": 16, "lingot_fer": 2 },
+        "sortie": { "coffre_construction": 1 },
+        "coefPrix": 135
+      },
       "coffre_2": { "nom": "Coffre (niveau 2)", "entrees": { "planche": 10, "lingot_fer": 1 }, "rangement": "coffre", "niveau": 2 },
       "coffre_3": { "nom": "Coffre (niveau 3)", "entrees": { "planche": 20, "lingot_fer": 3 }, "rangement": "coffre", "niveau": 3 },
       "coffre_4": { "nom": "Coffre (niveau 4)", "entrees": { "planche": 30, "lingot_fer": 6, "lingot_or": 1 }, "rangement": "coffre", "niveau": 4 },
@@ -2442,6 +2457,16 @@ export const RAW_DATA = {
       "paillasse": { "nom": "Paillasse", "objet": "paillasse", "dedans": true },
       "boite_nourriture": { "nom": "Boîte à nourriture", "objet": "boite_nourriture", "dedans": true, "bloque": true, "unique": true, "boite": true },
       "coffre": { "nom": "Coffre", "objet": "coffre", "bloque": true, "coffre": true },
+      "coffre_construction": {
+        "nom": "Coffre de construction",
+        "objet": "coffre_construction",
+        "meuble": "coffre_construction",
+        "bloque": true,
+        "coffre": true,
+        "construction": true,
+        "unique": true,
+        "tourne": true
+      },
       "boite_aux_lettres": {
         "nom": "Boîte aux lettres",
         "objet": "boite_aux_lettres",
@@ -3578,6 +3603,7 @@ export const RAW_DATA = {
           "tente",
           "paillasse",
           "coffre",
+          "coffre_construction",
           "boite_nourriture",
           "boite_aux_lettres",
           "coffre_commun",

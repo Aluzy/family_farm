@@ -117,7 +117,7 @@ export function renderPlaceIle() {
   if (!n)
     return '<p class="muted">Pose le panneau du village (Construire, onglet Jardin) : c\'est la place du village. Les villageois y arrivent.</p>';
   const info = `<p>Un projet à la fois, choisi par toi ; la bourse du village le paie dès qu'elle a la somme.</p>
-    <p>Le village donne alors les blocs du bâtiment : pose-les où tu veux. Il est fini quand son meuble clé est dans une pièce close aux bons murs.</p>`;
+    <p>Le village donne alors les blocs du bâtiment (au coffre de construction s'il est posé, sinon dans ton sac) : pose-les où tu veux. Il est fini quand son meuble clé est dans une pièce close aux bons murs.</p>`;
   return `<div class="cards">
     ${teteHtml(n)}
     <div class="card commerce-tete">

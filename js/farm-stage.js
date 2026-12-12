@@ -861,7 +861,7 @@
         // (la gomme part d'un bloc à reprendre ; sinon, d'une case où le bloc se pose, ou qui l'a déjà)
         const e = c < 0 ? false : T0.posable(c);
         if (!e || (info.gomme && e !== 'fait')) return null;
-        return { info, depart: c, cases: [c], etat: [], ok: [], seen: new Set([c]), last: { x: q.x, y: q.y }, dy };
+        return { info, depart: c, cases: [c], etat: [], ok: [], seen: info.forme === 'pinceau' ? new Set() : new Set([c]), last: { x: q.x, y: q.y }, dy };
       }
 
       traceTo(d, p) {
@@ -885,6 +885,23 @@
           const horiz = Math.abs(c1 - c0) >= Math.abs(r1 - r0), n = horiz ? c1 - c0 : r1 - r0, pas = Math.sign(n);
           L.cases = [];
           for (let k = 0; k <= Math.abs(n); k++) L.cases.push(horiz ? r0 * W + c0 + k * pas : (r0 + k * pas) * W + c0);
+        } else if (L.info.forme === 'pinceau') {
+          // le pinceau (la graine d'herbe) : autour de chaque case traversée, le cercle de 3 × 3 cases, dans l'ordre
+          const dans = L.dans || (L.dans = new Set(L.cases));
+          const steps = Math.max(1, Math.ceil(Math.hypot(wp.x - L.last.x, wp.y - L.last.y) / 4));
+          for (let k = 0; k <= steps; k++) {
+            const x = L.last.x + ((wp.x - L.last.x) * k) / steps, y = L.last.y + ((wp.y - L.last.y) * k) / steps;
+            const cx = Math.floor(x / T), cy = Math.floor(y / T), t = cy * W + cx;
+            if (L.seen.has(t) && k) continue;
+            L.seen.add(t);
+            for (let oy = -1; oy <= 1; oy++) {
+              for (let ox = -1; ox <= 1; ox++) {
+                const u = (cy + oy) * W + cx + ox;
+                if (cx + ox >= 0 && cx + ox < W && cy + oy >= 0 && !dans.has(u)) { dans.add(u); L.cases.push(u); }
+              }
+            }
+          }
+          L.last = { x: wp.x, y: wp.y };
         } else {
           // les sols : toutes les cases traversées, dans l'ordre (comme la houe)
           const steps = Math.max(1, Math.ceil(Math.hypot(wp.x - L.last.x, wp.y - L.last.y) / 4));
@@ -916,8 +933,10 @@
           return this.add.rectangle((c % W) * T + T / 2, Math.floor(c / W) * T + T / 2 - dy, T - 3, T - 3, L.ok[i] ? 0xb6f08c : 0xff8a70, fait ? 0 : 0.55)
             .setStrokeStyle(1, fait ? 0xffffff : L.ok[i] ? 0xeaffd8 : 0xffe0d8, 0.95).setDepth(1e5);
         });
+        // (le pinceau : son cercle sous le doigt)
+        if (L.info.forme === 'pinceau') this.traceMarks.push(this.add.circle(wp.x, wp.y - dy, T * 1.5, 0xb6f08c, 0.12).setStrokeStyle(1, 0xeaffd8, 0.95).setDepth(1e5 + 0.5));
         // (le compte : au-dessus de la case sous le doigt ; pour une pièce, du coin qu'il tient)
-        const fin = L.info.forme === 'piece' ? Math.max(0, r1) * W + Math.max(0, Math.min(W - 1, c1)) : L.cases[L.cases.length - 1];
+        const fin = L.info.forme === 'piece' ? Math.max(0, r1) * W + Math.max(0, Math.min(W - 1, c1)) : L.info.forme === 'pinceau' ? r1 * W + c1 : L.cases[L.cases.length - 1];
         this.traceMarks.push(this.add.text((fin % W) * T + T / 2, Math.floor(fin / W) * T - 2 - dy, L.info.gomme ? `${n} à reprendre` : L.manque ? `${n} / ${besoin} · il en manque ${L.manque}` : `${n} / ${L.info.stock}`, {
           fontFamily: 'Ferme Dialogue, sans-serif', fontSize: '8px', color: '#3a2a55', backgroundColor: '#f1e3f7', padding: { x: 2, y: 0 },
         }).setOrigin(0.5, 1).setDepth(1e5 + 1).setResolution(6));

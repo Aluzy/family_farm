@@ -347,3 +347,22 @@ test('la bulle de besoin (refonte des bulles, lot B) : l\'outil qui manque, son 
   assert(donnerOutil(s, a.id, 'hache').ok, 'on lui donne la hache');
   assert(!besoinsDesVillageois(s)[a.id] || besoinsDesVillageois(s)[a.id].icone !== DATA.HACHE.ICONE, 'la hache donnée : ce besoin s\'efface');
 });
+
+test('le bûcheron replante des arbres, le faucheur de l\'herbe, là où ils ont coupé ; ils gardent ces graines dans leur sac', async () => {
+  const { sacDuVillageois, graineAReplanter } = await import('../../js/engine/taches.js');
+  assert(graineAReplanter('bois', 'gland') && graineAReplanter('bois', 'pomme_de_pin'), 'le bûcheron : le gland, la pomme de pin');
+  assert(!graineAReplanter('bois', 'graine_herbe') && graineAReplanter('fauchage', 'graine_herbe'), 'le faucheur : la graine d\'herbe');
+  assert(!graineAReplanter('cueillette', 'gland') && !graineAReplanter('fauchage', 'gland'), 'les autres : rien');
+  for (const [tache, outil, graine] of [['bois', 'hache', 'gland'], ['fauchage', 'faux', 'graine_herbe']]) {
+    const { s, V: [v] } = ile();
+    donnerOutil(s, v.id, outil); attribuer(s, v.id, tache);
+    const I = ileDeLaPartie(s), avant = I.semis.size;
+    sacDuVillageois(v).items[graine] = [{ qty: 4, nightsLeft: null, origin: 'produit' }];
+    for (let k = 0; k < 3; k++) { journee(s); runNight(s); }
+    const plantes = [...I.semis.values()].filter((x) => x.objet === graine).length;
+    assert(I.semis.size > avant && plantes > 0, `${tache} : il a replanté (${plantes})`);
+    assert(Array.isArray(v.replanter), `${tache} : les cases à replanter`);
+    // (ses graines restent dans son sac, la nuit aussi ; rien d'autre)
+    for (const k of Object.keys(sacDuVillageois(v).items)) assert(graineAReplanter(tache, k), `${tache} : ${k} gardé`);
+  }
+});

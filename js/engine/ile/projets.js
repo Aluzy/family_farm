@@ -18,7 +18,7 @@
 */
 
 import { DATA } from '../catalog.js';
-import { addItem } from '../inventory.js';
+import { donnerBlocs } from '../inventory.js';
 import { farmTerrain } from '../terrain.js';
 import { blocsDessusPoses, blocsPoses, maisonDeBoite, pieceDe } from '../blocs.js';
 import { monterPortParLeVillage, prochainNiveau } from '../bac.js';
@@ -150,8 +150,9 @@ export function avancerProjet(state) {
   }
   p.paye = true;
   p.base = poses(state);
+  // (au coffre de construction s'il est posé, sinon au sac)
   for (const [b, n] of Object.entries(d.blocs || {}))
-    addItem(state, DATA.ATELIER.BLOCS[b] ? DATA.ATELIER.BLOCS[b].objet : b, n);
+    donnerBlocs(state, DATA.ATELIER.BLOCS[b] ? DATA.ATELIER.BLOCS[b].objet : b, n);
   return { paye: true, fini: false };
 }
 

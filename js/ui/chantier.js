@@ -95,7 +95,7 @@ const enMain = (s) => !DATA.ATELIER.BLOCS[s].meuble || s === buildMode || blocsE
 const bati = (s) => !DATA.ATELIER.BLOCS[s].semis && !DATA.ATELIER.BLOCS[s].arbre && !DATA.ATELIER.BLOCS[s].massif;
 // (seulement ceux qui sont débloqués : en main, posés, ou que l'Atelier sait fabriquer)
 const ouvert = (s) => s === buildMode || blocDebloque(state, s);
-const SORTES = () => (niveauBati() ? ETAGE_BLOCS.filter(enMain).concat(SOLS()) : niveau() ? MURS().concat(SOLS()) : Object.keys(DATA.ATELIER.BLOCS).filter(enMain)).filter(vu).filter(bati).filter(ouvert);
+const SORTES = () => (niveauBati() ? ETAGE_BLOCS.filter(enMain).concat(SOLS()) : niveau() ? MURS().concat(SOLS()) : Object.keys(DATA.ATELIER.BLOCS).filter(enMain)).filter(bati).filter(ouvert);
 
 // Les blocs qui tiennent dans une seule case du menu, qui ouvre leur bulle (quand il y en a
 // plusieurs dans l'onglet) : les fenêtres, les murs, les portes, les sols (pas le chemin, du dehors).
@@ -481,6 +481,9 @@ function quitteMeuble() {
   setBuildMode(SORTES().find((s) => autre(s) && blocsEnMain(state, s) > 0) || SORTES().find(autre) || null);
 }
 
+// La graine qui se sème au pinceau (js/farm-stage.js traceTo, forme « pinceau »).
+const PINCEAU = 'graine_herbe';
+
 // Construire en glissant (js/farm-stage.js, traceStart) : les murs (fenêtres comprises), les
 // barrières, les sols et le chemin se posent d'un glissement du doigt parti d'une case où le
 // bloc en main se pose ; au sol seulement, pas un meuble. Les murs et les barrières suivent une
@@ -491,6 +494,8 @@ function quitteMeuble() {
 export function traceInfo() {
   if (!buildMode || meubleEnMain()) return null;
   const b = DATA.ATELIER.BLOCS[buildMode];
+  // (le pinceau : la graine d'herbe se sème d'un glissement, un cercle de 3 × 3 cases autour du doigt)
+  if (b && b.objet === PINCEAU && !niveau()) return { forme: 'pinceau', stock: blocsEnMain(state, buildMode), gomme: false };
   if (!b || b.porte || b.silo || !(b.mur || (b.sol && !b.meuble) || (b.cloture && !b.portail))) return null;
   // (aux niveaux 1 et 2 : les murs, qu'on rehausse ; sur l'étage d'une pièce : murs et sols)
   if (niveau() && !niveauBati() && !b.mur && !solEnMain()) return null;
@@ -505,6 +510,7 @@ export function traceInfo() {
 export function tracePosable(c) {
   if (!buildMode) return false;
   const b = DATA.ATELIER.BLOCS[buildMode];
+  if (b && b.objet === PINCEAU) return poseStatus(state, buildMode, c).ok ? 'ok' : false;
   // sur l'étage d'une pièce : ce qui y est déjà (un mur pour un mur, un sol pour un sol), sinon
   // ce que le moteur y pose
   const L = leLotTrace(), n = L.n, g = n ? genreCase(c, L) : null;
@@ -1003,7 +1009,8 @@ registerActions({
     if (n) notify(`${DATA.ATELIER.ICONE} ${n} × ${nom} posé${n > 1 ? 's' : ''}${restants.length ? ` · il en manque ${restants.length}` : reste ? ` · encore ${reste} en main` : ' · plus rien en main'}${raison ? ` · ${raison}` : ''}`);
     else if (raison && !restants.length) notify(raison);
     // (il en manque : leurs plans fantômes, F23 lot E)
-    if (restants.length) poserLesPlans(sorte, restants);
+    // (le pinceau sème ce qu'il a en main, pas de plans)
+    if (restants.length && DATA.ATELIER.BLOCS[sorte].objet !== PINCEAU) poserLesPlans(sorte, restants);
   },
   // La fenêtre des plans (poserLesPlans) : ceux qu'on peut bâtir, bâtis dans l'ordre du tracé, jusqu'au premier qui
   // manque de quoi (sans inverse : la fabrication ne se défait pas ; Annuler retire les plans qui restent).

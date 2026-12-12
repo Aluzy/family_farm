@@ -42,6 +42,8 @@ import {
   takeItem,
   countItem,
   viderAuCoffre,
+  coffreConstruction,
+  estBlocAPoser,
 } from './inventory.js';
 import { fridgeCapacity, fridgeLots, fridgeRoom } from './fridge.js';
 import { boiteCount, boiteItems, placeBoite, rangementCommun } from './repas.js';
@@ -81,6 +83,7 @@ function leCoffre(state, t) {
 const PAS_DE_COFFRE = "Il n'y a pas de coffre ici.";
 // (F23 lot C : le coffre de la maison d'un villageois est à lui : on n'y touche pas)
 const SIEN = "Ce coffre est celui d'un villageois : il y range ses affaires.";
+const CONSTRUCTION = 'Le coffre de construction ne garde que les blocs à poser (murs, sols, portes, meubles…).';
 
 /**
  * Ce qui attend au sol en tas, tombé d'un sac plein ou d'un coffre plein (inventory.js poserAuSol) : { item: quantité }.
@@ -134,15 +137,24 @@ export function etatRangement(state, t = null) {
 /**
  * Pose `qty` unités de `item` du sac au coffre de la case `t` (autant qu'il y tient). → { ok, n, reste } ou le refus.
  * @param {object} state
- * @param {number} t
+ * @param {number} touche  la case du coffre touché
  * @param {string} item
  * @param {number} qty
  */
-export function deposerAuCoffre(state, t, item, qty) {
-  const k = leCoffre(state, t);
+export function deposerAuCoffre(state, touche, item, qty) {
+  let t = touche;
+  let k = leCoffre(state, t);
   if (!k) return fail(PAS_DE_COFFRE);
   if (typeof k.a === 'string') return fail(SIEN);
   if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
+  // (le coffre de construction ne garde que les blocs à poser ; un bloc à poser envoyé à un autre coffre y va de
+  // lui-même, s'il est posé : `construction`, sa case)
+  const K = coffreConstruction(state);
+  if (k.construction && !estBlocAPoser(item)) return fail(CONSTRUCTION);
+  if (K && !k.construction && estBlocAPoser(item)) {
+    t = K.case;
+    k = leCoffre(state, t);
+  }
   const voulu = Math.min(entier(qty), countSac(state, item));
   if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ton sac.`);
   const n = Math.min(voulu, placeAuCoffre(state, item, Number(t)));
@@ -154,7 +166,7 @@ export function deposerAuCoffre(state, t, item, qty) {
     dans = lotList(C, item);
   pushLots(dans, pris);
   C[item] = dans;
-  return { ok: true, n, reste: voulu - n };
+  return { ok: true, n, reste: voulu - n, ...(k.construction ? { construction: Number(t), item } : {}) };
 }
 
 /**
@@ -219,20 +231,27 @@ export function reprendreDuCoffre(state, t, item, qty) {
 export function toutDeposer(state, t) {
   if (!leCoffre(state, t)) return fail(PAS_DE_COFFRE);
   if (typeof leCoffre(state, t).a === 'string') return fail(SIEN);
-  const items = {};
+  // (au coffre de construction, les blocs à poser seulement ; les blocs envoyés à un autre coffre vont au coffre de
+  // construction : `construction`, ce qui y est allé)
+  const items = {},
+    construction = {},
+    seulsBlocs = !!leCoffre(state, t).construction;
   let reste = 0;
   for (const [item, q] of Object.entries(sacContenu(state))) {
+    if (seulsBlocs && !estBlocAPoser(item)) continue;
     const r = deposerAuCoffre(state, t, item, q);
-    if (r.ok) items[item] = r.n;
+    if (r.ok) (r.construction !== undefined && !seulsBlocs ? construction : items)[item] = r.n;
     reste += r.ok ? r.reste : q;
   }
-  if (!Object.keys(items).length)
+  if (!Object.keys(items).length && !Object.keys(construction).length)
     return fail(
-      Object.keys(sacContenu(state)).length
-        ? `Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`
-        : 'Ton sac est vide.',
+      seulsBlocs
+        ? 'Pas de bloc à poser dans ton sac : ce coffre ne garde que les blocs.'
+        : Object.keys(sacContenu(state)).length
+          ? `Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`
+          : 'Ton sac est vide.',
     );
-  return { ok: true, items, reste };
+  return { ok: true, items, reste, ...(Object.keys(construction).length ? { construction } : {}) };
 }
 
 /**
@@ -351,6 +370,7 @@ export function recetteCoffreSuivante(state, t) {
 export function refusCoffre(state, t) {
   if (!coffreDe(state, Number(t))) return PAS_DE_COFFRE;
   if (typeof coffreDe(state, Number(t)).a === 'string') return SIEN;
+  if (coffreDe(state, Number(t)).construction) return "Le coffre de construction n'a pas de niveau : il prend tout.";
   const r = recetteCoffreSuivante(state, Number(t));
   if (!r) return `Ce coffre est à son dernier niveau (${niveauRangement(state, 'coffre', Number(t))}).`;
   const manque = Object.entries(r.entrees).filter(([o, q]) => countItem(state, o) < q);
