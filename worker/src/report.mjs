@@ -51,6 +51,7 @@ export const GAME_ACTIONS = {
   'projet-choisir': 'Choisir un projet du village',
   'projet-abandonner': 'Renoncer au projet du village',
   'mairie-taux': 'Régler la taxe du village',
+  'ecole-former': 'Envoyer un villageois se former à l’école',
   'villageois-statut': 'Changer le statut d\'un villageois',
   'villageois-acheter': 'Acheter au panier d\'un villageois',
   'plant': 'Planter',

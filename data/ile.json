@@ -242,7 +242,9 @@
       "veut, avec les siens en plus) ; fini quand CLE est dans une pièce close aux murs du bâtiment (le logement : sa",
       "boîte aux lettres contre une maison qui n'en a pas). place : le niveau de la place qu'il faut ; apres : le projet",
       "qu'il faut avant ; repetable : il se refait (un logement de plus, un niveau de port de plus, jusqu'au dernier) ;",
-      "effet : ce qu'il apporte (la fenêtre de la place le dit)."
+      "effet : ce qu'il apporte (la fenêtre de la place le dit). ecole.formation (js/engine/ile/ecole.js) : un villageois",
+      "envoyé s'y former passe le lendemain à l'école (il ne travaille pas) et gagne, ce soir-là, un niveau ;",
+      "prix × le niveau visé, payé par la bourse du village ; jusqu'au niveau niveauMax ; attente jours entre deux."
     ],
     "PROJETS": {
       "mairie": {
@@ -269,7 +271,8 @@
         "nom": "École", "icone": "🏫", "prix": 3000, "apres": "mairie", "cle": "tableau_ardoise",
         "blocs": { "mur_pierre": 32, "mur_fenetre": 6, "porte": 1, "tableau_ardoise": 1 },
         "envie": 2,
-        "effet": "Un villageois apprend un métier plus vite : l'envie d'artisan vient deux fois plus tôt."
+        "formation": { "prix": 100, "niveauMax": 5, "attente": 7 },
+        "effet": "Un villageois apprend un métier plus vite : l'envie d'artisan vient deux fois plus tôt. Son tableau noir envoie un villageois s'y former, payé par la bourse du village."
       },
       "divertissement": {
         "nom": "Lieu de divertissement", "icone": "🎹", "prix": 2000, "apres": "mairie", "cle": "piano_droit",

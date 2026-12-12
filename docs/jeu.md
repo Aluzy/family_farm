@@ -574,7 +574,7 @@ Le code : `js/engine/ile/projets.js` ; les réglages : `ILE.PROJETS`.
 | Logement (répétable) | place | 400 | une maison de plus pour un arrivant |
 | Logement en pierre (répétable) | mairie | 400 | le même, en murs de pierre |
 | Restaurant communautaire | mairie | 2 500 | les villageois y mangent : un plat donne +2 actions le lendemain au lieu de +1 |
-| École | mairie | 3 000 | l'envie d'artisan vient deux fois plus tôt |
+| École | mairie | 3 000 | l'envie d'artisan vient deux fois plus tôt ; son tableau noir envoie un villageois se former |
 | Lieu de divertissement | mairie | 2 000 | l'amitié monte moitié plus vite |
 | Développer le port (répétable) | le port posé | selon son niveau | le port monte d'un niveau, jusqu'au dernier |
 
@@ -589,13 +589,29 @@ et aux lecteurs d'écran ; une fois la mairie bâtie, un lien « 🏛️ La mair
 n'est pas finie, elle dit ce qui lui manque et mène à la place. Finie : le nom du village, la bourse, la taxe, les
 villageois ; **la taxe** (− / +, le seul levier, E10), ce qu'elle prendra cette nuit sur les revenus du jour jusqu'ici
 (`taxeEstimee`) et qui la paie (revenus du jour, taxe de chacun) ; **les comptes** de la bourse du village, aujourd'hui
-et les 7 jours d'avant (`comptesVillage` : taxe, dons, niveaux de la place, projets, solde). Le journal de la bourse
+et les 7 jours d'avant (`comptesVillage` : taxe, dons, niveaux de la place, projets, formations, solde). Le journal de la bourse
 garde 60 lignes (`ECONOMIE.JOURNAL`) ; les dons d'un même jour s'y ajoutent sur une ligne. **Les habitants** (lot C) : le bonheur
 moyen, les maisons libres, une ligne par villageois (son humeur, sa tâche, 🤝 employé ou 🏷️ à son compte, ⛺ s'il attend
 une maison ; un appui : sa fiche), et les chemins du 📊 tableau, des liens du village et de la chronique. **L'économie** :
 le coffre commun (ses cases prises ; un appui l'ouvre), le niveau du port, une ligne par commerce ouvert (qui le tient,
 ses lots par jour, ce qu'il a vendu les 7 jours d'avant ; un appui ouvre sa fenêtre, sur son onglet). Rien ne s'y
 règle d'autre que la taxe : la mairie montre, les leviers restent où ils sont.
+
+Les meubles clés ouvrent leur bâtiment d'un appui (`BLOCS_CARTE.fenetres` ; un tableau accroché au mur se touche
+sur son image, `stationAt`). Tant que le bâtiment n'est pas fini, sa fenêtre dit ce qui lui manque et mène à la place.
+
+**La fenêtre de l'école** (`js/ui/ecole.js`, `js/engine/ile/ecole.js`) : un appui sur son tableau noir. Un volet par
+villageois, ses compétences en boutons (le niveau, le prix) : un appui l'envoie **se former**. La bourse du village
+paie `formation.prix` (100) × le niveau visé (journal : « Formation ») ; le villageois passe **le lendemain à l'école**
+(il ne travaille pas ce jour-là : `v.repos`, posé la nuit ; sa fiche et la mairie disent 🏫 à l'école) et gagne le
+niveau le soir (les points jusqu'au niveau suivant). Jusqu'au niveau `formation.niveauMax` (5) : au-delà, on apprend en
+pratiquant. Une formation à la fois, `formation.attente` (7) jours entre deux (`data/ile.json` PROJETS.ecole).
+
+**La fenêtre du restaurant** (`js/ui/restaurant.js`) : un appui sur un comptoir qui n'est pas celui d'un commerce
+ouvert (celui d'un commerce ouvre sa fenêtre, sur son onglet), le restaurant bâti ou en chantier. Le restaurant n'a pas
+de réserve à lui : les villageois y mangent au garde-manger commun (la boîte ou le réfrigérateur rendu commun). Sa
+fenêtre montre ce qu'il a à servir : **les plats** en cases (le dessin, combien), le reste qui se mange dans un volet,
+ce que la cuisine du village a fait et ce qu'on a mangé aujourd'hui ; un lien vers la boîte ou le réfrigérateur.
 
 Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en

@@ -179,6 +179,7 @@
                                                 l'île, la ligne porte le compte de qui l'a épinglée ou annotée (par)
 */
 
+import { envoyerEnFormation } from './ile/ecole.js';
 import { batirFantome, fantomeAt, poserFantome, retirerFantome } from './fantomes.js';
 import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, poserDuSac, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
@@ -596,6 +597,8 @@ export const COMMANDES = {
   'projet.choisir': { args: { sorte: 'texte' }, executer: (state, { sorte }) => choisirProjet(state, sorte) },
   'projet.abandonner': { args: {}, executer: (state) => abandonnerProjet(state) },
   'mairie.taux': { args: { quantite: 'quantite' }, executer: (state, { quantite }) => reglerTaux(state, quantite) },
+  // (l'école : envoyer un villageois s'y former, payé par la bourse du village ; ile/ecole.js)
+  'ecole.former': { args: { id: 'texte', competence: 'texte' }, executer: (state, { id, competence }) => envoyerEnFormation(state, id, competence) },
   'massif.cueillir': { args: { case: 'case' }, executer: (state, { case: c }) => cueillirMassif(state, c) },
   'compost.jeter': { args: { case: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { case: c, objet, quantite }) => jeterAuCompost(state, c, objet, quantite) },
   'potager.engrais': { args: { parcelle: 'texte' }, executer: (state, { parcelle }) => engraisser(state, parcelle) },

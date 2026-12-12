@@ -298,7 +298,7 @@ function depuisTexte(f) {
 
 const icone = (o) => (DATA.OBJETS[o] ? DATA.OBJETS[o].icone : o === 'pieces' ? '💰' : '');
 const produitTexte = (p) => Object.entries(p || {}).filter(([, n]) => n > 0).map(([o, n]) => `${n} ${icone(o)}`).join(' ');
-const ETATS_TACHE = { travail: '🔨 au travail', attend: '⏳ attend', repos: '😴 au repos', libre: '— sans tâche', chantier: '🏗️ au chantier du village' };
+const ETATS_TACHE = { travail: '🔨 au travail', attend: '⏳ attend', repos: '😴 au repos', libre: '— sans tâche', chantier: '🏗️ au chantier du village', ecole: "🏫 à l'école" };
 const ilElle = (v) => (v.genre === 'm' ? 'il' : 'elle');
 
 // (l'île, docs/jeu.md E11 et E12) : employé du joueur (payé SALAIRE % de ce qu'il rapporte) ou à son compte (ce
@@ -341,7 +341,8 @@ function tacheHtml(id) {
     const t = `${q.actions} actions sur ${q.sur} aujourd'hui`;
     return `<span class="fiche-jauge" title="${t}"><span class="bar" role="progressbar" aria-label="${t}" aria-valuemin="0" aria-valuemax="${q.sur}" aria-valuenow="${q.actions}"><span class="bar-fill" style="width:${q.sur ? Math.round((q.actions * 100) / q.sur) : 0}%"></span></span> <span class="num">${q.actions}/${q.sur}</span></span>`;
   };
-  const etat = q.etat === 'chantier' ? `<span title="${def ? escapeHtml(`Sa tâche, ${def.nom.toLowerCase()}, attend la fin du chantier`) : ''}">${ETATS_TACHE.chantier}</span>`
+  const etat = q.etat === 'ecole' ? `<span title="${escapeHtml(`${il === 'il' ? 'Il' : 'Elle'} se forme aujourd'hui : un niveau de plus ce soir`)}">${ETATS_TACHE.ecole}</span>`
+    : q.etat === 'chantier' ? `<span title="${def ? escapeHtml(`Sa tâche, ${def.nom.toLowerCase()}, attend la fin du chantier`) : ''}">${ETATS_TACHE.chantier}</span>`
     : !def ? `<span class="muted" title="${escapeHtml(`Pas de tâche : ${il} vit sa journée sur l'île`)}">${ETATS_TACHE.libre}</span>`
     : q.etat === 'repos' ? `${nom} <span class="muted">${ETATS_TACHE.repos}</span>`
     : q.etat === 'attend' ? `${nom} <span class="villageois-manque">⏳ ${escapeHtml(q.raison)}</span>`
@@ -491,7 +492,7 @@ function traitsHtml(id) {
 function enTeteHtml(id, f) {
   const v = trouverVillageois(state, id), A = amitieVillageois(state, id);
   const q = quiFaitQuoi(state).find((x) => x.id === id), def = q && tacheDef(q.tache);
-  const metier = f.enfant ? ['🪁', 'joue sur la place'] : q && q.etat === 'chantier' ? ['🏗️', 'au chantier du village'] : def ? [def.icone, def.nom.toLowerCase()] : null;
+  const metier = f.enfant ? ['🪁', 'joue sur la place'] : q && q.etat === 'ecole' ? ['🏫', "à l'école"] : q && q.etat === 'chantier' ? ['🏗️', 'au chantier du village'] : def ? [def.icone, def.nom.toLowerCase()] : null;
   const humeur = `${f.humeurTexte} · bonheur ${Math.round(f.bonheur)} / ${DATA.BONHEUR.MAX}`;
   const coeurs = A ? `<span class="bulle-coeurs fiche-coeurs" title="Amitié : ${escapeHtml(A.nom)} (${A.pts}/${A.max})">${[1, 2, 3, 4].map((k) => `<span class="bulle-coeur${k <= A.palier ? '' : ' vide'}" aria-hidden="true">💛</span>`).join('')}<span class="visually-hidden">Amitié : ${escapeHtml(A.nom)}</span></span>` : '';
   const qui = `${f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.`;
@@ -538,7 +539,7 @@ export function ouvrirListeVillageois() {
   const V = villageoisDe(state).map((v) => ficheVillageois(state, v.id)).filter(Boolean);
   // (I3c : qui fait quoi, sur chaque ligne)
   const Q = new Map(quiFaitQuoi(state).map((q) => [q.id, q]));
-  const fait = (q) => (q && q.etat === 'chantier' ? `<span class="villageois-qui">${ETATS_TACHE.chantier}</span>` : !q || !q.tache ? `<span class="villageois-qui muted">${ETATS_TACHE.libre}</span>`
+  const fait = (q) => (q && q.etat === 'ecole' ? `<span class="villageois-qui">${ETATS_TACHE.ecole}</span>` : q && q.etat === 'chantier' ? `<span class="villageois-qui">${ETATS_TACHE.chantier}</span>` : !q || !q.tache ? `<span class="villageois-qui muted">${ETATS_TACHE.libre}</span>`
     : `<span class="villageois-qui">${q.icone} ${escapeHtml(q.nom)} · ${q.etat === 'travail' ? `${q.actions} / ${q.sur}${produitTexte(q.produit) ? ` : ${produitTexte(q.produit)}` : ''}` : escapeHtml(ETATS_TACHE[q.etat])}</span>`);
   const lignes = V.map((f) => `<li><button type="button" class="villageois-ligne" data-action="villageois-fiche" data-id="${escapeHtml(f.id)}">
       <span class="villageois-portrait">${portrait(f)}</span>

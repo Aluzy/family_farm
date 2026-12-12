@@ -129,18 +129,26 @@ export function taxeEstimee(state, taux = economie(state).taux) {
 
 /**
  * Les comptes de la bourse du village, lus dans son journal : aujourd'hui et les 7 jours d'avant. Chaque période :
- * { taxe, dons, place (les niveaux de la place), projets, solde } (les dépenses en négatif).
+ * { taxe, dons, place (les niveaux de la place), projets, formations (l'école), solde } (les dépenses en négatif).
  * @param {object} state
  */
 export function comptesVillage(state) {
-  const vide = () => ({ taxe: 0, dons: 0, place: 0, projets: 0, solde: 0 });
+  const vide = () => ({ taxe: 0, dons: 0, place: 0, projets: 0, formations: 0, solde: 0 });
   const out = { aujourdhui: vide(), semaine: vide() };
   for (const l of economie(state).journal) {
     const d = state.day - l.jour,
       c = d === 0 ? out.aujourdhui : d > 0 && d <= 7 ? out.semaine : null;
     if (!c) continue;
     const k =
-      l.libelle === 'Taxe' ? 'taxe' : l.libelle === 'Don' ? 'dons' : /^Place /.test(l.libelle) ? 'place' : 'projets';
+      l.libelle === 'Taxe'
+        ? 'taxe'
+        : l.libelle === 'Don'
+          ? 'dons'
+          : l.libelle === 'Formation'
+            ? 'formations'
+            : /^Place /.test(l.libelle)
+              ? 'place'
+              : 'projets';
     c[k] += l.montant;
     c.solde += l.montant;
   }

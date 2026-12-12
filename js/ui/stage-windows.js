@@ -72,6 +72,8 @@ import { jaugeClasse, plural } from './common.js';
 import { son } from './son.js';
 import { persistState } from './storage.js';
 import { renderPlaceIle } from './place-ile.js';
+import { renderEcole } from './ecole.js';
+import { renderRestaurant } from './restaurant.js';
 import { renderMairie } from './mairie.js';
 
 /* ---------- Fenêtres de la carte ---------- */
@@ -278,6 +280,9 @@ export const STAGE_WINDOWS = {
     corps: () => renderPlaceIle(),
   },
   // (l'île : la mairie, un appui sur son tableau en liège ; js/ui/mairie.js)
+  // L'école et le restaurant (un appui sur le tableau noir ; sur un comptoir hors des commerces ouverts, stage.js)
+  ecole: { nom: "L'école", icone: '🏫', ok: () => true, bois: true, corps: () => renderEcole() },
+  restaurant: { nom: 'Le restaurant', icone: '🍲', ok: () => true, bois: true, corps: () => renderRestaurant() },
   mairie: {
     nom: 'La mairie', icone: '🏛️', ok: () => true, bois: true,
     corps: () => renderMairie(),

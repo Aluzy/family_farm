@@ -4252,6 +4252,13 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .mairie-commerces th .btn.small { padding: 2px 8px; min-height: 0; font-size: 0.9em; text-align: left; white-space: nowrap; }
 .mairie-qui-tient { display: block; font-size: 0.85em; font-weight: normal; }
 .mairie-commerces thead th:first-child { text-align: left; }
+/* (l'école : un volet par villageois, ses compétences en boutons ; le restaurant : les plats en cases) */
+.ecole-eleves { display: grid; gap: 4px; }
+.ecole-eleve > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 4px; border-radius: 8px; }
+.ecole-eleve > summary .villageois-portrait .perso-px { --s: 32px; }
+.ecole-competences { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.ecole-competence.btn.small { padding: 2px 8px; min-height: 0; font-size: 0.9em; }
+.restaurant-sous-titre { margin: 6px 0 2px; font-size: 0.95em; }
 .mairie-liens .btn.small { padding: 3px 10px; font-size: 0.9em; min-height: 0; }
 button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: pointer; font: inherit; color: inherit; }
 .place-jauge { display: block; width: 100%; max-width: 220px; margin: 2px 0 6px; }
