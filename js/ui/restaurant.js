@@ -15,7 +15,7 @@ import { commercesOuverts } from '../engine/artisans.js';
 import { batimentPasFiniHtml } from './mairie.js';
 import { state } from './store.js';
 
-const OBJ = (o) => DATA.OBJETS[o] || { nom: o, icone: '❔' };
+const OBJ = (o) => DATA.OBJETS[o] || { nom: o, icone: '·' };
 const volet = (titre, html) =>
   `<details class="commerce-volet"><summary title="${escapeHtml(titre)}">ℹ️<span class="visually-hidden"> ${escapeHtml(titre)}</span></summary><div class="muted">${html}</div></details>`;
 

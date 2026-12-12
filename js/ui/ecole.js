@@ -68,7 +68,7 @@ export function renderEcole() {
       </div>
     </div>
     <div class="card">
-      <span class="card-title"><span>🎓 Envoyer se former</span></span>
+      <span class="card-title"><span>🎒 Envoyer se former</span></span>
       ${V.length ? `<div class="ecole-eleves">${V.map(eleveHtml).join('')}</div>` : '<p class="muted">Pas encore de villageois.</p>'}
     </div>
   </div>`;
