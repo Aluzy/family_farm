@@ -70,6 +70,12 @@ export function noterRevenu(state, qui, montant) {
 
 function noterVillage(state, libelle, montant) {
   const e = economie(state);
+  // (les dons d'un même jour s'ajoutent sur une ligne : dix-huit dons de 500 n'effacent pas la semaine du journal)
+  const der = e.journal[e.journal.length - 1];
+  if (der && der.jour === state.day && der.libelle === libelle && libelle === 'Don') {
+    der.montant += montant;
+    return;
+  }
   e.journal.push({ jour: state.day, libelle, montant });
   if (e.journal.length > E().JOURNAL) e.journal.splice(0, e.journal.length - E().JOURNAL);
 }
@@ -100,6 +106,44 @@ export function taxerLaNuit(state) {
   e.bourse += out.total;
   if (out.total > 0) noterVillage(state, 'Taxe', out.total);
   e.revenus = { joueur: 0, villageois: {} };
+  return out;
+}
+
+/**
+ * La taxe que la nuit prendra, au taux `taux` (par défaut celui du village), sur les revenus du jour jusqu'ici : la
+ * fenêtre de la mairie l'annonce. → { joueur: { revenu, taxe }, villageois: [{ id, revenu, taxe }], total }.
+ * @param {object} state
+ * @param {number} [taux]
+ */
+export function taxeEstimee(state, taux = economie(state).taux) {
+  const e = economie(state);
+  const joueur = { revenu: e.revenus.joueur, taxe: Math.min(entier(state.pieces), taxeDe(e.revenus.joueur, taux)) };
+  const villageois = (state.villageois || [])
+    .map((v) => {
+      const revenu = entier(e.revenus.villageois[v.id]);
+      return { id: v.id, revenu, taxe: Math.min(entier(v.bourse), taxeDe(revenu, taux)) };
+    })
+    .filter((x) => x.revenu > 0);
+  return { joueur, villageois, total: joueur.taxe + villageois.reduce((n, x) => n + x.taxe, 0) };
+}
+
+/**
+ * Les comptes de la bourse du village, lus dans son journal : aujourd'hui et les 7 jours d'avant. Chaque période :
+ * { taxe, dons, place (les niveaux de la place), projets, solde } (les dépenses en négatif).
+ * @param {object} state
+ */
+export function comptesVillage(state) {
+  const vide = () => ({ taxe: 0, dons: 0, place: 0, projets: 0, solde: 0 });
+  const out = { aujourdhui: vide(), semaine: vide() };
+  for (const l of economie(state).journal) {
+    const d = state.day - l.jour,
+      c = d === 0 ? out.aujourdhui : d > 0 && d <= 7 ? out.semaine : null;
+    if (!c) continue;
+    const k =
+      l.libelle === 'Taxe' ? 'taxe' : l.libelle === 'Don' ? 'dons' : /^Place /.test(l.libelle) ? 'place' : 'projets';
+    c[k] += l.montant;
+    c.solde += l.montant;
+  }
   return out;
 }
 

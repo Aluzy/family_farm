@@ -9280,7 +9280,7 @@ export const RAW_DATA = {
         "pecher_sauvage": "🫘‍🍑"
       }
     },
-    "ECONOMIE": { "SALAIRE": 30, "TAUX": 5, "TAUX_MIN": 0, "TAUX_MAX": 30, "JOURNAL": 30, "DONS": [10, 50, 100, 500] },
+    "ECONOMIE": { "SALAIRE": 30, "TAUX": 5, "TAUX_MIN": 0, "TAUX_MAX": 30, "JOURNAL": 60, "DONS": [10, 50, 100, 500] },
     "PROJETS": {
       "mairie": {
         "nom": "Mairie",

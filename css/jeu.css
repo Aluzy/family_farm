@@ -4238,6 +4238,11 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
    droite (leur volet s'ouvre par-dessus la carte), les comptes en tableau. */
 .commerce-tete { position: relative; }
 /* (la refonte de la place, lot A) */
+.mairie-taux { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0 6px; }
+.mairie-taux > b { font-size: 1.3rem; min-width: 3.2em; text-align: center; }
+.mairie-taux .btn.small { padding: 2px 12px; min-height: 0; }
+.place-tete .row .btn.small, .mairie-tete .row .btn.small, .card .row .btn.small[data-window] { padding: 3px 12px; font-size: 0.95em; min-height: 0; }
+.mairie-qui > summary { cursor: pointer; font-size: 0.9em; }
 .place-jauge { display: block; width: 100%; max-width: 220px; margin: 2px 0 6px; }
 .place-etat { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .place-bourse { margin: 0 0 6px; font-size: 1.4rem; font-weight: 700; }

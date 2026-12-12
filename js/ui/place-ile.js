@@ -8,7 +8,7 @@
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml, formatCoins } from '../engine/format.js';
 import { executer } from './commandes.js';
-import { bourseVillage, economie, tauxTaxe } from '../engine/ile/economie.js';
+import { bourseVillage, tauxTaxe } from '../engine/ile/economie.js';
 import { cleQuiManque, prixProjet, projetEnCours, projetFait, projetsIle } from '../engine/ile/projets.js';
 import { capacitePlace, casePort, niveauPlace, prochainNiveauPlace, villageFonde } from '../engine/ile/village.js';
 import { niveauPort } from '../engine/port.js';
@@ -38,19 +38,6 @@ function portHtml() {
     return pastille('⚓ —', 'Pas encore de port : construis le comptoir du port au bord de la mer');
   if (!villageFonde(state)) return pastille('⚓ ⏳', "Le port attend le village : un villageois qui vit sur l'île");
   return pastille(`⚓ niv. ${niveauPort(state)}`, "Le port achète les productions de l'île (il ne vend rien)");
-}
-
-// La taxe et les derniers mouvements de la bourse, une fois la mairie bâtie (le tableau en liège règle la taxe : E10).
-// (le lot B de la refonte les emmène dans la fenêtre de la mairie)
-function taxeHtml() {
-  const T = DATA.ILE.ECONOMIE,
-    taux = tauxTaxe(state);
-  const journal = economie(state)
-    .journal.slice(-5)
-    .reverse()
-    .map((l) => `<li>Jour ${l.jour} · ${escapeHtml(l.libelle)} : ${l.montant > 0 ? '+' : ''}${l.montant}</li>`)
-    .join('');
-  return `<p class="place-taxe">📌 <button class="btn small" type="button" data-action="mairie-taux" data-n="${Math.max(T.TAUX_MIN, taux - 1)}"${taux <= T.TAUX_MIN ? ' disabled' : ''} aria-label="Baisser la taxe">−</button> <b>${taux} %</b> <button class="btn small" type="button" data-action="mairie-taux" data-n="${Math.min(T.TAUX_MAX, taux + 1)}"${taux >= T.TAUX_MAX ? ' disabled' : ''} aria-label="Monter la taxe">+</button> <span class="muted">(${T.TAUX_MIN} à ${T.TAUX_MAX} %)</span></p>${journal ? `<ul class="muted">${journal}</ul>` : ''}`;
 }
 
 // L'en-tête : le niveau, les villageois, le port, la taxe ; la bourse ; monter d'un niveau ; les dons.
@@ -83,7 +70,8 @@ function teteHtml(n) {
       <p class="place-bourse" title="La bourse du village">🏛️ ${pieces(bourse)}<span class="visually-hidden"> dans la bourse du village</span></p>
       ${monter}
       <div class="place-dons" title="${escapeHtml(`Un don à la bourse du village (tes pièces : ${state.pieces || 0})`)}"><span aria-hidden="true">🎁</span><span class="visually-hidden">Un don à la bourse du village :</span>${dons}</div>
-      <div class="commerce-volets">${mairie ? volet('📌', 'La taxe et la bourse', taxeHtml()) : ''}${volet('ℹ️', 'En savoir plus', info)}</div>
+      ${mairie ? '<div class="row"><button class="btn small" type="button" data-action="stage-open" data-window="mairie">🏛️ La mairie</button></div>' : ''}
+      <div class="commerce-volets">${volet('ℹ️', 'En savoir plus', info)}</div>
     </div>`;
 }
 
@@ -150,10 +138,6 @@ registerActions({
   },
   'projet-abandonner': () => {
     applyResult(executer('projet.abandonner', {}));
-    refresh();
-  },
-  'mairie-taux': (el) => {
-    applyResult(executer('mairie.taux', { quantite: Number(el.dataset.n) }));
     refresh();
   },
   'village-don': (el) => {
