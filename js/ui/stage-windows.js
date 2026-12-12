@@ -315,7 +315,7 @@ export const STAGE_WINDOWS = {
   },
   // Le coffre de la maison (un appui sur lui ; le sac et le coffre, F21) : déposer, reprendre, envoyer au frigo, à la boîte.
   coffre: {
-    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre'), bois: true,
+    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre') || sortePosee(state, 'coffre_construction'), bois: true,
     corps: () => renderCoffre(),
   },
   // Les tonnelets posés dehors (un appui sur l'un d'eux) : ce qui s'y affine, y mettre une tomme ou un moût.

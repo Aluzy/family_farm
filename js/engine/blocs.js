@@ -579,6 +579,8 @@ export function genreBloc(sorte) {
   if (s.ecurie) return 'ecurie';
   if (s.station === 'moulin') return 'moulin';
   if (s.commerce || s.comptoir) return 'commerce';
+  // (le coffre de construction, dessiné comme un meuble pour tourner : un coffre, d'aucune pièce)
+  if (s.coffre) return null;
   if (sorte === 'paillasse' || s.station || s.meuble) return 'maison';
   return null;
 }
@@ -1215,7 +1217,7 @@ function poser(state, sorte, tile, sens = 0) {
   // le réfrigérateur : construit, la famille y mange (la boîte revient dans l'inventaire)
   if (s.frigo) openFridge(state);
   // un coffre : vide, ou celui qu'on déplace, son contenu avec lui (F22 : js/engine/inventory.js)
-  if (s.coffre) coffrePose(state, tile);
+  if (s.coffre) coffrePose(state, tile, !!s.construction);
   // le bloc clé d'un bâtiment (le nichoir : le Poulailler ; la mangeoire : l'Étable , le bac à semis : la Serre) : le bâtiment est construit
   if (s.batiment) ouvrirBatiment(state, s.batiment);
   // un four, une cuisinière : la station est là (étape 5b, la maison) ; la meule : le Moulin

@@ -165,8 +165,44 @@ export function listeCoffres(state, siens = false) {
     .map((c) => {
       const k = C[c];
       if (!k.items || typeof k.items !== 'object' || Array.isArray(k.items)) k.items = {};
-      return { case: c, items: k.items, niveau: niveauDuCoffre(k) };
+      return { case: c, items: k.items, niveau: niveauDuCoffre(k), construction: k.construction === true };
     });
+}
+
+/* ---------- le coffre de construction (docs/jeu.md § 7) ----------
+   Un coffre à part (ATELIER.BLOCS.coffre_construction : « construction »), un seul sur l'île, sans limite de place, qui
+   ne garde que les blocs à poser (estBlocAPoser) : ce que le sac envoie à un coffre y va de lui-même (rangement.js
+   deposerAuCoffre), comme ce que rapporte un villageois (viderAuCoffre) et les blocs que le village donne pour un
+   projet (js/engine/ile/projets.js). Ce qu'il garde sert à tous les chantiers de l'île, sans distance : la pose d'un
+   bloc, un plan fantôme bâti par le joueur ou par un villageois (la portée d'un chantier : `chantier`). */
+
+// Les objets qui se posent sur la carte (les blocs et les meubles de l'Atelier, ATELIER.BLOCS[…].objet), sauf le coffre
+// de construction lui-même ; ni les graines ni les jeunes arbres (ils se plantent).
+let BLOCS_A_POSER = null;
+export function estBlocAPoser(item) {
+  if (!BLOCS_A_POSER) {
+    BLOCS_A_POSER = new Set();
+    for (const s of Object.values((DATA.ATELIER && DATA.ATELIER.BLOCS) || {})) {
+      if (!s || !s.objet || s.construction) continue;
+      if ((DATA.OBJETS[s.objet] || {}).categorie === 'matériau') BLOCS_A_POSER.add(s.objet);
+    }
+  }
+  return BLOCS_A_POSER.has(item);
+}
+// Le coffre de construction posé : { case, items }, ou null.
+export function coffreConstruction(state) {
+  return listeCoffres(state).find((k) => k.construction) || null;
+}
+// Donne `qty` unités de `item` (les blocs qu'un projet du village donne) : au coffre de construction s'il est posé et
+// que c'est un bloc à poser, sinon au sac (addItem). → où c'est allé : 'construction' ou 'sac'.
+export function donnerBlocs(state, item, qty) {
+  const K = coffreConstruction(state);
+  if (K && estBlocAPoser(item) && DATA.OBJETS[item] && qty > 0) {
+    rangerLots(K.items, item, [newLot(qty, shelfLife(item), defaultOrigin(item))]);
+    return 'construction';
+  }
+  addItem(state, item, qty);
+  return 'sac';
 }
 // Le coffre posé sur la case `t` : { items, niveau }, ou null.
 export function coffreDe(state, t) {
@@ -206,9 +242,10 @@ export function avecPortee(state, portee, fn) {
   }
 }
 // Les coffres où l'on puise : tous, ou ceux à portée du geste en cours.
+// (un chantier, P.chantier : le coffre de construction en plus, où qu'il soit)
 export function coffresAccessibles(state) {
   const P = state && state.portee, L = listeCoffres(state);
-  return P ? L.filter((k) => aPortee(P.ou, k.case, P.rayon)) : L;
+  return P ? L.filter((k) => aPortee(P.ou, k.case, P.rayon) || (P.chantier && k.construction)) : L;
 }
 // (le réfrigérateur, à portée du geste en cours : ses lots comptent avec les coffres)
 const frigoAccessible = (state) => (state && state.portee && state.portee.frigo && state.frigo && state.frigo.construit && state.frigo.items && typeof state.frigo.items === 'object' ? state.frigo.items : null);
@@ -227,11 +264,16 @@ function reservesAccessibles(state) {
 // repris (state.coffresEnMain) ; repris vide, son niveau va dans state.coffresEnMain ; déplacé (`deplacement`), il
 // emporte son contenu et son niveau jusqu'à sa nouvelle case.
 let coffreQuiBouge = null;
-export function coffrePose(state, t) {
+export function coffrePose(state, t, construction = false) {
   const C = coffresDe(state);
   if (coffreQuiBouge) {
     C[t] = coffreQuiBouge;
     coffreQuiBouge = null;
+    return;
+  }
+  // (le coffre de construction : sans niveau, sans limite)
+  if (construction) {
+    C[t] = { items: {}, niveau: 1, construction: true };
     return;
   }
   const M = Array.isArray(state.coffresEnMain) ? state.coffresEnMain.filter((n) => Number.isInteger(n) && n > 1) : [];
@@ -248,7 +290,7 @@ export function coffreRepris(state, t, deplacement = false) {
     coffreQuiBouge = k || { items: {}, niveau: 1 };
     return;
   }
-  if (k && niveauDuCoffre(k) > 1) state.coffresEnMain = [...(Array.isArray(state.coffresEnMain) ? state.coffresEnMain : []), niveauDuCoffre(k)];
+  if (k && !k.construction && niveauDuCoffre(k) > 1) state.coffresEnMain = [...(Array.isArray(state.coffresEnMain) ? state.coffresEnMain : []), niveauDuCoffre(k)];
 }
 // (le coffre déplacé n'a pas été reposé : une vérification sur une copie de la partie, deplacerStatus)
 export function oublierCoffreQuiBouge() {
@@ -285,6 +327,8 @@ export function casesDuSac(state) {
 }
 // (un coffre : celui de la case `t`)
 export function casesDuCoffre(state, t) {
+  const k = coffreDe(state, t);
+  if (k && k.construction) return Infinity;
   const L = DATA.RANGEMENT && DATA.RANGEMENT.COFFRE;
   return Array.isArray(L) ? L[niveauRangement(state, 'coffre', t) - 1] : Infinity;
 }
@@ -390,12 +434,13 @@ export function poserLotsAuSol(state, item, pulled, ou = null, sur = null) {
 // qu'il porte est au joueur, il ne le garde pas. → { coffre: { item: n }, sol: { item: n } }.
 export function viderAuCoffre(state, store, ou = null) {
   const out = { coffre: {}, sol: {} };
-  const L = coffresPres(state, ou);
-  const pied = L.length ? L[0].case : Number.isInteger(ou) ? ou - ((DATA.ILE && DATA.ILE.TAILLE) || 300) : null;
+  // (les blocs à poser vont d'abord au coffre de construction ; le reste, aux autres coffres)
+  const L = coffresPres(state, ou).filter((k) => !k.construction), K = coffreConstruction(state);
+  const pied = L.length ? L[0].case : K ? K.case : Number.isInteger(ou) ? ou - ((DATA.ILE && DATA.ILE.TAILLE) || 300) : null;
   for (const item of Object.keys(store || {}).sort()) {
     const lots = lotList(store, item);
     let q = lots.reduce((t, l) => t + l.qty, 0);
-    for (const k of L) {
+    for (const k of K && estBlocAPoser(item) ? [K, ...L] : L) {
       const n = Math.min(q, placePour(k.items, casesDuCoffre(state, k.case), item));
       if (n <= 0) continue;
       rangerLots(k.items, item, pullLots(lots, n));

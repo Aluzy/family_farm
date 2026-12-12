@@ -191,7 +191,7 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **Le plan fantôme** (F22 lot 4, F23 lot E ; `js/engine/fantomes.js`, `js/carte/ferme/fantomes.js`) : un bloc qu'on
   n'a pas se pose quand même, en plan (un appui, ou ce qui dépasse d'un tracé), dessiné en transparence ; sa case est
   prise. Il se bâtit avec le bloc, ou de quoi le fabriquer (sa recette de l'Atelier, l'énergie d'une fabrication), pris
-  dans le sac et les coffres à `RANGEMENT.PORTEE` (10) cases **du plan** : par le joueur, d'un appui sur le plan (la
+  dans le sac et les coffres à `RANGEMENT.PORTEE` (10) cases **du plan**, et le coffre de construction où qu'il soit : par le joueur, d'un appui sur le plan (la
   fenêtre du tracé propose de bâtir tout de suite ceux qui peuvent l'être), ou par un villageois à la tâche **« Bâtir »**
   (sans outil, `TACHES.LISTE.batir` : à côté du plan, avec son sac et ces coffres, jamais le sac du joueur ; compétence
   manufacture). En mode Construire, un appui sur un plan le retire. Se pose en plan un bloc d'une case que l'Atelier
@@ -359,7 +359,15 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   personnage, le plus proche d'abord, puis les suivants s'il est plein ; la fenêtre
   l'améliore au niveau suivant (la recette `coffre_<n>`, plus à l'Atelier). Un coffre qui contient quelque chose ne se
   reprend pas (on le vide d'abord) ; déplacé, il emporte son contenu ; repris vide, son niveau va au prochain coffre
-  posé (`state.coffresEnMain`). Fabriquer, cuisiner et le lot d'un commerce ne puisent que dans les coffres à 10 cases (F22 lot 3). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
+  posé (`state.coffresEnMain`). Fabriquer, cuisiner et le lot d'un commerce ne puisent que dans les coffres à 10 cases (F22 lot 3). **Le coffre de construction** (`ATELIER.BLOCS.coffre_construction`, `construction`, fabriqué à
+  l'Atelier : 16 planches et 2 lingots de fer ; `scripts/batiments/coffre_construction.py`, une caisse de chantier en pin
+  ouverte, qui tourne) : **un seul** sur l'île, **sans limite ni niveau**, qui ne garde que **les blocs à poser** (les
+  objets des blocs et meubles de l'Atelier, `inventory.js estBlocAPoser` ; pas les matières ni les graines). Un bloc
+  qu'on envoie du sac à un coffre (déposer, tout déposer, tout ranger) **y va de lui-même**, comme ceux que rapporte un
+  villageois et ceux que le village donne pour un projet de la place (`donnerBlocs`) ; tant qu'il n'est pas posé, rien
+  ne change. Ce qu'il garde sert à **tous les chantiers de l'île, sans distance** : la pose d'un bloc, un plan fantôme
+  bâti par le joueur ou par un villageois (la portée d'un chantier, `chantier`). Il est d'aucune pièce (pas un meuble de
+  la maison). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
   aux suivants s'il est plein, puis au sol au pied du plus proche. Une partie d'avant range aux coffres ce qui ne tient
   pas dans son sac (les graines et les aliments restent au sac), rien ne se perd ; le coffre unique d'avant devient
   celui de sa case (pas posé : son contenu tombe au pied du personnage) ; une partie de l'île d'avant le coffre le

@@ -102,9 +102,10 @@ export function retirerFantome(state, tile) {
   return { ok: true, sorte: f.sorte, case: tile, sens: f.sens || 0 };
 }
 
-// Où l'on puise pour bâtir le plan de `tile` : le sac et les coffres à RANGEMENT.PORTEE cases de lui.
+// Où l'on puise pour bâtir le plan de `tile` : le sac et les coffres à RANGEMENT.PORTEE cases de lui, et le coffre de
+// construction, où qu'il soit (un chantier : inventory.js coffresAccessibles).
 export function porteeFantome(tile) {
-  return { ou: [tile], rayon: porteeRayon(), frigo: false };
+  return { ou: [tile], rayon: porteeRayon(), frigo: false, chantier: true };
 }
 
 // Ce qu'il faut pour bâtir le plan de `tile` (dans le sac et les coffres à portée) : { ok, bloc (le bloc lui-même est
@@ -140,7 +141,7 @@ export function batirFantome(state, tile) {
     const b = besoinsIci(state, f);
     if (!b.ok)
       return fail(
-        `${DATA.ATELIER.BLOCS[f.sorte].nom} : il manque ${manqueEnMots(b.manque)} (ton sac et les coffres à ${porteeRayon()} cases du plan).`,
+        `${DATA.ATELIER.BLOCS[f.sorte].nom} : il manque ${manqueEnMots(b.manque)} (ton sac, les coffres à ${porteeRayon()} cases du plan et le coffre de construction).`,
       );
     const refus = fantomeRefus(state, f.sorte);
     if (!b.bloc && refus) return fail(refus);
