@@ -146,11 +146,15 @@
       // (le geste possible : celui de la sorte, sinon son second geste, aussi : le châtaignier se coupe la hache en
       // main, ses châtaignes se cueillent sinon) → sa règle, ou null
       const peut = (regle) => (peut1(regle) ? regle : regle.aussi && peut1(regle.aussi) ? regle.aussi : null);
+      // (sur l'île, une culture sauvage ou un fruitier ne se cueille (ni ne se fauche) qu'à son dernier stade, sa
+      // variante : pas mûr, l'appui ne le prend pas ; js/engine/ile/vie.js refusRecolte)
+      const pasMur = (pl, code, v, regle) => !!pl && pl.ile && regle.geste !== 'couper' && regle.geste !== 'casser'
+        && v < (pl.sortes[code].variantes || 1) - 1;
       const E = this.mondeEtat, occupe = this.mondeOccupe || new Set();
       const min = (MIN_TAP * pixelRatio()) / this.cameras.main.zoom / 2;
       let best = null;
       for (const o of this.mondeObjets.values()) {
-        if (!o.img.visible || o.anim || occupe.has(o.id) || !peut(o.regle)) continue;
+        if (!o.img.visible || o.anim || occupe.has(o.id) || !peut(o.regle) || pasMur(o.pl, o.code, o.v, peut(o.regle))) continue;
         if (wx < o.x || wx >= o.x + o.w || wy < o.y || wy >= o.y + o.h + 2) {
           // (une petite image : la zone d'appui agrandie, comme celle d'un caillou)
           if (o.w * o.h > 400 || Math.abs(wx - o.fx) > min * 0.6 || Math.abs(wy - (o.fy - o.h / 2)) > Math.max(o.h / 2, min * 0.6)) continue;
@@ -175,6 +179,7 @@
           for (let k = 0; k < b.length; k += 4) {
             const regle = P.regles[b[k]];
             if (!regle || !peut(regle) || P.sortes[b[k]].penche) continue;   // (une plante qui penche : son image, plus haut)
+            if (pasMur(P, b[k], b[k + 3], peut(regle))) continue;
             const x = b[k + 1], y = b[k + 2], d = Math.hypot(wx - x, wy - (y - 4));
             if (d > r0 || d >= bd) continue;
             const id = this.ctx.monde.idObjet(P.sortes[b[k]].nom, x, y);

@@ -255,6 +255,28 @@ export function retirerObjet(ile, i, cat = catalogue()) {
   return o;
 }
 
+// Une plante cueillie (une culture sauvage, la vigne revenue à son feuillage, un fruitier sans ses fruits) ne se
+// récolte que mûre : à son dernier stade.
+function estMur(ile, i, f, r) {
+  const cueillie = r.repousse === 'stade' || r.repousse === 'jamais';
+  return !cueillie || ile.etat[i] >= f.stades - 1;
+}
+
+/**
+ * La plante de la case `i` est-elle prête à la main (ou à la faux) ? null, ou la raison (la carte la refuse avant
+ * de rien donner : js/engine/monde-recolte.js).
+ * @param {Ile} ile
+ * @param {number} i
+ * @param {'main' | 'faux'} [outil]
+ */
+export function refusRecolte(ile, i, outil = 'main', cat = catalogue()) {
+  const f = ficheA(ile, i, cat);
+  if (!f) return 'il n’y a rien ici';
+  if (!f.recolte) return 'rien à en tirer';
+  const r = outil === 'faux' && f.recolte.faux ? { ...f.recolte, ...f.recolte.faux } : f.recolte;
+  return estMur(ile, i, f, r) ? null : 'pas encore mûr';
+}
+
 /**
  * Récolte ce qui a son pied sur la case, le jour `jour`, à la main ou à la faux (`outil` : une culture qui a une
  * récolte à la faux, le tournesol, y donne autre chose : sa fleur plutôt que ses graines) :
@@ -275,8 +297,7 @@ export function recolter(ile, i, jour, outil = 'main', cat = catalogue()) {
   if (!f) return refus('il n’y a rien ici');
   if (!f.recolte) return refus('rien à en tirer');
   const r = outil === 'faux' && f.recolte.faux ? { ...f.recolte, ...f.recolte.faux } : f.recolte;
-  const cueillie = r.repousse === 'stade' || r.repousse === 'jamais';
-  if (cueillie && ile.etat[i] < f.stades - 1) return refus('pas encore mûr');
+  if (!estMur(ile, i, f, r)) return refus('pas encore mûr');
   if (r.repousse === 'stade') {
     ile.etat[i] = r.stade;
     fairePousser(ile, i, f, jour);
