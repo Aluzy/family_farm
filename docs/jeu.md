@@ -634,12 +634,13 @@ pratiquant. Une formation à la fois, `formation.attente` (7) jours entre deux (
 
 **La fenêtre de la banque de graines** (F25 ; `js/ui/banque.js`, `js/engine/ile/banque.js`, `ILE.PROJETS.banque_graines`) :
 un appui sur son **grainetier** (un meuble de chêne à douze tiroirs, `scripts/batiments/projets.py`). Elle **ne vend
-rien** : elle garde une semence de chaque espèce de l'île. Un volet par **collection** — les arbres, les fruitiers, les
-buissons, les fleurs, les herbes, les champignons, le potager (la famille de la plante qui sort de la semence ; buissons,
-herbes et champignons n'ont qu'une semence de famille) —, une ligne par semence : ✅ à la banque, « Déposer 1 » (le
-joueur en a : la banque garde l'unité), « Reprendre 3 » pour une **espèce perdue** (la banque l'a, le joueur n'en a plus
-une seule, ni au sac ni aux coffres ; au plus une fois tous les 7 jours par semence : `banque.rendre`, `attente`), ou « à
-trouver sur l'île ». Une **collection complète** : 150 XP, +5 de bonheur à chaque villageois, une ligne de la chronique.
+rien** : elle garde une semence de chaque espèce de l'île. Un **onglet par collection** — les arbres, les fruitiers,
+les buissons, les fleurs, les herbes, les champignons, le potager (la famille de la plante qui sort de la semence ;
+buissons, herbes et champignons n'ont qu'une semence de famille) ; un point sur l'onglet où il y a à faire —, une
+**grille de cases** comme le sac, une case par semence : son dessin **grisé** tant que la banque ne l'a pas (le nombre
+que le joueur en a, s'il en a), en couleur une fois déposée. **Un appui sur la case** dépose une semence (la banque garde
+l'unité) ; sur une **espèce perdue** (la banque l'a, le joueur n'en a plus une seule, ni au sac ni aux coffres), la
+banque en rend 3, au plus une fois tous les 7 jours par semence (`banque.rendre`, `attente`). Une **collection complète** : 150 XP, +5 de bonheur à chaque villageois, une ligne de la chronique.
 La partie garde `state.banque` (`depots`, `rendus`, `completes`).
 
 **La fenêtre du restaurant** (`js/ui/restaurant.js`) : un appui sur un comptoir qui n'est pas celui d'un commerce
