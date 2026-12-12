@@ -179,7 +179,7 @@ function botIle(state) {
   // (rien de bâti au départ, C18 : il bâtit son abri, comme l'abri de départ d'avant, avec ce qu'il fabrique)
   if (!state.abriDepart) {
     const B = besoinsAbri(state);
-    if (B && Object.entries(B).every(([o, n]) => countItem(state, o) >= n || botFabriquer(state, o, n - countItem(state, o)))) batirAbriDepart(state, { paye: true });
+    if (B && Object.entries(B).every(([o, n]) => countItem(state, o) >= n || botFabriquer(state, o, n - countItem(state, o)))) batirAbriDepart(state);
   }
   const VI = DATA.ILE.VILLAGE, ici = state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : 0;
   const poserPres = (sorte, rayon) => {

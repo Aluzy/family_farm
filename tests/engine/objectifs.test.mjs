@@ -8,7 +8,7 @@
    Lancer seul : node tests/run-tests.mjs objectifs.
    ========================================================================== */
 
-import { allerAuJourObjectifs, buildAtelier, carnetDuJour, changementPossible, commencerObjectifs, countItem, craft, DATA, etapeDidacticiel, ETATS_OBJECTIFS, changerObjectif, majObjectifs, passerDidacticielIle, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, SI_OBJECTIFS, tacheAFaire, testFarmMap } from '../../js/engine/index.js';
+import { allerAuJourObjectifs, buildAtelier, carnetDuJour, changementPossible, commencerObjectifs, countItem, craft, DATA, ETATS_OBJECTIFS, changerObjectif, majObjectifs, passerDidacticielIle, noterObjectif, objectifsActifs, objectifsPossibles, piecesCloses, SI_OBJECTIFS, tacheAFaire, testFarmMap } from '../../js/engine/index.js';
 import { assert, assertEqual, fonderVillage, garden, setInv, test, tireless } from './aide.mjs';
 
 // Les comptes que les gestes notent (objectifs-compte.js) : les actions qui rapportent de l'XP et les événements.
@@ -51,7 +51,7 @@ test('une nouvelle partie : pas d\'abri sur l\'île, les pièces, les graines ; 
   commencerObjectifs(s);
   assert(objectifsActifs(s));
   // (l'île : rien de bâti au départ, la tente à poser)
-  assertEqual([piecesCloses(s).length, s.pieces, etapeDidacticiel(s)], [0, DATA.VILLAGE.DEPART.PIECES, null]);
+  assertEqual([piecesCloses(s).length, s.pieces], [0, DATA.VILLAGE.DEPART.PIECES]);
   assertEqual(countItem(s, 'graine_carotte'), DATA.VILLAGE.DEPART.GRAINES.graine_carotte, 'les graines du premier semis');
   assertEqual([carnetDuJour(s), majObjectifs(s), changementPossible(s)], [null, null, false], 'pendant le didacticiel : rien');
   noterObjectif(s, 'abattu');

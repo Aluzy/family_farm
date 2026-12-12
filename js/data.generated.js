@@ -267,11 +267,7 @@ export const RAW_DATA = {
     "RATION_PERDUE": false
   },
   "AIDE": { "ETAPES": ["eau", "potager", "dormir"] },
-  "DIDACTICIEL": {
-    "GRAINES": { "graine_carotte": 6 },
-    "LABOURS": 3,
-    "ABRI": { "LARGEUR": 6, "PROFONDEUR": 3, "PORTE": 3, "MATIERE": "mur_bois", "SOL": "plancher" }
-  },
+  "DIDACTICIEL": { "LABOURS": 3, "ABRI": { "LARGEUR": 6, "PROFONDEUR": 3, "PORTE": 3, "MATIERE": "mur_bois", "SOL": "plancher" } },
   "OBJECTIFS": {
     "SEMAINE": [
       {

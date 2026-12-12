@@ -2,7 +2,7 @@ import { DATA } from '../engine/catalog.js';
 import { categorieBloc } from '../engine/blocs.js';
 import { gestesEnMain } from '../engine/ile/gestes.js';
 import { ecouterJournal } from '../engine/journal.js';
-import { etapeDidacticiel } from '../engine/didacticiel.js';
+import { etapeIle } from '../engine/didacticiel-ile.js';
 import { activeTab, ecranFerme, state, testMode } from './store.js';
 import { openOptionsModal } from './options.js';
 import { registerActions } from './actions.js';
@@ -65,7 +65,7 @@ export function telNight(awakeSeconds) {
     pieces: state.pieces, energy: gestesEnMain(state).reste, awake: awakeSeconds,
     level: p.niveau, xp: p.xp, adults: membres.filter((m) => !m.enfant).length, children: membres.filter((m) => m.enfant).length,
     wild: true, meal: state.nuit && Number.isFinite(state.nuit.couverture) ? state.nuit.couverture : null,
-    tuto: etapeDidacticiel(state),
+    tuto: etapeIle(state) ? etapeIle(state).id : null,
   });
   if (telChapter !== null && typeof chap === 'number' && chap > telChapter) tel('chapter', chap, state.day);
   telChapter = typeof chap === 'number' ? chap : telChapter;

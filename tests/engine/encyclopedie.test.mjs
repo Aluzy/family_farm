@@ -5,7 +5,7 @@
    ========================================================================== */
 
 import { assert, assertEqual, garden, setInv, test } from './aide.mjs';
-import { CATEGORIES, commencerDidacticiel, conditionRemplie, entreeEncyclopedie, erreurCondition, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues, testFarmMap } from '../../js/engine/index.js';
+import { CATEGORIES, conditionRemplie, entreeEncyclopedie, erreurCondition, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues, testFarmMap } from '../../js/engine/index.js';
 
 test('encyclopédie : chaque entrée dit quand elle se découvre, avec des conditions connues', () => {
   assert(nombreEntrees() > 100, 'toutes les entrées');
@@ -25,10 +25,9 @@ test('encyclopédie : ce qui est connu au début ne compte pas comme nouveau, pu
   const s = garden();
   testFarmMap(s, 'encyclopedie');
   setInv(s, {});
-  commencerDidacticiel(s);
   assertEqual(majEncyclopedie(s), [], 'la première fois : rien de « nouveau »');
   assert(pageConnue(s, 'ramassage') && pageConnue(s, 'famille'), 'les pages du départ');
-  assertEqual([pageConnue(s, 'carotte'), pageConnue(s, 'atelier'), nouveautesEncyclopedie(s)], [false, false, []]);
+  assertEqual([pageConnue(s, 'carotte'), pageConnue(s, 'atelier'), nouveautesEncyclopedie(s)], [false, true, []], "l'Atelier : connu dès le départ");
   // un objet obtenu : sa page
   setInv(s, { pierre: 1, fibre: 2 });
   assertEqual(majEncyclopedie(s).sort(), ['bois_et_pierre', 'fibre']);
@@ -50,15 +49,10 @@ test('encyclopédie : ce qui est connu au début ne compte pas comme nouveau, pu
   assertEqual(pagesConnues(s, 'mine').includes('gisements'), true);
 });
 
-test('encyclopédie : le didacticiel, les outils et les recettes', () => {
+test('encyclopédie : les outils et les recettes', () => {
   const s = garden();
   testFarmMap(s, 'encyclopedie-2');
-  commencerDidacticiel(s);
-  assertEqual(conditionRemplie(s, 'didacticiel:atelier'), false, 'pas encore à l\'Atelier');
-  s.didacticiel.etape = 9;
-  assertEqual(conditionRemplie(s, 'didacticiel:atelier'), true);
-  s.didacticiel.fini = true;
-  assertEqual(conditionRemplie(s, 'didacticiel:fin'), true, 'fini : tout est atteint');
+  assert(erreurCondition('didacticiel:atelier'), 'le didacticiel d\'avant n\'est plus une condition');
   s.outils = { ...(s.outils || {}), hache: true };
   assertEqual([conditionRemplie(s, 'outil:hache'), conditionRemplie(s, 'outil:pioche')], [true, false]);
   assertEqual(conditionRemplie(s, 'recette:pain'), false, 'pas de four');

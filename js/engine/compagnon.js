@@ -13,7 +13,6 @@ import { ramassables, caseDepart } from './atelier.js';
 import { farmTerrain } from './terrain.js';
 import { aidant, aideBetes } from './ramassage.js';
 import { noter } from './journal.js';
-import { ETAPES } from './didacticiel.js';
 
 /* ---------- fiche 19 : le compagnon aide à la ferme ----------
    Le compagnon du personnage principal (l'autre adulte du foyer : aidant, ramassage.js), en plus
@@ -36,8 +35,7 @@ import { ETAPES } from './didacticiel.js';
    19 h : finAide), ni la nuit. Il cuisine à la cuisinière, sans repas à table : chacun mange le plat
    quand il a faim (repas.js). Entre deux sorties d'une
    même action, ECART_H heures de jeu ; au plus PAR_JOUR par jour : il aide, il ne joue pas à la
-   place du joueur (ni énergie, ni expérience, ni objectif de chapitre du personnage), et attend que
-   le didacticiel de la ferme soit passé (le joueur y apprend à ramasser et à arroser). Une option
+   place du joueur (ni énergie, ni expérience, ni objectif de chapitre du personnage). Une option
    (state.compagnon.aide, laisserAider) le laisse faire ou non ; les bêtes (aideAFaire) n'en
    dépendent pas.
 
@@ -124,14 +122,11 @@ export function finAide() {
 }
 
 // Peut-il prendre une initiative maintenant ? null (oui), ou la raison : 'seul' (pas de second
-// adulte), 'non' (l'option), 'didacticiel' (le joueur apprend encore la ferme : ramasser, cultiver,
-// arroser ; il le laisse faire), 'heure' (la nuit, hors des HEURES), 'faim' (sa jauge sous FAIM_MIN).
+// adulte), 'non' (l'option), 'heure' (la nuit, hors des HEURES), 'faim' (sa jauge sous FAIM_MIN).
 export function compagnonEmpeche(state) {
   const m = aidant(state);
   if (!m) return 'seul';
   if (!compagnonAide(state)) return 'non';
-  const d = state.didacticiel;
-  if (d && !d.fini && (Number(d.etape) || 0) < ETAPES.indexOf('carte')) return 'didacticiel';
   const h = clockHours(state);
   if (nightActive(state) || h < C().HEURES[0] || h >= finAide()) return 'heure';
   if (jaugeMembre(m) < C().FAIM_MIN) return 'faim';

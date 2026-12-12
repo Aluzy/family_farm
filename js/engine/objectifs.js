@@ -7,11 +7,9 @@ import { blocsPoses } from './blocs.js';
 import { hasHoe } from './crops.js';
 import { aArrosoir, puitsPose } from './arrosoir.js';
 import { butBoussole } from './monde-vu.js';
-import { horsDeLaFerme } from './didacticiel.js';
-import { batirAbriDepart } from './abri-depart.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
-import { farmSeed } from './terrain.js';
+import { farmSeed, farmTerrain } from './terrain.js';
 import { marcheOuvert } from './devices.js';
 import { hasTool } from './outils.js';
 import { cowCount } from './animals.js';
@@ -47,6 +45,17 @@ export function semaineDe(state) {
   return (I && Array.isArray(I.SEMAINE) && I.SEMAINE) || DATA.OBJECTIFS.SEMAINE;
 }
 const SEMAINE = (state) => semaineDe(state);
+
+// Le personnage est-il hors de la ferme (sa case : state.monde.ici, que la carte donne à chaque pas) ?
+function horsDeLaFerme(state) {
+  const t = state.monde && state.monde.ici,
+    T = farmTerrain(state),
+    F = T.FERME;
+  if (!F || !Number.isInteger(t)) return false;
+  const c = t % T.LARGEUR,
+    r = Math.floor(t / T.LARGEUR);
+  return c < F.X || r < F.Y || c >= F.X + F.LARGEUR || r >= F.Y + F.HAUTEUR;
+}
 const prises = (state) => Object.keys((state.monde && state.monde.pris) || {}).length;
 
 // Les états qu'une tâche « etat » peut demander : vrai quand c'est fait.
@@ -173,11 +182,10 @@ function objectifsDuJour(state, J) {
   return R && typeof R === 'object' ? J.objectifs.map((b) => R[b.id] || b) : J.objectifs;
 }
 
-// Une nouvelle partie : son abri, ses pièces de départ, et le premier jour d'objectifs.
+// Une nouvelle partie : ses pièces de départ, et le premier jour d'objectifs.
 export function commencerObjectifs(state) {
   state.pieces = DATA.DEPART.PIECES_SAUVAGE;
   if (state.aide) state.aide.fini = true;
-  batirAbriDepart(state);
   state.objectifs = { jour: -1, debut: state.day, faits: {}, atteints: [], base: {}, recu: null, fini: false };
   // (fiche I7b : le nouveau départ, la terre vierge, le plat dans l'abri, le didacticiel de l'île)
   if (!state.didacticielIle) commencerNouveauDepart(state);

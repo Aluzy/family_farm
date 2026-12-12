@@ -11,7 +11,6 @@ import { DATA } from '../engine/catalog.js';
 import { executer } from './commandes.js';
 import { atelierConstruit, craftStatus, porteeAtelier, ramasser, recetteDebloquee } from '../engine/atelier.js';
 import { carnetPlansHtml } from './plans.js';
-import { recettesDidacticiel } from '../engine/didacticiel.js';
 import { avecPortee, countItem, niveauRangement } from '../engine/inventory.js';
 import { hasTool, toolDef } from '../engine/outils.js';
 import { niveauOutil, niveauxDe } from '../engine/ile/niveaux-outils.js';
@@ -163,11 +162,9 @@ export function ongletRecette(id) {
 let atelierTab = 'outils', bulle = null;
 const choix = {}, choisi = {};
 
-// Les onglets qui ont au moins une recette : [{ id, nom, icone, ids }] (pendant le didacticiel,
-// seulement les recettes qu'il a débloquées).
+// Les onglets qui ont au moins une recette : [{ id, nom, icone, ids }].
 function onglets() {
-  const vues = recettesDidacticiel(state);
-  const ids = Object.keys(DATA.ATELIER.RECETTES).filter((id) => (!vues || vues.has(id)) && recetteDebloquee(state, id) && DATA.ATELIER.RECETTES[id].rangement !== 'coffre'); // (F22 : un coffre s'améliore depuis sa fenêtre)
+  const ids = Object.keys(DATA.ATELIER.RECETTES).filter((id) => recetteDebloquee(state, id) && DATA.ATELIER.RECETTES[id].rangement !== 'coffre'); // (F22 : un coffre s'améliore depuis sa fenêtre)
   return ONGLETS().map((o) => ({ ...o, ids: ids.filter((id) => ongletRecette(id) === o.id) })).filter((o) => o.ids.length);
 }
 const ongletOuvert = (liste = onglets()) => liste.find((o) => o.id === atelierTab) || liste[0] || null;

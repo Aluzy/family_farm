@@ -30,7 +30,6 @@ export * from './ile/gestes.js';
 export * from './ile/ecole.js';
 export * from './ile/banque.js';
 export * from './compagnon.js';
-export * from './didacticiel.js';
 export * from './abri-depart.js';
 export * from './depart-ile.js';
 export * from './didacticiel-ile.js';

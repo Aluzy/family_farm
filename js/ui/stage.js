@@ -84,7 +84,6 @@ import { closeModal } from './modal.js';
 import { itemsText } from './common.js';
 import { aArrosoir, chargesArrosoir, chargesPlein, puitsPose } from '../engine/arrosoir.js';
 import { allerAuPuits, puiserFromStage } from './arrosoir.js';
-import { surbrillanceDidacticiel } from './didacticiel.js';
 import { surbrillanceObjectifs } from './objectifs.js';
 import { surbrillanceIle } from './didacticiel-ile.js';
 import { solDeLIle } from './ile-sol.js';
@@ -558,8 +557,8 @@ export function stageModel() {
     blocs: Object.entries(blocsPoses(state)).filter(([c]) => !(state.portIle && Number(c) === state.portIle.case && portIle(state))).map(([c, sorte]) => ({ case: Number(c), sorte, ...meubleDe(sorte, Number(c)), ...(hauteurs[c] > 1 ? { hauteur: hauteurs[c] } : {}), ...(sorte === 'ruche' && ruchePleine(state, Number(c)) ? { pleine: true } : {}), ...(sorte === 'tonnelet' && tonneletActif(state, Number(c)) ? { actif: true } : {}), ...(sorte === 'compost' ? { niveau: etatCompost(state, Number(c)).niveau } : {}), ...(fenetres[c] ? { mur: fenetres[c] } : {}), ...(rehausses[c] && hauteurs[c] > 1 ? { dessus: rehausses[c] } : {}), ...(hauteurs[c] > 1 && hautes.some((H) => H[c]) ? { fenetresHautes: hautes.map((H) => H[c] || null) } : {}) })),
     // le Moulin de la ferme générée (version 1.25) : sa tour bâtie, ses bornes (les cases de la
     // pièce) ; la voilure tourne quand il moud (batiments.moulin.enMarche)
-    // le didacticiel (js/ui/didacticiel.js) : ce que la carte entoure (pierres, bois, Atelier, puits)
-    surbrillance: surbrillanceDidacticiel() || surbrillanceIle() || surbrillanceObjectifs(),
+    // le didacticiel de l'île, sinon le guide des objectifs : ce que la carte entoure (pierres, bois, Atelier, puits)
+    surbrillance: surbrillanceIle() || surbrillanceObjectifs(),
     // planter un arbre depuis l'Inventaire (js/ui/plantation.js) : les cases possibles
     plantation: stageInterior ? null : plantationModele(),
     moulinTour: tour && tour.ok ? { ...tour.bornes, enMarche: batiments.moulin.enMarche } : null,

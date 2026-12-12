@@ -1507,8 +1507,8 @@ body .didac-bulle:not(.haut):not(.reduite) { bottom: calc(76px + env(safe-area-i
 /* sur le personnage (au bord de la carte : js/carte/ferme/camera.js stepBulleDidacticiel) : transparente,
    et les appuis passent au travers, sauf sur ses boutons */
 .didac-bulle { transition: bottom 0.2s ease-out, opacity 0.2s; }
-#didacticiel-root.transparente .didac-bulle:not(.reduite) { opacity: 0.35; pointer-events: none; }
-#didacticiel-root.transparente .didac-bulle:not(.reduite) button { pointer-events: auto; }
+#ile-guide-root.transparente .didac-bulle:not(.reduite) { opacity: 0.35; pointer-events: none; }
+#ile-guide-root.transparente .didac-bulle:not(.reduite) button { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .didac-bulle { transition: none; } }
 .didac-bulle.haut { bottom: auto; top: calc(var(--player-h, 120px) + 16px + env(safe-area-inset-top)); }
 .didac-bulle p { margin: 0 0 4px; }
@@ -1649,7 +1649,6 @@ body .didac-bulle:not(.haut):not(.reduite) { bottom: calc(76px + env(safe-area-i
 }
 @media (prefers-reduced-motion: reduce) { .didac-ring, .didac-lueur { animation: none; box-shadow: 0 0 12px 5px rgba(255, 255, 255, 0.8); } }
 /* pendant le didacticiel : ni l'ancienne bulle d'aide ni la puce du chapitre */
-body.didacticiel .stage-chip:not(.hoe):not(.compact), body.didacticiel #tuto-root { display: none; }
 
 /* ---------- Lot 11 : À propos ---------- */
 
