@@ -17,6 +17,7 @@ import {
   projetEnCours,
   refusProjet,
   cleQuiManque,
+  prixProjet,
   resteAPoser,
   verifierProjet,
 } from '../../js/engine/ile/projets.js';
@@ -25,6 +26,11 @@ import { niveauPort } from '../../js/engine/port.js';
 import { farmTerrain } from '../../js/engine/terrain.js';
 
 const PR = DATA.ILE.PROJETS;
+// (développer le port : il faut le comptoir du port posé)
+function avecPort(s) {
+  s.blocs = { ...s.blocs, [s.monde.ici + 80]: DATA.ILE.VILLAGE.PORT };
+  return s;
+}
 function partie(niveau = 2) {
   const s = createNewGame(9);
   finishSetup(s);
@@ -158,8 +164,23 @@ test('le tableau en liège sur la façade (la face du mur qu’on voit dehors) c
   assert.equal(projetBati(s, 'mairie'), true);
 });
 
+test('développer le port se refait, niveau après niveau, jusqu’au dernier ; sans port, il ne se choisit pas', () => {
+  const s = avecPort(partie());
+  const n = niveauPort(s);
+  economie(s).bourse = DATA.PORT.NIVEAUX[n].prix.pieces;
+  assert.ok(choisirProjet(s, 'port').ok);
+  assert.equal(niveauPort(s), n + 1);
+  assert.equal(refusProjet(s, 'port'), null, 'un niveau de plus se choisit encore');
+  economie(s).bourse = 1e9;
+  while (prixProjet(s, 'port') !== null) assert.ok(choisirProjet(s, 'port').ok);
+  assert.equal(niveauPort(s), DATA.PORT.NIVEAUX.length);
+  assert.match(refusProjet(s, 'port'), /dernier niveau/);
+  const t = partie();
+  assert.match(refusProjet(t, 'port'), /Il faut d'abord le port/);
+});
+
 test('développer le port : payé par la bourse du village, sans matériaux ; le port monte', () => {
-  const s = partie();
+  const s = avecPort(partie());
   const n = niveauPort(s),
     prix = DATA.PORT.NIVEAUX[n].prix.pieces;
   economie(s).bourse = prix;

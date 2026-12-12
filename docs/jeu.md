@@ -576,7 +576,14 @@ Le code : `js/engine/ile/projets.js` ; les réglages : `ILE.PROJETS`.
 | Restaurant communautaire | mairie | 2 500 | les villageois y mangent : un plat donne +2 actions le lendemain au lieu de +1 |
 | École | mairie | 3 000 | l'envie d'artisan vient deux fois plus tôt |
 | Lieu de divertissement | mairie | 2 000 | l'amitié monte moitié plus vite |
-| Développer le port | port | selon son niveau | le port monte d'un niveau |
+| Développer le port (répétable) | le port posé | selon son niveau | le port monte d'un niveau, jusqu'au dernier |
+
+**La fenêtre de la place** (`js/ui/place-ile.js` ; la refonte de la place, lot A) : un en-tête en icônes — le niveau
+et sa jauge, 👥 les villageois sur ce que la place accueille, ⚓ le niveau du port, 📌 la taxe, la bourse du village en
+grand, « ↑ Niv. 4 · 5 000 💰 » avec la jauge de la bourse vers ce prix, les dons (🎁 10 · 50 · 100 · 500) — puis les
+projets en cases : l'icône, le prix, ✅ fait (×2 pour un projet refait), 🔒 ce qui manque, ⏳ en cours (le chantier en
+tête : la jauge de la bourse vers son prix, ou ce qui manque au bâtiment). Les explications sont dans les ℹ️, au survol
+et aux lecteurs d'écran ; la taxe se règle dans le volet 📌 une fois la mairie bâtie.
 
 Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Le village donne
 alors **les blocs** du bâtiment (par exemple, pour la mairie : 28 murs de pierre, 4 fenêtres, une porte, le tableau en

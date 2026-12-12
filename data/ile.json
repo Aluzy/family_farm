@@ -239,9 +239,10 @@
       "Les projets de développement du village (docs/jeu.md E15, E17 ; js/engine/ile/projets.js). Le joueur en choisit",
       "un à la fois ; la bourse du village le paie (prix, en pièces) dès qu'elle a la somme. port : le prochain niveau du",
       "port (son prix : PORT.NIVEAUX). Un bâtiment : BLOCS, les blocs que le village donne au joueur (il les pose où il",
-      "veut, avec les siens en plus) ; fini quand ils sont tous posés et qu'une pièce close contient CLE (le logement : sa",
-      "boîte aux lettres contre une maison). place : le niveau de la place qu'il faut ; apres : le projet qu'il faut avant ;",
-      "repetable : il se refait (un logement de plus) ; effet : ce qu'il apporte (la fenêtre de la place le dit)."
+      "veut, avec les siens en plus) ; fini quand CLE est dans une pièce close aux murs du bâtiment (le logement : sa",
+      "boîte aux lettres contre une maison qui n'en a pas). place : le niveau de la place qu'il faut ; apres : le projet",
+      "qu'il faut avant ; repetable : il se refait (un logement de plus, un niveau de port de plus, jusqu'au dernier) ;",
+      "effet : ce qu'il apporte (la fenêtre de la place le dit)."
     ],
     "PROJETS": {
       "mairie": {
@@ -276,7 +277,7 @@
         "amitie": 1.5,
         "effet": "L'amitié monte moitié plus vite au village."
       },
-      "port": { "nom": "Développer le port", "icone": "⚓", "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac." }
+      "port": { "nom": "Développer le port", "icone": "⚓", "repetable": true, "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac." }
     },
     "//VILLAGE": [
       "Le village de l'île (js/engine/ile/village.js ; docs/jeu.md à H). PLACE : le bloc qui fait la place",

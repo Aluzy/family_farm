@@ -1,79 +1,146 @@
 /* ==========================================================================
-   La fenêtre de la place du village de l'île (docs/jeu.md à H ; docs/jeu.md) : un appui sur le
-   panneau du village l'ouvre (js/carte/ferme/config.js BLOCS_CARTE.fenetres). Son niveau, combien de villageois elle
-   accueille, le prochain niveau (payé par la bourse du village), la bourse du village, la taxe, les dons, le port.
+   La fenêtre de la place du village de l'île (docs/jeu.md 9.6) : un appui sur le panneau du village l'ouvre
+   (js/carte/ferme/config.js BLOCS_CARTE.fenetres). La refonte de la place, lot A : en icônes et en jauges —
+   l'en-tête (le niveau, les villageois, le port, la bourse du village, monter d'un niveau, les dons), puis les projets
+   en cases (le chantier en cours en tête). Les explications sont dans les ℹ️, au survol et aux lecteurs d'écran.
    ========================================================================== */
 
 import { DATA } from '../engine/catalog.js';
+import { escapeHtml, formatCoins } from '../engine/format.js';
 import { executer } from './commandes.js';
 import { bourseVillage, economie, tauxTaxe } from '../engine/ile/economie.js';
-import { cleQuiManque, projetEnCours, projetFait, projetsIle } from '../engine/ile/projets.js';
+import { cleQuiManque, prixProjet, projetEnCours, projetFait, projetsIle } from '../engine/ile/projets.js';
 import { capacitePlace, casePort, niveauPlace, prochainNiveauPlace, villageFonde } from '../engine/ile/village.js';
+import { niveauPort } from '../engine/port.js';
 import { registerActions } from './actions.js';
 import { applyResult } from './game-actions.js';
 import { refresh } from './render.js';
 import { state } from './store.js';
 
 const adultes = () => (state.villageois || []).filter((v) => !v.enfant).length;
+const pieces = (n) => `<span class="num">${formatCoins(n)}</span> 💰`;
+
+// Une pastille : `html` à voir, `t` la phrase (au survol et aux lecteurs d'écran).
+const pastille = (html, t) =>
+  `<span class="fiche-pastille" title="${escapeHtml(t)}">${html}<span class="visually-hidden"> : ${escapeHtml(t)}</span></span>`;
+
+// Une jauge : `n` sur `max`, son nom `t`.
+const jauge = (n, max, t) =>
+  `<span class="bar place-jauge" role="progressbar" aria-label="${escapeHtml(t)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(n, max)}" title="${escapeHtml(t)}"><span class="bar-fill" style="width:${max ? Math.min(100, Math.round((n * 100) / max)) : 0}%"></span></span>`;
+
+// Un volet ℹ️ (ou un autre `icone`), en haut à droite d'une carte : le même que ceux des commerces.
+const volet = (icone, titre, html, id = '') =>
+  `<details class="commerce-volet"${id ? ` id="${id}"` : ''}><summary title="${escapeHtml(titre)}">${icone}<span class="visually-hidden"> ${escapeHtml(titre)}</span></summary><div class="muted">${html}</div></details>`;
+
+// Le port, en pastille : son niveau, ou ce qui lui manque.
+function portHtml() {
+  if (casePort(state) === null)
+    return pastille('⚓ —', 'Pas encore de port : construis le comptoir du port au bord de la mer');
+  if (!villageFonde(state)) return pastille('⚓ ⏳', "Le port attend le village : un villageois qui vit sur l'île");
+  return pastille(`⚓ niv. ${niveauPort(state)}`, "Le port achète les productions de l'île (il ne vend rien)");
+}
+
+// La taxe et les derniers mouvements de la bourse, une fois la mairie bâtie (le tableau en liège règle la taxe : E10).
+// (le lot B de la refonte les emmène dans la fenêtre de la mairie)
+function taxeHtml() {
+  const T = DATA.ILE.ECONOMIE,
+    taux = tauxTaxe(state);
+  const journal = economie(state)
+    .journal.slice(-5)
+    .reverse()
+    .map((l) => `<li>Jour ${l.jour} · ${escapeHtml(l.libelle)} : ${l.montant > 0 ? '+' : ''}${l.montant}</li>`)
+    .join('');
+  return `<p class="place-taxe">📌 <button class="btn small" type="button" data-action="mairie-taux" data-n="${Math.max(T.TAUX_MIN, taux - 1)}"${taux <= T.TAUX_MIN ? ' disabled' : ''} aria-label="Baisser la taxe">−</button> <b>${taux} %</b> <button class="btn small" type="button" data-action="mairie-taux" data-n="${Math.min(T.TAUX_MAX, taux + 1)}"${taux >= T.TAUX_MAX ? ' disabled' : ''} aria-label="Monter la taxe">+</button> <span class="muted">(${T.TAUX_MIN} à ${T.TAUX_MAX} %)</span></p>${journal ? `<ul class="muted">${journal}</ul>` : ''}`;
+}
+
+// L'en-tête : le niveau, les villageois, le port, la taxe ; la bourse ; monter d'un niveau ; les dons.
+function teteHtml(n) {
+  const N = DATA.ILE.VILLAGE.NIVEAUX.length,
+    p = prochainNiveauPlace(state),
+    bourse = bourseVillage(state),
+    mairie = projetFait(state, 'mairie');
+  const etat = [
+    pastille(
+      `👥 <span class="num">${adultes()}/${capacitePlace(state)}</span>`,
+      `${adultes()} villageois, la place en accueille ${capacitePlace(state)}`,
+    ),
+    portHtml(),
+    pastille(`📌 ${tauxTaxe(state)} %`, `La taxe : ${tauxTaxe(state)} % des revenus du jour, prise la nuit`),
+  ].join('');
+  const monter = p
+    ? `<div class="place-monter"><button class="btn primary" type="button" data-action="place-monter"${bourse < p.prix ? ' disabled' : ''} title="${escapeHtml(`Monter la place au niveau ${p.niveau} : ${p.prix} pièces du village ; elle accueillera ${p.villageois} villageois`)}">↑ Niv. ${p.niveau} · ${pieces(p.prix)}</button>${jauge(bourse, p.prix, `La bourse du village : ${bourse} sur ${p.prix} pièces`)}</div>`
+    : '<p class="muted">⭐ La place est à son plus haut niveau.</p>';
+  const dons = DATA.ILE.ECONOMIE.DONS.map(
+    (d) =>
+      `<button class="btn small" type="button" data-action="village-don" data-n="${d}"${(state.pieces || 0) < d ? ' disabled' : ''} aria-label="Donner ${d} pièces à la bourse du village">${d}</button>`,
+  ).join('');
+  const info = `<p>La place accueille plus de villageois à chaque niveau ; la bourse du village paie ses niveaux et les projets.</p>
+    <p>La bourse se remplit de la taxe (${tauxTaxe(state)} % des revenus de chacun, prise la nuit${mairie ? ' ; le tableau en liège de la mairie la règle' : ' ; la mairie permettra de la régler'}) et de tes dons. Un don n'est pas taxé et ne se reprend pas.</p>`;
+  return `<div class="card commerce-tete place-tete">
+      <span class="card-title"><span>🪧 Niveau ${n} / ${N}</span></span>
+      ${jauge(n, N, `La place : niveau ${n} sur ${N}`)}
+      <div class="place-etat">${etat}</div>
+      <p class="place-bourse" title="La bourse du village">🏛️ ${pieces(bourse)}<span class="visually-hidden"> dans la bourse du village</span></p>
+      ${monter}
+      <div class="place-dons" title="${escapeHtml(`Un don à la bourse du village (tes pièces : ${state.pieces || 0})`)}"><span aria-hidden="true">🎁</span><span class="visually-hidden">Un don à la bourse du village :</span>${dons}</div>
+      <div class="commerce-volets">${mairie ? volet('📌', 'La taxe et la bourse', taxeHtml()) : ''}${volet('ℹ️', 'En savoir plus', info)}</div>
+    </div>`;
+}
+
+// Une case de projet : son icône, son prix, son état (✅ fait, 🔒 ce qui manque, ⏳ en cours ; sinon un appui le choisit ;
+// un autre projet en cours : pâle, un seul à la fois).
+function caseProjet(pr, autre) {
+  const d = DATA.ILE.PROJETS[pr.sorte] || {};
+  const prix = pr.prix !== null && pr.prix !== undefined ? `${formatCoins(pr.prix)} 💰` : '—';
+  const dedans = (marque) =>
+    `<span class="inv-slot-icon" aria-hidden="true">${pr.icone}</span>${marque ? `<span class="place-projet-marque" aria-hidden="true">${marque}</span>` : ''}<span class="commerce-prix num" aria-hidden="true">${prix}</span>`;
+  const fait = pr.fait ? (pr.fait > 1 ? `×${pr.fait}` : '✅') : '';
+  const span = (cls, marque, t) =>
+    `<span class="inv-slot place-projet${cls}" role="img" aria-label="${escapeHtml(t)}" title="${escapeHtml(t)}">${dedans(marque)}</span>`;
+  if (pr.enCours) return span(' en-cours', '⏳', `${pr.nom} : en cours. ${pr.effet || ''}`);
+  if (pr.fait && !d.repetable) return span(' fait', '✅', `${pr.nom} : fait. ${pr.effet || ''}`);
+  if (autre)
+    return span(
+      ' attend',
+      fait,
+      `${pr.nom}${pr.fait ? ` (fait ${pr.fait} fois)` : ''} : un projet est déjà en cours, un seul à la fois. ${pr.effet || ''}`,
+    );
+  if (pr.refus) return span(' ferme', '🔒', `${pr.nom} : ${pr.refus} ${pr.effet || ''}`);
+  const t = `Choisir : ${pr.nom}, ${pr.prix} pièces du village${pr.fait ? ` (fait ${pr.fait} fois)` : ''}. ${pr.effet || ''}`;
+  return `<button class="inv-slot place-projet" type="button" data-action="projet-choisir" data-sorte="${pr.sorte}" aria-label="${escapeHtml(t)}" title="${escapeHtml(t)}">${dedans(fait)}</button>`;
+}
+
+// Le chantier en cours : en attente de la bourse (sa jauge, Renoncer) ou ouvert (ce qui manque au bâtiment).
+function chantierHtml() {
+  const p = projetEnCours(state);
+  if (!p) return '<p class="muted">Pas de projet en cours : choisis-en un.</p>';
+  const d = projetsIle(state).find((x) => x.sorte === p.sorte) || { icone: '🏗️', nom: p.sorte };
+  if (!p.paye) {
+    const prix = prixProjet(state, p.sorte) || 0,
+      b = bourseVillage(state);
+    return `<div class="place-chantier"><span class="place-chantier-nom">${d.icone} ${escapeHtml(d.nom)}</span> ${jauge(b, prix, `La bourse du village : ${b} sur ${prix} pièces`)} <span class="num">${formatCoins(Math.min(b, prix))}/${formatCoins(prix)}</span> 💰 <button class="btn small" type="button" data-action="projet-abandonner">Renoncer</button></div>`;
+  }
+  const cle = cleQuiManque(state);
+  return `<div class="place-chantier"><span class="place-chantier-nom">${d.icone} ${escapeHtml(d.nom)}</span> ${pastille('🏗️ chantier ouvert', 'Bâtis avec les blocs donnés par le village, où tu veux, de la forme que tu veux ; ce qui reste est à toi')}${cle ? `<span class="villageois-manque">⏳ ${escapeHtml(cle)}</span>` : ''}</div>`;
+}
 
 export function renderPlaceIle() {
   const n = niveauPlace(state);
   if (!n)
     return '<p class="muted">Pose le panneau du village (Construire, onglet Jardin) : c\'est la place du village. Les villageois y arrivent.</p>';
-  const p = prochainNiveauPlace(state);
-  const port =
-    casePort(state) === null
-      ? '⚓ Pas encore de port : construis le comptoir du port au bord de la mer.'
-      : villageFonde(state)
-        ? "⚓ Le port achète les productions de l'île (il ne vend rien)."
-        : "⚓ Le port attend le village : un villageois qui vit sur l'île.";
-  const bourse = bourseVillage(state);
-  const bouton = p
-    ? `<div class="row"><button class="btn primary" type="button" data-action="place-monter"${bourse < p.prix ? ' disabled' : ''}>↑ Niveau ${p.niveau} : ${p.prix} pièces du village (${p.villageois} villageois)</button></div>`
-    : '<p class="muted">La place est à son plus haut niveau.</p>';
-  // (la bourse du village : la taxe sur les revenus de chacun, prise la nuit, et les dons ; docs/jeu.md)
-  const dons = DATA.ILE.ECONOMIE.DONS.map(
-    (d) =>
-      `<button class="btn" type="button" data-action="village-don" data-n="${d}"${(state.pieces || 0) < d ? ' disabled' : ''}>🎁 ${d}</button>`,
-  ).join('');
-  const journal = economie(state)
-    .journal.slice(-5)
-    .reverse()
-    .map((l) => `<li>Jour ${l.jour} · ${l.libelle} : ${l.montant > 0 ? '+' : ''}${l.montant}</li>`)
-    .join('');
-  // (les projets du village, docs/jeu.md E15 et E17 : un à la fois, payé par la bourse dès qu'elle a la somme)
-  const enCours = projetEnCours(state);
-  // (le bâtiment est fini quand son meuble clé est dans une pièce close aux bons murs ; les blocs donnés ne se comptent
-  // pas : cleQuiManque dit ce qui manque)
-  const cle = cleQuiManque(state);
-  const chantier = !enCours
-    ? '<p class="muted">Pas de projet en cours : choisis-en un.</p>'
-    : enCours.paye
-      ? `<p>🏗️ Chantier ouvert : bâtis avec les blocs donnés par le village (où tu veux, de la forme que tu veux ; ce qui reste est à toi).${cle ? ` Il manque : ${cle}` : ''}</p>`
-      : `<p>⏳ En attente : la bourse du village le paiera dès qu'elle aura la somme.</p><div class="row"><button class="btn" type="button" data-action="projet-abandonner">Renoncer</button></div>`;
-  const projets = projetsIle(state)
-    .map(
-      (pr) =>
-        `<li>${pr.icone} <b>${pr.nom}</b>${pr.prix !== null && pr.prix !== undefined ? ` · ${pr.prix} pièces` : ''}${pr.fait ? ` · fait${pr.fait > 1 ? ` ×${pr.fait}` : ''}` : ''}<br><span class="muted">${pr.effet || ''}</span>${
-          pr.enCours
-            ? ' <b>(en cours)</b>'
-            : pr.refus
-              ? `<br><span class="muted">${pr.refus}</span>`
-              : ` <button class="btn small" type="button" data-action="projet-choisir" data-sorte="${pr.sorte}">Choisir</button>`
-        }</li>`,
-    )
-    .join('');
-  // (le tableau en liège de la mairie règle la taxe : E10)
-  const T = DATA.ILE.ECONOMIE,
-    taux = tauxTaxe(state);
-  const panneau = projetFait(state, 'mairie')
-    ? `<p>📌 Taxe : <button class="btn small" type="button" data-action="mairie-taux" data-n="${Math.max(T.TAUX_MIN, taux - 1)}"${taux <= T.TAUX_MIN ? ' disabled' : ''}>−</button> <b>${taux} %</b> <button class="btn small" type="button" data-action="mairie-taux" data-n="${Math.min(T.TAUX_MAX, taux + 1)}"${taux >= T.TAUX_MAX ? ' disabled' : ''}>+</button> <span class="muted">(${T.TAUX_MIN} à ${T.TAUX_MAX} %)</span></p>`
-    : '';
-  return `<p>🪧 Niveau ${n} sur ${DATA.ILE.VILLAGE.NIVEAUX.length} · 👥 ${adultes()} / ${capacitePlace(state)} villageois</p>
-<p>🏛️ Bourse du village : <b>${bourse}</b> pièces · taxe ${tauxTaxe(state)} % des revenus du jour, prise la nuit</p>${bouton}
-<p class="muted">Un don à la bourse du village (tes pièces : ${state.pieces || 0}) :</p><div class="row">${dons}</div>
-${panneau}${journal ? `<ul class="muted">${journal}</ul>` : ''}
-<h3>🏗️ Projets du village</h3>${chantier}<ul class="place-projets">${projets}</ul><p class="muted">${port}</p>`;
+  const info = `<p>Un projet à la fois, choisi par toi ; la bourse du village le paie dès qu'elle a la somme.</p>
+    <p>Le village donne alors les blocs du bâtiment : pose-les où tu veux. Il est fini quand son meuble clé est dans une pièce close aux bons murs.</p>`;
+  return `<div class="cards">
+    ${teteHtml(n)}
+    <div class="card commerce-tete">
+      <span class="card-title"><span>🏗️ Projets</span></span>
+      <div class="commerce-volets">${volet('ℹ️', 'Les projets', info)}</div>
+      ${chantierHtml()}
+      <div class="inv-slots commerce-grille place-projets">${projetsIle(state)
+        .map((pr) => caseProjet(pr, !!projetEnCours(state)))
+        .join('')}</div>
+    </div>
+  </div>`;
 }
 
 registerActions({
