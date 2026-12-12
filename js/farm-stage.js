@@ -564,6 +564,8 @@
           // (toutes les cases où le bloc se pose, dans l'ordre : au-delà du stock, la page pose des plans
           // fantômes, js/ui/chantier.js)
           const gomme = d.trace.info.gomme, poses = d.trace.cases.filter((c, i) => d.trace.etat[i] === (gomme ? 'fait' : 'ok'));
+          // (le pinceau de l'Inventaire : les graines plantées d'un coup, js/ui/plantation.js arbre-case)
+          if (d.trace.plantation) { if (poses.length) this.ctx.bridge.act('arbre-case', { cases: poses.join(',') }); return; }
           if (poses.length) this.ctx.bridge.act('bloc-many', { cases: poses.join(','), gomme: gomme ? 1 : 0 });
           return;
         }
@@ -851,6 +853,13 @@
       // en main), rouge sinon, et un compte suit le doigt ; au relâchement, les cases vertes sont
       // envoyées ensemble (bloc-many : une seule sauvegarde).
       traceStart(wx, wy) {
+        // (le pinceau de la graine d'herbe, plantée depuis l'Inventaire : js/ui/plantation.js ; ses cases en surbrillance)
+        const P = this.plantation;
+        if (P && P.pinceau) {
+          const c = this.tileAtPoint(wx, wy), ok = new Set(P.cases);
+          if (!ok.has(c)) return null;
+          return { info: { forme: 'pinceau', stock: P.stock, gomme: false }, posable: (x) => (ok.has(x) ? 'ok' : false), plantation: true, depart: c, cases: [c], etat: [], ok: [], seen: new Set(), last: { x: wx, y: wy }, dy: 0 };
+        }
         const m = this.ctx.lastModel, T0 = this.ctx.bridge && this.ctx.bridge.trace;
         if (!m || !m.bati || m.bati.meuble || !T0) return null;
         const info = T0.info();
@@ -865,7 +874,7 @@
       }
 
       traceTo(d, p) {
-        const L = d.trace, W = this.grid.cols, T0 = this.ctx.bridge.trace;
+        const L = d.trace, W = this.grid.cols, T0 = L.posable ? { posable: L.posable } : this.ctx.bridge.trace;
         const wp = { x: p.x, y: p.y + (L.dy || 0) }, dy = L.dy || 0;
         const c0 = L.depart % W, r0 = Math.floor(L.depart / W);
         const c1 = Math.floor(wp.x / T), r1 = Math.floor(wp.y / T);
@@ -940,6 +949,8 @@
         this.traceMarks.push(this.add.text((fin % W) * T + T / 2, Math.floor(fin / W) * T - 2 - dy, L.info.gomme ? `${n} à reprendre` : L.manque ? `${n} / ${besoin} · il en manque ${L.manque}` : `${n} / ${L.info.stock}`, {
           fontFamily: 'Ferme Dialogue, sans-serif', fontSize: '8px', color: '#3a2a55', backgroundColor: '#f1e3f7', padding: { x: 2, y: 0 },
         }).setOrigin(0.5, 1).setDepth(1e5 + 1).setResolution(6));
+        // (le pinceau de l'Inventaire : par-dessus les cases en surbrillance, plantation.js)
+        if (L.plantation) for (const m of this.traceMarks) m.setDepth(m.depth + 5e6);
       }
 
       // Déplacer un bloc posé : sa case d'ancrage suit le doigt (le décalage depuis la case prise),
