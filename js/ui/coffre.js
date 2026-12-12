@@ -194,7 +194,7 @@ export function renderCoffre() {
         ${titre('🎒', `Ton sac · niveau ${R.sac.niveau}`, R.sac)}
         ${grille(R.sac.contenu, R.sac.cases - R.sac.prises, 'sac')}
         ${choix.lieu === 'sac' && !dansPoche ? barre('sac', max) : ''}
-        ${R.poche ? `${titre('🌱', 'Ta poche à graines', R.poche)}${grille(R.poche.contenu, R.poche.cases - R.poche.prises, 'sac')}${dansPoche ? barre('sac', max) : ''}` : ''}
+        ${R.poche ? `<details class="coffre-poche"${dansPoche ? ' open' : ''}><summary>🌱 Ta poche à graines · <span class="num">${R.poche.prises} / ${R.poche.cases}</span> cases</summary>${grille(R.poche.contenu, R.poche.cases - R.poche.prises, 'sac')}${dansPoche ? barre('sac', max) : ''}</details>` : ''}
         ${sacVide ? '<p class="hint">Ton sac est vide.</p>' : '<button type="button" class="btn primary" data-action="coffre-tout-deposer">Tout déposer dans ce coffre</button>'}
         <p class="hint">Un appui choisit une case : combien en prendre, en déposer${state.frigo && state.frigo.construit ? ', en envoyer au frigo (🧊)' : ''}${boitePosee(state) ? ' ou à la boîte (🧺)' : ''}. Une case tient ${R.pile} d'un même objet.</p>
         ${amelioration(t)}

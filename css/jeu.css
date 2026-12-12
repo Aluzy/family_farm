@@ -3199,6 +3199,10 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sac-ranger img { width: 32px; height: 32px; image-rendering: pixelated; }
 .sac-ranger:active { transform: translateY(1px); }
 .sac-ranger.loin { opacity: 0.45; }
+/* (la bascule sac / poche à graines, à côté de « tout ranger ») */
+.sac-boutons { display: flex; gap: 6px; flex: none; }
+.sac-bascule { width: auto; min-width: 40px; padding: 0 6px; display: flex; gap: 3px; font-size: 1.1em; }
+.sac-bascule .sac-bascule-n { font-size: 0.7em; font-weight: 700; }
 .roue { position: absolute; inset: 0; transition: transform 0.24s ease-out; }
 .tool-bar.roue-ouverte .roue { transform: translate(-130px, -130px); }
 .tool-bar .tool-slot.roue-centre, .tool-bar .tool-slot.roue-case {

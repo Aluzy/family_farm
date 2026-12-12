@@ -64,27 +64,28 @@ export function sacBarHtml() {
   const roue = cases.map((x, i) => caseHtml(x, i, cases.length)).join('');
   const label = sacOuvert ? 'Refermer le sac' : `Le sac : ${R.prises} cases prises sur ${R.cases}`;
   const hub = `<button type="button" class="tool-slot roue-centre sac-centre" data-action="sac-centre" aria-expanded="${!!sacOuvert}" aria-label="${label}" title="${label}">🎒<span class="sac-cases" aria-hidden="true">${R.prises}/${R.cases}</span></button>`;
-  const contenu = Object.keys(R.contenu || {}).filter((k) => DATA.OBJETS[k] && countSac(state, k) > 0);
-  const vides = Math.max(0, R.cases - R.prises);
-  // (la poche à graines : ses cases à elle, sous celles du sac)
+  // (la poche à graines, RANGEMENT.POCHE : sa grille à elle, un appui sur 🌱 dans l'en-tête du sac ; 🎒 y revient)
   const P = etatRangement(state).poche;
-  const poche = P ? Object.keys(P.contenu).filter((k) => DATA.OBJETS[k] && countSac(state, k) > 0) : null;
+  const graines = sacOuvert === 'graines' && !!P;
+  const V = graines ? P : R;
+  const contenu = Object.keys(V.contenu || {}).filter((k) => DATA.OBJETS[k] && countSac(state, k) > 0);
+  const vides = Math.max(0, V.cases - V.prises);
+  const bascule = P
+    ? graines
+      ? `<button type="button" class="sac-ranger sac-bascule" data-action="sac-tout" data-vue="sac" aria-label="Le sac : ${R.prises} / ${R.cases} cases" title="Le sac">🎒<span class="sac-bascule-n" aria-hidden="true">${R.prises}/${R.cases}</span></button>`
+      : `<button type="button" class="sac-ranger sac-bascule" data-action="sac-tout" data-vue="graines" aria-label="La poche à graines : ${P.prises} / ${P.cases} cases" title="La poche à graines">🌱<span class="sac-bascule-n" aria-hidden="true">${P.prises}/${P.cases}</span></button>`
+    : '';
+  const titre = graines
+    ? `🌱 Les graines · ${P.prises} / ${P.cases} cases`
+    : `🎒 Le sac · ${R.prises} / ${R.cases} cases`;
   const grille =
-    sacOuvert === 'tout'
-      ? `<div class="sac-grille bois" role="dialog" aria-label="Le sac"><p class="sac-grille-titre"><span>🎒 Le sac · ${R.prises} / ${R.cases} cases</span>${contenu.length || (poche && poche.length) ? rangerHtml() : ''}</p><div class="inv-slots">${contenu
+    sacOuvert === 'tout' || sacOuvert === 'graines'
+      ? `<div class="sac-grille bois" role="dialog" aria-label="${graines ? 'La poche à graines' : 'Le sac'}"><p class="sac-grille-titre"><span>${titre}</span><span class="sac-boutons">${bascule}${contenu.length ? rangerHtml() : ''}</span></p><div class="inv-slots">${contenu
           .map((k) => slotHtml(k, countSac(state, k), 'sac'))
           .join('')}${'<span class="inv-slot sac-vide" aria-hidden="true"></span>'.repeat(Math.min(vides, 40))}</div>${
-          poche
-            ? `<p class="sac-grille-titre"><span>🌱 La poche à graines · ${P.prises} / ${P.cases} cases</span></p><div class="inv-slots">${poche
-                .map((k) => slotHtml(k, countSac(state, k), 'sac'))
-                .join(
-                  '',
-                )}${'<span class="inv-slot sac-vide" aria-hidden="true"></span>'.repeat(Math.min(Math.max(0, P.cases - P.prises), 40))}</div>`
-            : ''
-        }${
-          contenu.length || (poche && poche.length)
+          contenu.length
             ? `<p class="hint">Un appui : la fiche de l’objet. Un appui long sur un raccourci : l’épingler.</p>`
-            : '<p class="hint">Le sac est vide.</p>'
+            : `<p class="hint">${graines ? 'La poche à graines est vide.' : 'Le sac est vide.'}</p>`
         }</div>`
       : '';
   return `${grille}<div class="roue" role="group" aria-label="Roue du sac"><div class="roue-cases"${sacOuvert === 'roue' ? '' : ' inert'}>${roue}</div>${hub}</div>`;
@@ -154,8 +155,9 @@ registerActions({
     if (sacOuvert) fermerRoueOutils();
     refresh();
   },
-  'sac-tout': () => {
-    sacOuvert = 'tout';
+  // (dans la grille : data-vue « graines », la poche à graines ; « sac », le sac)
+  'sac-tout': (el) => {
+    sacOuvert = el && el.dataset && el.dataset.vue === 'graines' ? 'graines' : 'tout';
     refresh();
   },
   // (depuis la fiche d'un objet : js/ui/inventaire.js)
