@@ -252,6 +252,9 @@ main {
   line-height: 18px;
   text-align: center;
 }
+/* (le jour et ses objectifs, le nombre de villageois : un compte, pas une alerte) */
+.nav-badge.doux { background: #f3e6c8; color: var(--wood-ink); box-shadow: 0 0 0 1px var(--color-earth); }
+.nav-badge.doux.fini { background: #d9f2c9; color: #1f5a28; box-shadow: 0 0 0 1px #2f8a3a; }
 
 .ferme-links {
   display: flex;
@@ -1548,29 +1551,11 @@ body .didac-bulle:not(.haut):not(.reduite) { bottom: calc(76px + env(safe-area-i
 }
 .didac-compteur.ok { border-color: #2f8a3a; background: #d9f2c9; color: #1f5a28; }
 
-/* les objectifs du jour (js/ui/objectifs.js) : une pastille sous l'horloge (sous la boussole quand elle est là),
-   le carnet qui s'ouvre en la touchant, et la bulle de « Montre-moi » (celle du didacticiel : .didac-bulle) */
-.obj-pastille {
-  position: fixed;
-  top: calc(140px + env(safe-area-inset-top));
-  right: calc(8px + env(safe-area-inset-right));
-  z-index: var(--z-hud);
-  min-height: 36px;
-  padding: 4px 12px;
-  background: rgba(var(--wood-bg-rgb), 0.96);
-  border: 3px solid var(--color-earth);
-  border-radius: 18px;
-  color: var(--wood-ink);
-  font-family: 'Ferme Dialogue', sans-serif;
-  font-size-adjust: none;
-  font-size: 16px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.obj-pastille.fini { border-color: #2f8a3a; background: #d9f2c9; color: #1f5a28; }
+/* les objectifs du jour (js/ui/objectifs.js) : le carnet qui s'ouvre sous l'horloge (l'entrée 📜 Jour du menu
+   latéral), et la bulle de « Montre-moi » (celle du didacticiel : .didac-bulle) */
 .obj-carnet {
   position: fixed;
-  top: calc(184px + env(safe-area-inset-top));
+  top: calc(140px + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   z-index: var(--z-hud);
   width: min(360px, calc(100vw - 16px));
@@ -1863,7 +1848,6 @@ body.has-stage { padding-bottom: 0; }
    paillasses. La bulle des murs s'ouvre sous la case des murs. */
 body.construction #player-card,
 body.construction #hud,
-body.construction #amis-bouton,
 body.construction #side-menu,
 body.construction #tool-bar,
 body.construction .boussole,
@@ -2620,11 +2604,11 @@ body:not(.has-stage) main { padding-top: calc(var(--player-h, 110px) + 16px + en
    En pixel art (assets/hud, scripts/icones/hud.py) : --hp est la taille d'un pixel des dessins,
    un nombre entier de pixels de l'écran (--hud-px, réglé par js/ui/famille.js). Le portrait dans
    son médaillon rond (l'anneau doré de l'XP : une case de portrait.png), la grande étoile du
-   niveau en bas à gauche, l'anneau de l'autonomie en bas à droite ; à droite, les jauges
-   horizontales et l'argent. Les tubes et la pastille sont découpés en 9 (border-image) ; les
-   jauges se remplissent en CSS (.hud-fill). */
+   niveau en bas à gauche ; autour, le deuxième anneau des trois jauges ; à droite, l'argent. La
+   carte est un quart plus petite que le hublot (--hud-px-carte, environ 1,5 px). La pastille est
+   découpée en 9 (border-image). */
 .player-card {
-  --hp: var(--hud-px, 2px);
+  --hp: var(--hud-px-carte, 1.5px);
   position: fixed;
   top: calc(8px + env(safe-area-inset-top));
   left: calc(8px + env(safe-area-inset-left));
@@ -2650,10 +2634,10 @@ body:not(.has-stage) main { padding-top: calc(var(--player-h, 110px) + 16px + en
 body:has(.window-layer) .player-card,
 body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.2; pointer-events: none; }
 /* Le médaillon (42 × 42) ; l'étoile et l'anneau de l'autonomie débordent sous lui. */
-.player-medaillon { position: relative; flex: none; width: calc(42 * var(--hp)); height: calc(42 * var(--hp)); margin-bottom: calc(5 * var(--hp)); }
+.player-medaillon { position: relative; flex: none; width: calc(58 * var(--hp)); height: calc(58 * var(--hp)); margin-bottom: calc(2 * var(--hp)); }
 /* Tous les éléments de la carte sont des boutons : « .player-card .x » l'emporte sur la
    remise à zéro ci-dessus (.player-card button), sans !important. */
-.player-card .player-head { position: absolute; inset: 0; border-radius: 50%; }
+.player-card .player-head { position: absolute; left: calc(8 * var(--hp)); top: calc(8 * var(--hp)); width: calc(42 * var(--hp)); height: calc(42 * var(--hp)); border-radius: 50%; }
 .hud-portrait {
   position: absolute;
   inset: 0;
@@ -2677,11 +2661,11 @@ body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.
   box-sizing: border-box;
 }
 .player-portrait .perso-px { --s: calc(32 * var(--hp)); width: calc(16 * var(--hp)); padding: 0; }
-/* la grande étoile du niveau (19 × 18), en bas à gauche du médaillon, le numéro dans son cœur */
+/* la grande étoile du niveau (19 × 18), en bas à gauche, dans le coin que l'anneau des jauges lui laisse */
 .player-card .player-level {
   position: absolute;
-  left: calc(-4 * var(--hp));
-  bottom: calc(-6 * var(--hp));
+  left: calc(-2 * var(--hp));
+  bottom: calc(-2 * var(--hp));
   width: calc(19 * var(--hp));
   height: calc(18 * var(--hp));
 }
@@ -2709,12 +2693,20 @@ body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.
   background-position: calc(var(--f) * -15 * var(--hp)) 0;
   image-rendering: pixelated;
 }
-/* À droite du médaillon : les jauges, puis l'argent. */
-.player-cote { display: flex; flex-direction: column; align-items: flex-start; gap: calc(3 * var(--hp)); padding-top: calc(2 * var(--hp)); }
-/* les jauges d'énergie, d'endurance et de bonheur, horizontales, l'une sous l'autre */
-.player-card .player-gauges { display: flex; }
-.player-gauges-in { display: flex; flex-direction: column; gap: calc(2 * var(--hp)); }
-.player-gauge { display: grid; grid-template-columns: calc(10 * var(--hp)) auto; align-items: center; justify-items: center; gap: var(--hp); }
+/* À droite du médaillon : l'argent (et les gemmes, en ligne). */
+.player-cote { display: flex; flex-direction: column; align-items: flex-start; gap: calc(3 * var(--hp)); padding-top: calc(6 * var(--hp)); }
+/* Le deuxième anneau (58 × 58, le médaillon au milieu) : le bois et les creux, le plein de chaque arc (21 cases de
+   0 à 100 %, --f), puis les icônes par-dessus. */
+.player-card .player-gauges { position: absolute; inset: 0; border-radius: 50%; }
+.hud-jauges,
+.hud-jauge,
+.hud-jauges-icones { position: absolute; inset: 0; background: no-repeat; image-rendering: pixelated; }
+.hud-jauges { background-image: url('../assets/hud/jauges.png'); background-size: calc(116 * var(--hp)) 100%; }
+.hud-jauges-icones { background-image: url('../assets/hud/jauges.png'); background-size: calc(116 * var(--hp)) 100%; background-position: calc(-58 * var(--hp)) 0; }
+.hud-jauge { background-size: calc(1218 * var(--hp)) 100%; background-position: calc(var(--f) * -58 * var(--hp)) 0; }
+.hud-jauge.coeur { background-image: url('../assets/hud/jauge-coeur.png'); }
+.hud-jauge.eclair { background-image: url('../assets/hud/jauge-eclair.png'); }
+.hud-jauge.smiley { background-image: url('../assets/hud/jauge-smiley.png'); }
 /* Les dessins : coeur 9 × 8, éclair 8 × 10, smiley 9 × 9, étoile 11 × 10, pousse 7 × 7, pièce 10 × 10. */
 .hud-ico { display: block; flex: none; background: no-repeat 0 0 / 100% 100%; image-rendering: pixelated; }
 .hud-ico.coeur { width: calc(9 * var(--hp)); height: calc(8 * var(--hp)); background-image: url('../assets/hud/coeur.png'); }
@@ -2722,38 +2714,6 @@ body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.
 .hud-ico.smiley { width: calc(9 * var(--hp)); height: calc(9 * var(--hp)); background-image: url('../assets/hud/smiley.png'); }
 .hud-ico.etoile { width: calc(11 * var(--hp)); height: calc(10 * var(--hp)); background-image: url('../assets/hud/etoile.png'); }
 .hud-ico.piece { width: calc(10 * var(--hp)); height: calc(10 * var(--hp)); background-image: url('../assets/hud/piece.png'); }
-/* Le tube d'une jauge (2 px de bord) et son remplissage, un pixel en retrait ; horizontal (.h) :
-   il se remplit de gauche à droite, le reflet en haut. */
-.hud-tube {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  flex: 1 1 auto;
-  width: calc(9 * var(--hp));
-  min-height: calc(24 * var(--hp));
-  border: calc(2 * var(--hp)) solid transparent;
-  border-image: url('../assets/hud/tube.png') 2 fill / calc(2 * var(--hp)) stretch;
-  image-rendering: pixelated;
-}
-.hud-tube.h { flex: none; width: calc(34 * var(--hp)); height: calc(8 * var(--hp)); min-height: 0; }
-.hud-fill {
-  position: absolute;
-  left: var(--hp);
-  right: var(--hp);
-  bottom: var(--hp);
-  max-height: calc(100% - 2 * var(--hp));
-  background: #5ad23c;
-  box-shadow: inset var(--hp) 0 0 #8cec6a;
-  transition: height 0.3s, width 0.3s;
-}
-.hud-fill.mid { background: #e8b030; box-shadow: inset var(--hp) 0 0 #f8d878; }
-.hud-fill.low { background: #c8503a; box-shadow: inset var(--hp) 0 0 #ec8a6e; }
-.hud-fill.endu { background: #3a8ad2; box-shadow: inset var(--hp) 0 0 #7ec0f0; }
-.hud-tube.h .hud-fill { top: var(--hp); right: auto; max-height: none; max-width: calc(100% - 2 * var(--hp)); box-shadow: inset 0 var(--hp) 0 #8cec6a; }
-.hud-tube.h .hud-fill.mid { box-shadow: inset 0 var(--hp) 0 #f8d878; }
-.hud-tube.h .hud-fill.low { box-shadow: inset 0 var(--hp) 0 #ec8a6e; }
-.hud-tube.h .hud-fill.endu { box-shadow: inset 0 var(--hp) 0 #7ec0f0; }
-@media (prefers-reduced-motion: reduce) { .hud-fill { transition: none; } }
 /* L'argent : la pièce sur le bout gauche de sa pastille, le montant en police pixel. */
 .player-card .player-money { position: relative; display: flex; align-items: center; padding-left: calc(5 * var(--hp)); }
 .hud-pastille {
@@ -3638,6 +3598,14 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
 .boussole[hidden] { display: none; }
+/* (un appui long la décroche : js/carte/ferme/boussole.js ; pas de menu ni de sélection du système) */
+.boussole { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.boussole.deplace { outline: 2px dashed #fff; outline-offset: 6px; border-radius: 10px; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
+.boussole-aide { display: none; }
+.boussole.deplace .boussole-aide {
+  display: block; position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  padding: 4px 8px; border-radius: 6px; background: #2a1c32; color: #fff; font-size: 0.72rem; white-space: nowrap;
+}
 .boussole:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; border-radius: 8px; }
 #farm-stage .boussole canvas.boussole-cadran { display: block; width: 60px !important; height: 60px !important; image-rendering: pixelated; cursor: pointer; }
 .boussole-legende {
@@ -4018,30 +3986,11 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 .bac-graine small { white-space: nowrap; opacity: 0.8; }
 .bac-astuce { font-style: italic; }
 
-/* ---------- Les amis (js/ui/amis.js) : le bouton 💌, le volet, la fiche ---------- */
-/* (sous la boussole et sa plaque, qui suivent le bas de l'horloge : environ 100 px de haut, 86 sur un écran étroit) */
-.amis-bouton {
-  position: fixed;
-  top: calc(max(226px, 122px + 47 * var(--hud-px, 2px)) + env(safe-area-inset-top, 0px) - var(--header-h, 0px));
-  right: calc(12px + env(safe-area-inset-right, 0px));
-  z-index: var(--z-fab);
-  width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center;
-  font-size: 1.35rem; line-height: 1;
-  background: var(--wood-cream); border: 3px solid var(--prune);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  cursor: pointer;
-}
-@media (max-width: 560px) {
-  .amis-bouton { top: calc(max(212px, 108px + 47 * var(--hud-px, 2px)) + env(safe-area-inset-top, 0px) - var(--header-h, 0px)); }
-}
-.amis-bouton:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
-body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
+/* ---------- Les amis (js/ui/amis.js) : le volet (l'entrée 💌 du menu latéral), la fiche ---------- */
 .amis-pastille {
   display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px;
   background: var(--rose); color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 18px; text-align: center;
 }
-.amis-bouton .amis-pastille { position: absolute; top: -4px; right: -4px; box-shadow: 0 0 0 2px var(--wood-cream); }
 #amis-volet { position: fixed; inset: 0; z-index: calc(var(--z-modal) - 1); }
 .amis-fond { position: absolute; inset: 0; background: rgba(30, 21, 48, 0.25); }
 .amis-panneau {
@@ -4120,14 +4069,8 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .amis-fiche-actions .row { display: flex; gap: 6px; }
 .amis-fiche-actions .row .btn { flex: 1; }
 
-/* L'île à bâtir (fiche I3a, js/ui/villageois.js) : le compte des villageois sur la carte du joueur, leur liste et
-   la fiche d'un villageois. */
-.player-card .player-villageois {
-  display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; padding: 1px 7px 1px 4px;
-  border-radius: 9px; border: 2px solid #3f7f6a; background: #e6f6ef; color: #1f4a3c;
-  font-weight: 700; font-size: 0.78rem; line-height: 1.2; cursor: pointer;
-}
-.player-card .player-villageois:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+/* L'île à bâtir (fiche I3a, js/ui/villageois.js) : la liste des villageois (le menu latéral 🏝️) et la fiche d'un
+   villageois. */
 .modal.villageois-modal { max-width: min(440px, 94vw); }
 .villageois-modal h2 { display: flex; align-items: center; gap: 8px; }
 .villageois-portrait { display: inline-flex; flex-shrink: 0; }
@@ -4181,15 +4124,9 @@ body:has(#modal-root > *) .amis-bouton { opacity: 0.2; pointer-events: none; }
 .villageois-trait.inconnu { opacity: 0.6; min-width: 1.6em; text-align: center; }
 .villageois-trait-postes { font-size: 0.85em; }
 .villageois-gout { font-size: 0.82em; opacity: 0.8; white-space: nowrap; }
-/* I3d : le tableau des villageois (js/ui/tableau.js). Le bouton 📊 à côté des pièces ; une ligne par villageois, triable ;
+/* I3d : le tableau des villageois (js/ui/tableau.js). Le bouton 📊 de la liste des villageois ; une ligne par villageois, triable ;
    sur un téléphone, la tâche et l'humeur se replient dans la cellule du prénom. Des repères, pas des reproches (B-1) :
    aucun solde n'a de couleur d'alarme. */
-.player-ligne { display: flex; align-items: center; gap: calc(3 * var(--hp)); }
-.player-card .player-tableau {
-  display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; min-height: calc(13 * var(--hp));
-  border-radius: 9px; border: 2px solid #3f7f6a; background: #e6f6ef; color: #1f4a3c; font-size: 0.85rem; line-height: 1.1; cursor: pointer;
-}
-.player-card .player-tableau:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
 .modal.tableau-modal { max-width: min(760px, 96vw); }
 .tableau-modal h2 { display: flex; align-items: center; gap: 8px; }
 .tableau-portrait { display: inline-flex; flex-shrink: 0; }

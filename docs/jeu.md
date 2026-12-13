@@ -138,7 +138,8 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 - **De plus** : l'équipement
   (`EQUIPEMENT.PIECES[].gestes`, `tous`) et les compétences (niveaux 3 et 7 : une action de plus aux outils de la
   compétence, § 16 F20). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
-- Le médaillon du bandeau montre les gestes de l'outil en main ; le détail (« ✋ Les gestes du jour ») les montre tous.
+- L'anneau des jauges, autour du médaillon (§ 12, l'écran), montre les gestes de l'outil en main ; le détail (« ✋ Les gestes
+  du jour ») les montre tous.
 
 ### 3.3 La famille, le repas, le bonheur
 
@@ -723,7 +724,7 @@ et `js/engine/abri-depart.js` (l'abri que se bâtit le joueur automatique). La m
   finit** (ou est passé) et ne le répètent pas. Une première semaine écrite de six jours (les outils, la nature, la
   cuisine, le potager, l'île, le village), puis des objectifs tirés à la mesure du niveau, chacun sa récompense ; un
   jour pas fini reste. **Un objectif se change, une fois par jour, la première semaine aussi** (`TIRES.CHANGER`) : une
-  tâche impossible ne bloque jamais le carnet.
+  tâche impossible ne bloque jamais le carnet. Le carnet s'ouvre depuis l'entrée 📜 Jour du menu latéral (§ 12).
 
 ### 10.3 Plus d'arbre des technologies : l'XP
 
@@ -798,6 +799,21 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
 - **ESLint et Prettier** (C11) : le code neuf les passe (`npm run lint`, `npm run format`) ; un fichier qui rejoint la
   vérification s'ajoute à `NOUVEAUX` d'`eslint.config.js` et à `.prettierignore`.
 - **Le dessin** : la vue de haut à 45° et ses règles (`CLAUDE.md`).
+- **L'écran** (`js/ui/stage-windows.js`, `css/jeu.css`, `scripts/icones/hud.py`) :
+  - en haut à gauche, le médaillon du joueur (son portrait, l'anneau doré de l'XP, l'étoile du niveau) dans **un
+    deuxième anneau qui porte les trois jauges**, chacune sur son arc : ❤️ les gestes de l'outil en main (rouge), ⚡ les
+    gestes que le niveau ajoute (bleu), 😊 le bonheur de la famille (vert) ; à côté, les pièces. La carte est un quart
+    plus petite que le hublot (`--hud-px-carte`) ;
+  - en haut à droite, le hublot de l'heure, le jour et le mois ;
+  - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
+    Inventaire, Construire, le port (une fois ouvert), la carte de l'île ; 📜 Jour N (le carnet des objectifs, les
+    faits en pastille), les notifications, 🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ;
+    l'Encyclopédie, la chronique, les Options. Ni « Carte de la ferme » (fermer une fenêtre y ramène), ni le port fermé,
+    ni pastille ou enveloppe sur l'écran ;
+  - **la boussole** s'épingle depuis la carte de l'île (« 📌 Épingler la boussole », `state.monde.epingle`, faux par
+    défaut) : elle reste alors à l'écran et montre la maison, même tout près. **Un appui long la décroche** : elle suit
+    le doigt et se pose où on la lâche ; sa place est gardée sur l'appareil (`localStorage`, en fractions de l'écran).
+    Un appui bref ouvre la carte.
 - **Le joueur automatique** (`js/engine/bot.js`, `node scripts/simulate.mjs`) joue une partie sans page pour mesurer
   le rythme.
 

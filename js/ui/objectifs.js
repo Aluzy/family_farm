@@ -1,7 +1,7 @@
 // objectifs.js — les objectifs du jour (la refonte du didacticiel, lot 2 ; le moteur : js/engine/objectifs.js).
 //
-// Une pastille sous l'horloge (sous la boussole quand elle est là) : « 📜 Jour 1 · 1/2 ». Touchée, le carnet
-// s'ouvre : le titre du jour, ses objectifs (une case cochée quand c'est fait, leur compte), la récompense et
+// Une entrée du menu latéral : « 📜 Jour 1 », ses objectifs faits en pastille (1/2). Touchée, le carnet
+// s'ouvre, sous l'horloge : le titre du jour, ses objectifs (une case cochée quand c'est fait, leur compte), la récompense et
 // « Montre-moi ». Montre-moi ferme le carnet et guide la première tâche à faire : une bulle en bas de l'écran
 // (celle du didacticiel : .didac-bulle) dit quoi faire, ce qu'il faut toucher brille d'une lueur blanche
 // (.didac-ring) et la carte fait briller ce qu'il faut toucher (surbrillanceObjectifs). Le guide passe de lui-même à
@@ -111,41 +111,17 @@ function recompenseTexte(R) {
   return p.join(', ');
 }
 
-// (sous la boussole quand elle est là, et alors sous le bouton des amis qui la suit dans la colonne de droite : le haut
-// de la pastille, en px, ou null pour celui du CSS)
-const HAUT_PASTILLE = 40;
-function hautPastille() {
-  const bo = element('.boussole');
-  if (!bo) return null;
-  let h = Math.round(bo.getBoundingClientRect().bottom + 6);
-  const amis = element('#amis-bouton'), r = amis && amis.getBoundingClientRect();
-  if (r && r.top < h + HAUT_PASTILLE && r.bottom > h) h = Math.round(r.bottom + 6);
-  return h;
-}
+// Le carnet du jour, pour le menu et son carnet (pas pendant le didacticiel de l'île), ou null.
+const carnetMenu = () => (state && objectifsActifs(state) && !didacticielIleMontre() ? carnetDuJour(state) : null);
 
-// La boussole paraît (on s'éloigne de l'abri), change de taille ou se cache entre deux rendus du carnet (la scène la
-// dessine à chaque image, js/carte/ferme/boussole.js) : la pastille se replace aussitôt, sans chevaucher.
-function placerPastille() {
-  const p = document.querySelector('#objectifs-root .obj-pastille');
-  if (!p) return;
-  const h = hautPastille(), top = h !== null ? `${h}px` : '';
-  if (p.style.top !== top) p.style.top = top;
-}
-let suivie = null, observateur = null;
-function suivreBoussole() {
-  const bo = document.querySelector('.boussole');
-  if (!bo || bo === suivie || typeof ResizeObserver === 'undefined') return;
-  if (!observateur) observateur = new ResizeObserver(placerPastille);
-  if (suivie) observateur.unobserve(suivie);
-  observateur.observe(bo);
-  suivie = bo;
-}
-
-function pastille(c) {
-  const h = hautPastille(), sous = h !== null ? ` style="top:${h}px"` : '';
+// L'entrée du menu latéral (js/ui/stage-windows.js renderTabbar) : le jour et ses objectifs faits, ou '' (pas de carnet).
+export function objectifsBouton() {
+  const c = carnetMenu();
+  if (!c) return '';
   const etat = c.attente ? '✓' : `${c.faits}/${c.total}`;
-  return `<button type="button" class="obj-pastille${c.attente ? ' fini' : ''}" data-action="objectifs-carnet" aria-expanded="${ouvert}"${sous}
-      aria-label="Objectifs du jour ${c.jour} : ${c.titre}, ${c.faits} sur ${c.total}">📜 Jour ${nombre(c.jour)} · ${etat}</button>`;
+  const label = `Objectifs du jour ${c.jour} : ${c.titre}, ${c.faits} sur ${c.total}`;
+  return `<button type="button" class="nav-btn${ouvert ? ' active' : ''}" data-action="objectifs-carnet" title="Jour ${c.jour} : les objectifs" aria-label="${label}" aria-expanded="${ouvert}">` +
+    `<span class="nav-icon" aria-hidden="true">📜<span class="nav-badge doux${c.attente ? ' fini' : ''}">${etat}</span></span><span class="nav-label">Jour ${c.jour}</span></button>`;
 }
 
 function carnet(c) {
@@ -158,8 +134,7 @@ function carnet(c) {
       <span class="visually-hidden">${b.fait ? 'fait' : 'à faire'}</span>
     </li>`).join('');
   const R = recompenseTexte(c.recompense);
-  const h = hautPastille();
-  return `<section class="obj-carnet" aria-labelledby="obj-titre"${h !== null ? ` style="top:${h + 44}px"` : ''}>
+  return `<section class="obj-carnet" aria-labelledby="obj-titre">
       <h2 id="obj-titre">Jour ${nombre(c.jour)} — ${c.titre}</h2>
       ${c.intro ? `<p class="obj-intro">${c.intro}</p>` : ''}
       <ul class="obj-liste">${lignes}</ul>
@@ -199,7 +174,10 @@ export function renderObjectifs() {
   if (anneau && anneau !== el) anneau.classList.remove('didac-ring');
   if (el && el !== anneau) el.classList.add('didac-ring');
   anneau = el;
-  if (!c) { morph(root, ''); return; }
+  // (le carnet, ouvert depuis le menu, se montre même quand les bulles se taisent)
+  const cc = c || carnetMenu();
+  if (!cc) { ouvert = false; morph(root, ''); return; }
+  if (!c) { morph(root, ouvert ? carnet(cc) : ''); return; }
   const bulle = b ? `<section class="didac-bulle obj-guide${el && el.getBoundingClientRect().top > window.innerHeight * 0.55 ? ' haut' : ''}" aria-live="polite" aria-labelledby="obj-guide-texte">
       <p id="obj-guide-texte">${b.texte()}</p>
       <div class="didac-pied">
@@ -207,9 +185,7 @@ export function renderObjectifs() {
         <span class="muted">📜 Jour ${nombre(c.jour)} · ${c.faits}/${c.total}</span>
       </div>
     </section>` : '';
-  morph(root, `${pastille(c)}${ouvert ? carnet(c) : ''}${bulle}`);
-  suivreBoussole();
-  placerPastille();
+  morph(root, `${ouvert ? carnet(c) : ''}${bulle}`);
 }
 
 registerActions({

@@ -131,8 +131,11 @@ const UI = {
     return ouvrirPort('vendre', 'Touche 💰 Vendre.') || { texte: 'Choisis quoi, puis combien.', cible: visibleSel('.port-modal [data-action="port-vendre"]') || visibleSel('[data-action="port-fiche"][data-mode="vendre"]') };
   },
   tache: () => ({
-    texte: visibleSel('[data-action="villageois-attribuer"]') ? 'Choisis sa tâche.' : visibleSel('#villageois-tache') ? 'Touche « Tâche ».' : 'Touche 🏝️ : ton villageois.',
-    cible: visibleSel('[data-action="villageois-attribuer"]') || visibleSel('#villageois-tache') || visibleSel('[data-action="villageois-fiche"]') || visibleSel('.player-villageois'),
+    texte: visibleSel('[data-action="villageois-attribuer"]') ? 'Choisis sa tâche.' : visibleSel('#villageois-tache') ? 'Touche « Tâche ».'
+      : visibleSel('[data-action="villageois-fiche"]') || menuOpen ? 'Touche 🏝️ : ton villageois.' : 'Ouvre le menu (la flèche).',
+    // (les villageois sont au menu latéral : d'abord sa languette)
+    cible: visibleSel('[data-action="villageois-attribuer"]') || visibleSel('#villageois-tache') || visibleSel('[data-action="villageois-fiche"]')
+      || (menuOpen ? '#bottom-nav [data-action="villageois-liste"]' : '#side-tab'),
   }),
 };
 

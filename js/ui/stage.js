@@ -897,8 +897,8 @@ function boussoleModele() {
   return farmTerrain(state).ILE ? boussoleIle() : null;
 }
 
-// Sur l'île de 300 × 300 (docs/jeu.md) : la boussole montre l'abri (js/ui/abri-ile.js : là où l'on dort) dès
-// qu'on en est à plus de 6 cases (BO.pres, js/carte/ferme/boussole.js). Ni lieu à choisir, ni ferme : toute l'île
+// Sur l'île de 300 × 300 (docs/jeu.md) : la boussole, épinglée depuis la carte de l'île, montre l'abri
+// (js/ui/abri-ile.js : là où l'on dort ; js/carte/ferme/boussole.js). Ni lieu à choisir, ni ferme : toute l'île
 // compte comme « la ferme ».
 function boussoleIle() {
   const ile = ileDeLaPartie(state), a = abriDeLIle(state);

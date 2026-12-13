@@ -36,8 +36,6 @@ import {
 import { renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
 import { renderFridgeCard, renderSerre, renderVerger } from './serre-verger-frigo.js';
 import { renderAteliers, renderMoulin, renderRecettes, renderStationFenetre } from './cuisine.js';
-import { villageoisCarteHtml } from './villageois.js';
-import { tableauCarteHtml } from './tableau.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
@@ -51,6 +49,9 @@ import { farmTerrain } from '../engine/terrain.js';
 import { comptoirTabAOuvrir } from './comptoir.js';
 import { portTabsHtml, renderPort } from './port.js';
 import { chroniqueBouton } from './chronique.js';
+import { objectifsBouton } from './objectifs.js';
+import { amisBouton, amisNouveaux } from './amis.js';
+import { nombreVillageois } from '../engine/villageois.js';
 import { ongletsIle, corpsIle } from './chapitres.js';
 import { renderBoite } from './boite.js';
 import { carteCuisineVillage, carteGardeManger } from './garde-manger.js';
@@ -67,7 +68,7 @@ import { boitePosee } from '../engine/repas.js';
 import { registerActions } from './actions.js';
 import { roueOuverte, toolBarHtml } from './outils.js';
 import { rememberFocus } from './modal.js';
-import { jaugeClasse, plural } from './common.js';
+import { plural } from './common.js';
 import { son } from './son.js';
 import { persistState } from './storage.js';
 import { renderPlaceIle } from './place-ile.js';
@@ -524,10 +525,11 @@ export function applyAnchor() {
 // Carte du joueur, en haut à gauche (elle remplace le bandeau du haut), en pixel art
 // (assets/hud, scripts/icones/hud.py ; css/jeu.css .player-card) : le personnage principal
 // dans un médaillon rond (comme le hublot de droite), cerclé de l'anneau doré de l'XP vers le
-// niveau suivant (FLU-30) ; en bas à gauche du médaillon, la grande étoile du niveau, son
-// numéro dedans (ouvre les niveaux). À droite, les jauges des gestes de l'outil en main (❤️), des gestes que le
-// niveau ajoute (⚡ ; F20) et du bonheur de la famille (😊), horizontales, puis l'argent (ouvre les comptes). Les valeurs ne sont pas
-// écrites : elles sont dans les infobulles et les libellés.
+// niveau suivant (FLU-30) ; autour, un deuxième anneau porte les trois jauges : les gestes de l'outil en main (❤️),
+// les gestes que le niveau ajoute (⚡ ; F20) et le bonheur de la famille (😊), chacune sur son arc ; en bas à gauche,
+// la grande étoile du niveau, son numéro dedans (ouvre les niveaux). À droite, l'argent (ouvre les comptes). Les
+// valeurs ne sont pas écrites : elles sont dans les infobulles et les libellés. (Les villageois et leur tableau sont
+// au menu latéral.)
 let playerHeight = 0;
 let playerHtml = null; // dernier contenu de la carte du joueur
 let playerMeasure = true; // à mesurer : contenu changé, fenêtre redimensionnée, police chargée
@@ -541,9 +543,9 @@ export function renderIndicators() {
   const famille = 'data-action="stage-goto" data-window="famille"';
   const el = document.getElementById('player-card');
   const argent = `${formatCoins(state.pieces)} pièces. Voir les comptes`;
-  const tableau = tableauCarteHtml();
   const html =
     `<span class="player-medaillon">` +
+      playerGaugesHtml() +
       `<button type="button" class="player-head" ${famille} title="Ouvrir la Famille">` +
         // le personnage du joueur (version 1.17 : celui choisi dans sa fiche ; le personnage
         // principal est toujours un adulte), dans le disque du médaillon ; l'anneau : l'XP
@@ -553,17 +555,11 @@ export function renderIndicators() {
         `<span class="hud-niveau" aria-hidden="true">${pxText(String(p.niveau))}</span></button>` +
     `</span>` +
     `<span class="player-cote">` +
-      playerGaugesHtml() +
-      // (l'île à bâtir, fiche I3d : le tableau des villageois, à côté des pièces, quand il y en a un ; sinon rien ne change)
-      (tableau ? '<span class="player-ligne">' : '') +
       `<button type="button" class="player-money" data-action="open-compta" title="Voir les comptes" aria-label="${argent}">` +
         `<span class="hud-pastille" aria-hidden="true">${state.pieces >= 0 ? pxText(Math.round(state.pieces).toLocaleString('fr-FR').replace(/\s/g, ' ')) : `<span class="num">${formatCoins(state.pieces)}</span>`}</span>` +
         `<i class="hud-ico piece" aria-hidden="true"></i></button>` +
-      (tableau ? `${tableau}</span>` : '') +
       // (connecté au jeu en ligne : le solde de gemmes, qui ouvre ses achats : js/ui/gemmes.js)
       gemmesHtml() +
-      // (l'île à bâtir, fiche I3a : le compte des villageois, qui ouvre leur liste)
-      villageoisCarteHtml() +
     `</span>`;
   if (html !== playerHtml) {
     playerHtml = html;
@@ -582,25 +578,21 @@ export function renderIndicators() {
   renderHud();
 }
 
-// À droite du médaillon : les jauges des gestes de l'outil en main (F20), des gestes que le niveau ajoute et du
-// bonheur de la famille, horizontales, l'une sous l'autre. Elles ouvrent la Famille.
+// Le deuxième anneau, autour du médaillon (assets/hud/jauges.png, jauge-<nom>.png : 21 cases de 0 à 100 %) : les
+// gestes de l'outil en main (F20), les gestes que le niveau ajoute et le bonheur de la famille, chacun sur son arc.
+// Il ouvre la Famille.
 function playerGaugesHtml() {
   const G = DATA.PERSONNAGE.GESTES;
   const m = gestesEnMain();
   const ePct = m.max > 0 ? Math.max(0, Math.min(100, Math.round((m.reste * 100) / m.max))) : 0;
-  // mêmes seuils que la jauge de bonheur (jaugeClasse) : vert, jaune, rouge
-  const eCls = jaugeClasse(ePct);
   const niveaux = DATA.NIVEAUX.SEUILS.length - 1, plus = (levelReached(state) - 1) * G.PAR_NIVEAU;
   const dPct = niveaux > 0 ? Math.max(0, Math.min(100, Math.round((plus * 100) / (niveaux * G.PAR_NIVEAU)))) : 0;
-  const bonheur = Math.max(0, Math.min(100, averageHappiness(state)));
-  const bCls = jaugeClasse(bonheur);
+  const bonheur = Math.max(0, Math.min(100, Math.round(averageHappiness(state))));
   const autres = tableauGestes(state).filter((x) => x.outil !== m.outil).map((x) => `${x.nom} ${x.reste}`).join(', ');
   const titre = `Gestes avec ${m.nom} : ${m.reste} / ${m.max} (${autres}). Ton niveau : +${plus} par outil. Bonheur de la famille : ${bonheur} %. Ouvrir la Famille`;
-  const jauge = (icone, cls, pct) =>
-    `<span class="player-gauge"><i class="hud-ico ${icone}"></i>` +
-    `<span class="hud-tube h"><span class="hud-fill${cls ? ` ${cls}` : ''}" style="width:${pct}%"></span></span></span>`;
+  const arc = (nom, pct) => `<span class="hud-jauge ${nom}" style="--f:${Math.round(pct / 5)}"></span>`;
   return `<button type="button" class="player-gauges" data-action="stage-goto" data-window="famille" title="${titre}" aria-label="${titre}">` +
-    `<span class="player-gauges-in" aria-hidden="true">${jauge('coeur', eCls, ePct)}${jauge('eclair', 'endu', dPct)}${jauge('smiley', bCls, bonheur)}</span></button>`;
+    `<span class="hud-jauges" aria-hidden="true">${arc('coeur', ePct)}${arc('eclair', dPct)}${arc('smiley', bonheur)}<span class="hud-jauges-icones"></span></span></button>`;
 }
 
 // Le ciel du hublot à l'heure h (0 à 24) : ses trois bandes, du haut vers le bas, et l'éclat des
@@ -688,12 +680,33 @@ function carteMondeBouton() {
   return `<button type="button" class="nav-btn" data-action="carte-monde-open" title="${nom} (touche M)" aria-label="${nom}" aria-keyshortcuts="M"><span class="nav-icon" aria-hidden="true">🧭</span><span class="nav-label">${nom}</span></button>`;
 }
 
+// Les villageois (I3a) : leur nombre en pastille ; leur liste ouvre aussi le tableau (I3d).
+function villageoisBouton() {
+  const n = state ? nombreVillageois(state) : 0;
+  if (!n) return '';
+  const t = `${n} villageois sur l'île. Voir les villageois`;
+  return `<button type="button" class="nav-btn" data-action="villageois-liste" title="Les villageois" aria-label="${t}">` +
+    `<span class="nav-icon" aria-hidden="true">🏝️<span class="nav-badge doux">${n > 99 ? '99+' : n}</span></span><span class="nav-label">Villageois</span></button>`;
+}
+
+// Un onglet du menu (`alertes` : le compte en pastille rouge, les notifications).
+function ongletBouton(t, current, alertes) {
+  const badge = alertes > 0 ? `<span class="nav-badge" aria-hidden="true">${alertes}</span>` : '';
+  const label = alertes > 0 ? `${t.label} (${plural(alertes, 'alerte')})` : t.label;
+  return `<button type="button" class="nav-btn${t.id === current ? ' active' : ''}" data-action="switch-tab" data-tab="${t.id}" title="${t.label}" aria-label="${label}"${t.id === current ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${t.icon}${badge}</span><span class="nav-label">${t.label}</span></button>`;
+}
+
+// Le menu : Inventaire, Construire, le port (une fois ouvert), la carte de l'île ; le jour et ses objectifs, les
+// notifications, les villageois, les amis ; l'Encyclopédie, la chronique, les demandes ; les Options. (« Carte de la
+// ferme » n'y est plus : fermer une fenêtre y ramène ; le port fermé non plus : son comptoir se touche sur la carte.)
 export function renderTabbar() {
   const current = ['inventaire', 'atelier', 'comptoir'].includes(stageWindow) ? stageWindow : FERME_LINKS.includes(activeTab) ? 'ferme' : activeTab;
-  const alerts = notificationCount(state);
+  const amis = amisNouveaux();
+  const alerts = notificationCount(state) + amis;
   const nav = document.getElementById('bottom-nav');
   if (!menuClickBound) {
     menuClickBound = true;
+    document.addEventListener('amis-maj', () => renderTabbar());
     // choisir une entrée referme le menu (l'action, elle, passe par le registre comme d'habitude)
     nav.addEventListener('click', (e) => { if (menuOpen && e.target.closest('.nav-btn')) setMenuOpen(false); });
   }
@@ -706,28 +719,29 @@ export function renderTabbar() {
   morph(
     nav,
     NAV_TABS.map((id) => TABS.find((t) => t.id === id))
-      // « Ferme » ramène sur la carte de la ferme : son bouton est une carte (sans Phaser, la
-      // Ferme reste une liste et garde sa maison)
-      .map((t) => (t.id === 'ferme' && stageUsable() ? { ...t, label: 'Carte de la ferme', icon: '🗺️' } : t))
-      // FLU-08 : la calèche est là dès le départ (verrouillée) : les onglets ne bougent jamais
-      .filter((t) => tabAvailable(t.id) || t.id === 'comptoir')
+      // (la carte de la ferme : fermer une fenêtre y ramène ; sans Phaser, la Ferme reste une liste et garde son entrée)
+      .filter((t) => !(t.id === 'ferme' && stageUsable()))
+      // (le port fermé : pas d'entrée, son comptoir se touche sur la carte)
+      // (les notifications : plus bas, avec le jour, les villageois et les amis)
+      .filter((t) => tabAvailable(t.id) && t.id !== 'notifications')
       .map((t) => {
-        if (!tabAvailable(t.id)) {
-          return `<button type="button" class="nav-btn locked" data-action="market-locked" title="${t.label}" aria-label="${t.label} : ${marcheFerme(state)}"><span class="nav-icon" aria-hidden="true">${t.icon}<span class="nav-lock">🔒</span></span><span class="nav-label">${t.label}</span></button>`;
-        }
         // la ferme générée : 🔨 Construire ouvre le menu Construire (l'Atelier, lui, se touche sur la carte)
         if (t.id === 'atelier') return `<button type="button" class="nav-btn${buildMode ? ' active' : ''}" data-action="build-toggle" data-tab="atelier" title="Construire" aria-label="Construire" aria-pressed="${!!buildMode}"><span class="nav-icon" aria-hidden="true">${t.icon}</span><span class="nav-label">Construire</span></button>`;
-        const badge = t.id === 'notifications' && alerts > 0 ? `<span class="nav-badge" aria-hidden="true">${alerts}</span>` : '';
-        const label = t.id === 'notifications' && alerts > 0 ? `${t.label} (${plural(alerts, 'alerte')})` : t.label;
-        return `<button type="button" class="nav-btn${t.id === current ? ' active' : ''}" data-action="switch-tab" data-tab="${t.id}" title="${t.label}" aria-label="${label}"${t.id === current ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${t.icon}${badge}</span><span class="nav-label">${t.label}</span></button>`;
+        return ongletBouton(t, current, 0);
       })
       .join('') +
+      carteMondeBouton() +
+      // (les objectifs du jour, js/ui/objectifs.js : plus de pastille sur l'écran)
+      objectifsBouton() +
+      ongletBouton(TABS.find((t) => t.id === 'notifications'), current, alerts - amis) +
+      villageoisBouton() +
+      // (les amis, js/ui/amis.js : plus d'enveloppe sur l'écran)
+      amisBouton() +
       // L'Encyclopédie, un livre qui se remplit au fil de la partie (js/ui/encyclopedie.js)
       encyclopedieBouton() +
       // (fiche I7g : la chronique, à la place du carnet du récit d'avant)
       chroniqueBouton() +
       demandesBouton() +
-      carteMondeBouton() +
       // Le mode test (activé dans les Options) : son panneau, par-dessus la carte.
       (testMode ? `<button type="button" class="nav-btn${testOpen ? ' active' : ''}" data-action="test-open" title="Mode test" aria-label="Mode test" aria-pressed="${testOpen}"><span class="nav-icon" aria-hidden="true">🧪</span><span class="nav-label">Test</span></button>` : '') +
       // Version 1.4 : les Options ne sont plus dans le bandeau mais ici, au bout du menu.

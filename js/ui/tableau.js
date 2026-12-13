@@ -1,6 +1,5 @@
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml, formatDay, formatNumber, formatSigned } from '../engine/format.js';
-import { nombreVillageois } from '../engine/villageois.js';
 import { COLONNES, tableauVillage } from '../engine/tableau.js';
 import { tacheDef } from '../engine/taches.js';
 import { persoHtml } from './famille.js';
@@ -14,7 +13,7 @@ import { tel } from './consent.js';
 /* ---------- le tableau des villageois, côté page (le chantier « l'île à bâtir », fiche I3d) ----------
 
    Le calcul est dans js/engine/tableau.js ; ici, la fenêtre :
-     - le bouton 📊 sur la carte du joueur, à côté des pièces, quand il y a un villageois (tableauCarteHtml) ;
+     - le bouton 📊 de la liste des villageois (menu latéral 🏝️) et celui de la mairie ;
      - une ligne par villageois (portrait, prénom, tâche, coût, produit, solde, humeur), triable par colonne (un appui
        sur l'en-tête : le sens par défaut de la colonne, un second appui l'inverse) ; deux périodes (hier, 7 jours) ;
        le total du village ; sous une ligne, ce qui lui manque aujourd'hui (« sans outil », « en repos : pas assez à
@@ -37,12 +36,6 @@ const objetsCourt = (l, max = 4) => l.slice(0, max).map((x) => `${formatNumber(x
 const objetsLong = (m) => Object.entries(m).map(([o, n]) => `${formatNumber(n)} ${icone(o)} ${escapeHtml(nom(o))}`).join(', ');
 
 // Le bouton de la carte du joueur (à côté des pièces) : '' sans villageois, ou le chantier éteint.
-export function tableauCarteHtml() {
-  if (!state || !nombreVillageois(state)) return '';
-  const t = 'Le tableau des villageois : ce que chacun coûte et produit';
-  return `<button type="button" class="player-tableau" data-action="tableau-ouvrir" title="${t}" aria-label="${t}"><span aria-hidden="true">📊</span></button>`;
-}
-
 // Les colonnes : [clé, texte, classes, texte court (un téléphone)].
 const ENTETES = [
   ['prenom', 'Villageois', 't-qui', 'Qui'], ['tache', 'Tâche', 't-tache t-second'], ['cout', 'Coût', 't-num'],

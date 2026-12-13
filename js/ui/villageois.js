@@ -50,7 +50,7 @@ import { gestePermis, mondeActuel } from './en-ligne.js';
        bulle, fiche I3b ; son bouton ouvre sa fiche : l'action villageois-fiche) ;
      - fiche I3b : sa journée (js/engine/villageois-journee.js : où il est à chaque heure) et l'horloge, pour que la
        scène le fasse vivre (villageoisModele, villageoisHorloge) ;
-     - la carte du joueur compte les villageois (villageoisCarteHtml) ; un appui ouvre leur liste ;
+     - le menu latéral compte les villageois (🏝️, js/ui/stage-windows.js) ; un appui ouvre leur liste ;
      - sa fiche : prénom, maison, humeur, depuis quand il est là ;
      - I3c (les tâches, js/engine/taches.js) : sur sa fiche, sa tâche (ce qu'il a fait aujourd'hui, ce qui lui manque),
        le bouton « Tâche » (la liste : celles qu'il peut faire, ce qui manque), son outil (« Donner », « Reprendre ») ; la liste des villageois dit qui fait quoi ; un appui
@@ -274,14 +274,6 @@ function parlerEnLigne(id, o) {
 /* ---------- la carte du joueur, la liste, la fiche ---------- */
 
 // Le compte des villageois sur la carte du joueur (sous l'argent) : '' sans eux.
-export function villageoisCarteHtml() {
-  if (!state) return '';
-  const n = nombreVillageois(state);
-  if (!n) return '';
-  const t = `${n} villageois sur l'île. Voir les villageois`;
-  return `<button type="button" class="player-villageois" data-action="villageois-liste" title="${t}" aria-label="${t}"><span aria-hidden="true">🏝️</span> <span class="num">${n}</span></button>`;
-}
-
 export const portrait = (f) => persoHtml(f.perso, !!f.enfant, '', '', f.apparence ? plancheAvecChargement(f.apparence, !!f.enfant) : null);
 export const HUMEUR_ICONE = { heureux: '😊', content: '🙂', triste: '😔', faim: '🍽️' };
 
@@ -549,7 +541,8 @@ export function ouvrirListeVillageois() {
     <h2 id="villageois-liste-title">🏝️ Les villageois : qui fait quoi</h2>
     <p class="muted">${V.length} villageois sur l'île. Un nouveau venu débarque un jour de bac s'il trouve une maison libre : une pièce close avec un lit libre et une boîte aux lettres contre sa porte.</p>
     <ul class="villageois-liste">${lignes}</ul>
-    <div class="row"><button type="button" class="btn" data-action="liens-village">🤝 Les liens du village</button>
+    <div class="row"><button type="button" class="btn" data-action="tableau-ouvrir">📊 Le tableau</button>
+    <button type="button" class="btn" data-action="liens-village">🤝 Les liens du village</button>
     <button type="button" class="btn" data-action="chronique-open">📜 La chronique</button>
     <button type="button" class="btn primary" data-action="close-modal" id="villageois-liste-close">Fermer</button></div>`, { labelledBy: 'villageois-liste-title', className: 'modal bois villageois-modal', focus: '#villageois-liste-close', preventScroll: true });
 }

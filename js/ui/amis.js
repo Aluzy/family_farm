@@ -121,21 +121,22 @@ function depuis(t) {
   return j === 1 ? 'hier' : `il y a ${j} jours`;
 }
 const nbPastille = () => (vue ? vue.demandes.length + vue.boite.length : 0);
+export const amisNouveaux = nbPastille;
 
-function bouton() {
-  let b = document.getElementById('amis-bouton');
-  if (!b) {
-    b = document.createElement('button');
-    b.id = 'amis-bouton';
-    b.type = 'button';
-    b.className = 'amis-bouton';
-    b.dataset.action = 'amis-ouvrir';
-    document.body.appendChild(b);
-  }
+// L'entrée 💌 du menu latéral (js/ui/stage-windows.js renderTabbar), les nouveautés en pastille.
+export function amisBouton() {
   const n = nbPastille();
-  const html = `💌${n ? `<span class="amis-pastille">${n}</span>` : ''}`;
-  if (b.__html !== html) { b.__html = html; b.innerHTML = html; }
-  b.setAttribute('aria-label', n ? `Mes amis (${n} nouveau${n > 1 ? 'x' : ''})` : 'Mes amis');
+  const label = n ? `Mes amis (${n} nouveau${n > 1 ? 'x' : ''})` : 'Mes amis';
+  return `<button type="button" class="nav-btn" data-action="amis-ouvrir" title="Mes amis" aria-label="${label}">` +
+    `<span class="nav-icon" aria-hidden="true">💌${n ? `<span class="nav-badge">${n > 9 ? '9+' : n}</span>` : ''}</span><span class="nav-label">Mes amis</span></button>`;
+}
+// (les nouveautés changent : le menu se redessine, et sa languette compte les alertes)
+let dernierNb = -1;
+function bouton() {
+  const n = nbPastille();
+  if (n === dernierNb) return;
+  dernierNb = n;
+  document.dispatchEvent(new CustomEvent('amis-maj'));
 }
 
 function ligneAmi(a) {

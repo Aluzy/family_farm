@@ -297,13 +297,15 @@ export function choisirBut(state, but, lieux = null) {
   return { ok: true };
 }
 
-// La boussole est-elle montrée ? (les Options : state.monde.boussole, vrai par défaut)
+// La boussole est-elle épinglée sur l'écran ? (la carte de l'île : state.monde.epingle, faux par défaut ; épinglée,
+// elle reste à l'écran, même près de la maison ; l'ancien state.monde.boussole, « montrée quand on s'éloigne », ne
+// compte plus)
 export function boussoleMontree(state) {
-  return !(state && state.monde && state.monde.boussole === false);
+  return !!(state && state.monde && state.monde.epingle === true);
 }
 export function montrerBoussole(state, oui) {
   if (!state.monde || typeof state.monde !== 'object') return { ok: false };
-  state.monde.boussole = !!oui;
+  state.monde.epingle = !!oui;
   return { ok: true };
 }
 

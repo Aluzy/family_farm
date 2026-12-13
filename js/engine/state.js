@@ -147,16 +147,16 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
   // où le personnage entre ; ce qu'il a pris dans le monde (monde-recolte.js, fiche 6a) ; les
   // hameaux où il est allé (monde-hameaux.js, fiche 7a) ; leurs habitants (habitants.js, fiche 7b) ;
   // ce qui a été vu (monde-vu.js, fiche 8 : un bit par cellule de 8 × 8 cases ; fiche 14b : rien que le
-  // cercle de vue autour de la case où le personnage apparaît, la ferme se découvre en marchant), le but de la boussole (null : la ferme) et si elle se montre
+  // cercle de vue autour de la case où le personnage apparaît, la ferme se découvre en marchant), le but de la boussole (null : la ferme) et si elle est épinglée sur l'écran (la carte de l'île)
   if (sansFerme) {
-    s.monde = { vues: [], pris: {}, hameaux: {}, habitants: {}, vu: '', but: null, boussole: true };
+    s.monde = { vues: [], pris: {}, hameaux: {}, habitants: {}, vu: '', but: null, epingle: false };
     s.potager.parcelles = [];
     return s;
   }
   // (l'île de la graine `seed`, sans la tente du départ : createNewGame la donne, depart.js)
   installerIle(s, String(seed), () => {}, creerIleGardee);
   const T = farmTerrain(s);
-  s.monde = { ...s.monde, pris: {}, hameaux: {}, habitants: {}, vu: vuInitial(T, s.monde.ici), but: null, boussole: true };
+  s.monde = { ...s.monde, pris: {}, hameaux: {}, habitants: {}, vu: vuInitial(T, s.monde.ici), but: null, epingle: false };
   s.potager.parcelles = startPlots(T);
   // l'île à bâtir : la partie suit les paliers de l'île (paliers.js, fiche I7a)
   commencerPaliers(s); s.dehors = nouveauDehors(); s.port = nouveauPort(s.day); s.noms = nouveauxNoms(s); s.chronique = nouvelleChronique();

@@ -2,7 +2,7 @@ import { escapeHtml } from '../engine/format.js';
 import { noterObjectif } from '../engine/objectifs-compte.js';
 import { farmTerrain } from '../engine/terrain.js';
 import { blocsPoses } from '../engine/blocs.js';
-import { directionVers, partVue, vuDe } from '../engine/monde-vu.js';
+import { boussoleMontree, directionVers, montrerBoussole, partVue, vuDe } from '../engine/monde-vu.js';
 import { setupPending } from '../engine/depart.js';
 import { state } from './store.js';
 import { solDeLIle } from './ile-sol.js';
@@ -13,6 +13,7 @@ import { refresh } from './render.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
 import { closeModal, openModal } from './modal.js';
+import { persistState } from './storage.js';
 
 /* ---------- la carte de l'île (fiche 8) ----------
 
@@ -268,7 +269,7 @@ function reperes() {
 // boussole.
 function info() {
   const p = C.perso, T = C.T, W = T.LARGEUR;
-  const cle = JSON.stringify([p ? [Math.round(p.x / 64), Math.round(p.y / 64)] : null, C.vuCle && C.vuCle.length, state.monde && state.monde.boussole]);
+  const cle = JSON.stringify([p ? [Math.round(p.x / 64), Math.round(p.y / 64)] : null, C.vuCle && C.vuCle.length, boussoleMontree(state)]);
   if (cle === C.infoCle) return;
   C.infoCle = cle;
   const el = C.dlg.querySelector('.carte-monde-info');
@@ -276,8 +277,22 @@ function info() {
   // (sur l'île : la boussole mène toujours à l'abri, js/ui/abri-ile.js ; pas de lieu à choisir)
   const a = abriDeLIle(state);
   let html = a ? `<span>🧭 La boussole montre : <strong>${escapeHtml(a.nom)}</strong>${loin((a.case % W) + 0.5, Math.floor(a.case / W) + 0.5)}.</span>` : '';
-  if (state.monde && state.monde.boussole === false) html += '<span class="muted">(la boussole est cachée : Options)</span>';
+  // (épingler la boussole sur l'écran ; un appui long sur elle la déplace : js/carte/ferme/boussole.js)
+  if (state.monde) {
+    html += `<label class="row check-row carte-monde-epingle"><input type="checkbox" id="boussole-toggle" ${boussoleMontree(state) ? 'checked' : ''}>` +
+      '📌 Épingler la boussole sur l\'écran <span class="muted">(appui long pour la déplacer)</span></label>';
+  }
   el.innerHTML = html;
+}
+
+// La case « Épingler la boussole » (state.monde.epingle, js/engine/monde-vu.js).
+if (typeof document !== 'undefined') {
+  document.addEventListener('change', (e) => {
+    if (!e.target || e.target.id !== 'boussole-toggle') return;
+    montrerBoussole(state, e.target.checked);
+    persistState();
+    refresh();
+  });
 }
 
 /* ---------- le doigt, la souris ---------- */
