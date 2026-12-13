@@ -233,7 +233,7 @@ Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseu
   batterie, le panneau alimente directement les appareils du moment.
 - **L'eau** vient du **puits**, illimitée, sans électricité : on y remplit l'arrosoir, les villageois et le compagnon y
   puisent, les recettes à l'eau le demandent posé (F6). Plus de pompe ni de citerne.
-- **L'asperseur** (3 lingots de platine à l'Atelier, posé dehors) arrose chaque matin à 7 h (`TEMPS.ARROSAGE_HEURE`)
+- **L'asperseur** (3 lingots de platine à l'Atelier, posé dehors, ou dans la Serre : § 5.2) arrose chaque matin à 7 h (`TEMPS.ARROSAGE_HEURE`)
   les plantes qui ont soif sur les **8 tuiles qui l'entourent**, sans charge ni électricité ; il repasse dans la
   journée pour une plante qui a soif à son tour (F9). C'est une marguerite de cuivre plantée au centre de sa case
   (l'îlot d'herbe d'un carré de terre), le jet part de son cœur (`scripts/batiments/asperseur.py`).
@@ -279,7 +279,12 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 
 ### 5.2 La serre, le verger, les bacs à fleurs, les ruches
 
-- **La Serre** (niveau 7) : ses parcelles et ses cultures propres (cacao, vanille, café).
+- **La Serre** (niveau 7) : ses parcelles et ses cultures propres (cacao, vanille, café). C'est une pièce close où
+  est posé le **bac à semis** (son bloc clé) ; ses murs se dessinent en verre. Chaque case libre de la pièce, hors le
+  passage derrière ses portes, est un bac qui se laboure à la houe (`serrePlaces`, sans le plafond de niveau). Seul le
+  bloc clé y entre (et un plancher), **sauf l'asperseur** (`ATELIER.BLOCS.asperseur.serre`) : on rebouche un bac et on
+  l'y pose (pas dans le passage) ; il arrose les bacs autour de lui comme dehors, son jet s'anime, et la station
+  d'arrosage lui donne l'arc-en-ciel. Les autres pièces closes le refusent toujours.
 - **Le verger** (`js/engine/orchard.js`, `VERGER`) : pommier, poirier, cerisier, abricotier, pêcher, plantés sur des
   emplacements ; 4 stades (`NUITS_STADE` = 5 nuits chacun), premiers fruits à la 15ᵉ nuit (`MATURITE`), puis
   `FRUITS` (6) toutes les `PERIODE` (3) nuits. Les fruits attendent sur l'arbre ; on les cueille.

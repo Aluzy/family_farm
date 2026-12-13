@@ -63,7 +63,9 @@ export function arrosageArcEnCiel(state, arrosees) {
   const res = { arc: [], engraissees: 0 };
   if (!dosesStation(state) || !stationPosee(state)) return res;
   const parCase = new Map(
-    arrosees.filter((p) => p.lieu === 'potager' && Number.isInteger(p.case)).map((p) => [p.case, p]),
+    arrosees
+      .filter((p) => (p.lieu === 'potager' || p.lieu === 'serre') && Number.isInteger(p.case))
+      .map((p) => [p.case, p]),
   );
   if (!parCase.size) return res;
   for (const t of asperseursPoses(state)) {
