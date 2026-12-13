@@ -169,6 +169,7 @@
       "batterie": { "entrees": { "lingot_cuivre": 2, "lingot_fer": 1 }, "sortie": { "batterie": 1 }, "debloque": "energie", "coefPrix": 145 },
       "escalier": { "entrees": { "planche": 6, "bois": 2 }, "sortie": { "escalier": 1 }, "coefPrix": 145 },
       "asperseur": { "entrees": { "lingot_platine": 3 }, "sortie": { "asperseur": 1 }, "coefPrix": 145 },
+      "station_arrosage": { "nom": "Station d'arrosage", "entrees": { "lingot_cuivre": 6, "lingot_fer": 2 }, "sortie": { "station_arrosage": 1 }, "coefPrix": 140 },
       "entonnoir": { "entrees": { "planche": 2, "pierre": 1 }, "sortie": { "entonnoir": 1 }, "coefPrix": 145 },
       "botteleuse": { "entrees": { "planche": 4, "pierre": 6 }, "sortie": { "botteleuse": 1 }, "coefPrix": 145 },
       "convoyeur": { "entrees": { "planche": 2, "fibre": 2 }, "sortie": { "convoyeur": 2 }, "coefPrix": 145 },
@@ -442,6 +443,7 @@
       "pergola": { "nom": "Pergola fleurie", "objet": "pergola", "bloque": false, "tourne": "symetrique" },
       "bac_lavande": { "nom": "Bac de lavande (ancien)", "objet": "bac_lavande", "bloque": true, "fleurs": true, "tourne": "symetrique" },
       "asperseur": { "nom": "Asperseur", "objet": "asperseur", "dehors": true, "bloque": true },
+      "station_arrosage": { "nom": "Station d'arrosage", "objet": "station_arrosage", "meuble": "station_arrosage", "bloque": true, "unique": true, "arrosage": true },
       "entonnoir": { "nom": "Entonnoir", "objet": "entonnoir", "bloque": true, "botteleuse": "entonnoir" },
       "botteleuse": { "nom": "Botteleuse", "objet": "botteleuse", "bloque": true, "botteleuse": "machine" },
       "convoyeur": { "nom": "Convoyeur", "objet": "convoyeur", "bloque": true, "botteleuse": "convoyeur" },
@@ -523,7 +525,7 @@
       "meubles": { "nom": "Meubles", "icone": "🛏", "meubles": true },
       "elevage": { "nom": "Élevage", "icone": "🐔", "blocs": ["nichoir", "distributeur", "mangeoire_grain", "mangeoire", "ratelier", "bac_semis", "ruche", "compost", "bloc_silo", "meule"] },
       "jardin": { "nom": "Jardin", "icone": "🌷", "blocs": ["table_jardin", "chaise_jardin", "banc_jardin", "bac_carre", "bac_rond", "bac_long", "banc_rondins", "table_rondins", "chaise_peinte", "jarre_coquillages", "lanterne_papier", "bassin", "banc_pierre", "jardiniere_pierre", "pergola", "bac_fleurs", "bac_lavande", "bassin_nenuphars", "rosier_multicolore", "rosier_rouge", "rosier_blanc", "rosier_jaune", "guirlande_blanche", "guirlande_multicolore", "guirlande_etoiles", "guirlande_coeurs", "fontaine_pierre", "fontaine_marbre", "fontaine_grenouille", "fontaine_angelot", "ornement_cerisier_japon", "ornement_erable_rouge", "ornement_magnolia", "ornement_saule_pleureur", "panneau_village", "enseigne_bois", "boite_lettres_bois", "enseigne_email", "boite_lettres_email", "enseigne_fer", "boite_lettres_fer", "bonhomme_neige", "citrouille_halloween", "tas_citrouilles", "lavoir", "kiosque", "fontaine_village", "four_commun", "panier_oeufs", "oeuf_geant"] },
-      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "panneau", "batterie"] },
+      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "station_arrosage", "panneau", "batterie"] },
       "machines": { "nom": "Machines", "icone": "⚙️", "blocs": ["atelier", "entonnoir", "botteleuse", "convoyeur", "reservoir", "pressoir", "centrifugeuse", "mixeur", "chaudron", "tonneau", "ensacheuse", "tonnelet", "quai_chargement"] },
       "commerces": { "nom": "Commerces", "icone": "🏪", "blocs": ["comptoir_port", "enclume_foyer", "scie_long", "four_boulanger", "cave_affinage", "rouet_metier", "comptoir", "enseigne_forge", "enseigne_scierie", "enseigne_boulangerie", "enseigne_fromagerie", "enseigne_mercerie", "etabli_epicerie", "enseigne_epicerie"] }
     },
@@ -618,6 +620,7 @@
     "violettes) : chacune gagne un cycle tout de suite (un stade), une fois par arrosage."
   ],
   "COMPOST": { "NOM": "Bac à compost", "ICONE": "🪵‍🍂", "OBJET": "compost", "ENGRAIS": "engrais", "PAR_ENGRAIS": 1, "MAX_ENGRAIS": 20 },
+  "ARROSAGE": { "NOM": "Station d'arrosage", "BLOC": "station_arrosage", "MAX_ENGRAIS": 40, "PAR_ASPERSEUR": 1 },
   "BOTTELEUSE": { "NOM": "Botteleuse", "ICONE": "⚙️‍🌾", "FIBRES": 10, "VIBRE_S": 3, "PAILLE": 10, "CONVOYEUR": 2 },
   "STATIONS": {
     "four": { "nom": "Four", "article": "le", "icone": "🔥", "prixConstruction": 100, "electrique": false, "debloque": ["recettes"], "action": "cuireFour" },

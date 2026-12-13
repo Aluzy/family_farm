@@ -132,17 +132,20 @@ const CULTURE_MONTE = 0;
       gonfle: [1.6, 2.6], monte: [4, 12], ecart: 10, monteMs: 220, effaceMs: [520, 820], revele: 0.55,
     },
   };
-  // L'arrosage automatique : les asperseurs rotatifs (scripts/batiments/asperseur.py, 8 images,
-  // une par direction du bras ; le pied en bas au milieu). Quand il tourne, un asperseur fait un
-  // tour en `period` s et lance une goutte toutes les `de` s : elle part de la tête (`h0` px au-
-  // dessus du sol) à la vitesse `v` (au sol) et `vz` (vers le haut), retombe (`g`), son ombre
-  // la suit, et elle éclabousse la terre `splash` s. Tout se calcule à partir de l'instant :
-  // aucune goutte n'est gardée d'une image à l'autre. La portée (v × ~0,76 s de vol : 8 à 21 px) reste dans les 8
-  // tuiles voisines qu'il arrose (F9 : 16 px de côté, 23 px en diagonale).
+  // L'arrosage automatique : les asperseurs, des marguerites de cuivre (scripts/batiments/asperseur.py, 8 images,
+  // une par position de la corolle ; le bas de l'image est le bas de la case, le pied planté `pied` px plus haut, au
+  // centre de l'îlot d'herbe). Quand il tourne, un asperseur fait un tour en `period` s et lance une goutte toutes
+  // les `de` s : elle part du cœur de la fleur (`h0` px au-dessus du pied) à la vitesse `v` (au sol) et `vz` (vers le
+  // haut), retombe (`g`), son ombre la suit, et elle éclabousse la terre `splash` s. Tout se calcule à partir de
+  // l'instant : aucune goutte n'est gardée d'une image à l'autre. La portée (v × ~0,85 s de vol : 8 à 23 px) reste
+  // dans les 8 tuiles voisines qu'il arrose (F9 : 16 px de côté, 23 px en diagonale).
   const SPRINKLER = {
-    key: 'asperseur', file: 'asperseur.png', frame: { frameWidth: 9, frameHeight: 13 }, frames: 8,
-    period: 2, de: 0.012, h0: 9, g: 160, v: [10, 28], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
+    key: 'asperseur', file: 'asperseur.png', frame: { frameWidth: 16, frameHeight: 28 }, frames: 8, pied: 8,
+    period: 2, de: 0.012, h0: 12, g: 160, v: [10, 27], vz: [44, 54], jitter: 0.35, life: 1.2, splash: 0.2,
     water: [0xe8f8ff, 0xb0e2fc, 0x78c0f0], shadow: 0x281e14,
+    // l'arrosage arc-en-ciel (un asperseur qui a pris une dose d'engrais à la station d'arrosage) : la couleur de
+    // chaque goutte suit sa direction, l'arc-en-ciel fait le tour du jet
+    arc: [0xff5a5a, 0xffa040, 0xffe060, 0x70e070, 0x50b8ff, 0x8a7cff, 0xe070e0],
   };
   // Un arbre ou un buisson devant le personnage, qui le cache : son opacité (voir findOccluders).
   const OCCLUDER_ALPHA = K.NATURE.devant;
@@ -429,14 +432,14 @@ const CULTURE_MONTE = 0;
     // la meule qui moud (le Moulin en marche) : sa pierre et sa manivelle tournent (`fps` images
     // par seconde, un tour en 8 images ; chantier.js stepFires)
     meule: { sorte: 'meule', frames: [81, 82, 83, 84, 85, 86, 87, 88], fps: 8 },
-    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_construction', 'gestionnaire_coffres', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
+    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_construction', 'gestionnaire_coffres', 'station_arrosage', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
     // dessinés par la scène avec leurs propres images (puits.png ; l'asperseur : asperseur.png, machines.js ; la
     // les blocs de silo : silo.js)
     ailleurs: ['puits', 'asperseur', 'bloc_silo', 'bassin'],
     // un appui sur le four ou la cuisinière ouvre la fenêtre de sa station ; sur le panneau, la
     // batterie, le puits, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
-    fenetres: { panneau_village: 'place', tableau_liege: 'mairie', tableau_ardoise: 'ecole', grainetier: 'banque', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_construction: 'coffre', gestionnaire_coffres: 'gestionnaire', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
+    fenetres: { panneau_village: 'place', tableau_liege: 'mairie', tableau_ardoise: 'ecole', grainetier: 'banque', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_construction: 'coffre', gestionnaire_coffres: 'gestionnaire', station_arrosage: 'arrosage', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
       rouet_metier: 'commerce', enseigne_mercerie: 'commerce', etabli_epicerie: 'commerce', enseigne_epicerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
@@ -575,6 +578,8 @@ const CULTURE_MONTE = 0;
     'coffre_construction',
     // (le gestionnaire de coffres : scripts/batiments/gestionnaire_coffres.py)
     'gestionnaire_coffres',
+    // (la station d'arrosage, qui commande les asperseurs : scripts/batiments/station_arrosage.py)
+    'station_arrosage',
     // (les cheminées de la boutique de gemmes : scripts/batiments/cheminees.py ; leur feu, BLOCS_CARTE.cheminee)
     'cheminee_pierre', 'cheminee_briques', 'cheminee_marbre',
     // (les fontaines de jardin : scripts/batiments/fontaines.py ; leur eau, BLOCS_CARTE.fontaine)

@@ -14,7 +14,7 @@
 
   F.partie({
 
-    // Les asperseurs (modèle.asperseurs : [{ x, y, on }]) : leur image, et quand ils se
+    // Les asperseurs (modèle.asperseurs : [{ x, y, on, arc }]) : leur image, et quand ils se
     // mettent à tourner (on), l'instant où le jet commence ; quand ils s'arrêtent, les gouttes
     // déjà en l'air finissent de retomber.
     syncSprinklers(list) {
@@ -27,10 +27,12 @@
         let e = this.sprinklers.get(key);
         if (!e) {
           const img = this.has(SPRINKLER.key) ? this.add.sprite(a.x + 0.5, a.y + 1, SPRINKLER.key, 0).setOrigin(0.5, 1).setDepth(a.y + 1) : null;
-          e = { x: a.x, y: a.y, img, on: false, start: 0, stop: 0, phase: ((a.x * 7 + a.y * 13) % 100) / 100 * Math.PI * 2 };
+          // (les gouttes partent du pied : le centre de la case, SPRINKLER.pied px au-dessus du bas de l'image)
+          e = { x: a.x, y: a.y + 1 - (SPRINKLER.pied || 0), img, on: false, arc: false, start: 0, stop: 0, phase: ((a.x * 7 + a.y * 13) % 100) / 100 * Math.PI * 2 };
           this.sprinklers.set(key, e);
         }
         if (a.on && !e.on) { e.on = true; e.start = now; e.stop = Infinity; }
+        if (a.on) e.arc = !!a.arc;
         if (!a.on && e.on) { e.on = false; e.stop = now; }
       }
       for (const [key, e] of this.sprinklers) {
@@ -55,6 +57,8 @@
       const n = Math.round(S.period / S.de);
       const hash = (k, m) => { const x = Math.sin(k * 12.9898 + m * 78.233) * 43758.5453; return x - Math.floor(x); };
       const dot = (g, x, y, c, a) => { g.fillStyle(c, a); g.fillRect(Math.round(x), Math.round(y), 1, 1); };
+      // la couleur de l'arc-en-ciel d'une goutte : celle de sa direction (dx, dy depuis le pied)
+      const arcEnCiel = (dx, dy) => S.arc[Math.floor((((Math.atan2(dy, dx) / (2 * Math.PI)) % 1) + 1) % 1 * S.arc.length) % S.arc.length];
       for (const e of this.sprinklers.values()) {
         const t = now - e.start, fin = e.stop - e.start;
         if (!e.start || t > fin + S.life) { if (e.img && e.img.frame.name !== 0) e.img.setFrame(0); continue; }
@@ -72,12 +76,24 @@
           const ta = (vz + Math.sqrt(vz * vz + 2 * S.g * S.h0)) / S.g, a = age - ta;
           if (a >= S.splash) continue;
           const x = e.x + Math.cos(ang) * v * ta, y = e.y + Math.sin(ang) * v * ta;
+          if (e.arc) { // (l'arc-en-ciel : l'éclaboussure prend la couleur de sa goutte)
+            const c = arcEnCiel(x - e.x, y - e.y);
+            if (a < 0.1) { dot(sol, x, y, c, 1); dot(sol, x - 1, y, c, 0.7); dot(sol, x + 1, y, c, 0.7); }
+            else { dot(sol, x - 1, y - 1, c, 0.6); dot(sol, x + 1, y - 1, c, 0.6); }
+            continue;
+          }
           if (a < 0.07) { dot(sol, x, y, S.water[0], 1); dot(sol, x - 1, y, S.water[1], 0.8); dot(sol, x + 1, y, S.water[1], 0.8); }
           else if (a < 0.14) { dot(sol, x - 1, y - 1, S.water[0], 0.85); dot(sol, x + 1, y - 1, S.water[0], 0.85); dot(sol, x, y, S.water[2], 0.55); }
           else { dot(sol, x - 2, y, S.water[1], 0.5); dot(sol, x + 2, y, S.water[1], 0.5); }
         }
         for (const [x, y, h, kk, vzz] of vol) {
           dot(sol, x, y, S.shadow, 0.27);
+          if (e.arc) {
+            // l'arrosage arc-en-ciel (une dose d'engrais) : la couleur suit la direction du jet, la traîne est blanche
+            dot(air, x, y - h, arcEnCiel(x - e.x, y - e.y), 1);
+            dot(air, x, y - h + (vzz > 0 ? 1 : -1), S.water[0], 0.5);
+            continue;
+          }
           dot(air, x, y - h, hash(kk, 3) < 0.45 ? S.water[0] : S.water[1], 1);
           dot(air, x, y - h + (vzz > 0 ? 1 : -1), S.water[2], 0.6);
         }

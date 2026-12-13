@@ -179,11 +179,17 @@ export function engraisser(state, plotId) {
   if (p.engrais) return fail('Cette culture a déjà reçu de l\'engrais : arrose-la de nouveau demain.');
   if (countItem(state, C().ENGRAIS) < 1) return fail('Il te faut de l\'engrais (le bac à compost).');
   takeItem(state, C().ENGRAIS, 1);
+  return { ok: true, ...donnerEngrais(p) };
+}
+
+// L'effet d'un engrais sur une parcelle engraissable (à la main, ou par l'arrosage arc-en-ciel de la station
+// d'arrosage, js/engine/ile/station-arrosage.js) : elle gagne un stade (un cycle). Renvoie { stade, mure }.
+export function donnerEngrais(p) {
   p.stade = Math.min(maxStage(p), p.stade + 1);
   p.engrais = true;
   noterEngrais(p);   // (F24 : la note de la récolte, etoiles.js)
   const mure = p.stade >= maxStage(p);
   // (mûre d'un coup : l'eau de ce cycle n'a plus d'usage, elle attend la récolte)
   if (mure) { p.arrose = false; delete p.arroseH; delete p.engrais; }
-  return { ok: true, stade: p.stade, mure };
+  return { stade: p.stade, mure };
 }

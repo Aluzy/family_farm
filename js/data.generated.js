@@ -1873,6 +1873,15 @@ export const RAW_DATA = {
     "batterie": { "nom": "Batterie", "icone": "🔋‍🔩", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "escalier": { "nom": "Escalier", "icone": "🪜‍🟥", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "asperseur": { "nom": "Asperseur", "icone": "⛲‍🟪", "prix": 240, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "station_arrosage": {
+      "nom": "Station d'arrosage",
+      "icone": "⛲‍🟫",
+      "prix": 90,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "cuisiniere": { "nom": "Cuisinière", "icone": "🍳‍🟥", "prix": 24, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "ammonite": {
       "nom": "Ammonite fossile",
@@ -2262,6 +2271,12 @@ export const RAW_DATA = {
       "batterie": { "entrees": { "lingot_cuivre": 2, "lingot_fer": 1 }, "sortie": { "batterie": 1 }, "debloque": "energie", "coefPrix": 145 },
       "escalier": { "entrees": { "planche": 6, "bois": 2 }, "sortie": { "escalier": 1 }, "coefPrix": 145 },
       "asperseur": { "entrees": { "lingot_platine": 3 }, "sortie": { "asperseur": 1 }, "coefPrix": 145 },
+      "station_arrosage": {
+        "nom": "Station d'arrosage",
+        "entrees": { "lingot_cuivre": 6, "lingot_fer": 2 },
+        "sortie": { "station_arrosage": 1 },
+        "coefPrix": 140
+      },
       "entonnoir": { "entrees": { "planche": 2, "pierre": 1 }, "sortie": { "entonnoir": 1 }, "coefPrix": 145 },
       "botteleuse": { "entrees": { "planche": 4, "pierre": 6 }, "sortie": { "botteleuse": 1 }, "coefPrix": 145 },
       "convoyeur": { "entrees": { "planche": 2, "fibre": 2 }, "sortie": { "convoyeur": 2 }, "coefPrix": 145 },
@@ -3249,6 +3264,14 @@ export const RAW_DATA = {
       "pergola": { "nom": "Pergola fleurie", "objet": "pergola", "bloque": false, "tourne": "symetrique" },
       "bac_lavande": { "nom": "Bac de lavande (ancien)", "objet": "bac_lavande", "bloque": true, "fleurs": true, "tourne": "symetrique" },
       "asperseur": { "nom": "Asperseur", "objet": "asperseur", "dehors": true, "bloque": true },
+      "station_arrosage": {
+        "nom": "Station d'arrosage",
+        "objet": "station_arrosage",
+        "meuble": "station_arrosage",
+        "bloque": true,
+        "unique": true,
+        "arrosage": true
+      },
       "entonnoir": { "nom": "Entonnoir", "objet": "entonnoir", "bloque": true, "botteleuse": "entonnoir" },
       "botteleuse": { "nom": "Botteleuse", "objet": "botteleuse", "bloque": true, "botteleuse": "machine" },
       "convoyeur": { "nom": "Convoyeur", "objet": "convoyeur", "bloque": true, "botteleuse": "convoyeur" },
@@ -3701,7 +3724,7 @@ export const RAW_DATA = {
           "oeuf_geant"
         ]
       },
-      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "panneau", "batterie"] },
+      "energie": { "nom": "Énergie", "icone": "⚡", "blocs": ["puits", "asperseur", "station_arrosage", "panneau", "batterie"] },
       "machines": {
         "nom": "Machines",
         "icone": "⚙️",
@@ -3793,6 +3816,7 @@ export const RAW_DATA = {
     "AFFINE": { "tomme_alpage": "fromage_alpage", "mout_houblon": "biere_artisanale" }
   },
   "COMPOST": { "NOM": "Bac à compost", "ICONE": "🪵‍🍂", "OBJET": "compost", "ENGRAIS": "engrais", "PAR_ENGRAIS": 1, "MAX_ENGRAIS": 20 },
+  "ARROSAGE": { "NOM": "Station d'arrosage", "BLOC": "station_arrosage", "MAX_ENGRAIS": 40, "PAR_ASPERSEUR": 1 },
   "BOTTELEUSE": { "NOM": "Botteleuse", "ICONE": "⚙️‍🌾", "FIBRES": 10, "VIBRE_S": 3, "PAILLE": 10, "CONVOYEUR": 2 },
   "STATIONS": {
     "four": {

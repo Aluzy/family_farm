@@ -26,6 +26,7 @@ export * from './crops.js';
 export * from './depart.js';
 export * from './arrosoir.js';
 export * from './ile/asperseur.js';
+export * from './ile/station-arrosage.js';
 export * from './ile/gestes.js';
 export * from './ile/ecole.js';
 export * from './ile/banque.js';

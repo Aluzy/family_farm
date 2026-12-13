@@ -110,6 +110,7 @@ export const GAME_ACTIONS = {
   'cheval-reprendre': 'Reprendre les pommes de la sacoche du cheval',
   'tonnelet-remplir': 'Mettre une tomme ou un moût dans un tonnelet',
   'compost-jeter': 'Jeter des aliments dans un bac à compost',
+  'arrosage-engrais': 'Charger de l\'engrais dans la station d\'arrosage',
   'engrais-many': 'Glisser l\'engrais sur des cultures arrosées',
   'engrais-toggle': 'Prendre l\'engrais en main ou le ranger',
   'plant-all': 'Planter partout',

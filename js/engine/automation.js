@@ -1,6 +1,7 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { asperseursPoses, sousAsperseur } from './ile/asperseur.js';
+import { arrosageArcEnCiel } from './ile/station-arrosage.js';
 import { allPlots, harvestPlot, isMature, noteWateredPlots, plantPlot, waterPlot } from './crops.js';
 import { plantableCropsFor } from './campaign.js';
 import { absoluteHours, hourOfDay, nightActive } from './clock.js';
@@ -15,8 +16,9 @@ import { absoluteHours, hourOfDay, nightActive } from './clock.js';
 // après 7 h ; ou dont le cycle, commencé plus tard la veille, vient de finir), au plus tôt
 // quand ils ont fini de tourner. Appelée à chaque pas d'horloge (tick, sleep, simulateOffline). Sur la carte, les
 // asperseurs tournent ARROSAGE_S secondes (state.irrigation = { jour, h, cases : celles de ce passage, faites :
-// celles du jour, serre : les bacs de la Serre arrosés ce jour, arrosees, sansEau }).
-// Renvoie { arrosees, sansEau } (ce passage), ou null s'il n'y a pas de passage.
+// celles du jour, serre : les bacs de la Serre arrosés ce jour, arrosees, sansEau, arc : les asperseurs de ce passage
+// qui ont pris une dose d'engrais à la station d'arrosage, js/engine/ile/station-arrosage.js).
+// Renvoie { arrosees, sansEau, engraissees } (ce passage), ou null s'il n'y a pas de passage.
 function thirstyPlots(state) {
   if (!asperseursPoses(state).length) return [];
   return allPlots(state).filter((p) => p.culture && !p.arrose && !isMature(p) && (p.lieu !== 'serre' || (state.serre && state.serre.construit)) && sousAsperseur(state, p));
@@ -39,6 +41,8 @@ export function irrigate(state) {
   if (faites.length) noteWateredPlots(state); // le record, une fois pour tout le passage
   // un repassage sans eau ne fait pas tourner les asperseurs (ni ne recommence aussitôt)
   if (dejaCeJour && !faites.length) { I.sansEau = sansEau; I.h = now; I.cases = []; return { arrosees: 0, sansEau }; }
+  // (la station d'arrosage : une dose d'engrais par asperseur, son arrosage arc-en-ciel fait gagner un cycle)
+  const { arc, engraissees } = arrosageArcEnCiel(state, faites);
   const cases = faites.filter((p) => p.lieu === 'potager' && Number.isInteger(p.case)).map((p) => p.case);
   // (les bacs de la Serre arrosés par son irrigation : pas d'asperseur du potager pour eux, mais la carte doit savoir
   // que ce n'est pas un geste du personnage, js/ui/stage.js autoDone)
@@ -47,9 +51,9 @@ export function irrigate(state) {
     jour: state.day, h: now, cases,
     faites: (dejaCeJour ? I.faites || I.cases || [] : []).concat(cases),
     serre: (dejaCeJour ? I.serre || [] : []).concat(serre),
-    arrosees: (dejaCeJour ? I.arrosees || 0 : 0) + faites.length, sansEau,
+    arrosees: (dejaCeJour ? I.arrosees || 0 : 0) + faites.length, sansEau, arc,
   };
-  return { arrosees: faites.length, sansEau };
+  return { arrosees: faites.length, sansEau, engraissees };
 }
 
 // « Arroser tout » d'un lieu (au clic : chaque

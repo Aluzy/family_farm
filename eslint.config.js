@@ -21,6 +21,8 @@ const NOUVEAUX = [
   'js/engine/fantomes.js',
   'js/ui/coffre.js',
   'js/ui/gestionnaire.js',
+  'js/ui/arrosage.js',
+  'js/engine/ile/station-arrosage.js',
   'js/ui/sac.js',
   'js/ui/sac-usage.js',
   'tests/engine/rangement.test.mjs',
