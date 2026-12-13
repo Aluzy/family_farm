@@ -1062,24 +1062,17 @@ try {
     const w6 = reg6.charger();
     verifie(cree6.ok && entre6.ok && refus6 && refus6.t === 'refus' && /recharge la page/.test(refus6.erreur || '') && !!w6.port.lieu && villageoisDe(w6).length === 0 && JSON.stringify(w6.blocs) === JSON.stringify(avant6.blocs),
       `15a. la ferme d'avant ${id6} a migré à sa première ouverture (une île, le port, aucun villageois, la ferme intacte) ; un jeu d'avant y est refusé (« ${refus6 && refus6.erreur} »)`);
-    // 15b. A entre : la fenêtre du retour du propriétaire (l'horloge, la grille des rôles d'une île, la ferme d'avant dans 💾)
+    // 15b. A et B entrent dans le monde migré (la fenêtre du retour sur l'île a été retirée du jeu)
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${id6}`);
     const dedans6 = (await attendre(pa, pret, null, 30000)) !== null && (await attendre(pb, pret, null, 30000)) !== null;
     for (const p of [pa, pb]) await sansAide5(p);
-    const fenetreA = await attendre(pa, () => !!document.getElementById('retour-ile-titre') && /grille|rôles/.test(document.querySelector('.retour-ile-body').innerText) && /sauvegardes du monde/.test(document.querySelector('.retour-ile-body').innerText), null, 15000);
-    const fenetreB = await attendre(pb, () => !!document.getElementById('retour-ile-titre') && /Tu aides le propriétaire/.test(document.querySelector('.retour-ile-body').innerText) && !/sauvegardes du monde/.test(document.querySelector('.retour-ile-body').innerText), null, 15000);
     if (process.env.CAPTURES) {
       for (const p of [pa, pb]) await sansMessages5(p);
       await pa.waitForTimeout(400);
       await pa.screenshot({ path: process.env.CAPTURES + '/i9f-proprietaire-monde-migre.png' });
       await pb.screenshot({ path: process.env.CAPTURES + '/i9f-invite-monde-migre.png' });
     }
-    const planches6 = countItem(reg6.charger(), 'planche');
-    for (const p of [pa, pb]) await action(p, 'retour-ile-ok');
-    await pa.waitForTimeout(500);
-    const fermee = await pa.evaluate((i) => localStorage.getItem('ferme-retour-ile-' + i), id6);
-    verifie(dedans6 && fenetreA !== null && fenetreB !== null && fermee === '1' && countItem(reg6.charger(), 'planche') === planches6,
-      `15b. A et B entrent : chacun voit la fenêtre du retour, la sienne (au propriétaire : la grille d'une île et la ferme d'avant dans 💾) ; la fermer ne change rien au monde (le cadeau était déjà au coffre commun)`);
+    verifie(dedans6, '15b. A et B entrent dans le monde migré');
     await action(pa, 'monde-sauvegardes');
     const avantIle = await attendre(pa, () => /avant le passage sur l'île/.test((document.querySelector('.journal-monde') || {}).innerText || ''), null, 5000);
     if (process.env.CAPTURES) { await sansMessages5(pa); await pa.waitForTimeout(300); await pa.screenshot({ path: process.env.CAPTURES + '/i9f-sauvegarde-avant-ile.png' }); }
