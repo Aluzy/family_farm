@@ -1,5 +1,13 @@
 import { DATA } from '../engine/catalog.js';
-import { coffreDe, coffresPres, ecartCases, estBlocAPoser, isFridgeable, lotList } from '../engine/inventory.js';
+import {
+  coffreDe,
+  coffresPres,
+  ecartCases,
+  estBlocAPoser,
+  isFridgeable,
+  lotList,
+  objetsDuCoffre,
+} from '../engine/inventory.js';
 import { sousPileHtml } from './etoiles.js';
 import { boitePosee } from '../engine/repas.js';
 import { etatRangement, recetteCoffreSuivante, refusCoffre } from '../engine/rangement.js';
@@ -211,6 +219,8 @@ export function renderCoffre() {
   const dansPoche = !!(R.poche && choix.lieu === 'sac' && R.poche.contenu[choix.item]);
   // (le coffre de construction : sans limite ni niveau, les blocs à poser seulement ; ils servent à tous les chantiers)
   const chantier = !!(coffreDe(state, t) || {}).construction;
+  // (le coffre d'une machine : ses ingrédients au début d'une chaîne, son produit au bout)
+  const machine = chantier ? null : objetsDuCoffre(state, t);
   const blocsDuSac = Object.keys(sacEtPoche(R)).filter(estBlocAPoser).length;
   const entete = chantier
     ? `<span class="card-title"><span>🧱 Le coffre de construction</span><span class="muted">sans limite</span></span>
@@ -227,6 +237,7 @@ export function renderCoffre() {
     <div class="cards">
       <div class="card">
         ${entete}
+        ${machine ? `<p class="hint">Ce coffre est celui d'une machine : il ne prend que ${[...machine].map((o) => (DATA.OBJETS[o] ? `${DATA.OBJETS[o].icone} ${DATA.OBJETS[o].nom.toLowerCase()}` : o)).join(', ')}.</p>` : ''}
         ${grille(R.coffre.contenu, chantier ? 0 : R.coffre.cases - R.coffre.prises, 'coffre')}
         ${choix.lieu === 'coffre' ? barre('coffre', max) : ''}
         ${coffreVide ? `<p class="hint">${chantier ? "Ce coffre est vide. Fabrique des blocs à l'Atelier, puis range-les dans un coffre." : 'Ce coffre est vide. Ce que font les villageois arrive au coffre le plus proche de leur poste.'}</p>` : ''}

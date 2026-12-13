@@ -373,7 +373,7 @@ export const casesPrisesPoche = (state) => (casesDeLaPoche(state) > 0 ? casesPri
 // (dans le coffre de la case `t` ; 0 s'il n'y en a pas)
 export function placeAuCoffre(state, item, t) {
   const k = coffreDe(state, t);
-  return k ? placePour(k.items, casesDuCoffre(state, t), item) : 0;
+  return k && coffreAccepte(state, t, item) ? placePour(k.items, casesDuCoffre(state, t), item) : 0;
 }
 
 /* ---------- les coffres des machines (docs/jeu.md § 4.3) ----------
@@ -385,6 +385,21 @@ export function coffreMachine(state, t) {
   if (!b || !b.coffre || b.construction) return null;
   const k = coffreDe(state, t);
   return k && typeof k.a !== 'string' ? k : null;
+}
+// Ce qu'accepte un coffre de machine : celui du début d'une chaîne, ses ingrédients (les fibres d'une botteleuse) ;
+// celui du bout, son produit (la paille) ; les deux s'il est l'un et l'autre. La règle est dans js/engine/chaines.js
+// (objetsDuCoffreMachine), qui la donne ici en se chargeant : (state, t) → Set des objets, ou null (pas une machine).
+let accepteMachine = null;
+export function reglerCoffresMachines(fn) {
+  accepteMachine = typeof fn === 'function' ? fn : null;
+}
+// Les objets que le coffre de la case `t` accepte : un Set (le coffre d'une machine), ou null (tout).
+export function objetsDuCoffre(state, t) {
+  return accepteMachine && coffreMachine(state, t) ? accepteMachine(state, t) : null;
+}
+export function coffreAccepte(state, t, item) {
+  const S = objetsDuCoffre(state, t);
+  return !S || S.has(item);
 }
 // Combien le coffre de la case `t` a de `item`.
 export function dansLeCoffre(state, t, item) {
@@ -474,6 +489,8 @@ export function viderAuCoffre(state, store, ou = null, garder = null) {
     const lots = lotList(store, item);
     let q = lots.reduce((t, l) => t + l.qty, 0);
     for (const k of K && estBlocAPoser(item) ? [K, ...L] : L) {
+      // (le coffre d'une machine ne prend que ses ingrédients ou son produit)
+      if (!k.construction && !coffreAccepte(state, k.case, item)) continue;
       const n = Math.min(q, placePour(k.items, casesDuCoffre(state, k.case), item));
       if (n <= 0) continue;
       rangerLots(k.items, item, pullLots(lots, n));

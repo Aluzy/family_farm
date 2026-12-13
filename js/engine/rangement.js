@@ -33,6 +33,7 @@ import {
   keepLots,
   niveauRangement,
   pile,
+  objetsDuCoffre,
   placeAuCoffre,
   poserLotsAuSol,
   placeDansLeSac,
@@ -134,6 +135,11 @@ export function etatRangement(state, t = null) {
   };
 }
 
+// Le refus du coffre d'une machine : ce qu'il prend.
+function refusMachine(S) {
+  return `Ce coffre est celui d'une machine : il ne prend que ${[...S].map(nom).join(', ')}.`;
+}
+
 /**
  * Pose `qty` unités de `item` du sac au coffre de la case `t` (autant qu'il y tient). → { ok, n, reste } ou le refus.
  * @param {object} state
@@ -157,6 +163,9 @@ export function deposerAuCoffre(state, touche, item, qty) {
   }
   const voulu = Math.min(entier(qty), countSac(state, item));
   if (voulu <= 0) return fail(`Pas de ${nom(item)} dans ton sac.`);
+  // (le coffre d'une machine : ses ingrédients au début, son produit au bout)
+  const S = objetsDuCoffre(state, Number(t));
+  if (S && !S.has(item)) return fail(refusMachine(S));
   const n = Math.min(voulu, placeAuCoffre(state, item, Number(t)));
   if (n <= 0) return fail(`Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`);
   const lots = lotList(state.inventaire, item);
@@ -235,10 +244,12 @@ export function toutDeposer(state, t) {
   // construction : `construction`, ce qui y est allé)
   const items = {},
     construction = {},
-    seulsBlocs = !!leCoffre(state, t).construction;
+    seulsBlocs = !!leCoffre(state, t).construction,
+    machine = objetsDuCoffre(state, Number(t));
   let reste = 0;
   for (const [item, q] of Object.entries(sacContenu(state))) {
     if (seulsBlocs && !estBlocAPoser(item)) continue;
+    if (machine && !machine.has(item)) continue;
     const r = deposerAuCoffre(state, t, item, q);
     if (r.ok) (r.construction !== undefined && !seulsBlocs ? construction : items)[item] = r.n;
     reste += r.ok ? r.reste : q;
@@ -247,9 +258,11 @@ export function toutDeposer(state, t) {
     return fail(
       seulsBlocs
         ? 'Pas de bloc à poser dans ton sac : ce coffre ne garde que les blocs.'
-        : Object.keys(sacContenu(state)).length
-          ? `Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`
-          : 'Ton sac est vide.',
+        : machine
+          ? refusMachine(machine)
+          : Object.keys(sacContenu(state)).length
+            ? `Le coffre est plein (${casesDuCoffre(state, Number(t))} cases).`
+            : 'Ton sac est vide.',
     );
   return { ok: true, items, reste, ...(Object.keys(construction).length ? { construction } : {}) };
 }
