@@ -792,7 +792,7 @@ function sprinklers() {
   if (!poses.length) return [];
   const I = state.irrigation;
   const actif = !!I && I.jour === state.day && (absoluteHours(state) - I.h) * DATA.TEMPS.SECONDES_PAR_HEURE < DATA.TEMPS.ARROSAGE_S;
-  const arrosees = new Set(actif ? I.cases || [] : []);
+  const arrosees = new Set(actif ? (I.cases || []).concat(I.serre || []) : []);   // (le potager et les bacs de la Serre)
   const arc = new Set(actif ? I.arc || [] : []);   // (les asperseurs qui ont pris une dose d'engrais : arc-en-ciel)
   const W = farmTerrain(state).LARGEUR;
   return poses.map((t) => ({ x: (t % W) * 16 + 8, y: Math.floor(t / W) * 16 + 15, on: casesDeLAsperseur(state, t).some((c) => arrosees.has(c)), arc: arc.has(t) }));

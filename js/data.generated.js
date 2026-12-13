@@ -3263,7 +3263,7 @@ export const RAW_DATA = {
       "oeuf_geant": { "nom": "Œuf de Pâques géant", "objet": "oeuf_geant", "dehors": true, "bloque": true, "dessin": "oeuf_geant", "boutique": true },
       "pergola": { "nom": "Pergola fleurie", "objet": "pergola", "bloque": false, "tourne": "symetrique" },
       "bac_lavande": { "nom": "Bac de lavande (ancien)", "objet": "bac_lavande", "bloque": true, "fleurs": true, "tourne": "symetrique" },
-      "asperseur": { "nom": "Asperseur", "objet": "asperseur", "dehors": true, "bloque": true },
+      "asperseur": { "nom": "Asperseur", "objet": "asperseur", "dehors": true, "serre": true, "bloque": true },
       "station_arrosage": {
         "nom": "Station d'arrosage",
         "objet": "station_arrosage",

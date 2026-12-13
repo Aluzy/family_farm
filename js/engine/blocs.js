@@ -720,6 +720,7 @@ function refusGenre(state, sorte, p) {
     if (s.comptoir && B2.some((b) => sorteDe(b.sorte).comptoir)) return 'Ce commerce a déjà son comptoir.';
     return null;
   }
+  if (deja === 'serre' && s.serre) return null;   // (l'asperseur entre dans la Serre)
   if (deja && deja !== 'maison') return `Cette enceinte est ${GENRES_PIECE[deja]} : on n'y pose que son bloc (et un plancher). ${s.nom} : dans une autre enceinte.`;
   if (g && g !== 'maison') {
     if (deja === 'maison') return `Cette enceinte est la maison : ${GENRES_PIECE[g]} se bâtit dans une autre enceinte.`;
@@ -729,11 +730,11 @@ function refusGenre(state, sorte, p) {
 }
 
 // Les blocs de la pièce `p` qui n'y vont pas (une partie d'avant la règle) : tout ce qui n'est
-// pas du genre du premier bloc à genre ; dans un bâtiment, tout le reste. [{ case, sorte }]
+// pas du genre du premier bloc à genre ; dans un bâtiment, tout le reste (sauf, dans la Serre, l'asperseur). [{ case, sorte }]
 function intrus(B, p) {
   const g = genreDe(B, p);
   if (!g) return [];
-  return blocsDe(B, p.cases).filter((b) => (g === 'maison' ? genreBloc(b.sorte) && genreBloc(b.sorte) !== 'maison' : genreBloc(b.sorte) !== g));
+  return blocsDe(B, p.cases).filter((b) => (g === 'maison' ? genreBloc(b.sorte) && genreBloc(b.sorte) !== 'maison' : genreBloc(b.sorte) !== g && !(g === 'serre' && sorteDe(b.sorte).serre)));
 }
 
 // La tuile est-elle dans une pièce close ?
@@ -1040,7 +1041,12 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   if ((empriseMeuble(state, sorte, tile, sens) || [tile]).some((j) => herbesSur(state, j).length)) return { ok: false, raison: 'De l\'herbe haute pousse ici : fauche-la d\'abord (la faux).' };
   if (allPlots(state).some((p) => p.case === tile)) return { ok: false, raison: 'Une terre labourée : rebouche-la d\'abord.' };
   if (s.dedans && !dansPiece(state, tile)) return { ok: false, raison: `${s.nom} : à poser dans une pièce close (des murs tout autour, une porte, et au plus ${DATA.ATELIER.PIECE_MAX} cases dedans).` };
-  if (s.dehors && dansPiece(state, tile)) return { ok: false, raison: `${s.nom} : à poser dehors, pas dans une pièce close.` };
+  // (dans une pièce close, un bloc « serre » — l'asperseur — se pose pourtant dans la Serre, sur une case de ses
+  // parcelles rebouchée : pas dans le passage derrière ses portes)
+  if (s.dehors && dansPiece(state, tile) && !(s.serre && serrePlaces(state).includes(tile))) {
+    const B = blocsPoses(state), enSerre = s.serre && piecesCloses(state).some((q) => q.cases.includes(tile) && q.cases.some((j) => B[j] === 'bac_semis'));
+    return { ok: false, raison: enSerre ? `${s.nom} : pas devant une porte de la Serre (le passage reste libre).` : `${s.nom} : à poser dehors (ou dans la Serre), pas dans une pièce close.` };
+  }
   // (un mur qui couperait la pièce de l'escalier : l'étage perdrait ce qui est posé au-dessus. Seul un
   // bloc posé dans cette pièce peut la couper : ailleurs, la question ne se pose pas, et les pièces ne
   // sont pas recalculées pour chaque case que le mode Construire teste)
