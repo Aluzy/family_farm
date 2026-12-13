@@ -4,6 +4,1292 @@
 export const ENCYCLOPEDIE = {
  "categories": [
   {
+   "id": "guides",
+   "icone": "🧭",
+   "nom": "Comment faire",
+   "entrees": [
+    {
+     "id": "guide_villageois",
+     "terme": "Faire venir des villageois",
+     "description": "Les villageois arrivent sur la place, pas par le port : il leur faut une maison et de la place au village.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "panneau_village",
+       "nom": "Panneau du village",
+       "icone": "🪧‍⬜",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 3 planche, 2 bois"
+        ],
+        [
+         "Prix de vente",
+         "4 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "boite_aux_lettres",
+       "nom": "Boîte aux lettres",
+       "icone": "📫‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Logement » (son meuble clé) · Le village le donne pour le projet « Logement en pierre » (son meuble clé) · Atelier : 2 planche, 1 bois"
+        ],
+        [
+         "Prix de vente",
+         "20 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "La place",
+       "Poser le panneau du village (Atelier : 3 planche, 2 bois) : la place du village, une seule."
+      ],
+      [
+       "Une maison libre",
+       "Une pièce close avec un lit libre et une boîte aux lettres contre sa porte (le projet « Logement » en donne les blocs)."
+      ],
+      [
+       "De la place",
+       "Le niveau de la place fixe combien de villageois l'île accueille ; il monte par la bourse du village : niveau 1 : 1 villageois ; niveau 2 : 3 villageois (600 pièces) ; niveau 3 : 6 villageois (2 000 pièces) ; niveau 4 : 10 villageois (5 000 pièces) ; niveau 5 : 15 villageois (12 000 pièces)."
+      ],
+      [
+       "L'arrivée",
+       "Au plus un villageois tous les 2 jours, de 9 h à 17 h."
+      ]
+     ]
+    },
+    {
+     "id": "guide_forge",
+     "terme": "Ouvrir la forge",
+     "description": "La forge est tenue par un villageois devenu forgeron : c'est lui qui en a l'envie, c'est toi qui décides.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "enclume_foyer",
+       "nom": "Enclume et foyer",
+       "icone": "⚒‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 8 pierre, 3 lingot de fer, 4 bois"
+        ],
+        [
+         "Prix de vente",
+         "138 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "enseigne_forge",
+       "nom": "Enseigne du forgeron",
+       "icone": "🪧‍🟦",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 2 planche, 2 charnière, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "81 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "L'envie",
+       "Un villageois en a l'envie après 10 jours à la tâche « La pierre et le minerai » (5 jours une fois l'école bâtie). Il le dit quand on lui parle ; sa fiche et l'onglet 💭 Vocations de la mairie le montrent."
+      ],
+      [
+       "L'amitié",
+       "Être « cordial » avec lui (25 points d'amitié) : lui parler, lui offrir ce qu'il aime."
+      ],
+      [
+       "Le local",
+       "Une pièce close (des murs, une porte) avec l'enclume et son foyer (Atelier : 8 pierre, 3 lingot de fer, 4 bois) et un comptoir (Atelier : 4 planche, 4 clous) ; dehors, à 2 cases au plus de la porte, l'enseigne du forgeron (Atelier : 2 planche, 2 charnière, 2 clous)."
+      ],
+      [
+       "La place au village",
+       "Le nombre de commerces suit le village : le premier : 1 villageois ; le 2e : 4 villageois et le port au niveau 2 ; le 3e : 6 villageois et le port au niveau 3 ; le 4e : 8 villageois et le port au niveau 3 ; le 5e : 10 villageois et le port au niveau 4 ; le 6e : 12 villageois et le port au niveau 5."
+      ],
+      [
+       "Lui confier",
+       "« Lui confier » sur sa fiche, ou dans l'onglet 💭 Vocations de la mairie. L'ouverture donne une fête sur la place."
+      ],
+      [
+       "Ensuite",
+       "L'artisan achète ses matières au coffre commun et vend à son comptoir. Un coffre posé à 10 cases au plus de l'établi ou du comptoir devient le coffre du commerce : on y dépose la matière d'une commande à façon (25 % du prix). Il apprend de nouvelles pièces quand votre amitié grandit."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Matières",
+       "Appris"
+      ],
+      "lignes": [
+       [
+        "🧈‍🔩 Lingot de fer",
+        "4 minerai de fer, 3 bois",
+        "dès l'ouverture"
+       ],
+       [
+        "📌‍🟧 Clous (×4)",
+        "1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🔗‍🟥 Charnière (×2)",
+        "1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🔪‍🟥 Lame d'outil",
+        "1 lingot de fer, 1 bois",
+        "dès l'ouverture"
+       ],
+       [
+        "🧈‍🟠 Lingot de cuivre",
+        "4 minerai de cuivre, 3 bois",
+        "amitié « proche »"
+       ],
+       [
+        "🧈‍🟡 Lingot d'or",
+        "4 minerai d'or, 4 bois",
+        "amitié « intime »"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_scierie",
+     "terme": "Ouvrir la scierie",
+     "description": "La scierie est tenue par un villageois devenu menuisier : c'est lui qui en a l'envie, c'est toi qui décides.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "scie_long",
+       "nom": "Scie de long et établi",
+       "icone": "🪚‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 6 planche, 1 lame d'outil, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "123 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "enseigne_scierie",
+       "nom": "Enseigne du menuisier",
+       "icone": "🪧‍⬛",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 2 planche, 2 charnière, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "81 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "L'envie",
+       "Un villageois en a l'envie après 10 jours à la tâche « Le bois » (5 jours une fois l'école bâtie). Il le dit quand on lui parle ; sa fiche et l'onglet 💭 Vocations de la mairie le montrent."
+      ],
+      [
+       "L'amitié",
+       "Être « cordial » avec lui (25 points d'amitié) : lui parler, lui offrir ce qu'il aime."
+      ],
+      [
+       "Le local",
+       "Une pièce close (des murs, une porte) avec la scie de long et l'établi (Atelier : 6 planche, 1 lame d'outil, 2 clous) et un comptoir (Atelier : 4 planche, 4 clous) ; dehors, à 2 cases au plus de la porte, l'enseigne du menuisier (Atelier : 2 planche, 2 charnière, 2 clous)."
+      ],
+      [
+       "La place au village",
+       "Le nombre de commerces suit le village : le premier : 1 villageois ; le 2e : 4 villageois et le port au niveau 2 ; le 3e : 6 villageois et le port au niveau 3 ; le 4e : 8 villageois et le port au niveau 3 ; le 5e : 10 villageois et le port au niveau 4 ; le 6e : 12 villageois et le port au niveau 5."
+      ],
+      [
+       "Lui confier",
+       "« Lui confier » sur sa fiche, ou dans l'onglet 💭 Vocations de la mairie. L'ouverture donne une fête sur la place."
+      ],
+      [
+       "Ensuite",
+       "L'artisan achète ses matières au coffre commun et vend à son comptoir. Un coffre posé à 10 cases au plus de l'établi ou du comptoir devient le coffre du commerce : on y dépose la matière d'une commande à façon (25 % du prix). Il apprend de nouvelles pièces quand votre amitié grandit."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Matières",
+       "Appris"
+      ],
+      "lignes": [
+       [
+        "🪚‍🟧 Planche (×2)",
+        "4 bois",
+        "dès l'ouverture"
+       ],
+       [
+        "🪑‍🟥 Chaise",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🗄‍🟥 Table de chevet",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "☕‍🟥 Table basse",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🍽‍🟧 Table",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🗄‍🟧 Commode",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "📚‍🟥 Bibliothèque étroite",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🚪‍🟧 Armoire de chêne",
+        "8 planche",
+        "amitié « intime »"
+       ],
+       [
+        "🍽‍🟥 Buffet vaisselier",
+        "6 planche, 2 pierre",
+        "amitié « intime »"
+       ],
+       [
+        "🛏‍🟪 Lit enfant",
+        "4 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🛏‍🟦 Lit adulte",
+        "6 planche, 2 tissu de laine",
+        "amitié « intime »"
+       ],
+       [
+        "🛋‍🟩 Canapé",
+        "4 planche, 3 tissu de laine",
+        "amitié « intime »"
+       ],
+       [
+        "🧺‍🟧 Tapis tressé",
+        "6 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🟥‍🟥 Tapis rouge",
+        "2 tissu de laine, 1 colorant rouge",
+        "amitié « proche »"
+       ],
+       [
+        "🟦‍🟥 Tapis bleu",
+        "2 tissu de laine, 1 colorant bleu",
+        "amitié « proche »"
+       ],
+       [
+        "🖼‍🟧 Tableau : la ferme",
+        "1 planche, 1 colorant vert",
+        "amitié « proche »"
+       ],
+       [
+        "💐‍🟥 Tableau : le bouquet",
+        "1 planche, 1 colorant rouge",
+        "amitié « proche »"
+       ],
+       [
+        "🌊‍🟥 Tableau : la mer",
+        "1 planche, 2 colorant bleu",
+        "amitié « proche »"
+       ],
+       [
+        "🚪‍🟨 Armoire peinte",
+        "8 planche, 2 colorant bleu",
+        "amitié « intime »"
+       ],
+       [
+        "🪞‍🟥 Armoire à glace",
+        "6 planche, 1 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "🍞‍🟥 Bas de cuisine à porte",
+        "3 planche, 1 pierre",
+        "amitié « proche »"
+       ],
+       [
+        "🥄‍🟥 Bas de cuisine à tiroirs",
+        "4 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🍵‍🟥 Bas de cuisine vitré",
+        "3 planche, 1 colorant vert",
+        "amitié « proche »"
+       ],
+       [
+        "🗑‍🟥 Poubelle",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "📚‍🟧 Bibliothèque vitrée",
+        "6 planche, 1 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "💡‍🟥 Lampadaire",
+        "1 planche, 1 lingot de fer, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🧸‍🟥 Coffre à jouets",
+        "4 planche, 1 colorant rouge",
+        "amitié « proche »"
+       ],
+       [
+        "🌳‍🟥 Ficus",
+        "1 planche, 1 engrais",
+        "dès l'ouverture"
+       ],
+       [
+        "🪴‍🟧 Monstera",
+        "1 planche, 2 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🌿‍🟧 Sansevière",
+        "1 planche, 1 engrais",
+        "dès l'ouverture"
+       ],
+       [
+        "🌵‍🟥 Cactus cierge",
+        "1 pierre, 1 engrais",
+        "dès l'ouverture"
+       ],
+       [
+        "🌿‍🟥 Fougère",
+        "1 planche, 1 engrais, 1 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🌴‍🟥 Palmier kentia",
+        "2 planche, 2 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🍋‍🟥 Citronnier",
+        "2 planche, 3 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🌸‍🟥 Orchidée",
+        "1 pierre, 2 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🪴‍🟥 Aloe vera",
+        "1 pierre, 1 engrais",
+        "dès l'ouverture"
+       ],
+       [
+        "🌲‍🟥 Bonsaï",
+        "2 pierre, 2 engrais",
+        "amitié « intime »"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_boulangerie",
+     "terme": "Ouvrir la boulangerie",
+     "description": "La boulangerie est tenue par un villageois devenu boulanger : c'est lui qui en a l'envie, c'est toi qui décides.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "four_boulanger",
+       "nom": "Four à bois et étal à pains",
+       "icone": "🥖‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 10 pierre, 2 planche, 4 bois"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "enseigne_boulangerie",
+       "nom": "Enseigne du boulanger",
+       "icone": "🪧‍🟧",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 2 planche, 2 charnière, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "81 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "L'envie",
+       "Un villageois en a l'envie après 10 jours à la tâche « Les champs » (5 jours une fois l'école bâtie). Il le dit quand on lui parle ; sa fiche et l'onglet 💭 Vocations de la mairie le montrent."
+      ],
+      [
+       "L'amitié",
+       "Être « cordial » avec lui (25 points d'amitié) : lui parler, lui offrir ce qu'il aime."
+      ],
+      [
+       "Le local",
+       "Une pièce close (des murs, une porte) avec le four à bois et l'étal à pains (Atelier : 10 pierre, 2 planche, 4 bois) et un comptoir (Atelier : 4 planche, 4 clous) ; dehors, à 2 cases au plus de la porte, l'enseigne du boulanger (Atelier : 2 planche, 2 charnière, 2 clous)."
+      ],
+      [
+       "La place au village",
+       "Le nombre de commerces suit le village : le premier : 1 villageois ; le 2e : 4 villageois et le port au niveau 2 ; le 3e : 6 villageois et le port au niveau 3 ; le 4e : 8 villageois et le port au niveau 3 ; le 5e : 10 villageois et le port au niveau 4 ; le 6e : 12 villageois et le port au niveau 5."
+      ],
+      [
+       "Lui confier",
+       "« Lui confier » sur sa fiche, ou dans l'onglet 💭 Vocations de la mairie. L'ouverture donne une fête sur la place."
+      ],
+      [
+       "Ensuite",
+       "L'artisan achète ses matières au coffre commun et vend à son comptoir. Un coffre posé à 10 cases au plus de l'établi ou du comptoir devient le coffre du commerce : on y dépose la matière d'une commande à façon (25 % du prix). Il apprend de nouvelles pièces quand votre amitié grandit."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Matières",
+       "Appris"
+      ],
+      "lignes": [
+       [
+        "🍞 Pain (×2)",
+        "5 farine",
+        "dès l'ouverture"
+       ],
+       [
+        "🥧 Tarte aux pommes",
+        "2 farine, 3 pomme, 1 œuf",
+        "dès l'ouverture"
+       ],
+       [
+        "🥧‍🫐 Tarte aux myrtilles",
+        "2 farine, 4 myrtille, 1 sucre",
+        "amitié « proche »"
+       ],
+       [
+        "🍰 Tarte aux fraises",
+        "2 farine, 3 fraise, 1 œuf",
+        "amitié « proche »"
+       ],
+       [
+        "🍞‍🍯 Pain d'épices",
+        "2 farine, 1 miel, 1 épices",
+        "amitié « intime »"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_fromagerie",
+     "terme": "Ouvrir la fromagerie",
+     "description": "La fromagerie est tenue par un villageois devenu fromager : c'est lui qui en a l'envie, c'est toi qui décides.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "cave_affinage",
+       "nom": "Cave d'affinage",
+       "icone": "🧀‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 6 planche, 6 pierre, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "102 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "enseigne_fromagerie",
+       "nom": "Enseigne du fromager",
+       "icone": "🪧‍🟪",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 2 planche, 2 charnière, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "81 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "L'envie",
+       "Un villageois en a l'envie après 10 jours à la tâche « Les bêtes » (5 jours une fois l'école bâtie). Il le dit quand on lui parle ; sa fiche et l'onglet 💭 Vocations de la mairie le montrent."
+      ],
+      [
+       "L'amitié",
+       "Être « cordial » avec lui (25 points d'amitié) : lui parler, lui offrir ce qu'il aime."
+      ],
+      [
+       "Le local",
+       "Une pièce close (des murs, une porte) avec la cave d'affinage (Atelier : 6 planche, 6 pierre, 2 clous) et un comptoir (Atelier : 4 planche, 4 clous) ; dehors, à 2 cases au plus de la porte, l'enseigne du fromager (Atelier : 2 planche, 2 charnière, 2 clous)."
+      ],
+      [
+       "La place au village",
+       "Le nombre de commerces suit le village : le premier : 1 villageois ; le 2e : 4 villageois et le port au niveau 2 ; le 3e : 6 villageois et le port au niveau 3 ; le 4e : 8 villageois et le port au niveau 3 ; le 5e : 10 villageois et le port au niveau 4 ; le 6e : 12 villageois et le port au niveau 5."
+      ],
+      [
+       "Lui confier",
+       "« Lui confier » sur sa fiche, ou dans l'onglet 💭 Vocations de la mairie. L'ouverture donne une fête sur la place."
+      ],
+      [
+       "Ensuite",
+       "L'artisan achète ses matières au coffre commun et vend à son comptoir. Un coffre posé à 10 cases au plus de l'établi ou du comptoir devient le coffre du commerce : on y dépose la matière d'une commande à façon (25 % du prix). Il apprend de nouvelles pièces quand votre amitié grandit."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Matières",
+       "Appris"
+      ],
+      "lignes": [
+       [
+        "🫙‍🟧 Faisselle",
+        "2 lait",
+        "dès l'ouverture"
+       ],
+       [
+        "🧀‍🟧 Tomme de cave",
+        "2 faisselle",
+        "dès l'ouverture"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_mercerie",
+     "terme": "Ouvrir la mercerie",
+     "description": "La mercerie est tenue par un villageois devenu mercier : c'est lui qui en a l'envie, c'est toi qui décides.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "rouet_metier",
+       "nom": "Rouet et métier à tisser",
+       "icone": "🧶‍🟩",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 6 planche, 2 bois, 4 fibre"
+        ],
+        [
+         "Prix de vente",
+         "66 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "enseigne_mercerie",
+       "nom": "Enseigne de la mercerie",
+       "icone": "🪧‍🟫",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 2 planche, 2 charnière, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "81 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "L'envie",
+       "Un villageois en a l'envie après 10 jours à la tâche « Les bêtes » (5 jours une fois l'école bâtie). Il le dit quand on lui parle ; sa fiche et l'onglet 💭 Vocations de la mairie le montrent."
+      ],
+      [
+       "L'amitié",
+       "Être « cordial » avec lui (25 points d'amitié) : lui parler, lui offrir ce qu'il aime."
+      ],
+      [
+       "Le local",
+       "Une pièce close (des murs, une porte) avec le rouet et le métier à tisser (Atelier : 6 planche, 2 bois, 4 fibre) et un comptoir (Atelier : 4 planche, 4 clous) ; dehors, à 2 cases au plus de la porte, l'enseigne de la mercerie (Atelier : 2 planche, 2 charnière, 2 clous)."
+      ],
+      [
+       "La place au village",
+       "Le nombre de commerces suit le village : le premier : 1 villageois ; le 2e : 4 villageois et le port au niveau 2 ; le 3e : 6 villageois et le port au niveau 3 ; le 4e : 8 villageois et le port au niveau 3 ; le 5e : 10 villageois et le port au niveau 4 ; le 6e : 12 villageois et le port au niveau 5."
+      ],
+      [
+       "Lui confier",
+       "« Lui confier » sur sa fiche, ou dans l'onglet 💭 Vocations de la mairie. L'ouverture donne une fête sur la place."
+      ],
+      [
+       "Ensuite",
+       "L'artisan achète ses matières au coffre commun et vend à son comptoir. Un coffre posé à 10 cases au plus de l'établi ou du comptoir devient le coffre du commerce : on y dépose la matière d'une commande à façon (25 % du prix). Il apprend de nouvelles pièces quand votre amitié grandit."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Matières",
+       "Appris"
+      ],
+      "lignes": [
+       [
+        "🧥‍❄ Manteau chaud",
+        "3 tissu de laine",
+        "dès l'ouverture"
+       ],
+       [
+        "👖‍🔧 Salopette solide",
+        "2 tissu de laine, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🧵 Tissu de laine",
+        "2 fil de laine",
+        "dès l'ouverture"
+       ],
+       [
+        "🪢‍🟥 Fil de laine (×2)",
+        "2 laine",
+        "dès l'ouverture"
+       ],
+       [
+        "🧤‍🟫 Gants de travail",
+        "1 tissu de laine",
+        "dès l'ouverture"
+       ],
+       [
+        "🥼‍🌱 Tablier de jardinier",
+        "8 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🟥‍🟥 Tapis rouge",
+        "2 tissu de laine, 1 colorant rouge",
+        "amitié « proche »"
+       ],
+       [
+        "🟦‍🟥 Tapis bleu",
+        "2 tissu de laine, 1 colorant bleu",
+        "amitié « proche »"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_epicerie",
+     "terme": "Ouvrir l'épicerie",
+     "description": "L'épicerie est tenue par un villageois devenu épicier : c'est lui qui en a l'envie, c'est toi qui décides.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "etabli_epicerie",
+       "nom": "Établi et rayons de l'épicerie",
+       "icone": "🫙‍🟨",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 8 planche, 2 clous, 2 pierre"
+        ],
+        [
+         "Prix de vente",
+         "102 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      },
+      {
+       "objet": "enseigne_epicerie",
+       "nom": "Enseigne de l'épicier",
+       "icone": "🪧‍🔴",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 2 planche, 2 charnière, 2 clous"
+        ],
+        [
+         "Prix de vente",
+         "81 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "L'envie",
+       "Un villageois en a l'envie après 10 jours à la tâche « La cueillette » (5 jours une fois l'école bâtie). Il le dit quand on lui parle ; sa fiche et l'onglet 💭 Vocations de la mairie le montrent."
+      ],
+      [
+       "L'amitié",
+       "Être « cordial » avec lui (25 points d'amitié) : lui parler, lui offrir ce qu'il aime."
+      ],
+      [
+       "Le local",
+       "Une pièce close (des murs, une porte) avec l'établi et les rayons de l'épicerie (Atelier : 8 planche, 2 clous, 2 pierre) et un comptoir (Atelier : 4 planche, 4 clous) ; dehors, à 2 cases au plus de la porte, l'enseigne de l'épicier (Atelier : 2 planche, 2 charnière, 2 clous)."
+      ],
+      [
+       "La place au village",
+       "Le nombre de commerces suit le village : le premier : 1 villageois ; le 2e : 4 villageois et le port au niveau 2 ; le 3e : 6 villageois et le port au niveau 3 ; le 4e : 8 villageois et le port au niveau 3 ; le 5e : 10 villageois et le port au niveau 4 ; le 6e : 12 villageois et le port au niveau 5."
+      ],
+      [
+       "Lui confier",
+       "« Lui confier » sur sa fiche, ou dans l'onglet 💭 Vocations de la mairie. L'ouverture donne une fête sur la place."
+      ],
+      [
+       "Ensuite",
+       "L'artisan achète ses matières au coffre commun et vend à son comptoir. Un coffre posé à 10 cases au plus de l'établi ou du comptoir devient le coffre du commerce : on y dépose la matière d'une commande à façon (25 % du prix). Il apprend de nouvelles pièces quand votre amitié grandit."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Pièce",
+       "Matières",
+       "Appris"
+      ],
+      "lignes": [
+       [
+        "🛢‍🟨 Huile de tournesol",
+        "3 graines de tournesol",
+        "dès l'ouverture"
+       ],
+       [
+        "🫙 Bocal de légumes",
+        "4 au choix (carotte, patate, tomate, courgette, aubergine, oignon, poivron, épinard, ail des ours, salicorne)",
+        "dès l'ouverture"
+       ],
+       [
+        "🫙‍🌰 Crème de marrons",
+        "4 châtaigne, 1 sucre",
+        "amitié « proche »"
+       ],
+       [
+        "🍬 Sucre",
+        "toujours à l'étal",
+        "—"
+       ],
+       [
+        "🌶 Épices",
+        "toujours à l'étal",
+        "—"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_projet_mairie",
+     "terme": "Bâtir : mairie",
+     "description": "🏛️ Mairie : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "tableau_liege",
+       "nom": "Tableau en liège",
+       "icone": "📌‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Mairie » (son meuble clé)"
+        ],
+        [
+         "Prix de vente",
+         "40 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut la place du village au niveau 2."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 1 500 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 28 mur en pierre, 4 fenêtre, 1 porte, 1 tableau en liège. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en pierre (portes et fenêtres comptent pour tous), et le tableau en liège accroché à un de ses murs, dedans ou sur la façade. Les blocs donnés ne se comptent pas : ce qui reste est à toi."
+      ],
+      [
+       "Ce qu'il apporte",
+       "Son tableau en liège règle la taxe ; elle ouvre les autres projets."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_logement",
+     "terme": "Bâtir : logement",
+     "description": "🏠 Logement (se refait) : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "boite_aux_lettres",
+       "nom": "Boîte aux lettres",
+       "icone": "📫‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Logement » (son meuble clé) · Le village le donne pour le projet « Logement en pierre » (son meuble clé) · Atelier : 2 planche, 1 bois"
+        ],
+        [
+         "Prix de vente",
+         "20 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut la place du village posée."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 400 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 22 mur en bois, 2 fenêtre, 1 porte, 1 paillasse, 1 boîte aux lettres. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en bois avec un lit (la paillasse), et la boîte aux lettres contre sa porte."
+      ],
+      [
+       "Ce qu'il apporte",
+       "Une maison de plus pour un villageois qui arrive."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_logement_pierre",
+     "terme": "Bâtir : logement en pierre",
+     "description": "🏘️ Logement en pierre (se refait) : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "boite_aux_lettres",
+       "nom": "Boîte aux lettres",
+       "icone": "📫‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Logement » (son meuble clé) · Le village le donne pour le projet « Logement en pierre » (son meuble clé) · Atelier : 2 planche, 1 bois"
+        ],
+        [
+         "Prix de vente",
+         "20 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut la place du village posée et mairie bâtie."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 400 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 22 mur en pierre, 2 fenêtre, 1 porte, 1 paillasse, 1 boîte aux lettres. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en pierre avec un lit (la paillasse), et la boîte aux lettres contre sa porte."
+      ],
+      [
+       "Ce qu'il apporte",
+       "Une maison de plus pour un villageois qui arrive, en pierre (même prix, même effet que celle en bois)."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_restaurant",
+     "terme": "Bâtir : restaurant communautaire",
+     "description": "🍲 Restaurant communautaire : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "comptoir",
+       "nom": "Comptoir",
+       "icone": "🏪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Restaurant communautaire » (son meuble clé) · Atelier : 4 planche, 4 clous"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut mairie bâtie."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 2 500 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 32 mur en pierre, 4 fenêtre, 1 porte, 1 comptoir. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en pierre (portes et fenêtres comptent pour tous), et le comptoir dedans. Les blocs donnés ne se comptent pas : ce qui reste est à toi."
+      ],
+      [
+       "Ce qu'il apporte",
+       "Les villageois y mangent : un plat y donne une action de plus le lendemain."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_ecole",
+     "terme": "Bâtir : école",
+     "description": "🏫 École : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "tableau_ardoise",
+       "nom": "Tableau noir",
+       "icone": "🧑‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « École » (son meuble clé)"
+        ],
+        [
+         "Prix de vente",
+         "40 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut mairie bâtie."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 3 000 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 32 mur en pierre, 6 fenêtre, 1 porte, 1 tableau noir. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en pierre (portes et fenêtres comptent pour tous), et le tableau noir accroché à un de ses murs, dedans ou sur la façade. Les blocs donnés ne se comptent pas : ce qui reste est à toi."
+      ],
+      [
+       "Ce qu'il apporte",
+       "Un villageois apprend un métier plus vite : l'envie d'artisan vient deux fois plus tôt. Son tableau noir envoie un villageois s'y former, payé par la bourse du village."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_divertissement",
+     "terme": "Bâtir : lieu de divertissement",
+     "description": "🎹 Lieu de divertissement : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "piano_droit",
+       "nom": "Piano droit",
+       "icone": "🎹‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Lieu de divertissement » (son meuble clé)"
+        ],
+        [
+         "Prix de vente",
+         "120 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut mairie bâtie."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 2 000 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 32 mur en bois, 4 fenêtre, 1 porte, 1 piano droit. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en bois (portes et fenêtres comptent pour tous), et le piano droit dedans. Les blocs donnés ne se comptent pas : ce qui reste est à toi."
+      ],
+      [
+       "Ce qu'il apporte",
+       "L'amitié monte moitié plus vite au village."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_banque_graines",
+     "terme": "Bâtir : banque de graines",
+     "description": "🌱 Banque de graines : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "grainetier",
+       "nom": "Grainetier",
+       "icone": "🗄‍🟨",
+       "lignes": [
+        [
+         "Vient de",
+         "Le village le donne pour le projet « Banque de graines » (son meuble clé)"
+        ],
+        [
+         "Prix de vente",
+         "60 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut mairie bâtie."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village), un projet à la fois. La bourse du village (la taxe, les dons) paie 2 000 pièces dès qu'elle les a."
+      ],
+      [
+       "Les blocs",
+       "Le village te donne : 28 mur en bois, 4 fenêtre, 1 porte, 1 grainetier. Tu les poses où tu veux, de la forme que tu veux."
+      ],
+      [
+       "Le finir",
+       "Une pièce close aux murs en bois (portes et fenêtres comptent pour tous), et le grainetier dedans. Les blocs donnés ne se comptent pas : ce qui reste est à toi."
+      ],
+      [
+       "Ce qu'il apporte",
+       "Elle garde une semence de chaque espèce de l'île, en collections (arbres, fruitiers, buissons, fleurs, herbes, champignons, potager) ; une espèce perdue, elle en rend des semences. Elle ne vend rien."
+      ]
+     ]
+    },
+    {
+     "id": "guide_projet_port",
+     "terme": "Développer le port",
+     "description": "⚓ Développer le port (se refait) : un projet du village, payé par sa bourse.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Il faut le port posé (son comptoir au bord de la mer)."
+      ],
+      [
+       "Le choisir",
+       "À la fenêtre de la place (le panneau du village). La bourse du village paie le prochain niveau dès qu'elle a la somme (niveau 2 : 1 800 ; niveau 3 : 5 000 ; niveau 4 : 11 000 ; niveau 5 : 24 000 pièces)."
+      ],
+      [
+       "Ensuite",
+       "Le port monte d'un niveau : un quai plus long, plus de commandes du bac. Le projet se refait jusqu'au dernier niveau."
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "port",
    "icone": "⚓",
    "nom": "Le port",

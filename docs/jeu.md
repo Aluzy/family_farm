@@ -801,7 +801,11 @@ débloquent des plans, des projets, des machines.
   tableaux des effets des plats et de l'équipement, le catalogue de l'Atelier par onglet du mode Construire, et une
   page pour chaque objet que le JSON ne décrit pas. Le livre a une recherche (sans accents, sur les pages déjà
   découvertes). Un test (`tests/engine/encyclopedie-fiches.test.mjs`) vérifie que chaque objet dit d'où il vient et
-  que le texte n'emploie plus les mots du jeu d'avant.
+  que le texte n'emploie plus les mots du jeu d'avant. **Les pages « Comment… »** (`scripts/encyclopedie/guides.mjs`,
+  la catégorie 🧭 « Comment faire », en tête du livre, lisible dès le départ) : faire venir des villageois, ouvrir
+  chacun des commerces (l'envie, l'amitié, le local et ses recettes, le plafond, ce qu'il fabrique), bâtir chacun des
+  projets du village (le prérequis, le prix, les blocs, ce qui le finit, l'effet) ; leurs étapes sont écrites là, les
+  chiffres tirés des données (tests/engine/encyclopedie-guides).
 
 ---
 

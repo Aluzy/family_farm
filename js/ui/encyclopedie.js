@@ -100,7 +100,7 @@ function entreeHtml(id) {
     <p class="encyclo-categorie"><button type="button" class="encyclo-lien-texte" data-action="book-goto" data-page="${numero('categorie', c.id)}">${c.icone} ${escapeHtml(c.nom)}</button></p>
     <h2 class="book-title">${escapeHtml(e.terme)}</h2>
     ${e.description ? `<p class="encyclo-texte">${escapeHtml(e.description)}</p>` : ''}
-    ${fichesHtml(e)}${tableauHtml(e)}
+    ${etapesHtml(e)}${tableauHtml(e)}${fichesHtml(e)}
     ${liens ? `<h3 class="book-h3">Voir aussi</h3><div class="encyclo-liens">${liens}</div>` : ''}`;
 }
 
@@ -109,6 +109,12 @@ function entreeHtml(id) {
 function fichesHtml(e) {
   const F = e.fiche || [];
   return F.map((f) => `<dl class="encyclo-fiche">${F.length > 1 ? `<dt class="encyclo-fiche-titre">${escapeHtml(`${f.icone || ''} ${f.nom}`.trim())}</dt>` : ''}${f.lignes.map(([a, b]) => `<dt>${escapeHtml(a)}</dt><dd>${escapeHtml(b)}</dd>`).join('')}</dl>`).join('');
+}
+
+// Les étapes d'une page « Comment… » (scripts/encyclopedie/guides.mjs), dans l'ordre.
+function etapesHtml(e) {
+  if (!e.etapes) return '';
+  return `<ol class="encyclo-etapes">${e.etapes.map(([a, b]) => `<li><strong>${escapeHtml(a)}</strong> ${escapeHtml(b)}</li>`).join('')}</ol>`;
 }
 
 // Le tableau en lignes empilées (la page du livre est trop étroite pour trois colonnes) : le nom, puis
@@ -125,7 +131,7 @@ function tableauHtml(e) {
 const RECHERCHE_MAX = 30;
 const plat = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function texteCherche(e) {
-  return plat([e.terme, e.description, ...(e.fiche || []).flatMap((f) => [f.nom, ...f.lignes.flat()]), ...(e.tableau ? e.tableau.lignes.flat() : [])].join(' '));
+  return plat([e.terme, e.description, ...(e.etapes || []).flat(), ...(e.fiche || []).flatMap((f) => [f.nom, ...f.lignes.flat()]), ...(e.tableau ? e.tableau.lignes.flat() : [])].join(' '));
 }
 export function rechercheEncyclopedie(texte) {
   const mots = plat(texte).split(/\s+/).filter((m) => m.length > 1);

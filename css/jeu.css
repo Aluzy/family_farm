@@ -2967,6 +2967,9 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .encyclo-tableau strong { display: block; font-weight: 600; color: #4a2c5b; }
 .encyclo-tableau span { display: block; padding-left: 8px; }
 .encyclo-tableau em { font-style: normal; opacity: 0.75; }
+.encyclo-etapes { margin: 8px 0; padding-left: 1.4em; text-align: left; color: var(--wood-ink); }
+.encyclo-etapes li { margin: 0 0 6px; }
+.encyclo-etapes strong { display: block; color: #4a2c5b; }
 .encyclo-recherche { display: flex; align-items: center; gap: 6px; margin: 8px auto; max-width: 320px; }
 .encyclo-recherche input { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; border: 2px solid var(--color-earth); border-radius: 6px; background: #f5eafb; color: var(--wood-ink); font: inherit; }
 .encyclo-resultats { margin: 0 0 6px; }
