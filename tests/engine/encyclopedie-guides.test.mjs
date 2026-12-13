@@ -66,3 +66,48 @@ test('chaque projet a sa page : son prix, ses blocs ; le port, le prix de chaque
       assert(t.includes(`${n} ${DATA.OBJETS[b].nom.toLowerCase()}`), `${id} : ${n} ${b}`);
   }
 });
+
+test("chaque bâtiment de la ferme a sa page : son niveau, son bloc clé et sa recette de l'Atelier", () => {
+  const B = {
+    poulailler: 'nichoir',
+    paturage: 'mangeoire',
+    ecurie: 'ratelier',
+    serre: 'bac_semis',
+    silo: 'bloc_silo',
+    moulin: 'meule',
+  };
+  for (const [id, cle] of Object.entries(B)) {
+    const e = page(`guide_batiment_${id}`);
+    assert(e, `pas de page pour ${id}`);
+    const t = texte(e);
+    const n = DATA.NIVEAUX.liste.findIndex((x) => x.debloque.includes(id)) + 1;
+    assert(t.includes(`niveau ${n}`), `${id} : le niveau ${n}`);
+    for (const [o, q] of Object.entries(DATA.ATELIER.RECETTES[cle].entrees))
+      assert(t.includes(`${q} ${DATA.OBJETS[o].nom.toLowerCase()}`), `${id} : ${cle} demande ${q} ${o}`);
+  }
+  assert(
+    texte(page('guide_batiment_poulailler')).includes(DATA.POULAILLER.CAPACITE.join(', ')),
+    'les places du poulailler',
+  );
+  assert(texte(page('guide_batiment_moulin')).includes(`${DATA.ATELIER.MOULIN.HAUTEUR} blocs`), 'la tour du moulin');
+});
+
+test("gagner des gestes : chaque plat et chaque pièce d'équipement qui en donnent sont au tableau", () => {
+  const e = page('guide_gestes');
+  const lignes = e.tableau.lignes.map((l) => l[0]).join(' ');
+  for (const [o, p] of Object.entries(DATA.EQUIPEMENT.PIECES))
+    if (p.gestes || p.tous) assert(lignes.includes(DATA.OBJETS[o].nom), `l'équipement ${o}`);
+  for (const o of ['raclette', 'gratin_patates']) assert(lignes.includes(DATA.OBJETS[o].nom), `le plat ${o}`);
+  assert(texte(e).includes(`${DATA.PERSONNAGE.GESTES.PAR_JOUR} gestes`), 'les gestes du jour');
+});
+
+test('gagner des pièces et nourrir sa famille : les chiffres des données', () => {
+  const p = texte(page('guide_pieces'));
+  assert(p.includes('prix fixe') && !/cours|baisse/.test(p), 'un prix fixe, sans cours qui baisse');
+  assert(p.includes(DATA.ETOILES.COEF.map((c) => `${c} %`).join(', ')), 'seules les étoiles le font varier');
+  assert(p.includes(`${DATA.PORT.COMMANDES.XP} XP`), 'les commandes du bac');
+  assert(p.includes(`${DATA.ILE.ECONOMIE.TAUX} %`), 'la taxe');
+  const f = texte(page('guide_famille'));
+  assert(f.includes(`${DATA.ATELIER.BOITE.PLATS} aliments différents`), 'la boîte');
+  assert(f.includes(`+${DATA.BONHEUR.PLATS.four} du four`), 'le bonheur du four');
+});
