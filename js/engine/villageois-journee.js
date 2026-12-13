@@ -2,7 +2,8 @@ import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
-import { blocsPoses, casesCouvertes, estCloture, etatEnclos, maisonsMarquees, memoEnLot, piecesCloses, solsPoses } from './blocs.js';
+import { blocsPoses, casesCouvertes, estCloture, estSalleRestaurant, etatEnclos, maisonsMarquees, memoEnLot, piecesCloses, solsPoses } from './blocs.js';
+import { projetBati } from './ile/economie.js';
 import { lieuPort } from './port.js';
 import { meteoDuJour } from './meteo.js';
 import { noterObjectif } from './objectifs-compte.js';
@@ -107,7 +108,7 @@ export function lieuxDuVillage(state) {
   const pieces = piecesCloses(state), sols = solsPoses(state), parcelles = state.potager && state.potager.parcelles;
   // (I9g : le nombre de sols compté une fois par pas en lot, blocs.js memoEnLot : les chemins de l'île en font des
   // milliers, et la journée du village relit les lieux des dizaines de fois par pas)
-  const cle = [pieces, memoEnLot(state, 'nombreDeSols', () => Object.keys(sols).length), parcelles ? parcelles.length : 0, graineDe(state), state.abriDepart ? 1 : 0];
+  const cle = [pieces, memoEnLot(state, 'nombreDeSols', () => Object.keys(sols).length), parcelles ? parcelles.length : 0, graineDe(state), state.abriDepart ? 1 : 0, projetBati(state, 'restaurant')];
   if (lieuxMemo && lieuxCle && cle.every((x, k) => x === lieuxCle[k])) return lieuxMemo;
   lieuxCle = cle;
   lieuxMemo = calculerLieux(state, pieces, sols);
@@ -150,6 +151,9 @@ function calculerLieux(state, pieces, sols) {
   // la table commune : dehors, celle qui a le plus de sièges (à égalité : la première)
   let commune = null;
   for (const tb of tables.values()) if (tb.dehors && TABLES_DEHORS.has(tb.sorte) && tb.sieges.length && (!commune || tb.sieges.length > commune.sieges.length)) commune = tb;
+  // la salle du restaurant bâti (blocs.js estSalleRestaurant) : ses tables à sièges, où le village mange d'abord
+  const salle = projetBati(state, 'restaurant') ? pieces.find((p) => estSalleRestaurant(B, p)) : null;
+  const restaurant = salle ? [...tables.values()].filter((tb) => !tb.dehors && salle.cases.includes(tb.table) && tb.sieges.length) : [];
   // (I8a : les tables du dehors et leurs sièges, pour la fête du village ; la commune d'abord)
   const tablesDehors = [...tables.values()].filter((tb) => tb.dehors && tb.sieges.length).sort((a, b) => (a === commune ? -1 : b === commune ? 1 : a.table - b.table));
   // les bancs : les sièges dehors qui ne touchent pas de table, d'où l'on s'assoit
@@ -180,7 +184,7 @@ function calculerLieux(state, pieces, sols) {
     || pieces.find((p) => !marquees.has(p) && p.paillasses.length) || null;
   const abri = pAbri ? pAbri.cases.filter((t) => libreDedans(t) && !pAbri.paillasses.includes(t)) : null;
   const sorties = lieuxDesSorties(state, { W, B, couvertes, libre, maisons, puits, place, chemins, terres, centre });
-  return { W, libre, maisons, commune, tablesDehors, bancs, duos, place, promenade, chemins, abri: abri && abri.length ? abri : null, F, puits: puits === undefined ? null : puits, ...sorties };
+  return { W, libre, maisons, commune, restaurant, tablesDehors, bancs, duos, place, promenade, chemins, abri: abri && abri.length ? abri : null, F, puits: puits === undefined ? null : puits, ...sorties };
 }
 
 // I3b+ : les lieux des sorties (SOCIAL.BUTS). Chaque maison de villageois gagne `devant` ({ porte, front (la case
@@ -399,10 +403,11 @@ function calculerJournee(state, jour, V, L) {
     };
     // un repas : un siège de sa table, sinon de la table commune ; sans siège, chez lui. I6b : le siège le plus près
     // d'un ami déjà assis (à égalité, le premier) : des amis mangent côte à côte
-    // (fiche I3e : la cuisine du village tourne — on mange ensemble, la table commune d'abord, puis la sienne)
+    // (fiche I3e : la cuisine du village tourne — on mange ensemble, la table commune d'abord, puis la sienne ; le
+    // restaurant bâti, ses tables avant toutes les autres)
     const tablee = cuisineDuVillage(state);
     const repas = (de, a, cle) => {
-      const tables = (tablee ? [L.commune, x.maison && x.maison.table] : [x.maison && x.maison.table, L.commune]).filter(Boolean);
+      const tables = [...(L.restaurant || []), ...(tablee ? [L.commune, x.maison && x.maison.table] : [x.maison && x.maison.table, L.commune])].filter(Boolean);
       for (const tb of tables) {
         const k = cle + ':' + tb.table, deja = assis.get(k) || [];
         const amis = deja.filter((o) => { const c = connaissance(state, x.v.id, o.id); return c && c.degre >= 2; }).map((o) => o.case);

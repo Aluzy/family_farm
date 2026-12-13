@@ -261,6 +261,21 @@ export function nombreProjetsFaits(state) {
 }
 
 // Le dessin d'un bâtiment de projet posé (la carte, js/ui/stage.js) : `dessin` fini, `${dessin}_chantier` sinon.
+// Ce que dit un appui sur le bâtiment d'un projet du village posé (le kiosque, la fontaine…) : fini, son nom ; en
+// chantier, ce qui manque (les matériaux à apporter, les journées de villageois). → texte, ou null (pas un tel bloc).
+export function texteChantierVillage(state, sortieBloc) {
+  const b = DATA.ATELIER.BLOCS[sortieBloc], sorte = b && b.projetVillage, S = sorte && defProjet(sorte);
+  if (!S) return null;
+  if (projetFini(state, sorte)) return `${S.icone} ${S.nom} : fini.`;
+  const e = projetEnCours(state);
+  if (!e || e.sorte !== sorte) return `${S.icone} ${S.nom} : en chantier, le projet n'est pas lancé (L'île › Vocations).`;
+  // (comme itemsText 'nom' de l'interface : « 24 🪵 planche »)
+  const nom = (it) => (DATA.OBJETS[it] ? `${DATA.OBJETS[it].icone} ${DATA.OBJETS[it].nom.toLowerCase()}` : it);
+  const mat = Object.entries(e.manque).map(([it, n]) => `${n} ${nom(it)}`).join(', ');
+  const jours = `${e.faites} / ${e.journees} journée${e.journees > 1 ? 's' : ''} de villageois${e.equipe.length ? '' : ', personne n\'est envoyé au chantier'}`;
+  return `${S.icone} ${S.nom} en chantier : ${mat ? `il manque ${mat} ; ` : 'les matériaux sont là ; '}${jours}.`;
+}
+
 export function dessinProjet(state, sortieBloc) {
   const b = DATA.ATELIER.BLOCS[sortieBloc];
   if (!b || !b.projetVillage) return b ? b.dessin : null;

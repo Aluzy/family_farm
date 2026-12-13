@@ -230,7 +230,13 @@ function ciblesDe(state, id, L, o) {
   }
   const dans = (l) => { const p = l.filter((x) => distance(W, x.case, o) <= R); return p.length ? p : l; };
   // (l'île : ses arbres, ses rochers et ses rives, autour de sa maison)
-  if (estPartieIle(state) && (id === 'bois' || id === 'pierre')) return tri(piecesDeLIle(state, id === 'bois' ? 'couper' : 'casser', o, R));
+  // (rien à RAYON cases : il cherche deux fois plus loin, puis encore, jusqu'à trouver ; tri garde les plus proches)
+  if (estPartieIle(state) && (id === 'bois' || id === 'pierre')) {
+    const geste = id === 'bois' ? 'couper' : 'casser', n = (ileDeLaPartie(state) || {}).n || 0;
+    let r = R, l = piecesDeLIle(state, geste, o, r);
+    while (!l.length && r < n) l = piecesDeLIle(state, geste, o, (r *= 2));
+    return tri(l);
+  }
   if (estPartieIle(state) && id === 'peche') return tri(rivesDeLIle(state).slice());
   if (id === 'bois') {
     const l = [];

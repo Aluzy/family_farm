@@ -39,3 +39,5 @@
 !tests/engine/encyclopedie-guides.test.mjs
 !js/engine/encyclopedie-partie.js
 !tests/engine/encyclopedie-partie.test.mjs
+!tests/engine/taches-loin.test.mjs
+!tests/engine/restaurant-salle.test.mjs
