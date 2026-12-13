@@ -12,6 +12,7 @@
 // A-2 (js/ui/catalogue.js) : l'onglet ⭐ en tête (les favoris, mis d'un appui long sur une case, puis les
 // récents) ; sous les onglets, des filtres (ce que j'ai, la pièce des meubles, le style).
 
+import { escapeHtml } from '../engine/format.js';
 import { DATA } from '../engine/catalog.js';
 import { atelierConstruit } from '../engine/atelier.js';
 import { besoinsFantome, fantomeAt, fantomeStatus } from '../engine/fantomes.js';
@@ -31,7 +32,7 @@ import { AUCUN, papiersDebloques } from '../engine/papiers.js';
 import { surCase as surCaseMoteur } from '../engine/commandes.js';
 import { commandesJouees, defaireCommandes, executer } from './commandes.js';
 import { tel } from './consent.js';
-import { basculerFavori, estFavori, filtrer, filtres, filtresPossibles, noterRecent, sortesEtoile } from './catalogue.js';
+import { basculerFavori, chercherBlocs, estFavori, filtrer, filtres, filtresPossibles, noterRecent, sortesEtoile } from './catalogue.js';
 
 // Le niveau le plus haut où l'on construit (les rangs d'un mur rehaussé : 0 au sol, jusqu'à
 // HAUTEUR_MAX - 1 ; 1 est aussi l'étage d'une pièce à escalier), et celui où l'on construit
@@ -119,8 +120,13 @@ const duGroupe = (o, g) => (o ? o.sortes.filter((s) => groupeDe(s) === g) : []);
 let onglet = null, bulle = null;
 const choisi = {};
 const ETOILE = 'favoris';
+// L'onglet 🔎 : un champ, et les blocs dont le nom (ou celui de leur onglet, de leur groupe) contient tous les mots
+// tapés (catalogue.js chercherBlocs).
+const RECHERCHE = 'recherche';
+let cherche = '';
 function onglets() {
   const tout = SORTES(), dispo = new Set(tout), out = [];
+  out.push({ id: RECHERCHE, nom: 'Chercher', icone: '🔎', sortes: chercherBlocs(cherche, tout, (x) => (groupeDe(x) ? groupeDe(x).nom : '')) });
   // (A-2 : l'onglet ⭐, les favoris puis les récents, s'il y en a)
   const etoile = sortesEtoile(tout);
   if (etoile.length) out.push({ id: ETOILE, nom: 'Favoris', icone: '⭐', sortes: etoile });
@@ -134,7 +140,8 @@ function onglets() {
 }
 function ongletOuvert(liste = onglets()) {
   // (sans onglet choisi : celui de la catégorie du bloc en main, pas l'onglet ⭐)
-  return liste.find((o) => o.id === onglet) || liste.find((o) => o.id !== ETOILE && o.sortes.includes(buildMode)) || liste.find((o) => o.id !== ETOILE) || liste[0] || null;
+  const ordinaire = (o) => o.id !== ETOILE && o.id !== RECHERCHE;
+  return liste.find((o) => o.id === onglet) || liste.find((o) => ordinaire(o) && o.sortes.includes(buildMode)) || liste.find(ordinaire) || liste[0] || null;
 }
 // Le bloc que montre la case du groupe `g` dans l'onglet `o` : celui en main, sinon le dernier
 // choisi, sinon le premier qu'on a encore, sinon le premier.
@@ -197,10 +204,16 @@ function caseBloc(s, depuis = null) {
 // Les filtres sous les onglets (A-2, js/ui/catalogue.js), pour l'onglet `o` (pas l'onglet ⭐) : « ce que
 // j'ai », la pièce (des meubles), le style ; ceux qui ont un sens pour ses blocs. '' s'il a peu de blocs.
 function filtresHtml(o) {
-  if (!o || o.id === ETOILE || o.sortes.length < 6) return '';
+  if (!o || o.id === ETOILE || o.id === RECHERCHE || o.sortes.length < 6) return '';
   const p = filtresPossibles(o.sortes);
   const puce = (attrs, on, icone, nom) => `<button type="button" class="build-filtre${on ? ' on' : ''}" ${attrs} aria-pressed="${on}" aria-label="${nom}" title="${nom}"><span aria-hidden="true">${icone}</span>${on ? `<span class="build-filtre-nom">${nom}</span>` : ''}</button>`;
   return `<div class="build-filtres" role="group" aria-label="Filtres">${puce('data-action="build-filtre" data-filtre="possede"', filtres.possede, '🎒', 'Ce que j\'ai')}${p.pieces.map((x) => puce(`data-action="build-filtre" data-filtre="piece" data-valeur="${x.id}"`, filtres.piece === x.id, x.icone, x.nom)).join('')}${p.styles.length > 1 ? p.styles.map((x) => puce(`data-action="build-filtre" data-filtre="style" data-valeur="${x.id}"`, filtres.style === x.id, x.icone, `Style ${x.nom}`)).join('') : ''}</div>`;
+}
+
+// Le champ de l'onglet 🔎 (il se tape sans que le menu se refasse : seules ses cases changent, morph).
+function rechercheHtml(o) {
+  if (!o || o.id !== RECHERCHE) return '';
+  return `<label class="build-recherche"><span aria-hidden="true">🔎</span><input type="search" data-build-recherche value="${escapeHtml(cherche)}" placeholder="Chercher un bloc" aria-label="Chercher un bloc à poser" autocomplete="off" enterkeyhint="search"></label>`;
 }
 
 // Le menu de construction, en haut de l'écran : les onglets intercalaires, puis la barre (la
@@ -216,11 +229,11 @@ export function buildChipHtml() {
   // un groupe (les murs, les portes, les sols) : une case (le bloc choisi), à la place du
   // premier, qui ouvre sa bulle ; un seul bloc du groupe : sa case. L'onglet ⭐ : chaque bloc sa case ;
   // un autre, ses blocs passés par les filtres (A-2).
-  const etoile = !!o && o.id === ETOILE;
+  const etoile = !!o && (o.id === ETOILE || o.id === RECHERCHE);
   const sortes = !o ? [] : etoile ? o.sortes : filtrer(o.sortes, filtres, (x) => blocsEnMain(state, x)), vus = new Set(), rangs = [];
   const vuesFiltres = o && !etoile ? { ...o, sortes } : o;
   const cases = sortes.map((s) => {
-    if (etoile) { rangs.push(null); return caseBloc(s, ETOILE); }
+    if (etoile) { rangs.push(null); return caseBloc(s, o.id); }
     const g = groupeDe(s), l = g ? duGroupe(vuesFiltres, g) : [];
     if (l.length < 2) { rangs.push(null); return caseBloc(s); }
     if (vus.has(g.id)) return '';
@@ -268,7 +281,7 @@ export function buildChipHtml() {
   // appui long rend déplaçable (outilsPos : où on l'a laissée)
   const pos = outilsPos ? ` style="left:${outilsPos.x}px;top:${outilsPos.y}px;right:auto"` : '';
   const outils = `<div class="build-outils${outilsDeplace ? ' deplace' : ''}" role="toolbar" aria-label="Outils de construction (appui long : la déplacer)" title="Appui long : déplacer"${pos}><span class="build-outils-prise" aria-hidden="true">⠿</span>${annuler}${gomme}${outilTourner}${outilPeindre}${outilTapis}${outilPiece}${choixNiveau}</div>`;
-  return `${pose}<div class="build-dock">${tabs}<div class="build-bar" role="group" aria-label="Construire : touche une case pour y poser le bloc choisi, un bloc pour le reprendre"><div class="build-bar-cases">${filtresHtml(o)}<div class="build-bar-grid">${cases || '<span class="build-vide">Rien avec ces filtres.</span>'}</div>${bulleHtml}</div><div class="build-bar-bout"><div class="build-bar-boutons"><button type="button" class="build-bar-close" data-action="build-toggle" aria-label="Ranger : fin de la construction" title="Ranger">✕</button></div><span class="build-bar-head">${tete}</span></div></div></div>${outils}`;
+  return `${pose}<div class="build-dock">${tabs}<div class="build-bar" role="group" aria-label="Construire : touche une case pour y poser le bloc choisi, un bloc pour le reprendre"><div class="build-bar-cases">${filtresHtml(o)}${rechercheHtml(o)}<div class="build-bar-grid">${cases || `<span class="build-vide">${o && o.id === RECHERCHE ? (cherche.trim() ? 'Aucun bloc ne porte ce nom.' : 'Tape un nom : « mur », « table », « lanterne »…') : 'Rien avec ces filtres.'}</span>`}</div>${bulleHtml}</div><div class="build-bar-bout"><div class="build-bar-boutons"><button type="button" class="build-bar-close" data-action="build-toggle" aria-label="Ranger : fin de la construction" title="Ranger">✕</button></div><span class="build-bar-head">${tete}</span></div></div></div>${outils}`;
 }
 
 // L'appui long sur le carré du niveau : la liste s'ouvre ; en glissant, le niveau sous le doigt
@@ -683,6 +696,16 @@ function blocDuNiveau() {
   if (buildMode && !SORTES().includes(buildMode)) setBuildMode(SORTES().find((s) => blocsEnMain(state, s) > 0) || SORTES()[0]);
 }
 
+// La recherche se tape : ses cases suivent, le champ garde la main.
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', (ev) => {
+    const champ = ev.target;
+    if (!champ || !champ.matches || !champ.matches('[data-build-recherche]')) return;
+    cherche = champ.value;
+    refresh();
+  });
+}
+
 registerActions({
   'build-toggle': () => {
     onglet = null; bulle = null;
@@ -759,7 +782,8 @@ registerActions({
     const g = groupeDe(s);
     if (g) choisi[g.id] = s;
     // (choisi dans l'onglet ⭐ : il reste ouvert)
-    onglet = target.dataset.depuis === ETOILE ? ETOILE : categorieBloc(s) || onglet;
+    // (choisi dans l'onglet 🔎 : il reste ouvert, la recherche aussi)
+    onglet = target.dataset.depuis === ETOILE || target.dataset.depuis === RECHERCHE ? target.dataset.depuis : categorieBloc(s) || onglet;
     noterRecent(s);
     setBuildMode(s);
     refresh();
@@ -782,6 +806,12 @@ registerActions({
     onglet = o.id;
     bulle = null;
     poseMeuble = null;
+    // (l'onglet 🔎 : le bloc en main reste ; le champ prend la main)
+    if (o.id === RECHERCHE) {
+      refresh();
+      setTimeout(() => { const c = document.querySelector('[data-build-recherche]'); if (c) c.focus(); }, 50);
+      return;
+    }
     if (!o.sortes.includes(buildMode)) setBuildMode(premierBloc(o));
     refresh();
   },
