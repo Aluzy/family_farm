@@ -359,8 +359,9 @@ export function planterGraine(ile, i, plante, objet, jour, cat = catalogue()) {
   if (r) return refus(r);
   const f = cat.parId.get(plante);
   if (!f && plante !== 'herbe_haute') return refus('cette plante n’existe pas');
-  // (une famille sans pousse, les champignons : la plante directement, au bout de SANS_POUSSE nuits)
-  const direct = f && DATA.ILE.GRAINES.SANS_POUSSE[f.famille];
+  // (une famille sans pousse, les champignons, les herbes (l'herbe haute comprise) : la plante directement, au bout de
+  // SANS_POUSSE nuits)
+  const direct = DATA.ILE.GRAINES.SANS_POUSSE[f ? f.famille : 'herbe'];
   ile.semis.set(i, {
     numero: f ? f.numero : 0,
     objet,

@@ -374,9 +374,15 @@ test('le bûcheron replante des arbres, le faucheur de l\'herbe, là où ils ont
     donnerOutil(s, v.id, outil); attribuer(s, v.id, tache);
     const I = ileDeLaPartie(s), avant = I.semis.size;
     sacDuVillageois(v).items[graine] = [{ qty: 4, nightsLeft: null, origin: 'produit' }];
-    for (let k = 0; k < 3; k++) { journee(s); runNight(s); }
-    const plantes = [...I.semis.values()].filter((x) => x.objet === graine).length;
-    assert(I.semis.size > avant && plantes > 0, `${tache} : il a replanté (${plantes})`);
+    // (l'herbe pousse en 2 nuits : chaque graine en terre est comptée le jour où elle y est)
+    let plantes = 0, plus = false;
+    for (let k = 0; k < 3; k++) {
+      journee(s);
+      plantes = Math.max(plantes, [...I.semis.values()].filter((x) => x.objet === graine).length);
+      plus = plus || I.semis.size > avant;
+      runNight(s);
+    }
+    assert(plus && plantes > 0, `${tache} : il a replanté (${plantes})`);
     assert(Array.isArray(v.replanter), `${tache} : les cases à replanter`);
     // (ses graines restent dans son sac, la nuit aussi ; rien d'autre)
     for (const k of Object.keys(sacDuVillageois(v).items)) assert(graineAReplanter(tache, k), `${tache} : ${k} gardé`);

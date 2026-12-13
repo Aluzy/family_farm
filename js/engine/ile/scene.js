@@ -261,6 +261,8 @@ function finRegion(ctx, r, t0) {
     const f = s.numero ? fiches[s.numero] : null,
       px = X * T + 8,
       py = Y * T + 13;
+    // (une herbe en terre, l'herbe haute comprise : rien ne se voit, la case est seulement prise)
+    if (!f || f.famille === 'herbe') continue;
     if (s.stade === 1 && f && f.dessin.planche === 'verger') {
       listes.fruitiers[0].push(P.fruitiers.code.get(s.numero), px, py, 0);
       continue;

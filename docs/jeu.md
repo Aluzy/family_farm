@@ -94,8 +94,10 @@ Les gestes et ce qu'ils donnent : `data/monde.json` (`RECOLTE.SORTES`), `js/engi
   faux donne sa graine une fois sur deux (`CHANCE` = 50 %). Le feuillu donne un gland, les conifères une pomme de pin
   (un conifère du biome), les autres arbres, fleurs et fruitiers leur graine, buissons et herbes une graine de leur
   famille, les champignons des spores, une culture sauvage sa graine du potager. Tout se plante depuis l'Inventaire
-  (« Planter »), ni sur l'eau ni sur le sable : pousse en 2 nuits, la plante 3 nuits plus tard. **La graine d'herbe
-  se sème au pinceau** : « Planter » dans sa fiche, puis un glissement sur les cases en surbrillance sème le cercle de
+  (« Planter »), ni sur l'eau ni sur le sable : pousse en 2 nuits, la plante 3 nuits plus tard (les spores : le
+  champignon la nuit suivante, sans pousse). **L'herbe** (toutes les herbes, l'herbe haute comprise) : rien ne se voit en
+  terre, la case est seulement prise, et l'herbe est là au bout de **2 nuits**, sans pousse (`ILE.GRAINES.SANS_POUSSE`).
+  **La graine d'herbe se sème au pinceau** : « Planter » dans sa fiche, puis un glissement sur les cases en surbrillance sème le cercle de
   3 × 3 cases autour du doigt, sur toutes les cases traversées où elle se pose, tant qu'il en reste (un appui sème une
   case). Les jeunes fruitiers se plantent dès qu'on en a. Rien ne se pose sur une graine en terre.
 - **Les gisements** : quelques coups de pioche (6 à 8), chaque coup lâche une pierre, le dernier le minerai. L'or et le

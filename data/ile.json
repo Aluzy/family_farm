@@ -186,7 +186,8 @@
       "Les graines de l'île (js/engine/ile/graines.js ; docs/jeu.md). CHANCE : la chance (en %) qu'une coupe, un",
       "ramassage, une cueillette ou un coup de faux donne la graine de la plante (au sol, comme le bois). NUITS : les nuits",
       "de la graine plantée à la pousse, puis de la pousse à la plante ; SANS_POUSSE : les familles qui n'ont pas de pousse",
-      "(les champignons : là au bout de tant de nuits, la nuit suivante). Ce que donne chaque plante :",
+      "(les champignons : là au bout de tant de nuits, la nuit suivante ; les herbes, l'herbe haute comprise : rien ne se voit",
+      "en terre, la case est seulement prise, et l'herbe est là au bout de 2 nuits). Ce que donne chaque plante :",
       "- ARBRES : un arbre qui donne une graine d'avant (le feuillu, le gland ; les conifères, la pomme de pin) ;",
       "- PROPRES : les familles dont chaque plante a sa graine à elle (graine_ile_<plante> ; NOMS, ICONES) ; SACHETS : celles",
       "  dont la graine est le sachet du jeu (graine_coquelicot…), qui se sème comme lui ;",
@@ -201,7 +202,7 @@
     "GRAINES": {
       "CHANCE": 50,
       "NUITS": [2, 3],
-      "SANS_POUSSE": { "champignon": 1 },
+      "SANS_POUSSE": { "champignon": 1, "herbe": 2 },
       "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage"],
       "ARBRES": {
         "feuillu": "gland", "arbre_clair": "gland", "sapin": "pomme_de_pin", "pin_tordu": "pomme_de_pin", "sapin_nain": "pomme_de_pin",
