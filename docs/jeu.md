@@ -371,7 +371,13 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   villageois et ceux que le village donne pour un projet de la place (`donnerBlocs`) ; tant qu'il n'est pas posé, rien
   ne change. Ce qu'il garde sert à **tous les chantiers de l'île, sans distance** : la pose d'un bloc, un plan fantôme
   bâti par le joueur ou par un villageois (la portée d'un chantier, `chantier`). Il est d'aucune pièce (pas un meuble de
-  la maison). Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
+  la maison). **Le gestionnaire de coffres** (`ATELIER.BLOCS.gestionnaire_coffres`, fabriqué à l'Atelier : 12 planches
+  et 2 lingots de fer ; `scripts/batiments/gestionnaire_coffres.py`, un casier de chêne à six tiroirs étiquetés, le
+  registre ouvert dessus ; `js/ui/gestionnaire.js`) : **un seul** sur l'île, posé où l'on veut. Un appui sur lui ouvre
+  **la grille de tous les coffres du joueur** (pas ceux des villageois), le plus proche d'abord : chacun son nom, son
+  niveau, ses cases prises, ses premiers objets, sa distance ; dessous, tout ce qui est rangé, additionné. **Un appui
+  sur un coffre ouvre sa sous-grille** : la fenêtre du coffre, comme si on l'avait touché, **sans y aller** (prendre,
+  déposer, envoyer au frigo ou à la boîte) ; « ← Tous les coffres » ramène à la grille. Les villageois déposent au coffre le plus proche de leur poste (de leur maison la nuit),
   aux suivants s'il est plein, puis au sol au pied du plus proche. Une partie d'avant range aux coffres ce qui ne tient
   pas dans son sac (les graines et les aliments restent au sac), rien ne se perd ; le coffre unique d'avant devient
   celui de sa case (pas posé : son contenu tombe au pied du personnage) ; une partie de l'île d'avant le coffre le
@@ -806,10 +812,11 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     plus petite que le hublot (`--hud-px-carte`) ;
   - en haut à droite, le hublot de l'heure, le jour et le mois ;
   - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
-    Inventaire, Construire, le port (une fois ouvert), la carte de l'île ; 📜 Jour N (le carnet des objectifs, les
+    Construire, le port (une fois ouvert), la carte de l'île ; 📜 Jour N (le carnet des objectifs, les
     faits en pastille), les notifications, 🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ;
-    l'Encyclopédie, la chronique, les Options. Ni « Carte de la ferme » (fermer une fenêtre y ramène), ni le port fermé,
-    ni pastille ou enveloppe sur l'écran ;
+    l'Encyclopédie, la chronique, les Options. Ni « Carte de la ferme » (fermer une fenêtre y ramène), ni l'Inventaire
+    (la roue du sac 🎒 ouvre tout le sac ; le gestionnaire de coffres, tous les coffres), ni le port fermé, ni pastille
+    ou enveloppe sur l'écran ;
   - **la boussole** s'épingle depuis la carte de l'île (« 📌 Épingler la boussole », `state.monde.epingle`, faux par
     défaut) : elle reste alors à l'écran et montre la maison, même tout près. **Un appui long la décroche** : elle suit
     le doigt et se pose où on la lâche ; sa place est gardée sur l'appareil (`localStorage`, en fractions de l'écran).

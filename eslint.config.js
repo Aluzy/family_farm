@@ -20,6 +20,7 @@ const NOUVEAUX = [
   'js/engine/coffre-maison.js',
   'js/engine/fantomes.js',
   'js/ui/coffre.js',
+  'js/ui/gestionnaire.js',
   'js/ui/sac.js',
   'js/ui/sac-usage.js',
   'tests/engine/rangement.test.mjs',

@@ -41,6 +41,7 @@ import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
 import { fermerSac, sacBarHtml, sacOuvert } from './sac.js';
 import { renderCoffre } from './coffre.js';
+import { ouvrirGestionnaire, renderGestionnaire } from './gestionnaire.js';
 import { sortePosee } from '../engine/etage.js';
 import { renderAtelier } from './atelier.js';
 import { encyclopedieNouveautes } from './encyclopedie.js';
@@ -320,6 +321,11 @@ export const STAGE_WINDOWS = {
     nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre') || sortePosee(state, 'coffre_construction'), bois: true,
     corps: () => renderCoffre(),
   },
+  // Le gestionnaire de coffres (un appui sur lui) : la grille de tous les coffres, puis le contenu de l'un d'eux.
+  gestionnaire: {
+    nom: 'Gestionnaire de coffres', icone: '🧰', ok: () => sortePosee(state, 'gestionnaire_coffres'), bois: true,
+    corps: () => renderGestionnaire(),
+  },
   // Les tonnelets posés dehors (un appui sur l'un d'eux) : ce qui s'y affine, y mettre une tomme ou un moût.
   tonnelet: {
     nom: 'Tonnelets', icone: DATA.TONNELET.ICONE, ok: () => tonneletsPoses(state).length > 0, bois: true,
@@ -500,6 +506,7 @@ export function allerAuLieu(fenetre, onglet, ancre) {
   if (stageUsable()) {
     setActiveTab('ferme');
     if (fenetre === 'maison' && onglet) maisonTab = onglet;
+    if (fenetre === 'gestionnaire') ouvrirGestionnaire(onglet);
     stageWindow = STAGE_WINDOWS[fenetre] && STAGE_WINDOWS[fenetre].ok() ? fenetre : null;
     stageInterior = null;
     if (STAGE_LIEUX.includes(fenetre)) setStagePan(fenetre);
@@ -696,7 +703,7 @@ function ongletBouton(t, current, alertes) {
   return `<button type="button" class="nav-btn${t.id === current ? ' active' : ''}" data-action="switch-tab" data-tab="${t.id}" title="${t.label}" aria-label="${label}"${t.id === current ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${t.icon}${badge}</span><span class="nav-label">${t.label}</span></button>`;
 }
 
-// Le menu : Inventaire, Construire, le port (une fois ouvert), la carte de l'île ; le jour et ses objectifs, les
+// Le menu : Construire, le port (une fois ouvert), la carte de l'île ; le jour et ses objectifs, les
 // notifications, les villageois, les amis ; l'Encyclopédie, la chronique, les demandes ; les Options. (« Carte de la
 // ferme » n'y est plus : fermer une fenêtre y ramène ; le port fermé non plus : son comptoir se touche sur la carte.)
 export function renderTabbar() {
@@ -719,8 +726,9 @@ export function renderTabbar() {
   morph(
     nav,
     NAV_TABS.map((id) => TABS.find((t) => t.id === id))
-      // (la carte de la ferme : fermer une fenêtre y ramène ; sans Phaser, la Ferme reste une liste et garde son entrée)
-      .filter((t) => !(t.id === 'ferme' && stageUsable()))
+      // (la carte de la ferme : fermer une fenêtre y ramène ; l'Inventaire : la roue du sac 🎒, en bas à gauche de la
+      // carte, ouvre tout le sac, et le gestionnaire de coffres, les coffres ; sans Phaser, la Ferme reste une liste)
+      .filter((t) => !((t.id === 'ferme' || t.id === 'inventaire') && stageUsable()))
       // (le port fermé : pas d'entrée, son comptoir se touche sur la carte)
       // (les notifications : plus bas, avec le jour, les villageois et les amis)
       .filter((t) => tabAvailable(t.id) && t.id !== 'notifications')

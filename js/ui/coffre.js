@@ -16,6 +16,7 @@ import { itemsText } from './common.js';
 import { slotHtml } from './inventaire.js';
 import { refresh } from './render.js';
 import { caseDuPersonnage } from './position.js';
+import { stageWindow } from './stage-windows.js';
 
 /* ---------- un coffre (un appui sur lui, sur la carte ; le sac et les coffres, docs/jeu.md F21, F22) ----------
    Le sac (ce que le joueur porte) et le coffre touché, chacun avec ses cases prises sur ses cases (une case tient
@@ -23,8 +24,18 @@ import { caseDuPersonnage } from './position.js';
    envoyer un aliment du coffre au réfrigérateur ou à la boîte à nourriture, améliorer le coffre (son niveau suivant).
    Chaque coffre a son contenu et son niveau. Le moteur : js/engine/rangement.js. */
 
-// La case du coffre de la fenêtre : celui qu'on a touché, sinon le plus proche du personnage (null : aucun posé).
+// Le coffre ouvert depuis le gestionnaire de coffres (js/ui/gestionnaire.js), à distance, ou null.
+/** @type {number | null} */
+let distant = null;
+/** @param {number | null} t */
+export function setCoffreDistant(t) {
+  distant = Number.isInteger(t) ? t : null;
+}
+
+// La case du coffre de la fenêtre : celui du gestionnaire (sa fenêtre ouverte), sinon celui qu'on a touché, sinon le
+// plus proche du personnage (null : aucun posé).
 function caseDuCoffre() {
+  if (distant !== null && stageWindow === 'gestionnaire' && state.coffres && state.coffres[distant]) return distant;
   const t = blocChoisi(),
     B = state.blocs || {};
   if (Number.isInteger(t) && B[t] && DATA.ATELIER.BLOCS[B[t]] && DATA.ATELIER.BLOCS[B[t]].coffre) return t;
