@@ -286,12 +286,13 @@ export function buyHoe(state) {
   return { ok: true, cost };
 }
 
-// Une culture vivace (la vigne : data/crops.json vivace) pas encore mûre : la houe l'arrache (la parcelle redevient de
-// la terre nue ; mûre, on la vendange d'abord). → { action: 'arracher', ok, raison } ou null.
-function arracheStatus(p) {
+// Une culture plantée et pas encore mûre : la houe l'arrache (la parcelle redevient de la terre nue, la graine est
+// perdue) ; mûre, on la récolte d'abord (la vigne : on la vendange). → { action: 'arracher', ok, raison } ou null.
+function arracheStatus(state, p) {
   const def = p && p.culture && DATA.CULTURES[p.culture];
-  if (!def || !def.vivace) return null;
-  if (isMature(p)) return { action: null, ok: false, raison: `${def.nom} : vendange d'abord.` };
+  if (!def) return null;
+  if (isMature(p)) return { action: null, ok: false, raison: def.vivace ? `${def.nom} : vendange d'abord.` : `${def.nom} : récolte d'abord.` };
+  if (!canAfford(state, 'labourer')) return { action: 'arracher', ok: false, raison: TIRED };
   return { action: 'arracher', ok: true, raison: '' };
 }
 
@@ -302,9 +303,8 @@ export function hoeStatus(state, tile) {
   if (!p && !isArable(tile, state)) return { action: null, ok: false, raison: 'On ne laboure ici que l\'herbe : pas les chemins, l\'eau, les pierres, les arbres, ni les abords des bâtiments.' };
   if (!hasHoe(state)) return { action: null, ok: false, raison: `Il te faut une houe (à fabriquer à l'Atelier).` };
   if (p) {
-    const ar = arracheStatus(p);
+    const ar = arracheStatus(state, p);
     if (ar) return ar;
-    if (p.culture) return { action: null, ok: false, raison: 'Terre plantée : récolte d\'abord.' };
     if (!soilLayoutOk(state, tile, false)) return { action: 'reboucher', ok: false, raison: SOIL_LAYOUT_REFUS, dessin: true };
     return { action: 'reboucher', ok: true, raison: '' };
   }
@@ -325,9 +325,8 @@ function serreHoeStatus(state, tile) {
   if (!hasHoe(state)) return { action: null, ok: false, raison: `Il te faut une houe (à fabriquer à l'Atelier).` };
   const p = serrePlotAt(state, tile);
   if (p) {
-    const ar = arracheStatus(p);
+    const ar = arracheStatus(state, p);
     if (ar) return { ...ar, serre: true };
-    if (p.culture) return { action: null, ok: false, raison: 'Terre plantée : récolte d\'abord.' };
     return { action: 'reboucher', ok: true, raison: '', serre: true };
   }
   if (state.sols && state.sols[tile]) return { action: null, ok: false, raison: 'Un plancher : on ne laboure pas ici.' };
@@ -357,13 +356,15 @@ export function hoe(state, tile) {
   if (!st.ok) return fail(st.raison);
   const lieu = st.serre ? DATA.SERRE.LIEU : DATA.POTAGER.LIEU;
   const list = st.serre ? state.serre.parcelles : state.potager.parcelles;
-  // (une vigne pas mûre : arrachée, la parcelle reste, en terre nue)
+  // (une culture pas mûre : arrachée, la parcelle reste, en terre nue ; elle garde le niveau de son labour)
   if (st.action === 'arracher') {
     const plot = list.find((p) => p.case === tile);
     const culture = plot.culture;
     plot.culture = null;
     plot.stade = 0;
     plot.arrose = false;
+    delete plot.engrais;
+    delete plot.note;
     spendEnergy(state, 'labourer');
     return { ok: true, action: 'arracher', plot, culture };
   }
