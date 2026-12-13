@@ -490,6 +490,19 @@ export function mangeoireStock(state) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 export const mangeoireCapacite = () => Math.max(0, Number(DATA.PATURAGE.MANGEOIRE) || 0);
+// Le joueur remplit la mangeoire (le bouton de l'Étable, la commande etable.mangeoire) avec la paille de son sac et des
+// coffres, jusqu'à MANGEOIRE. → { ok, versees, mangeoire } ou un refus.
+export function remplirMangeoireJoueur(state) {
+  const p = state.paturage, item = DATA.PATURAGE.NOURRITURE;
+  if (!p || !p.construit) return fail('Prépare d\'abord l\'Étable pour les moutons et les vaches.');
+  const place = mangeoireCapacite() - mangeoireStock(state);
+  if (place <= 0) return fail('La mangeoire est pleine.');
+  const n = Math.min(place, countItem(state, item));
+  if (n < 1) return fail('Il te faut de la paille : fauche l\'herbe haute et bottelle ses fibres.');
+  takeItem(state, item, n);
+  p.mangeoire = mangeoireStock(state) + n;
+  return { ok: true, versees: n, mangeoire: p.mangeoire };
+}
 // Remplit la mangeoire avec la paille des coffres des cases `coffres`, jusqu'à MANGEOIRE (l'Étable bâtie, des bêtes
 // à nourrir). → la paille apportée.
 export function remplirMangeoire(state, coffres) {

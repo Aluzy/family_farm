@@ -365,7 +365,8 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   ce qu'une machine prend dans le coffre qui l'alimente (les fibres du faucheur, `chaines.js apporterAuxMachines`) ; le
   villageois des bêtes porte la paille du coffre au bout d'une botteleuse à la **mangeoire de l'Étable**
   (`state.paturage.mangeoire`, jusqu'à `PATURAGE.MANGEOIRE` = 100 pailles, `animals.js remplirMangeoire`), où les
-  moutons et les vaches mangent d'abord la nuit (puis dans le sac et les coffres). Sans carte (la journée d'un monde en
+  moutons et les vaches mangent d'abord la nuit (puis dans le sac et les coffres). Le joueur la remplit aussi
+  avec la paille de son sac et des coffres (le bouton « Remplir la mangeoire » de l'Étable, la commande `etable.mangeoire`). Sans carte (la journée d'un monde en
   ligne), les bottes d'une botteleuse alimentée sortent tout de suite.
 - **Le réfrigérateur** (niveau 8) : capacité 25 → 120 unités selon son niveau (`FRIGO.CAPACITE`), consommation
   électrique selon ce qu'il contient ; ce qu'il garde ne vieillit pas. Sans courant, il ne garde plus au frais.

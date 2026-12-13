@@ -35,6 +35,8 @@ import {
   testAddSheep,
   testBatir,
   testMaisonVillageois,
+  executerCommande,
+  remplirMangeoireJoueur,
   poseStatus,
 } from '../../js/engine/index.js';
 import {
@@ -215,4 +217,20 @@ test('coffres des machines : le villageois des bêtes porte la paille du coffre 
   s.awakeMs = awakeMsAtHour((seg.de + seg.a) / 2);
   avancerTaches(s);
   assertEqual([mangeoireStock(s), dansLeCoffre(s, o + 4, 'paille')], [30, 0], 'la paille est dans la mangeoire');
+});
+
+test('coffres des machines : le joueur remplit la mangeoire avec la paille de son sac (etable.mangeoire)', () => {
+  const s = pature();
+  fillSheep(s, 1);
+  setStraw(s, 130);
+  const cap = DATA.PATURAGE.MANGEOIRE;
+  const r = executerCommande(s, { type: 'etable.mangeoire', args: {} });
+  assertEqual([r.ok, r.versees, mangeoireStock(s), strawStock(s)], [true, cap, cap, 130]);
+  assertEqual(executerCommande(s, { type: 'etable.mangeoire', args: {} }).error, 'La mangeoire est pleine.');
+  s.paturage.mangeoire = 0;
+  setStraw(s, 0);
+  assertEqual(
+    remplirMangeoireJoueur(s).error,
+    "Il te faut de la paille : fauche l'herbe haute et bottelle ses fibres.",
+  );
 });

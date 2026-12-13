@@ -304,6 +304,7 @@ export function renderPaturage() {
       <span class="card-title"><span><span aria-hidden="true">${straw.icone}</span> Paille : <span class="num">${formatQty(stock)} / ${formatQty(need)}</span> pour cette nuit</span><span class="chip${missing > 0 ? ' warn' : ''}">${missing > 0 ? `⚠️ il en manque ${formatNumber(missing)}` : '✅ assez'}</span></span>
       ${missing > 0 ? `<span class="alert">Fauche l'herbe haute de la carte (la faux) et jette ses fibres dans la botteleuse : ${DATA.BOTTELEUSE.FIBRES} fibres font une botte de ${formatStraw(DATA.BOTTELEUSE.PAILLE)}.</span>` : ''}
       <span class="muted" id="etable-mangeoire">Mangeoire : <span class="num">${formatQty(mangeoireStock(state))} / ${formatQty(mangeoireCapacite())}</span> ${straw.icone}. Les bêtes y mangent d'abord. Le villageois qui s'occupe des bêtes la remplit avec la paille du coffre posé au bout d'une botteleuse.</span>
+      <button type="button" class="btn" data-action="mangeoire-remplir"${mangeoireStock(state) < mangeoireCapacite() && countItem(state, DATA.PATURAGE.NOURRITURE) > 0 ? '' : ' disabled'}>${straw.icone} Remplir la mangeoire</button>
     </div>
     ${herbsCard(cCount)}
     ${sCount + cCount > 0 ? `<div class="animal-grid ancre" id="etable-animaux">${p.moutons.map((m) => sheepCard(m, fed)).join('')}${p.vaches.map((v) => cowCard(v, fed)).join('')}</div>` : ''}`;
@@ -585,6 +586,10 @@ registerActions({
   'buy-pasture': () => {
     const result = applyResult(executer('etable.place', {}));
     if (result.ok) notify(`Place achetée : ${formatPlaces(result.places)} au total (−${formatCoins(result.cost)} 💰)`);
+  },
+  'mangeoire-remplir': () => {
+    const result = applyResult(executer('etable.mangeoire', {}));
+    if (result.ok) notify(`${DATA.OBJETS[DATA.PATURAGE.NOURRITURE].icone} ${formatQty(result.versees)} paille dans la mangeoire : ${formatQty(result.mangeoire)} / ${formatQty(mangeoireCapacite())}.`);
   },
   'cow-herbs': (target) => {
     const result = applyResult(executer('etable.herbes', { oui: target.dataset.on === '1' }));
