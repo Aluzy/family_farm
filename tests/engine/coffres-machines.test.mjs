@@ -36,6 +36,9 @@ import {
   testBatir,
   testMaisonVillageois,
   executerCommande,
+  objetsDuCoffre,
+  deposerAuCoffre,
+  toutDeposer,
   remplirMangeoireJoueur,
   poseStatus,
 } from '../../js/engine/index.js';
@@ -153,7 +156,7 @@ test("coffres des machines : la botteleuse prend ses fibres au coffre d'entrée,
   assertEqual(morceauxDe(s, 'ferme').length, 0, 'rien au sol');
 });
 
-test('coffres des machines : le faucheur dépose ses fibres au coffre de la botteleuse, le reste au coffre le plus proche', () => {
+test('coffres des machines : le faucheur dépose ses fibres au coffre de la botteleuse, le reste ailleurs', () => {
   const s = usine('coffres-faucheur');
   const t = rangee(s, 7);
   poser(s, t, ['coffre', 'entonnoir', 'botteleuse', 'convoyeur', 'convoyeur', 'coffre']);
@@ -163,7 +166,16 @@ test('coffres des machines : le faucheur dépose ses fibres au coffre de la bott
     sac: { items: { fibre: [freshLot('fibre', 30)], bois: [freshLot('bois', 4)] } },
   };
   deposerSonSac(s, v, t + 6);
-  assertEqual([dansLeCoffre(s, t, 'fibre'), dansLeCoffre(s, t + 5, 'fibre'), countItem(s, 'bois') > 0], [30, 0, true]);
+  // (le bois : aucun coffre de machine ne le prend, il tombe au sol, faute d'un autre coffre)
+  assertEqual(
+    [
+      dansLeCoffre(s, t, 'fibre'),
+      dansLeCoffre(s, t + 5, 'fibre'),
+      countItem(s, 'bois'),
+      morceauxDe(s, 'ferme').some((m) => m.item === 'bois'),
+    ],
+    [30, 0, 0, true],
+  );
   assertEqual(Object.keys(v.sac.items), [], 'son sac est vide');
 });
 
@@ -233,4 +245,35 @@ test('coffres des machines : le joueur remplit la mangeoire avec la paille de so
     remplirMangeoireJoueur(s).error,
     "Il te faut de la paille : fauche l'herbe haute et bottelle ses fibres.",
   );
+});
+
+test('coffres des machines : celui du début ne prend que les ingrédients, celui du bout que le produit', () => {
+  const s = usine('coffres-filtre');
+  const t = rangee(s, 6);
+  poser(s, t, ['coffre', 'entonnoir', 'pressoir', 'convoyeur', 'coffre']);
+  assertEqual([[...objetsDuCoffre(s, t)], [...objetsDuCoffre(s, t + 4)]], [['graine_tournesol'], ['huile']]);
+  setInv(s, { graine_tournesol: 5, bois: 4, huile: 2 });
+  // le joueur
+  assertEqual(
+    deposerAuCoffre(s, t, 'bois', 4).error,
+    "Ce coffre est celui d'une machine : il ne prend que graines de tournesol.",
+  );
+  assert(deposerAuCoffre(s, t, 'graine_tournesol', 2).ok, 'les graines au début');
+  assertEqual(deposerAuCoffre(s, t + 4, 'graine_tournesol', 1).ok, false, 'pas au bout');
+  assert(deposerAuCoffre(s, t + 4, 'huile', 2).ok, "l'huile au bout");
+  const r = toutDeposer(s, t);
+  assertEqual([r.ok, r.items], [true, { graine_tournesol: 3 }], 'tout déposer : les graines seulement');
+  assertEqual(countItem(s, 'bois'), 4, 'le bois reste au sac');
+  // un villageois : ce que la machine ne prend pas va à un autre coffre (ou au sol), jamais à elle
+  const v = { id: 'v1', tache: 'bois', sac: { items: { bois: [freshLot('bois', 6)] } } };
+  deposerSonSac(s, v, t + 2);
+  assertEqual([dansLeCoffre(s, t, 'bois'), dansLeCoffre(s, t + 4, 'bois')], [0, 0]);
+  // la botteleuse : des fibres au début, de la paille au bout
+  const b = rangee(s, 7);
+  poser(s, b, ['coffre', 'entonnoir', 'botteleuse', 'convoyeur', 'convoyeur', 'coffre']);
+  assertEqual([[...objetsDuCoffre(s, b)], [...objetsDuCoffre(s, b + 5)]], [['fibre'], ['paille']]);
+  // un coffre ailleurs prend tout
+  const k = rangee(s, 3);
+  poser(s, k + 1, ['coffre']);
+  assertEqual(objetsDuCoffre(s, k + 1), null);
 });

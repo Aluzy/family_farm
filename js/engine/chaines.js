@@ -1,7 +1,7 @@
 import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
 import { noteRecipeDone } from './campaign.js';
 import { fail, isOwned, perSecond, starterOf } from './devices.js';
-import { addItem, coffreDe, coffreMachine, countItem, dansLeCoffre, keepLots, lotList, placeAuCoffre, prendreAuCoffre, pullLots, rangerAuCoffre, rangerLots, takeItem } from './inventory.js';
+import { addItem, casesDuCoffre, coffreDe, coffreMachine, placePour, reglerCoffresMachines, countItem, dansLeCoffre, keepLots, lotList, placeAuCoffre, prendreAuCoffre, pullLots, rangerAuCoffre, rangerLots, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
 import { poserMorceaux } from './outils.js';
 import { availableEnergy } from './fridge.js';
@@ -120,7 +120,9 @@ export const BOUT = 'La case au bout du convoyeur doit rester libre (les produit
 // plein.
 function pleinDe(state, c) {
   if (c.coffre === null) return c.tas >= C().TAS;
-  return !c.produit || placeAuCoffre(state, c.produit.item, c.coffre) < c.produit.qte;
+  // (la place sans le filtre du coffre de machine : il prend toujours le produit, et le filtre relit la chaîne)
+  const k = coffreDe(state, c.coffre);
+  return !c.produit || !k || placePour(k.items, casesDuCoffre(state, c.coffre), c.produit.item) < c.produit.qte;
 }
 
 export function etatChaine(state, e) {
@@ -496,3 +498,45 @@ export function apporterAuxMachines(state, store, garder = null) {
   }
   return out;
 }
+
+// Ce qu'accepte le coffre de la case `t` posé à une machine (inventory.js objetsDuCoffre) : juste avant un entonnoir,
+// les ingrédients de la chaîne (les fibres d'une botteleuse) ; au bout du dernier convoyeur, son produit (la paille
+// d'une botteleuse) ; les deux s'il est au bout d'une machine et au début d'une autre. → un Set, ou null (le coffre
+// n'est à aucune machine qui sait ce qu'elle fait : il prend tout).
+function objetsDuCoffreMachine(state, t) {
+  const blocs = state.blocs || {}, W = farmTerrain(state).LARGEUR, ligne = Math.floor(t / W);
+  const r = (c) => (c >= 0 && Math.floor(c / W) === ligne ? role(blocs[c]) : null);
+  const S = new Set();
+  let machine = false;
+  // (au début : l'entonnoir juste à droite)
+  if (r(t + 1) === 'entonnoir') {
+    const c = etatChaine(state, t + 1);
+    if (c && c.recette) {
+      machine = true;
+      for (const g of besoins(c.recette)) for (const it of g.items) S.add(it);
+    } else if (!c && machineDe(state, t + 1) !== null) {
+      machine = true;
+      S.add('fibre');
+    }
+  }
+  // (au bout : le dernier convoyeur juste à gauche)
+  if (r(t - 1) === 'convoyeur') {
+    const m = machineDe(state, t - 1);
+    if (m !== null && etatBotteleuse(state, m).bout === t) {
+      machine = true;
+      S.add(DATA.PATURAGE.NOURRITURE);
+    } else {
+      let e = t - 1;
+      while (r(e) === 'convoyeur') e -= 1;
+      while (r(e) === 'outil') e -= 1;
+      if (r(e) === 'reservoir') e -= 1;
+      const c = r(e) === 'entonnoir' ? etatChaine(state, e) : null;
+      if (c && c.bout === t && c.produit) {
+        machine = true;
+        S.add(c.produit.item);
+      }
+    }
+  }
+  return machine ? S : null;
+}
+reglerCoffresMachines(objetsDuCoffreMachine);

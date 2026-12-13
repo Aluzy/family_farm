@@ -363,7 +363,10 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
 - **Les coffres des machines** (`inventory.js` coffreMachine, `chaines.js`, `botteleuse.js`) : un coffre ordinaire posé
   **au bout du dernier convoyeur** d'une chaîne ou d'une botteleuse (à la place de la case libre) reçoit ce qui en sort
   (la chaîne s'arrête quand il est plein) ; un coffre posé **juste avant l'entonnoir** l'alimente seul (les ingrédients
-  de la recette, les fibres de la botteleuse). Les villageois les reconnaissent : en vidant son sac, chacun met d'abord
+  de la recette, les fibres de la botteleuse). **Chacun ne prend que ce qui lui revient** : celui du début, les ingrédients
+  de la chaîne (les fibres) ; celui du bout, son produit (la paille) ; les deux s'il est au bout d'une machine et au début
+  d'une autre (`inventory.js objetsDuCoffre`, `chaines.js objetsDuCoffreMachine`). Le joueur ne peut y déposer rien
+  d'autre, et ce qu'un villageois rapporte d'autre va à un autre coffre. Les villageois les reconnaissent : en vidant son sac, chacun met d'abord
   ce qu'une machine prend dans le coffre qui l'alimente (les fibres du faucheur, `chaines.js apporterAuxMachines`) ; le
   villageois des bêtes porte la paille du coffre au bout d'une botteleuse à la **mangeoire de l'Étable**
   (`state.paturage.mangeoire`, jusqu'à `PATURAGE.MANGEOIRE` = 100 pailles, `animals.js remplirMangeoire`), où les
