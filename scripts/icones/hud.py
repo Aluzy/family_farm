@@ -16,7 +16,12 @@
 #   pousse.png   l'autonomie, posée en haut à gauche de son anneau ;
 #   anneau.png   l'anneau de l'autonomie : 21 cases de 15 × 15 (0 %, 5 %… 100 %, rempli dans le
 #                sens des aiguilles d'une montre depuis le haut) ;
-#   piece.png    l'argent, posé sur le bout gauche de sa pastille.
+#   piece.png    l'argent, posé sur le bout gauche de sa pastille ;
+#   jauges.png   le deuxième anneau, autour du médaillon (JAUGES × JAUGES, le médaillon posé au milieu) : 2 cases,
+#                le cadre de bois et les trois creux vides, puis les trois icônes posées au début de leur arc ;
+#   jauge-coeur.png, jauge-eclair.png, jauge-smiley.png : le plein de chaque arc, 21 cases (0 %, 5 %… 100 %,
+#                rempli dans le sens des aiguilles d'une montre) : les gestes de l'outil en main (rouge), le bonus
+#                du niveau (bleu), le bonheur de la famille (vert). Le coin en bas à gauche reste à l'étoile du niveau.
 # La carte de droite (renderHud) :
 #   hublot.png   l'anneau de bois du hublot rond (40 × 40), vide dedans : le ciel de l'heure se
 #                peint dessous (renderHud, cielDuHublot) ;
@@ -248,6 +253,76 @@ def portrait(pct):
     return im
 
 
+# Le deuxième anneau (les trois jauges autour du médaillon) : JAUGES px de côté, le médaillon au milieu ;
+# le contour intérieur touche le bois du médaillon, le creux de chaque jauge entre deux traits sombres.
+JAUGES = PORTRAIT + 16
+J_IN, J_OUT = 21.0, 28.4
+# les arcs (degrés depuis le haut, sens des aiguilles d'une montre) et où se pose chaque icône
+ARCS = (('coeur', 258, 345), ('eclair', 5, 92), ('smiley', 112, 196))
+ICONES_ARCS = {'coeur': 248, 'eclair': 355, 'smiley': 102}
+TONS_ARCS = {   # (reflet, plein, ombre)
+    'coeur': ('#ff9c8c', '#e04838', '#a82a24'),
+    'eclair': ('#7ec0f0', '#3a8ad2', '#245c9c'),
+    'smiley': ('#9ce070', '#5ab43c', '#2e7a2a'),
+}
+VIDE_ARCS = ('#5e4c80', '#46385f', '#382c4e')
+
+
+def jauges(couche, nom=None, pct=0):
+    """Le deuxième anneau. couche 'fond' : le bois (reflet en haut à gauche, ombre en bas à droite), ses
+    contours et les creux vides ; 'plein' : seulement le plein de l'arc `nom` sur `pct` % ; 'icones' : les
+    trois icônes, chacune posée sur le bois juste avant son arc."""
+    S = JAUGES
+    c = (S - 1) / 2
+    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    if couche == 'icones':
+        rr = (J_IN + J_OUT) / 2
+        for n, ang in ICONES_ARCS.items():
+            ic = grille({'coeur': COEUR, 'eclair': ECLAIR, 'smiley': SMILEY}[n])
+            x = c + rr * math.sin(math.radians(ang))
+            y = c - rr * math.cos(math.radians(ang))
+            im.alpha_composite(ic, (round(x - ic.width / 2 + 0.5), round(y - ic.height / 2 + 0.5)))
+        return im
+    for y in range(S):
+        for x in range(S):
+            d = math.hypot(x - c, y - c)
+            if d > J_OUT or d < J_IN:
+                continue
+            s = (x - c) + (y - c)
+            haut, bas = s < -10, s > 10
+            if d > J_OUT - 1 or d < J_IN + 1:
+                if couche == 'fond':
+                    im.putpixel((x, y), rgb(PAL['o']))
+                continue
+            a = (math.degrees(math.atan2(x - c, -(y - c))) + 360) % 360
+            arc = None
+            for n, a0, a1 in ARCS:
+                da = (a - a0) % 360
+                if da <= (a1 - a0) % 360:
+                    arc = (n, (a1 - a0) % 360, da)
+            bois = PAL['h'] if haut else (PAL['w'] if bas else PAL['m'])
+            if arc is None:
+                if couche == 'fond':
+                    im.putpixel((x, y), rgb(bois))
+                continue
+            n, larg, da = arc
+            bord = min(da, larg - da) * math.pi / 180 * d
+            if d > J_OUT - 2 or d < J_IN + 2 or bord < 1:      # le creux : un trait sombre dedans et aux bouts
+                if couche == 'fond':
+                    im.putpixel((x, y), rgb(PAL['o'] if (d < J_IN + 2 or bord < 1) else bois))
+                continue
+            if couche == 'plein':
+                if n != nom or not (da / larg * 100 < pct or pct >= 100) or pct <= 0:
+                    continue
+                t = TONS_ARCS[n]
+            else:
+                t = VIDE_ARCS
+            r = (d - J_IN - 2) / (J_OUT - J_IN - 4)          # 0 dedans, 1 dehors
+            col = t[0] if (r > 0.62 and not bas) else (t[2] if (r < 0.3 or (bas and r < 0.62)) else t[1])
+            im.putpixel((x, y), couleur(col))
+    return im
+
+
 def etoile_niveau():
     """La grande étoile du niveau (19 × 18) : cinq branches, un cœur assez large pour deux
     chiffres de la police pixel (3 × 5) ; contour, reflet en haut à gauche, ombre en bas à droite."""
@@ -398,6 +473,15 @@ def images():
         bande.paste(portrait(k * 5), (PORTRAIT * k, 0))
     out['portrait'] = bande
     out['niveau'] = etoile_niveau()
+    bande = Image.new('RGBA', (JAUGES * 2, JAUGES), (0, 0, 0, 0))
+    bande.paste(jauges('fond'), (0, 0))
+    bande.paste(jauges('icones'), (JAUGES, 0))
+    out['jauges'] = bande
+    for n in TONS_ARCS:
+        bande = Image.new('RGBA', (JAUGES * 21, JAUGES), (0, 0, 0, 0))
+        for k in range(21):
+            bande.paste(jauges('plein', n, k * 5), (JAUGES * k, 0))
+        out['jauge-' + n] = bande
     out['hublot'] = hublot()
     out['etoiles'] = etoiles()
     out['ruban'] = ruban()

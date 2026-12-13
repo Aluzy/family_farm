@@ -1,7 +1,5 @@
 import { GAME_VERSION } from '../engine/base.js';
-import { godMode, setEcranFerme, state, testMode } from './store.js';
-import { boussoleMontree, montrerBoussole } from '../engine/monde-vu.js';
-import { persistState } from './storage.js';
+import { godMode, setEcranFerme, testMode } from './store.js';
 import { privacySectionHtml, tel } from './consent.js';
 import { copyFromTextarea, exportSaveText, importSaveText, sauvegardeAvantIle, telechargerAvantIle, telechargerSauvegarde } from './storage.js';
 import { morph, refresh } from './render.js';
@@ -109,10 +107,6 @@ export function openOptionsModal() {
       <div class="stack">
         <strong>Affichage</strong>
         ${qualiteHtml()}
-        ${state && state.monde ? `<label class="row check-row">
-          <input type="checkbox" id="boussole-toggle" ${boussoleMontree(state) ? 'checked' : ''}>
-          🧭 Montrer la boussole sur la carte (elle mène à la ferme, ou au lieu choisi sur la carte du monde)
-        </label>` : ''}
       </div>
       <details class="more">
         <summary>💾 Sauvegarde</summary>
@@ -192,14 +186,6 @@ document.addEventListener('change', (e) => {
   const vue = window.CarteKit.reglerQualite(e.target.value);
   const note = document.getElementById('qualite-note');
   if (note) note.textContent = qualiteNote(e.target.value, vue);
-});
-
-// Fiche 8 : la boussole se montre ou non (state.monde.boussole, js/engine/monde-vu.js).
-document.addEventListener('change', (e) => {
-  if (!e.target || e.target.id !== 'boussole-toggle') return;
-  montrerBoussole(state, e.target.checked);
-  persistState();
-  refresh();
 });
 
 /* ---------- actions de cet écran (voir ui/actions.js) ---------- */
