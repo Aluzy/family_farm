@@ -2055,6 +2055,14 @@ body.construction .stage-hud > :not(.build-dock):not(.pose-meuble):not(.build-ou
 }
 .build-filtre.on { background: #f6dfa8; box-shadow: inset 0 0 0 2px var(--wood-glow); }
 .build-filtre-nom { white-space: nowrap; }
+/* l'onglet 🔎 du menu Construire (js/ui/chantier.js rechercheHtml) : son champ, au-dessus des cases trouvées */
+.build-recherche { display: flex; align-items: center; gap: 4px; padding: 2px 4px 4px; }
+.build-recherche input {
+  flex: 1; min-width: 0; height: 28px; padding: 0 8px;
+  border: 2px solid var(--color-earth); border-radius: 14px; background: #fff8e6;
+  font: inherit; font-size: 16px; color: var(--color-earth);
+}
+.build-recherche input:focus { outline: none; box-shadow: 0 0 0 2px var(--wood-glow); }
 .build-vide { padding: 8px 10px; font-size: 0.85rem; font-style: italic; opacity: 0.8; }
 .ami-style { margin: 4px 0; }
 /* le carnet de plans, sous l'Atelier (js/ui/plans.js) */

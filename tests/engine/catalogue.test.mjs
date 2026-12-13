@@ -7,7 +7,7 @@
 
 import { DATA } from '../../js/engine/index.js';
 import {
-  _oublie, ajouteRecent, basculerFavori, estFavori, filtrer, filtresPossibles, noterRecent, pieceDe, RECENTS_MAX,
+  _oublie, ajouteRecent, basculerFavori, chercherBlocs, estFavori, filtrer, filtresPossibles, noterRecent, pieceDe, RECENTS_MAX,
   sortesEtoile,
 } from '../../js/ui/catalogue.js';
 import { assert, assertEqual, test } from './aide.mjs';
@@ -76,4 +76,18 @@ test('catalogue : les favoris et les récents sont gardés sur l\'appareil ; un 
   _oublie();
   assertEqual([basculerFavori('porte'), estFavori('porte')], [true, true], 'stockage refusé : pour cette visite');
   delete globalThis.localStorage;
+});
+
+test('l\'onglet 🔎 : les blocs dont le nom contient les mots tapés, sans accents ni majuscules', () => {
+  const tout = Object.keys(B);
+  assertEqual(chercherBlocs('', tout), [], 'rien tapé : rien');
+  assertEqual(chercherBlocs('   ', tout), []);
+  const l = chercherBlocs('LANTERNE', tout);
+  assert(l.includes('lanterne') && l.includes('lanterne_papier'), 'les lanternes');
+  assert(l.every((x) => /lanterne/i.test(B[x].nom) || /lanterne/.test(x)), 'rien d\'autre');
+  assertEqual(chercherBlocs('fenetre', tout), chercherBlocs('Fenêtre', tout), 'sans accents');
+  assert(chercherBlocs('fontaine village', tout).includes('fontaine_village'), 'tous les mots');
+  assertEqual(chercherBlocs('zzz', tout), [], 'aucun');
+  assert(chercherBlocs('mur', tout)[0].startsWith('mur'), 'ceux qui commencent par le mot d\'abord');
+  assert(chercherBlocs('table', tout, (x) => (x === 'lanterne' ? 'table' : '')).includes('lanterne'), 'le nom de son groupe compte');
 });

@@ -9,6 +9,7 @@
 // Les fonctions de filtre sont pures (tests/test-catalogue.mjs).
 
 import { DATA } from '../engine/catalog.js';
+import { categorieBloc } from '../engine/blocs.js';
 
 const FAVORIS_CLE = 'ferme-construire-favoris';
 const RECENTS_CLE = 'ferme-construire-recents';
@@ -92,3 +93,21 @@ export function filtresPossibles(sortes) {
 
 // (pour les tests) oublie ce qui a été lu du stockage
 export function _oublie() { favoris = null; recents = null; }
+
+// L'onglet 🔎 du menu Construire (js/ui/chantier.js) : les blocs de `sortes` dont le nom (son id, le nom de son
+// onglet, et `autres(sorte)` : celui de son groupe) contient tous les mots de `texte`, sans accents ni majuscules ;
+// ceux dont le nom commence par le premier mot d'abord, au plus RECHERCHE_MAX. Rien tapé : [].
+export const RECHERCHE_MAX = 60;
+const plat = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function chercherBlocs(texte, sortes, autres = () => '') {
+  const mots = plat(texte).split(/[^a-z0-9]+/).filter(Boolean);
+  if (!mots.length) return [];
+  const C = DATA.ATELIER.CATEGORIES;
+  const dit = (x) => {
+    const b = DATA.ATELIER.BLOCS[x], c = C[categorieBloc(x)];
+    return plat(`${b.nom} ${x.replace(/_/g, ' ')} ${autres(x)} ${c ? c.nom : ''}`);
+  };
+  const l = sortes.filter((x) => DATA.ATELIER.BLOCS[x] && mots.every((m) => dit(x).includes(m)));
+  const tete = (x) => (plat(DATA.ATELIER.BLOCS[x].nom).startsWith(mots[0]) ? 0 : 1);
+  return l.sort((a, b) => tete(a) - tete(b)).slice(0, RECHERCHE_MAX);
+}
