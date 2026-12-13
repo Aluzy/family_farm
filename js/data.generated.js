@@ -5002,6 +5002,7 @@ export const RAW_DATA = {
   },
   "EQUIPEMENT": {
     "CASES": 3,
+    "LOIN": 40,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },
     "PIECES": {
       "casque_lampe": { "place": "tete", "enfant": false, "vueNuit": 150, "carte": "casque" },
@@ -6515,24 +6516,13 @@ export const RAW_DATA = {
   },
   "PLANS": {
     "AMI": 3,
+    "ATTENTE": 7,
     "COLLECTIONS": {
       "foret": { "nom": "la forêt", "icone": "🌳", "biomes": ["foret"], "hameaux": ["foret"], "plans": ["banc_rondins", "table_rondins"] },
-      "cote": {
-        "nom": "la côte",
-        "icone": "🐚",
-        "biomes": ["plage", "falaise"],
-        "hameaux": ["cote"],
-        "plans": ["chaise_peinte", "jarre_coquillages"]
-      },
-      "marais": { "nom": "le marais", "icone": "🪷", "biomes": ["marais"], "hameaux": ["marais"], "plans": ["lanterne_papier", "bassin"] },
-      "montagne": {
-        "nom": "la montagne",
-        "icone": "⛰️",
-        "biomes": ["montagne", "sommet"],
-        "hameaux": ["montagne"],
-        "plans": ["banc_pierre", "jardiniere_pierre"]
-      },
-      "prairie": { "nom": "la prairie", "icone": "🌻", "biomes": ["prairie", "lande"], "hameaux": ["prairie", "lande"], "plans": ["pergola"] }
+      "cote": { "nom": "la côte", "icone": "🐚", "biomes": ["plage"], "hameaux": ["cote"], "plans": ["chaise_peinte", "jarre_coquillages"] },
+      "marais": { "nom": "les lacs", "icone": "🪷", "biomes": ["lac"], "hameaux": ["marais"], "plans": ["lanterne_papier", "bassin"] },
+      "montagne": { "nom": "la lande", "icone": "🪨", "biomes": ["lande"], "hameaux": ["montagne"], "plans": ["banc_pierre", "jardiniere_pierre"] },
+      "prairie": { "nom": "la prairie", "icone": "🌻", "biomes": ["prairie"], "hameaux": ["prairie", "lande"], "plans": ["pergola"] }
     },
     "TROUVE": [
       "En chemin, tu ramasses un vieux carnet abîmé : le plan {de} ({pays}).",

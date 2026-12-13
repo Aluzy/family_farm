@@ -1633,7 +1633,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "plans_ile",
      "terme": "Plans de collection",
-     "description": "Certains meubles de jardin (le banc et la table en rondins, la chaise peinte, la pergola fleurie, le banc de pierre…) ne se fabriquent à l'Atelier qu'une fois leur plan connu. Les paliers de l'île en offrent un en récompense. Le carnet de plans, sous l'Atelier, montre ce que tu as trouvé.",
+     "description": "Certains meubles de jardin ne se fabriquent à l'Atelier qu'une fois leur plan connu. Chaque pays de l'île a sa collection : la forêt (le banc et la table en rondins), la plage (la chaise peinte, la jarre aux coquillages), les lacs (la lanterne de papier, le bassin), la lande (le banc et la jardinière de pierre), la prairie (la pergola fleurie). En parcourant un pays, ou en longeant la mer et les lacs, on y trouve un plan, puis un autre 7 jours plus tard ; les paliers de l'île en offrent aussi. Le carnet de plans, sous l'Atelier, montre ce que tu as trouvé.",
      "liens": [
       "styles_ile",
       "terrasse"
@@ -3333,7 +3333,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bassin",
      "terme": "Bassin",
-     "description": "Un meuble de collection : sa recette demande son plan (voir les plans de collection). Une case de bassin se fabrique ensuite à l'Atelier (3 pierres) et se pose dehors comme un bloc. Les cases posées côte à côte se raccordent en un seul bassin, cerclé d'une margelle de pierre taillée : on en fait un carré, une longue allée d'eau, un L… Son eau bouge comme celle des lacs, des nénuphars y poussent tout seuls, et l'on ne marche pas dedans.",
+     "description": "Un meuble de collection des lacs : sa recette demande son plan, qu'on trouve en longeant les lacs (voir les plans de collection). Une case de bassin se fabrique ensuite à l'Atelier (3 pierres) et se pose dehors comme un bloc. Les cases posées côte à côte se raccordent en un seul bassin, cerclé d'une margelle de pierre taillée : on en fait un carré, une longue allée d'eau, un L… Son eau bouge comme celle des lacs, des nénuphars y poussent tout seuls, et l'on ne marche pas dedans.",
      "liens": [
       "plans_ile",
       "mode_construire"
@@ -11593,7 +11593,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "manteau_chaud",
      "terme": "Manteau chaud",
-     "description": "Un manteau de laine rouge au col fourré, fabriqué à l'Atelier ou à la mercerie (du tissu de laine). Il existe en taille enfant, et se teint. Son effet, 1 geste de plus par jour à chaque outil loin de la maison, ne joue pas sur l'île : toute l'île est la ferme.",
+     "description": "Un manteau de laine rouge au col fourré, fabriqué à l'Atelier ou à la mercerie (du tissu de laine). Il existe en taille enfant, et se teint. Porté par le personnage principal loin de la maison, à plus de 40 cases de son lit (ou de sa place sous la tente), il donne 1 geste de plus par jour à chaque outil.",
      "liens": [
       "equipement",
       "terre_sauvage"

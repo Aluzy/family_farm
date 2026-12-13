@@ -10,9 +10,9 @@ import { notify } from './toasts.js';
 
 /* ---------- les plans des meubles de collection, côté page (js/engine/plans.js ; le lot 4) ----------
 
-   - en explorant (planDuBiome, appelé par js/ui/stage.js à chaque case) : le premier passage dans un biome
-     d'un pays, hors de la ferme, fait trouver un plan, annoncé sur-le-champ ;
-   - au matin (watchPlans, js/ui/loop.js) : les plans offerts la nuit par un ami ;
+   - en explorant (trouverPlanBiome, appelé par js/ui/stage.js à chaque case) : le passage dans un paysage d'un pays,
+     ou à son bord, fait trouver un plan (puis un autre PLANS.ATTENTE jours plus tard), annoncé sur-le-champ ;
+   - au matin (watchPlans, js/ui/loop.js) : les plans offerts par un palier ;
    - l'Atelier (carnetPlansHtml) : le carnet des collections, leurs meubles trouvés ou à trouver. */
 
 // À chaque image : les plans offerts par un ami (annoncés au réveil, une fois).
@@ -43,7 +43,7 @@ export function carnetPlansHtml() {
   return `
     <div class="card carnet-plans">
       <span class="card-title"><span>📜 Carnet de plans</span></span>
-      <span class="muted">Chaque pays a sa collection de meubles de jardin. Explore-le (hors de la ferme) pour y trouver ses plans.</span>
+      <span class="muted">Chaque pays de l'île a sa collection de meubles de jardin. Parcours-le, ou longe-le (la mer, les lacs) : tu y trouves un plan, puis un autre ${PLANS.ATTENTE} jours plus tard. Les paliers de l'île en offrent aussi.</span>
       ${lignes}
     </div>`;
 }

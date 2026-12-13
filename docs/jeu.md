@@ -187,7 +187,9 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   Construire (Bâtir, Jardin, Élevage, Machines…).
 - **Tout se fabrique** : il n'y a ni maison ni bâtiment tout faits. Une **pièce close** (des murs, une porte) devient
   une maison, une cuisine, un commerce selon ce qu'on y pose ; les murs se rehaussent, une pièce peut avoir un étage.
-- **Les plans** : certains blocs demandent leur plan (gagné aux paliers, aux vocations, aux collections).
+- **Les plans** : certains blocs demandent leur plan (gagné aux paliers, aux vocations, aux collections). Chaque
+  collection de plans a son pays de l'île (`data/plans.json` : la plage, les lacs, la lande, la prairie, la forêt) :
+  le parcourir ou le longer (la mer, les lacs) fait trouver un plan, puis le suivant `PLANS.ATTENTE` jours plus tard.
 - **Les styles** (`js/engine/styles.js`, `data/styles.json`) : les meubles et les blocs appartiennent à des styles,
   qui comptent pour un palier et pour le bonheur des villageois.
 - Chaque geste du chantier est une **commande** nommée, vérifiée et annulable (`commandes.js`) : c'est aussi ce que
@@ -1149,8 +1151,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      Les technologies et les pièces d'équipement qui économisaient l'énergie donnent des gestes : Outils de jardin
      +2 d'arrosoir, Socs en fer +2 de houe, Outils en platine +2 de hache, pioche, houe et canne, Bon sommeil : la faim
      d'hier ne retire rien, Goûter : tout repas compte comme un plat ; chapeau de paille +1 houe, arrosoir, cueillette
-     et faux au soleil, gants +1 hache et pioche, tablier +1 houe, arrosoir et cueillette, salopette et manteau +1 à
-     chaque outil. Le coup fort ne prend qu'un geste) ; b. les villageois à
+     et faux au soleil, gants +1 hache et pioche, tablier +1 houe, arrosoir et cueillette, salopette +1 à
+     chaque outil, manteau +1 à chaque outil loin de son lit, à plus de `EQUIPEMENT.LOIN` cases. Le coup fort ne prend qu'un geste) ; b. les villageois à
      8 actions et leurs repas du jour (**fait** : § 8.2, § 8.3 ; deux services de `TACHES.ACTIONS`, le repas de midi,
      +1 par palier d'outil et par service, seuls labourer et arroser comptent aux champs ; le +2 du restaurant pour le
      joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins (**fait** : le point 7).

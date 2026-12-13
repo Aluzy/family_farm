@@ -3,6 +3,7 @@ import { fail } from './devices.js';
 import { addItem, countItem, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
 import { clockHours, nightActive } from './clock.js';
+import { litDuPrincipal } from './blocs.js';
 
 /* ---------- fiche 11 : l'équipement de la famille ----------
 
@@ -207,9 +208,23 @@ function auSoleil(state, [de, a]) {
 }
 
 // La pièce `item` fait-elle son effet maintenant (soleil, loin de la ferme) ?
+// Le personnage est-il loin de la maison (l'effet horsFerme : le manteau chaud) ? Loin de la ferme d'avant
+// (enExpedition) ; sur l'île, où la ferme est l'île entière, à plus de EQUIPEMENT.LOIN cases (la plus grande des deux
+// distances, en colonnes ou en rangées) de son lit ou de sa place sous la tente. Sans lit, jamais.
+export function loinDeLaMaison(state) {
+  if (enExpedition(state)) return true;
+  const t = state.monde && state.monde.ici;
+  const lit = litDuPrincipal(state);
+  const c = Number.isInteger(lit) ? lit : typeof lit === 'string' ? Number(lit.split(':')[1]) : NaN;
+  if (!Number.isInteger(t) || !Number.isInteger(c)) return false;
+  const W = farmTerrain(state).LARGEUR;
+  const d = Math.max(Math.abs((t % W) - (c % W)), Math.abs(Math.floor(t / W) - Math.floor(c / W)));
+  return d > (Number(DATA.EQUIPEMENT.LOIN) || 40);
+}
+
 function effetActif(state, p) {
   if (p.soleil && !auSoleil(state, p.soleil)) return false;
-  if (p.horsFerme && !enExpedition(state)) return false;
+  if (p.horsFerme && !loinDeLaMaison(state)) return false;
   return true;
 }
 

@@ -1,14 +1,15 @@
 {
   "//PLANS": [
     "Les plans des meubles de collection (le lot 4 : explorer pour s'inspirer ; js/engine/plans.js). Chaque pays a sa",
-    "collection (COLLECTIONS) : ses meubles (plans : des blocs de l'Atelier dont la recette a « plan »), les biomes où",
-    "l'on en trouve (biomes : la première fois qu'on y passe, hors de la ferme, on trouve le plan du premier meuble de",
-    "la collection pas encore connu) et les hameaux de ce pays (hameaux : le style de leur hameau, monde.json",
-    "HAMEAUX.STYLES ; un ami de palier AMI ou plus, d'un hameau de ce pays, offre la nuit le plan suivant). Un plan",
+    "collection (COLLECTIONS) : ses meubles (plans : des blocs de l'Atelier dont la recette a « plan »), les paysages de",
+    "l'île où l'on en trouve (biomes : en passant sur l'un d'eux ou à son bord, la mer et les lacs vus de la rive, on trouve",
+    "le plan du premier meuble de la collection pas encore connu ; puis de nouveau ATTENTE jours plus tard, tant qu'il en",
+    "reste). Les paliers de l'île en offrent aussi. hameaux : le style d'avant de ce pays (gardé pour les styles). Un plan",
     "trouvé fait connaître sa recette à l'Atelier (state.plans)."
   ],
   "PLANS": {
     "AMI": 3,
+    "ATTENTE": 7,
     "COLLECTIONS": {
       "foret": {
         "nom": "la forêt",
@@ -28,8 +29,7 @@
         "nom": "la côte",
         "icone": "🐚",
         "biomes": [
-          "plage",
-          "falaise"
+          "plage"
         ],
         "hameaux": [
           "cote"
@@ -40,10 +40,10 @@
         ]
       },
       "marais": {
-        "nom": "le marais",
+        "nom": "les lacs",
         "icone": "🪷",
         "biomes": [
-          "marais"
+          "lac"
         ],
         "hameaux": [
           "marais"
@@ -54,11 +54,10 @@
         ]
       },
       "montagne": {
-        "nom": "la montagne",
-        "icone": "⛰️",
+        "nom": "la lande",
+        "icone": "🪨",
         "biomes": [
-          "montagne",
-          "sommet"
+          "lande"
         ],
         "hameaux": [
           "montagne"
@@ -72,8 +71,7 @@
         "nom": "la prairie",
         "icone": "🌻",
         "biomes": [
-          "prairie",
-          "lande"
+          "prairie"
         ],
         "hameaux": [
           "prairie",

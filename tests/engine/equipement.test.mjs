@@ -12,6 +12,8 @@
 
 import { addItem, gestesMax, casesMembre, choixPieces, countItem, DATA, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus, reparerPartie } from '../../js/engine/index.js';
 import { assert, assertEqual, CASE_COFFRE_TEST, partie, reach, setInv, test } from './aide.mjs';
+import { litDuPrincipal } from '../../js/engine/blocs.js';
+import { loinDeLaMaison } from '../../js/engine/equipement.js';
 
 const principal = (s) => mainCharacter(s).id;
 const autreAdulte = (s) => s.famille.membres.find((m) => !m.enfant && m.id !== principal(s)).id;
@@ -104,6 +106,24 @@ test('équipement : les gants, le tablier et la salopette donnent des gestes au 
   // retirés : les gestes d'avant
   for (let k = 0; k < 3; k++) if (casesMembre(s, p)[k]) retirerPiece(s, p, k);
   assertEqual(plus(), []);
+});
+
+test('équipement : le manteau chaud, un geste de plus à chaque outil loin de son lit (à plus de LOIN cases)', () => {
+  const s = partie(1), p = principal(s);
+  const lit = litDuPrincipal(s);
+  assert(Number.isInteger(lit), `un lit : ${lit}`);
+  setInv(s, { manteau_chaud: 1 });
+  const outils = Object.keys(DATA.PERSONNAGE.GESTES.OUTILS);
+  const avant = Object.fromEntries(outils.map((o) => [o, gestesMax(s, o)]));
+  assert(equiper(s, p, 'manteau_chaud').ok);
+  const W = 300, L = DATA.EQUIPEMENT.LOIN;
+  s.monde = s.monde || {};
+  s.monde.ici = lit + L;
+  assertEqual(loinDeLaMaison(s), false, 'à LOIN cases : la maison');
+  for (const o of outils) assertEqual(gestesMax(s, o), avant[o], o);
+  s.monde.ici = lit + (L + 1) * W;
+  assertEqual(loinDeLaMaison(s), true, 'plus loin');
+  for (const o of outils) assertEqual(gestesMax(s, o) - avant[o], 1, o);
 });
 
 test('équipement : pour un autre membre, les bottes et le tablier lui donnent moins faim', () => {
