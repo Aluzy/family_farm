@@ -62,9 +62,9 @@ import { mondeCueillis, mondePris, noterIci } from '../engine/monde-recolte.js';
 import { botteFromStage, ramasserFromStage, verserChaineFromStage, verserFromStage, verserGrainFromStage } from './atelier.js';
 import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
-import { choisirCommerce } from './commerce.js';
+import { choisirCommerce, choisirLocal } from './commerce.js';
 import { comptoirDuRestaurant } from './restaurant.js';
-import { commerceDuComptoir, commercesOuverts, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
+import { commerceDuComptoir, commercesOuverts, localDuComptoir, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
 import { communGarni } from '../engine/bourse.js';
 import { chaines } from '../engine/chaines.js';
 import { distributeurDe, distributeurs, grainDans } from '../engine/distributeur.js';
@@ -1228,9 +1228,13 @@ registerActions({
     if (w === 'mairie') ouvrirOngletMairie(target.dataset.onglet);
     if (w === 'commerce') {
       const t = target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null;
-      const c = t !== null && blocAt(state, t) === 'comptoir' ? commerceDuComptoir(state, t) : null;
+      const comptoir = t !== null && blocAt(state, t) === 'comptoir';
+      const c = comptoir ? commerceDuComptoir(state, t) : null;
+      // (un comptoir dans un local sans artisan : ce local seul, jamais le dernier commerce vu ni le restaurant)
+      const libre = comptoir && !c ? localDuComptoir(state, t) : null;
       if (c) choisirCommerce(c.id);
-      else if (t !== null && blocAt(state, t) === 'comptoir' && comptoirDuRestaurant(state)) w = 'restaurant';
+      else if (libre) choisirLocal(libre.sorte, libre.local.etabli);
+      else if (comptoir && comptoirDuRestaurant(state)) w = 'restaurant';
       else choisirCommerce(target.dataset.commerce);
     }
     openStageWindow(w);

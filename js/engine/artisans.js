@@ -331,9 +331,23 @@ export function localDe(state, c) {
   return L.find((l) => l.complet && !pris.has(l.etabli)) || null;
 }
 
-// Le commerce ouvert dont le comptoir est en `t` (la case du comptoir de son local), ou null.
+// Le commerce ouvert dont le comptoir est en `t` (un comptoir dans la pièce de son local), ou null.
 export function commerceDuComptoir(state, t) {
-  return commercesOuverts(state).find((c) => { const l = localDe(state, c); return !!l && l.comptoir === t; }) || null;
+  return commercesOuverts(state).find((c) => { const l = localDe(state, c); return !!l && l.piece.cases.includes(t); }) || null;
+}
+
+// Le local où est le comptoir `t` (la pièce close de l'établi d'une sorte de commerce), ouvert ou non :
+// { sorte, local, commerce (celui qui le tient, ou null) } ; null : ce comptoir n'est dans aucun local. Un comptoir
+// dans son local n'ouvre que la fenêtre de son commerce, même sans artisan (jamais celle d'un autre).
+export function localDuComptoir(state, t) {
+  if (!Number.isInteger(t)) return null;
+  for (const sorte of sortesCommerces()) {
+    const local = locaux(state, sorte).find((l) => l.piece.cases.includes(t));
+    if (!local) continue;
+    const commerce = commercesOuverts(state).find((c) => { const l = c.sorte === sorte && localDe(state, c); return !!l && l.etabli === local.etabli; }) || null;
+    return { sorte, local, commerce };
+  }
+  return null;
 }
 
 // Un local complet de la sorte, libre (aucun commerce ouvert ne le tient), ou null.

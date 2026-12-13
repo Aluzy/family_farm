@@ -582,6 +582,9 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   comme celles du joueur. Un artisan qui a besoin de ce qu'un étal a toujours (le sucre, les épices du boulanger)
   l'achète à cet étal, pas au coffre commun ; les villageois y achètent un bocal ou une crème pour leurs repas. Chaque vente est
   taxée.
+- **Le comptoir d'un local** (`localDuComptoir`) : un comptoir dans la pièce d'un local n'ouvre que **la fenêtre de
+  son commerce** ; un local sans artisan, même complet, montre sa fiche à lui (ce qui manque, les villageois qui ont
+  l'envie de l'ouvrir), jamais le dernier commerce vu ni le restaurant. Un comptoir hors des locaux : le restaurant.
 - **Qui l'ouvre** (D15) : un villageois assez ami du joueur, qui en manifeste l'envie ; le joueur le décide. Le nombre
   de commerces est plafonné par le nombre de villageois et le niveau du port (`ARTISANS.PLAFOND`).
 - L'artisan achète ses matières **au coffre commun** (F23 lot B, `bourse.js` `prendreAuCommun`) : ce qu'il y a déposé
