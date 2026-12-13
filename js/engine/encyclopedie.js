@@ -1,5 +1,7 @@
 import { ENCYCLOPEDIE } from '../encyclopedie.generated.js';
 import { conditionRemplie } from './decouverte.js';
+import { biomeDeLaCase } from './ile/jeu.js';
+import { ILE } from './ile/reglages.js';
 
 /* ---------- l'encyclopédie de la partie ----------
    Le jeu a son encyclopédie, un livre (js/ui/encyclopedie.js) qui se remplit au fil de la
@@ -67,6 +69,24 @@ export function noterEncyclopedie(state, evenement) {
   if (!etat(state)) state.encyclopedie = {};
   state.encyclopedie.evenements = state.encyclopedie.evenements || {};
   state.encyclopedie.evenements[evenement] = true;
+}
+
+// Les paysages de la case `t` de l'île et de ses quatre voisines (on ne marche ni sur la mer ni sur un lac : on les
+// voit du bord) : « biome:<biome> » pour chacun (la page du paysage, la collection du naturaliste). Appelé à chaque
+// case où passe le personnage (js/ui/stage.js stageIci). → vrai si un paysage est nouveau.
+export function noterPaysages(state, t) {
+  if (!Number.isInteger(t)) return false;
+  const W = ILE.TAILLE;
+  let neuf = false;
+  for (const c of [t, t - 1, t + 1, t - W, t + W]) {
+    const b = biomeDeLaCase(state, c);
+    if (!b) continue;
+    const ev = state.encyclopedie && state.encyclopedie.evenements;
+    if (ev && ev[`biome:${b}`]) continue;
+    noterEncyclopedie(state, `biome:${b}`);
+    neuf = true;
+  }
+  return neuf;
 }
 
 // Découvre les pages dont une condition est remplie ; renvoie les nouvelles (leurs id). La

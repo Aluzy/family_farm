@@ -795,7 +795,23 @@ débloquent des plans, des projets, des machines.
 - **Les noms** (`js/engine/noms.js`) : l'île, le village (au `NOMS.VILLAGE_A`-ième villageois), chaque commerce, chaque
   maison si l'on veut ; modifiables, la chronique garde le nom du jour.
 - **L'encyclopédie** (`js/engine/encyclopedie.js`, `encyclopedie_ferme_familiale.json`) et **le naturaliste**
-  (`js/engine/naturaliste.js`) : ce qu'on a découvert.
+  (`js/engine/naturaliste.js`) : ce qu'on a découvert. Le JSON dit les notions en prose ; ce qui est une donnée est
+  tiré des données à la compilation (`scripts/encyclopedie/fiches.mjs`, `node scripts/build-encyclopedie.mjs`) :
+  la fiche de chaque objet (d'où il vient, à quoi il sert, son effet, son prix, le niveau qui le débloque), les
+  tableaux des effets des plats et de l'équipement, le catalogue de l'Atelier par onglet du mode Construire, et une
+  page pour chaque objet que le JSON ne décrit pas. Le livre a une recherche (sans accents, sur les pages déjà
+  découvertes). Un test (`tests/engine/encyclopedie-fiches.test.mjs`) vérifie que chaque objet dit d'où il vient et
+  que le texte n'emploie plus les mots du jeu d'avant. **Les pages « Comment… »** (`scripts/encyclopedie/guides.mjs`,
+  la catégorie 🧭 « Comment faire », en tête du livre, lisible dès le départ) : faire venir des villageois, ouvrir
+  chacun des commerces (l'envie, l'amitié, le local et ses recettes, le plafond, ce qu'il fabrique), bâtir chacun des
+  projets du village (le prérequis, le prix, les blocs, ce qui le finit, l'effet) ; leurs étapes sont écrites là, les
+  chiffres tirés des données (tests/engine/encyclopedie-guides). **Le texte suit l'île** (lot 3) : les entrées du jeu
+  d'avant sont réécrites ou retirées (l'import, les niveaux du port, le grand monde, les fossiles, le corail, la perle,
+  la myrtille, les cinq paysages disparus) ; le garde-fou n'admet plus aucune exception. **Les paysages** se
+  découvrent en marchant au bord (`noterPaysages` : la case du personnage et ses quatre voisines, la mer et les lacs
+  vus du bord). **Les collections du naturaliste** ne demandent que des pages qui se trouvent sur l'île : Cristaux et
+  gisements (quartz, améthyste, gisements), Trésors de la plage (coquille, bulot, laisse de mer), Cueillette des
+  sous-bois (champignon, mûres, châtaigne, herbes de montagne), Poissons d'ici, Les paysages de l'île (les six).
 
 ---
 

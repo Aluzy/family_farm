@@ -14,6 +14,10 @@ import globals from 'globals';
 // Les fichiers vérifiés (des motifs, depuis la racine du dépôt).
 const NOUVEAUX = [
   'eslint.config.js',
+  'scripts/encyclopedie/fiches.mjs',
+  'scripts/encyclopedie/guides.mjs',
+  'tests/engine/encyclopedie-guides.test.mjs',
+  'tests/engine/encyclopedie-fiches.test.mjs',
   'js/engine/ile.js',
   'js/engine/competences.js',
   'js/engine/rangement.js',

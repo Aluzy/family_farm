@@ -2957,6 +2957,22 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .encyclo-retour { margin: 12px 0 0; }
 .encyclo-texte { margin: 8px 0 4px; line-height: 1.5; color: var(--wood-ink); }
 .encyclo-astuce { margin: 14px 0 0; font-size: 0.85rem; font-style: italic; color: #5d426c; }
+/* (la refonte, lot 1 : les fiches tirées des données, les tableaux, la recherche du sommaire) */
+.encyclo-fiche { display: grid; grid-template-columns: max-content 1fr; gap: 2px 8px; margin: 8px 0; font-size: 0.88rem; line-height: 1.4; color: var(--wood-ink); }
+.encyclo-fiche dt { font-weight: 700; color: #4a2c5b; }
+.encyclo-fiche dd { margin: 0; }
+.encyclo-fiche .encyclo-fiche-titre { grid-column: 1 / -1; margin-top: 4px; font-size: 0.95rem; }
+.encyclo-tableau { list-style: none; margin: 8px 0; padding: 0; font-size: 0.85rem; color: var(--wood-ink); text-align: left; }
+.encyclo-tableau li { padding: 4px 2px; border-bottom: 1px solid rgba(var(--color-earth-rgb), 0.35); }
+.encyclo-tableau strong { display: block; font-weight: 600; color: #4a2c5b; }
+.encyclo-tableau span { display: block; padding-left: 8px; }
+.encyclo-tableau em { font-style: normal; opacity: 0.75; }
+.encyclo-etapes { margin: 8px 0; padding-left: 1.4em; text-align: left; color: var(--wood-ink); }
+.encyclo-etapes li { margin: 0 0 6px; }
+.encyclo-etapes strong { display: block; color: #4a2c5b; }
+.encyclo-recherche { display: flex; align-items: center; gap: 6px; margin: 8px auto; max-width: 320px; }
+.encyclo-recherche input { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; border: 2px solid var(--color-earth); border-radius: 6px; background: #f5eafb; color: var(--wood-ink); font: inherit; }
+.encyclo-resultats { margin: 0 0 6px; }
 
 /* ---------- Marché en cases (comme l'Inventaire) ----------
    Le prix en haut à gauche (police pixel et pièce), la quantité en bas à droite ; une case

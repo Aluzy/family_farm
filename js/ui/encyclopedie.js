@@ -56,6 +56,8 @@ function sommaireHtml() {
     <p class="book-sub">de ${familyLabelHtml()}</p>
     <div class="encyclo-jauge" role="img" aria-label="${connues} pages découvertes sur ${total}"><span style="width:${Math.round((connues / total) * 100)}%"></span></div>
     <p class="encyclo-total num">${connues} / ${total} pages découvertes</p>
+    <label class="encyclo-recherche">🔎 <input type="search" data-encyclo-recherche value="${escapeHtml(recherche)}" placeholder="Chercher (ex. « gestes », « forge », « lingot »)" aria-label="Chercher dans l'encyclopédie" autocomplete="off"></label>
+    <div class="encyclo-resultats" aria-live="polite">${resultatsHtml()}</div>
     <h3 class="book-h3">Sommaire</h3>
     <ul class="book-toc">${cats}</ul>
     ${collectionsHtml()}
@@ -97,8 +99,58 @@ function entreeHtml(id) {
     ${dessinEntree(e, c)}
     <p class="encyclo-categorie"><button type="button" class="encyclo-lien-texte" data-action="book-goto" data-page="${numero('categorie', c.id)}">${c.icone} ${escapeHtml(c.nom)}</button></p>
     <h2 class="book-title">${escapeHtml(e.terme)}</h2>
-    <p class="encyclo-texte">${escapeHtml(e.description)}</p>
+    ${e.description ? `<p class="encyclo-texte">${escapeHtml(e.description)}</p>` : ''}
+    ${etapesHtml(e)}${tableauHtml(e)}${fichesHtml(e)}
     ${liens ? `<h3 class="book-h3">Voir aussi</h3><div class="encyclo-liens">${liens}</div>` : ''}`;
+}
+
+// La refonte, lot 1 : la fiche de chaque objet que décrit l'entrée (tirée des données par
+// scripts/encyclopedie/fiches.mjs : d'où il vient, à quoi il sert, son effet, son prix), et son tableau.
+function fichesHtml(e) {
+  const F = e.fiche || [];
+  return F.map((f) => `<dl class="encyclo-fiche">${F.length > 1 ? `<dt class="encyclo-fiche-titre">${escapeHtml(`${f.icone || ''} ${f.nom}`.trim())}</dt>` : ''}${f.lignes.map(([a, b]) => `<dt>${escapeHtml(a)}</dt><dd>${escapeHtml(b)}</dd>`).join('')}</dl>`).join('');
+}
+
+// Les étapes d'une page « Comment… » (scripts/encyclopedie/guides.mjs), dans l'ordre.
+function etapesHtml(e) {
+  if (!e.etapes) return '';
+  return `<ol class="encyclo-etapes">${e.etapes.map(([a, b]) => `<li><strong>${escapeHtml(a)}</strong> ${escapeHtml(b)}</li>`).join('')}</ol>`;
+}
+
+// Le tableau en lignes empilées (la page du livre est trop étroite pour trois colonnes) : le nom, puis
+// « Colonne : valeur » pour chaque autre colonne.
+function tableauHtml(e) {
+  const T = e.tableau;
+  if (!T) return '';
+  const ligne = (l) => `<li><strong>${escapeHtml(l[0])}</strong>${l.slice(1).map((x, i) => `<span><em>${escapeHtml(T.colonnes[i + 1])} :</em> ${escapeHtml(x)}</span>`).join('')}</li>`;
+  return `<ul class="encyclo-tableau">${T.lignes.map(ligne).join('')}</ul>`;
+}
+
+// La recherche du sommaire : les pages découvertes dont le titre, le texte, la fiche ou le tableau
+// contiennent tous les mots cherchés (sans accents ni majuscules), au plus RECHERCHE_MAX.
+const RECHERCHE_MAX = 30;
+const plat = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function texteCherche(e) {
+  return plat([e.terme, e.description, ...(e.etapes || []).flat(), ...(e.fiche || []).flatMap((f) => [f.nom, ...f.lignes.flat()]), ...(e.tableau ? e.tableau.lignes.flat() : [])].join(' '));
+}
+export function rechercheEncyclopedie(texte) {
+  const mots = plat(texte).split(/\s+/).filter((m) => m.length > 1);
+  if (!mots.length || !state) return [];
+  const out = [];
+  for (const id of pagesConnues(state)) {
+    const e = entreeEncyclopedie(id, state);
+    const t = texteCherche(e);
+    if (!mots.every((m) => t.includes(m))) continue;
+    // (un mot dans le titre passe devant)
+    out.push({ id, rang: mots.some((m) => plat(e.terme).includes(m)) ? 0 : 1 });
+  }
+  return out.sort((a, b) => a.rang - b.rang).slice(0, RECHERCHE_MAX).map((r) => r.id);
+}
+let recherche = '';
+function resultatsHtml() {
+  if (!recherche.trim()) return '';
+  const ids = rechercheEncyclopedie(recherche);
+  return ids.length ? `<div class="encyclo-liens">${ids.map((id) => lien(id)).join('')}</div>` : '<p class="encyclo-astuce">Rien parmi les pages découvertes.</p>';
 }
 
 // Fiche 14 : le dessin d'une bête, celui de la carte (une case de sa planche : e.visuels, tirés des
@@ -191,6 +243,17 @@ export function encyclopedieNouveautes() {
 export function renderEncyclopedie() {
   majDecouvertes();
   encyclo().rendu();
+}
+
+// La recherche se tape sans rendre le livre de nouveau (le champ garde la main) : seuls les résultats changent.
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', (ev) => {
+    const champ = ev.target;
+    if (!champ || !champ.matches || !champ.matches('[data-encyclo-recherche]')) return;
+    recherche = champ.value;
+    const zone = document.querySelector('.encyclo-resultats');
+    if (zone) zone.innerHTML = resultatsHtml();
+  });
 }
 
 registerActions({

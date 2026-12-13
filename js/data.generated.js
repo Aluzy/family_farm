@@ -6543,23 +6543,23 @@ export const RAW_DATA = {
   "NATURALISTE": {
     "COLLECTIONS": {
       "fossiles": {
-        "nom": "Fossiles et cristaux",
+        "nom": "Cristaux et gisements",
         "icone": "🪨",
-        "pages": ["ammonite", "trilobite", "quartz", "amethyste"],
+        "pages": ["quartz", "amethyste", "gisements"],
         "recompense": "meuble_bibliotheque_vitree",
         "texte": "une bibliothèque vitrée, pour les exposer"
       },
       "plage": {
         "nom": "Trésors de la plage",
         "icone": "🐚",
-        "pages": ["coquille", "bulot", "corail", "perle"],
+        "pages": ["coquille", "bulot", "laisse_de_mer"],
         "recompense": "meuble_tapis_3",
         "texte": "un tapis bleu comme la mer"
       },
       "sous_bois": {
         "nom": "Cueillette des sous-bois",
         "icone": "🍄",
-        "pages": ["champignon", "myrtille", "chataigne", "herbes_montagne"],
+        "pages": ["champignon", "mures", "chataigne", "herbes_montagne"],
         "recompense": "meuble_plante_fougere",
         "texte": "une fougère en pot"
       },
@@ -6571,9 +6571,9 @@ export const RAW_DATA = {
         "texte": "un tableau de la mer"
       },
       "paysages": {
-        "nom": "Les paysages du grand monde",
+        "nom": "Les paysages de l'île",
         "icone": "🧭",
-        "pages": ["b_mer", "b_plage", "b_falaise", "b_prairie", "b_foret", "b_marais", "b_lande", "b_montagne", "b_sommet", "b_lac", "b_riviere"],
+        "pages": ["b_mer", "b_plage", "b_prairie", "b_foret", "b_lande", "b_lac"],
         "recompense": "meuble_plante_bonsai",
         "texte": "un bonsaï, le monde en miniature"
       }

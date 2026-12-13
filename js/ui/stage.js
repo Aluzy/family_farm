@@ -35,6 +35,7 @@ import { absoluteHours } from '../engine/clock.js';
 import { farmMap, farmTerrain, tileCount, voirRegion } from '../engine/terrain.js';
 import { MONDE } from '../engine/monde.js';
 import { boussoleMontree, voirAutour, vuDe } from '../engine/monde-vu.js';
+import { noterPaysages } from '../engine/encyclopedie.js';
 import { carteMondeVu } from './carte-monde.js';
 import { vitesseSurCase } from '../engine/dehors.js';
 import { notify } from './toasts.js';
@@ -855,6 +856,8 @@ function stageRegion(tile) {
 // boussole, une fois atteint, la rend à la ferme. L'un ou l'autre : la partie est sauvegardée.
 function stageIci(tile) {
   noterIci(state, tile);
+  // (les paysages de la case et de ses voisines : leur page de l'Encyclopédie)
+  if (noterPaysages(state, tile)) persistState();
   if (voirAutour(state, tile, { nuit: nightActive(state) }) > 0) { persistState(); carteMondeVu(); }
   expedition(tile);
 }
