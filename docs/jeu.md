@@ -456,7 +456,10 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
 - **Le portage du joueur** (`js/engine/portage.js`, `VILLAGE.PORTAGE`) : ce qu'on vend au port, on l'y porte à la
   main (12 volumes) ; les lourds comptent plus (`VOLUMES`).
 - **Les chemins** (`js/engine/dehors.js`, `VILLAGE.CHEMIN`) : des blocs de chemin que le joueur pose ; on y va plus
-  vite (`VITESSE`).
+  vite (`VITESSE`). **Rien ne pousse sur un chemin ni sur sa bordure**, les 8 cases autour où son bord déborde
+  (`blocs.js auBordDuChemin`) : aucune graine ne s'y plante (le joueur, le pinceau d'herbe, le bûcheron et le faucheur
+  qui replantent), une graine plantée avant le chemin n'y devient pas une plante ; une roche cassée y attend que le
+  chemin s'en aille.
 
 ### 8.3 Le garde-manger commun et la cuisine du village
 

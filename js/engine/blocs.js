@@ -243,6 +243,20 @@ export function casesBaties(state) {
   return out;
 }
 
+// La case `tile` est-elle un chemin posé, ou une case de sa bordure (une des 8 cases autour, où son bord déborde
+// d'une demi-case : js/carte/ferme/sol.js cheminPoseMasque) ? Rien n'y pousse (docs/jeu.md § 8.2).
+const RIEN_AU_CHEMIN = 'Rien ne pousse sur un chemin ni à son bord : plante un peu plus loin.';
+export function auBordDuChemin(state, tile) {
+  const S = solsPoses(state), W = farmTerrain(state).LARGEUR, x = tile % W;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (x + dx < 0 || x + dx >= W) continue;
+      if (S[tile + dy * W + dx] === 'chemin') return true;
+    }
+  }
+  return false;
+}
+
 // Les touffes d'herbe haute (pas fauchées) de la case `tile` (le terrain : HERBES).
 export function herbesSur(state, tile) {
   const H = farmTerrain(state).HERBES;
@@ -946,6 +960,7 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   if (graineIle(state, s)) {
     const ile = ileDeLaPartie(state);
     if (blocAt(state, tile) || solAt(state, tile) || allPlots(state).some((p) => p.case === tile)) return { ok: false, raison: 'La place est prise.' };
+    if (auBordDuChemin(state, tile)) return { ok: false, raison: RIEN_AU_CHEMIN };
     const r = refusSemis(ile, tile);
     return r ? { ok: false, raison: `${s.nom} : ${r}.` } : { ok: true };
   }
@@ -1010,6 +1025,8 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   if (arbreSurCase(state, tile) || foretSurCase(state, tile)) return { ok: false, raison: 'Un arbre pousse ici.' };
   if (massifSurCase(state, tile)) return { ok: false, raison: 'Des fleurs sont semées ici.' };
   if (s.massif && solAt(state, tile)) return { ok: false, raison: 'Les fleurs se sèment dans l\'herbe, pas sur un sol.' };
+  // (rien ne pousse sur un chemin ni sur sa bordure, les 8 cases autour, où son bord déborde : docs/jeu.md § 8.2)
+  if ((s.semis || s.arbre || s.massif) && auBordDuChemin(state, tile)) return { ok: false, raison: RIEN_AU_CHEMIN };
   // un arbre fruitier : loin des autres (son feuillage), à côté d'aucun bloc
   // (une graine d'arbre, la pomme de pin, le gland : n'importe quelle case d'herbe libre, dehors,
   // loin des autres arbres plantés)
