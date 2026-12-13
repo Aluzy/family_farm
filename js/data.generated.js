@@ -9001,7 +9001,7 @@ export const RAW_DATA = {
     "GRAINES": {
       "CHANCE": 50,
       "NUITS": [2, 3],
-      "SANS_POUSSE": { "champignon": 1 },
+      "SANS_POUSSE": { "champignon": 1, "herbe": 2 },
       "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage"],
       "ARBRES": {
         "feuillu": "gland",

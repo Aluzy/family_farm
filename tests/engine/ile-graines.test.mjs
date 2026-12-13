@@ -188,3 +188,24 @@ test('une culture sauvage pas mûre ne se cueille pas ; la vigne cueillie attend
   }
   assert.equal(inventoryCounts(s).raisin || 0, apres, 'rien de plus');
 });
+
+test('la graine d’herbe : rien ne se voit en terre, pas de pousse, l’herbe est là au bout de 2 nuits', () => {
+  assert.equal(G.SANS_POUSSE.herbe, 2);
+  for (let k = 0; k < 6; k++) {
+    const s = partie(),
+      ile = ileDeLaPartie(s),
+      t = s.monde.ici + 2 + k;
+    addItem(s, 'graine_herbe', 1);
+    assert.ok(poserBloc(s, sorteAPlanter('graine_herbe'), t).ok);
+    const g = ile.semis.get(t);
+    assert.deepEqual([g.stade, g.jour], [1, s.day + 2], 'pas de pousse : la plante au bout de 2 nuits');
+    assert.equal(poserBloc(s, sorteAPlanter('graine_herbe'), t).ok, false, 'la case est prise');
+    nuit(ile, s.day + 1);
+    assert.ok(ile.semis.has(t), 'encore en terre la première nuit');
+    nuit(ile, s.day + 2);
+    assert.equal(ile.semis.has(t), false);
+    // (une herbe de la famille, ou l'herbe haute : ses touffes)
+    const f = ile.objet[t] ? cat.fiches[ile.objet[t] - 1] : null;
+    assert.ok(f ? f.famille === 'herbe' : ile.touffesSemees.size > 0, 'l’herbe a poussé');
+  }
+});
