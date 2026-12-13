@@ -1,6 +1,6 @@
 // objectifs.js — les objectifs du jour (la refonte du didacticiel, lot 2 ; le moteur : js/engine/objectifs.js).
 //
-// Une entrée du menu latéral : « 📜 Jour 1 », ses objectifs faits en pastille (1/2). Touchée, le carnet
+// Une entrée du menu latéral : « 🎯 Jour 1 », ses objectifs faits en pastille (1/2). Touchée, le carnet
 // s'ouvre, sous l'horloge : le titre du jour, ses objectifs (une case cochée quand c'est fait, leur compte), la récompense et
 // « Montre-moi ». Montre-moi ferme le carnet et guide la première tâche à faire : une bulle en bas de l'écran
 // (celle du didacticiel : .didac-bulle) dit quoi faire, ce qu'il faut toucher brille d'une lueur blanche
@@ -121,7 +121,7 @@ export function objectifsBouton() {
   const etat = c.attente ? '✓' : `${c.faits}/${c.total}`;
   const label = `Objectifs du jour ${c.jour} : ${c.titre}, ${c.faits} sur ${c.total}`;
   return `<button type="button" class="nav-btn${ouvert ? ' active' : ''}" data-action="objectifs-carnet" title="Jour ${c.jour} : les objectifs" aria-label="${label}" aria-expanded="${ouvert}">` +
-    `<span class="nav-icon" aria-hidden="true">📜<span class="nav-badge doux${c.attente ? ' fini' : ''}">${etat}</span></span><span class="nav-label">Jour ${c.jour}</span></button>`;
+    `<span class="nav-icon" aria-hidden="true">🎯<span class="nav-badge doux${c.attente ? ' fini' : ''}">${etat}</span></span><span class="nav-label">Jour ${c.jour}</span></button>`;
 }
 
 function carnet(c) {
@@ -156,8 +156,8 @@ export function renderObjectifs() {
     if (ev && didacticielIleMontre()) persistState();
     else if (ev) {
       persistState();
-      if (ev.recompense) { notify(`📜 Jour ${ev.jour} fait : ${ev.titre} ! ${recompenseTexte(ev.recompense)}. La suite demain matin.`, { kind: 'succes' }); guide = false; }
-      else if (ev.nouveau !== undefined) { const c = carnetDuJour(state); if (c) notify(`📜 Jour ${c.jour} : ${c.titre}. Touche le carnet pour voir tes objectifs.`, { kind: 'info' }); }
+      if (ev.recompense) { notify(`🎯 Jour ${ev.jour} fait : ${ev.titre} ! ${recompenseTexte(ev.recompense)}. La suite demain matin.`, { kind: 'succes' }); guide = false; }
+      else if (ev.nouveau !== undefined) { const c = carnetDuJour(state); if (c) notify(`🎯 Jour ${c.jour} : ${c.titre}. Touche le carnet pour voir tes objectifs.`, { kind: 'info' }); }
     }
   }
   // (pendant le didacticiel de l'île, fiche I7b, le carnet se tait : un seul guide à la fois)
@@ -182,7 +182,7 @@ export function renderObjectifs() {
       <p id="obj-guide-texte">${b.texte()}</p>
       <div class="didac-pied">
         <button type="button" class="didac-passer" data-action="objectifs-arreter">Arrêter</button>
-        <span class="muted">📜 Jour ${nombre(c.jour)} · ${c.faits}/${c.total}</span>
+        <span class="muted">🎯 Jour ${nombre(c.jour)} · ${c.faits}/${c.total}</span>
       </div>
     </section>` : '';
   morph(root, `${ouvert ? carnet(c) : ''}${bulle}`);
