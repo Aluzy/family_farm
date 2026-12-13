@@ -3,11 +3,11 @@ import { escapeHtml, formatCoins, formatDay } from '../engine/format.js';
 import { setupPending } from '../engine/depart.js';
 import { asleep } from '../engine/night.js';
 import { porteeRayon } from '../engine/inventory.js';
-import { trouverVillageois } from '../engine/villageois.js';
+import { trouverVillageois, villageoisDe } from '../engine/villageois.js';
 import { clockHours } from '../engine/clock.js';
 import { avanceeDuLot } from '../engine/taches.js';
 import {
-  auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, defCommerce, entreesDuLot, etatCommerce, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
+  auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, conditionsCommerce, defCommerce, entreesDuLot, etatCommerce, localDe, locaux, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
 } from '../engine/artisans.js';
 import { nomRefus, proposerNom, renommer } from '../engine/noms.js';
 import { commerceEnPhrase } from '../engine/noms.js';
@@ -47,17 +47,53 @@ const ACCORD_TEINT = { salopette: 'teinte', gants_travail: 'teints' };   // (« 
 const teinteTexte = (o, id) => (id ? `, ${ACCORD_TEINT[o] || 'teint'} en ${nomTeinte(id)}` : '');
 let ongletCommerce = null;
 let rangNom = 0;
+// Le local touché (un comptoir dans un local sans artisan : { sorte, etabli }), ou null : la fenêtre ne montre alors que
+// lui, jamais le dernier commerce vu.
+let localVu = null;
 
 /* -- la fenêtre du commerce -- */
 
 // Peut-on ouvrir la fenêtre ? (un commerce ouvert)
 export function commerceFenetreOk() {
-  return commercesOuverts(state).length > 0;
+  return commercesOuverts(state).length > 0 || !!localTouche();
 }
 
 // Le commerce à montrer à la prochaine ouverture de la fenêtre (un lien `data-commerce` : la fiche de l'artisan, la mairie).
 export function choisirCommerce(id) {
+  localVu = null;
   if (id) ongletCommerce = id;
+}
+
+// Un comptoir touché dans un local sans artisan (localDuComptoir) : la fenêtre montre ce local, et lui seul.
+export function choisirLocal(sorte, etabli) {
+  localVu = { sorte, etabli };
+}
+
+// Le local choisi, s'il est toujours là et toujours sans artisan : { sorte, local } ; sinon null.
+function localTouche() {
+  if (!localVu) return null;
+  const local = locaux(state, localVu.sorte).find((l) => l.etabli === localVu.etabli);
+  if (!local) return null;
+  const tenu = commercesOuverts(state).some((c) => { const l = c.sorte === localVu.sorte && localDe(state, c); return !!l && l.etabli === local.etabli; });
+  return tenu ? null : { sorte: localVu.sorte, local };
+}
+
+// Un local sans artisan : ce qu'il lui manque, et qui pourrait l'ouvrir (les villageois qui en ont l'envie).
+function renderLocalLibre({ sorte, local }) {
+  const d = defCommerce(sorte), M = d.LOCAL || {};
+  const nb = (b) => { const s = DATA.ATELIER.BLOCS[b]; return s ? s.nom.toLowerCase() : b; };
+  const pret = local.complet
+    ? `<p>Le local est prêt : ${escapeHtml(M.etabli || nb(d.etabli))}, le comptoir, ${escapeHtml(M.enseigne || nb(d.enseigne))} dehors. <strong>Aucun artisan ne le tient encore.</strong></p>`
+    : `<p class="villageois-manque">⏳ Il manque ${local.comptoir === null ? 'un comptoir dans la pièce' : `${escapeHtml(M.enseigne || nb(d.enseigne))} dehors, près de la porte`}.</p>`;
+  const L = villageoisDe(state).filter((v) => !v.enfant && v.envies && Number.isInteger(v.envies[sorte]));
+  const qui = L.length
+    ? `<p>En ${L.length > 1 ? 'ont' : 'a'} l'envie :</p><ul class="commerce-candidats">${L.map((v) => {
+        const C = conditionsCommerce(state, v.id, sorte);
+        const reste = C ? [C.amitie, C.local, C.plafond].filter((x) => !x.ok).map((x) => x.court).join(' · ') : '';
+        return `<li><button type="button" class="btn small" data-action="villageois-fiche" data-id="${escapeHtml(v.id)}">${escapeHtml(v.prenom)}</button> <span class="muted">${C && C.ok ? '✓ peut l\'ouvrir : sa fiche' : escapeHtml(reste)}</span></li>`;
+      }).join('')}</ul>`
+    : `<p class="muted">Aucun villageois n'en a encore l'envie : elle vient à qui travaille assez longtemps aux tâches de ${escapeHtml(d.nom.toLowerCase())}. Assez ami, il te propose de l'ouvrir ; tu décides, sur sa fiche.</p>`;
+  return `<div class="card"><span class="card-title"><span>${d.icone} ${escapeHtml(d.nom)}</span><span class="muted">sans artisan</span></span>${pret}${qui}</div>`;
 }
 
 function commerceVu() {
@@ -66,6 +102,7 @@ function commerceVu() {
 }
 
 export function renderCommerceOnglets() {
+  if (localTouche()) return '';
   const L = commercesOuverts(state);
   if (L.length < 2) return '';
   const vu = commerceVu();
@@ -73,6 +110,8 @@ export function renderCommerceOnglets() {
 }
 
 export function renderCommerce() {
+  const libre = localTouche();
+  if (libre) return renderLocalLibre(libre);
   const c = commerceVu();
   if (!c) return '<p class="muted">Aucun commerce n\'est ouvert.</p>';
   const E = etatCommerce(state, c.id), v = E.artisan, il = ilElle(v), e = escapeHtml(c.id);
@@ -307,7 +346,7 @@ export function watchCommerces() {
 }
 
 registerActions({
-  'commerce-onglet': (target) => { ongletCommerce = target.dataset.commerce; rangNom = 0; refresh(); },
+  'commerce-onglet': (target) => { choisirCommerce(target.dataset.commerce); rangNom = 0; refresh(); },
   // (I9e : un invité suggère au propriétaire de l'île que ce villageois ouvre ce commerce)
   'commerce-suggerer': (target) => {
     const id = target.dataset.id, sorte = target.dataset.sorte;
@@ -319,7 +358,7 @@ registerActions({
     const r = applyResult(executer('commerce.ouvrir', { id, sorte }));
     if (!r.ok || !v) return;
     persistState();
-    ongletCommerce = r.commerce.id;
+    choisirCommerce(r.commerce.id);
     notify(`${defCommerce(sorte).icone} ${v.prenom} ouvre ${commerceEnPhrase(r.nom, sorte)} !${r.fete ? ` La fête de l'ouverture : ${formatDay(r.fete.jour)}, sur la place.` : ''}`, { kind: 'succes', son: 'chapitre' });
     refresh();
     closeModal();
@@ -330,7 +369,7 @@ registerActions({
     const r = applyResult(executer('commerce.rejoindre', { id, commerce: target.dataset.commerce }));
     if (!r.ok || !v) return;
     persistState();
-    ongletCommerce = r.commerce.id;
+    choisirCommerce(r.commerce.id);
     notify(`${defCommerce(r.commerce.sorte).icone} ${v.prenom} rejoint ${commerceEnPhrase(nomCommerce(state, r.commerce), r.commerce.sorte)} : ils la tiennent à deux.`, { kind: 'succes' });
     refresh();
     closeModal();
