@@ -64,6 +64,7 @@ export const GAME_ACTIONS = {
   'feed-all': 'Nourrir les poules',
   'shear': 'Tondre les moutons',
   'cow-herbs': 'Nourrir les vaches aux herbes de montagne',
+  'mangeoire-remplir': 'Remplir la mangeoire de l\'Étable',
   'start-recipe': 'Cuisiner (préparer une recette)',
   'station-niveau': 'Monter le niveau d\'un atelier',
   'port-vendre': 'Vendre au port',

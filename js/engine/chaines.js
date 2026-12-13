@@ -1,12 +1,13 @@
 import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
 import { noteRecipeDone } from './campaign.js';
 import { fail, isOwned, perSecond, starterOf } from './devices.js';
-import { addItem, countItem, takeItem } from './inventory.js';
+import { addItem, coffreDe, coffreMachine, countItem, dansLeCoffre, keepLots, lotList, placeAuCoffre, prendreAuCoffre, pullLots, rangerAuCoffre, rangerLots, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
 import { poserMorceaux } from './outils.js';
 import { availableEnergy } from './fridge.js';
 import { drawEnergy } from './energy.js';
 import { debloque } from './vocations.js';
+import { alimenterBotteleuses, etatBotteleuse, machineDe } from './botteleuse.js';
 
 /* ---------- les chaînes de production ----------
    Des blocs de l'Atelier posés côte à côte sur une rangée de la carte, de gauche à droite :
@@ -24,6 +25,9 @@ import { debloque } from './vocations.js';
    outils en tirant la somme de leurs `whParS` (sans courant : elle attend), puis le produit tombe
    au bout du convoyeur (un morceau au sol, à ramasser en marchant dessus), sur le tas. Un tas de
    CHAINES.TAS produits l'arrête : il faut le ramasser.
+   Un coffre posé au bout du dernier convoyeur (à la place de la case libre) reçoit les produits : la chaîne s'arrête
+   quand il est plein. Un coffre posé juste avant l'entonnoir l'alimente seul, comme le joueur y verserait ce qu'il a
+   (inventory.js coffreMachine) : on y range les ingrédients, le villageois qui les récolte les y apporte (taches.js).
 
    state.chaines = { [case de l'entonnoir]: { stock: { [objet]: n }, reservoir: bool,
    cycle: { recette, resteMs, pris: { [objet]: n } } | null } }. */
@@ -110,6 +114,15 @@ export function courantPose(state) {
   return isOwned(starterOf(state, 'panneau')) && isOwned(starterOf(state, 'batterie'));
 }
 
+export const BOUT = 'La case au bout du convoyeur doit rester libre (les produits y tombent, en tas) ou porter un coffre (ils y sont rangés).';
+
+// La chaîne `c` doit-elle attendre ? Son coffre du bout n'a plus la place d'un produit, ou (sans coffre) son tas est
+// plein.
+function pleinDe(state, c) {
+  if (c.coffre === null) return c.tas >= C().TAS;
+  return !c.produit || placeAuCoffre(state, c.produit.item, c.coffre) < c.produit.qte;
+}
+
 export function etatChaine(state, e) {
   const blocs = state.blocs || {}, W = farmTerrain(state).LARGEUR;
   if (role(blocs[e]) !== 'entonnoir') return null;
@@ -128,6 +141,9 @@ export function etatChaine(state, e) {
   const O = C().OUTILS;
   const out = {
     case: e, reservoir, outils, sortes, convoyeurs, bout: t, recette,
+    // (le coffre qui reçoit les produits, au bout ; celui qui alimente l'entonnoir, juste avant lui)
+    coffre: surLigne(t) && coffreMachine(state, t) ? t : null,
+    entree: e % W > 0 && coffreMachine(state, e - 1) ? e - 1 : null,
     produit: recette ? produitDe(recette) : null,
     capacite: recette ? (reservoir !== null ? Math.max(reservoirDe(state), lot(recette)) : lot(recette)) : 0,
     stock: st ? { ...st.stock } : {}, cycle: st && st.cycle ? { ...st.cycle } : null,
@@ -136,9 +152,10 @@ export function etatChaine(state, e) {
   };
   out.enStock = total(out.stock);
   out.tas = tasDe(state, out).length;
-  const bloque = (c) => !!(DATA.ATELIER.BLOCS[blocs[c]] || {}).bloque;
+  out.plein = pleinDe(state, out);
+  const bloque = (c) => !!(DATA.ATELIER.BLOCS[blocs[c]] || {}).bloque && out.coffre !== c;
   if (!convoyeurs.length) out.raison = 'Pose au moins un convoyeur juste à droite du dernier outil : le produit en sort.';
-  else if (!surLigne(t) || bloque(t)) out.raison = 'La case au bout du convoyeur doit rester libre : les produits y tombent, en tas.';
+  else if (!surLigne(t) || bloque(t)) out.raison = BOUT;
   else if (!recette) out.raison = `Ces outils ne vont pas ensemble : ${sortes.map((s) => DATA.ATELIER.BLOCS[s].nom.toLowerCase()).join(', puis ')} ne font rien.`;
   else if (!courantPose(state)) out.raison = COURANT;
   out.ok = !out.raison;
@@ -206,10 +223,13 @@ export function diagnosticChaine(state, tile) {
   let bout = null;
   if (convoyeurs.length && !desordre) {
     const sur = Math.floor(fin / W) === ligne, b = DATA.ATELIER.BLOCS[blocs[fin]];
-    const libre = sur && !(b && b.bloque) && r(fin) !== 'entonnoir';
-    bout = { case: fin, libre };
-    etapes.push({ id: 'bout', ok: libre, texte: libre ? 'Case libre au bout : les produits y tombent' : 'La case au bout du convoyeur doit rester libre : les produits y tombent, en tas.' });
+    const coffre = sur && !!coffreMachine(state, fin);
+    const libre = sur && (!(b && b.bloque) || coffre) && r(fin) !== 'entonnoir';
+    bout = { case: fin, libre, coffre };
+    etapes.push({ id: 'bout', ok: libre, texte: coffre ? 'Un coffre au bout : les produits y sont rangés' : libre ? 'Case libre au bout : les produits y tombent' : BOUT });
   }
+  // (un coffre juste avant l'entonnoir : il l'alimente)
+  if (ent && suite[0].case % W > 0 && coffreMachine(state, suite[0].case - 1)) etapes.splice(1, 0, { id: 'entree', ok: true, texte: 'Un coffre avant l\'entonnoir : la chaîne y prend ses ingrédients' });
   const courant = courantPose(state);
   etapes.push({ id: 'courant', ok: courant, texte: courant ? 'Panneau solaire et batterie posés' : COURANT });
   const O = C().OUTILS, whParS = sortes.reduce((n, o) => n + ((O[o] && O[o].whParS) || 0), 0);
@@ -254,6 +274,21 @@ export function verserChaine(state, tile) {
   const c = chaineDe(state, tile);
   if (!c) return fail('Ce n\'est pas une chaîne de production.');
   if (!c.ok) return fail(c.raison);
+  return verser(state, c, (it) => countItem(state, it), (it, n) => takeItem(state, it, n));
+}
+
+// Le coffre avant l'entonnoir de la chaîne `c` l'alimente (comme verserChaine, depuis ce coffre seul). → la même
+// réponse, ou null (pas de coffre, rien à verser).
+function alimenter(state, c) {
+  if (c.entree === null || !c.ok) return null;
+  const st = etats(state)[c.case];
+  if (st && total(st.stock) >= c.capacite) return null;
+  const r = verser(state, c, (it) => dansLeCoffre(state, c.entree, it), (it, n) => prendreAuCoffre(state, c.entree, it, n));
+  return r.ok ? r : null;
+}
+
+// Verse dans la chaîne `c` ce que la source a (`a(objet)` : combien ; `prendre(objet, n)`).
+function verser(state, c, a, prendre) {
   const st = etats(state)[c.case] || (etats(state)[c.case] = { stock: {}, reservoir: c.reservoir !== null, cycle: null });
   st.reservoir = c.reservoir !== null;
   let place = c.capacite - total(st.stock);
@@ -261,7 +296,7 @@ export function verserChaine(state, tile) {
   const B = besoins(c.recette), versees = {};
   // pour chaque ingrédient, une seule sorte (« pommes ou poires ») : celle dont la chaîne et
   // l'inventaire ont le plus à eux deux
-  const sorte = B.map((g) => g.items.slice().sort((a, b) => ((st.stock[b] | 0) + countItem(state, b)) - ((st.stock[a] | 0) + countItem(state, a)))[0]);
+  const sorte = B.map((g) => g.items.slice().sort((x, y) => ((st.stock[y] | 0) + a(y)) - ((st.stock[x] | 0) + a(x)))[0]);
   // sans réservoir : de quoi faire une fois la recette ; avec : un de chaque à son tour, tant
   // qu'il y a de la place et que l'inventaire en a
   const pour = B.map((g, i) => (c.reservoir === null ? Math.max(0, g.qte - (st.stock[sorte[i]] | 0)) : Infinity));
@@ -270,8 +305,8 @@ export function verserChaine(state, tile) {
     encore = false;
     for (let i = 0; i < B.length && place > 0; i++) {
       const it = sorte[i];
-      if (pour[i] <= 0 || countItem(state, it) < 1) continue;
-      takeItem(state, it, 1);
+      if (pour[i] <= 0 || a(it) < 1) continue;
+      prendre(it, 1);
       st.stock[it] = (st.stock[it] | 0) + 1;
       versees[it] = (versees[it] | 0) + 1;
       pour[i] -= 1;
@@ -290,16 +325,22 @@ export function verserChaine(state, tile) {
 // faire sa recette et de la place sur son tas la commence ; celle qui travaille avance tant que le
 // courant le permet ; finie, son produit tombe sur le tas. `etat.conso` (mWh/s) pour l'affichage.
 export function runChaines(state, dtMs) {
-  if (!state.chaines || !Object.keys(state.chaines).length) return;
-  for (const k of Object.keys(state.chaines)) {
-    const st = state.chaines[k];
+  const entrees = entreesDesCoffres(state);
+  // (les botteleuses qu'un coffre alimente : leurs fibres ; la carte sort la botte d'une machine pleine)
+  if (entrees.length) alimenterBotteleuses(state, entrees);
+  if ((!state.chaines || !Object.keys(state.chaines).length) && !entrees.length) return;
+  for (const k of [...new Set([...Object.keys(state.chaines || {}).map(Number), ...entrees])]) {
+    const c = etatChaine(state, k);
+    if (!c || !c.ok) { if (state.chaines && state.chaines[k]) state.chaines[k].conso = 0; continue; }
+    alimenter(state, c);
+    const st = state.chaines && state.chaines[k];
+    if (!st) continue;
     st.conso = 0;
-    const c = etatChaine(state, Number(k));
-    if (!c || !c.ok) continue;
     let left = dtMs, got = 0;
     while (left > 0) {
       if (!st.cycle) {
-        if (c.tas >= C().TAS) break;
+        if (c.plein) break;
+        if (!prelevement(st.stock, c.recette)) alimenter(state, c);
         const pris = prelevement(st.stock, c.recette);
         if (!pris) break;
         for (const [it, n] of Object.entries(pris)) { st.stock[it] -= n; if (st.stock[it] <= 0) delete st.stock[it]; }
@@ -313,7 +354,8 @@ export function runChaines(state, dtMs) {
       if (st.cycle.resteMs > 0) break;
       sortirProduit(state, c, st.cycle.recette);
       st.cycle = null;
-      c.tas += 1;
+      c.tas += c.coffre === null ? 1 : 0;
+      c.plein = pleinDe(state, c);
     }
     st.conso = perSecond(got, dtMs);
   }
@@ -324,15 +366,22 @@ export function runChaines(state, dtMs) {
 // permettent, sa production en cours d'abord, jusqu'à ce que son tas soit plein ; sans compter le courant.
 // Renvoie le nombre de produits faits.
 export function chainesDeLaJournee(state) {
-  if (!state.chaines) return 0;
+  const entrees = entreesDesCoffres(state);
+  // (les botteleuses qu'un coffre alimente : sans carte, leurs bottes sortent tout de suite)
+  if (entrees.length) alimenterBotteleuses(state, entrees, true);
+  if (!state.chaines && !entrees.length) return 0;
   const T = DATA.TEMPS, jourMs = (T.HEURE_NUIT - T.HEURE_REVEIL) * T.SECONDES_PAR_HEURE * 1000;
   let n = 0;
-  for (const k of Object.keys(state.chaines)) {
-    const st = state.chaines[k], c = etatChaine(state, Number(k));
+  for (const k of [...new Set([...Object.keys(state.chaines || {}).map(Number), ...entrees])]) {
+    const c = etatChaine(state, k);
     if (!c || !c.ok) continue;
+    alimenter(state, c);
+    const st = state.chaines && state.chaines[k];
+    if (!st) continue;
     let reste = jourMs;
-    while (reste > 0 && c.tas < C().TAS) {
+    while (reste > 0 && !c.plein) {
       if (!st.cycle) {
+        if (!prelevement(st.stock, c.recette)) alimenter(state, c);
         const pris = prelevement(st.stock, c.recette);
         if (!pris) break;
         for (const [it, q] of Object.entries(pris)) { st.stock[it] -= q; if (st.stock[it] <= 0) delete st.stock[it]; }
@@ -342,7 +391,8 @@ export function chainesDeLaJournee(state) {
       reste -= st.cycle.resteMs;
       sortirProduit(state, c, st.cycle.recette);
       st.cycle = null;
-      c.tas += 1;
+      c.tas += c.coffre === null ? 1 : 0;
+      c.plein = pleinDe(state, c);
       n += 1;
     }
     st.conso = 0;
@@ -354,10 +404,25 @@ export function chainesDeLaJournee(state) {
 // tas plein : sur la dernière).
 function sortirProduit(state, c, id) {
   const { item, qte } = produitDe(id);
+  // (un coffre au bout : le produit y est rangé ; ce qui n'y tient pas tombe sur le tas)
+  const range = c.coffre !== null ? rangerAuCoffre(state, c.coffre, item, qte) : 0;
+  noteRecipeDone(state, id, 1);
+  if (range >= qte) return;
   const p = pied(state, c), pris = new Set(tasDe(state, c).map((m) => `${m.x},${m.y}`));
   const place = TAS_PLACES.find(([dx, dy]) => !pris.has(`${p.x + dx},${p.y + dy}`)) || TAS_PLACES[TAS_PLACES.length - 1];
-  poserMorceaux(state, item, 1, 'ferme', [{ x: p.x + place[0], y: p.y + place[1] }], { qte, image: item });
-  noteRecipeDone(state, id, 1);
+  poserMorceaux(state, item, 1, 'ferme', [{ x: p.x + place[0], y: p.y + place[1] }], { qte: qte - range, image: item });
+}
+
+// Les entonnoirs (de chaîne ou de botteleuse) qu'un coffre ordinaire alimente : la case à droite d'un coffre posé.
+export function entreesDesCoffres(state) {
+  const C0 = state.coffres, blocs = state.blocs || {};
+  if (!C0 || typeof C0 !== 'object') return [];
+  const W = farmTerrain(state).LARGEUR, out = [];
+  for (const k of Object.keys(C0)) {
+    const t = Number(k);
+    if (Number.isInteger(t) && (t + 1) % W !== 0 && role(blocs[t + 1]) === 'entonnoir' && coffreMachine(state, t)) out.push(t + 1);
+  }
+  return out;
 }
 
 // Après la reprise d'un bloc (js/engine/blocs.js reprendreBloc) : une chaîne défaite (son
@@ -399,4 +464,35 @@ export function chainesSansCarte(state, ids = ['huile'], max = Infinity) {
     }
   }
   return n;
+}
+
+// Les coffres qui alimentent une machine prête (une chaîne, une botteleuse) : [{ case, items: [objets qu'elle prend] }].
+export function coffresDEntree(state) {
+  const out = [];
+  for (const e of entreesDesCoffres(state)) {
+    const c = etatChaine(state, e);
+    if (c) { if (c.ok) out.push({ case: e - 1, items: [...new Set(besoins(c.recette).flatMap((g) => g.items))] }); continue; }
+    const m = machineDe(state, e);
+    if (m !== null && etatBotteleuse(state, m).ok) out.push({ case: e - 1, items: ['fibre'] });
+  }
+  return out;
+}
+
+// Un villageois vide son sac (`store`) : ce qu'une machine prend va d'abord au coffre qui l'alimente (les fibres du
+// faucheur au coffre avant l'entonnoir de la botteleuse), autant qu'il y tient ; `garder(objet)` : ce qu'il garde.
+// → { objet: n } apporté.
+export function apporterAuxMachines(state, store, garder = null) {
+  const out = {};
+  for (const k of coffresDEntree(state)) {
+    for (const item of k.items) {
+      if (garder && garder(item)) continue;
+      const lots = lotList(store, item), q = lots.reduce((a, l) => a + l.qty, 0);
+      const n = Math.min(q, placeAuCoffre(state, item, k.case));
+      if (!(n > 0)) continue;
+      rangerLots(coffreDe(state, k.case).items, item, pullLots(lots, n));
+      keepLots(store, item, lots);
+      out[item] = (out[item] || 0) + n;
+    }
+  }
+  return out;
 }

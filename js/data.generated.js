@@ -4574,6 +4574,7 @@ export const RAW_DATA = {
   "PATURAGE": {
     "PRIX_CONSTRUCTION": 150,
     "PLACES_DEPART": 10,
+    "MANGEOIRE": 100,
     "PLACES_PAR_MOUTON": 1,
     "PLACES_PAR_VACHE": 3,
     "PRIX_PLACE": 40,

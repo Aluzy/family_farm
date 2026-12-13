@@ -1,7 +1,7 @@
 // Les chaînes de production (js/engine/chaines.js) : un entonnoir, un réservoir (facultatif), des
 // outils et des convoyeurs posés à la suite ; la suite des outils fait la recette, le courant les
 // fait tourner, les produits tombent en tas au bout.
-import { addItem, buildAtelier, chaineDe, chaines, COURANT, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
+import { addItem, BOUT, buildAtelier, chaineDe, chaines, COURANT, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, runFor, setInv, test, tireless } from './aide.mjs';
 
 const C = DATA.CHAINES;
@@ -180,7 +180,7 @@ test('chaînes : des outils qui ne vont pas ensemble, une recette à débloquer,
   poser(s, t + 5, ['mur_pierre']);
   assertEqual(etatChaine(s, t).ok, true, 'le mur n\'est pas au bout');
   poser(s, t + 4, ['convoyeur']);
-  assertEqual(etatChaine(s, t).raison, 'La case au bout du convoyeur doit rester libre : les produits y tombent, en tas.');
+  assertEqual(etatChaine(s, t).raison, BOUT);
 });
 
 test('chaînes : le diagnostic dit ce qui va et ce qui manque, bloc par bloc', () => {

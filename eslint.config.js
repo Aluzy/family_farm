@@ -18,6 +18,7 @@ const NOUVEAUX = [
   'tests/engine/encyclopedie-partie.test.mjs',
   'tests/engine/taches-loin.test.mjs',
   'tests/engine/restaurant-salle.test.mjs',
+  'tests/engine/coffres-machines.test.mjs',
   'scripts/encyclopedie/fiches.mjs',
   'scripts/encyclopedie/guides.mjs',
   'tests/engine/encyclopedie-guides.test.mjs',

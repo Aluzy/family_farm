@@ -65,6 +65,7 @@
      etable.tondre    { mouton }               tondre ce mouton (son identifiant)
      etable.herbes    { oui }                  les vaches aux herbes de montagne (ou à la paille)
      etable.place     { }                      acheter une place de plus à l'Étable
+     etable.mangeoire { }                      remplir la mangeoire de l'Étable (la paille du sac et des coffres)
      ramassage.prendre { tas }                 prendre un tas qui attend (ramassage.js : un id de tas,
                                                 une ruche pleine « ruche:<case> », un tonnelet prêt
                                                 « tonnelet:<case> », un bac à compost « compost:<case> » compris)
@@ -194,7 +195,7 @@ import { deplacerEtage, dessusEtage, etageBlocs, etageCouvertes, fenetresHautes,
 import { arroserGeste, harvest, hoe, plant } from './crops.js';
 import { harvestAll, plantAll, waterAll } from './automation.js';
 import { remplirArrosoir } from './arrosoir.js';
-import { buyPasture, feedAllHens, feedHen, setCowHerbs, shear, upgradePoulailler } from './animals.js';
+import { buyPasture, feedAllHens, feedHen, remplirMangeoireJoueur, setCowHerbs, shear, upgradePoulailler } from './animals.js';
 import { pickUp } from './ramassage.js';
 import { recolterBac, semerBac } from './bacs.js';
 import { cueillirMassif } from './massifs.js';
@@ -624,6 +625,7 @@ export const COMMANDES = {
     executer: (state, { oui }) => setCowHerbs(state, oui),
   },
   'etable.place': { args: {}, executer: (state) => buyPasture(state) },
+  'etable.mangeoire': { args: {}, executer: (state) => remplirMangeoireJoueur(state) },
   'ramassage.prendre': {
     args: { tas: 'texte' },
     executer: (state, { tas }) => pickUp(state, tas),

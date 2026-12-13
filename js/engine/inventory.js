@@ -375,6 +375,37 @@ export function placeAuCoffre(state, item, t) {
   const k = coffreDe(state, t);
   return k ? placePour(k.items, casesDuCoffre(state, t), item) : 0;
 }
+
+/* ---------- les coffres des machines (docs/jeu.md § 4.3) ----------
+   Un coffre ordinaire posé juste avant l'entonnoir d'une chaîne de production ou d'une botteleuse l'alimente ; un
+   coffre posé au bout de son convoyeur reçoit ce qui en sort (js/engine/chaines.js, botteleuse.js). Ni le coffre de
+   construction, ni le coffre commun, ni celui d'une maison de villageois. */
+export function coffreMachine(state, t) {
+  const b = DATA.ATELIER && DATA.ATELIER.BLOCS && DATA.ATELIER.BLOCS[(state.blocs || {})[t]];
+  if (!b || !b.coffre || b.construction) return null;
+  const k = coffreDe(state, t);
+  return k && typeof k.a !== 'string' ? k : null;
+}
+// Combien le coffre de la case `t` a de `item`.
+export function dansLeCoffre(state, t, item) {
+  const k = coffreDe(state, t);
+  return k ? lotList(k.items, item).reduce((a, l) => a + l.qty, 0) : 0;
+}
+// Prend jusqu'à `n` unités de `item` dans le coffre de la case `t` (les plus anciennes d'abord). → le nombre pris.
+export function prendreAuCoffre(state, t, item, n) {
+  const k = coffreDe(state, t);
+  if (!k || !(n > 0)) return 0;
+  const lots = lotList(k.items, item), pris = pullLots(lots, n);
+  keepLots(k.items, item, lots);
+  return pris.reduce((a, p) => a + p.qty, 0);
+}
+// Range `qty` unités neuves de `item` dans le coffre de la case `t`, autant qu'il y tient. → le nombre rangé.
+export function rangerAuCoffre(state, t, item, qty) {
+  const k = coffreDe(state, t);
+  const n = k && DATA.OBJETS[item] ? Math.min(qty, placeAuCoffre(state, item, t)) : 0;
+  if (n > 0) rangerLots(k.items, item, [freshLot(item, n)]);
+  return Math.max(0, n);
+}
 // Le sac est-il limité ? (le vrai jeu : la carte a son personnage, state.ramassage ; un villageois au travail)
 export function sacLimite(state) {
   return !!(state && (state.porteur || state.ramassage));
