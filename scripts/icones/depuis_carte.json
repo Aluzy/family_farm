@@ -369,5 +369,7 @@
   16,
   24,
   222
- ]
+ ],
+ "station_arrosage": "station_arrosage",
+ "asperseur": ["asperseur.png", 16, 28, 1]
 }

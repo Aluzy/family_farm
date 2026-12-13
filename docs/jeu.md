@@ -235,7 +235,13 @@ Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseu
   puisent, les recettes à l'eau le demandent posé (F6). Plus de pompe ni de citerne.
 - **L'asperseur** (3 lingots de platine à l'Atelier, posé dehors) arrose chaque matin à 7 h (`TEMPS.ARROSAGE_HEURE`)
   les plantes qui ont soif sur les **8 tuiles qui l'entourent**, sans charge ni électricité ; il repasse dans la
-  journée pour une plante qui a soif à son tour (F9).
+  journée pour une plante qui a soif à son tour (F9). C'est une marguerite de cuivre plantée au centre de sa case
+  (l'îlot d'herbe d'un carré de terre), le jet part de son cœur (`scripts/batiments/asperseur.py`).
+- **La station d'arrosage** (`js/engine/ile/station-arrosage.js`, `ARROSAGE` ; 6 lingots de cuivre et 2 de fer à
+  l'Atelier, une seule sur l'île) : un cube de cuivre à panneau de contrôle qui commande **tous les asperseurs**. Un
+  appui ouvre sa fenêtre : on y charge l'engrais du sac (`ARROSAGE.MAX_ENGRAIS` doses). Chaque matin, un asperseur
+  qui arrose au moins une culture à engraisser (§ 5.1) prend `PAR_ASPERSEUR` dose : son **arrosage est arc-en-ciel**
+  et chacune de ces cultures gagne un cycle, comme un engrais donné à la main. Sans dose, l'arrosage reste ordinaire.
 - **L'usure** des appareils (`USURE`) existe dans le code mais est **coupée** (`PENALITES.USURE` : § 13).
 
 ---
@@ -265,7 +271,8 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 - **Récolter** une culture mûre : la parcelle redevient vide (sauf la vigne, vivace, qui refait ses grappes). Les
   graines reviennent de la récolte (`CULTURES.*.graines` : 1 à 3 selon la plante) ; manger ou replanter.
 - **L'engrais** (`js/engine/compost.js`, `COMPOST`) : le bac à compost (4 planches, 2 fibres) change chaque aliment
-  jeté en engrais ; un engrais donné à une culture arrosée lui fait gagner un stade tout de suite.
+  jeté en engrais ; un engrais donné à une culture arrosée lui fait gagner un stade tout de suite. Chargé dans la
+  station d'arrosage (§ 4.3), il part avec l'arrosage des asperseurs.
 - **Les 18 cultures** (`CULTURES`) : carotte, patate, tomate, courgette, aubergine, poivron, oignon, ail, épinard,
   fraise, blé, tournesol, riz, houblon, cacao, vanille, café, vigne. Le blé ne se plante
   qu'une fois le Silo bâti ; cacao, vanille et café ne se mangent pas (vente et recettes de luxe).

@@ -786,15 +786,16 @@ function lieuxAide() {
   return demandeCompagnon(state) ? [...taches, ...aideAFaire(state)] : [...aideAFaire(state), ...taches];
 }
 
-// Les asperseurs de la carte (voir stageModel) : [{ x, y (px de carte : le milieu de sa case, son pied), on }].
+// Les asperseurs de la carte (voir stageModel) : [{ x, y (px de carte : le milieu du bas de sa case), on, arc }].
 function sprinklers() {
   const poses = asperseursPoses(state);
   if (!poses.length) return [];
   const I = state.irrigation;
   const actif = !!I && I.jour === state.day && (absoluteHours(state) - I.h) * DATA.TEMPS.SECONDES_PAR_HEURE < DATA.TEMPS.ARROSAGE_S;
   const arrosees = new Set(actif ? I.cases || [] : []);
+  const arc = new Set(actif ? I.arc || [] : []);   // (les asperseurs qui ont pris une dose d'engrais : arc-en-ciel)
   const W = farmTerrain(state).LARGEUR;
-  return poses.map((t) => ({ x: (t % W) * 16 + 8, y: Math.floor(t / W) * 16 + 15, on: casesDeLAsperseur(state, t).some((c) => arrosees.has(c)) }));
+  return poses.map((t) => ({ x: (t % W) * 16 + 8, y: Math.floor(t / W) * 16 + 15, on: casesDeLAsperseur(state, t).some((c) => arrosees.has(c)), arc: arc.has(t) }));
 }
 
 // Version 1.18 : le personnage de la carte ramasse ce qui est produit. Sans lui (pas de

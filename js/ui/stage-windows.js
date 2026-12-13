@@ -62,6 +62,7 @@ import { commerceFenetreOk, renderCommerce, renderCommerceOnglets } from './comm
 import { caseCommun } from '../engine/bourse.js';
 import { tonneletsPoses } from '../engine/tonnelets.js';
 import { renderComposts } from './compost.js';
+import { renderArrosage } from './arrosage.js';
 import { compostsPoses } from '../engine/compost.js';
 import { renderFrigoFenetre } from './frigo.js';
 import { boitePosee } from '../engine/repas.js';
@@ -347,6 +348,11 @@ export const STAGE_WINDOWS = {
   compost: {
     nom: 'Bacs à compost', icone: DATA.COMPOST.ICONE, ok: () => compostsPoses(state).length > 0, bois: true,
     corps: () => renderComposts(),
+  },
+  // La station d'arrosage (un appui sur elle) : ses doses d'engrais, les asperseurs qu'elle commande, y charger l'engrais.
+  arrosage: {
+    nom: DATA.ARROSAGE.NOM, icone: DATA.OBJETS.station_arrosage.icone, ok: () => sortePosee(state, DATA.ARROSAGE.BLOC), bois: true,
+    corps: () => renderArrosage(),
   },
   // Meubles de la maison (intérieur) : chacun ouvre sa fenêtre, dans le cadre bois.
   // Le four : deux onglets, les aliments (pains, tartes…) et les objets (la fonte des lingots).

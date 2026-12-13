@@ -13,8 +13,9 @@ import {
 import { assert, assertEqual, test } from './aide.mjs';
 
 const B = DATA.ATELIER.BLOCS;
-// (le coffre de construction et le gestionnaire de coffres, dessinés comme des meubles, sont des coffres : d'aucune pièce)
-const MEUBLES = Object.keys(B).filter((k) => B[k].meuble && !B[k].coffre && !B[k].gestionnaire);
+// (le coffre de construction et le gestionnaire de coffres, dessinés comme des meubles, sont des coffres, et la station
+// d'arrosage commande les asperseurs : d'aucune pièce)
+const MEUBLES = Object.keys(B).filter((k) => B[k].meuble && !B[k].coffre && !B[k].gestionnaire && !B[k].arrosage);
 
 // un stockage simulé (localStorage)
 function stockage() {

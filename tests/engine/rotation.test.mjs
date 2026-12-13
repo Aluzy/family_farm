@@ -16,7 +16,7 @@ import { assert, assertEqual, garden, test } from './aide.mjs';
 
 const B = DATA.ATELIER.BLOCS;
 // Les meubles qui se posent au sol (les tableaux s'accrochent à un mur)
-const MEUBLES = Object.keys(B).filter((k) => B[k].meuble && B[k].sur !== 'mur' && !B[k].gestionnaire); // (le gestionnaire de coffres ne tourne pas)
+const MEUBLES = Object.keys(B).filter((k) => B[k].meuble && B[k].sur !== 'mur' && !B[k].gestionnaire && !B[k].arrosage); // (le gestionnaire de coffres, la station d'arrosage ne tournent pas)
 const TABLEAUX = Object.keys(B).filter((k) => B[k].meuble && B[k].sur === 'mur');
 
 // Une partie au niveau maximal, avec le foyer (une pièce close de 8 × 6 cases, ses paillasses en haut).
@@ -87,7 +87,7 @@ function etage() {
 
 test('A-1 : à l\'étage, chaque meuble qui s\'y pose tourne ; l\'emprise suit le sens ; reprendre rend le sens', () => {
   const { s, t, W } = etage();
-  const meubles = ETAGE_BLOCS.filter((k) => B[k].meuble && B[k].sur !== 'mur' && !B[k].gestionnaire);
+  const meubles = ETAGE_BLOCS.filter((k) => B[k].meuble && B[k].sur !== 'mur' && !B[k].gestionnaire && !B[k].arrosage);
   assert(meubles.includes('meuble_lit_adulte') && meubles.includes('refrigerateur'), 'les lits montent, le réfrigérateur aussi');
   for (const sorte of meubles.filter((k) => (B[k].largeur || 1) <= 2 && (B[k].hauteur || 1) <= 2)) {
     addItem(s, B[sorte].objet, 1);

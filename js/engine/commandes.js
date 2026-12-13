@@ -205,6 +205,7 @@ import { acheterAuCommerce, choisirLettres, commanderAuCommerce, ouvrirCommerce,
 import { epinglerLigne, noterLigne, renommerEtNoter } from './chronique.js';
 import { nomsDe } from './noms.js';
 import { engraisser, jeterAuCompost } from './compost.js';
+import { chargerStation } from './ile/station-arrosage.js';
 import { ameliorerStation, buildStation, cancelMilling, cancelQueued, startMilling, startRecipe, stopCurrent } from './kitchen.js';
 import { buildFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, upgradeFridge } from './fridge.js';
 import { deposerBoite, reprendreBoite } from './repas.js';
@@ -604,6 +605,8 @@ export const COMMANDES = {
   'banque.rendre': { args: { objet: 'objet' }, executer: (state, { objet }) => rendreDeLaBanque(state, objet) },
   'massif.cueillir': { args: { case: 'case' }, executer: (state, { case: c }) => cueillirMassif(state, c) },
   'compost.jeter': { args: { case: 'case', objet: 'objet', quantite: 'quantite' }, executer: (state, { case: c, objet, quantite }) => jeterAuCompost(state, c, objet, quantite) },
+  // (la station d'arrosage : y charger l'engrais du sac, ile/station-arrosage.js)
+  'arrosage.charger': { args: { quantite: 'quantite' }, executer: (state, { quantite }) => chargerStation(state, quantite) },
   'potager.engrais': { args: { parcelle: 'texte' }, executer: (state, { parcelle }) => engraisser(state, parcelle) },
   'tonnelet.remplir': { args: { case: 'case', objet: 'objet' }, executer: (state, { case: c, objet }) => remplirTonnelet(state, c, objet) },
   'arrosoir.remplir': {
