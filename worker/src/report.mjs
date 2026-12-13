@@ -97,7 +97,7 @@ export const GAME_ACTIONS = {
   'port-livrer': 'Livrer à un contrat d\'export',
   'port-apporter': 'Apporter des matériaux au chantier du port',
   'port-agrandir': 'Agrandir le port (le niveau suivant)',
-  // (fiche I2b : la charrette du village)
+  // (le portage vers le port)
   'portage-charger': 'Charger pour le port (sur la ferme)',
   'portage-recoltes': 'Charger les récoltes pour le port',
   'portage-reprendre': 'Reprendre à la ferme ce qui était chargé',
