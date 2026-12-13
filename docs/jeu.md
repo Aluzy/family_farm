@@ -795,7 +795,13 @@ débloquent des plans, des projets, des machines.
 - **Les noms** (`js/engine/noms.js`) : l'île, le village (au `NOMS.VILLAGE_A`-ième villageois), chaque commerce, chaque
   maison si l'on veut ; modifiables, la chronique garde le nom du jour.
 - **L'encyclopédie** (`js/engine/encyclopedie.js`, `encyclopedie_ferme_familiale.json`) et **le naturaliste**
-  (`js/engine/naturaliste.js`) : ce qu'on a découvert.
+  (`js/engine/naturaliste.js`) : ce qu'on a découvert. Le JSON dit les notions en prose ; ce qui est une donnée est
+  tiré des données à la compilation (`scripts/encyclopedie/fiches.mjs`, `node scripts/build-encyclopedie.mjs`) :
+  la fiche de chaque objet (d'où il vient, à quoi il sert, son effet, son prix, le niveau qui le débloque), les
+  tableaux des effets des plats et de l'équipement, le catalogue de l'Atelier par onglet du mode Construire, et une
+  page pour chaque objet que le JSON ne décrit pas. Le livre a une recherche (sans accents, sur les pages déjà
+  découvertes). Un test (`tests/engine/encyclopedie-fiches.test.mjs`) vérifie que chaque objet dit d'où il vient et
+  que le texte n'emploie plus les mots du jeu d'avant.
 
 ---
 

@@ -33,3 +33,5 @@
 !js/ui/competences.js
 !scripts/ile/**/*.mjs
 !tests/engine/ile*.test.mjs
+!scripts/encyclopedie/fiches.mjs
+!tests/engine/encyclopedie-fiches.test.mjs

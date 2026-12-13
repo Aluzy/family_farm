@@ -33,6 +33,7 @@ import { dirname, join } from 'node:path';
 import { DATA } from '../js/engine/catalog.js';
 import { formatNumber } from '../js/engine/format.js';
 import { erreurCondition } from '../js/engine/decouverte.js';
+import { entreesGenerees, ficheObjet, objetsDesEntrees } from './encyclopedie/fiches.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const jsonPath = join(here, 'encyclopedie_ferme_familiale.json');
@@ -41,6 +42,17 @@ const htmlPath = join(here, 'encyclopedie.html');
 const jeuPath = join(here, 'js', 'encyclopedie.generated.js');
 
 const data = JSON.parse(readFileSync(jsonPath, 'utf8'));
+
+// La refonte, lot 1 (scripts/encyclopedie/fiches.mjs) : les entrées tirées des données s'ajoutent à leur catégorie
+// (les objets sans page, le catalogue de l'Atelier, les tableaux des effets), et chaque entrée qui décrit des objets
+// reçoit leur fiche (d'où ils viennent, à quoi ils servent, leur effet, leur prix).
+const couverts = new Set(data.categories.flatMap((c) => c.entrees.flatMap((e) => (e.decouverte || []).map((d) => d.split(':')[1]))));
+for (const { categorie, entree: g } of entreesGenerees(couverts)) {
+  const c = data.categories.find((x) => x.id === categorie);
+  if (!c) throw new Error(`Une entrée générée vise une catégorie inconnue : ${categorie}`);
+  c.entrees.push(g);
+}
+const fichesDe = (e) => (e.objets || objetsDesEntrees(e)).map(ficheObjet).filter(Boolean);
 const page = readFileSync(htmlPath, 'utf8');
 
 const esc = (s) => String(s)
@@ -138,6 +150,8 @@ const pourLeJeu = (livre) => ({
     nom: c.nom,
     entrees: c.entrees.map((e) => ({
       id: e.id, terme: e.terme, description: remplir(e.description, e.id), liens: e.liens || [], decouverte: e.decouverte,
+      ...(fichesDe(e).length ? { fiche: fichesDe(e) } : {}),
+      ...(e.tableau ? { tableau: e.tableau } : {}),
       ...(VISUELS[e.id] ? { visuels: VISUELS[e.id] } : {}),
       ...(ICONES[e.id] ? { icones: ICONES[e.id]() } : {}),
     })),
@@ -166,9 +180,13 @@ function entree(e) {
   const k = 3;
   const dessins = (VISUELS[e.id] || []).map((v) => `<span class="bete" role="img" aria-label="${esc(e.terme)}" style="width:${v.w * k}px;height:${v.h * k}px;background:url(assets/${v.image}) ${-v.x * k}px 0/${v.l * k}px ${v.hh * k}px no-repeat"></span>`).join('')
     + (ICONES[e.id] ? ICONES[e.id]().map((i) => `<span class="poisson">${i}</span>`).join('') : '');
-  return `        <article class="entry" id="${e.id}" data-search="${esc(`${e.terme} ${description}`.toLowerCase())}">
+  const fiches = fichesDe(e);
+  const ficheHtml = fiches.map((f) => `<dl class="fiche">${fiches.length > 1 ? `<dt class="fiche-titre">${esc(`${f.icone || ''} ${f.nom}`.trim())}</dt>` : ''}${f.lignes.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`).join('');
+  const tableHtml = e.tableau ? `<div class="tableau"><table><thead><tr>${e.tableau.colonnes.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${e.tableau.lignes.map((l) => `<tr>${l.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const cherche = [e.terme, description, ...fiches.flatMap((f) => f.lignes.flat()), ...(e.tableau ? e.tableau.lignes.flat() : [])].join(' ');
+  return `        <article class="entry${e.tableau ? ' large' : ''}" id="${e.id}" data-search="${esc(cherche.toLowerCase())}">
           ${dessins ? `<div class="betes">${dessins}</div>\n          ` : ''}<h3>${esc(e.terme)}</h3>
-          <p>${esc(description)}</p>
+          ${description ? `<p>${esc(description)}</p>` : ''}${ficheHtml}${tableHtml}
           ${liens.length ? `<div class="links">${liens.join('')}</div>` : ''}
         </article>`;
 }
