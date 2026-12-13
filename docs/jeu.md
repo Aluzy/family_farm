@@ -497,7 +497,7 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   au survol et aux lecteurs d'écran.
   Le lot C fait de même pour l'amitié et la journée : la jauge et ses points (le palier suivant au survol), 🤝 sans
   bouder ; ses goûts en pastilles (❤️ 👍 👎 et les objets ; « ? » tant qu'on n'en connaît aucun) ; le présent qu'il
-  garde (🎁 3 🪵), sa demande (📜 4 🪨 · 0/4) ; deux gestes, 🎁 Offrir et 🍽️ Inviter ; ses liens, un portrait, le
+  garde (🎁 3 🪵), sa demande (📋 4 🪨 · 0/4) ; deux gestes, 🎁 Offrir et 🍽️ Inviter ; ses liens, un portrait, le
   prénom et l'icône du lien (aucune ligne tant qu'il ne connaît personne) ; sa journée dans l'en-tête (😴 au repos,
   🍽️ −2 ou 🍲 +1 selon son repas, 🍽️ 😴 sans repas à midi).
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
@@ -730,7 +730,7 @@ et `js/engine/abri-depart.js` (l'abri que se bâtit le joueur automatique). La m
   finit** (ou est passé) et ne le répètent pas. Une première semaine écrite de six jours (les outils, la nature, la
   cuisine, le potager, l'île, le village), puis des objectifs tirés à la mesure du niveau, chacun sa récompense ; un
   jour pas fini reste. **Un objectif se change, une fois par jour, la première semaine aussi** (`TIRES.CHANGER`) : une
-  tâche impossible ne bloque jamais le carnet. Le carnet s'ouvre depuis l'entrée 📜 Jour du menu latéral (§ 12).
+  tâche impossible ne bloque jamais le carnet. Le carnet s'ouvre depuis l'entrée 🎯 Jour du menu latéral (§ 12).
 
 ### 10.3 Plus d'arbre des technologies : l'XP
 
@@ -812,10 +812,11 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     plus petite que le hublot (`--hud-px-carte`) ;
   - en haut à droite, le hublot de l'heure, le jour et le mois ;
   - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
-    Construire, le port (une fois ouvert), la carte de l'île ; 📜 Jour N (le carnet des objectifs, les
-    faits en pastille), les notifications, 🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ;
-    l'Encyclopédie, la chronique, les Options. Ni « Carte de la ferme » (fermer une fenêtre y ramène), ni l'Inventaire
-    (la roue du sac 🎒 ouvre tout le sac ; le gestionnaire de coffres, tous les coffres), ni le port fermé, ni pastille
+    Construire, la carte de l'île ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
+    🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ; l'Encyclopédie, 📜 la chronique,
+    📋 les demandes (tant qu'il y en a), les Options : une icône par entrée. Ni « Carte de la ferme » (fermer une
+    fenêtre y ramène), ni l'Inventaire (la roue du sac 🎒 ouvre tout le sac ; le gestionnaire de coffres, tous les
+    coffres), ni le port (on ne vend qu'à son comptoir, à 3 cases au plus : il se touche sur la carte), ni pastille
     ou enveloppe sur l'écran ;
   - **la boussole** s'épingle depuis la carte de l'île (« 📌 Épingler la boussole », `state.monde.epingle`, faux par
     défaut) : elle reste alors à l'écran et montre la maison, même tout près. **Un appui long la décroche** : elle suit

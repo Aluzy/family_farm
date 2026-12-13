@@ -703,9 +703,9 @@ function ongletBouton(t, current, alertes) {
   return `<button type="button" class="nav-btn${t.id === current ? ' active' : ''}" data-action="switch-tab" data-tab="${t.id}" title="${t.label}" aria-label="${label}"${t.id === current ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${t.icon}${badge}</span><span class="nav-label">${t.label}</span></button>`;
 }
 
-// Le menu : Construire, le port (une fois ouvert), la carte de l'île ; le jour et ses objectifs, les
-// notifications, les villageois, les amis ; l'Encyclopédie, la chronique, les demandes ; les Options. (« Carte de la
-// ferme » n'y est plus : fermer une fenêtre y ramène ; le port fermé non plus : son comptoir se touche sur la carte.)
+// Le menu : Construire, la carte de l'île ; 🎯 le jour et ses objectifs, les notifications, les villageois, les amis ;
+// l'Encyclopédie, 📜 la chronique, 📋 les demandes ; les Options. (« Carte de la ferme » n'y est plus : fermer une
+// fenêtre y ramène ; le port non plus : on ne vend qu'à son comptoir, qui se touche sur la carte.)
 export function renderTabbar() {
   const current = ['inventaire', 'atelier', 'comptoir'].includes(stageWindow) ? stageWindow : FERME_LINKS.includes(activeTab) ? 'ferme' : activeTab;
   const amis = amisNouveaux();
@@ -727,8 +727,9 @@ export function renderTabbar() {
     nav,
     NAV_TABS.map((id) => TABS.find((t) => t.id === id))
       // (la carte de la ferme : fermer une fenêtre y ramène ; l'Inventaire : la roue du sac 🎒, en bas à gauche de la
-      // carte, ouvre tout le sac, et le gestionnaire de coffres, les coffres ; sans Phaser, la Ferme reste une liste)
-      .filter((t) => !((t.id === 'ferme' || t.id === 'inventaire') && stageUsable()))
+      // carte, ouvre tout le sac, et le gestionnaire de coffres, les coffres ; le port : on ne vend qu'à son comptoir,
+      // qui se touche sur la carte ; sans Phaser, ils restent des listes)
+      .filter((t) => !(['ferme', 'inventaire', 'comptoir'].includes(t.id) && stageUsable()))
       // (le port fermé : pas d'entrée, son comptoir se touche sur la carte)
       // (les notifications : plus bas, avec le jour, les villageois et les amis)
       .filter((t) => tabAvailable(t.id) && t.id !== 'notifications')
