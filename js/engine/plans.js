@@ -7,8 +7,9 @@ import { hache } from './hache.js';
    Chaque pays (COLLECTIONS : la forêt, la côte, le marais, la montagne, la prairie) a sa collection de
    meubles de jardin, dont la recette de l'Atelier ne se fait qu'une fois son plan trouvé (ATELIER.RECETTES
    [].plan, js/engine/atelier.js recetteDebloquee). On les trouve :
-     - en explorant : la première fois qu'on passe dans un biome du pays, hors de la ferme, le plan du premier
-       meuble de la collection qu'on n'a pas encore (trouverPlanBiome ; la page l'annonce, js/ui/plans.js) ;
+     - en explorant l'île : la première fois qu'on passe dans un paysage du pays (ou à son bord), le plan du premier
+       meuble de la collection qu'on n'a pas encore, puis de nouveau PLANS.ATTENTE jours plus tard
+       (trouverPlanBiome ; la page l'annonce, js/ui/stage.js) ;
      - une récompense de palier ou de vocation (offrirPlan), annoncée au matin.
    (Le plan qu'offrait un ami d'un hameau de ce pays est retiré à la bascule, I9h.)
 
@@ -72,15 +73,18 @@ export function collection(state, cid) {
 
 // Le personnage passe dans le biome `biome` (hors de la ferme : `dehors`) : la première fois pour ce pays, il
 // trouve le plan du premier meuble qu'on n'a pas. → { id, collection, phrase } ou null.
+// Sur l'île (js/ui/stage.js, par le biome de la case et de ses voisines) : de nouveau PLANS.ATTENTE jours après le
+// dernier plan trouvé dans ce pays, tant qu'il en reste.
 export function trouverPlanBiome(state, biome, dehors = true) {
   if (!dehors || !biome) return null;
   const c = collectionDuBiome(biome);
   if (!c) return null;
   const P = plansDe(state);
-  if (P.explores[c.id]) return null;
+  const deja = P.explores[c.id];
+  if (Number.isInteger(deja) && jourDe(state) - deja < (Number(PLANS.ATTENTE) || Infinity)) return null;
   const id = prochain(state, c);
-  P.explores[c.id] = jourDe(state);
   if (!id) return null;
+  P.explores[c.id] = jourDe(state);
   apprendre(state, id, null);
   P.connus[id].annonce = true;   // (annoncé sur-le-champ par la page)
   const rnd = mulberry32(hache(`plan:${id}`)), L = PLANS.TROUVE;

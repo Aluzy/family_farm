@@ -35,7 +35,8 @@ import { absoluteHours } from '../engine/clock.js';
 import { farmMap, farmTerrain, tileCount, voirRegion } from '../engine/terrain.js';
 import { MONDE } from '../engine/monde.js';
 import { boussoleMontree, voirAutour, vuDe } from '../engine/monde-vu.js';
-import { noterPaysages } from '../engine/encyclopedie.js';
+import { noterPaysages, paysagesAutour } from '../engine/encyclopedie.js';
+import { trouverPlanBiome } from '../engine/plans.js';
 import { carteMondeVu } from './carte-monde.js';
 import { vitesseSurCase } from '../engine/dehors.js';
 import { notify } from './toasts.js';
@@ -858,6 +859,13 @@ function stageIci(tile) {
   noterIci(state, tile);
   // (les paysages de la case et de ses voisines : leur page de l'Encyclopédie)
   if (noterPaysages(state, tile)) persistState();
+  // (les plans de collection du pays : js/engine/plans.js trouverPlanBiome, annoncés sur-le-champ)
+  for (const b of paysagesAutour(state, tile)) {
+    const plan = trouverPlanBiome(state, b);
+    if (!plan) continue;
+    notify(`📜 ${plan.phrase} Il se fabrique désormais à l'Atelier.`, { kind: 'info', cible: { fenetre: 'atelier' } });
+    persistState();
+  }
   if (voirAutour(state, tile, { nuit: nightActive(state) }) > 0) { persistState(); carteMondeVu(); }
   expedition(tile);
 }

@@ -71,16 +71,24 @@ export function noterEncyclopedie(state, evenement) {
   state.encyclopedie.evenements[evenement] = true;
 }
 
+// Les paysages (biomes) de la case `t` de l'île et de ses quatre voisines, sans doublon : [biome].
+export function paysagesAutour(state, t) {
+  if (!Number.isInteger(t)) return [];
+  const W = ILE.TAILLE,
+    out = [];
+  for (const c of [t, t - 1, t + 1, t - W, t + W]) {
+    const b = biomeDeLaCase(state, c);
+    if (b && !out.includes(b)) out.push(b);
+  }
+  return out;
+}
+
 // Les paysages de la case `t` de l'île et de ses quatre voisines (on ne marche ni sur la mer ni sur un lac : on les
 // voit du bord) : « biome:<biome> » pour chacun (la page du paysage, la collection du naturaliste). Appelé à chaque
 // case où passe le personnage (js/ui/stage.js stageIci). → vrai si un paysage est nouveau.
 export function noterPaysages(state, t) {
-  if (!Number.isInteger(t)) return false;
-  const W = ILE.TAILLE;
   let neuf = false;
-  for (const c of [t, t - 1, t + 1, t - W, t + W]) {
-    const b = biomeDeLaCase(state, c);
-    if (!b) continue;
+  for (const b of paysagesAutour(state, t)) {
     const ev = state.encyclopedie && state.encyclopedie.evenements;
     if (ev && ev[`biome:${b}`]) continue;
     noterEncyclopedie(state, `biome:${b}`);

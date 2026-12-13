@@ -28,6 +28,14 @@ test('plans : chaque meuble de collection a un plan, un style, une recette verro
   assertEqual(deNom('Pergola fleurie'), 'de la pergola fleurie');
 });
 
+test('plans : chaque pays a un paysage de l\'île ; chaque plan se trouve en explorant', () => {
+  const vus = new Set();
+  for (const c of Object.values(PLANS.COLLECTIONS)) {
+    assert(c.biomes.length && c.biomes.every((b) => DATA.ILE.BIOMES.includes(b)), `${c.nom} : ${c.biomes}`);
+    for (const b of c.biomes) { assert(!vus.has(b), `${b} : un seul pays`); vus.add(b); }
+  }
+});
+
 test('plans : en explorant, un plan par pays (le premier passage hors de la ferme)', () => {
   const s = garden();
   assertEqual(trouverPlanBiome(s, 'foret', false), null, 'sur la ferme : rien');
@@ -37,7 +45,11 @@ test('plans : en explorant, un plan par pays (le premier passage hors de la ferm
   assert(planConnu(s, r.id) && recetteDebloquee(s, r.id));
   assertEqual(trouverPlanBiome(s, 'foret', true), null, 'une fois par pays');
   assertEqual(trouverPlanBiome(s, 'riviere', true), null, 'un biome sans collection');
+  s.day += PLANS.ATTENTE;
+  assertEqual(trouverPlanBiome(s, 'foret', true).id, PLANS.COLLECTIONS.foret.plans[1], 'ATTENTE jours plus tard : le suivant');
+  s.day += PLANS.ATTENTE;
+  assertEqual(trouverPlanBiome(s, 'foret', true), null, 'la collection complète');
   assertEqual(trouverPlanBiome(s, 'plage', true).collection, 'cote', 'la plage : la côte');
   assertEqual(plansAAnnoncer(s), [], 'déjà annoncés sur-le-champ');
-  assertEqual(collection(s, 'foret').map((x) => x.connu), [true, false]);
+  assertEqual(collection(s, 'foret').map((x) => x.connu), [true, true]);
 });

@@ -81,10 +81,12 @@ test('l\'aide de l\'île : sa fiche, le grand monde, les règles ; aucune trace 
   const s = partieIle();
   const f = ficheIle(s);
   const titres = f.lignes.map(([t]) => t);
-  for (const t of ['Le port', 'Le bac', 'Les commandes du bac', 'L\'import', 'Le chemin et le portage', 'Les villageois', 'Les tâches', 'Le tableau', 'L\'amitié', 'Les liens', 'Les traits', 'La part', 'Le coffre commun', 'Les vocations', 'Les fêtes', 'Les projets', 'La chronique et les noms', 'Les commerces', 'La mercerie']) {
+  for (const t of ['Le port', 'Le bac', 'Les commandes du bac', 'Le chemin', 'Les niveaux du port', 'Les villageois', 'Les tâches', 'Le tableau', 'L\'amitié', 'Les liens', 'Les traits', 'La part', 'Le coffre commun', 'Les vocations', 'Les fêtes', 'Les projets', 'La chronique et les noms', 'Les commerces', 'La mercerie']) {
     assert(titres.includes(t), `la fiche dit « ${t} »`);
   }
   assertEqual(fautes(f, 'ficheIle'), [], 'la fiche de l\'île');
+  // (le port achète et ne vend rien ; le bac n'apporte ni import ni villageois : docs/jeu.md § 9.4)
+  for (const [t, x] of [...f.lignes, ['règles', reglesIle(s).commerce]]) assert(!/import|débarque|le bac amène|seul commerce/i.test(x), `« ${t} » sans le port d'avant`);
   assertEqual(fautes(reglesIle(s), 'reglesIle'), [], 'les règles');
   assertEqual(fautes(sourceEquipementIle, 'equipement'), []);
   // (le grand monde, js/ui/aide.js : sans les hameaux, leurs habitants, la visite, les invitations ni la calèche ;
@@ -103,7 +105,7 @@ test('le livre de l\'île : sans le récit ni les hameaux ; les entrées neuves 
   const ids = new Set(ile.flatMap((c) => c.entrees.map((e) => e.id)));
   for (const c of ['ile', 'hameaux', 'secrets', 'commerce', 'faune']) assert(!ile.some((x) => x.id === c), `la catégorie ${c} sort`);
   for (const id of ['maurice', 'odile', 'le_gue', 'comptoir', 'courrier', 'carnet', 'veillee_lune', 'hameaux', 'habitants']) assert(!ids.has(id), `${id} sort`);
-  for (const id of ['port', 'bac', 'commandes_bac', 'guide_projet_port', 'chemins_et_gues', 'portage', 'village', 'maison_libre', 'villageois', 'taches', 'tableau_villageois', 'part', 'coffre_commun', 'amitie_villageois', 'liens_villageois', 'traits', 'commerces', 'vocations', 'fetes_village', 'projets_village', 'chronique', 'noms']) {
+  for (const id of ['port', 'bac', 'commandes_bac', 'guide_projet_port', 'chemins_et_gues', 'village', 'maison_libre', 'villageois', 'taches', 'tableau_villageois', 'part', 'coffre_commun', 'amitie_villageois', 'liens_villageois', 'traits', 'commerces', 'vocations', 'fetes_village', 'projets_village', 'chronique', 'noms']) {
     assert(ids.has(id), `l'entrée neuve ${id}`);
   }
   for (const id of ['tente', 'lanterne_tempete', 'b_foret', 'pain']) assert(ids.has(id), `${id} reste`);
