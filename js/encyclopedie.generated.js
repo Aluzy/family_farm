@@ -1297,13 +1297,12 @@ export const ENCYCLOPEDIE = {
     {
      "id": "port",
      "terme": "Le port",
-     "description": "Au bout du chemin qui sort de la ferme, sur la côte : le quai, la cale et la halle. C'est le seul commerce de l'île. Au comptoir, sous la halle (dès le niveau 3, de 6 h à 21 h, à 3 cases au plus), on vend tout ce qui se vend, au prix de vente et sans limite : le bac emporte tout, il n'y a pas d'entrepôt. On y achète les semences que ton niveau a débloquées. Ce qu'on vend, on l'apporte : ce qui est chargé se vend d'un coup sous la halle. Le prix d'achat d'une semence monte un peu à chaque achat et redescend à chaque vente, sans passer sous un plancher. La carte du monde le montre, la boussole y mène.",
+     "description": "Il se bâtit : son comptoir (Atelier : 6 planches, 6 bois, 12 pierres) se pose sur une case de la rive et devient un ponton vers la mer et une halle sur la terre, le comptoir au milieu. Un seul par île. Il n'ouvre qu'une fois le village fondé, de 6 h à 21 h, à 3 cases au plus du comptoir. Il achète et ne vend rien : on y vend ce qu'on y a porté, au prix de vente et sans limite. Les graines, les outils et les matériaux viennent de l'île. Le développer est un projet du village.",
      "liens": [
       "bac",
       "commandes_bac",
-      "import",
-      "niveaux_port",
-      "chemin_port",
+      "guide_projet_port",
+      "chemins_et_gues",
       "portage"
      ],
      "decouverte": [
@@ -1313,11 +1312,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bac",
      "terme": "Le bac",
-     "description": "Le bateau du port. Il accoste tous les 3 jours, de 9 h à 17 h, le long du quai : la cloche sonne, le calendrier marque ses jours (⛴️). Il emporte les caisses de ce qui a été vendu depuis son dernier passage, apporte ses commandes, livre ce qu'on a importé, et c'est lui qui amène les villageois.",
+     "description": "Le bateau du port. Il accoste tous les 3 jours, de 9 h à 17 h, le long du ponton : la cloche sonne, le calendrier marque ses jours (⛴️). Il emporte les caisses de ce qui a été vendu depuis son dernier passage et apporte ses commandes. Les villageois, eux, arrivent sur la place du village.",
      "liens": [
       "port",
       "commandes_bac",
-      "import",
       "villageois"
      ],
      "decouverte": [
@@ -1338,55 +1336,12 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "import",
-     "terme": "Le catalogue d'import",
-     "description": "Ce que l'île ne donne pas se commande au port, un rang par niveau du port : les jeunes arbres fruitiers et les plants de vigne ; le cacao, la vanille, le café, le sucre et les épices ; une poule, un mouton, une vache ; les plans des meubles de collection ; des graines de fleurs rares. Ce que ton niveau débloquait le reste (un jeune arbre demande le Verger, une bête son bâtiment et sa place). Une commande se paie d'avance et arrive au passage suivant du bac : à l'inventaire, une bête à son bâtiment (son prix rendu s'il n'y a plus de place), un plan appris.",
-     "liens": [
-      "port",
-      "bac",
-      "niveaux_port",
-      "verger"
-     ],
-     "decouverte": [
-      "depart"
-     ]
-    },
-    {
-     "id": "niveaux_port",
-     "terme": "Les niveaux du port",
-     "description": "Le port grandit en cinq niveaux. Chacun se paie en pièces et en matériaux apportés au chantier du port (des planches, des pierres, puis des lingots de fer et de cuivre ; le niveau 2 : 1 800 pièces, 24 planches, 16 pierres), en une ou plusieurs fois. Chaque niveau allonge le quai, ouvre un rang du catalogue d'import, apporte plus de commandes par passage et accueille plus de villageois.",
-     "liens": [
-      "port",
-      "import",
-      "commandes_bac",
-      "villageois",
-      "lingot"
-     ],
-     "decouverte": [
-      "depart"
-     ]
-    },
-    {
-     "id": "chemin_port",
-     "terme": "Le chemin du port",
-     "description": "De la porte de l'abri à la sortie de la ferme, puis de la sortie au port : des blocs de chemin qui t'appartiennent. Tu les poses, les reprends et les déplaces en mode Construire, sur la ferme comme dehors ; dehors se posent aussi les pas japonais, les lanternes, les réverbères, les barrières, les bancs et le pont de planches, qui passe une rivière. Sur un chemin, on va 100 % plus vite, à pied comme à cheval. Le port est loin : le cheval et le chemin raccourcissent l'aller.",
-     "liens": [
-      "chemins_et_gues",
-      "port",
-      "portage",
-      "cheval"
-     ],
-     "decouverte": [
-      "depart"
-     ]
-    },
-    {
      "id": "portage",
      "terme": "Porter au port",
      "description": "Ce qu'on vend au port, on l'y porte. Chaque objet a un volume (un ; le bois et les planches 2, la pierre, les minerais et les lingots 3). À la main, 12 volumes. On charge sur la ferme (la fenêtre du port, onglet Porter : de l'inventaire puis du réfrigérateur), on reprend sur la ferme, on décharge sous la halle : tout ce qui est chargé se vend. Les semences achetées vont droit à la ferme.",
      "liens": [
       "port",
-      "chemin_port",
+      "chemins_et_gues",
       "cheval"
      ],
      "decouverte": [
@@ -1403,7 +1358,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "village",
      "terme": "Le village",
-     "description": "On arrive sur une île vierge : un abri sur la terre de la ferme, un port au bout du chemin, et tout le reste à bâtir. Des villageois débarquent du bac, s'installent dans les maisons que tu leur bâtis, travaillent pour la ferme, se lient entre eux. Au troisième, le village reçoit un nom. Il n'y a pas d'histoire écrite : c'est toi qui fais celle de ton île, et la chronique la note.",
+     "description": "On arrive sur une île déserte, avec une tente : rien n'est bâti, ni ferme ni port. Le village naît quand on pose le panneau du village (la place) et qu'un premier villageois s'installe dans une maison libre. Les villageois travaillent, se lient, ouvrent des commerces ; la bourse du village paie ses projets (la mairie, l'école, le restaurant…). Au troisième, le village reçoit un nom. Il n'y a pas d'histoire écrite : c'est toi qui fais celle de ton île, et la chronique la note.",
      "liens": [
       "villageois",
       "maison_libre",
@@ -1422,7 +1377,7 @@ export const ENCYCLOPEDIE = {
      "liens": [
       "villageois",
       "piece_close",
-      "niveaux_port",
+      "guide_projet_port",
       "noms"
      ],
      "decouverte": [
@@ -1432,7 +1387,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "villageois",
      "terme": "Les villageois",
-     "description": "Ils débarquent du bac, un par passage, marchent jusqu'à leur maison et frappent. Chacun a son prénom, son visage, ses goûts et ses traits. Ils se lèvent, travaillent à leur tâche, mangent à midi et le soir, sortent, se saluent, causent entre eux, rentrent dormir. La nuit, chacun mange à la boîte à nourriture (ou au réfrigérateur, ou au garde-manger commun) et dort dans son lit ; mal nourri ou sans lit, il se repose le lendemain. Personne ne part. La carte du joueur compte les villageois : un appui, leur liste, puis la fiche de chacun.",
+     "description": "Ils arrivent sur la place du village, un au plus tous les 2 jours, quand une maison libre les attend et que la place a de la place. Chacun a son prénom, son visage, ses goûts et ses traits. Ils se lèvent, travaillent à leur tâche, mangent, sortent, se saluent, causent entre eux, rentrent dormir. Assez amis avec toi, ils peuvent avoir l'envie d'ouvrir un commerce. Personne ne part. Le menu latéral compte les villageois : un appui, leur liste, puis la fiche de chacun.",
      "liens": [
       "maison_libre",
       "taches",
@@ -1678,10 +1633,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "plans_ile",
      "terme": "Plans de collection",
-     "description": "Chaque pays de l'île a sa collection de meubles de jardin, dans son style : la forêt (le banc et la table en rondins), la côte (la chaise peinte, la jarre aux coquillages), le marais (la lanterne de papier, le bassin de pierre), la montagne (le banc et la jardinière de pierre), la prairie (la pergola fleurie). Leur recette ne se fait à l'Atelier qu'une fois leur plan trouvé : en explorant le pays, hors de la ferme ; les plans se commandent aussi au port (le catalogue d'import), et les paliers de l'île en offrent. Le carnet de plans, sous l'Atelier, montre ce que tu as trouvé.",
+     "description": "Certains meubles de jardin (le banc et la table en rondins, la chaise peinte, la pergola fleurie, le banc de pierre…) ne se fabriquent à l'Atelier qu'une fois leur plan connu. Les paliers de l'île en offrent un en récompense. Le carnet de plans, sous l'Atelier, montre ce que tu as trouvé.",
      "liens": [
       "styles_ile",
-      "import",
       "terrasse"
      ],
      "decouverte": [
@@ -1781,7 +1735,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "panneau_solaire",
      "terme": "Panneau solaire",
-     "description": "Produit de l'électricité à partir du soleil, de 7 h à 19 h seulement, stockée dans la batterie ; sans batterie (ou batterie pleine), il alimente directement les machines et les ateliers. Il se fabrique à l'Atelier (2 lingots de fer, 1 de cuivre, 2 planches) et se pose dehors, en mode Construire, une fois le foyer bâti. La ferme n'en a qu'un : il s'améliore en niveau, s'use durant son fonctionnement et peut être coupé par un interrupteur pour éviter cette usure.",
+     "description": "Produit de l'électricité à partir du soleil, de 7 h à 19 h seulement, rangée dans la batterie ; sans batterie (ou batterie pleine), il alimente directement les appareils. Il se fabrique à l'Atelier (2 lingots de fer, 1 de cuivre, 2 planches) et se pose dehors, en mode Construire. Il monte de niveau. Les chaînes de production demandent le panneau et la batterie posés ; le réfrigérateur s'en sert aussi. Le moulin, le four et la cuisinière s'en passent.",
      "liens": [
       "atelier",
       "mode_construire",
@@ -2004,11 +1958,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "verger",
      "terme": "Verger",
-     "description": "Les arbres fruitiers de la ferme : pommier, poirier, cerisier, abricotier et pêcher. Un jeune arbre se commande au port (le catalogue d'import, dès son premier rang : il arrive au passage suivant du bac) et se plante depuis sa fiche de l'Inventaire (« Planter », puis une case en surbrillance sur la carte), dehors, à au moins 3 cases d'un autre arbre planté. L'arbre passe par 4 dessins : jeune arbre, arbuste, arbre (5 nuits chacun), puis arbre en fruits, 15 nuits après sa plantation. Les fruits attendent sur l'arbre : un appui le cueille (6 fruits, un geste de cueillette, 20 XP), et l'arbre redonne ses fruits 3 nuits plus tard, toute l'année. Un villageois au verger les cueille aussi. Il ne s'arrose pas.",
+     "description": "Les arbres fruitiers : pommier, poirier, cerisier, abricotier et pêcher. Un jeune arbre se trouve parfois en cueillant un fruitier sauvage de l'île, et se plante depuis sa fiche de l'Inventaire (« Planter », puis une case en surbrillance sur la carte), à au moins 3 cases d'un autre arbre planté. L'arbre passe par 4 dessins : jeune arbre, arbuste, arbre (5 nuits chacun), puis arbre en fruits, 15 nuits après sa plantation. Les fruits attendent sur l'arbre : un appui le cueille (6 fruits, un geste de cueillette, 20 XP), et l'arbre redonne ses fruits 3 nuits plus tard, toute l'année. Un villageois au verger les cueille aussi. Il ne s'arrose pas.",
      "liens": [
       "pommier",
       "poirier",
-      "import",
       "mode_construire"
      ],
      "decouverte": [
@@ -2446,14 +2399,13 @@ export const ENCYCLOPEDIE = {
    "entrees": [
     {
      "id": "terre_sauvage",
-     "terme": "Terre sauvage",
-     "description": "La ferme de chaque partie : une terre de 144 × 114 cases tirée d'une graine (la même graine donne toujours la même ferme), sans aucun bâtiment. Des bois, des étangs, des rochers, des buissons et de l'herbe haute . Tout s'y ramasse, se fabrique et se bâtit bloc par bloc. Elle est posée au milieu du grand monde, dans une prairie ; son chemin de terre sort à l'est, vers les chemins du pays.",
+     "terme": "L'île",
+     "description": "Une île de 300 × 300 cases entourée par la mer, tirée d'une graine à la nouvelle partie puis gardée telle quelle. Six paysages : la mer, la plage, la prairie, la forêt, la lande et les lacs. Toutes les plantes y poussent à l'état sauvage, cultures et fruitiers compris ; des rochers, des gisements et des cristaux sur la lande. Elle est entièrement à toi : on bâtit, laboure et plante partout, sauf sur l'eau. On arrive au centre, dans une prairie, avec une tente ; ni ferme ni port n'y sont posés.",
      "liens": [
       "ramassage",
       "atelier",
       "mode_construire",
-      "carte",
-      "grand_monde"
+      "carte"
      ],
      "decouverte": [
       "depart"
@@ -2619,13 +2571,13 @@ export const ENCYCLOPEDIE = {
     {
      "id": "cheval",
      "terme": "Cheval et Écurie",
-     "description": "Le cheval vient à la ferme une fois l'Écurie construite, attiré par un licol et des friandises fabriqués à l'Atelier (deux cordes, des carottes et des pommes) : une enceinte de murs avec une porte sur le dehors, son râtelier (Atelier) et 2 cases libres. Sa case de la roue des outils te met en selle : tu vas 1,4 fois plus vite, sur la ferme comme dans tout le grand monde. Quand tu en descends, il rentre à l'Écurie. Chaque nuit il mange 2 paille s'il y en a. Le poteau d'attache et la corde de fibre (Atelier) ne servent pas encore : le cheval rentre toujours à l'Écurie.",
+     "description": "Le cheval vient une fois l'Écurie construite, attiré par un licol et des friandises fabriqués à l'Atelier (deux cordes, des carottes et des pommes) : une enceinte de murs avec une porte sur le dehors, son râtelier (Atelier) et 2 cases libres. Sa case de la roue des outils te met en selle : tu vas 1,4 fois plus vite. Quand tu en descends, il rentre à l'Écurie. Chaque nuit il mange 2 paille s'il y en a. Le poteau d'attache et la corde de fibre (Atelier) ne servent pas encore : le cheval rentre toujours à l'Écurie.",
      "liens": [
       "atelier",
       "murs",
       "paille",
       "fibre",
-      "grand_monde"
+      "terre_sauvage"
      ],
      "decouverte": [
       "objet:ratelier",
@@ -3081,7 +3033,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "lanterne",
      "terme": "Lanterne scintillante",
-     "description": "Un bloc qui éclaire autour de lui la nuit. Elle se fabrique à l'Atelier avec un champignon lumineux (il pousse dans les forêts du grand monde et luit la nuit) et deux bois, et se pose sur la ferme, dehors comme dans la maison.",
+     "description": "Un bloc qui éclaire autour de lui la nuit. Elle se fabrique à l'Atelier avec un champignon lumineux (des touffes qui poussent dans la forêt de l'île et luisent la nuit) et deux bois, et se pose dehors comme dans la maison.",
      "liens": [
       "atelier",
       "cristaux_lumineux",
@@ -3318,7 +3270,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bac_a_fleurs",
      "terme": "Bacs à fleurs",
-     "description": "Le bac rond, le bac carré et le bac long (sur deux cases) se fabriquent à l'Atelier (des planches, de la fibre, de la pierre) et se posent dehors comme un bloc. Un appui sur un bac vide y sème une graine de fleur (une seule espèce par bac) : on trouve ces graines, parfois, en cueillant les fleurs sauvages du grand monde. Elle fleurit en 3 nuits, sans arrosage ; la faux y coupe alors 2 à 3 fleurs, et le bac refleurit en 3 nuits, sans resemer. En fleurs, il attire les abeilles des ruches. Le pinceau du mode Construire le repeint, gratuitement : le bois naturel ou l'une des six couleurs des colorants.",
+     "description": "Le bac rond, le bac carré et le bac long (sur deux cases) se fabriquent à l'Atelier (des planches, de la fibre, de la pierre) et se posent dehors comme un bloc. Un appui sur un bac vide y sème une graine de fleur (une seule espèce par bac) : coquelicot, pavot, myosotis, lavande ou lupin, des graines qu'on trouve parfois en cueillant ces fleurs sur l'île. Elle fleurit en 3 nuits, sans arrosage ; la faux y coupe alors 2 à 3 fleurs, et le bac refleurit en 3 nuits, sans resemer. En fleurs, il attire les abeilles des ruches. Le pinceau du mode Construire le repeint, gratuitement : le bois naturel ou l'une des six couleurs des colorants.",
      "liens": [
       "abeilles",
       "ruche",
@@ -3381,7 +3333,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bassin",
      "terme": "Bassin",
-     "description": "Son plan se trouve au marais (une collection de plans) ; une case de bassin se fabrique ensuite à l'Atelier (3 pierres) et se pose dehors comme un bloc. Les cases posées côte à côte se raccordent en un seul bassin, cerclé d'une margelle de pierre taillée : on en fait un carré, une longue allée d'eau, un L… Son eau bouge comme celle des étangs, des nénuphars y poussent tout seuls, et l'on ne marche pas dedans.",
+     "description": "Un meuble de collection : sa recette demande son plan (voir les plans de collection). Une case de bassin se fabrique ensuite à l'Atelier (3 pierres) et se pose dehors comme un bloc. Les cases posées côte à côte se raccordent en un seul bassin, cerclé d'une margelle de pierre taillée : on en fait un carré, une longue allée d'eau, un L… Son eau bouge comme celle des lacs, des nénuphars y poussent tout seuls, et l'on ne marche pas dedans.",
      "liens": [
       "plans_ile",
       "mode_construire"
@@ -3483,8 +3435,8 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "recolte_du_monde",
-     "terme": "Couper et ramasser dans le grand monde",
-     "description": "Hors de la ferme, ce qui pousse et ce qui traîne se prend avec les gestes de la ferme. La hache abat les arbres des forêts, de la lande et du marais en 3 coups (un sapin lâche parfois une pomme de pin, un feuillu un gland), les buissons, les souches et les troncs couchés ; la pioche casse les rochers, les gros blocs et les éboulis de la montagne ; la faux fauche les fougères, la bruyère, les joncs, les roseaux et les oyats (de la fibre). À la main, on cueille les mûres des ronciers, on ramasse les champignons, les herbes de montagne, le bois flotté, les galets et les pierres, les coquillages, les étoiles de mer et les algues de la plage. Ce qui est pris revient quelques jours plus tard, si l'on est passé par là. Les falaises, les pitons, les rochers dans la mer et l'épave restent comme ils sont.",
+     "terme": "Récolter la nature",
+     "description": "Sur l'île, tout se prend avec les gestes de la ferme. La main ramasse les fleurs, les champignons, les cultures sauvages mûres, le bois et les pierres au sol, les coquillages, les étoiles de mer et les algues de la plage ; la hache coupe les arbres et les buissons ; la pioche casse les rochers, les gisements et les cristaux ; la faux fauche les herbes, les fougères, les roseaux et l'herbe haute (de la fibre) ; la canne pêche dans les lacs et la mer. Ce qui est coupé ne repousse pas tout seul : on replante sa graine, qu'une plante coupée ou cueillie donne une fois sur deux. Une roche cassée revient à sa place, et un fruitier sauvage cueilli refait ses fruits.",
      "liens": [
       "hache",
       "pioche",
@@ -3557,7 +3509,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "mures",
      "terme": "Mûres",
-     "description": "Dans les forêts du grand monde, les ronciers qui portent des mûres (noires ou rouges ; un roncier en fleur n'en a pas encore) se cueillent à la main : 2 à 4 mûres, pour un geste de cueillette. Le roncier reste là, sans fruits, et en porte de nouveau 3 à 5 jours plus tard ; la hache en main, il se coupe pour 1 bois. Elles se mangent fraîches (elles se gardent peu) ou se vendent.",
+     "description": "Sur l'île, dans la forêt, les ronciers qui portent des mûres (noires ou rouges ; un roncier en fleur n'en a pas encore) se cueillent à la main : 2 à 4 mûres, pour un geste de cueillette. La hache en main, le roncier se coupe pour 1 bois. Elles se mangent fraîches (elles se gardent peu) ou se vendent. Elles font partie de la collection « Cueillette des sous-bois ».",
      "liens": [
       "recolte_du_monde",
       "buissons"
@@ -3590,7 +3542,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "laisse_de_mer",
      "terme": "Étoiles de mer, algues et coquillages",
-     "description": "Sur les plages du grand monde, au bord de l'eau, la mer laisse des coquillages (une coquille Saint-Jacques, parfois un bulot avec), des étoiles de mer et des algues : un appui dessus, le personnage va les ramasser à la main. La mer en rapporte d'autres quelques jours plus tard. Ils ne se mangent pas : ils se vendent au port.",
+     "description": "Sur les plages de l'île, au bord de l'eau, la mer laisse des coquillages (une coquille Saint-Jacques, parfois un bulot avec), des étoiles de mer et des algues : un appui dessus, le personnage va les ramasser à la main. Les coquillages et les étoiles de mer servent à la jarre aux coquillages ; le reste se vend au port. Ils font partie de la collection « Trésors de la plage ».",
      "liens": [
       "recolte_du_monde"
      ],
@@ -4685,7 +4637,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "vigne",
      "terme": "Vigne",
-     "description": "Une culture pérenne de la Zone de culture : le plant de vigne se commande au port (le catalogue d'import, par 4, dès le niveau 6). Le pied grimpe le long de son tuteur et donne ses grappes de raisin noir au bout de 6 stades de croissance (un arrosage chacun) ; après la vendange (4 raisins), le pied reste dans sa parcelle, en feuillage, et refait ses grappes sans replanter : il repart de son stade 4 sur 6. Pour libérer la parcelle, la houe arrache une vigne qui n'est pas mûre.",
+     "description": "Une culture pérenne de la zone de culture. Le plant de vigne se trouve parfois en cueillant une vigne sauvage de l'île (sur la lande et dans la forêt). Le pied grimpe le long de son tuteur et donne ses grappes de raisin noir au bout de 6 stades de croissance (un arrosage chacun) ; après la vendange (4 raisins), le pied reste dans sa parcelle, en feuillage, et refait ses grappes sans replanter : il repart de son stade 4 sur 6. Pour libérer la parcelle, la houe arrache une vigne qui n'est pas mûre.",
      "liens": [
       "potager"
      ],
@@ -5468,7 +5420,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "autres_fruitiers",
      "terme": "Cerisier, abricotier, pêcher",
-     "description": "Arbres fruitiers permanents du verger, comme le pommier et le poirier : un jeune arbre se commande au port et se plante dans le sol. Ils donnent cerises, abricots et pêches, et fleurissent avant de porter leurs fruits.",
+     "description": "Arbres fruitiers du verger, comme le pommier et le poirier : un jeune arbre se trouve parfois en cueillant un fruitier sauvage de l'île, et se plante dans le sol. Ils donnent cerises, abricots et pêches, et fleurissent avant de porter leurs fruits.",
      "liens": [
       "verger",
       "pommier",
@@ -5681,7 +5633,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "La récolte de tournesol : undefined à chaque fois · Sur l'île : tournesol sauvage, à la main, 1 à 2 (la prairie)"
+         "Sur l'île : tournesol sauvage, à la main, 1 à 2 (la prairie)"
         ],
         [
          "Sert à",
@@ -5711,7 +5663,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "La récolte de vigne : undefined à chaque fois · Sur l'île : vigne sauvage, à la main, parfois (30 %) (la lande, la forêt)"
+         "Sur l'île : vigne sauvage, à la main, parfois (30 %) (la lande, la forêt)"
         ],
         [
          "Prix de vente",
@@ -6879,7 +6831,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "fromage_d_alpage",
      "terme": "Herbes, lait et fromage d'alpage",
-     "description": "Les herbes de montagne se cueillent à la main dans la montagne du grand monde (les touffes fleuries des pentes) ; elles se gardent 3 nuits. Dans l'Étable, le bouton « Nourrir les vaches aux herbes » les donne aux vaches : chaque nuit, une vache mange 1 herbe à la place de ses 2 pailles et donne du lait d'alpage au lieu du lait ; quand les herbes manquent, elle reprend sa paille. Sur une chaîne de production, 3 laits d'alpage font un fromage d'alpage, plus cher que le fromage frais. Le fromage d'alpage sert à la raclette.",
+     "description": "Les herbes de montagne se cueillent à la main sur la lande de l'île (des touffes fleuries) ; elles se gardent 3 nuits. Dans l'Étable, le bouton « Nourrir les vaches aux herbes » les donne aux vaches : chaque nuit, une vache mange 1 herbe à la place de ses 2 pailles et donne du lait d'alpage au lieu du lait ; quand les herbes manquent, elle reprend sa paille. Sur une chaîne de production, 3 laits d'alpage font un fromage d'alpage, plus cher que le fromage frais. Le fromage d'alpage sert à la raclette.",
      "liens": [
       "vache",
       "etable",
@@ -7288,10 +7240,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "pieces",
      "terme": "Pièces",
-     "description": "Monnaie du jeu, obtenue en vendant les surplus de la ferme au port (et en honorant les commandes du bac, au coffre commun quand un villageois y achète ce que tu as déposé), et dépensée au port : les semences, le catalogue d'import, les niveaux du port ; et pour les améliorations.",
+     "description": "La monnaie du jeu. On en gagne en vendant au port (et en honorant les commandes du bac), et quand un villageois ou un artisan achète au coffre commun ce que tu y as déposé. On en dépense aux comptoirs des commerces, en dons à la bourse du village (qui paie la place et les projets), pour le réfrigérateur et les améliorations. On part avec 450 pièces.",
      "liens": [
       "port",
-      "import",
       "coffre_commun"
      ],
      "decouverte": [
@@ -7763,7 +7714,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+1 graine à chaque récolte au potager pendant 6 h (frais du frigo : +1 graine à chaque récolte au potager pendant 9 h (frais du frigo))"
+         "+1 graine à chaque récolte au potager pendant 6 h (frais du frigo : +1 graine à chaque récolte au potager pendant 9 h)"
         ],
         [
          "Bonheur",
@@ -8049,7 +8000,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+1 graine à chaque récolte au potager pendant 6 h (frais du frigo : +1 graine à chaque récolte au potager pendant 9 h (frais du frigo))"
+         "+1 graine à chaque récolte au potager pendant 6 h (frais du frigo : +1 graine à chaque récolte au potager pendant 9 h)"
         ],
         [
          "Bonheur",
@@ -8207,7 +8158,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+25 % de vitesse à pied pendant 6 h (frais du frigo : +25 % de vitesse à pied pendant 9 h (frais du frigo))"
+         "+25 % de vitesse à pied pendant 6 h (frais du frigo : +25 % de vitesse à pied pendant 9 h)"
         ],
         [
          "Bonheur",
@@ -8289,7 +8240,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "−20 % de vitesse à pied pendant 4 h, +2 d'amitié à chaque première conversation du jour jusqu'au coucher (frais du frigo : −20 % de vitesse à pied pendant 6 h (frais du frigo), +2 d'amitié à chaque première conversation du jour jusqu'au coucher)"
+         "−20 % de vitesse à pied pendant 4 h, +2 d'amitié à chaque première conversation du jour jusqu'au coucher (frais du frigo : −20 % de vitesse à pied pendant 6 h, +2 d'amitié à chaque première conversation du jour jusqu'au coucher)"
         ],
         [
          "Bonheur",
@@ -8310,7 +8261,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "omelette_aux_champignons",
      "terme": "Omelette aux champignons",
-     "description": "Plat préparé à la cuisine à partir d'œufs et de champignons ramassés à la main dans les forêts du grand monde.",
+     "description": "Plat préparé à la cuisine à partir d'œufs et de champignons, ramassés à la main dans la forêt de l'île.",
      "liens": [
       "cuisine",
       "oeuf",
@@ -8332,7 +8283,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h (frais du frigo : +1 à chaque cueillette (mûres, champignon, châtaigne) pendant 12 h (frais du frigo))"
+         "+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h (frais du frigo : +1 à chaque cueillette (mûres, champignon, châtaigne) pendant 12 h)"
         ],
         [
          "Bonheur",
@@ -8353,7 +8304,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "poisson_grille",
      "terme": "Poisson grillé à l'ail",
-     "description": "Plat préparé à la cuisine à partir d'un poisson (de l'étang, d'un lac, d'une rivière ou de la mer) et d'ail.",
+     "description": "Plat préparé à la cuisine à partir d'un poisson (des lacs ou de la mer) et d'ail.",
      "liens": [
       "cuisine",
       "peche",
@@ -8435,11 +8386,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "creme_de_marrons",
      "terme": "Crème de marrons",
-     "description": "Plat préparé à la cuisine à partir de châtaignes et de miel (ou de sucre, qu'on commande au port). Les châtaignes se cueillent sur les châtaigniers des forêts du grand monde.",
+     "description": "Plat préparé à la cuisine à partir de châtaignes et de miel ou de sucre (le sucre est toujours à l'étal de l'épicerie). Les châtaignes se cueillent sur les châtaigniers de la forêt de l'île. L'épicier en fait aussi.",
      "liens": [
       "cuisine",
-      "miel",
-      "import"
+      "miel"
      ],
      "decouverte": [
       "objet:creme_marrons",
@@ -8474,12 +8424,11 @@ export const ENCYCLOPEDIE = {
     {
      "id": "tarte_aux_myrtilles",
      "terme": "Tarte aux myrtilles",
-     "description": "Plat cuit au four à partir de farine, de myrtilles et de miel (ou de sucre, qu'on commande au port). Les myrtilles se cueillent dans le grand monde.",
+     "description": "Plat cuit au four à partir de farine, de myrtilles et de miel ou de sucre (le sucre est toujours à l'étal de l'épicerie). Les myrtilles ne poussent pas sur l'île : la tarte ne se fait qu'avec celles qu'on a déjà.",
      "liens": [
       "four",
       "farine",
-      "miel",
-      "import"
+      "miel"
      ],
      "decouverte": [
       "objet:tarte_myrtilles",
@@ -8497,7 +8446,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+1 graine à chaque récolte au potager pendant 6 h (frais du frigo : +1 graine à chaque récolte au potager pendant 9 h (frais du frigo))"
+         "+1 graine à chaque récolte au potager pendant 6 h (frais du frigo : +1 graine à chaque récolte au potager pendant 9 h)"
         ],
         [
          "Bonheur",
@@ -8541,7 +8490,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h (frais du frigo : +1 à chaque cueillette (mûres, champignon, châtaigne) pendant 12 h (frais du frigo))"
+         "+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h (frais du frigo : +1 à chaque cueillette (mûres, champignon, châtaigne) pendant 12 h)"
         ],
         [
          "Bonheur",
@@ -8861,7 +8810,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "hache",
      "terme": "Hache",
-     "description": "Outil fabriqué une fois à l'Atelier. Hache en main, un appui sur un arbre de la ferme donne un coup : un geste de hache et 1 bois. L'arbre tombe au 3e coup. Sur la ferme, il laisse sa graine (une pomme de pin pour un sapin, un gland pour un autre arbre) et ne repousse pas : on replante sa graine où l'on veut. Dans le grand monde, il repousse de lui-même 5 à 8 jours plus tard, si l'on est passé par là. Les buissons de la ferme tombent d'un coup, avec leurs baies.",
+     "description": "Outil fabriqué à l'Atelier, puis amélioré (cuivre, fer, or, platine). Hache en main, un appui sur un arbre donne un coup : un geste de hache et 1 bois. L'arbre tombe au 3e coup (moins avec une meilleure hache) et ne repousse pas : il laisse sa graine une fois sur deux (une pomme de pin pour un conifère, un gland pour un feuillu, sa graine pour un autre arbre), qu'on replante où l'on veut. Elle coupe aussi les buissons, avec leurs baies.",
      "liens": [
       "graines_d_arbre",
       "bois_et_pierre",
@@ -8915,7 +8864,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "pioche",
      "terme": "Pioche",
-     "description": "Outil fabriqué une fois à l'Atelier. Pioche en main, un appui sur un rocher donne un coup : un geste de pioche et 1 pierre. Le rocher se casse au 3e coup et revient 1 à 3 jours plus tard. Dans le grand monde, elle casse aussi les rochers, les gros blocs et les éboulis de la montagne. Un caillou (un rocher d'une seule case) se ramasse aussi à la main, sans pioche : un appui dessus, et 1 pierre va dans l'inventaire. Elle brise aussi les gisements (leur minerai) et les cristaux de la montagne.",
+     "description": "Outil fabriqué à l'Atelier, puis amélioré (cuivre, fer, or, platine). Pioche en main, un appui sur un rocher donne un coup : un geste de pioche et 1 pierre. Le rocher se casse au 3e coup (moins avec une meilleure pioche) et revient 1 à 3 jours plus tard, si rien n'est bâti dessus. Elle brise aussi les gisements (leur minerai ; l'or demande une pioche de fer, le platine une pioche d'or) et les cristaux de la lande. Un caillou se ramasse aussi à la main, sans pioche : 1 pierre.",
      "liens": [
       "outils",
       "bois_et_pierre",
@@ -9004,7 +8953,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un rocher, 2 (la prairie, la forêt, la lande, la plage) · Sur l'île : un rocher, à chaque coup (la prairie, la forêt, la lande, la plage) · Sur l'île : un gros bloc, 3 à 4 (la lande) · Sur l'île : un gros bloc, à chaque coup (la lande) · Sur l'île : un rocher moussu, 2 à 3 (la forêt) · Sur l'île : un rocher moussu, à chaque coup (la forêt) · Sur l'île : des galets, à la main, 1 (la lande, la plage) · Sur l'île : des pierres, à la main, 1 (la prairie, la lande) · Sur l'île : des pierres moussues, à la main, 1 (la forêt) · Sur l'île : un gisement de fer, à chaque coup (la prairie, la forêt, la lande) · Sur l'île : un gisement de cuivre, à chaque coup (la forêt, la lande) · Sur l'île : un gisement d'or, à chaque coup (la lande, la forêt) · Sur l'île : un gisement de platine, à chaque coup (la lande)"
+         "Sur l'île : un rocher, la pioche, 2 (la prairie, la forêt, la lande, la plage) · Sur l'île : un rocher, la pioche, à chaque coup (la prairie, la forêt, la lande, la plage) · Sur l'île : un gros bloc, la pioche, 3 à 4 (la lande) · Sur l'île : un gros bloc, la pioche, à chaque coup (la lande) · Sur l'île : un rocher moussu, la pioche, 2 à 3 (la forêt) · Sur l'île : un rocher moussu, la pioche, à chaque coup (la forêt) · Sur l'île : des galets, à la main, 1 (la lande, la plage) · Sur l'île : des pierres, à la main, 1 (la prairie, la lande) · Sur l'île : des pierres moussues, à la main, 1 (la forêt) · Sur l'île : un gisement de fer, la pioche, à chaque coup (la prairie, la forêt, la lande) · Sur l'île : un gisement de cuivre, la pioche, à chaque coup (la forêt, la lande) · Sur l'île : un gisement d'or, la pioche, à chaque coup (la lande, la forêt) · Sur l'île : un gisement de platine, la pioche, à chaque coup (la lande)"
         ],
         [
          "Sert à",
@@ -9021,7 +8970,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "minerai",
      "terme": "Minerai",
-     "description": "Fer, cuivre, or et platine, que donnent les gisements brisés à la pioche : le fer et le cuivre sur la ferme et dans les prés, les forêts et les landes, l'or et le platine en montagne (il leur faut une pioche en fer, puis en or). Le minerai va dans l'inventaire ; c'est un matériau, qui ne se mange pas et ne se vend pas. Au Four, 4 minerais et du bois font un lingot.",
+     "description": "Fer, cuivre, or et platine, que donnent les gisements brisés à la pioche : le fer et le cuivre un peu partout, l'or et le platine sur les hauts de la lande (il leur faut une pioche de fer, puis d'or). Le minerai va dans l'inventaire ; c'est un matériau, qui ne se mange pas et ne se vend pas. Au Four, des minerais et du bois font un lingot.",
      "liens": [
       "gisements",
       "pioche",
@@ -9042,7 +8991,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un gisement de fer, 3 à 5 (la prairie, la forêt, la lande)"
+         "Sur l'île : un gisement de fer, la pioche, 3 à 5 (la prairie, la forêt, la lande)"
         ],
         [
          "Sert à",
@@ -9061,7 +9010,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un gisement de cuivre, 3 à 5 (la forêt, la lande)"
+         "Sur l'île : un gisement de cuivre, la pioche, 3 à 5 (la forêt, la lande)"
         ],
         [
          "Sert à",
@@ -9080,7 +9029,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un gisement d'or, 2 à 4 (la lande, la forêt)"
+         "Sur l'île : un gisement d'or, la pioche, 2 à 4 (la lande, la forêt)"
         ],
         [
          "Sert à",
@@ -9099,7 +9048,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un gisement de platine, 2 à 3 (la lande)"
+         "Sur l'île : un gisement de platine, la pioche, 2 à 3 (la lande)"
         ],
         [
          "Sert à",
@@ -9993,7 +9942,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "gisements",
      "terme": "Gisements",
-     "description": "Des tas de blocs de pierre veinés de métal, posés sur la ferme (des gisements de fer et de cuivre parmi ses gros rochers) et dans le grand monde : le fer et le cuivre dans les prés, les forêts et les landes, l'or et le platine en montagne. La pioche les brise en plus de coups qu'un rocher : chaque coup lâche une pierre, le dernier le minerai ; l'or demande une pioche en fer, le platine une pioche en or. Ils reviennent quelques jours plus tard. (La mine de la ferme et les grottes de la montagne d'autrefois ne sont plus.)",
+     "description": "Des tas de blocs de pierre veinés de métal, posés sur l'île : le fer et le cuivre dans la prairie, la forêt et la lande, l'or et le platine sur les hauts de la lande. La pioche les brise en plus de coups qu'un rocher : chaque coup lâche une pierre, le dernier le minerai ; l'or demande une pioche de fer, le platine une pioche d'or. Ils reviennent quelques jours plus tard. Ils font partie de la collection « Cristaux et gisements ».",
      "liens": [
       "minerai",
       "pioche",
@@ -10012,7 +9961,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un gisement de fer, 3 à 5 (la prairie, la forêt, la lande)"
+         "Sur l'île : un gisement de fer, la pioche, 3 à 5 (la prairie, la forêt, la lande)"
         ],
         [
          "Sert à",
@@ -10031,7 +9980,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : un gisement de cuivre, 3 à 5 (la forêt, la lande)"
+         "Sur l'île : un gisement de cuivre, la pioche, 3 à 5 (la forêt, la lande)"
         ],
         [
          "Sert à",
@@ -10205,7 +10154,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "cristaux_lumineux",
      "terme": "Ce qui luit la nuit",
-     "description": "Dans les forêts, des touffes de champignons lumineux, qu'on ramasse à la main (pour les lanternes et le casque à lampe) ; dans la montagne, des amas de cristaux de quartz et, plus haut, d'améthyste, que la pioche brise. Le jour, on les voit à peine ; la nuit, chacun luit de sa couleur : cyan, bleu pâle, violet. Ils repoussent quelques jours plus tard. On raconte qu'un grand amas d'améthyste, dans la montagne la plus proche, luit plus fort les nuits de pleine lune.",
+     "description": "Dans la forêt, des touffes de champignons lumineux, qu'on ramasse à la main (pour les lanternes et le casque à lampe) ; sur l'île, des amas de cristaux de quartz et, sur la lande, d'améthyste, que la pioche brise. Le jour, on les voit à peine ; la nuit, chacun luit de sa couleur : cyan, bleu pâle, violet.",
      "liens": [
       "gisements",
       "quartz",
@@ -10244,7 +10193,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : des cristaux de quartz, 1 à 2 (la lande, la forêt, la prairie)"
+         "Sur l'île : des cristaux de quartz, la pioche, 1 à 2 (la lande, la forêt, la prairie)"
         ],
         [
          "Prix de vente",
@@ -10259,7 +10208,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : des cristaux d'améthyste, 1 à 2 (la lande)"
+         "Sur l'île : des cristaux d'améthyste, la pioche, 1 à 2 (la lande)"
         ],
         [
          "Sert à",
@@ -10281,63 +10230,12 @@ export const ENCYCLOPEDIE = {
    "nom": "Les trouvailles du naturaliste",
    "entrees": [
     {
-     "id": "ammonite",
-     "terme": "Ammonite fossile",
-     "description": "Une coquille en spirale changée en pierre, il y a très, très longtemps : la montagne était alors le fond d'une mer. On la trouve en ramassant les cailloux des pentes et des éboulis de la montagne. Elle fait partie de la collection « Fossiles et cristaux ».",
-     "liens": [
-      "trilobite",
-      "quartz",
-      "b_montagne"
-     ],
-     "decouverte": [
-      "objet:ammonite"
-     ],
-     "fiche": [
-      {
-       "objet": "ammonite",
-       "nom": "Ammonite fossile",
-       "icone": "🪨‍🐚",
-       "lignes": [
-        [
-         "Prix de vente",
-         "6 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "id": "trilobite",
-     "terme": "Trilobite fossile",
-     "description": "Une petite bête de la mer d'autrefois, couchée dans la roche avec ses trois bandes bien nettes. Les pentes de la montagne en cachent quelques-unes. Elle fait partie de la collection « Fossiles et cristaux ».",
-     "liens": [
-      "ammonite",
-      "b_montagne"
-     ],
-     "decouverte": [
-      "objet:trilobite"
-     ],
-     "fiche": [
-      {
-       "objet": "trilobite",
-       "nom": "Trilobite fossile",
-       "icone": "🪨‍🪲",
-       "lignes": [
-        [
-         "Prix de vente",
-         "6 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
      "id": "quartz",
      "terme": "Cristal de quartz",
-     "description": "Un cristal clair comme de l'eau gelée, qui pousse dans les fentes de la roche. Dans la montagne, il pousse en amas qui luisent la nuit : la pioche les brise. Il fait partie de la collection « Fossiles et cristaux ».",
+     "description": "Un cristal clair comme de l'eau gelée, qui pousse dans les fentes de la roche. Sur l'île, il pousse en amas qui luisent la nuit (sur la lande, dans la forêt, dans la prairie) : la pioche les brise. Il fait partie de la collection « Cristaux et gisements ».",
      "liens": [
       "amethyste",
-      "b_montagne"
+      "b_lande"
      ],
      "decouverte": [
       "objet:quartz"
@@ -10350,7 +10248,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : des cristaux de quartz, 1 à 2 (la lande, la forêt, la prairie)"
+         "Sur l'île : des cristaux de quartz, la pioche, 1 à 2 (la lande, la forêt, la prairie)"
         ],
         [
          "Prix de vente",
@@ -10363,10 +10261,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "amethyste",
      "terme": "Améthyste",
-     "description": "Le cousin violet du quartz, plus rare, plus haut dans la montagne : ses amas luisent en violet la nuit. Les vieux de la montagne disent qu'elle garde des mauvais rêves. Il fait partie de la collection « Fossiles et cristaux ».",
+     "description": "Le cousin violet du quartz, plus rare : ses amas luisent en violet la nuit, sur la lande. La pioche les brise. Elle entre dans les outils de platine. Elle fait partie de la collection « Cristaux et gisements ».",
      "liens": [
       "quartz",
-      "b_montagne"
+      "b_lande"
      ],
      "decouverte": [
       "objet:amethyste"
@@ -10379,7 +10277,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Sur l'île : des cristaux d'améthyste, 1 à 2 (la lande)"
+         "Sur l'île : des cristaux d'améthyste, la pioche, 1 à 2 (la lande)"
         ],
         [
          "Sert à",
@@ -10396,10 +10294,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "coquille",
      "terme": "Coquille Saint-Jacques",
-     "description": "Une grande coquille en éventail, que la marée laisse sur le sable. On la ramasse en marchant sur la plage. Elle fait partie de la collection « Trésors de la plage ».",
+     "description": "Une grande coquille en éventail, que la mer laisse sur le sable. On la ramasse à la main sur la plage de l'île, parfois avec un bulot. Elle fait partie de la collection « Trésors de la plage ».",
      "liens": [
       "bulot",
-      "perle",
       "b_plage"
      ],
      "decouverte": [
@@ -10457,62 +10354,10 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "corail",
-     "terme": "Branche de corail",
-     "description": "Une petite branche rose, venue de loin sur les vagues. Rare sur la plage : le jour où on en trouve une, on s'en souvient. Elle fait partie de la collection « Trésors de la plage ».",
-     "liens": [
-      "perle",
-      "b_plage"
-     ],
-     "decouverte": [
-      "objet:corail"
-     ],
-     "fiche": [
-      {
-       "objet": "corail",
-       "nom": "Branche de corail",
-       "icone": "🪸",
-       "lignes": [
-        [
-         "Prix de vente",
-         "5 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "id": "perle",
-     "terme": "Perle",
-     "description": "La plus rare des trouvailles de la plage : une perle ronde et douce, cachée dans le sable mouillé. Elle fait partie de la collection « Trésors de la plage ».",
-     "liens": [
-      "coquille",
-      "corail",
-      "b_plage"
-     ],
-     "decouverte": [
-      "objet:perle"
-     ],
-     "fiche": [
-      {
-       "objet": "perle",
-       "nom": "Perle",
-       "icone": "🦪",
-       "lignes": [
-        [
-         "Prix de vente",
-         "12 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
      "id": "champignon",
      "terme": "Champignon",
      "description": "Le chapeau brun des sous-bois, après la pluie. On le cueille dans la forêt. Il se mange, et fait partie de la collection « Cueillette des sous-bois ».",
      "liens": [
-      "myrtille",
       "chataigne",
       "b_foret"
      ],
@@ -10546,42 +10391,9 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "myrtille",
-     "terme": "Myrtille",
-     "description": "De petites baies bleues, sucrées, qui tachent les doigts. Les buissons de la forêt en sont couverts. Elle fait partie de la collection « Cueillette des sous-bois ».",
-     "liens": [
-      "champignon",
-      "b_foret"
-     ],
-     "decouverte": [
-      "objet:myrtille"
-     ],
-     "fiche": [
-      {
-       "objet": "myrtille",
-       "nom": "Myrtille",
-       "icone": "🫐",
-       "lignes": [
-        [
-         "Sert à",
-         "Tarte aux myrtilles, Tarte aux myrtilles (la boulangerie)"
-        ],
-        [
-         "Se mange",
-         "oui (valeur 5)"
-        ],
-        [
-         "Prix de vente",
-         "2 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
      "id": "chataigne",
      "terme": "Châtaigne",
-     "description": "Bien à l'abri dans sa bogue piquante, elle pousse sur les châtaigniers des forêts du grand monde (un grand arbre au feuillage sombre, piqué de bogues brunes ouvertes) : à la main, on en cueille 3 à 5, et l'arbre en porte de nouveau 4 à 7 jours plus tard ; la hache l'abat, comme un autre arbre. Grillée, c'est un régal. Elle fait partie de la collection « Cueillette des sous-bois ».",
+     "description": "Bien protégée par sa bogue piquante, elle pousse sur les châtaigniers de la forêt de l'île (un grand arbre au feuillage sombre, piqué de bogues brunes ouvertes) : à la main, on en cueille quelques-unes ; la hache l'abat, comme un autre arbre. Grillée, c'est un régal ; elle fait la crème de marrons.",
      "liens": [
       "champignon",
       "b_foret"
@@ -10618,9 +10430,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "herbes_montagne",
      "terme": "Herbes de montagne",
-     "description": "Des herbes parfumées qui poussent entre les pierres de la montagne. Les vaches qui en mangent donnent un lait d'alpage. Elles font partie de la collection « Cueillette des sous-bois ».",
+     "description": "Des herbes parfumées, en touffes fleuries sur la lande de l'île, qu'on cueille à la main. Les vaches qui en mangent donnent un lait d'alpage ; elles entrent aussi dans le pain d'épices.",
      "liens": [
-      "b_montagne"
+      "b_lande"
      ],
      "decouverte": [
       "objet:herbes_montagne"
@@ -10772,7 +10584,7 @@ export const ENCYCLOPEDIE = {
      "description": "Un petit poisson des lacs, qui file au ras des cailloux. La canne en bois le prend. Il fait partie de la collection « Poissons d'ici ».",
      "liens": [
       "peche",
-      "b_riviere"
+      "b_lac"
      ],
      "decouverte": [
       "objet:goujon"
@@ -10989,12 +10801,12 @@ export const ENCYCLOPEDIE = {
   {
    "id": "biomes",
    "icone": "🗺️",
-   "nom": "Les paysages du grand monde",
+   "nom": "Les paysages de l'île",
    "entrees": [
     {
      "id": "b_mer",
      "terme": "La mer",
-     "description": "Au bord du monde, la mer : on ne la traverse pas, mais on pêche depuis la côte la dorade, la sardine et l'anchois. Les mouettes tournent au-dessus, et les dauphins passent parfois au large.",
+     "description": "Elle entoure l'île : on ne la traverse pas, mais on pêche depuis la côte l'anchois, la sardine, la dorade, le bar et, rarement, le saumon. Les mouettes tournent au-dessus.",
      "liens": [
       "b_plage",
       "dorade"
@@ -11006,26 +10818,13 @@ export const ENCYCLOPEDIE = {
     {
      "id": "b_plage",
      "terme": "La plage",
-     "description": "Une bande de sable entre la prairie et la mer. La marée y laisse des trésors : coquilles, bulots, corail et, rarement, une perle. Les crabes y courent de travers.",
+     "description": "Une bande de sable entre la terre et la mer. La mer y laisse des coquillages, des étoiles de mer et des algues ; la salicorne pousse dans le sable. Rien ne s'y plante.",
      "liens": [
       "coquille",
-      "perle",
       "b_mer"
      ],
      "decouverte": [
       "biome:plage"
-     ]
-    },
-    {
-     "id": "b_falaise",
-     "terme": "La falaise",
-     "description": "Là où la terre tombe à pic dans la mer. On n'y descend pas, mais la vue y est la plus belle du monde.",
-     "liens": [
-      "b_mer",
-      "b_montagne"
-     ],
-     "decouverte": [
-      "biome:falaise"
      ]
     },
     {
@@ -11043,10 +10842,9 @@ export const ENCYCLOPEDIE = {
     {
      "id": "b_foret",
      "terme": "La forêt",
-     "description": "De grands arbres, des sous-bois frais, des buissons couverts de baies. On y cueille champignons, myrtilles et châtaignes ; chevreuils, renards et écureuils y vivent.",
+     "description": "De grands arbres, des sous-bois frais, des buissons couverts de baies. On y cueille les champignons, les mûres des ronciers et les châtaignes ; l'ail des ours pousse à l'ombre.",
      "liens": [
       "champignon",
-      "myrtille",
       "chataigne"
      ],
      "decouverte": [
@@ -11054,77 +10852,25 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "b_marais",
-     "terme": "Le marais",
-     "description": "Une terre mouillée, pleine de roseaux et de chants de grenouilles. Les canards et les cygnes l'aiment beaucoup.",
-     "liens": [
-      "b_lac",
-      "b_riviere"
-     ],
-     "decouverte": [
-      "biome:marais"
-     ]
-    },
-    {
      "id": "b_lande",
      "terme": "La lande",
-     "description": "Une terre rase, balayée par le vent, couverte de bruyère. Les lièvres et les perdrix y vivent cachés.",
+     "description": "Une terre rase, balayée par le vent, couverte de bruyère, d'ajoncs et de genêts. Ses hauts gardent les gisements d'or et de platine et les cristaux d'améthyste ; les herbes de montagne y fleurissent.",
      "liens": [
-      "b_prairie",
-      "b_montagne"
+      "b_prairie"
      ],
      "decouverte": [
       "biome:lande"
      ]
     },
     {
-     "id": "b_montagne",
-     "terme": "La montagne",
-     "description": "Des pentes, des rochers, des éboulis : c'est là qu'on trouve les fossiles, les cristaux et les herbes de montagne. Marmottes, bouquetins et aigles y vivent.",
-     "liens": [
-      "ammonite",
-      "quartz",
-      "herbes_montagne",
-      "b_sommet"
-     ],
-     "decouverte": [
-      "biome:montagne"
-     ]
-    },
-    {
-     "id": "b_sommet",
-     "terme": "Le sommet",
-     "description": "Le plus haut du monde, au-dessus de la montagne. On n'y monte pas, mais on le voit de partout.",
-     "liens": [
-      "b_montagne"
-     ],
-     "decouverte": [
-      "biome:sommet"
-     ]
-    },
-    {
      "id": "b_lac",
      "terme": "Le lac",
-     "description": "Une grande eau calme, au milieu des terres. L'omble chevalier y vit, et la truite aussi.",
+     "description": "Une grande eau calme, au milieu des terres : l'île en a quelques-uns. On y pêche le goujon, la truite, le brochet, l'omble chevalier et, rarement, le saumon ; roseaux, joncs et nénuphars poussent sur leurs berges.",
      "liens": [
-      "omble",
-      "b_riviere"
+      "omble"
      ],
      "decouverte": [
       "biome:lac"
-     ]
-    },
-    {
-     "id": "b_riviere",
-     "terme": "La rivière",
-     "description": "L'eau qui court de la montagne à la mer. On la passe aux gués ; on y pêche la truite et le goujon.",
-     "liens": [
-      "goujon",
-      "truite",
-      "b_lac"
-     ],
-     "decouverte": [
-      "biome:riviere"
      ]
     }
    ]
@@ -11136,31 +10882,12 @@ export const ENCYCLOPEDIE = {
    "entrees": [
     {
      "id": "carte",
-     "terme": "Carte de la ferme",
-     "description": "Vue principale du jeu : la ferme, une terre sauvage tirée d'une graine au début de la partie, au milieu du grand monde, où l'on marche sans changer de carte. La vue suit ton personnage : le doigt posé puis glissé le fait marcher dans cette direction tant qu'il reste posé (il tourne avec le doigt), et un double appui sur l'herbe ou un chemin l'y envoie. Un appui sur ce qu'on a bâti ouvre sa fenêtre ; un appui sur une parcelle la plante, l'arrose ou la récolte (rien à faire : une bulle dit où elle en est), un appui long ouvre la fenêtre de sa zone ; la houe en main laboure l'herbe touchée, la hache coupe un arbre, la pioche casse un rocher et la canne pêche dans l'eau. Un appui sur une pierre, un morceau de bois, une herbe ou des baies les ramasse. Une pastille rouge signale ce qu'il y a à faire. La carte garde la même apparence toute l'année ; seule sa lumière change avec l'heure.",
+     "terme": "La carte de l'île",
+     "description": "La vue principale du jeu : l'île, où l'on marche sans changer de carte. La vue suit ton personnage : le doigt posé puis glissé le fait marcher dans cette direction tant qu'il reste posé (il tourne avec le doigt), et un double appui sur l'herbe ou un chemin l'y envoie. Un appui sur ce qu'on a bâti ouvre sa fenêtre ; un appui sur une parcelle la plante, l'arrose ou la récolte (rien à faire : une bulle dit où elle en est), un appui long ouvre la fenêtre de sa zone ; la houe en main laboure l'herbe touchée, la hache coupe un arbre, la pioche casse un rocher et la canne pêche dans l'eau. Un appui sur une pierre, un morceau de bois, une herbe ou des baies les ramasse. Sa lumière change avec l'heure.",
      "liens": [
       "terre_sauvage",
       "ramassage",
-      "mode_construire",
-      "grand_monde"
-     ],
-     "decouverte": [
-      "depart"
-     ]
-    },
-    {
-     "id": "grand_monde",
-     "terme": "Le grand monde",
-     "description": "Une seule carte, vingt fois la ferme : la ferme est posée au milieu, dans une prairie, et le pays s'étend tout autour, fermé par la montagne au nord et à l'ouest, par la mer au sud et à l'est. Les prés entourent la ferme ; plus loin, les forêts profondes (feuillus, bouleaux, sapins, ronciers), les marais (saules, roseaux, eau basse), la lande (bruyère, ajoncs, pins tordus), la montagne et ses éboulis, les sommets enneigés et leurs falaises, la côte et ses plages de sable ou de galets. Des rivières descendent de la montagne à la mer, parfois par un lac. Chaque biome a ses plantes à récolter et ses lieux : le port au bout du chemin, des gisements et des cristaux qui luisent la nuit dans la montagne, des coins de pêche sur l'eau. Tout est caché sous le brouillard au départ.",
-     "liens": [
-      "chemins_et_gues",
-      "brouillard",
-      "carte_du_monde",
-      "recolte_du_monde",
-      "port",
-      "gisements",
-      "cristaux_lumineux",
-      "peche"
+      "mode_construire"
      ],
      "decouverte": [
       "depart"
@@ -11168,11 +10895,10 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "chemins_et_gues",
-     "terme": "Chemins et gués",
-     "description": "Le chemin de la ferme part de la porte de l'abri et sort à l'est ; de là, un chemin mène au port. Ces chemins sont à toi : en mode Construire, tu en poses, tu en reprends, tu les déplaces, sur la ferme comme dehors (pas dans l'eau profonde, ni sur une falaise ou un sommet, ni autour du port). Sur un chemin, on va 100 % plus vite, à pied comme à cheval. On marche partout sur la terre ferme, mais ni sur la mer, ni sur un lac, ni sur une falaise ou un sommet ; une rivière se passe à gué, là où un chemin la croise, ou sur un pont de planches que tu poses. Les arbres, les rochers et les murs ferment leurs cases ; jamais un chemin.",
+     "terme": "Les chemins",
+     "description": "Les chemins sont des blocs que tu poses en mode Construire, où tu veux : tu en poses, tu en reprends, tu les déplaces. Sur un chemin, on va 100 % plus vite, à pied comme à cheval. Rien ne pousse sur un chemin ni sur sa bordure : aucune graine ne s'y plante. On marche partout sur la terre ferme, mais ni sur la mer ni sur un lac. Les arbres, les rochers et les murs ferment leurs cases ; jamais un chemin.",
      "liens": [
-      "grand_monde",
-      "chemin_port",
+      "terre_sauvage",
       "port",
       "boussole"
      ],
@@ -11183,12 +10909,12 @@ export const ENCYCLOPEDIE = {
     {
      "id": "brouillard",
      "terme": "Le brouillard",
-     "description": "Tout est caché au départ, ta ferme comprise : seuls les alentours de ton personnage sont dégagés. Partout ailleurs, un brouillard blanc couvre le pays, et rien de ce qu'il cache ne se devine — ni les arbres, ni les bêtes, ni le port au loin. Il se lève autour de toi à mesure que tu marches, et ce que tu as vu le reste. Tu vois plus loin en hauteur, dans la montagne et sur les sommets (18 à 22 cases), et à découvert, sur la lande et la côte (15 cases), qu'au milieu des prés (12 cases) ; bien moins dans la forêt dense (7 cases) et le marais (9 cases), et deux fois moins la nuit. Ce que tu as vu s'inscrit sur la carte du monde.",
+     "description": "Au départ, l'île est cachée : seuls les alentours de ton personnage sont dégagés. Partout ailleurs, un brouillard blanc la couvre. Il se lève autour de toi à mesure que tu marches (12 cases autour de toi, moitié moins la nuit ; le casque à lampe et la lanterne-tempête voient plus loin), et ce que tu as vu le reste. Ce que tu as vu s'inscrit sur la carte de l'île.",
      "liens": [
       "carte_du_monde",
       "boussole",
       "port",
-      "grand_monde"
+      "terre_sauvage"
      ],
      "decouverte": [
       "depart"
@@ -11196,8 +10922,8 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "carte_du_monde",
-     "terme": "La carte du monde",
-     "description": "Elle s'ouvre par le menu (« Carte du monde »), la touche M au clavier ou un appui sur la boussole. Elle montre, en petit, tout ce que tu as vu du grand monde — les prés, les forêts, les marais, la lande, la montagne, la côte, les rivières et les lacs, tes chemins, ta ferme, le port — et laisse le reste dans le brouillard. Les lieux que tu as découverts y ont leur icône, comme les coins de pêche ; tu y vois aussi ta position et ta direction. Fais-la glisser du doigt ou à la souris, zoome à deux doigts, à la molette ou avec les boutons ; touche un lieu pour lire son nom et sa distance, et choisis-le pour que la boussole t'y mène.",
+     "terme": "La carte de l'île",
+     "description": "Elle s'ouvre par le menu latéral ou la touche M au clavier. Elle montre, en petit, tout ce que tu as vu de l'île — la mer, la plage, la prairie, la forêt, la lande, les lacs, tes chemins et ce que tu as bâti — et laisse le reste dans le brouillard. Fais-la glisser du doigt ou à la souris, zoome à deux doigts, à la molette ou avec les boutons ; « 📌 Épingler la boussole » met la boussole à l'écran.",
      "liens": [
       "brouillard",
       "boussole",
@@ -11249,8 +10975,8 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "bouton_dormir",
-     "terme": "Bouton « Zzz » (Dormir)",
-     "description": "Bouton « Zzz », en bas à droite, qui n'apparaît que la nuit (de 22 h à 6 h) : il envoie le personnage dans son lit. Tant qu'il dort, ses actions sont bloquées, la nuit défile en accéléré (une heure toutes les 3 secondes). À minuit, la nuit passe : les automatisations récoltent, les poules nourries pondent, les moutons et les vaches mangent leur paille (laine, lait) et les aliments vieillissent.",
+     "terme": "Dormir",
+     "description": "Dormir, c'est toucher son lit : le premier appui sur un lit (une paillasse, un lit d'une pièce close, une place de la tente) en fait le sien ; ensuite, de 20 h à 7 h, un appui l'y couche et la nuit défile en accéléré. Tant qu'il dort, ses actions sont bloquées. À minuit, la nuit passe : les plantes poussent, les poules nourries pondent, les moutons et les vaches mangent leur paille (laine, lait) et les aliments vieillissent.",
      "liens": [
       "horloge",
       "repas",
@@ -11413,48 +11139,6 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "interrupteur",
-     "terme": "Interrupteur",
-     "description": "Bouton marche/arrêt présent sur chaque appareil électrique, qui permet de le couper pour qu'il ne consomme pas d'énergie inutilement.",
-     "liens": [],
-     "decouverte": [
-      "objet:panneau_solaire",
-      "objet:batterie"
-     ],
-     "fiche": [
-      {
-       "objet": "panneau_solaire",
-       "nom": "Panneau solaire",
-       "icone": "☀‍🟦",
-       "lignes": [
-        [
-         "Vient de",
-         "Atelier : 2 lingot de fer, 1 lingot de cuivre, 2 planche"
-        ],
-        [
-         "Prix de vente",
-         "117 pièces"
-        ]
-       ]
-      },
-      {
-       "objet": "batterie",
-       "nom": "Batterie",
-       "icone": "🔋‍🔩",
-       "lignes": [
-        [
-         "Vient de",
-         "Atelier : 2 lingot de cuivre, 1 lingot de fer"
-        ],
-        [
-         "Prix de vente",
-         "104 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
      "id": "automatisation",
      "terme": "Automatisation",
      "description": "Ce qui se fait sans geste du personnage : l'arrosage des asperseurs posés, chaque matin. Il n'y a pas d'autre automatisation sur l'île : récolter, semer, nourrir les bêtes, tondre et cueillir, ce sont les villageois qui le font (chacun à sa tâche), ou le personnage.",
@@ -11570,7 +11254,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "notifications",
      "terme": "Notifications",
-     "description": "Entrée du menu qui liste ce qui demande l'attention : appareils en panne, aliments qui vont périr, parcelles à arroser, poules à nourrir, paille qui manque, récoltes et tontes prêtes. Un appui sur une ligne mène directement à l'endroit concerné. C'est aussi là qu'arrive le courrier.",
+     "description": "Le menu latéral (la languette à gauche) les rassemble, et son badge les compte : ce qui demande l'attention (des aliments qui vont périr, des parcelles à arroser, des bêtes à nourrir, de la paille qui manque, des récoltes prêtes), les ventes des commerces, les commandes prêtes. Un appui sur une ligne mène directement à l'endroit concerné.",
      "liens": [
       "carte",
       "usure",
@@ -11615,7 +11299,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "famille",
      "terme": "Famille",
-     "description": "On arrive seul, ou en famille : « Seul », un adulte et rien d'autre ; « En famille », de 1 à 6 membres, dont au moins un adulte, un compagnon si tu veux, des enfants et jusqu'à trois chiens ou chats. Tout se compose avant la première journée (nom de famille, membres, personnage principal), puis à tout moment dans la fenêtre Famille (carte du joueur, en haut à gauche). Chacun a un prénom, un sexe, une coiffure (cinq par âge, dont blond) et une couleur de peau au choix. Un nouveau membre arrive avec le bonheur moyen de la famille. La famille se nourrit de la ferme ; les villageois, eux, viennent par le bac et vivent dans leur maison.",
+     "description": "On arrive seul, ou en famille : « Seul », un adulte et rien d'autre ; « En famille », de 1 à 6 membres, dont au moins un adulte, un compagnon si tu veux, des enfants et jusqu'à trois chiens ou chats. Tout se compose avant la première journée (nom de famille, membres, personnage principal), puis à tout moment dans la fenêtre Famille (carte du joueur, en haut à gauche). Chacun a un prénom, un sexe, une coiffure (cinq par âge, dont blond) et une couleur de peau au choix. Un nouveau membre arrive avec le bonheur moyen de la famille. La famille se nourrit de la ferme ; les villageois, eux, arrivent sur la place et vivent dans leur maison.",
      "liens": [
       "adulte",
       "enfant",
@@ -11685,7 +11369,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "casque_a_lampe",
      "terme": "Casque à lampe",
-     "description": "Un casque jaune, une lampe au front, fabriqué à l'Atelier avec deux lingots de fer, un lingot de cuivre et deux champignons lumineux (dès le niveau du Four). Sur la tête du personnage principal, la nuit, dans le grand monde, il voit plus loin (150 % du rayon). Pour les adultes seulement.",
+     "description": "Un casque jaune, une lampe au front, fabriqué à l'Atelier avec deux lingots de fer, un lingot de cuivre et deux champignons lumineux. Sur la tête du personnage principal, la nuit, il voit plus loin dans le brouillard (150 % du rayon). Pour les adultes seulement.",
      "liens": [
       "equipement",
       "cristaux_lumineux",
@@ -11763,7 +11447,7 @@ export const ENCYCLOPEDIE = {
      "description": "Des bottes à semelle de bois, fabriquées à l'Atelier avec une planche et des fibres. À pied, le personnage principal va plus vite en forêt et sur la lande (125 %) et sur la plage (120 %). Un autre membre qui les porte a moins faim en marchant sur la ferme (25 % de moins). Elles existent en taille enfant.",
      "liens": [
       "equipement",
-      "grand_monde"
+      "terre_sauvage"
      ],
      "decouverte": [
       "objet:bottes"
@@ -11909,10 +11593,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "manteau_chaud",
      "terme": "Manteau chaud",
-     "description": "Un manteau de laine rouge au col fourré. Loin de la ferme, dans le vent et le froid du grand monde, le personnage principal a 1 geste de plus par jour à chaque outil. Il existe en taille enfant. Il viendra d'un commerce de l'île.",
+     "description": "Un manteau de laine rouge au col fourré, fabriqué à l'Atelier ou à la mercerie (du tissu de laine). Il existe en taille enfant, et se teint. Son effet, 1 geste de plus par jour à chaque outil loin de la maison, ne joue pas sur l'île : toute l'île est la ferme.",
      "liens": [
       "equipement",
-      "grand_monde"
+      "terre_sauvage"
      ],
      "decouverte": [
       "objet:manteau_chaud"
@@ -11974,8 +11658,8 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "tente",
-     "terme": "Tente et bivouac",
-     "description": "La tente se fabrique à l'Atelier et se porte depuis la fiche du personnage. Loin de la ferme, la nuit, « Dormir » la plante là où il est : il y dort comme dans un lit, et il se réveille au même endroit. Sans tente, il rentre dormir à la ferme. Pendant ce temps, ton compagnon garde la ferme.",
+     "terme": "La tente",
+     "description": "On arrive sur l'île avec elle. Elle se pose au sol, où l'on veut ; posée, la famille y dort (4 places) en attendant une maison : le soir, un appui sur une de ses places y couche le personnage. Elle se fabrique aussi à l'Atelier.",
      "liens": [
       "sac_et_coffre",
       "adulte",
@@ -12005,7 +11689,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "lanterne_tempete",
      "terme": "Lanterne-tempête",
-     "description": "Une petite lanterne de fer à porter à la main (une case d'équipement), fabriquée à l'Atelier. La nuit, dans le grand monde, on voit un peu plus loin. Et à sa lumière, on remarque ce que le jour cache.",
+     "description": "Une petite lanterne de fer à porter à la main (une case d'équipement), fabriquée à l'Atelier. La nuit, on voit un peu plus loin dans le brouillard (130 % du rayon).",
      "liens": [
       "equipement"
      ],

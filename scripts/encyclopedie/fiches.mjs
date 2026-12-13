@@ -90,6 +90,7 @@ const BIOMES = {
 const GESTES = {
   couper: 'la hache',
   piocher: 'la pioche',
+  casser: 'la pioche',
   faucher: 'la faux',
   ramasser: 'à la main',
   cueillir: 'à la main',
@@ -184,7 +185,7 @@ function sourcesCultures(o, out) {
       `Culture ${C.lieux.map((l) => (l === 'serre' ? 'de la Serre' : 'de plein air')).join(' ou ')} : ${C.stades} stades (un arrosage chacun)`,
     );
   for (const [id, c] of Object.entries(DATA.CULTURES)) {
-    if (c.graines && c.graines.item === o && id !== o)
+    if (c.graines && c.graines.item === o && id !== o && Number.isFinite(c.graines.min))
       out.push(`La récolte de ${bas(id)} : ${fourchette([c.graines.min, c.graines.max])} à chaque fois`);
   }
   for (const [id, c] of Object.entries(DATA.CULTURES)) {
@@ -388,7 +389,10 @@ export function ficheObjet(o) {
   if (effet) {
     const F = DATA.FRIGO && DATA.FRIGO.FRAICHEUR;
     const frais = texteEffet(o, true);
-    lignes.push(['Effet', `${effet}${frais && frais !== effet && F ? ` (frais du frigo : ${frais})` : ''}`]);
+    lignes.push([
+      'Effet',
+      `${effet}${frais && frais !== effet && F ? ` (frais du frigo : ${frais.replace(' (frais du frigo)', '')})` : ''}`,
+    ]);
   }
   const eq = DATA.EQUIPEMENT.PIECES[o];
   if (eq)
