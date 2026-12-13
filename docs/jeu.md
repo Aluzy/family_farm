@@ -810,7 +810,13 @@ débloquent des plans, des projets, des machines.
   ferme (le Poulailler, l'Étable, l'Écurie, la Serre, le Silo, le Moulin : le niveau, le bloc clé, la pièce, les bêtes),
   gagner des gestes (un tableau : le niveau, les plats, l'équipement, les compétences), gagner des pièces, nourrir sa
   famille ; leurs étapes sont écrites là, les
-  chiffres tirés des données (tests/engine/encyclopedie-guides). **Le texte suit l'île** (lot 3) : les entrées du jeu
+  chiffres tirés des données (tests/engine/encyclopedie-guides). **Le livre lit la partie** (chantier D,
+  `js/engine/encyclopedie-partie.js`) : en tête de la page « Comment… » d'un commerce, d'un projet, d'un bâtiment de la
+  ferme ou des villageois, « 📌 Dans ta partie » coche ce qui est fait et dit ce qui manque, avec les vérifications du
+  jeu lui-même (les conditions d'un commerce sur la fiche du villageois le plus avancé, celles d'un bâtiment dans sa
+  fenêtre, le prérequis, la bourse et les blocs d'un projet, la maison libre et la place d'un villageois) ; « 👀
+  Montre-moi » ferme le livre et ouvre la fenêtre où se fait la suite (la place du village, la mairie, l'Atelier pour
+  le bloc clé d'un bâtiment, puis sa fenêtre une fois bâti). **Le texte suit l'île** (lot 3) : les entrées du jeu
   d'avant sont réécrites ou retirées (l'import, les niveaux du port, le grand monde, les fossiles, le corail, la perle,
   la myrtille, les cinq paysages disparus) ; le garde-fou n'admet plus aucune exception. **Les paysages** se
   découvrent en marchant au bord (`noterPaysages` : la case du personnage et ses quatre voisines, la mer et les lacs

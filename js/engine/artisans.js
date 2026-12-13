@@ -357,7 +357,7 @@ export function localLibre(state, sorte) {
 }
 
 // Ce qui manque au local de la sorte (un texte), ou '' : il est bâti.
-function manqueLocal(state, sorte) {
+export function manqueLocal(state, sorte) {
   const d = defCommerce(sorte), L = locaux(state, sorte), M = d.LOCAL || {};
   const n = (b) => { const s = DATA.ATELIER.BLOCS[b]; return s ? minuscule(s.nom) : b; };
   const etabli = M.etabli || n(d.etabli), enseigne = M.enseigne || n(d.enseigne);
@@ -468,7 +468,7 @@ export function plafondCommerces(state) {
 }
 
 // La condition du plafond, pour la fiche : { ok, texte }.
-function conditionPlafond(state) {
+export function conditionPlafond(state) {
   const P = plafondCommerces(state), s = (k) => (k > 1 ? 's' : '');
   if (P.ouverts < P.max) return { ok: true, texte: P.max === Infinity ? 'Le village peut tenir un commerce de plus.' : `Le village peut tenir ${P.max} commerce${s(P.max)} (${P.ouverts} ouvert${s(P.ouverts)}).`, court: P.max === Infinity ? '🏘️ de la place' : `🏘️ ${P.ouverts}/${P.max} commerces` };
   if (!P.prochain) return { ok: false, texte: `Le village tient déjà tous ses commerces (${P.ouverts}).`, court: `🏘️ ${P.ouverts}/${P.ouverts} commerces` };

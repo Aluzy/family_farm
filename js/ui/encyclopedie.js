@@ -4,6 +4,7 @@ import { setupPending } from '../engine/depart.js';
 import { categoriesDe, entreeEncyclopedie, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues } from '../engine/encyclopedie.js';
 import { enLigne, state } from './store.js';
 import { collectionsNaturaliste, recompensesNaturaliste } from '../engine/naturaliste.js';
+import { avancementGuide } from '../engine/encyclopedie-partie.js';
 import { tel } from './consent.js';
 import { persistState } from './storage.js';
 import { showToast } from './toasts.js';
@@ -100,7 +101,7 @@ function entreeHtml(id) {
     <p class="encyclo-categorie"><button type="button" class="encyclo-lien-texte" data-action="book-goto" data-page="${numero('categorie', c.id)}">${c.icone} ${escapeHtml(c.nom)}</button></p>
     <h2 class="book-title">${escapeHtml(e.terme)}</h2>
     ${e.description ? `<p class="encyclo-texte">${escapeHtml(e.description)}</p>` : ''}
-    ${etapesHtml(e)}${tableauHtml(e)}${fichesHtml(e)}
+    ${partieHtml(e)}${etapesHtml(e)}${tableauHtml(e)}${fichesHtml(e)}
     ${liens ? `<h3 class="book-h3">Voir aussi</h3><div class="encyclo-liens">${liens}</div>` : ''}`;
 }
 
@@ -109,6 +110,17 @@ function entreeHtml(id) {
 function fichesHtml(e) {
   const F = e.fiche || [];
   return F.map((f) => `<dl class="encyclo-fiche">${F.length > 1 ? `<dt class="encyclo-fiche-titre">${escapeHtml(`${f.icone || ''} ${f.nom}`.trim())}</dt>` : ''}${f.lignes.map(([a, b]) => `<dt>${escapeHtml(a)}</dt><dd>${escapeHtml(b)}</dd>`).join('')}</dl>`).join('');
+}
+
+// Le chantier D : où la partie en est pour une page « Comment… » (js/engine/encyclopedie-partie.js), cochée ligne
+// par ligne ; rien pour les autres pages.
+function partieHtml(e) {
+  const a = avancementGuide(state, e.id);
+  if (!a) return '';
+  const faites = a.lignes.filter((l) => l.ok).length;
+  const titre = a.fait ? '✅ Dans ta partie : c\'est fait' : `📌 Dans ta partie : ${faites} / ${a.lignes.length}`;
+  const li = a.lignes.map((l) => `<li class="${l.ok ? 'ok' : 'a-faire'}"><span aria-hidden="true">${l.ok ? '✅' : '⬜'}</span><span>${escapeHtml(l.texte)}<span class="visually-hidden">${l.ok ? ' (fait)' : ' (à faire)'}</span></span></li>`).join('');
+  return `<section class="encyclo-partie${a.fait ? ' fait' : ''}" aria-label="Dans ta partie"><h3>${titre}</h3><ul>${li}</ul>${a.cible ? `<button type="button" class="btn small encyclo-montre" data-action="aller" data-window="${a.cible}">👀 Montre-moi</button>` : ''}</section>`;
 }
 
 // Les étapes d'une page « Comment… » (scripts/encyclopedie/guides.mjs), dans l'ordre.
