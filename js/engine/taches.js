@@ -778,8 +778,11 @@ function uneAction(state, v, pres) {
         const culture = p1.culture;
         return commeLeJoueur(state, null, () => {
           const r = harvestPlot(state, p1, true, true);
-          if (r.ok && !p1.culture) semis[p1.case] = culture;
-          return r.ok ? { ...r, champ: { type: 'recolter', case: p1.case } } : r;
+          if (!r.ok) return r;
+          // (il ne laisse pas de trou derrière lui : il ressème aussitôt la même culture, avec la graine que la récolte
+          // vient de lui donner, ou celle de son sac et du coffre ; sans graine, il y reviendra quand il en aura)
+          if (!p1.culture && !(seedStock(state, culture) > 0 && plantPlot(state, p1, culture, true).ok)) semis[p1.case] = culture;
+          return { ...r, champ: { type: 'recolter', case: p1.case } };
         });
       }
       // (champ : la parcelle et le geste, pour la scène : il y va et le fait, travailPourLaCarte)

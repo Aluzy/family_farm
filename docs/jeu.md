@@ -434,6 +434,9 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
   et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, bâtir (les plans fantômes, § 4.1). Une
   tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
   qu'il aime ou qu'il boude (ses traits).
+- **Aux champs**, le villageois récolte ce qui est mûr et **ressème la même culture dans le même geste** (la graine
+  que la récolte lui donne, sinon celle de son sac ou du coffre) : il ne laisse pas de trou derrière lui. Sans graine,
+  il revient semer la case quand il en a. Puis il arrose ce qui a soif (un puits posé).
 - **Sur l'île**, le bûcheron et le mineur prennent les arbres, buissons et rochers à `TACHES.RAYON` cases de leur
   maison par les gestes du joueur (`couperMonde`, `casserMonde` : le même identifiant que la scène, `pieceDeLaCase`) ;
   ce qui tombe va au coffre ; un gisement attend la pioche de son niveau. Le pêcheur va à la rive d'un lac ou de la
