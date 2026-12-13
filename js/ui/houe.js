@@ -80,7 +80,7 @@ registerActions({
   'hoe': (target) => {
     const c = Number(target.dataset.case);
     const r = applyResult(Number.isInteger(c) && c >= 0 ? executer('potager.labourer', { case: c }) : hoe(state, c));
-    // (une vigne pas mûre : arrachée d'un appui ; la parcelle reste, en terre nue)
+    // (une culture pas mûre : arrachée d'un appui ; la parcelle reste, en terre nue)
     if (r && r.ok && r.action === 'arracher' && DATA.CULTURES[r.culture]) notify(`${DATA.CULTURES[r.culture].icone} ${DATA.CULTURES[r.culture].nom} arrachée : la parcelle est libre.`);
   },
   // FLU-12 : les cases traversées d'un glissement, labourées dans l'ordre ; on s'arrête au
@@ -90,7 +90,7 @@ registerActions({
     let n = 0;
     let raison = '';
     for (const t of tiles) {
-      // (en glissant, la houe passe sur les vignes sans les arracher : un appui sur chacune pour ça)
+      // (en glissant, la houe passe sur les cultures sans les arracher : un appui sur chacune pour ça)
       if (t >= 0 && hoeStatus(state, t).action === 'arracher') continue;
       const r = t >= 0 ? executer('potager.labourer', { case: t }) : hoe(state, t);
       if (r.ok) { n += 1; continue; }

@@ -2,7 +2,7 @@
    Tests du moteur : la vigne, une culture pérenne de la zone de culture (le lot 4 des évolutions du crafting).
    - ses données (6 stades, 4 raisins, le plant à la calèche, niveau 6, vivace) ;
    - la vendange : le raisin, le pied reste, revenu à son feuillage, et refait ses grappes en 2 stades ;
-   - la houe arrache une vigne qui n'est pas mûre ; une vigne mûre, on la vendange d'abord.
+   - la houe arrache une culture qui n'est pas mûre (la vigne aussi) ; mûre, on la récolte (vendange) d'abord.
    Lancer seul : node tests/run-tests.mjs vigne.
    ========================================================================== */
 
@@ -43,7 +43,7 @@ test('la vendange : 4 raisins, le pied reste en feuillage et refait ses grappes 
   assertEqual(countItem(s, 'plant_vigne'), 1, 'aucun plant pris de plus');
 });
 
-test('la houe : elle arrache une vigne qui n\'est pas mûre ; mûre, on la vendange d\'abord', () => {
+test('la houe : elle arrache une culture qui n\'est pas mûre (la vigne aussi) ; mûre, on la récolte d\'abord', () => {
   const { s, p } = vigne();
   assert(plant(s, p.id, 'vigne').ok);
   p.stade = DATA.CULTURES.vigne.stades;
@@ -54,8 +54,15 @@ test('la houe : elle arrache une vigne qui n\'est pas mûre ; mûre, on la venda
   assert(r.ok, r.error);
   assertEqual([r.action, r.culture, findPlot(s, p.id).culture], ['arracher', 'vigne', null], 'la parcelle reste, en terre nue');
   assertEqual(hoeStatus(s, p.case).action, 'reboucher', 'ensuite, la houe la rebouche');
-  // une autre culture plantée : toujours refusée
+  // une autre culture plantée, pas mûre : la houe l'arrache aussi (la graine est perdue) ; mûre, on la récolte d'abord
   setInv(s, { graine_carotte: 1 });
   assert(plant(s, p.id, 'carotte').ok);
-  assertEqual(hoeStatus(s, p.case).action, null);
+  findPlot(s, p.id).stade = DATA.CULTURES.carotte.stades;
+  assertEqual(hoeStatus(s, p.case), { action: null, ok: false, raison: 'Carotte : récolte d\'abord.' });
+  findPlot(s, p.id).stade = 1;
+  findPlot(s, p.id).engrais = true;
+  const r2 = hoe(s, p.case);
+  assert(r2.ok, r2.error);
+  const q = findPlot(s, p.id);
+  assertEqual([r2.action, r2.culture, q.culture, q.stade, q.engrais, countItem(s, 'graine_carotte')], ['arracher', 'carotte', null, 0, undefined, 0], 'arrachée, sans rendre la graine');
 });

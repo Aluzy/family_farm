@@ -248,7 +248,10 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 (`data/crops.json`), `HOUE`, `NIVEAUX.TUILES`.
 
 - **La houe laboure n'importe quelle terre libre de l'île** (pas l'eau, le sable, un bloc, une plante qui bloque) ;
-  houe en main, un glissement laboure chaque case traversée. Une terre vide se rebouche. Le plafond de tuiles labourées
+  houe en main, un glissement laboure chaque case traversée. Une terre vide se rebouche. **Un appui de houe sur une
+  culture pas encore mûre l'arrache** (un geste de houe ; la graine est perdue, la parcelle reste en terre nue et garde
+  le niveau de son labour) ; mûre, on la récolte d'abord. Le glissement et le coup fort passent sur les cultures sans
+  les arracher. Le plafond de tuiles labourées
   dépend du niveau (§ 3.4). Une tuile labourée porte des bordures arrondies sur l'herbe voisine.
 - **Planter** une graine de la culture (ou la culture elle-même pour celles qui se replantent : patate, ail, riz,
   houblon, cacao, vanille, café…) ; « Planter partout » pour toutes les parcelles vides.
