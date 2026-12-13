@@ -961,6 +961,24 @@ select {
 .coffre-grille { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 5px; margin: 6px 0 10px; }
 .coffre-grille .inv-slot-icon { font-size: 1.6rem; }
 .coffre-grille .sac-vide { opacity: 0.45; pointer-events: none; }
+/* Le gestionnaire de coffres (js/ui/gestionnaire.js) : une case par coffre (son dessin, son nom, ses cases prises, ses
+   premiers objets, sa distance) ; un appui ouvre son contenu, « ← Tous les coffres » ramène à la grille. */
+.gest-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 8px 0; }
+.gest-coffre {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icone nom" "icone info" "objets objets" "loin loin";
+  align-items: center; column-gap: 8px; row-gap: 2px; padding: 8px; text-align: left;
+  background: rgba(255, 255, 255, 0.55); border: 2px solid var(--color-earth); border-radius: 10px;
+  color: var(--wood-ink); font: inherit; cursor: pointer; box-shadow: 0 2px 0 rgba(42, 28, 50, 0.25);
+}
+.gest-coffre:hover { background: rgba(255, 255, 255, 0.8); }
+.gest-coffre:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+.gest-icone { grid-area: icone; font-size: 2rem; line-height: 1; }
+.gest-nom { grid-area: nom; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gest-info { grid-area: info; font-size: 0.8rem; }
+.gest-objets { grid-area: objets; font-size: 1.2rem; min-height: 1.4em; letter-spacing: 2px; }
+.gest-loin { grid-area: loin; font-size: 0.75rem; }
+.gest-haut { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; }
+.gest-total summary { cursor: pointer; font-weight: 700; margin-top: 4px; }
 .coffre-grille .inv-slot:disabled { cursor: default; opacity: 1; }
 .coffre-barre { margin: 0 0 12px; padding: 8px 10px; border: 3px solid var(--color-sun); border-radius: 10px; background: rgba(241, 226, 249, 0.6); }
 .coffre-barre .frigo-choisi { margin-top: 0; }

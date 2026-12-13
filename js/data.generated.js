@@ -1667,6 +1667,15 @@ export const RAW_DATA = {
       "rachetable": false,
       "invendable": true
     },
+    "gestionnaire_coffres": {
+      "nom": "Gestionnaire de coffres",
+      "icone": "🗄‍🟩",
+      "prix": 50,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "lanterne_tempete": { "nom": "Lanterne-tempête", "icone": "🪔", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "sac_petit": {
@@ -2389,6 +2398,12 @@ export const RAW_DATA = {
         "sortie": { "coffre_construction": 1 },
         "coefPrix": 135
       },
+      "gestionnaire_coffres": {
+        "nom": "Gestionnaire de coffres",
+        "entrees": { "planche": 12, "lingot_fer": 2 },
+        "sortie": { "gestionnaire_coffres": 1 },
+        "coefPrix": 135
+      },
       "coffre_2": { "nom": "Coffre (niveau 2)", "entrees": { "planche": 10, "lingot_fer": 1 }, "rangement": "coffre", "niveau": 2 },
       "coffre_3": { "nom": "Coffre (niveau 3)", "entrees": { "planche": 20, "lingot_fer": 3 }, "rangement": "coffre", "niveau": 3 },
       "coffre_4": { "nom": "Coffre (niveau 4)", "entrees": { "planche": 30, "lingot_fer": 6, "lingot_or": 1 }, "rangement": "coffre", "niveau": 4 },
@@ -2466,6 +2481,14 @@ export const RAW_DATA = {
         "construction": true,
         "unique": true,
         "tourne": true
+      },
+      "gestionnaire_coffres": {
+        "nom": "Gestionnaire de coffres",
+        "objet": "gestionnaire_coffres",
+        "meuble": "gestionnaire_coffres",
+        "bloque": true,
+        "unique": true,
+        "gestionnaire": true
       },
       "boite_aux_lettres": {
         "nom": "Boîte aux lettres",
@@ -3604,6 +3627,7 @@ export const RAW_DATA = {
           "paillasse",
           "coffre",
           "coffre_construction",
+          "gestionnaire_coffres",
           "boite_nourriture",
           "boite_aux_lettres",
           "coffre_commun",
