@@ -132,9 +132,8 @@
    défont pas) — `case` : celle du personnage, à PORT.PORTEE cases du comptoir :
      port.vendre      { objet, quantite, case } vendre au comptoir (au prix de vente : market.js)
      port.acheter     { objet, quantite, case } acheter une semence (à son cours, qui monte)
-   Le bac, les commandes, l'import et les niveaux (fiche I1c ; js/engine/bac.js, sans inverse) :
+   Le bac, les commandes et les niveaux (fiche I1c ; js/engine/bac.js, sans inverse) :
      port.honorer     { commande, case }        honorer une commande du bac avec ce qu'on a porté
-     port.importer    { article, quantite, case } commander au catalogue (« objet:jeune_pommier »…), payé d'avance
      port.contrat     { contrat, case }         accepter un contrat d'export proposé (fiche I8b)
      port.livrer      { contrat, case }         livrer à un contrat accepté ce qu'on a porté de son objet (fiche I8b)
      port.apporter    { case }                  apporter au chantier du port les matériaux portés du niveau suivant
@@ -221,7 +220,7 @@ import { planterIci } from './plantation.js';
 import { goToSleep, nuitPartagee, seLever } from './night.js';
 import { avecActeur, poserSommeil } from './temps-monde.js';
 import { acheterAuPort, dechargerAuPort, vendreAuPort } from './port.js';
-import { agrandirPort, apporterAuChantier, commanderImport, honorerCommande } from './bac.js';
+import { agrandirPort, apporterAuChantier, honorerCommande } from './bac.js';
 import { accepterContrat, livrerContrat } from './contrats.js';
 import { chargerPortage, dechargerPortage } from './portage.js';
 import { attribuer, donnerOutil, reprendreOutil } from './taches.js';
@@ -717,10 +716,6 @@ export const COMMANDES = {
   'port.honorer': {
     args: { commande: 'texte', case: 'case' },
     executer: (state, { commande, case: c }) => honorerCommande(state, commande, c),
-  },
-  'port.importer': {
-    args: { article: 'texte', quantite: 'quantite', case: 'case' },
-    executer: (state, { article, quantite, case: c }) => commanderImport(state, article, Math.max(1, Math.floor(quantite)), c),
   },
   // (fiche I8b : les contrats d'export)
   'port.contrat': {

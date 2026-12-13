@@ -94,7 +94,6 @@ export const GAME_ACTIONS = {
   'port-honorer': 'Honorer une commande du bac',
   'port-contrat': 'Accepter un contrat d\'export',
   'port-livrer': 'Livrer à un contrat d\'export',
-  'port-importer': 'Commander au catalogue d\'import du bac',
   'port-apporter': 'Apporter des matériaux au chantier du port',
   'port-agrandir': 'Agrandir le port (le niveau suivant)',
   // (fiche I2b : la charrette du village)
