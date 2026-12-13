@@ -132,8 +132,8 @@ export function terrainLines(state) {
 // Dessin d'une tuile d'herbe à côté de la terre (comme sur la planche du jeu de tuiles) :
 // ses quatre coins, chacun de terre si une des trois autres tuiles qui le partagent est
 // labourée. Bits : 8 haut-gauche, 4 haut-droite, 2 bas-gauche, 1 bas-droite. 0 : herbe
-// seule ; 15 (terre aux quatre coins, une tuile d'herbe prise entre deux terres) n'a pas de
-// dessin. `dirt` : l'ensemble des tuiles labourées ; W : la largeur du terrain.
+// seule ; 15 (terre aux quatre coins : une tuile d'herbe prise entre deux terres, ou entourée) se dessine en
+// îlot d'herbe (la case 0 de terre_bords.png). `dirt` : l'ensemble des tuiles labourées ; W : la largeur du terrain.
 export function borderMask(dirt, tile, W = farmTerrain().LARGEUR) {
   const c = tile % W;
   const at = (dc, dr) => {
@@ -147,9 +147,10 @@ export function borderMask(dirt, tile, W = farmTerrain().LARGEUR) {
 }
 
 // Tuiles d'herbe autour de `tile` (elle comprise) dont la bordure ne peut pas se dessiner :
-// une bordure sur un chemin, de l'eau, une pierre, un arbre (canBorder), ou une herbe prise
-// entre deux terres (masque 15). `libres` : freedRockTiles(state), calculé une fois par
-// l'appelant.
+// une bordure sur un chemin, de l'eau, une pierre, un arbre (canBorder). (Une herbe prise entre
+// deux terres, ou entourée de terre — masque 15 —, se dessine : l'îlot d'herbe, la case 0 de
+// terre_bords.png, scripts/carte/terre_ilot.py.) `libres` : freedRockTiles(state), calculé une
+// fois par l'appelant.
 function badBorders(state, dirt, tile, libres) {
   const T = farmTerrain(state), W = T.LARGEUR, H = T.HAUTEUR;
   const c = tile % W, r = Math.floor(tile / W);
@@ -161,7 +162,7 @@ function badBorders(state, dirt, tile, libres) {
       const t = rr * W + cc;
       if (dirt.has(t)) continue;
       const m = borderMask(dirt, t, W);
-      if (m && (m === 15 || !canBorder(t, state, libres))) n += 1;
+      if (m && !canBorder(t, state, libres)) n += 1;
     }
   }
   return n;
@@ -218,7 +219,7 @@ function dirtTiles(state) {
   return new Set(state.potager.parcelles.map((p) => p.case));
 }
 
-const SOIL_LAYOUT_REFUS = 'La terre déborde en bordure sur les 8 tuiles autour : elles doivent pouvoir devenir mi-herbe mi-terre (pas de chemin, d\'eau, de pierre ni d\'arbre à côté, et pas une seule tuile d\'herbe prise entre deux terres).';
+const SOIL_LAYOUT_REFUS = 'La terre déborde en bordure sur les 8 tuiles autour : elles doivent pouvoir devenir mi-herbe mi-terre (pas de chemin, d\'eau, de pierre ni d\'arbre à côté).';
 
 // Tuile d'une case des anciennes zones (1 : la Zone de culture, 2 : le Champ) : sauvegardes
 // d'avant la version 1.15, parcelles de départ, tests. T : le terrain (par défaut la carte de

@@ -2,7 +2,8 @@
 #   assets/terre_bords.png : la terre labourée et ses bordures, posées par-dessus l'herbe
 #     (version 1.15, voir ZONE_TILES dans js/farm-stage.js) ;
 #   assets/soil_dry.png : la terre sèche d'une parcelle (la tuile pleine), sous la plante.
-# Puis scripts/carte/terre_arrosee.py (la terre mouillée, assets/soil_wet.png).
+# Puis scripts/carte/terre_arrosee.py (la terre mouillée, assets/soil_wet.png), et scripts/carte/terre_ilot.py
+# (la case 0 de terre_bords.png : l'îlot d'herbe, une herbe entourée de terre).
 #
 #   python3 scripts/carte/terre_bords.py            écrit les deux images
 #   python3 scripts/carte/terre_bords.py --apercu   écrit aussi apercu_terre_bords.png

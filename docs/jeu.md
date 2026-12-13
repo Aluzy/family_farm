@@ -252,7 +252,9 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
   culture pas encore mûre l'arrache** (un geste de houe ; la graine est perdue, la parcelle reste en terre nue et garde
   le niveau de son labour) ; mûre, on la récolte d'abord. Le glissement et le coup fort passent sur les cultures sans
   les arracher. Le plafond de tuiles labourées
-  dépend du niveau (§ 3.4). Une tuile labourée porte des bordures arrondies sur l'herbe voisine.
+  dépend du niveau (§ 3.4). Une tuile labourée porte des bordures arrondies sur l'herbe voisine ; une tuile d'herbe
+  entourée de terre (ou prise entre deux terres) devient un **îlot d'herbe** (`scripts/carte/terre_ilot.py`) : on peut
+  reboucher le milieu d'un carré de 3 × 3 et y poser un asperseur, qui arrose les 8 parcelles autour.
 - **Planter** une graine de la culture (ou la culture elle-même pour celles qui se replantent : patate, ail, riz,
   houblon, cacao, vanille, café…) ; « Planter partout » pour toutes les parcelles vides.
 - **Arroser** : à l'arrosoir rempli au puits, une charge par parcelle ; un geste arrose la case touchée et celles de

@@ -25,7 +25,9 @@ const CULTURE_MONTE = 0;
   // le partagent est labourée (bits : 8 haut-gauche, 4 haut-droite, 2 bas-gauche,
   // 1 bas-droite ; 15 = la terre elle-même). Le moteur refuse un labour dont une bordure ne
   // pourrait pas se dessiner (soilLayoutOk). Les 16 dessins sont dans terre_bords.png
-  // (scripts/carte/terre_bords.py), leur herbe rendue transparente. Les anciennes zones de
+  // (scripts/carte/terre_bords.py), leur herbe rendue transparente ; la case 0 (le masque 0 ne
+  // se dessine pas) est l'îlot d'herbe d'une tuile d'herbe aux quatre coins de terre
+  // (scripts/carte/terre_ilot.py). Les anciennes zones de
   // culture (zone_culture_1 / zone_culture_2) avaient un sol de terre : il redevient de
   // l'herbe tant qu'il n'est pas labouré ; leur ancienne bordure (couche ZONE_TILES.couche)
   // n'est plus dessinée.
