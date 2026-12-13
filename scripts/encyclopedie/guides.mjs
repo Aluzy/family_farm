@@ -412,8 +412,7 @@ function guideGestes() {
 }
 
 function guidePieces() {
-  const M = DATA.MARCHE,
-    K = DATA.PORT.COMMANDES,
+  const K = DATA.PORT.COMMANDES,
     Et = DATA.ETOILES,
     V = DATA.VILLAGE.BOURSE,
     Ec = DATA.ILE.ECONOMIE;
@@ -426,11 +425,11 @@ function guidePieces() {
     etapes: [
       [
         'Vendre au port',
-        `Le port bâti et le village fondé, son comptoir achète tout ce qui se vend, sans limite. Chaque unité vendue baisse de ${M.PAS} points le cours de l'objet, sans passer sous son plancher : varier ce qu'on vend paie mieux.`,
+        "Le port bâti et le village fondé, son comptoir achète tout ce qui se vend, sans limite, à prix fixe : le prix de l'île, le même à chaque vente.",
       ],
       [
         'Soigner la récolte',
-        `Une récolte notée d'étoiles se vend plus cher : ${Et.COEF.map((c) => `${c} %`).join(', ')} du prix selon sa note (la houe, l'arrosoir, l'engrais, la pleine lune, la compétence d'agriculture).`,
+        `Seules les étoiles font varier ce prix : une récolte ou un plat se vend ${Et.COEF.map((c) => `${c} %`).join(', ')} du prix selon sa note (la houe, l'arrosoir, l'engrais, la pleine lune, la compétence d'agriculture).`,
       ],
       [
         'Transformer',

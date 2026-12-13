@@ -103,7 +103,8 @@ test("gagner des gestes : chaque plat et chaque pièce d'équipement qui en donn
 
 test('gagner des pièces et nourrir sa famille : les chiffres des données', () => {
   const p = texte(page('guide_pieces'));
-  assert(p.includes(`${DATA.MARCHE.PAS} points`), 'le cours qui baisse');
+  assert(p.includes('prix fixe') && !/cours|baisse/.test(p), 'un prix fixe, sans cours qui baisse');
+  assert(p.includes(DATA.ETOILES.COEF.map((c) => `${c} %`).join(', ')), 'seules les étoiles le font varier');
   assert(p.includes(`${DATA.PORT.COMMANDES.XP} XP`), 'les commandes du bac');
   assert(p.includes(`${DATA.ILE.ECONOMIE.TAUX} %`), 'la taxe');
   const f = texte(page('guide_famille'));
