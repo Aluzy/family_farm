@@ -104,6 +104,22 @@ test('les champs : récolter ce qui est mûr, arroser ce qui a soif, ressemer ; 
   assert(countItem(s, 'graine_carotte') <= g + 5, 'les graines de l\'inventaire');
 });
 
+test('les champs : il ressème dans le même geste que la récolte (pas de trou derrière lui)', () => {
+  for (const culture of ['carotte', 'patate', 'tomate']) {
+    const { s, V: [v] } = ile();
+    attribuer(s, v.id, 'champs');
+    avecPuits(s);
+    const P = s.potager.parcelles.slice(0, 5);
+    for (const p of P) { p.culture = culture; p.stade = maxStage(p); }
+    journee(s);
+    const tr = travailPourLaCarte(s)[v.id];
+    for (const p of P) {
+      assertEqual(p.culture, culture, `${culture} : ressemée de sa culture`);
+      assert(tr.champs.includes(`recolter:${p.case}`) && !tr.champs.includes(`planter:${p.case}`), `${culture} : récoltée et ressemée d'un geste`);
+    }
+  }
+});
+
 test('les bêtes : nourrir les poules ; le verger ; la cuisine', () => {
   const { s, V: [a, b, , d] } = ile(4);
   // les bêtes
