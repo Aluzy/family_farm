@@ -51,7 +51,7 @@ export function commandeHorsDeLaFerme(state, args) {
 
 // I9c : les commandes du port et du portage (commandes.js ; elles portent toutes `case`).
 export const COMMANDES_DU_PORT = Object.freeze([
-  'port.vendre', 'port.acheter', 'port.honorer', 'port.importer', 'port.contrat', 'port.livrer', 'port.apporter', 'port.agrandir', 'port.decharger',
+  'port.vendre', 'port.acheter', 'port.honorer', 'port.contrat', 'port.livrer', 'port.apporter', 'port.agrandir', 'port.decharger',
   'portage.charger', 'portage.reprendre',
 ]);
 // I9b : les commandes qui se jouent hors de la ferme, sur une île partagée : prendre une pièce du monde (couper,

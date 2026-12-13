@@ -58,7 +58,7 @@ const PAR_TYPE = {
   // du port, le bâtisseur ; agrandir le port, le propriétaire. Le visiteur ne vend ni n'achète.
   'port.vendre': 'jardinier', 'port.decharger': 'jardinier', 'port.honorer': 'jardinier', 'port.livrer': 'jardinier',
   'portage.charger': 'jardinier', 'portage.reprendre': 'jardinier',
-  'port.acheter': 'batisseur', 'port.importer': 'batisseur', 'port.contrat': 'batisseur', 'port.apporter': 'batisseur',
+  'port.acheter': 'batisseur', 'port.contrat': 'batisseur', 'port.apporter': 'batisseur',
   'port.agrandir': 'proprietaire',
   // (I9d : parler à un villageois, lui offrir un cadeau, le nouveau venu à sa porte : ce que fait un ami jardinier ; le
   // visiteur voit le village vivre et lui parle, sans rien changer : sa page ne l'envoie pas, js/ui/villageois.js)
