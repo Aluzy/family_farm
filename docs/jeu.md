@@ -358,6 +358,15 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
 - **Les chaînes de production** (niveau 6) : des machines posées en file (centrifugeuse, presse, chaudron, tonneau…)
   font huile, jus, fromages, compote, confiture, bière. Le **tonnelet** affine la tomme en fromage d'alpage et fait
   fermenter le moût en bière (2 nuits).
+- **Les coffres des machines** (`inventory.js` coffreMachine, `chaines.js`, `botteleuse.js`) : un coffre ordinaire posé
+  **au bout du dernier convoyeur** d'une chaîne ou d'une botteleuse (à la place de la case libre) reçoit ce qui en sort
+  (la chaîne s'arrête quand il est plein) ; un coffre posé **juste avant l'entonnoir** l'alimente seul (les ingrédients
+  de la recette, les fibres de la botteleuse). Les villageois les reconnaissent : en vidant son sac, chacun met d'abord
+  ce qu'une machine prend dans le coffre qui l'alimente (les fibres du faucheur, `chaines.js apporterAuxMachines`) ; le
+  villageois des bêtes porte la paille du coffre au bout d'une botteleuse à la **mangeoire de l'Étable**
+  (`state.paturage.mangeoire`, jusqu'à `PATURAGE.MANGEOIRE` = 100 pailles, `animals.js remplirMangeoire`), où les
+  moutons et les vaches mangent d'abord la nuit (puis dans le sac et les coffres). Sans carte (la journée d'un monde en
+  ligne), les bottes d'une botteleuse alimentée sortent tout de suite.
 - **Le réfrigérateur** (niveau 8) : capacité 25 → 120 unités selon son niveau (`FRIGO.CAPACITE`), consommation
   électrique selon ce qu'il contient ; ce qu'il garde ne vieillit pas. Sans courant, il ne garde plus au frais.
   **Le bonus de fraîcheur** : un plat à effet pris au frigo alimenté (on le prend là d'abord) fait durer son effet

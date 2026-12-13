@@ -11,7 +11,7 @@ import {
   canFeedHen, coopCapacity, coopUpgradeCost,
   cowCount, cowsOnHerbs, freeSheepPlaces, hensToFeed, herbStock, herbsOn, pastureCost,
   sheepCount, sheepToShear, siloCapacity, stableOccupied, strawMissing,
-  strawNeed, strawStock, wheatTotal, woolReady, coopUpgradeRefus, pastureRefus, stablePlaces,
+  mangeoireCapacite, mangeoireStock, strawNeed, strawStock, wheatTotal, woolReady, coopUpgradeRefus, pastureRefus, stablePlaces,
 } from '../engine/animals.js';
 import { etatEtable, etatPoulailler, etatSilo } from '../engine/blocs.js';
 import { GROUPE_MIN } from '../engine/automation.js';
@@ -303,6 +303,7 @@ export function renderPaturage() {
     <div class="card ancre" id="etable-paille">
       <span class="card-title"><span><span aria-hidden="true">${straw.icone}</span> Paille : <span class="num">${formatQty(stock)} / ${formatQty(need)}</span> pour cette nuit</span><span class="chip${missing > 0 ? ' warn' : ''}">${missing > 0 ? `⚠️ il en manque ${formatNumber(missing)}` : '✅ assez'}</span></span>
       ${missing > 0 ? `<span class="alert">Fauche l'herbe haute de la carte (la faux) et jette ses fibres dans la botteleuse : ${DATA.BOTTELEUSE.FIBRES} fibres font une botte de ${formatStraw(DATA.BOTTELEUSE.PAILLE)}.</span>` : ''}
+      <span class="muted" id="etable-mangeoire">Mangeoire : <span class="num">${formatQty(mangeoireStock(state))} / ${formatQty(mangeoireCapacite())}</span> ${straw.icone}. Les bêtes y mangent d'abord. Le villageois qui s'occupe des bêtes la remplit avec la paille du coffre posé au bout d'une botteleuse.</span>
     </div>
     ${herbsCard(cCount)}
     ${sCount + cCount > 0 ? `<div class="animal-grid ancre" id="etable-animaux">${p.moutons.map((m) => sheepCard(m, fed)).join('')}${p.vaches.map((v) => cowCard(v, fed)).join('')}</div>` : ''}`;

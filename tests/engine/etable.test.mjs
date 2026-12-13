@@ -11,7 +11,7 @@ import {
 /* ---------- Lot 6 : Étable — moutons, vaches, paille, laine, lait ---------- */
 
 test('DATA Lot 6 : places de l\'Étable, mouton, vache, paille', () => {
-  assertEqual(DATA.PATURAGE, { PRIX_CONSTRUCTION: 150, PLACES_DEPART: 10, PLACES_PAR_MOUTON: 1, PLACES_PAR_VACHE: 3, PRIX_PLACE: 40, CROISSANCE: 120, NOURRITURE: 'paille', HERBES: 'herbes_montagne' });
+  assertEqual(DATA.PATURAGE, { PRIX_CONSTRUCTION: 150, PLACES_DEPART: 10, MANGEOIRE: 100, PLACES_PAR_MOUTON: 1, PLACES_PAR_VACHE: 3, PRIX_PLACE: 40, CROISSANCE: 120, NOURRITURE: 'paille', HERBES: 'herbes_montagne' });
   assertEqual(DATA.ANIMAUX.mouton, { nom: 'Mouton', icone: '🐑', prix: 60, pailleParNuit: 1, joursLaine: 2, laineParTonte: 1, laine: 'laine' });
   assertEqual(DATA.ANIMAUX.vache, { nom: 'Vache', icone: '🐄', prix: 200, pailleParNuit: 2, laitParNuit: 1, lait: 'lait', herbesParNuit: 1, laitAlpage: 'lait_alpage' });
   // Lot 12 : laine 6 → 12, lait 4 → 8 (prix de vente doublés).

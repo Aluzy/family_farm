@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { addItem, countItem, takeItem } from './inventory.js';
+import { addItem, coffreMachine, countItem, dansLeCoffre, placeAuCoffre, prendreAuCoffre, rangerAuCoffre, takeItem } from './inventory.js';
 import { farmTerrain } from './terrain.js';
 import { poserMorceaux } from './outils.js';
 
@@ -14,7 +14,9 @@ import { poserMorceaux } from './outils.js';
    que le joueur ramasse en marchant dessus, js/engine/outils.js ramasserMorceau). Sans carte
    (les tests, le joueur automatique), la paille va droit dans l'inventaire.
    state.botteleuses = { [case de la machine]: { fibres } }. Une machine pleine attend sa botte :
-   la carte la fait sortir dès qu'elle la voit (même après un rechargement de la page). */
+   la carte la fait sortir dès qu'elle la voit (même après un rechargement de la page).
+   Un coffre posé juste avant l'entonnoir l'alimente en fibres (alimenterBotteleuses) ; un coffre posé au bout du
+   convoyeur, à la place de la case libre, reçoit la paille de chaque botte (inventory.js coffreMachine). */
 
 const B = () => DATA.BOTTELEUSE;
 const piece = (sorte) => (DATA.ATELIER.BLOCS[sorte] || {}).botteleuse || null;
@@ -54,10 +56,13 @@ export function etatBotteleuse(state, tile) {
   const convoyeurs = Array.from({ length: n }, (_, k) => tile + 1 + k);
   const out = { case: tile, entonnoir: tile - 1, convoyeurs, bout: tile + n + 1, fibres: fibresDans(state, tile) };
   out.pleine = out.fibres >= B().FIBRES;
-  const bloque = (t) => !!(DATA.ATELIER.BLOCS[blocs[t]] || {}).bloque;
+  // (le coffre qui reçoit la paille, au bout ; celui qui donne ses fibres, juste avant l'entonnoir)
+  out.coffre = c + n + 1 < W && coffreMachine(state, out.bout) ? out.bout : null;
+  out.entree = c >= 2 && coffreMachine(state, tile - 2) ? tile - 2 : null;
+  const bloque = (t) => !!(DATA.ATELIER.BLOCS[blocs[t]] || {}).bloque && t !== out.coffre;
   if (c < 1 || piece(blocs[tile - 1]) !== 'entonnoir') out.raison = 'Pose un entonnoir juste à gauche de la botteleuse.';
   else if (c + n + 1 >= W || convoyeurs.some((t) => piece(blocs[t]) !== 'convoyeur')) out.raison = `Pose ${n} convoyeurs à la suite, juste à droite de la botteleuse.`;
-  else if (bloque(out.bout)) out.raison = 'La case au bout du convoyeur doit rester libre : la botte de paille y tombe.';
+  else if (bloque(out.bout)) out.raison = 'La case au bout du convoyeur doit rester libre (la botte de paille y tombe) ou porter un coffre (la paille y est rangée).';
   out.ok = !out.raison;
   return out;
 }
@@ -66,6 +71,12 @@ export function etatBotteleuse(state, tile) {
 export function botteleuses(state) {
   const blocs = state.blocs || {};
   return Object.keys(blocs).filter((t) => piece(blocs[t]) === 'machine').map((t) => etatBotteleuse(state, Number(t)));
+}
+
+// Les coffres posés au bout d'une botteleuse prête : la paille qu'ils reçoivent (le villageois des bêtes la porte à la
+// mangeoire de l'Étable, taches.js).
+export function coffresDePaille(state) {
+  return botteleuses(state).filter((b) => b.ok && b.coffre !== null).map((b) => b.coffre);
 }
 
 // Le joueur jette des fibres dans l'entonnoir de la botteleuse dont `tile` est une pièce : autant
@@ -92,9 +103,42 @@ export function sortirBotte(state, tile, ou) {
   if (fibresDans(state, tile) < B().FIBRES) return fail('La botteleuse n\'a pas encore ses fibres.');
   etats(state)[tile] = { fibres: 0 };
   const paille = B().PAILLE, item = DATA.PATURAGE.NOURRITURE;
+  // (un coffre au bout : la paille y est rangée, ce qui n'y tient pas tombe devant lui ou va au sac)
+  const e = etatBotteleuse(state, tile);
+  if (e.coffre !== null) {
+    const n = rangerAuCoffre(state, e.coffre, item, paille);
+    if (n >= paille) return { ok: true, paille, morceau: null, coffre: e.coffre };
+    if (!ou || typeof ou.carte !== 'string' || !ou.point) { addItem(state, item, paille - n); return { ok: true, paille, morceau: null, coffre: e.coffre }; }
+    const [morceau] = poserMorceaux(state, item, 1, ou.carte, [ou.point], { qte: paille - n, image: 'botte' });
+    return { ok: true, paille, morceau, coffre: e.coffre };
+  }
   if (!ou || typeof ou.carte !== 'string' || !ou.point) { addItem(state, item, paille); return { ok: true, paille, morceau: null }; }
   const [morceau] = poserMorceaux(state, item, 1, ou.carte, [ou.point], { qte: paille, image: 'botte' });
   return { ok: true, paille, morceau };
+}
+
+// Les botteleuses qu'un coffre alimente : chacune prend dans le coffre avant son entonnoir les fibres qui lui manquent
+// (une machine pleine attend sa botte : la carte la fait sortir). `sortir` : les machines pleines sortent leur botte
+// tout de suite (sans carte : la journée d'un monde en ligne, chainesDeLaJournee), tant que le coffre a des fibres.
+// → le nombre de bottes sorties.
+export function alimenterBotteleuses(state, entonnoirs, sortir = false) {
+  let bottes = 0;
+  for (const t of entonnoirs) {
+    if (piece((state.blocs || {})[t + 1]) !== 'machine') continue;
+    for (let garde = 0; garde < 50; garde++) {
+      const e = etatBotteleuse(state, t + 1);
+      if (!e.ok || e.entree === null) break;
+      if (!e.pleine) {
+        const n = Math.min(dansLeCoffre(state, e.entree, 'fibre'), B().FIBRES - e.fibres);
+        if (n > 0) etats(state)[e.case] = { fibres: e.fibres + prendreAuCoffre(state, e.entree, 'fibre', n) };
+      }
+      if (!sortir || fibresDans(state, e.case) < B().FIBRES) break;
+      if (e.coffre !== null && placeAuCoffre(state, DATA.PATURAGE.NOURRITURE, e.coffre) < B().PAILLE) break;
+      sortirBotte(state, e.case);
+      bottes += 1;
+    }
+  }
+  return bottes;
 }
 
 // La machine de `tile` vient d'être reprise (js/engine/blocs.js reprendreBloc) : ses fibres

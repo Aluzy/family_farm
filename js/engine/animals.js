@@ -1,7 +1,7 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
 import { fail, growthPrice, nextLevelCost, NO_COINS, pay, upgradeWith } from './devices.js';
-import { addItem, countItem, penalite, takeItem } from './inventory.js';
+import { addItem, countItem, penalite, prendreAuCoffre, takeItem } from './inventory.js';
 import { deposit } from './ramassage.js';
 import { newNightStats } from './family.js';
 import { bumpCounter } from './campaign.js';
@@ -478,9 +478,32 @@ export function sheepToShear(state) {
 
 /* -- la paille -- */
 
-// Paille en stock.
+// Paille en stock (la mangeoire de l'Étable, le sac et les coffres).
 export function strawStock(state) {
-  return countItem(state, DATA.PATURAGE.NOURRITURE);
+  return mangeoireStock(state) + countItem(state, DATA.PATURAGE.NOURRITURE);
+}
+
+// La mangeoire de l'Étable (le bloc clé « mangeoire ») : la paille que le villageois des bêtes y apporte depuis le
+// coffre au bout d'une botteleuse (taches.js, remplirMangeoire) ; les bêtes y mangent d'abord (feedLivestock).
+export function mangeoireStock(state) {
+  const n = state.paturage && Number(state.paturage.mangeoire);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+export const mangeoireCapacite = () => Math.max(0, Number(DATA.PATURAGE.MANGEOIRE) || 0);
+// Remplit la mangeoire avec la paille des coffres des cases `coffres`, jusqu'à MANGEOIRE (l'Étable bâtie, des bêtes
+// à nourrir). → la paille apportée.
+export function remplirMangeoire(state, coffres) {
+  const p = state.paturage;
+  if (!p || !p.construit || !((p.moutons || []).length + (p.vaches || []).length)) return 0;
+  let place = mangeoireCapacite() - mangeoireStock(state), n = 0;
+  for (const t of coffres) {
+    if (place <= 0) break;
+    const k = prendreAuCoffre(state, t, DATA.PATURAGE.NOURRITURE, place);
+    place -= k;
+    n += k;
+  }
+  if (n > 0) p.mangeoire = mangeoireStock(state) + n;
+  return n;
 }
 
 // Paille que les moutons et les vaches mangent en une nuit (sans les vaches qui
@@ -549,11 +572,15 @@ export function feedLivestock(state) {
   rap.moutons = p.moutons.length;
   rap.vaches = p.vaches.length;
   const eat = (qty) => {
-    if (countItem(state, item) < qty) {
+    const m = mangeoireStock(state);
+    if (m + countItem(state, item) < qty) {
       rap.manque += qty;
       return false;
     }
-    takeItem(state, item, qty);
+    // (la mangeoire d'abord, puis le sac et les coffres)
+    const d = Math.min(m, qty);
+    if (d > 0) p.mangeoire = m - d;
+    if (qty - d > 0) takeItem(state, item, qty - d);
     rap.paille += qty;
     return true;
   };

@@ -78,11 +78,14 @@
     "achetée reste acquise. C'est le même équilibrage qu'avant la version 1.1,",
     "où 1 place valait 5 ares (50 a au départ, 5 a par mouton, 15 a par vache).",
     "NOURRITURE : l'objet que mangent les moutons et les vaches.",
-    "HERBES : ce que les vaches peuvent manger à la place (lait d'alpage, voir ANIMAUX)."
+    "HERBES : ce que les vaches peuvent manger à la place (lait d'alpage, voir ANIMAUX).",
+    "MANGEOIRE : la paille que tient la mangeoire de l'Étable (state.paturage.mangeoire). Le villageois qui s'occupe des",
+    "bêtes l'y apporte depuis le coffre posé au bout d'une botteleuse ; les bêtes y mangent d'abord, la nuit."
   ],
   "PATURAGE": {
     "PRIX_CONSTRUCTION": 150,
     "PLACES_DEPART": 10,
+    "MANGEOIRE": 100,
     "PLACES_PAR_MOUTON": 1,
     "PLACES_PAR_VACHE": 3,
     "PRIX_PLACE": 40,

@@ -4,7 +4,7 @@ import { fail } from './devices.js';
 import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
 import { casesPrises, countSac, inventoryCounts, viderAuCoffre } from './inventory.js';
-import { canFeedHen, feedAllHens, hensToFeed, wheatTotal, woolReady, shear } from './animals.js';
+import { canFeedHen, feedAllHens, hensToFeed, remplirMangeoire, wheatTotal, woolReady, shear } from './animals.js';
 import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
 import { puitsPose } from './arrosoir.js';
 import { harvestTree, ripeTrees } from './orchard.js';
@@ -12,7 +12,7 @@ import { castLine, chopTree, chopsLeft, fishLeft, foretArbres, foretGrand, grass
 import { ramassables, ramasser } from './atelier.js';
 import { ruchesPosees, recolterRuche, ruchesARecolter } from './ruches.js';
 import { pickUp } from './ramassage.js';
-import { botteleuses, sortirBotte, verserFibres } from './botteleuse.js';
+import { botteleuses, coffresDePaille, sortirBotte, verserFibres } from './botteleuse.js';
 import { recipeStatus, startRecipe } from './kitchen.js';
 import { casesCouvertes, memoEnLot, piecesCloses, poseStatus, poserBloc } from './blocs.js';
 import { aPlanter } from './ile/graines.js';
@@ -23,7 +23,7 @@ import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
 import { connaissance } from './villageois-liens.js';
 import { liensSignature } from './liens.js';
 import { auChantier } from './projets-village.js';
-import { chaines, tasDe, verserChaine } from './chaines.js';
+import { apporterAuxMachines, chaines, tasDe, verserChaine } from './chaines.js';
 import { ramasserMorceau } from './outils.js';
 import { millPending, startMilling } from './kitchen.js';
 import { estPartieIle, ileDeLaPartie, biomeDeLaCase } from './ile/jeu.js';
@@ -801,6 +801,9 @@ function uneAction(state, v, pres) {
     case 'betes': {
       const P = state.poulailler, E = state.paturage, a = state.aRamasser || {};
       if (P && P.poules > 0 && hensToFeed(state) > 0 && canFeedHen(state)) return commeLeJoueur(state, null, () => feedAllHens(state));
+      // (la paille du coffre au bout d'une botteleuse : il la porte à la mangeoire de l'Étable)
+      const paille = remplirMangeoire(state, coffresDePaille(state));
+      if (paille > 0) return { ok: true, garde: true, mangeoire: paille };
       if (a.poulailler) return commeLeJoueur(state, null, () => pickUp(state, 'poulailler', true));
       const m = E && (E.moutons || []).find(woolReady);
       if (m) return commeLeJoueur(state, null, () => shear(state, m.id, true));
@@ -854,8 +857,9 @@ function uneAction(state, v, pres) {
         const r = scytheGrass(state, c.id);
         // (la dernière touffe de la case fauchée : la case est à replanter)
         if (r.ok && ile && (!Array.isArray(c.ids) || c.ids.length <= 1)) aReplanter(v, c.case);
-        // (une botteleuse posée : la fibre devient de la paille, comme quand le joueur la verse)
-        if (r.ok) for (const b of botteleuses(state)) if (b.ok && verserFibres(state, b.case).pleine) sortirBotte(state, b.case);
+        // (une botteleuse posée : la fibre devient de la paille, comme quand le joueur la verse ; celle qu'un coffre
+        // alimente, il y dépose ses fibres en vidant son sac : apporterAuxMachines)
+        if (r.ok) for (const b of botteleuses(state)) if (b.ok && b.entree === null && verserFibres(state, b.case).pleine) sortirBotte(state, b.case);
         return r;
       });
     }
@@ -1102,6 +1106,8 @@ function avecSonSac(state, v, fn, ou = null) {
 // Il vide son sac au coffre le plus proche de `ou` (sans `ou` : de sa maison), les suivants s'il est plein ; ce qui
 // n'y tient pas tombe au pied du coffre (F22). → { coffre: { objet: n }, sol: { objet: n } }.
 export function deposerSonSac(state, v, ou = null) {
+  // (ce qu'une machine prend va d'abord au coffre qui l'alimente : les fibres du faucheur, chaines.js)
+  apporterAuxMachines(state, sacDuVillageois(v).items, (item) => graineAReplanter(v && v.tache, item));
   return viderAuCoffre(state, sacDuVillageois(v).items, Number.isInteger(ou) ? ou : Number.isInteger(v && v.maison) ? v.maison : null, (item) => graineAReplanter(v && v.tache, item));
 }
 
