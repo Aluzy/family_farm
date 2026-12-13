@@ -216,7 +216,7 @@ export function acheterAuPort(state, item, qty = 1, ou = null, o = {}) {
   if (estPartieIle(state)) return fail("Le port de l'île ne vend rien : il achète ses productions."); // (E4)
   const ici = portOuvert(state, ou, o);
   if (!ici.ok) return fail(ici.raison);
-  if (objetImporte(item)) return fail(`${def.nom} vient par le bac : commande-le au port (l'onglet Import), il arrive au passage suivant.`);
+  if (objetImporte(item)) return fail(`${def.nom} ne s'achète pas au port.`);
   if (!enVenteAuPort(state, item)) return fail(isBuyable(item) ? `${def.nom} : pas encore en vente (ton niveau ne l'a pas débloqué).` : `${def.nom} ne s'achète pas au port : seulement des semences.`);
   const r = buyItem(state, item, qty, 'Port');
   if (r.ok) bumpCounter(state, 'achatsPort', r.bought);   // (fiche I7b : le didacticiel de l'île, acheter des graines)

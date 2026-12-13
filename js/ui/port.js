@@ -6,7 +6,7 @@ import { fridgeCount } from '../engine/fridge.js';
 import { sellableCount } from '../engine/market.js';
 import { chargeablesPort, devisPort, etalPort, heuresPort, lieuPort, niveauPort, ouEstLePort, PORT, portOuvert, vendablesPort } from '../engine/port.js';
 import { capacitePortage, chargeDe, volumeCharge, volumeDe } from '../engine/portage.js';
-import { avancerBac, catalogueImport, commandesDuBac, etatBac, heuresBac, importsAttendus, nomArticle, prendreAvisBac, prochainNiveau } from '../engine/bac.js';
+import { avancerBac, commandesDuBac, etatBac, heuresBac, prendreAvisBac, prochainNiveau } from '../engine/bac.js';
 import { setupPending } from '../engine/depart.js';
 import { avancerContrats, contratsDuPort, prendreAvisContrats } from '../engine/contrats.js';
 import { palierVocation, scoreVocation } from '../engine/vocations.js';
@@ -48,7 +48,7 @@ import { lotBtn, shopSlot, slotsHtml } from './comptoir.js';
      sa fiche, ×1, ×5, tout ce qui tient ; « Charger les récoltes »), ce qu'on reprend. L'onglet Vendre : ce qui est
      chargé, et, sous la halle, « Tout décharger » (tout se vend d'un coup).
    - Le bac (fiche I1c, js/engine/bac.js) : l'onglet Commandes (le bac, son prochain passage, ses commandes à honorer
-     avec ce qu'on a porté), l'onglet Import (le catalogue, par rang du port ; ce qui est attendu), l'onglet Le port
+     avec ce qu'on a porté), l'onglet Le port
      (son niveau, le chantier du suivant : les matériaux à apporter, les pièces à payer ; ce qu'il ouvre). watchBac, à
      chaque veille : les passages du bac (son arrivée sonne la cloche et se dit), les livraisons. Le port agrandi, la
      page se recharge (le monde de la partie est celui du niveau du port : son quai plus long). */
@@ -59,7 +59,6 @@ export const PORT_TABS = [
   { id: 'porter', label: 'Porter', icon: '🧺' },
   { id: 'commandes', label: 'Commandes du bac', icon: '📦' },
   { id: 'contrats', label: 'Contrats d\'export', icon: '📜' },
-  { id: 'import', label: 'Import', icon: '⛴️' },
   { id: 'niveau', label: 'Le port', icon: '🏗️' },
 ];
 
@@ -239,29 +238,10 @@ function contratsHtml(p) {
   return `${tete}${encours}${proposes}${bilan}`;
 }
 
-function importHtml(p) {
-  const attendus = importsAttendus(state);
-  const att = attendus.length ? `<h3 class="section-title">⛴️ Attendu au prochain bac</h3><ul class="item-lines">${attendus.map((x) => `<li>${x.icone} ${x.nom} × ${formatQty(x.quantite)} <span class="muted">(${formatDay(x.arrive)})</span></li>`).join('')}</ul>` : '';
-  const n = niveauPort(state), rangs = new Map();
-  for (const a of catalogueImport(state)) { if (!rangs.has(a.rang)) rangs.set(a.rang, []); rangs.get(a.rang).push(a); }
-  const blocs = [...rangs.entries()].map(([r, L]) => {
-    const titre = `${r <= n ? '🔓' : '🔒'} Rang ${r} <span class="muted">(${r <= n ? 'ouvert' : `le port de niveau ${r}`})</span>`;
-    const lignes = L.map((a) => {
-      const ok = p.ici && !a.refus && state.pieces + EPS >= a.prix;
-      const lot = a.lot > 1 ? ` × ${a.lot}` : '';
-      const pourquoi = a.refus ? `<span class="muted">${a.refus}</span>` : '';
-      return `<li class="bac-commande${a.refus ? ' ferme' : ''}"><span class="bac-ico" aria-hidden="true">${a.icone}</span><span class="bac-texte"><strong>${a.nom}${lot}</strong>${pourquoi}</span>
-        <button type="button" class="btn small${ok ? ' primary' : ''}" data-action="port-importer" data-article="${a.cle}"${ok ? '' : ' disabled'} title="${ok ? 'Commander : il arrive au prochain bac' : a.refus || (p.ici ? 'Pas assez de pièces' : 'Au comptoir du port')}">−${formatCoins(a.prix)} 💰</button></li>`;
-    }).join('');
-    return `<h3 class="section-title">${titre}</h3><ul class="bac-liste">${lignes}</ul>`;
-  }).join('');
-  return `<p class="bac-ligne">${ligneBac()}</p><p class="muted">Ce que le bac apporte : payé d'avance, livré à la ferme au passage suivant. Chaque niveau du port ouvre un rang.</p>${att}${blocs}`;
-}
-
 function niveauHtml(p) {
   const n = niveauPort(state), nx = prochainNiveau(state);
   const tete = `<p><strong>${PORT.ICONE} Le port, niveau ${n}</strong> sur ${PORT.NIVEAUX.length}.</p>`;
-  if (!nx) return `${tete}<p class="muted">Le port est à son plus haut niveau : le grand quai, tout le catalogue.</p>`;
+  if (!nx) return `${tete}<p class="muted">Le port est à son plus haut niveau : le grand quai, le plus de commandes.</p>`;
   const c = chargeDe(state);
   const lignes = Object.entries(nx.materiaux).map(([k, v]) => {
     const a = nx.apporte[k] || 0, it = DATA.OBJETS[k];
@@ -269,7 +249,7 @@ function niveauHtml(p) {
   }).join('');
   const porte = Object.keys(nx.manque).some((k) => (c[k] || 0) > 0);
   const paye = nx.pret && state.pieces + EPS >= nx.pieces;
-  const ouvre = [`un quai de ${nx.quai} cases`, `${nx.commandes} commandes par passage`, nx.rang ? `le rang ${nx.niveau} du catalogue (${nx.rang} articles)` : null].filter(Boolean).join(', ');
+  const ouvre = [`un quai de ${nx.quai} cases`, `${nx.commandes} commandes par passage`].filter(Boolean).join(', ');
   const boutons = `<div class="row">
     <button type="button" class="btn small${porte && p.ici ? ' primary' : ''}" data-action="port-apporter"${porte && p.ici ? '' : ' disabled'}>🧱 Apporter au chantier</button>
     <button type="button" class="btn${paye && p.ici ? ' primary' : ''}" data-action="port-agrandir"${paye && p.ici ? '' : ' disabled'}>🏗️ Agrandir (−${formatCoins(nx.pieces)} 💰)</button></div>`;
@@ -285,7 +265,6 @@ export function renderPort(fenetre = false) {
     : tab.id === 'porter' ? porterHtml()
       : tab.id === 'commandes' ? commandesHtml(p)
         : tab.id === 'contrats' ? contratsHtml(p)
-        : tab.id === 'import' ? importHtml(p)
           : tab.id === 'niveau' ? niveauHtml(p)
             : `<h3 class="section-title">🌱 Semences et engrais</h3>${slotsHtml(etalPort(state).map((o) => achatSlot(o, p.ici)), 'Aucune semence en vente.')}`;
   const html = `${bandeauHtml(p)}${body}`;
@@ -351,32 +330,16 @@ function aideTexte(tab) {
   if (tab === 'vendre') return `${base} Le port t'achète tout ce que tu y portes (l'onglet Porter : charge-le sur la ferme), à prix fixe : le bac emporte tout, sans limite. Sous la halle, « Tout décharger » vend ton chargement d'un coup. Chaque unité vendue baisse de ${DATA.MARCHE.PAS} points le cours d'achat de l'objet, sans passer sous son plancher.`;
   if (tab === 'commandes') return `${base} À chaque passage (tous les ${DATA.PORT.BAC.PERIODE} jours, ${heuresBac()}), le bac apporte des commandes, tirées de ce que tu sais produire. Porte ce qu'elles demandent (l'onglet Porter, sur la ferme) et honore-les au comptoir : le prix de vente, plus la prime, plus de l'expérience. Elles valent jusqu'au passage suivant ; une commande manquée ne coûte rien. Le bac emporte aussi tout ce que tu vends : tes caisses attendent sur le quai et partent avec lui.`;
   if (tab === 'contrats') return `${base} À partir du port de niveau ${DATA.PRODUCTION.CONTRATS.NIVEAU}, le bac propose à chaque passage des contrats d'export : de grosses commandes (cent pains, trente fromages…) à livrer sur ${DATA.PRODUCTION.CONTRATS.PASSAGES} passages, avec une prime. Accepte-les au comptoir ; livre-les en autant de fois que tu veux, avec ce que tu as porté. Chaque livraison est payée au prix de vente ; le contrat complet, sa prime. Manqué, il s'efface sans rien coûter. Plus le port est grand, plus les contrats sont gros. Le quai de chargement (l'Atelier) regroupe les envois de la tournée.`;
-  if (tab === 'import') return `${base} Le bac importe ce que l'île n'a pas : des jeunes arbres, des plants de vigne, les espèces de la serre, des bêtes, des plans, et les plants sauvages de l'île que tu as rapportés et cultivés. Une commande se paie d'avance et arrive à la ferme au passage suivant. Chaque niveau du port ouvre un rang du catalogue ; ce que ton niveau débloquait le reste.`;
-  if (tab === 'niveau') return `${base} Agrandir le port allonge son quai, ouvre un rang du catalogue d'import, fait venir plus de commandes à chaque passage et accueillir plus de villageois. Chaque niveau demande des matériaux, que tu portes au chantier (en une ou plusieurs fois), et des pièces.`;
+  if (tab === 'niveau') return `${base} Agrandir le port allonge son quai, fait venir plus de commandes à chaque passage et accueillir plus de villageois. Chaque niveau demande des matériaux, que tu portes au chantier (en une ou plusieurs fois), et des pièces.`;
   if (tab === 'porter') return `Ce que tu vends au port, tu l'y portes. Chaque objet a un volume (un, plus pour le bois, la pierre, les minerais et les lingots). À la main : ${capacitePortage(state)} volumes. Charge sur la ferme : ce qui ne tient pas reste ici, rien ne se perd. Sur un chemin, tu vas plus vite, à pied comme à cheval.`;
   return `${base} Le port vend les semences que ton niveau a débloquées (et l'engrais) ; leur prix monte un peu à chaque achat : produire les tiennes reste plus rentable. Les outils et les animaux se fabriquent à l'Atelier.`;
 }
 
 /* ---------- la carte : le lieu du port, le comptoir touché ---------- */
 
-// À chaque veille (js/ui/loop.js) : le bac (fiche I1c : watchBac), les plants sauvages.
+// À chaque veille (js/ui/loop.js) : le bac (fiche I1c : watchBac).
 export function watchPort() {
   watchBac();
-  watchSauvages();
-}
-
-// Les plants sauvages (fiche I7e, js/engine/sauvages.js) : un plant récolté la première fois s'inscrit au catalogue
-// d'import du port ; la page le dit (une fois : ceux qu'elle a déjà vus ne s'annoncent plus, ni au chargement).
-let sauvagesVus = null;
-function watchSauvages() {
-  const L = state.port && Array.isArray(state.port.sauvages) ? state.port.sauvages : [];
-  if (sauvagesVus === null || sauvagesVus.partie !== state) { sauvagesVus = { partie: state, ids: new Set(L) }; return; }
-  for (const id of L) {
-    if (sauvagesVus.ids.has(id)) continue;
-    sauvagesVus.ids.add(id);
-    const it = DATA.OBJETS[id];
-    if (it) notify(`${it.icone} ${it.nom} : rapporté de l'île et cultivé, il entre au catalogue d'import du port (au niveau ${DATA.PORT.IMPORT.SAUVAGES.RANG}).`, { kind: 'succes', duree: 9000 });
-  }
 }
 
 // Le bac (fiche I1c) : ses passages (bac.js avancerBac : son arrivée, son départ), et ce qu'ils disent au joueur : la
@@ -462,10 +425,6 @@ registerActions({
   'port-livrer': (target) => {
     const r = applyResult(executer('port.livrer', { contrat: target.dataset.contrat, case: Math.max(0, ouPerso()) }));
     if (r.ok) notify(`📜 Livré au contrat : ${DATA.OBJETS[r.contrat.objet].icone} × ${formatQty(r.n)} (+${formatCoins(r.gain + r.prime)} 💰${r.complet ? `, dont ${formatCoins(r.prime)} de prime : il est honoré` : ` ; il en reste ${formatQty(r.contrat.quantite - r.contrat.livre)}`}).`, { kind: 'info' });
-  },
-  'port-importer': (target) => {
-    const r = applyResult(executer('port.importer', { article: target.dataset.article, quantite: 1, case: Math.max(0, ouPerso()) }));
-    if (r.ok) { const [nom, icone] = nomArticle(r.article); notify(`⛴️ Commandé : ${icone} ${nom} (−${formatCoins(r.cout)} 💰). Il arrive au bac du ${formatDay(r.arrive)}.`, { kind: 'info' }); }
   },
   'port-apporter': () => {
     const r = applyResult(executer('port.apporter', { case: Math.max(0, ouPerso()) }));

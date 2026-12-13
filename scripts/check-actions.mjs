@@ -57,8 +57,8 @@ for (const a of [...registered].filter(tracked).sort()) {
 }
 // (les actions retirées du jeu que le serveur classe encore : à ôter de worker/src/report.mjs à sa prochaine retouche ;
 // la fenêtre du retour sur l'île est partie avec les migrations des parties d'avant ; le choix d'un lieu sur la carte,
-// avec le grand monde ; le sac à provisions, avec le sac à cases et le coffre, F21)
-const RETIREES = new Set(['retour-ile-ok', 'carte-monde-lieu', 'carte-monde-but', 'carte-monde-ferme', 'fiche-sac', 'sac-poser', 'sac-retirer', 'sac-remplir', 'sac-reprendre', 'sac-manger', 'villageois-vendre-ok', 'charrette-palier', 'portage-vehicule', 'villageois-vendre', 'charrette-voie']);
+// avec le grand monde ; le sac à provisions, avec le sac à cases et le coffre, F21 ; l'onglet Import du port, sur l'île qui n'importe rien)
+const RETIREES = new Set(['retour-ile-ok', 'carte-monde-lieu', 'carte-monde-but', 'carte-monde-ferme', 'fiche-sac', 'sac-poser', 'sac-retirer', 'sac-remplir', 'sac-reprendre', 'sac-manger', 'villageois-vendre-ok', 'charrette-palier', 'portage-vehicule', 'villageois-vendre', 'charrette-voie', 'port-importer']);
 for (const a of [...classified].sort()) {
   if (registered.has(a)) continue;
   if (RETIREES.has(a)) warnings.push(`worker/src/report.mjs classe encore « ${a} », retirée du jeu`);
