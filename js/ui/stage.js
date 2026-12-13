@@ -45,7 +45,8 @@ import { caseDansLaFerme } from '../engine/frontiere.js';
 import { fractionDuPas, noterBrouillard, noterDehors } from './en-ligne.js';
 import { cuisineVillageAllumee, travailPourLaCarte } from '../engine/taches.js';
 import { choisirBloc } from './garde-manger.js';
-import { dessinProjet } from '../engine/projets-village.js';
+import { dessinProjet, texteChantierVillage } from '../engine/projets-village.js';
+import { ouvrirOngletIle } from './chapitres.js';
 import {
   activeTab, axeMode, buildMode, coucher, arrosoirMode, ecranFerme, enLigne, engraisMode, hoeMode, pickMode, rodMode, scytheMode, setActiveTab, setComptoirTab, setEcranFerme, setInvTab, state, tabAvailable, TABS, etageVue, setEtageVue,
 } from './store.js';
@@ -1238,6 +1239,12 @@ registerActions({
     let w = target.dataset.window;
     // (la mairie : l'onglet demandé, le village ou les vocations)
     if (w === 'mairie') ouvrirOngletMairie(target.dataset.onglet);
+    // (un bâtiment d'un projet du village, le kiosque, la fontaine… : ce qui lui manque, et ses projets dans L'île ›
+    // Vocations)
+    if (w === 'chapitres' && target.dataset.bloc !== undefined) {
+      const texte = texteChantierVillage(state, blocAt(state, Number(target.dataset.bloc)));
+      if (texte) { notify(texte); ouvrirOngletIle('vocations'); }
+    }
     if (w === 'commerce') {
       const t = target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null;
       const comptoir = t !== null && blocAt(state, t) === 'comptoir';

@@ -14,7 +14,7 @@
    Lancer seul : node tests/run-tests.mjs village-vocations.
    ========================================================================== */
 
-import { addItem, affiniteGardee, apporterAuProjetVillage, annulerFete, arriverVillageois, attribuer, bilanVillageois, caseBatissable, centreDeLaPlace, countItem, craftStatus, DATA, debloque, decorDeLaPlace, dessinProjet, enregistrerVocation, envoyerAuChantier, farmTerrain, feteDuJourVillage, feteRefus, fetesDuJourVillage, fetesTenues, fetesVillageNuit, fixerFete, idsVocations, journeeDuVillage, jourVeillee, lancerProjet, lancerRefus, listeVocations, liensNuit, meteoDuJour, palierVocation, paroleVillageois, poserAffinite, poserBloc, projetEnCours, projetFini, projetsVillageNuit, quiFaitQuoi, recetteDebloquee, runNight, scoreVocation, testMaisonVillageois, travailleAujourdhui, villageoisNuit, vocationsNuit } from '../../js/engine/index.js';
+import { addItem, affiniteGardee, apporterAuProjetVillage, annulerFete, arriverVillageois, attribuer, bilanVillageois, caseBatissable, centreDeLaPlace, countItem, craftStatus, DATA, debloque, decorDeLaPlace, dessinProjet, enregistrerVocation, envoyerAuChantier, farmTerrain, feteDuJourVillage, feteRefus, fetesDuJourVillage, fetesTenues, fetesVillageNuit, fixerFete, idsVocations, journeeDuVillage, jourVeillee, lancerProjet, lancerRefus, listeVocations, liensNuit, meteoDuJour, palierVocation, paroleVillageois, poserAffinite, poserBloc, projetEnCours, projetFini, projetsVillageNuit, quiFaitQuoi, texteChantierVillage, recetteDebloquee, runNight, scoreVocation, testMaisonVillageois, travailleAujourdhui, villageoisNuit, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -301,6 +301,10 @@ test('un projet : le kiosque, bâti en trois journées de villageois, à la plac
   assert(z !== null, 'un coin pour le kiosque');
   assert(poserBloc(s, 'kiosque', z + 2 * W).ok, 'le chantier posé');
   assertEqual(dessinProjet(s, 'kiosque'), 'kiosque_chantier', 'la carte le montre en chantier');
+  // (un appui sur le chantier dit ce qui lui manque)
+  const dit = texteChantierVillage(s, 'kiosque');
+  assert(/en chantier : il manque .*planche.* 0 \/ 3 journées .*personne/.test(dit), dit);
+  assertEqual(texteChantierVillage(s, 'mur_pierre'), null, 'pas un projet du village');
   assert(/manque/.test(apporterAuProjetVillage(s).error), 'rien à apporter');
   for (const [it, n] of Object.entries(VV.PROJETS.SORTES.kiosque.besoin)) addItem(s, it, n);
   assert(apporterAuProjetVillage(s).pret, 'tout est là');
@@ -329,6 +333,7 @@ test('un projet : le kiosque, bâti en trois journées de villageois, à la plac
   assertEqual([n.faites, n.fini], [3, true], 'trois journées de villageois');
   assertEqual(projetFini(s, 'kiosque'), true);
   assertEqual(dessinProjet(s, 'kiosque'), 'kiosque', 'son dessin achevé');
+  assert(/fini/.test(texteChantierVillage(s, 'kiosque')), 'un appui : fini');
   assertEqual(V.map((v) => v.chantier), [null, null, null], 'ils reprennent leur tâche');
   assertEqual(projetEnCours(s), null);
   assertEqual(cause(s, 'projet'), VV.CAUSES.projet.POINTS);

@@ -446,7 +446,8 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
   il revient semer la case quand il en a. Puis il arrose ce qui a soif (un puits posé).
 - **Sur l'île**, le bûcheron et le mineur prennent les arbres, buissons et rochers à `TACHES.RAYON` cases de leur
   maison par les gestes du joueur (`couperMonde`, `casserMonde` : le même identifiant que la scène, `pieceDeLaCase`) ;
-  ce qui tombe va au coffre ; un gisement attend la pioche de son niveau. Le pêcheur va à la rive d'un lac ou de la
+  plus rien si près (une roche cassée ne revient qu'en 5 à 10 nuits), ils cherchent deux fois plus loin, puis encore,
+  jusqu'à trouver ; ce qui tombe va au coffre ; un gisement attend la pioche de son niveau. Le pêcheur va à la rive d'un lac ou de la
   mer la plus proche, même au-delà du rayon. Un appui long sur un arbre, un rocher ou l'eau propose la tâche.
 - **Le bûcheron et le faucheur replantent** (`taches.js` replanter) : ce qu'ils coupent ne repoussant pas, ils
   gardent dans leur sac les graines que leurs coupes donnent (le bûcheron celles des arbres : gland, pomme de pin,
@@ -698,6 +699,11 @@ l'unité) ; sur une **espèce perdue** (la banque l'a, le joueur n'en a plus une
 banque en rend 3, au plus une fois tous les 7 jours par semence (`banque.rendre`, `attente`). Une **collection complète** : 150 XP, +5 de bonheur à chaque villageois, une ligne de la chronique.
 La partie garde `state.banque` (`depots`, `rendus`, `completes`).
 
+**La salle du restaurant** (`blocs.js` `estSalleRestaurant`) : la pièce de son comptoir, sans établi de commerce,
+prend aussi des tables, des sièges, une cuisinière et un four (`BLOCS_SALLE`), jamais un couchage ni un établi. Le
+restaurant bâti, les villageois **mangent à ses tables** d'abord (`villageois-journee.js`, `L.restaurant`), puis à la
+table commune ou chez eux quand ses sièges sont pris.
+
 **La fenêtre du restaurant** (`js/ui/restaurant.js`) : un appui sur un comptoir qui n'est pas celui d'un commerce
 ouvert (celui d'un commerce ouvre sa fenêtre, sur son onglet), le restaurant bâti ou en chantier. Le restaurant n'a pas
 de réserve à lui : les villageois y mangent au garde-manger commun (la boîte ou le réfrigérateur rendu commun). Sa
@@ -784,7 +790,9 @@ débloquent des plans, des projets, des machines.
     pleine lune, la fête d'ouverture d'un commerce ; tous viennent sur la place, l'affinité et le bonheur montent.
   - **Les projets de la place** (`projets-village.js`) : aménager la place, le jardin partagé, le lavoir, le kiosque,
     la fontaine, le four commun ; le joueur apporte les matériaux, les villageois y travaillent (à côté des projets
-    payés par la bourse du village, § 9.6).
+    payés par la bourse du village, § 9.6). Posé, le bâtiment garde son dessin de chantier (le kiosque sans toit, la
+    fontaine sans eau) jusqu'à la dernière journée ; un appui dessus dit ce qui lui manque (`texteChantierVillage`) et
+    ouvre L'île › Vocations.
 - **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
   l'énergie produite. Paliers 120 / 300 / 600 (des contrats plus gros, des
   machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).
