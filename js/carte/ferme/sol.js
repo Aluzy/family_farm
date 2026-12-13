@@ -787,7 +787,8 @@
           | ((at(c, r - 1) || at(c + 1, r - 1) || at(c + 1, r)) ? 4 : 0)
           | ((at(c - 1, r) || at(c - 1, r + 1) || at(c, r + 1)) ? 2 : 0)
           | ((at(c + 1, r) || at(c, r + 1) || at(c + 1, r + 1)) ? 1 : 0);
-        if (m) ctx.drawImage(img, m * tw, 0, tw, th, c * tw, r * th, tw, th);
+        // (une herbe dont les quatre coins touchent la terre : l'îlot d'herbe, la case 0 — scripts/carte/terre_ilot.py)
+        if (m) ctx.drawImage(img, (m === 15 && !dirt.has(t) ? 0 : m) * tw, 0, tw, th, c * tw, r * th, tw, th);
       }
     },
 

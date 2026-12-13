@@ -2197,7 +2197,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "houe",
      "terme": "Houe",
-     "description": "Outil fabriqué une seule fois à l'Atelier, avec du bois, une pierre et de la fibre. Houe en main (roue des outils de la carte), un appui sur une tuile d'herbe de la carte la laboure (un geste de houe, 10 XP) et un appui sur une terre vide la rebouche, gratuitement. La terre déborde en bordure mi-herbe mi-terre sur les 8 tuiles autour : si l'une d'elles ne peut pas la porter (chemin, eau, pierre, arbre, ou une seule tuile d'herbe prise entre deux terres), la houe refuse et dit pourquoi, comme sur un chemin ou aux abords d'un bâtiment.",
+     "description": "Outil fabriqué une seule fois à l'Atelier, avec du bois, une pierre et de la fibre. Houe en main (roue des outils de la carte), un appui sur une tuile d'herbe de la carte la laboure (un geste de houe, 10 XP) et un appui sur une terre vide la rebouche, gratuitement. La terre déborde en bordure mi-herbe mi-terre sur les 8 tuiles autour : si l'une d'elles ne peut pas la porter (chemin, eau, pierre, arbre), la houe refuse et dit pourquoi, comme sur un chemin ou aux abords d'un bâtiment.",
      "liens": [
       "outils",
       "potager",
