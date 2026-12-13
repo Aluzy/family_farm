@@ -97,7 +97,7 @@ Les gestes et ce qu'ils donnent : `data/monde.json` (`RECOLTE.SORTES`), `js/engi
   (« Planter »), ni sur l'eau ni sur le sable : pousse en 2 nuits, la plante 3 nuits plus tard. **La graine d'herbe
   se sème au pinceau** : « Planter » dans sa fiche, puis un glissement sur les cases en surbrillance sème le cercle de
   3 × 3 cases autour du doigt, sur toutes les cases traversées où elle se pose, tant qu'il en reste (un appui sème une
-  case). Les jeunes fruitiers achetés au port se plantent dès qu'on en a. Rien ne se pose sur une graine en terre.
+  case). Les jeunes fruitiers se plantent dès qu'on en a. Rien ne se pose sur une graine en terre.
 - **Les gisements** : quelques coups de pioche (6 à 8), chaque coup lâche une pierre, le dernier le minerai. L'or et le
   platine demandent une pioche de fer puis d'or (§ 4.2).
 

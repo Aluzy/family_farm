@@ -1297,13 +1297,12 @@ export const ENCYCLOPEDIE = {
     {
      "id": "port",
      "terme": "Le port",
-     "description": "Il se bâtit : son comptoir (Atelier : 6 planches, 6 bois, 12 pierres) se pose sur une case de la rive et devient un ponton vers la mer et une halle sur la terre, le comptoir au milieu. Un seul par île. Il n'ouvre qu'une fois le village fondé, de 6 h à 21 h, à 3 cases au plus du comptoir. Il achète et ne vend rien : on y vend ce qu'on y a porté, au prix de vente et sans limite. Les graines, les outils et les matériaux viennent de l'île. Le développer est un projet du village.",
+     "description": "Il se bâtit : son comptoir (Atelier : 6 planches, 6 bois, 12 pierres) se pose sur une case de la rive et devient un ponton vers la mer et une halle sur la terre, le comptoir au milieu. Un seul par île. Il n'ouvre qu'une fois le village fondé, de 6 h à 21 h, à 3 cases au plus du comptoir. Il achète et ne vend rien : on y vend ce qu'on a (l'inventaire et le réfrigérateur), au prix de vente et sans limite. Les graines, les outils et les matériaux viennent de l'île. Le développer est un projet du village.",
      "liens": [
       "bac",
       "commandes_bac",
       "guide_projet_port",
-      "chemins_et_gues",
-      "portage"
+      "chemins_et_gues"
      ],
      "decouverte": [
       "depart"
@@ -1325,24 +1324,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "commandes_bac",
      "terme": "Les commandes du bac",
-     "description": "À chaque passage, le bac demande quelques objets parmi ce que tu sais produire (une culture récoltée, un plat préparé, les œufs, la laine, le lait de tes bêtes) : un objet, une quantité, une prime. Elles valent jusqu'au passage suivant. On les honore au comptoir avec ce qu'on a porté : le prix de vente, plus la prime, plus 15 XP. Plus le port grandit, plus il y en a. Une commande manquée s'efface sans rien coûter.",
+     "description": "À chaque passage, le bac demande quelques objets parmi ce que tu sais produire (une culture récoltée, un plat préparé, les œufs, la laine, le lait de tes bêtes) : un objet, une quantité, une prime. Elles valent jusqu'au passage suivant. On les honore au comptoir avec ce qu'on a : le prix de vente, plus la prime, plus 15 XP. Plus le port grandit, plus il y en a. Une commande manquée s'efface sans rien coûter.",
      "liens": [
       "bac",
-      "port",
-      "portage"
-     ],
-     "decouverte": [
-      "depart"
-     ]
-    },
-    {
-     "id": "portage",
-     "terme": "Porter au port",
-     "description": "Ce qu'on vend au port, on l'y porte. Chaque objet a un volume (un ; le bois et les planches 2, la pierre, les minerais et les lingots 3). À la main, 12 volumes. On charge sur la ferme (la fenêtre du port, onglet Porter : de l'inventaire puis du réfrigérateur), on reprend sur la ferme, on décharge sous la halle : tout ce qui est chargé se vend. Les semences achetées vont droit à la ferme.",
-     "liens": [
-      "port",
-      "chemins_et_gues",
-      "cheval"
+      "port"
      ],
      "decouverte": [
       "depart"
@@ -1373,7 +1358,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "maison_libre",
      "terme": "La maison d'un villageois",
-     "description": "Un villageois s'installe dans une maison libre : une pièce close du genre maison, avec un lit que la famille ne prend pas, et une boîte aux lettres (Atelier) posée dehors contre sa porte. Un villageois par maison. Le premier vient dès la première maison libre ; les suivants s'il reste de la place au village. Sur sa fiche, ✏️ donne un nom à sa maison.",
+     "description": "Un villageois s'installe dans une maison libre : une pièce close du genre maison, avec un lit que la famille ne prend pas, et une boîte aux lettres (Atelier) posée dehors contre sa porte. Un villageois par maison. Il arrive sur la place du village, une fois la place posée, au plus un tous les 2 jours ; les suivants viennent s'il reste de la place au village. Sur sa fiche, ✏️ donne un nom à sa maison.",
      "liens": [
       "villageois",
       "piece_close",
@@ -10936,7 +10921,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "boussole",
      "terme": "La boussole",
-     "description": "Une petite boussole de laiton, en haut à droite de l'écran, sous l'horloge : son aiguille rouge montre la ferme, ou le lieu que tu as choisi sur la carte du monde, et dessous s'affichent son nom et sa distance en cases. Sur la ferme, quand aucun lieu n'est choisi, elle se cache ; en début de partie, tant que le foyer n'est pas bâti, elle y montre l'Atelier (ou, avant lui, le point de départ) dès qu'on s'en éloigne pour ramasser. Arrivé au lieu choisi, elle montre de nouveau la ferme. Un appui sur elle ouvre la carte du monde ; les Options la retirent de l'écran.",
+     "description": "Une petite boussole de laiton, sous l'horloge : son aiguille rouge montre la maison, ou le lieu que tu as choisi sur la carte de l'île, et dessous s'affichent son nom et sa distance en cases. Près de la maison, sans lieu choisi, elle se cache ; « 📌 Épingler la boussole », sur la carte, la garde à l'écran. Un appui long la décroche : elle suit le doigt et se pose où on la lâche. Un appui bref ouvre la carte de l'île ; les Options la retirent de l'écran.",
      "liens": [
       "carte_du_monde",
       "brouillard"

@@ -15,16 +15,10 @@
 
 import { DATA } from '../engine/catalog.js';
 import { formatNumber } from '../engine/format.js';
-import { unlockLevel } from '../engine/levels.js';
 import { heuresPort } from '../engine/port.js';
 import { chapterCount } from '../engine/campaign.js';
 
 const n = (x) => formatNumber(x);
-const nomObjet = (id) => ((DATA.OBJETS[id] && DATA.OBJETS[id].nom) || id).toLowerCase();
-const prixNiveau = (k) => {
-  const p = (DATA.PORT.NIVEAUX[k - 1] || {}).prix || {};
-  return Object.entries(p).map(([o, q]) => (o === 'pieces' ? `${n(q)} pièces` : `${n(q)} ${nomObjet(o)}${q > 1 && !/s$/.test(nomObjet(o)) ? 's' : ''}`)).join(', ');
-};
 const OUTILS = { hache: 'une hache', pioche: 'une pioche', canne: 'une canne à pêche', faux: 'une faux', houe: 'une houe' };
 const tachesNoms = () => Object.values(DATA.TACHES.LISTE).map((t) => `${t.icone} ${t.nom.charAt(0).toLowerCase()}${t.nom.slice(1)}${t.outil ? ` (${OUTILS[t.outil] || t.outil})` : ''}`).join(', ');
 const traitsNoms = () => Object.values(DATA.TRAITS.LISTE).map((t) => `${t.icone} ${t.nom[1]}`).join(', ');
@@ -55,15 +49,14 @@ export function ficheIle(state) {
     nom: 'L\'île à bâtir',
     icone: '🏝️',
     lignes: [
-      ['L\'île', `Une île vierge, un abri sur la terre de ta ferme, un port au bout du chemin : tout le reste est à bâtir. ${chapterCount(state)} paliers (la fenêtre « L'île ») disent où tu en es : remplis leurs objectifs, chacun donne son XP, ses points de technologie et sa récompense. Il n'y a pas d'histoire écrite : la chronique note la tienne.`],
-      ['Le port', `Le seul commerce de l'île, sur la côte. Au comptoir, sous la halle (dès le niveau ${unlockLevel('marche')}, ouvert ${heuresPort()}), tout se vend au prix de vente, sans limite : le bac emporte tout. On y achète aussi les semences débloquées ; elles vont droit à la ferme. La carte du monde le montre, la boussole y mène.`],
-      ['Le chemin et le portage', `Ce qu'on vend, on le porte : ${n(V.PORTAGE.MAINS)} volumes à la main (le bois et les planches comptent 2, la pierre, les minerais et les lingots 3). Charge sur la ferme (la fenêtre du port, onglet Porter), décharge sous la halle : tout se vend d'un coup. Le chemin est à toi : en mode Construire, pose-le, reprends-le, déplace-le, sur la ferme comme dehors (avec les pas japonais, les lanternes, les barrières, les bancs, le pont de planches pour une rivière) ; dessus, on va ${n(V.CHEMIN.VITESSE)} % plus vite.`],
-      ['Le bac', `Il accoste tous les ${n(B.PERIODE)} jours, de ${n(B.HEURES[0])} h à ${n(B.HEURES[1])} h (le calendrier marque ses jours ⛴️) : il emporte les caisses de ce qui a été vendu, livre ce que tu as importé et amène les villageois, un par passage.`],
-      ['Les commandes du bac', `À chaque passage, il demande quelques objets que tu sais produire, avec une prime : honore-les au comptoir avec ce que tu as porté (le prix de vente, la prime, ${n(P.COMMANDES.XP)} XP), jusqu'au passage suivant. Une commande manquée s'efface sans rien coûter.`],
-      ['L\'import', 'Ce que l\'île ne donne pas se commande au port (onglet Import), un rang par niveau du port : les jeunes arbres et la vigne ; le cacao, la vanille, le café (le sucre et les épices sont à l\'épicerie) ; les bêtes ; les plans des meubles de collection ; des fleurs rares. Payé d\'avance, livré au passage suivant du bac.'],
+      ['L\'île', `Une île vierge : la ferme, le port, le village, tout est à bâtir. ${chapterCount(state)} paliers (la fenêtre « L'île ») disent où tu en es : remplis leurs objectifs, chacun donne son XP, ses points de technologie et sa récompense. Il n'y a pas d'histoire écrite : la chronique note la tienne.`],
+      ['Le port', `Il se bâtit sur la rive (son bloc devient un ponton vers le large) et n'ouvre qu'une fois le village fondé, ${heuresPort()}. Il achète tout ce qui se vend, sans limite, et ne vend rien : les graines, les outils, les matériaux viennent de l'île. La boussole y mène.`],
+      ['Le chemin', `Le chemin est à toi : en mode Construire, pose-le, reprends-le, déplace-le (avec les pas japonais, les lanternes, les barrières, les bancs, le pont de planches pour une rivière) ; dessus, on va ${n(V.CHEMIN.VITESSE)} % plus vite. Rien ne pousse sur un chemin ni sur sa bordure.`],
+      ['Le bac', `Il accoste tous les ${n(B.PERIODE)} jours, de ${n(B.HEURES[0])} h à ${n(B.HEURES[1])} h (le calendrier marque ses jours ⛴️) : il emporte les caisses de ce qui a été vendu et apporte des commandes. Il n'apporte ni marchandises ni villageois.`],
+      ['Les commandes du bac', `À chaque passage, il demande quelques objets que tu sais produire, avec une prime : honore-les au comptoir (le prix de vente, la prime, ${n(P.COMMANDES.XP)} XP), jusqu'au passage suivant. Une commande manquée s'efface sans rien coûter.`],
       ['L\'ail des ours et la salicorne', `Ils ne se cultivent pas : ils poussent sauvages, l'ail des ours dans les sous-bois, la salicorne sur le sable, au bord de la mer. Ramasse-les à la main (${n(DATA.RECOLTE.SORTES.ail_ours_sauvage.fin.ail_ours[0])} à ${n(DATA.RECOLTE.SORTES.ail_ours_sauvage.fin.ail_ours[1])} à la fois) : ils repoussent quelques nuits plus tard.`],
-      ['Les niveaux du port', `Il grandit en ${n(P.NIVEAUX.length)} niveaux (onglet Le port) : apporte les matériaux au chantier, puis paie (le niveau 2 : ${prixNiveau(2)}). Chaque niveau allonge le quai, ouvre un rang de l'import, apporte plus de commandes et accueille plus de villageois.`],
-      ['Les villageois', `Bâtis une maison libre (une pièce close, un lit que la famille ne prend pas, une boîte aux lettres posée dehors contre la porte) : au passage du bac, un villageois débarque et s'y installe (${n(V.ARRIVEE.BOURSE)} pièces en poche). Les suivants viennent s'il reste de la place au village. Chacun vit sa journée : lever, travail, repas, sorties, causeries, coucher. Au travail, il fait ${n(DATA.TACHES.ACTIONS)} actions le matin, mange à midi (au garde-manger, au réfrigérateur ou à la boîte, un plat d'abord) et en refait autant l'après-midi : un plat lui en donne une de plus (une encore avec le restaurant) ; sans rien à manger, il se repose l'après-midi et fait une action de moins le lendemain. La nuit, il dort dans son lit ; sans lit, il se repose. Personne ne part.`],
+      ['Les niveaux du port', `Il grandit en ${n(P.NIVEAUX.length)} niveaux : c'est un projet du village (« Développer le port »), qui allonge le quai et apporte plus de commandes à chaque passage.`],
+      ['Les villageois', `Bâtis une maison libre (une pièce close, un lit que la famille ne prend pas, une boîte aux lettres posée dehors contre la porte) : un villageois arrive sur la place du village et s'y installe (${n(V.ARRIVEE.BOURSE)} pièces en poche). Il faut la place du village posée ; les suivants viennent s'il reste de la place au village. Chacun vit sa journée : lever, travail, repas, sorties, causeries, coucher. Au travail, il fait ${n(DATA.TACHES.ACTIONS)} actions le matin, mange à midi (au garde-manger, au réfrigérateur ou à la boîte, un plat d'abord) et en refait autant l'après-midi : un plat lui en donne une de plus (une encore avec le restaurant) ; sans rien à manger, il se repose l'après-midi et fait une action de moins le lendemain. La nuit, il dort dans son lit ; sans lit, il se repose. Personne ne part.`],
       ['Les tâches', `C'est toi qui les donnes, sur la fiche d'un villageois : ${tachesNoms()}. Il la fait chaque jour à son poste, à ses heures ; ce qu'il produit va au coffre de la ferme. L'outil, tu le fabriques et tu le lui donnes : sans lui, ou sans rien à faire, la tâche attend et il le dit.`],
       ['Le garde-manger commun', gardeMangerIle()],
       ['La cuisine du village', cuisineIle()],
@@ -87,7 +80,7 @@ export function ficheIle(state) {
 // Les règles principales d'À propos qui changent sur l'île : { commerce, paliers }.
 export function reglesIle(state) {
   return {
-    commerce: `Le port, au bout du chemin : on y vend tout ce qui se vend, au prix de vente et sans limite, ce qu'on y a porté ; on y achète les semences (le prix d'achat monte un peu à chaque achat) et, par le bac, tous les ${n(DATA.PORT.BAC.PERIODE)} jours, ce que l'île ne donne pas. Le bac amène aussi les villageois, qui travaillent pour la ferme et gardent une part de ce qu'ils produisent.`,
+    commerce: `Le port, bâti sur la rive : il achète tout ce qui se vend, au prix de vente et sans limite, et ne vend rien. Le bac y passe tous les ${n(DATA.PORT.BAC.PERIODE)} jours : il emporte ce qui a été vendu et apporte des commandes. Les villageois arrivent sur la place, travaillent pour la ferme et gardent une part de ce qu'ils produisent ; leurs commerces vendent ce que le port ne vend pas.`,
     paliers: `${chapterCount(state)} paliers disent comment l'île se bâtit : s'installer, vendre au port, accueillir, élever, faire travailler, ouvrir un commerce, un village de dix ; le dernier ouvre le jeu libre.`,
   };
 }
