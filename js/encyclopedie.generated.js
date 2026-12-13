@@ -1286,6 +1286,463 @@ export const ENCYCLOPEDIE = {
        "Le port monte d'un niveau : un quai plus long, plus de commandes du bac. Le projet se refait jusqu'au dernier niveau."
       ]
      ]
+    },
+    {
+     "id": "guide_batiment_poulailler",
+     "terme": "Bâtir : le Poulailler",
+     "description": "🐔 Le Poulailler : un bâtiment de la ferme, que tu bâtis toi-même autour de son bloc clé.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "nichoir",
+       "nom": "Nichoir",
+       "icone": "🪺‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 4 planche, 3 fibre"
+        ],
+        [
+         "Prix de vente",
+         "39 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Le niveau 3 du joueur : avant, son bloc clé ne paraît pas à l'Atelier."
+      ],
+      [
+       "Le bloc clé",
+       "Nichoir (Atelier : 4 planche, 3 fibre), posé dans une pièce close (des murs tout autour, sans toucher le bord de la carte)."
+      ],
+      [
+       "Deux portes",
+       "Une porte de l'enceinte donne sur le dehors ; une autre donne dans l'enclos."
+      ],
+      [
+       "L'enclos",
+       "Des barrières (Atelier : 1 planche) tout autour de la case devant la seconde porte, jointes aux murs, sans ouverture (1200 cases au plus). Laisse libre la case devant la porte."
+      ],
+      [
+       "La place",
+       "Une case libre par poule, dans l'enceinte (hors nichoir) et dans l'enclos."
+      ],
+      [
+       "Les poules",
+       "Elles ne s'achètent pas : un nid garni (Atelier : 4 fibre, 3 blé) en fait venir une. Son niveau fixe combien il en loge (4, 8, 12, 16, 24) ; il monte dans sa fenêtre (100, 220, 450, 900 pièces)."
+      ],
+      [
+       "Ensuite",
+       "Chaque nuit, une poule nourrie pond 1 œuf : 2 poules mangent 1 blé, pris au Silo."
+      ]
+     ]
+    },
+    {
+     "id": "guide_batiment_paturage",
+     "terme": "Bâtir : l'Étable",
+     "description": "🐑 L'Étable : un bâtiment de la ferme, que tu bâtis toi-même autour de son bloc clé.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "mangeoire",
+       "nom": "Mangeoire",
+       "icone": "🛶‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 6 planche, 4 pierre, 2 fibre"
+        ],
+        [
+         "Prix de vente",
+         "75 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Le niveau 5 du joueur : avant, son bloc clé ne paraît pas à l'Atelier."
+      ],
+      [
+       "Le bloc clé",
+       "Mangeoire (Atelier : 6 planche, 4 pierre, 2 fibre), posé dans une pièce close (des murs tout autour, sans toucher le bord de la carte)."
+      ],
+      [
+       "Deux portes",
+       "Une porte de l'enceinte donne sur le dehors ; une autre donne dans l'enclos."
+      ],
+      [
+       "L'enclos",
+       "Des barrières (Atelier : 1 planche) tout autour de la case devant la seconde porte, jointes aux murs, sans ouverture (1200 cases au plus). Laisse libre la case devant la porte."
+      ],
+      [
+       "La place",
+       "Une case libre par place (un mouton en prend 1, une vache 3), dans l'enceinte (hors mangeoire) et dans l'enclos."
+      ],
+      [
+       "Les bêtes",
+       "Elles ne s'achètent pas : une pierre à sel et du foin font venir un mouton (Atelier : 4 pierre, 6 paille, 4 fibre) ou une vache (6 pierre, 12 paille, 2 planche)."
+      ],
+      [
+       "Ensuite",
+       "Chaque nuit, un mouton mange 1 paille et sa laine se tond tous les 2 jours nourris ; une vache mange 2 paille et donne 1 lait."
+      ]
+     ]
+    },
+    {
+     "id": "guide_batiment_ecurie",
+     "terme": "Bâtir : l'Écurie",
+     "description": "🐴 L'Écurie : un bâtiment de la ferme, que tu bâtis toi-même autour de son bloc clé.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "ratelier",
+       "nom": "Râtelier",
+       "icone": "🌾‍🪜",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 4 planche, 2 fibre"
+        ],
+        [
+         "Prix de vente",
+         "38 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Le niveau 6 du joueur : avant, son bloc clé ne paraît pas à l'Atelier."
+      ],
+      [
+       "Le bloc clé",
+       "Râtelier (Atelier : 4 planche, 2 fibre), posé dans une pièce close (des murs tout autour, sans toucher le bord de la carte)."
+      ],
+      [
+       "La porte",
+       "Une porte de l'enceinte donne sur le dehors (pas d'enclos)."
+      ],
+      [
+       "La place",
+       "2 cases libres dans l'enceinte, hors le râtelier."
+      ],
+      [
+       "Le cheval",
+       "Un licol et des friandises (Atelier : 2 corde, 6 carotte, 4 pomme) le font venir. En selle, tu vas 1,4 fois plus vite ; il mange 2 paille par nuit."
+      ]
+     ]
+    },
+    {
+     "id": "guide_batiment_serre",
+     "terme": "Bâtir : la Serre",
+     "description": "🌱 La Serre : un bâtiment de la ferme, que tu bâtis toi-même autour de son bloc clé.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "bac_semis",
+       "nom": "Bac à semis",
+       "icone": "🎍‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 8 planche, 4 pierre, 4 fibre"
+        ],
+        [
+         "Prix de vente",
+         "96 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Le niveau 7 du joueur : avant, son bloc clé ne paraît pas à l'Atelier."
+      ],
+      [
+       "Le bloc clé",
+       "Bac à semis (Atelier : 8 planche, 4 pierre, 4 fibre), posé dans une pièce close (des murs tout autour, sans toucher le bord de la carte) avec une porte."
+      ],
+      [
+       "Les bacs",
+       "Ses murs deviennent du verre. Chaque case libre de la pièce, hors le passage derrière ses portes, se laboure à la houe : un bac de culture, sans compter dans le plafond de terre. Pour une plus grande serre, agrandis la pièce."
+      ],
+      [
+       "Ensuite",
+       "Le cacao, la vanille et le café ne poussent que là ; quelques légumes aussi. Seul l'asperseur peut y entrer : on rebouche un bac et on l'y pose."
+      ]
+     ]
+    },
+    {
+     "id": "guide_batiment_silo",
+     "terme": "Bâtir : le Silo",
+     "description": "🛖 Le Silo : un bâtiment de la ferme, que tu bâtis toi-même autour de son bloc clé.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "bloc_silo",
+       "nom": "Bloc de silo",
+       "icone": "🗃‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 3 planche, 1 pierre"
+        ],
+        [
+         "Prix de vente",
+         "30 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Le niveau 3 du joueur : avant, son bloc clé ne paraît pas à l'Atelier."
+      ],
+      [
+       "Les blocs",
+       "Des blocs de silo (Atelier : 3 planche, 1 pierre), posés dehors côte à côte, sur une même rangée."
+      ],
+      [
+       "La forme",
+       "2 colonnes hautes de 3 blocs au moins : un bloc posé sur un autre rehausse sa colonne (6 au plus). Un seul silo."
+      ],
+      [
+       "Ensuite",
+       "Chaque bloc garde 10 blés ; on l'agrandit en largeur ou en hauteur. Le blé ne se sème qu'une fois le Silo bâti ; il nourrit les poules et le moulin."
+      ]
+     ]
+    },
+    {
+     "id": "guide_batiment_moulin",
+     "terme": "Bâtir : le Moulin",
+     "description": "⚙️ Le Moulin : un bâtiment de la ferme, que tu bâtis toi-même autour de son bloc clé.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "fiche": [
+      {
+       "objet": "meule",
+       "nom": "Meule",
+       "icone": "🪨‍⚙️",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 10 pierre, 4 planche"
+        ],
+        [
+         "Prix de vente",
+         "78 pièces"
+        ]
+       ]
+      }
+     ],
+     "etapes": [
+      [
+       "Avant",
+       "Le niveau 4 du joueur : avant, son bloc clé ne paraît pas à l'Atelier."
+      ],
+      [
+       "La meule",
+       "Meule (Atelier : 10 pierre, 4 planche), posée au centre d'une pièce close (des murs tout autour, sans toucher le bord de la carte) avec une porte."
+      ],
+      [
+       "La tour",
+       "Tous les murs de la pièce hauts de 3 blocs : en mode Construire, choisis le niveau 1 puis 2 et touche les murs pour les rehausser."
+      ],
+      [
+       "Ensuite",
+       "Il moud le blé en farine (1 blé, 1 farine, en 5 secondes), sans courant ; la mouture se lance dans sa fenêtre. Sa voilure tourne quand il moud."
+      ]
+     ]
+    },
+    {
+     "id": "guide_gestes",
+     "terme": "Gagner des gestes",
+     "description": "Chaque outil a ses gestes du jour : la houe, l'arrosoir, la hache, la pioche, la faux, la canne, la cueillette, la cuisine. Labourer, arroser, couper, piocher, faucher, pêcher, cueillir et cuisiner en coûtent un ; ramasser, semer, récolter, fabriquer, vendre et bâtir ne coûtent rien.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "etapes": [
+      [
+       "Monter de niveau",
+       "Chaque niveau du joueur donne +1 geste à chaque outil."
+      ],
+      [
+       "Manger",
+       "Un repas remet les compteurs à zéro ; un plat donne +1 geste par outil jusqu'au repas suivant. Certains plats en donnent plus (le tableau)."
+      ],
+      [
+       "Porter son équipement",
+       "Le chapeau de paille, les gants, le tablier, la salopette, le manteau chaud : depuis la fiche du personnage, dans la fenêtre Famille."
+      ],
+      [
+       "Pratiquer",
+       "Chaque compétence donne un geste de plus à ses outils aux niveaux 3 et 7."
+      ],
+      [
+       "Ne pas sauter de repas",
+       "Une journée sans repas retire 1 geste par outil le lendemain (jamais moins de 1)."
+      ]
+     ],
+     "tableau": {
+      "colonnes": [
+       "Source",
+       "Gestes"
+      ],
+      "lignes": [
+       [
+        "Ton niveau",
+        "8 gestes par jour et par outil, +1 par niveau"
+       ],
+       [
+        "Un repas",
+        "remet tous les compteurs à zéro, à n'importe quelle heure (« Manger »)"
+       ],
+       [
+        "Un plat",
+        "+1 geste par outil jusqu'au repas suivant"
+       ],
+       [
+        "Le restaurant communautaire bâti",
+        "+1 de plus pour un plat"
+       ],
+       [
+        "🧀‍🟧 Tomme de cave",
+        "+1 geste par outil jusqu'à 22 h"
+       ],
+       [
+        "🥘 Gratin de patates",
+        "+2 gestes par outil jusqu'à 22 h"
+       ],
+       [
+        "🥧‍🥬 Quiche aux épinards",
+        "+1 geste par outil jusqu'à 22 h"
+       ],
+       [
+        "🫕 Raclette",
+        "+3 gestes par outil jusqu'à 22 h"
+       ],
+       [
+        "👒‍🌾 Chapeau de paille",
+        "+1 geste par jour à la houe, l'arrosoir, la cueillette, la faux, de 11 h à 17 h"
+       ],
+       [
+        "🧤‍🟫 Gants de travail",
+        "+1 geste par jour à la hache, la pioche"
+       ],
+       [
+        "🥼‍🌱 Tablier de jardinier",
+        "+1 geste par jour à la houe, l'arrosoir, la cueillette ; un autre membre a 25 % moins faim quand il aide"
+       ],
+       [
+        "👖‍🔧 Salopette solide",
+        "+1 geste par jour à chaque outil"
+       ],
+       [
+        "🧥‍❄ Manteau chaud",
+        "+1 geste par jour à chaque outil, à plus de 40 cases de son lit"
+       ],
+       [
+        "Les compétences",
+        "+1 aux outils de la compétence à ses niveaux 3 et 7"
+       ],
+       [
+        "Une journée sans repas",
+        "−1 par outil le lendemain"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "guide_pieces",
+     "terme": "Gagner des pièces",
+     "description": "Tu pars avec 450 pièces. Elles se gagnent en vendant : au port, au coffre commun, aux villageois.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "etapes": [
+      [
+       "Vendre au port",
+       "Le port bâti et le village fondé, son comptoir achète tout ce qui se vend, sans limite. Chaque unité vendue baisse de 10 points le cours de l'objet, sans passer sous son plancher : varier ce qu'on vend paie mieux."
+      ],
+      [
+       "Soigner la récolte",
+       "Une récolte notée d'étoiles se vend plus cher : 100 %, 130 %, 170 %, 200 % du prix selon sa note (la houe, l'arrosoir, l'engrais, la pleine lune, la compétence d'agriculture)."
+      ],
+      [
+       "Transformer",
+       "Un plat ou un produit des chaînes vaut plus que ses ingrédients ; les recettes de luxe (cacao, café, vanille, bière) se vendent le triple."
+      ],
+      [
+       "Les commandes du bac",
+       "À chaque passage, le bac demande quelques objets : honorées au comptoir, elles paient le prix de vente, une prime et 15 XP."
+      ],
+      [
+       "Le coffre commun",
+       "Posé près de la place, il est le marché de l'île (24 cases) : les villageois y achètent ce qu'ils aiment et ce dont ils ont besoin (un vêtement, un meuble), et leurs pièces vont à toi."
+      ],
+      [
+       "La taxe",
+       "Chaque revenu est taxé la nuit au profit du village (5 % au départ, réglable à la mairie de 0 à 30 %) : cette bourse paie la place et les projets."
+      ]
+     ]
+    },
+    {
+     "id": "guide_famille",
+     "terme": "Nourrir sa famille",
+     "description": "On arrive sans nourriture : tout ce qui se mange vient de l'île. La famille mange à la boîte à nourriture, puis au réfrigérateur.",
+     "liens": [],
+     "decouverte": [
+      "depart"
+     ],
+     "etapes": [
+      [
+       "Les premiers jours",
+       "Cueille les baies et les fruits sauvages, pêche, ramasse : un aliment se mange depuis le sac (« Manger »)."
+      ],
+      [
+       "La boîte à nourriture",
+       "Posée dans une pièce close du foyer (Atelier : 3 planche) : 6 aliments différents, 10 de chacun. Les membres qui ont faim y mangent, d'abord ce qui périme le plus tôt."
+      ],
+      [
+       "Cuisiner",
+       "La cuisinière (Atelier : 6 pierre, 4 planche) (niveau 2) et le four (Atelier : 8 pierre, 2 planche) (niveau 5), posés dans la maison. Un plat nourrit mieux que ses ingrédients."
+      ],
+      [
+       "Le bonheur",
+       "Les 3 meilleurs plats différents de la journée le font monter (+3 de la cuisinière, +5 du four, plus avec de l'huile, un fruit, du cacao, du café ou de la vanille) ; une table variée encore plus. Les aliments crus ne donnent rien."
+      ],
+      [
+       "Le réfrigérateur",
+       "Niveau 8 : la boîte revient au sac et la famille mange au frigo ; ce qu'il garde ne vieillit pas, et un plat pris frais y dure plus longtemps."
+      ]
+     ]
     }
    ]
   },
@@ -2138,7 +2595,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "moulin",
      "terme": "Moulin",
-     "description": "Bâtiment de la carte qui transforme le blé : 1 blé donne 1 farine, en 5 secondes. La mouture se lance dans sa fenêtre, en choisissant le nombre de blés, et non depuis le livre de recette. Sur une ferme générée, il se bâtit en tour : une pièce close dont les murs ont 3 blocs de haut (le même mur posé sur un mur le rehausse), la meule au centre ; sa voilure tourne dehors quand il moud. La farine sert au pain, aux tartes, à la quiche, à la quenelle de poisson et au pain d'épices. Fonctionne à l'électricité fournie par la batterie.",
+     "description": "Bâtiment de la carte qui transforme le blé : 1 blé donne 1 farine, en 5 secondes. La mouture se lance dans sa fenêtre, en choisissant le nombre de blés, et non depuis le livre de recette. Il se bâtit en tour : une pièce close dont les murs ont 3 blocs de haut (le même mur posé sur un mur le rehausse), la meule au centre ; sa voilure tourne dehors quand il moud. La farine sert au pain, aux tartes, à la quiche, à la quenelle de poisson et au pain d'épices. Il tourne sans courant, comme le four et la cuisinière.",
      "liens": [
       "ble",
       "farine",
@@ -11598,7 +12055,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Effet",
-         "+1 geste par jour à chaque outil, loin de la maison"
+         "+1 geste par jour à chaque outil, à plus de 40 cases de son lit"
         ],
         [
          "Se porte",
@@ -11764,7 +12221,7 @@ export const ENCYCLOPEDIE = {
        [
         "🧥‍❄ Manteau chaud",
         "corps",
-        "+1 geste par jour à chaque outil, loin de la maison",
+        "+1 geste par jour à chaque outil, à plus de 40 cases de son lit",
         "Atelier : 3 tissu de laine · La mercerie (le mercier) : 3 tissu de laine"
        ],
        [

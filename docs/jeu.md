@@ -806,7 +806,10 @@ débloquent des plans, des projets, des machines.
   que le texte n'emploie plus les mots du jeu d'avant. **Les pages « Comment… »** (`scripts/encyclopedie/guides.mjs`,
   la catégorie 🧭 « Comment faire », en tête du livre, lisible dès le départ) : faire venir des villageois, ouvrir
   chacun des commerces (l'envie, l'amitié, le local et ses recettes, le plafond, ce qu'il fabrique), bâtir chacun des
-  projets du village (le prérequis, le prix, les blocs, ce qui le finit, l'effet) ; leurs étapes sont écrites là, les
+  projets du village (le prérequis, le prix, les blocs, ce qui le finit, l'effet), bâtir chacun des bâtiments de la
+  ferme (le Poulailler, l'Étable, l'Écurie, la Serre, le Silo, le Moulin : le niveau, le bloc clé, la pièce, les bêtes),
+  gagner des gestes (un tableau : le niveau, les plats, l'équipement, les compétences), gagner des pièces, nourrir sa
+  famille ; leurs étapes sont écrites là, les
   chiffres tirés des données (tests/engine/encyclopedie-guides). **Le texte suit l'île** (lot 3) : les entrées du jeu
   d'avant sont réécrites ou retirées (l'import, les niveaux du port, le grand monde, les fossiles, le corail, la perle,
   la myrtille, les cinq paysages disparus) ; le garde-fou n'admet plus aucune exception. **Les paysages** se
