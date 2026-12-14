@@ -167,13 +167,13 @@ const CULTURE_MONTE = 0;
   // px au-dessus du bas de la paillasse.
   const BLOCS_CARTE = {
     key: 'blocs', file: 'blocs.png', frame: { frameWidth: 16, frameHeight: 24 },
-    // (en définition double, trois fois plus fins (60 × 90 par image, posés par le milieu du bas, affichés à
-    // `echelle`), tirés des planches générées (scripts/carte/machines_hd.py) : le réservoir et sa jauge, les machines
+    // (en définition fine, 1,5 fois plus fins (30 × 45 par image, posés par le milieu du bas, affichés à
+    // `echelle`), tirés des planches générées (scripts/carte/machines_hd.py, sa constante K) : le réservoir et sa jauge, les machines
     // des chaînes (la presse allongée, l'ensacheuse et le réservoir agrandis), le panneau solaire, la batterie, la
     // cuisinière (et son four qui rougeoie), l'entonnoir, le convoyeur. `images` : pour une image de blocs.png, la
     // sienne dans blocs_hd.png (chantier.js blocHd). `meubles` : les dessins de meuble qui ont leur version fine,
     // assets/meublehd_<dessin>.png, chargée à la clé meuble_<dessin>_hd (le four, la boîte aux lettres ; chantier.js meubleHd))
-    hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 60, frameHeight: 90 }, echelle: 1 / 3,
+    hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 30, frameHeight: 45 }, echelle: 1 / 1.5,
       images: { 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 },
       meubles: ['four', 'four_feu_0', 'four_feu_1', 'four_feu_2', 'four_feu_3', 'four_feu_4', 'four_feu_5', 'four_feu_6', 'four_feu_7', 'boite_aux_lettres'] },
     frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
@@ -542,10 +542,10 @@ const CULTURE_MONTE = 0;
     [912, 578], [848.4, 625.2], [944.2, 610.1], [992.1, 627.1], [896.9, 641], [944.8, 673.1]]
     .forEach((p, i) => { DEFAULT_OBJECTS[TREE_OBJECT + (i + 1)] = { x: p[0], y: p[1], width: 63.7, height: 78.2 }; });
   // puits.png (scripts/batiments/puits.py) : des images de 50×50 vues de haut à 45°, le puits seul (0).
-  // (essai : le puits dessiné en définition double, 32 px par case, affiché à l'échelle `echelle` (1,3 fois plus petit
-  // que la définition double : 49 × 53 px de jeu))
+  // (le puits dessiné plus fin, 1,5 px d'image par px de jeu (scripts/carte/machines_hd.py puits_hd), affiché à
+  // `echelle` : 49 × 53 px de jeu)
   const WELL = { key: 'puits', file: 'puits.png', frame: { frameWidth: 50, frameHeight: 50 }, object: 'puits', frames: { puits: 0 },
-    hd: { key: 'puits_hd', file: 'puits_hd.png', object: 'puits', echelle: 0.5 / 1.3 } };
+    hd: { key: 'puits_hd', file: 'puits_hd.png', object: 'puits', echelle: 1 / 1.5 } };
   // Les animaux de compagnie de la vie d'ambiance (chat.png, chien.png…) : 8 cases de 16×16
   // (leur ordre : CAT_FRAMES dans js/ambient-life.js). Sans l'image, pas d'animal ; rien d'autre ne change.
   const CAT_FRAME = { frameWidth: 16, frameHeight: 16 };
