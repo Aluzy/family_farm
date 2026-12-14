@@ -127,7 +127,9 @@ test('coup fort (version 1.24) : la hache et la pioche comptent COUPS coups pour
   // la faux : toutes les touffes données, un seul geste, la fibre au sol
   const pts = { '10,20': [{ x: 10, y: 20 }], '20,24': [{ x: 20, y: 24 }], '30,18': [{ x: 30, y: 18 }] };
   const f = scytheAround(s, Object.keys(pts), { carte: 'ferme', points: pts });
-  assertEqual([f.ok, f.fauchees, f.fibre, f.morceaux.coup.map((m) => [m.x, m.y])], [true, Object.keys(pts), 3, [[10, 20], [20, 24], [30, 18]]]);
+  // (la fibre ; une graine d'herbe tombe aussi, une fois sur GRAINES.CHANCE)
+  assertEqual([f.ok, f.fauchees, f.fibre, f.morceaux.coup.filter((m) => m.item === 'fibre').map((m) => [m.x, m.y])], [true, Object.keys(pts), 3, [[10, 20], [20, 24], [30, 18]]]);
+  assert(f.morceaux.coup.every((m) => m.item === 'fibre' || m.item === 'graine_herbe'), 'la fibre et des graines d\'herbe');
   assertEqual(gestesFaits(s, 'faux'), 1);
   assertEqual(cutGrass(s).sort(), Object.keys(pts).sort());
   assertEqual(scytheAround(s, Object.keys(pts), null).ok, false, 'déjà fauchées : rien à faucher');

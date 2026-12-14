@@ -463,9 +463,10 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
 - **Aux champs**, le villageois récolte ce qui est mûr et **ressème la même culture dans le même geste** (la graine
   que la récolte lui donne, sinon celle de son sac ou du coffre) : il ne laisse pas de trou derrière lui. Sans graine,
   il revient semer la case quand il en a. Puis il arrose ce qui a soif (un puits posé).
-- **Sur l'île**, le bûcheron et le mineur prennent les arbres, buissons et rochers à `TACHES.RAYON` cases de leur
-  maison par les gestes du joueur (`couperMonde`, `casserMonde` : le même identifiant que la scène, `pieceDeLaCase`) ;
-  plus rien si près (une roche cassée ne revient qu'en 5 à 10 nuits), ils cherchent deux fois plus loin, puis encore,
+- **Sur l'île**, le bûcheron, le mineur et le faucheur prennent les arbres, buissons, rochers et l'herbe haute à
+  `TACHES.RAYON` cases de leur maison par les gestes du joueur (`couperMonde`, `casserMonde`, `scytheGrass` : le même
+  identifiant que la scène, `pieceDeLaCase`) ; plus rien si près (une roche cassée ne revient qu'en 5 à 10 nuits,
+  l'herbe fauchée ne repousse pas), ils cherchent deux fois plus loin, puis encore,
   jusqu'à trouver ; ce qui tombe va au coffre ; un gisement attend la pioche de son niveau. Le pêcheur va à la rive d'un lac ou de la
   mer la plus proche, même au-delà du rayon. Un appui long sur un arbre, un rocher ou l'eau propose la tâche.
 - **Le bûcheron et le faucheur replantent** (`taches.js` replanter) : ce qu'ils coupent ne repoussant pas, ils
