@@ -719,7 +719,8 @@ banque en rend 3, au plus une fois tous les 7 jours par semence (`banque.rendre`
 La partie garde `state.banque` (`depots`, `rendus`, `completes`).
 
 **La salle du restaurant** (`blocs.js` `estSalleRestaurant`) : la pièce de son comptoir, sans établi de commerce,
-prend aussi des tables, des sièges, une cuisinière et un four (`BLOCS_SALLE`), jamais un couchage ni un établi. Le
+prend aussi des tables, des sièges, une cuisinière et un four, la boîte à nourriture et le réfrigérateur (`BLOCS_SALLE` ;
+le garde-manger commun sert où qu'il soit posé), jamais un couchage ni un établi. Le
 restaurant bâti, les villageois **mangent à ses tables** d'abord (`villageois-journee.js`, `L.restaurant`), puis à la
 table commune ou chez eux quand ses sièges sont pris.
 

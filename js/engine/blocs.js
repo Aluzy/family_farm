@@ -617,8 +617,10 @@ function genreDe(B, p) {
 }
 
 // La salle du restaurant (docs/jeu.md § 9.6) : une pièce au comptoir sans établi de commerce. On y met, en plus du
-// comptoir, des tables et des sièges, une cuisinière et un four ; les villageois y mangent (villageois-journee.js).
-export const BLOCS_SALLE = new Set(['table_jardin', 'table_rondins', 'meuble_table', 'chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre', 'cuisiniere', 'four']);
+// comptoir, des tables et des sièges, une cuisinière et un four, la boîte à nourriture et le réfrigérateur (le
+// garde-manger du village, garde-manger.js : ils servent où qu'ils soient posés) ; les villageois y mangent
+// (villageois-journee.js).
+export const BLOCS_SALLE = new Set(['table_jardin', 'table_rondins', 'meuble_table', 'chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre', 'cuisiniere', 'four', 'boite_nourriture', 'refrigerateur']);
 const aEtabli = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).commerce);
 const aComptoir = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).comptoir);
 export function estSalleRestaurant(B, p) {
@@ -729,7 +731,7 @@ function refusGenre(state, sorte, p) {
   const B = blocsPoses(state), g = genreBloc(sorte), deja = genreDe(B, p);
   const s = sorteDe(sorte);
   // (I5a : un commerce a deux blocs, l'établi et le comptoir ; un seul établi)
-  // (la salle du restaurant : ses tables, ses sièges, sa cuisinière, son four ; son comptoir dans une salle qui n'a
+  // (la salle du restaurant : ses tables, ses sièges, sa cuisinière, son four, la boîte, le réfrigérateur ; son comptoir dans une salle qui n'a
   // encore que cela)
   if (deja === 'commerce' && BLOCS_SALLE.has(sorte) && !aEtabli(B, p)) return null;
   if (s.comptoir && deja !== 'commerce' && blocsDe(B, p.cases).every((b) => BLOCS_SALLE.has(b.sorte) || !genreBloc(b.sorte))) return null;
