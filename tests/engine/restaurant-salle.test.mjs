@@ -1,6 +1,7 @@
 /* ==========================================================================
    Tests : la salle du restaurant (js/engine/blocs.js estSalleRestaurant, villageois-journee.js).
-   - une pièce au comptoir sans établi prend des tables, des sièges, une cuisinière et un four ; pas de couchage ;
+   - une pièce au comptoir sans établi prend des tables, des sièges, une cuisinière et un four, la boîte à nourriture et
+     le réfrigérateur (qui y servent) ; pas de couchage ;
    - un établi de commerce n'y entre plus, une fois des tables posées ;
    - le restaurant bâti, les villageois y mangent : ses tables d'abord.
    Lancer seul : node --test tests/engine/restaurant-salle.test.mjs.
@@ -10,12 +11,14 @@ import {
   addItem,
   arriverVillageois,
   DATA,
+  designerGardeManger,
   journeeDuVillage,
   lieuxDuVillage,
   poserBloc,
   poseStatus,
   testCoinLibre,
   testMaisonVillageois,
+  testSetLevel,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, partie, test } from './aide.mjs';
 
@@ -57,6 +60,26 @@ test('la salle du restaurant : tables, sièges et cuisinière près du comptoir 
   addItem(s, DATA.ATELIER.BLOCS[etabli].objet, 1);
   const r = poseStatus(s, etabli, at(1, 4));
   assert(!r.ok && /restaurant/.test(r.raison), `pas d'établi : ${r.raison}`);
+});
+
+test('la salle du restaurant prend la boîte à nourriture et le réfrigérateur, qui y servent', () => {
+  const { s, at } = restaurant();
+  poser(s, 'boite_nourriture', at(1, 3));
+  assertEqual(designerGardeManger(s, true, 'boite').ok, true, 'la boîte de la salle devient le garde-manger commun');
+  testSetLevel(s, 8); // (le réfrigérateur se pose au niveau 8)
+  poser(s, 'refrigerateur', at(7, 3));
+  assert(s.frigo.construit, 'le réfrigérateur posé dans la salle sert');
+  // (la boîte commune reste : le village y mange, la famille au réfrigérateur ; repas.js rangerBoite)
+  assertEqual(s.blocs[at(1, 3)], 'boite_nourriture', 'la boîte commune reste dans la salle');
+  assertEqual(
+    designerGardeManger(s, true, 'frigo').ok,
+    true,
+    'le réfrigérateur de la salle peut devenir le garde-manger',
+  );
+  // (la salle reste celle du restaurant : un établi n'y entre toujours pas)
+  const etabli = Object.keys(DATA.ATELIER.BLOCS).find((b) => DATA.ATELIER.BLOCS[b].commerce);
+  addItem(s, DATA.ATELIER.BLOCS[etabli].objet, 1);
+  assert(!poseStatus(s, etabli, at(1, 4)).ok, "pas d'établi");
 });
 
 test('le restaurant bâti : les villageois mangent à ses tables', () => {

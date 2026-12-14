@@ -120,7 +120,7 @@ export function designerGardeManger(state, oui = true, sorte = null) {
   }
   const possibles = rangementsPossibles(state);
   const s = sorte || possibles[0] || null;
-  if (!s || !possibles.includes(s)) return fail(s === 'frigo' ? 'Achète et pose d\'abord le réfrigérateur.' : 'Pose d\'abord la boîte à nourriture dans une maison.');
+  if (!s || !possibles.includes(s)) return fail(s === 'frigo' ? 'Achète et pose d\'abord le réfrigérateur.' : 'Pose d\'abord la boîte à nourriture (dans une maison ou au restaurant).');
   g.commun = true;
   g.sorte = s;
   return { ok: true, commun: true, sorte: s };
