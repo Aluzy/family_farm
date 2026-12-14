@@ -291,7 +291,7 @@ test('les objectifs du jour : la semaine du nouveau départ, sans phrase d\'ambi
   assertEqual(majObjectifs(s), { nouveau: 1 }, 'le didacticiel fini : le premier jour');
   const c = carnetDuJour(s);
   assertEqual([c.titre, c.intro], [S[0].titre, '']);
-  // les objectifs tirés : la vente au port, et ce qui demande un villageois ou une commande du bac
+  // les objectifs tirés : la vente au port, et ce qui demande un villageois (plus de commande du bac sur l'île)
   const L = listeTiree(s);
   for (const d of DATA.VILLAGE.OBJECTIFS.TIRES.LISTE) {
     assert(L.includes(d), `${d.id} : dans la liste`);
@@ -299,10 +299,11 @@ test('les objectifs du jour : la semaine du nouveau départ, sans phrase d\'ambi
   }
   assertEqual(L.filter((d) => d.id === 'vendre').map((d) => d.libelle), ['Gagner {n} pièce{s} au port'], 'la vente : au port, une fois');
   const ids = () => objectifsPossibles(s).map((d) => d.id);
-  assert(!ids().includes('parler') && !ids().includes('cadeau') && !ids().includes('commande'), 'sans villageois ni bac');
+  assert(!ids().includes('parler') && !ids().includes('cadeau'), 'sans villageois');
   villageois(s, 1);
   s.port = { niveau: 1, commandes: [{ item: 'carotte', n: 5 }] };
-  assert(ids().includes('parler') && ids().includes('cadeau') && ids().includes('commande'), 'avec un villageois et une commande du bac');
+  assert(ids().includes('parler') && ids().includes('cadeau'), 'avec un villageois');
+  assert(!ids().includes('commande'), 'jamais de commande du bac');
   // (la semaine du chantier n'a que des états connus du moteur)
   assertEqual(listeDesChapitres(s), P());
   assertEqual(countItem(s, 'graine_carotte') >= DATA.VILLAGE.DEPART.GRAINES.graine_carotte, true, 'les graines du premier potager');

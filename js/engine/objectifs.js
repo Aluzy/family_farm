@@ -186,6 +186,19 @@ function entrer(state, k) {
   }
 }
 
+// L'objectif « honorer les commandes du bac », tiré avant qu'on le retire (le bac n'en apporte pas sur l'île) : un
+// autre le remplace, à sa place.
+function sansCommandeDuBac(state) {
+  const L = state.objectifs && state.objectifs.tire && state.objectifs.tire.objectifs;
+  if (!Array.isArray(L)) return;
+  for (let i = L.length - 1; i >= 0; i--) {
+    if (!L[i] || !(L[i].taches || []).some((x) => x.quoi === 'commande_bac')) continue;
+    const [nouveau] = tirer(state, 1, L.map((x) => x && x.id), `sans-bac:${i}`);
+    if (nouveau) L[i] = nouveau;
+    else L.splice(i, 1);
+  }
+}
+
 // Où en est la tâche `t` : { n, besoin, fait } (un état : 0 ou 1 sur 1).
 function avancee(state, t) {
   const o = state.objectifs;
@@ -202,6 +215,7 @@ function avancee(state, t) {
 // attente (fini, le suivant vient demain) } ; null sans objectifs.
 export function carnetDuJour(state) {
   if (!objectifsActifs(state)) return null;
+  sansCommandeDuBac(state);
   const o = state.objectifs, J = o.attente ? null : jourDef(state);
   if (!J) return null;
   const objectifs = objectifsDuJour(state, J).map((b) => {

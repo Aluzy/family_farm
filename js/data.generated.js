@@ -7531,15 +7531,6 @@ export const RAW_DATA = {
             "n": [1, 0, 1],
             "si": "villageois",
             "guide": "parler"
-          },
-          {
-            "id": "commande",
-            "icone": "📦",
-            "libelle": "Honorer {n} commande{s} du bac",
-            "quoi": "commande_bac",
-            "n": [1, 0.25, 3],
-            "si": "bac",
-            "guide": "port"
           }
         ]
       }
@@ -9155,12 +9146,7 @@ export const RAW_DATA = {
         "banque": { "rendre": 3, "attente": 7, "xp": 150, "bonheur": 5 },
         "effet": "Elle garde une semence de chaque espèce de l'île, en collections (arbres, fruitiers, buissons, fleurs, herbes, champignons, potager) ; une espèce perdue, elle en rend des semences. Elle ne vend rien."
       },
-      "port": {
-        "nom": "Développer le port",
-        "icone": "⚓",
-        "repetable": true,
-        "effet": "Le port monte d'un niveau : un quai plus long, plus de commandes du bac."
-      }
+      "port": { "nom": "Développer le port", "icone": "⚓", "repetable": true, "effet": "Le port monte d'un niveau : un quai plus long." }
     },
     "VILLAGE": {
       "PLACE": "panneau_village",

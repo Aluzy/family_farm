@@ -681,10 +681,10 @@
       "Les objectifs du jour de l'île (fiche I7a, js/engine/objectifs.js) : SEMAINE remplace OBJECTIFS.SEMAINE",
       "(data/general.json) pour le nouveau départ, sans phrase d'ambiance (pas d'intro) ni hameau ni calèche : la",
       "vente se fait au port. TIRES.LISTE s'ajoute à OBJECTIFS.TIRES.LISTE (une entrée de même id la remplace) :",
-      "vendre au port, parler aux villageois, leur offrir un cadeau, honorer une commande du bac. Les « si » du",
-      "chantier : villageois (state.villageois en compte un, I3a), bac (state.port.commandes en a une, I1c). Les",
-      "comptes du chantier (objectifs-compte.js, noterObjectif) : vendre (une vente, comme à la calèche : I1b),",
-      "parler (I3b, I6a), cadeau_villageois (I6a), commande_bac (I1c). La semaine commence quand le didacticiel de l'île",
+      "vendre au port, parler aux villageois, leur offrir un cadeau (plus de commande du bac : le bac n'en apporte pas",
+      "sur l'île). Le « si » du chantier : villageois (state.villageois en compte un, I3a). Les comptes du chantier",
+      "(objectifs-compte.js, noterObjectif) : vendre (une vente, comme à la calèche : I1b), parler (I3b, I6a),",
+      "cadeau_villageois (I6a). La semaine commence quand le didacticiel de l'île",
       "finit (ou est passé) et ne le répète pas : les outils, la nature, la cuisine, le potager, l'île, le village ; chaque",
       "jour, un objectif peut se changer (TIRES.CHANGER), comme après la semaine (docs/jeu.md § 10.2)."
     ],
@@ -729,8 +729,7 @@
         "LISTE": [
           { "id": "vendre", "icone": "⚓", "libelle": "Gagner {n} pièce{s} au port", "quoi": "vendre", "n": [20, 10, 300], "si": "marche", "guide": "port" },
           { "id": "parler", "icone": "💬", "libelle": "Parler à {n} villageois", "quoi": "parler", "n": [1, 0.25, 4], "si": "villageois", "guide": "parler" },
-          { "id": "cadeau", "icone": "🎁", "libelle": "Offrir un cadeau à un villageois", "quoi": "cadeau_villageois", "n": [1, 0, 1], "si": "villageois", "guide": "parler" },
-          { "id": "commande", "icone": "📦", "libelle": "Honorer {n} commande{s} du bac", "quoi": "commande_bac", "n": [1, 0.25, 3], "si": "bac", "guide": "port" }
+          { "id": "cadeau", "icone": "🎁", "libelle": "Offrir un cadeau à un villageois", "quoi": "cadeau_villageois", "n": [1, 0, 1], "si": "villageois", "guide": "parler" }
         ]
       }
     },
@@ -1721,7 +1720,7 @@
     "de ses bêtes) : un objet, une quantité (de quoi valoir VALEUR[niveau − 1] pièces, à ± ECART %, entre QUANTITE[0]",
     "et QUANTITE[1]), une prime (de PRIME[0] à PRIME[1] %, par pas de 5). Valables jusqu'au passage suivant ; on",
     "les honore au comptoir avec ce qu'on a porté (le portage, fiche I2) : le prix de vente, plus la prime, plus XP",
-    "points d'expérience. Manquée, elle s'efface sans rien coûter.",
+    "points d'expérience. Manquée, elle s'efface sans rien coûter. Pas sur l'île : le bac n'y apporte pas de commandes.",
     "IMPORT : le catalogue de ce que le bac apporte. RANGS[k] : ce qu'ouvre le niveau k + 1 du port ; chaque article",
     "a son prix (pour un lot de `lot` unités) : un objet (objet : des jeunes arbres, des plants de vigne, les",
     "espèces de la serre ; F18 : plus le sucre ni les épices, en vente à l'épicerie ; les graines de fleurs rares), une bête (bete : elle va au",

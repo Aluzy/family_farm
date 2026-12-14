@@ -605,9 +605,10 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
 - **Il n'ouvre qu'une fois le village fondé**, de 6 h à 21 h (`PORT.HEURES`), à 3 cases du comptoir au plus.
 - **Il achète, il ne vend rien** (E4) : on y exporte ce qu'on y a porté, sans limite (D11) ; les graines, les outils,
   les matériaux viennent de l'île. Les villageois à leur compte y exportent leur surplus (E5).
-- **Le bac** passe tous les `PORT.BAC.PERIODE` (3) jours ; il emporte les caisses vendues et apporte les **commandes**
-  (une prime en plus du prix ; manquées, elles ne coûtent rien). Il n'apporte plus ni import ni villageois sur l'île.
-- **Développer le port** est un projet du village (§ 9.6) : un quai plus long, plus de commandes. Les contrats
+- **Le bac** passe tous les `PORT.BAC.PERIODE` (3) jours ; il emporte les caisses vendues. Il n'apporte ni import, ni
+  villageois, ni **commandes** sur l'île (`bac.js` ; le comptoir ne fait que vendre, et l'objectif du jour « honorer
+  les commandes du bac » est retiré).
+- **Développer le port** est un projet du village (§ 9.6) : un quai plus long. Les contrats
   d'export d'avant sont retirés (E6).
 
 ### 9.5 Les commerces d'artisans
@@ -996,7 +997,7 @@ village ; E15 et E17 les projets ; E16 les dons.
   3) ; les paliers 4 et 6 demandent un port de niveau 2 puis 3, qui passe désormais par un projet du village.
 - **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés
   par la bourse du village (§ 9.6). Les garder distincts ou les fondre.
-- **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; ses commandes existent.
+- **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; il n'y apporte plus de commandes.
 - **Les pénalités** : toutes coupées ; à décider si l'une revient.
 - **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.
 - **La troisième vocation**.
@@ -1134,7 +1135,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
     `VILLAGE.ARRIVEE.PLAFOND` disparaît ;
   - une maison du village en pierre, au même prix et au même effet que celle en bois, à partir de la mairie ;
   - **le port ne vend rien et achète au prix actuel** (E4 confirmée) : pas de prix majoré par niveau, pas de
-    colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) et ajoutent des commandes du bac.
+    colporteur. Ses niveaux gardent les prix des données (`PORT.NIVEAUX`) ; ils ajoutaient des commandes du bac, retirées
+    depuis de l'île.
 
 **Les actions et les compétences**
 
