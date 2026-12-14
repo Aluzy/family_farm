@@ -620,11 +620,25 @@ function genreDe(B, p) {
 // comptoir, des tables et des sièges, une cuisinière et un four, la boîte à nourriture et le réfrigérateur (le
 // garde-manger du village, garde-manger.js : ils servent où qu'ils soient posés) ; les villageois y mangent
 // (villageois-journee.js).
-export const BLOCS_SALLE = new Set(['table_jardin', 'table_rondins', 'meuble_table', 'chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre', 'cuisiniere', 'four', 'boite_nourriture', 'refrigerateur']);
+export const BLOCS_SALLE = new Set(['table_jardin', 'table_rondins', 'meuble_table', 'chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre', 'cuisiniere', 'four', 'boite_nourriture', 'refrigerateur', 'pupitre_chef']);
 const aEtabli = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).commerce);
 const aComptoir = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).comptoir);
 export function estSalleRestaurant(B, p) {
   return aComptoir(B, p) && !aEtabli(B, p);
+}
+
+// Le pupitre du chef (docs/jeu.md, la salle du restaurant) : un meuble qui ne se pose que dans la salle du restaurant ;
+// là, le cuisinier du village prend ses ingrédients dans tous les coffres, où qu'ils soient (garde-manger.js lignesPlat,
+// kitchen.js porteeCuisine). → sa case, posé dans une salle du restaurant, ou null.
+export function pupitreDuChef(state) {
+  const B = blocsPoses(state);
+  for (const k of Object.keys(B)) {
+    const s = sorteDe(B[k]);
+    if (!s || !s.pupitre) continue;
+    const p = pieceDe(state, Number(k));
+    if (p && estSalleRestaurant(B, p)) return Number(k);
+  }
+  return null;
 }
 
 // La pièce close de la tuile, ou null.
@@ -733,6 +747,8 @@ function refusGenre(state, sorte, p) {
   // (I5a : un commerce a deux blocs, l'établi et le comptoir ; un seul établi)
   // (la salle du restaurant : ses tables, ses sièges, sa cuisinière, son four, la boîte, le réfrigérateur ; son comptoir dans une salle qui n'a
   // encore que cela)
+  // (le pupitre du chef : dans la salle du restaurant seulement, une pièce au comptoir sans établi)
+  if (s.pupitre) return deja === 'commerce' && !aEtabli(B, p) ? null : `${s.nom} : il se pose dans la salle du restaurant (une pièce close avec son comptoir, sans établi).`;
   if (deja === 'commerce' && BLOCS_SALLE.has(sorte) && !aEtabli(B, p)) return null;
   if (s.comptoir && deja !== 'commerce' && blocsDe(B, p.cases).every((b) => BLOCS_SALLE.has(b.sorte) || !genreBloc(b.sorte))) return null;
   if (deja === 'commerce' && g === 'commerce') {

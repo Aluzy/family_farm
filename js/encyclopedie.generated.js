@@ -4315,6 +4315,10 @@ export const ENCYCLOPEDIE = {
         "S'achète 600 pièces, dès le niveau 8"
        ],
        [
+        "📖‍🟧 Pupitre du chef",
+        "10 planche, 2 lingot de fer"
+       ],
+       [
         "🔥‍🟦 Four",
         "8 pierre, 2 planche"
        ],
@@ -9531,7 +9535,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 38 autres"
+         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 39 autres"
         ],
         [
          "Prix de vente",
@@ -9618,7 +9622,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 105 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 106 autres"
         ],
         [
          "Prix de vente",
