@@ -3838,6 +3838,38 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
   animation: chargement-reflet 4s ease-in-out infinite alternate;
 }
 @keyframes chargement-irise { to { transform: rotate(360deg); } }
+/* les lettres du logo et le plein de la jauge, irisés eux aussi : un dégradé nacré (lilas, rose, pervenche, bleu
+   glacier) qui défile, posé sur leurs seuls pixels (un masque : assets/chargement_lettres.png pour les lettres,
+   le calque du plein de assets/chargement_liane.png pour la jauge) en mode « color » : il change leur teinte et
+   garde leur lumière, les pixels clairs et sombres du dessin restent. La période (--irise) se répète sans couture. */
+.chargement { --irise: linear-gradient(90deg, #c08cff, #ff9ce6, #a9b4ff, #8fdcff, #d6a2ff, #c08cff); }
+.chargement-titre { position: relative; isolation: isolate; }
+.chargement-titre::after, .liane-plein::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--irise) 0 0 / 180px 100% repeat-x;
+  mix-blend-mode: color;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: chargement-nacre 3s linear infinite;
+}
+.chargement-titre::after {
+  -webkit-mask-image: url('../assets/chargement_lettres.png');
+  mask-image: url('../assets/chargement_lettres.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.liane-plein::after {
+  -webkit-mask-image: url('../assets/chargement_liane.png');
+  mask-image: url('../assets/chargement_liane.png');
+  -webkit-mask-size: calc(450 * var(--u)) calc(30 * var(--u));
+  mask-size: calc(450 * var(--u)) calc(30 * var(--u));
+  -webkit-mask-position: calc(-90 * var(--u)) 0;
+  mask-position: calc(-90 * var(--u)) 0;
+  animation-direction: reverse;
+}
+@keyframes chargement-nacre { to { background-position: 180px 0; } }
 @keyframes chargement-reflet { from { background-position: 100% 0, 0 0; } to { background-position: 0 100%, 0 0; } }
 .chargement .chargement-texte { color: #b2bfff; }   /* la pervenche des lettres du logo */
 /* le logo (assets/logo.png, 90 × 45) agrandi sans lissage, sur le soir prune */
@@ -3871,7 +3903,7 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 @keyframes liane-eclot { from { transform: scale(0.5); } 60% { transform: scale(1.2); } }
 .chargement-texte { font-size: 20px; color: var(--color-earth); }
 @media (prefers-color-scheme: dark) { .chargement-texte { color: var(--wood-light); } }
-@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .chargement::before, .chargement::after, .chargement-liane b[data-ouverte] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .chargement::before, .chargement::after, .chargement-titre::after, .liane-plein::after, .chargement-liane b[data-ouverte] { animation: none; } }
 
 /* L'outil pièce (js/ui/chantier.js, build-piece) : un carré du même bois que celui du niveau, à
    côté de lui ; allumé, il prend le jaune de la case choisie. */
