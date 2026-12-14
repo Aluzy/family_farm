@@ -521,7 +521,7 @@ export function cutGrass(state) {
 // L'île (docs/jeu.md) : une touffe fauchée donne une graine d'herbe, une fois sur ILE.GRAINES.CHANCE (au sol avec la
 // fibre ; sans `ou`, dans l'inventaire). → ses morceaux, ou null.
 function graineDHerbe(state, id, ou) {
-  if (!estPartieIle(state) || hacheGraine(`${id}:graine:${state.day}`) * 100 >= DATA.ILE.GRAINES.CHANCE) return null;
+  if (!estPartieIle(state) || (hacheGraine(`${id}:graine:${state.day}`) % 100) >= DATA.ILE.GRAINES.CHANCE) return null;
   return lacher(state, DATA.ILE.GRAINES.FAMILLES.herbe.objet, 1, 0, ou);
 }
 

@@ -26,6 +26,7 @@ import { composter } from './compost.js';
 import { pousserBacs } from './bacs.js';
 import { pousserMassifs } from './massifs.js';
 import { auBordDuChemin, casesBaties, enLot, nuitCouchee, nuitSansCouchage } from './blocs.js';
+import { farmTerrain } from './terrain.js';
 import { distribuerGrain } from './distributeur.js';
 import { chainesDeLaJournee } from './chaines.js';
 import { horlogeVivante } from './temps-monde.js';
@@ -383,8 +384,10 @@ function nuitEnLot(state) {
   if (estPartieIle(state)) {
     // (une roche cassée ne revient pas sous une construction ; une plante née d'une graine non plus)
     const baties = casesBaties(state), plots = new Set(allPlots(state).map((p) => p.case));
-    // (rien ne pousse non plus sur la bordure d'un chemin : blocs.js auBordDuChemin)
-    nuitIle(ileDeLaPartie(state), state.day, undefined, { occupee: (i) => baties.has(i) || plots.has(i) || auBordDuChemin(state, i) });
+    // (rien ne pousse non plus sur la bordure d'un chemin : blocs.js auBordDuChemin ; la largeur lue une fois : chaque
+    // graine qui germe change l'île, et redemander le terrain le referait — 30 ms par graine)
+    const W = farmTerrain(state).LARGEUR;
+    nuitIle(ileDeLaPartie(state), state.day, undefined, { occupee: (i) => baties.has(i) || plots.has(i) || auBordDuChemin(state, i, W) });
     taxerLaNuit(state); // (la taxe du village sur les revenus du jour : docs/jeu.md E9)
     avancerProjet(state); // (le projet en cours : payé dès que la bourse du village a la somme, fini s'il est bâti)
   }

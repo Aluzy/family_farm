@@ -8168,7 +8168,7 @@ export const RAW_DATA = {
         "geste": "faux",
         "emoji": "🌾",
         "donne": "un coup de faux : FAUX.FIBRE fibre (une botteleuse posée en fait de la paille)",
-        "SANS": "Il n'y a plus d'herbe haute près de sa maison.",
+        "SANS": "Il n'y a plus d'herbe haute à faucher sur l'île.",
         "PHRASES": ["Je fauche l'herbe haute.", "Ça fera de la bonne paille.", "Quel parfum, l'herbe coupée !"]
       },
       "cuisine": {

@@ -246,8 +246,10 @@ export function casesBaties(state) {
 // La case `tile` est-elle un chemin posé, ou une case de sa bordure (une des 8 cases autour, où son bord déborde
 // d'une demi-case : js/carte/ferme/sol.js cheminPoseMasque) ? Rien n'y pousse (docs/jeu.md § 8.2).
 const RIEN_AU_CHEMIN = 'Rien ne pousse sur un chemin ni à son bord : plante un peu plus loin.';
-export function auBordDuChemin(state, tile) {
-  const S = solsPoses(state), W = farmTerrain(state).LARGEUR, x = tile % W;
+// (`W` : la largeur du terrain, à passer quand on l'appelle en boucle alors que l'île change : la nuit, chaque graine
+// qui germe change l'île, et redemander le terrain le referait chaque fois — js/engine/night.js)
+export function auBordDuChemin(state, tile, W = farmTerrain(state).LARGEUR) {
+  const S = solsPoses(state), x = tile % W;
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
       if (x + dx < 0 || x + dx >= W) continue;

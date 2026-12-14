@@ -388,3 +388,29 @@ test('le bûcheron replante des arbres, le faucheur de l\'herbe, là où ils ont
     for (const k of Object.keys(sacDuVillageois(v).items)) assert(graineAReplanter(tache, k), `${tache} : ${k} gardé`);
   }
 });
+
+test('le faucheur : l\'herbe toute fauchée près de sa maison, il va plus loin ; ses coups de faux donnent des graines qu\'il sème', async () => {
+  const { sacDuVillageois } = await import('../../js/engine/taches.js');
+  const { s, V: [v] } = ile();
+  donnerOutil(s, v.id, 'faux'); attribuer(s, v.id, 'fauchage');
+  const T = farmTerrain(s), W = T.LARGEUR, o = v.maison;
+  const d = (a, b) => Math.max(Math.abs((a % W) - (b % W)), Math.abs(Math.floor(a / W) - Math.floor(b / W)));
+  s.outils.herbes = {};
+  let pres = 0;
+  for (const [k, ids] of Object.entries(T.HERBES)) if (d(Number(k), o) <= TA.RAYON) for (const id of ids) { s.outils.herbes[id] = { retour: 9999 }; pres++; }
+  assert(pres > 0, 'de l\'herbe près de sa maison');
+  const r = tachesNuit(s)[v.id];
+  assert(r && r.actions > 0, `il fauche plus loin (${r && r.actions})`);
+  // (sans graine donnée : celles de ses coups de faux, une fois sur GRAINES.CHANCE ; il les sème)
+  const I = ileDeLaPartie(s);
+  let graines = 0, semees = 0;
+  for (let j = 0; j < 4; j++) {
+    runNight(s);
+    tachesNuit(s);
+    graines += (v.travail && v.travail.produit && v.travail.produit.graine_herbe) || 0;
+    semees = Math.max(semees, [...I.semis.values()].filter((x) => x.objet === 'graine_herbe').length);
+  }
+  assert(graines > 0, `ses coups de faux donnent des graines (${graines})`);
+  assert(semees > 0, `il les sème (${semees})`);
+  for (const k of Object.keys(sacDuVillageois(v).items)) assertEqual(k, 'graine_herbe', 'rien d\'autre dans son sac');
+});

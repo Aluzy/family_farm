@@ -248,10 +248,20 @@ function ciblesDe(state, id, L, o) {
     return tri(dans(pt.rochers).filter((r) => !rockGone(state, r.id)));
   }
   if (id === 'fauchage') {
-    const l = [];
-    for (const h of dans(pt.herbes)) {
-      const reste = h.ids.filter((x) => !grassCut(state, x));
-      if (reste.length) l.push({ id: reste[0], ids: reste, cases: [h.case], case: h.case });
+    // (l'herbe pas encore fauchée à RAYON cases ; toute fauchée là : deux fois plus loin, puis encore, jusqu'à en
+    // trouver, comme le bûcheron et le carrier de l'île. Le fauché s'écarte avant le rayon : de l'herbe toute fauchée
+    // près de sa maison ne l'empêche plus d'aller faucher plus loin)
+    const loin = Math.max(T.LARGEUR, T.HAUTEUR);
+    let r = R, l = [];
+    for (;;) {
+      for (const h of pt.herbes) {
+        if (distance(W, h.case, o) > r) continue;
+        const reste = h.ids.filter((x) => !grassCut(state, x));
+        if (reste.length) l.push({ id: reste[0], ids: reste, cases: [h.case], case: h.case });
+      }
+      if (l.length || r >= loin) break;
+      r *= 2;
+      l = [];
     }
     return tri(l);
   }
