@@ -153,7 +153,7 @@ export function renderCommerce() {
   const commandes = E.commandes.length
     ? `<p class="commerce-attente" title="Tes commandes : avant le reste, puis dans ton inventaire">⏳ ${E.commandes.map((k) => { const R = E.recettes.find((r) => r.id === k.recette); return `<span title="${escapeHtml(`${OBJ(R.sortie).nom} (${k.facon ? 'à façon' : 'payée'})`)}">${OBJ(R.sortie).icone}</span>`; }).join(' ')} · <span class="num">${E.commandes.length}/${A.COMMANDES || 3}</span><span class="visually-hidden"> commandes en attente ; ${il} les fait avant le reste, et tu les retrouves dans ton inventaire.</span></p>`
     : '';
-  const commanderInfo = `<p>📋 Payée d'avance : ${il} achète la matière au coffre commun.</p><p>🧺 À façon : tu déposes la matière dans le coffre du commerce (à ${porteeRayon()} cases de son établi) et tu ne paies que son travail (${Number(A.FACON) || 25} %).</p><p>${A.COMMANDES || 3} commandes en attente au plus : ${il} les fait avant le reste, et tu les retrouves dans ton inventaire.</p>${E.caveMax ? '<p>🕯️ La cave : ce qui s\'y affine, et dans combien de nuits.</p>' : ''}<p>🔒 💛 : une pièce qu'${il} apprendra quand votre amitié aura passé autant de paliers.</p>`;
+  const commanderInfo = `<p>📋 Payée d'avance : ${il} achète la matière au coffre commun.</p><p>🧺 À façon : tu déposes la matière dans le coffre du commerce (à ${porteeRayon()} cases de son établi) et tu ne paies que son travail (${Number(A.FACON) || 25} %).</p><p>${A.COMMANDES || 3} commandes en attente au plus : ${il} les fait avant le reste, et tu les retrouves dans ton inventaire. Ton paiement est mis de côté jusqu'au lot ; pas faite en ${A.COMMANDE_JOURS || 7} jours, la commande t'est rendue.</p>${E.caveMax ? '<p>🕯️ La cave : ce qui s\'y affine, et dans combien de nuits.</p>' : ''}<p>🔒 💛 : une pièce qu'${il} apprendra quand votre amitié aura passé autant de paliers.</p>`;
   const volet = (titre, html) => `<details class="commerce-volet commerce-volet-carte"><summary title="${titre}">ℹ️<span class="visually-hidden"> ${titre}</span></summary><div class="muted">${html}</div></details>`;
   const nom = E.nom;
   const peutNommer = gestePermis('nom.donner', { quoi: 'commerce', texte: nom, id: c.id });
@@ -324,7 +324,8 @@ export function watchCommerces() {
         const cle = `commerce-vente:${a.commerce}:${state.day}:${Math.floor(clockHours(state))}`;
         notify(null, { kind: 'info', cumul: { cle, quantites: { pieces: a.prix, [`o:${a.objet}`]: 1, [`v:${v.prenom}`]: 1 }, texte: (t) => venteTexte(t, nom) } });
       }
-    } else if (a.sorte === 'commande') notify(`📦 Commande prête : ${a.n > 1 ? `${a.n} ` : ''}${OBJ(a.objet) ? OBJ(a.objet).icone : ''} ${OBJ(a.objet) ? OBJ(a.objet).nom.toLowerCase() : a.objet} · dans ton inventaire${/^meuble_/.test(a.objet) ? ', à poser' : ''}.`, { kind: 'succes' });
+    } else if (a.sorte === 'rendue') notify(`💰 ${nom} n'a pas pu faire ta commande (${OBJ(a.objet) ? `${OBJ(a.objet).icone} ${OBJ(a.objet).nom.toLowerCase()}` : a.objet}) : +${a.prix} 💰 rendues.`, { kind: 'info' });
+    else if (a.sorte === 'commande') notify(`📦 Commande prête : ${a.n > 1 ? `${a.n} ` : ''}${OBJ(a.objet) ? OBJ(a.objet).icone : ''} ${OBJ(a.objet) ? OBJ(a.objet).nom.toLowerCase() : a.objet} · dans ton inventaire${/^meuble_/.test(a.objet) ? ', à poser' : ''}.`, { kind: 'succes' });
     n++;
   }
   if (!asleep(state) && annonce !== state.day && state.nuit) {

@@ -590,7 +590,7 @@ Le code : `js/engine/ile/economie.js` ; les réglages : `ILE.ECONOMIE`.
   posé à `RANGEMENT.PORTEE` (10) cases au plus du panneau du village (Atelier : 10 planches et un lingot de fer),
   `VILLAGE.BOURSE.COMMUN.CASES` (24) cases de piles. Chaque dépôt garde son **déposant** (`state.commun.lots` :
   `{ objet: [{ par, n }] }`, le joueur ou un villageois). Les villageois y achètent ce qu'ils aiment et ce dont ils ont
-  besoin (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles), de leur bourse, jamais ce qu'ils y ont mis eux-mêmes ; le
+  besoin (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles, qu'ils posent chez eux, F23), de leur bourse, jamais ce qu'ils y ont mis eux-mêmes ; le
   prix (celui de l'île) **va au déposant** (un revenu, taxé la nuit). Le joueur y dépose ce qui se vend, reprend ses
   dépôts sans rien payer et achète ceux des villageois. Une partie qui avait un étal le retrouve en coffre commun, ses
   objets en dépôts du joueur.
@@ -636,6 +636,12 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   chaque déposant (le joueur, un villageois). Il fabrique (`VILLAGE.PRIX.ARTISANS` : fil, tissu, vêtements, meubles,
   pain, fromages…), vend au joueur, aux villageois, exporte le reste ; chaque vente est taxée. L'ouverture donne une
   fête.
+- **Sa réserve** : l'artisan qui tient la caisse garde `ARTISANS.RESERVE` (40) pièces de sa bourse pour ses matières ;
+  ses achats à lui (le coffre commun, les comptoirs, le bac, son coffre) n'y touchent pas (`bourse.js bourseLibre`).
+- **Une commande payée d'avance** (ou à façon) : le paiement du joueur est **mis de côté sur la commande**, pas dans
+  la bourse de l'artisan ; il paie d'abord les matières du lot, et le reste lui revient quand la pièce est faite. Pas
+  faite en `ARTISANS.COMMANDE_JOURS` (7) jours, elle est **rendue au joueur** la nuit, avec un avis
+  (`artisans.js rembourserCommandes`).
 - **Le coffre du commerce** : un coffre posé à `RANGEMENT.PORTEE` (10) cases de son établi ou de son comptoir. À façon,
   le joueur y dépose la matière (sans coffre, ni matière, la commande à façon est refusée) et paie `FACON` % du prix ; le
   lot l'y prend (le joueur l'a reprise : la commande attend). Payée d'avance, l'artisan achète la matière au coffre
@@ -1254,12 +1260,18 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   `commun.reprendre`, `commun.acheter`, le dessin de la caisse de collecte, garnie ou vide) ; B. les commerces (**fait** : l'achat
   des matières au coffre commun, `ARTISANS.GARDE` retiré ; le travail à façon par le coffre du local ; le joueur
   automatique y dépose les `MATIERES` des commerces) ; C. le coffre de la maison (**fait** :
-  `js/engine/coffre-maison.js` : la nuit, qui a une maison et pas de coffre achète au coffre commun les matières de la
-  recette du coffre, 6 planches, de sa bourse, puis le pose dans un coin de sa pièce qui laisse le passage ouvert, jamais sur une case couverte par un meuble
+  `js/engine/coffre-maison.js` : la nuit, qui a une maison et pas de coffre achète au coffre commun un coffre tout fait
+  s'il y en a un, sinon les matières de la recette du coffre, 6 planches, de sa bourse, puis le pose dans un coin de sa pièce qui laisse le passage ouvert, jamais sur une case couverte par un meuble
   (le pied d'un lit ; un coffre mal posé avant cette règle est déplacé la nuit, avec son contenu) ; ce
   coffre est à lui, `state.coffres[case].a` : le joueur n'y dépose ni n'y reprend, ne le ramasse pas, ses gestes et les
   dépôts des villageois au travail n'y puisent pas ; sa fenêtre montre ce qu'il garde ; un villageois parti, son coffre
-  revient au joueur ; l'achat chez un marchand du village viendra plus tard) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
+  revient au joueur. **Il y range ce qu'il garde** (`rangerChezLui`, la nuit) : ses provisions, ses vêtements, les
+  meubles qu'il n'a pas pu poser et, à son compte, sa réserve ; le coffre en est le reflet, par piles. **Plein, il
+  l'agrandit** : il achète au coffre commun les matières du niveau suivant (`coffre_<n>`), de sa bourse ; sinon il
+  attend. **Les meubles qu'il achète** (un besoin, `VILLAGE.BOURSE.BESOINS.meuble`) : la nuit, il les pose dans sa
+  maison (`meublesDesMaisons`), sur des cases libres de sa pièce, jamais devant une porte ni sur sa paillasse, en
+  laissant le passage ouvert ; ils sont à lui (`state.meublesVillageois`), le joueur ne les reprend pas ; sans place,
+  il réessaie tous les 7 jours) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
   `deposerSurplusAuCommun`, la nuit après leurs ventes ; la fenêtre du coffre commun nomme les déposants) ; E. le plan
   fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22 ; **fait** : § 4.1, `js/engine/fantomes.js`).
 - **F24 — Les étoiles.** Ce qui se cuisine et se sème a une **note de 1 à 4 étoiles** (la 4ᵉ est **violette**), qui

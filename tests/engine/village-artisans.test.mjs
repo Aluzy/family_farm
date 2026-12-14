@@ -16,7 +16,7 @@
    Lancer seul : node tests/run-tests.mjs village-artisans.
    ========================================================================== */
 
-import { achatsCommercesDuJour, actionsDues, avanceeDuLot, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, auCommun, auCoffreDuCommerce, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
+import { achatsCommercesDuJour, actionsDues, avanceeDuLot, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, auCommun, auCoffreDuCommerce, arriverVillageois, attribuer, awakeMsAtHour, bilanCommerce, botCommerce, chroniqueDe, commanderAuCommerce, commercesAuBac, commercesDe, conditionsCommerce, countItem, craftStatus, DATA, donnerOutil, executerCommande, farmTerrain, journeeDuVillage, locaux, lotCommerce, lotsDuJour, nomDe, ouvrirCommerce, parlerVillageois, paroleVillageois, postesDe, prixArtisan, recetteDebloquee, rembourserCommandes, recettesConnues, runNight, tableauVillage, tacheDef, testMaisonVillageois, lettresCommerce, travailleAujourdhui } from '../../js/engine/index.js';
 import { ajouterAmitie, palierAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
 import { feteDuJourVillage, villageVocation } from '../../js/engine/fetes-village.js';
@@ -251,11 +251,12 @@ test('le travail à façon : le joueur dépose la matière dans le coffre du com
   const k = commanderAuCommerce(s, c.id, 'clous', { facon: true });
   assert(k.ok, 'commandé');
   const facon = Math.max(AR.FACON_MIN, Math.floor((4 * prixArtisan('clous') * AR.FACON) / 100));
-  assertEqual([k.commande.prix, s.pieces, v.bourse, auCoffreDuCommerce(s, c, 'lingot_fer')], [facon, 300 - facon, facon, 1], 'la façon ; la matière attend le lot au coffre du commerce');
+  assertEqual([k.commande.prix, s.pieces, v.bourse, auCoffreDuCommerce(s, c, 'lingot_fer')], [facon, 300 - facon, 0, 1], 'la façon, mise de côté sur la commande ; la matière attend le lot au coffre du commerce');
   const avant = countItem(s, 'clous');
   const r = lotCommerce(s, v);
   assert(r.ok && r.lot.commande && r.lot.commande.facon, 'au lot suivant, avant le reste');
   assertEqual([countItem(s, 'clous') - avant, c.commandes.length, auCoffreDuCommerce(s, c, 'lingot_fer'), countItem(s, 'lingot_fer')], [4, 0, 0, 1], 'les clous dans l\'inventaire ; le lingot pris au coffre du commerce, pas au sac');
+  assertEqual(v.bourse, facon, 'la pièce faite : la façon lui revient');
   // (la matière reprise avant le lot : il attend)
   auCoffrePres(s, c, 'lingot_fer', 1);
   assert(commanderAuCommerce(s, c.id, 'clous', { facon: true }).ok, 'commandé');
@@ -275,6 +276,55 @@ test('le travail à façon : le joueur dépose la matière dans le coffre du com
   c.commandes = [];
   assert(/amitié/.test(commanderAuCommerce(s, c.id, 'lingot_or').error), 'l\'or : votre amitié le lui apprendra');
 });
+
+test('la commande payée d\'avance : l\'avance mise de côté paie ses matières, il ne la dépense pas ; pas faite à temps, elle est rendue', () => {
+  const { s, v, c } = forge();
+  s.pieces = 300; v.bourse = 0;
+  // (bourse vide : l'avance paie les matières du lot)
+  auCommunTest(s, 'minerai_fer', 4); auCommunTest(s, 'bois', 3);
+  const k = commanderAuCommerce(s, c.id, 'lingot_fer');
+  assert(k.ok, k.error);
+  assertEqual([v.bourse, c.commandes[0].avance], [0, k.commande.prix], 'mise de côté, pas dans sa bourse');
+  const l0 = countItem(s, 'lingot_fer');
+  assert(lotCommerce(s, v).ok && countItem(s, 'lingot_fer') === l0 + 1, 'faite avec l\'avance');
+  assert(v.bourse <= k.commande.prix && v.bourse >= 0, 'le reste de l\'avance lui revient');
+  // (rien au coffre commun : pas faite ; COMMANDE_JOURS jours plus tard, rendue)
+  v.bourse = 5;
+  const k2 = commanderAuCommerce(s, c.id, 'lingot_fer');
+  assert(k2.ok);
+  const p0 = s.pieces;
+  s.day += AR.COMMANDE_JOURS - 1;
+  assertEqual(rembourserCommandes(s), [], 'pas encore');
+  s.day += 1;
+  const R = rembourserCommandes(s);
+  assertEqual([R.length, s.pieces - p0, c.commandes.length, v.bourse], [1, k2.commande.prix, 0, 5], 'rendue au joueur ; sa bourse n\'y perd rien');
+  assert(c.avis.some((a) => a.sorte === 'rendue'), 'l\'avis');
+  // (une commande d'avant la règle : son prix était dans sa bourse ; rendue, il en est repris)
+  c.commandes = [{ n: 9, recette: 'lingot_fer', facon: false, prix: 20, jour: s.day - AR.COMMANDE_JOURS }];
+  v.bourse = 12;
+  const p1 = s.pieces;
+  rembourserCommandes(s);
+  assertEqual([s.pieces - p1, v.bourse, c.commandes.length], [20, 0, 0], 'rendue, reprise à sa bourse');
+});
+
+test('la réserve de l\'artisan : ses achats à lui n\'entament pas RESERVE pièces ; les autres villageois dépensent toute leur bourse', async () => {
+  const { bourseLibre, acheterAuCommun } = await import('../../js/engine/bourse.js');
+  const { s, V: [v, w] } = forge();
+  v.bourse = AR.RESERVE + 5; w.bourse = AR.RESERVE + 5;
+  assertEqual([bourseLibre(s, v), bourseLibre(s, w)], [5, AR.RESERVE + 5], 'l\'artisan : sa bourse moins la réserve');
+  // (une commode : il en a besoin, elle coûte plus que ce qu'il peut dépenser)
+  auCommunTest(s, 'meuble_commode', 2);
+  assert(/Pas assez/.test(acheterAuCommun(s, v.id, 'meuble_commode').error), 'l\'artisan garde sa réserve');
+  v.bourse = 0;
+  assertEqual(bourseLibre(s, v), 0);
+  // (la réserve sert ses matières : le lot les paie)
+  v.bourse = AR.RESERVE;
+  auCommunTest(s, 'minerai_fer', 4); auCommunTest(s, 'bois', 3);
+  c0(s);
+  const r = lotCommerce(s, v);
+  assert(r.ok && v.bourse < AR.RESERVE, `les matières payées de sa réserve : ${r.error || ''}`);
+});
+const c0 = (s) => { for (const c of commercesDe(s)) c.stock = {}; };
 
 /* ---------- l'Atelier du joueur : jamais bloqué ---------- */
 

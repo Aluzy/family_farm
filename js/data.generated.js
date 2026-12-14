@@ -8212,6 +8212,8 @@ export const RAW_DATA = {
     "FACON": 25,
     "FACON_MIN": 2,
     "COMMANDES": 3,
+    "COMMANDE_JOURS": 7,
+    "RESERVE": 40,
     "JOURNAL": 7,
     "ENSEIGNE": 2,
     "ENTRETIEN": 7,

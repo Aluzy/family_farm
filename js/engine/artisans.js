@@ -1,6 +1,7 @@
 import { DATA, prixIle } from './catalog.js';
 import { preparationEnDouble, produitDeCompetence } from './competences.js';
 import { fail, canPay, NO_COINS, pay } from './devices.js';
+import { earn } from './compta.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
@@ -13,7 +14,7 @@ import { commerceEnPhrase, nomDe } from './noms.js';
 import { fixerFeteOuverture } from './fetes-village.js';
 import { couleursEnseigne } from './vocation-village.js';
 import { journeeDuVillage } from './villageois-journee.js';
-import { auCommun, besoinDe, devisAuCommun, plaisirAchat, prendreAuCommun } from './bourse.js';
+import { auCommun, besoinDe, bourseLibre, devisAuCommun, plaisirAchat, prendreAuCommun } from './bourse.js';
 import { clockHours, nightActive } from './clock.js';
 import { ajouterMeuble, furnitureCount, furnitureMax, meubleRefus } from './meubles.js';
 import { niveauPort } from './port.js';
@@ -918,14 +919,19 @@ function lotCommerceIci(state, v, c) {
     if (r.cave && !placeEnCave(c)) continue;
     if (!sonEtape(E, r)) continue;
     let cout = 0;
+    // (l'avance mise de côté : elle paie d'abord les matières ; une commande d'avant la règle n'en a pas, son prix est
+    // déjà dans sa bourse)
+    const avance = entier(k.avance);
     if (!k.facon) {
       const D = devisMatieres(state, c, entreesDuLot(state, c, r), caisse.id);
-      if (!D.ok || D.total > entier(caisse.bourse)) continue;
+      if (!D.ok || D.total > entier(caisse.bourse) + avance) continue;
+      verserAvance(state, caisse, k);
       cout = prendreMatieres(state, c, caisse, D, J);
     } else {
       // (F23 lot B : à façon, la matière est dans le coffre du commerce ; le joueur l'a reprise : il attend)
       if (manqueAFacon(state, c, r).length) continue;
       for (const [x, n] of Object.entries(matieresAFacon(state, c, r))) prendreAuCoffreDuCommerce(state, c, x, n);
+      verserAvance(state, caisse, k);
     }
     c.commandes.splice(i, 1);
     const n = qteDuLot(r);
@@ -961,6 +967,39 @@ function lotCommerceIci(state, v, c) {
     return res;
   }
   return fail(L.length ? 'Il manque des matières au coffre commun, ou de quoi les payer.' : 'Le comptoir est garni.');
+}
+
+// L'avance de la commande `k` passe dans la bourse de la caisse `v` (un revenu, taxé la nuit) : la pièce se fait.
+function verserAvance(state, v, k) {
+  const a = entier(k.avance);
+  if (a <= 0) return;
+  v.bourse = Math.max(0, entier(v.bourse)) + a;
+  noterRevenu(state, v.id, a);
+  k.avance = 0;
+}
+
+// La nuit : une commande pas faite en ARTISANS.COMMANDE_JOURS jours est rendue au joueur (son avance, sinon, pour une
+// commande d'avant la règle, son prix, repris à la bourse de l'artisan autant qu'il en a). → [{ commerce, objet, prix }].
+export function rembourserCommandes(state) {
+  const out = [], jour = jourDe(state), N = Math.max(1, Math.floor(reglage('COMMANDE_JOURS', 7)));
+  for (const c of commercesDe(state)) {
+    if (!Array.isArray(c.commandes)) continue;
+    c.commandes = c.commandes.filter((k) => {
+      if (!(jour - entier(k.jour) >= N)) return true;
+      const r = recetteDe(c.sorte, k.recette), a = caisseDe(state, c);
+      let prix = entier(k.avance);
+      if (!('avance' in k)) {
+        prix = entier(k.prix);
+        if (a) a.bourse = Math.max(0, entier(a.bourse) - prix);
+      }
+      if (prix > 0) earn(state, prix, `${nomCommerce(state, c)} : commande rendue (${minuscule(nom(r ? r.sortie : k.recette))})`);
+      const x = { commerce: c.id, objet: r ? r.sortie : k.recette, prix };
+      avis(c, { sorte: 'rendue', objet: x.objet, prix }, state);
+      out.push(x);
+      return false;
+    });
+  }
+  return out;
 }
 
 /* ---------- la vente au joueur, les commandes ---------- */
@@ -1025,12 +1064,13 @@ export function commanderAuCommerce(state, id, recette, o = {}) {
   }
   if (!canPay(state, prix)) return fail(NO_COINS);
   pay(state, prix, `${nomCommerce(state, c)} : ${facon ? 'façon' : 'commande'} (${minuscule(nom(r.sortie))})`);
-  v.bourse = Math.max(0, entier(v.bourse)) + prix;
-  noterRevenu(state, v.id, prix);
+  // (l'avance est mise de côté sur la commande, pas dans sa bourse : il ne la dépense pas pour lui ; elle paie les
+  // matières du lot, et le reste lui revient quand la pièce est faite ; pas faite en COMMANDE_JOURS jours, elle est
+  // rendue au joueur, rembourserCommandes)
   const J = journalDuJour(c, jourDe(state));
   if (facon) J.facon += prix; else J.ventes.joueur += prix;
   c.seq = Math.max(0, entier(c.seq)) + 1;
-  const k = { n: c.seq, recette: r.id, facon, prix, jour: jourDe(state) };
+  const k = { n: c.seq, recette: r.id, facon, prix, avance: prix, jour: jourDe(state) };
   c.commandes.push(k);
   return { ok: true, commande: { ...k } };
 }
@@ -1107,7 +1147,7 @@ export function achatsCommercesDuJour(state, jour = jourDe(state)) {
         const n = f.n - (pris[`${f.objet}~${f.teinte || ''}`] || 0);
         if (!(n > 0)) continue;
         const e = envieAuComptoir(v, f.objet, c.sorte, jour), p = f.prix;
-        if (!e || p > entier(v.bourse)) continue;
+        if (!e || p > bourseLibre(state, v)) continue;
         const x = { c, o: f.objet, teinte: f.teinte, r: RANG[e], p };
         if (!mieux || x.r > mieux.r || (x.r === mieux.r && (x.p > mieux.p || (x.p === mieux.p && f.objet < mieux.o)))) mieux = x;
       }
@@ -1153,7 +1193,7 @@ export function acheterAuComptoir(state, vid, cid, o, teinte = null) {
   if (!toujours && !((x ? teintesDe(c, o)[teinte] || 0 : nonTeints(c, o)) > 0)) return fail('Plus en vente.');
   const envie = envieAuComptoir(v, o, c.sorte, jour), prix = prixTeint(o, x ? teinte : null), pour = besoinAuComptoir(v, o, c.sorte, jour);
   if (!envie) return fail('Il n\'en veut pas.');
-  if (entier(v.bourse) < prix) return fail('Pas assez dans sa bourse.');
+  if (bourseLibre(state, v) < prix) return fail('Pas assez dans sa bourse.');
   if (!toujours) {
     c.stock[o] -= 1;
     if (c.stock[o] <= 0) delete c.stock[o];
@@ -1261,6 +1301,8 @@ export function artisansNuit(state) {
   for (const [id, a] of achatsCommercesDuJour(state)) if (!a.fait && creneauComptoir(state, id) && acheterAuComptoir(state, id, a.commerce, a.objet, a.teinte || null).ok) out.achats++;
   // (I5c : la cave du fromager)
   out.caves = affinerCaves(state);
+  // (une commande pas faite à temps : rendue au joueur)
+  out.rendues = rembourserCommandes(state);
   for (const v of villageoisDe(state)) {
     const T = v.travail;
     const fait = objet(T) && T.jour === jour && T.tache && entier(T.actions) > 0 && !v.repos;

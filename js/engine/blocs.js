@@ -202,7 +202,7 @@ export function sensBloc(state, tile) {
   const v = state.sens && typeof state.sens === 'object' ? Number(state.sens[tile]) : 0;
   return v >= 1 && v <= 3 ? v : 0;
 }
-function setSens(state, tile, sens) {
+export function setSens(state, tile, sens) {
   if (!state.sens || typeof state.sens !== 'object') state.sens = {};
   const v = ((Math.floor(Number(sens) || 0) % 4) + 4) % 4;
   if (v) state.sens[tile] = v; else delete state.sens[tile];
@@ -1351,6 +1351,9 @@ export function reprendreBloc(state, tile, opts) {
   // (un coffre qui contient quelque chose : on le vide d'abord ; déplacé, il emporte son contenu)
   // (F23 lot C : le coffre de la maison d'un villageois est à lui)
   if (!dessus && bloc && sorteDe(bloc).coffre && state.coffres && state.coffres[tile] && typeof state.coffres[tile].a === 'string') return fail('Ce coffre est celui d\'un villageois : il y range ses affaires.');
+  // (un meuble qu'un villageois a acheté et posé chez lui est à lui, tant qu'il est là : coffre-maison.js)
+  const aQui = !dessus && bloc && state.meublesVillageois && state.meublesVillageois[tile];
+  if (aQui && Array.isArray(state.villageois) && state.villageois.some((v) => v && v.id === aQui)) return fail('Ce meuble est celui d\'un villageois : il l\'a acheté pour sa maison.');
   if (!dessus && bloc && sorteDe(bloc).coffre && !(opts && opts.deplacement) && coffreNonVide(state, tile)) return fail('Ce coffre n\'est pas vide : reprends d\'abord ce qu\'il contient (touche-le pour ouvrir sa fenêtre).');
   const sens = !dessus && bloc ? sensBloc(state, tile) : 0;
   const variante = !dessus && bloc ? varianteBloc(state, tile) : null;

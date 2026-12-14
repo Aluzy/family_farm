@@ -160,6 +160,20 @@ export function acheterAuVillageois(state, id, o, n = 1) {
 
 // La nuit : chaque villageois achète au panier d'un autre, à son compte, ce qu'il préfère (ce qu'il adore, ce dont il a
 // besoin, ce qu'il aime ; le plus cher qu'il peut payer), s'il n'a rien acheté aujourd'hui. → le nombre d'achats.
+/**
+ * Ce qu'un villageois peut dépenser pour lui (ses plaisirs, ses besoins, son coffre) : sa bourse, moins ARTISANS.RESERVE
+ * s'il tient la caisse d'un commerce ouvert (de quoi acheter ses matières ; docs/jeu.md § 9.5).
+ * @param {any} state
+ * @param {any} v
+ * @returns {number}
+ */
+export function bourseLibre(state, v) {
+  const b = entier(v && v.bourse);
+  const C = Array.isArray(state && state.commerces) ? state.commerces : [];
+  const caisse = !!v && C.some((c) => c && c.ouvert !== false && c.qui === v.id);
+  return caisse ? Math.max(0, b - entier((DATA.ARTISANS || {}).RESERVE)) : b;
+}
+
 export function ventesEntreVillageois(state, jour = jourDe(state)) {
   const V = [...villageoisDe(state)].sort((a, b) => (a.id < b.id ? -1 : 1));
   const vendeurs = V.filter((x) => x.compte && objet(x.panier));
@@ -173,7 +187,7 @@ export function ventesEntreVillageois(state, jour = jourDe(state)) {
       for (const [o, k] of Object.entries(w.panier)) {
         if (!(k > 0) || !DATA.OBJETS[o]) continue;
         const e = envieDe(v, o), p = valeurIle(o);
-        if (!e || p <= 0 || p > entier(v.bourse)) continue;
+        if (!e || p <= 0 || p > bourseLibre(state, v)) continue;
         const c = { w, o, r: RANG[e], p };
         if (!mieux || c.r > mieux.r || (c.r === mieux.r && c.p > mieux.p)) mieux = c;
       }
@@ -292,12 +306,12 @@ export function vendrePaniers(state, jour, vendu = null) {
     }
     // (une commande à lui : un objet qu'il adore, IMPORT.MAX au plus, sans descendre sous IMPORT.GARDE ; l'argent quitte
     // l'île)
-    if (!v.commande && entier(v.bourse) >= entier(I.SEUIL) && I.SEUIL > 0) {
+    if (!v.commande && bourseLibre(state, v) >= entier(I.SEUIL) && I.SEUIL > 0) {
       const l = adores(v);
       if (!l.length) continue;
       const o = l[Math.floor(rngDe(`${farmSeed(state) || 'ile'}:import:${v.id}:${jour}`)() * l.length)];
       const prix = prixImport(o);
-      const n = prix > 0 ? Math.min(Math.max(1, entier(I.MAX) || 1), Math.floor((entier(v.bourse) - entier(I.GARDE)) / prix)) : 0;
+      const n = prix > 0 ? Math.min(Math.max(1, entier(I.MAX) || 1), Math.floor((bourseLibre(state, v) - entier(I.GARDE)) / prix)) : 0;
       if (n > 0) {
         v.bourse = entier(v.bourse) - n * prix;
         v.commande = { objet: o, n, prix: n * prix, arrive: jour + per };
@@ -535,7 +549,7 @@ export function achatsDuJour(state, jour = jourDe(state)) {
     for (const [o, n] of Object.entries(stock)) {
       if (!(n > 0) || !DATA.OBJETS[o] || n - auCommun(state, o, { seul: v.id }) <= 0) continue;
       const e = envieDe(v, o), p = prixCommun(o);
-      if (!e || p <= 0 || p > entier(v.bourse)) continue;
+      if (!e || p <= 0 || p > bourseLibre(state, v)) continue;
       const c = { o, r: RANG[e], p };
       if (!mieux || c.r > mieux.r || (c.r === mieux.r && (c.p > mieux.p || (c.p === mieux.p && o < mieux.o)))) mieux = c;
     }
@@ -592,7 +606,7 @@ export function acheterAuCommun(state, id, o) {
   if (objet(v.achat) && v.achat.jour === jour) return fail('Déjà un achat aujourd\'hui.');
   const envie = envieDe(v, o), prix = prixCommun(o);
   if (!envie || prix <= 0) return fail('Il n\'en veut pas.');
-  if (entier(v.bourse) < prix) return fail('Pas assez dans sa bourse.');
+  if (bourseLibre(state, v) < prix) return fail('Pas assez dans sa bourse.');
   const [pris] = tirerDuCommun(state, o, 1, (par) => par !== v.id);
   v.bourse = entier(v.bourse) - prix;
   payerDeposant(state, pris.par, prix, o);

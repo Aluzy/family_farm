@@ -1,20 +1,23 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { blocBloque, casesCouvertes } from './blocs.js';
+import { blocBloque, casesCouvertes, empriseMeuble, poseStatus, setSens } from './blocs.js';
 import { farmTerrain } from './terrain.js';
-import { devisAuCommun, prendreAuCommun } from './bourse.js';
+import { bourseLibre, devisAuCommun, prendreAuCommun } from './bourse.js';
 import { maisonDe, villageoisDe } from './villageois.js';
+import { casesDuCoffre } from './inventory.js';
+import { recetteCoffreSuivante } from './rangement.js';
 
 /* ---------- le coffre de la maison d'un villageois (docs/jeu.md F23, lot C) ----------
    Chaque villageois qui a une maison y a son petit coffre, pour ses affaires. Il le bâtit lui-même : la nuit, s'il n'en
-   a pas, il achète au coffre commun les matières de la recette du coffre (ATELIER.RECETTES.coffre : des planches), de sa
-   bourse, au prix de l'île (les pièces vont à qui les a déposées : bourse.js prendreAuCommun), puis il le pose dans sa
+   a pas, il achète au coffre commun un coffre tout fait s'il y en a un, sinon les matières de la recette du coffre
+   (ATELIER.RECETTES.coffre : des planches), de sa bourse (bourseLibre), au prix de l'île (les pièces vont à qui les a déposées : bourse.js prendreAuCommun), puis il le pose dans sa
    pièce, dans un coin qui ne gêne pas le passage. Ce coffre est à lui (state.coffres[case].a : son id) : il ne compte ni
    pour le joueur (fabriquer, cuisiner, ses dépôts) ni pour les dépôts des villageois au travail (inventory.js
-   listeCoffres) ; le joueur ne le reprend pas. Plus tard, il pourra l'acheter chez un marchand du village. */
+   listeCoffres) ; le joueur ne le reprend pas. */
 
 const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const entier = (n) => Math.max(0, Math.floor(Number(n)) || 0);
+const sorteDe = (o) => (DATA.ATELIER && DATA.ATELIER.BLOCS && DATA.ATELIER.BLOCS[o]) || null;
 
 /**
  * Les matières du coffre (la recette de l'Atelier) : { objet: n }.
@@ -103,14 +106,16 @@ export function batirCoffreMaison(state, v) {
   if (!m) return fail("Il n'a pas de maison.");
   const t = caseLibreDansMaison(state, m);
   if (t === null) return fail('Plus de place dans sa maison.');
-  const M = matieresCoffreMaison();
+  // (un coffre tout fait au coffre commun : il l'achète, plutôt que ses planches)
+  const tout = devisAuCommun(state, v.id, 'coffre', 1);
+  const M = tout !== null && tout <= bourseLibre(state, v) ? { coffre: 1 } : matieresCoffreMaison();
   let prix = 0;
   for (const [o, n] of Object.entries(M)) {
     const p = devisAuCommun(state, v.id, o, n);
     if (p === null) return fail('Pas assez de matières au coffre commun.');
     prix += p;
   }
-  if (prix > entier(v.bourse)) return fail('Pas assez dans sa bourse.');
+  if (prix > bourseLibre(state, v)) return fail('Pas assez dans sa bourse.');
   for (const [o, n] of Object.entries(M)) {
     const x = prendreAuCommun(state, v.id, o, n);
     if (x) v.bourse = entier(v.bourse) - x.prix;
@@ -165,4 +170,231 @@ export function replacerCoffresMalPoses(state) {
     if (t !== null) n += 1;
   }
   return n;
+}
+
+/* ---------- les meubles qu'il achète : posés dans sa maison ----------
+   Un meuble dont il avait besoin (VILLAGE.BOURSE.BESOINS.meuble), acheté au coffre commun ou au comptoir de la
+   scierie, va à ses affaires (v.affaires) ; la nuit, il le pose dans sa maison (state.meublesVillageois : { case: son
+   id }, v.poses : { objet: combien posés }) : sur des cases libres de sa pièce, jamais devant une porte ni sur sa
+   paillasse, et un meuble qui bloque laisse toutes les autres cases libres reliées (le passage reste ouvert). Ce meuble
+   est à lui : le joueur ne le reprend pas (blocs.js). Sans place, il attend : la nuit suivante, il réessaie. */
+
+/**
+ * Les meubles de ses affaires qu'il n'a pas encore posés : [objet] (un par meuble).
+ * @param {any} v
+ * @returns {string[]}
+ */
+export function meublesAPoser(v) {
+  const A = objet(v && v.affaires) ? v.affaires : {},
+    P = objet(v && v.poses) ? v.poses : {};
+  const out = [];
+  for (const [o, n] of Object.entries(A)) {
+    const s = sorteDe(o);
+    if (!s || !s.meuble) continue;
+    for (let k = entier(P[o]); k < entier(n); k++) out.push(o);
+  }
+  return out;
+}
+
+/**
+ * Le villageois à qui est le meuble posé en `t` (son id, s'il est encore là), ou null.
+ * @param {any} state
+ * @param {number} t
+ * @returns {string | null}
+ */
+export function proprietaireMeuble(state, t) {
+  const M = objet(state && state.meublesVillageois) ? state.meublesVillageois : {};
+  const id = M[t];
+  return typeof id === 'string' && villageoisDe(state).some((v) => v.id === id) ? id : null;
+}
+
+// Les cases `libres` hors de l'emprise `E` restent-elles reliées entre elles (au moins une) ?
+function resteRelie(libres, E, voisins, libre) {
+  const reste = libres.filter((x) => !E.includes(x));
+  if (!reste.length) return false;
+  const vu = new Set([reste[0]]);
+  const file = [reste[0]];
+  while (file.length) {
+    const x = file.shift();
+    for (const y of voisins(x))
+      if (!E.includes(y) && libre(y) && !vu.has(y)) {
+        vu.add(y);
+        file.push(y);
+      }
+  }
+  return vu.size === reste.length;
+}
+
+/**
+ * Une place pour le meuble `o` dans la maison `m` : { case, sens }, ou null.
+ * @param {any} state
+ * @param {string} o
+ * @param {{ piece: { cases: number[], portes: number[], paillasses: number[] } }} m
+ * @returns {{ case: number, sens: number } | null}
+ */
+export function placeDuMeuble(state, o, m) {
+  const s = sorteDe(o);
+  if (!s) return null;
+  const W = farmTerrain(state).LARGEUR;
+  const dans = new Set(m.piece.cases);
+  const couvertes = casesCouvertes(state);
+  const voisins = (t) => [t - 1, t + 1, t - W, t + W];
+  const libre = (t) =>
+    dans.has(t) &&
+    !blocBloque(state, t) &&
+    !m.piece.paillasses.includes(t) &&
+    !couvertes.has(t) &&
+    !(state.blocs && state.blocs[t]);
+  const devantPorte = (t) => voisins(t).some((x) => m.piece.portes.includes(x));
+  const murs = (t) => voisins(t).filter((x) => !dans.has(x)).length;
+  const libres = m.piece.cases.filter(libre);
+  const ordre = [...libres].sort((a, b) => murs(b) - murs(a) || a - b);
+  for (const sens of s.tourne ? [0, 1] : [0]) {
+    for (const t of ordre) {
+      const E = empriseMeuble(state, o, t, sens);
+      if (!E || !E.every((x) => libre(x) && !devantPorte(x))) continue;
+      if (!poseStatus(state, o, t, sens, { sansStock: true }).ok) continue;
+      // (un meuble qui bloque : les autres cases libres restent reliées entre elles)
+      if (s.bloque && !resteRelie(libres, E, voisins, libre)) continue;
+      return { case: t, sens };
+    }
+  }
+  return null;
+}
+
+/**
+ * La nuit : chacun pose dans sa maison les meubles achetés qu'il n'a pas encore posés. → [{ id, objet, case }].
+ * @param {any} state
+ */
+const ESSAI = 7;
+export function meublesDesMaisons(state) {
+  const out = [];
+  for (const v of villageoisDe(state)) {
+    if (v.enfant) continue;
+    const L = meublesAPoser(v);
+    if (!L.length) continue;
+    // (sans place la dernière fois : il réessaie tous les ESSAI jours, pas chaque nuit ; un meuble neuf, tout de suite)
+    const jour = Number(state.day) || 0;
+    if (objet(v.sansPlace) && v.sansPlace.n === L.length && jour - v.sansPlace.jour < ESSAI) continue;
+    const m = maisonDe(state, v);
+    if (!m) continue;
+    let manque = 0;
+    for (const o of L) {
+      const p = placeDuMeuble(state, o, m);
+      if (!p) {
+        manque++;
+        continue;
+      }
+      if (!state.blocs) state.blocs = {};
+      state.blocs[p.case] = o;
+      if (sorteDe(o).tourne) setSens(state, p.case, p.sens);
+      if (!objet(state.meublesVillageois)) state.meublesVillageois = {};
+      state.meublesVillageois[p.case] = v.id;
+      if (!objet(v.poses)) v.poses = {};
+      v.poses[o] = entier(v.poses[o]) + 1;
+      out.push({ id: v.id, objet: o, case: p.case });
+    }
+    if (manque) v.sansPlace = { jour, n: manque };
+    else delete v.sansPlace;
+  }
+  return out;
+}
+
+/* ---------- ce qu'il garde : rangé dans son coffre, qu'il agrandit plein ----------
+   La nuit, chacun range dans son coffre ce qu'il garde (rangerChezLui) : ses provisions (v.provisions), ses vêtements
+   et les meubles qu'il n'a pas pu poser (v.affaires, moins v.poses), et, à son compte, sa réserve (v.panier). Le coffre
+   en est le reflet : ce qu'il garde reste à lui (ses repas, ses ventes le prennent toujours là où il est), le coffre le
+   montre, par piles de RANGEMENT.PILE, autant que ses cases en tiennent. Plein (il garde plus qu'il n'en tient), il
+   l'agrandit : il achète au coffre commun les matières du niveau suivant (ATELIER.RECETTES.coffre_<n>), de sa bourse
+   (bourseLibre), au prix de l'île ; il n'en manque rien et il a de quoi payer, ou il attend. */
+
+/**
+ * Ce qu'il garde : { objet: n }.
+ * @param {any} v
+ * @returns {Record<string, number>}
+ */
+export function ceQuIlGarde(v) {
+  const out = {};
+  const ajoute = (o, n) => {
+    if (entier(n) > 0 && DATA.OBJETS[o]) out[o] = (out[o] || 0) + entier(n);
+  };
+  for (const [o, n] of Object.entries(objet(v && v.provisions) ? v.provisions : {})) ajoute(o, n);
+  const P = objet(v && v.poses) ? v.poses : {};
+  for (const [o, n] of Object.entries(objet(v && v.affaires) ? v.affaires : {})) ajoute(o, entier(n) - entier(P[o]));
+  if (v && v.compte) for (const [o, n] of Object.entries(objet(v.panier) ? v.panier : {})) ajoute(o, n);
+  return out;
+}
+
+// Les cases qu'il faut pour garder `G` ({ objet: n }), par piles.
+function casesPour(G) {
+  const pile = Math.max(1, entier((DATA.RANGEMENT || {}).PILE) || 99);
+  return Object.values(G).reduce((a, n) => a + Math.ceil(n / pile), 0);
+}
+
+/**
+ * Il agrandit son coffre (la case `t`) : les matières du niveau suivant achetées au coffre commun. → { ok, niveau } ou
+ * un refus.
+ * @param {any} state
+ * @param {any} v
+ * @param {number} t
+ */
+export function agrandirCoffreMaison(state, v, t) {
+  const k = objet(state.coffres) ? state.coffres[t] : null;
+  if (!k || k.a !== v.id) return fail("Ce n'est pas son coffre.");
+  const r = recetteCoffreSuivante(state, t);
+  if (!r) return fail('Son coffre est à son dernier niveau.');
+  let prix = 0;
+  for (const [o, n] of Object.entries(r.entrees)) {
+    const p = devisAuCommun(state, v.id, o, n);
+    if (p === null) return fail('Pas assez de matières au coffre commun.');
+    prix += p;
+  }
+  if (prix > bourseLibre(state, v)) return fail('Pas assez dans sa bourse.');
+  for (const [o, n] of Object.entries(r.entrees)) {
+    const x = prendreAuCommun(state, v.id, o, n);
+    if (x) v.bourse = entier(v.bourse) - x.prix;
+  }
+  k.niveau = r.niveau;
+  if (!Array.isArray(v.avis)) v.avis = [];
+  v.avis.push('coffre_agrandi');
+  return { ok: true, niveau: r.niveau, prix };
+}
+
+/**
+ * La nuit : il range dans son coffre ce qu'il garde ; plein, il l'agrandit s'il le peut. → { cases, plein, agrandi }
+ * ou null (pas de coffre).
+ * @param {any} state
+ * @param {any} v
+ */
+export function rangerChezLui(state, v) {
+  const t = caseCoffreMaison(state, v.id);
+  if (t === null) return null;
+  const G = ceQuIlGarde(v);
+  let agrandi = false;
+  while (casesPour(G) > casesDuCoffre(state, t) && agrandirCoffreMaison(state, v, t).ok) agrandi = true;
+  const pile = Math.max(1, entier((DATA.RANGEMENT || {}).PILE) || 99);
+  const cases = casesDuCoffre(state, t);
+  const items = {};
+  let prises = 0;
+  for (const [o, n] of Object.entries(G).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const lots = [];
+    for (let reste = n; reste > 0 && prises < cases; reste -= pile, prises++)
+      lots.push({ qty: Math.min(pile, reste), nightsLeft: null, origin: 'villageois' });
+    if (lots.length) items[o] = lots;
+  }
+  state.coffres[t].items = items;
+  return { cases: casesPour(G), plein: casesPour(G) > cases, agrandi };
+}
+
+/**
+ * La nuit, pour chacun (après son coffre et ses meubles) : rangerChezLui. → [id de ceux qui l'ont agrandi].
+ * @param {any} state
+ */
+export function rangerLesCoffresDesMaisons(state) {
+  const out = [];
+  for (const v of villageoisDe(state)) {
+    const r = v.enfant ? null : rangerChezLui(state, v);
+    if (r && r.agrandi) out.push(v.id);
+  }
+  return out;
 }
