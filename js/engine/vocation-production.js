@@ -12,7 +12,7 @@
    ========================================================================== */
 
 import { DATA } from './catalog.js';
-import { enregistrerVocation } from './vocations.js';
+import { enregistrerVocation, nommerDeblocage } from './vocations.js';
 import { energieDuMois, exporteDuMois, quaiDeChargement } from './production.js';
 import { chaines } from './chaines.js';
 
@@ -28,17 +28,20 @@ export function machinesEnMarche(state) {
   return { ...n, total: n.chaines + n.moulin + n.quai };
 }
 
-// Le score et ses causes : { score, causes: [{ id, nom, valeur }] } (des entiers).
+// Le score et ses causes : { score, causes: [{ id, nom, icone, valeur }] } (des entiers).
 export function calculProduction(state) {
   const K = CAUSES();
   const honores = (state.production && state.production.contrats && state.production.contrats.honores) || 0;
   const causes = [
-    { id: 'export', nom: K.export.nom, valeur: Math.floor(exporteDuMois(state) / Math.max(1, K.export.PIECES)) },
-    { id: 'machines', nom: K.machines.nom, valeur: machinesEnMarche(state).total * K.machines.POINTS },
-    { id: 'energie', nom: K.energie.nom, valeur: Math.floor(energieDuMois(state) / Math.max(1, K.energie.WH)) },
-    { id: 'contrats', nom: K.contrats.nom, valeur: honores * K.contrats.POINTS },
+    { id: 'export', nom: K.export.nom, icone: K.export.icone, valeur: Math.floor(exporteDuMois(state) / Math.max(1, K.export.PIECES)) },
+    { id: 'machines', nom: K.machines.nom, icone: K.machines.icone, valeur: machinesEnMarche(state).total * K.machines.POINTS },
+    { id: 'energie', nom: K.energie.nom, icone: K.energie.icone, valeur: Math.floor(energieDuMois(state) / Math.max(1, K.energie.WH)) },
+    { id: 'contrats', nom: K.contrats.nom, icone: K.contrats.icone, valeur: honores * K.contrats.POINTS },
   ];
   return { score: causes.reduce((t, c) => t + c.valeur, 0), causes };
 }
 
 enregistrerVocation('production', calculProduction);
+
+// Ce que ses paliers débloquent, en mots (VOCATIONS.production.TEXTES ; la fenêtre « Vocations » et l'annonce du matin).
+for (const [cle, texte] of Object.entries(DATA.VOCATIONS.production.TEXTES || {})) nommerDeblocage(cle, () => texte);
