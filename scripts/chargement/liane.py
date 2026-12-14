@@ -8,6 +8,8 @@ assets/chargement_liane.png : 5 calques de 90 × 30, côte à côte, posés l'un
   2 les feuilles de la liane ;
   3 les cinq boutons ;
   4 les cinq fleurs (la page montre, pour chacune, le bouton ou la fleur : FLEURS, leur case de 8 × 8).
+Écrit aussi assets/chargement_lettres.png (90 × 45, comme le logo) : les seules lettres du logo (ses pixels pervenche B),
+en blanc opaque, le reste transparent ; la page s'en sert de masque pour poser sur elles un dégradé irisé qui bouge.
 Lancer : python3 scripts/chargement/liane.py (les nombres de la page, css/jeu.css et jeu.html, suivent X0, LARGEUR,
 FLEURS).
 """
@@ -79,3 +81,11 @@ if __name__ == '__main__':
     for k in range(5): planche.alpha_composite(calque(k), (k * W, 0))
     planche.save(RACINE / 'assets/chargement_liane.png', optimize=True)
     print('assets/chargement_liane.png', planche.size)
+    logo = Image.open(RACINE / 'assets/logo.png').convert('RGBA')
+    lettres = Image.new('RGBA', logo.size, (0, 0, 0, 0))
+    for y in range(logo.height):
+        for x in range(logo.width):
+            p = logo.getpixel((x, y))
+            if p[3] and p[:3] == B: lettres.putpixel((x, y), (255, 255, 255, 255))
+    lettres.save(RACINE / 'assets/chargement_lettres.png', optimize=True)
+    print('assets/chargement_lettres.png', lettres.size)
