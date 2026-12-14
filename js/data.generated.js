@@ -8890,10 +8890,10 @@ export const RAW_DATA = {
         { "score": 600, "debloque": ["import_plein_champ"] }
       ],
       "CAUSES": {
-        "export": { "nom": "La valeur exportée ce mois de lune", "PIECES": 25 },
-        "machines": { "nom": "Les machines en état de marche", "POINTS": 15 },
-        "energie": { "nom": "L'énergie produite ce mois de lune", "WH": 4000 },
-        "contrats": { "nom": "Les contrats d'export honorés", "POINTS": 40 }
+        "export": { "icone": "💰", "nom": "La valeur exportée ce mois de lune", "PIECES": 25 },
+        "machines": { "icone": "🏭", "nom": "Les machines en état de marche", "POINTS": 15 },
+        "energie": { "icone": "⚡", "nom": "L'énergie produite ce mois de lune", "WH": 4000 },
+        "contrats": { "icone": "📜", "nom": "Les contrats d'export honorés", "POINTS": 40 }
       },
       "TEXTES": {
         "contrats_gros": "des contrats d'export plus gros",

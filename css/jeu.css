@@ -4335,3 +4335,84 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .commerce-refus { flex-basis: 100%; font-size: 0.85em; }
 .commerce-attente, .commerce-cave { margin: 4px 0; }
 .commerce-prix .px { --pxs: 10px; }
+
+/* ---------- l'onglet « Vocations » de la fenêtre « L'île » (js/ui/vocations.js) ----------
+   Des listes sans puces ni retrait, des colonnes alignées (le nom à gauche, les points à droite), des sous-titres
+   petits et sombres, un espacement régulier, aucun paragraphe vide. */
+.vocations { display: flex; flex-direction: column; gap: 10px; }
+.vocations .card { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.vocations p { margin: 0; }
+.vocations ul { list-style: none; margin: 0; padding: 0; }
+.vocation-intro { margin: 0; }
+.vocation-partie { margin: 6px 0 0; font-size: 1.05rem; }
+.vocation-sous-titre { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.vocation-sous-titre .muted { font-size: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.vocation-note { font-size: 0.8rem; }
+.vocation-alerte { padding: 6px 8px; border-radius: 8px; background: rgba(133, 84, 0, 0.1); color: var(--warn-text); font-size: 0.9rem; }
+
+/* (les blocs repliables : le titre est le sous-titre, avec un chevron) */
+.vocation-bloc > summary, .vocation-plus > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.vocation-bloc > summary::-webkit-details-marker, .vocation-plus > summary::-webkit-details-marker { display: none; }
+.vocation-bloc > summary::before, .vocation-plus > summary::before { content: '▸'; font-size: 0.9rem; transition: transform 0.15s; }
+.vocation-bloc[open] > summary::before, .vocation-plus[open] > summary::before { transform: rotate(90deg); }
+.vocation-bloc > ul { margin-top: 4px; }
+.vocation-plus > summary { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+.vocation-plus > .muted { display: block; padding: 2px 0 0 16px; }
+
+/* (le palier suivant, mis en avant) */
+.vocation-suivant { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-muted); }
+.vocation-suivant-nom { font-size: 1rem; }
+.vocation-suivant-score { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
+.vocation-pastilles { display: flex; flex-wrap: wrap; gap: 4px; }
+.vocation-pastilles > li { padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elevated); font-size: 0.82rem; line-height: 1.35; }
+.vocation-fini { color: var(--color-leaf-dark); }
+
+/* (ce qui la fait monter : l'icône, le nom et son détail, les points à droite, une fine barre dessous) */
+.vocation-causes, .vocation-materiaux { display: flex; flex-direction: column; gap: 4px; }
+.vocation-causes > li, .vocation-materiaux > li { display: grid; grid-template-columns: 1.6em 1fr auto; align-items: center; column-gap: 6px; row-gap: 1px; line-height: 1.2; }
+.vocation-causes .bar, .vocation-materiaux .bar { grid-column: 2 / 4; height: 4px; border: 0; background: var(--border); }
+.vocation-cause-icone { text-align: center; }
+.vocation-cause-nom, .vocation-mat-nom { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.vocation-cause-nom .muted, .vocation-mat-nom .muted { font-size: 0.78rem; }
+.vocation-pts { justify-self: end; white-space: nowrap; font-weight: 700; }
+.vocation-materiaux > li.ok .bar-fill { background: var(--color-leaf); }
+
+/* (la frise des paliers : une pastille par palier ; un appui ouvre ce qu'elle donne, sous la frise) */
+.vocation-frise-bloc { display: flex; flex-direction: column; gap: 4px; }
+.vocation-frise { position: relative; display: flex; gap: 4px; }
+.vocation-frise::before { content: ''; position: absolute; left: 12px; right: 12px; top: 19px; height: 2px; background: var(--border); }
+.vocation-palier { flex: 1; min-width: 0; }
+.vocation-palier > summary { position: relative; list-style: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elevated); font-size: 0.8rem; opacity: 0.7; }
+.vocation-palier > summary::-webkit-details-marker { display: none; }
+.vocation-palier > summary > span[aria-hidden] { font-size: 1.1rem; }
+.vocation-palier.atteint > summary { opacity: 1; border-color: var(--color-leaf); }
+.vocation-palier.prochain > summary { opacity: 1; border-color: var(--accent); border-width: 2px; }
+.vocation-palier[open] > summary { opacity: 1; background: var(--rose-pale); }
+.vocation-palier-dit { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; position: absolute; left: 0; right: 0; top: 100%; z-index: 3; padding: 8px 10px; border: 2px solid var(--color-earth); border-radius: 10px; background: var(--bg-elevated); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18); }
+
+/* (les fêtes : un agenda, le jour à gauche ; le choix du jour et le bouton sur une ligne) */
+.vocation-agenda { display: flex; flex-direction: column; gap: 4px; }
+.vocation-agenda > li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: var(--bg-muted); }
+.vocation-date { font-weight: 700; font-size: 0.8rem; color: var(--accent); }
+.vocation-agenda-quoi { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.vocation-fixer { display: flex; flex-direction: column; gap: 4px; }
+.vocation-fixer-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vocation-fixer-ligne label { flex: 1 1 15em; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.vocation-fixer-ligne select { flex: 1; min-width: 0; }
+
+/* (les projets : le projet en cours encadré ; l'équipe, le bouton aligné à droite ; les autres rangés par état) */
+.vocation-projet-encours { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 2px solid var(--accent); border-radius: 10px; background: var(--bg-muted); }
+.vocation-projet-encours > .btn { align-self: flex-start; }
+.vocation-coche { width: 1.6em; flex: none; text-align: center; }
+.vocation-condition { display: flex; align-items: flex-start; gap: 6px; font-size: 0.9rem; }
+.vocation-equipe { display: flex; flex-direction: column; gap: 4px; }
+.vocation-equipe > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--border); }
+.vocation-equipe > li:last-child { border-bottom: 0; }
+.vocation-equipe-qui { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.vocation-equipe .btn { flex: none; min-width: 6.5em; min-height: 40px; padding-block: 2px; justify-content: center; }
+.vocation-projets-liste { display: flex; flex-direction: column; gap: 8px; }
+.vocation-projets-liste > li { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.vocation-projets-liste > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.vocation-projet-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vocation-projets-liste > li.ok { opacity: 0.75; }
+.vocation-abandon { align-self: flex-start; }
