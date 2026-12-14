@@ -5,6 +5,7 @@ import { puitsPose } from './arrosoir.js';
 import { drawEnergy } from './energy.js';
 import { addItem, aPortee, avecPortee, porteeRayon } from './inventory.js';
 import { casesPosees } from './etage.js';
+import { pupitreDuChef } from './blocs.js';
 import { availableEnergy } from './fridge.js';
 import { countWithSilo, storeWheat, storeWithSilo, takeWheat, takeWithSilo, wheatTotal } from './animals.js';
 import { noteRecipeDone } from './campaign.js';
@@ -69,10 +70,13 @@ function recipeLines(state, id) {
 }
 
 // F22 lot 3 : on cuisine avec le sac, les coffres à moins de RANGEMENT.PORTEE cases d'un four (ou d'une cuisinière)
-// posé, et le réfrigérateur s'il est à cette portée (inventory.js avecPortee). → { ou, rayon, frigo }.
+// posé, et le réfrigérateur s'il est à cette portée (inventory.js avecPortee). → { ou, rayon, frigo }. Le cuisinier du
+// village au travail (taches.js commeLeJoueur : state.competences.auTravail), le pupitre du chef posé dans la salle du
+// restaurant (blocs.js pupitreDuChef) : tous les coffres, sans limite de distance.
 const PRES_DE = { four: 'du four', cuisine: 'de la cuisinière', mortier: 'du mortier' };
 export function porteeCuisine(state, stationId) {
-  const rayon = porteeRayon();
+  const villageois = !!(state.competences && state.competences.auTravail);
+  const rayon = villageois && pupitreDuChef(state) !== null ? Infinity : porteeRayon();
   const ou = casesPosees(state, (sorte, b) => b.station === stationId);
   const frigos = casesPosees(state, (sorte, b) => !!b.frigo);
   return { ou, rayon, frigo: frigos.some((f) => aPortee(ou, f, rayon)) };

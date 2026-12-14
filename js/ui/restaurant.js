@@ -8,6 +8,7 @@
 
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
+import { pupitreDuChef } from '../engine/blocs.js';
 import { contenuGardeManger, gardeManger, journeeGardeManger } from '../engine/garde-manger.js';
 import { projetBati } from '../engine/ile/economie.js';
 import { projetEnCours } from '../engine/ile/projets.js';
@@ -51,15 +52,20 @@ export function renderRestaurant() {
       `Fini, les villageois y mangent : un plat leur donne ${plus} actions de plus au lieu de ${Number(C.PLAT) || 0}.`,
     );
   const G = gardeManger(state);
-  const info = `<p>Les villageois y mangent quand leurs actions sont épuisées, au garde-manger commun (la boîte ou le réfrigérateur rendu commun) : le plat qui les rend le plus productifs d'abord. Un plat leur donne ${plus} actions de plus par outil au lieu de ${Number(C.PLAT) || 0}.</p><p>La cuisine du village (un cuisinier à la cuisinière ou au four du village) y range ses plats ; tu peux y en déposer.</p>`;
+  const info = `<p>Les villageois y mangent quand leurs actions sont épuisées, au garde-manger commun (la boîte ou le réfrigérateur rendu commun) : le plat qui les rend le plus productifs d'abord. Un plat leur donne ${plus} actions de plus par outil au lieu de ${Number(C.PLAT) || 0}.</p><p>La cuisine du village (un cuisinier à la cuisinière ou au four du village) y range ses plats ; tu peux y en déposer.</p><p>📖‍🟧 Le pupitre du chef (fait à l'Atelier, posé dans la salle) : le cuisinier du village prend ses ingrédients dans tous tes coffres, si loin soient-ils.</p>`;
   const source = G
     ? `<button type="button" class="btn small" data-action="stage-open" data-window="${G.sorte}">${G.sorte === 'frigo' ? '🧊 Le réfrigérateur' : '🧺 La boîte'} du village</button>`
     : '';
+  const pupitre =
+    pupitreDuChef(state) !== null
+      ? '<p class="muted">📖‍🟧 Le pupitre du chef est dans la salle : le cuisinier prend ses ingrédients dans tous les coffres.</p>'
+      : '<p class="muted">📖‍🟧 Sans pupitre du chef, le cuisinier ne prend ses aliments qu\'au garde-manger ou dans les coffres proches.</p>';
   const tete = `<div class="card commerce-tete">
       <span class="card-title"><span>🍲 Le restaurant</span></span>
       <div class="commerce-volets">${volet('Le restaurant', info)}</div>
       <div class="place-etat"><span class="fiche-pastille" title="Un plat au restaurant : ${plus} actions de plus par outil">🍽️ +${plus}<span class="visually-hidden"> : un plat, ${plus} actions de plus par outil</span></span></div>
       ${source ? `<div class="row">${source}</div>` : ''}
+      ${pupitre}
     </div>`;
   if (!G)
     return `<div class="cards">${tete}<div class="card"><p>🧺 Rien à servir : rends la boîte à nourriture ou le réfrigérateur commun au village (sa fenêtre), le restaurant y prendra ses plats.</p>

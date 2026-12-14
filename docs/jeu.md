@@ -724,6 +724,13 @@ le garde-manger commun sert où qu'il soit posé), jamais un couchage ni un éta
 restaurant bâti, les villageois **mangent à ses tables** d'abord (`villageois-journee.js`, `L.restaurant`), puis à la
 table commune ou chez eux quand ses sièges sont pris.
 
+**Le pupitre du chef** (`ATELIER.BLOCS.pupitre_chef`, fabriqué à l'Atelier : 10 planches et 2 lingots de fer ; un seul,
+`unique`) ne se pose que dans la salle du restaurant (`blocs.js` `refusGenre`, `pupitreDuChef`). Tant qu'il y est, le
+villageois qui cuisine prend ses ingrédients **dans tous les coffres, sans limite de distance** : à la cuisine du village
+(`garde-manger.js` `lignesPlat`), ce qui se mange au garde-manger d'abord, puis le reste aux coffres ; à une cuisinière
+ou un four qui n'est pas celui du village (`kitchen.js` `porteeCuisine`), les coffres ne sont plus limités à
+`RANGEMENT.PORTEE` cases. Le joueur, lui, garde la portée. Un appui sur le pupitre ouvre la fenêtre du restaurant.
+
 **La fenêtre du restaurant** (`js/ui/restaurant.js`) : un appui sur un comptoir qui n'est pas celui d'un commerce
 ouvert (celui d'un commerce ouvre sa fenêtre, sur son onglet), le restaurant bâti ou en chantier. Le restaurant n'a pas
 de réserve à lui : les villageois y mangent au garde-manger commun (la boîte ou le réfrigérateur rendu commun). Sa

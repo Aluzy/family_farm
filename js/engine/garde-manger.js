@@ -2,7 +2,8 @@ import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalo
 import { preparationEnDouble, produitDeCompetence } from './competences.js';
 import { fail } from './devices.js';
 import { puitsPose } from './arrosoir.js';
-import { countItem, freshLot, isFridgeable, keepLots, lotList, lotRank, pullLots, pushLots } from './inventory.js';
+import { countItem, freshLot, isFridgeable, keepLots, listeCoffres, lotList, lotRank, prendreAuCoffre, pullLots, pushLots } from './inventory.js';
+import { pupitreDuChef } from './blocs.js';
 import { boiteCounts, boitePosee, deposerBoite, placeBoite, rangementCommun, rangementDe, reprendreBoite } from './repas.js';
 import { fridgeCounts, fridgeRoom, moveToFridge } from './fridge.js';
 import { countWithSilo, takeWithSilo } from './animals.js';
@@ -307,16 +308,31 @@ export function menuDuVillage(state) {
   return (CU().RECETTES || []).filter((r) => DATA.RECETTES[r] && stations.has(DATA.RECETTES[r].station));
 }
 
-// Où prendre un ingrédient : ce qui se mange au garde-manger, le reste (farine, huile, sucre, épices) au coffre.
+// Où prendre un ingrédient : ce qui se mange au garde-manger, le reste (farine, huile, sucre, épices) au coffre. Le
+// pupitre du chef posé dans la salle du restaurant (blocs.js pupitreDuChef) : ce qui se mange aussi dans tous les
+// coffres, où qu'ils soient, quand le garde-manger n'en a pas assez (le garde-manger d'abord).
 const auGardeManger = (o) => !!(DATA.OBJETS[o] && DATA.OBJETS[o].mangeable);
+const dansLesCoffres = (state, o) => listeCoffres(state).reduce((n, k) => n + lotList(k.items, o).reduce((a, lot) => a + lot.qty, 0), 0);
+// (prendre `n` unités de `o` dans les coffres, le premier d'abord)
+function prendreAuxCoffres(state, o, n) {
+  let reste = n;
+  for (const k of listeCoffres(state)) {
+    if (reste <= 0) break;
+    reste -= prendreAuCoffre(state, k.case, o, reste);
+  }
+  return n - reste;
+}
 
-// La recette `r` peut-elle se faire avec ce qu'il y a ? → { ok, prises: [{ objet, qte, garde (bool) }], manque: [objets] }.
+// La recette `r` peut-elle se faire avec ce qu'il y a ? → { ok, prises: [{ objet, qte, garde (bool), gm (les unités
+// prises au garde-manger ; le reste d'un aliment, aux coffres par le pupitre du chef) }], manque: [objets] }.
 export function lignesPlat(state, r, contenu = contenuGardeManger(state)) {
   const R = DATA.RECETTES[r], prises = [], manque = [];
+  const pupitre = pupitreDuChef(state) !== null;
   for (const ing of R.ingredients) {
     const opts = ingredientOptions(ing);
-    const o = opts.find((x) => (auGardeManger(x) ? contenu[x] || 0 : countWithSilo(state, x)) >= ing.qte);
-    if (o) prises.push({ objet: o, qte: ing.qte, garde: auGardeManger(o) });
+    const dispo = (x) => (auGardeManger(x) ? (contenu[x] || 0) + (pupitre ? dansLesCoffres(state, x) : 0) : countWithSilo(state, x));
+    const o = opts.find((x) => dispo(x) >= ing.qte);
+    if (o) prises.push({ objet: o, qte: ing.qte, garde: auGardeManger(o), gm: auGardeManger(o) ? Math.min(ing.qte, contenu[o] || 0) : 0 });
     else manque.push(opts[0]);
   }
   if (R.eau && !puitsPose(state)) manque.push('eau'); // un puits posé (F6)
@@ -336,8 +352,8 @@ export function prochainPlat(state) {
     if (!L.ok) return;
     const sortie = recipeOutput(r), q = recipeOutputQty(r);
     // (la place du plat, une fois ses ingrédients sortis : la boîte compte ses aliments différents, le frigo ses unités)
-    const libere = L.prises.filter((p) => p.garde).reduce((t, p) => t + p.qte, 0);
-    const vides = L.prises.filter((p) => p.garde && contenu[p.objet] === p.qte).length;
+    const libere = L.prises.reduce((t, p) => t + p.gm, 0);
+    const vides = L.prises.filter((p) => p.gm && contenu[p.objet] === p.gm).length;
     let place;
     if (G.sorte === 'frigo') place = isFridgeable(sortie) ? fridgeRoom(state) + libere : 0;
     else {
@@ -355,7 +371,7 @@ export function prochainPlat(state) {
 }
 
 // Une action du cuisinier de la cuisine du village : un plat (prochainPlat), ses ingrédients pris (au garde-manger, au
-// coffre, l'eau au réservoir), le plat rangé au garde-manger. Il compte pour les paliers comme un plat du joueur (les
+// coffre, l'eau au réservoir ; avec le pupitre du chef, ce qui manque d'un aliment au garde-manger, aux coffres), le plat rangé au garde-manger. Il compte pour les paliers comme un plat du joueur (les
 // pains, les plats différents : campaign.js noteRecipeDone). `v` : le cuisinier (ses compétences). → { ok, recette,
 // produit, utilise } ou un refus.
 export function platDuVillage(state, v = null) {
@@ -370,8 +386,10 @@ export function platDuVillage(state, v = null) {
   for (const x of p.prises) {
     if (x.garde) {
       const lots = lotList(G.store, x.objet);
-      pullLots(lots, x.qte);
+      pullLots(lots, x.gm);
       keepLots(G.store, x.objet, lots);
+      // (le pupitre du chef : le reste, aux coffres)
+      if (x.qte > x.gm) prendreAuxCoffres(state, x.objet, x.qte - x.gm);
     } else takeWithSilo(state, x.objet, x.qte);
     utilise[x.objet] = (utilise[x.objet] || 0) + x.qte;
   }

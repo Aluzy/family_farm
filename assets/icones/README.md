@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 807 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 808 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -476,6 +476,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/ui_regle.png" width="48" height="48" alt=""> | 📏 | [`ui_regle.png`](ui_regle.png) |
 | <img src="apercu/notebook.png" width="48" height="48" alt=""> | 📓 | [`notebook.png`](notebook.png) |
 | <img src="apercu/open_book.png" width="48" height="48" alt=""> | 📖 | [`open_book.png`](open_book.png) |
+| <img src="apercu/objet_pupitre_chef.png" width="48" height="48" alt=""> | 📖‍🟧 | [`objet_pupitre_chef.png`](objet_pupitre_chef.png) |
 | <img src="apercu/books.png" width="48" height="48" alt=""> | 📚 | [`books.png`](books.png) |
 | <img src="apercu/objet_meuble_bibliotheque.png" width="48" height="48" alt=""> | 📚‍🟥 | [`objet_meuble_bibliotheque.png`](objet_meuble_bibliotheque.png) |
 | <img src="apercu/objet_meuble_bibliotheque_vitree.png" width="48" height="48" alt=""> | 📚‍🟧 | [`objet_meuble_bibliotheque_vitree.png`](objet_meuble_bibliotheque_vitree.png) |

@@ -1676,6 +1676,15 @@ export const RAW_DATA = {
       "rachetable": false,
       "invendable": true
     },
+    "pupitre_chef": {
+      "nom": "Pupitre du chef",
+      "icone": "📖‍🟧",
+      "prix": 50,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "lanterne_tempete": { "nom": "Lanterne-tempête", "icone": "🪔", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "sac_petit": {
@@ -2419,6 +2428,7 @@ export const RAW_DATA = {
         "sortie": { "gestionnaire_coffres": 1 },
         "coefPrix": 135
       },
+      "pupitre_chef": { "nom": "Pupitre du chef", "entrees": { "planche": 10, "lingot_fer": 2 }, "sortie": { "pupitre_chef": 1 }, "coefPrix": 135 },
       "coffre_2": { "nom": "Coffre (niveau 2)", "entrees": { "planche": 10, "lingot_fer": 1 }, "rangement": "coffre", "niveau": 2 },
       "coffre_3": { "nom": "Coffre (niveau 3)", "entrees": { "planche": 20, "lingot_fer": 3 }, "rangement": "coffre", "niveau": 3 },
       "coffre_4": { "nom": "Coffre (niveau 4)", "entrees": { "planche": 30, "lingot_fer": 6, "lingot_or": 1 }, "rangement": "coffre", "niveau": 4 },
@@ -2504,6 +2514,16 @@ export const RAW_DATA = {
         "bloque": true,
         "unique": true,
         "gestionnaire": true
+      },
+      "pupitre_chef": {
+        "nom": "Pupitre du chef",
+        "objet": "pupitre_chef",
+        "meuble": "pupitre_chef",
+        "dedans": true,
+        "bloque": true,
+        "unique": true,
+        "pupitre": true,
+        "piece": "cuisine"
       },
       "boite_aux_lettres": {
         "nom": "Boîte aux lettres",
@@ -3655,6 +3675,7 @@ export const RAW_DATA = {
           "boite_aux_lettres",
           "coffre_commun",
           "refrigerateur",
+          "pupitre_chef",
           "four",
           "cuisiniere",
           "mortier",

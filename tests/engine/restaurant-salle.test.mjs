@@ -2,6 +2,7 @@
    Tests : la salle du restaurant (js/engine/blocs.js estSalleRestaurant, villageois-journee.js).
    - une pièce au comptoir sans établi prend des tables, des sièges, une cuisinière et un four, la boîte à nourriture et
      le réfrigérateur (qui y servent) ; pas de couchage ;
+   - le pupitre du chef ne se pose que là ; il ouvre tous les coffres au cuisinier du village, sans limite de distance ;
    - un établi de commerce n'y entre plus, une fois des tables posées ;
    - le restaurant bâti, les villageois y mangent : ses tables d'abord.
    Lancer seul : node --test tests/engine/restaurant-salle.test.mjs.
@@ -11,14 +12,23 @@ import {
   addItem,
   arriverVillageois,
   DATA,
+  designerCuisine,
   designerGardeManger,
+  ecartCases,
+  lignesPlat,
   journeeDuVillage,
   lieuxDuVillage,
   poserBloc,
+  platDuVillage,
+  porteeCuisine,
   poseStatus,
+  prochainPlat,
+  pupitreDuChef,
+  rangerAuCoffre,
   testCoinLibre,
   testMaisonVillageois,
   testSetLevel,
+  countCoffre,
 } from '../../js/engine/index.js';
 import { assert, assertEqual, partie, test } from './aide.mjs';
 
@@ -95,4 +105,38 @@ test('le restaurant bâti : les villageois mangent à ses tables', () => {
   assert(repas.length >= 1, 'des repas');
   for (const x of repas)
     assert([at(2, 3), at(6, 3)].includes(x.lieu.case), `au restaurant : ${JSON.stringify(x.lieu)}`);
+});
+
+test('le pupitre du chef : dans la salle du restaurant seulement ; le cuisinier du village prend aux coffres lointains', () => {
+  const { s, at } = restaurant();
+  poser(s, 'boite_nourriture', at(1, 3));
+  assert(designerGardeManger(s, true, 'boite').ok, 'la boîte commune');
+  assert(designerCuisine(s, at(7, 1)).ok, 'la cuisinière du village');
+  // un coffre loin de la cuisinière (au-delà de RANGEMENT.PORTEE), six œufs dedans
+  const loin = testCoinLibre(s, 3, 3) + DATA.ILE.TAILLE + 1;
+  assert(ecartCases(loin, at(7, 1)) > DATA.RANGEMENT.PORTEE, `assez loin : ${ecartCases(loin, at(7, 1))}`);
+  poser(s, 'coffre', loin);
+  assertEqual(rangerAuCoffre(s, loin, 'oeuf', 6), 6);
+  // sans pupitre : les œufs du coffre ne comptent pas
+  assert(!lignesPlat(s, 'mayonnaise').ok, 'pas de mayonnaise sans pupitre');
+  // le pupitre hors de la salle : refusé
+  addItem(s, 'pupitre_chef', 1);
+  assert(!poseStatus(s, 'pupitre_chef', loin + 2).ok, 'pas dehors');
+  assertEqual(pupitreDuChef(s), null);
+  poser(s, 'pupitre_chef', at(5, 1));
+  assertEqual(pupitreDuChef(s), at(5, 1), 'le pupitre de la salle');
+  assert(!poseStatus(s, 'pupitre_chef', at(5, 4)).ok, 'un seul');
+  // avec lui : la recette se fait, les œufs sont pris au coffre lointain
+  assert(lignesPlat(s, 'mayonnaise').ok, 'la mayonnaise, avec les œufs du coffre');
+  const p = prochainPlat(s);
+  assert(p, 'un plat à faire');
+  const r = platDuVillage(s);
+  assert(r.ok, r.raison || r.error);
+  assertEqual(countCoffre(s, 'oeuf', loin), 3, 'trois œufs pris au coffre lointain');
+  // à une cuisinière qui n'est pas celle du village : le cuisinier au travail, sans limite ; le joueur garde la portée
+  assertEqual(porteeCuisine(s, 'cuisine').rayon, DATA.RANGEMENT.PORTEE, 'le joueur');
+  const avant = s.competences;
+  s.competences = { ...(avant || {}), auTravail: true };
+  assertEqual(porteeCuisine(s, 'cuisine').rayon, Infinity, 'le cuisinier');
+  s.competences = avant;
 });
