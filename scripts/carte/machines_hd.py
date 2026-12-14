@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Les machines, l'eau, l'énergie et la cuisine de la carte en définition double, tirées des planches générées.
+"""Les machines, l'eau, l'énergie, la cuisine et le puits de la carte en définition fine, tirés des planches générées.
 
 Les planches : scripts/carte/planches/machines.jpg (5 × 5 cases, la même que celle des icônes de ces objets) et
 cuisine.jpg (le four, la cuisinière, la boîte aux lettres, le convoyeur, l'entonnoir). Chaque dessin y est découpé (son
-fond uni retiré jusqu'à son contour), puis ramené trois fois plus fin que la carte et affiché à un tiers (comme le
-puits, puits_hd.png) : sur un écran de téléphone, il garde son détail.
+fond uni retiré jusqu'à son contour), puis ramené K fois plus fin que la carte (K = 1,5 px d'image par px de jeu) et
+affiché à 1 / K (BLOCS_CARTE.hd.echelle) : un peu plus de détail que les meubles, sans trancher sur eux (K valait 3,
+réduit pour que le grain des machines reste proche de celui des blocs voisins).
 
-  - assets/blocs_hd.png : 60 × 90 par image (3 × la case de blocs.png, et de la place autour) : le réservoir (sa jauge
+  - assets/blocs_hd.png : 30 × 45 par image (K × la case de blocs.png, et de la place autour) : le réservoir (sa jauge
     du vide au plein), chaque machine des chaînes (à l'arrêt, en marche), le panneau solaire (le tournesol : panneau_tournesol.py, pas la
     planche), la batterie, la
     cuisinière (éteinte, puis son four qui rougeoie), l'entonnoir, le convoyeur (un segment, puis le bout ; sa bande
@@ -14,6 +15,8 @@ puits, puits_hd.png) : sur un écran de téléphone, il garde son détail.
     sienne ici, imprimée à la fin.
   - assets/meublehd_<dessin>.png : le four (éteint, puis les 8 images de son feu) et la boîte aux lettres, dessinés
     comme des meubles (BLOCS_CARTE.hd.meubles ; chargés à part, hors des atlas des meubles).
+  - assets/puits_hd.png : le puits (son dessin fourni, scripts/carte/originaux/puits_hd.png, à 2,6 px d'image par px de
+    jeu), ramené à K (WELL.hd.echelle = 1 / K ; js/carte/ferme/modele.js syncWell) : la même taille en jeu (49 × 53).
 
     python3 scripts/carte/machines_hd.py
 """
@@ -27,6 +30,15 @@ import panneau_tournesol
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(ICI, '..', '..', 'assets')
+# la définition : K px d'image par px de jeu (les tailles ci-dessous sont écrites pour 3, ramenées à K par px())
+K = 1.5
+
+
+def px(n):
+    """Une taille écrite pour la définition 3, à la définition K."""
+    return max(1, round(n * K / 3))
+
+
 # les planches : leur image, leurs cases (px), la marge de leur bordure (px), et ce qu'elles montrent, ligne par ligne
 PLANCHES = {
     'machines': ('machines.jpg', [(24, 182), (213, 370), (401, 559), (590, 747), (778, 936)],
@@ -139,14 +151,16 @@ def contour(im):
 
 
 def jauge(c, x, y0, y1, part):
-    """Un tube de niveau vertical (3 px de large) de y0 à y1, rempli d'eau aux `part` (0 … 1) depuis le bas."""
+    """Un tube de niveau vertical (px(3) de large, 2 au moins) de y0 à y1, rempli d'eau aux `part` (0 … 1) depuis le
+    bas."""
     d = ImageDraw.Draw(c)
-    d.rectangle((x - 1, y0 - 1, x + 3, y1 + 1), fill=JAUGE[0])
-    d.rectangle((x, y0, x + 2, y1), fill=JAUGE[1])
+    L = max(2, px(3)) - 1
+    d.rectangle((x - 1, y0 - 1, x + L + 1, y1 + 1), fill=JAUGE[0])
+    d.rectangle((x, y0, x + L, y1), fill=JAUGE[1])
     n = round((y1 - y0) * part)
     if n:
-        d.rectangle((x, y1 - n, x + 2, y1), fill=JAUGE[2])
-        d.line((x, y1 - n, x + 2, y1 - n), fill=JAUGE[3])
+        d.rectangle((x, y1 - n, x + L, y1), fill=JAUGE[2])
+        d.line((x, y1 - n, x + L, y1 - n), fill=JAUGE[3])
 
 
 def chaud(im, part, graine=0):
@@ -191,7 +205,7 @@ def case(im, FW, FH):
 
 
 def blocs_hd():
-    FW, FH = 60, 90
+    FW, FH = px(60), px(90)
     # (la presse, allongée d'un tiers en hauteur)
     etire = {'pressoir': 1.3}
     # (l'ensacheuse et le réservoir, agrandis d'un tiers : ils débordent un peu de leur case, de chaque côté)
@@ -202,16 +216,16 @@ def blocs_hd():
     for nom, n in ordre:
         g = grand.get(nom, 1.0)
         # (le panneau solaire : « le tournesol », dessiné à part en 60 × 90, scripts/carte/panneau_tournesol.py)
-        im = None if nom == 'panneau' else contour(reduit(dessin(nom), round(44 * g), round(68 * g), etire=etire.get(nom, 1.0)))
+        im = None if nom == 'panneau' else contour(reduit(dessin(nom), px(44 * g), px(68 * g), etire=etire.get(nom, 1.0)))
         for k in range(n):
             correspond[BLOCS[nom] + k] = len(images)
-            c = panneau_tournesol.dessin() if nom == 'panneau' else case(im, FW, FH)
+            c = tournesol(FW, FH) if nom == 'panneau' else case(im, FW, FH)
             if nom == 'reservoir':
                 # (sa jauge : un tube de niveau sur la cuve, du vide au plein)
                 jauge(c, FW // 2 + 2, FH - im.height + int(im.height * 0.28), FH - int(im.height * 0.2) - 1, k / (n - 1))
             images.append(c)
     # la cuisinière : éteinte, puis les 4 images où elle cuit (le four qui rougeoie)
-    cui = contour(reduit(dessin('cuisiniere'), 46, 68))
+    cui = contour(reduit(dessin('cuisiniere'), px(46), px(68)))
     correspond[BLOCS['cuisiniere']] = len(images)
     images.append(case(cui, FW, FH))
     for k, part in enumerate((0.6, 0.8, 0.65, 0.85)):
@@ -221,16 +235,17 @@ def blocs_hd():
     # sa bande à l'arrêt, puis décalée de quelques pixels (elle avance)
     conv = dessin('convoyeur')
     w, h = conv.size
-    # (les segments se raccordent : un segment remplit toute la largeur de la case (48 px), sans contour sur les côtés
+    # (les segments se raccordent : un segment remplit toute la largeur de la case (SEG px), sans contour sur les côtés
     # qui se touchent ; le bout, à la même échelle, prend la suite du dessin, son bord gauche contre la case, son
     # contour à droite)
-    k = 48 / (w * 0.44)
-    # (tassé en hauteur : 34 px fins, 11 px de carte, à peu près la hauteur de l'ancien convoyeur)
-    tasse = 34 / (h * k)
+    SEG = px(48)
+    k = SEG / (w * 0.44)
+    # (tassé en hauteur : 11 px de carte, à peu près la hauteur de l'ancien convoyeur)
+    tasse = px(34) / (h * k)
     for nom, (x0, x1) in (('convoyeur', (0.28, 0.72)), ('convoyeur_bout', (0.72, 1.0))):
         part = conv.crop((int(w * x0), 0, int(w * x1), h))
         part = part.resize((part.width, round(part.height * tasse)), Image.BOX)
-        W = 48 if nom == 'convoyeur' else round(part.width * k)
+        W = SEG if nom == 'convoyeur' else round(part.width * k)
         im = contour(reduit(part, W, round(part.height * k) + 1))
         a = np.array(im)
         a[:, 0] = 0
@@ -241,10 +256,10 @@ def blocs_hd():
             a = np.array(im)
             if t:   # (la bande, en haut : décalée)
                 haut = int(a.shape[0] * 0.45)
-                a[:haut, 2:-2] = np.roll(a[:haut, 2:-2], 4, axis=1)
+                a[:haut, 2:-2] = np.roll(a[:haut, 2:-2], px(4), axis=1)
             correspond[BLOCS[nom] + t] = len(images)
             c = Image.new('RGBA', (FW, FH))
-            c.alpha_composite(Image.fromarray(a, 'RGBA'), ((FW - 48) // 2, FH - im.height))
+            c.alpha_composite(Image.fromarray(a, 'RGBA'), ((FW - SEG) // 2, FH - im.height))
             images.append(c)
     planche = Image.new('RGBA', (FW * len(images), FH))
     for i, c in enumerate(images):
@@ -253,20 +268,48 @@ def blocs_hd():
     return correspond
 
 
+def tournesol(FW, FH):
+    """Le panneau solaire (« le tournesol », scripts/carte/panneau_tournesol.py, dessiné pour la définition 3 en 60 × 90),
+    ramené à FW × FH."""
+    im = panneau_tournesol.dessin()
+    return im if im.size == (FW, FH) else reduit(im, FW, FH, couleurs=64)
+
+
 def meubles_hd():
-    """Le four (deux cases : 96 × 120, éteint puis les 8 images de son feu) et la boîte aux lettres (48 × 84), comme
-    leurs meubles (assets/meuble_<dessin>.png), trois fois plus fins : assets/meublehd_<dessin>.png."""
-    four = contour(reduit(dessin('four'), 94, 118))
+    """Le four (deux cases, éteint puis les 8 images de son feu) et la boîte aux lettres, comme leurs meubles
+    (assets/meuble_<dessin>.png), K fois plus fins : assets/meublehd_<dessin>.png."""
+    four = contour(reduit(dessin('four'), px(94), px(118)))
     chaud(four, 0.35).save(os.path.join(ASSETS, 'meublehd_four.png'))
     for k in range(8):
         chaud(four, 1.05 + 0.25 * np.sin(k * 0.8), 10 + k).save(os.path.join(ASSETS, f'meublehd_four_feu_{k}.png'))
-    contour(reduit(dessin('boite_aux_lettres'), 46, 82)).save(os.path.join(ASSETS, 'meublehd_boite_aux_lettres.png'))
+    contour(reduit(dessin('boite_aux_lettres'), px(46), px(82))).save(os.path.join(ASSETS, 'meublehd_boite_aux_lettres.png'))
+
+
+# le puits : son dessin fourni, à PUITS_K px d'image par px de jeu (128 × 138, affiché à 0,5 / 1,3 : 49 × 53 px de jeu)
+PUITS_K = 2.6
+
+
+def puits_hd():
+    """Le puits ramené de PUITS_K à K : les pixels moyennés (la transparence comprise), le bord net."""
+    im = Image.open(os.path.join(ICI, 'originaux', 'puits_hd.png')).convert('RGBA')
+    W, H = round(im.width * K / PUITS_K), round(im.height * K / PUITS_K)
+    pre = np.array(im).astype(float)
+    pre[:, :, :3] *= pre[:, :, 3:4] / 255
+    p = np.array(Image.fromarray(pre.astype(np.uint8), 'RGBA').resize((W, H), Image.BOX)).astype(float)
+    al = p[:, :, 3:4]
+    p[:, :, :3] = np.clip(np.where(al > 0, p[:, :, :3] * 255 / np.maximum(al, 1), 0), 0, 255)
+    # (un bord franc ; les demi-transparences de l'ombre au sol, gardées)
+    p[:, :, 3] = np.where(al[:, :, 0] < 48, 0, np.where(al[:, :, 0] > 200, 255, al[:, :, 0]))
+    Image.fromarray(p.astype(np.uint8), 'RGBA').save(os.path.join(ASSETS, 'puits_hd.png'))
+    return W, H
 
 
 def main():
     correspond = blocs_hd()
     meubles_hd()
-    print('blocs_hd.png, meublehd_four(_feu_0…7).png, meublehd_boite_aux_lettres.png')
+    w, h = puits_hd()
+    print(f'K = {K} : blocs_hd.png ({px(60)} × {px(90)} par image), meublehd_four(_feu_0…7).png, '
+          f'meublehd_boite_aux_lettres.png, puits_hd.png ({w} × {h}, échelle 1 / {K})')
     print('BLOCS_CARTE.hd.images :', '{ ' + ', '.join(f'{k}: {v}' for k, v in sorted(correspond.items())) + ' }')
 
 
