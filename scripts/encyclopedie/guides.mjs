@@ -412,8 +412,7 @@ function guideGestes() {
 }
 
 function guidePieces() {
-  const K = DATA.PORT.COMMANDES,
-    Et = DATA.ETOILES,
+  const Et = DATA.ETOILES,
     V = DATA.VILLAGE.BOURSE,
     Ec = DATA.ILE.ECONOMIE;
   return {
@@ -434,10 +433,6 @@ function guidePieces() {
       [
         'Transformer',
         'Un plat ou un produit des chaînes vaut plus que ses ingrédients ; les recettes de luxe (cacao, café, vanille, bière) se vendent le triple.',
-      ],
-      [
-        'Les commandes du bac',
-        `À chaque passage, le bac demande quelques objets : honorées au comptoir, elles paient le prix de vente, une prime et ${K.XP} XP.`,
       ],
       [
         'Le coffre commun',

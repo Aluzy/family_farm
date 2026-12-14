@@ -218,3 +218,17 @@ test('une partie du lot 2 qui avait fini sa semaine : le lendemain, ses objectif
   assertEqual(majObjectifs(s), { nouveau: 8 });
   assertEqual(carnetDuJour(s).tire, true);
 });
+
+// (le bac n'apporte plus de commandes sur l'île : l'objectif qui les demandait est retiré ; tiré avant, un autre le
+// remplace, à sa place)
+test('l\'objectif « honorer les commandes du bac » : retiré de la liste ; déjà tiré, un autre le remplace', () => {
+  assert(!listeTiree().some((d) => d.quoi === 'commande_bac'), 'plus dans la liste');
+  const s = apresLaSemaine('sans-bac');
+  s.outils = { ...s.outils, hache: true, pioche: true, faux: true };
+  const L = s.objectifs.tire.objectifs;
+  L[1] = { id: 'commande', icone: '📦', libelle: 'Honorer 1 commande du bac', sous: '', taches: [{ type: 'compte', quoi: 'commande_bac', n: 1, guide: 'port' }] };
+  const ids = carnetDuJour(s).objectifs.map((o) => o.id);
+  assertEqual(ids.length, 3, 'toujours trois');
+  assert(!ids.includes('commande') && new Set(ids).size === 3, `un autre à sa place : ${ids}`);
+  assertEqual([ids[0], ids[2]], [L[0].id, L[2].id], 'les autres ne bougent pas');
+});

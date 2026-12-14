@@ -93,6 +93,7 @@ test('la vente reste libre : tout se vend au comptoir, sans quota (l’île : ce
 
 /* ---------- les commandes ---------- */
 
+// (le tirage reste dans le moteur, hors de l'île)
 test('les commandes : tirées de la graine et du jour parmi ce que le joueur sait produire', () => {
   const { s } = auPort('commandes');
   assertEqual(savoirProduire(s), [], 'rien encore');
@@ -114,40 +115,25 @@ test('les commandes : tirées de la graine et du jour parmi ce que le joueur sai
   assertEqual(new Set(a.map((x) => x.objet)).size, a.length, 'des objets différents');
 });
 
-test('une commande honorée paie le prix de vente, la prime et l\'XP ; manquée, elle s\'efface sans rien coûter', () => {
+// (l'île : le bac n'apporte plus de commandes ; le comptoir ne fait que vendre, docs/jeu.md § 9.4)
+test('l\'île : le bac n\'apporte pas de commandes ; celles d\'avant s\'effacent ; pas d\'objectif du jour pour elles', () => {
   const { s, ou } = auPort('honorer', 2, 10);
   s.campagne.compteurs.cultures = ['carotte', 'tomate', 'patate'];
   aller(s, B.PERIODE, B.HEURES[0]);
-  const L = commandesDuBac(s);
-  assertEqual(L.length, DATA.PORT.NIVEAUX[0].commandes, 'le bac les a apportées');
-  assertEqual(prendreAvisBac(s)[0].commandes, L.length, 'l\'avis de son arrivée');
-  const c = L[0];
-  assertEqual(c.jusqua, 2 * B.PERIODE, 'valable jusqu\'au passage suivant');
-  // sans l'avoir portée : refusée
-  const non = honorerCommande(s, c.id, ou);
-  assert(!non.ok && /portés au port/.test(non.error), non.error);
+  assertEqual(commandesDuBac(s), [], 'aucune commande');
+  assertEqual(s.port.commandes, []);
+  assertEqual(prendreAvisBac(s)[0].commandes, 0, 'l\'avis de son arrivée : aucune');
+  // (une partie d'avant : ses commandes s'effacent, et ne s'honorent plus)
+  s.port.commandes = tirerCommandes(s, B.PERIODE);
+  assert(s.port.commandes.length > 0, 'une commande d\'avant');
+  const c = s.port.commandes[0];
   charger(s, { [c.objet]: c.quantite });
-  const avant = s.pieces, xp = s.progression.xp, pay = paiementCommande(c);
-  const r = honorerCommande(s, c.id, ou);
-  assert(r.ok, r.error);
-  assertEqual(s.pieces - avant, pay.base + pay.prime, 'le prix plus la prime');
-  assertEqual(pay.prime, Math.round((pay.base * c.prime) / 100));
-  assert(s.progression.xp - xp >= pay.base + DATA.PORT.COMMANDES.XP, 'l\'XP de la vente et celle de la commande');
-  assertEqual(s.port.vendu[c.objet], c.quantite, 'elle part avec le bac');
-  assertEqual(commandesDuBac(s).length, L.length - 1, 'honorée : retirée');
-  assertEqual(s.port.honorees, 1);
-  assert(!honorerCommande(s, c.id, ou).ok, 'une seule fois');
-  // le passage suivant : celles qui restent s'effacent, sans rien coûter, d'autres arrivent
-  const pieces = s.pieces;
-  aller(s, 2 * B.PERIODE, B.HEURES[0] + 1);
-  const L2 = commandesDuBac(s);
-  assertEqual(s.pieces, pieces, 'manquées : rien ne coûte');
-  assert(L2.every((x) => x.jour === 2 * B.PERIODE), 'celles du nouveau passage');
-  assertEqual(prendreAvisBac(s).pop().manquees, L.length - 1, 'l\'avis compte celles qui se sont effacées');
-  // (la commande du moteur)
-  const d = L2[0];
-  charger(s, { [d.objet]: d.quantite });
-  assert(executerCommande(s, { id: 'h', type: 'port.honorer', args: { commande: d.id, case: ou } }).ok, 'port.honorer');
+  const non = honorerCommande(s, c.id, ou);
+  assert(!non.ok && /pas de commandes/.test(non.error), non.error);
+  assert(!executerCommande(s, { id: 'h', type: 'port.honorer', args: { commande: c.id, case: ou } }).ok, 'port.honorer refusé');
+  assertEqual(commandesDuBac(s), [], 'effacées');
+  assertEqual(prochainNiveau(s).commandes, 0, 'le niveau suivant n\'en ajoute pas');
+  assert(!DATA.VILLAGE.OBJECTIFS.TIRES.LISTE.some((d) => d.quoi === 'commande_bac'), 'pas d\'objectif « honorer les commandes du bac »');
 });
 
 /* ---------- le catalogue d'import ---------- */
@@ -185,7 +171,7 @@ test('une absence rattrape les passages manqués, RATTRAPAGE au plus ; la nuit f
   assertEqual(r.arrivees.length, B.RATTRAPAGE, 'RATTRAPAGE passages au plus');
   assertEqual(r.arrivees[r.arrivees.length - 1], 10 * B.PERIODE, 'les plus récents');
   assertEqual(prendreAvisBac(s).length, B.RATTRAPAGE);
-  assert(s.port.commandes.every((c) => c.jour === 10 * B.PERIODE), 'seules les commandes du dernier');
+  assertEqual(s.port.commandes, [], 'l\'île : pas de commandes');
   assertEqual(avancerBac(s).arrivees, [], 'rien deux fois');
   // la nuit d'un jour de bac (la journée finie avant son heure) : il est passé
   aller(s, 11 * B.PERIODE, 7);
@@ -198,7 +184,7 @@ test('une absence rattrape les passages manqués, RATTRAPAGE au plus ; la nuit f
 
 // (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/jeu.md,
 // tests/engine/ile-projets.test.mjs ; ici : ce que chaque niveau apporte)
-test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai s\'allonge, les commandes et les villageois suivent', () => {
+test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai s\'allonge', () => {
   const { s, ou } = auPort('niveaux', 2, 10);
   const nx = prochainNiveau(s);
   assertEqual(nx.niveau, 2);
@@ -216,7 +202,6 @@ test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai 
   assertEqual(niveauPort(s), 2);
   assert(contenuPort(2).quai > quai, 'le quai s\'allonge');
   assertEqual(plafondVillageois(s), plafond, 'le port ne change pas le plafond (la place du village le fixe)');
-  assertEqual(tirerCommandes({ ...s, campagne: { compteurs: { cultures: ['carotte', 'tomate', 'patate', 'oignon'] } } }, 99).length, DATA.PORT.NIVEAUX[1].commandes, 'plus de commandes par passage');
   assertEqual(prochainNiveau(s).niveau, 3);
   s.port.niveau = DATA.PORT.NIVEAUX.length;
   assertEqual(prochainNiveau(s), null, 'le dernier niveau');

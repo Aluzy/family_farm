@@ -1283,7 +1283,7 @@ export const ENCYCLOPEDIE = {
       ],
       [
        "Ensuite",
-       "Le port monte d'un niveau : un quai plus long, plus de commandes du bac. Le projet se refait jusqu'au dernier niveau."
+       "Le port monte d'un niveau : un quai plus long. Le projet se refait jusqu'au dernier niveau."
       ]
      ]
     },
@@ -1700,10 +1700,6 @@ export const ENCYCLOPEDIE = {
        "Un plat ou un produit des chaînes vaut plus que ses ingrédients ; les recettes de luxe (cacao, café, vanille, bière) se vendent le triple."
       ],
       [
-       "Les commandes du bac",
-       "À chaque passage, le bac demande quelques objets : honorées au comptoir, elles paient le prix de vente, une prime et 15 XP."
-      ],
-      [
        "Le coffre commun",
        "Posé près de la place, il est le marché de l'île (24 cases) : les villageois y achètent ce qu'ils aiment et ce dont ils ont besoin (un vêtement, un meuble), et leurs pièces vont à toi."
       ],
@@ -1757,7 +1753,6 @@ export const ENCYCLOPEDIE = {
      "description": "Il se bâtit : son comptoir (Atelier : 6 planches, 6 bois, 12 pierres) se pose sur une case de la rive et devient un ponton vers la mer et une halle sur la terre, le comptoir au milieu. Un seul par île. Il n'ouvre qu'une fois le village fondé, de 6 h à 21 h, à 3 cases au plus du comptoir. Il achète et ne vend rien : on y vend ce qu'on a (l'inventaire et le réfrigérateur), au prix de vente et sans limite. Les graines, les outils et les matériaux viennent de l'île. Le développer est un projet du village.",
      "liens": [
       "bac",
-      "commandes_bac",
       "guide_projet_port",
       "chemins_et_gues"
      ],
@@ -1768,23 +1763,10 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bac",
      "terme": "Le bac",
-     "description": "Le bateau du port. Il accoste tous les 3 jours, de 9 h à 17 h, le long du ponton : la cloche sonne, le calendrier marque ses jours (⛴️). Il emporte les caisses de ce qui a été vendu depuis son dernier passage et apporte ses commandes. Les villageois, eux, arrivent sur la place du village.",
+     "description": "Le bateau du port. Il accoste tous les 3 jours, de 9 h à 17 h, le long du ponton : la cloche sonne, le calendrier marque ses jours (⛴️). Il emporte les caisses de ce qui a été vendu depuis son dernier passage ; il n'apporte pas de commandes. Les villageois, eux, arrivent sur la place du village.",
      "liens": [
       "port",
-      "commandes_bac",
       "villageois"
-     ],
-     "decouverte": [
-      "depart"
-     ]
-    },
-    {
-     "id": "commandes_bac",
-     "terme": "Les commandes du bac",
-     "description": "À chaque passage, le bac demande quelques objets parmi ce que tu sais produire (une culture récoltée, un plat préparé, les œufs, la laine, le lait de tes bêtes) : un objet, une quantité, une prime. Elles valent jusqu'au passage suivant. On les honore au comptoir avec ce qu'on a : le prix de vente, plus la prime, plus 15 XP. Plus le port grandit, plus il y en a. Une commande manquée s'efface sans rien coûter.",
-     "liens": [
-      "bac",
-      "port"
      ],
      "decouverte": [
       "depart"
@@ -7686,7 +7668,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "pieces",
      "terme": "Pièces",
-     "description": "La monnaie du jeu. On en gagne en vendant au port (et en honorant les commandes du bac), et quand un villageois ou un artisan achète au coffre commun ce que tu y as déposé. On en dépense aux comptoirs des commerces, en dons à la bourse du village (qui paie la place et les projets), pour le réfrigérateur et les améliorations. On part avec 450 pièces.",
+     "description": "La monnaie du jeu. On en gagne en vendant au port, et quand un villageois ou un artisan achète au coffre commun ce que tu y as déposé. On en dépense aux comptoirs des commerces, en dons à la bourse du village (qui paie la place et les projets), pour le réfrigérateur et les améliorations. On part avec 450 pièces.",
      "liens": [
       "port",
       "coffre_commun"

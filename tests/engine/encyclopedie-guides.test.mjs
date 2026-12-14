@@ -105,7 +105,7 @@ test('gagner des pièces et nourrir sa famille : les chiffres des données', () 
   const p = texte(page('guide_pieces'));
   assert(p.includes('prix fixe') && !/cours|baisse/.test(p), 'un prix fixe, sans cours qui baisse');
   assert(p.includes(DATA.ETOILES.COEF.map((c) => `${c} %`).join(', ')), 'seules les étoiles le font varier');
-  assert(p.includes(`${DATA.PORT.COMMANDES.XP} XP`), 'les commandes du bac');
+  assert(!/commandes? du bac/i.test(p), "plus de commandes du bac (retirées de l'île)");
   assert(p.includes(`${DATA.ILE.ECONOMIE.TAUX} %`), 'la taxe');
   const f = texte(page('guide_famille'));
   assert(f.includes(`${DATA.ATELIER.BOITE.PLATS} aliments différents`), 'la boîte');

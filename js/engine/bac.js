@@ -202,7 +202,8 @@ function arriveeDuBac(state, p, jour, tirer) {
   }
   p.imports = restent;
   const manquees = p.commandes.length;
-  p.commandes = tirer ? tirerCommandes(state, jour) : [];
+  // (l'île : le bac n'apporte plus de commandes, docs/jeu.md § 9.4 ; le comptoir ne fait que vendre)
+  p.commandes = tirer && !estPartieIle(state) ? tirerCommandes(state, jour) : [];
   p.honorees = 0;
   // (fiche I4, bourse.js : le panier de chaque villageois se vend pour lui, et part dans les caisses ; sa commande
   // arrive, qui a de quoi en passe une)
@@ -299,6 +300,8 @@ export function commandesDuBac(state) {
   const p = portDe(state);
   if (!p) return [];
   avancerBac(state);
+  // (l'île : plus de commandes ; celles d'une partie d'avant s'effacent)
+  if (estPartieIle(state)) p.commandes = [];
   const c = chargeDe(state), aPlusieurs = !!chargesDe(state);
   // (I9c : en ligne, chacun livre ce qu'il a porté : `livre`, déjà livré par tous ; `reste`, à livrer)
   return p.commandes.map((x) => {
@@ -312,6 +315,7 @@ export function commandesDuBac(state) {
 export function honorerCommande(state, id, ou = null, o = {}) {
   const p = portDe(state);
   if (!p) return fail('Il n\'y a pas de port.');
+  if (estPartieIle(state)) return fail('Le bac n\'apporte pas de commandes sur l\'île : le comptoir achète tout ce qui se vend.');
   const ici = portOuvert(state, ou, o);
   if (!ici.ok) return fail(ici.raison);
   avancerBac(state);
@@ -558,7 +562,7 @@ export function prochainNiveau(state) {
   for (const [k, v] of Object.entries(materiaux)) { const r = v - (p.chantier[k] || 0); if (r > 0) manque[k] = r; }
   return {
     niveau: n + 1, pieces: prix.pieces || 0, materiaux, apporte: { ...p.chantier }, manque, pret: !Object.keys(manque).length,
-    commandes: commandesParPassage(n + 1), quai: def.quai, rang: (DATA.PORT.IMPORT.RANGS[n] || []).length,
+    commandes: estPartieIle(state) ? 0 : commandesParPassage(n + 1), quai: def.quai, rang: (DATA.PORT.IMPORT.RANGS[n] || []).length,
   };
 }
 
