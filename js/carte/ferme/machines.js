@@ -52,6 +52,19 @@
         this.sprayGround = this.add.graphics().setDepth(1.5);
       }
       const air = this.sprayAir.clear(), sol = this.sprayGround.clear();
+      // Sous un toit (la Serre et son toit de verre, une pièce close) : les gouttes en l'air passent juste sous ce
+      // toit (une couche par toit), pas par-dessus ; on les voit au travers du verre, ou quand le toit s'efface.
+      if (!this.sprayToits) this.sprayToits = new Map();
+      const toits = this.toits || [], cles = new Set(toits.map((r) => r.key));
+      for (const [k, g] of this.sprayToits) { if (cles.has(k)) g.clear(); else { g.destroy(); this.sprayToits.delete(k); } }
+      const sousToit = (e) => {
+        const c = this.tileAtPoint ? this.tileAtPoint(e.x, e.y - 1) : -1;
+        const r = c >= 0 ? toits.find((t) => t.dedans.has(c)) : null;
+        if (!r) return air;
+        let g = this.sprayToits.get(r.key);
+        if (!g) { g = this.add.graphics(); this.sprayToits.set(r.key, g); }
+        return g.setDepth(r.img.depth - 0.01);
+      };
       if (reducedMotion()) return;
       const now = performance.now() / 1000;
       const n = Math.round(S.period / S.de);
@@ -63,7 +76,7 @@
         const t = now - e.start, fin = e.stop - e.start;
         if (!e.start || t > fin + S.life) { if (e.img && e.img.frame.name !== 0) e.img.setFrame(0); continue; }
         if (e.img && t <= fin) e.img.setFrame(((Math.round((2 * Math.PI * t / S.period + e.phase) / (Math.PI / 4)) % S.frames) + S.frames) % S.frames);
-        const vol = [];
+        const vol = [], haut = sousToit(e);
         for (let k = Math.max(0, Math.floor((t - S.life) / S.de)); k <= Math.floor(Math.min(t, fin) / S.de); k++) {
           const em = k * S.de, age = t - em, kk = k % n;
           const ang = 2 * Math.PI * em / S.period + e.phase + (hash(kk, 1) - 0.5) * S.jitter;
@@ -90,12 +103,12 @@
           dot(sol, x, y, S.shadow, 0.27);
           if (e.arc) {
             // l'arrosage arc-en-ciel (une dose d'engrais) : la couleur suit la direction du jet, la traîne est blanche
-            dot(air, x, y - h, arcEnCiel(x - e.x, y - e.y), 1);
-            dot(air, x, y - h + (vzz > 0 ? 1 : -1), S.water[0], 0.5);
+            dot(haut, x, y - h, arcEnCiel(x - e.x, y - e.y), 1);
+            dot(haut, x, y - h + (vzz > 0 ? 1 : -1), S.water[0], 0.5);
             continue;
           }
-          dot(air, x, y - h, hash(kk, 3) < 0.45 ? S.water[0] : S.water[1], 1);
-          dot(air, x, y - h + (vzz > 0 ? 1 : -1), S.water[2], 0.6);
+          dot(haut, x, y - h, hash(kk, 3) < 0.45 ? S.water[0] : S.water[1], 1);
+          dot(haut, x, y - h + (vzz > 0 ? 1 : -1), S.water[2], 0.6);
         }
       }
     },
