@@ -78,7 +78,7 @@ import { countItem } from '../engine/inventory.js';
 import { ramassables } from '../engine/atelier.js';
 import { papiersVisibles } from '../engine/papiers.js';
 import { blocAt, blocsPoses, blocsDessusPoses, conseilsPieces, couchages, enLot, etatEcurie, etatEtable, etatMoulin, etatPoulailler, fenetresPosees, genrePiece, hauteurPile, hauteursPosees, mesuresMeuble, piecesCloses, rehaussesPosees, sensBloc, serreMurs, serrePlaces, solsPoses, couleursVariante, varianteBloc } from '../engine/blocs.js';
-import { buildChipHtml, meubleModele, niveauBati, niveauRang, deplacable, deplacePossible, pipetteSorte, traceInfo, tracePosable, vueMeuble } from './chantier.js';
+import { buildChipHtml, meubleModele, niveauBati, niveauRang, deplacable, deplacePossible, pipetteSorte, traceInfo, tracePosable, vueLibre, vueMeuble } from './chantier.js';
 import {
   dessusEtage, escaliers, escaliersEtage, etage2Emprise, etageBlocs, etageEmprise, fenetresEtage, fenetresHautes,
   niveauxEtage, niveauxSols, sensEtage, solsEtage, toits, varianteEtage,
@@ -595,7 +595,7 @@ export function stageModel() {
     meuleTourne: batiments.moulin.enMarche,
     // (les conseils : le mur qui manque, l'enceinte sans porte, ce qu'est chaque pièce ; au sol,
     // pas à l'étage : conseilsPieces, js/engine/blocs.js)
-    bati: buildMode && !stageInterior ? { sorte: buildMode, rang: niveauRang(), meuble: meubleModele(), conseils: !niveauBati() && !niveauRang() ? conseilsPieces(state) : null } : null,
+    bati: buildMode && !stageInterior ? { sorte: buildMode, rang: niveauRang(), meuble: meubleModele(), vue: vueLibre(), conseils: !niveauBati() && !niveauRang() ? conseilsPieces(state) : null } : null,
     // l'étage (un essai, js/engine/etage.js) et le niveau où est le personnage (0 : en bas)
     ...etageModel(),
     pieces: buildMode && !stageInterior ? piecesCloses(state).map((p) => p.cases) : null,

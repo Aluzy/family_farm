@@ -273,6 +273,7 @@ export function buildChipHtml() {
   const outilTapis = `<button type="button" class="build-piece build-tapisser${modeTapis ? ' on' : ''}" data-action="build-tapisser" aria-pressed="${modeTapis}" aria-label="Papier peint : touche une pièce close pour tapisser ses murs" title="Papier peint : touche une pièce close pour tapisser ses murs"><span aria-hidden="true">🧻</span></button>`
     + (modeTapis ? `<button type="button" class="build-piece build-motif" data-action="build-motif" aria-label="Motif : ${nomMotif(motifCourant())}. En changer" title="Motif : ${nomMotif(motifCourant())} (touche pour en changer)"><span class="build-motif-img${motifCourant() === AUCUN ? ' aucun' : ''}" style="--f:${Math.max(0, Object.keys(DATA.PAPIERS_PEINTS || {}).indexOf(motifCourant()))}" aria-hidden="true">${motifCourant() === AUCUN ? '×' : ''}</span></button>` : '');
   const outilPiece = murEnMain ? `<button type="button" class="build-piece${modePiece ? ' on' : ''}" data-action="build-piece" aria-pressed="${modePiece}" aria-label="Outil pièce : glisser d'un coin à l'autre pour poser tous les murs d'une pièce" title="Outil pièce : glisse d'un coin à l'autre pour poser les murs du pourtour"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="7" y="11.5" width="2.6" height="2.6" fill="#fbd98c"/></svg></button>` : '';
+  const outilVue = `<button type="button" class="build-piece build-vue${modeVue ? ' on' : ''}" data-action="build-vue" aria-pressed="${modeVue}" aria-label="Déplacer la vue : glisser d'un doigt pour faire défiler la carte sans rien poser" title="Déplacer la vue : glisse d'un doigt pour faire défiler la carte sans rien poser"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1 5.8 3.6h4.4zM8 15l-2.2-2.6h4.4zM1 8l2.6-2.2v4.4zM15 8l-2.6-2.2v4.4z" fill="currentColor"/><circle cx="8" cy="8" r="2" fill="#fbd98c" stroke="currentColor" stroke-width="1.2"/></svg></button>`;
   const choixNiveau = `<div class="build-level"><button type="button" class="build-level-btn" data-action="build-level-menu" aria-haspopup="true" aria-expanded="${niveauListe}" aria-label="Niveau de construction : ${lvl}" title="Niveau de construction (appui long : glisser jusqu'au niveau)">${lvl}</button><div class="build-level-list" role="group" aria-label="Niveaux"${niveauListe ? '' : ' hidden'}><span class="build-level-titre" aria-hidden="true">Niveau</span>${niveaux}</div></div>`;
   // la pose d'un meuble : ✓ le pose là où est son aperçu, ❌ sort de ce mode
   const m = meubleModele(), ap = m && m.apercu;
@@ -280,7 +281,7 @@ export function buildChipHtml() {
   // les outils (annuler, la gomme, l'outil pièce, le niveau) : une petite fenêtre à part, qu'un
   // appui long rend déplaçable (outilsPos : où on l'a laissée)
   const pos = outilsPos ? ` style="left:${outilsPos.x}px;top:${outilsPos.y}px;right:auto"` : '';
-  const outils = `<div class="build-outils${outilsDeplace ? ' deplace' : ''}" role="toolbar" aria-label="Outils de construction (appui long : la déplacer)" title="Appui long : déplacer"${pos}><span class="build-outils-prise" aria-hidden="true">⠿</span>${annuler}${gomme}${outilTourner}${outilPeindre}${outilTapis}${outilPiece}${choixNiveau}</div>`;
+  const outils = `<div class="build-outils${outilsDeplace ? ' deplace' : ''}" role="toolbar" aria-label="Outils de construction (appui long : la déplacer)" title="Appui long : déplacer"${pos}><span class="build-outils-prise" aria-hidden="true">⠿</span>${annuler}${gomme}${outilTourner}${outilPeindre}${outilTapis}${outilPiece}${choixNiveau}${outilVue}</div>`;
   return `${pose}<div class="build-dock">${tabs}<div class="build-bar" role="group" aria-label="Construire : touche une case pour y poser le bloc choisi, un bloc pour le reprendre"><div class="build-bar-cases">${filtresHtml(o)}${rechercheHtml(o)}<div class="build-bar-grid">${cases || `<span class="build-vide">${o && o.id === RECHERCHE ? (cherche.trim() ? 'Aucun bloc ne porte ce nom.' : 'Tape un nom : « mur », « table », « lanterne »…') : 'Rien avec ces filtres.'}</span>`}</div>${bulleHtml}</div><div class="build-bar-bout"><div class="build-bar-boutons"><button type="button" class="build-bar-close" data-action="build-toggle" aria-label="Ranger : fin de la construction" title="Ranger">✕</button></div><span class="build-bar-head">${tete}</span></div></div></div>${outils}`;
 }
 
@@ -555,6 +556,10 @@ export function tracePosable(c) {
 }
 // L'outil pièce (le bouton au bout de la barre, un mur en main) : un glissement trace une pièce.
 let modePiece = false;
+// La main (le dernier bouton de la barre) : allumée, un glissement d'un doigt déplace la vue au lieu de poser,
+// et un appui ne pose rien (la carte le lit dans modèle.bati.vue : js/farm-stage.js onDown).
+let modeVue = false;
+export const vueLibre = () => modeVue;
 // La gomme (le bouton à côté) : un glissement reprend, au lieu de poser, les blocs de la même
 // famille que celui en main sur les cases tracées (les cases « fait » de tracePosable).
 let modeGomme = false;
@@ -709,7 +714,7 @@ if (typeof document !== 'undefined') {
 registerActions({
   'build-toggle': () => {
     onglet = null; bulle = null;
-    if (buildMode) { poseMeuble = null; histoire = []; modeGomme = false; modeTourner = false; modePeindre = false; modeTapis = false; setBuildMode(null); refresh(); return; }
+    if (buildMode) { poseMeuble = null; histoire = []; modeGomme = false; modeTourner = false; modePeindre = false; modeTapis = false; modeVue = false; setBuildMode(null); refresh(); return; }
     if (!chantierOuvert()) return;
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
     if (stageWindow) setStageWindow(null);    // (depuis le menu latéral : on revient sur la carte)
@@ -1094,6 +1099,13 @@ registerActions({
     if (!buildMode) return;
     modeTourner = !modeTourner;
     if (modeTourner) { modeGomme = false; modePeindre = false; modeTapis = false; notify('↻ Touche un meuble posé pour le tourner d\'un quart de tour, en bas comme à l\'étage. Les tableaux, accrochés au mur, le suivent.', { duree: CONSEIL_MS * 2 }); }
+    refresh();
+  },
+  // La main de la barre : allumée, la carte glisse d'un doigt sans qu'on pose rien ; éteinte, le doigt pose de nouveau.
+  'build-vue': () => {
+    if (!buildMode) return;
+    modeVue = !modeVue;
+    if (modeVue) notify('Glisse d\'un doigt pour déplacer la vue : rien ne se pose. Touche de nouveau le bouton pour reprendre la construction.', { duree: CONSEIL_MS * 2 });
     refresh();
   },
   // L'outil 🎨 de la barre (A-3) : allumé, un appui sur un meuble posé le repeint.

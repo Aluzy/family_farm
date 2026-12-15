@@ -45,7 +45,7 @@ export const SOMMEIL_BLOQUEES = new Set([
   'harvest-tree',
   'buy-pasture', 'mill-start', 'mill-cancel',
   'build-fridge',
-  'build-station', 'atelier-fabriquer', 'bloc', 'bloc-many', 'bloc-fabriquer', 'arbre-planter', 'arbre-case', 'arbre-oui', 'build-toggle', 'silo-agrandir', 'build-pick', 'build-tab', 'build-groupe', 'build-filtre', 'meuble-ok', 'build-level-menu', 'build-level', 'build-piece', 'build-gomme', 'build-tourner', 'build-peindre', 'build-tapisser', 'build-motif', 'meuble-peindre', 'build-sens', 'meuble-tourner', 'build-annuler', 'bloc-pipette', 'bloc-deplacer', 'etage-toggle', 'upgrade', 'upgrade-poulailler', 'station-niveau', 'axe-toggle', 'pick-toggle', 'rod-toggle', 'scythe-toggle',
+  'build-station', 'atelier-fabriquer', 'bloc', 'bloc-many', 'bloc-fabriquer', 'arbre-planter', 'arbre-case', 'arbre-oui', 'build-toggle', 'silo-agrandir', 'build-pick', 'build-tab', 'build-groupe', 'build-filtre', 'meuble-ok', 'build-level-menu', 'build-level', 'build-piece', 'build-gomme', 'build-tourner', 'build-vue', 'build-peindre', 'build-tapisser', 'build-motif', 'meuble-peindre', 'build-sens', 'meuble-tourner', 'build-annuler', 'bloc-pipette', 'bloc-deplacer', 'etage-toggle', 'upgrade', 'upgrade-poulailler', 'station-niveau', 'axe-toggle', 'pick-toggle', 'rod-toggle', 'scythe-toggle',
   'hoe', 'hoe-toggle', 'hoe-take', 'upgrade-fridge', 'maintain', 'repair', 'eat', 'fridge-in',
   'fridge-in-all', 'fridge-in-urgent', 'frigo-ranger', 'fridge-out', 'toggle', 'cow-herbs',
   'lit-oui', // (fiche 17 : aller au puits, choisir son lit)
