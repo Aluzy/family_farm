@@ -496,8 +496,9 @@
       const dedans = m.x > vue.x - VU && m.x < vue.right + VU && m.y > vue.y - VU && m.y < vue.bottom + VU + 32;
       s.setVisible(dedans && m.alpha > 0);
       if (m.drap) m.drap.setVisible(!!m.couche && dedans);
-      if (!dedans) { if (m.bulle) { this.villageoisBulleOff(m); m.parle = null; } return; }
+      if (!dedans) { this.villageoisZOff(m); if (m.bulle) { this.villageoisBulleOff(m); m.parle = null; } return; }
       if (m.couche) { this.villageoisDort(m, c.C); this.villageoisBullePlace(m); return; }
+      this.villageoisZOff(m);
       if (!m.marchait) m.marche = 0;
       let nom;
       if (m.marchait) nom = `marche_${m.face}_${K.imageMarche(m.marche)}`;
@@ -538,22 +539,34 @@
       m.couche = L;
       m.assis = null;
       m.x = L.x; m.y = L.y; m.face = 'bas'; m.flip = false; m.alpha = 1; m.fade = 0;
+      m.dortDepuis = performance.now();
       m.s.setAngle(L.angle || 0).setAlpha(1).setFlipX(false).setPosition(Math.round(L.x), Math.round(L.y)).setDepth(L.depth + 0.1);
       if (!m.drap) m.drap = this.add.image(0, 0, L.drap.key, L.drap.frame).setOrigin(0.5, 1);
       m.drap.setTexture(L.drap.key, L.drap.frame).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2);
       m.drap.personnage = true;
     },
 
-    // Au lit : il respire (deux images d'attente), son visage suit.
+    // Au lit : les yeux fermés, un souffle lent (dort_bas_0 et _1, comme le personnage et la famille), son visage suit ;
+    // les « Z » montent au-dessus de sa tête, comme pour le personnage (js/fermier.js zzz).
     villageoisDort(m, C) {
-      m.s.setFrame(C(`idle_bas_${Math.floor(performance.now() / 1400) % 2}`)).setPosition(Math.round(m.couche.x), Math.round(m.couche.y)).setAngle(m.couche.angle || 0).setDepth(m.couche.depth + 0.1).setAlpha(1);
+      const now = performance.now(), L = m.couche, a = L.angle || 0, rad = (a * Math.PI) / 180;
+      m.s.setFrame(C(`dort_bas_${Math.floor(now / 1600) % 2}`)).setPosition(Math.round(L.x), Math.round(L.y)).setAngle(a).setDepth(L.depth + 0.1).setAlpha(1);
       if (global.CarteVisages) global.CarteVisages.suivre(this, m.s);
+      const t = (now - (m.dortDepuis || now)) / 1000, haut = m.def && m.def.enfant ? 21 : 27;
+      if (!m.zs) m.zs = [];
+      if (global.Fermier && global.Fermier.zzz) global.Fermier.zzz(this, m.zs, L.x + haut * Math.sin(rad), L.y - haut * Math.cos(rad), t, reducedMotion());
+    },
+
+    // Ses « Z » s'effacent (levé, ou loin de la vue).
+    villageoisZOff(m) {
+      if (m.zs) for (const z of m.zs) z.setVisible(false);
     },
 
     // Le jour venu : il quitte le lit, debout à côté (une case libre près de lui).
     villageoisLeve(m) {
       if (m.s) m.s.setAngle(0);
       if (m.drap) m.drap.setVisible(false);
+      this.villageoisZOff(m);
       m.couche = null;
       const p = this.libre && this.libre(m.x, m.y + 6) ? { x: m.x, y: m.y + 6 } : this.fermier && this.fermier.librePres ? this.fermier.librePres(m.x, m.y + 6) : null;
       if (p) { m.x = p.x; m.y = p.y; }
@@ -717,6 +730,7 @@
       if (!m) return;
       if (m.s) m.s.destroy();
       if (m.drap) m.drap.destroy();
+      if (m.zs) for (const z of m.zs) z.destroy();
       this.villageoisBulleOff(m);
       if (m.emoji && this.emojiOff) this.emojiOff(m);
       this.villageoisVus.delete(id);

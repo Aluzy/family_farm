@@ -105,6 +105,45 @@
 
   const rand = (a, b) => a + Math.random() * (b - a);
 
+  /* ---------- les « Z » de qui dort (le personnage, les villageois au lit : js/carte/ferme/villageois.js) ---------- */
+
+  // Un « Z » dessiné en pixels, `n` px de côté (clair, cerné de sombre).
+  function zTexture(scene, n) {
+    const key = `fermier_z${n}`;
+    if (scene.textures.exists(key)) return key;
+    const c = scene.textures.createCanvas(key, n + 2, n + 2);
+    const g = c.getContext();
+    const dot = (px, py, col) => { g.fillStyle = col; g.fillRect(px, py, 1, 1); };
+    const on = new Set();
+    for (let i = 0; i < n; i++) { on.add(`${i},0`); on.add(`${i},${n - 1}`); }
+    for (let r = 1; r < n - 1; r++) on.add(`${Math.round((n - 1) * (1 - r / (n - 1)))},${r}`);
+    for (const k of on) { const [a, b] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(a + 1 + dx, b + 1 + dy, '#22314a'); }
+    for (const k of on) { const [a, b] = k.split(',').map(Number); dot(a + 1, b + 1, '#f4f1e6'); }
+    c.refresh();
+    return key;
+  }
+  // Les « Z » (les images de `zs`, faites au besoin) au-dessus de la tête de qui dort depuis `t` s, en (`hx`, `hy`) :
+  // trois à la fois, qui grandissent (4, 5, puis 6 px) en montant et s'effacent ; `t` < 0 : ils disparaissent ;
+  // `calme` (animations réduites) : un seul, immobile.
+  function zzz(scene, zs, hx, hy, t, calme) {
+    if (t < 0 || calme) {
+      for (const z of zs) z.setVisible(false);
+      if (t >= 0 && calme) {
+        if (!zs[0]) zs[0] = scene.add.image(0, 0, zTexture(scene, 6)).setOrigin(0.5, 1);
+        zs[0].setTexture(zTexture(scene, 6)).setPosition(Math.round(hx + 8), Math.round(hy - 6)).setAlpha(1).setDepth(1e6).setVisible(true);
+      }
+      return;
+    }
+    for (let i = 0; i < 3; i++) {
+      if (!zs[i]) zs[i] = scene.add.image(0, 0, zTexture(scene, 4)).setOrigin(0.5, 1);
+      const p = ((t + (i * Z_S) / 3) % Z_S) / Z_S;            // 0 → 1 en montant
+      const z = zs[i];
+      z.setTexture(zTexture(scene, p < 0.33 ? 4 : p < 0.66 ? 5 : 6));
+      z.setPosition(Math.round(hx + 4 + p * 12 + Math.sin(p * Math.PI * 2) * 1.5), Math.round(hy - 1 - p * 24))
+        .setAlpha(t < (i * Z_S) / 3 ? 0 : Math.min(1, p * 5, (1 - p) * 3)).setDepth(1e6).setVisible(true);
+    }
+  }
+
   function attach(scene, o) {
     const world = o.world;
     const F = {};
@@ -1072,39 +1111,9 @@
       const n = Math.floor(t / (BREATH_S * 2)) % 2;
       return F[`dort_bas_${n}`] !== undefined ? `dort_bas_${n}` : `idle_bas_${n}`;
     }
-    // Les « Z » au-dessus de sa tête (en `hx`, `hy`), qui grandissent en montant et
-    // s'effacent ; `t` < 0 : ils disparaissent. Dessinés en pixels (4, 5, puis 6 de côté).
+    // Les « Z » au-dessus de sa tête (zzz, plus bas : les mêmes pour les villageois au lit).
     const zs = [];
-    function zTexture(n) {
-      const key = `fermier_z${n}`;
-      if (scene.textures.exists(key)) return key;
-      const c = scene.textures.createCanvas(key, n + 2, n + 2);
-      const g = c.getContext();
-      const dot = (px, py, col) => { g.fillStyle = col; g.fillRect(px, py, 1, 1); };
-      const on = new Set();
-      for (let i = 0; i < n; i++) { on.add(`${i},0`); on.add(`${i},${n - 1}`); }
-      for (let r = 1; r < n - 1; r++) on.add(`${Math.round((n - 1) * (1 - r / (n - 1)))},${r}`);
-      for (const k of on) { const [a, b] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(a + 1 + dx, b + 1 + dy, '#22314a'); }
-      for (const k of on) { const [a, b] = k.split(',').map(Number); dot(a + 1, b + 1, '#f4f1e6'); }
-      c.refresh();
-      return key;
-    }
-    function stepZ(hx, hy, t) {
-      if (t < 0 || reduced()) { for (const z of zs) z.setVisible(false); if (t >= 0 && reduced()) showZStill(hx, hy); return; }
-      for (let i = 0; i < 3; i++) {
-        if (!zs[i]) zs[i] = scene.add.image(0, 0, zTexture(4)).setOrigin(0.5, 1);
-        const p = ((t + (i * Z_S) / 3) % Z_S) / Z_S;            // 0 → 1 en montant
-        const z = zs[i];
-        z.setTexture(zTexture(p < 0.33 ? 4 : p < 0.66 ? 5 : 6));
-        z.setPosition(Math.round(hx + 4 + p * 12 + Math.sin(p * Math.PI * 2) * 1.5), Math.round(hy - 1 - p * 24))
-          .setAlpha(t < (i * Z_S) / 3 ? 0 : Math.min(1, p * 5, (1 - p) * 3)).setDepth(1e6).setVisible(true);
-      }
-    }
-    // Animations réduites : un seul « Z », immobile.
-    function showZStill(hx, hy) {
-      if (!zs[0]) zs[0] = scene.add.image(0, 0, zTexture(6)).setOrigin(0.5, 1);
-      zs[0].setTexture(zTexture(6)).setPosition(Math.round(hx + 8), Math.round(hy - 6)).setAlpha(1).setDepth(1e6).setVisible(true);
-    }
+    const stepZ = (hx, hy, t) => zzz(scene, zs, hx, hy, t, reduced());
 
     /* ---------- couché dehors, sur une paillasse (la ferme générée) ---------- */
 
@@ -1358,5 +1367,5 @@
     };
   }
 
-  global.Fermier = { attach };
+  global.Fermier = { attach, zzz };
 })(window);
