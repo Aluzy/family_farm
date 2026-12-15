@@ -455,8 +455,9 @@
 
     // Un meuble posé (modèle.blocs : b.meuble = { dessin, largeur, hauteur, bloque, plat, lit }) :
     // son dessin (assets/meuble_<dessin>.png) en bas au milieu des cases qu'il couvre (sa case,
-    // puis vers la droite et vers le haut) ; un tapis à plat sous le reste, un lit un peu plus bas
-    // que ce qui est debout (le dormeur passe devant sa tête). Renvoie vrai s'il a changé.
+    // puis vers la droite et vers le haut) ; un tapis à plat sous le reste, même sous la paillasse (ou
+    // l'escalier) de la rangée juste au-dessus, où son dessin déborde ; un lit un peu plus bas que ce qui
+    // est debout (le dormeur passe devant sa tête). Renvoie vrai s'il a changé.
     syncMeuble(b) {
       const B = this.blocks, M = b.meuble, e = B.get(b.case);
       // (tourné : sa vue de dos ou de profil, en miroir vers la gauche ; js/ui/stage.js meubleDe)
@@ -469,7 +470,7 @@
       if (!this.textures.exists(key)) return !!e;
       const cols = this.grid.cols, col = b.case % cols, row = Math.floor(b.case / cols);
       const x = Math.round((col + M.largeur / 2) * T), y = (row + 1) * T;
-      const depth = M.plat ? y - T * M.hauteur - 0.5 : M.lit ? y - T / 2 : y;
+      const depth = M.plat ? y - T * (M.hauteur + 1) - 0.5 : M.lit ? y - T / 2 : y;
       // (un dessin qui a sa version fine, BLOCS_CARTE.hd.meubles : celle-ci, à l'échelle ; pas un meuble recoloré)
       const [kf, ech] = key === tourne || key === 'meuble_' + M.dessin ? this.meubleHd(key) : [key, 1];
       const img = this.add.image(x, y - 1, kf).setOrigin(0.5, 1).setDepth(depth).setFlipX(!!M.miroir).setScale(ech);

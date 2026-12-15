@@ -7902,7 +7902,8 @@ export const RAW_DATA = {
           "meuble_commode",
           "meuble_bibliotheque",
           "lanterne"
-        ]
+        ],
+        "lit": ["meuble_lit_adulte"]
       },
       "IMPORT": { "SEUIL": 120, "MARGE": 150, "MIN": 30, "MAX": 4, "GARDE": 40, "BONHEUR": 5 },
       "PHRASES": [

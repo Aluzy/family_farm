@@ -590,7 +590,7 @@ Le code : `js/engine/ile/economie.js` ; les réglages : `ILE.ECONOMIE`.
   posé à `RANGEMENT.PORTEE` (10) cases au plus du panneau du village (Atelier : 10 planches et un lingot de fer),
   `VILLAGE.BOURSE.COMMUN.CASES` (24) cases de piles. Chaque dépôt garde son **déposant** (`state.commun.lots` :
   `{ objet: [{ par, n }] }`, le joueur ou un villageois). Les villageois y achètent ce qu'ils aiment et ce dont ils ont
-  besoin (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles, qu'ils posent chez eux, F23), de leur bourse, jamais ce qu'ils y ont mis eux-mêmes ; le
+  besoin (`VILLAGE.BOURSE.BESOINS` : vêtements, meubles, qu'ils posent chez eux, un lit pour qui dort sur une paillasse, F23), de leur bourse, jamais ce qu'ils y ont mis eux-mêmes ; le
   prix (celui de l'île) **va au déposant** (un revenu, taxé la nuit). Le joueur y dépose ce qui se vend, reprend ses
   dépôts sans rien payer et achète ceux des villageois. Une partie qui avait un étal le retrouve en coffre commun, ses
   objets en dépôts du joueur.
@@ -1271,7 +1271,11 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   attend. **Les meubles qu'il achète** (un besoin, `VILLAGE.BOURSE.BESOINS.meuble`) : la nuit, il les pose dans sa
   maison (`meublesDesMaisons`), sur des cases libres de sa pièce, jamais devant une porte ni sur sa paillasse, en
   laissant le passage ouvert ; ils sont à lui (`state.meublesVillageois`), le joueur ne les reprend pas ; sans place,
-  il réessaie tous les 7 jours) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
+  il réessaie tous les 7 jours. **Son lit** : qui dort sur une paillasse (`v.surPaillasse`, revu chaque nuit) a besoin
+  d'un lit (`VILLAGE.BOURSE.BESOINS.lit`) et l'achète dès qu'il y en a un à vendre, au coffre commun ou au comptoir de
+  la menuiserie ; la nuit (`litsDesMaisons`), il l'installe à la place de sa paillasse (une place qui couvre sa case
+  d'abord, sinon ailleurs dans sa pièce), la paillasse revient au joueur, et il y dort ; sans place, il garde sa
+  paillasse, le lit attend dans son coffre, et il réessaie tous les 7 jours) ; D. les villageois à leur compte déposent leur surplus au coffre commun (**fait** : `bourse.js`
   `deposerSurplusAuCommun`, la nuit après leurs ventes ; la fenêtre du coffre commun nomme les déposants) ; E. le plan
   fantôme et la tâche « Bâtir » sans outil (le lot 4 de F22 ; **fait** : § 4.1, `js/engine/fantomes.js`).
 - **F24 — Les étoiles.** Ce qui se cuisine et se sème a une **note de 1 à 4 étoiles** (la 4ᵉ est **violette**), qui

@@ -4,7 +4,7 @@ import { blocBloque, casesCouvertes, empriseMeuble, poseStatus, setSens } from '
 import { farmTerrain } from './terrain.js';
 import { bourseLibre, devisAuCommun, prendreAuCommun } from './bourse.js';
 import { maisonDe, villageoisDe } from './villageois.js';
-import { casesDuCoffre } from './inventory.js';
+import { addItem, casesDuCoffre } from './inventory.js';
 import { recetteCoffreSuivante } from './rangement.js';
 
 /* ---------- le coffre de la maison d'un villageois (docs/jeu.md F23, lot C) ----------
@@ -190,7 +190,8 @@ export function meublesAPoser(v) {
   const out = [];
   for (const [o, n] of Object.entries(A)) {
     const s = sorteDe(o);
-    if (!s || !s.meuble) continue;
+    // (un lit : il remplace sa paillasse, litsDesMaisons)
+    if (!s || !s.meuble || s.lit) continue;
     for (let k = entier(P[o]); k < entier(n); k++) out.push(o);
   }
   return out;
@@ -226,13 +227,15 @@ function resteRelie(libres, E, voisins, libre) {
 }
 
 /**
- * Une place pour le meuble `o` dans la maison `m` : { case, sens }, ou null.
+ * Une place pour le meuble `o` dans la maison `m` : { case, sens }, ou null. Avec `prefere` (une case) : d'abord une
+ * place qui la couvre.
  * @param {any} state
  * @param {string} o
  * @param {{ piece: { cases: number[], portes: number[], paillasses: number[] } }} m
+ * @param {number} [prefere]
  * @returns {{ case: number, sens: number } | null}
  */
-export function placeDuMeuble(state, o, m) {
+export function placeDuMeuble(state, o, m, prefere) {
   const s = sorteDe(o);
   if (!s) return null;
   const W = farmTerrain(state).LARGEUR;
@@ -249,16 +252,17 @@ export function placeDuMeuble(state, o, m) {
   const murs = (t) => voisins(t).filter((x) => !dans.has(x)).length;
   const libres = m.piece.cases.filter(libre);
   const ordre = [...libres].sort((a, b) => murs(b) - murs(a) || a - b);
-  for (const sens of s.tourne ? [0, 1] : [0]) {
-    for (const t of ordre) {
-      const E = empriseMeuble(state, o, t, sens);
-      if (!E || !E.every((x) => libre(x) && !devantPorte(x))) continue;
-      if (!poseStatus(state, o, t, sens, { sansStock: true }).ok) continue;
-      // (un meuble qui bloque : les autres cases libres restent reliées entre elles)
-      if (s.bloque && !resteRelie(libres, E, voisins, libre)) continue;
-      return { case: t, sens };
+  for (const couvre of Number.isInteger(prefere) ? [true, false] : [false])
+    for (const sens of s.tourne ? [0, 1] : [0]) {
+      for (const t of ordre) {
+        const E = empriseMeuble(state, o, t, sens);
+        if (!E || (couvre && !E.includes(prefere)) || !E.every((x) => libre(x) && !devantPorte(x))) continue;
+        if (!poseStatus(state, o, t, sens, { sansStock: true }).ok) continue;
+        // (un meuble qui bloque : les autres cases libres restent reliées entre elles)
+        if (s.bloque && !resteRelie(libres, E, voisins, libre)) continue;
+        return { case: t, sens };
+      }
     }
-  }
   return null;
 }
 
@@ -296,6 +300,86 @@ export function meublesDesMaisons(state) {
     }
     if (manque) v.sansPlace = { jour, n: manque };
     else delete v.sansPlace;
+  }
+  return out;
+}
+
+/* ---------- son lit : la paillasse changée pour un lit ----------
+   Qui dort sur une paillasse (v.surPaillasse, revu chaque nuit) a besoin d'un lit (VILLAGE.BOURSE.BESOINS.lit) : il en
+   achète un dès qu'il y en a un à vendre, au coffre commun ou au comptoir de la menuiserie (bourse.js besoinDe). La nuit,
+   il l'installe : la paillasse est enlevée (elle revient au joueur, qui l'avait posée), le lit est posé à sa place (une
+   place qui couvre sa case d'abord, sinon ailleurs dans sa pièce, comme ses meubles), et c'est là qu'il dort désormais.
+   Sans place pour le lit, la paillasse reste et le lit attend dans son coffre : il réessaie tous les ESSAI jours. */
+
+/**
+ * Le lit de ses affaires qu'il n'a pas encore installé, ou null.
+ * @param {any} v
+ * @returns {string | null}
+ */
+export function litAInstaller(v) {
+  const A = objet(v && v.affaires) ? v.affaires : {},
+    P = objet(v && v.poses) ? v.poses : {};
+  for (const [o, n] of Object.entries(A)) {
+    const s = sorteDe(o);
+    if (s && s.lit && entier(n) > entier(P[o])) return o;
+  }
+  return null;
+}
+
+/**
+ * Il remplace sa paillasse par le lit `o` : { case, sens }, ou null (pas de place ; rien n'a changé).
+ * @param {any} state
+ * @param {any} v
+ * @param {string} o
+ */
+export function changerDeLit(state, v, o) {
+  const t0 = v.lit;
+  const m = maisonDe(state, v);
+  if (!m || !Number.isInteger(t0) || !state.blocs || state.blocs[t0] !== 'paillasse') return null;
+  delete state.blocs[t0];
+  const p = placeDuMeuble(
+    state,
+    o,
+    { piece: { ...m.piece, paillasses: m.piece.paillasses.filter((t) => t !== t0) } },
+    t0,
+  );
+  if (!p) {
+    state.blocs[t0] = 'paillasse';
+    return null;
+  }
+  state.blocs[p.case] = o;
+  if (sorteDe(o).tourne) setSens(state, p.case, p.sens);
+  if (!objet(state.meublesVillageois)) state.meublesVillageois = {};
+  state.meublesVillageois[p.case] = v.id;
+  if (!objet(v.poses)) v.poses = {};
+  v.poses[o] = entier(v.poses[o]) + 1;
+  v.lit = p.case;
+  addItem(state, 'paillasse', 1);
+  if (!Array.isArray(v.avis)) v.avis = [];
+  v.avis.push('lit_neuf');
+  return p;
+}
+
+/**
+ * La nuit : qui a acheté un lit l'installe à la place de sa paillasse ; puis chacun note s'il dort sur une paillasse
+ * (v.surPaillasse : il a besoin d'un lit). → [{ id, objet, case }].
+ * @param {any} state
+ */
+export function litsDesMaisons(state) {
+  const out = [];
+  const jour = Number(state.day) || 0;
+  for (const v of villageoisDe(state)) {
+    const surPaillasse = () => Number.isInteger(v.lit) && !!state.blocs && state.blocs[v.lit] === 'paillasse';
+    const o = !v.enfant && surPaillasse() ? litAInstaller(v) : null;
+    if (o && !(Number.isInteger(v.sansPlaceLit) && jour - v.sansPlaceLit < ESSAI)) {
+      const p = changerDeLit(state, v, o);
+      if (p) {
+        out.push({ id: v.id, objet: o, case: p.case });
+        delete v.sansPlaceLit;
+      } else v.sansPlaceLit = jour;
+    }
+    if (!v.enfant && surPaillasse()) v.surPaillasse = true;
+    else delete v.surPaillasse;
   }
   return out;
 }
