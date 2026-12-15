@@ -10,7 +10,7 @@
     /* La page d'accueil : la police du jeu (assets/police_dialogue.woff), la palette du logo
        (prune, mauve, pétale, rose, pervenche, lavande ; css/jeu.css), le logo (assets/logo.png,
        90 × 45, agrandi sans lissage, toujours sur un fond prune où ses lettres se lisent) et une
-       vraie ferme du jeu vue de loin, au crépuscule (assets/accueil_ferme.webp) ; la lune du logo a
+       vraie île du jeu vue de loin, au crépuscule, ses lanternes allumées (assets/accueil_ferme.webp) ; la lune du logo a
        son halo. */
     @font-face {
       font-family: 'Ferme Dialogue';
@@ -115,7 +115,7 @@
     .ferme {
       position: absolute; left: 0; right: 0; bottom: 0; height: 300px;
       background: url('assets/accueil_ferme.webp') no-repeat;
-      background-position: calc(50% + 300px) 62%;
+      background-position: calc(50% - 100px) 62%;
       image-rendering: pixelated;
       filter: brightness(0.82) saturate(1.05);
       -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%);
@@ -193,7 +193,7 @@
       .nav-links { display: none; }
       .hero { padding: 96px 0 200px; }
       .hero-grid { grid-template-columns: minmax(0, 1fr); }
-      .ferme { height: 260px; background-position: calc(50% + 560px) 60%; }
+      .ferme { height: 260px; background-position: calc(50% - 440px) 75%; }
       .grille, .gens, .phases { grid-template-columns: 1fr 1fr; }
       .courrier-grille { grid-template-columns: 1fr; }
     }
@@ -212,6 +212,30 @@
       .footer-inner { flex-direction: column; align-items: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+    /* Le design « Aurore » : toute la page de nuit, sous des rubans d'aurore irisés (violet, turquoise, rose) qui
+           ondulent lentement derrière elle ; des cartes de verre dépoli bordées de lumière, qui s'illuminent au survol ;
+           des titres en arc-en-ciel pastel ; le bouton « Jouer » qui brille. Immobile avec « réduire les animations ». */
+    :root { --bg: #140f22; --bg-band: #1b1430; --text: #f1e9fb; --text-muted: #c6b6dd; }
+    body { background: #140f22; color: var(--text); }
+    body::before { content: ''; position: fixed; inset: -20%; z-index: -1; background: radial-gradient(40% 30% at 20% 20%, rgba(120,90,255,.35), transparent 70%), radial-gradient(35% 25% at 80% 30%, rgba(60,220,200,.25), transparent 70%), radial-gradient(45% 30% at 50% 80%, rgba(255,110,200,.25), transparent 70%); filter: blur(30px); animation: aurore 18s ease-in-out infinite alternate; }
+    @keyframes aurore { to { transform: translate(4%, -3%) rotate(8deg) scale(1.08); } }
+    section:not(.hero):not(.nuit):not(.cta) { background: transparent; }
+    .courrier { background: transparent; }
+    .nuit { background: linear-gradient(rgba(58, 42, 85, 0.55), rgba(30, 21, 48, 0.55)); }
+    .cta { background: linear-gradient(rgba(58, 42, 85, 0.6), rgba(30, 21, 48, 0.85)); }
+    .cadre { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); color: var(--text); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(170,140,255,.25), 0 10px 40px rgba(90,60,200,.35), inset 0 1px 0 rgba(255,255,255,.3); }
+    .cadre p, .cadre span, .section-head p { color: var(--text-muted); }
+    .carte h3, .phase strong, h1 { color: #fff; }
+    h1 em, h2 { background: linear-gradient(90deg, #ffb3e6, #b9a6ff, #8fe9ff, #a8ffcf, #ffe6a3); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+    .carte:hover, .phase:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 30px rgba(143,233,255,.45), 0 0 60px rgba(255,140,220,.3); }
+    .ruban { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
+    .gens em { color: #b9c4ff; }
+    .timbre { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.4); }
+    .btn-primary { background: linear-gradient(120deg, #7b5cff, #e46bd0); box-shadow: 0 0 24px rgba(228,107,208,.55), inset 0 0 0 2px rgba(255,255,255,.35); border-color: transparent; }
+    .btn-secondary { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); border-color: transparent; }
+    .hero-logo-cadre::before { box-shadow: 0 0 70px 24px rgba(255,248,214,.35), 0 0 0 10px rgba(255,180,230,.08), 0 0 140px 70px rgba(140,200,255,.25); }
+    @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
   </style>
 </head>
 <body>
