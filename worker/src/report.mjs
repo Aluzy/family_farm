@@ -161,6 +161,7 @@ export const GAME_ACTIONS = {
   'build-piece': 'Construire : allumer ou éteindre l\'outil pièce (ferme générée)',
   'build-gomme': 'Construire : allumer ou éteindre la gomme (ferme générée)',
   'build-tourner': 'Construire : allumer ou éteindre l\'outil Tourner (les meubles)',
+  'build-vue': 'Construire : allumer ou éteindre la main (glisser d\'un doigt déplace la vue sans rien poser)',
   'build-peindre': 'Construire : allumer ou éteindre l\'outil Repeindre (la couleur des meubles)',
   'build-tapisser': 'Construire : allumer ou éteindre l\'outil Papier peint (les murs d\'une pièce)',
   'build-motif': 'Construire : le motif de papier peint suivant',

@@ -205,6 +205,9 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   manufacture). En mode Construire, un appui sur un plan le retire. Se pose en plan un bloc d'une case que l'Atelier
   fabrique (l'Atelier bâti, sa recette débloquée) : pas un meuble, ni ce qui s'accroche, se plante ou se sème, ni un
   bloc unique, ni un coffre. La partie garde `state.fantomes` (`{ case: { sorte, sens } }`).
+- **Déplacer la vue** (le dernier bouton de la barre d'outils du mode Construire, la croix fléchée) : allumé, un
+  glissement d'un doigt fait défiler la carte sans rien poser, et un appui ne fait rien ; on l'éteint pour reprendre la
+  construction (`chantier.js` `build-vue`, `modèle.bati.vue`). Les deux doigts déplacent et zooment la vue comme avant.
 - **Chercher un bloc** (le menu Construire, `js/ui/chantier.js`) : le premier onglet, 🔎 « Chercher », a un champ ; ses
   cases sont les blocs débloqués dont le nom (ou celui de leur onglet, de leur groupe : murs, portes, sols…) contient
   tous les mots tapés, sans accents ni majuscules (`catalogue.js` `chercherBlocs`, au plus 60). Un bloc choisi garde

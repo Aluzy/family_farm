@@ -382,6 +382,8 @@
           // en mode Construire, un glissement parti d'un meuble ou d'un bloc seul : le déplacer
           deplace: null,
         };
+        // (en mode Construire, la main allumée — js/ui/chantier.js build-vue — : le doigt fait seulement glisser la vue)
+        if (this.fige && this.ctx.lastModel && this.ctx.lastModel.bati && this.ctx.lastModel.bati.vue) { this.drag.panSeul = true; return; }
         const mc = this.meubleSous ? this.meubleSous(wp.x, wp.y) : null;
         if (mc !== null) { this.drag.meuble = { case: mc, c: Math.floor(wp.x / T), r: Math.floor(wp.y / T), dernier: mc }; return; }
         // (en mode Construire, à la souris : le bouton droit ou du milieu fait seulement glisser la vue)
