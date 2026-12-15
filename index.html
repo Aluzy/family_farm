@@ -235,13 +235,36 @@
     .btn-primary { background: linear-gradient(120deg, #7b5cff, #e46bd0); box-shadow: 0 0 24px rgba(228,107,208,.55), inset 0 0 0 2px rgba(255,255,255,.35); border-color: transparent; }
     .btn-secondary { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); border-color: transparent; }
     .hero-logo-cadre::before { box-shadow: 0 0 70px 24px rgba(255,248,214,.35), 0 0 0 10px rgba(255,180,230,.08), 0 0 140px 70px rgba(140,200,255,.25); }
-    @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+    /* Comme sur l'écran de chargement du jeu (css/jeu.css, .chargement-titre::after) : les lettres du logo irisées,
+       un dégradé nacré (lilas, rose, pervenche, bleu glacier) qui défile sur leurs seuls pixels (le masque
+       assets/chargement_lettres.png) en mode « color », qui change leur teinte et garde leur lumière. */
+    .logo-irise { --irise: linear-gradient(90deg, #c08cff, #ff9ce6, #a9b4ff, #8fdcff, #d6a2ff, #c08cff); position: relative; display: inline-block; isolation: isolate; line-height: 0; }
+    .hero-logo-cadre.logo-irise { display: block; }
+    .cta-logo { display: block; width: 360px; max-width: 100%; margin: 0 auto 10px; }
+    .cta-logo .logo { margin: 0; }
+    .logo-irise::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: var(--irise) 0 0 / 180px 100% repeat-x; mix-blend-mode: color;
+      -webkit-mask: url('assets/chargement_lettres.png') 0 0 / 100% 100% no-repeat; mask: url('assets/chargement_lettres.png') 0 0 / 100% 100% no-repeat;
+      animation: logo-nacre 3s linear infinite;
+    }
+    @keyframes logo-nacre { to { background-position: 180px 0; } }
+    /* les boutons « Jouer » : leurs couleurs changent sans cesse, du violet au rose, au bleu pervenche et au
+       turquoise, et un reflet nacré les traverse */
+    .btn-primary {
+      background: linear-gradient(100deg, transparent 38%, rgba(255, 240, 255, 0.38) 50%, transparent 62%) 0 0 / 300% 100%,
+        linear-gradient(90deg, #7b5cff, #c04fd0, #e46bd0, #5a7cff, #2fa3c9, #9a5cff, #7b5cff) 0 0 / 300% 100%;
+      animation: jouer-irise 6s linear infinite, jouer-halo 3s ease-in-out infinite alternate;
+    }
+    @keyframes jouer-irise { from { background-position: 150% 0, 0 0; } to { background-position: -150% 0, 300% 0; } }
+    @keyframes jouer-halo { from { box-shadow: 0 0 18px rgba(228, 107, 208, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.35); } to { box-shadow: 0 0 26px rgba(120, 190, 255, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.45); } }
+    @media (prefers-reduced-motion: reduce) { body::before, .logo-irise::after, .btn-primary { animation: none; } }
   </style>
 </head>
 <body>
   <header class="nav">
     <div class="wrap nav-inner prune">
-      <a class="brand" href="#"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></a>
+      <a class="brand" href="#"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></span></a>
       <nav class="nav-links" aria-label="Sections">
         <a href="#ile">L'île</a>
         <a href="#lune">La lune</a>
@@ -258,7 +281,7 @@
       <div class="ferme" role="img" aria-label="Une île du jeu au crépuscule : les maisons, la Serre, le silo, les potagers et les bois autour"></div>
       <div class="wrap hero-grid">
         <div>
-          <div class="hero-logo-cadre"><img class="pix hero-logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
+          <div class="hero-logo-cadre logo-irise"><img class="pix hero-logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
           <div class="hero-panel cadre">
             <div class="ruban">Jeu cosy · Île · Ferme · Village · Pixel art</div>
             <h1>Une île nacrée <em>sous une lune immense.</em></h1>
@@ -340,7 +363,7 @@
 
     <section class="cta">
       <div class="wrap">
-        <img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45">
+        <div class="logo-irise cta-logo"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
         <h2>La lune est levée. Ton île t'attend.</h2>
         <p>Gratuit, dans ton navigateur, à ton rythme. Rien ne se perd quand tu t'absentes.</p>
         <div class="actions">
