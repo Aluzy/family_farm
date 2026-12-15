@@ -7,7 +7,8 @@ par le studio (scripts/carte/studio_sprite.py, le pipeline image → sprite de w
 Oklab, le médoïde qui garde les vrais pixels du dessin, le verrou des traits sombres, la frange du JPEG retirée) à la
 place et à la taille du dessin qu'il remplace (ORIGINE : les fichiers d'avant).
 
-- le silo : assets/silo_hd.png, K = 4 px d'image par px de jeu (256 px de large : js/carte/ferme/silo.js HD.k) ;
+- le silo : assets/silo_hd.png, K = 4 px d'image par px de jeu (256 px de large : js/carte/ferme/silo.js HD.k), d'après
+  sa propre planche (scripts/carte/planches/village_silo.jpg : le silo en bois, son toit de bardeaux moussu) ;
 - les rochers (rocher_moussu, rocher) : assets/roches.png (la taille du jeu) et assets/roches_hd.png (K fois plus
   fin, que js/carte/ferme/vegetation.js prend quand elle est chargée) ; les cailloux : assets/ramassables.png,
   l'image 0 ;
@@ -174,6 +175,21 @@ def gros(im, k):
 
 # ---------- les objets : le silo, les rochers, les cailloux ----------
 
+def silo():
+    """Le silo en bois (scripts/carte/planches/village_silo.jpg : un seul dessin sur un fond uni), à la place du silo
+    d'avant (64 × 115 px de jeu), K fois plus fin."""
+    a = planche('village_silo.jpg')
+    b = max(blocs(a), key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+    d = Dessin(a, b)
+    # (la mousse et le lierre ont le vert du fond : les trous qu'ils laissent dans le dessin, sans issue vers le bord,
+    # sont rebouchés)
+    etiq, info = composantes(~d.masque)
+    h, w = d.masque.shape
+    dehors = [k for k, (_, x0, y0, x1, y1) in info.items() if x0 == 0 or y0 == 0 or x1 == w or y1 == h]
+    d.masque = ~np.isin(etiq, dehors)
+    pose(d, avant('silo_hd.png'), K).save(os.path.join(A, 'silo_hd.png'))
+
+
 def objets():
     a = planche('village_objets.jpg')
     rangs = par_rangees([b for b in blocs(a) if b[3] - b[1] > 80], ecart=120)   # (sans les légendes, seules sur leur ligne)
@@ -181,8 +197,8 @@ def objets():
     rochers, cailloux = rangs[1][:4], rangs[1][4]
     assert len(moussus) == 3 and len(rochers) == 4, rangs
 
-    # (le silo d'avant : 64 × 115 px de jeu)
-    pose(Dessin(a, silo_b), avant('silo_hd.png'), K).save(os.path.join(A, 'silo_hd.png'))
+    # (le silo : son propre dessin, silo())
+    silo()
 
     roches = avant('roches.png')
     table = json.load(open(os.path.join(A, 'roches.json')))
