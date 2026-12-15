@@ -547,7 +547,7 @@
     },
 
     // Au lit : les yeux fermés, un souffle lent (dort_bas_0 et _1, comme le personnage et la famille), son visage suit ;
-    // les « Z » montent au-dessus de sa tête, comme pour le personnage (js/fermier.js zzz).
+    // les « Z » montent au-dessus de sa tête, comme pour le personnage (js/fermier.js zzz), cachés sous le toit.
     villageoisDort(m, C) {
       const now = performance.now(), L = m.couche, a = L.angle || 0, rad = (a * Math.PI) / 180;
       m.s.setFrame(C(`dort_bas_${Math.floor(now / 1600) % 2}`)).setPosition(Math.round(L.x), Math.round(L.y)).setAngle(a).setDepth(L.depth + 0.1).setAlpha(1);
@@ -555,6 +555,12 @@
       const t = (now - (m.dortDepuis || now)) / 1000, haut = m.def && m.def.enfant ? 21 : 27;
       if (!m.zs) m.zs = [];
       if (global.Fermier && global.Fermier.zzz) global.Fermier.zzz(this, m.zs, L.x + haut * Math.sin(rad), L.y - haut * Math.cos(rad), t, reducedMotion());
+      // Sous le toit de sa maison, quand le personnage est dehors (le toit posé) : les « Z » restent cachés ; ils
+      // paraissent avec le toit qui s'efface (js/carte/ferme/toits.js).
+      const k = this.tileAtPoint ? this.tileAtPoint(L.x, L.y - 4) : -1;
+      const toit = k >= 0 ? (this.toits || []).find((r) => r.dedans.has(k)) : null;
+      const voile = toit && toit.img ? toit.img.alpha : 0;
+      if (voile > 0) for (const z of m.zs) z.setAlpha(z.alpha * Math.max(0, 1 - voile)).setVisible(voile < 1 && z.visible);
     },
 
     // Ses « Z » s'effacent (levé, ou loin de la vue).
