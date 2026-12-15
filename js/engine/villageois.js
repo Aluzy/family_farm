@@ -1,5 +1,5 @@
 import { DATA } from './catalog.js';
-import { coffresDesMaisons } from './coffre-maison.js';
+import { coffresDesMaisons, meublesDesMaisons, rangerLesCoffresDesMaisons } from './coffre-maison.js';
 import { niveauPort } from './port.js';
 import { jourDeBac, prochainBac } from './bac.js';
 import { mulberry32 } from './base.js';
@@ -507,6 +507,10 @@ export function villageoisNuit(state) {
   verifierMaisons(state);
   // (F23 lot C : qui a une maison et pas de coffre bâtit le sien, de planches achetées au coffre commun)
   coffresDesMaisons(state);
+  // (les meubles qu'il a achetés : posés dans sa maison)
+  meublesDesMaisons(state);
+  // (ce qu'il garde, rangé dans son coffre ; plein, il l'agrandit)
+  rangerLesCoffresDesMaisons(state);
   let arrive = null;
   if (arriveeRefus(state) === null) {
     const r = arriverVillageois(state, { direct: true });

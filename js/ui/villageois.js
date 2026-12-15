@@ -92,7 +92,8 @@ function direAvis() {
     if (quoi === 'arrive') notify(`🏝️ ${v.prenom} est arrivé${accord(v, 'e', '')} par le bac et s'installe dans sa maison.`, { kind: 'info' });
     else if (quoi === 'sans_maison') notify(`🏚️ ${v.prenom} n'a plus de maison (sa boîte aux lettres, son lit ou sa pièce ont disparu) : ${accord(v, 'elle', 'il')} dort à l'abri et attend une maison libre.`, { kind: 'alerte' });
     else if (quoi === 'installe') notify(`🏠 ${v.prenom} a trouvé une maison libre et s'y installe.`, { kind: 'info' });
-    else if (quoi === 'coffre_maison') notify(`🧰 ${v.prenom} a bâti son coffre, de planches achetées au coffre commun, et l'a posé dans sa maison.`, { kind: 'info' });
+    else if (quoi === 'coffre_maison') notify(`🧰 ${v.prenom} a acheté son coffre au coffre commun (ou ses planches) et l'a posé dans sa maison.`, { kind: 'info' });
+    else if (quoi === 'coffre_agrandi') notify(`🧰 Le coffre de ${v.prenom} était plein : ${accord(v, 'elle', 'il')} l'a agrandi, de matières achetées au coffre commun.`, { kind: 'info' });
     else if (quoi.startsWith('trait:')) {
       // (I6c : un trait révélé ; noté dans sa fiche)
       const t = quoi.slice(6), d = traitDef(t);

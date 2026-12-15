@@ -92,3 +92,76 @@ test('jamais sur une case couverte par un meuble (le pied d\'un lit) ; un coffre
   assert(t !== null && t !== a + 1 && !casesCouvertes(s).has(t), 'sur une case libre');
   assertEqual([s.blocs[a + 1], s.coffres[a + 1], s.coffres[t].items.pomme[0].qty], [undefined, undefined, 2], 'avec ce qu\'il gardait');
 });
+
+/* ---------- les meubles qu'il achète : posés dans sa maison ---------- */
+
+test('les meubles qu\'il achète : posés la nuit dans sa maison, à lui ; sans place, ils attendent', async () => {
+  const { meublesAPoser, meublesDesMaisons, proprietaireMeuble } = await import('../../js/engine/coffre-maison.js');
+  const { s, v } = ile();
+  v.affaires = { meuble_chaise: 1, meuble_chevet: 1, manteau_chaud: 1 };
+  assertEqual(meublesAPoser(v), ['meuble_chaise', 'meuble_chevet'], 'ses meubles, pas ses vêtements');
+  const m = maisonDe(s, v);
+  const R = meublesDesMaisons(s);
+  assertEqual(R.map((x) => x.objet).sort(), ['meuble_chaise', 'meuble_chevet'], 'posés');
+  for (const x of R) {
+    assert(m.piece.cases.includes(x.case) && !m.piece.paillasses.includes(x.case), 'dans sa pièce, pas sur son lit');
+    assertEqual([s.blocs[x.case], proprietaireMeuble(s, x.case)], [x.objet, v.id], 'le bloc du meuble, à lui');
+    assert(/villageois/.test(reprendreBloc(s, x.case).error), 'le joueur ne le reprend pas');
+  }
+  assertEqual([meublesAPoser(v), meublesDesMaisons(s)], [[], []], 'une fois chacun');
+  // (le passage reste ouvert : sa porte touche toujours une case libre)
+  const W = 300, libre = (t) => m.piece.cases.includes(t) && !s.blocs[t] && !casesCouvertes(s).has(t);
+  assert(m.piece.portes.every((p) => [p - 1, p + 1, p - W, p + W].some(libre)), 'devant la porte, libre');
+  // (plus de place : il attend, et ne réessaie pas chaque nuit)
+  v.affaires.meuble_commode = 9;
+  const avant = meublesDesMaisons(s).length;
+  assert(meublesAPoser(v).length > 0 && v.sansPlace, `sans place pour tout (${avant} posées)`);
+  assertEqual(meublesDesMaisons(s), [], 'la nuit suivante : il ne réessaie pas');
+  // (parti de l'île : ses meubles se reprennent)
+  const t = R[0].case;
+  s.villageois = [];
+  assertEqual(proprietaireMeuble(s, t), null, 'plus à personne');
+});
+
+test('un coffre tout fait au coffre commun : il l\'achète plutôt que ses planches', () => {
+  const { s, v } = ile();
+  auCommunTest(s, 'coffre', 1); auCommunTest(s, 'planche', 6);
+  v.bourse = 1000;
+  const pieces = s.pieces;
+  assertEqual(coffresDesMaisons(s), [v.id], 'il a son coffre');
+  assertEqual([auCommun(s, 'coffre'), auCommun(s, 'planche')], [0, 6], 'le coffre tout fait, pas les planches');
+  assert(s.pieces > pieces, 'payé au joueur, qui l\'a déposé');
+});
+
+/* ---------- ce qu'il garde, rangé dans son coffre, qu'il agrandit plein ---------- */
+
+test('il range dans son coffre ce qu\'il garde ; plein, il l\'agrandit de matières achetées au coffre commun', async () => {
+  const { ceQuIlGarde, rangerChezLui } = await import('../../js/engine/coffre-maison.js');
+  const { DATA } = await import('../../js/engine/index.js');
+  const { s, v } = ile();
+  auCommunTest(s, 'planche', 6);
+  v.bourse = 1000;
+  assert(batirCoffreMaison(s, v).ok);
+  const t = caseCoffreMaison(s, v.id);
+  v.provisions = { pain: 3 };
+  v.affaires = { manteau_chaud: 1, meuble_chaise: 1 };
+  v.poses = { meuble_chaise: 1 };
+  assertEqual(ceQuIlGarde(v), { pain: 3, manteau_chaud: 1 }, 'ses provisions, ses vêtements ; pas le meuble posé');
+  assertEqual(rangerChezLui(s, v), { cases: 2, plein: false, agrandi: false });
+  assertEqual(Object.keys(s.coffres[t].items).sort(), ['manteau_chaud', 'pain'], 'rangés dans son coffre');
+  assertEqual(countItem(s, 'pain'), 0, 'à lui, pas au joueur');
+  // (plus qu'il n'en tient : sans matières au coffre commun, il attend ; avec, il l'agrandit)
+  const C = DATA.RANGEMENT.COFFRE, P = DATA.RANGEMENT.PILE;
+  v.provisions = { pain: P * C[0] };
+  assertEqual(rangerChezLui(s, v), { cases: C[0] + 1, plein: true, agrandi: false }, 'plein, rien pour l\'agrandir');
+  assertEqual(s.coffres[t].niveau, 1);
+  auCommunTest(s, 'planche', 10); auCommunTest(s, 'lingot_fer', 1);
+  v.bourse = 0;
+  assertEqual(rangerChezLui(s, v).agrandi, false, 'sans le sou : il attend');
+  v.bourse = 1000;
+  const pieces = s.pieces;
+  assertEqual(rangerChezLui(s, v), { cases: C[0] + 1, plein: false, agrandi: true }, 'agrandi');
+  assertEqual([s.coffres[t].niveau, auCommun(s, 'planche'), auCommun(s, 'lingot_fer')], [2, 0, 0], 'niveau 2, les matières prises au coffre commun');
+  assert(s.pieces > pieces && v.bourse < 1000 && v.avis.includes('coffre_agrandi'), 'payées au joueur, qui les a déposées ; l\'avis');
+  assert(/villageois/.test(reprendreDuCoffre(s, t, 'pain', 1).error), 'toujours à lui');
+});
