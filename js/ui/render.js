@@ -19,6 +19,7 @@ import { renderRecipeBook } from './livre.js';
 import { renderEncyclopedie } from './encyclopedie.js';
 import { renderPlantation } from './plantation.js';
 import { mesurer } from './chrono.js';
+import { enLot } from '../engine/blocs.js';
 
 export let renderScheduled = false;
 export function setRenderScheduled(value) {
@@ -41,7 +42,10 @@ export function setLastRenderAt(value) {
 /* ---------- rendu ---------- */
 
 export function render() {
-  mesurer('interface : rendu', rendre);
+  // Un rendu ne change pas la partie : il se fait en un seul « lot » (js/engine/blocs.js enLot). Ce qui parcourt tous
+  // les blocs posés (les asperseurs, les cases couvertes, les locaux des commerces…) n'y est calculé qu'une fois, et
+  // non à chaque parcelle ou case qui le demande (sur une grande île, des dizaines de millisecondes à chaque rendu).
+  mesurer('interface : rendu', () => (state ? enLot(state, rendre) : rendre()));
 }
 function rendre() {
   // Un onglet non débloqué (sauvegarde importée, par exemple) retombe sur la Ferme.

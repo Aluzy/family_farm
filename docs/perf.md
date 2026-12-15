@@ -581,3 +581,22 @@ pas 30 images par seconde ni avant ni après ; le moteur n'y compte plus guère 
 borne de la fiche (30 images par seconde sur le téléphone modeste) reste à mesurer sur le téléphone de référence (« Mesurer
 30 s », le mode test), avec une vraie carte graphique ; les pistes de la fiche (les villageois loin de la vue animés une
 image sur deux, les bulles en un layer) sont pour la scène, si la mesure sur l'appareil le demande.
+
+## Le rendu de la page dans un lot (2026-12-15)
+
+**Le constat** : sur une île de 140 jours (≈ 1 000 blocs posés, un grand village, des asperseurs), le jeu tombait à 15
+à 20 images par seconde sur le téléphone. À partie égale, la version du 7 décembre coûtait autant que celle du jour
+(≈ 33 ms de script par image dans Chromium sans carte graphique, 412 × 900) : ce n'était pas un changement de code,
+c'était l'île qui avait grandi. Le profil désignait `asperseursPoses` (`js/engine/ile/asperseur.js`), à lui seul
+≈ 7 % du temps : le rendu de la page (`js/ui/render.js`, jusqu'à 5 fois par seconde) demandait pour **chaque parcelle**
+si elle est sous un asperseur (`stageModel`, la terre mouillée), et hors d'un lot chaque question reparcourait tous les
+blocs posés ; de même `memesBlocs`, `calculerLocaux`, `calculerCouvertes`. Un coût en parcelles × blocs, qui grandit
+avec l'île.
+
+**Ce qui a changé** : `render()` fait tout le rendu dans un seul lot (`enLot`, `js/engine/blocs.js`) : un rendu ne
+change pas la partie, ce qui parcourt les blocs posés n'y est relevé qu'une fois. Vérifié avec `reglerLots({ verifier:
+true })` pendant les rendus de la même partie : aucun résultat gardé n'a changé pendant un lot.
+
+**La mesure** (la même partie, vers 10 h, 10 s d'images après le chargement) : le script par image passe de ≈ 33 ms à
+≈ 16 ms (le soir, 21 h : de ≈ 33 à ≈ 16 ms aussi) ; le reste de l'image est le rendu logiciel, sans rapport avec un
+vrai téléphone.
