@@ -133,6 +133,49 @@ test('un coffre tout fait au coffre commun : il l\'achète plutôt que ses planc
   assert(s.pieces > pieces, 'payé au joueur, qui l\'a déposé');
 });
 
+test('sur sa paillasse, il a besoin d\'un lit : acheté au coffre commun ou à la menuiserie, il remplace la paillasse', async () => {
+  const { litsDesMaisons, meublesAPoser, proprietaireMeuble } = await import('../../js/engine/coffre-maison.js');
+  const { acheterAuCommun, besoinDe } = await import('../../js/engine/bourse.js');
+  const { besoinAuComptoir } = await import('../../js/engine/artisans.js');
+  const { s, v } = ile();
+  const t0 = v.lit;
+  assertEqual(s.blocs[t0], 'paillasse', 'il dort sur une paillasse');
+  assertEqual(besoinDe(v, 'meuble_lit_adulte'), false, 'pas encore vu');
+  assertEqual(litsDesMaisons(s), [], 'pas de lit à installer');
+  assert(v.surPaillasse, 'la nuit le note');
+  assertEqual([besoinDe(v, 'meuble_lit_adulte'), besoinAuComptoir(v, 'meuble_lit_adulte', 'scierie', s.day)], [true, 'maison'], 'il a besoin d\'un lit, au coffre commun comme au comptoir');
+  // (il l'achète au coffre commun)
+  auCommunTest(s, 'meuble_lit_adulte', 1);
+  v.bourse = 1000;
+  assert(acheterAuCommun(s, v.id, 'meuble_lit_adulte').ok, 'il l\'achète');
+  assertEqual(besoinDe(v, 'meuble_lit_adulte'), false, 'un seul');
+  assertEqual(meublesAPoser(v), [], 'un lit ne se pose pas comme un meuble : il remplace la paillasse');
+  const paillasses = countItem(s, 'paillasse');
+  const R = litsDesMaisons(s);
+  assertEqual(R.length, 1, 'installé');
+  const t = R[0].case, m = maisonDe(s, v);
+  assertEqual([s.blocs[t], v.lit, proprietaireMeuble(s, t)], ['meuble_lit_adulte', t, v.id], 'son lit, où il dort');
+  assert(casesCouvertes(s).get(t0) === t || t === t0, 'à la place de la paillasse');
+  assertEqual([s.blocs[t0] === 'paillasse', countItem(s, 'paillasse') - paillasses], [false, 1], 'la paillasse revient au joueur');
+  assert(m && m.lits.includes(t), 'un couchage de sa maison');
+  assertEqual([v.surPaillasse, besoinDe(v, 'meuble_lit_adulte')], [undefined, false], 'plus besoin de lit');
+  assert(v.avis.includes('lit_neuf'), 'la page le dira');
+  runNight(s);
+  assertEqual(v.lit, t, 'il y dort la nuit suivante');
+});
+
+test('sans place pour son lit, il garde sa paillasse et réessaie plus tard', async () => {
+  const { litsDesMaisons } = await import('../../js/engine/coffre-maison.js');
+  const { s, v } = ile();
+  const m = maisonDe(s, v);
+  // (la pièce encombrée : de quoi remplir chaque case libre)
+  for (const t of m.piece.cases) if (!s.blocs[t] && !casesCouvertes(s).has(t)) s.blocs[t] = 'meuble_chaise';
+  v.affaires = { meuble_lit_adulte: 1 };
+  const t0 = v.lit;
+  assertEqual(litsDesMaisons(s), [], 'pas de place');
+  assertEqual([s.blocs[t0], v.lit, v.surPaillasse, Number.isInteger(v.sansPlaceLit)], ['paillasse', t0, true, true], 'rien n\'a changé ; il attend');
+});
+
 /* ---------- ce qu'il garde, rangé dans son coffre, qu'il agrandit plein ---------- */
 
 test('il range dans son coffre ce qu\'il garde ; plein, il l\'agrandit de matières achetées au coffre commun', async () => {

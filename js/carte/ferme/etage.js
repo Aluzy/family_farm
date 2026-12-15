@@ -190,7 +190,7 @@
               // (un meuble qui bloque : devant le personnage de sa rangée, derrière ses murs ; un
               // tapis, un lit, où l'on marche : une tranche par rangée, sur le plancher de sa rangée,
               // sous le personnage qui y est, etageDepth)
-              if (M.bloque || M.hauteur < 2) {
+              if (M.bloque || (M.hauteur < 2 && !M.plat)) {
                 const img = add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setDepth(p.y + (M.bloque ? 0.9 : M.lit ? 0.75 : 0.6)).setFlipX(!!M.miroir));
                 // (le four dessiné comme un meuble : ses flammes, comme en bas)
                 if (b.sorte === BLOCS_CARTE.feu.sorte) this.etageStations.push({ sorte: b.sorte, img, dessin: M.dessin });
@@ -202,12 +202,16 @@
                 if (M.lit) lits.set(b.case, { img, x, y: p.y - dy - 1, haut: this.textures.getFrame(k).height, dessin: M.dessin, sens: M.sens || 0, variante: M.variante || null, couleurs: M.couleurs || null });
               } else {
                 const H = this.textures.getFrame(k).height;
+                // (un tapis : ce qui dépasse de ses cases vers le haut est une tranche à part, sur le plancher de la
+                // rangée du dessus, sous la paillasse ou l'escalier qui y sont posés)
+                const deb = M.plat ? Math.max(0, H - M.hauteur * T) : 0;
                 let bas = null;
                 for (let j = 0; j < M.hauteur; j++) {
-                  const y1 = H - j * T, y0 = j === M.hauteur - 1 ? 0 : y1 - T;
+                  const y1 = H - j * T, y0 = j === M.hauteur - 1 ? deb : y1 - T;
                   const img = add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setCrop(0, y0, 9999, y1 - y0).setDepth(p.y - j * T + (M.lit ? 0.75 : 0.6)).setFlipX(!!M.miroir));
                   if (!j) bas = img;
                 }
+                if (deb) add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setCrop(0, 0, 9999, deb).setDepth(p.y - M.hauteur * T + 0.65).setFlipX(!!M.miroir));
                 if (M.lit) lits.set(b.case, pr ? { img: bas, x: x0, xd: x, y: p.y - dy - 1, haut: H, dessin: LD.double, double: true, variante: M.variante || null, couleurs: M.couleurs || null } : { img: bas, x, y: p.y - dy - 1, haut: H, dessin: M.dessin, sens: M.sens || 0, variante: M.variante || null, couleurs: M.couleurs || null });
               }
               if (M.bloque) for (let j = 0; j < M.hauteur; j++) for (let i = 0; i < M.largeur; i++) bloque.add(b.case - j * cols + i);

@@ -507,10 +507,12 @@ export function prendreAuCommun(state, par, o, n) {
 
 const RANG = { adore: 3, besoin: 2, aime: 1 };
 
-// En a-t-il besoin (BESOINS : un vêtement, un meuble pour sa maison, une fois chacun) ?
+// En a-t-il besoin (BESOINS : un vêtement, un meuble pour sa maison, une fois chacun ; un lit, s'il dort sur une
+// paillasse : v.surPaillasse, revu chaque nuit, coffre-maison.js litsDesMaisons) ?
 export function besoinDe(v, o) {
   const B = BO().BESOINS || {}, a = objet(v.affaires) ? v.affaires : {};
   if (a[o] > 0) return false;
+  if ((B.lit || []).includes(o)) return !!v.surPaillasse && !v.enfant && !(B.lit || []).some((x) => a[x] > 0);
   if ((B.vetement || []).includes(o)) return true;
   return (B.meuble || []).includes(o) && v.maison !== null && v.maison !== undefined;
 }

@@ -846,7 +846,8 @@
     "//BOURSE": [
       "La bourse dépensée (fiche I4, F22 ; le moteur : js/engine/bourse.js ; la fenêtre du coffre commun : js/ui/commun.js).",
       "Un villageois achète ce qu'il aime (ses goûts : adoré, puis aimé) et ce dont il a besoin (BESOINS : un vêtement, un",
-      "meuble pour sa maison, une fois chacun) :",
+      "meuble pour sa maison, une fois chacun ; un lit, s'il dort encore sur une paillasse : la nuit, il l'installe à la place",
+      "de la paillasse, qui revient au joueur, js/engine/coffre-maison.js litsDesMaisons) :",
       "  - au coffre commun (le bloc « coffre_commun », fabriqué à l'Atelier, posé à RANGEMENT.PORTEE cases au plus du",
       "    panneau du village, un seul ; il remplace l'étal) : chacun y dépose (COMMUN.CASES cases de RANGEMENT.PILE) ;",
       "    chaque lot garde son déposant. Un villageois qui a de quoi s'y rend après le travail (un créneau de la fin",
@@ -870,7 +871,8 @@
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },
       "BESOINS": {
         "vetement": ["manteau_chaud", "gants_travail", "salopette", "chapeau_paille", "tablier", "bottes"],
-        "meuble": ["meuble_chaise", "meuble_chevet", "meuble_table_basse", "meuble_tapis_1", "meuble_tapis_2", "meuble_tapis_3", "meuble_commode", "meuble_bibliotheque", "lanterne"]
+        "meuble": ["meuble_chaise", "meuble_chevet", "meuble_table_basse", "meuble_tapis_1", "meuble_tapis_2", "meuble_tapis_3", "meuble_commode", "meuble_bibliotheque", "lanterne"],
+        "lit": ["meuble_lit_adulte"]
       },
       "IMPORT": { "SEUIL": 120, "MARGE": 150, "MIN": 30, "MAX": 4, "GARDE": 40, "BONHEUR": 5 },
       "PHRASES": [
