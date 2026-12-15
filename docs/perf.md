@@ -600,3 +600,28 @@ true })` pendant les rendus de la même partie : aucun résultat gardé n'a chan
 **La mesure** (la même partie, vers 10 h, 10 s d'images après le chargement) : le script par image passe de ≈ 33 ms à
 ≈ 16 ms (le soir, 21 h : de ≈ 33 à ≈ 16 ms aussi) ; le reste de l'image est le rendu logiciel, sans rapport avec un
 vrai téléphone.
+
+## L'eau par petits bouts, la densité d'un téléphone (2026-12-15)
+
+**Le constat** (le rapport « 📏 Mesures » du téléphone de référence, la même île, qualité « normale » choisie dans les
+Options) : 13 images par seconde, 37 % d'images lentes, et trois images de 1,5 à 1,9 s, toutes dans le système `eau`.
+En « normale », la mer a son eau vivante : chaque bloc d'eau du monde (256 × 256 px) qui entre dans la vue calcule sa
+rive, sa berge, sa distance à la terre (`eauRive`, `js/carte/eau.js`) d'un seul coup, 25 à 80 ms dans Chromium sur un
+ordinateur, plus d'une seconde sur le téléphone. Le reste du temps : le modèle de la carte (125 ms par rendu, mesuré
+avant le rendu dans un lot, ci-dessus) et un canvas dessiné à la densité 2,53 de l'écran.
+
+**Ce qui a changé** :
+- l'eau d'un bloc du monde se fait par petits bouts : `eauRiveEtapes` (et `champEau`, `distance`, `eauBerge`) sont des
+  générateurs qui rendent la main entre deux passes et toutes les 32 rangées ; `eauAvance` leur donne `EAU_BUDGET_MS`
+  (4 ms) à chaque image, un bloc à la fois. D'ici là, le bloc garde ses tuiles animées ; fini, son shader se montre
+  (`eauMontre`). Un bloc qui sort de la vue avant d'être fini est abandonné (`eauAbandon`). Les étangs de la ferme et
+  les bassins, petits, se font toujours d'un coup (`eauRive` mène le générateur au bout) ;
+- un téléphone en « normale » dessine le canvas à la densité 2 au plus (`CarteKit.ratio`, `js/carte/kit.js`) : 1,6 fois
+  moins de pixels à remplir à 2,53, sans différence visible sur des pixels de jeu de 16 ; un ordinateur ne change pas ;
+- les toits, les conseils des pièces et l'état des enclos sont gardés le temps d'un lot (`memoEnLot`) : leur clé (le
+  texte de tous les blocs, ≈ 12 000 caractères) n'est plus refaite à chaque appel du rendu. La journée du village, elle,
+  change pendant un pas du moteur (vérifié par `reglerLots({ verifier: true })`) : elle reste hors du lot.
+
+**La mesure** (Chromium sans carte graphique, 412 × 900, en faisant le tour des côtes de l'île) : la pire image du
+système `eau` passe de ≈ 80 ms à ≈ 19 ms. Le modèle de la carte, dans un lot : ≈ 6,5 ms par rendu. Le gain sur le
+téléphone est à mesurer avec « 📏 Mesures ».

@@ -3,7 +3,7 @@
    - « auto » : économie sur un téléphone (un écran tactile sans souris, ou un navigateur qui se dit
      mobile), normale sur un ordinateur ; le choix gardé sur l'appareil (localStorage) l'emporte ;
    - l'économie dessine le canvas à la moitié de la densité de l'écran (au moins 1), la normale à la
-     densité de l'écran (plafonnée à 3) : sur un ordinateur, rien ne change ;
+     densité de l'écran (plafonnée à 3 ; à 2 sur un téléphone) : sur un ordinateur, rien ne change ;
    - le moteur ne la voit jamais : aucun fichier de js/engine/ ne la lit, la partie ne la garde pas, et
      une même partie jouée donne le même résultat.
    Lancer seul : node --test tests/engine/qualite.test.mjs (ou node tests/run-tests.mjs qualite).
@@ -47,6 +47,8 @@ test('la qualité : l\'économie divise la densité du canvas par deux (au moins
   }
   // l'ancien calcul (avant la fiche 9a), sur un ordinateur : le même
   for (const ecran of [0.5, 1, 1.25, 2, 3, 5]) assertEqual(kit({ ecran }).K.ratio(), Math.min(3, Math.max(1, ecran)), `ordinateur ${ecran}`);
+  // un téléphone en « normale » : la densité de l'écran, 2 au plus (docs/perf.md)
+  for (const [ecran, r] of [[1, 1], [1.5, 1.5], [2, 2], [2.53, 2], [3, 2]]) assertEqual(kit({ ecran, mobile: true, garde: 'normale' }).K.ratio(), r, `téléphone ${ecran}, normale`);
   const R = kit({ ecran: 1 }).K.QUALITE.reglages;
   assertEqual(Object.keys(R.normale).sort(), Object.keys(R.economie).sort(), 'les mêmes réglages des deux côtés');
   assertEqual([R.normale.brouillardPx, R.economie.brouillardPx, R.normale.lumierePx, R.economie.lumierePx, R.normale.merVivante, R.economie.merVivante], [2, 4, 1, 2, true, false]);
@@ -57,7 +59,7 @@ test('la qualité : reglerQualite la change et la garde sur l\'appareil', () => 
   const { K, stock } = kit({ ecran: 3, mobile: true });
   assertEqual([K.qualite(), K.ratio()], ['economie', 1.5]);
   assertEqual(K.reglerQualite('normale'), 'normale');
-  assertEqual([K.qualite(), K.ratio(), stock.get('ferme-qualite')], ['normale', 3, 'normale']);
+  assertEqual([K.qualite(), K.ratio(), stock.get('ferme-qualite')], ['normale', 2, 'normale']);
   assertEqual(K.reglerQualite('auto'), 'economie');
   assertEqual(K.reglerQualite('ultra'), 'economie', 'un choix inconnu ne change rien');
   assertEqual(stock.get('ferme-qualite'), 'auto');
