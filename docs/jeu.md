@@ -623,8 +623,12 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   éclate quand il passe vers nous ; immobile et sans faisceau avec « animations réduites »). Une écume blanche frange le ponton, les
   rochers de la digue et la base du phare : elle gonfle et se retire (fixe avec « animations réduites »). Un niveau prend sa place sur la **terre** : il dégage lui-même les arbres, les rochers et
   les plantes qui y poussent ; seul ce que le joueur y a construit, posé ou cultivé (un bloc, un sol, une parcelle) le
-  gêne. La pièce va du côté de la halle, ou de l'autre côté du ponton si elle n'y tient pas ; sans place d'aucun côté,
-  le projet est refusé et dit quoi dégager, et le port se dessine au plus haut niveau qui tient. Les contrats d'export d'avant sont retirés (E6).
+  gêne. Chaque élément suit la forme de la rive : la pièce va du côté de la halle ou de l'autre côté du ponton, au plus
+  près de son pied, décalée le long de la rive ou vers la terre s'il le faut, un passage libre de sa porte au ponton ;
+  la cabane et son séchoir où ils tiennent, au plus près de leur place, à deux cases de la pièce ; le panneau, le mât
+  et les lanternes là où c'est de la terre (sinon sans eux) ; la digue et le phare du côté où la mer est la plus large.
+  La nature est aussi dégagée une case autour de la pièce et de la cabane. Sans place pour la pièce ou la cabane, le
+  projet est refusé et dit quoi dégager, et le port se dessine au plus haut niveau qui tient. Les contrats d'export d'avant sont retirés (E6).
 
 ### 9.5 Les commerces d'artisans
 

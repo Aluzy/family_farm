@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S] [--niveau 3 [--degage]]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S] [--rang 2] [--niveau 3 [--degage]]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -106,13 +106,18 @@ if (args.includes('--port')) {
   const rives = [];
   for (let i = n; i < n * n - n; i++) if (d(i) < 120) rives.push(i);
   rives.sort((a, b) => d(a) - d(b));
-  let posee = null;
+  let posee = null,
+    rang = Number(opt('rang', 0)); // (--rang k : la k-ième rive qui convient, pour voir d'autres côtes)
   for (const i of rives) {
     if (refusPoseIle(s, VI.PORT, [i]) !== null) continue;
     E.addItem(s, VI.PORT, 1);
     const r = E.poserBloc(s, VI.PORT, i);
     // (--niveau n : le port à ce niveau, sa place libre autour, docs/jeu.md § 9.4 : sa pièce close, sa cabane, sa digue)
     if (r.ok && !(await auNiveau(s, ile, i))) {
+      E.reprendreBloc(s, i);
+      continue;
+    }
+    if (r.ok && (!sens || s.portIle.sens === sens) && rang-- > 0) {
       E.reprendreBloc(s, i);
       continue;
     }
