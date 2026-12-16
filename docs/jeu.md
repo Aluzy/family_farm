@@ -619,7 +619,8 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   3. une pièce plus grande, et le **ponton de pierre** (la chape et la face du mur en pierre) ;
   4. en plus, la **cabane du pêcheur** (4 × 3, fermée : on n'y entre pas) et son séchoir à filets ;
   5. en plus, une **digue** de rochers et un **phare** sur la mer (ils ne se dessinent que sur la mer).
-  Le soir, les lanternes et le phare éclairent. Un niveau prend sa place sur la **terre libre** (ni bloc, ni sol, ni
+  Le soir, les lanternes et le phare éclairent ; un faisceau tourne au sommet du phare (un tour en 7 s ; la lanterne
+  éclate quand il passe vers nous ; immobile et sans faisceau avec « animations réduites »). Un niveau prend sa place sur la **terre libre** (ni bloc, ni sol, ni
   parcelle, ni arbre ou rocher) : sans elle, le projet est refusé et dit quoi dégager ; si sa place se reprend, le port se
   redessine au plus haut niveau qui tient. Les contrats d'export d'avant sont retirés (E6).
 

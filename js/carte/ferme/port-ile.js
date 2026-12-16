@@ -26,6 +26,35 @@
   const R = BLOCS_CARTE.toits;
   // le toit : posé HAUT px au-dessus du pied des poteaux de devant (leur haut, moins son débord : port_ile.py)
   const TOIT = { haut: 44 - 5 };
+  // le faisceau du phare (faisceauPhare) : sa texture (long × large px, son pied à `pied` de sa longueur : il part de
+  // l'intérieur de la lanterne), un tour en `tour` ms, sa course aplatie de `aplati` (la vue à 45°), `derriere` : ce
+  // qu'il garde de lumière passé derrière la lanterne
+  const FAISCEAU = { key: 'faisceau_phare', long: 230, large: 60, pied: 0.02, tour: 7000, aplati: 0.55, derriere: 0.4, teinte: [255, 246, 214] };
+
+  // Le pinceau de lumière : un cône qui s'ouvre et s'efface vers le bout, plus dense au milieu, une canvas ajoutée aux
+  // textures une fois.
+  function dessinerFaisceau(textures) {
+    const { long: L, large: H, teinte } = FAISCEAU;
+    const tex = textures.createCanvas(FAISCEAU.key, L, H),
+      cx = tex.getContext(),
+      img = cx.createImageData(L, H);
+    for (let x = 0; x < L; x++) {
+      const t = x / (L - 1),
+        leLong = Math.min(1, t / 0.04) * (1 - t) ** 1.1,
+        demi = 1.5 + t * (H / 2 - 2);
+      for (let y = 0; y < H; y++) {
+        const d = Math.abs(y + 0.5 - H / 2) / demi;
+        const a = d >= 1 ? 0 : leLong * (1 - d * d) ** 0.8;
+        const i = (y * L + x) * 4;
+        img.data[i] = teinte[0];
+        img.data[i + 1] = teinte[1];
+        img.data[i + 2] = teinte[2];
+        img.data[i + 3] = Math.round(255 * a);
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    tex.refresh();
+  }
 
   F.partie({
     // Un appui sur le comptoir `h` ({ comptoir : ses cases }) : le personnage va devant lui, la fenêtre du port s'ouvre
@@ -185,12 +214,42 @@
       if (p.phare) {
         const [x, y] = p.phare.map((v) => v * T);
         pose('phare', x, y, y);
-        lumieres.push({ x, y: y - 92, sol: y, phare: true });
+        lumieres.push({ x, y: y - 87, sol: y, phare: true });   // (la lanterne : 17 px sous le haut de son image)
       }
       // (les murs de devant de la pièce : ceux de sa rangée du bas, qui cachent l'intérieur au personnage)
       const basPiece = Math.max(...p.piece.cases.map(row));
       this.portIleVu = { images, toits, toit: piece.img, piece, cabane, dedans: piece.dedans, devant: mursPiece.filter((m) => row(m.case) === basPiece), murs: [...mursPiece, ...mursCabane], lumieres, cases: p.comptoir };
       this.sunDirty = true;
+    },
+
+    // Le faisceau du phare (`l` : sa lumière, portIleVu.lumieres) : le soir, un pinceau de lumière part de sa lanterne
+    // et tourne (FAISCEAU.tour ms par tour). Vu de haut à 45°, sa course est une ellipse : tourné vers nous ou vers le
+    // large, il se raccourcit ; vers nous, il éclaire (le phare « clignote ») ; derrière la lanterne, il pâlit. Posé au
+    // -dessus du voile de la nuit (`depth`), en lumière ajoutée. `k` : son intensité (0 : éteint, le jour, ou avec
+    // « animations réduites »). → combien il est tourné vers nous (0 à 1), pour l'éclat de la lanterne.
+    faisceauPhare(l, k, time, depth) {
+      if (!k) {
+        if (l.faisceau) l.faisceau.setVisible(false);
+        return 0;
+      }
+      if (!l.faisceau) {
+        if (!this.textures.exists(FAISCEAU.key)) dessinerFaisceau(this.textures);
+        l.faisceau = this.add.image(l.x, l.y, FAISCEAU.key).setOrigin(FAISCEAU.pied, 0.5).setBlendMode(global.Phaser.BlendModes.ADD).setDepth(depth);
+        this.portIleVu.images.push(l.faisceau);
+      }
+      const a = ((time % FAISCEAU.tour) / FAISCEAU.tour) * Math.PI * 2;
+      const c = Math.cos(a),
+        s = Math.sin(a) * FAISCEAU.aplati,
+        long = Math.hypot(c, s);
+      const vers = Math.max(0, Math.sin(a)),
+        derriere = Math.sin(a) < 0 ? 1 + Math.sin(a) * (1 - FAISCEAU.derriere) : 1;
+      l.faisceau
+        .setVisible(true)
+        .setPosition(l.x, l.y)
+        .setRotation(Math.atan2(s, c))
+        .setScale(long, 1 - 0.25 * vers)
+        .setAlpha(k * derriere * (0.75 + 0.25 * vers));
+      return vers ** 6;
     },
 
     // Chaque image : le toit s'efface sous la halle, à moitié quand le personnage passe derrière.
