@@ -63,6 +63,8 @@
   // (`aplati`, la profondeur vue sur 10/16). Ses tons : du blanc chaud contre le bord au bleu pâle et froid au large.
   const ECUME = { images: 3, suite: [0, 1, 2, 1], pas: 380, serre: 2.2, large: [3.6, 4.8, 6], embruns: 3, aplati: 10 / 16, profondeur: 0.29,
     tons: [[252, 252, 246], [240, 248, 252], [224, 240, 250], [206, 230, 246], [188, 220, 242]] };
+  // le fanion du mât : FANION.images images (mat, mat_1…, port_ile.py), une toutes les FANION.pas ms
+  const FANION = { images: 4, pas: 160 };
 
   // Un bruit fixe, de 0 à 1, par tache de 2 × 2 px et par image.
   const bruitEcume = (x, y, k) => {
@@ -252,12 +254,15 @@
         return t;
       };
       // la pièce : son plancher (raccordé), ses murs, son comptoir, ses caisses et ses tonneaux
-      const sol = new Set([...p.piece.dedans, p.piece.porte]);
-      if (this.has(BLOCS_CARTE.key))
-        for (const c of sol) {
-          const m = (sol.has(c - W) ? 1 : 0) + (sol.has(c + 1) ? 2 : 0) + (sol.has(c + W) ? 4 : 0) + (sol.has(c - 1) ? 8 : 0);
-          images.push(this.add.image(col(c) * T + T / 2, (row(c) + 1) * T, BLOCS_CARTE.key, BLOCS_CARTE.sols + m).setOrigin(0.5, 1).setDepth(BLOCS_CARTE.solDepth));
-        }
+      const plancher = (bloc) => {
+        const sol = new Set([...bloc.dedans, bloc.porte]);
+        if (this.has(BLOCS_CARTE.key))
+          for (const c of sol) {
+            const m = (sol.has(c - W) ? 1 : 0) + (sol.has(c + 1) ? 2 : 0) + (sol.has(c + W) ? 4 : 0) + (sol.has(c - 1) ? 8 : 0);
+            images.push(this.add.image(col(c) * T + T / 2, (row(c) + 1) * T, BLOCS_CARTE.key, BLOCS_CARTE.sols + m).setOrigin(0.5, 1).setDepth(BLOCS_CARTE.solDepth));
+          }
+      };
+      plancher(p.piece);
       const mursPiece = murs(p.piece);
       const mid = p.comptoir[1], cy = (row(mid) + 1) * T;
       pose('halle_comptoir', col(mid) * T + T / 2, cy, cy);
@@ -265,18 +270,25 @@
       if (p.tonneaux !== null && p.tonneaux !== undefined) surCase('tonneaux', p.tonneaux);
       // l'entrée : le panneau, le mât, les lanternes (leur pied, au bord du ponton)
       if (p.panneau !== null) surCase('panneau', p.panneau);   // (l'un ou l'autre manque quand sa case est sur l'eau)
-      if (p.mat !== null) surCase('mat', p.mat);
+      // (le mât : son fanion flotte loin de la pièce, retourné quand il est à sa gauche ; il ondule, stepPortIle)
+      let mat = null;
+      if (p.mat !== null && p.mat !== undefined) {
+        const y = (row(p.mat) + 1) * T, gauche = col(p.mat) < Math.min(...p.piece.cases.map(col));
+        mat = pose('mat', col(p.mat) * T + T / 2, y, y, gauche);
+      }
       const lumieres = [];
       for (const [lx, ly] of p.lanternes) {
         pose('lanterne', lx * T, ly * T, ly * T);
         lumieres.push({ x: lx * T, y: ly * T - 31, sol: ly * T, phare: false });
       }
       const piece = toit(p.piece.cases, [...p.piece.dedans, p.piece.porte]);
-      // la cabane du pêcheur : fermée (ses murs et son toit) ; son séchoir à filets, sur ses deux cases
+      // la cabane du pêcheur : ses murs, sa porte ouverte, son plancher, son toit (qui s'efface quand on y entre) ; son
+      // séchoir à filets, sur ses deux cases
       let mursCabane = [], cabane = null;
       if (p.cabane) {
+        plancher(p.cabane);
         mursCabane = murs(p.cabane);
-        cabane = toit(p.cabane.cases, []);
+        cabane = toit(p.cabane.cases, [...(p.cabane.dedans || []), p.cabane.porte]);
         const [a, b] = p.sechoir, y = (Math.max(row(a), row(b)) + 1) * T;
         pose('sechoir', ((col(a) + col(b)) / 2) * T + T / 2, y, y);
       }
@@ -296,8 +308,10 @@
         lumieres.push({ x, y: y - 87, sol: y, phare: true });   // (la lanterne : 17 px sous le haut de son image)
       }
       // (les murs de devant de la pièce : ceux de sa rangée du bas, qui cachent l'intérieur au personnage)
-      const basPiece = Math.max(...p.piece.cases.map(row));
-      this.portIleVu = { images, toits, toit: piece.img, piece, cabane, dedans: piece.dedans, devant: mursPiece.filter((m) => row(m.case) === basPiece), murs: [...mursPiece, ...mursCabane], lumieres, cases: p.comptoir };
+      // (et ceux de la cabane : chaque bâtiment, ses murs de devant pâlissent quand le personnage est dedans)
+      const devants = (bloc, mursB, toitB) => ({ dedans: toitB.dedans, murs: mursB.filter((m) => row(m.case) === Math.max(...bloc.cases.map(row))) });
+      const batiments = [devants(p.piece, mursPiece, piece), ...(cabane ? [devants(p.cabane, mursCabane, cabane)] : [])];
+      this.portIleVu = { images, toits, toit: piece.img, piece, cabane, dedans: piece.dedans, batiments, mat, murs: [...mursPiece, ...mursCabane], lumieres, cases: p.comptoir };
       this.portIleEcume(p, formes);
       this.sunDirty = true;
     },
@@ -359,6 +373,12 @@
         const f = global.CarteKit.reduit() ? 0 : ECUME.suite[Math.floor(this.time.now / ECUME.pas) % ECUME.suite.length];
         if (String(e.ecume.frame.name) !== String(f)) e.ecume.setFrame(f);
       }
+      // (le fanion du mât ondule ; immobile avec « animations réduites »)
+      if (e && e.mat) {
+        const k = global.CarteKit.reduit() ? 0 : Math.floor(this.time.now / FANION.pas) % FANION.images,
+          nom = k ? `mat_${k}` : 'mat';
+        if (e.mat.frame.name !== nom && this.textures.get('port_ile').has(nom)) e.mat.setFrame(nom);
+      }
       if (!e || !this.fermier) return;
       const p = this.fermier.info ? this.fermier.info() : null;
       if (!p) return;
@@ -375,10 +395,13 @@
           if (Math.abs(a - but) > 0.01) t.img.setAlpha(a + (but - a) * 0.2);
           else if (a !== but) t.img.setAlpha(but);
         }
-        const dedans = e.dedans.has(ici), H = BLOCS_CARTE.hauts;
-        for (const m of e.devant) {
-          const but = dedans ? H.alpha : 1, a = m.img.alpha;
-          if (a !== but) m.img.setAlpha(Math.abs(a - but) > 0.01 ? a + (but - a) * 0.2 : but);
+        const H = BLOCS_CARTE.hauts;
+        for (const b of e.batiments) {
+          const dedans = b.dedans.has(ici);
+          for (const m of b.murs) {
+            const but = dedans ? H.alpha : 1, a = m.img.alpha;
+            if (a !== but) m.img.setAlpha(Math.abs(a - but) > 0.01 ? a + (but - a) * 0.2 : but);
+          }
         }
         return;
       }

@@ -778,7 +778,7 @@ function portIleModele() {
     panneau: d.panneau,
     mat: d.mat,
     lanternes: d.lanternes.map((l) => l.pied),
-    cabane: d.cabane ? { cases: d.cabane.cases, murs: d.cabane.murs, porte: d.cabane.porte } : null,
+    cabane: d.cabane ? { cases: d.cabane.cases, murs: d.cabane.murs, dedans: d.cabane.dedans, porte: d.cabane.porte } : null,
     sechoir: d.sechoir,
     roches: mer.roches,
     phare: mer.phare,
