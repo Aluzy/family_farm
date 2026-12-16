@@ -624,7 +624,21 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   17 h il vire de bord vers le large (`VIRAGE` h, un huitième de tour à la fois) puis s'éloigne (`LARGE` cases) jusqu'à
   disparaître ; il emporte les caisses vendues. La scène : `js/carte/ferme/voilier.js` ; le dessin : `assets/voilier.png`,
   8 vues (N, NE, E, SE, S, SO, O, NO) tirées d'une planche générée (`scripts/carte/voilier/` : le gabarit, la consigne,
-  la découpe). Il apportera la commande de la semaine (le parchemin, la caisse de dépôt) et les touristes (lots suivants).
+  la découpe). Il amènera aussi les touristes (lot suivant).
+- **La commande de la semaine** (`js/engine/commande-voilier.js`, réglages `PORT.HEBDO`) : avec le voilier quotidien,
+  chaque lundi à son arrivée (9 h ; la première fois, à son premier passage), il apporte une commande : `SORTES` (3 à
+  5) objets différents que le joueur sait produire (ses cultures récoltées, ses plats, ses bêtes : `savoirProduire`, et
+  `BASE` : bois, pierre, planche, fibre), d'une valeur au prix de l'île qui va de `VALEUR[0]` (100) au niveau 1 à
+  `VALEUR[1]` (600) au dernier niveau (± `ECART` % par objet, `QUANTITE` au plus de chacun). Tirée de la graine de la
+  partie et du numéro de la semaine (le jour 1 est un lundi). Une **caisse de dépôt** est posée sur l'avant-dernière
+  travée du ponton, du côté opposé à la halle (elle ferme sa case à la marche ; le voilier accoste de son côté quand la
+  mer le permet) ; un appui l'ouvre : le **parchemin** (`js/ui/commande-voilier.js`, le cadre `scripts/ui/parchemin.py`)
+  dit ce que demande le voilier, chaque objet **grisé** tant que la caisse ne l'a pas en entier. On y dépose depuis
+  son sac, à toute heure, en une ou plusieurs fois (la commande `port.hebdo`). Complète, elle est payée **`PAIEMENT`
+  (2) fois le prix de l'île**, à la bourse du joueur, plus **1 XP par pièce et `XP` (100)** ; la caisse montre alors un
+  ruban vert. Pas finie au lundi suivant, elle est **manquée** : ce qui est dans la caisse revient au joueur (son sac,
+  le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées)
+  comptera pour la réputation de l'île.
 - **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
   chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
   1. la halle ouverte et le ponton de bois ;

@@ -677,6 +677,19 @@ function rattraperPort(state) {
 }
 
 /**
+ * La caisse de dépôt de la commande du voilier (js/engine/commande-voilier.js) : dès le port de niveau
+ * PORT.BAC.QUOTIDIEN, sur l'avant-dernière travée du ponton, du côté opposé à la halle. → sa case, ou null.
+ * @param {object} state
+ * @param {object} d portIle(state)
+ */
+export function depotDuPort(state, d) {
+  const niveau = state && state.port && Number.isInteger(state.port.niveau) ? state.port.niveau : 1;
+  if (!d || niveau < (DATA.PORT.BAC.QUOTIDIEN || Infinity)) return null;
+  const travee = d.ponton[d.ponton.length - 2];
+  return travee ? travee[d.cote < 0 ? 2 : 1] : null;
+}
+
+/**
  * Les cases du port de l'île pour la marche : { ouvertes (le ponton sur l'eau), bloquees (les poteaux, le
  * comptoir ; aux niveaux 2 et plus : les murs de la pièce sauf sa porte, le comptoir, les caisses, les tonneaux,
  * le panneau, le mât, les lanternes, les murs de la cabane sauf sa porte, le séchoir), prises (toutes, la culée exceptée : celle du bloc) },
@@ -698,6 +711,8 @@ export function casesPortIle(state) {
           ...(d.cabane ? [...d.cabane.murs.filter((t) => t !== d.cabane.porte), ...d.sechoir] : []),
         ]
       : [...d.poteaux, ...d.comptoir];
+  const depot = depotDuPort(state, d);
+  if (depot !== null) bloquees.push(depot);
   return {
     ouvertes: d.ponton.slice(1).flatMap(([, a, b]) => [a, b]),
     bloquees,

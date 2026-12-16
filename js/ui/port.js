@@ -29,6 +29,7 @@ import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
 import { closeModal, openModal } from './modal.js';
 import { lotBtn, shopSlot, slotsHtml } from './comptoir.js';
+import { deposerDepuisParchemin } from './commande-voilier.js';
 
 /* ---------- le port : la fenêtre du commerce (l'île à bâtir, fiche I1b) ----------
 
@@ -356,6 +357,11 @@ function watchBac() {
   // (le bac et ses contrats ne se disent plus : ni notification ni cloche ; leurs avis sont vidés)
   const avisC = prendreAvisContrats(state);
   const avis = prendreAvisBac(state);
+  // (la commande de la semaine du voilier : apportée, manquée — commande-voilier.js)
+  for (const a of avis) {
+    if (a.quoi === 'hebdo') notify('⚓ Le voilier apporte la commande de la semaine : touche la caisse du ponton pour lire le parchemin.', { kind: 'info' });
+    if (a.quoi === 'hebdo-manquee') notify(`⚓ La commande de la semaine ${a.semaine} n'a pas été remplie à temps : la caisse t'a été rendue.`, { kind: 'info' });
+  }
   if (avisC.length) { persistState(); refresh(); }
   if (avis.length || r.depart || r.arrivees.length) { persistState(); refresh(); }
 }
@@ -414,6 +420,8 @@ registerActions({
     if (r.ok) notify(`↶ Repris à la ferme : ${formatQty(r.n)}.`, { kind: 'info' });
   },
   'port-honorer': (target) => {
+    // (la commande de la semaine du voilier : un dépôt dans la caisse du ponton, depuis son parchemin)
+    if (target.dataset.objet || target.dataset.tout) { deposerDepuisParchemin(target); return; }
     const r = applyResult(executer('port.honorer', { commande: target.dataset.commande, case: Math.max(0, ouPerso()) }));
     if (r.ok && r.complet === false) notify(`📦 Livré à la commande : ${DATA.OBJETS[r.commande.objet].icone} × ${r.n} (+${formatCoins(r.gain)} 💰) ; il en reste ${r.commande.quantite - r.livre} à livrer, par toi ou un autre.`, { kind: 'info' });
     else if (r.ok) notify(`📦 Commande honorée : ${DATA.OBJETS[r.commande.objet].icone} × ${r.commande.quantite} (+${formatCoins(r.gain)} 💰, dont ${formatCoins(r.prime)} de prime ; +${r.xp} XP).`, { kind: 'info' });

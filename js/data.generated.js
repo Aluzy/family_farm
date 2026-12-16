@@ -8726,6 +8726,15 @@ export const RAW_DATA = {
       "QUOTIDIEN": 5,
       "VOILIER": { "APPROCHE": 1, "LARGE": 18, "VIRAGE": 0.25 }
     },
+    "HEBDO": {
+      "SORTES": [3, 5],
+      "VALEUR": [100, 600],
+      "ECART": 20,
+      "QUANTITE": 60,
+      "PAIEMENT": 2,
+      "XP": 100,
+      "BASE": ["bois", "pierre", "planche", "fibre"]
+    },
     "COMMANDES": { "VALEUR": [50, 90, 150, 230, 340], "ECART": 30, "QUANTITE": [2, 40], "PRIME": [25, 60], "XP": 15 },
     "IMPORT": {
       "RANGS": [

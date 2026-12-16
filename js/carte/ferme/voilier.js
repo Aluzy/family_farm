@@ -23,6 +23,9 @@
   const { T } = F.C;
   const VOILIER = { key: 'voilier', file: 'voilier.png', frame: { frameWidth: 96, frameHeight: 97 }, demiLarge: 16, ecart: 4, balance: 760 };
   F.VOILIER = VOILIER;
+  // la caisse de dépôt de la commande de la semaine (scripts/carte/voilier/caisse.py) : la commande en cours, honorée
+  const DEPOT = { key: 'caisse_depot', file: 'caisse_depot.png', frame: { frameWidth: 24, frameHeight: 28 } };
+  F.DEPOT = DEPOT;
   // les vues : la proue vers N, NE, E, SE, S, SO, O, NO (la vue k : l'angle −90° + 45° × k, y vers le bas)
   const CAP = { N: 0, E: 2, S: 4, O: 6 };
   const SENS = { S: [0, 1], N: [0, -1], E: [1, 0], O: [-1, 0] };
@@ -64,8 +67,11 @@
       }
     }
     // (la mer libre le long de lui ; à égalité, loin de la digue)
+    // (la caisse de dépôt, sur une voie du ponton : de son côté, à mer égale)
+    const dc = Number.isInteger(p.depot && p.depot.case) ? p.depot.case : null;
+    const cDepot = dc === null ? 0 : d[0] === 0 ? ((dc % W) * T > rx ? 1 : -1) : (Math.floor(dc / W) * T > ry ? 1 : -1);
     const note = (c) => {
-      let n = c.test.filter(([x, y]) => mer(x, y)).length * 100;
+      let n = c.test.filter(([x, y]) => mer(x, y)).length * 100 + (cDepot && (c.b[0] || c.b[1]) === cDepot ? 50 : 0);
       for (const [x, y] of roches) n += Math.hypot(x * T - c.x, y * T - c.y) / T;
       return n;
     };
@@ -81,7 +87,8 @@
     // Le voilier du modèle (model.portIle.voilier), et l'heure du modèle : retenus pour stepVoilier.
     syncVoilier(p, heure) {
       const v = p && p.voilier;
-      const cle = v ? `${p.racine},${p.sens},${(p.roches || []).length},${(p.eau || []).length}` : '';
+      this.syncDepot(p);
+      const cle = v ? `${p.racine},${p.sens},${(p.roches || []).length},${(p.eau || []).length},${p.depot ? p.depot.case : ''}` : '';
       if (cle !== this.voilierCle) {
         this.voilierCle = cle;
         this.voilierPlace = v ? placeAQuai(p, this.grid.cols) : null;
@@ -92,6 +99,42 @@
         this.voilierA = this.time.now;
       }
       if (!v && this.voilierImg) this.voilierImg.setVisible(false);
+    },
+
+    // La caisse de dépôt du modèle (model.portIle.depot : { case, faite }), posée sur sa case du ponton (ou ôtée).
+    syncDepot(p) {
+      const dp = p && p.depot;
+      if (!dp || !this.textures.exists(DEPOT.key)) {
+        if (this.depotImg) this.depotImg.setVisible(false);
+        this.depotCase = null;
+        return;
+      }
+      const W = this.grid.cols,
+        x = (dp.case % W) * T + T / 2,
+        y = Math.floor(dp.case / W) * T + T;
+      if (!this.depotImg) this.depotImg = this.add.image(0, 0, DEPOT.key, 0).setOrigin(0.5, 1);
+      this.depotImg.setVisible(true).setFrame(dp.faite ? 1 : 0).setPosition(x, y).setDepth(y);
+      this.depotCase = dp.case;
+    },
+
+    // Un appui sur la caisse de dépôt (sa case, ou celle du dessus où monte son image) → { depot } (hitAt), ou null.
+    depotAt(t) {
+      const c = this.depotCase;
+      if (c == null || t < 0 || (this.ctx.lastModel && this.ctx.lastModel.bati)) return null;
+      return t === c || t === c - this.grid.cols ? { depot: c } : null;
+    },
+
+    // La caisse touchée : le personnage va à côté d'elle (l'autre voie du ponton), le parchemin de la commande s'ouvre.
+    depotTouche(c) {
+      const W = this.grid.cols,
+        p = this.ctx.lastModel && this.ctx.lastModel.portIle;
+      if (p && this.fermier && this.fermier.goTo) {
+        const vertical = p.sens === 'S' || p.sens === 'N';
+        const r = p.racine,
+          voisin = vertical ? (c % W === r % W ? c + 1 : c - 1) : Math.floor(c / W) === Math.floor(r / W) ? c + W : c - W;
+        this.fermier.goTo((voisin % W) * T + T / 2, Math.floor(voisin / W) * T + T / 2);
+      }
+      this.ctx.bridge.act('stage-open', { window: 'commande' });
     },
 
     // Chaque image : sa place à l'heure qu'il est (au large, à quai, en virant, en partant), ou caché.

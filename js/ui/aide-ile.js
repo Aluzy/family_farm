@@ -79,7 +79,7 @@ export function ficheIle(state) {
 // Les règles principales d'À propos qui changent sur l'île : { commerce, paliers }.
 export function reglesIle(state) {
   return {
-    commerce: `Le port, bâti sur la rive : il achète tout ce qui se vend, au prix de vente et sans limite, et ne vend rien. Le bac y passe tous les ${n(DATA.PORT.BAC.PERIODE)} jours, puis chaque jour en voilier dès le port de niveau ${n(DATA.PORT.BAC.QUOTIDIEN)} (de ${n(DATA.PORT.BAC.HEURES[0])} h à ${n(DATA.PORT.BAC.HEURES[1])} h) : il emporte ce qui a été vendu. Les villageois arrivent sur la place, travaillent pour la ferme et gardent une part de ce qu'ils produisent ; leurs commerces vendent ce que le port ne vend pas.`,
+    commerce: `Le port, bâti sur la rive : il achète tout ce qui se vend, au prix de vente et sans limite, et ne vend rien. Le bac y passe tous les ${n(DATA.PORT.BAC.PERIODE)} jours, puis chaque jour en voilier dès le port de niveau ${n(DATA.PORT.BAC.QUOTIDIEN)} (de ${n(DATA.PORT.BAC.HEURES[0])} h à ${n(DATA.PORT.BAC.HEURES[1])} h) : il emporte ce qui a été vendu ; le voilier apporte chaque lundi une commande, à remplir dans la caisse du ponton (payée ${n(DATA.PORT.HEBDO.PAIEMENT)} fois le prix de l'île). Les villageois arrivent sur la place, travaillent pour la ferme et gardent une part de ce qu'ils produisent ; leurs commerces vendent ce que le port ne vend pas.`,
     paliers: `${chapterCount(state)} paliers disent comment l'île se bâtit : s'installer, vendre au port, accueillir, élever, faire travailler, ouvrir un commerce, un village de dix ; le dernier ouvre le jeu libre.`,
   };
 }

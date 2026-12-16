@@ -170,6 +170,7 @@
           L.json('port_ile_cases', v('port_ile.json'));
           // son voilier de commerce (scripts/carte/voilier/decoupe.py, js/carte/ferme/voilier.js)
           L.spritesheet(F.VOILIER.key, v(F.VOILIER.file), F.VOILIER.frame);
+          L.spritesheet(F.DEPOT.key, v(F.DEPOT.file), F.DEPOT.frame);
           // l'île de 300 × 300 : ses cultures sauvages et ses fruitiers (js/carte/ferme/vegetation.js)
           if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_hd', v('crops_hd.png')); L.image('ile_fruitiers', v('verger.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
         }
@@ -1049,6 +1050,9 @@
         // (le comptoir du port de l'île : port-ile.js)
         const pc = this.portIleComptoirAt ? this.portIleComptoirAt(this.tileAtPoint(wx, wy)) : null;
         if (pc) return pc;
+        // (la caisse de dépôt de la commande du voilier, sur le ponton : voilier.js)
+        const dp = this.depotAt ? this.depotAt(this.tileAtPoint(wx, wy)) : null;
+        if (dp) return dp;
         // planter un arbre (js/carte/ferme/plantation.js) : la case touchée, rien d'autre
         if (this.plantation) { const c = this.tileAtPoint(wx, wy); return c >= 0 ? { plante: c } : null; }
         // la ferme générée, en mode Construire : la case touchée (poser, reprendre), rien d'autre
@@ -1313,6 +1317,7 @@
         if (hit.villageois) { this.villageoisParle(hit.villageois); return; }   // (fiche I3b : sa bulle, villageois.js)
         if (hit.invite) { const G = this.invitesVus; if (G) this.inviteBulle(hit.invite, (G.paroles.table || [])[Math.floor(Math.random() * (G.paroles.table || []).length)], 4500); return; }
         if (hit.comptoir) { this.comptoirTouche(hit.comptoir); return; }
+        if (hit.depot !== undefined) { this.depotTouche(hit.depot); return; }
         if (hit.pile) { if (this.fermier && !(this.ctx.lastModel && this.ctx.lastModel.coucher)) this.fermier.fetch(hit.pile); return; }   // il va au lit ou il dort : rien
         if (hit.window) { this.ctx.bridge.act('stage-open', Number.isInteger(hit.bloc) ? { window: hit.window, bloc: hit.bloc } : { window: hit.window }); return; }
         if (hit.hoe) { K.vibre('houe'); this.ctx.bridge.act('hoe', { zone: hit.hoe.zone, case: hit.hoe.case }); return; }
