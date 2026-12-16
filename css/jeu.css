@@ -3233,6 +3233,56 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sac-ranger img { width: 32px; height: 32px; image-rendering: pixelated; }
 .sac-ranger:active { transform: translateY(1px); }
 .sac-ranger.loin { opacity: 0.45; }
+/* La sacoche (le sac ouvert, js/ui/sac.js) : un sac de cuir en pixels doublés (scripts/ui/sacoche.py) : le rabat
+   et ses onglets, le corps qui s'allonge (un motif qui se répète), le bas et sa fiche de daim (l'objet choisi). */
+.sac-grille.sacoche {
+  width: 344px; max-width: none; max-height: none; overflow: visible; padding: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 6px 6px rgba(20, 10, 4, 0.5)); color: #f8e8c8;
+  image-rendering: pixelated;
+}
+.sacoche-haut { position: relative; height: 128px; background: url('../assets/ui/sacoche_haut.png') 0 0 / 344px 128px no-repeat; image-rendering: pixelated; }
+.sacoche-onglets { position: absolute; left: 22px; right: 22px; top: 16px; display: flex; justify-content: space-between; }
+.sacoche-onglet {
+  width: 44px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 1.3rem; cursor: pointer;
+  background: #6b3d1e; border: 2px solid #1c0d06; border-radius: 6px;
+  box-shadow: inset 2px 2px 0 rgba(255, 214, 160, 0.25), inset -2px -2px 0 rgba(20, 8, 2, 0.4);
+}
+.sacoche-onglet .px { --pxs: 32px; }
+.sacoche-onglet.ouvert { background: #d6a84a; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; transform: translateY(2px); }
+.sacoche-poche { position: absolute; left: 0; right: 0; top: 22px; margin: 0; text-align: center; font-weight: 700; font-size: 1.05rem; text-shadow: 0 2px 0 #1c0d06; }
+.sacoche .sac-grille-titre { position: absolute; left: 18px; right: 18px; top: 92px; margin: 0; text-shadow: 0 2px 0 #1c0d06, 1px 0 0 #1c0d06; }
+.sacoche-cases { align-self: center; font-size: 0.8rem; opacity: 0.85; }
+.sacoche .sac-ranger, .sacoche .sac-bascule { width: 32px; height: 32px; min-width: 32px; border: 2px solid #1c0d06; border-radius: 6px; background: #d6a84a; color: #2a1608; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; text-shadow: none; }
+.sacoche .sac-bascule { width: auto; }
+.sacoche .sac-ranger img { width: 24px; height: 24px; }
+.sacoche-corps {
+  background: url('../assets/ui/sacoche_corps.png') 0 0 / 344px 56px repeat-y local; image-rendering: pixelated;
+  padding: 2px 16px 4px; max-height: max(104px, calc(70vh - 252px)); overflow-y: auto; scrollbar-width: none;
+}
+.sacoche .inv-slots { grid-template-columns: repeat(6, 48px); gap: 4px; margin: 0; }
+.sacoche .inv-slot {
+  width: 48px; height: 48px; border: 0; border-radius: 0; box-shadow: none;
+  background: url('../assets/ui/sacoche_case.png') 0 0 / 48px 48px; image-rendering: pixelated;
+}
+.sacoche .inv-slot.choisi::after { content: ''; position: absolute; inset: -4px; background: url('../assets/ui/sacoche_case_choisie.png') 0 0 / 56px 56px; image-rendering: pixelated; pointer-events: none; }
+.sacoche .sac-vide { opacity: 1; }
+.sacoche-bas { position: relative; height: 124px; background: url('../assets/ui/sacoche_bas.png') 0 0 / 344px 124px no-repeat; image-rendering: pixelated; }
+.sacoche-fiche {
+  position: absolute; left: 22px; top: 10px; width: 300px; height: 88px; margin: 0; box-sizing: border-box; padding: 6px 4px;
+  display: flex; align-items: center; gap: 8px; color: #3a2210; text-shadow: none;
+}
+.sacoche-fiche.vide { justify-content: center; font-style: italic; opacity: 0.8; }
+.sacoche-fiche-icone { font-size: 2rem; line-height: 1; flex: none; }
+.sacoche-fiche-icone .px { --pxs: 32px; }
+.sacoche-fiche-texte { flex: 1; min-width: 0; line-height: 1.25; overflow: hidden; }
+.sacoche-fiche-texte b { font-size: 0.95rem; }
+.sacoche-fiche-texte small { display: inline-block; }
+.sacoche-fiche-texte small::first-letter { text-transform: uppercase; }
+.sacoche-fiche-n { font-weight: 700; color: #6b3d1e; }
+.sacoche-fiche-boutons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; flex: none; max-width: 150px; }
+.sacoche-fiche-boutons .btn:first-child:not([data-action='sac-epingler']) { flex-basis: 100%; }
+.sacoche-fiche .btn { min-height: 0; min-width: 0; width: auto; white-space: nowrap; padding: 4px 8px; font-size: 0.8rem; background: #d6a84a; color: #2a1608; border: 2px solid #1c0d06; border-radius: 6px; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; }
 /* (la bascule sac / poche à graines, à côté de « tout ranger ») */
 .sac-boutons { display: flex; gap: 6px; flex: none; }
 .sac-bascule { width: auto; min-width: 40px; padding: 0 6px; display: flex; gap: 3px; font-size: 1.1em; }

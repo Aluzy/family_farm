@@ -392,6 +392,13 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   s'en est éloigné, puis y revient. Un objet sans image au sol s'y montre par son
   icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre dans **la roue du sac**, en bas à gauche
   (F22 ; `js/ui/sac.js`) ; les coffres ne s'y montrent pas. Le sac n'est limité qu'en jeu (la carte a son personnage).
+  **Le sac ouvert est une sacoche de cuir** (« Tout le sac » ; un dessin en pixels doublés, `scripts/ui/sacoche.py`,
+  `assets/ui/sacoche_*.png`) : sur le rabat, **six onglets** (Tout, Récoltes, Cuisine, Graines, Matériaux, Équipement ;
+  un « produit » va en Cuisine s'il se mange, aux Matériaux sinon) ; au milieu ses cases ; en bas, sur une pièce de
+  daim, **l'objet choisi** (un appui sur une case) : son nom, combien, ses calories ou sa famille, son geste (Planter,
+  Manger), l'épingle de la roue et « ⋯ » (sa fiche entière, comme un second appui sur la case). La poche à graines
+  s'ouvre dans la même sacoche, son nom sur le rabat. (Les deux autres maquettes, `scripts/ui/maquettes/` : le
+  parchemin roulé servira aux commandes du port.)
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
   (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
   `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente
