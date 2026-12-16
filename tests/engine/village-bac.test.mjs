@@ -9,6 +9,9 @@ import { choisirProjet } from '../../js/engine/ile/projets.js';
 import { acheterAuPort, agrandirPort, avancerBac, awakeMsAtHour, bacAQuai, catalogueImport, chargerPortage, commanderImport, commandesDuBac, comptoirDuPort, contenuPort, createNewGame, DATA, enVenteAuPort, etalPort, etatBac, executerCommande, honorerCommande, jourDeBac, niveauPort, paiementCommande, plafondVillageois, portDe, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice, tirerCommandes, vendreAuPort } from '../../js/engine/index.js';
 import { jourDeBac as jourDuVillageois } from '../../js/engine/villageois.js';
 import { assert, assertEqual, fonderVillage, reach, setInv, test } from './aide.mjs';
+import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
+import { retirerObjet } from '../../js/engine/ile/vie.js';
+import { dispositionPortIle, refusPlacePort } from '../../js/engine/ile/port-ile.js';
 
 const B = DATA.PORT.BAC;
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -196,6 +199,11 @@ test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai 
   assert(/projet du village/.test(executerCommande(s, { id: 'a', type: 'port.agrandir', args: { case: ou } }).error));
   const plafond = plafondVillageois(s), quai = contenuPort(niveauPort(s)).quai;
   economie(s).bourse = prix.pieces;
+  // (le niveau 2 prend sa place sur la terre libre, docs/jeu.md § 9.4 : le joueur la dégage d'abord)
+  assert(/dégage la place/.test(refusPlacePort(s) || ''), 'sa place à dégager');
+  const ile = ileDeLaPartie(s), p = s.portIle;
+  for (const t of dispositionPortIle(ile.n, p.case, p.sens, p.cote, 2).terre) if (t !== p.case && ile.objet[t]) retirerObjet(ile, t);
+  assertEqual(refusPlacePort(s), null, 'sa place dégagée');
   assert(choisirProjet(s, 'port').ok);
   assertEqual(s.pieces, prix.pieces + 10, 'le joueur ne paie rien');
   assertEqual(economie(s).bourse, 0, 'la bourse du village paie');

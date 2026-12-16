@@ -611,8 +611,17 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
 - **Le bac** passe tous les `PORT.BAC.PERIODE` (3) jours ; il emporte les caisses vendues. Il n'apporte ni import, ni
   villageois, ni **commandes** sur l'île (`bac.js` ; le comptoir ne fait que vendre, et l'objectif du jour « honorer
   les commandes du bac » est retiré).
-- **Développer le port** est un projet du village (§ 9.6) : un quai plus long. Les contrats
-  d'export d'avant sont retirés (E6).
+- **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
+  chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
+  1. la halle ouverte et le ponton de bois ;
+  2. une **pièce close** en rondins (les murs et la porte du mur en bois), le comptoir dedans, un plancher, un toit de
+     tuiles qui s'efface quand on y entre ; devant, le panneau, deux lanternes et le mât ;
+  3. une pièce plus grande, et le **ponton de pierre** (la chape et la face du mur en pierre) ;
+  4. en plus, la **cabane du pêcheur** (4 × 3, fermée : on n'y entre pas) et son séchoir à filets ;
+  5. en plus, une **digue** de rochers et un **phare** sur la mer (ils ne se dessinent que sur la mer).
+  Le soir, les lanternes et le phare éclairent. Un niveau prend sa place sur la **terre libre** (ni bloc, ni sol, ni
+  parcelle, ni arbre ou rocher) : sans elle, le projet est refusé et dit quoi dégager ; si sa place se reprend, le port se
+  redessine au plus haut niveau qui tient. Les contrats d'export d'avant sont retirés (E6).
 
 ### 9.5 Les commerces d'artisans
 

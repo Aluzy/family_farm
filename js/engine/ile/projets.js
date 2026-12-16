@@ -25,6 +25,7 @@ import { monterPortParLeVillage, prochainNiveau } from '../bac.js';
 import { economie, payerParLeVillage } from './economie.js';
 import { estPartieIle } from './jeu.js';
 import { casePort, niveauPlace } from './village.js';
+import { refusPlacePort } from './port-ile.js';
 
 const P = () => DATA.ILE.PROJETS;
 const refus = (error) => ({ ok: false, error });
@@ -68,6 +69,8 @@ export function refusProjet(state, sorte) {
   if (d.apres && !projetFait(state, d.apres)) return `Il faut d'abord : ${P()[d.apres].nom.toLowerCase()}.`;
   if (sorte === 'port' && casePort(state) === null) return "Il faut d'abord le port : son comptoir au bord de la mer.";
   if (sorte === 'port' && prixProjet(state, sorte) === null) return 'Le port est à son dernier niveau.';
+  // (le port grandit à chaque niveau : sa pièce, sa cabane prennent de la terre libre, js/engine/ile/port-ile.js)
+  if (sorte === 'port') return refusPlacePort(state);
   return null;
 }
 
