@@ -31,7 +31,7 @@ import { fermerSac } from './sac.js';
 // sur le rond, la roue ouverte, la referme sans rien changer. On n'arrose (d'un appui sur une culture ou
 // en glissant) que l'arrosoir pris ; aller au puits la met au centre (js/ui/arrosoir.js). Le cheval : monter en selle ou en descendre, le centre ne change pas.
 export let roueOuverte = false;
-/** La roue des outils se referme (la roue du sac s'ouvre : js/ui/sac.js). */
+/** La roue des outils se referme (le sac s'ouvre : js/ui/sac.js). */
 export function fermerRoueOutils() {
   roueOuverte = false;
 }
