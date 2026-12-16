@@ -219,6 +219,7 @@
         if (global.CarteJeu && global.CarteJeu.prechauffe) {
           this.time.delayedCall(4000, () => global.CarteJeu.prechauffe([...(this.eauPrechauffe ? this.eauPrechauffe() : []), ...global.CarteJeu.tachesLots(this)]));
         }
+        this.triPresqueRange();
         this.cameras.main.setBackgroundColor('#6a8157'); // vert de l'herbe de la carte
         this.cameras.main.roundPixels = false;
         this.makePlaceholders();
@@ -720,6 +721,32 @@
       hasardDe(id) {
         const g = (this.ctx.monde && this.ctx.monde.graine) || '', j = (this.ctx.lastModel && this.ctx.lastModel.jour) || 0;
         return K.hasard(K.graine(g + ':' + j + ':' + id));
+      }
+
+      // Le tri des images par profondeur (Phaser : DisplayList.depthSort, à chaque image où une profondeur a changé,
+      // ≈ 1 100 images, le personnage et les villageois qui marchent le demandent presque à chaque image) : la liste
+      // est presque toujours déjà rangée, ou à quelques images près. Un passage la vérifie ; quelques images à
+      // reprendre se rangent par insertion (stable, comme le tri de Phaser) ; beaucoup (la réserve qui revient,
+      // decor.js cullScene), le tri stable du navigateur. Le même ordre qu'avant, sans retrier ce qui est rangé.
+      triPresqueRange() {
+        const L = this.sys.displayList;
+        if (!L || !L.depthSort) return;
+        L.depthSort = function () {
+          if (!this.sortChildrenFlag) return;
+          this.sortChildrenFlag = false;
+          const a = this.list, n = a.length;
+          let desordres = 0;
+          for (let i = 1; i < n; i++) if (a[i - 1]._depth > a[i]._depth && ++desordres > 32) break;
+          if (!desordres) return;
+          if (desordres > 32) { a.sort((x, y) => x._depth - y._depth); return; }
+          for (let i = 1; i < n; i++) {
+            const o = a[i], d = o._depth;
+            let j = i - 1;
+            if (a[j]._depth <= d) continue;
+            while (j >= 0 && a[j]._depth > d) { a[j + 1] = a[j]; j--; }
+            a[j + 1] = o;
+          }
+        };
       }
 
       // La vue suit-elle le personnage ? Dehors, dès qu'il est sur la carte (sans lui, la vue

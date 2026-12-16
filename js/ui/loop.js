@@ -14,7 +14,7 @@ import { persistState } from './storage.js';
 import { showConsentBanner } from './consent.js';
 import { consentBannerDue, modalRoot, storyOpen } from './calme.js';
 import { actionNightStart, wakeUp } from './game-actions.js';
-import { lastRenderAt, render, renderScheduled, setLastRenderAt, setRenderScheduled, setVeilleDemandee, veilleDemandee } from './render.js';
+import { lastRenderAt, render, renderScheduled, renderSuite, setLastRenderAt, setRenderScheduled, setVeilleDemandee, veilleDemandee } from './render.js';
 import { mesurer } from './chrono.js';
 import { watchChapters } from './chapitres.js';
 import { watchLevels } from './niveaux.js';
@@ -274,10 +274,12 @@ export function scheduleRender() {
 }
 
 export function renderLoop(now) {
+  // (la carte du dernier rendu étalé, une image après l'autre : js/ui/stage.js suiteCarte)
+  if (renderSuite()) return;
   if (renderScheduled && now - lastRenderAt >= RENDER_THROTTLE_MS) {
     setRenderScheduled(false);
     setLastRenderAt(now);
-    render();
+    render(true);
   }
 }
 

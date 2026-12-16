@@ -3,7 +3,7 @@ import {
 } from './store.js';
 import { objectifsARevoir } from '../engine/campaign.js';
 import { renderTestPanel } from './testmode.js';
-import { renderStage, stageUsable } from './stage.js';
+import { carteEnAttente, renderStage, stageUsable, suiteCarte } from './stage.js';
 import {
   applyAnchor, renderIndicators, renderSleepBar, renderStageWindow, renderTabbar, renderTabContent,
   setMaisonTab, setStageWindow,
@@ -41,13 +41,20 @@ export function setLastRenderAt(value) {
 
 /* ---------- rendu ---------- */
 
-export function render() {
+// (`etale` : le rendu régulier de la boucle, la carte faite aux deux images suivantes, renderSuite ; js/ui/stage.js
+// suiteCarte)
+export function render(etale = false) {
   // Un rendu ne change pas la partie : il se fait en un seul « lot » (js/engine/blocs.js enLot). Ce qui parcourt tous
   // les blocs posés (les asperseurs, les cases couvertes, les locaux des commerces…) n'y est calculé qu'une fois, et
   // non à chaque parcelle ou case qui le demande (sur une grande île, des dizaines de millisecondes à chaque rendu).
-  mesurer('interface : rendu', () => (state ? enLot(state, rendre) : rendre()));
+  mesurer('interface : rendu', () => (state ? enLot(state, () => rendre(etale)) : rendre(etale)));
 }
-function rendre() {
+// La suite d'un rendu étalé, à cette image : vrai s'il y en avait une.
+export function renderSuite() {
+  if (!carteEnAttente()) return false;
+  return mesurer('interface : rendu', () => (state ? enLot(state, suiteCarte) : suiteCarte()));
+}
+function rendre(etale) {
   // Un onglet non débloqué (sauvegarde importée, par exemple) retombe sur la Ferme.
   if (!tabAvailable(activeTab)) setActiveTab('ferme');
   // Avec la carte, Famille et Livre de recette n'existent que comme
@@ -70,7 +77,7 @@ function rendre() {
   renderTabbar();
   renderTabContent();
   renderSleepBar();
-  renderStage();
+  renderStage(etale);
   renderStageWindow();
   applyAnchor();
   renderTutorial();

@@ -625,3 +625,23 @@ avant le rendu dans un lot, ci-dessus) et un canvas dessiné à la densité 2,53
 **La mesure** (Chromium sans carte graphique, 412 × 900, en faisant le tour des côtes de l'île) : la pire image du
 système `eau` passe de ≈ 80 ms à ≈ 19 ms. Le modèle de la carte, dans un lot : ≈ 6,5 ms par rendu. Le gain sur le
 téléphone est à mesurer avec « 📏 Mesures ».
+
+## Le rendu étalé, les herbes par petits bouts, le tri presque rangé (2026-12-16)
+
+**Le constat** (le rapport du téléphone de référence après les deux corrections ci-dessus, qualité « normale ») : 52,7
+images par seconde, mais 8,1 % d'images lentes (budget : 5 %). Le rendu régulier de la page, 5 fois par seconde,
+faisait d'un coup le modèle de la carte et son envoi à la scène (≈ 20 ms) : à 53 images par seconde, presque toutes
+les images lentes. Une image de 177 ms dans le système `herbes` : une région du sol peinte fait refaire d'un coup les
+touffes de centaines de sources. Et le tri des images par profondeur, 52 fois par seconde, sur ≈ 1 100 images.
+
+**Ce qui a changé** :
+- le rendu régulier (`render(true)`, `js/ui/loop.js`) est étalé sur trois images : la page, puis le modèle de la carte,
+  puis son envoi à la scène (`suiteCarte`, `js/ui/stage.js` ; `renderSuite`, `js/ui/render.js`). Un geste (`refresh`)
+  fait toujours tout tout de suite, et jette un modèle en attente ;
+- les touffes d'herbe à refaire le sont `HERBES_BUDGET_MS` (4 ms) par image au plus (`js/carte/ferme/herbes.js`) : au-delà,
+  une source garde ses anciennes touffes, une nouvelle attend l'image suivante (`herbesSuite`) ;
+- le tri par profondeur de la scène (`triPresqueRange`, `js/farm-stage.js`) vérifie d'abord la liste ; quelques images
+  à reprendre se rangent par insertion, beaucoup par le tri stable du navigateur. Le même ordre qu'avec Phaser.
+
+**La mesure** (Chromium sans carte graphique, 412 × 900, la partie du jour 140, 20 s, le temps de chaque pas de la
+boucle) : les pas de plus de 16 ms passent de 81 à 41, le 95ᵉ centile de 20,8 à 16,7 ms, le plus long de 200 à 144 ms.

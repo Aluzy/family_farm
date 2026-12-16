@@ -30,6 +30,10 @@
   const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
   // (le sol seul a changé : les touffes refaites au plus une fois par HERBES_MS)
   const HERBES_MS = 500;
+  // (le temps donné aux touffes à refaire à chaque image, en ms : une région du sol peinte d'un coup touche des
+  // centaines de sources, 150 ms d'un seul tenant sur le téléphone de référence ; le reste attend l'image suivante,
+  // avec ses anciennes touffes, docs/perf.md)
+  const HERBES_BUDGET_MS = 4;
 
   // Des nombres au hasard, toujours les mêmes pour une même graine (les touffes ne bougent pas
   // d'un dessin à l'autre).
@@ -46,25 +50,35 @@
     // touche le rectangle d'herbe qu'elle lit. Une rangée (une couche, son canevas) n'est refaite que si
     // ses sources ont changé. Le sol seul a changé (on marche, des morceaux se peignent) : au plus une
     // fois par HERBES_MS.
+    // Les sources à refaire le sont HERBES_BUDGET_MS par image au plus : au-delà, une source gardée garde ses
+    // anciennes touffes, une nouvelle attend, et la suite (herbesSuite : les morceaux du sol peints qui restent à
+    // voir, les sources déjà refaites pour eux) se fait à l'image suivante.
     syncHerbes() {
       if (!this.blocks && !this.floors) return;
       const formes = (this.blocsN || 0) + ',' + (this.floorsN || 0);
       const cle = formes + ',' + (this.solPeint || 0);
-      if (cle === this.herbesCle) return;
+      const suite = this.herbesSuite;
+      if (!suite && cle === this.herbesCle) return;
       const now = performance.now();
-      if (formes === this.herbesFormes && now - (this.herbesT || 0) < HERBES_MS) return;
+      if (!suite && formes === this.herbesFormes && now - (this.herbesT || 0) < HERBES_MS) return;
       this.herbesCle = cle;
       this.herbesFormes = formes;
       this.herbesT = now;
-      const sales = this.solSale || [];
+      this.herbesSuite = null;
+      const nouvelles = this.solSale || [], anciennes = suite ? suite.anciennes : [], refaites = suite ? suite.refaites : new Set();
       this.solSale = [];
-      const touche = (q) => q && sales.some((m) => m.x < q.x + q.w && m.x + m.w > q.x && m.y < q.y + q.h && m.y + m.h > q.y);
+      const dans = (q, L) => q && L.some((m) => m.x < q.x + q.w && m.x + m.w > q.x && m.y < q.y + q.h && m.y + m.h > q.y);
       const avant = this.herbesSources || new Map(), sources = new Map();
+      let reste = false;
       // La source `id` (ses touffes faites par `faire`, qui renvoie { k, profondeur, pixels, rect }) :
       // gardée, ou refaite.
       const source = (id, faire) => {
         let r = avant.get(id);
-        if (!r || touche(r.rect)) { this.herbesV = (this.herbesV || 0) + 1; r = faire(); r.v = this.herbesV; }
+        if (!r || dans(r.rect, nouvelles) || (!refaites.has(id) && dans(r.rect, anciennes))) {
+          if (performance.now() - now > HERBES_BUDGET_MS) { reste = true; if (r) sources.set(id, r); return; }
+          this.herbesV = (this.herbesV || 0) + 1; r = faire(); r.v = this.herbesV;
+          refaites.add(id);
+        }
         sources.set(id, r);
       };
       const cols = this.grid.cols, B = this.blocks || new Map();
@@ -147,6 +161,7 @@
         });
       }
       this.herbesSources = sources;
+      if (reste) this.herbesSuite = { anciennes: anciennes.concat(nouvelles), refaites };
 
       // les couches (une par rangée et par genre) : leurs sources, dans l'ordre ; la première donne
       // la profondeur
