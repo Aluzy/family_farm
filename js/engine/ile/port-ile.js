@@ -25,6 +25,7 @@
 
 import { BIOMES, SOL_BIOME } from './reglages.js';
 import { ileDeLaPartie, estPartieIle } from './jeu.js';
+import { degagerCase } from './vie.js';
 import { DATA } from '../catalog.js';
 
 export const LONG_PONTON = 8;
@@ -309,7 +310,8 @@ export function placeDuNiveau(state, ile, p, niveau) {
   const d = dispositionPortIle(ile.n, p.case, p.sens, p.cote, niveau);
   if (!d) return "Le port n'a pas la place de grandir ici : il touche le bord de l'île.";
   // (le port ne prend que sa culée dans les blocs : le reste de ses cases, posé sur rien, reste libre, js/engine/blocs.js ;
-  // celles d'un niveau d'en dessous ne sont donc pas exemptées : un arbre y pousse si ce niveau n'a jamais été dessiné)
+  // celles d'un niveau d'en dessous ne sont donc pas exemptées. Les arbres, les rochers, les plantes ne gênent pas : le
+  // port les dégage en grandissant, portIle)
   const biome = (t) => BIOMES[SOL_BIOME[ile.sol[t]]];
   const parcelles = new Set(
     [...((state.potager && state.potager.parcelles) || []), ...((state.serre && state.serre.parcelles) || [])].map(
@@ -322,23 +324,35 @@ export function placeDuNiveau(state, ile, p, niveau) {
     if (biome(t) === 'mer' || biome(t) === 'lac')
       return "Le port grandit sur la terre : sa pièce et ses abords ne tiennent pas ici, au bord de l'eau.";
     if (t === p.case) continue;
-    if (ile.bloque[t] || B[t] || S[t] || parcelles.has(t))
-      return 'Le port grandit : dégage la place autour de sa pièce (ce qui y est posé, planté, construit).';
+    if (B[t] || S[t] || parcelles.has(t))
+      return 'Le port grandit : dégage la place autour de sa pièce (ce qui y est posé, construit, cultivé).';
   }
   return null;
 }
 
 /**
- * Le niveau auquel le port se dessine : le niveau du port, ou le plus haut d'en dessous qui a sa place (placeDuNiveau).
+ * Comment le port se dessine : { niveau, cote }. Le niveau du port, ou le plus haut d'en dessous qui a sa place
+ * (placeDuNiveau) ; aux niveaux 2 à 5, la pièce va du côté de la halle, ou de l'autre si elle n'y tient pas.
+ * @param {object} state
+ * @param {object} ile
+ * @param {object} p state.portIle
+ */
+export function planDessine(state, ile, p) {
+  const N = DATA.PORT.NIVEAUX.length,
+    voulu = state.port && Number.isInteger(state.port.niveau) ? state.port.niveau : DATA.PORT.NIVEAU_DEPART;
+  for (let k = Math.max(1, Math.min(N, voulu)); k > 1; k--)
+    for (const cote of [p.cote, -p.cote]) if (!placeDuNiveau(state, ile, { ...p, cote }, k)) return { niveau: k, cote };
+  return { niveau: 1, cote: p.cote };
+}
+
+/**
+ * Le niveau auquel le port se dessine (planDessine).
  * @param {object} state
  * @param {object} ile
  * @param {object} p state.portIle
  */
 export function niveauDessine(state, ile, p) {
-  const N = DATA.PORT.NIVEAUX.length,
-    voulu = state.port && Number.isInteger(state.port.niveau) ? state.port.niveau : DATA.PORT.NIVEAU_DEPART;
-  for (let k = Math.max(1, Math.min(N, voulu)); k > 1; k--) if (!placeDuNiveau(state, ile, p, k)) return k;
-  return 1;
+  return planDessine(state, ile, p).niveau;
 }
 
 /**
@@ -388,10 +402,13 @@ export function portIle(state) {
   if (!state.blocs || state.blocs[p.case] !== DATA.ILE.VILLAGE.PORT) return null;
   const ile = ileDeLaPartie(state);
   if (!ile) return null;
-  return (
-    dispositionPortIle(ile.n, p.case, p.sens, p.cote, niveauDessine(state, ile, p)) ||
-    dispositionPortIle(ile.n, p.case, p.sens, p.cote)
-  );
+  const { niveau, cote } = planDessine(state, ile, p);
+  const d =
+    dispositionPortIle(ile.n, p.case, p.sens, cote, niveau) || dispositionPortIle(ile.n, p.case, p.sens, p.cote);
+  // (sa terre dégagée : les arbres, les rochers, les plantes qui y ont poussé s'en vont, une partie d'avant comprise)
+  if (d && d.niveau > 1)
+    for (const t of d.terre) if (t !== p.case && (ile.objet[t] || ile.bloque[t])) degagerCase(ile, t);
+  return d;
 }
 
 // Une partie d'avant le ponton (le comptoir seul, deux cases sur la rive) : son port prend la place qu'il trouve à
@@ -476,5 +493,8 @@ export function refusPlacePort(state) {
   const ile = ileDeLaPartie(state),
     N = DATA.PORT.NIVEAUX.length,
     n = state.port && Number.isInteger(state.port.niveau) ? state.port.niveau : DATA.PORT.NIVEAU_DEPART;
-  return n >= N ? null : placeDuNiveau(state, ile, p, n + 1);
+  if (n >= N) return null;
+  // (d'un côté ou de l'autre du ponton : planDessine)
+  const refus = placeDuNiveau(state, ile, p, n + 1);
+  return refus && placeDuNiveau(state, ile, { ...p, cote: -p.cote }, n + 1) ? refus : null;
 }
