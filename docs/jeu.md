@@ -618,6 +618,13 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
 - **Le bac** passe tous les `PORT.BAC.PERIODE` (3) jours ; il emporte les caisses vendues. Il n'apporte ni import, ni
   villageois, ni **commandes** sur l'île (`bac.js` ; le comptoir ne fait que vendre, et l'objectif du jour « honorer
   les commandes du bac » est retiré).
+- **Le voilier de commerce** : dès le port de niveau `PORT.BAC.QUOTIDIEN` (5), le bac est un voilier qui passe **chaque
+  jour** (`bac.js` periode). Il arrive du large pendant l'heure d'avant 9 h (`BAC.VOILIER.APPROCHE`), accoste le long de
+  la moitié du large du ponton, du côté de la mer libre (loin de la digue), la proue vers la terre, et s'y balance ; à
+  17 h il vire de bord vers le large (`VIRAGE` h, un huitième de tour à la fois) puis s'éloigne (`LARGE` cases) jusqu'à
+  disparaître ; il emporte les caisses vendues. La scène : `js/carte/ferme/voilier.js` ; le dessin : `assets/voilier.png`,
+  8 vues (N, NE, E, SE, S, SO, O, NO) tirées d'une planche générée (`scripts/carte/voilier/` : le gabarit, la consigne,
+  la découpe). Il apportera la commande de la semaine (le parchemin, la caisse de dépôt) et les touristes (lots suivants).
 - **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
   chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
   1. la halle ouverte et le ponton de bois ;

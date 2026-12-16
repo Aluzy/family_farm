@@ -1,6 +1,7 @@
 import { vitesseDuPlat } from '../engine/ile/effets-plats.js';
 import { niveauDef } from '../engine/ile/niveaux-outils.js';
 import { DATA } from '../engine/catalog.js';
+import { niveauPort } from '../engine/port.js';
 import { ICONES } from './icones.generated.js';
 import { positionGardee, positionNoter } from './position.js';
 import { clockHours, nightActive } from '../engine/clock.js';
@@ -767,6 +768,9 @@ function portIleModele() {
   if (!d) return null;
   const mer = d.niveau > 1 ? merDuPort(state, d) : { roches: [], phare: null };
   const m = { niveau: d.niveau, racine: d.racine, sens: d.sens, cote: d.cote, halle: d.halle, poteaux: d.poteaux, comptoir: d.comptoir, devant: d.devant, terre: d.niveau > 1 ? d.terre : d.halleCases, bloquees: casesPortIle(state).bloquees, eau: eauDuPort(d, mer) };
+  // (le voilier de commerce : dès le port de niveau BAC.QUOTIDIEN, il passe chaque jour, js/carte/ferme/voilier.js)
+  const B = DATA.PORT.BAC, V = B.VOILIER;
+  if (niveauPort(state) >= B.QUOTIDIEN) m.voilier = { heures: B.HEURES, approche: V.APPROCHE, large: V.LARGE, virage: V.VIRAGE, secondes: DATA.TEMPS.SECONDES_PAR_HEURE };
   if (d.niveau <= 1) return m;
   // (les niveaux 2 à 5 : la pièce close et son entrée ; la cabane du pêcheur ; la digue et le phare, sur la mer)
   return {
