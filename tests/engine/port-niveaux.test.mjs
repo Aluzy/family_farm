@@ -10,13 +10,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addItem, createNewGame, DATA, finishSetup, poserBloc, reprendreBloc } from '../../js/engine/index.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
-import { retirerObjet } from '../../js/engine/ile/vie.js';
+import { catalogue } from '../../js/engine/ile/catalogue.js';
 import {
   casesPortIle,
   dispositionPortIle,
   merDuPort,
   niveauDessine,
   placeDuNiveau,
+  planDessine,
   portIle,
   refusPlacePort,
 } from '../../js/engine/ile/port-ile.js';
@@ -100,7 +101,7 @@ test('la place du niveau : sur la terre libre ; sans elle, le port reste au nive
   const ile = ileDeLaPartie(s),
     n = ile.n,
     PORT = DATA.ILE.VILLAGE.PORT;
-  // un port posé sur une rive, sa place du niveau 5 dégagée (ses arbres, ses rochers, ses plantes ôtés)
+  // un port posé sur une rive où le niveau 5 tient (les arbres, les rochers, les plantes ne gênent pas : il les dégage)
   let posee = null;
   const ici = s.monde.ici;
   const loin = (i) => Math.abs((i % n) - (ici % n)) + Math.abs(Math.floor(i / n) - Math.floor(ici / n));
@@ -115,9 +116,8 @@ test('la place du niveau : sur la terre libre ; sans elle, le port reste au nive
       reprendreBloc(s, i);
       continue;
     }
-    for (const t of d.terre) if (t !== i && ile.objet[t]) retirerObjet(ile, t);
     s.port = { ...(s.port || {}), niveau: 5 };
-    if (!placeDuNiveau(s, ile, s.portIle, 5)) {
+    if (!placeDuNiveau(s, ile, s.portIle, 5) && planDessine(s, ile, s.portIle).cote === s.portIle.cote) {
       posee = i;
       break;
     }
@@ -135,13 +135,24 @@ test('la place du niveau : sur la terre libre ; sans elle, le port reste au nive
   const C = casesPortIle(s);
   assert.ok(C.bloquees.includes(d.comptoir[1]));
   assert.ok(!C.bloquees.includes(d.piece.porte));
-  // un bloc posé sur la place de la cabane (avant qu'elle n'y soit) : le port redescend au niveau 3
+  // ses arbres, ses rochers, ses plantes : dégagés (une partie d'avant, où le port avait grandi sans eux)
+  assert.ok(d.terre.every((t) => t === d.racine || (!ile.objet[t] && !ile.bloque[t])), 'sa terre dégagée');
+  const arbre = catalogue().fiches.findIndex((f) => f.bloque && f.empreinte.length === 1) + 1;
   const t = d.cabane.dedans[0];
+  ile.objet[t] = arbre;
+  ile.bloque[t] = 1;
+  assert.equal(portIle(s).niveau, 5, 'un arbre sur sa place ne le fait pas redescendre');
+  assert.equal(ile.objet[t], 0, "l'arbre est ôté");
+  // un bloc posé sur la place de la cabane : la pièce passe de l'autre côté du ponton, ou le port redescend ; le bloc
+  // reste hors du port
   s.blocs[t] = 'mur_pierre';
-  assert.equal(niveauDessine(s, ile, s.portIle), 3);
-  assert.equal(portIle(s).niveau, 3);
-  s.port.niveau = 3;
-  assert.match(refusPlacePort(s), /dégage la place/);
-  delete s.blocs[t];
+  assert.ok(!portIle(s).cases.includes(t), 'le bloc hors du port');
+  // des blocs partout autour, des deux côtés : le projet dit quoi dégager
+  const autre = dispositionPortIle(n, d.racine, d.sens, -d.cote, 5);
+  const poses = [...d.terre, ...(autre ? autre.terre : [])].filter((k) => k !== d.racine && !s.blocs[k]);
+  for (const k of poses) s.blocs[k] = 'mur_pierre';
+  s.port.niveau = 4;
+  assert.match(refusPlacePort(s) || '', /dégage la place|bord de l|au bord de l'eau/);
+  for (const k of [...poses, t]) delete s.blocs[k];
   assert.equal(refusPlacePort(s), null);
 });

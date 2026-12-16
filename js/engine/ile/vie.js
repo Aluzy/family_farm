@@ -255,6 +255,32 @@ export function retirerObjet(ile, i, cat = catalogue()) {
   return o;
 }
 
+/**
+ * Dégager la case `i` : ce qui y a son pied, et ce qui la couvre de son empreinte (un arbre voisin) ; ce qui devait y
+ * repousser n'y repousse plus (le port de l'île qui s'agrandit : js/engine/ile/port-ile.js). → combien d'objets ôtés.
+ * @param {Ile} ile
+ * @param {number} i
+ */
+export function degagerCase(ile, i, cat = catalogue()) {
+  let n = ile.objet[i] && retirerObjet(ile, i, cat) ? 1 : 0;
+  const x = i % ile.n,
+    y = (i - x) / ile.n;
+  for (let dy = -3; dy <= 3 && ile.bloque[i]; dy++)
+    for (let dx = -3; dx <= 3 && ile.bloque[i]; dx++) {
+      const j = (y + dy) * ile.n + x + dx,
+        o = j >= 0 && j < ile.objet.length ? ile.objet[j] : 0;
+      if (
+        o &&
+        cat.fiches[o - 1].bloque &&
+        empreinte(cat.fiches[o - 1], j, ile.n).includes(i) &&
+        retirerObjet(ile, j, cat)
+      )
+        n++;
+    }
+  if (ile.repousse.some((r) => r.i === i)) ile.repousse = ile.repousse.filter((r) => r.i !== i);
+  return n;
+}
+
 // Une plante cueillie (une culture sauvage, la vigne revenue à son feuillage, un fruitier sans ses fruits) ne se
 // récolte que mûre : à son dernier stade.
 function estMur(ile, i, f, r) {

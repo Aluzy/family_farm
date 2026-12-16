@@ -621,9 +621,10 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   5. en plus, une **digue** de rochers et un **phare** sur la mer (ils ne se dessinent que sur la mer).
   Le soir, les lanternes et le phare éclairent ; un faisceau tourne au sommet du phare (un tour en 7 s ; la lanterne
   éclate quand il passe vers nous ; immobile et sans faisceau avec « animations réduites »). Une écume blanche frange le ponton, les
-  rochers de la digue et la base du phare : elle gonfle et se retire (fixe avec « animations réduites »). Un niveau prend sa place sur la **terre libre** (ni bloc, ni sol, ni
-  parcelle, ni arbre ou rocher) : sans elle, le projet est refusé et dit quoi dégager ; si sa place se reprend, le port se
-  redessine au plus haut niveau qui tient. Les contrats d'export d'avant sont retirés (E6).
+  rochers de la digue et la base du phare : elle gonfle et se retire (fixe avec « animations réduites »). Un niveau prend sa place sur la **terre** : il dégage lui-même les arbres, les rochers et
+  les plantes qui y poussent ; seul ce que le joueur y a construit, posé ou cultivé (un bloc, un sol, une parcelle) le
+  gêne. La pièce va du côté de la halle, ou de l'autre côté du ponton si elle n'y tient pas ; sans place d'aucun côté,
+  le projet est refusé et dit quoi dégager, et le port se dessine au plus haut niveau qui tient. Les contrats d'export d'avant sont retirés (E6).
 
 ### 9.5 Les commerces d'artisans
 
