@@ -1082,7 +1082,31 @@ function stageAct(action, data) {
   runAction(action, target, { target });
 }
 
-export function renderStage() {
+// Le rendu étalé (render(true), le rendu régulier de la boucle, js/ui/loop.js) : la page à une image, le modèle de la
+// carte à la suivante, son envoi à la scène à celle d'après (suiteCarte), au lieu d'une seule image qui faisait tout
+// (≈ 20 ms sur le téléphone de référence, 5 fois par seconde : presque toutes les images lentes, docs/perf.md). Un
+// geste (refresh) fait tout tout de suite. `carteEtapes` : 2 le modèle à faire, 1 le modèle fait (modeleAttente) à
+// envoyer, 0 rien.
+let carteEtapes = 0, modeleAttente = null;
+export function suiteCarte() {
+  if (!carteEtapes) return false;
+  if (!stageMounted || document.getElementById('farm-stage').hidden) { carteEtapes = 0; modeleAttente = null; return false; }
+  if (carteEtapes === 2) {
+    modeleAttente = mesurer('interface : modèle de la carte', stageModel);
+    carteEtapes = 1;
+    return true;
+  }
+  const modele = modeleAttente;
+  carteEtapes = 0;
+  modeleAttente = null;
+  mesurer('carte : mise à jour (le modèle reçu)', () => FarmStage.update(modele));
+  return true;
+}
+export function carteEnAttente() {
+  return carteEtapes > 0;
+}
+
+export function renderStage(etale = false) {
   syncRamassage();
   const el = document.getElementById('farm-stage');
   // Tant que la partie n'est pas configurée (écran « Ta famille »), pas de carte : la ferme
@@ -1116,8 +1140,15 @@ export function renderStage() {
     return;
   }
   FarmStage.show();
-  const modele = mesurer('interface : modèle de la carte', stageModel);
-  mesurer('carte : mise à jour (le modèle reçu)', () => FarmStage.update(modele));
+  if (etale && wasOn) {
+    carteEtapes = 2;
+    modeleAttente = null;
+  } else {
+    carteEtapes = 0;
+    modeleAttente = null;
+    const modele = mesurer('interface : modèle de la carte', stageModel);
+    mesurer('carte : mise à jour (le modèle reçu)', () => FarmStage.update(modele));
+  }
   // Déplacement demandé par une notification ou un indicateur : sans animation si la carte
   // vient d'apparaître. Tant que la scène n'est pas prête, la demande attend.
   if (stagePan && FarmStage.ready()) {
