@@ -1,8 +1,8 @@
 /* js/ui/commande-voilier.js — le parchemin de la commande de la semaine du voilier (docs/jeu.md § 9.4 ; le moteur :
    js/engine/commande-voilier.js). Un appui sur la caisse de dépôt du ponton (js/carte/ferme/voilier.js, l'action
-   « stage-open » de la fenêtre « commande ») l'ouvre : ce que demande le voilier, chaque objet grisé tant que la caisse
-   ne l'a pas en entier, ce que le sac en a, un bouton pour l'y déposer (l'action « port-honorer », avec data-objet ;
-   « tout déposer » : data-tout), la récompense, l'échéance (lundi, quand le voilier en apporte une autre).
+   « stage-open » de la fenêtre « commande ») l'ouvre : les icônes de ce que demande le voilier, chacune grisée tant que
+   la caisse ne l'a pas en entier ; un appui sur l'icône en dépose un, un appui sur le nombre (ce qui manque) en dépose
+   autant que le sac en a (l'action « port-honorer », avec data-objet) ; la récompense. Le moins de texte possible.
    Le cadre : scripts/ui/parchemin.py (assets/ui/parchemin_*.png), css/jeu.css « le parchemin ». */
 
 import { DATA } from '../engine/catalog.js';
@@ -17,56 +17,43 @@ import { refresh } from './render.js';
 import { modalDialog, openModal } from './modal.js';
 import { son } from './son.js';
 
-// Une ligne : l'icône (grisée tant que la caisse ne l'a pas en entier), le nom, déposé / demandé, le bouton.
-function ligneHtml(l, faite) {
+// Un objet : son icône (grisée tant que la caisse ne l'a pas en entier ; un appui en dépose un), dessous le nombre
+// qui manque (un appui en dépose autant que le sac en a) ; complet, une coche.
+function caseHtml(l, faite) {
   const it = DATA.OBJETS[l.objet];
-  const complet = l.depose >= l.quantite;
+  const reste = l.quantite - l.depose;
   const sac = countSac(state, l.objet);
-  const n = Math.min(sac, l.quantite - l.depose);
-  const bouton =
-    faite || complet
-      ? `<span class="parchemin-coche" aria-hidden="true">✔</span>`
-      : `<button type="button" class="parchemin-btn" data-action="port-honorer" data-objet="${l.objet}"${n > 0 ? '' : ' disabled'} title="${n > 0 ? `Déposer ${formatQty(n)} ${esc(it.nom.toLowerCase())} de ton sac` : `Ton sac n'en a pas`}">${n > 0 ? `Déposer ${formatQty(n)}` : 'Sac vide'}</button>`;
-  return (
-    `<li class="parchemin-ligne${complet ? ' complet' : ''}">` +
-    `<span class="parchemin-icone" aria-hidden="true">${it.icone}</span>` +
-    `<span class="parchemin-nom">${esc(it.nom)}<span class="parchemin-sac">${sac > 0 && !complet && !faite ? `${formatQty(sac)} dans le sac` : ''}</span></span>` +
-    `<span class="parchemin-droite"><span class="parchemin-qte"><strong>${formatQty(l.depose)}</strong> / ${formatQty(l.quantite)}</span>${bouton}</span></li>`
-  );
+  const ouvert = !faite && reste > 0;
+  const nom = esc(it.nom);
+  const icone = ouvert
+    ? `<button type="button" class="parchemin-icone" data-action="port-honorer" data-objet="${l.objet}" data-q="1"${sac > 0 ? '' : ' disabled'} title="${nom} : en déposer 1" aria-label="${nom} : en déposer 1">${it.icone}</button>`
+    : `<span class="parchemin-icone" role="img" aria-label="${nom} : complet">${it.icone}</span>`;
+  const nombre = ouvert
+    ? `<button type="button" class="parchemin-nombre" data-action="port-honorer" data-objet="${l.objet}"${sac > 0 ? '' : ' disabled'} title="${nom} : en déposer ${formatQty(Math.min(sac, reste))}" aria-label="${nom} : il en manque ${formatQty(reste)}, tout déposer">${formatQty(reste)}</button>`
+    : '<span class="parchemin-coche" aria-hidden="true">✓</span>';
+  return `<li class="parchemin-case${ouvert ? '' : ' complet'}">${icone}${nombre}</li>`;
 }
 
-// Le contenu du parchemin.
+// Le contenu du parchemin : presque sans texte.
 function parcheminHtml() {
   const h = commandeHebdo(state);
-  const titre = '<h2 id="parchemin-titre" class="parchemin-titre">⚓ Commande du voilier</h2>';
   const fermer =
     '<button type="button" class="parchemin-fermer" data-action="close-modal" aria-label="Fermer">✕</button>';
   if (!h) {
-    const texte = voilierQuotidien(state)
-      ? "Le voilier n'est pas encore venu : il accoste au ponton à 9 h et apporte la commande de la semaine."
-      : 'Le voilier passera chaque jour quand le port sera au niveau 5 ; il apportera une commande chaque lundi.';
-    return `${fermer}${titre}<p class="parchemin-texte">${texte}</p>`;
+    const texte = voilierQuotidien(state) ? '⚓ 9 h' : '⚓ Port niveau 5';
+    return `${fermer}<p class="parchemin-texte">${texte}</p>`;
   }
   const pay = paiementHebdo(h);
-  const faits = h.lignes.filter((l) => l.depose >= l.quantite).length;
-  const peut = !h.faite && h.lignes.some((l) => l.depose < l.quantite && countSac(state, l.objet) > 0);
-  const sous = h.faite
-    ? '<p class="parchemin-texte parchemin-honoree">Honorée ! Le voilier en apportera une autre lundi.</p>'
-    : `<p class="parchemin-texte">Semaine ${h.semaine} · à remplir avant lundi, 9 h. ${faits} sur ${h.lignes.length} prêts.</p>`;
   return (
-    `${fermer}${titre}${sous}<div class="parchemin-filet" aria-hidden="true"></div>` +
-    `<ul class="parchemin-lignes">${h.lignes.map((l) => ligneHtml(l, h.faite)).join('')}</ul>` +
+    `${fermer}<ul class="parchemin-cases">${h.lignes.map((l) => caseHtml(l, h.faite)).join('')}</ul>` +
     `<div class="parchemin-filet" aria-hidden="true"></div>` +
-    `<p class="parchemin-recompense">Récompense :<br><strong>${formatCoins(pay.pieces)} 💰</strong> · <strong>${formatQty(pay.xp)} XP</strong><br><span>Le voilier paie deux fois le prix de l'île.</span></p>` +
-    (h.faite
-      ? ''
-      : `<div class="parchemin-actions"><button type="button" class="parchemin-btn grand" data-action="port-honorer" data-tout="1"${peut ? '' : ' disabled'}>Tout déposer</button></div>`)
+    `<p class="parchemin-recompense${h.faite ? ' faite' : ''}">${h.faite ? '✓ ' : ''}${formatCoins(pay.pieces)} 💰 · ${formatQty(pay.xp)} XP</p>`
   );
 }
 
 /** Ouvre le parchemin (un appui sur la caisse du ponton). */
 export function ouvrirCommande() {
-  openModal(cadre(), { labelledBy: 'parchemin-titre', className: 'modal parchemin-modal' });
+  openModal(cadre(), { label: 'La commande du voilier', className: 'modal parchemin-modal' });
 }
 
 // Le cadre : le rouleau du haut, le papier (qui s'allonge), le rouleau du bas.
@@ -80,32 +67,20 @@ function redessiner() {
 }
 
 /**
- * Un dépôt (l'action « port-honorer » d'un bouton du parchemin : data-objet, ou data-tout).
+ * Un dépôt (l'action « port-honorer » du parchemin : data-objet ; data-q, combien, sinon autant que possible).
  * @param {HTMLElement} target
  */
 export function deposerDepuisParchemin(target) {
-  const h = commandeHebdo(state);
-  if (!h) return;
-  const objets = target.dataset.tout
-    ? h.lignes.filter((l) => l.depose < l.quantite).map((l) => l.objet)
-    : [target.dataset.objet];
-  let n = 0,
-    fin = null;
-  for (const o of objets) {
-    if (!countSac(state, o) && target.dataset.tout) continue;
-    const r = target.dataset.tout
-      ? executer('port.hebdo', { objet: o, quantite: 1e6 })
-      : applyResult(executer('port.hebdo', { objet: o, quantite: 1e6 }));
-    if (!r.ok) continue;
-    n += r.n;
-    if (r.faite) fin = r;
-  }
-  if (fin) {
+  const r = applyResult(
+    executer('port.hebdo', {
+      objet: target.dataset.objet,
+      quantite: target.dataset.q ? Number(target.dataset.q) : 1e6,
+    }),
+  );
+  if (r.ok && r.faite) {
     son('niveau');
-    notify(`⚓ Commande du voilier honorée : +${formatCoins(fin.pieces)} 💰, +${formatQty(fin.xp)} XP.`, {
-      kind: 'info',
-    });
-  } else if (n) notify(`📦 Déposé dans la caisse : ${formatQty(n)}.`, { kind: 'info' });
+    notify(`⚓ Commande du voilier honorée : +${formatCoins(r.pieces)} 💰, +${formatQty(r.xp)} XP.`, { kind: 'info' });
+  }
   refresh();
   redessiner();
 }

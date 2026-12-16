@@ -4541,31 +4541,29 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
   position: relative; flex: 1 1 auto; overflow-y: auto; padding: 14px 28px 24px;
   background: url('../assets/ui/parchemin_corps.png') 0 0 / 344px 24px repeat-y local;
 }
-.modal .parchemin-titre { margin: 0 24px 2px 0; font-size: 1rem; text-align: center; color: #3a2416; }
-.parchemin-texte { margin: 4px 0; text-align: center; font-size: 0.92rem; color: #6b4a2c; }
-.parchemin-honoree { color: #2f6a2a; font-weight: 700; }
+.parchemin-texte { margin: 8px 0; text-align: center; font-size: 1rem; color: #6b4a2c; }
 .parchemin-fermer {
-  position: absolute; top: 6px; right: 22px; width: 28px; height: 28px; border: 2px solid #3a2416; border-radius: 50%;
+  position: absolute; top: 4px; right: 22px; width: 28px; height: 28px; border: 2px solid #3a2416; border-radius: 50%;
   background: #7a4e2a; color: #f6e6c4; font-size: 0.9rem; line-height: 1; cursor: pointer;
 }
 .parchemin-filet { height: 2px; margin: 8px 6px; background: linear-gradient(90deg, transparent, rgba(58, 36, 22, 0.6) 20%, rgba(58, 36, 22, 0.6) 80%, transparent); }
-.parchemin-lignes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.parchemin-ligne { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 8px; min-height: 40px; }
-.parchemin-droite { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.parchemin-icone { font-size: 28px; line-height: 1; text-align: center; filter: sepia(1) saturate(0.45) brightness(0.62) contrast(1.15); opacity: 0.75; }
-.parchemin-ligne.complet .parchemin-icone { filter: none; opacity: 1; }
-.parchemin-nom { min-width: 0; font-size: 0.95rem; line-height: 1.2; }
-.parchemin-sac { display: block; font-size: 0.78rem; color: #6b4a2c; }
-.parchemin-qte { font-size: 0.95rem; white-space: nowrap; }
-.parchemin-ligne:not(.complet) .parchemin-nom, .parchemin-ligne:not(.complet) .parchemin-qte { color: #7d6247; }
-.parchemin-coche { text-align: center; color: #2f6a2a; font-weight: 700; }
-.parchemin-btn {
-  border: 2px solid #3a2416; border-radius: 6px; background: #7a4e2a; color: #f6e6c4; padding: 3px 8px;
-  font: inherit; font-size: 0.82rem; white-space: nowrap; cursor: pointer; box-shadow: inset 2px 2px 0 #9c6a3c, inset -2px -2px 0 #4e2e16;
+.parchemin-cases { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+.parchemin-case { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; }
+.parchemin-icone {
+  display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0;
+  border: 0; border-radius: 50%; background: radial-gradient(rgba(98, 62, 38, 0.28), rgba(98, 62, 38, 0.08) 70%, transparent 72%);
+  font-size: 36px; line-height: 1; cursor: pointer;
 }
-.parchemin-btn:disabled { opacity: 0.45; cursor: default; }
-.parchemin-btn:not(:disabled):active { transform: translateY(1px); }
-.parchemin-btn.grand { padding: 6px 18px; font-size: 0.95rem; }
-.parchemin-recompense { margin: 4px 0; text-align: center; font-size: 0.95rem; }
-.parchemin-recompense span { font-size: 0.78rem; color: #6b4a2c; }
-.parchemin-actions { display: flex; justify-content: center; margin-top: 8px; }
+.parchemin-case:not(.complet) .parchemin-icone { filter: sepia(1) saturate(0.45) brightness(0.62) contrast(1.15); opacity: 0.8; }
+.parchemin-case:not(.complet) .parchemin-icone:not(:disabled):active { transform: translateY(1px); }
+.parchemin-icone:disabled { cursor: default; }
+.parchemin-icone .px { --pxs: 40px; }
+.parchemin-nombre {
+  min-width: 40px; border: 2px solid #3a2416; border-radius: 6px; background: #7a4e2a; color: #f6e6c4; padding: 1px 8px;
+  font: inherit; font-size: 0.95rem; cursor: pointer; box-shadow: inset 2px 2px 0 #9c6a3c, inset -2px -2px 0 #4e2e16;
+}
+.parchemin-nombre:disabled { opacity: 0.45; cursor: default; }
+.parchemin-nombre:not(:disabled):active { transform: translateY(1px); }
+.parchemin-coche { line-height: 30px; color: #2f6a2a; font-weight: 700; }
+.parchemin-recompense { margin: 4px 0; text-align: center; font-size: 1rem; }
+.parchemin-recompense.faite { color: #2f6a2a; }

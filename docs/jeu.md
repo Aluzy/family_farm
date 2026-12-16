@@ -633,8 +633,9 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   partie et du numéro de la semaine (le jour 1 est un lundi). Une **caisse de dépôt** est posée sur l'avant-dernière
   travée du ponton, du côté opposé à la halle (elle ferme sa case à la marche ; le voilier accoste de son côté quand la
   mer le permet) ; un appui l'ouvre : le **parchemin** (`js/ui/commande-voilier.js`, le cadre `scripts/ui/parchemin.py`)
-  dit ce que demande le voilier, chaque objet **grisé** tant que la caisse ne l'a pas en entier. On y dépose depuis
-  son sac, à toute heure, en une ou plusieurs fois (la commande `port.hebdo`). Complète, elle est payée **`PAIEMENT`
+  montre, presque sans texte, les icônes de ce que demande le voilier, chacune **grisée** tant que la caisse ne l'a pas
+  en entier, et sous chacune le nombre qui manque. On y dépose depuis son sac, à toute heure (la commande
+  `port.hebdo`) : un appui sur l'icône en dépose un, un appui sur le nombre autant que le sac en a. Complète, elle est payée **`PAIEMENT`
   (2) fois le prix de l'île**, à la bourse du joueur, plus **1 XP par pièce et `XP` (100)** ; la caisse montre alors un
   ruban vert. Pas finie au lundi suivant, elle est **manquée** : ce qui est dans la caisse revient au joueur (son sac,
   le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées)
