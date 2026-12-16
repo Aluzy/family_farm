@@ -264,8 +264,8 @@
       surCase('caisses', p.caisses);
       if (p.tonneaux !== null && p.tonneaux !== undefined) surCase('tonneaux', p.tonneaux);
       // l'entrée : le panneau, le mât, les lanternes (leur pied, au bord du ponton)
-      surCase('panneau', p.panneau);
-      surCase('mat', p.mat);
+      if (p.panneau !== null) surCase('panneau', p.panneau);   // (l'un ou l'autre manque quand sa case est sur l'eau)
+      if (p.mat !== null) surCase('mat', p.mat);
       const lumieres = [];
       for (const [lx, ly] of p.lanternes) {
         pose('lanterne', lx * T, ly * T, ly * T);

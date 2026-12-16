@@ -143,16 +143,28 @@ test('la place du niveau : sur la terre libre ; sans elle, le port reste au nive
   ile.bloque[t] = 1;
   assert.equal(portIle(s).niveau, 5, 'un arbre sur sa place ne le fait pas redescendre');
   assert.equal(ile.objet[t], 0, "l'arbre est ôté");
-  // un bloc posé sur la place de la cabane : la pièce passe de l'autre côté du ponton, ou le port redescend ; le bloc
-  // reste hors du port
+  // un bloc posé sur la place de la cabane : elle va ailleurs, le port reste au niveau 5, le bloc hors du port
   s.blocs[t] = 'mur_pierre';
+  assert.equal(portIle(s).niveau, 5, 'la cabane se pose ailleurs');
   assert.ok(!portIle(s).cases.includes(t), 'le bloc hors du port');
-  // des blocs partout autour, des deux côtés : le projet dit quoi dégager
-  const autre = dispositionPortIle(n, d.racine, d.sens, -d.cote, 5);
-  const poses = [...d.terre, ...(autre ? autre.terre : [])].filter((k) => k !== d.racine && !s.blocs[k]);
+  // des blocs sur la pièce : elle se décale le long de la rive, ou vers la terre
+  const piece = [...d.piece.cases];
+  for (const k of piece) if (k !== d.racine) s.blocs[k] = 'mur_pierre';
+  const d2 = portIle(s);
+  assert.equal(d2.niveau, 5, 'la pièce trouve une autre place');
+  assert.ok(!d2.cases.some((k) => s.blocs[k] && k !== d2.racine), 'rien du port sur les blocs');
+  // des blocs partout autour : le projet dit quoi dégager
+  const x = d.racine % n,
+    y = Math.floor(d.racine / n),
+    poses = [];
+  for (let dy = -30; dy <= 30; dy++)
+    for (let dx = -30; dx <= 30; dx++) {
+      const k = (y + dy) * n + x + dx;
+      if (k !== d.racine && !s.blocs[k]) poses.push(k);
+    }
   for (const k of poses) s.blocs[k] = 'mur_pierre';
   s.port.niveau = 4;
-  assert.match(refusPlacePort(s) || '', /dégage la place|bord de l|au bord de l'eau/);
-  for (const k of [...poses, t]) delete s.blocs[k];
+  assert.match(refusPlacePort(s) || '', /dégage la place|dégage la terre/);
+  for (const k of [...poses, ...piece, t]) if (k !== d.racine) delete s.blocs[k];
   assert.equal(refusPlacePort(s), null);
 });
