@@ -26,6 +26,108 @@
   const R = BLOCS_CARTE.toits;
   // le toit : posé HAUT px au-dessus du pied des poteaux de devant (leur haut, moins son débord : port_ile.py)
   const TOIT = { haut: 44 - 5 };
+  // le faisceau du phare (faisceauPhare) : sa texture (long × large px, son pied à `pied` de sa longueur : il part de
+  // l'intérieur de la lanterne), un tour en `tour` ms, sa course aplatie de `aplati` (la vue à 45°), `derriere` : ce
+  // qu'il garde de lumière passé derrière la lanterne
+  const FAISCEAU = { key: 'faisceau_phare', long: 300, large: 68, pied: 0.02, tour: 7000, aplati: 0.55, derriere: 0.4, teinte: [255, 250, 226] };
+
+  // Le pinceau de lumière : un cône qui s'ouvre et s'efface vers le bout, plus dense au milieu, une canvas ajoutée aux
+  // textures une fois.
+  function dessinerFaisceau(textures) {
+    const { long: L, large: H, teinte } = FAISCEAU;
+    const tex = textures.createCanvas(FAISCEAU.key, L, H),
+      cx = tex.getContext(),
+      img = cx.createImageData(L, H);
+    for (let x = 0; x < L; x++) {
+      const t = x / (L - 1),
+        leLong = Math.min(1, t / 0.03) * (1 - t) ** 0.85,
+        demi = 1.5 + t * (H / 2 - 2);
+      for (let y = 0; y < H; y++) {
+        const d = Math.abs(y + 0.5 - H / 2) / demi;
+        const a = d >= 1 ? 0 : Math.min(1, 1.25 * leLong * (1 - d * d) ** 0.6);
+        const i = (y * L + x) * 4;
+        img.data[i] = teinte[0];
+        img.data[i + 1] = teinte[1];
+        img.data[i + 2] = teinte[2];
+        img.data[i + 3] = Math.round(255 * a);
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    tex.refresh();
+  }
+
+  // L'écume autour du port (portIleEcume) : une frange blanche sur la mer le long de ce qui y trempe (le ponton, les
+  // rochers de la digue, la base du phare), en `images` images qui se suivent (`suite`, une toutes les `pas` ms) : elle
+  // gonfle et se retire, ses taches changent de place. `serre` : la frange dense (px du bord), `large` : jusqu'où elle
+  // s'étale au plus, `embruns` : les dernières taches au-delà. Vue de haut à 45°, elle est moins épaisse en hauteur
+  // (`aplati`, la profondeur vue sur 10/16). Ses tons : du blanc chaud contre le bord au bleu pâle et froid au large.
+  const ECUME = { images: 3, suite: [0, 1, 2, 1], pas: 380, serre: 2.2, large: [3.6, 4.8, 6], embruns: 3, aplati: 10 / 16, profondeur: 0.29,
+    tons: [[252, 252, 246], [240, 248, 252], [224, 240, 250], [206, 230, 246], [188, 220, 242]] };
+
+  // Un bruit fixe, de 0 à 1, par tache de 2 × 2 px et par image.
+  const bruitEcume = (x, y, k) => {
+    let h = Math.imul((x >> 1) * 374761393 + (y >> 1) * 668265263 + k * 1442695041, 1274126177) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0;
+    return ((h ^ (h >>> 16)) & 0xffff) / 0xffff;
+  };
+
+  // La distance (px du sol : la hauteur dépliée par ECUME.aplati) du point (x, y) à la forme `f` (un rectangle
+  // { x0, y0, x1, y1 } ou une ellipse { cx, cy, rx, ry }) ; négative dedans.
+  function distanceForme(f, x, y) {
+    if (f.rx) {
+      const u = x - f.cx, v = (y - f.cy) / ECUME.aplati, ry = f.ry / ECUME.aplati;
+      const q = (u * u) / (f.rx * f.rx) + (v * v) / (ry * ry) - 1, g = 2 * Math.hypot(u / (f.rx * f.rx), v / (ry * ry)) || 1;
+      return q / g;
+    }
+    const dx = Math.max(f.x0 - x, 0, x - f.x1), dy = Math.max(f.y0 - y, 0, y - f.y1) / ECUME.aplati;
+    return dx || dy ? Math.hypot(dx, dy) : -1;
+  }
+
+  // Les images de l'écume sur une canvas (ECUME.images côte à côte), pour les `formes` sur la mer (`eau` : ses cases) ;
+  // → { x, y, l, h } (la boîte, px de la carte), ou null si rien ne mousse.
+  function dessinerEcume(textures, key, formes, eau, W) {
+    const marge = 8;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const f of formes) {
+      x0 = Math.min(x0, f.rx ? f.cx - f.rx : f.x0);
+      y0 = Math.min(y0, f.rx ? f.cy - f.ry : f.y0);
+      x1 = Math.max(x1, f.rx ? f.cx + f.rx : f.x1);
+      y1 = Math.max(y1, f.rx ? f.cy + f.ry : f.y1);
+    }
+    if (!formes.length) return null;
+    x0 = Math.floor(x0 - marge); y0 = Math.floor(y0 - marge); x1 = Math.ceil(x1 + marge); y1 = Math.ceil(y1 + marge);
+    const l = x1 - x0, h = y1 - y0, N = ECUME.images, loin = Math.max(...ECUME.large) + ECUME.embruns;
+    const tex = textures.createCanvas(key, l * N, h), cx = tex.getContext(), img = cx.createImageData(l * N, h);
+    // (la distance de chaque pixel de mer à la forme la plus proche, une fois pour toutes les images)
+    const dist = new Float32Array(l * h).fill(Infinity);
+    for (let py = 0; py < h; py++)
+      for (let px = 0; px < l; px++) {
+        const x = x0 + px + 0.5, y = y0 + py + 0.5;
+        if (!eau.has(Math.floor(y / T) * W + Math.floor(x / T))) continue;
+        let d = Infinity;
+        for (const f of formes) d = Math.min(d, distanceForme(f, x, y));
+        dist[py * l + px] = d;
+      }
+    for (let k = 0; k < N; k++) {
+      const large = ECUME.large[k];
+      for (let py = 0; py < h; py++)
+        for (let px = 0; px < l; px++) {
+          const d = dist[py * l + px];
+          if (!(d > 0) || d > loin) continue;
+          const b = bruitEcume(x0 + px, y0 + py, k), b2 = bruitEcume(x0 + px + 1, y0 + py, k + 7);
+          let a, ton;
+          if (d <= ECUME.serre) { if (b < 0.08 && d > 1) continue; a = 0.95 - 0.15 * b2; ton = b2 < 0.5 ? 0 : 1; }
+          else if (d <= large) { if (b < 0.35) continue; a = 0.72 - 0.35 * ((d - ECUME.serre) / (large - ECUME.serre)); ton = 1 + Math.floor(b2 * 2); }
+          else { if (b < 0.72) continue; a = 0.42 - 0.2 * ((d - large) / ECUME.embruns); ton = 3 + (b2 < 0.5 ? 0 : 1); }
+          const c = ECUME.tons[ton], i = (py * l * N + k * l + px) * 4;
+          img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = Math.round(255 * Math.max(0, a));
+        }
+    }
+    cx.putImageData(img, 0, 0);
+    tex.refresh();
+    for (let k = 0; k < N; k++) tex.add(k, 0, k * l, 0, l, h);
+    return { x: x0, y: y0, l, h };
+  }
 
   F.partie({
     // Un appui sur le comptoir `h` ({ comptoir : ses cases }) : le personnage va devant lui, la fenêtre du port s'ouvre
@@ -57,6 +159,7 @@
       const e = this.portIleVu;
       if (e) for (const i of e.images) i.destroy();
       if (e && e.toits) for (const t of e.toits) this.textures.remove(t.key);
+      if (e && e.ecumeKey) this.textures.remove(e.ecumeKey);
       this.portIleVu = null;
       // (l'herbe haute ne pousse pas au travers de ses planchers : decor.js showGrass)
       this.sousPort = new Set((p && p.terre) || []);
@@ -89,6 +192,7 @@
       const dedans = new Set();
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) dedans.add((p.halle.y0 + r) * W + p.halle.x0 + c);
       this.portIleVu = { images, toit, dedans, x0: toit.x, x1: toit.x + toit.width, y0: toit.y, y1: pied, cases: p.comptoir };
+      this.portIleEcume(p, []);
     },
 
     // Le port des niveaux 2 à 5 (docs/jeu.md § 9.4) : le ponton de bois, puis de pierre ; la pièce close en
@@ -177,25 +281,84 @@
         pose('sechoir', ((col(a) + col(b)) / 2) * T + T / 2, y, y);
       }
       // la digue : des rochers (l'un ou l'autre, retournés, tirés de leur place) ; le phare au bout
-      (p.roches || []).forEach(([x, y], i) => {
+      // (et leur pied dans l'eau, pour l'écume : une ellipse au bas de chacun)
+      const formes = [];
+      for (const [x, y] of p.roches || []) {
         const h = (Math.imul(Math.round(x * 16) * 73856093 ^ Math.round(y * 16) * 19349663, 2654435761) >>> 0) % 8;
-        pose(`rocher_${1 + (h % 4)}`, x * T, y * T, y * T, h >= 4);
-        void i;
-      });
+        const nom = `rocher_${1 + (h % 4)}`;
+        pose(nom, x * T, y * T, y * T, h >= 4);
+        formes.push({ cx: x * T, cy: y * T - 4, rx: tb[nom][2] / 2 - 1, ry: 4.5 });
+      }
       if (p.phare) {
         const [x, y] = p.phare.map((v) => v * T);
         pose('phare', x, y, y);
-        lumieres.push({ x, y: y - 92, sol: y, phare: true });
+        formes.push({ cx: x, cy: y - 4, rx: 15, ry: 6 });
+        lumieres.push({ x, y: y - 87, sol: y, phare: true });   // (la lanterne : 17 px sous le haut de son image)
       }
       // (les murs de devant de la pièce : ceux de sa rangée du bas, qui cachent l'intérieur au personnage)
       const basPiece = Math.max(...p.piece.cases.map(row));
       this.portIleVu = { images, toits, toit: piece.img, piece, cabane, dedans: piece.dedans, devant: mursPiece.filter((m) => row(m.case) === basPiece), murs: [...mursPiece, ...mursCabane], lumieres, cases: p.comptoir };
+      this.portIleEcume(p, formes);
       this.sunDirty = true;
+    },
+
+    // L'écume du port `p` (ECUME) : le ponton sur la mer (ses travées 1 à 7, les poteaux du ponton de bois, sa face au
+    // sud), et les `formes` de la mer (les rochers, la base du phare) ; une image sous le ponton, sur l'eau.
+    portIleEcume(p, formes) {
+      const e = this.portIleVu, W = this.grid.cols;
+      if (!e) return;
+      const x = (p.racine % W) * T, y = Math.floor(p.racine / W) * T, L = 7 * T, bois = p.pontonSorte !== 'pierre' ? 3 : 0;
+      const r = { S: [x, y + T, x + 2 * T, y + T + L], N: [x, y - L, x + 2 * T, y], E: [x + T, y, x + T + L, y + 2 * T], O: [x - L, y, x, y + 2 * T] }[p.sens];
+      if (!r) return;
+      // (le ponton : un peu plus large avec les poteaux du bois, et sa face qui descend sous lui, au sud, 9 px)
+      const ponton = { x0: r[0] - bois, y0: r[1] - bois, x1: r[2] + bois, y1: r[3] + 9 };
+      this.portIleEcumeN = (this.portIleEcumeN || 0) + 1;
+      const key = `ecume_port_${this.portIleEcumeN}`;
+      const b = dessinerEcume(this.textures, key, [ponton, ...formes], new Set(p.eau || []), W);
+      if (!b) return;
+      e.ecumeKey = key;
+      e.ecume = this.add.image(b.x, b.y, key, 0).setOrigin(0, 0).setDepth(ECUME.profondeur);
+      e.images.push(e.ecume);
+    },
+
+    // Le faisceau du phare (`l` : sa lumière, portIleVu.lumieres) : le soir, un pinceau de lumière part de sa lanterne
+    // et tourne (FAISCEAU.tour ms par tour). Vu de haut à 45°, sa course est une ellipse : tourné vers nous ou vers le
+    // large, il se raccourcit ; vers nous, il éclaire (le phare « clignote ») ; derrière la lanterne, il pâlit. Posé au
+    // -dessus du voile de la nuit (`depth`), en lumière ajoutée. `k` : son intensité (0 : éteint, le jour, ou avec
+    // « animations réduites »). → combien il est tourné vers nous (0 à 1), pour l'éclat de la lanterne.
+    faisceauPhare(l, k, time, depth) {
+      if (!k) {
+        if (l.faisceau) l.faisceau.setVisible(false);
+        return 0;
+      }
+      if (!l.faisceau) {
+        if (!this.textures.exists(FAISCEAU.key)) dessinerFaisceau(this.textures);
+        l.faisceau = this.add.image(l.x, l.y, FAISCEAU.key).setOrigin(FAISCEAU.pied, 0.5).setBlendMode(global.Phaser.BlendModes.ADD).setDepth(depth);
+        this.portIleVu.images.push(l.faisceau);
+      }
+      const a = ((time % FAISCEAU.tour) / FAISCEAU.tour) * Math.PI * 2;
+      const c = Math.cos(a),
+        s = Math.sin(a) * FAISCEAU.aplati,
+        long = Math.hypot(c, s);
+      const vers = Math.max(0, Math.sin(a)),
+        derriere = Math.sin(a) < 0 ? 1 + Math.sin(a) * (1 - FAISCEAU.derriere) : 1;
+      l.faisceau
+        .setVisible(true)
+        .setPosition(l.x, l.y)
+        .setRotation(Math.atan2(s, c))
+        .setScale(long, 1 - 0.25 * vers)
+        .setAlpha(Math.min(1, k * derriere * (0.9 + 0.1 * vers)));
+      return vers ** 6;
     },
 
     // Chaque image : le toit s'efface sous la halle, à moitié quand le personnage passe derrière.
     stepPortIle() {
       const e = this.portIleVu;
+      // (l'écume gonfle et se retire ; immobile avec « animations réduites »)
+      if (e && e.ecume) {
+        const f = global.CarteKit.reduit() ? 0 : ECUME.suite[Math.floor(this.time.now / ECUME.pas) % ECUME.suite.length];
+        if (String(e.ecume.frame.name) !== String(f)) e.ecume.setFrame(f);
+      }
       if (!e || !this.fermier) return;
       const p = this.fermier.info ? this.fermier.info() : null;
       if (!p) return;

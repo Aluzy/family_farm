@@ -766,8 +766,10 @@
         const k0 = Math.min(1, nuit / 0.4);
         for (const l of this.portIleVu.lumieres) {
           if (l.phare) {
+            // (son faisceau tourne ; tourné vers nous, la lanterne éclate : port-ile.js faisceauPhare)
+            const eclat = this.faisceauPhare(l, calme ? 0 : k0, time, V.depth + 1);
             const k = k0 * (calme ? 1 : 0.85 + 0.15 * Math.sin(time / 700));
-            out.push({ key: 'lueur', x: l.x, y: l.y, tint: 0xfff0b0, alpha: k, scaleX: 64 / R, scaleY: 64 / R });
+            out.push({ key: 'lueur', x: l.x, y: l.y, tint: 0xfff0b0, alpha: Math.min(1, k * (1 + eclat)), scaleX: (64 + 40 * eclat) / R, scaleY: (64 + 40 * eclat) / R });
             out.push({ key: 'lueur', x: l.x, y: l.sol, tint: 0xffd890, alpha: 0.7 * k, scaleX: 54 / R, scaleY: 34 / R });
           } else {
             const k = k0 * (calme ? 1 : 0.92 + 0.08 * Math.sin(time / 300 + l.x));
@@ -775,7 +777,7 @@
             out.push({ key: 'lueur', x: l.x, y: l.sol, tint: 0xffc070, alpha: 0.9 * k, scaleX: 48 / R, scaleY: 32 / R });
           }
         }
-      }
+      } else if (this.portIleVu && this.portIleVu.lumieres) for (const l of this.portIleVu.lumieres) if (l.phare) this.faisceauPhare(l, 0);   // (le jour : éteint)
       for (const e of list) {
         const L = BLOCS_CARTE[e.sorte];
         // (son image éteinte ; le réverbère sans la planche des murs hauts : la lanterne éteinte,

@@ -765,10 +765,10 @@ function autoDone() {
 function portIleModele() {
   const d = portIle(state);
   if (!d) return null;
-  const m = { niveau: d.niveau, racine: d.racine, sens: d.sens, cote: d.cote, halle: d.halle, poteaux: d.poteaux, comptoir: d.comptoir, devant: d.devant, terre: d.niveau > 1 ? d.terre : d.halleCases, bloquees: casesPortIle(state).bloquees };
+  const mer = d.niveau > 1 ? merDuPort(state, d) : { roches: [], phare: null };
+  const m = { niveau: d.niveau, racine: d.racine, sens: d.sens, cote: d.cote, halle: d.halle, poteaux: d.poteaux, comptoir: d.comptoir, devant: d.devant, terre: d.niveau > 1 ? d.terre : d.halleCases, bloquees: casesPortIle(state).bloquees, eau: eauDuPort(d, mer) };
   if (d.niveau <= 1) return m;
   // (les niveaux 2 à 5 : la pièce close et son entrée ; la cabane du pêcheur ; la digue et le phare, sur la mer)
-  const mer = merDuPort(state, d);
   return {
     ...m,
     pontonSorte: d.pontonSorte,
@@ -783,6 +783,17 @@ function portIleModele() {
     roches: mer.roches,
     phare: mer.phare,
   };
+}
+// Les cases de mer autour du port `d` (son ponton, sa digue, son phare : `mer`, merDuPort), à 3 cases près : l'écume
+// ne mousse que sur elles (js/carte/ferme/port-ile.js portIleEcume).
+function eauDuPort(d, mer) {
+  const n = ileDeLaPartie(state).n, xs = [], ys = [];
+  for (const [, a, b] of d.ponton) for (const t of [a, b]) { xs.push(t % n); ys.push(Math.floor(t / n)); }
+  for (const [x, y] of [...mer.roches, ...(mer.phare ? [mer.phare] : [])]) { xs.push(Math.floor(x)); ys.push(Math.floor(y)); }
+  const out = [];
+  for (let y = Math.max(0, Math.min(...ys) - 3); y <= Math.min(n - 1, Math.max(...ys) + 3); y++)
+    for (let x = Math.max(0, Math.min(...xs) - 3); x <= Math.min(n - 1, Math.max(...xs) + 3); x++) if (biomeDeLaCase(state, y * n + x) === 'mer') out.push(y * n + x);
+  return out;
 }
 // Les cases du ponton (sur l'eau), ouvertes à la marche : un Set refait quand le port change.
 let ouvertesPort = { cle: null, set: new Set() };
