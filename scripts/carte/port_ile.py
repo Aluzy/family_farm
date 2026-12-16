@@ -417,6 +417,140 @@ def halle_toit():
 
 # ---------- la planche ----------
 
+# ---------- les niveaux du port (docs/jeu.md § 9.4 : la pièce du port, le ponton de pierre, la cabane, la digue) ----------
+#
+# La pièce du port et la cabane du pêcheur sont des pièces du jeu (le mur en bois, sa porte, le plancher, le toit :
+# assets/murs_hauts.png, blocs.png, js/carte/toit.js) : la scène les monte. Ici, ce qui leur manque :
+#   - le ponton de pierre (niveau 3 et plus), dans les quatre sens : le dessus du mur en pierre du jeu (sa chape dallée,
+#     assets/murs_hauts.png, le mur entouré) sur ses cases, et vers nous, là où la case du dessous est de l'eau, la face
+#     du mur (ses assises) qui descend dans l'eau, le pied mouillé, des algues ; deux bittes au bout ;
+#   - les éléments redessinés (la planche scripts/carte/planches/port_elements_dessine.jpg, dessinée d'après le gabarit
+#     des maquettes : chaque élément dans sa boîte, ramené à sa taille en jeu par l'échantillonneur du studio,
+#     studio_sprite.py) : le phare rayé, quatre rochers de digue, le séchoir à filets, la lanterne de quai, la bitte ;
+#   - le panneau du port, le mât à fanion, les caisses et les tonneaux (scripts/carte/port.py).
+MUR_PIERRE = 0                              # assets/murs_hauts.png : le mur en pierre (+ masque des voisins)
+PLANCHE_NB = os.path.join(HERE, 'planches', 'port_elements_dessine.jpg')
+FOND_NB = (238, 236, 230)
+# nom : (la boîte du dessin sur la planche (x0, y0, x1, y1), sa hauteur en jeu, des jours à garder (le filet))
+ELEMENTS_NB = {
+    'phare': ((31, 25, 154, 425), 104, False),
+    'rocher_1': ((31, 469, 115, 535), 17, False),
+    'rocher_2': ((163, 470, 229, 527), 15, False),
+    'rocher_3': ((295, 470, 354, 519), 13, False),
+    'rocher_4': ((428, 470, 516, 542), 19, False),
+    'sechoir': ((537, 25, 668, 167), 37, True),
+    'lanterne': ((560, 469, 582, 603), 36, False),
+    'bitte': ((743, 469, 767, 509), 11, False),
+}
+
+
+def murs_hauts(n):
+    im = Image.open(os.path.join(ASSETS, 'murs_hauts.png')).convert('RGBA')
+    x, y = (n % 64) * 16, (n // 64) * 40
+    return im.crop((x, y, x + 16, y + 40))
+
+
+def element_nb(nom):
+    """Un élément de la planche redessinée, à sa taille en jeu (le pied au milieu du bas)."""
+    import numpy as np
+    import studio_sprite as studio
+    (x0, y0, x1, y1), h, jours = ELEMENTS_NB[nom]
+    src = Image.open(PLANCHE_NB).convert('RGB').crop((x0, y0, x1, y1))
+    pad = Image.new('RGB', (src.width + 8, src.height + 8), FOND_NB)
+    pad.paste(src, (4, 4))
+    rgb = np.asarray(pad, dtype=float)
+    masque, lab, fond = studio.detoure(rgb, trou_min=6 if jours else 10 ** 9)
+    ys, xs = np.nonzero(masque)
+    bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    w = max(1, round((bx1 - bx0) / (by1 - by0) * h))
+    im = Image.fromarray(studio.sprite(rgb, lab, masque, fond, (bx0, by0, bx1, by1), w, h), 'RGBA').copy()
+    if nom == 'phare':
+        blanchir(im)
+    im = im.crop(im.getbbox())
+    return im, (im.width // 2, im.height)
+
+
+def blanchir(im):
+    """Les bandes blanches du phare, sorties crème de la planche : les pixels clairs et peu saturés de la tour
+    (au-dessus de son socle) remontés vers un blanc, chaud dans la lumière, froid dans l'ombre, leur modelé gardé."""
+    px = im.load()
+    w, h = im.size
+    for y in range(h - 16):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            lum = (r + g + b) / 3
+            if not a or lum <= 150 or max(r, g, b) - min(r, g, b) >= 50:
+                continue
+            t = min(1.0, (lum - 150) / 90)
+            cible = (250, 248, 242) if t > 0.6 else (226, 230, 236)
+            f, k = 0.35 + 0.65 * t, 0.55 + 0.45 * t
+            px[x, y] = tuple(int(c * (1 - f) + cible[i] * f * k + c * f * (1 - k)) for i, c in enumerate((r, g, b))) + (a,)
+
+
+def ponton_pierre(sens):
+    """Le ponton de pierre (2 × LONG cases, la culée comprise), ancré au coin haut gauche de sa culée."""
+    dx, dy = {'S': (0, 1), 'N': (0, -1), 'E': (1, 0), 'O': (-1, 0)}[sens]
+    cases = set()
+    for k in range(LONG):
+        for j in range(2):
+            cases.add((dx * k + (j if dx == 0 else 0), dy * k + (j if dy == 0 else 0)))
+    c0, r0 = min(c for c, _ in cases), min(r for _, r in cases)
+    c1, r1 = max(c for c, _ in cases), max(r for _, r in cases)
+    W, H = (c1 - c0 + 1) * T, (r1 - r0 + 1) * T + 10
+    t = Image.new('RGBA', (W, H))
+    face = murs_hauts(MUR_PIERRE + 10)
+    # le dallage : les deux assises de la chape du mur (ses pierres taillées, 8 rangées : la période divise 16), en
+    # rangs qui se suivent
+    chape = face.crop((0, 1, 16, 9))
+    for (c, r) in cases:
+        for k in (0, 8):
+            t.alpha_composite(chape, ((c - c0) * T, (r - r0) * T + k))
+    px = t.load()
+    for (c, r) in cases:
+        # vers nous, sur l'eau (ni la culée, posée sur la rive, ni une case qui a le ponton devant elle) : la face
+        if (c, r + 1) in cases or dx * c + dy * r == 0:
+            continue
+        for y in range(9):
+            for x in range(16):
+                X, Y = (c - c0) * T + x, (r - r0 + 1) * T + y
+                if y < 6:
+                    p = face.getpixel((x, 12 + y))
+                else:
+                    k = 0.40 + 0.06 * bruit(X, Y, 5)
+                    p = ton(P.ALGUE if bruit(X, Y, 8) > 0.15 else P.MOUILLE, k) + (255,)
+                px[X, Y] = p
+    for (c, r) in cases:                   # les bords : le contour, la gauche éclairée, la droite dans l'ombre
+        X0, Y0 = (c - c0) * T, (r - r0) * T
+        for y in range(16):
+            if (c - 1, r) not in cases:
+                px[X0, Y0 + y] = OUT
+                q = px[X0 + 1, Y0 + y]
+                px[X0 + 1, Y0 + y] = tuple(min(255, int(v * 1.12)) for v in q[:3]) + (255,)
+            if (c + 1, r) not in cases:
+                px[X0 + 15, Y0 + y] = OUT
+                q = px[X0 + 14, Y0 + y]
+                px[X0 + 14, Y0 + y] = tuple(int(v * 0.8) for v in q[:3]) + (255,)
+        if (c, r - 1) not in cases and dx * c + dy * r != 0:    # le bord du fond, sur l'eau : contour, liseré clair
+            for x in range(16):
+                px[X0 + x, Y0] = OUT
+                q = px[X0 + x, Y0 + 1]
+                if q[3]:
+                    px[X0 + x, Y0 + 1] = tuple(min(255, int(v * 1.1)) for v in q[:3]) + (255,)
+    # deux bittes au bout (sur la dalle, aux coins du bord du large)
+    bitte, (bpx, bpy) = element_nb('bitte')
+    bout = sorted((c, r) for (c, r) in cases if dx * c + dy * r == LONG - 1)
+    for i, (c, r) in enumerate(bout):
+        X0, Y0 = (c - c0) * T, (r - r0) * T
+        if dy:                              # le bout au sud ou au nord : une bitte à chaque coin
+            x = X0 + 2 if i == 0 else X0 + 14 - bitte.width
+            y = Y0 + (15 if dy > 0 else 9)
+        else:                               # à l'est ou à l'ouest : sur le bord du large, l'une au-dessus de l'autre
+            x = X0 + (13 - bitte.width if dx > 0 else 3)
+            y = Y0 + (10 if i == 0 else 15)
+        t.alpha_composite(bitte, (x, y - bpy))
+    return t, (-c0 * T, -r0 * T)
+
+
 def images():
     """Les images, dans l'ordre de la planche : {nom: (image, pied)}."""
     poteau, comptoir = P.poteau_halle(), P.comptoir()
@@ -425,6 +559,15 @@ def images():
     out['halle_poteau'] = poteau
     out['halle_comptoir'] = comptoir
     out['halle_toit'] = halle_toit()
+    # les niveaux du port
+    for s in ('S', 'N', 'E', 'O'):
+        out[f'ponton_pierre_{s}'] = ponton_pierre(s)
+    for nom in ('phare', 'rocher_1', 'rocher_2', 'rocher_3', 'rocher_4', 'sechoir', 'lanterne'):
+        out[nom] = element_nb(nom)
+    out['panneau'] = P.panneau_port()
+    out['mat'] = P.mat_fanion()
+    out['caisses'] = P.caisses(1)
+    out['tonneaux'] = P.tonneaux(1)
     return out
 
 
@@ -435,7 +578,7 @@ def couleurs(im):
 
 def ecrire_planche(im):
     """Range les images de gauche à droite sur des rangées ; écrit assets/port_ile.png et port_ile.json."""
-    largeur = 256
+    largeur = 512
     table, places, x, y, hl = {}, [], 0, 0, 0
     for nom, (i, pied) in im.items():
         w, h = i.size

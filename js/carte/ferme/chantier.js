@@ -749,7 +749,7 @@
       // (et la lumière des maisons, js/carte/ferme/fenetres.js ; les reflets dans l'eau, eau.js)
       const luit = this.ctx.lastModel && this.ctx.lastModel.fermeLuit;
       const guirlandes = this.guirlandes && this.guirlandes.size ? [...this.guirlandes.values()] : [];
-      if (!list.length && !lampes.length && !guirlandes.length && !cheminees.length && !forges.length && !this.lanternLights && !(this.toits || []).some((t) => t.maison) && !this.eauVive && !(this.lumineuxVus && this.lumineuxVus()) && !(this.feteLumieres && this.feteLumieres()) && !this.calecheSprite && !luit) return;
+      if (!list.length && !lampes.length && !guirlandes.length && !cheminees.length && !forges.length && !this.lanternLights && !(this.toits || []).some((t) => t.maison) && !this.eauVive && !(this.lumineuxVus && this.lumineuxVus()) && !(this.feteLumieres && this.feteLumieres()) && !(this.portIleVu && this.portIleVu.lumieres && this.portIleVu.lumieres.length) && !this.calecheSprite && !luit) return;
       if (!this.lanternLights) {
         this.lanternLights = [];
         lueur(this.textures);
@@ -760,6 +760,22 @@
       const nuit = V.nuit, on = nuit > BLOCS_CARTE.lanterne.allume, calme = global.CarteKit.reduit();
       const Ph = global.Phaser, webgl = this.sys.renderer.type === (Ph && Ph.WEBGL);
       const haut = this.has(BLOCS_CARTE.hauts.key);
+      // les lanternes et le phare du port de l'île (port-ile.js) : une lueur chaude le soir ; le phare, plus large,
+      // respire lentement
+      if (on && this.portIleVu && this.portIleVu.lumieres) {
+        const k0 = Math.min(1, nuit / 0.4);
+        for (const l of this.portIleVu.lumieres) {
+          if (l.phare) {
+            const k = k0 * (calme ? 1 : 0.85 + 0.15 * Math.sin(time / 700));
+            out.push({ key: 'lueur', x: l.x, y: l.y, tint: 0xfff0b0, alpha: k, scaleX: 64 / R, scaleY: 64 / R });
+            out.push({ key: 'lueur', x: l.x, y: l.sol, tint: 0xffd890, alpha: 0.7 * k, scaleX: 54 / R, scaleY: 34 / R });
+          } else {
+            const k = k0 * (calme ? 1 : 0.92 + 0.08 * Math.sin(time / 300 + l.x));
+            out.push({ key: 'lueur', x: l.x, y: l.y, tint: 0xffd070, alpha: 0.95 * k, scaleX: 24 / R, scaleY: 24 / R });
+            out.push({ key: 'lueur', x: l.x, y: l.sol, tint: 0xffc070, alpha: 0.9 * k, scaleX: 48 / R, scaleY: 32 / R });
+          }
+        }
+      }
       for (const e of list) {
         const L = BLOCS_CARTE[e.sorte];
         // (son image éteinte ; le réverbère sans la planche des murs hauts : la lanterne éteinte,

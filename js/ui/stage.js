@@ -91,7 +91,7 @@ import { surbrillanceObjectifs } from './objectifs.js';
 import { surbrillanceIle } from './didacticiel-ile.js';
 import { solDeLIle } from './ile-sol.js';
 import { biomeDeLaCase, estPartieIle, ileDeLaPartie } from '../engine/ile/jeu.js';
-import { casesPortIle, portIle } from '../engine/ile/port-ile.js';
+import { casesPortIle, merDuPort, portIle } from '../engine/ile/port-ile.js';
 import { abriDeLIle } from './abri-ile.js';
 import { marchable as marchableIle } from '../engine/ile/vie.js';
 
@@ -765,12 +765,30 @@ function autoDone() {
 function portIleModele() {
   const d = portIle(state);
   if (!d) return null;
-  return { racine: d.racine, sens: d.sens, cote: d.cote, halle: d.halle, poteaux: d.poteaux, comptoir: d.comptoir, bloquees: casesPortIle(state).bloquees };
+  const m = { niveau: d.niveau, racine: d.racine, sens: d.sens, cote: d.cote, halle: d.halle, poteaux: d.poteaux, comptoir: d.comptoir, devant: d.devant, terre: d.niveau > 1 ? d.terre : d.halleCases, bloquees: casesPortIle(state).bloquees };
+  if (d.niveau <= 1) return m;
+  // (les niveaux 2 à 5 : la pièce close et son entrée ; la cabane du pêcheur ; la digue et le phare, sur la mer)
+  const mer = merDuPort(state, d);
+  return {
+    ...m,
+    pontonSorte: d.pontonSorte,
+    piece: { cases: d.piece.cases, murs: d.piece.murs, dedans: d.piece.dedans, porte: d.piece.porte },
+    caisses: d.caisses,
+    tonneaux: d.tonneaux,
+    panneau: d.panneau,
+    mat: d.mat,
+    lanternes: d.lanternes.map((l) => l.pied),
+    cabane: d.cabane ? { cases: d.cabane.cases, murs: d.cabane.murs, porte: d.cabane.porte } : null,
+    sechoir: d.sechoir,
+    roches: mer.roches,
+    phare: mer.phare,
+  };
 }
 // Les cases du ponton (sur l'eau), ouvertes à la marche : un Set refait quand le port change.
 let ouvertesPort = { cle: null, set: new Set() };
 function ouvertesPortIle() {
-  const p = state.portIle, cle = p ? `${p.case},${p.sens},${p.cote},${portIle(state) ? 1 : 0}` : '';
+  // (sa clé sans portIle, appelé à chaque case du chemin : le ponton ne change pas avec le niveau du port)
+  const p = state.portIle, cle = p ? `${p.case},${p.sens},${p.cote},${(state.blocs || {})[p.case] || ''}` : '';
   if (cle !== ouvertesPort.cle) ouvertesPort = { cle, set: new Set(casesPortIle(state).ouvertes) };
   return ouvertesPort.set;
 }

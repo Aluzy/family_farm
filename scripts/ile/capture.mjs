@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S] [--niveau 3 [--degage]]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -88,6 +88,21 @@ if (args.includes('--port')) {
   const d = (i) => Math.abs((i % n) - (ici % n)) + Math.abs(Math.floor(i / n) - Math.floor(ici / n));
   const { refusPoseIle } = await import('../../js/engine/ile/village.js');
   const sens = opt('sens', null);
+  // (le port posé en `i` monté au niveau --niveau : vrai s'il y tient ; --degage : les arbres, rochers et plantes ôtés
+  // de sa place d'abord, comme si le joueur l'avait dégagée)
+  const auNiveau = async (st, il, i) => {
+    const niveau = Number(opt('niveau', 1));
+    if (niveau <= 1) return true;
+    const P = await import('../../js/engine/ile/port-ile.js');
+    st.port = { ...(st.port || {}), niveau };
+    const dp = args.includes('--degage') && P.dispositionPortIle(n, i, st.portIle.sens, st.portIle.cote, niveau);
+    if (dp) {
+      const { retirerObjet } = await import('../../js/engine/ile/vie.js');
+      for (const t of dp.terre.filter((k) => k !== i && il.objet[k])) retirerObjet(il, t);
+      (await import('../../js/engine/ile/jeu.js')).garderIle(st);
+    }
+    return P.niveauDessine(st, il, st.portIle) === niveau;
+  };
   const rives = [];
   for (let i = n; i < n * n - n; i++) if (d(i) < 120) rives.push(i);
   rives.sort((a, b) => d(a) - d(b));
@@ -96,6 +111,11 @@ if (args.includes('--port')) {
     if (refusPoseIle(s, VI.PORT, [i]) !== null) continue;
     E.addItem(s, VI.PORT, 1);
     const r = E.poserBloc(s, VI.PORT, i);
+    // (--niveau n : le port à ce niveau, sa place libre autour, docs/jeu.md § 9.4 : sa pièce close, sa cabane, sa digue)
+    if (r.ok && !(await auNiveau(s, ile, i))) {
+      E.reprendreBloc(s, i);
+      continue;
+    }
     if (r.ok && (!sens || s.portIle.sens === sens)) {
       posee = i;
       break;
@@ -108,6 +128,8 @@ if (args.includes('--port')) {
   if (posee !== null) {
     const { portIle } = await import('../../js/engine/ile/port-ile.js');
     s.monde.ici = portIle(s).devant + Number(opt('decale', 2)) * n; // (sous le devant du comptoir : --decale cases)
+    // (et ses abords découverts : la digue et le phare, au large)
+    (await import('../../js/engine/monde-vu.js')).montrerLieu(s, posee, 24);
   }
 }
 // (--chemin : un chemin de 6 cases, trois au-dessus du personnage, ses cases dans le journal)

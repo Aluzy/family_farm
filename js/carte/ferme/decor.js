@@ -368,12 +368,13 @@
       }
     },
 
-    // Une touffe se voit sauf sur une case labourée ou fauchée (elle repousse : modèle.fauchees).
+    // Une touffe se voit sauf sur une case labourée ou fauchée (elle repousse : modèle.fauchees), ou sous le port.
     // Fauchée par le jeu mais pas encore par le personnage (g.tombe : il lève la faux), elle reste
     // debout jusqu'à son coup.
     showGrass(g) {
       if (!g.img) return;
-      const v = g.tombe || (!g.cut && !(this.dirt && this.dirt.has(g.cell)));
+      // (ni sous le port de l'île : sa halle, sa pièce, sa cabane, port-ile.js sousPort)
+      const v = g.tombe || (!g.cut && !(this.dirt && this.dirt.has(g.cell)) && !(this.sousPort && this.sousPort.has(g.cell)));
       g.img.setVisible(v);
       if (g.fleurs) g.fleurs.setVisible(v);
     },
