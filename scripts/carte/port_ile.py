@@ -565,7 +565,10 @@ def images():
     for nom in ('phare', 'rocher_1', 'rocher_2', 'rocher_3', 'rocher_4', 'sechoir', 'lanterne'):
         out[nom] = element_nb(nom)
     out['panneau'] = P.panneau_port()
-    out['mat'] = P.mat_fanion()
+    # (le mât et son fanion qui ondule : quatre images de son battement, js/carte/ferme/port-ile.js FANION)
+    out['mat'] = P.mat_fanion(0.0)
+    for k in (1, 2, 3):
+        out[f'mat_{k}'] = P.mat_fanion(k * math.pi / 2)
     out['caisses'] = P.caisses(1)
     out['tonneaux'] = P.tonneaux(1)
     return out

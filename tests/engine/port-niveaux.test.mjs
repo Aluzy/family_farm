@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import { addItem, createNewGame, DATA, finishSetup, poserBloc, reprendreBloc } from '../../js/engine/index.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { catalogue } from '../../js/engine/ile/catalogue.js';
+import { BIOMES, SOL_BIOME } from '../../js/engine/ile/reglages.js';
 import {
   casesPortIle,
   dispositionPortIle,
@@ -24,6 +25,9 @@ import {
 
 const N = 100,
   RACINE = 50 * N + 50;
+
+// Le biome d'une case de l'île.
+const biomeDe = (ile, k) => BIOMES[SOL_BIOME[ile.sol[k]]];
 
 // Les cases voisines (4 directions) d'une case, sur une grille de côté N.
 const voisines = (t) => [t - N, t + N, t % N ? t - 1 : -1, t % N < N - 1 ? t + 1 : -1].filter((k) => k >= 0);
@@ -83,7 +87,7 @@ function dispositionBloquees(d) {
     d.panneau,
     d.mat,
     ...d.lanternes.map((l) => l.case),
-    ...(d.cabane ? [...d.cabane.cases, ...d.sechoir] : []),
+    ...(d.cabane ? [...d.cabane.murs.filter((t) => t !== d.cabane.porte), ...d.sechoir] : []),
   ];
 }
 
@@ -131,10 +135,26 @@ test('la place du niveau : sur la terre libre ; sans elle, le port reste au nive
   assert.equal(refusPlacePort(s), null, 'au dernier niveau, rien à dégager');
   const mer = merDuPort(s, d);
   assert.ok(mer.roches.length > 0, 'la digue a des rochers sur la mer');
+  // la digue touche la plage : son premier rocher, à moins d'une case et demie de la terre
+  const [rx, ry] = mer.roches[0],
+    terreProche = [];
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const k = (Math.floor(ry) + dy) * n + Math.floor(rx) + dx;
+      if (biomeDe(ile, k) !== 'mer' && Math.hypot(dx, dy) <= 1.5) terreProche.push(k);
+    }
+  assert.ok(terreProche.length > 0, 'la digue va jusqu’à la plage');
+  // le mât à l'écart de la pièce (une case au moins entre eux) ; le séchoir pas collé à l'entrée
+  const dist = (a, b) => Math.max(Math.abs((a % n) - (b % n)), Math.abs(Math.floor(a / n) - Math.floor(b / n)));
+  if (d.mat !== null) assert.ok(Math.min(...d.piece.cases.map((t) => dist(t, d.mat))) >= 2, 'le mât loin des murs');
+  const entree = [d.panneau, d.mat, ...d.lanternes.map((l) => l.case)].filter((t) => t !== null);
+  for (const t of d.sechoir) assert.ok(Math.min(...entree.map((e) => dist(t, e))) >= 2, 'le séchoir loin de l’entrée');
+  // on entre dans la cabane : sa porte et son dedans restent ouverts à la marche
   // ses cases sont prises : les murs et le comptoir ferment la marche, la porte non
   const C = casesPortIle(s);
   assert.ok(C.bloquees.includes(d.comptoir[1]));
   assert.ok(!C.bloquees.includes(d.piece.porte));
+  for (const t of [d.cabane.porte, ...d.cabane.dedans]) assert.ok(!C.bloquees.includes(t), 'la cabane se visite');
   // ses arbres, ses rochers, ses plantes : dégagés (une partie d'avant, où le port avait grandi sans eux)
   assert.ok(d.terre.every((t) => t === d.racine || (!ile.objet[t] && !ile.bloque[t])), 'sa terre dégagée');
   const arbre = catalogue().fiches.findIndex((f) => f.bloque && f.empreinte.length === 1) + 1;

@@ -639,10 +639,11 @@ def tonneaux(v):
     return im, (12, 25)
 
 
-def mat_fanion():
+def mat_fanion(phase=None):
     """Le mât à fanion du quai : un mât rond (le flanc gauche au soleil), sa pomme, sa drisse ; le fanion rouge et
     blanc qui flotte (ses plis : le creux dans l'ombre, la crête dans la lumière) ; son pied cerclé de fer dans un
-    billot vu de haut à 45°. 20 × 60, le pied au milieu du bas."""
+    billot vu de haut à 45°. 20 × 60, le pied au milieu du bas. `phase` (en radians) : le fanion qui ondule, une image
+    de son battement (l'onde court du mât vers son bout, qui bat plus que sa têtière) ; None : le fanion d'avant."""
     w, h = 20, 60
     t = Toile(w, h)
     for y in range(4, 52):                                    # le mât
@@ -659,10 +660,14 @@ def mat_fanion():
     for y in range(6, 19):                                    # le fanion
         for x in range(11, 19):
             k = x - 11
-            haut, bas = 6 + k * 0.45 + 1.2 * math.sin(k * 0.9), 18 - k * 0.75 + 1.2 * math.sin(k * 0.9)
+            if phase is None:
+                onde, pli = 1.2 * math.sin(k * 0.9), math.sin(k * 0.9 + 1.2)
+            else:
+                onde = (0.5 + 0.12 * k) * 1.5 * math.sin(k * 0.9 - phase)
+                pli = math.sin(k * 0.9 - phase + 1.2)
+            haut, bas = 6 + k * 0.45 + onde, 18 - k * 0.75 + onde
             if not (haut <= y <= bas):
                 continue
-            pli = math.sin(k * 0.9 + 1.2)
             bande = (y - haut) / max(1, bas - haut)
             R = BLANC if 0.38 < bande < 0.62 else ROUGE
             t.put(x, y, ton(R, 0.56 + 0.30 * pli - 0.10 * bande + 0.03 * bruit(x, y, 101)))

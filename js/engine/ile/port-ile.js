@@ -15,7 +15,7 @@
      2. la halle devient une pièce close (murs en bois, sa porte face au ponton, son plancher, son toit), le comptoir
         dedans (PLANS_PORT[2]) ;
      3. la pièce s'agrandit ; le ponton est en pierre ;
-     4. et la cabane du pêcheur (une petite pièce close qu'on ne visite pas), son séchoir à filets ;
+     4. et la cabane du pêcheur (une petite pièce close, sa porte ouverte), son séchoir à filets ;
      5. et la digue de rochers, le phare à son bout (sur la mer).
    Chaque niveau prend sa place sur la terre libre (les cases de PLANS_PORT : la pièce, la cabane, le panneau, le
    mât, les lanternes) ; le port se dessine au plus haut niveau qui a sa place (niveauDessine), et « Développer le
@@ -191,7 +191,7 @@ function poserPlan(base, n, plan, niveau, ajuste = {}) {
     caisses: enPiece(plan.caisses),
     tonneaux: plan.tonneaux ? enPiece(plan.tonneaux) : null,
     panneau: garde(ici(...plan.panneau)),
-    mat: garde(enPiece(plan.mat)),
+    mat: 'mat' in ajuste ? ajuste.mat : garde(enPiece(plan.mat)),
     // (une lanterne : sa case, et le point de son pied, sur le bord de la case qui touche le ponton)
     lanternes: plan.lanternes
       .map(([a, b]) => ici(a, b))
@@ -206,7 +206,7 @@ function poserPlan(base, n, plan, niveau, ajuste = {}) {
   const terre = [...piece.cases, ...[d.panneau, ...d.lanternes.map((l) => l.case), d.mat].filter((t) => t !== null)];
   if (plan.cabane) {
     d.cabane = { ...rect(decale(plan.cabane, ca, cb)), porte: ici(plan.portecabane[0] + ca, plan.portecabane[1] + cb) };
-    d.sechoir = plan.sechoir.map(([a, b]) => ici(a + ca, b + cb));
+    d.sechoir = sechoirDuPlan(plan, ca, cb, ajuste.sechoirMiroir).map(([a, b]) => ici(a, b));
     terre.push(...d.cabane.cases, ...d.sechoir);
   }
   // la mer : la digue (des rochers le long de son chemin, un tous les 0,8 case) et le phare ; la scène n'en montre
@@ -219,7 +219,7 @@ function poserPlan(base, n, plan, niveau, ajuste = {}) {
   }
   d.terre = terre;
   // le passage de la porte au ponton (gardé libre : rien ne s'y pose) ; la marge, une case autour de la pièce et de la
-  // cabane, avec le passage : la nature y est dégagée (les arbres devant les murs les cacheraient)
+  // cabane, avec le passage et les abords du mât : la nature y est dégagée (les arbres devant les murs les cacheraient)
   d.passage = (ajuste.passage || []).map(([a, b]) => ici(a, b));
   const autour = (r) => rect([r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]).cases;
   d.marge = [
@@ -227,11 +227,24 @@ function poserPlan(base, n, plan, niveau, ajuste = {}) {
       ...autour(decale(plan.piece, pa, pb)),
       ...(plan.cabane ? autour(decale(plan.cabane, ca, cb)) : []),
       ...d.passage,
+      ...autourDuMat(d.mat, n),
     ]),
   ].filter((t) => t >= 0 && !terre.includes(t));
   d.cases = [...base.ponton.flatMap(([, a, b]) => [a, b]), ...terre, ...d.passage];
   if (d.cases.some((t) => t < 0) || d.comptoir.some((t) => t < 0)) return null;
   return d;
+}
+
+// Les cases autour du mât `mat` (une case de chaque côté, deux devant : un arbre là cacherait son fanion), ou rien.
+function autourDuMat(mat, n) {
+  if (mat === null || mat < 0) return [];
+  const x = mat % n,
+    y = Math.floor(mat / n),
+    out = [];
+  for (let dy = -1; dy <= 2; dy++)
+    for (let dx = -1; dx <= 1; dx++)
+      if (x + dx >= 0 && x + dx < n && y + dy >= 0 && y + dy < n) out.push((y + dy) * n + x + dx);
+  return out;
 }
 
 // Le rectangle [a0, b0, a1, b1] décalé de (da, db).
@@ -262,7 +275,17 @@ function repere(base, n) {
       }
     return { cases: tout, murs, dedans };
   };
-  return { ici, point, rect };
+  return { ici, point, rect, n };
+}
+
+// Les deux cases du séchoir de la cabane décalée de [ca, cb] (en cases du plan) : celles du plan, ou (`miroir`) de
+// l'autre côté de la cabane.
+function sechoirDuPlan(plan, ca, cb, miroir) {
+  const [a0, b0, a1, b1] = decale(plan.cabane, ca, cb),
+    cases = plan.sechoir.map(([a, b]) => [a + ca, b + cb]);
+  if (!miroir) return cases;
+  const enLong = cases.every(([a]) => a < a0 || a > a1);
+  return cases.map(([a, b]) => (enLong ? [a0 + a1 - a, b] : [a, b0 + b1 - b]));
 }
 
 // La digue du plan sur la carte : ses rochers (un tous les 0,8 case le long de son chemin) et le pied du phare ;
@@ -368,19 +391,12 @@ export function placerPort(state, ile, p, niveau) {
   for (const [pa, pb] of DECALAGES_PIECE)
     for (const cote of [p.cote, -p.cote]) {
       const base = dispositionPortIle(n, p.case, p.sens, cote, 1),
-        R = base && repere(base, n);
-      if (!R || !R.rect(decale(plan.piece, pa, pb)).cases.every(T.libre)) continue;
-      if (R.ici(plan.mat[0] + pa, plan.mat[1] + pb) < 0) continue;
-      // de sa porte au pied du ponton, un passage libre
-      const passage = passageDuPort(plan, [pa, pb]),
-        piece = new Set(R.rect(decale(plan.piece, pa, pb)).cases);
-      if (!passage.every(([a, b]) => T.libre(R.ici(a, b)) && !piece.has(R.ici(a, b)))) continue;
-      const { occupe, sans } = entreeDuPort(plan, R, [pa, pb], passage, T.libre);
-      const cabane = plan.cabane ? placeCabane(plan, R, [pa, pb], occupe, T.libre) : null;
-      if (plan.cabane && !cabane)
-        return { raison: "La cabane du pêcheur n'a pas sa place près du port : dégage la terre autour." };
-      const ajuste = { piece: [pa, pb], cabane, sans, passage },
-        d = dispositionPortIle(n, p.case, p.sens, cote, niveau, ajuste);
+        R = base && repere(base, n),
+        passage = R && passageLibre(plan, R, [pa, pb], T.libre);
+      if (!passage) continue;
+      const ajuste = ajusteDuPort(plan, R, [pa, pb], passage, T.libre);
+      if (!ajuste) return { raison: "La cabane du pêcheur n'a pas sa place près du port : dégage la terre autour." };
+      const d = dispositionPortIle(n, p.case, p.sens, cote, niveau, ajuste);
       if (!d) continue;
       // la digue du côté où plus de ses rochers sont sur la mer (le phare d'abord)
       const autre = d.digue && dispositionPortIle(n, p.case, p.sens, cote, niveau, { ...ajuste, miroir: true });
@@ -389,6 +405,25 @@ export function placerPort(state, ile, p, niveau) {
   if (T.etat.eau && !T.etat.pris)
     return { raison: "Le port grandit sur la terre : sa pièce et ses abords ne tiennent pas ici, au bord de l'eau." };
   return { raison: 'Le port grandit : dégage la place autour de sa pièce (ce qui y est posé, construit, cultivé).' };
+}
+
+// La place de tout le port, sa pièce décalée de [pa, pb] (poserPlan `ajuste`) : son entrée, son mât, sa cabane et
+// son séchoir ; ou null quand la cabane n'a pas de place.
+function ajusteDuPort(plan, R, [pa, pb], passage, libre) {
+  const { occupe, sans, mat, entree } = entreeDuPort(plan, R, [pa, pb], passage, libre);
+  const cab = plan.cabane ? placeCabane(plan, R, [pa, pb], occupe, entree, libre) : null;
+  if (plan.cabane && !cab) return null;
+  return { piece: [pa, pb], cabane: cab && cab.decale, sechoirMiroir: !!(cab && cab.miroir), sans, mat, passage };
+}
+
+// La pièce décalée de [pa, pb] tient-elle sur la terre libre, avec un passage libre de sa porte au pied du ponton ?
+// → ce passage (passageDuPort), ou null.
+function passageLibre(plan, R, [pa, pb], libre) {
+  const piece = R.rect(decale(plan.piece, pa, pb)).cases;
+  if (!piece.every(libre)) return null;
+  const dans = new Set(piece),
+    passage = passageDuPort(plan, [pa, pb]);
+  return passage.every(([a, b]) => libre(R.ici(a, b)) && !dans.has(R.ici(a, b))) ? passage : null;
 }
 
 // La terre libre autour du port de `d0` : libre(t), et ce qui a gêné (etat.eau : la mer ou un lac ; etat.pris : un
@@ -432,31 +467,60 @@ function passageDuPort(plan, [pa, pb]) {
   return out.filter(([a, b]) => b <= -1 || a < 0 || a > 1);
 }
 
-// L'entrée du port (le panneau, les lanternes, le mât) : ce qui est libre est pris (occupe, avec la pièce et le
-// passage), le reste laissé de côté (sans).
+// L'entrée du port (le panneau, les lanternes) : ce qui est libre est pris (occupe, avec la pièce et le passage), le
+// reste laissé de côté (sans) ; le mât (mat : sa case, ou null), à l'écart de la pièce, devant elle (le toit qui
+// déborde le cacherait à côté d'un mur) : à deux cases d'un coin de devant. `entree` : les cases du panneau, des
+// lanternes et du mât (le séchoir s'en tient écarté).
 function entreeDuPort(plan, R, [pa, pb], passage, libre) {
-  const occupe = new Set([...R.rect(decale(plan.piece, pa, pb)).cases, ...passage.map(([a, b]) => R.ici(a, b))]),
-    sans = new Set();
-  const cases = [
-    R.ici(...plan.panneau),
-    ...plan.lanternes.map((l) => R.ici(...l)),
-    R.ici(plan.mat[0] + pa, plan.mat[1] + pb),
-  ];
-  for (const t of cases)
+  const piece = R.rect(decale(plan.piece, pa, pb)).cases,
+    occupe = new Set([...piece, ...passage.map(([a, b]) => R.ici(a, b))]),
+    sans = new Set(),
+    entree = [];
+  for (const t of [R.ici(...plan.panneau), ...plan.lanternes.map((l) => R.ici(...l))])
     if (!libre(t) || occupe.has(t)) sans.add(t);
-    else occupe.add(t);
-  return { occupe, sans };
+    else (occupe.add(t), entree.push(t));
+  const n = R.n,
+    xs = piece.map((t) => t % n),
+    ys = piece.map((t) => Math.floor(t / n));
+  const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
+  const coins = [
+    [x0 - 2, y1 + 1],
+    [x1 + 2, y1 + 1],
+    [x0 - 2, y1 + 2],
+    [x1 + 2, y1 + 2],
+    [x0 - 1, y1 + 2],
+    [x1 + 1, y1 + 2],
+  ];
+  const ok = ([x, y]) => x >= 0 && y >= 0 && x < n && y < n && libre(y * n + x) && !occupe.has(y * n + x);
+  const c = coins.find(ok),
+    mat = c ? c[1] * n + c[0] : null;
+  if (mat !== null) (occupe.add(mat), entree.push(mat));
+  return { occupe, sans, mat, entree };
 }
 
 // La place de la cabane et de son séchoir : le décalage le plus proche de leur place du plan où ils tiennent sur la
-// terre libre, à deux cases au moins de la pièce (son toit dépasse), hors du passage ; ou undefined.
-function placeCabane(plan, R, [pa, pb], occupe, libre) {
+// terre libre, à deux cases au moins de la pièce (son toit dépasse), hors du passage ; le séchoir d'un côté ou de
+// l'autre de la cabane, le plus loin de l'entrée (le panneau, les lanternes, le mât : jamais collé à eux).
+// → { decale: [ca, cb], miroir } ou undefined.
+function placeCabane(plan, R, [pa, pb], occupe, entree, libre) {
   const [a0, b0, a1, b1] = decale(plan.piece, pa, pb),
-    autour = new Set(R.rect([a0 - 2, b0 - 2, a1 + 2, b1 + 2]).cases);
-  return DECALAGES_CABANE.find(([ca, cb]) => {
-    const c = [...R.rect(decale(plan.cabane, ca, cb)).cases, ...plan.sechoir.map(([a, b]) => R.ici(a + ca, b + cb))];
-    return c.every((t) => libre(t) && !occupe.has(t) && !autour.has(t));
-  });
+    autour = new Set(R.rect([a0 - 2, b0 - 2, a1 + 2, b1 + 2]).cases),
+    n = R.n;
+  const loin = (t) =>
+    Math.min(
+      99,
+      ...entree.map((e) => Math.max(Math.abs((e % n) - (t % n)), Math.abs(Math.floor(e / n) - Math.floor(t / n)))),
+    );
+  const tient = (c) => c.every((t) => libre(t) && !occupe.has(t) && !autour.has(t));
+  for (const [ca, cb] of DECALAGES_CABANE) {
+    if (!tient(R.rect(decale(plan.cabane, ca, cb)).cases)) continue;
+    const options = [false, true]
+      .map((miroir) => ({ miroir, cases: sechoirDuPlan(plan, ca, cb, miroir).map(([a, b]) => R.ici(a, b)) }))
+      .filter((o) => tient(o.cases) && Math.min(...o.cases.map(loin)) >= 2)
+      .sort((p, q) => Math.min(...q.cases.map(loin)) - Math.min(...p.cases.map(loin)));
+    if (options.length) return { decale: [ca, cb], miroir: options[0].miroir };
+  }
+  return undefined;
 }
 
 // Combien la digue de `d` a de rochers sur la mer (le phare compte pour dix).
@@ -615,7 +679,7 @@ function rattraperPort(state) {
 /**
  * Les cases du port de l'île pour la marche : { ouvertes (le ponton sur l'eau), bloquees (les poteaux, le
  * comptoir ; aux niveaux 2 et plus : les murs de la pièce sauf sa porte, le comptoir, les caisses, les tonneaux,
- * le panneau, le mât, les lanternes, la cabane, le séchoir), prises (toutes, la culée exceptée : celle du bloc) },
+ * le panneau, le mât, les lanternes, les murs de la cabane sauf sa porte, le séchoir), prises (toutes, la culée exceptée : celle du bloc) },
  * vides sans port.
  * @param {object} state
  */
@@ -631,7 +695,7 @@ export function casesPortIle(state) {
           ...(d.tonneaux !== null ? [d.tonneaux] : []),
           ...[d.panneau, d.mat].filter((t) => t !== null),
           ...d.lanternes.map((l) => l.case),
-          ...(d.cabane ? [...d.cabane.cases, ...d.sechoir] : []),
+          ...(d.cabane ? [...d.cabane.murs.filter((t) => t !== d.cabane.porte), ...d.sechoir] : []),
         ]
       : [...d.poteaux, ...d.comptoir];
   return {
@@ -653,9 +717,44 @@ export function merDuPort(state, d) {
     mer = (x, y) =>
       x >= 0 && y >= 0 && x < n && y < n && BIOMES[SOL_BIOME[ile.sol[Math.floor(y) * n + Math.floor(x)]]] === 'mer';
   return {
-    roches: d.digue.filter(([x, y]) => mer(x, y)),
+    roches: [...jusquALaPlage(d.digue, mer), ...d.digue].filter(([x, y]) => mer(x, y)),
     phare: mer(d.phare.pied[0], d.phare.pied[1] - 0.2) ? d.phare.pied : null,
   };
+}
+
+// La digue prolongée jusqu'à la plage : quand son premier rocher (son bout du côté de la terre) est sur la mer, des
+// rochers de plus (un tous les 0,8 case, du plus proche de la plage au premier) vers la terre la plus proche devant
+// elle (à 14 cases au plus), jusqu'à la toucher. → les rochers à mettre avant les siens.
+function jusquALaPlage(digue, mer) {
+  const [x0, y0] = digue[0],
+    [x1, y1] = digue[1];
+  if (!mer(x0, y0)) return [];
+  const ux = x0 - x1,
+    uy = y0 - y1;
+  let but = null,
+    mieux = Infinity;
+  for (let dy = -14; dy <= 14; dy++)
+    for (let dx = -14; dx <= 14; dx++) {
+      const cx = Math.floor(x0) + dx + 0.5,
+        cy = Math.floor(y0) + dy + 0.5,
+        vx = cx - x0,
+        vy = cy - y0,
+        r = Math.hypot(vx, vy);
+      if (r > 14 || mer(cx, cy) || cx < 0 || cy < 0) continue;
+      // (devant elle d'abord : la terre derrière son bout compte double)
+      const cout = r * (vx * ux + vy * uy >= 0 ? 1 : 2);
+      if (cout < mieux) ((mieux = cout), (but = [cx, cy]));
+    }
+  if (!but) return [];
+  const r = Math.hypot(but[0] - x0, but[1] - y0),
+    out = [];
+  for (let k = 1; k * 0.8 < r; k++) {
+    const x = x0 + ((but[0] - x0) * k * 0.8) / r,
+      y = y0 + ((but[1] - y0) * k * 0.8) / r;
+    if (!mer(x, y)) break;
+    out.unshift([x, y]);
+  }
+  return out;
 }
 
 /**
