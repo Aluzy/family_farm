@@ -658,6 +658,10 @@ export function pieceDe(state, tile) {
 // Calculé une fois par état des blocs posés (le cache, comme piecesCloses).
 let conseilsCle = null, conseilsListe = null;
 export function conseilsPieces(state) {
+  // (dans un lot : une seule fois, sans refaire le texte de tous les blocs, enLot)
+  return memoLot(state, 'conseils', () => conseilsGardes(state));
+}
+function conseilsGardes(state) {
   const B = blocsPoses(state), T = farmTerrain(state), W = T.LARGEUR, H = T.HAUTEUR, max = DATA.ATELIER.PIECE_MAX;
   const cle = W + ':' + cleJson(B);
   if (cle === conseilsCle) return conseilsListe;
@@ -1502,6 +1506,10 @@ function etendue(state, depart) {
 }
 
 export function etatEnclos(state, sorteCle) {
+  // (dans un lot : une seule fois par enclos, sans refaire le texte de tous les blocs, enLot)
+  return memoLot(state, 'enclos:' + sorteCle, () => etatEnclosGarde(state, sorteCle));
+}
+function etatEnclosGarde(state, sorteCle) {
   const B = blocsPoses(state);
   const cle = farmSeed(state) + ':' + cleJson(B) + ':' + (state.verger ? state.verger.arbres.map((a) => a.case).join(',') : '');
   const vu = enclosCache.get(sorteCle);

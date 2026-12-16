@@ -146,6 +146,8 @@
       // de l'eau)
       const v = this.eauVive ? this.eauVive.find((e) => e.a === b) : null;
       if (v) { this.eauDefait(v); this.eauVive = this.eauVive.filter((e) => e !== v); }
+      // (le bloc dont l'eau se faisait par petits bouts, eau.js eauAvance)
+      if (this.eauAttente && this.eauAttente.v.a === b) this.eauAbandon();
       if (b.sprite) b.sprite.destroy();
       if (b.tex) this.textures.remove(b.tex.key);
       b.tex = b.sprite = null;

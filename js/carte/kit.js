@@ -63,7 +63,11 @@
   // (net, sans flou : le canvas garde « image-rendering: pixelated »).
   function ratio() {
     const d = Math.min(3, Math.max(1, global.devicePixelRatio || 1));
-    return reglages().demiDensite ? Math.max(1, d / 2) : d;
+    if (reglages().demiDensite) return Math.max(1, d / 2);
+    // (un téléphone en « normale » : 2 au plus. Sur des pixels de jeu de 16, l'œil n'y voit pas de différence, et
+    // le téléphone a bien moins de pixels à remplir : 1,6 fois moins à la densité 2,53 du téléphone de
+    // référence, docs/perf.md)
+    return appareilMobile() ? Math.min(2, d) : d;
   }
 
   // Fiche 9a : la qualité du rendu des cartes, un réglage de l'appareil (pas de la partie : le moteur

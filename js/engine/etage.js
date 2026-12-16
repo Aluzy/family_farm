@@ -23,7 +23,7 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { addItem, takeItem } from './inventory.js';
-import { blocsEnMain, blocsPoses, changeMur, changeSol, empriseMeuble, genreBloc, hauteurMur, hauteurPile, matiereDessus, mesuresMeuble, piecesCloses, raisonFixe, solsPoses, tourneBloc, variantesBloc } from './blocs.js';
+import { blocsEnMain, blocsPoses, changeMur, changeSol, empriseMeuble, genreBloc, hauteurMur, hauteurPile, matiereDessus, memoEnLot, mesuresMeuble, piecesCloses, raisonFixe, solsPoses, tourneBloc, variantesBloc } from './blocs.js';
 import { farmTerrain } from './terrain.js';
 import { openStation } from './kitchen.js';
 import { viderBoite } from './repas.js';
@@ -271,8 +271,12 @@ export function empriseNiveau(state, n = 1) {
 //    maison (une pièce de la maison : on y allume la nuit, js/carte/ferme/fenetres.js) }]
 // (gardés tant que la partie n'a pas changé ce dont ils dépendent : les blocs du bas, ceux de l'étage,
 // les sols, les hauteurs des murs ; comme piecesCloses, blocs.js. Les appelants ne font que les lire.)
+// (dans un lot, js/engine/blocs.js enLot : une seule fois, sans refaire le texte de tous les blocs à chaque appel)
 let toitsCle = null, toitsListe = [];
 export function toits(state) {
+  return memoEnLot(state, 'toits', () => toitsGardes(state));
+}
+function toitsGardes(state) {
   const B = blocsPoses(state), E = etageBlocs(state), W = farmTerrain(state).LARGEUR;
   const cle = W + ':' + cleJson(B) + cleJson(E) + cleJson(solsPoses(state)) + cleJson(state.hauteurs || null) + cleJson(state.rehausses || null);
   if (cle === toitsCle) return toitsListe;

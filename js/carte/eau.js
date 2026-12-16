@@ -428,8 +428,9 @@ void main() {
 
   // La distance euclidienne de chaque pixel au plus proche des pixels `src` (src[p] = 1 : 0),
   // en px : deux passes (Felzenszwalb et Huttenlocher) ; les lignes à même distance
-  // s'arrondissent dans les angles.
-  function distance(src, w, h) {
+  // s'arrondissent dans les angles. (Un générateur : il rend la main toutes les 32 colonnes ou rangées,
+  // pour l'eau d'un bloc du monde faite par petits bouts, eauAvance ; finir() le mène au bout d'un coup.)
+  function* distance(src, w, h) {
     const INF = 1e9, n = Math.max(w, h), f = new Float64Array(n), dd = new Float64Array(n), vv = new Int32Array(n), zz = new Float64Array(n + 1);
     const passe = (m) => {
       let k = 0;
@@ -444,15 +445,16 @@ void main() {
     };
     const D2 = new Float64Array(w * h);
     for (let p = 0; p < w * h; p++) D2[p] = src[p] ? 0 : 1e7;   // (fini : une ligne sans source)
-    for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = D2[y * w + x]; passe(h); for (let y = 0; y < h; y++) D2[y * w + x] = dd[y]; }
-    for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = D2[y * w + x]; passe(w); for (let x = 0; x < w; x++) D2[y * w + x] = dd[x]; }
+    for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) f[y] = D2[y * w + x]; passe(h); for (let y = 0; y < h; y++) D2[y * w + x] = dd[y]; if ((x & 31) === 31) yield; }
+    for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) f[x] = D2[y * w + x]; passe(w); for (let x = 0; x < w; x++) D2[y * w + x] = dd[x]; if ((y & 31) === 31) yield; }
     for (let p = 0; p < w * h; p++) D2[p] = Math.sqrt(D2[p]);
     return D2;
   }
 
   // La distance de chaque pixel d'eau à la terre (eau : 1 un pixel d'eau, w × h), en px, jusqu'à
-  // 15 (la mer : E.mer.portee), lissée ; la mer, aussi celle de chaque pixel de terre à l'eau (DL).
-  function champEau(eau, w, h, mer) {
+  // 15 (la mer : E.mer.portee), lissée ; la mer, aussi celle de chaque pixel de terre à l'eau (DL). (Un
+  // générateur, comme distance.)
+  function* champEau(eau, w, h, mer) {
     // (que de l'eau, le large : partout la distance la plus grande, rien à calculer)
     const cap0 = mer ? E.mer.portee : 15;
     if (eau.every((e) => e)) return { D: new Float64Array(w * h).fill(cap0), DL: mer ? new Float64Array(w * h) : null, cap: cap0 };
@@ -470,12 +472,13 @@ void main() {
         }
       }
       if (comp.length <= E.shader.ilot) for (const p of comp) ilot[p] = 1;
+      if ((p0 & 16383) === 16383) yield;
     }
     // (la mer : sa houle porte plus loin, E.mer.portee px)
     const cap = mer ? E.mer.portee : 15;
     const terre = new Uint8Array(w * h);
     for (let p = 0; p < w * h; p++) terre[p] = !eau[p] && !ilot[p] ? 1 : 0;
-    let D = distance(terre, w, h);
+    let D = yield* distance(terre, w, h);
     for (let p = 0; p < w * h; p++) D[p] = Math.min(cap, D[p]);
     // (lissée : un flou de E.shader.lisse px, deux fois, en largeur puis en hauteur ; les
     // angles rentrants de la rive s'arrondissent aussi ; la terre reste à 0)
@@ -490,14 +493,28 @@ void main() {
             for (let k = Math.max(0, i - L); k <= Math.min(long - 1, i + L); k++) { t += D[base + k * pas]; c++; }
             out[base + i * pas] = t / c;
           }
+          if ((j & 31) === 31) yield;
         }
         D = out;
       }
     }
     for (let p = 0; p < w * h; p++) if (!eau[p] && !ilot[p]) D[p] = 0;
     // (la mer : sur la terre, la distance à l'eau, dans le vert : le ressac y monte)
-    return { D, DL: mer ? distance(eau, w, h) : null, cap };
+    const DL = mer ? yield* distance(eau, w, h) : null;
+    return { D, DL, cap };
   }
+
+  // Mène un générateur au bout d'un coup, et rend ce qu'il rend.
+  function finir(g) {
+    let r = g.next();
+    while (!r.done) r = g.next();
+    return r.value;
+  }
+
+  // Le temps donné à l'eau d'un bloc du monde à chaque image (eauAvance), en ms : faite d'un coup, sa rive et
+  // sa distance à la terre (un bloc de 256 px de côté) prenaient 25 à 80 ms sur un ordinateur, plus d'une
+  // seconde sur un téléphone (docs/perf.md).
+  const EAU_BUDGET_MS = 4;
 
   // Fiche 9a : deux fuites de la carte graphique de Phaser 4, à chaque eau vivante faite puis défaite
   // (la vue qui va et vient le long de la mer : 4 à 5 textures et autant de tampons de plus par
@@ -557,7 +574,7 @@ void main() {
       this.eauOn = on;
       this.eauAreas = areas;
       this.eauReste = false;
-      if (!areas.length) { if (this.eauVive) this.eauOff(); return; }
+      if (!areas.length) { this.eauAbandon(); if (this.eauVive) this.eauOff(); return; }
       vaguelettes(this.textures);
       bruitEau(this.textures);
       // (les textures de chaque scène ont leur nom : celles de la ferme restent pendant qu'on
@@ -565,6 +582,8 @@ void main() {
       if (!this.eauId) this.eauId = 's' + (++scenes);
       if (!this.eauFin) { this.eauFin = true; this.events.once('shutdown', () => this.eauOff(true)); }
       const garde = new Set(areas), avant = this.eauVive || [], vive = [], defaites = [];
+      // (le bloc du monde en cours, qui n'est plus dans la vue : abandonné)
+      if (this.eauAttente && !garde.has(this.eauAttente.v.a)) this.eauAbandon();
       for (const v of avant) {
         if (garde.has(v.a)) { vive.push(v); continue; }
         this.eauDefait(v);
@@ -574,19 +593,63 @@ void main() {
       // (l'étendue reprend sa peinture d'origine, sans l'eau qui déborde)
       for (const a of defaites) if (a.sprite && a.sprite.active) this.eauRepeint(a);
       const faites = new Set(vive.map((v) => v.a));
-      let monde = 0;
+      if (this.eauAttente) faites.add(this.eauAttente.v.a);
+      // (un bloc du monde à la fois, fait par petits bouts, eauAvance : les autres attendent leur tour)
+      let monde = this.eauAttente ? 1 : 0;
       for (const a of areas) {
         if (faites.has(a)) continue;
-        if (a.monde && monde++ >= 1) { this.eauReste = true; continue; }
+        if (a.monde) {
+          if (monde++ >= 1) { this.eauReste = true; continue; }
+          const v = this.eauFait(a, true);
+          this.eauAttente = { v, etapes: this.eauRiveEtapes(v) };
+          continue;
+        }
         vive.push(this.eauFait(a));
       }
       this.eauVive = vive;
     },
 
+    // L'eau du bloc du monde en cours (eauAttente) : EAU_BUDGET_MS de calcul à chaque image ; finie, elle se
+    // montre (eauMontre) et le bloc suivant peut commencer (eauReste). D'ici là, le bloc garde ses tuiles animées.
+    eauAvance() {
+      const t = this.eauAttente;
+      if (!t) return;
+      const t0 = performance.now();
+      do {
+        if (t.etapes.next().done) {
+          this.eauAttente = null;
+          this.eauMontre(t.v);
+          this.eauVive = (this.eauVive || []).concat(t.v);
+          this.eauReste = true;
+          return;
+        }
+      } while (performance.now() - t0 < EAU_BUDGET_MS);
+    },
+
+    // Le bloc en cours abandonné (sorti de la vue, l'eau vivante ôtée) : ses textures et son shader s'en vont ;
+    // son image n'a pas été touchée (eauRiveEtapes ne la repeint qu'à la fin).
+    eauAbandon() {
+      const t = this.eauAttente;
+      this.eauAttente = null;
+      if (t) this.eauDefait(t.v);
+    },
+
+    // L'eau vivante d'une étendue prête : le shader se montre, l'image de l'étendue s'efface sous lui.
+    eauMontre(v) {
+      const a = v.a;
+      v.shader.setVisible(true);
+      // (l'image de l'étendue, sous le shader : transparente ; au grand monde, cachée, elle ne se
+      // dessine même plus)
+      if (a.monde) a.sprite.setVisible(false); else a.sprite.setAlpha(0);
+      a.vive = true;
+    },
+
     // L'eau vivante d'une étendue : le shader, ses textures, ses reflets. Un seul objet de scène :
     // le shader lit l'image de l'étendue (uBase), le champ, les vaguelettes et le bruit (communs à
     // toutes), la rive (uRive) et la texture des reflets (uRefl, stepReflets).
-    eauFait(a) {
+    // (`lent` : un bloc du monde, dont la rive se fait par petits bouts, eauAvance ; le shader reste caché d'ici
+    // là, eauMontre ; sinon, tout se fait tout de suite)
+    eauFait(a, lent = false) {
       const id = this.eauId, i = (this.eauN = (this.eauN || 0) + 1);
       const w = a.tex.width, h = a.tex.height;
       const champ = this.textures.createCanvas(`eau_champ_${id}_${i}`, w, h);
@@ -625,17 +688,15 @@ void main() {
           set('uOmbre', uni.ombre); set('uDehors', a.monde ? 0 : 1);
         },
       }, a.x, a.y, w, h, [a.tex.key, champ.key, 'eau_vague', 'eau_bruit', refl.key, rive.key]);
-      shader.setOrigin(0).setDepth(a.sprite.depth);
-      // (l'image de l'étendue, sous le shader : transparente ; au grand monde, cachée, elle ne se
-      // dessine même plus)
-      if (a.monde) a.sprite.setVisible(false); else a.sprite.setAlpha(0);
-      a.vive = true;
+      shader.setOrigin(0).setDepth(a.sprite.depth).setVisible(false);
       // les cases d'eau de l'étendue (les ronds, les reflets de la nuit)
       const eau = [];
       if (a.monde) for (const c of a.ordre) eau.push({ x: (c % a.cols) * T, y: Math.floor(c / a.cols) * T });
       else for (const k of this.waters().keys()) { const [x, y] = k.split(',').map(Number); if (x >= a.x && y >= a.y && x < a.x + w && y < a.y + h) eau.push({ x, y }); }
       const v = { a, champ, shader, uni, eau, rive, refl, reflVide: true, empreinte: 0, i, id, profond: null, eauPx: null, ronds: [] };
+      if (lent) return v;
       this.eauRive(v);
+      this.eauMontre(v);
       return v;
     },
 
@@ -663,6 +724,11 @@ void main() {
     // blanc de la rive et l'eau glissent sous la terre, jamais la terre sur l'eau. `profond` : les
     // pixels d'eau à `LOIN` px au moins de la terre (où naissent les scintillements).
     eauRive(v) {
+      finir(this.eauRiveEtapes(v));
+    },
+    // (la même chose en générateur : il rend la main entre deux passes, et toutes les 32 rangées ; l'image de
+    // l'étendue n'est repeinte qu'à la fin)
+    *eauRiveEtapes(v) {
       const ENTRE = 2, LOIN = 3;
       const w = v.a.tex.width, h = v.a.tex.height, ctx = v.a.tex.getContext();
       const im = ctx.getImageData(0, 0, w, h), d = im.data;
@@ -678,16 +744,18 @@ void main() {
           const bleu = b >= r + 40 && b >= g, blanc = Math.min(r, g, b) >= 190 && b >= r && b >= g - 8;
           eau[p] = bleu || blanc ? 1 : 0;
         }
+        if ((y & 31) === 31) yield;
       }
       // la berge (E.berge ; pas la mer, qui a sa plage) : peinte sur l'eau, elle devient de la terre
       // (un bassin, js/carte/ferme/bassins.js : sa paroi est de pierre, peinte avec lui)
-      const berge = v.a.mer || v.a.bassin ? null : this.eauBerge(eau, d, w, h, v.a);
+      const berge = v.a.mer || v.a.bassin ? null : yield* this.eauBerge(eau, d, w, h, v.a);
       // la rive : les pixels de terre (et la berge)
       const rc = v.rive.getContext(), ri = rc.createImageData(w, h);
       for (let p = 0; p < w * h; p++) if (!eau[p] && d[p * 4 + 3]) for (let c = 0; c < 4; c++) ri.data[p * 4 + c] = d[p * 4 + c];
       if (berge) for (const [p, col] of berge) { for (let c = 0; c < 3; c++) ri.data[p * 4 + c] = col[c]; ri.data[p * 4 + 3] = 255; }
       rc.putImageData(ri, 0, 0);
       v.rive.refresh();
+      yield;
       // (les reflets ne se voient que sur l'eau : le shader rend la rive en premier)
       v.eauPx = eau;
       // l'eau déborde sous la terre, ENTRE px (de proche en proche)
@@ -703,14 +771,14 @@ void main() {
             for (let c = 0; c < 3; c++) d[p * 4 + c] = d[q * 4 + c];
             suite[p] = 1;
           }
+          if ((y & 63) === 63) yield;
         }
         bord = suite;
       }
       // (le reste de la terre : transparent sous la rive ; en ondulant, il ne déborde pas d'un
       // pixel sur l'herbe d'à côté, hors de l'étendue)
       for (let p = 0; p < w * h; p++) if (!bord[p]) d[p * 4 + 3] = 0;
-      ctx.putImageData(im, 0, 0);
-      v.a.tex.refresh();
+      yield;
       // (l'eau loin de la terre : ni la rive, ni son liseré)
       // (tout le carré de 2 LOIN + 1 px autour en eau : d'abord chaque rangée, puis chaque colonne)
       const profond = new Uint8Array(w * h), rang = new Uint8Array(w * h);
@@ -720,6 +788,7 @@ void main() {
           for (let dx = -LOIN; dx <= LOIN; dx++) if (!eau[y * w + x + dx]) { ok = 0; break; }
           rang[y * w + x] = ok;
         }
+        if ((y & 63) === 63) yield;
       }
       for (let y = LOIN; y < h - LOIN; y++) {
         for (let x = LOIN; x < w - LOIN; x++) {
@@ -727,6 +796,7 @@ void main() {
           for (let dy = -LOIN; dy <= LOIN; dy++) if (!rang[(y + dy) * w + x]) { ok = 0; break; }
           profond[y * w + x] = ok;
         }
+        if ((y & 63) === 63) yield;
       }
       v.profond = profond;
       // le champ : la distance de chaque pixel d'eau à la terre (en px, jusqu'à 15 ; la mer, plus
@@ -735,7 +805,8 @@ void main() {
         // (au grand monde, un bloc d'eau voit la terre de ses voisins, jusqu'à E.mer.portee px :
         // sa distance à la terre continue celle d'à côté, sans couture d'un bloc à l'autre)
         const ext = v.a.monde && this.eauMarge ? this.eauMarge(v.a, eau) : null;
-        let { D, DL, cap } = ext ? champEau(ext.eau, ext.w, ext.h, v.a.mer) : champEau(eau, w, h, v.a.mer);
+        if (ext) yield;
+        let { D, DL, cap } = ext ? yield* champEau(ext.eau, ext.w, ext.h, v.a.mer) : yield* champEau(eau, w, h, v.a.mer);
         if (ext) {
           const D2 = new Float64Array(w * h), DL2 = DL ? new Float64Array(w * h) : null;
           for (let y = 0; y < h; y++) {
@@ -758,6 +829,9 @@ void main() {
         cc.putImageData(ci, 0, 0);
         v.champ.refresh();
       }
+      // (l'image de l'étendue, l'eau qui déborde sous la terre : repeinte à la fin seulement)
+      ctx.putImageData(im, 0, 0);
+      v.a.tex.refresh();
     },
 
     // La berge d'une étendue (E.berge) : l'eau est plus basse que l'herbe. Sous chaque rive du
@@ -766,7 +840,7 @@ void main() {
     // tranche de la paroi, un pixel. Les pixels peints deviennent de la terre (`eau` mis à 0) :
     // l'écume, les reflets et l'ombre partent de son pied. Une petite terre dans l'eau (roseaux,
     // cailloux : E.shader.ilot px au plus) n'a pas de berge. Rend [[pixel, [r, g, b]]].
-    eauBerge(eau, d, w, h, a) {
+    *eauBerge(eau, d, w, h, a) {
       const B = E.berge, n = w * h;
       // (la grande terre : les composantes de terre de plus de E.shader.ilot px)
       const grande = new Uint8Array(n), vu = new Uint8Array(n);
@@ -781,6 +855,7 @@ void main() {
           }
         }
         if (comp.length > E.shader.ilot) for (const p of comp) grande[p] = 1;
+        if ((p0 & 16383) === 16383) yield;
       }
       // (l'eau à l'œil : un pixel bleu ou blanc bleuté, même dans une case de terre : les tuiles de
       // la rive du haut ont une bande d'eau dans leur case, qui ne bouge pas)
@@ -829,6 +904,7 @@ void main() {
 
     // L'eau vivante ôtée (fin : la scène s'en va, rien à repeindre).
     eauOff(fin) {
+      this.eauAbandon();
       const avant = this.eauVive || [];
       for (const v of avant) this.eauDefait(v);
       this.eauVive = null;
@@ -844,6 +920,7 @@ void main() {
     // reflets s'ils ont changé.
     stepEau(time, dt) {
       this.syncEau();
+      this.eauAvance();
       if (!this.eauVive) return;
       const s = time / 1000, cam = this.cameras.main.worldView;
       const heure = this.eauHeure(), sol = K.soleil(heure);
