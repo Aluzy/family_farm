@@ -29,7 +29,7 @@
   // le faisceau du phare (faisceauPhare) : sa texture (long × large px, son pied à `pied` de sa longueur : il part de
   // l'intérieur de la lanterne), un tour en `tour` ms, sa course aplatie de `aplati` (la vue à 45°), `derriere` : ce
   // qu'il garde de lumière passé derrière la lanterne
-  const FAISCEAU = { key: 'faisceau_phare', long: 230, large: 60, pied: 0.02, tour: 7000, aplati: 0.55, derriere: 0.4, teinte: [255, 246, 214] };
+  const FAISCEAU = { key: 'faisceau_phare', long: 300, large: 68, pied: 0.02, tour: 7000, aplati: 0.55, derriere: 0.4, teinte: [255, 250, 226] };
 
   // Le pinceau de lumière : un cône qui s'ouvre et s'efface vers le bout, plus dense au milieu, une canvas ajoutée aux
   // textures une fois.
@@ -40,11 +40,11 @@
       img = cx.createImageData(L, H);
     for (let x = 0; x < L; x++) {
       const t = x / (L - 1),
-        leLong = Math.min(1, t / 0.04) * (1 - t) ** 1.1,
+        leLong = Math.min(1, t / 0.03) * (1 - t) ** 0.85,
         demi = 1.5 + t * (H / 2 - 2);
       for (let y = 0; y < H; y++) {
         const d = Math.abs(y + 0.5 - H / 2) / demi;
-        const a = d >= 1 ? 0 : leLong * (1 - d * d) ** 0.8;
+        const a = d >= 1 ? 0 : Math.min(1, 1.25 * leLong * (1 - d * d) ** 0.6);
         const i = (y * L + x) * 4;
         img.data[i] = teinte[0];
         img.data[i + 1] = teinte[1];
@@ -248,7 +248,7 @@
         .setPosition(l.x, l.y)
         .setRotation(Math.atan2(s, c))
         .setScale(long, 1 - 0.25 * vers)
-        .setAlpha(k * derriere * (0.75 + 0.25 * vers));
+        .setAlpha(Math.min(1, k * derriere * (0.9 + 0.1 * vers)));
       return vers ** 6;
     },
 
