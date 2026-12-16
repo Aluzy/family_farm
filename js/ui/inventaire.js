@@ -201,14 +201,14 @@ function itemBodyHtml(o) {
     ${actions ? `<div class="row item-actions">${actions}</div>` : ''}${epingleHtml(o)}`;
 }
 
-// (le sac : épingler l'objet à la roue du sac, js/ui/sac.js)
+// (le sac : épingler l'objet en tête du sac, js/ui/sac.js)
 function epingleHtml(o) {
   if (o.lieu !== 'sac' || countSac(state, o.item) <= 0) return '';
   const ep = estEpingle(o.item);
   // (poser au sol : de quoi faire de la place dans un sac plein ; le tas se reprend en y revenant, js/ui/sac.js)
   const n = countSac(state, o.item);
   const poser = `<button type="button" class="btn" data-action="sac-au-sol" data-item="${o.item}" data-qty="1">🎒 Poser 1 au sol</button>${n > 1 ? `<button type="button" class="btn" data-action="sac-au-sol" data-item="${o.item}" data-qty="all">🎒 Tout poser au sol</button>` : ''}`;
-  return `<div class="row item-actions"><button type="button" class="btn" data-action="sac-epingler" data-item="${o.item}" aria-pressed="${ep}">📌 ${ep ? 'Désépingler de la roue du sac' : 'Épingler à la roue du sac'}</button></div>
+  return `<div class="row item-actions"><button type="button" class="btn" data-action="sac-epingler" data-item="${o.item}" aria-pressed="${ep}">📌 ${ep ? 'Désépingler du sac' : 'Épingler en tête du sac'}</button></div>
     <div class="row item-actions">${poser}</div>`;
 }
 

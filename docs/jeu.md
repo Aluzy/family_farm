@@ -390,13 +390,13 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   sort de son sac (la fiche d'un objet : « Poser 1 au sol », « Tout poser au sol » ; la commande `sac.poser`, `rangement.js`
   poserDuSac) : de quoi faire de la place dans un sac plein ; ce tas posé ne se ramasse qu'une fois que le personnage
   s'en est éloigné, puis y revient. Un objet sans image au sol s'y montre par son
-  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre dans **la roue du sac**, en bas à gauche
-  (F22 ; `js/ui/sac.js`) ; les coffres ne s'y montrent pas. Le sac n'est limité qu'en jeu (la carte a son personnage).
-  **Le sac ouvert est une sacoche de cuir** (« Tout le sac » ; un dessin en pixels doublés, `scripts/ui/sacoche.py`,
+  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre en bas à gauche : **son dessin 🎒 posé
+  à même l'écran** (sans rond, 96 px, ses cases prises), qu'un appui ouvre directement en sacoche (F22 ; `js/ui/sac.js`) ; les coffres ne s'y montrent pas. Le sac n'est limité qu'en jeu (la carte a son personnage).
+  **Le sac ouvert est une sacoche de cuir** (un dessin en pixels doublés, `scripts/ui/sacoche.py`,
   `assets/ui/sacoche_*.png`) : sur le rabat, **six onglets** (Tout, Récoltes, Cuisine, Graines, Matériaux, Équipement ;
-  un « produit » va en Cuisine s'il se mange, aux Matériaux sinon) ; au milieu ses cases ; en bas, sur une pièce de
+  un « produit » va en Cuisine s'il se mange, aux Matériaux sinon) ; au milieu ses cases (les objets épinglés en tête) ; en bas, sur une pièce de
   daim, **l'objet choisi** (un appui sur une case) : son nom, combien, ses calories ou sa famille, son geste (Planter,
-  Manger), l'épingle de la roue et « ⋯ » (sa fiche entière, comme un second appui sur la case). La poche à graines
+  Manger), l'épingle (en tête du sac) et « ⋯ » (sa fiche entière, comme un second appui sur la case). La poche à graines
   s'ouvre dans la même sacoche, son nom sur le rabat. (Les deux autres maquettes, `scripts/ui/maquettes/` : le
   parchemin roulé servira aux commandes du port.)
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
@@ -940,7 +940,7 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     Construire, la carte de l'île ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
     🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ; l'Encyclopédie, 📜 la chronique,
     📋 les demandes (tant qu'il y en a), les Options : une icône par entrée. Ni « Carte de la ferme » (fermer une
-    fenêtre y ramène), ni l'Inventaire (la roue du sac 🎒 ouvre tout le sac ; le gestionnaire de coffres, tous les
+    fenêtre y ramène), ni l'Inventaire (le sac 🎒 ouvre la sacoche ; le gestionnaire de coffres, tous les
     coffres), ni le port (on ne vend qu'à son comptoir, à 3 cases au plus : il se touche sur la carte), ni pastille
     ou enveloppe sur l'écran ;
   - **la boussole** s'épingle depuis la carte de l'île (« 📌 Épingler la boussole », `state.monde.epingle`, faux par
@@ -1260,17 +1260,16 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   3c. le retrait du sac à provisions (**fait** : ni case, ni recette, ni alerte en sortant ; « Manger » puise dans le
   sac et le coffre ; une partie qui en avait un le retrouve défait, son contenu au sac, chaque sac rendu en ses
   matériaux ; la fiche du personnage montre les cases prises de son sac).
-- **F22 — La roue du sac, les coffres et la proximité.** Le **sac** est un rond 🎒 en bas à gauche de la carte (ses
-  cases prises), comme celui des outils à droite : il s'ouvre en roue de **cinq raccourcis** (les objets épinglés, puis
-  les derniers utilisés, puis les plus grosses piles) et d'une case **« Tout le sac »** qui montre toutes ses cases ; un
-  appui sur un objet ouvre sa fiche, un appui long (ou le bouton de la fiche) l'épingle. Le **coffre** est un objet à
+- **F22 — La roue du sac, les coffres et la proximité.** Le **sac** est son dessin 🎒 en bas à gauche de la carte (ses
+  cases prises) ; un appui ouvre directement **la sacoche** et toutes ses cases (d'abord une roue de raccourcis, retirée :
+  la sacoche l'a remplacée) ; un objet épinglé (le bouton 📌 de sa fiche) se range en tête du sac. Le **coffre** est un objet à
   poser dont le contenu ne se voit **qu'en le touchant** sur la carte. Les règles décidées : **plusieurs coffres**, qui
   se fabriquent, chacun son contenu et son niveau ; **fabriquer** prend dans le sac ou dans les coffres à moins de
   **10 cases de l'Atelier** ; **cuisiner** prend dans le sac ou dans les coffres et le réfrigérateur à moins de 10 cases
   du four ou de la cuisinière ; **bâtir** : un bloc qu'on n'a pas se pose en **plan fantôme**, qui se bâtit si un coffre
   à moins de 10 cases en a le matériau (ou le sac du joueur), par le joueur ou par un villageois à la tâche
   **« Bâtir »** (sans outil) ; **chaque commerce a son coffre**. Les lots : 1. la roue du sac, le coffre seulement à son
-  appui (**fait** : `js/ui/sac.js`, les raccourcis `js/ui/sac-usage.js`, un réglage de l'appareil) ; 2. plusieurs
+  appui (**fait** : `js/ui/sac.js`, les épinglés `js/ui/sac-usage.js`, un réglage de l'appareil) ; 2. plusieurs
   coffres (**fait** : `state.coffres`, la recette `coffre` de l'Atelier, l'amélioration dans la fenêtre du coffre, le
   dépôt des villageois au plus proche) ; 3. la proximité (**fait** : `RANGEMENT.PORTEE` 10 cases, Tchebychev,
   `inventory.js` avecPortee : **fabriquer** prend dans le sac et les coffres à portée de l'Atelier posé (repris : le sac
