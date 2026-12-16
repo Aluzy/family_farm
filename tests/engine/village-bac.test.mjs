@@ -64,6 +64,26 @@ test('les jours du bac : tous les PERIODE jours, à quai de HEURES[0] à HEURES[
   assertEqual(e.prochain, 2 * P, 'le prochain passage');
 });
 
+test('le voilier : dès le port de niveau BAC.QUOTIDIEN, le bac passe chaque jour ; ses caisses partent le soir même', () => {
+  const { s } = auPort();
+  s.port.niveau = B.QUOTIDIEN - 1;
+  assertEqual(jourDeBac(s, B.PERIODE + 1), false, 'avant : tous les PERIODE jours');
+  s.port.niveau = B.QUOTIDIEN;
+  for (let j = 1; j <= 5; j++) assertEqual(jourDeBac(s, j), true, `jour ${j}`);
+  assertEqual(prochainBac(s, 4), 4, 'aujourd\'hui');
+  aller(s, 4, B.HEURES[0]);
+  assertEqual(bacAQuai(s), true, 'à quai à son heure');
+  avancerBac(s);
+  assertEqual(s.port.passe, 4, 'le passage du jour traité');
+  s.port.vendu = { carotte: 3 };
+  aller(s, 4, B.HEURES[1]);
+  assertEqual(avancerBac(s).depart, true, 'il repart avec les caisses');
+  assertEqual(Object.keys(s.port.vendu).length, 0, 'le quai vidé');
+  aller(s, 5, B.HEURES[0] + 1);
+  avancerBac(s);
+  assertEqual(s.port.passe, 5, 'et revient le lendemain');
+});
+
 test('une partie neuve a son port au niveau de départ ; elle ne rattrape pas les bacs d\'avant elle', () => {
   const { s } = auPort();
   assertEqual(s.port.niveau, DATA.PORT.NIVEAU_DEPART);

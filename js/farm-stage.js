@@ -168,6 +168,8 @@
           // le port de l'île : son ponton et sa halle (scripts/carte/port_ile.py, js/carte/ferme/port-ile.js)
           L.image('port_ile', v('port_ile.png'));
           L.json('port_ile_cases', v('port_ile.json'));
+          // son voilier de commerce (scripts/carte/voilier/decoupe.py, js/carte/ferme/voilier.js)
+          L.spritesheet(F.VOILIER.key, v(F.VOILIER.file), F.VOILIER.frame);
           // l'île de 300 × 300 : ses cultures sauvages et ses fruitiers (js/carte/ferme/vegetation.js)
           if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_hd', v('crops_hd.png')); L.image('ile_fruitiers', v('verger.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
         }
@@ -653,6 +655,7 @@
           } },
           { nom: 'regionPerso', cadence: 10, actif: () => !!this.fermier && !fige(), pas: () => this.stepRegionPerso() },   // (la région où il entre devient vue : js/carte/ferme/sol.js)
           { nom: 'portIle', cadence: img, actif: () => !fige() && !!this.portIleVu, pas: () => this.stepPortIle() },   // (le toit de la halle du port de l'île : port-ile.js)
+          { nom: 'voilier', cadence: img, actif: () => !!this.voilierReglages, pas: () => this.stepVoilier() },   // (le voilier du port de l'île : voilier.js)
           { nom: 'villageois', cadence: img, actif: () => !fige() && !!this.stepVillageois && !!(this.ctx.lastModel && (this.ctx.lastModel.villageois || this.villageoisVus && this.villageoisVus.size)), pas: (I) => this.stepVillageois(I.s) },   // (l'île à bâtir, fiche I3a : villageois.js)
           // (les présents des amis devant la porte : amis.js ; seulement quand il y en a : l'événement modele:presents)
           { nom: 'presents', cadence: img, actif: () => !fige() && !!this.stepPresents && (this.presentsLa || !!this.presentsPaquet), pas: () => this.stepPresents() },

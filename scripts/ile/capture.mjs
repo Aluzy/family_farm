@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Une capture de la scène d'une partie neuve sur l'île (docs/jeu.md) : la page servie en local, dans
 // Chromium (Playwright), à l'écran d'un téléphone ; les erreurs de la page affichées.
-// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S] [--rang 2] [--niveau 3 [--degage]]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
+// Usage : node scripts/ile/capture.mjs [--graine 1] [--sortie apercus-ile/scene.png] [--attente 8000] [--ecran 412x860] [--clic <sélecteur>] [--touche m] [--foret] [--mesure 8] [--marche] [--processeur 4] [--profil] [--heure 20] [--labour --mures] [--labour --asperseur] [--panneau] [--champs --tache bois] [--port [--sens S] [--rang 2] [--niveau 3 [--degage]] [--ponton 5]] [--competences] [--repas] [--projets --commerce epicerie] [--objectifs [--etape villageois]]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -133,6 +133,8 @@ if (args.includes('--port')) {
   if (posee !== null) {
     const { portIle } = await import('../../js/engine/ile/port-ile.js');
     s.monde.ici = portIle(s).devant + Number(opt('decale', 2)) * n; // (sous le devant du comptoir : --decale cases)
+    // (--ponton k : le personnage sur la k-ième travée du ponton, 7 au bout : le voilier à quai, js/carte/ferme/voilier.js)
+    if (opt('ponton', null)) s.monde.ici = portIle(s).ponton[Number(opt('ponton'))][1];
     // (et ses abords découverts : la digue et le phare, au large)
     (await import('../../js/engine/monde-vu.js')).montrerLieu(s, posee, 24);
   }

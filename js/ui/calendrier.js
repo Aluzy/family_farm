@@ -59,7 +59,7 @@ export function renderCalendrier() {
       <div class="cal-grid" role="group" aria-label="${monthName(today)}">${tetes}${cases}</div>
       ${renderEvenements()}
       ${renderFetesVillage(fetesV)}
-      <span class="muted cal-bac-dit">⛴️ Le bac accoste au port tous les ${DATA.PORT.BAC.PERIODE} jours, de ${DATA.PORT.BAC.HEURES[0]} h à ${DATA.PORT.BAC.HEURES[1]} h : il emporte ce que tu as vendu, apporte les commandes, les imports et les nouveaux villageois.</span>
+      <span class="muted cal-bac-dit">⛴️ Le bac accoste au port tous les ${DATA.PORT.BAC.PERIODE} jours (chaque jour en voilier dès le port de niveau ${DATA.PORT.BAC.QUOTIDIEN}), de ${DATA.PORT.BAC.HEURES[0]} h à ${DATA.PORT.BAC.HEURES[1]} h : il emporte ce que tu as vendu.</span>
       <ul class="cal-phases">${phases}</ul>
       <span class="muted">Un mois dure ${L.JOURS_MOIS} jours, une lunaison. ${suivant} commence ${reste > 1 ? `dans ${reste} jours` : 'demain'}.</span>
     </div>`;

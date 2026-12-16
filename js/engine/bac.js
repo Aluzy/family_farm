@@ -8,7 +8,8 @@
    caisses (state.port.vendu), et part avec lui. C'est lui qui apporte les imports, les commandes et les
    nouveaux villageois (villageois.js : jourDeBac, l'heure du bac).
 
-   Il accoste tous les BAC.PERIODE jours (les jours multiples de PERIODE), de BAC.HEURES[0] à BAC.HEURES[1] h.
+   Il accoste tous les BAC.PERIODE jours (les jours multiples de PERIODE), de BAC.HEURES[0] à BAC.HEURES[1] h ; dès le
+   port de niveau BAC.QUOTIDIEN, c'est le voilier, chaque jour (la scène : js/carte/ferme/voilier.js).
    Sa venue se déduit du jour : avancerBac (la page à chaque veille, la nuit, et chaque fonction d'ici qui lit
    le port) traite les passages qui ont eu lieu depuis le dernier traité (BAC.RATTRAPAGE au plus, les plus
    récents : une longue absence n'en fait pas pleuvoir), puis son départ. À son arrivée (arriveeDuBac) : les
@@ -73,25 +74,27 @@ const B = () => DATA.PORT.BAC;
 const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const entier = (v, d = 0) => (Number.isInteger(v) ? v : d);
 const jourDe = (state) => Math.max(1, Math.floor(Number(state && state.day) || 1));
-const periode = () => Math.max(1, Math.floor(Number(B().PERIODE) || 1));
+// (le voilier, docs/jeu.md § 9.4 : dès le port de niveau BAC.QUOTIDIEN, il passe chaque jour)
+const periode = (state) =>
+  state && niveauPort(state) >= (B().QUOTIDIEN || Infinity) ? 1 : Math.max(1, Math.floor(Number(B().PERIODE) || 1));
 const nLots = (lots) => (Array.isArray(lots) ? lots.reduce((t, l) => t + (l.qty || 0), 0) : 0);
 
 /* ---------- les jours du bac ---------- */
 
 // Le jour `jour` est-il un jour de bac ? (les jours multiples de PORT.BAC.PERIODE)
 export function jourDeBac(state, jour = jourDe(state)) {
-  return Number.isInteger(jour) && jour >= 1 && jour % periode() === 0;
+  return Number.isInteger(jour) && jour >= 1 && jour % periode(state) === 0;
 }
 
 // Le prochain jour de bac à partir de `jour` (compris).
 export function prochainBac(state, jour = jourDe(state)) {
-  const p = periode();
+  const p = periode(state);
   return Math.ceil(Math.max(1, jour) / p) * p;
 }
 
 // Le dernier jour de bac avant `jour` (exclu), ou 0.
-function bacAvant(jour) {
-  const p = periode();
+function bacAvant(state, jour) {
+  const p = periode(state);
   return Math.floor((jour - 1) / p) * p;
 }
 
@@ -169,10 +172,10 @@ export function avancerBac(state, o = {}) {
   const p = portDe(state);
   if (!p) return null;
   const jour = jourDe(state), fini = !!o.nuit || nightActive(state), h = heure(state), [a, b] = B().HEURES;
-  const dernier = jourDeBac(state, jour) && (fini || h + EPS >= a) ? jour : bacAvant(jour);
+  const dernier = jourDeBac(state, jour) && (fini || h + EPS >= a) ? jour : bacAvant(state, jour);
   const arrivees = [];
   if (dernier > p.passe) {
-    const per = periode(), max = Math.max(1, Math.floor(Number(B().RATTRAPAGE) || 1));
+    const per = periode(state), max = Math.max(1, Math.floor(Number(B().RATTRAPAGE) || 1));
     const jours = [];
     for (let j = dernier; j > p.passe && jours.length < max; j -= per) jours.unshift(j);
     // (les passages plus anciens que RATTRAPAGE sont perdus : leurs commandes n'ont jamais été tirées ; les imports
@@ -306,7 +309,7 @@ export function commandesDuBac(state) {
   // (I9c : en ligne, chacun livre ce qu'il a porté : `livre`, déjà livré par tous ; `reste`, à livrer)
   return p.commandes.map((x) => {
     const livre = x.livre || 0, reste = x.quantite - livre, porte = c[x.objet] || 0;
-    return { ...x, livre, reste, aPlusieurs, charge: porte, paiement: paiementCommande(x), prete: aPlusieurs ? porte > 0 : porte >= x.quantite, jusqua: p.passe + periode() };
+    return { ...x, livre, reste, aPlusieurs, charge: porte, paiement: paiementCommande(x), prete: aPlusieurs ? porte > 0 : porte >= x.quantite, jusqua: p.passe + periode(state) };
   });
 }
 
@@ -481,7 +484,7 @@ export function inscrireSauvage(state, item) {
 // Le passage qui apportera une commande passée maintenant : le suivant du dernier traité.
 export function passageSuivant(state) {
   const p = portDe(state);
-  return p ? p.passe + periode() : prochainBac(state);
+  return p ? p.passe + periode(state) : prochainBac(state);
 }
 
 // Le joueur (sur la case `ou`) commande `quantite` lots de l'article `cle`, payés d'avance ; ils arrivent au
