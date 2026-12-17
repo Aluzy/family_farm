@@ -333,6 +333,19 @@ if (args.includes('--dort')) {
   console.log('dort', JSON.stringify(N.goToSleep(s)));
 }
 if (args.includes('--sommeil-jour')) s.sommeilJour = true;
+// (--commande : le voilier a apporté la commande de la semaine ; le sac a tout ce qu'elle demande, la caisse en a déjà
+// le premier objet en entier et la moitié du deuxième — js/engine/commande-voilier.js)
+if (args.includes('--commande')) {
+  const C = await import('../../js/engine/commande-voilier.js');
+  const h = C.commandeHebdo(s);
+  if (!h) console.log('commande : pas de voilier');
+  else {
+    for (const l of h.lignes) E.addItem(s, l.objet, l.quantite);
+    C.deposerCommande(s, h.lignes[0].objet);
+    if (h.lignes[1]) C.deposerCommande(s, h.lignes[1].objet, Math.ceil(h.lignes[1].quantite / 2));
+    console.log('commande', h.lignes.map((l) => `${l.objet} ${l.depose}/${l.quantite}`).join(', '));
+  }
+}
 const SAUVEGARDE = JSON.stringify({ v: s.version, t: Date.now(), s });
 // (--foret : le personnage repart du cœur de la forêt la plus dense, le carré de 16 × 16 qui a le plus d'objets)
 let POSITION = null;
@@ -501,6 +514,17 @@ if (args.includes('--fenetre')) {
     nomF.startsWith('--') ? 'coffre' : nomF,
   );
   await page.waitForTimeout(1500);
+}
+// (--parchemin : le parchemin de la commande du voilier ouvert, comme d'un appui sur la caisse du ponton)
+if (args.includes('--parchemin')) {
+  await page.evaluate(() => {
+    const b = document.createElement('button');
+    Object.assign(b.dataset, { action: 'stage-open', window: 'commande' });
+    document.body.append(b);
+    b.click();
+    b.remove();
+  });
+  await page.waitForTimeout(1200);
 }
 // (--cacher <sélecteurs> : des éléments masqués pour la capture, par exemple « #toast-root » : les notifications)
 if (opt('cacher', null))

@@ -42,3 +42,6 @@
 !tests/engine/taches-loin.test.mjs
 !tests/engine/restaurant-salle.test.mjs
 !tests/engine/coffres-machines.test.mjs
+!js/engine/commande-voilier.js
+!tests/engine/commande-voilier.test.mjs
+!js/ui/commande-voilier.js

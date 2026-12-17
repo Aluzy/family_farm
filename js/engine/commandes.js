@@ -182,6 +182,7 @@
 import { envoyerEnFormation } from './ile/ecole.js';
 import { deposerALaBanque, rendreDeLaBanque } from './ile/banque.js';
 import { batirFantome, fantomeAt, poserFantome, retirerFantome } from './fantomes.js';
+import { deposerCommande } from './commande-voilier.js';
 import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, poserDuSac, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
@@ -718,6 +719,11 @@ export const COMMANDES = {
   'port.honorer': {
     args: { commande: 'texte', case: 'case' },
     executer: (state, { commande, case: c }) => honorerCommande(state, commande, c),
+  },
+  // (la commande de la semaine du voilier : déposer dans la caisse du ponton, depuis le sac)
+  'port.hebdo': {
+    args: { objet: 'objet', quantite: 'quantite' },
+    executer: (state, { objet, quantite }) => deposerCommande(state, objet, quantite),
   },
   // (fiche I8b : les contrats d'export)
   'port.contrat': {

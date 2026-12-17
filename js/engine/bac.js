@@ -69,6 +69,7 @@ import { chroniqueVente, noterChronique } from './chronique.js';
 import { noterExport } from './production.js';
 import { debloque } from './vocations.js';
 import { estPartieIle } from './ile/jeu.js';
+import { avancerHebdo, reparerBilanHebdo, reparerHebdo } from './commande-voilier.js';
 
 const B = () => DATA.PORT.BAC;
 const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -151,6 +152,9 @@ export function reparerPort(p, jour = 1) {
     avis: [],
     // (I9c : le lieu du port, dans la partie d'un monde de l'île : port.js poserLieuDuPort)
     ...(lieuLisible(o.lieu) ? { lieu: { case: o.lieu.case, sens: o.lieu.sens, chemin: o.lieu.chemin } } : {}),
+    // (la commande de la semaine du voilier et son bilan : commande-voilier.js)
+    ...(reparerHebdo(o.hebdo) ? { hebdo: reparerHebdo(o.hebdo) } : {}),
+    ...(objet(o.bilanHebdo) ? { bilanHebdo: reparerBilanHebdo(o.bilanHebdo) } : {}),
   };
 }
 
@@ -190,6 +194,8 @@ export function avancerBac(state, o = {}) {
     if (Object.keys(p.vendu).length) depart = true;
     p.vendu = {};
   }
+  // (le voilier quotidien apporte la commande de la semaine, le lundi : commande-voilier.js)
+  avancerHebdo(state, p);
   return { arrivees, depart };
 }
 

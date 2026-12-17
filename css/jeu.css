@@ -4525,3 +4525,45 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .vocation-projet-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .vocation-projets-liste > li.ok { opacity: 0.75; }
 .vocation-abandon { align-self: flex-start; }
+
+/* Le parchemin de la commande du voilier (js/ui/commande-voilier.js) : la maquette A en pixels doublés
+   (scripts/ui/parchemin.py) : le rouleau du haut, le papier qui s'allonge (un motif qui se répète), le rouleau du bas ;
+   chaque objet grisé tant que la caisse du ponton ne l'a pas en entier. */
+.modal.parchemin-modal {
+  width: 344px; max-width: calc(100vw - 8px); max-height: 88vh; padding: 0; margin: auto;
+  border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible;
+  filter: drop-shadow(0 6px 6px rgba(20, 10, 4, 0.5)); color: #3a2416; image-rendering: pixelated;
+  display: flex; flex-direction: column;
+}
+.parchemin-haut { flex: none; height: 72px; margin-bottom: -44px; background: url('../assets/ui/parchemin_haut.png') 0 0 / 344px 72px no-repeat; }
+.parchemin-bas { flex: none; height: 48px; margin-top: -16px; background: url('../assets/ui/parchemin_bas.png') 0 0 / 344px 48px no-repeat; position: relative; }
+.parchemin-corps {
+  position: relative; flex: 1 1 auto; overflow-y: auto; padding: 14px 28px 24px;
+  background: url('../assets/ui/parchemin_corps.png') 0 0 / 344px 24px repeat-y local;
+}
+.parchemin-texte { margin: 8px 0; text-align: center; font-size: 1rem; color: #6b4a2c; }
+.parchemin-fermer {
+  position: absolute; top: 4px; right: 22px; width: 28px; height: 28px; border: 2px solid #3a2416; border-radius: 50%;
+  background: #7a4e2a; color: #f6e6c4; font-size: 0.9rem; line-height: 1; cursor: pointer;
+}
+.parchemin-filet { height: 2px; margin: 8px 6px; background: linear-gradient(90deg, transparent, rgba(58, 36, 22, 0.6) 20%, rgba(58, 36, 22, 0.6) 80%, transparent); }
+.parchemin-cases { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+.parchemin-case { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; }
+.parchemin-icone {
+  display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0;
+  border: 0; border-radius: 50%; background: radial-gradient(rgba(98, 62, 38, 0.28), rgba(98, 62, 38, 0.08) 70%, transparent 72%);
+  font-size: 36px; line-height: 1; cursor: pointer;
+}
+.parchemin-case:not(.complet) .parchemin-icone { filter: sepia(1) saturate(0.45) brightness(0.62) contrast(1.15); opacity: 0.8; }
+.parchemin-case:not(.complet) .parchemin-icone:not(:disabled):active { transform: translateY(1px); }
+.parchemin-icone:disabled { cursor: default; }
+.parchemin-icone .px { --pxs: 40px; }
+.parchemin-nombre {
+  min-width: 40px; border: 2px solid #3a2416; border-radius: 6px; background: #7a4e2a; color: #f6e6c4; padding: 1px 8px;
+  font: inherit; font-size: 0.95rem; cursor: pointer; box-shadow: inset 2px 2px 0 #9c6a3c, inset -2px -2px 0 #4e2e16;
+}
+.parchemin-nombre:disabled { opacity: 0.45; cursor: default; }
+.parchemin-nombre:not(:disabled):active { transform: translateY(1px); }
+.parchemin-coche { line-height: 30px; color: #2f6a2a; font-weight: 700; }
+.parchemin-recompense { margin: 4px 0; text-align: center; font-size: 1rem; }
+.parchemin-recompense.faite { color: #2f6a2a; }

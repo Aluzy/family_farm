@@ -92,7 +92,7 @@ import { surbrillanceObjectifs } from './objectifs.js';
 import { surbrillanceIle } from './didacticiel-ile.js';
 import { solDeLIle } from './ile-sol.js';
 import { biomeDeLaCase, estPartieIle, ileDeLaPartie } from '../engine/ile/jeu.js';
-import { casesPortIle, merDuPort, portIle } from '../engine/ile/port-ile.js';
+import { casesPortIle, depotDuPort, merDuPort, portIle } from '../engine/ile/port-ile.js';
 import { abriDeLIle } from './abri-ile.js';
 import { marchable as marchableIle } from '../engine/ile/vie.js';
 
@@ -114,6 +114,7 @@ import { coiffeCarte, vitessePied } from '../engine/equipement.js';
 import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
 import { portComptoirDepuisCarte } from './port.js';
+import { ouvrirCommande } from './commande-voilier.js';
 import { mesurer } from './chrono.js';
 import { ouvrirOngletMairie } from './mairie.js';
 
@@ -771,6 +772,9 @@ function portIleModele() {
   // (le voilier de commerce : dès le port de niveau BAC.QUOTIDIEN, il passe chaque jour, js/carte/ferme/voilier.js)
   const B = DATA.PORT.BAC, V = B.VOILIER;
   if (niveauPort(state) >= B.QUOTIDIEN) m.voilier = { heures: B.HEURES, approche: V.APPROCHE, large: V.LARGE, virage: V.VIRAGE, secondes: DATA.TEMPS.SECONDES_PAR_HEURE };
+  // (la caisse de dépôt de la commande de la semaine, sur le ponton : son image, le parchemin ou le ruban de la commande honorée)
+  const depot = depotDuPort(state, d);
+  if (depot !== null) m.depot = { case: depot, faite: !!(state.port && state.port.hebdo && state.port.hebdo.faite) };
   if (d.niveau <= 1) return m;
   // (les niveaux 2 à 5 : la pièce close et son entrée ; la cabane du pêcheur ; la digue et le phare, sur la mer)
   return {
@@ -1296,6 +1300,8 @@ registerActions({
       allerAuPuits();
       return;
     }
+    // (la caisse de dépôt du ponton : le parchemin de la commande du voilier, js/ui/commande-voilier.js)
+    if (target.dataset.window === 'commande') { ouvrirCommande(); return; }
     // (fiche I3e : le bloc touché sur la carte — quelle cuisinière, quel four —, pour la cuisine du village)
     choisirBloc(target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null);
     // (le lien vers un commerce : la fenêtre s'ouvre sur son onglet ; un comptoir touché : celui de son commerce, ou le
