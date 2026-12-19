@@ -5,8 +5,7 @@
    state.production (né au premier besoin ; productionDe) = {
      ventes ({ jour: pièces } : la valeur de ce qui a été vendu au port ce jour-là, au prix de vente : la valeur
        exportée ; noterExport, appelé par bac.js noterVenteBac, que toute vente au port appelle),
-     energie ({ jour: Wh } : l'énergie que la ferme a produite ce jour-là, notée la nuit : productionNuit),
-     contrats ({ tire, proposes, acceptes, honores, primes, avis } : les contrats d'export, js/engine/contrats.js) }.
+     energie ({ jour: Wh } : l'énergie que la ferme a produite ce jour-là, notée la nuit : productionNuit) }.
    Les jours gardés : les LUNE.JOURS_MOIS derniers (un mois de lune) ; ce qui est plus vieux s'efface.
    ========================================================================== */
 
@@ -28,15 +27,10 @@ export function quaiDeChargement(state) {
   });
 }
 
-// Les contrats d'une partie neuve (ou réparés).
-export function nouveauxContrats(passe = 0) {
-  return { tire: passe, proposes: [], acceptes: [], honores: 0, primes: 0, avis: [] };
-}
-
 // Ce que la ferme productive garde (créé s'il manque).
 export function productionDe(state) {
-  if (!objet(state.production) || !objet(state.production.ventes) || !objet(state.production.energie) || !objet(state.production.contrats)) {
-    state.production = reparerProduction(state.production, state.port && Number.isInteger(state.port.passe) ? state.port.passe : 0);
+  if (!objet(state.production) || !objet(state.production.ventes) || !objet(state.production.energie)) {
+    state.production = reparerProduction(state.production);
   }
   return state.production;
 }
@@ -88,32 +82,14 @@ export function productionNuit(state) {
   return { energie: P.energie[j], exporte: P.ventes[j] || 0 };
 }
 
-// Un contrat d'une sauvegarde : lisible, ou null.
-function reparerContrat(c, accepte) {
-  if (!objet(c) || typeof c.objet !== 'string' || !DATA.OBJETS[c.objet] || !Number.isInteger(c.quantite) || c.quantite <= 0) return null;
-  const out = {
-    id: typeof c.id === 'string' ? c.id : `k${Number.isInteger(c.jour) ? c.jour : 0}-${c.objet}`, objet: c.objet, quantite: c.quantite,
-    prime: Number.isInteger(c.prime) ? Math.max(0, c.prime) : 0, jour: Number.isInteger(c.jour) ? c.jour : 0, fin: Number.isInteger(c.fin) ? c.fin : 0,
-  };
-  if (accepte) out.livre = Number.isInteger(c.livre) ? Math.max(0, Math.min(c.quantite, c.livre)) : 0;
-  return out;
-}
-
-// Ce que garde la ferme productive d'une sauvegarde (la migration v92 → v93, et productionDe) : ce qui se lit est gardé.
-export function reparerProduction(p, passe = 0) {
+// Ce que garde la ferme productive d'une sauvegarde (productionDe) : ce qui se lit est gardé (les contrats d'export
+// d'avant, retirés, s'effacent).
+export function reparerProduction(p) {
   const o = objet(p) ? p : {};
   const releve = (x) => {
     const out = {};
     if (objet(x)) for (const [k, v] of Object.entries(x)) if (Number.isInteger(Number(k)) && Number.isFinite(v) && v >= 0) out[k] = Math.round(v);
     return out;
   };
-  const c = objet(o.contrats) ? o.contrats : {};
-  const contrats = {
-    ...nouveauxContrats(Number.isInteger(c.tire) && c.tire >= 0 ? c.tire : passe),
-    proposes: (Array.isArray(c.proposes) ? c.proposes : []).map((x) => reparerContrat(x, false)).filter(Boolean),
-    acceptes: (Array.isArray(c.acceptes) ? c.acceptes : []).map((x) => reparerContrat(x, true)).filter(Boolean),
-    honores: Number.isInteger(c.honores) && c.honores >= 0 ? c.honores : 0,
-    primes: Number.isInteger(c.primes) && c.primes >= 0 ? c.primes : 0,
-  };
-  return { ventes: releve(o.ventes), energie: releve(o.energie), contrats };
+  return { ventes: releve(o.ventes), energie: releve(o.energie) };
 }

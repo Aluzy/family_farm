@@ -154,8 +154,6 @@ export function bilanCommerce(c, r) {
     case 'port.decharger': return { vendus: r.vendus || {}, gain: r.gain };
     case 'port.acheter': return { objet: a.objet, n: r.bought, cout: r.cost };
     case 'port.honorer': return { objet: r.commande && r.commande.objet, n: Number.isInteger(r.n) ? r.n : r.commande && r.commande.quantite, gain: r.gain, ...(r.complet === false ? { reste: r.commande.quantite - r.livre } : {}) };
-    case 'port.livrer': return { objet: r.contrat && r.contrat.objet, n: r.n, gain: (r.gain || 0) + (r.prime || 0) };
-    case 'port.contrat': return { objet: r.contrat && r.contrat.objet, n: r.contrat && r.contrat.quantite };
     case 'port.apporter': return { apporte: r.apporte || {} };
     case 'port.agrandir': return { niveau: r.niveau };
     default: return null;

@@ -234,7 +234,7 @@ export function watchVocations() {
   else if (c && c.equipe.length) notify(`🔨 Le chantier (${(c.nom.toLowerCase())}) avance : ${c.faites} / ${c.journees} journées.`, { kind: 'info' });
   for (const p of N.vocations || []) {
     const v = (DATA.VOCATIONS || {})[p.id] || {};
-    notify(`${v.icone || '⭐'} ${(v.nom || p.id)} : palier ${p.palier}, ${p.icone} ${p.nom} ! Débloqué : ${p.debloque.map((k) => (texteDeblocage(k))).join(' · ')}.`, { kind: 'succes', son: 'chapitre', cible: { fenetre: 'chapitres' } });
+    notify(`${v.icone || '⭐'} ${(v.nom || p.id)} : palier ${p.palier}, ${p.icone} ${p.nom} !${p.debloque.length ? ` Débloqué : ${p.debloque.map((k) => (texteDeblocage(k))).join(' · ')}.` : ''}`, { kind: 'succes', son: 'chapitre', cible: { fenetre: 'chapitres' } });
   }
   for (const x of fetesAVenirVillage(state)) notify(`${x.icone} ${x.nom} : ${leJour(x.jour)}, de ${heure(x.debut)} à ${heure(x.fin)}, sur la place. Tout le village y sera !`, { kind: 'info' });
   persistState();

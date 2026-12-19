@@ -5108,8 +5108,7 @@ export const RAW_DATA = {
         },
         "REATTRIBUER": false,
         "QUAI": true,
-        "FARINE_MAX": 80,
-        "CONTRATS": ["pain", "laine", "oeuf", "lait"]
+        "FARINE_MAX": 80
       }
     },
     "BATIR": {
@@ -8942,51 +8941,22 @@ export const RAW_DATA = {
       "nom": "La ferme productive",
       "icone": "🏭",
       "PALIERS": [
-        { "score": 120, "debloque": ["contrats_gros"] },
+        { "score": 120, "debloque": [] },
         { "score": 300, "debloque": ["machines_grandes"] },
         { "score": 600, "debloque": ["import_plein_champ"] }
       ],
       "CAUSES": {
         "export": { "icone": "💰", "nom": "La valeur exportée ce mois de lune", "PIECES": 25 },
         "machines": { "icone": "🏭", "nom": "Les machines en état de marche", "POINTS": 15 },
-        "energie": { "icone": "⚡", "nom": "L'énergie produite ce mois de lune", "WH": 4000 },
-        "contrats": { "icone": "📜", "nom": "Les contrats d'export honorés", "POINTS": 40 }
+        "energie": { "icone": "⚡", "nom": "L'énergie produite ce mois de lune", "WH": 4000 }
       },
       "TEXTES": {
-        "contrats_gros": "des contrats d'export plus gros",
         "machines_grandes": "des machines plus grandes : le réservoir des chaînes double",
         "import_plein_champ": "les cultures de plein champ en vrac, au catalogue d'import"
       }
     }
   },
   "PRODUCTION": {
-    "CONTRATS": {
-      "NIVEAU": 2,
-      "PASSAGES": 3,
-      "PROPOSES": [0, 1, 2, 2, 3],
-      "MAX": 2,
-      "VALEUR": [0, 400, 800, 1400, 2200],
-      "ECART": 20,
-      "ARRONDI": 10,
-      "QUANTITE": [20, 300],
-      "PRIME": [30, 50],
-      "GROS": 150,
-      "XP": 60,
-      "OBJETS": [
-        "pain",
-        "fromage_frais",
-        "bocal_legumes",
-        "confiture_fraises",
-        "jus_fruits",
-        "compote",
-        "biere_artisanale",
-        "huile",
-        "farine",
-        "lait",
-        "oeuf",
-        "laine"
-      ]
-    },
     "COURANT": { "WH_PAR_PIECE": 250 },
     "QUAI": { "NIVEAU": 2 },
     "MACHINES": { "RESERVOIR": 200 },

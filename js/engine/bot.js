@@ -63,7 +63,6 @@ import { bonusChemin } from './dehors.js';
 import { chevalPossede } from './cheval.js';
 import { takeWheat } from './animals.js';
 import { posteCompta, suivreComptes } from './compta.js';
-import { accepterContrat, contratsAcceptes, contratsDuPort, livrerContrat } from './contrats.js';
 import { quiEstLie } from './liens.js';
 import { reputationVocation } from './vocations.js';
 import { poserBloc, poseStatus } from './blocs.js';
@@ -1211,13 +1210,6 @@ function botVisePort(state) {
 // Ce qu'il porte en plus : [{ item, qty }]. `reunir` : les matériaux qui manquent sont réunis (sinon : ce qu'il a).
 function botAPorter(state, reunir = false) {
   const out = [], semences = botSemences(state), charge = (k) => chargeDe(state)[k] || 0;
-  // (fiche I8b, la stratégie « production » : ce qu'il a pour ses contrats d'export, avant le reste)
-  if (vocationDe.has(state)) {
-    for (const c of contratsAcceptes(state)) {
-      const q = Math.min(c.quantite - c.livre - charge(c.objet), Math.floor(sellableCount(state, c.objet) + EPS) - (semences[c.objet] || 0));
-      if (q >= 1) out.push({ item: c.objet, qty: q });
-    }
-  }
   for (const c of commandesDuBac(state)) {
     const manque = c.quantite - c.charge;
     if (manque <= 0) continue;
@@ -1241,26 +1233,12 @@ function botAuBac(state) {
   avancerBac(state);
   for (const c of commandesDuBac(state)) if (c.prete) honorerCommande(state, c.id, null, { sansPresence: true });
   if (prochainNiveau(state)) apporterAuChantier(state, null, { sansPresence: true });
-  botContrats(state);
 }
 
 /* -- fiche I8b : la stratégie « production » (SIMULATION.VOCATIONS.production) --
-   Au port, il livre à ses contrats ce qu'il a porté, puis accepte ceux qu'il sait tenir (CONTRATS : les objets qu'il
-   produit en volume, le pain d'abord). Ses villageois : TACHES (les champs, les machines qui moulent et cuisent, la
-   tournée qui livre les contrats) ; il ne les réattribue pas. Le quai de chargement, dès que le port l'ouvre. Plus de
-   blé aux champs (PART_PLEIN_CHAMP). La stratégie « village » est le joueur appliqué (la fiche I8a n'a pas encore de
-   fêtes ni de projets pour lui). */
-function botContrats(state) {
-  const strat = vocationDe.get(state);
-  if (!strat || !strat.CONTRATS) return;
-  for (const c of contratsAcceptes(state)) if ((chargeDe(state)[c.objet] || 0) > 0) livrerContrat(state, c.id, null, { sansPresence: true });
-  const d = contratsDuPort(state);
-  if (!d) return;
-  for (const c of d.proposes) {
-    if (contratsAcceptes(state).length >= d.max) break;
-    if (strat.CONTRATS.includes(c.objet)) accepterContrat(state, c.id, null, { sansPresence: true });
-  }
-}
+   Ses villageois : TACHES (les champs, les machines qui moulent et cuisent) ; il ne les réattribue pas. Le quai de
+   chargement, dès que le port l'ouvre. Plus de blé aux champs (PART_PLEIN_CHAMP). La stratégie « village » est le
+   joueur appliqué (la fiche I8a n'a pas encore de fêtes ni de projets pour lui). */
 
 // Le quai de chargement (dès que le port l'ouvre) : fabriqué à l'Atelier (ses lingots fournis s'il en manque, comptés),
 // posé sur deux cases libres de la ferme.
@@ -1284,7 +1262,7 @@ function botQuai(state) {
 
 // Le bilan d'une partie pour comparer les vocations : { pieces, gagne (tout ce qui est entré au fil de la partie : à
 // remplir par l'appelant), bonheurFamille, bonheurVillageois (la moyenne), villageois, amis (les paires « ami » ou
-// « proche »), liens (les paires « camarade » ou plus), production (le score), contrats (honorés) }.
+// « proche »), liens (les paires « camarade » ou plus), production (le score) }.
 export function bilanVocation(state) {
   const V = villageoisDe(state).filter((v) => !v.enfant);
   const paires = quiEstLie(state).paires;
@@ -1293,7 +1271,6 @@ export function bilanVocation(state) {
     bonheurVillageois: V.length ? Math.round(V.reduce((t, v) => t + (Number(v.bonheur) || 0), 0) / V.length) : 0,
     villageois: V.length, amis: paires.filter((p) => p.palier >= 3).length, liens: paires.length,
     production: reputationVocation(state, 'production').score,
-    contrats: (state.production && state.production.contrats && state.production.contrats.honores) || 0,
   };
 }
 
@@ -1539,9 +1516,6 @@ export function posteSimulation(libelle, montant = 0) {
   if (tete === 'Bac') tete = 'Vente';
   if (tete === 'Import' && montant < 0) tete = 'Achat';
   if (tete === 'Prime du bac') return 'primes_bac';
-  // (I8b : une livraison à un contrat d'export est une vente ; sa prime à part)
-  if (tete === 'Contrat') tete = 'Vente';
-  if (tete === 'Prime du contrat') return 'primes_contrats';
   if (tete.startsWith('Port agrandi')) return 'port';
   const nom = reste.join(' : ');
   if (!nomsObjets) nomsObjets = new Map(Object.entries(DATA.OBJETS).map(([id, d]) => [d.nom, id]));

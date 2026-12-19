@@ -4,7 +4,6 @@ import { chapitresAuPas } from './campaign.js';
 import { bedtimeDue, hourOfDay, nightActive } from './clock.js';
 import { advanceNight, startNight } from './night.js';
 import { avancerBac } from './bac.js';
-import { avancerContrats } from './contrats.js';
 import { accueillirVillageois, arriveeDue, arriverVillageois, verifierMaisons, villageoisDe } from './villageois.js';
 import { arriveeEnfantRefus, arriverEnfant } from './liens.js';
 import { assurerArrivee } from './chronique.js';
@@ -23,9 +22,8 @@ import { enLot } from './blocs.js';
    Les pas ne sont pas des commandes du journal : le serveur (worker/src/monde.mjs) les déduit de son heure, les
    rejoue avant chaque geste (avancerJusqua), et donne à chaque geste son numéro de pas (cmd.pas) ; chaque joueur
    fait de même chez lui (js/ui/synchro.js). Le pas ne lit que la partie : ni horloge, ni hasard, ni réglage de
-   la page. Ce que les veilleurs de la page font en solo au fil du temps (la nuit à 22 h, le réveil, le bac et les
-   contrats, l'arrivée d'un villageois ou d'un enfant, les maisons, l'arrivée notée dans la chronique) est ici,
-   dans le pas ; en ligne, ces veilleurs se taisent (js/ui/loop.js, port.js, villageois.js, chronique.js).
+   la page. Ce que les veilleurs de la page font en solo au fil du temps (la nuit à 22 h, le réveil, le bac,
+   l'arrivée d'un villageois ou d'un enfant, les maisons, l'arrivée notée dans la chronique) est ici, dans le pas ; en ligne, ces veilleurs se taisent (js/ui/loop.js, port.js, villageois.js, chronique.js).
 
    La partie du monde garde :
      state.horloge = { pas, sommeil, reveils } : le numéro du dernier pas joué ; sommeil, tous les joueurs
@@ -105,12 +103,9 @@ export function pasDuMonde(state) {
 function pasDeJour(state, h, dt, ev) {
   farmStep(state, dt, { horloge: true });
   chapitresAuPas(state);
-  // (le bac et les contrats : js/ui/port.js watchBac, en solo)
+  // (le bac : js/ui/port.js watchBac, en solo)
   const b = avancerBac(state);
-  if (b) {
-    avancerContrats(state);
-    if (b.arrivees && b.arrivees.length) ev.bac = true;
-  }
+  if (b && b.arrivees && b.arrivees.length) ev.bac = true;
   // (les villageois : js/ui/villageois.js watchVillageois, en solo ; la chronique : js/ui/chronique.js)
   // (les maisons : la page les revoit chaque seconde en solo ; ici, une fois par heure de jeu, au pas rond — elles ne
   // changent qu'avec les blocs, et les revoir coûte autant que le reste du pas : 5 ms sur l'île avancée)

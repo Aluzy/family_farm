@@ -904,8 +904,8 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
     fontaine sans eau) jusqu'à la dernière journée ; un appui dessus dit ce qui lui manque (`texteChantierVillage`) et
     ouvre L'île › Vocations.
 - **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
-  l'énergie produite. Paliers 120 / 300 / 600 (des contrats plus gros, des
-  machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).
+  l'énergie produite. Paliers 120 / 300 / 600 (le premier ne débloque plus rien depuis le retrait des contrats d'export,
+  puis des machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).
 
 ### 10.5 La chronique, les noms, l'encyclopédie
 

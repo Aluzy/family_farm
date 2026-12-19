@@ -71,16 +71,14 @@
       "change pas). village : le joueur appliqué tel qu'il est (la fiche I8a lui donnera ses fêtes et ses projets).",
       "production : le joueur appliqué, plus la ferme productive : ses villageois prennent TACHES dans l'ordre ({ tâche: combien de",
       "villageois au plus }), sans réattribution (REATTRIBUER : false) ; PART_PLEIN_CHAMP % des",
-      "parcelles en plein champ (du blé pour le pain) ; au port, il accepte les contrats d'export de CONTRATS et les",
-      "livre (il charge leur objet avant le reste) ; QUAI : il pose le quai de chargement dès que le port l'ouvre."
+      "parcelles en plein champ (du blé pour le pain) ; QUAI : il pose le quai de chargement dès que le port l'ouvre."
     ],
     "VOCATIONS": {
       "village": { "nom": "Vocation village", "eveilS": 60 },
       "production": {
         "nom": "Vocation production", "eveilS": 60, "vocation": "production",
         "TACHES": { "champs": 1, "chaine": 1, "cuisine": 1, "betes": 1, "verger": 1, "peche": 1, "bois": 1, "pierre": 1, "fauchage": 1, "cueillette": 1 },
-        "REATTRIBUER": false, "QUAI": true, "FARINE_MAX": 80,
-        "CONTRATS": ["pain", "laine", "oeuf", "lait"]
+        "REATTRIBUER": false, "QUAI": true, "FARINE_MAX": 80
       }
     },
     "//BATIR": [

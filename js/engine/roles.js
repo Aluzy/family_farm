@@ -53,12 +53,12 @@ const PAR_TYPE = {
   'etable.tondre': 'jardinier', 'etable.herbes': 'jardinier', 'etable.place': 'batisseur',
   'frigo.ranger': 'jardinier', 'frigo.sortir': 'jardinier', 'frigo.toutRanger': 'jardinier', 'frigo.urgent': 'jardinier',
   'frigo.acheter': 'batisseur', 'frigo.agrandir': 'batisseur',
-  // I9c, le port (la grille d'I9e pour lui) : vendre ce qu'on a porté (vendre, décharger, honorer une commande, livrer un
-  // contrat) et porter, l'ami jardinier ; acheter (les semences, l'import), s'engager (un contrat), apporter au chantier
-  // du port, le bâtisseur ; agrandir le port, le propriétaire. Le visiteur ne vend ni n'achète.
-  'port.vendre': 'jardinier', 'port.decharger': 'jardinier', 'port.honorer': 'jardinier', 'port.livrer': 'jardinier',
+  // I9c, le port (la grille d'I9e pour lui) : vendre ce qu'on a porté (vendre, décharger, honorer une commande) et
+  // porter, l'ami jardinier ; acheter (les semences, l'import), apporter au chantier du port, le bâtisseur ; agrandir
+  // le port, le propriétaire. Le visiteur ne vend ni n'achète.
+  'port.vendre': 'jardinier', 'port.decharger': 'jardinier', 'port.honorer': 'jardinier',
   'portage.charger': 'jardinier', 'portage.reprendre': 'jardinier',
-  'port.acheter': 'batisseur', 'port.contrat': 'batisseur', 'port.apporter': 'batisseur',
+  'port.acheter': 'batisseur', 'port.apporter': 'batisseur',
   'port.agrandir': 'proprietaire',
   // (I9d : parler à un villageois, lui offrir un cadeau, le nouveau venu à sa porte : ce que fait un ami jardinier ; le
   // visiteur voit le village vivre et lui parle, sans rien changer : sa page ne l'envoie pas, js/ui/villageois.js)

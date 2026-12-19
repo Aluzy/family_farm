@@ -1929,37 +1929,24 @@
     "production": {
       "nom": "La ferme productive", "icone": "🏭",
       "PALIERS": [
-        { "score": 120, "debloque": ["contrats_gros"] },
+        { "score": 120, "debloque": [] },
         { "score": 300, "debloque": ["machines_grandes"] },
         { "score": 600, "debloque": ["import_plein_champ"] }
       ],
       "CAUSES": {
         "export": { "icone": "💰", "nom": "La valeur exportée ce mois de lune", "PIECES": 25 },
         "machines": { "icone": "🏭", "nom": "Les machines en état de marche", "POINTS": 15 },
-        "energie": { "icone": "⚡", "nom": "L'énergie produite ce mois de lune", "WH": 4000 },
-        "contrats": { "icone": "📜", "nom": "Les contrats d'export honorés", "POINTS": 40 }
+        "energie": { "icone": "⚡", "nom": "L'énergie produite ce mois de lune", "WH": 4000 }
       },
       "TEXTES": {
-        "contrats_gros": "des contrats d'export plus gros",
         "machines_grandes": "des machines plus grandes : le réservoir des chaînes double",
         "import_plein_champ": "les cultures de plein champ en vrac, au catalogue d'import"
       }
     }
   },
   "//PRODUCTION": [
-    "La ferme productive (fiche I8b ; js/engine/contrats.js, js/engine/production.js, js/engine/vocation-production.js ;",
-    "la fenêtre : l'onglet Contrats du port, js/ui/port.js). Les chiffres qui dépendent des prix sont à refaire après la",
-    "fiche I4.",
-    "CONTRATS : les contrats d'export. À partir du port de niveau NIVEAU, chaque passage du bac en propose",
-    "PROPOSES[niveau − 1], tirés de la graine et du jour (le même bac pour tous), parmi OBJETS que le joueur sait déjà",
-    "produire (ce qu'il a récolté, préparé, transformé, ses bêtes) : un objet, une quantité (de quoi valoir",
-    "VALEUR[niveau − 1] pièces au prix de vente, à ± ECART %, arrondie à ARRONDI, entre QUANTITE[0] et QUANTITE[1] ;",
-    "GROS % de plus quand la vocation productive l'a débloqué), une prime (PRIME[0] à PRIME[1] %, par pas de 5). Un",
-    "contrat proposé s'accepte au comptoir jusqu'au passage suivant ; MAX acceptés à la fois. Accepté, il court sur",
-    "PASSAGES passages du bac (celui qui l'a apporté compris) : on y livre au comptoir, en autant de fois qu'on veut, ce",
-    "qu'on a porté (le portage) ou ce que la tournée des villageois emporte ; chaque livraison est payée au prix de vente",
-    "(le bac l'emporte avec ses caisses) ; complet, la prime est versée, avec XP points d'expérience. Le bac de son",
-    "dernier passage reparti sans qu'il soit complet, il s'efface sans pénalité (ce qui est livré est payé).",
+    "La ferme productive (fiche I8b ; js/engine/production.js, js/engine/vocation-production.js). Les contrats d'export",
+    "d'avant sont retirés.",
     "COURANT : le tableau des villageois compte l'énergie que consomment les machines qu'un villageois conduit (ce qu'il",
     "y verse) dans son coût, une pièce par WH_PAR_PIECE Wh.",
     "QUAI : le quai de chargement (un bloc de l'Atelier, deux cases, dehors sur la ferme ; l'image :",
@@ -1970,12 +1957,6 @@
     "MARGE %, au rang RANG du catalogue."
   ],
   "PRODUCTION": {
-    "CONTRATS": {
-      "NIVEAU": 2, "PASSAGES": 3, "PROPOSES": [0, 1, 2, 2, 3], "MAX": 2,
-      "VALEUR": [0, 400, 800, 1400, 2200], "ECART": 20, "ARRONDI": 10, "QUANTITE": [20, 300], "PRIME": [30, 50], "GROS": 150, "XP": 60,
-      "OBJETS": ["pain", "fromage_frais", "bocal_legumes", "confiture_fraises", "jus_fruits", "compote", "biere_artisanale", "huile",
-        "farine", "lait", "oeuf", "laine"]
-    },
     "COURANT": { "WH_PAR_PIECE": 250 },
     "QUAI": { "NIVEAU": 2 },
     "MACHINES": { "RESERVOIR": 200 },
