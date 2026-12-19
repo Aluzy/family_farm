@@ -4,13 +4,12 @@
    ========================================================================== */
 
 import {
-  addItem, boiteCounts, countItem, createInitialState, DATA, depenserMembre, findPlot, growAll,
-  harvest, harvestYield, inventoryCounts, isMature, jaugeMembre, mangerMembre, mangeurs, maxStage,
+  addItem, boiteCounts, countItem, createInitialState, DATA, depenserMembre, findPlot, harvest, harvestYield, inventoryCounts, isMature, jaugeMembre, mangerMembre, mangeurs, maxStage,
   mulberry32, nextRandom, plant, randomInt, reservableItems, scaleEnergie, seedItem,
   setSeedReserve, sleep, soilCap, soilCapNext, soilCount, startPlots, takeItem, testAddSeeds,
   testSetLevel, valeurAliment, water, zoneTile, farmTerrain,
 } from '../../js/engine/index.js';
-import { affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, test, testBase, tireless } from './aide.mjs';
+import { affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, test, testBase, tireless, growAll } from './aide.mjs';
 
 /* ---------- Lot 2 : potager, famille, santé, conserves ---------- */
 

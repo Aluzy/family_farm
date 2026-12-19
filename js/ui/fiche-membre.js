@@ -19,8 +19,7 @@ import { gestesEnMain } from './energie.js';
 import { asleep } from '../engine/night.js';
 import { casesDuSac, casesPrisesSac } from '../engine/inventory.js';
 import {
-  casesMembre, choixPieces, enExpedition, equiper, pieceDef, piecesEquipement, poserTente, retirerPiece, retirerTente,
-  tentePortee,
+  casesMembre, choixPieces, equiper, pieceDef, piecesEquipement, retirerPiece,
 } from '../engine/equipement.js';
 import { escapeHtml, formatNumber } from '../engine/format.js';
 import { state } from './store.js';
@@ -104,7 +103,7 @@ function jaugesHtml(m) {
 // Sous le portrait : son prénom et son rôle, ou ce qu'il fait.
 function roleTexte(m) {
   if (asleep(state)) return 'dort';
-  if (estPrincipal(m)) return enExpedition(state) ? 'en expédition' : 'personnage principal';
+  if (estPrincipal(m)) return 'personnage principal';
   if (m.affame) return 'a faim';
   return m.enfant ? 'enfant' : 'adulte';
 }
@@ -118,14 +117,6 @@ function caseHtml(m, k, item) {
   }
   const o = DATA.OBJETS[item];
   return `<button type="button" class="fiche-case" data-action="fiche-case" data-id="${m.id}" data-case="${k}" aria-label="${o.nom} : retirer" title="${o.nom} — ${effetTexte(item)} Touche pour la retirer."><span class="fiche-case-icone" aria-hidden="true">${o.icone}</span></button>`;
-}
-
-// Le récit, lot 8 : la case de la tente : portée, ou vide ; un appui la prend de
-// l'inventaire, ou la range.
-function caseTenteHtml() {
-  const o = DATA.OBJETS[DATA.EQUIPEMENT.TENTE];
-  if (!tentePortee(state)) return `<button type="button" class="fiche-case tente vide" data-action="fiche-tente" aria-label="Case de la tente, vide : prendre la tente de l'inventaire" title="Tente"><span aria-hidden="true">${o.icone}</span></button>`;
-  return `<button type="button" class="fiche-case tente" data-action="fiche-tente" aria-label="${o.nom} : portée (pour dormir loin de la ferme). La ranger" title="${o.nom} : portée"><span class="fiche-case-icone" aria-hidden="true">${o.icone}</span></button>`;
 }
 
 // Ce que fait une pièce, en une phrase (d'après data/equipement.json).
@@ -160,7 +151,7 @@ function ongletsHtml(ouvert) {
 export function renderFicheMembre() {
   const m = membreOuvert();
   if (!m) return '';
-  const cases = casesMembre(state, m.id).map((item, k) => caseHtml(m, k, item)).join('') + (estPrincipal(m) ? caseTenteHtml() : '');
+  const cases = casesMembre(state, m.id).map((item, k) => caseHtml(m, k, item)).join('');
   return `
     <section class="fiche-membre" aria-label="Fiche de ${nomHtml(m)}">
       <div class="fiche-corps">
@@ -201,12 +192,6 @@ function openChoix(id, k) {
 
 /* ---------- les actions de la fiche (voir ui/actions.js) ---------- */
 
-function apres(r) {
-  if (r && r.ok) persistState();
-  refresh();
-  return r;
-}
-
 registerActions({
   'fiche-onglet': (target) => {
     ficheId = target.dataset.id;
@@ -226,11 +211,5 @@ registerActions({
       closeModal();
       notify(`${DATA.OBJETS[r.item].icone} ${memberName(state, target.dataset.id)} porte : ${DATA.OBJETS[r.item].nom.toLowerCase()}.`);
     }
-  },
-  // le récit, lot 8 : la tente, portée ou rangée
-  'fiche-tente': () => {
-    const portee = tentePortee(state);
-    const r = apres(applyResult(portee ? retirerTente(state) : poserTente(state)));
-    if (r.ok) notify(portee ? '⛺ La tente est rangée dans l\'inventaire.' : '⛺ Tu portes ta tente : loin de la ferme, la nuit, tu dormiras là où tu es (Dormir).');
   },
 });

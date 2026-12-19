@@ -3,9 +3,9 @@ import {
   allDevices, batteryCapacity, drawsPower, isBroken, needsService, panelOutput, perSecond, perTick,
   storageCapacity, storedEnergy, sunlitMs,
 } from './devices.js';
-import { availableEnergy, runFridge } from './fridge.js';
+import { runFridge } from './fridge.js';
 import { runCooking } from './kitchen.js';
-import { chapitresAuPas, noteEnergyRecord } from './campaign.js';
+import { chapitresAuPas } from './campaign.js';
 import { awakeHours, nightActive } from './clock.js';
 import { growDue } from './crops.js';
 import { irrigate } from './automation.js';
@@ -146,7 +146,6 @@ function pasDeFerme(state, dtMs, { usure = true, horloge = true, eveilMax = Infi
     avancerCommerces(state); // I5a : qui est au comptoir d'un commerce y achète (artisans.js)
     avancerTouristes(state); // les touristes du voilier achètent aux commerces (touristes.js)
   }
-  noteEnergyRecord(state); // Lot 9 : record d'énergie stockée
 }
 
 // Phases a à c de tick : production, stockage, consommateurs, Four et Cuisine.

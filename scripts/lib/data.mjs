@@ -437,9 +437,6 @@ export function validateData(data) {
   }
   // Commerces de la ferme, bonheur, Silo, Étable, joueur simulé.
   // (Les meubles, eux, ne citent aucun objet : rien à vérifier.)
-  // La tente du bivouac (le récit, lot 8 : data/equipement.json TENTE) : un objet d'équipement.
-  const TE = data.EQUIPEMENT && data.EQUIPEMENT.TENTE;
-  if (TE !== undefined) { needItem('EQUIPEMENT.TENTE', TE); if (items[TE] && items[TE].categorie !== 'équipement') err('EQUIPEMENT.TENTE', 'un objet de la catégorie « équipement »'); }
   {
     // A-3 : les palettes (des rampes de couleurs #rrggbb) et les variantes des meubles (la première, celle du
     // dessin, sans `remplace` ; les autres remplacent des rampes par des rampes de même longueur)
@@ -784,7 +781,7 @@ export function validateData(data) {
     }
     for (const [id, it] of Object.entries(items)) {
       // (un objet retiré du jeu, gardé pour les anciennes parties : les sacs à provisions, F21)
-      if (it.categorie === 'équipement' && !it.retire && !(E.PIECES && E.PIECES[id]) && E.TENTE !== id) err(`OBJETS.${id}`, 'un équipement sans réglage (EQUIPEMENT.PIECES ou TENTE)');
+      if (it.categorie === 'équipement' && !it.retire && !(E.PIECES && E.PIECES[id])) err(`OBJETS.${id}`, 'un équipement sans réglage (EQUIPEMENT.PIECES)');
     }
   }
   for (const id of Object.keys(items)) {

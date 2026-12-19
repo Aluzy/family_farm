@@ -3,8 +3,8 @@
    Lancer seul : node --test tests/engine/outils.test.mjs (ou node tests/run-tests.mjs outils).
    ========================================================================== */
 
-import { actionXp, brokenRocks, buyHoe, buyTool, castLine, chopsLeft, chopTree, countItem, createInitialState, cutGrass, DATA, fellenTrees, findPlot, fishLeft, hasHoe, hasTool, isBuyable, marcheOuvert, mineRock, morceauxDe, OUTILS, ownedTools, plant, plantAll, ramasserMorceau, rockGone, scytheAround, selectedTool, selectTool, testFillEnergy, testSetEnergyZero, testSetLevel, TIRED, toolDef, water } from '../../js/engine/index.js';
-import { assert, assertEqual, garden, gestesFaits, setInv, test, tireless } from './aide.mjs';
+import { actionXp, brokenRocks, castLine, chopsLeft, chopTree, countItem, createInitialState, cutGrass, DATA, fellenTrees, findPlot, fishLeft, hasHoe, hasTool, isBuyable, marcheOuvert, mineRock, morceauxDe, OUTILS, ownedTools, plant, plantAll, ramasserMorceau, rockGone, scytheAround, selectedTool, selectTool, testFillEnergy, testSetEnergyZero, testSetLevel, TIRED, toolDef, water } from '../../js/engine/index.js';
+import { assert, assertEqual, garden, gestesFaits, setInv, test, tireless, buyHoe, buyTool } from './aide.mjs';
 
 // run-tests.mjs importe ce fichier et lit `results`.
 /* (l'énergie du personnage, version 1.8, a laissé la place aux gestes du jour : ile-gestes.test.mjs, F20) */

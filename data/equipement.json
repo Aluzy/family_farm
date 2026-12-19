@@ -20,8 +20,6 @@
     "voient que sur son portrait de la fiche.",
     "La lanterne-tempête (le récit, lot 10) : portée à la main, elle éclaire un peu la nuit dans le grand monde ;",
     "c'est elle qui fait voir, la nuit, ce qu'il y a dans l'épave (RECIT.LIEUX.epave : la condition equipe).",
-    "TENTE : l'objet de la tente (le récit, lot 8) : le personnage principal la porte dans une case à part ; loin de la ferme, la nuit, il dort sous sa tente là où il est (le bivouac : js/engine/night.js",
-    "dormirSousTente), au lieu de rentrer à son lit ; la famille dort à la ferme, le compagnon la garde.",
     "Le sac à provisions s'en est allé (F21 : le sac du joueur et le coffre, RANGEMENT)."
   ],
   "//RANGEMENT": [
@@ -49,7 +47,6 @@
       "salopette": { "place": "corps", "enfant": false, "tous": 1 },
       "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
-    },
-    "TENTE": "tente"
+    }
   }
 }

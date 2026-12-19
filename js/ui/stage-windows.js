@@ -7,8 +7,7 @@ import { allDevices, isOwned, marcheFerme, starterOf } from '../engine/devices.j
 import { houseRepaired, mainCharacter } from '../engine/depart.js';
 import { familyNameHtml } from './depart.js';
 import { nightActive } from '../engine/clock.js';
-import { asleep, dormirSousTente, heureDeDormir, PAS_LE_JOUR } from '../engine/night.js';
-import { enExpedition, tentePortee } from '../engine/equipement.js';
+import { asleep, heureDeDormir, PAS_LE_JOUR } from '../engine/night.js';
 
 import { cowCount, sheepCount } from '../engine/animals.js';
 import { isUnlocked } from '../engine/campaign.js';
@@ -72,7 +71,6 @@ import { roueOuverte, toolBarHtml } from './outils.js';
 import { rememberFocus } from './modal.js';
 import { plural } from './common.js';
 import { son } from './son.js';
-import { persistState } from './storage.js';
 import { renderPlaceIle } from './place-ile.js';
 import { renderEcole } from './ecole.js';
 import { renderBanque } from './banque.js';
@@ -824,19 +822,6 @@ export function actionGoToBed() {
   const scene = window.FarmStage;
   // On dort sur une paillasse d'une pièce close (js/engine/blocs.js), dehors sur la carte ; sans
   // elle, la famille ne dort pas : la nuit passe sans rendre d'énergie.
-  // le récit, lot 8 : loin de la ferme, sa tente portée, il dort là où il est (le bivouac) ; sans tente, il
-  // rentre à son lit
-  if (enExpedition(state) && tentePortee(state)) {
-    const r = dormirSousTente(state);
-    if (!r.ok) { notify(r.error); return; }
-    persistState();
-    setCoucher(true);
-    refresh();
-    notify('⛺ Tu plantes ta tente pour la nuit. À la ferme, ton compagnon veille.', { kind: 'info' });
-    if (scene && scene.hasFermier && scene.hasFermier() && scene.goHome) scene.goHome(() => {});
-    return;
-  }
-  if (enExpedition(state) && couchages(state).length) notify('🛏 Sans tente, tu rentres dormir à la ferme.', { kind: 'info' });
   if (!couchages(state).length) { notify('🛏 Sans paillasse dans une pièce close (des murs tout autour et une porte), on ne peut pas dormir : la nuit passe sans rendre d\'énergie.'); return; }
   if (!(scene && scene.hasFermier && scene.hasFermier() && scene.goHome)) { actionSleep(); return; }
   if (stageInterior) leaveInterior();

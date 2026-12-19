@@ -1,8 +1,7 @@
 import { DATA, recipeOutput, recipeOutputQty } from '../engine/catalog.js';
 import { EPS } from '../engine/base.js';
 import { isBroken, maintainCost, repairCost } from '../engine/devices.js';
-import { deviceStatus } from '../engine/energy.js';
-import { countItem, penalite, shelfLife } from '../engine/inventory.js';
+import { countItem, shelfLife } from '../engine/inventory.js';
 import { gesteChip } from './energie.js';
 import { wheatTotal } from '../engine/animals.js';
 import { etatMoulin } from '../engine/blocs.js';
@@ -19,7 +18,7 @@ import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
 import { syncJobs } from './loop.js';
 import { refresh } from './render.js';
-import { switchHtml, wearHtml } from './ferme.js';
+import { switchHtml } from './ferme.js';
 import { nightsLabel } from './inventaire.js';
 import { artIcon } from './animations.js';
 import { helpBtn } from './aide.js';
@@ -50,11 +49,8 @@ export function millOutputText() {
 }
 
 function stationBlurb(id) {
-  const def = DATA.STATIONS[id];
   const names = stationRecipes(id).map((r) => DATA.RECETTES[r].nom.toLowerCase()).join(', ');
-  const power = def.electrique
-    ? ` Appareil électrique : il consomme du courant en marche, avec interrupteur${penalite('USURE') ? ', usure et pannes' : ''}.`
-    : ' Pas d\'électricité.';
+  const power = ' Pas d\'électricité.';
   if (id === 'moulin') return `Moud le blé : 1 blé donne ${millOutputText()}. Le blé se moud ici même, dans le Moulin.${power}`;
   return `${names.charAt(0).toUpperCase()}${names.slice(1)}.${power}${id === 'four' ? ' Le construire ouvre l\'onglet Livre de recette.' : ''}`;
 }
@@ -180,7 +176,7 @@ export function renderMoulin() {
     </div>`;
 }
 
-// Interrupteur, entretien et réparation du Moulin et de la Presse (pas de niveaux).
+// Interrupteur, entretien et réparation d'un appareil sans niveaux (le réfrigérateur).
 export function stationControls(d) {
   const maintain = maintainCost(d);
   const repair = repairCost(d);
@@ -244,18 +240,6 @@ function niveauHtml(id) {
     <button type="button" class="btn" data-action="station-niveau" data-station="${id}"${peut ? '' : ' disabled'} title="Une place de plus dans la file">🔨 Niveau ${n + 1} : +1 place (${formatCoins(prix)} 💰)</button></p>`;
 }
 
-// Le courant d'un atelier électrique (son état, son usure, ses boutons) ; '' sinon.
-function stationPower(id) {
-  const def = DATA.STATIONS[id];
-  if (!def.electrique) return '';
-  const d = state.stations[id].appareil;
-  const ds = deviceStatus(state, d);
-  return `
-      <span class="muted">${ds.label}${ds.badge ? ` · ⚠️ ${ds.badge}` : ''} · ${d.conso > 0 ? 'consomme du courant' : 'ne consomme rien'}</span>
-      ${wearHtml(d)}
-      ${stationControls(d)}`;
-}
-
 function stationCard(id) {
   const def = DATA.STATIONS[id];
   const st = state.stations[id];
@@ -266,7 +250,6 @@ function stationCard(id) {
     <div class="card station ancre${job ? ' busy' : ''}" id="station-${id}">
       <span class="card-title"><span>${artIcon(id)}${def.nom}</span><span class="chips">${chip}${helpBtn(id)}</span></span>
       ${preparationHtml(id)}
-      ${stationPower(id)}
     </div>`;
 }
 
@@ -296,11 +279,10 @@ function recipeCard(id) {
   if (status.code === 'absente') reason = `<span class="alert">Construis d'abord ${sdef.article} ${sdef.nom}.</span>`;
   else if (status.code === 'occupee') reason = `<span class="alert">${sdef.nom} : la file est pleine, attends la fin d'une préparation.</span>`;
   else if (status.code === 'manque') reason = '<span class="alert">Il manque des ingrédients.</span>';
-  const power = sdef.electrique ? ' · électrique' : '';
   return `
     <article class="card recipe ${status.ok ? 'ready' : 'unavailable'}">
       <span class="card-title"><span>${r.icone} ${r.nom}</span><span class="chip">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(id))} s</span></span>
-      <span class="muted">${recipeMeta(id)}${power}</span>
+      <span class="muted">${recipeMeta(id)}</span>
       <ul class="ingredients" aria-label="Ingrédients">${lines}</ul>
       ${reason}
       <button type="button" class="btn${status.ok ? ' primary' : ''}" data-action="start-recipe" data-recipe="${id}"${status.ok ? '' : ' disabled'}>Préparer</button>
@@ -340,7 +322,6 @@ function rangRecette(rid) {
 // La fiche de la recette choisie : ce qu'elle donne, ses ingrédients (ce que tu as), combien en lancer.
 function ficheRecette(id, rid) {
   const r = DATA.RECETTES[rid];
-  const sdef = DATA.STATIONS[r.station];
   const status = recipeStatus(state, rid);
   const st = state.stations[id];
   const used = (st.tache ? 1 : 0) + (Array.isArray(st.file) ? st.file.length : 0);
@@ -367,7 +348,7 @@ function ficheRecette(id, rid) {
   return `
     <div class="fiche-recette">
       <h4>${r.icone} ${r.nom}</h4>
-      <p class="muted">${recipeMeta(rid)} · ${formatNumber(recipeTime(rid))} s${sdef.electrique ? ' · électrique' : ''}</p>
+      <p class="muted">${recipeMeta(rid)} · ${formatNumber(recipeTime(rid))} s</p>
       <div class="fiche-ingr" aria-label="Ingrédients">${ingr}</div>
       ${reason}
       <div class="fiche-lancer">${pas}<button type="button" class="btn${status.ok ? ' primary' : ''}" data-action="start-recipe" data-recipe="${rid}" data-n="${n}"${status.ok ? '' : ' disabled'}>${libelle}</button></div>
@@ -389,7 +370,7 @@ export function renderStationFenetre(id, fonte) {
   const cases = tries.map((r) => platCase(id, r, r === rid));
   return `
     <div class="menu-atelier" id="station-${id}">
-      <div class="prep">${preparationHtml(id)}${stationPower(id)}</div>
+      <div class="prep">${preparationHtml(id)}</div>
       ${recipes.length ? `
       <h3 class="section-title">${fonte ? 'Fontes' : id === 'mortier' ? 'Colorants' : 'Plats'}</h3>
       <div class="plats-grille" role="group" aria-label="${fonte ? 'Fontes' : id === 'mortier' ? 'Colorants' : 'Plats'}">${cases.join('')}</div>

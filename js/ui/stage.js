@@ -487,8 +487,6 @@ export function stageModel() {
     // (D16 : la pierre de lune, la lueur de la ferme et de l'amas d'améthyste qui l'accompagnaient sont retirés avec
     // le récit à la bascule, I9h)
     fermeLuit: null,
-    // la tente plantée, le bivouac de la nuit (le pied de la tente, px) ; null sinon
-    bivouac: state.bivouac && Number.isInteger(state.bivouac.case) ? { x: (state.bivouac.case % farmTerrain(state).LARGEUR) * 16 + 8, y: Math.floor(state.bivouac.case / farmTerrain(state).LARGEUR) * 16 + 14 } : null,
     dort: asleep(state),
     ramasser,
     // version 1.17 : le personnage du joueur sur la carte (son numéro dans le catalogue)

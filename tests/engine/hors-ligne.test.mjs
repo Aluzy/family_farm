@@ -175,9 +175,7 @@ test('Lot 11 : la progression hors-ligne compte pour les objectifs du chapitre',
   assert(testBatir(s, 'foyer').ok);
   s.potager.houe = true;
   Object.assign(s.campagne.compteurs, { recoltes: 1, labours: 6, semis: 6, arroseesMax: 6 });
-  // l'horloge s'arrête à l'éveil minimal (7 h 40), au soleil : le panneau produit
-  simulateOffline(s, 2 * 3600); // 3 000 Wh stockés ; les chapitres sont relus
-  assert(s.campagne.compteurs.mwhMax >= kwh(3), 'record d\'énergie');
+  simulateOffline(s, 2 * 3600); // les chapitres sont relus
   assertEqual(s.campagne.chapitre, 2);
   assertEqual(s.campagne.annonces.map((a) => a.chapitre), [1], 'l\'écran de fin sera montré au retour');
 });

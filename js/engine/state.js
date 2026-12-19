@@ -1,5 +1,5 @@
 import { DATA } from './catalog.js';
-import { GENERATEUR_VERSION, STATE_VERSION } from './base.js';
+import { STATE_VERSION } from './base.js';
 import { startFarm } from './devices.js';
 import { addItem, countItem, listeCoffres, lotsFromCounts, poserAuSol } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
@@ -142,7 +142,7 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     ...startLot9(),
     ...startLot11(),
   };
-  s.carte = { graine: graineDeLaPartie(s), generateur: GENERATEUR_VERSION };
+  s.carte = { graine: graineDeLaPartie(s) };
   // les régions du monde vues (terrain.js, voirRegion) : celles de la ferme d'office, puis celles
   // où le personnage entre ; ce qu'il a pris dans le monde (monde-recolte.js, fiche 6a) ; les
   // hameaux où il est allé (monde-hameaux.js, fiche 7a) ; leurs habitants (habitants.js, fiche 7b) ;
@@ -232,6 +232,12 @@ function defaireSacsAProvisions(state) {
     }
   }
   if (objet(q) && 'sac' in q && estPartieIle(state)) delete q.sac;
+  // (la tente portée et le bivouac du récit s'en vont : la tente portée revient au sac, à poser sur l'île)
+  if (objet(q) && 'tente' in q) {
+    if (q.tente === true) addItem(state, 'tente', 1);
+    delete q.tente;
+  }
+  delete state.bivouac;
   for (const store of [state.inventaire, ...listeCoffres(state, true).map((k) => k.items)]) {
     if (!objet(store)) continue;
     for (const sac of Object.keys(SACS_RENDUS)) {
@@ -383,9 +389,7 @@ export function reparerPartie(old) {
   // dépend, refait plus bas pour la ferme de la partie s'il a fallu le remettre ; ses valeurs sont
   // copiées, jamais prêtées)
   const depart = modeleDepart || (modeleDepart = createInitialState(seed, { sansFerme: true }));
-  if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }), generateur: GENERATEUR_VERSION };
-  // (le numéro du générateur perdu : le premier, celui de toutes les parties faites avant qu'il soit noté)
-  else if (!state.carte.ile && !(Number.isInteger(state.carte.generateur) && state.carte.generateur >= 1)) state.carte = { ...state.carte, generateur: 1 };
+  if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }) };
   const remis = new Set();
   const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const juste = (v, d) => {

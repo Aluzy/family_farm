@@ -22,10 +22,9 @@ export function perSecond(amount, dtMs) {
   return dtMs > 0 ? Math.floor((amount * 1000) / dtMs) : 0;
 }
 
-// Appareil qui consomme quand il tourne (d.conso) : le frigo et les ateliers électriques
-// (Moulin, Presse : DATA.STATIONS[].electrique).
+// Appareil qui consomme quand il tourne (d.conso) : le frigo.
 export function drawsPower(type) {
-  return type === 'frigo' || !!(DATA.STATIONS[type] && DATA.STATIONS[type].electrique);
+  return type === 'frigo';
 }
 
 export function makeDevice(type, id, prix) {
@@ -41,14 +40,6 @@ export function makeDevice(type, id, prix) {
     d.conso = 0; // mWh/s consommés au dernier tick (0 en pause ou au repos)
   }
   return d;
-}
-
-// Appareils des stations électriques déjà construites (Moulin, Presse).
-function stationDevices(state) {
-  if (!state.stations) return [];
-  return Object.keys(DATA.STATIONS)
-    .filter((id) => DATA.STATIONS[id].electrique && state.stations[id] && state.stations[id].appareil)
-    .map((id) => state.stations[id].appareil);
 }
 
 // Appareils de départ : le panneau et la batterie. Version 1.6 : un seul panneau et une seule
@@ -106,7 +97,7 @@ function fridgeDevices(state) {
 }
 
 export function allDevices(state) {
-  return [...state.panneaux, ...state.batteries, ...stationDevices(state), ...fridgeDevices(state)];
+  return [...state.panneaux, ...state.batteries, ...fridgeDevices(state)];
 }
 
 export function findDevice(state, id) {

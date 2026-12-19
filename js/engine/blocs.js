@@ -942,14 +942,8 @@ export function serreMurs(state) {
 
 // La famille dort-elle cette nuit ? Il faut une paillasse dans une pièce close pour le
 // personnage principal (la première lui revient).
-// (le récit, lot 8 : sous sa tente, loin de la ferme, le personnage principal a où dormir : le bivouac)
 export function nuitCouchee(state) {
-  return couchages(state).length > 0 || bivouacEnCours(state);
-}
-
-// Le personnage principal dort-il sous sa tente cette nuit (state.bivouac : { case }, night.js) ?
-export function bivouacEnCours(state) {
-  return !!(state && state.bivouac && Number.isInteger(state.bivouac.case));
+  return couchages(state).length > 0;
 }
 
 // La nuit (runNight) : il faut une paillasse d'une pièce close par personne, le personnage
@@ -957,9 +951,7 @@ export function bivouacEnCours(state) {
 // ATELIER.BONHEUR_SANS_COUCHAGE (il en perd BONHEUR.CIBLE.VITESSE %, repas.js bonheurRepas).
 // Renvoie les membres sans couchage.
 export function nuitSansCouchage(state) {
-  // (sous sa tente, le personnage principal ne prend pas de couchage de la maison)
-  const d = bivouacEnCours(state) ? dormeurs(state).slice(1) : dormeurs(state);
-  const sans = d.slice(couchages(state).length);
+  const sans = dormeurs(state).slice(couchages(state).length);
   for (const m of sans) setHappiness(m, memberHappiness(m) + (DATA.ATELIER.BONHEUR_SANS_COUCHAGE * DATA.BONHEUR.CIBLE.VITESSE) / 100);
   return sans;
 }

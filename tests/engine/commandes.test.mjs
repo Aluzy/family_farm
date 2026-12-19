@@ -7,11 +7,11 @@
    ========================================================================== */
 
 import {
-  blocAt, buildAtelier, buyFurniture, casesCouvertes, COMMANDES, commandeInvalide, countItem, defaire,
+  blocAt, buildAtelier, casesCouvertes, COMMANDES, commandeInvalide, countItem, defaire,
   etageBlocs, executerCommande, farmTerrain, findPlot, goToSleep, harvest, hauteurPile, maxStage, plant, poserBloc,
   rehausser, sensBloc, solsEtage, surCase, testFarmMap, arroserGeste,
 } from '../../js/engine/index.js';
-import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
+import { assert, assertEqual, garden, setInv, test, tireless, buyFurniture } from './aide.mjs';
 
 /* ---------- le chantier d'essai ---------- */
 

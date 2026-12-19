@@ -154,6 +154,18 @@ test('le sac à provisions retiré : porté, son contenu revient au sac ; chaque
   );
 });
 
+test('une ancienne partie : la tente portée (le bivouac du récit) revient au sac ; le bivouac s\'en va', () => {
+  const s = partie(3);
+  const n = countItem(s, 'tente');
+  s.equipement.tente = true;
+  s.bivouac = { case: 0, jour: s.day };
+  const u = reparerPartie(JSON.parse(JSON.stringify(s)));
+  assertEqual(['tente' in u.equipement, 'bivouac' in u, countItem(u, 'tente')], [false, false, n + 1]);
+  s.equipement.tente = 'oui';
+  const v = reparerPartie(JSON.parse(JSON.stringify(s)));
+  assertEqual(['tente' in v.equipement, countItem(v, 'tente')], [false, n], 'une valeur autre que vrai ne rend rien');
+});
+
 /* ---------- la sauvegarde ---------- */
 
 /* ---------- le joueur automatique ---------- */

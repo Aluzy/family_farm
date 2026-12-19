@@ -3,8 +3,8 @@
    Lancer seul : node --test tests/engine/chapitres.test.mjs (ou node tests/run-tests.mjs chapitres).
    ========================================================================== */
 
-import { addItem, plant, water, chapterProgress, chapterReached, completeChapter, createInitialState, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testEmptyBatteries, testFillBatteries, testSetBuildingLevel5, testWoolReady, tick, updateChapters } from '../../js/engine/index.js';
-import { assert, assertEqual, atChapter, atelier, farm, fillSheep, garden, kwh, ml, OBJECTIFS_MONDE, plantRipe, reach, runFor, sleepOnce, test, testBase } from './aide.mjs';
+import { addItem, plant, water, chapterProgress, chapterReached, completeChapter, createInitialState, feedAllHens, formatPercent, harvest, shear, startMilling, startRecipe, takeItem, testAddHens, testAddWheat, testBatir, testSetBuildingLevel5, testWoolReady, updateChapters } from '../../js/engine/index.js';
+import { assert, assertEqual, atChapter, atelier, fillSheep, garden, ml, OBJECTIFS_MONDE, plantRipe, reach, runFor, sleepOnce, test, testBase } from './aide.mjs';
 
 /* ---------- Lot 9 : chapitres ---------- */
 
@@ -17,41 +17,28 @@ test('état initial Lot 9 : chapitre 1, compteurs à zéro, historique vide', ()
   const s = createInitialState(1);
   assertEqual(s.campagne, {
     chapitre: 1, fini: false, annonces: [], recompenses: [],
-    compteurs: { arrosages: 0, mwhMax: 0, carottes: 0, serieOeufs: 0, pains: 0, plats: [], laines: 0, repasInvites: 0, recoltes: 0, cultures: [], semisBle: 0, labours: 0, semis: 0, arroseesMax: 0, objets: {}, calecheVentes: 0, achatsHameaux: 0, pecheMer: 0 },
+    compteurs: { arrosages: 0, serieOeufs: 0, pains: 0, plats: [], laines: 0, repasInvites: 0, recoltes: 0, cultures: [], labours: 0, semis: 0, arroseesMax: 0, objets: {} },
   });
   assertEqual(chapterReached(s), 1);
 });
 
 /* --- compteurs --- */
 
-test('compteurs : plantes arrosées au total, record de kWh stockés', () => {
+test('compteurs : plantes arrosées au total', () => {
   const g = garden();
   for (const id of ['potager-1', 'potager-2']) { assert(plant(g, id, 'carotte').ok); assert(water(g, id).ok); }
   assertEqual(g.campagne.compteurs.arrosages, 2, 'une par plante arrosée');
-  const s = farm();
-  runFor(s, 10);
-  const stored = s.batteries[0].chargeMwh;
-  assertEqual(s.campagne.compteurs.mwhMax, stored, 'le record suit la charge');
-  testFillBatteries(s);
-  tick(s, 0.2);
-  const record = s.campagne.compteurs.mwhMax;
-  assert(record > kwh(5.99) && record <= kwh(6), `record ${record}`);
-  testEmptyBatteries(s);
-  runFor(s, 1);
-  assertEqual(s.campagne.compteurs.mwhMax, record, 'un record ne redescend pas');
 });
 
-testBase('compteurs : carottes récoltées', () => {
+testBase('compteurs : récoltes et cultures différentes', () => {
   const s = garden();
   plantRipe(s, 'potager-1', 'carotte');
   assert(harvest(s, 'potager-1').ok);
-  assertEqual(s.campagne.compteurs.carottes, 6);
   plantRipe(s, 'potager-2', 'tomate');
   assert(harvest(s, 'potager-2').ok);
-  assertEqual(s.campagne.compteurs.carottes, 6, 'une tomate n\'est pas une carotte');
   plantRipe(s, 'potager-3', 'carotte');
   assert(harvest(s, 'potager-3').ok);
-  assertEqual(s.campagne.compteurs.carottes, 12, 'les graines rendues ne comptent pas');
+  assertEqual([s.campagne.compteurs.recoltes, s.campagne.compteurs.cultures], [3, ['carotte', 'tomate']]);
 });
 
 testBase('compteurs : une récolte automatique compte aussi', () => {
@@ -60,7 +47,7 @@ testBase('compteurs : une récolte automatique compte aussi', () => {
   plantRipe(s, 'potager-1', 'carotte');
   const r = harvest(s, 'potager-1', true);
   assertEqual(r.ok, true);
-  assertEqual(s.campagne.compteurs.carottes, 6);
+  assertEqual(s.campagne.compteurs.recoltes, 1);
 });
 
 test('compteurs : laines tondues, pains cuits, plats différents', () => {

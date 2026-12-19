@@ -30,7 +30,7 @@ test('le mortier : sa recette d\'Atelier, son bloc posé dans la maison, une sta
   assert(coefPrix >= 130 && coefPrix <= 160, 'son coefficient de prix de l\'île');
   const b = DATA.ATELIER.BLOCS.mortier;
   assertEqual([b.objet, b.dedans, b.bloque, b.station], ['mortier', true, true, 'mortier']);
-  assertEqual([DATA.STATIONS.mortier.electrique, DATA.STATIONS.mortier.action], [false, 'broyer']);
+  assertEqual([DATA.STATIONS.mortier.electrique, DATA.STATIONS.mortier.action], [undefined, 'broyer']);
   assert(DATA.ATELIER.CATEGORIES.maison.blocs.includes('mortier'), 'dans l\'onglet Maison du mode Construire');
   const s = partieAtelier();
   setInv(s, { pierre: 4, planche: 1 });

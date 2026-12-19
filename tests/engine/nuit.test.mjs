@@ -3,10 +3,9 @@
    Lancer seul : node --test tests/engine/nuit.test.mjs (ou node tests/run-tests.mjs nuit).
    ========================================================================== */
 
-import { arroserGeste, chargesArrosoir, absoluteHours, addItem, createNewGame, finishSetup, poserBloc, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, growAll, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
+import { arroserGeste, chargesArrosoir, absoluteHours, addItem, createNewGame, finishSetup, poserBloc, advanceNight, alertSnapshot, animalBuyMax, animalRoom, asleep, awakeMsAtHour, bedtimeDue, boiteCounts, buyAnimals, buyItem, buyPrice, buyQuote, canSleep, castLine, chopTree, collectAt, countItem, createInitialState, DATA, dayOfMonth, deposit, findPlot, fishLeft, formatDay, getNotifications, goToSleep, seLever, harvest, harvestYield, hitsNeeded, hourOfDay, isBuyable, maxStage, midnightMs, mineRock, monthIndex, monthName, moonPhase, nightActive, nightLengthMs, nightSpeed, piles, plant, recipeTime, sellItem, sheepCount, simulateOffline, skipNight, sleep, startNight, startRecipe, strawMissing, strawNeed, testAddHens, testAddSeeds, testAddSheep, testBatir, testFillEnergy, testSetEnergyZero, testWoolReady, tick, TIRED, water, weekdayName, weekdayShort, woolReady, yearNumber } from '../../js/engine/index.js';
 import {
-  affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
-} from './aide.mjs';
+  affamer, assert, assertEqual, atelier, avecLune, boite, farm, garden, ml, partie, ranch, reach, runFor, setInv, setStraw, sleepOnce, test, growAll } from './aide.mjs';
 
 /* ---------- versions 1.1.1 et 1.1.3 : nuit de 22 h, achats par quantité (le repas de 19 h n'est plus) ---------- */
 

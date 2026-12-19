@@ -13,7 +13,7 @@ import {
 test('DATA Lot 5 : stations, recettes, farine et huile', () => {
   const S = DATA.STATIONS;
   assertEqual([S.four.prixConstruction, S.cuisine.prixConstruction, S.moulin.prixConstruction], [100, 150, 120]);
-  assertEqual([S.four.electrique, S.cuisine.electrique, S.moulin.electrique], [false, false, false], 'le Moulin tourne sans courant');
+  assertEqual([S.four.electrique, S.cuisine.electrique, S.moulin.electrique], [undefined, undefined, undefined], 'le Moulin tourne sans courant (plus de stations électriques)');
   assertEqual(S.moulin.whParS, undefined);
   assertEqual(S.presse, undefined, 'la Presse a laissé la place aux chaînes de production');
   assertEqual(S.cuisine.requiert, undefined, 'version 1.7 : la Cuisine (niveau 2) arrive avant le Four (niveau 5)');

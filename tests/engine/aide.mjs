@@ -11,6 +11,7 @@
 import { test } from 'node:test';
 import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { gestesDe, toutVoir } from '../../js/engine/index.js';
+import { absoluteHours, ajouterMeuble, allPlots, canPay, fail, hasHoe, hasTool, marcheFerme, marcheOuvert, meubleRefus, NO_COINS, pay, selectedTool, spend, stadeGagne, toolDef } from '../../js/engine/index.js';
 import { porteeAtelier as porteeAtelierAide } from '../../js/engine/atelier.js';
 import { porteeCuisine as porteeCuisineAide } from '../../js/engine/kitchen.js';
 import { porteeCommerce as porteeCommerceAide } from '../../js/engine/artisans.js';
@@ -507,4 +508,54 @@ export function auCommunTest(s, item, n, par = 'joueur') {
 export function toutDeposes(s) {
   for (const v of Array.isArray(s.villageois) ? s.villageois : []) deposerSonSacAide(s, v);
   return s;
+}
+
+/* ---------- les anciens achats au Marché et la pousse de minuit (des aides des tests : le jeu ne s'en sert plus) ---------- */
+
+// L'ancien achat de la houe au Marché (l'Atelier la fabrique).
+export function buyHoe(state) {
+  if (hasHoe(state)) return fail('Tu as déjà une houe.');
+  if (!marcheOuvert(state)) return fail(`La houe se fabrique à l'Atelier. ${marcheFerme(state)}`);
+  const cost = DATA.HOUE.PRIX;
+  if (!pay(state, cost, 'Achat : Houe')) return fail(NO_COINS);
+  state.potager.houe = true;
+  return { ok: true, cost };
+}
+
+// L'ancien achat d'un outil au Marché (l'Atelier les fabrique). Le premier outil acheté devient celui choisi s'il n'y
+// en avait pas.
+export function buyTool(state, id) {
+  const def = toolDef(id);
+  if (!def) return fail('Outil inconnu.');
+  if (id === 'houe') return buyHoe(state);
+  const un = def.ARTICLE === 'un';
+  if (hasTool(state, id)) return fail(`Tu as déjà ${un ? 'un' : 'une'} ${def.NOM.toLowerCase()}.`);
+  if (!marcheOuvert(state)) return fail(`${un ? 'Le' : 'La'} ${def.NOM.toLowerCase()} se fabrique à l'Atelier. ${marcheFerme(state)}`);
+  if (!canPay(state, def.PRIX)) return fail(NO_COINS);
+  const avant = selectedTool(state);
+  spend(state, def.PRIX, `Achat : ${def.NOM}`);
+  if (!state.outils || typeof state.outils !== 'object') state.outils = { hache: false, pioche: false, canne: false, choisi: 'houe' };
+  state.outils[id] = true;
+  if (!avant) state.outils.choisi = id;
+  return { ok: true, cost: def.PRIX };
+}
+
+// L'ancien achat d'un meuble au Marché (plus aucune fenêtre ne vend de meuble).
+export function buyFurniture(state, id) {
+  const refus = meubleRefus(state, id);
+  if (refus) return fail(refus);
+  const def = DATA.MEUBLES[id];
+  if (!pay(state, def.prix, `Meuble : ${def.nom}`)) return fail(NO_COINS);
+  return { ...ajouterMeuble(state, id), cost: def.prix };
+}
+
+// L'ancienne pousse de minuit : un stade par plante arrosée (la lune comprise), puis l'arrosage remis à zéro (le jeu fait
+// pousser chaque plante POUSSE_HEURES heures après son arrosage : crops.js growDue).
+export function growAll(state) {
+  const now = absoluteHours(state);
+  for (const p of allPlots(state)) {
+    if (p.culture && p.arrose && p.stade < maxStage(p)) p.stade = stadeGagne(state, p, now);
+    p.arrose = false;
+    delete p.engrais;
+  }
 }

@@ -32,7 +32,6 @@ import { chainesDeLaJournee } from './chaines.js';
 import { horlogeVivante } from './temps-monde.js';
 import { demandesNuit, demandesVillageoisNuit } from './demandes.js';
 import { voisinsDe } from './voisins.js';
-import { enExpedition, tentePortee } from './equipement.js';
 import { villageoisDe, villageoisNuit } from './villageois.js';
 import { amitieVillageoisNuit } from './villageois-amitie.js';
 import { tachesNuit } from './taches.js';
@@ -184,7 +183,6 @@ function nuitEntiere(state) {
   // les cycles de pousse jusqu'à 6 h (les gestes du jour repartent d'eux-mêmes : F20, gestes.js)
   growDue(state);
   report.pretes = readyCrops(state);
-  state.bivouac = null;
   return report;
 }
 
@@ -226,7 +224,6 @@ function avancerLaNuit(state, dtMs) {
     // (encore couché au réveil : il dort jusqu'à HEURE_LEVER, le matin en accéléré)
     state.sommeilJour = !!n.dort && heureLever() > DATA.TEMPS.HEURE_REVEIL;
     state.reveil = true;
-    state.bivouac = null; // (le récit, lot 8 : la tente se replie au réveil)
     // les plantes mûres au réveil, pas à minuit
     if (state.report) state.report.pretes = readyCrops(state);
     event = 'reveil';
@@ -277,18 +274,6 @@ export function finDuSommeilJour(state) {
 }
 export function vitesseSommeil() {
   return DATA.TEMPS.SECONDES_PAR_HEURE / DATA.TEMPS.SECONDES_PAR_HEURE_SOMMEIL;
-}
-
-// Le bivouac (le récit, lot 8) : loin de la ferme (enExpedition), la nuit, sa tente portée, le personnage
-// dort là où il est (state.bivouac = { case, jour }) au lieu de rentrer à son lit ; l'énergie remonte comme
-// dans un lit (nuitCouchee) ; la famille dort à la ferme. Le bivouac finit avec la nuit.
-export function dormirSousTente(state) {
-  if (!nightActive(state)) return fail(`On ne dort que la nuit, de ${DATA.TEMPS.HEURE_NUIT} h à ${DATA.TEMPS.HEURE_REVEIL} h.`);
-  if (!tentePortee(state)) return fail('Il te faut ta tente (à porter, dans ta fiche).');
-  if (!enExpedition(state)) return fail('À la ferme, on dort dans son lit.');
-  state.bivouac = { case: state.monde.ici, jour: state.day };
-  state.nuitEnCours.dort = true;
-  return { ok: true };
 }
 
 // Le personnage dort-il dans son lit ?

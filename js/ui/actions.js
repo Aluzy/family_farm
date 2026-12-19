@@ -22,7 +22,7 @@ export const SOMMEIL_MESSAGE = '💤 Tu dors : attends le réveil.';
 export const SOMMEIL_PERMISES = new Set([
   'sleep', 'lit-lever', 'lit-reveil', 'monde-coucher', 'member-save', 'member-add', 'member-remove', 'main-character', 'setup-start',
   'pet-add', 'pet-save', 'pet-remove', 'tool-use', 'meuble-annule', 'meuble-place',
-  'fiche-case', 'fiche-equiper', 'fiche-tente', // (fiche 11 : habiller la famille ; le récit, lot 8 : la tente)
+  'fiche-case', 'fiche-equiper', // (fiche 11 : habiller la famille)
   'cheval-fiche', 'cheval-aide', // (le galop : voir la fiche du cheval)
   'villageois-attribuer', 'villageois-donner', 'villageois-reprendre', // (I3c : confier une tâche, un outil : il s'y mettra au matin)
   'liens-foyer-ok', 'liens-enfant', // (I6b : un foyer, un enfant attendu : ils s'installent, l'enfant viendra par le bac)

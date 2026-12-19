@@ -1685,7 +1685,7 @@ export const RAW_DATA = {
       "rachetable": false,
       "invendable": true
     },
-    "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "équipement", "rachetable": false },
+    "tente": { "nom": "Tente", "icone": "⛺", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "lanterne_tempete": { "nom": "Lanterne-tempête", "icone": "🪔", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "sac_petit": {
       "nom": "Petit sac à provisions",
@@ -3840,26 +3840,10 @@ export const RAW_DATA = {
   "ARROSAGE": { "NOM": "Station d'arrosage", "BLOC": "station_arrosage", "MAX_ENGRAIS": 40, "PAR_ASPERSEUR": 1 },
   "BOTTELEUSE": { "NOM": "Botteleuse", "ICONE": "⚙️‍🌾", "FIBRES": 10, "VIBRE_S": 3, "PAILLE": 10, "CONVOYEUR": 2 },
   "STATIONS": {
-    "four": {
-      "nom": "Four",
-      "article": "le",
-      "icone": "🔥",
-      "prixConstruction": 100,
-      "electrique": false,
-      "debloque": ["recettes"],
-      "action": "cuireFour"
-    },
-    "cuisine": {
-      "nom": "Cuisine",
-      "article": "la",
-      "icone": "🍳",
-      "prixConstruction": 150,
-      "electrique": false,
-      "debloque": ["recettes"],
-      "action": "cuisiner"
-    },
-    "moulin": { "nom": "Moulin", "article": "le", "icone": "⚙️", "prixConstruction": 120, "electrique": false, "action": "moudre" },
-    "mortier": { "nom": "Mortier", "article": "le", "icone": "⚱", "prixConstruction": 0, "electrique": false, "action": "broyer" }
+    "four": { "nom": "Four", "article": "le", "icone": "🔥", "prixConstruction": 100, "debloque": ["recettes"], "action": "cuireFour" },
+    "cuisine": { "nom": "Cuisine", "article": "la", "icone": "🍳", "prixConstruction": 150, "debloque": ["recettes"], "action": "cuisiner" },
+    "moulin": { "nom": "Moulin", "article": "le", "icone": "⚙️", "prixConstruction": 120, "action": "moudre" },
+    "mortier": { "nom": "Mortier", "article": "le", "icone": "⚱", "prixConstruction": 0, "action": "broyer" }
   },
   "CUISINE": {
     "COEF_PLAT": 130,
@@ -5041,8 +5025,7 @@ export const RAW_DATA = {
       "salopette": { "place": "corps", "enfant": false, "tous": 1 },
       "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
-    },
-    "TENTE": "tente"
+    }
   },
   "SIMULATION": {
     "NUITS": 80,
@@ -5142,7 +5125,6 @@ export const RAW_DATA = {
     "PAILLE_MAX_NUITS": 6,
     "FARINE_MAX": 12,
     "LANCERS_MER": 8,
-    "MARCHE_STATIONS": 50,
     "MARGE_ENERGIE": 150,
     "MARGE_BATTERIE": 70,
     "PRIORITE": {

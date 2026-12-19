@@ -135,8 +135,6 @@
     "FARINE_MAX": 12,
     "//LANCERS_MER": "fiche 9b : lancers de canne au plus, par sortie, pour pêcher un poisson dans la mer (botMonde)",
     "LANCERS_MER": 8,
-    "//MARCHE_STATIONS": "% du temps d'éveil où le Moulin et la Presse tournent",
-    "MARCHE_STATIONS": 50,
     "//MARGE_ENERGIE": "%",
     "MARGE_ENERGIE": 150,
     "//MARGE_BATTERIE": "%",

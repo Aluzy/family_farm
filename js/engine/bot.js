@@ -534,14 +534,10 @@ export function botSnack(state) {
   if (spare.length) eatSnack(state, spare[0]);
 }
 
-// Énergie demandée par une journée (mWh) : réfrigérateur, Moulin et Presse.
+// Énergie demandée par une journée (mWh) : le réfrigérateur.
 function botEnergyPerDay(state, eveilS) {
   let mwh = 0;
   if (state.frigo && state.frigo.construit) mwh += fridgeRate(state) * (eveilS + DATA.FRIGO.BLOC_NUIT_S);
-  for (const id of Object.keys(DATA.STATIONS)) {
-    const st = state.stations[id];
-    if (DATA.STATIONS[id].electrique && st && st.construit) mwh += Math.floor((DATA.STATIONS[id].whParS * 1000 * eveilS * DATA.SIMULATION.MARCHE_STATIONS) / 100);
-  }
   return mwh;
 }
 
@@ -764,8 +760,6 @@ export function botMill(state) {
   const S = DATA.SIMULATION;
   const st = state.stations.moulin;
   if (!st.construit) return;
-  const d = st.appareil;
-  if (d && (!d.allume || isBroken(d))) return;
   const voulu = S.STOCK_FARINE + farineDuVillage(state) - countItem(state, 'farine') - millPending(state);
   if (voulu < 1) return;
   const n = Math.min(voulu, Math.max(0, wheatTotal(state) - botWheatKept(state)));

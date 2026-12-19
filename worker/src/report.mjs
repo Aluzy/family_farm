@@ -198,7 +198,6 @@ export const GAME_ACTIONS = {
   // fiche 11 : l'équipement de la famille, le sac à provisions
   'fiche-case': 'Équiper la famille',
   'fiche-equiper': 'Équiper la famille',
-  'fiche-tente': 'Porter ou ranger la tente (le bivouac, le récit)',
   // fiche 17 : la cruche remplie au puits, choisir son lit
   'lit-oui': 'Choisir son lit',
   'lit-lever': 'Se lever',
