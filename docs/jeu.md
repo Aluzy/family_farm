@@ -639,7 +639,7 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   (2) fois le prix de l'île**, à la bourse du joueur, plus **1 XP par pièce et `XP` (100)** ; la caisse montre alors un
   ruban vert. Pas finie au lundi suivant, elle est **manquée** : ce qui est dans la caisse revient au joueur (son sac,
   le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées)
-  comptera pour la réputation de l'île.
+  n'est qu'un compte : les commandes ne font ni monter ni baisser la réputation de l'île (§ 10.4).
 - **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
   chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
   1. la halle ouverte et le ponton de bois ;
@@ -868,7 +868,9 @@ et au village. Ses points deviennent de l'XP (`data/niveaux.json`) :
 
 Le socle : `js/engine/vocations.js` ; les réglages : `VOCATIONS` (`data/village.json`). Une vocation n'est pas un choix
 dans un menu : c'est un **score recalculé** de ce que le joueur bâtit ; ses paliers atteints ne se perdent pas et
-débloquent des plans, des projets, des machines.
+débloquent des plans, des projets, des machines. Ce score (les ⭐ de L'île › Vocations) est la **réputation** de
+la vocation (`reputationVocation`, vocations.js) : ce qui fait un village développé, capable d'accueillir des visiteurs ; il
+fixera le nombre de touristes que le voilier amène (§ 9.4, lot suivant).
 
 - **Le village convivial** (`vocation-village.js`) : le bonheur des villageois, les paires d'amis et de proches, les
   fêtes tenues, les projets finis, les repas partagés, le décor de la place. Paliers 20 / 50 / 90 / 140.

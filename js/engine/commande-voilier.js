@@ -10,7 +10,8 @@
 
    state.port.hebdo = { semaine (le numéro de la semaine : le jour 1 est un lundi), jour (le passage qui l'a apportée),
    lignes: [{ objet, quantite, depose, lots (les morceaux de lots déposés, à rendre) }], faite (honorée) } ;
-   state.port.bilanHebdo = { honorees, manquees } (la réputation de l'île les comptera).
+   state.port.bilanHebdo = { honorees, manquees } (un simple compte : la réputation de l'île est le score de ses
+   vocations, vocations.js, et les commandes n'y comptent pas).
    Le tirage vient de la graine de la partie et du numéro de la semaine (sans toucher au hasard de la partie). */
 
 import { DATA, prixIle } from './catalog.js';

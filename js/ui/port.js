@@ -9,7 +9,7 @@ import { capacitePortage, chargeDe, volumeCharge, volumeDe } from '../engine/por
 import { avancerBac, commandesDuBac, etatBac, heuresBac, prendreAvisBac, prochainNiveau } from '../engine/bac.js';
 import { setupPending } from '../engine/depart.js';
 import { avancerContrats, contratsDuPort, prendreAvisContrats } from '../engine/contrats.js';
-import { palierVocation, scoreVocation } from '../engine/vocations.js';
+import { palierVocation, reputationVocation } from '../engine/vocations.js';
 import '../engine/vocation-production.js';
 import { son } from './son.js';
 import { horsFerme } from '../engine/dehors.js';
@@ -206,7 +206,7 @@ function commandesHtml(p) {
 function ligneProduction() {
   const V = DATA.VOCATIONS && DATA.VOCATIONS.production;
   if (!V) return '';
-  const sc = scoreVocation(state, 'production'), pa = palierVocation(state, 'production');
+  const sc = reputationVocation(state, 'production'), pa = palierVocation(state, 'production');
   const suite = pa.suivant ? ` ; le palier ${pa.palier + 1} à ${formatQty(pa.suivant.score)} : ${pa.suivant.debloque.map((k) => (V.TEXTES || {})[k] || k).join(', ')}` : ' ; tous ses paliers sont atteints';
   return `<p class="muted">${V.icone} ${V.nom} : <strong>${formatQty(sc.score)}</strong> (palier ${pa.palier} sur ${V.PALIERS.length}${suite}).</p>`;
 }

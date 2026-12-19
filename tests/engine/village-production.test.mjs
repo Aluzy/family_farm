@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-production
    ========================================================================== */
 
-import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, scoreVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, texteDeblocage, vocationsNuit } from '../../js/engine/index.js';
+import { accepterContrat, addItem, arriverVillageois, attribuer, avancerContrats, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, comptoirDuPort, contratsDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, livrerContrat, machinesDeLaFerme, palierVocation, poserBloc, postesDe, prendreAvisContrats, productionNuit, prixIle, reputationVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, texteDeblocage, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, auCoffre, auCoffrePres, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const PER = DATA.PORT.BAC.PERIODE;
@@ -115,7 +115,7 @@ test('le score de la ferme productive : la valeur exportée, les machines, l\'é
   s.jour.produite = 12 * K.energie.WH * 1000;
   assertEqual(productionNuit(s).energie, 12 * K.energie.WH);
   s.production.contrats.honores = 2;
-  const r = scoreVocation(s, 'production');
+  const r = reputationVocation(s, 'production');
   const c3 = Object.fromEntries(r.causes.map((c) => [c.id, c.valeur]));
   assertEqual(c3.energie, 12, 'un point par WH Wh');
   assertEqual(c3.contrats, 2 * K.contrats.POINTS, 'POINTS par contrat');

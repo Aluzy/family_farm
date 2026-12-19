@@ -14,12 +14,12 @@
    Lancer seul : node tests/run-tests.mjs village-vocations.
    ========================================================================== */
 
-import { addItem, affiniteGardee, apporterAuProjetVillage, annulerFete, arriverVillageois, attribuer, bilanVillageois, caseBatissable, centreDeLaPlace, countItem, craftStatus, DATA, debloque, decorDeLaPlace, dessinProjet, enregistrerVocation, envoyerAuChantier, farmTerrain, feteDuJourVillage, feteRefus, fetesDuJourVillage, fetesTenues, fetesVillageNuit, fixerFete, idsVocations, journeeDuVillage, jourVeillee, lancerProjet, lancerRefus, listeVocations, liensNuit, meteoDuJour, palierVocation, paroleVillageois, poserAffinite, poserBloc, projetEnCours, projetFini, projetsVillageNuit, quiFaitQuoi, texteChantierVillage, recetteDebloquee, runNight, scoreVocation, testMaisonVillageois, travailleAujourdhui, villageoisNuit, vocationsNuit } from '../../js/engine/index.js';
+import { addItem, affiniteGardee, apporterAuProjetVillage, annulerFete, arriverVillageois, attribuer, bilanVillageois, caseBatissable, centreDeLaPlace, countItem, craftStatus, DATA, debloque, decorDeLaPlace, dessinProjet, enregistrerVocation, envoyerAuChantier, farmTerrain, feteDuJourVillage, feteRefus, fetesDuJourVillage, fetesTenues, fetesVillageNuit, fixerFete, idsVocations, journeeDuVillage, jourVeillee, lancerProjet, lancerRefus, listeVocations, liensNuit, meteoDuJour, palierVocation, paroleVillageois, poserAffinite, poserBloc, projetEnCours, projetFini, projetsVillageNuit, quiFaitQuoi, texteChantierVillage, recetteDebloquee, runNight, reputationVocation, testMaisonVillageois, travailleAujourdhui, villageoisNuit, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const VV = DATA.VOCATIONS.village;
-const cause = (s, id) => scoreVocation(s, 'village').causes.find((c) => c.id === id).valeur;
+const cause = (s, id) => reputationVocation(s, 'village').causes.find((c) => c.id === id).valeur;
 
 // Un coin libre de w × h cases (tout bâtissable, une case de marge) près du milieu de la ferme, à partir du rang
 // `depuis` des coins trouvés : sa case haut-gauche.
@@ -94,7 +94,7 @@ test('le socle : une vocation enregistrée, son score, ses paliers notés la nui
   enregistrerVocation('essai', () => ({ score: points, causes: [{ id: 'tout', nom: 'Tout', valeur: points }] }));
   try {
     assert(idsVocations().includes('essai'), 'une troisième vocation, sans toucher au socle');
-    assertEqual(scoreVocation(s, 'essai'), { score: 7, causes: [{ id: 'tout', nom: 'Tout', valeur: 7 }] });
+    assertEqual(reputationVocation(s, 'essai'), { score: 7, causes: [{ id: 'tout', nom: 'Tout', valeur: 7 }] });
     const p0 = palierVocation(s, 'essai');
     assertEqual([p0.palier, p0.atteint, p0.suivant.rang, p0.suivant.manque, p0.debloque], [0, 1, 1, 0, []], 'atteint, pas encore noté');
     assertEqual(debloque(s, 'essai:un'), false, 'rien de débloqué avant la nuit');
@@ -150,7 +150,7 @@ test('la convivialité : chacune de ses causes, plafonnée', () => {
   poser(s, 'lanterne', P.at(1, 3));
   assertEqual(cause(s, 'decor'), d0 + VV.DECOR.SORTES.lanterne, 'une lanterne de plus');
   // le score : la somme
-  const r = scoreVocation(s, 'village');
+  const r = reputationVocation(s, 'village');
   assertEqual(r.score, r.causes.reduce((t, c) => t + c.valeur, 0));
   assertEqual(r.causes.map((c) => c.id), ['bonheur', 'ami', 'proche', 'fete', 'projet', 'repas', 'decor']);
 });
@@ -164,7 +164,7 @@ test('les paliers : un plan d\'Atelier, un projet, une seconde fête ; notés la
   assertEqual(fetesParMoisVillage(s), 1);
   // le score passe le premier palier : la nuit le note
   for (const v of V) v.bonheur = 40 + 2 * VV.PALIERS[0].score;
-  assert(scoreVocation(s, 'village').score >= VV.PALIERS[0].score, 'le score atteint le palier 1');
+  assert(reputationVocation(s, 'village').score >= VV.PALIERS[0].score, 'le score atteint le palier 1');
   const n = vocationsNuit(s);
   assertEqual(n.map((x) => [x.id, x.palier]), [['village', 1]]);
   assertEqual(n[0].debloque, VV.PALIERS[0].debloque);
