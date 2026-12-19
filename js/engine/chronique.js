@@ -144,7 +144,7 @@ export function chroniqueRecolte(state, culture) {
   return noterChronique(state, 'recolte', { culture: c ? c.nom.toLowerCase() : String(culture) });
 }
 
-// La première vente au port (portage.js vendreCharge, bac.js honorerCommande).
+// La première vente au port (port.js vendreStockAuPort).
 export function chroniqueVente(state, item) {
   if (chroniqueAEcrit(state, 'vente')) return null;
   const o = DATA.OBJETS[item];

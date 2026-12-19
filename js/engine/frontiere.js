@@ -15,9 +15,9 @@ import { farmTerrain } from './terrain.js';
    gestes qui visent une case hors de la ferme (un arbre de la ferme, un labour, un mur…) n'ont pas de sens
    dehors : refusés, avec leur mot. Le chantier éteint, tout est comme avant (E-8).
 
-   I9c (le port et la caisse en ligne) : les commandes du port (port.*) et du portage (portage.*) passent aussi ; elles
-   portent la case du personnage (`case`, que la page donne), et le moteur vérifie ensuite la distance au comptoir
-   (port.js portOuvert : PORT.PORTEE) ou la ferme (portage.js : on charge sur la ferme). */
+   I9c (le port et la caisse en ligne) : la vente au port (port.vendre) passe aussi ; elle porte la case du personnage
+   (`case`, que la page donne), et le moteur vérifie ensuite la distance au comptoir (port.js portOuvert :
+   PORT.PORTEE). */
 
 // La case `c` est-elle dans le rectangle de la ferme ? (Un terrain sans ferme : oui.)
 export function caseDansLaFerme(state, c) {
@@ -49,19 +49,16 @@ export function commandeHorsDeLaFerme(state, args) {
   return EAUX_DU_MONDE.has(args.eau);
 }
 
-// I9c : les commandes du port et du portage (commandes.js ; elles portent toutes `case`).
-export const COMMANDES_DU_PORT = Object.freeze([
-  'port.vendre', 'port.acheter', 'port.honorer', 'port.apporter', 'port.agrandir', 'port.decharger',
-  'portage.charger', 'portage.reprendre',
-]);
+// I9c : les commandes du port (commandes.js ; elles portent `case`).
+export const COMMANDES_DU_PORT = Object.freeze(['port.vendre']);
 // I9b : les commandes qui se jouent hors de la ferme, sur une île partagée : prendre une pièce du monde (couper,
 // casser, faucher, cueillir, ramasser : js/engine/monde-recolte.js), pêcher dans ses eaux, et les blocs du dehors
 // (fiche I2 : un chemin, un pont, une barrière, un banc, une lumière ; blocs.js les vérifie ; retirés avec le grand
-// monde, lot 1b du ménage) ; I9c, le port et le portage.
+// monde, lot 1b du ménage) ; I9c, le port.
 export const COMMANDES_DEHORS = new Set([
   'monde.recolter', 'outil.pecher',
   'bloc.poser', 'bloc.reprendre', 'bloc.remettre', 'bloc.deplacer', 'bloc.tourner', 'bloc.orienter', 'bloc.peindre', 'portail.basculer',
-  // (I9c : le port, au comptoir ; le portage, sur la ferme)
+  // (I9c : le port, au comptoir)
   ...COMMANDES_DU_PORT,
 ]);
 

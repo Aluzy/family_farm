@@ -436,16 +436,6 @@ const GUIDE_BOUTONS = {
   recoltes: ['[data-action="harvest"]'],
 };
 
-const GUIDE_GRAINES = [
-  '[data-action="port-acheter"][data-item="graine_carotte"][data-q="10"]:not([disabled])',
-  '[data-action="port-acheter"][data-item="graine_carotte"][data-q="5"]:not([disabled])',
-  '[data-action="port-acheter"][data-item="graine_carotte"]:not([disabled])',
-  '[data-action="port-fiche"][data-mode="acheter"][data-item="graine_carotte"]', // le port en cases : d'abord la fiche
-  '[data-action="comptoir-tab"][data-tab="acheter"]',
-  '.nav-btn[data-tab="comptoir"]',
-  '#stage-window-close',
-];
-
 function shown(el) {
   if (!el) return false;
   return typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.offsetParent !== null;
@@ -465,9 +455,10 @@ function guideElement() {
   if (!c || c.fini || c.chapitre !== 1) return null;
   const o = chapterProgress(state).objectifs.find((x) => !x.ok);
   if (!o || !GUIDE_BOUTONS[o.type]) return null;
-  // Planter sans aucune graine : d'abord la calèche, onglet Acheter
+  // Planter sans aucune graine : rien à montrer (le port n'en vend plus)
   const sansGraines = o.type === 'semis' && !plantableCropsFor(state, 'potager').some((c) => seedStock(state, c) > 0);
-  const liste = sansGraines && !document.querySelector('#modal-root .modal:not(.shop-modal)') ? GUIDE_GRAINES : GUIDE_BOUTONS[o.type];
+  if (sansGraines) return null;
+  const liste = GUIDE_BOUTONS[o.type];
   for (const sel of liste) {
     const el = [...document.querySelectorAll(sel)].find(shown);
     if (el) return viaMenu(el);
@@ -475,7 +466,6 @@ function guideElement() {
   // le bouton est là mais grisé (pas encore d'eau…) : on attend, sans tourner en rond
   if (liste.some((sel) => [...document.querySelectorAll(sel.replace(/:not\(\[disabled\]\)/g, ''))].some(shown))) return null;
   if (o.type === 'labours' && hoeMode) return null; // les cases vertes de la carte
-  if (sansGraines) return null;
   const modal = document.getElementById('modal-root');
   if (modal && modal.childElementCount) return null;
   // (la puce d'objectif n'est plus sur la carte) une fenêtre de la carte ouverte : d'abord la fermer

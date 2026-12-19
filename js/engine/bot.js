@@ -11,7 +11,7 @@ import { marcheOuvert } from './devices.js';
 import { tick } from './energy.js';
 import { addItem, countItem, expiringSoon, inventoryCounts, lotRank, lotsOf } from './inventory.js';
 import { fridgeLevel, fridgeRate, fridgeUpgradeCost, moveAllToFridge, moveFromFridge, stockCount, upgradeFridge } from './fridge.js';
-import { buyItem, buyPrice, isBuyable, sellableCount, sellPrice } from './market.js';
+import { buyItem, buyPrice, isBuyable, sellPrice } from './market.js';
 import { eatSnack } from './family.js';
 import { boitePosee, depenserMembre, deposerBoite, jaugeMembre, mangeurs, repasStep, valeurAliment } from './repas.js';
 import { canAfford } from './stamina.js';
@@ -53,12 +53,8 @@ import { HAMEAU_VILLAGE, parlerAmitie } from './amitie.js';
 import { invitationDuMoment, invitationsDe, inviter, platsServables, relationsInvitables, servirRepas } from './invitations.js';
 import { buildFridge, FRIGO_OBJET } from './fridge.js';
 import { takeItem } from './inventory.js';
-import { acheterAuPort, comptoirDuPort, dechargerAuPort, distanceAuComptoir, niveauPort, PORT, vendreAuPort } from './port.js';
-import {
-  agrandirPort, apporterAuChantier, articleDe, articleRefus, avancerBac, commanderImport, commandesDuBac, honorerCommande,
-  importsAttendus, objetImporte, prochainNiveau,
-} from './bac.js';
-import { chargeDe, chargerPortage, volumeDe } from './portage.js';
+import { comptoirDuPort, distanceAuComptoir, PORT, vendreAuPort } from './port.js';
+import { avancerBac } from './bac.js';
 import { bonusChemin } from './dehors.js';
 import { chevalPossede } from './cheval.js';
 import { takeWheat } from './animals.js';
@@ -910,57 +906,19 @@ function botBatir(state, id) {
   };
 }
 
-// Un jeune arbre du Verger : acheté au port (son prix), puis planté. { cost, buy }.
-// (I1c : il vient par le bac ; commandé au port, payé d'avance, il est planté à sa livraison)
+// Un jeune arbre du Verger : planté s'il en a un (l'île : le port ne vend rien, ni n'importe : docs/jeu.md E4).
+// { cost, buy } ou { locked }.
 function botArbre(state, espece) {
   const item = DATA.ATELIER.BLOCS[espece] && DATA.ATELIER.BLOCS[espece].objet;
-  if (!item || !isBuyable(item)) return { locked: true };
-  if (objetImporte(item)) return botImport(state, `objet:${item}`, () => {
-    const r = testBatir(state, espece);
-    if (r.ok) takeItem(state, item, 1);
-    return r;
-  });
-  const cost = buyPrice(state, item);
+  if (!item || countItem(state, item) < 1) return { locked: true };
   return {
-    cost,
+    cost: 0,
     buy: () => {
-      if (!botAuComptoir(state)) return { ok: false, error: 'Pas au port.' };
-      if (countItem(state, item) < 1 && !botAcheter(state, item, 1).ok) return { ok: false, error: 'Pas assez de pièces.' };
       const r = testBatir(state, espece);
       if (r.ok) takeItem(state, item, 1);
       return r;
     },
   };
-}
-
-// I1c : un article du catalogue d'import, pour un usage (`utiliser` : planter le jeune arbre…) : livré, il s'en sert ;
-// attendu, il patiente ; sinon il le commande au port (payé d'avance, il arrive au passage suivant du bac). { cost, buy }
-// ou { locked }.
-function botImport(state, cle, utiliser) {
-  const a = articleDe(cle, state);
-  if (!a) return { locked: true };
-  if (a.sorte === 'objet' && countItem(state, a.id) >= 1) return { cost: 0, buy: utiliser };
-  if (importsAttendus(state).some((x) => x.cle === cle)) return { locked: true };
-  if (articleRefus(state, a)) return { locked: true };
-  return {
-    cost: a.prix,
-    buy: () => (botAuComptoir(state) ? commanderImport(state, cle, 1, null, { sansPresence: true }) : { ok: false, error: 'Pas au port.' }),
-  };
-}
-
-// I1c : agrandir le port jusqu'au niveau `niveau` : les matériaux apportés au chantier (il les charge avant sa sortie :
-// botChargement), puis les pièces. { done }, { locked } ou { cost, buy }.
-function botPort(state, niveau) {
-  if (niveauPort(state) >= niveau) return { done: true };
-  const nx = prochainNiveau(state);
-  if (!nx) return { done: true };
-  // (il économise pour lui : tant que les pièces manquent, botBuy s'arrête là ; ses pièces réunies, il attend d'être
-  // au port, ses matériaux apportés, sans les dépenser ailleurs : `attendre`)
-  if (!canPay(state, nx.pieces + DATA.SIMULATION.CAISSE)) return { cost: nx.pieces, buy: () => ({ ok: false }) };
-  if (!botAuComptoir(state)) return { attendre: true };
-  apporterAuChantier(state, null, { sansPresence: true });
-  if (!prochainNiveau(state).pret) return { attendre: true };
-  return { cost: nx.pieces, buy: () => agrandirPort(state, null, { sansPresence: true }) };
 }
 
 // Ce qu'il reste à faire pour une étape du plan : { done }, { locked } ou { cost, buy }.
@@ -1036,9 +994,6 @@ export function botStepInfo(state, step, eveilS) {
     // (le Verger s'ouvre avec le premier arbre planté)
     case 'verger':
       return isUnlocked(state, 'verger') ? { done: true } : { locked: true };
-    // I1c : un niveau du port
-    case 'port':
-      return botPort(state, step.niveau || 2);
     case 'arbres': {
       if (!isUnlocked(state, 'verger')) return { locked: true };
       const v = state.verger;
@@ -1088,7 +1043,6 @@ export function botBuy(state, eveilS) {
       if (rates.has(step)) continue;
       const info = botStepInfo(state, step, eveilS);
       if (info.done || info.locked) continue;
-      if (info.attendre) return;   // (I1c : il garde ses pièces pour le port, botPort)
       // une caisse reste en réserve pour les graines et le blé (sauf pour l'eau et l'énergie)
       // (ce qui ne coûte rien, fabriqué à l'Atelier, ne demande pas de caisse : fiche 7c)
       const target = info.cost ? info.cost + (step.type === 'infra' ? 0 : S.CAISSE) : 0;
@@ -1118,16 +1072,12 @@ export function botAuPort(state, fn) {
   auComptoir.add(state);
   try { return fn(); } finally { if (!deja) auComptoir.delete(state); }
 }
-const aCharger = new WeakMap();   // la partie → ce que le joueur simulé vendrait : [{ item, qty }] (le chargement)
 const sellItem = (state, item, qty) => {
-  if (aCharger.has(state)) { if (qty >= 1) aCharger.get(state).push({ item, qty: Math.floor(qty) }); return { ok: true, sold: 0, gain: 0 }; }
   if (!botAuComptoir(state)) return { ok: false };
   return vendreAuPort(state, item, qty, null, { sansPresence: true });
 };
 function botAcheter(state, item, qty) {
-  if (estPartieIle(state)) return botGraineIle(state, item, qty);
-  if (!botAuComptoir(state)) return { ok: false };
-  return acheterAuPort(state, item, qty, null, { sansPresence: true });
+  return botGraineIle(state, item, qty);
 }
 
 // L'île (docs/jeu.md E4 : le port ne vend rien) : une graine se trouve dans la nature, en récoltant une plante qui
@@ -1182,59 +1132,6 @@ function botMarche(state, secondes) {
   for (let t = 0; t + EPS < secondes; t += pas) tick(state, Math.min(pas, secondes - t));
 }
 
-/* -- I2 : le portage. Ce qu'il vend au port, il l'y porte : avant de partir, il note ce que botSell vendrait
-   (botStore et botSell en mode chargement) et en charge le plus cher au volume d'abord, autant qu'il en tient (le
-   reste demeure à la ferme), à la main. La marche va VILLAGE.CHEMIN.VITESSE % plus vite (le chemin du port), et
-   CHEVAL.VITESSE fois plus vite avec un cheval. Au port, il décharge sous la halle (tout se vend), puis joue le reste
-   de sa sortie. */
-function botChargement(state) {
-  const voulu = [];
-  aCharger.set(state, voulu);
-  try { botStore(state); botSell(state); } finally { aCharger.delete(state); }
-  voulu.sort((a, b) => sellPrice(b.item, state) / volumeDe(b.item) - sellPrice(a.item, state) / volumeDe(a.item) || (a.item < b.item ? -1 : 1));
-  // (I1c : d'abord ce qui honore une commande du bac et les matériaux du chantier du port : botAPorter)
-  let n = 0;
-  for (const { item, qty } of [...botAPorter(state, true), ...voulu]) { const r = chargerPortage(state, item, qty, null, { sansPresence: true }); if (r.ok) n += r.n; }
-  return n;
-}
-
-/* -- I1c : le bac, ses commandes, le chantier du port. Avant de partir, il charge en premier de quoi honorer les
-   commandes du bac (ce qu'il a, hors semences gardées) et, quand ses pièces approchent du prix du niveau suivant du
-   port (SIMULATION.PORT.CHANTIER, en part du prix) et qu'il le vise encore (NIVEAU_MAX), ses matériaux (réunis : les
-   planches fabriquées, la pierre et les lingots fournis). Au port, avant de décharger (tout ce qui reste se vend), il
-   honore les commandes et apporte les matériaux au chantier ; botBuy paie le niveau (l'étape « port » du plan). */
-function botVisePort(state) {
-  const SP = DATA.SIMULATION.PORT, nx = prochainNiveau(state);
-  return nx && nx.niveau <= (SP.NIVEAU_MAX || 1) && state.pieces >= nx.pieces * (SP.CHANTIER || 0) ? nx : null;
-}
-// Ce qu'il porte en plus : [{ item, qty }]. `reunir` : les matériaux qui manquent sont réunis (sinon : ce qu'il a).
-function botAPorter(state, reunir = false) {
-  const out = [], semences = botSemences(state), charge = (k) => chargeDe(state)[k] || 0;
-  for (const c of commandesDuBac(state)) {
-    const manque = c.quantite - c.charge;
-    if (manque <= 0) continue;
-    if (Math.floor(sellableCount(state, c.objet) + EPS) - (semences[c.objet] || 0) >= manque) out.push({ item: c.objet, qty: manque });
-  }
-  const nx = botVisePort(state);
-  if (nx) {
-    for (const [k, n] of Object.entries(nx.manque)) {
-      const q = n - charge(k);
-      if (q <= 0) continue;
-      // (les planches : fabriquées à l'Atelier ; trop fatigué pour toutes, le reste lui est fourni, compté comme les
-      // bruts : materiauxFournis)
-      if (reunir && !botReunir(state, { [k]: q }) && k === 'planche') fournir(state, k, q - countItem(state, k));
-      if (countItem(state, k) >= 1) out.push({ item: k, qty: Math.min(q, Math.floor(countItem(state, k))) });
-    }
-  }
-  return out;
-}
-// Au port (avant de décharger) : les commandes qu'il peut honorer, les matériaux au chantier.
-function botAuBac(state) {
-  avancerBac(state);
-  for (const c of commandesDuBac(state)) if (c.prete) honorerCommande(state, c.id, null, { sansPresence: true });
-  if (prochainNiveau(state)) apporterAuChantier(state, null, { sansPresence: true });
-}
-
 /* -- fiche I8b : la stratégie « production » (SIMULATION.VOCATIONS.production) --
    Ses villageois : TACHES (les champs, les machines qui moulent et cuisent) ; il ne les réattribue pas. Le quai de
    chargement, dès que le port l'ouvre. Plus de blé aux champs (PART_PLEIN_CHAMP). La stratégie « village » est le
@@ -1278,7 +1175,7 @@ export function bilanVocation(state) {
 export function botSortiePort(state, fn) {
   const SP = DATA.SIMULATION.PORT;
   if (!marcheOuvert(state) || sortiesPort.get(state) === state.day) return false;
-  if (botValeurAVendre(state) < SP.SEUIL && !botManqueGraines(state) && !botAPorter(state).length) return false;
+  if (botValeurAVendre(state) < SP.SEUIL && !botManqueGraines(state)) return false;
   // (le comptoir que le joueur a posé, à la distance du personnage)
   if (!comptoirDuPort(state)) return false;
   const d = distanceAuComptoir(state, state.monde && state.monde.ici);
@@ -1288,9 +1185,8 @@ export function botSortiePort(state, fn) {
   const arrivee = awakeHours(state) + aller / DATA.TEMPS.SECONDES_PAR_HEURE;
   if (arrivee < PORT.HEURES[0] || arrivee >= PORT.HEURES[1]) return false;
   sortiesPort.set(state, state.day);
-  const charge = botChargement(state);
   botMarche(state, aller);
-  botAuPort(state, () => { botAuBac(state); if (charge) dechargerAuPort(state, null, { sansPresence: true }); fn(); });
+  botAuPort(state, () => { avancerBac(state); fn(); });
   botMarche(state, aller);
   return true;
 }
@@ -1516,7 +1412,6 @@ export function posteSimulation(libelle, montant = 0) {
   if (tete === 'Bac') tete = 'Vente';
   if (tete === 'Import' && montant < 0) tete = 'Achat';
   if (tete === 'Prime du bac') return 'primes_bac';
-  if (tete.startsWith('Port agrandi')) return 'port';
   const nom = reste.join(' : ');
   if (!nomsObjets) nomsObjets = new Map(Object.entries(DATA.OBJETS).map(([id, d]) => [d.nom, id]));
   const id = nomsObjets.get(nom), def = id ? DATA.OBJETS[id] : null;

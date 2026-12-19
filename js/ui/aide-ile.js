@@ -5,8 +5,8 @@
    d'avant (js/ui/aide.js, qui les montre). Ce module ne lit que le moteur et les données (aucun élément de la page) :
    tests/engine/village-textes.test.mjs les lit dans Node et vérifie qu'aucun ne cite un nom du récit, la calèche,
    son cocher ni les hameaux (VILLAGE.SANS_RECIT).
-     ficheIle(state)          la fiche « L'île à bâtir » (À propos › Fiches d'aide, en tête) : le port, le bac, ses
-                              commandes, l'import, le chemin et le portage, les villageois, leurs tâches, le tableau,
+     ficheIle(state)          la fiche « L'île à bâtir » (À propos › Fiches d'aide, en tête) : le port, le bac, les
+                              niveaux du port, les villageois, leurs tâches, le tableau,
                               l'amitié, les liens, les traits, la part, l'étal, les vocations, les fêtes, les projets,
                               la chronique et les noms, les commerces ;
      reglesIle(state)         les règles principales d'À propos qui changent sur l'île (le port, les paliers) ;

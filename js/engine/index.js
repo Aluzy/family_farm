@@ -105,7 +105,6 @@ export * from './fantomes.js';
 export * from './artisans.js';
 export * from './port.js';
 export * from './dehors.js';
-export * from './portage.js';
 export * from './bac.js';
 export * from './sauvages.js';
 export * from './vocations.js';

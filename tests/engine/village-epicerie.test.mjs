@@ -46,7 +46,7 @@ function ouvrir(s, v, sorte, palier = AR.AMITIE) {
 
 const revenus = (s) => economie(s).revenus;
 
-test('l\'épicerie sur le socle : son établi, son enseigne, la cueillette, son nom ; le bac n\'importe plus le sucre ni les épices', () => {
+test('l\'épicerie sur le socle : son établi, son enseigne, la cueillette, son nom ; le bac n\'importe rien', () => {
   const d = AR.COMMERCES.epicerie, B = DATA.ATELIER.BLOCS;
   assert(d && B[d.etabli].commerce === 'epicerie' && B[d.enseigne].enseigneCommerce === 'epicerie', 'ses blocs');
   assert(DATA.ATELIER.RECETTES[d.etabli] && DATA.ATELIER.RECETTES[d.enseigne], 'à l\'Atelier');
@@ -54,8 +54,7 @@ test('l\'épicerie sur le socle : son établi, son enseigne, la cueillette, son 
   assertEqual([d.tache, tacheDef('epicerie').lieu, AR.AMITIE, AR.JOURS], ['cueillette', 'commerce', 2, 10]);
   assert(DATA.VILLAGE.NOMS.COMMERCES.epicerie, 'son nom');
   for (const k of [d.etabli, d.enseigne]) assert(existsSync(new URL(`../../assets/meuble_${k}.png`, import.meta.url)), `le dessin de ${k}`);
-  const importes = DATA.PORT.IMPORT.RANGS.flat().map((x) => x.objet);
-  assert(!importes.includes('sucre') && !importes.includes('epices') && importes.includes('cacao'), 'le bac ne les livre plus');
+  assert(!DATA.PORT.IMPORT, 'le bac n\'importe rien');
   assertEqual(recettesDe('epicerie').map((r) => r.sortie), ['huile', 'bocal_legumes', 'creme_marrons']);
 });
 

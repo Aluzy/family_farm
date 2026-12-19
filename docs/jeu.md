@@ -229,7 +229,6 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   saumon. Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
 - **L'arrosoir** (3 bois, puis cinq niveaux jusqu'au platine, F8) et **le puits** (8 pierres, 2 planches) : l'eau
   d'arrosage à la main (§ 5.1).
-- **Le portage** : à la main (§ 8.2) ; la brouette et la charrette attelée sont retirées.
 
 ### 4.3 L'énergie et l'eau (l'automatisation)
 
@@ -491,8 +490,7 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
 - **Plus de tournée du port** : la charrette du village, le wagonnet, les rails et la tâche de la tournée sont
   retirés. Une ancienne partie rend leurs matériaux (la brouette, la charrette, les rails : `reparerPartie`,
   `js/engine/state.js`) et le villageois de la tournée se retrouve sans tâche.
-- **Le portage du joueur** (`js/engine/portage.js`, `VILLAGE.PORTAGE`) : ce qu'on vend au port, on l'y porte à la
-  main (12 volumes) ; les lourds comptent plus (`VOLUMES`).
+- **Plus de portage** : on vend au port ce qu'on a (l'inventaire et le frigo), sans le porter ni le charger.
 - **Les chemins** (`js/engine/dehors.js`, `VILLAGE.CHEMIN`) : des blocs de chemin que le joueur pose ; on y va plus
   vite (`VITESSE`). **Rien ne pousse sur un chemin ni sur sa bordure**, les 8 cases autour où son bord déborde
   (`blocs.js auBordDuChemin`) : aucune graine ne s'y plante (le joueur, le pinceau d'herbe, le bûcheron et le faucheur

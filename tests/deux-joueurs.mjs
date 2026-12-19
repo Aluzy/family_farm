@@ -44,10 +44,9 @@
 //      seul coup gagne, le bois une fois ; B pose un chemin dehors, A le voit ; plus de bandeau « rien d'autre n'est
 //      encore synchronisé » ; le brouillard reste à chacun. (CAPTURES : l'arbre qui tombe chez B, le chemin, les deux
 //      dehors.)
-//  11. I9c : le port et la caisse en ligne (une île de 29, le jour 3, à 7 h 30) : sur la ferme, A prend ses carottes
-//      à la main, B son bois ; chacun sa charge ; les deux au port, devant le
+//  11. I9c : le port et la caisse en ligne (une île de 29, le jour 3, à 7 h 30) : les deux au port, devant le
 //      comptoir ; le bac accoste à 9 h, vu par les deux au même pas ; A vend ses carottes, B son bois : la caisse commune
-//      monte de la somme juste chez l'autre, qui le lit (« … a tout vendu au port : 12 🥕 carotte ») ; le journal dit qui a vendu quoi.
+//      monte de la somme juste chez l'autre, qui le lit (« … a vendu 12 🥕 carotte au port ») ; le journal dit qui a vendu quoi.
 //      (CAPTURES : les deux au port, le bac à quai, la caisse chez B, le journal.)
 //  12. I9d : les villageois en ligne (une île à trois villageois au travail, B ami jardinier) : A et B voient chaque
 //      villageois au même poste, au travail puis à table à midi ; le bois coupé arrive au coffre commun dans la matinée ;
@@ -551,19 +550,13 @@ try {
     const jouerIci = (p, type, args = {}) => p.evaluate(async ([type, args]) => { const C = await import('/js/ui/commandes.js'); const r = C.executer(type, { ...args, case: Math.max(0, FarmStage.persoCase()) }); return { ok: !!r.ok, erreur: r.error || '', n: r.n, gain: r.gain }; }, [type, args]);
     const attendreMonde = async (f, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return Date.now() - t0; await pa.waitForTimeout(25); } return null; };
     const sansAide = (p) => p.evaluate(() => { if (document.getElementById('capture-style2')) return; const st = document.createElement('style'); st.id = 'capture-style2'; st.textContent = '#tuto-root, #consent-banner { display: none !important; }'; document.head.appendChild(st); });
-    // 11a. sur la ferme : A prend les carottes à la main, B le bois (MAINS volumes chacun)
+    // 11a. les deux dans l'île du port (le stock est commun : les carottes et le bois de la partie)
     for (const [p, dx] of [[pa, 0], [pb, -2]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pres(dx));
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${cree3.monde}`);
     const dedans3 = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
-    const chargeA = await jouerIci(pa, 'portage.charger', { objet: 'carotte', quantite: 12 });
-    await attendreMonde(() => { const c = reg3.charger().charges[A.id]; return !!c && !!c.charge.carotte; });
-    await attendre(pb, (id) => { const c = FF.state.charges && FF.state.charges[id]; return !!c && !!c.charge && !!c.charge.carotte; }, A.id, 5000);
-    const chargeB = await jouerIci(pb, 'portage.charger', { objet: 'bois', quantite: 6 });
-    await attendreMonde(() => { const c = reg3.charger().charges[B.id]; return !!c && !!c.charge.bois; });
     const w3 = reg3.charger();
-    verifie(cree3.ok && entre3.ok && dedans3 && !!comptoir && chargeA.ok && chargeA.n === 12 && chargeB.ok && chargeB.n === 6
-      && !!w3.charges[A.id].charge.carotte && !!w3.charges[B.id].charge.bois && countItem(w3, 'carotte') === 0,
-      `11a. à la main : A y prend 12 carottes, B 6 bois ; chacun sa charge, le coffre commun vidé`);
+    verifie(cree3.ok && entre3.ok && dedans3 && !!comptoir && countItem(w3, 'carotte') >= 12 && countItem(w3, 'bois') >= 6,
+      `11a. les deux joueurs dans l'île du port ; le stock commun a ses carottes et son bois`);
     // 11b. les deux au port, devant le comptoir (chacun repart là où sa page l'a vu en dernier : on l'y pose)
     const auPort = (k) => ({ graine: '29', x: ((comptoir.devant % Wi) + k) * 16 + 8, y: (Math.floor(comptoir.devant / Wi) + 1) * 16 + 15 });
     for (const [p, k] of [[pa, 0], [pb, 1]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), auPort(k));
@@ -596,17 +589,17 @@ try {
     await sansAide(pb);
     await pb.evaluate(async () => { const W = await import('/js/ui/stage-windows.js'); W.openStageWindow('comptoir'); });
     const p0 = reg3.charger().pieces;
-    const venteA = await jouerIci(pa, 'port.decharger');
-    const msCaisseB = await attendre(pb, (v) => FF.state.pieces === v && /a tout vendu au port : 12/.test(document.body.innerText), p0 + (venteA.gain || 0), 5000);
+    const venteA = await jouerIci(pa, 'port.vendre', { objet: 'carotte', quantite: 12 });
+    const msCaisseB = await attendre(pb, (v) => FF.state.pieces === v && /a vendu 12 .*carotte au port/.test(document.body.innerText), p0 + (venteA.gain || 0), 5000);
     if (process.env.CAPTURES) { await pb.waitForTimeout(400); await pb.screenshot({ path: process.env.CAPTURES + '/i9c-invite-caisse.png' }); }
-    const venteB = await jouerIci(pb, 'port.decharger');
+    const venteB = await jouerIci(pb, 'port.vendre', { objet: 'bois', quantite: 6 });
     const msCaisseA = await attendre(pa, (v) => FF.state.pieces === v, p0 + (venteA.gain || 0) + (venteB.gain || 0), 5000);
     await attendreMonde(() => reg3.charger().pieces === p0 + (venteA.gain || 0) + (venteB.gain || 0));
     const caisses = [reg3.charger().pieces, await pa.evaluate(() => FF.state.pieces), await pb.evaluate(() => FF.state.pieces)];
     await action(pa, 'monde-journal');
-    const journal3 = await attendre(pa, () => /a tout vendu au port : 6/.test(document.body.innerText) && /a tout vendu au port : 12/.test(document.body.innerText), null, 5000);
+    const journal3 = await attendre(pa, () => /a vendu 6 .*bois au port/.test(document.body.innerText) && /a vendu 12 .*carotte au port/.test(document.body.innerText), null, 5000);
     // (qui : le journal du monde, par compte — les noms montrés sont ceux des personnages)
-    const qui3 = reg3.journal(A.id).evts.filter((e) => e.type === 'port.decharger').map((e) => [e.acteur === A.id ? 'A' : e.acteur === B.id ? 'B' : '?', Object.keys(e.bilan.vendus).join()]);
+    const qui3 = reg3.journal(A.id).evts.filter((e) => e.type === 'port.vendre').map((e) => [e.acteur === A.id ? 'A' : e.acteur === B.id ? 'B' : '?', e.bilan.objet]);
     const texteJournal = await pa.evaluate(() => (document.querySelector('.journal-monde') || {}).innerText || '');
     verifie(venteA.ok && venteB.ok && venteA.gain > 0 && venteB.gain > 0 && msCaisseB !== null && msCaisseA !== null && caisses.every((x) => x === p0 + venteA.gain + venteB.gain) && journal3 !== null && JSON.stringify(qui3) === JSON.stringify([['B', 'bois'], ['A', 'carotte']]) && /carotte/.test(texteJournal) && /bois/.test(texteJournal) && (await memePas(pa, reg3)) && (await memePas(pb, reg3)),
       `11d. A vend ses carottes (+${venteA.gain}), B son bois (+${venteB.gain}) : la caisse commune monte de la somme juste (${p0} → ${caisses[0]}) chez l'autre en ${msCaisseB} ms et ${msCaisseA} ms ; le journal dit qui a vendu quoi`);

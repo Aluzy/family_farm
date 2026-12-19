@@ -2,11 +2,7 @@
    (Repris de la fenêtre de la calèche d'avant, retirée à la bascule, fiche I9h : le port, js/ui/port.js, en prend
    ses cases, ses lots et l'onglet à l'ouverture ; le mode Construire, le dessin d'un meuble.) */
 
-import { DATA } from '../engine/catalog.js';
-import { seedStock } from '../engine/crops.js';
-import { plantableCropsFor } from '../engine/campaign.js';
 import { pxText } from './pixel-art.js';
-import { comptoirTabChoisi, state } from './store.js';
 
 // Dessin d'un meuble (assets/meuble_<id>.png), avec l'empreinte du fichier sur le site en ligne
 // (le mode Construire en a besoin : js/ui/chantier.js).
@@ -16,13 +12,9 @@ export function meubleSrc(id) {
   return `assets/${file}${versions && versions[file] ? `?v=${versions[file]}` : ''}`;
 }
 
-// FLU-13 : l'onglet à l'ouverture : Acheter si une parcelle est vide et qu'aucune graine n'est en
-// stock ; sinon le dernier onglet choisi par le joueur.
+// FLU-13 : l'onglet à l'ouverture (le port n'a plus que Vendre).
 export function comptoirTabAOuvrir() {
-  const vide = state.potager.parcelles.some((p) => !p.culture);
-  const graines = plantableCropsFor(state, DATA.POTAGER.LIEU).some((c) => seedStock(state, c) >= 1);
-  if (vide && !graines) return 'acheter';
-  return comptoirTabChoisi === 'vendre' || comptoirTabChoisi === 'acheter' ? comptoirTabChoisi : 'vendre';
+  return 'vendre';
 }
 
 // Une case : `act` = attributs de l'appui (data-mode, data-item), `prix` en haut à gauche, `coin`

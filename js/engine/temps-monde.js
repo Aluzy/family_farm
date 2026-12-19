@@ -7,7 +7,6 @@ import { avancerBac } from './bac.js';
 import { accueillirVillageois, arriveeDue, arriverVillageois, verifierMaisons, villageoisDe } from './villageois.js';
 import { arriveeEnfantRefus, arriverEnfant } from './liens.js';
 import { assurerArrivee } from './chronique.js';
-import { chargesDe } from './portage.js';
 import { enLot } from './blocs.js';
 
 /* ---------- I9a2 : l'horloge commune d'un monde de l'île (docs/fiches/ile/I9a2-note-horloge.md) ----------
@@ -150,9 +149,8 @@ export function gestesDuCompte(state, compte) {
   return g && typeof g === 'object' ? JSON.parse(JSON.stringify(g)) : undefined;
 }
 // `fn()` joué avec les gestes de `compte` dans state.gestes, rangés ensuite ; ceux de la partie, remis. I9b : son sac
-// à provisions aussi (state.sacs, posé dans state.equipement.sac le temps de la commande : poserSacDe). I9c : sa charge
-// au port (state.charges, posée dans state.portage : poserChargeDe). I9d : son amitié avec les villageois
-// (state.amities, posée dans state.amitie : poserAmitieDe).
+// à provisions aussi (state.sacs, posé dans state.equipement.sac le temps de la commande : poserSacDe). I9d : son amitié
+// avec les villageois (state.amities, posée dans state.amitie : poserAmitieDe).
 // I9e : le compte qui joue la commande en cours (acteurEnCours : une note de la chronique est signée de lui) ; null hors
 // d'une commande d'un joueur dans un monde de l'île (le solo, le pas du monde).
 let acteurCourant = null;
@@ -165,7 +163,6 @@ export function avecActeur(state, compte, fn) {
   state.gestes = gestesDuCompte(state, compte);
   const g0 = JSON.stringify(state.gestes);
   const rendreSac = poserSacDe(state, compte);
-  const rendreCharge = poserChargeDe(state, compte);
   const rendreAmitie = poserAmitieDe(state, compte);
   const rendreCompetences = poserCompetencesDe(state, compte);
   const acteurAvant = acteurCourant;
@@ -180,7 +177,6 @@ export function avecActeur(state, compte, fn) {
     if (avant === undefined) delete state.gestes;
     else state.gestes = avant;
     rendreSac();
-    rendreCharge();
     rendreAmitie();
     rendreCompetences();
   }
@@ -269,36 +265,6 @@ function accorderAmitieDuMonde(state, a) {
     const m = objetSimple(M.pnj[id]) ? M.pnj[id] : (M.pnj[id] = { gouts: {} });
     if (!Number.isFinite(m.pts) || m.pts < p.pts) m.pts = p.pts;
   }
-}
-
-/* -- I9c : la charge de chacun (docs/jeu.md § 11 : ce qu'il porte au port, à la main) --
-
-   state.charges = { <compte>: { vehicule, charge } } (portage.js : le véhicule choisi, les lots chargés) : la charge de
-   chaque joueur d'un monde de l'île. Un compte qui n'y est pas porte à la main, rien. Le propriétaire reçoit celle de
-   sa partie à la mise en ligne (worker/src/monde.mjs). Le moteur la lit dans state.portage : une commande y pose celle
-   de son acteur le temps de se jouer, puis la range (avecActeur) ; une charge vide, à la main, n'est pas gardée. Une
-   partie sans state.charges (solo, une ferme d'avant, une île mise en ligne avant I9c) ne change pas. */
-
-// La charge de `compte` (null : il ne porte rien, à la main).
-export function chargeDuCompte(state, compte) {
-  const C = chargesDe(state);
-  return C && C[compte] && typeof C[compte] === 'object' ? C[compte] : null;
-}
-// Une charge vide, à la main (rien à garder).
-export function chargeVide(p) {
-  return !p || typeof p !== 'object' || ((p.vehicule || 'mains') === 'mains' && !Object.values(p.charge || {}).some((l) => Array.isArray(l) && l.some((x) => x && x.qty > 0)));
-}
-// La charge de `compte` posée dans state.portage ; rend la fonction qui la range et remet celle de la partie.
-function poserChargeDe(state, compte) {
-  const C = chargesDe(state);
-  if (!C) return () => {};
-  const avant = 'portage' in state ? state.portage : undefined;
-  state.portage = chargeDuCompte(state, compte) || { vehicule: 'mains', charge: {} };
-  return () => {
-    const p = state.portage;
-    if (chargeVide(p)) delete C[compte]; else C[compte] = p;
-    if (avant === undefined) delete state.portage; else state.portage = avant;
-  };
 }
 
 /* -- I9b : le sac de chacun (docs/jeu.md § 11 : ses provisions de sortie) --
