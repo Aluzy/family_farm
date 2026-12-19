@@ -1,3 +1,4 @@
+import { hache } from './hache.js';
 import { grainesDuPlat } from './ile/effets-plats.js';
 import { DATA, roundPct } from './catalog.js';
 import { EPS, randomInt } from './base.js';
@@ -683,8 +684,7 @@ const jourDe = (h) => Math.floor(h / 24) + 1;
 // Un nombre dans [0, 1) fixé par la ferme, la parcelle et l'heure de fin de son cycle.
 function tirageCycle(state, p, fin) {
   const graine = String((state && state.carte && state.carte.graine) || '');
-  let h = 2166136261;
-  for (const ch of `${graine}|${p.id}|${Math.round(fin * 1000)}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let h = hache(`${graine}|${p.id}|${Math.round(fin * 1000)}`);
   h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
   return (h >>> 0) / 4294967296;
 }

@@ -411,7 +411,7 @@ export function gisementsFerme(state) {
   if (gisementsCache && gisementsCle === cle && gisementsCache.T === T) return gisementsCache.out;
   const gros = Object.entries(T.ROCHERS || {}).filter(([, cs]) => Array.isArray(cs) && cs.length === 4).map(([id]) => id);
   const graine = String(farmSeed(state) || '');
-  const rang = (id) => { let h = 2166136261; for (const ch of `${graine}|gisement|${id}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rang = (id) => hacheGraine(`${graine}|gisement|${id}`);
   gros.sort((a, b) => rang(a) - rang(b) || (a < b ? -1 : 1));
   const out = {};
   let k = 0;

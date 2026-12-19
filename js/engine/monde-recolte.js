@@ -1,3 +1,4 @@
+import { hache } from './hache.js';
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { addItem } from './inventory.js';
@@ -186,13 +187,12 @@ export function noterIci(state, t) {
 
 /* ---------- les tirages : d'après la pièce et le jour ---------- */
 
-function hache(texte) {
-  let h = 2166136261;
-  for (let i = 0; i < texte.length; i++) h = Math.imul(h ^ texte.charCodeAt(i), 16777619);
-  h = Math.imul(h ^ (h >>> 15), 2246822519);
+// Un nombre dans [0, 1) tiré du texte (FNV-1a, js/engine/hache.js, puis mélangé).
+function tirage(texte) {
+  const x = hache(texte), h = Math.imul(x ^ (x >>> 15), 2246822519);
   return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
-const entre = (cle, [a, b]) => a + Math.floor(hache(cle) * (b - a + 1));
+const entre = (cle, [a, b]) => a + Math.floor(tirage(cle) * (b - a + 1));
 
 // Le jour où la pièce `id`, prise aujourd'hui, revient.
 function retourDe(state, id, regle) {
@@ -211,10 +211,10 @@ function butinFinal(state, id, regle) {
   const outil = regle.geste === 'couper' ? 'hache' : regle.geste === 'casser' ? 'pioche' : null;
   const arbre = outil === 'hache' && regle.coups > 1, garantie = arbre && !!(niveauDef(state, 'hache') || {}).graine;
   const ile = estPartieIle(state), avant = ile ? Object.values(DATA.ILE.GRAINES.ARBRES) : [];
-  for (const [item, pct] of Object.entries(regle.chance || {})) if (!avant.includes(item) && (garantie || hache(`${id}:${item}:chance:${state.day}`) * 100 < pct)) out[item] = (out[item] || 0) + 1;
+  for (const [item, pct] of Object.entries(regle.chance || {})) if (!avant.includes(item) && (garantie || tirage(`${id}:${item}:chance:${state.day}`) * 100 < pct)) out[item] = (out[item] || 0) + 1;
   if (ile) {
     const o = lireIdMonde(id), g = o && semenceDe(ficheDeLaPiece(o.def.nom));
-    if (g && (garantie || hache(`${id}:graine:${state.day}`) * 100 < DATA.ILE.GRAINES.CHANCE)) out[g] = (out[g] || 0) + 1;
+    if (g && (garantie || tirage(`${id}:graine:${state.day}`) * 100 < DATA.ILE.GRAINES.CHANCE)) out[g] = (out[g] || 0) + 1;
   }
   // (F14 : le plat des bois du joueur, une mûre, un champignon, une châtaigne de plus : effets-plats.js)
   if (regle.geste === 'cueillir' || regle.geste === 'ramasser') for (const item of Object.keys(out)) out[item] += recolteDuPlat(state, item);
