@@ -13,8 +13,11 @@
 //   - js/assets-versions.js : l'empreinte de chaque fichier de assets/ (images,
 //     cartes), que js/farm-stage.js ajoute à leurs adresses (« ?v=… »). Une image
 //     ou une carte modifiée est donc rechargée, même sur un téléphone qui l'a en cache ;
-//   - les scripts classiques de la page (SCRIPTS) : minifiés un à un (esbuild), sans
-//     changer leur forme (toujours des scripts classiques, mêmes noms globaux) ;
+//   - js/carte.bundle.js : les scripts classiques de la carte (ceux que jeu.html charge après Phaser, de
+//     js/carte/kit.js à js/farm-stage.js), minifiés un à un (esbuild, sans changer leur forme : mêmes noms
+//     globaux) puis mis bout à bout, dans l'ordre de la page. Un fichier au lieu de près de quatre-vingt-dix ;
+//     la liste et l'ordre se lisent dans jeu.html, rien à recopier ici. js/telemetry.js, chargé avant
+//     Phaser (et strict au niveau du fichier), reste à part, minifié ;
 //   - les autres pages, le style, les images et Phaser, copiés tels quels.
 //
 // Les tests, les scripts, les données sources (data/) et les modules eux-mêmes
@@ -62,11 +65,6 @@ const ASSETS_HORS_SITE = [
   /^police\.json$/,
 ];
 const SOURCEMAP = process.argv.includes('--sourcemap');
-// scripts classiques, hors du regroupement : le kit commun des cartes (js/carte/), la ferme
-// (js/carte/ferme/ et js/farm-stage.js)
-const CARTE_KIT = ['kit', 'atlas.generated', 'atlas', 'visages', 'planches', 'chemins', 'nature', 'gestes', 'lumiere', 'eau', 'ressort', 'comportement', 'ordonnanceur', 'cheval', 'toit', 'jeu'].map((n) => `js/carte/${n}.js`);
-const CARTE_FERME = ['config', 'sol', 'decor', 'soleil', 'camera', 'etiquettes', 'hache', 'pioche', 'coupfort', 'file', 'moulin', 'cueillette', 'semis', 'eclats', 'amis', 'chantier', 'herbes', 'etage', 'toits', 'fenetres', 'eau', 'eau-monde', 'vegetation', 'falaises', 'traces', 'marcheurs', 'brins', 'gravier', 'miel', 'tonnelets', 'engrais', 'lumineux', 'portes', 'flaques', 'recolte-monde', 'peche', 'didacticiel', 'plantation', 'passages', 'port-ile', 'voilier', 'personnages', 'villageois', 'villageois-social', 'fete', 'villageois-travail', 'sieges', 'bacs', 'massifs', 'bassins', 'invites', 'touristes', 'brouillard', 'boussole', 'machines', 'abeilles', 'rougegorges', 'vapeur', 'presence', 'meteo', 'botteleuse', 'chaines', 'puits', 'compagnon', 'silo', 'fantomes', 'foret', 'modele'].map((n) => `js/carte/ferme/${n}.js`);
-const SCRIPTS = ['js/telemetry.js', ...CARTE_KIT, 'js/son.js', 'js/ambient-life.js', 'js/fermier.js', 'js/famille-ferme.js', ...CARTE_FERME, 'js/farm-stage.js'];
 const ENTRY = 'js/main.js';
 const BUNDLE = 'js/jeu.bundle.js';
 
@@ -86,15 +84,35 @@ for (const d of FOLDERS) {
   cpSync(join(ROOT, d), join(OUT, d), { recursive: true, filter: published });
 }
 
-/* les scripts classiques : minifiés sur place, sans regroupement ni changement de forme
-   (pas de « format » : les noms globaux comme Telemetry restent tels quels) */
-for (const f of SCRIPTS) {
-  const { code } = await esbuild.transform(readFileSync(join(ROOT, f), 'utf8'), {
-    loader: 'js', minify: true, charset: 'utf8', legalComments: 'none', sourcefile: f, logLevel: 'warning',
-  });
+/* les scripts classiques : minifiés sans changer de forme (pas de « format » : les noms globaux comme Telemetry
+   restent tels quels) ; ceux de la carte, mis bout à bout dans l'ordre de jeu.html (CARTE_BUNDLE) */
+const minifier = async (f) => (await esbuild.transform(readFileSync(join(ROOT, f), 'utf8'), {
+  loader: 'js', minify: true, charset: 'utf8', legalComments: 'none', sourcefile: f, logLevel: 'warning',
+})).code;
+const SEULS = ['js/telemetry.js'];
+for (const f of SEULS) {
   mkdirSync(dirname(join(OUT, f)), { recursive: true });
-  writeFileSync(join(OUT, f), code);
+  writeFileSync(join(OUT, f), await minifier(f));
 }
+// (le bloc de la carte : les balises <script src="js/…"> de jeu.html, l'une après l'autre, juste après Phaser)
+const PHASER_TAG = '<script src="vendor/phaser.min.js"></script>';
+const STAGE_TAG = '<script src="js/farm-stage.js"></script>';
+const pageJeu = readFileSync(join(ROOT, 'jeu.html'), 'utf8');
+const debutCarte = pageJeu.indexOf(PHASER_TAG) + PHASER_TAG.length, finCarte = pageJeu.indexOf(STAGE_TAG) + STAGE_TAG.length;
+if (pageJeu.split(PHASER_TAG).length !== 2 || pageJeu.split(STAGE_TAG).length !== 2 || finCarte < debutCarte) {
+  console.error(`✗ jeu.html : ${PHASER_TAG} puis ${STAGE_TAG} sont attendus une fois chacun, dans cet ordre.`);
+  process.exit(1);
+}
+const BLOC_CARTE = pageJeu.slice(debutCarte, finCarte);
+const CARTE = [...BLOC_CARTE.matchAll(/<script src="(js\/[^"]+\.js)"><\/script>/g)].map((m) => m[1]);
+if (BLOC_CARTE.replace(/<script src="js\/[^"]+\.js"><\/script>/g, '').trim()) {
+  console.error('✗ jeu.html : entre Phaser et js/farm-stage.js, seules des balises <script src="js/….js"></script> sont attendues.');
+  process.exit(1);
+}
+const CARTE_BUNDLE = 'js/carte.bundle.js';
+const morceaux = [];
+for (const f of CARTE) morceaux.push(await minifier(f));
+writeFileSync(join(OUT, CARTE_BUNDLE), `${morceaux.join(';\n')}\n`);
 
 /* les cartes publiées : chaque planche qu'elles demandent est publiée aussi (une image de
    assets/ écartée par ASSETS_HORS_SITE ne doit manquer à aucune carte) */
@@ -164,7 +182,6 @@ html = html.replace(MODULE_TAG, `<script src="${BUNDLE}"></script>`);
    « ?v=<empreinte> » à chaque adresse d'après la table écrite ici. Ce fichier de table
    reçoit lui-même son empreinte plus bas, comme les autres scripts de la page. */
 const ASSET_VERSIONS = 'js/assets-versions.js';
-const STAGE_TAG = '<script src="js/farm-stage.js"></script>';
 const assetVersions = {};
 for (const name of readdirSync(join(OUT, 'assets'), { recursive: true })) {
   const file = join(OUT, 'assets', name);
@@ -173,11 +190,8 @@ for (const name of readdirSync(join(OUT, 'assets'), { recursive: true })) {
 writeFileSync(join(OUT, ASSET_VERSIONS),
   `// Généré par scripts/build-site.mjs : empreinte du contenu de chaque fichier de assets/.\n` +
   `window.FERME_ASSET_VERSIONS = ${JSON.stringify(assetVersions, null, 1)};\n`);
-if (html.split(STAGE_TAG).length !== 2) {
-  console.error(`✗ jeu.html : la balise ${STAGE_TAG} est attendue une fois, exactement sous cette forme.`);
-  process.exit(1);
-}
-html = html.replace(STAGE_TAG, `<script src="${ASSET_VERSIONS}"></script>\n${STAGE_TAG}`);
+// (la table des empreintes avant la carte, qui la lit : js/farm-stage.js ; puis la carte en un fichier)
+html = html.replace(BLOC_CARTE, `\n<script src="${ASSET_VERSIONS}"></script>\n<script src="${CARTE_BUNDLE}"></script>`);
 
 const errors = [];
 let count = 0;
@@ -210,4 +224,4 @@ for (const name of readdirSync(OUT, { recursive: true })) {
   const st = statSync(join(OUT, name));
   if (st.isFile()) total += st.size;
 }
-console.log(`_site/ construit : ${BUNDLE} ${ko(BUNDLE)} Ko, jeu.html ${ko('jeu.html')} Ko, ${count} fichiers suivis d'une empreinte, ${Object.keys(assetVersions).length} fichiers de assets/ aussi ; ${(total / 1048576).toFixed(1)} Mo en tout.`);
+console.log(`_site/ construit : ${BUNDLE} ${ko(BUNDLE)} Ko, ${CARTE_BUNDLE} ${ko(CARTE_BUNDLE)} Ko (${CARTE.length} scripts), jeu.html ${ko('jeu.html')} Ko, ${count} fichiers suivis d'une empreinte, ${Object.keys(assetVersions).length} fichiers de assets/ aussi ; ${(total / 1048576).toFixed(1)} Mo en tout.`);

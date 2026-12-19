@@ -254,8 +254,9 @@ que GitHub publie :
 - `jeu.html` : la même page, qui charge ce fichier ; chaque fichier local y est suivi de
   `?v=<empreinte de son contenu>`. Un fichier modifié change d'adresse et le navigateur le
   recharge ; il n'y a plus de numéro à changer à la main à chaque version ;
-- les scripts classiques de la page (`js/farm-stage.js`, `js/son.js`…) minifiés
-  un à un, sans changer de forme ;
+- `js/carte.bundle.js` : les scripts classiques de la carte (de `js/carte/kit.js` à
+  `js/farm-stage.js`, dans l'ordre lu dans `jeu.html`), minifiés sans changer de forme puis
+  mis bout à bout ; `js/telemetry.js`, chargé avant Phaser, reste à part ;
 - les autres pages, `css/`, `assets/`, `vendor/`, copiés tels quels, sauf les fichiers de
   travail de `assets/` que le jeu ne charge pas (cartes et jeux de tuiles Tiled `.tmj`/`.tsx`,
   images lues seulement par les générateurs Python : `ASSETS_HORS_SITE` dans le script).
