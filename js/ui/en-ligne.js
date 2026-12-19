@@ -645,7 +645,6 @@ const GESTES = {
   'appareil.basculer': 'a allumé ou éteint un appareil', 'appareil.ameliorer': 'a amélioré un appareil', 'appareil.entretenir': 'a entretenu un appareil', 'appareil.reparer': 'a réparé un appareil',
   'arbre.planter': 'a planté un arbre', 'massif.cueillir': 'a cueilli des fleurs',
   'port.vendre': 'a vendu au port', 'port.decharger': 'a tout vendu au port', 'port.acheter': 'a acheté au port', 'port.honorer': 'a livré une commande du bac',
-  'port.livrer': 'a livré un contrat d\'export', 'port.contrat': 'a accepté un contrat d\'export',
   'port.apporter': 'a apporté au chantier du port', 'port.agrandir': 'a agrandi le port',
   'portage.charger': 'a chargé pour le port', 'portage.reprendre': 'a déchargé à la ferme',
   'nuit.partagee': 'tout le monde a dormi : la nuit est passée',
@@ -682,8 +681,6 @@ export function commerceEnMots(type, b, caisse = false) {
     case 'port.decharger': return `a tout vendu au port : ${liste(b.vendus)} (+${pieces(b.gain)}${enCaisse})`;
     case 'port.acheter': return `a acheté ${b.n} ${nomObjet(b.objet)} au port (−${pieces(b.cout)}${caisse ? ' de la caisse commune' : ''})`;
     case 'port.honorer': return `a livré ${b.n} ${nomObjet(b.objet)} à une commande du bac (+${pieces(b.gain)}${enCaisse})${Number.isInteger(b.reste) ? ` : il en reste ${b.reste} à livrer` : ''}`;
-    case 'port.livrer': return `a livré ${b.n} ${nomObjet(b.objet)} à un contrat d'export (+${pieces(b.gain)}${enCaisse})`;
-    case 'port.contrat': return `a accepté un contrat d'export : ${b.n} ${nomObjet(b.objet)}`;
     case 'port.apporter': return `a apporté au chantier du port : ${liste(b.apporte)}`;
     case 'port.agrandir': return `a agrandi le port : niveau ${b.niveau}`;
     default: return GESTES[type] || 'a fait un geste';

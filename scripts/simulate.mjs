@@ -68,7 +68,7 @@ for (const id of ids) {
 /* ---------- I8b : les deux vocations (--vocations) ---------- */
 
 // Les stratégies « village » et « production » (SIMULATION.VOCATIONS), le chantier allumé : les pièces, le bonheur,
-// les liens, le score de la ferme productive, les contrats honorés ; rien d'autre n'est écrit (le CSV d'avant ne
+// les liens, le score de la ferme productive ; rien d'autre n'est écrit (le CSV d'avant ne
 // change pas).
 if (args.includes('--vocations')) {
   const V = S.VOCATIONS || {};
@@ -85,7 +85,7 @@ if (args.includes('--vocations')) {
   console.log(`Les vocations : ${nuits} nuits, graine ${graine}, le chantier « l'île à bâtir » allumé`);
   const L = [['pièces en caisse', 'pieces'], ['gagné sur la partie', 'gagne'], ['dépensé sur la partie', 'depense'], ['bonheur de la famille (fin)', 'bonheurFamille'],
     ['bonheur de la famille (moyenne)', 'bonheurMoyen'], ['bonheur des villageois (fin, moyenne)', 'bonheurVillageois'], ['villageois', 'villageois'],
-    ['liens « camarade » ou plus', 'liens'], ['liens « ami » ou « proche »', 'amis'], ['score de la ferme productive', 'production'], ['contrats d\'export honorés', 'contrats'], ['palier de l\'île', 'chapitre']];
+    ['liens « camarade » ou plus', 'liens'], ['liens « ami » ou « proche »', 'amis'], ['score de la ferme productive', 'production'], ['palier de l\'île', 'chapitre']];
   const ids = Object.keys(res);
   console.log(`${''.padEnd(40)}${ids.map((id) => V[id].nom.padStart(22)).join('')}`);
   for (const [nom, k] of L) console.log(`${nom.padEnd(40)}${ids.map((id) => String(res[id][k]).padStart(22)).join('')}`);

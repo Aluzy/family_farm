@@ -1,7 +1,7 @@
 /* ==========================================================================
    Tests du moteur : l'économie de l'île (js/engine/ile/economie.js ; docs/jeu.md). La bourse du village à part ;
    la taxe prise la nuit sur le total des revenus du jour, arrondie à l'entier supérieur ; les dons ; le port qui
-   n'achète que ce que l'île produit, sans rien vendre ni contrats.
+   n'achète que ce que l'île produit, sans rien vendre.
    Lancer seul : node --test tests/engine/ile-economie.test.mjs
    ========================================================================== */
 
@@ -21,7 +21,6 @@ import {
   taxerLaNuit,
 } from '../../js/engine/ile/economie.js';
 import { etalPort } from '../../js/engine/port.js';
-import { tirerContrats } from '../../js/engine/contrats.js';
 import { encaisserVente } from '../../js/engine/market.js';
 import { tacheManque } from '../../js/engine/taches.js';
 import { acheterAuVillageois, changerStatut, prendrePart, ventesEntreVillageois } from '../../js/engine/bourse.js';
@@ -85,10 +84,9 @@ test('le taux se règle de 0 à 30 %, à la mairie', () => {
   assert.equal(economie(s).taux, 30);
 });
 
-test('le port de l’île ne vend rien et ne propose pas de contrats', () => {
+test('le port de l’île ne vend rien', () => {
   const s = partie();
   assert.deepEqual(etalPort(s), []);
-  assert.deepEqual(tirerContrats(s, 3), []);
 });
 
 test('le salaire : 30 % de ce qu’il a rapporté, arrondi au-dessus ; sans de quoi payer, il ne travaille pas le lendemain', () => {

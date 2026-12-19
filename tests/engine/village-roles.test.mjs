@@ -63,7 +63,6 @@ const CAS = (v) => [
   // le bâtisseur : construire, acheter, régler le village au quotidien
   ['bloc.poser', { sorte: 'mur_pierre', case: 1 }, 'batisseur'],
   ['port.acheter', { objet: 'graine_carotte', quantite: 1, case: 1 }, 'batisseur'],
-  ['port.contrat', { contrat: 'x', case: 1 }, 'batisseur'],
   ['commerce.acheter', { commerce: 'forge-1', objet: 'hache', quantite: 1 }, 'batisseur'],
   ['commerce.commander', { commerce: 'forge-1', recette: 'x' }, 'batisseur'],
   ['village.commun', { oui: true }, 'batisseur'],
