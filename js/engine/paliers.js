@@ -12,7 +12,7 @@
    Les objectifs du chantier (OBJECTIFS_ILE) lisent l'état de façon défensive : un champ absent compte 0.
    Ils attendent des fiches suivantes :
    - ventesPort : state.campagne.compteurs.ventesPort, les pièces gagnées en vendant au port (I1b :
-     bumpCounter(state, 'ventesPort', gain), comme calecheVentes pour la calèche) ;
+     bumpCounter(state, 'ventesPort', gain)) ;
    - portNiveau : state.port.niveau, le niveau du port, 1 à 5 (I1c) ;
    - villageois : state.villageois, les villageois installés, ceux qui ont une maison (v.maison non
      nul : I3a) ;

@@ -7259,7 +7259,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "fromage_d_alpage",
      "terme": "Herbes, lait et fromage d'alpage",
-     "description": "Les herbes de montagne se cueillent à la main sur la lande de l'île (des touffes fleuries) ; elles se gardent 3 nuits. Dans l'Étable, le bouton « Nourrir les vaches aux herbes » les donne aux vaches : chaque nuit, une vache mange 1 herbe à la place de ses 2 pailles et donne du lait d'alpage au lieu du lait ; quand les herbes manquent, elle reprend sa paille. Sur une chaîne de production, 3 laits d'alpage font un fromage d'alpage, plus cher que le fromage frais. Le fromage d'alpage sert à la raclette.",
+     "description": "Les herbes de montagne se cueillent à la main sur la lande de l'île (des touffes fleuries) ; ce sont des aliments frais. Dans l'Étable, le bouton « Nourrir les vaches aux herbes » les donne aux vaches : chaque nuit, une vache mange 1 herbe à la place de ses 2 pailles et donne du lait d'alpage au lieu du lait ; quand les herbes manquent, elle reprend sa paille. Sur une chaîne de production, 3 laits d'alpage font un fromage d'alpage, plus cher que le fromage frais. Le fromage d'alpage sert à la raclette.",
      "liens": [
       "vache",
       "etable",
@@ -7836,7 +7836,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "peremption",
      "terme": "Péremption",
-     "description": "Les aliments et les plats ne se gâtent pas : ce que tu récoltes, cuisines ou ranges se garde, que tu reviennes le lendemain ou dans un mois. Chaque aliment a pourtant une durée de conservation (de 2 nuits pour le poisson frais à 12 nuits, 6 pour la plupart des plats), gardée pour une variante de jeu plus exigeante.",
+     "description": "Les aliments et les plats ne se gâtent pas : ce que tu récoltes, cuisines ou ranges se garde, que tu reviennes le lendemain ou dans un mois. Les aliments frais (les récoltes, le lait, les œufs, la viande, le poisson et la plupart des plats) ont leur onglet dans le sac et vont au réfrigérateur ou au compost ; un plat à effet qui sort frais du réfrigérateur dure plus longtemps.",
      "liens": [
       "refrigerateur"
      ],
@@ -10425,7 +10425,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "peche",
      "terme": "Pêche et poissons",
-     "description": "Deux eaux sur l'île : les lacs (eau douce, 6 prises par jour au plus, tous les lacs ensemble) et la mer (8). La canne en bois prend le goujon et la truite au lac, l'anchois et la sardine en mer ; la canne en cuivre y ajoute le brochet et la dorade ; en fer, l'omble chevalier et le bar ; en or, le saumon, au lac comme en mer. Une meilleure canne donne plus de prises par jour (+6 en or) et fait mordre plus souvent : en fer, un poisson à 85 % des lancers au moins ; en or, jamais bredouille. Le poisson frais se garde 2 nuits : il se mange, se vend ou se cuisine (poisson grillé à l'ail, quenelle de poisson).",
+     "description": "Deux eaux sur l'île : les lacs (eau douce, 6 prises par jour au plus, tous les lacs ensemble) et la mer (8). La canne en bois prend le goujon et la truite au lac, l'anchois et la sardine en mer ; la canne en cuivre y ajoute le brochet et la dorade ; en fer, l'omble chevalier et le bar ; en or, le saumon, au lac comme en mer. Une meilleure canne donne plus de prises par jour (+6 en or) et fait mordre plus souvent : en fer, un poisson à 85 % des lancers au moins ; en or, jamais bredouille. Le poisson frais se mange, se vend ou se cuisine (poisson grillé à l'ail, quenelle de poisson).",
      "liens": [
       "canne_a_peche",
       "poisson_grille",
@@ -11404,7 +11404,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "bouton_dormir",
      "terme": "Dormir",
-     "description": "Dormir, c'est toucher son lit : le premier appui sur un lit (une paillasse, un lit d'une pièce close, une place de la tente) en fait le sien ; ensuite, de 20 h à 7 h, un appui l'y couche et la nuit défile en accéléré. Tant qu'il dort, ses actions sont bloquées. À minuit, la nuit passe : les plantes poussent, les poules nourries pondent, les moutons et les vaches mangent leur paille (laine, lait) et les aliments vieillissent.",
+     "description": "Dormir, c'est toucher son lit : le premier appui sur un lit (une paillasse, un lit d'une pièce close, une place de la tente) en fait le sien ; ensuite, de 20 h à 7 h, un appui l'y couche et la nuit défile en accéléré. Tant qu'il dort, ses actions sont bloquées. À minuit, la nuit passe : les plantes poussent, les poules nourries pondent, les moutons et les vaches mangent leur paille (laine, lait).",
      "liens": [
       "horloge",
       "repas",
@@ -11522,7 +11522,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "usure",
      "terme": "Usure",
-     "description": "Les appareils électriques (panneau, batterie, moulin, réfrigérateur) ne s'usent pas et ne tombent pas en panne : ils tournent tant qu'ils ont du courant. L'usure, avec son entretien et ses réparations, est gardée pour une variante de jeu plus exigeante.",
+     "description": "Les appareils électriques (panneau, batterie, moulin, réfrigérateur) ne s'usent pas et ne tombent pas en panne : ils tournent tant qu'ils ont du courant. Il n'y a ni entretien ni réparation.",
      "liens": [
       "panneau_solaire",
       "batterie",
@@ -11682,7 +11682,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "notifications",
      "terme": "Notifications",
-     "description": "Le menu latéral (la languette à gauche) les rassemble, et son badge les compte : ce qui demande l'attention (des aliments qui vont périr, des parcelles à arroser, des bêtes à nourrir, de la paille qui manque, des récoltes prêtes), les ventes des commerces, les commandes prêtes. Un appui sur une ligne mène directement à l'endroit concerné.",
+     "description": "Le menu latéral (la languette à gauche) les rassemble, et son badge les compte : ce qui demande l'attention (une batterie vide, un réfrigérateur sans courant, des parcelles à arroser, des bêtes à nourrir, de la paille qui manque, des récoltes prêtes), les ventes des commerces, les commandes prêtes. Un appui sur une ligne mène directement à l'endroit concerné.",
      "liens": [
       "carte",
       "usure",

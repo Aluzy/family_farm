@@ -76,12 +76,6 @@ export function wakeUp() {
 /* ---------- actions de cet écran (voir ui/actions.js) ---------- */
 
 registerActions({
-  'maintain': (target) => {
-    applyResult(executer('appareil.entretenir', { appareil: String(target.dataset.id || '') }));
-  },
-  'repair': (target) => {
-    applyResult(executer('appareil.reparer', { appareil: String(target.dataset.id || '') }));
-  },
   ...sameHandler(['fridge-in', 'fridge-out'], (target, e, action) => {
     const item = target.dataset.item;
     const all = target.dataset.qty === 'all';

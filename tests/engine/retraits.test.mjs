@@ -3,7 +3,9 @@
    Un seul fichier pour ces garde-fous, rangés en deux listes au lieu d'être semés dans les tests de chaque thème :
    - les modules retirés (le récit, les hameaux, la calèche, le grand monde, le dehors, le portage…) : le fichier
      n'existe plus, aucun fichier du jeu (js/, worker/src/) ne l'importe, jeu.html ne le charge pas ;
-   - les sections et les objets retirés des données (data/*.json, compilés dans js/data.generated.js).
+   - les sections et les objets retirés des données (data/*.json, compilés dans js/data.generated.js) ;
+   - les fonctions et les constantes retirées du moteur (js/engine/index.js ne les exporte plus ; les anciens achats au
+     Marché et la pousse de minuit sont des aides des tests, tests/engine/aide.mjs).
    Ce que devient une ancienne partie (une pièce retirée rendue en matériaux…) reste testé avec son thème.
    Le garde-fou des mots du jeu d'avant dans les textes : tests/engine/encyclopedie-fiches.test.mjs et
    tests/engine/village-textes.test.mjs.
@@ -13,6 +15,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as MOTEUR from '../../js/engine/index.js';
 import { DATA } from '../../js/engine/index.js';
 import { assert, assertEqual, test } from './aide.mjs';
 
@@ -109,6 +112,60 @@ const DONNEES = [
   ['ATELIER.RECETTES.sac_grand', 'le grand sac à provisions'],
   ['VILLAGE.SAUVAGES', 'les plants sauvages à inscrire'],
   ['PORT.IMPORT', "l'import du port"],
+  ['EQUIPEMENT.TENTE', 'la tente portée du bivouac (le récit)'],
+  ['CONSERVATION', 'la péremption (nuits de conservation)'],
+  ['CONSERVATION_CATEGORIE', 'la péremption des plats'],
+  ['PENALITES.PEREMPTION', 'la péremption'],
+  ['PENALITES.USURE', "l'usure des appareils"],
+  ['FRIGO.SEUIL_ALIMENTE', 'la panne de froid'],
+  ['FRIGO.PERTE_NUITS', 'la panne de froid'],
+  ['USURE', "l'usure des appareils"],
+  ['HORS_LIGNE.USURE', "l'usure hors-ligne"],
+  ['TEMPS.SECONDES_HEURE_MARCHE', "l'heure de marche de l'usure"],
+];
+
+// Ce que le moteur n'exporte plus : [nom, ce que c'était].
+const EXPORTS = [
+  ['tentePortee', 'la tente portée (le bivouac du récit)'],
+  ['poserTente', 'la tente portée'],
+  ['retirerTente', 'la tente portée'],
+  ['enExpedition', "loin de la ferme d'avant"],
+  ['dormirSousTente', 'le bivouac'],
+  ['bivouacEnCours', 'le bivouac'],
+  ['runElectricStation', 'les stations électriques (Moulin, Presse)'],
+  ['noteEnergyRecord', "le record d'énergie stockée de la campagne"],
+  ['ownsElement', "ce que possédait une partie d'avant"],
+  ['legacyChamp', "l'ancien Champ"],
+  ['ownedPlots', "les parcelles de l'ancien Champ"],
+  ['GENERATEUR_VERSION', "le générateur de la ferme d'avant l'île"],
+  ['buyHoe', "l'achat de la houe au Marché (une aide des tests)"],
+  ['buyTool', "l'achat d'un outil au Marché (une aide des tests)"],
+  ['buyFurniture', "l'achat d'un meuble au Marché (une aide des tests)"],
+  ['growAll', 'la pousse de minuit (une aide des tests)'],
+  ...[
+    'spoil',
+    'expiringSoon',
+    'shelfLife',
+    'ageLots',
+    'lotRank',
+    'expiringTonight',
+    'expiringToFridge',
+    'moveExpiringToFridge',
+    'composter',
+    'testAgeInventory',
+  ].map((nom) => [nom, 'la péremption']),
+  ...['fridgeNight', 'fridgeCoversNight'].map((nom) => [nom, 'la panne de froid (les nuits perdues au frigo)']),
+  ...[
+    'wearStep',
+    'isBroken',
+    'needsService',
+    'efficiency',
+    'maintainCost',
+    'repairCost',
+    'maintainDevice',
+    'repairDevice',
+    'testSetWear',
+  ].map((nom) => [nom, "l'usure des appareils"]),
 ];
 
 const valeur = (chemin) => chemin.split('.').reduce((o, k) => (o == null ? undefined : o[k]), DATA);
@@ -152,5 +209,13 @@ test("les données retirées n'y sont plus", () => {
     DONNEES.filter(([chemin]) => valeur(chemin) !== undefined).map(([chemin, quoi]) => `${chemin} (${quoi})`),
     [],
     'une donnée retirée est revenue',
+  );
+});
+
+test("le moteur n'exporte plus ce qui est retiré", () => {
+  assertEqual(
+    EXPORTS.filter(([nom]) => nom in MOTEUR).map(([nom, quoi]) => `${nom} (${quoi})`),
+    [],
+    'une fonction retirée est revenue',
   );
 });

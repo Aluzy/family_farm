@@ -11,9 +11,9 @@ import { etatEtable, etatPoulailler, etatSilo } from './blocs.js';
 
 /* ---------- Lot 4 : Silo et blé ---------- */
 
-// Le blé du Silo est un nombre à part (state.silo.ble) qui ne périme jamais ;
-// le surplus vit dans l'inventaire, où il périme comme un aliment frais (voir
-// items.json) et ne se range pas au frigo. Le blé se prend donc d'abord dans
+// Le blé du Silo est un nombre à part (state.silo.ble) ;
+// le surplus vit dans l'inventaire (un aliment frais, voir items.json) et ne se
+// range pas au frigo. Le blé se prend donc d'abord dans
 // l'inventaire, et le Silo se remplit dès qu'il a de la place (fillSilo).
 // Les quantités sont entières : 1 blé nourrit 2 poules (voir feedHen).
 
@@ -39,7 +39,7 @@ export function storeWheat(state, qty, etoiles = 1) {
 }
 
 // Fait passer le blé de l'inventaire dans le Silo, tant qu'il y a de la place
-// (le lot le plus ancien d'abord : c'est lui qui périrait le premier). Renvoie
+// (le premier lot d'abord). Renvoie
 // la quantité rangée.
 export function fillSilo(state) {
   const room = Math.max(0, siloCapacity(state) - state.silo.ble);
@@ -49,7 +49,7 @@ export function fillSilo(state) {
 }
 
 // Retire exactement `qty` blé (tout ou rien), en commençant par l'inventaire
-// (`first` = 'inventaire', par défaut : ce blé-là périme) ou par le Silo
+// (`first` = 'inventaire', par défaut) ou par le Silo
 // (`first` = 'silo'). Renvoie true si le retrait a eu lieu.
 export function takeWheat(state, qty, first = 'inventaire') {
   if (wheatTotal(state) + EPS < qty) return false;
@@ -210,7 +210,7 @@ export function hensToFeed(state) {
 // Nourrit une poule (au clic). Sous productivité 1, le geste ne compte qu'avec
 // une probabilité égale à la productivité (tirage du générateur de l'état) : s'il
 // rate, rien n'est retiré du blé et la poule reste à nourrir. Le blé est pris
-// d'abord dans l'inventaire (il y périme), puis dans le Silo. (Version 1.8 : plus de
+// d'abord dans l'inventaire, puis dans le Silo. (Version 1.8 : plus de
 // productivité, une poule nourrie à la main l'est toujours.)
 export function feedHen(state) {
   const p = state.poulailler;

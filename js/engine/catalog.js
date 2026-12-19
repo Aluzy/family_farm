@@ -150,8 +150,8 @@ export function dishPrice(id, data = DATA) {
   return roundPct(recipeSum(recipe, 'prix', R.PRIX_EAU, data), coef);
 }
 
-// Ajoute chaque plat aux objets (énergie et prix calculés). Ils se gardent
-// 6 nuits (catégorie « plat »), sauf le pain (7 nuits, voir CONSERVATION).
+// Ajoute chaque plat aux objets (énergie et prix calculés). Ce sont des
+// aliments frais (catégorie « plat », voir FRAIS).
 // Les plats retirés du livre (PLATS_RETIRES) restent des plats, à valeurs
 // fixes, pour les sauvegardes qui en ont encore : ils ne s'achètent pas.
 // Appelé par buildCatalog(). Un plat peut servir d'ingrédient à un autre (le

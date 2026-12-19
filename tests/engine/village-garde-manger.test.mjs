@@ -117,37 +117,6 @@ test('le réfrigérateur acheté : la boîte commune reste celle du village ; la
   assert(designerGardeManger(s, true, 'frigo').ok && gardeManger(s).sorte === 'frigo', 'le réfrigérateur commun');
 });
 
-test('la fraîcheur (la péremption rétablie, B-1 la coupe) : dans la boîte commune, ce qui périt vieillit ; au réfrigérateur, non', () => {
-  const avant = DATA.PENALITES.PEREMPTION;
-  DATA.PENALITES.PEREMPTION = true;
-  try {
-    for (const sorte of ['boite', 'frigo']) {
-      const { s } = ile(1);
-      if (sorte === 'frigo') {
-        // (alimenté : une batterie chargée, le réfrigérateur allumé)
-        assert(testBatir(s, 'frigo').ok, 'le réfrigérateur');
-        assert(s.batteries.length, 'une batterie');
-        for (const b of s.batteries) { b.allume = true; b.chargeMwh = 1e9; }
-        s.frigo.appareil.allume = true;
-      }
-      assert(designerGardeManger(s, true, sorte).ok, sorte);
-      addItem(s, 'tomate', 3);
-      deposerDuTravail(s, { tomate: 3 });
-      const lots = () => (sorte === 'frigo' ? s.frigo.items : s.boite.items).tomate;
-      const n0 = lots()[0].nightsLeft;
-      assert(n0 > 1, 'la tomate périt');
-      s.villageois = [];   // (personne ne la mange)
-      // (sans la place ni le port d'essai : la nuit de l'île ne la prend pas à la boîte commune)
-      for (const t of Object.keys(s.blocs)) if ([DATA.ILE.VILLAGE.PLACE, DATA.ILE.VILLAGE.PORT].includes(s.blocs[t])) delete s.blocs[t];
-      runNight(s);
-      if (sorte === 'boite') assertEqual(lots()[0].nightsLeft, n0 - 1, 'la boîte : une nuit de moins');
-      else assertEqual(lots()[0].nightsLeft, n0, 'le réfrigérateur : rien ne bouge');
-    }
-  } finally {
-    DATA.PENALITES.PEREMPTION = avant;
-  }
-});
-
 /* ---------- la cuisine du village ---------- */
 
 test('la cuisine du village : désignée d\'un appui, une cuisinière ou un four seulement ; ses postes, deux par bloc', () => {

@@ -6,7 +6,7 @@
 //
 //   dans les fichiers                          pour le moteur
 //   ----------------------------------------   --------------------------------
-//   "conservation" sur un objet ou un plat     DATA.CONSERVATION[id]
+//   "frais" sur un objet ou un plat            DATA.FRAIS[id]
 //   clés "//…" (notes)                         retirées
 //
 // Tout le reste passe tel quel.
@@ -143,10 +143,10 @@ export function validateData(data) {
   const needItem = (where, id) => {
     if (!exists(id)) err(where, `« ${id} » n'est ni un objet (OBJETS) ni un plat (RECETTES)`);
   };
-  const conservation = (where, def) => {
-    if (!('conservation' in def)) return;
-    const c = def.conservation;
-    if (c !== null && !(isInt(c) && c > 0)) err(where, `conservation doit être un nombre entier de nuits, ou null (ne périme jamais) ; reçu ${JSON.stringify(c)}`);
+  const frais = (where, def) => {
+    if ('conservation' in def) err(where, 'conservation : la péremption est retirée ; « frais » (vrai ou faux) dit si l\'objet va au réfrigérateur');
+    if (!('frais' in def)) return;
+    if (typeof def.frais !== 'boolean') err(where, `frais doit être vrai ou faux ; reçu ${JSON.stringify(def.frais)}`);
   };
 
   /* objets */
@@ -158,7 +158,7 @@ export function validateData(data) {
     if (!CATEGORIES.includes(it.categorie)) err(where, `categorie « ${it.categorie} » inconnue (${CATEGORIES.join(', ')})`);
     if (typeof it.mangeable !== 'boolean') err(where, 'mangeable doit être true ou false');
     if (it.mangeable && !(isInt(it.energie) && it.energie > 0)) err(where, 'un objet comestible (mangeable) a besoin d\'une energie entière');
-    conservation(where, it);
+    frais(where, it);
   }
 
   /* ateliers */
@@ -224,7 +224,7 @@ export function validateData(data) {
     if (r.transformation) {
       if (!r.sortie || !(r.sortie in items)) err(where, `une transformation rend un objet existant : sortie « ${r.sortie} » inconnue`);
       if (!(isInt(r.qteSortie) && r.qteSortie > 0)) err(where, 'qteSortie doit être un entier supérieur à 0');
-      if ('conservation' in r) err(where, 'la conservation d\'une transformation se règle sur l\'objet rendu (OBJETS), pas sur la recette');
+      if ('frais' in r) err(where, 'le « frais » d\'une transformation se règle sur l\'objet rendu (OBJETS), pas sur la recette');
     } else if (id in items) {
       err(where, `un plat porte le nom de sa recette : « ${id} » est déjà un objet (OBJETS), il serait remplacé. Renommer la recette (comme cafe_boisson)`);
     }
@@ -238,7 +238,7 @@ export function validateData(data) {
     }
     if (r.energieForcee != null && !(isInt(r.energieForcee) && r.energieForcee > 0)) err(where, 'energieForcee doit être un entier supérieur à 0');
     if (r.coefPrix != null && !(isInt(r.coefPrix) && r.coefPrix > 0)) err(where, 'coefPrix est un pourcentage entier (130 = ×1,3)');
-    conservation(where, r);
+    frais(where, r);
   }
 
   // Un plat fait avec un autre plat (pain à l'ail) : pas de boucle.
@@ -437,9 +437,6 @@ export function validateData(data) {
   }
   // Commerces de la ferme, bonheur, Silo, Étable, joueur simulé.
   // (Les meubles, eux, ne citent aucun objet : rien à vérifier.)
-  // La tente du bivouac (le récit, lot 8 : data/equipement.json TENTE) : un objet d'équipement.
-  const TE = data.EQUIPEMENT && data.EQUIPEMENT.TENTE;
-  if (TE !== undefined) { needItem('EQUIPEMENT.TENTE', TE); if (items[TE] && items[TE].categorie !== 'équipement') err('EQUIPEMENT.TENTE', 'un objet de la catégorie « équipement »'); }
   {
     // A-3 : les palettes (des rampes de couleurs #rrggbb) et les variantes des meubles (la première, celle du
     // dessin, sans `remplace` ; les autres remplacent des rampes par des rampes de même longueur)
@@ -784,7 +781,7 @@ export function validateData(data) {
     }
     for (const [id, it] of Object.entries(items)) {
       // (un objet retiré du jeu, gardé pour les anciennes parties : les sacs à provisions, F21)
-      if (it.categorie === 'équipement' && !it.retire && !(E.PIECES && E.PIECES[id]) && E.TENTE !== id) err(`OBJETS.${id}`, 'un équipement sans réglage (EQUIPEMENT.PIECES ou TENTE)');
+      if (it.categorie === 'équipement' && !it.retire && !(E.PIECES && E.PIECES[id])) err(`OBJETS.${id}`, 'un équipement sans réglage (EQUIPEMENT.PIECES)');
     }
   }
   for (const id of Object.keys(items)) {
@@ -886,16 +883,16 @@ export function validateData(data) {
 // Reconstitue les tables que le moteur lit (voir l'en-tête). Ne modifie pas `data`.
 export function compileData(data) {
   const out = JSON.parse(JSON.stringify(data));
-  const CONSERVATION = {};
+  const FRAIS = {};
   for (const table of [out.OBJETS, out.RECETTES]) {
     for (const [id, def] of Object.entries(table)) {
-      if ('conservation' in def) {
-        CONSERVATION[id] = def.conservation;
-        delete def.conservation;
+      if ('frais' in def) {
+        FRAIS[id] = def.frais;
+        delete def.frais;
       }
     }
   }
-  out.CONSERVATION = CONSERVATION;
+  out.FRAIS = FRAIS;
   return out;
 }
 

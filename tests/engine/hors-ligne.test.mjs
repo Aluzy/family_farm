@@ -3,15 +3,15 @@
    Lancer seul : node --test tests/engine/hors-ligne.test.mjs (ou node tests/run-tests.mjs hors-ligne).
    ========================================================================== */
 
-import { farmTerrain, findPlot, plotAtTile, addItem, advanceTutorial, alertEvents, alertSnapshot, allDevices, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeLots, GAME_VERSION, getNotifications, harvest, isBroken, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, spoil, startMilling, startRecipe, storeWheat, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testSetWear, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
+import { farmTerrain, findPlot, plotAtTile, addItem, advanceTutorial, alertEvents, alertSnapshot, awakeRequired, batteryCapacity, canSleep, countItem, createInitialState, DATA, energyStats, formatDuration, fridgeCount, GAME_VERSION, getNotifications, harvest, mergeOfflineReports, moveToFridge, newGameFrom, nightHarvest, notificationCount, plant, shear, simulateOffline, skipTutorial, startMilling, startRecipe, storeWheat, testAddHens, testAddSeeds, testAddSheep, testBatir, testEmptyBatteries, testFillBatteries, testRipenAll, testWoolReady, tick, toggleDevice, tutorialStep, water } from '../../js/engine/index.js';
 import {
   assert, assertEqual, atelier, coldRoom, farm, fillCows, fillSheep, garden, kwh, ml, near, pature, plantRipe, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
 
 /* ---------- Lot 11 : hors-ligne, alertes, bulles d'aide, version ---------- */
 
-test('DATA Lot 11 : hors-ligne plafonné à 8 h, pas de 5 s, sans usure ; trois bulles d\'aide', () => {
-  assertEqual(DATA.HORS_LIGNE, { MAX_S: 28800, PAS_S: 5, USURE: false, ECRAN_S: 60 });
+test('DATA Lot 11 : hors-ligne plafonné à 8 h, pas de 5 s ; trois bulles d\'aide', () => {
+  assertEqual(DATA.HORS_LIGNE, { MAX_S: 28800, PAS_S: 5, ECRAN_S: 60 });
   assertEqual(DATA.AIDE.ETAPES, ['eau', 'potager', 'dormir']);
   assert(/^\d+\.\d+\.\d+$/.test(GAME_VERSION), 'version au format x.y.z');
   assertEqual(GAME_VERSION, '2.0.0');
@@ -108,56 +108,29 @@ test('le Moulin moud hors-ligne même les batteries vides : il tourne sans coura
   assertEqual(s.stations.moulin.tache, null);
 });
 
-test('Lot 11 : frigo en panne si la batterie s\'est vidée pendant l\'absence', () => {
+test('Lot 11 : frigo coupé si la batterie s\'est vidée pendant l\'absence', () => {
   const s = coldRoom({ lest: 0 }); // batterie pleine (6 000 Wh), panneau coupé
   addItem(s, 'carotte', 100);
   assert(moveToFridge(s, 'carotte', 100).ok);
-  const avant = fridgeLots(s, 'carotte')[0].nightsLeft;
   // 100 × 0,1 = 10 Wh/s : 6 000 Wh tiennent 600 s sur 3 600.
   const r = simulateOffline(s, 3600);
   assertEqual(s.frigo.alimente, false, 'plus de courant au retour');
-  assert(near(r.frigo.horsTensionS, 3000, 5), `hors tension ${r.frigo.horsTensionS} s`);
   assertEqual(r.frigo.alimente, false);
   assertEqual(r.energieFin, kwh(0), 'batteries vides');
-  testFillBatteries(s); // le bloc de la nuit est couvert : seule l'absence compte
-  sleepOnce(s);
-  assertEqual(s.report.frigo.panne, false, 'pas de panne pendant la nuit elle-même');
-  assertEqual(s.report.frigo.vieillis, true, 'froid manquant plus de la moitié de l\'éveil');
-  assertEqual(fridgeLots(s, 'carotte')[0].nightsLeft, avant - DATA.FRIGO.PERTE_NUITS);
+  assertEqual(fridgeCount(s, 'carotte'), 100, 'rien n\'est perdu');
 });
-
-test('Lot 11 : frigo alimenté pendant toute l\'absence : rien ne vieillit', () => {
+test('Lot 11 : frigo alimenté pendant toute l\'absence', () => {
   const s = coldRoom();
   s.panneaux[0].allume = true; // 30 Wh/s > 10 Wh/s consommés
   addItem(s, 'carotte', 100);
   assert(moveToFridge(s, 'carotte', 100).ok);
-  const avant = fridgeLots(s, 'carotte')[0].nightsLeft;
   const r = simulateOffline(s, 8 * 3600);
-  assertEqual([r.frigo.horsTensionS, r.frigo.alimente], [0, true]);
-  sleepOnce(s);
-  assertEqual(s.report.frigo.vieillis, false);
-  assertEqual(fridgeLots(s, 'carotte')[0].nightsLeft, avant);
+  assertEqual(r.frigo.alimente, true);
 });
-
-test('Lot 11 : pas d\'usure hors-ligne, même après 8 h de marche', () => {
-  const s = farm();
-  s.panneaux[0].usure = 12;
-  const r = simulateOffline(s, 8 * 3600);
-  assert(r.energieProduite > 0, 'le panneau a tourné');
-  assertEqual(allDevices(s).map((d) => d.usure), [12, 0], 'usure inchangée');
-  assertEqual(allDevices(s).some(isBroken), false);
-});
-
 test('Lot 11 : hors-ligne, mêmes flux que le jeu, plafonnés par les capacités', () => {
   const live = farm();
   const away = farm();
-  const usure = DATA.USURE.HEURES_PAR_POINT;
-  DATA.USURE.HEURES_PAR_POINT = 1e9; // en jeu, l'usure baisse un peu le débit : on la retire pour comparer les flux
-  try {
-    runFor(live, 30);
-  } finally {
-    DATA.USURE.HEURES_PAR_POINT = usure;
-  }
+  runFor(live, 30);
   const r = simulateOffline(away, 30);
   assertEqual(energyStats(live).charge, energyStats(away).charge, 'même charge');
   assert(r.energieProduite > 0, 'le panneau a produit');
@@ -175,9 +148,7 @@ test('Lot 11 : la progression hors-ligne compte pour les objectifs du chapitre',
   assert(testBatir(s, 'foyer').ok);
   s.potager.houe = true;
   Object.assign(s.campagne.compteurs, { recoltes: 1, labours: 6, semis: 6, arroseesMax: 6 });
-  // l'horloge s'arrête à l'éveil minimal (7 h 40), au soleil : le panneau produit
-  simulateOffline(s, 2 * 3600); // 3 000 Wh stockés ; les chapitres sont relus
-  assert(s.campagne.compteurs.mwhMax >= kwh(3), 'record d\'énergie');
+  simulateOffline(s, 2 * 3600); // les chapitres sont relus
   assertEqual(s.campagne.chapitre, 2);
   assertEqual(s.campagne.annonces.map((a) => a.chapitre), [1], 'l\'écran de fin sera montré au retour');
 });
@@ -205,21 +176,15 @@ test('Lot 11 : formatDuration', () => {
   );
 });
 
-test('Lot 11 : alertes : panne, entretien, batteries vides, frigo coupé', () => {
+test('Lot 11 : alertes : batteries vides, frigo coupé', () => {
   const s = coldRoom();
-  let snap = alertSnapshot(s);
+  const snap = alertSnapshot(s);
   assertEqual(alertEvents(snap, alertSnapshot(s)), [], 'rien de neuf');
-  testSetWear(s, 'panneau-1', 75);
-  let now = alertSnapshot(s);
-  assertEqual(alertEvents(snap, now), [{ type: 'entretien', id: 'panneau-1' }]);
-  snap = now;
-  testSetWear(s, 'panneau-1', DATA.USURE.PANNE);
-  now = alertSnapshot(s);
-  assertEqual(alertEvents(snap, now), [{ type: 'panne', id: 'panneau-1' }]);
-  snap = now;
+  assertEqual(['panne' in snap, 'entretien' in snap], [false, false], 'plus d\'usure : ni panne ni entretien');
+  s.panneaux[0].allume = false;
   testEmptyBatteries(s);
-  tick(s, 0.2); // le panneau est en panne : plus rien pour le frigo
-  now = alertSnapshot(s);
+  tick(s, 0.2); // le panneau est éteint : plus rien pour le frigo
+  const now = alertSnapshot(s);
   assertEqual(alertEvents(snap, now), [{ type: 'batteriesVides' }, { type: 'frigoCoupe' }]);
   assertEqual(alertEvents(now, alertSnapshot(s)), [], 'une alerte n\'est annoncée qu\'une fois');
   toggleDevice(s, 'frigo');
@@ -292,9 +257,8 @@ test('notifications : il manque de la paille pour les moutons et les vaches', ()
   assertEqual(notifTypes(s), [], 'assez de paille : l\'alerte disparaît');
   sleepOnce(s);
   assertEqual(notifTypes(s), ['paille'], 'au réveil, la paille de la nuit est mangée : il en faut de nouveau');
-  // l'alerte passe après les urgences (priorité 1) et avec les tâches du jour (priorité 2)
-  testSetWear(s, 'batterie-1', 100);
-  assertEqual(getNotifications(s).map((x) => [x.type, x.priorite]), [['panne', 1], ['paille', 2]]);
+  // l'alerte passe avec les tâches du jour (priorité 2)
+  assertEqual(getNotifications(s).map((x) => [x.type, x.priorite]), [['paille', 2]]);
 });
 
 test('alertes : la paille qui vient à manquer est annoncée une fois', () => {
@@ -321,18 +285,15 @@ test('notifications : poules à nourrir', () => {
   assertEqual(notifTypes(s), []);
 });
 
-test('notifications : panne, entretien et priorités (urgent d\'abord)', () => {
+test('notifications : priorités (urgent d\'abord)', () => {
   const s = coldRoom();
   testAddSeeds(s);
   assert(plant(s, 'potager-1', 'carotte').ok);
-  testSetWear(s, 'panneau-1', DATA.USURE.PANNE);
+  testEmptyBatteries(s);
+  s.panneaux[0].allume = false;
   const n = getNotifications(s);
-  assertEqual(n.map((x) => x.type), ['panne', 'arrosage']);
+  assertEqual(n.map((x) => x.type), ['batteriesVides', 'arrosage']);
   assertEqual(n.map((x) => x.priorite), [1, 2]);
-  testSetWear(s, 'panneau-1', DATA.USURE.SEUIL_ENTRETIEN);
-  assertEqual(notifTypes(s), ['arrosage', 'entretien']);
-  testSetWear(s, 'panneau-1', 0);
-  assertEqual(notifTypes(s), ['arrosage'], 'l\'alerte disparaît quand la cause est réglée');
 });
 
 test('notifications : batteries vides et frigo sans courant', () => {
@@ -340,15 +301,6 @@ test('notifications : batteries vides et frigo sans courant', () => {
   testEmptyBatteries(s);
   tick(s, 0.2);
   assertEqual(notifTypes(s), ['batteriesVides', 'frigoCoupe']);
-});
-
-test('notifications : aliments qui périssent cette nuit', () => {
-  const s = charged(garden());
-  setInv(s, { carotte: 3, tomate: 2, conserve: 5 });
-  assertEqual(notifTypes(s), []);
-  for (let i = 0; i < 4; i++) spoil(s); // tomate : plus qu'une nuit
-  const n = getNotifications(s);
-  assertEqual(n.map((x) => [x.type, x.nombre, x.priorite]), [['peremption', 2, 1]]);
 });
 
 test('notifications : les tâches automatisées par la technologie ne sont pas signalées', () => {
@@ -378,7 +330,7 @@ test('notifications : entiers, identifiants uniques, texte et icône présents',
   fillSheep(s, 2);
   testWoolReady(s);
   assert(plant(s, 'potager-1', 'carotte').ok);
-  testSetWear(s, 'panneau-1', DATA.USURE.PANNE);
+  testEmptyBatteries(s);
   const n = getNotifications(s);
   assertEqual(new Set(n.map((x) => x.id)).size, n.length, 'pas de doublon');
   for (const x of n) assert(Number.isInteger(x.nombre) && x.nombre > 0 && x.texte && x.icone, `entrée valide : ${x.id}`);

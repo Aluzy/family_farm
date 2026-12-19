@@ -510,11 +510,11 @@ if (typeof window !== 'undefined') setInterval(envoyerPosition, POS_MS);
 // actions qui changent la partie (actions.js, SOMMEIL_BLOQUEES), sauf celles-là. Dormir : par le bandeau.
 const CONSTRUIRE = new Set(['bloc', 'bloc-many', 'build-toggle', 'build-pick', 'build-tab', 'build-groupe', 'build-filtre', 'meuble-ok', 'build-level-menu', 'build-level', 'build-piece', 'build-gomme', 'build-tourner', 'build-peindre', 'build-tapisser', 'build-motif', 'meuble-peindre', 'build-sens', 'meuble-tourner', 'build-annuler', 'bloc-pipette', 'bloc-deplacer', 'etage-toggle']);
 // (E-5 : le potager ; E-6 : les bêtes ; E-7 : la cuisine, le Moulin, le frigo, la boîte, manger ; E-9 : les outils, le verger ; E-10 : la progression, l'Atelier, les appareils, planter un arbre)
-const FERME = new Set(['atelier-fabriquer', 'bloc-fabriquer', 'build-station', 'toggle', 'upgrade', 'maintain', 'repair', 'arbre-planter', 'arbre-case', 'arbre-oui', 'silo-agrandir', 'tool-use', 'axe-toggle', 'pick-toggle', 'scythe-toggle', 'rod-toggle', 'harvest-tree', 'start-recipe', 'cancel-queued', 'stop-recipe', 'station-niveau', 'mill-start', 'mill-cancel', 'eat', 'fridge-in', 'fridge-out', 'fridge-in-all', 'fridge-in-urgent', 'frigo-ranger', 'build-fridge', 'upgrade-fridge', 'boite-deposer', 'boite-reprendre', 'feed-hen', 'feed-all', 'shear', 'cow-herbs', 'mangeoire-remplir', 'buy-pasture', 'upgrade-poulailler', 'plant', 'plant-many', 'plant-all', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'hoe', 'hoe-many', 'hoe-toggle', 'hoe-take', 'tonnelet-remplir', 'compost-jeter', 'arrosage-engrais', 'engrais-many', 'engrais-toggle']);
+const FERME = new Set(['atelier-fabriquer', 'bloc-fabriquer', 'build-station', 'toggle', 'upgrade', 'arbre-planter', 'arbre-case', 'arbre-oui', 'silo-agrandir', 'tool-use', 'axe-toggle', 'pick-toggle', 'scythe-toggle', 'rod-toggle', 'harvest-tree', 'start-recipe', 'cancel-queued', 'stop-recipe', 'station-niveau', 'mill-start', 'mill-cancel', 'eat', 'fridge-in', 'fridge-out', 'fridge-in-all', 'frigo-ranger', 'build-fridge', 'upgrade-fridge', 'boite-deposer', 'boite-reprendre', 'feed-hen', 'feed-all', 'shear', 'cow-herbs', 'mangeoire-remplir', 'buy-pasture', 'upgrade-poulailler', 'plant', 'plant-many', 'plant-all', 'water', 'water-many', 'water-all', 'harvest', 'harvest-all', 'hoe', 'hoe-many', 'hoe-toggle', 'hoe-take', 'tonnelet-remplir', 'compost-jeter', 'arrosage-engrais', 'engrais-many', 'engrais-toggle']);
 const JAMAIS = /^(test-|do-import|do-new-game|ask-new-game|demarrer|accueil-)/;
 // (I9f : ce qui change la famille de la partie, ses habits, sa tente, ses animaux : à la partie solo ; le choix d'un lit,
 // lit-oui, l'est déjà : SOMMEIL_BLOQUEES)
-const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet-add', 'pet-save', 'pet-remove', 'fiche-case', 'fiche-equiper', 'fiche-tente']);
+const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet-add', 'pet-save', 'pet-remove', 'fiche-case', 'fiche-equiper']);
 export const FAMILLE_EN_LIGNE = 'En ligne, la famille, ses habits et ses animaux ne changent pas : on les change dans sa partie solo.';
 // (I9e : les commerces et le coffre commun d'une île en ligne : des commandes du monde, js/ui/commerce.js, js/ui/commun.js)
 const PAS_ENCORE_ILE = new Set(['vocation-projet-envoyer', 'vocation-projet-abandonner']);
@@ -623,12 +623,12 @@ const GESTES = {
   'arrosoir.remplir': 'a rempli l\'arrosoir', 'poules.nourrir': 'a nourri une poule', 'poules.toutNourrir': 'a nourri les poules',
   'poulailler.agrandir': 'a agrandi le Poulailler', 'etable.tondre': 'a tondu un mouton', 'etable.herbes': 'a changé le foin des vaches', 'etable.place': 'a acheté une place à l\'Étable', 'etable.mangeoire': 'a rempli la mangeoire de l\'Étable',
   'ramassage.prendre': 'a ramassé', 'cuisine.lancer': 'a lancé une recette', 'cuisine.annuler': 'a retiré une préparation', 'cuisine.arreter': 'a arrêté une préparation', 'moulin.moudre': 'a moulu du blé', 'moulin.annuler': 'a repris du blé',
-  'frigo.ranger': 'a rangé au frigo', 'frigo.sortir': 'a sorti du frigo', 'frigo.toutRanger': 'a tout rangé au frigo', 'frigo.urgent': 'a mis au frais', 'frigo.acheter': 'a acheté le frigo', 'frigo.agrandir': 'a agrandi le frigo',
+  'frigo.ranger': 'a rangé au frigo', 'frigo.sortir': 'a sorti du frigo', 'frigo.toutRanger': 'a tout rangé au frigo', 'frigo.acheter': 'a acheté le frigo', 'frigo.agrandir': 'a agrandi le frigo',
   'boite.deposer': 'a garni la boîte', 'boite.reprendre': 'a repris dans la boîte', 'manger': 'a mangé',
   'monde.recolter': 'a récolté sur l\'île', 'sac.poser': 'a pris un sac à provisions', 'sac.retirer': 'a rangé son sac', 'sac.remplir': 'a rempli son sac', 'sac.reprendre': 'a repris dans son sac',
   'outil.couper': 'a coupé du bois', 'outil.casser': 'a cassé un rocher', 'outil.caillou': 'a ramassé un caillou', 'outil.faucher': 'a fauché', 'outil.faucherAutour': 'a fauché', 'outil.pecher': 'a pêché', 'verger.cueillir': 'a cueilli des fruits',
   'atelier.fabriquer': 'a fabriqué à l\'Atelier', 'atelier.construire': 'a construit un atelier',
-  'appareil.basculer': 'a allumé ou éteint un appareil', 'appareil.ameliorer': 'a amélioré un appareil', 'appareil.entretenir': 'a entretenu un appareil', 'appareil.reparer': 'a réparé un appareil',
+  'appareil.basculer': 'a allumé ou éteint un appareil', 'appareil.ameliorer': 'a amélioré un appareil',
   'arbre.planter': 'a planté un arbre', 'massif.cueillir': 'a cueilli des fleurs',
   'port.vendre': 'a vendu au port',
   'nuit.partagee': 'tout le monde a dormi : la nuit est passée',

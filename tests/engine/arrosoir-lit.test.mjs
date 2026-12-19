@@ -148,7 +148,7 @@ test('F8 : un geste arrose la forme du niveau (une charge par parcelle, un geste
 
 test('F7 : une vieille partie, sa cruche de l\'inventaire et son eau, retrouve l\'arrosoir', () => {
   const s = garden();
-  s.inventaire.cruche = [{ qty: 1, nightsLeft: null, origin: 'atelier' }];
+  s.inventaire.cruche = [{ qty: 1, origin: 'atelier' }];
   s.cruche = { ml: 4000 };
   s.compagnon = { ...s.compagnon, ml: 3000 };
   s.didacticielIle = { etape: 3, fini: false, passees: ['cruche'] };

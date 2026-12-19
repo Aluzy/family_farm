@@ -3,10 +3,9 @@
    Lancer seul : node --test tests/engine/divers.test.mjs (ou node tests/run-tests.mjs divers).
    ========================================================================== */
 
-import { addItem, aidant, aideAFaire, aideBetes, buyFurniture, collectLeftovers, COMPTA_MAX, comptaRecente, countItem, createInitialState, DATA, earn, ecouterJournal, findPlot, furnitureCount, furnitureMax, meublesBonheur, harvest, hensToFeed, layEggs, makeSheep, memberPerso, noteCompta, pickUp, piles, posteCompta, removeMember, setMemberProfile, testBatir } from '../../js/engine/index.js';
+import { addItem, aidant, aideAFaire, aideBetes, collectLeftovers, COMPTA_MAX, comptaRecente, countItem, createInitialState, DATA, earn, ecouterJournal, findPlot, furnitureCount, furnitureMax, meublesBonheur, harvest, hensToFeed, layEggs, makeSheep, memberPerso, noteCompta, pickUp, piles, posteCompta, removeMember, setMemberProfile, testBatir } from '../../js/engine/index.js';
 import {
-  assert, assertEqual, garden, partie, plantRipe, reach, test, testBase,
-} from './aide.mjs';
+  assert, assertEqual, garden, partie, plantRipe, reach, test, testBase, buyFurniture } from './aide.mjs';
 
 test('meubles : achat au Marché, limites selon la famille, la cible du bonheur', () => {
   const s = createInitialState();

@@ -169,8 +169,6 @@ export const GAME_ACTIONS = {
   'rod-toggle': 'Ranger la canne à pêche',
   'scythe-toggle': 'Ranger la faux',
   'upgrade-fridge': 'Améliorer ou agrandir',
-  'maintain': 'Entretenir un appareil',
-  'repair': 'Réparer un appareil',
   'eat': 'Manger un en-cas',
   'fridge-in': 'Utiliser le réfrigérateur',
   'boite-deposer': 'Remplir la boîte à nourriture',
@@ -191,14 +189,12 @@ export const GAME_ACTIONS = {
   'commerce-commander': 'Commander à un commerce',
   'commerce-lettres': 'Choisir les lettres de l\'enseigne d\'un commerce',
   'fridge-in-all': 'Utiliser le réfrigérateur',
-  'fridge-in-urgent': 'Utiliser le réfrigérateur',
   'frigo-ranger': 'Utiliser le réfrigérateur',
   'fridge-out': 'Utiliser le réfrigérateur',
   'toggle': 'Allumer ou éteindre un appareil',
   // fiche 11 : l'équipement de la famille, le sac à provisions
   'fiche-case': 'Équiper la famille',
   'fiche-equiper': 'Équiper la famille',
-  'fiche-tente': 'Porter ou ranger la tente (le bivouac, le récit)',
   // fiche 17 : la cruche remplie au puits, choisir son lit
   'lit-oui': 'Choisir son lit',
   'lit-lever': 'Se lever',

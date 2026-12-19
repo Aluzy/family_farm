@@ -2,7 +2,7 @@ import { hache } from './hache.js';
 import { grainesDuPlat } from './ile/effets-plats.js';
 import { DATA, roundPct } from './catalog.js';
 import { EPS, randomInt } from './base.js';
-import { fail, marcheFerme, marcheOuvert, NO_COINS, pay } from './devices.js';
+import { fail } from './devices.js';
 import { countWithSilo, takeWithSilo } from './animals.js';
 import { deposit } from './ramassage.js';
 import { bumpCounter, noteCropHarvested, noteWatered } from './campaign.js';
@@ -277,16 +277,6 @@ export function hasHoe(state) {
   return !!(state.potager && state.potager.houe);
 }
 
-// L'ancien achat de la houe au Marché (gardé pour les tests ; l'Atelier la fabrique).
-export function buyHoe(state) {
-  if (hasHoe(state)) return fail('Tu as déjà une houe.');
-  if (!marcheOuvert(state)) return fail(`La houe se fabrique à l'Atelier. ${marcheFerme(state)}`);
-  const cost = DATA.HOUE.PRIX;
-  if (!pay(state, cost, 'Achat : Houe')) return fail(NO_COINS);
-  state.potager.houe = true;
-  return { ok: true, cost };
-}
-
 // Une culture plantée et pas encore mûre : la houe l'arrache (la parcelle redevient de la terre nue, la graine est
 // perdue) ; mûre, on la récolte d'abord (la vigne : on la vendange). → { action: 'arracher', ok, raison } ou null.
 function arracheStatus(state, p) {
@@ -493,7 +483,6 @@ export function plantPlot(state, plot, culture, auto = false) {
   noterSemis(state, plot);   // (F24 : la houe, l'agriculture, la lune du semis)
   if (!auto) spendEnergy(state, 'planter');
   gainActionXp(state, 'planter', 1, auto);
-  if (culture === DATA.SILO.ITEM) bumpCounter(state, 'semisBle', 1); // version 1.12 : chapitre 2
   bumpCounter(state, 'semis', 1); // FLU-42 : chapitre 1
   return { ok: true };
 }
@@ -648,27 +637,9 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   // (la vigne garde son semis, pas son eau ni son engrais)
   if (def.vivace && plot.note) Object.assign(plot.note, { arrosoir: null, engrais: false });
   else delete plot.note;
-  if (items.carotte) bumpCounter(state, 'carottes', items.carotte); // Lot 9
   if (!auto) spendEnergy(state, 'recolter');
   gainActionXp(state, 'recolter', 1, auto); // version 1.7
   return { ok: true, culture, items, aRamasser, ...(Object.keys(notes).length ? { notes } : {}) };
-}
-
-// Deuxième étape nocturne : +1 stade si la parcelle a été arrosée (jusqu'au
-// dernier stade), puis remise à zéro de l'arrosage.
-// La pousse de la nuit (state.day : le jour qui s'achève) : un stade par plante arrosée. À la
-// nouvelle lune, LUNE.POUSSE_NOUVELLE stade (0 : rien ne pousse) ; à la lune croissante, une
-// plante qui pousse a LUNE.POUSSE_CHANCE % de chances de gagner un stade de plus.
-//
-// Version des cycles : la pousse n'a plus lieu à minuit (growAll ne sert plus qu'aux essais) ;
-// chaque plante gagne son stade POUSSE_HEURES heures d'horloge après son arrosage (growDue).
-export function growAll(state) {
-  const now = absoluteHours(state);
-  for (const p of allPlots(state)) {
-    if (p.culture && p.arrose && p.stade < maxStage(p)) p.stade = stadeGagne(state, p, now);
-    p.arrose = false;
-    delete p.engrais;
-  }
 }
 
 /* ---------- B-2 : la pousse, calculable depuis l'heure ---------- */

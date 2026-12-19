@@ -1,5 +1,5 @@
 import { DATA } from './catalog.js';
-import { fail, NO_COINS, pay } from './devices.js';
+import { fail } from './devices.js';
 import { houseRepaired } from './depart.js';
 import { adultCount, childCount } from './family.js';
 import { addItem } from './inventory.js';
@@ -46,12 +46,4 @@ export function ajouterMeuble(state, id) {
   return { ok: true, bonheur: def.bonheur || 0, nombre: state.meubles[id], aPoser: true };
 }
 
-// L'ancien achat au Marché (gardé pour les tests ; plus aucune fenêtre ne vend de meuble).
-export function buyFurniture(state, id) {
-  const refus = meubleRefus(state, id);
-  if (refus) return fail(refus);
-  const def = DATA.MEUBLES[id];
-  if (!pay(state, def.prix, `Meuble : ${def.nom}`)) return fail(NO_COINS);
-  return { ...ajouterMeuble(state, id), cost: def.prix };
-}
 

@@ -373,7 +373,7 @@ test('le bûcheron replante des arbres, le faucheur de l\'herbe, là où ils ont
     const { s, V: [v] } = ile();
     donnerOutil(s, v.id, outil); attribuer(s, v.id, tache);
     const I = ileDeLaPartie(s), avant = I.semis.size;
-    sacDuVillageois(v).items[graine] = [{ qty: 4, nightsLeft: null, origin: 'produit' }];
+    sacDuVillageois(v).items[graine] = [{ qty: 4, origin: 'produit' }];
     // (l'herbe pousse en 2 nuits : chaque graine en terre est comptée le jour où elle y est)
     let plantes = 0, plus = false;
     for (let k = 0; k < 3; k++) {

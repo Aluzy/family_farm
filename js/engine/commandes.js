@@ -79,8 +79,7 @@
      moulin.annuler   { }                       reprendre le blé du Moulin
      frigo.ranger     { objet, quantite }       mettre au réfrigérateur ; frigo.sortir : l'en sortir
      frigo.sortir     { objet, quantite }
-     frigo.toutRanger { }                       « Tout ranger » ; frigo.urgent : ce qui périme bientôt
-     frigo.urgent     { }
+     frigo.toutRanger { }                       « Tout ranger »
      frigo.acheter    { }                       le réfrigérateur ; frigo.agrandir : le niveau suivant
      frigo.agrandir   { }
      boite.deposer    { objet, quantite }       la boîte à nourriture du foyer ; boite.reprendre
@@ -109,9 +108,7 @@
      atelier.fabriquer { recette }              une recette de l'Atelier (un bloc, un outil, un meuble…)
      atelier.construire { station }             construire un atelier qui s'achète (la Presse)
      appareil.basculer  { appareil }            allumer ou éteindre un appareil
-     appareil.ameliorer { appareil }            son niveau suivant ; appareil.entretenir, appareil.reparer
-     appareil.entretenir { appareil }
-     appareil.reparer { appareil }
+     appareil.ameliorer { appareil }            son niveau suivant
      arbre.planter    { sorte, case }           planter un arbre (un plant, une graine) ou semer une fleur sur une case
    Les machines de l'Atelier et ce qui traîne au sol (E-13, sans inverse) :
      botteleuse.verser { case }                 jeter ses fibres dans l'entonnoir d'une botteleuse
@@ -180,7 +177,7 @@ import { deposerCommande } from './commande-voilier.js';
 import { ameliorerCoffre, deposerAuCoffre, envoyerDuCoffre, poserDuSac, reprendreDuCoffre, toutDeposer } from './rangement.js';
 import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
-import { fail, maintainDevice, repairDevice, toggleDevice, upgradeDevice } from './devices.js';
+import { fail, toggleDevice, upgradeDevice } from './devices.js';
 import {
   blocAt, blocDessus, casesCouvertes, deplacerBloc, hauteurPile, matiereDessus, poserBloc, rehausser,
   peindreBloc, reprendreBloc, sensBloc, solAt, basculerPortail, tournerBloc,
@@ -202,7 +199,7 @@ import { nomsDe } from './noms.js';
 import { engraisser, jeterAuCompost } from './compost.js';
 import { chargerStation } from './ile/station-arrosage.js';
 import { ameliorerStation, buildStation, cancelMilling, cancelQueued, startMilling, startRecipe, stopCurrent } from './kitchen.js';
-import { buildFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, upgradeFridge } from './fridge.js';
+import { buildFridge, moveAllToFridge, moveFromFridge, moveToFridge, upgradeFridge } from './fridge.js';
 import { deposerBoite, reprendreBoite } from './repas.js';
 import { eatSnack } from './family.js';
 import { castLine, chopTree, mineRock, ramasserCaillou, ramasserMorceau, scytheAround, scytheGrass } from './outils.js';
@@ -637,7 +634,6 @@ export const COMMANDES = {
   'frigo.ranger': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => moveToFridge(state, objet, quantite) },
   'frigo.sortir': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => moveFromFridge(state, objet, quantite) },
   'frigo.toutRanger': { args: {}, executer: (state) => moveAllToFridge(state) },
-  'frigo.urgent': { args: {}, executer: (state) => moveExpiringToFridge(state) },
   'frigo.acheter': { args: {}, executer: (state) => buildFridge(state) },
   'frigo.agrandir': { args: {}, executer: (state) => upgradeFridge(state) },
   'boite.deposer': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => deposerBoite(state, objet, quantite) },
@@ -674,8 +670,6 @@ export const COMMANDES = {
   'atelier.construire': { args: { station: 'station' }, executer: (state, { station }) => buildStation(state, station) },
   'appareil.basculer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => toggleDevice(state, appareil) },
   'appareil.ameliorer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => upgradeDevice(state, appareil) },
-  'appareil.entretenir': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => maintainDevice(state, appareil) },
-  'appareil.reparer': { args: { appareil: 'appareil' }, executer: (state, { appareil }) => repairDevice(state, appareil) },
   'arbre.planter': { args: { sorte: 'sorte', case: 'case' }, executer: (state, { sorte, case: c }) => planterIci(state, sorte, c) },
   'botteleuse.verser': { args: { case: 'case' }, executer: (state, { case: c }) => verserFibres(state, c) },
   'botteleuse.sortir': { args: { case: 'case' }, executer: (state, { case: c }) => sortirBotte(state, c, null) },

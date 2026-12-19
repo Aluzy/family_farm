@@ -1,5 +1,5 @@
 import { DATA } from './catalog.js';
-import { GENERATEUR_VERSION, STATE_VERSION } from './base.js';
+import { STATE_VERSION } from './base.js';
 import { startFarm } from './devices.js';
 import { addItem, countItem, listeCoffres, lotsFromCounts, poserAuSol } from './inventory.js';
 import { familyNumbers, makeMember, newNightStats } from './family.js';
@@ -75,7 +75,7 @@ function startLot8() {
   return {
     serre: { construit: false, parcelles: [] },
     verger: { construit: false, places: DATA.VERGER.EMPLACEMENTS_DEPART, achetes: 0, compteur: 0, arbres: [] },
-    frigo: { construit: false, niveau: 1, appareil: null, items: {}, alimenteMs: 0, eveilMs: 0, panneNuit: false, alimente: true },
+    frigo: { construit: false, niveau: 1, appareil: null, items: {}, alimente: true },
   };
 }
 
@@ -142,7 +142,7 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
     ...startLot9(),
     ...startLot11(),
   };
-  s.carte = { graine: graineDeLaPartie(s), generateur: GENERATEUR_VERSION };
+  s.carte = { graine: graineDeLaPartie(s) };
   // les régions du monde vues (terrain.js, voirRegion) : celles de la ferme d'office, puis celles
   // où le personnage entre ; ce qu'il a pris dans le monde (monde-recolte.js, fiche 6a) ; les
   // hameaux où il est allé (monde-hameaux.js, fiche 7a) ; leurs habitants (habitants.js, fiche 7b) ;
@@ -218,6 +218,48 @@ function rendreLArbre(state) {
   }
 }
 
+// La péremption et l'usure s'en vont : chaque lot (du sac, des coffres, du frigo, de la boîte, des sacs des
+// villageois…) perd ses nuits, et les lots devenus pareils (même origine, même note) se regroupent ; le frigo
+// oublie son temps alimenté ; la nuit, ce qui avait péri ; les appareils, leur usure (un appareil en panne se
+// rallume).
+function oublierPeremption(state) {
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const estLot = (l) => objet(l) && typeof l.qty === 'number' && 'nightsLeft' in l;
+  const parcourir = (v, profondeur) => {
+    if (profondeur > 12) return;
+    if (Array.isArray(v)) {
+      if (v.length && v.every(estLot)) {
+        const out = [];
+        for (const l of v) {
+          delete l.nightsLeft;
+          const same = out.find((o) => o.origin === l.origin && (o.etoiles || 1) === (l.etoiles || 1));
+          if (same) same.qty += l.qty;
+          else out.push(l);
+        }
+        out.sort((a, b) => (a.etoiles || 1) - (b.etoiles || 1));
+        v.splice(0, v.length, ...out);
+        return;
+      }
+      for (const x of v) if (x && typeof x === 'object') parcourir(x, profondeur + 1);
+    } else if (objet(v)) {
+      for (const x of Object.values(v)) if (x && typeof x === 'object') parcourir(x, profondeur + 1);
+    }
+  };
+  // (tout l'état, sauf la carte et ce qui est posé dessus : ni lots ni nuits)
+  const SANS = new Set(['carte', 'blocs', 'sols', 'blocsDessus', 'hauteurs', 'rehausses', 'etage', 'solsEtage', 'solsHauts', 'monde', 'fantomes']);
+  for (const [k, v] of Object.entries(state)) if (!SANS.has(k) && v && typeof v === 'object') parcourir(v, 0);
+  if (objet(state.frigo)) { delete state.frigo.alimenteMs; delete state.frigo.eveilMs; delete state.frigo.panneNuit; }
+  if (objet(state.nuit)) { delete state.nuit.perdus; delete state.nuit.composte; if (objet(state.nuit.frigo)) delete state.nuit.frigo.vieillis; }
+  const appareils = [...(Array.isArray(state.panneaux) ? state.panneaux : []), ...(Array.isArray(state.batteries) ? state.batteries : [])];
+  if (objet(state.frigo) && objet(state.frigo.appareil)) appareils.push(state.frigo.appareil);
+  for (const d of appareils) {
+    if (!objet(d) || !('usure' in d || 'usureMs' in d)) continue;
+    if (d.usure >= 100) d.allume = true; // (en panne, il s'était éteint)
+    delete d.usure;
+    delete d.usureMs;
+  }
+}
+
 const SACS_RENDUS = { sac_petit: { fibre: 6 }, sac_grand: { laine: 3, fibre: 6 } };
 function defaireSacsAProvisions(state) {
   const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -232,6 +274,12 @@ function defaireSacsAProvisions(state) {
     }
   }
   if (objet(q) && 'sac' in q && estPartieIle(state)) delete q.sac;
+  // (la tente portée et le bivouac du récit s'en vont : la tente portée revient au sac, à poser sur l'île)
+  if (objet(q) && 'tente' in q) {
+    if (q.tente === true) addItem(state, 'tente', 1);
+    delete q.tente;
+  }
+  delete state.bivouac;
   for (const store of [state.inventaire, ...listeCoffres(state, true).map((k) => k.items)]) {
     if (!objet(store)) continue;
     for (const sac of Object.keys(SACS_RENDUS)) {
@@ -383,9 +431,7 @@ export function reparerPartie(old) {
   // dépend, refait plus bas pour la ferme de la partie s'il a fallu le remettre ; ses valeurs sont
   // copiées, jamais prêtées)
   const depart = modeleDepart || (modeleDepart = createInitialState(seed, { sansFerme: true }));
-  if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }), generateur: GENERATEUR_VERSION };
-  // (le numéro du générateur perdu : le premier, celui de toutes les parties faites avant qu'il soit noté)
-  else if (!state.carte.ile && !(Number.isInteger(state.carte.generateur) && state.carte.generateur >= 1)) state.carte = { ...state.carte, generateur: 1 };
+  if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }) };
   const remis = new Set();
   const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const juste = (v, d) => {
@@ -482,6 +528,7 @@ export function reparerPartie(old) {
   // (F21 : le sac à provisions s'en va. Porté, ce qu'il contient revient au sac du joueur ; chaque sac à provisions,
   // porté, au sac ou au coffre, rend ce qu'il a coûté à l'Atelier)
   defaireSacsAProvisions(state);
+  oublierPeremption(state);
   defaireCharrettes(state);
   // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne
   // l'a ni posé ni en main ; une partie neuve est notée l'avoir reçu, installerIle)

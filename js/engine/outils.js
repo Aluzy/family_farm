@@ -1,8 +1,8 @@
 import { niveauDef, niveauOutil } from './ile/niveaux-outils.js';
 import { DATA } from './catalog.js';
 import { nextRandom, randomInt } from './base.js';
-import { canPay, fail, marcheFerme, marcheOuvert, NO_COINS, spend } from './devices.js';
-import { buyHoe, hasHoe, rockGone, treeGone } from './crops.js';
+import { fail } from './devices.js';
+import { hasHoe, rockGone, treeGone } from './crops.js';
 import { addItem, casesDuSac, placeDansLeSac, sacLimite } from './inventory.js';
 import { farmSeed, farmTerrain, regionVue } from './terrain.js';
 import { gainActionXp } from './levels.js';
@@ -12,7 +12,6 @@ import { casesBaties } from './blocs.js';
 import { hache as hacheGraine } from './hache.js';
 import { noter } from './journal.js';
 import { chevalMonte, vitesseCheval } from './cheval.js';
-import { bumpCounter } from './campaign.js';
 import { noterObjectif } from './objectifs-compte.js';
 import { estPartieIle } from './ile/jeu.js';
 import { clockHours } from './clock.js';
@@ -55,24 +54,6 @@ export function selectedTool(state) {
 function outils(state) {
   if (!state.outils || typeof state.outils !== 'object') state.outils = { hache: false, pioche: false, canne: false, choisi: 'houe' };
   return state.outils;
-}
-
-// L'ancien achat d'un outil au Marché (gardé pour les tests ; l'Atelier les fabrique). Le premier outil acheté devient celui
-// choisi s'il n'y en avait pas.
-export function buyTool(state, id) {
-  const def = toolDef(id);
-  if (!def) return fail('Outil inconnu.');
-  if (id === 'houe') return buyHoe(state);
-  const un = def.ARTICLE === 'un';
-  if (hasTool(state, id)) return fail(`Tu as déjà ${un ? 'un' : 'une'} ${def.NOM.toLowerCase()}.`);
-  if (!marcheOuvert(state)) return fail(`${un ? 'Le' : 'La'} ${def.NOM.toLowerCase()} se fabrique à l'Atelier. ${marcheFerme(state)}`);
-  if (!canPay(state, def.PRIX)) return fail(NO_COINS);
-  const avant = selectedTool(state);
-  spend(state, def.PRIX, `Achat : ${def.NOM}`);
-  const o = outils(state);
-  o[id] = true;
-  if (!avant) o.choisi = id;
-  return { ok: true, cost: def.PRIX };
 }
 
 // Combien de fois plus vite il se déplace sur la carte (1 à pied, plus à cheval).
@@ -195,7 +176,6 @@ export function cutBushCases(state) {
 function cutBush(state, id, b, ou, fort) {
   const H = DATA.HACHE, B = H.BUISSONS;
   if (bushCut(state, id)) return fail('Ce buisson est déjà coupé.');
-  const f = force(fort);
   if (!canAfford(state, 'couper')) return fail(TIRED);
   const o = outils(state);
   if (!o.buissons || typeof o.buissons !== 'object') o.buissons = {};
@@ -776,7 +756,6 @@ export function castLine(state, eau, coin = null) {
     p.prises[eau] = (p.prises[eau] || 0) + 1;
     const pris = 1 + (savoirDuGeste(state, false) ? produitDeCompetence(state, 'peche') : 0);
     addItem(state, poisson, pris);
-    if (eau === 'mer') bumpCounter(state, 'pecheMer', 1);   // (la campagne, fiche 9b : pêcher dans la mer)
     noter('ramasse', { item: poisson, n: pris });
     gainActionXp(state, 'pecher', 1, false, false);
   }

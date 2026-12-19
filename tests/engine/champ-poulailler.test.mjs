@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/champ-poulailler.test.mjs (ou node tests/run-tests.mjs champ-poulailler).
    ========================================================================== */
 
-import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, expiringSoon, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, shelfLife, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
+import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isPerishable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, boite, fillCows, fillSheep, garden, growZone, ml, pature, ranch, reach, setInv, test,
   remplir,
@@ -21,9 +21,8 @@ test('DATA Lot 4 : Silo, Poulailler, poule, blé, tournesol et œuf (plus de Cha
   assertEqual(cropProduct('tournesol'), 'graine_tournesol');
   assertEqual(cropProduct('ble'), 'ble');
   // Lot 12 : prix de vente de l'œuf doublé (2 → 4).
-  assertEqual([DATA.OBJETS.oeuf.energie, DATA.OBJETS.oeuf.prix, shelfLife('oeuf')], [scaleEnergie(10), 4, 6]);
-  assertEqual(shelfLife('ble'), 10, 'le blé périme dans l\'inventaire, jamais au Silo');
-  assertEqual(shelfLife('graine_tournesol'), null);
+  assertEqual([DATA.OBJETS.oeuf.energie, DATA.OBJETS.oeuf.prix, isPerishable('oeuf')], [scaleEnergie(10), 4, true]);
+  assertEqual([isPerishable('ble'), isPerishable('graine_tournesol')], [true, false]);
 });
 
 test('Marché – onglet Graines : isGraineComptoir()', () => {
@@ -168,7 +167,6 @@ test('Silo : le blé récolté va d\'abord au Silo, le surplus déborde dans l\'
   assertEqual([s.silo.ble, countItem(s, 'ble')], [C - 4, 0]);
   harvest(s, 'potager-3');
   assertEqual([s.silo.ble, countItem(s, 'ble')], [C, 4], 'plein, surplus de 4 dans l\'inventaire');
-  assertEqual(lotsOf(s, 'ble')[0].nightsLeft, 10, 'le blé de l\'inventaire périme');
   assertEqual(wheatTotal(s), C + 4);
   // sans Silo, tout va dans l'inventaire
   const t = ranch({ silo: false });
@@ -339,7 +337,6 @@ test('ponte : les œufs sont pondus après la pousse et avant la péremption', (
   s.awakeMs = 30000;
   const report = sleep(s);
   assertEqual(countItem(s, 'oeuf'), 4);
-  assertEqual(lotsOf(s, 'oeuf')[0].nightsLeft, 5, 'pondu avant la péremption : il a déjà perdu une nuit sur 6');
   assertEqual(report.oeufs, 4);
   assertEqual(report.bleConsomme, 2, '4 poules : 2 blé');
   assertEqual(report.poules, 4);
@@ -492,24 +489,6 @@ test('rapport de réveil Lot 4 : œufs pondus et blé consommé', () => {
 });
 
 /* ---------- réserve de semences retirée, blé au Silo, Étable, « Tout ranger » ---------- */
-
-test('blé : au Silo il ne périme jamais, dans l\'inventaire il périme en 10 nuits', () => {
-  const s = ranch();
-  setInv(s, { conserve: 500 });
-  const C = siloCapacity(s);
-  s.silo.ble = C; // Silo plein
-  addItem(s, 'ble', 5);
-  assertEqual(lotsOf(s, 'ble')[0].nightsLeft, 10);
-  for (let i = 0; i < 9; i++) {
-    s.awakeMs = 30000;
-    sleep(s);
-  }
-  assertEqual([s.silo.ble, countItem(s, 'ble'), expiringSoon(s).ble], [C, 5, 5], 'le Silo est plein : le blé de l\'inventaire vieillit');
-  s.awakeMs = 30000;
-  const r = sleep(s);
-  assertEqual([s.silo.ble, countItem(s, 'ble')], [C, 0], 'le Silo, lui, n\'a rien perdu');
-  assertEqual(r.perimes.ble, 5);
-});
 
 test('blé : le Silo se remplit avec le blé de l\'inventaire (la nuit, à l\'amélioration, à l\'achat)', () => {
   const s = ranch();

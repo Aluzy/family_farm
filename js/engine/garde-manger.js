@@ -2,7 +2,7 @@ import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalo
 import { preparationEnDouble, produitDeCompetence } from './competences.js';
 import { fail } from './devices.js';
 import { puitsPose } from './arrosoir.js';
-import { countItem, freshLot, isFridgeable, keepLots, listeCoffres, lotList, lotRank, prendreAuCoffre, pullLots, pushLots } from './inventory.js';
+import { countItem, freshLot, isFridgeable, keepLots, listeCoffres, lotList, prendreAuCoffre, pullLots, pushLots } from './inventory.js';
 import { pupitreDuChef } from './blocs.js';
 import { boiteCounts, boitePosee, deposerBoite, placeBoite, rangementCommun, rangementDe, reprendreBoite } from './repas.js';
 import { fridgeCounts, fridgeRoom, moveToFridge } from './fridge.js';
@@ -430,7 +430,7 @@ export function servirLaTable(state, besoin) {
     for (const o of Object.keys(G.store)) {
       const def = DATA.OBJETS[o], lots = lotList(G.store, o);
       if (!def || !def.mangeable || !(def.energie > 0) || lots.reduce((t, l) => t + l.qty, 0) <= 0) continue;
-      const cle = [servis[o] || 0, -dishHappiness(o), lotRank(lots[0]), -def.energie, o];
+      const cle = [servis[o] || 0, -dishHappiness(o), -def.energie, o];
       if (!best || compare(cle, best.cle) < 0) best = { o, cle };
     }
     if (!best) break;

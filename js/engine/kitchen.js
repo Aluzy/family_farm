@@ -1,12 +1,10 @@
 import { DATA, ingredientOptions, recipeOutput, recipeOutputQty } from './catalog.js';
 import { EPS, unlockTab } from './base.js';
-import { buildWith, efficiency, fail, isBroken, makeDevice, NO_COINS, pay, perSecond } from './devices.js';
+import { buildWith, fail, NO_COINS, pay } from './devices.js';
 import { puitsPose } from './arrosoir.js';
-import { drawEnergy } from './energy.js';
 import { addItem, aPortee, avecPortee, porteeRayon } from './inventory.js';
 import { casesPosees } from './etage.js';
 import { pupitreDuChef } from './blocs.js';
-import { availableEnergy } from './fridge.js';
 import { countWithSilo, storeWheat, storeWithSilo, takeWheat, takeWithSilo, wheatTotal } from './animals.js';
 import { noteRecipeDone } from './campaign.js';
 import { gainActionXp } from './levels.js';
@@ -27,17 +25,9 @@ function queuedWheat(job) {
   return Math.max(0, Math.floor(Number(job.enAttente) || 0));
 }
 
-function isElectricStation(id) {
-  return !!DATA.STATIONS[id].electrique;
-}
-
-// Vitesse d'une préparation en % : 100 (version 1.8 : plus de productivité) ; pour
-// le Moulin et la Presse, le rendement de l'usure.
-function stationSpeed(state, id) {
-  const st = state.stations[id];
-  let v = 100;
-  if (isElectricStation(id) && st.appareil) v = Math.floor((v * efficiency(st.appareil)) / 100);
-  return v;
+// Vitesse d'une préparation en % : 100 (version 1.8 : plus de productivité).
+function stationSpeed() {
+  return 100;
 }
 
 // Secondes réelles restantes d'une préparation, arrondies à la seconde
@@ -314,7 +304,7 @@ export function millTimeLeft(state) {
 }
 
 // Moud `qty` blés au Moulin : 1 blé donne 1 farine (version 1.23 : plus de paille), en 5 s chacun
-// (mêmes temps, énergie et usure qu'une préparation du Moulin). Tout le blé
+// (mêmes temps et énergie qu'une préparation du Moulin). Tout le blé
 // demandé sort du stock tout de suite (l'inventaire d'abord, puis le Silo) ; il
 // se moud un par un, et la farine arrive au fur et à mesure. Si
 // le Moulin tourne déjà, le blé s'ajoute à la suite. Refusé si le Moulin n'est
@@ -356,45 +346,11 @@ export function cancelMilling(state) {
 export function runCooking(state, dtMs) {
   if (!state.stations) return;
   for (const id of Object.keys(DATA.STATIONS)) {
-    if (isElectricStation(id)) continue;
     const st = state.stations[id];
     if (!st || !st.construit || !st.tache) continue;
     st.tache.resteMs -= Math.floor((dtMs * stationSpeed(state, id)) / 100);
     if (st.tache.resteMs <= 0) completeTask(state, id);
   }
-}
-
-// Moulin et Presse : appareils électriques au sens du Lot 1. Ils tirent leur
-// énergie par drawEnergy (batteries en sens inverse). Éteints ou en panne, ils
-// ne font rien ; sans énergie, ils sont en pause ; avec peu d'énergie, ils
-// avancent au prorata. Ils s'usent seulement quand ils tournent (voir tick).
-export function runElectricStation(state, id, dtMs) {
-  const st = state.stations && state.stations[id];
-  if (!st || !st.appareil) return;
-  const d = st.appareil;
-  d.conso = 0;
-  if (!st.tache || !d.allume || isBroken(d)) return;
-  const speed = stationSpeed(state, id);
-  if (!(speed > 0)) return;
-  // ms de marche nécessaires pour finir, puis ms que l'énergie disponible
-  // permet (whParS Wh/s = whParS mWh par ms).
-  const whParS = DATA.STATIONS[id].whParS;
-  let left = dtMs;
-  let got = 0;
-  while (left > 0 && st.tache) {
-    const job = st.tache;
-    const needMs = Math.ceil((job.resteMs * 100) / speed);
-    const runMs = Math.min(left, needMs, Math.floor(availableEnergy(state) / whParS));
-    if (runMs <= 0) break;
-    got += drawEnergy(state, runMs * whParS);
-    job.resteMs = runMs >= needMs ? 0 : job.resteMs - Math.floor((runMs * speed) / 100);
-    left -= runMs;
-    if (job.resteMs > 0) break;
-    // Un lot de blé au Moulin : le blé suivant profite du temps qui reste dans ce pas.
-    const out = completeTask(state, id);
-    if (!out || !out.suite) break;
-  }
-  d.conso = perSecond(got, dtMs);
 }
 
 // Étape nocturne : toute préparation en cours se termine immédiatement, puis
@@ -437,12 +393,10 @@ export function buildStation(state, id) {
   return buildWith(state, id, opts, () => { openStation(state, id); });
 }
 
-// Pose la station dans l'état (sans payer) : appareil pour les stations
-// électriques, onglets débloqués.
+// Pose la station dans l'état (sans payer) : les onglets débloqués.
 export function openStation(state, id) {
   const def = DATA.STATIONS[id];
   const st = state.stations[id];
   st.construit = true;
-  if (def.electrique && !st.appareil) st.appareil = makeDevice(id, id, def.prixConstruction);
   for (const tab of def.debloque || []) unlockTab(state, tab);
 }

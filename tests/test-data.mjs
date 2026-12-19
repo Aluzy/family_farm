@@ -47,15 +47,16 @@ test('les notes ("//clé") sont retirées à tous les niveaux', () => {
   eq(reste, []);
 });
 
-test('compileData() : la conservation rejoint la table du moteur', () => {
+test('compileData() : les aliments frais rejoignent la table du moteur', () => {
   const c = compileData(DATA);
-  eq([c.CONSERVATION.tomate, c.CONSERVATION.pain, c.CONSERVATION.confiture_fraises], [5, 7, null]);
-  eq('farine' in c.CONSERVATION, false, 'la farine ne périme pas : absente de la table');
-  eq(c.CONSERVATION.ble, 10, 'le blé de l\'inventaire périme en 10 nuits (celui du Silo, jamais)');
-  eq(['conservation' in c.OBJETS.tomate, 'conservation' in c.RECETTES.pain], [false, false]);
+  eq([c.FRAIS.tomate, c.FRAIS.pain, c.FRAIS.confiture_fraises], [true, true, false]);
+  eq('farine' in c.FRAIS, false, 'la farine n\'est pas un aliment frais : absente de la table');
+  eq(c.FRAIS.ble, true);
+  eq(['frais' in c.OBJETS.tomate, 'frais' in c.RECETTES.pain], [false, false]);
+  eq('CONSERVATION' in c, false);
   // F2 (docs/jeu.md § 16) : plus d'arbre des technologies, toutes les recettes sont ouvertes
   eq('ARBRE' in c, false);
-  eq(DATA.OBJETS.tomate.conservation, 5, 'les données lues ne sont pas modifiées');
+  eq(DATA.OBJETS.tomate.frais, true, 'les données lues ne sont pas modifiées');
 });
 
 /* ---------- le chantier « l'île à bâtir », fiche I4 : les prix des filières ---------- */
@@ -98,14 +99,15 @@ const recette = (extra = {}) => ({ nom: 'Tarte aux poires', icone: '🥧', stati
 
 test('une nouvelle recette bien écrite passe', () => {
   eq(errorsAfter((d) => { d.RECETTES.tarte_poires = recette(); }), []);
-  eq(errorsAfter((d) => { d.RECETTES.tarte_poires = recette({ conservation: null, ingredients: [{ item: 'pain', qte: 1 }, { ou: ['pomme', 'poire'], qte: 2 }] }); }), []);
+  eq(errorsAfter((d) => { d.RECETTES.tarte_poires = recette({ frais: false, ingredients: [{ item: 'pain', qte: 1 }, { ou: ['pomme', 'poire'], qte: 2 }] }); }), []);
 });
 refuse('recette : ingrédient inconnu', (d) => { d.RECETTES.tarte_poires = recette({ ingredients: [{ item: 'poires', qte: 3 }] }); }, 'RECETTES.tarte_poires.ingredients[0] : « poires »');
 refuse('recette : station inconnue', (d) => { d.RECETTES.tarte_poires = recette({ station: 'fourneau' }); }, 'station « fourneau » inconnue');
 refuse('atelier : action inconnue', (d) => { d.STATIONS.four.action = 'voler'; }, 'STATIONS.four : action « voler » inconnue');
 refuse('recette : quantité nulle', (d) => { d.RECETTES.tarte_poires = recette({ ingredients: [{ item: 'poire', qte: 0 }] }); }, 'qte doit être un entier supérieur à 0');
 refuse('recette : un plat ne peut pas porter le nom d\'un objet', (d) => { d.RECETTES.cafe = recette(); }, '« cafe » est déjà un objet');
-refuse('recette : conservation en texte', (d) => { d.RECETTES.tarte_poires = recette({ conservation: '7' }); }, 'conservation doit être un nombre entier');
+refuse('recette : frais en texte', (d) => { d.RECETTES.tarte_poires = recette({ frais: 'oui' }); }, 'frais');
+refuse('recette : l\'ancienne conservation est refusée', (d) => { d.RECETTES.tarte_poires = recette({ conservation: 7 }); }, 'la péremption est retirée');
 refuse('recette : transformation vers un objet inconnu', (d) => { d.RECETTES.jus = recette({ transformation: true, sortie: 'jus_pomme', qteSortie: 1 }); }, 'sortie « jus_pomme » inconnue');
 test('recettes en boucle', () => {
   const errors = errorsAfter((d) => { d.RECETTES.pain.ingredients.push({ item: 'pain_ail', qte: 1 }); });
@@ -119,7 +121,7 @@ refuse('objet : comestible sans énergie', (d) => { d.OBJETS.melon = { nom: 'Mel
 
 const culture = (extra = {}) => ({ nom: 'Melon', icone: '🍈', lieux: ['potager'], stades: 6, litres: 3, rendement: 4, graines: { item: 'graine_melon', mode: 'recolte', min: 1, max: 2 }, sprite: { r: 1, c: [0, 1, 2, 3], l: 24, h: 40 }, ...extra });
 const avecMelon = (d) => {
-  d.OBJETS.melon = { nom: 'Melon', icone: '🍈', energie: 9, prix: 2, mangeable: true, categorie: 'fruit', conservation: 5 };
+  d.OBJETS.melon = { nom: 'Melon', icone: '🍈', energie: 9, prix: 2, mangeable: true, categorie: 'fruit', frais: true };
   d.OBJETS.graine_melon = { nom: 'Graines de melon', icone: '🌱', prix: 1, mangeable: false, categorie: 'graine' };
 };
 test('une nouvelle culture bien écrite passe', () => {

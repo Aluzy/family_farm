@@ -2,9 +2,9 @@ import { DATA } from '../engine/catalog.js';
 import { estEquipement } from '../engine/equipement.js';
 import { effetTexte } from './fiche-membre.js';
 import { dishHappiness } from '../engine/bonheur.js';
-import { countItem, countSac, isFridgeable, isPerishable, lotsAccessibles, lotsOf, penalite } from '../engine/inventory.js';
+import { countItem, countSac, isFridgeable, isPerishable, lotsAccessibles, lotsOf } from '../engine/inventory.js';
 import { etatRangement } from '../engine/rangement.js';
-import { fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeRoom, fridgeUnits } from '../engine/fridge.js';
+import { fridgeCapacity, fridgeCount, fridgeCounts, fridgeLots, fridgeRoom, fridgeUnits } from '../engine/fridge.js';
 import { badgeEtoiles, sousPileHtml } from './etoiles.js';
 import { isUnlocked } from '../engine/campaign.js';
 import { sorteAPlanter } from '../engine/plantation.js';
@@ -18,7 +18,7 @@ import { pxText } from './pixel-art.js';
 import { tel } from './consent.js';
 import { morph } from './render.js';
 import { stageUsable } from './stage.js';
-import { accord, costLabel, itemsText, plural } from './common.js';
+import { costLabel, itemsText, plural } from './common.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
 import { estEpingle } from './sac-usage.js';
@@ -33,14 +33,6 @@ export function nightsLabel(n) {
 // « 4 jours » : la pousse d'une culture, un stade par cycle de 24 h d'horloge.
 export function daysLabel(n) {
   return plural(n, 'jour');
-}
-
-// Quantité d'un item qui périt à la prochaine nuit (lots à qui il reste 1 nuit).
-function expiringTonight(item) {
-  if (!penalite('PEREMPTION')) return 0;   // (B-1 : rien ne périme)
-  return lotsOf(state, item)
-    .filter((l) => l.nightsLeft === 1)
-    .reduce((t, l) => t + l.qty, 0);
 }
 
 const INVENTORY_TABS = [
@@ -84,19 +76,17 @@ export function inventoryTabsHtml() {
     .join('')}</div>`;
 }
 
-// Une case : le dessin, la quantité (police pixel, en bas à droite), et un point rouge si
-// une partie périt à la prochaine nuit. `lieu` : 'sac' (l'inventaire) ou 'frigo'. `o` (facultatif) :
+// Une case : le dessin, la quantité (police pixel, en bas à droite). `lieu` : 'sac' (l'inventaire) ou 'frigo'. `o` (facultatif) :
 // { action (au lieu d'ouvrir sa fiche : inv-item), choisi (la case est entourée), lots (F24 : ceux de la case, pour
 // le badge de sa meilleure note ; par défaut ceux du sac ou du frigo) }.
 export function slotHtml(item, n, lieu, o = {}) {
   const lots = o.lots || (lieu === 'frigo' ? fridgeLots(state, item) : lieu === 'sac' ? lotsOf(state, item) : []);
   const it = DATA.OBJETS[item];
-  const soon = lieu === 'sac' && isPerishable(item) ? expiringTonight(item) : 0;
-  const label = `${it.nom} : ${formatQty(n)}${lieu === 'frigo' ? ' au frais' : ''}${soon ? `, dont ${formatQty(soon)} ${accord(soon, 'périt', 'périssent')} cette nuit` : ''}`;
-  return `<button type="button" class="inv-slot${soon ? ' soon' : ''}${o.choisi ? ' choisi' : ''}" data-action="${o.action || 'inv-item'}" data-item="${item}" data-lieu="${lieu}" title="${it.nom}" aria-label="${label}"${o.action ? ` aria-pressed="${!!o.choisi}"` : ''}>` +
+  const label = `${it.nom} : ${formatQty(n)}${lieu === 'frigo' ? ' au frais' : ''}`;
+  return `<button type="button" class="inv-slot${o.choisi ? ' choisi' : ''}" data-action="${o.action || 'inv-item'}" data-item="${item}" data-lieu="${lieu}" title="${it.nom}" aria-label="${label}"${o.action ? ` aria-pressed="${!!o.choisi}"` : ''}>` +
     `<span class="inv-slot-icon" aria-hidden="true">${it.icone}</span>` +
     `<span class="inv-slot-qty">${pxText(String(Math.round(n)), 'light')}</span>` +
-    `${soon ? '<span class="inv-slot-soon" aria-hidden="true"></span>' : ''}${badgeEtoiles(item, lots)}</button>`;
+    `${badgeEtoiles(item, lots)}</button>`;
 }
 
 // « Tout ranger » : un seul bouton pour mettre au frigo tous les aliments frais.
@@ -113,13 +103,12 @@ function fridgeAllButton(items) {
 export function fridgeSlots(plus = '') {
   const f = state.frigo;
   if (!f.construit) {
-    return `<p class="hint">🧊 Pas encore de Réfrigérateur : construis-le ${stageUsable() ? 'dans les Installations (🏗️, dans le menu)' : 'dans l\'onglet Ferme'} (${costLabel(DATA.FRIGO.PRIX_CONSTRUCTION)}). ${penalite('PEREMPTION') ? 'Les aliments qui y sont rangés ne vieillissent plus.' : 'La famille y prend à manger.'}</p>`;
+    return `<p class="hint">🧊 Pas encore de Réfrigérateur : construis-le ${stageUsable() ? 'dans les Installations (🏗️, dans le menu)' : 'dans l\'onglet Ferme'} (${costLabel(DATA.FRIGO.PRIX_CONSTRUCTION)}). La famille y prend à manger.</p>`;
   }
   const counts = fridgeCounts(state);
   const items = Object.keys(DATA.OBJETS).filter((k) => counts[k] > 0);
-  const ok = fridgeIcon() === '❄️';
   return `
-    ${!penalite('PEREMPTION') ? `<p class="inv-fridge"><span aria-hidden="true">${fridgeIcon()}</span> <span class="num">${fridgeUnits(state)} / ${fridgeCapacity(state)}</span></p>` : `<p class="inv-fridge${ok ? '' : ' warm'}" title="${ok ? 'Alimenté : la conservation est figée.' : 'Pas alimenté : chaque lot peut perdre une nuit.'}"><span aria-hidden="true">${fridgeIcon()}</span> <span class="num">${fridgeUnits(state)} / ${fridgeCapacity(state)}</span>${ok ? '' : ' · ⚠️ pas alimenté'}${!fridgeCoversNight(state) ? ' · ⚠️ la batterie ne couvrira pas la nuit' : ''}</p>`}
+    <p class="inv-fridge"><span aria-hidden="true">${fridgeIcon()}</span> <span class="num">${fridgeUnits(state)} / ${fridgeCapacity(state)}</span></p>
     ${items.length || plus ? `<div class="inv-slots">${items.map((k) => slotHtml(k, counts[k], 'frigo')).join('')}${plus}</div>` : ''}${items.length ? '' : '<p class="hint">Le frigo est vide.</p>'}`;
 }
 
@@ -160,13 +149,6 @@ function itemBodyHtml(o) {
   const sousPile = sousPileHtml(o.item, o.lieu === 'frigo' ? fridgeLots(state, o.item) : lotsAccessibles(state, o.item));
   if (it.energie) lines.push(`🍽️ ${it.energie} cal${it.mangeable ? '' : ' (ingrédient)'}`);
   if (dishHappiness(o.item)) lines.push(`😊 +${dishHappiness(o.item)} bonheur`);
-  if (o.lieu === 'sac' && isPerishable(o.item) && penalite('PEREMPTION')) {
-    const soon = expiringTonight(o.item);
-    const lots = lotsOf(state, o.item).map((l) => `${formatQty(l.qty)} : encore ${nightsLabel(l.nightsLeft)}`).join(' · ');
-    if (lots) lines.push(`⏳ ${lots}`);
-    if (soon) lines.push(`⚠️ ${formatQty(soon)} ${accord(soon, 'périt', 'périssent')} cette nuit`);
-  }
-  if (o.lieu === 'frigo' && penalite('PEREMPTION')) lines.push('🧊 Au frais : il ne vieillit pas tant que le frigo est alimenté.');
   if (o.item === DATA.SILO.ITEM && state.silo.construit) lines.push(`🛖 Silo : ${formatQty(state.silo.ble)}`);
   const aPlanter = o.lieu === 'sac' && stageUsable() && sorteAPlanter(o.item);
   if (it.categorie === 'graine' && !sorteAPlanter(o.item)) lines.push('🌱 Se sème dans la Zone de culture.');

@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { addItem, countItem, keepLots, lotList, lotRank, placeDansLeSac, penalite, pullLots, pushLots, rentrerLots, sacLimite, tirerLots } from './inventory.js';
+import { addItem, countItem, isPerishable, keepLots, lotList, placeDansLeSac, penalite, pullLots, pushLots, rentrerLots, sacLimite, tirerLots } from './inventory.js';
 import { mainCharacter } from './depart.js';
 import { cibleBonheur, dishHappiness, memberHappiness, setHappiness, versCible } from './bonheur.js';
 import { noter } from './journal.js';
@@ -209,8 +209,8 @@ export function rangementDe(state, source) {
   return rangement(state, source);
 }
 
-// Le prochain aliment d'un rangement : ce qui périme le plus tôt, puis le plat qui rend le
-// plus de bonheur, puis ce qui rend le plus.
+// Le prochain aliment d'un rangement : les aliments frais avant ce qui se garde (les conserves, les
+// bocaux, la farine : la réserve), puis le plat qui rend le plus de bonheur, puis ce qui rend le plus.
 function prochainAliment(store, platsSeuls = false) {
   let best = null;
   for (const item of Object.keys(store)) {
@@ -218,7 +218,7 @@ function prochainAliment(store, platsSeuls = false) {
     const lots = lotList(store, item);
     if (!def || !def.mangeable || lots.reduce((t, l) => t + l.qty, 0) <= 0) continue;
     if (platsSeuls && !(def.plat && def.energie > 0)) continue;
-    const cle = [lotRank(lots[0]), -dishHappiness(item), -valeurAliment(item)];
+    const cle = [isPerishable(item) ? 0 : 1, -dishHappiness(item), -valeurAliment(item)];
     if (!best || cle[0] < best.cle[0] || (cle[0] === best.cle[0] && (cle[1] < best.cle[1] || (cle[1] === best.cle[1] && cle[2] < best.cle[2])))) best = { item, cle };
   }
   return best && best.item;

@@ -321,13 +321,13 @@ export function removePet(state, id) {
   return { ok: true, id };
 }
 
-// La nuit du frigo : mWh prélevés, panne de froid, lots qui ont perdu une nuit.
+// La nuit du frigo : mWh prélevés, courant manquant.
 export function newFridgeNightStats() {
-  return { mwh: 0, panne: false, vieillis: false };
+  return { mwh: 0, panne: false };
 }
 
 export function newNightStats() {
-  return { besoin: 0, energie: 0, couverture: 100, mange: {}, perdus: {}, oeufs: 0, lait: 0, etable: newStableReport(), termine: {}, fruits: {}, frigo: newFridgeNightStats() };
+  return { besoin: 0, energie: 0, couverture: 100, mange: {}, oeufs: 0, lait: 0, etable: newStableReport(), termine: {}, fruits: {}, frigo: newFridgeNightStats() };
 }
 
 // Première étape nocturne : les enfants mangent (seulement si leur repas de 20 h n'a pas eu lieu :

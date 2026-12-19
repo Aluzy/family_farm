@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/serre-verger-frigo.test.mjs (ou node tests/run-tests.mjs serre-verger-frigo).
    ========================================================================== */
 
-import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeCoversNight, fridgeLots, fridgeNight, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, harvest, harvestTree, harvestYield, isBroken, lotsOf, maintainCost, maxStage, expiringToFridge, moveAllToFridge, moveExpiringToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, repairCost, repairDevice, ripeTrees, scaleEnergie, serreCap, serrePlaces, shelfLife, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetEnergyZero, testSetLevel, testSetWear, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
+import { chargesArrosoir, addItem, addLot, allDevices, allPlots, availableEnergy, blocsPoses, buildFridge, CONSUMERS, countItem, createInitialState, cropProduct, DATA, deviceStatus, findDevice, findPlot, fridgeCapacity, fridgeCount, fridgeCounts, fridgeLots, fridgeNightNeed, fridgeRate, fridgeRoom, fridgeUnits, fridgeUpgradeCost, harvest, harvestTree, harvestYield, isPerishable, lotsOf, maxStage, moveAllToFridge, moveFromFridge, moveToFridge, newTree, nightPower, plant, plantableCrops, poserBloc, readyCrops, ripeTrees, scaleEnergie, serreCap, serrePlaces, testAddSeeds, testBatir, testBuildFridge, testBuildSerre, testBuildVerger, testEmptyBatteries, testFillBatteries, testSetEnergyZero, testSetLevel, tick, toggleDevice, treeInBloom, treeNextHarvest, treeStage, treeStageName, unlockLevel, upgradeCost, upgradeFridge, water } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, coldRoom, farm, fillCows, fillSheep, garden, gestesFaits, kwh, ml, pature, plantRipe, ranch, reach, runFor, setInv, setStraw, sleepOnce, test,
 } from './aide.mjs';
@@ -38,10 +38,10 @@ test('DATA Lot 8 : Serre, Verger et Réfrigérateur (plus de saisons)', () => {
   assertEqual([V.ARBRES.pommier.fruit, V.ARBRES.poirier.fruit], ['pomme', 'poire']);
   for (const fruit of ['pomme', 'poire']) {
     // Lot 12 : prix de vente du fruit doublé (2 → 4).
-    assertEqual([DATA.OBJETS[fruit].energie, DATA.OBJETS[fruit].prix, shelfLife(fruit)], [scaleEnergie(8), 4, 7]);
+    assertEqual([DATA.OBJETS[fruit].energie, DATA.OBJETS[fruit].prix, isPerishable(fruit)], [scaleEnergie(8), 4, true]);
   }
   const F = DATA.FRIGO;
-  assertEqual([F.PRIX_CONSTRUCTION, F.BASE_WH_S, F.PAR_UNITE_MWH_S, F.BLOC_NUIT_S, F.SEUIL_ALIMENTE], [600, 0, 100, 30, 50], 'version 1.10 : rien à vide, 100 mWh/s par unité');
+  assertEqual([F.PRIX_CONSTRUCTION, F.BASE_WH_S, F.PAR_UNITE_MWH_S, F.BLOC_NUIT_S], [600, 0, 100, 30], 'version 1.10 : rien à vide, 100 mWh/s par unité');
   assertEqual([F.CAPACITE, F.PRIX_NIVEAUX], [[25, 40, 60, 90, 120], [0, 300, 700, 1500, 3000]]);
 });
 
@@ -58,7 +58,7 @@ test('état initial Lot 8 : Serre, Verger et Réfrigérateur à construire', () 
 
 test('version 1.6 : plus de saisons, la même production toute l\'année', () => {
   const nightAt = (day) => {
-    const f = farm(); // neuve à chaque fois : pas d'usure d'un test à l'autre
+    const f = farm(); // neuve à chaque fois : rien d'un test à l'autre
     f.day = day;
     tick(f, 1);
     const g = garden();
@@ -279,7 +279,6 @@ test('Verger : chaque arbre donne 6 fruits de son espèce, pas d\'arrosage', () 
   sleepOnce(s);
   assertEqual(cueillirLeMatin(s), { pomme: 6, poire: 6 });
   assertEqual([countItem(s, 'pomme'), countItem(s, 'poire')], [6, 6]);
-  assertEqual(lotsOf(s, 'pomme')[0].nightsLeft, 7, 'fruits de 7 nuits, cueillis le matin (F2)');
   const noVerger = garden();
   noVerger.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: -50 });
   noVerger.day = 18;
@@ -289,7 +288,7 @@ test('Verger : chaque arbre donne 6 fruits de son espèce, pas d\'arrosage', () 
 
 /* --- Réfrigérateur --- */
 
-test('Réfrigérateur : 600 pièces, appareil du parc avec interrupteur, usure et panne', () => {
+test('Réfrigérateur : 600 pièces, appareil du parc avec interrupteur', () => {
   const s = farm();
   s.pieces = 599;
   assertEqual(buildFridge(reach(s, 'frigo')).ok, false);
@@ -301,11 +300,9 @@ test('Réfrigérateur : 600 pièces, appareil du parc avec interrupteur, usure e
   assertEqual([s.frigo.construit, countItem(s, 'refrigerateur'), Object.values(blocsPoses(s)).includes('refrigerateur')], [true, 0, true]);
   assertEqual(buildFridge(s).ok, false, 'déjà construit');
   const d = findDevice(s, 'frigo');
-  assertEqual([d.type, d.allume, d.usure, d.prix], ['frigo', true, 0, 600]);
+  assertEqual([d.type, d.allume, d.prix, 'usure' in d], ['frigo', true, 600, false]);
   assertEqual(allDevices(s).includes(d), true);
   assertEqual(upgradeCost(d), null, 'pas de niveaux');
-  assertEqual(maintainCost(d), 120);
-  assertEqual(repairCost(d), 300);
 });
 
 test('Réfrigérateur : consommation 100 mWh/s par unité (rien à vide), prise dans les batteries', () => {
@@ -335,139 +332,60 @@ test('Réfrigérateur : s\'arrête quand les batteries sont vides', () => {
   const s = coldRoom({ charge: false });
   runFor(s, 5);
   const d = findDevice(s, 'frigo');
-  assertEqual([s.frigo.alimente, d.conso, s.frigo.alimenteMs], [false, 0, 0]);
+  assertEqual([s.frigo.alimente, d.conso], [false, 0]);
   assertEqual(deviceStatus(s, d).code, 'attente');
-  assertEqual(s.frigo.eveilMs, 5000, 'le temps d\'éveil compte quand même');
   // dès que de l'énergie revient, il repart
   s.batteries[0].chargeMwh = kwh(1);
   runFor(s, 1);
   assertEqual(s.frigo.alimente, true);
 });
 
-test('Réfrigérateur : éteint ou en panne, il ne consomme rien et ne s\'use pas', () => {
+test('Réfrigérateur : éteint, il ne consomme rien', () => {
   const s = coldRoom();
   assert(toggleDevice(s, 'frigo').ok);
   const d = findDevice(s, 'frigo');
   const before = s.batteries[0].chargeMwh;
   runFor(s, 30);
-  assertEqual([s.batteries[0].chargeMwh, d.usure, d.conso, s.frigo.alimenteMs], [before, 0, 0, 0]);
+  assertEqual([s.batteries[0].chargeMwh, d.conso], [before, 0]);
   assertEqual(deviceStatus(s, d).code, 'arret');
-  toggleDevice(s, 'frigo');
-  runFor(s, 60);
-  assertEqual(d.usure, 1, '1 point toutes les 2 heures de fonctionnement (60 s)');
-  testSetWear(s, 'frigo', 100);
-  assertEqual([isBroken(d), d.allume], [true, false]);
-  assertEqual(toggleDevice(s, 'frigo').ok, false);
-  assertEqual(deviceStatus(s, d).code, 'panne');
-  assertEqual(repairDevice(s, 'frigo').ok, true);
-  assertEqual([d.usure, d.allume], [0, false], 'réparé, à rallumer');
 });
 
-test('Réfrigérateur : usure jusqu\'à la panne à 100 %', () => {
-  const s = coldRoom();
-  s.batteries[0].chargeMwh = kwh(5);
-  findDevice(s, 'frigo').usure = 99;
-  findDevice(s, 'frigo').usureMs = 50000;
-  runFor(s, 30);
-  const d = findDevice(s, 'frigo');
-  assertEqual([d.usure, d.allume, isBroken(d)], [100, false, true]);
-});
-
-test('déplacer des aliments : inventaire ↔ frigo, lots et conservation gardés', () => {
+test('déplacer des aliments : inventaire ↔ frigo, les lots gardent leur origine', () => {
   const s = coldRoom({ lest: 0 });
   setInv(s, { carotte: 4, conserve: 10 });
-  s.inventaire.carotte[0].nightsLeft = 2; // vieux lot
-  addLot(s, 'carotte', 6, 'acheté'); // lot frais, autre origine
+  addLot(s, 'carotte', 6, 'acheté'); // autre origine : un autre lot
   assertEqual(countItem(s, 'carotte'), 10);
   assertEqual(moveToFridge(s, 'carotte', 5).moved, 5);
-  assertEqual(fridgeLots(s, 'carotte').map((l) => [l.qty, l.nightsLeft]), [[4, 2], [1, 6]], 'le plus ancien d\'abord');
+  assertEqual(fridgeLots(s, 'carotte').map((l) => [l.qty, l.origin]), [[4, 'produit'], [1, 'acheté']], 'le premier lot d\'abord');
   assertEqual(countItem(s, 'carotte'), 5);
   assertEqual(fridgeCount(s, 'carotte'), 5);
   assertEqual(fridgeUnits(s), 5);
-  assertEqual(moveToFridge(s, 'conserve', 3).ok, false, 'une conserve ne périme pas');
+  assertEqual(moveToFridge(s, 'conserve', 3).ok, false, 'une conserve n\'est pas un aliment frais');
   assertEqual(moveToFridge(s, 'patate', 1).ok, false, 'rien à ranger');
   assertEqual(moveFromFridge(s, 'carotte', 3).moved, 3);
-  assertEqual(fridgeLots(s, 'carotte').map((l) => [l.qty, l.nightsLeft]), [[1, 2], [1, 6]], 'le plus ancien sort d\'abord');
-  assertEqual(lotsOf(s, 'carotte').map((l) => [l.qty, l.nightsLeft, l.origin]), [[3, 2, 'produit'], [5, 6, 'acheté']].sort((a, b) => a[1] - b[1]), 'les lots sortis retrouvent leur compteur');
+  assertEqual(fridgeLots(s, 'carotte').map((l) => [l.qty, l.origin]), [[1, 'produit'], [1, 'acheté']]);
+  assertEqual(lotsOf(s, 'carotte').map((l) => [l.qty, l.origin]), [[5, 'acheté'], [3, 'produit']], 'les lots sortis retrouvent leur origine');
   assertEqual(moveFromFridge(s, 'carotte', 99).moved, 2, 'au plus ce qu\'il y a');
   assertEqual(fridgeCounts(s), {});
   assertEqual(moveFromFridge(s, 'carotte', 1).ok, false);
   assertEqual(moveToFridge(farm(), 'carotte', 1).ok, false, 'sans frigo');
 });
 
-test('conservation figée au frigo : le compteur ne bouge pas quand il est alimenté', () => {
+test('rien ne périme, au frigo comme dehors : les nuits passent, les lots restent', () => {
   const s = coldRoom();
   setInv(s, { carotte: 6, conserve: 500 });
   moveToFridge(s, 'carotte', 6);
-  addItem(s, 'carotte', 2); // 2 carottes restées dans l'inventaire...
-  s.famille.reserve.carotte = 2; // ...que la famille ne mange pas : on regarde seulement leur âge
-  for (let i = 0; i < 4; i++) {
-    s.batteries[0].chargeMwh = kwh(5);
-    runFor(s, 30);
-    assert(sleepOnce(s) !== null);
-  }
-  assertEqual(fridgeLots(s, 'carotte').map((l) => [l.qty, l.nightsLeft]), [[6, 6]], '6 nuits au frigo, toujours 6');
-  assertEqual(lotsOf(s, 'carotte').map((l) => [l.qty, l.nightsLeft]), [[2, 2]], 'dehors, 4 nuits ont passé');
-  s.batteries[0].chargeMwh = kwh(5);
-  runFor(s, 30);
-  sleepOnce(s);
-  sleepOnce(s);
-  assertEqual(countItem(s, 'carotte'), 0, 'dehors, tout a péri');
-  assertEqual(fridgeCount(s, 'carotte'), 6, 'au frigo, rien n\'a bougé');
-});
-
-test('panne de froid : moins de 50 % du temps alimenté, chaque lot perd une nuit', () => {
-  const s = coldRoom();
-  setInv(s, { carotte: 6, tomate: 3, conserve: 500 });
-  moveToFridge(s, 'carotte', 6);
-  moveToFridge(s, 'tomate', 3);
-  s.batteries[0].chargeMwh = kwh(0); // rien ne l'alimente pendant l'éveil
-  runFor(s, 30);
-  assertEqual(s.frigo.alimenteMs, 0);
-  s.batteries[0].chargeMwh = kwh(5); // de quoi payer le bloc nocturne : seule la journée a manqué
-  sleepOnce(s);
-  assertEqual(fridgeLots(s, 'carotte')[0].nightsLeft, 5);
-  assertEqual(fridgeLots(s, 'tomate')[0].nightsLeft, 4);
-  assertEqual(s.report.frigo.vieillis, true);
-  assertEqual(s.report.frigo.panne, false, 'le bloc nocturne, lui, a été payé');
-  assertEqual([s.frigo.alimenteMs, s.frigo.eveilMs, s.frigo.panneNuit], [0, 0, false], 'compteurs remis à zéro');
-});
-
-test('panne de froid : le seuil est de 50 % du temps d\'éveil', () => {
-  const nightsAfter = (powered, awake) => {
-    const s = coldRoom();
-    setInv(s, { carotte: 6, conserve: 500 });
-    moveToFridge(s, 'carotte', 6);
-    s.frigo.alimenteMs = powered * 1000;
-    s.frigo.eveilMs = awake * 1000;
-    sleepOnce(s);
-    return fridgeLots(s, 'carotte')[0].nightsLeft;
-  };
-  assertEqual(nightsAfter(14, 30), 5, '47 % : une nuit perdue');
-  assertEqual(nightsAfter(15, 30), 6, 'pile 50 % : rien');
-  assertEqual(nightsAfter(30, 30), 6, 'alimenté tout le temps');
-  assertEqual(nightsAfter(0, 0), 6, 'aucun temps d\'éveil observé : rien à reprocher');
-});
-
-test('panne nocturne : le bloc de 30 s n\'est pas couvert, la nuit compte comme une panne', () => {
-  const s = coldRoom();
-  setInv(s, { carotte: 6, conserve: 500 });
-  moveToFridge(s, 'carotte', 6);
-  s.frigo.alimenteMs = 30000;
-  s.frigo.eveilMs = 30000; // alimenté toute la journée
-  s.batteries[0].chargeMwh = kwh(0.05); // moins de 0,005 × 30 + 6 × 0,00005 × 30 = 0,159 kWh
-  sleepOnce(s);
-  assertEqual(fridgeLots(s, 'carotte')[0].nightsLeft, 5, 'une nuit perdue');
-  assertEqual(s.batteries[0].chargeMwh, 0, 'les batteries sont vidées');
-  assertEqual([s.report.frigo.panne, s.report.frigo.vieillis], [true, true]);
+  addItem(s, 'carotte', 2);
+  s.famille.reserve.carotte = 2; // (la famille ne les mange pas)
+  toggleDevice(s, 'frigo'); // même éteint
+  for (let i = 0; i < 8; i++) sleepOnce(s);
+  assertEqual([fridgeCount(s, 'carotte'), countItem(s, 'carotte')], [6, 2]);
 });
 
 test('consommation nocturne : 30 s de consommation prélevées d\'un coup', () => {
   const s = coldRoom({ lest: 0 });
   setInv(s, { carotte: 100, conserve: 500 });
   moveToFridge(s, 'carotte', 100);
-  s.frigo.alimenteMs = 30000;
-  s.frigo.eveilMs = 30000;
   s.batteries[0].chargeMwh = kwh(5);
   const need = fridgeNightNeed(s);
   assertEqual(need, kwh(0.3), '100 unités × 100 mWh/s × 30 s = 300 Wh');
@@ -475,53 +393,35 @@ test('consommation nocturne : 30 s de consommation prélevées d\'un coup', () =
   assertEqual(s.batteries[0].chargeMwh, kwh(4.7), `4,7 kWh restants, obtenu ${s.batteries[0].chargeMwh}`);
   assertEqual(s.report.frigo.panne, false);
   assertEqual(s.report.frigo.mwh, kwh(0.3), 'noté dans le rapport');
-  assertEqual(fridgeLots(s, 'carotte')[0].nightsLeft, 6);
   assertEqual(s.batteries[0].sortie, 0, 'la nuit n\'affiche pas de puissance de décharge');
 });
 
-test('consommation nocturne : la charge du frigo suit son contenu, et il couvre ou non la nuit', () => {
+test('panne nocturne : le bloc de 30 s n\'est pas couvert, les batteries sont vidées et la panne notée', () => {
   const s = coldRoom();
-  s.batteries[0].chargeMwh = kwh(0.14);
-  assertEqual(fridgeCoversNight(s), false, '0,15 kWh nécessaires, 0,14 disponibles');
-  s.batteries[0].chargeMwh = kwh(0.15);
-  assertEqual(fridgeCoversNight(s), true);
-  s.batteries[0].allume = false;
-  assertEqual(availableEnergy(s), 0, 'une batterie éteinte ne rend rien');
-  assertEqual(fridgeCoversNight(s), false);
-});
-
-test('frigo éteint ou en panne : la nuit compte comme une panne de froid', () => {
-  for (const cut of ['off', 'broken']) {
-    const s = coldRoom();
-    setInv(s, { carotte: 6, conserve: 500 });
-    moveToFridge(s, 'carotte', 6);
-    if (cut === 'off') toggleDevice(s, 'frigo');
-    else testSetWear(s, 'frigo', 100);
-    const before = s.batteries[0].chargeMwh;
-    sleepOnce(s);
-    assertEqual(fridgeLots(s, 'carotte')[0].nightsLeft, 5, cut);
-    assertEqual(s.batteries[0].chargeMwh, before, 'aucune énergie prélevée');
-  }
-});
-
-test('panne de froid : un lot qui arrive à 0 nuit est perdu et signalé au réveil', () => {
-  const s = coldRoom();
-  setInv(s, { carotte: 4, tomate: 2, conserve: 500 });
-  moveToFridge(s, 'carotte', 4);
-  moveToFridge(s, 'tomate', 2);
-  fridgeLots(s, 'tomate')[0].nightsLeft = 1;
-  toggleDevice(s, 'frigo');
+  setInv(s, { carotte: 6, conserve: 500 });
+  moveToFridge(s, 'carotte', 6);
+  s.batteries[0].chargeMwh = kwh(0.05);
   sleepOnce(s);
-  assertEqual(fridgeCount(s, 'tomate'), 0);
-  assertEqual(s.report.perimes.tomate, 2);
-  assertEqual(fridgeCount(s, 'carotte'), 4);
+  assertEqual(s.batteries[0].chargeMwh, 0, 'les batteries sont vidées');
+  assertEqual(s.report.frigo.panne, true);
+  assertEqual(fridgeCount(s, 'carotte'), 6, 'rien n\'est perdu');
 });
 
-test('nuit sans frigo construit : nightPower et fridgeNight ne font rien', () => {
+test('frigo éteint : la nuit ne prélève rien', () => {
+  const s = coldRoom();
+  setInv(s, { carotte: 6, conserve: 500 });
+  moveToFridge(s, 'carotte', 6);
+  toggleDevice(s, 'frigo');
+  const before = s.batteries[0].chargeMwh;
+  sleepOnce(s);
+  assertEqual(s.batteries[0].chargeMwh, before, 'aucune énergie prélevée');
+  assertEqual(availableEnergy(s) > 0, true);
+});
+
+test('nuit sans frigo construit : nightPower ne fait rien', () => {
   const s = farm();
   const before = JSON.stringify(s.batteries);
   nightPower(s);
-  fridgeNight(s);
   assertEqual(JSON.stringify(s.batteries), before);
   assert(sleepOnce(s) !== null);
   assertEqual(s.report.frigo.construit, false);
@@ -532,8 +432,6 @@ test('le frigo construit, la famille mange au frigo, pas dans l\'inventaire', ()
   setInv(s, {});
   addItem(s, 'pomme', 50);
   moveToFridge(s, 'pomme', 40); // 10 pommes dehors, 40 au frigo
-  s.frigo.alimenteMs = 30000;
-  s.frigo.eveilMs = 30000;
   // pomme de valeur 3 : les 40 du frigo ne suffisent pas à rassasier 3 membres affamés
   affamer(s);
   sleepOnce(s);
@@ -542,19 +440,7 @@ test('le frigo construit, la famille mange au frigo, pas dans l\'inventaire', ()
   assert(s.report.couverture < 100, 'il n\'y avait pas assez au frigo');
 });
 
-test('frigo : les compteurs d\'éveil et d\'alimentation suivent les ticks', () => {
-  const s = coldRoom();
-  s.batteries[0].chargeMwh = kwh(5);
-  runFor(s, 10);
-  assertEqual([s.frigo.alimenteMs, s.frigo.eveilMs], [10000, 10000]);
-  s.batteries[0].chargeMwh = kwh(0);
-  runFor(s, 10);
-  assertEqual([s.frigo.alimenteMs, s.frigo.eveilMs], [10000, 20000], 'une moitié alimentée : pile 50 %');
-  sleepOnce(s);
-  assertEqual(s.report.frigo.vieillis, true, 'la nuit suivante bloc payé ? batteries vides : panne');
-});
-
-test('ordre nocturne complet : verger avant le frigo, péremption après', () => {
+test('ordre nocturne complet : le verger avant le frigo', () => {
   const s = coldRoom();
   protect(s, 'pomme');
   setInv(s, { carotte: 2, conserve: 500 });
@@ -562,8 +448,6 @@ test('ordre nocturne complet : verger avant le frigo, péremption après', () =>
   s.verger.arbres.push({ id: 'arbre-1', espece: 'pommier', plantee: -50 });
   s.day = 18;
   moveToFridge(s, 'carotte', 2);
-  s.frigo.alimenteMs = 30000;
-  s.frigo.eveilMs = 30000;
   s.batteries[0].chargeMwh = kwh(5);
   const r = sleepOnce(s);
   assertEqual(s.verger.arbres[0].fruits, true, 'le verger a donné ses fruits');
@@ -616,7 +500,7 @@ test('rapport de réveil Lot 8 : fruits et état du frigo', () => {
   s.day = 10;
   const r = sleepOnce(s);
   assertEqual(r.frigo.construit, true);
-  assertEqual(typeof r.frigo.couvreLaNuit, 'boolean');
+  assertEqual(typeof r.frigo.panne, 'boolean');
   assertEqual(r.fruits, {});
 });
 
@@ -640,34 +524,14 @@ test('version 1.10 : le frigo contient 25 unités au niveau 1 ; ranger s\'arrêt
   assertEqual(moveAllToFridge(s).moved, 2, 'la place libérée se reprend');
 });
 
-test('version 1.10 : « Tout ranger » range d\'abord ce qui périme le plus tôt et garde la réserve', () => {
+test('version 1.10 : « Tout ranger » range ce qui tient et garde la réserve', () => {
   const s = ranch();
   s.pieces = 1000;
   construireFrigo(reach(s, 'frigo'));
-  setInv(s, { carotte: 20, tomate: 10, patate: 6 });
-  s.inventaire.tomate[0].nightsLeft = 1;
-  s.inventaire.carotte[0].nightsLeft = 5;
-  s.inventaire.patate[0].nightsLeft = 2;
+  setInv(s, { carotte: 20, tomate: 10, patate: 6, conserve: 4 });
   const r = moveAllToFridge(s, { patate: 6 });
   assertEqual([r.moved, r.reste], [25, 5]);
-  assertEqual([fridgeCount(s, 'tomate'), fridgeCount(s, 'patate'), fridgeCount(s, 'carotte')], [10, 0, 15], 'tomates (1 nuit) puis carottes ; les patates de semence restent');
-});
-
-test('« Les mettre au frais » : seulement ce qui périt cette nuit, tant qu\'il y a de la place', () => {
-  const s = ranch();
-  s.pieces = 1000;
-  assertEqual(moveExpiringToFridge(s).error, 'Construis d\'abord le Réfrigérateur.');
-  construireFrigo(reach(s, 'frigo'));
-  setInv(s, { tomate: 4, carotte: 3, oeuf: 5 });
-  assertEqual(moveExpiringToFridge(s).error, 'Rien ne périt cette nuit.');
-  s.inventaire.tomate[0].nightsLeft = 1;
-  s.inventaire.carotte[0].nightsLeft = 1;
-  addItem(s, 'carotte', 2);            // (un lot plus frais : il reste dehors)
-  assertEqual(expiringToFridge(s), { tomate: 4, carotte: 3 });
-  const r = moveExpiringToFridge(s);
-  assertEqual([r.ok, r.moved, r.items, r.reste], [true, 7, { tomate: 4, carotte: 3 }, 0]);
-  assertEqual([countItem(s, 'tomate'), countItem(s, 'carotte'), countItem(s, 'oeuf')], [0, 2, 5], 'les lots frais et les œufs restent dans le sac');
-  assertEqual(expiringToFridge(s), {});
+  assertEqual([fridgeCount(s, 'carotte') + fridgeCount(s, 'tomate'), fridgeCount(s, 'patate'), fridgeCount(s, 'conserve')], [25, 0, 0], 'les patates de semence et les conserves restent');
 });
 
 test('version 1.10 : améliorer le frigo (300 / 700 / 1 500 / 3 000) ; la consommation suit le contenu', () => {

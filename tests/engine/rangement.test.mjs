@@ -284,7 +284,7 @@ test("une partie d'avant : ce qui ne tient pas dans le sac va au coffre, les gra
 test("F22 : le coffre unique d'avant devient celui de sa case ; pas posé, son contenu tombe au sol", () => {
   const t = vide();
   delete t.coffres;
-  t.coffre = { items: { planche: [{ qty: 12, nightsLeft: null, origin: 'produit' }], inconnu: [{ qty: 1 }] } };
+  t.coffre = { items: { planche: [{ qty: 12, origin: 'produit' }], inconnu: [{ qty: 1 }] } };
   t.rangement = { sac: 1, coffre: 3 };
   const u = reparerPartie(JSON.parse(JSON.stringify(t)));
   assertEqual(
@@ -297,7 +297,7 @@ test("F22 : le coffre unique d'avant devient celui de sa case ; pas posé, son c
   assertEqual([w.coffres, w.coffresEnMain, tasAuSol(w), countCoffre(w, 'planche')], [{}, [3], { planche: 12 }, 0]);
   // (une entrée sans bloc de coffre s'en va, son contenu au sol ; un coffre posé sans entrée en reçoit une)
   const x = vide();
-  x.coffres = { 5: { items: { pierre: [{ qty: 2, nightsLeft: null, origin: 'produit' }] }, niveau: 2 } };
+  x.coffres = { 5: { items: { pierre: [{ qty: 2, origin: 'produit' }] }, niveau: 2 } };
   const y = reparerPartie(JSON.parse(JSON.stringify(x)));
   assertEqual(
     [Object.keys(y.coffres), y.coffres[K], tasAuSol(y)],
@@ -333,7 +333,7 @@ test("le coffre de la maison : on l'a en arrivant, on le pose ; une partie d'ava
 // Un coffre posé sur la case `t`, avec `items` ({ objet: n }).
 function coffreAvec(s, t, items) {
   coffreTest(s, t);
-  for (const [o, n] of Object.entries(items)) s.coffres[t].items[o] = [{ qty: n, nightsLeft: null, origin: 'produit' }];
+  for (const [o, n] of Object.entries(items)) s.coffres[t].items[o] = [{ qty: n, origin: 'produit' }];
   return t;
 }
 
@@ -379,13 +379,13 @@ test('F22 : on cuisine avec les coffres et le réfrigérateur à moins de 10 cas
   coffreAvec(s, C + 30, { oeuf: 6, huile: 2 });
   assertEqual(recipeStatus(s, 'omelette').code, 'manque', 'le coffre loin de la cuisinière');
   coffreAvec(s, C + 3, { oeuf: 3 });
-  s.frigo.items.huile = [{ qty: 1, nightsLeft: 9, origin: 'produit' }];
+  s.frigo.items.huile = [{ qty: 1, origin: 'produit' }];
   assertEqual(recipeStatus(s, 'omelette').code, 'pret', "l'huile du frigo à portée");
   const r = startRecipe(s, 'omelette');
   assert(r.ok, r.error);
   assertEqual([countCoffre(s, 'oeuf', C + 3), fridgeCount(s, 'huile'), countCoffre(s, 'oeuf', C + 30)], [0, 0, 6]);
   // (le frigo hors de portée : son huile ne compte plus)
-  s.frigo.items.huile = [{ qty: 1, nightsLeft: 9, origin: 'produit' }];
+  s.frigo.items.huile = [{ qty: 1, origin: 'produit' }];
   coffreAvec(s, C + 2, { oeuf: 3 });
   assertEqual(
     avecPortee(s, { ou: [C], rayon: 10, frigo: false }, () => countItem(s, 'huile')),

@@ -1,5 +1,5 @@
 import { DATA } from './catalog.js';
-import { GENERATEUR_VERSION, unlockTab } from './base.js';
+import { unlockTab } from './base.js';
 import { fail, farmOpen, isOwned, starterOf } from './devices.js';
 import { addItem, lotsFromCounts } from './inventory.js';
 import { createInitialState } from './state.js';
@@ -58,7 +58,7 @@ export function createNewGame(seed = 1, famille = null) {
 // la partie repart des parcelles de départ (une partie neuve, sans terre, n'en reçoit pas), sans
 // rien de bâti, tous les arbres debout et tous les rochers entiers.
 export function setFarmSeed(state, graine) {
-  state.carte = { graine: String(graine), generateur: GENERATEUR_VERSION };
+  state.carte = { graine: String(graine) };
   state.potager.parcelles = state.potager.parcelles.length ? startPlots(farmTerrain(state)) : [];
   for (const k of ['blocs', 'sols', 'blocsDessus', 'hauteurs', 'rehausses', 'etage', 'solsEtage', 'solsHauts']) if (state[k]) state[k] = {};
   // (les coffres posés s'en vont avec leurs blocs, F22)
@@ -197,12 +197,12 @@ export function starterBlock(state, type) {
   return '';
 }
 
-// L'appareil de départ `type` est là (posé : blocs.js), allumé ; son prix (entretien, réparation) est celui de DEPART.ACHATS.
+// L'appareil de départ `type` est là (posé : blocs.js), allumé ; son prix est celui de DEPART.ACHATS.
 export function installStarter(state, type) {
   const obj = starterOf(state, type);
   obj.achete = true;
   obj.allume = true;
-  obj.prix = DATA.DEPART.ACHATS[type]; // entretien et réparation suivent le prix payé
+  obj.prix = DATA.DEPART.ACHATS[type];
   // le panneau : la Zone de culture et la calèche s'ouvrent
   if (farmOpen(state)) unlockTab(state, 'comptoir');
   updateChapters(state);

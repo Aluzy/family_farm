@@ -41,7 +41,7 @@ export function vitesseCheval(state) {
 /* ---------- le galop : la sacoche du cheval et ses pommes ----------
    state.cheval.sacoche : absente (pas de sacoche : ATELIER.RECETTES.sacoche_cheval), ou GALOP.PLACES places, chacune
    null (vide) ou { sorte, reste } : une friandise de GALOP.FRIANDISES (la pomme, la pomme dorée), reste : la part qui
-   n'est pas encore mangée (1 : entière). Elles ne se périment pas dans la sacoche.
+   n'est pas encore mangée (1 : entière).
    state.cheval.galop : null (au pas), ou la place de la friandise qu'il mange. Un appui sur une friandise, en selle,
    lance le galop (basculerGalop) ; un autre sur la même l'arrête. avancerGalop(ms) : la carte dit combien de temps il
    a avancé au galop ; la friandise se mange d'autant (GALOP.FRIANDISES[sorte].secondes pour une entière), finie, la

@@ -70,7 +70,7 @@ function recipePageHtml(id) {
   return `
     <div class="book-dish" aria-hidden="true">${r.icone}</div>
     <h2 class="book-title">${r.nom}</h2>
-    <p class="book-sub">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(id))} s${sdef.electrique ? ' · électrique' : ''}</p>
+    <p class="book-sub">${sdef.icone} ${sdef.nom} · ${formatNumber(recipeTime(id))} s</p>
     <p class="book-meta">${recipeMeta(id)}</p>
     <h3 class="book-h3">Ingrédients</h3>
     <ul class="book-ingredients">${lines}</ul>

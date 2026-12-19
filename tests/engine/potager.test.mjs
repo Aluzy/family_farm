@@ -4,13 +4,12 @@
    ========================================================================== */
 
 import {
-  addItem, boiteCounts, countItem, createInitialState, DATA, depenserMembre, findPlot, growAll,
-  harvest, harvestYield, inventoryCounts, isMature, jaugeMembre, mangerMembre, mangeurs, maxStage,
+  addItem, boiteCounts, countItem, createInitialState, DATA, depenserMembre, findPlot, harvest, harvestYield, inventoryCounts, isMature, jaugeMembre, mangerMembre, mangeurs, maxStage,
   mulberry32, nextRandom, plant, randomInt, reservableItems, scaleEnergie, seedItem,
   setSeedReserve, sleep, soilCap, soilCapNext, soilCount, startPlots, takeItem, testAddSeeds,
   testSetLevel, valeurAliment, water, zoneTile, farmTerrain,
 } from '../../js/engine/index.js';
-import { affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, test, testBase, tireless } from './aide.mjs';
+import { affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, test, testBase, tireless, growAll } from './aide.mjs';
 
 /* ---------- Lot 2 : potager, famille, santé, conserves ---------- */
 
@@ -298,12 +297,14 @@ test('valeur des aliments : énergie ÷ 5, + 10 %, arrondie au-dessus ; 0 pour c
   assertEqual(['carotte', 'patate', 'baies', 'conserve', 'courgette', 'graine_carotte', 'pierre'].map(valeurAliment), [2, 5, 2, 6, 3, 0, 0]);
 });
 
-test('repas : ce qui périme le plus tôt, conserves en dernier, jusqu\'à rassasier', () => {
+test('repas : les aliments frais d\'abord (ce qui rend le plus en premier), conserves en dernier, jusqu\'à rassasier', () => {
   const s = boite(garden(), { conserve: 100, carotte: 10, patate: 2, courgette: 3 });
-  // courgette 5 nuits, carotte 6, patate 7, conserve : ne périme pas
+  // patate (valeur 5), courgette (3), carotte (2) ; la conserve se garde : en dernier
   const m = mangeurs(s)[0];
   depenserMembre(s, m.id, 80);
-  assertEqual(mangerMembre(s, m).mange, { courgette: 3, carotte: 10, patate: 2, conserve: 7 }, '20 + 9 + 20 + 10 = 59, puis 7 conserves');
+  const mange = mangerMembre(s, m).mange;
+  assertEqual(Object.keys(mange), ['patate', 'courgette', 'carotte', 'conserve'], 'dans cet ordre');
+  assertEqual(mange, { patate: 2, courgette: 3, carotte: 10, conserve: 7 }, '10 + 9 + 20 + 20 = 59, puis 7 conserves');
   assertEqual(jaugeMembre(m), 100);
   assertEqual(boiteCounts(s), { conserve: 93 });
   // rassasié, il ne mange plus

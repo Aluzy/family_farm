@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { fail, storedEnergy } from './devices.js';
+import { fail } from './devices.js';
 import { addItem, countItem, penalite } from './inventory.js';
 import { plantableCrops } from './crops.js';
 import { gainXp, levelReached, unlockLevel } from './levels.js';
@@ -15,9 +15,9 @@ import { chroniqueRecolte, noterChronique } from './chronique.js';
 // state.campagne = { chapitre, fini, annonces, recompenses, compteurs }.
 // chapitre : chapitre en cours (1 à 7) ; fini : la campagne est terminée (mode
 // libre, tout est débloqué) ; annonces : chapitres terminés dont l'écran de fin
-// n'a pas encore été vu [{ chapitre, nuit }] ; compteurs : eau pompée (mL), record d'énergie
-// stockée (mWh), carottes récoltées, nuits de ponte d'affilée, pains cuits, plats
-// différents préparés, laines tondues, repas servis à des invités.
+// n'a pas encore été vu [{ chapitre, nuit }] ; compteurs : plantes arrosées, nuits de ponte
+// d'affilée, pains cuits, plats différents préparés, laines tondues, repas servis à des invités,
+// récoltes, labours, semis… (ce que lisent les objectifs des paliers et les jalons de maîtrise).
 export function newCampaign() {
   return {
     chapitre: 1,
@@ -31,8 +31,6 @@ export function newCampaign() {
 export function newCampaignCounters() {
   return {
     arrosages: 0, // plantes arrosées au total (crops.js waterPlot)
-    mwhMax: 0, // record d'énergie stockée (mWh)
-    carottes: 0,
     serieOeufs: 0,
     pains: 0,
     plats: [],
@@ -40,15 +38,10 @@ export function newCampaignCounters() {
     repasInvites: 0, // la nouvelle vision : repas servis à des invités (invitations.js, servirRepas)
     recoltes: 0, // version 1.12 : récoltes faites au total
     cultures: [], // cultures différentes récoltées
-    semisBle: 0, // semis de blé
     labours: 0, // FLU-42 : tuiles labourées au total
     semis: 0, // semis faits au total (toutes cultures)
     arroseesMax: 0, // record de parcelles arrosées le même jour
     objets: {}, // version 1.22 : record de chaque objet suivi par un objectif « objet » { item: qté }
-    // fiche 9b : le grand monde (comptés dès le début de la partie, comme les objets)
-    calecheVentes: 0, // pièces gagnées en vendant à la calèche (caleche.js, vendreCaleche)
-    achatsHameaux: 0, // produits des hameaux achetés à la calèche, son coffre (acheterCaleche)
-    pecheMer: 0, // poissons pêchés dans la mer (outils.js, castLine)
   };
 }
 
@@ -131,14 +124,6 @@ export function bumpCounter(state, key, amount) {
   if (c && amount > 0) c.compteurs[key] = (c.compteurs[key] || 0) + amount;
 }
 
-// Record d'énergie stockée : somme de la charge des batteries.
-export function noteEnergyRecord(state) {
-  const c = state.campagne;
-  if (!c) return;
-  const total = storedEnergy(state);
-  if (!(total <= c.compteurs.mwhMax)) c.compteurs.mwhMax = total;
-}
-
 // Une recette vient de se terminer : pain cuit, ou plat différent préparé. Les
 // transformations (Moulin, Presse) ne comptent ni comme pain ni comme plat.
 export function noteRecipeDone(state, recette, qty) {
@@ -191,7 +176,6 @@ export function objectiveValue(state, obj) {
     case 'niveau': return levelReached(state);
     case 'cultures': return Array.isArray(k.cultures) ? k.cultures.length : 0;
     case 'silo': return state.silo && state.silo.construit ? 1 : 0;
-    case 'semisBle': return k.semisBle || 0;
     case 'siloBle': return state.silo ? Math.floor(state.silo.ble || 0) : 0;
     // FLU-42 : chapitre 1, entre la houe et la première récolte
     case 'labours': return k.labours || 0;
@@ -343,41 +327,4 @@ export function recordNight(state) {
   const k = c.compteurs;
   // (B-1 : PENALITES.SERIE_REMISE coupée, une nuit sans œuf ne remet pas la série à zéro : les nuits se cumulent)
   if (chapterReached(state) >= objectiveChapter('pontes', state)) k.serieOeufs = (state.nuit.oeufs || 0) > 0 ? k.serieOeufs + 1 : penalite('SERIE_REMISE') ? 0 : k.serieOeufs;
-}
-
-/* -- ce que possède une partie (migration) -- */
-
-// L'ancien Champ d'une sauvegarde d'avant la version 15 (MIGRATIONS[14]), ou
-// null : une partie à jour n'a plus ce bâtiment. Ne sert qu'aux migrations.
-export function legacyChamp(state) {
-  return state.champ && typeof state.champ === 'object' ? state.champ : null;
-}
-
-// Parcelles de la Zone de culture d'une sauvegarde, ancienne (Potager + Champ) ou à jour.
-export function ownedPlots(state) {
-  const list = (b) => (b && Array.isArray(b.parcelles) ? b.parcelles : []);
-  return [...list(state.potager), ...list(legacyChamp(state))];
-}
-
-// Une partie possède-t-elle déjà cet élément débloqué par un chapitre ?
-export function ownsElement(state, id) {
-  const built = (b) => !!(b && b.construit);
-  switch (id) {
-    // 'champ' : l'ancien Champ construit (sauvegarde d'avant la version 15), ou
-    // une culture de plein champ en terre. (La liste n'est pas DATA.CULTURES[].pleinChamp : le
-    // tournesol, de plein champ lui aussi, datait du chapitre 4 et a sa propre ligne.)
-    case 'champ': return built(legacyChamp(state)) || ownedPlots(state).some((p) => p && ['ble', 'riz', 'houblon'].includes(p.culture));
-    case 'silo': return built(state.silo);
-    case 'poulailler': return built(state.poulailler) || (state.poulailler && state.poulailler.poules > 0);
-    case 'four': case 'cuisine': case 'moulin': case 'presse':
-      return built(state.stations && state.stations[id]);
-    case 'tournesol':
-      return ownedPlots(state).some((p) => p && p.culture === 'tournesol');
-    case 'paturage': return built(state.paturage);
-    case 'moutons': return !!(state.paturage && Array.isArray(state.paturage.moutons) && state.paturage.moutons.length > 0);
-    case 'serre': return built(state.serre);
-    case 'verger': return built(state.verger) || !!(state.verger && Array.isArray(state.verger.arbres) && state.verger.arbres.length > 0);
-    case 'frigo': return built(state.frigo);
-    default: return false;
-  }
 }

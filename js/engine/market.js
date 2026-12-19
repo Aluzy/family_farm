@@ -75,9 +75,9 @@ export function buyQuote(state, item, qty = 1) {
 }
 
 // Achète jusqu'à `qty` unités, une par une : le prix monte entre deux unités.
-// S'arrête quand les pièces manquent. Un item acheté arrive avec sa
-// conservation pleine et l'origine « acheté ». Le blé acheté va au Silo s'il y
-// a de la place (il n'y périme pas), le reste dans l'inventaire. `libelle` : le début de l'écriture des
+// S'arrête quand les pièces manquent. Un item acheté arrive avec
+// l'origine « acheté ». Le blé acheté va au Silo s'il y
+// a de la place, le reste dans l'inventaire. `libelle` : le début de l'écriture des
 // Comptes (« Achat », « Port » : le port, fiche I1b, js/engine/port.js).
 export function buyItem(state, item, qty = 1, libelle = 'Achat') {
   const def = DATA.OBJETS[item];

@@ -22,7 +22,7 @@ export const SOMMEIL_MESSAGE = '💤 Tu dors : attends le réveil.';
 export const SOMMEIL_PERMISES = new Set([
   'sleep', 'lit-lever', 'lit-reveil', 'monde-coucher', 'member-save', 'member-add', 'member-remove', 'main-character', 'setup-start',
   'pet-add', 'pet-save', 'pet-remove', 'tool-use', 'meuble-annule', 'meuble-place',
-  'fiche-case', 'fiche-equiper', 'fiche-tente', // (fiche 11 : habiller la famille ; le récit, lot 8 : la tente)
+  'fiche-case', 'fiche-equiper', // (fiche 11 : habiller la famille)
   'cheval-fiche', 'cheval-aide', // (le galop : voir la fiche du cheval)
   'villageois-attribuer', 'villageois-donner', 'villageois-reprendre', // (I3c : confier une tâche, un outil : il s'y mettra au matin)
   'liens-foyer-ok', 'liens-enfant', // (I6b : un foyer, un enfant attendu : ils s'installent, l'enfant viendra par le bac)
@@ -45,8 +45,8 @@ export const SOMMEIL_BLOQUEES = new Set([
   'buy-pasture', 'mill-start', 'mill-cancel',
   'build-fridge',
   'build-station', 'atelier-fabriquer', 'bloc', 'bloc-many', 'bloc-fabriquer', 'arbre-planter', 'arbre-case', 'arbre-oui', 'build-toggle', 'silo-agrandir', 'build-pick', 'build-tab', 'build-groupe', 'build-filtre', 'meuble-ok', 'build-level-menu', 'build-level', 'build-piece', 'build-gomme', 'build-tourner', 'build-vue', 'build-peindre', 'build-tapisser', 'build-motif', 'meuble-peindre', 'build-sens', 'meuble-tourner', 'build-annuler', 'bloc-pipette', 'bloc-deplacer', 'etage-toggle', 'upgrade', 'upgrade-poulailler', 'station-niveau', 'axe-toggle', 'pick-toggle', 'rod-toggle', 'scythe-toggle',
-  'hoe', 'hoe-toggle', 'hoe-take', 'upgrade-fridge', 'maintain', 'repair', 'eat', 'fridge-in',
-  'fridge-in-all', 'fridge-in-urgent', 'frigo-ranger', 'fridge-out', 'toggle', 'cow-herbs',
+  'hoe', 'hoe-toggle', 'hoe-take', 'upgrade-fridge', 'eat', 'fridge-in',
+  'fridge-in-all', 'frigo-ranger', 'fridge-out', 'toggle', 'cow-herbs',
   'lit-oui', // (fiche 17 : aller au puits, choisir son lit)
   'demande-rendre', // (V-2 : rendre une demande d'un habitant)
   'bac-semer', // (les bacs à fleurs : semer une graine de fleur)

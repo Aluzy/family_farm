@@ -1,10 +1,10 @@
 import { gestesDe, gestesMax, outilsDesGestes } from './ile/gestes.js';
 import { DATA } from './catalog.js';
 import { unlockTab } from './base.js';
-import { batteryCapacity, fail, findDevice, isBroken } from './devices.js';
+import { batteryCapacity, fail } from './devices.js';
 import { noteCompta } from './compta.js';
 import { awakeMsAtHour } from './clock.js';
-import { addItem, aPortee, countItem, spoil, takeItem } from './inventory.js';
+import { addItem, aPortee, countItem, takeItem } from './inventory.js';
 import { casePlace } from './ile/village.js';
 import { blocsPoses, casesBaties, caseLibreFoyer, couchages, herbesSur, majPoulailler, poserBloc, serrePlaces } from './blocs.js';
 import { poserEtage, poserSolEtage } from './etage.js';
@@ -80,15 +80,6 @@ export function testSetBuildingLevel5(state, id) {
 
 export function testFillBatteries(state) {
   for (const b of state.batteries) b.chargeMwh = batteryCapacity(b);
-  return { ok: true };
-}
-
-export function testSetWear(state, id, usure) {
-  const d = findDevice(state, id);
-  if (!d) return fail('Appareil introuvable.');
-  d.usure = Math.max(0, Math.min(DATA.USURE.PANNE, Math.round(usure)));
-  d.usureMs = 0;
-  if (isBroken(d)) d.allume = false;
   return { ok: true };
 }
 
@@ -265,11 +256,6 @@ export function testAddFood(state) {
   return { ok: true };
 }
 
-// Lot 3 : vieillit tout l'inventaire d'une nuit (sans passer la nuit) ; les
-// lots arrivés à 0 disparaissent. Renvoie les pertes.
-export function testAgeInventory(state) {
-  return { ok: true, perdus: spoil(state) };
-}
 
 export function testSleepNights(state, count) {
   let report = null;

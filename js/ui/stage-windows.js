@@ -3,12 +3,11 @@ import { gemmesHtml } from './gemmes-solde.js';
 import { DATA } from '../engine/catalog.js';
 import { brume as brumeMeteo, pleut } from '../engine/meteo.js';
 import { demandesBouton } from './demandes.js';
-import { allDevices, isOwned, marcheFerme, starterOf } from '../engine/devices.js';
+import { isOwned, marcheFerme, starterOf } from '../engine/devices.js';
 import { houseRepaired, mainCharacter } from '../engine/depart.js';
 import { familyNameHtml } from './depart.js';
 import { nightActive } from '../engine/clock.js';
-import { asleep, dormirSousTente, heureDeDormir, PAS_LE_JOUR } from '../engine/night.js';
-import { enExpedition, tentePortee } from '../engine/equipement.js';
+import { asleep, heureDeDormir, PAS_LE_JOUR } from '../engine/night.js';
 
 import { cowCount, sheepCount } from '../engine/animals.js';
 import { isUnlocked } from '../engine/campaign.js';
@@ -30,7 +29,7 @@ import { averageHappiness } from '../engine/bonheur.js';
 import { morph, morphSlots, refresh, setLastRenderAt } from './render.js';
 import { heureDuJour, setStagePan, STAGE_LIEUX, stageActive, stageUsable } from './stage.js';
 import {
-  backToFerme, deviceName, renderDeviceFenetre, renderDeviceScreen, renderEauFenetre, renderEnergieFenetre, renderFerme,
+  backToFerme, renderDeviceFenetre, renderDeviceScreen, renderEauFenetre, renderEnergieFenetre, renderFerme,
   renderInstallationsMaison, renderPotager,
 } from './ferme.js';
 import { renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
@@ -72,7 +71,6 @@ import { roueOuverte, toolBarHtml } from './outils.js';
 import { rememberFocus } from './modal.js';
 import { plural } from './common.js';
 import { son } from './son.js';
-import { persistState } from './storage.js';
 import { renderPlaceIle } from './place-ile.js';
 import { renderEcole } from './ecole.js';
 import { renderBanque } from './banque.js';
@@ -297,8 +295,8 @@ export const STAGE_WINDOWS = {
     nom: 'Énergie', icone: '⚡', ok: () => isOwned(starterOf(state, 'panneau')), bois: true,
     corps: () => renderEnergieFenetre(),
   },
-  // Panneaux solaires et batteries : un appui sur leur carte de la fenêtre Énergie (ou une
-  // alerte d'entretien, de panne) ; usure, entretien, réparation et amélioration.
+  // Panneaux solaires et batteries : un appui sur leur carte de la fenêtre Énergie ;
+  // interrupteur et amélioration.
   panneaux: {
     nom: 'Production d\'énergie', icone: '☀️', ok: () => isOwned(starterOf(state, 'panneau')), bois: true,
     corps: () => renderDeviceFenetre('panneaux'),
@@ -799,18 +797,6 @@ export function renderSleepBar() {
   morph(document.getElementById('sleep-fab'), '');
 }
 
-// La liste des appareils du mode test n'est reconstruite que si le parc change.
-export function syncTestDeviceSelect() {
-  const sel = document.getElementById('test-device');
-  const devices = allDevices(state);
-  const signature = devices.map((d) => d.id).join('|');
-  if (sel.dataset.signature === signature) return;
-  const previous = sel.value;
-  sel.innerHTML = devices.map((d) => `<option value="${d.id}">${deviceName(d)}</option>`).join('');
-  sel.dataset.signature = signature;
-  if (devices.some((d) => d.id === previous)) sel.value = previous;
-}
-
 // « Dormir » : pour dormir, le personnage doit être dans son lit. Sur la carte de la ferme, il
 // marche jusqu'à la porte de la maison (la vue glisse jusqu'à elle), puis l'intérieur s'ouvre ;
 // il va à son lit, s'y couche, et quand il dort la nuit défile en accéléré (asleepFromStage).
@@ -824,19 +810,6 @@ export function actionGoToBed() {
   const scene = window.FarmStage;
   // On dort sur une paillasse d'une pièce close (js/engine/blocs.js), dehors sur la carte ; sans
   // elle, la famille ne dort pas : la nuit passe sans rendre d'énergie.
-  // le récit, lot 8 : loin de la ferme, sa tente portée, il dort là où il est (le bivouac) ; sans tente, il
-  // rentre à son lit
-  if (enExpedition(state) && tentePortee(state)) {
-    const r = dormirSousTente(state);
-    if (!r.ok) { notify(r.error); return; }
-    persistState();
-    setCoucher(true);
-    refresh();
-    notify('⛺ Tu plantes ta tente pour la nuit. À la ferme, ton compagnon veille.', { kind: 'info' });
-    if (scene && scene.hasFermier && scene.hasFermier() && scene.goHome) scene.goHome(() => {});
-    return;
-  }
-  if (enExpedition(state) && couchages(state).length) notify('🛏 Sans tente, tu rentres dormir à la ferme.', { kind: 'info' });
   if (!couchages(state).length) { notify('🛏 Sans paillasse dans une pièce close (des murs tout autour et une porte), on ne peut pas dormir : la nuit passe sans rendre d\'énergie.'); return; }
   if (!(scene && scene.hasFermier && scene.hasFermier() && scene.goHome)) { actionSleep(); return; }
   if (stageInterior) leaveInterior();

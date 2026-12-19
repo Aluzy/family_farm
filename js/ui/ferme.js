@@ -1,9 +1,8 @@
 import { DATA } from '../engine/catalog.js';
 import { executer } from './commandes.js';
 import {
-  batteryCapacity, efficiency, isBroken, isOwned, maintainCost, needsService, panelOutput, repairCost, starterOf, upgradeCost,
+  batteryCapacity, isOwned, panelOutput, starterOf, upgradeCost,
 } from '../engine/devices.js';
-import { penalite } from '../engine/inventory.js';
 import { hourOfDay, nightActive } from '../engine/clock.js';
 import { deviceStatus, energyStats } from '../engine/energy.js';
 import { gesteChip } from './energie.js';
@@ -60,14 +59,7 @@ function powerVerdict(e) {
 }
 
 function panelsMax() {
-  return state.panneaux.reduce((t, d) => t + (d.allume && !isBroken(d) ? panelOutput(d) : 0), 0);
-}
-
-function alertLine(aEntretenir, enPanne) {
-  const parts = [];
-  if (enPanne) parts.push(`⛔ ${enPanne} en panne`);
-  if (aEntretenir) parts.push(`⚠️ ${aEntretenir} à entretenir`);
-  return parts.length ? `<span class="alert">${parts.join(' · ')}</span>` : '';
+  return state.panneaux.reduce((t, d) => t + (d.allume ? panelOutput(d) : 0), 0);
 }
 
 // En-tête des écrans ouverts depuis la Ferme.
@@ -151,14 +143,12 @@ function energieEauParts() {
         <span>${powerVerdict(e)}</span>
         ${powerGauge(e.production, panelsMax())}
         <span class="muted">Panneau niveau ${state.panneaux[0].niveau} · ${sunText()}</span>
-        ${alertLine(e.panneauxAEntretenir, e.panneauxEnPanne)}
       </button>` : '';
   const batterieCard = owned('batterie') ? `
       <button type="button" class="card" data-action="open-screen" data-screen="batteries">
         <span class="card-title"><span>${artIcon('batterie')}Stockage d'énergie</span><span class="chevron" aria-hidden="true">›</span></span>
         <span class="big">${formatNumber(Math.floor(e.charge / 1000))} / ${formatWh(e.capacite)}</span>
         <span class="muted">${netText}</span>
-        ${alertLine(e.batteriesAEntretenir, e.batteriesEnPanne)}
       </button>` : '';
   // le puits (F6, docs/jeu.md § 16) : il remplit l'arrosoir ; l'eau des recettes, des villageois et du compagnon
   const plein = chargesPlein(state), charges = chargesArrosoir(state);
@@ -177,44 +167,23 @@ function energieEauParts() {
   };
 }
 
-export function wearHtml(d) {
-  if (!penalite('USURE') && !(d.usure > 0)) return '';   // (B-1 : les appareils ne s'usent plus)
-  const pct = d.usure;
-  const cls = isBroken(d) ? ' bad' : needsService(d) ? ' warn' : '';
-  return `
-    <span class="muted">Usure : <span class="num">${formatNumber(pct)} %</span> · rendement ${formatNumber(efficiency(d))} %</span>
-    <span class="bar" role="progressbar" aria-label="Usure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(d.usure)}"><span class="bar-fill${cls}" style="width:${pct}%"></span></span>
-  `;
-}
-
 // Interrupteur à deux positions : rouge à l'arrêt, vert en marche, et l'état
 // est aussi écrit (la couleur n'est jamais la seule indication).
 export function switchHtml(d) {
-  const broken = isBroken(d);
-  const on = d.allume && !broken;
-  const text = broken ? 'En panne' : on ? 'Marche' : 'Arrêt';
-  return `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${deviceName(d)}" data-action="toggle" data-id="${d.id}"${broken ? ' disabled' : ''}><span class="knob" aria-hidden="true"></span><span>${text}</span></button>`;
+  const on = !!d.allume;
+  return `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${deviceName(d)}" data-action="toggle" data-id="${d.id}"><span class="knob" aria-hidden="true"></span><span>${on ? 'Marche' : 'Arrêt'}</span></button>`;
 }
 
 function deviceControls(d) {
   const up = upgradeCost(d);
-  const maintain = maintainCost(d);
-  const repair = repairCost(d);
-  const broken = isBroken(d);
   const upgradeBtn =
     up === null
       ? '<button type="button" class="btn" disabled>Niveau max</button>'
       : `<button type="button" class="btn" data-action="upgrade" data-id="${d.id}"${canPay(up) ? '' : ' disabled'}>Améliorer (${costLabel(up)})</button>`;
-  const maintainOk = !broken && (d.usure > 0 || d.usureMs > 0) && canPay(maintain);
-  const repairOk = broken && canPay(repair);
-  // FLU-26 : « Entretenir » seulement s'il y a de l'usure, « Réparer » seulement en panne
-  const maintainBtn = !broken && d.usure > 0 ? `<button type="button" class="btn" data-action="maintain" data-id="${d.id}"${maintainOk ? '' : ' disabled'}>Entretenir (${costLabel(maintain)})</button>` : '';
-  const repairBtn = broken ? `<button type="button" class="btn" data-action="repair" data-id="${d.id}"${repairOk ? '' : ' disabled'}>Réparer (${costLabel(repair)})</button>` : '';
   return `
     <span class="device-actions">
       ${switchHtml(d)}
       ${upgradeBtn}
-      ${maintainBtn}${repairBtn}
     </span>
   `;
 }
@@ -233,20 +202,17 @@ function deviceRow(d) {
       <span class="muted">Charge : <span class="num">${formatNumber(Math.floor(d.chargeMwh / 1000))} / ${formatWh(cap)}</span></span>
       <span class="muted">${flow}</span>`;
   }
-  const badge = st.badge ? `<span class="chip warn">⚠️ ${st.badge}</span>` : '';
   return `
     <article class="card ancre" id="dev-${d.id}">
-      <span class="card-title"><span>${DEVICE_ICONS[d.type]} ${deviceName(d)} · niveau ${d.niveau}</span><span class="chip${st.code === 'panne' ? ' panne' : ''}">${st.label}</span></span>
-      ${badge}
+      <span class="card-title"><span>${DEVICE_ICONS[d.type]} ${deviceName(d)} · niveau ${d.niveau}</span><span class="chip">${st.label}</span></span>
       ${detail}
-      ${wearHtml(d)}
       ${deviceControls(d)}
     </article>
   `;
 }
 
-// Panneaux solaires ou batteries : le résumé, puis la carte de chaque appareil (usure,
-// entretien, réparation, amélioration).
+// Panneaux solaires ou batteries : le résumé, puis la carte de chaque appareil (interrupteur,
+// amélioration).
 function deviceDetail(kind) {
   const isPanels = kind === 'panneaux';
   const list = isPanels ? state.panneaux : state.batteries;

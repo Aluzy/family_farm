@@ -22,9 +22,8 @@ import { litDuPrincipal } from './blocs.js';
    Le sac à provisions s'en est allé (F21 : le sac du joueur, ses cases et le coffre, js/engine/rangement.js ; une
    partie qui en portait un le retrouve défait, state.js reparerPartie).
 
-   state.equipement = { membres: { <id>: [pièce | null, …] (CASES cases) }, tente (le récit, lot 8 : vrai si le
-   personnage principal porte sa tente, une case à part ; absent : non) } (le jeu en ligne y pose encore le sac d'un
-   joueur, state.sacs, le temps d'une commande : temps-monde.js). */
+   state.equipement = { membres: { <id>: [pièce | null, …] (CASES cases) } } (le jeu en ligne y pose encore le sac
+   d'un joueur, state.sacs, le temps d'une commande : temps-monde.js). */
 
 const E = () => DATA.EQUIPEMENT;
 
@@ -50,34 +49,7 @@ export function equipementDe(state) {
   let q = state.equipement;
   if (!q || typeof q !== 'object' || Array.isArray(q)) q = state.equipement = nouvelEquipement();
   if (!q.membres || typeof q.membres !== 'object' || Array.isArray(q.membres)) q.membres = {};
-  if (q.tente !== undefined && q.tente !== true) delete q.tente;   // (absente : pas portée)
   return q;
-}
-
-/* -- la tente (le récit, lot 8) : une case à part, à côté du sac ; le bivouac : night.js dormirSousTente -- */
-
-// Le personnage principal porte-t-il sa tente ?
-export function tentePortee(state) {
-  return equipementDe(state).tente === true;
-}
-
-// Il prend la tente de l'inventaire dans sa case.
-export function poserTente(state) {
-  const item = E().TENTE;
-  if (tentePortee(state)) return fail('Tu portes déjà ta tente.');
-  if (countItem(state, item) < 1) return fail(`Pas de ${DATA.OBJETS[item].nom.toLowerCase()} dans l'inventaire : elle se fabrique à l'Atelier.`);
-  takeItem(state, item, 1);
-  equipementDe(state).tente = true;
-  return { ok: true };
-}
-
-// La tente revient dans l'inventaire (pas pendant qu'il dort dessous).
-export function retirerTente(state) {
-  if (!tentePortee(state)) return fail('Tu ne portes pas de tente.');
-  if (state.bivouac) return fail('Tu dors sous ta tente.');
-  delete equipementDe(state).tente;
-  addItem(state, E().TENTE, 1);
-  return { ok: true };
 }
 
 function membre(state, id) {
@@ -191,14 +163,6 @@ export function piecesPrincipal(state) {
 
 // Le personnage est-il loin de la ferme (sa case, state.monde.ici, que la carte donne à chaque pas,
 // hors du rectangle de la ferme) ? Comme didacticiel.js horsDeLaFerme.
-export function enExpedition(state) {
-  const t = state.monde && state.monde.ici;
-  if (!Number.isInteger(t)) return false;
-  const T = farmTerrain(state), F = T.FERME;
-  if (!F) return false;
-  const c = t % T.LARGEUR, r = Math.floor(t / T.LARGEUR);
-  return c < F.X || r < F.Y || c >= F.X + F.LARGEUR || r >= F.Y + F.HAUTEUR;
-}
 
 // Le soleil (pour le chapeau) : de jour, entre ces heures.
 function auSoleil(state, [de, a]) {
@@ -208,11 +172,9 @@ function auSoleil(state, [de, a]) {
 }
 
 // La pièce `item` fait-elle son effet maintenant (soleil, loin de la ferme) ?
-// Le personnage est-il loin de la maison (l'effet horsFerme : le manteau chaud) ? Loin de la ferme d'avant
-// (enExpedition) ; sur l'île, où la ferme est l'île entière, à plus de EQUIPEMENT.LOIN cases (la plus grande des deux
-// distances, en colonnes ou en rangées) de son lit ou de sa place sous la tente. Sans lit, jamais.
+// Le personnage est-il loin de la maison (l'effet horsFerme : le manteau chaud) ? À plus de EQUIPEMENT.LOIN cases (la
+// plus grande des deux distances, en colonnes ou en rangées) de son lit ou de sa place sous la tente. Sans lit, jamais.
 export function loinDeLaMaison(state) {
-  if (enExpedition(state)) return true;
   const t = state.monde && state.monde.ici;
   const lit = litDuPrincipal(state);
   const c = Number.isInteger(lit) ? lit : typeof lit === 'string' ? Number(lit.split(':')[1]) : NaN;

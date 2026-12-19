@@ -19,20 +19,14 @@ import { equipementDe } from './equipement.js';
      animal:<animal>     une poule, un mouton, une vache à la ferme
      famille:enfant      un enfant dans la famille ; famille:animal : un animal de compagnie
      construit:<bât.>    state[<bât.>].construit (silo, poulailler, paturage, serre, verger, frigo)
-     biome:<biome>       D-1 : le personnage est entré dans ce biome du grand monde (noterEncyclopedie,
-                         la première fois : DATA.BIOMES, data/monde.json)
-     secret:<sorte|page> D-2 : un secret du monde de cette sorte a été ouvert, ou cette page du carnet du
-                         voyageur trouvée (le jeu d’avant, retiré à la bascule)
-     hameau              un hameau du grand monde a été vu (state.monde.hameaux, monde-hameaux.js)
+     biome:<biome>       D-1 : le personnage est entré dans ce biome de l'île, ou le voit du bord
+                         (noterEncyclopedie, la première fois : DATA.BIOMES)
      onglet:<onglet>     l'onglet est ouvert (state.unlockedTabs)
      jour:<n>            la partie a atteint le jour n ; niveau:<n> : le niveau n
-     piece_close         une pièce close sur la carte ; veillee : la veillée à la ferme (niveau 10) ;
-     courrier            une lettre reçue
-     villageois          l'île à bâtir (fiche I7d) : un villageois s'est installé
-     fait:<fait>         un fait du récit est noté (state.recit.faits, js/engine/recit.js : « odile.rencontre »,
-                         « visite.bois_joli », « lieu.cale »… ; le récit, lot 11 : les pages de l'île de Céron) */
+     piece_close         une pièce close sur la carte ; veillee : la veillée à la ferme (niveau 10)
+     villageois          l'île à bâtir (fiche I7d) : un villageois s'est installé */
 
-const SEULES = ['depart', 'piece_close', 'veillee', 'courrier', 'hameau', 'villageois'];
+const SEULES = ['depart', 'piece_close', 'veillee', 'villageois'];
 const OUTILS = ['houe', 'hache', 'faux', 'pioche', 'canne', 'arrosoir'];
 const ANIMAUX = ['poule', 'mouton', 'vache'];
 const BATIMENTS = ['silo', 'poulailler', 'paturage', 'serre', 'verger', 'frigo'];
@@ -90,16 +84,12 @@ export function conditionRemplie(state, cond, evenements = {}, memo = null) {
     }
     case 'construit': return !!(state[v] && state[v].construit);
     case 'biome': return !!evenements[`biome:${v}`];
-    case 'secret': return !!evenements[`secret:${v}`];
-    case 'hameau': return Object.keys((state.monde && state.monde.hameaux) || {}).length > 0;
     case 'onglet': return Array.isArray(state.unlockedTabs) && state.unlockedTabs.includes(v);
     case 'jour': return state.day >= Number(v);
     case 'niveau': return levelReached(state) >= Number(v);
     case 'piece_close': return piecesCloses(state).length > 0;
     case 'veillee': return isUnlocked(state, 'veillee');
-    case 'courrier': return Array.isArray(state.courrier) && state.courrier.length > 0;
     case 'villageois': return Array.isArray(state.villageois) && state.villageois.length > 0;
-    case 'fait': return false;   // (le récit d'avant est retiré, I9h : aucun fait)
     default: return false;
   }
 }
@@ -119,11 +109,9 @@ export function erreurCondition(cond) {
     famille: () => v === 'enfant' || v === 'animal',
     construit: () => BATIMENTS.includes(v),
     biome: () => Array.isArray(DATA.BIOMES) && DATA.BIOMES.includes(v),
-    secret: () => /^[a-z0-9_]+$/.test(v || ''),
     onglet: () => typeof v === 'string' && v.length > 0,
     jour: () => Number(v) >= 1,
     niveau: () => Number(v) >= 1,
-    fait: () => /^[a-z0-9_]+(\.[a-z0-9_]+)*$/.test(v || ''),
   }[sorte];
   if (!ok) return `sorte de condition inconnue : ${cond}`;
   return ok() ? null : `valeur inconnue : ${cond}`;

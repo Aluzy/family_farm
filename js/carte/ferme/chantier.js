@@ -1438,10 +1438,6 @@
 
     // Où il se couche : la première paillasse (ou le premier lit) d'une pièce close (modèle.couchages), ou null.
     bedSpot() {
-      // (le récit, lot 8 : le bivouac — loin de la ferme, il dort sous sa tente, plantée là où il est ; la
-      // tente le couvre comme la couverture d'une paillasse : assets/tente.png, scripts/carte/tente.py)
-      const b = this.ctx.lastModel && this.ctx.lastModel.bivouac;
-      if (b && this.has('tente')) return { x: b.x, y: b.y - 2, depth: b.y, drap: { key: 'tente', frame: undefined, x: b.x, y: b.y + 3 } };
       return this.bedSpots()[0] || null;
     },
 
@@ -1536,7 +1532,7 @@
       {
         const e = this.blocks && this.blocks.get(c);
         if (e && e.sorte === 'paillasse') return { x: e.x, y: e.y - BLOCS_CARTE.coucheY, depth: e.img.depth, drap: { key: BLOCS_CARTE.key, frame: BLOCS_CARTE.frames.drap, x: e.x, y: e.y } };
-        // (la tente de l'île : on y dort dessous, elle couvre le dormeur comme au bivouac, bedSpot)
+        // (la tente de l'île : on y dort dessous, elle couvre le dormeur comme une couverture)
         if (e && e.sorte === 'tente' && this.has('tente')) return { x: e.x, y: e.y - 2, depth: e.img.depth, drap: { key: 'tente', frame: undefined, x: e.x, y: e.y + 3 } };
         // un lit tourné (A-1) : le dormeur pivote avec lui, sous la couverture de cette vue
         if (e && e.lit && e.sens) return this.litDormeur(e.sens, e.img, e.dessin, e.img.depth, {}, e);
