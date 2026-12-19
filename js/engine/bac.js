@@ -70,7 +70,6 @@ import { noterExport } from './production.js';
 import { debloque } from './vocations.js';
 import { estPartieIle } from './ile/jeu.js';
 import { avancerHebdo, reparerBilanHebdo, reparerHebdo } from './commande-voilier.js';
-import { reparerReputation } from './reputation.js';
 
 const B = () => DATA.PORT.BAC;
 const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -156,7 +155,6 @@ export function reparerPort(p, jour = 1) {
     // (la commande de la semaine du voilier et son bilan : commande-voilier.js)
     ...(reparerHebdo(o.hebdo) ? { hebdo: reparerHebdo(o.hebdo) } : {}),
     ...(objet(o.bilanHebdo) ? { bilanHebdo: reparerBilanHebdo(o.bilanHebdo) } : {}),
-    ...(reparerReputation(o.reputation) ? { reputation: reparerReputation(o.reputation) } : {}),
   };
 }
 

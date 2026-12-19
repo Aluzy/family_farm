@@ -7,7 +7,6 @@
    les chemins vers ce qui les détaille (la fiche, le tableau, les liens, la chronique, la fenêtre d'un commerce).
    ========================================================================== */
 
-import { reputationHtml } from './reputation.js';
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml, formatCoins } from '../engine/format.js';
 import { executer } from './commandes.js';
@@ -266,7 +265,6 @@ export function renderMairie() {
       </div>
       <div class="row">${versPlace}</div>
     </div>
-    ${reputationHtml()}
     ${taxeHtml()}
     ${comptesHtml()}
     ${habitantsHtml()}

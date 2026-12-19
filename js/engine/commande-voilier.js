@@ -10,8 +10,8 @@
 
    state.port.hebdo = { semaine (le numéro de la semaine : le jour 1 est un lundi), jour (le passage qui l'a apportée),
    lignes: [{ objet, quantite, depose, lots (les morceaux de lots déposés, à rendre) }], faite (honorée) } ;
-   state.port.bilanHebdo = { honorees, manquees, points (la part des commandes dans la réputation de l'île :
-   REPUTATION.COMMANDE de plus par commande honorée, de moins par commande manquée, de 0 à COMMANDES_MAX : reputation.js) }.
+   state.port.bilanHebdo = { honorees, manquees } (un simple compte : la réputation de l'île est le score de ses
+   vocations, vocations.js, et les commandes n'y comptent pas).
    Le tirage vient de la graine de la partie et du numéro de la semaine (sans toucher au hasard de la partie). */
 
 import { DATA, prixIle } from './catalog.js';
@@ -121,17 +121,7 @@ export function reparerHebdo(h) {
  */
 export function reparerBilanHebdo(b) {
   const n = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
-  return {
-    honorees: n(objet(b) && b.honorees),
-    manquees: n(objet(b) && b.manquees),
-    points: Math.min(DATA.PORT.REPUTATION.COMMANDES_MAX, n(objet(b) && b.points)),
-  };
-}
-
-// Les points de réputation d'une commande honorée (`signe` 1) ou manquée (-1), bornés.
-function pointsCommande(bilan, signe) {
-  const R = DATA.PORT.REPUTATION;
-  bilan.points = Math.max(0, Math.min(R.COMMANDES_MAX, bilan.points + signe * R.COMMANDE));
+  return { honorees: n(objet(b) && b.honorees), manquees: n(objet(b) && b.manquees) };
 }
 
 // Ce qui est dans la caisse revient au joueur (son sac ; ce qui n'y tient pas, aux coffres).
@@ -160,7 +150,6 @@ export function avancerHebdo(state, p) {
   if (h && !h.faite) {
     const rendu = rendreCaisse(state, h);
     p.bilanHebdo.manquees += 1;
-    pointsCommande(p.bilanHebdo, -1);
     p.avis.push({ quoi: 'hebdo-manquee', semaine: h.semaine, rendu });
   }
   p.hebdo = tirerCommandeHebdo(state, s, p.passe);
@@ -187,7 +176,6 @@ function honorerHebdo(state, p, h) {
   gainXp(state, pay.xp);
   p.bilanHebdo = reparerBilanHebdo(p.bilanHebdo);
   p.bilanHebdo.honorees += 1;
-  pointsCommande(p.bilanHebdo, 1);
   return pay;
 }
 

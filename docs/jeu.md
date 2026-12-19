@@ -638,17 +638,8 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   `port.hebdo`) : un appui sur l'icône en dépose un, un appui sur le nombre autant que le sac en a. Complète, elle est payée **`PAIEMENT`
   (2) fois le prix de l'île**, à la bourse du joueur, plus **1 XP par pièce et `XP` (100)** ; la caisse montre alors un
   ruban vert. Pas finie au lundi suivant, elle est **manquée** : ce qui est dans la caisse revient au joueur (son sac,
-  le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées, points)
-  compte pour la réputation de l'île.
-- **La réputation de l'île** (`js/engine/reputation.js`, réglages `PORT.REPUTATION`) : de 0 à 100, recalculée chaque
-  nuit (le relevé : `port.reputation`), la somme de quatre parts :
-  - 🏘️ les villageois : `PAR_VILLAGEOIS` (2) points chacun, `VILLAGEOIS_MAX` (30) au plus ;
-  - 😊 leur bonheur moyen divisé par `BONHEUR_DIVISEUR` (5), `BONHEUR_MAX` (20) au plus ;
-  - 🏪 les commerces ouverts : `COMMERCES_MAX` (20) partagés entre les `COMMERCES_TOUS` (6) commerces ;
-  - 📜 les commandes du voilier : `COMMANDE` (10) points de plus par commande honorée, de moins par commande manquée,
-    de 0 à `COMMANDES_MAX` (30).
-  Elle se lit à la mairie et dans la fenêtre « L'île » (la jauge et ses quatre parts en icônes : `js/ui/reputation.js`).
-  Elle fixera le nombre de touristes que le voilier amène chaque jour (lot suivant).
+  le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées)
+  n'est qu'un compte : les commandes ne font ni monter ni baisser la réputation de l'île (§ 10.4).
 - **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
   chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
   1. la halle ouverte et le ponton de bois ;
@@ -877,7 +868,9 @@ et au village. Ses points deviennent de l'XP (`data/niveaux.json`) :
 
 Le socle : `js/engine/vocations.js` ; les réglages : `VOCATIONS` (`data/village.json`). Une vocation n'est pas un choix
 dans un menu : c'est un **score recalculé** de ce que le joueur bâtit ; ses paliers atteints ne se perdent pas et
-débloquent des plans, des projets, des machines.
+débloquent des plans, des projets, des machines. Ce score s'affiche comme la **réputation** de la vocation (⭐
+« Réputation », dans L'île › Vocations) : ce qui fait un village développé, capable d'accueillir des visiteurs ; il
+fixera le nombre de touristes que le voilier amène (§ 9.4, lot suivant).
 
 - **Le village convivial** (`vocation-village.js`) : le bonheur des villageois, les paires d'amis et de proches, les
   fêtes tenues, les projets finis, les repas partagés, le décor de la place. Paliers 20 / 50 / 90 / 140.

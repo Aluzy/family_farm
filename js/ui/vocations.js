@@ -81,7 +81,7 @@ function vocationHtml(v) {
       </details>`).join('');
   return `
     <div class="card vocation-card" id="vocation-${escapeHtml(v.id)}">
-      <span class="card-title"><span>${v.icone} ${escapeHtml(v.nom)}</span><span class="chips"><span class="chip" title="Palier atteint">Palier ${v.palier} / ${N}</span><span class="chip num" title="Score">⭐ ${formatNumber(v.score)}</span></span></span>
+      <span class="card-title"><span>${v.icone} ${escapeHtml(v.nom)}</span><span class="chips"><span class="chip" title="Palier atteint">Palier ${v.palier} / ${N}</span><span class="chip num" title="Réputation : le score de la vocation">⭐ Réputation ${formatNumber(v.score)}</span></span></span>
       ${v.texte ? `<span class="muted">${escapeHtml(v.texte)}</span>` : ''}
       ${prochain}
       <details class="vocation-bloc" open><summary class="vocation-sous-titre">Ce qui la fait monter</summary>
