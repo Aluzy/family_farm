@@ -41,6 +41,8 @@ const NOUVEAUX = [
   'js/ui/sac.js',
   'js/ui/sac-usage.js',
   'tests/engine/rangement.test.mjs',
+  'tests/engine/retraits.test.mjs',
+  'tests/groupe.mjs',
   'js/engine/ile/**/*.js',
   'js/ui/ile-sol.js',
   'js/ui/abri-ile.js',

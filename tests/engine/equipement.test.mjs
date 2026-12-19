@@ -152,7 +152,6 @@ test('le sac à provisions retiré : porté, son contenu revient au sac ; chaque
     [u.equipement.sac, countItem(u, 'sac_petit'), countItem(u, 'sac_grand'), countItem(u, 'pomme'), countItem(u, 'fibre'), countItem(u, 'laine')],
     [undefined, 0, 0, 3, 6 * 3 + 6, 3],
   );
-  assert(!DATA.ATELIER.RECETTES.sac_petit && !DATA.ATELIER.RECETTES.sac_grand, 'plus de recette');
 });
 
 /* ---------- la sauvegarde ---------- */

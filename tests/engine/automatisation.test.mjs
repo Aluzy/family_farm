@@ -117,8 +117,6 @@ test('F2 : une partie neuve n\'a ni technologies, ni points, ni robot ; les donn
   const s = createInitialState(1);
   for (const k of ['technologies', 'pointsTech', 'robot']) assertEqual(k in s, false, k);
   assertEqual(s.potager.parcelles.every((p) => !('semis' in p) && !('verrou' in p)), true, 'plus de réglage de semis');
-  for (const k of ['ARBRE', 'TECHNO', 'ROBOT']) assertEqual(k in DATA, false, k);
-  assertEqual('station_robot' in DATA.OBJETS || 'station_robot' in DATA.ATELIER.BLOCS, false);
   assertEqual(Object.values(DATA.RECETTES).every((r) => !('libre' in r)), true, 'toutes les recettes sont ouvertes');
   assertEqual(DATA.VOCATIONS.production.PALIERS.flatMap((p) => p.debloque).includes('robot_second'), false);
 });

@@ -74,7 +74,6 @@ test('chaînes : les données (outils, recettes, une suite par recette, les plat
     assertEqual(recetteDesOutils(C.RECETTES[id]), id, `${id} : sa suite d'outils`);
   }
   assertEqual(recetteDesOutils(['pressoir', 'mixeur']), null, 'l\'ordre compte');
-  assertEqual(DATA.STATIONS.presse, undefined, 'la Presse a laissé la place aux chaînes');
   assertEqual(DATA.RECETTES.farine.station, 'moulin', 'la farine reste au Moulin');
   assertEqual([DATA.OBJETS.jus_fruits.nom, DATA.OBJETS.jus_fruits.plat], ['Jus de fruits', true]);
   assertEqual(TAS_PLACES.length, C.TAS);

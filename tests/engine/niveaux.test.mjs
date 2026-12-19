@@ -215,7 +215,6 @@ test('le récit, lot 7 : au niveau 10, la veillée à la ferme ; plus de commerc
   assertEqual(isUnlocked(t, 'veillee'), true);
   assertEqual(unlockLevel('veillee'), 10);
   assertEqual('commerce' in t, false, 'plus d\'état du commerce');
-  assertEqual(DATA.COMMERCE, undefined);
 });
 
 test('échelle des transformations : une recette sans perte quel que soit l\'intrant', () => {

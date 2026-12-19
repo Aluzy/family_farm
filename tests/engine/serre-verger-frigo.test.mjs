@@ -30,8 +30,6 @@ function planter(s, espece) {
 }
 
 test('DATA Lot 8 : Serre, Verger et Réfrigérateur (plus de saisons)', () => {
-  assertEqual(DATA.SAISONS, undefined, 'version 1.6 : plus de saisons');
-  assertEqual(DATA.VERGER.FENETRE, undefined, 'les fruits viennent toute l\'année');
   assertEqual(DATA.SERRE, { LIEU: 'serre', PRIX_CONSTRUCTION: 1000 });
   const V = DATA.VERGER;
   assertEqual([V.EMPLACEMENTS_DEPART, V.EMPLACEMENTS_MAX, V.EMPLACEMENT.base, V.EMPLACEMENT.croissance], [2, 12, 50, 125]);

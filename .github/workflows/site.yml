@@ -37,14 +37,22 @@ jobs:
           cache: npm
       - name: Installer esbuild, ESLint et Prettier (versions de package-lock.json)
         run: npm ci --no-audit --no-fund
+      # la durée de chaque fichier de tests au passage d'avant : tests/run-tests.mjs en répartit mieux les groupes
+      # (sans elle, il les répartit selon la taille des fichiers)
+      - name: Durées des tests (passage d'avant)
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/tests-durees.json
+          key: tests-durees-${{ github.run_id }}
+          restore-keys: tests-durees-
       - name: Données du jeu (vérifiées, et à jour)
         run: node scripts/build-data.mjs --check
       - name: Encyclopédie (à jour)
         run: node scripts/build-encyclopedie.mjs --check
       - name: Cartes (à jour avec les cartes Tiled)
         run: node scripts/build-map.mjs --check
-      # node:test, un processus par fichier : moteur (tests/engine/), données, suivi de
-      # session, rapport quotidien ; nombre de tests et durée par fichier dans le journal.
+      # node:test, un processus par processeur (les fichiers répartis en groupes) : moteur (tests/engine/),
+      # données, suivi de session, rapport quotidien… ; nombre de tests et durée par fichier dans le journal.
       - name: Tests (moteur, données, suivi de session, rapport quotidien)
         run: node tests/run-tests.mjs --tous
       - name: Actions de l'interface

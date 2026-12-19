@@ -12,7 +12,6 @@ import {
 /* ---------- Lot 4 : cultures de plein champ, Silo, Poulailler ---------- */
 
 test('DATA Lot 4 : Silo, Poulailler, poule, blé, tournesol et œuf (plus de Champ)', () => {
-  assertEqual(DATA.CHAMP, undefined, 'version 1.0 : le Champ a rejoint la Zone de culture');
   assertEqual([DATA.SILO.CAPACITE, DATA.SILO.PRIX_CONSTRUCTION, DATA.SILO.PRIX_NIVEAUX], [[20, 50, 100, 200, 400], 0, [0, 30, 80, 180, 400]]);
   assertEqual([DATA.POULAILLER.PRIX_CONSTRUCTION, DATA.POULAILLER.CAPACITE, DATA.POULAILLER.PRIX_NIVEAUX], [40, [4, 8, 12, 16, 24], [0, 100, 220, 450, 900]]);
   assertEqual([DATA.ANIMAUX.poule.prix, DATA.ANIMAUX.poule.poulesParBle, DATA.ANIMAUX.poule.oeufsParNuit], [15, 2, 1]);

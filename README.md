@@ -398,8 +398,15 @@ suites de tests (`node tests/run-tests.mjs --tous`), les actions de l'interface
 (`scripts/check-actions.mjs`), les modules et fichiers de la page (`scripts/check-page.mjs`).
 Node 22 (celui de la CI) ; `npm ci` une fois (esbuild, pour `npm run build`).
 
-Les tests tournent sur `node:test`, le lanceur intégré de Node, un processus par fichier : un
-fichier qui plante est compté en échec sans arrêter les autres. Quatre suites :
+Les tests tournent sur `node:test`, le lanceur intégré de Node. Les fichiers se répartissent en
+autant de groupes que de processeurs, chaque groupe joué dans un seul processus (`tests/groupe.mjs`,
+sans isolation) : les modules du jeu et l'île générée s'y chargent une fois, pas une fois par
+fichier. La répartition suit la durée de chaque fichier au passage d'avant
+(`node_modules/.cache/tests-durees.json`, gardé d'un passage à l'autre en CI). Un fichier qui ne se
+charge pas est compté en échec sans arrêter les autres. Comme les fichiers d'un groupe partagent
+leurs modules, un test qui change un réglage global le remet en place avant de finir. Les
+garde-fous de ce qui a quitté le jeu (modules, données) sont tous dans
+`tests/engine/retraits.test.mjs`. Les suites :
 
 - **moteur** : `tests/engine/*.test.mjs`, un fichier par thème (énergie, potager, cuisine,
   Étable, automatisation, chapitres, nuit, outils…), chacun n'important que les

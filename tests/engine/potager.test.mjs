@@ -283,7 +283,6 @@ test('version 1.9 : la Zone de culture, grille de 30 cases ; plafond de tuiles p
   assertEqual([DATA.POTAGER.LIEU, DATA.POTAGER.NOM, DATA.POTAGER.ICONE], ['potager', 'Zone de culture', '🌱']);
   assertEqual([DATA.POTAGER.COLONNES, DATA.POTAGER.CASES, DATA.POTAGER.ZONE2.COLONNES, DATA.POTAGER.ZONE2.CASES], [5, 30, 8, 64]);
   assertEqual([DATA.POTAGER.PARCELLES, DATA.POTAGER.PRIX_NIVEAUX], [undefined, undefined], 'plus d\'agrandissement en pièces');
-  assertEqual(DATA.CHAMP, undefined, 'le Champ n\'existe plus comme bâtiment');
   assertEqual(DATA.NIVEAUX.TUILES, [12, 24, 40, 60, 84, 112, 144, 180, 220, 264]);
   const s = garden();
   testSetLevel(s, 1);
@@ -348,7 +347,6 @@ test('F15 : l\'ail des ours et la salicorne se ramassent sauvages, repoussent, n
     assert(f && f.ou.length > 0 && f.recolte.repousse !== 'jamais', `${sorte} : pousse sur l'île et repousse`);
     assertEqual(semenceDe(f), null, `${sorte} : pas de graine`);
   }
-  assert(!DATA.VILLAGE.SAUVAGES, 'plus de plants sauvages à inscrire');
   const s = garden();
   const p = s.potager.parcelles[0];
   Object.assign(p, { culture: 'ail_ours', stade: 2, arrose: true, verrou: 'salicorne' });

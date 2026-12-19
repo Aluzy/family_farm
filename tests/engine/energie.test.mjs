@@ -19,7 +19,6 @@ test('DATA : grilles par niveau, coûts et départ (version 1.6 : un panneau, un
     panneau: [0, 150, 400, 900, 2000], batterie: [0, 180, 450, 1000, 2200],
   });
   assertEqual(DATA.SOLEIL, { DEBUT: 7, FIN: 19 });
-  assertEqual(DATA.PURCHASE, undefined, 'plus d\'achat d\'appareil supplémentaire');
   const s = createInitialState(1);
   assertEqual(s.panneaux.length, 1);
   assertEqual(s.batteries.length, 1);
