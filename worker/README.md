@@ -117,8 +117,7 @@ reste à la partie solo). E-8 : à la création, la copie est élaguée (`elague
 les hameaux ni les régions vues ; `mondePartage = true`, une nuit de la ferme seule) ; une commande qui
 vise une case hors de la ferme est refusée (`horsDeLaFerme`). I9a (le chantier « l'île à bâtir », sa partie allumée :
 `docs/monde-partage.md` § 13) : le monde partagé devient l'île ; le joueur en sort et chacun voit le relief tiré de la
-graine (le contrôle de la frontière est au moteur, `js/engine/frontiere.js`, le même dans le jeu). I9b : les gestes du
-dehors passent (`COMMANDES_DEHORS` : `monde.recolter`, la pêche dans les eaux du monde, les blocs du dehors) ; une
+graine. L'île est toute la ferme : la frontière d'avant (refuser un geste hors de la ferme) est retirée. I9b : une
 pièce du monde se contrôle par son identifiant, sans le sol de sa région (`refusPieceMonde`), et le moteur refuse un
 doublon (la pièce déjà prise) ; un bloc posé dehors lit le sol de sa case (tiré de la graine, `REGIONS_SOL` régions
 gardées) ; ce qu'un geste lâche va au coffre commun. Le plafond de poids : `VILLAGE.EN_LIGNE` ; les mesures :

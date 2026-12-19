@@ -43,8 +43,7 @@ import { carteMondeVu } from './carte-monde.js';
 import { vitesseSurCase } from '../engine/dehors.js';
 import { notify } from './toasts.js';
 import { villageoisDepuisCarte, villageoisHorloge, villageoisModele } from './villageois.js';
-import { caseDansLaFerme } from '../engine/frontiere.js';
-import { fractionDuPas, noterBrouillard, noterDehors } from './en-ligne.js';
+import { fractionDuPas, noterBrouillard } from './en-ligne.js';
 import { cuisineVillageAllumee, travailPourLaCarte } from '../engine/taches.js';
 import { choisirBloc } from './garde-manger.js';
 import { dessinProjet, texteChantierVillage } from '../engine/projets-village.js';
@@ -922,7 +921,6 @@ function stageIciEnLigne(tile) {
   if (state.monde) { if (vues === undefined) delete state.monde.vues; else state.monde.vues = vues; }
   // (en ligne, l'horloge est figée : pas de pas du jeu qui redonnerait son modèle à la carte ; on le redonne)
   if (vu) { noterBrouillard(state.monde.vu); carteMondeVu(); refresh(); }
-  noterDehors(Number.isInteger(tile) && !caseDansLaFerme(state, tile));
 }
 
 // Fiche 11 : ses bottes : sa vitesse à pied dans le biome de sa case (modèle.pied, js/fermier.js). (Les alertes du
@@ -1100,17 +1098,11 @@ function pasEnLigne() {
   if (t - dernierMot > 3000) { dernierMot = t; notify('🌐 En ligne, ce geste ne se fait pas encore : il viendra bientôt.'); }
   return null;
 }
-function horsFermeDit() {
-  const t = Date.now();
-  if (t - dernierMot > 3000) { dernierMot = t; notify('🌐 Le reste du monde t\'attend dans ta ferme solo : en ligne, on reste sur la ferme.'); }
-}
-// I9a : l'île partagée : pas de borne, le personnage sort de la
-// ferme et la vue le suit ; ce qu'il voit lève SON brouillard (stageIciEnLigne). I9b : les gestes du dehors passent
-// par le monde (js/engine/frontiere.js COMMANDES_DEHORS, js/ui/en-ligne.js) : les pièces du monde se prennent (recolte :
-// la commande monde.recolter, js/ui/outils.js), on pêche, on pose des chemins.
+// I9a : l'île partagée : ce que le personnage voit lève SON brouillard (stageIciEnLigne). I9b : les pièces du monde se
+// prennent par le monde (recolte : la commande monde.recolter, js/ui/outils.js).
 function enLigneSurLaFerme(options) {
   if (!enLigne) return options;
-  const o = { ...options, borne: null, horsFerme: horsFermeDit };
+  const o = { ...options };
   for (const k of MUETS_EN_LIGNE) if (o[k]) o[k] = () => null;
   if (o.ici) o.ici = stageIciEnLigne;
   for (const k of REFUSES_EN_LIGNE) if (o[k] && k !== 'recolte') o[k] = pasEnLigne;

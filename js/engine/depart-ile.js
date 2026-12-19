@@ -18,7 +18,7 @@ import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
 import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
-import { nouveauDehors, prenomsDuJeu } from './village.js';
+import { prenomsDuJeu } from './village.js';
 import { addItem } from './inventory.js';
 import { nomDe, proposerNom } from './noms.js';
 import { blocAt, poserBloc } from './blocs.js';
@@ -98,9 +98,6 @@ export function commencerNouveauDepart(state) {
   if (!nomIle(state)) nommerIle(state, nomIlePropose(state));
   // (les pièces de départ de l'île : la première vente au port vient plus tard et plus petite qu'à la calèche)
   if (Number.isInteger(D().PIECES) && D().PIECES >= 0) state.pieces = D().PIECES;
-  // (la terre vierge : rien de peint, le joueur pose ses chemins)
-  if (!state.dehors || typeof state.dehors !== 'object') state.dehors = nouveauDehors();
-  state.dehors.ferme = 'vierge';
   const plat = platDansLAbri(state);
   // (les graines du premier semis du didacticiel : la semaine d'objectifs, qui les offrait, attend qu'il finisse)
   for (const [item, n] of Object.entries(D().GRAINES || {})) addItem(state, item, n);

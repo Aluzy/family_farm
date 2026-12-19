@@ -109,9 +109,7 @@ export function gestesEnMain() {
 
 registerActions({
   'eat': (target) => {
-    // (I9b : en ligne, son personnage hors de la ferme : il ne mange que ce que contient son sac, js/ui/en-ligne.js)
-    const dehors = typeof window !== 'undefined' && !!(window.FermeEnLigne && window.FermeEnLigne.dehors);
-    const r = applyResult(executer('manger', { objet: target.dataset.item || null, ...(dehors ? { dehors: true } : {}) }));
+    const r = applyResult(executer('manger', { objet: target.dataset.item || null }));
     if (r && r.ok) notifierRepas(r);
   },
 });

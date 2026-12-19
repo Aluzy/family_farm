@@ -348,7 +348,7 @@ test('F15 : l\'ail des ours et la salicorne se ramassent sauvages, repoussent, n
     assert(f && f.ou.length > 0 && f.recolte.repousse !== 'jamais', `${sorte} : pousse sur l'île et repousse`);
     assertEqual(semenceDe(f), null, `${sorte} : pas de graine`);
   }
-  assertEqual(DATA.VILLAGE.SAUVAGES.PLANTS, {});
+  assert(!DATA.VILLAGE.SAUVAGES, 'plus de plants sauvages à inscrire');
   const s = garden();
   const p = s.potager.parcelles[0];
   Object.assign(p, { culture: 'ail_ours', stade: 2, arrose: true, verrou: 'salicorne' });

@@ -8,12 +8,12 @@
 
 import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { addItem, allDevices, countItem, createNewGame, DATA, HORS_FERME_ILE, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
+import { addItem, allDevices, countItem, createNewGame, DATA, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
 import { clockHours, dureeDuPas, gestesDuCompte, nightActive, pasDe } from '../js/engine/index.js';
 import { STATE_VERSION } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import { atelier, construireFrigo, remplir, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
-import { ACTEUR_MONDE, COMMANDES_MONDE, dansLaFerme, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
+import { ACTEUR_MONDE, COMMANDES_MONDE, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
 
 const test = (name, fn) => nodeTest(name, () => fn());
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion fausse'); }
