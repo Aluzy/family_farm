@@ -17,6 +17,8 @@
 //   node tests/run-tests.mjs --tous           toutes les suites (moteur, données, suivi, rapport)
 //   node tests/run-tests.mjs cuisine nuit     seulement les fichiers dont le nom contient « cuisine » ou « nuit »
 //   node tests/run-tests.mjs --grep "Moulin"  seulement les tests dont le nom correspond (expression régulière)
+//   node tests/run-tests.mjs --chronos        les chronos au seuil exact (npm run perf) : les fichiers qui importent
+//                                             tests/engine/chrono.mjs, joués l'un après l'autre dans un seul processus
 //   node tests/run-tests.mjs --lent           affiche aussi la durée de chaque test de plus de 50 ms
 // Un fichier se lance aussi seul : node --test tests/engine/cuisine.test.mjs (ou node tests/engine/cuisine.test.mjs).
 // Code de sortie non nul en cas d'échec (ou si aucun test ne correspond).
@@ -49,12 +51,14 @@ const SUITES = [
 
 const args = process.argv.slice(2);
 let tous = false;
+let chronos = false;
 let lent = false;
 const motifs = [];
 const filtres = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--tous' || a === '--all') tous = true;
+  else if (a === '--chronos') chronos = true;
   else if (a === '--lent') lent = true;
   else if (a === '--grep' || a === '-g') motifs.push(args[++i]);
   else if (a.startsWith('--grep=')) motifs.push(a.slice(7));
@@ -68,11 +72,16 @@ if (motifs.some((m) => !m)) {
   process.exit(2);
 }
 
+// --chronos : les fichiers qui mesurent une durée (ils importent tests/engine/chrono.mjs).
+const mesureLeTemps = (f) => readFileSync(f, 'utf8').includes("from './chrono.mjs'");
+
 // Un nom de fichier donné cherche dans toutes les suites ; sinon le moteur seul (ou tout avec --tous).
 const nomCourt = (f) => basename(f).replace(/\.test\.mjs$|\.mjs$/, '').replace(/^test-/, '');
 const choisis = SUITES.map((s) => ({
   ...s,
-  fichiers: s.fichiers.filter((f) => (filtres.length ? filtres.some((m) => nomCourt(f).includes(m)) : tous || s.nom === 'moteur' || s.nom === 'village')),
+  fichiers: s.fichiers.filter((f) =>
+    chronos ? mesureLeTemps(f) && (!filtres.length || filtres.some((m) => nomCourt(f).includes(m)))
+    : filtres.length ? filtres.some((m) => nomCourt(f).includes(m)) : tous || s.nom === 'moteur' || s.nom === 'village'),
 })).filter((s) => s.fichiers.length);
 if (!choisis.length) {
   console.error(`Aucun fichier de tests ne correspond à : ${filtres.join(', ')}.`);
@@ -93,7 +102,8 @@ try {
 }
 const nomCache = (f) => relative(RACINE, f);
 const poids = (f) => durees[nomCache(f)] ?? statSync(f).size / 10; // (faute de durée : ~1 s pour 10 Ko)
-const groupes = Array.from({ length: Math.min(fichiers.length, Math.max(1, availableParallelism())) }, () => ({ poids: 0, fichiers: [] }));
+// (--chronos : un seul groupe, au calme : rien d'autre ne tourne pendant une mesure)
+const groupes = Array.from({ length: chronos ? 1 : Math.min(fichiers.length, Math.max(1, availableParallelism())) }, () => ({ poids: 0, fichiers: [] }));
 for (const f of [...fichiers].sort((x, y) => poids(y) - poids(x))) {
   const g = groupes.reduce((a, b) => (b.poids < a.poids ? b : a));
   g.poids += poids(f);
@@ -104,7 +114,11 @@ for (const f of [...fichiers].sort((x, y) => poids(y) - poids(x))) {
 const problemes = [];
 function jouer(g, k) {
   return new Promise((fin) => {
-    const enfant = fork(join(ICI, 'groupe.mjs'), [JSON.stringify(motifs), ...g.fichiers], { cwd: RACINE, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+    const enfant = fork(join(ICI, 'groupe.mjs'), [JSON.stringify(motifs), ...g.fichiers], {
+      cwd: RACINE,
+      stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+      env: { ...process.env, TESTS_CHRONOS: chronos ? '1' : '0' },
+    });
     let stderr = '';
     let recu = null;
     enfant.stdout.resume();

@@ -8,6 +8,7 @@
    ========================================================================== */
 
 import assert from 'node:assert/strict';
+import { sousLeSeuil } from './chrono.mjs';
 import { test } from 'node:test';
 import { DATA } from '../../js/engine/catalog.js';
 import { BIOME, genererChantier, ILE, SOL, SOL_BIOME, SOLS } from '../../js/engine/ile.js';
@@ -197,6 +198,6 @@ test("le temps : une île jusqu'au point d'apparition en moins de 400 ms", () =>
   const debut = performance.now();
   genererChantier('chrono');
   const duree = performance.now() - debut;
-  // seuil large (les machines de l'intégration continue sont lentes) ; sur un ordinateur, 60 à 110 ms
-  assert.ok(duree < 400, `${duree.toFixed(0)} ms`);
+  // le seuil (exact dans npm run perf, ×3 dans npm test : tests/engine/chrono.mjs) ; sur un ordinateur, 60 à 110 ms
+  sousLeSeuil(duree, 400, "une île jusqu'au point d'apparition");
 });

@@ -406,7 +406,10 @@ fichier. La répartition suit la durée de chaque fichier au passage d'avant
 charge pas est compté en échec sans arrêter les autres. Comme les fichiers d'un groupe partagent
 leurs modules, un test qui change un réglage global le remet en place avant de finir. Les
 garde-fous de ce qui a quitté le jeu (modules, données) sont tous dans
-`tests/engine/retraits.test.mjs`. Les suites :
+`tests/engine/retraits.test.mjs`. Un test qui mesure une durée passe par `sousLeSeuil(ms, seuil)`
+(`tests/engine/chrono.mjs`) : dans `npm test` et en CI, il n'échoue qu'au-delà de trois fois son
+seuil (une vraie régression, pas une machine chargée) ; `npm run perf` vérifie le seuil exact, en
+jouant seuls, dans un seul processus, les fichiers qui mesurent le temps. Les suites :
 
 - **moteur** : `tests/engine/*.test.mjs`, un fichier par thème (énergie, potager, cuisine,
   Étable, automatisation, chapitres, nuit, outils…), chacun n'important que les
@@ -424,6 +427,7 @@ node tests/run-tests.mjs --tous          # les quatre suites
 node tests/run-tests.mjs cuisine nuit    # les fichiers dont le nom contient « cuisine » ou « nuit »
 node tests/run-tests.mjs --grep Moulin   # les tests dont le nom correspond (expression régulière)
 node tests/run-tests.mjs --lent          # et les tests de plus de 50 ms
+npm run perf                            # les chronos au seuil exact, au calme (tests/engine/chrono.mjs)
 node --test tests/engine/cuisine.test.mjs   # un fichier seul, sortie de node:test
 ```
 

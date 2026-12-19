@@ -9,6 +9,7 @@
     "build:map": "node scripts/build-map.mjs",
     "test": "node tests/all.mjs",
     "test:moteur": "node tests/run-tests.mjs",
+    "perf": "node tests/run-tests.mjs --chronos",
     "smoke": "node tests/smoke.mjs",
     "lint": "eslint && prettier --check .",
     "format": "prettier --write .",

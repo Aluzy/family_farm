@@ -7,6 +7,7 @@
 
 import { addItem, arriverVillageois, attribuer, blocsPoses, DATA, donnerOutil, empreintePartie, escaliers, etageBlocs, horlogeDe, migrate, nightActive, pasDuMonde, piecesCloses, poseStatus, testFarmMap, testFermeConstruite, testMaisonVillageois, villageoisDe } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, garden, partie, test, poserPortEssai } from './aide.mjs';
+import { sousLeSeuil } from './chrono.mjs';
 import { garderIle } from '../../js/engine/ile/jeu.js';
 
 test('la ferme d\'essai : bâtiments, maisons meublées avec un étage, jardin ; sauvegardée et relue telle quelle', () => {
@@ -46,7 +47,7 @@ test('Construire, un mur en main : tester 2 000 cases de la ferme d\'essai prend
   for (const t of cases) if (poseStatus(s, 'mur_pierre', t).ok) ok++;
   const ms = performance.now() - t0;
   assert(ok > 0, 'des cases où le mur se pose');
-  assert(ms < 1000, `${cases.length} cases en ${Math.round(ms)} ms`);
+  sousLeSeuil(ms, 1000, `${cases.length} cases`);
 });
 
 // I9g (les performances, docs/fiches/ile/I9g-performances.md) : la garde d'un village de quinze. Minuit (la nuit du
@@ -73,6 +74,6 @@ test('I9g : la nuit d\'un village de quinze (minuit, un pas du monde) reste sous
   assertEqual(minuits.length, 2, 'deux minuits');
   const ms = Math.min(...minuits), ko = JSON.stringify(s).length / 1024;
   console.log(`   (quinze villageois : minuit ${minuits.map((x) => x.toFixed(1)).join(' et ')} ms ; la partie ${ko.toFixed(0)} Ko)`);
-  assert(ms < 30, `minuit : ${ms.toFixed(1)} ms`);
+  sousLeSeuil(ms, 30, 'minuit');
   assert(ko < DATA.VILLAGE.EN_LIGNE.PARTIE_KO, `la partie : ${ko.toFixed(0)} Ko`);
 })());
