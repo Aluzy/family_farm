@@ -8726,6 +8726,16 @@ export const RAW_DATA = {
       "QUOTIDIEN": 5,
       "VOILIER": { "APPROCHE": 1, "LARGE": 18, "VIRAGE": 0.25 }
     },
+    "REPUTATION": {
+      "PAR_VILLAGEOIS": 2,
+      "VILLAGEOIS_MAX": 30,
+      "BONHEUR_DIVISEUR": 5,
+      "BONHEUR_MAX": 20,
+      "COMMERCES_MAX": 20,
+      "COMMERCES_TOUS": 6,
+      "COMMANDE": 10,
+      "COMMANDES_MAX": 30
+    },
     "HEBDO": {
       "SORTES": [3, 5],
       "VALEUR": [100, 600],

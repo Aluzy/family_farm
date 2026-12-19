@@ -45,3 +45,6 @@
 !js/engine/commande-voilier.js
 !tests/engine/commande-voilier.test.mjs
 !js/ui/commande-voilier.js
+!js/engine/reputation.js
+!js/ui/reputation.js
+!tests/engine/reputation.test.mjs

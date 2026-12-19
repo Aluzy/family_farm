@@ -638,8 +638,17 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   `port.hebdo`) : un appui sur l'icône en dépose un, un appui sur le nombre autant que le sac en a. Complète, elle est payée **`PAIEMENT`
   (2) fois le prix de l'île**, à la bourse du joueur, plus **1 XP par pièce et `XP` (100)** ; la caisse montre alors un
   ruban vert. Pas finie au lundi suivant, elle est **manquée** : ce qui est dans la caisse revient au joueur (son sac,
-  le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées)
-  comptera pour la réputation de l'île.
+  le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées, points)
+  compte pour la réputation de l'île.
+- **La réputation de l'île** (`js/engine/reputation.js`, réglages `PORT.REPUTATION`) : de 0 à 100, recalculée chaque
+  nuit (le relevé : `port.reputation`), la somme de quatre parts :
+  - 🏘️ les villageois : `PAR_VILLAGEOIS` (2) points chacun, `VILLAGEOIS_MAX` (30) au plus ;
+  - 😊 leur bonheur moyen divisé par `BONHEUR_DIVISEUR` (5), `BONHEUR_MAX` (20) au plus ;
+  - 🏪 les commerces ouverts : `COMMERCES_MAX` (20) partagés entre les `COMMERCES_TOUS` (6) commerces ;
+  - 📜 les commandes du voilier : `COMMANDE` (10) points de plus par commande honorée, de moins par commande manquée,
+    de 0 à `COMMANDES_MAX` (30).
+  Elle se lit à la mairie et dans la fenêtre « L'île » (la jauge et ses quatre parts en icônes : `js/ui/reputation.js`).
+  Elle fixera le nombre de touristes que le voilier amène chaque jour (lot suivant).
 - **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
   chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
   1. la halle ouverte et le ponton de bois ;

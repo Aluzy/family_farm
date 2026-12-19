@@ -515,6 +515,17 @@ if (args.includes('--fenetre')) {
   );
   await page.waitForTimeout(1500);
 }
+// (--ouvrir <fenêtre> : une fenêtre de la scène ouverte, comme d'un appui sur la carte : chapitres (L'île), mairie…)
+if (opt('ouvrir', null)) {
+  await page.evaluate((w) => {
+    const b = document.createElement('button');
+    Object.assign(b.dataset, { action: 'stage-open', window: w });
+    document.body.append(b);
+    b.click();
+    b.remove();
+  }, opt('ouvrir'));
+  await page.waitForTimeout(1200);
+}
 // (--parchemin : le parchemin de la commande du voilier ouvert, comme d'un appui sur la caisse du ponton)
 if (args.includes('--parchemin')) {
   await page.evaluate(() => {

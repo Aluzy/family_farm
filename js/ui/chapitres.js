@@ -11,6 +11,7 @@ import { listeDesChapitres } from '../engine/paliers.js';
 import { notify } from './toasts.js';
 import { subtabsHtml } from './inventaire.js';
 import { renderVocations } from './vocations.js';
+import { reputationHtml } from './reputation.js';
 
 /* ---------- les paliers de l'île (la mécanique des chapitres : js/engine/campaign.js) ---------- */
 
@@ -117,7 +118,8 @@ export function ouvrirOngletIle(id) {
 
 // La fenêtre « L'île », onglet des paliers.
 export function renderChapterBanner() {
-  return renderIle();
+  // (la réputation de l'île, au-dessus des paliers, dès que le village a son port : reputation.js)
+  return (state.port ? reputationHtml() : '') + renderIle();
 }
 
 // Un palier franchi s'annonce (une notification).

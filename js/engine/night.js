@@ -49,6 +49,7 @@ import { fetesVillageNuit } from './fetes-village.js';
 import { projetsVillageNuit } from './projets-village.js';
 import { taxerLaNuit } from './ile/economie.js';
 import { avancerProjet } from './ile/projets.js';
+import { reputationNuit } from './reputation.js';
 
 // Liste des étapes exécutées au clic sur "Dormir", dans l'ordre. Lot 2 :
 // ce que la famille a mangé dans la journée (repas.js ; énergie au réveil), puis pousse. Lot 4 : la
@@ -345,6 +346,9 @@ function nuitEnLot(state) {
   if (bac && bac.arrivees.length) state.nuit.bac = bac;
   // (fiche I8b : les contrats d'export suivent le bac ; l'énergie du jour notée ; les paliers des vocations, plus bas)
   avancerContrats(state);
+  // (la réputation de l'île, relevée chaque nuit : reputation.js)
+  const reputation = reputationNuit(state);
+  if (reputation) state.nuit.reputation = reputation;
   const production = productionNuit(state);
   if (production) state.nuit.production = production;
   const villageois = villageoisNuit(state);

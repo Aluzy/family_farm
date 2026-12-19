@@ -4567,3 +4567,9 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .parchemin-coche { line-height: 30px; color: #2f6a2a; font-weight: 700; }
 .parchemin-recompense { margin: 4px 0; text-align: center; font-size: 1rem; }
 .parchemin-recompense.faite { color: #2f6a2a; }
+
+/* La réputation de l'île (js/ui/reputation.js) : la jauge, ses quatre parts en icônes. */
+.reputation-jauge { height: 10px; margin: 6px 0; border: 2px solid #3a2416; border-radius: 6px; background: rgba(58, 36, 22, 0.18); overflow: hidden; }
+.reputation-jauge > span { display: block; height: 100%; background: linear-gradient(90deg, #c98a2e, #f2c94c); }
+.reputation-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
+.reputation-part { white-space: nowrap; }

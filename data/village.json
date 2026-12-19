@@ -1758,6 +1758,8 @@
         "prix": { "pieces": 24000, "planche": 80, "pierre": 60, "lingot_fer": 20, "lingot_cuivre": 10 } }
     ],
     "BAC": { "PERIODE": 3, "HEURES": [9, 17], "RATTRAPAGE": 3, "CAISSE": 12, "CAISSES_MAX": 4, "ARRIVEE_S": 7, "QUOTIDIEN": 5, "VOILIER": { "APPROCHE": 1, "LARGE": 18, "VIRAGE": 0.25 } },
+    "//REPUTATION": "La réputation de l'île, de 0 à 100, recalculée chaque nuit (docs/jeu.md § 9.4, js/engine/reputation.js) : PAR_VILLAGEOIS points par villageois (VILLAGEOIS_MAX au plus) ; le bonheur moyen des villageois divisé par BONHEUR_DIVISEUR (BONHEUR_MAX au plus) ; COMMERCES_MAX partagés entre les COMMERCES_TOUS commerces, selon ceux qui sont ouverts ; COMMANDE points de plus par commande du voilier honorée, de moins par manquée (de 0 à COMMANDES_MAX).",
+    "REPUTATION": { "PAR_VILLAGEOIS": 2, "VILLAGEOIS_MAX": 30, "BONHEUR_DIVISEUR": 5, "BONHEUR_MAX": 20, "COMMERCES_MAX": 20, "COMMERCES_TOUS": 6, "COMMANDE": 10, "COMMANDES_MAX": 30 },
     "//HEBDO": "La commande de la semaine du voilier (docs/jeu.md § 9.4, js/engine/commande-voilier.js) : SORTES objets différents ; sa VALEUR au prix de l'île, du niveau 1 au dernier ; QUANTITE au plus par objet ; payée PAIEMENT fois le prix de l'île, plus 1 XP par pièce et XP ; BASE : ce qu'on peut toujours demander.",
     "HEBDO": { "SORTES": [3, 5], "VALEUR": [100, 600], "ECART": 20, "QUANTITE": 60, "PAIEMENT": 2, "XP": 100, "BASE": ["bois", "pierre", "planche", "fibre"] },
     "COMMANDES": { "VALEUR": [50, 90, 150, 230, 340], "ECART": 30, "QUANTITE": [2, 40], "PRIME": [25, 60], "XP": 15 },
