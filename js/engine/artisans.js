@@ -1353,7 +1353,7 @@ export function artisansNuit(state) {
     const neuves = c.connues.filter((r) => !avant.has(r));
     if (neuves.length && avant.size) out.appris.push({ commerce: c.id, recettes: neuves });
   }
-  return out.envies.length || out.appris.length || out.achats || out.caves.length ? out : null;
+  return out.envies.length || out.appris.length || out.achats || out.caves.length || (out.rendues && out.rendues.length) ? out : null;
 }
 
 /* ---------- l'enseigne : ses lettres ---------- */
@@ -1438,5 +1438,3 @@ export function etatCommerce(state, id) {
     caveMax: recettesDe(c.sorte).some((r) => r.cave) ? Math.max(1, Math.floor(reglage('CAVE', 6))) : 0,
   };
 }
-
-/* ---------- la sauvegarde ---------- */

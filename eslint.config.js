@@ -29,6 +29,7 @@ const NOUVEAUX = [
   'js/ui/commande-voilier.js',
   'js/engine/touristes.js',
   'tests/engine/touristes.test.mjs',
+  'tests/engine/audit-correctifs.test.mjs',
   'js/engine/competences.js',
   'js/engine/rangement.js',
   'js/engine/coffre-maison.js',

@@ -383,5 +383,3 @@ export function souvenirsDe(state, id) {
   return C.lignes.filter((l) => objet(l) && l.type !== 'mois' && j - l.jour >= de && j - l.jour <= a && figurants(l).includes(id))
     .sort((x, y) => y.jour - x.jour || y.n - x.n);
 }
-
-/* ---------- la sauvegarde ---------- */

@@ -2,6 +2,7 @@ import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { addItem } from './inventory.js';
 import { gainXp } from './levels.js';
+import { earn } from './compta.js';
 import { atelierConstruit } from './atelier.js';
 import { blocsPoses } from './blocs.js';
 import { hasHoe } from './crops.js';
@@ -270,7 +271,8 @@ export function majObjectifs(state) {
   o.recu = state.day;
   const R = J.recompense || {};
   if (R.xp) gainXp(state, R.xp);
-  if (R.pieces) state.pieces = (state.pieces || 0) + R.pieces;
+  // (par la comptabilité, compta.js : la récompense se voit dans les comptes et au journal)
+  if (R.pieces) earn(state, R.pieces, `Objectifs du jour : ${J.titre || 'la récompense'}`);
   for (const [item, n] of Object.entries(R.objets || {})) addItem(state, item, n);
   return { recompense: R, jour: o.jour + 1, titre: J.titre };
 }

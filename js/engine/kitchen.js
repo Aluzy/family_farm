@@ -178,10 +178,22 @@ export function stopCurrent(state, stationId) {
   if (stationId === 'moulin') return fail('Le blé qui se moud ne s\'arrête pas.');
   const t = st.tache, r = DATA.RECETTES[t.recette];
   const pris = Array.isArray(t.pris) ? t.pris : r.ingredients.map((ing) => ({ item: ingredientOptions(ing)[0], qte: ing.qte }));
-  for (const p of pris) storeWithSilo(state, p.item, p.qte);
+  for (const p of pris) rendrePris(state, p);
   st.tache = null;
-  if (Array.isArray(st.file) && st.file.length) { const e = st.file.shift(); beginTask(state, stationId, e.recette, e.pris || [], e.savoir || null); }
+  // (la suivante de la file garde sa note, F24 : comme à la fin d'une préparation, completeTask)
+  if (Array.isArray(st.file) && st.file.length) { const e = st.file.shift(); beginTask(state, stationId, e.recette, e.pris || [], e.savoir || null, e.etoiles > 1 ? e.etoiles : 1); }
   return { ok: true, recette: t.recette };
+}
+
+// Un ingrédient pris `p` ({ item, qte, notes? }) revient au stock : ses morceaux notés avec leur note (F24 : p.notes,
+// [{ qty, etoiles }]), le reste à une étoile.
+function rendrePris(state, p) {
+  let reste = p.qte;
+  for (const n of Array.isArray(p.notes) ? p.notes : []) {
+    const q = Math.min(reste, Math.max(0, Math.floor(Number(n && n.qty) || 0)));
+    if (q > 0) { storeWithSilo(state, p.item, q, n.etoiles > 1 ? n.etoiles : 1); reste -= q; }
+  }
+  if (reste > 0) storeWithSilo(state, p.item, reste);
 }
 
 // Annule une préparation en file (pas celle en cours) : ses ingrédients reviennent au stock.
@@ -189,7 +201,7 @@ export function cancelQueued(state, stationId, index) {
   const st = state.stations[stationId];
   if (!st || !Array.isArray(st.file) || !st.file[index]) return fail('Rien à annuler.');
   const [entry] = st.file.splice(index, 1);
-  for (const p of entry.pris || []) storeWithSilo(state, p.item, p.qte);
+  for (const p of entry.pris || []) rendrePris(state, p);
   return { ok: true, recette: entry.recette };
 }
 
@@ -229,7 +241,9 @@ function startRecipeIci(state, id) {
       const notees = out.reduce((t, p) => t + p.qty, 0);
       notes.push(...out, ...(notees < l.qte ? [{ qty: l.qte - notees }] : []));
     }
-    pris.push({ item: l.item, qte: l.qte });
+    // (les morceaux de plus d'une étoile : rendus avec leur note si la préparation s'arrête, rendrePris)
+    const hautes = out ? out.filter((x) => x.etoiles > 1).map((x) => ({ qty: x.qty, etoiles: x.etoiles })) : [];
+    pris.push({ item: l.item, qte: l.qte, ...(hautes.length ? { notes: hautes } : {}) });
   }
   const etoiles = estNote(recipeOutput(id)) ? noteDuPlat(notes) : 1;
   // Arbre v2 : atelier occupé mais file disponible, la préparation attend son
