@@ -324,6 +324,8 @@ if (args.includes('--graines')) {
   J.garderIle(s);
 }
 s.awakeMs = 3 * 3600 * 1000 * (E.DATA.TEMPS.SECONDES_PAR_HEURE / 3600);
+// (--jour j : la partie au jour j, 6 un samedi : les touristes du voilier, js/engine/touristes.js)
+if (opt('jour', null)) s.day = Number(opt('jour'));
 // (--heure h : l'horloge à h heures, 20 pour essayer le lit le soir)
 if (opt('heure', null)) s.awakeMs = E.awakeMsAtHour(Number(opt('heure')));
 // (--dort : avec --heure 23, la nuit commencée, le personnage couché : il va à son couchage, la tente par exemple)
@@ -474,6 +476,24 @@ async function suivre(n) {
   }
 }
 await suivre(Number(opt('suivre', 0)));
+// (--touristes : ce que la scène sait des touristes du voilier, js/carte/ferme/touristes.js)
+if (args.includes('--touristes'))
+  console.log(
+    'touristes',
+    await page.evaluate(() => {
+      const sc = window.FarmStage && window.FarmStage.scene && window.FarmStage.scene();
+      const m = sc && sc.ctx && sc.ctx.lastModel;
+      return JSON.stringify({
+        modele:
+          m && m.touristes
+            ? m.touristes.map((t) => t.journee.map((x) => `${x.lieu}@${x.de.toFixed(2)}`).join(' '))
+            : null,
+        voilier: !!(sc && sc.voilierReglages),
+        heure: sc && sc.heureTouristes ? sc.heureTouristes() : null,
+        scene: sc && sc.touristesInfo ? sc.touristesInfo() : null,
+      });
+    }),
+  );
 if (args.includes('--recharger')) {
   console.log('— rechargée —');
   await page.reload({ waitUntil: 'load' });

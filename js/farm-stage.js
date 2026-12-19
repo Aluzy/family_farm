@@ -661,6 +661,7 @@
           // (les présents des amis devant la porte : amis.js ; seulement quand il y en a : l'événement modele:presents)
           { nom: 'presents', cadence: img, actif: () => !fige() && !!this.stepPresents && (this.presentsLa || !!this.presentsPaquet), pas: () => this.stepPresents() },
           { nom: 'invites', cadence: img, actif: () => !fige() && !!this.stepInvites, pas: (I) => this.stepInvites(I.s) },   // (les invités d'un repas : invites.js)
+          { nom: 'touristes', cadence: img, actif: () => !fige() && !!this.stepTouristes && !!((this.ctx.lastModel && this.ctx.lastModel.touristes) || (this.touristesVus && this.touristesVus.size)), pas: (I) => this.stepTouristes(I.s) },   // (les touristes du voilier : touristes.js)
           { nom: 'famille', cadence: img, actif: () => !fige() && !!this.family, pas: (I) => this.family.update(I.delta) },
           // La vue suit le personnage, centrée sur lui (comme sur les autres cartes) ; pas pendant un
           // labour ou un arrosage en glissant : les cases restent sous le doigt.
@@ -1045,6 +1046,11 @@
           const inv = this.inviteAt(wx, wy);
           if (inv) return { invite: inv };
         }
+        // un touriste du voilier (js/carte/ferme/touristes.js) : sa phrase
+        if (!hoeing && this.touristeAt && !(this.ctx.lastModel && this.ctx.lastModel.bati)) {
+          const tr = this.touristeAt(wx, wy);
+          if (tr) return { touriste: tr };
+        }
         // le compagnon (js/carte/ferme/etiquettes.js) : il propose son aide
         if (!hoeing && this.compagnonAt && this.compagnonAt(wx, wy)) return { compagnon: true };
         // (le comptoir du port de l'île : port-ile.js)
@@ -1318,6 +1324,7 @@
         if (hit.invite) { const G = this.invitesVus; if (G) this.inviteBulle(hit.invite, (G.paroles.table || [])[Math.floor(Math.random() * (G.paroles.table || []).length)], 4500); return; }
         if (hit.comptoir) { this.comptoirTouche(hit.comptoir); return; }
         if (hit.depot !== undefined) { this.depotTouche(hit.depot); return; }
+        if (hit.touriste) { this.touristeTouche(hit.touriste); return; }
         if (hit.pile) { if (this.fermier && !(this.ctx.lastModel && this.ctx.lastModel.coucher)) this.fermier.fetch(hit.pile); return; }   // il va au lit ou il dort : rien
         if (hit.window) { this.ctx.bridge.act('stage-open', Number.isInteger(hit.bloc) ? { window: hit.window, bloc: hit.bloc } : { window: hit.window }); return; }
         if (hit.hoe) { K.vibre('houe'); this.ctx.bridge.act('hoe', { zone: hit.hoe.zone, case: hit.hoe.case }); return; }

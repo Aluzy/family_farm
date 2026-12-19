@@ -155,6 +155,8 @@ export function reparerPort(p, jour = 1) {
     // (la commande de la semaine du voilier et son bilan : commande-voilier.js)
     ...(reparerHebdo(o.hebdo) ? { hebdo: reparerHebdo(o.hebdo) } : {}),
     ...(objet(o.bilanHebdo) ? { bilanHebdo: reparerBilanHebdo(o.bilanHebdo) } : {}),
+    // (les achats du jour des touristes du voilier : touristes.js, qui relit leur forme)
+    ...(objet(o.touristes) ? { touristes: o.touristes } : {}),
   };
 }
 

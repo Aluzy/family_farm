@@ -535,7 +535,7 @@ export function envieAParler(state, v, premiere = true, n = 0) {
   return { sorte: e.sorte, texte: L[Math.floor(r() * L.length)] };
 }
 
-const nouveauJournal = (jour) => ({ jour, lots: 0, fait: {}, achete: {}, paye: 0, ventes: { joueur: 0, villageois: 0, bac: 0 }, facon: 0 });
+const nouveauJournal = (jour) => ({ jour, lots: 0, fait: {}, achete: {}, paye: 0, ventes: { joueur: 0, villageois: 0, bac: 0, touristes: 0 }, facon: 0 });
 
 // Le joueur décide : le villageois `vid` ouvre le commerce `sorte` dans un local libre. → { ok, commerce, nom, fete } ou
 // un refus (ce qui manque).
@@ -1212,6 +1212,29 @@ export function acheterAuComptoir(state, vid, cid, o, teinte = null) {
   return { ok: true, objet: o, teinte: x ? teinte : null, prix, envie, ...(pour ? { pour } : {}) };
 }
 
+// Un touriste du voilier (touristes.js) achète une pièce de `o` au comptoir du commerce `cid` (`teinte` : une pièce teinte
+// de cette couleur) : les pièces vont à l'artisan, comptées pour la taxe de la nuit (noterRevenu). → { ok, objet,
+// teinte, prix } ou un refus.
+export function vendreAuTouriste(state, cid, o, teinte = null) {
+  const c = commerceDe(state, cid), a = artisanDe(state, c);
+  if (!c || !a || c.ouvert === false) return fail('Ce commerce n\'est pas ouvert.');
+  const x = teinte ? couleurDe(teinte) : null;
+  if (teinte && !x) return fail('Couleur inconnue.');
+  const toujours = !x && aToujours(c, o);
+  if (!toujours && !((x ? teintesDe(c, o)[teinte] || 0 : nonTeints(c, o)) > 0)) return fail('Plus en vente.');
+  const prix = prixTeint(o, x ? teinte : null);
+  if (!toujours) {
+    c.stock[o] -= 1;
+    if (c.stock[o] <= 0) delete c.stock[o];
+  }
+  if (x) oterTeinte(c, o, teinte);
+  a.bourse = Math.max(0, entier(a.bourse)) + prix;
+  noterRevenu(state, a.id, prix);
+  const J = journalDuJour(c, jourDe(state));
+  J.ventes.touristes = entier(J.ventes.touristes) + prix;
+  return { ok: true, objet: o, teinte: x ? teinte : null, prix };
+}
+
 // I5b : il porte un vêtement de corps teint (TEINTURE.CORPS) : le haut de sa tenue prend le tissu de la couleur
 // (TEINTURE.COULEURS[].tissu, une couleur des tenues) ; son motif reste.
 function porterTeinte(v, o, x) {
@@ -1369,12 +1392,12 @@ export function prendreAvisCommerces(state) {
 
 // Le bilan d'un commerce sur les `jours` jours qui finissent hier (le tableau des villageois, une ligne « commerce ») :
 // { id, sorte, nom, icone, qui, prenom, lots, fait ({ objet: n }), achete, paye (aux matières : au joueur), ventes
-// ({ joueur, villageois, bac }), facon, total (ce qu'il a vendu et facturé), stock ({ objet: n }), valeurStock, bourse,
+// ({ joueur, villageois, bac, touristes }), facon, total (ce qu'il a vendu et facturé), stock ({ objet: n }), valeurStock, bourse,
 // lotsParJour, jours (le journal de la période) }.
 export function bilanCommerce(state, c, jours = 7) {
   const aujourdhui = jourDe(state), depuis = aujourdhui - jours, v = artisanDe(state, c), d = defCommerce(c.sorte);
   const E = (Array.isArray(c.journal) ? c.journal : []).filter((J) => objet(J) && J.jour >= depuis && J.jour < aujourdhui).sort((a, b) => a.jour - b.jour);
-  const fait = {}, achete = {}, ventes = { joueur: 0, villageois: 0, bac: 0 };
+  const fait = {}, achete = {}, ventes = { joueur: 0, villageois: 0, bac: 0, touristes: 0 };
   let lots = 0, paye = 0, payeEtal = 0, facon = 0;
   for (const J of E) {
     lots += entier(J.lots); paye += entier(J.paye); payeEtal += entier(J.payeEtal); facon += entier(J.facon);
@@ -1386,7 +1409,7 @@ export function bilanCommerce(state, c, jours = 7) {
   const s = secondDe(c) && trouverVillageois(state, secondDe(c));
   return {
     id: c.id, sorte: c.sorte, nom: nomCommerce(state, c), icone: d.icone, qui: c.qui, prenom: v ? v.prenom : '', second: s ? s.id : null, prenomSecond: s ? s.prenom : '', lots, fait, achete, paye, payeEtal, ventes, facon,
-    total: ventes.joueur + ventes.villageois + ventes.bac + facon, stock, valeurStock: Object.entries(stock).reduce((t, [o, n]) => t + n * prixArtisan(o), 0),
+    total: ventes.joueur + ventes.villageois + ventes.bac + ventes.touristes + facon, stock, valeurStock: Object.entries(stock).reduce((t, [o, n]) => t + n * prixArtisan(o), 0),
     bourse: v ? Math.max(0, entier(v.bourse)) : 0, lotsParJour: lotsDuJour(c) * (s ? 2 : 1), jours: E, depuis: c.depuis,
   };
 }

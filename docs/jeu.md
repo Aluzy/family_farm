@@ -624,7 +624,7 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   17 h il vire de bord vers le large (`VIRAGE` h, un huitième de tour à la fois) puis s'éloigne (`LARGE` cases) jusqu'à
   disparaître ; il emporte les caisses vendues. La scène : `js/carte/ferme/voilier.js` ; le dessin : `assets/voilier.png`,
   8 vues (N, NE, E, SE, S, SO, O, NO) tirées d'une planche générée (`scripts/carte/voilier/` : le gabarit, la consigne,
-  la découpe). Il amènera aussi les touristes (lot suivant).
+  la découpe). Il amène aussi les touristes (ci-dessous).
 - **La commande de la semaine** (`js/engine/commande-voilier.js`, réglages `PORT.HEBDO`) : avec le voilier quotidien,
   chaque lundi à son arrivée (9 h ; la première fois, à son premier passage), il apporte une commande : `SORTES` (3 à
   5) objets différents que le joueur sait produire (ses cultures récoltées, ses plats, ses bêtes : `savoirProduire`, et
@@ -640,6 +640,28 @@ Le code : `js/engine/ile/port-ile.js`, `js/engine/port.js`, `js/engine/bac.js` ;
   ruban vert. Pas finie au lundi suivant, elle est **manquée** : ce qui est dans la caisse revient au joueur (son sac,
   le reste aux coffres), et le voilier en apporte une autre. Le bilan (`port.bilanHebdo` : honorées, manquées)
   n'est qu'un compte : les commandes ne font ni monter ni baisser la réputation de l'île (§ 10.4).
+- **Les touristes** (`js/engine/touristes.js`, réglages `PORT.TOURISTES` ; la scène `js/carte/ferme/touristes.js`) : avec
+  le voilier quotidien, il amène des touristes. Leur nombre suit la **réputation de l'île** (`reputationIle`, de 0 à
+  100 : la moyenne, sur les vocations, de leur score rapporté à leur dernier palier, § 10.4) :
+
+  | Réputation | Touristes par jour | Budget de chacun (pièces) |
+  |---|---|---|
+  | 0 à 19 | un jour sur deux | 15 à 25 |
+  | 20 à 39 | 1 | 20 à 35 |
+  | 40 à 59 | 2 | 25 à 45 |
+  | 60 à 79 | 3 | 30 à 55 |
+  | 80 à 94 | 4 | 35 à 65 |
+  | 95 à 100 | 5 | 40 à 80 |
+
+  Le samedi et le dimanche, `WEEKEND` (1) de plus. Leur journée est tirée de la graine de la partie et du jour : chacun
+  descend du voilier au bout du ponton (à partir de 9 h 15, `ECART` h entre deux), flâne sur la place du village (sans
+  place, devant la halle du port), visite **1 à 3 commerces** ouverts (`VISITE` h chacun, devant le comptoir), flâne
+  encore, et remonte à bord à 16 h (avant le départ de 17 h). À mi-visite, il achète **une pièce** de ce qui est en
+  vente au comptoir (l'étal comme le stock, une pièce teinte comprise), tirée parmi ce que son budget peut encore payer :
+  rien s'il n'y a rien à sa portée. Les pièces vont à la bourse de l'artisan, et sont **taxées la nuit** comme ses
+  autres revenus (§ 9.2) ; le journal du commerce les compte (« 🧳 Ventes aux touristes », dans ses comptes). Le moteur
+  fait l'achat à l'heure ; la nuit, celui qu'on n'a pas vu. On les reconnaît à leur **chapeau** (de paille ou une
+  casquette) ; un appui sur l'un d'eux : son prénom et une phrase (`PAROLES`).
 - **Développer le port** est un projet du village (§ 9.6) : à chaque niveau, le port change de dessin (le plan de
   chaque niveau : `PLANS_PORT` dans `port-ile.js`) :
   1. la halle ouverte et le ponton de bois ;
@@ -869,8 +891,8 @@ et au village. Ses points deviennent de l'XP (`data/niveaux.json`) :
 Le socle : `js/engine/vocations.js` ; les réglages : `VOCATIONS` (`data/village.json`). Une vocation n'est pas un choix
 dans un menu : c'est un **score recalculé** de ce que le joueur bâtit ; ses paliers atteints ne se perdent pas et
 débloquent des plans, des projets, des machines. Ce score (les ⭐ de L'île › Vocations) est la **réputation** de
-la vocation (`reputationVocation`, vocations.js) : ce qui fait un village développé, capable d'accueillir des visiteurs ; il
-fixera le nombre de touristes que le voilier amène (§ 9.4, lot suivant).
+la vocation (`reputationVocation`, vocations.js) : ce qui fait un village développé, capable d'accueillir des visiteurs ; elle
+fait la réputation de l'île, qui fixe le nombre de touristes que le voilier amène (§ 9.4, `touristes.js`).
 
 - **Le village convivial** (`vocation-village.js`) : le bonheur des villageois, les paires d'amis et de proches, les
   fêtes tenues, les projets finis, les repas partagés, le décor de la place. Paliers 20 / 50 / 90 / 140.

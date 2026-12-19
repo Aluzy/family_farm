@@ -122,3 +122,4 @@ export * from './contrats.js';
 export * from './vocation-production.js';
 export * from './frontiere.js';
 export * from './temps-monde.js';
+export * from './touristes.js';
