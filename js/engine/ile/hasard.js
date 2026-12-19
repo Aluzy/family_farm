@@ -5,20 +5,15 @@
    ========================================================================== */
 
 import { mulberry32 } from '../base.js';
+import { hache } from '../hache.js';
 
 /**
- * Un nombre de 32 bits tiré d'un texte (FNV-1a) : la même graine donne toujours le même nombre.
+ * Un nombre de 32 bits tiré d'un texte (FNV-1a, js/engine/hache.js) : la même graine donne toujours le même nombre.
  * @param {string | number} texte
  * @returns {number}
  */
 export function hacher(texte) {
-  const s = String(texte);
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
+  return hache(String(texte));
 }
 
 /**

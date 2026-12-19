@@ -1,3 +1,4 @@
+import { hache } from './hache.js';
 import { cleNiveau, refusNiveau } from './ile/niveaux-outils.js';
 import { DATA } from './catalog.js';
 import { debloque, quiDebloque } from './vocations.js';
@@ -43,13 +44,6 @@ export function atelierConstruit(state) {
 }
 
 /* ---------- ramasser à la main ---------- */
-
-// Un nombre de 32 bits d'après une chaîne (FNV-1a).
-function hache(s) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-  return h >>> 0;
-}
 
 // Les tuiles d'herbe labourable (« # ») de la ferme du terrain T, une fois par terrain.
 const herbesDe = new WeakMap();
