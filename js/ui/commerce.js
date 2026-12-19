@@ -198,7 +198,7 @@ function infoHtml(c, E, jours) {
 
 // Le 📊 : les comptes du commerce, aujourd'hui et les 7 jours d'avant (artisans.js : le journal du commerce,
 // bilanCommerce) — ce que l'artisan a dépensé pour lui (les matières au coffre commun, ce qu'il prend à l'étal d'un autre
-// commerce), ce qu'il a rapporté (ses ventes à toi, aux villageois, au bac ; le travail à façon), et le solde.
+// commerce), ce qu'il a rapporté (ses ventes à toi, aux villageois, au bac, aux touristes ; le travail à façon), et le solde.
 function comptesHtml(J, B) {
   const V = (x) => x.ventes || {}, n = (x) => Math.max(0, Math.round(Number(x) || 0));
   const lignes = [
@@ -207,6 +207,7 @@ function comptesHtml(J, B) {
     ['🧑 Ventes à toi', (x) => n(V(x).joueur)],
     ['🏘️ Ventes aux villageois', (x) => n(V(x).villageois)],
     ['⛴️ Ventes au bac', (x) => n(V(x).bac)],
+    ['🧳 Ventes aux touristes', (x) => n(V(x).touristes)],
     ['🧵 Travail à façon', (x) => n(x.facon)],
   ];
   const somme = (x) => lignes.reduce((t, [, f]) => t + f(x), 0);

@@ -8735,6 +8735,30 @@ export const RAW_DATA = {
       "XP": 100,
       "BASE": ["bois", "pierre", "planche", "fibre"]
     },
+    "TOURISTES": {
+      "PALIERS": [
+        { "des": 0, "n": 0.5, "budget": [15, 25] },
+        { "des": 20, "n": 1, "budget": [20, 35] },
+        { "des": 40, "n": 2, "budget": [25, 45] },
+        { "des": 60, "n": 3, "budget": [30, 55] },
+        { "des": 80, "n": 4, "budget": [35, 65] },
+        { "des": 95, "n": 5, "budget": [40, 80] }
+      ],
+      "WEEKEND": 1,
+      "ARRIVEE": 9.25,
+      "ECART": 0.2,
+      "COMMERCES": [1, 3],
+      "VISITE": 0.75,
+      "RETOUR": 16,
+      "PAROLES": [
+        "Quelle jolie île !",
+        "On m'avait dit que c'était charmant ici.",
+        "Je rapporte un souvenir à la maison.",
+        "Le voilier repart à 17 h, je ne dois pas le rater.",
+        "Vos artisans font de belles choses !",
+        "Quel calme, ça repose."
+      ]
+    },
     "COMMANDES": { "VALEUR": [50, 90, 150, 230, 340], "ECART": 30, "QUANTITE": [2, 40], "PRIME": [25, 60], "XP": 15 },
     "IMPORT": {
       "RANGS": [

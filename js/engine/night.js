@@ -42,6 +42,7 @@ import './vocation-production.js';   // (fiche I8b : le calcul de la ferme produ
 import { liensFinDeNuit, liensNuit } from './liens.js';
 import { avancerBac } from './bac.js';
 import { achatsNuit } from './bourse.js';
+import { touristesNuit } from './touristes.js';
 import { artisansNuit } from './artisans.js';
 import { vocationsNuit } from './vocations.js';
 import './vocation-village.js';   // (la convivialité s'enregistre au socle des vocations)
@@ -334,6 +335,9 @@ function nuitEnLot(state) {
   // l'ancienneté de l'artisan, ce que l'amitié lui a appris)
   const artisans = artisansNuit(state);
   if (artisans) state.nuit.artisans = artisans;
+  // (touristes.js : les achats des touristes du voilier qu'on n'a pas vus)
+  const touristes = touristesNuit(state);
+  if (touristes) state.nuit.touristes = touristes;
   // (I8a, projets-village.js : ceux qui ont travaillé au chantier du village comptent leur journée ; un projet peut finir)
   const chantier = projetsVillageNuit(state);
   if (chantier) state.nuit.chantierVillage = chantier;

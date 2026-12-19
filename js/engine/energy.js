@@ -18,6 +18,7 @@ import { penalite } from './inventory.js';
 import { avancerTaches } from './taches.js';
 import { avancerAchats } from './bourse.js';
 import { avancerCommerces } from './artisans.js';
+import { avancerTouristes } from './touristes.js';
 import { enLot } from './blocs.js';
 
 /* ---------- énergie : stockage et prélèvement ---------- */
@@ -143,6 +144,7 @@ function pasDeFerme(state, dtMs, { usure = true, horloge = true, eveilMax = Infi
     avancerTaches(state); // I3c : les villageois font les actions que l'heure leur doit (taches.js)
     avancerAchats(state); // I4 : qui est à l'étal y achète (bourse.js)
     avancerCommerces(state); // I5a : qui est au comptoir d'un commerce y achète (artisans.js)
+    avancerTouristes(state); // les touristes du voilier achètent aux commerces (touristes.js)
   }
   noteEnergyRecord(state); // Lot 9 : record d'énergie stockée
 }

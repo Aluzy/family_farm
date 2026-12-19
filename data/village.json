@@ -1760,6 +1760,19 @@
     "BAC": { "PERIODE": 3, "HEURES": [9, 17], "RATTRAPAGE": 3, "CAISSE": 12, "CAISSES_MAX": 4, "ARRIVEE_S": 7, "QUOTIDIEN": 5, "VOILIER": { "APPROCHE": 1, "LARGE": 18, "VIRAGE": 0.25 } },
     "//HEBDO": "La commande de la semaine du voilier (docs/jeu.md § 9.4, js/engine/commande-voilier.js) : SORTES objets différents ; sa VALEUR au prix de l'île, du niveau 1 au dernier ; QUANTITE au plus par objet ; payée PAIEMENT fois le prix de l'île, plus 1 XP par pièce et XP ; BASE : ce qu'on peut toujours demander.",
     "HEBDO": { "SORTES": [3, 5], "VALEUR": [100, 600], "ECART": 20, "QUANTITE": 60, "PAIEMENT": 2, "XP": 100, "BASE": ["bois", "pierre", "planche", "fibre"] },
+    "//TOURISTES": "Les touristes du voilier (docs/jeu.md § 9.4, js/engine/touristes.js). La réputation de l'île (0 à 100) : la moyenne, sur les vocations, de leur score rapporté à leur dernier palier. PALIERS : à partir de la réputation `des`, `n` touristes par jour (un demi : un jour sur deux, tiré) et le budget de chacun, de `budget[0]` à `budget[1]` pièces ; WEEKEND touriste de plus le samedi et le dimanche. Chacun descend du voilier à ARRIVEE h (ECART h entre deux), flâne sur la place, visite COMMERCES[0] à COMMERCES[1] commerces (VISITE h chacun ; il y achète une pièce, à mi-visite, ce que son budget peut payer), et remonte à bord à RETOUR h. PAROLES : ce qu'il dit quand on le touche.",
+    "TOURISTES": {
+      "PALIERS": [
+        { "des": 0, "n": 0.5, "budget": [15, 25] },
+        { "des": 20, "n": 1, "budget": [20, 35] },
+        { "des": 40, "n": 2, "budget": [25, 45] },
+        { "des": 60, "n": 3, "budget": [30, 55] },
+        { "des": 80, "n": 4, "budget": [35, 65] },
+        { "des": 95, "n": 5, "budget": [40, 80] }
+      ],
+      "WEEKEND": 1, "ARRIVEE": 9.25, "ECART": 0.2, "COMMERCES": [1, 3], "VISITE": 0.75, "RETOUR": 16,
+      "PAROLES": ["Quelle jolie île !", "On m'avait dit que c'était charmant ici.", "Je rapporte un souvenir à la maison.", "Le voilier repart à 17 h, je ne dois pas le rater.", "Vos artisans font de belles choses !", "Quel calme, ça repose."]
+    },
     "COMMANDES": { "VALEUR": [50, 90, 150, 230, 340], "ECART": 30, "QUANTITE": [2, 40], "PRIME": [25, 60], "XP": 15 },
     "IMPORT": {
       "RANGS": [
