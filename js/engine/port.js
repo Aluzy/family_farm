@@ -4,20 +4,17 @@
    ferme par un chemin. Les réglages : data/village.json (PORT).
    - Le joueur pose son comptoir au bord de la mer (js/engine/ile/port-ile.js) ; le port du grand monde d'avant
      l'île (son plan, son bâti avec les hameaux) est retiré (lot 1b du ménage).
-   Les niveaux se paient (fiche I1c, js/engine/bac.js : agrandirPort ; state.port.niveau), comme le bac, ses commandes
-   et le catalogue d'import.
+   Ses niveaux (state.port.niveau) montent par un projet du village (js/engine/ile/projets.js ; bac.js
+   monterPortParLeVillage).
 
-   Le commerce (fiche I1b) : sous la halle, au comptoir, on vend ce que la ferme produit et ce qu'on trouve
-   sur l'île, on achète les semences. C'est la seule interface économique : la calèche
-   ne commerce plus (caleche.js). Les prix et les cours sont ceux de market.js (sellItem, buyItem : rien n'est
-   dupliqué) ; les écritures des Comptes disent « Port : … ».
+   Le commerce (docs/jeu.md E4) : sous la halle, au comptoir, on vend ce qu'on a (l'inventaire et le frigo), à prix
+   fixe ; le port ne vend rien. Les prix sont ceux de market.js ; les écritures des Comptes disent « Port : … ».
    - Où est le comptoir : celui que le joueur a posé au bord de la mer (comptoirDuPort, js/engine/ile/port-ile.js).
    - portOuvert(state, ou) : le personnage, sur la case `ou`, est à PORT.PORTEE cases au plus d'une case du
      comptoir, de PORT.HEURES[0] à PORT.HEURES[1] h, et le commerce est ouvert à son niveau (devices.js,
      marcheOuvert : le niveau de l'élément « marche », comme la calèche avant).
-   - vendreAuPort, acheterAuPort : tout ce qui se vendait à la calèche (fiche I2 : ce qu'on y a porté, portage.js) ; à l'achat, les semences
-     (isBuyable) que le niveau du joueur a débloquées (enVenteAuPort). Les produits des hameaux ne s'y vendent
-     pas (ils viendront des villageois). Chaque vente compte pour les paliers (ventesPort) ; l'objectif du jour
+   - vendreAuPort : ce qu'on a, tout ce qui a un prix (vendreStockAuPort). Chaque vente compte pour les paliers
+     (ventesPort) et pour la valeur exportée de la ferme productive (production.js noterExport) ; l'objectif du jour
      « vendre » se note par l'XP de la vente (levels.js, gainActionXp).
    `o.sansPresence` : le joueur automatique (bot.js), qui n'a pas de carte, compte sa sortie au port en temps
    d'éveil d'après la distance et commerce sans case.
@@ -27,14 +24,12 @@ import { DATA } from './catalog.js';
 import { EPS } from './base.js';
 import { fail, marcheFerme, marcheOuvert } from './devices.js';
 import { clockHours } from './clock.js';
-import { buyItem, buyPrice, buyQuote, encaisserVente, isBuyable, sellableCount, sellPrice } from './market.js';
+import { encaisserVente, sellableCount, sellPrice } from './market.js';
 import { takeStock } from './fridge.js';
 import { chroniqueVente } from './chronique.js';
-import { bumpCounter, isUnlocked } from './campaign.js';
-import { seedItem } from './crops.js';
+import { bumpCounter } from './campaign.js';
 import { farmTerrain } from './terrain.js';
-import { chargeDe, materiauDuChantier, vendreCharge, vendreToutLaCharge } from './portage.js';
-import { objetImporte } from './bac.js';
+import { noterExport } from './production.js';
 import { portIle } from './ile/port-ile.js';
 import { estPartieIle } from './ile/jeu.js';
 import { casePort, refusPortIle } from './ile/village.js';
@@ -138,49 +133,16 @@ export function portOuvert(state, ou = null, o = {}) {
   return { ok: true, raison: null, dist };
 }
 
-// Une semence en vente au port : une semence (market.js, isBuyable) dont la culture est débloquée par le niveau
-// du joueur ; un jeune arbre, le Verger débloqué. (fiche I1c : ce que le bac importe, PORT.IMPORT — les jeunes
-// arbres, les plants de vigne, les espèces de la serre — ne s'achète plus tout de suite : bac.js commanderImport)
-export function enVenteAuPort(state, item) {
-  const def = DATA.OBJETS[item];
-  if (!def || !isBuyable(item) || objetImporte(item)) return false;
-  if (estPartieIle(state)) return false; // (l'île : le port achète, il ne vend rien : docs/jeu.md E4)
-  if (def.arbre) return isUnlocked(state, 'verger');
-  return !Object.keys(DATA.CULTURES).some((c) => seedItem(c) === item && !isUnlocked(state, c));
-}
-
-// Ce que le port vend : [{ item, prix (la prochaine unité, son cours : market.js) }].
-export function etalPort(state) {
-  return Object.keys(DATA.OBJETS).filter((item) => enVenteAuPort(state, item)).map((item) => ({ item, prix: buyPrice(state, item) }));
-}
-
-// Ce que le joueur peut y vendre : [item] (ce qu'il y a porté : son chargement, fiche I2, portage.js ; l'île : ce
-// qu'il a, l'inventaire et le frigo, tout ce qui a un prix : vendreStockAuPort).
+// Ce que le joueur peut y vendre : [item] (ce qu'il a, l'inventaire et le frigo, tout ce qui a un prix).
 export function vendablesPort(state) {
-  if (estPartieIle(state)) return Object.keys(DATA.OBJETS).filter((k) => vendableAuPortIle(state, k) && Math.floor(sellableCount(state, k) + EPS) >= 1);
-  const c = chargeDe(state);
-  return Object.keys(DATA.OBJETS).filter((k) => !DATA.OBJETS[k].invendable && (c[k] || 0) >= 1);
+  return Object.keys(DATA.OBJETS).filter((k) => vendableAuPortIle(state, k) && Math.floor(sellableCount(state, k) + EPS) >= 1);
 }
 
-// Ce que le joueur pourrait charger pour le port (sur la ferme) : [item] (ce qui se vend et qu'il a, une unité
-// entière au moins ; fiche I1c : et les matériaux du chantier du port, les lingots compris).
-export function chargeablesPort(state) {
-  return Object.keys(DATA.OBJETS).filter((k) => (!DATA.OBJETS[k].invendable || materiauDuChantier(k)) && Math.floor(sellableCount(state, k) + EPS) >= 1);
-}
-
-// Devis d'un achat au port : { quantite, cout } (market.js, buyQuote).
-export function devisPort(state, item, qty = 1) {
-  return enVenteAuPort(state, item) ? buyQuote(state, item, qty) : { quantite: 0, cout: 0 };
-}
-
-// Le joueur (sur la case `ou`) vend `qty` unités de `item` au port : au prix de vente (market.js, encaisserVente ;
-// le cours qui baisse), ce qu'il y a porté (fiche I2 : son chargement, portage.js ; avant, tout ce qu'il avait,
-// sellItem). → { ok, sold, gain } ou le refus.
+// Le joueur (sur la case `ou`) vend `qty` unités de `item` au port. → { ok, sold, gain } ou le refus.
 export function vendreAuPort(state, item, qty, ou = null, o = {}) {
   const ici = portOuvert(state, ou, o);
   if (!ici.ok) return fail(ici.raison);
-  if (estPartieIle(state)) return vendreStockAuPort(state, item, qty);
-  return vendreCharge(state, item, qty);   // (les paliers de l'île : ventesPort, compté par vendreCharge)
+  return vendreStockAuPort(state, item, qty);
 }
 
 // L'île (24 novembre) : le port achète directement ce que le joueur a, l'inventaire puis le frigo (market.js
@@ -195,30 +157,7 @@ export function vendreStockAuPort(state, item, qty) {
   if (!(n > 0)) return fail(`${def.nom} : tu n'en as pas.`);
   const gain = encaisserVente(state, item, n, 'Port', pris);
   bumpCounter(state, 'ventesPort', gain);   // (les paliers de l'île, paliers.js : ventesPort)
+  noterExport(state, item, n);              // (la valeur exportée : la ferme productive, production.js)
   chroniqueVente(state, item);              // (la première vente au port, dans la chronique)
   return { ok: true, sold: n, gain };
-}
-
-// Le joueur (sur la case `ou`) décharge sous la halle : tout ce qu'il a porté se vend d'un coup (fiche I2 ; fiche I1c :
-// les matériaux du chantier du port s'y apportent avant, onglet Le port : bac.js apporterAuChantier ; ce qui ne se vend
-// pas, les lingots, reste chargé). → { ok, gain, vendus: { objet: n } } ou le refus.
-export function dechargerAuPort(state, ou = null, o = {}) {
-  const ici = portOuvert(state, ou, o);
-  if (!ici.ok) return fail(ici.raison);
-  return vendreToutLaCharge(state);
-}
-
-// Le joueur (sur la case `ou`) achète `qty` unités de `item` au port : une semence débloquée, à son cours qui
-// monte (market.js, buyItem). → { ok, bought, cost } ou le refus.
-export function acheterAuPort(state, item, qty = 1, ou = null, o = {}) {
-  const def = DATA.OBJETS[item];
-  if (!def) return fail('Objet inconnu.');
-  if (estPartieIle(state)) return fail("Le port de l'île ne vend rien : il achète ses productions."); // (E4)
-  const ici = portOuvert(state, ou, o);
-  if (!ici.ok) return fail(ici.raison);
-  if (objetImporte(item)) return fail(`${def.nom} ne s'achète pas au port.`);
-  if (!enVenteAuPort(state, item)) return fail(isBuyable(item) ? `${def.nom} : pas encore en vente (ton niveau ne l'a pas débloqué).` : `${def.nom} ne s'achète pas au port : seulement des semences.`);
-  const r = buyItem(state, item, qty, 'Port');
-  if (r.ok) bumpCounter(state, 'achatsPort', r.bought);   // (fiche I7b : le didacticiel de l'île, acheter des graines)
-  return r;
 }

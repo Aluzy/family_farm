@@ -129,14 +129,10 @@
                                                 le monde seul la joue, comme nuit.partagee)
    I9a2 : dans un monde de l'île (l'horloge vivante), executerCommande(state, c, { acteur }) joue la commande avec
    l'énergie de son acteur (state.energies, posée dans state.energie le temps de la commande : temps-monde.js).
-   Le commerce au port (l'île à bâtir, fiche I1b ; js/engine/port.js, sans inverse : une vente, un achat ne se
-   défont pas) — `case` : celle du personnage, à PORT.PORTEE cases du comptoir :
-     port.vendre      { objet, quantite, case } vendre au comptoir (au prix de vente : market.js)
-     port.acheter     { objet, quantite, case } acheter une semence (à son cours, qui monte)
-   Le bac, les commandes et les niveaux (fiche I1c ; js/engine/bac.js, sans inverse) :
-     port.honorer     { commande, case }        honorer une commande du bac avec ce qu'on a porté
-     port.apporter    { case }                  apporter au chantier du port les matériaux portés du niveau suivant
-     port.agrandir    { case }                  payer le niveau suivant (ses matériaux apportés)
+   Le commerce au port (l'île à bâtir ; js/engine/port.js, sans inverse : une vente ne se défait pas) — `case` :
+   celle du personnage, à PORT.PORTEE cases du comptoir :
+     port.vendre      { objet, quantite, case } vendre au comptoir ce qu'on a (au prix de l'île : market.js)
+     port.hebdo       { objet, quantite }       déposer dans la caisse de la commande de la semaine (commande-voilier.js)
    Les tâches des villageois (l'île à bâtir, fiche I3c ; js/engine/taches.js, sans inverse) :
      villageois.attribuer { id, tache }        confier une tâche (TACHES.LISTE) au villageois `id` ; « aucune » : plus de tâche
      villageois.outil     { id, outil }        lui donner son outil (hache, pioche, faux, canne) ; « reprendre » : le reprendre
@@ -219,9 +215,7 @@ import { recolterPieceMonde } from './monde-recolte.js';
 import { planterIci } from './plantation.js';
 import { goToSleep, nuitPartagee, seLever } from './night.js';
 import { avecActeur, poserSommeil } from './temps-monde.js';
-import { acheterAuPort, dechargerAuPort, vendreAuPort } from './port.js';
-import { agrandirPort, apporterAuChantier, honorerCommande } from './bac.js';
-import { chargerPortage, dechargerPortage } from './portage.js';
+import { vendreAuPort } from './port.js';
 import { attribuer, donnerOutil, reprendreOutil } from './taches.js';
 import { accueillirEnfant, formerFoyer } from './liens.js';
 import { accueillirAuVillage, offrirVillageois, parlerAuVillageois } from './villageois-amitie.js';
@@ -709,39 +703,10 @@ export const COMMANDES = {
     args: { objet: 'objet', quantite: 'quantite', case: 'case' },
     executer: (state, { objet, quantite, case: c }) => vendreAuPort(state, objet, Math.max(1, Math.floor(quantite)), c),
   },
-  'port.acheter': {
-    args: { objet: 'objet', quantite: 'quantite', case: 'case' },
-    executer: (state, { objet, quantite, case: c }) => acheterAuPort(state, objet, Math.max(1, Math.floor(quantite)), c),
-  },
-  'port.honorer': {
-    args: { commande: 'texte', case: 'case' },
-    executer: (state, { commande, case: c }) => honorerCommande(state, commande, c),
-  },
   // (la commande de la semaine du voilier : déposer dans la caisse du ponton, depuis le sac)
   'port.hebdo': {
     args: { objet: 'objet', quantite: 'quantite' },
     executer: (state, { objet, quantite }) => deposerCommande(state, objet, quantite),
-  },
-  'port.apporter': {
-    args: { case: 'case' },
-    executer: (state, { case: c }) => apporterAuChantier(state, c),
-  },
-  'port.agrandir': {
-    args: { case: 'case' },
-    executer: (state, { case: c }) => agrandirPort(state, c),
-  },
-  // (fiche I2, le portage : on charge et l'on reprend sur la ferme, on décharge sous la halle : tout se vend)
-  'port.decharger': {
-    args: { case: 'case' },
-    executer: (state, { case: c }) => dechargerAuPort(state, c),
-  },
-  'portage.charger': {
-    args: { objet: 'objet', quantite: 'quantite', case: 'case' },
-    executer: (state, { objet, quantite, case: c }) => chargerPortage(state, objet, Math.max(1, Math.floor(quantite)), c),
-  },
-  'portage.reprendre': {
-    args: { objet: 'objet?', case: 'case' },
-    executer: (state, { objet = null, case: c }) => dechargerPortage(state, objet, Infinity, c),
   },
   'villageois.attribuer': {
     args: { id: 'texte', tache: 'tache' },

@@ -20,7 +20,6 @@ import {
   taxeEstimee,
   taxerLaNuit,
 } from '../../js/engine/ile/economie.js';
-import { etalPort } from '../../js/engine/port.js';
 import { encaisserVente } from '../../js/engine/market.js';
 import { tacheManque } from '../../js/engine/taches.js';
 import { acheterAuVillageois, changerStatut, prendrePart, ventesEntreVillageois } from '../../js/engine/bourse.js';
@@ -82,11 +81,6 @@ test('le taux se règle de 0 à 30 %, à la mairie', () => {
   assert.ok(reglerTaux(s, 0).ok);
   assert.ok(reglerTaux(s, 30).ok);
   assert.equal(economie(s).taux, 30);
-});
-
-test('le port de l’île ne vend rien', () => {
-  const s = partie();
-  assert.deepEqual(etalPort(s), []);
 });
 
 test('le salaire : 30 % de ce qu’il a rapporté, arrondi au-dessus ; sans de quoi payer, il ne travaille pas le lendemain', () => {

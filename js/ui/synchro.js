@@ -24,8 +24,7 @@
 //     pas, puis les pas jusqu'à l'heure ; une commande confirmée au pas où la locale l'avait jouée ne la refait pas.
 // `moi` : son compte (ses gestes se jouent avec ses gestes du jour, F20 ; la locale montre les siens dans state.gestes).
 
-import { amitieDuJoueur, avancerJusqua, chargeDuCompte, competencesDuCompte, dureeDuPas, gestesDuCompte, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
-import { chargesDe } from '../engine/portage.js';
+import { amitieDuJoueur, avancerJusqua, competencesDuCompte, dureeDuPas, gestesDuCompte, horlogeVivante, pasDe, sacDe, sacsDe } from '../engine/temps-monde.js';
 import { garderIle } from '../engine/ile/jeu.js';
 
 // La copie d'une partie (JSON), son île vivante écrite d'abord (garderIle : rien à refaire si elle n'a pas changé ;
@@ -183,8 +182,6 @@ export class Synchro {
   // personne) sont gardés à côté, et remise avant chaque pas ou geste
   // joué sur la locale (cacher) : la locale reste la confirmée, plus ses gestes en attente.
   // I9b : son sac à provisions de même (state.sacs, montré dans state.equipement.sac ; celui de la partie, à côté).
-  // I9c : sa charge aussi (state.charges, montrée dans state.portage : ce que lisent la fenêtre du port et la scène ; la
-  // page ne la change pas, ses gestes passent par les commandes ; les règles des véhicules la reconnaissent ainsi).
   // I9d : son amitié avec les villageois de même (state.amities, montrée dans state.amitie : une copie, complétée ;
   // celle du village, à côté). F20 lot c : ses compétences (state.competencesDes, montrées dans state.competences).
   montrer(locale) {
@@ -198,12 +195,6 @@ export class Synchro {
       this.sacDuMonde = locale.equipement.sac;
       locale.equipement.sac = sacDe(locale, this.moi);
       this.sacPose = true;
-    }
-    this.chargePosee = false;
-    if (chargesDe(locale)) {
-      this.portageDuMonde = 'portage' in locale ? locale.portage : undefined;
-      locale.portage = chargeDuCompte(locale, this.moi) || { vehicule: 'mains', charge: {} };
-      this.chargePosee = true;
     }
     const a = amitieDuJoueur(locale, this.moi);
     this.amitiePosee = !!a;
@@ -220,10 +211,6 @@ export class Synchro {
       this.gestesPoses = false;
     }
     if (this.sacPose && locale.equipement) { locale.equipement.sac = this.sacDuMonde; this.sacPose = false; }
-    if (this.chargePosee) {
-      if (this.portageDuMonde === undefined) delete locale.portage; else locale.portage = this.portageDuMonde;
-      this.chargePosee = false;
-    }
     if (this.amitiePosee) { locale.amitie = this.amitieDuMonde; this.amitiePosee = false; }
     if (this.competencesPosees) {
       if (this.competencesDuMonde === undefined) delete locale.competences; else locale.competences = this.competencesDuMonde;

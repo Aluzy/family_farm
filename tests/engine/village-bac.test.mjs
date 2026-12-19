@@ -1,18 +1,17 @@
 /* ==========================================================================
-   Tests du chantier « l'île à bâtir » : le bac, ses commandes, le catalogue d'import et les niveaux du port
+   Tests du chantier « l'île à bâtir » : le bac, ses caisses et les niveaux du port
    (docs/jeu.md ; js/engine/bac.js).
    Lancer seul : node tests/run-tests.mjs village-bac
    ========================================================================== */
 
 import { economie } from '../../js/engine/ile/economie.js';
 import { choisirProjet } from '../../js/engine/ile/projets.js';
-import { acheterAuPort, agrandirPort, avancerBac, awakeMsAtHour, bacAQuai, catalogueImport, chargerPortage, commanderImport, commandesDuBac, comptoirDuPort, contenuPort, createNewGame, DATA, enVenteAuPort, etalPort, etatBac, executerCommande, honorerCommande, jourDeBac, niveauPort, paiementCommande, plafondVillageois, portDe, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice, tirerCommandes, vendreAuPort } from '../../js/engine/index.js';
+import { avancerBac, awakeMsAtHour, bacAQuai, caissesAQuai, comptoirDuPort, contenuPort, createNewGame, DATA, etatBac, executerCommande, jourDeBac, niveauPort, plafondVillageois, portDe, prendreAvisBac, prochainBac, prochainNiveau, runNight, savoirProduire, sellPrice, vendreAuPort } from '../../js/engine/index.js';
 import { jourDeBac as jourDuVillageois } from '../../js/engine/villageois.js';
 import { assert, assertEqual, fonderVillage, reach, setInv, test } from './aide.mjs';
 import { refusPlacePort } from '../../js/engine/ile/port-ile.js';
 
 const B = DATA.PORT.BAC;
-const copie = (o) => JSON.parse(JSON.stringify(o));
 
 // Une partie neuve avec son port (le lieu calculé d'après le plan), au niveau du commerce, le jour `jour` à `h` h ;
 // la case devant le comptoir.
@@ -22,16 +21,6 @@ function auPort(seed = 'bac', jour = 1, h = 10) {
   s.day = jour;
   s.awakeMs = awakeMsAtHour(h);
   return { s, ou: comptoirDuPort(s).devant };
-}
-
-// Charger `inv` (posé dans l'inventaire), sur la ferme, à la main (MAINS volumes, élargis le temps de l'essai).
-function charger(s, inv) {
-  setInv(s, inv);
-  const P = DATA.VILLAGE.PORTAGE, m = P.MAINS;
-  P.MAINS = 999;
-  try {
-    for (const [k, n] of Object.entries(inv)) assert(chargerPortage(s, k, n, null, { sansPresence: true }).ok, `${k} chargé`);
-  } finally { P.MAINS = m; }
 }
 
 // Aller au jour `jour`, à `h` h (sans nuit : le bac se déduit du jour).
@@ -112,87 +101,61 @@ test('la vente reste libre : tout se vend au comptoir, sans quota (l’île : ce
   assertEqual(vendus, 480, 'pas de borne');
 });
 
-/* ---------- les commandes ---------- */
+/* ---------- les caisses, ce que le joueur sait produire ---------- */
 
-// (le tirage reste dans le moteur, hors de l'île)
-test('les commandes : tirées de la graine et du jour parmi ce que le joueur sait produire', () => {
-  const { s } = auPort('commandes');
+test('les caisses du quai : une par CAISSE volumes vendus, CAISSES_MAX au plus ; les lourds comptent VOLUMES', () => {
+  const { s } = auPort('caisses');
+  assertEqual(caissesAQuai(s), 0, 'rien de vendu');
+  s.port.vendu = { carotte: 1 };
+  assertEqual(caissesAQuai(s), 1);
+  s.port.vendu = { carotte: B.CAISSE + 1 };
+  assertEqual(caissesAQuai(s), 2);
+  s.port.vendu = { pierre: B.CAISSE };
+  assertEqual(caissesAQuai(s), Math.min(B.CAISSES_MAX, Math.ceil((B.CAISSE * B.VOLUMES.pierre) / B.CAISSE)), 'la pierre est lourde');
+  s.port.vendu = { carotte: 1000 * B.CAISSE };
+  assertEqual(caissesAQuai(s), B.CAISSES_MAX);
+});
+
+test('ce que le joueur sait produire : ses récoltes, ses plats, les produits de ses bêtes', () => {
+  const { s } = auPort('savoir');
   assertEqual(savoirProduire(s), [], 'rien encore');
   s.campagne.compteurs.cultures = ['carotte', 'tomate', 'tournesol'];
   s.campagne.compteurs.plats = ['pain'];
   s.poulailler.poules = 2;
   const sait = savoirProduire(s);
   for (const it of ['carotte', 'tomate', 'graine_tournesol', 'pain', 'oeuf']) assert(sait.includes(it), `${it} : il sait le produire`);
-  const a = tirerCommandes(s, 6), b = tirerCommandes(copie(s), 6), c = tirerCommandes(s, 9);
-  assertEqual(a, b, 'la même graine, le même jour : les mêmes commandes');
-  assert(JSON.stringify(a) !== JSON.stringify(c), 'un autre passage : d\'autres');
-  assertEqual(a.length, DATA.PORT.NIVEAUX[0].commandes, 'NIVEAUX[0].commandes');
-  const C = DATA.PORT.COMMANDES;
-  for (const x of a) {
-    assert(sait.includes(x.objet), 'un objet qu\'il sait produire');
-    assert(x.quantite >= C.QUANTITE[0] && x.quantite <= C.QUANTITE[1], 'la quantité bornée');
-    assert(x.prime >= C.PRIME[0] && x.prime <= C.PRIME[1] && x.prime % 5 === 0, 'la prime, par pas de 5');
+});
+
+// (le jeu d'avant : les commandes du bac, le catalogue d'import, le chantier du port ; une sauvegarde les efface)
+test('le port d\'avant s\'efface : ni commandes, ni imports, ni chantier ; ces gestes n\'existent plus', () => {
+  const { s, ou } = auPort('avant', 2, 10);
+  s.port.commandes = [{ id: 'c1', objet: 'carotte', quantite: 3 }];
+  s.port.imports = [{ objet: 'plant_vigne' }];
+  s.port.chantier = { pierre: 4 };
+  s.port.vendu = { carotte: 2 };
+  const p = portDe(s);
+  for (const k of ['commandes', 'imports', 'chantier', 'honorees', 'sauvages']) assert(!(k in p), `${k} effacé`);
+  assertEqual(p.vendu, { carotte: 2 }, 'les caisses gardées');
+  for (const type of ['port.acheter', 'port.honorer', 'port.decharger', 'port.apporter', 'port.agrandir', 'portage.charger', 'portage.reprendre']) {
+    assert(/Commande inconnue/.test(executerCommande(s, { id: type, type, args: { case: ou } }).error), `${type} refusé`);
   }
-  assertEqual(new Set(a.map((x) => x.objet)).size, a.length, 'des objets différents');
-});
-
-// (l'île : le bac n'apporte plus de commandes ; le comptoir ne fait que vendre, docs/jeu.md § 9.4)
-test('l\'île : le bac n\'apporte pas de commandes ; celles d\'avant s\'effacent ; pas d\'objectif du jour pour elles', () => {
-  const { s, ou } = auPort('honorer', 2, 10);
-  s.campagne.compteurs.cultures = ['carotte', 'tomate', 'patate'];
-  aller(s, B.PERIODE, B.HEURES[0]);
-  assertEqual(commandesDuBac(s), [], 'aucune commande');
-  assertEqual(s.port.commandes, []);
-  assertEqual(prendreAvisBac(s)[0].commandes, 0, 'l\'avis de son arrivée : aucune');
-  // (une partie d'avant : ses commandes s'effacent, et ne s'honorent plus)
-  s.port.commandes = tirerCommandes(s, B.PERIODE);
-  assert(s.port.commandes.length > 0, 'une commande d\'avant');
-  const c = s.port.commandes[0];
-  charger(s, { [c.objet]: c.quantite });
-  const non = honorerCommande(s, c.id, ou);
-  assert(!non.ok && /pas de commandes/.test(non.error), non.error);
-  assert(!executerCommande(s, { id: 'h', type: 'port.honorer', args: { commande: c.id, case: ou } }).ok, 'port.honorer refusé');
-  assertEqual(commandesDuBac(s), [], 'effacées');
-  assertEqual(prochainNiveau(s).commandes, 0, 'le niveau suivant n\'en ajoute pas');
-  assert(!DATA.VILLAGE.OBJECTIFS.TIRES.LISTE.some((d) => d.quoi === 'commande_bac'), 'pas d\'objectif « honorer les commandes du bac »');
-});
-
-/* ---------- le catalogue d'import ---------- */
-
-// (l'île : le port ne vend rien, ni au comptoir ni en import ; docs/jeu.md E4)
-test('l\'île : le port ne vend rien, pas d\'import ni de graine au comptoir', () => {
-  const { s, ou } = auPort('catalogue');
-  s.progression.niveau = 40;
-  s.pieces = 1000;
-  assertEqual(catalogueImport(s), [], 'pas de catalogue');
-  assertEqual(enVenteAuPort(s, 'graine_carotte'), false, 'pas de graines');
-  assertEqual(etalPort(s), []);
-  assert(/ne vend rien/.test(commanderImport(s, 'objet:plant_vigne', 1, ou).error), 'pas d\'import');
-  assert(/ne vend rien/.test(acheterAuPort(s, 'graine_carotte', 1, ou).error), 'pas d\'achat');
-  assertEqual(s.pieces, 1000, 'rien payé');
 });
 
 // (F19 : le port achète au prix actuel, le même à tous ses niveaux ; ses niveaux ajoutent des commandes du bac)
-test('F19 : le port achète au cours du jour, sans prix majoré par niveau ; ses niveaux ajoutent des commandes', () => {
+test('F19 : le port achète au cours du jour, sans prix majoré par niveau', () => {
   const { s } = auPort('cours');
   const prix = sellPrice('carotte', s);
   s.port.niveau = DATA.PORT.NIVEAUX.length;
   assertEqual(sellPrice('carotte', s), prix, 'le même prix au dernier niveau');
-  const C = DATA.PORT.NIVEAUX.map((n) => n.commandes);
-  assert(C.every((c, k) => !k || c >= C[k - 1]) && C[C.length - 1] > C[0], `plus de commandes : ${C}`);
 });
 
 test('une absence rattrape les passages manqués, RATTRAPAGE au plus ; la nuit fait passer le bac du jour', () => {
-  const { s, ou } = auPort('absence', 2, 10);
-  s.progression.niveau = 40;
-  s.pieces = 500;
-  s.campagne.compteurs.cultures = ['carotte', 'tomate'];
+  const { s } = auPort('absence', 2, 10);
   aller(s, 2 + 10 * B.PERIODE, 8);
   const r = avancerBac(s);
   assertEqual(r.arrivees.length, B.RATTRAPAGE, 'RATTRAPAGE passages au plus');
   assertEqual(r.arrivees[r.arrivees.length - 1], 10 * B.PERIODE, 'les plus récents');
   assertEqual(prendreAvisBac(s).length, B.RATTRAPAGE);
-  assertEqual(s.port.commandes, [], 'l\'île : pas de commandes');
   assertEqual(avancerBac(s).arrivees, [], 'rien deux fois');
   // la nuit d'un jour de bac (la journée finie avant son heure) : il est passé
   aller(s, 11 * B.PERIODE, 7);
@@ -206,15 +169,12 @@ test('une absence rattrape les passages manqués, RATTRAPAGE au plus ; la nuit f
 // (l'île : développer le port est un projet du village, payé en pièces par sa bourse, sans matériaux ; docs/jeu.md,
 // tests/engine/ile-projets.test.mjs ; ici : ce que chaque niveau apporte)
 test('les niveaux : un projet du village sur l\'île, sans matériaux ; le quai s\'allonge', () => {
-  const { s, ou } = auPort('niveaux', 2, 10);
+  const { s } = auPort('niveaux', 2, 10);
   const nx = prochainNiveau(s);
   assertEqual(nx.niveau, 2);
   const prix = DATA.PORT.NIVEAUX[1].prix;
   assertEqual(nx.pieces, prix.pieces);
-  assertEqual([nx.materiaux, nx.pret], [{}, true], 'sans matériaux');
   s.pieces = prix.pieces + 10;
-  assert(/projet du village/.test(agrandirPort(s, ou).error), 'pas au comptoir : à la place du village');
-  assert(/projet du village/.test(executerCommande(s, { id: 'a', type: 'port.agrandir', args: { case: ou } }).error));
   const plafond = plafondVillageois(s), quai = contenuPort(niveauPort(s)).quai;
   economie(s).bourse = prix.pieces;
   // (le niveau 2 prend sa place sur la terre : il dégage lui-même les arbres et les rochers, docs/jeu.md § 9.4)

@@ -5068,7 +5068,7 @@ export const RAW_DATA = {
     "MATERIAUX_GARDES": 40,
     "VIVRES_GARDES": 10,
     "SEMENCES_GARDEES": 6,
-    "PORT": { "SEUIL": 60, "VITESSE": 3.6, "NIVEAU_MAX": 5, "CHANTIER": 0.5 },
+    "PORT": { "SEUIL": 60, "VITESSE": 3.6 },
     "VILLAGEOIS": {
       "MAISON_PALIER": 3,
       "MAISON": { "paillasse": 1, "boite_aux_lettres": 1 },
@@ -5149,14 +5149,9 @@ export const RAW_DATA = {
       "1": [{ "type": "maison" }, { "type": "houe" }],
       "2": [{ "type": "houe" }, { "type": "silo", "niveau": 2 }],
       "3": [{ "type": "poulailler", "niveau": 1 }, { "type": "silo", "niveau": 1 }, { "type": "poules", "n": 4 }],
-      "4": [
-        { "type": "station", "id": "four" },
-        { "type": "station", "id": "moulin" },
-        { "type": "station", "id": "cuisine" },
-        { "type": "port", "niveau": 2 }
-      ],
+      "4": [{ "type": "station", "id": "four" }, { "type": "station", "id": "moulin" }, { "type": "station", "id": "cuisine" }],
       "5": [{ "type": "station", "id": "moulin" }, { "type": "paturage" }, { "type": "moutons", "n": 3 }],
-      "6": [{ "type": "serre" }, { "type": "verger" }, { "type": "arbres", "n": 2 }, { "type": "frigo" }, { "type": "port", "niveau": 3 }],
+      "6": [{ "type": "serre" }, { "type": "verger" }, { "type": "arbres", "n": 2 }, { "type": "frigo" }],
       "7": []
     },
     "PLAN": [
@@ -5188,10 +5183,7 @@ export const RAW_DATA = {
       { "type": "arbres", "n": 8 },
       { "type": "vaches", "n": 8 },
       { "type": "moutons", "n": 10 },
-      { "type": "arbres", "n": 12 },
-      { "type": "port", "niveau": 3 },
-      { "type": "port", "niveau": 4 },
-      { "type": "port", "niveau": 5 }
+      { "type": "arbres", "n": 12 }
     ],
     "VERIFS": { "CHAPITRE_7_AVANT": 60, "CAISSE_FOIS_DEPENSE": 2, "NUITS_DEPENSE": 20 },
     "DEPANNAGE": { "item": "carotte", "nuit": 30 }
@@ -7554,24 +7546,6 @@ export const RAW_DATA = {
       "banc_pierre"
     ],
     "CHEMIN": { "VITESSE": 100, "PINCEAU": 2, "PRES_FERME": 8 },
-    "PORTAGE": {
-      "MAINS": 12,
-      "VOLUMES": {
-        "bois": 2,
-        "planche": 2,
-        "pierre": 3,
-        "minerai_fer": 3,
-        "minerai_cuivre": 3,
-        "minerai_or": 3,
-        "minerai_platine": 3,
-        "lingot_fer": 3,
-        "lingot_cuivre": 3,
-        "lingot_or": 3,
-        "lingot_platine": 3,
-        "bloc_silo": 4,
-        "pierre_angle": 3
-      }
-    },
     "PRIX": {
       "FOURCHETTE": [130, 160],
       "ARTISANS": {
@@ -8704,16 +8678,11 @@ export const RAW_DATA = {
       "ESSAIS": 8
     },
     "NIVEAUX": [
-      { "quai": 8, "ajoute": ["halle", "comptoir", "balance", "cale", "panneau", "lanternes"], "commandes": 2 },
-      { "quai": 9, "ajoute": ["caisses"], "commandes": 3, "prix": { "pieces": 1800, "planche": 24, "pierre": 16 } },
-      { "quai": 10, "ajoute": ["tonneaux", "mat"], "commandes": 3, "prix": { "pieces": 5000, "planche": 40, "pierre": 30, "lingot_fer": 6 } },
-      { "quai": 11, "ajoute": ["caisses_terre"], "commandes": 4, "prix": { "pieces": 11000, "planche": 60, "pierre": 40, "lingot_fer": 12 } },
-      {
-        "quai": 12,
-        "ajoute": ["tonneaux_terre"],
-        "commandes": 5,
-        "prix": { "pieces": 24000, "planche": 80, "pierre": 60, "lingot_fer": 20, "lingot_cuivre": 10 }
-      }
+      { "quai": 8, "ajoute": ["halle", "comptoir", "balance", "cale", "panneau", "lanternes"] },
+      { "quai": 9, "ajoute": ["caisses"], "prix": { "pieces": 1800 } },
+      { "quai": 10, "ajoute": ["tonneaux", "mat"], "prix": { "pieces": 5000 } },
+      { "quai": 11, "ajoute": ["caisses_terre"], "prix": { "pieces": 11000 } },
+      { "quai": 12, "ajoute": ["tonneaux_terre"], "prix": { "pieces": 24000 } }
     ],
     "BAC": {
       "PERIODE": 3,
@@ -8723,7 +8692,22 @@ export const RAW_DATA = {
       "CAISSES_MAX": 4,
       "ARRIVEE_S": 7,
       "QUOTIDIEN": 5,
-      "VOILIER": { "APPROCHE": 1, "LARGE": 18, "VIRAGE": 0.25 }
+      "VOILIER": { "APPROCHE": 1, "LARGE": 18, "VIRAGE": 0.25 },
+      "VOLUMES": {
+        "bois": 2,
+        "planche": 2,
+        "pierre": 3,
+        "minerai_fer": 3,
+        "minerai_cuivre": 3,
+        "minerai_or": 3,
+        "minerai_platine": 3,
+        "lingot_fer": 3,
+        "lingot_cuivre": 3,
+        "lingot_or": 3,
+        "lingot_platine": 3,
+        "bloc_silo": 4,
+        "pierre_angle": 3
+      }
     },
     "HEBDO": {
       "SORTES": [3, 5],
@@ -8757,40 +8741,6 @@ export const RAW_DATA = {
         "Vos artisans font de belles choses !",
         "Quel calme, ça repose."
       ]
-    },
-    "COMMANDES": { "VALEUR": [50, 90, 150, 230, 340], "ECART": 30, "QUANTITE": [2, 40], "PRIME": [25, 60], "XP": 15 },
-    "IMPORT": {
-      "RANGS": [
-        [
-          { "objet": "jeune_pommier", "prix": 50 },
-          { "objet": "jeune_poirier", "prix": 50 },
-          { "objet": "jeune_cerisier", "prix": 60 },
-          { "objet": "jeune_abricotier", "prix": 55 },
-          { "objet": "jeune_pecher", "prix": 55 },
-          { "objet": "plant_vigne", "prix": 30, "lot": 4 }
-        ],
-        [{ "objet": "cacao", "prix": 40, "lot": 2 }, { "objet": "vanille", "prix": 70, "lot": 2 }, { "objet": "cafe", "prix": 30, "lot": 2 }],
-        [{ "bete": "poule", "prix": 60 }, { "bete": "mouton", "prix": 160 }, { "bete": "vache", "prix": 260 }],
-        [
-          { "plan": "banc_rondins", "prix": 300 },
-          { "plan": "table_rondins", "prix": 300 },
-          { "plan": "chaise_peinte", "prix": 320 },
-          { "plan": "jarre_coquillages", "prix": 360 },
-          { "plan": "lanterne_papier", "prix": 380 },
-          { "plan": "bassin", "prix": 520 },
-          { "plan": "banc_pierre", "prix": 420 },
-          { "plan": "jardiniere_pierre", "prix": 420 },
-          { "plan": "pergola", "prix": 600 }
-        ],
-        [
-          { "objet": "graine_lavande", "prix": 40, "lot": 5 },
-          { "objet": "graine_coquelicot", "prix": 30, "lot": 5 },
-          { "objet": "graine_pavot", "prix": 30, "lot": 5 },
-          { "objet": "graine_myosotis", "prix": 30, "lot": 5 },
-          { "objet": "graine_lupin", "prix": 35, "lot": 5 }
-        ]
-      ],
-      "SAUVAGES": { "RANG": 5, "MARGE": 300, "LOT": 3 }
     }
   },
   "VOCATIONS": {
@@ -8940,28 +8890,16 @@ export const RAW_DATA = {
     "production": {
       "nom": "La ferme productive",
       "icone": "🏭",
-      "PALIERS": [
-        { "score": 120, "debloque": [] },
-        { "score": 300, "debloque": ["machines_grandes"] },
-        { "score": 600, "debloque": ["import_plein_champ"] }
-      ],
+      "PALIERS": [{ "score": 120, "debloque": [] }, { "score": 300, "debloque": ["machines_grandes"] }, { "score": 600, "debloque": [] }],
       "CAUSES": {
         "export": { "icone": "💰", "nom": "La valeur exportée ce mois de lune", "PIECES": 25 },
         "machines": { "icone": "🏭", "nom": "Les machines en état de marche", "POINTS": 15 },
         "energie": { "icone": "⚡", "nom": "L'énergie produite ce mois de lune", "WH": 4000 }
       },
-      "TEXTES": {
-        "machines_grandes": "des machines plus grandes : le réservoir des chaînes double",
-        "import_plein_champ": "les cultures de plein champ en vrac, au catalogue d'import"
-      }
+      "TEXTES": { "machines_grandes": "des machines plus grandes : le réservoir des chaînes double" }
     }
   },
-  "PRODUCTION": {
-    "COURANT": { "WH_PAR_PIECE": 250 },
-    "QUAI": { "NIVEAU": 2 },
-    "MACHINES": { "RESERVOIR": 200 },
-    "IMPORT": { "RANG": 2, "LOT": 50, "MARGE": 150 }
-  },
+  "PRODUCTION": { "COURANT": { "WH_PAR_PIECE": 250 }, "QUAI": { "NIVEAU": 2 }, "MACHINES": { "RESERVOIR": 200 } },
   "ILE": {
     "TAILLE": 300,
     "BORD_MER": 12,

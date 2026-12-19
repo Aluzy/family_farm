@@ -10,7 +10,7 @@
    Lancer seul : node tests/run-tests.mjs village-production
    ========================================================================== */
 
-import { addItem, arriverVillageois, attribuer, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, chargerPortage, comptoirDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, machinesDeLaFerme, palierVocation, poserBloc, postesDe, productionNuit, prixIle, reputationVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, texteDeblocage, vocationsNuit } from '../../js/engine/index.js';
+import { addItem, arriverVillageois, attribuer, awakeMsAtHour, bilanJour, buildAtelier, calculProduction, comptoirDuPort, countItem, DATA, debloque, etatChaine, executerCommande, farmTerrain, listeVocations, machinesDeLaFerme, palierVocation, poserBloc, postesDe, productionNuit, prixIle, reputationVocation, tacheDef, tacheManque, tachesDuPoste, tachesNuit, testBatir, testFillBatteries, testMaisonVillageois, texteDeblocage, vocationsNuit } from '../../js/engine/index.js';
 import { assert, assertEqual, auCoffre, auCoffrePres, boite, partie, runFor, setInv, test, poserPortEssai, fonderVillage } from './aide.mjs';
 
 const PER = DATA.PORT.BAC.PERIODE;
@@ -74,16 +74,6 @@ function chaineHuile(s) {
   return t;
 }
 
-// Charger `n` unités de `item` (posées à la ferme), à la main (MAINS volumes, élargis le temps de l'essai).
-function charger(s, item, n) {
-  addItem(s, item, n);
-  const P = DATA.VILLAGE.PORTAGE, m = P.MAINS;
-  P.MAINS = 999;
-  try {
-    assert(chargerPortage(s, item, n, null, { sansPresence: true }).ok, `${item} chargé`);
-  } finally { P.MAINS = m; }
-}
-
 /* ---------- le score ---------- */
 
 test('le score de la ferme productive : la valeur exportée, les machines, l\'énergie ; des entiers', () => {
@@ -92,8 +82,8 @@ test('le score de la ferme productive : la valeur exportée, les machines, l\'é
   const zero = calculProduction(s);
   assertEqual(zero.causes.map((c) => c.id), ['export', 'machines', 'energie']);
   // (la valeur exportée : une vente au port, au prix de vente)
-  charger(s, 'carotte', 30);
-  assert(executerCommande(s, { id: 'd', type: 'port.decharger', args: { case: ou } }).ok, 'déchargé, vendu');
+  addItem(s, 'carotte', 30);
+  assert(executerCommande(s, { id: 'd', type: 'port.vendre', args: { objet: 'carotte', quantite: 30, case: ou } }).ok, 'vendu');
   const vendu = 30 * prixIle('carotte');
   const c1 = Object.fromEntries(calculProduction(s).causes.map((c) => [c.id, c.valeur]));
   assertEqual(c1.export, Math.floor(vendu / K.export.PIECES), 'un point par PIECES pièces exportées');
@@ -136,7 +126,7 @@ test('les paliers : atteints, notés la nuit, ils le restent ; ce qu\'ils déblo
   assertEqual(debloque(s, 'machines_grandes'), false, 'débloqué à la nuit seulement');
   const nuit = (vocationsNuit(s) || []).filter((x) => x.id === 'production').map((x) => x.palier);
   assertEqual(Math.max(...nuit), p.atteint, 'la nuit note les paliers');
-  assertEqual([debloque(s, 'machines_grandes'), debloque(s, 'import_plein_champ'), debloque(s, 'robot_second')], [true, false, false]);
+  assertEqual([debloque(s, 'machines_grandes'), debloque(s, 'robot_second')], [true, false]);
   s.jour.produite = 0;
   s.production.energie = {};
   assertEqual(palierVocation(s, 'production').palier, p.atteint, 'un palier atteint le reste');

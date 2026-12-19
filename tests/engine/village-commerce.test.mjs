@@ -3,7 +3,7 @@
    Lancer seul : node tests/run-tests.mjs village-commerce
    ========================================================================== */
 
-import { acheterAuPort, awakeMsAtHour, comptoirDuPort, commencerObjectifs, createNewGame, DATA, distanceAuComptoir, etalPort, executerCommande, marcheFerme, objectiveValue, portOuvert, sellPrice, simulateGame, unlockLevel, vendreAuPort } from '../../js/engine/index.js';
+import { awakeMsAtHour, comptoirDuPort, commencerObjectifs, createNewGame, DATA, distanceAuComptoir, executerCommande, marcheFerme, objectiveValue, portOuvert, sellPrice, simulateGame, unlockLevel, vendreAuPort } from '../../js/engine/index.js';
 import { assert, assertEqual, reach, setInv, test, fonderVillage } from './aide.mjs';
 
 const P = DATA.PORT;
@@ -48,14 +48,6 @@ test('vendre au port (l’île : ce qu’on a, sans rien porter) : le prix de ve
   assert(vendreAuPort(s, 'laine', 2, ou).ok, 'la laine aussi : tout ce qui se vendait à la calèche');
 });
 
-test('acheter au port : rien sur l\'île (docs/jeu.md E4)', () => {
-  const { s, ou } = auPort();
-  s.pieces = 1000;
-  assertEqual(acheterAuPort(s, 'graine_carotte', 2, ou).ok, false);
-  assertEqual(etalPort(s), []);
-  assertEqual(s.pieces, 1000);
-});
-
 test('refus : loin du comptoir, hors des heures, avant le niveau du commerce', () => {
   const { s, c, ou } = auPort();
   garnir(s, { carotte: 5 });
@@ -81,7 +73,7 @@ test('refus : loin du comptoir, hors des heures, avant le niveau du commerce', (
   assertEqual(marcheFerme(n), nv.error, 'marcheFerme parle du port');
 });
 
-test('les commandes port.vendre et port.acheter', () => {
+test('la commande port.vendre (le port ne vend rien : port.acheter n\'existe plus)', () => {
   const { s, ou } = auPort();
   garnir(s, { patate: 4 });
   s.pieces = 200;
@@ -90,7 +82,7 @@ test('les commandes port.vendre et port.acheter', () => {
   assertEqual(v.id, 'v1');
   assertEqual(v.inverses.length, 0, 'sans inverse');
   const a = executerCommande(s, { id: 'a1', type: 'port.acheter', args: { objet: 'graine_carotte', quantite: 1, case: ou } });
-  assertEqual(a.ok, false, 'l\'île : le port ne vend rien');
+  assert(/Commande inconnue/.test(a.error), 'l\'île : le port ne vend rien');
   assertEqual(executerCommande(s, { type: 'port.vendre', args: { objet: 'patate', quantite: 1 } }).ok, false, 'il faut la case');
 });
 

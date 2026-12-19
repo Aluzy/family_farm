@@ -64,7 +64,7 @@
 import {
   avancerJusqua, caseDansLaFerme, commandeHorsDeLaFerme, COMMANDES, DATA, farmTerrain, dureeDuPas, empreintePartie, energiesDe, executerCommande, GAME_VERSION, horlogeDe, horlogeVivante,
   limiterSolDirect, migrate, pasDe, pasDuMonde, pickUpAll, ramasserMorceau, refusDuRole, refusFrontiere,
-  chargeVide, COMMANDES_DU_PORT, poserLieuDuPort, reglagesMonde,
+  COMMANDES_DU_PORT, poserLieuDuPort, reglagesMonde,
   poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
 } from '../../js/engine/index.js';
 import { garderIle } from '../../js/engine/ile/jeu.js';
@@ -143,19 +143,14 @@ export function creerTablesMonde(sql) {
   sql.exec('CREATE TABLE IF NOT EXISTS avant_migration (t INTEGER PRIMARY KEY, de TEXT NOT NULL, rev INTEGER NOT NULL, json TEXT NOT NULL)');
 }
 
-// I9c : les gestes du port et du portage (leur case est vérifiée : refusDeLaCase).
-const PORT_ET_PORTAGE = new Set(COMMANDES_DU_PORT);
+// I9c : les gestes du port (leur case est vérifiée : refusDeLaCase).
+const GESTES_DU_PORT = new Set(COMMANDES_DU_PORT);
 // I9c : le bilan d'un geste du commerce (`c`, la commande ; `r`, son résultat), pour le journal du monde et pour les
-// autres joueurs : { objet?, n?, gain?, cout?, niveau?, vendus? } ; null pour un autre geste.
+// autres joueurs : { objet, n, gain } ; null pour un autre geste.
 export function bilanCommerce(c, r) {
   const a = (c && c.args) || {};
   switch (c && c.type) {
     case 'port.vendre': return { objet: a.objet, n: r.sold, gain: r.gain };
-    case 'port.decharger': return { vendus: r.vendus || {}, gain: r.gain };
-    case 'port.acheter': return { objet: a.objet, n: r.bought, cout: r.cost };
-    case 'port.honorer': return { objet: r.commande && r.commande.objet, n: Number.isInteger(r.n) ? r.n : r.commande && r.commande.quantite, gain: r.gain, ...(r.complet === false ? { reste: r.commande.quantite - r.livre } : {}) };
-    case 'port.apporter': return { apporte: r.apporte || {} };
-    case 'port.agrandir': return { niveau: r.niveau };
     default: return null;
   }
 }
@@ -198,16 +193,16 @@ export function comparerVersions(a, b) {
 }
 
 // I9f : ce qu'une île a de plus en ligne, posé là où il manque (la mise en ligne, une restauration, une île mise en ligne
-// avant I9b, I9c ou I9d) : son horloge ; l'énergie, le sac, la charge et l'amitié du propriétaire, celles de la partie
-// (I9a2, I9b, I9c, I9d) ; le lieu du port (I9c). Ce qui est déjà là est gardé.
+// avant I9b, I9c ou I9d) : son horloge ; l'énergie, le sac et l'amitié du propriétaire, celles de la partie (I9a2,
+// I9b, I9d) ; le lieu du port (I9c). Ce qui est déjà là est gardé (la charge du portage d'avant s'efface).
 function preparerIle(s, proprietaire) {
   horlogeDe(s);
   const E = energiesDe(s);
   if (!(proprietaire in E) && Number.isFinite(s.energie)) E[proprietaire] = Math.max(0, Math.round(s.energie));
   if (!s.sacs || typeof s.sacs !== 'object' || Array.isArray(s.sacs)) s.sacs = {};
   if (s.equipement && s.equipement.sac && !s.sacs[proprietaire]) { s.sacs[proprietaire] = s.equipement.sac; s.equipement.sac = null; }
-  if (!s.charges || typeof s.charges !== 'object' || Array.isArray(s.charges)) s.charges = {};
-  if ('portage' in s) { if (s.portage && !chargeVide(s.portage) && !s.charges[proprietaire]) s.charges[proprietaire] = s.portage; delete s.portage; }
+  delete s.charges;
+  delete s.portage;
   poserLieuDuPort(s);
   if (!s.amities || typeof s.amities !== 'object' || Array.isArray(s.amities)) s.amities = {};
   poserAmitieDuProprietaire(s, proprietaire);
@@ -357,13 +352,11 @@ export class MondeRegistre {
     if (s.retourIle && !s.retourIle.monde) delete s.retourIle;
     s = elaguer(s);
     // (I9a2 : l'horloge commune d'une île, au pas 0 ; l'énergie du propriétaire est celle de sa partie ; I9b : le sac de
-    // chacun, celui du propriétaire est le sac de sa partie, les autres arrivent sans ; I9c : la charge de chacun, celle
-    // du propriétaire est le portage de sa partie, les autres arrivent les mains vides, et le lieu du port est écrit dans
-    // la partie : le comptoir est le même pour le monde et pour chacun ; I9d : l'amitié de chacun avec les villageois,
+    // chacun, celui du propriétaire est le sac de sa partie, les autres arrivent sans ; I9c : le lieu du port est écrit
+    // dans la partie : le comptoir est le même pour le monde et pour chacun ; I9d : l'amitié de chacun avec les villageois,
     // celle du propriétaire est l'amitié de sa partie, qui reste aussi celle du village : temps-monde.js amitieDuJoueur)
     if (horlogeVivante(s)) {
       s.sacs = {};
-      s.charges = {};
       s.amities = {};
       s.energies = {};
       preparerIle(s, proprietaire);
@@ -693,11 +686,11 @@ export class MondeRegistre {
     return this.jouer(compte, { id: c.id, type: c.type, args: c.args }, t);
   }
 
-  // I9c : un geste du port ou du portage (sa case : celle du personnage, que la page donne) loin de la dernière position
+  // I9c : un geste du port (sa case : celle du personnage, que la page donne) loin de la dernière position
   // que le joueur a relayée (E-4 : ses pieds, en px) est refusé : plus de MONDE.ECART_CASES cases (le chemin parcouru
   // entre deux positions, l'arrondi). Sans position connue (il n'a pas encore bougé, une ferme d'avant), rien à comparer.
   refusDeLaCase(compte, c) {
-    if (!c || !PORT_ET_PORTAGE.has(c.type) || !c.args || !Number.isInteger(c.args.case)) return null;
+    if (!c || !GESTES_DU_PORT.has(c.type) || !c.args || !Number.isInteger(c.args.case)) return null;
     const pos = this.dernieresPos.get(compte), s = this.charger();
     if (!pos) return null;
     const W = farmTerrain(s).LARGEUR, x = Math.floor(pos.x / 16), y = Math.floor((pos.y - 1) / 16);

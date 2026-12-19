@@ -48,7 +48,6 @@ const CAS = (v) => [
   ['potager.arroser', { parcelle: 'potager-1' }, 'jardinier'],
   ['monde.recolter', { piece: 'arbre:10,10', geste: 'couper' }, 'jardinier'],
   ['port.vendre', { objet: 'bois', quantite: 1, case: 1 }, 'jardinier'],
-  ['portage.charger', { objet: 'bois', quantite: 1, case: 1 }, 'jardinier'],
   ['villageois.parler', { id: v }, 'jardinier'],
   ['villageois.offrir', { id: v, objet: 'pomme' }, 'jardinier'],
   ['villageois.accueillir', { id: v }, 'jardinier'],
@@ -62,7 +61,6 @@ const CAS = (v) => [
   ['chronique.noter', { n: 1, texte: 'x' }, 'jardinier'],
   // le bâtisseur : construire, acheter, régler le village au quotidien
   ['bloc.poser', { sorte: 'mur_pierre', case: 1 }, 'batisseur'],
-  ['port.acheter', { objet: 'graine_carotte', quantite: 1, case: 1 }, 'batisseur'],
   ['commerce.acheter', { commerce: 'forge-1', objet: 'hache', quantite: 1 }, 'batisseur'],
   ['commerce.commander', { commerce: 'forge-1', recette: 'x' }, 'batisseur'],
   ['village.commun', { oui: true }, 'batisseur'],
@@ -78,7 +76,6 @@ const CAS = (v) => [
   ['commerce.rejoindre', { id: v, commerce: 'forge-1' }, 'proprietaire'],
   ['commerce.lettres', { commerce: 'forge-1' }, 'proprietaire'],
   ['nom.donner', { quoi: 'village', texte: 'Bourg' }, 'proprietaire'],
-  ['port.agrandir', { case: 1 }, 'proprietaire'],
 ];
 
 test('I9e : la grille des rôles d\'une île, commande par commande (le rôle minimal ; refusé en dessous, permis au-dessus)', () => {

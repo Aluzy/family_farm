@@ -644,9 +644,7 @@ const GESTES = {
   'atelier.fabriquer': 'a fabriqué à l\'Atelier', 'atelier.construire': 'a construit un atelier',
   'appareil.basculer': 'a allumé ou éteint un appareil', 'appareil.ameliorer': 'a amélioré un appareil', 'appareil.entretenir': 'a entretenu un appareil', 'appareil.reparer': 'a réparé un appareil',
   'arbre.planter': 'a planté un arbre', 'massif.cueillir': 'a cueilli des fleurs',
-  'port.vendre': 'a vendu au port', 'port.decharger': 'a tout vendu au port', 'port.acheter': 'a acheté au port', 'port.honorer': 'a livré une commande du bac',
-  'port.apporter': 'a apporté au chantier du port', 'port.agrandir': 'a agrandi le port',
-  'portage.charger': 'a chargé pour le port', 'portage.reprendre': 'a déchargé à la ferme',
+  'port.vendre': 'a vendu au port',
   'nuit.partagee': 'tout le monde a dormi : la nuit est passée',
   'temps.sommeil': 'tous couchés (la nuit file), ou l\'un s\'est levé',
   'monde.restaurer': 'a restauré une sauvegarde',
@@ -674,17 +672,8 @@ export function gesteEnMots(type, bilan = null, caisse = false) {
 const nomObjet = (k) => { const it = DATA.OBJETS[k]; return it ? `${it.icone} ${it.nom.toLowerCase()}` : String(k || '?'); };
 const pieces = (n) => `${Math.round(Number(n) || 0).toLocaleString('fr-FR')} 💰`;
 export function commerceEnMots(type, b, caisse = false) {
-  const enCaisse = caisse ? ' à la caisse commune' : '';
-  const liste = (o) => Object.entries(o || {}).map(([k, n]) => `${n} ${nomObjet(k)}`).join(', ') || 'rien';
-  switch (type) {
-    case 'port.vendre': return `a vendu ${b.n} ${nomObjet(b.objet)} au port (+${pieces(b.gain)}${enCaisse})`;
-    case 'port.decharger': return `a tout vendu au port : ${liste(b.vendus)} (+${pieces(b.gain)}${enCaisse})`;
-    case 'port.acheter': return `a acheté ${b.n} ${nomObjet(b.objet)} au port (−${pieces(b.cout)}${caisse ? ' de la caisse commune' : ''})`;
-    case 'port.honorer': return `a livré ${b.n} ${nomObjet(b.objet)} à une commande du bac (+${pieces(b.gain)}${enCaisse})${Number.isInteger(b.reste) ? ` : il en reste ${b.reste} à livrer` : ''}`;
-    case 'port.apporter': return `a apporté au chantier du port : ${liste(b.apporte)}`;
-    case 'port.agrandir': return `a agrandi le port : niveau ${b.niveau}`;
-    default: return GESTES[type] || 'a fait un geste';
-  }
+  if (type === 'port.vendre') return `a vendu ${b.n} ${nomObjet(b.objet)} au port (+${pieces(b.gain)}${caisse ? ' à la caisse commune' : ''})`;
+  return GESTES[type] || 'a fait un geste';
 }
 // I9e : un geste du village et son bilan (worker/src/monde.mjs bilanGeste), en mots : « a confié à Léa : 🪓 bûcheron
 // (avant : sans tâche) » ; null pour un autre geste.

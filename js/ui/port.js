@@ -1,21 +1,13 @@
 import { DATA, prixIle } from '../engine/catalog.js';
-import { estPartieIle } from '../engine/ile/jeu.js';
 import { EPS } from '../engine/base.js';
-import { countItem } from '../engine/inventory.js';
-import { fridgeCount } from '../engine/fridge.js';
 import { sellableCount } from '../engine/market.js';
-import { chargeablesPort, devisPort, etalPort, heuresPort, lieuPort, niveauPort, ouEstLePort, PORT, portOuvert, vendablesPort } from '../engine/port.js';
-import { capacitePortage, chargeDe, volumeCharge, volumeDe } from '../engine/portage.js';
-import { avancerBac, commandesDuBac, etatBac, heuresBac, prendreAvisBac, prochainNiveau } from '../engine/bac.js';
+import { heuresPort, ouEstLePort, PORT, portOuvert, vendablesPort } from '../engine/port.js';
+import { avancerBac, prendreAvisBac } from '../engine/bac.js';
 import { setupPending } from '../engine/depart.js';
-import { son } from './son.js';
-import { horsFerme } from '../engine/dehors.js';
-import { choisirBut } from '../engine/monde-vu.js';
-import { farmTerrain } from '../engine/terrain.js';
-import { formatCoins, formatDay, formatQty } from '../engine/format.js';
+import { formatCoins, formatQty } from '../engine/format.js';
 import { openStageWindow } from './stage-windows.js';
 import { persistState } from './storage.js';
-import { comptoirTab, enLigne, state, tabAvailable } from './store.js';
+import { enLigne, state, tabAvailable } from './store.js';
 import { refusPortIle } from '../engine/ile/village.js';
 import { executer } from './commandes.js';
 import { applyResult } from './game-actions.js';
@@ -28,47 +20,21 @@ import { closeModal, openModal } from './modal.js';
 import { lotBtn, shopSlot, slotsHtml } from './comptoir.js';
 import { deposerDepuisParchemin } from './commande-voilier.js';
 
-/* ---------- le port : la fenêtre du commerce (l'île à bâtir, fiche I1b) ----------
+/* ---------- le port : la fenêtre du commerce (l'île à bâtir) ----------
 
-   La fenêtre du commerce (la fenêtre « comptoir », menu latéral ; js/ui/
-   stage-windows.js) est celle du port : sous la halle, au comptoir, on vend ce que la ferme produit et ce qu'on
-   trouve sur l'île (Vendre, au prix de vente et au cours de market.js), on achète les semences débloquées
-   (Acheter, à leur cours, qui monte). Le moteur : js/engine/port.js (portOuvert, les commandes port.vendre et
-   port.acheter). La calèche ne commerce plus : un appui sur elle, ou sur la malle, ouvre cette fenêtre-ci
-   (js/ui/caleche.js).
-   - Au port (le personnage à PORT.PORTEE cases du comptoir, dans ses heures), les cases s'achètent et se vendent ;
-     loin de lui, la fenêtre dit où il est et ses heures (les cases restent visibles, pâlies, avec leurs prix), et
-     propose d'y mener la boussole.
+   La fenêtre du commerce (la fenêtre « comptoir », menu latéral ; js/ui/stage-windows.js) est celle du port : sous
+   la halle, au comptoir, on vend ce qu'on a (l'inventaire et le frigo), à prix fixe (prixIle). Le moteur :
+   js/engine/port.js (portOuvert, la commande port.vendre). Le port ne vend rien ; il grandit par un projet du
+   village (js/engine/ile/projets.js).
+   - Au port (le personnage à PORT.PORTEE cases du comptoir, dans ses heures), les cases se vendent ; loin de lui,
+     la fenêtre dit pourquoi (les cases restent visibles, pâlies, avec leurs prix).
    - Un appui sur le comptoir, sur la carte (js/carte/ferme/port-ile.js, comptoirTouche) : le personnage y va et la
-     fenêtre s'ouvre (portComptoir).
-   - Le portage (fiche I2, js/engine/portage.js) : ce qu'on vend au port, on l'y porte. L'onglet Porter (sur la
-     ferme) : la place (à la main), ce qu'on charge (une case :
-     sa fiche, ×1, ×5, tout ce qui tient ; « Charger les récoltes »), ce qu'on reprend. L'onglet Vendre : ce qui est
-     chargé, et, sous la halle, « Tout décharger » (tout se vend d'un coup).
-   - Le bac (fiche I1c, js/engine/bac.js) : l'onglet Commandes (le bac, son prochain passage, ses commandes à honorer
-     avec ce qu'on a porté), l'onglet Le port
-     (son niveau, le chantier du suivant : les matériaux à apporter, les pièces à payer ; ce qu'il ouvre). watchBac, à
-     chaque veille : les passages du bac (son arrivée sonne la cloche et se dit), les livraisons. Le port agrandi, la
-     page se recharge (le monde de la partie est celui du niveau du port : son quai plus long). */
+     fenêtre s'ouvre (portComptoirDepuisCarte).
+   - Le voilier (js/engine/bac.js) : watchBac, à chaque veille, le fait avancer et dit la commande de la semaine
+     (js/engine/commande-voilier.js ; son parchemin : js/ui/commande-voilier.js). */
 
-export const PORT_TABS = [
-  { id: 'vendre', label: 'Vendre', icon: '💰' },
-  { id: 'acheter', label: 'Acheter', icon: '🛒' },
-  { id: 'porter', label: 'Porter', icon: '🧺' },
-  { id: 'commandes', label: 'Commandes du bac', icon: '📦' },
-  { id: 'niveau', label: 'Le port', icon: '🏗️' },
-];
-
-// Les onglets du comptoir : sur l'île (24 novembre), Vendre seul (on y vend ce qu'on a ; ni achat, ni portage, ni
-// bac, ni niveau).
-const ILE_TABS = ['vendre'];
-function onglets() {
-  return estPartieIle(state) ? PORT_TABS.filter((t) => ILE_TABS.includes(t.id)) : PORT_TABS;
-}
-function currentTab() {
-  const L = onglets();
-  return L.find((t) => t.id === comptoirTab) || L[0];
-}
+const PORT_TABS = [{ id: 'vendre', label: 'Vendre', icon: '💰' }];
+const currentTab = () => PORT_TABS[0];
 
 // La case du personnage sur la carte (-1 : pas de carte).
 function ouPerso() {
@@ -78,196 +44,63 @@ function ouPerso() {
 
 // Seules les unités entières se vendent (un demi-blé reste en stock).
 const vendable = (item) => Math.floor(sellableCount(state, item) + EPS);
-// (fiche I2 : ce qui est chargé, à vendre au port)
-const charge = (item) => chargeDe(state)[item] || 0;
-// (ce qui se vend au port : sur l'île, ce qu'on a, l'inventaire et le frigo ; avant, ce qu'on y a porté)
-const aVendre = (item) => (estPartieIle(state) ? vendable(item) : charge(item));
-// Le personnage est-il sur la ferme (on y charge) ?
-function surLaFerme() {
-  const t = ouPerso();
-  return t < 0 || !horsFerme(farmTerrain(state), t);
-}
 
-// Où en est le personnage : { ici (on commerce), texte, boussole (on peut y mener la boussole) }.
+// Où en est le personnage : { ici (on commerce), texte }.
 function presence() {
   const r = portOuvert(state, ouPerso());
-  // (I9c : en ligne, la caisse est commune : ce que chacun vend l'alimente, ce qu'il achète y puise)
-  const caisse = enLigne ? ` La caisse est commune : ${formatCoins(state.pieces)} 💰.` : '';
-  if (r.ok) return { ici: true, texte: estPartieIle(state) ? `Te voilà au comptoir du port, sous la halle : vends ce que tu as en trop. Ouvert ${heuresPort()}.` : `Te voilà au comptoir du port, sous la halle : vends ce que tu as en trop, achète tes graines. Le bac emporte tout. Ouvert ${heuresPort()}.${caisse}` };
-  if (estPartieIle(state)) return { ici: false, texte: r.raison };
-  if (!lieuPort(state)) return { ici: false, texte: `${ouEstLePort()} (La carte du monde se prépare.)` };
-  const b = state.monde && state.monde.but;
-  return { ici: false, texte: r.raison, boussole: r.dist > PORT.PORTEE && !(b && b.sorte === 'port') };
+  if (r.ok) return { ici: true, texte: `Te voilà au comptoir du port, sous la halle : vends ce que tu as en trop. Ouvert ${heuresPort()}.` };
+  return { ici: false, texte: r.raison };
 }
 
-// En-tête : les onglets en icônes seules, et le « ? ».
+// En-tête : l'onglet en icône seule, et le « ? ».
 export function portTabsHtml() {
   const cur = currentTab().id;
-  return `<div class="inv-tabs" role="group" aria-label="${PORT.NOM}">${onglets()
+  return `<div class="inv-tabs" role="group" aria-label="${PORT.NOM}">${PORT_TABS
     .map((t) => `<button type="button" class="inv-tab${t.id === cur ? ' active' : ''}" data-action="comptoir-tab" data-tab="${t.id}" aria-pressed="${t.id === cur}" title="${t.label}" aria-label="${t.label}"><span aria-hidden="true">${t.icon}</span></button>`)
     .join('')}<button type="button" class="btn help-btn shop-help" data-action="port-aide" aria-label="Aide : ${currentTab().label}" title="Comment ça marche">?</button></div>`;
 }
 
 function bandeauHtml(p) {
-  const bouton = p.boussole ? '<button type="button" class="btn primary small" data-action="port-boussole">🧭 Y mener la boussole</button>' : '';
-  return `<div class="port-bandeau${p.ici ? ' ici' : ''}" role="status"><span aria-hidden="true" class="port-ico">${PORT.ICONE}</span><span class="port-texte">${p.texte}</span>${bouton}</div>`;
+  return `<div class="port-bandeau${p.ici ? ' ici' : ''}" role="status"><span aria-hidden="true" class="port-ico">${PORT.ICONE}</span><span class="port-texte">${p.texte}</span></div>`;
 }
 
 function venteSlot(item, ici) {
-  const it = DATA.OBJETS[item], n = aVendre(item), prix = prixIle(item);
+  const it = DATA.OBJETS[item], n = vendable(item), prix = prixIle(item);
   return shopSlot(it.icone, it.nom, `data-item="${item}"`, prix, pxText(String(n), 'light'), n < 1 || !ici,
-    `${it.nom} : ${formatCoins(prix)} pièces l'unité, ${formatQty(n)} ${estPartieIle(state) ? 'en stock' : `chargé${n > 1 ? 's' : ''}`}`).replace('data-action="port-fiche"', 'data-action="port-fiche" data-mode="vendre"');
+    `${it.nom} : ${formatCoins(prix)} pièces l'unité, ${formatQty(n)} en stock`);
 }
 
-// Une case à charger (l'onglet Porter) : son volume au lieu du prix.
-function chargeSlot(item, ferme) {
-  const it = DATA.OBJETS[item], n = vendable(item);
-  return shopSlot(it.icone, it.nom, `data-item="${item}"`, prixIle(item), pxText(String(n), 'light'), n < 1 || !ferme,
-    `${it.nom} : ${formatQty(n)} à la ferme, ${volumeDe(item)} volume${volumeDe(item) > 1 ? 's' : ''} l'unité`).replace('data-action="port-fiche"', 'data-action="port-fiche" data-mode="charger"');
-}
-
-// L'onglet Porter : la place (à la main), le chargement.
-function porterHtml() {
-  const ferme = surLaFerme(), cap = capacitePortage(state), vol = volumeCharge(state);
-  const pct = Math.min(100, Math.round((vol / Math.max(1, cap)) * 100));
-  const c = chargeDe(state), charges = Object.keys(c);
-  const liste = charges.length
-    ? `<ul class="item-lines">${charges.map((k) => `<li>${DATA.OBJETS[k].icone} ${DATA.OBJETS[k].nom} × ${formatQty(c[k])} <span class="muted">(${c[k] * volumeDe(k)} vol.)</span></li>`).join('')}</ul>`
-    : '<p class="muted">Rien de chargé.</p>';
-  const actions = `<div class="row">${ferme ? '<button type="button" class="btn primary small" data-action="portage-recoltes">🥕 Charger les récoltes</button>' : ''}${ferme && charges.length ? '<button type="button" class="btn small" data-action="portage-reprendre">↶ Tout reprendre</button>' : ''}</div>`;
-  const aide = ferme ? 'Sur la ferme : charge ce que tu vendras au port, à la main. Ce qui ne tient pas reste ici.' : 'On charge sur la ferme. Sous la halle du port, décharge tout (l\'onglet Vendre) : tout se vend.';
-  return `<p class="muted">${aide}</p>
-    <div class="portage-place" role="meter" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${vol}" aria-label="Place"><span style="width:${pct}%"></span></div>
-    <p class="num">${vol} / ${cap} volumes</p>${liste}${actions}
-    <h3 class="section-title">À charger</h3>${slotsHtml(chargeablesPort(state).map((k) => chargeSlot(k, ferme)), 'Rien à charger pour l\'instant.')}`;
-}
-
-// L'onglet Vendre : ce qui est chargé ; sous la halle, tout décharger.
+// L'onglet Vendre : tout ce qu'on a et qui se vend ; un appui ouvre sa fiche (×1, ×5, tout).
 function vendreHtml(p) {
-  // (l'île : tout ce qu'on a et qui se vend, directement ; un appui ouvre sa fiche : ×1, ×5, tout)
-  if (estPartieIle(state)) return slotsHtml(vendablesPort(state).map((k) => venteSlot(k, p.ici)), 'Rien à vendre : récolte, cueille, fabrique, puis reviens.');
-  const v = vendablesPort(state), gain = v.reduce((t, k) => t + charge(k) * prixIle(k), 0);
-  const bouton = p.ici && v.length ? `<div class="row"><button type="button" class="btn primary" data-action="port-decharger">↓ Tout décharger sous la halle (+${formatCoins(gain)} 💰)</button></div>` : '';
-  // (fiche I1c : des matériaux du chantier du port portés : les y apporter avant de tout vendre)
-  const nx = prochainNiveau(state), chantier = nx && Object.keys(nx.manque).some((k) => charge(k) > 0)
-    ? `<p class="muted">🧱 Tu portes des matériaux du chantier du port : apporte-les d'abord (l'onglet Le port), sinon ils se vendent avec le reste.</p>` : '';
-  return `${chantier}${bouton}${slotsHtml(v.map((k) => venteSlot(k, p.ici)), 'Rien de chargé : ce que tu vends au port, tu l\'y portes (l\'onglet Porter, sur la ferme).')}`;
-}
-
-function achatSlot(o, ici) {
-  const it = DATA.OBJETS[o.item], n = Math.floor(countItem(state, o.item) + EPS);
-  const ok = ici && devisPort(state, o.item, 1).quantite >= 1;
-  return shopSlot(it.icone, it.nom, `data-item="${o.item}"`, o.prix, n > 0 ? pxText(String(n), 'light') : '', !ok,
-    `${it.nom} : ${formatCoins(o.prix)} pièces, ${formatQty(n)} en stock`).replace('data-action="port-fiche"', 'data-action="port-fiche" data-mode="acheter"');
-}
-
-/* -- le bac (fiche I1c) -- */
-
-const MATERIAUX = (o) => Object.entries(o).map(([k, n]) => `${formatQty(n)} ${DATA.OBJETS[k].icone} ${DATA.OBJETS[k].nom.toLowerCase()}`).join(', ');
-
-// Le bac en une ligne : à quai (ses caisses), ou son prochain passage.
-function ligneBac() {
-  const e = etatBac(state);
-  if (!e) return '';
-  const caisses = e.caisses ? ` ${e.caisses} caisse${e.caisses > 1 ? 's' : ''} attend${e.caisses > 1 ? 'ent' : ''} sur le quai.` : '';
-  if (e.aQuai) return `⛴️ <strong>Le bac est à quai</strong> jusqu'à ${e.heures[1]} h : il emporte tout ce que tu as vendu.${caisses}`;
-  const quand = e.prochain === state.day ? 'aujourd\'hui' : e.prochain === state.day + 1 ? 'demain' : formatDay(e.prochain);
-  return `⛴️ Prochain passage du bac : <strong>${quand}</strong>, ${heuresBac()}.${caisses}`;
-}
-
-function commandesHtml(p) {
-  const L = commandesDuBac(state);
-  const lignes = L.map((c) => {
-    const it = DATA.OBJETS[c.objet], ok = p.ici && c.prete;
-    // (I9c : en ligne, une commande s'honore à plusieurs : chacun livre ce qu'il a porté ; la prime vient avec la dernière
-    // livraison)
-    if (c.aPlusieurs) {
-      const n = Math.min(c.charge, c.reste);
-      const titre = ok ? 'Livrer ce que tu as porté' : !p.ici ? 'Au comptoir du port' : `Porte des ${it.nom.toLowerCase()} (l'onglet Porter)`;
-      return `<li class="bac-commande${c.prete && n >= c.reste ? ' prete' : ''}"><span class="bac-ico" aria-hidden="true">${it.icone}</span>
-      <span class="bac-texte"><strong>${it.nom} × ${c.quantite}</strong><span class="muted">livré : ${formatQty(c.livre)} / ${c.quantite} · porté par toi : ${formatQty(c.charge)} · prime +${c.prime} % (${formatCoins(c.paiement.prime)} 💰, à la dernière livraison)</span></span>
-      <button type="button" class="btn small${ok ? ' primary' : ''}" data-action="port-honorer" data-commande="${c.id}"${ok ? '' : ' disabled'} title="${titre}">Livrer ${formatQty(n)}</button></li>`;
-    }
-    const titre = ok ? 'Honorer la commande' : !p.ici ? 'Au comptoir du port' : `Porte ${c.quantite} ${it.nom.toLowerCase()} (l'onglet Porter)`;
-    return `<li class="bac-commande${c.prete ? ' prete' : ''}"><span class="bac-ico" aria-hidden="true">${it.icone}</span>
-      <span class="bac-texte"><strong>${it.nom} × ${c.quantite}</strong><span class="muted">porté : ${formatQty(Math.min(c.charge, c.quantite))} / ${c.quantite} · prime +${c.prime} %</span></span>
-      <button type="button" class="btn small${ok ? ' primary' : ''}" data-action="port-honorer" data-commande="${c.id}"${ok ? '' : ' disabled'} title="${titre}">+${formatCoins(c.paiement.total)} 💰</button></li>`;
-  }).join('');
-  const vide = '<p class="muted">Pas de commande en cours : le bac en apporte à chaque passage, de ce que tu sais produire (tes récoltes, tes plats, les produits de tes bêtes).</p>';
-  const jusqua = L.length ? `<p class="muted">Valables jusqu'au prochain passage (${formatDay(L[0].jusqua)}) ; une commande manquée s'efface sans rien coûter.</p>` : '';
-  return `<p class="bac-ligne">${ligneBac()}</p><h3 class="section-title">📦 Les commandes du bac</h3>${L.length ? `<ul class="bac-liste">${lignes}</ul>${jusqua}` : vide}`;
-}
-
-function niveauHtml(p) {
-  const n = niveauPort(state), nx = prochainNiveau(state);
-  const tete = `<p><strong>${PORT.ICONE} Le port, niveau ${n}</strong> sur ${PORT.NIVEAUX.length}.</p>`;
-  if (!nx) return `${tete}<p class="muted">Le port est à son plus haut niveau : le grand quai, le plus de commandes.</p>`;
-  const c = chargeDe(state);
-  const lignes = Object.entries(nx.materiaux).map(([k, v]) => {
-    const a = nx.apporte[k] || 0, it = DATA.OBJETS[k];
-    return `<li${a >= v ? ' class="fait"' : ''}>${it.icone} ${it.nom} : <strong>${formatQty(Math.min(a, v))} / ${formatQty(v)}</strong> apportés${(c[k] || 0) > 0 && a < v ? ` <span class="muted">(${formatQty(c[k])} portés)</span>` : ''}</li>`;
-  }).join('');
-  const porte = Object.keys(nx.manque).some((k) => (c[k] || 0) > 0);
-  const paye = nx.pret && state.pieces + EPS >= nx.pieces;
-  const ouvre = [`un quai de ${nx.quai} cases`, `${nx.commandes} commandes par passage`].filter(Boolean).join(', ');
-  const boutons = `<div class="row">
-    <button type="button" class="btn small${porte && p.ici ? ' primary' : ''}" data-action="port-apporter"${porte && p.ici ? '' : ' disabled'}>🧱 Apporter au chantier</button>
-    <button type="button" class="btn${paye && p.ici ? ' primary' : ''}" data-action="port-agrandir"${paye && p.ici ? '' : ' disabled'}>🏗️ Agrandir (−${formatCoins(nx.pieces)} 💰)</button></div>`;
-  const aide = nx.pret ? 'Tout est au chantier : il reste à payer.' : `Porte au port ${MATERIAUX(nx.manque)} (l'onglet Porter, sur la ferme), puis apporte-les au chantier ; tu peux le faire en plusieurs fois.`;
-  return `${tete}<h3 class="section-title">🏗️ Le niveau ${nx.niveau}</h3><p>Il ouvre ${ouvre}.</p>
-    <ul class="item-lines chantier-port">${lignes}<li>💰 ${formatCoins(nx.pieces)} pièces, payées au comptoir</li></ul><p class="muted">${aide}</p>${boutons}`;
+  return slotsHtml(vendablesPort(state).map((k) => venteSlot(k, p.ici)), 'Rien à vendre : récolte, cueille, fabrique, puis reviens.');
 }
 
 // La fenêtre (`fenetre` : dans la fenêtre flottante de la carte, les onglets sont dans son en-tête).
 export function renderPort(fenetre = false) {
-  const tab = currentTab(), p = presence();
-  const body = tab.id === 'vendre' ? vendreHtml(p)
-    : tab.id === 'porter' ? porterHtml()
-      : tab.id === 'commandes' ? commandesHtml(p)
-        : tab.id === 'niveau' ? niveauHtml(p)
-          : `<h3 class="section-title">🌱 Semences et engrais</h3>${slotsHtml(etalPort(state).map((o) => achatSlot(o, p.ici)), 'Aucune semence en vente.')}`;
-  const html = `${bandeauHtml(p)}${body}`;
+  const p = presence();
+  const html = `${bandeauHtml(p)}${vendreHtml(p)}`;
   return fenetre ? html : `<h2>${PORT.ICONE} ${PORT.NOM}</h2>${portTabsHtml()}${html}`;
 }
 
 /* -- la fiche d'un article : ses lots, chacun avec son total (elle suit le jeu à chaque rendu) -- */
 
-let fiche = null;   // { mode: 'vendre' | 'acheter', id }
+let fiche = null; // l'objet dont la fiche est ouverte
 
-function ficheHtml(o) {
-  const it = DATA.OBJETS[o.id], p = presence();
+function ficheHtml(id) {
+  const it = DATA.OBJETS[id], p = presence();
   const absent = p.ici ? '' : `<li>${p.texte}</li>`;
-  if (o.mode === 'vendre') {
-    const n = aVendre(o.id), attrs = `data-action="port-vendre" data-item="${o.id}"`, prix = prixIle(o.id);
-    const lots = [lotBtn(attrs, 1, '×1', `+${formatCoins(prix)} 💰`, n >= 1 && p.ici)];
-    if (n >= 5) lots.push(lotBtn(attrs, 5, '×5', `+${formatCoins(5 * prix)} 💰`, p.ici));
-    if (n > 1 && n !== 5) lots.push(lotBtn(attrs, n, `Tout (${n})`, `+${formatCoins(n * prix)} 💰`, p.ici));
-    return `
-      <div class="item-head"><span class="item-icon" aria-hidden="true">${it.icone}</span><span class="item-title"><strong id="item-title">${it.nom}</strong><span class="num">${formatCoins(prix)} 💰 l'unité</span></span></div>
-      <ul class="item-lines"><li>${estPartieIle(state) ? 'En stock' : 'Chargé'} : ${formatQty(n)}</li>${absent}</ul>
-      <div class="row item-actions lot-btns">${lots.join('')}</div>`;
-  }
-  if (o.mode === 'charger') {
-    const n = vendable(o.id), frigo = fridgeCount(state, o.id), ferme = surLaFerme(), attrs = `data-action="portage-charger" data-item="${o.id}"`;
-    const tient = Math.min(n, Math.floor(Math.max(0, capacitePortage(state) - volumeCharge(state)) / volumeDe(o.id)));
-    const lots = [lotBtn(attrs, 1, '×1', `${volumeDe(o.id)} vol.`, tient >= 1 && ferme)];
-    if (tient >= 5) lots.push(lotBtn(attrs, 5, '×5', `${5 * volumeDe(o.id)} vol.`, ferme));
-    if (tient > 1 && tient !== 5) lots.push(lotBtn(attrs, tient, `Ce qui tient (${tient})`, `${tient * volumeDe(o.id)} vol.`, ferme));
-    return `
-      <div class="item-head"><span class="item-icon" aria-hidden="true">${it.icone}</span><span class="item-title"><strong id="item-title">${it.nom}</strong><span class="num">${volumeDe(o.id)} volume${volumeDe(o.id) > 1 ? 's' : ''} l'unité</span></span></div>
-      <ul class="item-lines"><li>À la ferme : ${formatQty(sellableCount(state, o.id))}${frigo > 0 ? ` (dont ${formatQty(frigo)} au frigo ❄️)` : ''}</li><li>Chargé : ${formatQty(charge(o.id))}</li>${ferme ? '' : '<li>On charge sur la ferme.</li>'}</ul>
-      <div class="row item-actions lot-btns">${lots.join('')}</div>`;
-  }
-  const o2 = etalPort(state).find((x) => x.item === o.id), attrs = `data-action="port-acheter" data-item="${o.id}"`;
-  const lots = [1, 5, 10].map((q) => { const d = devisPort(state, o.id, q); return lotBtn(attrs, q, `×${q}`, `−${formatCoins(d.cout)} 💰`, d.quantite >= q && p.ici); });
+  const n = vendable(id), attrs = `data-action="port-vendre" data-item="${id}"`, prix = prixIle(id);
+  const lots = [lotBtn(attrs, 1, '×1', `+${formatCoins(prix)} 💰`, n >= 1 && p.ici)];
+  if (n >= 5) lots.push(lotBtn(attrs, 5, '×5', `+${formatCoins(5 * prix)} 💰`, p.ici));
+  if (n > 1 && n !== 5) lots.push(lotBtn(attrs, n, `Tout (${n})`, `+${formatCoins(n * prix)} 💰`, p.ici));
   return `
-    <div class="item-head"><span class="item-icon" aria-hidden="true">${it.icone}</span><span class="item-title"><strong id="item-title">${it.nom}</strong><span class="num">${o2 ? `${formatCoins(o2.prix)} 💰 l'unité` : ''}</span></span></div>
-    <ul class="item-lines"><li>En stock : ${formatQty(countItem(state, o.id))}</li><li>Le prix monte un peu à chaque achat.</li>${absent}</ul>
+    <div class="item-head"><span class="item-icon" aria-hidden="true">${it.icone}</span><span class="item-title"><strong id="item-title">${it.nom}</strong><span class="num">${formatCoins(prix)} 💰 l'unité</span></span></div>
+    <ul class="item-lines"><li>En stock : ${formatQty(n)}</li>${absent}</ul>
     <div class="row item-actions lot-btns">${lots.join('')}</div>`;
 }
 
-function ouvrirFiche(mode, id) {
-  fiche = { mode, id };
+function ouvrirFiche(id) {
+  fiche = id;
   tel('modal', 'port');
   openModal(`
     <div class="item-body"></div>
@@ -279,18 +112,12 @@ function ouvrirFiche(mode, id) {
 export function renderPortModal() {
   const body = document.querySelector('#modal-root .port-modal .item-body');
   if (!body || !fiche) return;
-  if ((fiche.mode === 'vendre' ? aVendre(fiche.id) : fiche.mode === 'charger' ? vendable(fiche.id) : 1) < 1) { fiche = null; closeModal(); return; }
+  if (vendable(fiche) < 1) { fiche = null; closeModal(); return; }
   morph(body, ficheHtml(fiche));
 }
 
-function aideTexte(tab) {
-  const base = `${ouEstLePort(state)} Approche-toi du comptoir, sous la halle (touche-le : ton personnage y va).`;
-  if (tab === 'vendre' && estPartieIle(state)) return `${base} Le port t'achète tout ce que tu as et qui se vend (l'inventaire et le frigo), à prix fixe : touche un objet, choisis combien. Le prix est celui de l'île ; seule la note en étoiles d'une récolte ou d'un plat le fait monter.`;
-  if (tab === 'vendre') return `${base} Le port t'achète tout ce que tu y portes (l'onglet Porter : charge-le sur la ferme), à prix fixe : le bac emporte tout, sans limite. Sous la halle, « Tout décharger » vend ton chargement d'un coup. Chaque unité vendue baisse de ${DATA.MARCHE.PAS} points le cours d'achat de l'objet, sans passer sous son plancher.`;
-  if (tab === 'commandes') return `${base} À chaque passage (tous les ${DATA.PORT.BAC.PERIODE} jours, ${heuresBac()}), le bac apporte des commandes, tirées de ce que tu sais produire. Porte ce qu'elles demandent (l'onglet Porter, sur la ferme) et honore-les au comptoir : le prix de vente, plus la prime, plus de l'expérience. Elles valent jusqu'au passage suivant ; une commande manquée ne coûte rien. Le bac emporte aussi tout ce que tu vends : tes caisses attendent sur le quai et partent avec lui.`;
-  if (tab === 'niveau') return `${base} Agrandir le port allonge son quai, fait venir plus de commandes à chaque passage et accueillir plus de villageois. Chaque niveau demande des matériaux, que tu portes au chantier (en une ou plusieurs fois), et des pièces.`;
-  if (tab === 'porter') return `Ce que tu vends au port, tu l'y portes. Chaque objet a un volume (un, plus pour le bois, la pierre, les minerais et les lingots). À la main : ${capacitePortage(state)} volumes. Charge sur la ferme : ce qui ne tient pas reste ici, rien ne se perd. Sur un chemin, tu vas plus vite, à pied comme à cheval.`;
-  return `${base} Le port vend les semences que ton niveau a débloquées (et l'engrais) ; leur prix monte un peu à chaque achat : produire les tiennes reste plus rentable. Les outils et les animaux se fabriquent à l'Atelier.`;
+function aideTexte() {
+  return `${ouEstLePort(state)} Approche-toi du comptoir, sous la halle (touche-le : ton personnage y va). Le port t'achète tout ce que tu as et qui se vend (l'inventaire et le frigo), à prix fixe : touche un objet, choisis combien. Le prix est celui de l'île ; seule la note en étoiles d'une récolte ou d'un plat le fait monter.`;
 }
 
 /* ---------- la carte : le lieu du port, le comptoir touché ---------- */
@@ -332,74 +159,20 @@ export function portComptoirDepuisCarte() {
 /* ---------- actions ---------- */
 
 registerActions({
-  'port-fiche': (target) => ouvrirFiche(target.dataset.mode, target.dataset.item),
+  'port-fiche': (target) => ouvrirFiche(target.dataset.item),
   'port-aide': () => {
     const tab = currentTab();
     tel('modal', 'port-aide');
     openModal(`
       <h2 id="port-aide-titre"><span aria-hidden="true">${tab.icon}</span> ${tab.label}</h2>
-      <p>${aideTexte(tab.id)}</p>
+      <p>${aideTexte()}</p>
       <div class="row"><button type="button" class="btn" data-action="close-modal">Fermer</button></div>`, { labelledBy: 'port-aide-titre', className: 'modal bois item-modal' });
   },
-  'port-boussole': () => {
-    const r = choisirBut(state, { sorte: 'port', id: 'port' });
-    if (!r.ok) { notify(r.error, { kind: 'info' }); return; }
-    persistState();
-    notify(`🧭 La boussole mène au port.`, { kind: 'info' });
-    refresh();
-  },
-  'port-decharger': () => {
-    const r = applyResult(executer('port.decharger', { case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(`↓ Déchargé sous la halle : tout est vendu (+${formatCoins(r.gain)} 💰).`, { kind: 'info' });
-  },
-  'portage-charger': (target) => {
-    const item = target.dataset.item;
-    const r = applyResult(executer('portage.charger', { objet: item, quantite: Math.max(1, Number(target.dataset.q) || 1), case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(null, { cumul: { cle: `portage:${item}`, quantites: { n: r.n }, texte: (t) => `Chargé : ${formatQty(t.n)} ${DATA.OBJETS[item].icone}` } });
-  },
-  'portage-recoltes': () => {
-    // (les récoltes : les légumes, les fruits et les produits de la ferme, les plus chers d'abord)
-    const items = chargeablesPort(state).filter((k) => ['légume', 'fruit', 'produit'].includes(DATA.OBJETS[k].categorie)).sort((a, b) => prixIle(b) / volumeDe(b) - prixIle(a) / volumeDe(a));
-    let n = 0, plein = false;
-    for (const k of items) {
-      const r = executer('portage.charger', { objet: k, quantite: vendable(k), case: Math.max(0, ouPerso()) });
-      if (r.ok) { n += r.n; if (r.reste) plein = true; } else plein = true;
-    }
-    refresh();
-    notify(n ? `🧺 Chargé : ${formatQty(n)} récolte${n > 1 ? 's' : ''}${plein ? ' (plus de place : le reste demeure à la ferme)' : ''}.` : 'Rien à charger (ou plus de place).', { kind: 'info' });
-  },
-  'portage-reprendre': () => {
-    const r = applyResult(executer('portage.reprendre', { case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(`↶ Repris à la ferme : ${formatQty(r.n)}.`, { kind: 'info' });
-  },
-  'port-honorer': (target) => {
-    // (la commande de la semaine du voilier : un dépôt dans la caisse du ponton, depuis son parchemin)
-    if (target.dataset.objet || target.dataset.tout) { deposerDepuisParchemin(target); return; }
-    const r = applyResult(executer('port.honorer', { commande: target.dataset.commande, case: Math.max(0, ouPerso()) }));
-    if (r.ok && r.complet === false) notify(`📦 Livré à la commande : ${DATA.OBJETS[r.commande.objet].icone} × ${r.n} (+${formatCoins(r.gain)} 💰) ; il en reste ${r.commande.quantite - r.livre} à livrer, par toi ou un autre.`, { kind: 'info' });
-    else if (r.ok) notify(`📦 Commande honorée : ${DATA.OBJETS[r.commande.objet].icone} × ${r.commande.quantite} (+${formatCoins(r.gain)} 💰, dont ${formatCoins(r.prime)} de prime ; +${r.xp} XP).`, { kind: 'info' });
-  },
-  'port-apporter': () => {
-    const r = applyResult(executer('port.apporter', { case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(`🧱 Apporté au chantier du port : ${MATERIAUX(r.apporte)}.${Object.keys(r.manque).length ? ` Il manque encore ${MATERIAUX(r.manque)}.` : ' Tout y est : il reste à payer.'}`, { kind: 'info' });
-  },
-  'port-agrandir': () => {
-    const r = applyResult(executer('port.agrandir', { case: Math.max(0, ouPerso()) }));
-    if (!r.ok) return;
-    notify(`🏗️ Le port passe au niveau ${r.niveau} : son quai s'allonge.`, { kind: 'info' });
-    son('niveau');
-    persistState();
-    // (le monde de la partie est celui du niveau du port : la scène se refait avec son quai plus long)
-    setTimeout(() => location.reload(), 1200);
-  },
+  // (la commande de la semaine du voilier : un dépôt dans la caisse du ponton, depuis son parchemin)
+  'port-honorer': (target) => deposerDepuisParchemin(target),
   'port-vendre': (target) => {
     const item = target.dataset.item;
     const r = applyResult(executer('port.vendre', { objet: item, quantite: Math.max(1, Number(target.dataset.q) || 1), case: Math.max(0, ouPerso()) }));
     if (r.ok) notify(null, { cumul: { cle: `port-vente:${item}`, quantites: { n: r.sold, gain: r.gain }, texte: (t) => `Vendu au port : ${formatQty(t.n)} ${DATA.OBJETS[item].icone} (+${formatCoins(t.gain)} 💰)` } });
-  },
-  'port-acheter': (target) => {
-    const item = target.dataset.item;
-    const r = applyResult(executer('port.acheter', { objet: item, quantite: Math.max(1, Number(target.dataset.q) || 1), case: Math.max(0, ouPerso()) }));
-    if (r.ok) notify(null, { cumul: { cle: `port-achat:${item}`, quantites: { n: r.bought, prix: r.cost }, texte: (t) => `Acheté au port : ${formatQty(t.n)} ${DATA.OBJETS[item].icone} (−${formatCoins(t.prix)} 💰)` } });
   },
 });

@@ -53,13 +53,8 @@ const PAR_TYPE = {
   'etable.tondre': 'jardinier', 'etable.herbes': 'jardinier', 'etable.place': 'batisseur',
   'frigo.ranger': 'jardinier', 'frigo.sortir': 'jardinier', 'frigo.toutRanger': 'jardinier', 'frigo.urgent': 'jardinier',
   'frigo.acheter': 'batisseur', 'frigo.agrandir': 'batisseur',
-  // I9c, le port (la grille d'I9e pour lui) : vendre ce qu'on a porté (vendre, décharger, honorer une commande) et
-  // porter, l'ami jardinier ; acheter (les semences, l'import), apporter au chantier du port, le bâtisseur ; agrandir
-  // le port, le propriétaire. Le visiteur ne vend ni n'achète.
-  'port.vendre': 'jardinier', 'port.decharger': 'jardinier', 'port.honorer': 'jardinier',
-  'portage.charger': 'jardinier', 'portage.reprendre': 'jardinier',
-  'port.acheter': 'batisseur', 'port.apporter': 'batisseur',
-  'port.agrandir': 'proprietaire',
+  // I9c, le port (la grille d'I9e pour lui) : vendre au comptoir, l'ami jardinier. Le visiteur ne vend pas.
+  'port.vendre': 'jardinier',
   // (I9d : parler à un villageois, lui offrir un cadeau, le nouveau venu à sa porte : ce que fait un ami jardinier ; le
   // visiteur voit le village vivre et lui parle, sans rien changer : sa page ne l'envoie pas, js/ui/villageois.js)
   'villageois.parler': 'jardinier', 'villageois.offrir': 'jardinier', 'villageois.accueillir': 'jardinier',
@@ -147,7 +142,6 @@ export function roleDemande(state, c, reglages = REGLAGES_MONDE) {
 
 // Ce qui est réservé au propriétaire, en mots (le type de la commande).
 const AU_PROPRIETAIRE = {
-  'port.agrandir': 'Seul le propriétaire de l\'île agrandit le port.',
   'villageois.attribuer': 'Seul le propriétaire de l\'île attribue les tâches des villageois (il peut le confier aux bâtisseurs : 👥).',
   'commerce.ouvrir': 'Seul le propriétaire de l\'île décide qu\'un villageois ouvre un commerce : suggère-le-lui (💡).',
   'commerce.rejoindre': 'Seul le propriétaire de l\'île décide qu\'un villageois rejoint un commerce : suggère-le-lui (💡).',
