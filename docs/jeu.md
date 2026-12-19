@@ -868,8 +868,8 @@ et au village. Ses points deviennent de l'XP (`data/niveaux.json`) :
 
 Le socle : `js/engine/vocations.js` ; les réglages : `VOCATIONS` (`data/village.json`). Une vocation n'est pas un choix
 dans un menu : c'est un **score recalculé** de ce que le joueur bâtit ; ses paliers atteints ne se perdent pas et
-débloquent des plans, des projets, des machines. Ce score s'affiche comme la **réputation** de la vocation (⭐
-« Réputation », dans L'île › Vocations) : ce qui fait un village développé, capable d'accueillir des visiteurs ; il
+débloquent des plans, des projets, des machines. Ce score (les ⭐ de L'île › Vocations) est la **réputation** de
+la vocation (`reputationVocation`, vocations.js) : ce qui fait un village développé, capable d'accueillir des visiteurs ; il
 fixera le nombre de touristes que le voilier amène (§ 9.4, lot suivant).
 
 - **Le village convivial** (`vocation-village.js`) : le bonheur des villageois, les paires d'amis et de proches, les

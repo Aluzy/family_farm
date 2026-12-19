@@ -64,9 +64,10 @@ export function vocationsEtat(state) {
   return state.vocations;
 }
 
-// Le score de la vocation `id` : { score (entier, 0 au moins), causes: [{ id, nom, icone?, valeur (entier) }] }. Le
+// La réputation de la vocation `id` (son score, les étoiles de L'île › Vocations : ce qui fait un village développé,
+// capable d'accueillir des visiteurs) : { score (entier, 0 au moins), causes: [{ id, nom, icone?, valeur (entier) }] }. Le
 // chantier éteint, une vocation inconnue : 0, sans cause.
-export function scoreVocation(state, id) {
+export function reputationVocation(state, id) {
   const f = calculs().get(id);
   if (!f) return { score: 0, causes: [] };
   const r = f(state) || {};
@@ -87,7 +88,7 @@ export function palierGarde(state, id) {
 // score atteint maintenant, gardés compris) }. Un palier se passe la nuit (vocationsNuit) : ce qu'il débloque l'est au
 // réveil.
 export function palierVocation(state, id) {
-  const P = paliersDe(id), { score } = scoreVocation(state, id);
+  const P = paliersDe(id), { score } = reputationVocation(state, id);
   const palier = palierGarde(state, id);
   let atteint = palier;
   while (atteint < P.length && score >= Number(P[atteint].score)) atteint++;
@@ -100,7 +101,7 @@ export function palierVocation(state, id) {
 // debloque, atteint }], suivant, debloque }].
 export function listeVocations(state) {
   return idsVocations().map((id) => {
-    const d = donneesVocation(id), { score, causes } = scoreVocation(state, id), p = palierVocation(state, id);
+    const d = donneesVocation(id), { score, causes } = reputationVocation(state, id), p = palierVocation(state, id);
     return {
       id, nom: d.nom || id, icone: d.icone || '', texte: d.texte || '', score, causes, palier: p.palier, atteint: p.atteint, suivant: p.suivant, debloque: p.debloque,
       paliers: paliersDe(id).map((x, i) => ({ rang: i + 1, score: Number(x.score), nom: x.nom || '', icone: x.icone || '', debloque: [...(x.debloque || [])], atteint: i < p.palier })),

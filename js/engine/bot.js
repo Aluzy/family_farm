@@ -65,7 +65,7 @@ import { takeWheat } from './animals.js';
 import { posteCompta, suivreComptes } from './compta.js';
 import { accepterContrat, contratsAcceptes, contratsDuPort, livrerContrat } from './contrats.js';
 import { quiEstLie } from './liens.js';
-import { scoreVocation } from './vocations.js';
+import { reputationVocation } from './vocations.js';
 import { poserBloc, poseStatus } from './blocs.js';
 import { cuisineDuVillage, cuisinesDuVillage, deposerAuGardeManger, designerCuisine, designerGardeManger, gardeManger, gardeMangerCommun, menuDuVillage, utileAuGardeManger } from './garde-manger.js';
 import { sourceRepas } from './repas.js';
@@ -1292,7 +1292,7 @@ export function bilanVocation(state) {
     pieces: Math.round(state.pieces), bonheurFamille: Math.round(averageHappiness(state)),
     bonheurVillageois: V.length ? Math.round(V.reduce((t, v) => t + (Number(v.bonheur) || 0), 0) / V.length) : 0,
     villageois: V.length, amis: paires.filter((p) => p.palier >= 3).length, liens: paires.length,
-    production: scoreVocation(state, 'production').score,
+    production: reputationVocation(state, 'production').score,
     contrats: (state.production && state.production.contrats && state.production.contrats.honores) || 0,
   };
 }
