@@ -143,9 +143,10 @@ la chronique), vérifiée au plafond de `VILLAGE.EN_LIGNE` (413 et le poids dans
 propriétaire reste dans son navigateur. Le propriétaire peut remettre la copie à jour depuis sa partie solo (`POST
 /mondes/<id>/remplacer`). **Un monde se met à jour à sa première ouverture** par un serveur d'une autre version
 (`mettreAJour`, depuis `charger`) : sa partie passe au format du serveur, le journal d'après son instantané se rejoue,
-la partie d'avant est gardée (la table `avant_migration`, et une sauvegarde « avant une mise à jour du jeu » ou « avant le
-passage sur l'île »), une marque `monde.migrer` au journal ; une ferme d'avant passe sur l'île (la migration d'I7f,
-l'horloge vivante, le port et le tronçon, le cadeau au coffre commun ; aucun villageois). Le protocole gagne `hello.format` et le message `remplace`.
+la partie d'avant est gardée (la table `avant_migration`, et une sauvegarde « avant une mise à jour du jeu »), une marque
+`monde.migrer` au journal. (Le passage d'une ferme d'avant sur l'île, la migration d'I7f, est retiré : les parties d'avant
+ne se lisent plus ; les sauvegardes « avant le passage sur l'île » déjà faites restent.) Le protocole gagne `hello.format`
+et le message `remplace`.
 
 Un **Durable Object `Monde` par monde** (`worker/src/monde.mjs`) fait autorité. Il garde la partie du
 monde, joue les commandes des joueurs avec **le même moteur que le jeu** (`js/engine/`, regroupé au
@@ -212,8 +213,8 @@ Routes, toutes avec la session du compte (`Authorization: Bearer`, ou `?session=
 Stockage SQLite du Durable Object :
 - `meta` (I9a2 : `horloge`, l'ancre `{ pas, reel, actif, depart }` de l'instantané ; `sauvegarde`, l'heure de la
   dernière sauvegarde à l'heure ; I9e : `reglages`, ceux du monde ; I9f : `format`, celui de la partie, avec `version`, la
-  version du serveur qui l'a écrite ; `migre`, l'heure de sa dernière mise à jour ; `cadeau`, le cadeau d'une ferme passée
-  sur l'île, donné) ;
+  version du serveur qui l'a écrite ; `migre`, l'heure de sa dernière mise à jour ; `cadeau`, d'avant : le cadeau d'une
+  ferme passée sur l'île, donné) ;
 - `avant_migration` (I9f) : la partie d'avant la dernière mise à jour du monde ;
 - `instantane` : la partie entière, toutes les 20 révisions (I9a2, une île : tous les 120 pas ou 200 gestes, et au
   départ du dernier joueur ; une alarme toutes les 10 minutes tant qu'un joueur est là) ;
@@ -305,20 +306,20 @@ dernières gardées (≈ 100 Ko chacune ; I9f, une île : 54 à 121 Ko pour cell
 monde au plafond, `node scripts/cout-mise-en-ligne.mjs`). `GET` et `POST /mondes/<id>/sauvegardes`, `POST
 /mondes/<id>/restaurer { cle }` (le propriétaire). Une restauration écrit un instantané et une marque
 `monde.restaurer` au journal ; la partie entière est diffusée. I9f : une sauvegarde aussi avant une copie remise à jour
-et avant la mise à jour du monde ; une île restaurée garde sa nuit en cours ; la ferme d'avant restaurée repasse sur
-l'île (sans redonner le cadeau).
+et avant la mise à jour du monde ; une île restaurée garde sa nuit en cours.
 
 **I9f, l'ordre du déploiement** : le Worker avant le site. Un monde se met à jour à sa première ouverture par le Worker
 d'une nouvelle version, et refuse ensuite les jeux d'avant (« recharge la page ») ; un jeu plus récent que le Worker
-attend (« réessaie dans quelques minutes »). La première ouverture d'une ferme d'avant coûte ≈ 0,9 s (la migration, le lieu
-du port, le tronçon) : **à mesurer au premier déploiement**, comme le premier réveil.
+attend (« réessaie dans quelques minutes »).
 **I9h, la bascule** (la version 2.0.0) : tous les mondes d'avant passent sur l'île à leur premier réveil ; la seconde PR
 (le retrait, faite) a retiré le réglage (`VILLAGE.ACTIF`, `ILE_ESSAI`) et la ferme d'avant des mondes (l'élagage d'E-8, le
 temps figé de F.2 et la nuit partagée d'un coup, `HORS_FERME`) : toute partie d'un monde est une île. Le moteur garde la
 commande `nuit.partagee` pour rejouer le journal d'un monde d'avant ; ce qui est dit plus haut d'E-8 et de F.2 est
 l'histoire des mondes d'avant. L'ordre exact du déploiement (le
 Worker, vérifié, puis le site, retenu par une règle de l'environnement `github-pages`) : `docs/fiches/ile/I9h-bascule.md`,
-« Fait : la première PR ». Répéter avant : `node scripts/repetition-monde.mjs <copie du jeu d'avant>`.
+« Fait : la première PR ». Depuis, le Worker ne fait plus passer de ferme d'avant sur l'île (`ileDue`, `versLIle` et le
+tronçon retirés, avec les coquilles `partieDAvant`, `migrerVersLIle` et `cadeauDuMonde` du moteur) : un monde qui ne
+serait pas encore passé sur l'île ne se convertit plus.
 
 ## Les amis
 

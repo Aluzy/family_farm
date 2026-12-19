@@ -97,11 +97,6 @@ export * from './garde-manger.js';
 export * from './traits.js';
 export * from './noms.js';
 export * from './chronique.js';
-// Le passage des fermes d'avant sur l'île n'existe plus (les parties d'avant ne se lisent plus) ; le serveur du jeu en
-// ligne (worker/src/monde.mjs) demande encore ces trois noms : une partie n'est jamais « d'avant », rien ne passe.
-export const partieDAvant = () => false;
-export const migrerVersLIle = () => false;
-export const cadeauDuMonde = () => {};
 export * from './taches.js';
 export * from './tableau.js';
 export * from './bourse.js';

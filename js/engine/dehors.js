@@ -61,12 +61,6 @@ function dehorsCree(state) {
   return state.dehors;
 }
 
-// Où en est le tronçon du port : 'a_poser', 'pose', 'genere' (une partie d'avant, ou rien posé), ou null (éteint).
-export function etatTroncon(state) {
-  const d = dehorsDe(state);
-  return d && ['a_poser', 'pose', 'genere'].includes(d.troncon) ? d.troncon : 'genere';
-}
-
 const sets = new WeakMap();   // les segments d'une partie → leurs cases (un Set, à ne pas changer)
 
 // Les cases de chemin possédées hors de la ferme : un Set (à lire seulement).
@@ -101,12 +95,6 @@ export function retirerCheminDehors(state, t) {
   if (!s.delete(t)) return false;
   garderChemins(state, s);
   return true;
-}
-
-// I9b : le serveur d'un monde en ligne convertissait ici le tronçon généré du port (worker/src/monde.mjs) ; l'île n'en a
-// pas (le grand monde est retiré, lot 1b du ménage) : rien à poser.
-export function assurerTroncon() {
-  return false;
 }
 
 // La case t est-elle hors de la ferme (sur le monde de la partie) ?

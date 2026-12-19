@@ -65,7 +65,7 @@ import {
   avancerJusqua, caseDansLaFerme, commandeHorsDeLaFerme, COMMANDES, DATA, farmTerrain, dureeDuPas, empreintePartie, energiesDe, executerCommande, GAME_VERSION, horlogeDe, horlogeVivante,
   limiterSolDirect, migrate, pasDe, pasDuMonde, pickUpAll, ramasserMorceau, refusDuRole, refusFrontiere,
   chargeVide, COMMANDES_DU_PORT, poserLieuDuPort, reglagesMonde,
-  assurerTroncon, cadeauDuMonde, etatTroncon, migrerVersLIle, partieDAvant, poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
+  poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
 } from '../../js/engine/index.js';
 import { garderIle } from '../../js/engine/ile/jeu.js';
 
@@ -200,10 +200,9 @@ export function comparerVersions(a, b) {
 }
 
 // I9f : ce qu'une île a de plus en ligne, posé là où il manque (la mise en ligne, une restauration, une île mise en ligne
-// avant I9b, I9c ou I9d, une ferme d'avant passée sur l'île) : son horloge ; l'énergie, le sac, la charge et l'amitié du
-// propriétaire, celles de la partie (I9a2, I9b, I9c, I9d) ; le lieu du port (I9c) ; `o.troncon` : le tronçon du chemin du
-// port, posé en chemins (I2 : une ferme d'avant passée sur l'île ; la page le pose en solo). Ce qui est déjà là est gardé.
-function preparerIle(s, proprietaire, o = {}) {
+// avant I9b, I9c ou I9d) : son horloge ; l'énergie, le sac, la charge et l'amitié du propriétaire, celles de la partie
+// (I9a2, I9b, I9c, I9d) ; le lieu du port (I9c). Ce qui est déjà là est gardé.
+function preparerIle(s, proprietaire) {
   horlogeDe(s);
   const E = energiesDe(s);
   if (!(proprietaire in E) && Number.isFinite(s.energie)) E[proprietaire] = Math.max(0, Math.round(s.energie));
@@ -214,7 +213,6 @@ function preparerIle(s, proprietaire, o = {}) {
   poserLieuDuPort(s);
   if (!s.amities || typeof s.amities !== 'object' || Array.isArray(s.amities)) s.amities = {};
   poserAmitieDuProprietaire(s, proprietaire);
-  if (o.troncon && etatTroncon(s) === 'a_poser') assurerTroncon(s);
 }
 
 // I9d : l'amitié du propriétaire d'une île (state.amities, temps-monde.js amitieDuJoueur) : à la mise en ligne, et à
@@ -414,7 +412,7 @@ export class MondeRegistre {
     if (!inst) return null;
     const s = JSON.parse(inst.json);
     // (I9f : une partie d'une autre version du jeu, ou une ferme d'avant à faire passer sur l'île : mise à jour d'abord)
-    if (this.aMettreAJour(s)) return this.mettreAJour(s, inst.rev);
+    if (this.aMettreAJour()) return this.mettreAJour(s, inst.rev);
     const vivante = horlogeVivante(s), H = this.horloge();
     let rev = inst.rev, reel = Number.isFinite(H.reel) ? H.reel : this.maintenant(), gestes = 0;
     const suivre = (ev, d) => { reel += d; };
@@ -437,41 +435,19 @@ export class MondeRegistre {
     return s;
   }
 
-  /* -- I9f : la mise à jour d'un monde (une autre version du jeu ; une ferme d'avant qui passe sur l'île) -- */
+  /* -- I9f : la mise à jour d'un monde (une autre version du jeu) -- */
 
-  // La ferme d'avant `s` (la partie d'un monde) doit-elle passer sur l'île ? Toujours, depuis la bascule (I9h, la version
-  // 2.0.0) : une partie d'un monde sans port.
-  ileDue(s) {
-    return !!(s && s.mondePartage && partieDAvant(s));
-  }
-  // La partie du monde (`s`, telle que lue) est-elle d'une autre version que celle du serveur (sa version du jeu, le
-  // format de son moteur), ou une ferme d'avant à faire passer sur l'île ?
-  aMettreAJour(s) {
-    return this.meta('version') !== GAME_VERSION || this.meta('format') !== String(STATE_VERSION) || this.ileDue(s);
-  }
-  // Une ferme d'avant `s` passe sur l'île (I7f, migrerVersLIle : la même migration qu'en solo) : le port neuf et son
-  // tronçon, les paliers, la chronique « avant », la fenêtre du retour de chacun ; son cadeau donné au coffre commun, une
-  // fois par monde (cadeauDuMonde). Vrai si elle y est passée.
-  versLIle(s) {
-    if (!this.ileDue(s)) return false;
-    if (!migrerVersLIle(s)) return false;
-    s.mondePartage = true;
-    s.nuitEnCours = null;
-    s.reveil = false;
-    s.ramassage = false;
-    cadeauDuMonde(s, { donner: this.meta('cadeau') === null });
-    this.poserMeta('cadeau', this.maintenant());
-    return true;
+  // La partie du monde est-elle d'une autre version que celle du serveur (sa version du jeu, le format de son moteur) ?
+  // (Le passage d'une ferme d'avant sur l'île, I7f, est retiré : les parties d'avant ne se lisent plus.)
+  aMettreAJour() {
+    return this.meta('version') !== GAME_VERSION || this.meta('format') !== String(STATE_VERSION);
   }
   // La mise à jour, à la première ouverture du monde par ce serveur (charger) : la partie lue (son dernier instantané, à la
   // révision `rev0`) passe au format du serveur (migrate, sans l'île), le journal d'après se rejoue (une commande qui ne
   // passe plus est sautée et comptée : perdus), la partie d'avant est gardée (la table avant_migration, et une sauvegarde
-  // du monde par le Durable Object : aSauver). Une ferme d'avant passe sur l'île (versLIle : sa ferme et son coffre
-  // intacts ; son horloge, figée jusque-là, devient vivante, son jour et son heure gardés, son pas à 0 ; l'énergie, le
-  // sac, la charge, l'amitié du propriétaire, celles de sa partie ; le lieu du port, le tronçon posé ; aucun villageois :
-  // ils arriveront) ; une île d'avant I9b, I9c ou I9d reçoit ce qui lui manque (preparerIle). Une marque au journal
-  // (monde.migrer) : un joueur qui revient d'avant elle reçoit la partie entière. Le monde prend la version du serveur ; un
-  // jeu d'avant n'y entre plus (refusDuJeu).
+  // du monde par le Durable Object : aSauver). Une île d'avant I9b, I9c ou I9d reçoit ce qui lui manque (preparerIle).
+  // Une marque au journal (monde.migrer) : un joueur qui revient d'avant elle reçoit la partie entière. Le monde prend la
+  // version du serveur ; un jeu d'avant n'y entre plus (refusDuJeu).
   mettreAJour(brute, rev0) {
     const t = this.maintenant();
     const de = { version: this.meta('version') || '', format: Number.isInteger(brute && brute.version) ? brute.version : 0 };
@@ -489,19 +465,17 @@ export class MondeRegistre {
       } catch (x) { perdus += 1; }
     }
     const proprietaire = this.meta('proprietaire');
-    const ile = this.ileDue(s);
     // (la partie d'avant, gardée : ici, et dans les sauvegardes du monde)
     garderIle(s); // (l'île vivante écrite dans la partie)
-    const avant = JSON.stringify(s), raison = ile ? 'avant-ile' : 'avant-mise-a-jour';
+    const avant = JSON.stringify(s), raison = 'avant-mise-a-jour';
     this.faire('DELETE FROM avant_migration');
     this.faire('INSERT INTO avant_migration (t, de, rev, json) VALUES (?, ?, ?, ?)', t, `${de.version}/${de.format}`, rev, avant);
     this.aSauver = { partie: JSON.parse(avant), rev, jour: s.day, raison };
-    if (ile) this.versLIle(s);
-    if (horlogeVivante(s)) preparerIle(s, proprietaire, { troncon: ile });
+    if (horlogeVivante(s)) preparerIle(s, proprietaire);
     this.partie = s;
     this.rev = rev + 1;
-    const marque = { id: `migre-${this.rev}-${t.toString(36)}`, type: MIGRER, args: { de: de.version, format: de.format, vers: GAME_VERSION, versFormat: STATE_VERSION, ile } };
-    const bilan = { de: de.version, format: de.format, vers: GAME_VERSION, versFormat: STATE_VERSION, ile, ...(perdus ? { perdus } : {}) };
+    const marque = { id: `migre-${this.rev}-${t.toString(36)}`, type: MIGRER, args: { de: de.version, format: de.format, vers: GAME_VERSION, versFormat: STATE_VERSION } };
+    const bilan = { de: de.version, format: de.format, vers: GAME_VERSION, versFormat: STATE_VERSION, ...(perdus ? { perdus } : {}) };
     this.faire('INSERT INTO journal (rev, id, acteur, cmd, ts, bilan) VALUES (?, ?, ?, ?, ?, ?)', this.rev, marque.id, ACTEUR_MONDE, JSON.stringify(marque), t, JSON.stringify(bilan));
     this.poserMeta('version', GAME_VERSION);
     this.poserMeta('format', STATE_VERSION);
@@ -853,15 +827,12 @@ export class MondeRegistre {
     s.ramassage = false;
     // (I9f : une île garde sa nuit en cours, que ses pas feront défiler, comme à la mise en ligne)
     this.charger();
-    // (I9f : la sauvegarde d'une ferme d'avant, celle d'avant le passage sur l'île, y repasse : sa ferme revient, l'île
-    // autour, sans redonner le cadeau)
-    const ile = this.versLIle(s);
     this.partie = s;
     this.rev += 1;
     const t = this.maintenant();
     // (I9a2 : une île repart du pas de sa sauvegarde, à l'heure de la restauration ; I9c : avec le lieu de son port ;
     // I9d : avec l'amitié de chacun, et celle du propriétaire si la sauvegarde n'en a aucune)
-    preparerIle(s, par, { troncon: ile });
+    preparerIle(s, par);
     this.reel = t;
     const marque = { id: `restaure-${this.rev}-${t.toString(36)}`, type: RESTAURER, args: { rev: save.rev, jour: save.jour } };
     this.faire('INSERT INTO journal (rev, id, acteur, cmd, ts) VALUES (?, ?, ?, ?, ?)', this.rev, marque.id, par, JSON.stringify(marque), t);
