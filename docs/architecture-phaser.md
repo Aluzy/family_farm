@@ -69,7 +69,8 @@ d'appel au moteur depuis la scène.
 
 Tous les fichiers des cartes sont des **scripts classiques** (pas des modules ES) : ils posent
 chacun un nom global, dans l'ordre de `jeu.html`, et `scripts/build-site.mjs` les minifie un à
-un (liste `SCRIPTS`), sans regroupement. La page, les modules (`js/ui/stage.js`,
+un puis les met bout à bout dans `js/carte.bundle.js`, dans l'ordre lu dans la page (rien à
+recopier : un script ajouté entre Phaser et `js/farm-stage.js` y entre tout seul). La page, les modules (`js/ui/stage.js`,
 `js/ui/excursion.js`) et les tests les trouvent sous leurs noms (`FarmStage`, `Grotte`), et la
 scène de la ferme peut toujours manquer sans que le jeu s'arrête (§ 6). Les passer en modules regroupés par
 esbuild aurait demandé de changer leur chargement (après les modules, ou importés par eux) et la
