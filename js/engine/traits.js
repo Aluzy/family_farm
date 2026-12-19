@@ -316,5 +316,3 @@ export function traitsPourFiche(v) {
   for (let k = connus.length; k < n; k++) traits.push({ id: null, nom: '?', icone: '', dit: '' });
   return { traits, ...tachesDesTraits(v, { connus: true }) };
 }
-
-/* ---------- la sauvegarde (la migration v92 → v93) ---------- */

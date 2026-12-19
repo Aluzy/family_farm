@@ -344,6 +344,3 @@ export function parlerAuVillageois(state, id, o = {}) {
 export function accueillirAuVillage(state, id) {
   return accueillirVillageois(state, id) ? { ok: true } : fail('Il est déjà chez lui.');
 }
-
-/* ---------- la sauvegarde (la migration v89 → v90) ---------- */
-

@@ -1,3 +1,4 @@
+import { enSilence } from './journal.js';
 import { DATA, recipeOutput, recipeOutputQty } from './catalog.js';
 import { aLEcole } from './ile/ecole.js';
 import { fail } from './devices.js';
@@ -633,7 +634,8 @@ function commeLeJoueur(state, outil, fn) {
   delete state.effetPlat;
   let r;
   try {
-    r = fn();
+    // (ses gestes ne sont pas ceux du joueur : rien au journal de la partie, journal.js)
+    r = enSilence(fn);
     apresPrep();
   } finally {
     if (competences === undefined) delete state.competences;

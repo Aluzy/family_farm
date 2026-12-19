@@ -15,9 +15,23 @@ export function ecouterJournal(fn) {
   return () => ecouteurs.delete(fn);
 }
 
+// (un villageois qui travaille avec les gestes du joueur, taches.js commeLeJoueur : ce n'est pas le joueur, rien
+// n'est noté ; un compteur, pour les appels imbriqués)
+let silence = 0;
+
+// Exécute fn() sans rien noter au journal ; renvoie ce que fn() renvoie.
+export function enSilence(fn) {
+  silence++;
+  try {
+    return fn();
+  } finally {
+    silence--;
+  }
+}
+
 // Note un geste ; un écouteur qui échoue ne gêne jamais le jeu.
 export function noter(type, donnees) {
-  if (!ecouteurs.size) return;
+  if (!ecouteurs.size || silence > 0) return;
   for (const fn of ecouteurs) {
     try { fn(type, donnees); } catch (e) { /* ignoré */ }
   }

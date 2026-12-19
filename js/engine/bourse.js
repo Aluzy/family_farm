@@ -13,6 +13,7 @@ import { villageoisDe, trouverVillageois } from './villageois.js';
 import { journeeDuVillage } from './villageois-journee.js';
 import { blocBloque, casesCouvertes, memoEnLot } from './blocs.js';
 import { noterRevenu } from './ile/economie.js';
+import { niveauPort } from './port.js';
 
 
 /* ---------- la part, la bourse et l'étal (le chantier « l'île à bâtir », fiche I4) ----------
@@ -174,6 +175,13 @@ export function bourseLibre(state, v) {
   return caisse ? Math.max(0, b - entier((DATA.ARTISANS || {}).RESERVE)) : b;
 }
 
+// Ce qu'un villageois `v` achète (`o`, par `envie`) lui revient : un besoin à ses affaires ; ce qui se mange à ses
+// provisions, pour son prochain repas.
+function rangerAchatVillageois(v, o, envie) {
+  if (envie === 'besoin') { if (!objet(v.affaires)) v.affaires = {}; v.affaires[o] = (v.affaires[o] || 0) + 1; }
+  else if (DATA.OBJETS[o] && DATA.OBJETS[o].energie > 0) { if (!objet(v.provisions)) v.provisions = {}; v.provisions[o] = (v.provisions[o] || 0) + 1; }
+}
+
 export function ventesEntreVillageois(state, jour = jourDe(state)) {
   const V = [...villageoisDe(state)].sort((a, b) => (a.id < b.id ? -1 : 1));
   const vendeurs = V.filter((x) => x.compte && objet(x.panier));
@@ -188,12 +196,12 @@ export function ventesEntreVillageois(state, jour = jourDe(state)) {
         if (!(k > 0) || !DATA.OBJETS[o]) continue;
         const e = envieDe(v, o), p = valeurIle(o);
         if (!e || p <= 0 || p > bourseLibre(state, v)) continue;
-        const c = { w, o, r: RANG[e], p };
+        const c = { w, o, e, r: RANG[e], p };
         if (!mieux || c.r > mieux.r || (c.r === mieux.r && c.p > mieux.p)) mieux = c;
       }
     }
     if (!mieux) continue;
-    const { w, o, p } = mieux;
+    const { w, o, e, p } = mieux;
     w.panier[o] -= 1;
     if (w.panier[o] <= 0) delete w.panier[o];
     v.bourse = entier(v.bourse) - p;
@@ -201,6 +209,9 @@ export function ventesEntreVillageois(state, jour = jourDe(state)) {
     noterRevenu(state, w.id, p);
     v.achat = { jour, objet: o };
     noterAchat(v, { jour, objet: o, prix: p, ou: 'villageois', vendeur: w.id });
+    // (ce qu'il a acheté lui revient, et son plaisir : comme au coffre commun)
+    rangerAchatVillageois(v, o, e);
+    plaisir(v, jour, entier((BO().BONHEUR || {})[e]));
     n++;
   }
   return n;
@@ -280,7 +291,9 @@ function noterAchat(v, x) {
 // pieces }), commandes ({ id: objet }), livrees ({ id: objet }) }.
 export function vendrePaniers(state, jour, vendu = null) {
   const out = { ventes: {}, commandes: {}, livrees: {} };
-  const I = BO().IMPORT || {}, per = Math.max(1, Math.floor(Number(DATA.PORT && DATA.PORT.BAC && DATA.PORT.BAC.PERIODE) || 1));
+  // (sa commande arrive au passage suivant : tous les BAC.PERIODE jours, ou le lendemain avec le voilier quotidien)
+  const B = (DATA.PORT && DATA.PORT.BAC) || {}, I = BO().IMPORT || {};
+  const per = niveauPort(state) >= (B.QUOTIDIEN || Infinity) ? 1 : Math.max(1, Math.floor(Number(B.PERIODE) || 1));
   for (const v of villageoisDe(state)) {
     if (v.enfant) continue;
     const pieces = valeurPanier(v);
@@ -614,9 +627,7 @@ export function acheterAuCommun(state, id, o) {
   payerDeposant(state, pris.par, prix, o);
   v.achat = { jour, objet: o };
   noterAchat(v, { jour, objet: o, prix, ou: 'commun' });
-  if (envie === 'besoin') { if (!objet(v.affaires)) v.affaires = {}; v.affaires[o] = (v.affaires[o] || 0) + 1; }
-  // (ce qui se mange, il le mange : ses provisions, à son prochain repas)
-  else if (DATA.OBJETS[o].energie > 0) { if (!objet(v.provisions)) v.provisions = {}; v.provisions[o] = (v.provisions[o] || 0) + 1; }
+  rangerAchatVillageois(v, o, envie);
   plaisir(v, jour, entier((BO().BONHEUR || {})[envie]));
   // (I9d : dans la partie d'un monde de l'île, l'avis porte son pas : la page ne le redit pas quand sa partie est refaite)
   const C = communDe(state);

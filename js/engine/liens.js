@@ -557,5 +557,3 @@ export function voisinDe(state, v) {
 export function evenementsVillageois(state, id) {
   return evenementsDe(state, id).filter((e) => e.hameau === 'village');
 }
-
-/* ---------- la sauvegarde ---------- */

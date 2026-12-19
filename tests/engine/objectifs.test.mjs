@@ -80,6 +80,8 @@ test('le premier jour, geste par geste : la récompense ; le jour suivant le len
   assertEqual(majObjectifs(s), { recompense: R, jour: 1, titre: SEMAINE()[0].titre });
   assertEqual(countItem(s, 'planche') - planches, R.objets.planche, 'les planches de la récompense');
   assertEqual([s.progression.xp - xp, s.pieces - pieces, carnetDuJour(s).attente, tacheAFaire(s)], [R.xp, R.pieces, true, null]);
+  // (les pièces passent par la comptabilité, compta.js : une ligne de l'audit de décembre 2026)
+  if (R.pieces) assert((s.compta || []).some((c) => c && /Objectifs du jour/.test(JSON.stringify(c))), 'une ligne de comptes');
   assertEqual(majObjectifs(s), null, 'le même jour : rien de plus');
   // le lendemain matin : le deuxième jour, ses compteurs repartent de zéro
   s.day += 1;
