@@ -972,21 +972,6 @@
         }
       }
     },
-    "//SAUVAGES": [
-      "F15 (docs/jeu.md § 16) : l'ail des ours et la salicorne ne se cultivent plus, ils se ramassent sauvages (data/monde.json",
-      "RECOLTE.SORTES) : PLANTS est vide. Avant : les plants sauvages de l'île (fiche I7e) : l'île n'a plus de hameau à",
-      "découvrir ; chaque biome a ses plantes, qu'on rapporte et qu'on cultive. PLANTS : la sorte de la végétation du monde",
-      "(data/monde.json VEGETATION.SORTES, une petite plante ; ce qu'on y ramasse : RECOLTE.SORTES), son biome et les sols",
-      "où elle pousse (ceux de js/engine/monde-sol.js), sa part (des cases libres de ce sol où rien d'autre n'a poussé :",
-      "un tirage à lui, d'après la case, après les autres : rien d'autre ne bouge), eau ([au moins, au plus] cases de",
-      "l'eau ; absent : partout), et sa culture (data/crops.json : le plant ramassé s'y repique). LOIN : à moins de tant",
-      "de cases de la ferme, rien : il faut aller les chercher. Seul le monde de l'île (celui d'un port, monde.js) les",
-      "porte ; le jeu d'avant n'en a pas."
-    ],
-    "SAUVAGES": {
-      "LOIN": 40,
-      "PLANTS": {}
-    },
     "//MIGRATION": [
       "La migration d'une partie d'avant vers l'île (fiche I7f ; le moteur : js/engine/migration-ile.js ; la fenêtre du retour :",
       "js/ui/retour-ile.js). Elle se fait à l'ouverture d'une partie d'avant sur l'île (depuis la bascule, I9h :",

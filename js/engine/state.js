@@ -5,7 +5,7 @@ import { addItem, countItem, listeCoffres, lotsFromCounts, poserAuSol } from './
 import { familyNumbers, makeMember, newNightStats } from './family.js';
 import { startPlots } from './crops.js';
 import { newCampaign } from './campaign.js';
-import { nouveauDehors, nouveauPort } from './village.js';
+import { nouveauPort } from './village.js';
 import { commencerPaliers } from './paliers.js';
 import { nouveauxNoms } from './noms.js';
 import { nouvelleChronique } from './chronique.js';
@@ -159,7 +159,7 @@ export function createInitialState(seed = 1, { sansFerme = false } = {}) {
   s.monde = { ...s.monde, pris: {}, hameaux: {}, habitants: {}, vu: vuInitial(T, s.monde.ici), but: null, epingle: false };
   s.potager.parcelles = startPlots(T);
   // l'île à bâtir : la partie suit les paliers de l'île (paliers.js, fiche I7a)
-  commencerPaliers(s); s.dehors = nouveauDehors(); s.port = nouveauPort(s.day); s.noms = nouveauxNoms(s); s.chronique = nouvelleChronique();
+  commencerPaliers(s); s.port = nouveauPort(s.day); s.noms = nouveauxNoms(s); s.chronique = nouvelleChronique();
   return s;
 }
 
@@ -272,10 +272,11 @@ function defaireCharrettes(state) {
     return false;
   });
   if (objet(state.dehors) && Array.isArray(state.dehors.rails)) {
-    // (les segments : [écart, longueur…], dehors.js encoderSegments)
+    // (les segments : [écart, longueur…], à plat)
     for (let k = 1; k < state.dehors.rails.length; k += 2) n.rails = (n.rails || 0) + Math.max(0, Number(state.dehors.rails[k]) || 0);
-    delete state.dehors.rails;
   }
+  // (le dehors d'avant l'île : ses chemins hors de la ferme, ses rails ; l'île est toute la ferme)
+  delete state.dehors;
   if (n.rails) n.rails = Math.ceil(n.rails / 8);
   for (const [it, k] of Object.entries(n)) if (k > 0) for (const [o, q] of Object.entries(VEHICULES_RENDUS[it])) addItem(state, o, q * k);
   delete state.charrette;

@@ -12,7 +12,6 @@ import { absoluteHours, dayHour } from './clock.js';
 import { aArrosoir, chargesArrosoir, niveauArrosoir, prendreCharge } from './arrosoir.js';
 import { casesDuTerrain, farmTerrain, tileCount } from './terrain.js';
 import { serrePlaces } from './blocs.js';
-import { recolteSauvage } from './sauvages.js';
 import { degagerIle } from './ile/jeu.js';
 import { hasTool } from './outils.js';
 import { produitDuGeste, savoirDuGeste } from './competences.js';
@@ -624,8 +623,6 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   // (F20 lot c : l'agriculture, un de plus par niveau de PRODUIT, MAITRE.fin de plus au maître : competences.js)
   if (savoirDuGeste(state, auto)) produitDuGeste(state, 'agriculture', items, { fin: true });
   noteCropHarvested(state, culture); // version 1.12 : chapitres 1 et 2
-  // (l'île à bâtir, fiche I7e : un plant sauvage récolté la première fois s'inscrit au catalogue d'import du port)
-  const sauvage = recolteSauvage(state, culture);
   if (def.graines.mode === 'recolte' && !fauchee) {
     // (F14 : la tarte aux fruits du joueur, à la main, effets-plats.js)
     const bonus = auto ? 0 : grainesDuPlat(state);
@@ -653,7 +650,7 @@ export function harvestPlot(state, plot, auto = false, direct = false, o = {}) {
   if (items.carotte) bumpCounter(state, 'carottes', items.carotte); // Lot 9
   if (!auto) spendEnergy(state, 'recolter');
   gainActionXp(state, 'recolter', 1, auto); // version 1.7
-  return { ok: true, culture, items, aRamasser, ...(Object.keys(notes).length ? { notes } : {}), ...(sauvage ? { sauvage } : {}) };
+  return { ok: true, culture, items, aRamasser, ...(Object.keys(notes).length ? { notes } : {}) };
 }
 
 // Deuxième étape nocturne : +1 stade si la parcelle a été arrosée (jusqu'au

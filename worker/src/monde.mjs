@@ -62,8 +62,8 @@
 //                                                   un joueur qui ne la retrouve pas redemande tout)
 
 import {
-  avancerJusqua, caseDansLaFerme, commandeHorsDeLaFerme, COMMANDES, DATA, farmTerrain, dureeDuPas, empreintePartie, energiesDe, executerCommande, GAME_VERSION, horlogeDe, horlogeVivante,
-  limiterSolDirect, migrate, pasDe, pasDuMonde, pickUpAll, ramasserMorceau, refusDuRole, refusFrontiere,
+  avancerJusqua, caseSurLIle, COMMANDES, DATA, farmTerrain, dureeDuPas, empreintePartie, energiesDe, executerCommande, GAME_VERSION, horlogeDe, horlogeVivante,
+  limiterSolDirect, migrate, pasDe, pasDuMonde, pickUpAll, ramasserMorceau, refusDuRole,
   COMMANDES_DU_PORT, poserLieuDuPort, reglagesMonde,
   poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
 } from '../../js/engine/index.js';
@@ -245,17 +245,9 @@ export function elaguer(s) {
   m.but = null;
   const t = migrate({ v: s.version, t: 0, s });
   t.mondePartage = true;
-  if (t.monde && Number.isInteger(t.monde.ici) && !dansLaFerme(t, t.monde.ici)) t.monde.ici = null;
+  if (t.monde && Number.isInteger(t.monde.ici) && !caseSurLIle(t, t.monde.ici)) t.monde.ici = null;
   return t;
 }
-
-// La case `c` est-elle dans le rectangle de la ferme ? Une commande qui vise une case hors de la ferme : M.1,
-// le contrôle du monde (ses arguments case, de, vers ; E-9 : arbre, rocher, touffe, touffes, eau ; E-13 :
-// cueillette). I9a : le contrôle est au moteur (js/engine/frontiere.js), pour que le jeu le fasse aussi
-// avant d'envoyer ; l'île partagée le garde, avec un autre mot : hors de la ferme, rien
-// d'autre n'est encore synchronisé.
-export const dansLaFerme = caseDansLaFerme;
-export const horsDeLaFerme = commandeHorsDeLaFerme;
 
 // E-12 : les sauvegardes d'un monde, dans un bucket R2 (`bucket` : put, get, list, delete), sous `prefixe`.
 // Une clé : <prefixe><ms, sur 15 chiffres>-<rev>.json (l'ordre des clés est celui du temps).
@@ -364,7 +356,7 @@ export class MondeRegistre {
       // sauvegarde ; dans elle, l'île hors de la ferme)
       const P = DATA.VILLAGE.EN_LIGNE, p = poidsDuMonde(s), ko = (n) => Math.ceil(n / 1024);
       if (p.partie > P.PARTIE_KO * 1024) return { ok: false, statut: 413, poids: p, erreur: `Ton île pèse ${ko(p.partie)} Ko en ligne : un monde en porte ${P.PARTIE_KO} Ko au plus. Elle ne peut pas être mise en ligne telle quelle.` };
-      if (p.dehors > P.DEHORS_KO * 1024) return { ok: false, statut: 413, poids: p, erreur: `Ce qui a changé sur ton île hors de la ferme pèse ${ko(p.dehors)} Ko : un monde en porte ${P.DEHORS_KO} Ko au plus. Laisse repousser ce que tu as pris dehors, puis réessaie.` };
+      if (p.dehors > P.DEHORS_KO * 1024) return { ok: false, statut: 413, poids: p, erreur: `Ce qui a été pris sur ton île pèse ${ko(p.dehors)} Ko : un monde en porte ${P.DEHORS_KO} Ko au plus. Laisse repousser ce que tu as pris dehors, puis réessaie.` };
     }
     return { ok: true, s };
   }
@@ -675,11 +667,6 @@ export class MondeRegistre {
     if (L.length >= MONDE.COMMANDES_PAR_MINUTE) return { ok: false, erreur: 'Trop d\'actions d\'un coup : attends un instant.' };
     L.push(t);
     this.debits.set(compte, L);
-    // (E-8 : le monde est la ferme : rien hors d'elle ; I9b, une île partagée : les gestes du dehors passent,
-    // COMMANDES_DEHORS, et le moteur les vérifie : une pièce du monde par son identifiant, sans le sol de sa région ;
-    // un bloc du dehors avec ce sol, comme en solo)
-    const frontiere = refusFrontiere(this.charger(), c.args, c.type);
-    if (frontiere) return { ok: false, erreur: frontiere };
     // (I9c : la case d'un geste du port vient de la page ; le monde la compare à la dernière position relayée du joueur)
     const loin = this.refusDeLaCase(compte, c);
     if (loin) return { ok: false, erreur: loin };

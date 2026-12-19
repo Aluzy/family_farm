@@ -7986,7 +7986,6 @@ export const RAW_DATA = {
         }
       }
     },
-    "SAUVAGES": { "LOIN": 40, "PLANTS": {} },
     "MIGRATION": {
       "AMI": 2,
       "CADEAU": { "pieces": 300, "objets": { "boite_aux_lettres": 1, "planche": 30, "pierre": 20 } },

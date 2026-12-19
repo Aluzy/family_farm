@@ -76,7 +76,7 @@ import {
   objetsDeRegion, poseStatus,
 } from '../js/engine/index.js';
 import {
-  addItem, avancerJusqua, caseDansLaFerme, caseVue, cheminDehorsSur, comptoirDuPort, etatBac, countItem, createNewGame, DATA, empreintePartie, farmTerrain, pasDe, testBatir, testFarmMap, testFermeConstruite, testSetLevel,
+  addItem, avancerJusqua, caseVue, comptoirDuPort, etatBac, countItem, createNewGame, DATA, empreintePartie, farmTerrain, pasDe, testBatir, testFarmMap, testFermeConstruite, testSetLevel,
 } from '../js/engine/index.js';
 import { garden, plantRipe, reglagesDuJeu } from './engine/aide.mjs';
 import W from '../worker/src/index.js';
@@ -405,7 +405,7 @@ try {
   for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${idIle}`);
   const dedans = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
   const ileVue = (p) => p.evaluate(async () => { const E = await import('/js/engine/index.js'); return !!(FF.state && FF.state.mondePartage && E.horlogeVivante(FF.state)); });
-  verifie(cree.ok && entre.ok && dedans && buts.length === 2 && (await ileVue(pa)) && (await ileVue(pb)) && !caseDansLaFerme(ile, buts[0]),
+  verifie(cree.ok && entre.ok && dedans && buts.length === 2 && (await ileVue(pa)) && (await ileVue(pb)),
     `8a. A a mis une île du chantier en ligne, B y est entré : les deux sont dans l'île partagée (${idIle})`);
   // B, puis A, marchent dehors (la région doit être faite : on redemande tant qu'il n'y est pas)
   const caseDe = (p) => p.evaluate(() => { const i = FarmStage.scene().fermier.info(); return Math.floor((i.y - 1) / 16) * FarmStage.scene().grid.cols + Math.floor(i.x / 16); });
@@ -421,19 +421,18 @@ try {
   };
   const cb = await allerA(pb, buts[0]);
   const vueB = await pb.evaluate(() => { const v = FarmStage.scene().cameras.main.worldView; return { x: v.x, y: v.y, l: v.width, h: v.height }; });
-  const dehorsB = !caseDansLaFerme(ile, cb);
   const vueSuit = vueB.x + vueB.l > (Fi.X + Fi.LARGEUR + 6) * 16 && (cb % Wi) * 16 >= vueB.x && (cb % Wi) * 16 <= vueB.x + vueB.l;
   // (I9b : le bandeau « rien d'autre n'est encore synchronisé » d'I9a est retiré)
   const bandeauB = await attendre(pb, () => /à jour/.test(document.getElementById('en-ligne-bandeau').innerText) && !/rien d'autre/.test(document.getElementById('en-ligne-bandeau').innerText), null, 5000);
   const brouillardB = await pb.evaluate(async (o) => { const E = await import('/js/engine/index.js'); const L = await import('/js/ui/en-ligne.js'); return { ici: E.caseVue(FF.state, o.c), garde: (localStorage.getItem('ferme-brouillard-' + o.id) || '').length, confirmee: E.caseVue(L._lien().synchro.confirmee, o.c) }; }, { c: cb, id: idIle });
   brouillardB.em = await memePas(pb, regIle);
-  verifie(dehorsB && vueSuit && bandeauB !== null && brouillardB.ici && brouillardB.garde > 0 && !brouillardB.confirmee && brouillardB.em,
+  verifie(vueSuit && bandeauB !== null && brouillardB.ici && brouillardB.garde > 0 && !brouillardB.confirmee && brouillardB.em,
     `8b. B est sorti de la ferme (case ${cb % Wi},${Math.floor(cb / Wi)} ; la ferme finit à la colonne ${Fi.X + Fi.LARGEUR - 1}) : la vue le suit, le bandeau ne dit plus « rien d'autre n'est synchronisé » (I9b), son brouillard se lève chez lui seul (${JSON.stringify({ vueSuit, bandeau: bandeauB !== null, ...brouillardB })})`);
   const ca = await allerA(pa, buts[1]);
   const piedsDe = (p) => p.evaluate(() => { const v = FarmStage.scene().fermier.vu(); return v && { x: v.x, y: v.y - v.h }; });
   const voitLAutre = (p, id, pieds) => attendre(p, (c) => { const e = (FarmStage.scene().presences || new Map()).get(c.id); return !!e && Math.hypot(e.img.x - c.x, e.img.y - c.y) < 6; }, { id, ...pieds }, 6000);
   const aVoitB = await voitLAutre(pa, B.id, await piedsDe(pb)), bVoitA = await voitLAutre(pb, A.id, await piedsDe(pa));
-  verifie(!caseDansLaFerme(ile, ca) && aVoitB !== null && bVoitA !== null, `8c. A est sorti aussi (case ${ca % Wi},${Math.floor(ca / Wi)}) : dehors, chacun voit l'autre là où il est (A voit B en ${aVoitB} ms, B voit A en ${bVoitA} ms)`);
+  verifie(aVoitB !== null && bVoitA !== null, `8c. A est sorti aussi (case ${ca % Wi},${Math.floor(ca / Wi)}) : dehors, chacun voit l'autre là où il est (A voit B en ${aVoitB} ms, B voit A en ${bVoitA} ms)`);
   if (process.env.CAPTURES) {
     for (const p of [pa, pb]) { await pourCapture(p); await p.waitForTimeout(800); }
     await pb.screenshot({ path: process.env.CAPTURES + '/i9a-invite-dehors.png' });
@@ -505,14 +504,14 @@ try {
       const sc = FarmStage.scene(), f = sc.fermier.info(), W = E.farmTerrain(FF.state).LARGEUR;
       const c0 = Math.floor((f.y - 1) / 16) * W + Math.floor(f.x / 16);
       for (let d = 2; d < 8; d++) for (const c of [c0 + d * W, c0 - d * W, c0 + d, c0 - d]) {
-        if (E.caseDansLaFerme(FF.state, c) || !E.poseStatus(FF.state, 'chemin', c).ok) continue;
+        if (!E.poseStatus(FF.state, 'chemin', c).ok) continue;
         const r = C.executer('bloc.poser', { sorte: 'chemin', case: c });
         return { case: c, ok: r.ok, erreur: r.error || '' };
       }
       return { case: null, ok: false, erreur: 'pas de case' };
     });
-    const msChemin = posee.ok ? await attendre(pa, (c) => import('/js/engine/index.js').then((E) => E.cheminDehorsSur(FF.state, c)), posee.case, 3000) : null;
-    const monde = posee.ok && cheminDehorsSur(regIle.charger(), posee.case);
+    const msChemin = posee.ok ? await attendre(pa, (c) => (FF.state.sols || {})[c] === 'chemin', posee.case, 3000) : null;
+    const monde = posee.ok && (regIle.charger().sols || {})[posee.case] === 'chemin';
     if (process.env.CAPTURES && posee.ok) {
       await pa.waitForTimeout(600);
       for (const p of [pa, pb]) await pourCapture(p);
@@ -966,7 +965,7 @@ try {
       let best = null, bd = Infinity;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const o of objetsDeRegion(sol.region(rx + dx, ry + dy))) {
         const c = Math.floor((o.y - 1) / 16) * W5 + Math.floor(o.x / 16);
-        if (o.regle.geste !== 'couper' || (o.regle.coups || 1) < 2 || caseDansLaFerme(ile5, c)) continue;
+        if (o.regle.geste !== 'couper' || (o.regle.coups || 1) < 2) continue;
         const d = Math.abs((c % W5) - (sortie5 % W5)) + Math.abs(Math.floor(c / W5) - Math.floor(sortie5 / W5));
         if (d < bd) { bd = d; best = { id: o.id, c }; }
       }

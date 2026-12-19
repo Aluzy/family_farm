@@ -1,23 +1,17 @@
 /* ==========================================================================
-   L'île à bâtir (docs/jeu.md) : ce qu'une partie neuve reçoit de l'île (le dehors, le port) et les textes
+   L'île à bâtir (docs/jeu.md) : ce qu'une partie neuve reçoit de l'île (le port) et les textes
    qui ne disent plus le jeu d'avant (VILLAGE.SANS_RECIT). Le réglage de bascule (VILLAGE.ACTIF, I0a) et la
    partie d'essai (jeu.html?village=1) sont retirés depuis la bascule (fiche I9h) : toute partie est une île.
    ========================================================================== */
 
 import { DATA } from './catalog.js';
 
-// Le dehors d'une partie neuve (fiche I2, js/engine/dehors.js) : ses chemins posés. (« a_poser » : le
-// tronçon du port du grand monde d'avant l'île, retiré au lot 1b du ménage ; il n'y a plus rien à convertir.)
-export function nouveauDehors() {
-  return { troncon: 'a_poser', chemins: [] };
-}
-
 // Le port d'une partie neuve (fiche I1c, js/engine/bac.js : state.port) : son niveau de départ, le dernier
 // bac d'avant le jour `jour` compté pour passé (une partie ne rattrape pas les bacs d'avant elle).
 export function nouveauPort(jour = 1) {
   const per = Math.max(1, Math.floor(Number(DATA.PORT && DATA.PORT.BAC && DATA.PORT.BAC.PERIODE) || 1));
   const passe = Math.floor((Math.max(1, jour) - 1) / per) * per;
-  return { niveau: DATA.PORT.NIVEAU_DEPART, passe, parti: passe, commandes: [], honorees: 0, imports: [], vendu: {}, chantier: {}, sauvages: [], avis: [] };
+  return { niveau: DATA.PORT.NIVEAU_DEPART, passe, parti: passe, vendu: {}, avis: [] };
 }
 
 /* ---------- le récit retiré de ce que voit le joueur (fiche I7d, VILLAGE.SANS_RECIT) ---------- */

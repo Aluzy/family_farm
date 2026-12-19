@@ -22,14 +22,12 @@
 //   chacun joue chez lui à l'heure du serveur (horlogeEnLigne, à chaque image : js/ui/loop.js ; la synchro :
 //   js/ui/synchro.js) ; la nuit vient seule à 22 h ; tous couchés, elle file dix fois plus vite ; sans joueur, le
 //   monde dort, et le dit au retour. Chacun a son énergie (la partie du monde la range par compte).
-// - I9a, l'île partagée (js/engine/frontiere.js) : le
-//   personnage sort de la ferme et la vue le suit (js/ui/stage.js) ; chacun voit le relief de l'île, tiré chez
-//   lui de la graine ; son brouillard est à lui (gardé dans son navigateur, par monde : brouillard).
-// - I9b, les changements de l'île : hors de la ferme, on récolte (monde.recolter), on pêche et l'on pose des chemins
-//   par le monde, comme sur la ferme ; ce qu'un geste lâche va au coffre commun ; un geste qui n'a pas de sens dehors
-//   est refusé ici, avant d'être envoyé, comme le monde le refuserait. Le monde relaie les positions des joueurs
+// - I9a, l'île partagée (toute la ferme) : chacun voit le relief de l'île, tiré chez lui de la graine ; son brouillard
+//   est à lui (gardé dans son navigateur, par monde : brouillard).
+// - I9b, les changements de l'île : on récolte (monde.recolter), on pêche et l'on pose des chemins par le monde ; ce
+//   qu'un geste lâche va au coffre commun. Le monde relaie les positions des joueurs
 //   proches à leur pas, celles des joueurs loin plus rarement (l'intérêt par région : worker/src/monde.mjs).
-// - I9c, le port et la caisse : au port, chacun vend ce qu'il a porté (sa charge, la sienne : synchro.js), la caisse
+// - I9c, le port et la caisse : au port, chacun vend ce qu'il a, la caisse
 //   est commune ; ce qu'un autre vend, achète, livre ou bâtit au port se dit (le bilan de l'événement : commerceEnMots),
 //   et le journal du monde le garde, avec son auteur.
 // - I9e, les rôles en ligne : le monde est l'île d'un propriétaire, ses amis viennent l'aider à faire progresser son
@@ -39,7 +37,7 @@
 //   d'une tâche, un commerce ouvert ou suggéré, un nom : gesteEnMots avec le bilan de l'événement). Chacun s'appelle du
 //   prénom de son personnage (hello : prenom).
 
-import { clockHours, DATA, empreintePartie, executerCommande, GAME_VERSION, STATE_VERSION, ICONES_ROLES, memberPerso, NOMS_ROLES, pasDe, refusDuRole, refusFrontiere, reglagesMonde, unirVu, validApparence } from '../engine/index.js';
+import { clockHours, DATA, empreintePartie, executerCommande, GAME_VERSION, STATE_VERSION, ICONES_ROLES, memberPerso, NOMS_ROLES, pasDe, refusDuRole, reglagesMonde, unirVu, validApparence } from '../engine/index.js';
 import { adresseServeur, appelServeur, compteGarde, personnageSolo, prenomJoueur, prenomPersonnage, quandConnecte } from './compte.js';
 import { closeModal, openModal } from './modal.js';
 import { Synchro } from './synchro.js';
@@ -406,10 +404,6 @@ export function jouerEnLigne(cmd) {
   // les réglages du monde)
   const refus = lien.role ? refusDuRole(lien.role, lien.synchro.locale, cmd, lien.reglages) : null;
   if (refus) return { ok: false, error: `🌐 ${refus}` };
-  // (I9a, I9b : l'île partagée ; hors de la ferme, seuls les gestes du dehors passent : un autre est refusé ici,
-  // comme le monde le refuserait)
-  const frontiere = refusFrontiere(lien.synchro.locale, cmd.args, cmd.type);
-  if (frontiere) return { ok: false, error: `🌐 ${frontiere}` };
   const r = lien.synchro.jouer(cmd);
   if (r.ok) { marquerChangement('local'); envoyer({ t: 'cmd', id: cmd.id, type: cmd.type, args: cmd.args }); }
   bandeau();
@@ -466,14 +460,6 @@ export function noterBrouillard(vu) {
   try { localStorage.setItem(cleBrouillard(b.monde), vu); } catch (e) { /* (le navigateur ne garde rien : la session seule) */ }
 }
 
-// Le personnage est-il hors de la ferme ? (js/ui/stage.js, à chaque case : gardé ; I9b, le bandeau ne le dit plus.)
-export function noterDehors(oui) {
-  if (!lien || !!lien.dehors === !!oui) return;
-  lien.dehors = !!oui;
-  // (I9b : sur une île, dehors, il mange de son sac : js/ui/energie.js le lit)
-  if (typeof window !== 'undefined' && window.FermeEnLigne) window.FermeEnLigne.dehors = !!oui && ileEnLigne();
-  bandeau();
-}
 
 /* ---------- E-4 : la présence ---------- */
 
