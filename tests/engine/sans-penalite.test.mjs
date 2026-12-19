@@ -1,14 +1,14 @@
 /* ==========================================================================
    Tests du moteur : B-1, le jardinage sans pénalité (la décision F.5 : les systèmes « survie » sont
-   gardés, sans pénalité). DATA.PENALITES (data/general.json) coupe la péremption, l'usure, la baisse
-   du bonheur la nuit, la nuit sans « Dormir », la série de pontes remise à zéro et la ration perdue ;
+   gardés, sans pénalité). DATA.PENALITES (data/general.json) coupe la baisse du bonheur
+   la nuit, la nuit sans « Dormir », la série de pontes remise à zéro et la ration perdue ;
    des réglages coupent le reste (le réveil, la faim, la nuit sans couchage, la dérive de confiance, le
    cheval). Le critère : aucune perte d'objet ou de bonheur subie par absence ou oubli.
    Ces tests posent les réglages du jeu (sansPenalite) ; les autres fichiers gardent ceux d'avant.
    Lancer seul : node --test tests/engine/sans-penalite.test.mjs (ou node tests/run-tests.mjs sans-penalite).
    ========================================================================== */
 
-import { addItem, advanceNight, allDevices, awakeMsAtHour, countItem, DATA, nightLengthMs, objectiveChapter, runNight, startNight, testFarmMap, testFermeConstruite, tick } from '../../js/engine/index.js';
+import { addItem, advanceNight, awakeMsAtHour, countItem, DATA, nightLengthMs, objectiveChapter, runNight, startNight, testFarmMap, testFermeConstruite, tick } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, PENALITES_DU_JEU, sansPenalite, test } from './aide.mjs';
 
 // La ferme d'essai (F0-6 : des maisons meublées, des bêtes, des appareils, un frigo), avec des
@@ -30,28 +30,24 @@ function journeeSansRien(s) {
 }
 
 test('B-1 : les réglages du jeu coupent chaque pénalité', () => {
-  assertEqual(PENALITES_DU_JEU.PENALITES, { PEREMPTION: false, USURE: false, BONHEUR_BAISSE: false, NUIT_SANS_DORMIR: false, SERIE_REMISE: false, RATION_PERDUE: false });
+  assertEqual(PENALITES_DU_JEU.PENALITES, { BONHEUR_BAISSE: false, NUIT_SANS_DORMIR: false, SERIE_REMISE: false, RATION_PERDUE: false });
   assertEqual([PENALITES_DU_JEU.FAIM, PENALITES_DU_JEU.SANS_COUCHAGE], [0, 0]);
   assertEqual(PENALITES_DU_JEU.CHEVAL, DATA.CHEVAL.VITESSE, 'un cheval pas nourri va aussi vite');
 });
 
-test('B-1 : 30 jours sans rien faire, rien n\'est perdu (aliments, appareils, bonheur, confiance)', () => sansPenalite(() => {
+test('B-1 : 30 jours sans rien faire, rien n\'est perdu (aliments, bonheur, confiance)', () => sansPenalite(() => {
   const s = ferme();
   const avant = Object.fromEntries(Object.keys(DATA.OBJETS).map((o) => [o, countItem(s, o)]));
   const bonheur = () => s.famille.membres.map((m) => m.bonheur);
   const confiance = () => JSON.stringify(Object.values((s.recit && s.recit.confiance) || {}));
   const b0 = bonheur(), c0 = confiance();
-  let perdus = 0;
   for (let j = 0; j < 30; j++) {
     const b = bonheur();
     journeeSansRien(s);
-    perdus += Object.values((s.report && s.report.perimes) || {}).reduce((t, n) => t + n, 0);
     bonheur().forEach((x, i) => assert(x >= b[i], `jour ${j + 1} : le bonheur de ${s.famille.membres[i].id} a baissé (${b[i]} → ${x})`));
   }
-  assertEqual(perdus, 0, 'rien n\'a péri');
   for (const [o, n] of Object.entries(avant)) assert(countItem(s, o) >= n || DATA.OBJETS[o].mangeable, `${o} : ${n} → ${countItem(s, o)}`);
   for (const o of ['carotte', 'oeuf', 'lait', 'tomate', 'fraise', 'baies']) assert(countItem(s, o) >= avant[o], `${o} gardé`);
-  assert(allDevices(s).every((d) => d.usure === 0 && d.usureMs === 0), 'aucun appareil usé');
   assert(bonheur().every((x, i) => x >= b0[i]));
   assertEqual(confiance(), c0, 'la confiance des hameaux n\'a pas dérivé');
 }));

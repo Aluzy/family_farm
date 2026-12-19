@@ -28,8 +28,7 @@ export function drawsPower(type) {
 }
 
 export function makeDevice(type, id, prix) {
-  // usure : points entiers ; usureMs : temps de marche (ms) depuis le dernier point.
-  const d = { id, type, niveau: 1, allume: true, usure: 0, usureMs: 0, prix };
+  const d = { id, type, niveau: 1, allume: true, prix };
   if (type === 'batterie') {
     d.chargeMwh = 0;
     d.entree = 0; // mWh/s reçus au dernier tick
@@ -104,27 +103,14 @@ export function findDevice(state, id) {
   return allDevices(state).find((d) => d.id === id) || null;
 }
 
-// Rendement d'un appareil en % entier : 100 − ⌊usure ÷ 2⌋.
-export function efficiency(d) {
-  return 100 - Math.floor((d.usure * 100) / DATA.USURE.DIVISEUR_RENDEMENT);
-}
-
-export function isBroken(d) {
-  return d.usure >= DATA.USURE.PANNE;
-}
-
-export function needsService(d) {
-  return !isBroken(d) && d.usure >= DATA.USURE.SEUIL_ENTRETIEN;
-}
-
-// Production d'un panneau à son niveau et son usure actuels (mWh/s entiers).
+// Production d'un panneau à son niveau (mWh/s entiers).
 export function panelOutput(d) {
-  return Math.floor((DATA.RESEAU.panneau.whParS[d.niveau - 1] * 1000 * efficiency(d)) / 100);
+  return Math.floor(DATA.RESEAU.panneau.whParS[d.niveau - 1] * 1000);
 }
 
-// Capacité utile d'une batterie (mWh) : capacité(niveau) × rendement.
+// Capacité d'une batterie à son niveau (mWh).
 export function batteryCapacity(d) {
-  return Math.floor((DATA.RESEAU.batterie.wh[d.niveau - 1] * 1000 * efficiency(d)) / 100);
+  return Math.floor(DATA.RESEAU.batterie.wh[d.niveau - 1] * 1000);
 }
 
 // Énergie stockée dans toutes les batteries (mWh), et leur capacité utile totale.
@@ -150,14 +136,6 @@ export function sunlitMs(fromMs, dtMs) {
     lit += Math.max(0, Math.min(end, day + fin) - Math.max(fromMs, day + debut));
   }
   return lit;
-}
-
-export function maintainCost(d) {
-  return percentCeil(d.prix, DATA.USURE.TAUX_ENTRETIEN);
-}
-
-export function repairCost(d) {
-  return percentCeil(d.prix, DATA.USURE.TAUX_REPARATION);
 }
 
 // Coût du niveau suivant d'un appareil. Le Moulin, la Presse et le frigo n'ont pas de niveaux (null).
@@ -248,7 +226,6 @@ export function toggleDevice(state, id) {
   const d = findDevice(state, id);
   if (!d) return fail('Appareil introuvable.');
   if (!isOwned(d)) return fail(NOT_OWNED);
-  if (isBroken(d)) return fail('Appareil en panne : il faut le réparer.');
   d.allume = !d.allume;
   if (!d.allume && drawsPower(d.type)) d.conso = 0;
   return { ok: true };
@@ -260,30 +237,4 @@ export function upgradeDevice(state, id) {
   if (!isOwned(d)) return fail(NOT_OWNED);
   if (!DATA.RESEAU[d.type]) return fail('Cet appareil n\'a pas de niveaux.');
   return upgradeWith(state, upgradeCost(d), `Amélioration : ${deviceLabel(d.type)}`, () => { d.niveau += 1; });
-}
-
-export function maintainDevice(state, id) {
-  const d = findDevice(state, id);
-  if (!d) return fail('Appareil introuvable.');
-  if (isBroken(d)) return fail('Appareil en panne : il faut le réparer.');
-  if (d.usure <= 0 && !(d.usureMs > 0)) return fail('Cet appareil n\'est pas usé.');
-  const cost = maintainCost(d);
-  if (!pay(state, cost, `Entretien : ${deviceLabel(d.type)}`)) return fail(NO_COINS);
-  d.usure = 0;
-  d.usureMs = 0;
-  return { ok: true, cost };
-}
-
-// Une réparation remet l'usure à 0 ; l'appareil reste éteint : c'est au
-// joueur de le rallumer.
-export function repairDevice(state, id) {
-  const d = findDevice(state, id);
-  if (!d) return fail('Appareil introuvable.');
-  if (!isBroken(d)) return fail('Cet appareil n\'est pas en panne.');
-  const cost = repairCost(d);
-  if (!pay(state, cost, `Réparation : ${deviceLabel(d.type)}`)) return fail(NO_COINS);
-  d.usure = 0;
-  d.usureMs = 0;
-  d.allume = false;
-  return { ok: true, cost };
 }

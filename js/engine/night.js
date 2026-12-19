@@ -1,9 +1,8 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { allDevices, fail, isBroken, needsService, newDayStats, storageCapacity, storedEnergy } from './devices.js';
+import { fail, newDayStats, storageCapacity, storedEnergy } from './devices.js';
 import { awakeHours, awakeMsAtHour, awakeRequired, bedtimeDue, midnightMs, nightActive, nightLengthMs } from './clock.js';
-import { expiringSoon, spoil } from './inventory.js';
-import { fridgeCoversNight, fridgeNight, fridgeUnits, nightPower } from './fridge.js';
+import { fridgeUnits, nightPower } from './fridge.js';
 import { feedFamily, newNightStats } from './family.js';
 import { allPlots, growDue, readyCrops } from './crops.js';
 import { amitieDe } from './amitie.js';
@@ -22,7 +21,7 @@ import { nuit as nuitIle } from './ile/vie.js';
 import { majDidacticielIle } from './didacticiel-ile.js';
 import { remplirRuches } from './ruches.js';
 import { affinerTonnelets } from './tonnelets.js';
-import { composter } from './compost.js';
+import { oublierCompostsRetires } from './compost.js';
 import { pousserBacs } from './bacs.js';
 import { pousserMassifs } from './massifs.js';
 import { auBordDuChemin, casesBaties, enLot, nuitCouchee, nuitSansCouchage } from './blocs.js';
@@ -54,18 +53,16 @@ import { avancerProjet } from './ile/projets.js';
 // ponte. Lot 5 : les préparations en cours se terminent (un plat fini pendant la nuit se mange
 // dès le lendemain). Lot 6, revu en version 1.1 : les moutons et les
 // vaches mangent leur paille juste après la ponte (feedLivestock) ; ceux qui ont
-// mangé font avancer leur laine ou donnent leur lait. Lot 3 : la péremption, toujours en dernier. Les
-// lots suivants insèrent leurs fonctions avant `spoil`.
+// mangé font avancer leur laine ou donnent leur lait.
 // Lot 8 : le verger donne ses fruits juste après les moutons ; puis le bloc
-// nocturne du réfrigérateur (nightPower), sa panne éventuelle (fridgeNight) et
-// enfin la péremption. Les préparations en cours se terminent avant le frigo :
+// nocturne du réfrigérateur (nightPower). Les préparations en cours se terminent avant le frigo :
 // la paille du blé qui finit de se moudre pendant la nuit sert donc à partir
-// de la nuit suivante. Juste avant la péremption, le blé de l'inventaire
-// rejoint le Silo s'il y a de la place (fillSilo) : au Silo, il ne périme pas. Le cheval
+// de la nuit suivante. Enfin, le blé de l'inventaire
+// rejoint le Silo s'il y a de la place (fillSilo). Le cheval
 // mange sa paille juste après l'Étable (chevalNuit, js/engine/cheval.js).
 // Chaque étape reçoit l'état et le modifie.
 // La pousse des cultures n'en fait plus partie : elle suit l'horloge (growDue).
-export const NIGHT_STEPS = [collectLeftovers, feedFamily, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, nightPower, fridgeNight, fillSilo, spoil];
+export const NIGHT_STEPS = [collectLeftovers, feedFamily, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, nightPower, fillSilo];
 
 /* ---------- la nuit ---------- */
 
@@ -74,14 +71,11 @@ export function canSleep(state) {
 }
 
 export function buildMorningReport(state) {
-  const aSurveiller = (d) => ({ id: d.id, type: d.type, usure: d.usure });
   return {
     nuit: state.day,
     energie: storedEnergy(state),
     capacite: storageCapacity(state),
     energiePerdue: state.jour.perdue,
-    aEntretenir: allDevices(state).filter(needsService).map(aSurveiller),
-    enPanne: allDevices(state).filter(isBroken).map(aSurveiller),
     // Lot 2 : repas et récoltes prêtes ; version 1.8 : énergie du personnage au réveil.
     besoin: state.nuit.besoin,
     energieMangee: state.nuit.energie,
@@ -89,11 +83,6 @@ export function buildMorningReport(state) {
     mange: { ...state.nuit.mange },
     bonheur: state.nuit.bonheur || 0,
     pretes: readyCrops(state),
-    // Lot 3 : ce qui a péri cette nuit, et ce qui périra à la prochaine.
-    perimes: { ...(state.nuit.perdus || {}) },
-    // (ce qui en est allé au bac à compost, compost.js)
-    composte: state.nuit.composte || 0,
-    aPerimer: expiringSoon(state),
     // Lot 4 : œufs pondus cette nuit, blé mangé par les poules pendant la journée.
     oeufs: state.nuit.oeufs || 0,
     bleConsomme: state.jour.ble || 0,
@@ -113,16 +102,13 @@ export function buildMorningReport(state) {
     etable: { ...newStableReport(), ...(state.nuit.etable || {}) },
     paille: strawStock(state),
     pailleBesoin: strawNeed(state),
-    // Lot 8 : fruits du verger, nuit du frigo (mWh prélevés, panne de froid, lots
-    // qui ont perdu une nuit) et contenu du frigo.
+    // Lot 8 : fruits du verger, nuit du frigo (mWh prélevés, courant manquant) et contenu du frigo.
     fruits: { ...(state.nuit.fruits || {}) },
     frigo: {
       construit: !!state.frigo.construit,
       mwh: (state.nuit.frigo || {}).mwh || 0,
       panne: !!(state.nuit.frigo || {}).panne,
-      vieillis: !!(state.nuit.frigo || {}).vieillis,
       unites: fridgeUnits(state),
-      couvreLaNuit: fridgeCoversNight(state),
     },
     // Lot 9 : chapitre en cours et chapitres terminés au réveil.
     chapitre: state.campagne ? state.campagne.chapitre : 0,
@@ -378,7 +364,7 @@ function nuitEnLot(state) {
     taxerLaNuit(state); // (la taxe du village sur les revenus du jour : docs/jeu.md E9)
     avancerProjet(state); // (le projet en cours : payé dès que la bourse du village a la somme, fini s'il est bâti)
   }
-  composter(state); // ce qui a périmé cette nuit va au bac à compost (compost.js ; après la péremption)
+  oublierCompostsRetires(state); // (compost.js : les bacs qui ne sont plus posés)
   remplirRuches(state); // les abeilles remplissent les ruches
   affinerTonnelets(state); // la tomme s'affine, le moût fermente (tonnelets.js)
   pousserBacs(state); // les fleurs des bacs poussent (bacs.js)

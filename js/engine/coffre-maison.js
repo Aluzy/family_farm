@@ -463,7 +463,7 @@ export function rangerChezLui(state, v) {
   for (const [o, n] of Object.entries(G).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     const lots = [];
     for (let reste = n; reste > 0 && prises < cases; reste -= pile, prises++)
-      lots.push({ qty: Math.min(pile, reste), nightsLeft: null, origin: 'villageois' });
+      lots.push({ qty: Math.min(pile, reste), origin: 'villageois' });
     if (lots.length) items[o] = lots;
   }
   state.coffres[t].items = items;

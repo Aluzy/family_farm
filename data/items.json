@@ -19,20 +19,20 @@
     "seulement) ; prix : prix de vente fixe en pièces ; edible : la famille peut",
     "le manger ; category : légume, fruit, plat, graine, ingrédient, produit,",
     "conserve. nom et icone servent uniquement à l'affichage.",
-    "conservation (facultatif) : nombre de nuits hors réfrigérateur avant que l'objet périme. Sans ce champ,",
-    "l'objet ne périme jamais (farine, huile, graines, laine, conserves)."
+    "frais (facultatif) : vrai pour un aliment frais, qui se range au réfrigérateur (onglet Frais du sac) ; faux ou",
+    "absent : il n'y va pas (farine, huile, graines, laine, conserves). Rien ne périme (la péremption est retirée)."
   ],
   "OBJETS": {
     "//carotte": "6 × 1,25",
-    "carotte": { "nom": "Carotte", "icone": "🥕", "energie": 8, "prix": 1, "mangeable": true, "categorie": "légume", "conservation": 6 },
+    "carotte": { "nom": "Carotte", "icone": "🥕", "energie": 8, "prix": 1, "mangeable": true, "categorie": "légume", "frais": true },
     "//patate": "15 × 1,25",
-    "patate": { "nom": "Patate", "icone": "🥔", "energie": 19, "prix": 2, "mangeable": true, "categorie": "légume", "conservation": 7 },
+    "patate": { "nom": "Patate", "icone": "🥔", "energie": 19, "prix": 2, "mangeable": true, "categorie": "légume", "frais": true },
     "//tomate": "6 × 1,25",
-    "tomate": { "nom": "Tomate", "icone": "🍅", "energie": 8, "prix": 1, "mangeable": true, "categorie": "légume", "conservation": 5 },
+    "tomate": { "nom": "Tomate", "icone": "🍅", "energie": 8, "prix": 1, "mangeable": true, "categorie": "légume", "frais": true },
     "//courgette": "8 × 1,25",
-    "courgette": { "nom": "Courgette", "icone": "🥒", "energie": 10, "prix": 2, "mangeable": true, "categorie": "légume", "conservation": 5 },
+    "courgette": { "nom": "Courgette", "icone": "🥒", "energie": 10, "prix": 2, "mangeable": true, "categorie": "légume", "frais": true },
     "//aubergine": "8 × 1,25",
-    "aubergine": { "nom": "Aubergine", "icone": "🍆", "energie": 10, "prix": 2, "mangeable": true, "categorie": "légume", "conservation": 5 },
+    "aubergine": { "nom": "Aubergine", "icone": "🍆", "energie": 10, "prix": 2, "mangeable": true, "categorie": "légume", "frais": true },
     "//conserve": ["Non périssable, non rachetable au Marché (Lot 3).", "20 × 1,25"],
     "conserve": { "nom": "Boîte de conserve", "icone": "🥫", "energie": 25, "prix": 3, "mangeable": true, "categorie": "conserve", "rachetable": false },
     "graine_carotte": { "nom": "Graines de carotte", "icone": "🌱‍🥕", "prix": 1, "mangeable": false, "categorie": "graine" },
@@ -49,7 +49,7 @@
       "périme jamais. Il ne se range pas au réfrigérateur : son lieu de conservation",
       "est le Silo (voir isFridgeable())."
     ],
-    "ble": { "nom": "Blé", "icone": "🌾", "prix": 1, "mangeable": false, "categorie": "ingrédient", "conservation": 10 },
+    "ble": { "nom": "Blé", "icone": "🌾", "prix": 1, "mangeable": false, "categorie": "ingrédient", "frais": true },
     "graine_tournesol": { "nom": "Graines de tournesol", "icone": "🌱‍🌻", "prix": 1, "mangeable": false, "categorie": "graine" },
     "plant_vigne": { "nom": "Plant de vigne", "icone": "🌱‍🍇", "prix": 6, "mangeable": false, "categorie": "graine" },
     "//plant_ail_ours": ["Les plants sauvages de l'île (fiche I7e) : ramassés dans le grand monde, pas au comptoir ; puis au catalogue d'import."],
@@ -61,7 +61,7 @@
     "graine_lavande": { "nom": "Graines de lavande", "icone": "🌱‍🪻", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
     "graine_lupin": { "nom": "Graines de lupin", "icone": "🌱‍💮", "prix": 1, "mangeable": false, "categorie": "graine", "rachetable": false },
     "//oeuf": "10 × 1,25 = 12,5 → 13",
-    "oeuf": { "nom": "Œuf", "icone": "🥚", "energie": 13, "prix": 2, "mangeable": true, "categorie": "produit", "conservation": 6 },
+    "oeuf": { "nom": "Œuf", "icone": "🥚", "energie": 13, "prix": 2, "mangeable": true, "categorie": "produit", "frais": true },
     "//viande_mouton": [
       "Lot 5 : fruits, farine et huile (sections 1.1 et 8.9). Les fruits viennent",
       "du Verger (Lot 8). La farine et l'huile valent 13 d'énergie dans les plats",
@@ -86,15 +86,15 @@
       "categorie": "produit",
       "rachetable": false,
       "retire": true,
-      "conservation": 5
+      "frais": true
     },
     "//pomme": "8 × 1,25",
-    "pomme": { "nom": "Pomme", "icone": "🍎", "energie": 10, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 7 },
+    "pomme": { "nom": "Pomme", "icone": "🍎", "energie": 10, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true },
     "//poire": "8 × 1,25",
-    "poire": { "nom": "Poire", "icone": "🍐", "energie": 10, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 7 },
-    "cerise": { "nom": "Cerises", "icone": "🍒‍🌸", "energie": 7, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 3 },
-    "abricot": { "nom": "Abricot", "icone": "🍑‍🟠", "energie": 9, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 5 },
-    "peche": { "nom": "Pêche", "icone": "🍑", "energie": 10, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 5 },
+    "poire": { "nom": "Poire", "icone": "🍐", "energie": 10, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true },
+    "cerise": { "nom": "Cerises", "icone": "🍒‍🌸", "energie": 7, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true },
+    "abricot": { "nom": "Abricot", "icone": "🍑‍🟠", "energie": 9, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true },
+    "peche": { "nom": "Pêche", "icone": "🍑", "energie": 10, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true },
     "//farine": "10 × 1,25 = 12,5 → 13",
     "farine": { "nom": "Farine", "icone": "🥣", "energie": 13, "prix": 1, "mangeable": false, "categorie": "ingrédient" },
     "//huile": "10 × 1,25 = 12,5 → 13",
@@ -105,18 +105,18 @@
     "bois": { "nom": "Bois", "icone": "🪵", "prix": 2, "mangeable": false, "categorie": "produit", "rachetable": false },
     "//pierre": ["La pierre des rochers de la carte, cassés à la pioche (PIOCHE). Ni périssable ni comestible :", "elle se vend. Elle ne se rachète pas au Marché."],
     "//truite": ["Les poissons de l'étang et de la mare de la ferme, pêchés à la canne (CANNE) :", "frais (ils se gardent 2 nuits), ils se mangent ou se vendent ; ils ne se rachètent pas.", "Le « poisson » de la ville (plus bas) reste à part."],
-    "truite": { "nom": "Truite", "icone": "🐟‍🌈", "energie": 25, "prix": 4, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
-    "brochet": { "nom": "Brochet", "icone": "🐟‍🦷", "energie": 38, "prix": 7, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
+    "truite": { "nom": "Truite", "icone": "🐟‍🌈", "energie": 25, "prix": 4, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
+    "brochet": { "nom": "Brochet", "icone": "🐟‍🦷", "energie": 38, "prix": 7, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
     "//omble": ["L'omble chevalier, pêché à la canne dans le lac de la montagne (CANNE.PRISES.lac) : frais", "(il se garde 2 nuits), il se mange ou se vend ; il ne se rachète pas."],
-    "omble": { "nom": "Omble chevalier", "icone": "🐟‍❄", "energie": 34, "prix": 9, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
+    "omble": { "nom": "Omble chevalier", "icone": "🐟‍❄", "energie": 34, "prix": 9, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
     "//dorade": ["Les poissons de la mer, pêchés à la canne depuis le ponton ou le rivage de la plage", "(CANNE.PRISES.mer) : frais (ils se gardent 2 nuits), ils se mangent ou se vendent ; ils ne se rachètent pas."],
-    "dorade": { "nom": "Dorade", "icone": "🐟‍⭐", "energie": 36, "prix": 10, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
-    "anchois": { "nom": "Anchois", "icone": "🐟‍💧", "energie": 14, "prix": 3, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
-    "sardine": { "nom": "Sardine", "icone": "🐟‍🌊", "energie": 20, "prix": 4, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
+    "dorade": { "nom": "Dorade", "icone": "🐟‍⭐", "energie": 36, "prix": 10, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
+    "anchois": { "nom": "Anchois", "icone": "🐟‍💧", "energie": 14, "prix": 3, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
+    "sardine": { "nom": "Sardine", "icone": "🐟‍🌊", "energie": 20, "prix": 4, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
     "//goujon": ["Les poissons du grand monde qui manquaient (fiche 6b) : le goujon et le saumon des rivières", "(CANNE.PRISES.riviere ; le saumon, surtout à un coin de pêche : CANNE.COINS), le bar de la mer (à un", "coin de pêche du rivage). Frais (ils se gardent 2 nuits), ils se mangent ou se vendent ; ils ne se rachètent pas."],
-    "goujon": { "nom": "Goujon", "icone": "🐟‍🪨", "energie": 12, "prix": 2, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
-    "saumon": { "nom": "Saumon", "icone": "🐟‍🔶", "energie": 42, "prix": 13, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
-    "bar": { "nom": "Bar", "icone": "🐟‍🌀", "energie": 38, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 2 },
+    "goujon": { "nom": "Goujon", "icone": "🐟‍🪨", "energie": 12, "prix": 2, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
+    "saumon": { "nom": "Saumon", "icone": "🐟‍🔶", "energie": 42, "prix": 13, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
+    "bar": { "nom": "Bar", "icone": "🐟‍🌀", "energie": 38, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
     "pierre": { "nom": "Pierre", "icone": "🪨", "prix": 3, "mangeable": false, "categorie": "produit", "rachetable": false },
     "//fibre": ["La ferme générée (docs/jeu.md) : les touffes d'herbe haute fauchées donnent de la", "fibre (FAUX.FIBRE) ; la botteleuse en fait de la paille (BOTTELEUSE). Les matériaux de l'Atelier (ATELIER.RECETTES) : planche, mur en", "pierre, porte, paillasse. Ni périssables ni comestibles ; ils se vendent peu et ne se rachètent pas."],
     "fibre": { "nom": "Fibre", "icone": "🪢", "prix": 1, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -281,8 +281,8 @@
     "//etabli_epicerie": "F18 (data/village.json ARTISANS.COMMERCES.epicerie) : l'établi de l'épicerie et son enseigne.",
     "etabli_epicerie": { "nom": "Établi et rayons de l'épicerie", "icone": "🫙‍🟨", "prix": 50, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "enseigne_epicerie": { "nom": "Enseigne de l'épicier", "icone": "🪧‍🔴", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
-    "faisselle": { "nom": "Faisselle", "icone": "🫙‍🟧", "energie": 40, "prix": 22, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "conservation": 4, "village": true },
-    "tomme_cave": { "nom": "Tomme de cave", "icone": "🧀‍🟧", "energie": 90, "prix": 66, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "conservation": 20, "village": true, "effet": { "actions": 1, "jusqua": 22 } },
+    "faisselle": { "nom": "Faisselle", "icone": "🫙‍🟧", "energie": 40, "prix": 22, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "frais": true, "village": true },
+    "tomme_cave": { "nom": "Tomme de cave", "icone": "🧀‍🟧", "energie": 90, "prix": 66, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "frais": true, "village": true, "effet": { "actions": 1, "jusqua": 22 } },
     "clous": { "nom": "Clous", "icone": "📌‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "charniere": { "nom": "Charnière", "icone": "🔗‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
     "lame": { "nom": "Lame d'outil", "icone": "🔪‍🟥", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false, "village": true },
@@ -417,7 +417,7 @@
       "(DATA.PATURAGE.HERBES, ANIMAUX.vache.herbesParNuit, à la place de leur paille) donnent du lait",
       "d'alpage. Elles se vendent peu."
     ],
-    "herbes_montagne": { "nom": "Herbes de montagne", "icone": "🌿‍🏔️", "prix": 2, "mangeable": false, "categorie": "produit", "rachetable": false, "trouvaille": "montagne", "conservation": 3 },
+    "herbes_montagne": { "nom": "Herbes de montagne", "icone": "🌿‍🏔️", "prix": 2, "mangeable": false, "categorie": "produit", "rachetable": false, "trouvaille": "montagne", "frais": true },
     "//minerai_fer": [
       "Les minerais des gisements (docs/jeu.md : le fer et le cuivre sur la ferme et dans les prés, les forêts,",
       "les landes ; l'or et le platine en montagne), brisés à la pioche. Au Four, 4 minerais et du bois donnent un",
@@ -447,10 +447,10 @@
       "(ingrédients de recette, jamais mangés seuls ; aucun plancher de marché",
       "spécifique n'est attaché à cette catégorie, voir DATA.MARCHE.PLANCHER)."
     ],
-    "oignon": { "nom": "Oignon", "icone": "🧅", "energie": 6, "prix": 1, "mangeable": true, "categorie": "légume", "conservation": 6 },
+    "oignon": { "nom": "Oignon", "icone": "🧅", "energie": 6, "prix": 1, "mangeable": true, "categorie": "légume", "frais": true },
     "graine_oignon": { "nom": "Graines d'oignon", "icone": "🌱‍🧅", "prix": 1, "mangeable": false, "categorie": "graine" },
-    "ail": { "nom": "Ail", "icone": "🧄", "energie": 6, "prix": 2, "mangeable": true, "categorie": "légume", "conservation": 7 },
-    "poivron": { "nom": "Poivron", "icone": "🫑", "energie": 7, "prix": 2, "mangeable": true, "categorie": "légume", "conservation": 5 },
+    "ail": { "nom": "Ail", "icone": "🧄", "energie": 6, "prix": 2, "mangeable": true, "categorie": "légume", "frais": true },
+    "poivron": { "nom": "Poivron", "icone": "🫑", "energie": 7, "prix": 2, "mangeable": true, "categorie": "légume", "frais": true },
     "graine_poivron": { "nom": "Graines de poivron", "icone": "🌱‍🫑", "prix": 1, "mangeable": false, "categorie": "graine" },
     "epinard": {
       "nom": "Épinard",
@@ -467,13 +467,13 @@
         "Le lait est fragile (même durée que l'épinard et la fraise), comme",
         "l'ancienne viande de volaille."
       ],
-      "conservation": 4
+      "frais": true
     },
     "graine_epinard": { "nom": "Graines d'épinard", "icone": "🌱‍🥬", "prix": 1, "mangeable": false, "categorie": "graine" },
-    "fraise": { "nom": "Fraise", "icone": "🍓", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 4 },
-    "raisin": { "nom": "Raisin", "icone": "🍇", "energie": 6, "prix": 3, "mangeable": true, "categorie": "fruit", "conservation": 4 },
-    "ail_ours": { "nom": "Ail des ours", "icone": "🌿‍🟨", "energie": 5, "prix": 5, "mangeable": true, "categorie": "légume", "conservation": 3, "rachetable": false },
-    "salicorne": { "nom": "Salicorne", "icone": "🌱‍🟨", "energie": 5, "prix": 5, "mangeable": true, "categorie": "légume", "conservation": 4, "rachetable": false },
+    "fraise": { "nom": "Fraise", "icone": "🍓", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true },
+    "raisin": { "nom": "Raisin", "icone": "🍇", "energie": 6, "prix": 3, "mangeable": true, "categorie": "fruit", "frais": true },
+    "ail_ours": { "nom": "Ail des ours", "icone": "🌿‍🟨", "energie": 5, "prix": 5, "mangeable": true, "categorie": "légume", "frais": true, "rachetable": false },
+    "salicorne": { "nom": "Salicorne", "icone": "🌱‍🟨", "energie": 5, "prix": 5, "mangeable": true, "categorie": "légume", "frais": true, "rachetable": false },
     "graine_fraise": { "nom": "Graines de fraise", "icone": "🌱‍🍓", "prix": 1, "mangeable": false, "categorie": "graine" },
     "riz": { "nom": "Riz", "icone": "🍚", "energie": 10, "prix": 1, "mangeable": true, "categorie": "légume" },
     "houblon": { "nom": "Houblon", "icone": "🌿‍🟩", "prix": 3, "mangeable": false, "categorie": "ingrédient" },
@@ -494,7 +494,7 @@
       "categorie": "produit",
       "rachetable": false,
       "retire": true,
-      "conservation": 5
+      "frais": true
     },
     "viande_volaille": {
       "nom": "Viande de volaille",
@@ -505,16 +505,16 @@
       "categorie": "produit",
       "rachetable": false,
       "retire": true,
-      "conservation": 4
+      "frais": true
     },
-    "lait": { "nom": "Lait", "icone": "🥛", "energie": 16, "prix": 4, "mangeable": true, "categorie": "produit", "conservation": 4 },
+    "lait": { "nom": "Lait", "icone": "🥛", "energie": 16, "prix": 4, "mangeable": true, "categorie": "produit", "frais": true },
     "//lait_alpage": [
       "Le lait d'alpage : celui d'une vache nourrie aux herbes de montagne (voir feedLivestock()).",
       "Il se garde comme le lait (4 nuits). Son prix est le prix final (12, contre 8 pour le lait une",
       "fois doublé par MULTIPLICATEUR_PRODUCTION) : il n'est pas dans productionItemKeys(). Il ne",
       "s'achète pas. En Cuisine, 3 laits d'alpage font un fromage d'alpage (recipes.fromage_alpage)."
     ],
-    "lait_alpage": { "nom": "Lait d'alpage", "icone": "🥛‍🏔️", "energie": 18, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false, "conservation": 4 },
+    "lait_alpage": { "nom": "Lait d'alpage", "icone": "🥛‍🏔️", "energie": 18, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false, "frais": true },
     "//paille": [
       "Version 1.1 : la paille ; les moutons et les vaches la mangent chaque nuit (voir",
       "DATA.ANIMAUX et feedLivestock()). Elle vient seulement de la botteleuse (BOTTELEUSE : une botte",
@@ -535,32 +535,32 @@
       "Les produits des boutiques de la ville (croissant, pizza, burger, frites, ordinateur) ne",
       "s'obtiennent plus (\"retire\": true : ceux des anciennes parties restent dans l'inventaire)."
     ],
-    "poisson": { "nom": "Poisson", "icone": "🐟", "energie": 25, "prix": 4, "mangeable": true, "categorie": "produit", "conservation": 2 },
+    "poisson": { "nom": "Poisson", "icone": "🐟", "energie": 25, "prix": 4, "mangeable": true, "categorie": "produit", "frais": true },
     "miel": { "nom": "Miel", "icone": "🍯", "energie": 15, "prix": 4, "mangeable": true, "categorie": "produit" },
     "//boutiques": [
       "Les produits des commerces de la ville, qui ne s'obtiennent plus (\"retire\" : voir //ville). Un",
       "plat de boutique rend `bonheur` au repas (dishHappiness), comme un plat cuisiné ; l'ordinateur",
       "n'est pas un aliment."
     ],
-    "croissant": { "nom": "Croissant", "icone": "🥐", "energie": 22, "prix": 5, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "conservation": 2, "retire": true },
-    "pizza": { "nom": "Pizza", "icone": "🍕", "energie": 80, "prix": 18, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "conservation": 2, "retire": true },
-    "burger": { "nom": "Burger", "icone": "🍔", "energie": 90, "prix": 16, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "conservation": 2, "retire": true },
-    "frites": { "nom": "Frites", "icone": "🍟", "energie": 30, "prix": 5, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "conservation": 2, "retire": true },
+    "croissant": { "nom": "Croissant", "icone": "🥐", "energie": 22, "prix": 5, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "frais": true, "retire": true },
+    "pizza": { "nom": "Pizza", "icone": "🍕", "energie": 80, "prix": 18, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "frais": true, "retire": true },
+    "burger": { "nom": "Burger", "icone": "🍔", "energie": 90, "prix": 16, "mangeable": true, "categorie": "produit", "bonheur": 5, "rachetable": false, "frais": true, "retire": true },
+    "frites": { "nom": "Frites", "icone": "🍟", "energie": 30, "prix": 5, "mangeable": true, "categorie": "produit", "bonheur": 3, "rachetable": false, "frais": true, "retire": true },
     "ordinateur": { "nom": "Ordinateur", "icone": "💻", "prix": 240, "mangeable": false, "categorie": "produit", "rachetable": false, "retire": true },
     "//tomme_alpage": [
       "Le lot 6 des évolutions du crafting (docs/jeu.md) : la chaîne du fromage d'alpage donne une tomme d'alpage,",
       "qui s'affine 2 nuits dans un tonnelet (DATA.TONNELET) ; la chaîne de la bière, un moût de houblon, qui y",
       "fermente. Leur prix : celui de leurs ingrédients (3 laits d'alpage ; 2 houblons et 1 L d'eau)."
     ],
-    "tomme_alpage": { "nom": "Tomme d'alpage", "icone": "🧀‍⚪", "prix": 36, "mangeable": false, "categorie": "produit", "rachetable": false, "conservation": 4 },
-    "mout_houblon": { "nom": "Moût de houblon", "icone": "🍺‍🟤", "prix": 13, "mangeable": false, "categorie": "produit", "rachetable": false, "conservation": 4 },
-    "fromage_alpage": { "nom": "Fromage d'alpage", "icone": "🧀", "energie": 70, "prix": 47, "mangeable": true, "categorie": "produit", "conservation": 10 },
+    "tomme_alpage": { "nom": "Tomme d'alpage", "icone": "🧀‍⚪", "prix": 36, "mangeable": false, "categorie": "produit", "rachetable": false, "frais": true },
+    "mout_houblon": { "nom": "Moût de houblon", "icone": "🍺‍🟤", "prix": 13, "mangeable": false, "categorie": "produit", "rachetable": false, "frais": true },
+    "fromage_alpage": { "nom": "Fromage d'alpage", "icone": "🧀", "energie": 70, "prix": 47, "mangeable": true, "categorie": "produit", "frais": true },
     "sucre": { "nom": "Sucre", "icone": "🍬", "energie": 10, "prix": 2, "mangeable": false, "categorie": "ingrédient" },
     "epices": { "nom": "Épices", "icone": "🌶", "energie": 0, "prix": 3, "mangeable": false, "categorie": "ingrédient" },
-    "champignon": { "nom": "Champignon", "icone": "🍄", "energie": 6, "prix": 2, "mangeable": true, "categorie": "légume", "conservation": 3, "rachetable": false, "trouvaille": "foret" },
-    "myrtille": { "nom": "Myrtille", "icone": "🫐", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 3, "rachetable": false, "trouvaille": "foret" },
-    "baies": { "nom": "Baies sauvages", "icone": "🍒", "energie": 5, "prix": 1, "mangeable": true, "categorie": "fruit", "conservation": 2, "rachetable": false },
-    "chataigne": { "nom": "Châtaigne", "icone": "🌰", "energie": 13, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 12, "rachetable": false, "trouvaille": "foret" },
+    "champignon": { "nom": "Champignon", "icone": "🍄", "energie": 6, "prix": 2, "mangeable": true, "categorie": "légume", "frais": true, "rachetable": false, "trouvaille": "foret" },
+    "myrtille": { "nom": "Myrtille", "icone": "🫐", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false, "trouvaille": "foret" },
+    "baies": { "nom": "Baies sauvages", "icone": "🍒", "energie": 5, "prix": 1, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false },
+    "chataigne": { "nom": "Châtaigne", "icone": "🌰", "energie": 13, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false, "trouvaille": "foret" },
     "//mures": [
       "Ce qui se prend dans le grand monde (data/monde.json, RECOLTE ; docs/jeu.md) et",
       "n'existait pas encore : les mûres des ronciers de la forêt (cueillies à la main), l'étoile de mer",
@@ -568,7 +568,7 @@
       "ils ne se rachètent pas. Le reste (bois, pierre, fibre, champignon, coquille, bulot, herbes de",
       "montagne, pomme de pin, gland) est déjà là."
     ],
-    "mures": { "nom": "Mûres", "icone": "🫐‍⚫", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "conservation": 2, "rachetable": false },
+    "mures": { "nom": "Mûres", "icone": "🫐‍⚫", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false },
     "fleur_coquelicot": { "nom": "Coquelicot", "icone": "🌺", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fleur_pavot": { "nom": "Pavot de Californie", "icone": "🏵", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fleur_tournesol": { "nom": "Tournesol", "icone": "🌻", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
@@ -598,15 +598,14 @@
     "roti_boeuf": { "nom": "Rôti de bœuf", "icone": "🥩‍🟥", "energie": 144, "prix": 36 },
     "poulet_roti_ail": { "nom": "Poulet rôti à l'ail", "icone": "🍗‍🟥", "energie": 75, "prix": 23 }
   },
-  "CONSERVATION_CATEGORIE": { "plat": 6 },
+  "FRAIS_CATEGORIE": ["plat"],
   "//ORIGINE": [
     "Origine d'un lot (elle servait au % d'autonomie du Lot 9, retiré : une simple étiquette) : « produit » par défaut,",
     "sauf pour les catégories listées ici (les conserves comptent comme achetées)."
   ],
   "ORIGINE": { "PRODUIT": "produit", "ACHETE": "acheté", "PAR_CATEGORIE": { "conserve": "acheté" } },
-  "//CONSERVATION_CATEGORIE": [
-    "Conservation en nuits hors réfrigérateur (sections 1.4 et 6.9 quinquies), pour une catégorie entière :",
-    "les plats cuisinés se gardent 6 nuits. Le champ \"conservation\" d'un objet (ci-dessus) ou d'une recette",
-    "(recipes.json) passe avant cette durée ; null y veut dire « ne périme jamais »."
+  "//FRAIS_CATEGORIE": [
+    "Les catégories dont tous les objets sont frais (les plats cuisinés). Le champ \"frais\" d'un objet (ci-dessus) ou",
+    "d'une recette (recipes.json) passe avant."
   ]
 }

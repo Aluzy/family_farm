@@ -3,17 +3,17 @@ import { caseCoffreMaison, matieresCoffreMaison } from './coffre-maison.js';
 import { DATA, dishPrice, ingredientOptions } from './catalog.js';
 import { EPS } from './base.js';
 import {
-  allDevices, batteryCapacity, canPay, farmOpen, isBroken, isOwned, maintainDevice, needsService, panelOutput,
-  repairDevice, starterOf, sunlitMs, toggleDevice, upgradeCost, upgradeDevice,
+  batteryCapacity, canPay, farmOpen, isOwned, panelOutput,
+  starterOf, sunlitMs, upgradeCost, upgradeDevice,
 } from './devices.js';
 import { awakeHours, awakeRequired } from './clock.js';
 import { marcheOuvert } from './devices.js';
 import { tick } from './energy.js';
-import { addItem, countItem, expiringSoon, inventoryCounts, lotRank, lotsOf } from './inventory.js';
+import { addItem, countItem, inventoryCounts } from './inventory.js';
 import { fridgeLevel, fridgeRate, fridgeUpgradeCost, moveAllToFridge, moveFromFridge, stockCount, upgradeFridge } from './fridge.js';
 import { buyItem, buyPrice, isBuyable, sellPrice } from './market.js';
 import { eatSnack } from './family.js';
-import { boitePosee, depenserMembre, deposerBoite, jaugeMembre, mangeurs, repasStep, valeurAliment } from './repas.js';
+import { boitePosee, depenserMembre, deposerBoite, mangeurs, repasStep } from './repas.js';
 import { canAfford } from './stamina.js';
 import { gestesEntames, gestesMax, gestesRestants } from './ile/gestes.js';
 import { levelBlock } from './levels.js';
@@ -512,17 +512,6 @@ export function botReattribuer(state, V = villageoisDe(state)) {
 }
 
 /* ---------- entretien, énergie, infrastructure ---------- */
-
-// Répare ce qui est en panne (et le rallume), entretient ce qui est usé.
-function botMaintenance(state) {
-  for (const d of allDevices(state)) {
-    if (isBroken(d)) {
-      if (repairDevice(state, d.id).ok) toggleDevice(state, d.id);
-    } else if (needsService(d)) {
-      maintainDevice(state, d.id);
-    }
-  }
-}
 
 // F20 : quand la houe ou l'arrosoir n'a plus de geste, le joueur mange (un plat d'abord, puis l'aliment le plus
 // nourrissant, hors réserve de semences) : ses gestes repartent.
@@ -1185,23 +1174,9 @@ export function botSortiePort(state, fn) {
   return true;
 }
 
-// Vend ce qui périrait demain (hors réserve de semences et ce que la famille mangera ce soir), la laine,
-// le blé en trop et la paille en trop. Avec un réfrigérateur en marche, on range au lieu de vendre.
+// Vend la laine, le blé en trop, la paille et la farine en trop, les récoltes en trop.
 export function botSell(state) {
   const S = DATA.SIMULATION;
-  // version 1.10 : le frigo a une capacité ; ce qui n'y tient pas et périrait se vend
-  {
-    const expiring = expiringSoon(state);
-    // (la famille qui mangera ce soir, FAIM_JOUR dépensés : on lui garde de quoi se rassasier)
-    let faim = familleAffameeCeSoir(state);
-    const semences = botSemences(state);
-    for (const item of Object.keys(expiring)) {
-      const garde = Math.min(expiring[item], Math.ceil(faim / Math.max(1, valeurAliment(item))));
-      faim -= garde * valeurAliment(item);
-      const spare = Math.min(expiring[item] - garde, countItem(state, item) - (semences[item] || 0));
-      if (spare >= 1) sellItem(state, item, Math.floor(spare));
-    }
-  }
   // (I5b : la laine qu'une mercerie ouverte file, GARDER, reste au coffre)
   const laine = countItem(state, 'laine') - gardePourCommerces(state, 'laine');
   if (laine >= 1) sellItem(state, 'laine', Math.floor(laine));
@@ -1224,16 +1199,6 @@ export function botSell(state) {
   }
 }
 
-// Points de jauge que la famille mangera ce soir : ceux des membres qui, FAIM_JOUR dépensés,
-// arriveront au seuil (botDay) et mangeront jusqu'à rassasiés.
-function familleAffameeCeSoir(state) {
-  const F = DATA.FAMILLE.FAIM;
-  return mangeurs(state).reduce((t, m) => {
-    const j = jaugeMembre(m) - DATA.SIMULATION.FAIM_JOUR;
-    return j <= F.SEUIL ? t + F.MAX - Math.max(0, j) : t;
-  }, 0);
-}
-
 // Ce que le joueur garde de côté pour ressemer : les récoltes qui sont leur propre semence (la patate),
 // SEMENCES_GARDEES de chacune. { item: n }
 function botSemences(state) {
@@ -1244,8 +1209,7 @@ function botSemences(state) {
   return out;
 }
 
-// Range au frais ce qui périme (sauf les semences gardées), tant qu'il y a de la place : d'abord ce qui
-// périme le plus tôt. Sans frigo, la famille mange à la boîte à nourriture du foyer (fabriquée à
+// Range au frais les aliments frais (sauf les semences gardées), tant qu'il y a de la place. Sans frigo, la famille mange à la boîte à nourriture du foyer (fabriquée à
 // l'Atelier et posée : botBatir) : elle s'y remplit, les plats d'abord.
 function botStore(state) {
   const f = state.frigo, reserve = botSemences(state);
@@ -1255,7 +1219,7 @@ function botStore(state) {
   // le remplit ensuite comme avant)
   const G = gardeManger(state);
   if (G) {
-    if (G.sorte === 'boite' || (f.appareil.allume && !isBroken(f.appareil))) botGarnir(state, reserve);
+    if (G.sorte === 'boite' || f.appareil.allume) botGarnir(state, reserve);
     if (G.sorte === 'frigo' || !f.construit) return;
   }
   if (f.construit) {
@@ -1263,13 +1227,13 @@ function botStore(state) {
     // famille et les villageois : il en garde VIVRES_GARDES au frais, le reste attend dans l'inventaire ; avant, le
     // frigo plein de baies laissait les villageois sur leur faim, cinq baies par repas)
     reserve.baies = Math.max(reserve.baies || 0, Math.floor(countItem(state, 'baies')) - DATA.SIMULATION.VIVRES_GARDES);
-    if (f.appareil.allume && !isBroken(f.appareil)) moveAllToFridge(state, reserve);
+    if (f.appareil.allume) moveAllToFridge(state, reserve);
     return;
   }
   if (!boitePosee(state) && (!houseRepaired(state) || !botBatir(state, 'boite').buy().ok)) return;
-  // (les plats d'abord : ils rendent du bonheur ; puis ce qui périme le plus tôt)
+  // (les plats d'abord : ils rendent du bonheur)
   const items = Object.keys(inventoryCounts(state)).filter((k) => DATA.OBJETS[k] && DATA.OBJETS[k].mangeable);
-  items.sort((a, b) => dishHappiness(b) - dishHappiness(a) || lotRank(lotsOf(state, a)[0]) - lotRank(lotsOf(state, b)[0]));
+  items.sort((a, b) => dishHappiness(b) - dishHappiness(a));
   for (const item of items) {
     const n = countItem(state, item) - (reserve[item] || 0);
     if (n >= 1) deposerBoite(state, item, Math.floor(n));
@@ -1331,7 +1295,6 @@ function botServir(state) {
 function botActions(state, strat, options, soir) {
   // (ce que l'écran fait en jeu à chaque rendu : les objectifs du jour se valident et donnent leur récompense)
   majObjectifs(state);
-  botMaintenance(state);
   botSnack(state);
   botRamasser(state); // I0b : les pierres, le bois et les baies que la ferme offre ce matin
   botBuy(state, strat.eveilS);

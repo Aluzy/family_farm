@@ -2,26 +2,21 @@ import { DATA } from './catalog.js';
 
 /* ---------- Lots 2 et 3 : inventaire par lots ---------- */
 
-// state.inventaire = { item: [ { qty, nightsLeft, origin } ] }, les lots étant
-// rangés du plus ancien au plus récent. nightsLeft vaut null pour un item qui
-// ne périme pas. origin vaut « produit » ou « acheté ». Tout le reste du code
+// state.inventaire = { item: [ { qty, origin, etoiles? } ] }, les lots étant
+// rangés du moins noté au mieux noté. origin vaut « produit » ou « acheté ». (Rien
+// ne périme : la péremption est retirée, ses lots n'ont plus de nuits.) Tout le reste du code
 // passe uniquement par countItem, addItem et takeItem (et par buyItem au
 // calèche, qui pose l'origine « acheté »).
 
-// Conservation d'un item en nuits, ou null s'il ne périme jamais.
-export function shelfLife(item) {
-  if (DATA.CONSERVATION[item] !== undefined) return DATA.CONSERVATION[item];
-  const def = DATA.OBJETS[item];
-  if (def && DATA.CONSERVATION_CATEGORIE[def.categorie] !== undefined) return DATA.CONSERVATION_CATEGORIE[def.categorie];
-  return null;
-}
-
+// Un aliment frais (DATA.FRAIS, sinon la catégorie : FRAIS_CATEGORIE) : l'onglet Frais du sac, le réfrigérateur.
 export function isPerishable(item) {
-  return shelfLife(item) !== null;
+  if (DATA.FRAIS[item] !== undefined) return DATA.FRAIS[item] === true;
+  const def = DATA.OBJETS[item];
+  return !!def && (DATA.FRAIS_CATEGORIE || []).includes(def.categorie);
 }
 
-// Ce qui peut aller au réfrigérateur : tout ce qui périme, sauf le blé, qui se
-// conserve au Silo (où il ne périme pas) et pas au frais.
+// Ce qui peut aller au réfrigérateur : tout aliment frais, sauf le blé, qui se
+// garde au Silo.
 export function isFridgeable(item) {
   return isPerishable(item) && item !== DATA.SILO.ITEM;
 }
@@ -36,16 +31,16 @@ export function defaultOrigin(item) {
 /* -- les lots, dans un rangement { item: [lots] } : l'inventaire ou le frigo (fridge.js) -- */
 
 // (F24 : `etoiles`, la note d'une récolte ou d'un plat, 2 à 4 : absente, une étoile ; js/engine/etoiles.js)
-function newLot(qty, nightsLeft, origin, etoiles = 1) {
-  const lot = { qty, nightsLeft, origin };
+function newLot(qty, origin, etoiles = 1) {
+  const lot = { qty, origin };
   if (etoiles > 1) lot.etoiles = etoiles;
   return lot;
 }
 const etoilesDuLot = (lot) => (lot && lot.etoiles > 1 ? lot.etoiles : 1);
 
-// Un lot à conservation pleine, d'origine par défaut (inventaire de départ, migrations).
+// Un lot d'origine par défaut (inventaire de départ, migrations).
 export function freshLot(item, qty) {
-  return newLot(qty, shelfLife(item), defaultOrigin(item));
+  return newLot(qty, defaultOrigin(item));
 }
 
 // Un rangement fait de quantités { item: quantité } : un lot frais par objet.
@@ -76,20 +71,13 @@ export function lotsOf(state, item) {
   return lotList(state.inventaire, item);
 }
 
-// Rang d'un lot pour l'ordre de retrait : moins il lui reste de nuits, plus
-// il est « ancien ». Un lot qui ne périme pas passe en dernier.
-export function lotRank(lot) {
-  return lot.nightsLeft === null ? Infinity : lot.nightsLeft;
-}
-
-// Ordre des lots : le plus ancien en tête ; à fraîcheur égale, le moins noté d'abord (F24 : on garde le meilleur).
+// Ordre des lots : le moins noté d'abord (F24 : on garde le meilleur).
 function compareLots(a, b) {
-  if (lotRank(a) !== lotRank(b)) return lotRank(a) < lotRank(b) ? -1 : 1;
   return etoilesDuLot(a) - etoilesDuLot(b);
 }
 
-// Retire jusqu'à `qty` unités d'une liste de lots (le plus ancien d'abord) et
-// renvoie les morceaux retirés, avec leur conservation et leur origine (les lots
+// Retire jusqu'à `qty` unités d'une liste de lots (le premier d'abord) et
+// renvoie les morceaux retirés, avec leur origine et leur note (les lots
 // vidés restent dans la liste : voir keepLots).
 export function pullLots(lots, qty) {
   const out = [];
@@ -98,7 +86,7 @@ export function pullLots(lots, qty) {
     if (rest <= 0) break;
     const n = Math.min(lot.qty, rest);
     if (n > 0) {
-      out.push(newLot(n, lot.nightsLeft, lot.origin, etoilesDuLot(lot)));
+      out.push(newLot(n, lot.origin, etoilesDuLot(lot)));
       lot.qty -= n;
       rest -= n;
     }
@@ -107,33 +95,14 @@ export function pullLots(lots, qty) {
 }
 
 // Range des morceaux dans une liste de lots, en les fusionnant s'ils ont la même
-// conservation, la même origine et la même note ; le plus ancien reste en tête.
+// origine et la même note ; le moins noté reste en tête.
 export function pushLots(lots, pulled) {
   for (const p of pulled) {
-    const same = lots.find((l) => l.nightsLeft === p.nightsLeft && l.origin === p.origin && etoilesDuLot(l) === etoilesDuLot(p));
+    const same = lots.find((l) => l.origin === p.origin && etoilesDuLot(l) === etoilesDuLot(p));
     if (same) same.qty += p.qty;
     else lots.push({ ...p });
   }
   lots.sort(compareLots);
-}
-
-// Fait vieillir de `nuits` nuits les lots qui périment d'un rangement : ceux qui arrivent
-// à 0 sont perdus et comptés dans `perdus` ({ item: quantité }), qui est renvoyé.
-export function ageLots(store, nuits, perdus) {
-  for (const item of Object.keys(store)) {
-    const kept = [];
-    for (const lot of lotList(store, item)) {
-      if (lot.nightsLeft === null) {
-        kept.push(lot);
-        continue;
-      }
-      lot.nightsLeft -= nuits;
-      if (lot.nightsLeft <= 0) perdus[item] = (perdus[item] || 0) + lot.qty;
-      else kept.push(lot);
-    }
-    storeLots(store, item, kept);
-  }
-  return perdus;
 }
 
 /* -- l'inventaire : le sac du joueur et le coffre de la maison (docs/jeu.md § 7) --
@@ -155,7 +124,7 @@ export function coffresDe(state) {
   return state.coffres;
 }
 // Les coffres posés, dans l'ordre de leurs cases : [{ case, items, niveau }] (sans les créer). F23 lot C : sans les
-// coffres des maisons des villageois (k.a : à qui il est), sauf `siens` (tous : le vieillissement, la sauvegarde).
+// coffres des maisons des villageois (k.a : à qui il est), sauf `siens` (tous : la sauvegarde).
 export function listeCoffres(state, siens = false) {
   const C = state && state.coffres && typeof state.coffres === 'object' ? state.coffres : {};
   return Object.keys(C)
@@ -198,7 +167,7 @@ export function coffreConstruction(state) {
 export function donnerBlocs(state, item, qty) {
   const K = coffreConstruction(state);
   if (K && estBlocAPoser(item) && DATA.OBJETS[item] && qty > 0) {
-    rangerLots(K.items, item, [newLot(qty, shelfLife(item), defaultOrigin(item))]);
+    rangerLots(K.items, item, [newLot(qty, defaultOrigin(item))]);
     return 'construction';
   }
   addItem(state, item, qty);
@@ -555,7 +524,7 @@ export function rangerLots(store, item, pulled) {
 // origine et de même fraîcheur. Au sac (ce qui n'y tient pas : au sol), ou au coffre pendant le travail d'un
 // villageois.
 export function addLot(state, item, qty, origin, etoiles = 1) {
-  const morceau = (n) => [newLot(n, shelfLife(item), origin, etoiles)];
+  const morceau = (n) => [newLot(n, origin, etoiles)];
   let n = sacLimite(state) ? Math.min(qty, placeDansLeSac(state, item)) : qty;
   // (un villageois au travail, son sac plein : il le vide au coffre, puis y range ; ce qui ne tient toujours pas tombe
   // au pied du coffre)
@@ -582,7 +551,7 @@ export function addItem(state, item, qty, etoiles = 1) {
 }
 
 // Retire jusqu'à `n` unités de `item` (le sac d'abord, puis les coffres dans l'ordre de leurs cases, ceux à portée
-// pendant un geste qui en a une, puis le réfrigérateur à portée ; le plus ancien d'abord dans chacun) et renvoie les morceaux retirés [{ qty, nightsLeft, origin }].
+// pendant un geste qui en a une, puis le réfrigérateur à portée ; le plus ancien d'abord dans chacun) et renvoie les morceaux retirés [{ qty, origin, etoiles? }].
 export function tirerLots(state, item, n) {
   const out = [];
   let reste = Math.max(0, n);
@@ -629,43 +598,9 @@ export function takeItem(state, item, qty, out = null) {
   return n;
 }
 
-// Quantités qui périmeront à la prochaine nuit (il leur reste 1 nuit).
-export function expiringSoon(state) {
-  const out = {};
-  if (!penalite('PEREMPTION')) return out;   // (B-1 : rien ne périme)
-  for (const item of Object.keys(state.inventaire)) {
-    const n = lotsOf(state, item)
-      .filter((l) => l.nightsLeft === 1)
-      .reduce((t, l) => t + l.qty, 0);
-    if (n > 0) out[item] = n;
-  }
-  return out;
-}
-
-// Étape nocturne de péremption, toujours la dernière : retire une nuit à chaque
-// lot qui périme, supprime ceux qui arrivent à 0 et note les pertes dans le
-// rapport de la nuit. Renvoie les pertes : { item: quantité }.
 // Une pénalité d'absence ou d'oubli est-elle en jeu (DATA.PENALITES, B-1) ? Faute de réglage : oui.
 export function penalite(nom) {
   const P = DATA.PENALITES;
   return !P || P[nom] !== false;
 }
 
-export function spoil(state) {
-  if (!state.nuit.perdus) state.nuit.perdus = {};
-  // (B-1 : PENALITES.PEREMPTION coupée, rien ne se gâte)
-  if (!penalite('PEREMPTION')) return {};
-  const perdus = ageLots(state.inventaire, 1, {});
-  for (const k of listeCoffres(state, true)) ageLots(k.items, 1, perdus);
-  // (la boîte à nourriture ne garde pas au frais : ce qu'elle contient périme aussi)
-  if (state.boite && state.boite.items) ageLots(state.boite.items, 1, perdus);
-  // (fiche 11 : le sac à provisions non plus)
-  if (state.equipement && state.equipement.sac && state.equipement.sac.items) ageLots(state.equipement.sac.items, 1, perdus);
-  // (I9b : le sac de chaque joueur d'un monde de l'île, state.sacs : temps-monde.js)
-  if (state.sacs && typeof state.sacs === 'object') for (const k of Object.keys(state.sacs).sort()) { const q = state.sacs[k]; if (q && q.items && typeof q.items === 'object') ageLots(q.items, 1, perdus); }
-  if (!state.nuit.perdus) state.nuit.perdus = {};
-  for (const [item, n] of Object.entries(perdus)) {
-    state.nuit.perdus[item] = (state.nuit.perdus[item] || 0) + n;
-  }
-  return perdus;
-}

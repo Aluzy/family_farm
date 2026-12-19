@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/repas.test.mjs (ou node tests/run-tests.mjs repas).
    ========================================================================== */
 
-import { testSetLevel, aidant, aideBetes, awakeMsAtHour, boiteCount, boiteCounts, boitePosee, buildAtelier, buildFridge, caseLibreFoyer, countItem, craft, DATA, depenserMembre, deposerBoite, farmTerrain, findMember, jaugeFamille, jaugeMembre, mainCharacter, mangeurs, marcherMembre, placeBoite, poserBloc, poseStatus, fridgeCount, moveToFridge, repasStep, reprendreBloc, reprendreBoite, sourceRepas, spoil, ecouterJournal, startNight, testAddHens, testAddWheat, testBatir, testFarmMap, tick, valeurAliment } from '../../js/engine/index.js';
+import { testSetLevel, aidant, aideBetes, awakeMsAtHour, boiteCount, boiteCounts, boitePosee, buildAtelier, buildFridge, caseLibreFoyer, countItem, craft, DATA, depenserMembre, deposerBoite, farmTerrain, findMember, jaugeFamille, jaugeMembre, mainCharacter, mangeurs, marcherMembre, placeBoite, poserBloc, poseStatus, fridgeCount, moveToFridge, repasStep, reprendreBloc, reprendreBoite, sourceRepas, ecouterJournal, startNight, testAddHens, testAddWheat, testBatir, testFarmMap, tick, valeurAliment } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, boite, garden, reach, setInv, sleepOnce, test, tireless,
 } from './aide.mjs';
@@ -126,17 +126,6 @@ test('la boîte : 6 aliments différents au plus, 10 de chacun, les lots gardent
   assert(reprendreBloc(s, boite).ok, 'reprise');
   assertEqual([countItem(s, 'boite_nourriture'), boiteCounts(s)], [1, {}]);
   for (const [item, n] of Object.entries(reste)) assertEqual(countItem(s, item), n, item);
-});
-
-test('la boîte ne garde pas au frais : son contenu périme comme l\'inventaire', () => {
-  const { s, boite } = foyerAvecBoite();
-  poserBloc(s, 'boite_nourriture', boite);
-  setInv(s, { carotte: 4 });
-  deposerBoite(s, 'carotte', 4);
-  s.boite.items.carotte[0].nightsLeft = 1;
-  s.nuit = { perdus: {} };
-  assertEqual(spoil(s), { carotte: 4 });
-  assertEqual(boiteCounts(s), {});
 });
 
 test('le réfrigérateur construit : la boîte et son contenu reviennent dans l\'inventaire, la famille mange au frigo', () => {

@@ -88,7 +88,7 @@ test('I9d : l\'amitié est par joueur : parler et offrir ne touchent que celle d
   jouer(s, 'villageois.parler', { id: v.id, n: 1 }, A);
   assertEqual(s.amities[A].pnj[v.id].pts, pa, 'une fois par jour');
   const pomme = 'pomme';
-  s.inventaire[pomme] = [{ qty: 3, nightsLeft: 9 }];
+  s.inventaire[pomme] = [{ qty: 3, origin: 'produit' }];
   const o = jouer(s, 'villageois.offrir', { id: v.id, objet: pomme }, B);
   assert(o.ok, o.error);
   assertEqual([s.amities[A].pnj[v.id].pts, s.amities[B].pnj[v.id].pts, s.amities[B].pnj[v.id].cadeau], [pa, Math.max(0, ACCUEIL + o.points), s.day], 'le cadeau de B est à B');

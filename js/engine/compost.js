@@ -1,13 +1,12 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
-import { addItem, countItem, shelfLife, takeItem } from './inventory.js';
+import { addItem, countItem, isPerishable, takeItem } from './inventory.js';
 import { allPlots, findPlot, isMature, maxStage } from './crops.js';
 import { noterEngrais } from './etoiles.js';
 
 /* ---------- le bac à compost et l'engrais (docs/jeu.md) ----------
    Un bac à compost se fabrique à l'Atelier et se pose dehors comme un bloc (DATA.ATELIER.BLOCS.compost).
-   On y jette des aliments (jeterAuCompost, sa fenêtre) ; chaque nuit, ce qui a périmé (state.nuit.perdus :
-   l'inventaire, la boîte à nourriture, le sac, le réfrigérateur) y va aussi tout seul. COMPOST.PAR_ENGRAIS (1)
+   On y jette des aliments de l'inventaire (jeterAuCompost, sa fenêtre). COMPOST.PAR_ENGRAIS (1)
    aliment fait un engrais, au plus COMPOST.MAX_ENGRAIS par bac ; ils attendent qu'on les prenne : une bulle, comme
    le miel d'une ruche pleine (un tas à ramasser « compost:<case> », js/engine/ramassage.js pickUp). L'engrais
    s'achète aussi à la calèche (OBJETS.engrais.comptoir, market.js isBuyable).
@@ -15,9 +14,6 @@ import { noterEngrais } from './etoiles.js';
    L'engrais se glisse sur les cultures arrosées (des cases violettes sur la carte, comme les bleues de
    l'arrosage) : chacune gagne un cycle tout de suite (un stade), une fois par arrosage (p.engrais, oublié quand
    le cycle s'achève, crops.js growDue).
-
-   La péremption est coupée (DATA.PENALITES.PEREMPTION, B-1) : on y jette aussi soi-même des aliments de
-   l'inventaire (jeterAuCompost, sa fenêtre). Si elle revient, ce qui périme la nuit y va tout seul.
 
    state.composts = { [case]: { matiere } } : un bac vide n'y est pas. */
 
@@ -29,7 +25,7 @@ function etats(state) {
   return state.composts;
 }
 
-// Ce qu'un bac garde au plus (en aliments périmés).
+// Ce qu'un bac garde au plus (en aliments jetés).
 export function capaciteCompost() {
   return C().PAR_ENGRAIS * C().MAX_ENGRAIS;
 }
@@ -41,7 +37,7 @@ export function compostsPoses(state) {
 }
 
 // L'état du bac de `tile` : null (pas de bac), ou { matiere, engrais, reste, niveau, plein }.
-//   matiere : les aliments périmés qu'il garde ; engrais : ceux qu'ils font (à prendre) ;
+//   matiere : les aliments jetés qu'il garde ; engrais : ceux qu'ils font (à prendre) ;
 //   reste : combien d'aliments manquent pour le prochain ; niveau (son image) : 0 vide, 1 moins de la moitié
 //   de ses engrais, 2 la moitié au moins ; plein : il ne prend plus rien.
 export function etatCompost(state, tile) {
@@ -99,34 +95,17 @@ export function compostRepris(state, tile) {
   return { [C().ENGRAIS]: n };
 }
 
-// Étape nocturne (après la péremption, night.js) : ce qui a périmé cette nuit (state.nuit.perdus) va dans les
-// bacs posés, le premier d'abord, tant qu'ils ont de la place. Note state.nuit.composte (le rapport du matin).
-// Renvoie le nombre d'aliments mis au compost.
-export function composter(state) {
+// Étape nocturne (night.js) : l'état d'un bac qui n'est plus posé est oublié.
+export function oublierCompostsRetires(state) {
   const E = etats(state);
   const poses = compostsPoses(state);
-  // (l'état d'un bac qui n'est plus posé est oublié)
   for (const t of Object.keys(E)) if (!poses.includes(Number(t))) delete E[t];
-  const perdus = (state.nuit && state.nuit.perdus) || {};
-  let reste = Object.values(perdus).reduce((s, n) => s + Math.max(0, Math.floor(Number(n) || 0)), 0);
-  let mis = 0;
-  for (const t of poses) {
-    if (reste <= 0) break;
-    const avant = etatCompost(state, t).matiere;
-    const n = Math.min(reste, capaciteCompost() - avant);
-    if (n <= 0) continue;
-    E[t] = { matiere: avant + n };
-    reste -= n;
-    mis += n;
-  }
-  if (state.nuit) state.nuit.composte = (state.nuit.composte || 0) + mis;
-  return mis;
 }
 
-// Ce qui va au compost : un aliment (ce qui se mange, ou ce qui périme), pas une graine.
+// Ce qui va au compost : un aliment (ce qui se mange, ou un aliment frais), pas une graine.
 export function compostable(item) {
   const o = DATA.OBJETS[item];
-  return !!o && o.categorie !== 'graine' && (o.mangeable === true || shelfLife(item) !== null);
+  return !!o && o.categorie !== 'graine' && (o.mangeable === true || isPerishable(item));
 }
 
 // Les aliments de l'inventaire qu'on peut jeter au compost : { item: quantité }.

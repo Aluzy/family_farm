@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/famille.test.mjs (ou node tests/run-tests.mjs famille).
    ========================================================================== */
 
-import { addMember, addPet, adultCount, alertEvents, alertSnapshot, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, canAfford, DATA, dishHappiness, escapeHtml, gestesMax, gestesRestants, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, fridgeNight, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, readyCrops, removeMember, removePet, setMemberProfile, setPetProfile, simulateFromCopy, sleep, spoil, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
+import { addMember, addPet, adultCount, alertEvents, alertSnapshot, averageHappiness, boiteCounts, buildMorningReport, childCount, cleanFirstName, collectLeftovers, bonheurRepas, countItem, createInitialState, canAfford, DATA, dishHappiness, escapeHtml, gestesMax, gestesRestants, meublesBonheur, feedFamily, feedLivestock, chevalNuit, fillSilo, findMember, findPet, findPlot, finishPreparations, getNotifications, growOrchard, harvest, jaugeMembre, layEggs, mangeurs, mealHappinessDelta, memberName, memberPortrait, memberRemovalBlock, memberRoom, newGameFrom, NIGHT_STEPS, nightPower, offlineReport, offlineSnapshot, petIcon, petName, petRoom, pets, petSheets, plant, portraitEmoji, readyCrops, removeMember, removePet, setMemberProfile, setPetProfile, simulateFromCopy, sleep, STATE_VERSION, testAddSeeds, testFillEnergy, testRipenAll, testSetEnergyZero, validFirstName, water, migrate } from '../../js/engine/index.js';
 import { cibleBonheur, platsBonheur, varieteBonheur } from '../../js/engine/bonheur.js';
 import {
   affamer, assert, assertEqual, boite, garden, ml, plantRipe, setInv, sleepOnce, test, versBoite,
@@ -132,10 +132,9 @@ test('profil : un prénom abîmé dans une sauvegarde retombe sur le rôle à l\
   assertEqual(memberPortrait(s, 'adulte-2'), '👩', 'sexe et teinte inconnus : premier sexe, jaune');
 });
 
-test('ordre des étapes nocturnes : ce qui reste à ramasser, repas et santé, ponte (la pousse suit l\'horloge), paille des moutons et des vaches, préparations, puis péremption en dernier', () => {
+test('ordre des étapes nocturnes : ce qui reste à ramasser, repas et santé, ponte (la pousse suit l\'horloge), paille des moutons et des vaches, préparations, l\'énergie du frigo, le Silo', () => {
   // (F2 : plus d'automatisation ni de robot la nuit)
-  assertEqual(NIGHT_STEPS, [collectLeftovers, feedFamily, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, nightPower, fridgeNight, fillSilo, spoil]);
-  assert(NIGHT_STEPS[NIGHT_STEPS.length - 1] === spoil, 'la péremption est toujours la dernière étape');
+  assertEqual(NIGHT_STEPS, [collectLeftovers, feedFamily, layEggs, feedLivestock, chevalNuit, growOrchard, finishPreparations, nightPower, fillSilo]);
 });
 
 test('Dormir : repas de la famille, énergie, pousse et rapport de réveil', () => {
@@ -340,16 +339,15 @@ test('version 1.11 : au plus trois plats différents comptent, les meilleurs', (
 
 test('version 1.11 : les plats mangés dans la journée rendent du bonheur la nuit, les meilleurs d\'abord', () => {
   const s = boite(garden(), { gratin_patates: 5, pain: 3, soupe_legumes: 2, omelette: 2, carotte: 40 });
-  // d'abord ce qui périme le plus tôt (le pain se garde : il n'est pas mangé), à péremption
-  // égale le plat qui rend le plus de bonheur ; au plus 3 plats comptent
+  // d'abord le plat qui rend le plus de bonheur ; au plus 3 plats comptent
   affamer(s);
   sleepOnce(s);
-  assertEqual(Object.keys(s.nuit.mange).sort(), ['carotte', 'gratin_patates', 'omelette', 'soupe_legumes']);
-  // la cible : BASE + les 3 plats (5 + 5 + 3) ; le bonheur en fait VITESSE % du chemin
+  assertEqual(Object.keys(s.nuit.mange).sort(), ['carotte', 'gratin_patates', 'omelette', 'pain', 'soupe_legumes']);
+  // la cible : BASE + les 3 meilleurs plats (gratin, omelette, pain : 5 + 5 + 5) ; le bonheur en fait VITESSE % du chemin
   const C = DATA.BONHEUR.CIBLE, D = DATA.BONHEUR.DEPART;
   const vers = (cible) => Math.round(D + ((cible - D) * C.VITESSE) / 100);
-  assertEqual(averageHappiness(s), vers(C.BASE + 13));
-  assertEqual(s.nuit.bonheur, vers(C.BASE + 13) - D);
+  assertEqual(averageHappiness(s), vers(C.BASE + 15));
+  assertEqual(s.nuit.bonheur, vers(C.BASE + 15) - D);
   // qui a eu faim sans rien trouver vise FAIM plus bas
   const t = garden();
   setInv(t, {});

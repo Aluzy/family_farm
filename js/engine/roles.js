@@ -51,7 +51,7 @@ const PAR_FAMILLE = {
 };
 const PAR_TYPE = {
   'etable.tondre': 'jardinier', 'etable.herbes': 'jardinier', 'etable.place': 'batisseur',
-  'frigo.ranger': 'jardinier', 'frigo.sortir': 'jardinier', 'frigo.toutRanger': 'jardinier', 'frigo.urgent': 'jardinier',
+  'frigo.ranger': 'jardinier', 'frigo.sortir': 'jardinier', 'frigo.toutRanger': 'jardinier',
   'frigo.acheter': 'batisseur', 'frigo.agrandir': 'batisseur',
   // I9c, le port (la grille d'I9e pour lui) : vendre au comptoir, l'ami jardinier. Le visiteur ne vend pas.
   'port.vendre': 'jardinier',

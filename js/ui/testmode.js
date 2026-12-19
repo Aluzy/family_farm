@@ -1,5 +1,5 @@
 import { DATA } from '../engine/catalog.js';
-import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddWheat, testAgeInventory, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSetWear, testSkipAwake, testSleepNights, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
+import { testAddCows, testAddEggs, testAddFlour, testAddFood, testAddHens, testAddOil, testAddPieces, testAddSeeds, testAddSheep, testAddStraw, testAddWheat, testBuildFridge, testBuildSerre, testBuildStations, testBuildVerger, testCompleteChapter, testEmptyBatteries, testFillBatteries, testGoToChapter, testRipenAll, testSetBuildingLevel5, testSetEnergyZero, testFillEnergy, testSkipAwake, testSleepNights, testWoolReady, testAddXp, testSetLevel, testAddItem, testAddRessources, testAddMetaux, testAddBlocs, testAllTools, testBuildAtelier } from '../engine/testmode.js';
 import { levelCount } from '../engine/levels.js';
 import { formatCoins, formatNumber } from '../engine/format.js';
 import { simulateFromCopy } from '../engine/bot.js';
@@ -8,10 +8,9 @@ import { persistState } from './storage.js';
 import { applyResult } from './game-actions.js';
 import { syncJobs } from './loop.js';
 import { refresh } from './render.js';
-import { syncTestDeviceSelect } from './stage-windows.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
-import { chartFrame, itemsText } from './common.js';
+import { chartFrame } from './common.js';
 import { toutCacher, toutVoir } from '../engine/monde-vu.js';
 import { carteMondeVu } from './carte-monde.js';
 
@@ -88,7 +87,6 @@ export function renderTestPanel() {
   const panel = document.getElementById('test-panel');
   panel.hidden = !testMode || !testOpen;
   if (panel.hidden) return;
-  syncTestDeviceSelect();
   syncTestItemSelect();
   // Lot 11 : l'état complet n'est sérialisé que si son volet est déplié.
   if (!document.getElementById('test-state').open) return;
@@ -192,11 +190,6 @@ registerActions({
   'test-food': () => {
     applyResult(testAddFood(state));
   },
-  'test-age': () => {
-    const result = applyResult(testAgeInventory(state));
-    const lost = itemsText(result.perdus);
-    notify(lost ? `Périmés : ${lost}` : 'Rien n\'a péri.');
-  },
   'test-seeds': () => {
     applyResult(testAddSeeds(state));
   },
@@ -224,9 +217,6 @@ registerActions({
   },
   'test-fill-batteries': () => {
     applyResult(testFillBatteries(state));
-  },
-  'test-wear': () => {
-    applyResult(testSetWear(state, document.getElementById('test-device').value, DATA.USURE.PANNE));
   },
   'test-skip-awake': () => {
     applyResult(testSkipAwake(state));

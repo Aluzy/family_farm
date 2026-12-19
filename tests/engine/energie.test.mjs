@@ -4,10 +4,10 @@
    ========================================================================== */
 
 import {
-  awakeMsAtHour, canSleep, clockHours, createInitialState, createNewGame, DATA, deviceStatus, drawEnergy, efficiency, energyStats, formatCoins, formatHour, formatLitres, formatLitresRate, formatSigned, formatWh, formatWhRate, hourOfDay, isBroken, maintainCost, maintainDevice, NIGHT_STEPS, repairCost, repairDevice, sleep, storeEnergy, sunlitMs, testBatir, testFillBatteries, testSetBuildingLevel5, testSetLevel, testSetWear, testSleepNights, tick, toggleDevice, unlockLevel, upgradeDevice,
+  awakeMsAtHour, canSleep, clockHours, createInitialState, createNewGame, DATA, deviceStatus, drawEnergy, energyStats, formatCoins, formatHour, formatLitres, formatLitresRate, formatSigned, formatWh, formatWhRate, hourOfDay, NIGHT_STEPS, sleep, storeEnergy, sunlitMs, testBatir, testFillBatteries, testSetBuildingLevel5, testSetLevel, testSleepNights, tick, toggleDevice, unlockLevel, upgradeDevice,
 } from '../../js/engine/index.js';
 import {
-  assert, assertEqual, farm, kwh, ml, near, test,
+  assert, assertEqual, farm, kwh, ml, test,
 } from './aide.mjs';
 
 /* ---------- Lot 1 : heure, parc électrique, eau, Dormir ---------- */
@@ -58,31 +58,11 @@ test('soleil : le panneau ne produit qu\'entre 7 h et 19 h, au prorata d\'un pas
   assertEqual(deviceStatus(s, s.panneaux[0]).code, 'marche', 'la nuit, il est en marche mais ne produit rien');
 });
 
-test('production réduite par l\'usure (rendement = 100 − ⌊usure ÷ 2⌋ %)', () => {
-  const s = farm();
-  s.panneaux[0].usure = 50; // rendement 75 %
-  tick(s, 10);
-  assertEqual(s.batteries[0].chargeMwh, kwh(0.04 * 0.75 * 10), `charge ${s.batteries[0].chargeMwh}`);
-  const t = farm();
-  t.panneaux[0].usure = 99; // presque en panne : rendement 51 %
-  assertEqual(efficiency(t.panneaux[0]), 51);
-  t.panneaux[0].usure = 81;
-  assertEqual(efficiency(t.panneaux[0]), 60, 'arrondi vers le bas : 81 ÷ 2 = 40');
-});
-
 test('un panneau éteint ne produit rien', () => {
   const s = farm();
   toggleDevice(s, 'panneau-1');
   tick(s, 10);
   assertEqual(s.batteries[0].chargeMwh, 0);
-});
-
-test('capacité utile d\'une batterie = capacité × rendement', () => {
-  const s = farm();
-  s.batteries[0].usure = 99; // rendement 51 %
-  s.panneaux[0].niveau = 5; // 400 Wh/s
-  tick(s, 100); // 40 000 Wh produits, capacité utile 6 000 × 51 % = 3 060 Wh
-  assertEqual(s.batteries[0].chargeMwh, kwh(3.06), `charge ${s.batteries[0].chargeMwh}`);
 });
 
 test('batterie : elle se remplit jusqu\'à sa capacité, rend ce qu\'elle a, coupée elle garde sa charge', () => {
@@ -126,53 +106,6 @@ test('énergie perdue quand toutes les batteries sont coupées', () => {
   assertEqual(s.batteries[0].chargeMwh, 0);
 });
 
-test('usure : +1 point toutes les 2 heures de fonctionnement (60 s)', () => {
-  const s = farm();
-  for (let i = 0; i < 150; i++) tick(s, 0.2); // 30 s : une heure
-  assertEqual([s.panneaux[0].usure, s.panneaux[0].usureMs], [0, 30000], 'une heure de marche : pas encore de point');
-  for (let i = 0; i < 150; i++) tick(s, 0.2); // 60 s
-  assertEqual([s.panneaux[0].usure, s.panneaux[0].usureMs], [1, 0]);
-  assertEqual(s.batteries[0].usure, 1, 'la batterie qui charge s\'use aussi');
-});
-
-test('aucune usure sur un appareil éteint, en panne ou sans énergie', () => {
-  const s = farm();
-  toggleDevice(s, 'panneau-1');
-  toggleDevice(s, 'batterie-1');
-  for (let i = 0; i < 150; i++) tick(s, 0.2);
-  assertEqual(s.panneaux[0].usure, 0, 'panneau éteint');
-  assertEqual(s.batteries[0].usure, 0, 'batterie éteinte');
-  const t = farm();
-  toggleDevice(t, 'panneau-1');
-  for (let i = 0; i < 150; i++) tick(t, 0.2);
-  assertEqual(t.batteries[0].usure, 0, 'batterie sans flux');
-});
-
-test('panne à 100 % : l\'appareil s\'arrête et s\'éteint', () => {
-  const s = farm();
-  s.panneaux[0].usure = 99;
-  s.panneaux[0].usureMs = 40000;
-  tick(s, 30);
-  const p = s.panneaux[0];
-  assertEqual(p.usure, 100);
-  assertEqual(p.allume, false);
-  assertEqual(isBroken(p), true);
-  assertEqual(deviceStatus(s, p).code, 'panne');
-  const charge = s.batteries[0].chargeMwh;
-  tick(s, 10);
-  assertEqual(s.batteries[0].chargeMwh, charge, 'un panneau en panne ne produit plus');
-  assertEqual(toggleDevice(s, 'panneau-1').ok, false, 'on ne rallume pas une panne');
-});
-
-test('seuil « à entretenir » à 70 % d\'usure', () => {
-  const s = farm();
-  s.panneaux[0].usure = 69;
-  assertEqual(deviceStatus(s, s.panneaux[0]).badge, '');
-  s.panneaux[0].usure = 70;
-  assertEqual(deviceStatus(s, s.panneaux[0]).badge, 'À entretenir');
-  assertEqual(energyStats(s).panneauxAEntretenir, 1);
-});
-
 test('améliorer : coûts propres à chaque appareil, refus sans pièces et au niveau 5', () => {
   const s = farm();
   s.pieces = 10;
@@ -191,55 +124,6 @@ test('améliorer : coûts propres à chaque appareil, refus sans pièces et au n
   assertEqual(cost('batterie-1'), [180, 450, 1000, 2200]);
   tick(s, 10);
   assertEqual(s.panneaux[0].prod, kwh(0.4), 'niveau 5 : 400 Wh/s');
-});
-
-test('entretien 20 % et réparation 50 % du prix d\'achat', () => {
-  const s = farm();
-  s.pieces = 1000;
-  const p = s.panneaux[0];
-  p.prix = 72; // un appareil payé 72 (le panneau de départ est offert)
-  assertEqual(maintainCost(p), 15, '20 % de 72 = 14,4, arrondi à 15');
-  assertEqual(repairCost(p), 36);
-  // entretien : remet l'usure à 0
-  p.usure = 80;
-  const before = s.pieces;
-  const r = maintainDevice(s, p.id);
-  assertEqual(r.ok, true);
-  assertEqual(p.usure, 0);
-  assertEqual(before - s.pieces, 15);
-  // entretien inutile sans usure, refusé sur une panne
-  assertEqual(maintainDevice(s, p.id).ok, false);
-  testSetWear(s, p.id, 100);
-  assertEqual(maintainDevice(s, p.id).ok, false);
-  // réparation : uniquement en panne, l'appareil reste éteint
-  const before2 = s.pieces;
-  assertEqual(repairDevice(s, p.id).ok, true);
-  assert(near(before2 - s.pieces, 36));
-  assertEqual(p.usure, 0);
-  assertEqual(p.allume, false);
-  assertEqual(repairDevice(s, p.id).ok, false);
-});
-
-test('entretien et réparation refusés sans pièces', () => {
-  const s = farm();
-  const b = s.batteries[0];
-  b.prix = 96; // une batterie payée 96
-  b.usure = 50;
-  s.pieces = 5;
-  assertEqual(maintainDevice(s, b.id).ok, false);
-  assertEqual(b.usure, 50);
-  testSetWear(s, b.id, 100);
-  assertEqual(repairDevice(s, b.id).ok, false);
-  assertEqual(isBroken(b), true);
-  assertEqual(s.pieces, 5);
-});
-
-test('les appareils de départ sont gratuits à entretenir', () => {
-  const s = farm();
-  s.panneaux[0].usure = 60;
-  assertEqual(maintainCost(s.panneaux[0]), 0);
-  s.pieces = 0;
-  assertEqual(maintainDevice(s, 'panneau-1').ok, true);
 });
 
 test('interrupteur : allume et éteint, id inconnu refusé', () => {
@@ -297,14 +181,9 @@ test('clockHours : la même heure, avec ses minutes, toujours dans [0, 24)', () 
   assertEqual(clockHours({ awakeMs: -50 }), 6);
 });
 
-test('horloge : l\'heure affichée ne change ni l\'usure ni le sommeil', () => {
-  // L'usure garde sa propre « heure de marche » de 30 s : 1 point toutes les 2 heures = 60 s.
-  assertEqual([DATA.TEMPS.SECONDES_HEURE_MARCHE, DATA.USURE.HEURES_PAR_POINT, DATA.TEMPS.EVEIL_MIN_S, DATA.TEMPS.HEURE_REVEIL], [30, 2, 30, 6]);
-  const s = farm();
-  for (let i = 0; i < 299; i++) tick(s, 0.2);
-  assertEqual(s.panneaux[0].usure, 0, '59,8 s de marche : pas encore un point');
-  tick(s, 0.2);
-  assertEqual(s.panneaux[0].usure, 1, '60 s de marche : 1 point, comme avant');
+test('horloge : l\'heure affichée ne change pas le sommeil', () => {
+  assertEqual([DATA.TEMPS.EVEIL_MIN_S, DATA.TEMPS.HEURE_REVEIL], [30, 6]);
+  assertEqual(['SECONDES_HEURE_MARCHE' in DATA.TEMPS, 'USURE' in DATA], [false, false], 'l\'usure est retirée');
   // On peut dormir après 30 s d'éveil, quelle que soit l'heure (30 s = 7 h à 30 s par heure).
   const t = farm();
   t.awakeMs = 29000;
@@ -356,19 +235,15 @@ test('sleep conserve l\'énergie stockée (la nuit ne produit rien)', () => {
   assertEqual(['eau', 'capaciteEau'].filter((k) => k in report), [], 'F6 : plus d\'eau au rapport');
 });
 
-test('rapport de réveil : nuit, énergie, appareils à entretenir ou en panne', () => {
+test('rapport de réveil : la nuit et l\'énergie ; plus d\'appareils à entretenir', () => {
   const s = farm();
-  s.panneaux[0].usure = 75;
   testFillBatteries(s);
-  testSetWear(s, 'batterie-1', 100);
   s.awakeMs = 30000;
   const r = sleep(s);
   assertEqual(r.nuit, 2);
-  assertEqual(r.aEntretenir.map((d) => d.id), ['panneau-1']);
-  assertEqual(r.enPanne.map((d) => d.id), ['batterie-1']);
+  assertEqual(['aEntretenir' in r, 'enPanne' in r], [false, false]);
   assertEqual(s.report, r);
 });
-
 test('ordre des étapes nocturnes : dans l\'ordre, avant le changement de jour', () => {
   const saved = NIGHT_STEPS.splice(0);
   try {
@@ -388,7 +263,7 @@ test('ordre des étapes nocturnes : dans l\'ordre, avant le changement de jour',
   }
 });
 
-test('mode test : appareils au niveau 5, remplissages, usure, nuits', () => {
+test('mode test : appareils au niveau 5, remplissages, nuits', () => {
   const s = farm();
   for (const id of ['panneau', 'batterie']) assert(testSetBuildingLevel5(s, id).ok, id);
   assertEqual([s.panneaux[0].niveau, s.batteries[0].niveau], [5, 5]);
@@ -396,8 +271,6 @@ test('mode test : appareils au niveau 5, remplissages, usure, nuits', () => {
   assertEqual(s.pieces, 350);
   testFillBatteries(s);
   assertEqual(energyStats(s).charge, kwh(100));
-  testSetWear(s, 'batterie-1', 100);
-  assertEqual(isBroken(s.batteries[0]), true);
   testSleepNights(s, 5);
   assertEqual(s.day, 6);
   assertEqual(s.awakeMs, 0);

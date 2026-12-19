@@ -8,7 +8,7 @@ import { clockHours, nightActive } from '../engine/clock.js';
 import { arroseesParLaPluie, brume as brumeDuMoment, pleut } from '../engine/meteo.js';
 import { familyName, mainCharacter, setupPending } from '../engine/depart.js';
 import { nomAffiche } from '../engine/noms.js';
-import { findDevice, isOwned, starterOf } from '../engine/devices.js';
+import { isOwned, starterOf } from '../engine/devices.js';
 import { asperseursPoses, casesDeLAsperseur, sousAsperseur } from '../engine/ile/asperseur.js';
 import { furnitureCount } from '../engine/meubles.js';
 import { fridgeUnits } from '../engine/fridge.js';
@@ -200,23 +200,6 @@ export const STAGE_LIEUX = ['maison', 'etable', 'poulailler', 'moulin', 'serre',
 //   { page, sous, ancre }      : un onglet du menu du bas (et son sous-onglet).
 // `ancre` est l'id de l'élément à amener en haut : on arrive sur la ligne concernée.
 
-// Où se règle un appareil (panne, entretien) : sa propre carte.
-function lieuAppareil(id) {
-  const d = id ? findDevice(state, id) : null;
-  const eau = puitsPose(state) ? { fenetre: 'eau' } : { fenetre: 'installations', ancre: 'bat-eau' };
-  if (!d) return eau;
-  if (d.type === 'panneau') return { ecran: 'panneaux', ancre: `dev-${d.id}` };
-  if (d.type === 'batterie') return { ecran: 'batteries', ancre: `dev-${d.id}` };
-  if (d.type === 'moulin') return { fenetre: 'maison', onglet: 'recettes', ancre: `station-${d.type}` };
-  if (d.type === 'frigo') return { fenetre: 'installations', ancre: 'dev-frigo' };
-  return eau;
-}
-
-// Fenêtre de la carte où ranger une cible (pour les pastilles des étiquettes).
-function fenetreDeCible(c) {
-  return c.fenetre || (c.ecran ? 'maison' : null);
-}
-
 // Parcelles d'un lieu ('potager' ou 'serre') qui attendent un geste, avec les règles des
 // notifications : à arroser, ou mûres .
 function parcellesAFaire(lieu, quoi) {
@@ -233,10 +216,6 @@ function parcellesAFaire(lieu, quoi) {
 function aFaireParLieu() {
   const n = { maison: 0, etable: 0, poulailler: 0, moulin: 0, serre: 0, verger: 0, zone: 0 };
   const snap = alertSnapshot(state);
-  for (const id of snap.panne.concat(snap.entretien)) {
-    const f = fenetreDeCible(lieuAppareil(id));
-    if (f) n[f] += 1;
-  }
   if (snap.batteriesVides) n.maison += 1;
   if (snap.frigoCoupe) n.maison += 1;
   for (const a of getNotifications(state)) {
@@ -259,11 +238,9 @@ function premiereParcelle(lieu, quoi) {
 }
 
 // Où mène une alerte : la cible où elle se règle, à la ligne concernée. `type` est celui
-// de getNotifications() ou de alertEvents() ; `id` l'appareil d'une panne ou d'un entretien.
-export function cibleAlerte(type, id) {
+// de getNotifications() ou de alertEvents().
+export function cibleAlerte(type) {
   switch (type) {
-    case 'peremption': return { page: 'inventaire', sous: 'frais' };
-    case 'panne': case 'entretien': return lieuAppareil(id || alertSnapshot(state)[type][0]);
     case 'batteriesVides': return { ecran: 'batteries' };
     case 'frigoCoupe': return { fenetre: 'installations', ancre: 'dev-frigo' };
     case 'arrosage': case 'recolte': {

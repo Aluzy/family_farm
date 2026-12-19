@@ -197,12 +197,12 @@ export function starterBlock(state, type) {
   return '';
 }
 
-// L'appareil de départ `type` est là (posé : blocs.js), allumé ; son prix (entretien, réparation) est celui de DEPART.ACHATS.
+// L'appareil de départ `type` est là (posé : blocs.js), allumé ; son prix est celui de DEPART.ACHATS.
 export function installStarter(state, type) {
   const obj = starterOf(state, type);
   obj.achete = true;
   obj.allume = true;
-  obj.prix = DATA.DEPART.ACHATS[type]; // entretien et réparation suivent le prix payé
+  obj.prix = DATA.DEPART.ACHATS[type];
   // le panneau : la Zone de culture et la calèche s'ouvrent
   if (farmOpen(state)) unlockTab(state, 'comptoir');
   updateChapters(state);

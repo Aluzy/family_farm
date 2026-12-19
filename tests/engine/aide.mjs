@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import { test } from 'node:test';
-import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, shelfLife, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
+import { makePlot, addItem, awakeMsAtHour, boitePosee, buildFridge, buyCow, buySheep, countItem, createInitialState, DATA, defaultOrigin, findPlot, farmTerrain, growDue, irrigate, maxStage, openStation, plant, plotAtTile, depenserMembre, mangeurs, repasStep, sleep, takeItem, testBatir, testFillBatteries, testGoToChapter, testSetBuildingLevel5, tick, unlockLevel, zoneTile } from '../../js/engine/index.js';
 import { gestesDe, toutVoir } from '../../js/engine/index.js';
 import { absoluteHours, ajouterMeuble, allPlots, canPay, fail, hasHoe, hasTool, marcheFerme, marcheOuvert, meubleRefus, NO_COINS, pay, selectedTool, spend, stadeGagne, toolDef } from '../../js/engine/index.js';
 import { porteeAtelier as porteeAtelierAide } from '../../js/engine/atelier.js';
@@ -226,7 +226,7 @@ export function setInv(s, quantities) {
 export function boite(s, quantities = {}) {
   if (!boitePosee(s)) assert(testBatir(s, 'boite').ok, 'poser la boîte');
   s.boite.items = {};
-  for (const [item, n] of Object.entries(quantities)) if (n > 0) s.boite.items[item] = [{ qty: n, nightsLeft: shelfLife(item), origin: defaultOrigin(item) }];
+  for (const [item, n] of Object.entries(quantities)) if (n > 0) s.boite.items[item] = [{ qty: n, origin: defaultOrigin(item) }];
   return s;
 }
 
@@ -367,7 +367,7 @@ export function coldRoom({ charge = true, lest = 50 } = {}) {
   s.pieces = 5000;
   assert(construireFrigo(reach(s, 'frigo')).ok, 'construire le Réfrigérateur');
   s.frigo.niveau = DATA.FRIGO.CAPACITE.length;
-  if (lest) s.frigo.items.epinard = [{ qty: lest, nightsLeft: shelfLife('epinard'), origin: defaultOrigin('epinard') }];
+  if (lest) s.frigo.items.epinard = [{ qty: lest, origin: defaultOrigin('epinard') }];
   if (charge) testFillBatteries(s);
   s.panneaux[0].allume = false; // seul le frigo consomme, rien ne recharge
   return s;

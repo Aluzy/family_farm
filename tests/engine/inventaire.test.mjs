@@ -1,36 +1,27 @@
 /* ==========================================================================
-   Tests du moteur : Lot 3 : inventaire par lots, péremption, Marché.
+   Tests du moteur : Lot 3 : inventaire par lots, Marché (la péremption est retirée).
    Lancer seul : node --test tests/engine/inventaire.test.mjs (ou node tests/run-tests.mjs inventaire).
    ========================================================================== */
 
-import { addItem, buyItem, buyPrice, countItem, createInitialState, DATA, depenserMembre, expiringSoon, harvest, inventoryCounts, isBuyable, isPerishable, lotsOf, mangerMembre, mangeurs, marketCoef, marketFloor, sellItem, setSeedReserve, shelfLife, sleep, spoil, takeItem, testAddFood, testAgeInventory, testBatir, tick } from '../../js/engine/index.js';
+import { addItem, buyItem, buyPrice, countItem, createInitialState, DATA, depenserMembre, harvest, inventoryCounts, isBuyable, isPerishable, lotsOf, mangerMembre, mangeurs, marketCoef, marketFloor, reparerPartie, sellItem, sleep, takeItem, testAddFood, testBatir, tick } from '../../js/engine/index.js';
 import {
-  affamer, assertEqual, garden, plantRipe, reach, setInv, test, testBase, versBoite,
+  assertEqual, garden, plantRipe, reach, setInv, test, testBase, versBoite,
 } from './aide.mjs';
 
-/* ---------- Lot 3 : inventaire par lots, péremption, Marché ---------- */
+/* ---------- Lot 3 : inventaire par lots, Marché ---------- */
 
 // Compte les unités d'un item selon l'origine de leurs lots.
 function countByOrigin(s, item, origin) {
   return lotsOf(s, item).filter((l) => l.origin === origin).reduce((t, l) => t + l.qty, 0);
 }
 
-test('DATA Lot 3 : conservation en nuits', () => {
-  const c = DATA.CONSERVATION;
-  assertEqual([c.viande_mouton, c.tomate, c.courgette, c.aubergine], [5, 5, 5, 5]);
-  assertEqual([c.oeuf, c.carotte, DATA.CONSERVATION_CATEGORIE.plat], [6, 6, 6]);
-  assertEqual([c.pomme, c.poire, c.pain, c.patate], [7, 7, 7, 7]);
-  // Anciennes viandes : le bœuf se garde comme le mouton ;
-  // la volaille et le lait sont plus fragiles (comme épinard/fraise, 4 nuits).
-  assertEqual([c.viande_boeuf, c.viande_volaille, c.lait], [5, 4, 4]);
-  // ce qui est absent des tables ne périme pas
-  for (const k of ['conserve', 'graine_carotte', 'graine_tomate', 'graine_courgette', 'graine_aubergine']) {
-    assertEqual(shelfLife(k), null, k);
+test('DATA : les aliments frais (l\'onglet Frais, le frigo, le compost) ; rien ne périme', () => {
+  for (const k of ['viande_mouton', 'tomate', 'oeuf', 'carotte', 'pomme', 'pain', 'patate', 'lait', 'ble', 'omelette']) assertEqual(isPerishable(k), true, k);
+  for (const k of ['conserve', 'graine_carotte', 'graine_tomate', 'farine', 'huile', 'laine', 'biere_artisanale', 'confiture_fraises', 'bocal_legumes']) {
     assertEqual(isPerishable(k), false, k);
   }
-  for (const k of ['farine', 'huile', 'laine']) assertEqual(shelfLife(k), null, k);
-  assertEqual(shelfLife('ble'), 10, 'le blé de l\'inventaire périme (celui du Silo, jamais)');
-  assertEqual([shelfLife('carotte'), shelfLife('patate'), shelfLife('tomate')], [6, 7, 5]);
+  assertEqual(DATA.FRAIS_CATEGORIE, ['plat']);
+  assertEqual('CONSERVATION' in DATA, false);
 });
 
 test('DATA Lot 3 : coefficients du Marché', () => {
@@ -42,138 +33,50 @@ test('DATA Lot 3 : coefficients du Marché', () => {
   assertEqual(createInitialState(1).marche, {});
 });
 
-test('lots : un ajout crée un lot à conservation pleine et d\'origine « produit »', () => {
+test('lots : un ajout crée un lot d\'origine « produit »', () => {
   const s = garden();
   addItem(s, 'carotte', 6);
-  assertEqual(lotsOf(s, 'carotte'), [{ qty: 6, nightsLeft: 6, origin: 'produit' }]);
-  addItem(s, 'carotte', 2); // même fraîcheur, même origine : le lot grossit
-  assertEqual(lotsOf(s, 'carotte'), [{ qty: 8, nightsLeft: 6, origin: 'produit' }]);
+  assertEqual(lotsOf(s, 'carotte'), [{ qty: 6, origin: 'produit' }]);
+  addItem(s, 'carotte', 2); // même origine : le lot grossit
+  assertEqual(lotsOf(s, 'carotte'), [{ qty: 8, origin: 'produit' }]);
   addItem(s, 'graine_tomate', 3);
-  assertEqual(lotsOf(s, 'graine_tomate')[0].nightsLeft, null, 'une graine ne périme pas');
+  assertEqual('nightsLeft' in lotsOf(s, 'graine_tomate')[0], false, 'un lot ne compte plus de nuits');
   assertEqual(countItem(s, 'carotte'), 8);
 });
 
-test('lots : les conserves et le kit de départ, origine et conservation', () => {
+test('lots : les conserves et le kit de départ, leur origine', () => {
   const s = createInitialState(1);
-  assertEqual(lotsOf(s, 'conserve'), [{ qty: 160, nightsLeft: null, origin: 'acheté' }], 'les conserves comptent comme achetées');
-  assertEqual(lotsOf(s, 'patate'), [{ qty: 6, nightsLeft: 7, origin: 'produit' }]);
-  assertEqual(lotsOf(s, 'graine_carotte'), [{ qty: 10, nightsLeft: null, origin: 'produit' }]);
+  assertEqual(lotsOf(s, 'conserve'), [{ qty: 160, origin: 'acheté' }], 'les conserves comptent comme achetées');
+  assertEqual(lotsOf(s, 'patate'), [{ qty: 6, origin: 'produit' }]);
+  assertEqual(lotsOf(s, 'graine_carotte'), [{ qty: 10, origin: 'produit' }]);
   addItem(s, 'conserve', 5);
   assertEqual(countByOrigin(s, 'conserve', 'acheté'), 165);
 });
 
-test('retrait : toujours dans le lot le plus ancien', () => {
+test('retrait : toujours dans le premier lot', () => {
   const s = garden();
   setInv(s, {});
-  addItem(s, 'carotte', 5);
-  spoil(s);
-  spoil(s); // ce lot n'a plus que 4 nuits
-  addItem(s, 'carotte', 3); // lot frais : 6 nuits
+  s.inventaire.carotte = [{ qty: 5, origin: 'produit' }, { qty: 3, origin: 'acheté' }]; // deux origines : deux lots
   assertEqual(lotsOf(s, 'carotte'), [
-    { qty: 5, nightsLeft: 4, origin: 'produit' },
-    { qty: 3, nightsLeft: 6, origin: 'produit' },
+    { qty: 5, origin: 'produit' },
+    { qty: 3, origin: 'acheté' },
   ]);
   assertEqual(takeItem(s, 'carotte', 6), 6);
-  assertEqual(lotsOf(s, 'carotte'), [{ qty: 2, nightsLeft: 6, origin: 'produit' }], 'le lot ancien part en entier, puis 1 du frais');
-  assertEqual(takeItem(s, 'carotte', 1), 1);
-  assertEqual(lotsOf(s, 'carotte'), [{ qty: 1, nightsLeft: 6, origin: 'produit' }]);
-  assertEqual(takeItem(s, 'carotte', 9), 1);
+  assertEqual(lotsOf(s, 'carotte'), [{ qty: 2, origin: 'acheté' }], 'le premier lot part en entier, puis 1 du second');
+  assertEqual(takeItem(s, 'carotte', 9), 2);
   assertEqual('carotte' in s.inventaire, false);
 });
 
-test('retrait : un lot frais ajouté après un lot ancien reste derrière lui', () => {
+test('rien ne périme : les nuits passent, les aliments restent', () => {
   const s = garden();
-  setInv(s, {});
-  addItem(s, 'tomate', 2);
-  spoil(s);
-  addItem(s, 'tomate', 4);
-  takeItem(s, 'tomate', 1);
-  assertEqual(lotsOf(s, 'tomate').map((l) => [l.qty, l.nightsLeft]), [[1, 4], [4, 5]]);
-});
-
-test('péremption : chaque nuit retire 1 nuit ; un lot arrivé à 0 est supprimé et noté', () => {
-  const s = garden();
-  setInv(s, { tomate: 4 });
-  for (let i = 0; i < 4; i++) {
-    assertEqual(spoil(s), {}, `nuit ${i + 1} : rien n'est perdu`);
-    assertEqual(lotsOf(s, 'tomate')[0].nightsLeft, 4 - i);
+  setInv(s, { conserve: 100, tomate: 4, carotte: 3 });
+  s.famille.reserve = { tomate: 4, carotte: 3 };
+  for (let i = 0; i < 12; i++) {
+    s.awakeMs = 30000;
+    const r = sleep(s);
+    assertEqual('perimes' in r, false);
   }
-  assertEqual(countItem(s, 'tomate'), 4);
-  assertEqual(spoil(s), { tomate: 4 }, 'la 5e nuit, la tomate a péri');
-  assertEqual(countItem(s, 'tomate'), 0);
-  assertEqual('tomate' in s.inventaire, false);
-  assertEqual(s.nuit.perdus, { tomate: 4 }, 'noté dans le rapport de la nuit');
-});
-
-test('péremption : les durées propres à chaque item (carotte 6, patate 7)', () => {
-  const s = garden();
-  setInv(s, { tomate: 1, carotte: 1, patate: 1 });
-  const lostAt = {};
-  for (let n = 1; n <= 8; n++) {
-    for (const item of Object.keys(spoil(s))) lostAt[item] = n;
-  }
-  assertEqual(lostAt, { tomate: 5, carotte: 6, patate: 7 });
-});
-
-test('péremption : deux lots d\'un même item ne périment pas ensemble', () => {
-  const s = garden();
-  setInv(s, {});
-  addItem(s, 'courgette', 2);
-  for (let i = 0; i < 3; i++) spoil(s);
-  addItem(s, 'courgette', 5);
-  assertEqual(spoil(s), {});
-  assertEqual(spoil(s), { courgette: 2 }, 'seul le lot ancien périme');
-  assertEqual(countItem(s, 'courgette'), 5);
-  assertEqual(lotsOf(s, 'courgette')[0].nightsLeft, 3);
-});
-
-test('péremption : les items qui ne périssent pas restent intacts', () => {
-  const s = garden();
-  setInv(s, { conserve: 30, graine_carotte: 7, graine_tomate: 2 });
-  for (let i = 0; i < 40; i++) assertEqual(spoil(s), {});
-  assertEqual(inventoryCounts(s), { conserve: 30, graine_carotte: 7, graine_tomate: 2 });
-  assertEqual(lotsOf(s, 'conserve')[0].nightsLeft, null);
-});
-
-test('péremption : expiringSoon() repère ce qui périt à la prochaine nuit', () => {
-  const s = garden();
-  setInv(s, { carotte: 3, tomate: 2, conserve: 5 });
-  assertEqual(expiringSoon(s), {});
-  for (let i = 0; i < 4; i++) spoil(s); // tomate : 1 nuit, carotte : 2 nuits
-  assertEqual(expiringSoon(s), { tomate: 2 });
-});
-
-test('Dormir : la péremption est la dernière étape et le rapport nomme les pertes', () => {
-  const s = garden();
-  setInv(s, { conserve: 100, carotte: 4, tomate: 3 });
-  lotsOf(s, 'carotte')[0].nightsLeft = 1;
-  lotsOf(s, 'tomate')[0].nightsLeft = 2;
-  // la réserve empêche la famille de manger ces items avant qu'ils périssent
-  setSeedReserve(s, 'carotte', 4);
-  setSeedReserve(s, 'tomate', 3);
-  s.awakeMs = 30000;
-  const r = sleep(s);
-  assertEqual(r.perimes, { carotte: 4 });
-  assertEqual(r.aPerimer, { tomate: 3 }, 'la tomate périra la nuit suivante');
-  assertEqual(countItem(s, 'carotte'), 0);
-  assertEqual(countItem(s, 'tomate'), 3);
-  // la nuit suivante : plus de perte signalée pour la carotte, la tomate est perdue
-  s.awakeMs = 30000;
-  const r2 = sleep(s);
-  assertEqual(r2.perimes, { tomate: 3 });
-  assertEqual(r2.aPerimer, {});
-});
-
-test('Dormir : ce que la famille mange passe avant la péremption (un lot à 1 nuit est mangé, pas perdu)', () => {
-  const s = garden();
-  setInv(s, { conserve: 100, carotte: 4 });
-  lotsOf(s, 'carotte')[0].nightsLeft = 1;
-  versBoite(s);
-  affamer(s);
-  s.awakeMs = 30000;
-  const r = sleep(s);
-  assertEqual(r.mange.carotte, 4);
-  assertEqual(r.perimes, {});
+  assertEqual([countItem(s, 'tomate'), countItem(s, 'carotte')], [4, 3]);
 });
 
 // L'ordre dans lequel un membre affamé mange (les clés de ce qu'il a mangé, dans l'ordre).
@@ -185,39 +88,11 @@ function ordreRepas(s) {
   return Object.keys(mangerMembre(s, m).mange);
 }
 
-test('ordre de consommation : d\'abord ce qui périme le plus tôt', () => {
-  const s = garden();
-  setInv(s, { conserve: 100, carotte: 2, courgette: 2, tomate: 2 });
-  s.famille.reserve = {};
-  // au départ : tomate et courgette (5 nuits) avant la carotte (6), la courgette (valeur 3) avant la tomate
-  assertEqual(ordreRepas(s), ['courgette', 'tomate', 'carotte', 'conserve']);
-  // la carotte n'a plus que 3 nuits : elle passe en tête
-  const t = garden();
-  setInv(t, { conserve: 100, carotte: 2, courgette: 2, tomate: 2 });
-  lotsOf(t, 'carotte')[0].nightsLeft = 3;
-  assertEqual(ordreRepas(t), ['carotte', 'courgette', 'tomate', 'conserve']);
-});
-
-test('ordre de consommation : à péremption égale, par valeur décroissante ; les conserves en dernier', () => {
+test('ordre de consommation : par valeur décroissante ; les conserves en dernier', () => {
   const s = garden();
   setInv(s, { conserve: 100, tomate: 2, courgette: 2 });
   s.famille.reserve = {};
   assertEqual(ordreRepas(s), ['courgette', 'tomate', 'conserve']);
-});
-
-test('ordre de consommation : dans un item, le lot le plus ancien est mangé d\'abord', () => {
-  const s = garden();
-  setInv(s, { conserve: 100 });
-  s.famille.reserve = {};
-  addItem(s, 'carotte', 5);
-  spoil(s);
-  spoil(s);
-  addItem(s, 'carotte', 60); // 5 carottes à 4 nuits, 60 à 6 nuits
-  versBoite(s);
-  const m = mangeurs(s)[0];
-  depenserMembre(s, m.id, 80);
-  assertEqual(mangerMembre(s, m).mange, { carotte: 40 }, 'de 20 à 100 : 40 carottes de valeur 2');
-  assertEqual(s.boite.items.carotte, [{ qty: 25, nightsLeft: 6, origin: 'produit' }], 'le lot de 4 nuits part en entier, puis 35 du lot frais');
 });
 
 test('Marché : prix d\'achat = prix de vente × coefficient, plancher 1,2', () => {
@@ -343,23 +218,20 @@ test('Marché : achat refusé sans pièces, et un achat multiple s\'arrête quan
   assertEqual(marketCoef(s, 'patate'), 130);
 });
 
-test('Marché : un item acheté arrive avec sa conservation pleine et l\'origine « acheté »', () => {
+test('Marché : un item acheté arrive avec l\'origine « acheté »', () => {
   const s = garden();
   setInv(s, {});
   addItem(s, 'patate', 3);
-  spoil(s);
-  spoil(s); // la patate produite n'a plus que 5 nuits
   s.pieces = 50;
   buyItem(s, 'patate', 2);
   const lots = lotsOf(s, 'patate');
   assertEqual(lots, [
-    { qty: 3, nightsLeft: 5, origin: 'produit' },
-    { qty: 2, nightsLeft: 7, origin: 'acheté' },
+    { qty: 3, origin: 'produit' },
+    { qty: 2, origin: 'acheté' },
   ]);
   assertEqual([countByOrigin(s, 'patate', 'produit'), countByOrigin(s, 'patate', 'acheté')], [3, 2]);
   buyItem(s, 'graine_tomate');
   assertEqual(lotsOf(s, 'graine_tomate').slice(-1)[0].origin, 'acheté');
-  assertEqual(lotsOf(s, 'graine_tomate').slice(-1)[0].nightsLeft, null);
 });
 
 testBase('origine des lots : une récolte donne « produit », le Marché « acheté »', () => {
@@ -375,16 +247,14 @@ testBase('origine des lots : une récolte donne « produit », le Marché « ach
   assertEqual(countItem(s, 'tomate'), 10);
 });
 
-test('vente : retire les lots les plus anciens, refuse sans stock et ignore les quantités folles', () => {
+test('vente : retire le premier lot, refuse sans stock et ignore les quantités folles', () => {
   const s = garden();
   setInv(s, {});
-  addItem(s, 'carotte', 4);
-  spoil(s);
-  addItem(s, 'carotte', 4);
+  addItem(s, 'carotte', 8);
   const r = sellItem(s, 'carotte', 5);
   // Lot 12 : carotte vendue 2 pièces (au lieu de 1) l'unité.
   assertEqual([r.sold, r.gain], [5, 10]);
-  assertEqual(lotsOf(s, 'carotte'), [{ qty: 3, nightsLeft: 6, origin: 'produit' }]);
+  assertEqual(lotsOf(s, 'carotte'), [{ qty: 3, origin: 'produit' }]);
   assertEqual(sellItem(s, 'carotte', 99).sold, 3, 'plafonné au stock');
   assertEqual(sellItem(s, 'carotte', 1).ok, false, 'plus rien à vendre');
   assertEqual(sellItem(s, 'tomate', 0).ok, false);
@@ -416,7 +286,7 @@ test('les 10 nouvelles cultures : récolte stockée dans l\'inventaire, puis ven
   assertEqual([countItem(s, 'oignon'), countItem(s, 'riz'), countItem(s, 'cacao')], [0, 0, 0]);
 });
 
-test('mode test Lot 3 : 20 de chaque aliment, puis vieillissement d\'une nuit', () => {
+test('mode test Lot 3 : 20 de chaque aliment', () => {
   const s = garden();
   setInv(s, { conserve: 5 });
   testAddFood(s);
@@ -457,43 +327,29 @@ test('mode test Lot 3 : 20 de chaque aliment, puis vieillissement d\'une nuit', 
   assertEqual(countItem(s, 'graine_carotte'), 0, 'les graines ne sont pas des aliments');
   assertEqual(countItem(s, 'farine') + countItem(s, 'huile'), 0, 'ni la farine ni l\'huile');
   assertEqual(countItem(s, 'cacao') + countItem(s, 'vanille') + countItem(s, 'cafe') + countItem(s, 'houblon'), 0, 'les cultures de rente non plus');
-  const r = testAgeInventory(s);
-  assertEqual(r.ok, true);
-  assertEqual(r.perdus, {});
-  assertEqual(lotsOf(s, 'carotte')[0].nightsLeft, 5);
-  assertEqual(lotsOf(s, 'patate')[0].nightsLeft, 6);
-  assertEqual(lotsOf(s, 'conserve')[0].nightsLeft, null);
-  assertEqual(lotsOf(s, 'oignon')[0].nightsLeft, 5);
-  assertEqual(lotsOf(s, 'ail')[0].nightsLeft, 6);
-  assertEqual(lotsOf(s, 'riz')[0].nightsLeft, null, 'le riz, comme le blé, ne périme pas');
-  for (let i = 0; i < 4; i++) testAgeInventory(s);
-  // 6e nuit : tomate, courgette, aubergine, viande_mouton, poivron, épinard,
-  // fraise, viande_boeuf, viande_volaille et lait déjà perdus (conservation à
-  // 5 ou 4 nuits), carotte, œuf, oignon (6 nuits) et plats maintenant.
-  // Nouvelles recettes : celles à conservation par défaut (catégorie
-  // « plat », 6 nuits) sont perdues en même temps que les anciens plats ;
-  // fromage_frais (8 nuits) leur survit encore, et biere_artisanale /
-  // confiture_fraises (imperissables) ne sont jamais perdues.
-  const last = testAgeInventory(s);
-  assertEqual(last.perdus, {
-    carotte: 20, oeuf: 20, oignon: 20, omelette: 20, ratatouille: 20, gratin_patates: 20, compote: 20, jus_fruits: 20, tarte_pommes: 20,
-    soupe_legumes: 20, salade_tomates: 20, quiche_epinards: 20, riz_au_lait: 20, pain_ail: 20,
-    tarte_fraises: 20, chocolat_chaud: 20, cafe_boisson: 20, creme_vanille: 20,
-    omelette_champignons: 20, poisson_grille: 20, raclette: 20, creme_marrons: 20, tarte_myrtilles: 20, pain_epices: 20, mayonnaise: 20, quenelle_poisson: 20,
-    ragout: 20, poivrons_farcis: 20, roti_boeuf: 20, poulet_roti_ail: 20,
-  });
-  assertEqual(inventoryCounts(s), {
-    conserve: 25, patate: 20, pomme: 20, poire: 20, tomme_cave: 20, ail: 20, riz: 20, miel: 20, fromage_alpage: 20, chataigne: 20, pain: 20,
-    fromage_frais: 20, confiture_fraises: 20, biere_artisanale: 20, bocal_legumes: 20,
-  });
 });
 
 test('sérialisation JSON : lots et coefficients font l\'aller-retour', () => {
   const s = reach(createInitialState(3), 'marche');
   s.pieces = 100;
   buyItem(s, 'patate', 3);
-  spoil(s);
   const copy = JSON.parse(JSON.stringify(s));
   assertEqual(copy, s);
   assertEqual(marketCoef(copy, 'patate'), 150);
+});
+
+test('sauvegarde d\'avant : les lots perdent leurs nuits et se regroupent ; les appareils, leur usure', () => {
+  const s = garden();
+  s.inventaire.carotte = [{ qty: 2, nightsLeft: 1, origin: 'produit' }, { qty: 3, nightsLeft: 6, origin: 'produit' }, { qty: 1, nightsLeft: 4, origin: 'acheté' }];
+  s.inventaire.tomate = [{ qty: 4, nightsLeft: 2, origin: 'produit', etoiles: 2 }, { qty: 1, nightsLeft: 5, origin: 'produit' }];
+  s.panneaux[0].usure = 100;
+  s.panneaux[0].usureMs = 1200;
+  s.panneaux[0].allume = false;
+  s.nuit.perdus = { pomme: 3 };
+  const r = reparerPartie(JSON.parse(JSON.stringify(s)));
+  const t = r.state || r;
+  assertEqual(t.inventaire.carotte, [{ qty: 5, origin: 'produit' }, { qty: 1, origin: 'acheté' }]);
+  assertEqual(t.inventaire.tomate, [{ qty: 1, origin: 'produit' }, { qty: 4, origin: 'produit', etoiles: 2 }]);
+  assertEqual(['usure' in t.panneaux[0], 'usureMs' in t.panneaux[0], t.panneaux[0].allume], [false, false, true], 'en panne, il se rallume');
+  assertEqual('perdus' in t.nuit, false);
 });

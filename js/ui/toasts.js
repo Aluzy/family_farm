@@ -1,11 +1,8 @@
 import { DATA } from '../engine/catalog.js';
-import { findDevice } from '../engine/devices.js';
 import { alertEvents, alertSnapshot } from '../engine/alerts.js';
-import { formatNumber } from '../engine/format.js';
 import { state } from './store.js';
 import { tel } from './consent.js';
 import { cibleAlerte } from './stage.js';
-import { deviceName } from './ferme.js';
 import { cumulSuivant } from './notif-cumul.js';
 import { son } from './son.js';
 
@@ -152,11 +149,7 @@ export function showToast(message, options) {
 }
 
 function alertMessage(ev) {
-  const d = ev.id ? findDevice(state, ev.id) : null;
-  const name = d ? deviceName(d) : '';
   switch (ev.type) {
-    case 'panne': return `⛔ ${name} en panne : il faut le réparer.`;
-    case 'entretien': return `⚠️ ${name} : usure à ${formatNumber(DATA.USURE.SEUIL_ENTRETIEN)} %, pense à l'entretenir.`;
     case 'batteriesVides': return '🔋 Batterie vide : les machines et les ateliers attendent le soleil.';
     case 'frigoCoupe': return '🧊 Réfrigérateur hors tension : il manque d\'énergie.';
     case 'pailleManque': return `${DATA.OBJETS[DATA.PATURAGE.NOURRITURE].icone} Il manque de la paille pour les animaux cette nuit : fauche l'herbe haute (la faux en main) et jette ses fibres dans la botteleuse.`;
@@ -173,7 +166,7 @@ export function watchAlerts() {
       const msg = alertMessage(ev);
       if (!msg || t - (lastAlertAt.get(msg) || 0) < ALERT_REPEAT_MS) continue;
       lastAlertAt.set(msg, t);
-      notify(msg, { kind: 'alerte', cible: cibleAlerte(ev.type, ev.id) });
+      notify(msg, { kind: 'alerte', cible: cibleAlerte(ev.type) });
       tel('alert', ev.type);
     }
   }

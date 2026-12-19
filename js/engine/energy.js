@@ -1,6 +1,6 @@
 import { DATA } from './catalog.js';
 import {
-  allDevices, batteryCapacity, drawsPower, isBroken, needsService, panelOutput, perSecond, perTick,
+  batteryCapacity, panelOutput, perSecond, perTick,
   storageCapacity, storedEnergy, sunlitMs,
 } from './devices.js';
 import { runFridge } from './fridge.js';
@@ -14,7 +14,6 @@ import { pluieSurLaFerme } from './meteo.js';
 import { runChaines } from './chaines.js';
 import { advanceNight, finDuSommeilJour, heureDeDormir, nightSpeed, vitesseSommeil } from './night.js';
 import { repasStep } from './repas.js';
-import { penalite } from './inventory.js';
 import { avancerTaches } from './taches.js';
 import { avancerAchats } from './bourse.js';
 import { avancerCommerces } from './artisans.js';
@@ -23,13 +22,13 @@ import { enLot } from './blocs.js';
 
 /* ---------- énergie : stockage et prélèvement ---------- */
 
-// Range `energy` mWh dans les batteries allumées et non en panne, l'une après
+// Range `energy` mWh dans les batteries allumées, l'une après
 // l'autre dans l'ordre de la liste. Renvoie ce qui n'a rentré nulle part.
 export function storeEnergy(state, energy) {
   let rest = energy;
   for (const b of state.batteries) {
     if (rest <= 0) break;
-    if (!b.allume || isBroken(b)) continue;
+    if (!b.allume) continue;
     const room = Math.max(0, batteryCapacity(b) - b.chargeMwh);
     const added = Math.min(room, rest);
     if (added > 0) {
@@ -56,7 +55,7 @@ export function drawEnergy(state, energy) {
   for (let i = state.batteries.length - 1; i >= 0; i--) {
     if (rest <= 0) break;
     const b = state.batteries[i];
-    if (!b.allume || isBroken(b)) continue;
+    if (!b.allume) continue;
     const taken = Math.min(b.chargeMwh, rest);
     if (taken > 0) {
       b.chargeMwh -= taken;
@@ -90,9 +89,8 @@ export const CONSUMERS = [
 /* ---------- la boucle de simulation ---------- */
 
 // Avance la simulation de dt secondes (converties en ms entières) : flux
-// (production, stockage, consommation, préparations), usure, puis le temps d'éveil.
-// Lot 11 : les trois phases sont séparées pour que la progression hors-ligne
-// réutilise exactement les mêmes flux, sans l'usure (voir simulateOffline).
+// (production, stockage, consommation, préparations), puis le temps d'éveil.
+// Lot 11 : la progression hors-ligne réutilise exactement les mêmes flux (voir simulateOffline).
 // `horlogeArretee` (le départ, l'histoire ou une bulle d'aide à l'écran) : tout
 // continue de tourner, mais l'heure n'avance pas.
 export function tick(state, dt, horlogeArretee = false) {
@@ -121,17 +119,15 @@ function tickEnLot(state, dtMs, horlogeArretee) {
   return state;
 }
 
-// Un pas de jour de la ferme, le même pour tick, simulateOffline et advanceHours : flux, usure (`usure`), puis, si l'heure avance (`horloge`), le temps d'éveil
+// Un pas de jour de la ferme, le même pour tick, simulateOffline et advanceHours : flux, puis, si l'heure avance (`horloge`), le temps d'éveil
 // (plafonné à `eveilMax`) et ce qui suit l'horloge : pousse, asperseurs.
 // Enfin le record d'énergie stockée (Lot 9). Ni nuit, ni repas : chaque appelant s'en charge.
 export function farmStep(state, dtMs, opts) {
   // (I9g : ce qui parcourt les blocs, en lot : aucun bloc ne change pendant un pas, blocs.js enLot)
   enLot(state, () => pasDeFerme(state, dtMs, opts));
 }
-function pasDeFerme(state, dtMs, { usure = true, horloge = true, eveilMax = Infinity } = {}) {
+function pasDeFerme(state, dtMs, { horloge = true, eveilMax = Infinity } = {}) {
   flowStep(state, dtMs);
-  // (B-1 : PENALITES.USURE coupée, les appareils ne s'usent plus)
-  if (usure && penalite('USURE')) wearStep(state, dtMs);
 
   // e. temps d'éveil (l'heure s'en déduit) ; les plantes suivent l'horloge
   if (horloge) {
@@ -156,13 +152,13 @@ function flowStep(state, dtMs) {
     b.sortie = 0;
   }
 
-  // a. production : le panneau allumé et non en panne, seulement au soleil
+  // a. production : le panneau allumé, seulement au soleil
   // (version 1.6 : de 7 h à 19 h ; un pas qui chevauche 7 h ou 19 h produit au prorata)
   let produced = 0;
   const sun = sunlitMs(state.awakeMs, dtMs);
   for (const p of state.panneaux) {
     p.prod = 0;
-    if (p.allume && !isBroken(p) && sun > 0) {
+    if (p.allume && sun > 0) {
       const e = perTick(panelOutput(p), sun);
       produced += e;
       p.prod = perSecond(e, dtMs);
@@ -191,56 +187,28 @@ function flowStep(state, dtMs) {
   }
 }
 
-// Phase d de tick : l'usure, seulement pour un appareil qui a réellement
-// fonctionné pendant le pas (d'après les puissances laissées par flowStep).
-export function wearStep(state, dtMs) {
-  const msParPoint = Math.floor(DATA.USURE.HEURES_PAR_POINT * DATA.TEMPS.SECONDES_HEURE_MARCHE * 1000);
-  for (const d of allDevices(state)) {
-    let worked = false;
-    if (d.type === 'panneau') worked = d.prod > 0;
-    else if (d.type === 'batterie') worked = d.entree > 0 || d.sortie > 0;
-    else if (drawsPower(d.type)) worked = d.conso > 0; // Lots 5 et 8 : il tourne vraiment
-    if (!worked) continue;
-    d.usureMs = (d.usureMs || 0) + dtMs;
-    const points = Math.floor(d.usureMs / msParPoint);
-    d.usureMs -= points * msParPoint;
-    d.usure = Math.min(DATA.USURE.PANNE, d.usure + points);
-    if (isBroken(d)) {
-      d.usure = DATA.USURE.PANNE;
-      d.allume = false;
-    }
-  }
-}
-
 /* ---------- synthèses pour l'interface (fonctions pures) ---------- */
 
 export function energyStats(state) {
-  const producing = state.panneaux.filter((p) => p.allume && !isBroken(p));
+  const producing = state.panneaux.filter((p) => p.allume);
   const s = {
     production: state.panneaux.reduce((t, p) => t + p.prod, 0),
     panneauxEnMarche: producing.length,
     panneauxTotal: state.panneaux.length,
-    panneauxAEntretenir: state.panneaux.filter(needsService).length,
-    panneauxEnPanne: state.panneaux.filter(isBroken).length,
     charge: storedEnergy(state),
     capacite: storageCapacity(state),
     entree: state.batteries.reduce((t, b) => t + b.entree, 0),
     sortie: state.batteries.reduce((t, b) => t + b.sortie, 0),
-    batteriesAEntretenir: state.batteries.filter(needsService).length,
-    batteriesEnPanne: state.batteries.filter(isBroken).length,
   };
   s.net = s.entree - s.sortie;
   return s;
 }
 
-// État affichable d'un appareil : { code, label, badge }.
+// État affichable d'un appareil : { code, label }.
 export function deviceStatus(state, d) {
   let code;
   let label;
-  if (isBroken(d)) {
-    code = 'panne';
-    label = 'En panne';
-  } else if (!d.allume) {
+  if (!d.allume) {
     code = 'arret';
     label = 'À l\'arrêt';
   } else if (d.type === 'panneau') {
@@ -262,5 +230,5 @@ export function deviceStatus(state, d) {
     else if (d.conso > 0) { code = 'marche'; label = 'En marche'; }
     else { code = 'attente'; label = 'En pause : énergie manquante'; }
   } else { code = 'marche'; label = 'En marche'; }
-  return { code, label, badge: needsService(d) ? 'À entretenir' : '' };
+  return { code, label };
 }

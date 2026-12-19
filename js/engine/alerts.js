@@ -1,7 +1,6 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { allDevices, fail, isBroken, needsService } from './devices.js';
-import { expiringSoon } from './inventory.js';
+import { fail } from './devices.js';
 import { availableEnergy } from './fridge.js';
 import { allPlots, isMature } from './crops.js';
 import { hensToFeed, sheepToShear, strawMissing } from './animals.js';
@@ -10,27 +9,22 @@ import { createNewGame } from './depart.js';
 
 /* ---------- Lot 11 : alertes (notifications de l'interface) ---------- */
 
-// Photo des situations qui méritent une notification : appareils en panne ou à
-// entretenir, batteries vides, réfrigérateur allumé mais sans courant, paille
+// Photo des situations qui méritent une notification : batteries vides, réfrigérateur allumé mais sans courant, paille
 // insuffisante pour nourrir les moutons et les vaches cette nuit (version 1.1).
 export function alertSnapshot(state) {
   const f = state.frigo;
   const d = f && f.construit ? f.appareil : null;
   return {
-    panne: allDevices(state).filter(isBroken).map((x) => x.id),
-    entretien: allDevices(state).filter(needsService).map((x) => x.id),
-    batteriesVides: state.batteries.some((b) => b.allume && !isBroken(b)) && availableEnergy(state) <= EPS,
-    frigoCoupe: !!(d && d.allume && !isBroken(d) && !f.alimente),
+    batteriesVides: state.batteries.some((b) => b.allume) && availableEnergy(state) <= EPS,
+    frigoCoupe: !!(d && d.allume && !f.alimente),
     pailleManque: strawMissing(state) > 0,
   };
 }
 
 // Ce qui vient d'arriver entre deux photos : [{ type, id? }], type parmi
-// 'panne', 'entretien', 'batteriesVides', 'frigoCoupe', 'pailleManque'.
+// 'batteriesVides', 'frigoCoupe', 'pailleManque'.
 export function alertEvents(before, after) {
   const events = [];
-  for (const id of after.panne) if (!before.panne.includes(id)) events.push({ type: 'panne', id });
-  for (const id of after.entretien) if (!before.entretien.includes(id)) events.push({ type: 'entretien', id });
   if (after.batteriesVides && !before.batteriesVides) events.push({ type: 'batteriesVides' });
   if (after.frigoCoupe && !before.frigoCoupe) events.push({ type: 'frigoCoupe' });
   if (after.pailleManque && !before.pailleManque) events.push({ type: 'pailleManque' });
@@ -53,11 +47,8 @@ export function getNotifications(state) {
   const snap = alertSnapshot(state);
 
   // 1 : la ferme s'arrête ou la famille risque de manquer.
-  add('panne', 1, '🔧', snap.panne.length, '1 appareil en panne', '{n} appareils en panne');
   add('batteriesVides', 1, '🔋', snap.batteriesVides ? 1 : 0, 'Batterie vide', 'Batterie vide');
   add('frigoCoupe', 1, '❄️', snap.frigoCoupe ? 1 : 0, 'Réfrigérateur sans courant', 'Réfrigérateur sans courant');
-  const perissent = Object.values(expiringSoon(state)).reduce((t, n) => t + n, 0);
-  add('peremption', 1, '⏳', perissent, '1 aliment périra cette nuit', '{n} aliments périront cette nuit');
 
   // 2 : à faire aujourd'hui pour que la nuit se passe bien.
   const plots = allPlots(state).filter((p) => p.culture);
@@ -69,7 +60,6 @@ export function getNotifications(state) {
   // Version 1.1 : les moutons et les vaches mangent de la paille chaque nuit.
   const paille = strawMissing(state);
   add('paille', 2, DATA.OBJETS[DATA.PATURAGE.NOURRITURE].icone, paille, 'Il manque de la paille : 1 de plus pour nourrir les animaux cette nuit', 'Il manque de la paille : {n} de plus pour nourrir les animaux cette nuit');
-  add('entretien', 2, '🛠️', snap.entretien.length, '1 appareil à entretenir', '{n} appareils à entretenir');
 
   // 3 : récoltes et tontes prêtes.
   const mures = plots.filter((p) => isMature(p)).length;

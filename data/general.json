@@ -27,15 +27,12 @@
       "INVENTAIRE": { "conserve": 160, "graine_carotte": 10, "patate": 6, "graine_tomate": 4 }
     },
     "//PRIX_APPAREIL": [
-      "Les appareils de départ sont offerts : prix d'achat 0, donc entretien",
-      "et réparation gratuits pour eux (l'entretien vaut 20 % du prix d'achat)."
+      "Les appareils de départ sont offerts : prix d'achat 0."
     ],
     "PRIX_APPAREIL": 0
   },
   "//TEMPS": [
     "Temps : la journée commence à 6 h au réveil.",
-    "SECONDES_HEURE_MARCHE : durée d'une « heure de marche » des appareils (usure,",
-    "voir USURE.HEURES_PAR_POINT). Ne pas la changer pour régler l'horloge.",
     "SECONDES_PAR_HEURE : l'horloge affichée au joueur avance d'une heure",
     "toutes les 30 s d'éveil (version 1.21 ; 18 s depuis la 1.1.3, 5 s auparavant). Voir hourOfDay()",
     "et clockHours().",
@@ -58,7 +55,7 @@
     "Couché avant la nuit (HEURE_NUIT), le soir défile en accéléré jusqu'à elle ; encore couché au réveil",
     "(HEURE_REVEIL), le matin aussi, jusqu'à HEURE_LEVER, où il se lève tout seul (night.js goToSleep, seLever)."
   ],
-  "TEMPS": { "HEURE_REVEIL": 6, "SECONDES_HEURE_MARCHE": 30, "SECONDES_PAR_HEURE": 30, "EVEIL_MIN_S": 30, "HEURE_NUIT": 22, "SECONDES_PAR_HEURE_SOMMEIL": 3, "POUSSE_HEURES": 24, "ARROSAGE_HEURE": 7, "ARROSAGE_S": 9, "HEURE_COUCHER": 20, "HEURE_LEVER": 7 },
+  "TEMPS": { "HEURE_REVEIL": 6, "SECONDES_PAR_HEURE": 30, "EVEIL_MIN_S": 30, "HEURE_NUIT": 22, "SECONDES_PAR_HEURE_SOMMEIL": 3, "POUSSE_HEURES": 24, "ARROSAGE_HEURE": 7, "ARROSAGE_S": 9, "HEURE_COUCHER": 20, "HEURE_LEVER": 7 },
   "//FAMILLE": "Famille (sections 1.1, 1.4, 6.9 et 8.8 ; version 1.8 : plus de santé).",
   "FAMILLE": {
     "//MEMBRES": [
@@ -276,28 +273,25 @@
     "MAX_S secondes, par pas de PAS_S secondes. Seuls avancent les flux (panneau",
     "et batterie, pompe, moulin, presse, consommation du réfrigérateur) et les",
     "préparations en cours ; aucune nuit ne passe. Ce temps compte comme temps",
-    "d'éveil. USURE : les appareils s'usent-ils hors-ligne ? Non (décision du",
-    "Lot 11 : 8 h réelles valent 960 heures de jeu, soit +480 points d'usure).",
+    "d'éveil.",
     "ECRAN_S : absence minimale, en secondes, pour afficher « Ravi de te revoir ! »."
   ],
   "HORS_LIGNE": {
     "//MAX_S": "= 8 * 3600",
     "MAX_S": 28800,
     "PAS_S": 5,
-    "USURE": false,
     "ECRAN_S": 60
   },
   "//PENALITES": [
     "B-1 (décision F.5 : garder les systèmes « survie », sans pénalité) : chaque pénalité d'absence ou",
-    "d'oubli, coupée (false) ou rétablie (true). PEREMPTION : les aliments (inventaire, boîte, sac, frigo",
-    "sans courant) perdent une nuit de conservation chaque nuit et disparaissent à 0. USURE : les appareils",
-    "s'usent en marchant (rendement, entretien, panne). BONHEUR_BAISSE : la nuit, le bonheur de la famille",
+    "d'oubli, coupée (false) ou rétablie (true). (La péremption et l'usure sont retirées du jeu.)",
+    "BONHEUR_BAISSE : la nuit, le bonheur de la famille",
     "peut baisser vers sa cible (sinon il ne fait que monter). NUIT_SANS_DORMIR : une nuit venue seule (le",
     "joueur n'a pas touché « Dormir ») ne rend pas l'énergie (sinon elle la rend, s'il y a un couchage). SERIE_REMISE : la",
     "série de pontes du chapitre repart de zéro après une nuit sans œuf (sinon les nuits se cumulent).",
     "RATION_PERDUE : la ration entamée des poules se perd la nuit."
   ],
-  "PENALITES": { "PEREMPTION": false, "USURE": false, "BONHEUR_BAISSE": false, "NUIT_SANS_DORMIR": false, "SERIE_REMISE": false, "RATION_PERDUE": false },
+  "PENALITES": { "BONHEUR_BAISSE": false, "NUIT_SANS_DORMIR": false, "SERIE_REMISE": false, "RATION_PERDUE": false },
   "//AIDE": ["Première partie : bulles d'aide, dans cet ordre. La dernière (« dormir »)", "se ferme aussi d'elle-même à la première nuit."],
   "AIDE": { "ETAPES": ["eau", "potager", "dormir"] },
   "//DIDACTICIEL": [

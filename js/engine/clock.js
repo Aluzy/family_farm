@@ -11,8 +11,7 @@ export function awakeRequired() {
 // Heure de la journée (0 à 23) : 6 h au réveil, +1 heure toutes les
 // SECONDES_PAR_HEURE secondes d'éveil (30 s). À 22 h la nuit se déroule d'elle-même
 // (bedtimeDue : c'est l'interface qui lance sleep(), jeu ouvert). Si rien ne
-// la lance, l'horloge repasse à 0 h et continue. (L'usure des appareils a sa
-// propre « heure de marche », SECONDES_HEURE_MARCHE : voir wearStep().)
+// la lance, l'horloge repasse à 0 h et continue.
 export function hourOfDay(state) {
   if (nightActive(state)) return Math.floor(clockHours(state));
   const hours = Math.floor(state.awakeMs / (DATA.TEMPS.SECONDES_PAR_HEURE * 1000));

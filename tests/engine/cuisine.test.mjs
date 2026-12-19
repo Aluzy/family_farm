@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/cuisine.test.mjs (ou node tests/run-tests.mjs cuisine).
    ========================================================================== */
 
-import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, harvest, harvestAll, ingredientOptions, isBroken, isBuyable, isPerishable, lotsOf, maintainCost, maintainDevice, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, pastureCost, plant, productionItemKeys, queueCapacity, ameliorerStation, niveauStation, prixNiveauStation, stopCurrent, recipeStatus, repairCost, repairDevice, scaleEnergie, sellableCount, sellItem, sellPrice, shelfLife, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testSetWear, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
+import { addItem, allDevices, boiteCounts, buildStation, buyItem, buyPasture, buyPrice, buySheep, cancelMilling, cancelQueued, countItem, createInitialState, DATA, depenserMembre, deposerBoite, deviceStatus, dishEnergy, dishPrice, feedAllHens, findDevice, findPlot, fridgeCount, fridgeRate, fridgeUnits, harvest, harvestAll, ingredientOptions, isBuyable, isPerishable, lotsOf, mangerMembre, mangeurs, marketCoef, millPending, millTimeLeft, moveToFridge, pastureCost, plant, productionItemKeys, queueCapacity, ameliorerStation, niveauStation, prixNiveauStation, stopCurrent, recipeStatus, scaleEnergie, sellableCount, sellItem, sellPrice, simulateOffline, sleep, startMilling, startRecipe, storeWheat, taskTimeLeft, testAddEggs, testAddFlour, testAddHens, testAddOil, testAddSeeds, testAddWheat, testBatir, testBuildStations, testSetLevel, testWoolReady, tick, toggleDevice, unlockLevel, upgradeCost, upgradeDevice, valeurAliment, waterAll, wheatForHens, wheatTotal, prixIle, roundPct, encaisserVente } from '../../js/engine/index.js';
 import {
   avecPuits, affamer, assert, assertEqual, construireFrigo, atelier, boite, coldRoom, farm, fillSheep, garden, gestesFaits, kwh, matin, ml, pature, plantRipe, ranch, reach, runFor, setInv, sleepOnce, test,
 } from './aide.mjs';
@@ -280,12 +280,11 @@ test('Lot 13 : farine et pain se vendent deux fois leur ancien prix', () => {
   assertEqual(buyPrice(garden(), 'farine'), Math.ceil(prixIle('farine') * 1.2), 'prix d\'achat = prix de vente × coefficient (120 %, arrondi au-dessus)');
 });
 
-test('les plats se gardent 6 nuits (le pain 7) ; la farine et l\'huile ne périment pas', () => {
-  for (const id of ['omelette', 'ratatouille', 'gratin_patates', 'ragout', 'compote', 'tarte_pommes']) {
-    assertEqual(shelfLife(id), 6, id);
+test('les plats et le pain sont des aliments frais ; la farine et l\'huile non', () => {
+  for (const id of ['omelette', 'ratatouille', 'gratin_patates', 'ragout', 'compote', 'tarte_pommes', 'pain']) {
+    assertEqual(isPerishable(id), true, id);
   }
-  assertEqual(shelfLife('pain'), 7);
-  assertEqual([shelfLife('farine'), shelfLife('huile')], [null, null]);
+  assertEqual([isPerishable('farine'), isPerishable('huile')], [false, false]);
 });
 
 /* ---------- nouvelles recettes ---------- */
@@ -368,22 +367,9 @@ test('4 recettes de luxe : prix ×3 sur les ingrédients (pas le coefficient ×1
   }
 });
 
-test('bière artisanale : ne périme pas (comme le blé/la farine/la laine), contrairement aux autres plats', () => {
-  assertEqual(shelfLife('biere_artisanale'), null);
-  assertEqual(isPerishable('biere_artisanale'), false);
-  const s = atelier();
-  setInv(s, { biere_artisanale: 5 });
-  assertEqual(lotsOf(s, 'biere_artisanale')[0].nightsLeft, null);
-});
-
-test('confiture de fraises : se conserve bien, imperissable comme une conserve', () => {
-  assertEqual(shelfLife('confiture_fraises'), null);
-  assertEqual(isPerishable('confiture_fraises'), false);
-});
-
-test('fromage frais : se conserve mieux que le lait cru (8 nuits contre 4)', () => {
-  assertEqual(shelfLife('fromage_frais'), 8);
-  assert(shelfLife('fromage_frais') > shelfLife('lait'), 'plus long que le lait cru');
+test('bière artisanale et confiture de fraises : pas des aliments frais, contrairement aux autres plats', () => {
+  assertEqual([isPerishable('biere_artisanale'), isPerishable('confiture_fraises')], [false, false]);
+  assertEqual([isPerishable('fromage_frais'), isPerishable('lait')], [true, true]);
 });
 
 test('nouvelles recettes : chacune se prépare quand ses conditions sont remplies', () => {
@@ -450,10 +436,10 @@ test('F2 : toutes les recettes sont libres, aucune ne passe plus par l\'arbre (l
   const s = atelier();
   setInv(s, { pain: 1, ail: 1, huile: 1 });
   assertEqual(recipeStatus(s, 'pain_ail').code === 'verrouillee', false);
-  // bocal de légumes : 4 légumes d'une même sorte, ne périme pas ; il se fait sur une chaîne de production
+  // bocal de légumes : 4 légumes d'une même sorte, pas un aliment frais ; il se fait sur une chaîne de production
   // (js/engine/chaines.js), pas en cuisine
   assertEqual(startRecipe(s, 'bocal_legumes').ok, false, 'pas en cuisine');
-  assertEqual([shelfLife('bocal_legumes'), DATA.OBJETS.bocal_legumes.energie], [null, 40]);
+  assertEqual([isPerishable('bocal_legumes'), DATA.OBJETS.bocal_legumes.energie], [false, 40]);
 });
 
 test('F2 : le niveau du Four et de la Cuisine, une place de file de plus contre des pièces', () => {
@@ -696,7 +682,7 @@ test('version 1.1 : plus aucune recette ne demande de viande, les anciens plats 
     assertEqual(DATA.RECETTES[id], undefined, `${id} n'est plus une recette`);
     const it = DATA.OBJETS[id];
     assertEqual([it.categorie, it.plat, it.mangeable, it.retire], ['plat', true, true, true], id);
-    assertEqual([isBuyable(id), shelfLife(id)], [false, 6], `${id} : ne s'achète pas, se garde comme un plat`);
+    assertEqual([isBuyable(id), isPerishable(id)], [false, true], `${id} : ne s'achète pas, un aliment frais comme un plat`);
   }
   assertEqual(PLATS_RETIRES.map((id) => [DATA.OBJETS[id].energie, DATA.OBJETS[id].prix]), [[144, 36], [81, 26], [144, 36], [75, 23]], 'énergie et prix d\'avant');
   assertEqual(Object.keys(DATA.PLATS_RETIRES), PLATS_RETIRES);
@@ -900,7 +886,6 @@ test('Dormir : le plat fini pendant la nuit se mange à partir du repas suivant'
   const r = sleep(s);
   assertEqual(r.mange.pain, undefined, 'pas mangé ce jour-là : il cuit');
   assertEqual(countItem(s, 'pain'), 1);
-  assertEqual(lotsOf(s, 'pain')[0].nightsLeft, 6, 'le pain vieillit d\'une nuit comme les œufs pondus');
   assert(deposerBoite(s, 'pain').ok, 'mis dans la boîte');
   affamer(s);
   s.awakeMs = 30000;

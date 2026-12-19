@@ -152,8 +152,8 @@ Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; 
   l'île. On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
   tout ce qui se mange se trouve dans la nature.
 - **La tente** se pose au sol ; posée, la famille y dort (`ILE.PARTIE.TENTE.places` = 4).
-- **Le repas du soir** : la famille mange ce qui est rangé (la boîte à nourriture, le réfrigérateur), d'abord ce qui
-  périme le plus tôt, et commence par un exemplaire de chacun des **3 meilleurs plats** disponibles.
+- **Le repas du soir** : la famille mange ce qui est rangé (la boîte à nourriture, le réfrigérateur), les aliments frais
+  avant ce qui se garde (conserves, bocaux), et commence par un exemplaire de chacun des **3 meilleurs plats** disponibles.
 - **Le bonheur** de chacun (0 à 100, départ 60) vise une cible : les plats du repas la font monter (Cuisine +3,
   Four +5, +2 avec huile ou fruit, +4 avec cacao, café ou vanille ; 3 plats différents au plus), la faim la fait
   baisser, les meubles et la variété aussi comptent (`BONHEUR.CIBLE`). Le bonheur joue sur l'amitié, pas sur les gestes (F20).
@@ -233,7 +233,7 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 ### 4.3 L'énergie et l'eau (l'automatisation)
 
 Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseur.js` ; les réglages : `RESEAU`,
-`SOLEIL`, `USURE` (`data/general.json`). Débloqués au niveau 6, avec les chaînes de production.
+`SOLEIL` (`data/general.json`). Débloqués au niveau 6, avec les chaînes de production.
 
 - **Un panneau, une batterie**, fabriqués à l'Atelier (lingots, planches) et posés ; chacun monte de niveau
   (`RESEAU.*.prixNiveaux`) : panneau 40 → 400 Wh/s, batterie 6 000 → 100 000 Wh. L'électricité sert les
@@ -252,7 +252,8 @@ Le code : `js/engine/energy.js`, `js/engine/devices.js`, `js/engine/ile/asperseu
   appui ouvre sa fenêtre : on y charge l'engrais du sac (`ARROSAGE.MAX_ENGRAIS` doses). Chaque matin, un asperseur
   qui arrose au moins une culture à engraisser (§ 5.1) prend `PAR_ASPERSEUR` dose : son **arrosage est arc-en-ciel**
   et chacune de ces cultures gagne un cycle, comme un engrais donné à la main. Sans dose, l'arrosage reste ordinaire.
-- **L'usure** des appareils (`USURE`) existe dans le code mais est **coupée** (`PENALITES.USURE` : § 13).
+- **Les appareils ne s'usent pas** : ni usure, ni entretien, ni panne (retirées du code) ; chacun a son interrupteur et
+  ses niveaux.
 
 ---
 
@@ -429,8 +430,11 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   pas dans son sac (les graines et les aliments restent au sac), rien ne se perd ; le coffre unique d'avant devient
   celui de sa case (pas posé : son contenu tombe au pied du personnage) ; une partie de l'île d'avant le coffre le
   reçoit une fois (`coffreRecu`).
-- **La péremption** (5 à 7 nuits hors du frigo selon l'aliment) existe dans le code mais est **coupée**
-  (`PENALITES.PEREMPTION` : § 13).
+- **Rien ne périme** (la péremption est retirée du code). Les **aliments frais** (`"frais": true` dans
+  `data/items.json` et `data/recipes.json` : les récoltes, le lait, les œufs, la viande, le poisson et les plats, sauf
+  la bière, la confiture et le bocal de légumes) ont
+  leur onglet du sac et vont au réfrigérateur ou au compost ; le réfrigérateur est un garde-manger qui consomme du
+  courant par unité rangée (un plat à effet qui en sort frais dure plus longtemps : `FRIGO.FRAICHEUR`).
 - **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.
 
 ---
@@ -999,9 +1003,9 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
 ## 13. Les règles qui ne changent pas
 
 - **Sans pénalité** : un villageois mal nourri fait une action de moins le lendemain, il ne part pas ; une commande manquée ne coûte rien ; rien ne
-  se perd par absence ; pas de dette. Les pénalités qui existent dans le code sont **toutes coupées**
-  (`PENALITES`, `data/general.json` : péremption, usure, baisse du bonheur, nuit sans dormir, série remise, ration
-  perdue). Les rallumer est une décision de conception, à écrire ici.
+  se perd par absence ; pas de dette. La péremption et l'usure sont **retirées du code** ;
+  les autres pénalités qui y restent sont **toutes coupées** (`PENALITES`, `data/general.json` : baisse du bonheur,
+  nuit sans dormir, série remise, ration perdue). Les rallumer est une décision de conception, à écrire ici.
 - **Chiffres entiers** partout (pièces, énergie, parts en %) ; un coût s'arrondit au-dessus, un stock au-dessous.
 - **Le hasard à graine** : l'île, les villageois, les traits, les liens, les commandes se tirent de la graine de la
   partie.
@@ -1077,7 +1081,7 @@ village ; E15 et E17 les projets ; E16 les dons.
 - **Deux sortes de projets** : ceux de la place (vocation, matériaux et travail des villageois, § 10.4) et ceux payés
   par la bourse du village (§ 9.6). Les garder distincts ou les fondre.
 - **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; il n'y apporte plus de commandes.
-- **Les pénalités** : toutes coupées ; à décider si l'une revient.
+- **Les pénalités** : toutes coupées (la péremption et l'usure, retirées) ; à décider si l'une revient.
 - **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.
 - **La troisième vocation**.
 - **Le test sans aide** (`docs/test-utilisateur.md`) n'a pas été passé.

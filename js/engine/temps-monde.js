@@ -272,8 +272,7 @@ function accorderAmitieDuMonde(state, a) {
    state.sacs = { <compte>: { objet, items } } : le sac à provisions de chaque joueur d'un monde de l'île (l'objet du
    sac, ce qu'il contient : equipement.js). Un compte qui n'y est pas n'a pas de sac ; le propriétaire reçoit celui de
    sa partie à la mise en ligne (worker/src/monde.mjs). Le moteur lit le sac dans state.equipement.sac : une commande y
-   pose celui de son acteur le temps de se jouer, puis le range (avecActeur) ; la nuit fait périmer ce que chacun
-   contient (inventory.js spoil). Une partie sans state.sacs (solo, une ferme d'avant) ne change pas. */
+   pose celui de son acteur le temps de se jouer, puis le range (avecActeur). Une partie sans state.sacs (solo, une ferme d'avant) ne change pas. */
 
 export function sacsDe(state) {
   return state && state.sacs && typeof state.sacs === 'object' && !Array.isArray(state.sacs) ? state.sacs : null;

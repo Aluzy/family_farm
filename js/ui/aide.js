@@ -29,7 +29,6 @@ import { openOptionsModal } from './options.js';
 import { registerActions } from './actions.js';
 import { openModal } from './modal.js';
 import { effetTexte } from './fiche-membre.js';
-import { penalite } from '../engine/inventory.js';
 import { ouvrirModeEmploi } from './chaines-aide.js';
 import { ficheIle, reglesIle, sourceEquipementIle } from './aide-ile.js';
 
@@ -100,16 +99,16 @@ function levelCosts(type) {
 const HELP = {
   panneau: () => ({
     nom: 'Panneau solaire',
-    role: `Transforme le soleil en électricité, rangée dans la batterie, de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h seulement. Il a son niveau, son usure et son interrupteur.`,
+    role: `Transforme le soleil en électricité, rangée dans la batterie, de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h seulement. Il a son niveau et son interrupteur.`,
     conso: 'Aucune.',
-    prod: `${listNum(DATA.RESEAU.panneau.whParS, 'Wh/s')} selon le niveau. L'usure en retire jusqu'à ${formatNumber((DATA.USURE.PANNE * 100) / DATA.USURE.DIVISEUR_RENDEMENT)} %. En ce moment : ${formatWhRate(energyStats(state).production)}.`,
+    prod: `${listNum(DATA.RESEAU.panneau.whParS, 'Wh/s')} selon le niveau. En ce moment : ${formatWhRate(energyStats(state).production)}.`,
     note: `Le soir et la nuit, les machines et le réfrigérateur vivent sur la batterie. Améliorer : ${levelCosts('panneau')}.`,
   }),
   batterie: () => ({
     nom: 'Batterie',
     role: 'Stocke l\'électricité du panneau, pour le soir et la nuit. Elle ne se décharge jamais d\'elle-même.',
     conso: 'Aucune : elle alimente le moulin, les chaînes de production, le réfrigérateur ',
-    prod: `Capacité : ${listNum(DATA.RESEAU.batterie.wh, 'Wh')} selon le niveau (l'usure réduit la capacité utile). En ce moment : ${formatNumber(Math.floor(energyStats(state).charge / 1000))} / ${formatWh(energyStats(state).capacite)}.`,
+    prod: `Capacité : ${listNum(DATA.RESEAU.batterie.wh, 'Wh')} selon le niveau. En ce moment : ${formatNumber(Math.floor(energyStats(state).charge / 1000))} / ${formatWh(energyStats(state).capacite)}.`,
     note: `Améliorer : ${levelCosts('batterie')}.`,
   }),
   potager: () => ({
@@ -312,10 +311,10 @@ const HELP = {
   chapitres: () => ({ nom: 'L\'île', icone: '🏝️', lignes: [['Paliers', `L'île se bâtit en ${chapterCount(state)} paliers. Remplis tous les objectifs d'un palier pour passer au suivant : son XP et sa récompense (des plans de meubles de collection et du décor) tombent aussitôt. Le dernier franchi, l'île est à toi.`]] }),
   frigo: () => ({
     nom: 'Réfrigérateur',
-    role: `${penalite('PEREMPTION') ? 'Les aliments rangés au frais ne vieillissent plus, tant qu\'il est alimenté.' : 'Un garde-manger : la famille y prend à manger (rien ne se gâte, ni là ni ailleurs).'} Capacité : ${DATA.FRIGO.CAPACITE.join(' / ')} unités selon le niveau ; plein, « Ranger » est grisé${penalite('PEREMPTION') ? ' et « Tout ranger » range d\'abord ce qui périme le plus tôt' : ''}.`,
+    role: `Un garde-manger : la famille y prend à manger (rien ne se gâte, ni là ni ailleurs). Capacité : ${DATA.FRIGO.CAPACITE.join(' / ')} unités selon le niveau ; plein, « Ranger » est grisé.`,
     conso: `${formatNumber(DATA.FRIGO.PAR_UNITE_MWH_S)} mWh/s par unité stockée (rien s'il est vide), jour et nuit. Au Dormir, ${DATA.FRIGO.BLOC_NUIT_S} s de consommation sont prélevées d'un coup pour la nuit.`,
-    prod: penalite('PEREMPTION') ? 'Du froid : aucune péremption au frigo.' : 'Du froid.',
-    note: penalite('PEREMPTION') ? `S'il manque de courant plus de ${formatNumber(DATA.FRIGO.SEUIL_ALIMENTE)} % de la journée, ou pendant la nuit, chaque lot perd ${nightsLabel(DATA.FRIGO.PERTE_NUITS)} de conservation.` : 'Sans courant, il ne fait rien perdre : les aliments ne se gâtent pas.',
+    prod: 'Du froid : alimenté, un plat à effet qui en sort dure plus longtemps.',
+    note: 'Sans courant, il ne fait rien perdre : les aliments ne se gâtent pas.',
   }),
 };
 
@@ -499,19 +498,17 @@ export function openAboutModal() {
   const M = DATA.MARCHE;
   const adultes = F.MEMBRES.filter((m) => !m.enfant).length;
   const enfants = F.MEMBRES.length - adultes;
-  const durees = [...Object.values(DATA.CONSERVATION), ...Object.values(DATA.CONSERVATION_CATEGORIE)];
   const H = DATA.HORS_LIGNE;
   const rules = [
-    `La famille (${adultes} adultes, ${enfants} enfants) mange quand elle a faim : chaque membre (sauf toi) a une jauge, qui baisse quand il marche ou qu'il aide ; à ${DATA.FAMILLE.FAIM.SEUIL}, il va manger dans la boîte à nourriture (fabriquée à l'Atelier, posée dans le foyer, remplie par toi : ${DATA.ATELIER.BOITE.PLATS} aliments différents, ${DATA.ATELIER.BOITE.QUANTITE} de chacun), ou au réfrigérateur une fois construit${penalite('PEREMPTION') ? ', d\'abord ce qui périme le plus tôt' : ''}.`,
+    `La famille (${adultes} adultes, ${enfants} enfants) mange quand elle a faim : chaque membre (sauf toi) a une jauge, qui baisse quand il marche ou qu'il aide ; à ${DATA.FAMILLE.FAIM.SEUIL}, il va manger dans la boîte à nourriture (fabriquée à l'Atelier, posée dans le foyer, remplie par toi : ${DATA.ATELIER.BOITE.PLATS} aliments différents, ${DATA.ATELIER.BOITE.QUANTITE} de chacun), ou au réfrigérateur une fois construit.`,
     `La journée commence à ${DATA.TEMPS.HEURE_REVEIL} h ; une heure passe toutes les ${DATA.TEMPS.SECONDES_PAR_HEURE} s. À ${DATA.TEMPS.HEURE_NUIT} h, la famille va se coucher et reste à la maison ; la nuit défile à la même vitesse et ton personnage peut encore agir : seul son sommeil arrête les actions. À minuit, la nuit passe (ponte, lait…) et le jour change ; les plantes, elles, poussent ${DATA.TEMPS.POUSSE_HEURES} heures après leur arrosage, à toute heure ; à ${DATA.TEMPS.HEURE_REVEIL} h, c'est le réveil. Un appui sur son lit l'y couche, de ${DATA.TEMPS.HEURE_COUCHER} h à ${DATA.TEMPS.HEURE_LEVER} h (un appui sur lui le lève) : quand il dort, une heure passe toutes les ${DATA.TEMPS.SECONDES_PAR_HEURE_SOMMEIL} s. Chaque jour, tes gestes repartent. L'horloge s'arrête quand le jeu est fermé.`,
-    penalite('PEREMPTION') ? `La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait, et les aliments hors frigo vieillissent (ils périment en ${Math.min(...durees)} à ${Math.max(...durees)} nuits).`
-      : 'La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait. Rien ne se perd pendant ton absence : les aliments ne se gâtent pas, les plantes attendent, les bêtes pas nourries ne produisent rien mais ne s\'en vont pas, et le bonheur de la famille ne baisse pas.',
+    'La nuit : repas, puis une poule nourrie pond, les moutons font leur laine, les vaches donnent leur lait. Rien ne se perd pendant ton absence : les aliments ne se gâtent pas, les plantes attendent, les bêtes pas nourries ne produisent rien mais ne s\'en vont pas, et le bonheur de la famille ne baisse pas.',
     `Tes gestes du jour : ${DATA.PERSONNAGE.GESTES.PAR_JOUR} par outil (${Object.values(DATA.PERSONNAGE.GESTES.OUTILS).map((o) => o.nom).join(', ')}), + ${DATA.PERSONNAGE.GESTES.PAR_NIVEAU} par niveau. Ramasser au sol, semer, récolter et fabriquer ne coûtent rien. Un repas, à n'importe quelle heure, les relance tous ; un plat en donne ${DATA.PERSONNAGE.GESTES.PLAT} de plus par outil ; une journée sans manger en retire ${DATA.PERSONNAGE.GESTES.FAIM} le lendemain. Un meilleur outil fait plus en un geste. Les automatisations ne coûtent rien.`,
-    `Électricité : panneau (de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h) → batterie → moulin, chaînes de production, réfrigérateur. ${penalite('USURE') ? `Un appareil en marche s'use d'un point toutes les ${formatNumber(DATA.USURE.HEURES_PAR_POINT)} heures de jeu ; l'entretenir coûte ${formatNumber(DATA.USURE.TAUX_ENTRETIEN)} % de son prix, le réparer après une panne ${formatNumber(DATA.USURE.TAUX_REPARATION)} % (arrondis à l'entier supérieur).` : 'Les appareils ne s\'usent pas et ne tombent pas en panne.'}`,
+    `Électricité : panneau (de ${DATA.SOLEIL.DEBUT} h à ${DATA.SOLEIL.FIN} h) → batterie → moulin, chaînes de production, réfrigérateur. Les appareils ne s\'usent pas et ne tombent pas en panne.`,
     reglesIle(state).commerce,
     reglesIle(state).paliers,
     `Expérience : chaque palier de l'île franchi en rapporte ; ${DATA.NIVEAUX.MAITRISE.LISTE.length} jalons de maîtrise (${DATA.NIVEAUX.MAITRISE.LISTE.map((m) => m.libelle.toLowerCase()).join(', ')}) ${formatNumber(DATA.NIVEAUX.MAITRISE.XP)} XP chacun. Pas d'automatisation : les villageois font le travail de l'île.`,
-    `Absence : jusqu'à ${formatDuration(H.MAX_S)} sont rattrapées au retour (eau, préparations, réfrigérateur), sans nuit${H.USURE ? '' : ' et sans usure'}. Ce temps compte comme temps d'éveil.`,
+    `Absence : jusqu'à ${formatDuration(H.MAX_S)} sont rattrapées au retour (eau, préparations, réfrigérateur), sans nuit. Ce temps compte comme temps d'éveil.`,
   ];
   openModal(`
     <h2 id="about-title">ℹ️ À propos</h2>

@@ -145,8 +145,8 @@ test('équipement : pour un autre membre, les bottes et le tablier lui donnent m
 test('le sac à provisions retiré : porté, son contenu revient au sac ; chaque sac rend ses matériaux', () => {
   const s = partie(1);
   setInv(s, { sac_grand: 1 });
-  s.coffres[CASE_COFFRE_TEST].items.sac_petit = [{ qty: 2, nightsLeft: null, origin: 'produit' }];
-  s.equipement.sac = { objet: 'sac_petit', items: { pomme: [{ qty: 3, nightsLeft: 5, origin: 'produit' }] } };
+  s.coffres[CASE_COFFRE_TEST].items.sac_petit = [{ qty: 2, origin: 'produit' }];
+  s.equipement.sac = { objet: 'sac_petit', items: { pomme: [{ qty: 3, origin: 'produit' }] } };
   const u = reparerPartie(JSON.parse(JSON.stringify(s)));
   assertEqual(
     [u.equipement.sac, countItem(u, 'sac_petit'), countItem(u, 'sac_grand'), countItem(u, 'pomme'), countItem(u, 'fibre'), countItem(u, 'laine')],

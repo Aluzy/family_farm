@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/etable.test.mjs (ou node tests/run-tests.mjs etable).
    ========================================================================== */
 
-import { animalPrice, bottelerSansCarte, buildMorningReport, buyAnimal, buyCow, buyItem, buyPasture, buySheep, countItem, cowCapacity, cowCount, cowPlaces, cowsOnHerbs, createInitialState, DATA, feedLivestock, finishPreparations, freeCowPlaces, freeSheepPlaces, herbsOn, herbStock, isBuyable, isGraineComptoir, isPerishable, layEggs, makeDevice, maxCows, maxSheep, moveToFridge, newStableReport, NIGHT_STEPS, nightHarvest, pastureCapacity, pastureCost, roundPct, scaleEnergie, scytheGrass, sellItem, setCowHerbs, shear, sheepCount, sheepPlaces, sheepToShear, shelfLife, stableFree, stableOccupied, startMilling, startRecipe, STATE_VERSION, strawMissing, strawNeed, strawStock, testAddHens, testAddSheep, testAddStraw, testBatir, testFillBatteries, testWoolReady, woolReady, migrate } from '../../js/engine/index.js';
+import { animalPrice, bottelerSansCarte, buildMorningReport, buyAnimal, buyCow, buyItem, buyPasture, buySheep, countItem, cowCapacity, cowCount, cowPlaces, cowsOnHerbs, createInitialState, DATA, feedLivestock, finishPreparations, freeCowPlaces, freeSheepPlaces, herbsOn, herbStock, isBuyable, isGraineComptoir, isPerishable, layEggs, makeDevice, maxCows, maxSheep, moveToFridge, newStableReport, NIGHT_STEPS, nightHarvest, pastureCapacity, pastureCost, roundPct, scaleEnergie, scytheGrass, sellItem, setCowHerbs, shear, sheepCount, sheepPlaces, sheepToShear, stableFree, stableOccupied, startMilling, startRecipe, STATE_VERSION, strawMissing, strawNeed, strawStock, testAddHens, testAddSheep, testAddStraw, testBatir, testFillBatteries, testWoolReady, woolReady, migrate } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, atelier, farm, fillCows, fillSheep, garden, pature, reach, runFor, setInv, setStraw, sleepOnce, test, versBoite,
 } from './aide.mjs';
@@ -15,16 +15,16 @@ test('DATA Lot 6 : places de l\'Étable, mouton, vache, paille', () => {
   assertEqual(DATA.ANIMAUX.mouton, { nom: 'Mouton', icone: '🐑', prix: 60, pailleParNuit: 1, joursLaine: 2, laineParTonte: 1, laine: 'laine' });
   assertEqual(DATA.ANIMAUX.vache, { nom: 'Vache', icone: '🐄', prix: 200, pailleParNuit: 2, laitParNuit: 1, lait: 'lait', herbesParNuit: 1, laitAlpage: 'lait_alpage' });
   // Lot 12 : laine 6 → 12, lait 4 → 8 (prix de vente doublés).
-  assertEqual([DATA.OBJETS.laine.prix, DATA.OBJETS.laine.mangeable, shelfLife('laine')], [12, false, null]);
-  assertEqual([DATA.OBJETS.lait.energie, DATA.OBJETS.lait.prix, shelfLife('lait')], [16, 8, 4]);
+  assertEqual([DATA.OBJETS.laine.prix, DATA.OBJETS.laine.mangeable, isPerishable('laine')], [12, false, false]);
+  assertEqual([DATA.OBJETS.lait.energie, DATA.OBJETS.lait.prix, isPerishable('lait')], [16, 8, true]);
   // La paille : ni mangée ni périssable, vendue 1 pièce, jamais achetée au Marché.
   const p = DATA.OBJETS.paille;
   assertEqual([p.nom, p.prix, p.mangeable, p.categorie, p.rachetable], ['Paille', 1, false, 'produit', false]);
-  assertEqual([shelfLife('paille'), isPerishable('paille'), isBuyable('paille'), isGraineComptoir('paille')], [null, false, false, false]);
+  assertEqual([isPerishable('paille'), isBuyable('paille'), isGraineComptoir('paille')], [false, false, false]);
   const memeIcone = Object.keys(DATA.OBJETS).filter((k) => k !== 'paille' && DATA.OBJETS[k].icone === p.icone);
   assertEqual(memeIcone, [], 'l\'icône de la paille n\'est celle d\'aucun autre objet');
-  // Les anciennes viandes existent encore (anciennes sauvegardes), avec leur énergie et leur conservation.
-  assertEqual([DATA.OBJETS.viande_mouton.energie, DATA.OBJETS.viande_mouton.prix, shelfLife('viande_mouton')], [scaleEnergie(30), 10, 5]);
+  // Les anciennes viandes existent encore (anciennes sauvegardes), avec leur énergie.
+  assertEqual([DATA.OBJETS.viande_mouton.energie, DATA.OBJETS.viande_mouton.prix, isPerishable('viande_mouton')], [scaleEnergie(30), 10, true]);
   assertEqual([DATA.OBJETS.viande_boeuf.energie, DATA.OBJETS.viande_boeuf.prix], [38, 10]);
   assertEqual([DATA.OBJETS.viande_volaille.energie, DATA.OBJETS.viande_volaille.prix], [14, 6]);
 });
@@ -230,9 +230,9 @@ test('herbes de montagne : une vache nourrie aux herbes donne du lait d\'alpage,
 
 test('herbes de montagne : une trouvaille de la montagne, fraîche ; le lait d\'alpage vaut plus que le lait', () => {
   const h = DATA.OBJETS.herbes_montagne;
-  assertEqual([h.trouvaille, h.mangeable, h.rachetable, DATA.CONSERVATION.herbes_montagne], ['montagne', false, false, 3]);
+  assertEqual([h.trouvaille, h.mangeable, h.rachetable, isPerishable('herbes_montagne')], ['montagne', false, false, true]);
   const l = DATA.OBJETS.lait_alpage;
-  assertEqual([l.mangeable, DATA.CONSERVATION.lait_alpage], [true, DATA.CONSERVATION.lait]);
+  assertEqual([l.mangeable, isPerishable('lait_alpage')], [true, true]);
   assert(l.prix > DATA.OBJETS.lait.prix, 'le lait d\'alpage se vend plus cher que le lait');
   assert(!isBuyable('herbes_montagne') && !isBuyable('lait_alpage'), 'ni l\'un ni l\'autre ne s\'achète au Marché');
 });

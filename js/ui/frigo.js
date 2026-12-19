@@ -1,6 +1,6 @@
 import { DATA } from '../engine/catalog.js';
 import { countItem, isFridgeable } from '../engine/inventory.js';
-import { expiringTonight, expiringToFridge, fridgeRoom } from '../engine/fridge.js';
+import { fridgeRoom } from '../engine/fridge.js';
 import { formatQty } from '../engine/format.js';
 import { state } from './store.js';
 import { persistState } from './storage.js';
@@ -9,43 +9,23 @@ import { executer } from './commandes.js';
 import { refresh } from './render.js';
 import { notify } from './toasts.js';
 import { registerActions } from './actions.js';
-import { itemsText } from './common.js';
 import { fridgeSlots, slotHtml } from './inventaire.js';
 
 /* ---------- la fenêtre du Réfrigérateur : ranger sans passer par l'inventaire ----------
-   En tête, l'urgent : ce qui, dans le sac, périt cette nuit, et un bouton pour le mettre au frais
-   d'un coup. Puis ce qui est au frais (un appui sur un aliment : sa fiche, pour le sortir), la
+   Ce qui est au frais (un appui sur un aliment : sa fiche, pour le sortir), la
    grille finissant par une case « + » : elle ouvre le tiroir « Ranger au frais », où l'on choisit
    un aliment du sac, puis combien (−/+, le curseur, Tout), et « Ranger ». */
 
 // Le tiroir : ouvert ou non, l'aliment choisi, la quantité.
 const tiroir = { ouvert: false, item: null, qte: 1 };
 
-// Les aliments du sac qui peuvent aller au frigo, ceux qui périssent cette nuit d'abord.
+// Les aliments du sac qui peuvent aller au frigo.
 function rangeables() {
-  return Object.keys(DATA.OBJETS)
-    .filter((k) => isFridgeable(k) && countItem(state, k) >= 1)
-    .sort((a, b) => (expiringTonight(state, b) > 0) - (expiringTonight(state, a) > 0));
+  return Object.keys(DATA.OBJETS).filter((k) => isFridgeable(k) && countItem(state, k) >= 1);
 }
 
 // Combien de `item` on peut ranger : ce qu'il y en a dans le sac, dans la place qui reste.
 const maxi = (item) => Math.max(0, Math.min(Math.floor(countItem(state, item)), fridgeRoom(state)));
-
-// L'encart de l'urgent (rien si rien ne périt cette nuit).
-function urgentHtml() {
-  const u = expiringToFridge(state);
-  const n = Object.values(u).reduce((t, k) => t + k, 0);
-  if (!n) return '';
-  const liste = Object.entries(u).map(([k, q]) => `${formatQty(q)} ${DATA.OBJETS[k].icone} ${DATA.OBJETS[k].nom.toLowerCase()}`).join(' · ');
-  const place = fridgeRoom(state);
-  return `<div class="card frigo-urgent">
-      <span class="card-title"><span>⚠️ ${formatQty(n)} ${n > 1 ? 'aliments périssent' : 'aliment périt'} cette nuit</span></span>
-      <span>${liste} : au frigo, ${n > 1 ? 'ils se gardent' : 'il se garde'}.</span>
-      ${place > 0
-    ? `<button type="button" class="btn primary" data-action="fridge-in-urgent">🧊 ${n > 1 ? 'Les' : 'Le'} mettre au frais (${formatQty(Math.min(n, place))}${n > place ? ` sur ${formatQty(n)}` : ''})</button>`
-    : '<button type="button" class="btn" disabled>🧊 Frigo plein</button>'}
-    </div>`;
-}
 
 // La case « + » qui ouvre (ou ferme) le tiroir.
 function casePlus() {
@@ -65,10 +45,9 @@ function tiroirHtml() {
   if (tiroir.item) {
     const it = DATA.OBJETS[tiroir.item], max = maxi(tiroir.item), q = Math.max(1, Math.min(tiroir.qte, max));
     tiroir.qte = q;
-    const soon = expiringTonight(state, tiroir.item);
     const nom = (n) => (n > 1 && !it.nom.endsWith('s') ? `${it.nom.toLowerCase()}s` : it.nom.toLowerCase());
     detail = `
-      <div class="frigo-choisi"><span class="item-icon" aria-hidden="true">${it.icone}</span><span><b>${it.nom}</b><br><span class="muted">${formatQty(countItem(state, tiroir.item))} dans le sac${soon ? ` · <span class="frigo-soon">${formatQty(soon)} ${soon > 1 ? 'périssent' : 'périt'} cette nuit</span>` : ''}</span></span></div>
+      <div class="frigo-choisi"><span class="item-icon" aria-hidden="true">${it.icone}</span><span><b>${it.nom}</b><br><span class="muted">${formatQty(countItem(state, tiroir.item))} dans le sac</span></span></div>
       <div class="frigo-qte">
         <button type="button" class="btn" data-action="frigo-qte" data-delta="-1" aria-label="Un de moins"${q > 1 ? '' : ' disabled'}>−</button>
         <span class="num frigo-qte-n" aria-live="polite">${q}</span>
@@ -84,12 +63,11 @@ function tiroirHtml() {
     </div>`;
 }
 
-// Le contenu de la fenêtre du frigo, posé : l'urgent, ce qui est au frais et sa case « + », le
-// tiroir, puis `carte` (l'appareil : son courant, son niveau, son usure).
+// Le contenu de la fenêtre du frigo, posé : ce qui est au frais et sa case « + », le
+// tiroir, puis `carte` (l'appareil : son courant, son niveau).
 export function renderFrigoFenetre(carte) {
   if (!state.frigo.construit) return `<div class="cards">${carte}</div>${fridgeSlots()}`;
-  return `${urgentHtml()}
-    ${fridgeSlots(casePlus())}
+  return `${fridgeSlots(casePlus())}
     ${tiroirHtml()}
     <div class="cards">${carte}</div>`;
 }
@@ -114,9 +92,8 @@ registerActions({
   'frigo-choisir': (target) => {
     const item = target.dataset.item;
     tiroir.item = tiroir.item === item ? null : item;
-    // (par défaut : tout ce qui périt cette nuit, sinon tout ce qui tient)
-    const soon = Math.floor(expiringTonight(state, item));
-    tiroir.qte = soon > 0 ? Math.min(soon, maxi(item)) : maxi(item);
+    // (par défaut : tout ce qui tient)
+    tiroir.qte = maxi(item);
     refresh();
   },
   'frigo-qte': (target) => {
@@ -133,13 +110,6 @@ registerActions({
     notify(`🧊 Rangé au frigo : ${formatQty(result.moved)} ${DATA.OBJETS[item].icone}${result.reste ? ` · frigo plein, ${formatQty(result.reste)} restent dehors` : ''}`);
     if (maxi(item) < 1) tiroir.item = null;
     tiroir.qte = 1;
-    refresh();
-  },
-  'fridge-in-urgent': () => {
-    const result = applyResult(executer('frigo.urgent', {}));
-    if (!result.ok) return;
-    persistState();
-    notify(`🧊 Mis au frais : ${itemsText(result.items)}${result.reste ? ` · frigo plein, ${formatQty(result.reste)} restent dehors` : ''}`);
     refresh();
   },
 });

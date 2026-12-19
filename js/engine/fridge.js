@@ -1,21 +1,19 @@
 import { DATA } from './catalog.js';
 import { EPS } from './base.js';
-import { buildWith, fail, isBroken, makeDevice, nextLevelCost, perSecond, perTick, upgradeWith } from './devices.js';
+import { buildWith, fail, makeDevice, nextLevelCost, perSecond, perTick, upgradeWith } from './devices.js';
 import { drawEnergy, drawNightEnergy } from './energy.js';
 import {
-  addItem, ageLots, countItem, countSac, penalite, isFridgeable, isPerishable, keepLots, lotList, lotRank, lotsOf, placeDansLeSac, pullLots, pushLots, rentrerLots, sacLimite, takeItem, tirerLots,
+  addItem, countItem, countSac, isFridgeable, isPerishable, keepLots, lotList, placeDansLeSac, pullLots, pushLots, rentrerLots, sacLimite, takeItem, tirerLots,
 } from './inventory.js';
 import { newFridgeNightStats, newNightStats } from './family.js';
 import { rangerBoite } from './repas.js';
 
 /* ---------- Lot 8 : réfrigérateur ---------- */
 
-// state.frigo = { construit, appareil, items, alimenteMs, eveilMs, panneNuit, alimente }.
-// items : { item: [ { qty, nightsLeft, origin } ] }, mêmes lots que l'inventaire
-// mais au frais : leur nightsLeft est figé tant que le frigo est alimenté.
-// alimenteMs et eveilMs : ms alimentées et ms d'éveil depuis le réveil ;
-// panneNuit : le bloc nocturne n'a pas pu être payé ; alimente : le frigo a
-// reçu son énergie au dernier tick (❄️ ou ⚠️ à l'écran).
+// state.frigo = { construit, appareil, items, alimente }.
+// items : { item: [ { qty, origin } ] }, mêmes lots que l'inventaire (un garde-manger : la
+// famille y mange ; rien ne périme). alimente : le frigo a reçu son énergie au dernier tick
+// (❄️ ou ⚠️ à l'écran ; alimenté, un plat à effet qui en sort dure plus : FRIGO.FRAICHEUR).
 
 export function fridgeLots(state, item) {
   return lotList(state.frigo && state.frigo.items, item);
@@ -79,16 +77,12 @@ export function fridgeRate(state) {
 // Énergie que les batteries en service peuvent fournir (mWh).
 export function availableEnergy(state) {
   const direct = state.flux && state.flux.direct > 0 ? state.flux.direct : 0; // version 1.12
-  return direct + state.batteries.reduce((t, b) => (b.allume && !isBroken(b) ? t + b.chargeMwh : t), 0);
+  return direct + state.batteries.reduce((t, b) => (b.allume ? t + b.chargeMwh : t), 0);
 }
 
 // Besoin du bloc nocturne (mWh) et batterie suffisante pour la nuit ?
 export function fridgeNightNeed(state) {
   return fridgeRate(state) * DATA.FRIGO.BLOC_NUIT_S;
-}
-
-export function fridgeCoversNight(state) {
-  return availableEnergy(state) >= fridgeNightNeed(state);
 }
 
 // Consommateur du parc, à chaque tick. Le frigo tourne si l'énergie de ce tick
@@ -98,15 +92,13 @@ export function runFridge(state, dtMs) {
   if (!f || !f.construit) return;
   const d = f.appareil;
   d.conso = 0;
-  f.eveilMs += dtMs;
   f.alimente = false;
-  if (!d.allume || isBroken(d)) return;
+  if (!d.allume) return;
   const need = perTick(fridgeRate(state), dtMs);
   if (availableEnergy(state) < need) return;
   const got = drawEnergy(state, need);
   d.conso = perSecond(got, dtMs);
   f.alimente = true;
-  f.alimenteMs += dtMs;
 }
 
 // Le frigo est-il construit et alimenté (au dernier tick) ? Ce qui en sort est frais : un plat à effet y gagne
@@ -116,12 +108,11 @@ export function frigoAlimente(state) {
   return !!(f && f.construit && f.alimente);
 }
 
-// Déplace `qty` unités d'un aliment périssable de l'inventaire vers le frigo.
-// Les lots gardent leur compteur de conservation, qui se fige au frais.
+// Déplace `qty` unités d'un aliment frais de l'inventaire vers le frigo.
 export function moveToFridge(state, item, qty) {
   if (!state.frigo.construit) return fail('Construis d\'abord le Réfrigérateur.');
   if (!DATA.OBJETS[item]) return fail('Objet inconnu.');
-  if (!isPerishable(item)) return fail(`${DATA.OBJETS[item].nom} ne périme pas : inutile de le ranger au frais.`);
+  if (!isPerishable(item)) return fail(`${DATA.OBJETS[item].nom} n'est pas un aliment frais : il ne va pas au frigo.`);
   if (!isFridgeable(item)) return fail(`${DATA.OBJETS[item].nom} ne se range pas au frigo : sa place est au Silo.`);
   const asked = Math.min(Math.floor(Number(qty)) || 0, Math.floor(countItem(state, item) + EPS));
   if (asked <= 0) return fail('Rien à ranger.');
@@ -136,8 +127,8 @@ export function moveToFridge(state, item, qty) {
 }
 
 // « Tout ranger » : range au frigo les aliments frais de l'inventaire qui peuvent y
-// aller (voir isFridgeable), tant qu'il y a de la place : d'abord ce qui périme le plus
-// tôt (version 1.10). `garder` : { item: quantité } à laisser dans l'inventaire.
+// aller (voir isFridgeable), tant qu'il y a de la place, dans l'ordre du sac
+// (version 1.10). `garder` : { item: quantité } à laisser dans l'inventaire.
 // Renvoie { ok, moved, items, reste } où items = { item: quantité rangée } et reste =
 // les unités qui n'ont pas trouvé de place.
 export function moveAllToFridge(state, garder = {}) {
@@ -146,20 +137,13 @@ export function moveAllToFridge(state, garder = {}) {
   let total = 0;
   for (const item of Object.keys(state.inventaire)) {
     if (!isFridgeable(item)) continue;
-    let libre = Math.floor(countSac(state, item) - (garder[item] || 0) + EPS);
+    const libre = Math.floor(countSac(state, item) - (garder[item] || 0) + EPS);
     if (libre <= 0) continue;
     total += libre;
-    // les lots les plus anciens partent les premiers (comme moveToFridge)
-    for (const lot of lotsOf(state, item)) {
-      if (libre <= 0) break;
-      const n = Math.min(Math.floor(lot.qty + EPS), libre);
-      if (n > 0) lots.push({ item, n, rang: lotRank(lot) });
-      libre -= n;
-    }
+    lots.push({ item, n: libre });
   }
   if (total <= 0) return fail('Aucun aliment frais à ranger.');
   if (fridgeRoom(state) <= 0) return fail(`Le frigo est plein (${fridgeCapacity(state)} unités).`);
-  lots.sort((a, b) => a.rang - b.rang);
   const items = {};
   let moved = 0;
   for (const l of lots) {
@@ -169,43 +153,6 @@ export function moveAllToFridge(state, garder = {}) {
       items[l.item] = (items[l.item] || 0) + r.moved;
       moved += r.moved;
     }
-  }
-  return { ok: true, moved, items, reste: total - moved };
-}
-
-// Les unités de `item` de l'inventaire qui périssent à la prochaine nuit (les lots à qui il
-// reste une nuit).
-export function expiringTonight(state, item) {
-  if (!penalite('PEREMPTION')) return 0;   // (B-1 : rien ne périme)
-  return lotsOf(state, item).filter((l) => l.nightsLeft === 1).reduce((t, l) => t + l.qty, 0);
-}
-
-// Ce qui, dans l'inventaire, périt à la prochaine nuit et peut aller au frigo : { item: quantité }.
-export function expiringToFridge(state) {
-  const out = {};
-  for (const item of Object.keys(state.inventaire || {})) {
-    if (!isFridgeable(item)) continue;
-    const n = Math.floor(expiringTonight(state, item) + EPS);
-    if (n > 0) out[item] = n;
-  }
-  return out;
-}
-
-// « Les mettre au frais » : range au frigo ce qui périrait cette nuit (expiringToFridge), tant
-// qu'il y a de la place (les lots les plus anciens partent les premiers : ce sont eux). Renvoie
-// { ok, moved, items, reste } comme moveAllToFridge.
-export function moveExpiringToFridge(state) {
-  if (!state.frigo.construit) return fail('Construis d\'abord le Réfrigérateur.');
-  const urgent = expiringToFridge(state);
-  const total = Object.values(urgent).reduce((t, n) => t + n, 0);
-  if (total <= 0) return fail('Rien ne périt cette nuit.');
-  if (fridgeRoom(state) <= 0) return fail(`Le frigo est plein (${fridgeCapacity(state)} unités).`);
-  const items = {};
-  let moved = 0;
-  for (const [item, n] of Object.entries(urgent)) {
-    if (fridgeRoom(state) <= 0) break;
-    const r = moveToFridge(state, item, n);
-    if (r.ok) { items[item] = r.moved; moved += r.moved; }
   }
   return { ok: true, moved, items, reste: total - moved };
 }
@@ -257,15 +204,14 @@ function nightFridgeStats(state) {
 }
 
 // Étape nocturne « nightPower » : prélève d'un coup BLOC_NUIT_S secondes de
-// consommation. Si les batteries ne suffisent pas (ou si le frigo est éteint ou
-// en panne), la nuit compte comme une panne de froid.
+// consommation. Si les batteries ne suffisent pas (ou si le frigo est éteint),
+// la nuit est notée comme une panne (le rapport du matin ; rien ne se perd).
 export function nightPower(state) {
   const f = state.frigo;
   if (!f || !f.construit) return;
   const stats = nightFridgeStats(state);
   const d = f.appareil;
-  if (!d.allume || isBroken(d)) {
-    f.panneNuit = true;
+  if (!d.allume) {
     stats.panne = true;
     return;
   }
@@ -274,31 +220,7 @@ export function nightPower(state) {
   const wanted = Math.min(need, avail);
   drawNightEnergy(state, wanted);
   stats.mwh = wanted;
-  if (avail < need) {
-    f.panneNuit = true;
-    stats.panne = true;
-  }
-}
-
-// Étape nocturne « fridgeNight » : si le frigo a été alimenté moins de
-// SEUIL_ALIMENTE du temps d'éveil, ou en cas de panne nocturne, chaque lot du
-// frigo perd PERTE_NUITS nuit de conservation (ceux qui arrivent à 0 sont
-// perdus). Les compteurs de la journée repartent à zéro.
-export function fridgeNight(state) {
-  const f = state.frigo;
-  if (!f || !f.construit) return;
-  const F = DATA.FRIGO;
-  const stats = nightFridgeStats(state);
-  // Sans temps d'éveil observé (test, Dormir immédiat), rien n'a manqué de froid.
-  const warm = f.panneNuit || (f.eveilMs > 0 && f.alimenteMs * 100 < f.eveilMs * F.SEUIL_ALIMENTE);
-  if (warm && penalite('PEREMPTION')) {
-    stats.vieillis = true;
-    if (!state.nuit.perdus) state.nuit.perdus = {};
-    ageLots(f.items, F.PERTE_NUITS, state.nuit.perdus);
-  }
-  f.alimenteMs = 0;
-  f.eveilMs = 0;
-  f.panneNuit = false;
+  if (avail < need) stats.panne = true;
 }
 
 // L'achat du Réfrigérateur : payé, il arrive dans l'inventaire (l'objet FRIGO_OBJET) ; posé dans

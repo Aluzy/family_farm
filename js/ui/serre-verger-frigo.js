@@ -1,22 +1,20 @@
 import { DATA } from '../engine/catalog.js';
-import { isBroken } from '../engine/devices.js';
-import { countItem, penalite } from '../engine/inventory.js';
+import { countItem } from '../engine/inventory.js';
 import { deviceStatus } from '../engine/energy.js';
 import {
-  availableEnergy, FRIGO_OBJET, fridgeCoversNight, fridgeNightNeed, fridgeCapacity, fridgeUnits, fridgeUpgradeCost,
+  FRIGO_OBJET, fridgeCapacity, fridgeUnits, fridgeUpgradeCost,
 } from '../engine/fridge.js';
 import { serreCap } from '../engine/crops.js';
 import {
   isTreeAdult, treeAge, treeNextHarvest, treeStageName,
 } from '../engine/orchard.js';
 import { canAfford } from '../engine/stamina.js';
-import { formatCoins, formatNumber, formatWh } from '../engine/format.js';
+import { formatCoins, formatNumber } from '../engine/format.js';
 import { state } from './store.js';
 import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
-import { wearHtml } from './ferme.js';
+import { switchHtml } from './ferme.js';
 import { groupButtons, plotCard } from './elevage.js';
-import { stationControls } from './cuisine.js';
 import { nightsLabel } from './inventaire.js';
 import { artIcon, treeArt } from './animations.js';
 import { helpBtn } from './aide.js';
@@ -84,12 +82,12 @@ export function renderVerger() {
     ${v.arbres.length ? `<div class="plots">${v.arbres.map(treeCard).join('')}</div>` : ''}`;
 }
 
-// ❄️ quand le frigo est alimenté ; ⚠️ en panne, éteint ou hors tension.
+// ❄️ quand le frigo est alimenté ; ⚠️ éteint ou hors tension.
 export function fridgeIcon() {
   const f = state.frigo;
   if (!f.construit) return '';
   const d = f.appareil;
-  return !isBroken(d) && d.allume && f.alimente ? '❄️' : '⚠️';
+  return d.allume && f.alimente ? '❄️' : '⚠️';
 }
 
 export function renderFridgeCard() {
@@ -100,7 +98,7 @@ export function renderFridgeCard() {
     return `
       <div class="card">
         <span class="card-title"><span>${artIcon('frigo')}Réfrigérateur</span><span class="chips"><span class="chip">${enMain ? 'À poser' : 'Non construit'}</span>${helpBtn('frigo')}</span></span>
-        <span class="muted">Les aliments rangés au frigo ne vieillissent plus, et la famille y mange : posé dans la maison, il remplace la boîte à nourriture. Il contient ${formatNumber(DATA.FRIGO.CAPACITE[0])} unités (jusqu'à ${formatNumber(DATA.FRIGO.CAPACITE[DATA.FRIGO.CAPACITE.length - 1])} en l'améliorant) et consomme un peu de courant par unité stockée (rien s'il est vide). Appareil électrique : interrupteur, usure, pannes.</span>
+        <span class="muted">Un garde-manger : la famille y mange. Posé dans la maison, il remplace la boîte à nourriture. Il contient ${formatNumber(DATA.FRIGO.CAPACITE[0])} unités (jusqu'à ${formatNumber(DATA.FRIGO.CAPACITE[DATA.FRIGO.CAPACITE.length - 1])} en l'améliorant) et consomme un peu de courant par unité stockée (rien s'il est vide). Appareil électrique, avec son interrupteur.</span>
         ${enMain
     ? '<span class="hint">Il est dans l\'inventaire : pose-le dans la maison avec 🔨 Construire.</span>'
     : `<button type="button" class="btn primary" data-action="build-fridge"${canPay(cost) ? '' : ' disabled'}>Acheter le Réfrigérateur (${costLabel(cost)})</button>`}
@@ -109,22 +107,13 @@ export function renderFridgeCard() {
   const d = f.appareil;
   const st = deviceStatus(state, d);
   const ok = fridgeIcon() === '❄️';
-  const need = fridgeNightNeed(state);
-  const avail = availableEnergy(state);
-  const alert = !fridgeCoversNight(state) && penalite('PEREMPTION')
-    ? `<span class="alert">⚠️ La batterie ne couvrira pas la nuit : il faut <span class="num">${formatWh(need + 999)}</span>, il y en a <span class="num">${formatWh(avail)}</span>. Les aliments perdront une nuit de conservation.</span>`
-    : '';
-  const badge = st.badge ? `<span class="chip warn">⚠️ ${st.badge}</span>` : '';
   return `
     <div class="card fridge ancre ${ok ? 'cold' : 'warm'}" id="dev-frigo">
-      <span class="card-title"><span>${artIcon('frigo')}${fridgeIcon()} Réfrigérateur</span><span class="chips"><span class="chip${st.code === 'panne' ? ' panne' : ''}">${st.label}</span>${helpBtn('frigo')}</span></span>
-      ${badge}
-      <span class="muted">${!penalite('PEREMPTION') ? 'La famille y prend à manger ; rien ne s\'y gâte, comme ailleurs.' : ok ? 'Alimenté : la conservation est figée.' : 'Pas alimenté.'}</span>
+      <span class="card-title"><span>${artIcon('frigo')}${fridgeIcon()} Réfrigérateur</span><span class="chips"><span class="chip">${st.label}</span>${helpBtn('frigo')}</span></span>
+      <span class="muted">La famille y prend à manger.${ok ? '' : ' Sans courant : un plat à effet qui en sort ne dure pas plus.'}</span>
       ${fridgeFillHtml()}
-      ${alert}
       ${fridgeUpgradeHtml()}
-      ${wearHtml(d)}
-      ${stationControls(d)}
+      <span class="device-actions">${switchHtml(d)}</span>
     </div>`;
 }
 

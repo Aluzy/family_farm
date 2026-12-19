@@ -1,7 +1,6 @@
 import { DATA, recipeOutput, recipeOutputQty } from '../engine/catalog.js';
 import { EPS } from '../engine/base.js';
-import { isBroken, maintainCost, repairCost } from '../engine/devices.js';
-import { countItem, shelfLife } from '../engine/inventory.js';
+import { countItem } from '../engine/inventory.js';
 import { gesteChip } from './energie.js';
 import { wheatTotal } from '../engine/animals.js';
 import { etatMoulin } from '../engine/blocs.js';
@@ -18,8 +17,6 @@ import { applyResult } from './game-actions.js';
 import { executer } from './commandes.js';
 import { syncJobs } from './loop.js';
 import { refresh } from './render.js';
-import { switchHtml } from './ferme.js';
-import { nightsLabel } from './inventaire.js';
 import { artIcon } from './animations.js';
 import { helpBtn } from './aide.js';
 import { notify } from './toasts.js';
@@ -119,7 +116,7 @@ export function renderAteliers() {
 
 // Corps du menu du Moulin : pas encore construit, son bouton de construction ;
 // construit, le blé disponible (inventaire et Silo), « Moudre » par lot (×1, ×5, ×10), la
-// farine en stock (version 1.23 : la paille se fauche, elle n'est plus ici), sans courant ni usure (il tourne comme le four).
+// farine en stock (version 1.23 : la paille se fauche, elle n'est plus ici), sans courant (il tourne comme le four).
 // Les règles (ce que donne un blé, la nuit, le Silo) sont dans « ? ».
 export function renderMoulin() {
   if (!isUnlocked(state, 'moulin')) return '';
@@ -174,23 +171,6 @@ export function renderMoulin() {
         <span class="mill-stock"><span><span aria-hidden="true">${flour.icone}</span> ${flour.nom} : <strong class="num">${formatQty(countItem(state, r.sortie))}</strong></span></span>
       </div>
     </div>`;
-}
-
-// Interrupteur, entretien et réparation d'un appareil sans niveaux (le réfrigérateur).
-export function stationControls(d) {
-  const maintain = maintainCost(d);
-  const repair = repairCost(d);
-  const broken = isBroken(d);
-  const maintainOk = !broken && (d.usure > 0 || d.usureMs > 0) && canPay(maintain);
-  const repairOk = broken && canPay(repair);
-  // FLU-26 : « Entretenir » seulement s'il y a de l'usure, « Réparer » seulement en panne
-  const maintainBtn = !broken && d.usure > 0 ? `<button type="button" class="btn" data-action="maintain" data-id="${d.id}"${maintainOk ? '' : ' disabled'}>Entretenir (${costLabel(maintain)})</button>` : '';
-  const repairBtn = broken ? `<button type="button" class="btn" data-action="repair" data-id="${d.id}"${repairOk ? '' : ' disabled'}>Réparer (${costLabel(repair)})</button>` : '';
-  return `
-    <span class="device-actions">
-      ${switchHtml(d)}
-      ${maintainBtn}${repairBtn}
-    </span>`;
 }
 
 // Le bloc « En préparation » d'un atelier (four, cuisine) : le plat qui cuit (son icône, sa croix pour
@@ -257,9 +237,8 @@ export function recipeMeta(id) {
   const r = DATA.RECETTES[id];
   const out = DATA.OBJETS[recipeOutput(id)];
   if (r.transformation) return `→ ${recipeOutputQty(id)} ${out.icone} ${out.nom.toLowerCase()}`;
-  const life = shelfLife(id);
   const joie = dishHappiness(recipeOutput(id));
-  return `🍽️ ${out.energie} cal${joie ? ` · 😊 +${joie} bonheur` : ''} · 💰 ${formatCoins(out.prix)} · se garde ${nightsLabel(life)}`;
+  return `🍽️ ${out.energie} cal${joie ? ` · 😊 +${joie} bonheur` : ''} · 💰 ${formatCoins(out.prix)}`;
 }
 
 function recipeCard(id) {

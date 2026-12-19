@@ -168,7 +168,7 @@ test('F2 : une vieille partie retrouve ce qu\'elle avait payé (nœuds, station 
   s.unlockedTabs.push('techno');
   const t = Object.keys(s.blocs).map(Number).find((k) => s.blocs[k] === undefined) ?? 999999;
   s.blocs[t] = 'station_robot';
-  s.inventaire.station_robot = [{ qty: 2, nightsLeft: null, origin: 'atelier' }];
+  s.inventaire.station_robot = [{ qty: 2, origin: 'atelier' }];
   s.nuit.auto = { potager: true };
   s.potager.parcelles[0].semis = 'meme';
   const avant = { bois: countItem(s, 'bois'), pierre: countItem(s, 'pierre'), fer: countItem(s, 'lingot_fer'), cuivre: countItem(s, 'lingot_cuivre'), planche: countItem(s, 'planche') };

@@ -113,6 +113,15 @@ const DONNEES = [
   ['VILLAGE.SAUVAGES', 'les plants sauvages à inscrire'],
   ['PORT.IMPORT', "l'import du port"],
   ['EQUIPEMENT.TENTE', 'la tente portée du bivouac (le récit)'],
+  ['CONSERVATION', 'la péremption (nuits de conservation)'],
+  ['CONSERVATION_CATEGORIE', 'la péremption des plats'],
+  ['PENALITES.PEREMPTION', 'la péremption'],
+  ['PENALITES.USURE', "l'usure des appareils"],
+  ['FRIGO.SEUIL_ALIMENTE', 'la panne de froid'],
+  ['FRIGO.PERTE_NUITS', 'la panne de froid'],
+  ['USURE', "l'usure des appareils"],
+  ['HORS_LIGNE.USURE', "l'usure hors-ligne"],
+  ['TEMPS.SECONDES_HEURE_MARCHE', "l'heure de marche de l'usure"],
 ];
 
 // Ce que le moteur n'exporte plus : [nom, ce que c'était].
@@ -133,6 +142,30 @@ const EXPORTS = [
   ['buyTool', "l'achat d'un outil au Marché (une aide des tests)"],
   ['buyFurniture', "l'achat d'un meuble au Marché (une aide des tests)"],
   ['growAll', 'la pousse de minuit (une aide des tests)'],
+  ...[
+    'spoil',
+    'expiringSoon',
+    'shelfLife',
+    'ageLots',
+    'lotRank',
+    'expiringTonight',
+    'expiringToFridge',
+    'moveExpiringToFridge',
+    'composter',
+    'testAgeInventory',
+  ].map((nom) => [nom, 'la péremption']),
+  ...['fridgeNight', 'fridgeCoversNight'].map((nom) => [nom, 'la panne de froid (les nuits perdues au frigo)']),
+  ...[
+    'wearStep',
+    'isBroken',
+    'needsService',
+    'efficiency',
+    'maintainCost',
+    'repairCost',
+    'maintainDevice',
+    'repairDevice',
+    'testSetWear',
+  ].map((nom) => [nom, "l'usure des appareils"]),
 ];
 
 const valeur = (chemin) => chemin.split('.').reduce((o, k) => (o == null ? undefined : o[k]), DATA);

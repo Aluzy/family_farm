@@ -3,7 +3,7 @@ import { gemmesHtml } from './gemmes-solde.js';
 import { DATA } from '../engine/catalog.js';
 import { brume as brumeMeteo, pleut } from '../engine/meteo.js';
 import { demandesBouton } from './demandes.js';
-import { allDevices, isOwned, marcheFerme, starterOf } from '../engine/devices.js';
+import { isOwned, marcheFerme, starterOf } from '../engine/devices.js';
 import { houseRepaired, mainCharacter } from '../engine/depart.js';
 import { familyNameHtml } from './depart.js';
 import { nightActive } from '../engine/clock.js';
@@ -29,7 +29,7 @@ import { averageHappiness } from '../engine/bonheur.js';
 import { morph, morphSlots, refresh, setLastRenderAt } from './render.js';
 import { heureDuJour, setStagePan, STAGE_LIEUX, stageActive, stageUsable } from './stage.js';
 import {
-  backToFerme, deviceName, renderDeviceFenetre, renderDeviceScreen, renderEauFenetre, renderEnergieFenetre, renderFerme,
+  backToFerme, renderDeviceFenetre, renderDeviceScreen, renderEauFenetre, renderEnergieFenetre, renderFerme,
   renderInstallationsMaison, renderPotager,
 } from './ferme.js';
 import { renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
@@ -295,8 +295,8 @@ export const STAGE_WINDOWS = {
     nom: 'Énergie', icone: '⚡', ok: () => isOwned(starterOf(state, 'panneau')), bois: true,
     corps: () => renderEnergieFenetre(),
   },
-  // Panneaux solaires et batteries : un appui sur leur carte de la fenêtre Énergie (ou une
-  // alerte d'entretien, de panne) ; usure, entretien, réparation et amélioration.
+  // Panneaux solaires et batteries : un appui sur leur carte de la fenêtre Énergie ;
+  // interrupteur et amélioration.
   panneaux: {
     nom: 'Production d\'énergie', icone: '☀️', ok: () => isOwned(starterOf(state, 'panneau')), bois: true,
     corps: () => renderDeviceFenetre('panneaux'),
@@ -795,18 +795,6 @@ export function renderSleepBar() {
   morph(barreSac, sac);
   barreSac.hidden = !sac;
   morph(document.getElementById('sleep-fab'), '');
-}
-
-// La liste des appareils du mode test n'est reconstruite que si le parc change.
-export function syncTestDeviceSelect() {
-  const sel = document.getElementById('test-device');
-  const devices = allDevices(state);
-  const signature = devices.map((d) => d.id).join('|');
-  if (sel.dataset.signature === signature) return;
-  const previous = sel.value;
-  sel.innerHTML = devices.map((d) => `<option value="${d.id}">${deviceName(d)}</option>`).join('');
-  sel.dataset.signature = signature;
-  if (devices.some((d) => d.id === previous)) sel.value = previous;
 }
 
 // « Dormir » : pour dormir, le personnage doit être dans son lit. Sur la carte de la ferme, il

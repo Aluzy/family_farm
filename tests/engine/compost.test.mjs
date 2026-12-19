@@ -10,11 +10,11 @@
    ========================================================================== */
 
 import {
-  absoluteHours, addItem, aJeterAuCompost, allPlots, buildAtelier, casesEngraissables, composter, compostsARecolter, countItem, DATA, engraisser, etatCompost,
-  executerCommande, farmTerrain, growDue, heuresPousse, jeterAuCompost, maxStage, pickUp, plant, poserBloc, reprendreBloc, testFarmMap, water,
+  absoluteHours, addItem, aJeterAuCompost, allPlots, buildAtelier, casesEngraissables, compostsARecolter, countItem, DATA, engraisser, etatCompost,
+  executerCommande, farmTerrain, growDue, heuresPousse, jeterAuCompost, oublierCompostsRetires, maxStage, pickUp, plant, poserBloc, reprendreBloc, testFarmMap, water,
 } from '../../js/engine/index.js';
 import { isBuyable } from '../../js/engine/market.js';
-import { assert, assertEqual, garden, setInv, sleepOnce, test, tireless } from './aide.mjs';
+import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
 
 const CP = DATA.COMPOST;
 
@@ -83,39 +83,27 @@ test('jeter au compost : chaque aliment fait un engrais, une bulle à prendre ; 
   assertEqual(etatCompost(s, t).engrais, 10);
 });
 
-test('la nuit (si la péremption revient) : ce qui périme va au bac, un engrais chacun', () => {
-  const { s, cases: [t] } = ferme('compost-1');
-  // (la tomme d'alpage ne se mange pas : la famille n'y touche pas ; 13 périment cette nuit)
-  s.inventaire.tomme_alpage = [{ qty: 13, nightsLeft: 1, origin: 'produit' }];
-  sleepOnce(s);
-  assertEqual(countItem(s, 'tomme_alpage'), 0, 'périmées');
-  assertEqual(s.report.composte, 13, 'le rapport du matin : 13 au compost');
-  assertEqual([etatCompost(s, t).engrais, etatCompost(s, t).niveau], [13, 2]);
-});
-
-test('plusieurs bacs : le premier d\'abord, jusqu\'à ce qu\'il soit plein ; au-delà de tous, c\'est perdu', () => {
-  const { s, cases: [a, b] } = ferme('compost-2', 2);
-  const cap = CP.PAR_ENGRAIS * CP.MAX_ENGRAIS;
-  s.nuit.perdus = { carotte: cap - 5, pomme: 12 };
-  assertEqual(composter(s), cap + 7);
-  assertEqual([etatCompost(s, a).matiere, etatCompost(s, a).plein, etatCompost(s, b).matiere], [cap, true, 7]);
-  s.nuit.perdus = { carotte: 2 * cap };
-  assertEqual(composter(s), cap - 7, 'le second se remplit ; le reste est perdu');
-  assertEqual(compostsARecolter(s).map((x) => x.items.engrais), [CP.MAX_ENGRAIS, CP.MAX_ENGRAIS]);
-});
-
-test('sans bac, rien n\'est composté ; un bac repris rend ses engrais', () => {
+test('sans bac, on ne jette rien ; un bac repris rend ses engrais', () => {
   const s = garden();
-  s.nuit.perdus = { carotte: 30 };
-  assertEqual(composter(s), 0);
+  addItem(s, 'carotte', 30);
+  assert(!jeterAuCompost(s, 0, 'carotte', 30).ok, 'pas de bac ici');
   const { s: s2, cases: [t] } = ferme('compost-3');
-  s2.nuit.perdus = { carotte: 7 };
-  composter(s2);
+  addItem(s2, 'carotte', 7);
+  assertEqual(jeterAuCompost(s2, t, 'carotte', 7).mis, 7);
   const r = reprendreBloc(s2, t);
   assert(r.ok, r.error);
   assertEqual(countItem(s2, 'engrais'), 7, 'sept engrais');
   assertEqual(countItem(s2, 'bac_compost'), 1, 'le bac revient');
   assertEqual(s2.composts[t], undefined);
+});
+
+test('la nuit oublie l\'état d\'un bac qui n\'est plus posé', () => {
+  const { s, cases: [t] } = ferme('compost-5');
+  addItem(s, 'carotte', 3);
+  jeterAuCompost(s, t, 'carotte', 3);
+  s.composts[999999] = { matiere: 4 };
+  oublierCompostsRetires(s);
+  assertEqual([s.composts[999999], etatCompost(s, t).engrais], [undefined, 3]);
 });
 
 test('l\'engrais : une culture arrosée gagne un cycle tout de suite, une fois par arrosage', () => {
@@ -164,8 +152,8 @@ test('les commandes : potager.engrais, ramassage.prendre d\'un bac', () => {
   addItem(s, 'engrais', 1);
   assert(executerCommande(s, { id: 'c1', type: 'potager.engrais', args: { parcelle: p.id } }).ok);
   assertEqual(countItem(s, 'engrais'), 0);
-  s.nuit.perdus = { carotte: 10 };
-  composter(s);
+  addItem(s, 'carotte', 10);
+  jeterAuCompost(s, t, 'carotte', 10);
   assert(executerCommande(s, { id: 'c2', type: 'ramassage.prendre', args: { tas: `compost:${t}` } }).ok);
   assertEqual(countItem(s, 'engrais'), 10, 'dix aliments, dix engrais');
 });

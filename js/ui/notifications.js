@@ -6,7 +6,7 @@ import { plural } from './common.js';
 /* ---------- Notifications ---------- */
 
 // Chaque ligne mène là où l'alerte se règle (voir notifCible) : une fenêtre de la carte,
-// avec la carte glissée jusqu'au bâtiment, ou l'Inventaire pour la péremption. Sans la
+// avec la carte glissée jusqu'au bâtiment, ou un écran de détail. Sans la
 // carte : la liste de la Ferme, ou la page du Livre de recette.
 
 // fenetre : dans la fenêtre flottante de la carte (son titre est dans l'en-tête).

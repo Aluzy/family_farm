@@ -19,7 +19,6 @@ export function offlineSnapshot(state) {
     const st = state.stations[id];
     taches[id] = st && st.tache ? st.tache.recette : null;
   }
-  const f = state.frigo;
   return {
     // Stocks au départ : ce qui s'y ajoute pendant l'absence vient des ateliers
     // (aucune nuit ne passe : ni récolte, ni repas, ni ponte).
@@ -28,13 +27,11 @@ export function offlineSnapshot(state) {
     perdue: state.jour.perdue,
     energie: storedEnergy(state),
     taches,
-    frigoEveil: f && f.construit ? f.eveilMs : 0,
-    frigoAlimente: f && f.construit ? f.alimenteMs : 0,
   };
 }
 
 // Bilan d'une période hors-ligne : durée demandée et simulée, énergie,
-// préparations terminées ou encore en cours, temps sans froid du réfrigérateur.
+// préparations terminées ou encore en cours, le réfrigérateur.
 export function offlineReport(state, before, demande, simule) {
   // Terminé pendant l'absence : tout ce que les ateliers ont ajouté aux stocks
   // (plats, farine du Moulin, huile), file d'attente et lots compris.
@@ -53,8 +50,6 @@ export function offlineReport(state, before, demande, simule) {
   }
   const f = state.frigo;
   const frigoConstruit = !!(f && f.construit);
-  const eveil = frigoConstruit ? f.eveilMs - before.frigoEveil : 0;
-  const alimente = frigoConstruit ? f.alimenteMs - before.frigoAlimente : 0;
   return {
     demande,
     simule,
@@ -69,7 +64,6 @@ export function offlineReport(state, before, demande, simule) {
     enCours,
     frigo: {
       construit: frigoConstruit,
-      horsTensionS: Math.floor(Math.max(0, eveil - alimente) / 1000),
       alimente: frigoConstruit ? !!f.alimente : false,
     },
   };
@@ -77,8 +71,8 @@ export function offlineReport(state, before, demande, simule) {
 
 // Simule `seconds` secondes d'absence (plafonnées à HORS_LIGNE.MAX_S) par pas de
 // HORS_LIGNE.PAS_S : mêmes flux que tick (panneaux, batteries, moulin,
-// presse, réfrigérateur, Four et Cuisine), sans usure, et jamais de nuit : ni
-// pousse, ni repas, ni ponte, ni péremption. Le temps simulé s'ajoute au temps
+// presse, réfrigérateur, Four et Cuisine), et jamais de nuit : ni
+// pousse, ni repas, ni ponte. Le temps simulé s'ajoute au temps
 // d'éveil, mais seulement jusqu'à l'éveil minimal (version 1.1.1) : au retour
 // le joueur peut dormir tout de suite, et l'horloge n'a pas dépassé midi (ou
 // l'heure où il est parti) ; la nuit de 22 h ne se
@@ -109,7 +103,7 @@ export function simulateOffline(state, seconds) {
   const eveilMax = Math.max(state.awakeMs, awakeRequired(state) * 1000);
   while (left > 0) {
     const dtMs = Math.min(H.PAS_S * 1000, left);
-    farmStep(state, dtMs, { usure: !!H.USURE, eveilMax }); // le même pas que tick
+    farmStep(state, dtMs, { eveilMax }); // le même pas que tick
     left -= dtMs;
   }
   // (couché au matin, l'heure du lever passée pendant l'absence : il est levé, comme tick le fait)
@@ -142,6 +136,6 @@ export function mergeOfflineReports(a, b) {
     energiePerdue: a.energiePerdue + b.energiePerdue,
     energieDebut: a.energieDebut,
     terminees,
-    frigo: { ...b.frigo, horsTensionS: a.frigo.horsTensionS + b.frigo.horsTensionS },
+    frigo: { ...b.frigo },
   };
 }

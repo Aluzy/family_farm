@@ -304,7 +304,7 @@ export function millTimeLeft(state) {
 }
 
 // Moud `qty` blés au Moulin : 1 blé donne 1 farine (version 1.23 : plus de paille), en 5 s chacun
-// (mêmes temps, énergie et usure qu'une préparation du Moulin). Tout le blé
+// (mêmes temps et énergie qu'une préparation du Moulin). Tout le blé
 // demandé sort du stock tout de suite (l'inventaire d'abord, puis le Silo) ; il
 // se moud un par un, et la farine arrive au fur et à mesure. Si
 // le Moulin tourne déjà, le blé s'ajoute à la suite. Refusé si le Moulin n'est
