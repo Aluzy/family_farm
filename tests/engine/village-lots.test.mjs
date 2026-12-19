@@ -50,20 +50,22 @@ function journeeSolo(s) {
   s.reveil = false;
 }
 
-test('I9g : le pas du monde (jour, nuit, minuit) donne la même partie, octet pour octet, avec et sans les calculs gardés', () => {
+// (la partie avec les calculs gardés se joue en les vérifiant : chacun refait et comparé à celui qui est gardé, un écart
+// lève une erreur ; reglerLots({ verifier }), js/engine/blocs.js)
+test('I9g : le pas du monde (jour, nuit, minuit) donne la même partie, octet pour octet, avec et sans les calculs gardés ; aucun ne change pendant son lot', () => {
   const a = ile(8), b = cloner(a);
   for (let h = 1; h <= 30; h++) {
-    avancerJusqua(a, h * PAS_PAR_HEURE);
+    avec({ verifier: true }, () => avancerJusqua(a, h * PAS_PAR_HEURE));
     avec({ sans: true }, () => avancerJusqua(b, h * PAS_PAR_HEURE));
     assertEqual(texte(a), texte(b), `la même partie à la ${h}e heure`);
   }
   assert(a.day >= 2 && villageoisDe(a).some((v) => v.travail && v.travail.actions > 0), 'une journée, une nuit, du travail');
 });
 
-test('I9g : en solo, le tick de la page et la nuit donnent la même partie avec et sans les calculs gardés', () => {
+test('I9g : en solo, le tick de la page et la nuit donnent la même partie avec et sans les calculs gardés ; aucun ne change pendant son lot', () => {
   const a = ile(6, { monde: false }), b = cloner(a);
   for (let j = 0; j < 2; j++) {
-    journeeSolo(a);
+    avec({ verifier: true }, () => journeeSolo(a));
     avec({ sans: true }, () => journeeSolo(b));
     assertEqual(texte(a), texte(b), `la même partie au matin du jour ${a.day}`);
   }
@@ -74,16 +76,6 @@ test('I9g : le joueur automatique (sleep, runNight seule) joue la même partie a
   const a = jouer(), b = avec({ sans: true }, jouer);
   assertEqual(texte(a), texte(b), 'la même partie après 25 nuits');
   assert((a.villageois || []).length >= 1, 'un village');
-});
-
-test('I9g : aucun calcul gardé ne change pendant son lot (chacun refait et comparé), sur l\'île en ligne et en solo', () => {
-  avec({ verifier: true }, () => {
-    const s = ile(10);
-    avancerJusqua(s, 28 * PAS_PAR_HEURE);
-    assert(s.day >= 2, 'une journée et une nuit jouées');
-    const t = ile(5, { monde: false });
-    journeeSolo(t);
-  });
 });
 
 test('I9g : les pièces closes reconnues sans refaire le texte des blocs : les mêmes, gardées tant que les blocs sont les mêmes', () => {

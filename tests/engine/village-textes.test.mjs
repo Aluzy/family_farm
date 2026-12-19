@@ -9,13 +9,18 @@
    - l'aide de l'île (js/ui/aide-ile.js) et le livre (encyclopedie_ferme_familiale.json, js/encyclopedie.generated.js) ;
    - les noms proposés (l'île, le village, les commerces, les maisons) et les prénoms tirés (les villageois, leurs
      enfants, le joueur « seul ») : aucun prénom du récit ;
-   - une partie de l'île de 30 nuits (le joueur automatique) : ses villageois, ses noms, sa chronique, son livre ;
+   - une partie de l'île de 30 nuits (le joueur automatique) : ses villageois, ses noms, sa chronique, son livre ; et rien
+     du récit ne s'y joue (la bascule, fiche I9h : ni courrier, ni fait du récit, la pousse de toujours, l'amitié des
+     seuls villageois) ;
    - la carte du monde de l'île (fiche I7e) : ses lieux, ce qu'elle bâtit, la boussole (trois graines, tout vu) ;
    - éteint, rien ne change : les prénoms, le livre, les niveaux d'avant.
    Lancer seul : node tests/run-tests.mjs village-textes
    ========================================================================== */
 
-import { commencerObjectifs, composeFamily, createNewGame, DATA, familleSeule, finishSetup, levelUnlocks, simulatePlay } from '../../js/engine/index.js';
+import { commencerObjectifs, composeFamily, createNewGame, DATA, familleSeule, finishSetup, levelUnlocks, moonPhase, simulatePlay } from '../../js/engine/index.js';
+import { palierAmitieNom, pointsAmitie } from '../../js/engine/amitie.js';
+import { relationsInvitables } from '../../js/engine/invitations.js';
+import { heuresPousse } from '../../js/engine/crops.js';
 import { elementDuNiveau, noteDuNiveau, prenomsDuJeu, texteDuRecit } from '../../js/engine/village.js';
 import { listeTiree, semaineDe } from '../../js/engine/objectifs.js';
 import { proposerNom } from '../../js/engine/noms.js';
@@ -134,20 +139,38 @@ test('les noms proposés et les prénoms tirés : aucun nom du récit', () => {
     assert(DATA.HABITANTS.PRENOMS[g].some((p) => recit.has(p)), `des prénoms du récit dans HABITANTS.PRENOMS.${g}`);
     assertEqual(prenomsDuJeu(s, g).filter((p) => recit.has(p)), [], `ni Odile ni Achille parmi les prénoms de l'île (${g})`);
   }
-  // (les villageois tirés de 60 graines, et le joueur « seul »)
+  // (les villageois tirés de 60 graines, et le joueur « seul » : le tirage ne lit que la graine de la partie et les
+  // prénoms déjà pris ; la partie installée sert pour toutes, sa graine changée, au lieu d'en installer 60)
   const tires = [];
   for (let graine = 1; graine <= 60; graine++) {
-    const t = partieIle(graine);
+    const t = structuredClone(s);
+    t.carte.graine = String(graine);
+    t.villageois = [];
+    t.famille.membres[0].prenom = familleSeule(t).prenom;
     tires.push(t.famille.membres[0].prenom);
     for (let rang = 1; rang <= 8; rang++) tires.push(tirerVillageois(t, rang).prenom);
   }
   assertEqual(tires.filter((p) => recit.has(p)), [], 'un prénom du récit tiré pour l\'île');
 });
 
-test('une partie de l\'île de 30 nuits : ni ses villageois, ni ses noms, ni sa chronique, ni son livre ne citent le récit', () => {
+// (la partie de 30 nuits sert aussi à la bascule, fiche I9h, docs/jeu.md D16 : rien du récit ne s'y joue ; les modules et
+// les données retirés : tests/engine/retraits.test.mjs)
+test('une partie de l\'île de 30 nuits : ni ses villageois, ni ses noms, ni sa chronique, ni son livre ne citent le récit ; rien du récit ne s\'y joue', () => {
   const s = partieIle(1);
   const rows = simulatePlay(s, 'applique', 30);
   assertEqual(rows.length, 30, '30 nuits');
+  // (la bascule : ni courrier, ni fait du récit, la pousse de toujours, l'amitié des seuls villageois à son échelle)
+  let pleine = false;
+  for (let j = 1; j <= s.day; j++) if (moonPhase(j).id === 'pleine') pleine = true;
+  assert(pleine, 'une pleine lune passée');
+  assertEqual((s.courrier || []).length, 0, 'aucun courrier');
+  assertEqual(Object.keys((s.recit && s.recit.faits) || {}), [], 'aucun fait du récit');
+  assertEqual(heuresPousse(s), DATA.TEMPS.POUSSE_HEURES, 'la pousse de toujours (pas de pierre de lune)');
+  assert(s.day >= 31 && s.palier >= 3, `la partie avance (jour ${s.day}, palier ${s.palier})`);
+  const v = (s.villageois || [])[0];
+  if (v) assert(DATA.AMITIE.ECHELLE.NOMS.includes(palierAmitieNom(s, v.id)) && pointsAmitie(s, v.id) <= DATA.AMITIE.ECHELLE.MAX, 'le palier d\'amitié d\'un villageois');
+  assert(relationsInvitables(s).every((r) => r.villageois), 'on n\'invite que des villageois');
+  assert(relationsInvitables(s).every((r) => DATA.AMITIE.ECHELLE.NOMS.includes(r.nomPalier)), 'les noms des paliers d\'amitié');
   const V = s.villageois || [];
   assert(V.length >= 1, `des villageois (${V.length})`);
   const L = [
