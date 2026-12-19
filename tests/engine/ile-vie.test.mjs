@@ -10,6 +10,7 @@
    ========================================================================== */
 
 import assert from 'node:assert/strict';
+import { sousLeSeuil } from './chrono.mjs';
 import { test } from 'node:test';
 import { DATA } from '../../js/engine/catalog.js';
 import {
@@ -265,7 +266,7 @@ test('la nuit ne touche que ce qui pousse et repousse, en moins de 2 ms', () => 
     if (ile.etat[i] !== avant.etat[i]) assert.ok(avant.croissance.has(i), `la case ${i} a changé sans pousser`);
   }
   assert.deepEqual(ile.sol, avant.sol);
-  assert.ok(duree < 2, `${duree.toFixed(2)} ms`);
+  sousLeSeuil(duree, 2, 'la nuit');
 });
 
 /* ---------- les régions et la sauvegarde ---------- */
@@ -335,7 +336,7 @@ test('la sauvegarde par régions : un geste du jour, une région, en moins de 2 
     assert.equal(ile.aSauver.size, 0);
   }
   const duree = durees.sort((a, b) => a - b)[10];
-  assert.ok(duree < 2, `médiane ${duree.toFixed(2)} ms`);
+  sousLeSeuil(duree, 2, "médiane d'un geste");
 });
 
 test('la sauvegarde par régions : fusionnées dans la sauvegarde entière, l’île à jour (après une nuit aussi)', () => {

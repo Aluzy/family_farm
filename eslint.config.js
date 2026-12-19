@@ -43,6 +43,7 @@ const NOUVEAUX = [
   'tests/engine/rangement.test.mjs',
   'tests/engine/retraits.test.mjs',
   'tests/groupe.mjs',
+  'tests/engine/chrono.mjs',
   'js/engine/ile/**/*.js',
   'js/ui/ile-sol.js',
   'js/ui/abri-ile.js',

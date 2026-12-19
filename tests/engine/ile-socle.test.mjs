@@ -8,6 +8,7 @@
    ========================================================================== */
 
 import assert from 'node:assert/strict';
+import { sousLeSeuil } from './chrono.mjs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { DATA } from '../../js/engine/catalog.js';
@@ -150,8 +151,8 @@ test('fbm : borné, centré, varié, et assez rapide pour les 90 000 cases', () 
   assert.ok(min >= 0 && max < 1);
   assert.ok(moyenne > 0.4 && moyenne < 0.6, `moyenne ${moyenne}`);
   assert.ok(max - min > 0.4, `trop plat : ${min} à ${max}`);
-  // seuil large (les machines de l'intégration continue sont lentes) ; sur un ordinateur, quelques millisecondes
-  assert.ok(duree < 150, `${duree.toFixed(1)} ms pour 90 000 cases à 4 octaves`);
+  // le seuil (exact dans npm run perf, ×3 dans npm test : tests/engine/chrono.mjs) ; sur un ordinateur, quelques millisecondes
+  sousLeSeuil(duree, 150, '90 000 cases à 4 octaves');
 });
 
 /* ---------- 3. le catalogue ---------- */

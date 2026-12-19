@@ -13,6 +13,7 @@
 import { arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
 import { reglerLots } from '../../js/engine/blocs.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
+import { sousLeSeuil } from './chrono.mjs';
 
 const cloner = (v) => JSON.parse(JSON.stringify(v));
 const texte = (s) => JSON.stringify(s);
@@ -118,7 +119,7 @@ test('I9g : les maisons marquées, relevées d\'un coup, sont celles de chaque b
   const t0 = performance.now();
   for (let i = 0; i < 100; i++) assertEqual(roleDemande(s, { type: 'bloc.reprendre', args: { case: mur } }), 'proprietaire', 'le mur d\'une maison habitée');
   const ms = (performance.now() - t0) / 100;
-  assert(ms < 5, `un contrôle : ${ms.toFixed(2)} ms`);
+  sousLeSeuil(ms, 5, 'un contrôle');
 });
 
 test('I9g : un pas dans le pas (la nuit dans le pas du monde) garde le lot du pas : rien de changé', () => {

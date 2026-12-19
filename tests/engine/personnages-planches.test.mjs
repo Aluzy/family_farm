@@ -8,6 +8,7 @@
 
 import { readFileSync } from 'node:fs';
 import { assert, assertEqual, test } from './aide.mjs';
+import { sousLeSeuil } from './chrono.mjs';
 import { lirePng } from './png.mjs';
 
 const fenetre = {};
@@ -35,7 +36,7 @@ test('planches assemblées : identiques au pixel près aux 100 planches PNG', ()
   for (const nom of Object.keys(C.personnages)) compare(CP.planche(C, nom), lirePng(`assets/personnages/${nom}.png`), nom);
   compare(CP.planche(C, 'perso_01'), lirePng('assets/fermiere.png'), 'fermiere');
   const ms = (performance.now() - t0) / 101;
-  assert(ms < 200, `${ms.toFixed(1)} ms par planche (lecture du PNG comprise)`);
+  sousLeSeuil(ms, 200, 'une planche (lecture du PNG comprise)');
 });
 
 test('planches assemblées : une combinaison hors du catalogue (une identité, la tenue d\'un autre)', () => {
