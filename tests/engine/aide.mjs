@@ -124,10 +124,29 @@ export function reach(s, id) {
 
 // La partie de test : au niveau du Marché (il ouvre à un niveau, NIVEAUX), avec son foyer (une
 // pièce close, une paillasse par membre : la famille dort).
-export function partie(seed = 1) {
+// Elle sert de départ à des centaines de tests : faite une fois par graine et par processus, puis copiée (une copie
+// coûte un dixième de milliseconde, une partie neuve une trentaine). Le modèle est gardé avec l'empreinte des
+// données (DATA, que des tests changent le temps d'un test : lune, pénalités…) : d'autres données, une partie neuve.
+// TESTS_PARTIE_VERIFIEE=1 : chaque copie est comparée à une partie neuve (pour vérifier le cache lui-même).
+const modelesDePartie = new Map();
+function partieNeuve(seed) {
   const s = reach(createInitialState(seed), 'marche');
   assert(testBatir(s, 'foyer').ok, 'bâtir le foyer');
   coffreTest(s);
+  return s;
+}
+export function partie(seed = 1) {
+  const donnees = JSON.stringify(DATA);
+  let m = modelesDePartie.get(seed);
+  if (!m || m.donnees !== donnees) {
+    m = { donnees, etat: partieNeuve(seed) };
+    modelesDePartie.set(seed, m);
+  }
+  const s = structuredClone(m.etat);
+  if (process.env.TESTS_PARTIE_VERIFIEE === '1') {
+    const neuve = JSON.stringify(partieNeuve(seed));
+    if (JSON.stringify(s) !== neuve) throw new Error(`partie(${seed}) : la copie du modèle diffère d'une partie neuve`);
+  }
   return s;
 }
 

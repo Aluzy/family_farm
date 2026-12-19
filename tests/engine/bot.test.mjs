@@ -39,11 +39,12 @@ test('Lot 10 : DATA.SIMULATION est cohérent (stratégies, plan)', () => {
 });
 
 test('Lot 10 : une partie simulée est reproductible (même graine, même courbe)', () => {
-  const a = simRows('applique', 12, 5);
-  const b = simRows('applique', 12, 5);
+  // (6 nuits suffisent à comparer deux courbes : les autres tests du joueur automatique jouent plus loin)
+  const a = simRows('applique', 6, 5);
+  const b = simRows('applique', 6, 5);
   assertEqual(a, b);
-  assertEqual(a.length, 12);
-  assertEqual(a.map((r) => r.nuit), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assertEqual(a.length, 6);
+  assertEqual(a.map((r) => r.nuit), [1, 2, 3, 4, 5, 6]);
   for (const r of a) {
     assert(r.bonheur >= 0 && r.bonheur <= 100 && !('autonomie' in r), 'bonheur entre 0 et 100, plus d\'autonomie');
     assert(r.energie >= 0 && r.energie <= r.energieMax, 'énergie du personnage entre 0 et son maximum (qui grandit avec les niveaux)');
