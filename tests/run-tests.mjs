@@ -4,8 +4,13 @@
 // Les tests du moteur sont rangés par thème dans tests/engine/*.test.mjs (aide commune :
 // tests/engine/aide.mjs). Les autres suites : tests/test-data.mjs (données),
 // tests/test-telemetry.mjs (suivi de session), tests/test-report.mjs (rapport quotidien), tests/test-comptes.mjs (comptes du jeu en ligne), tests/test-monde.mjs (monde partagé), tests/test-synchro.mjs (synchro en ligne), tests/test-admin.mjs (console d'administration), tests/test-atelier.mjs (données de l'atelier des sprites), tests/test-boutique.mjs (boutique).
-// Chaque fichier tourne dans son propre processus : un fichier qui plante (erreur au
-// chargement, exception hors test) est compté en échec sans arrêter les autres.
+// Les fichiers se répartissent en autant de groupes que de processeurs ; chaque groupe se joue dans un seul
+// processus (tests/groupe.mjs, node:test sans isolation) : les modules du jeu et l'île générée s'y chargent une
+// fois pour tout le groupe, pas une fois par fichier. La répartition suit la durée de chaque fichier au dernier
+// passage (node_modules/.cache/tests-durees.json, local), ou sa taille faute de mieux. Un fichier qui ne se charge
+// pas est compté en échec sans arrêter les autres ; une erreur hors des tests fait échouer son groupe.
+// Les fichiers d'un groupe partagent leurs modules : un test qui change un réglage global (DATA, une constante
+// du moteur) le remet en place avant de finir (tests/engine/aide.mjs : sansPenalite, avecLune…).
 //
 // Usage :
 //   node tests/run-tests.mjs                  tests du moteur (tous les fichiers de tests/engine/)
@@ -16,8 +21,8 @@
 // Un fichier se lance aussi seul : node --test tests/engine/cuisine.test.mjs (ou node tests/engine/cuisine.test.mjs).
 // Code de sortie non nul en cas d'échec (ou si aucun test ne correspond).
 
-import { run } from 'node:test';
-import { existsSync, readdirSync } from 'node:fs';
+import { fork } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,58 +79,62 @@ if (!choisis.length) {
   process.exit(1);
 }
 
-const parFichier = new Map(choisis.flatMap((s) => s.fichiers.map((f) => [f, { passes: 0, echecs: [], lents: [], ms: 0 }])));
-// Un fichier joué en plusieurs parties (tests/engine/aide.mjs, PARTIE_TESTS : <nom>-<k>.test.mjs importe
-// <nom>.cas.mjs) : ses tests arrivent au nom de <nom>.cas.mjs ; ils y sont comptés, et ses parties
-// s'affichent en une ligne (la durée : celle de la plus longue partie).
-const casDe = (f) => { const m = /^(.*)-\d+\.test\.mjs$/.exec(f); return m && existsSync(`${m[1]}.cas.mjs`) ? `${m[1]}.cas.mjs` : null; };
-for (const f of [...parFichier.keys()]) { const c = casDe(f); if (c && !parFichier.has(c)) parFichier.set(c, { passes: 0, echecs: [], lents: [], ms: 0, cas: true }); }
-const fichiers = [...parFichier.keys()].filter((f) => !parFichier.get(f).cas);
+const fichiers = choisis.flatMap((s) => s.fichiers);
+const parFichier = new Map(fichiers.map((f) => [f, { passes: 0, echecs: [], lents: [], ms: 0 }]));
 const debut = performance.now();
 
-// Les événements d'un fichier : test:pass / test:fail par test (nesting 0, type « test ») ; un
-// échec sans test (fichier qui ne se charge pas, exception hors test) arrive au nom du fichier.
-const flux = run({
-  files: fichiers,
-  // (tous les processeurs : les fichiers se jouent chacun dans son processus ; rien d'autre ne tourne)
-  concurrency: Math.max(1, availableParallelism()),
-  testNamePatterns: motifs.length ? motifs.map((m) => new RegExp(m)) : undefined,
-});
-// Durée d'un fichier : celle que mesure son processus (ses tests, hors démarrage de Node).
-flux.on('test:summary', (d) => {
-  const f = parFichier.get(d.file);
-  if (!f) return;
-  f.ms = d.duration_ms ?? 0;
-  if (!d.success && !f.echecs.length) f.echecs.push({ nom: '(fichier)', erreur: 'le fichier a échoué hors des tests (voir sa sortie d\'erreur)' });
-});
-flux.on('test:pass', (d) => noter(d, true));
-flux.on('test:fail', (d) => noter(d, false));
-flux.on('test:stderr', (d) => {
-  if (d.file && parFichier.has(d.file)) parFichier.get(d.file).stderr = (parFichier.get(d.file).stderr || '') + d.message;
-});
-function noter(d, ok) {
-  const f = parFichier.get(d.file);
-  if (!f) return;
-  const ms = d.details?.duration_ms ?? 0;
-  if (d.name === d.file || d.name === relative(process.cwd(), d.file)) {
-    // Le fichier lui-même : il n'a pas pu tourner jusqu'au bout (erreur au chargement…).
-    if (!ok) f.echecs.push({ nom: '(fichier)', erreur: messageDe(d.details?.error) });
-    return;
-  }
-  if (d.nesting !== 0 || d.details?.type === 'suite') return;
-  if (d.skip || d.todo) return;
-  if (ok) f.passes++;
-  else f.echecs.push({ nom: d.name, erreur: messageDe(d.details?.error) });
-  if (ms > 50) f.lents.push({ nom: d.name, ms });
+// La répartition : du plus long au plus court, chaque fichier au groupe le moins chargé.
+const CACHE = join(RACINE, 'node_modules', '.cache', 'tests-durees.json');
+let durees = {};
+try {
+  durees = JSON.parse(readFileSync(CACHE, 'utf8'));
+} catch {
+  durees = {};
 }
-function messageDe(err) {
-  if (!err) return 'échec';
-  const cause = err.cause ?? err;
-  return (cause && cause.message) || String(cause);
+const nomCache = (f) => relative(RACINE, f);
+const poids = (f) => durees[nomCache(f)] ?? statSync(f).size / 10; // (faute de durée : ~1 s pour 10 Ko)
+const groupes = Array.from({ length: Math.min(fichiers.length, Math.max(1, availableParallelism())) }, () => ({ poids: 0, fichiers: [] }));
+for (const f of [...fichiers].sort((x, y) => poids(y) - poids(x))) {
+  const g = groupes.reduce((a, b) => (b.poids < a.poids ? b : a));
+  g.poids += poids(f);
+  g.fichiers.push(f);
 }
 
-// Attend la fin du flux (on le lit pour qu'il s'écoule).
-for await (const _ of flux); // eslint-disable-line no-unused-vars
+// Un groupe : son processus, son message de fin, sa sortie d'erreur (montrée s'il échoue hors des tests).
+const problemes = [];
+function jouer(g, k) {
+  return new Promise((fin) => {
+    const enfant = fork(join(ICI, 'groupe.mjs'), [JSON.stringify(motifs), ...g.fichiers], { cwd: RACINE, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+    let stderr = '';
+    let recu = null;
+    enfant.stdout.resume();
+    enfant.stderr.on('data', (b) => (stderr += b));
+    enfant.on('message', (m) => (recu = m));
+    enfant.on('exit', (code) => {
+      if (recu) {
+        for (const [f, r] of Object.entries(recu.fichiers)) Object.assign(parFichier.get(f), r);
+        for (const e of recu.horsFichier) problemes.push(`groupe ${k + 1} : ${e.nom}\n      ${e.erreur}`);
+        const rattache = Object.values(recu.fichiers).some((r) => r.echecs.length) || recu.horsFichier.length;
+        if (!recu.ok && !rattache) problemes.push(`groupe ${k + 1} : une erreur hors des tests\n      ${stderr.trim().split('\n').slice(-12).join('\n      ')}`);
+      } else {
+        problemes.push(`groupe ${k + 1} : le processus s'est arrêté (code ${code}) avant la fin\n      ${stderr.trim().split('\n').slice(-12).join('\n      ')}`);
+      }
+      fin();
+    });
+  });
+}
+await Promise.all(groupes.map(jouer));
+
+// Les durées de ce passage, pour répartir le suivant (seulement sans --grep : une durée partielle tromperait).
+if (!motifs.length) {
+  for (const [f, r] of parFichier) if (r.ms) durees[nomCache(f)] = Math.round(r.ms);
+  try {
+    mkdirSync(dirname(CACHE), { recursive: true });
+    writeFileSync(CACHE, `${JSON.stringify(durees, null, 1)}\n`);
+  } catch {
+    // (pas de cache : la répartition suivra la taille des fichiers)
+  }
+}
 
 const total = { passes: 0, echecs: 0 };
 const fmtMs = (ms) => `${Math.round(ms)} ms`;
@@ -136,34 +145,31 @@ for (const s of choisis) {
   console.log('-'.repeat(titre.length));
   let passes = 0;
   let echecs = 0;
-  const vus = new Set();
   for (const fichier of s.fichiers) {
-    let f = parFichier.get(fichier), nomAffiche = relative(RACINE, fichier);
-    // (les parties d'un même fichier : une ligne, au nom du fichier de leurs tests)
-    const cas = casDe(fichier);
-    if (cas) {
-      if (vus.has(cas)) continue;
-      vus.add(cas);
-      const parties = s.fichiers.filter((x) => casDe(x) === cas).map((x) => parFichier.get(x)), c = parFichier.get(cas);
-      f = { ...c, echecs: [...c.echecs, ...parties.flatMap((x) => x.echecs)], ms: Math.max(...parties.map((x) => x.ms)), stderr: parties.map((x) => x.stderr || '').join('') };
-      nomAffiche = `${relative(RACINE, cas)} (×${parties.length})`;
-    }
+    const f = parFichier.get(fichier);
+    const nom = relative(RACINE, fichier);
     passes += f.passes;
     echecs += f.echecs.length;
     if (motifs.length && !f.passes && !f.echecs.length) continue; // --grep : rien de retenu dans ce fichier
     const marque = f.echecs.length ? '✗' : '✓';
-    const nom = nomAffiche;
     console.log(`${marque} ${nom.padEnd(42)} ${String(f.passes + f.echecs.length).padStart(4)} test(s)  ${fmtMs(f.ms).padStart(7)}`);
     for (const e of f.echecs) {
       console.log(`    ✗ ${e.nom}`);
       console.log(`      ${String(e.erreur).split('\n').join('\n      ')}`);
     }
-    if (f.echecs.some((e) => e.nom === '(fichier)') && f.stderr) console.log(`      ${f.stderr.trim().split('\n').slice(0, 12).join('\n      ')}`);
     if (lent) for (const l of f.lents) console.log(`    … ${fmtMs(l.ms).padStart(7)}  ${l.nom}`);
   }
   console.log(`${passes}/${passes + echecs} test(s) passé(s), ${echecs} échec(s).`);
   total.passes += passes;
   total.echecs += echecs;
+}
+
+if (problemes.length) {
+  console.log('');
+  console.log('Hors des fichiers de tests');
+  console.log('--------------------------');
+  for (const p of problemes) console.log(`✗ ${p}`);
+  total.echecs += problemes.length;
 }
 
 const duree = ((performance.now() - debut) / 1000).toFixed(1);

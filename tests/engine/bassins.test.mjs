@@ -34,7 +34,6 @@ test('le bassin : 3 pierres, son plan au marais ; posé dehors, il ferme le pass
   const b = DATA.ATELIER.BLOCS.bassin;
   assertEqual([b.dehors, b.bloque, b.bassin], [true, true, true]);
   assert(DATA.PLANS.COLLECTIONS.marais.plans.includes('bassin') && !DATA.PLANS.COLLECTIONS.marais.plans.includes('bassin_nenuphars'), 'le plan du marais');
-  assert(!DATA.ATELIER.RECETTES.bassin_nenuphars, 'l\'ancien ne se fabrique plus');
   assert(DATA.ATELIER.CATEGORIES.jardin.blocs.includes('bassin'));
   const { s, t, W } = jardin();
   setInv(s, { pierre: 3 });

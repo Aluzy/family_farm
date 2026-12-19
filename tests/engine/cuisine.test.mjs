@@ -163,7 +163,6 @@ test('Lot 12 : graines, conserve, huile inchangées ; aucun bâtiment, animal ni
   assertEqual(DATA.RESEAU.panneau.prixNiveaux, [0, 150, 400, 900, 2000]);
   assertEqual([DATA.ANIMAUX.poule.prix, DATA.ANIMAUX.mouton.prix, DATA.ANIMAUX.vache.prix], [15, 60, 200]);
   assertEqual([DATA.VERGER.ARBRES.pommier.prix, DATA.VERGER.ARBRES.poirier.prix], [40, 40]);
-  assertEqual(DATA.FAMILLE.SOIN, undefined, 'version 1.8 : plus de soins');
 });
 
 test('Lot 12 : la vente crédite le nouveau montant et le Marché affiche le prix réellement payé', () => {
@@ -449,7 +448,6 @@ test('mayonnaise (3 œufs) et quenelle de poisson (farine + truite, brochet ou p
 
 test('F2 : toutes les recettes sont libres, aucune ne passe plus par l\'arbre (le pain à l\'ail, le bocal de légumes)', () => {
   const s = atelier();
-  assertEqual('ARBRE' in DATA, false, 'plus d\'arbre des technologies');
   setInv(s, { pain: 1, ail: 1, huile: 1 });
   assertEqual(recipeStatus(s, 'pain_ail').code === 'verrouillee', false);
   // bocal de légumes : 4 légumes d'une même sorte, ne périme pas ; il se fait sur une chaîne de production

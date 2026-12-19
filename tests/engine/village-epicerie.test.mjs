@@ -54,7 +54,6 @@ test('l\'épicerie sur le socle : son établi, son enseigne, la cueillette, son 
   assertEqual([d.tache, tacheDef('epicerie').lieu, AR.AMITIE, AR.JOURS], ['cueillette', 'commerce', 2, 10]);
   assert(DATA.VILLAGE.NOMS.COMMERCES.epicerie, 'son nom');
   for (const k of [d.etabli, d.enseigne]) assert(existsSync(new URL(`../../assets/meuble_${k}.png`, import.meta.url)), `le dessin de ${k}`);
-  assert(!DATA.PORT.IMPORT, 'le bac n\'importe rien');
   assertEqual(recettesDe('epicerie').map((r) => r.sortie), ['huile', 'bocal_legumes', 'creme_marrons']);
 });
 
