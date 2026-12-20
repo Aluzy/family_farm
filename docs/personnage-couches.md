@@ -560,5 +560,7 @@ Le profil a été retouché à la main par le joueur sur une planche de perso_07
   au sol, **le corps descend d'un pixel aux passages** (images 1 et 3, le panier aussi) ; l'image 2 est la pose
   debout. La respiration (`idle_cote_1`) reste la pose debout, le haut du corps descendu d'un pixel, comme de face
   et de dos. Au contact 0, le bras proche avance, la main devant la hanche.
+- **Les cheveux longs de profil** s'arrêtent à la nuque (`modeles._COTE_DOS` vide, et perso_01, perso_02 dans
+  `retouches.json`) : ils ne passent plus sur l'épaule ni le bras proche, des deux côtés (la carte retourne le profil).
 - **Les mèches de profil** ne bougent que pour les cheveux qui descendent sous la tête (`chibi.MECHES_COTE`, rangée
   11 ; `couches.json` `modele.meches.cote`) : une coupe courte reste en place.

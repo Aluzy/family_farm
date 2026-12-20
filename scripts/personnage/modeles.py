@@ -164,9 +164,11 @@ _COTE_COURT = ['............', '..BBBBBC....', '.BBBBBBCC...', '.BBBBBBBC...', '
                '.BBB........', '.BB.........', '.BB.........', '..C.........']
 _COTE_LONG = ['............', '..BBBBBC....', '.BBBBBBCC...', '.BBBBBBBC...', '.BBBBBEEB...',
               '.BBB.B......', '.BBB........', '.BBBB.......', '.BBBC.......', '..BBBB......', '..BBB.......']
+# (de profil, rien ne descend sous la tête : les cheveux ne passent pas sur l'épaule, et une mèche seule dans le dos
+# ferait une queue de rat)
 _COTE_DOS = {
-    'longs': ['.BBC........', '.BBC........', '.BC.........', '.BC.........', '.C..........'],
-    'mi': ['.BBC........', '.BC.........'],
+    'longs': [],
+    'mi': [],
     'carre': [],
 }
 
