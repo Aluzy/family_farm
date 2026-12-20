@@ -6,6 +6,7 @@ import { mulberry32 } from './base.js';
 import { fail } from './devices.js';
 import { addItem, avecPortee, countItem, porteeRayon, takeItem } from './inventory.js';
 import { casesPosees } from './etage.js';
+import { memoEnLot } from './blocs.js';
 import { gainActionXp, unlockLevel } from './levels.js';
 import { isUnlocked } from './campaign.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
@@ -91,7 +92,11 @@ function tirer(sorte, def, nombre, libres, r, prises, out, limite) {
 // ferme (une région découverte dans la journée ajoute ses places sans changer les autres). Une
 // région que le joueur n'a pas vue n'en a pas.
 let placesCle = null, placesListe = [];
+// (dans un lot, sans refaire la clé : les postes de la cueillette les relisent souvent)
 function placesDuJour(state, jour) {
+  return memoEnLot(state, `placesDuJour:${jour}`, () => placesGardees(state, jour));
+}
+function placesGardees(state, jour) {
   const T = farmTerrain(state), graine = farmSeed(state), vues = regionsVues(state, T);
   const autres = vues ? [...vues].filter((k) => herbesRegion(T, k).length).sort() : [];
   const cle = graine + ':' + jour + ':' + autres.join(';');

@@ -73,22 +73,22 @@ function rendre(etale) {
     setActiveTab('ferme');
     setEcranFerme(null);
   }
-  renderIndicators();
-  renderTabbar();
-  renderTabContent();
-  renderSleepBar();
-  renderStage(etale);
-  renderStageWindow();
-  applyAnchor();
-  renderTutorial();
-  renderDidacticielIle();   // (le chantier « l'île à bâtir », fiche I7b)
-  renderObjectifs();
-  renderRecipeBook();
-  renderEncyclopedie();
-  renderPlantation();
-  renderItemModal();
-  renderPortModal();   // (le port, fiche I1b)
-  renderTestPanel();
+  mesurer('rendu : renderIndicators', () => renderIndicators());
+  mesurer('rendu : renderTabbar', () => renderTabbar());
+  mesurer('rendu : renderTabContent', () => renderTabContent());
+  mesurer('rendu : renderSleepBar', () => renderSleepBar());
+  mesurer('rendu : renderStage', () => renderStage(etale));
+  mesurer('rendu : renderStageWindow', () => renderStageWindow());
+  mesurer('rendu : applyAnchor', () => applyAnchor());
+  mesurer('rendu : renderTutorial', () => renderTutorial());
+  mesurer('rendu : renderDidacticielIle', () => renderDidacticielIle());
+  mesurer('rendu : renderObjectifs', () => renderObjectifs());
+  mesurer('rendu : renderRecipeBook', () => renderRecipeBook());
+  mesurer('rendu : renderEncyclopedie', () => renderEncyclopedie());
+  mesurer('rendu : renderPlantation', () => renderPlantation());
+  mesurer('rendu : renderItemModal', () => renderItemModal());
+  mesurer('rendu : renderPortModal', () => renderPortModal());
+  mesurer('rendu : renderTestPanel', () => renderTestPanel());
 }
 
 // Rafraîchit tout de suite (après une action du joueur).

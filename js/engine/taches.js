@@ -195,17 +195,18 @@ function piecesDeLIle(state, geste, o, R) {
 }
 
 // L'île : ses rives (une case d'eau d'un lac ou de la mer sous une case de terre, où l'on se tient), toutes, relevées une
-// fois par version de l'île : [{ id, eau ('lac', 'mer'), cases, case }]. Le tri (ciblesDe) garde celles à RAYON cases,
+// fois par version du sol de l'île : [{ id, eau ('lac', 'mer'), cases, case }]. Le tri (ciblesDe) garde celles à RAYON cases,
 // sinon les plus proches : l'eau est souvent loin du village.
 const rivesMemo = new WeakMap();
 function rivesDeLIle(state) {
   const ile = ileDeLaPartie(state);
   if (!ile) return [];
   const m = rivesMemo.get(ile);
-  if (m && m.version === ile.version) return m.l;
+  // (gardées par la version du sol : un arbre coupé, un rocher cassé changent l'île, pas ses rives)
+  if (m && m.version === (ile.solVersion ?? 0)) return m.l;
   const n = ile.n, l = [], eau = (i) => { const b = biomeDeLaCase(state, i); return b === 'lac' || b === 'mer' ? b : null; };
   for (let i = n; i < n * n; i++) { const e = eau(i); if (e && !eau(i - n)) l.push({ id: e, eau: e, cases: [i], case: i }); }
-  rivesMemo.set(ile, { version: ile.version, l });
+  rivesMemo.set(ile, { version: ile.solVersion ?? 0, l });
   return l;
 }
 
@@ -286,20 +287,36 @@ function ciblesDe(state, id, L, o) {
 // pas les postes gardés d'une autre (le monde partagé, rejoué à froid, en relit une à côté de la sienne).
 const numerosDesIles = new WeakMap();
 let dernierNumeroIle = 0;
-function versionDeLIle(ile) {
-  if (!ile) return 0;
+function numeroDeLIle(ile) {
   if (!numerosDesIles.has(ile)) numerosDesIles.set(ile, ++dernierNumeroIle);
-  return `${numerosDesIles.get(ile)}.${ile.version || 0}`;
+  return numerosDesIles.get(ile);
+}
+function versionDeLIle(ile) {
+  return ile ? `${numeroDeLIle(ile)}.${ile.version || 0}` : 0;
 }
 
-export function signatureTaches(state) {
+export function signatureTaches(state, lieu = null) {
   const O = state.outils || {}, n = (x) => (x && typeof x === 'object' ? Object.keys(x).length : 0);
   const S = state.stations || {}, P = state.poulailler, E = state.paturage;
-  return [jourDe(state), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0,
-    ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
-    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0, foretArbres(state).length,
-    estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${versionDeLIle(ileDeLaPartie(state))}` : 0,
-    ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state), Object.keys(state.fantomes || {}).join(',')].join(':');
+  // (ce qui ne touche que les tâches dehors : les arbres abattus, les rochers cassés, l'herbe fauchée, la cueillette du
+  // jour, la forêt, ce qui est pris sur l'île et sa version)
+  const ile = () => (estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${versionDeLIle(ileDeLaPartie(state))}` : 0);
+  const base = () => [jourDe(state), ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
+    P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0,
+    ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state), Object.keys(state.fantomes || {}).join(',')];
+  // Le perf, lot A : une tâche n'est relue que si ce qui la touche change (un arbre abattu ne refait plus les postes
+  // des champs, de la cuisine, des bêtes, des machines). `lieu` : le lieu de la tâche (TACHES[id].lieu) ; sans lieu,
+  // tout (la journée du village).
+  if (lieu === 'arbre') return [...base(), n(O.arbres), foretArbres(state).length, ile()].join(':');
+  if (lieu === 'rocher') return [...base(), n(O.rochers), ile()].join(':');
+  // (les rives ne dépendent que du sol de l'île, pas de ses arbres et de ses rochers : ile.solVersion ; la cueillette,
+  // des places du jour, tirées au matin. L'herbe haute, si : une touffe sous un arbre ne se voit pas, ile/herbes.js)
+  const sol = () => { const il = estPartieIle(state) ? ileDeLaPartie(state) : null; return il ? `${numeroDeLIle(il)}s${il.solVersion || 0}` : 0; };
+  if (lieu === 'herbe') return [...base(), n(O.herbes), ile()].join(':');
+  if (lieu === 'rive') return [...base(), sol()].join(':');
+  if (lieu === 'cueillette') return [...base(), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0, foretArbres(state).length].join(':');
+  if (lieu) return base().join(':');
+  return [...base(), n(O.arbres), n(O.rochers), n(O.herbes), state.cueillette && state.cueillette.jour === state.day ? state.cueillette.pris.length : 0, foretArbres(state).length, ile()].join(':');
 }
 
 // (gardés tant que le jour, les lieux, sa maison et ce qui change les cibles (les arbres abattus, les rochers cassés,
@@ -311,7 +328,7 @@ export function postesDe(state, id, v = null) {
   if (!def) return [];
   const L = lieuxDuVillage(state);
   // (I5a : le poste d'un artisan est celui de son commerce ; I5b : à deux, les deux postes)
-  const sig = `${id}:${v && Number.isInteger(v.maison) ? v.maison : '-'}:${v && estTacheCommerce(id) ? `${v.id}/${secondDe(commerceDuVillageois(state, v.id)) || ''}` : ''}:${signatureTaches(state)}`;
+  const sig = `${id}:${v && Number.isInteger(v.maison) ? v.maison : '-'}:${v && estTacheCommerce(id) ? `${v.id}/${secondDe(commerceDuVillageois(state, v.id)) || ''}` : ''}:${signatureTaches(state, def.lieu)}`;
   const m = postesMemo.get(sig);
   if (m && m.L === L) return m.postes;
   const postes = calculerPostes(state, id, v, def, L);
@@ -510,7 +527,7 @@ export function besoinsDesVillageois(state) {
 const attenteMemo = new Map();
 export function tacheAttente(state, v) {
   if (!v || !tacheDef(v.tache)) return null;
-  const cle = `${v.impaye || 0}:${v.tache}:${v.outil || ''}:${v.maison ?? ''}:${hasTool(state, tacheDef(v.tache).outil || 'houe') ? 1 : 0}:${signatureTaches(state)}`;
+  const cle = `${v.impaye || 0}:${v.tache}:${v.outil || ''}:${v.maison ?? ''}:${hasTool(state, tacheDef(v.tache).outil || 'houe') ? 1 : 0}:${signatureTaches(state, tacheDef(v.tache).lieu)}`;
   const m = attenteMemo.get(v.id);
   if (m && m.cle === cle && m.s === state) return m.r;
   const r = tacheManque(state, v, v.tache);

@@ -9,6 +9,7 @@ import { lieuxDuVillage } from './villageois-journee.js';
 import { AMITIE, palierAmitie } from './amitie.js';
 import { degreDuPalier, liensSignature, NOMS_LIENS, palierLien, scorePaire } from './liens.js';
 import { causeDesTraits, repliqueTrait } from './traits.js';
+import { memoEnLot } from './blocs.js';
 
 /* ---------- qui se connaît, au village (le chantier « l'île à bâtir », I3b+ : la vie sociale) ----------
 
@@ -58,7 +59,11 @@ let memoCle = null, memo = null;
 
 // Les liens de tout le village aujourd'hui : { paires: Map('a|b' → { degre, score, jours }), famille: Map(id →
 // { degre, jours }) }. Gardés tant que le jour, les villageois et les lieux ne changent pas.
+// (dans un lot (le pas du monde), relus sans refaire leur clé : la journée du village les lit à chaque créneau)
 export function liensDuVillage(state) {
+  return memoEnLot(state, 'liensDuVillage', () => liensGardes(state));
+}
+function liensGardes(state) {
   const V = villageoisDe(state);
   const L = V.length ? lieuxDuVillage(state) : null;
   const cle = JSON.stringify([graineDe(state), jourDe(state), C(), (DATA.VILLAGE || {}).LIENS, liensSignature(state), V.map((v) => [v.id, v.maison, v.arrive, v.tache || 0, v.foyer || 0])]);

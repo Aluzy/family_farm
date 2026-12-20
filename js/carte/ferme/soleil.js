@@ -62,6 +62,8 @@
     sunCasters() {
       const out = [];
       const sprite = (s, pied) => {
+        // (porteOmbre : ce qui porte une ombre, marqué ; brouillard.js ne fait refaire les ombres que pour lui)
+        if (s) s.porteOmbre = true;
         // (ni ce qui est sous le brouillard du grand monde : brouillard.js)
         // (ni ce qui vient d'être cassé ou ramassé et s'efface encore : sansOmbre, son ombre part tout de suite)
         if (!s || !s.visible || s.brume || s.sansOmbre || !s.active || !s.frame || !s.texture || s.texture.key.indexOf('ph_') === 0 || s.angle) return;
