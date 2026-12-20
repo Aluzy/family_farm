@@ -152,9 +152,13 @@ function distCases(state, a, b) {
 export function plantesASoif(state) {
   const c = etatCompagnon(state);
   const ref = Number.isInteger(c.derniere) ? c.derniere : caseDepart(farmTerrain(state));
+  // (la largeur lue une fois, et non à chaque comparaison du tri)
+  const w = W(state), d = (t) => Math.max(Math.abs((t % w) - (ref % w)), Math.abs(Math.floor(t / w) - Math.floor(ref / w)));
   return state.potager.parcelles
     .filter((p) => p.culture && !p.arrose && !isMature(p) && Number.isInteger(p.case))
-    .sort((a, b) => distCases(state, a.case, ref) - distCases(state, b.case, ref) || a.case - b.case);
+    .map((p) => ({ p, d: d(p.case) }))
+    .sort((a, b) => a.d - b.d || a.p.case - b.p.case)
+    .map((x) => x.p);
 }
 
 // A-t-il de l'eau pour arroser ? Un puits posé suffit (F6).
@@ -201,9 +205,10 @@ export function familleAFaim(state) {
 export function aRamasserCompagnon(state) {
   const R = C().RAMASSER, T = farmTerrain(state);
   const ref = caseDepart(T);
+  const w = T.LARGEUR, d = (t) => Math.max(Math.abs((t % w) - (ref % w)), Math.abs(Math.floor(t / w) - Math.floor(ref / w)));
   return ramassables(state)
-    .filter((p) => R.SORTES.includes(p.sorte) && distCases(state, p.case, ref) <= R.RAYON)
-    .sort((a, b) => R.SORTES.indexOf(a.sorte) - R.SORTES.indexOf(b.sorte) || distCases(state, a.case, ref) - distCases(state, b.case, ref));
+    .filter((p) => R.SORTES.includes(p.sorte) && d(p.case) <= R.RAYON)
+    .sort((a, b) => R.SORTES.indexOf(a.sorte) - R.SORTES.indexOf(b.sorte) || d(a.case) - d(b.case));
 }
 
 /* -- les tâches -- */

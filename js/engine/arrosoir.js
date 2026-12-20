@@ -1,6 +1,7 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { niveauDef } from './ile/niveaux-outils.js';
+import { parBlocs } from './blocs.js';
 
 /* ---------- l'arrosoir (docs/jeu.md § 16 : F5, F7, F8) ----------
    Un outil de l'Atelier (state.outils.arrosoir), à cinq niveaux (DATA.ARROSOIR.NIVEAUX : bois, cuivre, fer, or,
@@ -34,7 +35,8 @@ export function puitsPose(state) {
 
 // Les cases des puits posés, dans l'ordre des cases.
 export function puitsCases(state) {
-  return Object.entries(state.blocs || {}).filter(([, s]) => s === 'puits').map(([c]) => Number(c)).sort((a, b) => a - b);
+  // (gardées tant que les blocs ne changent pas : blocs.js parBlocs)
+  return parBlocs(state, 'puits', () => Object.entries(state.blocs || {}).filter(([, s]) => s === 'puits').map(([c]) => Number(c)).sort((a, b) => a - b));
 }
 
 // La jauge de l'arrosoir : { charges, plein (les charges d'un plein), part (de 0, vide, à 1, plein), pleine, vide } ;

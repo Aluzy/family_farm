@@ -130,9 +130,11 @@ export function verifierMaisons(state) {
   const out = { perdues: [], installes: [] };
   // (fiche I6b : sous le même toit, un foyer, chacun son lit ; un lit d'un autre n'est pas libre)
   const litsPris = (v) => new Set(villageoisDe(state).filter((o) => o !== v && o.maison === v.maison).map((o) => o.lit));
+  // (les maisons marquées et les lits de la famille, relevés une fois : ils ne dépendent pas des lits des villageois)
+  const deja = { marquees: maisonsMarquees(state), famille: litsDeLaFamille(state) };
   for (const v of villageoisDe(state)) {
     if (v.maison === null || v.maison === undefined) continue;
-    const m = maisonDe(state, v);
+    const m = maisonDe(state, v, deja);
     if (m && m.lits.includes(v.lit) && !litsPris(v).has(v.lit)) continue;
     if (m) {
       const pris = litsPris(v), libre = m.lits.find((c) => !pris.has(c));

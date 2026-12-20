@@ -142,9 +142,33 @@ function empreinte(f, i, n = N) {
   return f.empreinte.map(([dx, dy]) => (y + dy) * n + x + dx);
 }
 
+const JOURNAL_MAX = 8192;
+
+/**
+ * Les cases changées depuis la version `v` de l'île (dans l'ordre, une par version), ou null si le journal ne remonte
+ * pas jusque-là (une île relue, un journal oublié).
+ * @param {object} ile
+ * @param {number} v
+ * @returns {number[] | null}
+ */
+export function casesChangeesDepuis(ile, v) {
+  const J = ile.journal,
+    fin = ile.version ?? 0;
+  if (!J || v < J.debut || fin - J.debut !== J.cases.length) return null;
+  return J.cases.slice(v - J.debut);
+}
+
 // Marque la région d'une case : à repeindre, à sauver ; l'île change de version (le terrain de la ferme qu'on en
 // tire se refait : js/engine/ile/jeu.js).
 function marquer(ile, i) {
+  // (le journal des cases changées, la version d'après chacune : le terrain de la ferme ne refait que leurs rangées,
+  // jeu.js terrainDeLIle ; borné, le plus ancien s'oublie)
+  const J = ile.journal || (ile.journal = { debut: ile.version ?? 0, cases: [] });
+  J.cases.push(i);
+  if (J.cases.length > JOURNAL_MAX) {
+    J.cases.splice(0, JOURNAL_MAX / 2);
+    J.debut += JOURNAL_MAX / 2;
+  }
   ile.version = (ile.version ?? 0) + 1;
   const r = regionDe(i);
   ile.modifiees.add(r);

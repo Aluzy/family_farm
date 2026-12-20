@@ -11,7 +11,7 @@ import { takeWheat, wheatTotal } from './animals.js';
 import { goutPour } from './amitie.js';
 import { villageoisDe, trouverVillageois } from './villageois.js';
 import { journeeDuVillage } from './villageois-journee.js';
-import { blocBloque, casesCouvertes, memoEnLot } from './blocs.js';
+import { blocBloque, casesCouvertes, memoEnLot, parBlocs } from './blocs.js';
 import { noterRevenu } from './ile/economie.js';
 import { niveauPort } from './port.js';
 
@@ -350,8 +350,8 @@ const CO = () => BO().COMMUN || {};
 export function caseCommun(state) {
   const B = state && state.blocs;
   if (!B) return null;
-  // (I9d : une fois par pas du monde, blocs.js memoEnLot)
-  return memoEnLot(state, 'caseCommun', () => {
+  // (I9d : une fois par pas du monde ; gardée tant que les blocs ne changent pas, blocs.js parBlocs)
+  return parBlocs(state, 'caseCommun', () => {
     for (const [c, s] of Object.entries(B)) if (DATA.ATELIER.BLOCS[s] && DATA.ATELIER.BLOCS[s].commun) return Number(c);
     return null;
   });

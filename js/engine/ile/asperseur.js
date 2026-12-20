@@ -6,7 +6,7 @@
    scène fait tourner son bras (js/ui/stage.js sprinklers, js/carte/ferme/machines.js).
    ========================================================================== */
 import { farmTerrain } from '../terrain.js';
-import { memoEnLot } from '../blocs.js';
+import { memoEnLot, parBlocs } from '../blocs.js';
 
 export const SORTE_ASPERSEUR = 'asperseur';
 
@@ -28,7 +28,7 @@ const AUTOUR = [
  * @returns {number[]}
  */
 export function asperseursPoses(state) {
-  return memoEnLot(state, 'asperseurs', () =>
+  return parBlocs(state, 'asperseurs', () =>
     Object.entries(state.blocs || {})
       .filter(([, s]) => s === SORTE_ASPERSEUR)
       .map(([c]) => Number(c))

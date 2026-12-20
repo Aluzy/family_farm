@@ -175,15 +175,29 @@ function eauxDeLaFerme(T) {
 // L'île (docs/jeu.md) : ses arbres (geste 'couper') ou ses rochers ('casser') à RAYON cases de `o`, comme les prend le
 // joueur (monde-recolte.js : leur identifiant, celui de la scène) : [{ id, cases (celles qu'ils ferment, leur pied à
 // défaut), case (leur pied) }]. Un gisement dont la pioche n'a pas le niveau est laissé (PIOCHE.MINERAIS).
+// (la pièce de la case i lue — son identifiant, sa sorte —, gardée tant que l'objet de la case ne change pas : le
+// bûcheron et le carrier relisent les mêmes cases autour de leur maison à chaque arbre abattu)
+const piecesLues = new WeakMap();
+function pieceLue(ile, graine, i) {
+  let c = piecesLues.get(ile);
+  if (!c || c.graine !== graine) piecesLues.set(ile, (c = { graine, m: new Map() }));
+  const o = ile.objet[i];
+  let e = c.m.get(i);
+  if (!e || e.o !== o) {
+    const p = pieceDeLaCase(ile, graine, i), id = p ? idObjetMonde(p.nom, p.x, p.y) : null;
+    c.m.set(i, (e = { o, id, lu: id ? lireIdMonde(id) : null }));
+  }
+  return e;
+}
 function piecesDeLIle(state, geste, o, R) {
   const ile = ileDeLaPartie(state);
   if (!ile) return [];
   const n = ile.n, ox = o % n, oy = Math.floor(o / n), graine = state.carte && state.carte.graine, l = [];
   for (let y = Math.max(0, oy - R); y <= Math.min(n - 1, oy + R); y++) {
     for (let x = Math.max(0, ox - R); x <= Math.min(n - 1, ox + R); x++) {
-      const i = y * n + x, p = ile.objet[i] ? pieceDeLaCase(ile, graine, i) : null;
-      if (!p) continue;
-      const id = idObjetMonde(p.nom, p.x, p.y), lu = lireIdMonde(id), regle = lu && regleGeste(lu.regle, geste);
+      const i = y * n + x;
+      if (!ile.objet[i]) continue;
+      const { id, lu } = pieceLue(ile, graine, i), regle = lu && regleGeste(lu.regle, geste);
       if (!regle || (regle.minerai && refusMinerai(state, regle.minerai))) continue;
       const e = etatObjetMonde(state, id);
       if (e && typeof e === 'object' && !e.cueilli) continue;
@@ -210,7 +224,7 @@ function rivesDeLIle(state) {
   return l;
 }
 
-const terrainMemo = new WeakMap();
+const terrainMemo = new WeakMap(), herbesMemo = new WeakMap();
 
 function ciblesDe(state, id, L, o) {
   const T = farmTerrain(state), W = L.W, F = L.F, R = Math.max(4, Number(TA().RAYON) || 28);
@@ -227,7 +241,13 @@ function ciblesDe(state, id, L, o) {
   if (!pt) {
     const pied = (cases) => cases.reduce((m, t) => (t > m ? t : m), cases[0]);
     const ferme = (obj) => Object.entries(obj || {}).filter(([, c]) => c.length && pres(pied(c))).map(([k, c]) => ({ id: k, cases: c, case: pied(c) }));
-    pt = { arbres: ferme(T.ARBRES), rochers: ferme(T.ROCHERS), herbes: Object.entries(T.HERBES || {}).filter(([k]) => pres(Number(k))).map(([k, ids]) => ({ ids, case: Number(k) })) };
+    // (l'herbe, gardée par son objet : le terrain de l'île le garde quand aucune touffe ne change, ile/jeu.js)
+    let herbes = T.HERBES ? herbesMemo.get(T.HERBES) : null;
+    if (!herbes) {
+      herbes = Object.entries(T.HERBES || {}).filter(([k]) => pres(Number(k))).map(([k, ids]) => ({ ids, case: Number(k) }));
+      if (T.HERBES) herbesMemo.set(T.HERBES, herbes);
+    }
+    pt = { arbres: ferme(T.ARBRES), rochers: ferme(T.ROCHERS), herbes };
     terrainMemo.set(T, pt);
   }
   const dans = (l) => { const p = l.filter((x) => distance(W, x.case, o) <= R); return p.length ? p : l; };
