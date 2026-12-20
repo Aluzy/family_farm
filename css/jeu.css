@@ -3280,6 +3280,135 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sacoche-fiche-boutons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; flex: none; max-width: 150px; }
 .sacoche-fiche-boutons .btn:first-child:not([data-action='sac-epingler']) { flex-basis: 100%; }
 .sacoche-fiche .btn { min-height: 0; min-width: 0; width: auto; white-space: nowrap; padding: 4px 8px; font-size: 0.8rem; background: #d6a84a; color: #2a1608; border: 2px solid #1c0d06; border-radius: 6px; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; }
+/* Les fenêtres des blocs (js/ui/stage-windows.js, `cadre`) : chacune dans la matière de son bloc, comme la sacoche
+   pour le sac (scripts/ui/fenetres.py, des pixels doublés) : le haut (le titre et ✕ s'y posent), le corps qui
+   s'allonge sous le contenu (un motif qui se répète, calé sur le bas), le bas. Le coffre ouvert : le couvercle levé,
+   des casiers, une planche de séparation pour le sac, la case choisie sur une plaque de laiton ; l'établi : un
+   plateau de chêne, des cases taillées dedans, la recette sur une feuille clouée, l'étau dessous ; la station
+   d'arrosage : des plaques de cuivre rivetées, son nom sur une plaque de laiton, la jauge dans une verrière. */
+.stage-window.cadre {
+  width: 344px; max-width: 100%; max-height: min(88vh, 760px); max-height: min(88dvh, 760px); overflow: visible;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 6px 6px rgba(20, 10, 4, 0.5));
+  image-rendering: pixelated;
+  --text: #f8ead0; --text-muted: #e0c8a0; --ombre-texte: #1c0d06;
+  color: var(--text);
+}
+.stage-window.cadre .window-head {
+  align-items: flex-start; height: var(--haut-h); min-height: 0; box-sizing: border-box; padding: var(--tete);
+  border: 0; background: var(--haut) 0 0 / 344px var(--haut-h) no-repeat;
+}
+.stage-window.cadre .window-head h2 { align-self: center; margin-top: var(--titre-y, 0); color: var(--text); text-shadow: 0 2px 0 var(--ombre-texte), 1px 0 0 var(--ombre-texte); }
+.stage-window.cadre .window-head h2 .window-detail { color: var(--text-muted); font-size: 0.85em; }
+.stage-window.cadre .window-head .icon-btn {
+  min-width: 40px; min-height: 40px; width: 40px; height: 40px; padding: 0; font-size: 1.1rem;
+  background: #d6a84a; color: #2a1608; border: 2px solid #1c0d06; border-radius: 6px;
+  box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c;
+}
+.stage-window.cadre .window-head .window-chapter { margin-right: 4px; }
+.stage-window.cadre .window-body {
+  padding: 4px 18px 6px; scrollbar-width: none;
+  background: var(--corps) 0 100% / 344px var(--corps-h) repeat-y;
+  text-shadow: 0 1px 0 var(--ombre-texte);
+}
+.stage-window.cadre .window-body::-webkit-scrollbar { display: none; }
+.stage-window.cadre .cadre-bas { flex: none; height: var(--bas-h); background: var(--bas) 0 0 / 344px var(--bas-h) no-repeat; }
+.stage-window.cadre .cards { grid-template-columns: 1fr; gap: 10px; }
+.stage-window.cadre .card { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); }
+.stage-window.cadre :is(.muted, .hint) { color: var(--text-muted); }
+.stage-window.cadre .btn {
+  min-height: 40px; padding: 0 12px; border: 2px solid #1c0d06; border-radius: 6px;
+  background: #d6a84a; color: #2a1608; text-shadow: none; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c;
+}
+.stage-window.cadre .btn.primary { background: #f0c85a; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #9a6a1c; font-weight: 800; }
+.stage-window.cadre .btn:disabled { filter: grayscale(0.6) brightness(0.85); }
+.stage-window.cadre .chip { background: rgba(28, 13, 6, 0.35); border-color: rgba(28, 13, 6, 0.6); color: var(--text); }
+/* (une case : son creux dessiné, sa quantité ; la case choisie : le cadre de laiton de la sacoche) */
+.stage-window.cadre .inv-slots { grid-template-columns: repeat(6, 48px); gap: 4px; margin: 4px 0 8px; }
+.stage-window.cadre :is(.inv-slot, .build-slot) {
+  width: 48px; height: 48px; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--case) 0 0 / 48px 48px; image-rendering: pixelated;
+}
+.stage-window.cadre :is(.inv-slot.choisi, .build-slot.active)::after {
+  content: ''; position: absolute; inset: -4px; pointer-events: none;
+  background: url('../assets/ui/sacoche_case_choisie.png') 0 0 / 56px 56px; image-rendering: pixelated;
+}
+.stage-window.cadre .sac-vide { opacity: 1; }
+
+.stage-window.cadre-coffre {
+  --haut: url('../assets/ui/coffre_haut.png'); --haut-h: 84px; --tete: 10px 14px 0 18px;
+  --corps: url('../assets/ui/coffre_corps.png'); --corps-h: 52px;
+  --bas: url('../assets/ui/coffre_bas.png'); --bas-h: 52px;
+  --case: url('../assets/ui/coffre_case.png');
+}
+/* (la planche de séparation : le titre du sac, et ce qui suit, sous elle) */
+.stage-window.cadre-coffre .card > .card-title ~ .card-title {
+  margin: 6px -18px 0; padding: 0 18px 8px; height: 30px; box-sizing: border-box;
+  background: url('../assets/ui/coffre_rebord.png') 0 0 / 344px 30px no-repeat;
+}
+.stage-window.cadre-coffre .coffre-barre {
+  margin: 0 0 10px; padding: 0; border: 16px solid transparent; border-radius: 0; background: none;
+  border-image: url('../assets/ui/coffre_plaque.png') 8 fill / 16px / 4px repeat;
+  color: #3a2408; text-shadow: none; --text-muted: #6a4818;
+}
+.stage-window.cadre-coffre .coffre-barre :is(.muted, .hint) { color: #6a4818; }
+.stage-window.cadre-coffre .coffre-barre .btn { background: #34343e; color: #f0f0f4; box-shadow: inset 2px 2px 0 #6a6a78, inset -2px -2px 0 #16161c; }
+.stage-window.cadre-coffre .coffre-barre .btn.primary { background: #4a3a24; box-shadow: inset 2px 2px 0 #8a6a40, inset -2px -2px 0 #22180c; }
+.stage-window.cadre-coffre .coffre-barre .frigo-curseur { accent-color: #6a4818; }
+.stage-window.cadre-coffre .coffre-barre .item-icon { background: rgba(120, 80, 20, 0.18); border-color: #6a4818; }
+.stage-window.cadre-coffre .coffre-poche summary { cursor: pointer; font-weight: 700; margin: 4px 0; }
+
+.stage-window.cadre-etabli {
+  --haut: url('../assets/ui/etabli_haut.png'); --haut-h: 60px; --tete: 8px 10px 0 16px;
+  --corps: url('../assets/ui/etabli_corps.png'); --corps-h: 56px;
+  --bas: url('../assets/ui/etabli_bas.png'); --bas-h: 60px;
+  --case: url('../assets/ui/etabli_case.png');
+}
+.stage-window.cadre-etabli .atelier-menu { --slot: 48px; }
+.stage-window.cadre-etabli .build-tabs { flex-wrap: wrap; gap: 3px; margin: 0 0 6px; max-width: 100%; }
+.stage-window.cadre-etabli .build-tab {
+  height: 32px; border: 2px solid #2a1406; border-radius: 4px; background: #a06c3a; color: #2a1406; text-shadow: none;
+  box-shadow: inset 2px 2px 0 rgba(255, 220, 160, 0.35), inset -2px -2px 0 rgba(40, 18, 6, 0.4);
+}
+.stage-window.cadre-etabli .build-tab.on { height: 32px; background: #e2b878; box-shadow: inset 2px 2px 0 #fbe2b0, inset -2px -2px 0 #a0703a; }
+.stage-window.cadre-etabli .build-bar { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; filter: none; }
+.stage-window.cadre-etabli .build-bar-grid { gap: 4px; }
+.stage-window.cadre-etabli .build-slot-n { color: var(--text); text-shadow: 0 1px 0 #1c0d06, 1px 0 0 #1c0d06, -1px 0 0 #1c0d06; }
+.stage-window.cadre-etabli .build-slot.epuise { opacity: 1; }
+.stage-window.cadre-etabli .build-slot.epuise > [aria-hidden]:not(.build-slot-n) { opacity: 0.5; }
+/* (la recette choisie : une feuille clouée sur le plateau) */
+.stage-window.cadre-etabli .atelier-detail {
+  flex-direction: row; padding: 8px 6px 4px; border: 20px solid transparent; border-image: url('../assets/ui/etabli_feuille.png') 10 fill / 20px / 0 repeat;
+  margin: 0 -6px; width: auto; color: #2e1c0c; text-shadow: none; --text-muted: #7a5a30;
+}
+.stage-window.cadre-etabli .atelier-detail .muted { color: #7a5a30; }
+.stage-window.cadre-etabli .atelier-detail .chip { background: rgba(255, 250, 236, 0.6); border-color: #9a7a4a; color: #2e1c0c; }
+.stage-window.cadre-etabli .atelier-detail .chip.warn { border-color: #b23a25; color: #a3261d; }
+.stage-window.cadre-etabli .btn { background: #c8904c; color: #2a1406; box-shadow: inset 2px 2px 0 #f0c890, inset -2px -2px 0 #7a4e22; }
+.stage-window.cadre-etabli .btn.primary { background: #dca45a; box-shadow: inset 2px 2px 0 #fbdca4, inset -2px -2px 0 #8a5a24; }
+
+.stage-window.cadre-station {
+  --haut: url('../assets/ui/station_haut.png'); --haut-h: 78px; --tete: 14px 12px 0 32px; --titre-y: 0;
+  --corps: url('../assets/ui/station_corps.png'); --corps-h: 40px;
+  --bas: url('../assets/ui/station_bas.png'); --bas-h: 68px;
+  --ombre-texte: #3a1408;
+}
+/* (le nom, gravé sur la plaque de laiton, à gauche : ✕ et l'île à droite, sur le cuivre) */
+.stage-window.cadre-station .window-head h2 { max-width: 196px; font-size: 1rem; color: #3a2408; text-shadow: 0 1px 0 #fff0b8; }
+.stage-window.cadre-station .window-head h2 .window-detail { color: #6a4818; }
+.stage-window.cadre-station .card + .card {
+  margin: 0 -18px; padding: 16px 18px 0; width: auto;
+  background: url('../assets/ui/station_joint.png') 0 0 / 344px 12px no-repeat;
+}
+.stage-window.cadre-station .station-jauge { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.stage-window.cadre-station .station-jauge .compost-jauge {
+  flex: 1 1 100%; max-width: none; box-sizing: content-box; height: 16px; border: 12px solid transparent; border-radius: 0;
+  border-image: url('../assets/ui/station_verriere.png') 6 / 12px repeat;
+  background: url('../assets/ui/station_verre.png') 0 0 / 32px 16px repeat-x; background-clip: padding-box;
+}
+.stage-window.cadre-station .station-jauge .compost-jauge > span { background: url('../assets/ui/station_engrais.png') 0 0 / 32px 16px repeat-x; }
+.stage-window.cadre-station .station-jauge .num { margin: -2px auto 0; }
+
 /* (la bascule sac / poche à graines, à côté de « tout ranger ») */
 .sac-boutons { display: flex; gap: 6px; flex: none; }
 .sac-bascule { width: auto; min-width: 40px; padding: 0 6px; display: flex; gap: 3px; font-size: 1.1em; }

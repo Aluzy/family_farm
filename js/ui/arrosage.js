@@ -41,16 +41,17 @@ export function renderArrosage() {
     const max = Math.min(place, enSac);
     charger = `<div class="row">${bouton(1, '1')}${max > 10 ? bouton(10, '10') : ''}${max > 1 ? bouton(max, `Tout (${max})`) : ''}</div>`;
   }
+  // (le titre de la fenêtre nomme la station ; la jauge est dans sa verrière : css/jeu.css « les fenêtres des blocs »)
   return `
     <div class="cards">
       <div class="card">
-        <span class="card-title"><span>${icone(A().BLOC)} ${A().NOM}</span><span class="muted">${plural(n, 'asperseur')}</span></span>
+        <span class="card-title"><span>${icone(ENGRAIS())} Engrais</span><span class="muted">${icone('asperseur')} ${plural(n, 'asperseur')}</span></span>
+        <span class="compost-etat station-jauge">${jauge}<span class="num">${doses} / ${M} doses</span></span>
         <span class="muted">Elle commande tous les asperseurs de l'île. Chaque matin, un asperseur qui arrose une culture prend ${plural(A().PAR_ASPERSEUR, 'dose')} d'engrais : son arrosage devient arc-en-ciel et chaque culture qu'il arrose gagne un cycle. Sans engrais, l'arrosage reste ordinaire.</span>
-        <span class="compost-etat">${jauge}<span class="num">${doses}/${M}</span></span>
         ${n ? '' : '<p class="muted">Aucun asperseur posé : fabrique-les à l\'Atelier.</p>'}
       </div>
       <div class="card">
-        <span class="card-title"><span>${icone(ENGRAIS())} Charger l'engrais</span><span class="muted">dans le sac : <span class="num">${enSac}</span></span></span>
+        <span class="card-title"><span>Charger l'engrais</span><span class="muted">dans le sac : <span class="num">${enSac}</span></span></span>
         ${charger}
       </div>
     </div>`;

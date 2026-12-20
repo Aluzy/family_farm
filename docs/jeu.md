@@ -399,6 +399,14 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   Manger), l'épingle (en tête du sac) et « ⋯ » (sa fiche entière, comme un second appui sur la case). La poche à graines
   s'ouvre dans la même sacoche, son nom sur le rabat. (Les deux autres maquettes, `scripts/ui/maquettes/` : le
   parchemin roulé servira aux commandes du port.)
+  **Les fenêtres des blocs ont la matière de leur bloc**, comme la sacoche pour le sac (`scripts/ui/fenetres.py`,
+  `assets/ui/{coffre,etabli,station}_*.png` ; un haut, un corps qui s'allonge avec le contenu, un bas) : **le coffre
+  ouvert** (le dessous du couvercle levé, ses pentures et son moraillon ; les cases sont des casiers au fond du coffre ;
+  le sac sous une planche de séparation ; la case choisie et ses boutons sur une plaque de laiton ; en bas, le rebord
+  avant et sa serrure), **le plateau d'établi** pour l'Atelier (un plateau de chêne, les cases taillées dedans, la
+  recette choisie sur une feuille clouée, l'étau devant le plateau) et **le réservoir de cuivre** pour la station
+  d'arrosage (des plaques rivetées, son nom sur une plaque de laiton, la jauge d'engrais irisé dans une verrière, la
+  vanne en bas).
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
   (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
   `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente

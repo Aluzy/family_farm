@@ -43,6 +43,7 @@ import { renderCoffre } from './coffre.js';
 import { ouvrirGestionnaire, renderGestionnaire } from './gestionnaire.js';
 import { sortePosee } from '../engine/etage.js';
 import { renderAtelier } from './atelier.js';
+import { atelierConstruit } from '../engine/atelier.js';
 import { encyclopedieNouveautes } from './encyclopedie.js';
 import { couchages } from '../engine/blocs.js';
 import { farmTerrain } from '../engine/terrain.js';
@@ -233,12 +234,14 @@ const FOUR_TABS = [
 let fourTab = 'aliments';
 
 // Fenêtres de la carte. Deux tailles seulement : pleine hauteur (`haute`) ou demi-hauteur.
-// Toutes sont dans le cadre bois des cartes (`bois: false` pour s'en passer).
+// Toutes sont dans le cadre bois des cartes (`bois: false` pour s'en passer), sauf celles des blocs qui ont le leur.
 //   nom      : le lieu, tel qu'il est écrit sur son étiquette ;
 //   detail   : complément du titre (niveau, emplacements) ;
 //   sansTitre: le premier titre du contenu répète le titre de la fenêtre, il est masqué (CSS) ;
 //   onglets  : rangée d'onglets fixe, sous le titre ;
 //   ok       : la fenêtre (et son bâtiment sur la carte) existe-t-elle à ce stade de la partie ?
+//   cadre    : la fenêtre d'un bloc, dans la matière du bloc (le coffre, l'établi, la station d'arrosage ; css/jeu.css
+//              « les fenêtres des blocs », scripts/ui/fenetres.py) : son haut, son corps qui s'allonge, son bas.
 export const STAGE_WINDOWS = {
   maison: {
     nom: 'Maison', icone: '🏠', ok: () => true, haute: true, sansTitre: true,
@@ -253,10 +256,11 @@ export const STAGE_WINDOWS = {
     corps: () => renderInventaire(true),
   },
   // L'Atelier (un appui sur l'Atelier posé sur la carte, la ferme générée seulement :
-  // js/ui/atelier.js) : fenêtre flottante dans le cadre bois, comme l'Inventaire ; dedans, le
+  // js/ui/atelier.js) : fenêtre flottante sur un plateau d'établi (son cadre) ; dedans, le
   // menu des recettes, comme celui de Construire (onglets intercalaires, cases, bulles).
   atelier: {
-    nom: 'Atelier', icone: '🔨', ok: () => true, bois: true, flottante: true,
+    nom: 'Atelier', icone: '🔨', ok: () => true, flottante: true, cadre: 'etabli', sansTitre: true,
+    detail: () => (atelierConstruit(state) ? `niveau ${state.atelier.niveau}` : ''),
     corps: () => renderAtelier(),
   },
   // La calèche (menu latéral ; fiche 7c, js/ui/caleche.js) : fenêtre flottante comme l'Inventaire ;
@@ -317,7 +321,7 @@ export const STAGE_WINDOWS = {
   },
   // Le coffre de la maison (un appui sur lui ; le sac et le coffre, F21) : déposer, reprendre, envoyer au frigo, à la boîte.
   coffre: {
-    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre') || sortePosee(state, 'coffre_construction'), bois: true,
+    nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre') || sortePosee(state, 'coffre_construction'), flottante: true, cadre: 'coffre',
     corps: () => renderCoffre(),
   },
   // Le gestionnaire de coffres (un appui sur lui) : la grille de tous les coffres, puis le contenu de l'un d'eux.
@@ -349,7 +353,7 @@ export const STAGE_WINDOWS = {
   },
   // La station d'arrosage (un appui sur elle) : ses doses d'engrais, les asperseurs qu'elle commande, y charger l'engrais.
   arrosage: {
-    nom: DATA.ARROSAGE.NOM, icone: DATA.OBJETS.station_arrosage.icone, ok: () => sortePosee(state, DATA.ARROSAGE.BLOC), bois: true,
+    nom: DATA.ARROSAGE.NOM, icone: DATA.OBJETS.station_arrosage.icone, ok: () => sortePosee(state, DATA.ARROSAGE.BLOC), flottante: true, cadre: 'station',
     corps: () => renderArrosage(),
   },
   // Meubles de la maison (intérieur) : chacun ouvre sa fenêtre, dans le cadre bois.
@@ -452,7 +456,7 @@ export function renderStageWindow() {
   morph(root, `
     <div class="window-layer${w.flottante ? ' flottante' : ''}">
       <div class="window-backdrop" data-action="stage-close"></div>
-      <section class="stage-window ${w.flottante ? 'flottante' : w.haute ? 'tall' : 'half'}${w.bois === false ? '' : ' bois'}" role="dialog" aria-modal="true" aria-labelledby="stage-window-title">
+      <section class="stage-window ${w.flottante ? 'flottante' : w.haute ? 'tall' : 'half'}${w.cadre ? ` cadre cadre-${w.cadre}` : w.bois === false ? '' : ' bois'}" role="dialog" aria-modal="true" aria-labelledby="stage-window-title">
         <header class="window-head">
           ${w.enTete ? `<h2 id="stage-window-title" class="visually-hidden">${w.nom}</h2>${w.enTete()}` : `<h2 id="stage-window-title"><span aria-hidden="true">${w.icone}</span> ${w.nom}${detail ? `<span class="window-detail"> · ${detail}</span>` : ''}</h2>`}
           ${stageWindow !== 'chapitres' && !w.enTete ? '<button type="button" class="icon-btn window-chapter" data-action="stage-open" data-window="chapitres" aria-label="Voir le palier de l\'île en cours" title="L\'île">🏝️</button>' : ''}
@@ -460,6 +464,7 @@ export function renderStageWindow() {
         </header>
         ${onglets ? `<div class="window-tabs">${onglets}</div>` : ''}
         <div class="window-body${w.sansTitre ? ' sans-titre' : ''}">${windowLocked(stageWindow) ? lockedBody(stageWindow) : w.corps()}</div>
+        ${w.cadre ? '<div class="cadre-bas" aria-hidden="true"></div>' : ''}
       </section>
     </div>`);
   // Autre fenêtre ou autre onglet : le contenu repart du haut ; à l'ouverture, le focus va sur ✕.
