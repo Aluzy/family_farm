@@ -92,7 +92,7 @@ def assembler(elts, chapeau, age, communs, jambes, zones):
         retire = set()
         if t['masque']:
             retire = zones[v][0] | (zones[v][1] if t['masque'] == 'marche' else set())
-        haut, otes = {}, set()
+        haut = {}
         for c, _, grilles in elts:
             if c == 'couvre_chef' and chapeau in modeles.COUVRE_TETE:
                 for p in [p for p in haut if p[1] < modeles.MASQUE_TETE and modeles.famille(None, haut[p][0]) in ('corps', 'coiffure')]:
@@ -103,14 +103,12 @@ def assembler(elts, chapeau, age, communs, jambes, zones):
                 if y >= chibi.TORSE:
                     continue
                 if c in ('corps', 'haut') and (x, y) in retire:
-                    otes.add((x, y))
                     continue
                 haut[(x, y)] = (L, c)
-        if t['masque']:
-            # (le torse bouché là où la manche du modèle bordait la poitrine, chibi.REMPLIR)
-            for x, y, dx in chibi.REMPLIR.get(v, ()):
-                if (x, y) in otes and (x, y) not in haut and (x + dx, y) in haut:
-                    haut[(x, y)] = haut[(x + dx, y)]
+        # (de profil, le torse bouché là où le bras d'un gabarit l'a dégagé : chibi.remplir, chibi.POSES_COTE)
+        for x, y, dx in t.get('remplir', ()):
+            if (x, y) not in haut and (x + dx, y) in haut:
+                haut[(x, y)] = haut[(x + dx, y)]
         if t['fermes']:
             for p, L in chibi.Modele.YEUX_FERMES.items():
                 if p in haut:
@@ -278,14 +276,13 @@ def exporter(chemin=os.path.join(RACINE, 'assets', 'personnages', 'couches.json'
                    'masqueTete': modeles.MASQUE_TETE, 'couvreTete': list(modeles.COUVRE_TETE),
                    'masque': ['corps', 'coiffure'], 'retire': ['corps', 'haut'],
                    # (les mèches qui bougent en marchant : chibi.meches)
-                   'meches': {'rangee': chibi.MECHES, 'milieu': chibi.MILIEU, 'visage': list(chibi.VISAGE), 'vues': list(chibi.VISAGE_VUES)}},
+                   'meches': {'rangee': chibi.MECHES, 'milieu': chibi.MILIEU, 'cote': chibi.MECHES_COTE, 'visage': list(chibi.VISAGE), 'vues': list(chibi.VISAGE_VUES)}},
         'ordre': ORDRE, 'ordreModele': modeles.ORDRE_COUCHES,
         'familles': modeles.FAMILLES,
         'contourIgnore': ['K', 'dr', 'sd'],
         'enfant': {'rangees': list(chibi.ENFANT_RANGEES), 'rangeesAssis': list(chibi.ENFANT_RANGEES_ASSIS), 'assis': 'assis_'},
         'yeuxFermes': _px(chibi.Modele.YEUX_FERMES),
         'zones': zones,
-        'remplir': {v: [list(r) for r in rs] for v, rs in chibi.REMPLIR.items()},
         'cases': list(communs['adulte']['trace']),
         'poses': {age: C['trace'] for age, C in communs.items()},
         'communes': {age: {n: {e: _px(px) for e, px in par.items()} for n, par in C['cases'].items()} for age, C in communs.items()},

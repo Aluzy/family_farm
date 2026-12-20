@@ -3,10 +3,9 @@
    - l'image du pas suit les px parcourus (CarteKit.imageMarche) : une image tous les FOULEE px, de
      quoi faire CADENCE (6) images par seconde à la vitesse de marche de chacun, pas plus (une marche
      posée, pas frénétique), en commençant par un passage (l'image 1) ;
-   - sur les planches (assets/personnages/), de profil, le pied posé recule d'autant d'une image à
-     l'autre : le corps avance de PAS px, le pied reste sur place (pas de glissade) ; au passage, on
-     voit les deux jambes, droites, côte à côte : la jambe d'appui au sol, l'autre juste devant, son
-     pied décollé d'un pixel (marche et panier) ; le corps monte d'un pixel au passage ;
+   - sur les planches (assets/personnages/), de face et de dos, le corps monte d'un pixel au passage ; de profil
+     (retouché à la main : scripts/personnage/chibi.py POSES_COTE), le pas est court, les pieds restent au sol,
+     le corps descend d'un pixel au passage, l'image 2 est la pose debout et le bras proche avance à l'image 0 ;
    - le regard : un peu de retenue près de la diagonale (CarteKit.regard avec le regard d'avant), et
      lissé le long d'un chemin en escalier (CarteKit.allure) : il ne bat plus d'une vue à l'autre.
    Lancer seul : node --test tests/engine/marche.test.mjs (ou node tests/run-tests.mjs marche).
@@ -54,31 +53,28 @@ test("l'image du pas : une tous les FOULEE px (6 images par seconde), en commen�
   assertEqual(K.imageMarche(0), K.imageMarche(0, 'adulte'));
 });
 
-test('les planches : de profil, le pied posé ne glisse pas ; au passage, les deux jambes côte à côte', () => {
-  const noms = [];
-  for (let i = 1; i <= 50; i++) noms.push(['perso_' + String(i).padStart(2, '0'), K.PAS.adulte], ['enfant_' + String(i).padStart(2, '0'), K.PAS.enfant]);
-  for (const [nom, pas] of noms) {
-    const planche = lirePng(`assets/personnages/${nom}.png`);
-    const [p0, p1, p2, p3] = [0, 1, 2, 3].map((k) => pose(planche, `marche_cote_${k}`));
-    // (contact : deux pieds au sol ; passage : un seul, l'autre décollé d'un pixel, juste devant)
-    assertEqual([p0.talons.length, p1.talons.length, p2.talons.length, p3.talons.length], [2, 1, 2, 1], `${nom} : les pieds au sol`);
-    for (const genre of ['marche', 'panier']) {
-      for (const k of [1, 3]) {
-        const q = pose(planche, `${genre}_cote_${k}`);
-        assertEqual(q.talons.length, 1, `${nom}, ${genre}_cote_${k} : un pied au sol`);
-        assert(q.pieds.length === 2 && q.pieds[0] === q.talons[0] && q.pieds[1] - q.pieds[0] >= 3 && q.pieds[1] - q.pieds[0] <= 4,
-          `${nom}, ${genre}_cote_${k} : les deux pieds côte à côte, l'autre décollé d'un pixel (${q.pieds}, ${q.talons})`);
+test("les planches : de profil, les pieds au sol, le corps plus bas au passage, l'image 2 debout", () => {
+  for (let i = 1; i <= 50; i++) {
+    for (const nom of ['perso_' + String(i).padStart(2, '0'), 'enfant_' + String(i).padStart(2, '0')]) {
+      const planche = lirePng(`assets/personnages/${nom}.png`);
+      // (les pieds au sol : la rangée du bas des chaussures, 30, peinte à chaque image)
+      for (const cas of ['idle_cote_0', 'idle_cote_1', ...[0, 1, 2, 3].flatMap((k) => [`marche_cote_${k}`, `panier_cote_${k}`])]) {
+        assert(pose(planche, cas).talons.length >= 1, `${nom}, ${cas} : un pied au sol`);
       }
-    }
-    // le pied proche : devant au contact 0, sous le corps au passage 1, derrière au contact 2,
-    // reculant de `pas` px à chaque image (autant que le corps avance sur la carte)
-    assertEqual([p0.talons[1] - p1.talons[0], p1.talons[0] - p2.talons[0]], [pas, pas], `${nom} : le pied proche recule de ${pas} px par image`);
-    // l'autre : posé au contact 2, sous le corps au passage 3, derrière au contact 0
-    assertEqual([p2.talons[1] - p3.talons[0], p3.talons[0] - p0.talons[0]], [pas, pas], `${nom} : le pied lointain recule de ${pas} px par image`);
-    // le corps monte d'un pixel au passage, dans les trois vues
-    for (const vue of ['bas', 'haut', 'cote']) {
-      const t = [0, 1, 2, 3].map((k) => pose(planche, `marche_${vue}_${k}`).tete);
-      assertEqual([t[0] - t[1], t[2] - t[3], t[0] - t[2]], [1, 1, 0], `${nom} : le rebond, ${vue}`);
+      // l'image 2 de la marche : la pose debout, pixel pour pixel
+      const k0 = CASES.frames.indexOf('idle_cote_0'), k2 = CASES.frames.indexOf('marche_cote_2');
+      for (let y = 0; y < 32; y++) {
+        for (let x = 0; x < 16; x++) {
+          const a = planche.px((k0 % 8) * 16 + x, Math.floor(k0 / 8) * 32 + y), b = planche.px((k2 % 8) * 16 + x, Math.floor(k2 / 8) * 32 + y);
+          assertEqual(b.join(), a.join(), `${nom} : marche_cote_2 = idle_cote_0 (${x}, ${y})`);
+        }
+      }
+      // le rebond : de face et de dos, le corps monte d'un pixel au passage ; de profil, il descend
+      for (const vue of ['bas', 'haut', 'cote']) {
+        const t = [0, 1, 2, 3].map((k) => pose(planche, `marche_${vue}_${k}`).tete);
+        const d = vue === 'cote' ? -1 : 1;
+        assertEqual([t[0] - t[1], t[2] - t[3], t[0] - t[2]], [d, d, 0], `${nom} : le rebond, ${vue}`);
+      }
     }
   }
 });
@@ -103,7 +99,7 @@ function bras(planche, nom, sansCouleurs) {
   return { gauche: bas([0, 1, 2, 3, 4]), droite: bas([11, 12, 13, 14, 15]), devant, derriere };
 }
 
-test('les bras se balancent : de face et de dos, en opposition ; de profil, derrière puis devant', () => {
+test('les bras se balancent : de face et de dos, en opposition ; de profil, le bras proche avance au contact', () => {
   for (let i = 1; i <= 50; i++) {
     for (const nom of ['perso_' + String(i).padStart(2, '0'), 'enfant_' + String(i).padStart(2, '0')]) {
       const planche = lirePng(`assets/personnages/${nom}.png`);
@@ -115,11 +111,10 @@ test('les bras se balancent : de face et de dos, en opposition ; de profil, derr
         // au passage, entre les deux
         assert(b1.gauche > Math.min(b0.gauche, b2.gauche) && b1.gauche < Math.max(b0.gauche, b2.gauche), `${nom}, ${vue} : au passage, le bras gauche le long du corps (${b0.gauche}, ${b1.gauche}, ${b2.gauche})`);
       }
-      const [c0, c1, c2] = [0, 1, 2].map((k) => bras(planche, `marche_cote_${k}`, cheveux(nom)));
-      // de profil (le bras droit, l'épaule au dos) : derrière le dos au premier contact, en retard au passage, plié
-      // devant au second contact (sans les cheveux : des mèches longues peuvent dépasser autant que lui) ; la main du bras caché dépasse devant le ventre au premier contact
-      assert(c0.derriere < c1.derriere && c1.derriere <= c2.derriere, `${nom} : de profil, le bras derrière puis devant (${c0.derriere}, ${c1.derriere}, ${c2.derriere})`);
-      assert(c0.devant > c1.devant, `${nom} : de profil, la main cachée dépasse au contact (${c0.devant}, ${c1.devant})`);
+      const [c0, c2] = [0, 2].map((k) => bras(planche, `marche_cote_${k}`, cheveux(nom)));
+      // de profil, le bras proche le long du dos debout (image 2), avancé au contact 0 : le dos se dégage (sans les
+      // cheveux : des mèches longues peuvent dépasser autant que lui)
+      assert(c0.derriere > c2.derriere, `${nom} : de profil, le bras proche avance au contact (${c0.derriere}, ${c2.derriere})`);
     }
   }
 });

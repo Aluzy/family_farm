@@ -11,7 +11,9 @@
 #   - la salopette : la bavette entre deux bretelles sombres ; la jambe gauche claire, la droite
 #     sombre, une couture de deux tons entre elles ; les chaussures de trois bruns ;
 #   - de profil : la tête reculée d'un pixel, le nez d'un pixel, l'œil devant (la pupille au
-#     bord), l'oreille ; la main du bras lointain derrière le corps ; les jambes séparées.
+#     bord), l'oreille, la bouche de 2 px sous le nez (rangée 9), le menton rentré ; le bras proche le long
+#     du dos, la main à la hanche, la main lointaine devant le ventre ; les jambes séparées, la lointaine en
+#     retrait (retouche du profil, docs/personnage-couches.md).
 # Chaque élément est une couche de lettres (une lettre, une couleur) posée dans l'ordre : le
 # corps, le visage, la coiffure, le couvre-chef, les détails ; le contour est ajouté à la fin.
 #
@@ -81,20 +83,23 @@ CORPS = {
         '...wwxyww...',
         '...wwxyww...',
     ],
+    # (de profil, retouché à la main : le bras proche le long du dos, la main à la hanche, détachée du ventre par
+    # le contour ; la main lointaine devant le ventre ; les bretelles ; la jambe lointaine en retrait, son pied
+    # un pixel plus haut, plus loin dans la vue de haut)
     'cote': [
-        '....pppp....',
-        '...pppppp...',
-        '...rssspp...',
-        '...sssspq...',
-        '..kssssskk..',
-        '..kssssstk..',
-        '...sssss....',
-        '..ss..rr....',
-        '..ss..rr....',
-        '..ss..rr....',
-        '..ss..rr....',
-        '..www.xxx...',
-        '..www.xxx...',
+        '..psppps....',
+        '.ppsspps....',
+        '.ppsssss....',
+        '.ppsssssp...',
+        '.ppssssspk..',
+        '.kk.ssss.k..',
+        '.kk.ssss....',
+        '...sss.r....',
+        '...ss.rr....',
+        '...ss.rr....',
+        '...ss..xx...',
+        '...www.xx...',
+        '...www......',
     ],
 }
 
@@ -135,9 +140,9 @@ TETE = {
         '.kkkkkghk...',
         '.kkdkkijk...',
         '.kkkkkkkkk..',
-        '..kkkkklk...',
-        '..kkkkkk....',
-        '....kmk.....',
+        '..kkkkkkk...',
+        '...kkkll....',
+        '....kms.....',
     ],
 }
 
@@ -272,13 +277,13 @@ DETAILS = {
         'bas': [(x, 7, 'B') for x in (2, 3, 8, 9)] + [(x, 8, 'B') for x in (2, 3, 4, 7, 8, 9)] + [(5, 8, 'l'), (6, 8, 'l')]
         + [(x, 9, 'B') for x in range(3, 9)] + [(x, 10, 'C') for x in range(4, 8)],
         'haut': [],
-        'cote': [(x, 7, 'B') for x in (4, 5, 6)] + [(x, 8, 'B') for x in (3, 4, 5, 6, 8)] + [(7, 8, 'l')]
-        + [(x, 9, 'B') for x in range(2, 8)] + [(x, 10, 'C') for x in (4, 5, 6)],
+        'cote': [(x, 7, 'B') for x in (4, 5, 6)] + [(x, 8, 'B') for x in range(3, 9)]
+        + [(x, 9, 'B') for x in range(2, 6)] + [(6, 9, 'l'), (7, 9, 'l')] + [(x, 10, 'C') for x in (4, 5, 6)],
     },
     'moustache': {
         'bas': [(x, 7, 'B') for x in (4, 5, 6, 7)],
         'haut': [],
-        'cote': [(7, 7, 'B'), (8, 7, 'B')],
+        'cote': [(7, 8, 'B'), (8, 8, 'B')],
     },
     'lunettes': {
         'bas': [(2, 5, 'G'), (5, 5, 'G'), (6, 5, 'G'), (9, 5, 'G'), (2, 6, 'G'), (9, 6, 'G')],

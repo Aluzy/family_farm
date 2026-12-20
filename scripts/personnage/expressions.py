@@ -3,7 +3,7 @@
 # Un visage tient dans une petite zone, la même pour tous les modèles (scripts/personnage/modeles/<nom>.png,
 # 12 × 79 px, voir chibi.py) : de face, les yeux sur les colonnes 3-4 et 7-8 des rangées 5-6 (le blanc dehors,
 # la pupille vers le nez), la bouche de 3 px en rangée 8 (colonnes 5 à 7) ; de profil (tourné vers la droite),
-# l'œil en colonnes 6-7 des rangées 5-6, la bouche en colonne 7 de la rangée 8. La rangée 4 est toujours
+# l'œil en colonnes 6-7 des rangées 5-6, la bouche en colonnes 6-7 de la rangée 9 (sous la moustache). La rangée 4 est toujours
 # couverte (frange, visière, bord du chapeau) : pas de sourcils, tout se joue dans les rangées 5 à 9.
 #
 # Une expression : pour chaque vue (« bas » de face, « cote » de profil ; de dos, rien), des rangées de lettres
@@ -72,8 +72,9 @@ EXPRESSIONS = {
                 '.....MMM....'],
         'cote': ['............',
                  '............',
-                 '......M.....',
-                 '.......M....'],
+                 '............',
+                 '.....M......',
+                 '......MM....'],
     },
     'rire': {
         # (les yeux fermés, un trait sous une rangée de peau : en rangée 5, collé à la frange ou à la visière
@@ -85,8 +86,9 @@ EXPRESSIONS = {
                 '.....ll.....'],
         'cote': ['......kk....',
                  '......LL....',
+                 '............',
                  '.....P......',
-                 '.......OO...'],
+                 '......OO....'],
     },
     'colere': {
         'bas': ['...gL..Lg...',
@@ -96,7 +98,8 @@ EXPRESSIONS = {
         'cote': ['.......L....',
                  '............',
                  '............',
-                 '.......L....'],
+                 '............',
+                 '......LL....'],
     },
     'tristesse': {
         'bas': ['...Lh..hL...',
@@ -107,7 +110,8 @@ EXPRESSIONS = {
         'cote': ['......Lh....',
                  '............',
                  '......N.....',
-                 '......MM....'],
+                 '............',
+                 '.....MMM....'],
     },
     'peur': {
         'bas': ['...gg..gg...',
@@ -118,7 +122,8 @@ EXPRESSIONS = {
         'cote': ['......gg....',
                  '............',
                  '............',
-                 '.......O....'],
+                 '............',
+                 '......OO....'],
     },
     'fatigue': {
         'bas': ['...mm..mm...',
@@ -137,7 +142,8 @@ EXPRESSIONS = {
         'cote': ['......kk....',
                  '............',
                  '............',
-                 '.......kM...'],
+                 '............',
+                 '......kM....'],
     },
 }
 
