@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Le personnage en essai du mode test (« Personnage en essai » : js/ui/testmode.js), dessiné en trois planches de
 marche (scripts/personnage/modeles/essai_marche_{face,dos,cote}.png) : 2 rangées de 4 images chacune, la face (vers le
-bas), le dos (vers le haut) et le profil (vers la droite), en pixels pleins sur fond transparent. Le profil a des cases
+bas), le dos (vers le haut) et le profil (vers la gauche), en pixels pleins sur fond transparent. Le profil a des cases
 de 18 × 39, la face et le dos de 21 × 36.
 
 Sorties :
   - assets/personnages/essai_marche.png : la planche de marche dans les 4 directions, une rangée par direction (bas,
-    haut, gauche, droite), 8 images chacune (les deux rangées de la source à la suite ; la gauche : le profil
+    haut, gauche, droite), 8 images chacune (les deux rangées de la source à la suite ; la droite : le profil
     retourné), des cases de LARGEUR × HAUTEUR, les pieds en bas de case ;
   - assets/personnages/essai_hd.png et essai_hd.json : la planche que le jeu lit (les cases d'assets/fermier.json,
     8 par rangée, puis marche_<vue>_4..7). La marche garde les 8 images de chaque vue (contact, passage, contact de
@@ -14,7 +14,8 @@ Sorties :
     places de la planche du jeu, marche_<vue>_4..7, la seconde, au bout ; le jeu en fait défiler autant que la planche
     en a (essai_hd.json frames ; js/fermier.js setSheet, js/carte/kit.js imageMarche). Debout (idle) : l'image 1, un
     passage, la plus proche de la pose debout. Les autres gestes (houe, arrosoir, assis…) n'ont pas de dessin : la pose
-    debout de leur vue (la marche, pour le panier). Les profils du jeu regardent à gauche : le profil est retourné.
+    debout de leur vue (la marche, pour le panier). Les profils du jeu regardent à gauche, comme la source :
+    le profil est pris tel quel (le jeu le retourne pour aller à droite).
 
 Le jeu l'affiche à l'échelle ECHELLE, pour que le personnage de face ait la taille des autres (25 px de haut).
 
@@ -67,11 +68,11 @@ def vue(nom):
 
 def main():
     I = {v: images(v) for v in SOURCES}
-    gauche = lambda img: img.transpose(Image.FLIP_LEFT_RIGHT)
+    droite = lambda img: img.transpose(Image.FLIP_LEFT_RIGHT)
 
     # la planche de marche : bas, haut, gauche, droite
     marche = Image.new('RGBA', (8 * LARGEUR, 4 * HAUTEUR), (0, 0, 0, 0))
-    for r, (v, f) in enumerate([('bas', None), ('haut', None), ('cote', gauche), ('cote', None)]):
+    for r, (v, f) in enumerate([('bas', None), ('haut', None), ('cote', None), ('cote', droite)]):
         for k, img in enumerate(I[v]):
             marche.alpha_composite(case(f(img) if f else img), (k * LARGEUR, r * HAUTEUR))
     marche.save(os.path.join(PERSOS, 'essai_marche.png'), optimize=True)
@@ -85,7 +86,7 @@ def main():
         geste = nom.split('_')[0]
         i = int(bout) if geste == 'marche' else int(bout) % 4 if geste == 'panier' and bout.isdigit() else IDLE
         img = I[v][i]
-        planche.alpha_composite(case(gauche(img) if v == 'cote' else img), ((k % 8) * LARGEUR, (k // 8) * HAUTEUR))
+        planche.alpha_composite(case(img), ((k % 8) * LARGEUR, (k // 8) * HAUTEUR))
     planche.save(os.path.join(PERSOS, 'essai_hd.png'), optimize=True)
     echelle = round(HAUT_JEU / max(im.height for im in I['bas']), 4)
     json.dump({'frameWidth': LARGEUR, 'frameHeight': HAUTEUR, 'echelle': echelle, 'frames': noms},
