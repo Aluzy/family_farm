@@ -72,9 +72,9 @@
 
   // Les cheveux qui bougent en marchant (« au vent » : scripts/personnage/chibi.py meches, à l'identique) : aux images
   // du passage (walk 1 et 3), les mèches (les cheveux à partir de la rangée R.rangee du modèle) s'étirent d'un pixel
-  // vers le bas ; de profil, elles traînent en arrière d'un pixel (de deux pour les deux dernières rangées) ; de face
-  // et de dos, les pointes (les quatre dernières rangées) s'écartent du côté du pied qui passe. Chaque mèche reste,
-  // sa copie décalée se pose par-dessus (par décalage, puis rangée, puis colonne), sauf dans la zone du visage.
+  // vers le bas ; de profil (seulement les cheveux qui descendent jusqu'à la rangée R.cote, sous la tête), elles
+  // traînent en arrière d'un pixel (de deux pour les deux dernières rangées) ; de face et de dos, les pointes (les
+  // quatre dernières rangées) s'écartent du côté du pied qui passe. Chaque mèche reste, sa copie décalée se pose par-dessus (par décalage, puis rangée, puis colonne), sauf dans la zone du visage.
   // R : couches.json modele.meches ; liste : [[x, y, lettre]…] (le modèle, x peut sortir de la grille) ;
   // cheveux : celles de la coiffure. → une nouvelle liste.
   function meches(R, liste, cheveux, v, walk) {
@@ -82,6 +82,7 @@
     const brins = cheveux.filter(([, y]) => y >= R.rangee).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
     if (!brins.length) return liste;
     const bas = Math.max(...brins.map(([, y]) => y)), copies = [];
+    if (v === 'cote' && bas < R.cote) return liste;
     for (const [x, y, L] of brins) {
       if (v === 'cote') {
         if (y >= bas - 1) copies.push([1, y, x, x - 1, y, L], [2, y, x, x - 2, y + 1, L]);
@@ -116,7 +117,6 @@
     const retire = !t.masque ? null : t.masque === 'marche' ? new Set([...P.zones[v].bras, ...P.zones[v].mains]) : P.zones[v].bras;
     const haut = new Map();          // cle(x, y) du modèle → lettre
     const proprio = new Map();       // cle(x, y) du modèle → la couche qui l'a posée
-    const otes = new Set();
     for (const e of def.elements) {
       const couche = e.slice(0, e.indexOf(':'));
       if (couche === 'couvre_chef' && M.couvreTete.includes(def.chapeau)) {
@@ -129,17 +129,15 @@
       const ote = retire && M.retire.includes(couche);
       for (const [x, y, L] of grille) {
         if (y >= M.torse) continue;
-        if (ote && retire.has(cle(x, y))) { otes.add(cle(x, y)); continue; }
+        if (ote && retire.has(cle(x, y))) continue;
         haut.set(cle(x, y), L);
         proprio.set(cle(x, y), couche);
       }
     }
-    // le torse bouché là où la manche du modèle bordait la poitrine (chibi.REMPLIR)
-    if (t.masque) {
-      for (const [x, y, dx] of (C.remplir || {})[v] || []) {
-        const k = cle(x, y), s = cle(x + dx, y);
-        if (otes.has(k) && !haut.has(k) && haut.has(s)) { haut.set(k, haut.get(s)); proprio.set(k, proprio.get(s)); }
-      }
+    // de profil, le torse bouché là où le bras d'un gabarit l'a dégagé (chibi.remplir, chibi.POSES_COTE)
+    for (const [x, y, dx] of t.remplir || []) {
+      const k = cle(x, y), s = cle(x + dx, y);
+      if (!haut.has(k) && haut.has(s)) { haut.set(k, haut.get(s)); proprio.set(k, proprio.get(s)); }
     }
     if (t.fermes) for (const [x, y, L] of P.yeuxFermes) if (haut.has(cle(x, y))) { haut.set(cle(x, y), L); proprio.set(cle(x, y), 'corps'); }
     // (les cheveux qui bougent en marchant : meches)

@@ -72,7 +72,7 @@ la tête se décale de la respiration et de l'accroupi) :
 | Vue | Yeux | Bouche | Remarque |
 |---|---|---|---|
 | De face (`bas`) | colonnes 3-4 et 7-8, rangées 5-6 (le blanc dehors, la pupille vers le nez) | rangée 8, colonnes 5 à 7 | |
-| De profil (`cote`, tourné vers la droite) | colonnes 6-7, rangées 5-6 | rangée 8, colonne 7 | la gauche est le profil retourné |
+| De profil (`cote`, tourné vers la droite) | colonnes 6-7, rangées 5-6 | rangée 9, colonnes 6-7 (sous la moustache) | la gauche est le profil retourné |
 | De dos (`haut`) | — | — | aucune expression |
 
 **La rangée 4 est toujours couverte** (frange, visière, bord du chapeau) : pas de sourcils ; tout se joue
@@ -542,3 +542,22 @@ carte (un clignement sous le chapeau), le casque dans la mine.
 portrait de la fiche. Elles touchent aux jambes et aux bras, que la pose redessine : il faut les dessiner dans les trois
 vues et dans les couches des jambes et des bras (les bottes : un jeu de jambes à elles ; les gants, le manteau : la
 couleur des mains et des manches redessinées ; la lanterne : un outil tenu). C'est un travail de dessin à décider.
+
+## Retouche du profil (décembre 2026)
+
+Le profil a été retouché à la main par le joueur sur une planche de perso_07 (`idle_cote_0/1`, `marche_cote_0..3`) :
+
+- **Le modèle** (`modeles.py`, `CORPS` / `TETE` / `DETAILS` de profil, et les grilles de profil de perso_01..03 dans
+  `retouches.json`) : la tête redessinée, la bouche deux pixels sous le nez (rangée 9, colonnes 6-7 : les expressions
+  de profil de `expressions.py` aussi), la moustache et la barbe replacées, le menton rentré ; **le bras proche le
+  long du dos, la main à la hanche**, la main lointaine devant le ventre (avant, le bras proche semblait derrière le
+  dos) ; les jambes séparées, la lointaine en retrait.
+- **La marche et la respiration de profil** (`chibi.POSES_COTE`) : des gabarits tirés de la planche retouchée, dans
+  les coordonnées du modèle. Le haut du corps perd ses bras (masque « marche ») et les reprend par-dessus (manche
+  `Mp`, main `Mk`, contours `K` : la couche commune « devant ») ; une case du torse dégagée prend la lettre de sa
+  voisine (`remplir`, dans la pose de la case : `couches.json` `poses`) ; les jambes sont les pixels des jambes du
+  modèle, déplacés (les couleurs de chacun, celles d'un modèle retouché aussi). Le pas est court : les pieds restent
+  au sol, **le corps descend d'un pixel aux passages** (images 1 et 3, le panier aussi) et à la respiration ;
+  l'image 2 est la pose debout. Au contact 0, le bras proche avance, la main devant la hanche.
+- **Les mèches de profil** ne bougent que pour les cheveux qui descendent sous la tête (`chibi.MECHES_COTE`, rangée
+  11 ; `couches.json` `modele.meches.cote`) : une coupe courte reste en place.

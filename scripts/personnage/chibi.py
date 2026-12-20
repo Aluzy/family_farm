@@ -44,6 +44,9 @@ TETE, TORSE, JAMBES = 11, 18, 24      # fin (exclue) de la tête, du haut du cor
 # qui sépare la gauche de la droite ; rien n'est posé dans la zone du visage (VISAGE : x, y, l, h dans le modèle, celle
 # de expressions.ZONE) dans les vues où le jeu lui pose une expression (VISAGE_VUES) : sa tuile s'y retrouve telle quelle
 MECHES, MILIEU = 5, 6
+# De profil, seuls bougent les cheveux qui descendent sous la tête (leur dernière rangée au moins MECHES_COTE) : une
+# coupe courte reste en place (retouche du profil)
+MECHES_COTE = 11
 VISAGE, VISAGE_VUES = (2, 5, 8, 5), ('bas', 'cote')
 # Les yeux de face (le blanc et la pupille de chacun, sur deux rangées), les mêmes pour tous les modèles
 YEUX = [(x, y) for y in (5, 6) for x in (3, 4, 7, 8)]
@@ -51,7 +54,7 @@ YEUX = [(x, y) for y in (5, 6) for x in (3, 4, 7, 8)]
 BRAS = {
     'bas': [(range(0, 3), range(11, 18)), (range(9, 12), range(11, 18))],
     'haut': [(range(0, 3), range(11, 18)), (range(9, 12), range(11, 18))],
-    'cote': [(range(7, 12), range(12, 18)), (range(0, 3), range(13, 18))],
+    'cote': [(range(7, 12), range(12, 18)), (range(0, 3), range(11, 18))],
 }
 
 
@@ -115,13 +118,9 @@ class Modele:
         vues = self.vues_bras if sans_bras and vue in self.vues_bras else self.vues
         out = {p: c for p, c in vues[vue].items() if p[1] < TORSE}
         retire = (ZONES[vue][0] if sans_bras else set()) | (ZONES[vue][1] if sans_mains else set())
-        otes = set()
         for p in retire:
             if p in out and modeles.famille(self.nom, out[p]) in ('corps', 'haut'):
                 del out[p]
-                otes.add(p)
-        if sans_bras:
-            remplir(out, otes, vue)
         return out
 
     def jambes(self, vue):
@@ -149,10 +148,10 @@ class Modele:
 
 
 def meches(haut, cheveux, vue, walk):
-    """Les cheveux qui bougent en marchant (« au vent ») : aux images du passage (walk 1 et 3, la tête plus haute d'un
-    pixel), les mèches (les cases de `cheveux` à partir de la rangée MECHES) s'étirent d'un pixel vers le bas (les
-    pointes restent en bas) ; de profil, elles traînent en arrière d'un pixel (de deux pour les deux dernières
-    rangées) ; de face et de dos, les pointes (les quatre dernières rangées) s'écartent d'un pixel du côté du pied
+    """Les cheveux qui bougent en marchant (« au vent ») : aux images du passage (walk 1 et 3), les mèches (les cases
+    de `cheveux` à partir de la rangée MECHES) s'étirent d'un pixel vers le bas (les pointes restent en bas) ; de
+    profil (seulement les cheveux qui descendent sous la tête, MECHES_COTE), elles traînent en arrière d'un pixel (de
+    deux pour les deux dernières rangées) ; de face et de dos, les pointes (les quatre dernières rangées) s'écartent d'un pixel du côté du pied
     qui passe (walk 1 : à droite, 3 : à gauche). Chaque mèche reste en place et sa copie, décalée, se pose
     par-dessus (dans l'ordre : le décalage, puis la rangée et la colonne de la mèche), sauf dans la zone du visage.
     haut : {(x, y): valeur} (le modèle) ; → un nouveau dict (le même haut aux autres images)."""
@@ -163,6 +162,8 @@ def meches(haut, cheveux, vue, walk):
     if not brins:
         return haut
     bas = max(y for _, y in brins)
+    if vue == 'cote' and bas < MECHES_COTE:
+        return haut
     copies = []
     for x, y in brins:
         if vue == 'cote':
@@ -182,16 +183,14 @@ def meches(haut, cheveux, vue, walk):
     return out
 
 
-# De profil, le bras redessiné part du dos (la marche, MAINS) : là où la manche du modèle bordait la poitrine, le
-# torse retiré reprend la lettre de sa voisine (x, y, dx : la case, et où prendre sa lettre ; dans l'ordre).
-REMPLIR = {'cote': [(7, 12, -1), (7, 13, -1), (7, 14, -1)]}
-
-
-def remplir(haut, otes, vue):
-    """Bouche dans `haut` ({(x, y): lettre}) les cases de REMPLIR que les bras redessinés ont ôtées (`otes`)."""
-    for x, y, dx in REMPLIR.get(vue, ()):
-        if (x, y) in otes and (x, y) not in haut and (x + dx, y) in haut:
-            haut[(x, y)] = haut[(x + dx, y)]
+def remplir(haut, cases):
+    """Le torse bouché (un gabarit de profil, POSES_COTE) : chaque case (x, y, dx) vide de `haut` ({(x, y): lettre})
+    prend la lettre de sa voisine (x + dx, y). → un nouveau dict."""
+    out = dict(haut)
+    for x, y, dx in cases:
+        if (x, y) not in out and (x + dx, y) in out:
+            out[(x, y)] = out[(x + dx, y)]
+    return out
 
 
 # Les manches et les mains du corps (modeles.CORPS) dans les zones des bras : ce que retire un bras redessiné,
@@ -265,29 +264,19 @@ def bras(cv, sx, sy, hx, hy, manche, peau, tete_cases, coude=None):
 # ---------- la marche (fiche 20) ----------
 # Un cycle de quatre images, dans les cases d'avant (marche_<vue>_0..3, panier_<vue>_0..3) :
 #   0  contact : la jambe proche (de profil), la gauche (de face, de dos) devant, l'autre derrière ;
-#   1  passage : la jambe d'appui sous le corps, l'autre passe à côté (de profil : droite, le pied
-#      décollé d'un pixel ; de face et de dos : levée) ; le corps au plus haut ;
+#   1  passage : la jambe d'appui sous le corps, l'autre passe à côté (de face et de dos : levée ; le corps au
+#      plus haut ; de profil : le corps plus bas d'un pixel, POSES_COTE) ;
 #   2  contact de l'autre pied ;
 #   3  passage de l'autre jambe.
-# La carte avance d'une image tous les CarteKit.PAS px parcourus (3 px pour un adulte, 2 pour un
-# enfant : PIED ici) et commence par un passage (l'image 1, la plus proche de la pose debout). De
-# profil, le pied posé recule de PIED px par image (de +PIED à -PIED en deux images), autant que le
-# corps avance : il ne glisse pas sur le sol. Les jambes de profil sont refaites d'après les
-# couleurs du modèle (la cuisse part de la hanche et descend en biais jusqu'au pied) ; de face et
-# de dos, celles du modèle sont raccourcies quand elles se lèvent. Les bras se balancent (MAINS, plus bas).
-PIED = {'adulte': 3, 'enfant': 2}       # px : le pied devant, puis derrière, de profil
+# La carte avance d'une image tous les CarteKit.PAS px parcourus et commence par un passage (l'image 1, la plus
+# proche de la pose debout). De face et de dos, les jambes du modèle sont raccourcies quand elles se lèvent et les
+# bras se balancent (MAINS, plus bas) ; de profil, les jambes et les bras sont des gabarits (POSES_COTE).
 LEVE = {'adulte': 2, 'enfant': 1}       # px : de face et de dos, le pied qui passe se lève d'autant
 # Les bras, refaits comme ceux des gestes (bras() : la manche du modèle, la main de sa peau), d'une
 # épaule fixe à une main qui se balance, à l'opposé des jambes. La main (le coin en haut à gauche de
 # ses 2 × 2 px, dans la case, avant le rebond) selon que le bras est devant, le long du corps ou
 # derrière ; un enfant (raccourci : les rangées 20, 21 et 26, 27 de la case retirées) les balance
 # un peu moins.
-#   de profil (choisi avec le joueur), le corps est de trois quarts : on voit son bras droit, l'épaule
-#   au dos (EPAULE_COTE), dessiné sur le corps (un contour l'en détache) ; il balance, une image par case du pas
-#   (MAINS_COTE : la main, et le coude du bras plié) : derrière et pas trop haut au contact du pied proche devant
-#   (image 0), en retard d'un pixel sur le corps aux passages (il revient, il repart : images 1 et 3), plié devant
-#   au contact de l'autre pied (image 2). Le bras gauche est caché : seule sa main dépasse devant le ventre quand
-#   le bras droit est derrière (MAIN_CACHEE : 2 pixels de peau, sous le corps) ;
 #   de face et de dos (épaules en 4, 19 et 11, 19) : le bras qui va vers nous descend et s'écarte du
 #   corps ; celui qui s'éloigne remonte et passe derrière la hanche (dessiné sous le corps).
 MAINS = {
@@ -296,28 +285,62 @@ MAINS = {
     'enfant': {'gauche': {1: (2, 24), 0: (3, 23), -1: (4, 20)},
                'droite': {1: (12, 24), 0: (11, 23), -1: (10, 20)}},
 }
-EPAULE_COTE = (3, 19)
-# {image du pas: (main, coude ou None)}, les mêmes pour un enfant (raccourci ensuite)
-MAINS_COTE = {0: ((1, 23), None), 1: ((2, 24), None), 2: ((7, 21), (4, 22)), 3: ((4, 24), None)}
-MAIN_CACHEE = {0: (11, 22)}
-
-
-# De profil, au passage (images 1 et 3), les deux jambes restent droites, comme debout : la jambe
-# d'appui sous le corps (là où son pied posé est rendu), l'autre juste à côté, à PASSE px devant
-# (une rangée de contour entre elles), droite elle aussi, son pied décollé d'un pixel (sans genou
-# plié : la jambe entière monte).
-PASSE = 3
-
-
-def pas_profil(walk, age):
-    """Les deux jambes de profil, la proche puis la lointaine : (hanche, décalage du pied, levée
-    qui la raccourcit, montée de la jambe entière). Aux contacts, en biais de la hanche (proche en
-    3, lointaine en 4) au pied ; aux passages, droites."""
-    p = PIED[age]
-    return {0: ((3, p, 0, 0), (4, -p, 0, 0)),
-            1: ((3, 0, 0, 0), (3 + PASSE, 0, 0, 1)),
-            2: ((3, -p, 0, 0), (4, p, 0, 0)),
-            3: ((4 + PASSE, 0, 0, 1), (4, 0, 0, 0))}[walk]
+# De profil (retouché à la main avec le joueur, docs/personnage-couches.md) : le pas est court, le corps descend d'un
+# pixel aux passages (images 1 et 3), comme à la respiration (idle_cote_1) ; l'image 2 est la pose debout (le modèle
+# tel quel). Les autres sont des gabarits, dans les coordonnées du modèle (posés avec le haut du corps, dy) :
+#   - le haut du corps perd ses bras (le masque « marche », ZONES), puis reprend « bras » par-dessus : la manche
+#     (Mp), la main (Mk) et les contours (K) qui la détachent du torse (couche « devant », la même pour tous) ;
+#     « remplir » : (x, y, dx), la case du torse dégagée par le bras prend la lettre de sa voisine ;
+#   - les jambes : chaque pixel est celui (sx, sy) des jambes du modèle (ses couleurs, celles d'un modèle retouché
+#     aussi), ou un contour (K).
+# Image 0 : le bras proche avance, la main devant la hanche, la lointaine devant le ventre ; aux passages et à la
+# respiration, le bras proche le long du corps, la main lointaine cachée, la jambe proche devant l'autre.
+POSES_COTE = {
+    'marche_0': {
+        'dy': 0, 'remplir': [(3, 17, 1)],
+        'bras': {
+            (2, 12): 'Mp', (3, 12): 'Mp', (2, 13): 'Mp', (3, 13): 'Mp', (2, 14): 'Mp', (3, 14): 'Mp', (4, 14): 'K',
+            (5, 14): 'K', (8, 14): 'Mp', (2, 15): 'Mp', (3, 15): 'Mp', (4, 15): 'Mk', (5, 15): 'Mk', (6, 15): 'K',
+            (8, 15): 'Mp', (9, 15): 'Mk', (1, 16): 'K', (3, 16): 'Mp', (4, 16): 'Mk', (5, 16): 'Mk', (6, 16): 'K',
+            (9, 16): 'Mk', (4, 17): 'K', (5, 17): 'K'},
+        'jambes': {
+            (3, 18): (3, 18), (4, 18): (4, 18), (6, 18): (7, 18), (7, 18): (7, 18), (3, 19): (3, 19),
+            (4, 19): (4, 19), (6, 19): (6, 19), (7, 19): (7, 19), (3, 20): (3, 20), (4, 20): (4, 20),
+            (6, 20): (6, 20), (7, 20): (7, 20), (3, 21): (3, 21), (4, 21): (4, 21), (7, 21): (7, 21),
+            (8, 21): (8, 21), (3, 22): (3, 22), (4, 22): (4, 22), (5, 22): (5, 22), (7, 22): (7, 22),
+            (8, 22): (8, 22), (3, 23): (3, 23), (4, 23): (4, 23), (5, 23): (5, 23), (6, 24): 'K'}},
+    'marche_1': {
+        'dy': 1, 'remplir': [],
+        'bras': {
+            (2, 12): 'Mp', (3, 12): 'Mp', (2, 13): 'Mp', (3, 13): 'Mp', (2, 14): 'Mp', (3, 14): 'Mp', (2, 15): 'Mp',
+            (3, 15): 'Mp', (4, 15): 'K', (9, 15): 'K', (3, 16): 'Mk', (4, 16): 'Mk', (5, 16): 'K', (9, 16): 'K',
+            (3, 17): 'Mk', (4, 17): 'Mk', (5, 17): 'K'},
+        'jambes': {
+            (2, 18): 'K', (5, 18): (5, 18), (7, 18): (7, 18), (3, 19): (3, 19), (4, 19): (4, 19), (6, 19): (6, 19),
+            (7, 19): (7, 19), (3, 20): (3, 20), (4, 20): (4, 20), (6, 20): (6, 20), (7, 20): (7, 20),
+            (2, 21): (3, 22), (3, 21): (3, 22), (4, 21): (4, 22), (7, 21): (7, 21), (8, 21): (8, 21), (1, 22): 'K',
+            (7, 22): (7, 22), (8, 22): (8, 22), (6, 23): 'K'}},
+    'marche_3': {
+        'dy': 1, 'remplir': [],
+        'bras': {
+            (2, 11): 'Mp', (1, 12): 'Mp', (2, 12): 'Mp', (1, 13): 'Mp', (1, 14): 'Mp', (1, 15): 'Mp', (9, 15): 'K',
+            (1, 16): 'Mk', (2, 16): 'Mk', (9, 16): 'K', (1, 17): 'Mk', (2, 17): 'Mk'},
+        'jambes': {
+            (0, 18): 'K', (3, 18): (3, 18), (4, 18): (4, 18), (5, 18): (5, 18), (7, 18): (7, 18), (3, 19): (3, 19),
+            (4, 19): (4, 19), (6, 19): (6, 19), (7, 19): (7, 19), (3, 20): (3, 20), (4, 20): (4, 20),
+            (6, 20): (7, 21), (3, 21): (3, 22), (4, 21): (4, 22), (5, 21): (5, 22), (3, 22): (3, 22),
+            (4, 22): (4, 22), (5, 22): (5, 22)}},
+    'respire': {
+        'dy': 1, 'remplir': [],
+        'bras': {
+            (2, 12): 'Mp', (3, 12): 'Mp', (2, 13): 'Mp', (3, 13): 'Mp', (2, 14): 'Mp', (3, 14): 'Mp', (2, 15): 'Mp',
+            (3, 15): 'Mp', (4, 15): 'K', (9, 15): 'K', (3, 16): 'Mk', (4, 16): 'Mk', (5, 16): 'K', (9, 16): 'K',
+            (3, 17): 'Mk', (4, 17): 'Mk', (5, 17): 'K'},
+        'jambes': {
+            (2, 18): 'K', (5, 18): (5, 18), (7, 18): (7, 18), (3, 19): (3, 19), (4, 19): (4, 19), (6, 19): (6, 19),
+            (7, 19): (7, 19), (3, 20): (3, 20), (4, 20): (4, 20), (6, 20): (7, 21), (3, 21): (3, 22),
+            (4, 21): (4, 22), (5, 21): (5, 22), (3, 22): (3, 22), (4, 22): (4, 22), (5, 22): (5, 22)}},
+}
 
 
 def pas_face(walk, age):
@@ -327,59 +350,22 @@ def pas_face(walk, age):
     return {0: (0, 1), 1: (0, l), 2: (1, 0), 3: (l, 0)}[walk]
 
 
-def rangs_jambe(pts, cols):
-    """Les couleurs d'une jambe du modèle de profil, rangée par rangée (de gauche à droite) : les
-    rangées de la jambe, puis les deux de la chaussure."""
-    out = []
-    for y in range(TORSE, JAMBES):
-        r = [pts[(x, y)] for x in sorted(cols) if (x, y) in pts]
-        if r:
-            out.append(r)
-    return out
-
-
-def jambe_profil(cv, rangs, hx, off, leve, dy, contre, monte=0):
-    """Une jambe de profil : la cuisse part de la hanche (colonne hx du modèle) et descend en biais
-    jusqu'au pied (hx + off) ; levée de `leve` px, elle se raccourcit (le genou plié). `dy` : le
-    corps levé (la cuisse monte avec lui, sans trou sous le torse). `contre` : les cases d'une jambe
-    déjà posée, dont un contour la détache. `monte` : la jambe entière monte d'autant (le pied
-    décollé, la jambe droite). Renvoie ses cases."""
-    jambe, chaussure = rangs[:-2], rangs[-2:]
-    pts = {}
-    fin = TORSE + len(jambe) - 1 - leve          # la dernière rangée de la jambe
-    n = max(1, fin - TORSE + 1)
-    for y in range(TORSE + min(0, dy), fin + 1):
-        t = max(0, y - TORSE + 1) / n
-        x = hx + round(off * t)
-        for i, c in enumerate(jambe[min(len(jambe) - 1, max(0, y - TORSE))]):
-            pts[(x + i, y)] = c
-    for j, couleurs in enumerate(chaussure):
-        y = fin + 1 + j
-        for i, c in enumerate(couleurs):
-            pts[(hx + off + i, y)] = c
-    if monte:
-        pts = {(x, y - monte): c for (x, y), c in pts.items()}
-    cases = set()
-    for (x, y), c in pts.items():
-        X, Y = TX + x, TY + y
-        for ddx in (-1, 1):
-            if (X + ddx, Y) in contre and (x + ddx, y) not in pts:
-                cv.put(X + ddx, Y, 'K')
-        cv.put(X, Y, c)
-        cases.add((X, Y))
-    return cases
+def jambes_gabarit(cv, m, gabarit, dy):
+    """Les jambes de profil d'un gabarit (POSES_COTE) : les pixels des jambes du modèle, déplacés."""
+    pts = m.jambes('cote')
+    out = {p: 'K' if s == 'K' else pts[s] for p, s in gabarit['jambes'].items() if s == 'K' or s in pts}
+    poser(cv, out, 0, dy)
 
 
 def jambes_marche(cv, m, vue, walk, dy, age):
     pts = m.jambes(vue)
     if vue == 'cote':
-        # le modèle : la jambe proche (claire) à gauche, la lointaine (sombre) à droite ; dans la
-        # marche, les deux hanches sous le milieu du corps, la lointaine un pixel plus avant
-        proche = rangs_jambe(pts, range(0, 5))
-        loin = rangs_jambe(pts, range(5, 12))
-        (hp, op, lp, mp), (hl, ol, ll, ml) = pas_profil(walk, age)
-        deja = jambe_profil(cv, loin, hl, ol, ll, dy, set(), ml)
-        jambe_profil(cv, proche, hp, op, lp, dy, deja, mp)
+        # (l'image 2 : debout ; les autres, leur gabarit)
+        gabarit = POSES_COTE.get(f'marche_{walk}')
+        if gabarit is None:
+            jambes(cv, m, vue, None)
+        else:
+            jambes_gabarit(cv, m, gabarit, dy)
         return
     lg, ld = pas_face(walk, age)
     for gauche, leve in ((True, lg), (False, ld)):
@@ -400,11 +386,6 @@ def bras_marche(vue, walk, age):
     bras gauche recule et le droit vient vers nous) ; de dos, on voit l'inverse : le bras qui recule
     vient vers nous."""
     M = MAINS[age]
-    if vue == 'cote':
-        # (la main cachée : sans épaule ; le bras droit, sur le corps, avec son coude)
-        main, coude = MAINS_COTE[walk]
-        out = [(None, MAIN_CACHEE[walk], True, False)] if walk in MAIN_CACHEE else []
-        return out + [(EPAULE_COTE, main, False, True, coude)]
     # (+1 : la main vers nous, en bas, écartée ; -1 : remontée, derrière la hanche)
     g = {0: -1, 1: 0, 2: 1, 3: 0}[walk]
     if vue == 'haut':
@@ -429,8 +410,19 @@ def figure(vue, walk=None, b=0, squat=0, hands=None, before=None, after=None, si
     cv = Canvas()
     dy = b + squat
     marche = walk is not None and not hands
-    cv.trace = {'vue': vue, 'dy': dy, 'masque': 'marche' if marche else 'bras' if hands else None,
+    # de profil, les mains libres : la marche et la respiration suivent leur gabarit (POSES_COTE ; l'image 2 de la
+    # marche, la pose debout)
+    gabarit = None
+    if vue == 'cote' and not hands and not sit and not squat and before is None and after is None:
+        if marche:
+            gabarit = POSES_COTE.get(f'marche_{walk}')
+            marche = gabarit is not None
+        elif walk is None and b == 1:
+            gabarit = POSES_COTE['respire']
+    cv.trace = {'vue': vue, 'dy': dy, 'masque': 'marche' if marche or gabarit else 'bras' if hands else None,
                 'fermes': bool(fermes and vue == 'bas'), 'bras': [], 'meches': walk if walk is not None and not sit else None}
+    if gabarit:
+        cv.trace['remplir'] = [list(r) for r in gabarit['remplir']]
     dessus = lambda ref: (etape(f'bras_dessus:{len(cv.trace["bras"])}'), cv.trace['bras'].append(ref))
     etape('derriere')
     if before:
@@ -441,6 +433,8 @@ def figure(vue, walk=None, b=0, squat=0, hands=None, before=None, after=None, si
     etape('jambes')
     if sit:
         legs_assis(cv, vue)
+    elif gabarit:
+        jambes_gabarit(cv, m, gabarit, dy)
     elif walk is not None:
         jambes_marche(cv, m, vue, walk, dy, MODELE.get('age', 'adulte'))
     else:
@@ -448,7 +442,13 @@ def figure(vue, walk=None, b=0, squat=0, hands=None, before=None, after=None, si
     haut = m.haut(vue, sans_bras=bool(hands))
     if fermes and vue == 'bas':                       # il dort : les yeux fermés
         haut = {**haut, **{p: c for p, c in m.yeux.items() if p in haut}}
-    if marche:
+    if gabarit:
+        # (de profil, le gabarit : le haut sans les bras, le torse bouché ; les bras, devant)
+        haut = remplir(m.haut(vue, sans_bras=True, sans_mains=True), gabarit['remplir'])
+        haut = meches(haut, m.cheveux(vue, 'marche'), vue, walk)
+        etape('modele')
+        poser(cv, haut, 0, dy)
+    elif marche:
         # la marche, les mains libres : les bras se balancent (refaits, sous ou sur le corps)
         # (et ce qui restait des mains du modèle, leurs ombres)
         haut = m.haut(vue, sans_bras=True, sans_mains=True)
@@ -488,6 +488,8 @@ def figure(vue, walk=None, b=0, squat=0, hands=None, before=None, after=None, si
             dessus('tete')
             bras(cv, 11, 19 + dy, hands[1][0], hands[1][1], m.manche, m.peau, tete)
     etape('devant')
+    if gabarit:
+        poser(cv, gabarit['bras'], 0, dy)
     if after:
         after(cv)
     etape(None)

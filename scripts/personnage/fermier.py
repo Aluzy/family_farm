@@ -522,6 +522,12 @@ def basket(x, y, eggs=2):
     return draw
 
 
+def passage(vue):
+    """Le décalage du haut du corps aux passages de la marche : levé de face et de dos, baissé de profil (le pas
+    court de la retouche du profil, chibi.POSES_COTE)."""
+    return 1 if vue == 'cote' else -1
+
+
 def frames(figure=figure):
     """Les cases (nom → dessin) ; figure : la fonction qui dessine le personnage (celle de ce
     fichier, ou celle du nouveau dessin, scripts/personnage/chibi.py)."""
@@ -531,9 +537,9 @@ def frames(figure=figure):
         F[f'idle_{vue}_0'] = figure(vue)
         F[f'idle_{vue}_1'] = figure(vue, b=1)
         for k in range(4):
-            # (le corps au plus haut au passage, images 1 et 3 ; les bras se balancent : la
-            # figure les dessine, scripts/personnage/chibi.py)
-            F[f'marche_{vue}_{k}'] = figure(vue, walk=k, b=-1 if k in (1, 3) else 0)
+            # (aux passages, images 1 et 3, le corps au plus haut, de profil plus bas d'un pixel ; les bras
+            # se balancent : la figure les dessine, scripts/personnage/chibi.py)
+            F[f'marche_{vue}_{k}'] = figure(vue, walk=k, b=passage(vue) if k in (1, 3) else 0)
     # labourer
     F['houe_cote_0'] = figure('cote', hands=((10, 20), (9, 21)), after=hoe(11, 21, 5, 9, [(4, 9), (4, 10), (5, 8)]))
     F['houe_cote_1'] = figure('cote', b=-1, hands=((9, 11), (8, 12)), after=hoe(9, 12, 3, 4, [(2, 4), (2, 5), (3, 3)]))
@@ -566,7 +572,7 @@ def frames(figure=figure):
     # le panier d'œufs
     for vue in ('bas', 'haut', 'cote'):
         for k in range(4):
-            b = -1 if k in (1, 3) else 0
+            b = passage(vue) if k in (1, 3) else 0
             if vue == 'cote':
                 F[f'panier_{vue}_{k}'] = figure(vue, walk=k, b=b, hands=((10, 21 + b), (7, 22)), after=basket(10, 21 + b))
             elif vue == 'bas':
