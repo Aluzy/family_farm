@@ -29,6 +29,7 @@
   const M = K.MORCEAUX;
   // (un tas posé du sac : ramassé seulement après que le personnage s'en est éloigné de tant de px, deux cases)
   const LOIN = 32;
+  const ESSAI_MS = 300;   // (un tas refusé : il réessaie après ce temps, stepPieces)
   // La planche des icônes de l'inventaire (scripts/icones : 32 × 32 par case), pour les tas sans image au sol.
   const ICONES = { key: 'icones_objets', file: 'icones.png', frame: { frameWidth: 32, frameHeight: 32 }, echelle: 0.35 };
   const reduit = () => K.reduit();
@@ -156,8 +157,12 @@
           continue;
         }
         if (e.pris || Math.abs(p.x - e.x) > M.prise || Math.abs(p.y - e.y) > M.prise) continue;
+        // (refusé — le sac plein, il dort — : il réessaie toutes les ESSAI_MS, et non à chaque image)
+        const now = performance.now();
+        if (e.essai && now < e.essai) continue;
         const got = this.ctx.bridge && this.ctx.bridge.morceau ? this.ctx.bridge.morceau(e.n) : null;
-        if (!got) continue;
+        if (!got) { e.essai = now + ESSAI_MS; continue; }
+        e.essai = 0;
         // (un tas dont une partie seulement tient dans le sac : le reste demeure, F21)
         if (got.reste > 0) { this.showGain({ [got.item]: got.n }); K.vibre('ramasse'); continue; }
         e.pris = true;

@@ -13,7 +13,7 @@
 import { DATA } from '../catalog.js';
 import { BIOMES, ILE, SOL_BIOME } from './reglages.js';
 import { depuisSauvegarde, versSauvegarde } from './sauvegarde.js';
-import { auLarge, estEau, indice, retirerObjet, retirerSemis } from './vie.js';
+import { auLarge, casesChangeesDepuis, estEau, indice, retirerObjet, retirerSemis } from './vie.js';
 import { herbesParCase, toutesLesTouffes, touffesVisibles } from './herbes.js';
 
 const P = () => DATA.ILE.PARTIE;
@@ -107,6 +107,39 @@ export function terrainDeLIle(state) {
   const garde = terrains.get(ile);
   if (garde && garde.version === (ile.version ?? 0)) return garde.terrain;
   const n = ile.n;
+  // (un arbre coupé, une roche cassée : seules les rangées et les touffes des cases changées sont refaites ; le sol ou
+  // les graines d'herbe changés, ou un journal trop court : tout)
+  const semees = signatureSemees(ile),
+    changees =
+      garde && garde.sol === (ile.solVersion ?? 0) && garde.semees === semees
+        ? casesChangeesDepuis(ile, garde.version)
+        : null;
+  if (changees) {
+    const t = garde.terrain,
+      LIGNES = t.LIGNES.slice(),
+      toutes = touffesParCase(ile, state.carte.graine, semees),
+      rangs = new Set(),
+      cases = new Set();
+    for (const i of changees) {
+      rangs.add(Math.floor(i / n));
+      cases.add(i);
+      cases.add(i - n);
+    }
+    for (const y of rangs) if (y >= 0 && y < n) LIGNES[y] = rangee(ile, y);
+    // (l'herbe : le même objet si aucune touffe n'apparaît ni ne disparaît ; ce qui la lit le garde, taches.js ciblesDe)
+    let HERBES = t.HERBES;
+    const copie = () => (HERBES === t.HERBES ? (HERBES = { ...t.HERBES }) : HERBES);
+    for (const c of cases) {
+      const avant = t.HERBES[c],
+        vue = toutes[c] && !ile.bloque[c] && !ile.bloque[c + n];
+      if (vue && !(avant && avant.length === toutes[c].length && avant.every((id, k) => id === toutes[c][k])))
+        copie()[c] = toutes[c].slice();
+      else if (!vue && avant) delete copie()[c];
+    }
+    const terrain = { ...t, LIGNES, HERBES };
+    terrains.set(ile, { version: ile.version ?? 0, sol: ile.solVersion ?? 0, semees, terrain });
+    return terrain;
+  }
   const terrain = {
     LARGEUR: n,
     HAUTEUR: n,
@@ -124,8 +157,23 @@ export function terrainDeLIle(state) {
     FERME: { X: 0, Y: 0, LARGEUR: n, HAUTEUR: n },
     ILE: true,
   };
-  terrains.set(ile, { version: ile.version ?? 0, terrain });
+  terrains.set(ile, { version: ile.version ?? 0, sol: ile.solVersion ?? 0, semees, terrain });
   return terrain;
+}
+
+// Les graines d'herbe semées, en un texte (les touffes de chaque case en dépendent).
+function signatureSemees(ile) {
+  return [...(ile.touffesSemees || [])].map(([id, v]) => `${id}:${v}`).join(';');
+}
+
+// Toutes les touffes de chaque case, visibles ou non (herbesParCase), gardées par sol et graines semées.
+const touffesMemo = new WeakMap();
+function touffesParCase(ile, graine, semees) {
+  const m = touffesMemo.get(ile);
+  if (m && m.sol === (ile.solVersion ?? 0) && m.semees === semees && m.graine === graine) return m.H;
+  const H = herbesParCase(toutesLesTouffes(ile, graine), ile.n);
+  touffesMemo.set(ile, { sol: ile.solVersion ?? 0, semees, graine, H });
+  return H;
 }
 
 /**

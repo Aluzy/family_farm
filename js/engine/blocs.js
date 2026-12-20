@@ -318,6 +318,36 @@ const enClair = (v) => JSON.stringify(v, (k, x) => (x instanceof Map || x instan
 function verifierMemo(cle, gardee, fraiche) {
   if (enClair(gardee) !== enClair(fraiche)) throw new Error(`Le lot a gardé « ${cle} », qui a changé pendant le lot.`);
 }
+// La version des blocs posés : elle change quand un bloc est posé, repris ou changé (comparés un à un au dernier relevé,
+// une fois par lot, comme memesBlocs). Ce qui ne lit que les blocs posés se garde d'un lot à l'autre : parBlocs.
+let versionK = [], versionV = [], versionBlocs = 0;
+export function versionDesBlocs(state) {
+  return memoLot(state, 'versionBlocs', () => {
+    const B = blocsPoses(state);
+    let i = 0, pareil = Object.getPrototypeOf(B) === Object.prototype;
+    if (pareil) for (const k in B) { if (i >= versionK.length || k !== versionK[i] || B[k] !== versionV[i]) { pareil = false; break; } i++; }
+    if (pareil && i === versionK.length) return versionBlocs;
+    versionK = []; versionV = [];
+    for (const k in B) { versionK.push(k); versionV.push(B[k]); }
+    return ++versionBlocs;
+  });
+}
+// (le perf, lot 3 : `calcul` ne lit que les blocs posés et les données ; gardé tant que la version des blocs est la même.
+// Le résultat est partagé : qui le lit ne le change pas)
+const parBlocsMemo = new Map();
+export function parBlocs(state, cle, calcul) {
+  if (sansLots) return calcul();
+  const v = versionDesBlocs(state), m = parBlocsMemo.get(cle);
+  if (m && m.v === v) return m.r;
+  const r = calcul();
+  parBlocsMemo.set(cle, { v, r });
+  return r;
+}
+// Le texte de tous les blocs posés (les clés des caches du bâti), gardé tant qu'ils ne changent pas.
+function cleDesBlocs(state) {
+  return parBlocs(state, 'cleJson', () => cleJson(blocsPoses(state)));
+}
+
 // (I9d : la même chose, pour ce qui ne lit que les blocs posés ailleurs qu'ici : la boîte à nourriture, l'étal, les
 // locaux des commerces ; hors d'un lot, `calcul` tout simplement)
 export function memoEnLot(state, cle, calcul) {
@@ -486,7 +516,7 @@ function calculerPieces(state) {
   // (I9g : les mêmes blocs que la dernière fois, relus case par case sans refaire le texte de tous les blocs, qui coûtait
   // le quart d'une nuit du village ; le texte, comme avant, seulement quand ils semblent avoir changé)
   if (memesBlocs(W, B)) return piecesListe;
-  const cle = W + ':' + cleJson(B);
+  const cle = W + ':' + cleDesBlocs(state);
   if (cle === piecesCle) { noterBlocs(W, B); return piecesListe; }
   const F = casesQuiFerment(B), ferme = (t) => F.has(t);
   const faites = new Set(), out = [], max = DATA.ATELIER.PIECE_MAX;
@@ -661,7 +691,7 @@ export function conseilsPieces(state) {
 }
 function conseilsGardes(state) {
   const B = blocsPoses(state), T = farmTerrain(state), W = T.LARGEUR, H = T.HAUTEUR, max = DATA.ATELIER.PIECE_MAX;
-  const cle = W + ':' + cleJson(B);
+  const cle = W + ':' + cleDesBlocs(state);
   if (cle === conseilsCle) return conseilsListe;
   const F = casesQuiFerment(B), ferme = (t, plus) => t === plus || F.has(t);
   const voisins = (i) => { const c = i % W, r = Math.floor(i / W); return [c > 0 ? i - 1 : -1, c < W - 1 ? i + 1 : -1, r > 0 ? i - W : -1, r < H - 1 ? i + W : -1]; };
@@ -1496,7 +1526,7 @@ export function etatEnclos(state, sorteCle) {
 }
 function etatEnclosGarde(state, sorteCle) {
   const B = blocsPoses(state);
-  const cle = farmSeed(state) + ':' + cleJson(B) + ':' + (state.verger ? state.verger.arbres.map((a) => a.case).join(',') : '');
+  const cle = farmSeed(state) + ':' + cleDesBlocs(state) + ':' + (state.verger ? state.verger.arbres.map((a) => a.case).join(',') : '');
   const vu = enclosCache.get(sorteCle);
   if (vu && vu.cle === cle) return vu.etat;
   const T = farmTerrain(state), W = T.LARGEUR;

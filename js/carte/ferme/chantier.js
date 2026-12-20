@@ -727,24 +727,26 @@
         for (const k of ['halo', 'haloLampe', 'haloFeu', 'feu']) if (e[k] && e[k].active) e[k].setVisible(false);
       }
       // (les lampes de chevet, en bas et à l'étage : BLOCS_CARTE.lampeChevet)
-      const LC = BLOCS_CARTE.lampeChevet, lampes = [];
-      for (const e of (this.blocks || new Map()).values()) if (LC.dessins.includes(e.dessin) && e.img) lampes.push({ img: e.img, x: e.x, y: e.y - 1, e });
-      for (const e of this.etageLampes || []) if (vu(e)) lampes.push({ img: e.img, x: e.x, y: e.y, e });
-      // (fiches I5a, I5b, I5c : les établis des commerces ouverts qui luisent le soir, la forge, le four du boulanger :
-      // BLOCS_CARTE.commerces, lueur)
-      const forges = [], animes = this.etablisAnimes();
-      for (const e of (this.blocks || new Map()).values()) { const Ac = e.img && animes.get(e.dessin); if (Ac && Ac.lueur) forges.push(e); }
-      // (les cheminées, en bas et à l'étage : BLOCS_CARTE.cheminee)
-      const cheminees = [];
-      for (const e of (this.blocks || new Map()).values()) if (e.img && String(e.dessin || '').startsWith('cheminee_')) cheminees.push({ img: e.img, x: e.x, y: e.y - 1, e });
-      for (const e of this.etageCheminees || []) if (vu(e)) cheminees.push({ img: e.img, x: e.x, y: e.y, e });
-      // (les fontaines de jardin et les arbres d'ornement : leur eau coule, leurs pétales tombent, jour et nuit ;
-      // BLOCS_CARTE.fontaine, BLOCS_CARTE.ornement)
-      for (const C of [BLOCS_CARTE.fontaine, BLOCS_CARTE.ornement, BLOCS_CARTE.sapin, BLOCS_CARTE.citrouilles]) {
-        const liste = [];
-        for (const e of (this.blocks || new Map()).values()) if (e.img && (C.dessins ? C.dessins.includes(e.dessin) : String(e.dessin || '').startsWith(C.prefixe))) liste.push(e);
-        this.stepSurcouches(liste, C, dt);
+      // (le perf, lot 4 : les blocs parcourus une seule fois par image pour toutes ces listes, et non sept fois)
+      const LC = BLOCS_CARTE.lampeChevet, lampes = [], forges = [], cheminees = [], animes = this.etablisAnimes();
+      const SURC = [BLOCS_CARTE.fontaine, BLOCS_CARTE.ornement, BLOCS_CARTE.sapin, BLOCS_CARTE.citrouilles], surc = SURC.map(() => []);
+      for (const e of (this.blocks || new Map()).values()) {
+        if (!e.img) continue;
+        const d = String(e.dessin || '');
+        if (LC.dessins.includes(e.dessin)) lampes.push({ img: e.img, x: e.x, y: e.y - 1, e });
+        // (fiches I5a, I5b, I5c : les établis des commerces ouverts qui luisent le soir, la forge, le four du boulanger :
+        // BLOCS_CARTE.commerces, lueur)
+        const Ac = animes.get(e.dessin);
+        if (Ac && Ac.lueur) forges.push(e);
+        // (les cheminées, en bas et à l'étage : BLOCS_CARTE.cheminee)
+        if (d.startsWith('cheminee_')) cheminees.push({ img: e.img, x: e.x, y: e.y - 1, e });
+        // (les fontaines de jardin et les arbres d'ornement : leur eau coule, leurs pétales tombent, jour et nuit ;
+        // BLOCS_CARTE.fontaine, BLOCS_CARTE.ornement)
+        SURC.forEach((C, k) => { if (C.dessins ? C.dessins.includes(e.dessin) : d.startsWith(C.prefixe)) surc[k].push(e); });
       }
+      for (const e of this.etageLampes || []) if (vu(e)) lampes.push({ img: e.img, x: e.x, y: e.y, e });
+      for (const e of this.etageCheminees || []) if (vu(e)) cheminees.push({ img: e.img, x: e.x, y: e.y, e });
+      SURC.forEach((C, k) => this.stepSurcouches(surc[k], C, dt));
       this.stepEnseignes();
       // (et la lumière des maisons, js/carte/ferme/fenetres.js ; les reflets dans l'eau, eau.js)
       const luit = this.ctx.lastModel && this.ctx.lastModel.fermeLuit;

@@ -54,10 +54,22 @@
   // carte/ferme/marcheurs.js) ; `dt` en ms.
   function herbes(list, W, dt) {
     const G = NATURE.herbe, R = G.reach, reduit = K.reduit();
+    // (le perf, lot 4 : les marcheurs rangés par colonnes de R.x px ; une touffe ne regarde que ceux des colonnes
+    // voisines, dans leur ordre : le même choix qu'en les parcourant tous)
+    const cols = new Map();
+    W.forEach((w, k) => { const c = Math.floor(w.x / R.x); if (!cols.has(c)) cols.set(c, []); cols.get(c).push(k); });
+    const proches = [];
     for (const g of list) {
       let qui = null;
-      for (const w of W) {
-        if (Math.abs(w.x - g.x) < R.x && w.y > g.y - R.up && w.y < g.y + R.down) { qui = w; if (w.bouge) break; }
+      if (W.length) {
+        const c = Math.floor(g.x / R.x);
+        proches.length = 0;
+        for (let d = -1; d <= 1; d++) { const l = cols.get(c + d); if (l) proches.push(...l); }
+        if (proches.length > 1) proches.sort((a, b) => a - b);
+        for (const k of proches) {
+          const w = W[k];
+          if (Math.abs(w.x - g.x) < R.x && w.y > g.y - R.up && w.y < g.y + R.down) { qui = w; if (w.bouge) break; }
+        }
       }
       const inside = !!qui;
       if (inside && qui.bouge && (!g.inside || g.t < 0) && g.img.visible && !reduit) {

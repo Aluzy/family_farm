@@ -5,6 +5,7 @@ import { storeWithSilo } from './animals.js';
 import { farmTerrain } from './terrain.js';
 import { bacsFleuris } from './bacs.js';
 import { massifsFleuris } from './massifs.js';
+import { parBlocs } from './blocs.js';
 
 /* ---------- les ruches de la ferme générée ----------
    Une ruche se fabrique à l'Atelier (fiche 7c ; avant, au Marché), arrive dans l'inventaire
@@ -23,8 +24,11 @@ function ruchesEtat(state) {
 
 // Les cases où une ruche est posée.
 export function ruchesPosees(state) {
-  const B = state.blocs && typeof state.blocs === 'object' ? state.blocs : {};
-  return Object.keys(B).filter((t) => B[t] === DATA.RUCHE.OBJET).map(Number);
+  // (gardées tant que les blocs ne changent pas : blocs.js parBlocs)
+  return parBlocs(state, 'ruches', () => {
+    const B = state.blocs && typeof state.blocs === 'object' ? state.blocs : {};
+    return Object.keys(B).filter((t) => B[t] === DATA.RUCHE.OBJET).map(Number);
+  });
 }
 
 // Les nuits passées depuis que la ruche de `tile` est posée ou vidée (au plus NUITS).
