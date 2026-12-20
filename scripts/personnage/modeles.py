@@ -164,11 +164,11 @@ _COTE_COURT = ['............', '..BBBBBC....', '.BBBBBBCC...', '.BBBBBBBC...', '
                '.BBB........', '.BB.........', '.BB.........', '..C.........']
 _COTE_LONG = ['............', '..BBBBBC....', '.BBBBBBCC...', '.BBBBBBBC...', '.BBBBBEEB...',
               '.BBB.B......', '.BBB........', '.BBBB.......', '.BBBC.......', '..BBBB......', '..BBB.......']
-# (de profil, les cheveux sous la tête tombent dans le dos, derrière l'épaule : en colonne 0, le bras proche
-# devant eux ; la rangée 10 les y amène)
+# (de profil, rien ne descend sous la tête : les cheveux ne passent pas sur l'épaule, et une mèche seule dans le dos
+# ferait une queue de rat)
 _COTE_DOS = {
-    'longs': ['B...........', 'B...........', 'B...........', 'C...........', 'C...........'],
-    'mi': ['B...........', 'C...........'],
+    'longs': [],
+    'mi': [],
     'carre': [],
 }
 
@@ -197,8 +197,6 @@ def coiffure(coupe, vue):
             g[4] = '.BBBBBBBEB..'
         if lg == 'carre':
             g[9], g[10] = '..CCC.......', '............'
-        else:
-            g[10] = '.BBBB.......'
         return g + _COTE_DOS[lg]
     if coupe == 'chauve':
         return {
