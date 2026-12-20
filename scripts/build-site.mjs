@@ -18,6 +18,7 @@
 //     globaux) puis mis bout à bout, dans l'ordre de la page. Un fichier au lieu de près de quatre-vingt-dix ;
 //     la liste et l'ordre se lisent dans jeu.html, rien à recopier ici. js/telemetry.js, chargé avant
 //     Phaser (et strict au niveau du fichier), reste à part, minifié ;
+//   - l'écran de chargement de jeu.html : ses images et sa police écrites dans la page (data:) ;
 //   - les autres pages, le style, les images et Phaser, copiés tels quels.
 //
 // Les tests, les scripts, les données sources (data/) et les modules eux-mêmes
@@ -177,6 +178,25 @@ if (html.split(MODULE_TAG).length !== 2) {
   process.exit(1);
 }
 html = html.replace(MODULE_TAG, `<script src="${BUNDLE}"></script>`);
+
+/* l'écran de chargement (jeu.html, <style id="style-chargement"> et le logo de #chargement) : ses images et sa
+   police écrites dans la page (data:), pour qu'il s'affiche complet dès l'arrivée de la page, sans attendre
+   d'autres fichiers. Les sources restent dans assets/ ; seul le site construit les reçoit ainsi. */
+const MIME = { png: 'image/png', woff: 'font/woff' };
+const enLigne = (ref) => {
+  const ext = ref.split('.').pop();
+  if (!MIME[ext]) { console.error(`✗ jeu.html, écran de chargement : ${ref}, type inconnu (png ou woff attendus)`); process.exit(1); }
+  return `data:${MIME[ext]};base64,${readFileSync(join(ROOT, ref)).toString('base64')}`;
+};
+const STYLE_CHARGEMENT = /<style id="style-chargement">[\s\S]*?<\/style>/;
+const LOGO_CHARGEMENT = /(<div class="chargement-titre"><img src=")(assets\/[^"]+)(")/;
+if (!STYLE_CHARGEMENT.test(html) || !LOGO_CHARGEMENT.test(html)) {
+  console.error('✗ jeu.html : le bloc <style id="style-chargement"> et le logo de #chargement sont attendus.');
+  process.exit(1);
+}
+html = html
+  .replace(STYLE_CHARGEMENT, (bloc) => bloc.replace(/url\('(assets\/[^']+)'\)/g, (_, ref) => `url('${enLigne(ref)}')`))
+  .replace(LOGO_CHARGEMENT, (_, avant, ref, apres) => `${avant}${enLigne(ref)}${apres}`);
 
 /* les fichiers de assets/ (images, cartes) : chargés par js/farm-stage.js, qui ajoute
    « ?v=<empreinte> » à chaque adresse d'après la table écrite ici. Ce fichier de table

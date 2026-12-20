@@ -4,7 +4,84 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moon Bloom Village</title>
-<link rel="stylesheet" href="css/jeu.css">
+<!-- L'écran de chargement s'affiche sans attendre css/jeu.css (230 Ko) : ses règles sont ici, et la feuille
+     n'est demandée qu'après lui (plus bas). À la construction du site (scripts/build-site.mjs), les images et la
+     police de ce bloc et du logo de l'écran sont écrites dans la page (data:), sans aller-retour de plus. -->
+<style id="style-chargement">
+/* La police du jeu (assets/police_dialogue.woff), sous un nom à elle : celle de css/jeu.css ne l'écrase pas. */
+@font-face { font-family: 'Ferme Chargement'; src: url('assets/police_dialogue.woff') format('woff'); font-display: swap; }
+/* L'écran : par-dessus tout, sur le soir prune, le temps que la carte soit dessinée, puis il s'efface en fondu.
+   Le fond : une houle irisée en gros pixels (un pixel du fond = 3 px, celui du dessin du logo), de longues vagues
+   en biais qui traversent l'écran, du prune au rose et à la pervenche, en trame ordonnée 4 × 4, plus sombres
+   vers les bords pour que le centre reste lisible. Le canevas est calculé en petit puis agrandi sans lissage
+   (le script de l'écran, plus bas) ; il s'arrête avec le chargement. */
+.chargement {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: 24px; overflow: hidden; isolation: isolate;
+  background: #2b1c47;
+  font-family: 'Ferme Chargement', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-synthesis: none; font-size-adjust: ex-height 0.47;
+  transition: opacity 0.4s ease-out;
+  /* l'irisation des lettres et du plein de la jauge (lilas, rose, pervenche, bleu glacier), sans couture */
+  --irise: linear-gradient(90deg, #c08cff, #ff9ce6, #a9b4ff, #8fdcff, #d6a2ff, #c08cff);
+  /* les deux images, nommées une fois (le site construit les écrit dans la page) */
+  --lettres: url('assets/chargement_lettres.png');
+  --liane: url('assets/chargement_liane.png');
+}
+.chargement.fini { opacity: 0; pointer-events: none; }
+.chargement-fond { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+/* le logo (assets/logo.png, 90 × 45) agrandi sans lissage */
+.chargement-titre { position: relative; isolation: isolate; margin: 0; }
+.chargement-titre img { display: block; width: 270px; max-width: 80vw; height: auto; image-rendering: pixelated; }
+/* les lettres du logo et le plein de la jauge, irisés : le dégradé nacré qui défile, posé sur leurs seuls pixels
+   (un masque : assets/chargement_lettres.png pour les lettres, le calque du plein de assets/chargement_liane.png
+   pour la jauge) en mode « color » : il change leur teinte et garde leur lumière. */
+.chargement-titre::after, .liane-plein::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--irise) 0 0 / 180px 100% repeat-x;
+  mix-blend-mode: color;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: chargement-nacre 3s linear infinite;
+}
+.chargement-titre::after {
+  -webkit-mask-image: var(--lettres); mask-image: var(--lettres);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+}
+.liane-plein::after {
+  -webkit-mask-image: var(--liane); mask-image: var(--liane);
+  -webkit-mask-size: calc(450 * var(--u)) calc(30 * var(--u)); mask-size: calc(450 * var(--u)) calc(30 * var(--u));
+  -webkit-mask-position: calc(-90 * var(--u)) 0; mask-position: calc(-90 * var(--u)) 0;
+  animation-direction: reverse;
+}
+@keyframes chargement-nacre { to { background-position: 180px 0; } }
+/* Sous le logo, la liane fleurie (assets/chargement_liane.png, scripts/chargement/liane.py : 5 calques de 90 × 30) :
+   le fond, le plein (montré de gauche à droite jusqu'à --plein pixels du dessin), les feuilles, et cinq cases de
+   8 × 8 où un bouton s'ouvre en fleur quand la jauge l'atteint. --u : un pixel du dessin (3 px, moins sur un
+   écran étroit). */
+.chargement-liane { --u: min(3px, calc(80vw / 90)); --plein: 0; position: relative; width: calc(90 * var(--u)); height: calc(30 * var(--u)); }
+.chargement-liane > * {
+  position: absolute;
+  background: var(--liane) no-repeat;
+  background-size: calc(450 * var(--u)) calc(30 * var(--u));
+  image-rendering: pixelated;
+}
+.chargement-liane i { inset: 0; }
+.liane-fond { background-position: 0 0; }
+.liane-plein { background-position: calc(-90 * var(--u)) 0; clip-path: inset(0 calc((86 - var(--plein)) * var(--u)) 0 0); }
+.liane-feuilles { background-position: calc(-180 * var(--u)) 0; }
+.chargement-liane b {
+  --k: 3;
+  left: calc(var(--x) * var(--u)); top: calc(7 * var(--u));
+  width: calc(8 * var(--u)); height: calc(8 * var(--u));
+  background-position: calc(-1 * (var(--k) * 90 + var(--x)) * var(--u)) calc(-7 * var(--u));
+}
+.chargement-liane b[data-ouverte] { --k: 4; animation: liane-eclot 0.35s ease-out; }
+@keyframes liane-eclot { from { transform: scale(0.5); } 60% { transform: scale(1.2); } }
+/* le texte : la pervenche des lettres du logo, détachée de la houle */
+.chargement-texte { font-size: 20px; color: #b2bfff; text-shadow: 0 2px 0 #1b1030; }
+@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .chargement-titre::after, .liane-plein::after, .chargement-liane b[data-ouverte] { animation: none; } }
+</style>
 </head>
 <body>
 
@@ -121,6 +198,9 @@
   setTimeout(fini, 30000);
 })();
 </script>
+<!-- La feuille du jeu, demandée seulement maintenant : l'écran de chargement, au-dessus, s'affiche sans
+     l'attendre ; tout ce qui suit (la page, les scripts) l'attend, comme avant. -->
+<link rel="stylesheet" href="css/jeu.css">
 
 <h1 class="visually-hidden">Moon Bloom Village</h1>
 <div class="player-card" id="player-card"></div>
