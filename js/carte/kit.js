@@ -213,10 +213,11 @@
   // plus vite les images défilent. imageMarche(parcouru, qui) : l'image après `parcouru` px depuis
   // le départ, `qui` le marcheur ('fermier', 'adulte' par défaut ou 'enfant') ; elle
   // commence par un passage (l'image 1, la plus proche de la pose debout), pas par les jambes écartées.
+  // n : le nombre d'images de marche de la planche (4 ; 8 pour le personnage en essai du mode test).
   const PAS = { adulte: 3, enfant: 2 };
   const CADENCE = 6;
-  function imageMarche(parcouru, qui) {
-    return (Math.floor(parcouru / FOULEE[qui || 'adulte']) + 1) & 3;
+  function imageMarche(parcouru, qui, n = 4) {
+    return (Math.floor(parcouru / FOULEE[qui || 'adulte']) + 1) % n;
   }
   // allure() : le regard d'un marcheur, d'après le sens de ses pas lissé sur quelques px (LISSE) :
   // un chemin en escalier (une diagonale faite de pas droits et de pas en biais) ne le fait pas
