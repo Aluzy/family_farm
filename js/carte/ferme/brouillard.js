@@ -106,6 +106,7 @@
         else B.fondus.add(i);
       }
       B.cle = '';
+      B.champSale = true;
       B.objets = true;
     },
 
@@ -140,6 +141,7 @@
       const maintenant = performance.now(), ecoule = B.t ? Math.min(250, maintenant - B.t) : delta;
       B.t = maintenant;
       if (B.fondus.size) {
+        B.champSale = true;                     // (le champ est à refaire : dessineBrouillard)
         const pas = ecoule / BR.fondu;
         for (const i of B.fondus) {
           const but = B.bits[i] ? 0 : 1, a = B.aff[i];
@@ -160,6 +162,8 @@
     // regardé.
     brumeObjets() {
       const B = this.brume, id = this.cameras.main.id, k = T * B.C;
+      // (perf, lot B : les ombres ne sont refaites que si ce qui porte une ombre change, soleil.js sunCasters porteOmbre :
+      // un villageois ou une bête qui entre dans le brouillard ou en sort n'en porte pas)
       let change = false;
       for (const o of this.children.list) {
         if (o === B.img || (o.type !== 'Image' && o.type !== 'Sprite')) continue;
@@ -171,7 +175,9 @@
         if (cache === !!o.brume) continue;
         o.brume = cache;
         if (cache) o.cameraFilter |= id; else o.cameraFilter &= ~id;
-        change = true;
+        // (porteOmbre : marqué par sunCasters à chaque repeint, ceux sous le brouillard compris ; un objet qui porte une
+        // ombre, à sa création, fait déjà refaire les ombres : modele.js, vegetation.js, recolte-monde.js…)
+        if (o.porteOmbre) change = true;
       }
       if (change) this.sunDirty = true;          // (les ombres du soleil : soleil.js, sans ceux qui sont cachés)
     },
@@ -196,11 +202,18 @@
       const R = BR.deborde + BR.flou + 1;
       const tx0 = x0 / T - R, ty0 = y0 / T - R, nx = w / T + 2 * R, ny = h / T + 2 * R;
       const kC = 1 / C;
-      // 1. le champ par case : la cellule de chaque case (hors du monde : couvert) ; rien de couvert
-      // près de la vue : pas de texture
+      // (perf, lot B : le champ, ses passes de débord et de flou ne dépendent que du rectangle et du vu ; la dérive des
+      // nappes, quelques fois par seconde, ne refait que la texture, étape 3)
       const n = nx * ny;
+      const garde = B.champ && B.champ.m && B.champ.length >= n && B.champCle === cle && !B.champSale;
       if (!B.champ || B.champ.length < n) B.champ = { a: new Float32Array(n), b: new Float32Array(n), length: n };
       const A = B.champ.a, Bb = B.champ.b;
+      if (garde) {
+        B.cle = cle;
+        if (!B.couvert) { if (B.img) B.img.setVisible(false); return; }
+      } else {
+      // 1. le champ par case : la cellule de chaque case (hors du monde : couvert) ; rien de couvert
+      // près de la vue : pas de texture
       let couvert = false;
       for (let j = 0; j < ny; j++) {
         const cy = Math.floor((ty0 + j) * kC);
@@ -212,6 +225,9 @@
         }
       }
       B.cle = cle;
+      B.champCle = cle;
+      B.champSale = false;
+      B.couvert = couvert;
       if (!couvert) { if (B.img) B.img.setVisible(false); return; }
       // 2. le débord (le plus fort à BR.deborde cases), puis le flou (la moyenne à BR.flou cases),
       // chacun en deux passes (les rangées, puis les colonnes)
@@ -232,8 +248,9 @@
       passe(A, Bb, BR.flou, true, false); passe(Bb, A, BR.flou, false, false);
       // (le plus fort à une case : là où il est nul, rien à calculer, même en ondulant)
       if (!B.champ.m || B.champ.m.length < n) B.champ.m = new Float32Array(n);
+      passe(A, Bb, 1, true, true); passe(Bb, B.champ.m, 1, false, true);
+      }
       const Mx = B.champ.m;
-      passe(A, Bb, 1, true, true); passe(Bb, Mx, 1, false, true);
       // 3. la texture
       const tw = w / S, th = h / S;
       if (!B.tex || B.tex.width !== tw || B.tex.height !== th) {

@@ -27,6 +27,7 @@ import { BIOMES, SOL_BIOME } from './reglages.js';
 import { ileDeLaPartie, estPartieIle } from './jeu.js';
 import { degagerCase } from './vie.js';
 import { DATA } from '../catalog.js';
+import { memoEnLot } from '../blocs.js';
 
 export const LONG_PONTON = 8;
 
@@ -568,7 +569,12 @@ export function planDessine(state, ile, p) {
 const memoPlan = new WeakMap();
 // Ce qui est posé autour de la case `c` (à PORTEE cases) : les blocs, les sols, les parcelles, en un nombre.
 const PORTEE = 32;
+// (perf, lot A : relevée une fois par lot, blocs.js enLot : le modèle de la carte et le pas du moteur demandent le port
+// plusieurs fois, et chaque fois elle parcourait 65 × 65 cases)
 function empreinteAutour(state, n, c) {
+  return memoEnLot(state, `empreintePort:${n}:${c}`, () => calculerEmpreinte(state, n, c));
+}
+function calculerEmpreinte(state, n, c) {
   const B = state.blocs || {},
     S = state.sols || {},
     x = c % n,
