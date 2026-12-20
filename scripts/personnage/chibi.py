@@ -286,15 +286,15 @@ MAINS = {
                'droite': {1: (12, 24), 0: (11, 23), -1: (10, 20)}},
 }
 # De profil (retouché à la main avec le joueur, docs/personnage-couches.md) : le pas est court, le corps descend d'un
-# pixel aux passages (images 1 et 3), comme à la respiration (idle_cote_1) ; l'image 2 est la pose debout (le modèle
+# pixel aux passages (images 1 et 3) ; l'image 2 est la pose debout (le modèle
 # tel quel). Les autres sont des gabarits, dans les coordonnées du modèle (posés avec le haut du corps, dy) :
 #   - le haut du corps perd ses bras (le masque « marche », ZONES), puis reprend « bras » par-dessus : la manche
 #     (Mp), la main (Mk) et les contours (K) qui la détachent du torse (couche « devant », la même pour tous) ;
 #     « remplir » : (x, y, dx), la case du torse dégagée par le bras prend la lettre de sa voisine ;
 #   - les jambes : chaque pixel est celui (sx, sy) des jambes du modèle (ses couleurs, celles d'un modèle retouché
 #     aussi), ou un contour (K).
-# Image 0 : le bras proche avance, la main devant la hanche, la lointaine devant le ventre ; aux passages et à la
-# respiration, le bras proche le long du corps, la main lointaine cachée, la jambe proche devant l'autre.
+# Image 0 : le bras proche avance, la main devant la hanche, la lointaine devant le ventre ; aux passages, le bras
+# proche le long du corps, la main lointaine cachée, la jambe proche devant l'autre.
 POSES_COTE = {
     'marche_0': {
         'dy': 0, 'remplir': [(3, 17, 1)],
@@ -330,16 +330,6 @@ POSES_COTE = {
             (4, 19): (4, 19), (6, 19): (6, 19), (7, 19): (7, 19), (3, 20): (3, 20), (4, 20): (4, 20),
             (6, 20): (7, 21), (3, 21): (3, 22), (4, 21): (4, 22), (5, 21): (5, 22), (3, 22): (3, 22),
             (4, 22): (4, 22), (5, 22): (5, 22)}},
-    'respire': {
-        'dy': 1, 'remplir': [],
-        'bras': {
-            (2, 12): 'Mp', (3, 12): 'Mp', (2, 13): 'Mp', (3, 13): 'Mp', (2, 14): 'Mp', (3, 14): 'Mp', (2, 15): 'Mp',
-            (3, 15): 'Mp', (4, 15): 'K', (9, 15): 'K', (3, 16): 'Mk', (4, 16): 'Mk', (5, 16): 'K', (9, 16): 'K',
-            (3, 17): 'Mk', (4, 17): 'Mk', (5, 17): 'K'},
-        'jambes': {
-            (2, 18): 'K', (5, 18): (5, 18), (7, 18): (7, 18), (3, 19): (3, 19), (4, 19): (4, 19), (6, 19): (6, 19),
-            (7, 19): (7, 19), (3, 20): (3, 20), (4, 20): (4, 20), (6, 20): (7, 21), (3, 21): (3, 22),
-            (4, 21): (4, 22), (5, 21): (5, 22), (3, 22): (3, 22), (4, 22): (4, 22), (5, 22): (5, 22)}},
 }
 
 
@@ -410,15 +400,12 @@ def figure(vue, walk=None, b=0, squat=0, hands=None, before=None, after=None, si
     cv = Canvas()
     dy = b + squat
     marche = walk is not None and not hands
-    # de profil, les mains libres : la marche et la respiration suivent leur gabarit (POSES_COTE ; l'image 2 de la
-    # marche, la pose debout)
+    # de profil, les mains libres : la marche suit ses gabarits (POSES_COTE ; l'image 2, la pose debout)
     gabarit = None
     if vue == 'cote' and not hands and not sit and not squat and before is None and after is None:
         if marche:
             gabarit = POSES_COTE.get(f'marche_{walk}')
             marche = gabarit is not None
-        elif walk is None and b == 1:
-            gabarit = POSES_COTE['respire']
     cv.trace = {'vue': vue, 'dy': dy, 'masque': 'marche' if marche or gabarit else 'bras' if hands else None,
                 'fermes': bool(fermes and vue == 'bas'), 'bras': [], 'meches': walk if walk is not None and not sit else None}
     if gabarit:
