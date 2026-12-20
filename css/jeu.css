@@ -3856,32 +3856,12 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 }
 .chargement.fini { opacity: 0; pointer-events: none; }
 .chargement-titre { margin: 0; font-size: 32px; font-weight: normal; color: var(--text); }
-/* l'écran de chargement : un violet irisé dont les couleurs changent tant qu'il charge, où les lettres du logo
-   se lisent. Deux calques derrière le contenu : ::before, un grand éventail de violets (du prune au mauve rosé,
-   avec un peu de bleu pervenche) qui tourne lentement autour d'un point hors de l'écran, en haut à gauche : ses
-   bandes balaient la page en biais, sans pointe visible ; ::after, un reflet nacré qui passe et repasse, et un
-   voile sombre sur les bords, pour que le centre reste lisible. Seule la rotation s'anime (le compositeur s'en
-   charge : le chargement n'en est pas ralenti). */
+/* l'écran de chargement : une houle irisée en gros pixels (un pixel du fond = 3 px, celui du dessin du logo),
+   de longues vagues en biais qui traversent l'écran, du prune au rose et à la pervenche, en trame ordonnée 4 × 4,
+   plus sombres vers les bords pour que le centre reste lisible. Le canevas est calculé en petit puis agrandi
+   sans lissage (jeu.html, le script de l'écran) ; il s'arrête avec le chargement. */
 .chargement { background: #2b1c47; overflow: hidden; isolation: isolate; }
-.chargement::before, .chargement::after { content: ''; position: absolute; z-index: -1; pointer-events: none; }
-.chargement::before {
-  left: -180vmax;
-  top: -180vmax;
-  width: 340vmax;
-  height: 340vmax;
-  background: conic-gradient(#4b2a7d, #7a3cb0, #a54cc0, #5a4fc8, #3f2f8f, #8e44b4, #c05aa8, #6236a6, #4b2a7d, #7a3cb0, #a54cc0, #5a4fc8, #3f2f8f, #8e44b4, #c05aa8, #6236a6, #4b2a7d);
-  will-change: transform;
-  animation: chargement-irise 16s linear infinite;
-}
-.chargement::after {
-  inset: 0;
-  background:
-    linear-gradient(115deg, transparent 35%, rgba(255, 225, 255, 0.16) 47%, rgba(200, 220, 255, 0.1) 53%, transparent 65%),
-    radial-gradient(circle at 50% 38%, rgba(43, 28, 71, 0.1), rgba(30, 18, 52, 0.7) 85%);
-  background-size: 300% 300%, 100% 100%;
-  animation: chargement-reflet 4s ease-in-out infinite alternate;
-}
-@keyframes chargement-irise { to { transform: rotate(360deg); } }
+.chargement-fond { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 /* les lettres du logo et le plein de la jauge, irisés eux aussi : un dégradé nacré (lilas, rose, pervenche, bleu
    glacier) qui défile, posé sur leurs seuls pixels (un masque : assets/chargement_lettres.png pour les lettres,
    le calque du plein de assets/chargement_liane.png pour la jauge) en mode « color » : il change leur teinte et
@@ -3914,8 +3894,7 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
   animation-direction: reverse;
 }
 @keyframes chargement-nacre { to { background-position: 180px 0; } }
-@keyframes chargement-reflet { from { background-position: 100% 0, 0 0; } to { background-position: 0 100%, 0 0; } }
-.chargement .chargement-texte { color: #b2bfff; }   /* la pervenche des lettres du logo */
+.chargement .chargement-texte { color: #b2bfff; text-shadow: 0 2px 0 #1b1030; }   /* la pervenche des lettres du logo, détachée de la houle */
 /* le logo (assets/logo.png, 90 × 45) agrandi sans lissage, sur le soir prune */
 .chargement-titre img { display: block; width: 270px; max-width: 80vw; height: auto; image-rendering: pixelated; }
 .chargement-liane {
@@ -3947,7 +3926,7 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 @keyframes liane-eclot { from { transform: scale(0.5); } 60% { transform: scale(1.2); } }
 .chargement-texte { font-size: 20px; color: var(--color-earth); }
 @media (prefers-color-scheme: dark) { .chargement-texte { color: var(--wood-light); } }
-@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .chargement::before, .chargement::after, .chargement-titre::after, .liane-plein::after, .chargement-liane b[data-ouverte] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .chargement-titre::after, .liane-plein::after, .chargement-liane b[data-ouverte] { animation: none; } }
 
 /* L'outil pièce (js/ui/chantier.js, build-piece) : un carré du même bois que celui du niveau, à
    côté de lui ; allumé, il prend le jaune de la case choisie. */
