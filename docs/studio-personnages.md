@@ -56,7 +56,7 @@ Sous-onglet **🎬 3. Assembler & 111 Cases** :
   villageois pour la même graine ; « Villageois unique » tire jusqu'à une clé de diversité encore jamais vue ;
 - **l'export** donne `essai_hd.png` (8 colonnes de cases 48 × 48, profils retournés vers la gauche) et
   `essai_hd.json` (`frameWidth: 48`, `frameHeight: 48`, `echelle: 0.641`, les 111 noms de `assets/fermier.json`).
-  Posés dans `assets/personnages/`, ils remplacent la planche de `scripts/personnage/essai_hd.py` : le mode test
+  Posés dans `assets/personnages/`, ils remplacent la planche de `scripts/personnage/essai_marche.py` : le mode test
   « Personnage en essai » (`js/carte/ferme/modele.js`, `syncPerso`) lit la taille des cases et l'échelle dans le
   JSON avant de charger la planche.
 

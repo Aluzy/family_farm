@@ -119,7 +119,7 @@ registerActions({
     notify('+5 de chaque bloc');
   },
   // Le personnage du joueur remplacé par le personnage en essai (une planche dessinée plus fine :
-  // scripts/personnage/essai_hd.py ; js/carte/ferme/modele.js syncPerso), ou rendu ; le temps de la page.
+  // scripts/personnage/essai_marche.py ; js/carte/ferme/modele.js syncPerso), ou rendu ; le temps de la page.
   'test-perso-essai': () => {
     const E = window.FermeCarte && window.FermeCarte.ESSAI_PERSO;
     const sc = window.FarmStage && FarmStage.scene && FarmStage.scene();

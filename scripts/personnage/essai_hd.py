@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Essai : un personnage dessiné plus fin (le mode test, « Personnage en essai » : js/ui/testmode.js).
 
+L'ancien essai : la planche du mode test vient maintenant de scripts/personnage/essai_marche.py (ce script-ci
+l'écrase s'il est relancé).
+
 La source (scripts/personnage/modeles/essai_hd_source.jpg) est une planche de 24 personnages agrandis
 (un pixel du dessin ≈ 4,7 px), en JPEG sur fond blanc : 4 rangées de 6 (face, dos, profil vers la droite,
 puis debout, houe, arrosoir, salut, main tendue à droite, main tendue à gauche).

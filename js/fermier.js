@@ -146,8 +146,11 @@
 
   function attach(scene, o) {
     const world = o.world;
-    const F = {};
-    (o.frames || []).forEach((name, i) => { F[name] = i; });
+    // F : le numéro de chaque case par son nom ; imagesMarche : les images de marche de chaque vue (4 ; une planche qui en a
+    // plus, le personnage en essai du mode test : setSheet)
+    let F = {}, imagesMarche = 4;
+    const nommer = (noms) => { F = {}; (noms || []).forEach((name, i) => { if (F[name] === undefined) F[name] = i; }); imagesMarche = Math.max(4, (noms || []).filter((n) => n.startsWith('marche_bas_')).length); };
+    nommer(o.frames);
     const reduced = o.reduced || (() => false);
     const cols = Math.ceil(world.w / T), rows = Math.ceil(world.h / T);
 
@@ -308,7 +311,7 @@
       if (!S || !mp) { pasVu = -1; return; }
       if (enSelle()) { S.pas(x, y, monture(), roule); return; }
       const k = +mp[2];
-      if (k !== pasVu && (k === 0 || k === 2)) S.pas(x, y, null, 0);
+      if (k !== pasVu && k % 2 === 0) S.pas(x, y, null, 0);
       pasVu = k;
     }
     // le galop (js/ui/galop.js) : ctx.galop, le modèle dit qu'il mange une pomme ; avance : il a bougé à la
@@ -411,7 +414,7 @@
           const d = Math.min(left, v * dt);
           if (left > 0.01) { x += (dx / left) * d; y += (dy / left) * d; lookWalk(dx, dy, d); }
           walked += d;
-          draw(`marche_${face}_${K.imageMarche(walked, 'fermier')}`);
+          draw(`marche_${face}_${K.imageMarche(walked, 'fermier', imagesMarche)}`);
           if (left - d > 0.3) return false;
           path.shift();
           return !path.length;
@@ -866,7 +869,7 @@
       lookWalk(steer.x, steer.y, d);
       // (arrêté contre un obstacle : debout ; il repartira par un passage)
       if (d > 0.01) steerWalked += d; else steerWalked = 0;
-      draw(d > 0.01 ? `marche_${face}_${K.imageMarche(steerWalked, 'fermier')}` : `idle_${face}_0`);
+      draw(d > 0.01 ? `marche_${face}_${K.imageMarche(steerWalked, 'fermier', imagesMarche)}` : `idle_${face}_0`);
     }
 
     // Il arrive d'une autre carte : il apparaît en (tx, ty) (la case
@@ -907,7 +910,7 @@
           const d = Math.min(left, SPEED * 0.6 * dt);
           if (left > 0.01) { x += (dx / left) * d; y += (dy / left) * d; lookWalk(dx, dy, d); }
           walked += d;
-          draw(`marche_${face}_${K.imageMarche(walked, 'fermier')}`);
+          draw(`marche_${face}_${K.imageMarche(walked, 'fermier', imagesMarche)}`);
           return left - d <= 0.3;
         },
       };
@@ -1243,7 +1246,7 @@
       if (elan && !steer) {
         const C = K.CORPS || { arret: 0 };
         elan.v -= C.arret ? dt / C.arret : 1;
-        if (elan.v <= 0) { elan = null; pousse = 0; } else { const d = pasDuCorps(elan.x, elan.y, SPEED * vitesse() * dt * elan.v); steerWalked += d; draw(`marche_${face}_${K.imageMarche(steerWalked, 'fermier')}`); return; }
+        if (elan.v <= 0) { elan = null; pousse = 0; } else { const d = pasDuCorps(elan.x, elan.y, SPEED * vitesse() * dt * elan.v); steerWalked += d; draw(`marche_${face}_${K.imageMarche(steerWalked, 'fermier', imagesMarche)}`); return; }
       }
       if (steer && (!job || job.idle || job.walk)) {
         // une marche vers un tas reprendra au relâchement ; double appui : oublié
@@ -1358,9 +1361,11 @@
       image: () => (!shown || home ? null : s),
       destroy() { s.destroy(); for (const k in selles) if (selles[k]) selles[k].destroy(); if (drapDehors) drapDehors.destroy(); zs.forEach((z) => z.destroy()); holds.clear(); },
       // Autre planche (le personnage du joueur a changé) : mêmes cases, dans le même ordre. echelle : sa
-      // taille d'affichage (1 ; une planche plus fine, le personnage en essai du mode test, plus petite).
-      setSheet(key, echelle = 1) {
+      // taille d'affichage (1 ; une planche plus fine, le personnage en essai du mode test, plus petite). noms : ses
+      // cases, si elle en a d'autres (le personnage en essai : 8 images de marche par vue).
+      setSheet(key, echelle = 1, noms = null) {
         o.sheet = key;
+        nommer(noms || o.frames);
         s.setTexture(key, s.frame ? s.frame.name : 0);
         s.setScale(echelle);
       },
