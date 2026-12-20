@@ -3856,8 +3856,8 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 }
 .chargement.fini { opacity: 0; pointer-events: none; }
 .chargement-titre { margin: 0; font-size: 32px; font-weight: normal; color: var(--text); }
-/* l'écran de chargement : des ondes irisées en gros pixels (un pixel du fond = 3 px, celui du dessin du logo)
-   qui partent du logo comme des ronds dans l'eau, du prune au rose et à la pervenche, en trame ordonnée 4 × 4,
+/* l'écran de chargement : une houle irisée en gros pixels (un pixel du fond = 3 px, celui du dessin du logo),
+   de longues vagues en biais qui traversent l'écran, du prune au rose et à la pervenche, en trame ordonnée 4 × 4,
    plus sombres vers les bords pour que le centre reste lisible. Le canevas est calculé en petit puis agrandi
    sans lissage (jeu.html, le script de l'écran) ; il s'arrête avec le chargement. */
 .chargement { background: #2b1c47; overflow: hidden; isolation: isolate; }
@@ -3894,7 +3894,7 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
   animation-direction: reverse;
 }
 @keyframes chargement-nacre { to { background-position: 180px 0; } }
-.chargement .chargement-texte { color: #b2bfff; }   /* la pervenche des lettres du logo */
+.chargement .chargement-texte { color: #b2bfff; text-shadow: 0 2px 0 #1b1030; }   /* la pervenche des lettres du logo, détachée de la houle */
 /* le logo (assets/logo.png, 90 × 45) agrandi sans lissage, sur le soir prune */
 .chargement-titre img { display: block; width: 270px; max-width: 80vw; height: auto; image-rendering: pixelated; }
 .chargement-liane {

@@ -50,11 +50,12 @@
       setTimeout(function () { fond.arrete(); el.remove(); }, 450);
     }, 100);
   }
-  // Le fond : des ondes irisées qui partent du logo, calculées sur un canevas au tiers de l'écran (un pixel
-  // du fond = 3 px) puis agrandies sans lissage. Par pixel, ce qui ne bouge pas (la distance au logo, la
-  // teinte de départ, le voile des bords) est calculé une fois ; à chaque image, un sinus lu dans une table et
-  // la palette (8 teintes × 6 lumières, du soir prune au reflet clair) en trame ordonnée 4 × 4. Environ 30
-  // images par seconde, arrêté avec le chargement, figé si on réduit les animations.
+  // Le fond : une houle irisée, de longues vagues en biais qui traversent l'écran, calculée sur un canevas au
+  // tiers de l'écran (un pixel du fond = 3 px, celui du dessin du logo) puis agrandie sans lissage. Par pixel,
+  // ce qui ne bouge pas (la phase de départ, la teinte de départ, le voile des bords, la trame) est calculé une
+  // fois ; à chaque image, trois sinus lus dans une table et la palette (8 teintes × 6 lumières, du soir prune
+  // au reflet clair) en trame ordonnée 4 × 4. Environ 30 images par seconde, arrêté avec le chargement, figé si
+  // on réduit les animations.
   var fond = (function () {
     var cv = el.querySelector('.chargement-fond'), cx = cv && cv.getContext('2d');
     if (!cx) return { arrete: function () {} };
@@ -71,35 +72,35 @@
     for (i = 0; i < SN; i++) SIN[i] = Math.sin(i / SN * 2 * Math.PI);
     var K = SN / (2 * Math.PI);
     function sin(a) { return SIN[(Math.floor(a * K) % SN + SN) % SN]; }
-    var W = 0, H = 0, img, pix, R, S, E, H0, V, D, raf = 0, prochain = 0, t0 = performance.now();
+    var W = 0, H = 0, img, pix, A, B, H0, V, D, raf = 0, prochain = 0, t0 = performance.now();
     var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function prepare() {
       W = Math.max(8, Math.ceil(innerWidth / PX)); H = Math.max(8, Math.ceil(innerHeight / PX));
       cv.width = W; cv.height = H;
       img = cx.createImageData(W, H); pix = new Uint32Array(img.data.buffer);
-      // le centre des ondes : le milieu du logo
-      var logo = el.querySelector('.chargement-titre img'), r = logo && logo.getBoundingClientRect();
-      var ox = r && r.width ? (r.left + r.width / 2) / PX : W / 2, oy = r && r.height ? (r.top + r.height / 2) / PX : H * 0.4;
       var n = W * H;
-      R = new Float32Array(n); S = new Float32Array(n); E = new Float32Array(n); H0 = new Float32Array(n);
-      V = new Float32Array(n); D = new Float32Array(n);
+      A = new Float32Array(n); B = new Float32Array(n); H0 = new Float32Array(n); V = new Float32Array(n); D = new Float32Array(n);
       for (var y = 0, k = 0; y < H; y++) for (var x = 0; x < W; x++, k++) {
-        var dx = x - ox, dy = (y - oy) * 1.3, d = Math.sqrt(dx * dx + dy * dy);
         var vx = (x / W - 0.5) * 1.6, vy = (y / H - 0.42) * 1.8;
-        R[k] = d * 0.28; S[k] = d * 0.09; E[k] = 0.28 * Math.exp(-d / (W * 0.9));
-        H0[k] = d * 0.008 + Math.atan2(dy, dx) / (2 * Math.PI);
-        V[k] = 0.4 - 0.22 * (vx * vx + vy * vy); D[k] = BAY[(y & 3) * 4 + (x & 3)];
+        A[k] = x * 0.045 + y * 0.03;             // la houle, en biais
+        B[k] = x * 0.11 - y * 0.07;              // le clapot qui la croise
+        H0[k] = x * 0.006 + y * 0.004;           // l'irisation glisse en travers de l'écran
+        V[k] = 0.42 - 0.22 * (vx * vx + vy * vy); D[k] = BAY[(y & 3) * 4 + (x & 3)];
       }
     }
     function dessine(t) {
-      var n = W * H, ht = t * 0.05, r2 = t * 2.2;
-      for (var k = 0; k < n; k++) {
-        var lu = V[k] + E[k] * sin(R[k] - r2) + 0.06 * sin(S[k] - t), bz = D[k];
-        var li = Math.round((lu < 0 ? 0 : lu > 1 ? 1 : lu) * (NL - 1) + bz);
-        li = li < 0 ? 0 : li > NL - 1 ? NL - 1 : li;
-        var hu = H0[k] + ht; hu -= Math.floor(hu);
-        var hi = Math.floor(hu * NH + bz * 0.9 + 0.5); hi = ((hi % NH) + NH) % NH;
-        pix[k] = PAL[hi * NL + li];
+      var ht = t * 0.03, ta = t * 0.9, tb = t * 1.3, k = 0;
+      for (var y = 0; y < H; y++) {
+        var ondule = sin(y * 0.05 + t * 0.35) * 1.6 - ta;   // la houle se tord en avançant
+        for (var x = 0; x < W; x++, k++) {
+          var a = A[k] + ondule, bz = D[k];
+          var lu = V[k] + 0.3 * sin(a) + 0.12 * sin(B[k] + tb);
+          var li = Math.round((lu < 0 ? 0 : lu > 1 ? 1 : lu) * (NL - 1) + bz);
+          li = li < 0 ? 0 : li > NL - 1 ? NL - 1 : li;
+          var hu = H0[k] + 0.18 * sin(a * 0.5) + ht; hu -= Math.floor(hu);
+          var hi = Math.floor(hu * NH + bz * 0.9 + 0.5); hi = ((hi % NH) + NH) % NH;
+          pix[k] = PAL[hi * NL + li];
+        }
       }
       cx.putImageData(img, 0, 0);
     }
