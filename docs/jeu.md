@@ -397,7 +397,9 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   un « produit » va en Cuisine s'il se mange, aux Matériaux sinon) ; au milieu ses cases (les objets épinglés en tête) ; en bas, sur une pièce de
   daim, **l'objet choisi** (un appui sur une case) : son nom, combien, ses calories ou sa famille, son geste (Planter,
   Manger), l'épingle (en tête du sac) et « ⋯ » (sa fiche entière, comme un second appui sur la case). La poche à graines
-  s'ouvre dans la même sacoche, son nom sur le rabat. (Les deux autres maquettes, `scripts/ui/maquettes/` : le
+  s'ouvre dans la même sacoche, son nom sur le rabat. **La fiche d'un objet du sac** (« ⋯ », ou un appui sur une case
+  de l'Inventaire) est taillée dans le même cuir (`sacoche_fiche.png`) : son nom sur le rabat, au-dessus de la
+  boucle ; ses notes sur des bandes de daim piquées ; des boutons de laiton. (Les deux autres maquettes, `scripts/ui/maquettes/` : le
   parchemin roulé servira aux commandes du port.)
   **Les fenêtres des blocs ont la matière de leur bloc**, comme la sacoche pour le sac (`scripts/ui/fenetres.py`,
   `assets/ui/{coffre,etabli,station,frigo,four,cuisine}_*.png` ; un haut, un corps qui s'allonge avec le contenu, un bas) : **le coffre

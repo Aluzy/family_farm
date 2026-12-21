@@ -7,7 +7,10 @@
 #     périodique) : les cases s'y posent ;
 #   - sacoche_bas.png : le bas du corps et l'empiècement de daim où s'affiche l'objet choisi ;
 #   - sacoche_case.png : une case enfoncée dans le cuir (un voile : posée sur n'importe quel cuir) ;
-#   - sacoche_case_choisie.png : le cadre de laiton de la case choisie.
+#   - sacoche_case_choisie.png : le cadre de laiton de la case choisie ;
+#   - sacoche_fiche.png : la fiche d'un objet du sac (js/ui/inventaire.js), à poser en bordure (border-image) : le
+#     rabat en haut (HAUT : le nom de l'objet s'y pose), une bande du corps au milieu (CORPS, qui se répète), un bas
+#     cousu sans empiècement (FICHE_BAS).
 # Les maquettes d'avant (le parchemin roulé, pour les commandes du port ; le carnet lavande) : scripts/ui/maquettes/.
 # Usage : python3 scripts/ui/sacoche.py
 import math
@@ -225,6 +228,37 @@ def bas():
     return t.im
 
 
+FICHE_BAS = 16
+
+
+def fiche():
+    """La fiche d'un objet : le haut de la sacoche (le rabat et sa boucle), une bande du corps, puis un bas cousu
+    (ses coins arrondis, la piqûre qui rejoint celle des côtés) ; le grain continue d'un morceau à l'autre."""
+    t = Toile(W, HAUT + CORPS + FICHE_BAS)
+    t.im.paste(haut(), (0, 0))
+    t.im.paste(corps(), (0, HAUT))
+    y0, dy = HAUT + CORPS, HAUT                 # (HAUT + CORPS ≡ HAUT : le grain du bas suit le corps)
+    cotes(t, y0, y0 + FICHE_BAS, dy - y0)
+    H = y0 + FICHE_BAS
+    for y in range(H - 12, H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -100, W - 1, H - 1, 8):
+                t.put(x, y, (0, 0, 0), 0)
+            elif not arrondi(x, y, 1, -100, W - 2, H - 2, 7):
+                t.put(x, y, CONTOUR)
+    for y in range(H - 8, H - 1):
+        for x in range(1, W - 1):
+            t.melange(x, y, CONTOUR, 0.22 * (y - (H - 8)) / 7)
+    for x in range(X_FIL, W - X_FIL):
+        if x % 4 < 2:
+            fil(t, x, H - 1 - X_FIL, 0.6)
+    for y in range(H - X_FIL - 1, H):
+        for x in (X_FIL, W - 1 - X_FIL):
+            if t.px[x, y][3] and t.px[x, y][:3] != CONTOUR:
+                t.put(x, y, cuir(x, y + dy - y0))
+    return t.im
+
+
 def case():
     """La case enfoncée : un voile sombre, l'arête d'ombre en haut à gauche, la lèvre éclairée en bas à droite."""
     t = Toile(CASE, CASE)
@@ -267,7 +301,8 @@ def couleurs(im):
 
 if __name__ == '__main__':
     os.makedirs(SORTIE, exist_ok=True)
-    for nom, f in (('haut', haut), ('corps', corps), ('bas', bas), ('case', case), ('case_choisie', case_choisie)):
+    for nom, f in (('haut', haut), ('corps', corps), ('bas', bas), ('case', case), ('case_choisie', case_choisie),
+                    ('fiche', fiche)):
         im = f()
         im.save(os.path.join(SORTIE, f'sacoche_{nom}.png'))
         print(f'sacoche_{nom}.png', im.size, couleurs(im), 'couleurs')

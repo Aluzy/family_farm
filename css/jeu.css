@@ -3280,6 +3280,31 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sacoche-fiche-boutons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; flex: none; max-width: 150px; }
 .sacoche-fiche-boutons .btn:first-child:not([data-action='sac-epingler']) { flex-basis: 100%; }
 .sacoche-fiche .btn { min-height: 0; min-width: 0; width: auto; white-space: nowrap; padding: 4px 8px; font-size: 0.8rem; background: #d6a84a; color: #2a1608; border: 2px solid #1c0d06; border-radius: 6px; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; }
+/* La fiche d'un objet du sac (js/ui/inventaire.js) : dans le cuir de la sacoche (sacoche_fiche.png, en bordure) ;
+   le nom de l'objet sur le rabat, au-dessus de la boucle ; ses notes sur des bandes de daim piquées. */
+.modal.item-modal.cuir {
+  width: 344px; max-width: 100%; box-sizing: border-box; padding: 0 16px; border-radius: 0; background: none; box-shadow: none;
+  border-style: solid; border-color: transparent; border-width: 14px 2px 26px;
+  border-image: url('../assets/ui/sacoche_fiche.png') 64 1 16 fill / 128px 2px 32px / 0 stretch repeat;
+  filter: drop-shadow(0 6px 6px rgba(20, 10, 4, 0.5)); image-rendering: pixelated; scrollbar-width: none;
+  --text: #f8e8c8; --text-muted: #e8cca0; color: #f8e8c8; text-shadow: 0 2px 0 #1c0d06;
+}
+.modal-backdrop:has(.item-modal.cuir) .modal { border-radius: 0; }
+.modal.item-modal.cuir::-webkit-scrollbar { display: none; }
+.item-modal.cuir .item-head { min-height: 64px; margin: 0 0 34px; padding-right: 4px; }
+.item-modal.cuir .item-title .num { color: #e8cca0; }
+.item-modal.cuir .item-icon { border: 0; border-radius: 0; background: url('../assets/ui/sacoche_case.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+.item-modal.cuir .sous-pile-note { border: 2px dashed #e0c088; border-radius: 6px; background: #a8744a; box-shadow: 0 0 0 2px #5a3418; color: #2e1808; text-shadow: none; }
+.item-modal.cuir .sous-pile-note .muted { color: #4a2a12; }
+.item-modal.cuir .sous-pile-note .item-icon { background-color: rgba(28, 13, 6, 0.25); }
+.item-modal.cuir .muted { color: #e8cca0; }
+.item-modal.cuir .btn {
+  border: 2px solid #1c0d06; border-radius: 6px; background: #d6a84a; color: #2a1608; text-shadow: none;
+  box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c;
+}
+.item-modal.cuir .btn.primary { background: #f0c85a; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #9a6a1c; }
+.item-modal.cuir .btn:disabled { filter: grayscale(0.6) brightness(0.8); opacity: 0.75; }
+.item-modal.cuir .btn[aria-pressed='true'] { background: #b8823a; box-shadow: inset 2px 2px 0 #7a4e1c, inset -2px -2px 0 #e0b060; }
 /* Les fenêtres des blocs (js/ui/stage-windows.js, `cadre`) : chacune dans la matière de son bloc, comme la sacoche
    pour le sac (scripts/ui/fenetres.py, des pixels doublés) : le haut (le titre et ✕ s'y posent), le corps qui
    s'allonge sous le contenu (un motif qui se répète, calé sur le bas), le bas. Le coffre ouvert : le couvercle levé,
