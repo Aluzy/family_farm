@@ -705,6 +705,201 @@ export const ENCYCLOPEDIE = {
         "🫓‍🟥 Pains sur leur planche",
         "2 planche",
         "dès l'ouverture"
+       ],
+       [
+        "🎱‍🟥 Billard",
+        "6 planche, 2 fibre, 1 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "🛋‍🟪 Canapé à coussins",
+        "4 planche, 4 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "♟‍🟥 Table basse aux échecs",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "📌‍🟩 Panneau de liège",
+        "2 planche, 1 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "💡‍🟧 Guirlande d'ampoules",
+        "1 lingot de cuivre, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "📚‍🟩 Étagère de livres et de jeux",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "♟‍🟧 Table d'échecs et ses chaises",
+        "5 planche, 1 pierre",
+        "amitié « proche »"
+       ],
+       [
+        "🎯‍🟥 Cible de fléchettes",
+        "1 planche, 1 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "📋‍🟨 Ardoise des scores",
+        "1 planche, 1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🫗‍🟥 Coin café",
+        "6 planche, 2 lingot de fer, 1 pierre",
+        "amitié « intime »"
+       ],
+       [
+        "🎏‍🟨 Fanions de couleurs",
+        "2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🎌‍🟥 Paillasson",
+        "3 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "📻‍🟥 Gramophone",
+        "2 planche, 2 lingot de cuivre",
+        "amitié « intime »"
+       ],
+       [
+        "🎸‍🟥 Guitare",
+        "2 planche, 1 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🎱‍🟧 Porte-queues de billard",
+        "3 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🎲‍🟥 Jeux de société",
+        "1 planche, 1 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🍵‍🟧 Tasses à café",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🧉‍🟥 Grande tasse",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "📄‍🟥 Papiers",
+        "2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "✉‍🟥 Lettres",
+        "2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🛁‍🟥 Abreuvoir",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🐄‍🟥 Bottes de foin",
+        "6 paille",
+        "dès l'ouverture"
+       ],
+       [
+        "🐐‍🟥 Botte de foin",
+        "3 paille",
+        "dès l'ouverture"
+       ],
+       [
+        "🛍‍🟧 Sacs de grain",
+        "2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🛢‍🟪 Tonneau de grain",
+        "2 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🪣‍🟧 Seau d'eau",
+        "1 planche, 1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🔱‍🟥 Fourche",
+        "1 planche, 1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🧹‍🟥 Balai de paille",
+        "1 planche, 2 paille",
+        "dès l'ouverture"
+       ],
+       [
+        "🪑‍🟦 Tabouret de traite",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🍼‍🟥 Bidons de lait",
+        "2 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🏮‍🟦 Lanterne d'étable",
+        "1 lingot de fer, 1 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🐴‍🟥 Fer à cheval",
+        "1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🪺‍🟧 Panier d'œufs frais",
+        "2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🐔‍🟥 Perchoir",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🐣‍🟥 Parc à poussins",
+        "3 planche, 2 paille",
+        "amitié « proche »"
+       ],
+       [
+        "🧃‍🟧 Abreuvoir à volaille",
+        "1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🌽‍🟥 Auge à grain",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🛍‍🟨 Sacs d'aliment",
+        "2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🧺‍⬜ Panier de grain",
+        "2 fibre",
+        "dès l'ouverture"
        ]
       ]
      }
@@ -1068,6 +1263,11 @@ export const ENCYCLOPEDIE = {
         "🧺‍🟫 Tapis brodé",
         "2 tissu de laine, 2 fil de laine",
         "amitié « proche »"
+       ],
+       [
+        "🎌‍🟥 Paillasson",
+        "3 fibre",
+        "dès l'ouverture"
        ]
       ]
      }
@@ -3132,7 +3332,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 33 autres"
+         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 50 autres"
         ],
         [
          "Prix de vente",
@@ -5043,6 +5243,162 @@ export const ENCYCLOPEDIE = {
        [
         "🫓‍🟥 Pains sur leur planche",
         "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🎱‍🟥 Billard",
+        "La scierie (le menuisier) : 6 planche, 2 fibre, 1 lingot de fer"
+       ],
+       [
+        "🛋‍🟪 Canapé à coussins",
+        "La scierie (le menuisier) : 4 planche, 4 fibre"
+       ],
+       [
+        "♟‍🟥 Table basse aux échecs",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "📌‍🟩 Panneau de liège",
+        "La scierie (le menuisier) : 2 planche, 1 fibre"
+       ],
+       [
+        "💡‍🟧 Guirlande d'ampoules",
+        "La scierie (le menuisier) : 1 lingot de cuivre, 2 fibre"
+       ],
+       [
+        "📚‍🟩 Étagère de livres et de jeux",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "♟‍🟧 Table d'échecs et ses chaises",
+        "La scierie (le menuisier) : 5 planche, 1 pierre"
+       ],
+       [
+        "🎯‍🟥 Cible de fléchettes",
+        "La scierie (le menuisier) : 1 planche, 1 fibre"
+       ],
+       [
+        "📋‍🟨 Ardoise des scores",
+        "La scierie (le menuisier) : 1 planche, 1 pierre"
+       ],
+       [
+        "🫗‍🟥 Coin café",
+        "La scierie (le menuisier) : 6 planche, 2 lingot de fer, 1 pierre"
+       ],
+       [
+        "🎏‍🟨 Fanions de couleurs",
+        "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "🎌‍🟥 Paillasson",
+        "La mercerie (le mercier) : 3 fibre · La scierie (le menuisier) : 3 fibre"
+       ],
+       [
+        "📻‍🟥 Gramophone",
+        "La scierie (le menuisier) : 2 planche, 2 lingot de cuivre"
+       ],
+       [
+        "🎸‍🟥 Guitare",
+        "La scierie (le menuisier) : 2 planche, 1 fibre"
+       ],
+       [
+        "🎱‍🟧 Porte-queues de billard",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🎲‍🟥 Jeux de société",
+        "La scierie (le menuisier) : 1 planche, 1 fibre"
+       ],
+       [
+        "🍵‍🟧 Tasses à café",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🧉‍🟥 Grande tasse",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "📄‍🟥 Papiers",
+        "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "✉‍🟥 Lettres",
+        "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "🛁‍🟥 Abreuvoir",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🐄‍🟥 Bottes de foin",
+        "La scierie (le menuisier) : 6 paille"
+       ],
+       [
+        "🐐‍🟥 Botte de foin",
+        "La scierie (le menuisier) : 3 paille"
+       ],
+       [
+        "🛍‍🟧 Sacs de grain",
+        "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "🛢‍🟪 Tonneau de grain",
+        "La scierie (le menuisier) : 2 planche, 1 lingot de fer"
+       ],
+       [
+        "🪣‍🟧 Seau d'eau",
+        "La scierie (le menuisier) : 1 planche, 1 lingot de fer"
+       ],
+       [
+        "🔱‍🟥 Fourche",
+        "La scierie (le menuisier) : 1 planche, 1 lingot de fer"
+       ],
+       [
+        "🧹‍🟥 Balai de paille",
+        "La scierie (le menuisier) : 1 planche, 2 paille"
+       ],
+       [
+        "🪑‍🟦 Tabouret de traite",
+        "La scierie (le menuisier) : 1 planche"
+       ],
+       [
+        "🍼‍🟥 Bidons de lait",
+        "La scierie (le menuisier) : 2 lingot de fer"
+       ],
+       [
+        "🏮‍🟦 Lanterne d'étable",
+        "La scierie (le menuisier) : 1 lingot de fer, 1 fibre"
+       ],
+       [
+        "🐴‍🟥 Fer à cheval",
+        "La scierie (le menuisier) : 1 lingot de fer"
+       ],
+       [
+        "🪺‍🟧 Panier d'œufs frais",
+        "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "🐔‍🟥 Perchoir",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🐣‍🟥 Parc à poussins",
+        "La scierie (le menuisier) : 3 planche, 2 paille"
+       ],
+       [
+        "🧃‍🟧 Abreuvoir à volaille",
+        "La scierie (le menuisier) : 1 lingot de fer"
+       ],
+       [
+        "🌽‍🟥 Auge à grain",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🛍‍🟨 Sacs d'aliment",
+        "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "🧺‍⬜ Panier de grain",
+        "La scierie (le menuisier) : 2 fibre"
        ]
       ]
      }
@@ -7593,7 +7949,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Pierre à sel et foin : un mouton, Pierre à sel et foin : une vache, Chapeau de paille, nourrir un mouton (1 par nuit), nourrir une vache (2 par nuit)"
+         "Pierre à sel et foin : un mouton, Pierre à sel et foin : une vache, Chapeau de paille, Bottes de foin (la scierie), Botte de foin (la scierie), Balai de paille (la scierie), Parc à poussins (la scierie), nourrir un mouton (1 par nuit), nourrir une vache (2 par nuit)"
         ],
         [
          "Prix de vente",
@@ -9841,7 +10197,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 62 autres"
+         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 67 autres"
         ],
         [
          "Prix de vente",
@@ -9973,7 +10329,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 48 autres"
+         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 57 autres"
         ],
         [
          "Prix de vente",
@@ -9992,7 +10348,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 8 autres"
+         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 10 autres"
         ],
         [
          "Prix de vente",
@@ -10060,7 +10416,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 128 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 150 autres"
         ],
         [
          "Prix de vente",

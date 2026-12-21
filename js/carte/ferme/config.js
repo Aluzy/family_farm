@@ -643,6 +643,13 @@ const CULTURE_MONTE = 0;
     'bol_soupe', 'bol_soupe_tomate', 'bol_veloute', 'bol_porridge', 'assiette_salade', 'assiette_omelette', 'chope_bois',
     'tasse_bois', 'tasse', 'gobelet', 'lanterne_table', 'lanterne_cuivre', 'bougeoirs', 'mortier', 'corbeille_pain', 'caisse',
     'chopes_biere', 'planche_pain', 'pains_planche',
+    // les décorations du salon (scripts/batiments/decor_salon.py) et de l'Étable et du Poulailler (decor_etable.py)
+    'billard', 'canape_coussins', 'table_basse_jeux', 'panneau_liege', 'guirlande_ampoules', 'etagere_jeux', 'table_echecs',
+    'cible_flechettes', 'ardoise_scores', 'bar_cafe', 'fanions_couleurs', 'paillasson', 'gramophone', 'guitare', 'porte_queues',
+    'jeux_societe', 'tasses_cafe', 'mug', 'papiers', 'lettres',
+    'abreuvoir', 'bottes_foin', 'botte_foin', 'sacs_grain', 'tonneau_grain', 'seau_eau', 'fourche', 'balai', 'tabouret_traite',
+    'bidons_lait', 'lanterne_etable', 'fer_cheval', 'panier_oeufs_frais', 'perchoir', 'parc_poussins', 'abreuvoir_volaille',
+    'auge_grain', 'sacs_aliment', 'panier_grain',
     // le distributeur de grain et sa mangeoire (scripts/batiments/distributeur.py ; leur image
     // suit le blé qu'ils contiennent)
     'distributeur_0', 'distributeur_1', 'distributeur_2', 'distributeur_3', 'distributeur_4',

@@ -638,7 +638,7 @@ function etageEnPeril(state, blocs) {
 // Un bloc d'un autre genre n'y entre pas (poseStatus) ; un mur ou une porte qui, repris,
 // mêlerait deux enceintes de genres différents ne se reprend pas (reprendreBloc).
 // (fiche I5a, le chantier « l'île à bâtir » : un commerce, l'établi de son métier et son comptoir ; artisans.js)
-export const GENRES_PIECE = { maison: 'la maison', poulailler: 'le Poulailler', paturage: 'l\'Étable', serre: 'la Serre', silo: 'le Silo', moulin: 'le Moulin', commerce: 'un commerce' };
+export const GENRES_PIECE = { maison: 'la maison', poulailler: 'le Poulailler', paturage: 'l\'Étable', ecurie: 'l\'Écurie', serre: 'la Serre', silo: 'le Silo', moulin: 'le Moulin', commerce: 'un commerce' };
 
 // Le genre d'un bloc : 'maison', l'id d'un bâtiment, ou null (sans genre : la batterie ; ou
 // dehors : les murs, les portes, le puits…).
@@ -664,7 +664,8 @@ function blocsDe(B, cases) {
 function genreDe(B, p) {
   let premier = null;
   for (const b of blocsDe(B, p.cases)) {
-    const g = genreBloc(b.sorte);
+    // (une décoration des bâtiments, la botte de foin, ne fait pas d'une enceinte une maison : decorDe)
+    const g = decorDe(b.sorte) ? null : genreBloc(b.sorte);
     // (un comptoir fait d'une salle celle d'un commerce, même si ses tables y étaient avant : la salle du restaurant)
     if (g === 'commerce') return g;
     if (g && !premier) premier = g;
@@ -680,6 +681,18 @@ export const BLOCS_SALLE = new Set(['table_jardin', 'table_rondins', 'meuble_tab
 // (et les décorations du restaurant, data/recipes.json ATELIER.BLOCS[].salle : des meubles de la maison qui entrent
 // aussi dans la salle, scripts/batiments/decor_restaurant.py)
 const deSalle = (sorte) => BLOCS_SALLE.has(sorte) || !!(DATA.ATELIER.BLOCS[sorte] && DATA.ATELIER.BLOCS[sorte].salle);
+// Les décorations des bâtiments de la ferme (data/recipes.json ATELIER.BLOCS[].batiments, scripts/batiments/decor_etable.py :
+// la botte de foin, l'abreuvoir, le perchoir, le parc à poussins…) : des meubles qui entrent aussi dans le Poulailler,
+// l'Étable et l'Écurie (une fois leur bloc clé posé), sans décider du genre d'une enceinte (genreDe). Chacune y prend sa
+// case aux bêtes : il en reste au moins casesBetes (une par place du niveau du Poulailler, par place achetée de l'Étable,
+// celles du cheval à l'Écurie).
+export const decorDe = (sorte, g) => { const b = DATA.ATELIER.BLOCS[sorte]; return !!(b && Array.isArray(b.batiments) && (g === undefined || b.batiments.includes(g))); };
+export function casesBetes(state, g) {
+  if (g === 'poulailler') return state.poulailler && state.poulailler.niveau ? DATA.POULAILLER.CAPACITE[state.poulailler.niveau - 1] : 1;
+  if (g === 'paturage') return Math.max(1, (state.paturage && state.paturage.places) || 0);
+  if (g === 'ecurie') return DATA.CHEVAL.PLACES;
+  return 0;
+}
 const aEtabli = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).commerce);
 const aComptoir = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).comptoir);
 export function estSalleRestaurant(B, p) {
@@ -804,9 +817,16 @@ export function genrePiece(state, tile) {
 }
 
 // Le bloc `sorte` peut-il entrer dans la pièce `p` ? null, ou la raison du refus.
-function refusGenre(state, sorte, p) {
+function refusGenre(state, sorte, p, emprise = []) {
   const B = blocsPoses(state), g = genreBloc(sorte), deja = genreDe(B, p);
   const s = sorteDe(sorte);
+  // (une décoration des bâtiments dans le Poulailler, l'Étable ou l'Écurie : si elle laisse leurs cases aux bêtes)
+  if (decorDe(sorte) && deja && deja !== 'maison' && deja !== 'commerce') {
+    if (!decorDe(sorte, deja)) return `${s.nom} : pas dans ${GENRES_PIECE[deja]}.`;
+    const couv = casesCouvertes(state), n = casesBetes(state, deja);
+    const libres = p.cases.filter((t) => !B[t] && !couv.has(t) && !emprise.includes(t)).length;
+    return libres >= n ? null : `${s.nom} : ${GENRES_PIECE[deja]} garde ${n} case${n > 1 ? 's' : ''} libre${n > 1 ? 's' : ''} pour ses bêtes (il en resterait ${libres}).`;
+  }
   // (I5a : un commerce a deux blocs, l'établi et le comptoir ; un seul établi)
   // (la salle du restaurant : ses tables, ses sièges, sa cuisinière, son four, la boîte, le réfrigérateur ; son comptoir dans une salle qui n'a
   // encore que cela)
@@ -825,7 +845,7 @@ function refusGenre(state, sorte, p) {
   if (deja && deja !== 'maison') return `Cette enceinte est ${GENRES_PIECE[deja]} : on n'y pose que son bloc (et un plancher). ${s.nom} : dans une autre enceinte.`;
   if (g && g !== 'maison') {
     if (deja === 'maison') return `Cette enceinte est la maison : ${GENRES_PIECE[g]} se bâtit dans une autre enceinte.`;
-    if (blocsDe(B, p.cases).length) return `${GENRES_PIECE[g][0].toUpperCase()}${GENRES_PIECE[g].slice(1)} se bâtit dans une enceinte vide (seul un plancher peut y être).`;
+    if (blocsDe(B, p.cases).some((b) => !decorDe(b.sorte))) return `${GENRES_PIECE[g][0].toUpperCase()}${GENRES_PIECE[g].slice(1)} se bâtit dans une enceinte vide (seul un plancher peut y être).`;
   }
   return null;
 }
@@ -836,7 +856,7 @@ function intrus(B, p) {
   const g = genreDe(B, p);
   if (!g) return [];
   if (g === 'commerce' && !aEtabli(B, p)) return blocsDe(B, p.cases).filter((b) => genreBloc(b.sorte) !== 'commerce' && !deSalle(b.sorte));
-  return blocsDe(B, p.cases).filter((b) => (g === 'maison' ? genreBloc(b.sorte) && genreBloc(b.sorte) !== 'maison' : genreBloc(b.sorte) !== g && !(g === 'serre' && sorteDe(b.sorte).serre)));
+  return blocsDe(B, p.cases).filter((b) => (g === 'maison' ? genreBloc(b.sorte) && genreBloc(b.sorte) !== 'maison' : genreBloc(b.sorte) !== g && !(g === 'serre' && sorteDe(b.sorte).serre) && !decorDe(b.sorte, g)));
 }
 
 // La tuile est-elle dans une pièce close ?
@@ -1157,7 +1177,7 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   }
   // une maison ou un bâtiment : pas de bloc d'un autre genre (le premier posé décide)
   const p = !s.ferme && !s.sol && pieceDe(state, tile);
-  const refus = p && refusGenre(state, sorte, p);
+  const refus = p && refusGenre(state, sorte, p, empriseMeuble(state, sorte, tile, sens) || [tile]);
   if (refus) return { ok: false, raison: refus };
   // un meuble (ou un bloc) de plusieurs cases : toutes libres, dans la même pièce (dehors : de
   // l'herbe, hors de toute pièce)

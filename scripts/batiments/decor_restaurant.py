@@ -30,6 +30,8 @@ import studio_sprite as studio  # noqa: E402
 FOND = 10 / 16
 # le fond de la planche : des gris marbrés, sans teinte (Oklab : clarté de 0,5 à 0,85)
 GRIS = np.array([[l, 0, 0] for l in np.linspace(0.5, 0.85, 15)])
+# le halo jaune d'une lanterne allumée (Oklab : du gris au jaune clair)
+HALO = np.array([[l, a, bb] for l in np.linspace(0.55, 0.97, 12) for a in (-0.02, 0, 0.02) for bb in np.linspace(0.02, 0.16, 8)])
 
 # nom → (boîte sur la planche, largeur en jeu (px), options) ; options : jours (les trous entre les pieds, sous la
 # table, entre les fanions sont du fond), plat (un tapis : raccourci en profondeur), trait (le verrou des traits
@@ -88,13 +90,20 @@ ELEMENTS = {
 }
 
 
-def element(nom, planche):
-    (x0, y0, x1, y1), w, opt = ELEMENTS[nom]
+def element(spec, planche):
+    (x0, y0, x1, y1), w, opt = spec
     src = planche.crop((x0, y0, x1, y1))
     pad = Image.new('RGB', (src.width + 8, src.height + 8), (150, 150, 148))
     pad.paste(src, (4, 4))
     rgb = np.asarray(pad, dtype=float)
-    masque, lab, fond = studio.detoure(rgb, fond=GRIS, tol=0.045, trou_min=30 if opt.get('jours') else 10 ** 9)
+    # (un halo de lumière peint autour d'une lanterne : ses jaunes clairs sont du fond, depuis les bords ; la flamme,
+    # fermée par la cage, reste)
+    # (`tol` : un métal gris, proche du fond, veut une tolérance plus fine ; `bord` : le fond pris aux bords de la boîte)
+    # (`gris` en plus : l'ombre douce de la planche autour de l'élément, grise, s'en va aussi)
+    fond = np.vstack([fond_des_bords(np.asarray(planche.crop((x0 - 6, y0 - 6, x1 + 6, y1 + 6)), dtype=float))]
+                     + ([GRIS] if opt.get('gris') else [])) if opt.get('bord') else np.vstack([GRIS, HALO]) if opt.get('halo') else GRIS
+    masque, lab, fond = studio.detoure(rgb, fond=fond, tol=opt.get('tol', 0.045),
+                                       trou_min=30 if opt.get('jours') else 10 ** 9)
     # (ne garder que la plus grande tache : un voisin de la planche qui déborde dans la boîte s'en va)
     masque = plus_grande(masque)
     ys, xs = np.nonzero(masque)
@@ -102,9 +111,42 @@ def element(nom, planche):
     h = (by1 - by0) / (bx1 - bx0) * w
     if opt.get('plat'):
         h *= FOND
+    if opt.get('moyenne'):
+        return moyenne(rgb, masque, (bx0, by0, bx1, by1), w, max(1, round(h)))
     studio.LINE_LOCK = opt.get('trait', 0.75)
     im = Image.fromarray(studio.sprite(rgb, lab, masque, fond, (bx0, by0, bx1, by1), w, max(1, round(h))), 'RGBA')
     return im.crop(im.getbbox())
+
+
+def moyenne(rgb, masque, boite, w, h):
+    """La réduction par moyenne (option `moyenne`) : pour un élément fin (un manche, des queues de billard, une tasse),
+    où le médoïde du studio ne garde que le trait sombre. Chaque pixel en jeu : la moyenne de la matière de sa
+    cellule, pondérée par sa couverture ; opaque s'il en est couvert au tiers."""
+    x0, y0, x1, y1 = boite
+    a = masque[y0:y1, x0:x1].astype(float)
+    c = rgb[y0:y1, x0:x1] * a[..., None]
+    # (les couleurs prémultipliées par la couverture, canal par canal en flottants : la moyenne ne tire pas vers le fond)
+    reduit = [np.asarray(Image.fromarray(np.ascontiguousarray(v, dtype=np.float32), 'F').resize((w, h), Image.BOX))
+              for v in (c[..., 0], c[..., 1], c[..., 2], a * 255)]
+    r = np.dstack(reduit).astype(float)
+    al = r[..., 3] / 255
+    out = np.zeros((h, w, 4), np.uint8)
+    vu = al >= 1 / 3
+    out[vu, :3] = (r[vu, :3] / al[vu, None]).clip(0, 255)
+    out[vu, 3] = 255
+    im = Image.fromarray(out, 'RGBA')
+    return im.crop(im.getbbox())
+
+
+def fond_des_bords(rgb):
+    """Les couleurs du fond autour de l'élément : celles d'un tour pris à 6 px hors de sa boîte (Oklab, sans doublon à
+    0,015 près), et le gris du bourrage."""
+    tour = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1], [[150, 150, 148]]])
+    vues = []
+    for v in studio.oklab(tour):
+        if not any(np.linalg.norm(v - u) < 0.015 for u in vues):
+            vues.append(v)
+    return np.array(vues)
 
 
 def plus_grande(masque):
@@ -136,9 +178,11 @@ def plus_grande(masque):
     return out
 
 
-def main():
-    planche = Image.open(PLANCHE).convert('RGB')
-    out = {nom: element(nom, planche) for nom in ELEMENTS}
+def main(chemin=PLANCHE, elements=None, titre='décorations du restaurant', apercu='apercu_decor_restaurant.png'):
+    """Découpe les éléments d'une planche (scripts/batiments/decor_salon.py, decor_etable.py s'en servent aussi)."""
+    elements = ELEMENTS if elements is None else elements
+    planche = Image.open(chemin).convert('RGB')
+    out = {nom: element(spec, planche) for nom, spec in elements.items()}
     for nom, im in out.items():
         im.save(os.path.join(ASSETS, f'meuble_{nom}.png'), optimize=True)
     if '--apercu' in sys.argv:
@@ -152,11 +196,11 @@ def main():
             ap.alpha_composite(big, (x, H - big.height))
             x += big.width + gap
         ap.save(sys.argv[sys.argv.index('--apercu') + 1] if len(sys.argv) > sys.argv.index('--apercu') + 1
-                else os.path.join(RACINE, 'apercu_decor_restaurant.png'))
+                else os.path.join(RACINE, apercu))
     for nom, im in out.items():
         n = len({p for p in im.get_flattened_data() if p[3]})
         print(f'  {nom:22} {im.width:3} × {im.height:3}  {n} couleurs')
-    print(f'décorations du restaurant : {len(out)} images')
+    print(f'{titre} : {len(out)} images')
 
 
 if __name__ == '__main__':

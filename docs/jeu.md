@@ -864,6 +864,23 @@ Un objet ne monte pas à l'étage (`ETAGE_BLOCS`). On reprend d'abord les objets
 table chargée de plusieurs cases ne tourne pas, sauf en miroir. La scène (`chantier.js` `syncSurTables`) pose l'objet
 à la hauteur du plateau, plus haut de 10 px par rangée vers le fond (la projection, `BLOCS_CARTE.plateau.fond`).
 
+**Les décorations du salon et de l'Étable** (`scripts/batiments/decor_salon.py`, `decor_etable.py`, tirées de deux
+planches générées, `scripts/carte/planches/salon_decor.png` et `etable_decor.png`, réduites par moyenne) : des meubles
+que le menuisier fait (`PRIX.ARTISANS`, commerce `scierie` ; les gros sur commande), comme ceux du restaurant. **Le
+salon** (vingt) : le billard, le canapé à coussins, la table basse aux échecs, l'étagère de livres et de jeux, la table
+d'échecs et ses chaises, le coin café, le gramophone, la guitare, le porte-queues, le paillasson (cousu aussi à la
+mercerie) ; au mur, le panneau de liège, la guirlande d'ampoules, la cible de fléchettes, l'ardoise des scores, les
+fanions de couleurs ; sur une table, les jeux de société, les tasses à café, la grande tasse, les papiers, les lettres.
+**L'Étable et le Poulailler** (dix-neuf, la pièce « Étable » du mode Construire) : l'abreuvoir, les bottes et la botte de
+foin, les sacs de grain et d'aliment, le tonneau de grain, le seau d'eau, la fourche, le balai de paille, le tabouret de
+traite, les bidons de lait, la lanterne d'étable, le panier d'œufs frais, le perchoir, le parc à poussins, l'abreuvoir à
+volaille, l'auge à grain, le panier de grain ; au mur, le fer à cheval. Ceux-là (`ATELIER.BLOCS[].batiments`, `blocs.js`
+`decorDe`) entrent aussi dans le Poulailler, l'Étable et l'Écurie, qui sinon n'ont que leur bloc clé ; ils ne décident pas
+du genre d'une enceinte (le bloc clé se pose encore après eux) et laissent aux bêtes leurs cases (`casesBetes` : une case
+libre par place du niveau du Poulailler, par place achetée de l'Étable, les places du cheval à l'Écurie ; au-delà, la
+pose est refusée). Les bêtes, les barrières, la mangeoire, le râtelier et les nichoirs de la planche ne sont pas repris :
+le jeu a les siens.
+
 **Le pupitre du chef** (`ATELIER.BLOCS.pupitre_chef`, fabriqué à l'Atelier : 10 planches et 2 lingots de fer ; un seul,
 `unique`) ne se pose que dans la salle du restaurant (`blocs.js` `refusGenre`, `pupitreDuChef`). Tant qu'il y est, le
 villageois qui cuisine prend ses ingrédients **dans tous les coffres, sans limite de distance** : à la cuisine du village

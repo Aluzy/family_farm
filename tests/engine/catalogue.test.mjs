@@ -25,9 +25,9 @@ function stockage() {
   return m;
 }
 
-test('catalogue : chaque meuble a sa pièce (cuisine, salon, chambre), le filtre de pièce les répartit', () => {
-  for (const m of MEUBLES) assert(['cuisine', 'salon', 'chambre'].includes(pieceDe(m)), `${m} : ${pieceDe(m)}`);
-  const parPiece = ['cuisine', 'salon', 'chambre'].map((p) => filtrer(MEUBLES, { piece: p }, () => 1));
+test('catalogue : chaque meuble a sa pièce (cuisine, salon, chambre, étable), le filtre de pièce les répartit', () => {
+  for (const m of MEUBLES) assert(['cuisine', 'salon', 'chambre', 'etable'].includes(pieceDe(m)), `${m} : ${pieceDe(m)}`);
+  const parPiece = ['cuisine', 'salon', 'chambre', 'etable'].map((p) => filtrer(MEUBLES, { piece: p }, () => 1));
   assertEqual(parPiece.reduce((n, l) => n + l.length, 0), MEUBLES.length, 'chaque meuble dans une seule pièce');
   assert(parPiece.every((l) => l.length >= 5), 'au moins 5 meubles par pièce');
   assertEqual(filtrer(['mur_pierre', 'meuble_chaise'], { piece: 'cuisine' }, () => 1), ['meuble_chaise'], 'un mur n\'a pas de pièce');
@@ -43,7 +43,7 @@ test('catalogue : « ce que j\'ai » cache les épuisés ; le style garde ses bl
   assertEqual(filtrer(MEUBLES, {}, () => 0).length, MEUBLES.length, 'sans filtre : tout');
   // les filtres proposés : ceux qui ont un sens pour l'onglet
   const p = filtresPossibles(MEUBLES);
-  assertEqual(p.pieces.map((x) => x.id), ['cuisine', 'salon', 'chambre']);
+  assertEqual(p.pieces.map((x) => x.id), ['cuisine', 'salon', 'chambre', 'etable']);
   assert(p.styles.length >= 2);
   assertEqual(filtresPossibles(['mur_pierre', 'porte']).pieces, [], 'pas de pièce pour les murs');
 });

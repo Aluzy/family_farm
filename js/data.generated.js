@@ -2083,6 +2083,157 @@ export const RAW_DATA = {
       "categorie": "matériau",
       "rachetable": false
     },
+    "meuble_billard": { "nom": "Billard", "icone": "🎱‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_canape_coussins": {
+      "nom": "Canapé à coussins",
+      "icone": "🛋‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_basse_jeux": {
+      "nom": "Table basse aux échecs",
+      "icone": "♟‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_panneau_liege": {
+      "nom": "Panneau de liège",
+      "icone": "📌‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_guirlande_ampoules": {
+      "nom": "Guirlande d'ampoules",
+      "icone": "💡‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_jeux": {
+      "nom": "Étagère de livres et de jeux",
+      "icone": "📚‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_echecs": {
+      "nom": "Table d'échecs et ses chaises",
+      "icone": "♟‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_cible_flechettes": {
+      "nom": "Cible de fléchettes",
+      "icone": "🎯‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_ardoise_scores": {
+      "nom": "Ardoise des scores",
+      "icone": "📋‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bar_cafe": { "nom": "Coin café", "icone": "🫗‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_fanions_couleurs": {
+      "nom": "Fanions de couleurs",
+      "icone": "🎏‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_paillasson": { "nom": "Paillasson", "icone": "🎌‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_gramophone": { "nom": "Gramophone", "icone": "📻‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_guitare": { "nom": "Guitare", "icone": "🎸‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_porte_queues": {
+      "nom": "Porte-queues de billard",
+      "icone": "🎱‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_jeux_societe": { "nom": "Jeux de société", "icone": "🎲‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tasses_cafe": { "nom": "Tasses à café", "icone": "🍵‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_mug": { "nom": "Grande tasse", "icone": "🧉‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_papiers": { "nom": "Papiers", "icone": "📄‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_lettres": { "nom": "Lettres", "icone": "✉‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_abreuvoir": { "nom": "Abreuvoir", "icone": "🛁‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_bottes_foin": { "nom": "Bottes de foin", "icone": "🐄‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_botte_foin": { "nom": "Botte de foin", "icone": "🐐‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_sacs_grain": { "nom": "Sacs de grain", "icone": "🛍‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tonneau_grain": {
+      "nom": "Tonneau de grain",
+      "icone": "🛢‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_seau_eau": { "nom": "Seau d'eau", "icone": "🪣‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_fourche": { "nom": "Fourche", "icone": "🔱‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_balai": { "nom": "Balai de paille", "icone": "🧹‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tabouret_traite": {
+      "nom": "Tabouret de traite",
+      "icone": "🪑‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bidons_lait": { "nom": "Bidons de lait", "icone": "🍼‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_lanterne_etable": {
+      "nom": "Lanterne d'étable",
+      "icone": "🏮‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_fer_cheval": { "nom": "Fer à cheval", "icone": "🐴‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_panier_oeufs_frais": {
+      "nom": "Panier d'œufs frais",
+      "icone": "🪺‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_perchoir": { "nom": "Perchoir", "icone": "🐔‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_parc_poussins": {
+      "nom": "Parc à poussins",
+      "icone": "🐣‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_abreuvoir_volaille": {
+      "nom": "Abreuvoir à volaille",
+      "icone": "🧃‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_auge_grain": { "nom": "Auge à grain", "icone": "🌽‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_sacs_aliment": { "nom": "Sacs d'aliment", "icone": "🛍‍🟨", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_panier_grain": { "nom": "Panier de grain", "icone": "🧺‍⬜", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "four_pierre": { "nom": "Four de pierre", "icone": "🔥‍🟦", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mortier": { "nom": "Mortier et pilon", "icone": "⚱‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "nichoir": { "nom": "Nichoir", "icone": "🪺‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -4143,6 +4294,269 @@ export const RAW_DATA = {
       "meuble_chopes_biere": { "nom": "Chopes de bière", "objet": "meuble_chopes_biere", "meuble": "chopes_biere", "sur": "table" },
       "meuble_planche_pain": { "nom": "Planche à pain", "objet": "meuble_planche_pain", "meuble": "planche_pain", "sur": "table" },
       "meuble_pains_planche": { "nom": "Pains sur leur planche", "objet": "meuble_pains_planche", "meuble": "pains_planche", "sur": "table" },
+      "meuble_billard": {
+        "nom": "Billard",
+        "objet": "meuble_billard",
+        "meuble": "billard",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_canape_coussins": {
+        "nom": "Canapé à coussins",
+        "objet": "meuble_canape_coussins",
+        "meuble": "canape_coussins",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_table_basse_jeux": {
+        "nom": "Table basse aux échecs",
+        "objet": "meuble_table_basse_jeux",
+        "meuble": "table_basse_jeux",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_panneau_liege": { "nom": "Panneau de liège", "objet": "meuble_panneau_liege", "meuble": "panneau_liege", "sur": "mur" },
+      "meuble_guirlande_ampoules": {
+        "nom": "Guirlande d'ampoules",
+        "objet": "meuble_guirlande_ampoules",
+        "meuble": "guirlande_ampoules",
+        "sur": "mur"
+      },
+      "meuble_etagere_jeux": {
+        "nom": "Étagère de livres et de jeux",
+        "objet": "meuble_etagere_jeux",
+        "meuble": "etagere_jeux",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_table_echecs": {
+        "nom": "Table d'échecs et ses chaises",
+        "objet": "meuble_table_echecs",
+        "meuble": "table_echecs",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_cible_flechettes": { "nom": "Cible de fléchettes", "objet": "meuble_cible_flechettes", "meuble": "cible_flechettes", "sur": "mur" },
+      "meuble_ardoise_scores": { "nom": "Ardoise des scores", "objet": "meuble_ardoise_scores", "meuble": "ardoise_scores", "sur": "mur" },
+      "meuble_bar_cafe": {
+        "nom": "Coin café",
+        "objet": "meuble_bar_cafe",
+        "meuble": "bar_cafe",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_fanions_couleurs": { "nom": "Fanions de couleurs", "objet": "meuble_fanions_couleurs", "meuble": "fanions_couleurs", "sur": "mur" },
+      "meuble_paillasson": {
+        "nom": "Paillasson",
+        "objet": "meuble_paillasson",
+        "meuble": "paillasson",
+        "dedans": true,
+        "plat": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_gramophone": {
+        "nom": "Gramophone",
+        "objet": "meuble_gramophone",
+        "meuble": "gramophone",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_guitare": { "nom": "Guitare", "objet": "meuble_guitare", "meuble": "guitare", "dedans": true, "bloque": true, "tourne": "symetrique" },
+      "meuble_porte_queues": {
+        "nom": "Porte-queues de billard",
+        "objet": "meuble_porte_queues",
+        "meuble": "porte_queues",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_jeux_societe": { "nom": "Jeux de société", "objet": "meuble_jeux_societe", "meuble": "jeux_societe", "sur": "table" },
+      "meuble_tasses_cafe": { "nom": "Tasses à café", "objet": "meuble_tasses_cafe", "meuble": "tasses_cafe", "sur": "table" },
+      "meuble_mug": { "nom": "Grande tasse", "objet": "meuble_mug", "meuble": "mug", "sur": "table" },
+      "meuble_papiers": { "nom": "Papiers", "objet": "meuble_papiers", "meuble": "papiers", "sur": "table" },
+      "meuble_lettres": { "nom": "Lettres", "objet": "meuble_lettres", "meuble": "lettres", "sur": "table" },
+      "meuble_abreuvoir": {
+        "nom": "Abreuvoir",
+        "objet": "meuble_abreuvoir",
+        "meuble": "abreuvoir",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_bottes_foin": {
+        "nom": "Bottes de foin",
+        "objet": "meuble_bottes_foin",
+        "meuble": "bottes_foin",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_botte_foin": {
+        "nom": "Botte de foin",
+        "objet": "meuble_botte_foin",
+        "meuble": "botte_foin",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_sacs_grain": {
+        "nom": "Sacs de grain",
+        "objet": "meuble_sacs_grain",
+        "meuble": "sacs_grain",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_tonneau_grain": {
+        "nom": "Tonneau de grain",
+        "objet": "meuble_tonneau_grain",
+        "meuble": "tonneau_grain",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_seau_eau": {
+        "nom": "Seau d'eau",
+        "objet": "meuble_seau_eau",
+        "meuble": "seau_eau",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_fourche": {
+        "nom": "Fourche",
+        "objet": "meuble_fourche",
+        "meuble": "fourche",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_balai": {
+        "nom": "Balai de paille",
+        "objet": "meuble_balai",
+        "meuble": "balai",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_tabouret_traite": {
+        "nom": "Tabouret de traite",
+        "objet": "meuble_tabouret_traite",
+        "meuble": "tabouret_traite",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_bidons_lait": {
+        "nom": "Bidons de lait",
+        "objet": "meuble_bidons_lait",
+        "meuble": "bidons_lait",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_lanterne_etable": {
+        "nom": "Lanterne d'étable",
+        "objet": "meuble_lanterne_etable",
+        "meuble": "lanterne_etable",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_fer_cheval": { "nom": "Fer à cheval", "objet": "meuble_fer_cheval", "meuble": "fer_cheval", "sur": "mur" },
+      "meuble_panier_oeufs_frais": {
+        "nom": "Panier d'œufs frais",
+        "objet": "meuble_panier_oeufs_frais",
+        "meuble": "panier_oeufs_frais",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_perchoir": {
+        "nom": "Perchoir",
+        "objet": "meuble_perchoir",
+        "meuble": "perchoir",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_parc_poussins": {
+        "nom": "Parc à poussins",
+        "objet": "meuble_parc_poussins",
+        "meuble": "parc_poussins",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_abreuvoir_volaille": {
+        "nom": "Abreuvoir à volaille",
+        "objet": "meuble_abreuvoir_volaille",
+        "meuble": "abreuvoir_volaille",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_auge_grain": {
+        "nom": "Auge à grain",
+        "objet": "meuble_auge_grain",
+        "meuble": "auge_grain",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_sacs_aliment": {
+        "nom": "Sacs d'aliment",
+        "objet": "meuble_sacs_aliment",
+        "meuble": "sacs_aliment",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
+      "meuble_panier_grain": {
+        "nom": "Panier de grain",
+        "objet": "meuble_panier_grain",
+        "meuble": "panier_grain",
+        "dedans": true,
+        "bloque": true,
+        "batiments": ["poulailler", "paturage", "ecurie"],
+        "tourne": "symetrique"
+      },
       "atelier": { "nom": "Atelier", "bloque": true, "ferme": true }
     },
     "PIECE_MAX": 400,
@@ -5574,7 +5988,46 @@ export const RAW_DATA = {
     "caisse": { "nom": "Caisse enregistreuse", "piece": "cuisine", "prix": 20, "bonheur": 1 },
     "chopes_biere": { "nom": "Chopes de bière", "piece": "cuisine", "prix": 20, "bonheur": 1 },
     "planche_pain": { "nom": "Planche à pain", "piece": "cuisine", "prix": 20, "bonheur": 1 },
-    "pains_planche": { "nom": "Pains sur leur planche", "piece": "cuisine", "prix": 20, "bonheur": 1 }
+    "pains_planche": { "nom": "Pains sur leur planche", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "billard": { "nom": "Billard", "piece": "salon", "prix": 150, "bonheur": 4 },
+    "canape_coussins": { "nom": "Canapé à coussins", "piece": "salon", "prix": 110, "bonheur": 4 },
+    "table_basse_jeux": { "nom": "Table basse aux échecs", "piece": "salon", "prix": 60, "bonheur": 2 },
+    "panneau_liege": { "nom": "Panneau de liège", "piece": "salon", "prix": 30, "bonheur": 1 },
+    "guirlande_ampoules": { "nom": "Guirlande d'ampoules", "piece": "salon", "prix": 40, "bonheur": 2 },
+    "etagere_jeux": { "nom": "Étagère de livres et de jeux", "piece": "salon", "prix": 90, "bonheur": 3 },
+    "table_echecs": { "nom": "Table d'échecs et ses chaises", "piece": "salon", "prix": 110, "bonheur": 3 },
+    "cible_flechettes": { "nom": "Cible de fléchettes", "piece": "salon", "prix": 30, "bonheur": 1 },
+    "ardoise_scores": { "nom": "Ardoise des scores", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "bar_cafe": { "nom": "Coin café", "piece": "salon", "prix": 150, "bonheur": 4 },
+    "fanions_couleurs": { "nom": "Fanions de couleurs", "piece": "salon", "prix": 30, "bonheur": 2 },
+    "paillasson": { "nom": "Paillasson", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "gramophone": { "nom": "Gramophone", "piece": "salon", "prix": 90, "bonheur": 3 },
+    "guitare": { "nom": "Guitare", "piece": "salon", "prix": 60, "bonheur": 2 },
+    "porte_queues": { "nom": "Porte-queues de billard", "piece": "salon", "prix": 40, "bonheur": 1 },
+    "jeux_societe": { "nom": "Jeux de société", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "tasses_cafe": { "nom": "Tasses à café", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "mug": { "nom": "Grande tasse", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "papiers": { "nom": "Papiers", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "lettres": { "nom": "Lettres", "piece": "salon", "prix": 20, "bonheur": 1 },
+    "abreuvoir": { "nom": "Abreuvoir", "piece": "etable", "prix": 40, "bonheur": 1 },
+    "bottes_foin": { "nom": "Bottes de foin", "piece": "etable", "prix": 30, "bonheur": 1 },
+    "botte_foin": { "nom": "Botte de foin", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "sacs_grain": { "nom": "Sacs de grain", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "tonneau_grain": { "nom": "Tonneau de grain", "piece": "etable", "prix": 30, "bonheur": 1 },
+    "seau_eau": { "nom": "Seau d'eau", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "fourche": { "nom": "Fourche", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "balai": { "nom": "Balai de paille", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "tabouret_traite": { "nom": "Tabouret de traite", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "bidons_lait": { "nom": "Bidons de lait", "piece": "etable", "prix": 40, "bonheur": 1 },
+    "lanterne_etable": { "nom": "Lanterne d'étable", "piece": "etable", "prix": 30, "bonheur": 1 },
+    "fer_cheval": { "nom": "Fer à cheval", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "panier_oeufs_frais": { "nom": "Panier d'œufs frais", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "perchoir": { "nom": "Perchoir", "piece": "etable", "prix": 40, "bonheur": 1 },
+    "parc_poussins": { "nom": "Parc à poussins", "piece": "etable", "prix": 50, "bonheur": 2 },
+    "abreuvoir_volaille": { "nom": "Abreuvoir à volaille", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "auge_grain": { "nom": "Auge à grain", "piece": "etable", "prix": 30, "bonheur": 1 },
+    "sacs_aliment": { "nom": "Sacs d'aliment", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "panier_grain": { "nom": "Panier de grain", "piece": "etable", "prix": 20, "bonheur": 1 }
   },
   "RANGEMENT": {
     "PILE": 99,
@@ -8795,6 +9248,311 @@ export const RAW_DATA = {
           "palier": 2,
           "stock": 1
         },
+        "meuble_billard": {
+          "entrees": { "planche": 6, "fibre": 2, "lingot_fer": 1 },
+          "sortie": { "meuble_billard": 1 },
+          "coefPrix": 150,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_canape_coussins": {
+          "entrees": { "planche": 4, "fibre": 4 },
+          "sortie": { "meuble_canape_coussins": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_basse_jeux": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_table_basse_jeux": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_panneau_liege": {
+          "entrees": { "planche": 2, "fibre": 1 },
+          "sortie": { "meuble_panneau_liege": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_guirlande_ampoules": {
+          "entrees": { "lingot_cuivre": 1, "fibre": 2 },
+          "sortie": { "meuble_guirlande_ampoules": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_etagere_jeux": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_etagere_jeux": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_echecs": {
+          "entrees": { "planche": 5, "pierre": 1 },
+          "sortie": { "meuble_table_echecs": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_cible_flechettes": {
+          "entrees": { "planche": 1, "fibre": 1 },
+          "sortie": { "meuble_cible_flechettes": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_ardoise_scores": {
+          "entrees": { "planche": 1, "pierre": 1 },
+          "sortie": { "meuble_ardoise_scores": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bar_cafe": {
+          "entrees": { "planche": 6, "lingot_fer": 2, "pierre": 1 },
+          "sortie": { "meuble_bar_cafe": 1 },
+          "coefPrix": 150,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_fanions_couleurs": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_fanions_couleurs": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_paillasson": {
+          "entrees": { "fibre": 3 },
+          "sortie": { "meuble_paillasson": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_gramophone": {
+          "entrees": { "planche": 2, "lingot_cuivre": 2 },
+          "sortie": { "meuble_gramophone": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_guitare": {
+          "entrees": { "planche": 2, "fibre": 1 },
+          "sortie": { "meuble_guitare": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_porte_queues": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_porte_queues": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_jeux_societe": {
+          "entrees": { "planche": 1, "fibre": 1 },
+          "sortie": { "meuble_jeux_societe": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tasses_cafe": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_tasses_cafe": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_mug": { "entrees": { "pierre": 1 }, "sortie": { "meuble_mug": 1 }, "coefPrix": 135, "commerce": "scierie", "palier": 2, "stock": 1 },
+        "meuble_papiers": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_papiers": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_lettres": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_lettres": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_abreuvoir": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_abreuvoir": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bottes_foin": {
+          "entrees": { "paille": 6 },
+          "sortie": { "meuble_bottes_foin": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_botte_foin": {
+          "entrees": { "paille": 3 },
+          "sortie": { "meuble_botte_foin": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_sacs_grain": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_sacs_grain": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tonneau_grain": {
+          "entrees": { "planche": 2, "lingot_fer": 1 },
+          "sortie": { "meuble_tonneau_grain": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_seau_eau": {
+          "entrees": { "planche": 1, "lingot_fer": 1 },
+          "sortie": { "meuble_seau_eau": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_fourche": {
+          "entrees": { "planche": 1, "lingot_fer": 1 },
+          "sortie": { "meuble_fourche": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_balai": {
+          "entrees": { "planche": 1, "paille": 2 },
+          "sortie": { "meuble_balai": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tabouret_traite": {
+          "entrees": { "planche": 1 },
+          "sortie": { "meuble_tabouret_traite": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bidons_lait": {
+          "entrees": { "lingot_fer": 2 },
+          "sortie": { "meuble_bidons_lait": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_lanterne_etable": {
+          "entrees": { "lingot_fer": 1, "fibre": 1 },
+          "sortie": { "meuble_lanterne_etable": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_fer_cheval": {
+          "entrees": { "lingot_fer": 1 },
+          "sortie": { "meuble_fer_cheval": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_panier_oeufs_frais": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_panier_oeufs_frais": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_perchoir": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_perchoir": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_parc_poussins": {
+          "entrees": { "planche": 3, "paille": 2 },
+          "sortie": { "meuble_parc_poussins": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_abreuvoir_volaille": {
+          "entrees": { "lingot_fer": 1 },
+          "sortie": { "meuble_abreuvoir_volaille": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_auge_grain": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_auge_grain": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_sacs_aliment": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_sacs_aliment": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_panier_grain": {
+          "entrees": { "fibre": 2 },
+          "sortie": { "meuble_panier_grain": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
         "faisselle": { "entrees": { "lait": 2 }, "sortie": { "faisselle": 1 }, "coefPrix": 140, "commerce": "fromagerie", "palier": 2 },
         "tomme_cave": {
           "entrees": { "faisselle": 2 },
@@ -9295,7 +10053,8 @@ export const RAW_DATA = {
           "meuble_tapis_3": { "entrees": { "tissu": 2, "colorant_bleu": 1 }, "sortie": { "meuble_tapis_3": 1 }, "palier": 3, "etape": "coudre" },
           "meuble_tapis_long": { "entrees": { "tissu": 2, "fibre": 2 }, "sortie": { "meuble_tapis_long": 1 }, "palier": 3, "etape": "coudre" },
           "meuble_tapis_frange": { "entrees": { "tissu": 2, "fibre": 2 }, "sortie": { "meuble_tapis_frange": 1 }, "palier": 3, "etape": "coudre" },
-          "meuble_tapis_brode": { "entrees": { "tissu": 2, "fil": 2 }, "sortie": { "meuble_tapis_brode": 1 }, "palier": 3, "etape": "coudre" }
+          "meuble_tapis_brode": { "entrees": { "tissu": 2, "fil": 2 }, "sortie": { "meuble_tapis_brode": 1 }, "palier": 3, "etape": "coudre" },
+          "meuble_paillasson": { "entrees": { "fibre": 3 }, "sortie": { "meuble_paillasson": 1 }, "palier": 2, "etape": "coudre" }
         },
         "DEUX": { "VILLAGEOIS": 6, "TITULAIRE": ["filer", "tisser"], "SECOND": ["coudre"] }
       },

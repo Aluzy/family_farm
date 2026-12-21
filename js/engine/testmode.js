@@ -552,14 +552,15 @@ export function testFermeConstruite(state) {
     // (le plancher partout dedans)
     if (!state.sols || typeof state.sols !== 'object') state.sols = {};
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) state.sols[at(x, y)] = 'plancher';
+    // l'escalier d'abord (la maison pleine de meubles n'aurait plus sa place pour lui)
+    let escalier = false;
+    for (let y = h - 2; y > 0 && !escalier; y--) for (let x = w - 2; x > 0 && !escalier; x--) escalier = poserDonne(state, 'escalier', at(x, y)).ok;
     // un exemplaire de chaque meuble, à la première place où il tient (de gauche à droite, de haut en bas)
     for (const sorte of meubles) {
       let pose = false;
       for (let y = 1; y < h - 1 && !pose; y++) for (let x = 1; x < w - 1 && !pose; x++) pose = poserDonne(state, sorte, at(x, y)).ok;
     }
-    // l'étage : l'escalier, puis des murs au-dessus du pourtour, des paillasses et des sols
-    let escalier = false;
-    for (let y = h - 2; y > 0 && !escalier; y--) for (let x = w - 2; x > 0 && !escalier; x--) escalier = poserDonne(state, 'escalier', at(x, y)).ok;
+    // l'étage : des murs au-dessus du pourtour, des paillasses et des sols
     if (escalier) {
       const donne = (sorte, t) => { addItem(state, B[sorte].objet, 1); const r = poserEtage(state, sorte, t); if (!r.ok) takeItem(state, B[sorte].objet, 1); return r; };
       for (let x = 1; x < w - 1; x += 3) donne('paillasse', at(x, 1));

@@ -68,6 +68,8 @@ export const PIECES = [
   { id: 'cuisine', nom: 'Cuisine', icone: '🍳' },
   { id: 'salon', nom: 'Salon', icone: '🛋️' },
   { id: 'chambre', nom: 'Chambre', icone: '🛏️' },
+  // (les décorations de l'Étable et du Poulailler : data/meubles.json, pièce « etable »)
+  { id: 'etable', nom: 'Étable', icone: '🐄' },
 ];
 export const pieceDe = (sorte) => {
   const b = DATA.ATELIER.BLOCS[sorte], m = b && b.meuble && DATA.MEUBLES && DATA.MEUBLES[b.meuble];
