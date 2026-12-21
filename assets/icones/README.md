@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 857 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 896 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -35,6 +35,8 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_cafe_boisson.png" width="48" height="48" alt=""> | ☕‍🔥 | [`hd_cafe_boisson.png`](hd_cafe_boisson.png) |
 | <img src="apercu/objet_meuble_table_basse.png" width="48" height="48" alt=""> | ☕‍🟥 | [`objet_meuble_table_basse.png`](objet_meuble_table_basse.png) |
 | <img src="apercu/ui_visage_doux.png" width="48" height="48" alt=""> | ☺ | [`ui_visage_doux.png`](ui_visage_doux.png) |
+| <img src="apercu/objet_meuble_table_basse_jeux.png" width="48" height="48" alt=""> | ♟‍🟥 | [`objet_meuble_table_basse_jeux.png`](objet_meuble_table_basse_jeux.png) |
+| <img src="apercu/objet_meuble_table_echecs.png" width="48" height="48" alt=""> | ♟‍🟧 | [`objet_meuble_table_echecs.png`](objet_meuble_table_echecs.png) |
 | <img src="apercu/hammer_and_pick.png" width="48" height="48" alt=""> | ⚒ | [`hammer_and_pick.png`](hammer_and_pick.png) |
 | <img src="apercu/pioche_fer.png" width="48" height="48" alt=""> | ⚒‍⚙ | [`pioche_fer.png`](pioche_fer.png) |
 | <img src="apercu/pioche_platine.png" width="48" height="48" alt=""> | ⚒‍⚪ | [`pioche_platine.png`](pioche_platine.png) |
@@ -73,6 +75,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/black_scissors.png" width="48" height="48" alt=""> | ✂ | [`black_scissors.png`](black_scissors.png) |
 | <img src="apercu/white_heavy_check_mark.png" width="48" height="48" alt=""> | ✅ | [`white_heavy_check_mark.png`](white_heavy_check_mark.png) |
 | <img src="apercu/envelope.png" width="48" height="48" alt=""> | ✉ | [`envelope.png`](envelope.png) |
+| <img src="apercu/objet_meuble_lettres.png" width="48" height="48" alt=""> | ✉‍🟥 | [`objet_meuble_lettres.png`](objet_meuble_lettres.png) |
 | <img src="apercu/ui_main.png" width="48" height="48" alt=""> | ✋ | [`ui_main.png`](ui_main.png) |
 | <img src="apercu/pencil.png" width="48" height="48" alt=""> | ✏ | [`pencil.png`](pencil.png) |
 | <img src="apercu/sparkles.png" width="48" height="48" alt=""> | ✨ | [`sparkles.png`](sparkles.png) |
@@ -163,6 +166,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_fleur_coquelicot.png" width="48" height="48" alt=""> | 🌺 | [`hd_fleur_coquelicot.png`](hd_fleur_coquelicot.png) |
 | <img src="apercu/hd_hibiscus.png" width="48" height="48" alt=""> | 🌺‍🟥 | [`hd_hibiscus.png`](hd_hibiscus.png) |
 | <img src="apercu/hd_fleur_tournesol.png" width="48" height="48" alt=""> | 🌻 | [`hd_fleur_tournesol.png`](hd_fleur_tournesol.png) |
+| <img src="apercu/objet_meuble_auge_grain.png" width="48" height="48" alt=""> | 🌽‍🟥 | [`objet_meuble_auge_grain.png`](objet_meuble_auge_grain.png) |
 | <img src="apercu/hd_ble.png" width="48" height="48" alt=""> | 🌾 | [`hd_ble.png`](hd_ble.png) |
 | <img src="apercu/hd_distributeur.png" width="48" height="48" alt=""> | 🌾‍⚙ | [`hd_distributeur.png`](hd_distributeur.png) |
 | <img src="apercu/ear_of_rice+hocho.png" width="48" height="48" alt=""> | 🌾‍🔪 | [`ear_of_rice+hocho.png`](ear_of_rice+hocho.png) |
@@ -230,9 +234,11 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_omelette.png" width="48" height="48" alt=""> | 🍳‍🥚 | [`hd_omelette.png`](hd_omelette.png) |
 | <img src="apercu/ui_couverts.png" width="48" height="48" alt=""> | 🍴 | [`ui_couverts.png`](ui_couverts.png) |
 | <img src="apercu/objet_meuble_cuisine_sauge.png" width="48" height="48" alt=""> | 🍵‍🟥 | [`objet_meuble_cuisine_sauge.png`](objet_meuble_cuisine_sauge.png) |
+| <img src="apercu/objet_meuble_tasses_cafe.png" width="48" height="48" alt=""> | 🍵‍🟧 | [`objet_meuble_tasses_cafe.png`](objet_meuble_tasses_cafe.png) |
 | <img src="apercu/hd_biere_artisanale.png" width="48" height="48" alt=""> | 🍺 | [`hd_biere_artisanale.png`](hd_biere_artisanale.png) |
 | <img src="apercu/hd_mout_houblon.png" width="48" height="48" alt=""> | 🍺‍🟤 | [`hd_mout_houblon.png`](hd_mout_houblon.png) |
 | <img src="apercu/objet_meuble_chopes_biere.png" width="48" height="48" alt=""> | 🍻‍🟥 | [`objet_meuble_chopes_biere.png`](objet_meuble_chopes_biere.png) |
+| <img src="apercu/objet_meuble_bidons_lait.png" width="48" height="48" alt=""> | 🍼‍🟥 | [`objet_meuble_bidons_lait.png`](objet_meuble_bidons_lait.png) |
 | <img src="apercu/fork_and_knife_with_plate.png" width="48" height="48" alt=""> | 🍽 | [`fork_and_knife_with_plate.png`](fork_and_knife_with_plate.png) |
 | <img src="apercu/objet_meuble_buffet.png" width="48" height="48" alt=""> | 🍽‍🟥 | [`objet_meuble_buffet.png`](objet_meuble_buffet.png) |
 | <img src="apercu/objet_meuble_table_taverne.png" width="48" height="48" alt=""> | 🍽‍🟦 | [`objet_meuble_table_taverne.png`](objet_meuble_table_taverne.png) |
@@ -250,10 +256,12 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_guirlande_multicolore.png" width="48" height="48" alt=""> | 🎆‍🟥 | [`objet_guirlande_multicolore.png`](objet_guirlande_multicolore.png) |
 | <img src="apercu/party_popper.png" width="48" height="48" alt=""> | 🎉 | [`party_popper.png`](party_popper.png) |
 | <img src="apercu/ui_confettis.png" width="48" height="48" alt=""> | 🎊 | [`ui_confettis.png`](ui_confettis.png) |
+| <img src="apercu/objet_meuble_paillasson.png" width="48" height="48" alt=""> | 🎌‍🟥 | [`objet_meuble_paillasson.png`](objet_meuble_paillasson.png) |
 | <img src="apercu/pine_decoration.png" width="48" height="48" alt=""> | 🎍 | [`pine_decoration.png`](pine_decoration.png) |
 | <img src="apercu/hd_bac_semis.png" width="48" height="48" alt=""> | 🎍‍🟥 | [`hd_bac_semis.png`](hd_bac_semis.png) |
 | <img src="apercu/objet_meuble_fanions.png" width="48" height="48" alt=""> | 🎏‍🟥 | [`objet_meuble_fanions.png`](objet_meuble_fanions.png) |
 | <img src="apercu/objet_meuble_fanions_bleus.png" width="48" height="48" alt=""> | 🎏‍🟧 | [`objet_meuble_fanions_bleus.png`](objet_meuble_fanions_bleus.png) |
+| <img src="apercu/objet_meuble_fanions_couleurs.png" width="48" height="48" alt=""> | 🎏‍🟨 | [`objet_meuble_fanions_couleurs.png`](objet_meuble_fanions_couleurs.png) |
 | <img src="apercu/school_satchel.png" width="48" height="48" alt=""> | 🎒 | [`school_satchel.png`](school_satchel.png) |
 | <img src="apercu/hd_sac_petit.png" width="48" height="48" alt=""> | 🎒‍🌿 | [`hd_sac_petit.png`](hd_sac_petit.png) |
 | <img src="apercu/hd_sac_grand.png" width="48" height="48" alt=""> | 🎒‍🧶 | [`hd_sac_grand.png`](hd_sac_grand.png) |
@@ -266,9 +274,14 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/clapper_board.png" width="48" height="48" alt=""> | 🎬 | [`clapper_board.png`](clapper_board.png) |
 | <img src="apercu/performing_arts.png" width="48" height="48" alt=""> | 🎭 | [`performing_arts.png`](performing_arts.png) |
 | <img src="apercu/ui_cible.png" width="48" height="48" alt=""> | 🎯 | [`ui_cible.png`](ui_cible.png) |
+| <img src="apercu/objet_meuble_cible_flechettes.png" width="48" height="48" alt=""> | 🎯‍🟥 | [`objet_meuble_cible_flechettes.png`](objet_meuble_cible_flechettes.png) |
+| <img src="apercu/objet_meuble_billard.png" width="48" height="48" alt=""> | 🎱‍🟥 | [`objet_meuble_billard.png`](objet_meuble_billard.png) |
+| <img src="apercu/objet_meuble_porte_queues.png" width="48" height="48" alt=""> | 🎱‍🟧 | [`objet_meuble_porte_queues.png`](objet_meuble_porte_queues.png) |
 | <img src="apercu/ui_de.png" width="48" height="48" alt=""> | 🎲 | [`ui_de.png`](ui_de.png) |
+| <img src="apercu/objet_meuble_jeux_societe.png" width="48" height="48" alt=""> | 🎲‍🟥 | [`objet_meuble_jeux_societe.png`](objet_meuble_jeux_societe.png) |
 | <img src="apercu/ui_musique.png" width="48" height="48" alt=""> | 🎵 | [`ui_musique.png`](ui_musique.png) |
 | <img src="apercu/objet_kiosque.png" width="48" height="48" alt=""> | 🎶‍🟥 | [`objet_kiosque.png`](objet_kiosque.png) |
+| <img src="apercu/objet_meuble_guitare.png" width="48" height="48" alt=""> | 🎸‍🟥 | [`objet_meuble_guitare.png`](objet_meuble_guitare.png) |
 | <img src="apercu/ui_clavier.png" width="48" height="48" alt=""> | 🎹 | [`ui_clavier.png`](ui_clavier.png) |
 | <img src="apercu/objet_piano_droit.png" width="48" height="48" alt=""> | 🎹‍🟥 | [`objet_piano_droit.png`](objet_piano_droit.png) |
 | <img src="apercu/ui_partition.png" width="48" height="48" alt=""> | 🎼 | [`ui_partition.png`](ui_partition.png) |
@@ -293,6 +306,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/izakaya_lantern.png" width="48" height="48" alt=""> | 🏮 | [`izakaya_lantern.png`](izakaya_lantern.png) |
 | <img src="apercu/hd_candelabre.png" width="48" height="48" alt=""> | 🏮‍🔩 | [`hd_candelabre.png`](hd_candelabre.png) |
 | <img src="apercu/objet_lanterne.png" width="48" height="48" alt=""> | 🏮‍🟥 | [`objet_lanterne.png`](objet_lanterne.png) |
+| <img src="apercu/objet_meuble_lanterne_etable.png" width="48" height="48" alt=""> | 🏮‍🟦 | [`objet_meuble_lanterne_etable.png`](objet_meuble_lanterne_etable.png) |
 | <img src="apercu/objet_lanterne_papier.png" width="48" height="48" alt=""> | 🏮‍🟧 | [`objet_lanterne_papier.png`](objet_lanterne_papier.png) |
 | <img src="apercu/objet_meuble_lanterne_table.png" width="48" height="48" alt=""> | 🏮‍🟨 | [`objet_meuble_lanterne_table.png`](objet_meuble_lanterne_table.png) |
 | <img src="apercu/objet_meuble_lanterne_cuivre.png" width="48" height="48" alt=""> | 🏮‍🟩 | [`objet_meuble_lanterne_cuivre.png`](objet_meuble_lanterne_cuivre.png) |
@@ -301,10 +315,13 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_jarre_coquillages.png" width="48" height="48" alt=""> | 🏺‍🟥 | [`objet_jarre_coquillages.png`](objet_jarre_coquillages.png) |
 | <img src="apercu/objet_meuble_etagere_bocaux.png" width="48" height="48" alt=""> | 🏺‍🟧 | [`objet_meuble_etagere_bocaux.png`](objet_meuble_etagere_bocaux.png) |
 | <img src="apercu/cow.png" width="48" height="48" alt=""> | 🐄 | [`cow.png`](cow.png) |
+| <img src="apercu/objet_meuble_bottes_foin.png" width="48" height="48" alt=""> | 🐄‍🟥 | [`objet_meuble_bottes_foin.png`](objet_meuble_bottes_foin.png) |
 | <img src="apercu/hd_bulot.png" width="48" height="48" alt=""> | 🐌 | [`hd_bulot.png`](hd_bulot.png) |
 | <img src="apercu/ui_cheval.png" width="48" height="48" alt=""> | 🐎 | [`ui_cheval.png`](ui_cheval.png) |
+| <img src="apercu/objet_meuble_botte_foin.png" width="48" height="48" alt=""> | 🐐‍🟥 | [`objet_meuble_botte_foin.png`](objet_meuble_botte_foin.png) |
 | <img src="apercu/sheep.png" width="48" height="48" alt=""> | 🐑 | [`sheep.png`](sheep.png) |
 | <img src="apercu/chicken.png" width="48" height="48" alt=""> | 🐔 | [`chicken.png`](chicken.png) |
+| <img src="apercu/objet_meuble_perchoir.png" width="48" height="48" alt=""> | 🐔‍🟥 | [`objet_meuble_perchoir.png`](objet_meuble_perchoir.png) |
 | <img src="apercu/spiral_shell.png" width="48" height="48" alt=""> | 🐚 | [`spiral_shell.png`](spiral_shell.png) |
 | <img src="apercu/hd_coquille.png" width="48" height="48" alt=""> | 🐚‍🟥 | [`hd_coquille.png`](hd_coquille.png) |
 | <img src="apercu/objet_ensemble_mer.png" width="48" height="48" alt=""> | 🐚‍🟧 | [`objet_ensemble_mer.png`](objet_ensemble_mer.png) |
@@ -322,8 +339,10 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_quenelle_poisson.png" width="48" height="48" alt=""> | 🐟‍🥟 | [`hd_quenelle_poisson.png`](hd_quenelle_poisson.png) |
 | <img src="apercu/hd_brochet.png" width="48" height="48" alt=""> | 🐟‍🦷 | [`hd_brochet.png`](hd_brochet.png) |
 | <img src="apercu/hd_goujon.png" width="48" height="48" alt=""> | 🐟‍🪨 | [`hd_goujon.png`](hd_goujon.png) |
+| <img src="apercu/objet_meuble_parc_poussins.png" width="48" height="48" alt=""> | 🐣‍🟥 | [`objet_meuble_parc_poussins.png`](objet_meuble_parc_poussins.png) |
 | <img src="apercu/cat_face.png" width="48" height="48" alt=""> | 🐱 | [`cat_face.png`](cat_face.png) |
 | <img src="apercu/horse_face.png" width="48" height="48" alt=""> | 🐴 | [`horse_face.png`](horse_face.png) |
+| <img src="apercu/objet_meuble_fer_cheval.png" width="48" height="48" alt=""> | 🐴‍🟥 | [`objet_meuble_fer_cheval.png`](objet_meuble_fer_cheval.png) |
 | <img src="apercu/dog_face.png" width="48" height="48" alt=""> | 🐶 | [`dog_face.png`](dog_face.png) |
 | <img src="apercu/paw_prints.png" width="48" height="48" alt=""> | 🐾 | [`paw_prints.png`](paw_prints.png) |
 | <img src="apercu/ui_yeux.png" width="48" height="48" alt=""> | 👀 | [`ui_yeux.png`](ui_yeux.png) |
@@ -475,6 +494,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_fleur_myosotis.png" width="48" height="48" alt=""> | 💠 | [`hd_fleur_myosotis.png`](hd_fleur_myosotis.png) |
 | <img src="apercu/ui_ampoule.png" width="48" height="48" alt=""> | 💡 | [`ui_ampoule.png`](ui_ampoule.png) |
 | <img src="apercu/objet_meuble_lampadaire.png" width="48" height="48" alt=""> | 💡‍🟥 | [`objet_meuble_lampadaire.png`](objet_meuble_lampadaire.png) |
+| <img src="apercu/objet_meuble_guirlande_ampoules.png" width="48" height="48" alt=""> | 💡‍🟧 | [`objet_meuble_guirlande_ampoules.png`](objet_meuble_guirlande_ampoules.png) |
 | <img src="apercu/ui_sommeil.png" width="48" height="48" alt=""> | 💤 | [`ui_sommeil.png`](ui_sommeil.png) |
 | <img src="apercu/ui_gouttes.png" width="48" height="48" alt=""> | 💦 | [`ui_gouttes.png`](ui_gouttes.png) |
 | <img src="apercu/droplet.png" width="48" height="48" alt=""> | 💧 | [`droplet.png`](droplet.png) |
@@ -486,15 +506,18 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_ordinateur.png" width="48" height="48" alt=""> | 💻 | [`hd_ordinateur.png`](hd_ordinateur.png) |
 | <img src="apercu/ui_mallette.png" width="48" height="48" alt=""> | 💼 | [`ui_mallette.png`](ui_mallette.png) |
 | <img src="apercu/ui_enregistrer.png" width="48" height="48" alt=""> | 💾 | [`ui_enregistrer.png`](ui_enregistrer.png) |
+| <img src="apercu/objet_meuble_papiers.png" width="48" height="48" alt=""> | 📄‍🟥 | [`objet_meuble_papiers.png`](objet_meuble_papiers.png) |
 | <img src="apercu/calendar.png" width="48" height="48" alt=""> | 📅 | [`calendar.png`](calendar.png) |
 | <img src="apercu/ui_graphique.png" width="48" height="48" alt=""> | 📊 | [`ui_graphique.png`](ui_graphique.png) |
 | <img src="apercu/clipboard.png" width="48" height="48" alt=""> | 📋 | [`clipboard.png`](clipboard.png) |
 | <img src="apercu/objet_meuble_ardoise_menu.png" width="48" height="48" alt=""> | 📋‍🟥 | [`objet_meuble_ardoise_menu.png`](objet_meuble_ardoise_menu.png) |
 | <img src="apercu/objet_meuble_menu_mural.png" width="48" height="48" alt=""> | 📋‍🟧 | [`objet_meuble_menu_mural.png`](objet_meuble_menu_mural.png) |
+| <img src="apercu/objet_meuble_ardoise_scores.png" width="48" height="48" alt=""> | 📋‍🟨 | [`objet_meuble_ardoise_scores.png`](objet_meuble_ardoise_scores.png) |
 | <img src="apercu/ui_punaise.png" width="48" height="48" alt=""> | 📌 | [`ui_punaise.png`](ui_punaise.png) |
 | <img src="apercu/objet_tableau_liege.png" width="48" height="48" alt=""> | 📌‍🟥 | [`objet_tableau_liege.png`](objet_tableau_liege.png) |
 | <img src="apercu/hd_clous.png" width="48" height="48" alt=""> | 📌‍🟧 | [`hd_clous.png`](hd_clous.png) |
 | <img src="apercu/objet_meuble_panneau_affichage.png" width="48" height="48" alt=""> | 📌‍🟨 | [`objet_meuble_panneau_affichage.png`](objet_meuble_panneau_affichage.png) |
+| <img src="apercu/objet_meuble_panneau_liege.png" width="48" height="48" alt=""> | 📌‍🟩 | [`objet_meuble_panneau_liege.png`](objet_meuble_panneau_liege.png) |
 | <img src="apercu/ui_regle.png" width="48" height="48" alt=""> | 📏 | [`ui_regle.png`](ui_regle.png) |
 | <img src="apercu/notebook.png" width="48" height="48" alt=""> | 📓 | [`notebook.png`](notebook.png) |
 | <img src="apercu/open_book.png" width="48" height="48" alt=""> | 📖 | [`open_book.png`](open_book.png) |
@@ -503,6 +526,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_meuble_bibliotheque.png" width="48" height="48" alt=""> | 📚‍🟥 | [`objet_meuble_bibliotheque.png`](objet_meuble_bibliotheque.png) |
 | <img src="apercu/objet_meuble_bibliotheque_vitree.png" width="48" height="48" alt=""> | 📚‍🟧 | [`objet_meuble_bibliotheque_vitree.png`](objet_meuble_bibliotheque_vitree.png) |
 | <img src="apercu/objet_meuble_etagere_garnie.png" width="48" height="48" alt=""> | 📚‍🟨 | [`objet_meuble_etagere_garnie.png`](objet_meuble_etagere_garnie.png) |
+| <img src="apercu/objet_meuble_etagere_jeux.png" width="48" height="48" alt=""> | 📚‍🟩 | [`objet_meuble_etagere_jeux.png`](objet_meuble_etagere_jeux.png) |
 | <img src="apercu/scroll.png" width="48" height="48" alt=""> | 📜 | [`scroll.png`](scroll.png) |
 | <img src="apercu/pager.png" width="48" height="48" alt=""> | 📟 | [`pager.png`](pager.png) |
 | <img src="apercu/ui_envoyer.png" width="48" height="48" alt=""> | 📤 | [`ui_envoyer.png`](ui_envoyer.png) |
@@ -514,6 +538,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_boite_lettres_bois.png" width="48" height="48" alt=""> | 📮‍🟥 | [`objet_boite_lettres_bois.png`](objet_boite_lettres_bois.png) |
 | <img src="apercu/objet_boite_lettres_email.png" width="48" height="48" alt=""> | 📮‍🟧 | [`objet_boite_lettres_email.png`](objet_boite_lettres_email.png) |
 | <img src="apercu/objet_boite_lettres_fer.png" width="48" height="48" alt=""> | 📮‍🟨 | [`objet_boite_lettres_fer.png`](objet_boite_lettres_fer.png) |
+| <img src="apercu/objet_meuble_gramophone.png" width="48" height="48" alt=""> | 📻‍🟥 | [`objet_meuble_gramophone.png`](objet_meuble_gramophone.png) |
 | <img src="apercu/clockwise_rightwards_and_leftwards_open_circle_arrows.png" width="48" height="48" alt=""> | 🔁 | [`clockwise_rightwards_and_leftwards_open_circle_arrows.png`](clockwise_rightwards_and_leftwards_open_circle_arrows.png) |
 | <img src="apercu/ui_recommencer.png" width="48" height="48" alt=""> | 🔄 | [`ui_recommencer.png`](ui_recommencer.png) |
 | <img src="apercu/ui_muet.png" width="48" height="48" alt=""> | 🔇 | [`ui_muet.png`](ui_muet.png) |
@@ -538,6 +563,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_lame.png" width="48" height="48" alt=""> | 🔪‍🟥 | [`hd_lame.png`](hd_lame.png) |
 | <img src="apercu/objet_meuble_plan_travail.png" width="48" height="48" alt=""> | 🔪‍🟧 | [`objet_meuble_plan_travail.png`](objet_meuble_plan_travail.png) |
 | <img src="apercu/microscope.png" width="48" height="48" alt=""> | 🔬 | [`microscope.png`](microscope.png) |
+| <img src="apercu/objet_meuble_fourche.png" width="48" height="48" alt=""> | 🔱‍🟥 | [`objet_meuble_fourche.png`](objet_meuble_fourche.png) |
 | <img src="apercu/hd_colorant_rouge.png" width="48" height="48" alt=""> | 🔴 | [`hd_colorant_rouge.png`](hd_colorant_rouge.png) |
 | <img src="apercu/hd_colorant_bleu.png" width="48" height="48" alt=""> | 🔵 | [`hd_colorant_bleu.png`](hd_colorant_bleu.png) |
 | <img src="apercu/down_pointing_red_triangle.png" width="48" height="48" alt=""> | 🔻 | [`down_pointing_red_triangle.png`](down_pointing_red_triangle.png) |
@@ -618,13 +644,17 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/arrosoir_cuivre.png" width="48" height="48" alt=""> | 🚿‍🟠 | [`arrosoir_cuivre.png`](arrosoir_cuivre.png) |
 | <img src="apercu/arrosoir_or.png" width="48" height="48" alt=""> | 🚿‍🟡 | [`arrosoir_or.png`](arrosoir_or.png) |
 | <img src="apercu/arrosoir_bois.png" width="48" height="48" alt=""> | 🚿‍🪵 | [`arrosoir_bois.png`](arrosoir_bois.png) |
+| <img src="apercu/objet_meuble_abreuvoir.png" width="48" height="48" alt=""> | 🛁‍🟥 | [`objet_meuble_abreuvoir.png`](objet_meuble_abreuvoir.png) |
 | <img src="apercu/ui_canape.png" width="48" height="48" alt=""> | 🛋 | [`ui_canape.png`](ui_canape.png) |
 | <img src="apercu/objet_chalet_chevet.png" width="48" height="48" alt=""> | 🛋‍🟥 | [`objet_chalet_chevet.png`](objet_chalet_chevet.png) |
 | <img src="apercu/objet_banc_jardin.png" width="48" height="48" alt=""> | 🛋‍🟦 | [`objet_banc_jardin.png`](objet_banc_jardin.png) |
 | <img src="apercu/objet_cottage_chevet.png" width="48" height="48" alt=""> | 🛋‍🟧 | [`objet_cottage_chevet.png`](objet_cottage_chevet.png) |
 | <img src="apercu/objet_mer_chevet.png" width="48" height="48" alt=""> | 🛋‍🟨 | [`objet_mer_chevet.png`](objet_mer_chevet.png) |
 | <img src="apercu/objet_meuble_canape.png" width="48" height="48" alt=""> | 🛋‍🟩 | [`objet_meuble_canape.png`](objet_meuble_canape.png) |
+| <img src="apercu/objet_meuble_canape_coussins.png" width="48" height="48" alt=""> | 🛋‍🟪 | [`objet_meuble_canape_coussins.png`](objet_meuble_canape_coussins.png) |
 | <img src="apercu/objet_meuble_sacs_farine.png" width="48" height="48" alt=""> | 🛍‍🟥 | [`objet_meuble_sacs_farine.png`](objet_meuble_sacs_farine.png) |
+| <img src="apercu/objet_meuble_sacs_grain.png" width="48" height="48" alt=""> | 🛍‍🟧 | [`objet_meuble_sacs_grain.png`](objet_meuble_sacs_grain.png) |
+| <img src="apercu/objet_meuble_sacs_aliment.png" width="48" height="48" alt=""> | 🛍‍🟨 | [`objet_meuble_sacs_aliment.png`](objet_meuble_sacs_aliment.png) |
 | <img src="apercu/bed.png" width="48" height="48" alt=""> | 🛏 | [`bed.png`](bed.png) |
 | <img src="apercu/objet_chalet_lit.png" width="48" height="48" alt=""> | 🛏‍🟥 | [`objet_chalet_lit.png`](objet_chalet_lit.png) |
 | <img src="apercu/objet_meuble_lit_adulte.png" width="48" height="48" alt=""> | 🛏‍🟦 | [`objet_meuble_lit_adulte.png`](objet_meuble_lit_adulte.png) |
@@ -647,6 +677,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_tonneau.png" width="48" height="48" alt=""> | 🛢‍🟧 | [`hd_tonneau.png`](hd_tonneau.png) |
 | <img src="apercu/hd_huile.png" width="48" height="48" alt=""> | 🛢‍🟨 | [`hd_huile.png`](hd_huile.png) |
 | <img src="apercu/objet_meuble_tonneau.png" width="48" height="48" alt=""> | 🛢‍🟩 | [`objet_meuble_tonneau.png`](objet_meuble_tonneau.png) |
+| <img src="apercu/objet_meuble_tonneau_grain.png" width="48" height="48" alt=""> | 🛢‍🟪 | [`objet_meuble_tonneau_grain.png`](objet_meuble_tonneau_grain.png) |
 | <img src="apercu/hd_tonnelet.png" width="48" height="48" alt=""> | 🛢‍🧀 | [`hd_tonnelet.png`](hd_tonnelet.png) |
 | <img src="apercu/railway_track.png" width="48" height="48" alt=""> | 🛤 | [`railway_track.png`](railway_track.png) |
 | <img src="apercu/hd_convoyeur.png" width="48" height="48" alt=""> | 🛤‍🟥 | [`hd_convoyeur.png`](hd_convoyeur.png) |
@@ -714,6 +745,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_tomme_cave.png" width="48" height="48" alt=""> | 🧀‍🟧 | [`hd_tomme_cave.png`](hd_tomme_cave.png) |
 | <img src="apercu/hd_fromage_frais.png" width="48" height="48" alt=""> | 🧀‍🥛 | [`hd_fromage_frais.png`](hd_fromage_frais.png) |
 | <img src="apercu/hd_jus_fruits.png" width="48" height="48" alt=""> | 🧃‍🟥 | [`hd_jus_fruits.png`](hd_jus_fruits.png) |
+| <img src="apercu/objet_meuble_abreuvoir_volaille.png" width="48" height="48" alt=""> | 🧃‍🟧 | [`objet_meuble_abreuvoir_volaille.png`](objet_meuble_abreuvoir_volaille.png) |
 | <img src="apercu/hd_ail.png" width="48" height="48" alt=""> | 🧄 | [`hd_ail.png`](hd_ail.png) |
 | <img src="apercu/hd_oignon.png" width="48" height="48" alt=""> | 🧅 | [`hd_oignon.png`](hd_oignon.png) |
 | <img src="apercu/ui_beurre.png" width="48" height="48" alt=""> | 🧈 | [`ui_beurre.png`](ui_beurre.png) |
@@ -721,6 +753,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_lingot_fer.png" width="48" height="48" alt=""> | 🧈‍🔩 | [`hd_lingot_fer.png`](hd_lingot_fer.png) |
 | <img src="apercu/hd_lingot_cuivre.png" width="48" height="48" alt=""> | 🧈‍🟠 | [`hd_lingot_cuivre.png`](hd_lingot_cuivre.png) |
 | <img src="apercu/hd_lingot_or.png" width="48" height="48" alt=""> | 🧈‍🟡 | [`hd_lingot_or.png`](hd_lingot_or.png) |
+| <img src="apercu/objet_meuble_mug.png" width="48" height="48" alt=""> | 🧉‍🟥 | [`objet_meuble_mug.png`](objet_meuble_mug.png) |
 | <img src="apercu/ice_cube.png" width="48" height="48" alt=""> | 🧊 | [`ice_cube.png`](ice_cube.png) |
 | <img src="apercu/hd_refrigerateur.png" width="48" height="48" alt=""> | 🧊‍🟥 | [`hd_refrigerateur.png`](hd_refrigerateur.png) |
 | <img src="apercu/ui_debout.png" width="48" height="48" alt=""> | 🧍 | [`ui_debout.png`](ui_debout.png) |
@@ -756,8 +789,10 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_rouet_metier.png" width="48" height="48" alt=""> | 🧶‍🟩 | [`hd_rouet_metier.png`](hd_rouet_metier.png) |
 | <img src="apercu/objet_meuble_coffre_jouets.png" width="48" height="48" alt=""> | 🧸‍🟥 | [`objet_meuble_coffre_jouets.png`](objet_meuble_coffre_jouets.png) |
 | <img src="apercu/ui_balai.png" width="48" height="48" alt=""> | 🧹 | [`ui_balai.png`](ui_balai.png) |
+| <img src="apercu/objet_meuble_balai.png" width="48" height="48" alt=""> | 🧹‍🟥 | [`objet_meuble_balai.png`](objet_meuble_balai.png) |
 | <img src="apercu/basket.png" width="48" height="48" alt=""> | 🧺 | [`basket.png`](basket.png) |
 | <img src="apercu/objet_meuble_corbeille_pain.png" width="48" height="48" alt=""> | 🧺‍⬛ | [`objet_meuble_corbeille_pain.png`](objet_meuble_corbeille_pain.png) |
+| <img src="apercu/objet_meuble_panier_grain.png" width="48" height="48" alt=""> | 🧺‍⬜ | [`objet_meuble_panier_grain.png`](objet_meuble_panier_grain.png) |
 | <img src="apercu/hd_lavoir.png" width="48" height="48" alt=""> | 🧺‍🟥 | [`hd_lavoir.png`](hd_lavoir.png) |
 | <img src="apercu/objet_meuble_tapis_long.png" width="48" height="48" alt=""> | 🧺‍🟦 | [`objet_meuble_tapis_long.png`](objet_meuble_tapis_long.png) |
 | <img src="apercu/objet_meuble_tapis_1.png" width="48" height="48" alt=""> | 🧺‍🟧 | [`objet_meuble_tapis_1.png`](objet_meuble_tapis_1.png) |
@@ -781,6 +816,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/ui_cerf_volant.png" width="48" height="48" alt=""> | 🪁 | [`ui_cerf_volant.png`](ui_cerf_volant.png) |
 | <img src="apercu/chair.png" width="48" height="48" alt=""> | 🪑 | [`chair.png`](chair.png) |
 | <img src="apercu/objet_meuble_chaise.png" width="48" height="48" alt=""> | 🪑‍🟥 | [`objet_meuble_chaise.png`](objet_meuble_chaise.png) |
+| <img src="apercu/objet_meuble_tabouret_traite.png" width="48" height="48" alt=""> | 🪑‍🟦 | [`objet_meuble_tabouret_traite.png`](objet_meuble_tabouret_traite.png) |
 | <img src="apercu/objet_chaise_jardin.png" width="48" height="48" alt=""> | 🪑‍🟧 | [`objet_chaise_jardin.png`](objet_chaise_jardin.png) |
 | <img src="apercu/objet_chaise_peinte.png" width="48" height="48" alt=""> | 🪑‍🟨 | [`objet_chaise_peinte.png`](objet_chaise_peinte.png) |
 | <img src="apercu/objet_meuble_tabouret.png" width="48" height="48" alt=""> | 🪑‍🟩 | [`objet_meuble_tabouret.png`](objet_meuble_tabouret.png) |
@@ -809,6 +845,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_fil.png" width="48" height="48" alt=""> | 🪢‍🟥 | [`hd_fil.png`](hd_fil.png) |
 | <img src="apercu/bucket.png" width="48" height="48" alt=""> | 🪣 | [`bucket.png`](bucket.png) |
 | <img src="apercu/objet_meuble_marmite.png" width="48" height="48" alt=""> | 🪣‍🟥 | [`objet_meuble_marmite.png`](objet_meuble_marmite.png) |
+| <img src="apercu/objet_meuble_seau_eau.png" width="48" height="48" alt=""> | 🪣‍🟧 | [`objet_meuble_seau_eau.png`](objet_meuble_seau_eau.png) |
 | <img src="apercu/hd_puits_pierre.png" width="48" height="48" alt=""> | 🪣‍🧱 | [`hd_puits_pierre.png`](hd_puits_pierre.png) |
 | <img src="apercu/ui_pancarte.png" width="48" height="48" alt=""> | 🪧 | [`ui_pancarte.png`](ui_pancarte.png) |
 | <img src="apercu/objet_enseigne_scierie.png" width="48" height="48" alt=""> | 🪧‍⬛ | [`objet_enseigne_scierie.png`](objet_enseigne_scierie.png) |
@@ -856,6 +893,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_paille.png" width="48" height="48" alt=""> | 🪹‍🟥 | [`hd_paille.png`](hd_paille.png) |
 | <img src="apercu/nest_with_eggs.png" width="48" height="48" alt=""> | 🪺 | [`nest_with_eggs.png`](nest_with_eggs.png) |
 | <img src="apercu/hd_nichoir.png" width="48" height="48" alt=""> | 🪺‍🟥 | [`hd_nichoir.png`](hd_nichoir.png) |
+| <img src="apercu/objet_meuble_panier_oeufs_frais.png" width="48" height="48" alt=""> | 🪺‍🟧 | [`objet_meuble_panier_oeufs_frais.png`](objet_meuble_panier_oeufs_frais.png) |
 | <img src="apercu/hd_fleur_lavande.png" width="48" height="48" alt=""> | 🪻 | [`hd_fleur_lavande.png`](hd_fleur_lavande.png) |
 | <img src="apercu/objet_bac_lavande.png" width="48" height="48" alt=""> | 🪻‍🟥 | [`objet_bac_lavande.png`](objet_bac_lavande.png) |
 | <img src="apercu/hd_myrtille.png" width="48" height="48" alt=""> | 🫐 | [`hd_myrtille.png`](hd_myrtille.png) |
@@ -866,6 +904,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_raclette.png" width="48" height="48" alt=""> | 🫕 | [`hd_raclette.png`](hd_raclette.png) |
 | <img src="apercu/objet_meuble_tasse_bois.png" width="48" height="48" alt=""> | 🫖‍🟥 | [`objet_meuble_tasse_bois.png`](objet_meuble_tasse_bois.png) |
 | <img src="apercu/objet_meuble_tasse.png" width="48" height="48" alt=""> | 🫖‍🟧 | [`objet_meuble_tasse.png`](objet_meuble_tasse.png) |
+| <img src="apercu/objet_meuble_bar_cafe.png" width="48" height="48" alt=""> | 🫗‍🟥 | [`objet_meuble_bar_cafe.png`](objet_meuble_bar_cafe.png) |
 | <img src="apercu/beans.png" width="48" height="48" alt=""> | 🫘 | [`beans.png`](beans.png) |
 | <img src="apercu/hd_graine_ile_pommier_sauvage.png" width="48" height="48" alt=""> | 🫘‍🍎 | [`hd_graine_ile_pommier_sauvage.png`](hd_graine_ile_pommier_sauvage.png) |
 | <img src="apercu/hd_graine_ile_poirier_sauvage.png" width="48" height="48" alt=""> | 🫘‍🍐 | [`hd_graine_ile_poirier_sauvage.png`](hd_graine_ile_poirier_sauvage.png) |
