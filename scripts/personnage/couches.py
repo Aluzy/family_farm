@@ -18,7 +18,8 @@
 #
 #   python3 scripts/personnage/couches.py                  assemble et vérifie les 100 planches
 #   python3 scripts/personnage/couches.py --combinaisons   et 60 personnages tirés au hasard, hors du catalogue
-#   python3 scripts/personnage/couches.py --exporter       écrit assets/personnages/couches.json (pour le jeu)
+#   python3 scripts/personnage/couches.py --exporter       écrit assets/personnages/couches.json (pour le jeu ; avec les
+#                                                          pièces de tenue de tenues.py)
 #   python3 scripts/personnage/couches.py --fixture        écrit tests/engine/combinaison.png et .json (son test)
 #   python3 scripts/personnage/couches.py --apparences     écrit tests/engine/apparences.png et .json (le test d'E6)
 import os
@@ -307,6 +308,9 @@ def exporter(chemin=os.path.join(RACINE, 'assets', 'personnages', 'couches.json'
         'personnages': personnages,
         'palettes': palettes,
     }
+    # les pièces de tenue de la planche des tenues (scripts/personnage/tenues.py)
+    import tenues
+    tenues.ajouter(doc)
     with open(chemin, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')

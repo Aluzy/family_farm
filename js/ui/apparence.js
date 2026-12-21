@@ -86,21 +86,24 @@ export function plancheApparence(apparence, enfant) {
 }
 
 // La tête de face d'une apparence (la case idle_bas_0, sa seule case assemblée : CartePlanches.assembler avec `noms`),
-// pour les vignettes de la coupe, de la barbe, du couvre-chef. Le haut de la tête : VIGNETTE_Y selon l'âge (un enfant est
-// plus petit : sa tête est plus bas dans la case).
+// pour les vignettes de la coupe, de la barbe, du couvre-chef ; `cadre` « buste » ou « jambes » : plus bas, pour un
+// vêtement (l'armoire). Le haut de la vignette : VIGNETTE_Y selon le cadre et l'âge (un enfant est plus petit : sa tête
+// est plus bas dans la case).
 const vignettes = new Map();
-const VIGNETTES_MAX = 400, VIGNETTE_Y = { adulte: 4, enfant: 8 };
+const VIGNETTES_MAX = 400,
+  VIGNETTE_Y = { tete: { adulte: 4, enfant: 8 }, buste: { adulte: 12, enfant: 14 }, jambes: { adulte: 16, enfant: 16 } };
 
-export function vignetteApparence(apparence, enfant) {
+export function vignetteApparence(apparence, enfant, cadre = 'tete') {
   const CP = window.CartePlanches;
   if (!donnees || !CP || !apparence) return null;
-  const cle = (enfant ? 'e' : 'a') + JSON.stringify(apparence);
+  const cle = cadre + (enfant ? 'e' : 'a') + JSON.stringify(apparence);
   let url = vignettes.get(cle);
   if (url) return url;
   try {
     const A = CP.apparence(donnees.C, donnees.K, enfant ? 'enfant' : 'adulte', apparence.identite, apparence.tenue);
     const p = CP.assembler(donnees.C, A.def, A.palette, ['idle_bas_0']);
-    const y0 = VIGNETTE_Y[enfant ? 'enfant' : 'adulte'], cv = document.createElement('canvas');
+    const y0 = (VIGNETTE_Y[cadre] || VIGNETTE_Y.tete)[enfant ? 'enfant' : 'adulte'],
+      cv = document.createElement('canvas');
     cv.width = 16;
     cv.height = 16;
     cv.getContext('2d').putImageData(new ImageData(p.data.slice(y0 * 16 * 4, (y0 + 16) * 16 * 4), 16, 16), 0, 0);

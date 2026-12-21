@@ -425,7 +425,13 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   principal (« 🎨 Apparence » de sa fiche) ne garde que son identité (peau, yeux, cheveux, coupe, barbe, signes), et un
   autre personnage du catalogue lui laisse la tenue qu'il porte. (Les autres membres de la famille gardent la tenue
   dans leur fenêtre « Modifier » ; l'accueil d'une nouvelle partie aussi.) De nouvelles tenues se dessinent sur
-  **la planche des tenues** (`scripts/personnage/planche_tenues.py`, docs/personnage-couches.md § 15).
+  **la planche des tenues** (`scripts/personnage/planche_tenues.py`, docs/personnage-couches.md § 15) ; les pièces
+  dessinées (`scripts/personnage/tenues.py`, § 16 ; `APPARENCE.PIECES` de data/general.json) s'ajoutent aux choix
+  de l'armoire, en vignettes : **un haut** (à la place de la chemise : t-shirt, chemise de bûcheron, maillot rayé,
+  polaire, robe de sorcière, cuirasse, tablier de jardin), **un bas** (à la place de la salopette), **des
+  chaussures**, des couvre-chefs et des accessoires (montre, écharpe, sifflet, moufles, balai, bouclier, gants). La
+  couleur de la chemise, de la salopette ou du couvre-chef ne se choisit que pour eux. Les 35 pièces du premier lot
+  (`tenues_lot1.png`) sont toutes dans la garde-robe dès le départ ; les trouver ou les acheter viendra plus tard.
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
   (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
   `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente

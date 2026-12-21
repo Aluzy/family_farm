@@ -100,7 +100,12 @@
         "member.apparence = { identite, tenue } (memberApparence(), setMemberProfile()), au lieu d'un personnage du",
         "catalogue (perso) : les choix de chaque attribut et leur libellé. Les noms sont ceux des palettes et des",
         "éléments de assets/personnages/catalogue.json (tests/engine/personnages-catalogue.test.mjs les compare).",
-        "COUPE_PROPOSEE : les coupes d'enfant que l'écran propose (meche, herisse, boucles se dessinent comme court)."
+        "COUPE_PROPOSEE : les coupes d'enfant que l'écran propose (meche, herisse, boucles se dessinent comme court).",
+        "PIECES : les pièces de tenue dessinées sur la planche des tenues (scripts/personnage/tenues.py ; leurs dessins dans",
+        "couches.json « pieces », tests/engine/personnages-pieces.test.mjs les compare) : tenue.haut.piece (un haut ou une",
+        "robe, à la place de la chemise), tenue.bas.piece (à la place de la salopette), tenue.chaussures, un couvre-chef",
+        "(tenue.couvre_chef), des accessoires (tenue.accessoires). Elles se choisissent à l'armoire ; le tirage des habitants",
+        "(js/engine/apparence.js) ne les prend pas."
       ],
       "APPARENCE": {
         "PEAU": { "tres_claire": "Très claire", "claire": "Claire", "rosee": "Rosée", "mate": "Mate", "olive": "Olive", "foncee": "Foncée", "tres_foncee": "Très foncée" },
@@ -121,7 +126,14 @@
           "enfant": { "casquette": "Casquette", "bonnet": "Bonnet", "paille": "Chapeau de paille", "noeud": "Nœud", "serre_tete": "Serre-tête", "fleur": "Fleur" }
         },
         "ACCESSOIRE": { "rouge": "Rouge", "orange": "Orange", "jaune": "Jaune", "vert": "Vert", "bleu": "Bleu", "marine": "Marine", "violet": "Violet", "rose": "Rose", "brun": "Brun", "gris": "Gris", "noir": "Noir", "blanc": "Blanc" },
-        "ACCESSOIRES": { "lunettes": "Lunettes", "boucles": "Boucles d'oreilles", "pansement": "Pansement" }
+        "ACCESSOIRES": { "lunettes": "Lunettes", "boucles": "Boucles d'oreilles", "pansement": "Pansement" },
+        "PIECES": {
+          "haut": { "tshirt": "T-shirt", "chemise_bucheron": "Chemise de bûcheron", "maillot_raye": "Maillot rayé", "polaire": "Polaire", "robe_sorciere": "Robe de sorcière", "cuirasse": "Cuirasse", "tablier": "Tablier de jardin" },
+          "bas": { "jean": "Jean", "pantalon_toile": "Pantalon de toile", "short": "Short", "pantalon_beige": "Pantalon beige", "pantalon_noir": "Pantalon noir", "jambieres": "Jambières", "pantalon_travail": "Pantalon de travail" },
+          "chaussures": { "baskets": "Baskets", "bottines": "Bottines", "chaussures_sport": "Chaussures de sport", "chaussures_marche": "Chaussures de marche", "souliers_pointus": "Souliers pointus", "solerets": "Solerets", "bottes_caoutchouc": "Bottes en caoutchouc" },
+          "couvre_chef": { "casquette_sport": "Casquette rouge", "bonnet_laine": "Bonnet de laine", "bandeau_sport": "Bandeau de sport", "cache_oreilles": "Cache-oreilles", "chapeau_sorciere": "Chapeau de sorcière", "heaume": "Heaume", "capeline": "Capeline" },
+          "accessoire": { "montre": "Montre", "echarpe": "Écharpe", "sifflet": "Sifflet", "moufles": "Moufles", "balai": "Balai", "bouclier": "Bouclier", "gants": "Gants de jardin" }
+        }
       }
     },
     "//AJ": "énergie par jour et par membre",

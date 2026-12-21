@@ -595,5 +595,46 @@ Ce que le format impose (ce que `chibi.py` sait poser sans rien redessiner à la
 - **les enfants** : leurs cases sont raccourcies de quatre rangées (§ 10) ; une pièce d'adulte leur va, à vérifier
   à l'import.
 
-**Suite** : l'import de la planche remplie (chaque pièce lue en lettres, ses couleurs en palette, une entrée de
-`DATA.FAMILLE.PROFIL.APPARENCE`, l'export de `couches.json`), puis des tenues à trouver ou à acheter.
+**Suite** : l'import de la planche remplie : fait pour le premier lot (§ 16).
+
+## 16. Les pièces de tenue (décembre 2026)
+
+**L'import** (`python3 scripts/personnage/tenues.py`, relancé aussi par `couches.py --exporter`) : la planche des tenues
+remplie, ramenée à 1 pixel par pixel du jeu (`scripts/personnage/tenues/tenues_lot1.png`), est lue pièce par pièce
+(`tenues.LOTS` : la rangée et la colonne de chaque pièce, son nom, sa sorte, ses options). Chaque pièce devient un ou
+deux éléments de `couches.json` (`haut:tshirt`, `derriere:balai`…), ses pixels en lettres à elle (`tshirt.0`,
+`tshirt.1`… : les couleurs lues, les très proches réunies), des **couleurs fixes** (`couleursFixes`, comme le
+casque-lampe) ; `couches.json` « pieces » dit ce que la pose doit en savoir :
+
+| Sorte | Pièces du lot 1 | Ce que fait l'assembleur (`js/carte/planches.js`) |
+|---|---|---|
+| `haut` | t-shirt, chemise de bûcheron, maillot rayé, polaire | à la place de la chemise, sous le bas ; effacé avec les zones des bras quand ils sont redessinés (et ses bords plus larges que le modèle : `zonesPieces`) ; la manche redessinée (`Mp`) prend sa couleur |
+| `dessus` | robe de sorcière, cuirasse, tablier de jardin | comme un haut, mais **par-dessus le bas et les chaussures** (la couche `dessus`) |
+| `bas` | jean, pantalon de toile, short, pantalon beige, pantalon noir, jambières, pantalon de travail | la taille (au-dessus des jambes) ; **les jambes gardent leur forme en marchant** : la pièce donne leurs couleurs (`palette` : `s`, `r`, `u`, `v`, `A`, `Z`, et `Ms`, `Mr` assis) ; un short (`court`) laisse les rangées du bas des jambes nues (la peau) |
+| `chaussures` | baskets, bottines, chaussures de sport, de marche, souliers pointus, solerets, bottes en caoutchouc | la couleur des pieds (`w`, `x`, `y`, `Mw`) ; une botte (`bottes`, 2 ou 3 rangées) monte sur le bas des jambes |
+| `couvre_chef` | casquette rouge, bonnet de laine, bandeau de sport, cache-oreilles, chapeau de sorcière, heaume, capeline | sur la tête ; `masqueTete` : le haut des cheveux ne dépasse pas ; `sansCheveux` (le heaume) : aucun cheveu |
+| `accessoire` | écharpe, sifflet, bouclier | par-dessus tout ; `gestes: false` (le bouclier, tenu au bras) : caché quand les bras font un geste (houe, hache…), gardé dans la marche |
+| `mains` | montre, moufles, gants de jardin | effacé quand les bras sont redessinés ; la main redessinée (`Mk`) prend sa couleur (pas la montre) |
+| `derriere` | balai | dans le dos : derrière tout le corps de face et de profil (posé avant les jambes), par-dessus de dos |
+
+Les jambes d'un short et des bottes : sur les jambes communes de chaque case, colonne par colonne, au-dessus du pied,
+les `bottes` premières rangées prennent les lettres des chaussures, les suivantes jusqu'à `court` celles de la peau
+(`varierJambes`) ; assis (`Ms`, `Mr`), rien ne change. Les pixels d'un haut, d'une robe, d'un accessoire sous la taille
+(rangée 18 du modèle) se posent sur les jambes, sauf assis ; une pièce peut dépasser du modèle, pas de la case. La
+manche, la main et les jambes assises se relèvent sans les accessoires (une écharpe ne colore pas la manche) ; les
+couleurs des pièces sont protégées des expressions du visage (un heaume garde sa visière).
+
+**Dans la tenue** (`member.apparence.tenue`, `validApparence`) : `haut.piece`, `bas.piece`, `chaussures`, et les
+couvre-chefs et accessoires des pièces avec les autres (`couvre_chef`, `accessoires`) ; sans pièce, rien n'est écrit
+(une tenue d'avant reste telle quelle). Les noms : `DATA.FAMILLE.PROFIL.APPARENCE.PIECES`. Le tirage des habitants
+(`tirerApparence`) ne les prend pas ; « 🎲 Au hasard » de l'armoire, si (une fois sur deux pour chaque place).
+
+**Vérifié** : `tests/engine/personnages-pieces.test.mjs` (les pièces proposées sont celles dessinées ; les tenues
+valides et refusées ; chacune assemblée dans les 117 cases, adulte et enfant ; le short, les bottes, le bouclier, le
+balai, le heaume, les moufles) ; une tenue sans pièce s'assemble comme avant (`personnages-apparence`,
+`personnages-planches` inchangés) ; dans Chromium, l'armoire (les vignettes, le miroir), la tenue de sorcière enfilée,
+sur la carte et dans le médaillon.
+
+**Limites du lot 1** : les jambes gardent leur forme (les genouillères des jambières, le revers d'un pantalon ne se
+voient que par leurs couleurs) ; le chapeau de sorcière descend sur les yeux (dessiné ainsi) ; la montre et le sifflet
+font quelques pixels. **Suite** : d'autres lots (`tenues.LOTS`), des pièces à trouver ou à acheter.
