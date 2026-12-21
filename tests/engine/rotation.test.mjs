@@ -15,8 +15,8 @@ import {
 import { assert, assertEqual, garden, test } from './aide.mjs';
 
 const B = DATA.ATELIER.BLOCS;
-// Les meubles qui se posent au sol (les tableaux s'accrochent à un mur)
-const MEUBLES = Object.keys(B).filter((k) => B[k].meuble && B[k].sur !== 'mur' && !B[k].gestionnaire && !B[k].arrosage && !B[k].pupitre); // (le gestionnaire de coffres, la station d'arrosage, le pupitre du chef ne tournent pas)
+// Les meubles qui se posent au sol (les tableaux s'accrochent à un mur ; un bol, une chope se posent sur une table)
+const MEUBLES = Object.keys(B).filter((k) => B[k].meuble && B[k].sur !== 'mur' && B[k].sur !== 'table' && !B[k].gestionnaire && !B[k].arrosage && !B[k].pupitre); // (le gestionnaire de coffres, la station d'arrosage, le pupitre du chef ne tournent pas)
 const TABLEAUX = Object.keys(B).filter((k) => B[k].meuble && B[k].sur === 'mur');
 
 // Une partie au niveau maximal, avec le foyer (une pièce close de 8 × 6 cases, ses paillasses en haut).

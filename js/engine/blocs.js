@@ -79,6 +79,32 @@ export function blocDessus(state, tile) {
   return blocsDessusPoses(state)[tile] || null;
 }
 
+// Les objets qui se posent sur une table (ATELIER.BLOCS[].sur : « table » : un bol, une chope, une lanterne…) : sur une
+// case d'un meuble qui a un dessus (ATELIER.BLOCS[].plateau : la hauteur de ce dessus, en px au-dessus du bas de la
+// case ; plateauCases : les rangs de son emprise qui en prennent un, toutes si absent), un objet par case
+// (state.blocsDessus, comme un tableau sur son mur). → { case du meuble, sorte, dy } ou null.
+export function tableSous(state, tile) {
+  const c = blocAt(state, tile) ? tile : casesCouvertes(state).get(tile);
+  if (c === undefined) return null;
+  const sorte = blocAt(state, c), s = sorteDe(sorte);
+  if (!s || !s.plateau) return null;
+  if (s.plateauCases) {
+    const em = empriseMeuble(state, sorte, c, sensBloc(state, c)) || [c];
+    if (!s.plateauCases.some((i) => em[i] === tile)) return null;
+  }
+  return { case: c, sorte, dy: s.plateau };
+}
+
+// Les cases du meuble de `c` (sa case) où un objet est posé sur lui.
+export function objetsSurTable(state, c) {
+  const sorte = blocAt(state, c);
+  if (!sorte) return [];
+  return (empriseMeuble(state, sorte, c, sensBloc(state, c)) || [c]).filter((t) => {
+    const d = sorteDe(blocDessus(state, t));
+    return !!(d && d.sur === 'table');
+  });
+}
+
 // Les fenêtres percées dans un mur : { [case]: sorte du mur } (state.fenetres). Une fenêtre se
 // perce dans un mur de n'importe quelle matière, qui reste autour d'elle (la carte la dessine
 // dans ce mur) : reprise, elle laisse son mur. Une fenêtre posée seule (pas sur un mur) n'y est
@@ -1069,6 +1095,11 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
     if (r) return { ok: false, raison: r };
   }
   // ce qui s'accroche (un tableau sur un mur) : sans prendre de case
+  if (s.sur === 'table') {
+    if (!tableSous(state, tile)) return { ok: false, raison: `${s.nom} : à poser sur une table (ou un meuble qui a un dessus libre).` };
+    if (blocDessus(state, tile)) return { ok: false, raison: 'Il y a déjà quelque chose dessus.' };
+    return { ok: true };
+  }
   if (s.sur) {
     const sous = sorteDe(s.sur), b = sorteDe(blocAt(state, tile));
     // (un tableau : sur un mur, quel qu'il soit)
@@ -1329,6 +1360,8 @@ export function reprendreBloc(state, tile, opts) {
   const dessus = blocDessus(state, tile), bloc = blocAt(state, tile);
   const sorte = dessus || bloc || solAt(state, tile);
   if (!sorte) return fail('Il n\'y a pas de bloc ici.');
+  // (une table : ce qui est posé dessus d'abord)
+  if (!dessus && bloc && sorteDe(bloc) && sorteDe(bloc).plateau && objetsSurTable(state, tile).length) return fail(`${sorteDe(bloc).nom} : reprends d'abord ce qui est posé dessus.`);
   // un mur rehaussé, une colonne du silo : le bloc du dessus d'abord
   // (au-dessus d'une fenêtre ou d'une porte : un bloc de la matière posée au-dessus)
   if (!dessus && bloc && hauteurEmpilee(state, tile) > 1) {
@@ -1435,6 +1468,8 @@ export function tournerBloc(state, tile, pas = 1) {
   const avant = sensBloc(state, tile);
   // (un meuble rond, ou d'une case : son emprise ne change pas, il tourne sur place)
   const { largeur, hauteur } = mesuresMeuble(sorte, 0);
+  // (une table qui change d'emprise en tournant : ce qui est posé dessus d'abord)
+  if (tourne !== 'symetrique' && (largeur > 1 || hauteur > 1) && objetsSurTable(state, tile).length) return fail(`${sorteDe(sorte).nom} : reprends d'abord ce qui est posé dessus pour la tourner.`);
   for (let k = 1; k <= 3; k++) {
     const sens = (((avant + k * (pas < 0 ? 1 : 3)) % 4) + 4) % 4;
     if (tourne === 'symetrique' || (largeur === 1 && hauteur === 1) || sens % 2 === avant % 2) {

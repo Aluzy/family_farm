@@ -849,8 +849,20 @@ marmite, l'ardoise du menu, le panneau d'affichage, le porte-parapluies, deux pl
 mur, les ustensiles suspendus, le menu mural et deux guirlandes de fanions ; trois tapis. Le menuisier les fait (ses
 recettes, `village.json` `PRIX.ARTISANS`, commerce `scierie`) ; les tapis se cousent aussi à la mercerie. Elles ne
 servent à rien d'autre (leurs tables n'ont pas de places : les villageois s'attablent aux tables et aux sièges de
-`BLOCS_SALLE`) ; elles tournent en miroir (`tourne: "symetrique"`). Les objets qui se posent sur une table (bols,
-chopes, bougies, lanterne, corbeille de pain) viendront ensuite, avec leur règle de pose.
+`BLOCS_SALLE`) ; elles tournent en miroir (`tourne: "symetrique"`).
+
+**Sur une table** (`ATELIER.BLOCS[].sur: "table"`, `blocs.js` `tableSous`) : dix-neuf objets de la même planche se posent
+sur le dessus d'une table, une case par objet, dans la couche `blocsDessus` (comme un tableau sur un mur) : quatre bols
+de soupe, deux assiettes, la chope et la tasse en bois, la tasse, le gobelet, deux lanternes, les bougeoirs, le mortier,
+la corbeille de pain, la caisse, les chopes de bière, la planche à pain et les pains sur leur planche. Le menuisier les
+fait (`PRIX.ARTISANS`, commerce `scierie`) ; ce sont des meubles de la maison (leur bonheur, `data/meubles.json`, pièce
+cuisine). Un meuble a un dessus libre quand il porte `plateau` (la hauteur de son dessus en pixels, depuis le pied de
+la case) et, s'il ne s'offre pas tout entier, `plateauCases` (les cases de son emprise qui reçoivent un objet) : la table
+(sa case de gauche, le reste porte déjà son couvert), la table à bancs, la table de taverne (toutes leurs cases), la
+table ronde (sa case du milieu). Par terre, sur une case déjà prise ou sur un meuble sans dessus, la pose est refusée.
+Un objet ne monte pas à l'étage (`ETAGE_BLOCS`). On reprend d'abord les objets avant la table (`reprendreBloc`) ; une
+table chargée de plusieurs cases ne tourne pas, sauf en miroir. La scène (`chantier.js` `syncSurTables`) pose l'objet
+à la hauteur du plateau, plus haut de 10 px par rangée vers le fond (la projection, `BLOCS_CARTE.plateau.fond`).
 
 **Le pupitre du chef** (`ATELIER.BLOCS.pupitre_chef`, fabriqué à l'Atelier : 10 planches et 2 lingots de fer ; un seul,
 `unique`) ne se pose que dans la salle du restaurant (`blocs.js` `refusGenre`, `pupitreDuChef`). Tant qu'il y est, le

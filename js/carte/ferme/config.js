@@ -451,6 +451,8 @@ const CULTURE_MONTE = 0;
     // membre de la famille assis sur une chaise (js/famille-ferme.js) : ses pieds à `assisDy` px
     // au-dessus du bas de la case de la chaise
     litPieds: 27, tableau: { dy: 10 }, assisDy: 3,
+    // ce qui est posé sur une table (syncSurTables) : son dessus monte de `fond` px par rangée vers le fond (10/16 de 16)
+    plateau: { fond: 10 },
     // les papiers peints (js/engine/papiers.js ; scripts/carte/papiers_peints.py) : une image de 16 × 30 par
     // motif, sur la face du mur du fond d'une pièce (les 30 px du bas de l'image du mur), `dz` devant lui
     // (derrière un tableau accroché, BLOCS_CARTE.tableau : y + 0.5) ; ils s'effacent avec lui (stepMurs)
@@ -637,6 +639,10 @@ const CULTURE_MONTE = 0;
     'tonneau_robinet', 'fontaine_eau', 'marmite', 'ardoise_menu', 'menu_mural', 'panneau_affichage', 'porte_parapluies',
     'tapis_long', 'tapis_frange', 'tapis_brode', 'plante_fougere_pot', 'plante_palme_pot', 'tonneau_fleuri',
     'tonneau_fleuri_mauve', 'fanions', 'fanions_bleus',
+    // (ce qui se pose sur une table : la même planche)
+    'bol_soupe', 'bol_soupe_tomate', 'bol_veloute', 'bol_porridge', 'assiette_salade', 'assiette_omelette', 'chope_bois',
+    'tasse_bois', 'tasse', 'gobelet', 'lanterne_table', 'lanterne_cuivre', 'bougeoirs', 'mortier', 'corbeille_pain', 'caisse',
+    'chopes_biere', 'planche_pain', 'pains_planche',
     // le distributeur de grain et sa mangeoire (scripts/batiments/distributeur.py ; leur image
     // suit le blé qu'ils contiennent)
     'distributeur_0', 'distributeur_1', 'distributeur_2', 'distributeur_3', 'distributeur_4',

@@ -503,6 +503,31 @@
       for (const [c, e] of M) if (!seen.has(c)) { e.img.destroy(); M.delete(c); }
     },
 
+    // Ce qui est posé sur une table (modèle.surTables : [{ case, dessin, table (la case de la table), dy }]) : sur son
+    // dessus (dy px au-dessus du bas de la case de devant de la table, ATELIER.BLOCS[].plateau, et FOND px plus haut
+    // par rangée vers le fond), juste devant la table.
+    syncSurTables(list) {
+      if (!this.surTables) this.surTables = new Map();
+      const M = this.surTables, cols = this.grid.cols, seen = new Set();
+      for (const t of list || []) {
+        const key = 'meuble_' + t.dessin;
+        if (!this.textures.exists(key)) continue;
+        seen.add(t.case);
+        const table = this.blocks && this.blocks.get(t.table);
+        // (une rangée vers le fond : le dessus monte de FOND px, pas d'une case entière ; la vue de haut à 45°)
+        const rang = Math.floor(t.table / cols), fond = rang - Math.floor(t.case / cols);
+        const x = (t.case % cols) * T + T / 2, y = (rang + 1) * T - t.dy - fond * BLOCS_CARTE.plateau.fond;
+        const z = (table ? table.img.depth : (rang + 1) * T) + 0.2;
+        let e = M.get(t.case);
+        if (e && (e.key !== key || e.y !== y || e.z !== z)) { e.img.destroy(); e = null; }
+        if (!e) {
+          e = { key, y, z, img: this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(z) };
+          M.set(t.case, e);
+        }
+      }
+      for (const [c, e] of M) if (!seen.has(c)) { e.img.destroy(); M.delete(c); }
+    },
+
     // Les rosiers grimpants (modèle.grimpants : [{ case, coloris }], la case de leur mur) : sur la face du
     // mur, aussi hauts que lui (une image par bloc de sa hauteur, BLOCS_CARTE.etage.dy px plus haut à chaque
     // bloc, comme le mur rehaussé), juste devant lui ; chaque image s'efface avec le bloc du mur qu'elle

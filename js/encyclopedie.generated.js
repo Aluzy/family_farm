@@ -610,6 +610,101 @@ export const ENCYCLOPEDIE = {
         "🎏‍🟧 Guirlande de fanions bleus",
         "1 tissu de laine, 2 fibre",
         "dès l'ouverture"
+       ],
+       [
+        "🍜‍🟥 Bol de soupe",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🍜‍🟧 Bol de soupe de tomate",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🍜‍🟨 Bol de velouté",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🍜‍🟩 Bol de porridge",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🍽‍🟫 Assiette de salade",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🍳‍🟨 Assiette d'omelette",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🥤‍🟧 Chope de bois",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🫖‍🟥 Tasse de bois",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🫖‍🟧 Tasse",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🥤‍🟨 Gobelet",
+        "1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🏮‍🟨 Petite lanterne",
+        "1 lingot de fer, 1 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🏮‍🟩 Lanterne de cuivre",
+        "1 lingot de cuivre, 1 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🕯‍🟥 Bougeoirs",
+        "1 lingot de cuivre, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🥥‍🟥 Mortier et pilon",
+        "2 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "🧺‍⬛ Corbeille de pain",
+        "3 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🧾‍🟥 Caisse enregistreuse",
+        "2 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "🍻‍🟥 Chopes de bière",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🥨‍🟥 Planche à pain",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🫓‍🟥 Pains sur leur planche",
+        "2 planche",
+        "dès l'ouverture"
        ]
       ]
      }
@@ -3037,7 +3132,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 29 autres"
+         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 33 autres"
         ],
         [
          "Prix de vente",
@@ -4872,6 +4967,82 @@ export const ENCYCLOPEDIE = {
        [
         "🎏‍🟧 Guirlande de fanions bleus",
         "La scierie (le menuisier) : 1 tissu de laine, 2 fibre"
+       ],
+       [
+        "🍜‍🟥 Bol de soupe",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🍜‍🟧 Bol de soupe de tomate",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🍜‍🟨 Bol de velouté",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🍜‍🟩 Bol de porridge",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🍽‍🟫 Assiette de salade",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🍳‍🟨 Assiette d'omelette",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🥤‍🟧 Chope de bois",
+        "La scierie (le menuisier) : 1 planche"
+       ],
+       [
+        "🫖‍🟥 Tasse de bois",
+        "La scierie (le menuisier) : 1 planche"
+       ],
+       [
+        "🫖‍🟧 Tasse",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🥤‍🟨 Gobelet",
+        "La scierie (le menuisier) : 1 pierre"
+       ],
+       [
+        "🏮‍🟨 Petite lanterne",
+        "La scierie (le menuisier) : 1 lingot de fer, 1 fibre"
+       ],
+       [
+        "🏮‍🟩 Lanterne de cuivre",
+        "La scierie (le menuisier) : 1 lingot de cuivre, 1 fibre"
+       ],
+       [
+        "🕯‍🟥 Bougeoirs",
+        "La scierie (le menuisier) : 1 lingot de cuivre, 2 fibre"
+       ],
+       [
+        "🥥‍🟥 Mortier et pilon",
+        "La scierie (le menuisier) : 2 pierre"
+       ],
+       [
+        "🧺‍⬛ Corbeille de pain",
+        "La scierie (le menuisier) : 3 fibre"
+       ],
+       [
+        "🧾‍🟥 Caisse enregistreuse",
+        "La scierie (le menuisier) : 2 lingot de fer"
+       ],
+       [
+        "🍻‍🟥 Chopes de bière",
+        "La scierie (le menuisier) : 1 planche"
+       ],
+       [
+        "🥨‍🟥 Planche à pain",
+        "La scierie (le menuisier) : 1 planche"
+       ],
+       [
+        "🫓‍🟥 Pains sur leur planche",
+        "La scierie (le menuisier) : 2 planche"
        ]
       ]
      }
@@ -9670,7 +9841,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 53 autres"
+         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 62 autres"
         ],
         [
          "Prix de vente",
@@ -9802,7 +9973,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 46 autres"
+         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 48 autres"
         ],
         [
          "Prix de vente",
@@ -9821,7 +9992,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 6 autres"
+         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 8 autres"
         ],
         [
          "Prix de vente",
@@ -9889,7 +10060,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 123 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 128 autres"
         ],
         [
          "Prix de vente",
