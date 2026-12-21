@@ -415,6 +415,17 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   recette sur une pelle à pain ; la tablette de l'âtre en bas) et **la cuisinière de fonte** pour la cuisine (son
   dessus et ses feux, l'un allumé, le titre à côté ; la façade noire et ses joncs chromés ; la recette derrière la
   vitre du four, éclairée ; les manettes en bas).
+  **L'armoire est la garde-robe du personnage principal** : un appui sur une armoire posée (l'armoire de chêne,
+  l'armoire peinte ou l'armoire à glace, vendues par la menuiserie) ouvre **l'armoire ouverte** (`js/ui/armoire.js`,
+  `assets/ui/armoire_*.png` : la corniche et son fronton en coquille, la tringle de laiton et ses cintres, le fond de
+  noyer entre les portes ouvertes, le tiroir et les pieds en boule en bas). En haut, **un miroir** où il marche dans la
+  tenue essayée, de face, de profil et de dos ; dessous, sur des étagères, les choix de **la tenue** (le haut et son
+  motif, le bas, le couvre-chef et sa couleur, les accessoires) et « 🎲 Au hasard » ; rien ne change avant
+  « ✨ Enfiler cette tenue ». **La tenue ne se choisit qu'à l'armoire** : la fenêtre « Modifier » du personnage
+  principal (« 🎨 Apparence » de sa fiche) ne garde que son identité (peau, yeux, cheveux, coupe, barbe, signes), et un
+  autre personnage du catalogue lui laisse la tenue qu'il porte. (Les autres membres de la famille gardent la tenue
+  dans leur fenêtre « Modifier » ; l'accueil d'une nouvelle partie aussi.) De nouvelles tenues se dessinent sur
+  **la planche des tenues** (`scripts/personnage/planche_tenues.py`, docs/personnage-couches.md § 15).
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
   (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
   `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente

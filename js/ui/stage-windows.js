@@ -36,6 +36,7 @@ import { renderPaturage, renderPoulailler, renderSilo } from './elevage.js';
 import { renderFridgeCard, renderSerre, renderVerger } from './serre-verger-frigo.js';
 import { renderAteliers, renderMoulin, renderRecettes, renderStationFenetre } from './cuisine.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
+import { ARMOIRES, nouvelEssayage, renderArmoire } from './armoire.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
 import { fermerSac, sacBarHtml } from './sac.js';
@@ -241,7 +242,7 @@ let fourTab = 'aliments';
 //   onglets  : rangée d'onglets fixe, sous le titre ;
 //   ok       : la fenêtre (et son bâtiment sur la carte) existe-t-elle à ce stade de la partie ?
 //   cadre    : la fenêtre d'un bloc, dans la matière du bloc (le coffre, l'établi, la station d'arrosage, le
-//              réfrigérateur, le four, la cuisinière ; css/jeu.css
+//              réfrigérateur, le four, la cuisinière, l'armoire ; css/jeu.css
 //              « les fenêtres des blocs », scripts/ui/fenetres.py) : son haut, son corps qui s'allonge, son bas.
 export const STAGE_WINDOWS = {
   maison: {
@@ -324,6 +325,12 @@ export const STAGE_WINDOWS = {
   coffre: {
     nom: 'Coffre', icone: '🧰', ok: () => sortePosee(state, 'coffre') || sortePosee(state, 'coffre_construction'), flottante: true, cadre: 'coffre',
     corps: () => renderCoffre(),
+  },
+  // L'armoire (un appui sur l'une des trois armoires posées ; js/ui/armoire.js) : la garde-robe du personnage
+  // principal, un miroir et les choix de sa tenue.
+  armoire: {
+    nom: 'Armoire', icone: DATA.OBJETS.meuble_armoire_chene.icone, ok: () => ARMOIRES.some((b) => sortePosee(state, b)), flottante: true, cadre: 'armoire',
+    corps: () => renderArmoire(),
   },
   // Le gestionnaire de coffres (un appui sur lui) : la grille de tous les coffres, puis le contenu de l'un d'eux.
   gestionnaire: {
@@ -491,6 +498,7 @@ export function openStageWindow(id) {
   // la Maison : ses onglets, ou les Installations s'il n'y en a pas
   if (id === 'maison') id = maisonOuInstallations();
   if (id === 'maison') maisonTab = maisonTabChoisi;
+  if (id === 'armoire' && stageWindow !== id) nouvelEssayage();
   if (stageWindow !== id) son(stageWindow ? 'onglet' : 'ouvre');
   stageWindow = id;
   stageReturn = null;

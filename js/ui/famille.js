@@ -23,6 +23,7 @@ import { closeModal, openModal } from './modal.js';
 import { renderFicheMembre } from './fiche-membre.js';
 import { apparenceDuCatalogue, apparencesPretes, chargerApparences, donneesApparence, plancheApparence, portraitMembre, vignetteApparence } from './apparence.js';
 import { tirerApparence } from '../engine/apparence.js';
+import { choisirTenue, enfilerTenue, tenueAuHasard } from './armoire.js';
 
 /* ---------- Famille ---------- */
 
@@ -157,6 +158,9 @@ function openMemberModal(id, personnaliser = false) {
     perso: memberPerso(m), // version 1.17 : son personnage, parmi ceux de son âge
     apparence: memberApparence(m), // étape E6 : son apparence à lui (null : son personnage)
     depart: false,
+    // (le personnage principal : sa tenue se change à l'armoire, js/ui/armoire.js ; ici, seulement son identité)
+    tenue: mainCharacter(state) === m ? (memberApparence(m) || {}).tenue || null : undefined,
+    persoAvant: memberPerso(m),
   };
   if (!apparencesPretes()) chargerApparences(syncMemberModal);
   // Version 1.2 : le membre peut quitter la famille, sauf s'il est le dernier, le
@@ -186,8 +190,9 @@ function openMemberModal(id, personnaliser = false) {
         <div class="perso-grid">${persos}</div>
       </div>
       <details class="member-field apparence-choix" id="apparence-details"${memberDraft.apparence || personnaliser ? ' open' : ''}>
-        <summary><strong>Personnaliser</strong> <span class="muted">(la peau, les yeux, la coiffure, la tenue…)</span></summary>
+        <summary><strong>Personnaliser</strong> <span class="muted">(la peau, les yeux, la coiffure${memberDraft.tenue === undefined ? ', la tenue…' : '…'})</span></summary>
         <div id="apparence-choix"></div>
+        ${memberDraft.tenue === undefined ? '' : '<p class="muted apparence-armoire">La tenue se change à l\'armoire, dans la maison.</p>'}
       </details>
       <p class="muted">Le prénom reste sur cet appareil, dans ta sauvegarde : il n'est jamais envoyé.</p>
       <p class="alert" id="member-error" role="alert" hidden></p>
@@ -217,13 +222,16 @@ function syncMemberModal() {
   const propre = d.apparence ? plancheApparence(d.apparence, d.enfant) : null;
   // l'aperçu : grand et vivant (il respire, il cligne des yeux), redessiné à chaque choix
   document.getElementById('member-preview-portrait').innerHTML = persoHtml(d.perso, d.enfant, 'member-preview-perso', d.id, propre);
+  // (le personnage principal, habillé de sa tenue : son personnage choisi tant que son identité est la sienne)
+  const memeIdentite = d.apparence && d.tenue !== undefined && apparencesPretes()
+    && JSON.stringify(d.apparence.identite) === JSON.stringify((apparenceDuCatalogue(d.perso, d.enfant) || {}).identite);
   for (const b of root.querySelectorAll('[data-action="member-perso"]')) {
-    const n = Number(b.dataset.perso);
-    b.setAttribute('aria-pressed', String(!d.apparence && n === d.perso));
-    b.classList.toggle('active', !d.apparence && n === d.perso);
+    const on = (!d.apparence || memeIdentite) && Number(b.dataset.perso) === d.perso;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('active', on);
   }
   const choix = document.getElementById('apparence-choix');
-  if (choix) choix.innerHTML = apparenceChoixHtml(d);
+  if (choix) choix.innerHTML = apparenceChoixHtml(d, 'member-apparence', d.tenue === undefined ? null : ['Identité']);
   // textContent : le prénom tapé s'affiche comme du texte, jamais comme du HTML
   document.getElementById('member-preview-name').textContent = typed || '…';
   const error = document.getElementById('member-error');
@@ -265,12 +273,14 @@ const FORMES = { 'identite.coupe': (a) => { a.tenue.couvre_chef = null; }, 'iden
 // pastilles (le nom choisi à côté du titre de l'attribut, chaque pastille son nom pour les lecteurs d'écran), les
 // formes en vignettes, le reste en puces ; en haut, « 🎲 Au hasard ». `action` : celle de ses boutons (la fenêtre
 // « Modifier » d'un membre, ou l'accueil d'une nouvelle partie, js/ui/depart.js) ; le hasard : `${action}-hasard`.
-export function apparenceChoixHtml(d, action = 'member-apparence') {
+// `groupes` : les titres des groupes montrés (rien : tous) ; l'armoire ne montre que la tenue, la fenêtre « Modifier »
+// du personnage principal que son identité.
+export function apparenceChoixHtml(d, action = 'member-apparence', groupes = null) {
   if (!apparencesPretes()) return '<p class="muted">Un instant…</p>';
   const A = DATA.FAMILLE.PROFIL.APPARENCE, K = donneesApparence().K;
   const actuelle = d.apparence || apparenceDuCatalogue(d.perso, d.enfant);
   const hasard = `<button type="button" class="btn primary apparence-hasard" data-action="${action}-hasard">🎲 Au hasard</button>`;
-  return hasard + CHAMPS_APPARENCE.map(([titre, champs]) => `<fieldset class="apparence-groupe"><legend>${titre}</legend>${champs.map(([champ, nom, options, couleur, plusieurs]) => {
+  return hasard + CHAMPS_APPARENCE.filter(([titre]) => !groupes || groupes.includes(titre)).map(([titre, champs]) => `<fieldset class="apparence-groupe"><legend>${titre}</legend>${champs.map(([champ, nom, options, couleur, plusieurs]) => {
     const choix = options(A, d.enfant);
     if (!choix) return '';
     const valeur = actuelle ? lireChamp(actuelle, champ) : undefined;
@@ -320,8 +330,19 @@ export function appliquerChoixApparence(d, champ, valeur) {
 }
 
 function choisirApparence(champ, valeur) {
+  if (memberDraft && memberDraft.tenue !== undefined && champ.startsWith('tenue.')) return;
   appliquerChoixApparence(memberDraft, champ, valeur);
   syncMemberModal();
+}
+
+// Le personnage principal garde sa tenue (elle se change à l'armoire) : un autre personnage du catalogue, ou une
+// identité tirée au hasard, l'habillent de celle qu'il porte (sa tenue à lui ; sinon celle de son personnage d'avant).
+function gardeTenue(d) {
+  if (!d || d.tenue === undefined || !apparencesPretes()) return;
+  if (!d.tenue) d.tenue = (apparenceDuCatalogue(d.persoAvant || d.perso, d.enfant) || {}).tenue || null;
+  if (!d.tenue) return;
+  const identite = d.apparence ? d.apparence.identite : (apparenceDuCatalogue(d.perso, d.enfant) || {}).identite;
+  if (identite) d.apparence = { identite, tenue: JSON.parse(JSON.stringify(d.tenue)) };
 }
 
 // « Enregistrer » : le moteur vérifie tout ; en cas de refus la fenêtre reste
@@ -628,18 +649,24 @@ registerActions({
   },
   'member-perso': (target) => {
     if (memberDraft) { memberDraft.perso = Number(target.dataset.perso); memberDraft.apparence = null; }
+    gardeTenue(memberDraft);
     syncMemberModal();
   },
   // ----- étape E6 du chantier « couches » : l'apparence attribut par attribut -----
+  // (dans l'armoire, js/ui/armoire.js, ces trois boutons habillent le personnage principal)
   'member-apparence': (target) => {
-    choisirApparence(target.dataset.champ, target.dataset.valeur);
+    if (target.closest('.cadre-armoire')) choisirTenue(target.dataset.champ, target.dataset.valeur);
+    else choisirApparence(target.dataset.champ, target.dataset.valeur);
   },
-  'member-apparence-hasard': () => {
+  'member-apparence-hasard': (target) => {
+    if (target.closest('.cadre-armoire')) return tenueAuHasard();
     apparenceAuHasard(memberDraft);
+    gardeTenue(memberDraft);
     syncMemberModal();
   },
-  'member-save': () => {
-    saveMemberModal();
+  'member-save': (target) => {
+    if (target.closest('.cadre-armoire')) enfilerTenue();
+    else saveMemberModal();
   },
   // ----- version 1.2 : composition de la famille, animaux de compagnie -----
   'member-add': (target) => {
