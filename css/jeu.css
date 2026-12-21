@@ -3285,7 +3285,8 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
    s'allonge sous le contenu (un motif qui se répète, calé sur le bas), le bas. Le coffre ouvert : le couvercle levé,
    des casiers, une planche de séparation pour le sac, la case choisie sur une plaque de laiton ; l'établi : un
    plateau de chêne, des cases taillées dedans, la recette sur une feuille clouée, l'étau dessous ; la station
-   d'arrosage : des plaques de cuivre rivetées, son nom sur une plaque de laiton, la jauge dans une verrière. */
+   d'arrosage : des plaques de cuivre rivetées, son nom sur une plaque de laiton, la jauge dans une verrière ; le
+   réfrigérateur ouvert, le four de pierres et sa gueule, la cuisinière de fonte. */
 .stage-window.cadre {
   width: 344px; max-width: 100%; max-height: min(88vh, 760px); max-height: min(88dvh, 760px); overflow: visible;
   border: 0; border-radius: 0; background: none; box-shadow: none;
@@ -3408,6 +3409,95 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 }
 .stage-window.cadre-station .station-jauge .compost-jauge > span { background: url('../assets/ui/station_engrais.png') 0 0 / 32px 16px repeat-x; }
 .stage-window.cadre-station .station-jauge .num { margin: -2px auto 0; }
+
+.stage-window.cadre .window-tabs { padding: 2px 18px 6px; border: 0; background: var(--corps) 0 0 / 344px var(--corps-h) repeat-y; }
+.stage-window.cadre .plats-grille { grid-template-columns: repeat(6, 48px); gap: 4px; }
+.stage-window.cadre .plat-case { width: 48px; height: 48px; border: 0; border-radius: 0; box-shadow: none; background: var(--case) 0 0 / 48px 48px; image-rendering: pixelated; }
+.stage-window.cadre .plat-case.choisi::after {
+  content: ''; position: absolute; inset: -4px; pointer-events: none;
+  background: url('../assets/ui/sacoche_case_choisie.png') 0 0 / 56px 56px; image-rendering: pixelated;
+}
+.stage-window.cadre :is(.prep-ico, .prep-place) { border: 0; border-radius: 0; background: var(--case) 0 0 / 100% 100%; image-rendering: pixelated; }
+.stage-window.cadre .section-title { margin: 8px 0 6px; color: var(--text); }
+.stage-window.cadre .fiche-recette { margin-top: 8px; border-radius: 0; background: none; text-shadow: none; }
+
+/* (le réfrigérateur ouvert : sa porte d'émail blanc, le dedans givré éclairé par la lampe ; les cases sur des
+   clayettes de verre ; « Ranger au frais » dans le bac à légumes ; ses cartes séparées par une clayette) */
+.stage-window.cadre-frigo {
+  --haut: url('../assets/ui/frigo_haut.png'); --haut-h: 88px; --tete: 10px 12px 0 22px;
+  --corps: url('../assets/ui/frigo_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/frigo_bas.png'); --bas-h: 60px;
+  --case: url('../assets/ui/frigo_case.png');
+  --text: #1e3046; --text-muted: #4a6078; --ombre-texte: rgba(255, 255, 255, 0.75);
+}
+.stage-window.cadre-frigo .window-head h2 { align-self: flex-start; margin-top: 8px; }
+.stage-window.cadre-frigo :is(.btn, .window-head .icon-btn) {
+  background: #eef2f6; color: #1e3046; border-color: #1e3046; box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #9aa8ba;
+}
+.stage-window.cadre-frigo .btn.primary { background: #bfe4f4; box-shadow: inset 2px 2px 0 #f0fbff, inset -2px -2px 0 #6aa0c0; }
+.stage-window.cadre-frigo .frigo-plus .inv-slot-icon { color: #1e3046; }
+.stage-window.cadre-frigo .frigo-tiroir {
+  margin: 8px -6px; padding: 0 4px; border: 16px solid transparent;
+  border-image: url('../assets/ui/frigo_bac.png') 10 fill / 20px / 0 repeat; color: #1a3a34; --text: #1a3a34; --text-muted: #2e5a50;
+}
+.stage-window.cadre-frigo .frigo-tiroir .inv-slots { grid-template-columns: repeat(5, 48px); justify-content: center; }
+.stage-window.cadre-frigo .frigo-tiroir .chip { background: rgba(255, 255, 255, 0.5); border-color: #4a8a7a; color: #1a3a34; }
+.stage-window.cadre-frigo .cards .card { padding-top: 8px; border-top: 2px solid #f4fcff; box-shadow: 0 -2px 0 #8ac0dc; }
+.stage-window.cadre-frigo .chip { background: rgba(255, 255, 255, 0.55); border-color: #8aa8c0; color: #1e3046; }
+.stage-window.cadre-frigo .bar { background: #c8d8e4; border-color: #4a6078; }
+.stage-window.cadre-frigo .bar-fill { background: #6ec0e8; }
+
+/* (le four : un mur de pierres sèches ; la fournée cuit dans sa gueule, l'arc de claveaux, les braises, la sole ;
+   les plats dans des niches de briques ; la recette sur une pelle à pain ; en bas, la tablette de l'âtre) */
+.stage-window.cadre-four {
+  --haut: url('../assets/ui/four_haut.png'); --haut-h: 64px; --tete: 14px 12px 0 18px;
+  --corps: url('../assets/ui/four_corps.png'); --corps-h: 36px;
+  --bas: url('../assets/ui/four_bas.png'); --bas-h: 56px;
+  --case: url('../assets/ui/four_case.png');
+  --text: #fff0dc; --text-muted: #e8c8a0; --ombre-texte: #1a0e08;
+}
+.stage-window.cadre-four :is(.btn, .window-head .icon-btn) { background: #e8862c; color: #2a1206; border-color: #1a0e08; box-shadow: inset 2px 2px 0 #ffc078, inset -2px -2px 0 #8a3a10; }
+.stage-window.cadre-four .btn.primary { background: #f4a040; box-shadow: inset 2px 2px 0 #ffd8a0, inset -2px -2px 0 #9a4a14; }
+.stage-window.cadre-four .subtab-btn { min-height: 36px; border: 2px solid #1a0e08; border-radius: 6px; background: rgba(26, 14, 8, 0.6); color: var(--text); text-shadow: 0 1px 0 #1a0e08; }
+.stage-window.cadre-four .subtab-btn.active { background: #e8862c; color: #2a1206; text-shadow: none; box-shadow: inset 2px 2px 0 #ffc078, inset -2px -2px 0 #8a3a10; }
+.stage-window.cadre-four .prep {
+  margin: 0 0 4px; padding: 0 16px; border-style: solid; border-color: transparent; border-width: 40px 0 50px;
+  border-image: url('../assets/ui/four_gueule.png') 34 0 30 fill / 68px 0 60px / 0 stretch repeat;
+}
+.stage-window.cadre-four .prep-encours { padding: 2px 0; border: 0; border-radius: 0; background: none; }
+.stage-window.cadre-four .bar { background: #3a1c10; border-color: #1a0e08; }
+.stage-window.cadre-four .bar-fill { background: #ff9a30; }
+.stage-window.cadre-four .fiche-recette {
+  padding: 0 4px; border: 18px solid transparent; color: #2e1c0c; --text: #2e1c0c; --text-muted: #6a4a28;
+  border-image: url('../assets/ui/four_pelle.png') 12 fill / 24px / 0 repeat;
+}
+.stage-window.cadre-four .fiche-recette :is(.muted, .hint) { color: #6a4a28; }
+.stage-window.cadre-four .fiche-ingr .ingr { border-color: #8a6a3a; background: rgba(255, 244, 220, 0.6); color: #2e1c0c; }
+.stage-window.cadre-four .fiche-ingr .ingr.manque { border-color: #b23a25; background: rgba(255, 220, 200, 0.6); }
+
+/* (la cuisinière de fonte : le dessus et ses feux, l'un allumé, le titre à côté ; la façade noire et ses joncs
+   chromés ; la recette derrière la vitre du four, éclairée ; en bas, les manettes) */
+.stage-window.cadre-cuisine {
+  --haut: url('../assets/ui/cuisine_haut.png'); --haut-h: 88px; --tete: 10px 12px 0 140px;
+  --corps: url('../assets/ui/cuisine_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/cuisine_bas.png'); --bas-h: 64px;
+  --case: url('../assets/ui/cuisine_case.png');
+  --text: #f4f0e8; --text-muted: #c0bcb4; --ombre-texte: #08080c;
+}
+.stage-window.cadre-cuisine .window-head h2 { align-self: flex-start; margin-top: 18px; }
+.stage-window.cadre-cuisine .window-head h2 > span[aria-hidden] { display: none; }   /* (les feux disent déjà la cuisinière) */
+.stage-window.cadre-cuisine :is(.btn, .window-head .icon-btn) { background: #e4e6ec; color: #1a1a22; border-color: #08080c; box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #8a8e9a; }
+.stage-window.cadre-cuisine .btn.primary { background: #ffd070; box-shadow: inset 2px 2px 0 #fff0c0, inset -2px -2px 0 #b07a20; }
+.stage-window.cadre-cuisine .prep-encours { border: 2px solid #8a90a0; border-radius: 4px; background: rgba(0, 0, 0, 0.3); }
+.stage-window.cadre-cuisine .bar { background: #26262e; border-color: #08080c; }
+.stage-window.cadre-cuisine .bar-fill { background: #ffb040; }
+.stage-window.cadre-cuisine .fiche-recette {
+  padding: 0 4px; border: 14px solid transparent; color: #3a1c04; --text: #3a1c04; --text-muted: #6a3a0c;
+  border-image: url('../assets/ui/cuisine_vitre.png') 8 fill / 16px / 0 repeat;
+}
+.stage-window.cadre-cuisine .fiche-recette :is(.muted, .hint) { color: #6a3a0c; }
+.stage-window.cadre-cuisine .fiche-ingr .ingr { border-color: #a0702a; background: rgba(255, 250, 220, 0.55); color: #3a1c04; }
+.stage-window.cadre-cuisine .fiche-ingr .ingr.manque { border-color: #b23a25; background: rgba(255, 220, 200, 0.6); }
 
 /* (la bascule sac / poche à graines, à côté de « tout ranger ») */
 .sac-boutons { display: flex; gap: 6px; flex: none; }
