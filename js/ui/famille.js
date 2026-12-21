@@ -250,13 +250,19 @@ const CHAMPS_APPARENCE = [
     ['identite.pilosite', 'Barbe', (A, enfant) => (enfant ? null : { '': 'Aucune', ...A.PILOSITE })],
     ['identite.signes', 'Signes', (A) => A.SIGNES, null, true],
   ]],
+  // (les pièces de tenue, APPARENCE.PIECES : un haut, un bas, des chaussures, des couvre-chefs, des accessoires ; la
+  // couleur de la chemise, de la salopette, du couvre-chef ne se choisit que pour eux)
   ['Tenue', [
-    ['tenue.haut.tissu', 'Haut', (A) => A.TISSU, (K, v) => K.palettes.tissus[v].clair],
-    ['tenue.haut.motif', 'Motif', (A) => ({ '': 'Uni', ...A.MOTIF })],
-    ['tenue.bas.tissu', 'Bas', (A) => A.BAS, (K, v) => K.palettes.bas[v].teinte],
-    ['tenue.couvre_chef', 'Sur la tête', (A, enfant) => ({ '': 'Rien', ...A.COUVRE_CHEF[enfant ? 'enfant' : 'adulte'] })],
-    ['tenue.accessoire', 'Couleur du couvre-chef', (A) => A.ACCESSOIRE, (K, v) => K.palettes.accessoires[v]],
-    ['tenue.accessoires', 'Accessoires', (A) => A.ACCESSOIRES, null, true],
+    ['tenue.haut.piece', 'Haut', (A) => ({ '': 'Chemise', ...A.PIECES.haut })],
+    ['tenue.haut.tissu', 'Couleur de la chemise', (A) => A.TISSU, (K, v) => K.palettes.tissus[v].clair, false, (a) => !a.tenue.haut.piece],
+    ['tenue.haut.motif', 'Motif', (A) => ({ '': 'Uni', ...A.MOTIF }), null, false, (a) => !a.tenue.haut.piece],
+    ['tenue.bas.piece', 'Bas', (A) => ({ '': 'Salopette', ...A.PIECES.bas })],
+    ['tenue.bas.tissu', 'Couleur de la salopette', (A) => A.BAS, (K, v) => K.palettes.bas[v].teinte, false, (a) => !a.tenue.bas.piece],
+    ['tenue.chaussures', 'Chaussures', (A) => ({ '': 'Chaussures de cuir', ...A.PIECES.chaussures })],
+    ['tenue.couvre_chef', 'Sur la tête', (A, enfant) => ({ '': 'Rien', ...A.COUVRE_CHEF[enfant ? 'enfant' : 'adulte'], ...A.PIECES.couvre_chef })],
+    ['tenue.accessoire', 'Couleur du couvre-chef', (A) => A.ACCESSOIRE, (K, v) => K.palettes.accessoires[v], false,
+      (a) => !!a.tenue.couvre_chef && !DATA.FAMILLE.PROFIL.APPARENCE.PIECES.couvre_chef[a.tenue.couvre_chef]],
+    ['tenue.accessoires', 'Accessoires', (A) => ({ ...A.ACCESSOIRES, ...A.PIECES.accessoire }), null, true],
   ]],
 ];
 const lireChamp = (a, champ) => champ.split('.').reduce((o, k) => (o ? o[k] : undefined), a);
@@ -267,7 +273,19 @@ function ecrireChamp(a, champ, v) {
 
 // Les formes (la coupe, la barbe, le couvre-chef) : une vignette de la tête avec ce choix (js/ui/apparence.js,
 // vignetteApparence) ; `prepare` y retouche l'apparence (la coupe : sans couvre-chef, sinon on ne la verrait pas).
-const FORMES = { 'identite.coupe': (a) => { a.tenue.couvre_chef = null; }, 'identite.pilosite': null, 'tenue.couvre_chef': null };
+// (un vêtement : sans les accessoires, un balai ou un bouclier le cacheraient ; le bas et les chaussures sans la pièce
+// du haut, une robe les cacherait)
+const sansAccessoires = (a) => {
+  a.tenue.accessoires = [];
+};
+const jambesNues = (a) => {
+  a.tenue.haut.piece = null;
+  a.tenue.accessoires = [];
+};
+const FORMES = { 'identite.coupe': (a) => { a.tenue.couvre_chef = null; }, 'identite.pilosite': null, 'tenue.couvre_chef': null,
+  'tenue.haut.piece': sansAccessoires, 'tenue.bas.piece': jambesNues, 'tenue.chaussures': jambesNues };
+// (la partie du personnage que montre la vignette : la tête, ou le buste et les jambes pour un vêtement)
+const CADRES = { 'tenue.haut.piece': 'buste', 'tenue.bas.piece': 'jambes', 'tenue.chaussures': 'jambes' };
 
 // L'écran « Personnaliser » pour `d` ({ perso, enfant, apparence }), en trois sortes de choix : les couleurs en
 // pastilles (le nom choisi à côté du titre de l'attribut, chaque pastille son nom pour les lecteurs d'écran), les
@@ -280,9 +298,9 @@ export function apparenceChoixHtml(d, action = 'member-apparence', groupes = nul
   const A = DATA.FAMILLE.PROFIL.APPARENCE, K = donneesApparence().K;
   const actuelle = d.apparence || apparenceDuCatalogue(d.perso, d.enfant);
   const hasard = `<button type="button" class="btn primary apparence-hasard" data-action="${action}-hasard">🎲 Au hasard</button>`;
-  return hasard + CHAMPS_APPARENCE.filter(([titre]) => !groupes || groupes.includes(titre)).map(([titre, champs]) => `<fieldset class="apparence-groupe"><legend>${titre}</legend>${champs.map(([champ, nom, options, couleur, plusieurs]) => {
+  return hasard + CHAMPS_APPARENCE.filter(([titre]) => !groupes || groupes.includes(titre)).map(([titre, champs]) => `<fieldset class="apparence-groupe"><legend>${titre}</legend>${champs.map(([champ, nom, options, couleur, plusieurs, visible]) => {
     const choix = options(A, d.enfant);
-    if (!choix) return '';
+    if (!choix || (visible && actuelle && !visible(actuelle))) return '';
     const valeur = actuelle ? lireChamp(actuelle, champ) : undefined;
     const libelleActuel = plusieurs ? ((valeur || []).map((v) => choix[v]).filter(Boolean).join(', ') || 'aucun') : choix[valeur ?? ''] || '';
     const attrs = (v, on) => `data-action="${action}" data-champ="${champ}" data-valeur="${v}" aria-pressed="${on}"`;
@@ -299,7 +317,7 @@ export function apparenceChoixHtml(d, action = 'member-apparence', groupes = nul
           const a = JSON.parse(JSON.stringify(actuelle));
           ecrireChamp(a, champ, v === '' ? null : v);
           if (FORMES[champ]) FORMES[champ](a);
-          img = vignetteApparence(a, d.enfant);
+          img = vignetteApparence(a, d.enfant, CADRES[champ]);
         }
         return `<button type="button" class="vignette-apparence${estOn(v) ? ' active' : ''}" ${attrs(v, estOn(v))}>${img ? `<img src="${img}" alt="" width="16" height="16">` : ''}<span>${escapeHtml(libelle)}</span></button>`;
       }).join('');

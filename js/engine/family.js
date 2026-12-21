@@ -88,11 +88,24 @@ export function validApparence(a, enfant) {
   if (!t.haut || !t.bas || !dans(A.TISSU, t.haut.tissu) || !dans(A.BAS, t.bas.tissu)) return null;
   const motif = t.haut.motif ?? null, couvre = t.couvre_chef ?? null;
   if (motif !== null && !dans(A.MOTIF, motif)) return null;
-  if (couvre !== null && !dans(A.COUVRE_CHEF[age], couvre)) return null;
-  if (!dans(A.ACCESSOIRE, t.accessoire) || !liste(A.ACCESSOIRES, t.accessoires || [])) return null;
+  if (couvre !== null && !dans(A.COUVRE_CHEF[age], couvre) && !dans(A.PIECES.couvre_chef, couvre)) return null;
+  const accessoires = { ...A.ACCESSOIRES, ...A.PIECES.accessoire };
+  if (!dans(A.ACCESSOIRE, t.accessoire) || !liste(accessoires, t.accessoires || [])) return null;
+  // les pièces de tenue (l'armoire) : un haut, un bas, des chaussures ; absentes, la chemise, la salopette, les
+  // chaussures de cuir (et rien n'est écrit : une tenue sans pièce reste telle qu'avant)
+  const hautPiece = t.haut.piece ?? null, basPiece = t.bas.piece ?? null, chaussures = t.chaussures ?? null;
+  if (hautPiece !== null && !dans(A.PIECES.haut, hautPiece)) return null;
+  if (basPiece !== null && !dans(A.PIECES.bas, basPiece)) return null;
+  if (chaussures !== null && !dans(A.PIECES.chaussures, chaussures)) return null;
+  const tenue = {
+    haut: { tissu: t.haut.tissu, motif, ...(hautPiece ? { piece: hautPiece } : {}) },
+    bas: { tissu: t.bas.tissu, ...(basPiece ? { piece: basPiece } : {}) },
+    ...(chaussures ? { chaussures } : {}),
+    couvre_chef: couvre, accessoire: t.accessoire, accessoires: [...(t.accessoires || [])],
+  };
   return {
     identite: { peau: i.peau, yeux: i.yeux, cheveux: i.cheveux, coupe: i.coupe, pilosite, signes: [...(i.signes || [])] },
-    tenue: { haut: { tissu: t.haut.tissu, motif }, bas: { tissu: t.bas.tissu }, couvre_chef: couvre, accessoire: t.accessoire, accessoires: [...(t.accessoires || [])] },
+    tenue,
   };
 }
 

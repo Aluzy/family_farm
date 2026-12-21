@@ -10,6 +10,7 @@
    Les boutons reprennent les actions de l'apparence (js/ui/famille.js : member-apparence, member-apparence-hasard,
    member-save) : dans cette fenêtre, elles agissent sur l'essayage (choisirTenue, tenueAuHasard, enfilerTenue). */
 
+import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import { memberApparence, memberName, memberPerso, setMemberProfile } from '../engine/family.js';
 import { mainCharacter } from '../engine/depart.js';
@@ -105,12 +106,29 @@ export function choisirTenue(champ, valeur) {
   refresh();
 }
 
-// « 🎲 Au hasard » : une tenue tirée comme celles des habitants ; l'identité ne change pas.
+// « 🎲 Au hasard » : une tenue tirée comme celles des habitants, et, une fois sur deux pour chacune, une pièce de la
+// garde-robe (APPARENCE.PIECES : le haut, le bas, les chaussures, le couvre-chef ; un accessoire une fois sur trois) ;
+// l'identité ne change pas.
 export function tenueAuHasard() {
   const d = essayage();
   if (!d) return;
-  const t = tirerApparence(Math.random, { enfant: d.enfant, genre: Math.random() < 0.5 ? 'm' : 'f' });
-  d.apparence = { identite: d.apparence.identite, tenue: t.tenue };
+  const t = tirerApparence(Math.random, { enfant: d.enfant, genre: Math.random() < 0.5 ? 'm' : 'f' }).tenue;
+  const P = DATA.FAMILLE.PROFIL.APPARENCE.PIECES;
+  const une = (table, p) => {
+    const c = Object.keys(table);
+    return Math.random() < p ? c[Math.floor(Math.random() * c.length)] : null;
+  };
+  const haut = une(P.haut, 0.5),
+    bas = une(P.bas, 0.5),
+    chaussures = une(P.chaussures, 0.5),
+    tete = une(P.couvre_chef, 0.5),
+    accessoire = une(P.accessoire, 1 / 3);
+  if (haut) t.haut.piece = haut;
+  if (bas) t.bas.piece = bas;
+  if (chaussures) t.chaussures = chaussures;
+  if (tete) t.couvre_chef = tete;
+  if (accessoire) t.accessoires = [...t.accessoires, accessoire];
+  d.apparence = { identite: d.apparence.identite, tenue: t };
   refresh();
 }
 

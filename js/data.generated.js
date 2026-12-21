@@ -156,7 +156,54 @@ export const RAW_DATA = {
           "noir": "Noir",
           "blanc": "Blanc"
         },
-        "ACCESSOIRES": { "lunettes": "Lunettes", "boucles": "Boucles d'oreilles", "pansement": "Pansement" }
+        "ACCESSOIRES": { "lunettes": "Lunettes", "boucles": "Boucles d'oreilles", "pansement": "Pansement" },
+        "PIECES": {
+          "haut": {
+            "tshirt": "T-shirt",
+            "chemise_bucheron": "Chemise de bûcheron",
+            "maillot_raye": "Maillot rayé",
+            "polaire": "Polaire",
+            "robe_sorciere": "Robe de sorcière",
+            "cuirasse": "Cuirasse",
+            "tablier": "Tablier de jardin"
+          },
+          "bas": {
+            "jean": "Jean",
+            "pantalon_toile": "Pantalon de toile",
+            "short": "Short",
+            "pantalon_beige": "Pantalon beige",
+            "pantalon_noir": "Pantalon noir",
+            "jambieres": "Jambières",
+            "pantalon_travail": "Pantalon de travail"
+          },
+          "chaussures": {
+            "baskets": "Baskets",
+            "bottines": "Bottines",
+            "chaussures_sport": "Chaussures de sport",
+            "chaussures_marche": "Chaussures de marche",
+            "souliers_pointus": "Souliers pointus",
+            "solerets": "Solerets",
+            "bottes_caoutchouc": "Bottes en caoutchouc"
+          },
+          "couvre_chef": {
+            "casquette_sport": "Casquette rouge",
+            "bonnet_laine": "Bonnet de laine",
+            "bandeau_sport": "Bandeau de sport",
+            "cache_oreilles": "Cache-oreilles",
+            "chapeau_sorciere": "Chapeau de sorcière",
+            "heaume": "Heaume",
+            "capeline": "Capeline"
+          },
+          "accessoire": {
+            "montre": "Montre",
+            "echarpe": "Écharpe",
+            "sifflet": "Sifflet",
+            "moufles": "Moufles",
+            "balai": "Balai",
+            "bouclier": "Bouclier",
+            "gants": "Gants de jardin"
+          }
+        }
       }
     },
     "AJ": { "adulte": 50, "enfant": 25 },

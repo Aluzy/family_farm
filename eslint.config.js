@@ -37,6 +37,7 @@ const NOUVEAUX = [
   'js/ui/coffre.js',
   'js/ui/gestionnaire.js',
   'js/ui/armoire.js',
+  'tests/engine/personnages-pieces.test.mjs',
   'js/ui/arrosage.js',
   'js/engine/ile/station-arrosage.js',
   'js/ui/sac.js',

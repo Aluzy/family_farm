@@ -64,6 +64,12 @@
       jambes: lire(C.jambes),
       elements: lire(C.elements),
       ignore: new Set(C.contourIgnore),
+      // (les pièces de tenue, scripts/personnage/tenues.py : leurs éléments, ceux qui descendent sur les jambes, ceux
+      // qu'un geste cache, les bords des bras d'une pièce plus large que le modèle)
+      pieces: new Set(Object.values(C.pieces || {}).flatMap((p) => p.elements)),
+      prolonge: new Set(Object.values(C.pieces || {}).filter((p) => p.sorte !== 'bas' && p.sorte !== 'chaussures').flatMap((p) => p.elements)),
+      cacheGestes: new Set(Object.values(C.pieces || {}).filter((p) => p.gestes === false).flatMap((p) => p.elements)),
+      zonesPieces: Object.fromEntries(Object.entries(C.zonesPieces || {}).map(([v, z]) => [v, new Set(pixels(z).map(([x, y]) => cle(x, y)))])),
       derivees: [...new Set((JSON.stringify(C.communes) + JSON.stringify(C.jambes) + JSON.stringify(C.elements)).match(/[A-Za-z_]+×[0-9.]+/g) || [])],
     };
     PREPARES.set(C, P);
@@ -102,15 +108,43 @@
     return [...out.values()];
   }
 
+  // Les jambes d'une tenue (scripts/personnage/tenues.py) : leur forme ne change pas, mais au-dessus de chaque pied
+  // (colonne par colonne), les `bottes` premières rangées d'une jambe prennent les couleurs des chaussures (une
+  // botte), puis, jusqu'à la `court`-ième, celles de la peau (un short). Assis, les jambes (Ms, Mr) ne changent pas.
+  const VERS_BOTTE = { s: 'w', A: 'w', r: 'w', u: 'x', v: 'y', Z: 'y' };
+  const VERS_PEAU = { s: 'k', A: 'k', r: 't', u: 't', v: 'm', Z: 't' };
+  function varierJambes(liste, court, bottes) {
+    if (!liste) return liste;
+    const g = new Map(liste.map(([x, y, L]) => [x + ',' + y, L])), pied = new Map();
+    for (const [x, y, L] of liste) if ((L === 'w' || L === 'x' || L === 'y') && !(pied.get(x) <= y)) pied.set(x, y);
+    return liste.map(([x, y, L]) => {
+      const k = pied.has(x) ? pied.get(x) - y : 0;
+      if (k < 1 || !(L in VERS_BOTTE)) return [x, y, L];
+      // (une rangée de jambe qui n'est pas posée sur une autre : le haut de la jambe, au-dessus d'un vide)
+      for (let j = 1; j < k; j++) if (!(g.get(x + ',' + (y + j)) in VERS_BOTTE)) return [x, y, L];
+      if (k <= bottes) return [x, y, VERS_BOTTE[L]];
+      if (k <= court) return [x, y, VERS_PEAU[L]];
+      return [x, y, L];
+    });
+  }
+
   // Une case, en lettres : un tableau de W × H (lettre ou null), avant le raccourci d'un enfant.
   function caseLettres(C, P, def, nom) {
     const { W, H, cle } = P, M = C.modele;
     const t = C.poses[def.age][nom], couches = P.communes[def.age][nom], v = t.vue, dy = t.dy;
     const px = new Map();
     const poser = (liste) => { if (liste) for (const [x, y, L] of liste) px.set(cle(x, y), L); };
+    // (dans la case : une pièce peut dépasser du modèle, pas de la case)
+    const dans = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+    const assis = nom.startsWith(C.enfant.assis);
     poser(couches.derriere);
+    // une pièce portée dans le dos (un balai) : derrière tout le corps, décalée avec le haut du corps
+    for (const e of def.elements) {
+      if (!e.startsWith('derriere:')) continue;
+      for (const [x, y, L] of (P.elements[e] || {})[v] || []) if (dans(M.x + x, M.y + y + dy)) px.set(cle(M.x + x, M.y + y + dy), L);
+    }
     poser(couches.bras_loin);
-    poser(P.jambes[def.age][def.jambes][nom]);
+    poser(def.court || def.bottes ? varierJambes(P.jambes[def.age][def.jambes][nom], def.court || 0, def.bottes || 0) : P.jambes[def.age][def.jambes][nom]);
     poser(couches.bras_sous);
     // le haut du corps : chaque élément (dans son ordre), moins les zones des bras pour le corps et le haut quand
     // ils sont redessinés, le masque d'un couvre-chef, les yeux fermés
@@ -119,17 +153,23 @@
     const proprio = new Map();       // cle(x, y) du modèle → la couche qui l'a posée
     for (const e of def.elements) {
       const couche = e.slice(0, e.indexOf(':'));
+      if (couche === 'derriere' || (t.masque === 'bras' && P.cacheGestes.has(e))) continue;
       if (couche === 'couvre_chef' && M.couvreTete.includes(def.chapeau)) {
         // (une nuance d'un modèle retouché : la famille de sa base, couches.json « nuances »)
         for (const [k, L] of [...haut]) if (Math.floor(k / W) < M.masqueTete && M.masque.includes(P.famille((def.nuances && def.nuances[L]) || L))) haut.delete(k);
+        // (un heaume : aucun cheveu ne dépasse)
+        if (def.sansCheveux) for (const [k, L] of [...haut]) if (P.famille((def.nuances && def.nuances[L]) || L) === 'coiffure') haut.delete(k);
       }
       // (un modèle retouché dont un bras est ailleurs : sa grille « <vue>:bras », modeles.RETOUCHES_BRAS)
       const grilles = P.elements[e] || {};
       const grille = (t.masque && grilles[`${v}:bras`]) || grilles[v] || [];
       const ote = retire && M.retire.includes(couche);
+      const piece = P.pieces.has(e), bords = piece && ote ? P.zonesPieces[v] : null;
+      // (sous la taille : seulement une pièce qui descend sur les jambes, une robe, un tablier, pas assis)
+      const bas = piece && P.prolonge.has(e) && !assis ? M.torse + 8 : M.torse;
       for (const [x, y, L] of grille) {
-        if (y >= M.torse) continue;
-        if (ote && retire.has(cle(x, y))) continue;
+        if (y >= bas) continue;
+        if (ote && (retire.has(cle(x, y)) || (bords && bords.has(cle(x, y))))) continue;
         haut.set(cle(x, y), L);
         proprio.set(cle(x, y), couche);
       }
@@ -145,6 +185,7 @@
     if (t.meches === 1 || t.meches === 3) liste = meches(M.meches, liste, liste.filter(([x, y]) => proprio.get(cle(x, y)) === 'coiffure'), v, t.meches);
     const torse = new Set(), tete = new Set();
     for (const [x, y, L] of liste) {
+      if (!dans(M.x + x, M.y + y + dy)) continue;
       const q = cle(M.x + x, M.y + y + dy);
       px.set(q, L);
       torse.add(q);
@@ -248,21 +289,40 @@
   const CONTOUR = [43, 29, 20];
 
   // La description d'une apparence (catalogue.description, modeles.enfants) : identité et tenue → ce que dessine la carte.
+  // Les pièces de tenue (scripts/personnage/tenues.py, couches.json « pieces ») : celles que porte la tenue, chacune à
+  // sa place (le haut ou la robe, le bas, les chaussures, le couvre-chef, les accessoires) ; une pièce inconnue est
+  // ignorée (le vêtement ordinaire reste).
+  function piecesDe(C, tenue) {
+    const P = C.pieces || {};
+    const une = (id, sortes) => (id && P[id] && sortes.includes(P[id].sorte) ? id : null);
+    return {
+      haut: une(tenue.haut && tenue.haut.piece, ['haut', 'dessus']),
+      bas: une(tenue.bas && tenue.bas.piece, ['bas']),
+      chaussures: une(tenue.chaussures, ['chaussures']),
+      couvre_chef: une(tenue.couvre_chef, ['couvre_chef']),
+      accessoires: (tenue.accessoires || []).filter((x) => une(x, ['accessoire', 'mains', 'derriere'])),
+    };
+  }
+
   function description(C, age, ident, tenue) {
     const enfant = age === 'enfant';
     const coupe = enfant ? (C.enfantCoupes[ident.coupe] || 'courts') : ident.coupe;
+    const pieces = piecesDe(C, tenue);
     const cc = tenue.couvre_chef || null;
-    const chapeau = cc ? (enfant ? C.enfantChapeaux[cc] || null : cc) : null;
+    const chapeau = pieces.couvre_chef || (cc ? (enfant ? C.enfantChapeaux[cc] || null : cc) : null);
     const details = [...(ident.pilosite ? [ident.pilosite] : []), ...(ident.signes || []), ...(tenue.accessoires || [])]
       .filter((x) => C.ordreDetails.includes(x))
       .sort((a, b) => C.ordreDetails.indexOf(a) - C.ordreDetails.indexOf(b));
-    return { coupe, chapeau, details, motif: tenue.haut.motif || null };
+    return { coupe, chapeau, details, motif: tenue.haut.motif || null, pieces };
   }
 
   function elementsDe(C, d) {
-    const liste = ['corps:standard', `haut:${d.motif || 'uni'}`, 'bas:standard', 'chaussures:standard', `coiffure:${d.coupe}`];
+    const p = d.pieces || {}, de = (id) => C.pieces[id].elements;
+    const liste = ['corps:standard', ...(p.haut ? de(p.haut) : [`haut:${d.motif || 'uni'}`]), ...(p.bas ? de(p.bas) : ['bas:standard']),
+      ...(p.chaussures ? de(p.chaussures) : ['chaussures:standard']), `coiffure:${d.coupe}`];
     if (d.chapeau) liste.push(`couvre_chef:${d.chapeau}`);
     for (const det of d.details) liste.push(det === 'barbe' || det === 'moustache' ? `pilosite:${det}` : `${det}:${det}`);
+    for (const id of p.accessoires || []) liste.push(...de(id));
     const ordre = (e) => C.ordreModele.indexOf(e.slice(0, e.indexOf(':')));
     return liste.map((e, i) => [e, i]).sort((a, b) => ordre(a[0]) - ordre(b[0]) || a[1] - b[1]).map(([e]) => e);
   }
@@ -302,6 +362,7 @@
     for (const e of elements) {
       if (e.startsWith('couvre_chef:') && M.couvreTete.includes(chapeau)) {
         for (const [k, L] of [...g]) if (+k.split(',')[1] < M.masqueTete && M.masque.includes(P.famille(L))) g.delete(k);
+        if (C.pieces && C.pieces[chapeau] && C.pieces[chapeau].sansCheveux) for (const [k, L] of [...g]) if (P.famille(L) === 'coiffure') g.delete(k);
       }
       for (const [x, y, L] of ((P.elements[e] || {})[vue] || [])) g.set(`${x},${y}`, L);
     }
@@ -330,20 +391,37 @@
     const base = paletteBase(K, ident, tenue, d.motif);
     base.a = CONTOUR;
     base.v_ = mul(base.q, 0.85);
-    const face = new Map([...aplatir(C, P, elements, d.chapeau, 'bas')].map(([k, L]) => [k, base[L]]));
-    base.Mp = commune(face, croise([0, 1, 2], [12, 13, 14]));
-    base.Mk = commune(face, croise([1, 2, 9, 10], [15, 16]));
-    base.Ms = commune(face, croise([3, 4], [18, 19, 20, 21]));
-    base.Mr = commune(face, croise([7, 8], [18, 19, 20, 21]));
-    base.Mw = commune(face, croise([3, 4], [22, 23]));
-    base.Mv = commune(face, [[5, 6], [6, 6], [5, 7], [6, 7]], (c) => Math.min(...c) < 230) || base.k;
+    // (les pièces de tenue : leurs couleurs, fixes ; celles des jambes d'un bas, des pieds, des mains)
+    const portees = [d.pieces.haut, d.pieces.bas, d.pieces.chaussures, d.pieces.couvre_chef, ...d.pieces.accessoires].filter(Boolean);
+    const couleursPieces = [];
+    for (const e of elements) {
+      if (!P.pieces.has(e)) continue;
+      for (const g of Object.values(P.elements[e] || {})) for (const [, , L] of g) if (!base[L]) { base[L] = hexRgb(C.couleursFixes[L]); couleursPieces.push(base[L]); }
+    }
+    const faceDe = (els) => new Map([...aplatir(C, P, els, d.chapeau, 'bas')].map(([k, L]) => [k, base[L]]));
+    const face = faceDe(elements);
+    // (la manche et les jambes assises : les vêtements, sans les accessoires ; la main et la peau : sans aucune pièce ;
+    // sans pièce, les trois sont la même)
+    const vetements = portees.length ? faceDe(elements.filter((e) => !P.pieces.has(e) || !/^(accessoire|mains|derriere):/.test(e))) : face;
+    const nu = portees.length ? faceDe(elements.filter((e) => !P.pieces.has(e))) : face;
+    base.Mp = commune(vetements, croise([0, 1, 2], [12, 13, 14]));
+    base.Mk = commune(nu, croise([1, 2, 9, 10], [15, 16]));
+    base.Ms = commune(vetements, croise([3, 4], [18, 19, 20, 21]));
+    base.Mr = commune(vetements, croise([7, 8], [18, 19, 20, 21]));
+    base.Mw = commune(vetements, croise([3, 4], [22, 23]));
+    base.Mv = commune(nu, [[5, 6], [6, 6], [5, 7], [6, 7]], (c) => Math.min(...c) < 230) || base.k;
+    for (const id of portees) for (const [L, h] of Object.entries(C.pieces[id].palette || {})) base[L] = hexRgb(h);
     const palette = { ...(C.couleursFixes || {}) };      // (le casque-lampe : des couleurs à lui, les mêmes pour tous)
     for (const [L, c] of Object.entries(base)) if (c) palette[L] = rgbHex(c);
     for (const L of P.derivees) {
       const [b, k] = L.split('×');
       if (base[b]) palette[L] = rgbHex(mul(base[b], +k));
     }
-    return { def: { age, elements, chapeau: d.chapeau, jambes: 'standard' }, palette, d, base, face };
+    const def = { age, elements, chapeau: d.chapeau, jambes: 'standard' };
+    if (d.pieces.bas && C.pieces[d.pieces.bas].court) def.court = C.pieces[d.pieces.bas].court;
+    if (d.pieces.chaussures && C.pieces[d.pieces.chaussures].bottes) def.bottes = C.pieces[d.pieces.chaussures].bottes;
+    if (d.pieces.couvre_chef && C.pieces[d.pieces.couvre_chef].sansCheveux) def.sansCheveux = true;
+    return { def, palette, d, base, face, couleursPieces };
   }
 
   // Les 18 tuiles du visage d'une apparence (expressions.py : chaque expression de face puis de profil), d'après sa
@@ -357,7 +435,8 @@
     const pupille = moyenne(c.h) <= moyenne(c.j) ? c.h : c.j;
     c.L = moyenne(pupille) < 90 ? mul(pupille, 0.85) : [54, 36, 24];
     c.M = mul(c.l, 0.78); c.O = [92, 30, 34]; c.N = [140, 200, 245];
-    const prot = new Set([...X.protege].filter((L) => A.base[L]).map((L) => A.base[L].join()).concat(CONTOUR.join()));
+    // (les couleurs d'une pièce de tenue qui passe sur le visage, un heaume, une écharpe, sont protégées aussi)
+    const prot = new Set([...X.protege].filter((L) => A.base[L]).map((L) => A.base[L].join()).concat(CONTOUR.join(), (A.couleursPieces || []).map((c) => c.join())));
     const data = new Uint8ClampedArray(X.liste.length * X.vues.length * w * h * 4);
     let col = 0;
     for (const e of X.liste) {
