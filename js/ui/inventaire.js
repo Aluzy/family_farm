@@ -200,7 +200,11 @@ function openItemModal(item, lieu) {
   tel('modal', 'item');
   openModal(`
     <div class="item-body"></div>
-    <div class="row"><button type="button" class="btn" data-action="close-modal">Fermer</button></div>`, { labelledBy: 'item-title', className: 'modal bois item-modal' });
+    <div class="row"><button type="button" class="btn" data-action="close-modal">Fermer</button></div>`, {
+    labelledBy: 'item-title',
+    // (un objet du sac : la fiche dans le cuir de la sacoche, scripts/ui/sacoche.py ; du frigo : le cadre bois)
+    className: itemOpen.lieu === 'sac' ? 'modal item-modal cuir' : 'modal bois item-modal',
+  });
   renderItemModal();
 }
 
