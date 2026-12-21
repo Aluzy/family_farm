@@ -5,8 +5,9 @@ découpé (sa boîte sur la planche), détouré sur le fond gris marbré et réd
 studio (scripts/carte/studio_sprite.py : le médoïde Oklab de chaque cellule, le verrou des traits, la frange).
 
 Ce sont des meubles comme les autres (data/meubles.json, data/recipes.json ATELIER.BLOCS) : le menuisier les fait
-(data/village.json PRIX.ARTISANS, commerce « scierie »), la mercerie coud les tapis. Les objets qui se posent sur une
-table (bols, chopes, bougies, la lanterne, la planche à pain) viendront avec le lot 2.
+(data/village.json PRIX.ARTISANS, commerce « scierie »), la mercerie coud les tapis. Le lot 2 : les objets qui se posent
+sur une table (ATELIER.BLOCS[].sur = « table » : bols, assiettes, chopes, bougeoirs, lanternes, la corbeille de pain,
+la caisse…), à la même échelle (0,27 de la planche).
 
 Une taille : la largeur en jeu (px) ; la hauteur suit les proportions de la planche. Les tapis, dessinés à plat sur
 la planche, sont raccourcis en profondeur (FOND = 10/16 : la règle de la vue à 45°, scripts/carte/blocs.py).
@@ -64,6 +65,26 @@ ELEMENTS = {
     'tonneau_fleuri_mauve': ((572, 1024, 634, 1112), 16, {}),
     'fanions': ((647, 994, 829, 1053), 44, {'jours': True, 'trait': 0}),
     'fanions_bleus': ((650, 1051, 828, 1110), 44, {'jours': True, 'trait': 0}),
+    # (lot 2 : sur une table)
+    'bol_soupe': ((40, 769, 90, 830), 13, {'trait': 0}),
+    'bol_soupe_tomate': ((102, 780, 152, 830), 13, {'trait': 0}),
+    'bol_veloute': ((41, 843, 91, 890), 13, {'trait': 0}),
+    'bol_porridge': ((103, 853, 154, 893), 13, {'trait': 0}),
+    'assiette_salade': ((177, 788, 231, 827), 14, {'trait': 0}),
+    'assiette_omelette': ((243, 788, 296, 827), 14, {'trait': 0}),
+    'chope_bois': ((318, 782, 344, 818), 8, {'trait': 0}),
+    'tasse_bois': ((347, 792, 380, 823), 9, {'trait': 0}),
+    'tasse': ((386, 793, 421, 823), 9, {'trait': 0}),
+    'gobelet': ((470, 798, 493, 827), 7, {'trait': 0}),
+    'lanterne_table': ((439, 773, 467, 823), 8, {'trait': 0}),
+    'lanterne_cuivre': ((376, 836, 412, 899), 10, {'trait': 0}),
+    'bougeoirs': ((316, 828, 367, 900), 14, {'jours': True, 'trait': 0}),
+    'mortier': ((180, 848, 230, 900), 13, {'trait': 0}),
+    'corbeille_pain': ((233, 838, 300, 900), 18, {'trait': 0}),
+    'caisse': ((438, 840, 491, 898), 14, {'trait': 0}),
+    'chopes_biere': ((515, 553, 586, 597), 19, {'jours': True, 'trait': 0}),
+    'planche_pain': ((471, 498, 610, 550), 30, {'trait': 0}),
+    'pains_planche': ((220, 591, 314, 671), 24, {'trait': 0}),
 }
 
 

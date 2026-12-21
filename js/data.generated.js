@@ -2015,6 +2015,74 @@ export const RAW_DATA = {
       "categorie": "matériau",
       "rachetable": false
     },
+    "meuble_bol_soupe": { "nom": "Bol de soupe", "icone": "🍜‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_bol_soupe_tomate": {
+      "nom": "Bol de soupe de tomate",
+      "icone": "🍜‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bol_veloute": { "nom": "Bol de velouté", "icone": "🍜‍🟨", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_bol_porridge": { "nom": "Bol de porridge", "icone": "🍜‍🟩", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_assiette_salade": {
+      "nom": "Assiette de salade",
+      "icone": "🍽‍🟫",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_assiette_omelette": {
+      "nom": "Assiette d'omelette",
+      "icone": "🍳‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_chope_bois": { "nom": "Chope de bois", "icone": "🥤‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tasse_bois": { "nom": "Tasse de bois", "icone": "🫖‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tasse": { "nom": "Tasse", "icone": "🫖‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_gobelet": { "nom": "Gobelet", "icone": "🥤‍🟨", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_lanterne_table": {
+      "nom": "Petite lanterne",
+      "icone": "🏮‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_lanterne_cuivre": {
+      "nom": "Lanterne de cuivre",
+      "icone": "🏮‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bougeoirs": { "nom": "Bougeoirs", "icone": "🕯‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_mortier": { "nom": "Mortier et pilon", "icone": "🥥‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_corbeille_pain": {
+      "nom": "Corbeille de pain",
+      "icone": "🧺‍⬛",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_caisse": { "nom": "Caisse enregistreuse", "icone": "🧾‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_chopes_biere": { "nom": "Chopes de bière", "icone": "🍻‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_planche_pain": { "nom": "Planche à pain", "icone": "🥨‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_pains_planche": {
+      "nom": "Pains sur leur planche",
+      "icone": "🫓‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
     "four_pierre": { "nom": "Four de pierre", "icone": "🔥‍🟦", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mortier": { "nom": "Mortier et pilon", "icone": "⚱‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "nichoir": { "nom": "Nichoir", "icone": "🪺‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -3493,7 +3561,17 @@ export const RAW_DATA = {
         "largeur": 2
       },
       "meuble_chaise": { "nom": "Chaise", "objet": "meuble_chaise", "meuble": "chaise", "dedans": true, "bloque": true, "tourne": true },
-      "meuble_table": { "nom": "Table", "objet": "meuble_table", "meuble": "table", "dedans": true, "bloque": true, "largeur": 3, "tourne": true },
+      "meuble_table": {
+        "nom": "Table",
+        "objet": "meuble_table",
+        "meuble": "table",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 3,
+        "tourne": true,
+        "plateau": 12,
+        "plateauCases": [0]
+      },
       "meuble_tapis_1": {
         "nom": "Tapis tressé",
         "objet": "meuble_tapis_1",
@@ -3801,7 +3879,8 @@ export const RAW_DATA = {
         "bloque": true,
         "salle": true,
         "largeur": 3,
-        "tourne": "symetrique"
+        "tourne": "symetrique",
+        "plateau": 19
       },
       "meuble_table_taverne": {
         "nom": "Table de taverne",
@@ -3811,7 +3890,8 @@ export const RAW_DATA = {
         "bloque": true,
         "salle": true,
         "largeur": 3,
-        "tourne": "symetrique"
+        "tourne": "symetrique",
+        "plateau": 20
       },
       "meuble_table_ronde": {
         "nom": "Table ronde et ses chaises",
@@ -3821,7 +3901,9 @@ export const RAW_DATA = {
         "bloque": true,
         "salle": true,
         "largeur": 3,
-        "tourne": "symetrique"
+        "tourne": "symetrique",
+        "plateau": 14,
+        "plateauCases": [1]
       },
       "meuble_etagere_garnie": {
         "nom": "Étagère garnie",
@@ -4042,6 +4124,25 @@ export const RAW_DATA = {
         "sur": "mur",
         "salle": true
       },
+      "meuble_bol_soupe": { "nom": "Bol de soupe", "objet": "meuble_bol_soupe", "meuble": "bol_soupe", "sur": "table" },
+      "meuble_bol_soupe_tomate": { "nom": "Bol de soupe de tomate", "objet": "meuble_bol_soupe_tomate", "meuble": "bol_soupe_tomate", "sur": "table" },
+      "meuble_bol_veloute": { "nom": "Bol de velouté", "objet": "meuble_bol_veloute", "meuble": "bol_veloute", "sur": "table" },
+      "meuble_bol_porridge": { "nom": "Bol de porridge", "objet": "meuble_bol_porridge", "meuble": "bol_porridge", "sur": "table" },
+      "meuble_assiette_salade": { "nom": "Assiette de salade", "objet": "meuble_assiette_salade", "meuble": "assiette_salade", "sur": "table" },
+      "meuble_assiette_omelette": { "nom": "Assiette d'omelette", "objet": "meuble_assiette_omelette", "meuble": "assiette_omelette", "sur": "table" },
+      "meuble_chope_bois": { "nom": "Chope de bois", "objet": "meuble_chope_bois", "meuble": "chope_bois", "sur": "table" },
+      "meuble_tasse_bois": { "nom": "Tasse de bois", "objet": "meuble_tasse_bois", "meuble": "tasse_bois", "sur": "table" },
+      "meuble_tasse": { "nom": "Tasse", "objet": "meuble_tasse", "meuble": "tasse", "sur": "table" },
+      "meuble_gobelet": { "nom": "Gobelet", "objet": "meuble_gobelet", "meuble": "gobelet", "sur": "table" },
+      "meuble_lanterne_table": { "nom": "Petite lanterne", "objet": "meuble_lanterne_table", "meuble": "lanterne_table", "sur": "table" },
+      "meuble_lanterne_cuivre": { "nom": "Lanterne de cuivre", "objet": "meuble_lanterne_cuivre", "meuble": "lanterne_cuivre", "sur": "table" },
+      "meuble_bougeoirs": { "nom": "Bougeoirs", "objet": "meuble_bougeoirs", "meuble": "bougeoirs", "sur": "table" },
+      "meuble_mortier": { "nom": "Mortier et pilon", "objet": "meuble_mortier", "meuble": "mortier", "sur": "table" },
+      "meuble_corbeille_pain": { "nom": "Corbeille de pain", "objet": "meuble_corbeille_pain", "meuble": "corbeille_pain", "sur": "table" },
+      "meuble_caisse": { "nom": "Caisse enregistreuse", "objet": "meuble_caisse", "meuble": "caisse", "sur": "table" },
+      "meuble_chopes_biere": { "nom": "Chopes de bière", "objet": "meuble_chopes_biere", "meuble": "chopes_biere", "sur": "table" },
+      "meuble_planche_pain": { "nom": "Planche à pain", "objet": "meuble_planche_pain", "meuble": "planche_pain", "sur": "table" },
+      "meuble_pains_planche": { "nom": "Pains sur leur planche", "objet": "meuble_pains_planche", "meuble": "pains_planche", "sur": "table" },
       "atelier": { "nom": "Atelier", "bloque": true, "ferme": true }
     },
     "PIECE_MAX": 400,
@@ -5454,7 +5555,26 @@ export const RAW_DATA = {
     "tonneau_fleuri": { "nom": "Tonneau fleuri", "piece": "salon", "prix": 45, "bonheur": 2 },
     "tonneau_fleuri_mauve": { "nom": "Tonneau fleuri mauve", "piece": "salon", "prix": 45, "bonheur": 2 },
     "fanions": { "nom": "Guirlande de fanions", "piece": "salon", "prix": 30, "bonheur": 2 },
-    "fanions_bleus": { "nom": "Guirlande de fanions bleus", "piece": "salon", "prix": 30, "bonheur": 2 }
+    "fanions_bleus": { "nom": "Guirlande de fanions bleus", "piece": "salon", "prix": 30, "bonheur": 2 },
+    "bol_soupe": { "nom": "Bol de soupe", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bol_soupe_tomate": { "nom": "Bol de soupe de tomate", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bol_veloute": { "nom": "Bol de velouté", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bol_porridge": { "nom": "Bol de porridge", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "assiette_salade": { "nom": "Assiette de salade", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "assiette_omelette": { "nom": "Assiette d'omelette", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "chope_bois": { "nom": "Chope de bois", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "tasse_bois": { "nom": "Tasse de bois", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "tasse": { "nom": "Tasse", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "gobelet": { "nom": "Gobelet", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "lanterne_table": { "nom": "Petite lanterne", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "lanterne_cuivre": { "nom": "Lanterne de cuivre", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bougeoirs": { "nom": "Bougeoirs", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "mortier": { "nom": "Mortier et pilon", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "corbeille_pain": { "nom": "Corbeille de pain", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "caisse": { "nom": "Caisse enregistreuse", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "chopes_biere": { "nom": "Chopes de bière", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "planche_pain": { "nom": "Planche à pain", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "pains_planche": { "nom": "Pains sur leur planche", "piece": "cuisine", "prix": 20, "bonheur": 1 }
   },
   "RANGEMENT": {
     "PILE": 99,
@@ -8519,6 +8639,158 @@ export const RAW_DATA = {
           "entrees": { "tissu": 1, "fibre": 2 },
           "sortie": { "meuble_fanions_bleus": 1 },
           "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bol_soupe": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_bol_soupe": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bol_soupe_tomate": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_bol_soupe_tomate": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bol_veloute": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_bol_veloute": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bol_porridge": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_bol_porridge": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_assiette_salade": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_assiette_salade": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_assiette_omelette": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_assiette_omelette": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_chope_bois": {
+          "entrees": { "planche": 1 },
+          "sortie": { "meuble_chope_bois": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tasse_bois": {
+          "entrees": { "planche": 1 },
+          "sortie": { "meuble_tasse_bois": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tasse": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_tasse": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_gobelet": {
+          "entrees": { "pierre": 1 },
+          "sortie": { "meuble_gobelet": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_lanterne_table": {
+          "entrees": { "lingot_fer": 1, "fibre": 1 },
+          "sortie": { "meuble_lanterne_table": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_lanterne_cuivre": {
+          "entrees": { "lingot_cuivre": 1, "fibre": 1 },
+          "sortie": { "meuble_lanterne_cuivre": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_bougeoirs": {
+          "entrees": { "lingot_cuivre": 1, "fibre": 2 },
+          "sortie": { "meuble_bougeoirs": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_mortier": {
+          "entrees": { "pierre": 2 },
+          "sortie": { "meuble_mortier": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_corbeille_pain": {
+          "entrees": { "fibre": 3 },
+          "sortie": { "meuble_corbeille_pain": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_caisse": {
+          "entrees": { "lingot_fer": 2 },
+          "sortie": { "meuble_caisse": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 4,
+          "stock": 1
+        },
+        "meuble_chopes_biere": {
+          "entrees": { "planche": 1 },
+          "sortie": { "meuble_chopes_biere": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_planche_pain": {
+          "entrees": { "planche": 1 },
+          "sortie": { "meuble_planche_pain": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_pains_planche": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_pains_planche": 1 },
+          "coefPrix": 135,
           "commerce": "scierie",
           "palier": 2,
           "stock": 1

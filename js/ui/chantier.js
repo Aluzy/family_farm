@@ -17,7 +17,7 @@ import { DATA } from '../engine/catalog.js';
 import { atelierConstruit } from '../engine/atelier.js';
 import { besoinsFantome, fantomeAt, fantomeStatus } from '../engine/fantomes.js';
 import { setStageWindow, stageWindow } from './stage-windows.js';
-import { blocAt, blocDebloque, blocDessus, blocsEnMain, casesCouvertes, categorieBloc, changeMur, changeSol, couchages, couleursVariante, deplacerStatus, hauteurPile, matiereDessus, mesuresMeuble, nomVariante, rehausseStatus, poseStatus, solAt, tourneBloc, varianteBloc, variantesBloc, varianteSuivante } from '../engine/blocs.js';
+import { blocAt, blocDebloque, blocDessus, blocsEnMain, casesCouvertes, categorieBloc, changeMur, changeSol, couchages, couleursVariante, deplacerStatus, hauteurPile, matiereDessus, mesuresMeuble, nomVariante, rehausseStatus, poseStatus, solAt, tableSous, tourneBloc, varianteBloc, variantesBloc, varianteSuivante } from '../engine/blocs.js';
 import { asleep } from '../engine/night.js';
 import { buildLevel, buildMode, etageVue, setBuildLevel, setBuildMode, setEtageVue, state } from './store.js';
 import { deplacerEtageStatus, dessusEtage, empriseNiveau, murEtage, ETAGE_BLOCS, etage2Emprise, etageCouvertes, etageEmprise, fenetresHautes, poseEtageStatus, etageBlocs, poseSolEtageStatus, solsEtage, varianteEtage } from '../engine/etage.js';
@@ -908,7 +908,7 @@ registerActions({
     // sans rien dessus : il s'y pose (le moteur dit si c'est la bonne face), le mur n'est pas repris)
     const sur = DATA.ATELIER.BLOCS[buildMode] && DATA.ATELIER.BLOCS[buildMode].sur;
     const sousC = DATA.ATELIER.BLOCS[blocAt(state, c)];
-    const surLibre = !!sur && !blocDessus(state, c) && (sur === 'mur' ? !!(sousC && sousC.mur) : blocAt(state, c) === sur);
+    const surLibre = !!sur && !blocDessus(state, c) && (sur === 'mur' ? !!(sousC && sousC.mur) : sur === 'table' ? !!tableSous(state, c) : blocAt(state, c) === sur);
     // (le plancher en main : un appui sur un plancher sans rien dessus le reprend ; un sol d'un
     // autre modèle prend sa place ; un autre bloc se pose dessus)
     const sol = DATA.ATELIER.BLOCS[buildMode] && DATA.ATELIER.BLOCS[buildMode].sol;

@@ -196,6 +196,25 @@
     "tonneau_fleuri": { "nom": "Tonneau fleuri", "piece": "salon", "prix": 45, "bonheur": 2 },
     "tonneau_fleuri_mauve": { "nom": "Tonneau fleuri mauve", "piece": "salon", "prix": 45, "bonheur": 2 },
     "fanions": { "nom": "Guirlande de fanions", "piece": "salon", "prix": 30, "bonheur": 2 },
-    "fanions_bleus": { "nom": "Guirlande de fanions bleus", "piece": "salon", "prix": 30, "bonheur": 2 }
+    "fanions_bleus": { "nom": "Guirlande de fanions bleus", "piece": "salon", "prix": 30, "bonheur": 2 },
+    "bol_soupe": { "nom": "Bol de soupe", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bol_soupe_tomate": { "nom": "Bol de soupe de tomate", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bol_veloute": { "nom": "Bol de velouté", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bol_porridge": { "nom": "Bol de porridge", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "assiette_salade": { "nom": "Assiette de salade", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "assiette_omelette": { "nom": "Assiette d'omelette", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "chope_bois": { "nom": "Chope de bois", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "tasse_bois": { "nom": "Tasse de bois", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "tasse": { "nom": "Tasse", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "gobelet": { "nom": "Gobelet", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "lanterne_table": { "nom": "Petite lanterne", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "lanterne_cuivre": { "nom": "Lanterne de cuivre", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "bougeoirs": { "nom": "Bougeoirs", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "mortier": { "nom": "Mortier et pilon", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "corbeille_pain": { "nom": "Corbeille de pain", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "caisse": { "nom": "Caisse enregistreuse", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "chopes_biere": { "nom": "Chopes de bière", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "planche_pain": { "nom": "Planche à pain", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "pains_planche": { "nom": "Pains sur leur planche", "piece": "cuisine", "prix": 20, "bonheur": 1 }
   }
 }

@@ -179,7 +179,7 @@ import { objectifsARevoir } from './campaign.js';
 import { DATA } from './catalog.js';
 import { fail, toggleDevice, upgradeDevice } from './devices.js';
 import {
-  blocAt, blocDessus, casesCouvertes, deplacerBloc, hauteurPile, matiereDessus, poserBloc, rehausser,
+  blocAt, blocDessus, casesCouvertes, deplacerBloc, tableSous, hauteurPile, matiereDessus, poserBloc, rehausser,
   peindreBloc, reprendreBloc, sensBloc, solAt, basculerPortail, tournerBloc,
 } from './blocs.js';
 import { AUCUN, tapisserMurs, tapisserPiece } from './papiers.js';
@@ -291,7 +291,7 @@ export const COMMANDES = {
       const avant = surCase(state, c), sous = blocAt(state, c);
       // (ce qui se pose sur un bloc libre : posé dessus, le bloc reste ; un bloc de silo sur le silo : la
       // colonne monte, rien à défaire)
-      const surLibre = !!b.sur && sous === b.sur && !blocDessus(state, c);
+      const surLibre = !!b.sur && (b.sur === 'table' ? !!tableSous(state, c) : sous === b.sur) && !blocDessus(state, c);
       const empile = !!sous && sous === sorte && !!b.silo;
       const r = poserBloc(state, sorte, c, sens, variante);
       if (!r.ok) return r;
