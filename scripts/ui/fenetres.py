@@ -1332,6 +1332,266 @@ def cuisine_vitre():
     return t.save('cuisine_vitre.png')
 
 
+# ---------------------------------------------------------------- l'armoire (A1, « l'armoire ouverte »)
+AR_P = 24                 # la période du corps (deux planches du fond, des montants des portes)
+AR_PO = 9                 # les portes ouvertes, de chaque côté (leur face intérieure, vue de biais)
+CHENE_CLAIR = famille([(44, 26, 24), (104, 64, 36), (156, 104, 58), (200, 150, 88), (236, 196, 136)], s=21)
+
+
+def armoire_porte(t, y0, y1, oy, gauche):
+    """La face intérieure d'une porte ouverte (vue de biais, 9 px) : son montant, la feuillure de son panneau ; la
+    gauche dans la lumière, la droite dans l'ombre ; périodique (AR_P)."""
+    x0 = 0 if gauche else W - AR_PO
+    for y in range(y0, y1):
+        yy = (y - y0 + oy) % AR_P
+        for u in range(AR_PO):
+            x = x0 + u
+            v = u if gauche else AR_PO - 1 - u          # 0 : le chant de la porte, dehors
+            g = (0.62 if gauche else 0.40) + 0.05 * math.sin(yy * 2 * math.pi / AR_P + v * 0.9)
+            g += 0.04 * doux(v * 3, yy, 31 + gauche, 4, AR_P // 4) + 0.02 * bruit(x, yy, 33)
+            if v == 0:
+                g += 0.16 if gauche else 0.06               # le chant, éclairé
+            elif v == 1:
+                g -= 0.04
+            elif v in (3, 4):                               # la feuillure du panneau
+                g += -0.14 if v == 3 else 0.08
+            elif v == AR_PO - 1:
+                g -= 0.22                                   # la charnière, contre la caisse
+            t.put(x, y, ton(CHENE_CLAIR[(v // 3 + (0 if gauche else 2)) % 4], g))
+            if not gauche:
+                t.assombrit(x, y, 0.12)
+
+
+def armoire_fond(t, y0, y1, oy, haut=0):
+    """Le dedans de l'armoire entre les portes : le fond de noyer en lattes verticales, plus sombre que la caisse ;
+    l'occlusion contre les portes (plus forte à droite) ; `haut` : l'ombre sous la corniche, sur ses premières
+    rangées."""
+    lattes_v(t, AR_PO, W - AR_PO, y0, y1, NOYER, 11, 23, py=AR_P)
+    for y in range(y0, y1):
+        for x in range(AR_PO, W - AR_PO):
+            e = min(x - AR_PO, (W - AR_PO - 1 - x) * 0.6)
+            k = 0.22 + max(0, 1 - e / 12) * 0.34
+            if haut:
+                k += max(0, 1 - (y - y0) / haut) * 0.4
+            t.assombrit(x, y, min(0.85, k))
+    armoire_porte(t, y0, y1, oy, True)
+    armoire_porte(t, y0, y1, oy, False)
+
+
+def corniche(t, y0, h_dessus, h_face):
+    """La corniche de chêne : son dessus raccourci, puis sa face moulurée (un listel clair, une gorge, un tore) ; au
+    milieu, un fronton sculpté (une coquille) ; débordante de 1 px de chaque côté."""
+    for y in range(y0, y0 + h_dessus):
+        for x in range(W):
+            v = (y - y0) / h_dessus
+            g = 0.82 - 0.10 * v + 0.04 * math.sin(x * 0.55 + 2 * doux(x, y, 41, 7)) + 0.02 * bruit(x, y, 42)
+            if y == y0:
+                g = 0.94
+            t.put(x, y, ton(CHENE[(x // 43) % 4], g))
+    yf = y0 + h_dessus
+    profil = [0.9, 0.78, 0.62, 0.3, 0.24, 0.3, 0.42, 0.58, 0.66, 0.6, 0.52, 0.46, 0.5, 0.62, 0.54, 0.34, 0.2]
+    for i in range(h_face):
+        g0 = profil[min(i, len(profil) - 1)]
+        for x in range(W):
+            g = g0 + 0.04 * math.sin(x * 0.4 + 3 * doux(x, i, 43, 8)) + 0.02 * bruit(x, i, 44)
+            g += 0.06 * (1 - x / W) - 0.03                 # la lumière vient de la gauche
+            t.put(x, yf + i, ton(CHENE[(x // 37 + i // 6) % 4], g))
+    # le fronton : une coquille en éventail au milieu de la face
+    cx, cy = W // 2, yf + h_face - 2
+    for y in range(yf - 2, yf + h_face):
+        for x in range(cx - 16, cx + 17):
+            dx, dy = x - cx, cy - y
+            r = math.hypot(dx * 0.62, dy)
+            if dy < 0 or r > 10.5:
+                continue
+            a = math.atan2(dy, dx)
+            cote = math.cos(a * 9)                         # les côtes de la coquille
+            g = 0.5 + 0.22 * cote - 0.18 * (dx / 16) + 0.12 * (1 - r / 10.5)
+            if r > 9.5:
+                g = 0.26
+            t.put(x, y, ton(CHENE_CLAIR[1], g))
+    for x in range(W):                                 # l'ombre de la corniche sur la caisse
+        t.assombrit(x, yf + h_face, 0.5)
+
+
+def armoire_haut():
+    """La corniche (le titre s'y pose), le linteau, puis le haut du dedans : la tringle de laiton et ses cintres, le
+    haut des portes ouvertes ; l'ombre de la corniche."""
+    H, Y = 50, 28
+    t = Toile(W, H)
+    armoire_fond(t, Y, H, (Y - H) % AR_P, haut=10)
+    # le haut des portes : leur traverse
+    for x in list(range(AR_PO)) + list(range(W - AR_PO, W)):
+        for y in range(Y, Y + 3):
+            t.melange(x, y, (255, 228, 176) if x < AR_PO else (20, 16, 30), 0.25 - 0.06 * (y - Y))
+    corniche(t, 0, 6, 18)
+    # le linteau (entre la corniche et le dedans), 4 rangées
+    for y in range(24, Y):
+        for x in range(W):
+            g = 0.5 - 0.06 * (y - 24) + 0.03 * math.sin(x * 0.3 + 2 * doux(x, y, 45, 9)) + 0.02 * bruit(x, y, 46)
+            t.put(x, y, ton(CHENE[(x // 51) % 4], g))
+    for x in range(AR_PO, W - AR_PO):
+        t.assombrit(x, Y, 0.55)
+        t.assombrit(x, Y + 1, 0.3)
+    # la tringle de laiton, d'une paroi à l'autre (ronde : un reflet, une ombre), et ses supports
+    yt = Y + 6
+    for x in range(AR_PO, W - AR_PO):
+        t.put(x, yt, ton(LAITON, 0.92 - 0.1 * x / W))
+        t.put(x, yt + 1, ton(LAITON, 0.55 - 0.08 * x / W))
+        t.put(x, yt + 2, ton(LAITON, 0.24))
+        t.assombrit(x, yt + 3, 0.35)
+        t.assombrit(x, yt + 4, 0.15)
+    for x0 in (AR_PO, W - AR_PO - 3):
+        for y in range(yt - 2, yt + 4):
+            for x in range(x0, x0 + 3):
+                t.put(x, y, ton(LAITON, 0.7 - 0.15 * (x - x0) - 0.05 * (y - yt)))
+    # des cintres de bois pendus à la tringle : le crochet, la barre en épaules
+    for i, cx in enumerate((30, 52, 120, 141)):
+        for y in range(yt - 3, yt + 1):                 # le crochet
+            t.put(cx + (1 if y == yt - 3 else 0), y, ton(FER, 0.75 if y < yt - 1 else 0.4))
+        t.put(cx - 1, yt - 2, ton(FER, 0.6))
+        for k in range(-8, 9):                           # les épaules : deux pentes
+            y = yt + 3 + abs(k) // 3
+            g = 0.72 - 0.02 * k
+            t.put(cx + k, y, ton(CHENE_CLAIR[i % 4], g))
+            t.put(cx + k, y + 1, ton(CHENE_CLAIR[i % 4], g - 0.3))
+            t.assombrit(cx + k, y + 2, 0.25)
+    t.contour(cotes='hgd')
+    return t.save('armoire_haut.png')
+
+
+def armoire_corps():
+    t = Toile(W, AR_P)
+    armoire_fond(t, 0, AR_P, 0)
+    return t.save('armoire_corps.png')
+
+
+def armoire_bas():
+    """Le bas du dedans : le plancher de l'armoire vu d'en haut, son rebord ; puis la façade : la traverse, le tiroir
+    (ses deux boutons de laiton, son entrée de serrure), la plinthe moulurée et les pieds en boule."""
+    H = 44
+    t = Toile(W, H)
+    armoire_fond(t, 0, 4, 0)
+    # le plancher (une surface horizontale, raccourcie : 6 rangées, plus clair vers l'avant)
+    for y in range(4, 10):
+        for x in range(AR_PO, W - AR_PO):
+            g = 0.36 + 0.05 * (y - 4) + 0.04 * math.sin(x * 0.25 + 2 * doux(x, y, 51, 9)) + 0.02 * bruit(x, y, 52)
+            t.put(x, y, ton(NOYER[(x // 38) % 4], g))
+            e = min(x - AR_PO, (W - AR_PO - 1 - x) * 0.6)
+            t.assombrit(x, y, max(0, 1 - e / 10) * 0.3 + (0.3 if y == 4 else 0.12 if y == 5 else 0))
+    for x in list(range(AR_PO)) + list(range(W - AR_PO, W)):   # le bas des portes
+        for y in range(4, 10):
+            g = (0.58 if x < AR_PO else 0.36) - 0.02 * (y - 4)
+            t.put(x, y, ton(CHENE_CLAIR[2], g + 0.02 * bruit(x, y, 53)))
+    # le rebord avant de la caisse : son dessus, puis la traverse
+    for y in range(10, 14):
+        for x in range(W):
+            g = 0.84 - 0.06 * (y - 10) + 0.03 * math.sin(x * 0.5 + 2 * doux(x, y, 54, 6)) + 0.02 * bruit(x, y, 55)
+            t.put(x, y, ton(CHENE[(x // 47) % 4], g))
+    for y in range(14, 33):
+        for x in range(W):
+            g = 0.52 - 0.008 * (y - 14) + 0.04 * math.sin(x * 0.18 + 3 * doux(x, y, 56, 10)) + 0.02 * bruit(x, y, 57)
+            g += 0.05 * (1 - x / W)
+            t.put(x, y, ton(CHENE[(x // 29) % 4], g))
+    for x in range(W):
+        t.assombrit(x, 14, 0.4)
+    # le tiroir : sa façade en léger relief (le bord haut et gauche clairs, le bas et la droite sombres)
+    x0, x1, y0, y1 = 8, W - 8, 16, 31
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            g = 0.6 + 0.04 * math.sin(x * 0.12 + 3 * doux(x, y, 58, 12)) + 0.02 * bruit(x, y, 59) - 0.004 * (y - y0)
+            if y == y0 or x == x0:
+                g = 0.86
+            elif y == y1 - 1 or x == x1 - 1:
+                g = 0.22
+            elif y == y0 + 1 or x == x0 + 1:
+                g += 0.08
+            t.put(x, y, ton(CHENE_CLAIR[(x // 41) % 4], g))
+    for cx in (40, W - 41):                         # les boutons de laiton, et leur ombre portée
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                d = dx * dx + dy * dy
+                if d <= 10:
+                    g = 0.6 - 0.1 * (dx + dy) / 3 + (0.3 if d <= 2 and dx + dy < 0 else 0)
+                    if d > 7:
+                        g = 0.25 if dx + dy >= 0 else 0.5
+                    t.put(cx + dx, 23 + dy, ton(LAITON, g))
+        t.put(cx - 1, 22, ton(LAITON, 1.0))
+        for k in range(3):
+            t.assombrit(cx + 2 + k, 27, 0.3)
+            t.assombrit(cx + 3, 25 + k, 0.25)
+    plaque(t, W // 2 - 5, 19, W // 2 + 5, 28, LAITON, s=60, vis=False, r=2)   # l'entrée de serrure
+    for x, y in ((W // 2 - 1, 21), (W // 2, 21), (W // 2 - 1, 22), (W // 2, 22), (W // 2 - 1, 23), (W // 2 - 1, 24),
+                 (W // 2 - 1, 25)):
+        t.put(x, y, (24, 14, 10))
+    t.put(W // 2, 23, (52, 34, 22))
+    # la plinthe moulurée (elle déborde d'un pixel)
+    profil = [0.86, 0.7, 0.5, 0.34, 0.46, 0.4, 0.2]
+    for i, g0 in enumerate(profil):
+        for x in range(W):
+            t.put(x, 33 + i, ton(CHENE[(x // 33) % 4], g0 + 0.03 * bruit(x, i, 61) + 0.04 * (1 - x / W)))
+    # les pieds en boule, sous la plinthe ; le sol entre eux est vide
+    for cx in (12, W - 13):
+        for y in range(40, H):
+            for x in range(cx - 5, cx + 6):
+                dx, dy = x - cx, y - 41
+                if dx * dx / 30 + dy * dy / 9 <= 1:
+                    g = 0.62 - 0.08 * dx / 5 - 0.1 * dy / 3
+                    t.put(x, y, ton(CHENE[1], g + 0.02 * bruit(x, y, 62)))
+    t.contour(cotes='bgd')
+    return t.save('armoire_bas.png')
+
+
+def armoire_miroir():
+    """Le miroir (l'aperçu du personnage) : 154 × 74, un cadre de chêne mouluré de 5 px (biseau : le haut et la gauche
+    clairs), le verre argenté qui reflète la pièce (plus clair en haut, deux reflets en biais), le bas du verre
+    assombri où se tiennent les pieds."""
+    w, h, b = 154, 74, 5
+    t = Toile(w, h)
+    for y in range(h):
+        for x in range(w):
+            if not arrondi(x, y, 0, 0, w - 1, h - 1, 3):
+                continue
+            e = min(x, y, w - 1 - x, h - 1 - y)
+            if e < b:
+                lit = (y == e and x < w - 1 - e) or (x == e and y < h - 1 - e)
+                g = [0.32, 0.86, 0.64, 0.5, 0.2][e] if lit else [0.22, 0.5, 0.4, 0.32, 0.6][e]
+                g += 0.03 * math.sin((x + y) * 0.3 + 3 * doux(x, y, 71, 6)) + 0.02 * bruit(x, y, 72)
+                t.put(x, y, ton(CHENE[(x // 31 + y // 17) % 4], g))
+                continue
+            u, v = (x - b) / (w - 2 * b), (y - b) / (h - 2 * b)
+            g = 0.62 - 0.22 * v - 0.05 * u + 0.02 * doux(x, y, 73, 9)
+            d = (x + y * 1.4) % 90                      # deux reflets en biais
+            if 18 <= d < 24:
+                g += 0.08 * math.sin((d - 18) / 6 * math.pi)
+            if 30 <= d < 33:
+                g += 0.05
+            if v > 0.86:
+                g -= 0.1 * (v - 0.86) / 0.14              # le bas du verre, plus sombre (le sol de la pièce)
+            t.put(x, y, ton(VERRE, g))
+            # l'ombre du cadre sur le verre, en haut et à gauche
+            if e < b + 3:
+                t.assombrit(x, y, 0.16 * (b + 3 - e) / 3)
+    t.contour()
+    return t.save('armoire_miroir.png')
+
+
+def armoire_etagere():
+    """Une étagère (sous chaque choix de la tenue) : 154 × 7, son dessus raccourci (3 rangées, la gauche plus claire),
+    son chant (2 rangées), son ombre sur le fond (un voile)."""
+    w = 154
+    t = Toile(w, 7)
+    for y in range(5):
+        for x in range(w):
+            g = [0.8, 0.74, 0.68, 0.5, 0.3][y] + 0.03 * math.sin(x * 0.3 + 2 * doux(x, y, 81, 8)) + 0.02 * bruit(x, y, 82)
+            g += 0.06 * (1 - x / w)
+            t.put(x, y, ton(CHENE_CLAIR[(x // 39) % 4], g))
+    for x in range(w):
+        t.put(x, 5, (10, 12, 30), 110)
+        t.put(x, 6, (10, 12, 30), 45)
+    return t.save('armoire_etagere.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -1349,6 +1609,8 @@ def main():
         ('four_case', four_case), ('four_pelle', four_pelle),
         ('cuisine_haut', cuisine_haut), ('cuisine_corps', cuisine_corps), ('cuisine_bas', cuisine_bas),
         ('cuisine_case', cuisine_case), ('cuisine_vitre', cuisine_vitre),
+        ('armoire_haut', armoire_haut), ('armoire_corps', armoire_corps), ('armoire_bas', armoire_bas),
+        ('armoire_miroir', armoire_miroir), ('armoire_etagere', armoire_etagere),
     ]
     for nom, f in pieces:
         print(f'{nom} : {f()} couleurs')

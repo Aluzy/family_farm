@@ -564,3 +564,36 @@ Le profil a été retouché à la main par le joueur sur une planche de perso_07
   `retouches.json`) : ils ne passent plus sur l'épaule ni le bras proche, des deux côtés (la carte retourne le profil).
 - **Les mèches de profil** ne bougent que pour les cheveux qui descendent sous la tête (`chibi.MECHES_COTE`, rangée
   11 ; `couches.json` `modele.meches.cote`) : une coupe courte reste en place.
+
+## 15. L'armoire et la planche des tenues (décembre 2026)
+
+**L'armoire** (`js/ui/armoire.js`) : la tenue du personnage principal se change à une armoire posée (docs/jeu.md),
+plus dans la fenêtre « Modifier » (qui ne garde, pour lui, que l'identité). La fenêtre reprend `apparenceChoixHtml`
+(le groupe « Tenue » seul) ; son miroir montre la planche assemblée (`plancheApparence`) en marche, les cases
+`marche_<vue>_0..3`, de face (quatre fois le dessin), de profil et de dos (trois fois). Ses boutons gardent les actions
+de l'apparence (`member-apparence`, `member-apparence-hasard`, `member-save`) : dans l'armoire, elles habillent
+l'essayage ; « Enfiler » passe par `setMemberProfile({ apparence })`, vérifiée par `validApparence`.
+
+**La planche des tenues** (`python3 scripts/personnage/planche_tenues.py` → `scripts/personnage/tenues/planche_tenues.png`,
+à dessiner, et `planche_tenues_guide.png`, la même agrandie avec les titres) : de quoi dessiner beaucoup de tenues et
+d'accessoires dans le format que le jeu sait déjà poser partout (§ 11). Chaque rangée est un ensemble, chaque colonne
+une pièce (haut, bas, chaussures, couvre-chef, accessoire) dans ses trois vues (face, dos, profil). Une case fait
+16 × 32, celle d'une planche du jeu ; le mannequin (le modèle à plat de 12 × 25) y est à sa place (x 2, y 7), et ce
+qui dépasse du modèle (un haut chapeau, un bord large) prend la place autour. Le mannequin est **translucide** : un
+guide que l'import ignore ; **le dessin est opaque** (alpha 255), seuls ces pixels comptent. La place habituelle de la
+pièce est teintée ; la première rangée est un exemple dessiné (chemise lilas, salopette, chaussures, chapeau de paille,
+lunettes).
+
+Ce que le format impose (ce que `chibi.py` sait poser sans rien redessiner à la main) :
+- **un dessin, trois vues** : les 112 cases d'une planche (la marche, les gestes des outils, assis, couché) viennent du
+  modèle à plat ; on ne dessine ni la marche ni les gestes ;
+- **les bras sont redessinés** dans les gestes : la manche y prend une couleur (celle de l'épaule), la main la peau ;
+- **les jambes gardent leur forme** en marchant : le bas donne leurs couleurs (la jambe claire, la sombre, la couture) ;
+  une jupe ou un manteau long se dessinent dans le haut, sur le haut des jambes ;
+- **l'ordre des couches** : le corps, le haut, puis le bas par-dessus (la salopette recouvre la chemise), les
+  chaussures, la coiffure, le couvre-chef (qui efface le haut des cheveux, `MASQUE_TETE`), les accessoires ;
+- **les enfants** : leurs cases sont raccourcies de quatre rangées (§ 10) ; une pièce d'adulte leur va, à vérifier
+  à l'import.
+
+**Suite** : l'import de la planche remplie (chaque pièce lue en lettres, ses couleurs en palette, une entrée de
+`DATA.FAMILLE.PROFIL.APPARENCE`, l'export de `couches.json`), puis des tenues à trouver ou à acheter.

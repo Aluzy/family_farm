@@ -3311,7 +3311,7 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
    des casiers, une planche de séparation pour le sac, la case choisie sur une plaque de laiton ; l'établi : un
    plateau de chêne, des cases taillées dedans, la recette sur une feuille clouée, l'étau dessous ; la station
    d'arrosage : des plaques de cuivre rivetées, son nom sur une plaque de laiton, la jauge dans une verrière ; le
-   réfrigérateur ouvert, le four de pierres et sa gueule, la cuisinière de fonte. */
+   réfrigérateur ouvert, le four de pierres et sa gueule, la cuisinière de fonte, l'armoire ouverte. */
 .stage-window.cadre {
   width: 344px; max-width: 100%; max-height: min(88vh, 760px); max-height: min(88dvh, 760px); overflow: visible;
   border: 0; border-radius: 0; background: none; box-shadow: none;
@@ -3523,6 +3523,47 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .stage-window.cadre-cuisine .fiche-recette :is(.muted, .hint) { color: #6a3a0c; }
 .stage-window.cadre-cuisine .fiche-ingr .ingr { border-color: #a0702a; background: rgba(255, 250, 220, 0.55); color: #3a1c04; }
 .stage-window.cadre-cuisine .fiche-ingr .ingr.manque { border-color: #b23a25; background: rgba(255, 220, 200, 0.6); }
+
+/* L'armoire ouverte (js/ui/armoire.js) : la corniche et son fronton (le titre), la tringle et ses cintres, le fond de
+   noyer entre les portes ouvertes ; le miroir où le personnage marche dans la tenue essayée, de face, de profil et de
+   dos ; chaque choix de la tenue sur une étagère ; en bas, le tiroir et les pieds en boule. */
+.stage-window.cadre-armoire {
+  --haut: url('../assets/ui/armoire_haut.png'); --haut-h: 100px; --tete: 10px 14px 0 20px;
+  --corps: url('../assets/ui/armoire_corps.png'); --corps-h: 48px;
+  --bas: url('../assets/ui/armoire_bas.png'); --bas-h: 88px;
+}
+.stage-window.cadre-armoire .window-head h2 { align-self: flex-start; margin-top: 4px; }
+.armoire-miroir {
+  display: flex; align-items: flex-end; justify-content: center; gap: 18px;
+  width: 308px; height: 148px; box-sizing: border-box; margin: 0 0 4px; padding: 0 10px 10px;
+  background: url('../assets/ui/armoire_miroir.png') 0 0 / 308px 148px no-repeat; image-rendering: pixelated;
+}
+.armoire-fig {
+  flex: none; width: calc(16px * var(--k)); height: calc(32px * var(--k));
+  background-repeat: no-repeat; background-size: calc(128px * var(--k)) auto; background-position: var(--p0);
+  image-rendering: pixelated; animation: armoire-marche 0.8s steps(1, end) infinite;
+}
+@keyframes armoire-marche {
+  0% { background-position: var(--p0); }
+  25% { background-position: var(--p1); }
+  50% { background-position: var(--p2); }
+  75% { background-position: var(--p3); }
+  100% { background-position: var(--p0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .armoire-fig { animation: none; background-position: var(--repos); }
+}
+.armoire-qui { margin: 0 0 2px; text-align: center; }
+.stage-window.cadre-armoire .apparence-hasard { margin: 2px auto 0; }
+.armoire-choix .apparence-groupe { border: 0; margin: 0; padding: 0; }
+.armoire-choix .apparence-groupe legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.armoire-choix .apparence-champ { margin: 0; padding: 6px 0 18px; background: url('../assets/ui/armoire_etagere.png') 0 100% / 308px 14px no-repeat; }
+.armoire-choix .apparence-titre { color: var(--text); }
+.armoire-choix .apparence-valeur { color: var(--text-muted); opacity: 1; }
+.armoire-choix .pastille-apparence { border-color: #1c0d06; }
+.armoire-choix .pastille-apparence.active { box-shadow: 0 0 0 3px #3a2416, 0 0 0 6px var(--color-sun); }
+.armoire-actions { justify-content: center; margin: 8px 0 2px; }
+.apparence-armoire { margin: 8px 0 0; }
 
 /* (la bascule sac / poche à graines, à côté de « tout ranger ») */
 .sac-boutons { display: flex; gap: 6px; flex: none; }
