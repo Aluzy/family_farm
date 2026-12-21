@@ -651,6 +651,9 @@ function genreDe(B, p) {
 // garde-manger du village, garde-manger.js : ils servent où qu'ils soient posés) ; les villageois y mangent
 // (villageois-journee.js).
 export const BLOCS_SALLE = new Set(['table_jardin', 'table_rondins', 'meuble_table', 'chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre', 'cuisiniere', 'four', 'boite_nourriture', 'refrigerateur', 'pupitre_chef']);
+// (et les décorations du restaurant, data/recipes.json ATELIER.BLOCS[].salle : des meubles de la maison qui entrent
+// aussi dans la salle, scripts/batiments/decor_restaurant.py)
+const deSalle = (sorte) => BLOCS_SALLE.has(sorte) || !!(DATA.ATELIER.BLOCS[sorte] && DATA.ATELIER.BLOCS[sorte].salle);
 const aEtabli = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).commerce);
 const aComptoir = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).comptoir);
 export function estSalleRestaurant(B, p) {
@@ -783,11 +786,11 @@ function refusGenre(state, sorte, p) {
   // encore que cela)
   // (le pupitre du chef : dans la salle du restaurant seulement, une pièce au comptoir sans établi)
   if (s.pupitre) return deja === 'commerce' && !aEtabli(B, p) ? null : `${s.nom} : il se pose dans la salle du restaurant (une pièce close avec son comptoir, sans établi).`;
-  if (deja === 'commerce' && BLOCS_SALLE.has(sorte) && !aEtabli(B, p)) return null;
-  if (s.comptoir && deja !== 'commerce' && blocsDe(B, p.cases).every((b) => BLOCS_SALLE.has(b.sorte) || !genreBloc(b.sorte))) return null;
+  if (deja === 'commerce' && deSalle(sorte) && !aEtabli(B, p)) return null;
+  if (s.comptoir && deja !== 'commerce' && blocsDe(B, p.cases).every((b) => deSalle(b.sorte) || !genreBloc(b.sorte))) return null;
   if (deja === 'commerce' && g === 'commerce') {
     const B2 = blocsDe(B, p.cases);
-    if (s.commerce && B2.some((b) => BLOCS_SALLE.has(b.sorte))) return `Cette salle a des tables ou une cuisine : c'est celle du restaurant. ${s.nom} : dans une autre enceinte.`;
+    if (s.commerce && B2.some((b) => deSalle(b.sorte))) return `Cette salle a des tables ou une cuisine : c'est celle du restaurant. ${s.nom} : dans une autre enceinte.`;
     if (s.commerce && B2.some((b) => sorteDe(b.sorte).commerce)) return `Ce commerce a déjà son établi. ${s.nom} : dans une autre enceinte.`;
     if (s.comptoir && B2.some((b) => sorteDe(b.sorte).comptoir)) return 'Ce commerce a déjà son comptoir.';
     return null;
@@ -806,7 +809,7 @@ function refusGenre(state, sorte, p) {
 function intrus(B, p) {
   const g = genreDe(B, p);
   if (!g) return [];
-  if (g === 'commerce' && !aEtabli(B, p)) return blocsDe(B, p.cases).filter((b) => genreBloc(b.sorte) !== 'commerce' && !BLOCS_SALLE.has(b.sorte));
+  if (g === 'commerce' && !aEtabli(B, p)) return blocsDe(B, p.cases).filter((b) => genreBloc(b.sorte) !== 'commerce' && !deSalle(b.sorte));
   return blocsDe(B, p.cases).filter((b) => (g === 'maison' ? genreBloc(b.sorte) && genreBloc(b.sorte) !== 'maison' : genreBloc(b.sorte) !== g && !(g === 'serre' && sorteDe(b.sorte).serre)));
 }
 

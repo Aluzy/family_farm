@@ -4,6 +4,7 @@
      le réfrigérateur (qui y servent) ; pas de couchage ;
    - le pupitre du chef ne se pose que là ; il ouvre tous les coffres au cuisinier du village, sans limite de distance ;
    - un établi de commerce n'y entre plus, une fois des tables posées ;
+   - les décorations du restaurant (ATELIER.BLOCS[].salle) y entrent aussi, et restent des meubles de la maison ;
    - le restaurant bâti, les villageois y mangent : ses tables d'abord.
    Lancer seul : node --test tests/engine/restaurant-salle.test.mjs.
    ========================================================================== */
@@ -70,6 +71,18 @@ test('la salle du restaurant : tables, sièges et cuisinière près du comptoir 
   addItem(s, DATA.ATELIER.BLOCS[etabli].objet, 1);
   const r = poseStatus(s, etabli, at(1, 4));
   assert(!r.ok && /restaurant/.test(r.raison), `pas d'établi : ${r.raison}`);
+});
+
+test('les décorations du restaurant entrent dans la salle (et dans la maison), pas les autres meubles', () => {
+  const { s, at } = restaurant();
+  const B = DATA.ATELIER.BLOCS;
+  const decor = Object.keys(B).filter((b) => B[b].salle);
+  assert(decor.length >= 30, `${decor.length} décorations`);
+  poser(s, 'meuble_tonneau', at(1, 4));
+  poser(s, 'meuble_plante_palme_pot', at(7, 4));
+  addItem(s, B.meuble_commode.objet, 1);
+  assert(!poseStatus(s, 'meuble_commode', at(5, 1)).ok, 'une commode : pas dans la salle');
+  for (const b of decor) assert(DATA.OBJETS[B[b].objet] && DATA.MEUBLES[B[b].meuble], `${b} : un objet et un meuble`);
 });
 
 test('la salle du restaurant prend la boîte à nourriture et le réfrigérateur, qui y servent', () => {
