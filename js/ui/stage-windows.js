@@ -240,7 +240,8 @@ let fourTab = 'aliments';
 //   sansTitre: le premier titre du contenu répète le titre de la fenêtre, il est masqué (CSS) ;
 //   onglets  : rangée d'onglets fixe, sous le titre ;
 //   ok       : la fenêtre (et son bâtiment sur la carte) existe-t-elle à ce stade de la partie ?
-//   cadre    : la fenêtre d'un bloc, dans la matière du bloc (le coffre, l'établi, la station d'arrosage ; css/jeu.css
+//   cadre    : la fenêtre d'un bloc, dans la matière du bloc (le coffre, l'établi, la station d'arrosage, le
+//              réfrigérateur, le four, la cuisinière ; css/jeu.css
 //              « les fenêtres des blocs », scripts/ui/fenetres.py) : son haut, son corps qui s'allonge, son bas.
 export const STAGE_WINDOWS = {
   maison: {
@@ -356,16 +357,17 @@ export const STAGE_WINDOWS = {
     nom: DATA.ARROSAGE.NOM, icone: DATA.OBJETS.station_arrosage.icone, ok: () => sortePosee(state, DATA.ARROSAGE.BLOC), flottante: true, cadre: 'station',
     corps: () => renderArrosage(),
   },
-  // Meubles de la maison (intérieur) : chacun ouvre sa fenêtre, dans le cadre bois.
+  // Meubles de la maison (intérieur) : chacun ouvre sa fenêtre ; le four, la cuisinière et le réfrigérateur dans
+  // leur matière (leur cadre), le mortier dans le cadre bois.
   // Le four : deux onglets, les aliments (pains, tartes…) et les objets (la fonte des lingots).
   four: {
-    nom: 'Four', icone: '🔥', ok: () => isUnlocked(state, 'four') || state.stations.four.construit, bois: true,
+    nom: 'Four', icone: '🔥', ok: () => isUnlocked(state, 'four') || state.stations.four.construit, flottante: true, cadre: 'four',
     onglets: () => subtabsHtml(FOUR_TABS, fourTab, 'four-tab'),
     // (fiche I3e : la cuisine du village, une carte en tête)
     corps: () => `${carteCuisineVillage('four') ? `<div class="cards">${carteCuisineVillage('four')}</div>` : ''}${renderStationFenetre('four', fourTab === 'objets')}`,
   },
   cuisine: {
-    nom: 'Cuisine', icone: '🍳', ok: () => isUnlocked(state, 'cuisine') || state.stations.cuisine.construit, bois: true,
+    nom: 'Cuisine', icone: '🍳', ok: () => isUnlocked(state, 'cuisine') || state.stations.cuisine.construit, flottante: true, cadre: 'cuisine',
     corps: () => `${carteCuisineVillage('cuisine') ? `<div class="cards">${carteCuisineVillage('cuisine')}</div>` : ''}${renderStationFenetre('cuisine')}`,
   },
   // Le mortier et son pilon (posé dans la maison) : les fleurs (et les épinards) broyées en colorants.
@@ -374,7 +376,7 @@ export const STAGE_WINDOWS = {
     corps: () => renderStationFenetre('mortier'),
   },
   frigo: {
-    nom: 'Réfrigérateur', icone: '🧊', ok: () => isUnlocked(state, 'frigo') || state.frigo.construit, bois: true,
+    nom: 'Réfrigérateur', icone: '🧊', ok: () => isUnlocked(state, 'frigo') || state.frigo.construit, flottante: true, cadre: 'frigo',
     // (ranger depuis la fenêtre : l'urgent, la case « + » et son tiroir, js/ui/frigo.js)
     // (fiche I3e : le garde-manger commun, sa carte avec celle du réfrigérateur)
     corps: () => renderFrigoFenetre(carteGardeManger('frigo') + renderFridgeCard()),

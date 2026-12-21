@@ -400,13 +400,19 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   s'ouvre dans la même sacoche, son nom sur le rabat. (Les deux autres maquettes, `scripts/ui/maquettes/` : le
   parchemin roulé servira aux commandes du port.)
   **Les fenêtres des blocs ont la matière de leur bloc**, comme la sacoche pour le sac (`scripts/ui/fenetres.py`,
-  `assets/ui/{coffre,etabli,station}_*.png` ; un haut, un corps qui s'allonge avec le contenu, un bas) : **le coffre
+  `assets/ui/{coffre,etabli,station,frigo,four,cuisine}_*.png` ; un haut, un corps qui s'allonge avec le contenu, un bas) : **le coffre
   ouvert** (le dessous du couvercle levé, ses pentures et son moraillon ; les cases sont des casiers au fond du coffre ;
   le sac sous une planche de séparation ; la case choisie et ses boutons sur une plaque de laiton ; en bas, le rebord
   avant et sa serrure), **le plateau d'établi** pour l'Atelier (un plateau de chêne, les cases taillées dedans, la
   recette choisie sur une feuille clouée, l'étau devant le plateau) et **le réservoir de cuivre** pour la station
   d'arrosage (des plaques rivetées, son nom sur une plaque de laiton, la jauge d'engrais irisé dans une verrière, la
-  vanne en bas).
+  vanne en bas). Les appareils de cuisine aussi : **le frigo ouvert** pour le réfrigérateur (sa porte d'émail blanc,
+  le dedans givré éclairé par la lampe, les cases sur des clayettes de verre, « Ranger au frais » dans le bac à
+  légumes, la grille d'aération en bas), **la gueule du four** pour le four (un mur de pierres sèches ; la fournée
+  cuit dans sa gueule voûtée, entre les braises, sur la sole de briques ; les plats dans des niches de briques ; la
+  recette sur une pelle à pain ; la tablette de l'âtre en bas) et **la cuisinière de fonte** pour la cuisine (son
+  dessus et ses feux, l'un allumé, le titre à côté ; la façade noire et ses joncs chromés ; la recette derrière la
+  vitre du four, éclairée ; les manettes en bas).
   Un coffre : déposer, reprendre, tout déposer, envoyer un aliment au réfrigérateur ou à la boîte, l'améliorer
   (`coffre.*`, chaque commande avec la case du coffre). Le coffre est un **objet à poser** (`BLOCS.coffre` dans
   `data/recipes.json`), **autant qu'on veut** (F22) : on en a un en arrivant sur l'île avec la tente

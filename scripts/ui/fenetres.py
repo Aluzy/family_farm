@@ -21,7 +21,18 @@
 #   laiton ; la jauge dans une verrière (station_verriere.png, le cadre de laiton en 9 morceaux ; station_verre.png, le
 #   tube vide ; station_engrais.png, l'engrais irisé) ; un joint riveté entre les parties (station_joint.png) ; en bas,
 #   le tuyau et sa vanne.
-# Les maquettes d'avant (neuf propositions, trois par bloc) ne sont pas gardées : C1, E1 et S1 ont été choisies.
+# Le réfrigérateur (F1, « le frigo ouvert ») : la porte d'émail blanc (le titre sur son haut), le dedans givré entre
+#   ses parois (la gauche éclairée, la droite dans l'ombre), le boîtier de la lampe et sa lumière ; les cases sur des
+#   clayettes de verre (frigo_case.png) ; « Ranger au frais » dans le bac à légumes (frigo_bac.png, 9 morceaux) ; en
+#   bas, le sol du dedans, le rebord chromé et la grille d'aération.
+# Le four (O1, « la gueule du four ») : un mur de pierres sèches, le dessus du mur et le linteau en haut ; la fournée
+#   dans la gueule (four_gueule.png, une bordure haut/bas : l'arc de claveaux, la voûte, les jambages, les braises, la
+#   sole) ; les plats dans des niches de briques (four_case.png) ; la recette sur une pelle à pain (four_pelle.png) ;
+#   en bas, la tablette de l'âtre.
+# La cuisinière (K1, « la cuisinière de fonte ») : le dessus vu d'en haut, ses deux feux à gauche (l'un allumé) ; la
+#   façade de fonte et ses joncs chromés ; les cases dans la fonte (cuisine_case.png) ; la recette derrière la vitre du
+#   four (cuisine_vitre.png) ; en bas, les manettes, la plinthe, les pieds.
+# Les maquettes d'avant (trois propositions par bloc) ne sont pas gardées : C1, E1, S1, F1, O1 et K1 ont été choisies.
 # Usage : python3 scripts/ui/fenetres.py
 import math
 import os
@@ -747,6 +758,580 @@ def station_joint():
     return t.save('station_joint.png')
 
 
+# ---------------------------------------------------------------- des aides pour les trois appareils de cuisine
+EMAIL = rampe([(52, 60, 82), (140, 150, 168), (206, 212, 222), (236, 238, 242), (252, 252, 250)], 140)
+GIVRE = rampe([(56, 84, 116), (140, 176, 202), (198, 222, 236), (230, 242, 250), (250, 254, 255)], 140)
+GLACE = rampe([(56, 104, 140), (126, 186, 216), (196, 232, 246), (244, 252, 255)], 100)
+CHROME = rampe([(26, 30, 44), (92, 100, 120), (168, 176, 192), (226, 232, 240), (255, 255, 255)], 140)
+VERT_EAU = rampe([(34, 80, 74), (108, 168, 150), (180, 220, 204), (228, 246, 238)], 120)
+PIERRE = famille([(26, 26, 36), (66, 64, 72), (106, 102, 102), (148, 142, 134), (192, 184, 172)], s=12, k=5, d=12)
+BRIQUE = famille([(40, 14, 16), (96, 36, 28), (150, 62, 40), (192, 98, 62), (226, 144, 104)], s=13, k=5, d=14)
+FONTE = rampe([(6, 6, 12), (26, 28, 38), (50, 54, 66), (84, 90, 104), (132, 138, 150)], 140)
+FEU = rampe([(60, 10, 4), (170, 50, 10), (240, 120, 30), (255, 200, 90), (255, 244, 200)], 120)
+LUEUR = (255, 140, 50)
+
+
+def lueur(t, cx, cy, rx, ry, c, k):
+    """La lumière d'une source (le feu, une lampe) qui teinte ce qui l'entoure."""
+    for y in range(max(0, int(cy - ry)), min(t.h, int(cy + ry) + 1)):
+        for x in range(max(0, int(cx - rx)), min(t.w, int(cx + rx) + 1)):
+            d = math.hypot((x - cx) / rx, (y - cy) / ry)
+            if d < 1:
+                t.melange(x, y, c, k * (1 - d) ** 2)
+
+
+def tuile(x, y, n=12):
+    """Les coordonnées ramenées dans une tuile de n × n (le milieu d'une bordure à 9 morceaux qui se répète)."""
+    return x % n, y % n
+
+
+# ---------------------------------------------------------------- le réfrigérateur (F1, « le frigo ouvert »)
+FR_P = 16                 # la période du dedans
+FR_EM = 6                 # l'émail du bord de la porte (de chaque côté)
+FR_IN = 9                 # le dedans commence là (6 d'émail, 3 de paroi) : 154 px au milieu, la largeur du contenu
+
+
+def frigo_email(t, x, y, yy, g0=0.8):
+    """L'émail blanc des bords : bombé (le bord gauche éclairé, le droit dans l'ombre) ; yy : y dans le motif."""
+    u = x / W
+    g = g0 - 0.06 * u + 0.012 * bruit(x, yy, 3)
+    if x in (0, W - 1):
+        g -= 0.1 if x == 0 else 0.3
+    elif x == W - 2:
+        g -= 0.14
+    elif x in (1, 2):
+        g += 0.08
+    t.put(x, y, ton(EMAIL, g))
+
+
+def frigo_dedans(t, y0, y1, oy):
+    """Le dedans givré entre les deux parois (la gauche éclairée, la droite dans l'ombre), périodique."""
+    for y in range(y0, y1):
+        yy = (y - y0 + oy) % FR_P
+        for x in range(W):
+            if x < FR_EM or x >= W - FR_EM:
+                frigo_email(t, x, y, yy)
+            elif x < FR_IN:                       # la paroi gauche (on la voit de biais, éclairée)
+                t.put(x, y, ton(GIVRE, 0.84 - 0.05 * (x - FR_EM) + 0.01 * bruit(x, yy, 2)))
+            elif x >= W - FR_IN:                  # la paroi droite, dans l'ombre
+                t.put(x, y, ton(GIVRE, 0.42 + 0.04 * (x - W + FR_IN) + 0.01 * bruit(x, yy, 2)))
+            else:
+                g = 0.66 + 0.02 * bruit(x, yy, 4) + 0.025 * doux(x, yy, 5, 8, 2) - 0.05 * x / W
+                e = min(x - FR_IN, (W - FR_IN - 1 - x) * 0.6)
+                g -= max(0, 1 - e / 7) * 0.16      # l'occlusion le long des parois
+                t.put(x, y, ton(GIVRE, g))
+
+
+def frigo_haut():
+    """Le haut de la porte d'émail (le titre s'y pose), puis le plafond du dedans : le boîtier de la lampe, sa
+    lumière, son bord (une ligne franche où le dedans reprend)."""
+    H, L = 44, 32
+    t = Toile(W, H)
+    for y in range(L):
+        for x in range(W):
+            if not arrondi(x, y, 0, 0, W - 1, 60, 9):
+                continue
+            g = 0.8 - 0.06 * x / W + 0.04 * (1 - y / L) + 0.012 * bruit(x, y, 3) + 0.02 * doux(x, y, 4, 14)
+            if 0.06 < x / W < 0.2:
+                g += 0.06 * math.sin((x / W - 0.06) / 0.14 * math.pi)   # le reflet de l'émail bombé
+            if not arrondi(x, y, 1, 1, W - 2, 60, 9):
+                g += 0.1 if (x < W // 2) else -0.25
+            t.put(x, y, ton(EMAIL, g))
+    for y in range(L - 3, L):                     # le bord intérieur de la porte : il plonge vers le dedans
+        for x in range(FR_EM, W - FR_EM):
+            t.put(x, y, ton(EMAIL, 0.62 - 0.1 * (y - L + 3)))
+    frigo_dedans(t, L, H, 0)
+    for y in range(L, L + 6):                     # le boîtier de la lampe (blanc), sa vitre allumée au milieu
+        for x in range(FR_IN, W - FR_IN):
+            g = 0.86 - 0.05 * (y - L) - 0.05 * x / W
+            if abs(x - W // 2) < 22 and L + 2 <= y <= L + 3:
+                t.put(x, y, (255, 252, 228) if y == L + 2 else (236, 240, 226))
+                continue
+            t.put(x, y, ton(EMAIL, g))
+    for x in range(FR_IN, W - FR_IN):
+        t.assombrit(x, L + 6, 0.35)
+        t.assombrit(x, L + 7, 0.15)
+    lueur(t, W // 2, L + 4, 70, 9, (255, 250, 220), 0.45)
+    t.contour(cotes='hgd')
+    return t.save('frigo_haut.png')
+
+
+def frigo_corps():
+    t = Toile(W, FR_P)
+    frigo_dedans(t, 0, FR_P, 0)
+    return t.save('frigo_corps.png')
+
+
+def frigo_bas():
+    """Le fond du dedans (plus clair vers l'avant), le rebord chromé, puis le bas de la porte et sa grille
+    d'aération."""
+    H = 30
+    t = Toile(W, H)
+    frigo_dedans(t, 0, 6, 0)
+    for y in range(6):                            # le sol du dedans, vu d'en haut : plus clair vers l'avant
+        for x in range(FR_IN, W - FR_IN):
+            t.melange(x, y, (250, 254, 255), 0.08 * y)
+    for y in range(6, 9):                         # (les bords d'émail continuent le long du rebord)
+        for x in list(range(FR_EM)) + list(range(W - FR_EM, W)):
+            frigo_email(t, x, y, y)
+    for x in range(FR_EM, W - FR_EM):            # le rebord chromé (son dessus, sa face)
+        t.put(x, 6, ton(CHROME, 0.94))
+        t.put(x, 7, ton(CHROME, 0.62 - 0.1 * x / W))
+        t.put(x, 8, ton(CHROME, 0.3))
+    for y in range(9, H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -30, W - 1, H - 1, 8):
+                continue
+            g = 0.78 - 0.06 * x / W - 0.1 * (y - 9) / (H - 9) + 0.012 * bruit(x, y, 3)
+            if not arrondi(x, y, 1, -30, W - 2, H - 2, 8):
+                g += 0.1 if (x < 4) else -0.3
+            t.put(x, y, ton(EMAIL, g))
+        for x in range(FR_EM, W - FR_EM):
+            if y in (9, 10):
+                t.assombrit(x, y, 0.3 if y == 9 else 0.12)
+    for y in range(15, 23):                       # la grille d'aération (des fentes : leur fond sombre, la lèvre claire)
+        for x in range(40, W - 40):
+            k = (x - 40) % 4
+            if k < 2 and 15 < y < 22:
+                t.put(x, y, ton(CHROME, 0.18 + 0.03 * (y - 15) + (0.05 if k == 0 else 0)))
+            elif y in (15, 22):
+                t.put(x, y, ton(EMAIL, 0.55 if y == 15 else 0.92))
+    t.contour(cotes='bgd')
+    return t.save('frigo_bas.png')
+
+
+def frigo_case():
+    """Une case : un creux givré ; devant, le chant de la clayette de verre qui accroche la lumière."""
+    t = Toile(CASE, CASE)
+    creux(t, 0, 0, CASE, CASE, GIVRE, fond=0.5, s=4)
+    for x in range(1, CASE - 1):
+        t.put(x, CASE - 2, ton(GLACE, 0.98))
+        t.put(x, CASE - 1, ton(GLACE, 0.55 - 0.15 * x / CASE))
+    return t.save('frigo_case.png')
+
+
+def frigo_bac():
+    """Le bac à légumes (le tiroir « Ranger au frais ») : du plastique vert d'eau, bordure à 9 morceaux (tranche de
+    10) ; le rebord vu d'en haut (sa lèvre claire), les parois intérieures (la gauche éclairée), un fond à côtes."""
+    n, b = 32, 10
+    t = Toile(n, n)
+    for y in range(n):
+        for x in range(n):
+            if not arrondi(x, y, 1, 1, n - 2, n - 2, 4):
+                continue
+            tx, ty = tuile(x, y)
+            g = 0.56 + 0.04 * math.cos(2 * math.pi * tx / 6) + 0.015 * bruit(tx, ty, 6)   # le fond et ses côtes
+            if y < 5:                             # le rebord (son dessus)
+                g = 0.9 - 0.04 * (y - 1)
+            elif y < b:                           # la paroi du fond, vue d'en haut : dans l'ombre du rebord
+                g = 0.46 + 0.02 * (y - 4)
+            elif y >= n - 3:                      # le rebord de devant, sa face
+                g = 0.88 if y == n - 3 else 0.6 - 0.1 * (y - n + 2)
+            if x < 3:
+                g = 0.86 - 0.04 * x if y >= 4 else g
+            elif x < 6 and 4 <= y < n - 3:
+                g = 0.74 - 0.03 * (x - 3)          # la paroi gauche, éclairée
+            elif x >= n - 3:
+                g = 0.5 - 0.08 * (x - n + 3)
+            elif x >= n - 6 and 4 <= y < n - 3:
+                g = 0.44                          # la paroi droite, dans l'ombre
+            t.put(x, y, ton(VERT_EAU, g))
+            if 4 <= y < n - 3 and 3 <= x < n - 3:
+                t.melange(x, y, (255, 255, 255), 0.06)   # la transparence du plastique
+    t.contour()
+    return t.save('frigo_bac.png')
+
+
+# ---------------------------------------------------------------- le four (O1, « la gueule du four »)
+FO_R = 9                  # une rangée de pierres
+FO_P = 2 * FO_R           # la période du mur : deux rangées (les pierres décalées d'une rangée à l'autre)
+
+
+def pierres(t, x0, y0, x1, y1, s, oy=0, py=FO_P, fond=None, lueur_y=None):
+    """Un mur de pierres sèches, périodique en y : chaque pierre sa rampe, sa forme un peu ronde, son biseau (le haut
+    et la gauche clairs, le bas et la droite sombres), le joint sombre entre elles."""
+    for y in range(y0, y1):
+        yy = (y - y0 + oy) % py
+        rang, v = yy // FO_R, yy % FO_R
+        dec = (rang * 9 + s) % 23
+        k, x = 0, x0 - dec
+        bords = []
+        while x < x1 + 30:
+            w = 14 + int((bruit(rang, k, s) + 1) * 5)
+            bords.append((x, w, k))
+            x += w
+            k += 1
+        for (xa, w, k) in bords:
+            R = PIERRE[(rang * 3 + k * 2 + s) % len(PIERRE)]
+            base = 0.5 + 0.1 * bruit(k, rang, s + 1)
+            for xx in range(max(xa, x0), min(xa + w, x1)):
+                if fond and not fond(xx, y):
+                    continue
+                u = xx - xa
+                if not arrondi(u, v, 0, 0, w - 2, FO_R - 2, 2):
+                    t.put(xx, y, ton(PIERRE[0], 0.16 + 0.05 * bruit(xx, yy, 3)))
+                    continue
+                g = base + 0.04 * doux(xx, yy, s + k, 3, py // 3) + 0.03 * bruit(xx, yy, s)
+                if v <= 1 or u <= 1:
+                    g += 0.13
+                if v >= FO_R - 3 or u >= w - 3:
+                    g -= 0.15
+                t.put(xx, y, ton(R, g))
+
+
+def four_bords(t, y0, y1):
+    """Les bords du mur : le gauche éclairé, le droit dans l'ombre."""
+    for y in range(y0, y1):
+        for x, k in ((0, 0.25), (1, 0.1)):
+            t.melange(x, y, (255, 226, 190), k)
+        for x, k in ((W - 1, 0.45), (W - 2, 0.2)):
+            t.assombrit(x, y, k)
+
+
+def four_haut():
+    """Le haut du four : le dessus du mur (une rangée de dalles vues d'en haut), le mur, le linteau (une longue
+    pierre, son dessus clair, son ombre dessous : le mur reprend en dessous)."""
+    H = 32
+    t = Toile(W, H)
+    pierres(t, 0, 0, W, H, 3)
+    for y in range(6):                            # le dessus du mur : des dalles, vues d'en haut
+        for x in range(W):
+            j = (x + 5) // 21
+            g = 0.66 + 0.05 * bruit(j, 0, 7) + 0.02 * bruit(x, y, 8) - 0.02 * y
+            if (x + 5) % 21 == 0:
+                g = 0.3
+            t.put(x, y, ton(PIERRE[j % len(PIERRE)], g))
+    for x in range(W):
+        t.put(x, 6, ton(PIERRE[1], 0.3))
+    for y in range(H - 6, H):                     # le linteau
+        for x in range(W):
+            g = 0.62 - 0.04 * (y - H + 6) + 0.03 * doux(x, y, 9, 6) + 0.02 * bruit(x, y, 9)
+            if y == H - 6:
+                g = 0.8
+            elif y == H - 1:
+                g = 0.28
+            t.put(x, y, ton(PIERRE[2], g))
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, 0, W - 1, 60, 5):
+                t.put(x, y, (0, 0, 0), 0)
+    four_bords(t, 0, H)
+    t.contour(cotes='hgd')
+    return t.save('four_haut.png')
+
+
+def four_corps():
+    t = Toile(W, FO_P)
+    pierres(t, 0, 0, W, FO_P, 3)
+    four_bords(t, 0, FO_P)
+    return t.save('four_corps.png')
+
+
+def four_bas():
+    """Le bas : le mur reprend où le corps s'arrête, puis la tablette de pierre de l'âtre (son dessus vu d'en haut,
+    sa face, l'ombre au pied)."""
+    H = 28
+    t = Toile(W, H)
+    pierres(t, 0, 0, W, 12, 3)
+    four_bords(t, 0, 12)
+    for y in range(12, H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -20, W - 1, H - 1, 5):
+                continue
+            j = (x + 3) // 29
+            if y < 18:                            # le dessus de la tablette
+                g = 0.7 + 0.03 * (y - 12) / 6 + 0.04 * bruit(j, 1, 5) + 0.02 * bruit(x, y, 5)
+                if y == 12:
+                    g = 0.86
+            else:                                 # sa face
+                g = 0.46 - 0.02 * (y - 18) + 0.03 * bruit(j, 1, 5) + 0.02 * bruit(x, y, 6)
+                if y == 18:
+                    g = 0.32
+            if (x + 3) % 29 == 0:
+                g -= 0.25
+            g -= 0.08 * x / W
+            t.put(x, y, ton(PIERRE[(j + 1) % len(PIERRE)], g))
+    for x in range(W):
+        t.assombrit(x, 11, 0.3)
+    four_bords(t, 12, H)
+    t.contour(cotes='bgd')
+    return t.save('four_bas.png')
+
+
+GU_W, GU_T, GU_M, GU_B = 154, 34, 8, 30     # la gueule : sa largeur (le contenu), l'arc, le milieu, la sole
+
+
+def gueule_dedans(x, y_rel):
+    """La voûte noircie, éclairée par le feu d'en bas (ne dépend que de x : le milieu se répète en hauteur)."""
+    c = GU_W / 2
+    return 0.1 + 0.06 * (1 - abs(x - c) / c) + 0.02 * bruit(x, y_rel % GU_M, 6)
+
+
+def four_gueule():
+    """La gueule du four, à poser en bordure (tranches haut 34, bas 22, côtés 0 : sa largeur est celle du contenu) :
+    l'arc de claveaux et la voûte noircie (le haut), les jambages (le milieu, qui se répète), les braises au fond, la
+    sole de briques vue d'en haut, plus claire vers l'avant, et son bord (le bas). La fournée cuit dedans."""
+    H = GU_T + GU_M + GU_B
+    t = Toile(GU_W, H)
+    c, rx = GU_W / 2, GU_W / 2
+    JB = 7                                         # l'épaisseur des jambages et de l'arc
+
+    def haut_arc(x, r_x, top):
+        dx = (x + 0.5 - c) / r_x
+        return GU_T - (GU_T - top) * math.sqrt(max(0.0, 1 - dx * dx)) ** 0.45 if abs(dx) < 1 else None
+
+    for y in range(H):
+        for x in range(GU_W):
+            if y < GU_T:
+                ext = haut_arc(x, rx, 0)
+                inn = haut_arc(x, rx - JB, JB)
+                if ext is None or y < ext:
+                    continue
+                if inn is None or y < inn:      # un claveau de l'arc
+                    a = math.degrees(math.atan2(GU_T - y, x + 0.5 - c))
+                    joint = (a % 15) < 1.4
+                    g = (0.2 if joint else 0.66 - 0.04 * ((x + y) % 3 == 0)) + 0.03 * bruit(x, y, 9) - 0.12 * x / GU_W
+                    t.put(x, y, ton(PIERRE[int(a // 15) % len(PIERRE)], g))
+                    continue
+                t.put(x, y, ton(FONTE, gueule_dedans(x, y) - 0.05 * (1 - y / GU_T)))
+            else:
+                yr = y - GU_T
+                if x < JB or x >= GU_W - JB:     # les jambages : des pierres dressées
+                    k = (yr + (0 if x < JB else 4)) // 8 if y < GU_T + GU_M else 9 + (y - GU_T - GU_M) // 7
+                    v = (yr + (0 if x < JB else 4)) % 8
+                    g = 0.6 + 0.06 * bruit(k, x < JB, 4) + 0.02 * bruit(x, yr % GU_M, 9)
+                    if v == 0 and y < GU_T + GU_M:
+                        g = 0.22
+                    g += 0.1 if x in (0, 1) else (-0.2 if x >= GU_W - 2 else 0)
+                    if x == JB - 1 or x == GU_W - JB:
+                        g -= 0.15
+                    t.put(x, y, ton(PIERRE[k % len(PIERRE)], g))
+                    continue
+                if y < GU_T + GU_M:
+                    t.put(x, y, ton(FONTE, gueule_dedans(x, yr)))
+                    continue
+                yb = y - GU_T - GU_M
+                if yb < 16:                       # le fond, au ras de la sole : la lueur monte
+                    t.put(x, y, ton(FONTE, gueule_dedans(x, yr) + 0.02 * yb))
+                elif yb < GU_B - 3:               # la sole, vue d'en haut
+                    v = yb - 16
+                    r = v // 4
+                    u = (x + (7 if r % 2 else 0)) % 14
+                    g = 0.36 + 0.32 * v / (GU_B - 19) + 0.04 * bruit(x // 14, r, 5) + 0.02 * bruit(x, y, 5)
+                    if u == 0 or v % 4 == 3:
+                        g -= 0.18
+                    t.put(x, y, ton(BRIQUE[(x // 14 + r) % len(BRIQUE)], g))
+                else:                             # le bord de la sole, sa face
+                    t.put(x, y, ton(PIERRE[2], 0.78 if yb == GU_B - 3 else 0.4 - 0.08 * (yb - GU_B + 2) + 0.02 * bruit(x, y, 2)))
+    # les braises et de petites flammes au fond, des deux côtés (le milieu laisse la place à la fournée)
+    yf = GU_T + GU_M + 14
+    for i in range(150):
+        x = JB + 3 + (i * 53) % (GU_W - 2 * JB - 6)
+        if abs(x - c) < 42:
+            continue
+        y = yf - (i * 7) % 4
+        r = 1 if i % 3 else 2
+        for yy in range(y - r, y + r + 1):
+            for xx in range(x - r, x + r + 1):
+                d = math.hypot(xx - x, yy - y) / (r + 0.8)
+                if d < 1 and t.pris(xx, yy):
+                    t.put(xx, yy, ton(FEU, 0.5 + 0.45 * (1 - d) + 0.04 * bruit(i, 1, 2)))
+    for fx in (c - 62, c - 52, c - 46, c + 47, c + 54, c + 63):
+        h = 8 + int(2 * (bruit(int(fx), 3, 1) + 1))
+        for y in range(yf - h, yf):
+            w = (y - yf + h) / h * 2.6
+            for x in range(round(fx - w), round(fx + w) + 1):
+                if t.pris(x, y):
+                    t.put(x, y, ton(FEU, 0.5 + 0.45 * (y - yf + h) / h))
+    for fx in (c - 54, c + 55):
+        lueur(t, fx, yf - 2, 44, 12, LUEUR, 0.55)
+    lueur(t, c, GU_T + GU_M + 20, 90, 12, LUEUR, 0.3)
+    return t.save('four_gueule.png')
+
+
+def four_case():
+    """Une case : une niche dans les briques réfractaires (son fond plus clair vers l'avant)."""
+    t = Toile(CASE, CASE)
+    creux(t, 0, 0, CASE, CASE, BRIQUE[1], fond=0.26, s=5)
+    return t.save('four_case.png')
+
+
+def four_pelle():
+    """La pelle à pain (la recette choisie) : une palette de chêne, bordure à 9 morceaux (tranche de 12) ; le bord
+    biseauté, le fil du bois (périodique sur 12 au milieu), un peu de farine."""
+    n, b = 36, 12
+    t = Toile(n, n)
+    for y in range(n):
+        for x in range(n):
+            if not arrondi(x, y, 1, 1, n - 2, n - 2, 8):
+                continue
+            tx, ty = tuile(x, y)
+            g = 0.76 + 0.04 * math.sin(2 * math.pi * ty / 6 + 0.9 * math.sin(2 * math.pi * tx / 12)) + 0.02 * bruit(tx, ty, 4)
+            if not arrondi(x, y, 2, 2, n - 3, n - 3, 8):
+                g = 0.84 if (x < n // 2 and y < n // 2) else 0.24
+            elif not arrondi(x, y, 3, 3, n - 4, n - 4, 8):
+                g += 0.1 if (x < n // 2 and y < n // 2) else -0.12
+            t.put(x, y, ton(CHENE[1], g))
+            t.melange(x, y, (246, 240, 226), 0.18 + (0.2 if bruit(tx, ty, 11) > 0.6 else 0))   # le voile de farine
+    t.contour()
+    return t.save('four_pelle.png')
+
+
+# ---------------------------------------------------------------- la cuisinière (K1, « la cuisinière de fonte »)
+CU_P = 16
+
+
+def fonte(t, x0, y0, x1, y1, oy=0, g0=0.4, py=CU_P):
+    """La fonte émaillée noire : un reflet large à gauche, plus sombre à droite, un grain fin (périodique)."""
+    for y in range(y0, y1):
+        yy = (y - y0 + oy) % py
+        for x in range(x0, x1):
+            u = x / W
+            g = g0 + 0.07 * math.exp(-((u - 0.2) ** 2) * 14) - 0.07 * u + 0.02 * doux(x, yy, 3, 8, py // 8)
+            g += 0.015 * bruit(x, yy, 2)
+            t.put(x, y, ton(FONTE, g))
+
+
+def cuisine_bords(t, y0, y1):
+    """Les bords : la tranche gauche éclairée, la droite dans l'ombre, un jonc chromé de chaque côté."""
+    for y in range(y0, y1):
+        for x, k in ((0, 0.3), (1, 0.12)):
+            t.melange(x, y, (240, 236, 226), k)
+        for x, k in ((W - 1, 0.5), (W - 2, 0.2)):
+            t.assombrit(x, y, k)
+        t.put(4, y, ton(CHROME, 0.86))
+        t.put(5, y, ton(CHROME, 0.42))
+        t.put(W - 6, y, ton(CHROME, 0.62))
+        t.put(W - 5, y, ton(CHROME, 0.26))
+
+
+def feu_anneaux(t, cx, cy, rx, ry, allume):
+    """Un feu vu d'en haut : la grille de fonte (des anneaux), le chapeau au milieu ; allumé, les flammes bleues
+    puis rouges entre les anneaux et la lueur autour."""
+    for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+            d = math.hypot((x - cx) / rx, (y - cy) / ry)
+            if d > 1:
+                continue
+            anneau = int(d * 6) % 2 == 0
+            g = 0.16 + (0.22 if anneau else 0.04) + 0.12 * (y < cy) * anneau - 0.08 * (x > cx) * anneau
+            if d > 0.92:
+                g = 0.5 if y < cy else 0.2       # la cuvette (sa lèvre)
+            t.put(x, y, ton(FONTE, g))
+            if allume and not anneau and 0.25 < d < 0.9:
+                t.put(x, y, ton(FEU, 0.42 + 0.35 * (1 - d) + 0.05 * bruit(x, y, 3)))
+            if d < 0.2:
+                t.put(x, y, ton(FONTE, 0.44 - 0.2 * (y - cy) / ry))
+    if allume:
+        lueur(t, cx, cy, rx * 1.7, ry * 1.7, LUEUR, 0.32)
+
+
+def cuisine_haut():
+    """Le dessus de fonte, vu d'en haut : la barre de la crédence au fond, un grand feu allumé et un petit feu éteint, à
+    gauche (le titre à leur droite) ; le jonc chromé du bord avant, puis la façade."""
+    H, L = 44, 34
+    t = Toile(W, H)
+    fonte(t, 0, 0, W, L, g0=0.3, py=CU_P)
+    for y in range(4):                            # la barre chromée du fond
+        for x in range(W):
+            t.put(x, y, ton(CHROME, 0.9 - 0.18 * y))
+    for x in range(W):
+        t.assombrit(x, 4, 0.4)
+    feu_anneaux(t, 23, 19, 17, 11, True)
+    feu_anneaux(t, 56, 21, 11, 8, False)
+    for y in range(L, L + 3):                     # le jonc chromé du bord avant (son dessus, sa face)
+        for x in range(W):
+            t.put(x, y, ton(CHROME, (0.96, 0.66, 0.34)[y - L] - 0.1 * x / W))
+    fonte(t, 0, L + 3, W, H)
+    for x in range(W):
+        t.assombrit(x, L + 3, 0.35)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, 0, W - 1, 60, 5):
+                t.put(x, y, (0, 0, 0), 0)
+    cuisine_bords(t, L + 3, H)
+    t.contour(cotes='hgd')
+    return t.save('cuisine_haut.png')
+
+
+def cuisine_corps():
+    t = Toile(W, CU_P)
+    fonte(t, 0, 0, W, CU_P)
+    cuisine_bords(t, 0, CU_P)
+    return t.save('cuisine_corps.png')
+
+
+def cuisine_bas():
+    """Le bas : un jonc chromé, la rangée des manettes (chromées, bombées, leur repère), la plinthe et les pieds."""
+    H = 32
+    t = Toile(W, H)
+    fonte(t, 0, 0, W, 24)
+    cuisine_bords(t, 0, 24)
+    for y in range(4, 7):
+        for x in range(W):
+            t.put(x, y, ton(CHROME, (0.94, 0.64, 0.32)[y - 4] - 0.1 * x / W))
+    for x in range(W):
+        t.assombrit(x, 7, 0.35)
+    for i in range(5):                            # les manettes
+        cx, cy = 26 + i * 30, 14
+        for y in range(cy - 6, cy + 7):
+            for x in range(cx - 6, cx + 7):
+                d = math.hypot(x - cx, (y - cy) * 1.15)
+                if d > 6:
+                    continue
+                g = 0.78 - 0.07 * (x - cx + y - cy) + (0.15 if d < 2.5 and x <= cx and y <= cy else 0)
+                if d > 5.2:
+                    g = 0.34 if (x - cx + y - cy) > 0 else 0.9
+                t.put(x, y, ton(CHROME, g))
+        for k in range(1, 4):                     # le repère
+            t.put(cx, cy - k, (40, 26, 26))
+        for x in range(cx - 5, cx + 6):
+            t.assombrit(x, cy + 7, 0.3)
+    for y in range(24, H):                        # la plinthe, puis les pieds
+        for x in range(W):
+            pied = x < 16 or x >= W - 16
+            if y >= 28 and not pied:
+                continue
+            g = 0.22 - 0.02 * (y - 24) - 0.05 * x / W + 0.01 * bruit(x, y, 4)
+            if pied and y >= 28:
+                g = 0.3 - 0.04 * (y - 28) - 0.1 * (x >= W - 16)
+            t.put(x, y, ton(FONTE, g))
+    for x in range(W):
+        t.assombrit(x, 24, 0.3)
+    t.contour(cotes='bgd')
+    return t.save('cuisine_bas.png')
+
+
+def cuisine_case():
+    t = Toile(CASE, CASE)
+    creux(t, 0, 0, CASE, CASE, FONTE, fond=0.3, s=6)
+    return t.save('cuisine_case.png')
+
+
+def cuisine_vitre():
+    """La vitre du four (la recette choisie) : un cadre chromé et la vitre éclairée de jaune, bordure à 9 morceaux
+    (tranche de 8) ; le milieu (12 × 12) se répète : un reflet en biais."""
+    n = 28
+    t = Toile(n, n)
+    for y in range(n):
+        for x in range(n):
+            if not arrondi(x, y, 1, 1, n - 2, n - 2, 4):
+                continue
+            e = min(x, y, n - 1 - x, n - 1 - y) - 1
+            if e < 4:                             # le cadre chromé, bombé
+                lit = (x < n - 1 - y) if x < y else (y < n - 1 - x)
+                g = [0.3, 0.92, 0.74, 0.22][e] if lit else [0.2, 0.62, 0.48, 0.5][e]
+                t.put(x, y, ton(CHROME, g))
+                continue
+            tx, ty = tuile(x - 8, y - 8)
+            g = 0.8 - 0.06 * (y / n) + 0.02 * math.sin(2 * math.pi * (tx + ty) / 12) + 0.01 * bruit(tx, ty, 7)
+            if e < 6:
+                g -= 0.08 * (6 - e) / 2           # l'ombre du cadre sur la vitre
+            t.put(x, y, ton(FEU, g))
+    t.contour()
+    return t.save('cuisine_vitre.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -758,6 +1343,12 @@ def main():
         ('station_haut', station_haut), ('station_corps', station_corps), ('station_bas', station_bas),
         ('station_verriere', station_verriere), ('station_verre', lambda: station_tube('station_verre.png', False)),
         ('station_engrais', lambda: station_tube('station_engrais.png', True)), ('station_joint', station_joint),
+        ('frigo_haut', frigo_haut), ('frigo_corps', frigo_corps), ('frigo_bas', frigo_bas), ('frigo_case', frigo_case),
+        ('frigo_bac', frigo_bac),
+        ('four_haut', four_haut), ('four_corps', four_corps), ('four_bas', four_bas), ('four_gueule', four_gueule),
+        ('four_case', four_case), ('four_pelle', four_pelle),
+        ('cuisine_haut', cuisine_haut), ('cuisine_corps', cuisine_corps), ('cuisine_bas', cuisine_bas),
+        ('cuisine_case', cuisine_case), ('cuisine_vitre', cuisine_vitre),
     ]
     for nom, f in pieces:
         print(f'{nom} : {f()} couleurs')
