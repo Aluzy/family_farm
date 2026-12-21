@@ -840,6 +840,18 @@ le garde-manger commun sert où qu'il soit posé), jamais un couchage ni un éta
 restaurant bâti, les villageois **mangent à ses tables** d'abord (`villageois-journee.js`, `L.restaurant`), puis à la
 table commune ou chez eux quand ses sièges sont pris.
 
+**Les décorations du restaurant** (`ATELIER.BLOCS[].salle`, `scripts/batiments/decor_restaurant.py`) : trente meubles
+tirés d'une planche générée (`scripts/carte/planches/restaurant_decor.png`), des meubles de la maison comme les autres
+(leur bonheur, `data/meubles.json`) qui entrent **aussi dans la salle du restaurant** : la table à bancs, la table de
+taverne, la table ronde et ses chaises, le tabouret, l'étagère garnie, le buffet chaud, le portemanteau, le plan de
+travail, l'étagère à bocaux, les bûches, les sacs de farine, la barrique, le tonneau à robinet, la fontaine à eau, la
+marmite, l'ardoise du menu, le panneau d'affichage, le porte-parapluies, deux plantes en pot, deux tonneaux fleuris ; au
+mur, les ustensiles suspendus, le menu mural et deux guirlandes de fanions ; trois tapis. Le menuisier les fait (ses
+recettes, `village.json` `PRIX.ARTISANS`, commerce `scierie`) ; les tapis se cousent aussi à la mercerie. Elles ne
+servent à rien d'autre (leurs tables n'ont pas de places : les villageois s'attablent aux tables et aux sièges de
+`BLOCS_SALLE`) ; elles tournent en miroir (`tourne: "symetrique"`). Les objets qui se posent sur une table (bols,
+chopes, bougies, lanterne, corbeille de pain) viendront ensuite, avec leur règle de pose.
+
 **Le pupitre du chef** (`ATELIER.BLOCS.pupitre_chef`, fabriqué à l'Atelier : 10 planches et 2 lingots de fer ; un seul,
 `unique`) ne se pose que dans la salle du restaurant (`blocs.js` `refusGenre`, `pupitreDuChef`). Tant qu'il y est, le
 villageois qui cuisine prend ses ingrédients **dans tous les coffres, sans limite de distance** : à la cuisine du village

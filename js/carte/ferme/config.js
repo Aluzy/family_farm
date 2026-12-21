@@ -631,6 +631,12 @@ const CULTURE_MONTE = 0;
     'cuisine_tiroirs', 'cuisine_sauge', 'poubelle', 'bibliotheque', 'bibliotheque_vitree', 'lampadaire',
     'coffre_jouets', 'plante_ficus', 'plante_monstera', 'plante_sansevieria', 'plante_cactus', 'plante_fougere',
     'plante_palmier', 'plante_citronnier', 'plante_orchidee', 'plante_aloe', 'plante_bonsai',
+    // (les décorations du restaurant, tirées d'une planche : scripts/batiments/decor_restaurant.py)
+    'tabouret', 'table_bancs', 'table_taverne', 'table_ronde', 'etagere_garnie', 'buffet_chaud', 'portemanteau',
+    'plan_travail', 'etagere_bocaux', 'ustensiles', 'pile_buches', 'tas_buches', 'sacs_farine', 'tonneau',
+    'tonneau_robinet', 'fontaine_eau', 'marmite', 'ardoise_menu', 'menu_mural', 'panneau_affichage', 'porte_parapluies',
+    'tapis_long', 'tapis_frange', 'tapis_brode', 'plante_fougere_pot', 'plante_palme_pot', 'tonneau_fleuri',
+    'tonneau_fleuri_mauve', 'fanions', 'fanions_bleus',
     // le distributeur de grain et sa mangeoire (scripts/batiments/distributeur.py ; leur image
     // suit le blé qu'ils contiennent)
     'distributeur_0', 'distributeur_1', 'distributeur_2', 'distributeur_3', 'distributeur_4',

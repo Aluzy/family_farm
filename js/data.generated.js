@@ -1880,6 +1880,141 @@ export const RAW_DATA = {
     "meuble_plante_orchidee": { "nom": "Orchidée", "icone": "🌸‍🟥", "prix": 9, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_plante_aloe": { "nom": "Aloe vera", "icone": "🪴‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_plante_bonsai": { "nom": "Bonsaï", "icone": "🌲‍🟥", "prix": 18, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tabouret": { "nom": "Tabouret", "icone": "🪑‍🟩", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_table_bancs": { "nom": "Table à bancs", "icone": "🍽‍🟩", "prix": 28, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_table_taverne": {
+      "nom": "Table de taverne",
+      "icone": "🍽‍🟦",
+      "prix": 30,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_ronde": {
+      "nom": "Table ronde et ses chaises",
+      "icone": "🍽‍🟪",
+      "prix": 28,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_garnie": {
+      "nom": "Étagère garnie",
+      "icone": "📚‍🟨",
+      "prix": 20,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_buffet_chaud": { "nom": "Buffet chaud", "icone": "🧱‍🟩", "prix": 22, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_portemanteau": { "nom": "Portemanteau", "icone": "🧥‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plan_travail": {
+      "nom": "Plan de travail",
+      "icone": "🔪‍🟧",
+      "prix": 20,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_bocaux": {
+      "nom": "Étagère à bocaux",
+      "icone": "🏺‍🟧",
+      "prix": 15,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_ustensiles": {
+      "nom": "Ustensiles suspendus",
+      "icone": "🍳‍🟧",
+      "prix": 10,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_pile_buches": { "nom": "Pile de bûches", "icone": "🪓‍🟥", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tas_buches": { "nom": "Tas de bûches", "icone": "🪓‍🟧", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_sacs_farine": { "nom": "Sacs de farine", "icone": "🛍‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tonneau": { "nom": "Barrique", "icone": "🛢‍🟩", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tonneau_robinet": {
+      "nom": "Tonneau à robinet",
+      "icone": "🛢‍🟦",
+      "prix": 11,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_fontaine_eau": { "nom": "Fontaine à eau", "icone": "🚰‍🟥", "prix": 15, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_marmite": { "nom": "Marmite", "icone": "🪣‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_ardoise_menu": { "nom": "Ardoise du menu", "icone": "📋‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_menu_mural": { "nom": "Menu mural", "icone": "📋‍🟧", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_panneau_affichage": {
+      "nom": "Panneau d'affichage",
+      "icone": "📌‍🟨",
+      "prix": 12,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_porte_parapluies": {
+      "nom": "Porte-parapluies",
+      "icone": "☂‍🟥",
+      "prix": 6,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tapis_long": { "nom": "Tapis long", "icone": "🧺‍🟦", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_tapis_frange": {
+      "nom": "Tapis à franges",
+      "icone": "🧺‍🟪",
+      "prix": 12,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tapis_brode": { "nom": "Tapis brodé", "icone": "🧺‍🟫", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_plante_fougere_pot": {
+      "nom": "Grande fougère en pot",
+      "icone": "🪴‍🟩",
+      "prix": 10,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_plante_palme_pot": {
+      "nom": "Petit palmier en pot",
+      "icone": "🪴‍🟦",
+      "prix": 8,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tonneau_fleuri": {
+      "nom": "Tonneau fleuri",
+      "icone": "🌸‍🟨",
+      "prix": 11,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tonneau_fleuri_mauve": {
+      "nom": "Tonneau fleuri mauve",
+      "icone": "🌸‍🟩",
+      "prix": 11,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_fanions": { "nom": "Guirlande de fanions", "icone": "🎏‍🟥", "prix": 8, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_fanions_bleus": {
+      "nom": "Guirlande de fanions bleus",
+      "icone": "🎏‍🟧",
+      "prix": 8,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
     "four_pierre": { "nom": "Four de pierre", "icone": "🔥‍🟦", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mortier": { "nom": "Mortier et pilon", "icone": "⚱‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "nichoir": { "nom": "Nichoir", "icone": "🪺‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -3649,6 +3784,264 @@ export const RAW_DATA = {
         "largeur": 2,
         "tourne": "symetrique"
       },
+      "meuble_tabouret": {
+        "nom": "Tabouret",
+        "objet": "meuble_tabouret",
+        "meuble": "tabouret",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_table_bancs": {
+        "nom": "Table à bancs",
+        "objet": "meuble_table_bancs",
+        "meuble": "table_bancs",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_table_taverne": {
+        "nom": "Table de taverne",
+        "objet": "meuble_table_taverne",
+        "meuble": "table_taverne",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_table_ronde": {
+        "nom": "Table ronde et ses chaises",
+        "objet": "meuble_table_ronde",
+        "meuble": "table_ronde",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_etagere_garnie": {
+        "nom": "Étagère garnie",
+        "objet": "meuble_etagere_garnie",
+        "meuble": "etagere_garnie",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_buffet_chaud": {
+        "nom": "Buffet chaud",
+        "objet": "meuble_buffet_chaud",
+        "meuble": "buffet_chaud",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_portemanteau": {
+        "nom": "Portemanteau",
+        "objet": "meuble_portemanteau",
+        "meuble": "portemanteau",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_plan_travail": {
+        "nom": "Plan de travail",
+        "objet": "meuble_plan_travail",
+        "meuble": "plan_travail",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_etagere_bocaux": {
+        "nom": "Étagère à bocaux",
+        "objet": "meuble_etagere_bocaux",
+        "meuble": "etagere_bocaux",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_ustensiles": { "nom": "Ustensiles suspendus", "objet": "meuble_ustensiles", "meuble": "ustensiles", "sur": "mur", "salle": true },
+      "meuble_pile_buches": {
+        "nom": "Pile de bûches",
+        "objet": "meuble_pile_buches",
+        "meuble": "pile_buches",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_tas_buches": {
+        "nom": "Tas de bûches",
+        "objet": "meuble_tas_buches",
+        "meuble": "tas_buches",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_sacs_farine": {
+        "nom": "Sacs de farine",
+        "objet": "meuble_sacs_farine",
+        "meuble": "sacs_farine",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_tonneau": {
+        "nom": "Barrique",
+        "objet": "meuble_tonneau",
+        "meuble": "tonneau",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_tonneau_robinet": {
+        "nom": "Tonneau à robinet",
+        "objet": "meuble_tonneau_robinet",
+        "meuble": "tonneau_robinet",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_fontaine_eau": {
+        "nom": "Fontaine à eau",
+        "objet": "meuble_fontaine_eau",
+        "meuble": "fontaine_eau",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_marmite": {
+        "nom": "Marmite",
+        "objet": "meuble_marmite",
+        "meuble": "marmite",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_ardoise_menu": {
+        "nom": "Ardoise du menu",
+        "objet": "meuble_ardoise_menu",
+        "meuble": "ardoise_menu",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_menu_mural": { "nom": "Menu mural", "objet": "meuble_menu_mural", "meuble": "menu_mural", "sur": "mur", "salle": true },
+      "meuble_panneau_affichage": {
+        "nom": "Panneau d'affichage",
+        "objet": "meuble_panneau_affichage",
+        "meuble": "panneau_affichage",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_porte_parapluies": {
+        "nom": "Porte-parapluies",
+        "objet": "meuble_porte_parapluies",
+        "meuble": "porte_parapluies",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_tapis_long": {
+        "nom": "Tapis long",
+        "objet": "meuble_tapis_long",
+        "meuble": "tapis_long",
+        "dedans": true,
+        "plat": true,
+        "salle": true,
+        "largeur": 2,
+        "hauteur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_tapis_frange": {
+        "nom": "Tapis à franges",
+        "objet": "meuble_tapis_frange",
+        "meuble": "tapis_frange",
+        "dedans": true,
+        "plat": true,
+        "salle": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_tapis_brode": {
+        "nom": "Tapis brodé",
+        "objet": "meuble_tapis_brode",
+        "meuble": "tapis_brode",
+        "dedans": true,
+        "plat": true,
+        "salle": true,
+        "largeur": 3,
+        "tourne": "symetrique"
+      },
+      "meuble_plante_fougere_pot": {
+        "nom": "Grande fougère en pot",
+        "objet": "meuble_plante_fougere_pot",
+        "meuble": "plante_fougere_pot",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_plante_palme_pot": {
+        "nom": "Petit palmier en pot",
+        "objet": "meuble_plante_palme_pot",
+        "meuble": "plante_palme_pot",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_tonneau_fleuri": {
+        "nom": "Tonneau fleuri",
+        "objet": "meuble_tonneau_fleuri",
+        "meuble": "tonneau_fleuri",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_tonneau_fleuri_mauve": {
+        "nom": "Tonneau fleuri mauve",
+        "objet": "meuble_tonneau_fleuri_mauve",
+        "meuble": "tonneau_fleuri_mauve",
+        "dedans": true,
+        "bloque": true,
+        "salle": true,
+        "tourne": "symetrique"
+      },
+      "meuble_fanions": { "nom": "Guirlande de fanions", "objet": "meuble_fanions", "meuble": "fanions", "sur": "mur", "salle": true },
+      "meuble_fanions_bleus": {
+        "nom": "Guirlande de fanions bleus",
+        "objet": "meuble_fanions_bleus",
+        "meuble": "fanions_bleus",
+        "sur": "mur",
+        "salle": true
+      },
       "atelier": { "nom": "Atelier", "bloque": true, "ferme": true }
     },
     "PIECE_MAX": 400,
@@ -5031,7 +5424,37 @@ export const RAW_DATA = {
     "plante_citronnier": { "nom": "Citronnier", "piece": "cuisine", "prix": 60, "bonheur": 3 },
     "plante_orchidee": { "nom": "Orchidée", "piece": "chambre", "prix": 35, "bonheur": 2 },
     "plante_aloe": { "nom": "Aloe vera", "piece": "cuisine", "prix": 20, "bonheur": 1 },
-    "plante_bonsai": { "nom": "Bonsaï", "piece": "salon", "prix": 70, "bonheur": 3 }
+    "plante_bonsai": { "nom": "Bonsaï", "piece": "salon", "prix": 70, "bonheur": 3 },
+    "tabouret": { "nom": "Tabouret", "piece": "cuisine", "prix": 20, "bonheur": 1 },
+    "table_bancs": { "nom": "Table à bancs", "piece": "cuisine", "prix": 110, "bonheur": 3 },
+    "table_taverne": { "nom": "Table de taverne", "piece": "cuisine", "prix": 120, "bonheur": 3 },
+    "table_ronde": { "nom": "Table ronde et ses chaises", "piece": "cuisine", "prix": 110, "bonheur": 3 },
+    "etagere_garnie": { "nom": "Étagère garnie", "piece": "salon", "prix": 80, "bonheur": 3 },
+    "buffet_chaud": { "nom": "Buffet chaud", "piece": "cuisine", "prix": 90, "bonheur": 3 },
+    "portemanteau": { "nom": "Portemanteau", "piece": "salon", "prix": 40, "bonheur": 2 },
+    "plan_travail": { "nom": "Plan de travail", "piece": "cuisine", "prix": 80, "bonheur": 2 },
+    "etagere_bocaux": { "nom": "Étagère à bocaux", "piece": "cuisine", "prix": 60, "bonheur": 2 },
+    "ustensiles": { "nom": "Ustensiles suspendus", "piece": "cuisine", "prix": 40, "bonheur": 2 },
+    "pile_buches": { "nom": "Pile de bûches", "piece": "salon", "prix": 15, "bonheur": 1 },
+    "tas_buches": { "nom": "Tas de bûches", "piece": "salon", "prix": 15, "bonheur": 1 },
+    "sacs_farine": { "nom": "Sacs de farine", "piece": "cuisine", "prix": 30, "bonheur": 1 },
+    "tonneau": { "nom": "Barrique", "piece": "cuisine", "prix": 30, "bonheur": 1 },
+    "tonneau_robinet": { "nom": "Tonneau à robinet", "piece": "cuisine", "prix": 45, "bonheur": 2 },
+    "fontaine_eau": { "nom": "Fontaine à eau", "piece": "cuisine", "prix": 60, "bonheur": 2 },
+    "marmite": { "nom": "Marmite", "piece": "cuisine", "prix": 40, "bonheur": 2 },
+    "ardoise_menu": { "nom": "Ardoise du menu", "piece": "salon", "prix": 30, "bonheur": 1 },
+    "menu_mural": { "nom": "Menu mural", "piece": "salon", "prix": 25, "bonheur": 1 },
+    "panneau_affichage": { "nom": "Panneau d'affichage", "piece": "salon", "prix": 50, "bonheur": 2 },
+    "porte_parapluies": { "nom": "Porte-parapluies", "piece": "salon", "prix": 25, "bonheur": 1 },
+    "tapis_long": { "nom": "Tapis long", "piece": "salon", "prix": 50, "bonheur": 2 },
+    "tapis_frange": { "nom": "Tapis à franges", "piece": "salon", "prix": 50, "bonheur": 2 },
+    "tapis_brode": { "nom": "Tapis brodé", "piece": "salon", "prix": 55, "bonheur": 2 },
+    "plante_fougere_pot": { "nom": "Grande fougère en pot", "piece": "salon", "prix": 40, "bonheur": 2 },
+    "plante_palme_pot": { "nom": "Petit palmier en pot", "piece": "salon", "prix": 30, "bonheur": 1 },
+    "tonneau_fleuri": { "nom": "Tonneau fleuri", "piece": "salon", "prix": 45, "bonheur": 2 },
+    "tonneau_fleuri_mauve": { "nom": "Tonneau fleuri mauve", "piece": "salon", "prix": 45, "bonheur": 2 },
+    "fanions": { "nom": "Guirlande de fanions", "piece": "salon", "prix": 30, "bonheur": 2 },
+    "fanions_bleus": { "nom": "Guirlande de fanions bleus", "piece": "salon", "prix": 30, "bonheur": 2 }
   },
   "RANGEMENT": {
     "PILE": 99,
@@ -7860,6 +8283,246 @@ export const RAW_DATA = {
           "palier": 4,
           "commande": true
         },
+        "meuble_tabouret": {
+          "entrees": { "planche": 1 },
+          "sortie": { "meuble_tabouret": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_table_bancs": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_table_bancs": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "commande": true
+        },
+        "meuble_table_taverne": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_table_taverne": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_ronde": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_table_ronde": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_garnie": {
+          "entrees": { "planche": 3, "fibre": 2 },
+          "sortie": { "meuble_etagere_garnie": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_buffet_chaud": {
+          "entrees": { "planche": 2, "lingot_fer": 2 },
+          "sortie": { "meuble_buffet_chaud": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_portemanteau": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_portemanteau": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "commande": true
+        },
+        "meuble_plan_travail": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_plan_travail": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "commande": true
+        },
+        "meuble_etagere_bocaux": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_etagere_bocaux": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "commande": true
+        },
+        "meuble_ustensiles": {
+          "entrees": { "lingot_fer": 2 },
+          "sortie": { "meuble_ustensiles": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_pile_buches": {
+          "entrees": { "bois": 6 },
+          "sortie": { "meuble_pile_buches": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tas_buches": {
+          "entrees": { "bois": 6 },
+          "sortie": { "meuble_tas_buches": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_sacs_farine": {
+          "entrees": { "fibre": 4, "farine": 2 },
+          "sortie": { "meuble_sacs_farine": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tonneau": {
+          "entrees": { "planche": 2, "lingot_fer": 1 },
+          "sortie": { "meuble_tonneau": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tonneau_robinet": {
+          "entrees": { "planche": 2, "lingot_fer": 1 },
+          "sortie": { "meuble_tonneau_robinet": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_fontaine_eau": {
+          "entrees": { "planche": 1, "lingot_fer": 2 },
+          "sortie": { "meuble_fontaine_eau": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_marmite": {
+          "entrees": { "lingot_fer": 3 },
+          "sortie": { "meuble_marmite": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_ardoise_menu": {
+          "entrees": { "planche": 1, "pierre": 1 },
+          "sortie": { "meuble_ardoise_menu": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_menu_mural": {
+          "entrees": { "planche": 1, "pierre": 1 },
+          "sortie": { "meuble_menu_mural": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_panneau_affichage": {
+          "entrees": { "planche": 3, "fibre": 2 },
+          "sortie": { "meuble_panneau_affichage": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_porte_parapluies": {
+          "entrees": { "lingot_fer": 1 },
+          "sortie": { "meuble_porte_parapluies": 1 },
+          "coefPrix": 135,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tapis_long": {
+          "entrees": { "tissu": 2, "fibre": 2 },
+          "sortie": { "meuble_tapis_long": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_tapis_frange": {
+          "entrees": { "tissu": 2, "fibre": 2 },
+          "sortie": { "meuble_tapis_frange": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_tapis_brode": {
+          "entrees": { "tissu": 2, "fil": 2 },
+          "sortie": { "meuble_tapis_brode": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "stock": 1
+        },
+        "meuble_plante_fougere_pot": {
+          "entrees": { "pierre": 1, "engrais": 2 },
+          "sortie": { "meuble_plante_fougere_pot": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_plante_palme_pot": {
+          "entrees": { "pierre": 1, "engrais": 1 },
+          "sortie": { "meuble_plante_palme_pot": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_tonneau_fleuri": {
+          "entrees": { "planche": 2, "engrais": 2 },
+          "sortie": { "meuble_tonneau_fleuri": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_tonneau_fleuri_mauve": {
+          "entrees": { "planche": 2, "engrais": 2 },
+          "sortie": { "meuble_tonneau_fleuri_mauve": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_fanions": {
+          "entrees": { "tissu": 1, "fibre": 2 },
+          "sortie": { "meuble_fanions": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_fanions_bleus": {
+          "entrees": { "tissu": 1, "fibre": 2 },
+          "sortie": { "meuble_fanions_bleus": 1 },
+          "coefPrix": 145,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
         "faisselle": { "entrees": { "lait": 2 }, "sortie": { "faisselle": 1 }, "coefPrix": 140, "commerce": "fromagerie", "palier": 2 },
         "tomme_cave": {
           "entrees": { "faisselle": 2 },
@@ -8357,7 +9020,10 @@ export const RAW_DATA = {
           "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "tablier": { "entrees": { "fibre": 8 }, "sortie": { "tablier": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "meuble_tapis_2": { "entrees": { "tissu": 2, "colorant_rouge": 1 }, "sortie": { "meuble_tapis_2": 1 }, "palier": 3, "etape": "coudre" },
-          "meuble_tapis_3": { "entrees": { "tissu": 2, "colorant_bleu": 1 }, "sortie": { "meuble_tapis_3": 1 }, "palier": 3, "etape": "coudre" }
+          "meuble_tapis_3": { "entrees": { "tissu": 2, "colorant_bleu": 1 }, "sortie": { "meuble_tapis_3": 1 }, "palier": 3, "etape": "coudre" },
+          "meuble_tapis_long": { "entrees": { "tissu": 2, "fibre": 2 }, "sortie": { "meuble_tapis_long": 1 }, "palier": 3, "etape": "coudre" },
+          "meuble_tapis_frange": { "entrees": { "tissu": 2, "fibre": 2 }, "sortie": { "meuble_tapis_frange": 1 }, "palier": 3, "etape": "coudre" },
+          "meuble_tapis_brode": { "entrees": { "tissu": 2, "fil": 2 }, "sortie": { "meuble_tapis_brode": 1 }, "palier": 3, "etape": "coudre" }
         },
         "DEUX": { "VILLAGEOIS": 6, "TITULAIRE": ["filer", "tisser"], "SECOND": ["coudre"] }
       },

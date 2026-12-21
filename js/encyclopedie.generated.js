@@ -460,6 +460,156 @@ export const ENCYCLOPEDIE = {
         "🌲‍🟥 Bonsaï",
         "2 pierre, 2 engrais",
         "amitié « intime »"
+       ],
+       [
+        "🪑‍🟩 Tabouret",
+        "1 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🍽‍🟩 Table à bancs",
+        "5 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🍽‍🟦 Table de taverne",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🍽‍🟪 Table ronde et ses chaises",
+        "4 planche",
+        "amitié « proche »"
+       ],
+       [
+        "📚‍🟨 Étagère garnie",
+        "3 planche, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🧱‍🟩 Buffet chaud",
+        "2 planche, 2 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "🧥‍🟥 Portemanteau",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🔪‍🟧 Plan de travail",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🏺‍🟧 Étagère à bocaux",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🍳‍🟧 Ustensiles suspendus",
+        "2 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🪓‍🟥 Pile de bûches",
+        "6 bois",
+        "dès l'ouverture"
+       ],
+       [
+        "🪓‍🟧 Tas de bûches",
+        "6 bois",
+        "dès l'ouverture"
+       ],
+       [
+        "🛍‍🟥 Sacs de farine",
+        "4 fibre, 2 farine",
+        "dès l'ouverture"
+       ],
+       [
+        "🛢‍🟩 Barrique",
+        "2 planche, 1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🛢‍🟦 Tonneau à robinet",
+        "2 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🚰‍🟥 Fontaine à eau",
+        "1 planche, 2 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "🪣‍🟥 Marmite",
+        "3 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "📋‍🟥 Ardoise du menu",
+        "1 planche, 1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "📋‍🟧 Menu mural",
+        "1 planche, 1 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "📌‍🟨 Panneau d'affichage",
+        "3 planche, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "☂‍🟥 Porte-parapluies",
+        "1 lingot de fer",
+        "dès l'ouverture"
+       ],
+       [
+        "🧺‍🟦 Tapis long",
+        "2 tissu de laine, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🧺‍🟪 Tapis à franges",
+        "2 tissu de laine, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🧺‍🟫 Tapis brodé",
+        "2 tissu de laine, 2 fil de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🪴‍🟩 Grande fougère en pot",
+        "1 pierre, 2 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🪴‍🟦 Petit palmier en pot",
+        "1 pierre, 1 engrais",
+        "dès l'ouverture"
+       ],
+       [
+        "🌸‍🟨 Tonneau fleuri",
+        "2 planche, 2 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🌸‍🟩 Tonneau fleuri mauve",
+        "2 planche, 2 engrais",
+        "amitié « proche »"
+       ],
+       [
+        "🎏‍🟥 Guirlande de fanions",
+        "1 tissu de laine, 2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🎏‍🟧 Guirlande de fanions bleus",
+        "1 tissu de laine, 2 fibre",
+        "dès l'ouverture"
        ]
       ]
      }
@@ -807,6 +957,21 @@ export const ENCYCLOPEDIE = {
        [
         "🟦‍🟥 Tapis bleu",
         "2 tissu de laine, 1 colorant bleu",
+        "amitié « proche »"
+       ],
+       [
+        "🧺‍🟦 Tapis long",
+        "2 tissu de laine, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🧺‍🟪 Tapis à franges",
+        "2 tissu de laine, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🧺‍🟫 Tapis brodé",
+        "2 tissu de laine, 2 fil de laine",
         "amitié « proche »"
        ]
       ]
@@ -2617,7 +2782,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Pain, Tarte aux pommes, Quiche aux épinards, Tarte aux fraises, Tarte aux myrtilles, Pain d'épices, Quenelle de poisson, Pain (la boulangerie), Tarte aux pommes (la boulangerie), Tarte aux myrtilles (la boulangerie), Tarte aux fraises (la boulangerie), Pain d'épices (la boulangerie)"
+         "Pain, Tarte aux pommes, Quiche aux épinards, Tarte aux fraises, Tarte aux myrtilles, Pain d'épices, Quenelle de poisson, Pain (la boulangerie), Tarte aux pommes (la boulangerie), Tarte aux myrtilles (la boulangerie), Tarte aux fraises (la boulangerie), Pain d'épices (la boulangerie), Sacs de farine (la scierie)"
         ],
         [
          "Prix de vente",
@@ -2872,7 +3037,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 20 autres"
+         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 29 autres"
         ],
         [
          "Prix de vente",
@@ -4587,6 +4752,126 @@ export const ENCYCLOPEDIE = {
        [
         "🌲‍🟥 Bonsaï",
         "La scierie (le menuisier) : 2 pierre, 2 engrais"
+       ],
+       [
+        "🪑‍🟩 Tabouret",
+        "La scierie (le menuisier) : 1 planche"
+       ],
+       [
+        "🍽‍🟩 Table à bancs",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "🍽‍🟦 Table de taverne",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "🍽‍🟪 Table ronde et ses chaises",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "📚‍🟨 Étagère garnie",
+        "La scierie (le menuisier) : 3 planche, 2 fibre"
+       ],
+       [
+        "🧱‍🟩 Buffet chaud",
+        "La scierie (le menuisier) : 2 planche, 2 lingot de fer"
+       ],
+       [
+        "🧥‍🟥 Portemanteau",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🔪‍🟧 Plan de travail",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🏺‍🟧 Étagère à bocaux",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🍳‍🟧 Ustensiles suspendus",
+        "La scierie (le menuisier) : 2 lingot de fer"
+       ],
+       [
+        "🪓‍🟥 Pile de bûches",
+        "La scierie (le menuisier) : 6 bois"
+       ],
+       [
+        "🪓‍🟧 Tas de bûches",
+        "La scierie (le menuisier) : 6 bois"
+       ],
+       [
+        "🛍‍🟥 Sacs de farine",
+        "La scierie (le menuisier) : 4 fibre, 2 farine"
+       ],
+       [
+        "🛢‍🟩 Barrique",
+        "La scierie (le menuisier) : 2 planche, 1 lingot de fer"
+       ],
+       [
+        "🛢‍🟦 Tonneau à robinet",
+        "La scierie (le menuisier) : 2 planche, 1 lingot de fer"
+       ],
+       [
+        "🚰‍🟥 Fontaine à eau",
+        "La scierie (le menuisier) : 1 planche, 2 lingot de fer"
+       ],
+       [
+        "🪣‍🟥 Marmite",
+        "La scierie (le menuisier) : 3 lingot de fer"
+       ],
+       [
+        "📋‍🟥 Ardoise du menu",
+        "La scierie (le menuisier) : 1 planche, 1 pierre"
+       ],
+       [
+        "📋‍🟧 Menu mural",
+        "La scierie (le menuisier) : 1 planche, 1 pierre"
+       ],
+       [
+        "📌‍🟨 Panneau d'affichage",
+        "La scierie (le menuisier) : 3 planche, 2 fibre"
+       ],
+       [
+        "☂‍🟥 Porte-parapluies",
+        "La scierie (le menuisier) : 1 lingot de fer"
+       ],
+       [
+        "🧺‍🟦 Tapis long",
+        "La mercerie (le mercier) : 2 tissu de laine, 2 fibre · La scierie (le menuisier) : 2 tissu de laine, 2 fibre"
+       ],
+       [
+        "🧺‍🟪 Tapis à franges",
+        "La mercerie (le mercier) : 2 tissu de laine, 2 fibre · La scierie (le menuisier) : 2 tissu de laine, 2 fibre"
+       ],
+       [
+        "🧺‍🟫 Tapis brodé",
+        "La mercerie (le mercier) : 2 tissu de laine, 2 fil de laine · La scierie (le menuisier) : 2 tissu de laine, 2 fil de laine"
+       ],
+       [
+        "🪴‍🟩 Grande fougère en pot",
+        "La scierie (le menuisier) : 1 pierre, 2 engrais"
+       ],
+       [
+        "🪴‍🟦 Petit palmier en pot",
+        "La scierie (le menuisier) : 1 pierre, 1 engrais"
+       ],
+       [
+        "🌸‍🟨 Tonneau fleuri",
+        "La scierie (le menuisier) : 2 planche, 2 engrais"
+       ],
+       [
+        "🌸‍🟩 Tonneau fleuri mauve",
+        "La scierie (le menuisier) : 2 planche, 2 engrais"
+       ],
+       [
+        "🎏‍🟥 Guirlande de fanions",
+        "La scierie (le menuisier) : 1 tissu de laine, 2 fibre"
+       ],
+       [
+        "🎏‍🟧 Guirlande de fanions bleus",
+        "La scierie (le menuisier) : 1 tissu de laine, 2 fibre"
        ]
       ]
      }
@@ -7701,7 +7986,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Pain, Tarte aux pommes, Quiche aux épinards, Tarte aux fraises, Tarte aux myrtilles, Pain d'épices, Quenelle de poisson, Pain (la boulangerie), Tarte aux pommes (la boulangerie), Tarte aux myrtilles (la boulangerie), Tarte aux fraises (la boulangerie), Pain d'épices (la boulangerie)"
+         "Pain, Tarte aux pommes, Quiche aux épinards, Tarte aux fraises, Tarte aux myrtilles, Pain d'épices, Quenelle de poisson, Pain (la boulangerie), Tarte aux pommes (la boulangerie), Tarte aux myrtilles (la boulangerie), Tarte aux fraises (la boulangerie), Pain d'épices (la boulangerie), Sacs de farine (la scierie)"
         ],
         [
          "Prix de vente",
@@ -9366,7 +9651,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Lingot de fer, Lingot de cuivre, Lingot d'or, Lingot de platine, Planche, Mur en bois, Arrosoir, Plancher, Porte de grange, Carrelage en damier, Tomettes, Parquet à chevrons, Pas japonais en bois, Lanterne scintillante et 22 autres"
+         "Lingot de fer, Lingot de cuivre, Lingot d'or, Lingot de platine, Planche, Mur en bois, Arrosoir, Plancher, Porte de grange, Carrelage en damier, Tomettes, Parquet à chevrons, Pas japonais en bois, Lanterne scintillante et 24 autres"
         ],
         [
          "Prix de vente",
@@ -9385,7 +9670,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 49 autres"
+         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 53 autres"
         ],
         [
          "Prix de vente",
@@ -9517,7 +9802,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 39 autres"
+         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 46 autres"
         ],
         [
          "Prix de vente",
@@ -9604,7 +9889,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 106 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 123 autres"
         ],
         [
          "Prix de vente",
@@ -10088,7 +10373,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Tissu de laine (la mercerie)"
+         "Tissu de laine (la mercerie), Tapis brodé (la mercerie), Tapis brodé (la scierie)"
         ],
         [
          "Prix de vente",
@@ -10118,7 +10403,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Gants de travail, Manteau chaud, Salopette solide, Sac (niveau 2), Sac (niveau 3), Sac (niveau 4), Sac (niveau 5), Manteau chaud (la mercerie), Salopette solide (la mercerie), Gants de travail (la mercerie), Tapis rouge (la mercerie), Tapis bleu (la mercerie), Lit enfant (la scierie), Lit adulte (la scierie) et 3 autres"
+         "Gants de travail, Manteau chaud, Salopette solide, Sac (niveau 2), Sac (niveau 3), Sac (niveau 4), Sac (niveau 5), Manteau chaud (la mercerie), Salopette solide (la mercerie), Gants de travail (la mercerie), Tapis rouge (la mercerie), Tapis bleu (la mercerie), Tapis long (la mercerie), Tapis à franges (la mercerie) et 11 autres"
         ],
         [
          "Prix de vente",
@@ -10148,7 +10433,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Ficus (la scierie), Monstera (la scierie), Sansevière (la scierie), Cactus cierge (la scierie), Fougère (la scierie), Palmier kentia (la scierie), Citronnier (la scierie), Orchidée (la scierie), Aloe vera (la scierie), Bonsaï (la scierie), une culture arrosée (elle gagne un stade tout de suite), la station d'arrosage (l'arrosage arc-en-ciel)"
+         "Ficus (la scierie), Monstera (la scierie), Sansevière (la scierie), Cactus cierge (la scierie), Fougère (la scierie), Palmier kentia (la scierie), Citronnier (la scierie), Orchidée (la scierie), Aloe vera (la scierie), Bonsaï (la scierie), Grande fougère en pot (la scierie), Petit palmier en pot (la scierie), Tonneau fleuri (la scierie), Tonneau fleuri mauve (la scierie) et 2 autres"
         ],
         [
          "Prix de vente",
