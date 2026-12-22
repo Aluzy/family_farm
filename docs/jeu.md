@@ -796,7 +796,8 @@ et sa jauge, 👥 les villageois sur ce que la place accueille, ⚓ le niveau du
 grand, « ↑ Niv. 4 · 5 000 💰 » avec la jauge de la bourse vers ce prix, les dons (🎁 10 · 50 · 100 · 500) — puis les
 projets en cases : l'icône, le prix, ✅ fait (×2 pour un projet refait), 🔒 ce qui manque, ⏳ en cours (le chantier en
 tête : la jauge de la bourse vers son prix, ou ce qui manque au bâtiment). Les explications sont dans les ℹ️, au survol
-et aux lecteurs d'écran ; une fois la mairie bâtie, un lien « 🏛️ La mairie ».
+et aux lecteurs d'écran ; un lien « 🎉 Projets et fêtes » (L'île › Vocations : les projets de la place, les
+fêtes) et, une fois la mairie bâtie, « 🏛️ La mairie ».
 
 **La fenêtre de la mairie** (`js/ui/mairie.js` ; lot B) : un appui sur son tableau en liège l'ouvre. Tant qu'elle
 n'est pas finie, elle dit ce qui lui manque et mène à la place. Finie : le nom du village, la bourse, la taxe, les
@@ -1073,7 +1074,8 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     plus petite que le hublot (`--hud-px-carte`) ;
   - en haut à droite, le hublot de l'heure, le jour et le mois ;
   - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
-    Construire, la carte de l'île ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
+    Construire, la carte de l'île, 🗺️ L'île (la fenêtre des paliers et des vocations : les fêtes, les projets du
+    village) ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
     🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ; l'Encyclopédie, 📜 la chronique,
     📋 les demandes (tant qu'il y en a), les Options : une icône par entrée. Ni « Carte de la ferme » (fermer une
     fenêtre y ramène), ni l'Inventaire (le sac 🎒 ouvre la sacoche ; le gestionnaire de coffres, tous les
