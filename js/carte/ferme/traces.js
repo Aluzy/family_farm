@@ -10,7 +10,7 @@
  *   - Sur l'herbe (le sol peint franchement vert), l'herbe couchée : une semelle pleine, plus claire,
  *     couleur de paille (une ombre se perdrait dans les brins sombres de l'herbe).
  *   - Le cheval : des fers en U, deux par deux, à chaque foulée ; de même, creux ou herbe couchée.
- *   - Rien sur l'eau, sur un sol posé (le plancher d'une maison de la ferme), à l'étage.
+ *   - Rien sur l'eau, sur un sol posé (le plancher d'une maison de la ferme), les pavés et le trottoir, à l'étage.
  *
  * Qui marche ? Tous les personnages ont les mêmes cases (idle_<vue>_k, marche_<vue>_k, assis_<vue>_k :
  * scripts/personnage) ; le cheval monté, la planche cheval_monte (js/carte/cheval.js). Une fois par
@@ -99,6 +99,8 @@
     solDeTrace(x, y) {
       const W = this.grid.cols, c = Math.floor((y - 1) / T) * W + Math.floor(x / T);
       if (this.floors && this.floors.has(c)) return null;
+      // (ni sur les pavés ni sur le trottoir : un sol dur, pavage.js)
+      if (this.paveGenres && this.paveGenres.has(c)) return null;
       if (!this.tracesSols || this.tracesSolsV !== this.solPeint) { this.tracesSols = new Map(); this.tracesSolsV = this.solPeint; }
       const M = this.tracesSols;
       if (M.has(c)) return M.get(c);

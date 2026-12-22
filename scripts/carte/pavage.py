@@ -4,7 +4,7 @@
 #
 # La planche (assets/pavage.png, 256 px de large) :
 #   - rangées 0 à 31 : les PAVES, tuiles de pavés de 32 × 32 px (deux cases de côté : une pierre fait 6 à 8 px, les arcs
-#     de l'éventail se voient), réduites des tuiles grises de la planche (sa section 1) ;
+#     de l'éventail se voient), réduites des tuiles grises aux joints verts de la planche (sa section 1) ;
 #   - rangées 32 à 47 : DALLES dalles de trottoir de 16 × 16 px (une par case), réduites des dalles de la section 2,
 #     modelées (biseau : le haut et la gauche plus clairs, un joint sombre en bas et à droite : période 16) ;
 #   - rangées 48 à 51 : les rampes (RAMPE nuances, du sombre au clair) des bordures, prises dans les pixels de la
@@ -34,8 +34,9 @@ Y_ALLEE = [819, 899]
 COTE = 67
 RAMPE = 128
 
-# les tuiles de pavés gris (colonne, rangée de la section 1) : les propres d'abord, puis une moussue
-PAVES = [(0, 0), (0, 1), (0, 2), (5, 0), (5, 1), (6, 0), (6, 1)]
+# les tuiles de pavés gris aux joints verts, comme la végétation (colonne, rangée de la section 1) : seules
+# celles-là, pas les pavés aux joints nus
+PAVES = [(6, 1), (6, 0), (1, 2), (7, 0)]
 # les dalles (colonne, rangée de la section 2 ; la boîte de la dalle seule, dans la tuile)
 DALLES = [(5, 0, (3, 3, 63, 53)), (6, 0, (3, 3, 63, 53)), (5, 1, (3, 3, 63, 38)), (6, 1, (3, 3, 63, 38)),
           (7, 1, (3, 3, 52, 40)), (0, 0, (2, 2, 32, 32)), (1, 0, (2, 2, 32, 32)), (0, 1, (34, 2, 64, 32))]
@@ -78,8 +79,17 @@ def glisse(ks):
 def main():
     im = Image.open(PLANCHE).convert('RGB')
     out = Image.new('RGBA', (256, 52), (0, 0, 0, 0))
-    for i, (c, r) in enumerate(PAVES):
-        out.paste(tuile(im, X[c], Y_PLACE[r]).resize((32, 32), Image.LANCZOS), (i * 32, 0))
+    # (les tuiles de la planche n'ont pas toutes la même pierre : chacune ramenée à la clarté et au contraste de la
+    # première, sinon les blocs de 2 × 2 cases font un damier ; la clarté seule, le vert des joints garde sa teinte)
+    tuiles = [np.asarray(tuile(im, X[c], Y_PLACE[r]).resize((32, 32), Image.LANCZOS)).astype(float) for c, r in PAVES]
+    LUM = np.array([0.3, 0.59, 0.11])
+    ref = tuiles[0].reshape(-1, 3) @ LUM
+    for i, t in enumerate(tuiles):
+        f = t.reshape(-1, 3)
+        lum = f @ LUM
+        neuf = (lum - lum.mean()) / (lum.std() + 1e-6) * ref.std() + ref.mean()
+        f = f + (neuf - lum)[:, None]
+        out.paste(Image.fromarray(np.clip(f, 0, 255).round().astype(np.uint8).reshape(32, 32, 3)), (i * 32, 0))
     for i, (c, r, b) in enumerate(DALLES):
         out.paste(dalle(tuile(im, X[c], Y_TROTTOIR[r], b)), (i * 16, 32))
     a = np.asarray(im).astype(int)

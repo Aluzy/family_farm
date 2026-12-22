@@ -31,6 +31,7 @@
   // l'atlas (scripts/carte/pavage.py) : les pavés (7 tuiles de 32 px, rangées 0 à 31), les dalles (8, rangées 32 à
   // 47), les rampes (128 nuances, rangées 48 à 51)
   const ATLAS = { pave: 0, dalle: 32, rampes: 48, nRampe: 128 };
+  const NPAVES = 4;
   const R_BORDURE = 0;
   const R_DESSUS = 1;
   const R_FACE = 2;
@@ -185,8 +186,8 @@
       dH: distances(cl, estAutre),
       dT: distances(cl, estTrottoir),
       dNT: distances(cl, nonTrottoir),
-      // (la septième tuile : la moussue, plus rare)
-      tuilePave: hasard(bx, by, 3) < 0.86 ? Math.floor(hasard(bx, by, 5) * 6) : 6,
+      // (une des NPAVES tuiles aux joints verts, scripts/carte/pavage.py PAVES)
+      tuilePave: Math.floor(hasard(bx, by, 5) * NPAVES),
       dalle: Math.floor(hasard(gx, gy, 11) * 8),
       mettre,
       // une nuance t (0 sombre … 1 clair) de la rampe r, un peu tirée par la pierre et le pixel
