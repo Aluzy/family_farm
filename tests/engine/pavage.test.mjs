@@ -7,12 +7,22 @@
    - la démarcation peinte dans le sol : une case pavée au bord est à moitié pavée, à moitié ce qui la touche
      (l'herbe derrière une petite bordure, ou le trottoir) ; une allée d'une case garde ses pavés ; un coin rentrant
      suit les bandes de ses voisines (le tracé reste continu) ;
-   - les couleurs : des pavés opaques, l'herbe laissée visible (transparente) loin du bord.
+   - les couleurs : des pavés opaques, l'herbe laissée visible (transparente) loin du bord ;
+   - les pavés se posent sur le chemin d'une place (il revient dans l'inventaire), pas sur le plancher d'une pièce.
    Lancer seul : node tests/run-tests.mjs pavage.
    ========================================================================== */
 
 import { readFileSync } from 'node:fs';
-import { DATA, lancerRefus, projetOuvert, projetsVillage } from '../../js/engine/index.js';
+import {
+  DATA,
+  addItem,
+  countItem,
+  lancerRefus,
+  poserBloc,
+  poseStatus,
+  projetOuvert,
+  projetsVillage,
+} from '../../js/engine/index.js';
 import { assert, assertEqual, partie, test } from './aide.mjs';
 
 const SRC = readFileSync(new URL('../../js/carte/ferme/pavage.js', import.meta.url), 'utf8');
@@ -140,4 +150,21 @@ test("les pixels : les pavés opaques, l'herbe transparente loin du bord", () =>
   peindre(2, 1);
   assertEqual(px[(2 * 16 + 8) * 4 + 3], 0, "la case du bord : l'herbe, en haut, laissée visible");
   assertEqual(px[(14 * 16 + 8) * 4 + 3], 255, 'les pavés, en bas');
+});
+
+test('les pavés remplacent le chemin (il revient), le chemin les pavés ; pas le plancher', () => {
+  const s = partie();
+  addItem(s, 'chemin', 2);
+  addItem(s, 'pave', 2);
+  const t = s.monde.ici + 5;
+  assert(poserBloc(s, 'chemin', t).ok, 'le chemin se pose');
+  const avant = countItem(s, 'chemin');
+  const r = poserBloc(s, 'pave', t);
+  assert(r.ok, `les pavés se posent sur le chemin : ${r.raison || ''}`);
+  assertEqual(s.sols[t], 'pave');
+  assertEqual(countItem(s, 'chemin'), avant + 1, "le chemin revient dans l'inventaire");
+  assert(poseStatus(s, 'chemin', t).ok, 'et le chemin sur les pavés');
+  assert(!poseStatus(s, 'pave', t).ok, 'pas des pavés sur des pavés');
+  s.sols[t + 1] = 'plancher';
+  assert(!poseStatus(s, 'pave', t + 1).ok, "pas sur le plancher d'une pièce");
 });
