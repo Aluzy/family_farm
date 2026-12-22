@@ -158,6 +158,8 @@
         A.image(this, 'soil_wet_serre', 'soil_wet_serre.png', v);
         // les sols des biomes du grand monde (scripts/carte/sols_monde.py, js/carte/ferme/sol.js)
         if (this.ctx.monde) L.image('sols_monde', v(this.ctx.monde.tuiles.fichier));
+        // les pavés et les trottoirs du village (scripts/carte/pavage.py, js/carte/ferme/pavage.js)
+        if (this.ctx.monde) L.image('pavage', v('pavage.png'));
         // la végétation du grand monde (scripts/carte/vegetation.py, js/carte/ferme/vegetation.js)
         if (this.ctx.monde) { L.image('vegetation', v('vegetation.png')); L.image('vegetation_hd', v('vegetation_hd.png')); L.json('vegetation_cases', v('vegetation.json')); }
         // ses rochers, ses falaises, sa côte (scripts/carte/roches.py, js/carte/ferme/vegetation.js)

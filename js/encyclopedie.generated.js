@@ -3935,7 +3935,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Atelier : 1 champignon lumineux, 2 bois"
+         "Le projet de la place « Aménager la place » en donne 1, fini · Atelier : 1 champignon lumineux, 2 bois"
         ],
         [
          "Prix de vente",
@@ -4189,7 +4189,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Atelier : 3 planche, 1 fibre"
+         "Le projet de la place « Aménager la place » en donne 2, fini · Atelier : 3 planche, 1 fibre"
         ],
         [
          "Prix de vente",
@@ -4204,7 +4204,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Atelier : 5 planche, 3 pierre, 1 fibre"
+         "Le projet de la place « Un jardin partagé » en donne 2, fini · Atelier : 5 planche, 3 pierre, 1 fibre"
         ],
         [
          "Prix de vente",
@@ -4261,7 +4261,7 @@ export const ENCYCLOPEDIE = {
        "lignes": [
         [
          "Vient de",
-         "Atelier : 4 planche, 3 fibre"
+         "Le projet de la place « Aménager la place » en donne 1, fini · Atelier : 4 planche, 3 fibre"
         ],
         [
          "Prix de vente",
@@ -4647,6 +4647,14 @@ export const ENCYCLOPEDIE = {
        [
         "🟫‍🪨 Chemin",
         "1 pierre"
+       ],
+       [
+        "🧱‍🟪 Pavés du village",
+        "Le projet de la place « Paver la place » en donne 120, fini · Le projet de la place « Des allées pavées » en donne 120, fini"
+       ],
+       [
+        "⬜‍🟥 Trottoir",
+        "Le projet de la place « Des trottoirs » en donne 100, fini"
        ],
        [
         "🌉‍🟥 Pont de planches",

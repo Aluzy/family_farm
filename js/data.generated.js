@@ -536,6 +536,24 @@ export const RAW_DATA = {
     "barriere_lavande": { "nom": "Barrière lavande", "icone": "🚧‍🟪", "prix": 3, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "portail": { "nom": "Portail", "icone": "🚧‍🚪", "prix": 6, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "chemin": { "nom": "Chemin", "icone": "🟫‍🪨", "prix": 1, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "pave": {
+      "nom": "Pavés du village",
+      "icone": "🧱‍🟪",
+      "prix": 2,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
+    "trottoir": {
+      "nom": "Trottoir",
+      "icone": "⬜‍🟥",
+      "prix": 2,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "sol_pas_ardoise": {
       "nom": "Pas japonais en ardoise",
       "icone": "👣‍⬛",
@@ -3168,6 +3186,8 @@ export const RAW_DATA = {
       "sol_paves": { "nom": "Pavés", "objet": "sol_paves", "sol": true },
       "sol_mosaique": { "nom": "Mosaïque", "objet": "sol_mosaique", "sol": true },
       "chemin": { "nom": "Chemin", "objet": "chemin", "sol": true, "dehors": true },
+      "pave": { "nom": "Pavés du village", "objet": "pave", "sol": true, "dehors": true, "pavage": "pave" },
+      "trottoir": { "nom": "Trottoir", "objet": "trottoir", "sol": true, "dehors": true, "pavage": "trottoir" },
       "sol_pas_ardoise": { "nom": "Pas japonais en ardoise", "objet": "sol_pas_ardoise", "sol": true, "dehors": true, "pasJaponais": true },
       "sol_pas_pierre": { "nom": "Pas japonais en pierre", "objet": "sol_pas_pierre", "sol": true, "dehors": true, "pasJaponais": true },
       "sol_pas_bois": { "nom": "Pas japonais en bois", "objet": "sol_pas_bois", "sol": true, "dehors": true, "pasJaponais": true },
@@ -4591,6 +4611,8 @@ export const RAW_DATA = {
           "sol_flotte",
           "sol_pastel",
           "chemin",
+          "pave",
+          "trottoir",
           "pont_planches",
           "sol_pas_ardoise",
           "sol_pas_pierre",
@@ -10544,7 +10566,7 @@ export const RAW_DATA = {
         "LUMIERES": { "teinte": 16757350, "alpha": 1, "rayon": 60 }
       },
       "PROJETS": {
-        "ORDRE": ["place", "jardin", "lavoir", "kiosque", "fontaine", "four"],
+        "ORDRE": ["place", "jardin", "lavoir", "kiosque", "fontaine", "four", "paver_place", "allees", "trottoirs"],
         "SORTES": {
           "place": {
             "nom": "Aménager la place",
@@ -10596,6 +10618,32 @@ export const RAW_DATA = {
             "palier": "projet:four",
             "texte": "Un four à pain de pierre sous son auvent, que le village allume pour les fêtes.",
             "besoin": { "pierre": 36, "bois": 20, "planche": 8 }
+          },
+          "paver_place": {
+            "nom": "Paver la place",
+            "icone": "🧱",
+            "journees": 3,
+            "texte": "Des pavés taillés pour la place : on les pose au pinceau, chacun bordé d'une petite bordure sur l'herbe.",
+            "besoin": { "pierre": 60, "bois": 10 },
+            "donne": { "pave": 120 }
+          },
+          "allees": {
+            "nom": "Des allées pavées",
+            "icone": "🛤",
+            "journees": 3,
+            "apres": "paver_place",
+            "texte": "Encore des pavés, pour relier la place aux maisons et aux commerces par de belles allées.",
+            "besoin": { "pierre": 60 },
+            "donne": { "pave": 120 }
+          },
+          "trottoirs": {
+            "nom": "Des trottoirs",
+            "icone": "🏘",
+            "journees": 3,
+            "apres": "allees",
+            "texte": "De grandes dalles bordées de pierre le long des maisons : les pavés qui les touchent prennent leur bordure.",
+            "besoin": { "pierre": 50, "lingot_fer": 1 },
+            "donne": { "trottoir": 100 }
           }
         },
         "TRAVAIL": { "geste": "hache", "emoji": "🔨" }

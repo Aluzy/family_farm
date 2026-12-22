@@ -525,6 +525,8 @@
       }
       // (les chemins posés : sur l'île, pas de tuiles de la carte d'avant, syncPaths ; ceux de la planche des sols)
       if (sols && this.pathCells && this.pathCells.size) this.peintCheminsPoses(ctx, cells, S, sols);
+      // (les pavés et les trottoirs du village : pavage.js)
+      if (this.paveGenres && this.paveGenres.size) this.peintPaves(ctx, cells);
       // le décor de ses chemins (gravier.js), puis ses petites plantes, sur le sol (vegetation.js) : toutes, ou
       // celles des cases repeintes
       this.peintGravier(ctx, cells, reg);

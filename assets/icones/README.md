@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 896 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 898 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -86,6 +86,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/heavy_plus_sign.png" width="48" height="48" alt=""> | ➕ | [`heavy_plus_sign.png`](heavy_plus_sign.png) |
 | <img src="apercu/hd_corde.png" width="48" height="48" alt=""> | ➰ | [`hd_corde.png`](hd_corde.png) |
 | <img src="apercu/white_large_square.png" width="48" height="48" alt=""> | ⬜ | [`white_large_square.png`](white_large_square.png) |
+| <img src="apercu/objet_trottoir.png" width="48" height="48" alt=""> | ⬜‍🟥 | [`objet_trottoir.png`](objet_trottoir.png) |
 | <img src="apercu/white_medium_star.png" width="48" height="48" alt=""> | ⭐ | [`white_medium_star.png`](white_medium_star.png) |
 | <img src="apercu/hd_etoile_mer.png" width="48" height="48" alt=""> | ⭐‍🌊 | [`hd_etoile_mer.png`](hd_etoile_mer.png) |
 | <img src="apercu/hd_guirlande_etoiles.png" width="48" height="48" alt=""> | ⭐‍🟥 | [`hd_guirlande_etoiles.png`](hd_guirlande_etoiles.png) |
@@ -776,6 +777,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_mur_brique_orange.png" width="48" height="48" alt=""> | 🧱‍🟧 | [`hd_mur_brique_orange.png`](hd_mur_brique_orange.png) |
 | <img src="apercu/hd_mur_brique_ocre.png" width="48" height="48" alt=""> | 🧱‍🟨 | [`hd_mur_brique_ocre.png`](hd_mur_brique_ocre.png) |
 | <img src="apercu/objet_meuble_buffet_chaud.png" width="48" height="48" alt=""> | 🧱‍🟩 | [`objet_meuble_buffet_chaud.png`](objet_meuble_buffet_chaud.png) |
+| <img src="apercu/objet_pave.png" width="48" height="48" alt=""> | 🧱‍🟪 | [`objet_pave.png`](objet_pave.png) |
 | <img src="apercu/hd_mur_bois.png" width="48" height="48" alt=""> | 🧱‍🟫 | [`hd_mur_bois.png`](hd_mur_bois.png) |
 | <img src="apercu/hd_paroi_vitree.png" width="48" height="48" alt=""> | 🧱‍🪟 | [`hd_paroi_vitree.png`](hd_paroi_vitree.png) |
 | <img src="apercu/hd_mur_pierre.png" width="48" height="48" alt=""> | 🧱‍🪨 | [`hd_mur_pierre.png`](hd_mur_pierre.png) |

@@ -64,10 +64,11 @@ export function projetFini(state, sorte) {
   return projetsVillageFaits(state).some((f) => f.sorte === sorte);
 }
 
-// Le projet `sorte` est-il ouvert (sans palier, ou débloqué par la convivialité) ?
+// Le projet `sorte` est-il ouvert (sans palier, ou débloqué par la convivialité ; et, avec « apres », ce projet-là
+// fini : les allées pavées après la place) ?
 export function projetOuvert(state, sorte) {
   const S = defProjet(sorte);
-  return !!S && (!S.palier || debloque(state, S.palier));
+  return !!S && (!S.palier || debloque(state, S.palier)) && (!S.apres || projetFini(state, S.apres));
 }
 
 // Le bloc du chantier posé du projet `sorte` (la case d'ancrage), ou null.
@@ -121,7 +122,7 @@ export function projetsVillage(state) {
   const e = projetEnCours(state);
   return ordre.filter((s) => defProjet(s)).map((s) => {
     const S = defProjet(s);
-    return { sorte: s, nom: S.nom, icone: S.icone, texte: S.texte || '', besoin: { ...(S.besoin || {}) }, journees: Math.max(1, Number(S.journees) || 1), bloc: S.bloc || null, donne: { ...(S.donne || {}) }, ouvert: projetOuvert(state, s), palier: S.palier || null, fait: projetFini(state, s), enCours: !!e && e.sorte === s };
+    return { sorte: s, nom: S.nom, icone: S.icone, texte: S.texte || '', besoin: { ...(S.besoin || {}) }, journees: Math.max(1, Number(S.journees) || 1), bloc: S.bloc || null, donne: { ...(S.donne || {}) }, ouvert: projetOuvert(state, s), palier: S.palier || null, apres: S.apres || null, fait: projetFini(state, s), enCours: !!e && e.sorte === s };
   });
 }
 
@@ -130,6 +131,7 @@ export function lancerRefus(state, sorte) {
   const S = defProjet(sorte);
   if (!S) return 'Projet inconnu.';
   if (projetFini(state, sorte)) return 'Ce projet est déjà fini.';
+  if (S.apres && !projetFini(state, S.apres)) return `Finissez d'abord « ${(defProjet(S.apres) || {}).nom || S.apres} ».`;
   if (!projetOuvert(state, sorte)) return 'Le village n\'est pas encore assez convivial pour ce projet.';
   if (projetEnCours(state)) return 'Un projet est déjà en cours : finissez-le d\'abord.';
   if (!villageoisDe(state).some((v) => !v.enfant)) return 'Il faut des villageois pour bâtir ensemble.';

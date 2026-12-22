@@ -151,6 +151,24 @@ function cheminsDuSol(T) {
   }
   return cheminsVus;
 }
+
+// Les pavés et les trottoirs du village (les sols de genre « pavage », data/recipes.json) : [[case, genre]] (1 pavé,
+// 2 trottoir), relevés une fois par disposition ; la scène les peint dans le sol (js/carte/ferme/pavage.js).
+let pavesCle = null, pavesVus = [];
+function pavesDuSol() {
+  const liste = [];
+  for (const [c, k] of Object.entries(solsPoses(state))) {
+    const g = (DATA.ATELIER.BLOCS[k] || {}).pavage;
+    if (g) liste.push([Number(c), g === 'trottoir' ? 2 : 1]);
+  }
+  const cle = liste.join(';');
+  if (cle !== pavesCle) {
+    pavesCle = cle;
+    pavesVus = liste;
+  }
+  return pavesVus;
+}
+const estPavage = (k) => !!(DATA.ATELIER.BLOCS[k] || {}).pavage;
 /* ---------- Carte Phaser (voir farm-stage.js et docs/architecture-phaser.md) ---------- */
 
 // Découpe de chaque culture dans assets/crops.png (champ "sprite" de data/crops.json) :
@@ -558,13 +576,15 @@ export function stageModel() {
     papiersEtage: papiersVisibles(state, 1),
     papiersNiveau2: papiersVisibles(state, 2),
     // les sols posés (le plancher, les dalles… : [{ case, sorte }] ; le chemin change les tuiles du sol, ci-dessous)
-    sols: Object.entries(solsPoses(state)).filter(([, k]) => k !== 'chemin').map(([c, sorte]) => ({ case: Number(c), sorte })),
+    sols: Object.entries(solsPoses(state)).filter(([, k]) => k !== 'chemin' && !estPavage(k)).map(([c, sorte]) => ({ case: Number(c), sorte })),
     // (les sols posés au niveau 1 : sur l'étage, ou dans une pièce dont les murs y montent)
     solsEtage: Object.entries(solsEtage(state)).map(([c, sorte]) => ({ case: Number(c), sorte })),
     // (plus haut : ceux du niveau 2, { case, sorte, niveau })
     solsHauts: niveauxSols().filter((n) => n > 1).flatMap((n) => Object.entries(solsEtage(state, n)).map(([c, sorte]) => ({ case: Number(c), sorte, niveau: n }))),
     // les chemins posés : les tuiles du sol qu'ils changent ([[case, tuile]]) et leurs cases
     chemins: cheminsDuSol(T),
+    // les pavés et les trottoirs du village : [[case, genre]] (peints dans le sol, js/carte/ferme/pavage.js)
+    paves: pavesDuSol(),
     // le Poulailler et l'Étable de la ferme générée : leurs cases libres et les bêtes qui y ont leur place
     enclos: betesDesEnclos(),
     // le four (son bloc) cuit-il ? ses flammes bougent (js/carte/ferme/chantier.js, stepFires)

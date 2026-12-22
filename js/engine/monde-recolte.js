@@ -428,7 +428,8 @@ export function repousseMonde(state) {
   const P = state.monde && state.monde.pris;
   if (!P) return [];
   const Tr = farmTerrain(state), W = Tr.LARGEUR, ici = state.monde.ici, out = [];
-  const S = state.sols || {}, chemin = (c) => S[c] === 'chemin';
+  // (les pavés et les trottoirs du village aussi : les sols de genre « pavage », data/recipes.json)
+  const S = state.sols || {}, chemin = (c) => S[c] === 'chemin' || !!(S[c] && (DATA.ATELIER.BLOCS[S[c]] || {}).pavage);
   for (const id of Object.keys(P)) {
     const e = P[id];
     if (typeof e !== 'object' || e === null) { ecrire(state, id, undefined); continue; }
@@ -437,7 +438,7 @@ export function repousseMonde(state) {
     if (!o) { ecrire(state, id, undefined); continue; }
     if (!regionVue(state, o.Y * W + o.X, Tr)) continue;
     if (Number.isInteger(ici) && !e.cueilli && casesFermees(o, W).includes(ici)) continue;
-    // Rien ne repousse sur un chemin posé : la pièce reste prise tant que le chemin est là.
+    // Rien ne repousse sur un chemin posé (ni sur les pavés) : la pièce reste prise tant que le chemin est là.
     const pied = o.Y * W + o.X;
     if (chemin(pied) || casesFermees(o, W).some(chemin)) continue;
     ecrire(state, id, undefined);

@@ -216,6 +216,10 @@ function sourcesTransformees(o, out) {
   for (const p of Object.values(DATA.ILE.PROJETS))
     if (p.blocs && p.blocs[o] && p.cle === o)
       out.push(`Le village le donne pour le projet « ${p.nom} » (son meuble clé)`);
+  // (les projets de la place : ce qu'ils donnent, finis ; les pavés, les trottoirs)
+  const PV = (((DATA.VOCATIONS || {}).village || {}).PROJETS || {}).SORTES || {};
+  for (const p of Object.values(PV))
+    if (p.donne && p.donne[o]) out.push(`Le projet de la place « ${p.nom} » en donne ${nombre(p.donne[o])}, fini`);
   const blocProjet = blocDe(o);
   if (blocProjet && blocProjet.projetVillage)
     out.push('Un projet de la place, que les villageois bâtissent (le village convivial)');
