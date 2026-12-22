@@ -11158,6 +11158,54 @@ export const RAW_DATA = {
       ],
       "ATTENTE": 700
     },
+    "MUSIQUE": {
+      "MEUBLES": { "guitare": ["meuble_guitare"], "piano": ["piano_droit"] },
+      "AVANCE": 2.2,
+      "DEPART": 2,
+      "PARFAIT": 0.08,
+      "BIEN": 0.16,
+      "POINTS": { "parfait": 100, "bien": 50 },
+      "SERIE": 0.05,
+      "ETOILES": [50, 70, 85, 95],
+      "MORCEAUX": {
+        "clair": {
+          "nom": "Au clair de la lune",
+          "tempo": 108,
+          "instruments": ["guitare", "piano"],
+          "notes": "Do4 Do4 Do4 Ré4 Mi4:2 Ré4:2 Do4 Mi4 Ré4 Ré4 Do4:4 Do4 Do4 Do4 Ré4 Mi4:2 Ré4:2 Do4 Mi4 Ré4 Ré4 Do4:4"
+        },
+        "maman": {
+          "nom": "Ah ! vous dirai-je, maman",
+          "tempo": 112,
+          "instruments": ["guitare", "piano"],
+          "notes": "Do4 Do4 Sol4 Sol4 La4 La4 Sol4:2 Fa4 Fa4 Mi4 Mi4 Ré4 Ré4 Do4:2 Sol4 Sol4 Fa4 Fa4 Mi4 Mi4 Ré4:2 Sol4 Sol4 Fa4 Fa4 Mi4 Mi4 Ré4:2 Do4 Do4 Sol4 Sol4 La4 La4 Sol4:2 Fa4 Fa4 Mi4 Mi4 Ré4 Ré4 Do4:2"
+        },
+        "frere": {
+          "nom": "Frère Jacques",
+          "tempo": 116,
+          "instruments": ["guitare", "piano"],
+          "notes": "Do4 Ré4 Mi4 Do4 Do4 Ré4 Mi4 Do4 Mi4 Fa4 Sol4:2 Mi4 Fa4 Sol4:2 Sol4:0.5 La4:0.5 Sol4:0.5 Fa4:0.5 Mi4 Do4 Sol4:0.5 La4:0.5 Sol4:0.5 Fa4:0.5 Mi4 Do4 Do4 Sol4 Do4:2 Do4 Sol4 Do4:2"
+        },
+        "joie": {
+          "nom": "L'hymne à la joie",
+          "tempo": 116,
+          "instruments": ["guitare", "piano"],
+          "notes": "Mi4 Mi4 Fa4 Sol4 Sol4 Fa4 Mi4 Ré4 Do4 Do4 Ré4 Mi4 Mi4:1.5 Ré4:0.5 Ré4:2 Mi4 Mi4 Fa4 Sol4 Sol4 Fa4 Mi4 Ré4 Do4 Do4 Ré4 Mi4 Ré4:1.5 Do4:0.5 Do4:2"
+        },
+        "gymnopedie": {
+          "nom": "Gymnopédie",
+          "tempo": 150,
+          "instruments": ["piano"],
+          "notes": "Fa#5:3 La5:3 Sol5:3 Fa#5:3 Do#5:3 Si4:3 Do#5:3 Ré5:3 La4:3 Fa#4:6 -:3 Fa#5:3 La5:3 Sol5:3 Fa#5:3 Do#5:3 Si4:3 Do#5:3 Ré5:3 La4:3 Do#5:3 Fa#5:6"
+        },
+        "elise": {
+          "nom": "Lettre à Élise",
+          "tempo": 132,
+          "instruments": ["piano"],
+          "notes": "Mi5:0.5 Ré#5:0.5 Mi5:0.5 Ré#5:0.5 Mi5:0.5 Si4:0.5 Ré5:0.5 Do5:0.5 La4 -:0.5 Do4:0.5 Mi4:0.5 La4:0.5 Si4 -:0.5 Mi4:0.5 Sol#4:0.5 Si4:0.5 Do5 -:0.5 Mi4:0.5 Mi5:0.5 Ré#5:0.5 Mi5:0.5 Ré#5:0.5 Mi5:0.5 Si4:0.5 Ré5:0.5 Do5:0.5 La4 -:0.5 Do4:0.5 Mi4:0.5 La4:0.5 Si4 -:0.5 Mi4:0.5 Do5:0.5 Si4:0.5 La4:2"
+        }
+      }
+    },
     "CLASSEMENT": { "DEPART": 1000, "K": 32, "ECHELLE": 400 }
   },
   "FRAIS": {

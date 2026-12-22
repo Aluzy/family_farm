@@ -4836,3 +4836,52 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
   background: #3a4a6a; color: #f2f0e6; box-shadow: inset 2px 2px 0 #6a7ea4, inset -2px -2px 0 #1a2238; cursor: pointer;
 }
 .billard-adversaire .nom { flex: 1; text-align: left; font-weight: 700; }
+
+/* G2, la caisse de la guitare, et P2, le piano mécanique (js/ui/musique.js ; scripts/ui/fenetres.py) */
+.stage-window.cadre-guitare {
+  --haut: url('../assets/ui/guitare_haut.png'); --haut-h: 64px; --tete: 14px 14px 0 22px;
+  --corps: url('../assets/ui/guitare_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/guitare_bas.png'); --bas-h: 44px;
+}
+.stage-window.cadre-piano {
+  --haut: url('../assets/ui/piano_haut.png'); --haut-h: 64px; --tete: 12px 12px 0 30px;
+  --corps: url('../assets/ui/piano_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/piano_bas.png'); --bas-h: 44px;
+}
+.stage-window.cadre-guitare .window-head h2 { color: #3c2408; text-shadow: 0 1px 0 #fff0c8; font-size: 1.1rem; margin-top: 4px; }
+.stage-window.cadre-piano .window-head h2 { color: #3c2408; text-shadow: 0 1px 0 #fff0b0; font-size: 1rem; margin-top: 4px; }
+.stage-window.cadre-guitare .window-head h2 > span[aria-hidden],
+.stage-window.cadre-piano .window-head h2 > span[aria-hidden] { display: none; }
+.stage-window.cadre-guitare .btn, .stage-window.cadre-piano .btn { background: #d6a84a; }
+.musique-plaque {
+  display: flex; justify-content: space-between; align-items: center; margin: 0 2px 8px; padding: 6px 10px;
+  border: 2px solid #3a3038; border-radius: 4px; background: linear-gradient(#fafafc, #d8dae0 60%, #c4c6ce);
+  box-shadow: inset 0 2px 0 #fff, 0 2px 0 rgba(0, 0, 0, 0.3); color: #32282a; font-size: 1rem;
+}
+.cadre-piano .musique-plaque { border-color: #3c1a0c; background: linear-gradient(#f6ecd4, #e6d4ac); }
+.musique-instrument { text-align: center; }
+.musique-canevas { image-rendering: pixelated; touch-action: none; cursor: pointer; }
+.musique-canevas[data-instrument='guitare'] { width: 312px; height: 420px; }
+.musique-canevas[data-instrument='piano'] { width: 312px; height: 380px; }
+.guitare-pickguard {
+  display: flex; justify-content: center; gap: 0; width: 312px; margin: -6px auto 0; padding: 4px 6px;
+  background: url('../assets/ui/guitare_ecaille.png') 0 0 / 48px 32px; image-rendering: pixelated;
+  border: 2px solid #1c0d06; border-radius: 4px;
+}
+.guitare-bouton {
+  width: 48px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 0; touch-action: none; cursor: pointer;
+  background: url('../assets/ui/guitare_boutons.png') calc(var(--k) * -48px) 0 / 336px 64px; image-rendering: pixelated;
+  color: #2a1608; font-size: 0.85rem; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.guitare-bouton:active { background-position-y: -32px; }
+.guitare-bouton span { position: relative; top: -2px; }
+.musique-etat { margin: 8px 0 2px; text-align: center; font-weight: 700; }
+.musique-etoiles { margin: 0; text-align: center; }
+.musique-actions { justify-content: center; gap: 8px; margin: 8px 0 2px; }
+.musique-actions .btn.actif { box-shadow: inset 0 0 0 2px #fff0b0; }
+.musique-liste { display: grid; gap: 6px; margin: 8px 0 0; }
+.musique-morceau {
+  display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border: 2px solid #1c0d06; border-radius: 6px;
+  background: #d6a84a; color: #2a1608; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; cursor: pointer;
+}
+.musique-morceau .nom { flex: 1; text-align: left; font-weight: 700; }

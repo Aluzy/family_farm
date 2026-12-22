@@ -603,7 +603,7 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 ### 8.5 Les jeux du salon
 
 Quatre meubles du salon deviennent des jeux, chacun dans une fenêtre à sa matière (comme les fenêtres des blocs) :
-**les échecs**, **le billard**, puis (lots suivants) la guitare et le piano. **Ils ne rapportent rien d'autre que des
+**les échecs**, **le billard**, **la guitare** et **le piano**. **Ils ne rapportent rien d'autre que des
 points** : un classement par jeu (échecs, billard), que montrera **l'ardoise des scores** (son podium, puis la
 liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
 
@@ -630,6 +630,17 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
   moment (on voit sa queue et sa visée), puis tire : il cherche, pour chaque bille de son groupe et chaque poche, la
   visée de la bille fantôme au chemin libre, en essaie quelques-unes à la physique, puis sa main tremble selon ses
   étoiles (`JEUX.BILLARD.ADVERSAIRE`).
+- **La guitare et le piano** (`js/engine/musique.js`, `js/ui/musique.js`, `JEUX.MUSIQUE`) : un appui sur une
+  guitare posée ouvre **la caisse** (la table d'épicéa, la rosace, six cordes : Do, Ré, Mi, Fa, Sol, La ; on pince une
+  corde en la touchant ou du bouton de sa couleur sur le pickguard d'écaille) ; sur le piano droit, **le piano
+  mécanique** (le rouleau de papier perforé entre deux cylindres de laiton, deux bougeoirs, un clavier de deux octaves,
+  du Do4 au Do6, touches noires comprises ; en jeu libre, chaque note jouée perce sa fente qui monte sur le rouleau).
+  **Le jeu libre** ou **les morceaux** (des airs du domaine public : Au clair de la lune, Ah ! vous dirai-je, maman,
+  Frère Jacques, l'hymne à la joie ; au piano aussi la Gymnopédie et la Lettre à Élise) : après un décompte, les notes
+  descendent (des pastilles sur les cordes, des fentes sur le rouleau) vers la ligne de frappe ; une note jouée à
+  temps est parfaite ou bonne, sinon ratée ; les points montent avec la série. Au bout, la réussite et ses étoiles ;
+  le meilleur score de chaque morceau est gardé. **La musique n'a pas de classement.** Le son est fait sur place (une
+  corde pincée, des harmoniques de piano), et la musique de fond se tait pendant qu'on joue.
 - **Le niveau d'un villageois** (de 1 à 4 étoiles, par jeu) : une base, un écart tiré de la graine de la partie,
   ses traits (aux échecs, soigneux, réservé, curieux jouent mieux, rêveur et bavard moins bien ; au billard, le
   taquin, le bavard, le couche-tard), et l'entraînement (chaque partie jouée le monte un peu). Aux échecs, ses
@@ -637,7 +648,7 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
   au billard, la justesse de sa visée et de sa force, et le nombre de visées qu'il essaie.
 - **Les points** (à la manière d'un classement Elo, `JEUX.CLASSEMENT`) : chacun part de 1000 ; une partie déplace
   les points des deux joueurs selon le résultat et l'écart de leurs points (battre un mieux classé rapporte plus).
-- Les appuis de l'échiquier et du billard sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
+- Les appuis de l'échiquier, du billard et des instruments sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
   pas par le registre des actions ni par le rapport quotidien.
 
 ## 9. L'économie et le port
