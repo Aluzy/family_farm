@@ -548,7 +548,9 @@ export function tracePosable(c) {
     return h === n && rehausseStatus(state, buildMode, c).ok ? 'ok' : false;
   }
   const x = blocAt(state, c), bx = x && DATA.ATELIER.BLOCS[x];
-  if (b.mur ? bx && bx.mur : b.cloture ? x === buildMode : b.sol && solAt(state, c)) return 'fait';
+  // (un sol du dehors en main, sur un autre sol du dehors : il le remplace, les pavés sur le chemin d'une place)
+  const solChange = b.sol && b.dehors && !modeGomme && solAt(state, c) && changeSol(solAt(state, c), buildMode);
+  if (b.mur ? bx && bx.mur : b.cloture ? x === buildMode : b.sol && solAt(state, c) && !solChange) return 'fait';
   // (F23 lot E : un plan déjà posé de ce bloc ; un bloc qu'on n'a plus se pose en plan fantôme)
   const f = fantomeAt(state, c);
   if (f) return f.sorte === buildMode ? 'fait' : false;

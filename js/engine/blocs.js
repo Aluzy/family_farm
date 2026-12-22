@@ -482,9 +482,11 @@ export function changeMur(ancien, sorte) {
 
 // (un sol d'un autre modèle sur un sol, le plancher, les dalles… : il prend sa place, l'ancien
 // revient dans l'inventaire ; pas le chemin, du dehors)
+// (dehors aussi : les pavés et le trottoir se posent sur le chemin ou les pas japonais d'une place, et
+// l'inverse ; un sol du dehors ne remplace pas un sol d'une pièce, ni l'inverse)
 export function changeSol(ancien, sorte) {
   const a = sorteDe(ancien), s = sorteDe(sorte);
-  return !!(a && s && a.sol && s.sol && !a.dehors && !s.dehors && ancien !== sorte);
+  return !!(a && s && a.sol && s.sol && !a.dehors === !s.dehors && ancien !== sorte);
 }
 
 // Le bloc `sorte` est-il débloqué (le menu Construire le montre) ? En main ou déjà posé ; sinon,
@@ -1136,7 +1138,7 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   }
   // un sol (le plancher) : sous les blocs, pas sous ce qui ferme une pièce
   if (s.sol) {
-    if (solAt(state, tile) && !changeSol(solAt(state, tile), sorte)) return { ok: false, raison: `Il y a déjà ${solAt(state, tile) === sorte ? 'ce sol' : `un ${sorteDe(solAt(state, tile)).nom.toLowerCase()}`} ici.` };
+    if (solAt(state, tile) && !changeSol(solAt(state, tile), sorte)) return { ok: false, raison: `Il y a déjà ${solAt(state, tile) === sorte ? 'ce sol' : `ici : ${sorteDe(solAt(state, tile)).nom.toLowerCase()}`}${solAt(state, tile) === sorte ? ' ici' : ''}.` };
     const b = sorteDe(blocAt(state, tile));
     if (b && b.ferme) return { ok: false, raison: `${s.nom} : pas sous un mur, une porte ni l'Atelier.` };
   } else if (blocAt(state, tile)) return { ok: false, raison: 'Il y a déjà un bloc ici.' };

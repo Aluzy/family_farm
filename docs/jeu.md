@@ -983,7 +983,8 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
   - **Paver la place, les allées, les trottoirs** (trois projets de la place, l'un après l'autre : « apres » dans
     `PROJETS.SORTES`). Finis, ils donnent des **pavés** (`pave`) et des **trottoirs** (`trottoir`), deux sols du dehors
     (de genre `pavage`, ils ne se fabriquent pas) qui se posent comme le chemin, d'un glissement du doigt (le pinceau
-    de l'onglet Bâtir). Ils sont **peints dans le sol** (`js/carte/ferme/pavage.js`, comme le chemin posé : aucune
+    de l'onglet Bâtir), sur l'herbe ou **par-dessus le chemin** ou les pas japonais d'une place (ils reviennent dans
+    l'inventaire ; un sol du dehors en remplace un autre, jamais le sol d'une pièce). Ils sont **peints dans le sol** (`js/carte/ferme/pavage.js`, comme le chemin posé : aucune
     image de plus, rien à chaque image ; seules les cases qui changent et leurs voisines à deux cases sont repeintes).
     Les dessins viennent de la planche `scripts/carte/planches/pavage.jpg` (`scripts/carte/pavage.py` →
     `assets/pavage.png`) : des pavés en éventail (une tuile pour deux cases de côté), les dalles du trottoir (une par
