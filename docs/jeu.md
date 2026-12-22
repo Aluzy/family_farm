@@ -987,8 +987,8 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
     l'inventaire ; un sol du dehors en remplace un autre, jamais le sol d'une pièce). Ils sont **peints dans le sol** (`js/carte/ferme/pavage.js`, comme le chemin posé : aucune
     image de plus, rien à chaque image ; seules les cases qui changent et leurs voisines à deux cases sont repeintes).
     Les dessins viennent de la planche `scripts/carte/planches/pavage.jpg` (`scripts/carte/pavage.py` →
-    `assets/pavage.png`) : des pavés en éventail (une tuile pour deux cases de côté), les dalles du trottoir (une par
-    case), les nuances des bordures. **La démarcation** : une case pavée au bord est à moitié pavée, à moitié ce qui la
+    `assets/pavage.png`) : des pavés en éventail aux joints verts, comme la végétation (une tuile pour deux cases
+    de côté), les dalles du trottoir (une par case), les nuances des bordures. On n'y laisse pas de traces de pas. **La démarcation** : une case pavée au bord est à moitié pavée, à moitié ce qui la
     touche — le trottoir (sa dalle et sa bordure, dont on voit la face quand il est au nord), ou une petite bordure de
     pierres et l'herbe (le sol de l'île, laissé visible) pour toute autre voisine ; une allée d'une case garde ses
     pavés entre deux bordures étroites ; un coin rentrant prend la taille des bandes de ses voisines (le tracé reste
