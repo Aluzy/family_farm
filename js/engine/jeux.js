@@ -19,7 +19,8 @@ import { coupAdversaire, jouerCoup, nouvellePartie } from './billard.js';
        comment (mat, pat, abandon…), gain (les points gagnés ou perdus) } ;
      points: { echecs: { [qui]: ses points }, billard: { … } } (qui : 'joueur', ou l'id d'un villageois ; absent :
        CLASSEMENT.DEPART) ;
-     parties: { [qui]: { echecs: le nombre de parties jouées, billard: … } } (l'entraînement des villageois)
+     parties: { [qui]: { echecs: le nombre de parties jouées, billard: … } } (l'entraînement des villageois) ;
+     musique: { guitare: { [morceau]: { score, reussite, etoiles } (le meilleur) }, piano: { … } }
    }.
    Le joueur a les blancs. Les jeux ne rapportent rien d'autre que les points du classement (l'ardoise des scores).
    Les tests : tests/engine/jeux.test.mjs. */
@@ -280,4 +281,29 @@ export function jouerBillardAdversaire(state, rng = Math.random) {
 export function abandonnerBillard(state) {
   if (!partieBillard(state)) return { ok: false, message: 'Aucune partie en cours.' };
   return { ok: true, fin: finir(state, 'perdu', 'abandon', 'billard') };
+}
+
+/* ---------- la guitare et le piano ---------- */
+
+// L'instrument `instrument` ('guitare' ou 'piano') est-il posé ?
+export function instrumentPose(state, instrument) {
+  const M = (J().MUSIQUE || {}).MEUBLES || {};
+  return (M[instrument] || []).some((m) => sortePosee(state, m));
+}
+
+// Le meilleur score du morceau `id` à l'instrument : { score, reussite, etoiles }, ou null.
+export function meilleurMorceau(state, instrument, id) {
+  const m = objet(state.jeux) && objet(state.jeux.musique) ? state.jeux.musique[instrument] : null;
+  return objet(m) && objet(m[id]) ? m[id] : null;
+}
+
+// Un morceau joué jusqu'au bout : le bilan gardé s'il bat le meilleur. Rend vrai si c'est un nouveau record.
+export function noterMorceau(state, instrument, id, b) {
+  const e = etatJeux(state);
+  if (!objet(e.musique)) e.musique = {};
+  if (!objet(e.musique[instrument])) e.musique[instrument] = {};
+  const avant = meilleurMorceau(state, instrument, id);
+  if (b.score <= 0 || (avant && avant.score >= b.score)) return false;
+  e.musique[instrument][id] = { score: b.score, reussite: b.reussite, etoiles: b.etoiles };
+  return true;
 }

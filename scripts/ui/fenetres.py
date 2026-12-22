@@ -2045,6 +2045,373 @@ def billard_queue():
     return t.save('billard_queue.png')
 
 
+# ---------------------------------------------------------------- G2, la caisse de la guitare (js/ui/musique.js)
+# La table d'épicéa vue de haut (son fil, ses filets d'acajou et d'os), la rosace autour de la bouche (le fond de la
+# caisse dedans, plus clair vers l'avant, la paroi gauche éclairée), le chevalet de palissandre et son sillet d'os ;
+# les six cordes se dessinent en jeu (elles vibrent) ; les notes : des pastilles de celluloïd, une couleur par corde ;
+# les boutons des cordes sur le pickguard d'écaille.
+GU_P = 16
+EPICEA = famille([(90, 54, 20), (176, 122, 56), (222, 172, 96), (244, 210, 140), (255, 238, 196)], k=5, d=8, s=41)
+OS = rampe([(110, 100, 80), (200, 190, 160), (240, 234, 214), (255, 252, 240)], 60)
+PALISSANDRE = famille([(10, 4, 4), (34, 18, 14), (60, 34, 24), (90, 56, 38), (126, 86, 60)], k=4, d=6, s=40)
+ECAILLE = rampe([(20, 8, 4), (70, 30, 12), (130, 70, 24), (190, 120, 50)], 80)
+NOTES_C = [(230, 70, 60), (240, 160, 40), (240, 220, 60), (80, 190, 90), (70, 150, 230), (170, 90, 210)]
+CELLU = [rampe([(c[0] // 5, c[1] // 5, c[2] // 5), (c[0] // 2, c[1] // 2, c[2] // 2), c,
+                (min(255, c[0] + 70), min(255, c[1] + 70), min(255, c[2] + 70)), (255, 252, 240)], 100)
+         for c in NOTES_C]
+GU_TABLE = (156, 210)     # le dessin sous les cordes ; la ligne de frappe en y = GU_FRAPPE
+GU_FRAPPE = 120
+
+
+def epicea_ton(x, y, s=0, py=None):
+    k = (x // 22) % 5
+    v = y % py if py else y
+    return ton(EPICEA[k], 0.55 + 0.05 * math.sin(x * 0.9 + 2 * doux(x, v, 10 + s, 9, (py // 9) if py else None))
+               + 0.025 * bruit(x, v, 11 + s) - 0.12 * x / W)
+
+
+def filets(t, x, y, e, gauche):
+    """Les filets du bord de la caisse : l'acajou sombre (éclairé à gauche), puis le liseré d'os."""
+    if e < 4:
+        t.put(x, y, ton(ACAJOU[2], 0.45 + (0.15 if gauche else -0.1)))
+        return True
+    if e == 4:
+        t.put(x, y, ton(OS, 0.8))
+        return True
+    return False
+
+
+def guitare_haut():
+    H = 32
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, 0, W - 1, 80, 14):
+                continue
+            e = min(x, y, W - 1 - x) if arrondi(x, y, 5, 5, W - 6, 80, 9) else 0
+            if not arrondi(x, y, 4, 4, W - 5, 80, 10):
+                e = 0
+            elif not arrondi(x, y, 5, 5, W - 6, 80, 9):
+                e = 4
+            else:
+                e = 5
+            if filets(t, x, y, e, x < W // 2 and y > x - 6):
+                continue
+            t.put(x, y, epicea_ton(x, y))
+    t.contour(cotes='hgd')
+    return t.save('guitare_haut.png')
+
+
+def guitare_corps():
+    t = Toile(W, GU_P)
+    for y in range(GU_P):
+        for x in range(W):
+            e = min(x, W - 1 - x)
+            if filets(t, x, y, e, x < W // 2):
+                continue
+            t.put(x, y, epicea_ton(x, y, py=GU_P))
+    t.contour(cotes='gd')
+    return t.save('guitare_corps.png')
+
+
+def guitare_bas():
+    """Le bas de la caisse : la table, les filets, puis l'éclisse vue de biais (plus sombre)."""
+    H = 22
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -40, W - 1, H - 1, 14):
+                continue
+            if y >= H - 6:
+                t.put(x, y, ton(ACAJOU[2], 0.4 - 0.05 * (y - H + 6) + 0.03 * bruit(x, y, 13) + (0.2 if y == H - 6 else 0)))
+                continue
+            if not arrondi(x, y, 4, -40, W - 5, H - 11, 10):
+                e = 0
+            elif not arrondi(x, y, 5, -40, W - 6, H - 12, 9):
+                e = 4
+            else:
+                e = 5
+            if filets(t, x, y, e, x < W // 2):
+                continue
+            t.put(x, y, epicea_ton(x, y))
+    t.contour(cotes='bgd')
+    return t.save('guitare_bas.png')
+
+
+def guitare_table():
+    """Sous les cordes (GU_TABLE) : la table d'épicéa, la ligne de frappe, la rosace et la bouche, le chevalet."""
+    w, h = GU_TABLE
+    t = Toile(w, h)
+    for y in range(h):
+        for x in range(w):
+            t.put(x, y, epicea_ton(x + 8, y, 3))
+    cx, cy, rb = w // 2, 160, 26
+    for y in range(cy - 36, cy + 37):
+        for x in range(cx - 36, cx + 37):
+            d = math.hypot(x - cx, y - cy)
+            if rb + 3 <= d < rb + 9:
+                a = math.atan2(y - cy, x - cx)
+                ring = int(d - rb - 3)
+                if ring in (0, 5):
+                    t.put(x, y, ton(ACAJOU[1], 0.3))
+                else:
+                    motif = (int(a * 18 / math.pi) + ring) % 2
+                    t.put(x, y, ton(OS, 0.82) if motif else ton(ACAJOU[3], 0.55 + 0.1 * math.cos(a)))
+            elif d < rb:
+                fond = (y - (cy - rb)) / (2 * rb)
+                g = 0.12 + 0.28 * fond ** 1.6 + 0.02 * bruit(x, y, 12)
+                if x - cx < -rb * 0.55:
+                    g += 0.08
+                if (y - cy) < -rb * 0.6:
+                    g -= 0.06
+                t.put(x, y, ton(EPICEA[0], g))
+            elif rb <= d < rb + 3:
+                t.put(x, y, ton(EPICEA[0], 0.2 if y < cy else 0.62))
+    for x in range(w):
+        t.melange(x, GU_FRAPPE, (255, 240, 180), 0.65)
+        t.melange(x, GU_FRAPPE + 1, (255, 240, 180), 0.35)
+    for y in range(h - 12, h):            # le chevalet (coupé par le bas) et son sillet d'os
+        for x in range(cx - 44, cx + 45):
+            g = 0.5 - 0.02 * (y - h + 12) + 0.03 * bruit(x, y, 14)
+            if y == h - 12:
+                g += 0.2
+            t.put(x, y, ton(PALISSANDRE[1], g))
+        if y < h - 9:
+            for x in range(cx - 36, cx + 37):
+                t.put(x, y, ton(OS, 0.85 - 0.1 * (y - h + 12)))
+    return t.save('guitare_table.png')
+
+
+def guitare_notes():
+    """Les six pastilles (9 px chacune) : le celluloïd bombé de la couleur de la corde, son ombre douce."""
+    t = Toile(6 * 9, 9)
+    for k in range(6):
+        cx, cy, r = k * 9 + 4, 4, 3.6
+        for y in range(9):
+            for x in range(k * 9, k * 9 + 9):
+                d = math.hypot((x - cx - 1.2) / (r + 0.6), (y - cy - 1.4) / (r * 0.8 + 0.6))
+                if d < 1:
+                    t.put(x, y, (10, 12, 30), int(255 * 0.4 * (1 - d)))
+        for y in range(9):
+            for x in range(k * 9, k * 9 + 9):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                d = math.hypot(dx, dy) / r
+                if d > 1:
+                    continue
+                g = 0.62 - 0.32 * (dx + dy) / (2 * r) + 0.12 * (1 - d) + 0.015 * bruit(x, y, k)
+                if d > 0.82:
+                    g -= 0.22 if dx + dy > 0 else 0.08
+                t.put(x, y, ton(CELLU[k], g))
+        t.put(int(cx - r * 0.4), int(cy - r * 0.45), ton(CELLU[k], 1.0))
+    return t.save('guitare_notes.png')
+
+
+def guitare_boutons():
+    """Les boutons des cordes sur le pickguard d'écaille (24 × 16 chacun) : en haut au repos, en bas enfoncés
+    (le dessus descend d'un pixel et s'éclaire), une ligne de 6 ; puis l'écaille seule (pour le fond)."""
+    bw, bh = 24, 16
+    t = Toile(7 * bw, 2 * bh)
+    for row in range(2):
+        for k in range(7):
+            for y in range(bh):
+                for x in range(bw):
+                    X, Y = k * bw + x, row * bh + y
+                    t.put(X, Y, ton(ECAILLE, 0.4 + 0.25 * doux(X % 24 + row * 3, y, 15, 3) + 0.04 * bruit(X, y, 16)))
+            if k == 6:
+                continue
+            x0, y0, x1, y1 = k * bw + 1, row * bh + 1 + row, k * bw + bw - 1, row * bh + bh - 1
+            for y in range(y0, y1):
+                for x in range(x0, x1):
+                    if not arrondi(x, y, x0, y0, x1 - 1, y1 - 1, 2):
+                        continue
+                    v = (y - y0) / (y1 - y0)
+                    if y >= y1 - 3 + row:
+                        g = 0.3 - 0.05 * (y - y1 + 3)
+                    else:
+                        g = 0.66 - 0.18 * v - 0.06 * (x - x0) / (x1 - x0) + 0.02 * bruit(x, y, k) + 0.1 * row
+                        if y == y0 + 1 or x == x0 + 1:
+                            g += 0.14
+                    if not arrondi(x, y, x0 + 1, y0 + 1, x1 - 2, y1 - 2, 2):
+                        g = 0.06
+                    t.put(x, y, ton(CELLU[k], g))
+    return t.save('guitare_boutons.png')
+
+
+def guitare_ecaille():
+    """L'écaille du pickguard seule (24 × 16, elle se répète sous les boutons)."""
+    t = Toile(24, 16)
+    for y in range(16):
+        for x in range(24):
+            t.put(x, y, ton(ECAILLE, 0.4 + 0.25 * doux(x, y, 15, 3, 16 // 3) + 0.04 * bruit(x, y, 16)))
+    return t.save('guitare_ecaille.png')
+
+
+# ---------------------------------------------------------------- P2, le piano mécanique (js/ui/musique.js)
+# Le meuble de cerisier (ses planches, leurs joints), le rouleau de papier entre deux cylindres de laiton, les
+# bougeoirs allumés de chaque côté (leur lumière chaude sur le papier et le bois), le clavier vu de haut à 45° (le
+# dessus d'ivoire, la face avant, les noires en relief et leur ombre) ; le clavier enfoncé, doré, pour les touches
+# jouées.
+CERISIER = famille([(30, 10, 8), (90, 36, 20), (146, 70, 38), (192, 112, 66), (228, 160, 108)], k=5, d=8, s=50)
+IVOIRE_T = rampe([(90, 84, 80), (170, 162, 150), (226, 218, 200), (246, 240, 226), (255, 253, 246)], 120)
+EBENE_T = rampe([(2, 2, 6), (14, 12, 18), (34, 30, 38), (70, 64, 72), (130, 124, 130)], 100)
+CIRE = rampe([(120, 100, 80), (210, 196, 170), (244, 236, 218), (255, 252, 240)], 60)
+PI_P = 24
+PI_LB = 9                 # une touche blanche
+PI_N = 15                 # Do4 à Do6
+PI_X0 = 10
+PI_ROULEAU = (8, 126)     # le papier (du haut à la ligne de frappe)
+PI_CLAVIER = 142          # le haut du clavier
+PI_HB = 40
+PI_TABLE = (156, 190)
+PI_NOIRES = (0, 1, 3, 4, 5)   # une noire après do, ré, fa, sol, la
+
+
+def cerisier_ton(x, y, s=0, py=None):
+    k = (x // PI_P) % 5
+    v = y % py if py else y
+    g = 0.5 + 0.06 * math.sin(x * 0.5 + 3 * doux(x, v, 5 + s, 8, (py // 8) if py else None)) + 0.02 * bruit(x, v, 6 + s)
+    if x % PI_P == 0:
+        g -= 0.12
+    if x < 2:
+        g += 0.14
+    if x >= W - 2:
+        g -= 0.22
+    return ton(CERISIER[k], g)
+
+
+def piano_haut():
+    H = 32
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if arrondi(x, y, 0, 0, W - 1, 80, 8):
+                c = cerisier_ton(x, y)
+                t.put(x, y, c if y >= 2 else tuple(min(255, int(v * 1.18)) for v in c))
+    plaque(t, 8, 7, 112, 27, LAITON, s=6)        # (à gauche : les boutons de la fenêtre se posent à droite)
+    t.contour(cotes='hgd')
+    return t.save('piano_haut.png')
+
+
+def piano_corps():
+    t = Toile(W, 16)
+    for y in range(16):
+        for x in range(W):
+            t.put(x, y, cerisier_ton(x, y, py=16))
+    t.contour(cotes='gd')
+    return t.save('piano_corps.png')
+
+
+def piano_bas():
+    """Le bas du meuble : la planche du dessous du clavier (son dessus éclairé), puis sa face avant."""
+    H = 22
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -30, W - 1, H - 1, 8):
+                continue
+            if y < 8:
+                t.put(x, y, cerisier_ton(x, y))
+            elif y == 8:
+                t.put(x, y, ton(CERISIER[2], 0.7))
+            else:
+                t.put(x, y, ton(CERISIER[1], 0.4 - 0.12 * (y - 9) / (H - 9) + 0.02 * bruit(x, y, 7)))
+    t.contour(cotes='bgd')
+    return t.save('piano_bas.png')
+
+
+def clavier(t, enfonce=False):
+    """Le clavier, ses 15 blanches puis ses 10 noires ; `enfonce` : toutes enfoncées (dorées), pour les découper."""
+    x0, y0, lb, hb = PI_X0, PI_CLAVIER, PI_LB, PI_HB
+    DORE = (236, 196, 90)
+    for i in range(PI_N):
+        x = x0 + i * lb
+        d = 1 if enfonce else 0
+        for y in range(y0, y0 + hb + 4):
+            for u in range(lb):
+                xx = x + u
+                if u == lb - 1:
+                    t.put(xx, y, ton(IVOIRE_T, 0.25))
+                    continue
+                if y < y0 + hb - d:
+                    v = (y - y0) / hb
+                    g = 0.62 + 0.14 * v + 0.015 * bruit(xx, y, 60 + i) - (0.06 if u == lb - 2 else 0) + (0.05 if u == 0 else 0)
+                    c = ton(IVOIRE_T, g)
+                    if enfonce:
+                        c = tuple(int(a * 0.55 + b * 0.45) for a, b in zip(c, DORE))
+                    t.put(xx, y, c)
+                elif y < y0 + hb + 3 - d:
+                    t.put(xx, y, ton(IVOIRE_T, 0.36 - 0.05 * (y - y0 - hb)))
+                else:
+                    t.put(xx, y, (14, 8, 8))
+    hn = int(hb * 0.6)
+    for i in range(PI_N - 1):
+        if i % 7 not in PI_NOIRES:
+            continue
+        x = x0 + i * lb + lb - 3
+        d = 1 if enfonce else 0
+        for y in range(y0, y0 + hn + 4):
+            for u in range(-1, 7):
+                if not enfonce:
+                    t.assombrit(x + u + 1, y + 1, 0.3)
+        for y in range(y0, y0 + hn + 3):
+            for u in range(5):
+                xx = x + u
+                if y < y0 + hn - 1 - 2 * d:
+                    g = 0.5 - 0.05 * u + 0.12 * (u == 0) + 0.015 * bruit(xx, y, 70 + i) - 0.1 * (y - y0) / hn
+                    c = ton(EBENE_T, g)
+                    if enfonce:
+                        c = tuple(int(a * 0.6 + b * 0.4) for a, b in zip(c, (150, 110, 30)))
+                    t.put(xx, y, c)
+                elif y < y0 + hn + 2 - d:
+                    t.put(xx, y, ton(EBENE_T, 0.26))
+                else:
+                    t.put(xx, y, ton(EBENE_T, 0.08))
+
+
+def piano_table(enfonce=False):
+    """Le dessin du rouleau et du clavier (PI_TABLE) ; enfonce : le clavier doré seul (piano_enfonce.png)."""
+    w, h = PI_TABLE
+    t = Toile(w, h)
+    if enfonce:
+        clavier(t, True)
+        return t.save('piano_enfonce.png')
+    for y in range(h):
+        for x in range(w):
+            t.put(x, y, cerisier_ton(x + 8, y, 4))
+    xa, xb = PI_X0, PI_X0 + PI_N * PI_LB
+    ya, yb = PI_ROULEAU
+    for y in range(ya, yb + 4):
+        for x in range(xa, xb):
+            g = 0.7 + 0.04 * doux(x, y, 7, 5) + 0.02 * bruit(x, y, 8) - 0.18 * (abs(y - (ya + yb) / 2) / ((yb - ya) / 2)) ** 3
+            t.put(x, y, ton(PAPIER, g))
+    for (yc, hc) in ((0, 8), (yb + 4, 8)):
+        for y in range(yc, yc + hc):
+            for x in range(xa - 4, xb + 4):
+                v = (y - yc) / (hc - 1)
+                t.put(x, y, ton(LAITON, 0.85 - 0.6 * v + 0.15 * math.exp(-((v - 0.25) ** 2) * 30) + 0.01 * bruit(x, y, 9)))
+    for x in range(xa, xb):
+        t.melange(x, yb, (255, 200, 120), 0.5)
+    for bx in (5, w - 6):
+        for y in range(70, yb + 12):
+            for x in range(bx - 3, bx + 4):
+                if y > yb + 4:
+                    t.put(x, y, ton(LAITON, 0.7 - 0.08 * (x - bx) - 0.04 * (y - yb - 4)))
+                elif y > 80 and abs(x - bx) < 3:
+                    t.put(x, y, ton(CIRE, 0.85 - 0.12 * (x - bx) - 0.1 * (y == 81)))
+        for y in range(68, 78):
+            for x in range(bx - 1, bx + 2):
+                f = (y - 68) / 10
+                if abs(x - bx) <= f * 1.3 + 0.2:
+                    t.put(x, y, ton(FEU, 0.95 - 0.5 * f))
+        lueur(t, bx, 78, 40, 56, (255, 190, 100), 0.3)
+    for y in range(yb + 12, PI_CLAVIER):
+        for x in range(w):
+            t.put(x, y, ton(CERISIER[1], 0.3 + 0.04 * (y - yb - 12)))
+    clavier(t)
+    t.contour()
+    return t.save('piano_table.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -2070,6 +2437,11 @@ def main():
         ('billard_haut', billard_haut), ('billard_corps', billard_corps), ('billard_bas', billard_bas),
         ('billard_ardoise', billard_ardoise), ('billard_table', bi_table), ('billard_boules', billard_boules),
         ('billard_queue', billard_queue),
+        ('guitare_haut', guitare_haut), ('guitare_corps', guitare_corps), ('guitare_bas', guitare_bas),
+        ('guitare_table', guitare_table), ('guitare_notes', guitare_notes), ('guitare_boutons', guitare_boutons),
+        ('guitare_ecaille', guitare_ecaille),
+        ('piano_haut', piano_haut), ('piano_corps', piano_corps), ('piano_bas', piano_bas),
+        ('piano_table', piano_table), ('piano_enfonce', lambda: piano_table(True)),
     ]
     for nom, f in pieces:
         print(f'{nom} : {f()} couleurs')

@@ -226,8 +226,19 @@
     try { global.localStorage.setItem(CLE_REGLAGES, JSON.stringify(R)); } catch (e) { /* appareil sans stockage */ }
     appliqueVolumes();
   }
+  // Les instruments du salon (js/ui/musique.js) : la musique de fond se tait pendant qu'on joue (sourdine), et
+  // ils jouent leurs notes sur le bus des effets (instrument : le contexte et la sortie, une fois le son débloqué).
+  let sourd = false;
+  function sourdine(oui) {
+    sourd = !!oui;
+    if (ctx && duck) rampe(duck.gain, sourd ? 0.08 : 1, 0.5);
+  }
+  function instrument() {
+    debloque();
+    return ctx && bus ? { ctx, sortie: bus.effets } : null;
+  }
   function effaceMusique(niveau, tenue) {
-    if (!ctx) return;
+    if (!ctx || sourd) return;
     const t = ctx.currentTime, p = duck.gain;
     p.cancelScheduledValues(t); p.setValueAtTime(p.value, t);
     p.linearRampToValueAtTime(niveau, t + 0.08); p.setValueAtTime(niveau, t + tenue); p.linearRampToValueAtTime(1, t + tenue + 1.2);
@@ -712,7 +723,7 @@
       }
       return { n, octets, nLongs, longs };
     },
-    joue, pas, prise, matin, boucle, debloque, babil, voixDe,
+    joue, pas, prise, matin, boucle, debloque, babil, voixDe, sourdine, instrument,
     reglages: () => Object.assign({}, R), regle,
     pret: () => !!(ctx && ctx.state === 'running'),
     // ce qui tourne en ce moment (les boucles audibles et leur niveau), pour les tests et le débogage
