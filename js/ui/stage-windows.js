@@ -40,7 +40,8 @@ import { ARMOIRES, nouvelEssayage, renderArmoire } from './armoire.js';
 import { renderEchecs, reprendreEchecs } from './echecs.js';
 import { renderBillard, reprendreBillard } from './billard.js';
 import { ouvrirInstrument, renderGuitare, renderPiano } from './musique.js';
-import { billardPose, echiquierPose, instrumentPose } from '../engine/jeux.js';
+import { ouvrirArdoise, renderArdoise } from './ardoise.js';
+import { ardoisePosee, billardPose, echiquierPose, instrumentPose } from '../engine/jeux.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
 import { fermerSac, sacBarHtml } from './sac.js';
@@ -348,6 +349,12 @@ export const STAGE_WINDOWS = {
     nom: 'Billard du café', icone: DATA.OBJETS.meuble_billard.icone, ok: () => billardPose(state), flottante: true, cadre: 'billard',
     corps: () => renderBillard(),
   },
+  // L'ardoise des scores (un appui sur elle, accrochée au mur ; js/ui/ardoise.js) : le classement des échecs et du
+  // billard (toi, les villageois, les joueurs en ligne).
+  ardoise: {
+    nom: 'Ardoise des scores', icone: DATA.OBJETS.meuble_ardoise_scores.icone, ok: () => ardoisePosee(state), flottante: true, cadre: 'ardoise',
+    corps: () => renderArdoise(),
+  },
   // La guitare et le piano (un appui sur une guitare, sur le piano droit ; js/ui/musique.js) : le jeu libre et les
   // morceaux en rythme.
   guitare: {
@@ -528,6 +535,7 @@ export function openStageWindow(id) {
   if (id === 'echecs') reprendreEchecs();
   if (id === 'billard') reprendreBillard();
   if (id === 'guitare' || id === 'piano') ouvrirInstrument(id);
+  if (id === 'ardoise') ouvrirArdoise();
   if (stageWindow !== id) son(stageWindow ? 'onglet' : 'ouvre');
   stageWindow = id;
   stageReturn = null;

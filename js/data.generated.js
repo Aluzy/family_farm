@@ -11206,7 +11206,8 @@ export const RAW_DATA = {
         }
       }
     },
-    "CLASSEMENT": { "DEPART": 1000, "K": 32, "ECHELLE": 400 }
+    "SOIREE": { "PARTIES": 2, "ECART": 1.4, "NULLE": 0.12, "GARDER": 8 },
+    "CLASSEMENT": { "MEUBLES": ["meuble_ardoise_scores"], "DEPART": 1000, "K": 32, "ECHELLE": 400 }
   },
   "FRAIS": {
     "carotte": true,

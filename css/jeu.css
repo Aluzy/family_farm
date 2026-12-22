@@ -4885,3 +4885,60 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
   background: #d6a84a; color: #2a1608; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; cursor: pointer;
 }
 .musique-morceau .nom { flex: 1; text-align: left; font-weight: 700; }
+
+/* A2, l'ardoise des scores (js/ui/ardoise.js ; scripts/ui/fenetres.py) */
+.stage-window.cadre-ardoise {
+  --haut: url('../assets/ui/ardoise_haut.png'); --haut-h: 64px; --tete: 16px 18px 0 22px;
+  --corps: url('../assets/ui/ardoise_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/ardoise_bas.png'); --bas-h: 52px;
+}
+.stage-window.cadre-ardoise .window-head h2 { color: #eceee4; text-shadow: 0 0 2px rgba(255, 255, 255, 0.35); font-size: 1.05rem; margin-top: 2px; }
+.stage-window.cadre-ardoise .window-head h2 > span[aria-hidden] { display: none; }
+.ardoise-tableau { color: #eceee4; text-shadow: 0 0 2px rgba(255, 255, 255, 0.3); padding: 0 12px; }
+.ardoise-tableau .num { font-variant-numeric: tabular-nums; }
+.ardoise-onglets { display: flex; justify-content: center; gap: 24px; margin: -2px 0 8px; }
+.ardoise-etiquette {
+  width: 116px; height: 40px; min-height: 0; padding: 6px 0 0; border: 0; border-radius: 0; cursor: pointer;
+  background: url('../assets/ui/ardoise_etiquette.png') 0 -40px / 116px 80px; image-rendering: pixelated;
+  color: #78502e; font-size: 0.95rem; text-shadow: none;
+}
+.ardoise-etiquette.choisie { background-position-y: 0; color: #32180a; }
+.ardoise-podium {
+  position: relative; width: 344px; height: 176px; margin: 0 -18px;
+  background: url('../assets/ui/ardoise_podium.png') center bottom / 344px 80px no-repeat; image-rendering: pixelated;
+}
+/* (les marches du dessin : leur milieu à 172, 80 et 264 px ; leur dessus à 68, 48 et 32 px du bas) */
+.ardoise-marche {
+  position: absolute; bottom: 0; width: 112px; height: 176px; display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; line-height: 1.1;
+}
+.ardoise-marche.ardoise-un { left: 116px; --dessus: 72px; --face: 22px; }
+.ardoise-marche.ardoise-deux { left: 24px; --dessus: 52px; --face: 12px; }
+.ardoise-marche.ardoise-trois { left: 208px; --dessus: 36px; --face: 3px; }
+.ardoise-marche .num:last-of-type { margin-bottom: var(--dessus); }
+.ardoise-chiffre {
+  position: absolute; left: 0; right: 0; bottom: var(--face); text-align: center; font-size: 1.05rem; font-style: normal;
+  color: var(--craie); text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+}
+.ardoise-un { --craie: #fae278; }
+.ardoise-deux { --craie: #faaab4; }
+.ardoise-trois { --craie: #96c8fa; }
+.ardoise-marche .nom { font-size: 0.95rem; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ardoise-marche .num { font-size: 0.85rem; color: #c8d6cc; }
+.ardoise-marche.moi .nom, .ardoise-liste li.moi { color: #fae278; }
+.ardoise-medaille {
+  display: block; width: 32px; height: 44px; margin-bottom: 2px;
+  background: url('../assets/ui/ardoise_medailles.png') calc(var(--m) * -32px) 0 / 96px 44px; image-rendering: pixelated;
+}
+.ardoise-liste { list-style: none; margin: 10px 0 0; padding: 0; }
+.ardoise-liste li { display: flex; align-items: center; gap: 8px; height: 34px; font-size: 1rem; }
+.ardoise-liste .rang { width: 28px; }
+.ardoise-liste .nom { flex: 1; }
+.ardoise-picto {
+  display: block; width: 14px; height: 14px; flex: none;
+  background: url('../assets/ui/ardoise_pictos.png') 0 0 / 42px 14px; image-rendering: pixelated;
+}
+.ardoise-picto.en-ligne { background-position-x: -14px; }
+.ardoise-picto.toi { background-position-x: -28px; }
+.ardoise-moi { margin: 10px 0 2px; text-align: center; color: #fae278; font-size: 0.9rem; }
+.ardoise-soiree, .ardoise-note { margin: 4px 0 0; text-align: center; color: #b8c8bc; font-size: 0.8rem; }

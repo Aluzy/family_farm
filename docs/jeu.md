@@ -604,7 +604,7 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 
 Quatre meubles du salon deviennent des jeux, chacun dans une fenêtre à sa matière (comme les fenêtres des blocs) :
 **les échecs**, **le billard**, **la guitare** et **le piano**. **Ils ne rapportent rien d'autre que des
-points** : un classement par jeu (échecs, billard), que montrera **l'ardoise des scores** (son podium, puis la
+points** : un classement par jeu (échecs, billard), que montre **l'ardoise des scores** (son podium, puis la
 liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
 
 - **Les échecs** (`js/engine/echecs.js`, `js/engine/jeux.js`, `js/ui/echecs.js`, `data/jeux.json`) : un appui sur
@@ -648,7 +648,21 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
   au billard, la justesse de sa visée et de sa force, et le nombre de visées qu'il essaie.
 - **Les points** (à la manière d'un classement Elo, `JEUX.CLASSEMENT`) : chacun part de 1000 ; une partie déplace
   les points des deux joueurs selon le résultat et l'écart de leurs points (battre un mieux classé rapporte plus).
-- Les appuis de l'échiquier, du billard et des instruments sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
+- **Les villageois jouent entre eux** (`partiesDuSoir`, `JEUX.SOIREE`) : chaque nuit, pour chaque jeu dont le meuble
+  est posé (une table d'échecs, un billard), quelques paires de villageois (adultes, une partie chacun au plus) ont
+  joué dans la journée. Le plus fort gagne plus souvent : sa chance vient de l'écart de leurs niveaux ; aux échecs,
+  une partie sur huit environ finit nulle. Leurs points bougent comme ceux du joueur, et l'entraînement monte : un
+  village qui joue progresse.
+- **L'ardoise des scores** (`js/ui/ardoise.js`, `ardoise`, `assets/ui/ardoise_*.png`) : un appui sur l'ardoise
+  accrochée au mur ouvre **l'ardoise** (la maquette A2) : deux étiquettes de bois, Échecs et Billard ; les trois
+  premiers sur un podium tracé à la craie de couleur, leur médaille (or, argent, bronze) pendue à son ruban ; les
+  suivants en dessous, chacun avec son signe (la maison d'un villageois, le globe d'un joueur en ligne) ; au pied, le
+  rang du joueur et ses points de la semaine (depuis le lundi), et la dernière partie jouée au village.
+- **En ligne** (`worker/src/scores.mjs`, `POST /compte/scores`) : connecté au jeu en ligne, la page publie les points
+  du joueur aux jeux où il a joué, à l'ouverture de l'ardoise, et reçoit les dix meilleurs joueurs en ligne de chaque
+  jeu (leur prénom, celui du profil des amis, jamais leur adresse ; un compte muet depuis 60 jours n'est plus montré).
+  Seuls les points sont partagés.
+- Les appuis de l'échiquier, du billard, des instruments et de l'ardoise sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
   pas par le registre des actions ni par le rapport quotidien.
 
 ## 9. L'économie et le port

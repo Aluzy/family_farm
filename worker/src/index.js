@@ -21,6 +21,7 @@
 //   /mondes/<id>/restaurer { cle } (le propriétaire ; les sauvegardes dans R2, sous mondes/). I9f : POST
 //   /mondes/<id>/remplacer { partie } (le propriétaire : la copie remise à jour depuis sa partie solo).
 //   Le Worker vérifie la session auprès des comptes, puis passe au Durable Object Monde du monde.
+// - /compte/scores : les points de l'ardoise des scores (scores.mjs), publiés et lus.
 // - /compte/boutique… et POST /stripe/webhook : la boutique (boutique.mjs) : les gemmes, achetées par Stripe
 //   Checkout (secrets STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET), et les rosiers grimpants.
 // - GET /report (facultatif) : aperçu du rapport en Markdown, ou publication de test
