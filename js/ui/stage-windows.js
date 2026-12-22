@@ -54,7 +54,7 @@ import { chroniqueBouton } from './chronique.js';
 import { objectifsBouton } from './objectifs.js';
 import { amisBouton, amisNouveaux } from './amis.js';
 import { nombreVillageois } from '../engine/villageois.js';
-import { ongletsIle, corpsIle } from './chapitres.js';
+import { ongletsIle, corpsIle, ouvrirOngletIle } from './chapitres.js';
 import { renderBoite } from './boite.js';
 import { carteCuisineVillage, carteGardeManger } from './garde-manger.js';
 import { renderTonnelets } from './tonnelet.js';
@@ -526,6 +526,7 @@ export function allerAuLieu(fenetre, onglet, ancre) {
     setActiveTab('ferme');
     if (fenetre === 'maison' && onglet) maisonTab = onglet;
     if (fenetre === 'gestionnaire') ouvrirGestionnaire(onglet);
+    if (fenetre === 'chapitres' && onglet) ouvrirOngletIle(onglet);
     stageWindow = STAGE_WINDOWS[fenetre] && STAGE_WINDOWS[fenetre].ok() ? fenetre : null;
     stageInterior = null;
     if (STAGE_LIEUX.includes(fenetre)) setStagePan(fenetre);
@@ -715,6 +716,14 @@ function villageoisBouton() {
     `<span class="nav-icon" aria-hidden="true">🏝️<span class="nav-badge doux">${n > 99 ? '99+' : n}</span></span><span class="nav-label">Villageois</span></button>`;
 }
 
+// La fenêtre « L'île » (ses paliers, ses vocations, les fêtes et les projets du village) : avant, elle ne s'ouvrait que
+// par le 🏝️ du titre d'une autre fenêtre ; une boussole de l'île, pour ne pas la confondre avec les villageois.
+function ileBouton() {
+  if (!stageUsable() || !STAGE_WINDOWS.chapitres.ok()) return '';
+  return '<button type="button" class="nav-btn" data-action="stage-goto" data-window="chapitres" title="L\'île : paliers, vocations, projets" aria-label="L\'île : paliers, vocations, fêtes et projets du village">' +
+    '<span class="nav-icon" aria-hidden="true">🗺️</span><span class="nav-label">L\'île</span></button>';
+}
+
 // Un onglet du menu (`alertes` : le compte en pastille rouge, les notifications).
 function ongletBouton(t, current, alertes) {
   const badge = alertes > 0 ? `<span class="nav-badge" aria-hidden="true">${alertes}</span>` : '';
@@ -759,6 +768,7 @@ export function renderTabbar() {
       })
       .join('') +
       carteMondeBouton() +
+      ileBouton() +
       // (les objectifs du jour, js/ui/objectifs.js : plus de pastille sur l'écran)
       objectifsBouton() +
       ongletBouton(TABS.find((t) => t.id === 'notifications'), current, alerts - amis) +

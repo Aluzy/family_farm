@@ -72,7 +72,7 @@ function teteHtml(n) {
       <p class="place-bourse" title="La bourse du village">🏛️ ${pieces(bourse)}<span class="visually-hidden"> dans la bourse du village</span></p>
       ${monter}
       <div class="place-dons" title="${escapeHtml(`Un don à la bourse du village (tes pièces : ${state.pieces || 0})`)}"><span aria-hidden="true">🎁</span><span class="visually-hidden">Un don à la bourse du village :</span>${dons}</div>
-      ${mairie ? '<div class="row"><button class="btn small" type="button" data-action="stage-open" data-window="mairie">🏛️ La mairie</button></div>' : ''}
+      <div class="row"><button class="btn small" type="button" data-action="stage-goto" data-window="chapitres" data-tab="vocations">🎉 Projets et fêtes</button>${mairie ? '<button class="btn small" type="button" data-action="stage-open" data-window="mairie">🏛️ La mairie</button>' : ''}</div>
       <div class="commerce-volets">${volet('ℹ️', 'En savoir plus', info)}</div>
     </div>`;
 }
