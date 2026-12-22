@@ -114,3 +114,4 @@ export * from './vocation-production.js';
 export * from './frontiere.js';
 export * from './temps-monde.js';
 export * from './touristes.js';
+export * from './jeux.js';

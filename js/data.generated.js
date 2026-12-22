@@ -11106,6 +11106,50 @@ export const RAW_DATA = {
       }
     }
   },
+  "JEUX": {
+    "NIVEAU": {
+      "BASE": 1.6,
+      "HASARD": 0.6,
+      "ENTRAINEMENT": 0.04,
+      "ENTRAINEMENT_MAX": 1,
+      "MIN": 1,
+      "MAX": 4,
+      "TRAITS": {
+        "echecs": {
+          "soigneux": 0.6,
+          "reserve": 0.5,
+          "curieux": 0.4,
+          "casanier": 0.3,
+          "matinal": 0.1,
+          "reveur": -0.4,
+          "bavard": -0.3,
+          "flaneur": -0.3,
+          "taquin": -0.1
+        },
+        "billard": {
+          "taquin": 0.5,
+          "bavard": 0.4,
+          "couche_tard": 0.5,
+          "flaneur": 0.3,
+          "gourmand": 0.1,
+          "reserve": -0.3,
+          "casanier": -0.3,
+          "matinal": -0.2
+        }
+      }
+    },
+    "ECHECS": {
+      "MEUBLES": ["meuble_table_echecs"],
+      "ADVERSAIRE": [
+        { "profondeur": 1, "erreur": 0.45, "ecart": 320 },
+        { "profondeur": 2, "erreur": 0.25, "ecart": 220 },
+        { "profondeur": 2, "erreur": 0.08, "ecart": 120 },
+        { "profondeur": 3, "erreur": 0, "ecart": 60 }
+      ],
+      "REFLEXION": 700
+    },
+    "CLASSEMENT": { "DEPART": 1000, "K": 32, "ECHELLE": 400 }
+  },
   "FRAIS": {
     "carotte": true,
     "patate": true,

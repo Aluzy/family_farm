@@ -14,7 +14,8 @@ import { closeModal, trapFocus } from './modal.js';
 document.addEventListener('click', (e) => {
   const target = e.target.closest('[data-action]');
   if (!target) {
-    if (!testMode && e.target && e.target.closest && !e.target.closest('#consent-banner')) tel('deadClick', e.target);
+    // (les gestes d'un jeu du salon ont leur écouteur : js/ui/echecs.js, data-jeu)
+    if (!testMode && e.target && e.target.closest && !e.target.closest('#consent-banner, [data-jeu]')) tel('deadClick', e.target);
     return;
   }
   runAction(target.dataset.action, target, e);
