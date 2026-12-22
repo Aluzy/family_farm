@@ -55,7 +55,6 @@ import { buildFridge, FRIGO_OBJET } from './fridge.js';
 import { takeItem } from './inventory.js';
 import { comptoirDuPort, distanceAuComptoir, PORT, vendreAuPort } from './port.js';
 import { avancerBac } from './bac.js';
-import { bonusChemin } from './dehors.js';
 import { chevalPossede } from './cheval.js';
 import { takeWheat } from './animals.js';
 import { posteCompta, suivreComptes } from './compta.js';
@@ -1162,7 +1161,7 @@ export function botSortiePort(state, fn) {
   // (le comptoir que le joueur a posé, à la distance du personnage)
   if (!comptoirDuPort(state)) return false;
   const d = distanceAuComptoir(state, state.monde && state.monde.ici);
-  const vitesse = SP.VITESSE * bonusChemin(state) * (chevalPossede(state) ? DATA.CHEVAL.VITESSE : 1);
+  const vitesse = SP.VITESSE * (chevalPossede(state) ? DATA.CHEVAL.VITESSE : 1);
   const aller = (Number.isFinite(d) ? d : 0) / vitesse;
   // (il faut arriver au comptoir ouvert)
   const arrivee = awakeHours(state) + aller / DATA.TEMPS.SECONDES_PAR_HEURE;

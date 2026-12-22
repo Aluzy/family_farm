@@ -12144,7 +12144,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "chemins_et_gues",
      "terme": "Les chemins",
-     "description": "Les chemins sont des blocs que tu poses en mode Construire, où tu veux : tu en poses, tu en reprends, tu les déplaces. Sur un chemin, on va 100 % plus vite, à pied comme à cheval. Rien ne pousse sur un chemin ni sur sa bordure : aucune graine ne s'y plante. On marche partout sur la terre ferme, mais ni sur la mer ni sur un lac. Les arbres, les rochers et les murs ferment leurs cases ; jamais un chemin.",
+     "description": "Les chemins sont des blocs que tu poses en mode Construire, où tu veux : tu en poses, tu en reprends, tu les déplaces. On ne va pas plus vite sur un chemin (seuls certains plats donnent de la vitesse). Rien ne pousse sur un chemin ni sur sa bordure : aucune graine ne s'y plante. On marche partout sur la terre ferme, mais ni sur la mer ni sur un lac. Les arbres, les rochers et les murs ferment leurs cases ; jamais un chemin.",
      "liens": [
       "terre_sauvage",
       "port",

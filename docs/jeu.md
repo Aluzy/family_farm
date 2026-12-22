@@ -528,8 +528,8 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
   retirés. Une ancienne partie rend leurs matériaux (la brouette, la charrette, les rails : `reparerPartie`,
   `js/engine/state.js`) et le villageois de la tournée se retrouve sans tâche.
 - **Plus de portage** : on vend au port ce qu'on a (l'inventaire et le frigo), sans le porter ni le charger.
-- **Les chemins** (`js/engine/dehors.js`, `VILLAGE.CHEMIN`) : des blocs de chemin que le joueur pose ; on y va plus
-  vite (`VITESSE`). **Rien ne pousse sur un chemin ni sur sa bordure**, les 8 cases autour où son bord déborde
+- **Les chemins** (`VILLAGE.CHEMIN`) : des blocs de chemin que le joueur pose ; **on n'y va pas plus vite** (le bonus
+  d'avant est retiré : seuls certains plats donnent de la vitesse, `js/engine/ile/effets-plats.js`). **Rien ne pousse sur un chemin ni sur sa bordure**, les 8 cases autour où son bord déborde
   (`blocs.js auBordDuChemin`) : aucune graine ne s'y plante (le joueur, le pinceau d'herbe, le bûcheron et le faucheur
   qui replantent), une graine plantée avant le chemin n'y devient pas une plante ; une roche cassée y attend que le
   chemin s'en aille.

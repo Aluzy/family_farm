@@ -104,7 +104,6 @@ export * from './coffre-maison.js';
 export * from './fantomes.js';
 export * from './artisans.js';
 export * from './port.js';
-export * from './dehors.js';
 export * from './bac.js';
 export * from './vocations.js';
 export * from './vocation-village.js';

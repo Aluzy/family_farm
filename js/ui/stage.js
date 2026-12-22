@@ -40,7 +40,6 @@ import { noterPaysages, paysagesAutour } from '../engine/encyclopedie.js';
 import { trouverPlanBiome } from '../engine/plans.js';
 import { touristesModele } from '../engine/touristes.js';
 import { carteMondeVu } from './carte-monde.js';
-import { vitesseSurCase } from '../engine/dehors.js';
 import { notify } from './toasts.js';
 import { villageoisDepuisCarte, villageoisHorloge, villageoisModele } from './villageois.js';
 import { fractionDuPas, noterBrouillard } from './en-ligne.js';
@@ -612,7 +611,7 @@ export function stageModel() {
     touffesSemees: estPartieIle(state) ? [...ileDeLaPartie(state).touffesSemees] : null,
     // (F12, docs/jeu.md § 16 : le coup fort suit le palier de l'outil, le cercle de la faux et les cases de la houe)
     coupFort: { rayonFaux: (niveauDef(state, 'faux') || {}).rayon || null, formeHoue: (niveauDef(state, 'houe') || {}).fort || null },
-    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state) * cheminIci, galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, meubles,
+    houe, hache, pioche, faux, canne, cheval: chevalMonte(state), chevalVitesse: vitesseCheval(state), galop: !!friandiseGalop(state), pied: piedIci, rochers, gisements: gisementsFerme(state), abattus: abattus.concat(buissonsCoupes), buissons, fauchees, asperseurs, parAuto: autoDone(), parVillageois: parVillageois(), labourables: houe ? labourables() : null, arrosables: arrosoirMode ? arrosables() : null, arrosoir: arrosoirMode, semables: !houe && !hache && !pioche && !faux && !canne && !buildMode && !engraisMode ? semables() : null, engraissables: engraisMode && !buildMode ? casesEngraissables(state) : null, serre, interieur: stageInterior, arbres, batiments, animaux, compagnons, panneaux, meubles,
     // (engraissables : l'engrais pris en main, js/ui/compost.js)
   };
 }
@@ -923,12 +922,11 @@ function stageIciEnLigne(tile) {
 // Fiche 11 : ses bottes : sa vitesse à pied dans le biome de sa case (modèle.pied, js/fermier.js). (Les alertes du
 // sac à provisions en sortant de la ferme s'en sont allées avec lui, F21.)
 let piedIci = 1;
-// (fiche I2 : sur un chemin, il va VILLAGE.CHEMIN.VITESSE % plus vite, à pied comme à cheval : js/engine/dehors.js)
-let cheminIci = 1;
+// (le chemin ne fait plus aller plus vite : seuls certains plats le font)
 function expedition(tile) {
   // (F14 : le café ou la bière du joueur changent sa vitesse à pied, effets-plats.js)
-  const ch = vitesseSurCase(state, tile), v = vitessePied(state, biomeDeLaCase(state, tile)) * vitesseDuPlat(state) * ch;
-  if (v !== piedIci || ch !== cheminIci) { piedIci = v; cheminIci = ch; setLastRenderAt(0); refresh(); }
+  const v = vitessePied(state, biomeDeLaCase(state, tile)) * vitesseDuPlat(state);
+  if (v !== piedIci) { piedIci = v; setLastRenderAt(0); refresh(); }
 }
 
 // Le brouillard pour la carte (js/carte/ferme/brouillard.js) : le vu de la partie (une chaîne base64,
