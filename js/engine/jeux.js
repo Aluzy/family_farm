@@ -5,6 +5,7 @@ import { trouverVillageois, villageoisDe } from './villageois.js';
 import { traitsDe } from './traits.js';
 import { sortePosee } from './etage.js';
 import { coupsLegaux, finDePartie, jouer, meilleurCoup, notation, positionDepart } from './echecs.js';
+import { coupAdversaire, jouerCoup, nouvellePartie } from './billard.js';
 
 /* ---------- Les jeux du salon : la partie du joueur, le niveau des villageois, les points (docs/jeu.md) ----------
 
@@ -12,6 +13,8 @@ import { coupsLegaux, finDePartie, jouer, meilleurCoup, notation, positionDepart
      echecs: la partie d'échecs en cours, ou null : { adversaire (l'id d'un villageois), position (echecs.js), coups
        (le relevé : « e4 », « Cf3 »…), dernier ({ de, a } : le dernier coup, surligné), prises ({ b: [les pièces
        blanches prises], n: [les noires] }), jour (le jour où elle a commencé) } ;
+     billard: la partie de billard en cours, ou null : { adversaire, table (la partie de js/engine/billard.js : le
+       joueur y est « a », il casse ; le villageois « b »), coups (le nombre de coups joués), jour } ;
      fin: la dernière partie finie, pour la dire au joueur : { jeu, adversaire, resultat ('gagne' | 'perdu' | 'nulle'),
        comment (mat, pat, abandon…), gain (les points gagnés ou perdus) } ;
      points: { echecs: { [qui]: ses points }, billard: { … } } (qui : 'joueur', ou l'id d'un villageois ; absent :
@@ -32,6 +35,7 @@ export function etatJeux(state) {
   if (!objet(e.points)) e.points = {};
   if (!objet(e.parties)) e.parties = {};
   if (e.echecs !== null && !objet(e.echecs)) e.echecs = null;
+  if (e.billard !== null && !objet(e.billard)) e.billard = null;
   return e;
 }
 
@@ -97,15 +101,17 @@ export function echiquierPose(state) {
   return ((J().ECHECS || {}).MEUBLES || []).some((m) => sortePosee(state, m));
 }
 
-// Les adversaires possibles : les villageois de l'île, avec leurs étoiles et leurs points.
-export function adversairesEchecs(state) {
+// Les adversaires possibles au jeu `jeu` : les villageois de l'île, avec leurs étoiles et leurs points.
+export function adversaires(state, jeu) {
   return villageoisDe(state).map((v) => ({
     id: v.id,
     nom: v.prenom,
-    etoiles: etoilesJeu(state, v.id, 'echecs'),
-    points: pointsJeu(state, v.id, 'echecs'),
+    etoiles: etoilesJeu(state, v.id, jeu),
+    points: pointsJeu(state, v.id, jeu),
   }));
 }
+
+export const adversairesEchecs = (state) => adversaires(state, 'echecs');
 
 // La partie d'échecs en cours, ou null.
 export function partieEchecs(state) {
@@ -131,13 +137,15 @@ export function commencerEchecs(state, id) {
   return { ok: true, message: `Partie contre ${v.prenom} : à toi de jouer, tu as les blancs.` };
 }
 
-function finir(state, resultat, comment) {
+// La partie du jeu `jeu` est finie : les points, la fin gardée pour la dire, la partie rangée.
+function finir(state, resultat, comment, jeu = 'echecs') {
   const e = etatJeux(state);
-  const p = e.echecs;
+  const p = e[jeu];
   const score = resultat === 'gagne' ? 1 : resultat === 'nulle' ? 0.5 : 0;
-  const gain = compterPartie(state, 'echecs', JOUEUR, p.adversaire, score);
-  e.fin = { jeu: 'echecs', adversaire: p.adversaire, resultat, comment, gain, coups: p.coups.length };
-  e.echecs = null;
+  const gain = compterPartie(state, jeu, JOUEUR, p.adversaire, score);
+  const coups = Array.isArray(p.coups) ? p.coups.length : p.coups || 0;
+  e.fin = { jeu, adversaire: p.adversaire, resultat, comment, gain, coups };
+  e[jeu] = null;
   return e.fin;
 }
 
@@ -209,4 +217,67 @@ export function repondreEchecs(state, rng = Math.random) {
 export function abandonnerEchecs(state) {
   if (!partieEchecs(state)) return { ok: false, message: 'Aucune partie en cours.' };
   return { ok: true, fin: finir(state, 'perdu', 'abandon') };
+}
+
+/* ---------- le billard ---------- */
+
+// Un billard est-il posé ?
+export function billardPose(state) {
+  return ((J().BILLARD || {}).MEUBLES || []).some((m) => sortePosee(state, m));
+}
+
+export const adversairesBillard = (state) => adversaires(state, 'billard');
+
+// La partie de billard en cours, ou null.
+export function partieBillard(state) {
+  const p = objet(state.jeux) ? state.jeux.billard : null;
+  return objet(p) && objet(p.table) && Array.isArray(p.table.boules) && p.table.boules.length === 16 ? p : null;
+}
+
+// Commencer une partie contre le villageois `id` : la pyramide montée, le joueur casse.
+export function commencerBillard(state, id, rng = Math.random) {
+  if (partieBillard(state)) return { ok: false, message: 'Une partie est déjà en cours.' };
+  const v = trouverVillageois(state, id);
+  if (!v) return { ok: false, message: 'Ce villageois n’est pas sur l’île.' };
+  const e = etatJeux(state);
+  e.billard = { adversaire: id, table: nouvellePartie(rng), coups: 0, jour: state.day || 1 };
+  e.fin = null;
+  return { ok: true, message: `Partie contre ${v.prenom} : à toi de casser.` };
+}
+
+// Un coup joué sur la table (par le joueur, « a », ou le villageois, « b ») : la nouvelle table, la fin s'il y a lieu.
+function coupBillard(state, coup) {
+  const p = state.jeux.billard;
+  const r = jouerCoup(p.table, coup);
+  if (!r.ok) return r;
+  p.table = r.partie;
+  p.coups += 1;
+  const f = r.partie.fin;
+  const fin = f ? finir(state, f.gagnant === 'a' ? 'gagne' : 'perdu', f.comment, 'billard') : null;
+  return { ok: true, resultat: r.resultat, table: r.partie, fin };
+}
+
+// Le joueur joue : coup = { angle, force, blanche (quand il a la blanche en main) }.
+export function jouerBillard(state, coup) {
+  const p = partieBillard(state);
+  if (!p) return { ok: false, message: 'Aucune partie en cours.' };
+  if (p.table.tour !== 'a') return { ok: false, message: 'Ce n’est pas ton tour.' };
+  return coupBillard(state, coup || {});
+}
+
+// Le villageois joue son coup (rng : un tirage de 0 à 1, pour les tests). Rend aussi le coup (pour montrer sa visée).
+export function jouerBillardAdversaire(state, rng = Math.random) {
+  const p = partieBillard(state);
+  if (!p || p.table.tour !== 'b') return { ok: false };
+  const A = (J().BILLARD || {}).ADVERSAIRE || [];
+  const n = etoilesJeu(state, p.adversaire, 'billard');
+  const coup = coupAdversaire(p.table, 'b', A[Math.max(0, Math.min(A.length - 1, n - 1))] || {}, rng);
+  const r = coupBillard(state, coup);
+  return r.ok ? { ...r, coup } : r;
+}
+
+// Abandonner la partie de billard (elle compte perdue).
+export function abandonnerBillard(state) {
+  if (!partieBillard(state)) return { ok: false, message: 'Aucune partie en cours.' };
+  return { ok: true, fin: finir(state, 'perdu', 'abandon', 'billard') };
 }

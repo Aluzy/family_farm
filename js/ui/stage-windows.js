@@ -38,7 +38,8 @@ import { renderAteliers, renderMoulin, renderRecettes, renderStationFenetre } fr
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
 import { ARMOIRES, nouvelEssayage, renderArmoire } from './armoire.js';
 import { renderEchecs, reprendreEchecs } from './echecs.js';
-import { echiquierPose } from '../engine/jeux.js';
+import { renderBillard, reprendreBillard } from './billard.js';
+import { billardPose, echiquierPose } from '../engine/jeux.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
 import { fermerSac, sacBarHtml } from './sac.js';
@@ -340,6 +341,12 @@ export const STAGE_WINDOWS = {
     nom: 'Échecs', icone: DATA.OBJETS.meuble_table_echecs.icone, ok: () => echiquierPose(state), flottante: true, cadre: 'echecs',
     corps: () => renderEchecs(),
   },
+  // Le billard (un appui sur un billard posé ; js/ui/billard.js) : le billard du café, une partie de 8 contre un
+  // villageois.
+  billard: {
+    nom: 'Billard du café', icone: DATA.OBJETS.meuble_billard.icone, ok: () => billardPose(state), flottante: true, cadre: 'billard',
+    corps: () => renderBillard(),
+  },
   // Le gestionnaire de coffres (un appui sur lui) : la grille de tous les coffres, puis le contenu de l'un d'eux.
   gestionnaire: {
     nom: 'Gestionnaire de coffres', icone: '🧰', ok: () => sortePosee(state, 'gestionnaire_coffres'), bois: true,
@@ -508,6 +515,7 @@ export function openStageWindow(id) {
   if (id === 'maison') maisonTab = maisonTabChoisi;
   if (id === 'armoire' && stageWindow !== id) nouvelEssayage();
   if (id === 'echecs') reprendreEchecs();
+  if (id === 'billard') reprendreBillard();
   if (stageWindow !== id) son(stageWindow ? 'onglet' : 'ouvre');
   stageWindow = id;
   stageReturn = null;

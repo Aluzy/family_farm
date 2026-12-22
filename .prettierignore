@@ -51,6 +51,9 @@
 !tests/engine/pavage.test.mjs
 !js/carte/ferme/pavage.js
 !js/engine/echecs.js
+!js/engine/billard.js
+!js/ui/billard.js
+!tests/engine/billard.test.mjs
 !js/engine/jeux.js
 !js/ui/echecs.js
 !tests/engine/echecs.test.mjs

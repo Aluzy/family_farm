@@ -1815,6 +1815,236 @@ def echecs_marques():
     return t.save('echecs_marques.png')
 
 
+# ---------------------------------------------------------------- B2, le billard du café (js/ui/billard.js)
+# Le fond de fonte sombre de la salle, l'ardoise du score dans son cadre de noyer, la table vue de haut : les bandes
+# de noyer et leurs mouches de nacre, le tapis bleu plus clair sous la lampe, les six poches et leurs coins de cuir ;
+# les seize billes (la lumière en haut à gauche, une ombre douce au pied) et la queue de frêne.
+BI_P = 16                 # la période du corps
+NOYER_F = famille([(12, 8, 12), (40, 26, 22), (76, 50, 34), (110, 76, 50), (146, 106, 72)], k=5, d=8, s=34)
+TAPIS_B = rampe([(6, 18, 34), (14, 50, 86), (28, 92, 132), (64, 138, 170), (150, 200, 220)], 160)
+NACRE = rampe([(120, 120, 130), (200, 204, 210), (240, 244, 246), (255, 255, 255)], 60)
+CUIR = rampe([(10, 6, 6), (36, 20, 14), (70, 40, 24), (110, 70, 40)], 60)
+ARDOISE = rampe([(14, 16, 22), (34, 38, 46), (56, 60, 68), (88, 92, 98)], 120)
+BOULES = {1: (236, 190, 40), 2: (40, 70, 180), 3: (200, 40, 40), 4: (110, 50, 150), 5: (236, 120, 30),
+          6: (30, 130, 70), 7: (120, 30, 30), 8: (20, 20, 26)}
+BLANCHE = rampe([(90, 96, 120), (190, 194, 206), (236, 236, 236), (252, 250, 244), (255, 255, 255)], 100)
+ROND = ['..###..', '.#####.', '#######', '#######', '#######', '.#####.', '..###..']
+BI_TABLE = (156, 225)     # la table (le tapis : 136 × 200, à 10 px du bord ; 5 px de face avant en bas)
+BI_BANDE = 10
+
+
+def fonte_ton(x, y, s=0):
+    return ton(FONTE, 0.47 + 0.04 * doux(x, y, 20 + s, 8, BI_P // 8) + 0.02 * bruit(x % W, y % BI_P, 21 + s))
+
+
+def billard_haut():
+    """Le haut de la fenêtre : la fonte sombre de la salle (arrondie), le titre s'y écrit à la craie."""
+    H = 32
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if arrondi(x, y, 0, 0, W - 1, 60, 8):
+                g = 0.47 + 0.07 * doux(x, y, 20, 8, 2) + 0.04 * bruit(x, y % BI_P, 21) + 0.04 * (1 - y / 32)
+                if y < 2 or x < 2:
+                    g += 0.12
+                if x >= W - 2:
+                    g -= 0.12
+                t.put(x, y, ton(FONTE, g))
+    t.contour(cotes='hgd')
+    return t.save('billard_haut.png')
+
+
+def billard_corps():
+    t = Toile(W, BI_P)
+    for y in range(BI_P):
+        for x in range(W):
+            g = 0.47 + 0.07 * doux(x, y, 20, 8, 2) + 0.04 * bruit(x, y, 21)
+            if x < 2:
+                g += 0.12
+            if x >= W - 2:
+                g -= 0.12
+            t.put(x, y, ton(FONTE, g))
+    t.contour(cotes='gd')
+    return t.save('billard_corps.png')
+
+
+def billard_bas():
+    """Le bas : la fonte, puis sa face avant (de biais, plus sombre), l'arête éclairée."""
+    H = 22
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -30, W - 1, H - 1, 8):
+                continue
+            if y < 12:
+                g = 0.47 + 0.07 * doux(x, y, 20, 8, 2) + 0.04 * bruit(x, y, 21) - 0.06 * max(0, y - 8) / 4
+            elif y == 12:
+                g = 0.7
+            else:
+                g = 0.34 - 0.12 * (y - 13) / (H - 13) + 0.02 * bruit(x, y, 22)
+            if x < 2:
+                g += 0.1
+            if x >= W - 2:
+                g -= 0.12
+            t.put(x, y, ton(FONTE, g))
+    t.contour(cotes='bgd')
+    return t.save('billard_bas.png')
+
+
+def billard_ardoise():
+    """L'ardoise du score (une bordure en 9 morceaux de 8 px) : le cadre de noyer (le haut et la gauche éclairés),
+    l'ardoise et ses traces de craie mal effacées."""
+    n = 24
+    t = Toile(n, n)
+    for y in range(n):
+        for x in range(n):
+            e = min(x, y, n - 1 - x, n - 1 - y)
+            if e < 3:
+                g = 0.5 + 0.05 * math.sin((x if y < 3 or y > n - 4 else y) * 0.8) + 0.03 * bruit(x, y, 90)
+                if x < 3 and y >= x or y < 3 and x >= y:
+                    g += 0.14
+                else:
+                    g -= 0.14
+                if e == 2:
+                    g -= 0.16
+                t.put(x, y, ton(NOYER_F[(x + y) % 3 + 1], g))
+                continue
+            u, v = tuile(x, y, 8)
+            g = 0.5 + 0.06 * doux(u, v, 91, 3, 3) + 0.03 * bruit(u, v, 92)
+            g -= 0.12 * max(0, 1 - (min(x, y) - 3) / 3)
+            t.put(x, y, ton(ARDOISE, g))
+    return t.save('billard_ardoise.png')
+
+
+def bi_table():
+    """La table vue de haut (BI_TABLE) : les bandes de noyer (le dessus, la gauche éclairée, la droite dans l'ombre),
+    les mouches de nacre, le tapis (plus clair sous la lampe, sombre aux bords), le caoutchouc des bandes, les poches ;
+    en bas, la face avant de la bande vue de biais."""
+    w, h = BI_TABLE
+    t = Toile(w, h)
+    x0, y0, x1, y1 = 0, 0, w, h - 5
+    b = BI_BANDE
+    fx0, fy0, fx1, fy1 = b, b, w - b, y1 - b
+    my = (fy0 + fy1) // 2
+    lx, ly = (fx0 + fx1) / 2, (fy0 + fy1) / 2
+    for y in range(h):
+        for x in range(w):
+            if not arrondi(x, y, x0, y0, x1 - 1, h - 1, 6):
+                continue
+            if y >= y1:
+                g = 0.34 - 0.04 * (y - y1) + 0.03 * doux(x, y, 33, 6)
+                if y == y1:
+                    g = 0.52
+                t.put(x, y, ton(NOYER_F[2], g))
+                continue
+            if fx0 <= x < fx1 and fy0 <= y < fy1:
+                g = 0.52 + 0.035 * doux(x, y, 34, 6) + 0.02 * bruit(x, y, 35)
+                d = math.hypot((x - lx) / 74, (y - ly) / 116)
+                g += 0.16 * max(0, 1 - d) - 0.1 * min(1, d)
+                e = min(x - fx0, y - fy0, fx1 - 1 - x, fy1 - 1 - y)
+                if e < 2:
+                    g = (0.62 if (x - fx0 < 2 or y - fy0 < 2) else 0.34) if e == 0 else g - 0.12
+                t.put(x, y, ton(TAPIS_B, g))
+                continue
+            k = (x // 30 + y // 30) % len(NOYER_F)
+            g = 0.56 + 0.06 * math.sin((x if (y < fy0 or y >= fy1) else y) * 0.35 + 3 * doux(x, y, 36, 7))
+            g += 0.02 * bruit(x, y, 37)
+            if x < 2 or y < 2:
+                g += 0.14
+            if x >= x1 - 2:
+                g -= 0.22
+            if (x == fx0 - 1 or y == fy0 - 1) and fx0 - 1 <= x < fx1 + 1 and fy0 - 1 <= y < fy1 + 1:
+                g -= 0.12
+            t.put(x, y, ton(NOYER_F[k], g))
+    for i in range(1, 4):
+        xm = fx0 + (fx1 - fx0) * i // 4
+        for yy in (b // 2, y1 - b // 2 - 1):
+            t.put(xm, yy, ton(NACRE, 0.9))
+            t.put(xm + 1, yy, ton(NACRE, 0.6))
+    for i in range(1, 8):
+        if i == 4:
+            continue
+        ym = fy0 + (fy1 - fy0) * i // 8
+        for xx in (b // 2, w - b // 2 - 1):
+            t.put(xx, ym, ton(NACRE, 0.9))
+            t.put(xx, ym + 1, ton(NACRE, 0.6))
+    for (px, py) in ((fx0, fy0), (fx1 - 1, fy0), (fx0, fy1 - 1), (fx1 - 1, fy1 - 1), (fx0 - 2, my), (fx1 + 1, my)):
+        for y in range(py - 7, py + 8):
+            for x in range(px - 7, px + 8):
+                d = math.hypot(x - px, y - py)
+                if d < 6.5:
+                    t.put(x, y, ton(CUIR, 0.55 - 0.2 * (x - px + y - py) / 12 + 0.04 * bruit(x, y, 39)))
+                if d < 4.6:
+                    g = 0.04 + 0.1 * max(0, (y - py + 4) / 9) if y > py - 1 else 0.02
+                    t.put(x, y, ton(CUIR, g))
+    t.contour()
+    return t.save('billard_table.png')
+
+
+def rampe_boule(c):
+    r, g, b = c
+    return rampe([(r // 6, g // 6, b // 5 + 8), (r // 2, g // 2, b // 2 + 6), c,
+                  (min(255, r + 60), min(255, g + 60), min(255, b + 50)), (255, 250, 236)], 100)
+
+
+def billard_boules():
+    """Les seize billes (0 : la blanche, 1 à 7 pleines, 8 la noire, 9 à 15 rayées : une bande de couleur entre deux
+    calottes blanches), 9 px chacune, la bille de 7 px en haut à gauche (son centre en 3, 3), son ombre douce au pied."""
+    t = Toile(16 * 9, 9)
+    for n in range(16):
+        x0 = n * 9
+        for y in range(9):
+            for x in range(9):
+                d = math.hypot((x - 4) / 4.2, (y - 4.6) / 3.4)
+                if d < 1:
+                    t.put(x0 + x, y, (10, 12, 30), int(255 * 0.42 * (1 - d)))
+        R = BLANCHE if n == 0 else rampe_boule(BOULES[(n - 1) % 8 + 1])
+        for v, ligne in enumerate(ROND):
+            for u, ch in enumerate(ligne):
+                if ch != '#':
+                    continue
+                RR = BLANCHE if (n > 8 and v in (0, 1, 5, 6)) else R
+                g = 0.66 - 0.075 * (u + v - 6) + 0.012 * bruit(u, v, n)
+                if (u, v) in ((0, 2), (0, 3), (1, 1), (2, 0)):
+                    g += 0.08
+                if v == 6 or u == 6 or (u, v) in ((5, 5), (5, 1), (1, 5)):
+                    g -= 0.16
+                t.put(x0 + u, v, ton(RR, g))
+        if n:
+            t.put(x0 + 3, 3, (248, 246, 236))
+        t.put(x0 + 2, 1, (255, 255, 255))
+    return t.save('billard_boules.png')
+
+
+def billard_queue():
+    """La queue, couchée (le procédé à gauche, centré sur la rangée 2) : le procédé bleu de craie, la virole blanche,
+    le fût de frêne qui s'épaissit, la bague de laiton, le talon d'ébène ; la lumière dessus."""
+    n, h = 84, 5
+    t = Toile(n, h)
+    FRENE = rampe([(80, 50, 24), (170, 120, 64), (226, 186, 120), (250, 226, 176)], 80)
+    EB = rampe([(4, 4, 10), (30, 24, 30), (80, 66, 64), (140, 120, 110)], 80)
+    for k in range(n):
+        f = k / n
+        ep = 0.6 + 1.6 * f
+        for y in range(h):
+            e = y - 2
+            if abs(e) > ep:
+                continue
+            u = e / max(ep, 1)
+            if k < 2:
+                c = ton(rampe([(30, 60, 140), (70, 120, 210), (150, 190, 240)], 20), 0.6 - 0.3 * u)
+            elif k < 5:
+                c = ton(BLANCHE, 0.8 - 0.3 * u)
+            elif 0.6 < f < 0.64:
+                c = ton(LAITON, 0.8 - 0.25 * u)
+            elif f < 0.62:
+                c = ton(FRENE, 0.6 - 0.22 * u + 0.03 * bruit(k, y, 95))
+            else:
+                c = ton(EB, 0.55 - 0.25 * u + 0.04 * bruit(k, y, 96))
+            t.put(k, y, c)
+    return t.save('billard_queue.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -1837,6 +2067,9 @@ def main():
         ('echecs_haut', echecs_haut), ('echecs_corps', echecs_corps), ('echecs_bas', echecs_bas),
         ('echecs_velours', echecs_velours), ('echecs_alveole', echecs_alveole), ('echecs_charniere', echecs_charniere),
         ('echecs_cases', echecs_cases), ('echecs_pieces', echecs_pieces), ('echecs_marques', echecs_marques),
+        ('billard_haut', billard_haut), ('billard_corps', billard_corps), ('billard_bas', billard_bas),
+        ('billard_ardoise', billard_ardoise), ('billard_table', bi_table), ('billard_boules', billard_boules),
+        ('billard_queue', billard_queue),
     ]
     for nom, f in pieces:
         print(f'{nom} : {f()} couleurs')

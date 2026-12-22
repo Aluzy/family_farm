@@ -3,13 +3,19 @@
    - le niveau d'un villageois : entre 1 et 4, ses traits le font bouger, l'entraînement le monte un peu ;
    - les points (Elo) : une victoire sur un mieux classé rapporte plus ; la somme ne change pas ;
    - une partie d'échecs : commencer contre un villageois, jouer, il répond, abandonner, la fin gardée ;
-   - la fenêtre s'ouvre sur une table d'échecs posée (BLOCS_CARTE.fenetres).
+   - une partie de billard : la casse, le villageois joue à son tour, abandonner ; ses points à part ;
+   - les fenêtres s'ouvrent sur une table d'échecs et sur un billard posés (BLOCS_CARTE.fenetres).
    Lancer seul : node tests/run-tests.mjs jeux.
    ========================================================================== */
 
 import { readFileSync } from 'node:fs';
 import {
+  abandonnerBillard,
   abandonnerEchecs,
+  commencerBillard,
+  jouerBillard,
+  jouerBillardAdversaire,
+  partieBillard,
   commencerEchecs,
   compterPartie,
   jouerEchecs,
@@ -105,4 +111,33 @@ test('jeux : la table d’échecs ouvre le coffret', () => {
   assert(/meuble_table_echecs: 'echecs'/.test(config), 'BLOCS_CARTE.fenetres');
   const fenetres = readFileSync(new URL('../../js/ui/stage-windows.js', import.meta.url), 'utf8');
   assert(/echecs: \{[\s\S]*?cadre: 'echecs'/.test(fenetres), 'STAGE_WINDOWS.echecs, dans son cadre');
+});
+
+test('jeux : une partie de billard contre un villageois', () => {
+  const s = villageois(partie());
+  assert(commencerBillard(s, 'vg-2').ok, 'contre Mathis');
+  assert(!commencerBillard(s, 'vg-1').ok, 'une seule partie à la fois');
+  assert(!jouerBillardAdversaire(s).ok, 'le joueur casse');
+  const r = jouerBillard(s, { angle: -Math.PI / 2, force: 1, blanche: { x: 66, y: 170 } });
+  assert(r.ok && r.resultat.images.length > 0, 'la casse roule');
+  // (le villageois joue quand c'est son tour ; le joueur ne joue pas à sa place)
+  const p = partieBillard(s);
+  if (p.table.tour === 'b') {
+    assert(!jouerBillard(s, { angle: 0, force: 0.5 }).ok, 'pas à son tour');
+    assert(jouerBillardAdversaire(s, () => 0.5).ok, 'Mathis joue');
+  }
+  assertEqual(partieBillard(s).coups >= 1, true, 'les coups comptés');
+  const fin = abandonnerBillard(s).fin;
+  assertEqual([fin.jeu, fin.resultat], ['billard', 'perdu']);
+  assert(
+    pointsJeu(s, JOUEUR, 'billard') < 1000 && pointsJeu(s, JOUEUR, 'echecs') === 1000,
+    'les points du billard, à part',
+  );
+});
+
+test('jeux : le billard ouvre le billard du café', () => {
+  const config = readFileSync(new URL('../../js/carte/ferme/config.js', import.meta.url), 'utf8');
+  assert(/meuble_billard: 'billard'/.test(config), 'BLOCS_CARTE.fenetres');
+  const fenetres = readFileSync(new URL('../../js/ui/stage-windows.js', import.meta.url), 'utf8');
+  assert(/billard: \{[\s\S]*?cadre: 'billard'/.test(fenetres), 'STAGE_WINDOWS.billard, dans son cadre');
 });

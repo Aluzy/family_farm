@@ -11148,6 +11148,16 @@ export const RAW_DATA = {
       ],
       "REFLEXION": 700
     },
+    "BILLARD": {
+      "MEUBLES": ["meuble_billard"],
+      "ADVERSAIRE": [
+        { "visee": 0.05, "force": 0.15, "essais": 1 },
+        { "visee": 0.028, "force": 0.1, "essais": 3 },
+        { "visee": 0.014, "force": 0.07, "essais": 6 },
+        { "visee": 0.006, "force": 0.04, "essais": 10 }
+      ],
+      "ATTENTE": 700
+    },
     "CLASSEMENT": { "DEPART": 1000, "K": 32, "ECHELLE": 400 }
   },
   "FRAIS": {
