@@ -37,6 +37,8 @@ import { renderFridgeCard, renderSerre, renderVerger } from './serre-verger-frig
 import { renderAteliers, renderMoulin, renderRecettes, renderStationFenetre } from './cuisine.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
 import { ARMOIRES, nouvelEssayage, renderArmoire } from './armoire.js';
+import { renderEchecs, reprendreEchecs } from './echecs.js';
+import { echiquierPose } from '../engine/jeux.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
 import { fermerSac, sacBarHtml } from './sac.js';
@@ -332,6 +334,12 @@ export const STAGE_WINDOWS = {
     nom: 'Armoire', icone: DATA.OBJETS.meuble_armoire_chene.icone, ok: () => ARMOIRES.some((b) => sortePosee(state, b)), flottante: true, cadre: 'armoire',
     corps: () => renderArmoire(),
   },
+  // Les échecs (un appui sur une table d'échecs posée ; js/ui/echecs.js) : le coffret ouvert, une partie contre un
+  // villageois.
+  echecs: {
+    nom: 'Échecs', icone: DATA.OBJETS.meuble_table_echecs.icone, ok: () => echiquierPose(state), flottante: true, cadre: 'echecs',
+    corps: () => renderEchecs(),
+  },
   // Le gestionnaire de coffres (un appui sur lui) : la grille de tous les coffres, puis le contenu de l'un d'eux.
   gestionnaire: {
     nom: 'Gestionnaire de coffres', icone: '🧰', ok: () => sortePosee(state, 'gestionnaire_coffres'), bois: true,
@@ -499,6 +507,7 @@ export function openStageWindow(id) {
   if (id === 'maison') id = maisonOuInstallations();
   if (id === 'maison') maisonTab = maisonTabChoisi;
   if (id === 'armoire' && stageWindow !== id) nouvelEssayage();
+  if (id === 'echecs') reprendreEchecs();
   if (stageWindow !== id) son(stageWindow ? 'onglet' : 'ouvre');
   stageWindow = id;
   stageReturn = null;

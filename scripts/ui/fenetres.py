@@ -32,6 +32,12 @@
 # La cuisinière (K1, « la cuisinière de fonte ») : le dessus vu d'en haut, ses deux feux à gauche (l'un allumé) ; la
 #   façade de fonte et ses joncs chromés ; les cases dans la fonte (cuisine_case.png) ; la recette derrière la vitre du
 #   four (cuisine_vitre.png) ; en bas, les manettes, la plinthe, les pieds.
+# Le coffret d'échecs (E2, « le coffret ouvert », js/ui/echecs.js) : le haut du couvercle levé, sa plaque de laiton (le
+#   titre) ; le velours du couvercle (echecs_velours.png, 9 morceaux) et ses alvéoles (echecs_alveole.png), où se
+#   rangent les pièces prises ; la charnière et ses pentures (echecs_charniere.png) ; l'échiquier en marqueterie
+#   d'érable et de wengé (echecs_cases.png : 6 + 6 cases), les pièces d'ivoire et d'ébène vues de haut à 45°
+#   (echecs_pieces.png), les marques du jeu (echecs_marques.png) ; le corps d'acajou ; en bas, la face du coffret et
+#   son fermoir.
 # Les maquettes d'avant (trois propositions par bloc) ne sont pas gardées : C1, E1, S1, F1, O1 et K1 ont été choisies.
 # Usage : python3 scripts/ui/fenetres.py
 import math
@@ -1592,6 +1598,223 @@ def armoire_etagere():
     return t.save('armoire_etagere.png')
 
 
+# ---------------------------------------------------------------- le coffret d'échecs (E2, « le coffret ouvert »)
+EC_P = 16                 # la période du corps (le fil de l'acajou)
+ACAJOU = famille([(24, 8, 10), (70, 22, 18), (118, 44, 28), (162, 76, 46), (200, 118, 78)], k=5, d=8, s=33)
+VELOURS = rampe([(20, 6, 14), (70, 14, 30), (124, 30, 48), (176, 64, 76), (220, 120, 120)], 140)
+ERABLE = famille([(70, 44, 26), (168, 124, 72), (222, 184, 124), (246, 222, 172), (255, 244, 214)], k=6, d=9, s=31)
+WENGE = famille([(14, 8, 10), (46, 26, 20), (86, 50, 32), (124, 78, 48), (160, 110, 70)], k=6, d=9, s=32)
+IVOIRE = rampe([(70, 60, 64), (150, 136, 124), (214, 200, 176), (242, 232, 210), (255, 252, 240)], 140)
+EBENE = rampe([(4, 4, 12), (24, 22, 34), (56, 48, 58), (100, 90, 96), (172, 162, 160)], 140)
+EC_CASE = 17              # une case de l'échiquier (34 px à l'écran)
+# les pièces, dans l'ordre de js/ui/echecs.js (K D T F C P : roi, dame, tour, fou, cavalier, pion)
+PIECES = {
+    'K': ['.....#.....', '....###....', '.....#.....', '...#####...', '...#####...', '....###....', '....###....',
+          '....###....', '...#####...', '..#######..', '..#######..', '.#########.', '.#########.'],
+    'D': ['..#..#..#..', '..#.###.#..', '..#######..', '...#####...', '....###....', '....###....', '....###....',
+          '...#####...', '..#######..', '..#######..', '.#########.', '.#########.'],
+    'T': ['..#.#.#.#..', '..#######..', '..#######..', '...#####...', '...#####...', '...#####...', '...#####...',
+          '..#######..', '..#######..', '.#########.', '.#########.'],
+    'F': ['.....#.....', '....###....', '...##.##...', '...#####...', '...#####...', '....###....', '....###....',
+          '....###....', '...#####...', '..#######..', '.#########.', '.#########.'],
+    'C': ['....##.....', '...####....', '..######...', '.#######...', '.##..####..', '.....####..', '....#####..',
+          '....#####..', '...######..', '..#######..', '.#########.', '.#########.'],
+    'P': ['....###....', '...#####...', '...#####...', '....###....', '....###....', '...#####...', '..#######..',
+          '.#########.', '.#########.'],
+}
+
+
+def acajou_ton(x, y, s=0):
+    """Le ton de l'acajou d'un point (le fil ondulé, périodique en y)."""
+    yy = y % EC_P
+    g = 0.56 + 0.06 * math.sin(x * 0.35 + 3 * doux(x, yy, s + 84, 8, 2)) + 0.02 * bruit(x, yy, s + 85)
+    if x < 2:
+        g += 0.12
+    if x >= W - 2:
+        g -= 0.25
+    return ton(ACAJOU[(x // 36) % 5], g)
+
+
+def echecs_haut():
+    """Le haut du couvercle levé : son cadre d'acajou (arrondi), la plaque de laiton du titre, le bord du velours."""
+    H = 32
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if arrondi(x, y, 0, 0, W - 1, 60, 7):
+                t.put(x, y, acajou_ton(x, y, 1))
+    plaque(t, 8, 6, 104, 26, LAITON, s=4)        # (à gauche : les boutons de la fenêtre se posent à droite)
+    t.contour(cotes='hgd')
+    return t.save('echecs_haut.png')
+
+
+def echecs_corps():
+    t = Toile(W, EC_P)
+    for y in range(EC_P):
+        for x in range(W):
+            t.put(x, y, acajou_ton(x, y, 2))
+    t.contour(cotes='gd')
+    return t.save('echecs_corps.png')
+
+
+def echecs_bas():
+    """La face avant du coffret (on la voit de biais : plus sombre), son arête éclairée, le fermoir de laiton."""
+    H = 22
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, -20, W - 1, H - 1, 6):
+                continue
+            if y < 3:
+                t.put(x, y, acajou_ton(x, y, 2))
+                continue
+            g = 0.36 - 0.1 * (y - 3) / (H - 3) + 0.05 * math.sin(x * 0.25 + 3 * doux(x, y, 86, 7)) + 0.02 * bruit(x, y, 87)
+            if y == 3:
+                g = 0.66
+            t.put(x, y, ton(ACAJOU[2], g))
+    plaque(t, W // 2 - 9, 4, W // 2 + 9, 16, LAITON, s=9)
+    t.contour(cotes='bgd')
+    return t.save('echecs_bas.png')
+
+
+def echecs_velours():
+    """Le velours du couvercle (une bordure en 9 morceaux : le bord d'acajou qui l'entoure, dans l'ombre en haut)."""
+    n = 24
+    t = Toile(n, n)
+    for y in range(n):
+        for x in range(n):
+            e = min(x, y, n - 1 - x, n - 1 - y)
+            if e < 2:
+                g = 0.2 if (x < 2 or y < 2) else 0.62
+                t.put(x, y, ton(ACAJOU[1], g))
+                continue
+            u, v = tuile(x, y, 8)
+            g = 0.5 + 0.05 * doux(u, v, 82, 3, 3) + 0.03 * bruit(u, v, 83)
+            g -= 0.14 * max(0, 1 - (e - 2) / 4)
+            t.put(x, y, ton(VELOURS, g))
+    return t.save('echecs_velours.png')
+
+
+def echecs_alveole():
+    """Une alvéole du velours vue d'en haut, à la taille d'une case (son fond plus clair vers l'avant, la paroi du
+    haut dans l'ombre, la gauche éclairée, la droite sombre, la lèvre du bas qui accroche la lumière)."""
+    w, h = EC_CASE, 18
+    t = Toile(w, h)
+    for y in range(h):
+        for x in range(w):
+            if arrondi(x, y, 0, 0, w - 1, h - 1, 6):
+                g = 0.3 + 0.16 * y / h + (0.08 if x < 3 else -0.08 if x > w - 4 else 0) + 0.02 * bruit(x, y, 88)
+                if y < 3:
+                    g -= 0.1
+                if not arrondi(x, y, 0, 0, w - 1, h - 2, 6):
+                    g = 0.62
+                t.put(x, y, ton(VELOURS, g))
+    return t.save('echecs_alveole.png')
+
+
+def echecs_charniere():
+    """La charnière entre le couvercle et le coffret : la fente dans l'ombre, deux pentures de laiton rivetées."""
+    H = 8
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            t.put(x, y, ton(ACAJOU[0], 0.18 + 0.05 * y) if 1 <= y < H - 1 else acajou_ton(x, y, 3))
+    for cx in (30, W - 30):
+        bande(t, cx - 12, 1, cx + 12, H - 1, LAITON, s=cx)
+        rivet(t, cx - 7, H // 2, LAITON)
+        rivet(t, cx + 7, H // 2, LAITON)
+    return t.save('echecs_charniere.png')
+
+
+def echecs_cases():
+    """Les cases de l'échiquier, en marqueterie : six cases d'érable puis six de wengé, chacune sa rampe et son fil
+    (le fil de l'érable en long, celui du wengé en travers), un biseau ; une rangée de 12 cases de 17 px."""
+    c = EC_CASE
+    t = Toile(12 * c, c)
+    for k in range(12):
+        clair = k < 6
+        R = (ERABLE if clair else WENGE)[k % 6]
+        for v in range(c):
+            for u in range(c):
+                x = k * c + u
+                fil = 0.05 * math.sin((u if clair else v) * 0.9 + 3 * doux(x, v, 40 + k, 5))
+                g = 0.55 + 0.06 * bruit(k, 0, 41) + fil + 0.02 * bruit(x, v, 42) - 0.08 * v / c
+                if u == 0 or v == 0:
+                    g += 0.07
+                if u == c - 1 or v == c - 1:
+                    g -= 0.09
+                t.put(x, v, ton(R, g))
+    return t.save('echecs_cases.png')
+
+
+def piece(t, x0, ybas, sorte, R, s=0):
+    """Une pièce vue de haut à 45° : chaque rangée bombée (la gauche éclairée), le dessus des étages plus clair, le
+    pied (sa face avant) sombre ; une ombre douce au pied, un contour."""
+    m = PIECES[sorte]
+    h = len(m)
+    y0 = ybas - h + 1
+    for dx in range(-1, 13):
+        for dy in range(-1, 2):
+            k = 0.32 * (1 - abs(dx - 6) / 7) * (1 - abs(dy) / 2)
+            if k > 0:
+                t.put(x0 + dx, ybas + dy, (10, 6, 12), round(255 * k))
+    pts = set()
+    for v, ligne in enumerate(m):
+        cols = [u for u, ch in enumerate(ligne) if ch == '#']
+        a, b = min(cols), max(cols)
+        for u in cols:
+            r = (u - a) / max(1, b - a)
+            g = 0.78 - 0.5 * r + 0.1 * math.exp(-((r - 0.25) ** 2) * 20) + 0.015 * bruit(u, v, s)
+            if v == 0 or len([ch for ch in m[v - 1] if ch == '#']) < len(cols) - 1:
+                g += 0.12
+            if v >= h - 1:
+                g -= 0.28
+            elif v >= h - 2 and sorte != 'P':
+                g -= 0.05
+            g -= 0.12 * v / h
+            t.put(x0 + u, y0 + v, ton(R, g))
+            pts.add((x0 + u, y0 + v))
+    for (x, y) in list(pts):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in pts:
+                t.put(x + dx, y + dy, (16, 8, 8) if R is IVOIRE else (6, 4, 10))
+
+
+def echecs_pieces():
+    """Les douze pièces (les blanches d'ivoire, puis les noires d'ébène), chacune dans une case de 17 px, posée sur
+    le bas de la case (son ombre au pied)."""
+    c = EC_CASE
+    t = Toile(12 * c, c)
+    for k, sorte in enumerate('KDTFCP' * 2):
+        piece(t, k * c + 3, c - 3, sorte, IVOIRE if k < 6 else EBENE, s=k)
+    return t.save('echecs_pieces.png')
+
+
+def echecs_marques():
+    """Les marques de l'échiquier (17 px chacune) : la case choisie (un cadre de laiton), un coup possible (un point
+    creusé), une prise possible (quatre coins), le roi en échec (une lueur rouge)."""
+    c = EC_CASE
+    t = Toile(4 * c, c)
+    for v in range(c):
+        for u in range(c):
+            if u < 2 or v < 2 or u >= c - 2 or v >= c - 2:
+                t.put(u, v, ton(LAITON, 0.92 if (u < 1 or v < 1) else 0.7 if (u < 2 or v < 2) else 0.4))
+    for v in range(-3, 4):
+        for u in range(-3, 4):
+            d = u * u + v * v
+            if d <= 8:
+                t.put(c + c // 2 + u, c // 2 + v, (30, 52, 22) if d > 3 else (56, 86, 40), 170)
+    for v in range(c):
+        for u in range(c):
+            coin = (u < 4 or u >= c - 4) and (v < 4 or v >= c - 4) and (u + v < 5 or (c - 1 - u) + v < 5 or u + (c - 1 - v) < 5 or (c - 1 - u) + (c - 1 - v) < 5)
+            if coin:
+                t.put(2 * c + u, v, (40, 70, 30), 200)
+            d = math.hypot(u - c / 2 + 0.5, v - c / 2 + 0.5) / (c / 2)
+            if d < 1:
+                t.put(3 * c + u, v, (220, 40, 30), round(200 * (1 - d) ** 1.5))
+    return t.save('echecs_marques.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -1611,6 +1834,9 @@ def main():
         ('cuisine_case', cuisine_case), ('cuisine_vitre', cuisine_vitre),
         ('armoire_haut', armoire_haut), ('armoire_corps', armoire_corps), ('armoire_bas', armoire_bas),
         ('armoire_miroir', armoire_miroir), ('armoire_etagere', armoire_etagere),
+        ('echecs_haut', echecs_haut), ('echecs_corps', echecs_corps), ('echecs_bas', echecs_bas),
+        ('echecs_velours', echecs_velours), ('echecs_alveole', echecs_alveole), ('echecs_charniere', echecs_charniere),
+        ('echecs_cases', echecs_cases), ('echecs_pieces', echecs_pieces), ('echecs_marques', echecs_marques),
     ]
     for nom, f in pieces:
         print(f'{nom} : {f()} couleurs')

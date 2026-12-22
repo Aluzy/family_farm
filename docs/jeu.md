@@ -600,6 +600,30 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 
 ---
 
+### 8.5 Les jeux du salon
+
+Quatre meubles du salon deviennent des jeux, chacun dans une fenêtre à sa matière (comme les fenêtres des blocs) :
+**les échecs**, puis (lots suivants) le billard, la guitare et le piano. **Ils ne rapportent rien d'autre que des
+points** : un classement par jeu (échecs, billard), que montrera **l'ardoise des scores** (son podium, puis la
+liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
+
+- **Les échecs** (`js/engine/echecs.js`, `js/engine/jeux.js`, `js/ui/echecs.js`, `data/jeux.json`) : un appui sur
+  une table d'échecs posée ouvre **le coffret ouvert** (`assets/ui/echecs_*.png`, `scripts/ui/fenetres.py`) : le
+  couvercle levé, doublé de velours, range dans ses alvéoles les pièces prises ; l'échiquier de marqueterie d'érable
+  et de wengé est dans le coffret d'acajou, les pièces d'ivoire et d'ébène vues de haut à 45°. On choisit son
+  adversaire parmi les villageois (ses étoiles, ses points) ; le joueur a les blancs. **Toutes les règles** : le
+  roque, la prise en passant, la promotion (au choix), l'échec et mat, le pat, la nulle par les cinquante coups, la
+  triple répétition ou le manque de matériel. Une partie se garde (on la reprend en rouvrant le coffret) ; on peut
+  l'abandonner (elle compte perdue).
+- **Le niveau d'un villageois** (de 1 à 4 étoiles, par jeu) : une base, un écart tiré de la graine de la partie,
+  ses traits (aux échecs, soigneux, réservé, curieux jouent mieux, rêveur et bavard moins bien ; au billard, le
+  taquin, le bavard, le couche-tard), et l'entraînement (chaque partie jouée le monte un peu). Aux échecs, ses
+  étoiles règlent la profondeur de sa réflexion et la part de coups moins bons qu'il joue (`JEUX.ECHECS.ADVERSAIRE`).
+- **Les points** (à la manière d'un classement Elo, `JEUX.CLASSEMENT`) : chacun part de 1000 ; une partie déplace
+  les points des deux joueurs selon le résultat et l'écart de leurs points (battre un mieux classé rapporte plus).
+- Les appuis de l'échiquier sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
+  pas par le registre des actions ni par le rapport quotidien.
+
 ## 9. L'économie et le port
 
 ### 9.1 Trois bourses

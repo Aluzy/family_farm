@@ -1,0 +1,212 @@
+import { DATA } from './catalog.js';
+import { hache } from './hache.js';
+import { farmSeed } from './terrain.js';
+import { trouverVillageois, villageoisDe } from './villageois.js';
+import { traitsDe } from './traits.js';
+import { sortePosee } from './etage.js';
+import { coupsLegaux, finDePartie, jouer, meilleurCoup, notation, positionDepart } from './echecs.js';
+
+/* ---------- Les jeux du salon : la partie du joueur, le niveau des villageois, les points (docs/jeu.md) ----------
+
+   state.jeux (le champ naît à la première partie) = {
+     echecs: la partie d'échecs en cours, ou null : { adversaire (l'id d'un villageois), position (echecs.js), coups
+       (le relevé : « e4 », « Cf3 »…), dernier ({ de, a } : le dernier coup, surligné), prises ({ b: [les pièces
+       blanches prises], n: [les noires] }), jour (le jour où elle a commencé) } ;
+     fin: la dernière partie finie, pour la dire au joueur : { jeu, adversaire, resultat ('gagne' | 'perdu' | 'nulle'),
+       comment (mat, pat, abandon…), gain (les points gagnés ou perdus) } ;
+     points: { echecs: { [qui]: ses points }, billard: { … } } (qui : 'joueur', ou l'id d'un villageois ; absent :
+       CLASSEMENT.DEPART) ;
+     parties: { [qui]: { echecs: le nombre de parties jouées, billard: … } } (l'entraînement des villageois)
+   }.
+   Le joueur a les blancs. Les jeux ne rapportent rien d'autre que les points du classement (l'ardoise des scores).
+   Les tests : tests/engine/jeux.test.mjs. */
+
+const J = () => DATA.JEUX || {};
+const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+export const JOUEUR = 'joueur';
+
+// L'état des jeux (créé au besoin).
+export function etatJeux(state) {
+  if (!objet(state.jeux)) state.jeux = {};
+  const e = state.jeux;
+  if (!objet(e.points)) e.points = {};
+  if (!objet(e.parties)) e.parties = {};
+  if (e.echecs !== null && !objet(e.echecs)) e.echecs = null;
+  return e;
+}
+
+// Un nombre de 0 à 1 tiré d'une clé (le même à chaque fois).
+const tirage = (cle) => (hache(cle) % 100000) / 100000;
+
+// Les parties jouées par `qui` au jeu `jeu`.
+export function partiesJouees(state, qui, jeu) {
+  const p = objet(state.jeux) && objet(state.jeux.parties) ? state.jeux.parties[qui] : null;
+  return objet(p) ? Math.max(0, Math.floor(Number(p[jeu]) || 0)) : 0;
+}
+
+// Le niveau du villageois `id` au jeu `jeu` (de NIVEAU.MIN à NIVEAU.MAX, avec ses décimales).
+export function niveauJeu(state, id, jeu) {
+  const N = J().NIVEAU || {};
+  const v = trouverVillageois(state, id);
+  if (!v) return N.MIN || 1;
+  const graine = farmSeed(state) || 'ile';
+  let n = (N.BASE || 1.5) + (tirage(`${graine}:jeu:${jeu}:${id}`) * 2 - 1) * (N.HASARD || 0);
+  const T = (N.TRAITS && N.TRAITS[jeu]) || {};
+  for (const t of traitsDe(v)) n += Number(T[t]) || 0;
+  n += Math.min(N.ENTRAINEMENT_MAX || 0, partiesJouees(state, id, jeu) * (N.ENTRAINEMENT || 0));
+  return Math.max(N.MIN || 1, Math.min(N.MAX || 4, n));
+}
+
+// Ses étoiles (le niveau arrondi).
+export function etoilesJeu(state, id, jeu) {
+  return Math.round(niveauJeu(state, id, jeu));
+}
+
+// Les points de `qui` au jeu `jeu`.
+export function pointsJeu(state, qui, jeu) {
+  const p =
+    objet(state.jeux) && objet(state.jeux.points) && objet(state.jeux.points[jeu])
+      ? state.jeux.points[jeu][qui]
+      : undefined;
+  return Number.isFinite(p) ? p : (J().CLASSEMENT || {}).DEPART || 1000;
+}
+
+// Une partie finie entre `a` et `b` (le score de `a` : 1 gagné, 0,5 nulle, 0 perdu) : les points des deux bougent
+// (Elo), les parties jouées montent. Rend le gain de `a`.
+export function compterPartie(state, jeu, a, b, score) {
+  const C = J().CLASSEMENT || {};
+  const e = etatJeux(state);
+  if (!objet(e.points[jeu])) e.points[jeu] = {};
+  const pa = pointsJeu(state, a, jeu),
+    pb = pointsJeu(state, b, jeu);
+  const attendu = 1 / (1 + 10 ** ((pb - pa) / (C.ECHELLE || 400)));
+  const gain = Math.round((C.K || 32) * (score - attendu));
+  e.points[jeu][a] = pa + gain;
+  e.points[jeu][b] = pb - gain;
+  for (const qui of [a, b]) {
+    if (!objet(e.parties[qui])) e.parties[qui] = {};
+    e.parties[qui][jeu] = partiesJouees(state, qui, jeu) + 1;
+  }
+  return gain;
+}
+
+/* ---------- les échecs ---------- */
+
+// Une table d'échecs est-elle posée (la fenêtre s'ouvre d'un appui sur elle) ?
+export function echiquierPose(state) {
+  return ((J().ECHECS || {}).MEUBLES || []).some((m) => sortePosee(state, m));
+}
+
+// Les adversaires possibles : les villageois de l'île, avec leurs étoiles et leurs points.
+export function adversairesEchecs(state) {
+  return villageoisDe(state).map((v) => ({
+    id: v.id,
+    nom: v.prenom,
+    etoiles: etoilesJeu(state, v.id, 'echecs'),
+    points: pointsJeu(state, v.id, 'echecs'),
+  }));
+}
+
+// La partie d'échecs en cours, ou null.
+export function partieEchecs(state) {
+  const p = objet(state.jeux) ? state.jeux.echecs : null;
+  return objet(p) && objet(p.position) && Array.isArray(p.position.b) ? p : null;
+}
+
+// Commencer une partie contre le villageois `id` (une partie en cours est gardée : il faut la finir ou l'abandonner).
+export function commencerEchecs(state, id) {
+  if (partieEchecs(state)) return { ok: false, message: 'Une partie est déjà en cours.' };
+  const v = trouverVillageois(state, id);
+  if (!v) return { ok: false, message: 'Ce villageois n’est pas sur l’île.' };
+  const e = etatJeux(state);
+  e.echecs = {
+    adversaire: id,
+    position: positionDepart(),
+    coups: [],
+    dernier: null,
+    prises: { b: [], n: [] },
+    jour: state.day || 1,
+  };
+  e.fin = null;
+  return { ok: true, message: `Partie contre ${v.prenom} : à toi de jouer, tu as les blancs.` };
+}
+
+function finir(state, resultat, comment) {
+  const e = etatJeux(state);
+  const p = e.echecs;
+  const score = resultat === 'gagne' ? 1 : resultat === 'nulle' ? 0.5 : 0;
+  const gain = compterPartie(state, 'echecs', JOUEUR, p.adversaire, score);
+  e.fin = { jeu: 'echecs', adversaire: p.adversaire, resultat, comment, gain, coups: p.coups.length };
+  e.echecs = null;
+  return e.fin;
+}
+
+const COMMENT = {
+  mat: 'échec et mat',
+  pat: 'pat',
+  cinquante: 'la règle des cinquante coups',
+  repetition: 'la triple répétition',
+  materiel: 'plus assez de pièces pour mater',
+};
+
+// Après un coup : la partie est-elle finie ? (le joueur a les blancs)
+function apresCoup(state) {
+  const p = state.jeux.echecs;
+  const f = finDePartie(p.position);
+  if (!f) return null;
+  const resultat = f.fin === 'mat' ? (f.gagnant === 'b' ? 'gagne' : 'perdu') : 'nulle';
+  return finir(state, resultat, COMMENT[f.fin]);
+}
+
+function joue(state, m) {
+  const p = state.jeux.echecs;
+  const x = p.position.b[m.a] || (m.ep ? (p.position.t === 'b' ? 'p' : 'P') : '');
+  p.coups.push(notation(p.position, m));
+  if (x) p.prises[x === x.toUpperCase() ? 'b' : 'n'].push(x);
+  p.position = jouer(p.position, m);
+  p.dernier = { de: m.de, a: m.a };
+  return apresCoup(state);
+}
+
+// Les coups légaux depuis la case `de` (pour les marquer sur l'échiquier) : les cases d'arrivée.
+export function arriveesEchecs(state, de) {
+  const p = partieEchecs(state);
+  if (!p || p.position.t !== 'b') return [];
+  return [
+    ...new Set(
+      coupsLegaux(p.position)
+        .filter((m) => m.de === de)
+        .map((m) => m.a),
+    ),
+  ];
+}
+
+// Le joueur joue de `de` à `a` (`promo` : la pièce choisie quand un pion arrive au bout, la dame à défaut).
+export function jouerEchecs(state, de, a, promo = 'D') {
+  const p = partieEchecs(state);
+  if (!p) return { ok: false, message: 'Aucune partie en cours.' };
+  if (p.position.t !== 'b') return { ok: false, message: 'Ce n’est pas ton tour.' };
+  const coups = coupsLegaux(p.position).filter((m) => m.de === de && m.a === a);
+  if (!coups.length) return { ok: false, message: 'Ce coup n’est pas permis.' };
+  const m = coups.find((c) => !c.promo || c.promo === promo) || coups[0];
+  const fin = joue(state, m);
+  return { ok: true, fin };
+}
+
+// L'adversaire répond (rng : un tirage de 0 à 1, pour les tests).
+export function repondreEchecs(state, rng = Math.random) {
+  const p = partieEchecs(state);
+  if (!p || p.position.t !== 'n') return { ok: false };
+  const A = (J().ECHECS || {}).ADVERSAIRE || [];
+  const n = etoilesJeu(state, p.adversaire, 'echecs');
+  const m = meilleurCoup(p.position, A[Math.max(0, Math.min(A.length - 1, n - 1))] || {}, rng);
+  if (!m) return { ok: false };
+  const fin = joue(state, m);
+  return { ok: true, coup: m, fin };
+}
+
+// Abandonner la partie (elle compte perdue).
+export function abandonnerEchecs(state) {
+  if (!partieEchecs(state)) return { ok: false, message: 'Aucune partie en cours.' };
+  return { ok: true, fin: finir(state, 'perdu', 'abandon') };
+}

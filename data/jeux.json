@@ -1,0 +1,50 @@
+{
+  "//": [
+    "Les jeux du salon (docs/jeu.md « les jeux du salon ») : les échecs, le billard, la guitare, le piano, et le",
+    "classement de l'ardoise des scores. Les règles des échecs sont dans js/engine/echecs.js ; la partie du joueur, les",
+    "niveaux et les points dans js/engine/jeux.js."
+  ],
+  "JEUX": {
+    "NIVEAU": {
+      "//": [
+        "Le niveau d'un villageois à un jeu (de 1 à 4 étoiles) : BASE, plus un écart tiré de sa graine (± HASARD), plus",
+        "ses traits (TRAITS, par jeu), plus l'entraînement (ENTRAINEMENT par partie jouée, au plus ENTRAINEMENT_MAX)."
+      ],
+      "BASE": 1.6,
+      "HASARD": 0.6,
+      "ENTRAINEMENT": 0.04,
+      "ENTRAINEMENT_MAX": 1,
+      "MIN": 1,
+      "MAX": 4,
+      "TRAITS": {
+        "echecs": { "soigneux": 0.6, "reserve": 0.5, "curieux": 0.4, "casanier": 0.3, "matinal": 0.1, "reveur": -0.4, "bavard": -0.3, "flaneur": -0.3, "taquin": -0.1 },
+        "billard": { "taquin": 0.5, "bavard": 0.4, "couche_tard": 0.5, "flaneur": 0.3, "gourmand": 0.1, "reserve": -0.3, "casanier": -0.3, "matinal": -0.2 }
+      }
+    },
+    "ECHECS": {
+      "//": [
+        "L'adversaire, par étoile (1 à 4) : la profondeur de sa recherche (en demi-coups), la part de coups moins bons",
+        "qu'il joue (ERREUR) et jusqu'où ils descendent (ECART, en centièmes de pion). REFLEXION : le temps qu'il prend",
+        "avant de jouer, en millisecondes (le coup est calculé pendant ce temps)."
+      ],
+      "MEUBLES": ["meuble_table_echecs"],
+      "ADVERSAIRE": [
+        { "profondeur": 1, "erreur": 0.45, "ecart": 320 },
+        { "profondeur": 2, "erreur": 0.25, "ecart": 220 },
+        { "profondeur": 2, "erreur": 0.08, "ecart": 120 },
+        { "profondeur": 3, "erreur": 0, "ecart": 60 }
+      ],
+      "REFLEXION": 700
+    },
+    "CLASSEMENT": {
+      "//": [
+        "Les points d'un joueur (à la manière d'un classement Elo) : DEPART au premier jeu ; une partie déplace les",
+        "points des deux joueurs de K × (le résultat − le résultat attendu), le résultat attendu venant de l'écart de",
+        "leurs points (ECHELLE : 400 points d'écart, dix contre un)."
+      ],
+      "DEPART": 1000,
+      "K": 32,
+      "ECHELLE": 400
+    }
+  }
+}

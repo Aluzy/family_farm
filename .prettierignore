@@ -50,6 +50,11 @@
 !tests/engine/decor-batiments.test.mjs
 !tests/engine/pavage.test.mjs
 !js/carte/ferme/pavage.js
+!js/engine/echecs.js
+!js/engine/jeux.js
+!js/ui/echecs.js
+!tests/engine/echecs.test.mjs
+!tests/engine/jeux.test.mjs
 !tests/engine/coffres-machines.test.mjs
 !js/engine/commande-voilier.js
 !tests/engine/commande-voilier.test.mjs

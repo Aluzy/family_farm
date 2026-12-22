@@ -4732,3 +4732,67 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .parchemin-coche { line-height: 30px; color: #2f6a2a; font-weight: 700; }
 .parchemin-recompense { margin: 4px 0; text-align: center; font-size: 1rem; }
 .parchemin-recompense.faite { color: #2f6a2a; }
+
+/* Le coffret d'échecs (js/ui/echecs.js ; scripts/ui/fenetres.py « le coffret d'échecs ») : le haut du couvercle et
+   sa plaque de laiton (le titre), le velours du couvercle et ses alvéoles (les pièces prises), la charnière,
+   l'échiquier de marqueterie dans le coffret d'acajou, la face du coffret et son fermoir. */
+.stage-window.cadre-echecs {
+  --haut: url('../assets/ui/echecs_haut.png'); --haut-h: 64px; --tete: 12px 12px 0 30px;
+  --corps: url('../assets/ui/echecs_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/echecs_bas.png'); --bas-h: 44px;
+}
+.stage-window.cadre-echecs .window-head h2 { color: #3c2408; text-shadow: 0 1px 0 #fff0b0; font-size: 1.05rem; margin-top: 4px; }
+.stage-window.cadre-echecs .window-head h2 > span[aria-hidden] { display: none; }
+.stage-window.cadre-echecs .btn { background: #d6a84a; }
+.echecs-piece {
+  display: block; width: 34px; height: 34px; position: relative; z-index: 1; pointer-events: none;
+  background: url('../assets/ui/echecs_pieces.png') calc(var(--k) * -34px) 0 / 408px 34px; image-rendering: pixelated;
+}
+.echecs-velours {
+  margin: 0 -10px; padding: 2px 4px; border: 16px solid transparent;
+  border-image: url('../assets/ui/echecs_velours.png') 8 fill / 16px / 0 repeat; image-rendering: pixelated;
+}
+.echecs-rangee { display: flex; align-items: center; gap: 3px; margin: 2px 0; }
+.echecs-rangee-titre { flex: 1; font-size: 0.8rem; color: #f4d8d0; }
+.echecs-alveole {
+  position: relative; width: 34px; height: 36px; flex: none;
+  background: url('../assets/ui/echecs_alveole.png') 0 0 / 34px 36px; image-rendering: pixelated;
+}
+.echecs-alveole b { position: absolute; right: 1px; bottom: 0; z-index: 2; font-size: 0.75rem; color: #fff0d8; text-shadow: 0 1px 0 #200608; }
+.echecs-charniere { height: 16px; margin: 8px -18px 8px; background: url('../assets/ui/echecs_charniere.png') 0 0 / 344px 16px; image-rendering: pixelated; }
+.echecs-plateau {
+  width: fit-content; margin: 0 auto; padding: 4px;
+  background: #24090a; box-shadow: inset 4px 4px 0 #120406, 0 2px 0 #d8905a;
+}
+.echecs-echiquier { display: grid; grid-template-columns: repeat(8, 34px); }
+.echecs-case {
+  position: relative; width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 0; cursor: pointer;
+  background: url('../assets/ui/echecs_cases.png') calc(var(--k) * -34px) 0 / 408px 34px; image-rendering: pixelated;
+}
+.echecs-case.dernier::before { content: ''; position: absolute; inset: 0; background: rgba(236, 206, 90, 0.32); }
+.echecs-marque {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: url('../assets/ui/echecs_marques.png') 0 0 / 136px 34px; image-rendering: pixelated;
+}
+.echecs-marque.point { background-position: -34px 0; }
+.echecs-marque.prise { background-position: -68px 0; }
+.echecs-marque.echec { background-position: -102px 0; z-index: 0; }
+.echecs-promo { display: flex; justify-content: center; gap: 6px; margin: 8px 0 0; }
+.echecs-promo-btn { width: 44px; height: 44px; padding: 4px; border: 2px solid #1c0d06; border-radius: 6px; background: #f0c85a; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #9a6a1c; }
+.echecs-tour { margin: 10px 0 2px; text-align: center; font-weight: 700; font-size: 1.05rem; }
+.echecs-tour.attend { color: #ffd8b8; }
+.echecs-qui, .echecs-points { margin: 2px 0; text-align: center; color: var(--text-muted); }
+.echecs-releve { margin: 4px 0; text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+.echecs-actions { justify-content: center; margin: 8px 0 2px; }
+.echecs-consigne { margin: 2px 0 6px; text-align: center; font-weight: 700; color: #fff0e8; }
+.echecs-fin { margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; background: rgba(20, 4, 8, 0.45); text-align: center; color: #fff0e8; }
+.echecs-adversaires { display: grid; gap: 6px; }
+.echecs-adversaire {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 2px solid #1c0d06; border-radius: 6px;
+  background: #d6a84a; color: #2a1608; text-shadow: none; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c; cursor: pointer;
+}
+.echecs-adversaire .nom { flex: 1; text-align: left; font-weight: 700; }
+.jeu-etoiles { display: inline-flex; gap: 1px; vertical-align: middle; }
+.jeu-etoiles i { font-style: normal; color: rgba(60, 30, 10, 0.45); }
+.jeu-etoiles i::before { content: '★'; }
+.jeu-etoiles i.plein { color: #ffd24a; text-shadow: 0 1px 0 #6a3a08; }
