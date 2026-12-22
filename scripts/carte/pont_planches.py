@@ -1,4 +1,4 @@
-# Le pont de planches du chemin (le chantier « l'île à bâtir », fiche I2 : js/engine/dehors.js), dessiné vu de haut à
+# Le pont de planches du chemin (le chantier « l'île à bâtir », fiche I2), dessiné vu de haut à
 # 45° (CLAUDE.md) : on voit le dessus et la face avant de tout ; lumière en haut à gauche, contour sombre ; des rampes de
 # tons fines (scripts/carte/nuances.py), une rampe par planche, chaque planche modelée (son biseau, son grain), les ombres froides, les lumières chaudes, l'occlusion dans les angles et au pied.
 #   - le pont de planches (un bloc posé sur une rivière, hors de la ferme) : assets/meuble_pont_planches_ns_<m>.png (on

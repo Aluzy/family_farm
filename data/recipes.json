@@ -44,7 +44,7 @@
     "appareil (étape 5b-2, l'énergie et l'eau) : posé, le bloc installe l'appareil de départ du même nom",
     "(DEPART.ACHATS : panneau, batterie) au lieu de l'acheter ; repris, il ne l'est plus.",
     "pont (le chantier « l'île à bâtir », fiche I2) : le pont de planches, à plat sur une rivière, hors de la ferme",
-    "(VILLAGE.DEHORS, js/engine/dehors.js) : on passe dessus (la rivière se traverse), tourné en travers du courant",
+    "(VILLAGE.DEHORS) : on passe dessus (la rivière se traverse), tourné en travers du courant",
     "(tourne : son sens, 0 on le traverse du nord au sud, 1 d'ouest en est).",
     "dehors : pas dans une pièce close ; unique : un seul posé ; sur : se pose sur ce bloc sans prendre",
     "de case. Comme les achats : il faut le foyer.",

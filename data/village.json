@@ -734,7 +734,7 @@
       }
     },
     "//DEHORS": [
-      "Bâtir hors de la ferme (fiche I2, js/engine/dehors.js ; le mode Construire : js/ui/chantier.js). Sur l'île, hors",
+      "Bâtir hors de la ferme (fiche I2 ; le mode Construire : js/ui/chantier.js). Sur l'île, hors",
       "de la terre de la ferme, le mode Construire accepte les blocs de cette liste, et eux seuls (pas de mur ni de",
       "maison : ils restent sur la terre du joueur). On ne bâtit ni dans l'eau (la mer, un lac : seul le pont de planches",
       "se pose sur une rivière), ni sur une falaise ou un sommet, ni sur le pied d'un arbre ou d'un rocher (abattu ou",
@@ -745,17 +745,17 @@
       "barriere", "barriere_blanche", "barriere_rouge", "barriere_grise", "barriere_chene", "barriere_verte", "barriere_lavande",
       "banc_jardin", "banc_rondins", "banc_pierre"],
     "//CHEMIN": [
-      "Le chemin du port, possédé (fiche I2, js/engine/dehors.js). Dans une partie neuve du chantier, les cases du tronçon",
+      "Le chemin du port, possédé (fiche I2). Dans une partie neuve du chantier, les cases du tronçon",
       "généré de la sortie de la ferme au port deviennent des blocs de chemin du joueur (state.dehors.chemins : des",
       "segments, une rangée à la fois) : il les retire (le bloc revient dans l'inventaire), les déplace, en pose ailleurs ;",
       "le sol du monde ne peint plus ce tronçon de lui-même (js/engine/monde-sol.js : il peint les chemins possédés). Le",
       "tronçon tracé (une case de large, de case en case) devient PINCEAU × PINCEAU cases (la case du tracé, celle de",
       "droite, celles du dessous) ; à PRES_FERME cases de la ferme au plus, les trois cases de large de sa sortie (le",
       "raccord ne bouge pas). Une case de rivière sous le tronçon reste un gué (on y passe) ; ailleurs, une rivière se",
-      "passe sur un pont de planches. VITESSE : sur un chemin (un chemin posé, sur la ferme ou dehors, le chemin de la",
-      "ferme), le personnage va VITESSE % plus vite, à pied comme à cheval (js/ui/stage.js : la vitesse de sa case)."
+      "passe sur un pont de planches. On ne va pas plus vite sur un chemin (ni sur les pavés) : seuls certains plats",
+      "donnent de la vitesse (js/engine/ile/effets-plats.js)."
     ],
-    "CHEMIN": { "VITESSE": 100, "PINCEAU": 2, "PRES_FERME": 8 },
+    "CHEMIN": { "PINCEAU": 2, "PRES_FERME": 8 },
     "//PRIX": [
       "Les prix des filières (fiche I4 ; le calcul : js/engine/catalog.js, prixDeLIle). Sur l'île, toute transformation",
       "rend entre FOURCHETTE[0] et FOURCHETTE[1] % de la valeur de ses entrées : chaque recette porte son coefficient",

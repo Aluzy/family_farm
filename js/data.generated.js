@@ -8581,7 +8581,7 @@ export const RAW_DATA = {
       "banc_rondins",
       "banc_pierre"
     ],
-    "CHEMIN": { "VITESSE": 100, "PINCEAU": 2, "PRES_FERME": 8 },
+    "CHEMIN": { "PINCEAU": 2, "PRES_FERME": 8 },
     "PRIX": {
       "FOURCHETTE": [130, 160],
       "ARTISANS": {
