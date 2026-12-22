@@ -603,7 +603,7 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 ### 8.5 Les jeux du salon
 
 Quatre meubles du salon deviennent des jeux, chacun dans une fenêtre à sa matière (comme les fenêtres des blocs) :
-**les échecs**, puis (lots suivants) le billard, la guitare et le piano. **Ils ne rapportent rien d'autre que des
+**les échecs**, **le billard**, puis (lots suivants) la guitare et le piano. **Ils ne rapportent rien d'autre que des
 points** : un classement par jeu (échecs, billard), que montrera **l'ardoise des scores** (son podium, puis la
 liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
 
@@ -615,13 +615,29 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
   roque, la prise en passant, la promotion (au choix), l'échec et mat, le pat, la nulle par les cinquante coups, la
   triple répétition ou le manque de matériel. Une partie se garde (on la reprend en rouvrant le coffret) ; on peut
   l'abandonner (elle compte perdue).
+- **Le billard** (`js/engine/billard.js`, `js/ui/billard.js`) : un appui sur un billard posé ouvre **le billard du
+  café** (`assets/ui/billard_*.png`) : l'ardoise du score à la craie (les billes empochées de chacun, ses billes et
+  celles de l'autre), la table vue de haut, son tapis bleu plus clair sous la lampe, les bandes de noyer et leurs
+  mouches de nacre. On joue au **8** contre un villageois ; le joueur casse. Pour jouer : toucher le tapis là où viser
+  (la ligne de visée et la bille fantôme s'y dessinent, et où part la bille touchée), **tirer en arrière** (la queue
+  recule : la force), lâcher ; un glissement de côté affine la visée. **La physique** : un frottement constant, des
+  chocs élastiques entre billes, des bandes qui rendent une part de la vitesse, six poches dont la bande s'ouvre
+  près d'elles. **Les règles du 8** (sans annoncer la poche) : la table reste ouverte à la casse ; la première bille
+  empochée ensuite donne son groupe (pleines ou rayées) ; on rejoue tant qu'on empoche une bille de son groupe ; une
+  faute (la blanche tombée, aucune bille touchée, la mauvaise bille touchée d'abord, ni bande ni bille empochée après
+  le contact) donne la blanche en main à l'adversaire, qui la pose où il veut ; la noire empochée après avoir fini son
+  groupe gagne, trop tôt ou sur une faute elle perd, à la casse elle est remise sur son point. Le villageois vise un
+  moment (on voit sa queue et sa visée), puis tire : il cherche, pour chaque bille de son groupe et chaque poche, la
+  visée de la bille fantôme au chemin libre, en essaie quelques-unes à la physique, puis sa main tremble selon ses
+  étoiles (`JEUX.BILLARD.ADVERSAIRE`).
 - **Le niveau d'un villageois** (de 1 à 4 étoiles, par jeu) : une base, un écart tiré de la graine de la partie,
   ses traits (aux échecs, soigneux, réservé, curieux jouent mieux, rêveur et bavard moins bien ; au billard, le
   taquin, le bavard, le couche-tard), et l'entraînement (chaque partie jouée le monte un peu). Aux échecs, ses
-  étoiles règlent la profondeur de sa réflexion et la part de coups moins bons qu'il joue (`JEUX.ECHECS.ADVERSAIRE`).
+  étoiles règlent la profondeur de sa réflexion et la part de coups moins bons qu'il joue (`JEUX.ECHECS.ADVERSAIRE`) ;
+  au billard, la justesse de sa visée et de sa force, et le nombre de visées qu'il essaie.
 - **Les points** (à la manière d'un classement Elo, `JEUX.CLASSEMENT`) : chacun part de 1000 ; une partie déplace
   les points des deux joueurs selon le résultat et l'écart de leurs points (battre un mieux classé rapporte plus).
-- Les appuis de l'échiquier sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
+- Les appuis de l'échiquier et du billard sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
   pas par le registre des actions ni par le rapport quotidien.
 
 ## 9. L'économie et le port

@@ -36,6 +36,21 @@
       ],
       "REFLEXION": 700
     },
+    "BILLARD": {
+      "//": [
+        "Le billard (les règles du 8, js/engine/billard.js). L'adversaire, par étoile (1 à 4) : l'écart de sa visée",
+        "(VISEE, en radians), l'écart relatif de sa force (FORCE), le nombre de visées qu'il essaie à la physique avant",
+        "de jouer (ESSAIS). ATTENTE : le temps qu'il prend avant de viser, puis avant de tirer, en millisecondes."
+      ],
+      "MEUBLES": ["meuble_billard"],
+      "ADVERSAIRE": [
+        { "visee": 0.05, "force": 0.15, "essais": 1 },
+        { "visee": 0.028, "force": 0.1, "essais": 3 },
+        { "visee": 0.014, "force": 0.07, "essais": 6 },
+        { "visee": 0.006, "force": 0.04, "essais": 10 }
+      ],
+      "ATTENTE": 700
+    },
     "CLASSEMENT": {
       "//": [
         "Les points d'un joueur (à la manière d'un classement Elo) : DEPART au premier jeu ; une partie déplace les",
