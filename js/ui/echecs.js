@@ -155,7 +155,9 @@ export function renderEchecs() {
 // Après un coup : la fin de la partie, dite au joueur.
 function direFin(fin) {
   if (!fin) return;
-  notify(`${DATA.OBJETS.meuble_table_echecs.icone} ${RESULTAT[fin.resultat]} (${fin.comment}) : ${fin.gain > 0 ? '+' : ''}${fin.gain} points.`);
+  notify(
+    `${DATA.OBJETS.meuble_table_echecs.icone} ${RESULTAT[fin.resultat]} (${fin.comment}) : ${fin.gain > 0 ? '+' : ''}${fin.gain} points.`,
+  );
 }
 
 // Le villageois répond, après un moment.
