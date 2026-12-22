@@ -460,5 +460,7 @@
  "meuble_abreuvoir_volaille": "abreuvoir_volaille",
  "meuble_auge_grain": "auge_grain",
  "meuble_sacs_aliment": "sacs_aliment",
- "meuble_panier_grain": "panier_grain"
+ "meuble_panier_grain": "panier_grain",
+ "pave": ["pavage.png", 32, 32, 0],
+ "trottoir": ["pavage.png", 16, 16, 32, "x2"]
 }

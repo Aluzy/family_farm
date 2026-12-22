@@ -20,6 +20,8 @@ const NOUVEAUX = [
   'tests/engine/restaurant-salle.test.mjs',
   'tests/engine/sur-table.test.mjs',
   'tests/engine/decor-batiments.test.mjs',
+  'tests/engine/pavage.test.mjs',
+  'js/carte/ferme/pavage.js',
   'tests/engine/coffres-machines.test.mjs',
   'scripts/encyclopedie/fiches.mjs',
   'scripts/encyclopedie/guides.mjs',

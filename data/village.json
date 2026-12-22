@@ -1850,7 +1850,10 @@
     "(besoin, apportés de l'inventaire) et des journées de villageois (JOURNEES) : le joueur en envoie au chantier ; ils",
     "y travaillent à la place de leur tâche (le tableau le montre), aux heures de travail, autour du bâtiment posé (bloc :",
     "le joueur reçoit son chantier à poser) ou sur la place (sans bloc). Une journée compte quand tout est là. Fini, le",
-    "bâtiment prend son dessin achevé, ou le décor (donne) entre dans l'inventaire."
+    "bâtiment prend son dessin achevé, ou le décor (donne) entre dans l'inventaire. « apres » : ouvert seulement quand ce",
+    "projet-là est fini (les allées après la place, les trottoirs après les allées). Paver la place, les allées, les",
+    "trottoirs : ils donnent des pavés (pave) et des trottoirs (trottoir), des sols qui se posent au pinceau, peints dans le",
+    "sol (js/carte/ferme/pavage.js ; docs/jeu.md)."
   ],
   "VOCATIONS": {
     "village": {
@@ -1905,7 +1908,7 @@
         "LUMIERES": { "teinte": 16757350, "alpha": 1, "rayon": 60 }
       },
       "PROJETS": {
-        "ORDRE": ["place", "jardin", "lavoir", "kiosque", "fontaine", "four"],
+        "ORDRE": ["place", "jardin", "lavoir", "kiosque", "fontaine", "four", "paver_place", "allees", "trottoirs"],
         "SORTES": {
           "place": {
             "nom": "Aménager la place", "icone": "🪑", "journees": 2,
@@ -1938,6 +1941,24 @@
             "nom": "Le four commun", "icone": "🔥", "journees": 5, "bloc": "four_commun", "palier": "projet:four",
             "texte": "Un four à pain de pierre sous son auvent, que le village allume pour les fêtes.",
             "besoin": { "pierre": 36, "bois": 20, "planche": 8 }
+          },
+          "paver_place": {
+            "nom": "Paver la place", "icone": "🧱", "journees": 3,
+            "texte": "Des pavés taillés pour la place : on les pose au pinceau, chacun bordé d'une petite bordure sur l'herbe.",
+            "besoin": { "pierre": 60, "bois": 10 },
+            "donne": { "pave": 120 }
+          },
+          "allees": {
+            "nom": "Des allées pavées", "icone": "🛤", "journees": 3, "apres": "paver_place",
+            "texte": "Encore des pavés, pour relier la place aux maisons et aux commerces par de belles allées.",
+            "besoin": { "pierre": 60 },
+            "donne": { "pave": 120 }
+          },
+          "trottoirs": {
+            "nom": "Des trottoirs", "icone": "🏘", "journees": 3, "apres": "allees",
+            "texte": "De grandes dalles bordées de pierre le long des maisons : les pavés qui les touchent prennent leur bordure.",
+            "besoin": { "pierre": 50, "lingot_fer": 1 },
+            "donne": { "trottoir": 100 }
           }
         },
         "TRAVAIL": { "geste": "hache", "emoji": "🔨" }

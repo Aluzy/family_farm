@@ -894,5 +894,7 @@
  "🧃‍🟧": "objet_meuble_abreuvoir_volaille.png",
  "🌽‍🟥": "objet_meuble_auge_grain.png",
  "🛍‍🟨": "objet_meuble_sacs_aliment.png",
- "🧺‍⬜": "objet_meuble_panier_grain.png"
+ "🧺‍⬜": "objet_meuble_panier_grain.png",
+ "🧱‍🟪": "objet_pave.png",
+ "⬜‍🟥": "objet_trottoir.png"
 }

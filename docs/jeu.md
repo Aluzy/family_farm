@@ -979,6 +979,20 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
     payés par la bourse du village, § 9.6). Posé, le bâtiment garde son dessin de chantier (le kiosque sans toit, la
     fontaine sans eau) jusqu'à la dernière journée ; un appui dessus dit ce qui lui manque (`texteChantierVillage`) et
     ouvre L'île › Vocations.
+  - **Paver la place, les allées, les trottoirs** (trois projets de la place, l'un après l'autre : « apres » dans
+    `PROJETS.SORTES`). Finis, ils donnent des **pavés** (`pave`) et des **trottoirs** (`trottoir`), deux sols du dehors
+    (de genre `pavage`, ils ne se fabriquent pas) qui se posent comme le chemin, d'un glissement du doigt (le pinceau
+    de l'onglet Bâtir). Ils sont **peints dans le sol** (`js/carte/ferme/pavage.js`, comme le chemin posé : aucune
+    image de plus, rien à chaque image ; seules les cases qui changent et leurs voisines à deux cases sont repeintes).
+    Les dessins viennent de la planche `scripts/carte/planches/pavage.jpg` (`scripts/carte/pavage.py` →
+    `assets/pavage.png`) : des pavés en éventail (une tuile pour deux cases de côté), les dalles du trottoir (une par
+    case), les nuances des bordures. **La démarcation** : une case pavée au bord est à moitié pavée, à moitié ce qui la
+    touche — le trottoir (sa dalle et sa bordure, dont on voit la face quand il est au nord), ou une petite bordure de
+    pierres et l'herbe (le sol de l'île, laissé visible) pour toute autre voisine ; une allée d'une case garde ses
+    pavés entre deux bordures étroites ; un coin rentrant prend la taille des bandes de ses voisines (le tracé reste
+    continu). Un trottoir qui touche l'herbe montre sa bordure, et sa face au sud. Les pavés ne font pas marcher plus
+    vite. Les petites plantes, les fleurs et l'herbe haute y sont cachées (pas les arbres ni les rochers),
+    et ce qu'on y fauche ou cueille ne repousse pas (comme sur le chemin).
 - **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
   l'énergie produite. Paliers 120 / 300 / 600 (le premier ne débloque plus rien depuis le retrait des contrats d'export,
   puis des machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).

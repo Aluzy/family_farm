@@ -184,6 +184,7 @@ function projetsHtml() {
   }
   const ligne = (p) => {
     const etat = p.fait ? ''
+      : !p.ouvert && p.apres ? `<span class="muted">🔒 après « ${escapeHtml((L.find((x) => x.sorte === p.apres) || {}).nom || p.apres)} »</span>`
       : !p.ouvert ? (() => { const q = quiDebloque(p.palier); return `<span class="muted">🔒 ${q ? `palier ${q.rang} (${formatNumber(q.score)} points)` : 'fermé'}</span>`; })()
       : e ? '' : `<button type="button" class="btn small" data-action="vocation-projet-lancer" data-sorte="${escapeHtml(p.sorte)}">Lancer</button>`;
     const besoin = Object.entries(p.besoin).map(([it, n]) => `<li>${objetHtml(it, n)}</li>`).join('');

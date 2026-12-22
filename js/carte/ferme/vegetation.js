@@ -165,6 +165,7 @@
         for (let k = 0; k < b.length; k += 4) {
           if (P.sortes[b[k]].penche) continue;       // (une petite plante qui penche : son image, vegBlocOn)
           const x = b[k + 1], y = b[k + 2];
+          if (this.surPave(x, y)) continue;          // (rien ne pousse sur les pavés : pavage.js)
           const n = P.images[b[k]][b[k + 3]], c = P.cadres[n], f = tex.get(n);
           if (!f) continue;
           if (seules && (x - c.px >= bx1 || x - c.px + c.w <= bx0 || y - c.py >= by1 || y - c.py + c.h <= by0)) continue;
@@ -296,6 +297,8 @@
         const vu = id && E && E.cueillis.has(id) && regle.apres != null ? regle.apres : v;
         const penche = !!s.penche, n = pl.images[im[k]][penche ? vu * 5 : vu], c = pl.cadres[n];
         if (n == null || !c) continue;
+        // (les petites plantes, les fleurs, l'herbe haute : cachées sous les pavés, pavage.js ; pas les arbres ni les rochers)
+        if ((penche || s.genre === 'basse' || s.genre === 'haute') && this.surPave(x, y)) continue;
         // (un ponton : sur l'eau, sous tout ce qui marche dessus ; il ne cache rien)
         const ponton = s.genre === 'ponton';
         // (essai : une plante dessinée en définition double, PLANTES_HD)
