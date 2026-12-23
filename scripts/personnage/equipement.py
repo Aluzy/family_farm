@@ -44,8 +44,6 @@ MATS = {
     'cuir_clair': ('#9a6a34', '#c89a58', '#e8c888'),
     'vert': ('#2f5a28', '#4f8a3d', '#7cb860'),
     'jean': ('#22305a', '#34508a', '#5a7cb8'),
-    'laine': ('#5a1a24', '#8a2a3a', '#b8485a'),
-    'fourrure': ('#c8bca8', '#ece4d4', '#ffffff'),
     'fer': ('#3a3e44', '#6a7078', '#a0a8b0'),        # la lanterne-tempête
 }
 FIXE = {'lampe': (255, 250, 214, 255), 'halo': (255, 222, 120, 255), 'bouton': (242, 192, 64, 255), 'flamme': (255, 196, 92, 255)}
@@ -138,15 +136,6 @@ def salopette(g):
     return calque([('jean', bavette | jambes | bretelles), ('cuir_clair', poche), ('bouton', boutons)])
 
 
-def manteau_chaud(g):
-    e, m, tl, x0, x1 = g['epaules'], g['mains'], g['taille'], g['mainG'], g['mainD']
-    corps = rect(4, e, 11, tl + 2)
-    manches = rect(x0, e + 1, x0 + 1, m - 1) | rect(x1 - 1, e + 1, x1, m - 1)
-    col = rect(5, e - 1, 10, e)
-    boutons = {(8, e + 2), (8, e + 4), (8, tl)}
-    return calque([('laine', corps | manches), ('fourrure', col), ('bouton', boutons)])
-
-
 def lanterne_tempete(g):
     # (le récit, lot 10) une petite lanterne pendue à la main droite : son anse, sa cage de fer, sa flamme
     m, x1 = g['mains'], g['mainD']
@@ -158,7 +147,7 @@ def lanterne_tempete(g):
 
 PIECES = {
     'casque_lampe': casque_lampe, 'chapeau_paille': chapeau_paille, 'bottes': bottes, 'gants_travail': gants_travail,
-    'tablier': tablier, 'salopette': salopette, 'manteau_chaud': manteau_chaud, 'lanterne_tempete': lanterne_tempete,
+    'tablier': tablier, 'salopette': salopette, 'lanterne_tempete': lanterne_tempete,
 }
 
 

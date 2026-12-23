@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 898 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 897 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -762,7 +762,6 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_tableau_ardoise.png" width="48" height="48" alt=""> | 🧑‍🟥 | [`objet_tableau_ardoise.png`](objet_tableau_ardoise.png) |
 | <img src="apercu/objet_ensemble_fee.png" width="48" height="48" alt=""> | 🧚‍🟥 | [`objet_ensemble_fee.png`](objet_ensemble_fee.png) |
 | <img src="apercu/hd_gants_travail.png" width="48" height="48" alt=""> | 🧤‍🟫 | [`hd_gants_travail.png`](hd_gants_travail.png) |
-| <img src="apercu/hd_manteau_chaud.png" width="48" height="48" alt=""> | 🧥‍❄ | [`hd_manteau_chaud.png`](hd_manteau_chaud.png) |
 | <img src="apercu/objet_meuble_portemanteau.png" width="48" height="48" alt=""> | 🧥‍🟥 | [`objet_meuble_portemanteau.png`](objet_meuble_portemanteau.png) |
 | <img src="apercu/test_tube.png" width="48" height="48" alt=""> | 🧪 | [`test_tube.png`](test_tube.png) |
 | <img src="apercu/compass.png" width="48" height="48" alt=""> | 🧭 | [`compass.png`](compass.png) |

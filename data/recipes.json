@@ -89,7 +89,7 @@
     "(commerce : sa sorte, ARTISANS.COMMERCES, data/village.json ; la forge : l'enclume et son foyer, qui rougeoie le commerce ouvert) et",
     "le comptoir : leur pièce close est du genre « commerce » (ces deux blocs seulement, un de chaque) ; l'enseigne se pose dehors, près",
     "de sa porte, et la carte y écrit le nom du commerce (BLOCS_CARTE.enseigne « commerce »). Une recette marquée commerce (les clous,",
-    "les charnières, les lames : « forge » ; le tissu, les gants, le manteau, la salopette : « mercerie ») ne se fait plus à l'Atelier dès",
+    "les charnières, les lames : « forge » ; le tissu, les gants, la salopette : « mercerie ») ne se fait plus à l'Atelier dès",
     "qu'un commerce ouvert de cette sorte la sait (atelier.js). I5c : la scierie (la scie de long et l'établi), la boulangerie (le four",
     "à bois et l'étal à pains), la fromagerie (la cave d'affinage) et leurs trois enseignes. ouvert : l'image de l'établi d'un commerce",
     "ouvert (js/ui/stage.js ; la carte l'anime : BLOCS_CARTE.commerces, js/carte/ferme/config.js) : les braises de la forge rougeoient,",
@@ -98,7 +98,7 @@
     "posé dans la maison (pas à l'étage), il est construit et la famille y mange ; repris, ce qu'il garde revient dans l'inventaire.",
     "silo : un bloc de silo (ATELIER.SILO) : posé sur un autre, il rehausse sa colonne. Une recette « debloque » ne se",
     "fabrique (et ne se montre à l'Atelier) qu'à partir du niveau de cet élément (NIVEAUX).",
-    "Fiche 11 : l'équipement de la famille (casque à lampe, chapeau, bottes, gants, tablier, salopette, manteau) et les",
+    "Fiche 11 : l'équipement de la famille (casque à lampe, chapeau, bottes, gants, tablier, salopette) et les",
     "sacs à provisions sont des objets comme les autres (sortie) ; ce qu'ils font est réglé dans EQUIPEMENT (data/equipement.json)."
   ],
   "ATELIER": {
@@ -212,7 +212,6 @@
       "enseigne_mercerie": { "entrees": { "planche": 2, "charniere": 2, "clous": 2 }, "sortie": { "enseigne_mercerie": 1 }, "village": true, "coefPrix": 150 },
       "tissu": { "entrees": { "laine": 2 }, "sortie": { "tissu": 1 }, "village": true, "commerce": "mercerie" },
       "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "village": true, "commerce": "mercerie" },
-      "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "village": true, "commerce": "mercerie" },
       "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "village": true, "commerce": "mercerie" },
       "houe": { "entrees": { "bois": 2, "pierre": 1, "fibre": 1 }, "outil": "houe" },
       "houe_cuivre": { "entrees": { "lingot_cuivre": 3, "planche": 2 }, "outil": "houe", "niveau": 2 },

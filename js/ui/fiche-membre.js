@@ -130,7 +130,7 @@ export function effetTexte(item) {
     const outils = Object.keys(p.gestes).map((o) => (O[o] ? O[o].nom : o));
     out.push(`${n.length === 1 ? `+${n[0]} ${n[0] > 1 ? 'gestes' : 'geste'}` : 'des gestes de plus'} par jour pour ${outils.slice(0, -1).join(', ')}${outils.length > 1 ? ' et ' : ''}${outils[outils.length - 1]}${p.soleil ? ` au soleil (${p.soleil[0]} h à ${p.soleil[1]} h)` : ''}`);
   }
-  if (p.tous) out.push(`+${p.tous} ${p.tous > 1 ? 'gestes' : 'geste'} par jour à chaque outil${p.horsFerme ? ' loin de la ferme' : ''}`);
+  if (p.tous) out.push(`+${p.tous} ${p.tous > 1 ? 'gestes' : 'geste'} par jour à chaque outil`);
   if (p.vueNuit) out.push(`voit ${p.vueNuit === 150 ? 'une fois et demie' : `${p.vueNuit} %`} plus loin la nuit`);
   if (p.pied) out.push(`plus vite à pied dans ${Object.keys(p.pied).map((b) => ({ foret: 'la forêt', lande: 'la lande', plage: 'la plage' }[b] || b)).join(', ')}`);
   if (p.faimMarche) out.push(`pour un autre membre, −${p.faimMarche} % de faim en marchant`);

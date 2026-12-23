@@ -292,6 +292,53 @@ function defaireSacsAProvisions(state) {
   for (const [sac, k] of Object.entries(n)) for (const [it, q2] of Object.entries(SACS_RENDUS[sac])) addItem(state, it, q2 * k);
 }
 
+// Le manteau chaud s'en va (l'île est tempérée) : chaque manteau (au sac, au coffre, au coffre commun, porté par un
+// membre de la famille, dans le sac d'un villageois, au comptoir d'une mercerie) rend son tissu (MANTEAU_TISSU) au sac du
+// joueur (rendu par reparerPartie, une fois le reste réparé : retirerManteaux en donne le nombre) ; celui qu'un villageois a dans ses affaires s'en va simplement (le haut de sa tenue garde sa couleur) ; une
+// commande de manteau à la mercerie est rendue (son avance revient au joueur).
+const MANTEAU = 'manteau_chaud', MANTEAU_TISSU = 3;
+function retirerManteaux(state) {
+  const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const qte = (lots) => (Array.isArray(lots) ? lots.reduce((t, l) => t + (l && l.qty > 0 ? l.qty : 0), 0) : Number(lots) > 0 ? Number(lots) : 0);
+  let n = 0;
+  const V = Array.isArray(state.villageois) ? state.villageois.filter(objet) : [];
+  const stores = [state.inventaire, ...listeCoffres(state, true).map((k) => k.items), ...V.map((v) => (objet(v.sac) ? v.sac.items || v.sac : null))];
+  for (const store of stores) {
+    if (!objet(store) || !(MANTEAU in store)) continue;
+    n += qte(store[MANTEAU]);
+    delete store[MANTEAU];
+  }
+  if (objet(state.commun) && objet(state.commun.lots) && Array.isArray(state.commun.lots[MANTEAU])) {
+    n += state.commun.lots[MANTEAU].reduce((t, l) => t + (objet(l) && l.n > 0 ? l.n : 0), 0);
+    delete state.commun.lots[MANTEAU];
+  }
+  for (const v of V) {
+    if (objet(v.affaires)) delete v.affaires[MANTEAU];
+    if (objet(v.panier) && MANTEAU in v.panier) { n += Math.max(0, Math.floor(Number(v.panier[MANTEAU]) || 0)); delete v.panier[MANTEAU]; }
+    if (objet(v.present) && v.present.objet === MANTEAU) { n += Math.max(0, Math.floor(Number(v.present.n) || 0)); delete v.present; }
+    if (Array.isArray(v.achats)) v.achats = v.achats.filter((a) => !(objet(a) && a.objet === MANTEAU));
+  }
+  if (objet(state.equipement) && objet(state.equipement.membres)) {
+    for (const cases of Object.values(state.equipement.membres)) {
+      if (!Array.isArray(cases)) continue;
+      cases.forEach((p, k) => {
+        if (p === MANTEAU) { cases[k] = null; n += 1; }
+      });
+    }
+  }
+  for (const c of Array.isArray(state.commerces) ? state.commerces.filter(objet) : []) {
+    if (objet(c.stock) && MANTEAU in c.stock) { n += Math.max(0, Math.floor(Number(c.stock[MANTEAU]) || 0)); delete c.stock[MANTEAU]; }
+    if (objet(c.teintes)) delete c.teintes[MANTEAU];
+    if (Array.isArray(c.connues)) c.connues = c.connues.filter((r) => r !== MANTEAU);
+    if (Array.isArray(c.commandes)) c.commandes = c.commandes.filter((k) => {
+      if (!objet(k) || k.recette !== MANTEAU) return true;
+      if (Number(k.avance) > 0) state.pieces = (Number(state.pieces) || 0) + Math.floor(Number(k.avance));
+      return false;
+    });
+  }
+  return n;
+}
+
 // La charrette du village, le wagonnet, les rails, la brouette et la charrette du joueur, la tournée du port s'en vont :
 // chaque objet (au sac, au coffre, dans le sac d'un villageois ; les rails posés aussi) rend ce qu'il a coûté à
 // l'Atelier (les rails : par huit, arrondi au-dessus) ; la tâche de la tournée est rendue libre.
@@ -432,6 +479,8 @@ export function reparerPartie(old) {
   // copiées, jamais prêtées)
   const depart = modeleDepart || (modeleDepart = createInitialState(seed, { sansFerme: true }));
   if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }) };
+  // (le manteau chaud, retiré avant que la réparation n'oublie les objets inconnus ; son tissu rendu à la fin)
+  const manteaux = retirerManteaux(state);
   const remis = new Set();
   const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const juste = (v, d) => {
@@ -530,6 +579,7 @@ export function reparerPartie(old) {
   defaireSacsAProvisions(state);
   oublierPeremption(state);
   defaireCharrettes(state);
+  if (manteaux > 0) addItem(state, 'tissu', manteaux * MANTEAU_TISSU);
   // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne
   // l'a ni posé ni en main ; une partie neuve est notée l'avoir reçu, installerIle)
   if (estPartieIle(state) && state.coffreRecu !== true) {

@@ -399,7 +399,7 @@ function guideGestes() {
       ],
       [
         'Porter son équipement',
-        'Le chapeau de paille, les gants, le tablier, la salopette, le manteau chaud : depuis la fiche du personnage, dans la fenêtre Famille.',
+        'Le chapeau de paille, les gants, le tablier, la salopette : depuis la fiche du personnage, dans la fenêtre Famille.',
       ],
       ['Pratiquer', `Chaque compétence donne un geste de plus à ses outils aux niveaux ${C.ACTIONS.join(' et ')}.`],
       [

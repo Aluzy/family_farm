@@ -1,9 +1,7 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { addItem, countItem, takeItem } from './inventory.js';
-import { farmTerrain } from './terrain.js';
 import { clockHours, nightActive } from './clock.js';
-import { litDuPrincipal } from './blocs.js';
 
 /* ---------- fiche 11 : l'équipement de la famille ----------
 
@@ -161,9 +159,6 @@ export function piecesPrincipal(state) {
   return p ? piecesPortees(state, p.id) : [];
 }
 
-// Le personnage est-il loin de la ferme (sa case, state.monde.ici, que la carte donne à chaque pas,
-// hors du rectangle de la ferme) ? Comme didacticiel.js horsDeLaFerme.
-
 // Le soleil (pour le chapeau) : de jour, entre ces heures.
 function auSoleil(state, [de, a]) {
   if (nightActive(state)) return false;
@@ -171,23 +166,9 @@ function auSoleil(state, [de, a]) {
   return h >= de && h < a;
 }
 
-// La pièce `item` fait-elle son effet maintenant (soleil, loin de la ferme) ?
-// Le personnage est-il loin de la maison (l'effet horsFerme : le manteau chaud) ? À plus de EQUIPEMENT.LOIN cases (la
-// plus grande des deux distances, en colonnes ou en rangées) de son lit ou de sa place sous la tente. Sans lit, jamais.
-export function loinDeLaMaison(state) {
-  const t = state.monde && state.monde.ici;
-  const lit = litDuPrincipal(state);
-  const c = Number.isInteger(lit) ? lit : typeof lit === 'string' ? Number(lit.split(':')[1]) : NaN;
-  if (!Number.isInteger(t) || !Number.isInteger(c)) return false;
-  const W = farmTerrain(state).LARGEUR;
-  const d = Math.max(Math.abs((t % W) - (c % W)), Math.abs(Math.floor(t / W) - Math.floor(c / W)));
-  return d > (Number(DATA.EQUIPEMENT.LOIN) || 40);
-}
-
+// La pièce `p` fait-elle son effet maintenant (le chapeau : au soleil) ?
 function effetActif(state, p) {
-  if (p.soleil && !auSoleil(state, p.soleil)) return false;
-  if (p.horsFerme && !loinDeLaMaison(state)) return false;
-  return true;
+  return !(p.soleil && !auSoleil(state, p.soleil));
 }
 
 // Les gestes de plus par jour que l'équipement du personnage principal donne à `outil` (F20 : gestes, tous).

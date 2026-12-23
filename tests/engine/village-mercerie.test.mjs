@@ -1,12 +1,11 @@
 /* ==========================================================================
    Tests du chantier « l'île à bâtir » : la mercerie (docs/jeu.md ; js/engine/artisans.js, la sorte
    « mercerie » de data/village.json ARTISANS.COMMERCES).
-   - la filière de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau (teint s'il y a un colorant),
+   - la filière de bout en bout : la laine de la tonte devient fil, tissu, puis des gants (teints s'il y a un colorant),
      en trois jours d'artisan ; chaque étape vaut plus que la précédente, chaque recette dans la fourchette d'I4 ;
    - la teinture : un colorant existant, la pièce teinte gardée avec sa couleur, son prix ; le joueur achète les pièces
      sans teinte ; les tons des écheveaux et des tenues existent ;
-   - l'achat d'un vêtement par un villageois (ce qui lui manque) et son effet : il le porte (sa tenue), habillé chaud il
-     ne s'abrite plus sous la pluie ;
+   - l'achat d'un vêtement par un villageois (ce qui lui manque) et son effet : il le porte (sa tenue) ;
    - ce qu'elle garde pour son travail (le fil, le tissu) : le bac ne l'emporte pas ;
    - les deux artisans : quand le village a grandi, un second la rejoint ; chacun ses lots (le double), ses étapes ;
    - l'Atelier : sans mercerie, le joueur tisse et coud lui-même ; une mercerie qui sait le faire le remplace ;
@@ -14,10 +13,9 @@
    Lancer seul : node tests/run-tests.mjs village-mercerie.
    ========================================================================== */
 
-import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, auCommun, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, donnerOutil, enVenteAuCommerce, executerCommande, journeeDuVillage, lotCommerce, lotsDuJour, meteoDuJour, ouvrirCommerce, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
+import { etapesDe, achatsCommercesDuJour, acheterAuCommerce, acheterAuComptoir, actionsDuJour, addItem, arriverVillageois, auCommun, attribuer, botCommerce, commercesAuBac, commercesDe, conditionsSecond, couleursTeinture, countItem, craftStatus, DATA, enVenteAuCommerce, executerCommande, journeeDuVillage, lotCommerce, lotsDuJour, ouvrirCommerce, postesDe, prixArtisan, prixIle, prixTeint, recettesDe, rejoindreCommerce, runNight, teintesDe, testMaisonVillageois, trouverVillageois } from '../../js/engine/index.js';
 import { ajouterAmitie } from '../../js/engine/amitie.js';
 import { testLocalCommerce } from '../../js/engine/testmode.js';
-import { auChaud } from '../../js/engine/villageois-journee.js';
 import { assert, assertEqual, auCoffre, auCoffrePres, auCommunTest, boite, partie, test, poserPortEssai } from './aide.mjs';
 
 const AR = DATA.ARTISANS, M = AR.COMMERCES.mercerie;
@@ -70,16 +68,16 @@ test('la mercerie : la tâche des bêtes, le rouet et le métier, son enseigne ;
       assert(v2 * 100 >= min * c2 && v2 * 100 <= max * c2, `${r.id} teint : ${c2} → ${v2}`);
     }
   }
-  // (la filière vaut plus à chaque étape : la laine, le fil, le tissu, le manteau)
+  // (la filière vaut plus à chaque étape : la laine, le fil, le tissu, les gants)
   const p = prixIle;
-  assert(2 * p('fil') > 2 * p('laine') && p('tissu') > 2 * p('fil') && p('manteau_chaud') > 3 * p('tissu'), `${p('laine')} → ${p('fil')} → ${p('tissu')} → ${p('manteau_chaud')}`);
+  assert(2 * p('fil') > 2 * p('laine') && p('tissu') > 2 * p('fil') && p('gants_travail') > p('tissu'), `${p('laine')} → ${p('fil')} → ${p('tissu')} → ${p('gants_travail')}`);
   // (les vêtements de l'équipement ; les tapis teints)
-  for (const o of ['gants_travail', 'manteau_chaud', 'salopette', 'tablier', 'meuble_tapis_2', 'meuble_tapis_3']) assert(R.some((r) => r.sortie === o), o);
+  for (const o of ['gants_travail', 'salopette', 'tablier', 'meuble_tapis_2', 'meuble_tapis_3']) assert(R.some((r) => r.sortie === o), o);
 });
 
 /* ---------- la filière de bout en bout ---------- */
 
-test('de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau teint, en trois jours d\'artisan', () => {
+test('de bout en bout : la laine de la tonte devient fil, tissu, puis des gants teints, en trois jours d\'artisan', () => {
   const { s, v, c } = mercerie();
   auCommunTest(s, 'laine', 6);
   auCommunTest(s, 'colorant_rouge', 1);
@@ -90,11 +88,8 @@ test('de bout en bout : la laine de la tonte devient fil, tissu, puis un manteau
   // (trois journées d'artisan : la nuit fait ses lots, LOTS chacune)
   for (let jour = 0; jour < 3; jour++) runNight(s);
   const J = (d) => (c.journal.find((x) => x.jour === debut + d) || { fait: {}, lots: 0 });
-  assertEqual([J(0).lots, J(1).lots], [AR.LOTS, AR.LOTS], 'LOTS par jour (le troisième, la laine finie, un lot : le manteau)');
-  assertEqual(J(0).fait, { fil: 4, tissu: 1 }, 'le premier jour : il file, il tisse');
-  assertEqual(J(1).fait, { tissu: 2, fil: 2 }, 'le deuxième : il tisse d\'abord');
-  assertEqual(J(2).fait.manteau_chaud, 1, 'le troisième : il coud le manteau');
-  assertEqual(teintesDe(c, 'manteau_chaud'), { rouge: 1 }, 'teint en rouge, gardé avec sa couleur');
+  for (let d = 0; d < 3; d++) assertEqual([J(d).lots, J(d).fait], [AR.LOTS, { fil: 2, tissu: 1, gants_travail: 1 }], `le jour ${d + 1} : il file, il tisse, il coud`);
+  assertEqual(teintesDe(c, 'gants_travail'), { rouge: 1 }, 'teint en rouge, gardé avec sa couleur');
   assert(s.pieces > pieces, 'la laine et le colorant payés au joueur');
   assertEqual(auCommun(s, 'laine'), 0, 'toute la laine prise au coffre commun');
   assertEqual(v.journal[v.journal.length - 1].tache, 'mercerie', 'son journal');
@@ -109,60 +104,46 @@ test('la teinture : un colorant existant, la pièce teinte et son prix ; le joue
     assert(DATA.FAMILLE.PROFIL.APPARENCE.TISSU[x.tissu], `${x.id} : une couleur des tenues`);
     if (x.palette) assert(DATA.PALETTES[x.palette] && DATA.PALETTES[x.palette].length === 9, `${x.id} : les tons exacts de ${x.palette}`);
   }
-  assertEqual(prixTeint('manteau_chaud', 'vert'), prixArtisan('manteau_chaud') + Math.round((prixArtisan('colorant_vert') * AR.TEINTURE.COEF) / 100), 'le prix d\'une teinte');
+  assertEqual(prixTeint('gants_travail', 'vert'), prixArtisan('gants_travail') + Math.round((prixArtisan('colorant_vert') * AR.TEINTURE.COEF) / 100), 'le prix d\'une teinte');
   const { s, c } = mercerie();
-  c.stock = { manteau_chaud: 3, tissu: 2 };
-  c.teintes = { manteau_chaud: { bleu: 1, rouge: 1 } };
+  c.stock = { gants_travail: 3, tissu: 2 };
+  c.teintes = { gants_travail: { bleu: 1, rouge: 1 } };
   const V = enVenteAuCommerce(s, c);
-  assertEqual(V.map((x) => [x.objet, x.teinte, x.n]), [['manteau_chaud', null, 1], ['manteau_chaud', 'rouge', 1], ['manteau_chaud', 'bleu', 1], ['tissu', null, 2]], 'pièce par pièce');
+  assertEqual(V.map((x) => [x.objet, x.teinte, x.n]), [['gants_travail', null, 1], ['gants_travail', 'rouge', 1], ['gants_travail', 'bleu', 1], ['tissu', null, 2]], 'pièce par pièce');
   s.pieces = 5000;
-  assert(acheterAuCommerce(s, c.id, 'manteau_chaud', 1).ok, 'le manteau sans teinte');
-  const r = acheterAuCommerce(s, c.id, 'manteau_chaud', 1);
+  assert(acheterAuCommerce(s, c.id, 'gants_travail', 1).ok, 'les gants sans teinte');
+  const r = acheterAuCommerce(s, c.id, 'gants_travail', 1);
   assert(!r.ok && /villageois/.test(r.error), `les teintes sont pour les villageois : ${r.error}`);
   // (sans colorant, la pièce reste sans teinte ; le colorant le plus fourni d'abord)
   const { s: s2, v: v2, c: c2 } = mercerie();
   auCommunTest(s2, 'tissu', 3);
   const r2 = lotCommerce(s2, v2);
-  assert(r2.ok && r2.lot.recette === 'manteau_chaud' && !r2.lot.teinte, 'sans colorant : sans teinte');
+  assert(r2.ok && r2.lot.recette === 'gants_travail' && !r2.lot.teinte, 'sans colorant : sans teinte');
   auCommunTest(s2, 'tissu', 3); auCommunTest(s2, 'colorant_bleu', 2); auCommunTest(s2, 'colorant_jaune', 1);
   const r3 = lotCommerce(s2, v2);
-  assertEqual([r3.lot.recette, r3.lot.teinte], ['manteau_chaud', 'bleu'], 'le colorant qu\'il a le plus');
-  assertEqual(teintesDe(c2, 'manteau_chaud'), { bleu: 1 });
+  assertEqual([r3.lot.recette, r3.lot.teinte], ['gants_travail', 'bleu'], 'le colorant qu\'il a le plus');
+  assertEqual(teintesDe(c2, 'gants_travail'), { bleu: 1 });
 });
 
 /* ---------- les villageois achètent ---------- */
 
-test('un villageois achète un manteau (il lui manquait) : il le porte, teint ; habillé chaud, il ne s\'abrite plus sous la pluie', () => {
+test('un villageois achète un tablier (il lui manquait) : il le porte, teint', () => {
   const { s, V: [, w], c } = mercerie();
-  c.stock = { manteau_chaud: 1 };
-  c.teintes = { manteau_chaud: { vert: 1 } };
+  c.stock = { tablier: 1 };
+  c.teintes = { tablier: { vert: 1 } };
   w.bourse = 1000;
   w.gouts = {};
   const a = achatsCommercesDuJour(s).get(w.id);
-  assert(a && a.objet === 'manteau_chaud' && a.teinte === 'vert', `il va le chercher : ${JSON.stringify(a)}`);
+  assert(a && a.objet === 'tablier' && a.teinte === 'vert', `il va le chercher : ${JSON.stringify(a)}`);
   // (sa journée : un créneau au comptoir de la mercerie ; ce qu'il y dit)
   const seg = journeeDuVillage(s).get(w.id).find((x) => x.but && x.but.sorte === 'commerce');
   assert(seg && seg.but.commerce === c.id && seg.but.dit, 'son créneau au comptoir');
-  const r = acheterAuComptoir(s, w.id, c.id, 'manteau_chaud', 'vert');
+  const r = acheterAuComptoir(s, w.id, c.id, 'tablier', 'vert');
   assert(r.ok && r.envie === 'besoin', `acheté : ${r.error || r.envie}`);
-  assertEqual([r.prix, w.affaires.manteau_chaud, w.apparence.tenue.haut.tissu], [prixTeint('manteau_chaud', 'vert'), 1, 'vert'], 'à ses affaires ; le haut de sa tenue, vert');
-  assertEqual([c.stock.manteau_chaud, c.teintes], [undefined, undefined], 'parti du comptoir');
-  assert(auChaud(w), 'habillé chaud');
+  assertEqual([r.prix, w.affaires.tablier, w.apparence.tenue.haut.tissu], [prixTeint('tablier', 'vert'), 1, 'vert'], 'à ses affaires ; le haut de sa tenue, vert');
+  assertEqual([c.stock.tablier, c.teintes], [undefined, undefined], 'parti du comptoir');
   // (un autre jour, il n'en rachète pas : il l'a)
-  assert(!achatsCommercesDuJour(s, s.day + 1).has(w.id) || achatsCommercesDuJour(s, s.day + 1).get(w.id).objet !== 'manteau_chaud', 'une fois');
-  // (sous la pluie : son travail dehors reste à son poste ; sans manteau, il s'abrite)
-  assert(donnerOutil(s, w.id, 'faux').ok && attribuer(s, w.id, 'fauchage').ok, 'au fauchage');
-  let jour = s.day + 1;
-  for (; jour < s.day + 400; jour++) { const m = meteoDuJour(s, jour); if (m.sorte === 'pluie' && m.debut <= 10 && m.fin >= 15) break; }
-  const m = meteoDuJour(s, jour);
-  assertEqual(m.sorte, 'pluie', 'un jour de pluie');
-  const dehors = (L) => L.filter((x) => x.etat === 'travail' && x.a > m.debut && x.de < m.fin).length;
-  const avec = journeeDuVillage(s, jour).get(w.id);
-  w.affaires = {};
-  const sans = journeeDuVillage(s, jour).get(w.id);
-  assert(dehors(avec) > 0, 'avec son manteau : au travail sous l\'averse');
-  assertEqual(dehors(sans), 0, 'sans : à l\'abri');
-  assert(sans.some((x) => x.etat === 'abri'), 'il s\'abrite');
+  assert(!achatsCommercesDuJour(s, s.day + 1).has(w.id) || achatsCommercesDuJour(s, s.day + 1).get(w.id).objet !== 'tablier', 'une fois');
 });
 
 /* ---------- ce qu'elle garde pour son travail ---------- */
@@ -210,7 +191,7 @@ test('à deux : quand le village a grandi, un second la rejoint (le joueur le d�
   auCommunTest(s, 'laine', 4); auCommunTest(s, 'tissu', 3);
   const bv = v.bourse, bw = w.bourse;
   const lw = lotCommerce(s, w), lv = lotCommerce(s, v);
-  assertEqual([lw.lot.recette, lv.lot.recette], ['manteau_chaud', 'fil'], 'chacun son étape');
+  assertEqual([lw.lot.recette, lv.lot.recette], ['gants_travail', 'fil'], 'chacun son étape');
   assert(v.bourse < bv && w.bourse === bw, 'la caisse : la bourse du titulaire');
   // (la forge, elle, se tient seule)
   assertEqual(AR.COMMERCES.forge.DEUX, undefined);
@@ -222,13 +203,13 @@ test('l\'Atelier : sans mercerie, le joueur tisse et coud lui-même ; une mercer
   const { s, V } = ile();
   s.atelier = { construit: true, niveau: DATA.ATELIER.NIVEAU };
   addItem(s, 'laine', 10); addItem(s, 'tissu', 5);
-  assert(craftStatus(s, 'tissu').ok && craftStatus(s, 'manteau_chaud').ok, 'jamais bloqué');
+  assert(craftStatus(s, 'tissu').ok && craftStatus(s, 'gants_travail').ok, 'jamais bloqué');
   const v = V[0];
   v.envies = { mercerie: s.day };
   ajouterAmitie(s, v.id, SEUIL);
   testLocalCommerce(s, 'mercerie', true);
   assert(ouvrirCommerce(s, v.id, 'mercerie').ok);
-  const st = craftStatus(s, 'manteau_chaud');
+  const st = craftStatus(s, 'gants_travail');
   assert(!st.ok && /mercerie/.test(st.raison), st.raison);
   assert(!craftStatus(s, 'salopette').ok || !commercesDe(s)[0].connues.includes('salopette'), 'la salopette : quand elle la sait');
 });

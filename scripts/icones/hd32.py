@@ -2893,7 +2893,6 @@ P_CASQUE = hx('#6a3a10', '#a36514', '#d19b05', '#f6ab09', '#ffde24', '#fff88f')
 P_CUIR = hx('#1c1018', '#2a212b', '#502a31', '#844939', '#a3723e', '#c88a5e')
 P_TABLIER = hx('#14240c', '#1c2e10', '#36430a', '#3b511a', '#60761e', '#78ac35')
 P_JEAN = hx('#141838', '#1e2a4a', '#27375d', '#375b81', '#6285a7', '#8eacc7')
-P_MANTEAU = hx('#2e0c1e', '#4f142e', '#792020', '#a91e48', '#d15c73')
 P_SAC = hx('#2a1a34', '#3a1838', '#5a2a6a', '#7e3a8e', '#ad62c0', '#d6a2e0')
 P_TENTE = hx('#14240c', '#36430a', '#3b511a', '#60761e', '#78ac35', '#b1d425')
 P_TERRE_CUITE = hx('#4f142e', '#792020', '#a94b19', '#c66f39', '#e7985f', '#fbb28d')
@@ -3022,23 +3021,6 @@ def salopette():
     for y in range(17, 30):   # (les coutures)
         t.point(9, y, P_CASQUE, 0.4)
         t.point(23, y, P_CASQUE, 0.3)
-    return t.contour()
-
-
-def manteau_chaud():
-    """Un manteau de laine rouge : le col de fourrure crème, les manches, la boutonnière."""
-    t = Toile()
-    for sg in (-1, 1):   # (les manches)
-        t.peindre(fuseau(16 + sg * 8, 10, 16 + sg * 12.5, 26, 3.6, 3.0), P_MANTEAU, base=0.1, pente=0.85,
-                  taches=0.15, graine=176 + sg)
-    t.peindre(lambda x, y: ((x - 16) / 9 * 0.8, 0.1) if abs(x - 16) <= 8.5 + (y - 8) * 0.08 and 8 <= y <= 29.5
-              else None, P_MANTEAU, base=0.15, pente=0.9, taches=0.18, graine=178)
-    for y in range(11, 29):   # (le bord du devant)
-        t.point(16, y, P_MANTEAU, 0.05)
-    for y in (14, 19, 24):   # (les boutons)
-        t.peindre(boule(18, y, 1.3, 1.3), P_CUIR, base=0.3, pente=0.8, graine=179, lisere=False)
-    t.peindre(lambda x, y: boule(16, 9, 9.5, 4.4)(x, y) if not (abs(x - 16) < 3.2 and y > 8) else None, P_LAIT,
-              base=0.3, pente=0.7, taches=0.3, graine=180, pas=1.5)   # (le col de fourrure)
     return t.contour()
 
 
@@ -3343,7 +3325,7 @@ def lingot(pal):
 
 DESSINS.update({
     'casque_lampe': casque_lampe, 'chapeau_paille': chapeau_paille, 'bottes': bottes,
-    'gants_travail': gants_travail, 'tablier': tablier, 'salopette': salopette, 'manteau_chaud': manteau_chaud,
+    'gants_travail': gants_travail, 'tablier': tablier, 'salopette': salopette,
     'tente': tente, 'lanterne_tempete': lanterne_tempete, 'sac_petit': sac(P_TOILE, True),
     'sac_grand': sac(P_SAC, False), 'fibre': fibre, 'planche': planche, 'conserve': conserve,
     'clous': clous, 'charniere': charniere, 'lame': lame, 'fil': fil, 'tissu': tissu, 'corde': corde,

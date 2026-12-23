@@ -182,9 +182,9 @@ test('l\'achat : ce qu\'il adore, ce qui lui manque, ce qu\'il aime ; jamais ce 
   const { s, V: [v] } = ile();
   gouts(v, { tarte_pommes: 'adore', fraise: 'aime', tomate: 'deteste' });
   assertEqual([envieDe(v, 'tarte_pommes'), envieDe(v, 'fraise'), envieDe(v, 'tomate'), envieDe(v, 'carotte')], ['adore', 'aime', null, null]);
-  assertEqual(envieDe(v, 'manteau_chaud'), 'besoin', 'un vêtement qui lui manque');
-  v.affaires = { manteau_chaud: 1 };
-  assertEqual(envieDe(v, 'manteau_chaud'), null, 'une fois');
+  assertEqual(envieDe(v, 'gants_travail'), 'besoin', 'un vêtement qui lui manque');
+  v.affaires = { gants_travail: 1 };
+  assertEqual(envieDe(v, 'gants_travail'), null, 'une fois');
   assert(poserCommunLibre(s, true).ok);
   addItem(s, 'tomate', 5); addItem(s, 'fraise', 5); addItem(s, 'tarte_pommes', 2);
   deposerAuCommun(s, 'tomate', 5); deposerAuCommun(s, 'fraise', 5);

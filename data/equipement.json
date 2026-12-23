@@ -9,8 +9,7 @@
     "dans l'inventaire (elle ne se vend pas) ; retirée, elle y revient. Ses effets, modestes, valent pour le personnage",
     "principal :",
     "  gestes : { outil: n } des gestes de plus par jour à ces outils (PERSONNAGE.GESTES.OUTILS ; F20) ; tous : n de",
-    "  plus à chaque outil ; soleil : [de, à] heures : ils ne valent qu'au soleil, de jour entre ces heures ; horsFerme : ils ne valent",
-    "  que loin de la maison : sur l'île, à plus de LOIN cases du lit (ou de la place sous la tente) du personnage ;",
+    "  plus à chaque outil ; soleil : [de, à] heures : ils ne valent qu'au soleil, de jour entre ces heures ;",
     "  vueNuit : le rayon de vue la nuit dans le grand monde (DECOUVERTE), en % ;",
     "  pied : { biome: % } sa vitesse à pied dans ces biomes du grand monde (pas en selle).",
     "Pour un autre membre, ce qu'il fait de lui-même : faimMarche, % de faim en moins quand il marche sur la ferme ;",
@@ -36,7 +35,6 @@
   "RANGEMENT": { "PILE": 99, "SAC": [12, 18, 24, 32, 40], "POCHE": [8, 12, 16, 20, 24], "COFFRE": [24, 36, 48, 72, 96], "VILLAGEOIS": 10, "PORTEE": 10, "RANGER_SAC": 50 },
   "EQUIPEMENT": {
     "CASES": 3,
-    "LOIN": 40,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },
     "PIECES": {
       "casque_lampe": { "place": "tete", "enfant": false, "vueNuit": 150, "carte": "casque" },
@@ -45,7 +43,6 @@
       "gants_travail": { "place": "mains", "enfant": false, "gestes": { "hache": 1, "pioche": 1 } },
       "tablier": { "place": "corps", "enfant": true, "gestes": { "houe": 1, "arrosoir": 1, "cueillette": 1 }, "faimAide": 25 },
       "salopette": { "place": "corps", "enfant": false, "tous": 1 },
-      "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
     }
   }
