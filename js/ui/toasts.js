@@ -6,15 +6,20 @@ import { cibleAlerte } from './stage.js';
 import { cumulSuivant } from './notif-cumul.js';
 import { son } from './son.js';
 
-/* ---------- Lot 11 : notifications légères ---------- */
+/* ---------- Lot 11 : notifications légères, en pastilles ---------- */
 
-// Pile de notifications en bas de l'écran (au plus NOTIFY_MAX), annoncées aux
-// lecteurs d'écran (#toast-root est une région aria-live, non atomique : seule la
-// notification qui arrive ou qui change est lue, pas toute la pile). Une notification
-// identique à une notification affichée la remplace au lieu de s'empiler ; un geste répété
+// Une notification est une pastille ronde (le disque des notifications, son icône, un point de la couleur de sa
+// sorte : vert réussite, bleu info, rouge alerte, or repas et lettre), rangée sous l'anneau des jauges, au plus
+// NOTIFY_MAX ; elle reste PASTILLE_MS. Un appui sur la pastille ouvre la notification en entier (son texte, sous la
+// rangée) ; un autre la referme et l'efface ; ouverte, elle reste le temps de la lire (notifyDuration). Si elle a une
+// cible, un appui sur son texte mène au menu concerné. Les lecteurs d'écran lisent le texte dès qu'elle paraît
+// (#toast-root est une région aria-live, non atomique : seule la notification qui arrive ou qui change est lue).
+// Une notification identique à une notification affichée la remplace au lieu de s'empiler ; un geste répété
 // (option `cumul` de notify) fait monter la quantité d'une seule notification.
 const NOTIFY_MAX = 3;
-// Durée d'affichage : de quoi lire le texte (NOTIFY_MS_PAR_SIGNE par signe), entre
+export const PASTILLE_MS = 3000;
+const OUVERTE_MS_MIN = 6000; // ouverte, au moins ce temps (le temps d'avoir touché et de lire)
+// Ouverte, elle reste de quoi lire le texte (NOTIFY_MS_PAR_SIGNE par signe), entre
 // NOTIFY_MS_MIN et NOTIFY_MS_MAX ; une alerte, un repas ou une lettre restent au moins
 // leur durée propre.
 const NOTIFY_MS_MIN = 2600;
@@ -65,32 +70,73 @@ export function notify(message, { kind = 'info', cible = null, duree = 0, son: b
     if (el.dataset.msg === message) el.remove();
   }
   const el = toastElement(message, kind, cible);
+  el.dataset.duree = String(duree || notifyDuration(message, kind));
   ajouter(root, el);
-  setTimeout(() => el.remove(), duree || notifyDuration(message, kind));
+  minuter(el, PASTILLE_MS);
 }
 
-// L'élément d'une notification (un bouton s'il a une cible).
+// Efface la notification au bout de `ms`, sauf si elle est ouverte (elle a alors son propre délai).
+function minuter(el, ms) {
+  clearTimeout(el.minuteur);
+  el.minuteur = setTimeout(() => { if (!el.classList.contains('ouverte')) el.remove(); }, ms);
+}
+
+// L'icône de la pastille : le premier emoji du message, sinon celui de sa sorte.
+const ICONE_SORTE = { info: '💬', alerte: '⚠', repas: '🍲', lettre: '📜' };
+const EMOJI = /^\s*(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u{1F7E5}-\u{1F7EB}\u2B1B\u2B1C])*)/u;
+export function iconePastille(message, kind = 'info') {
+  const m = EMOJI.exec(String(message));
+  return m ? m[1] : ICONE_SORTE[kind] || ICONE_SORTE.info;
+}
+
+// L'élément d'une notification : la pastille (un bouton qui l'ouvre et la referme) et son texte (un bouton qui mène
+// au menu concerné s'il a une cible).
 function toastElement(message, kind, cible) {
-  const el = document.createElement(cible ? 'button' : 'div');
-  el.className = `toast ${kind}${cible ? ' toast-link' : ''}`;
-  ecrire(el, message, cible);
+  const el = document.createElement('div');
+  el.className = `toast pastille ${kind}${cible ? ' toast-link' : ''}`;
+  const rond = document.createElement('button');
+  rond.type = 'button';
+  rond.className = 'pastille-rond';
+  rond.setAttribute('aria-expanded', 'false');
+  rond.innerHTML = '<span class="pastille-ico" aria-hidden="true"></span><span class="pastille-point" aria-hidden="true"></span>';
+  rond.addEventListener('click', () => basculer(el));
+  const texte = document.createElement(cible ? 'button' : 'span');
+  texte.className = 'toast-texte';
   if (cible) {
-    el.type = 'button';
-    el.dataset.action = 'aller';
-    if (cible.page) el.dataset.page = cible.page;
-    if (cible.ecran) el.dataset.screen = cible.ecran;
-    if (cible.fenetre) el.dataset.window = cible.fenetre;
-    if (cible.onglet || cible.sous) el.dataset.tab = cible.onglet || cible.sous;
-    if (cible.ancre) el.dataset.anchor = cible.ancre;
-    el.addEventListener('click', () => setTimeout(() => el.remove(), 0));
-  }
+    texte.type = 'button';
+    texte.dataset.action = 'aller';
+    if (cible.page) texte.dataset.page = cible.page;
+    if (cible.ecran) texte.dataset.screen = cible.ecran;
+    if (cible.fenetre) texte.dataset.window = cible.fenetre;
+    if (cible.onglet || cible.sous) texte.dataset.tab = cible.onglet || cible.sous;
+    if (cible.ancre) texte.dataset.anchor = cible.ancre;
+    texte.addEventListener('click', () => setTimeout(() => el.remove(), 0));
+  } else texte.addEventListener('click', () => el.remove());
+  el.append(rond, texte);
+  ecrire(el, message, cible);
   return el;
+}
+
+// Ouvre la notification (son texte, le temps de le lire ; les autres se referment), ou la referme et l'efface.
+function basculer(el) {
+  if (el.classList.contains('ouverte')) { el.remove(); return; }
+  for (const autre of Array.from(el.parentNode ? el.parentNode.children : [])) {
+    if (autre !== el && autre.classList.contains('ouverte')) autre.remove();
+  }
+  el.classList.add('ouverte');
+  el.querySelector('.pastille-rond').setAttribute('aria-expanded', 'true');
+  clearTimeout(el.minuteur);
+  el.minuteur = setTimeout(() => el.remove(), Math.max(OUVERTE_MS_MIN, Number(el.dataset.duree) || 0));
 }
 
 function ecrire(el, message, cible) {
   el.dataset.msg = message;
-  el.textContent = message;
-  if (cible) el.insertAdjacentHTML('beforeend', '<span class="toast-go" aria-hidden="true"> ›</span>');
+  const kind = ['alerte', 'repas', 'lettre'].find((k) => el.classList.contains(k)) || 'info';
+  el.querySelector('.pastille-ico').textContent = iconePastille(message, kind);
+  el.querySelector('.pastille-rond').setAttribute('aria-label', 'Notification : ' + message);
+  const texte = el.querySelector('.toast-texte');
+  texte.textContent = message;
+  if (cible) texte.insertAdjacentHTML('beforeend', '<span class="toast-go" aria-hidden="true"> ›</span>');
 }
 
 function ajouter(root, el) {
@@ -126,7 +172,6 @@ function notifyCumul({ cle, quantites, texte }, { kind, cible, duree }) {
     ajouter(root, el);
     suivi = { el };
   } else {
-    clearTimeout(suivi.minuteur);
     clearTimeout(suivi.calme);
     suivi.el.setAttribute('aria-busy', 'true');
     ecrire(suivi.el, message, cible);
@@ -135,11 +180,16 @@ function notifyCumul({ cle, quantites, texte }, { kind, cible, duree }) {
   }
   const el = suivi.el;
   suivi.totaux = totaux;
-  suivi.finA = t + ms;
-  suivi.minuteur = setTimeout(() => {
-    el.remove();
-    if (cumuls.get(cle) === suivi) cumuls.delete(cle);
-  }, ms);
+  suivi.finA = t + PASTILLE_MS;
+  el.dataset.duree = String(ms);
+  const fin = () => { if (cumuls.get(cle) === suivi) cumuls.delete(cle); };
+  if (el.classList.contains('ouverte')) {
+    clearTimeout(el.minuteur);
+    el.minuteur = setTimeout(() => { el.remove(); fin(); }, Math.max(OUVERTE_MS_MIN, ms));
+  } else {
+    clearTimeout(el.minuteur);
+    el.minuteur = setTimeout(() => { if (!el.classList.contains('ouverte')) { el.remove(); fin(); } }, PASTILLE_MS);
+  }
   cumuls.set(cle, suivi);
 }
 

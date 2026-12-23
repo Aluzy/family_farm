@@ -1172,6 +1172,11 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     gestes que le niveau ajoute (bleu), 😊 le bonheur de la famille (vert) ; à côté, les pièces. La carte est un quart
     plus petite que le hublot (`--hud-px-carte`) ;
   - en haut à droite, le hublot de l'heure, le jour et le mois ;
+  - **les notifications en pastilles** (`js/ui/toasts.js`) : chaque notification paraît en pastille ronde sous l'anneau des
+    jauges (le disque des notifications, son icône, un point de la couleur de sa sorte : vert réussite, bleu info, rouge
+    alerte, or repas et lettre), au plus trois, et reste 3 secondes. Un appui l'ouvre : son texte, dans l'étiquette
+    d'avant, sous la rangée (au moins 6 secondes) ; un autre la referme. Si elle mène à un menu, un appui sur son texte y
+    va. Les lecteurs d'écran lisent le texte dès qu'elle paraît ;
   - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
     Construire, la carte de l'île, 🗺️ L'île (la fenêtre des paliers et des vocations : les fêtes, les projets du
     village) ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
