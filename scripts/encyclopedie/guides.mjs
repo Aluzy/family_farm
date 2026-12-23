@@ -475,7 +475,7 @@ function guideFamille() {
       ],
       [
         'Le réfrigérateur',
-        `Niveau ${niveauDe('frigo')} : la boîte revient au sac et la famille mange au frigo ; ce qu'il garde ne vieillit pas, et un plat pris frais y dure plus longtemps.`,
+        `Niveau ${niveauDe('frigo')} : la boîte revient au sac et la famille mange au frigo ; un plat pris frais y dure plus longtemps.`,
       ],
     ],
   };

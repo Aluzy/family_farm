@@ -46,12 +46,12 @@ export function carteMondeVu() {
 // Ouvre la carte du monde (rien sans grand monde, ou pendant la mise en place de la partie).
 export function openCarteMonde() {
   const T = farmTerrain(state), sol = T.ILE ? solDeLIle(ileDeLaPartie(state), state.carte.graine, MONDE.REGION) : null;
-  if (!T.FERME || !sol || setupPending(state)) { notify('La carte du monde n\'est pas encore là.', { kind: 'info' }); return; }
+  if (!T.FERME || !sol || setupPending(state)) { notify('La carte de l\'île n\'est pas encore là.', { kind: 'info' }); return; }
   openModal(`
     <button class="btn modal-close" type="button" data-action="close-modal">Fermer</button>
     <h2 id="carte-monde-titre"><span aria-hidden="true">🗺️</span> La carte de l’île</h2>
     <div class="carte-monde-cadre">
-      <canvas class="carte-monde-canevas" role="img" aria-label="La carte du monde : ce que tu en as vu"></canvas>
+      <canvas class="carte-monde-canevas" role="img" aria-label="La carte de l'île : ce que tu en as vu"></canvas>
       <div class="carte-monde-reperes"></div>
       <div class="carte-monde-zoom">
         <button class="btn" type="button" data-action="carte-monde-zoom" data-sens="1" aria-label="Zoomer">+</button>

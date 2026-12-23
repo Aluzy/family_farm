@@ -117,7 +117,7 @@ export function renderPortModal() {
 }
 
 function aideTexte() {
-  return `${ouEstLePort(state)} Approche-toi du comptoir, sous la halle (touche-le : ton personnage y va). Le port t'achète tout ce que tu as et qui se vend (l'inventaire et le frigo), à prix fixe : touche un objet, choisis combien. Le prix est celui de l'île ; seule la note en étoiles d'une récolte ou d'un plat le fait monter.`;
+  return `${ouEstLePort()} Approche-toi du comptoir, sous la halle (touche-le : ton personnage y va). Le port t'achète tout ce que tu as et qui se vend (l'inventaire et le frigo), à prix fixe : touche un objet, choisis combien. Le prix est celui de l'île ; seule la note en étoiles d'une récolte ou d'un plat le fait monter.`;
 }
 
 /* ---------- la carte : le lieu du port, le comptoir touché ---------- */

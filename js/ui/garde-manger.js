@@ -61,7 +61,7 @@ export function carteGardeManger(sorte) {
   ].filter(Boolean).join(' · ');
   return `<div class="card garde-manger" id="garde-manger">
       <span class="card-title"><span>🏘️ Garde-manger commun</span><span class="num">${jours(j)}</span></span>
-      <span class="muted">${qui} Il contient ${jours(j)} de repas du village (${formatNumber(E.energie)} pour ${formatNumber(E.besoin)} par jour).${sorte === 'frigo' ? ' Ce qui périt y garde sa fraîcheur.' : ' Ce qui périt y vieillit comme dans l\'inventaire.'}</span>
+      <span class="muted">${qui} Il contient ${jours(j)} de repas du village (${formatNumber(E.energie)} pour ${formatNumber(E.besoin)} par jour).</span>
       <span class="muted">Le travail des villageois y dépose ce qui se mange jusqu'à :</span>
       <span class="row garde-manger-reserve" role="group" aria-label="Réserve visée">${reserve}</span>
       ${fait ? `<span class="muted">Aujourd'hui : ${fait}</span>` : ''}

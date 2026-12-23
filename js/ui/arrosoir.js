@@ -87,9 +87,9 @@ export function allerAuPuits(apres = false) {
   const S = window.FarmStage;
   const go = S && S.allerAuPuits ? S.allerAuPuits(apres) : { ok: false, raison: 'sans' };
   if (go.ok) { setArrosoirMode(true); refresh(); return; }   // (la cruche au centre de la roue des outils)
-  if (go.raison === 'loin') notify(`${iconeArrosoir(state)} Le puits est trop loin d'ici : rapproche-toi de la ferme pour remplir l'arrosoir.`);
+  if (go.raison === 'loin') notify(`${iconeArrosoir(state)} Aucun puits près d'ici : rapproche-toi d'un puits pour remplir l'arrosoir.`);
   else if (go.raison === 'ferme') notify(`${iconeArrosoir(state)} Impossible d'aller au puits : aucun chemin n'y mène (une porte manque, ou le puits est enfermé).`);
-  else notify(`${iconeArrosoir(state)} Pour remplir l'arrosoir, va au puits de la ferme : touche-le.`);
+  else notify(`${iconeArrosoir(state)} Pour remplir l'arrosoir, va à un puits : touche-le.`);
 }
 
 // La carte (js/carte/ferme/puits.js) : le personnage a puisé au puits de la case `casePuits`

@@ -113,12 +113,9 @@ export function portDansSesHeures(state, h = clockHours(state)) {
   return h + EPS >= a && h < b - EPS;
 }
 
-// Où est le port, en mots (loin de lui) : « Le port est au bout du chemin qui sort de la ferme, sur la côte
-// (la boussole y mène). Le comptoir, sous la halle, est ouvert de 6 h à 21 h. »
-export function ouEstLePort(state = null) {
-  // (l'île : le port est celui que le joueur a bâti au bord de la mer)
-  if (state && estPartieIle(state)) return `Le port est le ponton que tu as bâti au bord de la mer : son comptoir, sous la halle, est ouvert ${heuresPort()}.`;
-  return `${PORT.NOM} est au bout du chemin qui sort de la ferme, sur la côte (la carte du monde le montre, la boussole y mène). Son comptoir, sous la halle, est ouvert ${heuresPort()}.`;
+// Où est le port, en mots (loin de lui) : le ponton que le joueur a bâti au bord de la mer.
+export function ouEstLePort() {
+  return `Le port est le ponton que tu as bâti au bord de la mer : son comptoir, sous la halle, est ouvert ${heuresPort()}.`;
 }
 
 // Peut-on commercer au port, le personnage sur la case `ou` ? { ok, raison, dist }. `o.sansPresence` : sans
@@ -128,7 +125,7 @@ export function portOuvert(state, ou = null, o = {}) {
   if (estPartieIle(state)) { const r = refusPortIle(state); if (r) return { ok: false, raison: r, dist: Infinity }; }
   if (!marcheOuvert(state)) return { ok: false, raison: marcheFerme(state), dist: Infinity };
   const dist = o.sansPresence ? 0 : distanceAuComptoir(state, ou);
-  if (dist > PORT.PORTEE + EPS) return { ok: false, raison: `Tu n'es pas au port. ${ouEstLePort(state)}`, dist };
+  if (dist > PORT.PORTEE + EPS) return { ok: false, raison: `Tu n'es pas au port. ${ouEstLePort()}`, dist };
   if (!portDansSesHeures(state, Number.isFinite(o.heure) ? o.heure : clockHours(state))) return { ok: false, raison: `Le comptoir est fermé : il ouvre ${heuresPort()}.`, dist };
   return { ok: true, raison: null, dist };
 }

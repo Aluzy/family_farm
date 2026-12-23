@@ -35,7 +35,7 @@ export function ouvrirSemisBac(tile) {
   openModal(`
     <div class="help-head"><span class="help-emoji" aria-hidden="true">🌱</span><h2 id="bac-semer-titre">${nomBac(tile)} : semer</h2></div>
     <p>Une seule espèce par bac. Elle fleurit en ${DATA.BACS.NUITS} nuits, sans arrosage ; la faux y coupe ensuite ${DATA.BACS.RECOLTE[0]} à ${DATA.BACS.RECOLTE[1]} fleurs, et le bac refleurit tout seul.</p>
-    ${aucune ? '<p class="bac-astuce">Pas encore de graines de fleurs : on en trouve parfois en cueillant les fleurs sauvages du grand monde.</p>' : ''}
+    ${aucune ? '<p class="bac-astuce">Pas encore de graines de fleurs : on en trouve parfois en cueillant les fleurs sauvages de l\'île.</p>' : ''}
     <ul class="bac-graines">${lignes}</ul>
     <button type="button" class="btn" data-action="close-modal">Fermer</button>`, { labelledBy: 'bac-semer-titre' });
 }

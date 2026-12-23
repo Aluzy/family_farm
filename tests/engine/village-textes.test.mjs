@@ -82,7 +82,7 @@ test('les données compilées que lit l\'île : les sections du chantier, ses ob
   assertEqual(elementDuNiveau(s, 'marche'), DATA.PORT.ELEMENT, 'le port à la place de la calèche');
 });
 
-test('l\'aide de l\'île : sa fiche, le grand monde, les règles ; aucune trace du récit', () => {
+test('l\'aide de l\'île : sa fiche, la fiche « Vivre sur l\'île », les règles ; aucune trace du récit', () => {
   const s = partieIle();
   const f = ficheIle(s);
   const titres = f.lignes.map(([t]) => t);
@@ -99,8 +99,10 @@ test('l\'aide de l\'île : sa fiche, le grand monde, les règles ; aucune trace 
   const src = readFileSync(new URL('../../js/ui/aide.js', import.meta.url), 'utf8');
   const monde = src.slice(src.indexOf('  monde: () => {'), src.indexOf('  gisements: () => {'));
   const titres2 = [...monde.matchAll(/^        \['((?:[^'\\]|\\.)*)'/gm)].map((x) => x[1]);
-  for (const t of ['Chemins et gués', 'La carte du monde', 'L\\\'Atelier', 'Pêche']) assert(titres2.includes(t), `le grand monde dit « ${t} »`);
-  for (const t of ['Les hameaux', 'Les habitants', 'La calèche', 'La visite de bienvenue']) assert(!titres2.includes(t), `« ${t} » sort`);
+  for (const t of ['L\\\'île', 'Le brouillard', 'La carte de l\\\'île', 'Récolter la nature', 'L\\\'Atelier', 'Pêche']) assert(titres2.includes(t), `la fiche de l'île dit « ${t} »`);
+  for (const t of ['Les hameaux', 'Les habitants', 'La calèche', 'La visite de bienvenue', 'Le pays', 'Chemins et gués', 'Les bêtes du monde', 'Récolter dans le monde']) assert(!titres2.includes(t), `« ${t} » sort`);
+  // (plus de grand monde, de montagne, de marais ni de rivière dans les textes de la fiche)
+  for (const mot of ['grand monde', 'montagne', 'marais', 'rivière', 'Hors de la ferme']) assert(!monde.replace(/\/\/.*$/gm, '').includes(mot), `la fiche ne dit plus « ${mot} »`);
   assertEqual(texteDuRecit(monde.replace(/\/\/.*$/gm, '')), null, 'le grand monde de l\'île');
 });
 
