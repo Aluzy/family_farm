@@ -1008,11 +1008,8 @@
       "    villageois) ; ce qu'il adore, ce qu'il aime, ce qui lui manquait monte son bonheur cette nuit-là (BONHEUR) ;",
       "    ce qu'il déteste, il ne l'achète pas. Un villageois à son compte (F23 lot D) garde dans sa réserve COMMUN.GARDE_COMPTE",
       "    unités de chaque aliment de son produit (de quoi manger) et dépose la nuit le reste au coffre commun, à son nom ;",
-      "  - puis aux commerces (le lot 5) ;",
-      "  - enfin par le bac (IMPORT) : au passage du bac, qui a IMPORT.SEUIL pièces ou plus commande pour lui un objet qu'il",
-      "    adore (au prix de l'île × IMPORT.MARGE %, IMPORT.MIN au moins ; IMPORT.MAX unités au plus, en gardant IMPORT.GARDE",
-      "    pièces pour le coffre commun) : l'argent quitte l'île ; l'objet arrive au passage suivant (IMPORT.BONHEUR cette nuit-là ; ce",
-      "    qui se mange, il le mange).",
+      "  - puis aux commerces (le lot 5).",
+      "Rien ne s'achète hors de l'île : le bac emporte, il n'apporte rien (l'import des villageois est retiré).",
       "PHRASES : ce qu'il dit en arrivant au coffre commun ({objet} : ce qu'il vient prendre). Ce qu'il a acheté est gardé (v.achats :",
       "les ACHATS_GARDES derniers ; v.affaires : ses vêtements et ses meubles)."
     ],
@@ -1026,7 +1023,6 @@
         "meuble": ["meuble_chaise", "meuble_chevet", "meuble_table_basse", "meuble_tapis_1", "meuble_tapis_2", "meuble_tapis_3", "meuble_commode", "meuble_bibliotheque", "lanterne"],
         "lit": ["meuble_lit_adulte"]
       },
-      "IMPORT": { "SEUIL": 120, "MARGE": 150, "MIN": 30, "MAX": 4, "GARDE": 40, "BONHEUR": 5 },
       "PHRASES": [
         "Pour moi : {objet}, s'il te plaît.",
         "{objet} ! Juste ce qu'il me fallait.",

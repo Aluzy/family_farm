@@ -11,6 +11,7 @@ sessions/
 simulation.csv
 simulation-autonomie.svg
 simulation-bonheur.svg
+/labo-village/
 
 # Le site construit par scripts/build-site.mjs (publié par GitHub, jamais commité)
 _site/

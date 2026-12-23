@@ -110,7 +110,7 @@ function commercesHtml(T) {
   if (!T.commerces || !T.commerces.length) return '';
   const objets = (m) => Object.entries(m || {}).filter(([, n]) => n > 0).map(([o, n]) => `${formatNumber(n)} ${icone(o)}`).join(' ');
   const lignes = T.commerces.map((c) => `<tr class="tableau-ligne tableau-commerce">
-      <th scope="row" class="t-qui"><button type="button" class="tableau-qui" data-action="stage-open" data-window="commerce" title="La fenêtre du commerce"><span class="tableau-nom">${c.icone} ${escapeHtml(c.nom)}<span class="t-mini" aria-hidden="true">${escapeHtml(c.prenom)}</span></span></button></th>
+      <th scope="row" class="t-qui"><button type="button" class="tableau-qui" data-action="stage-open" data-window="commerce" data-commerce="${escapeHtml(c.id)}" title="La fenêtre du commerce"><span class="tableau-nom">${c.icone} ${escapeHtml(c.nom)}<span class="t-mini" aria-hidden="true">${escapeHtml(c.prenom)}</span></span></button></th>
       <td class="t-tache t-second">${formatNumber(c.lots)} lot${c.lots > 1 ? 's' : ''}${objets(c.fait) ? ` : <span class="tableau-objets">${objets(c.fait)}</span>` : ''}</td>
       <td class="t-num" title="Ce qu'il a payé à la ferme pour ses matières">${formatNumber(c.paye)}</td>
       <td class="t-num" title="Ce qu'il a vendu (à toi, aux villageois, au bac) et facturé à façon">${formatNumber(c.total)}</td>

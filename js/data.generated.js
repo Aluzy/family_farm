@@ -11536,7 +11536,6 @@ export const RAW_DATA = {
         ],
         "lit": ["meuble_lit_adulte"]
       },
-      "IMPORT": { "SEUIL": 120, "MARGE": 150, "MIN": 30, "MAX": 4, "GARDE": 40, "BONHEUR": 5 },
       "PHRASES": [
         "Pour moi : {objet}, s'il te plaît.",
         "{objet} ! Juste ce qu'il me fallait.",

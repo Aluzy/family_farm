@@ -19,6 +19,7 @@ import { clockHours, nightActive } from './clock.js';
 import { ajouterMeuble, furnitureCount, furnitureMax, meubleRefus } from './meubles.js';
 import { niveauPort } from './port.js';
 import { noterRevenu, projetBati } from './ile/economie.js';
+import { noterTransfert } from './mouvements.js';
 
 /* ---------- les commerces d'artisans (le chantier « l'île à bâtir », fiche I5a) ----------
 
@@ -801,6 +802,7 @@ function prendreMatieres(state, c, v, D, J) {
     if (!a || x.prix <= 0) continue;
     v.bourse = Math.max(0, entier(v.bourse) - x.prix);
     a.bourse = Math.max(0, entier(a.bourse)) + x.prix;
+    noterTransfert(state, v.id, a.id, x.prix, 'matiere');
     noterRevenu(state, a.id, x.prix);
     journalDuJour(e, jourDe(state)).ventes.villageois += x.prix;
     if (!objet(J.chez)) J.chez = {};
@@ -974,6 +976,7 @@ function verserAvance(state, v, k) {
   const a = entier(k.avance);
   if (a <= 0) return;
   v.bourse = Math.max(0, entier(v.bourse)) + a;
+  noterTransfert(state, 'joueur', v.id, a, 'commande', k.recette);
   noterRevenu(state, v.id, a);
   k.avance = 0;
 }
@@ -991,6 +994,7 @@ export function rembourserCommandes(state) {
       if (!('avance' in k)) {
         prix = entier(k.prix);
         if (a) a.bourse = Math.max(0, entier(a.bourse) - prix);
+        if (a) noterTransfert(state, a.id, 'joueur', prix, 'commande', k.recette);
       }
       if (prix > 0) earn(state, prix, `${nomCommerce(state, c)} : commande rendue (${minuscule(nom(r ? r.sortie : k.recette))})`);
       const x = { commerce: c.id, objet: r ? r.sortie : k.recette, prix };
@@ -1030,6 +1034,7 @@ export function acheterAuCommerce(state, id, o, n = 1) {
   }
   donnerAuJoueur(state, o, q);
   v.bourse = Math.max(0, entier(v.bourse)) + prix;
+  noterTransfert(state, 'joueur', v.id, prix, 'comptoir', o);
   noterRevenu(state, v.id, prix);
   journalDuJour(c, jourDe(state)).ventes.joueur += prix;
   return { ok: true, objet: o, n: q, prix };
@@ -1201,6 +1206,7 @@ export function acheterAuComptoir(state, vid, cid, o, teinte = null) {
   if (x) oterTeinte(c, o, teinte);
   v.bourse = entier(v.bourse) - prix;
   a.bourse = Math.max(0, entier(a.bourse)) + prix;
+  noterTransfert(state, v.id, a.id, prix, 'comptoir', o);
   noterRevenu(state, a.id, prix);
   v.achatCommerce = { jour, objet: o, commerce: c.id };
   if (envie === 'besoin' && pour === 'outil') v.entretien = jour;
@@ -1229,6 +1235,7 @@ export function vendreAuTouriste(state, cid, o, teinte = null) {
   }
   if (x) oterTeinte(c, o, teinte);
   a.bourse = Math.max(0, entier(a.bourse)) + prix;
+  noterTransfert(state, 'dehors', a.id, prix, 'touriste', o);
   noterRevenu(state, a.id, prix);
   const J = journalDuJour(c, jourDe(state));
   J.ventes.touristes = entier(J.ventes.touristes) + prix;
@@ -1298,6 +1305,7 @@ export function commercesAuBac(state, jour, vendu = null) {
     }
     if (pieces > 0) {
       v.bourse = Math.max(0, entier(v.bourse)) + pieces;
+      noterTransfert(state, 'dehors', v.id, pieces, 'bac');
       noterRevenu(state, v.id, pieces);
       journalDuJour(c, jour).ventes.bac += pieces;
       out[c.id] = pieces;

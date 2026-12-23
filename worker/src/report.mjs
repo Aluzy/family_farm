@@ -217,8 +217,8 @@ export const INTERFACE_ACTIONS = new Set([
   'liens-village', 'liens-foyer',
   // (fiche I7g : la chronique, ses notes, nommer)
   'chronique-open', 'chronique-note', 'noms-renommer', 'noms-autre',
-  // (fiche I5a : la fenêtre d'un commerce, ses onglets, un autre nom proposé)
-  'commerce-onglet', 'commerce-nom-autre',
+  // (fiche I5a : la fenêtre d'un commerce, un autre nom proposé)
+  'commerce-nom-autre',
   // (fiche I8a : les onglets de la fenêtre « L'île »)
   'ile-onglet',
   // (fiche I7f : la fenêtre du retour d'une partie d'avant passée sur l'île ; sa sauvegarde d'avant, téléchargée)

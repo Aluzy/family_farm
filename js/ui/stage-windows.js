@@ -64,7 +64,7 @@ import { renderBoite } from './boite.js';
 import { carteCuisineVillage, carteGardeManger } from './garde-manger.js';
 import { renderTonnelets } from './tonnelet.js';
 import { renderCommun } from './commun.js';
-import { commerceFenetreOk, renderCommerce, renderCommerceOnglets } from './commerce.js';
+import { cadreCommerce, commerceFenetreOk, renderCommerce, titreCommerce } from './commerce.js';
 import { caseCommun } from '../engine/bourse.js';
 import { tonneletsPoses } from '../engine/tonnelets.js';
 import { renderComposts } from './compost.js';
@@ -243,12 +243,15 @@ let fourTab = 'aliments';
 // Toutes sont dans le cadre bois des cartes (`bois: false` pour s'en passer), sauf celles des blocs qui ont le leur.
 //   nom      : le lieu, tel qu'il est écrit sur son étiquette ;
 //   detail   : complément du titre (niveau, emplacements) ;
+//   titre    : le titre écrit, s'il dépend de ce qui est montré (le nom du commerce) ; sinon l'icône et le nom ;
 //   sansTitre: le premier titre du contenu répète le titre de la fenêtre, il est masqué (CSS) ;
 //   onglets  : rangée d'onglets fixe, sous le titre ;
 //   ok       : la fenêtre (et son bâtiment sur la carte) existe-t-elle à ce stade de la partie ?
 //   cadre    : la fenêtre d'un bloc, dans la matière du bloc (le coffre, l'établi, la station d'arrosage, le
 //              réfrigérateur, le four, la cuisinière, l'armoire ; css/jeu.css
-//              « les fenêtres des blocs », scripts/ui/fenetres.py) : son haut, son corps qui s'allonge, son bas.
+//              « les fenêtres des blocs », scripts/ui/fenetres.py) : son haut, son corps qui s'allonge, son bas ; ou
+//              d'un lieu du village, `lieu-<lieu>` (les commerces, la banque de graines, la mairie, l'école ;
+//              « les fenêtres des lieux », scripts/ui/fenetres_lieux.py) ; une fonction s'il dépend de ce qui est montré.
 export const STAGE_WINDOWS = {
   maison: {
     nom: 'Maison', icone: '🏠', ok: () => true, haute: true, sansTitre: true,
@@ -293,12 +296,12 @@ export const STAGE_WINDOWS = {
   },
   // (l'île : la mairie, un appui sur son tableau en liège ; js/ui/mairie.js)
   // L'école et le restaurant (un appui sur le tableau noir ; sur un comptoir hors des commerces ouverts, stage.js)
-  ecole: { nom: "L'école", icone: '🏫', ok: () => true, bois: true, corps: () => renderEcole() },
+  ecole: { nom: "L'école", icone: '🏫', ok: () => true, flottante: true, cadre: 'lieu-ecole', corps: () => renderEcole() },
   restaurant: { nom: 'Le restaurant', icone: '🍲', ok: () => true, bois: true, corps: () => renderRestaurant() },
   // (la banque de graines : un appui sur son grainetier ; js/ui/banque.js)
-  banque: { nom: 'La banque de graines', icone: '🌱', ok: () => true, bois: true, corps: () => renderBanque() },
+  banque: { nom: 'La banque de graines', icone: '🌱', ok: () => true, flottante: true, cadre: 'lieu-banque', corps: () => renderBanque() },
   mairie: {
-    nom: 'La mairie', icone: '🏛️', ok: () => true, bois: true,
+    nom: 'La mairie', icone: '🏛️', ok: () => true, flottante: true, cadre: 'lieu-mairie',
     onglets: () => ongletsMairie(),
     corps: () => renderMairie(),
   },
@@ -381,10 +384,10 @@ export const STAGE_WINDOWS = {
     corps: () => renderCommun(),
   },
   // Un commerce d'artisan (l'île à bâtir, fiche I5a ; un appui sur son établi, son comptoir, son enseigne, ou la fiche
-  // de l'artisan) : ce qu'il fait aujourd'hui, ce qu'il a en vente, lui commander une pièce ; un onglet par commerce.
+  // de l'artisan) : ce qu'il fait aujourd'hui, ce qu'il a en vente, lui commander une pièce. Un seul commerce à la fois,
+  // dans la matière de son métier (son cadre, `lieu-<sorte>`) ; on passe à un autre par le sien, sur la carte.
   commerce: {
-    nom: 'Commerce', icone: '🏪', ok: () => commerceFenetreOk(), bois: true,
-    onglets: () => renderCommerceOnglets(),
+    nom: 'Commerce', icone: '🏪', ok: () => commerceFenetreOk(), flottante: true, cadre: () => cadreCommerce(), titre: () => titreCommerce(),
     corps: () => renderCommerce(),
   },
   // Les bacs à compost posés dehors (un appui sur l'un d'eux) : ce qu'ils contiennent, y jeter des aliments.
@@ -495,18 +498,20 @@ export function renderStageWindow() {
   if (stageWindowShown === null) windowFocusBack = rememberFocus();
   const detail = w.detail ? w.detail() : '';
   const onglets = w.onglets && !windowLocked(stageWindow) ? w.onglets() : '';
+  // (le cadre : la matière d'un bloc ou d'un lieu ; une fonction pour le commerce, qui prend celle de son métier)
+  const cadre = typeof w.cadre === 'function' ? w.cadre() : w.cadre;
   morph(root, `
     <div class="window-layer${w.flottante ? ' flottante' : ''}">
       <div class="window-backdrop" data-action="stage-close"></div>
-      <section class="stage-window ${w.flottante ? 'flottante' : w.haute ? 'tall' : 'half'}${w.cadre ? ` cadre cadre-${w.cadre}` : w.bois === false ? '' : ' bois'}" role="dialog" aria-modal="true" aria-labelledby="stage-window-title">
+      <section class="stage-window ${w.flottante ? 'flottante' : w.haute ? 'tall' : 'half'}${cadre ? ` cadre cadre-${cadre}` : w.bois === false ? '' : ' bois'}" role="dialog" aria-modal="true" aria-labelledby="stage-window-title">
         <header class="window-head">
-          ${w.enTete ? `<h2 id="stage-window-title" class="visually-hidden">${w.nom}</h2>${w.enTete()}` : `<h2 id="stage-window-title"><span aria-hidden="true">${w.icone}</span> ${w.nom}${detail ? `<span class="window-detail"> · ${detail}</span>` : ''}</h2>`}
+          ${w.enTete ? `<h2 id="stage-window-title" class="visually-hidden">${w.nom}</h2>${w.enTete()}` : `<h2 id="stage-window-title">${w.titre ? w.titre() : `<span aria-hidden="true">${w.icone}</span> ${w.nom}`}${detail ? `<span class="window-detail"> · ${detail}</span>` : ''}</h2>`}
           ${stageWindow !== 'chapitres' && !w.enTete ? '<button type="button" class="icon-btn window-chapter" data-action="stage-open" data-window="chapitres" aria-label="Voir le palier de l\'île en cours" title="L\'île">🏝️</button>' : ''}
           <button type="button" class="icon-btn" id="stage-window-close" data-action="stage-close" aria-label="Fermer" title="Fermer">✕</button>
         </header>
         ${onglets ? `<div class="window-tabs">${onglets}</div>` : ''}
         <div class="window-body${w.sansTitre ? ' sans-titre' : ''}">${windowLocked(stageWindow) ? lockedBody(stageWindow) : w.corps()}</div>
-        ${w.cadre ? '<div class="cadre-bas" aria-hidden="true"></div>' : ''}
+        ${cadre ? '<div class="cadre-bas" aria-hidden="true"></div>' : ''}
       </section>
     </div>`);
   // Autre fenêtre ou autre onglet : le contenu repart du haut ; à l'ouverture, le focus va sur ✕.

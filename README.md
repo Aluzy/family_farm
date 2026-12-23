@@ -516,6 +516,18 @@ même joueur est disponible dans le mode test (bouton « Simuler 60 nuits »). L
 script écrit `simulation.csv` et `simulation-bonheur.svg` dans le dossier
 courant (ignorés par git).
 
+### Labo du village (économie)
+
+```sh
+node scripts/labo-village.mjs                      # tous les scénarios
+node scripts/labo-village.mjs --scenario employes --nuits 40 --graines 1,2
+```
+
+Simule des villages (scénarios de `scripts/labo-village/scenarios.json` : traits, tâches, arrivées, conduite du
+joueur, réglages) avec le moteur du jeu et écrit dans `labo-village/` (ignoré par git) un rapport HTML (d'où vient
+l'argent des villageois, où il va, les bourses au fil des jours, les commerces, la chronique et les constats
+d'équilibre), `jours.csv` et `resume.json`. Voir `docs/jeu.md`.
+
 ### Mesure des touches (fluidité)
 
 ```sh

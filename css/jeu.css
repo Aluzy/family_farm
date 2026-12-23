@@ -4942,3 +4942,100 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .ardoise-picto.toi { background-position-x: -28px; }
 .ardoise-moi { margin: 10px 0 2px; text-align: center; color: #fae278; font-size: 0.9rem; }
 .ardoise-soiree, .ardoise-note { margin: 4px 0 0; text-align: center; color: #b8c8bc; font-size: 0.8rem; }
+
+/* ---------- Les fenêtres des lieux du village (scripts/ui/fenetres_lieux.py, assets/ui/lieu_*.png) ----------
+   Chaque commerce dans la matière de son métier (la fenêtre du commerce prend le cadre du commerce montré,
+   js/ui/commerce.js cadreCommerce), la banque de graines, la mairie et l'école : un haut, un corps qui s'allonge, un
+   bas, comme les fenêtres des blocs ; les cartes sur un panneau à 9 morceaux (--panneau), les cases dans la matière
+   du lieu. Les couleurs : le texte sur le fond (--text…), le texte des cartes (--carte…), les boutons (--btn…). */
+.stage-window.cadre[class*='cadre-lieu-'] { --haut-h: 64px; --tete: 12px 12px 0 18px; --titre: var(--text); --titre-ombre: var(--ombre-texte); }
+.stage-window.cadre[class*='cadre-lieu-'] .window-body { padding: 6px 18px 8px; }
+.stage-window.cadre[class*='cadre-lieu-'] .window-head h2 {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--titre); text-shadow: 0 2px 0 var(--titre-ombre), 1px 0 0 var(--titre-ombre);
+}
+/* (un haut trop chargé, le store, le capitonné : le titre sur une étiquette crème) */
+.stage-window.cadre:is(.cadre-lieu-epicerie, .cadre-lieu-mercerie) .window-head h2 {
+  padding: 2px 8px; border: 2px solid #1c0d06; border-radius: 6px; background: #fbf3e2;
+  box-shadow: inset -2px -2px 0 #d8c4a0; color: #2a1608; text-shadow: none;
+}
+.stage-window.cadre[class*='cadre-lieu-'] .window-body { text-shadow: 0 1px 0 var(--ombre-texte); }
+.stage-window.cadre[class*='cadre-lieu-'] .card {
+  margin-bottom: 2px; padding: 0 2px; border: 16px solid transparent; border-image: var(--panneau) 8 fill / 16px / 0 repeat;
+  color: var(--carte); text-shadow: none; image-rendering: pixelated;
+}
+.stage-window.cadre[class*='cadre-lieu-'] .card :is(.card-title, h3, strong, td, th, li, p, label) { color: var(--carte); }
+.stage-window.cadre[class*='cadre-lieu-'] .card :is(.muted, .hint, small) { color: var(--carte-doux); }
+.stage-window.cadre[class*='cadre-lieu-'] :is(.btn, .window-head .icon-btn, .subtab-btn.active) {
+  background: var(--btn); color: var(--btn-texte); border: 2px solid #1c0d06; text-shadow: none;
+  box-shadow: inset 2px 2px 0 var(--btn-clair), inset -2px -2px 0 var(--btn-sombre);
+}
+.stage-window.cadre[class*='cadre-lieu-'] .subtab-btn { min-height: 36px; border: 2px solid #1c0d06; border-radius: 6px; background: var(--onglet); color: var(--onglet-texte); text-shadow: none; }
+.stage-window.cadre[class*='cadre-lieu-'] :is(.inv-slot, .item-icon) { border: 0; border-radius: 0; box-shadow: none; background: var(--case) 0 0 / 48px 48px; image-rendering: pixelated; }
+.stage-window.cadre[class*='cadre-lieu-'] .item-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; }
+.stage-window.cadre[class*='cadre-lieu-'] .prep-encours { border: 0; background: rgba(0, 0, 0, 0.12); }
+.stage-window.cadre[class*='cadre-lieu-'] .bar { border-color: #1c0d06; background: rgba(0, 0, 0, 0.3); }
+.stage-window.cadre[class*='cadre-lieu-'] .bar-fill { background: var(--btn); }
+.stage-window.cadre[class*='cadre-lieu-'] .commerce-volet > summary { border-color: #1c0d06; background: var(--btn); }
+.stage-window.cadre[class*='cadre-lieu-'] :is(.commerce-recette, table, th, td) { border-color: var(--trait); }
+.stage-window.cadre[class*='cadre-lieu-'] :is(.chip, .fiche-pastille) { border-color: rgba(28, 13, 6, 0.5); background: rgba(28, 13, 6, 0.2); color: inherit; text-shadow: none; }
+/* (un lieu sombre : le texte clair partout, cartes comprises ; un lieu clair : le texte foncé, le titre sur le haut) */
+.stage-window.cadre-lieu-forge {
+  --haut: url('../assets/ui/lieu_forge_haut.png'); --corps: url('../assets/ui/lieu_forge_corps.png'); --corps-h: 40px;
+  --bas: url('../assets/ui/lieu_forge_bas.png'); --bas-h: 60px; --case: url('../assets/ui/lieu_forge_case.png'); --panneau: url('../assets/ui/lieu_forge_panneau.png');
+  --text: #fbe6cc; --text-muted: #e9b48a; --ombre-texte: #160a08; --carte: #fbe6cc; --carte-doux: #d8b08c; --trait: rgba(255, 220, 180, 0.18);
+  --btn: #e07a2c; --btn-clair: #ffc078; --btn-sombre: #8a3a10; --btn-texte: #2a1206; --onglet: rgba(22, 10, 8, 0.55); --onglet-texte: #fbe6cc;
+}
+.stage-window.cadre-lieu-scierie {
+  --haut: url('../assets/ui/lieu_scierie_haut.png'); --corps: url('../assets/ui/lieu_scierie_corps.png'); --corps-h: 40px;
+  --bas: url('../assets/ui/lieu_scierie_bas.png'); --bas-h: 64px; --case: url('../assets/ui/lieu_scierie_case.png'); --panneau: url('../assets/ui/lieu_scierie_panneau.png');
+  --text: #2a1608; --text-muted: #5a3a1a; --ombre-texte: rgba(255, 236, 200, 0.5); --titre: #2a1608; --titre-ombre: #f8dca4;
+  --carte: #2a1a0c; --carte-doux: #6a5030; --trait: rgba(60, 30, 10, 0.2);
+  --btn: #d6a84a; --btn-clair: #f4d488; --btn-sombre: #8a5a1c; --btn-texte: #2a1608; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #2a1608;
+}
+.stage-window.cadre-lieu-boulangerie {
+  --haut: url('../assets/ui/lieu_boulangerie_haut.png'); --corps: url('../assets/ui/lieu_boulangerie_corps.png'); --corps-h: 40px;
+  --bas: url('../assets/ui/lieu_boulangerie_bas.png'); --bas-h: 60px; --case: url('../assets/ui/lieu_boulangerie_case.png'); --panneau: url('../assets/ui/lieu_boulangerie_panneau.png');
+  --text: #3a2010; --text-muted: #7a5030; --ombre-texte: rgba(255, 250, 240, 0.6); --titre: #3a1608; --titre-ombre: #fff2e0;
+  --carte: #2a1a0c; --carte-doux: #6a5030; --trait: rgba(60, 30, 10, 0.2);
+  --btn: #e07a2c; --btn-clair: #ffc078; --btn-sombre: #8a3a10; --btn-texte: #2a1206; --onglet: rgba(255, 250, 240, 0.7); --onglet-texte: #3a2010;
+}
+.stage-window.cadre-lieu-fromagerie {
+  --haut: url('../assets/ui/lieu_fromagerie_haut.png'); --corps: url('../assets/ui/lieu_fromagerie_corps.png'); --corps-h: 36px;
+  --bas: url('../assets/ui/lieu_fromagerie_bas.png'); --bas-h: 60px; --case: url('../assets/ui/lieu_fromagerie_case.png'); --panneau: url('../assets/ui/lieu_fromagerie_panneau.png');
+  --text: #eef0f4; --text-muted: #b8c4d4; --ombre-texte: #0a0e18; --carte: #eef0f4; --carte-doux: #b8c4d4; --trait: rgba(220, 230, 255, 0.18);
+  --btn: #e0b050; --btn-clair: #fff0a8; --btn-sombre: #8a6018; --btn-texte: #2a1a06; --onglet: rgba(10, 14, 24, 0.55); --onglet-texte: #eef0f4;
+}
+.stage-window.cadre-lieu-mercerie {
+  --haut: url('../assets/ui/lieu_mercerie_haut.png'); --corps: url('../assets/ui/lieu_mercerie_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/lieu_mercerie_bas.png'); --bas-h: 60px; --case: url('../assets/ui/lieu_mercerie_case.png'); --panneau: url('../assets/ui/lieu_mercerie_panneau.png');
+  --text: #4a1a30; --text-muted: #7a4a5a; --ombre-texte: rgba(255, 250, 252, 0.6); --titre: #fff4f8; --titre-ombre: #6a1838;
+  --carte: #4a1a30; --carte-doux: #7a4a5a; --trait: rgba(106, 24, 56, 0.2);
+  --btn: #d87094; --btn-clair: #f8b8cc; --btn-sombre: #7a2a48; --btn-texte: #fff4f8; --onglet: rgba(255, 250, 252, 0.8); --onglet-texte: #4a1a30;
+}
+.stage-window.cadre-lieu-epicerie {
+  --haut: url('../assets/ui/lieu_epicerie_haut.png'); --corps: url('../assets/ui/lieu_epicerie_corps.png'); --corps-h: 64px;
+  --bas: url('../assets/ui/lieu_epicerie_bas.png'); --bas-h: 68px; --case: url('../assets/ui/lieu_epicerie_case.png'); --panneau: url('../assets/ui/lieu_epicerie_panneau.png');
+  --text: #13302a; --text-muted: #2e5a50; --ombre-texte: rgba(230, 246, 238, 0.5); --titre: #fffaf0; --titre-ombre: #6a1410;
+  --carte: #2a1a0c; --carte-doux: #6a5030; --trait: rgba(106, 20, 16, 0.2);
+  --btn: #c8483a; --btn-clair: #f09080; --btn-sombre: #6a1810; --btn-texte: #fff4ec; --onglet: rgba(255, 250, 240, 0.7); --onglet-texte: #13302a;
+}
+.stage-window.cadre-lieu-banque {
+  --haut: url('../assets/ui/lieu_banque_haut.png'); --corps: url('../assets/ui/lieu_banque_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/lieu_banque_bas.png'); --bas-h: 44px; --case: url('../assets/ui/lieu_banque_case.png'); --panneau: url('../assets/ui/lieu_banque_panneau.png');
+  --text: #fbe8c8; --text-muted: #e0c49a; --ombre-texte: #1c0d06; --carte: #2a1a0c; --carte-doux: #6a5030; --trait: rgba(60, 30, 10, 0.2);
+  --btn: #e0b050; --btn-clair: #fff0a8; --btn-sombre: #8a6018; --btn-texte: #2a1a06; --onglet: rgba(28, 13, 6, 0.5); --onglet-texte: #fbe8c8;
+}
+.stage-window.cadre-lieu-mairie {
+  --haut: url('../assets/ui/lieu_mairie_haut.png'); --corps: url('../assets/ui/lieu_mairie_corps.png'); --corps-h: 64px;
+  --bas: url('../assets/ui/lieu_mairie_bas.png'); --bas-h: 64px; --case: url('../assets/ui/lieu_mairie_case.png'); --panneau: url('../assets/ui/lieu_mairie_panneau.png');
+  --text: #fbe6d0; --text-muted: #e4c0a4; --ombre-texte: #1a0806; --carte: #2a1a0c; --carte-doux: #6a5030; --trait: rgba(60, 30, 10, 0.2);
+  --btn: #e0b050; --btn-clair: #fff0a8; --btn-sombre: #8a6018; --btn-texte: #2a1a06; --onglet: rgba(26, 8, 6, 0.5); --onglet-texte: #fbe6d0;
+}
+.stage-window.cadre-lieu-ecole {
+  --haut: url('../assets/ui/lieu_ecole_haut.png'); --corps: url('../assets/ui/lieu_ecole_corps.png'); --corps-h: 32px;
+  --bas: url('../assets/ui/lieu_ecole_bas.png'); --bas-h: 44px; --case: url('../assets/ui/lieu_ecole_case.png'); --panneau: url('../assets/ui/lieu_ecole_panneau.png');
+  --text: #1a2a6a; --text-muted: #4a5a8a; --ombre-texte: rgba(255, 255, 255, 0.7); --titre: #ffffff; --titre-ombre: #0e2050;
+  --carte: #1a2a6a; --carte-doux: #4a5a8a; --trait: rgba(26, 42, 106, 0.2);
+  --btn: #4a78c0; --btn-clair: #9cc0f0; --btn-sombre: #1c3468; --btn-texte: #f4f8ff; --onglet: rgba(255, 255, 255, 0.85); --onglet-texte: #1a2a6a;
+}

@@ -13,7 +13,7 @@ import { villageoisDe, trouverVillageois } from './villageois.js';
 import { journeeDuVillage } from './villageois-journee.js';
 import { blocBloque, casesCouvertes, memoEnLot, parBlocs } from './blocs.js';
 import { noterRevenu } from './ile/economie.js';
-import { niveauPort } from './port.js';
+import { noterTransfert } from './mouvements.js';
 
 
 /* ---------- la part, la bourse et l'étal (le chantier « l'île à bâtir », fiche I4) ----------
@@ -38,18 +38,16 @@ import { niveauPort } from './port.js';
      créneau (avancerAchats, à chaque pas de la ferme ; la nuit fait celui qu'on n'a pas vu : achatsNuit). L'objet
      quitte le coffre commun, ses pièces vont au déposant (« Coffre commun : … »), son plaisir monte sa cible de bonheur
      cette nuit-là (v.plaisir : BONHEUR.adore, aime, besoin) ;
-   - puis aux commerces (le lot 5) ;
-   - enfin par le bac (IMPORT) : au passage du bac, qui a IMPORT.SEUIL pièces ou plus commande pour lui un objet qu'il
-     adore (le prix de l'île × MARGE %, MIN au moins ; IMPORT.MAX au plus, sans descendre sous IMPORT.GARDE pièces) :
-     l'argent quitte l'île ; l'objet arrive au passage suivant (v.commande ; ce qui se mange va à ses provisions, le
-     reste à ses affaires), et son plaisir (IMPORT.BONHEUR) cette nuit-là.
+   - puis aux commerces (le lot 5).
+   Rien ne s'achète hors de l'île : le bac emporte, il n'apporte rien (l'import des villageois est retiré ; une commande
+   d'une ancienne partie est remboursée au passage du bac).
 
    Ce qui se mange, il le mange (v.provisions : à son prochain repas, avant la boîte commune ; J.siens, que le tableau
    ne compte pas : il l'a payé).
 
    Ce que la partie garde (format 93) : v.panier ({ objet: n }), v.reste (pièces), v.achat ({ jour, objet } : son achat
    du jour), v.achats ([{ jour, objet, prix, ou ('commun' | 'bac'), l'étal d'avant : 'etal' }] : les ACHATS_GARDES derniers), v.affaires ({ objet:
-   n } : ses vêtements et ses meubles), v.provisions ({ objet: n } : ce qu'il s'est acheté à manger), v.commande ({ objet, n, prix (pour tout), arrive } ou null), v.plaisir ({ jour, bonheur } ou
+   n } : ses vêtements et ses meubles), v.provisions ({ objet: n } : ce qu'il s'est acheté à manger), v.plaisir ({ jour, bonheur } ou
    null), v.vente ({ jour, pieces } : la dernière vente de son panier) ; state.commun. Des entiers partout.
    Les tests : tests/engine/village-bourse.test.mjs. */
 
@@ -155,6 +153,7 @@ export function acheterAuVillageois(state, id, o, n = 1) {
   if (v.panier[o] <= 0) delete v.panier[o];
   addItem(state, o, k);
   v.bourse = Math.max(0, entier(v.bourse)) + prix;
+  noterTransfert(state, 'joueur', v.id, prix, 'panier', o);
   noterRevenu(state, v.id, prix);
   return { ok: true, objet: o, quantite: k, prix };
 }
@@ -206,6 +205,7 @@ export function ventesEntreVillageois(state, jour = jourDe(state)) {
     if (w.panier[o] <= 0) delete w.panier[o];
     v.bourse = entier(v.bourse) - p;
     w.bourse = Math.max(0, entier(w.bourse)) + p;
+    noterTransfert(state, v.id, w.id, p, 'panier', o);
     noterRevenu(state, w.id, p);
     v.achat = { jour, objet: o };
     noterAchat(v, { jour, objet: o, prix: p, ou: 'villageois', vendeur: w.id });
@@ -256,17 +256,6 @@ export function valeurPanier(v) {
 
 const rngDe = (cle) => mulberry32(hache(cle));
 
-// Ce qu'il adore et qui se commande : [objet], dans l'ordre.
-function adores(v) {
-  return Object.entries(objet(v.gouts) ? v.gouts : {}).filter(([o, g]) => g === 'adore' && valeurIle(o) > 0).map(([o]) => o).sort();
-}
-
-// Le prix d'un import pour lui (IMPORT : le prix de l'île × MARGE %, MIN au moins).
-export function prixImport(o) {
-  const I = BO().IMPORT || {};
-  return Math.max(entier(I.MIN), Math.floor((valeurIle(o) * entier(I.MARGE || 100)) / 100));
-}
-
 // Le plaisir d'aujourd'hui (une cible de bonheur de plus, cette nuit).
 function plaisir(v, jour, n) {
   if (!(n > 0)) return;
@@ -287,50 +276,28 @@ function noterAchat(v, x) {
 }
 
 // L'arrivée du bac du jour `jour` (bac.js, arriveeDuBac) : le panier de chacun se vend pour lui (sa bourse ; les objets
-// partent dans les caisses du bac : `vendu`), sa commande arrive, et qui a de quoi en passe une. → { ventes ({ id:
-// pieces }), commandes ({ id: objet }), livrees ({ id: objet }) }.
+// partent dans les caisses du bac : `vendu`). → { ventes ({ id: pieces }) }.
 export function vendrePaniers(state, jour, vendu = null) {
-  const out = { ventes: {}, commandes: {}, livrees: {} };
-  // (sa commande arrive au passage suivant : tous les BAC.PERIODE jours, ou le lendemain avec le voilier quotidien)
-  const B = (DATA.PORT && DATA.PORT.BAC) || {}, I = BO().IMPORT || {};
-  const per = niveauPort(state) >= (B.QUOTIDIEN || Infinity) ? 1 : Math.max(1, Math.floor(Number(B.PERIODE) || 1));
+  const out = { ventes: {} };
   for (const v of villageoisDe(state)) {
     if (v.enfant) continue;
     const pieces = valeurPanier(v);
     if (pieces > 0) {
       v.bourse = Math.max(0, entier(v.bourse)) + pieces;
+      noterTransfert(state, 'dehors', v.id, pieces, 'bac');
       noterRevenu(state, v.id, pieces);
       if (vendu) for (const [o, n] of Object.entries(v.panier)) if (n > 0) vendu[o] = (vendu[o] || 0) + n;
       v.vente = { jour, pieces };
       out.ventes[v.id] = pieces;
     }
     v.panier = {};
-    // (sa commande du passage d'avant arrive : son plaisir)
-    if (objet(v.commande) && v.commande.arrive <= jour) {
-      const c = v.commande, n = Math.max(1, entier(c.n) || 1);
-      noterAchat(v, { jour, objet: c.objet, prix: c.prix, ou: 'bac' });
-      plaisir(v, jour, entier(I.BONHEUR));
-      // (ce qui se mange : ses provisions ; le reste, ses affaires)
-      const sac = DATA.OBJETS[c.objet] && DATA.OBJETS[c.objet].energie > 0 ? 'provisions' : 'affaires';
-      if (!objet(v[sac])) v[sac] = {};
-      v[sac][c.objet] = (v[sac][c.objet] || 0) + n;
-      out.livrees[v.id] = c.objet;
-      v.commande = null;
+    // (une commande au bac d'une partie d'avant le retrait de l'import : remboursée)
+    if (objet(v.commande)) {
+      const prix = Math.max(0, entier(v.commande.prix));
+      v.bourse = entier(v.bourse) + prix;
+      noterTransfert(state, 'dehors', v.id, prix, 'remboursement');
     }
-    // (une commande à lui : un objet qu'il adore, IMPORT.MAX au plus, sans descendre sous IMPORT.GARDE ; l'argent quitte
-    // l'île)
-    if (!v.commande && bourseLibre(state, v) >= entier(I.SEUIL) && I.SEUIL > 0) {
-      const l = adores(v);
-      if (!l.length) continue;
-      const o = l[Math.floor(rngDe(`${farmSeed(state) || 'ile'}:import:${v.id}:${jour}`)() * l.length)];
-      const prix = prixImport(o);
-      const n = prix > 0 ? Math.min(Math.max(1, entier(I.MAX) || 1), Math.floor((bourseLibre(state, v) - entier(I.GARDE)) / prix)) : 0;
-      if (n > 0) {
-        v.bourse = entier(v.bourse) - n * prix;
-        v.commande = { objet: o, n, prix: n * prix, arrive: jour + per };
-        out.commandes[v.id] = o;
-      }
-    }
+    delete v.commande;
   }
   return out;
 }
@@ -454,8 +421,9 @@ function tirerDuCommun(state, o, n, garde = () => true) {
 }
 
 // Paie `prix` au déposant `par` (le joueur, ou un villageois ; parti de l'île : la bourse du village le garde).
-function payerDeposant(state, par, prix, o) {
+function payerDeposant(state, par, prix, o, de = null, poste = 'commun') {
   if (!(prix > 0)) return;
+  if (de) noterTransfert(state, de, objet(state.economie) && par !== 'joueur' && !trouverVillageois(state, par) ? 'village' : par, prix, poste, o);
   if (par === 'joueur') {
     earn(state, prix, `Coffre commun : ${nom(o)}`);
     noterRevenu(state, 'joueur', prix);
@@ -485,7 +453,7 @@ export function joueurAcheteAuCommun(state, o, n = 1) {
   if (!canPay(state, q * p)) return fail(NO_COINS);
   const pris = tirerDuCommun(state, o, q, (par) => par !== 'joueur');
   pay(state, q * p, `Coffre commun : ${nom(o)}`);
-  for (const x of pris) payerDeposant(state, x.par, x.n * p, o);
+  for (const x of pris) payerDeposant(state, x.par, x.n * p, o, 'joueur');
   addItem(state, o, q);
   return { ok: true, objet: o, n: q, prix: q * p };
 }
@@ -502,7 +470,7 @@ export function devisAuCommun(state, par, o, n) {
 // plus anciens d'abord ; chaque déposant est payé (le joueur, un villageois). L'acheteur paie de sa bourse ou de sa caisse
 // (l'appelant la débite). → { prix (payé en tout), joueur (ce qui en est allé au joueur) }, ou null (il n'y en a pas
 // assez : rien n'est pris).
-export function prendreAuCommun(state, par, o, n) {
+export function prendreAuCommun(state, par, o, n, poste = 'matiere') {
   const q = Math.max(0, Math.floor(Number(n)) || 0), prix = devisAuCommun(state, par, o, q);
   if (prix === null) return null;
   const siens = Math.min(q, auCommun(state, o, { seul: par }));
@@ -510,7 +478,7 @@ export function prendreAuCommun(state, par, o, n) {
   const p = prixCommun(o);
   let joueur = 0;
   for (const x of q - siens > 0 ? tirerDuCommun(state, o, q - siens, (y) => y !== par) : []) {
-    payerDeposant(state, x.par, x.n * p, o);
+    payerDeposant(state, x.par, x.n * p, o, par, poste);
     if (x.par === 'joueur') joueur += x.n * p;
   }
   return { prix, joueur };
@@ -624,7 +592,7 @@ export function acheterAuCommun(state, id, o) {
   if (bourseLibre(state, v) < prix) return fail('Pas assez dans sa bourse.');
   const [pris] = tirerDuCommun(state, o, 1, (par) => par !== v.id);
   v.bourse = entier(v.bourse) - prix;
-  payerDeposant(state, pris.par, prix, o);
+  payerDeposant(state, pris.par, prix, o, v.id);
   v.achat = { jour, objet: o };
   noterAchat(v, { jour, objet: o, prix, ou: 'commun' });
   rangerAchatVillageois(v, o, envie);
@@ -706,7 +674,7 @@ export function prendreAvisCommun(state) {
   return out;
 }
 
-// Sa bourse, pour la fiche : { bourse, panier ([{ objet, n }]), valeurPanier, reste, achats, commande, vente, affaires }.
+// Sa bourse, pour la fiche : { bourse, panier ([{ objet, n }]), valeurPanier, reste, achats, vente, affaires }.
 export function bourseDe(state, id) {
   const v = trouverVillageois(state, id);
   if (!v) return null;
@@ -715,7 +683,6 @@ export function bourseDe(state, id) {
     panier: Object.entries(objet(v.panier) ? v.panier : {}).filter(([o, n]) => n > 0 && DATA.OBJETS[o]).map(([o, n]) => ({ objet: o, n })),
     valeurPanier: valeurPanier(v), reste: Math.max(0, entier(v.reste)),
     achats: Array.isArray(v.achats) ? [...v.achats].reverse() : [],
-    commande: objet(v.commande) ? { ...v.commande } : null,
     vente: objet(v.vente) ? { ...v.vente } : null,
     affaires: objet(v.affaires) ? { ...v.affaires } : {},
     part: partPct(),

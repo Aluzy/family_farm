@@ -117,7 +117,7 @@ export function batirCoffreMaison(state, v) {
   }
   if (prix > bourseLibre(state, v)) return fail('Pas assez dans sa bourse.');
   for (const [o, n] of Object.entries(M)) {
-    const x = prendreAuCommun(state, v.id, o, n);
+    const x = prendreAuCommun(state, v.id, o, n, 'coffre');
     if (x) v.bourse = entier(v.bourse) - x.prix;
   }
   if (!state.blocs) state.blocs = {};
@@ -435,7 +435,7 @@ export function agrandirCoffreMaison(state, v, t) {
   }
   if (prix > bourseLibre(state, v)) return fail('Pas assez dans sa bourse.');
   for (const [o, n] of Object.entries(r.entrees)) {
-    const x = prendreAuCommun(state, v.id, o, n);
+    const x = prendreAuCommun(state, v.id, o, n, 'coffre');
     if (x) v.bourse = entier(v.bourse) - x.prix;
   }
   k.niveau = r.niveau;
