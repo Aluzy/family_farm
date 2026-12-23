@@ -678,7 +678,7 @@
     // dans le voile de l'heure (CarteKit.voile, eclaire : une flaque sur l'herbe, cyan ou chaude, et
     // la lueur de la vitre), qui vacille un peu ; un petit halo par-dessus (WebGL).
     // Les surcouches animées d'un décor (C : BLOCS_CARTE.fontaine, l'eau qui coule ; BLOCS_CARTE.ornement, les
-    // pétales qui tombent ; BLOCS_CARTE.sapin, ses guirlandes ; BLOCS_CARTE.citrouilles, la bougie ; C.dessins, ou
+    // pétales qui tombent ; BLOCS_CARTE.sapin, ses guirlandes ; BLOCS_CARTE.citrouilles, la bougie ; BLOCS_CARTE.bulles, les bulles de la machine ; C.dessins, ou
     // C.prefixe et C.modeles : quels dessins, dans quelle rangée) : jour et nuit, une image par-dessus le décor, au même endroit, sa rangée selon le
     // modèle, défile ; fixe en mode réduit.
     stepSurcouches(liste, C, dt) {
@@ -754,7 +754,7 @@
       // (les lampes de chevet, en bas et à l'étage : BLOCS_CARTE.lampeChevet)
       // (le perf, lot 4 : les blocs parcourus une seule fois par image pour toutes ces listes, et non sept fois)
       const LC = BLOCS_CARTE.lampeChevet, lampes = [], forges = [], cheminees = [], animes = this.etablisAnimes();
-      const SURC = [BLOCS_CARTE.fontaine, BLOCS_CARTE.ornement, BLOCS_CARTE.sapin, BLOCS_CARTE.citrouilles], surc = SURC.map(() => []);
+      const SURC = [BLOCS_CARTE.fontaine, BLOCS_CARTE.ornement, BLOCS_CARTE.sapin, BLOCS_CARTE.citrouilles, BLOCS_CARTE.bulles], surc = SURC.map(() => []);
       for (const e of (this.blocks || new Map()).values()) {
         if (!e.img) continue;
         const d = String(e.dessin || '');

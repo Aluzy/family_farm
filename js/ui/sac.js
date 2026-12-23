@@ -15,6 +15,7 @@ import { executer } from './commandes.js';
 import { caseDuPersonnage } from './position.js';
 import { persistState } from './storage.js';
 import { coffresAPortee, rayonRanger } from './coffre.js';
+import { son } from './son.js';
 
 /* ---------- le sac, en bas à gauche de la carte (docs/jeu.md F21) ----------
    Le dessin du sac 🎒, posé à même l'écran (sans rond), avec les cases prises. Un appui ouvre directement la sacoche
@@ -164,6 +165,7 @@ registerActions({
   'sac-centre': () => {
     sacOuvert = sacOuvert ? false : 'tout';
     if (sacOuvert) fermerRoueOutils();
+    son(sacOuvert ? 'sac_ouvre' : 'sac_ferme'); // (la boucle de laiton et le rabat de cuir)
     refresh();
   },
   // Tout le sac : la sacoche (la même action pour ce qu'on y touche, le rapport quotidien la compte d'un bloc).
@@ -180,7 +182,10 @@ registerActions({
         return;
       }
       sacChoisi = d.item;
-    } else sacOuvert = d.vue === 'graines' ? 'graines' : 'tout';
+    } else {
+      if (!sacOuvert) son('sac_ouvre');
+      sacOuvert = d.vue === 'graines' ? 'graines' : 'tout';
+    }
     refresh();
   },
   // (depuis la fiche d'un objet : js/ui/inventaire.js)

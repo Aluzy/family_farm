@@ -125,6 +125,7 @@
         L.spritesheet(F.C.BLOCS_CARTE.ornement.key, v(F.C.BLOCS_CARTE.ornement.file), F.C.BLOCS_CARTE.ornement.frame);
         L.spritesheet(F.C.BLOCS_CARTE.sapin.key, v(F.C.BLOCS_CARTE.sapin.file), F.C.BLOCS_CARTE.sapin.frame);
         L.spritesheet(F.C.BLOCS_CARTE.citrouilles.key, v(F.C.BLOCS_CARTE.citrouilles.file), F.C.BLOCS_CARTE.citrouilles.frame);
+        L.spritesheet(F.C.BLOCS_CARTE.bulles.key, v(F.C.BLOCS_CARTE.bulles.file), F.C.BLOCS_CARTE.bulles.frame);
         A.feuille(this, F.C.BLOCS_CARTE.grimpants.key, F.C.BLOCS_CARTE.grimpants.file, F.C.BLOCS_CARTE.grimpants.frame, v);
         L.spritesheet(F.C.BLOCS_CARTE.clotures.key, v(F.C.BLOCS_CARTE.clotures.file), F.C.BLOCS_CARTE.clotures.frame);
         A.feuille(this, F.C.BLOCS_CARTE.portails.key, F.C.BLOCS_CARTE.portails.file, F.C.BLOCS_CARTE.portails.frame, v);
@@ -144,7 +145,8 @@
         A.feuille(this, TALL_GRASS.fleurs.key, TALL_GRASS.fleurs.file, TALL_GRASS.frame, v);
         A.feuille(this, WELL.key, WELL.file, WELL.frame, v);
         L.image(WELL.hd.key, v(WELL.hd.file));   // (essai : le puits en définition double, modele.js syncWell)
-        L.image('silo_hd', v('silo_hd.png'));     // (essai : le silo formé en définition double, silo.js)
+        L.image('silo_hd', v('silo_hd.png'));
+        L.image('arc_en_ciel', v('arc_en_ciel.png'));   // (l'arc-en-ciel après l'averse : carte/ferme/meteo.js)     // (essai : le silo formé en définition double, silo.js)
         L.tilemapTiledJSON(MAP.key, v(MAP.json));
         A.feuille(this, SPRINKLER.key, SPRINKLER.file, SPRINKLER.frame, v);
         // (les meubles et les bêtes du grand monde : chargés après que la carte a paru, chargerTard)

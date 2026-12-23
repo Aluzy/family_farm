@@ -4,7 +4,9 @@
     "partie, le même ciel). Chaque jour : clair, pluie (une averse de PLUIE_DUREE heures qui commence entre",
     "PLUIE_HEURES), ou brume (le matin seulement, jusqu'à BRUME_FIN h). CHANCES : la part de chaque temps ; PAR_MOIS :",
     "celle de la pluie, mois par mois (data LUNE.MOIS), quand elle change. Pas de temps avant le jour DEPUIS.",
-    "La pluie arrose les cultures de la ferme qui ne le sont pas encore (pas la Serre), une fois, sans eau ni énergie."
+    "La pluie arrose les cultures de la ferme qui ne le sont pas encore (pas la Serre), une fois, sans eau ni énergie.",
+    "ARC : l'arc-en-ciel, certaines fois après l'averse (CHANCE, tiré comme le temps du jour), s'il fait encore jour",
+    "(l'averse finie avant FIN_AVANT h) : il paraît quand la pluie cesse et dure DUREE heures (FONDU au début et à la fin)."
   ],
   "METEO": {
     "DEPUIS": 3,
@@ -13,6 +15,7 @@
     "PLUIE_HEURES": [8, 18],
     "PLUIE_DUREE": [2, 5],
     "BRUME_FIN": 10,
+    "ARC": { "CHANCE": 0.4, "DUREE": 1.5, "FONDU": 0.3, "FIN_AVANT": 18 },
     "NOMS": { "clair": "☀️ Beau temps", "pluie": "🌧️ Averse", "brume": "🌫️ Brume du matin" }
   }
 }

@@ -652,6 +652,15 @@ export const RAW_DATA = {
       "rachetable": false,
       "invendable": true
     },
+    "machine_bulles": {
+      "nom": "Machine à bulles",
+      "icone": "🫧‍🟥",
+      "prix": 40,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "jarre_coquillages": {
       "nom": "Jarre aux coquillages",
       "icone": "🏺‍🟥",
@@ -3166,6 +3175,7 @@ export const RAW_DATA = {
       "sol_pas_bois": { "entrees": { "bois": 2 }, "sortie": { "sol_pas_bois": 2 }, "coefPrix": 135 },
       "lanterne": { "entrees": { "champignon_lumineux": 1, "bois": 2 }, "sortie": { "lanterne": 1 }, "coefPrix": 145 },
       "candelabre": { "entrees": { "lingot_fer": 2, "pierre": 1, "huile": 1, "fibre": 1 }, "sortie": { "candelabre": 1 }, "coefPrix": 150 },
+      "machine_bulles": { "entrees": { "planche": 2, "lingot_cuivre": 1, "huile": 1 }, "sortie": { "machine_bulles": 1 }, "coefPrix": 150 },
       "paillasse": { "entrees": { "fibre": 2 }, "sortie": { "paillasse": 1 }, "coefPrix": 135 },
       "boite_nourriture": { "entrees": { "planche": 3 }, "sortie": { "boite_nourriture": 1 }, "coefPrix": 135 },
       "boite_aux_lettres": { "entrees": { "planche": 2, "bois": 1 }, "sortie": { "boite_aux_lettres": 1 }, "village": true, "coefPrix": 145 },
@@ -4176,6 +4186,7 @@ export const RAW_DATA = {
         "dessin": "citrouille_halloween",
         "boutique": true
       },
+      "machine_bulles": { "nom": "Machine à bulles", "objet": "machine_bulles", "dehors": true, "bloque": true, "dessin": "machine_bulles" },
       "tas_citrouilles": {
         "nom": "Tas de citrouilles",
         "objet": "tas_citrouilles",
@@ -5888,6 +5899,7 @@ export const RAW_DATA = {
           "table_jardin",
           "chaise_jardin",
           "banc_jardin",
+          "machine_bulles",
           "bac_carre",
           "bac_rond",
           "bac_long",
@@ -8927,6 +8939,7 @@ export const RAW_DATA = {
     "PLUIE_HEURES": [8, 18],
     "PLUIE_DUREE": [2, 5],
     "BRUME_FIN": 10,
+    "ARC": { "CHANCE": 0.4, "DUREE": 1.5, "FONDU": 0.3, "FIN_AVANT": 18 },
     "NOMS": { "clair": "☀️ Beau temps", "pluie": "🌧️ Averse", "brume": "🌫️ Brume du matin" }
   },
   "VILLAGE": {

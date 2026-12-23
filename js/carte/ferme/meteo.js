@@ -4,7 +4,11 @@
  * { pluie: vrai pendant une averse, brume: 0 à 1 (la brume du matin, qui se lève) }. Ici, il se dessine :
  *   - la pluie : des traits fins qui tombent en biais dans la vue (PLUIE.N gouttes, une seule Graphics
  *     redessinée à chaque image), et un voile gris-bleu léger ; elle arrive et s'en va en fondu ;
- *   - la brume : un voile blanc sur toute la vue, de plus en plus léger à mesure qu'elle se lève.
+ *   - la brume : un voile blanc sur toute la vue, de plus en plus léger à mesure qu'elle se lève ;
+ *   - l'arc-en-ciel (m.arc, 0 à 1 : certaines fois après l'averse, js/engine/meteo.js arcEnCiel) : un grand arc doux
+ *     posé sur la vue (assets/arc_en_ciel.png, scripts/carte/arc_en_ciel.py) : son milieu en ARC.X de la largeur, son
+ *     sommet en ARC.HAUT de la hauteur ; sa largeur, ARC.LARGE fois celle de la vue (au plus ARC.HAUTE fois sa
+ *     hauteur, en paysage) ; il se lève et s'efface en fondu.
  * Tout est au-dessus du décor et des toits (PROFONDEUR), dans la vue seulement (rien hors de l'écran).
  * Animations réduites (préférence du système) : la pluie ne tombe pas, seul son voile reste.
  *
@@ -17,6 +21,7 @@
   const F = global.FermeCarte;
   const PLUIE = { ABRI: 0.25, N: 140, VITESSE: 420, PENTE: 0.28, LONG: 9, COULEUR: 0xc9d8ec, ALPHA: 0.55, VOILE: 0x506478, VOILE_ALPHA: 0.16, FONDU_MS: 2500 };
   const BRUME = { COULEUR: 0xeef1f2, ALPHA: 0.42 };
+  const ARC = { CLE: 'arc_en_ciel', X: 0.55, HAUT: 0.12, SOMMET: 18 / 200, LARGE: 1.3, HAUTE: 1.1, ALPHA: 1 };
   const PROFONDEUR = 1e5 - 20;
 
   F.partie({
@@ -30,6 +35,17 @@
       return this.toits.some((r) => r.dedans && r.dedans.has(t));
     },
 
+    // L'arc-en-ciel (force 0 à 1, en fondu : le modèle le donne déjà fondu, heure par heure).
+    syncArc(force) {
+      const M = this.meteo;
+      if (force <= 0.001 || !this.textures.exists(ARC.CLE)) { if (M.arc) M.arc.setVisible(false); return; }
+      const v = this.cameras.main.worldView;
+      if (!M.arc) M.arc = this.add.image(0, 0, ARC.CLE).setOrigin(0.5, 0).setDepth(PROFONDEUR);
+      // (SOMMET : le haut de l'arc dans son image, en part de sa hauteur)
+      const k = Math.min(v.width * ARC.LARGE, v.height * ARC.HAUTE) / M.arc.width;
+      M.arc.setPosition(v.x + v.width * ARC.X, v.y + v.height * ARC.HAUT - M.arc.height * k * ARC.SOMMET).setScale(k).setAlpha(ARC.ALPHA * force).setVisible(true);
+    },
+
     // À chaque image : la pluie et la brume du modèle, en fondu.
     syncMeteo(delta) {
       const m = this.ctx.lastModel && this.ctx.lastModel.meteo;
@@ -37,6 +53,7 @@
       const M = this.meteo || (this.meteo = { force: 0, gouttes: null, g: null, voile: null, brume: null });
       const dt = Math.max(0, Number(delta) || 16);
       M.force += Math.sign(veut - M.force) * Math.min(Math.abs(veut - M.force), dt / PLUIE.FONDU_MS);
+      this.syncArc(m ? Math.max(0, Math.min(1, Number(m.arc) || 0)) : 0);
       if (M.force <= 0.001 && brume <= 0.001) {
         if (M.g) M.g.setVisible(false);
         if (M.voile) M.voile.setVisible(false);

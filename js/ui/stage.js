@@ -5,7 +5,7 @@ import { niveauPort } from '../engine/port.js';
 import { ICONES } from './icones.generated.js';
 import { positionGardee, positionNoter } from './position.js';
 import { clockHours, nightActive } from '../engine/clock.js';
-import { arroseesParLaPluie, brume as brumeDuMoment, pleut } from '../engine/meteo.js';
+import { arcEnCiel, arroseesParLaPluie, brume as brumeDuMoment, pleut } from '../engine/meteo.js';
 import { familyName, mainCharacter, setupPending } from '../engine/depart.js';
 import { nomAffiche } from '../engine/noms.js';
 import { isOwned, starterOf } from '../engine/devices.js';
@@ -498,7 +498,8 @@ export function stageModel() {
     jour: state.day, cuisson, frigo: state.frigo && state.frigo.construit ? fridgeUnits(state) : 0,
     heure, cols: T.LARGEUR, cases: tileCount(T), terrain: terrainNow(rochers.concat(abattus)), plots,
     // G-1 : le temps qu'il fait (js/engine/meteo.js ; la carte : js/carte/ferme/meteo.js ; le son : js/son.js)
-    meteo: { pluie: !nightActive(state) && pleut(state, heure), brume: nightActive(state) ? 0 : brumeDuMoment(state, heure) },
+    // (et l'arc-en-ciel, certaines fois après l'averse : arcEnCiel)
+    meteo: { pluie: !nightActive(state) && pleut(state, heure), brume: nightActive(state) ? 0 : brumeDuMoment(state, heure), arc: nightActive(state) ? 0 : arcEnCiel(state, heure) },
     // la ferme générée : ce qui est à ramasser à la main (js/engine/atelier.js)
     ramassables: ramassables(state).map((r) => ({ id: r.id, sorte: r.sorte, case: r.case, buisson: !!r.buisson })),
     // le bois et la pierre lâchés par la hache et la pioche, à ramasser en marchant dessus

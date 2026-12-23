@@ -51,6 +51,17 @@ export function brume(state, heure = hourOfDay(state)) {
   return heure <= lever ? 1 : Math.max(0, 1 - (heure - lever) / (m.fin - lever));
 }
 
+// L'arc-en-ciel à l'heure `heure` : 0 (aucun) à 1. Certaines fois après l'averse (ARC.CHANCE, tiré de la graine de
+// la ferme et du jour), s'il fait encore jour : il paraît quand la pluie cesse, dure ARC.DUREE heures, en fondu.
+export function arcEnCiel(state, heure = hourOfDay(state)) {
+  const m = meteoDuJour(state), A = M().ARC;
+  if (!A || m.sorte !== 'pluie' || m.fin >= A.FIN_AVANT || heure < m.fin || heure >= m.fin + A.DUREE) return 0;
+  const d = Math.max(1, Math.floor(Number(state.day) || 1));
+  if (mulberry32(hache(`${farmSeed(state)}:arc:${d}`))() >= A.CHANCE) return 0;
+  const t = heure - m.fin;
+  return Math.max(0, Math.min(1, t / A.FONDU, (A.DUREE - t) / A.FONDU));
+}
+
 // Pendant l'averse : les cultures de la ferme (pas la Serre) qui ne sont pas arrosées le sont (aussi celles
 // semées sous la pluie), sans eau ni énergie. Renvoie combien à ce pas ; state.meteo = { jour, arrosees, cases }
 // compte celles du jour (l'annonce : js/ui/meteo.js) et garde leurs cases (la pluie les a arrosées, pas le

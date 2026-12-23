@@ -121,7 +121,9 @@ Le code : `js/engine/clock.js`, `js/engine/night.js` ; les réglages : `TEMPS` (
   des roches, croissance de ce qui a été planté), les villageois, l'économie, les vocations.
 - **La lune** (`js/engine/lune.js`, `LUNE`) : des mois de 14 jours et quatre phases ; elle a des effets sur les
   cultures (une règle, pas de la magie : D16) et donne la veillée de pleine lune (§ 9.3).
-- **La météo** (`js/engine/meteo.js`, `METEO`) : pluie et brume, tirées du jour.
+- **La météo** (`js/engine/meteo.js`, `METEO`) : pluie et brume, tirées du jour. Certaines fois après l'averse
+  (`METEO.ARC` : 4 fois sur 10, si la pluie cesse avant 18 h), **un arc-en-ciel** paraît sur la vue une heure et demie,
+  en fondu (`arcEnCiel` ; la carte : `js/carte/ferme/meteo.js`, `scripts/carte/arc_en_ciel.py`).
 - **L'absence** (`js/engine/offline.js`, `HORS_LIGNE`) : jusqu'à 8 h de temps rattrapé à la reprise.
 
 ### 3.2 Les gestes du jour (F20)
@@ -187,6 +189,9 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **L'Atelier** se bâtit d'abord (`ATELIER.CONSTRUCTION` : 3 bois, 3 pierres). Il fabrique les outils, les meubles,
   les machines et **224 sortes de blocs** (`ATELIER.RECETTES`, `ATELIER.BLOCS`), rangés par catégories dans le mode
   Construire (Bâtir, Jardin, Élevage, Machines…).
+- **La machine à bulles** (Jardin ; 2 planches, 1 lingot de cuivre, 1 huile) : un décor posé dehors ; jour et nuit,
+  son anneau trempé dans le savon souffle des bulles irisées qui montent, dérivent et éclatent
+  (`scripts/batiments/machine_bulles.py` ; la carte : `BLOCS_CARTE.bulles`, `stepSurcouches`).
 - **Tout se fabrique** : il n'y a ni maison ni bâtiment tout faits. Une **pièce close** (des murs, une porte) devient
   une maison, une cuisine, un commerce selon ce qu'on y pose ; les murs se rehaussent, une pièce peut avoir un étage.
 - **Les plans** : certains blocs demandent leur plan (gagné aux paliers, aux vocations, aux collections). Chaque

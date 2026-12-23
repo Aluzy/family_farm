@@ -3,11 +3,12 @@
    - le même ciel pour la même partie ; du beau temps, des averses, de la brume ; rien avant DEPUIS ;
    - l'averse a ses heures ; la brume se lève dans la matinée ;
    - la pluie arrose les cultures de la ferme (pas la Serre), sans eau ni énergie, et seulement pendant l'averse ;
-   - au pas de l'horloge (tick), la pluie arrose.
+   - au pas de l'horloge (tick), la pluie arrose ;
+   - l'arc-en-ciel, certaines fois après l'averse, s'il fait jour : il paraît quand la pluie cesse, en fondu.
    Lancer seul : node --test tests/engine/meteo.test.mjs (ou node tests/run-tests.mjs meteo).
    ========================================================================== */
 
-import { arroseesParLaPluie, brume, DATA, findPlot, meteoDuJour, plant, pleut, pluieSurLaFerme, tick } from '../../js/engine/index.js';
+import { arcEnCiel, arroseesParLaPluie, brume, DATA, findPlot, meteoDuJour, plant, pleut, pluieSurLaFerme, tick } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, test } from './aide.mjs';
 
 const M = DATA.METEO;
@@ -63,4 +64,23 @@ test('G-1 : la pluie arrose les cultures de la ferme, sans eau ni énergie, pend
   aHeure(t, m.debut);
   tick(t, 0.2);
   assertEqual(findPlot(t, 'potager-1').arrose, true);
+});
+
+test('G-1 : l\'arc-en-ciel, certaines fois après l\'averse, s\'il fait jour ; en fondu', () => {
+  const s = garden(), A = M.ARC;
+  let avec = 0, pluies = 0;
+  for (let d = M.DEPUIS; d < 400; d++) {
+    s.day = d;
+    const m = meteoDuJour(s);
+    if (m.sorte !== 'pluie') { assertEqual(arcEnCiel(s, 15), 0); continue; }
+    pluies += 1;
+    assertEqual([arcEnCiel(s, m.debut), arcEnCiel(s, m.fin - 0.1), arcEnCiel(s, m.fin + A.DUREE)], [0, 0, 0]);
+    const plein = arcEnCiel(s, m.fin + A.DUREE / 2);
+    if (!plein) continue;
+    avec += 1;
+    assert(m.fin < A.FIN_AVANT, 'il fait jour');
+    assertEqual(plein, 1);
+    assert(arcEnCiel(s, m.fin + A.FONDU / 2) > 0 && arcEnCiel(s, m.fin + A.FONDU / 2) < 1, 'il se lève en fondu');
+  }
+  assert(avec > 0 && avec < pluies, `certaines fois : ${avec} sur ${pluies}`);
 });
