@@ -9,6 +9,10 @@ Ce sont des meubles comme les autres (data/meubles.json, data/recipes.json ATELI
 sur une table (ATELIER.BLOCS[].sur = « table » : bols, assiettes, chopes, bougeoirs, lanternes, la corbeille de pain,
 la caisse…), à la même échelle (0,27 de la planche).
 
+Éclaircis (ECLAIRCIR) : la planche est sombre (une clarté moyenne de 60 sur 255, contre 100 environ pour le salon et
+l'étable) ; la clarté Oklab de chaque pixel est relevée (1 − (1 − L)^ECLAIRCIR : les ombres plus que les lumières), un
+peu moins sur le contour d'un pixel (il reste sombre), et les couleurs un peu ravivées (×1,06).
+
 Une taille : la largeur en jeu (px) ; la hauteur suit les proportions de la planche. Les tapis, dessinés à plat sur
 la planche, sont raccourcis en profondeur (FOND = 10/16 : la règle de la vue à 45°, scripts/carte/blocs.py).
 
@@ -28,6 +32,7 @@ sys.path.insert(0, os.path.join(RACINE, 'scripts', 'carte'))
 import studio_sprite as studio  # noqa: E402
 
 FOND = 10 / 16
+ECLAIRCIR = 1.7   # (1 : tel quel ; plus, plus clair)
 # le fond de la planche : des gris marbrés, sans teinte (Oklab : clarté de 0,5 à 0,85)
 GRIS = np.array([[l, 0, 0] for l in np.linspace(0.5, 0.85, 15)])
 # le halo jaune d'une lanterne allumée (Oklab : du gris au jaune clair)
@@ -138,6 +143,40 @@ def moyenne(rgb, masque, boite, w, h):
     return im.crop(im.getbbox())
 
 
+# sRGB → Oklab et retour (les matrices d'Oklab ; studio.oklab ne va que dans un sens)
+_M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566],
+                [0.0883024619, 0.2817188376, 0.6299787005]])
+_M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099],
+                [0.0259040371, 0.7827717662, -0.8086757660]])
+
+
+def _vers_oklab(rgb):
+    c = rgb / 255
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return np.cbrt(lin @ _M1.T) @ _M2.T
+
+
+def _depuis_oklab(lab):
+    lin = np.clip(((lab @ np.linalg.inv(_M2).T) ** 3) @ np.linalg.inv(_M1).T, 0, 1)
+    return 255 * np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * lin ** (1 / 2.4) - 0.055)
+
+
+def eclaircir(im, force=ECLAIRCIR):
+    """L'image plus claire : la clarté Oklab relevée (1 − (1 − L)^force), à 35 % seulement sur le contour (les pixels
+    opaques qui touchent le vide), les couleurs ravivées de 6 %."""
+    a = np.asarray(im.convert('RGBA')).astype(float)
+    op = a[..., 3] > 0
+    pad = np.pad(op, 1)
+    bord = op & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+    lab = _vers_oklab(a[..., :3])
+    L = lab[..., 0]
+    haut = 1 - (1 - np.clip(L, 0, 1)) ** force
+    lab[..., 0] = np.where(bord, L + (haut - L) * 0.35, haut)
+    lab[..., 1:] *= 1.06
+    a[..., :3] = np.where(op[..., None], _depuis_oklab(lab), a[..., :3])
+    return Image.fromarray(np.round(a).astype(np.uint8), 'RGBA')
+
+
 def fond_des_bords(rgb):
     """Les couleurs du fond autour de l'élément : celles d'un tour pris à 6 px hors de sa boîte (Oklab, sans doublon à
     0,015 près), et le gris du bourrage."""
@@ -178,13 +217,16 @@ def plus_grande(masque):
     return out
 
 
-def main(chemin=PLANCHE, elements=None, titre='décorations du restaurant', apercu='apercu_decor_restaurant.png', decoupe=None):
+def main(chemin=PLANCHE, elements=None, titre='décorations du restaurant', apercu='apercu_decor_restaurant.png', decoupe=None,
+         clarte=1):
     """Découpe les éléments d'une planche (scripts/batiments/decor_salon.py, decor_etable.py s'en servent aussi ;
-    mobilier_commerces.py avec sa propre découpe, `decoupe(spec, planche)`)."""
+    mobilier_commerces.py avec sa propre découpe, `decoupe(spec, planche)`). `clarte` : éclaircir (1 : tel quel)."""
     decoupe = decoupe or element
     elements = ELEMENTS if elements is None else elements
     planche = Image.open(chemin).convert('RGB')
     out = {nom: decoupe(spec, planche) for nom, spec in elements.items()}
+    if clarte != 1:
+        out = {nom: eclaircir(im, clarte) for nom, im in out.items()}
     for nom, im in out.items():
         im.save(os.path.join(ASSETS, f'meuble_{nom}.png'), optimize=True)
     if '--apercu' in sys.argv:
@@ -206,4 +248,4 @@ def main(chemin=PLANCHE, elements=None, titre='décorations du restaurant', aper
 
 
 if __name__ == '__main__':
-    main()
+    main(clarte=ECLAIRCIR)
