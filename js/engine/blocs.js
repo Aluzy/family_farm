@@ -666,8 +666,9 @@ function blocsDe(B, cases) {
 function genreDe(B, p) {
   let premier = null;
   for (const b of blocsDe(B, p.cases)) {
-    // (une décoration des bâtiments, la botte de foin, ne fait pas d'une enceinte une maison : decorDe)
-    const g = decorDe(b.sorte) ? null : genreBloc(b.sorte);
+    // (une décoration des bâtiments, la botte de foin, ni le mobilier d'un commerce, ne fait d'une enceinte une maison :
+    // decorDe, mobilierDe)
+    const g = decorDe(b.sorte) || mobilierDe(b.sorte) ? null : genreBloc(b.sorte);
     // (un comptoir fait d'une salle celle d'un commerce, même si ses tables y étaient avant : la salle du restaurant)
     if (g === 'commerce') return g;
     if (g && !premier) premier = g;
@@ -696,6 +697,12 @@ export function casesBetes(state, g) {
   return 0;
 }
 const aEtabli = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).commerce);
+// Le mobilier des commerces (data/recipes.json ATELIER.BLOCS[].commerces, scripts/batiments/mobilier_commerces.py : le four
+// à pain, le portant à vêtements, la presse à fromage…) : des meubles de la maison qui entrent aussi dans le local d'un
+// commerce de cette sorte (ARTISANS.COMMERCES), une fois son établi posé, sans décider du genre d'une enceinte (genreDe).
+export const mobilierDe = (sorte, c) => { const b = DATA.ATELIER.BLOCS[sorte]; return !!(b && Array.isArray(b.commerces) && (c === undefined || b.commerces.includes(c))); };
+// La sorte du commerce dont l'établi est dans la pièce `p` (« forge », « boulangerie »…), ou null.
+const commerceDe = (B, p) => { const b = blocsDe(B, p.cases).find((x) => sorteDe(x.sorte) && sorteDe(x.sorte).commerce); return b ? sorteDe(b.sorte).commerce : null; };
 const aComptoir = (B, p) => blocsDe(B, p.cases).some((b) => sorteDe(b.sorte) && sorteDe(b.sorte).comptoir);
 export function estSalleRestaurant(B, p) {
   return aComptoir(B, p) && !aEtabli(B, p);
@@ -835,6 +842,12 @@ function refusGenre(state, sorte, p, emprise = []) {
   // (le pupitre du chef : dans la salle du restaurant seulement, une pièce au comptoir sans établi)
   if (s.pupitre) return deja === 'commerce' && !aEtabli(B, p) ? null : `${s.nom} : il se pose dans la salle du restaurant (une pièce close avec son comptoir, sans établi).`;
   if (deja === 'commerce' && deSalle(sorte) && !aEtabli(B, p)) return null;
+  // (le mobilier d'un commerce : dans le local de son commerce, son établi posé)
+  if (deja === 'commerce' && mobilierDe(sorte)) {
+    const c = commerceDe(B, p), noms = s.commerces.map((x) => (DATA.ARTISANS.COMMERCES[x] || { nom: x }).nom.toLowerCase()).join(' ou ');
+    if (!c) return `${s.nom} : il se pose dans ${noms}, une fois son établi posé.`;
+    return mobilierDe(sorte, c) ? null : `${s.nom} : pas dans ce commerce ; il va dans ${noms}.`;
+  }
   if (s.comptoir && deja !== 'commerce' && blocsDe(B, p.cases).every((b) => deSalle(b.sorte) || !genreBloc(b.sorte))) return null;
   if (deja === 'commerce' && g === 'commerce') {
     const B2 = blocsDe(B, p.cases);
@@ -847,7 +860,7 @@ function refusGenre(state, sorte, p, emprise = []) {
   if (deja && deja !== 'maison') return `Cette enceinte est ${GENRES_PIECE[deja]} : on n'y pose que son bloc (et un plancher). ${s.nom} : dans une autre enceinte.`;
   if (g && g !== 'maison') {
     if (deja === 'maison') return `Cette enceinte est la maison : ${GENRES_PIECE[g]} se bâtit dans une autre enceinte.`;
-    if (blocsDe(B, p.cases).some((b) => !decorDe(b.sorte))) return `${GENRES_PIECE[g][0].toUpperCase()}${GENRES_PIECE[g].slice(1)} se bâtit dans une enceinte vide (seul un plancher peut y être).`;
+    if (blocsDe(B, p.cases).some((b) => !decorDe(b.sorte) && !(s.commerce && mobilierDe(b.sorte, s.commerce)))) return `${GENRES_PIECE[g][0].toUpperCase()}${GENRES_PIECE[g].slice(1)} se bâtit dans une enceinte vide (seul un plancher peut y être).`;
   }
   return null;
 }
@@ -858,6 +871,7 @@ function intrus(B, p) {
   const g = genreDe(B, p);
   if (!g) return [];
   if (g === 'commerce' && !aEtabli(B, p)) return blocsDe(B, p.cases).filter((b) => genreBloc(b.sorte) !== 'commerce' && !deSalle(b.sorte));
+  if (g === 'commerce') { const c = commerceDe(B, p); return blocsDe(B, p.cases).filter((b) => genreBloc(b.sorte) !== 'commerce' && !mobilierDe(b.sorte, c)); }
   return blocsDe(B, p.cases).filter((b) => (g === 'maison' ? genreBloc(b.sorte) && genreBloc(b.sorte) !== 'maison' : genreBloc(b.sorte) !== g && !(g === 'serre' && sorteDe(b.sorte).serre) && !decorDe(b.sorte, g)));
 }
 

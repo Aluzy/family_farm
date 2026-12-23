@@ -900,6 +900,396 @@ export const ENCYCLOPEDIE = {
         "🧺‍⬜ Panier de grain",
         "2 fibre",
         "dès l'ouverture"
+       ],
+       [
+        "🍞‍🟧 Four à pain",
+        "8 pierre, 1 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🥐‍🟥 Comptoir vitré à pains",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🥖‍🟧 Étagère à pain",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🫓‍🟧 Établi de pétrissage",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🥣‍🟥 Pétrin en bois",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🥖‍🟨 Panier à baguettes",
+        "2 planche, 2 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🌾‍🟥 Meuble à farines",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🥐‍🟧 Présentoir à viennoiseries",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🪑‍🟪 Banc d'attente",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "📋‍🟩 Chevalet du menu",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "📏‍🟥 Comptoir à mesurer",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "👗‍🟥 Portant à vêtements",
+        "1 lingot de fer, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🧶‍🟦 Étagère à tissus",
+        "4 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🧵‍🟥 Meuble à bobines",
+        "4 planche, 2 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🪡‍🟥 Table de couture",
+        "3 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "👚‍🟥 Mannequin de couture",
+        "1 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🚪‍🟪 Cabine d'essayage",
+        "4 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🪞‍🟧 Miroir psyché",
+        "2 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "👒‍🟥 Présentoir à chapeaux",
+        "2 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🧶‍🟪 Étagère à laines",
+        "4 planche, 3 fibre",
+        "amitié « proche »"
+       ],
+       [
+        "🪚‍🟨 Établi de menuisier",
+        "5 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🪚‍🟩 Table de sciage",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🪵‍🟩 Rack à planches",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🗄‍🟦 Armoire sculptée",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🪵‍🟦 Table en bois massif",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🪑‍🟫 Chaise d'artisan",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🗄‍🟪 Buffet en chêne",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🔨‍🟥 Râtelier à outils",
+        "3 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "⚙‍🟥 Tour à bois",
+        "4 planche, 2 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "🧰‍🟨 Coffre de chantier",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🔥‍🟪 Fourneau de forge",
+        "8 pierre, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "⚒‍🟧 Enclume sur billot",
+        "1 planche, 2 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "💨‍🟥 Grand soufflet",
+        "3 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🔧‍🟥 Établi à étau",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "💧‍🟥 Bac de trempe",
+        "4 pierre, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🔨‍🟧 Support à outils",
+        "3 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "⚫‍🟥 Coffre à charbon",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🪙‍🟥 Étagère à lingots",
+        "2 lingot de fer, 2 planche",
+        "amitié « proche »"
+       ],
+       [
+        "📝‍🟥 Bureau du maître",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "✏‍🟥 Tableau noir mural",
+        "2 planche, 2 pierre",
+        "dès l'ouverture"
+       ],
+       [
+        "✏‍🟧 Pupitre d'écolier",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🪑‍⬛ Banc d'école",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "📚‍🟦 Bibliothèque scolaire",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🗃‍🟧 Casiers à ardoises",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "📖‍🟥 Table de lecture",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🌍‍🟥 Carte et globe",
+        "3 planche, 1 lingot de cuivre",
+        "amitié « proche »"
+       ],
+       [
+        "🧥‍🟧 Portemanteau d'école",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🔥‍🟫 Poêle à bois",
+        "2 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🌱‍🟩 Meuble à tiroirs de graines",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🫙‍🟩 Étagère à bocaux de graines",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "⚖‍🟥 Comptoir de pesée",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🌻‍🟥 Présentoir à sachets",
+        "2 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🌿‍🟦 Table de germination",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🪴‍🟪 Étagère de culture",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🔬‍🟥 Bureau de botaniste",
+        "4 planche, 1 lingot de cuivre",
+        "amitié « proche »"
+       ],
+       [
+        "🌾‍🟧 Palette de sacs de graines",
+        "2 planche, 4 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🌿‍🟪 Séchoir à plantes",
+        "3 planche, 1 corde",
+        "dès l'ouverture"
+       ],
+       [
+        "🛒‍🟨 Chariot à graines",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🧀‍🟨 Étagère d'affinage",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🧀‍🟩 Comptoir vitré à fromages",
+        "4 planche, 1 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🧀‍🟦 Presse à fromage",
+        "1 planche, 2 lingot de fer",
+        "amitié « proche »"
+       ],
+       [
+        "🧈‍🟥 Baratte à beurre",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🥛‍🟥 Rack à bidons de lait",
+        "2 lingot de fer, 1 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🧀‍🟪 Table d'égouttage",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🍽‍⬛ Vaisselier",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🧀‍🟫 Niche à fromages",
+        "5 pierre, 2 planche",
+        "amitié « proche »"
+       ],
+       [
+        "📦‍🟥 Présentoir à paniers",
+        "1 planche, 4 fibre",
+        "dès l'ouverture"
+       ],
+       [
+        "🪑‍⬜ Banc de dégustation",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🏛‍🟥 Bureau du maire",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "💺‍🟥 Fauteuil du maire",
+        "2 planche, 1 tissu de laine",
+        "amitié « proche »"
+       ],
+       [
+        "🏛‍🟧 Table du conseil",
+        "6 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🎤‍🟥 Pupitre de discours",
+        "3 planche, 1 lingot de cuivre",
+        "amitié « proche »"
+       ],
+       [
+        "🗄‍🟫 Meuble d'archives",
+        "3 lingot de fer",
+        "amitié « intime »"
+       ],
+       [
+        "📚‍🟪 Bibliothèque des actes",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "🛎‍🟥 Comptoir d'accueil",
+        "5 planche",
+        "amitié « proche »"
+       ],
+       [
+        "📌‍🟦 Tableau d'affichage",
+        "3 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "💺‍🟧 Banc du public",
+        "4 planche",
+        "dès l'ouverture"
+       ],
+       [
+        "🏆‍🟥 Vitrine d'honneur",
+        "3 planche, 1 lingot de fer",
+        "amitié « proche »"
        ]
       ]
      }
@@ -3323,7 +3713,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 50 autres"
+         "Porte d'écurie, Réverbère, Paillasse, Nichoir, Mangeoire, Râtelier, Corde, Bac à semis, Convoyeur, Bac à compost, Rouet et métier à tisser, Houe, Hache, Pioche et 55 autres"
         ],
         [
          "Prix de vente",
@@ -3486,7 +3876,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Canne (en cuivre), Canne (en fer), Canne (en or), Licol et friandises : un cheval, Tente"
+         "Canne (en cuivre), Canne (en fer), Canne (en or), Licol et friandises : un cheval, Tente, Séchoir à plantes (la scierie)"
         ],
         [
          "Prix de vente",
@@ -5398,6 +5788,318 @@ export const ENCYCLOPEDIE = {
        [
         "🧺‍⬜ Panier de grain",
         "La scierie (le menuisier) : 2 fibre"
+       ],
+       [
+        "🍞‍🟧 Four à pain",
+        "La scierie (le menuisier) : 8 pierre, 1 planche"
+       ],
+       [
+        "🥐‍🟥 Comptoir vitré à pains",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🥖‍🟧 Étagère à pain",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🫓‍🟧 Établi de pétrissage",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🥣‍🟥 Pétrin en bois",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🥖‍🟨 Panier à baguettes",
+        "La scierie (le menuisier) : 2 planche, 2 fibre"
+       ],
+       [
+        "🌾‍🟥 Meuble à farines",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🥐‍🟧 Présentoir à viennoiseries",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🪑‍🟪 Banc d'attente",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "📋‍🟩 Chevalet du menu",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "📏‍🟥 Comptoir à mesurer",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "👗‍🟥 Portant à vêtements",
+        "La scierie (le menuisier) : 1 lingot de fer, 1 tissu de laine"
+       ],
+       [
+        "🧶‍🟦 Étagère à tissus",
+        "La scierie (le menuisier) : 4 planche, 1 tissu de laine"
+       ],
+       [
+        "🧵‍🟥 Meuble à bobines",
+        "La scierie (le menuisier) : 4 planche, 2 fibre"
+       ],
+       [
+        "🪡‍🟥 Table de couture",
+        "La scierie (le menuisier) : 3 planche, 1 lingot de fer"
+       ],
+       [
+        "👚‍🟥 Mannequin de couture",
+        "La scierie (le menuisier) : 1 planche, 1 tissu de laine"
+       ],
+       [
+        "🚪‍🟪 Cabine d'essayage",
+        "La scierie (le menuisier) : 4 planche, 1 tissu de laine"
+       ],
+       [
+        "🪞‍🟧 Miroir psyché",
+        "La scierie (le menuisier) : 2 planche, 1 lingot de fer"
+       ],
+       [
+        "👒‍🟥 Présentoir à chapeaux",
+        "La scierie (le menuisier) : 2 planche, 1 tissu de laine"
+       ],
+       [
+        "🧶‍🟪 Étagère à laines",
+        "La scierie (le menuisier) : 4 planche, 3 fibre"
+       ],
+       [
+        "🪚‍🟨 Établi de menuisier",
+        "La scierie (le menuisier) : 5 planche, 1 lingot de fer"
+       ],
+       [
+        "🪚‍🟩 Table de sciage",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🪵‍🟩 Rack à planches",
+        "La scierie (le menuisier) : 6 planche"
+       ],
+       [
+        "🗄‍🟦 Armoire sculptée",
+        "La scierie (le menuisier) : 6 planche"
+       ],
+       [
+        "🪵‍🟦 Table en bois massif",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "🪑‍🟫 Chaise d'artisan",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🗄‍🟪 Buffet en chêne",
+        "La scierie (le menuisier) : 6 planche"
+       ],
+       [
+        "🔨‍🟥 Râtelier à outils",
+        "La scierie (le menuisier) : 3 planche, 1 lingot de fer"
+       ],
+       [
+        "⚙‍🟥 Tour à bois",
+        "La scierie (le menuisier) : 4 planche, 2 lingot de fer"
+       ],
+       [
+        "🧰‍🟨 Coffre de chantier",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🔥‍🟪 Fourneau de forge",
+        "La scierie (le menuisier) : 8 pierre, 1 lingot de fer"
+       ],
+       [
+        "⚒‍🟧 Enclume sur billot",
+        "La scierie (le menuisier) : 1 planche, 2 lingot de fer"
+       ],
+       [
+        "💨‍🟥 Grand soufflet",
+        "La scierie (le menuisier) : 3 planche, 1 tissu de laine"
+       ],
+       [
+        "🔧‍🟥 Établi à étau",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "💧‍🟥 Bac de trempe",
+        "La scierie (le menuisier) : 4 pierre, 1 lingot de fer"
+       ],
+       [
+        "🔨‍🟧 Support à outils",
+        "La scierie (le menuisier) : 3 planche, 1 lingot de fer"
+       ],
+       [
+        "⚫‍🟥 Coffre à charbon",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🪙‍🟥 Étagère à lingots",
+        "La scierie (le menuisier) : 2 lingot de fer, 2 planche"
+       ],
+       [
+        "📝‍🟥 Bureau du maître",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "✏‍🟥 Tableau noir mural",
+        "La scierie (le menuisier) : 2 planche, 2 pierre"
+       ],
+       [
+        "✏‍🟧 Pupitre d'écolier",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🪑‍⬛ Banc d'école",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "📚‍🟦 Bibliothèque scolaire",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "🗃‍🟧 Casiers à ardoises",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "📖‍🟥 Table de lecture",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🌍‍🟥 Carte et globe",
+        "La scierie (le menuisier) : 3 planche, 1 lingot de cuivre"
+       ],
+       [
+        "🧥‍🟧 Portemanteau d'école",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🔥‍🟫 Poêle à bois",
+        "La scierie (le menuisier) : 2 lingot de fer"
+       ],
+       [
+        "🌱‍🟩 Meuble à tiroirs de graines",
+        "La scierie (le menuisier) : 6 planche"
+       ],
+       [
+        "🫙‍🟩 Étagère à bocaux de graines",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "⚖‍🟥 Comptoir de pesée",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🌻‍🟥 Présentoir à sachets",
+        "La scierie (le menuisier) : 2 planche"
+       ],
+       [
+        "🌿‍🟦 Table de germination",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🪴‍🟪 Étagère de culture",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🔬‍🟥 Bureau de botaniste",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de cuivre"
+       ],
+       [
+        "🌾‍🟧 Palette de sacs de graines",
+        "La scierie (le menuisier) : 2 planche, 4 fibre"
+       ],
+       [
+        "🌿‍🟪 Séchoir à plantes",
+        "La scierie (le menuisier) : 3 planche, 1 corde"
+       ],
+       [
+        "🛒‍🟨 Chariot à graines",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🧀‍🟨 Étagère d'affinage",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🧀‍🟩 Comptoir vitré à fromages",
+        "La scierie (le menuisier) : 4 planche, 1 lingot de fer"
+       ],
+       [
+        "🧀‍🟦 Presse à fromage",
+        "La scierie (le menuisier) : 1 planche, 2 lingot de fer"
+       ],
+       [
+        "🧈‍🟥 Baratte à beurre",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "🥛‍🟥 Rack à bidons de lait",
+        "La scierie (le menuisier) : 2 lingot de fer, 1 planche"
+       ],
+       [
+        "🧀‍🟪 Table d'égouttage",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🍽‍⬛ Vaisselier",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "🧀‍🟫 Niche à fromages",
+        "La scierie (le menuisier) : 5 pierre, 2 planche"
+       ],
+       [
+        "📦‍🟥 Présentoir à paniers",
+        "La scierie (le menuisier) : 1 planche, 4 fibre"
+       ],
+       [
+        "🪑‍⬜ Banc de dégustation",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🏛‍🟥 Bureau du maire",
+        "La scierie (le menuisier) : 6 planche"
+       ],
+       [
+        "💺‍🟥 Fauteuil du maire",
+        "La scierie (le menuisier) : 2 planche, 1 tissu de laine"
+       ],
+       [
+        "🏛‍🟧 Table du conseil",
+        "La scierie (le menuisier) : 6 planche"
+       ],
+       [
+        "🎤‍🟥 Pupitre de discours",
+        "La scierie (le menuisier) : 3 planche, 1 lingot de cuivre"
+       ],
+       [
+        "🗄‍🟫 Meuble d'archives",
+        "La scierie (le menuisier) : 3 lingot de fer"
+       ],
+       [
+        "📚‍🟪 Bibliothèque des actes",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "🛎‍🟥 Comptoir d'accueil",
+        "La scierie (le menuisier) : 5 planche"
+       ],
+       [
+        "📌‍🟦 Tableau d'affichage",
+        "La scierie (le menuisier) : 3 planche"
+       ],
+       [
+        "💺‍🟧 Banc du public",
+        "La scierie (le menuisier) : 4 planche"
+       ],
+       [
+        "🏆‍🟥 Vitrine d'honneur",
+        "La scierie (le menuisier) : 3 planche, 1 lingot de fer"
        ]
       ]
      }
@@ -10196,7 +10898,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 67 autres"
+         "Mur en pierre, Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Vitrail, Pierre d'angle, Mur de briques rouges, Mur de briques orange, Mur de briques ocre, Mur de briques bleues, Mur en pierre de taille, Paroi vitrée, Porte blanche et 72 autres"
         ],
         [
          "Prix de vente",
@@ -10328,7 +11030,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 57 autres"
+         "Arrosoir (en fer), Arrosoir (en or), Paroi vitrée, Porte vitrée, Porte en fer, Réverbère, Coffre commun, Panneau solaire, Batterie, Station d'arrosage, Réservoir, Presse, Centrifugeuse, Mixeur et 82 autres"
         ],
         [
          "Prix de vente",
@@ -10347,7 +11049,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 10 autres"
+         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 13 autres"
         ],
         [
          "Prix de vente",
@@ -10415,7 +11117,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 150 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 223 autres"
         ],
         [
          "Prix de vente",
@@ -10929,7 +11631,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Gants de travail, Salopette solide, Sac (niveau 2), Sac (niveau 3), Sac (niveau 4), Sac (niveau 5), Gants de travail (la mercerie), Salopette solide (la mercerie), Tapis rouge (la mercerie), Tapis bleu (la mercerie), Tapis long (la mercerie), Tapis à franges (la mercerie), Tapis brodé (la mercerie), Lit enfant (la scierie) et 9 autres"
+         "Gants de travail, Salopette solide, Sac (niveau 2), Sac (niveau 3), Sac (niveau 4), Sac (niveau 5), Gants de travail (la mercerie), Salopette solide (la mercerie), Tapis rouge (la mercerie), Tapis bleu (la mercerie), Tapis long (la mercerie), Tapis à franges (la mercerie), Tapis brodé (la mercerie), Lit enfant (la scierie) et 16 autres"
         ],
         [
          "Prix de vente",

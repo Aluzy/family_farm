@@ -650,6 +650,21 @@ const CULTURE_MONTE = 0;
     'abreuvoir', 'bottes_foin', 'botte_foin', 'sacs_grain', 'tonneau_grain', 'seau_eau', 'fourche', 'balai', 'tabouret_traite',
     'bidons_lait', 'lanterne_etable', 'fer_cheval', 'panier_oeufs_frais', 'perchoir', 'parc_poussins', 'abreuvoir_volaille',
     'auge_grain', 'sacs_aliment', 'panier_grain',
+    // le mobilier des commerces et des bâtiments du village (scripts/batiments/mobilier_commerces.py)
+    'four_pain', 'comptoir_vitre_pain', 'etagere_pain', 'etabli_petrissage', 'petrin_bois', 'rack_baguettes',
+    'meuble_farines', 'presentoir_viennoiseries', 'banc_attente', 'chevalet_menu', 'comptoir_mesurer',
+    'portant_vetements', 'etagere_tissus', 'meuble_bobines', 'table_couture', 'mannequin_couture', 'cabine_essayage',
+    'miroir_psyche', 'presentoir_chapeaux', 'etagere_laines', 'etabli_menuisier', 'table_sciage', 'rack_planches',
+    'armoire_sculptee', 'table_bois_massif', 'chaise_artisan', 'buffet_chene', 'ratelier_outils', 'poste_tournage',
+    'coffre_chantier', 'fourneau_forge', 'enclume_billot', 'grand_soufflet', 'etabli_etau', 'bac_trempe',
+    'support_outils', 'coffre_charbon', 'etagere_lingots', 'bureau_maitre', 'tableau_noir', 'pupitre_ecolier',
+    'banc_bois', 'bibliotheque_scolaire', 'casiers_ardoises', 'table_lecture', 'support_carte', 'porte_manteaux',
+    'poele_bois', 'meuble_grainier', 'etagere_bocaux_graines', 'comptoir_pesee', 'presentoir_sachets',
+    'table_germination', 'etagere_culture', 'bureau_botanique', 'palette_sacs', 'support_sechage', 'chariot_graines',
+    'etagere_affinage', 'comptoir_vitre_fromage', 'presse_fromage', 'baratte', 'rack_bidons', 'table_egouttage',
+    'vaisselier', 'niche_fromages', 'presentoir_paniers', 'banc_degustation', 'bureau_maire', 'fauteuil_maire',
+    'table_conseil', 'pupitre_discours', 'meuble_archives', 'bibliotheque_actes', 'comptoir_accueil',
+    'tableau_affichage', 'banc_public', 'vitrine_honneur',
     // le distributeur de grain et sa mangeoire (scripts/batiments/distributeur.py ; leur image
     // suit le blé qu'ils contiennent)
     'distributeur_0', 'distributeur_1', 'distributeur_2', 'distributeur_3', 'distributeur_4',

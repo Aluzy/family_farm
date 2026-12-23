@@ -178,11 +178,13 @@ def plus_grande(masque):
     return out
 
 
-def main(chemin=PLANCHE, elements=None, titre='décorations du restaurant', apercu='apercu_decor_restaurant.png'):
-    """Découpe les éléments d'une planche (scripts/batiments/decor_salon.py, decor_etable.py s'en servent aussi)."""
+def main(chemin=PLANCHE, elements=None, titre='décorations du restaurant', apercu='apercu_decor_restaurant.png', decoupe=None):
+    """Découpe les éléments d'une planche (scripts/batiments/decor_salon.py, decor_etable.py s'en servent aussi ;
+    mobilier_commerces.py avec sa propre découpe, `decoupe(spec, planche)`)."""
+    decoupe = decoupe or element
     elements = ELEMENTS if elements is None else elements
     planche = Image.open(chemin).convert('RGB')
-    out = {nom: element(spec, planche) for nom, spec in elements.items()}
+    out = {nom: decoupe(spec, planche) for nom, spec in elements.items()}
     for nom, im in out.items():
         im.save(os.path.join(ASSETS, f'meuble_{nom}.png'), optimize=True)
     if '--apercu' in sys.argv:

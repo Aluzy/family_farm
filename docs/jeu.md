@@ -947,6 +947,22 @@ libre par place du niveau du Poulailler, par place achetée de l'Étable, les pl
 pose est refusée). Les bêtes, les barrières, la mangeoire, le râtelier et les nichoirs de la planche ne sont pas repris :
 le jeu a les siens.
 
+**Le mobilier des commerces et du village** (`scripts/batiments/mobilier_commerces.py`, tiré de la planche
+`scripts/carte/planches/commerces_mobilier.png` : détouré par GrabCut, réduit par moyenne) : soixante-dix-huit meubles que
+le menuisier fait, comme les autres (`PRIX.ARTISANS`, commerce `scierie`). **Les commerces** (quarante-huit, la pièce
+« Commerces » du mode Construire) : dix pour la boulangerie (le four à pain, les comptoir et présentoir vitrés, le pétrin…),
+la mercerie (le portant à vêtements, le mannequin, la cabine d'essayage…), la scierie (l'établi de menuisier, le tour à
+bois, l'armoire sculptée…) et la fromagerie (l'étagère d'affinage, la presse, la baratte, la niche à fromages…), huit pour
+la forge (le fourneau, l'enclume sur billot, le grand soufflet, l'étagère à lingots… ; ni armes ni armure : une île
+paisible). Ceux-là (`ATELIER.BLOCS[].commerces`, `blocs.js` `mobilierDe`) entrent aussi dans le local d'un commerce de
+leur sorte, une fois son établi posé (dans un autre commerce, la pose est refusée) ; ils ne décident pas du genre d'une
+enceinte (l'établi se pose encore après eux). Ce sont des décors : le four à pain ne cuit pas, l'établi du commerce
+reste son seul poste. **Le village** (trente, la pièce « Village ») : dix pour l'école (le bureau du maître, le tableau
+noir mural, les pupitres, la carte et le globe, le poêle…), la banque de graines (le meuble à tiroirs de graines, la table
+de germination, le séchoir à plantes…) et la mairie (le bureau et le fauteuil du maire, la table du conseil, le meuble
+d'archives, la vitrine d'honneur…) : des meubles de la maison, comme les bâtiments du village (`ILE.PROJETS`), qui sont
+des pièces de maison à leur meuble clé.
+
 **Le pupitre du chef** (`ATELIER.BLOCS.pupitre_chef`, fabriqué à l'Atelier : 10 planches et 2 lingots de fer ; un seul,
 `unique`) ne se pose que dans la salle du restaurant (`blocs.js` `refusGenre`, `pupitreDuChef`). Tant qu'il y est, le
 villageois qui cuisine prend ses ingrédients **dans tous les coffres, sans limite de distance** : à la cuisine du village

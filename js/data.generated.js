@@ -2251,6 +2251,511 @@ export const RAW_DATA = {
     "meuble_auge_grain": { "nom": "Auge à grain", "icone": "🌽‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_sacs_aliment": { "nom": "Sacs d'aliment", "icone": "🛍‍🟨", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_panier_grain": { "nom": "Panier de grain", "icone": "🧺‍⬜", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_four_pain": { "nom": "Four à pain", "icone": "🍞‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_comptoir_vitre_pain": {
+      "nom": "Comptoir vitré à pains",
+      "icone": "🥐‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_pain": { "nom": "Étagère à pain", "icone": "🥖‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_etabli_petrissage": {
+      "nom": "Établi de pétrissage",
+      "icone": "🫓‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_petrin_bois": { "nom": "Pétrin en bois", "icone": "🥣‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_rack_baguettes": {
+      "nom": "Panier à baguettes",
+      "icone": "🥖‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_meuble_farines": {
+      "nom": "Meuble à farines",
+      "icone": "🌾‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_presentoir_viennoiseries": {
+      "nom": "Présentoir à viennoiseries",
+      "icone": "🥐‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_banc_attente": { "nom": "Banc d'attente", "icone": "🪑‍🟪", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_chevalet_menu": {
+      "nom": "Chevalet du menu",
+      "icone": "📋‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_comptoir_mesurer": {
+      "nom": "Comptoir à mesurer",
+      "icone": "📏‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_portant_vetements": {
+      "nom": "Portant à vêtements",
+      "icone": "👗‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_tissus": {
+      "nom": "Étagère à tissus",
+      "icone": "🧶‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_meuble_bobines": {
+      "nom": "Meuble à bobines",
+      "icone": "🧵‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_couture": {
+      "nom": "Table de couture",
+      "icone": "🪡‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_mannequin_couture": {
+      "nom": "Mannequin de couture",
+      "icone": "👚‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_cabine_essayage": {
+      "nom": "Cabine d'essayage",
+      "icone": "🚪‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_miroir_psyche": { "nom": "Miroir psyché", "icone": "🪞‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_presentoir_chapeaux": {
+      "nom": "Présentoir à chapeaux",
+      "icone": "👒‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_laines": {
+      "nom": "Étagère à laines",
+      "icone": "🧶‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etabli_menuisier": {
+      "nom": "Établi de menuisier",
+      "icone": "🪚‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_sciage": { "nom": "Table de sciage", "icone": "🪚‍🟩", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_rack_planches": {
+      "nom": "Rack à planches",
+      "icone": "🪵‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_armoire_sculptee": {
+      "nom": "Armoire sculptée",
+      "icone": "🗄‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_bois_massif": {
+      "nom": "Table en bois massif",
+      "icone": "🪵‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_chaise_artisan": {
+      "nom": "Chaise d'artisan",
+      "icone": "🪑‍🟫",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_buffet_chene": { "nom": "Buffet en chêne", "icone": "🗄‍🟪", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_ratelier_outils": {
+      "nom": "Râtelier à outils",
+      "icone": "🔨‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_poste_tournage": { "nom": "Tour à bois", "icone": "⚙‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_coffre_chantier": {
+      "nom": "Coffre de chantier",
+      "icone": "🧰‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_fourneau_forge": {
+      "nom": "Fourneau de forge",
+      "icone": "🔥‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_enclume_billot": {
+      "nom": "Enclume sur billot",
+      "icone": "⚒‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_grand_soufflet": {
+      "nom": "Grand soufflet",
+      "icone": "💨‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etabli_etau": { "nom": "Établi à étau", "icone": "🔧‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_bac_trempe": { "nom": "Bac de trempe", "icone": "💧‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_support_outils": {
+      "nom": "Support à outils",
+      "icone": "🔨‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_coffre_charbon": {
+      "nom": "Coffre à charbon",
+      "icone": "⚫‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_lingots": {
+      "nom": "Étagère à lingots",
+      "icone": "🪙‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bureau_maitre": {
+      "nom": "Bureau du maître",
+      "icone": "📝‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tableau_noir": {
+      "nom": "Tableau noir mural",
+      "icone": "✏‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_pupitre_ecolier": {
+      "nom": "Pupitre d'écolier",
+      "icone": "✏‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_banc_bois": { "nom": "Banc d'école", "icone": "🪑‍⬛", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_bibliotheque_scolaire": {
+      "nom": "Bibliothèque scolaire",
+      "icone": "📚‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_casiers_ardoises": {
+      "nom": "Casiers à ardoises",
+      "icone": "🗃‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_lecture": {
+      "nom": "Table de lecture",
+      "icone": "📖‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_support_carte": { "nom": "Carte et globe", "icone": "🌍‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_porte_manteaux": {
+      "nom": "Portemanteau d'école",
+      "icone": "🧥‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_poele_bois": { "nom": "Poêle à bois", "icone": "🔥‍🟫", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_meuble_grainier": {
+      "nom": "Meuble à tiroirs de graines",
+      "icone": "🌱‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_bocaux_graines": {
+      "nom": "Étagère à bocaux de graines",
+      "icone": "🫙‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_comptoir_pesee": {
+      "nom": "Comptoir de pesée",
+      "icone": "⚖‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_presentoir_sachets": {
+      "nom": "Présentoir à sachets",
+      "icone": "🌻‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_germination": {
+      "nom": "Table de germination",
+      "icone": "🌿‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_culture": {
+      "nom": "Étagère de culture",
+      "icone": "🪴‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bureau_botanique": {
+      "nom": "Bureau de botaniste",
+      "icone": "🔬‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_palette_sacs": {
+      "nom": "Palette de sacs de graines",
+      "icone": "🌾‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_support_sechage": {
+      "nom": "Séchoir à plantes",
+      "icone": "🌿‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_chariot_graines": {
+      "nom": "Chariot à graines",
+      "icone": "🛒‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_etagere_affinage": {
+      "nom": "Étagère d'affinage",
+      "icone": "🧀‍🟨",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_comptoir_vitre_fromage": {
+      "nom": "Comptoir vitré à fromages",
+      "icone": "🧀‍🟩",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_presse_fromage": {
+      "nom": "Presse à fromage",
+      "icone": "🧀‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_baratte": { "nom": "Baratte à beurre", "icone": "🧈‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_rack_bidons": {
+      "nom": "Rack à bidons de lait",
+      "icone": "🥛‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_egouttage": {
+      "nom": "Table d'égouttage",
+      "icone": "🧀‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_vaisselier": { "nom": "Vaisselier", "icone": "🍽‍⬛", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_niche_fromages": {
+      "nom": "Niche à fromages",
+      "icone": "🧀‍🟫",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_presentoir_paniers": {
+      "nom": "Présentoir à paniers",
+      "icone": "📦‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_banc_degustation": {
+      "nom": "Banc de dégustation",
+      "icone": "🪑‍⬜",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bureau_maire": { "nom": "Bureau du maire", "icone": "🏛‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_fauteuil_maire": {
+      "nom": "Fauteuil du maire",
+      "icone": "💺‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_table_conseil": {
+      "nom": "Table du conseil",
+      "icone": "🏛‍🟧",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_pupitre_discours": {
+      "nom": "Pupitre de discours",
+      "icone": "🎤‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_meuble_archives": {
+      "nom": "Meuble d'archives",
+      "icone": "🗄‍🟫",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_bibliotheque_actes": {
+      "nom": "Bibliothèque des actes",
+      "icone": "📚‍🟪",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_comptoir_accueil": {
+      "nom": "Comptoir d'accueil",
+      "icone": "🛎‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_tableau_affichage": {
+      "nom": "Tableau d'affichage",
+      "icone": "📌‍🟦",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
+    "meuble_banc_public": { "nom": "Banc du public", "icone": "💺‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_vitrine_honneur": {
+      "nom": "Vitrine d'honneur",
+      "icone": "🏆‍🟥",
+      "prix": 5,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false
+    },
     "four_pierre": { "nom": "Four de pierre", "icone": "🔥‍🟦", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mortier": { "nom": "Mortier et pilon", "icone": "⚱‍🟥", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "nichoir": { "nom": "Nichoir", "icone": "🪺‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -4575,6 +5080,729 @@ export const RAW_DATA = {
         "batiments": ["poulailler", "paturage", "ecurie"],
         "tourne": "symetrique"
       },
+      "meuble_four_pain": {
+        "nom": "Four à pain",
+        "objet": "meuble_four_pain",
+        "meuble": "four_pain",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_comptoir_vitre_pain": {
+        "nom": "Comptoir vitré à pains",
+        "objet": "meuble_comptoir_vitre_pain",
+        "meuble": "comptoir_vitre_pain",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_etagere_pain": {
+        "nom": "Étagère à pain",
+        "objet": "meuble_etagere_pain",
+        "meuble": "etagere_pain",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_etabli_petrissage": {
+        "nom": "Établi de pétrissage",
+        "objet": "meuble_etabli_petrissage",
+        "meuble": "etabli_petrissage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_petrin_bois": {
+        "nom": "Pétrin en bois",
+        "objet": "meuble_petrin_bois",
+        "meuble": "petrin_bois",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_rack_baguettes": {
+        "nom": "Panier à baguettes",
+        "objet": "meuble_rack_baguettes",
+        "meuble": "rack_baguettes",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_meuble_farines": {
+        "nom": "Meuble à farines",
+        "objet": "meuble_meuble_farines",
+        "meuble": "meuble_farines",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_presentoir_viennoiseries": {
+        "nom": "Présentoir à viennoiseries",
+        "objet": "meuble_presentoir_viennoiseries",
+        "meuble": "presentoir_viennoiseries",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_banc_attente": {
+        "nom": "Banc d'attente",
+        "objet": "meuble_banc_attente",
+        "meuble": "banc_attente",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_chevalet_menu": {
+        "nom": "Chevalet du menu",
+        "objet": "meuble_chevalet_menu",
+        "meuble": "chevalet_menu",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["boulangerie"]
+      },
+      "meuble_comptoir_mesurer": {
+        "nom": "Comptoir à mesurer",
+        "objet": "meuble_comptoir_mesurer",
+        "meuble": "comptoir_mesurer",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_portant_vetements": {
+        "nom": "Portant à vêtements",
+        "objet": "meuble_portant_vetements",
+        "meuble": "portant_vetements",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_etagere_tissus": {
+        "nom": "Étagère à tissus",
+        "objet": "meuble_etagere_tissus",
+        "meuble": "etagere_tissus",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_meuble_bobines": {
+        "nom": "Meuble à bobines",
+        "objet": "meuble_meuble_bobines",
+        "meuble": "meuble_bobines",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_table_couture": {
+        "nom": "Table de couture",
+        "objet": "meuble_table_couture",
+        "meuble": "table_couture",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_mannequin_couture": {
+        "nom": "Mannequin de couture",
+        "objet": "meuble_mannequin_couture",
+        "meuble": "mannequin_couture",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_cabine_essayage": {
+        "nom": "Cabine d'essayage",
+        "objet": "meuble_cabine_essayage",
+        "meuble": "cabine_essayage",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_miroir_psyche": {
+        "nom": "Miroir psyché",
+        "objet": "meuble_miroir_psyche",
+        "meuble": "miroir_psyche",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_presentoir_chapeaux": {
+        "nom": "Présentoir à chapeaux",
+        "objet": "meuble_presentoir_chapeaux",
+        "meuble": "presentoir_chapeaux",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_etagere_laines": {
+        "nom": "Étagère à laines",
+        "objet": "meuble_etagere_laines",
+        "meuble": "etagere_laines",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["mercerie"]
+      },
+      "meuble_etabli_menuisier": {
+        "nom": "Établi de menuisier",
+        "objet": "meuble_etabli_menuisier",
+        "meuble": "etabli_menuisier",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_table_sciage": {
+        "nom": "Table de sciage",
+        "objet": "meuble_table_sciage",
+        "meuble": "table_sciage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_rack_planches": {
+        "nom": "Rack à planches",
+        "objet": "meuble_rack_planches",
+        "meuble": "rack_planches",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_armoire_sculptee": {
+        "nom": "Armoire sculptée",
+        "objet": "meuble_armoire_sculptee",
+        "meuble": "armoire_sculptee",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_table_bois_massif": {
+        "nom": "Table en bois massif",
+        "objet": "meuble_table_bois_massif",
+        "meuble": "table_bois_massif",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_chaise_artisan": {
+        "nom": "Chaise d'artisan",
+        "objet": "meuble_chaise_artisan",
+        "meuble": "chaise_artisan",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_buffet_chene": {
+        "nom": "Buffet en chêne",
+        "objet": "meuble_buffet_chene",
+        "meuble": "buffet_chene",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_ratelier_outils": {
+        "nom": "Râtelier à outils",
+        "objet": "meuble_ratelier_outils",
+        "meuble": "ratelier_outils",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_poste_tournage": {
+        "nom": "Tour à bois",
+        "objet": "meuble_poste_tournage",
+        "meuble": "poste_tournage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_coffre_chantier": {
+        "nom": "Coffre de chantier",
+        "objet": "meuble_coffre_chantier",
+        "meuble": "coffre_chantier",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["scierie"]
+      },
+      "meuble_fourneau_forge": {
+        "nom": "Fourneau de forge",
+        "objet": "meuble_fourneau_forge",
+        "meuble": "fourneau_forge",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_enclume_billot": {
+        "nom": "Enclume sur billot",
+        "objet": "meuble_enclume_billot",
+        "meuble": "enclume_billot",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_grand_soufflet": {
+        "nom": "Grand soufflet",
+        "objet": "meuble_grand_soufflet",
+        "meuble": "grand_soufflet",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_etabli_etau": {
+        "nom": "Établi à étau",
+        "objet": "meuble_etabli_etau",
+        "meuble": "etabli_etau",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_bac_trempe": {
+        "nom": "Bac de trempe",
+        "objet": "meuble_bac_trempe",
+        "meuble": "bac_trempe",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_support_outils": {
+        "nom": "Support à outils",
+        "objet": "meuble_support_outils",
+        "meuble": "support_outils",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_coffre_charbon": {
+        "nom": "Coffre à charbon",
+        "objet": "meuble_coffre_charbon",
+        "meuble": "coffre_charbon",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_etagere_lingots": {
+        "nom": "Étagère à lingots",
+        "objet": "meuble_etagere_lingots",
+        "meuble": "etagere_lingots",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["forge"]
+      },
+      "meuble_bureau_maitre": {
+        "nom": "Bureau du maître",
+        "objet": "meuble_bureau_maitre",
+        "meuble": "bureau_maitre",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_tableau_noir": { "nom": "Tableau noir mural", "objet": "meuble_tableau_noir", "meuble": "tableau_noir", "sur": "mur" },
+      "meuble_pupitre_ecolier": {
+        "nom": "Pupitre d'écolier",
+        "objet": "meuble_pupitre_ecolier",
+        "meuble": "pupitre_ecolier",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_banc_bois": {
+        "nom": "Banc d'école",
+        "objet": "meuble_banc_bois",
+        "meuble": "banc_bois",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_bibliotheque_scolaire": {
+        "nom": "Bibliothèque scolaire",
+        "objet": "meuble_bibliotheque_scolaire",
+        "meuble": "bibliotheque_scolaire",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_casiers_ardoises": {
+        "nom": "Casiers à ardoises",
+        "objet": "meuble_casiers_ardoises",
+        "meuble": "casiers_ardoises",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_table_lecture": {
+        "nom": "Table de lecture",
+        "objet": "meuble_table_lecture",
+        "meuble": "table_lecture",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_support_carte": {
+        "nom": "Carte et globe",
+        "objet": "meuble_support_carte",
+        "meuble": "support_carte",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_porte_manteaux": {
+        "nom": "Portemanteau d'école",
+        "objet": "meuble_porte_manteaux",
+        "meuble": "porte_manteaux",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_poele_bois": {
+        "nom": "Poêle à bois",
+        "objet": "meuble_poele_bois",
+        "meuble": "poele_bois",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_meuble_grainier": {
+        "nom": "Meuble à tiroirs de graines",
+        "objet": "meuble_meuble_grainier",
+        "meuble": "meuble_grainier",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_etagere_bocaux_graines": {
+        "nom": "Étagère à bocaux de graines",
+        "objet": "meuble_etagere_bocaux_graines",
+        "meuble": "etagere_bocaux_graines",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_comptoir_pesee": {
+        "nom": "Comptoir de pesée",
+        "objet": "meuble_comptoir_pesee",
+        "meuble": "comptoir_pesee",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_presentoir_sachets": {
+        "nom": "Présentoir à sachets",
+        "objet": "meuble_presentoir_sachets",
+        "meuble": "presentoir_sachets",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_table_germination": {
+        "nom": "Table de germination",
+        "objet": "meuble_table_germination",
+        "meuble": "table_germination",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_etagere_culture": {
+        "nom": "Étagère de culture",
+        "objet": "meuble_etagere_culture",
+        "meuble": "etagere_culture",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_bureau_botanique": {
+        "nom": "Bureau de botaniste",
+        "objet": "meuble_bureau_botanique",
+        "meuble": "bureau_botanique",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_palette_sacs": {
+        "nom": "Palette de sacs de graines",
+        "objet": "meuble_palette_sacs",
+        "meuble": "palette_sacs",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_support_sechage": {
+        "nom": "Séchoir à plantes",
+        "objet": "meuble_support_sechage",
+        "meuble": "support_sechage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_chariot_graines": {
+        "nom": "Chariot à graines",
+        "objet": "meuble_chariot_graines",
+        "meuble": "chariot_graines",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_etagere_affinage": {
+        "nom": "Étagère d'affinage",
+        "objet": "meuble_etagere_affinage",
+        "meuble": "etagere_affinage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_comptoir_vitre_fromage": {
+        "nom": "Comptoir vitré à fromages",
+        "objet": "meuble_comptoir_vitre_fromage",
+        "meuble": "comptoir_vitre_fromage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_presse_fromage": {
+        "nom": "Presse à fromage",
+        "objet": "meuble_presse_fromage",
+        "meuble": "presse_fromage",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_baratte": {
+        "nom": "Baratte à beurre",
+        "objet": "meuble_baratte",
+        "meuble": "baratte",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_rack_bidons": {
+        "nom": "Rack à bidons de lait",
+        "objet": "meuble_rack_bidons",
+        "meuble": "rack_bidons",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_table_egouttage": {
+        "nom": "Table d'égouttage",
+        "objet": "meuble_table_egouttage",
+        "meuble": "table_egouttage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_vaisselier": {
+        "nom": "Vaisselier",
+        "objet": "meuble_vaisselier",
+        "meuble": "vaisselier",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_niche_fromages": {
+        "nom": "Niche à fromages",
+        "objet": "meuble_niche_fromages",
+        "meuble": "niche_fromages",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_presentoir_paniers": {
+        "nom": "Présentoir à paniers",
+        "objet": "meuble_presentoir_paniers",
+        "meuble": "presentoir_paniers",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_banc_degustation": {
+        "nom": "Banc de dégustation",
+        "objet": "meuble_banc_degustation",
+        "meuble": "banc_degustation",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique",
+        "commerces": ["fromagerie"]
+      },
+      "meuble_bureau_maire": {
+        "nom": "Bureau du maire",
+        "objet": "meuble_bureau_maire",
+        "meuble": "bureau_maire",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_fauteuil_maire": {
+        "nom": "Fauteuil du maire",
+        "objet": "meuble_fauteuil_maire",
+        "meuble": "fauteuil_maire",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_table_conseil": {
+        "nom": "Table du conseil",
+        "objet": "meuble_table_conseil",
+        "meuble": "table_conseil",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_pupitre_discours": {
+        "nom": "Pupitre de discours",
+        "objet": "meuble_pupitre_discours",
+        "meuble": "pupitre_discours",
+        "dedans": true,
+        "bloque": true,
+        "tourne": "symetrique"
+      },
+      "meuble_meuble_archives": {
+        "nom": "Meuble d'archives",
+        "objet": "meuble_meuble_archives",
+        "meuble": "meuble_archives",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_bibliotheque_actes": {
+        "nom": "Bibliothèque des actes",
+        "objet": "meuble_bibliotheque_actes",
+        "meuble": "bibliotheque_actes",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_comptoir_accueil": {
+        "nom": "Comptoir d'accueil",
+        "objet": "meuble_comptoir_accueil",
+        "meuble": "comptoir_accueil",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_tableau_affichage": {
+        "nom": "Tableau d'affichage",
+        "objet": "meuble_tableau_affichage",
+        "meuble": "tableau_affichage",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_banc_public": {
+        "nom": "Banc du public",
+        "objet": "meuble_banc_public",
+        "meuble": "banc_public",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
+      "meuble_vitrine_honneur": {
+        "nom": "Vitrine d'honneur",
+        "objet": "meuble_vitrine_honneur",
+        "meuble": "vitrine_honneur",
+        "dedans": true,
+        "bloque": true,
+        "largeur": 2,
+        "tourne": "symetrique"
+      },
       "atelier": { "nom": "Atelier", "bloque": true, "ferme": true }
     },
     "PIECE_MAX": 400,
@@ -6047,7 +7275,85 @@ export const RAW_DATA = {
     "abreuvoir_volaille": { "nom": "Abreuvoir à volaille", "piece": "etable", "prix": 20, "bonheur": 1 },
     "auge_grain": { "nom": "Auge à grain", "piece": "etable", "prix": 30, "bonheur": 1 },
     "sacs_aliment": { "nom": "Sacs d'aliment", "piece": "etable", "prix": 20, "bonheur": 1 },
-    "panier_grain": { "nom": "Panier de grain", "piece": "etable", "prix": 20, "bonheur": 1 }
+    "panier_grain": { "nom": "Panier de grain", "piece": "etable", "prix": 20, "bonheur": 1 },
+    "four_pain": { "nom": "Four à pain", "piece": "commerce", "prix": 70, "bonheur": 2 },
+    "comptoir_vitre_pain": { "nom": "Comptoir vitré à pains", "piece": "commerce", "prix": 80, "bonheur": 2 },
+    "etagere_pain": { "nom": "Étagère à pain", "piece": "commerce", "prix": 40, "bonheur": 2 },
+    "etabli_petrissage": { "nom": "Établi de pétrissage", "piece": "commerce", "prix": 40, "bonheur": 1 },
+    "petrin_bois": { "nom": "Pétrin en bois", "piece": "commerce", "prix": 30, "bonheur": 1 },
+    "rack_baguettes": { "nom": "Panier à baguettes", "piece": "commerce", "prix": 25, "bonheur": 1 },
+    "meuble_farines": { "nom": "Meuble à farines", "piece": "commerce", "prix": 40, "bonheur": 1 },
+    "presentoir_viennoiseries": { "nom": "Présentoir à viennoiseries", "piece": "commerce", "prix": 80, "bonheur": 2 },
+    "banc_attente": { "nom": "Banc d'attente", "piece": "commerce", "prix": 40, "bonheur": 1 },
+    "chevalet_menu": { "nom": "Chevalet du menu", "piece": "commerce", "prix": 20, "bonheur": 1 },
+    "comptoir_mesurer": { "nom": "Comptoir à mesurer", "piece": "commerce", "prix": 50, "bonheur": 1 },
+    "portant_vetements": { "nom": "Portant à vêtements", "piece": "commerce", "prix": 80, "bonheur": 2 },
+    "etagere_tissus": { "nom": "Étagère à tissus", "piece": "commerce", "prix": 85, "bonheur": 2 },
+    "meuble_bobines": { "nom": "Meuble à bobines", "piece": "commerce", "prix": 45, "bonheur": 2 },
+    "table_couture": { "nom": "Table de couture", "piece": "commerce", "prix": 70, "bonheur": 2 },
+    "mannequin_couture": { "nom": "Mannequin de couture", "piece": "commerce", "prix": 55, "bonheur": 2 },
+    "cabine_essayage": { "nom": "Cabine d'essayage", "piece": "commerce", "prix": 85, "bonheur": 2 },
+    "miroir_psyche": { "nom": "Miroir psyché", "piece": "commerce", "prix": 60, "bonheur": 2 },
+    "presentoir_chapeaux": { "nom": "Présentoir à chapeaux", "piece": "commerce", "prix": 65, "bonheur": 2 },
+    "etagere_laines": { "nom": "Étagère à laines", "piece": "commerce", "prix": 50, "bonheur": 2 },
+    "etabli_menuisier": { "nom": "Établi de menuisier", "piece": "commerce", "prix": 90, "bonheur": 1 },
+    "table_sciage": { "nom": "Table de sciage", "piece": "commerce", "prix": 80, "bonheur": 1 },
+    "rack_planches": { "nom": "Rack à planches", "piece": "commerce", "prix": 60, "bonheur": 1 },
+    "armoire_sculptee": { "nom": "Armoire sculptée", "piece": "commerce", "prix": 60, "bonheur": 3 },
+    "table_bois_massif": { "nom": "Table en bois massif", "piece": "commerce", "prix": 50, "bonheur": 2 },
+    "chaise_artisan": { "nom": "Chaise d'artisan", "piece": "commerce", "prix": 20, "bonheur": 1 },
+    "buffet_chene": { "nom": "Buffet en chêne", "piece": "commerce", "prix": 60, "bonheur": 3 },
+    "ratelier_outils": { "nom": "Râtelier à outils", "piece": "commerce", "prix": 70, "bonheur": 1 },
+    "poste_tournage": { "nom": "Tour à bois", "piece": "commerce", "prix": 115, "bonheur": 1 },
+    "coffre_chantier": { "nom": "Coffre de chantier", "piece": "commerce", "prix": 80, "bonheur": 1 },
+    "fourneau_forge": { "nom": "Fourneau de forge", "piece": "commerce", "prix": 100, "bonheur": 1 },
+    "enclume_billot": { "nom": "Enclume sur billot", "piece": "commerce", "prix": 85, "bonheur": 1 },
+    "grand_soufflet": { "nom": "Grand soufflet", "piece": "commerce", "prix": 75, "bonheur": 1 },
+    "etabli_etau": { "nom": "Établi à étau", "piece": "commerce", "prix": 80, "bonheur": 1 },
+    "bac_trempe": { "nom": "Bac de trempe", "piece": "commerce", "prix": 70, "bonheur": 1 },
+    "support_outils": { "nom": "Support à outils", "piece": "commerce", "prix": 70, "bonheur": 1 },
+    "coffre_charbon": { "nom": "Coffre à charbon", "piece": "commerce", "prix": 80, "bonheur": 1 },
+    "etagere_lingots": { "nom": "Étagère à lingots", "piece": "commerce", "prix": 95, "bonheur": 2 },
+    "bureau_maitre": { "nom": "Bureau du maître", "piece": "village", "prix": 50, "bonheur": 2 },
+    "tableau_noir": { "nom": "Tableau noir mural", "piece": "village", "prix": 35, "bonheur": 1 },
+    "pupitre_ecolier": { "nom": "Pupitre d'écolier", "piece": "village", "prix": 30, "bonheur": 1 },
+    "banc_bois": { "nom": "Banc d'école", "piece": "village", "prix": 40, "bonheur": 1 },
+    "bibliotheque_scolaire": { "nom": "Bibliothèque scolaire", "piece": "village", "prix": 50, "bonheur": 3 },
+    "casiers_ardoises": { "nom": "Casiers à ardoises", "piece": "village", "prix": 50, "bonheur": 1 },
+    "table_lecture": { "nom": "Table de lecture", "piece": "village", "prix": 40, "bonheur": 2 },
+    "support_carte": { "nom": "Carte et globe", "piece": "village", "prix": 80, "bonheur": 3 },
+    "porte_manteaux": { "nom": "Portemanteau d'école", "piece": "village", "prix": 20, "bonheur": 1 },
+    "poele_bois": { "nom": "Poêle à bois", "piece": "village", "prix": 75, "bonheur": 2 },
+    "meuble_grainier": { "nom": "Meuble à tiroirs de graines", "piece": "village", "prix": 60, "bonheur": 2 },
+    "etagere_bocaux_graines": { "nom": "Étagère à bocaux de graines", "piece": "village", "prix": 40, "bonheur": 2 },
+    "comptoir_pesee": { "nom": "Comptoir de pesée", "piece": "village", "prix": 80, "bonheur": 1 },
+    "presentoir_sachets": { "nom": "Présentoir à sachets", "piece": "village", "prix": 20, "bonheur": 1 },
+    "table_germination": { "nom": "Table de germination", "piece": "village", "prix": 40, "bonheur": 2 },
+    "etagere_culture": { "nom": "Étagère de culture", "piece": "village", "prix": 40, "bonheur": 2 },
+    "bureau_botanique": { "nom": "Bureau de botaniste", "piece": "village", "prix": 90, "bonheur": 2 },
+    "palette_sacs": { "nom": "Palette de sacs de graines", "piece": "village", "prix": 30, "bonheur": 1 },
+    "support_sechage": { "nom": "Séchoir à plantes", "piece": "village", "prix": 40, "bonheur": 2 },
+    "chariot_graines": { "nom": "Chariot à graines", "piece": "village", "prix": 80, "bonheur": 2 },
+    "etagere_affinage": { "nom": "Étagère d'affinage", "piece": "commerce", "prix": 40, "bonheur": 2 },
+    "comptoir_vitre_fromage": { "nom": "Comptoir vitré à fromages", "piece": "commerce", "prix": 80, "bonheur": 2 },
+    "presse_fromage": { "nom": "Presse à fromage", "piece": "commerce", "prix": 85, "bonheur": 1 },
+    "baratte": { "nom": "Baratte à beurre", "piece": "commerce", "prix": 30, "bonheur": 1 },
+    "rack_bidons": { "nom": "Rack à bidons de lait", "piece": "commerce", "prix": 85, "bonheur": 1 },
+    "table_egouttage": { "nom": "Table d'égouttage", "piece": "commerce", "prix": 40, "bonheur": 1 },
+    "vaisselier": { "nom": "Vaisselier", "piece": "commerce", "prix": 50, "bonheur": 2 },
+    "niche_fromages": { "nom": "Niche à fromages", "piece": "commerce", "prix": 60, "bonheur": 2 },
+    "presentoir_paniers": { "nom": "Présentoir à paniers", "piece": "commerce", "prix": 20, "bonheur": 1 },
+    "banc_degustation": { "nom": "Banc de dégustation", "piece": "commerce", "prix": 40, "bonheur": 1 },
+    "bureau_maire": { "nom": "Bureau du maire", "piece": "village", "prix": 60, "bonheur": 3 },
+    "fauteuil_maire": { "nom": "Fauteuil du maire", "piece": "village", "prix": 65, "bonheur": 3 },
+    "table_conseil": { "nom": "Table du conseil", "piece": "village", "prix": 60, "bonheur": 2 },
+    "pupitre_discours": { "nom": "Pupitre de discours", "piece": "village", "prix": 80, "bonheur": 1 },
+    "meuble_archives": { "nom": "Meuble d'archives", "piece": "village", "prix": 110, "bonheur": 1 },
+    "bibliotheque_actes": { "nom": "Bibliothèque des actes", "piece": "village", "prix": 50, "bonheur": 3 },
+    "comptoir_accueil": { "nom": "Comptoir d'accueil", "piece": "village", "prix": 50, "bonheur": 2 },
+    "tableau_affichage": { "nom": "Tableau d'affichage", "piece": "village", "prix": 30, "bonheur": 1 },
+    "banc_public": { "nom": "Banc du public", "piece": "village", "prix": 40, "bonheur": 1 },
+    "vitrine_honneur": { "nom": "Vitrine d'honneur", "piece": "village", "prix": 70, "bonheur": 3 }
   },
   "RANGEMENT": {
     "PILE": 99,
@@ -9569,6 +10875,630 @@ export const RAW_DATA = {
           "commerce": "scierie",
           "palier": 2,
           "stock": 1
+        },
+        "meuble_four_pain": {
+          "entrees": { "pierre": 8, "planche": 1 },
+          "sortie": { "meuble_four_pain": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_comptoir_vitre_pain": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_comptoir_vitre_pain": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_pain": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_etagere_pain": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_etabli_petrissage": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_etabli_petrissage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_petrin_bois": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_petrin_bois": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_rack_baguettes": {
+          "entrees": { "planche": 2, "fibre": 2 },
+          "sortie": { "meuble_rack_baguettes": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_meuble_farines": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_meuble_farines": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_presentoir_viennoiseries": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_presentoir_viennoiseries": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_banc_attente": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_banc_attente": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_chevalet_menu": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_chevalet_menu": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_comptoir_mesurer": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_comptoir_mesurer": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_portant_vetements": {
+          "entrees": { "lingot_fer": 1, "tissu": 1 },
+          "sortie": { "meuble_portant_vetements": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_tissus": {
+          "entrees": { "planche": 4, "tissu": 1 },
+          "sortie": { "meuble_etagere_tissus": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_meuble_bobines": {
+          "entrees": { "planche": 4, "fibre": 2 },
+          "sortie": { "meuble_meuble_bobines": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_couture": {
+          "entrees": { "planche": 3, "lingot_fer": 1 },
+          "sortie": { "meuble_table_couture": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_mannequin_couture": {
+          "entrees": { "planche": 1, "tissu": 1 },
+          "sortie": { "meuble_mannequin_couture": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_cabine_essayage": {
+          "entrees": { "planche": 4, "tissu": 1 },
+          "sortie": { "meuble_cabine_essayage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_miroir_psyche": {
+          "entrees": { "planche": 2, "lingot_fer": 1 },
+          "sortie": { "meuble_miroir_psyche": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_presentoir_chapeaux": {
+          "entrees": { "planche": 2, "tissu": 1 },
+          "sortie": { "meuble_presentoir_chapeaux": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_laines": {
+          "entrees": { "planche": 4, "fibre": 3 },
+          "sortie": { "meuble_etagere_laines": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etabli_menuisier": {
+          "entrees": { "planche": 5, "lingot_fer": 1 },
+          "sortie": { "meuble_etabli_menuisier": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_sciage": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_table_sciage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_rack_planches": {
+          "entrees": { "planche": 6 },
+          "sortie": { "meuble_rack_planches": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_armoire_sculptee": {
+          "entrees": { "planche": 6 },
+          "sortie": { "meuble_armoire_sculptee": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_bois_massif": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_table_bois_massif": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_chaise_artisan": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_chaise_artisan": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_buffet_chene": {
+          "entrees": { "planche": 6 },
+          "sortie": { "meuble_buffet_chene": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_ratelier_outils": {
+          "entrees": { "planche": 3, "lingot_fer": 1 },
+          "sortie": { "meuble_ratelier_outils": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_poste_tournage": {
+          "entrees": { "planche": 4, "lingot_fer": 2 },
+          "sortie": { "meuble_poste_tournage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_coffre_chantier": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_coffre_chantier": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_fourneau_forge": {
+          "entrees": { "pierre": 8, "lingot_fer": 1 },
+          "sortie": { "meuble_fourneau_forge": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_enclume_billot": {
+          "entrees": { "planche": 1, "lingot_fer": 2 },
+          "sortie": { "meuble_enclume_billot": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_grand_soufflet": {
+          "entrees": { "planche": 3, "tissu": 1 },
+          "sortie": { "meuble_grand_soufflet": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etabli_etau": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_etabli_etau": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_bac_trempe": {
+          "entrees": { "pierre": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_bac_trempe": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_support_outils": {
+          "entrees": { "planche": 3, "lingot_fer": 1 },
+          "sortie": { "meuble_support_outils": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_coffre_charbon": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_coffre_charbon": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_lingots": {
+          "entrees": { "lingot_fer": 2, "planche": 2 },
+          "sortie": { "meuble_etagere_lingots": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_bureau_maitre": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_bureau_maitre": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_tableau_noir": {
+          "entrees": { "planche": 2, "pierre": 2 },
+          "sortie": { "meuble_tableau_noir": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_pupitre_ecolier": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_pupitre_ecolier": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_banc_bois": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_banc_bois": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bibliotheque_scolaire": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_bibliotheque_scolaire": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_casiers_ardoises": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_casiers_ardoises": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_lecture": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_table_lecture": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_support_carte": {
+          "entrees": { "planche": 3, "lingot_cuivre": 1 },
+          "sortie": { "meuble_support_carte": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_porte_manteaux": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_porte_manteaux": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_poele_bois": {
+          "entrees": { "lingot_fer": 2 },
+          "sortie": { "meuble_poele_bois": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_meuble_grainier": {
+          "entrees": { "planche": 6 },
+          "sortie": { "meuble_meuble_grainier": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_bocaux_graines": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_etagere_bocaux_graines": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_comptoir_pesee": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_comptoir_pesee": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_presentoir_sachets": {
+          "entrees": { "planche": 2 },
+          "sortie": { "meuble_presentoir_sachets": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_table_germination": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_table_germination": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_etagere_culture": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_etagere_culture": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bureau_botanique": {
+          "entrees": { "planche": 4, "lingot_cuivre": 1 },
+          "sortie": { "meuble_bureau_botanique": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_palette_sacs": {
+          "entrees": { "planche": 2, "fibre": 4 },
+          "sortie": { "meuble_palette_sacs": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_support_sechage": {
+          "entrees": { "planche": 3, "corde": 1 },
+          "sortie": { "meuble_support_sechage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_chariot_graines": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_chariot_graines": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_etagere_affinage": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_etagere_affinage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_comptoir_vitre_fromage": {
+          "entrees": { "planche": 4, "lingot_fer": 1 },
+          "sortie": { "meuble_comptoir_vitre_fromage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_presse_fromage": {
+          "entrees": { "planche": 1, "lingot_fer": 2 },
+          "sortie": { "meuble_presse_fromage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_baratte": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_baratte": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_rack_bidons": {
+          "entrees": { "lingot_fer": 2, "planche": 1 },
+          "sortie": { "meuble_rack_bidons": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_egouttage": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_table_egouttage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_vaisselier": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_vaisselier": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_niche_fromages": {
+          "entrees": { "pierre": 5, "planche": 2 },
+          "sortie": { "meuble_niche_fromages": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_presentoir_paniers": {
+          "entrees": { "planche": 1, "fibre": 4 },
+          "sortie": { "meuble_presentoir_paniers": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_banc_degustation": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_banc_degustation": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_bureau_maire": {
+          "entrees": { "planche": 6 },
+          "sortie": { "meuble_bureau_maire": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_fauteuil_maire": {
+          "entrees": { "planche": 2, "tissu": 1 },
+          "sortie": { "meuble_fauteuil_maire": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_table_conseil": {
+          "entrees": { "planche": 6 },
+          "sortie": { "meuble_table_conseil": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_pupitre_discours": {
+          "entrees": { "planche": 3, "lingot_cuivre": 1 },
+          "sortie": { "meuble_pupitre_discours": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_meuble_archives": {
+          "entrees": { "lingot_fer": 3 },
+          "sortie": { "meuble_meuble_archives": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 4,
+          "commande": true
+        },
+        "meuble_bibliotheque_actes": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_bibliotheque_actes": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_comptoir_accueil": {
+          "entrees": { "planche": 5 },
+          "sortie": { "meuble_comptoir_accueil": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
+        },
+        "meuble_tableau_affichage": {
+          "entrees": { "planche": 3 },
+          "sortie": { "meuble_tableau_affichage": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_banc_public": {
+          "entrees": { "planche": 4 },
+          "sortie": { "meuble_banc_public": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 2,
+          "stock": 1
+        },
+        "meuble_vitrine_honneur": {
+          "entrees": { "planche": 3, "lingot_fer": 1 },
+          "sortie": { "meuble_vitrine_honneur": 1 },
+          "coefPrix": 140,
+          "commerce": "scierie",
+          "palier": 3,
+          "commande": true
         },
         "faisselle": { "entrees": { "lait": 2 }, "sortie": { "faisselle": 1 }, "coefPrix": 140, "commerce": "fromagerie", "palier": 2 },
         "tomme_cave": {
