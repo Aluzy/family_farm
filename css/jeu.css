@@ -1304,44 +1304,107 @@ summary.branch-head h3::before { content: '▸'; display: inline-block; margin-r
 .check-row { min-height: 44px; gap: 12px; cursor: pointer; }
 .check-row input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
 
-/* ---------- Lot 11 : notifications ---------- */
+/* ---------- Lot 11 : notifications, en pastilles (js/ui/toasts.js) ---------- */
 
+/* Sous l'anneau des jauges : une rangée de pastilles rondes (le disque des notifications, l'icône, un point de la
+   couleur de la sorte) ; ouverte, la notification montre son texte sous la rangée, dans son étiquette d'avant. */
 #toast-root {
   position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(84px + var(--dock));
+  left: 12px;
+  right: 12px;
+  top: calc(var(--player-h, 110px) + 10px + env(safe-area-inset-top));
   z-index: var(--z-toast);
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 8px;
   pointer-events: none;
 }
 
-#toast-root .toast {
+#toast-root .toast.pastille {
   position: static;
-  width: 100%;
-  max-width: 480px;
+  display: contents;
   margin: 0;
-  pointer-events: auto;
-  font-weight: 600;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
-#toast-root .toast.alerte {
-  background: var(--danger);
-  color: var(--danger-contrast);
-}
-
-/* Notification qui mène au menu concerné : un bouton, sur toute la largeur. */
-#toast-root .toast-link {
+#toast-root .pastille-rond {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 2px 6px rgba(20, 14, 30, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: pastille-arrive 0.18s ease-out;
+}
+#toast-root .pastille-ico { font-size: 20px; line-height: 1; }
+#toast-root .pastille-ico .px { --pxs: 22px; }
+#toast-root .pastille-point {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: #78a8ec;
+}
+#toast-root .succes .pastille-point,
+#toast-root .success .pastille-point { background: #70c478; }
+#toast-root .alerte .pastille-point { background: #ee7868; }
+#toast-root .repas .pastille-point,
+#toast-root .lettre .pastille-point { background: #f0c050; }
+#toast-root .ouverte .pastille-rond { outline: 2px solid var(--bg); outline-offset: -4px; }
+#toast-root .pastille-rond:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+
+/* Le texte : caché (lu par les lecteurs d'écran) tant que la pastille est fermée ; ouverte, l'étiquette d'avant,
+   sur toute la largeur, sous la rangée. */
+#toast-root .toast-texte {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#toast-root .ouverte .toast-texte {
+  position: static;
+  order: 1;
+  flex: 1 0 100%;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  max-width: 480px;
+  box-sizing: border-box;
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   font: inherit;
   font-weight: 600;
+  text-align: center;
+  pointer-events: auto;
   cursor: pointer;
 }
-#toast-root .toast-link:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+#toast-root .ouverte.alerte .toast-texte { background: var(--danger); color: var(--danger-contrast); }
+#toast-root button.toast-texte:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
 .toast-go { display: inline-block; margin-left: 4px; font-weight: 800; }
+@keyframes pastille-arrive { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #toast-root .pastille-rond { animation: none; } }
 
 /* ---------- Dessins en pixel art (assets/art.png, js/ui/pixel-art.js) ---------- */
 
