@@ -45,7 +45,7 @@ const nomTeinte = (id) => couleurT(id).nom || id;
 const pointTeinte = (id) => couleurT(id).point || '#888888';
 const ACCORD_TEINT = { salopette: 'teinte', gants_travail: 'teints' };   // (« teint » sinon : le tablier)
 const teinteTexte = (o, id) => (id ? `, ${ACCORD_TEINT[o] || 'teint'} en ${nomTeinte(id)}` : '');
-let ongletCommerce = null;
+let commerceChoisi = null;
 let rangNom = 0;
 // Le local touché (un comptoir dans un local sans artisan : { sorte, etabli }), ou null : la fenêtre ne montre alors que
 // lui, jamais le dernier commerce vu.
@@ -61,7 +61,8 @@ export function commerceFenetreOk() {
 // Le commerce à montrer à la prochaine ouverture de la fenêtre (un lien `data-commerce` : la fiche de l'artisan, la mairie).
 export function choisirCommerce(id) {
   localVu = null;
-  if (id) ongletCommerce = id;
+  if (id) commerceChoisi = id;
+  rangNom = 0;
 }
 
 // Un comptoir touché dans un local sans artisan (localDuComptoir) : la fenêtre montre ce local, et lui seul.
@@ -98,15 +99,23 @@ function renderLocalLibre({ sorte, local }) {
 
 function commerceVu() {
   const L = commercesOuverts(state);
-  return L.find((c) => c.id === ongletCommerce) || L[0] || null;
+  return L.find((c) => c.id === commerceChoisi) || L[0] || null;
 }
 
-export function renderCommerceOnglets() {
-  if (localTouche()) return '';
-  const L = commercesOuverts(state);
-  if (L.length < 2) return '';
-  const vu = commerceVu();
-  return `<div class="subtabs" role="tablist">${L.map((c) => `<button type="button" class="subtab${c === vu ? ' active' : ''}" role="tab" aria-selected="${c === vu}" data-action="commerce-onglet" data-commerce="${escapeHtml(c.id)}">${defCommerce(c.sorte).icone} ${escapeHtml(nomCommerce(state, c))}</button>`).join('')}</div>`;
+// Le titre de la fenêtre : le nom du commerce montré (« Forge des Galets »), ou le métier d'un local sans artisan.
+export function titreCommerce() {
+  const l = localTouche(), c = l ? null : commerceVu();
+  if (!l && !c) return '<span aria-hidden="true">🏪</span> Commerce';
+  const d = defCommerce(l ? l.sorte : c.sorte);
+  return `<span aria-hidden="true">${d.icone}</span> ${escapeHtml(l ? d.nom : nomCommerce(state, c))}`;
+}
+
+// Le cadre de la fenêtre : la matière du métier du commerce montré (ou du local sans artisan) ; js/ui/stage-windows.js.
+const LIEUX_COMMERCES = ['forge', 'scierie', 'boulangerie', 'fromagerie', 'mercerie', 'epicerie'];
+export function cadreCommerce() {
+  const l = localTouche(), c = l ? null : commerceVu();
+  const sorte = l ? l.sorte : c ? c.sorte : null;
+  return LIEUX_COMMERCES.includes(sorte) ? `lieu-${sorte}` : 'lieu-forge';
 }
 
 export function renderCommerce() {
@@ -161,7 +170,7 @@ export function renderCommerce() {
   return `
     <div class="cards">
       <div class="card commerce-tete">
-        <span class="card-title"><span>${E.def.icone} ${escapeHtml(nom)}</span></span>
+        <span class="card-title"><span>⏳ Aujourd'hui</span></span>
         ${jaugeLot(E, v)}
         ${local}
         <div class="commerce-volets">
@@ -348,7 +357,6 @@ export function watchCommerces() {
 }
 
 registerActions({
-  'commerce-onglet': (target) => { choisirCommerce(target.dataset.commerce); rangNom = 0; refresh(); },
   // (I9e : un invité suggère au propriétaire de l'île que ce villageois ouvre ce commerce)
   'commerce-suggerer': (target) => {
     const id = target.dataset.id, sorte = target.dataset.sorte;

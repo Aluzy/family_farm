@@ -415,6 +415,15 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   recette sur une pelle à pain ; la tablette de l'âtre en bas) et **la cuisinière de fonte** pour la cuisine (son
   dessus et ses feux, l'un allumé, le titre à côté ; la façade noire et ses joncs chromés ; la recette derrière la
   vitre du four, éclairée ; les manettes en bas).
+  **Les fenêtres des lieux du village ont la matière de leur métier** (`scripts/ui/fenetres_lieux.py`,
+  `assets/ui/lieu_*.png` ; les mêmes morceaux, plus un panneau à 9 morceaux sous chaque carte ; css/jeu.css « Les
+  fenêtres des lieux ») : **la forge** sous sa hotte d'acier rivetée, entre deux murs de briques (le baquet et l'enclume en bas), **la scierie** dans
+  son atelier de planches (la lame dentée en haut, l'établi et la sciure en bas), **la boulangerie** sous la voûte de briques de son four (les pains sur la planche),
+  **la fromagerie** dans sa cave de pierre (les meules et une bougie sur l'étagère), **la mercerie** dans une boîte à couture
+  capitonnée (le pique-aiguilles en haut, le mètre ruban et les bobines dans l'osier en bas), **l'épicerie** derrière sa vitrine au store rayé (paniers de
+  tomates, de pommes vertes, d'œufs), **la banque de graines** dans son meuble à tiroirs (sa plaque de laiton), **la mairie** sur son pupitre
+  d'acajou (le ruban scellé, les papiers, l'encrier et le tampon) et **l'école** sur un cahier à lignes Seyès (la règle et le crayon en bas). La fenêtre
+  d'un commerce prend la matière du commerce montré (`cadreCommerce`).
   **L'armoire est la garde-robe du personnage principal** : un appui sur une armoire posée (l'armoire de chêne,
   l'armoire peinte ou l'armoire à glace, vendues par la menuiserie) ouvre **l'armoire ouverte** (`js/ui/armoire.js`,
   `assets/ui/armoire_*.png` : la corniche et son fronton en coquille, la tringle de laiton et ses cintres, le fond de
@@ -820,7 +829,10 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   lot l'y prend (le joueur l'a reprise : la commande attend). Payée d'avance, l'artisan achète la matière au coffre
   commun comme pour lui.
 - **Sa fenêtre** (`js/ui/commerce.js` ; la refonte des textes des commerces, lot A) : c'est la fiche du commerce, pas
-  celle de l'artisan (son nom, sa bourse : sa fiche). Sous le nom, la **jauge du lot en cours**, comme la cuisine et le
+  celle de l'artisan (son nom, sa bourse : sa fiche). **Un seul commerce à la fois** : celui dont on a touché le
+  comptoir (ou le lien, depuis la mairie, le tableau, la fiche d'un villageois), son nom en titre, dans la matière de
+  son métier (voir « les fenêtres des lieux ») ; pas d'onglets vers les autres commerces. Dans la première carte
+  (⏳ Aujourd'hui), la **jauge du lot en cours**, comme la cuisine et le
   four : « Lot 1 / 3 », ce qu'il lui reste (« encore 80 s », « reprend à 13 h », « commence à 8 h »), les lots se
   faisant à parts égales sur les heures de travail de l'artisan (`taches.js` avanceeDuLot). En volets, en haut à
   droite : 📊 **les comptes du commerce** (aujourd'hui et les 7 jours d'avant : ce que l'artisan a dépensé pour lui — les
@@ -971,7 +983,7 @@ ou un four qui n'est pas celui du village (`kitchen.js` `porteeCuisine`), les co
 `RANGEMENT.PORTEE` cases. Le joueur, lui, garde la portée. Un appui sur le pupitre ouvre la fenêtre du restaurant.
 
 **La fenêtre du restaurant** (`js/ui/restaurant.js`) : un appui sur un comptoir qui n'est pas celui d'un commerce
-ouvert (celui d'un commerce ouvre sa fenêtre, sur son onglet), le restaurant bâti ou en chantier. Le restaurant n'a pas
+ouvert (celui d'un commerce ouvre la fenêtre de ce commerce), le restaurant bâti ou en chantier. Le restaurant n'a pas
 de réserve à lui : les villageois y mangent au garde-manger commun (la boîte ou le réfrigérateur rendu commun). Sa
 fenêtre montre ce qu'il a à servir : **les plats** en cases (le dessin, combien), le reste qui se mange dans un volet,
 ce que la cuisine du village a fait et ce qu'on a mangé aujourd'hui ; un lien vers la boîte ou le réfrigérateur.
