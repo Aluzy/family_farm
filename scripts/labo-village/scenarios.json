@@ -1,0 +1,385 @@
+{
+  "//": "Les scénarios du labo du village (scripts/labo-village.mjs). Chaque scénario : nom, description, nuits, graines, villageois [{ traits, tache, compte (à son compte : vrai par défaut), arrive (le jour) }], joueur { pieces (au départ), revenu (par jour, sa ferme), depose ({ objet: n } gardé au coffre commun), nourrit ({ objet: n } gardé au garde-manger), parle (une conversation par jour avec chacun), amitie ('directe' : l'amitié des commerces d'emblée), achats (pièces par jour aux comptoirs) }, commerces { ouvrir : 'toutes', [sortes] ou false ; unique : un seul commerce par sorte }, port { niveau }, reglages ({ 'CHEMIN.DANS.DATA': valeur }), embellissement ({ part, delai, rythme } : l'hypothèse des meubles des commerces).",
+  "village_de_base": {
+    "nom": "Village de base",
+    "description": "Six villageois à leur compte aux tâches de la nature ; le joueur nourrit le village, dépose ses légumes et laisse ouvrir tous les commerces.",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      {
+        "traits": ["travailleur", "bavard"],
+        "tache": "bois"
+      },
+      {
+        "traits": ["curieux", "flaneur"],
+        "tache": "pierre"
+      },
+      {
+        "traits": ["reserve", "soigneux"],
+        "tache": "peche"
+      },
+      {
+        "traits": ["taquin", "matinal"],
+        "tache": "cueillette"
+      },
+      {
+        "traits": ["gourmand", "casanier"],
+        "tache": "fauchage",
+        "arrive": 8
+      },
+      {
+        "traits": ["reveur", "couche_tard"],
+        "tache": "bois",
+        "arrive": 15
+      }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": {
+        "carotte": 6,
+        "pomme_de_terre": 6,
+        "laine": 6,
+        "minerai_fer": 6,
+        "bois": 10
+      },
+      "nourrit": {
+        "carotte": 10,
+        "pomme_de_terre": 10,
+        "pain": 6
+      },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": {
+      "ouvrir": "toutes",
+      "unique": true
+    },
+    "port": {
+      "niveau": 5
+    }
+  },
+  "employes": {
+    "nom": "Employés du joueur",
+    "description": "Les mêmes villageois, employés : le joueur gagne 150 pièces par jour à sa ferme et paie leurs salaires.",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      {
+        "traits": ["travailleur", "bavard"],
+        "tache": "bois",
+        "compte": false
+      },
+      {
+        "traits": ["curieux", "flaneur"],
+        "tache": "pierre",
+        "compte": false
+      },
+      {
+        "traits": ["reserve", "soigneux"],
+        "tache": "peche",
+        "compte": false
+      },
+      {
+        "traits": ["taquin", "matinal"],
+        "tache": "cueillette",
+        "compte": false
+      },
+      {
+        "traits": ["gourmand", "casanier"],
+        "tache": "fauchage",
+        "arrive": 8,
+        "compte": false
+      },
+      {
+        "traits": ["reveur", "couche_tard"],
+        "tache": "bois",
+        "arrive": 15,
+        "compte": false
+      }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 150,
+      "depose": {
+        "carotte": 6,
+        "pomme_de_terre": 6,
+        "laine": 6,
+        "minerai_fer": 6,
+        "bois": 10
+      },
+      "nourrit": {
+        "carotte": 10,
+        "pomme_de_terre": 10,
+        "pain": 6
+      },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": {
+      "ouvrir": "toutes",
+      "unique": true
+    },
+    "port": {
+      "niveau": 5
+    }
+  },
+  "village_autonome": {
+    "nom": "Village autonome",
+    "description": "Le joueur ne dépose rien au coffre commun et n'achète rien : le village vit de lui-même (le joueur le nourrit seulement).",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      {
+        "traits": ["travailleur", "bavard"],
+        "tache": "bois"
+      },
+      {
+        "traits": ["curieux", "flaneur"],
+        "tache": "pierre"
+      },
+      {
+        "traits": ["reserve", "soigneux"],
+        "tache": "peche"
+      },
+      {
+        "traits": ["taquin", "matinal"],
+        "tache": "cueillette"
+      },
+      {
+        "traits": ["gourmand", "casanier"],
+        "tache": "fauchage",
+        "arrive": 8
+      },
+      {
+        "traits": ["reveur", "couche_tard"],
+        "tache": "bois",
+        "arrive": 15
+      }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": {},
+      "nourrit": {
+        "carotte": 10,
+        "pomme_de_terre": 10,
+        "pain": 6
+      },
+      "parle": true,
+      "achats": 0
+    },
+    "commerces": {
+      "ouvrir": "toutes",
+      "unique": true
+    },
+    "port": {
+      "niveau": 5
+    }
+  },
+  "grand_village": {
+    "nom": "Grand village",
+    "description": "Dix villageois arrivés en un mois, des tâches variées : la scierie, la forge, l'épicerie et les autres se disputent les clients.",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      {
+        "traits": ["travailleur", "bavard"],
+        "tache": "bois"
+      },
+      {
+        "traits": ["curieux", "flaneur"],
+        "tache": "pierre"
+      },
+      {
+        "traits": ["reserve", "soigneux"],
+        "tache": "peche"
+      },
+      {
+        "traits": ["taquin", "matinal"],
+        "tache": "cueillette"
+      },
+      {
+        "traits": ["gourmand", "casanier"],
+        "tache": "fauchage",
+        "arrive": 8
+      },
+      {
+        "traits": ["reveur", "couche_tard"],
+        "tache": "bois",
+        "arrive": 15
+      },
+      {
+        "traits": ["soigneux", "matinal"],
+        "tache": "pierre",
+        "arrive": 20
+      },
+      {
+        "traits": ["bavard", "gourmand"],
+        "tache": "cueillette",
+        "arrive": 22
+      },
+      {
+        "traits": ["travailleur", "reserve"],
+        "tache": "peche",
+        "arrive": 25
+      },
+      {
+        "traits": ["curieux", "taquin"],
+        "tache": "fauchage",
+        "arrive": 28
+      }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": {
+        "carotte": 6,
+        "pomme_de_terre": 6,
+        "laine": 6,
+        "minerai_fer": 6,
+        "bois": 10
+      },
+      "nourrit": {
+        "carotte": 10,
+        "pomme_de_terre": 10,
+        "pain": 6
+      },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": {
+      "ouvrir": "toutes",
+      "unique": true
+    },
+    "port": {
+      "niveau": 5
+    }
+  },
+  "taxe_haute": {
+    "nom": "Taxe à 20 %",
+    "description": "Le village de base, la taxe du village à 20 % au lieu de 5 %.",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      {
+        "traits": ["travailleur", "bavard"],
+        "tache": "bois"
+      },
+      {
+        "traits": ["curieux", "flaneur"],
+        "tache": "pierre"
+      },
+      {
+        "traits": ["reserve", "soigneux"],
+        "tache": "peche"
+      },
+      {
+        "traits": ["taquin", "matinal"],
+        "tache": "cueillette"
+      },
+      {
+        "traits": ["gourmand", "casanier"],
+        "tache": "fauchage",
+        "arrive": 8
+      },
+      {
+        "traits": ["reveur", "couche_tard"],
+        "tache": "bois",
+        "arrive": 15
+      }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": {
+        "carotte": 6,
+        "pomme_de_terre": 6,
+        "laine": 6,
+        "minerai_fer": 6,
+        "bois": 10
+      },
+      "nourrit": {
+        "carotte": 10,
+        "pomme_de_terre": 10,
+        "pain": 6
+      },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": {
+      "ouvrir": "toutes",
+      "unique": true
+    },
+    "port": {
+      "niveau": 5
+    },
+    "reglages": {
+      "ILE.ECONOMIE.TAUX": 20
+    }
+  },
+  "embellissement": {
+    "nom": "Embellissement des commerces",
+    "description": "Le village de base, et l'hypothèse des meubles des commerces : 20 % du bénéfice mis de côté, un meuble par semaine au plus, acheté au menuisier.",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      {
+        "traits": ["travailleur", "bavard"],
+        "tache": "bois"
+      },
+      {
+        "traits": ["curieux", "flaneur"],
+        "tache": "pierre"
+      },
+      {
+        "traits": ["reserve", "soigneux"],
+        "tache": "peche"
+      },
+      {
+        "traits": ["taquin", "matinal"],
+        "tache": "cueillette"
+      },
+      {
+        "traits": ["gourmand", "casanier"],
+        "tache": "fauchage",
+        "arrive": 8
+      },
+      {
+        "traits": ["reveur", "couche_tard"],
+        "tache": "bois",
+        "arrive": 15
+      }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": {
+        "carotte": 6,
+        "pomme_de_terre": 6,
+        "laine": 6,
+        "minerai_fer": 6,
+        "bois": 10
+      },
+      "nourrit": {
+        "carotte": 10,
+        "pomme_de_terre": 10,
+        "pain": 6
+      },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": {
+      "ouvrir": "toutes",
+      "unique": true
+    },
+    "port": {
+      "niveau": 5
+    },
+    "embellissement": {
+      "part": 20,
+      "delai": 7,
+      "rythme": 7
+    }
+  }
+}

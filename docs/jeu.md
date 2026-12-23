@@ -1169,6 +1169,21 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     Un appui bref ouvre la carte.
 - **Le joueur automatique** (`js/engine/bot.js`, `node scripts/simulate.mjs`) joue une partie sans page pour mesurer
   le rythme.
+- **Le labo du village** (`node scripts/labo-village.mjs`, scénarios dans `scripts/labo-village/scenarios.json`)
+  simule la vie d'un village avec le vrai moteur pour **équilibrer l'économie** : des villageois aux traits et aux
+  tâches choisis, qui arrivent au fil des jours, à leur compte ou employés ; un joueur simplifié (il nourrit le
+  garde-manger, dépose ses légumes au commun, parle aux villageois, laisse ouvrir les commerces, achète aux comptoirs) ;
+  des envies de commerce qui naissent de la pratique ; des réglages de `data/*.json` changés le temps d'un scénario
+  (`reglages`). Il compte **d'où vient l'argent** de chaque villageois (le joueur, les autres villageois, le dehors :
+  bac et touristes) et **où il va** (nourriture, vêtements, meubles, matières, imports, taxe…), et signale ce qui
+  cloche : un villageois sans revenu, un village qui dépend du joueur, l'argent qui fuit par les imports, une épargne
+  qui s'empile ou des bourses à sec, un commerce qui végète. Il écrit `rapport.html` (graphiques), `jours.csv` et
+  `resume.json` dans `labo-village/` (ignoré par git). L'option `embellissement` d'un scénario essaie l'hypothèse des
+  meubles de commerce achetés par les artisans (une cagnotte prise sur leur bénéfice) ; ce n'est pas une règle du jeu.
+  - **Le registre des transferts** (`js/engine/mouvements.js`) : chaque endroit du moteur où une bourse change
+    (salaires, taxe, ventes au panier, au comptoir, au commun, bac, touristes, imports, commandes, projets) le dit
+    (`noterTransfert`, de qui, à qui, combien, pour quoi). Sans écouteur il ne fait rien ; le labo l'écoute, et son
+    test vérifie que pour chaque villageois, bourse finale = bourse d'arrivée + gains − dépenses.
 
 ---
 

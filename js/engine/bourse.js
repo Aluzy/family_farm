@@ -14,6 +14,7 @@ import { journeeDuVillage } from './villageois-journee.js';
 import { blocBloque, casesCouvertes, memoEnLot, parBlocs } from './blocs.js';
 import { noterRevenu } from './ile/economie.js';
 import { niveauPort } from './port.js';
+import { noterTransfert } from './mouvements.js';
 
 
 /* ---------- la part, la bourse et l'étal (le chantier « l'île à bâtir », fiche I4) ----------
@@ -155,6 +156,7 @@ export function acheterAuVillageois(state, id, o, n = 1) {
   if (v.panier[o] <= 0) delete v.panier[o];
   addItem(state, o, k);
   v.bourse = Math.max(0, entier(v.bourse)) + prix;
+  noterTransfert(state, 'joueur', v.id, prix, 'panier', o);
   noterRevenu(state, v.id, prix);
   return { ok: true, objet: o, quantite: k, prix };
 }
@@ -206,6 +208,7 @@ export function ventesEntreVillageois(state, jour = jourDe(state)) {
     if (w.panier[o] <= 0) delete w.panier[o];
     v.bourse = entier(v.bourse) - p;
     w.bourse = Math.max(0, entier(w.bourse)) + p;
+    noterTransfert(state, v.id, w.id, p, 'panier', o);
     noterRevenu(state, w.id, p);
     v.achat = { jour, objet: o };
     noterAchat(v, { jour, objet: o, prix: p, ou: 'villageois', vendeur: w.id });
@@ -299,6 +302,7 @@ export function vendrePaniers(state, jour, vendu = null) {
     const pieces = valeurPanier(v);
     if (pieces > 0) {
       v.bourse = Math.max(0, entier(v.bourse)) + pieces;
+      noterTransfert(state, 'dehors', v.id, pieces, 'bac');
       noterRevenu(state, v.id, pieces);
       if (vendu) for (const [o, n] of Object.entries(v.panier)) if (n > 0) vendu[o] = (vendu[o] || 0) + n;
       v.vente = { jour, pieces };
@@ -327,6 +331,7 @@ export function vendrePaniers(state, jour, vendu = null) {
       const n = prix > 0 ? Math.min(Math.max(1, entier(I.MAX) || 1), Math.floor((bourseLibre(state, v) - entier(I.GARDE)) / prix)) : 0;
       if (n > 0) {
         v.bourse = entier(v.bourse) - n * prix;
+        noterTransfert(state, v.id, 'dehors', n * prix, 'import', o);
         v.commande = { objet: o, n, prix: n * prix, arrive: jour + per };
         out.commandes[v.id] = o;
       }
@@ -454,8 +459,9 @@ function tirerDuCommun(state, o, n, garde = () => true) {
 }
 
 // Paie `prix` au déposant `par` (le joueur, ou un villageois ; parti de l'île : la bourse du village le garde).
-function payerDeposant(state, par, prix, o) {
+function payerDeposant(state, par, prix, o, de = null, poste = 'commun') {
   if (!(prix > 0)) return;
+  if (de) noterTransfert(state, de, objet(state.economie) && par !== 'joueur' && !trouverVillageois(state, par) ? 'village' : par, prix, poste, o);
   if (par === 'joueur') {
     earn(state, prix, `Coffre commun : ${nom(o)}`);
     noterRevenu(state, 'joueur', prix);
@@ -485,7 +491,7 @@ export function joueurAcheteAuCommun(state, o, n = 1) {
   if (!canPay(state, q * p)) return fail(NO_COINS);
   const pris = tirerDuCommun(state, o, q, (par) => par !== 'joueur');
   pay(state, q * p, `Coffre commun : ${nom(o)}`);
-  for (const x of pris) payerDeposant(state, x.par, x.n * p, o);
+  for (const x of pris) payerDeposant(state, x.par, x.n * p, o, 'joueur');
   addItem(state, o, q);
   return { ok: true, objet: o, n: q, prix: q * p };
 }
@@ -502,7 +508,7 @@ export function devisAuCommun(state, par, o, n) {
 // plus anciens d'abord ; chaque déposant est payé (le joueur, un villageois). L'acheteur paie de sa bourse ou de sa caisse
 // (l'appelant la débite). → { prix (payé en tout), joueur (ce qui en est allé au joueur) }, ou null (il n'y en a pas
 // assez : rien n'est pris).
-export function prendreAuCommun(state, par, o, n) {
+export function prendreAuCommun(state, par, o, n, poste = 'matiere') {
   const q = Math.max(0, Math.floor(Number(n)) || 0), prix = devisAuCommun(state, par, o, q);
   if (prix === null) return null;
   const siens = Math.min(q, auCommun(state, o, { seul: par }));
@@ -510,7 +516,7 @@ export function prendreAuCommun(state, par, o, n) {
   const p = prixCommun(o);
   let joueur = 0;
   for (const x of q - siens > 0 ? tirerDuCommun(state, o, q - siens, (y) => y !== par) : []) {
-    payerDeposant(state, x.par, x.n * p, o);
+    payerDeposant(state, x.par, x.n * p, o, par, poste);
     if (x.par === 'joueur') joueur += x.n * p;
   }
   return { prix, joueur };
@@ -624,7 +630,7 @@ export function acheterAuCommun(state, id, o) {
   if (bourseLibre(state, v) < prix) return fail('Pas assez dans sa bourse.');
   const [pris] = tirerDuCommun(state, o, 1, (par) => par !== v.id);
   v.bourse = entier(v.bourse) - prix;
-  payerDeposant(state, pris.par, prix, o);
+  payerDeposant(state, pris.par, prix, o, v.id);
   v.achat = { jour, objet: o };
   noterAchat(v, { jour, objet: o, prix, ou: 'commun' });
   rangerAchatVillageois(v, o, envie);

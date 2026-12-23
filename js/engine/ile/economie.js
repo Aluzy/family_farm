@@ -9,6 +9,7 @@
 import { DATA } from '../catalog.js';
 import { noteCompta } from '../compta.js';
 import { estPartieIle } from './jeu.js';
+import { noterTransfert } from '../mouvements.js';
 
 const E = () => DATA.ILE.ECONOMIE;
 const entier = (n) => Math.max(0, Math.floor(Number(n) || 0));
@@ -93,12 +94,14 @@ export function taxerLaNuit(state) {
   if (tj > 0) {
     state.pieces = Math.round(state.pieces - tj);
     noteCompta(state, -tj, 'Taxe du village');
+    noterTransfert(state, 'joueur', 'village', tj, 'taxe');
     out.joueur = tj;
   }
   for (const v of state.villageois || []) {
     const t = Math.min(entier(v.bourse), taxeDe(entier(e.revenus.villageois[v.id]), e.taux));
     if (t > 0) {
       v.bourse = entier(v.bourse) - t;
+      noterTransfert(state, v.id, 'village', t, 'taxe');
       out.villageois += t;
     }
   }
@@ -168,6 +171,7 @@ export function donnerAuVillage(state, montant) {
   const e = economie(state);
   state.pieces = Math.round(state.pieces - n);
   noteCompta(state, -n, 'Don au village');
+  noterTransfert(state, 'joueur', 'village', n, 'don');
   e.bourse += n;
   e.dons += n;
   noterVillage(state, 'Don', n);
@@ -185,6 +189,7 @@ export function payerParLeVillage(state, prix, libelle) {
   if (e.bourse < prix) return false;
   e.bourse -= prix;
   noterVillage(state, libelle, -prix);
+  noterTransfert(state, 'village', 'dehors', prix, 'projet', libelle);
   return true;
 }
 
@@ -215,6 +220,7 @@ export function payerLesSalaires(state, dus) {
     state.pieces = Math.round(state.pieces - s);
     noteCompta(state, -s, `Salaire : ${v.prenom || v.id}`);
     v.bourse = entier(v.bourse) + s;
+    noterTransfert(state, 'joueur', v.id, s, 'salaire');
     noterRevenu(state, v.id, s);
     out.paye += s;
   }
