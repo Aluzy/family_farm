@@ -333,6 +333,9 @@ tables sont créées au premier appel, après le déploiement.
 - `POST /compte/amis/ajouter | repondre | retirer | visite | signe | lu` ; `POST /mondes/<id>/inviter-ami`
   (le propriétaire du monde, entre amis seulement) : un lien d'invitation, déposé dans la boîte de l'ami.
 - La suppression d'un compte efface son profil, ses amitiés et ses messages.
+- `POST /compte/scores` (`src/scores.mjs`) : l'ardoise des scores publie les points du joueur aux échecs et au
+  billard (`{ echecs, billard }`, `null` s'il n'y a pas joué) et reçoit les dix meilleurs de chaque jeu (prénom du
+  profil, points) et son rang en ligne. La suppression d'un compte efface aussi ses scores.
 
 ## La console d'administration
 

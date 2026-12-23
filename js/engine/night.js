@@ -34,6 +34,7 @@ import { voisinsDe } from './voisins.js';
 import { villageoisDe, villageoisNuit } from './villageois.js';
 import { amitieVillageoisNuit } from './villageois-amitie.js';
 import { tachesNuit } from './taches.js';
+import { partiesDuSoir } from './jeux.js';
 import { productionNuit } from './production.js';
 import './vocation-production.js';   // (fiche I8b : le calcul de la ferme productive s'enregistre au socle des vocations)
 import { liensFinDeNuit, liensNuit } from './liens.js';
@@ -333,6 +334,9 @@ function nuitEnLot(state) {
   // (I6a, villageois-amitie.js : un ami proche prépare parfois un présent, qu'il te donnera en main propre)
   const amisIle = amitieVillageoisNuit(state);
   if (amisIle) state.nuit.amitieVillageois = amisIle;
+  // (jeux.js : les villageois ont joué entre eux aux échecs, au billard, si le meuble est posé ; l'ardoise des scores)
+  const soiree = partiesDuSoir(state);
+  if (soiree) state.nuit.partiesSoiree = soiree;
   // Une partie solo (pas un monde partagé, qui n'en a pas : docs/jeu.md) : les invitations à un repas
   // (invitations.js) : les messages du jour sont passés, les réponses viennent. (Les habitants des hameaux, leur
   // entraide, leurs présents, leurs plans offerts, leurs projets, la visite de bienvenue et le récit sont retirés à la

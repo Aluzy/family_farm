@@ -15,6 +15,7 @@
 
 import { Amis, routeAmis } from './amis.mjs';
 import { Boutique, recevoirStripe, routeBoutique } from './boutique.mjs';
+import { Scores, routeScores } from './scores.mjs';
 
 export const COMPTES = {
   LIEN_MIN: 15,             // minutes de validité d'un lien
@@ -66,6 +67,7 @@ export class Registre {
     creerTables(sql);
     this.amis = new Amis(sql, maintenant);   // (les amis : amis.mjs)
     this.boutique = new Boutique(sql, maintenant);   // (les gemmes et leurs achats : boutique.mjs)
+    this.scores = new Scores(sql, maintenant);   // (les points de l'ardoise des scores : scores.mjs)
   }
 
   un(requete, ...valeurs) { return lignes(this.sql.exec(requete, ...valeurs))[0] || null; }
@@ -171,6 +173,7 @@ export class Registre {
     this.faire('DELETE FROM mondes WHERE compte = ?', c.id);
     this.amis.oublier(c.id);
     this.boutique.oublier(c.id);
+    this.scores.oublier(c.id);
     this.faire('DELETE FROM comptes WHERE id = ?', c.id);
     return { ok: true };
   }
@@ -248,6 +251,12 @@ export async function routeCompte(request, registre, env, envoyer = fetch) {
     const c = await registre.moi(session);
     if (!c) return { statut: 401, corps: { ok: false, erreur: 'Connecte-toi d\'abord (⚙️ Options › Jeu en ligne).' } };
     return routeBoutique(chemin, request, registre.boutique, c, env, (env && env.JEU_URL) || 'https://moonbloom-village.com/jeu.html', envoyer);
+  }
+  // les scores de l'ardoise (scores.mjs) : connecté seulement
+  if (chemin === 'scores') {
+    const c = await registre.moi(session);
+    if (!c) return { statut: 401, corps: { ok: false, erreur: 'Connecte-toi d\'abord (⚙️ Options › Jeu en ligne).' } };
+    return routeScores(request, registre.scores, c, request.method === 'POST' ? await corpsJson() : null);
   }
   if (request.method === 'POST' && chemin === 'deconnexion') return { statut: 200, corps: await registre.deconnecter(session) };
   if (request.method === 'POST' && chemin === 'supprimer') {

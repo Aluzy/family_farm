@@ -225,3 +225,35 @@ test('amis : les routes /compte/amis (connecté seulement, profil publié et vue
   eq((await req('amis/ajouter', { code: v.corps.code })).statut, 400);
   eq((await req('amis/rien', {})).statut, 404);
 });
+
+/* ---------- les scores de l'ardoise (worker/src/scores.mjs) ---------- */
+
+test('scores : publiés, rangés, le prénom du profil (jamais l\'e-mail), effacés avec le compte', async () => {
+  const { r, horloge } = registre();
+  const { SCORES, pointsPublies } = await import('../worker/src/scores.mjs');
+  const S = r.scores;
+  eq([pointsPublies(1200.4), pointsPublies(null), pointsPublies(-5), pointsPublies(99999), pointsPublies('x')], [1200, null, null, null, null]);
+  r.amis.publier('c-alex', { prenom: 'Alex' });
+  r.amis.publier('c-sam', { prenom: 'Sam' });
+  S.publier('c-alex', { echecs: 1100, billard: null });
+  S.publier('c-sam', { echecs: 1250, billard: 980 });
+  S.publier('c-zoe', { echecs: 900 });
+  const v = S.vue('c-alex');
+  eq(v.echecs, [{ prenom: 'Sam', points: 1250 }, { prenom: 'Voisin', points: 900 }], 'sans moi, rangés ; sans profil : Voisin');
+  eq(v.billard, [{ prenom: 'Sam', points: 980 }]);
+  eq(v.rang, { echecs: 2, billard: null }, 'mon rang en ligne');
+  S.publier('c-sam', { echecs: null, billard: 980 });
+  eq(S.vue('c-alex').echecs.length, 1, 'plus joué aux échecs : retiré');
+  horloge.t += (SCORES.JOURS + 1) * 24 * 3600 * 1000;
+  eq(S.vue('c-alex').billard, [], 'trop ancien : plus montré');
+  // la route (connecté seulement) et la suppression du compte
+  const l = await r.demanderLien('alex@exemple.fr'), s = await r.connecter(l.jeton);
+  const req = (corps, session = s.session) => routeCompte(new Request('https://x/compte/scores', { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined }), r, {});
+  eq((await req({ echecs: 1000 }, 'x'.repeat(43))).statut, 401);
+  const p = await req({ echecs: 1333, billard: 1010 });
+  eq([p.statut, p.corps.rang], [200, { echecs: 1, billard: 1 }]);
+  assert(!JSON.stringify(S.vue('c-sam')).includes('@'), 'pas d\'adresse');
+  eq(S.vue('c-sam').echecs[0].points, 1333);
+  await r.supprimer(s.session);
+  eq(S.vue('c-sam').echecs, [], 'le compte supprimé : ses scores aussi');
+});

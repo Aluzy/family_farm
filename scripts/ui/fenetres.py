@@ -2412,6 +2412,219 @@ def piano_table(enfonce=False):
     return t.save('piano_table.png')
 
 
+# ---------- A2, l'ardoise des scores (le classement des échecs et du billard : js/ui/ardoise.js) ----------
+# L'ardoise vert-de-gris dans son cadre de merisier (le haut et la gauche éclairés, la droite dans l'ombre), ses
+# traces d'éponge ; au pied, la tablette (son dessus, sa face) et les craies, l'éponge. Les onglets sont deux
+# étiquettes de bois clouées au cadre ; le podium est tracé à la craie de couleur, les médailles pendent à leur ruban.
+AR_P = 16                 # la période du corps
+AR_C = 7                  # l'épaisseur du cadre
+AR_PIERRE = rampe([(14, 24, 24), (34, 52, 50), (60, 84, 80), (96, 122, 114), (150, 170, 160)], 160)
+AR_BOIS = famille([(30, 12, 8), (86, 40, 20), (140, 72, 38), (186, 112, 64), (222, 160, 108)], k=4, d=8, s=60)
+AR_CRAIE = (236, 238, 228)
+AR_CRAIES = [(250, 226, 120), (250, 170, 180), (150, 200, 250), (170, 230, 160)]
+AR_PICTOS = [
+    ['...#...', '..###..', '.#####.', '#######', '.#...#.', '.#.#.#.', '.#.#.#.'],      # une maison (un villageois)
+    ['..###..', '.#.#.#.', '#######', '#..#..#', '#######', '.#.#.#.', '..###..'],      # le globe (un joueur en ligne)
+    ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '#.....#'],      # une étoile (toi)
+]
+
+
+def ar_pierre(x, y, e, s=0, py=None):
+    """Un pixel de l'ardoise : des taches douces, les traînées de l'éponge, plus sombre près du cadre (`e` : la
+    distance au bord intérieur)."""
+    g = 0.46 + 0.045 * doux(x, y, s + 3, 8, py) + 0.03 * doux(x * 2, y, s + 4, 4, py and py * 2) + 0.02 * bruit(x, y % AR_P, s + 5)
+    g += 0.04 * max(0, math.sin((x + (y % AR_P) * 0.4) * 0.08 + doux(x, y, s + 6, 8, py) * 3)) ** 8
+    g -= 0.1 * max(0, 1 - e / 8)
+    return ton(AR_PIERRE, g)
+
+
+def ar_cadre(x, y, cote, u, s=0):
+    """Un pixel du cadre : `cote` 'h', 'b', 'g' ou 'd' ; `u` : la profondeur dans le cadre (0 dehors, AR_C - 1 contre
+    l'ardoise). Les montants ont le fil vertical, les traverses le fil horizontal."""
+    vert = cote in 'gd'
+    R = AR_BOIS[(1 if vert else 0) + (2 if cote in 'hg' else 0)]
+    fil = y if vert else x
+    g = 0.55 + 0.06 * math.sin(fil * 0.35 + 3 * doux(x, y, s + 1, 8, 2 if vert else None)) + 0.02 * bruit(x, y % AR_P, s + 2)
+    if u == 0:
+        g = 0.75 if cote in 'hg' else 0.2
+    elif u == AR_C - 1:
+        g = 0.22 if cote in 'hg' else 0.7       # (le chanfrein contre l'ardoise : dans l'ombre en haut, éclairé en bas)
+    elif cote == 'd':
+        g -= 0.12
+    elif cote == 'b':
+        g -= 0.06
+    return ton(R, g)
+
+
+def ardoise_haut():
+    """Le haut : la traverse du cadre aux angles arrondis, puis l'ardoise (les étiquettes s'y clouent)."""
+    H = 32
+    t = Toile(W, H)
+    for y in range(H):
+        for x in range(W):
+            if not arrondi(x, y, 0, 0, W - 1, 80, 5):
+                continue
+            d = min(x, W - 1 - x)
+            if y < AR_C and y <= d:
+                t.put(x, y, ar_cadre(x, y, 'h', y, 20))
+            elif d < AR_C:
+                t.put(x, y, ar_cadre(x, y, 'g' if x < W // 2 else 'd', d, 20))
+            else:
+                t.put(x, y, ar_pierre(x, y, min(d - AR_C, y - AR_C), 20, 2))
+    t.contour(cotes='hgd')
+    return t.save('ardoise_haut.png')
+
+
+def ardoise_corps():
+    t = Toile(W, AR_P)
+    for y in range(AR_P):
+        for x in range(W):
+            d = min(x, W - 1 - x)
+            t.put(x, y, ar_cadre(x, y, 'g' if x < W // 2 else 'd', d, 20) if d < AR_C else ar_pierre(x, y, d - AR_C, 20, 2))
+    t.contour(cotes='gd')
+    return t.save('ardoise_corps.png')
+
+
+def ardoise_bas():
+    """Le bas : la fin de l'ardoise, la traverse, puis la tablette (son dessus, sa face) ; trois craies et l'éponge."""
+    H = 26
+    t = Toile(W, H)
+    y0 = 4 + AR_C                 # le dessus de la tablette
+    for y in range(H):
+        for x in range(W):
+            d = min(x, W - 1 - x)
+            if y < y0:
+                b = y0 - 1 - y
+                if b < AR_C and b <= d:
+                    t.put(x, y, ar_cadre(x, y, 'b', b, 20))
+                elif d < AR_C:
+                    t.put(x, y, ar_cadre(x, y, 'g' if x < W // 2 else 'd', d, 20))
+                else:
+                    t.put(x, y, ar_pierre(x, y, min(d - AR_C, b - AR_C), 20, 2))
+                continue
+            if not arrondi(x, y, 0, -40, W - 1, H - 1, 4):
+                continue
+            v = y - y0
+            if v < 6:
+                g = 0.68 - 0.03 * v + 0.03 * doux(x, y, 21, 6)
+            elif v == 6:
+                g = 0.78
+            else:
+                g = 0.34 - 0.03 * (v - 7) + 0.02 * bruit(x, y, 22)
+            if x < 3:
+                g += 0.1
+            if x >= W - 3:
+                g -= 0.2
+            t.put(x, y, ton(AR_BOIS[2], g))
+    for y in range(y0, y0 + 3):           # l'ombre de la traverse sur la tablette
+        for x in range(2, W - 2):
+            t.assombrit(x, y, 0.3 - 0.1 * (y - y0))
+    for (x, c, lg) in ((22, AR_CRAIE, 14), (40, AR_CRAIES[0], 10), (54, AR_CRAIES[1], 8)):
+        R = rampe([tuple(int(a * k) for a in c) for k in (0.45, 0.7, 0.9, 1.0)], 100)
+        for u in range(lg):
+            for v in range(3):
+                t.put(x + u, y0 + 1 + v, ton(R, 0.95 - 0.2 * v - 0.15 * (u == lg - 1) + 0.04 * bruit(x + u, v, 23)))
+        for u in range(lg):
+            t.assombrit(x + u + 1, y0 + 4, 0.35)
+    EP = rampe([(30, 16, 10), (90, 50, 30), (150, 96, 60), (200, 150, 110)], 100)
+    FEUTRE = rampe([(120, 124, 120), (180, 184, 176), (204, 208, 200), (226, 228, 222)], 80)
+    for y in range(y0 - 3, y0 + 5):       # l'éponge : le bois dessus, le feutre dessous, son ombre
+        for x in range(W - 52, W - 22):
+            if y < y0 + 2:
+                g = 0.72 - 0.06 * (y - y0 + 3) - 0.12 * (x - W + 52) / 30 + (0.12 if y == y0 - 3 else 0)
+                t.put(x, y, ton(EP, g))
+            else:
+                t.put(x, y, ton(FEUTRE, 0.7 - 0.12 * (y - y0 - 2) + 0.06 * bruit(x, y, 24)))
+        t.assombrit(x, y0 + 5, 0.3)
+    t.contour(cotes='bgd')
+    return t.save('ardoise_bas.png')
+
+
+def ardoise_etiquette():
+    """Les étiquettes de bois des onglets (58 × 20, la clou de laiton) : en haut la choisie, claire ; en bas l'autre,
+    plus sombre."""
+    t = Toile(58, 40)
+    for k in range(2):
+        for y in range(20):
+            for x in range(58):
+                if not arrondi(x, y, 0, 0, 57, 19, 3):
+                    continue
+                g = 0.6 + 0.05 * math.sin(x * 0.4 + 2 * doux(x, y, 22 + k, 5)) - 0.15 * y / 20 + 0.02 * bruit(x, y, 25)
+                if k:
+                    g -= 0.2
+                if y >= 17:
+                    g -= 0.2
+                if y == 0 or x == 0:
+                    g += 0.12
+                if x == 57:
+                    g -= 0.12
+                t.put(x, y + 20 * k, ton(AR_BOIS[3], g))
+        rivet(t, 29, 3 + 20 * k, LAITON, 0)
+    t.contour()
+    return t.save('ardoise_etiquette.png')
+
+
+def ar_craie(t, x, y, c, k, s=0):
+    """Un point de craie sur une toile vide : sa couleur, son voile cassé par endroits."""
+    a = k * (0.55 + 0.45 * (0.5 + 0.5 * bruit(x, y, s)))
+    t.put(x, y, c, int(255 * max(0, min(1, a))))
+
+
+def ardoise_podium():
+    """Le podium à la craie (172 × 40, sur l'ardoise) : trois marches vues de haut à 45° (leur dessus voilé, leur
+    face), la première au milieu, la deuxième à gauche, la troisième à droite ; leurs chiffres s'écrivent par-dessus."""
+    H = 40
+    t = Toile(W, H)
+    for (cx, h, c, s) in ((W // 2, 30, AR_CRAIES[0], 30), (W // 2 - 46, 20, AR_CRAIES[1], 31), (W // 2 + 46, 12, AR_CRAIES[2], 32)):
+        y = H - h - 4
+        for yy in range(y, H - 1):
+            for x in range(cx - 20, cx + 20):
+                bord = x in (cx - 20, cx + 19) or yy in (y, y + 6, H - 2)
+                if bord:
+                    ar_craie(t, x, yy, c, 0.85, s)
+                elif yy < y + 6:
+                    ar_craie(t, x, yy, c, 0.22, s)
+    for x in range(10, W - 10):           # le trait de craie au pied
+        ar_craie(t, x, H - 1 if bruit(x // 7, 3, 40) < 0.7 else H - 2, AR_CRAIE, 0.5, 40)
+    return t.save('ardoise_podium.png')
+
+
+def ardoise_medailles():
+    """Les trois médailles (16 × 22) : le ruban rouge et bleu, l'or, l'argent, le bronze (une boule bombée, la lumière
+    en haut à gauche, son ombre sur l'ardoise)."""
+    t = Toile(48, 22)
+    for i, R in enumerate((LAITON, CHROME, CUIVRE[0])):
+        cx, cy, r = 16 * i + 8, 15, 6
+        for v in range(9):                # le ruban
+            t.put(cx - 2 - (8 - v) // 3, v, (200, 40, 50) if v % 3 else (230, 70, 80))
+            t.put(cx + 2 + (8 - v) // 3, v, (40, 70, 170) if v % 3 else (70, 110, 210))
+        for y in range(cy - r - 1, cy + r + 2):
+            for x in range(cx - r - 1, cx + r + 2):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                d = math.hypot(dx, dy) / r
+                if d > 1:
+                    continue
+                g = 0.62 - 0.32 * (dx + dy) / (2 * r) + 0.12 * (1 - d) + 0.015 * bruit(x, y, i)
+                if d > 0.82:
+                    g -= 0.22 if dx + dy > 0 else 0.08
+                t.put(x, y, ton(R, g))
+        t.put(int(cx - r * 0.4), int(cy - r * 0.45), ton(R, 1.0))
+    t.contour()
+    return t.save('ardoise_medailles.png')
+
+
+def ardoise_pictos():
+    """Les signes à la craie (7 × 7) : la maison d'un villageois (vert), le globe d'un joueur en ligne (bleu), l'étoile
+    du joueur (jaune)."""
+    t = Toile(21, 7)
+    for i, (motif, c) in enumerate(zip(AR_PICTOS, (AR_CRAIES[3], AR_CRAIES[2], AR_CRAIES[0]))):
+        for v, ligne in enumerate(motif):
+            for u, ch in enumerate(ligne):
+                if ch == '#':
+                    ar_craie(t, 7 * i + u, v, c, 0.95, 91)
+    return t.save('ardoise_pictos.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -2440,6 +2653,9 @@ def main():
         ('guitare_haut', guitare_haut), ('guitare_corps', guitare_corps), ('guitare_bas', guitare_bas),
         ('guitare_table', guitare_table), ('guitare_notes', guitare_notes), ('guitare_boutons', guitare_boutons),
         ('guitare_ecaille', guitare_ecaille),
+        ('ardoise_haut', ardoise_haut), ('ardoise_corps', ardoise_corps), ('ardoise_bas', ardoise_bas),
+        ('ardoise_etiquette', ardoise_etiquette), ('ardoise_podium', ardoise_podium),
+        ('ardoise_medailles', ardoise_medailles), ('ardoise_pictos', ardoise_pictos),
         ('piano_haut', piano_haut), ('piano_corps', piano_corps), ('piano_bas', piano_bas),
         ('piano_table', piano_table), ('piano_enfonce', lambda: piano_table(True)),
     ]

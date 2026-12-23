@@ -81,6 +81,7 @@ export function pointsJeu(state, qui, jeu) {
 export function compterPartie(state, jeu, a, b, score) {
   const C = J().CLASSEMENT || {};
   const e = etatJeux(state);
+  debutDeSemaine(state); // (les points d'avant la partie, si c'est la première de la semaine)
   if (!objet(e.points[jeu])) e.points[jeu] = {};
   const pa = pointsJeu(state, a, jeu),
     pb = pointsJeu(state, b, jeu);
@@ -306,4 +307,128 @@ export function noterMorceau(state, instrument, id, b) {
   if (b.score <= 0 || (avant && avant.score >= b.score)) return false;
   e.musique[instrument][id] = { score: b.score, reussite: b.reussite, etoiles: b.etoiles };
   return true;
+}
+
+/* ---------- les parties entre villageois et l'ardoise des scores ---------- */
+
+export const JEUX_CLASSES = ['echecs', 'billard'];
+const MEUBLES_JEU = { echecs: () => echiquierPose, billard: () => billardPose };
+const SEMAINE = 7;
+
+// Le numéro de la semaine du jour `jour` (la semaine 0 : les jours 1 à 7).
+const semaineDu = (jour) => Math.floor((Math.max(1, jour || 1) - 1) / SEMAINE);
+
+// Les points de tout le monde gardés au début de la semaine (pour « +60 cette semaine ») : pris au premier besoin
+// de la semaine.
+function debutDeSemaine(state) {
+  const e = etatJeux(state);
+  const s = semaineDu(state.day);
+  if (!objet(e.semaine) || e.semaine.n !== s) {
+    const points = {};
+    for (const jeu of JEUX_CLASSES) points[jeu] = { ...(objet(e.points[jeu]) ? e.points[jeu] : {}) };
+    e.semaine = { n: s, points };
+  }
+  return e.semaine;
+}
+
+// Les gains de la semaine de `qui` au jeu `jeu`.
+export function gainSemaine(state, qui, jeu) {
+  const s = debutDeSemaine(state);
+  const avant = Number.isFinite(s.points[jeu] && s.points[jeu][qui])
+    ? s.points[jeu][qui]
+    : (J().CLASSEMENT || {}).DEPART || 1000;
+  return pointsJeu(state, qui, jeu) - avant;
+}
+
+// La partie du soir entre `a` et `b` au jeu `jeu` : le score de `a` (1, 0,5, 0), tiré de la clé `cle` et de l'écart
+// de leurs niveaux.
+export function issueSoiree(state, jeu, a, b, cle) {
+  const S = J().SOIREE || {};
+  const ecart = niveauJeu(state, a, jeu) - niveauJeu(state, b, jeu);
+  const chance = 1 / (1 + 10 ** (-ecart / (S.ECART || 1.4)));
+  const t = tirage(`${cle}:issue`);
+  if (jeu === 'echecs') {
+    const nulle = S.NULLE || 0;
+    if (t < nulle) return 0.5;
+    return (t - nulle) / (1 - nulle) < chance ? 1 : 0;
+  }
+  return t < chance ? 1 : 0;
+}
+
+// La nuit : les villageois ont joué entre eux dans la journée, à chaque jeu dont le meuble est posé (leurs points et
+// leur entraînement montent). Rend les parties jouées [{ jeu, a, b, score }] (score de a), ou null.
+export function partiesDuSoir(state) {
+  const S = J().SOIREE || {};
+  const ids = villageoisDe(state)
+    .filter((v) => !v.enfant)
+    .map((v) => v.id);
+  if (ids.length < 2) return null;
+  debutDeSemaine(state);
+  const graine = farmSeed(state) || 'ile';
+  const jouees = [];
+  for (const jeu of JEUX_CLASSES) {
+    if (!MEUBLES_JEU[jeu]()(state)) continue;
+    // (les villageois rangés au hasard du jour, puis pris deux par deux)
+    const ordre = ids
+      .map((id) => [tirage(`${graine}:soiree:${state.day}:${jeu}:${id}`), id])
+      .sort((x, y) => x[0] - y[0])
+      .map((x) => x[1]);
+    const n = Math.min(S.PARTIES || 0, Math.floor(ordre.length / 2));
+    for (let k = 0; k < n; k++) {
+      const a = ordre[2 * k],
+        b = ordre[2 * k + 1];
+      const score = issueSoiree(state, jeu, a, b, `${graine}:soiree:${state.day}:${jeu}:${k}`);
+      compterPartie(state, jeu, a, b, score);
+      jouees.push({ jeu, a, b, score, jour: state.day });
+    }
+  }
+  if (!jouees.length) return null;
+  const e = etatJeux(state);
+  e.soirees = [...jouees, ...(Array.isArray(e.soirees) ? e.soirees : [])].slice(0, S.GARDER || 8);
+  return jouees;
+}
+
+// L'ardoise des scores (la fenêtre de l'ardoise, js/ui/ardoise.js) au jeu `jeu` : le joueur et les villageois, rangés
+// par points, avec les joueurs en ligne `enLigne` ([{ prenom, points }], ceux du serveur, sans le joueur lui-même).
+// Rend { lignes: [{ qui ('joueur', l'id d'un villageois, 'en-ligne'), nom, points, rang, etoiles }], moi: { rang,
+// gain (la semaine) }, soirees (les dernières parties entre villageois à ce jeu) }.
+export function ardoise(state, jeu, enLigne = []) {
+  const lignes = [{ qui: JOUEUR, nom: 'Toi', points: pointsJeu(state, JOUEUR, jeu) }];
+  for (const v of villageoisDe(state)) {
+    lignes.push({
+      qui: v.id,
+      nom: v.prenom,
+      points: pointsJeu(state, v.id, jeu),
+      etoiles: etoilesJeu(state, v.id, jeu),
+    });
+  }
+  for (const o of Array.isArray(enLigne) ? enLigne : []) {
+    if (o && Number.isFinite(o.points))
+      lignes.push({ qui: 'en-ligne', nom: String(o.prenom || 'Voisin'), points: o.points });
+  }
+  lignes.sort((x, y) => y.points - x.points || (x.qui === JOUEUR ? -1 : y.qui === JOUEUR ? 1 : 0));
+  lignes.forEach((l, i) => {
+    l.rang = i + 1;
+  });
+  const noms = new Map(villageoisDe(state).map((v) => [v.id, v.prenom]));
+  const soirees = (objet(state.jeux) && Array.isArray(state.jeux.soirees) ? state.jeux.soirees : [])
+    .filter((p) => p && p.jeu === jeu && noms.has(p.a) && noms.has(p.b))
+    .map((p) => ({ ...p, nomA: noms.get(p.a), nomB: noms.get(p.b) }));
+  return {
+    lignes,
+    moi: { rang: lignes.find((l) => l.qui === JOUEUR).rang, gain: gainSemaine(state, JOUEUR, jeu) },
+    soirees,
+  };
+}
+
+// Une ardoise des scores est-elle posée ?
+export function ardoisePosee(state) {
+  return ((J().CLASSEMENT || {}).MEUBLES || []).some((m) => sortePosee(state, m));
+}
+
+// Ce que le joueur publie en ligne : ses points aux jeux où il a joué (null ailleurs).
+export function scoresPublies(state) {
+  const r = {};
+  for (const jeu of JEUX_CLASSES) r[jeu] = partiesJouees(state, JOUEUR, jeu) > 0 ? pointsJeu(state, JOUEUR, jeu) : null;
+  return r;
 }

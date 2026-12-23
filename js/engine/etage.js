@@ -23,7 +23,7 @@
 import { DATA } from './catalog.js';
 import { fail } from './devices.js';
 import { addItem, takeItem } from './inventory.js';
-import { blocsEnMain, blocsPoses, changeMur, changeSol, empriseMeuble, genreBloc, hauteurMur, hauteurPile, matiereDessus, memoEnLot, mesuresMeuble, piecesCloses, raisonFixe, solsPoses, tourneBloc, variantesBloc } from './blocs.js';
+import { blocsDessusPoses, blocsEnMain, blocsPoses, changeMur, changeSol, empriseMeuble, genreBloc, hauteurMur, hauteurPile, matiereDessus, memoEnLot, mesuresMeuble, piecesCloses, raisonFixe, solsPoses, tourneBloc, variantesBloc } from './blocs.js';
 import { farmTerrain } from './terrain.js';
 import { openStation } from './kitchen.js';
 import { viderBoite } from './repas.js';
@@ -45,9 +45,11 @@ export const ETAGE_BLOCS = ['escalier', 'mur_pierre', 'mur_fenetre', 'fenetre_ro
   .concat(STATIONS_ETAGE.filter((k) => DATA.ATELIER.BLOCS[k]));
 
 // Le bloc `sorte` est-il posé quelque part, en bas ou à un étage ? (une station : elle reste ouverte
-// tant qu'il en reste une)
+// tant qu'il en reste une ; ce qui s'accroche à un mur, l'ardoise des scores : parmi les tableaux)
 export function sortePosee(state, sorte) {
-  return Object.values(blocsPoses(state)).includes(sorte) || niveauxEtage().some((n) => Object.values(etageBlocs(state, n)).includes(sorte));
+  if (Object.values(blocsPoses(state)).includes(sorte) || niveauxEtage().some((n) => Object.values(etageBlocs(state, n)).includes(sorte))) return true;
+  if (!surMur(sorte)) return false;
+  return Object.values(blocsDessusPoses(state)).includes(sorte) || niveauxEtage().some((n) => Object.values(dessusEtage(state, n)).includes(sorte));
 }
 
 // Les cases des blocs posés (en bas et à chaque étage) dont la sorte passe `test(sorte, def)` : [case] (F22 lot 3 : la

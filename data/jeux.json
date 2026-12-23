@@ -95,12 +95,25 @@
         }
       }
     },
+    "SOIREE": {
+      "//": [
+        "Les parties entre villageois (la nuit, pour leur journée) : à chaque jeu dont le meuble est posé, PARTIES parties",
+        "au plus entre deux villageois tirés (une paire par villageois). Le plus fort gagne plus souvent : sa chance vient",
+        "de l'écart de leurs niveaux (ECART : un niveau d'écart, dix contre un à ECART près). Aux échecs, NULLE des parties",
+        "finissent nulles. GARDER : les dernières parties gardées pour l'ardoise."
+      ],
+      "PARTIES": 2,
+      "ECART": 1.4,
+      "NULLE": 0.12,
+      "GARDER": 8
+    },
     "CLASSEMENT": {
       "//": [
         "Les points d'un joueur (à la manière d'un classement Elo) : DEPART au premier jeu ; une partie déplace les",
         "points des deux joueurs de K × (le résultat − le résultat attendu), le résultat attendu venant de l'écart de",
         "leurs points (ECHELLE : 400 points d'écart, dix contre un)."
       ],
+      "MEUBLES": ["meuble_ardoise_scores"],
       "DEPART": 1000,
       "K": 32,
       "ECHELLE": 400
