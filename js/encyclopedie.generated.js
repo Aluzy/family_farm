@@ -4335,7 +4335,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Lanterne scintillante, Lanterne-tempête, Casque à lampe"
+         "Lanterne scintillante, Potion rouge, Potion orange, Potion jaune, Potion verte, Potion bleue, Potion violette, Lanterne-tempête, Casque à lampe"
         ],
         [
          "Prix de vente",
@@ -9090,6 +9090,162 @@ export const ENCYCLOPEDIE = {
        ]
       }
      ]
+    },
+    {
+     "id": "o_potion_peau_rouge",
+     "terme": "Potion rouge",
+     "description": "",
+     "liens": [],
+     "decouverte": [
+      "objet:potion_peau_rouge"
+     ],
+     "fiche": [
+      {
+       "objet": "potion_peau_rouge",
+       "nom": "Potion rouge",
+       "icone": "🧪‍🟥",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 30 champignon lumineux, 1 colorant rouge"
+        ],
+        [
+         "Prix de vente",
+         "140 pièces"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "o_potion_peau_orange",
+     "terme": "Potion orange",
+     "description": "",
+     "liens": [],
+     "decouverte": [
+      "objet:potion_peau_orange"
+     ],
+     "fiche": [
+      {
+       "objet": "potion_peau_orange",
+       "nom": "Potion orange",
+       "icone": "🧪‍🟧",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 30 champignon lumineux, 1 colorant orange"
+        ],
+        [
+         "Prix de vente",
+         "140 pièces"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "o_potion_peau_jaune",
+     "terme": "Potion jaune",
+     "description": "",
+     "liens": [],
+     "decouverte": [
+      "objet:potion_peau_jaune"
+     ],
+     "fiche": [
+      {
+       "objet": "potion_peau_jaune",
+       "nom": "Potion jaune",
+       "icone": "🧪‍🟨",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 30 champignon lumineux, 1 colorant jaune"
+        ],
+        [
+         "Prix de vente",
+         "140 pièces"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "o_potion_peau_vert",
+     "terme": "Potion verte",
+     "description": "",
+     "liens": [],
+     "decouverte": [
+      "objet:potion_peau_vert"
+     ],
+     "fiche": [
+      {
+       "objet": "potion_peau_vert",
+       "nom": "Potion verte",
+       "icone": "🧪‍🟩",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 30 champignon lumineux, 1 colorant vert"
+        ],
+        [
+         "Prix de vente",
+         "140 pièces"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "o_potion_peau_bleu",
+     "terme": "Potion bleue",
+     "description": "",
+     "liens": [],
+     "decouverte": [
+      "objet:potion_peau_bleu"
+     ],
+     "fiche": [
+      {
+       "objet": "potion_peau_bleu",
+       "nom": "Potion bleue",
+       "icone": "🧪‍🟦",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 30 champignon lumineux, 1 colorant bleu"
+        ],
+        [
+         "Prix de vente",
+         "140 pièces"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "o_potion_peau_violet",
+     "terme": "Potion violette",
+     "description": "",
+     "liens": [],
+     "decouverte": [
+      "objet:potion_peau_violet"
+     ],
+     "fiche": [
+      {
+       "objet": "potion_peau_violet",
+       "nom": "Potion violette",
+       "icone": "🧪‍🟪",
+       "lignes": [
+        [
+         "Vient de",
+         "Atelier : 30 champignon lumineux, 1 colorant violet"
+        ],
+        [
+         "Prix de vente",
+         "140 pièces"
+        ]
+       ]
+      }
+     ]
     }
    ]
   },
@@ -11725,7 +11881,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Mur de briques rouges, Lanterne de papier, Tapis rouge (la mercerie), Tapis rouge (la scierie), Tableau : le bouquet (la scierie), Coffre à jouets (la scierie)"
+         "Mur de briques rouges, Potion rouge, Lanterne de papier, Tapis rouge (la mercerie), Tapis rouge (la scierie), Tableau : le bouquet (la scierie), Coffre à jouets (la scierie)"
         ],
         [
          "Prix de vente",
@@ -11755,7 +11911,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Mur de briques orange"
+         "Mur de briques orange, Potion orange"
         ],
         [
          "Prix de vente",
@@ -11785,7 +11941,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Mur de briques ocre"
+         "Vitrail, Mur de briques ocre, Potion jaune"
         ],
         [
          "Prix de vente",
@@ -11815,7 +11971,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre à volets, Tableau : la ferme (la scierie), Bas de cuisine vitré (la scierie)"
+         "Fenêtre à volets, Potion verte, Tableau : la ferme (la scierie), Bas de cuisine vitré (la scierie)"
         ],
         [
          "Prix de vente",
@@ -11845,7 +12001,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Mur de briques bleues, Porte bleue, Chaise peinte, Tapis bleu (la mercerie), Tapis bleu (la scierie), Tableau : la mer (la scierie), Armoire peinte (la scierie)"
+         "Vitrail, Mur de briques bleues, Porte bleue, Potion bleue, Chaise peinte, Tapis bleu (la mercerie), Tapis bleu (la scierie), Tableau : la mer (la scierie), Armoire peinte (la scierie)"
         ],
         [
          "Prix de vente",
@@ -11872,6 +12028,10 @@ export const ENCYCLOPEDIE = {
         [
          "Vient de",
          "Mortier : 3 lavande ou lupin"
+        ],
+        [
+         "Sert à",
+         "Potion violette"
         ],
         [
          "Prix de vente",
@@ -12127,7 +12287,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Lanterne scintillante, Lanterne-tempête, Casque à lampe"
+         "Lanterne scintillante, Potion rouge, Potion orange, Potion jaune, Potion verte, Potion bleue, Potion violette, Lanterne-tempête, Casque à lampe"
         ],
         [
          "Prix de vente",

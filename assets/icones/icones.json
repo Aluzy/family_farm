@@ -975,5 +975,11 @@
  "🧱‍🟪": "objet_pave.png",
  "⬜‍🟥": "objet_trottoir.png",
  "🫧‍🟥": "objet_machine_bulles.png",
- "🔭‍🟥": "objet_lunette_astro.png"
+ "🔭‍🟥": "objet_lunette_astro.png",
+ "🧪‍🟥": "hd_potion_peau_rouge.png",
+ "🧪‍🟧": "hd_potion_peau_orange.png",
+ "🧪‍🟨": "hd_potion_peau_jaune.png",
+ "🧪‍🟩": "hd_potion_peau_vert.png",
+ "🧪‍🟦": "hd_potion_peau_bleu.png",
+ "🧪‍🟪": "hd_potion_peau_violet.png"
 }

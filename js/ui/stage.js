@@ -13,6 +13,8 @@ import { asperseursPoses, casesDeLAsperseur, sousAsperseur } from '../engine/ile
 import { furnitureCount } from '../engine/meubles.js';
 import { fridgeUnits } from '../engine/fridge.js';
 import { memberApparence, memberPerso, petSheets } from '../engine/family.js';
+import { avecPeauPotion, peauPotion } from '../engine/potion.js';
+import { apparenceDuCatalogue, chargerApparences } from './apparence.js';
 import { allPlots, findPlot, growHoursLeft, hoeableTiles, terrainLines, isMature, maxStage, seedStock, soilCap, soilCount } from '../engine/crops.js';
 import { ripeTrees, treeInBloom, treeStage } from '../engine/orchard.js';
 import { coopCapacity, sheepToShear, stableHoused, woolReady } from '../engine/animals.js';
@@ -184,6 +186,21 @@ let stageBroken = false; // Phaser a planté au montage : la Ferme garde sa list
 // Sans scène prête après ce délai (plantage au démarrage, images qui ne viennent pas), la
 // Ferme repasse sur la liste classique ; la carte revient d'elle-même si elle finit par démarrer.
 const STAGE_BOOT_MS = 12000;
+
+// L'apparence du personnage du joueur sur la carte : la sienne (ou null : son personnage du catalogue, tel quel) ;
+// sous l'effet d'une potion de peau, la même avec le teint de la potion (celle du catalogue s'il n'en a pas à lui,
+// chargée une fois : la carte se redessine quand elle arrive).
+function apparenceDuJoueur() {
+  const m = mainCharacter(state);
+  const app = memberApparence(m);
+  if (!m || !peauPotion(state)) return app;
+  const base = app || apparenceDuCatalogue(memberPerso(m), false);
+  if (!base) {
+    chargerApparences(() => refresh());
+    return app;
+  }
+  return avecPeauPotion(state, base);
+}
 
 export function stageUsable() {
   if (!(window.FarmStage && window.Phaser) || stageBroken) return false;
@@ -485,7 +502,7 @@ export function stageModel() {
     ramasser,
     // version 1.17 : le personnage du joueur sur la carte (son numéro dans le catalogue)
     perso: memberPerso(mainCharacter(state)),
-    apparence: memberApparence(mainCharacter(state)),   // (étape E6 : son apparence à lui, ou null)
+    apparence: apparenceDuJoueur(),   // (étape E6 : son apparence à lui, ou null ; la peau d'une potion, js/engine/potion.js)
     coiffe: mainCharacter(state) ? coiffeCarte(state, mainCharacter(state).id) : null,   // (étape E7 : le casque, le chapeau de paille qu'il porte)
     // les autres membres de la famille, qui font leur journée sur la carte (js/famille-ferme.js)
     famille: state.famille.membres.filter((m) => m !== mainCharacter(state)).map((m) => ({ id: m.id, perso: memberPerso(m), enfant: !!m.enfant, apparence: memberApparence(m), coiffe: coiffeCarte(state, m.id) })),

@@ -18,7 +18,10 @@ const app = (nom) => ({ identite: CAT.personnages[nom].identite, tenue: CAT.pers
 test('apparence : les choix proposés sont ceux du catalogue', () => {
   const A = DATA.FAMILLE.PROFIL.APPARENCE, P = CAT.palettes;
   const memes = (a, b, quoi) => assertEqual([...Object.keys(a)].sort(), [...Object.keys(b)].sort(), quoi);
-  memes(A.PEAU, P.peau, 'peaux'); memes(A.YEUX, P.yeux, 'yeux'); memes(A.CHEVEUX, P.cheveux, 'cheveux');
+  // (les teints des potions de peau, potion_<couleur>, ne se choisissent pas : js/engine/potion.js)
+  const sansPotions = Object.fromEntries(Object.entries(P.peau).filter(([k]) => !k.startsWith('potion_')));
+  memes(A.PEAU, sansPotions, 'peaux');
+  for (const c of Object.values(DATA.OBJETS).map((o) => o.potionPeau).filter(Boolean)) assert(P.peau[`potion_${c}`], `le teint potion_${c}`); memes(A.YEUX, P.yeux, 'yeux'); memes(A.CHEVEUX, P.cheveux, 'cheveux');
   memes(A.TISSU, P.tissus, 'tissus'); memes(A.BAS, P.bas, 'bas'); memes(A.ACCESSOIRE, P.accessoires, 'accessoires');
   for (const c of A.COUPE_PROPOSEE.enfant) assert(A.COUPE.enfant[c], c);
   // (chaque personnage du catalogue tiré de ses données est une apparence valide, telle quelle)

@@ -8,6 +8,7 @@ import { newStableReport } from './animals.js';
 import { gestesEntames, repasDuJoueur } from './ile/gestes.js';
 import { affames, bonheurRepas, jaugeFamille, repasCoucher, repasJour } from './repas.js';
 import { rendreEquipement } from './equipement.js';
+import { boirePotion } from './potion.js';
 
 /* ---------- Lot 2 : famille (version 1.8 : plus de santé) ---------- */
 
@@ -370,6 +371,8 @@ export function feedFamily(state) {
 // relance les gestes du jour (F20, gestes.js : les compteurs repartent à 0 ; un plat, un geste de plus par outil).
 export function eatSnack(state, item) {
   const def = DATA.OBJETS[item];
+  // (une potion de peau se boit : js/engine/potion.js)
+  if (def && def.potionPeau) return boirePotion(state, item);
   if (!def || !def.mangeable) return fail('Cela ne se mange pas.');
   // (un plat se mange toujours, pour son geste de plus et son effet ; un aliment de base, s'il relance quelque chose)
   const effet = effetDuPlat(item);

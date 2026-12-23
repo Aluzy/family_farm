@@ -271,6 +271,7 @@ export const RAW_DATA = {
     }
   },
   "PERSONNAGE": {
+    "POTION_PEAU": { "JOURS": 3 },
     "MANGER_DIVISEUR": 5,
     "MANGER_BONUS": 10,
     "GESTES": {
@@ -3107,6 +3108,60 @@ export const RAW_DATA = {
     "fleur_lavande": { "nom": "Lavande", "icone": "🪻", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fleur_lupin": { "nom": "Lupin", "icone": "💮", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "hibiscus": { "nom": "Hibiscus", "icone": "🌺‍🟥", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
+    "potion_peau_rouge": {
+      "nom": "Potion rouge",
+      "icone": "🧪‍🟥",
+      "prix": 140,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "potionPeau": "rouge"
+    },
+    "potion_peau_orange": {
+      "nom": "Potion orange",
+      "icone": "🧪‍🟧",
+      "prix": 140,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "potionPeau": "orange"
+    },
+    "potion_peau_jaune": {
+      "nom": "Potion jaune",
+      "icone": "🧪‍🟨",
+      "prix": 140,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "potionPeau": "jaune"
+    },
+    "potion_peau_vert": {
+      "nom": "Potion verte",
+      "icone": "🧪‍🟩",
+      "prix": 140,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "potionPeau": "vert"
+    },
+    "potion_peau_bleu": {
+      "nom": "Potion bleue",
+      "icone": "🧪‍🟦",
+      "prix": 140,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "potionPeau": "bleu"
+    },
+    "potion_peau_violet": {
+      "nom": "Potion violette",
+      "icone": "🧪‍🟪",
+      "prix": 140,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "potionPeau": "violet"
+    },
     "colorant_rouge": { "nom": "Colorant rouge", "icone": "🔴", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "colorant_orange": { "nom": "Colorant orange", "icone": "🟠", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "colorant_jaune": { "nom": "Colorant jaune", "icone": "🟡", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -3184,6 +3239,12 @@ export const RAW_DATA = {
       "sol_pas_bois": { "entrees": { "bois": 2 }, "sortie": { "sol_pas_bois": 2 }, "coefPrix": 135 },
       "lanterne": { "entrees": { "champignon_lumineux": 1, "bois": 2 }, "sortie": { "lanterne": 1 }, "coefPrix": 145 },
       "candelabre": { "entrees": { "lingot_fer": 2, "pierre": 1, "huile": 1, "fibre": 1 }, "sortie": { "candelabre": 1 }, "coefPrix": 150 },
+      "potion_peau_rouge": { "entrees": { "champignon_lumineux": 30, "colorant_rouge": 1 }, "sortie": { "potion_peau_rouge": 1 } },
+      "potion_peau_orange": { "entrees": { "champignon_lumineux": 30, "colorant_orange": 1 }, "sortie": { "potion_peau_orange": 1 } },
+      "potion_peau_jaune": { "entrees": { "champignon_lumineux": 30, "colorant_jaune": 1 }, "sortie": { "potion_peau_jaune": 1 } },
+      "potion_peau_vert": { "entrees": { "champignon_lumineux": 30, "colorant_vert": 1 }, "sortie": { "potion_peau_vert": 1 } },
+      "potion_peau_bleu": { "entrees": { "champignon_lumineux": 30, "colorant_bleu": 1 }, "sortie": { "potion_peau_bleu": 1 } },
+      "potion_peau_violet": { "entrees": { "champignon_lumineux": 30, "colorant_violet": 1 }, "sortie": { "potion_peau_violet": 1 } },
       "lunette_astro": { "entrees": { "lingot_cuivre": 3, "planche": 3, "quartz": 2 }, "sortie": { "lunette_astro": 1 }, "coefPrix": 150 },
       "machine_bulles": { "entrees": { "planche": 2, "lingot_cuivre": 1, "huile": 1 }, "sortie": { "machine_bulles": 1 }, "coefPrix": 150 },
       "paillasse": { "entrees": { "fibre": 2 }, "sortie": { "paillasse": 1 }, "coefPrix": 135 },
