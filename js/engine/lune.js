@@ -49,3 +49,20 @@ export function isMoonPhase(state, id) {
 export function moonHarvestPct(state) {
   return isMoonPhase(state, 'pleine') ? DATA.LUNE.RECOLTE_PLEINE : 100;
 }
+
+// L'âge de la lune dans le mois, de 0 à 1 (0 : nouvelle lune, 0,5 : pleine lune, au milieu de ses jours) : la part
+// éclairée et le côté que dessine la lunette astronomique (js/ui/lunette.js). Croissante avant 0,5, décroissante après.
+export function ageLune(day) {
+  const P = DATA.LUNE.PHASES;
+  const mois = P.reduce((n, p) => n + p.jours, 0);
+  let pleine = 0;
+  for (const p of P) {
+    if (p.id === 'pleine') {
+      pleine += p.jours / 2;
+      break;
+    }
+    pleine += p.jours;
+  }
+  const d = dayOfMonth(day) - 0.5;
+  return ((((d - pleine) / mois + 0.5) % 1) + 1) % 1;
+}

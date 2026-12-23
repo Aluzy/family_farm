@@ -192,6 +192,12 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **La machine à bulles** (Jardin ; 2 planches, 1 lingot de cuivre, 1 huile) : un décor posé dehors ; jour et nuit,
   son anneau trempé dans le savon souffle des bulles irisées qui montent, dérivent et éclatent
   (`scripts/batiments/machine_bulles.py` ; la carte : `BLOCS_CARTE.bulles`, `stepSurcouches`).
+- **La lunette astronomique** (Jardin ; 3 lingots de cuivre, 3 planches, 2 cristaux de quartz) : un objet posé dehors,
+  sur deux cases. Un appui dessus, **le soir (dès 19 h) et la nuit**, montre le ciel vu dans la lunette : le champ
+  large avec son réticule, les étoiles (les mêmes pour une ferme) qui tournent avec les heures, les trois
+  constellations de l'île (**la Faux, le Moulin, la Graine**) et **la lune dans sa phase du jour**, qui traverse le
+  champ de 18 h à 6 h (la nouvelle lune ne se voit pas). Le jour, le ciel est trop clair ; sous la pluie, les nuages
+  le cachent (`js/ui/lunette.js` ; le dessin : `scripts/batiments/lunette.py`, d'après un visuel en pixel art).
 - **Tout se fabrique** : il n'y a ni maison ni bâtiment tout faits. Une **pièce close** (des murs, une porte) devient
   une maison, une cuisine, un commerce selon ce qu'on y pose ; les murs se rehaussent, une pièce peut avoir un étage.
 - **Les plans** : certains blocs demandent leur plan (gagné aux paliers, aux vocations, aux collections). Chaque

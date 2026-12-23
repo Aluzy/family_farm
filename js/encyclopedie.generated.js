@@ -6198,6 +6198,10 @@ export const ENCYCLOPEDIE = {
         "2 planche, 1 lingot de cuivre, 1 huile de tournesol"
        ],
        [
+        "🔭‍🟥 Lunette astronomique",
+        "3 lingot de cuivre, 3 planche, 2 cristal de quartz"
+       ],
+       [
         "🪴‍🟫 Bac carré",
         "3 planche, 2 pierre, 1 fibre"
        ],
@@ -11053,7 +11057,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Machine à bulles, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer) et 14 autres"
+         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Lunette astronomique, Machine à bulles, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre) et 15 autres"
         ],
         [
          "Prix de vente",
@@ -11121,7 +11125,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 224 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 225 autres"
         ],
         [
          "Prix de vente",
@@ -12141,6 +12145,10 @@ export const ENCYCLOPEDIE = {
          "Sur l'île : des cristaux de quartz, la pioche, 1 à 2 (la lande, la forêt, la prairie)"
         ],
         [
+         "Sert à",
+         "Lunette astronomique"
+        ],
+        [
          "Prix de vente",
          "4 pièces"
         ]
@@ -12194,6 +12202,10 @@ export const ENCYCLOPEDIE = {
         [
          "Vient de",
          "Sur l'île : des cristaux de quartz, la pioche, 1 à 2 (la lande, la forêt, la prairie)"
+        ],
+        [
+         "Sert à",
+         "Lunette astronomique"
         ],
         [
          "Prix de vente",

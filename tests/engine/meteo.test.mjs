@@ -4,11 +4,12 @@
    - l'averse a ses heures ; la brume se lève dans la matinée ;
    - la pluie arrose les cultures de la ferme (pas la Serre), sans eau ni énergie, et seulement pendant l'averse ;
    - au pas de l'horloge (tick), la pluie arrose ;
-   - l'arc-en-ciel, certaines fois après l'averse, s'il fait jour : il paraît quand la pluie cesse, en fondu.
+   - l'arc-en-ciel, certaines fois après l'averse, s'il fait jour : il paraît quand la pluie cesse, en fondu ;
+   - la lunette astronomique : l'âge de la lune suit ses phases (nouvelle 0, pleine 0,5) ; elle se fabrique et se pose.
    Lancer seul : node --test tests/engine/meteo.test.mjs (ou node tests/run-tests.mjs meteo).
    ========================================================================== */
 
-import { arcEnCiel, arroseesParLaPluie, brume, DATA, findPlot, meteoDuJour, plant, pleut, pluieSurLaFerme, tick } from '../../js/engine/index.js';
+import { ageLune, arcEnCiel, arroseesParLaPluie, brume, DATA, findPlot, meteoDuJour, moonPhase, plant, pleut, pluieSurLaFerme, tick } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, test } from './aide.mjs';
 
 const M = DATA.METEO;
@@ -83,4 +84,19 @@ test('G-1 : l\'arc-en-ciel, certaines fois après l\'averse, s\'il fait jour ; e
     assert(arcEnCiel(s, m.fin + A.FONDU / 2) > 0 && arcEnCiel(s, m.fin + A.FONDU / 2) < 1, 'il se lève en fondu');
   }
   assert(avec > 0 && avec < pluies, `certaines fois : ${avec} sur ${pluies}`);
+});
+
+test("la lunette : l'âge de la lune suit ses phases", () => {
+  const mois = DATA.LUNE.PHASES.reduce((n, p) => n + p.jours, 0);
+  for (let d = 1; d <= mois; d++) {
+    const a = ageLune(d);
+    const id = moonPhase(d).id;
+    assert(a >= 0 && a < 1, `jour ${d} : ${a}`);
+    if (id === 'pleine') assert(Math.abs(a - 0.5) < 0.1, `pleine, jour ${d} : ${a}`);
+    if (id === 'croissante') assert(a > 0.05 && a < 0.45, `croissante, jour ${d} : ${a}`);
+    if (id === 'decroissante') assert(a > 0.55 && a < 0.95, `décroissante, jour ${d} : ${a}`);
+    if (id === 'nouvelle') assert(a < 0.1 || a > 0.9, `nouvelle, jour ${d} : ${a}`);
+  }
+  const B = DATA.ATELIER.BLOCS.lunette_astro;
+  assertEqual([B.dessin, B.dehors, DATA.ATELIER.RECETTES.lunette_astro.sortie.lunette_astro], ['lunette', true, 1]);
 });
