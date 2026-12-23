@@ -18,6 +18,7 @@ import { notificationCount } from '../engine/alerts.js';
 import { formatCoins, formatDay, formatNumber, weekdayShort } from '../engine/format.js';
 import { dayOfMonth, monthName, moonPhase } from '../engine/lune.js';
 import { renderCalendrier } from './calendrier.js';
+import { renderLunette } from './lunette.js';
 import {
   activeTab, buildMode, coucher, ecranFerme, FERME_LINKS, NAV_TABS, setActiveTab, setBuildMode, setComptoirTab, setCoucher, setEcranFerme, state, tabAvailable, TABS, testMode, testOpen,
 } from './store.js';
@@ -357,6 +358,11 @@ export const STAGE_WINDOWS = {
   ardoise: {
     nom: 'Ardoise des scores', icone: DATA.OBJETS.meuble_ardoise_scores.icone, ok: () => ardoisePosee(state), flottante: true, cadre: 'ardoise',
     corps: () => renderArdoise(),
+  },
+  // La lunette astronomique (un appui sur elle, posée dehors ; js/ui/lunette.js) : le ciel de la nuit dans la lunette.
+  lunette: {
+    nom: 'Lunette astronomique', icone: DATA.OBJETS.lunette_astro.icone, ok: () => sortePosee(state, 'lunette_astro'), flottante: true,
+    corps: () => renderLunette(),
   },
   // La guitare et le piano (un appui sur une guitare, sur le piano droit ; js/ui/musique.js) : le jeu libre et les
   // morceaux en rythme.

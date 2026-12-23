@@ -652,6 +652,15 @@ export const RAW_DATA = {
       "rachetable": false,
       "invendable": true
     },
+    "lunette_astro": {
+      "nom": "Lunette astronomique",
+      "icone": "🔭‍🟥",
+      "prix": 80,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "machine_bulles": {
       "nom": "Machine à bulles",
       "icone": "🫧‍🟥",
@@ -3175,6 +3184,7 @@ export const RAW_DATA = {
       "sol_pas_bois": { "entrees": { "bois": 2 }, "sortie": { "sol_pas_bois": 2 }, "coefPrix": 135 },
       "lanterne": { "entrees": { "champignon_lumineux": 1, "bois": 2 }, "sortie": { "lanterne": 1 }, "coefPrix": 145 },
       "candelabre": { "entrees": { "lingot_fer": 2, "pierre": 1, "huile": 1, "fibre": 1 }, "sortie": { "candelabre": 1 }, "coefPrix": 150 },
+      "lunette_astro": { "entrees": { "lingot_cuivre": 3, "planche": 3, "quartz": 2 }, "sortie": { "lunette_astro": 1 }, "coefPrix": 150 },
       "machine_bulles": { "entrees": { "planche": 2, "lingot_cuivre": 1, "huile": 1 }, "sortie": { "machine_bulles": 1 }, "coefPrix": 150 },
       "paillasse": { "entrees": { "fibre": 2 }, "sortie": { "paillasse": 1 }, "coefPrix": 135 },
       "boite_nourriture": { "entrees": { "planche": 3 }, "sortie": { "boite_nourriture": 1 }, "coefPrix": 135 },
@@ -4186,6 +4196,7 @@ export const RAW_DATA = {
         "dessin": "citrouille_halloween",
         "boutique": true
       },
+      "lunette_astro": { "nom": "Lunette astronomique", "objet": "lunette_astro", "dehors": true, "bloque": true, "dessin": "lunette", "largeur": 2 },
       "machine_bulles": { "nom": "Machine à bulles", "objet": "machine_bulles", "dehors": true, "bloque": true, "dessin": "machine_bulles" },
       "tas_citrouilles": {
         "nom": "Tas de citrouilles",
@@ -5900,6 +5911,7 @@ export const RAW_DATA = {
           "chaise_jardin",
           "banc_jardin",
           "machine_bulles",
+          "lunette_astro",
           "bac_carre",
           "bac_rond",
           "bac_long",

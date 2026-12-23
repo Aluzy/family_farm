@@ -5102,3 +5102,18 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
   --carte: #1a2a6a; --carte-doux: #4a5a8a; --trait: rgba(26, 42, 106, 0.2);
   --btn: #4a78c0; --btn-clair: #9cc0f0; --btn-sombre: #1c3468; --btn-texte: #f4f8ff; --onglet: rgba(255, 255, 255, 0.85); --onglet-texte: #1a2a6a;
 }
+
+/* La lunette astronomique : le ciel vu dans la lunette (js/ui/lunette.js) */
+.lunette-vue { display: grid; justify-items: center; gap: 8px; padding: 4px 0 6px; }
+.lunette-ciel {
+  width: min(100%, 320px); height: auto; aspect-ratio: 1; border-radius: 50%; image-rendering: pixelated;
+  background: #000; box-shadow: 0 0 0 6px #2a2418, 0 0 0 8px #b08a3e, 0 0 0 10px #1c140c, 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.lunette-jour {
+  width: min(100%, 220px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d8ecff, #9cc4ec 60%, #6a94c4);
+  box-shadow: 0 0 0 6px #2a2418, 0 0 0 8px #b08a3e, 0 0 0 10px #1c140c;
+}
+.lunette-dit, .lunette-lune { margin: 4px 8px 0; text-align: center; }
+.lunette-lune { font-weight: 700; }
+.lunette-constellations { margin: 0; padding: 0 10px; list-style: none; display: grid; gap: 4px; font-size: 0.9rem; }

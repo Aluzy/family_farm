@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 976 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 977 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -604,6 +604,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_meuble_plan_travail.png" width="48" height="48" alt=""> | 🔪‍🟧 | [`objet_meuble_plan_travail.png`](objet_meuble_plan_travail.png) |
 | <img src="apercu/microscope.png" width="48" height="48" alt=""> | 🔬 | [`microscope.png`](microscope.png) |
 | <img src="apercu/objet_meuble_bureau_botanique.png" width="48" height="48" alt=""> | 🔬‍🟥 | [`objet_meuble_bureau_botanique.png`](objet_meuble_bureau_botanique.png) |
+| <img src="apercu/objet_lunette_astro.png" width="48" height="48" alt=""> | 🔭‍🟥 | [`objet_lunette_astro.png`](objet_lunette_astro.png) |
 | <img src="apercu/objet_meuble_fourche.png" width="48" height="48" alt=""> | 🔱‍🟥 | [`objet_meuble_fourche.png`](objet_meuble_fourche.png) |
 | <img src="apercu/hd_colorant_rouge.png" width="48" height="48" alt=""> | 🔴 | [`hd_colorant_rouge.png`](hd_colorant_rouge.png) |
 | <img src="apercu/hd_colorant_bleu.png" width="48" height="48" alt=""> | 🔵 | [`hd_colorant_bleu.png`](hd_colorant_bleu.png) |

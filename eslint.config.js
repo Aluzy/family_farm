@@ -50,6 +50,7 @@ const NOUVEAUX = [
   'tests/engine/commande-voilier.test.mjs',
   'js/ui/commande-voilier.js',
   'js/engine/touristes.js',
+  'js/ui/lunette.js',
   'tests/engine/touristes.test.mjs',
   'tests/engine/audit-correctifs.test.mjs',
   'js/engine/competences.js',
