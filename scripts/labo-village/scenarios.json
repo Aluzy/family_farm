@@ -381,5 +381,85 @@
       "delai": 7,
       "rythme": 7
     }
+  },
+  "port_soupape": {
+    "nom": "Port, soupape du village",
+    "description": "Le village de base ; ce qu'un villageois à son compte a de trop au coffre commun (plus de 6 unités d'un objet) part au bateau de la nuit, à 70 % du prix de l'île.",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      { "traits": ["travailleur", "bavard"], "tache": "bois" },
+      { "traits": ["curieux", "flaneur"], "tache": "pierre" },
+      { "traits": ["reserve", "soigneux"], "tache": "peche" },
+      { "traits": ["taquin", "matinal"], "tache": "cueillette" },
+      { "traits": ["gourmand", "casanier"], "tache": "fauchage", "arrive": 8 },
+      { "traits": ["reveur", "couche_tard"], "tache": "bois", "arrive": 15 }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": { "carotte": 6, "pomme_de_terre": 6, "laine": 6, "minerai_fer": 6, "bois": 10 },
+      "nourrit": { "carotte": 10, "pomme_de_terre": 10, "pain": 6 },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": { "ouvrir": "toutes", "unique": true },
+    "port": { "niveau": 5 },
+    "surplusAuPort": { "garde": 6, "part": 70 }
+  },
+  "commandes_touristes": {
+    "nom": "Commandes des touristes",
+    "description": "Le village de base ; 30 % des touristes commandent un objet à un commerce, envoyé par le bateau au prix du comptoir + 25 % (4 jours pour le servir).",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      { "traits": ["travailleur", "bavard"], "tache": "bois" },
+      { "traits": ["curieux", "flaneur"], "tache": "pierre" },
+      { "traits": ["reserve", "soigneux"], "tache": "peche" },
+      { "traits": ["taquin", "matinal"], "tache": "cueillette" },
+      { "traits": ["gourmand", "casanier"], "tache": "fauchage", "arrive": 8 },
+      { "traits": ["reveur", "couche_tard"], "tache": "bois", "arrive": 15 }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": { "carotte": 6, "pomme_de_terre": 6, "laine": 6, "minerai_fer": 6, "bois": 10 },
+      "nourrit": { "carotte": 10, "pomme_de_terre": 10, "pain": 6 },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": { "ouvrir": "toutes", "unique": true },
+    "port": { "niveau": 5 },
+    "commandesTouristes": { "chance": 30, "bonus": 25, "delai": 4 }
+  },
+  "grand_village_port": {
+    "nom": "Grand village, port et commandes",
+    "description": "Le grand village avec les deux soupapes : le surplus au port (70 %) et les commandes des touristes (30 %, + 25 %).",
+    "nuits": 90,
+    "graines": [1, 2],
+    "villageois": [
+      { "traits": ["travailleur", "bavard"], "tache": "bois" },
+      { "traits": ["curieux", "flaneur"], "tache": "pierre" },
+      { "traits": ["reserve", "soigneux"], "tache": "peche" },
+      { "traits": ["taquin", "matinal"], "tache": "cueillette" },
+      { "traits": ["gourmand", "casanier"], "tache": "fauchage", "arrive": 8 },
+      { "traits": ["reveur", "couche_tard"], "tache": "bois", "arrive": 15 },
+      { "traits": ["soigneux", "matinal"], "tache": "pierre", "arrive": 20 },
+      { "traits": ["bavard", "gourmand"], "tache": "cueillette", "arrive": 22 },
+      { "traits": ["travailleur", "reserve"], "tache": "peche", "arrive": 25 },
+      { "traits": ["curieux", "taquin"], "tache": "fauchage", "arrive": 28 }
+    ],
+    "joueur": {
+      "pieces": 500,
+      "revenu": 0,
+      "depose": { "carotte": 6, "pomme_de_terre": 6, "laine": 6, "minerai_fer": 6, "bois": 10 },
+      "nourrit": { "carotte": 10, "pomme_de_terre": 10, "pain": 6 },
+      "parle": true,
+      "achats": 20
+    },
+    "commerces": { "ouvrir": "toutes", "unique": true },
+    "port": { "niveau": 5 },
+    "surplusAuPort": { "garde": 6, "part": 70 },
+    "commandesTouristes": { "chance": 30, "bonus": 25, "delai": 4 }
   }
 }

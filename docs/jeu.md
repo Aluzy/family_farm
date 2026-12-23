@@ -1179,7 +1179,11 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
   cloche : un villageois sans revenu (sa tâche déjà prise par un autre ?), un village qui dépend du joueur, une épargne
   qui s'empile ou des bourses à sec, un commerce qui végète, aucun vêtement acheté. Il écrit `rapport.html` (graphiques), `jours.csv` et
   `resume.json` dans `labo-village/` (ignoré par git). L'option `embellissement` d'un scénario essaie l'hypothèse des
-  meubles de commerce achetés par les artisans (une cagnotte prise sur leur bénéfice) ; ce n'est pas une règle du jeu.
+  meubles de commerce achetés par les artisans (une cagnotte prise sur leur bénéfice) ; `surplusAuPort` essaie le port
+  comme soupape du village (ce qu'un villageois à son compte a de trop au coffre commun part au bateau, moins cher que
+  le prix de l'île) ; `commandesTouristes` essaie les commandes des touristes (un touriste commande au commerce ce qu'il
+  y a vu faire ; la commande attend au port, l'artisan l'envoie par le bateau, payée un peu plus que le comptoir). Ces
+  trois options ne sont pas des règles du jeu : le labo en mesure l'effet.
   - **Le registre des transferts** (`js/engine/mouvements.js`) : chaque endroit du moteur où une bourse change
     (salaires, taxe, ventes au panier, au comptoir, au commun, bac, touristes, commandes, projets) le dit
     (`noterTransfert`, de qui, à qui, combien, pour quoi). Sans écouteur il ne fait rien ; le labo l'écoute, et son

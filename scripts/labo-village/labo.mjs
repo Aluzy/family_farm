@@ -82,7 +82,9 @@ const GAIN_PAR_POSTE = {
   touriste: 'touristes',
   bac: 'bac',
   commande: 'commandes',
-  embellissement: 'meubles_vendus',
+  embellissement: 'ventes_villageois',
+  surplus_port: 'surplus_port',
+  commande_touriste: 'commandes_touristes',
 };
 export function posteDe(t, cote) {
   if (cote === 'depense') {
@@ -151,8 +153,13 @@ function arriver(s, x) {
   if (x.compte !== false) E.changerStatut(s, v.id, true);
   if (x.tache) {
     const T = E.tacheDef(x.tache);
-    if (T && T.outil) E.donnerOutil(s, v.id, T.outil);
-    E.attribuer(s, v.id, x.tache);
+    // (le joueur fabrique l'outil qui lui manque : un deuxième bûcheron a sa hache)
+    if (T && T.outil) {
+      s.outils[T.outil] = true;
+      E.donnerOutil(s, v.id, T.outil);
+    }
+    const r2 = E.attribuer(s, v.id, x.tache);
+    if (!r2.ok) v.laboRefus = r2.reason || r2.message || 'refusée';
   }
   return v;
 }
@@ -239,10 +246,14 @@ function embellir(s, H, jour, flux, evenements) {
     if (!v) continue;
     const e = (c.labo = c.labo || { cagnotte: 0, meubles: [], dernier: -Infinity });
     const f = flux[v.id] || { gains: {}, depenses: {} };
-    const ventes = ['ventes_joueur', 'ventes_villageois', 'touristes', 'bac', 'commandes'].reduce(
-      (t, k) => t + (f.gains[k] || 0),
-      0,
-    );
+    const ventes = [
+      'ventes_joueur',
+      'ventes_villageois',
+      'touristes',
+      'bac',
+      'commandes',
+      'commandes_touristes',
+    ].reduce((t, k) => t + (f.gains[k] || 0), 0);
     const benefice = ventes - (f.depenses.matieres || 0);
     if (benefice > 0) e.cagnotte += Math.floor((benefice * H.part) / 100);
     e.cagnotte = Math.min(e.cagnotte, E.bourseLibre(s, v));
@@ -276,6 +287,118 @@ function embellir(s, H, jour, flux, evenements) {
   }
 }
 
+/* ---------- l'hypothèse du port, soupape du village (sc.surplusAuPort) ----------
+   Ce qu'un villageois à son compte a mis au coffre commun et qui n'y trouve pas preneur : au-delà de `garde` unités
+   de chaque objet (à son nom), le reste part au bateau de la nuit, à `part` % du prix de l'île (le port l'achète moins
+   cher que le village, pour que le village reste le premier client). Aussi ce que le coffre commun plein lui a laissé
+   dans sa réserve, au-delà de quoi manger. Rien de cela n'est une règle du jeu : le labo en mesure l'effet. */
+
+function surplusAuPort(s, P, jour, evenements) {
+  const G = DATA.VILLAGE.BOURSE.COMMUN.GARDE_COMPTE ?? 4;
+  for (const v of E.villageoisDe(s)) {
+    if (!v.compte || v.enfant) continue;
+    let pieces = 0,
+      unites = 0;
+    const vendre = (o, k) => {
+      const u = Math.floor((E.prixIle(o) * P.part) / 100);
+      if (u <= 0 || k <= 0) return 0;
+      pieces += u * k;
+      unites += k;
+      return k;
+    };
+    const lots = (s.commun && s.commun.lots) || {};
+    for (const [o, L] of Object.entries(lots)) {
+      let trop = L.filter((l) => l.par === v.id).reduce((t, l) => t + l.n, 0) - P.garde;
+      for (const l of L) {
+        if (trop <= 0) break;
+        if (l.par !== v.id) continue;
+        const k = vendre(o, Math.min(l.n, trop));
+        l.n -= k;
+        trop -= k;
+      }
+      lots[o] = L.filter((l) => l.n > 0);
+      if (!lots[o].length) delete lots[o];
+    }
+    for (const [o, n] of Object.entries(v.panier || {})) {
+      const garde = DATA.OBJETS[o] && DATA.OBJETS[o].energie > 0 ? G : 0;
+      if (!E.vendableAuCommun(o)) continue;
+      const k = vendre(o, n - garde - P.garde);
+      if (k > 0) v.panier[o] = n - k;
+    }
+    if (pieces > 0) {
+      v.bourse = (v.bourse || 0) + pieces;
+      noterRevenu(s, v.id, pieces);
+      P.noter(s, { de: 'dehors', vers: v.id, montant: pieces, poste: 'surplus_port', objet: null });
+      P.total = (P.total || 0) + pieces;
+      if (!P.vu.has(v.id)) {
+        P.vu.add(v.id);
+        evenements.push({
+          jour,
+          sorte: 'port',
+          qui: v.id,
+          texte: `${v.prenom} envoie pour la première fois son surplus au port (${unites} pour ${pieces} 💰)`,
+        });
+      }
+    }
+  }
+}
+
+/* ---------- l'hypothèse des commandes des touristes (sc.commandesTouristes) ----------
+   Chaque touriste du jour, `chance` fois sur 100, commande à un commerce ouvert un objet qu'il y a vu faire (ce que
+   le commerce a fait ces derniers jours ; au hasard, graine fixe) ; la commande attend au bloc du port. La nuit, le commerce qui l'a en boutique l'envoie par le bateau :
+   l'objet quitte sa boutique, l'artisan est payé son prix de comptoir + `bonus` % (le port de la commande). Au bout de
+   `delai` jours sans être servie, elle est perdue. */
+
+function commandesDesTouristes(s, T, jour, graine, evenements) {
+  const rng = (k) => {
+    let h = 2166136261 ^ (graine * 977 + jour * 131 + k);
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const C = E.commercesOuverts(s);
+  const n = touristesDuJour(s, jour).length;
+  T.attente = T.attente || [];
+  for (let i = 0; i < n && C.length; i++) {
+    if (rng(i * 3) * 100 >= T.chance) continue;
+    const c = C[Math.floor(rng(i * 3 + 1) * C.length)];
+    // (ce qu'il a vu faire : ce que le commerce a fait ces derniers jours, son journal)
+    const R = [...new Set((c.journal || []).flatMap((x) => Object.keys(x.fait || {})))]
+      .filter((o) => E.prixArtisan(o) > 0)
+      .sort();
+    if (!R.length) continue;
+    T.attente.push({ jour, commerce: c.id, objet: R[Math.floor(rng(i * 3 + 2) * R.length)] });
+    T.passees = (T.passees || 0) + 1;
+  }
+  const reste = [];
+  for (const x of T.attente) {
+    const c = C.find((k) => k.id === x.commerce),
+      v = c && E.trouverVillageois(s, c.qui);
+    const offre = c && E.enVenteAuCommerce(s, c).find((o) => o.objet === x.objet && !o.teinte && o.n > 0);
+    if (v && offre) {
+      // (ce que son étal a toujours ne se décompte pas)
+      if (!offre.toujours) {
+        c.stock[x.objet] -= 1;
+        if (c.stock[x.objet] <= 0) delete c.stock[x.objet];
+      }
+      const prix = Math.round(E.prixArtisan(x.objet) * (1 + T.bonus / 100));
+      v.bourse = (v.bourse || 0) + prix;
+      noterRevenu(s, v.id, prix);
+      T.noter(s, { de: 'dehors', vers: v.id, montant: prix, poste: 'commande_touriste', objet: x.objet });
+      T.servies = (T.servies || 0) + 1;
+      if (T.servies === 1)
+        evenements.push({
+          jour,
+          sorte: 'commande',
+          qui: v.id,
+          texte: `${v.prenom} envoie la première commande d'un touriste par le bateau (${DATA.OBJETS[x.objet].nom.toLowerCase()}, ${prix} 💰)`,
+        });
+    } else if (jour - x.jour < T.delai) reste.push(x);
+    else T.perdues = (T.perdues || 0) + 1;
+  }
+  T.attente = reste;
+}
+
 /* ---------- la simulation ---------- */
 
 // Les arrivées du jour (`faits` : les rangs des villageois du scénario déjà passés).
@@ -301,8 +424,9 @@ function arriveesDuJour(s, sc, jour, faits, fiches, evenements) {
       jour,
       sorte: 'arrivee',
       qui: v.id,
-      texte: `${v.prenom} arrive (${(v.traits || []).join(', ')}) : ${x.tache || 'sans tâche'}`,
+      texte: `${v.prenom} arrive (${(v.traits || []).join(', ')}) : ${x.tache || 'sans tâche'}${v.laboRefus ? ` (tâche refusée : ${v.laboRefus})` : ''}`,
     });
+    delete v.laboRefus;
   });
 }
 
@@ -412,6 +536,10 @@ export function simulerVillage(sc, o = {}) {
     const s = monterVillage(sc, graine);
     const J = sc.joueur || {};
     const R = registre(s);
+    const P = sc.surplusAuPort ? { garde: 6, part: 70, ...sc.surplusAuPort, noter: R.noter, vu: new Set() } : null;
+    const T = sc.commandesTouristes
+      ? { chance: 30, bonus: 25, delai: 4, ...sc.commandesTouristes, noter: R.noter }
+      : null;
     const H = sc.embellissement ? { part: 20, delai: 7, rythme: 7, ...sc.embellissement, noter: R.noter } : null;
     const evenements = [],
       fiches = {},
@@ -432,6 +560,8 @@ export function simulerVillage(sc, o = {}) {
         for (let t = 0; t < eveil; t += pas) E.tick(s, pas);
         acheterAuxCommerces(s, J.achats);
         E.sleep(s);
+        if (P) surplusAuPort(s, P, jour, evenements);
+        if (T) commandesDesTouristes(s, T, jour, graine, evenements);
         if (H) embellir(s, H, jour, R.jour, evenements);
         enviesNees(s, avant, jour, evenements);
         jours.push(releve(s, jour, R.jour));
@@ -462,6 +592,7 @@ export function simulerVillage(sc, o = {}) {
       totaux: R.totaux,
       joueur: R.totaux.joueur || vide,
       village: R.totaux.village || vide,
+      commandesTouristes: T ? { passees: T.passees || 0, servies: T.servies || 0, perdues: T.perdues || 0 } : null,
     };
   });
 }

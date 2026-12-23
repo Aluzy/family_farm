@@ -54,7 +54,8 @@ const SOURCES = [
   ['commandes', 'commandes'],
   ['touristes', 'touristes'],
   ['bac', 'bac (export)'],
-  ['meubles_vendus', 'meubles des commerces'],
+  ['surplus_port', 'surplus au port'],
+  ['commandes_touristes', 'commandes des touristes'],
 ];
 const DEPENSES = [
   ['nourriture', 'nourriture'],
@@ -111,10 +112,14 @@ function chiffres(r) {
     const v = parVillageois.find((x) => x.id === c.qui);
     const ouvert = Math.max(1, r.nuits + 1 - c.depuis);
     const t = v ? v.totaux : { gains: {}, depenses: {} };
-    const ventes = ['ventes_joueur', 'ventes_villageois', 'touristes', 'bac', 'commandes'].reduce(
-      (s, k) => s + (t.gains[k] || 0),
-      0,
-    );
+    const ventes = [
+      'ventes_joueur',
+      'ventes_villageois',
+      'touristes',
+      'bac',
+      'commandes',
+      'commandes_touristes',
+    ].reduce((s, k) => s + (t.gains[k] || 0), 0);
     return { ...c, prenom: v ? v.prenom : c.qui, ouvert, beneficeJour: (ventes - (t.depenses.matieres || 0)) / ouvert };
   });
   const debut = r.jours[0];
@@ -126,8 +131,10 @@ function chiffres(r) {
     sources,
     depenses,
     partJoueur: gains ? (sources.ventes_joueur + sources.salaire + sources.commandes) / gains : 0,
-    partVillage: gains ? (sources.ventes_villageois + sources.meubles_vendus) / gains : 0,
-    partDehors: gains ? (sources.touristes + sources.bac) / gains : 0,
+    partVillage: gains ? sources.ventes_villageois / gains : 0,
+    partDehors: gains
+      ? (sources.touristes + sources.bac + sources.surplus_port + sources.commandes_touristes) / gains
+      : 0,
     epargne,
     joursEnReserve: depTiers > 0 ? epargne / depTiers : Infinity,
     sansRevenu: parVillageois
