@@ -34,7 +34,7 @@ function mercerieIle() {
 // (I3e : le garde-manger commun et la cuisine du village)
 function gardeMangerIle() {
   const G = DATA.VILLAGE.GARDE_MANGER || {};
-  return `Un appui sur la boîte à nourriture ou le réfrigérateur, « Le rendre commun » : les villageois y mangent, et ce que leur travail produit qui se mange (les champs, le verger, la pêche, les bêtes…) y va de lui-même, jusqu'à ${n(G.RESERVE)} jours de repas du village (réglable dans sa fenêtre, de rien à ${n(Math.max(...(G.RESERVES || [5])))} jours) ; le reste va au coffre. Tu y déposes toi-même ce que tu veux. Au réfrigérateur, ce qui périt garde sa fraîcheur ; dans la boîte, il vieillit. La boîte commune reste celle du village quand tu achètes le réfrigérateur : la famille mange au réfrigérateur. Sa fenêtre dit combien de jours de repas il contient et ce qui manque à la cuisine du village.`;
+  return `Un appui sur la boîte à nourriture ou le réfrigérateur, « Le rendre commun » : les villageois y mangent, et ce que leur travail produit qui se mange (les champs, le verger, la pêche, les bêtes…) y va de lui-même, jusqu'à ${n(G.RESERVE)} jours de repas du village (réglable dans sa fenêtre, de rien à ${n(Math.max(...(G.RESERVES || [5])))} jours) ; le reste va au coffre. Tu y déposes toi-même ce que tu veux. La boîte commune reste celle du village quand tu achètes le réfrigérateur : la famille mange au réfrigérateur. Sa fenêtre dit combien de jours de repas il contient et ce qui manque à la cuisine du village.`;
 }
 function cuisineIle() {
   const C = (DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {};

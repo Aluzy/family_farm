@@ -186,7 +186,7 @@ export function monterCheval(state, lieu = { carte: 'ferme' }) {
     for (const o of C().ATTACHE) addItem(state, o, 1);     // (le poteau arraché, la corde dénouée)
     ch.attache = null;
   } else if (lieu.carte !== 'ferme') {
-    return fail('Ton cheval est resté à l\'Écurie, à la ferme.');
+    return fail('Ton cheval est resté à l\'Écurie.');
   }
   ch.monte = true;
   return { ok: true, monte: true };

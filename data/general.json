@@ -158,7 +158,7 @@
       "la carte (1 point tous les PX_PAR_POINT pixels parcourus) et quand il aide (AIDE points par tâche du",
       "second adulte : les poules, le lait, la laine). Arrivé à SEUIL, il va manger jusqu'à MAX : dans le",
       "réfrigérateur s'il est construit, sinon dans la boîte à nourriture posée dans le foyer (ce que le",
-      "joueur y a mis), d'abord ce qui périme le plus tôt. Chaque aliment rend sa valeur (valeurAliment :",
+      "joueur y a mis), d'abord les aliments frais. Chaque aliment rend sa valeur (valeurAliment :",
       "énergie ÷ PERSONNAGE.MANGER_DIVISEUR, + PERSONNAGE.MANGER_BONUS %, arrondi au-dessus). S'il n'y a rien à",
       "manger, il a faim : il perd BONHEUR.FAIM de bonheur la nuit."
     ],

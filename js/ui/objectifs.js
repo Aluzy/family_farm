@@ -70,13 +70,13 @@ const GUIDES = {
       if (!marcheOuvert(state)) return `${marcheFerme(state)} En attendant, continue ta ferme : la bulle attend.`;
       const heures = portDansSesHeures(state) ? '' : ` Le comptoir est ouvert ${heuresPort()} : reviens à ces heures-là.`;
       if (distanceAuComptoir(state, ou) <= PORT.PORTEE) return `Touche le <b>comptoir</b>, sous la halle : l'onglet 💰 Vendre, puis une récolte.${heures}`;
-      return `Le <b>port</b> est au bout du chemin qui sort de la ferme, sur la côte : suis le chemin, ou mène-y la boussole (la carte du monde, touche ⚓ le port). Sous la halle, touche le <b>comptoir</b> et vends une récolte.${heures}`;
+      return `Va au <b>port</b>, le ponton que tu as bâti au bord de la mer (la carte de l'île peut y mener la boussole). Sous la halle, touche le <b>comptoir</b> et vends une récolte.${heures}`;
     },
   }),
   // (les objectifs tirés après la première semaine)
   cuisiner: () => ({ texte: () => 'Touche la <b>cuisinière</b> dans ta maison, puis choisis un plat dont tu as les ingrédients.', carte: () => ({ blocs: ['cuisiniere'] }) }),
   pecher: () => ({
-    texte: () => (tenu('canne') ? 'Touche l\'<b>eau</b> (une rivière, un lac, la mer) pour lancer ta ligne.' : prendreOutil('<b>canne à pêche</b>')),
+    texte: () => (tenu('canne') ? 'Touche l\'<b>eau</b> (un lac, la mer) pour lancer ta ligne.' : prendreOutil('<b>canne à pêche</b>')),
     cible: () => outil('canne'),
   }),
   oeufs: () => ({ texte: () => 'Au <b>Poulailler</b>, les poules ont pondu : touche-le, ton personnage va prendre les œufs.' }),

@@ -2577,7 +2577,7 @@ export const ENCYCLOPEDIE = {
       ],
       [
        "Le réfrigérateur",
-       "Niveau 8 : la boîte revient au sac et la famille mange au frigo ; ce qu'il garde ne vieillit pas, et un plat pris frais y dure plus longtemps."
+       "Niveau 8 : la boîte revient au sac et la famille mange au frigo ; un plat pris frais y dure plus longtemps."
       ]
      ]
     }
@@ -2697,7 +2697,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "garde_manger",
      "terme": "Le garde-manger commun et la cuisine du village",
-     "description": "La boîte à nourriture ou le réfrigérateur, rendus communs au village d'un appui (« Le rendre commun ») : les villageois y mangent, et ce que leur travail produit qui se mange y va de lui-même, jusqu'à 3 jours de repas du village (un réglage de sa fenêtre) ; le reste va au coffre. Tu y déposes ce que tu veux. Au réfrigérateur, ce qui périt garde sa fraîcheur ; dans la boîte, il vieillit. Une cuisinière ou un four posés dans une maison deviennent la cuisine du village (« Cuisine du village ») : les villageois à qui tu confies la cuisine y font chacun 8 plats le matin et autant l'après-midi après leur repas, avec le garde-manger (la farine et l'huile au coffre), et les y rangent ; un plat nourrit mieux que ses légumes. Le soir, on mange ensemble à la table commune : les plats se partagent, chacun goûte à tous. Le tableau des villageois a sa ligne.",
+     "description": "La boîte à nourriture ou le réfrigérateur, rendus communs au village d'un appui (« Le rendre commun ») : les villageois y mangent, et ce que leur travail produit qui se mange y va de lui-même, jusqu'à 3 jours de repas du village (un réglage de sa fenêtre) ; le reste va au coffre. Tu y déposes ce que tu veux. Une cuisinière ou un four posés dans une maison deviennent la cuisine du village (« Cuisine du village ») : les villageois à qui tu confies la cuisine y font chacun 8 plats le matin et autant l'après-midi après leur repas, avec le garde-manger (la farine et l'huile au coffre), et les y rangent ; un plat nourrit mieux que ses légumes. Le soir, on mange ensemble à la table commune : les plats se partagent, chacun goûte à tous. Le tableau des villageois a sa ligne.",
      "liens": [
       "villageois",
       "taches",

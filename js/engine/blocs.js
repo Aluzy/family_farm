@@ -1079,11 +1079,11 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   const s = sorteDe(sorte);
   if (!s) return { ok: false, raison: 'Bloc inconnu.' };
   const T = farmTerrain(state);
-  if (!Number.isInteger(tile) || tile < 0 || tile >= tileCount(T)) return { ok: false, raison: 'Hors de la ferme.' };
+  if (!Number.isInteger(tile) || tile < 0 || tile >= tileCount(T)) return { ok: false, raison: 'Hors de l\'île.' };
   // (un bloc unique déjà posé, le coffre de la maison : on ne le fabrique pas, on le déplace)
   // (F23 lot E : un plan fantôme prend sa case ; il se bâtit, ou se retire, avant qu'autre chose s'y pose)
   if (state.fantomes && typeof state.fantomes === 'object' && (empriseMeuble(state, sorte, tile, sens) || [tile]).some((t) => state.fantomes[t])) return { ok: false, raison: 'Un plan est posé ici : bâtis-le ou retire-le d\'abord.' };
-  if (s.unique && sorte !== 'atelier' && blocsEnMain(state, sorte) < 1 && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà un ${s.nom.toLowerCase()} sur la ferme : un seul (reprends-le ou déplace-le pour le mettre ailleurs).` };
+  if (s.unique && sorte !== 'atelier' && blocsEnMain(state, sorte) < 1 && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà un ${s.nom.toLowerCase()} sur l'île : un seul (reprends-le ou déplace-le pour le mettre ailleurs).` };
   if (!sansStock && blocsEnMain(state, sorte) < 1) return { ok: false, raison: sorte === 'atelier' ? 'L\'Atelier est déjà posé (ou pas encore construit).' : s.frigo ? 'Achète d\'abord le Réfrigérateur (sa fenêtre, dans les Installations).' : s.ornement ? `Plus de ${s.nom.toLowerCase()} : achète-en un avec des gemmes (💎, avec le jeu en ligne).` : s.cheminee || s.fontaine || s.enseigne || s.boite_lettres || s.boutique ? `Plus de ${s.nom.toLowerCase()} : achète-en une avec des gemmes (💎, avec le jeu en ligne).` : s.meuble ? `Plus de ${s.nom.toLowerCase()} : le menuisier en fait à la scierie du village (achète-en un à son comptoir, ou commande-le).` : s.grimpant || s.guirlande ? `Plus de ${s.nom.toLowerCase()} : achète-en avec des gemmes (💎, avec le jeu en ligne).` : s.marche ? `Plus de ${s.nom.toLowerCase()} : fabrique-en à l'Atelier.` : s.semis ? `Plus de ${s.nom.toLowerCase()} : abats ${s.semis === 'pin' ? 'un sapin' : 'un arbre'} pour en avoir.` : s.massif ? `Plus de ${DATA.OBJETS[s.objet].nom.toLowerCase()} : on en trouve en cueillant les fleurs sauvages de l'île.` : `Plus de ${s.nom.toLowerCase()} : fabrique-en à l'Atelier.` };
   // le bloc clé d'un bâtiment (ou la meule du Moulin) : pas avant le niveau où il se débloque
   // (l'île : une graine se plante dans l'île, elle ne se bâtit pas, le gland et la pomme de pin compris ;
@@ -1125,7 +1125,7 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   if (changeMur(blocAt(state, tile), sorte)) {
     return hauteurMur(state, tile) > 1 ? { ok: false, raison: 'Ce mur est rehaussé : reprends d\'abord ses blocs du dessus.' } : { ok: true };
   }
-  if (s.unique && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà un ${s.nom.toLowerCase()} sur la ferme.` };
+  if (s.unique && dejaPose(state, sorte)) return { ok: false, raison: `Il y a déjà un ${s.nom.toLowerCase()} sur l'île.` };
   if (s.appareil) {
     const r = starterBlock(state, s.appareil);
     if (r) return { ok: false, raison: r };
@@ -1799,7 +1799,7 @@ function refusSilo(state, tile) {
   if (!cases.length) return '';
   const W = farmTerrain(state).LARGEUR, r = Math.floor(tile / W);
   const voisin = (k) => cases.includes(k) && Math.floor(k / W) === r;
-  return voisin(tile - 1) || voisin(tile + 1) ? '' : 'Un seul silo sur la ferme : pose ce bloc juste à côté de ses colonnes (sur la même rangée), ou sur l\'une d\'elles pour la rehausser.';
+  return voisin(tile - 1) || voisin(tile + 1) ? '' : 'Un seul silo sur l\'île : pose ce bloc juste à côté de ses colonnes (sur la même rangée), ou sur l\'une d\'elles pour la rehausser.';
 }
 
 // Ce qu'il faut pour que le Silo soit là, et ce qu'il est. Une colonne haute d'au moins
