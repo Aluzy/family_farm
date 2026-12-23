@@ -46,6 +46,7 @@ import { vocationsNuit } from './vocations.js';
 import './vocation-village.js';   // (la convivialité s'enregistre au socle des vocations)
 import { fetesVillageNuit } from './fetes-village.js';
 import { projetsVillageNuit } from './projets-village.js';
+import { poserTrottoirs } from './trottoirs.js';
 import { taxerLaNuit } from './ile/economie.js';
 import { avancerProjet } from './ile/projets.js';
 
@@ -312,6 +313,9 @@ function nuitEnLot(state) {
   // (I8a, projets-village.js : ceux qui ont travaillé au chantier du village comptent leur journée ; un projet peut finir)
   const chantier = projetsVillageNuit(state);
   if (chantier) state.nuit.chantierVillage = chantier;
+  // (trottoirs.js : le projet « Des trottoirs » fini, l'herbe entre les pavés et les bâtiments devient un trottoir)
+  const trottoirs = poserTrottoirs(state);
+  if (trottoirs) state.nuit.trottoirs = trottoirs;
   // (I6b, liens.js : les liens montent de ce que les villageois ont vécu ensemble aujourd'hui, avant leur nuit)
   const liens = liensNuit(state);
   if (liens) state.nuit.liens = liens;

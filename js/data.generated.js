@@ -12653,13 +12653,14 @@ export const RAW_DATA = {
             "icone": "🏘",
             "journees": 3,
             "apres": "allees",
-            "texte": "De grandes dalles bordées de pierre le long des maisons : les pavés qui les touchent prennent leur bordure.",
+            "texte": "De grandes dalles bordées de pierre le long des maisons : fini, l'herbe entre les pavés et chaque bâtiment devient un trottoir, et les pavés qui les touchent prennent leur bordure.",
             "besoin": { "pierre": 50, "lingot_fer": 1 },
             "donne": { "trottoir": 100 }
           }
         },
         "TRAVAIL": { "geste": "hache", "emoji": "🔨" }
-      }
+      },
+      "TROTTOIRS": { "ECART": 2 }
     },
     "production": {
       "nom": "La ferme productive",

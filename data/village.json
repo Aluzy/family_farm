@@ -2026,13 +2026,18 @@
           },
           "trottoirs": {
             "nom": "Des trottoirs", "icone": "🏘", "journees": 3, "apres": "allees",
-            "texte": "De grandes dalles bordées de pierre le long des maisons : les pavés qui les touchent prennent leur bordure.",
+            "texte": "De grandes dalles bordées de pierre le long des maisons : fini, l'herbe entre les pavés et chaque bâtiment devient un trottoir, et les pavés qui les touchent prennent leur bordure.",
             "besoin": { "pierre": 50, "lingot_fer": 1 },
             "donne": { "trottoir": 100 }
           }
         },
         "TRAVAIL": { "geste": "hache", "emoji": "🔨" }
-      }
+      },
+      "//TROTTOIRS": [
+        "Les trottoirs posés d'eux-mêmes (js/engine/trottoirs.js) : le projet « Des trottoirs » fini, chaque nuit, les cases",
+        "libres entre le mur d'un bâtiment et un sol pavé, au plus ECART, deviennent un trottoir."
+      ],
+      "TROTTOIRS": { "ECART": 2 }
     },
     "production": {
       "nom": "La ferme productive", "icone": "🏭",

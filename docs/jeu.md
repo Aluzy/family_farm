@@ -1104,6 +1104,13 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
     continu). Un trottoir qui touche l'herbe montre sa bordure, et sa face au sud. Les pavés ne font pas marcher plus
     vite. Les petites plantes, les fleurs et l'herbe haute y sont cachées (pas les arbres ni les rochers),
     et ce qu'on y fauche ou cueille ne repousse pas (comme sur le chemin).
+  - **Les trottoirs se posent d'eux-mêmes** (`js/engine/trottoirs.js`) : le projet « Des trottoirs » fini, ce soir-là
+    puis chaque nuit, **l'herbe entre un sol pavé et un bâtiment devient un trottoir**. Le moteur reconnaît chaque
+    bâtiment (une pièce close et ses murs, portes, fenêtres) et regarde droit devant chacun de ses murs : les cases
+    libres (de l'herbe, un petit décor comme une boîte aux lettres ou un lampadaire, pas une culture, un arbre ni une
+    barrière), au plus `VOCATIONS.village.TROTTOIRS.ECART` (2), puis des pavés ou un trottoir au bout : elles prennent
+    un trottoir ; le coin d'un bâtiment, entre deux bandes, aussi. Sans pavé au bout (un jardin, un champ), rien. Une
+    case n'est posée qu'une fois (`trottoirsAuto`) : un trottoir repris ne revient pas.
 - **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
   l'énergie produite. Paliers 120 / 300 / 600 (le premier ne débloque plus rien depuis le retrait des contrats d'export,
   puis des machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).
