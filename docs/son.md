@@ -96,6 +96,7 @@ n'entrent pas dans la sauvegarde.
 | la botteleuse qui se met en marche | `botteleuse` | `botteleuse.js` |
 | il s'endort ; 6 h (et le coq s'il y a des poules) | `dodo` ; `nouveau_jour`, `coq` | `js/fermier.js` ; `js/ui/game-actions.js` (`wakeUp`) |
 | une fenêtre, une fenêtre de la carte, un onglet | `ouvre`, `ferme`, `onglet` | `js/ui/modal.js`, `js/ui/stage-windows.js` |
+| la sacoche du sac qui s'ouvre, qui se referme (la boucle de laiton, le rabat de cuir) | `sac_ouvre`, `sac_ferme` | `js/ui/sac.js` (sons2.py : `sac_ouvre`, `sac_ferme`) |
 | une notification, selon son genre ; une action refusée | `info`, `alerte`, `cloche` (repas), `reussite` (lettre) ; `erreur` | `js/ui/toasts.js` (`notify`, option `son`), `js/ui/game-actions.js` (`applyResult`) |
 | des pièces gagnées ou dépensées ; l'Atelier | `pieces`, `fabrique` | `js/ui/son.js` (le journal) |
 | un plat prêt, une technologie, une page de l'encyclopédie | `cuisine`, `techno`, `decouverte` | `js/ui/loop.js`, `js/ui/techno.js`, `js/ui/encyclopedie.js` |

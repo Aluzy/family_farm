@@ -104,6 +104,8 @@
     ouvre: ["interface/ouvre"],
     ferme: ["interface/ferme"],
     onglet: ["interface/onglet"],
+    sac_ouvre: ["interface/sac_ouvre"],
+    sac_ferme: ["interface/sac_ferme"],
     erreur: ["interface/erreur"],
     info: ["interface/info"],
     reussite: ["interface/reussite"],
@@ -127,7 +129,7 @@
     moulin: ['monde', 0.5], feu: ['monde', 0.45], asperseur: ['monde', 0.35],
     abeilles: ['monde', 0.4], moulinet: ['effets', 0.45],
     arbre_tombe: ['effets', 0.85], dodo: ['interface', 0.45], echelle: ['effets', 0.6], ouvre: ['interface', 0.35],
-    ferme: ['interface', 0.3], onglet: ['interface', 0.35], info: ['interface', 0.3], niveau: ['interface', 0.6],
+    ferme: ['interface', 0.3], onglet: ['interface', 0.35], sac_ouvre: ['interface', 0.45], sac_ferme: ['interface', 0.4], info: ['interface', 0.3], niveau: ['interface', 0.6],
     chapitre: ['interface', 0.6], cloche: ['interface', 0.45], coq: ['monde', 0.55],
     clochette: ['monde', 0.35], poussins: ['monde', 0.3], ebrouement: ['monde', 0.5], galop: ['effets', 0.55],
   };
@@ -155,7 +157,7 @@
   const MAX_VOIX = 14;
   const recents = [];   // les derniers sons partis (tests, débogage)
   // les bruits d'interface discrets, qui s'effacent devant un autre tout juste joué
-  const DOUX = new Set(['info', 'ouvre', 'ferme', 'onglet']);
+  const DOUX = new Set(['info', 'ouvre', 'ferme', 'onglet', 'sac_ouvre', 'sac_ferme']);
   let dernierUI = -1;
 
   function url(f) {
@@ -192,7 +194,7 @@
     }
     appliqueVolumes(0);
     // les petits sons fréquents, chargés d'avance
-    for (const k of ['pas_herbe', 'pas_terre', 'hache', 'pioche', 'houe', 'ouvre', 'ferme', 'onglet']) (FICHIERS[k] || []).forEach(tampon);
+    for (const k of ['pas_herbe', 'pas_terre', 'hache', 'pioche', 'houe', 'ouvre', 'ferme', 'onglet', 'sac_ouvre', 'sac_ferme']) (FICHIERS[k] || []).forEach(tampon);
     setInterval(directeur, 250);
   }
   function debloque() {

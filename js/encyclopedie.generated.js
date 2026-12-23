@@ -3493,7 +3493,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Omelette, Ratatouille, Salade de tomates, Pain à l'ail, Réverbère"
+         "Omelette, Ratatouille, Salade de tomates, Pain à l'ail, Réverbère, Machine à bulles"
         ],
         [
          "Prix de vente",
@@ -6192,6 +6192,10 @@ export const ENCYCLOPEDIE = {
        [
         "🛋‍🟦 Banc de jardin",
         "3 planche, 1 pierre"
+       ],
+       [
+        "🫧‍🟥 Machine à bulles",
+        "2 planche, 1 lingot de cuivre, 1 huile de tournesol"
        ],
        [
         "🪴‍🟫 Bac carré",
@@ -9249,7 +9253,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Omelette, Ratatouille, Salade de tomates, Pain à l'ail, Réverbère"
+         "Omelette, Ratatouille, Salade de tomates, Pain à l'ail, Réverbère, Machine à bulles"
         ],
         [
          "Prix de vente",
@@ -11049,7 +11053,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer), Pioche (en cuivre) et 13 autres"
+         "Vitrail, Arrosoir (en cuivre), Arrosoir (en fer), Mosaïque, Machine à bulles, Panneau solaire, Batterie, Station d'arrosage, Centrifugeuse, Chaudron, Houe (en cuivre), Houe (en fer), Hache (en cuivre), Hache (en fer) et 14 autres"
         ],
         [
          "Prix de vente",
@@ -11117,7 +11121,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 223 autres"
+         "Fenêtre, Œil-de-bœuf, Fenêtre cintrée, Fenêtre à volets, Arrosoir (en cuivre), Porte, Porte en chêne, Porte vitrée, Porte de grange, Porte bleue, Porte en fer, Porte d'écurie, Porte blanche, Barrière et 224 autres"
         ],
         [
          "Prix de vente",

@@ -652,6 +652,38 @@ def ui_close():
     return fade_edges(peak_to(y, -7))
 
 
+# (la sacoche du sac : la boucle de laiton qui se défait, le rabat de cuir qui se soulève ; et l'inverse)
+def boucle(seed, f=(3100, 4700, 1500)):
+    r = np.random.default_rng(seed); n = int(0.09 * SR); exc = noise(n) * env_exp(n, 0.0015)
+    return sum(resonator(exc, x * r.uniform(0.96, 1.04), 30) * g for x, g in zip(f, (0.7, 0.35, 0.5)))
+
+
+def cuir(dur, seed, lo=380, hi=2600):
+    """Le cuir qui plie : un grincement sourd et un froissé doux."""
+    c = creak(dur, 90, 140, res=(lo, lo * 2.3, hi), seed=seed, rough=0.5) * 0.5
+    f = bandpass(noise(len(c)), 500, 3500) * np.hanning(len(c)) ** 1.5 * 0.12
+    return c + f
+
+
+def sac_ouvre():
+    b1, b2 = boucle(31), boucle(32) * 0.6
+    c = cuir(0.22, 33)
+    w = whoosh(0.18, 200, 1400, seed=34) * 0.25
+    n = int(0.42 * SR); y = np.zeros(n)
+    y[:len(b1)] += b1; s = int(0.05 * SR); y[s:s + len(b2)] += b2
+    s = int(0.1 * SR); y[s:s + len(c)] += c[:n - s]; s = int(0.16 * SR); y[s:s + len(w)] += w[:n - s]
+    return fade_edges(peak_to(lowpass(y, 7000), -7), 0.001, 0.04)
+
+
+def sac_ferme():
+    c = cuir(0.16, 35, lo=320)
+    m = int(0.16 * SR); exc = noise(m) * env_exp(m, 0.006)
+    tape = resonator(exc, 150, 4) * 0.8 + lowpass(noise(m), 600) * env_exp(m, 0.02) * 0.5   # le rabat retombe
+    b = boucle(36) * 0.7
+    n = int(0.4 * SR); y = np.zeros(n)
+    y[:len(c)] += c; s = int(0.13 * SR); y[s:s + m] += tape; s = int(0.24 * SR); y[s:s + len(b)] += b
+    return fade_edges(peak_to(lowpass(y, 7000), -8), 0.001, 0.04)
+
 def ui_tab():
     n = int(0.04 * SR); t = np.arange(n) / SR
     return fade_edges(peak_to(np.sin(2 * np.pi * 1300 * t) * np.exp(-t / 0.008) + resonator(noise(n) * env_exp(n, 0.001), 3000, 8) * 0.3, -9))
@@ -832,6 +864,8 @@ if __name__ == '__main__':
     S('sfx/ui/open_01.ogg', ui_open(), 'ui', gain=0.5, group='ui_open')
     S('sfx/ui/close_01.ogg', ui_close(), 'ui', gain=0.5, group='ui_close')
     S('sfx/ui/tab_01.ogg', ui_tab(), 'ui', gain=0.5, group='ui_tab')
+    S('sfx/ui/bag_open_01.ogg', sac_ouvre(), 'ui', gain=0.5, group='bag_open')
+    S('sfx/ui/bag_close_01.ogg', sac_ferme(), 'ui', gain=0.5, group='bag_close')
     S('sfx/ui/error_01.ogg', ui_error(), 'ui', gain=0.5, group='ui_error')
     for k in ('info', 'success', 'alert'): S(f'sfx/ui/toast_{k}_01.ogg', toast(k), 'ui', gain=0.5, group=f'toast_{k}')
     for v in range(2): S(f'sfx/ui/coins_{v+1:02d}.ogg', coins(520 + v, 3 + v), 'ui', gain=0.5, group='coins')

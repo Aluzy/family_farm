@@ -101,6 +101,8 @@ T = {
  'ouvre': ('interface', g(f'{M2}/sfx/ui/open_*.wav')),
  'ferme': ('interface', g(f'{M2}/sfx/ui/close_*.wav')),
  'onglet': ('interface', g(f'{M2}/sfx/ui/tab_*.wav')),
+ 'sac_ouvre': ('interface', g(f'{M2}/sfx/ui/bag_open_*.wav')),
+ 'sac_ferme': ('interface', g(f'{M2}/sfx/ui/bag_close_*.wav')),
  'erreur': ('interface', g(f'{M2}/sfx/ui/error_*.wav')),
  'info': ('interface', g(f'{M2}/sfx/ui/toast_info_*.wav')),
  'reussite': ('interface', g(f'{M2}/sfx/ui/toast_success_*.wav')),

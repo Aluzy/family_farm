@@ -172,6 +172,7 @@
     "banc_rondins": { "nom": "Banc en rondins", "icone": "🪵‍🟥", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "table_rondins": { "nom": "Table en rondins", "icone": "🪵‍🟨", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "chaise_peinte": { "nom": "Chaise peinte", "icone": "🪑‍🟨", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
+    "machine_bulles": { "nom": "Machine à bulles", "icone": "🫧‍🟥", "prix": 40, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "jarre_coquillages": { "nom": "Jarre aux coquillages", "icone": "🏺‍🟥", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "lanterne_papier": { "nom": "Lanterne de papier", "icone": "🏮‍🟧", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "bassin_nenuphars": { "nom": "Bassin aux nénuphars (ancien)", "icone": "🪷‍🟥", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true, "retire": true },

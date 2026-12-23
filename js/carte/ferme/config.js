@@ -365,6 +365,13 @@ const CULTURE_MONTE = 0;
       key: 'citrouilles_bougie', file: 'citrouilles_bougie.png', frame: { frameWidth: 32, frameHeight: 24 }, images: 3, fps: 7,
       dessins: ['citrouille_halloween', 'tas_citrouilles'],
     },
+    // les bulles de la machine à bulles (scripts/batiments/machine_bulles.py) : jour et nuit, le film de l'anneau
+    // chatoie et les bulles irisées montent, dérivent et éclatent ; ses `images` défilent par-dessus la machine, en
+    // bas au milieu (une image plus large et plus haute qu'elle : les bulles montent au-dessus) ; fixe en mode réduit
+    bulles: {
+      key: 'machine_bulles_vol', file: 'machine_bulles_vol.png', frame: { frameWidth: 48, frameHeight: 72 }, images: 16, fps: 8,
+      dessins: ['machine_bulles'],
+    },
     // ce qui tombe des arbres d'ornement (le bloc ornement_<espèce>, deux cases sur deux ; scripts/batiments/ornements.py) :
     // jour et nuit, les pétales (les feuilles) descendent en tournoyant, ses `images` (une rangée par espèce)
     // défilent (`fps`) par-dessus l'arbre ; fixe en mode réduit
@@ -626,6 +633,8 @@ const CULTURE_MONTE = 0;
     'sapin_noel', 'couronne_noel', 'bonhomme_neige',
     // (les décors d'Halloween : scripts/batiments/halloween.py ; leur bougie, BLOCS_CARTE.citrouilles)
     'citrouille_halloween', 'tas_citrouilles',
+    // (la machine à bulles : scripts/batiments/machine_bulles.py ; ses bulles, BLOCS_CARTE.bulles)
+    'machine_bulles',
     // (les décors de Pâques : scripts/batiments/paques.py)
     'panier_oeufs', 'oeuf_geant',
     // (scripts/batiments/meubles45.py : en vue de haut à 45°, comme les blocs)
