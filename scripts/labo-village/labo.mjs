@@ -70,7 +70,6 @@ const DEPENSE_PAR_POSTE = {
   taxe: 'taxe',
   matiere: 'matieres',
   coffre: 'coffre',
-  import: 'import',
   embellissement: 'embellissement',
   projet: 'projets',
   don: 'dons',

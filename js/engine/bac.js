@@ -148,8 +148,7 @@ export function avancerBac(state, o = {}) {
 
 // Le bac du jour `jour` accoste.
 function arriveeDuBac(state, p, jour) {
-  // (fiche I4, bourse.js : le panier de chaque villageois se vend pour lui, et part dans les caisses ; sa commande
-  // arrive, qui a de quoi en passe une)
+  // (fiche I4, bourse.js : le panier de chaque villageois se vend pour lui, et part dans les caisses)
   const vg = vendrePaniers(state, jour, p.vendu);
   // (fiche I5a, artisans.js : chaque commerce confie au bac ce qui dépasse de sa boutique, pour sa bourse)
   commercesAuBac(state, jour, p.vendu);

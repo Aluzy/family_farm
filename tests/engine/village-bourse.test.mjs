@@ -2,8 +2,8 @@
    Tests du chantier « l'île à bâtir » : la part, la bourse et le coffre commun (docs/jeu.md ; js/engine/bourse.js).
    - la part : prise sur le produit, jamais sur la caisse (B-1 : pas de dette) ; ce qui ne se mange pas d'abord, les
      graines en dernier ; le reste attend le lendemain ; la tournée du port ne prend rien ; la nuit l'écrit (J.part) ;
-   - le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; l'import à lui (l'argent quitte l'île),
-     livré au passage suivant ; ce qui se mange, il le mange ;
+   - le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; rien ne s'achète hors de l'île (une
+     commande d'une partie d'avant est remboursée) ; ce qu'il s'est acheté à manger, il le mange ;
    - le coffre commun : poser près de la place, déposer, reprendre, acheter, les refus ; qui y va (ses goûts, ce qui lui
      manque, sa bourse, pas ses propres dépôts), son créneau devant le coffre, l'achat au milieu de son créneau, puis
      la nuit ; le déposant payé ; un achat par jour ; jamais ce qu'il déteste ; son plaisir ; des entiers partout ;
@@ -11,7 +11,7 @@
    Lancer seul : node tests/run-tests.mjs village-bourse.
    ========================================================================== */
 
-import { acheterAuCommun, achatsDuJour, achatsNuit, addItem, deposantsDe, deposerSurplusAuCommun, aPortee, arriverVillageois, auCommun, avancerAchats, avancerBac, awakeMsAtHour, botCommun, caseCommun, countItem, DATA, deposerAuCommun, deposerAuCommunPar, devantCommun, enVenteAuCommun, envieDe, executerCommande, joueurAcheteAuCommun, journeeDuVillage, mangerSesProvisions, partDue, poserCommunLibre, portDe, prendreAvisCommun, prendrePart, prixIle, prixImport, reparerPartie, reprendreDuCommun, runNight, testMaisonVillageois, valeurIle, vendableAuCommun, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
+import { acheterAuCommun, achatsDuJour, achatsNuit, addItem, deposantsDe, deposerSurplusAuCommun, aPortee, arriverVillageois, auCommun, avancerAchats, avancerBac, awakeMsAtHour, botCommun, caseCommun, countItem, DATA, deposerAuCommun, deposerAuCommunPar, devantCommun, enVenteAuCommun, envieDe, executerCommande, joueurAcheteAuCommun, journeeDuVillage, mangerSesProvisions, partDue, poserCommunLibre, portDe, prendreAvisCommun, prendrePart, prixIle, reparerPartie, reprendreDuCommun, runNight, testMaisonVillageois, valeurIle, vendableAuCommun, vendrePaniers, villageoisDe } from '../../js/engine/index.js';
 import { casePlace, refusPoseIle } from '../../js/engine/ile/village.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 
@@ -79,7 +79,7 @@ test('la part : ce qui est parti du coffre ne se reprend pas (B-1 : pas de dette
 
 /* ---------- le bac ---------- */
 
-test('le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; l\'import à lui quitte l\'île', () => {
+test('le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; il n\'apporte rien', () => {
   const { s, V: [v] } = ile();
   v.panier = { laine: 2, tomate: 5 };
   v.bourse = 0;
@@ -89,25 +89,19 @@ test('le bac : le panier se vend pour lui (sa bourse), part dans les caisses ; l
   assertEqual([v.bourse, r.ventes[v.id], v.vente.pieces], [valeur, valeur, valeur], 'sa bourse');
   assertEqual(vendu, { laine: 2, tomate: 5 }, 'dans les caisses du bac');
   assertEqual([s.pieces, Object.keys(v.panier).length], [caisse, 0], 'la caisse du joueur ne bouge pas ; le panier est vide');
-  // l'import : il adore la tarte aux pommes ; sa bourse passe le seuil
+  // rien ne s'achète hors de l'île : même riche, il ne commande rien au bac ; une commande d'une partie d'avant est
+  // remboursée
   gouts(v, { tarte_pommes: 'adore' });
-  v.bourse = BO.IMPORT.SEUIL + 200;
-  const avant = v.bourse;
+  v.bourse = 500;
   vendrePaniers(s, 6, {});
-  const c = v.commande;
-  assert(c && c.objet === 'tarte_pommes' && c.n >= 1 && c.n <= BO.IMPORT.MAX, `sa commande : ${JSON.stringify(c)}`);
-  assertEqual(c.prix, c.n * prixImport('tarte_pommes'));
-  assertEqual(v.bourse, avant - c.prix, 'payée de sa bourse');
-  assert(v.bourse >= BO.IMPORT.GARDE, 'il garde de quoi aller à l\'étal');
-  assertEqual(s.pieces, caisse, 'l\'argent quitte l\'île (pas pour le joueur)');
-  // le passage suivant : elle arrive ; une tarte se mange : ses provisions ; son plaisir
-  vendrePaniers(s, 6 + DATA.PORT.BAC.PERIODE, {});
-  assertEqual(v.provisions.tarte_pommes, c.n, 'ses provisions');
-  assertEqual(v.plaisir, { jour: 6 + DATA.PORT.BAC.PERIODE, bonheur: BO.IMPORT.BONHEUR }, 'son plaisir');
-  assertEqual(v.achats[v.achats.length - 1].ou, 'bac');
-  // à son repas, il mange d'abord ses provisions
+  assertEqual([v.bourse, 'commande' in v], [500, false], 'pas d\'import');
+  v.commande = { objet: 'tarte_pommes', n: 2, prix: 80, arrive: 9 };
+  vendrePaniers(s, 9, {});
+  assertEqual([v.bourse, 'commande' in v, (v.provisions || {}).tarte_pommes || 0], [580, false, 0], 'remboursée');
+  // à son repas, il mange d'abord ses provisions (ce qu'il s'est acheté à manger)
+  v.provisions = { tarte_pommes: 2 };
   const m = mangerSesProvisions(v, 1000);
-  assertEqual(m.mange.tarte_pommes, c.n, 'il les mange');
+  assertEqual(m.mange.tarte_pommes, 2, 'il les mange');
 });
 
 test('le bac du moteur : à son arrivée, avancerBac vend les paniers', () => {

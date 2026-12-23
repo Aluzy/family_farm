@@ -1175,13 +1175,13 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
   garde-manger, dépose ses légumes au commun, parle aux villageois, laisse ouvrir les commerces, achète aux comptoirs) ;
   des envies de commerce qui naissent de la pratique ; des réglages de `data/*.json` changés le temps d'un scénario
   (`reglages`). Il compte **d'où vient l'argent** de chaque villageois (le joueur, les autres villageois, le dehors :
-  bac et touristes) et **où il va** (nourriture, vêtements, meubles, matières, imports, taxe…), et signale ce qui
-  cloche : un villageois sans revenu, un village qui dépend du joueur, l'argent qui fuit par les imports, une épargne
-  qui s'empile ou des bourses à sec, un commerce qui végète. Il écrit `rapport.html` (graphiques), `jours.csv` et
+  bac et touristes) et **où il va** (nourriture, vêtements, meubles, matières, taxe…), et signale ce qui
+  cloche : un villageois sans revenu (sa tâche déjà prise par un autre ?), un village qui dépend du joueur, une épargne
+  qui s'empile ou des bourses à sec, un commerce qui végète, aucun vêtement acheté. Il écrit `rapport.html` (graphiques), `jours.csv` et
   `resume.json` dans `labo-village/` (ignoré par git). L'option `embellissement` d'un scénario essaie l'hypothèse des
   meubles de commerce achetés par les artisans (une cagnotte prise sur leur bénéfice) ; ce n'est pas une règle du jeu.
   - **Le registre des transferts** (`js/engine/mouvements.js`) : chaque endroit du moteur où une bourse change
-    (salaires, taxe, ventes au panier, au comptoir, au commun, bac, touristes, imports, commandes, projets) le dit
+    (salaires, taxe, ventes au panier, au comptoir, au commun, bac, touristes, commandes, projets) le dit
     (`noterTransfert`, de qui, à qui, combien, pour quoi). Sans écouteur il ne fait rien ; le labo l'écoute, et son
     test vérifie que pour chaque villageois, bourse finale = bourse d'arrivée + gains − dépenses.
 

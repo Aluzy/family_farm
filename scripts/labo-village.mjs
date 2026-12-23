@@ -61,7 +61,6 @@ const DEPENSES = [
   ['vetements', 'vêtements'],
   ['meubles', 'meubles'],
   ['matieres', 'matières'],
-  ['import', 'import'],
   ['taxe', 'taxe'],
   ['embellissement', 'embellissement'],
   ['autres', 'autres'],
@@ -129,10 +128,15 @@ function chiffres(r) {
     partJoueur: gains ? (sources.ventes_joueur + sources.salaire + sources.commandes) / gains : 0,
     partVillage: gains ? (sources.ventes_villageois + sources.meubles_vendus) / gains : 0,
     partDehors: gains ? (sources.touristes + sources.bac) / gains : 0,
-    fuite: dep ? depenses.import / dep : 0,
     epargne,
     joursEnReserve: depTiers > 0 ? epargne / depTiers : Infinity,
-    sansRevenu: parVillageois.filter((v) => v.presence >= 7 && v.revenuJour < 1).map((v) => v.prenom),
+    sansRevenu: parVillageois
+      .filter((v) => v.presence >= 7 && v.revenuJour < 1)
+      .map((v) => {
+        const t = v.tacheFinale || v.tache,
+          double = parVillageois.some((w) => w !== v && (w.tache === t || w.tacheFinale === t));
+        return `${v.prenom} (${t || 'sans tâche'}${double ? ', tâche déjà prise' : ''})`;
+      }),
     joueurJour: (fin.joueur - debut.joueur) / jours,
     village: fin.village,
     bonheur: moyenne(Object.values(fin.villageois).map((x) => x.bonheur)),
@@ -157,8 +161,8 @@ function constats(c) {
     out.push(
       `Seulement ${Math.round(c.partVillage * 100)} % de l'argent circule entre villageois : peu d'échanges entre eux.`,
     );
-  if (c.fuite > 0.25)
-    out.push(`${Math.round(c.fuite * 100)} % de leurs dépenses partent en imports : l'argent quitte l'île.`);
+  if (c.depenses.vetements === 0)
+    out.push("Aucun vêtement acheté : la mercerie n'a pas ouvert (elle vient de l'élevage).");
   if (c.joursEnReserve > 30 && Number.isFinite(c.joursEnReserve))
     out.push(`L'épargne s'empile : ${Math.round(c.joursEnReserve)} jours de dépenses en réserve à la fin.`);
   if (c.joursEnReserve < 3)
@@ -195,7 +199,6 @@ for (const id of ids) {
     partJoueur: m((c) => c.partJoueur),
     partVillage: m((c) => c.partVillage),
     partDehors: m((c) => c.partDehors),
-    fuite: m((c) => c.fuite),
     epargne: m((c) => c.epargne),
     joursEnReserve: m((c) => (Number.isFinite(c.joursEnReserve) ? c.joursEnReserve : 999)),
     joueurJour: m((c) => c.joueurJour),
@@ -438,10 +441,10 @@ ${courbes(series, 'Les bourses, jour après jour (pièces)')}
 <details><summary>La chronique</summary><ul class="chronique">${chronique}</ul></details></section>`;
 }
 
-const comparaison = `<table><thead><tr><th>Scénario</th><th class="n">Villageois</th><th class="n">Revenu / jour</th><th class="n">Dépense / jour</th><th class="n">Du joueur</th><th class="n">Entre eux</th><th class="n">De dehors</th><th class="n">Imports</th><th class="n">Commerces</th><th class="n">Joueur / jour</th><th class="n">Village</th><th class="n">Bonheur</th><th class="n">Constats</th></tr></thead><tbody>${resultats
+const comparaison = `<table><thead><tr><th>Scénario</th><th class="n">Villageois</th><th class="n">Revenu / jour</th><th class="n">Dépense / jour</th><th class="n">Du joueur</th><th class="n">Entre eux</th><th class="n">De dehors</th><th class="n">Commerces</th><th class="n">Joueur / jour</th><th class="n">Village</th><th class="n">Bonheur</th><th class="n">Constats</th></tr></thead><tbody>${resultats
   .map(
     (x) =>
-      `<tr><td><a href="#${esc(x.id)}">${esc(x.sc.nom)}</a></td><td class="n">${arrondi(x.moy.villageois, 1)}</td><td class="n">${arrondi(x.moy.revenuJour, 1)}</td><td class="n">${arrondi(x.moy.depenseJour, 1)}</td><td class="n">${pct(x.moy.partJoueur)}</td><td class="n">${pct(x.moy.partVillage)}</td><td class="n">${pct(x.moy.partDehors)}</td><td class="n">${pct(x.moy.fuite)}</td><td class="n">${arrondi(x.moy.nbCommerces, 1)}</td><td class="n">${Math.round(x.moy.joueurJour)}</td><td class="n">${Math.round(x.moy.village)}</td><td class="n">${Math.round(x.moy.bonheur)}</td><td class="n">${x.constats.length}</td></tr>`,
+      `<tr><td><a href="#${esc(x.id)}">${esc(x.sc.nom)}</a></td><td class="n">${arrondi(x.moy.villageois, 1)}</td><td class="n">${arrondi(x.moy.revenuJour, 1)}</td><td class="n">${arrondi(x.moy.depenseJour, 1)}</td><td class="n">${pct(x.moy.partJoueur)}</td><td class="n">${pct(x.moy.partVillage)}</td><td class="n">${pct(x.moy.partDehors)}</td><td class="n">${arrondi(x.moy.nbCommerces, 1)}</td><td class="n">${Math.round(x.moy.joueurJour)}</td><td class="n">${Math.round(x.moy.village)}</td><td class="n">${Math.round(x.moy.bonheur)}</td><td class="n">${x.constats.length}</td></tr>`,
   )
   .join('')}</tbody></table>`;
 
