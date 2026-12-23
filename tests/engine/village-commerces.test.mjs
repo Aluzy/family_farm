@@ -3,7 +3,7 @@
    js/engine/artisans.js, data/village.json ARTISANS).
    - les trois sortes sur le socle d'I5a (leurs données, leurs blocs, leurs noms) ; leurs recettes dans la fourchette
      d'I4 ;
-   - la scierie : des planches, les 124 meubles au menuisier (sur commande ou au comptoir), un meuble commandé entre
+   - la scierie : des planches, les 202 meubles au menuisier (sur commande ou au comptoir), un meuble commandé entre
      dans la maison du joueur, un villageois achète un meuble pour la sienne ; l'Atelier jamais bloqué ;
    - la boulangerie : le pain au four à bois, acheté par un villageois sans provisions, mangé à son repas (ses plats,
      son bonheur) ;
@@ -78,11 +78,11 @@ test('les trois filières dans la fourchette d\'I4 : chaque recette rend entre 1
     }
   }
   assertEqual(hors, []);
-  // (la scierie : des planches, puis les 124 meubles ; la boulangerie : du pain d'abord ; la fromagerie : faisselle, tomme)
+  // (la scierie : des planches, puis les 202 meubles ; la boulangerie : du pain d'abord ; la fromagerie : faisselle, tomme)
   const sc = recettesDe('scierie');
   assertEqual(sc[0].id, 'planches');
-  assertEqual(sc.filter((r) => r.sortie.startsWith('meuble_')).length, Object.keys(DATA.MEUBLES).length, 'les 124 meubles');
-  assertEqual(Object.keys(DATA.MEUBLES).length, 124);
+  assertEqual(sc.filter((r) => r.sortie.startsWith('meuble_')).length, Object.keys(DATA.MEUBLES).length, 'les 202 meubles');
+  assertEqual(Object.keys(DATA.MEUBLES).length, 202);
   assertEqual(recettesDe('boulangerie')[0].sortie, 'pain');
   assertEqual(recettesDe('fromagerie').map((r) => [r.sortie, r.cave]), [['faisselle', 0], ['tomme_cave', 4]]);
 });

@@ -61,7 +61,7 @@ import { noterRevenu, projetBati } from './ile/economie.js';
    I5c (la scierie, la boulangerie, la fromagerie) : la règle commune, un commerce ne retire rien au joueur ; il fait
    mieux ou autre chose, en petite quantité. Ce que le socle y gagne, par petites fonctions :
    - des recettes venues des prix de l'île (recettesDesPrix : VILLAGE.PRIX.ARTISANS, celles qui portent la sorte : les
-     124 meubles du menuisier, les fromages), et sur chaque recette : commande (il ne la fait que commandée), stock (ce
+     202 meubles du menuisier, les fromages), et sur chaque recette : commande (il ne la fait que commandée), stock (ce
      qu'il en garde au comptoir), cave (des nuits d'affinage : la cave du fromager, affinerCaves, la nuit) ;
    - ce qui revient au joueur passe par donnerAuJoueur (un meuble entre dans sa maison : meubles.js ajouterMeuble ;
      refusMeubleJoueur, avant de le vendre ou de le commander) ;

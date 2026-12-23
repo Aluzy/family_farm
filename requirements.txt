@@ -3,3 +3,4 @@ Pillow>=10
 fonttools>=4.40  # scripts/police/police_dialogue.py (la police des fenêtres de dialogue)
 numpy>=1.26      # scripts/son/ (les sons du jeu ; il faut aussi ffmpeg)
 scipy>=1.11
+opencv-python-headless>=4.8  # scripts/batiments/mobilier_commerces.py (le détourage GrabCut)
