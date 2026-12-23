@@ -43,7 +43,7 @@ const ilElle = (v) => (v && v.genre === 'm' ? 'il' : 'elle');
 const couleurT = (id) => ((((DATA.ARTISANS || {}).TEINTURE || {}).COULEURS || {})[id] || {});
 const nomTeinte = (id) => couleurT(id).nom || id;
 const pointTeinte = (id) => couleurT(id).point || '#888888';
-const ACCORD_TEINT = { salopette: 'teinte', gants_travail: 'teints' };   // (« teint » sinon : le manteau, le tablier)
+const ACCORD_TEINT = { salopette: 'teinte', gants_travail: 'teints' };   // (« teint » sinon : le tablier)
 const teinteTexte = (o, id) => (id ? `, ${ACCORD_TEINT[o] || 'teint'} en ${nomTeinte(id)}` : '');
 let ongletCommerce = null;
 let rangNom = 0;

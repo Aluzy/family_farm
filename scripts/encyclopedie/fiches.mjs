@@ -361,10 +361,7 @@ export function texteEquipement(o) {
     for (const [outil, n] of Object.entries(p.gestes)) (parN[n] = parN[n] || []).push(OUTILS[outil] || outil);
     for (const [n, outils] of Object.entries(parN)) l.push(`+${n} geste par jour à ${outils.join(', ')}`);
   }
-  if (p.tous)
-    l.push(
-      `+${p.tous} geste par jour à chaque outil${p.horsFerme ? `, à plus de ${DATA.EQUIPEMENT.LOIN} cases de son lit` : ''}`,
-    );
+  if (p.tous) l.push(`+${p.tous} geste par jour à chaque outil`);
   if (p.soleil) l[0] = `${l[0]}, de ${p.soleil[0]} h à ${p.soleil[1]} h`;
   if (p.pied)
     l.push(

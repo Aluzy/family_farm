@@ -12,8 +12,6 @@
 
 import { addItem, gestesMax, casesMembre, choixPieces, countItem, DATA, equiper, mainCharacter, marcherMembre, refusPiece, removeMember, retirerPiece, vueNuitPct, aiderMembre, jaugeMembre, botDay, craft, craftStatus, reparerPartie } from '../../js/engine/index.js';
 import { assert, assertEqual, CASE_COFFRE_TEST, partie, reach, setInv, test } from './aide.mjs';
-import { litDuPrincipal } from '../../js/engine/blocs.js';
-import { loinDeLaMaison } from '../../js/engine/equipement.js';
 
 const principal = (s) => mainCharacter(s).id;
 const autreAdulte = (s) => s.famille.membres.find((m) => !m.enfant && m.id !== principal(s)).id;
@@ -21,9 +19,9 @@ const enfant = (s) => s.famille.membres.find((m) => m.enfant).id;
 
 /* ---------- équiper et retirer ---------- */
 
-test('équipement : les données (8 pièces, la lanterne-tempête comprise, chacune un objet fabriqué à l\'Atelier)', () => {
+test('équipement : les données (7 pièces, la lanterne-tempête comprise, chacune un objet fabriqué à l\'Atelier)', () => {
   const Q = DATA.EQUIPEMENT;
-  assertEqual(Object.keys(Q.PIECES).length, 8);
+  assertEqual(Object.keys(Q.PIECES).length, 7);
   assertEqual(Q.SACS, undefined, 'plus de sac à provisions (F21)');
   for (const id of Object.keys(Q.PIECES)) {
     assertEqual(DATA.OBJETS[id].categorie, 'équipement', id);
@@ -108,22 +106,9 @@ test('équipement : les gants, le tablier et la salopette donnent des gestes au 
   assertEqual(plus(), []);
 });
 
-test('équipement : le manteau chaud, un geste de plus à chaque outil loin de son lit (à plus de LOIN cases)', () => {
-  const s = partie(1), p = principal(s);
-  const lit = litDuPrincipal(s);
-  assert(Number.isInteger(lit), `un lit : ${lit}`);
-  setInv(s, { manteau_chaud: 1 });
-  const outils = Object.keys(DATA.PERSONNAGE.GESTES.OUTILS);
-  const avant = Object.fromEntries(outils.map((o) => [o, gestesMax(s, o)]));
-  assert(equiper(s, p, 'manteau_chaud').ok);
-  const W = 300, L = DATA.EQUIPEMENT.LOIN;
-  s.monde = s.monde || {};
-  s.monde.ici = lit + L;
-  assertEqual(loinDeLaMaison(s), false, 'à LOIN cases : la maison');
-  for (const o of outils) assertEqual(gestesMax(s, o), avant[o], o);
-  s.monde.ici = lit + (L + 1) * W;
-  assertEqual(loinDeLaMaison(s), true, 'plus loin');
-  for (const o of outils) assertEqual(gestesMax(s, o) - avant[o], 1, o);
+test('équipement : le manteau chaud n’existe plus (l’île est tempérée)', () => {
+  assert(!DATA.OBJETS.manteau_chaud && !DATA.EQUIPEMENT.PIECES.manteau_chaud, 'ni objet ni pièce');
+  assert(!Object.values(DATA.EQUIPEMENT.PIECES).some((p) => p.horsFerme), 'plus d’effet loin de la maison');
 });
 
 test('équipement : pour un autre membre, les bottes et le tablier lui donnent moins faim', () => {
@@ -152,6 +137,26 @@ test('le sac à provisions retiré : porté, son contenu revient au sac ; chaque
     [u.equipement.sac, countItem(u, 'sac_petit'), countItem(u, 'sac_grand'), countItem(u, 'pomme'), countItem(u, 'fibre'), countItem(u, 'laine')],
     [undefined, 0, 0, 3, 6 * 3 + 6, 3],
   );
+});
+
+test('une ancienne partie : chaque manteau chaud (au sac, au coffre, porté, au comptoir, au coffre commun) rend son tissu ; une commande de manteau est rendue', () => {
+  const s = partie(3), p = principal(s);
+  const tissu = countItem(s, 'tissu'), pieces = s.pieces;
+  s.inventaire.manteau_chaud = [{ qty: 2, origin: 'produit' }];
+  s.coffres[CASE_COFFRE_TEST].items.manteau_chaud = [{ qty: 1, origin: 'produit' }];
+  s.equipement.membres[p] = [null, 'manteau_chaud', null];
+  s.commerces = [{ id: 1, sorte: 'mercerie', stock: { manteau_chaud: 1, tissu: 1 }, teintes: { manteau_chaud: { rouge: 1 } }, connues: ['manteau_chaud', 'tissu'], commandes: [{ n: 1, recette: 'manteau_chaud', avance: 20 }, { n: 2, recette: 'tissu', avance: 5 }] }];
+  s.commun = { ...(s.commun || {}), lots: { manteau_chaud: [{ par: 'joueur', n: 1 }] } };
+  const u = reparerPartie(JSON.parse(JSON.stringify(s)));
+  const c = u.commerces[0];
+  assertEqual(countItem(u, 'manteau_chaud'), 0, 'plus de manteau');
+  assertEqual(countItem(u, 'tissu'), tissu + 3 * 6, 'trois tissus par manteau (2 au sac, 1 au coffre, 1 porté, 1 au comptoir, 1 au coffre commun)');
+  assertEqual(u.equipement.membres[p], [null, null, null], 'la place du corps libre');
+  assertEqual([c.stock, c.teintes, c.connues, c.commandes.map((k) => k.recette)], [{ tissu: 1 }, {}, ['tissu'], ['tissu']], 'le comptoir et ses commandes');
+  assertEqual(u.pieces, pieces + 20, 'l\'avance rendue');
+  assert(!u.commun.lots.manteau_chaud, 'le coffre commun');
+  const w = reparerPartie(JSON.parse(JSON.stringify(u)));
+  assertEqual([countItem(w, 'tissu'), w.pieces], [countItem(u, 'tissu'), u.pieces], 'une seule fois');
 });
 
 test('une ancienne partie : la tente portée (le bivouac du récit) revient au sac ; le bivouac s\'en va', () => {

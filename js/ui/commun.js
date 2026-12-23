@@ -86,7 +86,7 @@ export function bourseFicheHtml(id) {
   if (!b) return '';
   const elle = (trouverVillageois(state, id) || {}).genre === 'f', il = elle ? 'elle' : 'il', lui = elle ? 'elle' : 'lui';
   const pastille = (html, t) => `<span class="fiche-pastille" title="${escapeHtml(t)}">${html}<span class="visually-hidden"> : ${escapeHtml(t)}</span></span>`;
-  const nom = (o) => OBJ(o).nom.toLowerCase();
+  const nom = (o) => (OBJ(o) ? OBJ(o).nom.toLowerCase() : String(o));
   const panier = b.panier.length
     ? pastille(`🧺 ${b.panier.map((x) => `${x.n} ${OBJ(x.objet).icone}`).join(' ')} · <span class="num">${formatCoins(b.valeurPanier)}</span> 💰`,
       `Sa part (${b.part} % de ce qu'${il} produit), vendue pour ${lui} au prochain bac`)

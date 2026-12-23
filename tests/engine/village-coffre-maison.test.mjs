@@ -98,7 +98,7 @@ test('jamais sur une case couverte par un meuble (le pied d\'un lit) ; un coffre
 test('les meubles qu\'il achète : posés la nuit dans sa maison, à lui ; sans place, ils attendent', async () => {
   const { meublesAPoser, meublesDesMaisons, proprietaireMeuble } = await import('../../js/engine/coffre-maison.js');
   const { s, v } = ile();
-  v.affaires = { meuble_chaise: 1, meuble_chevet: 1, manteau_chaud: 1 };
+  v.affaires = { meuble_chaise: 1, meuble_chevet: 1, gants_travail: 1 };
   assertEqual(meublesAPoser(v), ['meuble_chaise', 'meuble_chevet'], 'ses meubles, pas ses vêtements');
   const m = maisonDe(s, v);
   const R = meublesDesMaisons(s);
@@ -187,11 +187,11 @@ test('il range dans son coffre ce qu\'il garde ; plein, il l\'agrandit de matiè
   assert(batirCoffreMaison(s, v).ok);
   const t = caseCoffreMaison(s, v.id);
   v.provisions = { pain: 3 };
-  v.affaires = { manteau_chaud: 1, meuble_chaise: 1 };
+  v.affaires = { gants_travail: 1, meuble_chaise: 1 };
   v.poses = { meuble_chaise: 1 };
-  assertEqual(ceQuIlGarde(v), { pain: 3, manteau_chaud: 1 }, 'ses provisions, ses vêtements ; pas le meuble posé');
+  assertEqual(ceQuIlGarde(v), { pain: 3, gants_travail: 1 }, 'ses provisions, ses vêtements ; pas le meuble posé');
   assertEqual(rangerChezLui(s, v), { cases: 2, plein: false, agrandi: false });
-  assertEqual(Object.keys(s.coffres[t].items).sort(), ['manteau_chaud', 'pain'], 'rangés dans son coffre');
+  assertEqual(Object.keys(s.coffres[t].items).sort(), ['gants_travail', 'pain'], 'rangés dans son coffre');
   assertEqual(countItem(s, 'pain'), 0, 'à lui, pas au joueur');
   // (plus qu'il n'en tient : sans matières au coffre commun, il attend ; avec, il l'agrandit)
   const C = DATA.RANGEMENT.COFFRE, P = DATA.RANGEMENT.PILE;

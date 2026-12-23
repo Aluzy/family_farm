@@ -84,7 +84,7 @@ import { noterRevenu, projetBati } from './ile/economie.js';
      titulaire les étapes TITULAIRE, le second les étapes SECOND (etapesDe) ; la bourse du titulaire paie les matières et
      reçoit les ventes (caisseDe) ; le second a son poste à côté (postesCommerce) ;
    - au comptoir, ce qui lui manque (VILLAGE.BOURSE.BESOINS : un vêtement, un meuble) est un besoin, comme à l'étal ;
-     un vêtement acheté va à ses affaires (un manteau : il ne s'abrite plus sous la pluie, villageois-journee.js).
+     un vêtement acheté va à ses affaires.
 
    F18, l'épicerie, ajoute au socle : ce que l'étal d'une sorte a toujours (TOUJOURS, toujoursDe : le sucre et les
    épices), en vente sans compte, au prix de l'île, ni lot ni bac ; il s'en sert pour ses recettes ; un autre artisan
@@ -1114,7 +1114,7 @@ export function envieAuComptoir(v, o, sorte, jour) {
 
 // I5c : ce qu'il a acheté, il le range comme à l'étal : ce qui se mange, ses provisions (il le mange à son prochain repas :
 // villageois.js nuitDe, bourse.js mangerSesProvisions) ; un meuble dont il avait besoin, ses affaires ; I5b : un
-// vêtement, à ses affaires, quoi qu'il l'ait acheté (un manteau le garde au chaud).
+// vêtement, à ses affaires, quoi qu'il l'ait acheté.
 function rangerAchat(v, o, pour) {
   const sac = DATA.OBJETS[o] && DATA.OBJETS[o].energie > 0 ? 'provisions' : pour === 'maison' || estVetement(o) ? 'affaires' : null;
   if (!sac) return;
@@ -1179,7 +1179,7 @@ export function phraseComptoir(state, id, o, sorte = null) {
 }
 
 // Le villageois `vid` achète `o` au comptoir du commerce `cid` (de sa bourse ; les pièces vont à l'artisan ; I5b :
-// `teinte`, une pièce teinte de cette couleur). Un vêtement va à ses affaires (un manteau le garde au chaud) ; un
+// `teinte`, une pièce teinte de cette couleur). Un vêtement va à ses affaires ; un
 // vêtement de corps teint, il le porte : le haut de sa tenue en prend la couleur. → { ok, objet, teinte, prix, envie }
 // ou un refus.
 export function acheterAuComptoir(state, vid, cid, o, teinte = null) {

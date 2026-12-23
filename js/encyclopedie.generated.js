@@ -1210,8 +1210,8 @@ export const ENCYCLOPEDIE = {
       ],
       "lignes": [
        [
-        "🧥‍❄ Manteau chaud",
-        "3 tissu de laine",
+        "🧤‍🟫 Gants de travail",
+        "1 tissu de laine",
         "dès l'ouverture"
        ],
        [
@@ -1227,11 +1227,6 @@ export const ENCYCLOPEDIE = {
        [
         "🪢‍🟥 Fil de laine (×2)",
         "2 laine",
-        "dès l'ouverture"
-       ],
-       [
-        "🧤‍🟫 Gants de travail",
-        "1 tissu de laine",
         "dès l'ouverture"
        ],
        [
@@ -2058,7 +2053,7 @@ export const ENCYCLOPEDIE = {
       ],
       [
        "Porter son équipement",
-       "Le chapeau de paille, les gants, le tablier, la salopette, le manteau chaud : depuis la fiche du personnage, dans la fenêtre Famille."
+       "Le chapeau de paille, les gants, le tablier, la salopette : depuis la fiche du personnage, dans la fenêtre Famille."
       ],
       [
        "Pratiquer",
@@ -2122,10 +2117,6 @@ export const ENCYCLOPEDIE = {
        [
         "👖‍🔧 Salopette solide",
         "+1 geste par jour à chaque outil"
-       ],
-       [
-        "🧥‍❄ Manteau chaud",
-        "+1 geste par jour à chaque outil, à plus de 40 cases de son lit"
        ],
        [
         "Les compétences",
@@ -2415,7 +2406,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "mercerie",
      "terme": "La mercerie",
-     "description": "Le commerce de la laine. Un villageois qui s'occupe des bêtes 10 jours rêve d'une mercerie : son établi, le rouet et le métier à tisser, avec le comptoir et l'enseigne près de la porte. La laine de la tonte, qu'il t'achète, devient du fil au rouet, le fil du tissu au métier, le tissu des gants, un manteau chaud, une salopette, un tablier, ou un tapis ; chaque étape vaut plus que la précédente, 3 lots par jour en tout. Avec un colorant du mortier, il teint le vêtement : rouge, orange, jaune, vert, bleu ou violet ; les villageois l'achètent et le portent, et habillés d'un manteau chaud, ils travaillent sous la pluie. Sans mercerie, tu tisses et tu couds toi-même à l'Atelier. Quand le village a grandi (6 villageois), un second villageois qui en a l'envie peut la rejoindre : l'un file et tisse, l'autre coud, et ils font deux fois plus de lots, sans machine.",
+     "description": "Le commerce de la laine. Un villageois qui s'occupe des bêtes 10 jours rêve d'une mercerie : son établi, le rouet et le métier à tisser, avec le comptoir et l'enseigne près de la porte. La laine de la tonte, qu'il t'achète, devient du fil au rouet, le fil du tissu au métier, le tissu des gants, une salopette, un tablier, ou un tapis ; chaque étape vaut plus que la précédente, 3 lots par jour en tout. Avec un colorant du mortier, il teint le vêtement : rouge, orange, jaune, vert, bleu ou violet ; les villageois l'achètent et le portent. Sans mercerie, tu tisses et tu couds toi-même à l'Atelier. Quand le village a grandi (6 villageois), un second villageois qui en a l'envie peut la rejoindre : l'un file et tisse, l'autre coud, et ils font deux fois plus de lots, sans machine.",
      "liens": [
       "commerces",
       "villageois",
@@ -10938,7 +10929,7 @@ export const ENCYCLOPEDIE = {
         ],
         [
          "Sert à",
-         "Gants de travail, Manteau chaud, Salopette solide, Sac (niveau 2), Sac (niveau 3), Sac (niveau 4), Sac (niveau 5), Manteau chaud (la mercerie), Salopette solide (la mercerie), Gants de travail (la mercerie), Tapis rouge (la mercerie), Tapis bleu (la mercerie), Tapis long (la mercerie), Tapis à franges (la mercerie) et 11 autres"
+         "Gants de travail, Salopette solide, Sac (niveau 2), Sac (niveau 3), Sac (niveau 4), Sac (niveau 5), Gants de travail (la mercerie), Salopette solide (la mercerie), Tapis rouge (la mercerie), Tapis bleu (la mercerie), Tapis long (la mercerie), Tapis à franges (la mercerie), Tapis brodé (la mercerie), Lit enfant (la scierie) et 9 autres"
         ],
         [
          "Prix de vente",
@@ -12596,7 +12587,6 @@ export const ENCYCLOPEDIE = {
       "gants_de_travail",
       "tablier_de_jardinier",
       "salopette_solide",
-      "manteau_chaud",
       "lanterne_tempete",
       "sac_et_coffre",
       "tente",
@@ -12609,7 +12599,6 @@ export const ENCYCLOPEDIE = {
       "objet:gants_travail",
       "objet:tablier",
       "objet:salopette",
-      "objet:manteau_chaud",
       "objet:lanterne_tempete",
       "objet:tente"
      ]
@@ -12767,7 +12756,7 @@ export const ENCYCLOPEDIE = {
     {
      "id": "tablier_de_jardinier",
      "terme": "Tablier de jardinier",
-     "description": "Un tablier vert de fibres tressées, fabriqué à l'Atelier. Le personnage principal a 1 geste de plus par jour à la houe, à l'arrosoir et à la cueillette. Un autre membre qui le porte a moins faim quand il aide (25 % de moins). Il se porte sur le corps, comme la salopette et le manteau : un des trois. Il existe en taille enfant.",
+     "description": "Un tablier vert de fibres tressées, fabriqué à l'Atelier. Le personnage principal a 1 geste de plus par jour à la houe, à l'arrosoir et à la cueillette. Un autre membre qui le porte a moins faim quand il aide (25 % de moins). Il se porte sur le corps, comme la salopette : un des deux. Il existe en taille enfant.",
      "liens": [
       "equipement",
       "potager"
@@ -12833,43 +12822,6 @@ export const ENCYCLOPEDIE = {
         [
          "Prix de vente",
          "154 pièces"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "id": "manteau_chaud",
-     "terme": "Manteau chaud",
-     "description": "Un manteau de laine rouge au col fourré, fabriqué à l'Atelier ou à la mercerie (du tissu de laine). Il existe en taille enfant, et se teint. Porté par le personnage principal loin de la maison, à plus de 40 cases de son lit (ou de sa place sous la tente), il donne 1 geste de plus par jour à chaque outil.",
-     "liens": [
-      "equipement",
-      "terre_sauvage"
-     ],
-     "decouverte": [
-      "objet:manteau_chaud"
-     ],
-     "fiche": [
-      {
-       "objet": "manteau_chaud",
-       "nom": "Manteau chaud",
-       "icone": "🧥‍❄",
-       "lignes": [
-        [
-         "Vient de",
-         "Atelier : 3 tissu de laine · La mercerie (le mercier) : 3 tissu de laine"
-        ],
-        [
-         "Effet",
-         "+1 geste par jour à chaque outil, à plus de 40 cases de son lit"
-        ],
-        [
-         "Se porte",
-         "corps, existe en taille enfant"
-        ],
-        [
-         "Prix de vente",
-         "187 pièces"
         ]
        ]
       }
@@ -13023,12 +12975,6 @@ export const ENCYCLOPEDIE = {
         "corps",
         "+1 geste par jour à chaque outil",
         "Atelier : 2 tissu de laine, 1 lingot de fer · La mercerie (le mercier) : 2 tissu de laine, 1 lingot de fer"
-       ],
-       [
-        "🧥‍❄ Manteau chaud",
-        "corps",
-        "+1 geste par jour à chaque outil, à plus de 40 cases de son lit",
-        "Atelier : 3 tissu de laine · La mercerie (le mercier) : 3 tissu de laine"
        ],
        [
         "🪔 Lanterne-tempête",

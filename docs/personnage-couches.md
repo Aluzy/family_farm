@@ -538,9 +538,9 @@ couvre-chef qu'elle met : `couvre_chef:<carte>` de `couches.json`) ; `coiffeCart
 `couches.py --coiffes`) ; dans Chromium : le personnage principal casqué et son compagnon au chapeau de paille sur la
 carte (un clignement sous le chapeau), le casque dans la mine.
 
-**Pas encore** : les autres pièces (bottes, gants, tablier, salopette, manteau, lanterne) ne se voient que sur le
+**Pas encore** : les autres pièces (bottes, gants, tablier, salopette, lanterne) ne se voient que sur le
 portrait de la fiche. Elles touchent aux jambes et aux bras, que la pose redessine : il faut les dessiner dans les trois
-vues et dans les couches des jambes et des bras (les bottes : un jeu de jambes à elles ; les gants, le manteau : la
+vues et dans les couches des jambes et des bras (les bottes : un jeu de jambes à elles ; les gants : la
 couleur des mains et des manches redessinées ; la lanterne : un outil tenu). C'est un travail de dessin à décider.
 
 ## Retouche du profil (décembre 2026)

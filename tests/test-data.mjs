@@ -76,10 +76,10 @@ test('les prix de l\'île : chaque recette de prix rend dans la fourchette, une 
     if (!Number.isInteger(prixIle(r.sortie, D))) hors.push(`${r.id} : un prix entier`);
   }
   eq(hors, []);
-  // aucune filière ne perd de valeur : bois → planche → porte ; laine → tissu → manteau ; blé → farine → pain ;
+  // aucune filière ne perd de valeur : bois → planche → porte ; laine → tissu → gants ; blé → farine → pain ;
   // minerai → lingot ; fibre → corde
   const p = (o) => prixIle(o, D);
-  for (const [a, na, b, nb] of [['bois', 2, 'planche', 1], ['planche', 3, 'porte', 1], ['laine', 2, 'tissu', 1], ['tissu', 3, 'manteau_chaud', 1],
+  for (const [a, na, b, nb] of [['bois', 2, 'planche', 1], ['planche', 3, 'porte', 1], ['laine', 2, 'tissu', 1], ['tissu', 1, 'gants_travail', 1],
     ['ble', 1, 'farine', 1], ['farine', 2, 'pain', 1], ['fibre', 3, 'corde', 1], ['planche', 6, 'meuble_lit_adulte', 1]]) {
     if (!(p(b) * nb > p(a) * na)) throw new Error(`${na} ${a} (${p(a) * na}) → ${nb} ${b} (${p(b) * nb}) : la filière perd de la valeur`);
   }

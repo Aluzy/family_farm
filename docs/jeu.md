@@ -1356,7 +1356,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
   nuits (2 à 3 par cueillette) ; leurs plants sont retirés, leur prix passe de 3 à 5, ils ne donnent pas de graine.
 - **F16 — Les bottes** font marcher plus vite en forêt, sur la lande et sur la plage (les biomes d'avant sont partis).
 - **F17 — Les grottes** (plus tard) : dans les collines de la lande, trois paliers ouverts par l'équipement (lanterne,
-  casque à lampe, manteau, bottes, tente) et la pioche, pas par des combats.
+  casque à lampe, bottes, tente) et la pioche, pas par des combats.
 
 **Le village**
 
@@ -1438,7 +1438,7 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
      +2 d'arrosoir, Socs en fer +2 de houe, Outils en platine +2 de hache, pioche, houe et canne, Bon sommeil : la faim
      d'hier ne retire rien, Goûter : tout repas compte comme un plat ; chapeau de paille +1 houe, arrosoir, cueillette
      et faux au soleil, gants +1 hache et pioche, tablier +1 houe, arrosoir et cueillette, salopette +1 à
-     chaque outil, manteau +1 à chaque outil loin de son lit, à plus de `EQUIPEMENT.LOIN` cases. Le coup fort ne prend qu'un geste) ; b. les villageois à
+     chaque outil ; le manteau chaud est retiré, l'île est tempérée. Le coup fort ne prend qu'un geste) ; b. les villageois à
      8 actions et leurs repas du jour (**fait** : § 8.2, § 8.3 ; deux services de `TACHES.ACTIONS`, le repas de midi,
      +1 par palier d'outil et par service, seuls labourer et arroser comptent aux champs ; le +2 du restaurant pour le
      joueur aussi ; plus de réserve de nourriture à l'arrivée) ; c. les huit compétences et leurs bonus (**fait** : le point 4) ; d. le geste du repas et ses dessins (**fait** : le point 7).

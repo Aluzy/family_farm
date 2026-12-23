@@ -775,7 +775,6 @@
         "fil": { "entrees": { "laine": 1 }, "sortie": { "fil": 1 }, "coefPrix": 130 },
         "tissu": { "entrees": { "fil": 2 }, "sortie": { "tissu": 1 }, "coefPrix": 135 },
         "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "coefPrix": 140 },
-        "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "coefPrix": 145 },
         "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "coefPrix": 145 },
         "meuble_chaise": { "entrees": { "planche": 2 }, "sortie": { "meuble_chaise": 1 }, "coefPrix": 140, "commerce": "scierie", "palier": 2, "stock": 1 },
         "meuble_chevet": { "entrees": { "planche": 2 }, "sortie": { "meuble_chevet": 1 }, "coefPrix": 140, "commerce": "scierie", "palier": 2, "stock": 1 },
@@ -945,7 +944,7 @@
       "ACHATS_GARDES": 6,
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },
       "BESOINS": {
-        "vetement": ["manteau_chaud", "gants_travail", "salopette", "chapeau_paille", "tablier", "bottes"],
+        "vetement": ["gants_travail", "salopette", "chapeau_paille", "tablier", "bottes"],
         "meuble": ["meuble_chaise", "meuble_chevet", "meuble_table_basse", "meuble_tapis_1", "meuble_tapis_2", "meuble_tapis_3", "meuble_commode", "meuble_bibliotheque", "lanterne"],
         "lit": ["meuble_lit_adulte"]
       },
@@ -1434,20 +1433,19 @@
         "ENVIE": [
           "Toute cette laine… j'aimerais la filer moi-même, dans une mercerie.",
           "Un rouet, un métier à tisser, un comptoir : une mercerie à moi, j'y pense souvent.",
-          "Je tonds les moutons ; je voudrais aussi coudre les manteaux du village."
+          "Je tonds les moutons ; je voudrais aussi coudre les tabliers du village."
         ],
-        "PHRASES": ["Le rouet tourne, le fil vient tout seul.", "Encore une pièce de tissu, et je couds un manteau.", "Une belle laine, bien filée !"],
+        "PHRASES": ["Le rouet tourne, le fil vient tout seul.", "Encore une pièce de tissu, et je couds une paire de gants.", "Une belle laine, bien filée !"],
         "PHRASES_COMPTOIR": [
           "Pour moi : {objet}, s'il te plaît.",
           "{objet} ! Voilà les pièces.",
-          "Pour l'hiver : {objet}, s'il te plaît."
+          "Pour le travail : {objet}, s'il te plaît."
         ],
         "RECETTES": {
-          "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
+          "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "palier": 3, "etape": "coudre", "teinte": true },
           "tissu": { "entrees": { "fil": 2 }, "sortie": { "tissu": 1 }, "palier": 2, "etape": "tisser" },
           "fil": { "entrees": { "laine": 2 }, "sortie": { "fil": 2 }, "palier": 2, "etape": "filer" },
-          "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "tablier": { "entrees": { "fibre": 8 }, "sortie": { "tablier": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "meuble_tapis_2": { "entrees": { "tissu": 2, "colorant_rouge": 1 }, "sortie": { "meuble_tapis_2": 1 }, "palier": 3, "etape": "coudre" },
           "meuble_tapis_3": { "entrees": { "tissu": 2, "colorant_bleu": 1 }, "sortie": { "meuble_tapis_3": 1 }, "palier": 3, "etape": "coudre" },
@@ -1495,14 +1493,14 @@
       "reste) : celui qu'il a le plus, à égalité dans l'ordre de COULEURS. Aucune matière nouvelle : les six colorants du",
       "mortier. La pièce teinte se garde au comptoir avec sa couleur (c.teintes) et vaut son prix plus COEF % de celui du",
       "colorant. Le joueur achète les pièces sans teinte (la famille n'a pas de vêtements de couleur) ; un villageois qui",
-      "achète un vêtement de corps teint (le manteau, la salopette, le tablier) le porte : le haut de sa tenue prend le tissu",
+      "achète un vêtement de corps teint (la salopette, le tablier) le porte : le haut de sa tenue prend le tissu",
       "`tissu` (les couleurs des tenues, data/general.json FAMILLE.PROFIL.APPARENCE.TISSU, aux tons exacts des personnages).",
       "`palette` : la rampe de data/meubles.json PALETTES qui peint l'écheveau de cette couleur sur le métier (null : celles",
       "des colorants sans rampe de tissu, dessinées à part) ; `point` : la pastille de la couleur dans la fenêtre du commerce."
     ],
     "TEINTURE": {
       "COEF": 145,
-      "CORPS": ["manteau_chaud", "salopette", "tablier"],
+      "CORPS": ["salopette", "tablier"],
       "COULEURS": {
         "rouge": { "colorant": "colorant_rouge", "nom": "rouge", "tissu": "rouge", "palette": "tissu_rouge", "point": "#c0564e" },
         "orange": { "colorant": "colorant_orange", "nom": "orange", "tissu": "orange", "palette": null, "point": "#e8862e" },
@@ -1511,9 +1509,7 @@
         "bleu": { "colorant": "colorant_bleu", "nom": "bleu", "tissu": "ciel", "palette": "tissu_bleu", "point": "#6a8ec4" },
         "violet": { "colorant": "colorant_violet", "nom": "violet", "tissu": "lilas", "palette": null, "point": "#9c6ed6" }
       }
-    },
-    "//CHAUD": "Un villageois qui a un manteau chaud (CHAUD, dans ses affaires : acheté à l'étal ou au comptoir) ne s'abrite pas sous la pluie : il reste à son poste dehors (js/engine/villageois-journee.js sousLaPluie).",
-    "CHAUD": ["manteau_chaud"]
+    }
   },
   "//TRAITS": [
     "Les traits de personnalité (fiche I6c ; le moteur : js/engine/traits.js ; la journée : js/engine/villageois-journee.js ;",

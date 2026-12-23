@@ -304,7 +304,6 @@
     "gants_travail": { "nom": "Gants de travail", "icone": "🧤‍🟫", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "tablier": { "nom": "Tablier de jardinier", "icone": "🥼‍🌱", "prix": 8, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "salopette": { "nom": "Salopette solide", "icone": "👖‍🔧", "prix": 34, "mangeable": false, "categorie": "équipement", "rachetable": false },
-    "manteau_chaud": { "nom": "Manteau chaud", "icone": "🧥‍❄", "prix": 36, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "coffre": { "nom": "Coffre", "icone": "🧰", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "coffre_construction": { "nom": "Coffre de construction", "icone": "🧰‍🟧", "prix": 60, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "gestionnaire_coffres": { "nom": "Gestionnaire de coffres", "icone": "🗄‍🟩", "prix": 50, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },

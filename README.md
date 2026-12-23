@@ -107,7 +107,7 @@ Ce qui est publié n'est pas le dépôt tel quel mais le dossier `_site/` que fa
   produisent, qu'ils dépensent à l'**étal** du joueur. Un **tableau** dit ce que chacun coûte et produit. Ils ont
   leurs goûts et leurs **traits**, une **amitié** avec le joueur et des **liens** entre eux (un foyer, un enfant).
 - **La famille** : seul, ou de un à six membres. Chaque membre a son **équipement** (casque à lampe, chapeau, bottes,
-  tablier, et les gants, la salopette et le manteau des commerces de l'île) : des gestes moins fatigants, une vue
+  tablier, et les gants et la salopette des commerces de l'île) : des gestes moins fatigants, une vue
   plus loin la nuit, une marche plus rapide dans le marais et la montagne ; un **compagnon**, s'il y en a un, aide
   aux tâches de la ferme.
 - **Le temps** : la journée commence à 6 h, une heure dure 30 s ; la famille mange à 19 h et

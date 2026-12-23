@@ -1710,7 +1710,6 @@ export const RAW_DATA = {
     "gants_travail": { "nom": "Gants de travail", "icone": "🧤‍🟫", "prix": 14, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "tablier": { "nom": "Tablier de jardinier", "icone": "🥼‍🌱", "prix": 8, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "salopette": { "nom": "Salopette solide", "icone": "👖‍🔧", "prix": 34, "mangeable": false, "categorie": "équipement", "rachetable": false },
-    "manteau_chaud": { "nom": "Manteau chaud", "icone": "🧥‍❄", "prix": 36, "mangeable": false, "categorie": "équipement", "rachetable": false },
     "coffre": { "nom": "Coffre", "icone": "🧰", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "coffre_construction": {
       "nom": "Coffre de construction",
@@ -2774,7 +2773,6 @@ export const RAW_DATA = {
       },
       "tissu": { "entrees": { "laine": 2 }, "sortie": { "tissu": 1 }, "village": true, "commerce": "mercerie" },
       "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "village": true, "commerce": "mercerie" },
-      "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "village": true, "commerce": "mercerie" },
       "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "village": true, "commerce": "mercerie" },
       "houe": { "entrees": { "bois": 2, "pierre": 1, "fibre": 1 }, "outil": "houe" },
       "houe_cuivre": { "entrees": { "lingot_cuivre": 3, "planche": 2 }, "outil": "houe", "niveau": 2 },
@@ -6062,7 +6060,6 @@ export const RAW_DATA = {
   },
   "EQUIPEMENT": {
     "CASES": 3,
-    "LOIN": 40,
     "PLACES": { "tete": "Tête", "corps": "Corps", "mains": "Mains", "pieds": "Pieds" },
     "PIECES": {
       "casque_lampe": { "place": "tete", "enfant": false, "vueNuit": 150, "carte": "casque" },
@@ -6077,7 +6074,6 @@ export const RAW_DATA = {
       "gants_travail": { "place": "mains", "enfant": false, "gestes": { "hache": 1, "pioche": 1 } },
       "tablier": { "place": "corps", "enfant": true, "gestes": { "houe": 1, "arrosoir": 1, "cueillette": 1 }, "faimAide": 25 },
       "salopette": { "place": "corps", "enfant": false, "tous": 1 },
-      "manteau_chaud": { "place": "corps", "enfant": true, "tous": 1, "horsFerme": true },
       "lanterne_tempete": { "place": "mains", "enfant": false, "vueNuit": 130 }
     }
   },
@@ -8588,7 +8584,6 @@ export const RAW_DATA = {
         "fil": { "entrees": { "laine": 1 }, "sortie": { "fil": 1 }, "coefPrix": 130 },
         "tissu": { "entrees": { "fil": 2 }, "sortie": { "tissu": 1 }, "coefPrix": 135 },
         "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "coefPrix": 140 },
-        "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "coefPrix": 145 },
         "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "coefPrix": 145 },
         "meuble_chaise": {
           "entrees": { "planche": 2 },
@@ -9597,7 +9592,7 @@ export const RAW_DATA = {
       "ACHATS_GARDES": 6,
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },
       "BESOINS": {
-        "vetement": ["manteau_chaud", "gants_travail", "salopette", "chapeau_paille", "tablier", "bottes"],
+        "vetement": ["gants_travail", "salopette", "chapeau_paille", "tablier", "bottes"],
         "meuble": [
           "meuble_chaise",
           "meuble_chevet",
@@ -10060,16 +10055,19 @@ export const RAW_DATA = {
         "ENVIE": [
           "Toute cette laine… j'aimerais la filer moi-même, dans une mercerie.",
           "Un rouet, un métier à tisser, un comptoir : une mercerie à moi, j'y pense souvent.",
-          "Je tonds les moutons ; je voudrais aussi coudre les manteaux du village."
+          "Je tonds les moutons ; je voudrais aussi coudre les tabliers du village."
         ],
-        "PHRASES": ["Le rouet tourne, le fil vient tout seul.", "Encore une pièce de tissu, et je couds un manteau.", "Une belle laine, bien filée !"],
-        "PHRASES_COMPTOIR": ["Pour moi : {objet}, s'il te plaît.", "{objet} ! Voilà les pièces.", "Pour l'hiver : {objet}, s'il te plaît."],
+        "PHRASES": [
+          "Le rouet tourne, le fil vient tout seul.",
+          "Encore une pièce de tissu, et je couds une paire de gants.",
+          "Une belle laine, bien filée !"
+        ],
+        "PHRASES_COMPTOIR": ["Pour moi : {objet}, s'il te plaît.", "{objet} ! Voilà les pièces.", "Pour le travail : {objet}, s'il te plaît."],
         "RECETTES": {
-          "manteau_chaud": { "entrees": { "tissu": 3 }, "sortie": { "manteau_chaud": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
+          "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "salopette": { "entrees": { "tissu": 2, "lingot_fer": 1 }, "sortie": { "salopette": 1 }, "palier": 3, "etape": "coudre", "teinte": true },
           "tissu": { "entrees": { "fil": 2 }, "sortie": { "tissu": 1 }, "palier": 2, "etape": "tisser" },
           "fil": { "entrees": { "laine": 2 }, "sortie": { "fil": 2 }, "palier": 2, "etape": "filer" },
-          "gants_travail": { "entrees": { "tissu": 1 }, "sortie": { "gants_travail": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "tablier": { "entrees": { "fibre": 8 }, "sortie": { "tablier": 1 }, "palier": 2, "etape": "coudre", "teinte": true },
           "meuble_tapis_2": { "entrees": { "tissu": 2, "colorant_rouge": 1 }, "sortie": { "meuble_tapis_2": 1 }, "palier": 3, "etape": "coudre" },
           "meuble_tapis_3": { "entrees": { "tissu": 2, "colorant_bleu": 1 }, "sortie": { "meuble_tapis_3": 1 }, "palier": 3, "etape": "coudre" },
@@ -10122,7 +10120,7 @@ export const RAW_DATA = {
     },
     "TEINTURE": {
       "COEF": 145,
-      "CORPS": ["manteau_chaud", "salopette", "tablier"],
+      "CORPS": ["salopette", "tablier"],
       "COULEURS": {
         "rouge": { "colorant": "colorant_rouge", "nom": "rouge", "tissu": "rouge", "palette": "tissu_rouge", "point": "#c0564e" },
         "orange": { "colorant": "colorant_orange", "nom": "orange", "tissu": "orange", "palette": null, "point": "#e8862e" },
@@ -10131,8 +10129,7 @@ export const RAW_DATA = {
         "bleu": { "colorant": "colorant_bleu", "nom": "bleu", "tissu": "ciel", "palette": "tissu_bleu", "point": "#6a8ec4" },
         "violet": { "colorant": "colorant_violet", "nom": "violet", "tissu": "lilas", "palette": null, "point": "#9c6ed6" }
       }
-    },
-    "CHAUD": ["manteau_chaud"]
+    }
   },
   "TRAITS": {
     "NOMBRE": [2, 3],
