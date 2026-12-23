@@ -77,3 +77,5 @@
 !tests/engine/touristes.test.mjs
 !tests/engine/audit-correctifs.test.mjs
 !js/ui/lunette.js
+!js/engine/potion.js
+!tests/engine/potion.test.mjs

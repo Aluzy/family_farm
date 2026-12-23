@@ -8,7 +8,13 @@
     "mate": {"clair": "#daa678", "teinte": "#c68e60", "ombre": "#966440", "joues": "#c86e50"},
     "olive": {"clair": "#d6b282", "teinte": "#be9868", "ombre": "#8c6c46", "joues": "#c47054"},
     "foncee": {"clair": "#966442", "teinte": "#7c5032", "ombre": "#583620", "joues": "#aa5442"},
-    "tres_foncee": {"clair": "#6e4832", "teinte": "#583826", "ombre": "#3c2418", "joues": "#8c4638"}
+    "tres_foncee": {"clair": "#6e4832", "teinte": "#583826", "ombre": "#3c2418", "joues": "#8c4638"},
+    "potion_rouge": {"clair": "#e78b81", "teinte": "#db5853", "ombre": "#a0424a", "joues": "#dd5758"},
+    "potion_orange": {"clair": "#f2b37b", "teinte": "#ec944b", "ombre": "#ab6a45", "joues": "#e87e52"},
+    "potion_jaune": {"clair": "#f3d983", "teinte": "#eecc57", "ombre": "#ad904d", "joues": "#eaa25a"},
+    "potion_vert": {"clair": "#a0c98e", "teinte": "#74b467", "ombre": "#5b8057", "joues": "#9a9265"},
+    "potion_bleu": {"clair": "#98b2d8", "teinte": "#6792d3", "ombre": "#5269a0", "joues": "#927cab"},
+    "potion_violet": {"clair": "#c399cc", "teinte": "#a76dc1", "ombre": "#7d5094", "joues": "#bc649f"}
   },
   "yeux": {
     "brun": {"pupille": "#362418", "reflet": "#543a28"},

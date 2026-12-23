@@ -143,7 +143,9 @@ function ficheChoisi(graines, n) {
     ? `<button type="button" class="btn" data-action="arbre-planter" data-item="${k}">🌱 Planter</button>`
     : it.mangeable
       ? eatButton(k, 'Manger')
-      : '';
+      : it.potionPeau
+        ? `<button type="button" class="btn" data-action="eat" data-item="${k}" title="Boire : la peau ${it.nom.slice(7)} pendant ${DATA.PERSONNAGE.POTION_PEAU.JOURS} jours">🧪 Boire</button>`
+        : '';
   return `<div class="sacoche-fiche"><span class="sacoche-fiche-icone" aria-hidden="true">${it.icone}</span><div class="sacoche-fiche-texte"><b>${it.nom}</b> <span class="sacoche-fiche-n">×${q}</span><br><small>${ligne}</small></div><div class="sacoche-fiche-boutons">${geste}<button type="button" class="btn${ep ? ' epingle' : ''}" data-action="sac-epingler" data-item="${k}" aria-pressed="${ep}" title="${ep ? 'Désépingler' : 'Épingler en tête du sac'}" aria-label="${ep ? 'Désépingler' : 'Épingler en tête du sac'} : ${it.nom}">📌</button><button type="button" class="btn" data-action="inv-item" data-item="${k}" data-lieu="sac" title="Sa fiche" aria-label="La fiche : ${it.nom}">⋯</button></div></div>`;
 }
 

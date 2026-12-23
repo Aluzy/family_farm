@@ -110,6 +110,8 @@ export function gestesEnMain() {
 registerActions({
   'eat': (target) => {
     const r = applyResult(executer('manger', { objet: target.dataset.item || null }));
-    if (r && r.ok) notifierRepas(r);
+    // (une potion de peau se boit : js/engine/potion.js)
+    if (r && r.ok && r.potion) notify(`${DATA.OBJETS[r.item].icone} Ta peau prend la couleur de la potion pour ${DATA.PERSONNAGE.POTION_PEAU.JOURS} jours.`, { kind: 'success' });
+    else if (r && r.ok) notifierRepas(r);
   },
 });

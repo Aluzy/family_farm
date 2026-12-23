@@ -192,6 +192,11 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **La machine à bulles** (Jardin ; 2 planches, 1 lingot de cuivre, 1 huile) : un décor posé dehors ; jour et nuit,
   son anneau trempé dans le savon souffle des bulles irisées qui montent, dérivent et éclatent
   (`scripts/batiments/machine_bulles.py` ; la carte : `BLOCS_CARTE.bulles`, `stepSurcouches`).
+- **Les potions de peau** (l'atelier ; 30 champignons lumineux et un colorant) : une par colorant (rouge, orange,
+  jaune, verte, bleue, violette), une petite fiole ronde bouchée de liège. Le geste « 🧪 Boire » du sac donne au
+  personnage du joueur **la peau de sa couleur pendant 3 jours** (`PERSONNAGE.POTION_PEAU.JOURS`) ; une autre potion
+  la remplace, puis la peau redevient la sienne (l'apparence choisie ne change pas : `js/engine/potion.js` ; les
+  teints `potion_<couleur>` d'`assets/personnages/catalogue.json` ; les icônes : `scripts/icones/potions.py`).
 - **La lunette astronomique** (Jardin ; 3 lingots de cuivre, 3 planches, 2 cristaux de quartz) : un objet posé dehors,
   sur deux cases. Un appui dessus, **le soir (dès 19 h) et la nuit**, montre le ciel vu dans la lunette : le champ
   large avec son réticule, les étoiles (les mêmes pour une ferme) qui tournent avec les heures, les trois

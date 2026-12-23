@@ -220,6 +220,12 @@
     "à la boîte à nourriture (son énergie ÷ MANGER_DIVISEUR, + MANGER_BONUS %, arrondie au-dessus ; js/engine/repas.js)."
   ],
   "PERSONNAGE": {
+    "//POTION_PEAU": [
+      "Les potions de peau (data/items.json potionPeau ; js/engine/potion.js) : boire une potion donne au personnage du",
+      "joueur la peau de la couleur de son colorant pendant JOURS jours (jusqu'au matin du jour + JOURS) ; une autre",
+      "potion la remplace. Le teint de chaque couleur : assets/personnages/catalogue.json palettes.peau potion_<couleur>."
+    ],
+    "POTION_PEAU": { "JOURS": 3 },
     "MANGER_DIVISEUR": 5,
     "MANGER_BONUS": 10,
     "//GESTES": [

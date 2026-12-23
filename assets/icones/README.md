@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 977 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 983 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -825,6 +825,12 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_meuble_portemanteau.png" width="48" height="48" alt=""> | 🧥‍🟥 | [`objet_meuble_portemanteau.png`](objet_meuble_portemanteau.png) |
 | <img src="apercu/objet_meuble_porte_manteaux.png" width="48" height="48" alt=""> | 🧥‍🟧 | [`objet_meuble_porte_manteaux.png`](objet_meuble_porte_manteaux.png) |
 | <img src="apercu/test_tube.png" width="48" height="48" alt=""> | 🧪 | [`test_tube.png`](test_tube.png) |
+| <img src="apercu/hd_potion_peau_rouge.png" width="48" height="48" alt=""> | 🧪‍🟥 | [`hd_potion_peau_rouge.png`](hd_potion_peau_rouge.png) |
+| <img src="apercu/hd_potion_peau_bleu.png" width="48" height="48" alt=""> | 🧪‍🟦 | [`hd_potion_peau_bleu.png`](hd_potion_peau_bleu.png) |
+| <img src="apercu/hd_potion_peau_orange.png" width="48" height="48" alt=""> | 🧪‍🟧 | [`hd_potion_peau_orange.png`](hd_potion_peau_orange.png) |
+| <img src="apercu/hd_potion_peau_jaune.png" width="48" height="48" alt=""> | 🧪‍🟨 | [`hd_potion_peau_jaune.png`](hd_potion_peau_jaune.png) |
+| <img src="apercu/hd_potion_peau_vert.png" width="48" height="48" alt=""> | 🧪‍🟩 | [`hd_potion_peau_vert.png`](hd_potion_peau_vert.png) |
+| <img src="apercu/hd_potion_peau_violet.png" width="48" height="48" alt=""> | 🧪‍🟪 | [`hd_potion_peau_violet.png`](hd_potion_peau_violet.png) |
 | <img src="apercu/compass.png" width="48" height="48" alt=""> | 🧭 | [`compass.png`](compass.png) |
 | <img src="apercu/toolbox.png" width="48" height="48" alt=""> | 🧰 | [`toolbox.png`](toolbox.png) |
 | <img src="apercu/objet_coffre_commun.png" width="48" height="48" alt=""> | 🧰‍🟥 | [`objet_coffre_commun.png`](objet_coffre_commun.png) |
