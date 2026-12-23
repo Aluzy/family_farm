@@ -14,6 +14,7 @@ import { furnitureCount } from '../engine/meubles.js';
 import { fridgeUnits } from '../engine/fridge.js';
 import { memberApparence, memberPerso, petSheets } from '../engine/family.js';
 import { avecPeauPotion, peauPotion } from '../engine/potion.js';
+import { mursBordesDePave } from '../engine/trottoirs.js';
 import { apparenceDuCatalogue, chargerApparences } from './apparence.js';
 import { allPlots, findPlot, growHoursLeft, hoeableTiles, terrainLines, isMature, maxStage, seedStock, soilCap, soilCount } from '../engine/crops.js';
 import { ripeTrees, treeInBloom, treeStage } from '../engine/orchard.js';
@@ -154,7 +155,7 @@ function cheminsDuSol(T) {
 }
 
 // Les pavés et les trottoirs du village (les sols de genre « pavage », data/recipes.json) : [[case, genre]] (1 pavé,
-// 2 trottoir), relevés une fois par disposition ; la scène les peint dans le sol (js/carte/ferme/pavage.js).
+// 2 trottoir, 3 le mur d'un bâtiment qu'ils bordent), relevés une fois par disposition ; la scène les peint dans le sol (js/carte/ferme/pavage.js).
 let pavesCle = null, pavesVus = [];
 function pavesDuSol() {
   const liste = [];
@@ -162,6 +163,9 @@ function pavesDuSol() {
     const g = (DATA.ATELIER.BLOCS[k] || {}).pavage;
     if (g) liste.push([Number(c), g === 'trottoir' ? 2 : 1]);
   }
+  // (le projet « Des trottoirs » fini : les murs des bâtiments que les pavés touchent, 3 ; la case pavée leur laisse
+  // une demi-case de trottoir — js/engine/trottoirs.js)
+  if (liste.length) for (const c of mursBordesDePave(state)) liste.push([c, 3]);
   const cle = liste.join(';');
   if (cle !== pavesCle) {
     pavesCle = cle;

@@ -53,6 +53,8 @@ const NOUVEAUX = [
   'js/ui/lunette.js',
   'js/engine/potion.js',
   'tests/engine/potion.test.mjs',
+  'js/engine/trottoirs.js',
+  'tests/engine/trottoirs.test.mjs',
   'tests/engine/touristes.test.mjs',
   'tests/engine/audit-correctifs.test.mjs',
   'js/engine/competences.js',

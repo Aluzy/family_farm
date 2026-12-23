@@ -12,6 +12,9 @@
  * d'en face est pavée, ETROIT px sinon (une allée d'une case garde ses pavés entre deux bordures). Un coin rentrant
  * (la diagonale seule n'est pas pavée) prend le coin de ce qui la touche, à la taille des bandes de ses voisines :
  * le tracé reste continu. Un trottoir qui touche l'herbe montre sa bordure, et sa face au sud, dans sa case.
+ * Le mur d'un bâtiment bordé de pavés (MUR, le projet « Des trottoirs » fini : js/engine/trottoirs.js
+ * mursBordesDePave) n'est pas peint, mais la case pavée qui le touche lui laisse une demi-case de trottoir (pas
+ * d'herbe entre la rue et la maison).
  *
  * PAVAGE (exposé pour les tests, tests/engine/pavage.test.mjs) : la classe de chaque pixel (bandes, coins).
  * Méthodes de la scène de la ferme (js/farm-stage.js), posées sur son prototype.
@@ -24,6 +27,7 @@
   const AUTRE = 0;
   const PAVE = 1;
   const TROTTOIR = 2;
+  const MUR = 3; // le mur d'un bâtiment bordé de pavés : la bande de la case pavée qui le touche est un trottoir
   const DEMI = 8; // la bande au bord d'une case pavée (px) : la moitié de la case…
   const ETROIT = 2; // …ou presque rien quand la case d'en face n'est pas pavée non plus (une allée d'une case)
   const MARGE = 4; // les pixels des cases voisines lus autour d'une case (ses bordures)
@@ -65,7 +69,9 @@
     // la largeur de la bande du côté k de la case pavée (c, r)
     const bande = (c, r, k) => {
       const [dc, dr] = COTES[k];
-      if (g(c + dc, r + dr) === PAVE) return 0;
+      const v = g(c + dc, r + dr);
+      if (v === PAVE) return 0;
+      if (v === MUR) return DEMI;
       return g(c - dc, r - dr) === PAVE ? DEMI : ETROIT;
     };
     const bandes = (c, r) => {
@@ -88,7 +94,7 @@
       // les bandes (le trottoir l'emporte où deux se croisent)
       let pris = -1;
       const prend = (v) => {
-        if (pris !== TROTTOIR) pris = v;
+        if (pris !== TROTTOIR) pris = v === MUR ? TROTTOIR : v;
       };
       if (y < bn) prend(g(c, r - 1));
       if (y >= T - bs) prend(g(c, r + 1));
@@ -109,7 +115,7 @@
         const haut = bandes(c + dc, r)[dr < 0 ? 0 : 1];
         const dansX = dc < 0 ? x < larg : x >= T - larg;
         const dansY = dr < 0 ? y < haut : y >= T - haut;
-        if (dansX && dansY) return kd;
+        if (dansX && dansY) return kd === MUR ? TROTTOIR : kd;
       }
       return PAVE;
     }
@@ -166,7 +172,9 @@
 
   const estAutre = (k) => k === AUTRE;
   const estTrottoir = (k) => k === TROTTOIR;
-  const nonTrottoir = (k) => k !== TROTTOIR;
+  // (le mur au bout d'un trottoir le prolonge : pas de bordure contre la maison)
+  const nonTrottoir = (k) => k !== TROTTOIR && k !== MUR;
+  const herbeOuMur = (k) => k === AUTRE || k === MUR;
 
   // Le pinceau d'une case : ses distances, l'atlas, la tuile de pavés et la dalle tirées, et les deux gestes (mettre
   // un pixel de l'atlas, une nuance d'une rampe).
@@ -252,8 +260,7 @@
   // l'herbe : un contour sombre, à demi transparent, le long de la bordure ; ailleurs transparente (le sol de l'île)
   function pixelHerbe(P, k, x, y, X, w) {
     const { cl, dT } = P;
-    const bord =
-      dT[w] === 1 || cl[w + FEN] !== AUTRE || cl[w - FEN] !== AUTRE || cl[w - 1] !== AUTRE || cl[w + 1] !== AUTRE;
+    const bord = dT[w] === 1 || [cl[w + FEN], cl[w - FEN], cl[w - 1], cl[w + 1]].some((v) => !herbeOuMur(v));
     if (!bord) return;
     P.nuance(k, R_JOINT, 0.2, X, x, y);
     P.px[k + 3] = 120;
@@ -270,13 +277,14 @@
         const w = (y + MARGE) * FEN + x + MARGE;
         const k = (y * T + x) * 4;
         px[k + 3] = 0;
+        if (cl[w] === MUR) continue; // (sous le mur : rien)
         if (cl[w] === PAVE) pixelPave(P, k, x, y, gx + x, gy + y, w);
         else if (cl[w] === TROTTOIR) pixelTrottoir(P, k, x, y, gx + x, gy + y, w);
         else pixelHerbe(P, k, x, y, gx + x, w);
       }
   }
 
-  F.PAVAGE = { AUTRE, PAVE, TROTTOIR, DEMI, ETROIT, SORTES, geometrie, peindreCase, FEN, MARGE };
+  F.PAVAGE = { AUTRE, PAVE, TROTTOIR, MUR, DEMI, ETROIT, SORTES, geometrie, peindreCase, FEN, MARGE };
 
   if (!F.partie) return;
 

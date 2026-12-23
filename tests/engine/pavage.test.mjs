@@ -34,7 +34,8 @@ function pavage() {
   return fenetre.FermeCarte.PAVAGE;
 }
 
-// Une carte de W cases de large d'après des lignes (« p » pavé, « t » trottoir, autre chose : l'herbe).
+// Une carte de W cases de large d'après des lignes (« p » pavé, « t » trottoir, « m » le mur d'un bâtiment bordé
+// de pavés, autre chose : l'herbe).
 function carte(lignes) {
   const W = lignes[0].length;
   const G = new Map();
@@ -42,6 +43,7 @@ function carte(lignes) {
     [...l].forEach((ch, c) => {
       if (ch === 'p') G.set(r * W + c, 1);
       else if (ch === 't') G.set(r * W + c, 2);
+      else if (ch === 'm') G.set(r * W + c, 3);
     }),
   );
   return { W, genre: (i) => G.get(i) || 0 };
@@ -114,6 +116,22 @@ test("à côté d'un trottoir : à moitié pavée, à moitié trottoir", () => {
   assertEqual(g.classe(16 + 8, 16 + 3), P.TROTTOIR);
   assertEqual(g.classe(16 + 8, 16 + 9), P.PAVE);
   assertEqual(g.classe(16 + 8, 3), P.TROTTOIR, 'le trottoir lui-même');
+});
+
+test("collée au mur d'un bâtiment (les trottoirs faits) : une demi-case de trottoir, pas d'herbe", () => {
+  const P = pavage();
+  const { W, genre } = carte(['mmm', 'ppp', 'ppp']);
+  const g = P.geometrie(genre, W);
+  assertEqual(g.classe(16 + 8, 16 + 3), P.TROTTOIR, 'la moitié contre le mur');
+  assertEqual(g.classe(16 + 8, 16 + 9), P.PAVE);
+  // même une allée d'une case : la moitié entière (pas une bordure étroite)
+  const a = carte(['mmm', 'ppp', '...']);
+  assertEqual(P.geometrie(a.genre, a.W).classe(16 + 8, 16 + 6), P.TROTTOIR);
+  // le mur lui-même n'est pas peint
+  const px = new Uint8ClampedArray(16 * 16 * 4).fill(7);
+  const cl = new Uint8Array(P.FEN * P.FEN).fill(P.MUR);
+  P.peindreCase(px, cl, 0, 0, { data: new Uint8ClampedArray(4 * 256 * 64), width: 256 });
+  for (let k = 3; k < px.length; k += 4) assertEqual(px[k], 0, 'rien sous le mur (transparent)');
 });
 
 test('un coin rentrant suit les bandes des voisines : le tracé reste continu', () => {
