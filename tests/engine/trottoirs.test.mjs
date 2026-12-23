@@ -7,7 +7,14 @@
    Lancer seul : node tests/run-tests.mjs trottoirs.
    ========================================================================== */
 
-import { casesDeTrottoir, DATA, piecesCloses, poserTrottoirs, testCoinLibre } from '../../js/engine/index.js';
+import {
+  casesDeTrottoir,
+  DATA,
+  mursBordesDePave,
+  piecesCloses,
+  poserTrottoirs,
+  testCoinLibre,
+} from '../../js/engine/index.js';
 import { assert, assertEqual, partie, test } from './aide.mjs';
 
 // Une maison de 5 × 4 (les murs ; dedans 3 × 2, la porte au sud), sa rue pavée au sud à 2 cases du mur, et une
@@ -70,4 +77,14 @@ test('les trottoirs : trop loin de la rue, rien', () => {
   const cases = new Set(casesDeTrottoir(s));
   assert(!cases.has(c + 4 * W + 0), 'trop loin : rien au sud');
   for (let y = 0; y < 4; y++) assert(cases.has(c + y * W + 5), `est, rangée ${y}`);
+});
+
+test('les trottoirs : les murs que les pavés touchent (la demi-case peinte en trottoir)', () => {
+  const { s, W, c } = quartier();
+  for (let x = 0; x < 5; x++) s.sols[c + 4 * W + x] = 'pave'; // la rue collée à la façade sud
+  assertEqual(mursBordesDePave(s).length, 0, 'avant le projet');
+  fini(s);
+  const murs = new Set(mursBordesDePave(s));
+  for (let x = 0; x < 5; x++) assert(murs.has(c + 3 * W + x), `la façade sud, colonne ${x} (la porte aussi)`);
+  assert(!murs.has(c), 'le coin nord-ouest ne touche pas de pavé');
 });

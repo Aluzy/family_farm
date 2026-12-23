@@ -9,6 +9,8 @@
        trottoir. Sans pavé au bout (un jardin, un champ, la place pas encore pavée), rien.
    Puis les coins : une case libre au coin d'un bâtiment, entre un trottoir posé au nord ou au sud et un autre à l'est
    ou à l'ouest, en devient un aussi (pas d'herbe dans l'angle).
+   Une rue pavée collée au mur (pas une case d'herbe entre les deux) : la case pavée garde ses pavés, mais la
+   demi-case qui touche le mur est peinte en trottoir (mursBordesDePave → js/carte/ferme/pavage.js MUR).
    Ils se posent à la fin du projet, puis chaque nuit (une maison bâtie, une rue pavée après coup ont les leurs).
    Une case n'est posée qu'une fois (state.vocations.village.trottoirsAuto) : un trottoir que le joueur reprend ne
    revient pas (repris, il va dans l'inventaire, comme un autre ; il ne se reposera pas tout seul). */
@@ -119,6 +121,24 @@ export function casesDeTrottoir(state) {
   devantLesMurs(state, V, murs, out);
   auxCoins(state, V, murs, out);
   return [...out].sort((a, b) => a - b);
+}
+
+// Les murs des bâtiments qu'un sol pavé touche (au nord, au sud, à l'ouest ou à l'est), le projet fini : [cases],
+// triées. La scène y laisse une demi-case de trottoir, prise sur la case pavée (js/carte/ferme/pavage.js MUR).
+export function mursBordesDePave(state) {
+  if (!projetTrottoirsFini(state)) return [];
+  const V = voisinage(state);
+  const out = [];
+  for (const m of mursDesBatiments(V)) {
+    if (
+      [-V.W, V.W, -1, 1].some((d) => {
+        const u = V.pas(m, d);
+        return u >= 0 && pave(state, u);
+      })
+    )
+      out.push(m);
+  }
+  return out.sort((a, b) => a - b);
 }
 
 // Pose les trottoirs du village (si le projet est fini) sur les cases qui n'en ont jamais eu. → le nombre posé.

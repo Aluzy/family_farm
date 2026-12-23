@@ -1111,6 +1111,9 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
     barrière), au plus `VOCATIONS.village.TROTTOIRS.ECART` (2), puis des pavés ou un trottoir au bout : elles prennent
     un trottoir ; le coin d'un bâtiment, entre deux bandes, aussi. Sans pavé au bout (un jardin, un champ), rien. Une
     case n'est posée qu'une fois (`trottoirsAuto`) : un trottoir repris ne revient pas.
+    Une rue pavée **collée au mur** (sans case d'herbe entre les deux) garde ses pavés, mais la demi-case qui touche le
+    mur est peinte en trottoir (`mursBordesDePave` → `js/carte/ferme/pavage.js`, le genre `MUR`), même pour une allée
+    d'une case : plus d'herbe entre la rue et la maison.
 - **La ferme productive** (`vocation-production.js`) : la valeur exportée sur le mois de lune, les machines en marche,
   l'énergie produite. Paliers 120 / 300 / 600 (le premier ne débloque plus rien depuis le retrait des contrats d'export,
   puis des machines plus grandes, l'import en vrac) ; le palier du robot second est parti avec le robot (F2).
