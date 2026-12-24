@@ -16,9 +16,24 @@ import { ILE } from './ile/reglages.js';
 
 export const CATEGORIES = ENCYCLOPEDIE.categories;
 
-const indexer = (cats) => { const m = new Map(); for (const c of cats) for (const e of c.entrees) m.set(e.id, { ...e, categorie: c.id }); return m; };
+// (chaque entrée de l'index sait sa catégorie ; parId tient les mêmes objets que CATEGORIES : le texte posé par
+// poserTextesEncyclopedie les complète tous)
+const indexer = (cats) => { const m = new Map(); for (const c of cats) for (const e of c.entrees) { e.categorie = c.id; m.set(e.id, e); } return m; };
 const LIVRE = { categories: CATEGORIES, parId: indexer(CATEGORIES) };
 const livreDe = () => LIVRE;
+
+/* Le texte des pages (description, liens, fiches, étapes, tableau, dessins) n'est pas dans l'index : il est dans
+   assets/encyclopedie.json (scripts/build-encyclopedie.mjs), que le livre charge à sa première ouverture
+   (js/ui/encyclopedie.js) et pose ici. Avant, une entrée n'a que son id, son terme, sa catégorie et ses conditions de
+   découverte : de quoi découvrir les pages et les annoncer. */
+let textesPoses = false;
+export function poserTextesEncyclopedie(textes) {
+  for (const [id, e] of LIVRE.parId) Object.assign(e, { liens: [] }, textes[id] || {});
+  textesPoses = true;
+}
+export function textesEncyclopedie() {
+  return textesPoses;
+}
 
 // Les catégories du livre de la partie (celui de l'île).
 export function categoriesDe(state = null) {

@@ -5,6 +5,7 @@
    ========================================================================== */
 
 import { assert, assertEqual, garden, setInv, test } from './aide.mjs';
+import './encyclopedie-textes.mjs'; // (le texte des pages : leurs liens)
 import { CATEGORIES, conditionRemplie, entreeEncyclopedie, erreurCondition, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues, testFarmMap } from '../../js/engine/index.js';
 
 test('encyclopédie : chaque entrée dit quand elle se découvre, avec des conditions connues', () => {

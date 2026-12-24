@@ -5117,3 +5117,11 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .lunette-dit, .lunette-lune { margin: 4px 8px 0; text-align: center; }
 .lunette-lune { font-weight: 700; }
 .lunette-constellations { margin: 0; padding: 0 10px; list-style: none; display: grid; gap: 4px; font-size: 0.9rem; }
+
+/* Le jeu n'a pas pu démarrer (js/main.js demarrageRate) : un message par-dessus tout. */
+.demarrage-rate {
+  position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 100000;
+  max-width: min(92vw, 360px); padding: 16px 18px; border-radius: 10px;
+  background: #fff8ea; color: #3b2a1a; border: 2px solid #8a5a2b; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  font-size: 15px; line-height: 1.4; text-align: center;
+}

@@ -1,7 +1,7 @@
 import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import { setupPending } from '../engine/depart.js';
-import { categoriesDe, entreeEncyclopedie, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues } from '../engine/encyclopedie.js';
+import { categoriesDe, entreeEncyclopedie, lirePage, majEncyclopedie, nombreEntrees, nouveautesEncyclopedie, pageConnue, pageNouvelle, pagesConnues, poserTextesEncyclopedie, textesEncyclopedie } from '../engine/encyclopedie.js';
 import { enLigne, state } from './store.js';
 import { collectionsNaturaliste, recompensesNaturaliste } from '../engine/naturaliste.js';
 import { avancementGuide } from '../engine/encyclopedie-partie.js';
@@ -197,8 +197,33 @@ function iconeEntree(e) {
 function pageHtml(n) {
   const p = pagesLivre()[n] || { sorte: 'sommaire' };
   if (p.sorte === 'categorie') return categorieHtml(p.id);
-  if (p.sorte === 'entree') return entreeHtml(p.id);
+  if (p.sorte === 'entree') return textesEncyclopedie() ? entreeHtml(p.id) : chargementHtml(p.id);
   return sommaireHtml();
+}
+
+// Le texte des pages (assets/encyclopedie.json, scripts/build-encyclopedie.mjs) : chargé à la première ouverture du
+// livre, pas au démarrage du jeu ; en attendant (ou sans réseau : la prochaine ouverture réessaie), une page
+// d'entrée dit qu'elle arrive, et la recherche ne lit que les titres.
+let chargement = null;
+function chargerTextes() {
+  if (textesEncyclopedie() || chargement || typeof fetch !== 'function') return;
+  const f = 'encyclopedie.json', v = typeof window !== 'undefined' && window.FERME_ASSET_VERSIONS;
+  chargement = fetch(`assets/${f}${v && v[f] ? `?v=${v[f]}` : ''}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`${f} : ${r.status}`);
+      return r.json();
+    })
+    .then((textes) => {
+      poserTextesEncyclopedie(textes);
+      encyclo().rendu();
+    })
+    .catch(() => {
+      chargement = null;
+    });
+}
+function chargementHtml(id) {
+  const e = entreeEncyclopedie(id, state);
+  return `<h2 class="book-title">${escapeHtml(e ? e.terme : '')}</h2><p class="encyclo-astuce">La page se charge…</p>`;
 }
 
 // Le livre, fait au premier usage (les modules de l'interface se chargent l'un l'autre).
@@ -218,6 +243,7 @@ const encyclo = () => livreEncyclo || (livreEncyclo = livre({
 
 export function openEncyclopedie(id = null) {
   tel('modal', 'encyclopedie');
+  chargerTextes();
   majDecouvertes(true);
   encyclo().ouvrir(id ? Math.max(0, numero('entree', id)) : 0);
 }
@@ -254,6 +280,7 @@ export function encyclopedieNouveautes() {
 // Appelé à chaque rendu : les découvertes, puis la page ouverte.
 export function renderEncyclopedie() {
   majDecouvertes();
+  if (encyclo().ouvert()) chargerTextes(); // (le livre ouvert autrement que par son bouton)
   encyclo().rendu();
 }
 

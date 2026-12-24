@@ -91,6 +91,10 @@ const NOUVEAUX = [
   'js/ui/competences.js',
   'scripts/ile/**/*.mjs',
   'tests/engine/ile*.test.mjs',
+  'js/main.js',
+  'js/ui/ecrans.js',
+  'tests/engine/ecrans.test.mjs',
+  'tests/engine/encyclopedie-textes.mjs',
 ];
 
 export default [

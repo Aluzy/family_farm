@@ -9,7 +9,7 @@
    ========================================================================== */
 
 import { DATA } from '../../js/engine/index.js';
-import { ENCYCLOPEDIE } from '../../js/encyclopedie.generated.js';
+import { ENCYCLOPEDIE } from './encyclopedie-textes.mjs';
 import { assert, assertEqual, test } from './aide.mjs';
 
 const guides = ENCYCLOPEDIE.categories[0];

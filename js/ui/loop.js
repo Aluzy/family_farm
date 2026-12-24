@@ -263,12 +263,6 @@ function openAbsenceModal(r) {
     </div>`, { labelledBy: 'absence-title', focus: '#absence-close', className: 'modal bois item-modal absence-modal' });
 }
 
-// Quitter la page ou la cacher : on sauvegarde tout de suite (sur mobile,
-// l'onglet peut être tué en arrière-plan sans « beforeunload »).
-export function onHide() {
-  if (document.visibilityState === 'hidden') persistState();
-}
-
 export function scheduleRender() {
   setRenderScheduled(true);
 }
