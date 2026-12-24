@@ -561,10 +561,16 @@ try {
     // 10d. le bandeau d'I9a est retiré ; chacun garde son brouillard
     const bandeaux = [await pa.evaluate(() => document.getElementById('en-ligne-bandeau').innerText), await pb.evaluate(() => document.getElementById('en-ligne-bandeau').innerText)];
     const vuDe = (p) => p.evaluate(async () => { const L = await import('/js/ui/en-ligne.js'); return { locale: FF.state.monde.vu, confirmee: L._lien().synchro.confirmee.monde.vu }; });
-    const [vuA, vuB] = [await vuDe(pa), await vuDe(pb)], vuMonde = regIle.charger().monde.vu;
     verifie(bandeaux.every((t) => !/rien d'autre/.test(t) && /à jour/.test(t)), `10d. plus de bandeau « rien d'autre n'est encore synchronisé » (A : « ${bandeaux[0].replace(/\s+/g, ' ')} »)`);
-    verifie(vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde && vuA.locale !== vuB.locale,
-      '10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien, différent de celui de l\'autre');
+    // (lu jusqu'à 3 s : un événement du monde en route entre la lecture du monde et celle des pages, sur une machine lente)
+    let vuA, vuB, vuMonde, brouillardOk = false;
+    for (let t0 = Date.now(); !brouillardOk && Date.now() - t0 < 3000; await pa.waitForTimeout(100)) {
+      [vuA, vuB, vuMonde] = [await vuDe(pa), await vuDe(pb), regIle.charger().monde.vu];
+      brouillardOk = vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde && vuA.locale !== vuB.locale;
+    }
+    const court = (v) => (typeof v === 'string' ? `${v.length}:${v.slice(0, 12)}…${v.slice(-12)}` : String(v));
+    verifie(brouillardOk,
+      `10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien, différent de celui de l'autre${brouillardOk ? '' : ' ' + JSON.stringify({ monde: court(vuMonde), confA: court(vuA.confirmee), confB: court(vuB.confirmee), locA: court(vuA.locale), locB: court(vuB.locale) })}`);
     if (process.env.CAPTURES) {
       for (const p of [pa, pb]) await pourCapture(p);
       await pa.screenshot({ path: process.env.CAPTURES + '/i9b-hote.png' });
