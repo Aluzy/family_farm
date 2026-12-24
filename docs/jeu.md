@@ -20,7 +20,7 @@ budgets), `son.md`, `icones.md`, `personnage.md`, `personnage-couches.md`, `stud
 
 ## 1. Le jeu en une page
 
-On arrive sur une **île déserte de 300 × 300 cases**, seul ou en famille, avec une tente. Rien n'est bâti.
+On arrive **seul** sur une **île déserte de 300 × 300 cases**, avec une tente. Rien n'est bâti.
 
 1. **On ramasse, on fabrique, on bâtit** : du bois, des pierres, de la fibre ; l'Atelier fait les outils (houe,
    hache, pioche, faux, canne, arrosoir) et les blocs ; on bâtit sa maison bloc par bloc, où l'on veut.
@@ -149,9 +149,15 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 
 Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; les réglages : `FAMILLE`, `BONHEUR`.
 
-- **Le départ** (`js/ui/depart.js`, `js/engine/depart-ile.js`) : « 🧍 Seul » (un adulte tiré de la graine, trois
-  appuis) ou « 👪 En famille » (1 à 6 membres, jusqu'à 3 chiens ou chats, un compagnon facultatif) ; puis le nom de
-  l'île. On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
+- **Le départ** (`js/ui/depart.js`, `js/engine/depart-ile.js`) : **toujours seul**, un adulte tiré de la graine.
+  L'accueil a trois écrans :
+  1. le logo et « Bienvenue sur Moon Bloom Village ! » (`VILLAGE.DEPART.PHRASE`), « Suivant » ;
+  2. son avatar, « 🎨 Personnaliser » et « 🏝️ Lancer l'aventure » ;
+  3. « Personnaliser » ouvre une fenêtre dans le cadre de l'armoire : le miroir où il marche, son prénom, son
+     apparence (la peau, les yeux, les cheveux, la tenue…) ; « C'est moi ! » revient à l'avatar.
+
+  L'île garde le nom tiré de la graine. **La famille arrive plus tard, par le bateau, au niveau 5** du joueur (la
+  mécanique reste à définir). On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
   tout ce qui se mange se trouve dans la nature.
 - **La tente** se pose au sol ; posée, la famille y dort (`ILE.PARTIE.TENTE.places` = 4).
 - **Le repas du soir** : la famille mange ce qui est rangé (la boîte à nourriture, le réfrigérateur), les aliments frais

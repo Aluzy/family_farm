@@ -58,7 +58,14 @@ for (const a of [...registered].filter(tracked).sort()) {
 // (les actions retirées du jeu que le serveur classe encore : à ôter de worker/src/report.mjs à sa prochaine retouche ;
 // la fenêtre du retour sur l'île est partie avec les migrations des parties d'avant ; le choix d'un lieu sur la carte,
 // avec le grand monde ; le sac à provisions, avec le sac à cases et le coffre, F21)
+// L'accueil d'une nouvelle partie toujours seul (la famille arrive plus tard par le bateau, docs/jeu.md) : ses écrans de
+// la famille sont partis.
+const RETIREES = new Set(['accueil-oui', 'accueil-non', 'accueil-perso', 'accueil-espece', 'accueil-retirer', 'accueil-ajouter', 'accueil-seul', 'accueil-famille', 'accueil-vers-ile']);
 for (const a of [...classified].sort()) {
+  if (RETIREES.has(a)) {
+    if (registered.has(a)) errors.push(`« ${a} » est revenue dans le jeu : la retirer de RETIREES (scripts/check-actions.mjs)`);
+    continue;
+  }
   if (!registered.has(a)) errors.push(`worker/src/report.mjs classe « ${a} », qui n'existe plus dans le jeu`);
 }
 // Version 1.19 : la nuit, chaque action de jeu est soit bloquée, soit permise (js/ui/actions.js).

@@ -11260,7 +11260,7 @@ export const RAW_DATA = {
       }
     },
     "DEPART": {
-      "PHRASE": "Une île, un abri, un port. Tout est à bâtir.",
+      "PHRASE": "Bienvenue sur Moon Bloom Village !",
       "PIECES": 450,
       "PLAT": "gratin_patates",
       "GRAINES": { "graine_carotte": 6 },

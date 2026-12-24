@@ -60,13 +60,13 @@ function essayage() {
 
 // Les vues du miroir : la marche de face, de profil et de dos (les cases marche_<vue>_0..3 de la planche, 8 cases de
 // 16 × 32 par rangée), en pixels doublés `k` fois ; la case debout si les animations sont réduites (css).
-const VUES = [
+export const VUES = [
   ['bas', 'De face', 4],
   ['cote', 'De profil', 3],
   ['haut', 'De dos', 3],
 ];
 
-function figureHtml(url, cases, vue, nom, k) {
+export function figureHtml(url, cases, vue, nom, k) {
   const pos = (n) => {
     const i = cases.indexOf(n);
     return `${-(i % 8) * 16 * k}px ${-Math.floor(i / 8) * 32 * k}px`;
