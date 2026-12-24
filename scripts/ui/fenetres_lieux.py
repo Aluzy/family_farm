@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les fenêtres des lieux du village : les six commerces, la banque de graines, la mairie et l'école, chacune dans la
+"""Les fenêtres des lieux du village : les six commerces, la banque de graines, la mairie, l'école et le Silo, chacune dans la
 matière de son lieu, comme les fenêtres des blocs (scripts/ui/fenetres.py, dont ce script reprend la toile, les
 matières et les aides). Un cadre en morceaux, dans assets/ui :
   lieu_<lieu>_haut.png    (172 × 32 : le titre et les boutons s'y posent),
@@ -1158,7 +1158,174 @@ def ecole():
     return Cadre('lieu_ecole', P, fond, bords, haut, bas, 22, panneau, case)
 
 
-LIEUX = [forge, scierie, boulangerie, fromagerie, mercerie, epicerie, banque, mairie, ecole]
+
+# ---------------------------------------------------------------- le Silo : le grenier des grains
+# Le fond : le dedans du silo, ses douelles de pin (une planche, une nuance) cerclées d'une frette de fer rivetée, une
+# poussière de grains dorés ; les bords : les poteaux de chêne ; en haut le bord du toit de tuiles et sa poutre ; en bas
+# le sol de planches, un tas de blé, un sac de jute ouvert (son grain vu d'en haut) et la pelle à grain.
+BLE_D = rampe([(70, 40, 10), (150, 98, 30), (210, 160, 60), (240, 204, 110), (254, 238, 180)], 140)
+BLE_F = rampe([(60, 36, 20), (128, 92, 40), (196, 150, 70), (232, 196, 120), (250, 232, 184)], 140)
+JUTE = rampe([(58, 40, 22), (120, 90, 52), (176, 140, 90), (214, 184, 132), (238, 218, 176)], 140)
+TUILE_S = famille([(54, 16, 10), (128, 46, 26), (184, 84, 46), (220, 132, 86), (244, 190, 150)], s=91, k=3, d=6)
+
+
+def grain(t, x, y, s, R=BLE_D, g=0.7):
+    """Un grain de blé vu d'en haut : 2 px, le haut gauche clair, le bas droit dans l'ombre."""
+    t.put(x, y, ton(R, g + 0.16 + 0.04 * bruit(x, y, s)))
+    t.put(x + 1, y, ton(R, g - 0.04))
+    t.put(x + 1, y + 1, ton(R, g - 0.26))
+
+
+def jute_ton(x, y, s):
+    """La toile de jute : une trame (période 4), des fils un peu inégaux."""
+    u, v = x % 4, y % 4
+    g = 0.56 + (0.08 if (u < 2) == (v < 2) else -0.06) + (0.05 if u == 0 else -0.05 if u == 3 else 0)
+    return g + 0.05 * doux(x, y, s, 5) + 0.03 * bruit(x, y, s + 1)
+
+
+def silo():
+    P = 32
+    LARG = 10
+
+    def fond(t, x0, y0, x1, y1, oy):
+        for y in range(y0, y1):
+            yy = (y + oy) % P
+            for x in range(x0, x1):
+                u = x - x0
+                k, v = u // LARG, u % LARG
+                R = SAPIN[(k * 3 + 1) % len(SAPIN)]
+                g = planche_ton(R, k, yy, v, LARG, 92, py=P) - 0.04
+                # la lumière d'en haut à gauche, l'ombre froide vers le bas de la douelle et à droite
+                g += 0.06 * (1 - u / (x1 - x0)) - 0.04
+                t.put(x, y, ton(R, g))
+                if bruit(x, yy, 93) > 0.86 and doux(x, yy, 94, 6) > 0.1:
+                    grain(t, x, y, 95, BLE_D, 0.62)
+            # la frette : une bande de fer rivetée, sa lumière dessus, son ombre dessous
+            if yy in (20, 21, 22, 23):
+                pass
+        for y in range(y0, y1):
+            yy = (y + oy) % P
+            if 20 <= yy <= 23:
+                for x in range(x0, x1):
+                    v = yy - 20
+                    g = [0.86, 0.6, 0.44, 0.18][v] + 0.04 * doux(x, yy, 96, 5) + 0.02 * bruit(x, yy, 97)
+                    t.put(x, y, ton(FER, g))
+                    if doux(x, yy, 98, 4) > 0.5:
+                        t.melange(x, y, (150, 74, 30), 0.3)
+                for x in range(x0 + 6, x1, 20):
+                    rivet(t, x, y - (yy - 21), FER, 0)
+            elif yy in (24, 25):
+                for x in range(x0, x1):
+                    t.assombrit(x, y, 0.3 / (yy - 23))
+        ombre_bords(t, y0, y1, k=0.4)
+
+    bords = bords_bois(CHENE, 99, P)
+
+    def haut(t):
+        # la poutre du faîte et, devant, le bord du toit : des tuiles canal vues d'en haut (une nuance par tuile)
+        poutre_h(t, 0, 10, CHENE, 100, dessus=3)
+        for y in range(10, 26):
+            for x in range(W):
+                k, u = x // 12, x % 12
+                v = y - 10
+                rang = v // 8
+                kk = k + rang * 7
+                R = TUILE_S[(kk * 5 + rang) % len(TUILE_S)]
+                uu = (u + rang * 6) % 12
+                bombe = math.sin(math.pi * uu / 11)
+                g = 0.36 + 0.4 * bombe - 0.1 * ((v % 8) / 7) + 0.05 * bruit(kk, 0, 101) + 0.03 * bruit(x, y, 102)
+                if v % 8 == 7:
+                    g = 0.2
+                if uu == 0:
+                    g -= 0.2
+                t.put(x, y, ton(R, g))
+        for x in range(W):
+            t.put(x, 26, CONTOUR)
+            for i in range(27, 32):
+                t.assombrit(x, i, 0.4 / (i - 26))
+        for x in (14, W - 15):
+            rivet(t, x, 5, FER, 1)
+
+    def bas(t, h):
+        # le sol de planches
+        for y in range(h - 14, h):
+            for x in range(B, W - B):
+                yy = y - (h - 14)
+                k = yy // 5
+                g = planche_ton(PIN[k % len(PIN)], k + 9, x, yy % 5, 5, 103) + 0.08
+                t.put(x, y, ton(PIN[k % len(PIN)], g))
+        for x in range(B, W - B):
+            t.put(x, h - 15, CONTOUR)
+
+        def tas(o):
+            # le tas de blé : un dôme doré, la crête éclairée à gauche, son pied dans l'ombre, grain par grain
+            cx, yb, rx, ry = 52, h - 4, 34, 18
+            for y in range(yb - ry, yb + 1):
+                for x in range(cx - rx, cx + rx + 1):
+                    du, dv = (x - cx) / rx, (yb - y) / ry
+                    hgt = 1 - du * du
+                    if dv <= hgt:
+                        g = 0.5 + 0.28 * (1 - dv / max(0.05, hgt)) * 0 + 0.3 * dv - 0.22 * du + 0.04 * bruit(x, y, 104)
+                        o.put(x, y, ton(BLE_D, g))
+            for y in range(yb - ry, yb + 1, 2):
+                for x in range(cx - rx, cx + rx, 2):
+                    if o.pris(x, y) and o.pris(x + 1, y + 1) and bruit(x, y, 105) > -0.2:
+                        du, dv = (x - cx) / rx, (yb - y) / ry
+                        grain(o, x + (y // 2) % 2, y, 106, BLE_D, 0.58 + 0.25 * dv - 0.18 * du)
+
+        def sac(o):
+            # le sac de jute, debout, ouvert : sa face, son col roulé, son grain vu d'en haut
+            x0, yb, w, hh = 102, h - 3, 30, 22
+            ytop = yb - hh
+            for y in range(ytop, yb):
+                for x in range(x0, x0 + w):
+                    u = (x - x0) / (w - 1)
+                    gonfle = math.sin(math.pi * u)
+                    g = jute_ton(x, y, 107) - 0.24 * u + 0.1 * gonfle - 0.1 * (y - ytop) / hh
+                    o.put(x, y, ton(JUTE, g))
+            # le col roulé (un bourrelet clair) et l'ouverture : le grain dedans
+            ellipse(o, x0 + w / 2, ytop, w / 2 + 1, 5, lambda u, v, x, y: ton(JUTE, 0.82 - 0.2 * (u + 1) / 2 - 0.1 * v + 0.03 * bruit(x, y, 108)) if u * u + v * v > 0.5 else None)
+            ellipse(o, x0 + w / 2, ytop, w / 2 - 3, 3.2, lambda u, v, x, y: ton(BLE_D, 0.74 - 0.14 * v - 0.12 * u + 0.05 * bruit(x, y, 109) - (0.22 if v < -0.4 else 0)))
+            # la ficelle et la marque peinte (trois épis)
+            for x in range(x0 + 2, x0 + w - 2):
+                o.put(x, ytop + 7, ton(KRAFT, 0.36))
+            for i, dx in enumerate((-5, 0, 5)):
+                bx = x0 + w // 2 + dx
+                for j in range(5):
+                    o.put(bx, ytop + 11 + j, ton(ROUGE, 0.5 - 0.04 * j))
+                    if j % 2 == 0:
+                        o.put(bx - 1, ytop + 11 + j, ton(ROUGE, 0.4))
+                        o.put(bx + 1, ytop + 11 + j, ton(ROUGE, 0.36))
+
+        def pelle(o):
+            # la pelle à grain, posée au pied du sac : sa palette de bois (son dessus vu d'en haut) et son manche
+            boite(o, 140, h - 3, 16, 3, 10, PIN[1], PIN[2], s=110,
+                  dessus=lambda u, v, x, y: ton(PIN[2], planche_ton(PIN[2], 2, x, v, 6, 111) + 0.24 - 0.06 * (u > 13)))
+            for i in range(14):
+                x, y = 150 + i, h - 10 - i // 2
+                o.put(x, y, ton(CHENE[1], 0.7))
+                o.put(x, y + 1, ton(CHENE[1], 0.42))
+
+        ombre_sol(t, 52, h - 3, 40, 5, 0.4)
+        ombre_sol(t, 117, h - 2, 18, 4, 0.4)
+        sprite(t, tas, 0, 0)
+        sprite(t, sac, 0, 0)
+        sprite(t, pelle, 0, 0)
+        # des grains tombés sur les planches
+        for (gx, gy) in ((90, h - 6), (94, h - 4), (98, h - 7), (20, h - 5), (136, h - 5), (84, h - 3)):
+            grain(t, gx, gy, 112, BLE_D, 0.66)
+        pied(t, h)
+
+    def panneau(t):
+        panneau_base(t, lambda x, y: ton(JUTE, jute_ton(x % 16, y % 16, 113) + 0.22), 4, CHENE[1], s=114)
+
+    def case(t):
+        case_base(t, PIN[2], 0.34, 115)
+
+    return Cadre('lieu_silo', P, fond, bords, haut, bas, 40, panneau, case)
+
+
+LIEUX = [forge, scierie, boulangerie, fromagerie, mercerie, epicerie, banque, mairie, ecole, silo]
 
 
 def main():

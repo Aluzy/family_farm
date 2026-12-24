@@ -483,9 +483,9 @@ export const STAGE_WINDOWS = {
     nom: 'L\'île', icone: '🏝️', onglets: ongletsIle, haute: true,
     ok: () => true, corps: () => corpsIle(),
   },
-  // Le Silo : sur la carte dès qu'il est débloqué (comme le Poulailler) ; on le construit,
-  // l'agrandit et on voit son blé dans sa fenêtre.
-  silo: { nom: 'Silo', icone: '🌾', ok: () => isUnlocked(state, 'silo') || state.silo.construit, sansTitre: true, corps: () => renderSilo() },
+  // Le Silo : sur la carte dès qu'il est débloqué (comme le Poulailler) ; on le construit, l'agrandit et on voit ses
+  // grains dans sa fenêtre, dans le cadre du Silo (scripts/ui/fenetres_lieux.py : le grenier).
+  silo: { nom: 'Silo', icone: '🌾', ok: () => isUnlocked(state, 'silo') || state.silo.construit, flottante: true, cadre: 'lieu-silo', corps: () => renderSilo() },
 };
 
 export function renderStageWindow() {

@@ -8,7 +8,7 @@ import { memberHappiness, setHappiness } from './bonheur.js';
 import { openStation } from './kitchen.js';
 import { allPlots, freedRockTiles } from './crops.js';
 import { casesBuissonsCoupes, foretArbres, foretProche, foretSurCase, foulerAutour, grassCut, planterGraine } from './outils.js';
-import { fillSilo } from './animals.js';
+import { fillSilo, grainsAuSilo, siloTotal, takeGrain } from './animals.js';
 import { arbreProche, arbreSurCase, planterArbre } from './orchard.js';
 import { isUnlocked } from './campaign.js';
 import { unlockLevel } from './levels.js';
@@ -1830,10 +1830,14 @@ export function majSilo(state) {
   s.construit = e.ok;
   if (!e.ok) return;
   if (!s.niveau) s.niveau = 1;
-  if (s.ble > e.capacite) {
-    const trop = s.ble - e.capacite;
-    s.ble = e.capacite;
-    addItem(state, DATA.SILO.ITEM, trop);
+  // (le grenier : ce qui dépasse revient au sac, le dernier grain d'abord, le blé en dernier)
+  let trop = siloTotal(state) - e.capacite;
+  for (const g of [...grainsAuSilo(state)].reverse()) {
+    if (!(trop > 0)) break;
+    const n = Math.min(trop, g.n);
+    takeGrain(state, g.item, n, 'silo');
+    addItem(state, g.item, n);
+    trop -= n;
   }
   fillSilo(state);
 }

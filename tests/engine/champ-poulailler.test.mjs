@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/champ-poulailler.test.mjs (ou node tests/run-tests.mjs champ-poulailler).
    ========================================================================== */
 
-import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isPerishable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
+import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, countWithSilo, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isPerishable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, boite, fillCows, fillSheep, garden, growZone, ml, pature, ranch, reach, setInv, test,
   remplir,
@@ -83,7 +83,7 @@ test('Marché – onglet Graines : les 10 nouvelles cultures', () => {
 test('état initial Lot 4 : rien n\'est construit', () => {
   const s = createInitialState(1);
   assertEqual('champ' in s, false, 'une partie neuve n\'a pas de state.champ');
-  assertEqual(s.silo, { construit: false, niveau: 1, ble: 0 });
+  assertEqual(s.silo, { construit: false, niveau: 1, ble: 0, grains: {} });
   assertEqual(s.poulailler, { construit: false, niveau: 1, poules: 0, nourries: 0, restes: 0 });
   assertEqual([siloCapacity(s), coopCapacity(s)], [0, 0]);
   assertEqual(s.jour.ble, 0);
@@ -127,7 +127,7 @@ test('cultures de plein champ : la Zone de culture les fait pousser comme les l�
   assertEqual(harvest(s, 'potager-1').items, { ble: 8 });
   assertEqual(harvest(s, 'potager-2').items, { graine_tournesol: 9 });
   assertEqual(findPlot(s, 'potager-1').culture, null, 'parcelle libérée');
-  assertEqual(countItem(s, 'graine_tournesol'), 9 + 1, 'la graine plantée est consommée : 2 − 1 + 9');
+  assertEqual(countWithSilo(s, 'graine_tournesol'), 9 + 1, 'la graine plantée est consommée : 2 − 1 + 9');
 });
 
 test('Silo : bâti de blocs de silo, sa capacité suit ses blocs ; il ne s\'achète pas', () => {
@@ -384,15 +384,17 @@ test('tournesol : les graines récoltées servent à semer', () => {
   p.stade = 7;
   // 9 graines dans la Zone de culture
   assertEqual(harvest(s, 'potager-1', true).items, { graine_tournesol: 9 });
-  assertEqual(countItem(s, 'graine_tournesol'), 9);
+  assertEqual(countWithSilo(s, 'graine_tournesol'), 9);
   assertEqual(seedStock(s, 'tournesol'), 9);
   assertEqual(plant(s, 'potager-2', 'tournesol').ok, true);
-  assertEqual(countItem(s, 'graine_tournesol'), 8);
+  assertEqual(countWithSilo(s, 'graine_tournesol'), 8);
   assertEqual(findPlot(s, 'potager-2').culture, 'tournesol');
   assertEqual(plant(s, 'potager-3', 'tournesol').ok, true);
-  assertEqual(countItem(s, 'graine_tournesol'), 7);
-  // sans graines, on ne sème pas
+  assertEqual(countWithSilo(s, 'graine_tournesol'), 7);
+  // elles sont au Silo (le grenier des grains) ; sans graines, on ne sème pas
+  assertEqual(s.silo.grains.graine_tournesol, 7, 'au Silo');
   setInv(s, {});
+  s.silo.grains = {};
   assertEqual(plant(s, 'potager-4', 'tournesol').ok, false);
   // et elles s'achètent au Marché au prix des graines (coefficient 2,0)
   s.pieces = 10;
@@ -455,7 +457,7 @@ test('mode test : « faire mûrir » et « +10 de chaque graine » couvrent auss
   const s = ranch();
   setInv(s, {});
   testAddSeeds(s);
-  assertEqual(countItem(s, 'graine_tournesol'), 10);
+  assertEqual(countWithSilo(s, 'graine_tournesol'), 10);
   assertEqual(countItem(s, 'ble'), 10);
   plant(s, 'potager-2', 'ble');
   plant(s, 'potager-1', 'carotte');

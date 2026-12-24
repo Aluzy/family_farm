@@ -68,6 +68,8 @@ export const GAME_ACTIONS = {
   'start-recipe': 'Cuisiner (préparer une recette)',
   'station-niveau': 'Monter le niveau d\'un atelier',
   'port-vendre': 'Vendre au port',
+  'silo-gros': 'Vendre en gros au voilier (le Silo plein)',
+  'silo-prendre': 'Reprendre du grain au Silo',
   // (l'île à bâtir, fiche I3c : les tâches des villageois, js/ui/villageois.js)
   'villageois-attribuer': 'Confier une tâche à un villageois',
   'villageois-donner': 'Donner un outil à un villageois',

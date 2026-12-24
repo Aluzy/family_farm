@@ -33,6 +33,10 @@ import { noterExport } from './production.js';
 import { portIle } from './ile/port-ile.js';
 import { estPartieIle } from './ile/jeu.js';
 import { casePort, refusPortIle } from './ile/village.js';
+import { auSilo, estGrain, siloPlein, takeGrain } from './animals.js';
+import { earn } from './compta.js';
+import { noterRevenu } from './ile/economie.js';
+import { gainActionXp } from './levels.js';
 
 
 export const PORT = DATA.PORT;
@@ -157,4 +161,38 @@ export function vendreStockAuPort(state, item, qty) {
   noterExport(state, item, n);              // (la valeur exportée : la ferme productive, production.js)
   chroniqueVente(state, item);              // (la première vente au port, dans la chronique)
   return { ok: true, sold: n, gain };
+}
+
+// Le grenier (DATA.SILO.GROS) : le Silo plein, le voilier achète en gros, sans qu'on aille au port (il doit être ouvert) :
+// LOT grains de `item`, pris au Silo, BONUS fois le prix du port. → la raison du refus, ou null.
+export function refusEnGros(state, item) {
+  const G = DATA.SILO.GROS, def = DATA.OBJETS[item];
+  if (!def || !estGrain(item)) return 'Ce n\'est pas un grain.';
+  if (!state.silo || !state.silo.construit) return 'Construis d\'abord le Silo.';
+  if (!siloPlein(state)) return 'Le voilier n\'achète en gros qu\'un Silo plein.';
+  if (auSilo(state, item) + EPS < G.LOT) return `${def.nom} : il en faut ${G.LOT} au Silo.`;
+  if (!vendableAuPortIle(state, item)) return `${def.nom} ne se vend pas.`;
+  const ici = portOuvert(state, null, { sansPresence: true });
+  return ici.ok ? null : ici.raison;
+}
+
+// Ce que le voilier paie un lot de `item`.
+export function prixEnGros(state, item) {
+  const G = DATA.SILO.GROS;
+  return Math.round(G.LOT * sellPrice(item, state) * G.BONUS);
+}
+
+// Vend un lot de `item` du Silo au voilier. → { ok, sold, gain } ou le refus.
+export function vendreEnGros(state, item) {
+  const r = refusEnGros(state, item);
+  if (r) return fail(r);
+  const G = DATA.SILO.GROS, gain = prixEnGros(state, item);
+  takeGrain(state, item, G.LOT, 'silo');
+  earn(state, gain, `Vente en gros au voilier : ${DATA.OBJETS[item].nom}`, G.LOT);
+  noterRevenu(state, 'joueur', gain);
+  gainActionXp(state, 'vendre', gain);
+  bumpCounter(state, 'ventesPort', gain);
+  noterExport(state, item, G.LOT);
+  chroniqueVente(state, item);
+  return { ok: true, sold: G.LOT, gain };
 }

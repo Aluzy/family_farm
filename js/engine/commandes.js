@@ -187,7 +187,7 @@ import { deplacerEtage, dessusEtage, etageBlocs, etageCouvertes, fenetresHautes,
 import { arroserGeste, harvest, hoe, plant } from './crops.js';
 import { harvestAll, plantAll, waterAll } from './automation.js';
 import { remplirArrosoir } from './arrosoir.js';
-import { buyPasture, feedAllHens, feedHen, remplirMangeoireJoueur, setCowHerbs, shear, upgradePoulailler } from './animals.js';
+import { buyPasture, feedAllHens, feedHen, remplirMangeoireJoueur, reprendreDuSilo, setCowHerbs, shear, upgradePoulailler } from './animals.js';
 import { pickUp } from './ramassage.js';
 import { recolterBac, semerBac } from './bacs.js';
 import { cueillirMassif } from './massifs.js';
@@ -212,7 +212,7 @@ import { recolterPieceMonde } from './monde-recolte.js';
 import { planterIci } from './plantation.js';
 import { goToSleep, nuitPartagee, seLever } from './night.js';
 import { avecActeur, poserSommeil } from './temps-monde.js';
-import { vendreAuPort } from './port.js';
+import { vendreAuPort, vendreEnGros } from './port.js';
 import { attribuer, donnerOutil, reprendreOutil } from './taches.js';
 import { accueillirEnfant, formerFoyer } from './liens.js';
 import { accueillirAuVillage, offrirVillageois, parlerAuVillageois } from './villageois-amitie.js';
@@ -605,6 +605,12 @@ export const COMMANDES = {
   'poules.nourrir': { args: {}, executer: (state) => feedHen(state) },
   'poules.toutNourrir': { args: {}, executer: (state) => feedAllHens(state) },
   'poulailler.agrandir': { args: {}, executer: (state) => upgradePoulailler(state) },
+  // (le grenier : reprendre du grain au Silo dans le sac ; le Silo plein, vendre un lot en gros au voilier)
+  'silo.reprendre': {
+    args: { objet: 'objet', quantite: 'quantite' },
+    executer: (state, { objet, quantite }) => reprendreDuSilo(state, objet, quantite),
+  },
+  'silo.gros': { args: { objet: 'objet' }, executer: (state, { objet }) => vendreEnGros(state, objet) },
   'etable.tondre': {
     args: { mouton: 'texte' },
     executer: (state, { mouton }) => shear(state, mouton),

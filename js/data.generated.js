@@ -6824,7 +6824,14 @@ export const RAW_DATA = {
     "TROIS": [1, 35],
     "DEUX": [8, 45]
   },
-  "SILO": { "ITEM": "ble", "PRIX_CONSTRUCTION": 0, "CAPACITE": [20, 50, 100, 200, 400], "PRIX_NIVEAUX": [0, 30, 80, 180, 400] },
+  "SILO": {
+    "ITEM": "ble",
+    "PRIX_CONSTRUCTION": 0,
+    "CAPACITE": [20, 50, 100, 200, 400],
+    "PRIX_NIVEAUX": [0, 30, 80, 180, 400],
+    "GRAINS": ["ble", "riz", "graine_tournesol", "houblon"],
+    "GROS": { "LOT": 50, "BONUS": 1.5 }
+  },
   "RUCHE": { "NOM": "Ruche", "ICONE": "🐝", "OBJET": "ruche", "PRIX": 200, "NUITS": 2, "PRODUIT": "miel", "MIEL": 3 },
   "CHEVAL": {
     "NOM": "Cheval",
