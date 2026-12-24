@@ -990,44 +990,14 @@ export const ICONES = {
 "🫧‍🟥": 982
 };
 // Dessins de 32×32 (assets/art.png) : nom → rang, ART_COLS cases par rangée.
-export const ART_VERSION = '1ab927629c';
+export const ART_VERSION = 'a1f99a674a';
 export const ART_COLS = 8;
-export const ART_ROWS = 5;
+export const ART_ROWS = 1;
 export const ART = {
-"axe-btn": 0,
-"b-batterie": 1,
-"b-champ": 2,
-"b-cuisine": 3,
-"b-four": 4,
-"b-frigo": 5,
-"b-moulin": 6,
-"b-panneau": 7,
-"b-paturage": 8,
-"b-potager": 9,
-"b-poulailler": 10,
-"b-presse": 11,
-"b-reservoir": 12,
-"b-serre": 13,
-"b-silo": 14,
-"b-verger": 15,
-"carte-panneau_ville": 16,
-"cow": 17,
-"egg": 18,
-"hen": 19,
-"hoe-btn": 20,
-"pick-btn": 21,
-"plot-soil": 22,
-"sheep-shorn": 23,
-"sheep-wool": 24,
-"sleep-off": 25,
-"sleep-on": 26,
-"tree-abricotier": 27,
-"tree-adult": 28,
-"tree-cerisier": 29,
-"tree-pecher": 30,
-"tree-poirier": 31,
-"tree-pommier": 32,
-"tree-young": 33
+"cow": 0,
+"egg": 1,
+"sheep-wool": 2,
+"tree-young": 3
 };
 // Police pixel (assets/police.png) : caractère → [x, largeur], hauteur POLICE_H, une rangée par couleur.
 export const POLICE_VERSION = 'e37134c69d';

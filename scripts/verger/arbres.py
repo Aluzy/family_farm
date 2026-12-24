@@ -6,7 +6,7 @@
 # Les arbres fruitiers sont les feuillus du jeu (scripts/carte/originaux/arbre_feuillu.png, l'arbre
 # de assets/arbre_clair.png), le feuillage un peu teinté selon l'espèce. Une planche de cases de
 # 80×80 (la place d'un arbre du Verger), chaque dessin posé pied au bas de la case, centré :
-#   0 emplacement libre   butte de terre labourée (assets/dessins/plot-soil.png)
+#   0 emplacement libre   butte de terre labourée (scripts/verger/originaux/plot-soil.png)
 #   1 jeune arbre         jeune plant et son tuteur (assets/dessins/tree-young.png)
 #   puis, pour chaque espèce de ESPECES (dans cet ordre), quatre cases :
 #   2 + 4i     arbuste    un petit feuillu (le feuillage du grand, resserré), son tronc
@@ -164,8 +164,8 @@ def arbuste(im):
     return out
 
 
-def dessin(nom):
-    return Image.open(os.path.join(ASSETS, 'dessins', nom + '.png')).convert('RGBA')
+def dessin(nom, dossier=os.path.join(ASSETS, 'dessins')):
+    return Image.open(os.path.join(dossier, nom + '.png')).convert('RGBA')
 
 
 def foot(im):
@@ -179,7 +179,7 @@ def foot(im):
 
 def planche():
     base = feuillu()
-    cases = [foot(dessin('plot-soil')), foot(dessin('tree-young'))]
+    cases = [foot(dessin('plot-soil', os.path.join(ROOT, 'scripts', 'verger', 'originaux'))), foot(dessin('tree-young'))]
     for i, (nom, esp) in enumerate(ESPECES.items()):
         arbre = teinter(base, *esp['feuilles'])
         fleur = teinter(base, 0, 1, 1, esp['rose']) if 'rose' in esp else avec_fleurs(arbre, esp, 11 + i)
