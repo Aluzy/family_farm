@@ -6,7 +6,7 @@ import { tick } from '../engine/energy.js';
 import { asleep, heureDeDormir } from '../engine/night.js';
 import { memberName } from '../engine/family.js';
 import { ecouterJournal } from '../engine/journal.js';
-import { mergeOfflineReports, simulateOffline } from '../engine/offline.js';
+import { absenceParTranches, mergeOfflineReports } from '../engine/offline.js';
 import { alertSnapshot, tutorialStep } from '../engine/alerts.js';
 import { formatCoins, formatDay, formatNumber } from '../engine/format.js';
 import { coucher, enLigne, MAX_FRAME_MS, pasEnLigne, RENDER_THROTTLE_MS, setCoucher, state, tabAvailable, TICK_MS } from './store.js';
@@ -152,6 +152,12 @@ function direCompagnon(d) {
 }
 
 export function frame(now) {
+  // (une longue absence se rattrape par tranches, derrière l'écran de chargement : rien d'autre ne tourne)
+  if (rattrapage) {
+    lastFrameTime = null;
+    accumulatorMs = 0;
+    return;
+  }
   const wall = Date.now();
   if (wall - simulatedAt >= CATCH_UP_MIN_MS && !enLigne) {
     // La boucle était en pause (onglet caché, veille) : même règle que hors-ligne.
@@ -213,17 +219,92 @@ function veiller(ticked) {
   watchLevels(); // version 1.7 : après l'écran de fin de chapitre
 }
 
-/* ---------- Lot 11 : rattrapage hors-ligne et écran « Pendant ton absence… » ---------- */
+/* ---------- Lot 11 : rattrapage hors-ligne, derrière l'écran de chargement ---------- */
 
 // Simule le temps écoulé depuis simulatedAt (plafonné par le moteur), garde le
 // bilan pour l'écran d'absence s'il dépasse HORS_LIGNE.ECRAN_S, puis sauvegarde.
 // Une horloge qui recule (réglage de l'appareil) ne rattrape rien.
+// Au-delà de RATTRAPAGE_D_UN_COUP_S secondes d'absence, le rattrapage se fait par tranches de RATTRAPAGE_TRANCHE_MS
+// (le perf, niveau 2 : huit heures, ≈ 0,4 s sur un ordinateur, figeaient la page bien plus longtemps sur un
+// téléphone), derrière l'écran de chargement du jeu (jeu.html, window.Chargement) : au démarrage il est déjà là et
+// attend la fin du rattrapage ; au retour sur un onglet resté caché, il revient, vide, et sa liane se remplit avec
+// l'absence simulée. Son fond et ses reflets s'animent hors de la page (un Worker, le compositeur) : les tranches
+// peuvent être longues, et elles s'enchaînent sans attendre les images (un MessageChannel : la page dessine entre
+// deux s'il le faut, sans régler leur cadence). En dessous, d'un coup, comme avant (quelques millisecondes : pas
+// d'écran).
+const RATTRAPAGE_D_UN_COUP_S = 300;
+const RATTRAPAGE_TRANCHE_MS = 150;
+let rattrapage = null;
+/** Une longue absence est-elle en train d'être rattrapée (les gestes et le clavier attendent) ? */
+export const rattrapageEnCours = () => !!rattrapage;
+const ecranDeChargement = () => (typeof window !== 'undefined' && window.Chargement) || null;
+
 export function catchUp(wall = Date.now()) {
   if (enLigne) { simulatedAt = wall; return null; }   // (E-2 : en ligne, pas de rattrapage : le monde est figé)
+  if (rattrapage) return null;
   const seconds = (wall - simulatedAt) / 1000;
   simulatedAt = wall;
   if (!(seconds > 0)) return null;
-  const report = simulateOffline(state, seconds);
+  const absence = absenceParTranches(state, seconds);
+  if (seconds <= RATTRAPAGE_D_UN_COUP_S) {
+    absence.avancer();
+    return finirRattrapage(absence.bilan());
+  }
+  // L'écran de chargement : encore ouvert (le démarrage), il attend la fin du rattrapage ; parti (un retour), il
+  // revient et c'est le rattrapage qui le remplit puis le retire.
+  const C = ecranDeChargement();
+  let retour = false, liberer = null;
+  if (C) {
+    retour = !C.ouvert();
+    if (retour) C.montre();
+    liberer = C.retiens();
+  }
+  // (sauvegardée en route, la partie garde l'heure jusqu'où elle est simulée : relue, elle rattrape le reste)
+  rattrapage = { absence, fin: wall, total: Math.max(1, absence.resteMs()), retour, liberer };
+  simulatedAt = wall - absence.resteMs();
+  trancheSuivante();
+  return null;
+}
+// (une tranche par message : sans attendre l'image suivante, après ce que la page a d'autre à faire)
+const canalDesTranches = typeof MessageChannel === 'function' ? new MessageChannel() : null;
+if (canalDesTranches) canalDesTranches.port1.onmessage = () => { if (rattrapage) avancerRattrapage(); };
+function trancheSuivante() {
+  if (canalDesTranches) canalDesTranches.port2.postMessage(0);
+  else setTimeout(() => { if (rattrapage) avancerRattrapage(); }, 0);
+}
+
+function avancerRattrapage() {
+  const { absence, fin, total, retour, liberer } = rattrapage;
+  const limite = performance.now() + RATTRAPAGE_TRANCHE_MS;
+  const fini = absence.avancer(() => performance.now() < limite);
+  simulatedAt = fin - absence.resteMs();
+  const C = ecranDeChargement();
+  if (!fini) {
+    if (C && retour) C.avance(0.9 * (1 - absence.resteMs() / total));
+    trancheSuivante();
+    return;
+  }
+  rattrapage = null;
+  // (simulée jusqu'au début du rattrapage : le temps passé depuis, derrière l'écran ou page cachée, se rattrape à
+  // l'image suivante, comme une absence)
+  simulatedAt = fin;
+  finirRattrapage(absence.bilan());
+  if (liberer) liberer();
+  // (au retour, l'écran part quand la carte a pris l'heure d'après l'absence : une image plus tard)
+  if (C && retour) requestAnimationFrame(() => requestAnimationFrame(() => C.fini()));
+}
+
+// (le clavier attend aussi : Échap, la carte, le livre ; les appuis, l'écran de chargement les prend)
+window.addEventListener('keydown', (e) => { if (rattrapage) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+// Au retour sur l'onglet, l'écran de chargement vient avant la première image : la carte d'avant l'absence ne se
+// montre pas.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || enLigne || rattrapage) return;
+  const wall = Date.now();
+  if (wall - simulatedAt > RATTRAPAGE_D_UN_COUP_S * 1000) catchUp(wall);
+});
+
+function finirRattrapage(report) {
   // Les préparations terminées et les alertes sont dans le bilan : pas de notification en rafale.
   syncJobs();
   setAlertState(alertSnapshot(state));

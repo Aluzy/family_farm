@@ -356,17 +356,24 @@ export function signatureTaches(state, lieu = null) {
 // (gardés tant que le jour, les lieux, sa maison et ce qui change les cibles (les arbres abattus, les rochers cassés,
 // l'herbe fauchée, la cueillette du jour, le verger, les ruches, les stations, les bêtes, le port) ne changent pas :
 // la journée du village les relit souvent)
-const postesMemo = new Map();
+// (gardés pour chaque partie : deux parties aux mêmes blocs (en ligne, la confirmée et la locale ; une partie d'essai)
+// ont les mêmes lieux et souvent la même signature, pas la même cueillette du jour : la signature en compte les objets
+// pris, sans les nommer. Partagés, les postes de l'une servaient à l'autre, et le jeu dépendait de quand le cache se
+// vidait)
+const postesMemos = new WeakMap();
 export function postesDe(state, id, v = null) {
   const def = tacheDef(id);
   if (!def) return [];
   const L = lieuxDuVillage(state);
   // (I5a : le poste d'un artisan est celui de son commerce ; I5b : à deux, les deux postes)
   const sig = `${id}:${v && Number.isInteger(v.maison) ? v.maison : '-'}:${v && estTacheCommerce(id) ? `${v.id}/${secondDe(commerceDuVillageois(state, v.id)) || ''}` : ''}:${signatureTaches(state, def.lieu)}`;
+  let postesMemo = postesMemos.get(state);
+  if (!postesMemo) postesMemos.set(state, (postesMemo = new Map()));
   const m = postesMemo.get(sig);
   if (m && m.L === L) return m.postes;
   const postes = calculerPostes(state, id, v, def, L);
-  if (postesMemo.size > 64) postesMemo.clear();
+  // (une entrée par tâche et par maison, pour un grand village)
+  if (postesMemo.size > 512) postesMemo.clear();
   postesMemo.set(sig, { L, postes });
   return postes;
 }

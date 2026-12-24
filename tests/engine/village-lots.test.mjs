@@ -10,7 +10,7 @@
    Lancer seul : node tests/run-tests.mjs village-lots.
    ========================================================================== */
 
-import { arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
+import { absenceParTranches, arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, simulateOffline, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
 import { reglerLots } from '../../js/engine/blocs.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 import { sousLeSeuil } from './chrono.mjs';
@@ -119,4 +119,21 @@ test('I9g : un pas dans le pas (la nuit dans le pas du monde) garde le lot du pa
   for (let i = 0; i < 26 * PAS_PAR_HEURE; i++) pasDuMonde(a);
   avec({ sans: true }, () => { for (let i = 0; i < 26 * PAS_PAR_HEURE; i++) pasDuMonde(b); });
   assertEqual(texte(a), texte(b), 'la même partie');
+});
+
+test('perf, niveau 2 : une absence rattrapée par tranches donne la même partie et le même bilan qu\'en une fois', () => {
+  for (const nuit of [false, true]) {
+    const s = ile(5, { monde: false });
+    if (nuit) { while (!nightActive(s)) { tick(s, 1); if (bedtimeDue(s)) startNight(s); } tick(s, 1); }
+    const a = cloner(s), b = cloner(s);
+    const r1 = simulateOffline(a, 6 * 3600);
+    const t = absenceParTranches(b, 6 * 3600);
+    let tranches = 0, n = 0;
+    while (!t.avancer(() => ++n % 7 !== 0)) tranches += 1;
+    assert(tranches > 100, `plusieurs tranches (${tranches})`);
+    assertEqual(t.resteMs(), 0, 'tout simulé');
+    const r2 = t.bilan();
+    assertEqual(texte(r2), texte(r1), nuit ? 'le bilan, parti la nuit' : 'le bilan');
+    assert(texte(a) === texte(b), nuit ? 'la même partie, partie la nuit' : 'la même partie, octet pour octet');
+  }
 });
