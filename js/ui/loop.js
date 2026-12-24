@@ -20,6 +20,7 @@ import { watchChapters } from './chapitres.js';
 import { watchLevels } from './niveaux.js';
 import { watchPort } from './port.js';
 import { watchVillageois } from './villageois.js';
+import { watchFamilleBateau } from './famille-bateau.js';
 import { watchChronique } from './chronique.js';
 import { watchDemandes } from './demandes.js';
 import { pleut } from '../engine/meteo.js';
@@ -206,6 +207,7 @@ function veiller(ticked) {
   watchDay();
   watchPort(); // l'île à bâtir (fiche I1b) : le lieu du port posé dans le moteur
   watchVillageois(); // l'île à bâtir (fiche I3a) : un jour de bac, un villageois arrive ; ses maisons, ses avis
+  watchFamilleBateau(); // au niveau 5, la lettre de la famille ; elle débarque quand le logement a ses lits
   watchChronique(); // l'île à bâtir (fiche I7g) : l'arrivée notée, le baptême du village
   watchDemandes(); // V-2 : les petites demandes des villageois, annoncées au matin
   watchMeteo(); // G-1 : l'averse qui commence

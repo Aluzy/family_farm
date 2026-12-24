@@ -4818,6 +4818,25 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .parchemin-recompense { margin: 4px 0; text-align: center; font-size: 1rem; }
 .parchemin-recompense.faite { color: #2f6a2a; }
 
+/* La lettre de la famille (js/ui/famille-bateau.js) sur le parchemin : le titre, les portraits (de face, debout ; un
+   appui ouvre l'armoire), « ＋ un enfant », les boutons du bas. L'arrivée : le cadre du bateau de l'accueil. */
+.parchemin-titre { margin: 18px 0 4px; text-align: center; font-size: 1.15rem; color: #3a2416; }
+.famille-cases { margin-top: 10px; }
+.famille-case { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 84px; text-align: center; }
+.famille-case .member-name { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.famille-case .muted { color: #8a6a48; font-size: 0.85rem; }
+.famille-portrait {
+  display: flex; align-items: flex-end; justify-content: center; width: 60px; height: 72px; padding: 0 0 4px; box-sizing: border-box;
+  border: 2px solid #3a2416; border-radius: 8px; background: linear-gradient(#f6e6c4, #e2c896); cursor: pointer;
+  box-shadow: inset 2px 2px 0 #fff4d8, inset -2px -2px 0 #b89060;
+}
+span.famille-portrait { cursor: default; }
+.famille-portrait .armoire-fig { animation: none; background-position: var(--repos); }
+.famille-plus { align-items: center; padding: 0; font-size: 28px; color: #6b4a2c; border-style: dashed; background: none; box-shadow: none; }
+.famille-initiale { font-size: 28px; line-height: 64px; color: #6b4a2c; }
+.famille-actions { display: flex; justify-content: center; gap: 10px; margin: 8px 0 0; }
+.famille-lettre .alert { margin: 6px 0; text-align: center; }
+
 /* Le coffret d'échecs (js/ui/echecs.js ; scripts/ui/fenetres.py « le coffret d'échecs ») : le haut du couvercle et
    sa plaque de laiton (le titre), le velours du couvercle et ses alvéoles (les pièces prises), la charnière,
    l'échiquier de marqueterie dans le coffret d'acajou, la face du coffret et son fermoir. */

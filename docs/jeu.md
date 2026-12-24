@@ -157,10 +157,25 @@ Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; 
      tenue…) ; « Valider » ;
   4. le bateau (le cadre de la barre) : « 🏝️ Lancer l'aventure ».
 
-  L'île garde le nom tiré de la graine. **La famille arrive plus tard, par le bateau, au niveau 5** du joueur (la
-  mécanique reste à définir). On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
+  L'île garde le nom tiré de la graine. **La famille arrive plus tard, par le bateau, au niveau 5** du joueur (voir
+  plus bas). On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
   tout ce qui se mange se trouve dans la nature.
 - **La tente** se pose au sol ; posée, la famille y dort (`ILE.PARTIE.TENTE.places` = 4).
+- **La famille qui arrive par le bateau** (`js/engine/famille-bateau.js`, `js/ui/famille-bateau.js` ; les réglages :
+  `VILLAGE.FAMILLE_BATEAU`) :
+  - au niveau 5 (`NIVEAU`), le joueur encore seul reçoit **une lettre** (le parchemin) : « Nous voulons te rejoindre
+    sur l'île ! » ; une partie qui a déjà une famille ne la reçoit pas ;
+  - on choisit **qui vient** : un adulte (il devient le compagnon), puis 0 à 2 enfants (`ENFANTS_MAX`), proposés par
+    la graine ; chacun s'habille à **l'armoire** (son prénom, son apparence), comme au départ ;
+  - il faut **un lit par personne, le joueur compris, dans la maison** : les lits et les paillasses des pièces closes
+    et de l'étage ; **la tente ne compte pas**, ni une maison marquée de la boîte aux lettres d'un villageois. Tant
+    qu'il en manque, la lettre le dit ;
+  - le jour où les lits y sont, le bateau est annoncé ; **le lendemain matin**, il accoste : le voilier si le port est
+    bâti, sinon une barque sur la plage ; la famille débarque et entre au foyer. Un lit repris avant le matin : le
+    bateau attend de nouveau ;
+  - « Plus tard » garde la lettre : l'entrée ✉️ Famille du menu latéral la rouvre (une pastille : « ! », puis les lits
+    qui manquent, puis ⛵) ;
+  - une île en ligne ne la montre pas : la famille est celle de la partie solo.
 - **Le repas du soir** : la famille mange ce qui est rangé (la boîte à nourriture, le réfrigérateur), les aliments frais
   avant ce qui se garde (conserves, bocaux), et commence par un exemplaire de chacun des **3 meilleurs plats** disponibles.
 - **Le bonheur** de chacun (0 à 100, départ 60) vise une cible : les plats du repas la font monter (Cuisine +3,

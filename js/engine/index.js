@@ -35,6 +35,7 @@ export * from './ile/banque.js';
 export * from './compagnon.js';
 export * from './abri-depart.js';
 export * from './depart-ile.js';
+export * from './famille-bateau.js';
 export * from './didacticiel-ile.js';
 export * from './objectifs.js';
 export * from './objectifs-compte.js';

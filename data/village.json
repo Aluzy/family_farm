@@ -1078,6 +1078,8 @@
       "départ. PIECES : les pièces de départ sur l'île,",
       "à la place de DEPART.PIECES_SAUVAGE (data/general.json), revues avec la simulation (docs/jeu.md, I7b)."
     ],
+    "//FAMILLE_BATEAU": "La famille qui rejoint le joueur (docs/jeu.md § 3.3, js/engine/famille-bateau.js) : au niveau NIVEAU, une lettre ; on choisit qui vient (un adulte, le compagnon, et de 0 à ENFANTS_MAX enfants) et on les habille à l'armoire ; ils arrivent par le bateau dès que le logement construit (les pièces closes, sans les tentes ni les maisons des villageois) a un lit pour chacun et pour le joueur.",
+    "FAMILLE_BATEAU": { "NIVEAU": 5, "ENFANTS_MAX": 2 },
     "DEPART": {
       "PHRASE": "Bienvenue sur Moon Bloom Village !",
       "PIECES": 450,

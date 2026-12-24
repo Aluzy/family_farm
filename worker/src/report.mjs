@@ -116,6 +116,7 @@ export const GAME_ACTIONS = {
   'mill-cancel': 'Moudre du blé au Moulin',
   'member-save': 'Personnaliser un membre de la famille',
   'member-add': 'Ajouter un membre à la famille',
+  'famille-lettre': 'Répondre à la lettre de la famille',
   'main-character': 'Choisir le personnage principal',
   'setup-start': 'Commencer la partie (famille configurée)',
   'member-remove': 'Retirer un membre de la famille',
@@ -232,7 +233,7 @@ export const INTERFACE_ACTIONS = new Set([
   'coffre-choisir', 'coffre-qte', // la fenêtre du coffre : la case choisie, la quantité
   'ask-new-game', 'cancel-new-game', 'copy-export',
   'compte-lien', 'compte-autre', 'compte-deconnexion', 'compte-supprimer', 'compte-supprimer-non', 'compte-supprimer-oui', 'monde-creer', 'monde-quitter', 'monde-membres', 'monde-inviter', 'monde-copier', 'monde-partager', 'monde-retirer', 'monde-retirer-non', 'monde-retirer-oui', 'monde-role', 'monde-journal', 'monde-journal-suite', 'monde-deleguer', 'monde-sauvegardes', 'monde-sauvegarder', 'monde-restaurer', 'monde-restaurer-non', 'monde-restaurer-oui', 'monde-remplacer', 'monde-remplacer-non', 'monde-remplacer-oui', 'demandes-open', // E-0, E-2, E-3, E-11, E-12, I9f ; V-2 : le compte du jeu en ligne, les mondes
-  'accueil-suite', 'accueil-oui', 'accueil-non', 'accueil-perso', 'accueil-apparence', 'accueil-apparence-hasard', 'accueil-apparence-retour', 'accueil-espece', 'accueil-retour', 'accueil-modifier', 'accueil-retirer', 'accueil-ajouter', 'accueil-seul', 'accueil-famille', 'accueil-vers-ile', 'ile-passer', 'ile-arreter', 'objectifs-carnet', 'objectifs-montrer', 'objectifs-arreter', 'objectifs-changer',
+  'famille-apparence', 'famille-apparence-hasard', 'accueil-suite', 'accueil-oui', 'accueil-non', 'accueil-perso', 'accueil-apparence', 'accueil-apparence-hasard', 'accueil-apparence-retour', 'accueil-espece', 'accueil-retour', 'accueil-modifier', 'accueil-retirer', 'accueil-ajouter', 'accueil-seul', 'accueil-famille', 'accueil-vers-ile', 'ile-passer', 'ile-arreter', 'objectifs-carnet', 'objectifs-montrer', 'objectifs-arreter', 'objectifs-changer',
   'do-export', 'do-import', 'download-export', 'import-file', 'tuto-skip', 'do-new-game',
   'stage-open', 'stage-close', 'maison-tab', 'four-tab', 'atelier-tab', 'atelier-groupe', 'atelier-choisir', 'silo-agrandir', // carte de la ferme : fenêtres et onglets de la maison
   // versions 1.1 et 1.1.1 : déplacements sur la carte, raccourcis des notifications,

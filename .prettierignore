@@ -3,6 +3,9 @@
 *
 !*/
 !eslint.config.js
+!js/engine/famille-bateau.js
+!js/ui/famille-bateau.js
+!tests/engine/famille-bateau.test.mjs
 !js/engine/ile.js
 !js/engine/competences.js
 !js/engine/rangement.js
