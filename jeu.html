@@ -22,14 +22,14 @@
   background: #2b1c47;
   font-family: 'Ferme Chargement', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-synthesis: none; font-size-adjust: ex-height 0.47;
-  transition: opacity 0.4s ease-out;
+  transition: opacity 0.4s ease-out; will-change: opacity;   /* (le fondu : le compositeur le fait, même la page occupée) */
   /* l'irisation des lettres et du plein de la jauge (lilas, rose, pervenche, bleu glacier), sans couture */
   --irise: linear-gradient(90deg, #c08cff, #ff9ce6, #a9b4ff, #8fdcff, #d6a2ff, #c08cff);
   /* les deux images, nommées une fois (le site construit les écrit dans la page) */
   --lettres: url('assets/chargement_lettres.png');
   --liane: url('assets/chargement_liane.png');
 }
-.chargement.fini { opacity: 0; pointer-events: none; }
+.chargement.fini { opacity: 0; pointer-events: none; transition-delay: 0.15s; }
 .chargement[hidden] { display: none; }
 .chargement.tout-de-suite { transition: none; }
 .chargement-fond { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
@@ -53,18 +53,18 @@
   -webkit-mask-image: var(--lettres); mask-image: var(--lettres);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
 }
-.liane-plein .nacre {
+.liane-dessin .nacre {
   -webkit-mask-image: var(--liane); mask-image: var(--liane);
   -webkit-mask-size: calc(450 * var(--u)) calc(30 * var(--u)); mask-size: calc(450 * var(--u)) calc(30 * var(--u));
   -webkit-mask-position: calc(-90 * var(--u)) 0; mask-position: calc(-90 * var(--u)) 0;
 }
-.liane-plein .nacre > span { animation-direction: reverse; }
+.liane-dessin .nacre > span { animation-direction: reverse; }
 @keyframes chargement-nacre { from { transform: translateX(0); } to { transform: translateX(180px); } }
 /* Sous le logo, la liane fleurie (assets/chargement_liane.png, scripts/chargement/liane.py : 5 calques de 90 × 30) :
    le fond, le plein (montré de gauche à droite jusqu'à --plein pixels du dessin), les feuilles, et cinq cases de
    8 × 8 où un bouton s'ouvre en fleur quand la jauge l'atteint. --u : un pixel du dessin (3 px, moins sur un
    écran étroit). */
-.chargement-liane { --u: min(3px, calc(80vw / 90)); --plein: 0; position: relative; width: calc(90 * var(--u)); height: calc(30 * var(--u)); }
+.chargement-liane { --u: min(3px, calc(80vw / 90)); position: relative; width: calc(90 * var(--u)); height: calc(30 * var(--u)); }
 .chargement-liane > * {
   position: absolute;
   background: var(--liane) no-repeat;
@@ -73,7 +73,15 @@
 }
 .chargement-liane i { inset: 0; }
 .liane-fond { background-position: 0 0; }
-.liane-plein { background-position: calc(-90 * var(--u)) 0; clip-path: inset(0 calc((86 - var(--plein)) * var(--u)) 0 0); }
+/* le plein : une fenêtre qui glisse vers la droite (translateX) sur son dessin, qui glisse d'autant vers la gauche :
+   il se montre de 0 à 4 + n pixels du dessin (n de 0 à 82). En transform, le compositeur le fait avancer, même la
+   page occupée (le script de l'écran, vise). */
+.liane-plein { overflow: hidden; background: none; transform: translateX(calc(-86 * var(--u))); }
+.liane-dessin {
+  position: absolute; inset: 0; background: var(--liane) no-repeat; background-size: calc(450 * var(--u)) calc(30 * var(--u));
+  background-position: calc(-90 * var(--u)) 0; image-rendering: pixelated; transform: translateX(calc(86 * var(--u)));
+}
+.liane-plein, .liane-dessin { will-change: transform; }
 .liane-feuilles { background-position: calc(-180 * var(--u)) 0; }
 .chargement-liane b {
   --k: 3;
@@ -98,7 +106,7 @@
   <canvas class="chargement-fond" aria-hidden="true"></canvas>
   <div class="chargement-titre"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"><span class="nacre"><span></span></span></div>
   <div class="chargement-liane" aria-hidden="true">
-    <i class="liane-fond"></i><i class="liane-plein"><span class="nacre"><span></span></span></i><i class="liane-feuilles"></i>
+    <i class="liane-fond"></i><i class="liane-plein"><i class="liane-dessin"><span class="nacre"><span></span></span></i></i><i class="liane-feuilles"></i>
     <b style="--x:9"></b><b style="--x:26"></b><b style="--x:43"></b><b style="--x:60"></b><b style="--x:77"></b>
   </div>
   <div class="chargement-texte">Les fleurs s'ouvrent… <span id="chargement-pct">0 %</span></div>
@@ -113,41 +121,80 @@
   var el = document.getElementById('chargement'), pct = document.getElementById('chargement-pct');
   var liane = el.querySelector('.chargement-liane'), fleurs = liane.querySelectorAll('b'), fait = 0, parti = false, minuterie = 0, retenu = 0, finVoulue = false;
   var PLEIN = 82;   // la jauge, en pixels du dessin (scripts/chargement/liane.py)
+  var plein = liane.querySelector('.liane-plein'), dessin = liane.querySelector('.liane-dessin');
+  // La jauge : n pixels du dessin montrés, en transform (le compositeur la fait glisser, même la page occupée). Les
+  // étapes du chargement arrivent par à-coups, de longs calculs entre elles (sur un téléphone, des secondes) : à chaque
+  // étape p, la jauge file vers p puis continue lentement vers la suivante qu'on attend (le quart du chemin qui reste,
+  // en 4 s), sans l'atteindre ; elle ne recule jamais. Les fleurs et le pourcentage suivent ce qu'elle montre.
+  function vise(n, duree, courbe) {
+    var t = duree ? 'transform ' + duree + 's ' + courbe : 'none';
+    plein.style.transition = t; dessin.style.transition = t;
+    plein.style.transform = 'translateX(calc(' + (n - 86) + ' * var(--u)))';
+    dessin.style.transform = 'translateX(calc(' + (86 - n) + ' * var(--u)))';
+  }
   function avance(p) {
     p = Math.max(fait, Math.min(retenu ? 0.95 : 1, Number(p) || 0));
+    if (p === fait && p > 0) return;
     fait = p;
-    var n = Math.round(p * PLEIN);
-    liane.style.setProperty('--plein', n);
-    // une fleur s'ouvre quand la jauge atteint son milieu : sa case commence à --x, son milieu à --x + 4,
-    // et le plein va de 4 à 4 + n
-    for (var i = 0; i < fleurs.length; i++) {
-      if (n >= Number(fleurs[i].style.getPropertyValue('--x'))) fleurs[i].setAttribute('data-ouverte', '');
-    }
-    pct.textContent = Math.round(p * 100) + ' %';
+    if (p >= 1) vise(PLEIN, 0.15, 'ease-out');
+    else vise(Math.min(retenu ? 0.95 : 0.97, p + ((retenu ? 0.95 : 0.97) - p) * 0.25) * PLEIN, 4, 'cubic-bezier(0.15, 0.7, 0.3, 1)');
+    suivre();
   }
+  // (ce que la jauge montre, lu à chaque image où la page est libre : les fleurs qu'elle a dépassées s'ouvrent — une
+  // fleur à son milieu : sa case commence à --x, son milieu à --x + 4, et le plein va de 4 à 4 + n)
+  var suivi = 0;
+  function montree() {
+    var u = liane.offsetWidth / 90, m = /matrix\(([^)]+)\)/.exec(getComputedStyle(plein).transform || '');
+    var tx = m ? Number(m[1].split(',')[4]) : -86 * u;
+    return u > 0 ? Math.max(0, Math.min(PLEIN, 86 + tx / u)) : 0;
+  }
+  function suivre() {
+    if (suivi) return;
+    suivi = requestAnimationFrame(function pas() {
+      suivi = 0;
+      if (el.hidden) return;
+      var n = parti ? PLEIN : montree();
+      for (var i = 0; i < fleurs.length; i++) {
+        if (n >= Number(fleurs[i].style.getPropertyValue('--x'))) fleurs[i].setAttribute('data-ouverte', '');
+      }
+      pct.textContent = Math.round((n / PLEIN) * 100) + ' %';
+      if (!parti) suivi = requestAnimationFrame(pas);
+    });
+  }
+  // (fini : le fondu commence tout de suite, fait par le compositeur ; apres(f) : f une fois le fondu lancé — la
+  // carte y charge le reste de ses images, js/farm-stage.js : avant, ce travail retenait le fondu des secondes)
+  var ensuite = [];
   function fini() {
     if (parti) return;
     if (retenu) { finVoulue = true; return; }
     parti = true; finVoulue = false;
-    avance(1);
+    fait = 1;
+    vise(PLEIN, 0.15, 'ease-out');
+    for (var i = 0; i < fleurs.length; i++) fleurs[i].setAttribute('data-ouverte', '');
+    pct.textContent = '100 %';
     clearTimeout(minuterie);
-    minuterie = setTimeout(function () {
-      el.classList.add('fini');
-      minuterie = setTimeout(function () { el.hidden = true; fond.marche(false); }, 450);
-    }, 100);
+    el.classList.add('fini');
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var l = ensuite; ensuite = [];
+      for (var k = 0; k < l.length; k++) setTimeout(l[k], 0);
+    }); });
+    minuterie = setTimeout(function () { if (parti) { el.hidden = true; fond.marche(false); } }, 600);
   }
+  function apres(f) { if (parti) setTimeout(f, 0); else ensuite.push(f); }
   function montre() {
     clearTimeout(minuterie);
     parti = false; fait = 0; finVoulue = false;
     for (var i = 0; i < fleurs.length; i++) fleurs[i].removeAttribute('data-ouverte');
-    avance(0);
-    // (tout de suite, sans fondu : la carte d'avant l'absence ne se voit pas)
+    vise(0, 0);
+    pct.textContent = '0 %';
+    // (tout de suite, sans fondu : la carte d'avant l'absence ne se montre pas)
     el.classList.add('tout-de-suite');
     el.hidden = false;
     el.classList.remove('fini');
     void el.offsetWidth;
     el.classList.remove('tout-de-suite');
     fond.marche(true);
+    avance(0.02);
   }
   // Le fond : une houle irisée, de longues vagues en biais qui traversent l'écran, calculée sur un canevas au
   // tiers de l'écran (un pixel du fond = 3 px, celui du dessin du logo) puis agrandie sans lissage. Par pixel,
@@ -270,7 +317,10 @@
       if (!retenu && finVoulue) fini();
     };
   }
-  window.Chargement = { avance: avance, fini: fini, montre: montre, retiens: retiens, pret: pret, ouvert: function () { return !el.hidden && !parti; } };
+  window.Chargement = { avance: avance, fini: fini, apres: apres, montre: montre, retiens: retiens, pret: pret, ouvert: function () { return !el.hidden && !parti; } };
+  // (la jauge part de rien : posée sans glisser, lue une fois, puis elle file vers la première étape)
+  vise(0, 0);
+  void plein.offsetWidth;
   avance(0.04);
   minuterie = setTimeout(fini, 30000);
 })();

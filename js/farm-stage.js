@@ -105,8 +105,9 @@
       preload() {
         const L = this.load;
         L.setPath(this.ctx.base);
-        // l'écran de chargement (jeu.html) : les images comptent pour 10 à 70 %
-        L.on('progress', (p) => { if (global.Chargement) global.Chargement.avance(0.1 + 0.6 * p); });
+        // l'écran de chargement (jeu.html) : les images comptent pour 12 à 55 % ; la carte créée, 65 % ; la vue
+        // dessinée, 100 % (sur un téléphone, la création et le premier dessin durent bien plus que les images)
+        L.on('progress', (p) => { if (global.Chargement) global.Chargement.avance(0.12 + 0.43 * p); });
         L.on('loaderror', (file) => this.missing.add(file.key));
         L.image('crops', v('crops.png')); L.image('crops_hd', v('crops_hd.png'));
         // (piste 4 : les petites images entrent par leurs atlas, js/carte/atlas.js ; les autres, seules)
@@ -353,7 +354,7 @@
         this.chargement = !!global.Chargement;   // l'écran de chargement attend la vue dessinée (update)
         // (sans écran de chargement, ou s'il ne part pas : une carte cachée, une partie en configuration)
         if (!this.chargement) this.chargerTard(); else this.time.delayedCall(10000, () => this.chargerTard());
-        if (this.chargement) global.Chargement.avance(0.75);
+        if (this.chargement) global.Chargement.avance(0.65);
         this.followSnap = true;          // la vue part centrée sur le personnage
         if (this.ctx.lastModel) this.sync(this.ctx.lastModel, true);
         this.makeArrivee();
@@ -627,8 +628,13 @@
           // la configuration d'une nouvelle partie (l'écran y est caché, il attend la ferme qui suit).
           { nom: 'chargement', cadence: img, actif: () => this.chargement && this.ctx.visible && !document.body.classList.contains('configuration'), pas: () => {
             const part = this.vueDessinee();
-            global.Chargement.avance(0.75 + 0.25 * part);
-            if (part >= 1) { this.chargement = false; global.Chargement.fini(); this.chargerTard(); }
+            global.Chargement.avance(0.65 + 0.35 * part);
+            // (le reste des images une fois le fondu de l'écran lancé : chargées avant, elles le retenaient)
+            if (part >= 1) {
+              this.chargement = false;
+              global.Chargement.fini();
+              if (global.Chargement.apres) global.Chargement.apres(() => this.chargerTard()); else this.chargerTard();
+            }
           } },
           // Déplacement et fondu suivent l'horloge réelle : ils durent le même temps même
           // si les images sont lentes (Phaser plafonne `delta`).
