@@ -58,6 +58,7 @@ import { comptoirTabAOuvrir } from './comptoir.js';
 import { portTabsHtml, renderPort } from './port.js';
 import { chroniqueBouton } from './chronique.js';
 import { objectifsBouton } from './objectifs.js';
+import { familleBouton } from './famille-bateau.js';
 import { amisBouton, amisNouveaux } from './amis.js';
 import { nombreVillageois } from '../engine/villageois.js';
 import { ongletsIle, corpsIle, ouvrirOngletIle } from './chapitres.js';
@@ -819,6 +820,8 @@ export function renderTabbar() {
       ileBouton() +
       // (les objectifs du jour, js/ui/objectifs.js : plus de pastille sur l'écran)
       objectifsBouton() +
+      // (la lettre de la famille, puis les lits qui manquent pour qu'elle arrive : js/ui/famille-bateau.js)
+      familleBouton() +
       ongletBouton(TABS.find((t) => t.id === 'notifications'), current, alerts - amis) +
       villageoisBouton() +
       // (les amis, js/ui/amis.js : plus d'enveloppe sur l'écran)

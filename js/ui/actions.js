@@ -26,6 +26,7 @@ export const SOMMEIL_PERMISES = new Set([
   'cheval-fiche', 'cheval-aide', // (le galop : voir la fiche du cheval)
   'villageois-attribuer', 'villageois-donner', 'villageois-reprendre', // (I3c : confier une tâche, un outil : il s'y mettra au matin)
   'liens-foyer-ok', 'liens-enfant', // (I6b : un foyer, un enfant attendu : ils s'installent, l'enfant viendra par le bac)
+  'famille-lettre', // (la lettre de la famille : qui vient ; elle débarque quand le logement a ses lits)
   'chronique-epingler', 'chronique-note-ok', 'chronique-note-effacer', 'noms-ok', // (I7g : la chronique et les noms : rien ne bouge sur la ferme)
   'vocation-projet-envoyer', 'vocation-projet-abandonner', // (I8a : envoyer au chantier du village, ou l'en rappeler ; abandonner un projet)
   'commerce-nom-autre', 'commerce-nommer', // (I5a : la fenêtre du commerce, le nommer)

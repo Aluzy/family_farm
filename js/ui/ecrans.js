@@ -41,6 +41,7 @@ import './en-ligne.js';
 import './encyclopedie.js';
 import './energie.js';
 import './events.js';
+import './famille-bateau.js';
 import './famille.js';
 import './ferme.js';
 import './fiche-membre.js';

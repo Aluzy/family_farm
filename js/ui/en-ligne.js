@@ -514,7 +514,7 @@ const FERME = new Set(['atelier-fabriquer', 'bloc-fabriquer', 'build-station', '
 const JAMAIS = /^(test-|do-import|do-new-game|ask-new-game|demarrer|accueil-)/;
 // (I9f : ce qui change la famille de la partie, ses habits, sa tente, ses animaux : à la partie solo ; le choix d'un lit,
 // lit-oui, l'est déjà : SOMMEIL_BLOQUEES)
-const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet-add', 'pet-save', 'pet-remove', 'fiche-case', 'fiche-equiper']);
+const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet-add', 'pet-save', 'pet-remove', 'fiche-case', 'fiche-equiper', 'famille-lettre']);
 export const FAMILLE_EN_LIGNE = 'En ligne, la famille, ses habits et ses animaux ne changent pas : on les change dans sa partie solo.';
 // (I9e : les commerces et le coffre commun d'une île en ligne : des commandes du monde, js/ui/commerce.js, js/ui/commun.js)
 const PAS_ENCORE_ILE = new Set(['vocation-projet-envoyer', 'vocation-projet-abandonner']);

@@ -11259,6 +11259,7 @@ export const RAW_DATA = {
         ]
       }
     },
+    "FAMILLE_BATEAU": { "NIVEAU": 5, "ENFANTS_MAX": 2 },
     "DEPART": {
       "PHRASE": "Bienvenue sur Moon Bloom Village !",
       "PIECES": 450,
