@@ -12339,7 +12339,7 @@ export const RAW_DATA = {
       "RIVAGE": 1
     },
     "VIE": { "REPOUSSE": [5, 8], "SAUVEGARDE": 1 },
-    "PARTIE": { "INVENTAIRE": { "tente": 1, "coffre": 1 }, "TENTE": { "places": 4 }, "EN_LIGNE": false },
+    "PARTIE": { "INVENTAIRE": { "tente": 1, "coffre": 1 }, "TENTE": { "places": 4 }, "EN_LIGNE": true },
     "HERBES": { "ECHELLE": 7, "SEUIL": 0.66, "COEUR": 0.08, "DENSITE": [0.9, 0.3], "ZONE": 0.7, "FLEURS": 0.2, "DEPART": 8 },
     "GRAINES": {
       "CHANCE": 50,

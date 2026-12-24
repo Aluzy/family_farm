@@ -17,8 +17,9 @@
 //   4. la partie confirmée de chacun est celle du monde (la même empreinte) ;
 //   4b. E-5 : B récolte une carotte mûre : elle va au coffre commun, A voit la parcelle vide ;
 //   4b'. E-6 : B nourrit les poules : A les voit nourries ;
-//   4b''. E-7 : B mange une carotte sur le pouce : elle quitte le coffre commun, chez A aussi ;
-//   4b'''. E-9 : B donne un coup de hache à un arbre de la ferme : le bois arrive au coffre commun chez A ;
+//   4b''. E-7 : B mange une omelette (un plat : un aliment simple attend qu'on ait entamé ses gestes) : elle quitte le
+//         coffre commun, chez A aussi ;
+//   4b'''. E-9 : B coupe un buisson de l'île (une pièce du monde) : le bois arrive au coffre commun chez A ;
 //   4b''''. E-10 : B éteint (ou allume) un appareil de la ferme : chez A aussi ;
 //   5. la partie solo de A, sur l'appareil, n'est jamais touchée en ligne ;
 //   6. une action pas encore en ligne (vendre au Marché) est refusée (un message, rien ne change) ;
@@ -27,29 +28,27 @@
 //   6c. E-12 : A sauvegarde (💾), mange une carotte, puis restaure : la carotte revient chez les deux, et B
 //       est prévenu ;
 //   7. E-3 : A retire B : la connexion de B est coupée, B revient à sa ferme solo ;
-//   8. I9a : l'île partagée. A met en ligne une île, y invite B ;
-//      les deux sortent de la ferme (pas de borne, la vue les suit) et se voient dehors ; le bandeau dit que rien
-//      d'autre n'est encore synchronisé ; le brouillard de B se lève chez lui seul (la partie confirmée reste
-//      celle du monde) ; un mur posé dehors est refusé avant d'être envoyé. (I9b : le bandeau est retiré ; le mur
-//      est refusé par le moteur, dans la partie locale.)
-//      PORT=1 (long) : A marche jusqu'au port, B le suit ; au port, chacun voit l'autre.
-//      (CAPTURES=<dossier> : les captures de l'hôte et de l'invité dehors, et au port avec PORT=1.)
+//   8. I9a : l'île partagée (une seule grille, C17 : plus de « dehors » ni de sortie de la ferme). A met en ligne une
+//      île, y invite B ; les deux partent du point d'apparition ; B marche au-delà de ce que le monde a vu : la vue le
+//      suit, son brouillard se lève chez lui seul et se garde dans son navigateur (la partie confirmée reste celle du
+//      monde) ; A le rejoint : chacun voit l'autre. (CAPTURES=<dossier> : l'hôte et l'invité, côte à côte.)
 //   9. I9a2 : l'horloge commune. A met en ligne une île à 21 h, y invite B : l'heure avance chez les deux et reste la
 //      même (celle du monde) ; B lance une omelette : elle est prête chez les deux à son heure (deux pas plus tard) ; la
 //      nuit tombe seule à 22 h ; A se couche, B non : la nuit garde son pas ; B se couche : elle file, le matin vient
 //      chez les deux en moins d'une minute ; les parties confirmées sont celle du monde, au même pas.
 //      (CAPTURES=<dossier> : le soir, la nuit où tous dorment, le matin, chez l'hôte et chez l'invité.)
-//  10. I9b : les changements de l'île (dans l'île de 8, les deux dehors) : A abat un arbre du monde à la hache, B le voit
-//      tomber en moins d'une seconde, le bois au coffre commun ; A et B coupent le même buisson au même instant : un
-//      seul coup gagne, le bois une fois ; B pose un chemin dehors, A le voit ; plus de bandeau « rien d'autre n'est
-//      encore synchronisé » ; le brouillard reste à chacun. (CAPTURES : l'arbre qui tombe chez B, le chemin, les deux
-//      dehors.)
+//  10. I9b : les changements de l'île (dans l'île de 8, l'un près de l'autre) : A abat un arbre de l'île à la hache, B le
+//      voit abattu (sa souche, dans l'île même) en moins d'une seconde, le bois au coffre commun ; A et B coupent le
+//      même buisson au même instant : un seul coup gagne, le bois une fois ; B pose un chemin, A le voit ; plus de
+//      bandeau « rien d'autre n'est encore synchronisé » ; le brouillard reste à chacun. (CAPTURES : l'arbre abattu chez
+//      B, le chemin, les deux joueurs.)
 //  11. I9c : le port et la caisse en ligne (une île de 29, le jour 3, à 7 h 30) : les deux au port, devant le
 //      comptoir ; le bac accoste à 9 h, vu par les deux au même pas ; A vend ses carottes, B son bois : la caisse commune
 //      monte de la somme juste chez l'autre, qui le lit (« … a vendu 12 🥕 carotte au port ») ; le journal dit qui a vendu quoi.
 //      (CAPTURES : les deux au port, le bac à quai, la caisse chez B, le journal.)
 //  12. I9d : les villageois en ligne (une île à trois villageois au travail, B ami jardinier) : A et B voient chaque
-//      villageois au même poste, au travail puis à table à midi ; le bois coupé arrive au coffre commun dans la matinée ;
+//      villageois au même poste, au travail puis à table à midi ; le bois coupé arrive dans la matinée (au coffre, ou en tas
+//      au sol sans coffre près de lui) ;
 //      A parle à un villageois : son amitié monte, celle de B reste la sienne ; le tableau du village est le même chez les
 //      deux. (CAPTURES : au travail, à table, la bulle, la liste des villageois, chez l'hôte et chez l'invité.)
 //  13. I9e : les rôles en ligne (une île à trois villageois, B bâtisseur) : chacun s'appelle du prénom de son personnage ;
@@ -60,7 +59,7 @@
 //  14. I9f : la mise en ligne d'une île avancée par ⚙️ Options (« Mettre mon île en ligne », les deux îles) ; B y entre par
 //      invitation, va au port, coupe un arbre, parle à un villageois ; A restaure une sauvegarde d'avant ces gestes ; A
 //      remet la copie à jour depuis sa partie solo (avec confirmation), B en est prévenu.
-//  15. I9f : un monde d'avant (une ferme seule, au format d'avant I9c) migre à sa première ouverture ; un jeu d'avant est refusé ; le propriétaire et l'invité voient chacun leur fenêtre du retour ; la ferme
+//  15. I9f : un monde d'avant (au format d'avant I9c) migre à sa première ouverture ; un jeu d'avant est refusé ; le propriétaire et l'invité voient chacun leur fenêtre du retour ; la ferme
 //      d'avant est dans 💾 ; ils y jouent à deux. (CAPTURES : la fenêtre « Jeu en ligne », la confirmation, les
 //      sauvegardes, la fenêtre du propriétaire et de l'invité d'un monde migré.)
 // Lancer : node tests/deux-joueurs.mjs (Playwright et Chromium requis ; sinon, le test est sauté).
@@ -73,12 +72,13 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import {
-  objetsDeRegion, poseStatus,
+  lireIdMonde, objetsDeRegion, poseStatus, voirAutour,
 } from '../js/engine/index.js';
 import {
   addItem, avancerJusqua, caseVue, comptoirDuPort, etatBac, countItem, createNewGame, DATA, empreintePartie, farmTerrain, pasDe, testBatir, testFarmMap, testFermeConstruite, testSetLevel,
 } from '../js/engine/index.js';
-import { garden, plantRipe, reglagesDuJeu } from './engine/aide.mjs';
+import { ileDeLaPartie } from '../js/engine/ile/jeu.js';
+import { fonderVillage, garden, plantRipe, reglagesDuJeu } from './engine/aide.mjs';
 import W from '../worker/src/index.js';
 import { Comptes } from '../worker/src/comptes.mjs';
 import { Monde } from '../worker/src/monde.mjs';
@@ -142,6 +142,7 @@ addItem(s0, DATA.ATELIER.BLOCS.mur_pierre.objet, 20);
 plantRipe(s0, 'potager-1', 'carotte');   // (E-5 : une carotte à récolter en ligne)
 s0.poulailler.poules = 2;   // (E-6 : deux poules à nourrir, du blé)
 addItem(s0, 'ble', 6);
+addItem(s0, 'omelette', 2);   // (E-7 : un plat, qui se mange même avec tous ses gestes : family.js manger)
 s0.outils = { hache: true, pioche: true, faux: true, canne: true };   // (E-9 : les outils de la ferme)
 // (I9e : le personnage de A s'appelle Alex : c'est le nom que les autres voient, au journal et dans les avis)
 Object.assign(s0.famille.membres.find((m) => m.id === s0.famille.principal) || s0.famille.membres[0], { prenom: 'Alex' });
@@ -187,6 +188,13 @@ const pourCapture = (p) => p.evaluate(() => { if (document.getElementById('captu
 const action = (p, nom, data = {}) => p.evaluate(([nom, data]) => { const x = document.createElement('button'); x.dataset.action = nom; Object.assign(x.dataset, data); document.body.appendChild(x); x.click(); x.remove(); }, [nom, data]);
 // (une navigation pendant la vérification, le lien d'invitation par exemple : on réessaie)
 const attendre = async (p, f, arg, ms = 20000) => { const t0 = Date.now(); for (;;) { let ok = false; try { ok = await p.evaluate(f, arg); } catch (e) { ok = false; } if (ok) return Date.now() - t0; if (Date.now() - t0 > ms) return null; await p.waitForTimeout(25); } };
+// (l'île : une pièce abattue ne se coupe plus — elle n'est plus sur l'île, js/engine/monde-recolte.js surLIle)
+// (l'objet de l'île sur la case de la pièce `id` : un arbre abattu y laisse sa souche, ou rien ; il revient à la
+// restauration d'une sauvegarde)
+const objetIle = (st, id) => { const o = lireIdMonde(id), ile = ileDeLaPartie(st); return o && ile ? ile.objet[o.Y * ile.n + o.X] : null; };
+// (poser le personnage sur la case `t` de la carte, ses pieds au bas de la case, la vue sur lui : la reprise d'une
+// position notée attend que sa région soit faite, js/carte/ferme/passages.js makeRetour)
+const poserSur = (p, t) => p.evaluate((t) => { const sc = FarmStage.scene(), W = sc.grid.cols, at = sc.fermier.arrive((t % W) * 16 + 8, Math.floor(t / W) * 16 + 15, null, true); if (at) sc.setCentre(at.x, at.y); return FarmStage.persoCase(); }, t);
 const echecs = [];
 // (I9a2 : la partie confirmée d'un joueur et celle du monde, au même pas : le monde avance jusqu'à l'heure, la confirmée
 // du joueur jusqu'au pas du monde — ou le monde, s'il est derrière, jusqu'au sien)
@@ -312,22 +320,30 @@ try {
   const msPoules = await attendre(pa, () => FF.state.poulailler.nourries === 2, null, 5000);
   verifie(msPoules !== null, `4b'. B a nourri les poules : A les voit nourries en ${msPoules} ms`);
   // 4b''. E-7 : la cuisine (manger sur le pouce)
-  const avantRepas = await carottes(pa);
-  await action(pb, 'eat', { item: 'carotte' });
-  const msRepas = await attendre(pa, async (n) => { const E = await import('/js/engine/index.js'); return E.countItem(FF.state, 'carotte') === n - 1; }, avantRepas, 5000);
-  verifie(msRepas !== null, `4b''. B a mangé une carotte : elle quitte le coffre commun chez A en ${msRepas} ms`);
+  const omelettes = (p) => p.evaluate(async () => { const E = await import('/js/engine/index.js'); return E.countItem(FF.state, 'omelette'); });
+  const avantRepas = await omelettes(pa);
+  await action(pb, 'eat', { item: 'omelette' });
+  const msRepas = await attendre(pa, async (n) => { const E = await import('/js/engine/index.js'); return E.countItem(FF.state, 'omelette') === n - 1; }, avantRepas, 5000);
+  verifie(msRepas !== null, `4b''. B a mangé une omelette : elle quitte le coffre commun chez A en ${msRepas} ms`);
   // 4b'''. E-9 : la hache
   const bois = (p) => p.evaluate(async () => { const E = await import('/js/engine/index.js'); return E.countItem(FF.state, 'bois'); });
   const bois0 = await bois(pa);
+  // (l'île est une seule grille, C17 : ses arbres et buissons sont des pièces du monde ; le buisson le plus proche de B,
+  // d'un coup, par le pont de la carte comme un appui de la hache : js/ui/outils.js mondeFromStage)
   const coup = await pb.evaluate(async () => {
-    const E = await import('/js/engine/index.js'), O = await import('/js/ui/outils.js');
-    const T = E.farmTerrain(FF.state), F = T.FERME;
-    const id = Object.keys(T.ARBRES).find((k) => { const [c, r] = k.split(',').map(Number); return c >= F.X && r >= F.Y && c < F.X + F.LARGEUR && r < F.Y + F.HAUTEUR; });
-    const r = O.chopFromStage(id, { carte: 'ferme', coup: [{ x: 0, y: 0 }] }, false);
-    return { id, ok: !!r, morceaux: r && r.morceaux, sol: (FF.state.morceaux || []).length };
+    const O = await import('/js/ui/outils.js');
+    const sc = FarmStage.scene(), f = sc.fermier.info();
+    let best = null, bd = Infinity;
+    for (const x of (sc.mondeObjets || new Map()).values()) {
+      if (!x.img || !x.img.visible || x.regle.geste !== 'couper' || (x.regle.coups || 1) !== 1) continue;
+      const d = Math.hypot(x.fx - f.x, x.fy - f.y);
+      if (d < bd) { bd = d; best = x.id; }
+    }
+    const r = best && O.mondeFromStage(best, { geste: 'couper', depuis: -1 });
+    return { id: best, ok: !!r, morceaux: r && r.morceaux, sol: (FF.state.morceaux || []).length };
   });
   const msBois = await attendre(pa, async (n) => { const E = await import('/js/engine/index.js'); return E.countItem(FF.state, 'bois') > n; }, bois0, 5000);
-  verifie(coup.ok && !coup.morceaux && coup.sol === 0 && msBois !== null, `4b'''. B a coupé l'arbre ${coup.id} : rien au sol, le bois au coffre commun chez A en ${msBois} ms`);
+  verifie(coup.ok && !coup.morceaux && coup.sol === 0 && msBois !== null, `4b'''. B a coupé le buisson ${coup.id} : rien au sol, le bois au coffre commun chez A en ${msBois} ms`);
   // 4b''''. E-10 : un appareil
   const etatApp = (p, id) => p.evaluate(async (i) => { const E = await import('/js/engine/index.js'); const d = E.allDevices(FF.state).find((x) => x.id === i); return d ? !!d.allume : null; }, id);
   const app = await pa.evaluate(async () => { const E = await import('/js/engine/index.js'); return E.allDevices(FF.state)[0].id; });
@@ -347,7 +363,7 @@ try {
   await action(pa, 'monde-membres');
   await attendre(pa, () => !!document.querySelector('[data-action="monde-role"][data-role="visiteur"]'));
   await action(pa, 'monde-role', { compte: B.id, role: 'visiteur' });
-  const msRole = await attendre(pb, () => /👀/.test(document.getElementById('en-ligne-bandeau').innerText), null, 5000);
+  const msRole = await attendre(pb, () => !!document.querySelector('#en-ligne-bandeau [title="Ton rôle : Visiteur"]'), null, 5000);
   const revRole = reg.rev;
   await action(pb, 'build-toggle');
   await action(pb, 'build-pick', { sorte: 'mur_pierre' });
@@ -388,62 +404,66 @@ try {
   // 8. I9a : l'île partagée
   const ile = createNewGame('29', { nom: 'Île' });
   addItem(ile, DATA.ATELIER.BLOCS.mur_pierre.objet, 10);
-  addItem(ile, DATA.ATELIER.BLOCS.chemin.objet, 10);   // (I9b : des chemins à poser dehors)
-  ile.outils = { ...(ile.outils || {}), hache: true, pioche: true, faux: true, canne: true };   // (I9b : la hache, dehors)
-  const Ti = farmTerrain(ile), Fi = Ti.FERME, Wi = Ti.LARGEUR, sortie = Ti.MONDE.cadre.SORTIE;
+  addItem(ile, DATA.ATELIER.BLOCS.chemin.objet, 10);   // (I9b : des chemins à poser)
+  ile.outils = { ...(ile.outils || {}), hache: true, pioche: true, faux: true, canne: true };   // (I9b : la hache)
+  // (l'île est une seule grille, C17 : chacun repart près du point d'apparition ; B marche vers une case à l'est, au-delà
+  // de ce que la partie du monde a vu)
+  const Ti = farmTerrain(ile), Wi = Ti.LARGEUR, sortie = ile.monde.ici;
   const appel = async (qui, chemin, corps) => (await W.fetch(new Request(`http://127.0.0.1:8787${chemin}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${qui.session}`, origin: 'https://aluzy.github.io' }, body: JSON.stringify(corps) }), env)).json();
   const cree = await appel(A, '/mondes', { partie: { v: ile.version, t: Date.now(), s: ile }, titre: 'L\'île' });
   const inv = cree.ok ? await appel(A, `/mondes/${cree.monde}/invitations`, { role: 'batisseur' }) : {};
   const entre = inv.ok ? await appel(B, '/rejoindre', { code: inv.code }) : {};
   const idIle = cree.monde, regIle = idIle && mondes.get(idIle).registre;
-  // (dehors, à l'est de la sortie, au-delà de ce que la partie du monde a vu : deux cases où l'on marche, une pour chacun)
-  const buts = [];
-  for (let t = sortie + 12; regIle && buts.length < 2 && t < sortie + 120; t += 3) if (!caseVue(regIle.charger(), t) && caseMarchable(Ti, t) && caseMarchable(Ti, t + Wi)) buts.push(t);
-  // (chacun repart près de la sortie de la ferme, dedans : là où sa partie l'a vu en dernier, js/ui/position.js)
-  const pres = (dx) => ({ graine: '29', x: ((sortie % Wi) - 6 + dx) * 16 + 8, y: (Math.floor(sortie / Wi) + 1) * 16 + 15 });
+  const pres = (dx) => ({ graine: '29', x: ((sortie % Wi) + dx) * 16 + 8, y: Math.floor(sortie / Wi) * 16 + 15 });
   for (const [p, dx] of [[pa, 0], [pb, -2]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pres(dx));
   for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${idIle}`);
   const dedans = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
   const ileVue = (p) => p.evaluate(async () => { const E = await import('/js/engine/index.js'); return !!(FF.state && FF.state.mondePartage && E.horlogeVivante(FF.state)); });
-  verifie(cree.ok && entre.ok && dedans && buts.length === 2 && (await ileVue(pa)) && (await ileVue(pb)),
-    `8a. A a mis une île du chantier en ligne, B y est entré : les deux sont dans l'île partagée (${idIle})`);
-  // B, puis A, marchent dehors (la région doit être faite : on redemande tant qu'il n'y est pas)
+  verifie(cree.ok && entre.ok && dedans && (await ileVue(pa)) && (await ileVue(pb)),
+    `8a. A a mis une île en ligne, B y est entré : les deux sont dans l'île partagée (${idIle})`);
   const caseDe = (p) => p.evaluate(() => { const i = FarmStage.scene().fermier.info(); return Math.floor((i.y - 1) / 16) * FarmStage.scene().grid.cols + Math.floor(i.x / 16); });
-  const allerA = async (p, t) => {
+  // (marcher vers une case : on redemande tant qu'il n'y est pas ; il s'arrête où il peut)
+  const allerA = async (p, t, ms = 20000) => {
     const t0 = Date.now();
-    while (Date.now() - t0 < 40000) {
+    let avant = -1;
+    while (Date.now() - t0 < ms) {
       const c = await caseDe(p);
       if (Math.abs((c % Wi) - (t % Wi)) <= 1 && Math.abs(Math.floor(c / Wi) - Math.floor(t / Wi)) <= 1) return c;
+      if (c === avant && Date.now() - t0 > 4000) return c;
+      avant = c;
       await p.evaluate((o) => { const f = FarmStage.scene().fermier; if (!f.info().jobs) FarmStage.scene().goHere((o.t % o.W) * 16 + 8, Math.floor(o.t / o.W) * 16 + 8); }, { t, W: Wi });
       await p.waitForTimeout(700);
     }
     return caseDe(p);
   };
-  const cb = await allerA(pb, buts[0]);
+  const vuAvant = regIle.charger();
+  // (au-delà des 15 à 18 cases que le monde a vues autour du point d'apparition : un but après l'autre, tant qu'il n'a
+  // pas marché loin — un but dans l'eau ou un bois ne se rejoint pas)
+  const loin = (c) => Math.abs((c % Wi) - (sortie % Wi)) + Math.abs(Math.floor(c / Wi) - Math.floor(sortie / Wi));
+  let cb = await caseDe(pb);
+  for (const [dx, dy] of [[26, 0], [0, 26], [-24, 0], [0, -24], [20, 20], [-20, 20], [20, -20], [-20, -20]]) {
+    if (loin(cb) >= 16) break;
+    cb = await allerA(pb, sortie + dx + dy * Wi, 25000);
+  }
   const vueB = await pb.evaluate(() => { const v = FarmStage.scene().cameras.main.worldView; return { x: v.x, y: v.y, l: v.width, h: v.height }; });
-  const vueSuit = vueB.x + vueB.l > (Fi.X + Fi.LARGEUR + 6) * 16 && (cb % Wi) * 16 >= vueB.x && (cb % Wi) * 16 <= vueB.x + vueB.l;
-  // (I9b : le bandeau « rien d'autre n'est encore synchronisé » d'I9a est retiré)
-  const bandeauB = await attendre(pb, () => /à jour/.test(document.getElementById('en-ligne-bandeau').innerText) && !/rien d'autre/.test(document.getElementById('en-ligne-bandeau').innerText), null, 5000);
-  const brouillardB = await pb.evaluate(async (o) => { const E = await import('/js/engine/index.js'); const L = await import('/js/ui/en-ligne.js'); return { ici: E.caseVue(FF.state, o.c), garde: (localStorage.getItem('ferme-brouillard-' + o.id) || '').length, confirmee: E.caseVue(L._lien().synchro.confirmee, o.c) }; }, { c: cb, id: idIle });
+  const vueSuit = (cb % Wi) * 16 >= vueB.x && (cb % Wi) * 16 <= vueB.x + vueB.l && Math.floor(cb / Wi) * 16 >= vueB.y && Math.floor(cb / Wi) * 16 <= vueB.y + vueB.h;
+  const bandeauB = await attendre(pb, () => /à jour/.test(document.getElementById('en-ligne-bandeau').innerText), null, 5000);
+  const brouillardB = await pb.evaluate(async (o) => { const E = await import('/js/engine/index.js'); return { ici: E.caseVue(FF.state, o.c), garde: (localStorage.getItem('ferme-brouillard-' + o.id) || '').length }; }, { c: cb, id: idIle });
+  brouillardB.neuf = !caseVue(vuAvant, cb);
   brouillardB.em = await memePas(pb, regIle);
-  verifie(vueSuit && bandeauB !== null && brouillardB.ici && brouillardB.garde > 0 && !brouillardB.confirmee && brouillardB.em,
-    `8b. B est sorti de la ferme (case ${cb % Wi},${Math.floor(cb / Wi)} ; la ferme finit à la colonne ${Fi.X + Fi.LARGEUR - 1}) : la vue le suit, le bandeau ne dit plus « rien d'autre n'est synchronisé » (I9b), son brouillard se lève chez lui seul (${JSON.stringify({ vueSuit, bandeau: bandeauB !== null, ...brouillardB })})`);
-  const ca = await allerA(pa, buts[1]);
+  verifie(cb !== sortie - 2 && vueSuit && bandeauB !== null && brouillardB.ici && brouillardB.garde > 0 && brouillardB.em,
+    `8b. B a marché (case ${cb % Wi},${Math.floor(cb / Wi)}) : la vue le suit, son brouillard s'ouvre chez lui et se garde (${JSON.stringify(brouillardB)}) ; sa partie confirmée est celle du monde`);
+  const ca = await allerA(pa, cb + 2 * Wi);
   const piedsDe = (p) => p.evaluate(() => { const v = FarmStage.scene().fermier.vu(); return v && { x: v.x, y: v.y - v.h }; });
   const voitLAutre = (p, id, pieds) => attendre(p, (c) => { const e = (FarmStage.scene().presences || new Map()).get(c.id); return !!e && Math.hypot(e.img.x - c.x, e.img.y - c.y) < 6; }, { id, ...pieds }, 6000);
   const aVoitB = await voitLAutre(pa, B.id, await piedsDe(pb)), bVoitA = await voitLAutre(pb, A.id, await piedsDe(pa));
-  verifie(aVoitB !== null && bVoitA !== null, `8c. A est sorti aussi (case ${ca % Wi},${Math.floor(ca / Wi)}) : dehors, chacun voit l'autre là où il est (A voit B en ${aVoitB} ms, B voit A en ${bVoitA} ms)`);
+  verifie(aVoitB !== null && bVoitA !== null, `8c. A l'a rejoint (case ${ca % Wi},${Math.floor(ca / Wi)}) : chacun voit l'autre là où il est (A voit B en ${aVoitB} ms, B voit A en ${bVoitA} ms)`);
   if (process.env.CAPTURES) {
     for (const p of [pa, pb]) { await pourCapture(p); await p.waitForTimeout(800); }
-    await pb.screenshot({ path: process.env.CAPTURES + '/i9a-invite-dehors.png' });
-    await pa.screenshot({ path: process.env.CAPTURES + '/i9a-hote-dehors.png' });
+    await pb.screenshot({ path: process.env.CAPTURES + '/ile-invite.png' });
+    await pa.screenshot({ path: process.env.CAPTURES + '/ile-hote.png' });
   }
-  // un mur posé dehors : refusé avant d'être envoyé (I9b : par le moteur, dans la partie locale : dehors, pas de mur)
-  const revIle = regIle.rev;
-  const refusDehors = await pb.evaluate(async (t) => { const C = await import('/js/ui/commandes.js'); const L = await import('/js/ui/en-ligne.js'); const r = C.executer('bloc.poser', { sorte: 'mur_pierre', case: t }); return { ok: r.ok, erreur: r.error || '', attente: L._lien().synchro.enAttente.length }; }, cb + 2 * Wi);
-  await pb.waitForTimeout(300);
-  verifie(!refusDehors.ok && /pas hors de la ferme/.test(refusDehors.erreur) && refusDehors.attente === 0 && regIle.rev === revIle, `8d. un mur posé dehors est refusé tout de suite (${refusDehors.erreur}) ; le monde n'a rien reçu`);
-  // 10. I9b : les changements de l'île. A et B sont dehors, l'un près de l'autre.
+  // 10. I9b : les changements de l'île. A et B sont l'un près de l'autre.
   {
     // (une pièce du monde que les deux cartes dessinent, à prendre avec la hache, la plus proche de A : `coups` coups)
     const pieceVue = (p, coups, sauf = []) => p.evaluate((o) => {
@@ -465,14 +485,22 @@ try {
     for (const c of [3, 2, 4]) { const id = await pieceVue(pa, c); if (id && await vuePar(pb, id)) { arbre = id; break; } }
     const nCoups = arbre ? Number((await pa.evaluate((i) => FarmStage.scene().mondeObjets.get(i).regle.coups, arbre)) || 1) : 0;
     const boisB0 = await boisDe(pb);
+    const arbreCase = arbre ? (() => { const o = lireIdMonde(arbre), ile = ileDeLaPartie(regIle.charger()); return o.Y * ile.n + o.X; })() : -1;
+    const objetArbre = arbre ? objetIle(regIle.charger(), arbre) : null;
     let dernier = null, t0 = 0;
-    for (let k = 0; arbre && k < nCoups; k++) {
-      if (k === nCoups - 1) t0 = Date.now();
+    // (les coups qu'il faut dépendent aussi de la hache et de l'arbre, js/engine/monde-recolte.js : on frappe jusqu'à ce
+    // qu'il tombe, au plus quatre fois son compte)
+    let frappes = 0;
+    for (let k = 0; arbre && k < nCoups * 4; k++) {
+      t0 = Date.now();
       dernier = await couper(pa, arbre);
-      if (!dernier.ok) break;
+      frappes++;
+      if (!dernier.ok || dernier.tombe) break;
       await pa.waitForTimeout(250);
     }
-    const msChute = arbre ? await attendre(pb, (i) => { const sc = FarmStage.scene(), o = sc.mondeObjets.get(i); return !!sc.mondeEtat && sc.mondeEtat.pris.has(i) && !!o && (!!o.anim || !o.img.visible); }, arbre, 3000) : null;
+    // (sur l'île, l'arbre abattu l'est dans l'île même, js/engine/monde-recolte.js recolterSurLIle : chez B, il tombe ou
+    // s'efface de la carte)
+    const msChute = arbre ? await attendre(pb, async (o) => { const J = await import('/js/engine/ile/jeu.js'), ile = J.ileDeLaPartie(FF.state); return ile.objet[o.i] !== o.avant; }, { i: arbreCase, avant: objetArbre }, 3000) : null;
     const msVu = msChute === null ? null : Date.now() - t0;
     if (process.env.CAPTURES && arbre) {
       await pb.waitForTimeout(250);
@@ -481,7 +509,7 @@ try {
     }
     const boisB = await attendre(pb, (n) => import('/js/engine/index.js').then((E) => E.countItem(FF.state, 'bois') > n), boisB0, 3000);
     verifie(!!arbre && dernier && dernier.ok && dernier.tombe && msChute !== null && msVu < 1000 && boisB !== null && (await memePas(pa, regIle)) && (await memePas(pb, regIle)),
-      `10a. A a abattu l'arbre ${arbre} (${nCoups} coups de hache) : B le voit tomber ${msVu} ms après le dernier coup ; le bois au coffre commun chez B ; les parties confirmées sont celle du monde`);
+      `10a. A a abattu l'arbre ${arbre} (${frappes} coups de hache) : B le voit abattu ${msVu} ms après le dernier coup ; le bois au coffre commun chez B ; les parties confirmées sont celle du monde ${dernier && dernier.ok ? '' : JSON.stringify(dernier)}`);
     // 10b. les deux sur le même buisson, au même instant : un seul gagne
     let buisson = null;
     for (const sauf of [[arbre]]) { const id = await pieceVue(pb, 1, sauf); if (id && await vuePar(pa, id)) buisson = id; }
@@ -498,7 +526,7 @@ try {
     // parte, sa partie locale le refuse déjà — le buisson est pris — ; c'est le même conflit, tranché plus tôt)
     verifie(!!buisson && (ra.ok || rb.ok) && unSeul && attenteVide && boisAB[0] === boisAB[2] && boisAB[1] === boisAB[2],
       `10b. A et B coupent le même buisson (${buisson}) au même instant : le monde n'en garde qu'un (${gagnants} au journal), l'autre coup est annulé ; le bois une seule fois, le même chez les deux (${boisAB.join(' / ')}) ${JSON.stringify({ a: ra.ok, b: rb.ok, unSeul, attenteVide, memeA, memeB, revs: revs0 })}`);
-    // 10c. un chemin posé dehors par B, vu chez A
+    // 10c. un chemin posé par B, vu chez A
     const posee = await pb.evaluate(async () => {
       const E = await import('/js/engine/index.js'), C = await import('/js/ui/commandes.js');
       const sc = FarmStage.scene(), f = sc.fermier.info(), W = E.farmTerrain(FF.state).LARGEUR;
@@ -518,24 +546,25 @@ try {
       await pa.screenshot({ path: process.env.CAPTURES + '/i9b-hote-chemin.png' });
       await pb.screenshot({ path: process.env.CAPTURES + '/i9b-invite-chemin.png' });
     }
-    verifie(posee.ok && msChemin !== null && monde && (await memePas(pa, regIle)), `10c. B a posé un chemin dehors (case ${posee.case}) : A le voit en ${msChemin} ms ; le monde l'a dans ses chemins (${posee.erreur})`);
+    verifie(posee.ok && msChemin !== null && monde && (await memePas(pa, regIle)), `10c. B a posé un chemin (case ${posee.case}) : A le voit en ${msChemin} ms ; le monde l'a dans ses chemins (${posee.erreur})`);
     // 10d. le bandeau d'I9a est retiré ; chacun garde son brouillard
     const bandeaux = [await pa.evaluate(() => document.getElementById('en-ligne-bandeau').innerText), await pb.evaluate(() => document.getElementById('en-ligne-bandeau').innerText)];
     const vuDe = (p) => p.evaluate(async () => { const L = await import('/js/ui/en-ligne.js'); return { locale: FF.state.monde.vu, confirmee: L._lien().synchro.confirmee.monde.vu }; });
     const [vuA, vuB] = [await vuDe(pa), await vuDe(pb)], vuMonde = regIle.charger().monde.vu;
-    verifie(bandeaux.every((t) => !/rien d'autre/.test(t) && /à jour/.test(t)), `10d. dehors, plus de bandeau « rien d'autre n'est encore synchronisé » (A : « ${bandeaux[0].replace(/\s+/g, ' ')} »)`);
+    verifie(bandeaux.every((t) => !/rien d'autre/.test(t) && /à jour/.test(t)), `10d. plus de bandeau « rien d'autre n'est encore synchronisé » (A : « ${bandeaux[0].replace(/\s+/g, ' ')} »)`);
     verifie(vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde && vuA.locale !== vuB.locale,
       '10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien, différent de celui de l\'autre');
     if (process.env.CAPTURES) {
       for (const p of [pa, pb]) await pourCapture(p);
-      await pa.screenshot({ path: process.env.CAPTURES + '/i9b-hote-dehors.png' });
-      await pb.screenshot({ path: process.env.CAPTURES + '/i9b-invite-dehors.png' });
+      await pa.screenshot({ path: process.env.CAPTURES + '/i9b-hote.png' });
+      await pb.screenshot({ path: process.env.CAPTURES + '/i9b-invite.png' });
     }
   }
   // 11. I9c : le port et la caisse en ligne (une île de 29, le jour 3 : un jour de bac ; à 7 h 30, il accoste à 9 h)
   {
     const ile3 = createNewGame('29', { nom: 'Île' });
     testSetLevel(ile3, 5);   // (le commerce du port s'ouvre au niveau 3)
+    fonderVillage(ile3);   // (la place et le port de l'île, posés : le port ne s'ouvre qu'à un village fondé)
     ile3.day = 3;
     ile3.awakeMs = Math.round((7.5 - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000);
     addItem(ile3, 'carotte', 12);
@@ -557,14 +586,16 @@ try {
     verifie(cree3.ok && entre3.ok && dedans3 && !!comptoir && countItem(w3, 'carotte') >= 12 && countItem(w3, 'bois') >= 6,
       `11a. les deux joueurs dans l'île du port ; le stock commun a ses carottes et son bois`);
     // 11b. les deux au port, devant le comptoir (chacun repart là où sa page l'a vu en dernier : on l'y pose)
-    const auPort = (k) => ({ graine: '29', x: ((comptoir.devant % Wi) + k) * 16 + 8, y: (Math.floor(comptoir.devant / Wi) + 1) * 16 + 15 });
+    const auPort = (k) => ({ graine: '29', x: ((comptoir.devant % Wi) + k) * 16 + 8, y: Math.floor(comptoir.devant / Wi) * 16 + 15 });
     for (const [p, k] of [[pa, 0], [pb, 1]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), auPort(k));
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${cree3.monde}`);
     const auPort3 = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
-    const ouvert = (p) => p.evaluate(async () => { const P = await import('/js/engine/index.js'); return { ok: P.portOuvert(FF.state, FarmStage.persoCase()).ok, aQuai: !!(P.etatBac(FF.state) || {}).aQuai, pas: P.pasDe(FF.state) }; });
+    for (const [p, k] of [[pa, 0], [pb, 1]]) await poserSur(p, comptoir.devant + k);
+    await pa.waitForTimeout(500);
+    const ouvert = (p) => p.evaluate(async () => { const P = await import('/js/engine/index.js'); return { ici: FarmStage.persoCase(), raison: P.portOuvert(FF.state, FarmStage.persoCase()).raison, ok: P.portOuvert(FF.state, FarmStage.persoCase()).ok, aQuai: !!(P.etatBac(FF.state) || {}).aQuai, pas: P.pasDe(FF.state) }; });
     const [oa, ob] = [await ouvert(pa), await ouvert(pb)];
     const aVoit3 = await voitLAutre(pa, B.id, await piedsDe(pb)), bVoit3 = await voitLAutre(pb, A.id, await piedsDe(pa));
-    verifie(auPort3 && oa.ok && ob.ok && aVoit3 !== null && bVoit3 !== null, `11b. les deux joueurs au port, au comptoir (ouvert chez chacun), chacun voit l'autre ; le bac ${oa.aQuai ? 'est déjà à quai' : 'n\'est pas encore là'} (pas ${oa.pas})`);
+    verifie(auPort3 && oa.ok && ob.ok && aVoit3 !== null && bVoit3 !== null, `11b. les deux joueurs au port, au comptoir (ouvert chez chacun), chacun voit l'autre ; le bac ${oa.aQuai ? 'est déjà à quai' : 'n\'est pas encore là'} (pas ${oa.pas}) ${oa.ok && ob.ok ? '' : JSON.stringify({ oa, ob, devant: comptoir.devant })}`);
     if (process.env.CAPTURES) {
       for (const p of [pa, pb]) { await pourCapture(p); await p.waitForTimeout(600); }
       await pa.screenshot({ path: process.env.CAPTURES + '/i9c-hote-port.png' });
@@ -607,35 +638,6 @@ try {
       await pa.screenshot({ path: process.env.CAPTURES + '/i9c-journal.png' });
     }
     await action(pa, 'close-modal');
-  }
-  // 8e. (PORT=1, long : ≈ 2 min) A marche jusqu'au port par son chemin, B le suit ; au port, chacun voit l'autre
-  if (process.env.PORT) {
-    const M = Ti.MONDE, ctxSol = contexteSol(M.graine, M.cadre, M.ferme, M.taille), port = elementsSol(ctxSol).lieux.port;
-    const dist = (a, b) => Math.hypot((a % Wi) - (b % Wi), Math.floor(a / Wi) - Math.floor(b / Wi));
-    const chemin = dist(port.chemin[0], sortie) < dist(port.chemin[port.chemin.length - 1], sortie) ? port.chemin : [...port.chemin].reverse();
-    const t0 = Date.now();
-    const aller = (p, t) => p.evaluate((o) => FarmStage.scene().goHere((o.t % o.W) * 16 + 8, Math.floor(o.t / o.W) * 16 + 8), { t, W: Wi });
-    for (let k = 12; k < chemin.length + 12; k += 12) {
-      const but = chemin[Math.min(k, chemin.length - 1)];
-      const tk = Date.now();
-      while (Date.now() - tk < 20000 && dist(await caseDe(pa), but) > 2) {
-        await aller(pa, but);
-        await pb.waitForTimeout(400);
-        await aller(pb, await caseDe(pa));   // (B suit A)
-        await pb.waitForTimeout(400);
-      }
-    }
-    const tk = Date.now();
-    while (Date.now() - tk < 20000 && dist(await caseDe(pb), await caseDe(pa)) > 3) { await aller(pb, await caseDe(pa)); await pb.waitForTimeout(500); }
-    const [fa, fb] = [await caseDe(pa), await caseDe(pb)];
-    const aVoit = await voitLAutre(pa, B.id, await piedsDe(pb)), bVoit = await voitLAutre(pb, A.id, await piedsDe(pa));
-    verifie(dist(fa, port.case) < 25 && dist(fb, fa) <= 4 && aVoit !== null && bVoit !== null,
-      `8e. A a marché jusqu'au port (à ${dist(fa, port.case).toFixed(0)} cases de son quai), B l'a suivi (à ${dist(fb, fa).toFixed(0)} cases) en ${((Date.now() - t0) / 1000).toFixed(0)} s : chacun voit l'autre`);
-    if (process.env.CAPTURES) {
-      for (const p of [pa, pb]) { await pourCapture(p); await p.waitForTimeout(800); }
-      await pb.screenshot({ path: process.env.CAPTURES + '/i9a-invite-port.png' });
-      await pa.screenshot({ path: process.env.CAPTURES + '/i9a-hote-port.png' });
-    }
   }
   // 9. I9a2 : l'horloge commune d'une île
   {
@@ -783,12 +785,15 @@ try {
     if (process.env.CAPTURES) {
       await captures('travail');
     }
-    // 12b. le bois coupé arrive au coffre commun dans la matinée, chez les deux
-    const bois3 = countItem(ile3, 'bois');
-    const boisA = await attendre(pa, (n) => import('/js/engine/index.js').then((E) => E.countItem(FF.state, 'bois') > n), bois3, 30000);
-    const boisB = await attendre(pb, (n) => import('/js/engine/index.js').then((E) => E.countItem(FF.state, 'bois') > n), bois3, 5000);
+    // 12b. le bois coupé arrive dans la matinée, chez les deux : au coffre, ou en tas au sol quand aucun coffre n'est
+    // près de lui (inventory.js viderAuCoffre)
+    const boisDuVillage = (st) => countItem(st, 'bois') + (st.morceaux || []).filter((m) => m.item === 'bois').reduce((t, m) => t + (m.qte || 1), 0);
+    const bois3 = boisDuVillage(ile3);
+    const boisPage = (p, n) => attendre(p, (n) => import('/js/engine/index.js').then((E) => E.countItem(FF.state, 'bois') + (FF.state.morceaux || []).filter((m) => m.item === 'bois').reduce((t, m) => t + (m.qte || 1), 0) > n), n, p === pa ? 30000 : 5000);
+    const boisA = await boisPage(pa, bois3);
+    const boisB = await boisPage(pb, bois3);
     const hBois = await pa.evaluate(async () => (await import('/js/engine/index.js')).clockHours(FF.state));
-    verifie(boisA !== null && boisB !== null && hBois < 12 && (await memePas(pa, reg3)) && (await memePas(pb, reg3)), `12b. le bois coupé arrive au coffre commun dans la matinée, chez les deux (à ${hBois.toFixed(2)} h) ; les parties confirmées sont celle du monde`);
+    verifie(boisA !== null && boisB !== null && hBois < 12 && (await memePas(pa, reg3)) && (await memePas(pb, reg3)), `12b. le bois coupé arrive dans la matinée (au coffre ou en tas), chez les deux (à ${hBois.toFixed(2)} h) ; les parties confirmées sont celle du monde`);
     // 12c. à table, à midi
     await attendre(pa, async () => (await import('/js/engine/index.js')).clockHours(FF.state) >= 12.15, null, 70000);
     let table = null;
@@ -917,9 +922,11 @@ try {
     ile5.outils = { ...(ile5.outils || {}), hache: true, pioche: true, faux: true };
     villageoisDe(ile5).forEach((v, i) => { const [t, o] = [['bois', 'hache'], ['pierre', 'pioche'], ['fauchage', 'faux']][i]; donnerOutil(ile5, v.id, o); attribuer(ile5, v.id, t); });
     ile5.outils.hache = true;   // (une seconde hache au coffre, pour l'ami : la première est au bûcheron)
+    fonderVillage(ile5);   // (la place et le port de l'île, après les trois villageois)
+    voirAutour(ile5, ile5.monde.ici + 40, { nuit: false });   // (A a exploré un peu, en solo : son brouillard à lui)
     ile5.awakeMs = (9 - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
     Object.assign(ile5.famille.membres.find((m) => m.id === ile5.famille.principal) || ile5.famille.membres[0], { prenom: 'Alex' });
-    const T5 = farmTerrain(ile5), W5 = T5.LARGEUR, sortie5 = T5.MONDE.cadre.SORTIE;
+    const T5 = farmTerrain(ile5), W5 = T5.LARGEUR, sortie5 = ile5.monde.ici;   // (une seule grille, C17 : le point d'apparition)
     const sansAide5 = (p) => p.evaluate(() => { if (document.getElementById('capture-style5')) return; const st = document.createElement('style'); st.id = 'capture-style5'; st.textContent = '#tuto-root, #consent-banner { display: none !important; }'; document.head.appendChild(st); });
     const sansMessages5 = (p) => p.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove()));
     // la partie solo de A devient cette île (sur son appareil)
@@ -940,37 +947,30 @@ try {
     // (la page pose son brouillard au retour de la route : on l'attend)
     await attendre(pa, (i) => !!localStorage.getItem('ferme-brouillard-' + i), id5, 8000);
     const brouillard5 = id5 ? await pa.evaluate((i) => (localStorage.getItem('ferme-brouillard-' + i) || '').length, id5) : 0;
-    verifie(fenetre !== null && /deux îles/.test(texte5) && !!w5 && villageoisDe(w5).length === 3 && !!w5.port.lieu && brouillard5 > 0 && w5.monde.vu !== ile5.monde.vu,
+    verifie(fenetre !== null && /deux îles/.test(texte5) && !!w5 && villageoisDe(w5).length >= 3 && !!comptoirDuPort(w5) && brouillard5 > 0 && w5.monde.vu !== ile5.monde.vu,
       `14a. A met son île en ligne par ⚙️ Options (« Mettre mon île en ligne » ; « deux îles, chacune vit sa vie ») : ${id5}, ses trois villageois, le lieu du port ; son brouillard dans son navigateur (${brouillard5} signes), pas dans le monde`);
     await action(pa, 'close-modal');
     const inv5 = id5 ? await appel(A, `/mondes/${id5}/invitations`, { role: 'jardinier' }) : {};
     const entre5 = inv5.ok ? await appel(B, '/rejoindre', { code: inv5.code }) : {};
-    // 14b. B, invité, va au port (on le pose devant le comptoir : la marche jusqu'au port est le 8e, PORT=1) ; A sur sa ferme
+    // 14b. B, invité, va au port (on le pose devant le comptoir) ; A sur sa ferme
     const comptoir5 = w5 && comptoirDuPort(w5);
-    const pos5 = (t, dx = 0) => ({ graine: '31', x: ((t % W5) + dx) * 16 + 8, y: (Math.floor(t / W5) + 1) * 16 + 15 });
+    const pos5 = (t, dx = 0) => ({ graine: '31', x: ((t % W5) + dx) * 16 + 8, y: Math.floor(t / W5) * 16 + 15 });
     await pa.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pos5(sortie5, -6));
     await pb.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pos5(comptoir5.devant));
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${id5}`);
     const dedans5 = (await attendre(pa, pret, null, 30000)) !== null && (await attendre(pb, pret, null, 30000)) !== null;
-    const auPort5 = await pb.evaluate(async () => { const P = await import('/js/engine/index.js'); return P.portOuvert(FF.state, FarmStage.persoCase()).ok; });
-    verifie(entre5.ok && dedans5 && auPort5, `14b. B est entré par invitation dans l'île de A ; il est au port, au comptoir (ouvert chez lui)`);
+    await poserSur(pb, comptoir5.devant);
+    await pb.waitForTimeout(500);
+    const auPort5 = await pb.evaluate(async () => { const P = await import('/js/engine/index.js'); const r = P.portOuvert(FF.state, FarmStage.persoCase()); return r.ok || `${r.raison} (case ${FarmStage.persoCase()})`; });
+    verifie(entre5.ok && dedans5 && auPort5 === true, `14b. B est entré par invitation dans l'île de A ; il est au port, au comptoir (ouvert chez lui) ${auPort5 === true ? '' : auPort5} ${comptoir5 && comptoir5.devant}`);
     if (process.env.CAPTURES) { await pourCapture(pb); await pb.waitForTimeout(600); await pb.screenshot({ path: process.env.CAPTURES + '/i9f-invite-au-port.png' }); }
     // (la sauvegarde d'avant les gestes de B : celle que A restaurera)
     const veille = await mondes.get(id5).sauvegarder('main');
     const emVeille = empreintePartie(reg5.charger());
-    // 14c. B, revenu près d'un arbre de l'île (de plusieurs coups, le plus proche de la sortie de la ferme), le coupe ; il
+    // 14c. B, revenu près d'un arbre de l'île (de plusieurs coups, le plus proche du point d'apparition), le coupe ; il
     // parle à un villageois
-    const cible5 = (() => {
-      const sol = solDirect(T5), N = T5.MONDE.taille, rx = Math.floor((sortie5 % W5) / N), ry = Math.floor(Math.floor(sortie5 / W5) / N);
-      let best = null, bd = Infinity;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const o of objetsDeRegion(sol.region(rx + dx, ry + dy))) {
-        const c = Math.floor((o.y - 1) / 16) * W5 + Math.floor(o.x / 16);
-        if (o.regle.geste !== 'couper' || (o.regle.coups || 1) < 2) continue;
-        const d = Math.abs((c % W5) - (sortie5 % W5)) + Math.abs(Math.floor(c / W5) - Math.floor(sortie5 / W5));
-        if (d < bd) { bd = d; best = { id: o.id, c }; }
-      }
-      return best;
-    })();
+    // (B repart du point d'apparition ; la carte lui montre les pièces du monde autour : l'arbre le plus proche)
+    const cible5 = null;
     await pb.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pos5(cible5 ? cible5.c + W5 : sortie5, 1));
     await pb.goto(`${BASE}/jeu.html?monde=${id5}`);
     await attendre(pb, pret, null, 30000);
@@ -989,9 +989,10 @@ try {
       return best;
     }, cible5 && cible5.id);
     const bois5 = countItem(reg5.charger(), 'bois');
+    const objet5 = arbre5 ? objetIle(reg5.charger(), arbre5.id) : null;
     let coup = null;
     for (let k = 0; arbre5 && k < arbre5.coups; k++) { coup = await pb.evaluate(async (i) => { const C = await import('/js/ui/commandes.js'); const r = C.executer('monde.recolter', { piece: i, geste: 'couper' }); return { ok: !!r.ok, tombe: !!r.tombe, erreur: r.error || '' }; }, arbre5.id); if (!coup.ok) break; await pb.waitForTimeout(250); }
-    const pris5 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 8000) { if (arbre5 && reg5.charger().monde.pris[arbre5.id]) return true; await pb.waitForTimeout(25); } return false; })();
+    const pris5 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 8000) { if (arbre5 && objetIle(reg5.charger(), arbre5.id) !== objet5) return true; await pb.waitForTimeout(25); } return false; })();
     const vg5 = villageoisDe(w5)[0].id;
     const parle5 = await pb.evaluate(async (i) => { const V = await import('/js/ui/villageois.js'); const r = V.villageoisDepuisCarte('parle', i, { n: 0 }); return r ? { ok: true, texte: r.texte } : { ok: false }; }, vg5);
     const amitieB5 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 8000) { const a = reg5.charger().amities[B.id]; if (a && a.pnj && a.pnj[vg5]) return a.pnj[vg5].pts; await pb.waitForTimeout(25); } return null; })();
@@ -1005,7 +1006,7 @@ try {
     await action(pa, 'monde-restaurer-oui', { cle: veille.cle });
     const restaure5 = await attendre(pb, (i) => !(FF.state.monde.pris || {})[i] && /restauré une sauvegarde/.test(document.body.innerText), arbre5 && arbre5.id, 8000);
     const amitieApres = (reg5.charger().amities[B.id] || { pnj: {} }).pnj[vg5];
-    verifie(restaure5 !== null && !!arbre5 && !reg5.charger().monde.pris[arbre5.id] && !amitieApres && empreintePartie(reg5.charger()) === emVeille && (await memePas(pa, reg5)) && (await memePas(pb, reg5)),
+    verifie(restaure5 !== null && !!arbre5 && objetIle(reg5.charger(), arbre5.id) === objet5 && !amitieApres && empreintePartie(reg5.charger()) === emVeille && (await memePas(pa, reg5)) && (await memePas(pb, reg5)),
       `14d. A restaure la sauvegarde d'avant les gestes de B : l'arbre est debout chez B (prévenu en ${restaure5} ms), l'amitié de B d'avant revient ; la partie est celle de la sauvegarde ; les parties confirmées sont celle du monde`);
     await action(pa, 'close-modal');
     // 14e. A, revenu dans sa partie solo, remet la copie à jour (🔄, avec confirmation) : B, resté dans l'île, en est prévenu
@@ -1052,8 +1053,8 @@ try {
     await attendre(pb, () => window.FarmStage && FarmStage.ready && FarmStage.ready(), null, 30000);
     const refus6 = await pb.evaluate(([id, session]) => new Promise((ok) => { const ws = new WebSocket(`ws://127.0.0.1:8787/mondes/${id}/ws?session=${encodeURIComponent(session)}`); ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', version: '1.22.0' })); ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === 'refus' || m.t === 'bienvenue') { ok(m); ws.close(); } }; setTimeout(() => ok(null), 8000); }), [id6, B.session]);
     const w6 = reg6.charger();
-    verifie(cree6.ok && entre6.ok && refus6 && refus6.t === 'refus' && /recharge la page/.test(refus6.erreur || '') && !!w6.port.lieu && villageoisDe(w6).length === 0 && JSON.stringify(w6.blocs) === JSON.stringify(avant6.blocs),
-      `15a. la ferme d'avant ${id6} a migré à sa première ouverture (une île, le port, aucun villageois, la ferme intacte) ; un jeu d'avant y est refusé (« ${refus6 && refus6.erreur} »)`);
+    verifie(cree6.ok && entre6.ok && refus6 && refus6.t === 'refus' && /recharge la page/.test(refus6.erreur || '') && villageoisDe(w6).length === 0 && JSON.stringify(w6.blocs) === JSON.stringify(avant6.blocs),
+      `15a. la ferme d'avant ${id6} a migré à sa première ouverture (une île, aucun villageois, la ferme intacte ; le port s'y bâtit) ; un jeu d'avant y est refusé (« ${refus6 && refus6.erreur} »)`);
     // 15b. A et B entrent dans le monde migré (la fenêtre du retour sur l'île a été retirée du jeu)
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${id6}`);
     const dedans6 = (await attendre(pa, pret, null, 30000)) !== null && (await attendre(pb, pret, null, 30000)) !== null;

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Tests du moteur : la partie sur l'île de 300 × 300 (js/engine/ile/jeu.js ; docs/jeu.md).
    Une partie neuve s'installe sur l'île (C17 : l'île devient la
-   ferme ; C18 : rien de bâti, une tente à poser ; C19 : pas de jeu en ligne) ; le terrain de la ferme vient
+   ferme ; C18 : rien de bâti, une tente à poser ; C19 : le jeu en ligne ouvert) ; le terrain de la ferme vient
    de l'île et suit ses changements ; l'île se garde dans la partie et s'y relit ; la tente posée fait dormir
    la famille.
    Lancer seul : node --test tests/engine/ile-partie.test.mjs (ou node tests/run-tests.mjs ile-partie).
@@ -23,13 +23,14 @@ import {
   ileDeLaPartie,
   terrainDeLIle,
 } from '../../js/engine/ile/jeu.js';
+import { recolterPieceMonde, refusPieceMonde } from '../../js/engine/monde-recolte.js';
 import { scytheGrass } from '../../js/engine/outils.js';
 
 const N = ILE.TAILLE;
 const DEPART = indice(ILE.APPARITION.x, ILE.APPARITION.y);
 const lettre = (T, t) => T.LIGNES[Math.floor(t / T.LARGEUR)][t % T.LARGEUR];
 
-test('une partie neuve sur l’île : l’île, le personnage au point d’apparition, rien de bâti, une tente, pas en ligne', () => {
+test('une partie neuve sur l’île : l’île, le personnage au point d’apparition, rien de bâti, une tente ; le jeu en ligne ouvert', () => {
   const s = createNewGame(7);
   assert.equal(estPartieIle(s), true);
   assert.deepEqual(verifierIle(ileDeLaPartie(s)), []);
@@ -37,7 +38,7 @@ test('une partie neuve sur l’île : l’île, le personnage au point d’appar
   assert.deepEqual(s.blocs, {});
   assert.deepEqual(s.potager.parcelles, []);
   assert.equal(countItem(s, 'tente'), DATA.ILE.PARTIE.INVENTAIRE.tente);
-  assert.equal(enLigneOuvert(), false, 'le jeu en ligne est suspendu (C19)');
+  assert.equal(enLigneOuvert(), true, "le jeu en ligne est ouvert sur l'île");
   // la même graine, la même île
   assert.deepEqual(ileDeLaPartie(createNewGame(7)).objet, ileDeLaPartie(s).objet);
   assert.notDeepEqual(ileDeLaPartie(createNewGame(8)).objet, ileDeLaPartie(s).objet);
@@ -118,4 +119,17 @@ test('l’herbe haute pousse sur l’île : des touffes sur l’herbe, la faux l
   const r = scytheGrass(s, T.HERBES[cases[0]][0]);
   assert.ok(r.ok, r.error);
   assert.equal(scytheGrass(s, T.HERBES[cases[0]][0]).ok, false, 'déjà fauchée');
+});
+
+test('en ligne, une pièce de l’île se prend partout : sa « ferme » couvre toute la carte (C17), le rectangle ne la refuse pas', () => {
+  const s = createNewGame('29', { nom: 'Île' });
+  const T = farmTerrain(s);
+  assert.ok(T.FERME.LARGEUR >= T.LARGEUR && T.FERME.HAUTEUR >= T.HAUTEUR, 'la ferme est l’île entière');
+  s.outils = { ...(s.outils || {}), hache: true };
+  // (un ajonc de l'île de 29, que le test à deux coupe en ligne : tests/deux-joueurs.mjs, 10b)
+  const id = 'ajonc:2298,2239';
+  assert.equal(refusPieceMonde(s, id), null);
+  const r = recolterPieceMonde(s, id, { geste: 'couper' });
+  assert.ok(r.ok && r.tombe, r.error || 'l’ajonc tombe');
+  assert.ok(countItem(s, 'bois') > 0, 'le bois au coffre');
 });

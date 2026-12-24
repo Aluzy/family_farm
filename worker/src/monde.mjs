@@ -68,6 +68,7 @@ import {
   poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
 } from '../../js/engine/index.js';
 import { garderIle } from '../../js/engine/ile/jeu.js';
+import { vuInitial } from '../../js/engine/monde-vu.js';
 
 export const MONDE = {
   JOURNAL_GARDE: 500,       // révisions gardées dans le journal avant le dernier instantané (le rattrapage)
@@ -231,15 +232,18 @@ const SECRET_RE = /^[A-Za-z0-9_-]{32}$/;
 // La copie d'une île (I9f ; la ferme seule d'E-8 est retirée depuis la bascule, I9h) : elle garde ce qui a été pris
 // dehors (et le jour où cela revient) et les régions vues du monde (là où l'on repousse) ; les chemins et les rails posés
 // (dehors), les liens du village (voisins) restent aussi. Le brouillard du propriétaire (monde.vu) part dans son
-// navigateur (js/ui/compte.js, comme celui des invités, I9a) : la copie garde le vu des régions de sa ferme, celui que
-// chacun a en entrant. Ce qu'une partie d'avant gardait des voisinages d'avant (state.monde.habitants, hameaux, les
+// navigateur (js/ui/compte.js, comme celui des invités, I9a) : la copie garde le vu des régions de sa ferme (sur l'île,
+// le cercle de vue autour du point d'apparition), celui que chacun a en entrant. Ce qu'une partie d'avant gardait des voisinages d'avant (state.monde.habitants, hameaux, les
 // fêtes, les secrets) ne part pas en ligne. Le personnage, s'il était hors de la ferme, y revient.
 export const GRAND_MONDE_ILE = ['habitants', 'hameaux'];
 export function elaguer(s) {
   const m = s.monde && typeof s.monde === 'object' ? s.monde : {};
   for (const k of GRAND_MONDE_ILE) delete m[k];
-  const T = farmTerrain(s);
-  m.vu = vuDesRegions(T, regionsFerme(T));
+  const T = farmTerrain(s), F = T.FERME;
+  // (l'île est une seule grille, C17 : sa « ferme » couvre toute la carte ; le vu de ses régions serait l'île entière,
+  // sans brouillard : chacun y entre avec le cercle de vue autour du point d'apparition, comme une partie neuve)
+  const ileEntiere = !!F && F.LARGEUR >= T.LARGEUR && F.HAUTEUR >= T.HAUTEUR;
+  m.vu = ileEntiere ? vuInitial(T, Number.isInteger(m.ici) ? m.ici : null) : vuDesRegions(T, regionsFerme(T));
   delete s.fetes;     // (V-4 : les fêtes des hameaux d'avant)
   delete s.secrets;   // (D-2 : les secrets du monde d'avant)
   m.but = null;

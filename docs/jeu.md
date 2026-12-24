@@ -1194,16 +1194,25 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
 
 ## 11. Le jeu en ligne
 
-Le jeu en ligne est **suspendu sur l'île** (C19 ; `ILE.PARTIE.EN_LIGNE` = `false`) : caché et débranché, **son code
-est gardé** (le serveur `worker/`, `js/engine/temps-monde.js`, `roles.js`, `synchro`…). Ce qu'il était, et ce qu'il
-redeviendrait :
+Le jeu en ligne est **ouvert sur l'île** (C19 ; `ILE.PARTIE.EN_LIGNE` = `true`) : le serveur `worker/`,
+`js/engine/temps-monde.js`, `roles.js`, la synchro. ⚙️ Options › Jeu en ligne › « Mettre mon île en ligne » : une copie
+de l'île part en ligne, la partie solo reste sur l'appareil (deux îles, chacune vit sa vie, sauf si l'on remet la copie à
+jour) ; les amis y viennent par invitation.
 
-- le monde partagé est **l'île entière** du propriétaire (D9), où les invités co-construisent et produisent ;
-- **l'horloge est commune** (D13) : le serveur fait avancer le temps tant qu'un joueur est connecté ;
-- **la caisse est commune** (D14) ; chacun porte sa charge ;
+- le monde partagé est **l'île entière** du propriétaire (D9), une seule grille (C17) : les invités y bâtissent, y
+  récoltent et y coupent comme lui ; un arbre abattu l'est dans l'île même (sa souche, ou rien), chez tous ;
+- **le brouillard reste à chacun** : la copie en ligne repart du cercle de vue autour du point d'apparition (comme une
+  partie neuve) ; ce que chacun découvre se garde dans son navigateur ;
+- **l'horloge est commune** (D13) : le serveur fait avancer le temps tant qu'un joueur est connecté ; la nuit file
+  quand tous sont couchés ;
+- **la caisse est commune** (D14), le coffre commun aussi ; chacun porte son sac ;
 - le propriétaire attribue les tâches et décide des commerces, il peut déléguer (D15, la grille des rôles :
   `js/engine/roles.js`) ;
-- les traits découverts sont communs (D18).
+- les traits découverts sont communs (D18) ; l'amitié avec un villageois est à chacun.
+
+Ce qui n'est pas encore en ligne (le geste est refusé, « il viendra bientôt ») : les gestes de `PAS_ENCORE_ILE` dans
+`js/ui/en-ligne.js` (envoyer ou abandonner le projet de vocation). Le test de bout en bout à deux navigateurs, avec le
+vrai serveur : `node tests/deux-joueurs.mjs` (`CAPTURES=<dossier>` pour les captures).
 
 Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vérifier avec
 `npx esbuild worker/src/index.js --bundle --format=esm --outfile=/dev/null --log-level=error --loader:.html=text`.
@@ -1298,7 +1307,7 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 | C3 | entièrement modifiable |
 | C4 | toutes les espèces végétales à l'état sauvage, avec un minimum chacune |
 | C5 | le jeu repart de zéro : les parties d'avant ne se lisent plus |
-| C6 | « le jeu en ligne peut disparaître » : **non**, il est suspendu et son code gardé (C19) |
+| C6 | « le jeu en ligne peut disparaître » : **non**, il a été suspendu puis rouvert sur l'île (C19) |
 | C7 | marais, falaise, montagne et sommet retirés ; six biomes |
 | C8 | ni ferme ni port placés : le joueur les bâtit |
 | C9 | générée une fois, puis enregistrée |
@@ -1311,7 +1320,7 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 | C16 | un seul tournesol : la culture |
 | C17 | l'île devient la ferme |
 | C18 | on arrive avec une tente, rien de bâti |
-| C19 | le jeu en ligne est fermé sur l'île |
+| C19 | le jeu en ligne, un temps fermé sur l'île, y est **rouvert** (§ 11) |
 
 **L'île à bâtir (D, l'ancien `ile.md`)** :
 
@@ -1325,12 +1334,12 @@ Les commentaires du code citent ces identifiants ; leur texte d'origine est dans
 | D6 | des traits, sans mimiques | en vigueur |
 | D7 | migration des parties en cours | **remplacée** par C5 |
 | D8 | un chemin modifiable vers le port | le chemin est fait de blocs que le joueur pose ; plus de tronçon ni de dehors |
-| D9 | en ligne, le monde partagé est l'île entière | suspendu (C19) |
+| D9 | en ligne, le monde partagé est l'île entière | en vigueur (rouvert, C19) |
 | D10 | « le grand monde reste » | **remplacée** : le grand monde est retiré, l'île le remplace |
 | D11 | la vente au port n'est pas bornée | en vigueur |
 | D12 | la part, l'outil de la tâche, les foyers, les plants sauvages | l'outil et les foyers en vigueur ; la part en nature **remplacée** par le salaire (E11) |
-| D13 | en ligne, l'horloge est commune | suspendu (C19) |
-| D14 | en ligne, la caisse est commune | suspendu (C19) |
+| D13 | en ligne, l'horloge est commune | en vigueur (rouvert, C19) |
+| D14 | en ligne, la caisse est commune | en vigueur (rouvert, C19) |
 | D15 | le joueur attribue les tâches et décide des commerces | en vigueur |
 | D16 | la pierre de lune n'a plus d'effet magique | en vigueur ; les effets de la lune sur les cultures restent |
 | D17 | le transport vers le port est le métier de villageois | **retirée** : la tournée et la charrette du village sont retirées |
@@ -1353,7 +1362,6 @@ village ; E15 et E17 les projets ; E16 les dons.
   par la bourse du village (§ 9.6). Les garder distincts ou les fondre.
 - **Le bac** n'est pas montré sur l'île (sa scène d'avant est retirée) ; il n'y apporte plus de commandes.
 - **Les pénalités** : toutes coupées (la péremption et l'usure, retirées) ; à décider si l'une revient.
-- **Le jeu en ligne** : le rouvrir sur l'île ou retirer son code.
 - **La troisième vocation**.
 - **Le test sans aide** (`docs/test-utilisateur.md`) n'a pas été passé.
 
