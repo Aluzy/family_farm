@@ -9,58 +9,101 @@ import { gainActionXp } from './levels.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
 import { etatEtable, etatPoulailler, etatSilo } from './blocs.js';
 
-/* ---------- Lot 4 : Silo et blé ---------- */
+/* ---------- Lot 4 : Silo et blé ; le grenier de tous les grains ---------- */
 
-// Le blé du Silo est un nombre à part (state.silo.ble) ;
-// le surplus vit dans l'inventaire (un aliment frais, voir items.json) et ne se
-// range pas au frigo. Le blé se prend donc d'abord dans
-// l'inventaire, et le Silo se remplit dès qu'il a de la place (fillSilo).
+// Le Silo est le grenier des grains (DATA.SILO.GRAINS : le blé, le riz, les graines de tournesol, le houblon) : le blé
+// y est un nombre à part (state.silo.ble), les autres dans state.silo.grains ; tous partagent sa place (etatSilo,
+// blocs.js : tant de grains par bloc de silo posé), sans pile de 99. Le surplus vit dans l'inventaire. Un grain se prend
+// d'abord dans l'inventaire, puis au Silo, et le Silo se remplit dès qu'il a de la place (fillSilo, la nuit).
 // Les quantités sont entières : 1 blé nourrit 2 poules (voir feedHen).
 
-// Tant de blés par bloc de silo posé (etatSilo, blocs.js).
+export const estGrain = (item) => (DATA.SILO.GRAINS || [DATA.SILO.ITEM]).includes(item);
+
+function grainsDu(state) {
+  const s = state.silo;
+  if (!s.grains || typeof s.grains !== 'object') s.grains = {};
+  return s.grains;
+}
+
+// Combien le Silo garde de `item` (0 : ce n'est pas un grain).
+export function auSilo(state, item) {
+  if (!state.silo || !estGrain(item)) return 0;
+  if (item === DATA.SILO.ITEM) return state.silo.ble || 0;
+  return Math.max(0, Number((state.silo.grains || {})[item]) || 0);
+}
+
+function poserAuSilo(state, item, n) {
+  if (item === DATA.SILO.ITEM) state.silo.ble = Math.max(0, (state.silo.ble || 0) + n);
+  else {
+    const g = grainsDu(state), v = Math.max(0, (Number(g[item]) || 0) + n);
+    if (v > 0) g[item] = v;
+    else delete g[item];
+  }
+}
+
+// Ce que le Silo garde, tous grains : [{ item, n }] (dans l'ordre de GRAINS), et le total.
+export function grainsAuSilo(state) {
+  return (DATA.SILO.GRAINS || [DATA.SILO.ITEM]).map((item) => ({ item, n: auSilo(state, item) })).filter((x) => x.n > 0);
+}
+export function siloTotal(state) {
+  return grainsAuSilo(state).reduce((t, x) => t + x.n, 0);
+}
+
+// Tant de grains par bloc de silo posé (etatSilo, blocs.js).
 export function siloCapacity(state) {
   return state.silo.construit ? etatSilo(state).capacite : 0;
+}
+export function siloPlace(state) {
+  return Math.max(0, siloCapacity(state) - siloTotal(state));
+}
+export function siloPlein(state) {
+  return state.silo.construit && siloCapacity(state) > 0 && siloPlace(state) <= EPS;
 }
 
 export function wheatTotal(state) {
   return state.silo.ble + countItem(state, DATA.SILO.ITEM);
 }
 
-// Range du blé récolté : d'abord dans le Silo jusqu'à sa capacité, le surplus
-// dans l'inventaire. Renvoie { silo, inventaire }.
-export function storeWheat(state, qty, etoiles = 1) {
+// Range des grains : d'abord au Silo jusqu'à sa place, le surplus dans l'inventaire. Renvoie { silo, inventaire }.
+// (F24 : le Silo ne garde pas la note, il mêle les grains)
+export function storeGrain(state, item, qty, etoiles = 1) {
   if (!(qty > 0)) return { silo: 0, inventaire: 0 };
-  const room = Math.max(0, siloCapacity(state) - state.silo.ble);
-  const silo = Math.min(room, qty);
-  state.silo.ble += silo;
+  const silo = Math.min(siloPlace(state), qty);
+  if (silo > 0) poserAuSilo(state, item, silo);
   const inventaire = qty - silo;
-  if (inventaire > 0) addItem(state, DATA.SILO.ITEM, inventaire, etoiles);
+  if (inventaire > 0) addItem(state, item, inventaire, etoiles);
   return { silo, inventaire };
 }
+export function storeWheat(state, qty, etoiles = 1) {
+  return storeGrain(state, DATA.SILO.ITEM, qty, etoiles);
+}
 
-// Fait passer le blé de l'inventaire dans le Silo, tant qu'il y a de la place
-// (le premier lot d'abord). Renvoie
-// la quantité rangée.
+// Fait passer les grains de l'inventaire dans le Silo, tant qu'il y a de la place (le blé d'abord, le premier lot
+// d'abord). Renvoie la quantité rangée.
 export function fillSilo(state) {
-  const room = Math.max(0, siloCapacity(state) - state.silo.ble);
-  const n = takeItem(state, DATA.SILO.ITEM, room);
-  state.silo.ble += n;
+  if (!state.silo) return 0;
+  let n = 0;
+  for (const item of DATA.SILO.GRAINS || [DATA.SILO.ITEM]) {
+    const place = siloPlace(state);
+    if (!(place > 0)) break;
+    const q = takeItem(state, item, place);
+    if (q > 0) { poserAuSilo(state, item, q); n += q; }
+  }
   return n;
 }
 
-// Retire exactement `qty` blé (tout ou rien), en commençant par l'inventaire
-// (`first` = 'inventaire', par défaut) ou par le Silo
-// (`first` = 'silo'). Renvoie true si le retrait a eu lieu.
-export function takeWheat(state, qty, first = 'inventaire') {
-  if (wheatTotal(state) + EPS < qty) return false;
+// Retire exactement `qty` grains de `item` (tout ou rien), en commençant par l'inventaire (`first` = 'inventaire', par
+// défaut) ou par le Silo (`first` = 'silo'). Renvoie true si le retrait a eu lieu.
+export function takeGrain(state, item, qty, first = 'inventaire') {
+  if (auSilo(state, item) + countItem(state, item) + EPS < qty) return false;
   let rest = qty;
   const fromSilo = () => {
-    const n = Math.min(state.silo.ble, rest);
-    state.silo.ble -= n;
+    const n = Math.min(auSilo(state, item), rest);
+    if (n > 0) poserAuSilo(state, item, -n);
     rest -= n;
   };
   const fromStock = () => {
-    if (rest > EPS) rest -= takeItem(state, DATA.SILO.ITEM, rest);
+    if (rest > EPS) rest -= takeItem(state, item, rest);
   };
   if (first === 'silo') {
     fromSilo();
@@ -71,25 +114,36 @@ export function takeWheat(state, qty, first = 'inventaire') {
   }
   return true;
 }
-
-// Le blé a deux places, l'inventaire et le Silo ; les autres objets, l'inventaire seul.
-// Quantité d'un objet, blé du Silo compris (semis, ingrédients).
-export function countWithSilo(state, item) {
-  return item === DATA.SILO.ITEM ? wheatTotal(state) : countItem(state, item);
+export function takeWheat(state, qty, first = 'inventaire') {
+  return takeGrain(state, DATA.SILO.ITEM, qty, first);
 }
 
-// Retire `qty` unités (le blé : tout ou rien, l'inventaire d'abord, puis le Silo) ;
-// renvoie la quantité retirée.
+// Les grains ont deux places, l'inventaire et le Silo ; les autres objets, l'inventaire seul.
+// Quantité d'un objet, Silo compris (semis, ingrédients).
+export function countWithSilo(state, item) {
+  return estGrain(item) ? auSilo(state, item) + countItem(state, item) : countItem(state, item);
+}
+
+// Retire `qty` unités (un grain : tout ou rien, l'inventaire d'abord, puis le Silo) ; renvoie la quantité retirée.
 export function takeWithSilo(state, item, qty, out = null) {
-  if (item === DATA.SILO.ITEM) return takeWheat(state, qty, 'inventaire') ? qty : 0;
+  if (estGrain(item) && state.silo) return takeGrain(state, item, qty, 'inventaire') ? qty : 0;
   return takeItem(state, item, qty, out);
 }
 
-// Range un produit : le blé d'abord au Silo (storeWheat), le reste dans l'inventaire.
-// (F24 : `etoiles`, la note d'une récolte ; le Silo ne garde pas la note du blé, il le mêle)
+// Range un produit : un grain d'abord au Silo (storeGrain), le reste dans l'inventaire.
 export function storeWithSilo(state, item, qty, etoiles = 1) {
-  if (item === DATA.SILO.ITEM) storeWheat(state, qty, etoiles);
+  if (estGrain(item) && state.silo) storeGrain(state, item, qty, etoiles);
   else addItem(state, item, qty, etoiles);
+}
+
+// Le joueur reprend `qty` grains de `item` du Silo dans son sac (addItem : ce qui n'y tient pas va au coffre). → { ok, n }.
+export function reprendreDuSilo(state, item, qty) {
+  if (!estGrain(item)) return fail('Ce n\'est pas un grain.');
+  const n = Math.min(auSilo(state, item), Math.max(0, Math.floor(Number(qty)) || 0));
+  if (!(n > 0)) return fail(`${DATA.OBJETS[item].nom} : le Silo n'en a pas.`);
+  poserAuSilo(state, item, -n);
+  addItem(state, item, n);
+  return { ok: true, n };
 }
 
 /* ---------- Lot 4 : Poulailler et poules ---------- */

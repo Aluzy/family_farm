@@ -1,4 +1,5 @@
 import { DATA } from '../engine/catalog.js';
+import { auSilo, estGrain } from '../engine/animals.js';
 import { estEquipement } from '../engine/equipement.js';
 import { effetTexte } from './fiche-membre.js';
 import { dishHappiness } from '../engine/bonheur.js';
@@ -149,7 +150,7 @@ function itemBodyHtml(o) {
   const sousPile = sousPileHtml(o.item, o.lieu === 'frigo' ? fridgeLots(state, o.item) : lotsAccessibles(state, o.item));
   if (it.energie) lines.push(`🍽️ ${it.energie} cal${it.mangeable ? '' : ' (ingrédient)'}`);
   if (dishHappiness(o.item)) lines.push(`😊 +${dishHappiness(o.item)} bonheur`);
-  if (o.item === DATA.SILO.ITEM && state.silo.construit) lines.push(`🛖 Silo : ${formatQty(state.silo.ble)}`);
+  if (estGrain(o.item) && state.silo.construit && auSilo(state, o.item) > 0) lines.push(`🌾 Silo : ${formatQty(auSilo(state, o.item))}`);
   const aPlanter = o.lieu === 'sac' && stageUsable() && sorteAPlanter(o.item);
   if (it.categorie === 'graine' && !sorteAPlanter(o.item)) lines.push('🌱 Se sème dans la Zone de culture.');
   const massif = aPlanter && DATA.ATELIER.BLOCS[aPlanter].massif;

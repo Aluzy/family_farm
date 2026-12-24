@@ -7,7 +7,7 @@ import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { addItem } from './inventory.js';
 import { stockCount, takeStock } from './fridge.js';
-import { takeWheat, wheatTotal } from './animals.js';
+import { auSilo, countWithSilo, estGrain, takeGrain } from './animals.js';
 import { goutPour } from './amitie.js';
 import { villageoisDe, trouverVillageois } from './villageois.js';
 import { journeeDuVillage } from './villageois-journee.js';
@@ -71,12 +71,12 @@ export function partPct() {
   return Math.max(0, Math.min(100, Math.floor(Number(VG().PART) || 0)));
 }
 
-// Combien la ferme en a (le blé : l'inventaire et le Silo ; le reste : l'inventaire et le réfrigérateur).
+// Combien la ferme en a (un grain : l'inventaire et le Silo ; le reste : l'inventaire et le réfrigérateur).
 function dispo(state, o) {
-  return o === DATA.SILO.ITEM ? Math.floor(wheatTotal(state) + 1e-9) : Math.floor(stockCount(state, o) + 1e-9);
+  return estGrain(o) ? Math.floor(countWithSilo(state, o) + 1e-9) : Math.floor(stockCount(state, o) + 1e-9);
 }
 function prendre(state, o, n) {
-  if (o === DATA.SILO.ITEM) return takeWheat(state, n, 'inventaire') ? n : 0;
+  if (estGrain(o)) return takeGrain(state, o, n, 'inventaire') ? n : 0;
   return takeStock(state, o, n);
 }
 
@@ -458,18 +458,25 @@ export function joueurAcheteAuCommun(state, o, n = 1) {
   return { ok: true, objet: o, n: q, prix: q * p };
 }
 
+// Le grenier (DATA.SILO.GRAINS, animals.js) : pour un artisan, les grains du Silo du joueur comptent comme un dépôt du
+// joueur au coffre commun, payé au prix de l'île, pris après le coffre lui-même.
+function auGrenier(state, par, o) {
+  return par !== 'joueur' && estGrain(o) && state.silo && state.silo.construit ? Math.floor(auSilo(state, o) + 1e-9) : 0;
+}
+
 // F23 lot B : ce que coûteraient `n` unités de `o` prises au coffre commun par `par` (un artisan) : ses propres dépôts
-// d'abord (gratuits), puis ceux des autres, au prix de l'île. → le prix, ou null (il n'y en a pas assez).
+// d'abord (gratuits), puis ceux des autres, puis le Silo (un grain), au prix de l'île. → le prix, ou null (il n'y en a
+// pas assez).
 export function devisAuCommun(state, par, o, n) {
   const q = Math.max(0, Math.floor(Number(n)) || 0);
-  if (caseCommun(state) === null || auCommun(state, o) < q) return null;
+  if (caseCommun(state) === null || auCommun(state, o) + auGrenier(state, par, o) < q) return null;
   return Math.max(0, q - auCommun(state, o, { seul: par })) * prixCommun(o);
 }
 
 // F23 lot B : `par` (un artisan) prend `n` unités de `o` au coffre commun : ses dépôts d'abord, puis ceux des autres, les
-// plus anciens d'abord ; chaque déposant est payé (le joueur, un villageois). L'acheteur paie de sa bourse ou de sa caisse
-// (l'appelant la débite). → { prix (payé en tout), joueur (ce qui en est allé au joueur) }, ou null (il n'y en a pas
-// assez : rien n'est pris).
+// plus anciens d'abord, puis le Silo du joueur (un grain) ; chaque déposant est payé (le joueur, un villageois).
+// L'acheteur paie de sa bourse ou de sa caisse (l'appelant la débite). → { prix (payé en tout), joueur (ce qui en est
+// allé au joueur) }, ou null (il n'y en a pas assez : rien n'est pris).
 export function prendreAuCommun(state, par, o, n, poste = 'matiere') {
   const q = Math.max(0, Math.floor(Number(n)) || 0), prix = devisAuCommun(state, par, o, q);
   if (prix === null) return null;
@@ -477,9 +484,15 @@ export function prendreAuCommun(state, par, o, n, poste = 'matiere') {
   if (siens > 0) tirerDuCommun(state, o, siens, (x) => x === par);
   const p = prixCommun(o);
   let joueur = 0;
-  for (const x of q - siens > 0 ? tirerDuCommun(state, o, q - siens, (y) => y !== par) : []) {
+  const autres = Math.min(q - siens, auCommun(state, o, { sauf: par }));
+  for (const x of autres > 0 ? tirerDuCommun(state, o, autres, (y) => y !== par) : []) {
     payerDeposant(state, x.par, x.n * p, o, par, poste);
     if (x.par === 'joueur') joueur += x.n * p;
+  }
+  const grenier = q - siens - autres;
+  if (grenier > 0 && takeGrain(state, o, grenier, 'silo')) {
+    payerDeposant(state, 'joueur', grenier * p, o, par, poste);
+    joueur += grenier * p;
   }
   return { prix, joueur };
 }

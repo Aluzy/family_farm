@@ -51,7 +51,7 @@ export function startHousehold() {
 // la Zone de culture en version 15).
 export function startLot4() {
   return {
-    silo: { construit: false, niveau: 1, ble: 0 },
+    silo: { construit: false, niveau: 1, ble: 0, grains: {} },
     poulailler: { construit: false, niveau: 1, poules: 0, nourries: 0, restes: 0 },
   };
 }

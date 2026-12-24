@@ -10,7 +10,7 @@ import { executer } from './commandes.js';
 import {
   canFeedHen, coopCapacity, coopUpgradeCost,
   cowCount, cowsOnHerbs, freeSheepPlaces, hensToFeed, herbStock, herbsOn, pastureCost,
-  sheepCount, sheepToShear, siloCapacity, stableOccupied, strawMissing,
+  sheepCount, sheepToShear, siloCapacity, stableOccupied, strawMissing, auSilo, siloPlein, siloTotal,
   mangeoireCapacite, mangeoireStock, strawNeed, strawStock, wheatTotal, woolReady, coopUpgradeRefus, pastureRefus, stablePlaces,
 } from '../engine/animals.js';
 import { etatEtable, etatPoulailler, etatSilo } from '../engine/blocs.js';
@@ -32,40 +32,64 @@ import { accord, canPay, costLabel, itemsText, plural } from './common.js';
 import { chargesArrosoir } from '../engine/arrosoir.js';
 import { closeModal, openModal } from './modal.js';
 import { distributeurs } from '../engine/distributeur.js';
+import { prixEnGros, refusEnGros } from '../engine/port.js';
 
 /* ---------- Ferme : Silo et Poulailler ---------- */
 
-// La ferme générée : le Silo en blocs de silo (etatSilo, blocs.js) : ce qu'il faut pour le
-// bâtir, ou ce qu'il garde ; il s'agrandit par un appui long (le mode Construire).
+// Le Silo en blocs de silo (etatSilo, blocs.js), le grenier de tous les grains (animals.js) : ce qu'il faut pour le
+// bâtir, ou ce qu'il garde (chaque grain, la place qui reste), reprendre au sac, vendre en gros au voilier s'il est
+// plein (port.js) ; il s'agrandit par un appui long (le mode Construire). Dans le cadre du Silo (lieu-silo).
 function renderSiloBlocs() {
-  const s = state.silo, e = etatSilo(state), S = DATA.ATELIER.SILO, o = DATA.OBJETS.bloc_silo;
+  const s = state.silo, e = etatSilo(state), S = DATA.ATELIER.SILO, o = DATA.OBJETS.bloc_silo, G = DATA.SILO.GROS;
   const enMain = countItem(state, 'bloc_silo');
   const stock = `<span class="muted">${o.icone} ${o.nom} : ${enMain} dans l'inventaire${enMain ? '' : ' (à fabriquer à l\'Atelier, onglet Matériaux)'}.</span>`;
+  const nomsGrains = DATA.SILO.GRAINS.map((g) => DATA.OBJETS[g].nom.toLowerCase()).join(', ');
   if (!s.construit) {
     const lignes = e.conditions.map((c) => `<li class="${c.ok ? 'ok' : 'missing'}"><span aria-hidden="true">${c.ok ? '✅' : '❌'}</span> <span>${c.texte}</span></li>`).join('');
     return `
-      <div class="section-head"><h3>${artIcon('silo')}Silo</h3>${helpBtn('silo')}</div>
       <div class="card">
-        <span class="card-title">Pour bâtir le Silo</span>
+        <span class="card-title">Pour bâtir le Silo ${helpBtn('silo')}</span>
         <ul class="ingredients">${lignes}</ul>
-        <span class="muted">Des blocs de silo posés dehors, côte à côte ; un bloc posé sur un autre rehausse sa colonne. Formé, il garde ${S.BLES_PAR_BLOC} blés par bloc.</span>
+        <span class="muted">Des blocs de silo posés dehors, côte à côte ; un bloc posé sur un autre rehausse sa colonne. Formé, il garde ${S.BLES_PAR_BLOC} grains par bloc : ${nomsGrains}.</span>
         ${stock}
       </div>`;
   }
-  const cap = siloCapacity(state);
-  const pct = cap > 0 ? Math.min(100, Math.round((s.ble / cap) * 100)) : 0;
-  const cls = s.ble >= cap - EPS ? ' warn' : '';
-  const surplus = countItem(state, DATA.SILO.ITEM);
+  const cap = siloCapacity(state), total = siloTotal(state), plein = siloPlein(state), bonus = String(G.BONUS).replace('.', ',');
+  const pct = cap > 0 ? Math.min(100, Math.round((total / cap) * 100)) : 0;
   const enCours = e.largeur - e.pleines.length;
   const hp = e.hauteurs.filter((h) => h >= S.HAUTEUR), h0 = Math.min(...hp), h1 = Math.max(...hp);
+  const lignes = DATA.SILO.GRAINS.map((g) => {
+    const d = DATA.OBJETS[g], n = auSilo(state, g), sac = countItem(state, g);
+    const refus = refusEnGros(state, g);
+    const gros = plein && n >= G.LOT
+      ? `<button type="button" class="btn silo-gros" data-action="silo-gros" data-objet="${g}"${refus ? ` disabled title="${refus}"` : ''} aria-label="Vendre ${G.LOT} ${d.nom.toLowerCase()} en gros au voilier pour ${prixEnGros(state, g)} pièces">⛴️ ${G.LOT} → ${formatCoins(prixEnGros(state, g))}</button>`
+      : '';
+    return `<li class="silo-grain${n > 0 ? '' : ' vide'}">
+        <span class="item-icon" aria-hidden="true">${d.icone}</span>
+        <span class="silo-grain-nom"><strong>${d.nom}</strong><span class="muted">${formatQty(n)} au Silo${sac > 0 ? ` · 🎒 ${formatQty(sac)}` : ''}</span></span>
+        <span class="silo-grain-btns">
+          <button type="button" class="btn" data-action="silo-prendre" data-objet="${g}" data-q="10"${n > 0 ? '' : ' disabled'} aria-label="Reprendre ${Math.min(10, Math.floor(n)) || 10} ${d.nom.toLowerCase()} dans le sac">🎒 ${Math.min(10, Math.floor(n)) || 10}</button>
+          ${gros}
+        </span>
+      </li>`;
+  }).join('');
+  const refusPort = plein ? DATA.SILO.GRAINS.map((g) => refusEnGros(state, g)).find((r) => r && !r.includes('il en faut')) : null;
   return `
-    <div class="section-head"><h3>${artIcon('silo')}Silo · ${e.blocs} blocs</h3>${helpBtn('silo')}</div>
     <div class="card">
-      <span class="big">${formatQty(s.ble)} / ${formatNumber(cap)} 🌾</span>
-      <span class="bar" role="progressbar" aria-label="Remplissage du Silo" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${Math.round(s.ble)}"><span class="bar-fill${cls}" style="width:${pct}%"></span></span>
-      ${s.ble >= cap - EPS || surplus > 0 ? `<span class="chips">${s.ble >= cap - EPS ? '<span class="chip warn">Silo plein</span>' : ''}${surplus > 0 ? `<span class="chip">🎒 ${formatQty(surplus)} 🌾</span>` : ''}</span>` : ''}
-      <span class="muted">${e.pleines.length} colonne${e.pleines.length > 1 ? 's' : ''} de ${h0 === h1 ? h0 : `${h0} à ${h1}`} blocs${enCours ? `, ${enCours} en construction (moins de ${S.HAUTEUR} blocs : elle${enCours > 1 ? 's' : ''} ne compte${enCours > 1 ? 'nt' : ''} pas encore)` : ''}. ${S.BLES_PAR_BLOC} blés par bloc.</span>
-      <span class="muted">Pour l'agrandir : un appui long sur le silo, puis touche une colonne pour la rehausser (jusqu'à ${S.HAUTEUR_MAX} blocs) ou une case juste à côté pour l'élargir.</span>
+      <span class="card-title">${formatQty(total)} / ${formatNumber(cap)} grains ${helpBtn('silo')}</span>
+      <span class="bar" role="progressbar" aria-label="Remplissage du Silo" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${Math.round(total)}"><span class="bar-fill${plein ? ' warn' : ''}" style="width:${pct}%"></span></span>
+      ${plein ? '<span class="chips"><span class="chip warn">Silo plein</span></span>' : ''}
+      <span class="muted">${plein ? '⛴️ Le voilier achète en gros' : 'Plein, le voilier achète en gros'} : ${G.LOT} grains d'une sorte, ${bonus} fois le prix du port.</span>
+      ${refusPort ? `<span class="muted">${refusPort}</span>` : ''}
+    </div>
+    <div class="card">
+      <span class="card-title">Le grenier</span>
+      <ul class="silo-grains">${lignes}</ul>
+      <span class="muted">La récolte des grains y va d'elle-même. La cuisine et les semis y puisent, et les commerces du village y achètent au prix de l'île quand le coffre commun n'en a pas : c'est toi qu'ils paient.</span>
+    </div>
+    <div class="card">
+      <span class="card-title">${e.blocs} blocs de silo</span>
+      <span class="muted">${e.pleines.length} colonne${e.pleines.length > 1 ? 's' : ''} de ${h0 === h1 ? h0 : `${h0} à ${h1}`} blocs${enCours ? `, ${enCours} en construction (moins de ${S.HAUTEUR} blocs : elle${enCours > 1 ? 's' : ''} ne compte${enCours > 1 ? 'nt' : ''} pas encore)` : ''}. ${S.BLES_PAR_BLOC} grains par bloc. Pour l'agrandir : un appui long sur le silo, puis touche une colonne pour la rehausser (jusqu'à ${S.HAUTEUR_MAX} blocs) ou une case juste à côté pour l'élargir.</span>
       ${stock}
       <button type="button" class="btn" data-action="silo-agrandir">🔨 Agrandir le silo</button>
     </div>`;
@@ -575,6 +599,15 @@ registerActions({
     const result = applyResult(executer('poules.nourrir', {}));
     // fiche 10 : « Nourrir une poule » répété compte les poules nourries
     if (result.ok) notify(null, { cumul: { cle: 'nourrir-poule', quantites: { n: 1 }, texte: (t) => `🌾 ${t.n > 1 ? `${plural(t.n, 'poule')} nourries` : 'Une poule nourrie'} (1 blé pour 2 poules)` }, son: 'grain' });
+  },
+  // (le grenier : reprendre du grain dans le sac ; vendre un lot en gros au voilier, le Silo plein)
+  'silo-prendre': (target) => {
+    const r = applyResult(executer('silo.reprendre', { objet: target.dataset.objet, quantite: Number(target.dataset.q) || 10 }));
+    if (r.ok) notify(`🎒 ${formatQty(r.n)} ${DATA.OBJETS[target.dataset.objet].nom.toLowerCase()} repris du Silo.`);
+  },
+  'silo-gros': (target) => {
+    const r = applyResult(executer('silo.gros', { objet: target.dataset.objet }));
+    if (r.ok) notify(`⛴️ Le voilier emporte ${r.sold} ${DATA.OBJETS[target.dataset.objet].nom.toLowerCase()} : +${formatCoins(r.gain)}.`);
   },
   'feed-all': () => {
     const result = applyResult(executer('poules.toutNourrir', {}));

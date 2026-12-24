@@ -56,7 +56,7 @@ import { takeItem } from './inventory.js';
 import { comptoirDuPort, distanceAuComptoir, PORT, vendreAuPort } from './port.js';
 import { avancerBac } from './bac.js';
 import { chevalPossede } from './cheval.js';
-import { takeWheat } from './animals.js';
+import { auSilo, countWithSilo, estGrain, takeGrain } from './animals.js';
 import { posteCompta, suivreComptes } from './compta.js';
 import { quiEstLie } from './liens.js';
 import { reputationVocation } from './vocations.js';
@@ -123,7 +123,7 @@ function botReunir(state, besoin) {
   for (const [item, n] of Object.entries(besoin || {})) {
     let manque = n - countItem(state, item);
     if (manque <= 0) continue;
-    if (item === DATA.SILO.ITEM && state.silo.ble >= manque && takeWheat(state, manque, 'silo')) { addItem(state, item, manque); continue; }
+    if (estGrain(item) && auSilo(state, item) >= manque && takeGrain(state, item, manque, 'silo')) { addItem(state, item, manque); continue; }
     if (S.BRUTS.includes(item)) { fournir(state, item, manque); continue; }
     // (la paille : des fibres fauchées, bottelées par BOTTELEUSE.FIBRES)
     if (item === DATA.PATURAGE.NOURRITURE) {
@@ -759,6 +759,7 @@ export function botMill(state) {
 // Unités disponibles d'un ingrédient (inventaire et frigo), sans la réserve de semences.
 function botSpare(state, item) {
   if (item === DATA.SILO.ITEM) return wheatTotal(state);
+  if (estGrain(item)) return countWithSilo(state, item) - (state.famille.reserve[item] || 0);
   // (I3e : la farine de la cuisine du village, farineDuVillage, ne va pas à sa propre cuisine)
   const reserve = (state.famille.reserve[item] || 0) + (item === 'farine' ? farineDuVillage(state) : 0);
   return stockCount(state, item) - reserve;

@@ -5136,6 +5136,21 @@ span.famille-portrait { cursor: default; }
   --text: #fbe6d0; --text-muted: #e4c0a4; --ombre-texte: #1a0806; --carte: #2a1a0c; --carte-doux: #6a5030; --trait: rgba(60, 30, 10, 0.2);
   --btn: #e0b050; --btn-clair: #fff0a8; --btn-sombre: #8a6018; --btn-texte: #2a1a06; --onglet: rgba(26, 8, 6, 0.5); --onglet-texte: #fbe6d0;
 }
+.stage-window.cadre-lieu-silo {
+  --haut: url('../assets/ui/lieu_silo_haut.png'); --corps: url('../assets/ui/lieu_silo_corps.png'); --corps-h: 64px;
+  --bas: url('../assets/ui/lieu_silo_bas.png'); --bas-h: 80px; --case: url('../assets/ui/lieu_silo_case.png'); --panneau: url('../assets/ui/lieu_silo_panneau.png');
+  --text: #2a1608; --text-muted: #5a3a1a; --ombre-texte: rgba(255, 236, 200, 0.5); --titre: #fff6e4; --titre-ombre: #4a1408;
+  --carte: #2a1a0c; --carte-doux: #5e4628; --trait: rgba(60, 30, 10, 0.2);
+  --btn: #e2b44c; --btn-clair: #fbe08e; --btn-sombre: #8a5a18; --btn-texte: #2a1608; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #2a1608;
+}
+/* (le grenier : un grain par ligne, son icône dans une case, ses boutons à droite) */
+.silo-grains { list-style: none; margin: 4px 0; padding: 0; }
+.silo-grain { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.silo-grain.vide { opacity: 0.6; }
+.silo-grain .item-icon { flex: none; font-size: 1.4rem; }
+.silo-grain-nom { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.silo-grain-btns { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; }
+.silo-grain-btns .btn { min-height: 34px; padding: 2px 8px; }
 .stage-window.cadre-lieu-ecole {
   --haut: url('../assets/ui/lieu_ecole_haut.png'); --corps: url('../assets/ui/lieu_ecole_corps.png'); --corps-h: 32px;
   --bas: url('../assets/ui/lieu_ecole_bas.png'); --bas-h: 44px; --case: url('../assets/ui/lieu_ecole_case.png'); --panneau: url('../assets/ui/lieu_ecole_panneau.png');

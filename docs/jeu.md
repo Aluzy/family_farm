@@ -521,7 +521,15 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   la bière, la confiture et le bocal de légumes) ont
   leur onglet du sac et vont au réfrigérateur ou au compost ; le réfrigérateur est un garde-manger qui consomme du
   courant par unité rangée (un plat à effet qui en sort frais dure plus longtemps : `FRIGO.FRAICHEUR`).
-- **Le Silo** (niveau 3) garde le blé, des blocs de silo empilés.
+- **Le Silo** (niveau 3), des blocs de silo empilés, est le **grenier de tous les grains** (`js/engine/animals.js`,
+  `SILO.GRAINS` : le blé, le riz, les graines de tournesol, le houblon) : la récolte y va d'elle-même, dans une même place
+  (`ATELIER.SILO.BLES_PAR_BLOC` grains par bloc), sans pile de 99 ; le surplus va au sac, et la nuit le Silo reprend ce
+  qu'il peut. La cuisine, les semis et les poules y puisent (le sac d'abord) ; la fenêtre du Silo (le cadre `lieu-silo`)
+  en reprend dans le sac. **Les commerces** y achètent : pour un artisan, les grains du Silo comptent au coffre commun
+  comme un dépôt du joueur, pris après le coffre, payés au joueur au prix de l'île (`bourse.js` prendreAuCommun).
+  **Le Silo plein, le voilier achète en gros** (`port.js` vendreEnGros) : `SILO.GROS.LOT` grains d'une sorte,
+  `SILO.GROS.BONUS` fois le prix du port, le port ouvert (sans s'y rendre) ; la vente compte pour les paliers. Un Silo
+  rapetissé rend au sac ce qui ne tient plus (le dernier grain d'abord).
 
 ---
 
