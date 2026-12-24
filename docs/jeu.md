@@ -1223,6 +1223,10 @@ jour) ; les amis y viennent par invitation.
   sans dépendance) ;
 - **la position est gardée par monde** (`js/ui/position.js`, la clé `ferme-position-<monde>`) : revenir dans un monde
   remet là où on l'avait quitté, pas à la place de la partie solo ; une place sur le ponton du port compte comme marchable ;
+- **ajouter un ami** (💌 › ➕ Ajouter un ami, `js/ui/amis.js`) : son code ami, le lien à copier, et « 📤 Partager »
+  montre **le QR code du lien d'ami** : l'ami le scanne avec l'appareil photo de son téléphone, le jeu s'ouvre
+  (`#ami=MOON-…`) et la demande part (après sa connexion s'il ne l'est pas) ; sous le QR code, « Envoyer par une appli »
+  quand le navigateur sait partager ;
 - un villageois sans coffre où ranger ses produits le dit (la bulle 📦, `besoinsDesVillageois`).
 
 Le geste de l'île pas encore en ligne (refusé, « il viendra bientôt ») : la fête du village. Le test de bout en bout à
