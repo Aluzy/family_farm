@@ -362,6 +362,14 @@ test('la bulle de besoin (refonte des bulles, lot B) : l\'outil qui manque, son 
   assert(!B[b.id], 'l\'autre n\'a besoin de rien');
   assert(donnerOutil(s, a.id, 'hache').ok, 'on lui donne la hache');
   assert(!besoinsDesVillageois(s)[a.id] || besoinsDesVillageois(s)[a.id].icone !== DATA.HACHE.ICONE, 'la hache donnée : ce besoin s\'efface');
+  // (il travaille ; l'île n'a aucun coffre où vider son sac : la bulle 📦 ; un coffre posé, elle s'efface)
+  const coffres = s.coffres;
+  s.coffres = {};
+  const sans = besoinsDesVillageois(s)[a.id];
+  assert(sans && sans.icone === DATA.VILLAGE.SOCIAL.BESOIN.coffre && /coffre/.test(sans.texte), `sans coffre : ${JSON.stringify(sans)}`);
+  s.coffres = { [a.maison ?? 0]: { items: {} } };
+  assert(!besoinsDesVillageois(s)[a.id], 'un coffre posé : plus de bulle');
+  s.coffres = coffres;
 });
 
 test('le bûcheron replante des arbres, le faucheur de l\'herbe, là où ils ont coupé ; ils gardent ces graines dans leur sac', async () => {

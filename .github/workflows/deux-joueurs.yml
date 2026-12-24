@@ -1,0 +1,64 @@
+name: Jeu à deux (en ligne)
+
+# Le test de bout en bout du jeu en ligne (tests/deux-joueurs.mjs) : deux navigateurs, deux comptes, le vrai Worker et
+# ses Durable Objects sur node:sqlite. Il dure environ 6 minutes : il ne tourne pas à chaque pull request, seulement
+# quand le jeu en ligne change (le serveur, la synchro, la page en ligne), chaque nuit, et à la demande. Un test sauté
+# (Playwright absent) est un échec (DEUX_JOUEURS_OBLIGATOIRE).
+
+on:
+  pull_request:
+    paths:
+      - 'worker/**'
+      - 'js/ui/en-ligne.js'
+      - 'js/ui/compte.js'
+      - 'js/ui/commandes.js'
+      - 'js/engine/synchro*.js'
+      - 'js/engine/roles.js'
+      - 'js/engine/temps-monde.js'
+      - 'js/engine/commandes.js'
+      - 'tests/deux-joueurs.mjs'
+      - '.github/workflows/deux-joueurs.yml'
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deux-joueurs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deux-joueurs:
+    name: Jeu à deux (navigateurs, vrai serveur)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Dépendances (package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Playwright et Chromium (pour ce test seulement, sans toucher package.json)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Données du jeu
+        run: node scripts/build-data.mjs --check
+      - name: Le jeu à deux
+        env:
+          DEUX_JOUEURS_OBLIGATOIRE: '1'
+          CAPTURES: captures-deux-joueurs
+        run: |
+          mkdir -p captures-deux-joueurs
+          node tests/deux-joueurs.mjs
+      - name: Les captures (en cas d'échec aussi)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-deux-joueurs
+          path: captures-deux-joueurs
+          retention-days: 7

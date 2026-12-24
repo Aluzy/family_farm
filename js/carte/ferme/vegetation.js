@@ -226,6 +226,22 @@
         for (const yy of [y + 1, y + T]) cles.add(Math.floor(x / P) + ',' + Math.floor((yy - 1) / P));
       }
       const neufs = this.blocsVegetation(r, reg, cles), garde = [];
+      // (en ligne : un arbre, un buisson ou un rocher qu'un autre a pris — ni notre geste, ni dans les blocs refaits —
+      // tombe ou se brise ici aussi, sous nos yeux : recolte-monde.js mondeChuteDistante ; son image tient le temps de sa
+      // chute, puis s'en va, mondeOrpheline)
+      const EL = global.FermeEnLigne, chutes = [];
+      if (EL && EL.moi) {
+        const restent = new Set();
+        for (const n of neufs.values()) for (let k = 0; k < n.items.length; k += 3) restent.add(this.vegIdItem(n, k));
+        for (const b of r.vegBlocs) {
+          if (!b.objets || !cles.has(b.cle || Math.floor(b.x / P) + ',' + Math.floor(b.y / P))) continue;
+          for (const o of b.objets) {
+            if (chutes.length >= 6 || !o.id || restent.has(o.id) || (this.mondeOccupe && this.mondeOccupe.has(o.id))) continue;
+            const g = o.regle && o.regle.geste;
+            if ((g === 'couper' || g === 'casser') && o.img && o.img.active && o.img.visible && !o.anim) { o.chuteDistante = true; chutes.push(o); }
+          }
+        }
+      }
       for (const b of r.vegBlocs) {
         if (!cles.has(b.cle || Math.floor(b.x / P) + ',' + Math.floor(b.y / P))) { garde.push(b); continue; }
         const allume = !!b.objets;
@@ -238,6 +254,12 @@
       r.vegBlocs = garde;
       r.vegReg = reg;
       this.vegListesRefaites();
+      for (const o of chutes) {
+        o.chuteDistante = false;
+        if (!this.mondeOccupe) this.mondeOccupe = new Set();
+        this.mondeOccupe.add(o.id);
+        if (!this.mondeChuteDistante(o)) { this.mondeOccupe.delete(o.id); this.mondeOrpheline(o); }
+      }
     },
 
     // Les listes des images de végétation (devant le personnage, les plantes qui penchent, l'écume), refaites.
@@ -286,6 +308,14 @@
       if (change) this.vegListesRefaites();   // (les nouvelles images, hors de la vue : pas dessinées, decor.js cullDecor)
     },
 
+    // L'identifiant de la pièce du k-ième item du bloc `b` (une pièce qui se prend), ou null.
+    vegIdItem(b, k) {
+      const pl = this.veg.planches[b.items[k]], d = b.reg && b.reg[pl.donnees];
+      if (!d) return null;
+      const im = d[b.items[k + 2] ? 'basses' : 'images'], j = b.items[k + 1];
+      return pl.regles[im[j]] ? this.ctx.monde.idObjet(pl.sortes[im[j]].nom, im[j + 1], im[j + 2]) : null;
+    },
+
     vegBlocOn(b, reg) {
       const V = this.veg, M = this.ctx.monde, E = this.mondeEtat;
       b.objets = [];
@@ -328,7 +358,7 @@
     // éclatement (recolte-monde.js mondeOrpheline), qui la défait.
     vegBlocOff(b, garder) {
       for (const o of b.objets || []) {
-        if (garder && o.id && this.mondeOccupe && this.mondeOccupe.has(o.id) && o.img.active && (o.tombe || o.brise)) { o.orpheline = true; continue; }
+        if (garder && o.id && ((this.mondeOccupe && this.mondeOccupe.has(o.id) && o.img.active && (o.tombe || o.brise)) || o.chuteDistante)) { o.orpheline = true; continue; }
         if (o.id && this.mondeObjets.get(o.id) === o) this.mondeObjets.delete(o.id);
         // (une pièce qui tombe ou se brise : son geste finit sans elle)
         if (o.anim || o.tombe || o.brise) { this.tweens.killTweensOf(o.img); if (this.mondeOccupe) this.mondeOccupe.delete(o.id); }

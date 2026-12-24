@@ -10,9 +10,8 @@ import {
   annulerFete, feteRefus, fetesAVenirVillage, fetesDuMoisVillage, fetesParMois, fetesTenues, fixerFete, platsDisponibles,
   platsPourLaFete, villageVocation,
 } from '../engine/fetes-village.js';
-import {
-  abandonnerProjet, apporterAuProjetVillage, envoyerAuChantier, lancerProjet, projetEnCours, projetsVillage,
-} from '../engine/projets-village.js';
+import { projetEnCours, projetsVillage } from '../engine/projets-village.js';
+import { executer } from './commandes.js';
 import { registerActions, SOMMEIL_MESSAGE } from './actions.js';
 import { state } from './store.js';
 import { persistState } from './storage.js';
@@ -271,22 +270,22 @@ registerActions({
   },
   'vocation-projet-lancer': (target) => {
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    const r = lancerProjet(state, target.dataset.sorte);
+    const r = executer('projetVillage.lancer', { sorte: target.dataset.sorte });
     apres(r, r.ok ? `${r.projet.icone} ${escapeHtml(r.projet.nom)} : c'est parti !${r.chantier ? ' Son chantier est dans ton inventaire : pose-le dehors (🔨 Construire, onglet Jardin).' : ''} Apporte les matériaux et envoie des villageois au chantier.` : '');
   },
   'vocation-projet-apporter': () => {
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    const r = apporterAuProjetVillage(state);
+    const r = executer('projetVillage.apporter', {});
     apres(r, r.ok ? `🧺 Tu as apporté ${itemsText(r.donne, 'resume')}.${r.pret ? ' Tout est là : il ne manque plus que des bras.' : ''}` : '');
   },
   'vocation-projet-envoyer': (target) => {
     const v = trouverVillageois(state, target.dataset.id);
     const oui = !!target.dataset.oui;
-    const r = envoyerAuChantier(state, target.dataset.id, oui);
+    const r = executer('projetVillage.envoyer', { id: target.dataset.id, oui });
     apres(r, r.ok && v ? (oui ? `🔨 ${escapeHtml(v.prenom)} ira au chantier, à la place de sa tâche.` : `${escapeHtml(v.prenom)} reprend sa tâche.`) : '');
   },
   'vocation-projet-abandonner': () => {
-    const r = abandonnerProjet(state);
+    const r = executer('projetVillage.abandonner', {});
     apres(r, r.ok ? `Le projet est abandonné ; ce que tu avais apporté revient dans ton inventaire${Object.keys(r.rendu).length ? ` : ${itemsText(r.rendu, 'resume')}` : ''}.` : '');
   },
 });

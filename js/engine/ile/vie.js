@@ -177,6 +177,13 @@ function marquer(ile, i) {
   (ile.casesTouchees || (ile.casesTouchees = new Set())).add(i);
 }
 
+// La case i a changé (d'ailleurs : une autre copie de la partie, jeu.js adopterIle) : marquée comme un geste l'aurait
+// marquée ; `sol` : son sol aussi.
+export function noterCaseChangee(ile, i, sol = false) {
+  marquer(ile, i);
+  if (sol) (ile.solsTouches || (ile.solsTouches = new Set())).add(i);
+}
+
 // Si la case i devenait de l'eau, la terre resterait-elle d'un seul tenant ? Ses voisines de terre doivent rester
 // reliées entre elles par la terre : on part de l'une et on cherche les autres (le plus souvent tout près).
 function laTerreResteUnie(ile, i) {

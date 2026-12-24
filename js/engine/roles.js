@@ -66,6 +66,9 @@ export const GRILLE_ILE = Object.freeze({
   'villageois.outil': 'jardinier', 'commerce.suggerer': 'jardinier',
   'commun.deposer': 'jardinier', 'commun.reprendre': 'jardinier', 'commun.acheter': 'jardinier',
   'chronique.epingler': 'jardinier', 'chronique.noter': 'jardinier',
+  // (le projet du village : chacun y apporte ; le lancer, y envoyer les villageois, l'abandonner : le propriétaire)
+  'projetVillage.apporter': 'jardinier',
+  'projetVillage.lancer': 'proprietaire', 'projetVillage.envoyer': 'proprietaire', 'projetVillage.abandonner': 'proprietaire',
   // (le bâtisseur : ce qui dépense la caisse ou règle le village au quotidien)
   'commerce.acheter': 'batisseur', 'commerce.commander': 'batisseur',
   'village.commun': 'batisseur', 'village.reserve': 'batisseur', 'village.cuisine': 'batisseur',
@@ -149,6 +152,9 @@ const AU_PROPRIETAIRE = {
   'villageois.foyer': 'Seul le propriétaire de l\'île propose à deux villageois de former un foyer.',
   'villageois.enfant': 'Seul le propriétaire de l\'île propose à un foyer d\'accueillir un enfant.',
   'nom.donner': 'Seul le propriétaire de l\'île nomme l\'île, le village, les maisons et les commerces.',
+  'projetVillage.lancer': 'Seul le propriétaire de l\'île lance un projet du village ; tu peux y apporter des matériaux.',
+  'projetVillage.envoyer': 'Seul le propriétaire de l\'île envoie les villageois au chantier du village.',
+  'projetVillage.abandonner': 'Seul le propriétaire de l\'île abandonne le projet du village.',
 };
 
 // null si le rôle `role` permet la commande `c`, sinon la raison (à dire au joueur). `reglages` : ceux du monde (I9e).

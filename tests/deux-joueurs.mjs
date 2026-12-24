@@ -84,7 +84,8 @@ import { Comptes } from '../worker/src/comptes.mjs';
 import { Monde } from '../worker/src/monde.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
-const saute = (r) => { console.log(`Test à deux sauté : ${r}`); process.exit(0); };
+// (en CI, DEUX_JOUEURS_OBLIGATOIRE=1 : un test sauté est un échec — il ne se périme plus en silence)
+const saute = (r) => { console.log(`Test à deux sauté : ${r}`); process.exit(process.env.DEUX_JOUEURS_OBLIGATOIRE ? 1 : 0); };
 const require = createRequire(import.meta.url);
 let playwright = null;
 for (const nom of ['playwright', '/opt/node-tools/node_modules/playwright']) { try { playwright = require(require.resolve(nom)); break; } catch { /* suivant */ } }
@@ -195,6 +196,10 @@ const objetIle = (st, id) => { const o = lireIdMonde(id), ile = ileDeLaPartie(st
 // (poser le personnage sur la case `t` de la carte, ses pieds au bas de la case, la vue sur lui : la reprise d'une
 // position notée attend que sa région soit faite, js/carte/ferme/passages.js makeRetour)
 const poserSur = (p, t) => p.evaluate((t) => { const sc = FarmStage.scene(), W = sc.grid.cols, at = sc.fermier.arrive((t % W) * 16 + 8, Math.floor(t / W) * 16 + 15, null, true); if (at) sc.setCentre(at.x, at.y); return FarmStage.persoCase(); }, t);
+// La position notée du personnage, comme la page la note (js/ui/position.js) : celle d'un monde (`monde`), ou celle
+// de la partie solo (null).
+// (la page ouverte cesse d'abord de noter la sienne : elle l'écraserait avant de partir, js/carte/ferme/passages.js)
+const noterPosition = (p, monde, v) => p.evaluate(([k, v]) => { try { FarmStage.scene().positionLue = false; } catch (e) { /* pas de carte */ } localStorage.setItem(k, JSON.stringify(v)); }, [monde ? `ferme-position-${monde}` : 'ferme-position', v]);
 const echecs = [];
 // (I9a2 : la partie confirmée d'un joueur et celle du monde, au même pas : le monde avance jusqu'à l'heure, la confirmée
 // du joueur jusqu'au pas du monde — ou le monde, s'il est derrière, jusqu'au sien)
@@ -228,13 +233,16 @@ try {
   await action(pa, 'monde-inviter');
   await attendre(pa, () => !!document.getElementById('invitation-lien'));
   const lienInvitation = await pa.evaluate(() => document.getElementById('invitation-lien').value);
+  // (le lien en QR code aussi, à montrer à un ami assis à côté : js/ui/qr.js)
+  const qrInvitation = await pa.evaluate(() => !!document.querySelector('.invitation-qr svg.qr path'));
+  if (process.env.CAPTURES) await pa.screenshot({ path: process.env.CAPTURES + '/e3-invitation-qr.png' });
   await action(pa, 'close-modal');
   const pb = await onglet(B);
   await pb.goto(`${BASE}/jeu.html`);
   await attendre(pb, () => window.FarmStage && FarmStage.ready && FarmStage.ready());
   await pb.goto(lienInvitation);   // (le lien, dans l'onglet de B, son jeu déjà ouvert)
   await attendre(pb, () => /[?&]monde=/.test(location.search), null, 20000);
-  verifie(/#invitation=/.test(lienInvitation) && (await attendre(pa, pret)) !== null && (await attendre(pb, pret)) !== null && /2/.test(await pa.evaluate(() => document.getElementById('en-ligne-bandeau').innerText)), '2. B a suivi le lien d\'invitation de A : les deux sont dans le monde, à jour');
+  verifie(/#invitation=/.test(lienInvitation) && qrInvitation && (await attendre(pa, pret)) !== null && (await attendre(pb, pret)) !== null && /2/.test(await pa.evaluate(() => document.getElementById('en-ligne-bandeau').innerText)), '2. B a suivi le lien d\'invitation de A (le lien, et son QR code) : les deux sont dans le monde, à jour');
   // 2b. les amis
   const voletOuvert = async (p) => { await action(p, 'amis-fermer'); await action(p, 'amis-ouvrir'); return attendre(p, () => !!document.querySelector('.amis-pied .btn'), null, 5000); };
   await voletOuvert(pa);
@@ -354,9 +362,9 @@ try {
   await pa.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   verifie((await pa.evaluate(() => localStorage.getItem('ferme-save'))) === soloA, '5. la partie solo de A n\'est pas touchée en ligne');
   const avant = reg.rev;
-  // (un geste de l'île pas encore en ligne : abandonner le projet du village ; la vente à la calèche, qui servait ici, est
-  // retirée à la bascule, I9h)
-  await action(pa, 'vocation-projet-abandonner', {});
+  // (un geste de l'île pas encore en ligne : annuler la fête du village ; le projet du village, qui servait ici, l'est
+  // maintenant : projetVillage.*)
+  await action(pa, 'vocation-fete-annuler', {});
   await pa.waitForTimeout(300);
   verifie(reg.rev === avant && /viendra bientôt/.test(await pa.evaluate(() => document.body.innerText)), '6. un geste pas encore en ligne est refusé');
   // 6b. E-11 : les rôles et le journal
@@ -415,7 +423,7 @@ try {
   const entre = inv.ok ? await appel(B, '/rejoindre', { code: inv.code }) : {};
   const idIle = cree.monde, regIle = idIle && mondes.get(idIle).registre;
   const pres = (dx) => ({ graine: '29', x: ((sortie % Wi) + dx) * 16 + 8, y: Math.floor(sortie / Wi) * 16 + 15 });
-  for (const [p, dx] of [[pa, 0], [pb, -2]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pres(dx));
+  for (const [p, dx] of [[pa, 0], [pb, -2]]) await noterPosition(p, idIle, pres(dx));
   for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${idIle}`);
   const dedans = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
   const ileVue = (p) => p.evaluate(async () => { const E = await import('/js/engine/index.js'); return !!(FF.state && FF.state.mondePartage && E.horlogeVivante(FF.state)); });
@@ -485,6 +493,7 @@ try {
     for (const c of [3, 2, 4]) { const id = await pieceVue(pa, c); if (id && await vuePar(pb, id)) { arbre = id; break; } }
     const nCoups = arbre ? Number((await pa.evaluate((i) => FarmStage.scene().mondeObjets.get(i).regle.coups, arbre)) || 1) : 0;
     const boisB0 = await boisDe(pb);
+    const chutesB0 = await pb.evaluate(() => FarmStage.scene().chutesDistantes || 0);
     const arbreCase = arbre ? (() => { const o = lireIdMonde(arbre), ile = ileDeLaPartie(regIle.charger()); return o.Y * ile.n + o.X; })() : -1;
     const objetArbre = arbre ? objetIle(regIle.charger(), arbre) : null;
     let dernier = null, t0 = 0;
@@ -502,14 +511,16 @@ try {
     // s'efface de la carte)
     const msChute = arbre ? await attendre(pb, async (o) => { const J = await import('/js/engine/ile/jeu.js'), ile = J.ileDeLaPartie(FF.state); return ile.objet[o.i] !== o.avant; }, { i: arbreCase, avant: objetArbre }, 3000) : null;
     const msVu = msChute === null ? null : Date.now() - t0;
+    // (et chez B, l'arbre tombe sous ses yeux, il ne s'efface pas d'un coup : js/carte/ferme/vegetation.js vegetationCases)
+    const chuteB = await attendre(pb, (n) => (FarmStage.scene().chutesDistantes || 0) > n, chutesB0, 3000);
     if (process.env.CAPTURES && arbre) {
       await pb.waitForTimeout(250);
       for (const p of [pa, pb]) await pourCapture(p);
       await pb.screenshot({ path: process.env.CAPTURES + '/i9b-invite-arbre-tombe.png' });
     }
     const boisB = await attendre(pb, (n) => import('/js/engine/index.js').then((E) => E.countItem(FF.state, 'bois') > n), boisB0, 3000);
-    verifie(!!arbre && dernier && dernier.ok && dernier.tombe && msChute !== null && msVu < 1000 && boisB !== null && (await memePas(pa, regIle)) && (await memePas(pb, regIle)),
-      `10a. A a abattu l'arbre ${arbre} (${frappes} coups de hache) : B le voit abattu ${msVu} ms après le dernier coup ; le bois au coffre commun chez B ; les parties confirmées sont celle du monde ${dernier && dernier.ok ? '' : JSON.stringify(dernier)}`);
+    verifie(!!arbre && dernier && dernier.ok && dernier.tombe && msChute !== null && msVu < 1000 && chuteB !== null && boisB !== null && (await memePas(pa, regIle)) && (await memePas(pb, regIle)),
+      `10a. A a abattu l'arbre ${arbre} (${frappes} coups de hache) : B le voit abattu ${msVu} ms après le dernier coup, et tomber${chuteB === null ? ' (PAS de chute chez B)' : ''} ; le bois au coffre commun chez B ; les parties confirmées sont celle du monde ${dernier && dernier.ok ? '' : JSON.stringify(dernier)}`);
     // 10b. les deux sur le même buisson, au même instant : un seul gagne
     let buisson = null;
     for (const sauf of [[arbre]]) { const id = await pieceVue(pb, 1, sauf); if (id && await vuePar(pa, id)) buisson = id; }
@@ -550,10 +561,19 @@ try {
     // 10d. le bandeau d'I9a est retiré ; chacun garde son brouillard
     const bandeaux = [await pa.evaluate(() => document.getElementById('en-ligne-bandeau').innerText), await pb.evaluate(() => document.getElementById('en-ligne-bandeau').innerText)];
     const vuDe = (p) => p.evaluate(async () => { const L = await import('/js/ui/en-ligne.js'); return { locale: FF.state.monde.vu, confirmee: L._lien().synchro.confirmee.monde.vu }; });
-    const [vuA, vuB] = [await vuDe(pa), await vuDe(pb)], vuMonde = regIle.charger().monde.vu;
     verifie(bandeaux.every((t) => !/rien d'autre/.test(t) && /à jour/.test(t)), `10d. plus de bandeau « rien d'autre n'est encore synchronisé » (A : « ${bandeaux[0].replace(/\s+/g, ' ')} »)`);
-    verifie(vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde && vuA.locale !== vuB.locale,
-      '10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien, différent de celui de l\'autre');
+    // (lu jusqu'à 3 s : un événement du monde en route entre la lecture du monde et celle des pages, sur une machine lente)
+    let vuA, vuB, vuMonde, brouillardOk = false;
+    for (let t0 = Date.now(); !brouillardOk && Date.now() - t0 < 3000; await pa.waitForTimeout(100)) {
+      [vuA, vuB, vuMonde] = [await vuDe(pa), await vuDe(pb), regIle.charger().monde.vu];
+      // (A et B côte à côte depuis 8c peuvent avoir vu les mêmes régions : leurs brouillards ne diffèrent alors pas ; ce qui
+      // compte, c'est que ni l'un ni l'autre n'aille dans le monde, ni dans sa partie confirmée)
+      brouillardOk = vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde;
+    }
+    // (le nombre de cases vues : les bits à 1)
+    const court = (v) => (typeof v === 'string' ? [...Buffer.from(v, 'base64')].reduce((n, o) => n + o.toString(2).split('1').length - 1, 0) : String(v));
+    verifie(brouillardOk,
+      `10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien (${court(vuA.locale)} et ${court(vuB.locale)} régions vues, le monde ${court(vuMonde)} ; ${vuA.locale === vuB.locale ? 'les mêmes : ils sont côte à côte' : 'pas les mêmes'})${brouillardOk ? '' : ' ' + JSON.stringify({ monde: court(vuMonde), confA: court(vuA.confirmee), confB: court(vuB.confirmee), locA: court(vuA.locale), locB: court(vuB.locale), confA_monde: vuA.confirmee === vuMonde, confB_monde: vuB.confirmee === vuMonde, locA_monde: vuA.locale === vuMonde, locB_monde: vuB.locale === vuMonde, locA_locB: vuA.locale === vuB.locale })}`);
     if (process.env.CAPTURES) {
       for (const p of [pa, pb]) await pourCapture(p);
       await pa.screenshot({ path: process.env.CAPTURES + '/i9b-hote.png' });
@@ -579,15 +599,21 @@ try {
     const attendreMonde = async (f, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return Date.now() - t0; await pa.waitForTimeout(25); } return null; };
     const sansAide = (p) => p.evaluate(() => { if (document.getElementById('capture-style2')) return; const st = document.createElement('style'); st.id = 'capture-style2'; st.textContent = '#tuto-root, #consent-banner { display: none !important; }'; document.head.appendChild(st); });
     // 11a. les deux dans l'île du port (le stock est commun : les carottes et le bois de la partie)
-    for (const [p, dx] of [[pa, 0], [pb, -2]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), pres(dx));
+    // (la position de chacun dans ce monde, à part de celle de sa partie solo : js/ui/position.js, ferme-position-<monde>)
+    for (const [p, dx] of [[pa, 0], [pb, -2]]) await noterPosition(p, cree3.monde, pres(dx));
+    for (const p of [pa, pb]) await noterPosition(p, null, { graine: '29', x: 8, y: 15 });
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${cree3.monde}`);
     const dedans3 = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
+    await pa.waitForTimeout(1500);
+    const repris = [], ouSont = [];
+    for (const [p, dx] of [[pa, 0], [pb, -2]]) { const c = await p.evaluate(() => FarmStage.persoCase()), t = sortie + dx; ouSont.push([c, t]); repris.push(Math.abs((c % Wi) - (t % Wi)) + Math.abs(Math.floor(c / Wi) - Math.floor(t / Wi)) <= 2); }
+    verifie(repris.every(Boolean), `11a'. chacun reprend le monde là où il l'avait quitté (sa position dans ce monde, pas celle de sa partie solo)${repris.every(Boolean) ? '' : ` ${JSON.stringify(ouSont)}`}`);
     const w3 = reg3.charger();
     verifie(cree3.ok && entre3.ok && dedans3 && !!comptoir && countItem(w3, 'carotte') >= 12 && countItem(w3, 'bois') >= 6,
       `11a. les deux joueurs dans l'île du port ; le stock commun a ses carottes et son bois`);
     // 11b. les deux au port, devant le comptoir (chacun repart là où sa page l'a vu en dernier : on l'y pose)
     const auPort = (k) => ({ graine: '29', x: ((comptoir.devant % Wi) + k) * 16 + 8, y: Math.floor(comptoir.devant / Wi) * 16 + 15 });
-    for (const [p, k] of [[pa, 0], [pb, 1]]) await p.evaluate((v) => localStorage.setItem('ferme-position', JSON.stringify(v)), auPort(k));
+    for (const [p, k] of [[pa, 0], [pb, 1]]) await noterPosition(p, cree3.monde, auPort(k));
     for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${cree3.monde}`);
     const auPort3 = await attendre(pa, pret, null, 30000) !== null && await attendre(pb, pret, null, 30000) !== null;
     for (const [p, k] of [[pa, 0], [pb, 1]]) await poserSur(p, comptoir.devant + k);

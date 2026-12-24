@@ -222,6 +222,9 @@ import { ileEnDonnees } from './ile/sauvegarde.js';
 import { monterPlace } from './ile/village.js';
 import { donnerAuVillage, reglerTaux } from './ile/economie.js';
 import { abandonnerProjet, avancerProjet, choisirProjet } from './ile/projets.js';
+import {
+  abandonnerProjet as abandonnerProjetVillage, apporterAuProjetVillage, envoyerAuChantier, lancerProjet as lancerProjetVillage,
+} from './projets-village.js';
 
 const CHANGE = 'Ce qui était posé là a changé depuis.';
 
@@ -758,6 +761,15 @@ export const COMMANDES = {
     args: { case: 'case', oui: 'drapeau' },
     executer: (state, { case: c, oui }) => designerCuisine(state, c, oui),
   },
+  // (le projet de vocation du village, I8a : le lancer, y apporter, y envoyer ou en rappeler un villageois, l'abandonner ;
+  // en ligne, des commandes du monde, avec les rôles : js/engine/roles.js, GRILLE_ILE)
+  'projetVillage.lancer': { args: { sorte: 'texte' }, executer: (state, { sorte }) => lancerProjetVillage(state, sorte) },
+  'projetVillage.apporter': { args: {}, executer: (state) => apporterAuProjetVillage(state) },
+  'projetVillage.envoyer': {
+    args: { id: 'texte', oui: 'drapeau' },
+    executer: (state, { id, oui }) => envoyerAuChantier(state, id, oui),
+  },
+  'projetVillage.abandonner': { args: {}, executer: (state) => abandonnerProjetVillage(state) },
   'commun.deposer': {
     args: { objet: 'objet', quantite: 'quantite' },
     executer: (state, { objet, quantite }) => deposerAuCommun(state, objet, quantite),

@@ -8694,7 +8694,7 @@ export const RAW_DATA = {
         "achat": "🛒",
         "toc": "🚪"
       },
-      "BESOIN": { "impaye": "💰", "poste": "🏗️", "faim": "🍞" },
+      "BESOIN": { "impaye": "💰", "poste": "🏗️", "faim": "🍞", "coffre": "📦" },
       "CONNAISSANCE": { "PAR_JOUR": 2, "VOISIN": 2, "VOISINE": 14, "TABLE": 1, "AFFINITE": 30, "COLLEGUE": 2 },
       "BUTS": {
         "POIDS": { "visite": 2, "rdv": 1.5, "promenade": 2, "banc": 1.5, "eau": 1.5, "voir": 2.5, "port": 1 },

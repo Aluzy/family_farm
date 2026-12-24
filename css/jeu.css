@@ -4269,6 +4269,11 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 }
 .choix-apparence.active { background: var(--color-sun); color: #1c0f24; font-weight: 700; }
 
+/* le QR code du lien d'invitation (js/ui/qr.js), dans la fenêtre des membres */
+.invitation-qr { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.invitation-qr .qr { width: 168px; height: 168px; image-rendering: pixelated; border-radius: 6px; flex: none; }
+.invitation-qr p { flex: 1 1 140px; margin: 0; }
+
 /* E-2 : le bandeau du monde en ligne (js/ui/en-ligne.js), en haut, au milieu */
 .en-ligne-bandeau {
   position: fixed;
@@ -4290,6 +4295,10 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 }
 .en-ligne-bandeau .btn { min-height: 32px; padding: 2px 10px; font-size: 0.8rem; white-space: nowrap; flex: none; }
 .en-ligne-etat { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* replié (par défaut) : une pastille seule, « 🌐 ✓ · 👥 2 », qui ouvre le bandeau entier ; sur un écran étroit, sous la carte
+   du joueur comme le bandeau */
+.en-ligne-bandeau.replie { padding: 2px; gap: 0; border-radius: 999px; flex-wrap: nowrap; }
+.en-ligne-bandeau.replie .en-ligne-pastille { min-height: 28px; padding: 2px 10px; border: 0; background: transparent; box-shadow: none; }
 /* I9a : hors de la ferme, sur l'île partagée : une seconde ligne dit que rien d'autre n'est encore synchronisé */
 /* Sur un écran étroit, la carte du joueur (en haut à gauche), la lune et la boussole (à droite) occupent
    le haut : le bandeau passe sous la carte du joueur (≈ 50 pixels du jeu, --hud-px), à gauche de la

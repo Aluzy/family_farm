@@ -40,13 +40,14 @@
 import { clockHours, DATA, empreintePartie, executerCommande, GAME_VERSION, STATE_VERSION, ICONES_ROLES, memberPerso, NOMS_ROLES, pasDe, refusDuRole, reglagesMonde, unirVu, validApparence } from '../engine/index.js';
 import { adresseServeur, appelServeur, compteGarde, personnageSolo, prenomJoueur, prenomPersonnage, quandConnecte } from './compte.js';
 import { closeModal, openModal } from './modal.js';
+import { qrSvg } from './qr.js';
 import { Synchro } from './synchro.js';
-import { setEnLigne, setPasEnLigne, setState } from './store.js';
+import { setEnLigne, setPasEnLigne, setState, state } from './store.js';
 import { notify } from './toasts.js';
 import { sonMatin } from './son.js';
 import { refresh } from './render.js';
 import { registerActions } from './actions.js';
-import { brancherEnLigne } from './commandes.js';import { enLigneOuvert } from '../engine/ile/jeu.js';
+import { brancherEnLigne } from './commandes.js';import { adopterIle, enLigneOuvert, ileDeLaPartie } from '../engine/ile/jeu.js';
 
 
 // Le monde demandé par l'adresse (jeu.html?monde=…), ou null.
@@ -266,6 +267,7 @@ function recevoir(ws, data) {
     }
     renvoyer();
     reveilDuMonde();
+    pendantTonAbsence(m.rev);
     bandeau();
     return;
   }
@@ -289,6 +291,9 @@ function recevoir(ws, data) {
       notify(`${echapper(qui)} ${gesteEnMots(m.cmd.type, m.bilan, true)}${decide ? `.${decide}` : ''}`, { kind: 'info', duree: decide ? 10000 : 6000 });
     }
     if (m.cmd && m.cmd.type === 'nuit.partagee') matin();
+    // (les autres gestes des autres joueurs : regroupés en une nouvelle, de temps en temps ; la révision vue, notée)
+    if (!m.bilan && m.cmd && m.acteur !== lien.moi && m.acteur !== 'monde') nouvelle(m.acteur, m.cmd.type);
+    noterRevVue(m.rev);
     bandeau();
     return;
   }
@@ -391,6 +396,9 @@ function marquerChangement(qui) {
   if (F) F.changement = !F.changement || F.changement === qui ? qui : 'mixte';
 }
 function partieRefaite(locale) {
+  // (la partie refaite d'une copie a une île vivante neuve : celle que la scène suit la reprend, js/engine/ile/jeu.js
+  // adopterIle ; sans elle, ce qu'un autre a coupé, semé, bâti sur l'île ne se verrait qu'au rechargement)
+  try { const avant = state && state !== locale ? ileDeLaPartie(state) : null; if (avant) adopterIle(locale, avant); } catch (e) { /* (une île illisible : la neuve) */ }
   poserBrouillard(locale);
   marquerChangement('distant');
   setState(locale);
@@ -517,8 +525,8 @@ const JAMAIS = /^(test-|do-import|do-new-game|ask-new-game|demarrer|accueil-)/;
 const FAMILLE_SOLO = new Set(['member-save', 'member-add', 'member-remove', 'pet-add', 'pet-save', 'pet-remove', 'fiche-case', 'fiche-equiper', 'famille-lettre']);
 export const FAMILLE_EN_LIGNE = 'En ligne, la famille, ses habits et ses animaux ne changent pas : on les change dans sa partie solo.';
 // (I9e : les commerces et le coffre commun d'une île en ligne : des commandes du monde, js/ui/commerce.js, js/ui/commun.js)
-const PAS_ENCORE_ILE = new Set(['vocation-projet-envoyer', 'vocation-projet-abandonner']);
-const ILE_EN_LIGNE = new Set(['commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', 'commun-deposer', 'commun-reprendre', 'commun-acheter']);
+// (le projet de vocation du village : ses commandes, projetVillage.*)
+const ILE_EN_LIGNE = new Set(['vocation-projet-lancer', 'vocation-projet-apporter', 'vocation-projet-envoyer', 'vocation-projet-abandonner', 'commerce-ouvrir', 'commerce-acheter', 'commerce-commander', 'commerce-lettres', 'commerce-rejoindre', 'commun-deposer', 'commun-reprendre', 'commun-acheter']);
 export function actionPermise(action, bloquees) {
   if (JAMAIS.test(action)) return 'Pas dans un monde en ligne : reviens à ta ferme solo (🌐 › Ma ferme solo).';
   if (action === 'sleep') return 'En ligne, on se couche par le bandeau (🛏 Se coucher) : la nuit passe quand tout le monde dort.';
@@ -529,11 +537,62 @@ export function actionPermise(action, bloquees) {
   // d'un autre ; ils se changent dans la partie solo)
   if (FAMILLE_SOLO.has(action)) return FAMILLE_EN_LIGNE;
   // (I9e : sur une île, les commerces et l'étal passent par le monde : leurs commandes, avec les rôles ; le chantier d'un
-  // projet du village n'a pas encore de commande : refusé plutôt que joué sur la seule page)
+  // projet du village aussi, projetVillage.*)
   if (ILE_EN_LIGNE.has(action) && ileEnLigne()) return null;
-  if (PAS_ENCORE_ILE.has(action) && ileEnLigne()) return 'En ligne, ce geste ne se fait pas encore : il viendra bientôt.';
   if (bloquees.has(action) && !CONSTRUIRE.has(action) && !FERME.has(action)) return 'En ligne, ce geste ne se fait pas encore : il viendra bientôt.';
   return null;
+}
+
+/* ---------- les nouvelles des autres ---------- */
+
+// Ce que les autres joueurs font (sans bilan : poser un bloc, récolter, couper…), regroupé : une nouvelle toutes les
+// NOUVELLES_MS au plus, « Sam a posé un bloc (×12) · a récolté (×3) », plutôt qu'une bulle par geste.
+const NOUVELLES_MS = 20000;
+const nouvelles = new Map();   // acteur → Map(type → nombre)
+let nouvellesTache = null;
+function nouvelle(acteur, type) {
+  if (!type || /^(nuit|temps)\./.test(type)) return;
+  const g = nouvelles.get(acteur) || new Map();
+  g.set(type, (g.get(type) || 0) + 1);
+  nouvelles.set(acteur, g);
+  if (!nouvellesTache) nouvellesTache = setTimeout(direNouvelles, NOUVELLES_MS);
+}
+// Les gestes `parType` (Map type → nombre) en mots, les plus nombreux d'abord, au plus 3.
+const gestesResumes = (parType) => [...parType.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
+  .map(([t, n]) => `${gesteEnMots(t)}${n > 1 ? ` (×${n})` : ''}`).join(' · ');
+function direNouvelles() {
+  nouvellesTache = null;
+  if (!lien) { nouvelles.clear(); return; }
+  for (const [acteur, g] of nouvelles) notify(`🌐 ${echapper(nomDuMembre(acteur) || 'Un joueur')} ${gestesResumes(g)}.`, { kind: 'info', duree: 6000 });
+  nouvelles.clear();
+}
+
+// « Pendant ton absence » : à l'arrivée du propriétaire, ce que les autres ont fait depuis sa dernière visite (le journal
+// du monde, qu'il est seul à lire : worker/src/monde.mjs journal ; la dernière révision vue est notée dans ce
+// navigateur, par monde).
+const cleRevVue = (monde) => `ferme-rev-vue-${monde}`;
+function noterRevVue(rev) {
+  if (!lien || !Number.isInteger(rev)) return;
+  try { localStorage.setItem(cleRevVue(lien.monde), String(rev)); } catch (e) { /* (rien de gardé) */ }
+}
+async function pendantTonAbsence(rev) {
+  if (!lien || !Number.isInteger(rev)) return;
+  let vue = null;
+  try { vue = Number(localStorage.getItem(cleRevVue(lien.monde))); } catch (e) { vue = null; }
+  noterRevVue(rev);
+  if (!Number.isInteger(vue) || vue <= 0 || vue >= rev || lien.role !== 'proprietaire') return;
+  const r = await appelServeur(`/mondes/${lien.monde}/journal`, { methode: 'GET' });
+  if (!r || !r.ok) return;
+  const parQui = new Map();
+  for (const e of r.evts || []) {
+    if (e.rev <= vue || e.acteur === lien.moi || e.acteur === 'monde') continue;
+    const g = parQui.get(e.nom) || new Map();
+    g.set(e.type, (g.get(e.type) || 0) + 1);
+    parQui.set(e.nom, g);
+  }
+  if (!parQui.size) return;
+  const lignes = [...parQui.entries()].map(([nom, g]) => `${echapper(nom)} ${gestesResumes(g)}`).join(' ; ');
+  notify(`🌐 Pendant ton absence : ${lignes}.`, { kind: 'info', duree: 10000 });
 }
 
 /* ---------- le bandeau ---------- */
@@ -558,8 +617,17 @@ export function bandeau() {
   const role = lien.role ? `<span title="Ton rôle : ${NOMS_ROLES[lien.role] || lien.role}" aria-label="Ton rôle : ${NOMS_ROLES[lien.role] || lien.role}">${ICONES_ROLES[lien.role] || ''}</span> ` : '';
   // (I9b : hors de la ferme, sur l'île partagée, tout se synchronise : le bandeau d'I9a, « rien d'autre n'est encore
   // synchronisé », est retiré)
-  el.innerHTML = `<span class="en-ligne-etat">🌐 ${role}<span class="en-ligne-mot">En ligne · </span>${etat}${attente}</span>${lit}<button class="btn" type="button" data-action="monde-membres" aria-label="Les membres du monde">👥 ${n}</button><button class="btn" type="button" data-action="monde-quitter" aria-label="Revenir à ma ferme solo"><span class="en-ligne-mot">Ma ferme </span>solo</button>`;
+  // (replié, par défaut : une pastille, 🌐, son rôle, l'état d'un signe, combien sont là ; touchée, le bandeau entier)
+  el.classList.toggle('replie', bandeauReplie);
+  const signe = { connexion: '⏳', reconnexion: '⏳', ok: '✓', refuse: '⛔' }[lien.etat] || '';
+  if (bandeauReplie) {
+    el.innerHTML = `<button class="btn en-ligne-pastille" type="button" data-action="monde-bandeau" aria-expanded="false" title="Ouvrir le bandeau du monde">🌐 ${role}<span class="visually-hidden">En ligne · ${etat}${attente} · </span><span aria-hidden="true">${signe}</span><span aria-hidden="true">${attente ? ` ${lien.synchro.enAttente.length}` : ''}</span> · 👥 ${n}${lien.couche ? ` · 🛏 Couché${total > 1 && nc ? ` ${nc}/${total}` : ''}` : total > 1 && nc ? ` · 🛏 ${nc}/${total}` : ''}</button>`;
+    return;
+  }
+  el.innerHTML = `<span class="en-ligne-etat">🌐 ${role}<span class="en-ligne-mot">En ligne · </span>${etat}${attente}</span>${lit}<button class="btn" type="button" data-action="monde-membres" aria-label="Les membres du monde">👥 ${n}</button>${lien.role === 'proprietaire' ? '<button class="btn" type="button" data-action="monde-inviter-ouvrir" aria-label="Inviter un ami">➕<span class="en-ligne-mot"> Inviter</span></button>' : ''}<button class="btn" type="button" data-action="monde-quitter" aria-label="Revenir à ma ferme solo"><span class="en-ligne-mot">Ma ferme </span>solo</button><button class="btn" type="button" data-action="monde-bandeau" aria-expanded="true" aria-label="Replier le bandeau">▴</button>`;
 }
+// (le bandeau replié ou non : gardé dans ce navigateur)
+let bandeauReplie = (() => { try { return localStorage.getItem('ferme-bandeau-ouvert') !== '1'; } catch (e) { return true; } })();
 
 /* ---------- E-3 : les membres, inviter, retirer ---------- */
 
@@ -593,6 +661,7 @@ function ouvrirMembres() {
   const inv = !proprio ? '<p class="muted">Seul le propriétaire du monde invite, change les rôles et retire des membres.</p>'
     : invitation ? `<p class="muted">Envoie ce lien à un ami (il vaut 7 jours et ne sert qu'une fois) : en l'ouvrant, il entre dans ton monde comme ${roleTexte(invitation.role).trim().toLowerCase()}.</p>
       <textarea id="invitation-lien" rows="3" readonly>${echapper(invitation.lien)}</textarea>
+      <div class="invitation-qr">${qrSvg(invitation.lien, 'Le QR code du lien d\'invitation')}<p class="muted">Ou montre-lui ce code : il le lit avec l'appareil photo de son téléphone.</p></div>
       <div class="row"><button class="btn" type="button" data-action="monde-copier">Copier</button>${typeof navigator !== 'undefined' && navigator.share ? '<button class="btn" type="button" data-action="monde-partager">Partager</button>' : ''}</div>`
       : `<p class="muted">Inviter un ami : un lien à lui envoyer. Choisis son rôle (tu pourras le changer ensuite).</p>
       <div class="stack">${ROLES_CHOIX.map((r) => `<button class="btn${r === 'batisseur' ? ' primary' : ''}" type="button" data-action="monde-inviter" data-role="${r}">${roleTexte(r)} <span class="muted">· ${texteRole(r)}</span></button>`).join('')}</div>`;
@@ -793,6 +862,13 @@ registerActions({
   'monde-quitter': () => { fermer(); location.href = 'jeu.html'; },
   'monde-coucher': () => { coucher(); },
   'monde-membres': () => { invitation = null; aRetirer = null; ouvrirMembres(); },
+  // (le bandeau replié en pastille, ou ouvert ; ➕ Inviter : la fenêtre des membres, au choix du rôle de l'invité)
+  'monde-bandeau': () => {
+    bandeauReplie = !bandeauReplie;
+    try { localStorage.setItem('ferme-bandeau-ouvert', bandeauReplie ? '0' : '1'); } catch (e) { /* (la page seule) */ }
+    bandeau();
+  },
+  'monde-inviter-ouvrir': () => { invitation = null; aRetirer = null; ouvrirMembres(); },
   'monde-inviter': (target) => { inviter(target && target.dataset && target.dataset.role); },
   'monde-role': (target) => { changerRole(target.dataset.compte, target.dataset.role); },
   'monde-journal': () => { ouvrirJournal(); },
