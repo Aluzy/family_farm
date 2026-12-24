@@ -26,7 +26,7 @@ import { listeTiree, semaineDe } from '../../js/engine/objectifs.js';
 import { proposerNom } from '../../js/engine/noms.js';
 import { tirerVillageois } from '../../js/engine/villageois.js';
 import { categoriesDe, entreeEncyclopedie, majEncyclopedie, nombreEntrees, pagesConnues } from '../../js/engine/encyclopedie.js';
-import { ENCYCLOPEDIE as ENCYCLOPEDIE_ILE } from '../../js/encyclopedie.generated.js';
+import { ENCYCLOPEDIE as ENCYCLOPEDIE_ILE } from './encyclopedie-textes.mjs';
 import { readFileSync } from 'node:fs';
 import { ficheIle, reglesIle, sourceEquipementIle } from '../../js/ui/aide-ile.js';
 import { chroniqueHtml, nomsHtml } from '../../js/ui/chronique-html.js';

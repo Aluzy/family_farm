@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { DATA } from '../../js/engine/index.js';
 import { catalogue } from '../../js/engine/ile/catalogue.js';
 import { effetDuPlat } from '../../js/engine/ile/effets-plats.js';
-import { ENCYCLOPEDIE } from '../../js/encyclopedie.generated.js';
+import { ENCYCLOPEDIE } from './encyclopedie-textes.mjs';
 import { ficheObjet, NOMS_ESPECES, sources } from '../../scripts/encyclopedie/fiches.mjs';
 import { assert, assertEqual, test } from './aide.mjs';
 

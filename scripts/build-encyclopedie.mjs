@@ -12,7 +12,10 @@
 // l'encyclopédie suit les données sans être réécrite. Une valeur introuvable est une erreur.
 //
 // Le jeu a aussi son encyclopédie, qui se remplit au fil de la partie (js/ui/encyclopedie.js) :
-// ce script en écrit les entrées, descriptions remplies, dans js/encyclopedie.generated.js.
+// ce script en écrit les entrées, descriptions remplies, pour le jeu : l'index (l'id, le terme, les conditions de
+// découverte : ce que le moteur lit) dans js/encyclopedie.generated.js, et le texte des pages (description, liens,
+// fiches, étapes, tableau, dessins) dans assets/encyclopedie.json, que le livre charge à sa première ouverture
+// (js/ui/encyclopedie.js) : le texte ne pèse pas sur le chargement du jeu.
 // Chaque entrée dit quand elle se découvre (« decouverte » : des conditions, voir
 // js/engine/decouverte.js) ; une condition inconnue est une erreur.
 //
@@ -24,7 +27,7 @@
 // Une seule source depuis la bascule (fiche I9h) : le livre de l'île à bâtir (encyclopedie_ile.json, qui se lisait
 // par-dessus le livre d'avant pendant le chantier, y a été appliqué puis retiré).
 //
-// Usage : node scripts/build-encyclopedie.mjs          (réécrit encyclopedie.html et js/encyclopedie.generated.js)
+// Usage : node scripts/build-encyclopedie.mjs          (réécrit encyclopedie.html, js/encyclopedie.generated.js et assets/encyclopedie.json)
 //         node scripts/build-encyclopedie.mjs --check  (vérifie qu'ils sont à jour, sans écrire)
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -41,6 +44,7 @@ const jsonPath = join(here, 'encyclopedie_ferme_familiale.json');
 const assets = join(here, 'assets');
 const htmlPath = join(here, 'encyclopedie.html');
 const jeuPath = join(here, 'js', 'encyclopedie.generated.js');
+const textesPath = join(here, 'assets', 'encyclopedie.json');
 
 const data = JSON.parse(readFileSync(jsonPath, 'utf8'));
 
@@ -164,11 +168,17 @@ const pourLeJeu = (livre) => ({
 
 const termes = verifier(data, 'encyclopedie_ferme_familiale.json');
 const jeu = pourLeJeu(data);
+// (l'index pour le moteur ; le texte de chaque page, par id, à part)
+const INDEX = ['id', 'terme', 'decouverte'];
+const index = { categories: jeu.categories.map((c) => ({ ...c, entrees: c.entrees.map((e) => Object.fromEntries(INDEX.map((k) => [k, e[k]]))) })) };
+const textes = Object.fromEntries(jeu.categories.flatMap((c) => c.entrees.map((e) => [e.id, Object.fromEntries(Object.entries(e).filter(([k]) => !INDEX.includes(k)))])));
 const jeuSource = `// FICHIER GÉNÉRÉ par scripts/build-encyclopedie.mjs à partir de encyclopedie_ferme_familiale.json.
 // Ne pas le modifier : changer le fichier JSON, puis lancer
 //   node scripts/build-encyclopedie.mjs
-export const ENCYCLOPEDIE = ${JSON.stringify(jeu, null, 1)};
+// (l'index des pages ; leur texte est dans assets/encyclopedie.json)
+export const ENCYCLOPEDIE = ${JSON.stringify(index, null, 1)};
 `;
+const textesSource = `${JSON.stringify(textes)}\n`;
 // Une entrée « secret » (le récit, lot 11 ; il n'y en a plus depuis la bascule) n'est que dans le livre du jeu,
 // découverte quand on l'a trouvée ; la page publique ne la montre pas, ni les liens vers elle.
 const secrets = new Set(data.categories.flatMap((c) => c.entrees.filter((e) => e.secret).map((e) => e.id)));
@@ -229,15 +239,17 @@ out = remplacer(out, '<main class="wrap">', '    <p class="no-results"', `\n    
 const total = data.categories.reduce((t, c) => t + c.entrees.length, 0);
 const lire = (f) => { try { return readFileSync(f, 'utf8'); } catch (err) { return null; } };   // (pas encore généré)
 const jeuActuel = lire(jeuPath);
+const textesActuels = lire(textesPath);
 if (process.argv.includes('--check')) {
-  const vieux = [out !== page && 'encyclopedie.html', jeuActuel !== jeuSource && 'js/encyclopedie.generated.js'].filter(Boolean);
+  const vieux = [out !== page && 'encyclopedie.html', jeuActuel !== jeuSource && 'js/encyclopedie.generated.js', textesActuels !== textesSource && 'assets/encyclopedie.json'].filter(Boolean);
   if (vieux.length) {
     console.error(`${vieux.join(', ')} : pas à jour ; lancer « node scripts/build-encyclopedie.mjs ».`);
     process.exit(1);
   }
-  console.log(`encyclopedie.html et js/encyclopedie.generated.js sont à jour (${total} termes, ${data.categories.length} catégories).`);
+  console.log(`encyclopedie.html, js/encyclopedie.generated.js et assets/encyclopedie.json sont à jour (${total} termes, ${data.categories.length} catégories).`);
 } else {
   writeFileSync(htmlPath, out);
   if (jeuActuel !== jeuSource) writeFileSync(jeuPath, jeuSource);
-  console.log(`encyclopedie.html ${out === page ? 'inchangé' : 'réécrit'}, js/encyclopedie.generated.js ${jeuActuel === jeuSource ? 'inchangé' : 'réécrit'} : ${total} termes, ${data.categories.length} catégories.`);
+  if (textesActuels !== textesSource) writeFileSync(textesPath, textesSource);
+  console.log(`encyclopedie.html ${out === page ? 'inchangé' : 'réécrit'}, js/encyclopedie.generated.js ${jeuActuel === jeuSource ? 'inchangé' : 'réécrit'}, assets/encyclopedie.json ${textesActuels === textesSource ? 'inchangé' : 'réécrit'} : ${total} termes, ${data.categories.length} catégories.`);
 }

@@ -81,3 +81,7 @@
 !tests/engine/potion.test.mjs
 !js/engine/trottoirs.js
 !tests/engine/trottoirs.test.mjs
+!js/main.js
+!js/ui/ecrans.js
+!tests/engine/ecrans.test.mjs
+!tests/engine/encyclopedie-textes.mjs

@@ -229,7 +229,9 @@ code ne sert pas au premier écran :
   d'emblée.
 - **L'encyclopédie au chargement** : `majEncyclopedie` (les découvertes) n'a besoin que des identifiants
   d'entrées, pas des textes : séparer `encyclopedie.generated.js` en un index (ids, catégories) et des
-  textes chargés à l'ouverture.
+  textes chargés à l'ouverture. **Fait** : l'index (id, terme, conditions de découverte) reste dans
+  `js/encyclopedie.generated.js`, le texte des pages est dans `assets/encyclopedie.json`, chargé à la première
+  ouverture du livre (`js/ui/encyclopedie.js`) ; `jeu.bundle.js` y a perdu 263 Ko (−12 %).
 
 ### Critères d'acceptation
 
