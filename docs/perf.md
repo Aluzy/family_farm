@@ -725,3 +725,50 @@ diffère plus du calcul frais, l'empreinte ne dépend plus de la taille du cache
 **Pas fait.** `commeLeJoueur` (les copies autour d'une action de villageois) : mesuré, 0,4 % du temps, pas 3,8 %
 comme l'estimait l'audit ; le temps est dans l'action elle-même. Une clé de la journée faite une fois par pas : sans
 gain mesurable (niveau 1).
+
+## Le moteur, niveau 3 de l'audit : les postes de l'île gardés autour de la maison (2026-12-24)
+
+**Ce qui coûtait.** Après les niveaux 1 et 2, avec 25 villageois, les postes des tâches (`postesDe`, `js/engine/taches.js`)
+prenaient encore ≈ 28 % du jour, presque tous ceux du bûcheron, du carrier et du faucheur de l'île. Leur signature
+(`signatureTaches`) change à chaque coup donné, chaque arbre abattu, chaque touffe fauchée, n'importe où sur l'île :
+tous refaisaient leurs postes, même loin de là.
+
+**Ce qui est fait.** Ces postes sont gardés avec ce qu'ils ont lu :
+- le rayon où leurs cibles ont été cherchées autour de la maison (`RAYON`, ou deux fois plus, puis encore) ;
+- la version de l'île ;
+- les pièces entamées (`state.monde.pris`) et les touffes fauchées (`outils.herbes`).
+
+Ils ne sont refaits que si quelque chose a changé à ce rayon, plus 8 cases de marge (une pièce de plusieurs cases).
+Ce qui a changé, on le sait par trois sources :
+- les cases de l'île, par le journal de l'île (`casesChangeesDepuis`, `js/engine/ile/vie.js`) ;
+- les pièces entamées, par leur identifiant, qui dit où elles sont ;
+- les touffes fauchées, par celles qui ont été ajoutées à la liste (dans la journée, on ne fait qu'en ajouter).
+
+Le reste de la signature (le jour, les blocs, les stations, les outils du joueur…) doit être le même ; un journal trop
+ancien ou une liste changée autrement les fait refaire.
+
+**Vérifié.**
+- Les empreintes du protocole (en ligne, l'alarme, solo, à 5, 10 et 15 villageois) sont celles de `main`, comme celles
+  du banc à 15, 25 et 40 villageois.
+- Un recalcul de chaque poste gardé a donné le même résultat les 6149 fois.
+- Le test : la même partie, octet pour octet, en gardant ces postes ou en les refaisant (`reglerPostes`,
+  tests/engine/village-lots.test.mjs). Une marge fausse le fait échouer.
+
+**La mesure** (deux jours, la partie de référence complétée ; le compte des calculs, qui ne dépend pas de la charge de
+la machine) :
+
+| Villageois | Postes refaits (bûcheron, carrier, faucheur) | Leur temps |
+|---:|---|---|
+| 25 | 4054 → 2578 (−36 %) | 729 → 427 ms |
+| 40 | 8809 → 4583 (−48 %) | 1447 → 888 ms |
+
+Soit ≈ 10 % du jour à 40 villageois ; le temps total varie trop d'une mesure à l'autre sur cette machine pour un
+chiffre plus fin.
+
+**Pas fait.**
+- La clé de la journée écrite en partie une fois (les constantes des données) : sans gain mesurable.
+- La journée du village en trois couches. Chaque fois qu'elle est refaite (≈ 80 fois par jour à 25 villageois),
+  c'est que les postes de 1 à 5 villageois ont vraiment changé. Mais la journée se fait pour tout le village à la
+  fois : les créneaux de travail, les sièges des repas, les cases dehors sont pris dans la même table. Les postes
+  d'un seul peuvent déplacer les autres, et n'en refaire qu'une partie ne donnerait pas sûrement la même journée.
+- La simulation dans un Web Worker : pas avant une mesure sur un téléphone.
