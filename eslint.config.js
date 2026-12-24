@@ -14,6 +14,8 @@ import globals from 'globals';
 // Les fichiers vérifiés (des motifs, depuis la racine du dépôt).
 const NOUVEAUX = [
   'eslint.config.js',
+  'js/ui/qr.js',
+  'tests/engine/qr.test.mjs',
   'js/engine/famille-bateau.js',
   'js/ui/famille-bateau.js',
   'tests/engine/famille-bateau.test.mjs',

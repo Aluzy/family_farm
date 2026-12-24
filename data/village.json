@@ -141,7 +141,7 @@
       "SUJETS (la refonte des bulles, lot B) : l'icône de la bulle d'une réplique, par sa liste (REPLIQUES, JOUEUR ; trait :",
       "une réplique d'un trait) ; la bulle montre 💬 et cette icône, la réplique se lit en touchant le villageois.",
       "BESOIN : les icônes de la bulle de besoin (une tâche qui attend : impayé, sans poste ; l'outil qui manque a celle de",
-      "l'outil ; faim : il a faim)."
+      "l'outil ; faim : il a faim ; coffre : il travaille, et l'île n'a aucun coffre où vider son sac)."
     ],
     "SOCIAL": {
       "SUJETS": {
@@ -150,7 +150,7 @@
         "groupe": "💬", "repas": "🍲", "soiree": "🌙", "apporte": "🧺", "banc": "🪑", "promenade": "🌿", "travail": "🔨",
         "fete": "🎉", "chantier": "🏗️", "trait": "💬", "achat": "🛒", "toc": "🚪"
       },
-      "BESOIN": { "impaye": "💰", "poste": "🏗️", "faim": "🍞" },
+      "BESOIN": { "impaye": "💰", "poste": "🏗️", "faim": "🍞", "coffre": "📦" },
       "CONNAISSANCE": { "PAR_JOUR": 2, "VOISIN": 2, "VOISINE": 14, "TABLE": 1, "AFFINITE": 30, "COLLEGUE": 2 },
       "BUTS": {
         "POIDS": { "visite": 2, "rdv": 1.5, "promenade": 2, "banc": 1.5, "eau": 1.5, "voir": 2.5, "port": 1 },

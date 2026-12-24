@@ -81,13 +81,16 @@
     mondeChuteDistante(o) {
       if (!o.img || !o.img.active || !o.img.visible || o.tombe || o.brise || o.anim || reducedMotion()) return false;
       const g = o.regle && o.regle.geste;
+      // (le compte des chutes vues ici : tests/deux-joueurs.mjs)
       if (g === 'couper') {
         o.tombe = { dir: (Math.round(o.fx / T) % 2) ? 1 : -1, fin: null, arbre: o.genre === 'arbre' || o.nom === 'sapin_neige' };
+        this.chutesDistantes = (this.chutesDistantes || 0) + 1;
         this.mondeAbat(o, true, true);
         return true;
       }
       if (g === 'casser') {
         o.brise = { fin: null };
+        this.chutesDistantes = (this.chutesDistantes || 0) + 1;
         this.mondeBrise(o, true);
         return true;
       }

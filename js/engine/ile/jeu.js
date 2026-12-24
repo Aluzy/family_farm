@@ -13,7 +13,7 @@
 import { DATA } from '../catalog.js';
 import { BIOMES, ILE, SOL_BIOME } from './reglages.js';
 import { depuisSauvegarde, versSauvegarde } from './sauvegarde.js';
-import { auLarge, casesChangeesDepuis, estEau, indice, retirerObjet, retirerSemis } from './vie.js';
+import { auLarge, casesChangeesDepuis, estEau, indice, noterCaseChangee, retirerObjet, retirerSemis } from './vie.js';
 import { herbesParCase, toutesLesTouffes, touffesVisibles } from './herbes.js';
 
 const P = () => DATA.ILE.PARTIE;
@@ -74,6 +74,47 @@ export function garderIle(state) {
   vivantes.delete(state.ile);
   state.ile = s;
   vivantes.set(s, ile);
+}
+
+// En ligne (js/ui/en-ligne.js) : la partie locale est refaite d'une copie (un geste d'un autre joueur) ; son île serait
+// une île vivante neuve, et la scène, qui suit celle d'avant (js/ui/ile-sol.js), ne verrait plus rien changer. L'île
+// vivante `vivante` (celle d'avant) devient celle de `state` : elle prend son contenu, chaque case qui diffère marquée
+// comme un geste l'aurait marquée (la scène repeint ces cases, le terrain de la ferme refait leurs rangées). → le
+// nombre de cases changées.
+const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Les cases où `neuve` diffère de `vivante` : case → son sol a changé.
+function casesQuiDifferent(vivante, neuve) {
+  const changees = new Map();
+  for (let i = 0; i < vivante.n * vivante.n; i++) {
+    if (neuve.sol[i] !== vivante.sol[i]) changees.set(i, true);
+    else if (neuve.objet[i] !== vivante.objet[i] || neuve.etat[i] !== vivante.etat[i]) changees.set(i, false);
+  }
+  const noter = (i) => changees.has(i) || changees.set(i, false);
+  for (const cle of ['croissance', 'semis', 'touffesSemees']) {
+    const a = vivante[cle] || new Map(),
+      b = neuve[cle] || new Map();
+    for (const [i, v] of b) if (!a.has(i) || !egal(a.get(i), v)) noter(i);
+    for (const i of a.keys()) if (!b.has(i)) noter(i);
+  }
+  return changees;
+}
+// (ce que l'île vivante garde d'elle-même : ses marques, son journal, sa version)
+const MARQUES = ['modifiees', 'aSauver', 'journal', 'version', 'casesTouchees', 'solsTouches'];
+export function adopterIle(state, vivante) {
+  if (!vivante || !estPartieIle(state)) return 0;
+  const neuve = ileDeLaPartie(state);
+  if (neuve === vivante || neuve.n !== vivante.n) return 0;
+  const changees = casesQuiDifferent(vivante, neuve);
+  const garde = Object.fromEntries(MARQUES.map((k) => [k, vivante[k]]));
+  Object.assign(vivante, neuve, garde);
+  vivante.modifiees ||= new Set();
+  vivante.aSauver ||= new Set();
+  for (const [i, sol] of changees) noterCaseChangee(vivante, i, sol);
+  // (ce qu'elle a de neuf est déjà dans state.ile : rien à réécrire)
+  vivante.aSauver.clear();
+  gardees.set(vivante, vivante.version ?? 0);
+  vivantes.set(state.ile, vivante);
+  return changees.size;
 }
 
 /* ---------- le terrain de la ferme : l'île entière (C17) ---------- */

@@ -133,3 +133,26 @@ test('en ligne, une pièce de l’île se prend partout : sa « ferme » couvre 
   assert.ok(r.ok && r.tombe, r.error || 'l’ajonc tombe');
   assert.ok(countItem(s, 'bois') > 0, 'le bois au coffre');
 });
+
+test('en ligne, la partie refaite d’une copie : l’île vivante d’avant (celle que la scène suit) prend son contenu, les cases changées marquées', async () => {
+  const { adopterIle } = await import('../../js/engine/ile/jeu.js');
+  const s = createNewGame('29', { nom: 'Île' });
+  s.outils = { ...(s.outils || {}), hache: true };
+  const avant = ileDeLaPartie(s);
+  garderIle(s);
+  const copie = JSON.parse(JSON.stringify(s));
+  const id = 'ajonc:2298,2239';
+  assert.ok(recolterPieceMonde(copie, id, { geste: 'couper' }).tombe, 'coupé dans la copie');
+  garderIle(copie);
+  const refaite = JSON.parse(JSON.stringify(copie));
+  const i = Math.floor(2238 / 16) * N + Math.floor(2298 / 16);
+  const objet0 = avant.objet[i],
+    v0 = avant.version ?? 0;
+  avant.casesTouchees?.clear();
+  const n = adopterIle(refaite, avant);
+  assert.ok(n >= 1, `des cases changées (${n})`);
+  assert.equal(ileDeLaPartie(refaite), avant, 'la même île vivante');
+  assert.notEqual(avant.objet[i], objet0, 'l’ajonc coupé, chez elle aussi');
+  assert.ok(avant.casesTouchees.has(i) && (avant.version ?? 0) > v0, 'sa case marquée, sa version avancée');
+  assert.equal(adopterIle(refaite, avant), 0, 'déjà la sienne : rien');
+});

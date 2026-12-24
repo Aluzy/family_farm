@@ -1210,9 +1210,24 @@ jour) ; les amis y viennent par invitation.
   `js/engine/roles.js`) ;
 - les traits découverts sont communs (D18) ; l'amitié avec un villageois est à chacun.
 
-Ce qui n'est pas encore en ligne (le geste est refusé, « il viendra bientôt ») : les gestes de `PAS_ENCORE_ILE` dans
-`js/ui/en-ligne.js` (envoyer ou abandonner le projet de vocation). Le test de bout en bout à deux navigateurs, avec le
-vrai serveur : `node tests/deux-joueurs.mjs` (`CAPTURES=<dossier>` pour les captures).
+- **les projets du village** passent par le monde (`projetVillage.lancer`, `apporter`, `envoyer`, `abandonner` dans
+  `js/engine/commandes.js`) : chacun y apporte des matériaux ; seul le propriétaire lance, envoie au chantier ou abandonne ;
+- **ce que fait un autre se voit** : un arbre qu'il abat, une roche qu'il casse tombe ou se brise aussi chez soi
+  (`vegetationCases` → `mondeChuteDistante`) ; la partie locale refaite d'une copie garde l'île vivante que la scène
+  suit (`adopterIle`, `js/engine/ile/jeu.js`, les cases changées marquées) ;
+- **les nouvelles** : les gestes des autres, regroupés toutes les 20 s en un message (« 🌐 Léa a récolté (×3)… ») ; au
+  retour, le propriétaire lit « 🌐 Pendant ton absence : … » (le journal du monde depuis le dernier événement vu,
+  gardé par monde dans le navigateur) ;
+- **le bandeau** se replie en une pastille (🌐, le rôle, l'état ✓ ⏳ ⛔, les joueurs, les couchés) ; ouvert, il montre
+  aussi « ➕ Inviter » (au propriétaire) ; l'invitation donne le lien **et son QR code** (`js/ui/qr.js`, écrit à la main,
+  sans dépendance) ;
+- **la position est gardée par monde** (`js/ui/position.js`, la clé `ferme-position-<monde>`) : revenir dans un monde
+  remet là où on l'avait quitté, pas à la place de la partie solo ; une place sur le ponton du port compte comme marchable ;
+- un villageois sans coffre où ranger ses produits le dit (la bulle 📦, `besoinsDesVillageois`).
+
+Le geste de l'île pas encore en ligne (refusé, « il viendra bientôt ») : la fête du village. Le test de bout en bout à
+deux navigateurs, avec le vrai serveur : `node tests/deux-joueurs.mjs` (`CAPTURES=<dossier>` pour les captures) ; il
+tourne en CI (`.github/workflows/deux-joueurs.yml`) sur une PR qui touche le serveur ou la synchro, et chaque nuit.
 
 Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vérifier avec
 `npx esbuild worker/src/index.js --bundle --format=esm --outfile=/dev/null --log-level=error --loader:.html=text`.

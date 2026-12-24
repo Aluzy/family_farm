@@ -110,7 +110,8 @@ function ileDepart() {
   if (!estPartieIle(state)) return null;
   const ile = ileDeLaPartie(state), t = state.monde && Number.isInteger(state.monde.ici) ? state.monde.ici : null;
   if (!ile || t === null) return null;
-  return { x: (t % ile.n) * 16 + 8, y: Math.floor(t / ile.n) * 16 + 14, marchable: (c) => c >= 0 && c < ile.n * ile.n && marchableIle(ile, c) };
+  // (le ponton du port, sur la mer, se marche aussi : rechargé dessus, on y reste, ouvertesPortIle)
+  return { x: (t % ile.n) * 16 + 8, y: Math.floor(t / ile.n) * 16 + 14, marchable: (c) => c >= 0 && c < ile.n * ile.n && (marchableIle(ile, c) || ouvertesPortIle().has(c)) };
 }
 import { coiffeCarte, vitessePied } from '../engine/equipement.js';
 import { plantationModele } from './plantation.js';

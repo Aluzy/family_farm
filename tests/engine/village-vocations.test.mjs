@@ -358,3 +358,28 @@ test('un projet sans bâtiment : la place, sur la place, et son décor dans l\'i
 });
 
 /* ---------- la sauvegarde ---------- */
+
+test('un projet par les commandes (en ligne aussi, projetVillage.*) : lancer, apporter, envoyer, rappeler, abandonner ; la grille des rôles d\'une île', async () => {
+  const { executerCommande, refusDuRole, reglagesMonde } = await import('../../js/engine/index.js');
+  const { s, V } = ile(8, 3);
+  auPalier(s, 1);
+  let n = 0;
+  const cmd = (type, args = {}) => executerCommande(s, { id: `p-${++n}`, type, args });
+  assert(cmd('projetVillage.lancer', { sorte: 'kiosque' }).ok, 'lancé');
+  assertEqual(projetEnCours(s).sorte, 'kiosque');
+  const [it, q] = Object.entries(VV.PROJETS.SORTES.kiosque.besoin)[0];
+  addItem(s, it, q);
+  assert(cmd('projetVillage.apporter').ok, 'apporté');
+  assert(cmd('projetVillage.envoyer', { id: V[0].id, oui: true }).ok && V[0].chantier === 'kiosque', 'envoyé au chantier');
+  assert(cmd('projetVillage.envoyer', { id: V[0].id, oui: false }).ok && !V[0].chantier, 'rappelé');
+  const r = cmd('projetVillage.abandonner');
+  assert(r.ok && !projetEnCours(s) && countItem(s, it) >= q, 'abandonné : les matériaux reviennent');
+  assert(!cmd('projetVillage.lancer', {}).ok, 'une commande mal formée ne touche à rien');
+  // (sur une île en ligne : chacun apporte ; lancer, envoyer, abandonner sont au propriétaire)
+  const R = reglagesMonde(null), ileVive = { ...s, mondePartage: true };
+  for (const [type, args] of [['projetVillage.lancer', { sorte: 'kiosque' }], ['projetVillage.envoyer', { id: 'x', oui: true }], ['projetVillage.abandonner', {}]]) {
+    assert(/Seul le propriétaire de l'île/.test(refusDuRole('batisseur', ileVive, { type, args }, R) || ''), `${type} : pas au bâtisseur`);
+  }
+  assertEqual(refusDuRole('jardinier', ileVive, { type: 'projetVillage.apporter', args: {} }, R), null, 'l\'ami jardinier apporte');
+  assert(refusDuRole('visiteur', ileVive, { type: 'projetVillage.apporter', args: {} }, R), 'le visiteur, non');
+});

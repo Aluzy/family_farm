@@ -4,7 +4,7 @@ import { aLEcole } from './ile/ecole.js';
 import { fail } from './devices.js';
 import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
-import { casesPrises, countSac, inventoryCounts, viderAuCoffre } from './inventory.js';
+import { casesPrises, countSac, inventoryCounts, listeCoffres, viderAuCoffre } from './inventory.js';
 import { canFeedHen, feedAllHens, hensToFeed, remplirMangeoire, wheatTotal, woolReady, shear } from './animals.js';
 import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
 import { puitsPose } from './arrosoir.js';
@@ -639,6 +639,7 @@ export function manqueDit(state, v) {
 // BESOIN.poste), sinon il a faim (BESOIN.faim). Rien pour un villageois qui n'en a pas besoin.
 export function besoinsDesVillageois(state) {
   const B = (DATA.VILLAGE.SOCIAL || {}).BESOIN || {}, out = {};
+  const sansCoffre = !listeCoffres(state).some((k) => !k.construction);
   for (const v of villageoisDe(state)) {
     if (v.accueil) continue;
     const def = tacheDef(v.tache);
@@ -649,6 +650,8 @@ export function besoinsDesVillageois(state) {
       const texte = v.impaye ? `Pas payé hier : il me faut ${v.impaye} pièces.` : dit ? dit[0].toUpperCase() + dit.slice(1) : '';
       if (icone) out[v.id] = { icone, texte };
     } else if (humeurVillageois(v) === 'faim' && B.faim) out[v.id] = { icone: B.faim, texte: "J'ai faim." };
+    // (il travaille, mais l'île n'a aucun coffre où vider son sac : ce qu'il rapporte reste en tas par terre, viderAuCoffre)
+    else if (B.coffre && sansCoffre && def && travailleAujourdhui(state, v)) out[v.id] = { icone: B.coffre, texte: 'Pas de coffre où ranger ce que je rapporte : je le laisse en tas par terre.' };
   }
   return out;
 }
