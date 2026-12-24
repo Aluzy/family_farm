@@ -3652,14 +3652,18 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
 .sac-bascule .sac-bascule-n { font-size: 0.7em; font-weight: 700; }
 .roue { position: absolute; inset: 0; transition: transform 0.24s ease-out; }
 .tool-bar.roue-ouverte .roue { transform: translate(-130px, -130px); }
+/* les médaillons de chêne (scripts/ui/roue.py : des pixels doublés) ; leur ombre douce au sol */
 .tool-bar .tool-slot.roue-centre, .tool-bar .tool-slot.roue-case {
   position: absolute;
   height: auto;
   border-radius: 50%;
-  background: var(--wood-cream);
-  border: 3px solid var(--prune);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), inset 0 0 0 2px var(--wood-glow);
+  border: 0;
+  background: url('../assets/ui/roue_case.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 3px rgba(20, 10, 4, 0.45));
 }
+.tool-bar .tool-slot.roue-centre { background-image: url('../assets/ui/roue_centre.png'); }
 .tool-bar .tool-slot.roue-centre { inset: 0; width: var(--roue); font-size: 1.6rem; z-index: 2; }
 .tool-bar .tool-slot.roue-case {
   left: 50%; top: 50%;
@@ -3671,18 +3675,18 @@ span.encyclo-item.encyclo-inconnue { color: #866f94; }
   transition: transform 0.24s ease-out, opacity 0.2s;
 }
 .tool-bar.roue-ouverte .tool-slot.roue-case { opacity: 1; pointer-events: auto; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
-.tool-bar .tool-slot.roue-case.active { background: var(--rose-pale); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), inset 0 0 0 2px var(--color-earth); }
+.tool-bar .tool-slot.roue-case.active { background-image: url('../assets/ui/roue_case_on.png'); }
 .tool-bar.roue-ouverte .tool-slot.roue-case:active { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 1px)); }
 .roue-nom {
   position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%);
-  font-size: 0.68rem; font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--color-ink);
-  background: rgba(var(--wood-bg-rgb), 0.92); border-radius: 8px; padding: 1px 6px;
+  font-size: 0.68rem; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #2a1608;
+  background: #f4e8cc; border: 2px solid #3a2416; border-radius: 6px; padding: 0 6px;
 }
 /* l'arrosoir : sa jauge et ses charges rentrent dans le rond */
-.tool-bar .arrosoir-jauge { right: 9px; top: 12px; bottom: 12px; }
-.tool-bar .arrosoir-charges { left: 9px; bottom: 7px; }
-.tool-bar .roue-centre .arrosoir-jauge { right: 12px; top: 15px; bottom: 15px; }
-.tool-bar .roue-centre .arrosoir-charges { left: 12px; bottom: 10px; }
+.tool-bar .arrosoir-jauge { right: 11px; top: 14px; bottom: 14px; width: 6px; }
+.tool-bar .arrosoir-charges { left: 12px; bottom: 11px; }
+.tool-bar .roue-centre .arrosoir-jauge { right: 14px; top: 17px; bottom: 17px; }
+.tool-bar .roue-centre .arrosoir-charges { left: 15px; bottom: 13px; }
 .tool-bar .galop-rangee { position: absolute; right: 0; bottom: calc(100% + 8px); --u: 7.5px; }
 .tool-bar.roue-ouverte .galop-rangee { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .roue, .tool-bar .tool-slot.roue-case { transition: none; } }

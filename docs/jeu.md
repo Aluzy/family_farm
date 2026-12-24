@@ -240,6 +240,12 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 
 `ATELIER.RECETTES` (`outil`), `js/engine/outils.js`, `js/engine/equipement.js` ; la roue des outils de la page.
 
+**La roue des outils** (`js/ui/outils.js`), en bas à droite de la carte : un **médaillon de chêne** (un anneau de chêne
+tourné, un jonc de laiton, un fond de lin creusé : `scripts/ui/roue.py`, `assets/ui/roue_*.png`) montre ce qu'on a en
+main. Un appui le fait monter en diagonale et ouvre en cercle autour de lui de **petits médaillons** du même bois, un par
+choix (la main, les outils fabriqués, l'arrosoir, le cheval, Construire), chacun avec son nom sur une étiquette crème ;
+le choix en cours a un jonc doré. La jauge d'eau de l'arrosoir est dans son médaillon.
+
 - **Houe** (2 bois, 1 pierre, 1 fibre) : laboure une herbe, rebouche une terre vide (§ 5.1).
 - **Hache**, **pioche**, **faux**, **canne** : les gestes de la nature (§ 2.3).
 - **La hache, la pioche, la houe et la faux ont cinq paliers** (`<OUTIL>.NIVEAUX`, F12) : pierre → cuivre → fer
