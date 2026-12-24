@@ -1064,9 +1064,9 @@
     },
     "//DEPART": [
       "Le nouveau départ (fiche I7b ; le moteur : js/engine/depart-ile.js et js/engine/didacticiel-ile.js ; l'écran : js/ui/depart.js,",
-      "le didacticiel : js/ui/didacticiel-ile.js). L'écran de départ dit PHRASE, puis « Seul » (un adulte tiré de la graine,",
-      "sans compagnon : un appui) ou « En famille » (la famille composée comme avant, le compagnon facultatif) ; puis on nomme",
-      "son île : un nom de NOMS.ILE proposé (tiré de la graine, js/engine/noms.js), modifiable (DEPART.NOM_MIN à NOM_MAX signes, comme le nom de",
+      "le didacticiel : js/ui/didacticiel-ile.js). L'accueil dit PHRASE sous le logo ; on part toujours seul (un adulte tiré de",
+      "la graine, que « Personnaliser » change : son prénom, son apparence ; la famille arrivera par le bateau, docs/jeu.md) ;",
+      "l'île garde le nom de NOMS.ILE tiré de la graine (js/engine/noms.js ; DEPART.NOM_MIN à NOM_MAX signes, comme le nom de",
       "famille ; gardé dans state.noms.ile). La ferme est une terre vierge : pas de chemin intérieur (monde.js genererMonde) ;",
       "le seul chemin part de la porte de l'abri et va à la sortie de la ferme, où commence le tronçon du port : des blocs de",
       "chemin du joueur (state.sols), tracés le long de l'ancien couloir du chemin (un pas hors de lui coûte HORS_COULOIR",
@@ -1079,7 +1079,7 @@
       "à la place de DEPART.PIECES_SAUVAGE (data/general.json), revues avec la simulation (docs/jeu.md, I7b)."
     ],
     "DEPART": {
-      "PHRASE": "Une île, un abri, un port. Tout est à bâtir.",
+      "PHRASE": "Bienvenue sur Moon Bloom Village !",
       "PIECES": 450,
       "PLAT": "gratin_patates",
       "GRAINES": { "graine_carotte": 6 },

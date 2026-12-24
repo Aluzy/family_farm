@@ -89,26 +89,18 @@ try {
   etape = 'nouvelle partie';
   // l'accueil : une question par écran (js/ui/depart.js), jusqu'à « C'est parti ! »
   const clic = async (sel) => { const b = page.locator(sel).first(); await b.waitFor({ state: 'visible', timeout: 15000 }); await b.click(); };
-  const saisir = async (texte) => { await page.locator('#accueil-champ').fill(texte); await clic('[data-action="accueil-suite"]'); };
-  // l'écran d'accueil du jeu (js/ui/ecran-titre.js) : Nouvelle partie
+    // l'écran d'accueil du jeu (js/ui/ecran-titre.js) : Nouvelle partie
   await clic('#ecran-titre [data-titre="nouvelle"]');
-  // (I9h, la bascule : le départ de l'île, js/ui/depart.js, fiche I7b : seul ou en famille ; ici en famille, pour passer
-  // par le personnage et son apparence ; puis le nom de l'île)
-  await clic('[data-action="accueil-famille"]');
-  await clic('[data-action="accueil-perso"]');
+  // (l'accueil, toujours seul : la bienvenue, l'armoire fermée qu'on touche, l'armoire ouverte — une autre peau, le
+  // retour au début, le hasard, un autre haut, un prénom — puis « Valider » et le bateau : « Lancer l'aventure »)
   await clic('[data-action="accueil-suite"]');
-  // (l'écran « Personnaliser », chantier « couches » : une autre peau, le retour au personnage, le hasard, un autre haut)
+  await clic('[data-action="accueil-modifier"]');
   await clic('[data-action="accueil-apparence"][data-champ="identite.peau"]:not(.active)');
   await clic('[data-action="accueil-apparence-retour"]');
   await clic('[data-action="accueil-apparence-hasard"]');
   await clic('[data-action="accueil-apparence"][data-champ="tenue.haut.tissu"]:not(.active)');
-  await clic('[data-action="accueil-suite"]');
-  await saisir('Fumée');
-  await saisir('Test');
-  await clic('[data-action="accueil-oui"]');
-  // (le compagnon, les enfants, un animal : non)
-  for (let k = 0; k < 3; k++) await clic('[data-action="accueil-non"]');
-  await clic('[data-action="accueil-vers-ile"]');
+  await page.locator('#accueil-champ').fill('Fumée');
+  await clic('.accueil-actions [data-action="accueil-suite"]');
   const depart = page.locator('[data-action="setup-start"]');
   await depart.waitFor({ state: 'visible', timeout: 15000 });
   await depart.click();
