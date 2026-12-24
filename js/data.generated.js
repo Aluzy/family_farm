@@ -9299,24 +9299,24 @@ export const RAW_DATA = {
         ]
       },
       {
-        "titre": "La première vente au port",
-        "icone": "⚓",
+        "titre": "Le premier villageois",
+        "icone": "🧑‍🌾",
         "recompense": { "plans": ["pergola"], "objets": { "banc_jardin": 1 } },
         "objectifs": [
           { "type": "niveau", "cible": 2, "libelle": "Atteindre le niveau 2", "unite": "" },
           { "type": "cultures", "cible": 4, "libelle": "Récolter 4 cultures différentes", "unite": "" },
           { "type": "silo", "cible": 1, "libelle": "Construire le Silo (niveau 3)", "unite": "" },
-          { "type": "ventesPort", "cible": 50, "libelle": "Vendre pour 50 pièces au port", "unite": "💰" }
+          { "type": "villageois", "cible": 1, "libelle": "Installer un villageois dans sa maison", "unite": "" }
         ]
       },
       {
-        "titre": "Le premier villageois",
-        "icone": "🧑‍🌾",
+        "titre": "La première vente au port",
+        "icone": "⚓",
         "recompense": { "plans": ["banc_rondins"] },
         "objectifs": [
-          { "type": "villageois", "cible": 1, "libelle": "Installer un villageois dans sa maison", "unite": "" },
           { "type": "siloBle", "cible": 50, "libelle": "Stocker 50 blés au Silo", "unite": "" },
-          { "type": "objet", "item": "minerai_fer", "cible": 4, "libelle": "Rapporter 4 minerais de fer d'un gisement", "unite": "" }
+          { "type": "objet", "item": "minerai_fer", "cible": 4, "libelle": "Rapporter 4 minerais de fer d'un gisement", "unite": "" },
+          { "type": "ventesPort", "cible": 50, "libelle": "Vendre pour 50 pièces au port", "unite": "💰" }
         ]
       },
       {

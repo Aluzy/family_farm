@@ -1079,9 +1079,10 @@ et `js/engine/abri-depart.js` (l'abri que se bâtit le joueur automatique). La m
 ### 10.2 Les paliers de l'île et les objectifs du jour
 
 - **Sept paliers** (`js/engine/paliers.js`, `VILLAGE.PALIERS`) : un titre, des objectifs, une récompense (des plans, des
-  objets, de l'XP : `NIVEAUX.CHAPITRES_XP`), sans texte à lire. 1 S'installer ; 2 La
-  première vente au port ; 3 Le premier villageois ; 4 Les bêtes ; 5 Trois villageois au travail ; 6 Le premier
-  commerce ; 7 Un village de dix. La fenêtre « L'île » montre le palier en cours.
+  objets, de l'XP : `NIVEAUX.CHAPITRES_XP`), sans texte à lire. 1 S'installer ; 2 Le
+  premier villageois ; 3 La première vente au port ; 4 Les bêtes ; 5 Trois villageois au travail ; 6 Le premier
+  commerce ; 7 Un village de dix. Le premier villageois vient avant la vente au port : le comptoir n'ouvre qu'au village
+  fondé (la place posée, un villageois installé). La fenêtre « L'île » montre le palier en cours.
 - **Les objectifs du jour** (`js/engine/objectifs.js`, `VILLAGE.OBJECTIFS`) : ils **commencent quand le didacticiel
   finit** (ou est passé) et ne le répètent pas. Une première semaine écrite de six jours (les outils, la nature, la
   cuisine, le potager, l'île, le village), puis des objectifs tirés à la mesure du niveau, chacun sa récompense ; un

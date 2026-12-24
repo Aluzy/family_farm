@@ -139,7 +139,7 @@ test('palier 1 « S\'installer » par les gestes : foyer, houe, labour, semis, a
   assertEqual(s.courrier, [], 'pas de courrier');
 });
 
-test('palier 2 « La première vente au port » : niveau, quatre cultures, le Silo ; la vente au port (fabriquée)', () => {
+test('palier 2 « Le premier villageois » : niveau, quatre cultures, le Silo ; le villageois (fabriqué)', () => {
   const s = atChapter(2);
   assertEqual([s.palier, chapterProgress(s).titre], [2, P()[1].titre]);
   tireless(s);
@@ -149,22 +149,29 @@ test('palier 2 « La première vente au port » : niveau, quatre cultures, le Si
   ['carotte', 'patate', 'tomate', 'courgette'].forEach((c, i) => { plantRipe(s, `potager-${i + 1}`, c); assert(harvest(s, `potager-${i + 1}`).ok, c); });
   assert(testBatir(reach(s, 'silo'), 'silo').ok);
   updateChapters(s);
-  assertEqual([s.palier, oks(s)], [2, [true, true, true, false]], 'il manque la vente au port');
-  bumpCounter(s, 'ventesPort', 50); // (fiche I1b : vendreAuPort)
+  assertEqual([s.palier, oks(s)], [2, [true, true, true, false]], 'il manque le villageois');
+  villageois(s, 1); // (fiche I3a)
   updateChapters(s);
   assertEqual(s.palier, 3);
 });
 
-test('palier 3 « Le premier villageois » : 50 blés au Silo, le minerai ; le villageois (fabriqué)', () => {
+test('palier 3 « La première vente au port » : 50 blés au Silo, le minerai ; la vente au port (fabriquée)', () => {
   const s = atChapter(3);
   assert(testBatir(reach(s, 'silo'), 'silo').ok);
   testAddWheat(s, 50);
   addItem(s, 'minerai_fer', 4);
   updateChapters(s);
-  assertEqual([s.palier, okDe(s, 'villageois')], [3, false]);
-  villageois(s, 1); // (fiche I3a)
+  assertEqual([s.palier, okDe(s, 'ventesPort')], [3, false]);
+  bumpCounter(s, 'ventesPort', 50); // (fiche I1b : vendreAuPort)
   updateChapters(s);
   assertEqual(s.palier, 4);
+});
+
+// Le port n'ouvre qu'au village fondé (la place, un villageois installé) : le palier qui demande une vente au port vient
+// après celui du premier villageois, pour qu'aucun palier ne demande ce que seul le suivant ouvre.
+test('l\'ordre des paliers : le premier villageois avant la première vente au port', () => {
+  const rang = (type) => P().findIndex((p) => p.objectifs.some((o) => o.type === type));
+  assert(rang('villageois') < rang('ventesPort'), 'le villageois d\'abord');
 });
 
 test('palier 4 « Les bêtes » : sept nuits de ponte, dix laines ; le port agrandi (fabriqué)', () => {

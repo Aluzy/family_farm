@@ -127,7 +127,7 @@ Ce qui est publié n'est pas le dépôt tel quel mais le dossier `_site/` que fa
 - **Dix niveaux d'expérience** (⭐) débloquent cultures, bâtiments et ateliers ; un **arbre
   des technologies** (37 technologies, 7 branches) les automatisations (arrosage, robot de
   récolte et de semis, nourrissage…), payées en points, en pièces et en ressources.
-- **Sept paliers de l'île**, sans texte à lire : S'installer, La première vente au port, Le premier villageois, Les
+- **Sept paliers de l'île**, sans texte à lire : S'installer, Le premier villageois, La première vente au port, Les
   bêtes, Trois villageois au travail, Le premier commerce, Un village de dix. Chacun a ses objectifs et sa
   récompense ; le dernier ouvre le jeu libre. Puis les **vocations** : un village convivial (fêtes, veillées de
   pleine lune, projets bâtis ensemble, une jolie place) ou une ferme productive.
