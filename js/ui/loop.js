@@ -6,7 +6,7 @@ import { tick } from '../engine/energy.js';
 import { asleep, heureDeDormir } from '../engine/night.js';
 import { memberName } from '../engine/family.js';
 import { ecouterJournal } from '../engine/journal.js';
-import { mergeOfflineReports, simulateOffline } from '../engine/offline.js';
+import { absenceParTranches, mergeOfflineReports } from '../engine/offline.js';
 import { alertSnapshot, tutorialStep } from '../engine/alerts.js';
 import { formatCoins, formatDay, formatNumber } from '../engine/format.js';
 import { coucher, enLigne, MAX_FRAME_MS, pasEnLigne, RENDER_THROTTLE_MS, setCoucher, state, tabAvailable, TICK_MS } from './store.js';
@@ -152,6 +152,13 @@ function direCompagnon(d) {
 }
 
 export function frame(now) {
+  // (une longue absence se rattrape par tranches, une par image, derrière son écran : rien d'autre ne tourne)
+  if (rattrapage) {
+    avancerRattrapage();
+    lastFrameTime = null;
+    accumulatorMs = 0;
+    return;
+  }
   const wall = Date.now();
   if (wall - simulatedAt >= CATCH_UP_MIN_MS && !enLigne) {
     // La boucle était en pause (onglet caché, veille) : même règle que hors-ligne.
@@ -218,12 +225,68 @@ function veiller(ticked) {
 // Simule le temps écoulé depuis simulatedAt (plafonné par le moteur), garde le
 // bilan pour l'écran d'absence s'il dépasse HORS_LIGNE.ECRAN_S, puis sauvegarde.
 // Une horloge qui recule (réglage de l'appareil) ne rattrape rien.
+// Au-delà de RATTRAPAGE_D_UN_COUP_S secondes d'absence, le rattrapage se fait par tranches de RATTRAPAGE_TRANCHE_MS,
+// une par image (le perf, niveau 2 : huit heures, ≈ 0,4 s sur un ordinateur, figeaient la page bien plus longtemps
+// sur un téléphone) ; en dessous, d'un coup, comme avant.
+const RATTRAPAGE_D_UN_COUP_S = 300;
+const RATTRAPAGE_TRANCHE_MS = 8;
+let rattrapage = null;
+/** Une longue absence est-elle en train d'être rattrapée (les gestes et le clavier attendent) ? */
+export const rattrapageEnCours = () => !!rattrapage;
+
 export function catchUp(wall = Date.now()) {
   if (enLigne) { simulatedAt = wall; return null; }   // (E-2 : en ligne, pas de rattrapage : le monde est figé)
+  if (rattrapage) return null;
   const seconds = (wall - simulatedAt) / 1000;
   simulatedAt = wall;
   if (!(seconds > 0)) return null;
-  const report = simulateOffline(state, seconds);
+  const absence = absenceParTranches(state, seconds);
+  if (seconds <= RATTRAPAGE_D_UN_COUP_S) {
+    absence.avancer();
+    return finirRattrapage(absence.bilan());
+  }
+  // (sauvegardée en route, la partie garde l'heure jusqu'où elle est simulée : relue, elle rattrape le reste)
+  rattrapage = { absence, fin: wall, total: Math.max(1, absence.resteMs()) };
+  simulatedAt = wall - absence.resteMs();
+  montrerRattrapage();
+  return null;
+}
+
+function avancerRattrapage() {
+  const { absence, fin, total } = rattrapage;
+  const limite = performance.now() + RATTRAPAGE_TRANCHE_MS;
+  const fini = absence.avancer(() => performance.now() < limite);
+  simulatedAt = fin - absence.resteMs();
+  if (!fini) { montrerRattrapage(1 - absence.resteMs() / total); return; }
+  rattrapage = null;
+  // (simulée jusqu'au début du rattrapage : le temps passé depuis, devant son écran ou page cachée, se rattrape à
+  // l'image suivante, comme une absence)
+  simulatedAt = fin;
+  cacherRattrapage();
+  finirRattrapage(absence.bilan());
+}
+
+// L'écran du rattrapage : par-dessus tout, il prend les appuis ; sa barre avance avec l'absence simulée.
+function montrerRattrapage(part = 0) {
+  let el = document.getElementById('rattrapage');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'rattrapage';
+    el.className = 'rattrapage';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<p>⏳ Pendant ton absence…</p><div class="rattrapage-barre"><span></span></div>';
+    document.body.appendChild(el);
+  }
+  el.querySelector('.rattrapage-barre span').style.width = `${Math.round(part * 100)}%`;
+}
+function cacherRattrapage() {
+  const el = document.getElementById('rattrapage');
+  if (el) el.remove();
+}
+// (le clavier attend aussi : Échap, la carte, le livre)
+window.addEventListener('keydown', (e) => { if (rattrapage) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+function finirRattrapage(report) {
   // Les préparations terminées et les alertes sont dans le bilan : pas de notification en rafale.
   syncJobs();
   setAlertState(alertSnapshot(state));

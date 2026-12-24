@@ -79,6 +79,17 @@ export function offlineReport(state, before, demande, simule) {
 // déclenchent pendant une absence. Renvoie le bilan (voir offlineReport). Une
 // durée nulle, négative ou invalide ne change rien.
 export function simulateOffline(state, seconds) {
+  const a = absenceParTranches(state, seconds);
+  a.avancer();
+  return a.bilan();
+}
+
+// La même absence, par tranches (l'interface en fait une par image : la page ne se fige pas au retour) : la nuit en
+// cours d'un coup, puis `avancer(continuer)` fait des pas de HORS_LIGNE.PAS_S tant que `continuer()` le veut (sans
+// `continuer` : jusqu'au bout) et dit si l'absence est finie ; `resteMs()`, ce qu'il reste à simuler ; `bilan()`, une
+// fois fini, la suite de simulateOffline et le bilan. Les mêmes pas, dans le même ordre : la partie est la même qu'en une
+// fois. Rien d'autre ne doit changer la partie entre deux tranches.
+export function absenceParTranches(state, seconds) {
   const H = DATA.HORS_LIGNE;
   const demande = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
   const simule = Math.min(demande, H.MAX_S);
@@ -101,11 +112,19 @@ export function simulateOffline(state, seconds) {
     left = Math.max(0, left - reste);
   }
   const eveilMax = Math.max(state.awakeMs, awakeRequired(state) * 1000);
-  while (left > 0) {
-    const dtMs = Math.min(H.PAS_S * 1000, left);
-    farmStep(state, dtMs, { eveilMax }); // le même pas que tick
-    left -= dtMs;
-  }
+  const avancer = (continuer = () => true) => {
+    while (left > 0) {
+      const dtMs = Math.min(H.PAS_S * 1000, left);
+      farmStep(state, dtMs, { eveilMax }); // le même pas que tick
+      left -= dtMs;
+      if (left > 0 && !continuer()) return false;
+    }
+    return true;
+  };
+  const bilan = () => finAbsence(state, before, demande, simule);
+  return { avancer, bilan, resteMs: () => left };
+}
+function finAbsence(state, before, demande, simule) {
   // (couché au matin, l'heure du lever passée pendant l'absence : il est levé, comme tick le fait)
   if (state.sommeilJour && !nightActive(state) && !heureDeDormir(state)) state.sommeilJour = false;
   // fiche 19 : une vraie absence (COMPAGNON.ABSENCE_S au moins ; pas une page rechargée, où on le

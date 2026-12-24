@@ -679,3 +679,25 @@ Une journée de jeu (480 pas de 1 s) : 25 villageois, 1 931 → 1 418 ms ; 40 vi
 chacune refaisant les postes des autres. Le cache des postes (`postesDe`) a une clé grossière : la cueillette du jour
 y est comptée, pas désignée, et un cache plus grand change le jeu (vérifié) ; il reste à 64 entrées tant que sa clé
 n'est pas exacte.
+
+## Le moteur, niveau 2 de l'audit : l'absence par tranches, les postes par partie (2026-12-24)
+
+**L'absence par tranches.** Au retour sur la page, le temps passé (jusqu'à 8 h) se rattrapait d'un bloc : ≈ 0,45 s
+avec 15 villageois sur un ordinateur, la page figée bien plus longtemps sur un téléphone. Au-delà de 5 minutes
+d'absence (`RATTRAPAGE_D_UN_COUP_S`, `js/ui/loop.js`), il se fait par tranches de 8 ms, une par image
+(`absenceParTranches`, `js/engine/offline.js`), derrière un écran « Pendant ton absence… » et sa barre. Pendant ce
+temps, ni le pas de la page, ni les veilleurs, ni les gestes (l'écran prend les appuis), ni le clavier. Sauvegardée en
+route, la partie garde l'heure jusqu'où elle est simulée. Les mêmes pas dans le même ordre : la même partie et le même
+bilan qu'en une fois (tests/engine/village-lots.test.mjs).
+
+**La mesure** (Node, 15 villageois, 8 h) : une page qui tournait, 43 tranches de 8,2 ms au plus, au lieu d'un bloc de
+≈ 480 ms. Au chargement, le premier pas, les calculs gardés encore vides, prend ≈ 120 ms ; les suivants, 8 ms.
+
+**Les postes par partie.** Le cache des postes (`postesDe`, `js/engine/taches.js`) était partagé entre toutes les parties
+en mémoire : deux parties aux mêmes blocs (en ligne, la confirmée et la locale ; une partie d'essai) se prêtaient leurs
+postes, et le jeu dépendait de quand le cache se vidait. Chaque partie a maintenant le sien ; aucun poste gardé ne
+diffère plus du calcul frais, l'empreinte ne dépend plus de la taille du cache (64, 512 ou 100 000 entrées).
+
+**Pas fait.** `commeLeJoueur` (les copies autour d'une action de villageois) : mesuré, 0,4 % du temps, pas 3,8 %
+comme l'estimait l'audit ; le temps est dans l'action elle-même. Une clé de la journée faite une fois par pas : sans
+gain mesurable (niveau 1).
