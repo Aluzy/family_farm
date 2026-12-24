@@ -566,12 +566,14 @@ try {
     let vuA, vuB, vuMonde, brouillardOk = false;
     for (let t0 = Date.now(); !brouillardOk && Date.now() - t0 < 3000; await pa.waitForTimeout(100)) {
       [vuA, vuB, vuMonde] = [await vuDe(pa), await vuDe(pb), regIle.charger().monde.vu];
-      brouillardOk = vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde && vuA.locale !== vuB.locale;
+      // (A et B côte à côte depuis 8c peuvent avoir vu les mêmes régions : leurs brouillards ne diffèrent alors pas ; ce qui
+      // compte, c'est que ni l'un ni l'autre n'aille dans le monde, ni dans sa partie confirmée)
+      brouillardOk = vuA.confirmee === vuMonde && vuB.confirmee === vuMonde && vuA.locale !== vuMonde && vuB.locale !== vuMonde;
     }
     // (le nombre de cases vues : les bits à 1)
     const court = (v) => (typeof v === 'string' ? [...Buffer.from(v, 'base64')].reduce((n, o) => n + o.toString(2).split('1').length - 1, 0) : String(v));
     verifie(brouillardOk,
-      `10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien, différent de celui de l'autre${brouillardOk ? '' : ' ' + JSON.stringify({ monde: court(vuMonde), confA: court(vuA.confirmee), confB: court(vuB.confirmee), locA: court(vuA.locale), locB: court(vuB.locale), confA_monde: vuA.confirmee === vuMonde, confB_monde: vuB.confirmee === vuMonde, locA_monde: vuA.locale === vuMonde, locB_monde: vuB.locale === vuMonde, locA_locB: vuA.locale === vuB.locale })}`);
+      `10e. le brouillard reste à chacun : la partie confirmée de chacun a le vu du monde, sa partie locale le sien (${court(vuA.locale)} et ${court(vuB.locale)} régions vues, le monde ${court(vuMonde)} ; ${vuA.locale === vuB.locale ? 'les mêmes : ils sont côte à côte' : 'pas les mêmes'})${brouillardOk ? '' : ' ' + JSON.stringify({ monde: court(vuMonde), confA: court(vuA.confirmee), confB: court(vuB.confirmee), locA: court(vuA.locale), locB: court(vuB.locale), confA_monde: vuA.confirmee === vuMonde, confB_monde: vuB.confirmee === vuMonde, locA_monde: vuA.locale === vuMonde, locB_monde: vuB.locale === vuMonde, locA_locB: vuA.locale === vuB.locale })}`);
     if (process.env.CAPTURES) {
       for (const p of [pa, pb]) await pourCapture(p);
       await pa.screenshot({ path: process.env.CAPTURES + '/i9b-hote.png' });
