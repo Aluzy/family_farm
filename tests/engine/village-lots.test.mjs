@@ -12,6 +12,7 @@
 
 import { absenceParTranches, arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, simulateOffline, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
 import { reglerLots } from '../../js/engine/blocs.js';
+import { reglerPostes } from '../../js/engine/taches.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
 import { sousLeSeuil } from './chrono.mjs';
 
@@ -136,4 +137,18 @@ test('perf, niveau 2 : une absence rattrapée par tranches donne la même partie
     assertEqual(texte(r2), texte(r1), nuit ? 'le bilan, parti la nuit' : 'le bilan');
     assert(texte(a) === texte(b), nuit ? 'la même partie, partie la nuit' : 'la même partie, octet pour octet');
   }
+});
+
+test('perf, niveau 3 : sur l\'île, les postes du bûcheron, du carrier, du faucheur gardés autour de leur maison donnent la même partie qu\'en les refaisant', () => {
+  const a = ile(10, { monde: false }), b = cloner(a);
+  reglerPostes();
+  journeeSolo(a);
+  journeeSolo(a);
+  const gardes = reglerPostes({ sansZones: true });
+  try {
+    journeeSolo(b);
+    journeeSolo(b);
+  } finally { reglerPostes(); }
+  assert(gardes > 50, `des postes gardés (${gardes})`);
+  assert(texte(a) === texte(b), 'la même partie, octet pour octet');
 });

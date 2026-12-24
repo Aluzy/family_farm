@@ -18,7 +18,7 @@ import { recipeStatus, startRecipe } from './kitchen.js';
 import { casesCouvertes, memoEnLot, piecesCloses, poseStatus, poserBloc } from './blocs.js';
 import { aPlanter } from './ile/graines.js';
 import { catalogue } from './ile/catalogue.js';
-import { refusSemis } from './ile/vie.js';
+import { casesChangeesDepuis, refusSemis } from './ile/vie.js';
 import { bonusDuPlat, humeurVillageois, repasDuMidi, trouverVillageois, villageoisDe } from './villageois.js';
 import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
 import { connaissance } from './villageois-liens.js';
@@ -225,6 +225,9 @@ function rivesDeLIle(state) {
 }
 
 const terrainMemo = new WeakMap(), herbesMemo = new WeakMap();
+// (le rayon lu par le dernier ciblesDe du bûcheron, du carrier et du faucheur, en cases autour de sa maison : rien de ce
+// qui change plus loin ne change ses cibles ; Infinity : toute l'île. postesDe le garde avec ses postes)
+let rayonDesCibles = Infinity;
 
 function ciblesDe(state, id, L, o) {
   const T = farmTerrain(state), W = L.W, F = L.F, R = Math.max(4, Number(TA().RAYON) || 28);
@@ -260,6 +263,7 @@ function ciblesDe(state, id, L, o) {
     const geste = id === 'bois' ? 'couper' : 'casser', n = (ileDeLaPartie(state) || {}).n || 0;
     let r = R, l = piecesDeLIle(state, geste, o, r);
     while (!l.length && r < n) l = piecesDeLIle(state, geste, o, (r *= 2));
+    rayonDesCibles = l.length ? r : Infinity;
     return tri(l);
   }
   if (estPartieIle(state) && id === 'peche') return tri(rivesDeLIle(state).slice());
@@ -299,6 +303,7 @@ function ciblesDe(state, id, L, o) {
       r *= 2;
       l = [];
     }
+    rayonDesCibles = l.length ? r : Infinity;
     return tri(l);
   }
   if (id === 'cueillette') return tri(ramassables(state).filter((p) => pres(p.case)).map((p) => ({ id: p.id, cases: [p.case], case: p.case })));
@@ -360,22 +365,107 @@ export function signatureTaches(state, lieu = null) {
 // ont les mêmes lieux et souvent la même signature, pas la même cueillette du jour : la signature en compte les objets
 // pris, sans les nommer. Partagés, les postes de l'une servaient à l'autre, et le jeu dépendait de quand le cache se
 // vidait)
-const postesMemos = new WeakMap();
+const postesMemos = new WeakMap(), zonesMemos = new WeakMap();
 export function postesDe(state, id, v = null) {
   const def = tacheDef(id);
   if (!def) return [];
   const L = lieuxDuVillage(state);
   // (I5a : le poste d'un artisan est celui de son commerce ; I5b : à deux, les deux postes)
-  const sig = `${id}:${v && Number.isInteger(v.maison) ? v.maison : '-'}:${v && estTacheCommerce(id) ? `${v.id}/${secondDe(commerceDuVillageois(state, v.id)) || ''}` : ''}:${signatureTaches(state, def.lieu)}`;
+  const qui = `${id}:${v && Number.isInteger(v.maison) ? v.maison : '-'}:${v && estTacheCommerce(id) ? `${v.id}/${secondDe(commerceDuVillageois(state, v.id)) || ''}` : ''}`;
+  const sig = `${qui}:${signatureTaches(state, def.lieu)}`;
   let postesMemo = postesMemos.get(state);
   if (!postesMemo) postesMemos.set(state, (postesMemo = new Map()));
   const m = postesMemo.get(sig);
   if (m && m.L === L) return m.postes;
+  // (le perf, niveau 3 : sur l'île, les postes du bûcheron, du carrier, du faucheur ne changent pas pour un arbre
+  // abattu, un rocher cassé, une touffe fauchée loin de sa maison : ils sont gardés, voir postesDeLaZone)
+  const ile = !sansZones && ZONES.has(def.lieu) && estPartieIle(state) ? ileDeLaPartie(state) : null;
+  let zones = null, cleZone = null;
+  if (ile) {
+    zones = zonesMemos.get(state);
+    if (!zones) zonesMemos.set(state, (zones = new Map()));
+    cleZone = `${qui}:${signatureDeLaZone(state, def.lieu, ile)}`;
+    const z = zones.get(cleZone);
+    if (z && z.L === L && z.ile === ile && zoneIntacte(state, def.lieu, ile, z, L.W, origineDe(state, v, L))) {
+      if (postesMemo.size > 512) postesMemo.clear();
+      postesMemo.set(sig, { L, postes: z.postes });
+      gardesAutour += 1;
+      return z.postes;
+    }
+  }
+  rayonDesCibles = Infinity;
   const postes = calculerPostes(state, id, v, def, L);
   // (une entrée par tâche et par maison, pour un grand village)
   if (postesMemo.size > 512) postesMemo.clear();
   postesMemo.set(sig, { L, postes });
+  if (ile) {
+    if (zones.size > 512) zones.clear();
+    zones.set(cleZone, { L, ile, postes, rayon: rayonDesCibles, ...etatDeLaZone(state, def.lieu, ile) });
+  }
   return postes;
+}
+
+/* ---------- le perf, niveau 3 : les postes de l'île gardés autour de la maison ----------
+   Le bûcheron, le carrier et le faucheur de l'île cherchent leurs cibles à `rayon` cases de leur maison (ciblesDe :
+   RAYON, ou deux fois plus, puis encore, s'il n'y trouve rien). Leur signature (signatureTaches) change à chaque arbre
+   abattu, chaque coup donné, chaque touffe fauchée, n'importe où sur l'île : tous refaisaient leurs postes. Gardés avec
+   ce qu'ils ont lu (la version de l'île, les pièces entamées, les touffes fauchées), ils ne sont refaits que si l'une
+   de ces choses a changé à `rayon` + MARGE cases (une pièce de plusieurs cases, son pied à côté : la marge) :
+     - l'île : son journal des cases changées (ile/vie.js casesChangeesDepuis) ; trop ancien, ils sont refaits ;
+     - les pièces entamées (state.monde.pris : un coup, une pièce abattue) : leur identifiant dit où elles sont ;
+     - les touffes fauchées (outils.herbes, « x,y » en px) : on n'y ajoute que dans la journée (elles repoussent la
+       nuit, et le jour est dans la signature) ; une liste qui a changé autrement les fait refaire.
+   Le reste de leur signature (le jour, les blocs, les stations, les bêtes…, les outils du joueur : le niveau de la
+   pioche) doit être le même. Les mêmes postes que s'ils étaient refaits : les empreintes du protocole le vérifient. */
+const ZONES = new Set(['arbre', 'rocher', 'herbe']);
+const MARGE = 8;
+// (les tests : sansZones, les postes refaits comme avant ; → combien de fois ils ont été gardés depuis le dernier appel)
+let sansZones = false, gardesAutour = 0;
+export function reglerPostes({ sansZones: sans = false } = {}) {
+  sansZones = !!sans;
+  const n = gardesAutour;
+  gardesAutour = 0;
+  return n;
+}
+function signatureDeLaZone(state, lieu, ile) {
+  const O = state.outils || {};
+  let outils = '';
+  for (const k in O) if (typeof O[k] !== 'object') outils += `${k}=${O[k]};`;
+  return `${signatureTaches(state, 'commun')}:${lieu}:${numeroDeLIle(ile)}:${outils}`;
+}
+function etatDeLaZone(state, lieu, ile) {
+  const e = { version: ile.version || 0 };
+  if (lieu === 'herbe') {
+    const h = (state.outils && state.outils.herbes) || {}, k = Object.keys(h);
+    e.herbes = k.length;
+    e.derniere = k.length ? k[k.length - 1] : null;
+  } else e.pris = new Map(Object.entries((state.monde && state.monde.pris) || {}));
+  return e;
+}
+function zoneIntacte(state, lieu, ile, z, W, o) {
+  if (z.rayon === Infinity) return false;
+  const ox = o % W, oy = Math.floor(o / W), loin = z.rayon + MARGE;
+  const pres = (x, y) => Math.max(Math.abs(x - ox), Math.abs(y - oy)) <= loin;
+  const cases = casesChangeesDepuis(ile, z.version);
+  if (!cases) return false;
+  for (const i of cases) if (pres(i % ile.n, Math.floor(i / ile.n))) return false;
+  if (lieu === 'herbe') {
+    const h = (state.outils && state.outils.herbes) || {}, k = Object.keys(h);
+    if (k.length < z.herbes || (z.herbes && k[z.herbes - 1] !== z.derniere)) return false;
+    for (let j = z.herbes; j < k.length; j++) {
+      const [x, y] = k[j].split(',').map(Number);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || pres(Math.floor(x / 16), Math.floor((y - 1) / 16))) return false;
+    }
+  } else {
+    const P = (state.monde && state.monde.pris) || {};
+    const loinDe = (id) => { const lu = lireIdMonde(id); return !!lu && !pres(lu.X, lu.Y); };
+    let n = 0;
+    for (const id in P) { n++; if (z.pris.get(id) !== P[id] && !loinDe(id)) return false; }
+    if (n !== z.pris.size) for (const id of z.pris.keys()) if (!(id in P) && !loinDe(id)) return false;
+  }
+  // (rien n'a changé près de sa maison : ses postes valent pour l'état d'aujourd'hui)
+  Object.assign(z, etatDeLaZone(state, lieu, ile));
+  return true;
 }
 
 /* ---------- fiche I8b : les machines, la tournée en volume ---------- */
