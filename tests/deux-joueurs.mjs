@@ -270,7 +270,7 @@ try {
   await action(pa, 'amis-inviter', { compte: B.id });
   const invite = await attendre(pa, () => /a reçu ton invitation/.test(document.body.innerText), null, 5000);
   await voletOuvert(pb);
-  const recue = await attendre(pb, () => /t'invite dans/.test(document.getElementById('amis-volet').innerText), null, 5000);
+  const recue = await attendre(pb, () => /t'invite sur/.test(document.getElementById('amis-volet').innerText), null, 5000);
   await action(pb, 'amis-fiche', { compte: A.id });
   const rejoindreA = await attendre(pb, () => !!document.querySelector('.amis-fiche [data-action="amis-rejoindre"]'), null, 3000);
   const sansEmail = !/@exemple/.test(await pa.evaluate(() => document.getElementById('amis-volet').innerText + document.body.innerText)) && !/@exemple/.test(await pb.evaluate(() => document.getElementById('amis-volet').innerText));
@@ -1114,6 +1114,41 @@ try {
     verifie(mur6.ok && vuA6 !== null && pasDe(reg6.charger()) > pas0 && (await memePas(pa, reg6)) && (await memePas(pb, reg6)),
       `15c. dans le monde migré, B pose un mur, A le voit en ${vuA6} ms ; le temps passe (pas ${pas0} → ${pasDe(reg6.charger())}) ; les parties confirmées sont celle du monde`);
     await action(pb, 'build-toggle');
+  }
+  // 16. une ferme d'avant l'île, mise en ligne avant la bascule (une île dont la partie est remplacée par une ferme sans
+  // île) : elle ne s'ouvre plus ; dans les mondes de chacun, 🏚️ et « Retirer » ; son propriétaire peut la remplacer par
+  // son île ; l'invité qui la suit est refusé, avec un mot ; il la retire de ses mondes
+  {
+    const cree7 = await appel(A, '/mondes', { partie: { v: s0.version, t: Date.now(), s: JSON.parse(JSON.stringify(s0)) }, titre: 'La ferme d\'antan' });
+    const inv7 = cree7.ok ? await appel(A, `/mondes/${cree7.monde}/invitations`, { role: 'batisseur' }) : {};
+    const entre7 = inv7.ok ? await appel(B, '/rejoindre', { code: inv7.code }) : {};
+    const id7 = cree7.monde, vieux = mondes.get(id7);
+    const ferme7 = JSON.parse(JSON.stringify(vieux.registre.charger()));
+    delete ferme7.ile;
+    vieux.registre.faire('UPDATE instantane SET json = ?', JSON.stringify(ferme7));
+    mondes.set(id7, new Monde(vieux.ctx, { SESSIONS: r2 }));
+    // (mise en ligne avant que le registre des comptes ne note ce qu'est un monde : il ne le sait pas, il le demandera)
+    comptes.registre.faire('UPDATE mondes SET ile = NULL WHERE monde = ?', id7);
+    for (const p of [pa, pb]) { await p.goto(`${BASE}/jeu.html`); await attendre(p, () => window.FarmStage && FarmStage.ready && FarmStage.ready(), null, 30000); await action(p, 'open-options'); }
+    // (la ligne de la ferme d'avant l'île dans ⚙️ Options › Jeu en ligne, une fois la liste lue ; attendre rend le délai)
+    const ligne7 = (p) => p.evaluate((t) => { const z = document.getElementById('compte-zone'); const l = z && [...z.querySelectorAll('.monde-avant-ile')].find((e) => e.innerText.includes(t)); if (l) l.scrollIntoView({ block: 'center' }); return l ? { texte: l.innerText, retirer: !!l.querySelector('[data-action="monde-oublier"]'), remplacer: !!l.querySelector('[data-action="monde-remplacer"]'), entrer: !!l.querySelector('a[href*="monde="]') } : null; }, 'La ferme d\'antan');
+    const liste7 = async (p) => { await attendre(p, (t) => [...document.querySelectorAll('#compte-zone .monde-avant-ile')].some((e) => e.innerText.includes(t)), 'La ferme d\'antan', 8000); return ligne7(p); };
+    const [la7, lb7] = [await liste7(pa), await liste7(pb)];
+    if (process.env.CAPTURES) { await pa.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pa.screenshot({ path: process.env.CAPTURES + '/e4-ferme-avant-ile.png' }); }
+    verifie(cree7.ok && entre7.ok && la7 && lb7 && /ferme d.avant l.île/.test(la7.texte) && la7.retirer && la7.remplacer && !la7.entrer && lb7.retirer && !lb7.remplacer && !lb7.entrer,
+      `16a. une ferme d'avant l'île dans les mondes : 🏚️ (dite d'avant l'île), sans « Entrer » ; A peut la remplacer par son île ou la retirer, B la retirer (${JSON.stringify(la7)} ; ${JSON.stringify(lb7)})`);
+    await pb.goto(`${BASE}/jeu.html?monde=${id7}`);
+    const refus7 = await attendre(pb, () => /ferme d'avant l'île : il ne s'ouvre plus/.test(document.body.innerText) && !(window.FermeEnLigne && window.FermeEnLigne.moi && /à jour/.test((document.getElementById('en-ligne-bandeau') || {}).innerText || '')), null, 20000);
+    verifie(refus7 !== null, '16b. B suit la ferme d\'avant l\'île : refusé, avec un mot (« demande à ton ami de t\'inviter sur son île »)');
+    await pb.goto(`${BASE}/jeu.html`);
+    await attendre(pb, () => window.FarmStage && FarmStage.ready && FarmStage.ready(), null, 30000);
+    await action(pb, 'open-options');
+    await liste7(pb);
+    await action(pb, 'monde-oublier', { monde: id7 });
+    const parti7 = await attendre(pb, (t) => !(document.getElementById('compte-zone') || { innerText: '' }).innerText.includes(t), 'La ferme d\'antan', 8000);
+    const restants7 = await (await W.fetch(new Request('http://127.0.0.1:8787/mondes', { headers: { Authorization: `Bearer ${B.session}`, origin: 'https://aluzy.github.io' } }), env)).json();
+    verifie(parti7 !== null && restants7.ok && !restants7.mondes.some((m) => m.monde === id7),
+      '16c. B retire la ferme d\'avant l\'île de ses mondes');
   }
 } finally {
   await navigateur.close();

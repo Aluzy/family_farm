@@ -1226,7 +1226,14 @@ jour) ; les amis y viennent par invitation.
 - **ajouter un ami** (💌 › ➕ Ajouter un ami, `js/ui/amis.js`) : son code ami, le lien à copier, et « 📤 Partager »
   montre **le QR code du lien d'ami** : l'ami le scanne avec l'appareil photo de son téléphone, le jeu s'ouvre
   (`#ami=MOON-…`) et la demande part (après sa connexion s'il ne l'est pas) ; sous le QR code, « Envoyer par une appli »
-  quand le navigateur sait partager ;
+  quand le navigateur sait partager ; « ✉️ L'inviter sur mon île » invite sur **son île en ligne** (mise en ligne au
+  besoin, « Mon île »), « 🚪 Rejoindre son île » mène sur celle de l'ami ;
+- **seule une île se met en ligne** : le serveur refuse une partie d'avant l'île (`estPartieIle`, à la création comme au
+  remplacement). Une **ferme d'avant l'île** mise en ligne avant la bascule **ne s'ouvre plus** (refus `avant-ile`, le
+  jeu reste en solo avec un mot), on n'y invite plus, la fiche d'un ami ne la propose pas ; dans ⚙️ Options › Jeu en
+  ligne elle est 🏚️, sans « Entrer » : son propriétaire peut **la remplacer par son île** (🔄, ses membres restent),
+  chacun peut **la retirer** de ses mondes (`POST /mondes/<id>/oublier`). Le registre des comptes note ce qu'est chaque
+  monde (`mondes.ile`, demandé une fois à sa fiche) ;
 - un villageois sans coffre où ranger ses produits le dit (la bulle 📦, `besoinsDesVillageois`).
 
 Le geste de l'île pas encore en ligne (refusé, « il viendra bientôt ») : la fête du village. Le test de bout en bout à

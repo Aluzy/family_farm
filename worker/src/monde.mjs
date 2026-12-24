@@ -67,7 +67,7 @@ import {
   COMMANDES_DU_PORT, poserLieuDuPort, reglagesMonde,
   poidsDuMonde, regionsFerme, STATE_VERSION, vuDesRegions,
 } from '../../js/engine/index.js';
-import { garderIle } from '../../js/engine/ile/jeu.js';
+import { estPartieIle, garderIle } from '../../js/engine/ile/jeu.js';
 import { vuInitial } from '../../js/engine/monde-vu.js';
 
 export const MONDE = {
@@ -122,6 +122,13 @@ const RESTAURER = 'monde.restaurer';   // (la marque d'une restauration dans le 
 // sur l'île), la copie remise à jour depuis la partie solo du propriétaire. Un joueur qui revient d'avant l'une d'elles
 // reçoit la partie entière.
 const MIGRER = 'monde.migrer', REMPLACER = 'monde.remplacer';
+// Une ferme d'avant l'île (mise en ligne avant la bascule) : les refus, en mots.
+export const AVANT_ILE = {
+  COPIE: 'Cette partie date d\'avant l\'île : seule une île se met en ligne.',
+  PROPRIETAIRE: 'Ce monde est ta ferme d\'avant l\'île : il ne s\'ouvre plus. Dans ⚙️ Options › Jeu en ligne, remplace-le par ton île (🔄) ou retire-le de tes mondes.',
+  INVITER: 'Ce monde est une ferme d\'avant l\'île : on n\'y invite plus. Invite tes amis sur ton île en ligne.',
+  INVITE: 'Ce monde est une ferme d\'avant l\'île : il ne s\'ouvre plus. Retire-le de tes mondes (⚙️ Options › Jeu en ligne) et demande à ton ami de t\'inviter sur son île.',
+};
 const MARQUES = new Set([RESTAURER, MIGRER, REMPLACER]);
 export const JOURNAL_PAGE = 50;
 
@@ -337,6 +344,8 @@ export class MondeRegistre {
     let s;
     try { s = migrate(partie && partie.s ? partie : { v: partie && partie.version, t: 0, s: partie }); } catch (e) { s = null; }
     if (!s || typeof s !== 'object' || !s.carte) return { ok: false, erreur: 'Cette partie ne peut pas être mise en ligne (illisible).' };
+    // (seule une île se met en ligne : une ferme d'avant l'île ne s'ouvrirait pas, MondeRegistre.accueil)
+    if (!estPartieIle(s)) return { ok: false, statut: 400, erreur: AVANT_ILE.COPIE };
     // (I9a2 : une île garde sa nuit en cours, que ses pas feront défiler)
     s.reveil = false;
     // (E-6 : le monde ne ramasse pas, il n'a pas de personnage à lui : ce qui attendait entre au coffre
@@ -363,6 +372,11 @@ export class MondeRegistre {
       if (p.dehors > P.DEHORS_KO * 1024) return { ok: false, statut: 413, poids: p, erreur: `Ce qui a été pris sur ton île pèse ${ko(p.dehors)} Ko : un monde en porte ${P.DEHORS_KO} Ko au plus. Laisse repousser ce que tu as pris dehors, puis réessaie.` };
     }
     return { ok: true, s };
+  }
+
+  // Le monde est-il une île (et non une ferme d'avant l'île, mise en ligne avant la bascule) ? Une partie illisible : non.
+  estIle() {
+    try { return estPartieIle(this.charger()); } catch (e) { return false; }
   }
 
   // F.4 : le monde naît de la copie d'une partie locale (copie), au nom de son propriétaire.
@@ -625,6 +639,8 @@ export class MondeRegistre {
     if (!m) return { ok: false, raison: 'membre', erreur: 'Tu n\'es pas (ou plus) membre de ce monde.' };
     // (I9f : la partie d'abord, que le monde met à jour s'il le faut ; puis le jeu du joueur, comparé à la version du monde)
     const s = this.charger();
+    // (une ferme d'avant l'île ne s'ouvre plus : son propriétaire peut la remplacer par son île, chacun la retirer de ses mondes)
+    if (!estPartieIle(s)) return { ok: false, raison: 'avant-ile', erreur: compte === this.meta('proprietaire') ? AVANT_ILE.PROPRIETAIRE : AVANT_ILE.INVITE };
     const refusJeu = this.refusDuJeu(version, format);
     if (refusJeu) return { ok: false, raison: 'version', erreur: refusJeu };
     // (I9a2 : un joueur arrive : le monde, s'il dormait, se réveille là où il s'était arrêté ; sinon, ses pas dus)
@@ -881,7 +897,7 @@ export class MondeRegistre {
   // Ce que le monde montre de lui (la liste des mondes d'un compte, la fiche) : sans la partie.
   fiche() {
     const rev = this.charger() ? this.rev : 0;
-    return { titre: this.meta('titre'), proprietaire: this.meta('proprietaire'), version: this.meta('version'), rev, membres: this.membres() };
+    return { titre: this.meta('titre'), proprietaire: this.meta('proprietaire'), version: this.meta('version'), rev, membres: this.membres(), ile: this.estIle() };
   }
 }
 
@@ -962,6 +978,8 @@ export class Monde {
     }
     if (url.pathname.endsWith('/inviter') && request.method === 'POST') {
       if (!this.registre.existe()) return json({ ok: false, erreur: 'Monde inconnu.' }, 404);
+      // (une ferme d'avant l'île ne s'ouvre plus : on n'y invite personne)
+      if (!this.registre.estIle()) return json({ ok: false, erreur: AVANT_ILE.INVITER }, 403);
       let b = {};
       try { b = await request.json(); } catch (e) { b = {}; }
       const r = await this.registre.inviter(compte, b.role || ROLES.batisseur);

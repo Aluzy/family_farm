@@ -19,7 +19,9 @@
 //   E-11 : POST /mondes/<id>/invitations { role }, POST /mondes/<id>/role { compte, role } et
 //   GET /mondes/<id>/journal?avant= (le propriétaire). E-12 : GET et POST /mondes/<id>/sauvegardes, POST
 //   /mondes/<id>/restaurer { cle } (le propriétaire ; les sauvegardes dans R2, sous mondes/). I9f : POST
-//   /mondes/<id>/remplacer { partie } (le propriétaire : la copie remise à jour depuis sa partie solo).
+//   /mondes/<id>/remplacer { partie } (le propriétaire : la copie remise à jour depuis sa partie solo). POST
+//   /mondes/<id>/oublier (retirer de ses mondes une ferme d'avant l'île, qui ne s'ouvre plus ; GET /mondes dit ile de
+//   chacun).
 //   Le Worker vérifie la session auprès des comptes, puis passe au Durable Object Monde du monde.
 // - /compte/scores : les points de l'ardoise des scores (scores.mjs), publiés et lus.
 // - /compte/boutique… et POST /stripe/webhook : la boutique (boutique.mjs) : les gemmes, achetées par Stripe
@@ -343,10 +345,25 @@ async function routeMondes(request, env, origin, url) {
     await interne(env, '/interne/monde', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compte, monde: id, titre: r.titre, role: r.role }) });
     return json({ ok: true, monde: id, titre: r.titre }, 200, origin);
   }
+  // Ses mondes (le registre), chacun avec ce qu'il est (ile : true, une île ; false, une ferme d'avant l'île) : ce que le
+  // registre ne sait pas encore, il le demande au monde (sa fiche), et le note pour tous ses membres.
+  const mesMondes = async () => {
+    const liste = (await interne(env, '/interne/mondes?compte=' + encodeURIComponent(compte))).mondes || [];
+    for (const m of liste) {
+      if (typeof m.ile === 'boolean') continue;
+      try {
+        const f = await (await vers(m.monde, 'fiche')).json();
+        if (f && f.ok && typeof f.ile === 'boolean') {
+          m.ile = f.ile;
+          await interne(env, '/interne/monde-ile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ monde: m.monde, ile: f.ile }) });
+        }
+      } catch (e) { /* (le monde ne répond pas : su plus tard) */ }
+    }
+    return liste;
+  };
   const parties = url.pathname.split('/').filter(Boolean);   // ['mondes', id?, action?]
   if (parties.length === 1 && request.method === 'GET') {
-    const r = await interne(env, '/interne/mondes?compte=' + encodeURIComponent(compte));
-    return json({ ok: true, mondes: r.mondes || [] }, 200, origin);
+    return json({ ok: true, mondes: await mesMondes() }, 200, origin);
   }
   if (parties.length === 1 && request.method === 'POST') {
     if (Number(request.headers.get('Content-Length') || 0) > MAX_PARTIE) return json({ ok: false, erreur: TROP_GROSSE }, 413, origin);
@@ -360,7 +377,8 @@ async function routeMondes(request, env, origin, url) {
     const r = await rc.json();
     // (I9f : une île au-delà du plafond de poids : 413, le poids dit dans le message)
     if (!r.ok) return json({ ok: false, erreur: r.erreur }, rc.status === 413 ? 413 : 400, origin);
-    await interne(env, '/interne/monde', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compte, monde: id, titre, role: 'proprietaire' }) });
+    // (seule une île se met en ligne : le monde le refuse sinon)
+    await interne(env, '/interne/monde', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compte, monde: id, titre, role: 'proprietaire', ile: true }) });
     return json({ ok: true, monde: id, rev: r.rev }, 200, origin);
   }
   const id = parties[1];
@@ -421,7 +439,19 @@ async function routeMondes(request, env, origin, url) {
     if (texte.length > MAX_PARTIE) return json({ ok: false, erreur: TROP_GROSSE }, 413, origin);
     let b;
     try { b = JSON.parse(texte); } catch (e) { return json({ ok: false, erreur: 'JSON invalide' }, 400, origin); }
-    return relais(await vers(id, 'remplacer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ partie: b && b.partie }) }));
+    const rr = await vers(id, 'remplacer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ partie: b && b.partie }) });
+    // (remplacée par une île : une ferme d'avant l'île devient une île, pour tous ses membres)
+    if (rr.ok) await interne(env, '/interne/monde-ile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ monde: id, ile: true }) });
+    return relais(rr);
+  }
+  // Retirer de ses mondes une ferme d'avant l'île (elle ne s'ouvre plus) : chacun, le propriétaire compris. Une île ne
+  // s'oublie pas ainsi (le propriétaire retire ses membres, 👥).
+  if (parties[2] === 'oublier' && request.method === 'POST') {
+    const m = (await mesMondes()).find((x) => x.monde === id);
+    if (!m) return json({ ok: false, erreur: 'Ce monde n\'est pas (ou plus) dans tes mondes.' }, 404, origin);
+    if (m.ile !== false) return json({ ok: false, erreur: 'Seule une ferme d\'avant l\'île se retire ainsi de tes mondes.' }, 403, origin);
+    await interne(env, '/interne/monde-retirer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compte, monde: id }) });
+    return json({ ok: true }, 200, origin);
   }
   if (parties[2] === 'ws' && request.method === 'GET') {
     // (la demande d'ouverture de la WebSocket, ses en-têtes compris ; la réponse 101 et sa WebSocket

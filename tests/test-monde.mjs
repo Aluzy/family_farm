@@ -13,7 +13,7 @@ import { clockHours, dureeDuPas, gestesDuCompte, nightActive, pasDe } from '../j
 import { caseVue, STATE_VERSION, toutVoir } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import { atelier, construireFrigo, remplir, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
-import { ACTEUR_MONDE, COMMANDES_MONDE, elaguer, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
+import { ACTEUR_MONDE, AVANT_ILE, COMMANDES_MONDE, elaguer, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
 
 const test = (name, fn) => nodeTest(name, () => fn());
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion fausse'); }
@@ -64,6 +64,34 @@ test('monde : créé par la copie d\'une partie (F.4) ; la partie locale n\'est 
   assert(empreintePartie(s) === avant, 'la partie locale reste intacte');
   assert(!COMMANDES_MONDE.has('nuit.dormir') && COMMANDES_MONDE.has('bloc.poser') && COMMANDES_MONDE.has('potager.recolter'));
   eq(r.creer({ proprietaire: A, partie: s }).ok, false, 'une seule fois');
+});
+
+test('une ferme d\'avant l\'île : ne se met plus en ligne ; mise en ligne avant la bascule, elle ne s\'ouvre plus (le propriétaire, l\'invité : chacun son mot), sa fiche le dit, on n\'y invite personne', async () => {
+  const ferme = partieLocale();
+  delete ferme.ile;
+  const r0 = new MondeRegistre(baseSql());
+  const c0 = r0.creer({ proprietaire: A, partie: { v: ferme.version, t: 0, s: JSON.parse(JSON.stringify(ferme)) } });
+  eq([c0.ok, c0.erreur], [false, AVANT_ILE.COPIE], 'pas de mise en ligne');
+  // (un monde d'avant la bascule : une île créée, puis sa partie remplacée par une ferme d'avant)
+  const sql = baseSql(), sockets = [];
+  const ctx = { storage: { sql }, id: { toString: () => 'abc' }, getWebSockets: (tag) => sockets.filter((w) => !tag || w.c === tag), getTags: (w) => [w.c], waitUntil: (p) => p };
+  const d = new Monde(ctx, {});
+  const req = (chemin, compte, corps) => d.fetch(new Request('https://monde/monde/' + chemin, { method: corps ? 'POST' : 'GET', headers: { 'X-Compte': compte, 'X-Nom': 'X', 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined })).then(async (x) => ({ statut: x.status, ...(await x.json()) }));
+  assert((await req('creer', A, { partie: { v: partieLocale().version, t: 0, s: partieLocale() } })).ok);
+  d.registre.ajouterMembre(B, 'Sam');
+  eq((await req('fiche', A)).ile, true, 'une île');
+  const ancienne = JSON.parse(JSON.stringify(d.registre.charger()));
+  delete ancienne.ile;
+  sql.exec('UPDATE instantane SET json = ?', JSON.stringify(ancienne));
+  d.registre.partie = null;
+  eq((await req('fiche', A)).ile, false, 'une ferme d\'avant l\'île');
+  const [pa, pb] = [d.registre.accueil(A, { version: GAME_VERSION, format: STATE_VERSION }), d.registre.accueil(B, { version: GAME_VERSION, format: STATE_VERSION })];
+  eq([pa.ok, pa.raison, pa.erreur, pb.ok, pb.erreur], [false, 'avant-ile', AVANT_ILE.PROPRIETAIRE, false, AVANT_ILE.INVITE], 'elle ne s\'ouvre plus');
+  const inv = await req('inviter', A, { role: 'batisseur' });
+  eq([inv.statut, inv.erreur], [403, AVANT_ILE.INVITER], 'on n\'y invite personne');
+  // (le propriétaire la remplace par son île : elle s'ouvre de nouveau)
+  assert(d.registre.remplacer(A, { v: partieLocale().version, t: 0, s: partieLocale() }).ok);
+  eq([(await req('fiche', A)).ile, d.registre.accueil(B, { version: GAME_VERSION, format: STATE_VERSION }).ok], [true, true], 'remplacée par une île');
 });
 
 test('la copie d\'une île en ligne garde son brouillard : le cercle de vue autour du point d\'apparition, pas l\'île entière (C17 : sa ferme est toute la carte)', () => {
