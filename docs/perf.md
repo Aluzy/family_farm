@@ -772,3 +772,27 @@ chiffre plus fin.
   fois : les créneaux de travail, les sièges des repas, les cases dehors sont pris dans la même table. Les postes
   d'un seul peuvent déplacer les autres, et n'en refaire qu'une partie ne donnerait pas sûrement la même journée.
 - La simulation dans un Web Worker : pas avant une mesure sur un téléphone.
+
+## L'écran de chargement : la jauge qui avance seule, le départ sans attendre (2026-12-24)
+
+**Ce qui se voyait sur un téléphone.** La jauge restait à 100 % et l'écran ne partait pas. Mesuré dans Chromium (CPU ×6,
+15 villageois), avant cette retouche :
+- **Avant 100 %**, la jauge avançait par à-coups : 0 → 10 % en 3 s (les scripts), puis les images d'un coup jusqu'à
+  57 %, un arrêt de 3,5 s, un autre de 2,5 s vers 70–75 %.
+- **À 100 %**, l'écran restait encore de 1,7 s à 7,5 s. Sa fin attendait que la page se libère, et la carte y chargeait
+  aussitôt le reste de ses images (les meubles, `chargerTard`) : 3 à 4 s de travail sans répit (les textures
+  envoyées à la carte graphique, l'herbe teintée).
+
+**Ce qui est fait** (jeu.html, js/farm-stage.js) :
+- La jauge glisse en `transform` : le compositeur la fait avancer, même la page occupée. À chaque étape, elle file
+  vers sa valeur puis continue lentement vers la suivante (le quart du chemin qui reste, en 4 s), sans l'atteindre,
+  et ne recule jamais. Les fleurs et le pourcentage suivent ce qu'elle montre.
+- Les étapes sont mieux réparties :
+  - les images, de 12 à 55 % ;
+  - la carte créée, 65 % ;
+  - la vue dessinée, 100 %.
+- À 100 %, le fondu commence tout de suite, fait par le compositeur (`will-change: opacity`). Le reste des images
+  n'est chargé qu'une fois le fondu lancé (`Chargement.apres`).
+
+**Mesure** (trois départs de chaque, CPU ×6) : l'écran part à 10,7–12,6 s, contre 12,3–12,8 s avant (il y restait
+ensuite 1,7 à 7,5 s à 100 %) ; la houle ne s'arrête jamais plus de 47 ms.
