@@ -174,6 +174,13 @@ test('amis : code ami, demande, réponse, liste (prénom, allure, niveau, en lig
   // membre de son monde : le monde est dit (pour le rejoindre)
   r.ajouterMonde(a, 'm-aaaaaaaaaaaaaaaaaaaa', 'Sa ferme', 'batisseur');
   eq(A.vue(a).amis[0].monde, 'm-aaaaaaaaaaaaaaaaaaaa');
+  // son monde est une ferme d'avant l'île (elle ne s'ouvre plus) : pas dit, pas de « Rejoindre » ; une île, si
+  r.noterIle('m-aaaaaaaaaaaaaaaaaaaa', false);
+  eq([A.vue(a).amis[0].monde, r.mondesDe(a)[0].ile], [null, false], 'une ferme d\'avant l\'île');
+  r.noterIle('m-aaaaaaaaaaaaaaaaaaaa', true);
+  eq([A.vue(a).amis[0].monde, r.mondesDe(a)[0].ile], ['m-aaaaaaaaaaaaaaaaaaaa', true], 'une île');
+  r.ajouterMonde(a, 'm-aaaaaaaaaaaaaaaaaaaa', 'Son île', 'batisseur');
+  eq(r.mondesDe(a)[0].ile, true, 'noté une fois, il le reste');
   // hors ligne après EN_LIGNE_MS
   horloge.t += AMIS.EN_LIGNE_MS + 1;
   eq([A.vue(a).amis[0].enLigne, A.vue(a).amis[0].ou, A.vue(a).amis[0].monde], [false, null, null]);

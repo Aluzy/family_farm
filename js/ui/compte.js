@@ -117,7 +117,7 @@ export function compteHtml() {
 // l'île en ligne sont deux îles qui vivent chacune leur vie, et le propriétaire peut remettre la copie à jour depuis sa
 // partie solo (avec confirmation : elle remplace l'île en ligne pour tous ; le monde se sauvegarde d'abord). Son
 // brouillard part avec elle, dans ce navigateur (le monde ne le garde pas : js/ui/en-ligne.js, ferme-brouillard-<monde>).
-let mondes = null, mondesLus = false, miseEnLigne = false, aRemplacer = null, remplacement = null;
+let mondes = null, mondesLus = false, miseEnLigne = false, aRemplacer = null, remplacement = null, oubli = null;
 const ileSolo = () => !!(state);
 // Ce que pèse la copie, à peu près (le brouillard ne part pas ; le monde dit le poids exact s'il dépasse son plafond).
 function poidsCopieKo() {
@@ -132,7 +132,7 @@ function mondesHtml() {
   const remettre = (m) => (!ile || enLigneIci || m.role !== 'proprietaire' ? ''
     : aRemplacer === m.monde ? ''
       : `<button class="btn" type="button" data-action="monde-remplacer" data-monde="${echapper(m.monde)}"${remplacement ? ' disabled' : ''}>🔄 Remettre à jour</button>`);
-  const liste = (mondes || []).map((m) => `<div class="row"><span>🏡 ${echapper(m.titre)}${m.role === 'proprietaire' ? '' : ' (invité)'}</span><a class="btn" href="jeu.html?monde=${encodeURIComponent(m.monde)}">Entrer</a>${remettre(m)}</div>${aRemplacer === m.monde ? confirmationHtml(m) : ''}`).join('');
+  const liste = (mondes || []).map((m) => (m.ile === false ? fermeAvantHtml(m, ile && !enLigneIci) : `<div class="row"><span>🏝️ ${echapper(m.titre)}${m.role === 'proprietaire' ? '' : ' (invité)'}</span><a class="btn" href="jeu.html?monde=${encodeURIComponent(m.monde)}">Entrer</a>${remettre(m)}</div>${aRemplacer === m.monde ? confirmationHtml(m) : ''}`)).join('');
   const ko = ile ? poidsCopieKo() : null;
   const deux = ile ? `<p class="muted" id="monde-deux-iles">🏝️ Ta partie solo et ton île en ligne sont deux îles : après la copie, chacune vit sa vie. Ce que vous faites en ligne ne revient pas dans ta partie solo, et ce que tu fais en solo ne part pas en ligne, sauf si tu remets la copie à jour (🔄).</p>` : '';
   const creer = enLigneIci ? '' : `<div class="row"><button class="btn primary" type="button" data-action="monde-creer"${miseEnLigne ? ' disabled' : ''}>${miseEnLigne ? 'Mise en ligne…' : ile ? '🌐 Mettre mon île en ligne' : '🌐 Mettre ma ferme en ligne'}</button></div>
@@ -145,11 +145,35 @@ function mondesHtml() {
         ${ile ? `${creer}${listeHtml}${temps}` : `${listeHtml}${temps}${creer}`}
       </div>`;
 }
+// Une ferme d'avant l'île (mise en ligne avant la bascule) : elle ne s'ouvre plus (le serveur la refuse). Son propriétaire
+// peut la remplacer par son île (la même confirmation que 🔄) ; chacun peut la retirer de ses mondes (/oublier).
+function fermeAvantHtml(m, peutRemplacer) {
+  const proprio = m.role === 'proprietaire';
+  const remplacer = proprio && peutRemplacer && aRemplacer !== m.monde
+    ? `<button class="btn" type="button" data-action="monde-remplacer" data-monde="${echapper(m.monde)}"${remplacement ? ' disabled' : ''}>🔄 La remplacer par mon île</button>` : '';
+  return `<div class="stack monde-avant-ile">
+        <div class="row"><span>🏚️ ${echapper(m.titre)}${proprio ? '' : ' (invité)'}</span>${remplacer}<button class="btn" type="button" data-action="monde-oublier" data-monde="${echapper(m.monde)}"${oubli === m.monde ? ' disabled' : ''}>Retirer</button></div>
+        <p class="muted">Une ferme d'avant l'île : elle ne s'ouvre plus.${proprio ? ' Remplace-la par ton île (tes amis restent membres) ou retire-la de tes mondes.' : ' Retire-la, et demande à ton ami de t\'inviter sur son île.'}</p>
+      </div>${aRemplacer === m.monde ? confirmationHtml(m) : ''}`;
+}
+// Retirer une ferme d'avant l'île de ses mondes.
+async function oublierMonde(monde) {
+  if (oubli) return;
+  oubli = monde;
+  redessiner();
+  const r = await appelServeur(`/mondes/${monde}/oublier`, { corps: {} });
+  oubli = null;
+  if (!r.ok) { notify(`🌐 ${r.erreur || 'Ce monde n\'a pas pu être retiré.'}`); redessiner(); return; }
+  mondes = (mondes || []).filter((m) => m.monde !== monde);
+  notify('🌐 La ferme d\'avant l\'île est retirée de tes mondes.');
+  redessiner();
+}
+
 // I9f : la confirmation de la copie remise à jour.
 function confirmationHtml(m) {
   return `<div class="stack" id="monde-remplacer-confirmation">
-        <p class="muted">⚠️ Remplacer l'île en ligne « ${echapper(m.titre)} » par une copie de ton île solo d'aujourd'hui ? Tout ce qui y a été fait depuis la copie sera remplacé, pour tous ses membres. Ils restent membres, avec leur rôle ; ils repartent sans sac ni charge, et leurs amitiés avec tes villageois recommencent. Le monde est sauvegardé d'abord : 👥 › 💾 permet d'y revenir.</p>
-        <div class="row"><button class="btn danger" type="button" data-action="monde-remplacer-oui" data-monde="${echapper(m.monde)}"${remplacement ? ' disabled' : ''}>${remplacement ? 'Remise à jour…' : 'Oui, remplacer l\'île en ligne'}</button><button class="btn" type="button" data-action="monde-remplacer-non">Non</button></div>
+        <p class="muted">${m.ile === false ? `⚠️ Remplacer ta ferme d'avant l'île « ${echapper(m.titre)} » par une copie de ton île solo d'aujourd'hui ? Ses membres restent membres, avec leur rôle, et la retrouvent en île. La ferme est sauvegardée d'abord : 👥 › 💾 la garde.</p>` : `⚠️ Remplacer l'île en ligne « ${echapper(m.titre)} » par une copie de ton île solo d'aujourd'hui ? Tout ce qui y a été fait depuis la copie sera remplacé, pour tous ses membres. Ils restent membres, avec leur rôle ; ils repartent sans sac ni charge, et leurs amitiés avec tes villageois recommencent. Le monde est sauvegardé d'abord : 👥 › 💾 permet d'y revenir.</p>`}
+        <div class="row"><button class="btn danger" type="button" data-action="monde-remplacer-oui" data-monde="${echapper(m.monde)}"${remplacement ? ' disabled' : ''}>${remplacement ? 'Remise à jour…' : m.ile === false ? 'Oui, la remplacer par mon île' : 'Oui, remplacer l\'île en ligne'}</button><button class="btn" type="button" data-action="monde-remplacer-non">Non</button></div>
       </div>`;
 }
 async function lireMondes() {
@@ -191,6 +215,7 @@ async function remplacerMonde(monde) {
   remplacement = null;
   if (!r.ok) { notify(`🌐 ${r.erreur || 'La copie n\'a pas pu être remise à jour.'}`, { duree: 9000 }); redessiner(); return; }
   aRemplacer = null;
+  mondes = (mondes || []).map((m) => (m.monde === monde ? { ...m, ile: true } : m));
   garderBrouillard(monde);
   notify(`🌐 L'île en ligne est remise à jour depuis ta partie solo (jour ${r.jour}). L'ancienne est dans ses sauvegardes (👥 › 💾).`, { duree: 8000 });
   redessiner();
@@ -264,6 +289,8 @@ registerActions({
   'monde-remplacer': (target) => { aRemplacer = target.dataset.monde; redessiner(); },
   'monde-remplacer-non': () => { aRemplacer = null; redessiner(); },
   'monde-remplacer-oui': (target) => { remplacerMonde(target.dataset.monde); },
+  // (une ferme d'avant l'île, retirée de ses mondes)
+  'monde-oublier': (target) => { oublierMonde(target.dataset.monde); },
   'compte-lien': () => { demanderLien(); },
   'compte-autre': () => { envoye = null; redessiner(); },
   'compte-deconnexion': () => { deconnecter(); },

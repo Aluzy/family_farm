@@ -71,8 +71,8 @@ function annoncer() {
     if (vus.has(m.id)) continue;
     vus.add(m.id);
     const p = m.prenom;
-    if (m.type === 'invitation') notify(`💌 ${p} t'invite dans sa ferme « ${(m.titre || 'sa ferme')} » : ouvre tes amis pour y aller.`, { duree: 8000 });
-    else if (m.type === 'visite') notify(`🙋 ${p} aimerait venir dans ta ferme : ouvre tes amis pour l'inviter.`, { duree: 8000 });
+    if (m.type === 'invitation') notify(`💌 ${p} t'invite sur son île « ${(m.titre || 'son île')} » : ouvre tes amis pour y aller.`, { duree: 8000 });
+    else if (m.type === 'visite') notify(`🙋 ${p} aimerait venir sur ton île : ouvre tes amis pour l'inviter.`, { duree: 8000 });
     else if (m.type === 'signe') notify(`👋 ${p} te fait signe !`);
   }
   for (const d of (vue && vue.demandes) || []) {
@@ -105,7 +105,7 @@ const avatar = (look, k = 2, cls = '') => `<span class="amis-av${cls ? ' ' + cls
 
 /* ---------- le bouton, le volet, la fiche ---------- */
 
-const OU = { 'solo': 'Dans sa ferme', 'sa-ferme-en-ligne': 'Dans sa ferme en ligne', 'un-monde': 'Dans un monde partagé' };
+const OU = { 'solo': 'Sur son île', 'sa-ferme-en-ligne': 'Sur son île en ligne', 'un-monde': 'Sur une île partagée' };
 function ou(a) {
   const ici = mondeActuel();
   if (a.enLigne && ici && a.monde === ici.monde) return 'Avec toi';
@@ -145,11 +145,11 @@ function ligneAmi(a) {
   return `<div class="amis-v${on ? '' : ' off'}">
     <button class="amis-qui" type="button" data-action="amis-fiche" data-compte="${echapper(a.compte)}">${avatar(a.look, 2, on ? 'marche' : '')}
       <span class="amis-id"><strong>${echapper(a.prenom)} <span class="amis-niv">⭐ ${a.niveau}</span></strong><span class="amis-ou${on ? ' on' : ''}">${on ? '● ' : ''}${echapper(ou(a))}</span></span></button>
-    <button class="btn amis-rond${on ? ' primary' : ''}" type="button" data-action="amis-inviter" data-compte="${echapper(a.compte)}" title="Inviter ${echapper(a.prenom)} dans ma ferme" aria-label="Inviter ${echapper(a.prenom)} dans ma ferme">✉️</button>
+    <button class="btn amis-rond${on ? ' primary' : ''}" type="button" data-action="amis-inviter" data-compte="${echapper(a.compte)}" title="Inviter ${echapper(a.prenom)} sur mon île" aria-label="Inviter ${echapper(a.prenom)} sur mon île">✉️</button>
   </div>`;
 }
 
-const MOTS = { invitation: (m) => `t'invite dans « ${echapper(m.titre || 'sa ferme')} »`, visite: () => 'aimerait venir dans ta ferme', signe: () => 'te fait signe 👋' };
+const MOTS = { invitation: (m) => `t'invite sur « ${echapper(m.titre || 'son île')} »`, visite: () => 'aimerait venir sur ton île', signe: () => 'te fait signe 👋' };
 function ligneMessage(m) {
   const act = m.type === 'invitation' ? `<button class="btn primary" type="button" data-action="amis-message" data-id="${m.id}">🚪 Y aller</button>`
     : m.type === 'visite' ? `<button class="btn primary" type="button" data-action="amis-message" data-id="${m.id}">✉️ Inviter</button>`
@@ -176,7 +176,7 @@ function voletHtml() {
 
 function voletCompteHtml() {
   if (!compteGarde()) {
-    return `<p class="amis-vide">Pour avoir des amis, inviter et rejoindre leurs fermes, connecte-toi au jeu en ligne : il suffit de ton adresse e-mail (personne d'autre ne la voit).</p>
+    return `<p class="amis-vide">Pour avoir des amis, inviter et rejoindre leurs îles, connecte-toi au jeu en ligne : il suffit de ton adresse e-mail (personne d'autre ne la voit).</p>
       <div class="amis-pied"><button class="btn primary" type="button" data-action="amis-connexion">🌐 Me connecter</button></div>`;
   }
   if (!vue) return `<p class="amis-vide">${erreur ? echapper(erreur) : 'Un instant…'}</p>`;
@@ -213,7 +213,7 @@ function qrAmiHtml(lien) {
 function ficheHtml(a) {
   const on = a.enLigne;
   const depuisLe = a.depuis ? new Date(a.depuis).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
-  const rejoindre = a.monde ? `<button class="btn" type="button" data-action="amis-rejoindre" data-monde="${echapper(a.monde)}">🚪 Rejoindre sa ferme</button>`
+  const rejoindre = a.monde ? `<button class="btn" type="button" data-action="amis-rejoindre" data-monde="${echapper(a.monde)}">🚪 Rejoindre son île</button>`
     : `<button class="btn" type="button" data-action="amis-visite" data-compte="${echapper(a.compte)}">🙋 Lui demander de venir chez lui</button>`;
   const retirer = aRetirer === a.compte
     ? `<button class="btn danger" type="button" data-action="amis-retirer-oui" data-compte="${echapper(a.compte)}">Oui, le retirer</button><button class="btn" type="button" data-action="amis-retirer-non">Non</button>`
@@ -226,7 +226,7 @@ function ficheHtml(a) {
         <span>⭐ Niveau ${a.niveau}${a.famille ? ` · famille ${echapper(a.famille)}` : ''}</span>
         ${depuisLe ? `<small class="muted">Amis depuis le ${depuisLe}</small>` : ''}</div></div>
     <div class="stack amis-fiche-actions">
-      <button class="btn primary" type="button" data-action="amis-inviter" data-compte="${echapper(a.compte)}"${occupe ? ' disabled' : ''}>✉️ L'inviter dans ma ferme</button>
+      <button class="btn primary" type="button" data-action="amis-inviter" data-compte="${echapper(a.compte)}"${occupe ? ' disabled' : ''}>✉️ L'inviter sur mon île</button>
       ${rejoindre}
       <div class="row"><button class="btn" type="button" data-action="amis-signe" data-compte="${echapper(a.compte)}">👋 Lui faire signe</button>${retirer}</div>
     </div></div>`;
@@ -267,8 +267,9 @@ async function poster(chemin, corps) {
   return r;
 }
 
-// Inviter l'ami `compte` dans sa ferme en ligne : le monde où l'on est (si c'est le sien), sinon sa première
-// ferme en ligne ; sans ferme en ligne, elle y est mise (une copie de la partie solo).
+// Inviter l'ami `compte` sur son île en ligne : le monde où l'on est (si c'est le sien), sinon sa première île en ligne
+// (jamais une ferme d'avant l'île, qui ne s'ouvre plus : ile === false) ; sans île en ligne, elle y est mise (une copie
+// de la partie solo).
 async function inviter(compte) {
   const a = vue && vue.amis.find((x) => x.compte === compte);
   if (!a || occupe) return;
@@ -279,15 +280,15 @@ async function inviter(compte) {
     let monde = ici && ici.role === 'proprietaire' ? ici.monde : null;
     if (!monde) {
       const l = await appelServeur('/mondes', { methode: 'GET' });
-      const m = (l.mondes || []).find((x) => x.role === 'proprietaire');
+      const m = (l.mondes || []).find((x) => x.role === 'proprietaire' && x.ile !== false);
       monde = m ? m.monde : null;
     }
     if (!monde) {
-      if (ici) { notify('💌 Reviens dans ta ferme solo pour la mettre en ligne, puis invite ton ami.'); return; }
-      const c = await appelServeur('/mondes', { corps: { partie: JSON.parse(exportSaveJson()), titre: 'Ma ferme' } });
-      if (!c.ok) { notify(`💌 ${c.erreur || 'Ta ferme n\'a pas pu être mise en ligne.'}`); return; }
+      if (ici) { notify('💌 Reviens sur ton île solo pour la mettre en ligne, puis invite ton ami.'); return; }
+      const c = await appelServeur('/mondes', { corps: { partie: JSON.parse(exportSaveJson()), titre: 'Mon île' } });
+      if (!c.ok) { notify(`💌 ${c.erreur || 'Ton île n\'a pas pu être mise en ligne.'}`); return; }
       monde = c.monde;
-      notify('🌐 Ta ferme est en ligne, pour accueillir tes amis (ta partie solo reste ici, telle quelle).');
+      notify('🌐 Ton île est en ligne, pour accueillir tes amis (ta partie solo reste ici, telle quelle).');
     }
     const r = await appelServeur(`/mondes/${monde}/inviter-ami`, { corps: { compte } });
     if (r.ok) notify(`✉️ ${(a.prenom)} a reçu ton invitation.`);

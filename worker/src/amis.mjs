@@ -97,7 +97,8 @@ export class Amis {
     const moi = this.profil(compte);
     const t = this.maintenant();
     this.faire('DELETE FROM boite WHERE ts < ?', t - AMIS.BOITE_JOURS * JOUR);
-    const mesMondes = new Set(this.tous('SELECT monde FROM mondes WHERE compte = ?', compte).map((m) => m.monde));
+    // (une ferme d'avant l'île ne s'ouvre plus : son monde n'est pas dit, pas de « Rejoindre » vers elle)
+    const mesMondes = new Set(this.tous('SELECT monde FROM mondes WHERE compte = ? AND (ile IS NULL OR ile = 1)', compte).map((m) => m.monde));
     const amis = this.tous('SELECT p.*, a.ts AS depuis FROM amities a JOIN profils p ON p.compte = a.pour WHERE a.de = ? AND a.etat = \'ami\' ORDER BY p.prenom', compte).map((p) => {
       const enLigne = t - p.vu < AMIS.EN_LIGNE_MS;
       // (où il joue : dans sa ferme solo, dans un monde en ligne ; le monde n'est dit que si j'en suis membre)

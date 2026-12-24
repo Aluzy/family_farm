@@ -54,6 +54,8 @@ export function creerTables(sql) {
   sql.exec(`CREATE INDEX IF NOT EXISTS sessions_compte ON sessions (compte)`);
   // (E-1 : les mondes en ligne d'un compte, pour les lui lister ; chaque monde garde ses membres lui-même)
   sql.exec(`CREATE TABLE IF NOT EXISTS mondes (compte TEXT NOT NULL, monde TEXT NOT NULL, titre TEXT NOT NULL, role TEXT NOT NULL, cree INTEGER NOT NULL, PRIMARY KEY (compte, monde))`);
+  // (le monde est-il une île ? 1 oui, 0 une ferme d'avant l'île, NULL pas encore su : le Worker le demande au monde)
+  try { sql.exec('ALTER TABLE mondes ADD COLUMN ile INTEGER'); } catch (e) { /* (déjà là) */ }
 }
 
 const lignes = (r) => (r && typeof r.toArray === 'function' ? r.toArray() : Array.isArray(r) ? r : []);
@@ -132,15 +134,22 @@ export class Registre {
   }
 
   // E-1 : les mondes d'un compte (le Worker les note à la création d'un monde, plus tard aux invitations).
-  ajouterMonde(compte, monde, titre, role) {
-    this.faire('INSERT INTO mondes (compte, monde, titre, role, cree) VALUES (?, ?, ?, ?, ?) ON CONFLICT(compte, monde) DO UPDATE SET titre = excluded.titre, role = excluded.role',
-      compte, monde, String(titre || 'Ma ferme').slice(0, 40), role, this.maintenant());
+  // `ile` : true, false, ou undefined (pas su : ce qui était noté reste)
+  ajouterMonde(compte, monde, titre, role, ile) {
+    const i = ile === true ? 1 : ile === false ? 0 : null;
+    this.faire('INSERT INTO mondes (compte, monde, titre, role, cree, ile) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(compte, monde) DO UPDATE SET titre = excluded.titre, role = excluded.role, ile = COALESCE(excluded.ile, mondes.ile)',
+      compte, monde, String(titre || 'Mon île').slice(0, 40), role, this.maintenant(), i);
+  }
+  // Ce qu'est le monde (une île, une ferme d'avant l'île), pour tous ses membres.
+  noterIle(monde, ile) {
+    this.faire('UPDATE mondes SET ile = ? WHERE monde = ?', ile ? 1 : 0, monde);
   }
   retirerMonde(compte, monde) {
     this.faire('DELETE FROM mondes WHERE compte = ? AND monde = ?', compte, monde);
   }
   mondesDe(compte) {
-    return this.tous('SELECT monde, titre, role, cree FROM mondes WHERE compte = ? ORDER BY cree', compte);
+    return this.tous('SELECT monde, titre, role, cree, ile FROM mondes WHERE compte = ? ORDER BY cree', compte)
+      .map((m) => ({ ...m, ile: m.ile === null || m.ile === undefined ? null : m.ile === 1 }));
   }
 
   // La console d'administration : combien de comptes, de mondes, d'amis ; qui est en ligne (son prénom, s'il
@@ -267,7 +276,8 @@ export async function routeCompte(request, registre, env, envoyer = fetch) {
 }
 
 // Les demandes internes du Worker (E-1) : /interne/session (le compte d'une session : en-tête
-// Authorization), /interne/monde (noter le monde d'un compte), /interne/mondes (les mondes d'un compte).
+// Authorization), /interne/monde (noter le monde d'un compte), /interne/monde-ile (ce qu'est un monde : une île, une
+// ferme d'avant l'île), /interne/mondes (les mondes d'un compte).
 export async function routeInterne(request, registre) {
   const url = new URL(request.url);
   const corps = async () => { try { return await request.json(); } catch (e) { return {}; } };
@@ -278,7 +288,12 @@ export async function routeInterne(request, registre) {
   }
   if (url.pathname === '/interne/monde' && request.method === 'POST') {
     const b = await corps();
-    registre.ajouterMonde(String(b.compte), String(b.monde), b.titre, String(b.role || 'batisseur'));
+    registre.ajouterMonde(String(b.compte), String(b.monde), b.titre, String(b.role || 'batisseur'), typeof b.ile === 'boolean' ? b.ile : undefined);
+    return { statut: 200, corps: { ok: true } };
+  }
+  if (url.pathname === '/interne/monde-ile' && request.method === 'POST') {
+    const b = await corps();
+    registre.noterIle(String(b.monde), b.ile === true);
     return { statut: 200, corps: { ok: true } };
   }
   if (url.pathname === '/interne/monde-retirer' && request.method === 'POST') {
