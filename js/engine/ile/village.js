@@ -17,15 +17,21 @@ import { ileDeLaPartie, estPartieIle } from './jeu.js';
 import { bourseVillage, payerParLeVillage } from './economie.js';
 import { choisirPortIle } from './port-ile.js';
 import { aPortee, porteeRayon } from '../inventory.js';
+import { blocsPoses, parBlocs } from '../blocs.js';
 
 const V = () => DATA.ILE.VILLAGE;
 
-// La case d'ancrage du premier bloc posé de la sorte `sorte` (state.blocs : { case: sorte }), ou null.
+// La case d'ancrage du premier bloc posé de la sorte `sorte` (state.blocs : { case: sorte }), ou null. (perf, niveau 1 :
+// gardée tant que les blocs posés ne changent pas, blocs.js parBlocs : le pas la demande plusieurs fois, et chaque fois
+// elle parcourait tous les blocs)
 function caseDe(state, sorte) {
-  const B = (state && state.blocs) || {};
-  let mieux = null;
-  for (const k of Object.keys(B)) if (B[k] === sorte && (mieux === null || Number(k) < mieux)) mieux = Number(k);
-  return mieux;
+  if (!state) return null;
+  return parBlocs(state, `caseDe:${sorte}`, () => {
+    const B = blocsPoses(state);
+    let mieux = null;
+    for (const k in B) if (B[k] === sorte && (mieux === null || Number(k) < mieux)) mieux = Number(k);
+    return mieux;
+  });
 }
 
 /** La case de la place du village (le panneau posé), ou null. */

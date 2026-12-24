@@ -522,7 +522,14 @@ export function achatsDuJour(state, jour = jourDe(state)) {
   const out = new Map();
   if (caseCommun(state) === null) return out;
   const V = [...villageoisDe(state)].sort((a, b) => (a.id < b.id ? -1 : 1));
-  const stock = Object.fromEntries(enVenteAuCommun(state).map((x) => [x.objet, x.n]));
+  // (perf, niveau 1 : ce qui est au coffre commun, sans trier par nom ni compter la part du joueur comme
+  // enVenteAuCommun : le choix de chacun ne dépend pas de l'ordre, départagé par le rang, le prix puis l'objet)
+  const stock = {};
+  for (const o of objet(state.commun) && objet(state.commun.lots) ? Object.keys(state.commun.lots) : []) {
+    if (!DATA.OBJETS[o]) continue;
+    const n = auCommun(state, o);
+    if (n > 0) stock[o] = n;
+  }
   const cle = JSON.stringify([jour, stock, V.map((v) => [v.id, entier(v.bourse), !!v.enfant, !!v.repos, v.accueil || 0, v.maison ?? null, v.affaires || 0, v.achat || 0, v.gouts || 0])]);
   if (memoCle === cle && memoAchats && memoAchats.s === state) return memoAchats.m;
   for (const v of V) {

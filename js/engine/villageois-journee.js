@@ -4,6 +4,7 @@ import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { blocsPoses, casesCouvertes, estCloture, estSalleRestaurant, etatEnclos, maisonsMarquees, memoEnLot, piecesCloses, solsPoses } from './blocs.js';
 import { projetBati } from './ile/economie.js';
+import { ileDeLaPartie } from './ile/jeu.js';
 import { lieuPort } from './port.js';
 import { meteoDuJour } from './meteo.js';
 import { noterObjectif } from './objectifs-compte.js';
@@ -291,18 +292,54 @@ export function journeeDuVillage(state, jour = jourDe(state)) {
   // (I3c : sa tâche, et si elle attend : un outil donné, une parcelle labourée la remettent en route)
   const avecTache = V.some((v) => v.tache);
   // (I6b : les liens, gardés dans la partie, et les repas apportés)
-  const cle = JSON.stringify([graineDe(state), jour, H(), SB(), (DATA.VILLAGE.SOCIAL || {}).CONNAISSANCE, (DATA.VILLAGE || {}).LIENS, liensSignature(state), lp ? [lp.case, lp.chemin] : 0, avecTache ? signatureTaches(state) : 0,
+  const base = JSON.stringify([graineDe(state), jour, H(), SB(), (DATA.VILLAGE.SOCIAL || {}).CONNAISSANCE, (DATA.VILLAGE || {}).LIENS, liensSignature(state), lp ? [lp.case, lp.chemin] : 0,
     V.map((v) => [v.id, v.maison, v.lit, !!v.repos, v.accueil || 0, v.arrive, v.tache || 0, v.outil || 0, v.enfant ? 1 : 0, traitsDe(v).join('+'), v.chantier || 0]),
     // (I4 : les achats du jour ; I6c : les traits ; I8a : la fête du jour, le chantier du village)
     achatsSignature(state, jour), DATA.TRAITS ? 1 : 0, signatureFetes(state, jour), signatureProjets(state), commercesSignature(state, jour),
     // (I3e : la cuisine du village, la tablée)
     signatureGardeManger(state)]);
+  // (I3c : qui travaille et à quels postes : signatureTravail, refaite seulement si ce dont elle dépend change)
+  const cle = `${base}|${avecTache ? travailDuVillage(state, V, L, base) : 0}`;
   const deja = memoJours.get(cle);
   if (deja && deja.L === L) return deja.J;
   const J = calculerJournee(state, jour, V, L);
   memoJours.clear();
   memoJours.set(cle, { L, J });
   return J;
+}
+
+// Ce que la journée lit du travail du village (perf, niveau 1) : la part de signatureTaches commune à toutes les tâches,
+// puis, pour chacun, s'il travaille aujourd'hui et à quels postes (postesDe, postesChantier). Un arbre abattu, une herbe
+// fauchée, une parcelle labourée changent signatureTaches sans changer ces postes : la journée n'est plus refaite pour
+// eux (elle l'était à chaque action, pour tout le village).
+// (gardée tant que ne changent ni le reste de la clé de la journée, ni signatureTaches, ni le sol de l'île (les rives),
+// ni les outils du joueur, ni les salaires impayés : tout ce que lisent travailleAujourdhui, postesDe et postesChantier)
+let travailCle = null, travailMemo = null;
+// (les outils du joueur, sans les touffes fauchées, les arbres et les rochers entamés : signatureTaches les compte)
+function outilsDuJoueur(state) {
+  const O = state.outils || {};
+  let s = '';
+  for (const k in O) if (typeof O[k] !== 'object') s += `${k}=${O[k]};`;
+  return s;
+}
+function travailDuVillage(state, V, L, base) {
+  const ile = ileDeLaPartie(state);
+  const cle = `${base}|${signatureTaches(state)}|${ile ? ile.solVersion || 0 : 0}|${outilsDuJoueur(state)}|${V.map((v) => v.impaye || 0).join(',')}`;
+  if (travailMemo && travailCle === cle && travailMemo.L === L && travailMemo.s === state) return travailMemo.sig;
+  const sig = signatureTravail(state, V, L);
+  travailCle = cle;
+  travailMemo = { L, s: state, sig };
+  return sig;
+}
+function signatureTravail(state, V, L) {
+  const poste = (p) => `${p.case}>${p.vers ?? ''}${p.dedans ? 'd' : ''}`;
+  const chantier = V.some((v) => auChantier(state, v)) ? postesChantier(state, L.libre).map(poste).join(',') : '';
+  const parVillageois = V.map((v) => {
+    if (auChantier(state, v)) return 'c';
+    if (!v.tache || !travailleAujourdhui(state, v)) return '-';
+    return postesDe(state, v.tache, v).map(poste).join(',');
+  });
+  return `${signatureTaches(state, 'commun')}|${chantier}|${parVillageois.join('|')}`;
 }
 
 /* La journée de chacun : son squelette (lever, sortie, repas, veillée, coucher, tirés de son retard), puis ses
