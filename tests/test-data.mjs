@@ -146,8 +146,7 @@ test('culture sans découpe : un avertissement, pas une erreur', () => {
 
 refuse('inventaire de départ : objet inconnu', (d) => { d.DEPART.ETAT_INITIAL.INVENTAIRE.graine_melon = 2; }, 'DEPART.ETAT_INITIAL.INVENTAIRE : « graine_melon »');
 refuse('animal : produit inconnu', (d) => { d.ANIMAUX.poule.produit = 'oeufs'; }, 'ANIMAUX.poule.produit : « oeufs »');
-refuse('monde : un biome manque', (d) => { d.BIOMES = d.BIOMES.filter((b) => b !== 'sommet'); delete d.ROCHES.DENSITES.sommet; delete d.ROCHES.BORNES.sommet; }, 'BIOMES : « sommet » manque');
-refuse('rochers : une sorte inconnue dans les densités', (d) => { d.ROCHES.DENSITES.montagne.roche.menhir = 0.01; }, '« menhir » n\'est pas une sorte');
+refuse('monde : un biome de l\'île manque', (d) => { d.BIOMES = d.BIOMES.filter((b) => b !== 'lac'); }, 'BIOMES : « lac » manque');
 refuse('rochers : une falaise sans toutes ses colonnes', (d) => { d.ROCHES.SORTES.find((s) => s.nom === 'paroi').variantes = 24; }, 'ROCHES.SORTES[10].variantes');
 refuse('récolte du monde : une sorte inconnue', (d) => { d.RECOLTE.SORTES.baobab = { geste: 'couper', coups: 3, fin: { bois: [1, 2] }, retour: [2, 3] }; }, '« baobab » n\'est pas une sorte du monde');
 refuse('récolte du monde : un butin qui n\'existe pas', (d) => { d.RECOLTE.SORTES.ronces.aussi.fin = { framboise: [1, 2] }; }, 'RECOLTE.SORTES.ronces.aussi.fin');

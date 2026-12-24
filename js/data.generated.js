@@ -7792,7 +7792,7 @@ export const RAW_DATA = {
       "8,33": [2167, 2168, 2169, 2239, 2240, 2241, 2311, 2312, 2313, 2383, 2384, 2385]
     }
   },
-  "BIOMES": ["mer", "plage", "falaise", "prairie", "foret", "marais", "lande", "montagne", "sommet", "lac", "riviere"],
+  "BIOMES": ["mer", "plage", "prairie", "foret", "lande", "lac"],
   "VEGETATION": {
     "SORTES": [
       { "nom": "feuillu", "genre": "arbre", "variantes": 6, "bloque": [[0, 0]], "ecart": 1 },
@@ -7842,115 +7842,7 @@ export const RAW_DATA = {
       { "nom": "salicorne_sauvage", "genre": "basse", "variantes": 2, "penche": true },
       { "nom": "arbre_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 },
       { "nom": "pin_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 }
-    ],
-    "REMPLACE": [{ "biome": "foret", "sols": ["feuilles", "mousse"], "de": "feuillu", "vers": "chataignier", "part": 0.0625 }],
-    "DENSITES": {
-      "foret": {
-        "feuilles": {
-          "feuillu": 0.34,
-          "bouleau": 0.03,
-          "sapin": 0.03,
-          "ronces": 0.012,
-          "souche": 0.006,
-          "tronc_couche": 0.004,
-          "fougere": 0.07,
-          "champignons": 0.015,
-          "touffe_foret": 0.04,
-          "champignons_lumineux": 0.004,
-          "champignon_blanc": 0.012,
-          "champignon_jaune": 0.01,
-          "champignon_bleu": 0.01
-        },
-        "aiguilles": {
-          "sapin": 0.36,
-          "feuillu": 0.03,
-          "souche": 0.008,
-          "tronc_couche": 0.003,
-          "fougere": 0.03,
-          "champignons": 0.03,
-          "touffe_foret": 0.02,
-          "champignons_lumineux": 0.005,
-          "champignon_blanc": 0.012,
-          "champignon_jaune": 0.01,
-          "champignon_bleu": 0.01
-        },
-        "mousse": {
-          "feuillu": 0.22,
-          "bouleau": 0.08,
-          "sapin": 0.04,
-          "souche": 0.008,
-          "tronc_couche": 0.006,
-          "ronces": 0.008,
-          "fougere": 0.16,
-          "champignons": 0.04,
-          "champignons_lumineux": 0.006,
-          "champignon_blanc": 0.012,
-          "champignon_jaune": 0.01,
-          "champignon_bleu": 0.01
-        },
-        "clairiere": {
-          "touffe_foret": 0.1,
-          "fougere": 0.05,
-          "ronces": 0.01,
-          "bouleau": 0.01,
-          "myosotis": 0.012,
-          "lupin": 0.006,
-          "champignon_blanc": 0.004,
-          "fleur_rouge": 0.004,
-          "fleur_mauve": 0.004
-        }
-      },
-      "lande": {
-        "lande": {
-          "ajonc": 0.022,
-          "genet": 0.012,
-          "pin_tordu": 0.006,
-          "bruyere": 0.18,
-          "herbe_seche": 0.05,
-          "lavande": 0.012,
-          "pavot_californie": 0.004,
-          "pierre": 0.006
-        },
-        "terre": { "herbe_seche": 0.05, "bruyere": 0.03, "ajonc": 0.004, "pavot_californie": 0.006 }
-      },
-      "marais": {
-        "vase": { "saule": 0.012, "roseaux": 0.15, "massette": 0.03, "jonc": 0.14, "myosotis": 0.02 },
-        "eau_basse": { "nenuphar": 0.12, "roseaux": 0.06, "massette": 0.05 }
-      },
-      "plage": { "sable": { "oyat": 0.12, "chardon": 0.025, "bois_flotte": 0.02 }, "galets": { "bois_flotte": 0.015, "oyat": 0.01 } },
-      "montagne": {
-        "eboulis": { "sapin_nain": 0.05, "rhododendron": 0.02, "touffe_mont": 0.1, "lupin": 0.008, "pierre": 0.06, "fleur_mauve": 0.002 }
-      },
-      "prairie": {
-        "herbe": {
-          "arbre_pre": 0.004,
-          "fleurs": 0.03,
-          "touffe_pre": 0.05,
-          "coquelicot": 0.006,
-          "pavot_californie": 0.002,
-          "tournesol_sauvage": 0.002,
-          "lupin": 0.002,
-          "myosotis": 0.002,
-          "fleur_rouge": 0.012,
-          "fleur_mauve": 0.012,
-          "pierre": 0.002,
-          "champignon_blanc": 0.001
-        }
-      }
-    },
-    "LISIERE": { "MIN": 0.3, "RAYON": 4 },
-    "CLAIRIERES": { "PAS": 18, "SEUIL": 0.7, "FONDU": 0.06 },
-    "TOUFFES": { "PAS": 5, "MIN": 0.2, "MAX": 1.8 },
-    "FERME": 5,
-    "LIEUX": { "hameaux": 6, "peche": 2, "recit": 4, "secrets": 3 },
-    "BORNES": {
-      "foret": { "images": [0.05, 0.16], "basses": [0.03, 0.2] },
-      "lande": { "images": [0.01, 0.05], "basses": [0.05, 0.3] },
-      "marais": { "images": [0.03, 0.14], "basses": [0.03, 0.2] },
-      "plage": { "images": [0, 0], "basses": [0.02, 0.2] },
-      "montagne": { "images": [0.01, 0.08], "basses": [0.02, 0.2] },
-      "prairie": { "images": [0.001, 0.02], "basses": [0.03, 0.15] }
-    }
+    ]
   },
   "ROCHES": {
     "SORTES": [
@@ -7980,74 +7872,7 @@ export const RAW_DATA = {
       { "nom": "gisement_platine", "genre": "bloc", "variantes": 3, "bloque": [[0, 0], [1, 0]], "ecart": 3 },
       { "nom": "cristaux_quartz", "genre": "bloc", "variantes": 3, "bloque": [[0, 0]], "ecart": 2 },
       { "nom": "cristaux_amethyste", "genre": "bloc", "variantes": 3, "bloque": [[0, 0]], "ecart": 2 }
-    ],
-    "DENSITES": {
-      "prairie": { "herbe": { "rocher": 0.002, "pierres": 0.006, "gisement_fer": 0.0005 } },
-      "foret": {
-        "feuilles": { "rocher_moussu": 0.03, "pierres_moussues": 0.03, "gisement_fer": 0.0015, "gisement_cuivre": 0.001 },
-        "aiguilles": { "rocher_moussu": 0.02, "rocher": 0.01, "pierres_moussues": 0.025, "gisement_fer": 0.0015, "gisement_cuivre": 0.001 },
-        "mousse": { "rocher_moussu": 0.045, "pierres_moussues": 0.05 }
-      },
-      "lande": {
-        "lande": { "rocher": 0.006, "bloc": 0.002, "pierres": 0.02, "gisement_fer": 0.002, "gisement_cuivre": 0.0015 },
-        "terre": { "rocher": 0.01, "bloc": 0.004, "pierres": 0.06, "gisement_fer": 0.003, "gisement_cuivre": 0.002 }
-      },
-      "marais": { "vase": { "pierres_moussues": 0.006 } },
-      "plage": {
-        "sable": { "rocher": 0.002, "galets": 0.01, "coquillages": 0.05, "etoile_mer": 0.012, "algues": 0.04 },
-        "galets": { "rocher": 0.012, "galets": 0.16, "coquillages": 0.02, "algues": 0.03 }
-      },
-      "montagne": {
-        "eboulis": {
-          "rocher": 0.012,
-          "bloc": 0.01,
-          "galets": 0.05,
-          "pierres": 0.1,
-          "gisement_fer": 0.003,
-          "gisement_cuivre": 0.003,
-          "gisement_or": 0.0015,
-          "cristaux_quartz": 0.004
-        },
-        "roche": {
-          "bloc": 0.014,
-          "piton": 0.01,
-          "rocher": 0.008,
-          "pierres": 0.08,
-          "gisement_cuivre": 0.002,
-          "gisement_or": 0.002,
-          "gisement_platine": 0.0025,
-          "cristaux_quartz": 0.005,
-          "cristaux_amethyste": 0.002
-        },
-        "haut": {
-          "rocher_neige": 0.03,
-          "sapin_neige": 0.03,
-          "piton_neige": 0.006,
-          "congere": 0.025,
-          "pierres": 0.03,
-          "gisement_or": 0.0015,
-          "gisement_platine": 0.003,
-          "cristaux_quartz": 0.004,
-          "cristaux_amethyste": 0.004
-        }
-      },
-      "sommet": { "neige": { "rocher_neige": 0.012, "piton_neige": 0.006, "congere": 0.012 } }
-    },
-    "HAUT": 0.87,
-    "SOMMET": 4,
-    "EBOULIS": { "PART": 0.05, "PENTE": [0.03, 0.08], "PIED": 0.14 },
-    "MER": { "PART": 0.03, "DISTANCE": [1, 4], "FALAISE": 3, "TACHES": [0.1, 2.2] },
-    "EPAVE": { "CHEMIN": 8 },
-    "PAROIS": { "EAU": 10, "TERRE": 14 },
-    "BORNES": {
-      "prairie": { "images": [0.0005, 0.006], "basses": [0.002, 0.02] },
-      "foret": { "images": [0.001, 0.02], "basses": [0.002, 0.04] },
-      "lande": { "images": [0.003, 0.03], "basses": [0.01, 0.08] },
-      "plage": { "images": [0.001, 0.03], "basses": [0.03, 0.3] },
-      "montagne": { "images": [0.01, 0.08], "basses": [0.04, 0.25] },
-      "sommet": { "images": [0.005, 0.04], "basses": [0.004, 0.04] },
-      "mer": { "images": [0.001, 0.01], "basses": [0, 0] }
-    }
+    ]
   },
   "RECOLTE": {
     "PORTEE": 40,
@@ -8181,15 +8006,6 @@ export const RAW_DATA = {
     }
   },
   "HABITANTS": {
-    "ADULTES": [1, 2],
-    "SEUL": 4,
-    "ENFANTS": [0, 3],
-    "SECOND": { "MEME": 45, "AUTRE": 30, "METIERS": ["cueilleur", "berger", "pecheur", "bucheron"] },
-    "ARGENT": 120,
-    "JOURNAL": 7,
-    "RATTRAPAGE": 7,
-    "GARDE": 6,
-    "RESERVE_MAX": 600,
     "TRISTE": 30,
     "HEUREUX": 70,
     "PRENOMS": {
@@ -8302,131 +8118,19 @@ export const RAW_DATA = {
         "m": [1, 3, 4, 5, 7, 9, 10, 12, 14, 16, 18, 20, 23, 25, 28, 29, 31, 33, 35, 36, 39, 43, 47, 48]
       }
     },
-    "METIERS": {
-      "bucheron": {
-        "nom": { "m": "bûcheron", "f": "bûcheronne" },
-        "geste": "couper",
-        "ACTIONS": 4,
-        "donne": { "bois": [3, 5] },
-        "chance": { "pomme_de_pin": 15 },
-        "RECETTES": ["gratin_patates", "soupe_legumes", "compote", "bocal_legumes"]
-      },
-      "pecheur": {
-        "nom": { "m": "pêcheur", "f": "pêcheuse" },
-        "geste": "pecher",
-        "ACTIONS": 6,
-        "une_de": {
-          "mer": { "sardine": 4, "anchois": 3, "dorade": 2, "bar": 1, "poisson": 3 },
-          "lac": { "truite": 4, "omble": 3, "brochet": 1, "poisson": 3 },
-          "riviere": { "truite": 4, "goujon": 4, "saumon": 1, "poisson": 3 }
-        },
-        "nombre": [1, 1],
-        "RECETTES": ["poisson_grille", "gratin_patates", "soupe_legumes", "compote"]
-      },
-      "mineur": {
-        "nom": { "m": "mineur", "f": "mineuse" },
-        "geste": "piocher",
-        "ACTIONS": 5,
-        "donne": { "pierre": [1, 3] },
-        "chance": { "minerai_fer": 30, "minerai_cuivre": 18, "quartz": 6 },
-        "RECETTES": ["gratin_patates", "soupe_legumes", "bocal_legumes", "compote"]
-      },
-      "berger": {
-        "nom": { "m": "berger", "f": "bergère" },
-        "geste": "traire",
-        "ACTIONS": 3,
-        "donne": { "lait": [1, 2] },
-        "chance": { "laine": 35 },
-        "RECETTES": ["fromage_frais", "gratin_patates", "soupe_legumes", "compote"]
-      },
-      "cueilleur": {
-        "nom": { "m": "cueilleur", "f": "cueilleuse" },
-        "geste": "cueillir",
-        "ACTIONS": 6,
-        "une_de": { "*": { "baies": 4, "champignon": 3, "mures": 3, "myrtille": 2, "chataigne": 2 } },
-        "nombre": [1, 2],
-        "RECETTES": ["omelette_champignons", "compote", "gratin_patates", "soupe_legumes"]
-      }
-    },
-    "JARDINIER": { "nom": { "m": "jardinier", "f": "jardinière" }, "RECETTES": ["gratin_patates", "soupe_legumes", "bocal_legumes", "compote"] },
-    "JARDIN": {
-      "FOYER": [2, 3],
-      "JARDINIER": [2, 4],
-      "LEGUMES": { "patate": 4, "carotte": 2, "oignon": 2, "tomate": 1, "courgette": 1, "ail": 1, "epinard": 1 },
-      "POTAGER": [1, 2],
-      "VERGER": [1, 2],
-      "FRUITS": { "pomme": 3, "poire": 2, "cerise": 1, "abricot": 1, "peche": 1 },
-      "OEUFS": [0, 2]
-    },
-    "HORAIRE": { "LEVER": 6.5, "TRAVAIL": 7.5, "MIDI": 12, "REPRISE": 13.5, "RENTREE": 18, "COUCHER": 21.5 },
     "PHRASES": {
       "salut": {
         "matin": ["Bonjour !", "Belle matinée, n'est-ce pas ?", "Le jour se lève à peine."],
         "jour": ["Belle journée !", "Salut à toi !", "Tiens, de la visite !"],
         "soir": ["Bonsoir !", "La journée s'achève.", "Le soleil se couche."],
         "nuit": ["Il est tard. Chez nous, tout le monde dort déjà.", "Il est bien tard."]
-      },
-      "activite": {
-        "dort": ["(ça dort à poings fermés)", "(un ronflement tranquille)"],
-        "maison": ["On se prépare pour la journée.", "Je range un peu la maison."],
-        "chemin": ["Je file au travail.", "Pardon, je passe !", "Bonne journée, à tout à l'heure !"],
-        "joue": ["On joue à chat !", "Tu veux jouer avec nous ?", "Je cours plus vite que toi !", "On a vu un lapin près du puits !"],
-        "repas": ["C'est l'heure de manger.", "Ça sent bon à la maison.", "À table !"],
-        "rentre": ["Je rentre à la maison.", "La soupe nous attend.", "Encore une bonne journée."],
-        "soir": ["On se repose un peu avant la nuit.", "Quelle journée !", "Bientôt l'heure d'aller au lit."],
-        "fete": [
-          "C'est la fête ce soir ! Viens danser avec nous !",
-          "Tu as goûté le plat de fête ? Il en reste !",
-          "Toute la place est là, ça fait plaisir.",
-          "Une fête sans toi, ça n'aurait pas été pareil.",
-          "Écoute, on chante ! Tu connais l'air ?"
-        ]
-      },
-      "travail": {
-        "bucheron": [
-          "Le bois ne se coupe pas tout seul !",
-          "Les arbres repousseront, ne t'en fais pas.",
-          "Une bonne flambée pour les nuits fraîches."
-        ],
-        "pecheur": ["Ça mord, aujourd'hui.", "Chut… je crois que ça mord !", "La patience, c'est tout le métier."],
-        "mineur": ["Il y a de jolis cristaux, par ici.", "Il y a du fer dans cette montagne.", "Un coup de pioche après l'autre."],
-        "berger": ["Mes bêtes ont bon appétit.", "Le lait sera bon ce soir.", "La laine pousse avec le beau temps."],
-        "cueilleur": ["Les buissons sont pleins de baies.", "Je connais les bons coins à champignons.", "Rien ne vaut les mûres du matin."],
-        "jardinier": ["Le potager demande du soin.", "Les légumes poussent bien cette année.", "Encore un rang à désherber."]
-      },
-      "humeur": {
-        "heureux": ["On vit bien, au hameau.", "La vie est douce, ici.", "On mange bien et on dort bien."],
-        "content": ["Ça va, ça va.", "Tout va bien, merci !", "Encore une belle journée."],
-        "triste": [
-          "On a eu une petite semaine. Ça ira mieux demain !",
-          "Une bonne sieste, et il n'y paraîtra plus.",
-          "Un peu de soleil nous ferait du bien."
-        ],
-        "faim": ["Le garde-manger est un peu léger, ces jours-ci.", "On mangerait bien une bonne soupe."]
       }
     },
     "PROPOS": {
       "_": [
-        "V-1 (docs/jeu.md) : ce que disent les habitants de ce qu'ils voient. Chaque sujet a sa condition (js/engine/propos.js) ; {mots} entre accolades : remplacés par la partie. PART : la part des conversations où un sujet est dit (sinon les PHRASES) ; MEMOIRE : les derniers sujets d'un habitant, qu'il ne redit pas ; ENFANTS : les seuls sujets d'un enfant (un adulte dit tous les autres, sauf « …_enfant »)."
+        "V-1 (docs/jeu.md) : les phrases des sujets que gardent les villageois de l'île (VILLAGE.PROPOS.GARDES ; un sujet que VILLAGE.PROPOS réécrit y prend ses phrases). Chaque sujet a sa condition (js/engine/propos.js) ; {mots} entre accolades : remplacés par la partie. MEMOIRE : les derniers sujets d'un villageois, qu'il ne redit pas."
       ],
-      "PART": 0.6,
       "MEMOIRE": 4,
-      "ENFANTS": [
-        "meteo_pluie",
-        "meteo_brume",
-        "lune_pleine",
-        "lune_nouvelle",
-        "lune_croissante",
-        "lune_decroissante",
-        "famille_enfant",
-        "ferme_poules_enfant",
-        "jours_enfant",
-        "fete_place",
-        "voisin_enfant",
-        "fete_bientot",
-        "fete_aujourdhui",
-        "fete_souvenir"
-      ],
       "ferme_cultures": [
         "On voit ton coin de {culture} depuis le chemin : il a fière allure !",
         "Paraît que tu fais pousser de la {culture}. Tu me garderas un conseil ?",
@@ -8453,12 +8157,6 @@ export const RAW_DATA = {
         "Une ferme avec des poules, c'est une ferme qui vit.",
         "Un peu de blé chaque jour, et tes poules te le rendront en œufs."
       ],
-      "ferme_poules_enfant": [
-        "C'est vrai que tu as des poules ? Je peux venir les voir ?",
-        "Tes poules, elles ont des prénoms ?",
-        "J'aimerais bien ramasser les œufs avec toi !",
-        "Est-ce que tes poules courent aussi vite que moi ?"
-      ],
       "ferme_moutons": [
         "Tes moutons, tu les tonds toi-même ? Ce n'est pas facile !",
         "Une laine de ta ferme, ça ferait de beaux pulls pour les soirées fraîches.",
@@ -8469,7 +8167,7 @@ export const RAW_DATA = {
         "Du lait frais tous les matins, quelle chance tu as !",
         "Tes vaches ont l'air bien soignées, ça se voit à leur lait.",
         "Une vache, c'est une amie qui donne du lait. Prends-en soin !",
-        "On dit que les herbes de montagne donnent un lait d'alpage. Tu as essayé ?"
+        "Les vaches qui broutent la lande, on dit que leur lait sent la bruyère."
       ],
       "ferme_ruches": [
         "Des ruches à la ferme ? Le miel doit être doux, avec toutes ces fleurs.",
@@ -8507,37 +8205,6 @@ export const RAW_DATA = {
         "{objet} : si un jour tu en as en trop, tu sais à qui penser !",
         "Tu as bonne mémoire : {objet}, c'est mon péché mignon."
       ],
-      "voisin": [
-        "Tu connais {voisin} ? Passe lui dire bonjour de ma part.",
-        "{voisin} m'a parlé de toi hier. Que du bien !",
-        "Avec {voisin}, on s'entraide quand il le faut. C'est ça, un hameau.",
-        "{voisin} travaille dur ces temps-ci. On devrait tous lui dire merci.",
-        "Si tu vois {voisin}, dis-lui que je lui garde une part de tarte.",
-        "{voisin} a ri toute la soirée hier. Ça fait du bien à tout le monde."
-      ],
-      "voisin_metier": [
-        "Sans {voisin} et son métier de {metier}, le hameau serait bien triste.",
-        "{voisin} a promis de m'apprendre son métier de {metier}. On verra !",
-        "Le métier de {metier}, c'est {voisin} qui le connaît le mieux, ici."
-      ],
-      "voisin_enfant": [
-        "Je joue souvent avec {voisin} ! On fait la course jusqu'au puits.",
-        "{voisin} sait grimper aux arbres. Moi aussi, presque !",
-        "Avec {voisin}, on a trouvé une cachette secrète. Chut !"
-      ],
-      "famille_enfant": [
-        "{parent} dit que je dois être sage aujourd'hui.",
-        "Chez nous, c'est {parent} qui fait la meilleure soupe.",
-        "{parent} rentre bientôt, je l'attends !",
-        "{parent} m'a appris à reconnaître les oiseaux."
-      ],
-      "famille_parent": [
-        "{enfant} ne tient pas en place, ces jours-ci !",
-        "{enfant} a encore couru partout ce matin.",
-        "Si tu vois {enfant} près du puits, dis-lui de rentrer !",
-        "{enfant} grandit si vite…",
-        "{enfant} veut faire le même métier que moi, plus tard."
-      ],
       "lune_pleine": [
         "La lune est pleine, cette nuit. On dit qu'elle porte bonheur aux semis.",
         "Pleine lune ce soir : on verra le chemin jusqu'au puits !",
@@ -8560,58 +8227,11 @@ export const RAW_DATA = {
         "La brume du matin, ça annonce une belle journée.",
         "Avec cette brume, j'ai cru voir un fantôme… c'était un mouton !"
       ],
-      "lien_ami": [
-        "{ami} et moi, on se connaît depuis toujours.",
-        "Si tu cherches {ami}, on est souvent ensemble le soir.",
-        "Avec {ami}, on se raconte tout. Enfin, presque !",
-        "{ami} m'a prêté ses outils la semaine dernière. Un vrai ami."
-      ],
-      "lien_cousin": [
-        "{cousin_mot} {cousin} vit {a_hameau}. Si tu passes par là, salue-{le} de ma part !",
-        "Tu connais {hameau} ? {cousin_mot} {cousin} y habite.",
-        "On ne se voit pas assez souvent, avec {cousin_mot_min} {cousin}, {de_hameau}."
-      ],
-      "visite_recue": [
-        "{qui} est venu{e_qui} {de_hameau} me voir. Ça m'a fait chaud au cœur !",
-        "Tu as croisé {qui} ? {il_qui} est venu{e_qui} {de_hameau} juste pour nous.",
-        "On a eu de la visite : {qui}, {de_hameau}. On a parlé jusqu'à la nuit !"
-      ],
-      "visite_faite": [
-        "Je suis allé{e} voir {chez} {a_hameau}. Quelle route !",
-        "J'ai rendu visite à {chez}, {a_hameau}. On a bien ri.",
-        "{chez} m'a reçu{e} à bras ouverts, {a_hameau}."
-      ],
-      "entraide_recue": [
-        "On manquait de tout l'autre jour… {qui} nous a apporté à manger. On n'oublie pas ça.",
-        "Sans {qui}, on aurait eu le ventre vide. Quelle chance d'avoir des voisins pareils !"
-      ],
-      "entraide_donnee": [
-        "Chez {aide}, on manquait de tout : je leur ai porté un peu de mon garde-manger. C'est normal, entre voisins.",
-        "Quand quelqu'un manque de quelque chose, on partage. Hier, c'était pour {aide}."
-      ],
       "mois": ["Déjà le mois de {mois} ! Le temps passe vite.", "{mois} commence… J'aime bien ce mois-là.", "On est en {mois}. Il faut fêter ça !"],
-      "reserve_hier": [
-        "Hier soir, la réserve s'est remplie. {objet} surtout ! Le hameau est content.",
-        "La réserve sent bon, ce matin : {objet}, tout frais d'hier !",
-        "On a bien travaillé hier. {objet} plein la réserve !",
-        "Tu sais ce qu'on a rapporté hier ? {objet}, en quantité !"
-      ],
-      "caleche": [
-        "La calèche est passée il y a {jours} jours. Elle nous a laissé {pieces} pièces !",
-        "Quand la calèche passe, tout le hameau sort pour la voir.",
-        "Le cocher de la calèche a toujours une histoire à raconter sur les autres hameaux.",
-        "Grâce à la calèche, nos paniers voyagent plus loin que nous."
-      ],
-      "projet": [
-        "Pour le projet du hameau ({projet}), il nous manque encore {n} × {objet}. Si tu en as, on te dira merci !",
-        "Notre projet avance : {projet} ! Il ne manque plus que {n} × {objet}.",
-        "Encore {n} × {objet}, et notre projet sera fait : {projet} !",
-        "Chaque soir, on regarde où en est le projet du hameau. Bientôt !"
-      ],
       "ami_proche": [
         "Toi, au moins, tu passes nous voir. Ça compte.",
         "Quand je te vois arriver, ma journée s'éclaire.",
-        "Tu fais partie du hameau, maintenant. Tu le sais ?",
+        "Tu fais partie du village, maintenant. Tu le sais ?",
         "Il y a toujours une place pour toi à notre table.",
         "Je raconte tes histoires de ferme à tout le monde !",
         "Si tu as besoin de quoi que ce soit, tu sais où me trouver."
@@ -8620,31 +8240,6 @@ export const RAW_DATA = {
         "Ça fait déjà {jours} jours que tu as repris la ferme. Le temps file !",
         "{jours} jours à la ferme… et tu as déjà changé tant de choses.",
         "Tu te souviens de ton premier jour ? C'était il y a {jours} jours !"
-      ],
-      "jours_enfant": [
-        "Tu es là depuis {jours} jours, c'est ça ? J'ai compté !",
-        "Moi, je sais compter jusqu'à {jours}. C'est le nombre de jours depuis que tu es là !"
-      ],
-      "fete_bientot": [
-        "{Fete}, c'est {quand} ! Tu viendras ?",
-        "On prépare {fete} : {quand}, sur la place, à partir de {debut} h.",
-        "Tu sais quoi ? {Fete}, c'est {quand}. Il y aura à manger pour tout le monde !",
-        "Plus que quelques jours avant {fete} ! Viens donc, {quand}, vers {debut} h."
-      ],
-      "fete_aujourdhui": [
-        "Ce soir, c'est {fete} ! Rendez-vous sur la place à {debut} h.",
-        "Tu restes pour {fete} ? Ça commence à {debut} h.",
-        "On a tout préparé pour ce soir. {Fete}, à {debut} h, ne la manque pas !"
-      ],
-      "fete_souvenir": [
-        "Merci pour ta venue à {fete} ! On en parle encore.",
-        "Quelle belle fête c'était, avec toi sur la place !",
-        "{Fete}, tu t'en souviens ? On a dansé jusqu'au soir !"
-      ],
-      "fete_place": [
-        "La place est belle, maintenant ! On y joue tous les jours.",
-        "Tu as vu la nouvelle place ? C'est grâce à toi aussi !",
-        "On a fait une fête sur la place. Tu aurais dû venir !"
       ]
     }
   },
@@ -8652,7 +8247,7 @@ export const RAW_DATA = {
     "CELLULE": 8,
     "MARGE_FERME": 12,
     "RAYON": 12,
-    "RAYONS": { "prairie": 12, "lande": 15, "plage": 15, "falaise": 15, "montagne": 18, "sommet": 22, "foret": 7, "marais": 9 },
+    "RAYONS": { "prairie": 12, "lande": 15, "plage": 15, "foret": 7 },
     "NUIT": 0.5,
     "RAYON_MIN": 5,
     "ARRIVEE": 4
