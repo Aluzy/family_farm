@@ -249,6 +249,11 @@ try {
   await action(pa, 'amis-ajouter');
   await attendre(pa, () => !!document.querySelector('.amis-code'), null, 5000);
   const codeA = await pa.evaluate(() => document.querySelector('.amis-code').textContent);
+  // (« 📤 Partager » : le QR code du lien d'ami de A, celui que B scannerait)
+  await action(pa, 'amis-partager');
+  await attendre(pa, () => !!document.querySelector('.amis-qr svg.qr path'), null, 3000);
+  const qrAmi = await pa.evaluate(async (code) => { const Q = await import('/js/ui/qr.js'); const lien = `${location.origin}${location.pathname}#ami=${code}`; const p = document.querySelector('.amis-qr svg.qr path'), attendu = /d="([^"]+)"/.exec(Q.qrSvg(lien)); return !!p && !!attendu && p.getAttribute('d') === attendu[1]; }, codeA);
+  if (process.env.CAPTURES) await pa.screenshot({ path: process.env.CAPTURES + '/e3-ami-qr.png' });
   await voletOuvert(pb);
   await action(pb, 'amis-ajouter');
   await attendre(pb, () => !!document.getElementById('amis-code'), null, 5000);
@@ -269,6 +274,7 @@ try {
   await action(pb, 'amis-fiche', { compte: A.id });
   const rejoindreA = await attendre(pb, () => !!document.querySelector('.amis-fiche [data-action="amis-rejoindre"]'), null, 3000);
   const sansEmail = !/@exemple/.test(await pa.evaluate(() => document.getElementById('amis-volet').innerText + document.body.innerText)) && !/@exemple/.test(await pb.evaluate(() => document.getElementById('amis-volet').innerText));
+  verifie(qrAmi, `2a. « 📤 Partager » montre le QR code du lien d'ami de A (${codeA})`);
   verifie(demande !== null && amisA !== null && /Sam/.test(ligneSam.texte) && /\d/.test(ligneSam.texte) && /perso_07/.test(ligneSam.image) && ligneSam.marche && invite !== null && recue !== null && rejoindreA !== null && sansEmail,
     `2b. B a demandé A en ami par son code, A a accepté ; A voit Sam (perso 7, en ligne, avec lui), l'invite : B le reçoit et peut rejoindre la ferme de A ; aucune adresse e-mail (${JSON.stringify(ligneSam.texte)})`);
   if (process.env.CAPTURES) {

@@ -4,7 +4,7 @@
 //   messages reçus (une invitation, un ami qui demande à venir, un signe de la main).
 // - Le volet glisse depuis le bord droit, par-dessus la ferme : les amis en ligne (leur personnage marche sur
 //   place), hors ligne (grisés), les demandes reçues (✓, ✗) et envoyées, la boîte ; en bas, « Ajouter un ami »
-//   (son code ami, le lien à partager, le code d'un ami à entrer). Un bouton ✉️ invite un ami tout de suite.
+//   (son code ami, le lien à partager et son QR code, le code d'un ami à entrer). Un bouton ✉️ invite un ami tout de suite.
 // - Toucher un ami ouvre sa fiche, en bas de l'écran : son personnage en grand, son niveau, sa famille, depuis
 //   quand vous êtes amis ; l'inviter dans sa ferme, rejoindre la sienne (si l'on est membre de son monde, sinon
 //   lui demander de venir), lui faire signe, le retirer.
@@ -27,13 +27,14 @@ import { mondeActuel } from './en-ligne.js';
 import { SAVE_KEY, state } from './store.js';
 import { notify } from './toasts.js';
 import { exportSaveJson } from './storage.js';
+import { qrSvg } from './qr.js';
 
 const PUBLIER_MS = 45000;
 const echapper = (t) => String(t ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const pad = (n) => String(n).padStart(2, '0');
 
 let vue = null;          // la dernière réponse du serveur : { code, amis, demandes, envoyees, boite }
-let ouvert = false, fiche = null, ajout = false, aRetirer = null, occupe = false, erreur = '';
+let ouvert = false, fiche = null, ajout = false, aRetirer = null, occupe = false, erreur = '', qrAmi = false;
 const vus = new Set();   // (les messages déjà annoncés)
 
 /* ---------- le profil publié ---------- */
@@ -188,7 +189,8 @@ function voletCompteHtml() {
   const lien = `${location.origin}${location.pathname}#ami=${vue.code}`;
   const pied = ajout ? `<div class="amis-ajout">
       <p>Ton code ami : <b class="amis-code">${echapper(vue.code)}</b></p>
-      <div class="row"><button class="btn" type="button" data-action="amis-copier" data-texte="${echapper(lien)}">📋 Copier mon lien</button>${typeof navigator !== 'undefined' && navigator.share ? `<button class="btn" type="button" data-action="amis-partager" data-texte="${echapper(lien)}">📤 Partager</button>` : ''}</div>
+      <div class="row"><button class="btn" type="button" data-action="amis-copier" data-texte="${echapper(lien)}">📋 Copier mon lien</button><button class="btn${qrAmi ? ' primary' : ''}" type="button" data-action="amis-partager" aria-expanded="${qrAmi}">📤 Partager</button></div>
+      ${qrAmi ? qrAmiHtml(lien) : ''}
       <label for="amis-code">Le code de ton ami</label>
       <div class="row"><input id="amis-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MOON-K7Q2X" maxlength="12"><button class="btn primary" type="button" data-action="amis-envoyer"${occupe ? ' disabled' : ''}>Envoyer</button></div>
     </div>` : '<button class="btn primary" type="button" data-action="amis-ajouter">➕ Ajouter un ami</button>';
@@ -196,6 +198,16 @@ function voletCompteHtml() {
     ${en.length ? `<h3>En ligne · ${en.length}</h3>${en.map(ligneAmi).join('')}` : ''}
     ${hors.length ? `<h3>Hors ligne · ${hors.length}</h3>${hors.map(ligneAmi).join('')}` : ''}${vide}${envoyees}</div>
     <div class="amis-pied">${pied}</div>`;
+}
+
+// « 📤 Partager » : le QR code de son lien d'ami ; l'ami le scanne avec l'appareil photo de son téléphone, le jeu
+// s'ouvre et lui envoie la demande (amiDuLien, après sa connexion s'il ne l'est pas). Et, si le navigateur sait
+// partager, l'envoyer par une appli.
+function qrAmiHtml(lien) {
+  const appli = typeof navigator !== 'undefined' && navigator.share
+    ? `<button class="btn" type="button" data-action="amis-partager" data-appli="1" data-texte="${echapper(lien)}">📤 Envoyer par une appli</button>` : '';
+  return `<div class="amis-qr">${qrSvg(lien, 'QR code de ton lien d\'ami')}
+      <p class="muted">Fais scanner ce code par ton ami : l'appareil photo de son téléphone ouvre le jeu et t'envoie sa demande d'ami.</p>${appli}</div>`;
 }
 
 function ficheHtml(a) {
@@ -356,7 +368,7 @@ async function partager(texte) {
 
 registerActions({
   'amis-ouvrir': () => ouvrirAmis(),
-  'amis-fermer': () => { ouvert = false; fiche = null; ajout = false; aRetirer = null; dessiner(); },
+  'amis-fermer': () => { ouvert = false; fiche = null; ajout = false; aRetirer = null; qrAmi = false; dessiner(); },
   'amis-villageois': (target) => { ouvert = false; fiche = null; dessiner(); ouvrirFicheVillageois(target.dataset.id); },
   'amis-fiche': (el) => { fiche = el.dataset.compte; aRetirer = null; dessiner(); },
   'amis-fiche-fermer': () => { fiche = null; aRetirer = null; dessiner(); },
@@ -372,7 +384,8 @@ registerActions({
   'amis-retirer-oui': (el) => retirer(el.dataset.compte),
   'amis-message': (el) => suivreMessage(el.dataset.id),
   'amis-copier': (el) => copier(el.dataset.texte),
-  'amis-partager': (el) => partager(el.dataset.texte),
+  // (le bouton du volet montre ou cache le QR code ; celui du QR code, data-appli, partage par une appli)
+  'amis-partager': (el) => { if (el.dataset.appli) partager(el.dataset.texte); else { qrAmi = !qrAmi; dessiner(); } },
   'amis-connexion': () => { ouvert = false; dessiner(); const b = document.createElement('button'); b.dataset.action = 'open-options'; document.body.appendChild(b); b.click(); b.remove(); },
 });
 
