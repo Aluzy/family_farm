@@ -699,7 +699,8 @@ export function growDue(state) {
   const now = absoluteHours(state);
   const debutJour = dayHour(state, DATA.TEMPS.HEURE_REVEIL);
   let n = 0;
-  for (const p of allPlots(state)) {
+  // (perf, niveau 1 : à chaque pas, les listes parcourues sans être recopiées)
+  for (const l of plotLists(state)) for (const p of l) {
     if (!p.arrose) continue;
     if (!Number.isFinite(p.arroseH)) p.arroseH = Math.min(debutJour, now);
     const e = stadeA(state, p, now);

@@ -645,3 +645,37 @@ touffes de centaines de sources. Et le tri des images par profondeur, 52 fois pa
 
 **La mesure** (Chromium sans carte graphique, 412 × 900, la partie du jour 140, 20 s, le temps de chaque pas de la
 boucle) : les pas de plus de 16 ms passent de 81 à 41, le 95ᵉ centile de 20,8 à 16,7 ms, le plus long de 200 à 144 ms.
+
+## Le moteur, niveau 1 de l'audit : la journée du village gardée par ses postes (2026-12-24)
+
+**Le constat** (l'audit du moteur, `scripts/cout-performances.mjs` et un profil) : le travail des villageois prend les
+trois quarts du pas du moteur, et son coût grandit comme le carré de leur nombre. La journée du village
+(`journeeDuVillage`, `js/engine/villageois-journee.js`) était refaite pour tout le village à chaque action d'un
+villageois : sa clé portait `signatureTaches`, qui change pour un arbre abattu, une herbe fauchée. Les parties de
+référence « 5 » et « 10 » du protocole ne comptaient qu'un villageois.
+
+**Ce qui a changé** (le jeu ne change pas : les empreintes du protocole sont les mêmes, octet pour octet) :
+- la clé de la journée porte ce que la journée lit du travail : qui travaille, et à quels postes (`signatureTravail`),
+  refait seulement quand la clé, `signatureTaches`, le sol de l'île, les outils du joueur ou les salaires changent ;
+- les créneaux de travail de chacun (`heuresDeTravail`, `js/engine/taches.js`) relevés une fois par journée calculée ;
+- les cibles d'une tâche triées après le filtre du rayon, chaque distance comptée une fois ; les touffes d'herbe rangées
+  par rangée de la carte ;
+- la place et le comptoir du port (`caseDe`, `js/engine/ile/village.js`) gardés par la version des blocs ; l'empreinte
+  autour du port (`calculerEmpreinte`) lit les seules cases posées ; la pousse (`growDue`) ne recopie plus les parcelles ;
+  les achats du coffre commun ne trient plus le coffre par nom ;
+- le protocole complète les villages de 5 et de 10 (`village`, `scripts/cout-performances.mjs`).
+
+**La mesure** (Node, machine de travail, deux passages chacun ; sur le téléphone : à mesurer) :
+
+| Village | Pas en ligne, moyenne | 99ᵉ centile | Pas solo, moyenne | 99ᵉ centile | Alarme de 120 pas |
+|---|---|---|---|---|---|
+| 5 | 2,5 → 2,3 ms | 21 → 18 ms | 0,50 → 0,41 ms | 7,0 → 5,5 ms | 246 → 199 ms |
+| 10 | 4,4 → 3,7 ms | 23 → 21 ms | 1,12 → 0,85 ms | 16 → 11 ms | 500 → 367 ms |
+| 15 | 6,6 → 5,6 ms | 34 → 32 ms | 1,52 → 1,27 ms | 23 → 18 ms | 795 → 663 ms |
+
+Une journée de jeu (480 pas de 1 s) : 25 villageois, 1 931 → 1 418 ms ; 40 villageois, 3 642 → 2 683 ms (− 26 %).
+
+**Ce qui reste** (niveaux 2 et 3 de l'audit) : les pics viennent de plusieurs actions dans un même passage des tâches,
+chacune refaisant les postes des autres. Le cache des postes (`postesDe`) a une clé grossière : la cueillette du jour
+y est comptée, pas désignée, et un cache plus grand change le jeu (vérifié) ; il reste à 64 entrées tant que sa clé
+n'est pas exacte.

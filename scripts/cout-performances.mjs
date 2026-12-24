@@ -7,7 +7,8 @@
 //
 // Les trois parties de référence (graine 1, le joueur automatique « applique ») : le village de 5 (jour ≈ 41), de 10
 // (jour ≈ 161) et de 15 (celle de 10, plus cinq maisons bâties et leurs villageois, une tâche et son outil à chacun ;
-// comme scripts/cout-villageois.mjs). --parties <dossier> les garde (ile-5.json, ile-10.json) : les fabriquer prend une
+// comme scripts/cout-villageois.mjs). Le joueur automatique ne fait venir qu'un villageois : ceux qui manquent aux
+// villages de 5 et de 10 arrivent de la même façon que ceux de 15 (avant, ces deux parties n'en comptaient qu'un). --parties <dossier> les garde (ile-5.json, ile-10.json) : les fabriquer prend une
 // minute ou deux.
 //
 // Ce qui est mesuré, pour chacune :
@@ -143,13 +144,15 @@ function mesurerRoles(p) {
 
 /* ---------- le protocole ---------- */
 
-const s10 = ileA(10);
+// (le village de n : la partie du joueur automatique, et ceux qui y manquent arrivés)
+const village = (s, n) => (s.villageois.length < n ? avecArrivees(s, n - s.villageois.length) : s);
+const s10 = village(ileA(10), 10);
 const ile15 = () => {
-  const s = avecArrivees(s10, 15 - s10.villageois.length);
+  const s = village(s10, 15);
   if (PARTIES) writeFileSync(join(PARTIES, 'ile-15.json'), JSON.stringify(s));   // (pour scripts/mesure-scene-ile.mjs)
   return s;
 };
-const parties = [['5', () => ileA(5)], ['10', () => s10], ['15', ile15]].filter(([n]) => !SEUL || n === SEUL);
+const parties = [['5', () => village(ileA(5), 5)], ['10', () => s10], ['15', ile15]].filter(([n]) => !SEUL || n === SEUL);
 const sortie = { racine: RACINE, parties: {} };
 for (const [nom, f] of parties) {
   const s = f();

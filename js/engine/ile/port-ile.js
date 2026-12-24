@@ -579,12 +579,19 @@ function calculerEmpreinte(state, n, c) {
     S = state.sols || {},
     x = c % n,
     y = Math.floor(c / n);
+  // (perf, niveau 1 : les cases posées du carré, en ordre croissant, au lieu de lire ses 65 × 65 cases : la même valeur.
+  // Les clés entières d'un objet se lisent déjà en ordre croissant)
+  const dans = (t) =>
+    Number.isInteger(t) &&
+    t >= 0 &&
+    t < n * n &&
+    Math.abs((t % n) - x) <= PORTEE &&
+    Math.abs(Math.floor(t / n) - y) <= PORTEE;
+  const cases = new Set();
+  for (const k in B) if (B[k] && dans(Number(k))) cases.add(Number(k));
+  for (const k in S) if (S[k] && dans(Number(k))) cases.add(Number(k));
   let h = 0;
-  for (let j = Math.max(0, y - PORTEE); j <= Math.min(n - 1, y + PORTEE); j++)
-    for (let i = Math.max(0, x - PORTEE); i <= Math.min(n - 1, x + PORTEE); i++) {
-      const t = j * n + i;
-      if (B[t] || S[t]) h = (Math.imul(h, 31) + t * (B[t] ? 3 : 7)) | 0;
-    }
+  for (const t of [...cases].sort((a, b) => a - b)) h = (Math.imul(h, 31) + t * (B[t] ? 3 : 7)) | 0;
   for (const q of [
     ...((state.potager && state.potager.parcelles) || []),
     ...((state.serre && state.serre.parcelles) || []),

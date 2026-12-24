@@ -231,10 +231,13 @@ function ciblesDe(state, id, L, o) {
   const surFerme = (t) => { const c = t % W, r = Math.floor(t / W); return c >= F.X && c < F.X + F.LARGEUR && r >= F.Y && r < F.Y + F.HAUTEUR; };
   // (sur la ferme ; à RAYON cases de sa maison s'il y en a, sinon les plus proches de la ferme)
   const pres = (t) => surFerme(t);
+  // (perf, niveau 1 : la distance relevée une fois par cible, et seules celles à RAYON cases triées : les rives de l'île
+  // se comptent par milliers. Le même ordre qu'un tri de toutes : la distance, puis la case)
   const tri = (l) => {
-    l.sort((a, b) => distance(W, a.case, o) - distance(W, b.case, o) || a.case - b.case);
-    const proches = l.filter((x) => distance(W, x.case, o) <= R);
-    return proches.length ? proches : l.slice(0, 12);
+    const d = l.map((x) => ({ x, d: distance(W, x.case, o) }));
+    const ordre = (a, b) => a.d - b.d || a.x.case - b.x.case;
+    const proches = d.filter((e) => e.d <= R);
+    return (proches.length ? proches.sort(ordre) : d.sort(ordre).slice(0, 12)).map((e) => e.x);
   };
   // (les arbres, les rochers, l'herbe haute de la ferme, relevés une fois par terrain ; ceux à RAYON cases d'abord)
   let pt = terrainMemo.get(T);
@@ -274,9 +277,20 @@ function ciblesDe(state, id, L, o) {
     // trouver, comme le bûcheron et le carrier de l'île. Le fauché s'écarte avant le rayon : de l'herbe toute fauchée
     // près de sa maison ne l'empêche plus d'aller faucher plus loin)
     const loin = Math.max(T.LARGEUR, T.HAUTEUR);
+    // (perf, niveau 1 : les touffes rangées par rangée de la carte, une fois par terrain : seules les rangées à r cases
+    // sont lues ; l'ordre ne change rien, tri les range par distance puis par case)
+    if (!pt.herbesParRang) {
+      pt.herbesParRang = new Map();
+      for (const h of pt.herbes) {
+        const y = Math.floor(h.case / W);
+        if (!pt.herbesParRang.has(y)) pt.herbesParRang.set(y, []);
+        pt.herbesParRang.get(y).push(h);
+      }
+    }
+    const oy = Math.floor(o / W);
     let r = R, l = [];
     for (;;) {
-      for (const h of pt.herbes) {
+      for (let y = oy - r; y <= oy + r; y++) for (const h of pt.herbesParRang.get(y) || []) {
         if (distance(W, h.case, o) > r) continue;
         const reste = h.ids.filter((x) => !grassCut(state, x));
         if (reste.length) l.push({ id: reste[0], ids: reste, cases: [h.case], case: h.case });
@@ -954,10 +968,19 @@ function travailDe(state, v) {
 }
 
 // Ses créneaux de travail d'aujourd'hui (villageois-journee.js) : [[de, a]], et leur durée.
+// (perf, niveau 1 : relevés une fois par journée calculée, pas à chaque lecture : la journée est une Map neuve à chaque
+// calcul, ses créneaux gardés à côté d'elle)
+const heuresMemo = new WeakMap();
 function heuresDeTravail(state, v) {
-  const segs = journeeDuVillage(state).get(v.id) || [];
-  const l = segs.filter((s) => s.etat === 'travail').map((s) => [s.de, s.a, s.lieu]);
-  return { l, total: l.reduce((t, [de, a]) => t + (a - de), 0) };
+  const J = journeeDuVillage(state);
+  let parId = heuresMemo.get(J);
+  if (!parId) heuresMemo.set(J, (parId = new Map()));
+  let h = parId.get(v.id);
+  if (!h) {
+    const l = (J.get(v.id) || []).filter((s) => s.etat === 'travail').map((s) => [s.de, s.a, s.lieu]);
+    parId.set(v.id, (h = { l, total: l.reduce((t, [de, a]) => t + (a - de), 0) }));
+  }
+  return h;
 }
 
 // I6b : les actions de plus du travail à deux (voir plus haut) : Map(id → n), gardée tant que le jour, les tâches et
