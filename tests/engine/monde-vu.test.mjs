@@ -1,7 +1,7 @@
 /* ==========================================================================
    Tests du moteur : s'orienter (fiche 8 : js/engine/monde-vu.js).
    - le vu : marcher découvre ce qui est autour (les cellules de 8 × 8 cases qui touchent le cercle
-     de vue) ; la forêt et la nuit voient moins loin, la montagne plus loin ; déterministe ;
+     de vue) ; la forêt et la nuit voient moins loin, la lande et la plage plus loin ; déterministe ;
    - rien de vu d'office, la ferme comprise (fiche 14b : le cercle de vue autour de la case de départ),
      mais ses régions restent vues pour le moteur ; les anciennes parties gardent leur ferme vue ; les
      régions vues déduites ;
@@ -28,15 +28,15 @@ const aLEst = (s, d) => { const F = farmTerrain(s).FERME; return caseEn(s, F.X +
 
 /* ---------- le vu ---------- */
 
-test('le vu : la forêt, le marais et la nuit voient moins loin, la montagne plus loin ; déterministe', () => {
+test('le vu : la forêt et la nuit voient moins loin, la lande et la plage plus loin ; déterministe', () => {
   const R = (b, n) => rayonVue(b, n);
-  assert(R('foret') < R('prairie') && R('marais') < R('prairie') && R('prairie') < R('lande') && R('lande') < R('montagne') && R('montagne') < R('sommet'), 'les rayons des biomes');
-  for (const b of ['prairie', 'foret', 'montagne', null]) assert(R(b, true) < R(b, false) && R(b, true) >= DECOUVERTE.RAYON_MIN, `la nuit (${b})`);
+  assert(R('foret') < R('prairie') && R('prairie') < R('lande') && R('lande') === R('plage'), 'les rayons des biomes');
+  for (const b of ['prairie', 'foret', 'lande', null]) assert(R(b, true) < R(b, false) && R(b, true) >= DECOUVERTE.RAYON_MIN, `la nuit (${b})`);
   assertEqual(R('inconnu'), DECOUVERTE.RAYON);
   const vus = (biome, nuit) => { const s = partie(); return voirAutour(s, aLEst(s, 80), { biome, nuit }); };
   assert(vus('foret', false) < vus('prairie', false), 'la forêt voit moins que les prés');
   assert(vus('prairie', true) < vus('prairie', false), 'la nuit voit moins que le jour');
-  assert(vus('sommet', false) > vus('prairie', false), 'les sommets voient plus loin');
+  assert(vus('lande', false) > vus('prairie', false), 'la lande voit plus loin');
   // la même marche donne le même vu
   const marche = () => { const s = partie(); for (let d = 0; d < 200; d += 3) voirAutour(s, aLEst(s, d) + (d % 7) * farmTerrain(s).LARGEUR, { biome: d % 2 ? 'foret' : 'lande', nuit: d > 100 }); return s.monde.vu; };
   assertEqual(marche(), marche());

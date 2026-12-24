@@ -1,44 +1,23 @@
 {
   "//BIOMES": [
-    "Les biomes du grand monde (docs/jeu.md), dans l'ordre de leurs codes : le",
-    "plan du monde (js/engine/monde-gen.js) range une valeur par tuile, l'indice du biome dans",
-    "cette liste (BIOMES[0] : la mer). Ajouter un biome à la fin, jamais au milieu : les codes",
-    "des autres ne bougent pas. « lac » et « riviere » sont les eaux posées par le générateur",
-    "(les rivières, leurs lacs, les lacs à part) par-dessus les biomes du relief."
+    "Les biomes de l'île (docs/jeu.md ; data/ile.json ILE.BIOMES les répartit), dans l'ordre de leurs codes : la",
+    "scène range le biome de chaque case par sa place dans cette liste (BIOMES[0] : la mer ; js/engine/monde-gen.js,",
+    "js/ui/ile-sol.js), et tout ce qui les lit les nomme (le son, la pêche, l'eau, la découverte de l'encyclopédie)."
   ],
-  "BIOMES": ["mer", "plage", "falaise", "prairie", "foret", "marais", "lande", "montagne", "sommet", "lac", "riviere"],
+  "BIOMES": ["mer", "plage", "prairie", "foret", "lande", "lac"],
   "//VEGETATION": [
-    "La végétation du grand monde (docs/jeu.md), posée région par région par",
-    "js/engine/monde-vegetation.js (dans le Worker du sol), dessinée par scripts/carte/vegetation.py",
-    "(assets/vegetation.png, vegetation.json : les images de chaque sorte, dans l'ordre des variantes).",
-    "SORTES : dans l'ordre de leur code (une plante posée est [sorte, x, y, variante] : n'allonger la",
-    "  liste qu'à la fin). genre : « arbre » ou « buisson » (une image rangée selon son pied, qui",
-    "  devient transparente quand le personnage passe derrière, avec son ombre ; ses cases « bloque »",
-    "  ne se traversent pas : [dx, dy] depuis la case de son pied), « haute » (une image rangée selon",
-    "  son pied qui se traverse ; « penche » : cinq images par variante, elle penche quand on la",
-    "  traverse, comme l'herbe haute de la ferme), « basse » (peinte dans le sol de sa région ; avec",
-    "  « penche », une image rangée selon son pied, qui se traverse et penche, posée comme les autres).",
-    "  ecart : pas d'autre image (arbre, buisson, haute) à tant de cases ou moins (en ligne droite :",
-    "  une case en biais est à 1,4) ; la plus forte au tirage l'emporte. teinte : ses variantes vont",
-    "  par quatre, une par teinte de l'herbe de la prairie (celle de la case). eau : [au moins, au",
-    "  plus] cases de l'eau. Les plantes hautes vont par taches, comme les petites (TOUFFES).",
-    "DENSITES : pour chaque biome, pour chaque sol de la case (« herbe », ou un sol de SOLS_MONDE),",
-    "  la part des cases qui tirent chaque sorte (avant l'écart entre les images). Une case dont les",
-    "  quatre coins n'ont pas tous le même sol, qui touche un chemin, l'eau (sauf l'eau basse du",
-    "  marais) ou la ferme, ne porte rien.",
-    "LISIERE : au bord d'un biome, les images sont plus rares : leur part est multipliée de MIN (sur",
-    "  le bord même) à 1 (à RAYON cases dedans : la part des cases du même biome dans un carré de",
-    "  2 × RAYON + 1 de côté, de 0,5 à 1). CLAIRIERES : dans la forêt, là où un bruit (PAS cases)",
-    "  passe SEUIL, plus d'arbres (en fondu sur FONDU), et les petites plantes de « clairiere ».",
-    "TOUFFES : les petites plantes vont par taches : leur part multipliée de MIN à MAX par un bruit de",
-    "  PAS cases. FERME : rien à moins de tant de cases de la ferme (la cime d'un arbre au sud ne la",
-    "  couvre pas) ; LIEUX : rien à moins de tant de cases d'un hameau, d'un lieu du récit, d'un",
-    "  coin de pêche (la place des étapes suivantes).",
-    "BORNES : les densités attendues par biome (part des cases qui portent une image, une petite",
-    "  plante), vérifiées par les tests sur des mondes entiers.",
-    "REMPLACE : une part (`part`) des images de la sorte `de` tirées dans les sols `sols` d'un biome",
-    "  devient la sorte `vers` (de mêmes cases fermées et du même écart) : un tirage d'après la case,",
-    "  après celui de la sorte ; rien d'autre ne bouge (le châtaignier : un feuillu des forêts sur 16)."
+    "Le catalogue de la végétation de l'île (js/engine/monde-vegetation.js) : les arbres, buissons et plantes que l'île",
+    "pose (data/ile.json ILE.ESPECES : où et combien ; js/engine/ile/catalogue.js, scene.js), dessinés par",
+    "scripts/carte/vegetation.py (assets/vegetation.png, vegetation.json : les images de chaque sorte, dans l'ordre des",
+    "variantes).",
+    "SORTES : dans l'ordre de leur code (une plante posée est [sorte, x, y, variante] : n'allonger la liste qu'à la",
+    "  fin). genre : « arbre » ou « buisson » (une image rangée selon son pied, qui devient transparente quand le",
+    "  personnage passe derrière, avec son ombre ; ses cases « bloque » ne se traversent pas : [dx, dy] depuis la case",
+    "  de son pied), « haute » (une image rangée selon son pied qui se traverse ; « penche » : cinq images par variante,",
+    "  elle penche quand on la traverse), « basse » (peinte dans le sol de sa case ; avec « penche », une image rangée",
+    "  selon son pied, qui se traverse et penche). ecart : pas d'autre image (arbre, buisson, haute) à tant de cases ou",
+    "  moins (en ligne droite : une case en biais est à 1,4). teinte : ses variantes vont par quatre, une par teinte de",
+    "  l'herbe de la prairie (celle de la case). eau : [au moins, au plus] cases de l'eau."
   ],
   "VEGETATION": {
     "SORTES": [
@@ -89,82 +68,19 @@
       { "nom": "salicorne_sauvage", "genre": "basse", "variantes": 2, "penche": true },
       { "nom": "arbre_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 },
       { "nom": "pin_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 }
-    ],
-    "REMPLACE": [
-      { "biome": "foret", "sols": ["feuilles", "mousse"], "de": "feuillu", "vers": "chataignier", "part": 0.0625 }
-    ],
-    "DENSITES": {
-      "foret": {
-        "feuilles": { "feuillu": 0.34, "bouleau": 0.03, "sapin": 0.03, "ronces": 0.012, "souche": 0.006, "tronc_couche": 0.004, "fougere": 0.07, "champignons": 0.015, "touffe_foret": 0.04, "champignons_lumineux": 0.004, "champignon_blanc": 0.012, "champignon_jaune": 0.01, "champignon_bleu": 0.01 },
-        "aiguilles": { "sapin": 0.36, "feuillu": 0.03, "souche": 0.008, "tronc_couche": 0.003, "fougere": 0.03, "champignons": 0.03, "touffe_foret": 0.02, "champignons_lumineux": 0.005, "champignon_blanc": 0.012, "champignon_jaune": 0.01, "champignon_bleu": 0.01 },
-        "mousse": { "feuillu": 0.22, "bouleau": 0.08, "sapin": 0.04, "souche": 0.008, "tronc_couche": 0.006, "ronces": 0.008, "fougere": 0.16, "champignons": 0.04, "champignons_lumineux": 0.006, "champignon_blanc": 0.012, "champignon_jaune": 0.01, "champignon_bleu": 0.01 },
-        "clairiere": { "touffe_foret": 0.1, "fougere": 0.05, "ronces": 0.01, "bouleau": 0.01, "myosotis": 0.012, "lupin": 0.006, "champignon_blanc": 0.004, "fleur_rouge": 0.004, "fleur_mauve": 0.004 }
-      },
-      "lande": {
-        "lande": { "ajonc": 0.022, "genet": 0.012, "pin_tordu": 0.006, "bruyere": 0.18, "herbe_seche": 0.05, "lavande": 0.012, "pavot_californie": 0.004, "pierre": 0.006 },
-        "terre": { "herbe_seche": 0.05, "bruyere": 0.03, "ajonc": 0.004, "pavot_californie": 0.006 }
-      },
-      "marais": {
-        "vase": { "saule": 0.012, "roseaux": 0.15, "massette": 0.03, "jonc": 0.14, "myosotis": 0.02 },
-        "eau_basse": { "nenuphar": 0.12, "roseaux": 0.06, "massette": 0.05 }
-      },
-      "plage": {
-        "sable": { "oyat": 0.12, "chardon": 0.025, "bois_flotte": 0.02 },
-        "galets": { "bois_flotte": 0.015, "oyat": 0.01 }
-      },
-      "montagne": {
-        "eboulis": { "sapin_nain": 0.05, "rhododendron": 0.02, "touffe_mont": 0.1, "lupin": 0.008, "pierre": 0.06, "fleur_mauve": 0.002 }
-      },
-      "prairie": {
-        "herbe": { "arbre_pre": 0.004, "fleurs": 0.03, "touffe_pre": 0.05, "coquelicot": 0.006, "pavot_californie": 0.002, "tournesol_sauvage": 0.002, "lupin": 0.002, "myosotis": 0.002, "fleur_rouge": 0.012, "fleur_mauve": 0.012, "pierre": 0.002, "champignon_blanc": 0.001 }
-      }
-    },
-    "LISIERE": { "MIN": 0.3, "RAYON": 4 },
-    "CLAIRIERES": { "PAS": 18, "SEUIL": 0.7, "FONDU": 0.06 },
-    "TOUFFES": { "PAS": 5, "MIN": 0.2, "MAX": 1.8 },
-    "FERME": 5,
-    "LIEUX": { "hameaux": 6, "peche": 2, "recit": 4, "secrets": 3 },
-    "BORNES": {
-      "foret": { "images": [0.05, 0.16], "basses": [0.03, 0.2] },
-      "lande": { "images": [0.01, 0.05], "basses": [0.05, 0.3] },
-      "marais": { "images": [0.03, 0.14], "basses": [0.03, 0.2] },
-      "plage": { "images": [0, 0], "basses": [0.02, 0.2] },
-      "montagne": { "images": [0.01, 0.08], "basses": [0.02, 0.2] },
-      "prairie": { "images": [0.001, 0.02], "basses": [0.03, 0.15] }
-    }
+    ]
   },
   "//ROCHES": [
-    "Les rochers, les falaises et la côte du grand monde (docs/jeu.md), posés région",
-    "par région par js/engine/monde-roches.js (dans le Worker du sol, avec la végétation), dessinés par",
-    "scripts/carte/roches.py (assets/roches.png, roches.json : les images de chaque sorte, dans l'ordre",
-    "des variantes).",
-    "SORTES : dans l'ordre de leur code (une pièce posée est [sorte, x, y, variante] : n'allonger la",
-    "  liste qu'à la fin). genre : « bloc » (une image rangée selon son pied, transparente quand le",
-    "  personnage passe derrière, avec son ombre ; ses cases « bloque » ne se traversent pas : [dx, dy]",
-    "  depuis la case de son pied), « mer » (un rocher dans l'eau, près du rivage, l'écume autour),",
-    "  « epave » (une par monde au plus, sur une plage), « paroi » (les colonnes des falaises : voir",
-    "  PAROIS), « basse » (peinte dans le sol de sa région, se traverse). ecart : pas d'autre image",
-    "  (rocher ou plante de la végétation) à tant de cases ou moins ; la plus forte au tirage",
-    "  l'emporte. eau : [au moins, au plus] cases de l'eau.",
-    "DENSITES : pour chaque biome, pour chaque sol de la case (comme VEGETATION.DENSITES ; « haut » :",
-    "  la montagne au-dessus du relief HAUT, près des sommets, à la place de son sol), la part des",
-    "  cases qui tirent chaque sorte. Les sommets (« sommet », « neige ») ne portent rien à moins de",
-    "  SOMMET cases de leur bas (les falaises). Les pièces des sommets et des falaises ne se traversent",
-    "  pas de toute façon.",
-    "EBOULIS : les amas de pierres au pied des pentes : la part PART dans la montagne et la lande",
-    "  (multipliée de 0 à 1 quand la pente du relief, sur 2 cases, va de PENTE[0] à PENTE[1]), PIED",
-    "  au pied d'une falaise ou d'un sommet (à 1 à 3 cases au sud de son bas).",
-    "MER : les rochers dans l'eau, dans la mer à DISTANCE[0] à DISTANCE[1] cases de la terre : la",
-    "  part PART, FALAISE fois plus au pied d'une falaise (à 4 cases), multipliée de TACHES[0] à",
-    "  TACHES[1] par un bruit (celui des touffes de la végétation) : ils vont par groupes.",
-    "EPAVE : une plage de sable de 3 × 2 cases, la mer à 1 à 3 cases au sud, à CHEMIN cases au moins",
-    "  d'un chemin ; dans un seul coin du monde, tiré au hasard parmi les plages (sinon pas d'épave).",
-    "PAROIS : au bas de chaque bande de falaise (ou de sommets), une colonne par case, haute de 1 à",
-    "  3 cases (la bande, au plus) ; son pied à EAU px sous le haut de sa case quand l'eau la borde,",
-    "  à TERRE px sinon. Son rebord : la neige sous un sommet, l'herbe sous la prairie, la forêt, la",
-    "  lande, le marais, la roche ailleurs.",
-    "BORNES : les densités attendues par biome (part des cases qui portent une image, une petite",
-    "  pièce), vérifiées par les tests sur des mondes entiers."
+    "Le catalogue des rochers de l'île (js/engine/monde-roches.js) : les rochers, galets, coquillages, gisements et",
+    "cristaux que l'île pose (data/ile.json ILE.ESPECES ; js/engine/ile/catalogue.js, scene.js), dessinés par",
+    "scripts/carte/roches.py (assets/roches.png, roches.json : les images de chaque sorte, dans l'ordre des variantes).",
+    "SORTES : dans l'ordre de leur code (une pièce posée est [sorte, x, y, variante] : n'allonger la liste qu'à la fin ;",
+    "  les sortes que l'île ne pose plus gardent leur place, pour les codes des autres). genre : « bloc » (une image",
+    "  rangée selon son pied, transparente quand le personnage passe derrière, avec son ombre ; ses cases « bloque » ne",
+    "  se traversent pas : [dx, dy] depuis la case de son pied), « mer » (un rocher dans l'eau, l'écume autour),",
+    "  « epave », « paroi » (des sortes d'avant l'île, gardées pour leur code), « basse » (peinte dans le sol de sa",
+    "  case, se traverse). ecart : pas d'autre image (rocher ou plante) à tant de cases ou moins. eau : [au moins, au",
+    "  plus] cases de l'eau."
   ],
   "ROCHES": {
     "SORTES": [
@@ -194,74 +110,26 @@
       { "nom": "gisement_platine", "genre": "bloc", "variantes": 3, "bloque": [[0, 0], [1, 0]], "ecart": 3 },
       { "nom": "cristaux_quartz", "genre": "bloc", "variantes": 3, "bloque": [[0, 0]], "ecart": 2 },
       { "nom": "cristaux_amethyste", "genre": "bloc", "variantes": 3, "bloque": [[0, 0]], "ecart": 2 }
-    ],
-    "DENSITES": {
-      "prairie": {
-        "herbe": {"rocher": 0.002, "pierres": 0.006, "gisement_fer": 0.0005}
-      },
-      "foret": {
-        "feuilles": {"rocher_moussu": 0.03, "pierres_moussues": 0.03, "gisement_fer": 0.0015, "gisement_cuivre": 0.001},
-        "aiguilles": {"rocher_moussu": 0.02, "rocher": 0.01, "pierres_moussues": 0.025, "gisement_fer": 0.0015, "gisement_cuivre": 0.001},
-        "mousse": {"rocher_moussu": 0.045, "pierres_moussues": 0.05}
-      },
-      "lande": {
-        "lande": {"rocher": 0.006, "bloc": 0.002, "pierres": 0.02, "gisement_fer": 0.002, "gisement_cuivre": 0.0015},
-        "terre": {"rocher": 0.01, "bloc": 0.004, "pierres": 0.06, "gisement_fer": 0.003, "gisement_cuivre": 0.002}
-      },
-      "marais": {
-        "vase": {"pierres_moussues": 0.006}
-      },
-      "plage": {
-        "sable": {"rocher": 0.002, "galets": 0.01, "coquillages": 0.05, "etoile_mer": 0.012, "algues": 0.04},
-        "galets": {"rocher": 0.012, "galets": 0.16, "coquillages": 0.02, "algues": 0.03}
-      },
-      "montagne": {
-        "eboulis": {"rocher": 0.012, "bloc": 0.01, "galets": 0.05, "pierres": 0.1, "gisement_fer": 0.003, "gisement_cuivre": 0.003, "gisement_or": 0.0015, "cristaux_quartz": 0.004},
-        "roche": {"bloc": 0.014, "piton": 0.01, "rocher": 0.008, "pierres": 0.08, "gisement_cuivre": 0.002, "gisement_or": 0.002, "gisement_platine": 0.0025, "cristaux_quartz": 0.005, "cristaux_amethyste": 0.002},
-        "haut": {"rocher_neige": 0.03, "sapin_neige": 0.03, "piton_neige": 0.006, "congere": 0.025, "pierres": 0.03, "gisement_or": 0.0015, "gisement_platine": 0.003, "cristaux_quartz": 0.004, "cristaux_amethyste": 0.004}
-      },
-      "sommet": {
-        "neige": {"rocher_neige": 0.012, "piton_neige": 0.006, "congere": 0.012}
-      }
-    },
-    "HAUT": 0.87,
-    "SOMMET": 4,
-    "EBOULIS": {"PART": 0.05, "PENTE": [0.03, 0.08], "PIED": 0.14},
-    "MER": {"PART": 0.03, "DISTANCE": [1, 4], "FALAISE": 3, "TACHES": [0.1, 2.2]},
-    "EPAVE": {"CHEMIN": 8},
-    "PAROIS": {"EAU": 10, "TERRE": 14},
-    "BORNES": {
-      "prairie": {"images": [0.0005, 0.006], "basses": [0.002, 0.02]},
-      "foret": {"images": [0.001, 0.02], "basses": [0.002, 0.04]},
-      "lande": {"images": [0.003, 0.03], "basses": [0.01, 0.08]},
-      "plage": {"images": [0.001, 0.03], "basses": [0.03, 0.3]},
-      "montagne": {"images": [0.01, 0.08], "basses": [0.04, 0.25]},
-      "sommet": {"images": [0.005, 0.04], "basses": [0.004, 0.04]},
-      "mer": {"images": [0.001, 0.01], "basses": [0, 0]}
-    }
+    ]
   },
   "//RECOLTE": [
-    "Ce que donne chaque pièce du grand monde (docs/jeu.md : js/engine/monde-recolte.js),",
-    "par sorte (les noms de VEGETATION.SORTES et de ROCHES.SORTES) ; une sorte qui n'est pas ici reste",
-    "du décor (les falaises, les pitons, les rochers dans l'eau, l'épave, les fleurs et les touffes des",
-    "prés, les chardons, les nénuphars, les congères…).",
-    "geste : « couper » (la hache, comme un arbre de la ferme : l'énergie et l'XP de « couper »),",
-    "  « casser » (la pioche : celles de « piocher »), « faucher » (la faux : celles de « faucher »),",
-    "  « cueillir » (à la main : on en prend les fruits, la plante reste ; celles de « ramasser »),",
-    "  « ramasser » (à la main : la pièce s'en va ; celles de « ramasser »).",
-    "coups : les coups qu'il faut (couper, casser ; moins les Lames affûtées de l'arbre des",
-    "  technologies, comme sur la ferme). coup : ce qui tombe à chaque coup ({ objet: nombre }, plus",
-    "  la Hotte de bûcheron) ; fin : ce qui tombe au dernier coup, ou ce qu'on prend à la main",
-    "  ({ objet: [au moins, au plus] }) ; chance : { objet: % } d'en avoir un de plus au dernier coup",
-    "  (la graine d'un arbre). Les tirages sont faits d'après l'objet et le jour (toujours les mêmes).",
-    "  Ce qui tombe au sol (couper, casser, faucher) se ramasse en marchant dessus, comme sur la ferme ;",
-    "  ce qu'on prend à la main va dans l'inventaire.",
-    "variantes (cueillir) : les dessins de la sorte qui portent des fruits (un roncier en fleur n'en a",
-    "  pas) ; apres : le dessin qu'elle prend une fois cueillie, jusqu'à son retour.",
-    "minerai : un gisement (docs/jeu.md) : la pioche doit avoir le niveau de ce minerai (PIOCHE.MINERAIS) ;",
-    "  la ferme pose les mêmes sur quelques-uns de ses gros rochers (GISEMENTS.FERME, dans data/crops.json).",
-    "retour : [au moins, au plus] jours avant qu'elle revienne (au réveil, dans une région vue, pas",
-    "  sous le personnage).",
+    "Ce que donne chaque pièce de l'île (docs/jeu.md : js/engine/monde-recolte.js), par sorte (les noms de",
+    "VEGETATION.SORTES et de ROCHES.SORTES ; les cultures sauvages et les fruitiers ont leurs règles dans",
+    "js/engine/ile/recoltes.js) ; une sorte qui n'est pas ici reste du décor (les rochers dans l'eau, les fleurs et",
+    "les touffes des prés, les nénuphars…).",
+    "geste : « couper » (la hache : l'énergie et l'XP de « couper »), « casser » (la pioche : celles de « piocher »),",
+    "  « faucher » (la faux : celles de « faucher »), « cueillir » (à la main : on en prend les fruits, la plante",
+    "  reste ; celles de « ramasser »), « ramasser » (à la main : la pièce s'en va ; celles de « ramasser »).",
+    "coups : les coups qu'il faut (couper, casser ; moins avec un meilleur outil). coup : ce qui tombe à chaque coup",
+    "  ({ objet: nombre }, plus la Hotte de bûcheron) ; fin : ce qui tombe au dernier coup, ou ce qu'on prend à la main",
+    "  ({ objet: [au moins, au plus] }) ; chance : { objet: % } d'en avoir un de plus au dernier coup (la graine d'un",
+    "  arbre). Les tirages sont faits d'après l'objet et le jour (toujours les mêmes). Ce qui tombe au sol (couper,",
+    "  casser, faucher) se ramasse en marchant dessus ; ce qu'on prend à la main va dans le sac.",
+    "variantes (cueillir) : les dessins de la sorte qui portent des fruits (un roncier en fleur n'en a pas) ; apres : le",
+    "  dessin qu'elle prend une fois cueillie, jusqu'à son retour.",
+    "minerai : un gisement (docs/jeu.md) : la pioche doit avoir le niveau de ce minerai (PIOCHE.MINERAIS).",
+    "retour : [au moins, au plus] jours avant qu'elle revienne (au réveil, dans une région vue, pas sous le",
+    "  personnage).",
     "PORTEE : à plus de tant de cases du personnage, on ne prend rien."
   ],
   "RECOLTE": {
@@ -334,39 +202,13 @@
     }
   },
   "//HABITANTS": [
-    "Les habitants des hameaux (fiche 7b, js/engine/habitants.js ; la scène : js/carte/ferme/habitants.js).",
-    "Chaque maison d'un hameau a son foyer, tiré à la découverte du hameau (graine du monde, hameau,",
-    "maison) : ADULTES [au moins, au plus] adultes (le moins pour SEUL % des foyers), ENFANTS [au moins,",
-    "au plus] enfants, jamais plus que de lits (les adultes dans les lits d'adulte d'abord) ; un prénom",
-    "(PRENOMS, par genre) et un personnage (PERSOS : les planches assets/personnages/, par âge et par",
-    "genre) que personne d'autre n'a dans le hameau. Le premier adulte fait le métier du hameau ; le",
-    "second le même (SECOND.MEME %), un autre (SECOND.AUTRE %, l'un de SECOND.METIERS), sinon il tient",
-    "le jardin (jardinier). ARGENT : la bourse du foyer au départ (la calèche de la fiche 7c la",
-    "remplira). JOURNAL : les jours gardés au journal ; RATTRAPAGE : les jours vécus au plus en une nuit.",
-    "METIERS : pour chacun, son nom (par genre), son geste (ce que la scène lui fait faire), ACTIONS par",
-    "jour et par adulte (une de moins sous le bonheur TRISTE), ce que donne chaque action (donne :",
-    "{ objet: [au moins, au plus] } ; une_de : un objet tiré par ses poids, nombre [au moins, au plus]",
-    "fois, par eau pour le pêcheur : mer, lac, riviere, sinon « * » ; chance : { objet: % }), et sa",
-    "cuisine (RECETTES : les plats qu'il sait faire, dans l'ordre où il les essaie). JARDIN : chaque jour,",
-    "le jardin du foyer donne FOYER légumes par membre (tirés par les poids de LEGUMES ; JARDINIER de plus quand un",
-    "adulte le tient), chaque potager du hameau POTAGER légumes de plus à chaque foyer, chaque verger",
-    "VERGER fruits (FRUITS), le poulailler OEUFS œufs. La famille mange comme celle du joueur (le besoin",
-    "FAMILLE.AJ, le bonheur des plats et de la faim : BONHEUR, js/engine/bonheur.js) ; le garde-manger",
-    "garde GARDE aliments de chaque sorte, le reste (et tout ce qui ne se mange pas) va à la réserve du",
-    "hameau, RESERVE_MAX par objet au plus (ce qui dépasse se perd). HORAIRE : la journée sur la carte",
-    "(en heures) ; PHRASES : ce que dit un habitant qu'on touche (son salut selon l'heure, ce qu'il fait,",
-    "son humeur : HEUREUX et TRISTE, des seuils de bonheur)."
+    "Ce que les villageois de l'île tiennent des habitants d'avant (js/engine/villageois.js, village.js, liens.js) :",
+    "TRISTE et HEUREUX, les seuils de bonheur de leur humeur ; PRENOMS (par genre) ; PERSOS (les planches",
+    "assets/personnages/, par âge et par genre) ; APPARENCE ; PHRASES.salut, leur salut selon l'heure (leurs autres",
+    "phrases sont dans data/village.json VILLAGE.PHRASES) ; PROPOS, les phrases des sujets qu'ils gardent",
+    "(VILLAGE.PROPOS.GARDES, js/engine/propos.js)."
   ],
   "HABITANTS": {
-    "ADULTES": [1, 2],
-    "SEUL": 4,
-    "ENFANTS": [0, 3],
-    "SECOND": { "MEME": 45, "AUTRE": 30, "METIERS": ["cueilleur", "berger", "pecheur", "bucheron"] },
-    "ARGENT": 120,
-    "JOURNAL": 7,
-    "RATTRAPAGE": 7,
-    "GARDE": 6,
-    "RESERVE_MAX": 600,
     "TRISTE": 30,
     "HEUREUX": 70,
     "PRENOMS": {
@@ -378,13 +220,12 @@
         "Marius", "Mathurin", "Noé", "Octave", "Paul", "Quentin", "Raphaël", "Simon", "Théo", "Victor", "Yves"]
     },
     "//APPARENCE": [
-      "Chantier « couches », étape E7 (docs/personnage-couches.md) : chaque habitant d'un hameau a son apparence,",
-      "tirée de la graine du monde (js/engine/apparence.js, tirerApparence), parmi les choix de FAMILLE.PROFIL.APPARENCE",
-      "(un tirage à part : les prénoms, les métiers et la composition des foyers ne changent pas ; PERSOS reste le repli,",
-      "et l'apparence des personnages écrits du récit). En % : PILOSITE (un homme adulte : barbe ou moustache),",
-      "ROUSSEUR, JOUES (JOUES_ENFANT pour un enfant), MOTIF (un haut à motif), COUVRE_CHEF, LUNETTES, BOUCLES,",
-      "PANSEMENT_ENFANT ; RARES : la part des cheveux de CHEVEUX_RARES (des couleurs de fantaisie). Deux habitants d'un",
-      "même hameau n'ont pas la même peau, les mêmes cheveux, la même coupe et le même haut (ESSAIS tirages au plus)."
+      "Chaque villageois a son apparence (docs/personnage-couches.md), tirée de sa graine (js/engine/apparence.js,",
+      "tirerApparence), parmi les choix de FAMILLE.PROFIL.APPARENCE (un tirage à part : PERSOS reste le repli). En % :",
+      "PILOSITE (un homme adulte : barbe ou moustache), ROUSSEUR, JOUES (JOUES_ENFANT pour un enfant), MOTIF (un haut à",
+      "motif), COUVRE_CHEF, LUNETTES, BOUCLES, PANSEMENT_ENFANT ; RARES : la part des cheveux de CHEVEUX_RARES (des",
+      "couleurs de fantaisie). Deux villageois n'ont pas la même peau, les mêmes cheveux, la même coupe et le même haut",
+      "(ESSAIS tirages au plus)."
     ],
     "APPARENCE": {
       "PILOSITE": 35, "ROUSSEUR": 15, "JOUES": 10, "JOUES_ENFANT": 60, "MOTIF": 40, "COUVRE_CHEF": 30,
@@ -401,132 +242,52 @@
         "m": [1, 3, 4, 5, 7, 9, 10, 12, 14, 16, 18, 20, 23, 25, 28, 29, 31, 33, 35, 36, 39, 43, 47, 48]
       }
     },
-    "METIERS": {
-      "bucheron": { "nom": { "m": "bûcheron", "f": "bûcheronne" }, "geste": "couper", "ACTIONS": 4,
-        "donne": { "bois": [3, 5] }, "chance": { "pomme_de_pin": 15 },
-        "RECETTES": ["gratin_patates", "soupe_legumes", "compote", "bocal_legumes"] },
-      "pecheur": { "nom": { "m": "pêcheur", "f": "pêcheuse" }, "geste": "pecher", "ACTIONS": 6,
-        "une_de": {
-          "mer": { "sardine": 4, "anchois": 3, "dorade": 2, "bar": 1, "poisson": 3 },
-          "lac": { "truite": 4, "omble": 3, "brochet": 1, "poisson": 3 },
-          "riviere": { "truite": 4, "goujon": 4, "saumon": 1, "poisson": 3 }
-        }, "nombre": [1, 1],
-        "RECETTES": ["poisson_grille", "gratin_patates", "soupe_legumes", "compote"] },
-      "mineur": { "nom": { "m": "mineur", "f": "mineuse" }, "geste": "piocher", "ACTIONS": 5,
-        "donne": { "pierre": [1, 3] }, "chance": { "minerai_fer": 30, "minerai_cuivre": 18, "quartz": 6 },
-        "RECETTES": ["gratin_patates", "soupe_legumes", "bocal_legumes", "compote"] },
-      "berger": { "nom": { "m": "berger", "f": "bergère" }, "geste": "traire", "ACTIONS": 3,
-        "donne": { "lait": [1, 2] }, "chance": { "laine": 35 },
-        "RECETTES": ["fromage_frais", "gratin_patates", "soupe_legumes", "compote"] },
-      "cueilleur": { "nom": { "m": "cueilleur", "f": "cueilleuse" }, "geste": "cueillir", "ACTIONS": 6,
-        "une_de": { "*": { "baies": 4, "champignon": 3, "mures": 3, "myrtille": 2, "chataigne": 2 } }, "nombre": [1, 2],
-        "RECETTES": ["omelette_champignons", "compote", "gratin_patates", "soupe_legumes"] }
-    },
-    "JARDINIER": { "nom": { "m": "jardinier", "f": "jardinière" }, "RECETTES": ["gratin_patates", "soupe_legumes", "bocal_legumes", "compote"] },
-    "JARDIN": {
-      "FOYER": [2, 3],
-      "JARDINIER": [2, 4],
-      "LEGUMES": { "patate": 4, "carotte": 2, "oignon": 2, "tomate": 1, "courgette": 1, "ail": 1, "epinard": 1 },
-      "POTAGER": [1, 2],
-      "VERGER": [1, 2],
-      "FRUITS": { "pomme": 3, "poire": 2, "cerise": 1, "abricot": 1, "peche": 1 },
-      "OEUFS": [0, 2]
-    },
-    "HORAIRE": { "LEVER": 6.5, "TRAVAIL": 7.5, "MIDI": 12, "REPRISE": 13.5, "RENTREE": 18, "COUCHER": 21.5 },
     "PHRASES": {
       "salut": {
         "matin": ["Bonjour !", "Belle matinée, n'est-ce pas ?", "Le jour se lève à peine."],
         "jour": ["Belle journée !", "Salut à toi !", "Tiens, de la visite !"],
         "soir": ["Bonsoir !", "La journée s'achève.", "Le soleil se couche."],
         "nuit": ["Il est tard. Chez nous, tout le monde dort déjà.", "Il est bien tard."]
-      },
-      "activite": {
-        "dort": ["(ça dort à poings fermés)", "(un ronflement tranquille)"],
-        "maison": ["On se prépare pour la journée.", "Je range un peu la maison."],
-        "chemin": ["Je file au travail.", "Pardon, je passe !", "Bonne journée, à tout à l'heure !"],
-        "joue": ["On joue à chat !", "Tu veux jouer avec nous ?", "Je cours plus vite que toi !", "On a vu un lapin près du puits !"],
-        "repas": ["C'est l'heure de manger.", "Ça sent bon à la maison.", "À table !"],
-        "rentre": ["Je rentre à la maison.", "La soupe nous attend.", "Encore une bonne journée."],
-        "soir": ["On se repose un peu avant la nuit.", "Quelle journée !", "Bientôt l'heure d'aller au lit."],
-        "fete": ["C'est la fête ce soir ! Viens danser avec nous !", "Tu as goûté le plat de fête ? Il en reste !", "Toute la place est là, ça fait plaisir.", "Une fête sans toi, ça n'aurait pas été pareil.", "Écoute, on chante ! Tu connais l'air ?"]
-      },
-      "travail": {
-        "bucheron": ["Le bois ne se coupe pas tout seul !", "Les arbres repousseront, ne t'en fais pas.", "Une bonne flambée pour les nuits fraîches."],
-        "pecheur": ["Ça mord, aujourd'hui.", "Chut… je crois que ça mord !", "La patience, c'est tout le métier."],
-        "mineur": ["Il y a de jolis cristaux, par ici.", "Il y a du fer dans cette montagne.", "Un coup de pioche après l'autre."],
-        "berger": ["Mes bêtes ont bon appétit.", "Le lait sera bon ce soir.", "La laine pousse avec le beau temps."],
-        "cueilleur": ["Les buissons sont pleins de baies.", "Je connais les bons coins à champignons.", "Rien ne vaut les mûres du matin."],
-        "jardinier": ["Le potager demande du soin.", "Les légumes poussent bien cette année.", "Encore un rang à désherber."]
-      },
-      "humeur": {
-        "heureux": ["On vit bien, au hameau.", "La vie est douce, ici.", "On mange bien et on dort bien."],
-        "content": ["Ça va, ça va.", "Tout va bien, merci !", "Encore une belle journée."],
-        "triste": ["On a eu une petite semaine. Ça ira mieux demain !", "Une bonne sieste, et il n'y paraîtra plus.", "Un peu de soleil nous ferait du bien."],
-        "faim": ["Le garde-manger est un peu léger, ces jours-ci.", "On mangerait bien une bonne soupe."]
       }
     },
     "PROPOS": {
-      "_": ["V-1 (docs/jeu.md) : ce que disent les habitants de ce qu'ils voient. Chaque sujet a sa condition (js/engine/propos.js) ; {mots} entre accolades : remplacés par la partie. PART : la part des conversations où un sujet est dit (sinon les PHRASES) ; MEMOIRE : les derniers sujets d'un habitant, qu'il ne redit pas ; ENFANTS : les seuls sujets d'un enfant (un adulte dit tous les autres, sauf « …_enfant »)."],
-      "PART": 0.6,
+      "_": ["V-1 (docs/jeu.md) : les phrases des sujets que gardent les villageois de l'île (VILLAGE.PROPOS.GARDES ; un sujet que VILLAGE.PROPOS réécrit y prend ses phrases). Chaque sujet a sa condition (js/engine/propos.js) ; {mots} entre accolades : remplacés par la partie. MEMOIRE : les derniers sujets d'un villageois, qu'il ne redit pas."],
       "MEMOIRE": 4,
-      "ENFANTS": ["meteo_pluie", "meteo_brume", "lune_pleine", "lune_nouvelle", "lune_croissante", "lune_decroissante", "famille_enfant", "ferme_poules_enfant", "jours_enfant", "fete_place", "voisin_enfant", "fete_bientot", "fete_aujourdhui", "fete_souvenir"],
       "ferme_cultures": ["On voit ton coin de {culture} depuis le chemin : il a fière allure !", "Paraît que tu fais pousser de la {culture}. Tu me garderas un conseil ?", "Ton potager, on en parle jusqu'ici. Surtout ta {culture} !", "De la {culture} à la ferme ? Ça me donne des idées pour mon jardin.", "Tu arroses ta {culture} le matin ou le soir ? Chez nous, on hésite toujours.", "J'ai goûté une {culture} comme la tienne, une fois. Quel souvenir !", "Avec toute cette {culture}, tu ne dois pas manquer de soupe.", "Le jour où tu as trop de {culture}, pense à nous !", "{n} parcelles cultivées ? Tu as la main verte.", "La {culture}, ça aime la patience. Et toi, tu en as, de la patience !"],
       "ferme_vide": ["Ton potager se repose ? La terre aime bien ça, de temps en temps.", "Alors, qu'est-ce que tu vas planter ?", "Un potager vide, c'est un potager qui attend une idée.", "Si tu cherches quoi semer, la carotte ne déçoit jamais.", "Une houe, quelques graines, un peu d'eau : c'est tout ce qu'il faut pour commencer."],
       "ferme_poules": ["Tes {n} poules, elles pondent bien ?", "On entend tes poules d'ici, le matin. Enfin… presque.", "Des poules à la ferme, c'est des œufs au petit-déjeuner !", "Une ferme avec des poules, c'est une ferme qui vit.", "Un peu de blé chaque jour, et tes poules te le rendront en œufs."],
-      "ferme_poules_enfant": ["C'est vrai que tu as des poules ? Je peux venir les voir ?", "Tes poules, elles ont des prénoms ?", "J'aimerais bien ramasser les œufs avec toi !", "Est-ce que tes poules courent aussi vite que moi ?"],
       "ferme_moutons": ["Tes moutons, tu les tonds toi-même ? Ce n'est pas facile !", "Une laine de ta ferme, ça ferait de beaux pulls pour les soirées fraîches.", "Combien de moutons, maintenant ? {n} ? Bravo !", "Les moutons aiment la paille bien sèche. Les tiens doivent être gâtés."],
-      "ferme_vaches": ["Du lait frais tous les matins, quelle chance tu as !", "Tes vaches ont l'air bien soignées, ça se voit à leur lait.", "Une vache, c'est une amie qui donne du lait. Prends-en soin !", "On dit que les herbes de montagne donnent un lait d'alpage. Tu as essayé ?"],
+      "ferme_vaches": ["Du lait frais tous les matins, quelle chance tu as !", "Tes vaches ont l'air bien soignées, ça se voit à leur lait.", "Une vache, c'est une amie qui donne du lait. Prends-en soin !", "Les vaches qui broutent la lande, on dit que leur lait sent la bruyère."],
       "ferme_ruches": ["Des ruches à la ferme ? Le miel doit être doux, avec toutes ces fleurs.", "Les abeilles aiment les fleurs. Plantes-en autour de tes ruches !", "Ton miel, il paraît qu'il a un goût de prairie.", "Le bourdonnement des abeilles, c'est la plus belle musique de l'été."],
       "ferme_verger": ["Un verger, c'est un cadeau pour dans dix ans. Et pour tout de suite aussi !", "Tes arbres fruitiers ont bien pris ?", "Rien ne vaut un fruit cueilli sur son propre arbre.", "{n} arbres au verger ? Il en faudra, des paniers !"],
       "ferme_maison": ["On dit que ta maison a bien changé depuis ton arrivée.", "Ta ferme commence à te ressembler, à ce qu'on raconte.", "Il paraît que tu as encore construit quelque chose. Tu ne t'arrêtes jamais !", "Une maison qui grandit, c'est une famille heureuse.", "Le jour où tu nous invites, on viendra voir ta maison !"],
       "ferme_moulin": ["Un moulin à la ferme ! Ta farine doit être fine.", "Avec ton moulin, tu fais ton pain toi-même ? Chapeau.", "Le moulin qui tourne, ça s'entend de loin, les jours de vent."],
       "cadeau_merci": ["Merci encore pour ton cadeau. On en parle encore à la maison !", "Ton cadeau de l'autre jour m'a fait tellement plaisir.", "Tu sais, je repense encore à ton cadeau. C'était gentil.", "Ton cadeau a trouvé sa place chez nous. Merci !"],
       "gout_connu": ["Tu te souviens de ce que j'aime ? {objet}, toujours !", "{objet}… rien que d'y penser, j'ai faim !", "{objet} : si un jour tu en as en trop, tu sais à qui penser !", "Tu as bonne mémoire : {objet}, c'est mon péché mignon."],
-      "voisin": ["Tu connais {voisin} ? Passe lui dire bonjour de ma part.", "{voisin} m'a parlé de toi hier. Que du bien !", "Avec {voisin}, on s'entraide quand il le faut. C'est ça, un hameau.", "{voisin} travaille dur ces temps-ci. On devrait tous lui dire merci.", "Si tu vois {voisin}, dis-lui que je lui garde une part de tarte.", "{voisin} a ri toute la soirée hier. Ça fait du bien à tout le monde."],
-      "voisin_metier": ["Sans {voisin} et son métier de {metier}, le hameau serait bien triste.", "{voisin} a promis de m'apprendre son métier de {metier}. On verra !", "Le métier de {metier}, c'est {voisin} qui le connaît le mieux, ici."],
-      "voisin_enfant": ["Je joue souvent avec {voisin} ! On fait la course jusqu'au puits.", "{voisin} sait grimper aux arbres. Moi aussi, presque !", "Avec {voisin}, on a trouvé une cachette secrète. Chut !"],
-      "famille_enfant": ["{parent} dit que je dois être sage aujourd'hui.", "Chez nous, c'est {parent} qui fait la meilleure soupe.", "{parent} rentre bientôt, je l'attends !", "{parent} m'a appris à reconnaître les oiseaux."],
-      "famille_parent": ["{enfant} ne tient pas en place, ces jours-ci !", "{enfant} a encore couru partout ce matin.", "Si tu vois {enfant} près du puits, dis-lui de rentrer !", "{enfant} grandit si vite…", "{enfant} veut faire le même métier que moi, plus tard."],
       "lune_pleine": ["La lune est pleine, cette nuit. On dit qu'elle porte bonheur aux semis.", "Pleine lune ce soir : on verra le chemin jusqu'au puits !", "Une nuit de pleine lune, c'est une nuit de veillée."],
       "lune_nouvelle": ["Nouvelle lune… cette nuit, les étoiles seront à nous.", "Il fera bien noir ce soir, c'est la nouvelle lune. Ne te perds pas !"],
       "lune_croissante": ["La lune grandit, chaque soir un peu plus.", "Bientôt la pleine lune ! On prépare déjà la veillée."],
       "lune_decroissante": ["La lune décroît. Bientôt les nuits sans lune.", "La lune s'en va doucement. Elle reviendra."],
       "meteo_pluie": ["Il va pleuvoir aujourd'hui, je le sens dans mes genoux.", "Une averse, aujourd'hui ! Mes plantes vont être contentes.", "Avec la pluie, pas besoin d'arroser. Profites-en !", "On dirait que le ciel va se vider sur nous, tout à l'heure."],
       "meteo_brume": ["Quelle brume ce matin ! On n'y voyait pas à trois pas.", "La brume du matin, ça annonce une belle journée.", "Avec cette brume, j'ai cru voir un fantôme… c'était un mouton !"],
-      "lien_ami": ["{ami} et moi, on se connaît depuis toujours.", "Si tu cherches {ami}, on est souvent ensemble le soir.", "Avec {ami}, on se raconte tout. Enfin, presque !", "{ami} m'a prêté ses outils la semaine dernière. Un vrai ami."],
-      "lien_cousin": ["{cousin_mot} {cousin} vit {a_hameau}. Si tu passes par là, salue-{le} de ma part !", "Tu connais {hameau} ? {cousin_mot} {cousin} y habite.", "On ne se voit pas assez souvent, avec {cousin_mot_min} {cousin}, {de_hameau}."],
-      "visite_recue": ["{qui} est venu{e_qui} {de_hameau} me voir. Ça m'a fait chaud au cœur !", "Tu as croisé {qui} ? {il_qui} est venu{e_qui} {de_hameau} juste pour nous.", "On a eu de la visite : {qui}, {de_hameau}. On a parlé jusqu'à la nuit !"],
-      "visite_faite": ["Je suis allé{e} voir {chez} {a_hameau}. Quelle route !", "J'ai rendu visite à {chez}, {a_hameau}. On a bien ri.", "{chez} m'a reçu{e} à bras ouverts, {a_hameau}."],
-      "entraide_recue": ["On manquait de tout l'autre jour… {qui} nous a apporté à manger. On n'oublie pas ça.", "Sans {qui}, on aurait eu le ventre vide. Quelle chance d'avoir des voisins pareils !"],
-      "entraide_donnee": ["Chez {aide}, on manquait de tout : je leur ai porté un peu de mon garde-manger. C'est normal, entre voisins.", "Quand quelqu'un manque de quelque chose, on partage. Hier, c'était pour {aide}."],
       "mois": ["Déjà le mois de {mois} ! Le temps passe vite.", "{mois} commence… J'aime bien ce mois-là.", "On est en {mois}. Il faut fêter ça !"],
-      "reserve_hier": ["Hier soir, la réserve s'est remplie. {objet} surtout ! Le hameau est content.", "La réserve sent bon, ce matin : {objet}, tout frais d'hier !", "On a bien travaillé hier. {objet} plein la réserve !", "Tu sais ce qu'on a rapporté hier ? {objet}, en quantité !"],
-      "caleche": ["La calèche est passée il y a {jours} jours. Elle nous a laissé {pieces} pièces !", "Quand la calèche passe, tout le hameau sort pour la voir.", "Le cocher de la calèche a toujours une histoire à raconter sur les autres hameaux.", "Grâce à la calèche, nos paniers voyagent plus loin que nous."],
-      "projet": ["Pour le projet du hameau ({projet}), il nous manque encore {n} × {objet}. Si tu en as, on te dira merci !", "Notre projet avance : {projet} ! Il ne manque plus que {n} × {objet}.", "Encore {n} × {objet}, et notre projet sera fait : {projet} !", "Chaque soir, on regarde où en est le projet du hameau. Bientôt !"],
-      "ami_proche": ["Toi, au moins, tu passes nous voir. Ça compte.", "Quand je te vois arriver, ma journée s'éclaire.", "Tu fais partie du hameau, maintenant. Tu le sais ?", "Il y a toujours une place pour toi à notre table.", "Je raconte tes histoires de ferme à tout le monde !", "Si tu as besoin de quoi que ce soit, tu sais où me trouver."],
-      "jours": ["Ça fait déjà {jours} jours que tu as repris la ferme. Le temps file !", "{jours} jours à la ferme… et tu as déjà changé tant de choses.", "Tu te souviens de ton premier jour ? C'était il y a {jours} jours !"],
-      "jours_enfant": ["Tu es là depuis {jours} jours, c'est ça ? J'ai compté !", "Moi, je sais compter jusqu'à {jours}. C'est le nombre de jours depuis que tu es là !"],
-      "fete_bientot": ["{Fete}, c'est {quand} ! Tu viendras ?", "On prépare {fete} : {quand}, sur la place, à partir de {debut} h.", "Tu sais quoi ? {Fete}, c'est {quand}. Il y aura à manger pour tout le monde !", "Plus que quelques jours avant {fete} ! Viens donc, {quand}, vers {debut} h."],
-      "fete_aujourdhui": ["Ce soir, c'est {fete} ! Rendez-vous sur la place à {debut} h.", "Tu restes pour {fete} ? Ça commence à {debut} h.", "On a tout préparé pour ce soir. {Fete}, à {debut} h, ne la manque pas !"],
-      "fete_souvenir": ["Merci pour ta venue à {fete} ! On en parle encore.", "Quelle belle fête c'était, avec toi sur la place !", "{Fete}, tu t'en souviens ? On a dansé jusqu'au soir !"],
-      "fete_place": ["La place est belle, maintenant ! On y joue tous les jours.", "Tu as vu la nouvelle place ? C'est grâce à toi aussi !", "On a fait une fête sur la place. Tu aurais dû venir !"]
+      "ami_proche": ["Toi, au moins, tu passes nous voir. Ça compte.", "Quand je te vois arriver, ma journée s'éclaire.", "Tu fais partie du village, maintenant. Tu le sais ?", "Il y a toujours une place pour toi à notre table.", "Je raconte tes histoires de ferme à tout le monde !", "Si tu as besoin de quoi que ce soit, tu sais où me trouver."],
+      "jours": ["Ça fait déjà {jours} jours que tu as repris la ferme. Le temps file !", "{jours} jours à la ferme… et tu as déjà changé tant de choses.", "Tu te souviens de ton premier jour ? C'était il y a {jours} jours !"]
     }
   },
   "//DECOUVERTE": [
-    "S'orienter (fiche 8, js/engine/monde-vu.js ; la scène : js/carte/ferme/brouillard.js, boussole.js ; la carte",
-    "du monde : js/ui/carte-monde.js). Le monde se découpe en cellules de CELLULE × CELLULE cases, vues ou non (un",
-    "bit chacune dans la sauvegarde) : au départ, rien que le cercle de vue du personnage, la ferme comprise (fiche",
-    "14b ; MARGE_FERME : la prairie autour de la ferme, vue avec elle par les parties d'avant la fiche 8) ;",
-    "puis chaque cellule qui touche le cercle de vue du personnage, à chaque case où il passe. Le rayon de ce",
-    "cercle (en cases) : celui du biome où il est (RAYONS ; RAYON pour un biome qui n'y est pas) : plus grand en",
-    "hauteur (la montagne, les sommets) et à découvert (la lande, la côte), plus petit dans la forêt dense et le",
-    "marais ; la nuit, NUIT fois moins (RAYON_MIN au moins). La boussole montre la ferme, ou le lieu choisi sur la",
-    "carte du monde ; à ARRIVEE cases du lieu choisi, il est atteint (la boussole revient à la ferme)."
+    "S'orienter sur l'île (js/engine/monde-vu.js ; la scène : js/carte/ferme/brouillard.js, boussole.js ; la carte de",
+    "l'île : js/ui/carte-monde.js). L'île se découpe en cellules de CELLULE × CELLULE cases, vues ou non (un bit chacune",
+    "dans la sauvegarde) : au départ, rien que le cercle de vue du personnage, puis chaque cellule qui touche ce cercle,",
+    "à chaque case où il passe (MARGE_FERME : la prairie autour de la ferme, vue avec elle par les plus vieilles",
+    "parties). Le rayon de ce cercle (en cases) : celui du biome où il est (RAYONS ; RAYON pour un autre), plus grand",
+    "à découvert (la lande, la plage), plus petit dans la forêt ; la nuit, NUIT fois moins (RAYON_MIN au moins). La",
+    "boussole montre le lieu choisi sur la carte de l'île ; à ARRIVEE cases de ce lieu, il est atteint."
   ],
   "DECOUVERTE": {
     "CELLULE": 8, "MARGE_FERME": 12,
     "RAYON": 12,
-    "RAYONS": { "prairie": 12, "lande": 15, "plage": 15, "falaise": 15, "montagne": 18, "sommet": 22, "foret": 7, "marais": 9 },
+    "RAYONS": { "prairie": 12, "lande": 15, "plage": 15, "foret": 7 },
     "NUIT": 0.5, "RAYON_MIN": 5,
     "ARRIVEE": 4
   }

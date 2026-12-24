@@ -469,24 +469,22 @@ export function validateData(data) {
   const SIM = data.SIMULATION || {};
   if (SIM.DEPANNAGE) needItem('SIMULATION.DEPANNAGE.item', SIM.DEPANNAGE.item);
 
-  /* les biomes (data/monde.json : le sol de l'île les nomme ; leur code est leur place dans la liste) */
+  /* les biomes de l'île (data/monde.json : leur code est leur place dans la liste ; ceux de ILE.BIOMES) */
   if (data.BIOMES) {
     const BI = data.BIOMES;
     // (255 : « aucune eau »)
-    const attendus = ['mer', 'plage', 'falaise', 'prairie', 'foret', 'marais', 'lande', 'montagne', 'sommet', 'lac', 'riviere'];
+    const attendus = (data.ILE && data.ILE.BIOMES) || ['mer', 'plage', 'prairie', 'foret', 'lande', 'lac'];
     if (!Array.isArray(BI) || BI.length > 254 || new Set(BI).size !== BI.length || !BI.every((b) => typeof b === 'string')) {
       err('BIOMES', 'une liste de noms, chacun une fois (254 au plus)');
     } else {
-      for (const b of attendus) if (!BI.includes(b)) err('BIOMES', `« ${b} » manque (le sol les lit)`);
+      for (const b of attendus) if (!BI.includes(b)) err('BIOMES', `« ${b} » manque (un biome de l'île : ILE.BIOMES)`);
     }
   }
 
-  /* la végétation du grand monde (data/monde.json, lue par js/engine/monde-vegetation.js) */
+  /* le catalogue de la végétation (data/monde.json, lu par js/engine/monde-vegetation.js) */
   if (data.VEGETATION) {
-    const V = data.VEGETATION, BI = data.BIOMES || [];
+    const V = data.VEGETATION;
     const genres = ['arbre', 'buisson', 'haute', 'basse'];
-    // les sols : l'herbe de la prairie, ceux de js/engine/monde-sol.js (SOLS_MONDE.sols), la clairière
-    const sols = ['herbe', 'clairiere', 'sable', 'galets', 'eau_basse', 'vase', 'terre', 'lande', 'feuilles', 'aiguilles', 'mousse', 'eboulis', 'roche', 'falaise', 'neige'];
     const noms = new Set();
     for (const [k, s] of (V.SORTES || []).entries()) {
       const ou = `VEGETATION.SORTES[${k}]`;
@@ -498,39 +496,12 @@ export function validateData(data) {
       if ((s.genre === 'arbre' || s.genre === 'buisson') && !(Array.isArray(s.bloque) && s.bloque.some(([dx, dy]) => !dx && !dy))) err(`${ou}.bloque`, 'les cases fermées, dont celle du pied [0, 0]');
       if (s.genre !== 'basse' && !(isInt(s.ecart) && s.ecart >= 0 && s.ecart <= 3)) err(`${ou}.ecart`, 'un entier de 0 à 3');
     }
-    for (const [b, parSol] of Object.entries(V.DENSITES || {})) {
-      if (!BI.includes(b)) err('VEGETATION.DENSITES', `« ${b} » n'est pas un biome (BIOMES)`);
-      for (const [sol, parts] of Object.entries(parSol)) {
-        if (!sols.includes(sol)) err(`VEGETATION.DENSITES.${b}`, `« ${sol} » n'est pas un sol`);
-        let total = 0;
-        for (const [nom, p] of Object.entries(parts)) {
-          if (!noms.has(nom)) err(`VEGETATION.DENSITES.${b}.${sol}`, `« ${nom} » n'est pas une sorte (SORTES)`);
-          if (!(typeof p === 'number' && p > 0)) err(`VEGETATION.DENSITES.${b}.${sol}.${nom}`, 'une part positive');
-          total += p;
-        }
-        if (total > 1) err(`VEGETATION.DENSITES.${b}.${sol}`, `des parts qui font plus que 1 (${total})`);
-      }
-    }
-    // (REMPLACE : une part des images d'une sorte en devient une autre, de mêmes cases fermées et du même écart)
-    for (const [i, r] of (V.REMPLACE || []).entries()) {
-      const ou = `VEGETATION.REMPLACE[${i}]`, de = V.SORTES.find((s) => s.nom === r.de), vers = V.SORTES.find((s) => s.nom === r.vers);
-      if (!BI.includes(r.biome)) err(ou, `« ${r.biome} » n'est pas un biome`);
-      if (!(Array.isArray(r.sols) && r.sols.every((sol) => (V.DENSITES[r.biome] || {})[sol] && (V.DENSITES[r.biome][sol][r.de] > 0)))) err(`${ou}.sols`, `des sols du biome où « ${r.de} » pousse`);
-      if (!de || !vers) err(ou, 'de, vers : deux sortes (SORTES)');
-      else if (JSON.stringify(de.bloque) !== JSON.stringify(vers.bloque) || de.ecart !== vers.ecart || de.genre !== vers.genre) err(ou, `« ${r.vers} » : le même genre, les mêmes cases fermées et le même écart que « ${r.de} »`);
-      if (!(typeof r.part === 'number' && r.part > 0 && r.part < 1)) err(`${ou}.part`, 'une part de 0 à 1');
-    }
-    for (const [b, bornes] of Object.entries(V.BORNES || {})) {
-      if (!BI.includes(b)) err('VEGETATION.BORNES', `« ${b} » n'est pas un biome (BIOMES)`);
-      for (const q of ['images', 'basses']) if (!(Array.isArray(bornes[q]) && bornes[q].length === 2 && bornes[q][0] <= bornes[q][1])) err(`VEGETATION.BORNES.${b}.${q}`, '[au moins, au plus]');
-    }
   }
 
-  /* les rochers, les falaises et la côte du grand monde (data/monde.json, lus par js/engine/monde-roches.js) */
+  /* le catalogue des rochers (data/monde.json, lu par js/engine/monde-roches.js) */
   if (data.ROCHES) {
-    const R = data.ROCHES, BI = data.BIOMES || [];
+    const R = data.ROCHES;
     const genres = ['bloc', 'mer', 'epave', 'paroi', 'basse'];
-    const sols = ['herbe', 'haut', 'sable', 'galets', 'eau_basse', 'vase', 'terre', 'lande', 'feuilles', 'aiguilles', 'mousse', 'eboulis', 'roche', 'falaise', 'neige'];
     const noms = new Set();
     for (const [k, s] of (R.SORTES || []).entries()) {
       const ou = `ROCHES.SORTES[${k}]`;
@@ -542,31 +513,7 @@ export function validateData(data) {
       if ((s.genre === 'bloc' || s.genre === 'epave') && !(Array.isArray(s.bloque) && s.bloque.some(([dx, dy]) => !dx && !dy))) err(`${ou}.bloque`, 'les cases fermées, dont celle du pied [0, 0]');
       if ((s.genre === 'bloc' || s.genre === 'mer') && !(isInt(s.ecart) && s.ecart >= 0 && s.ecart <= 3)) err(`${ou}.ecart`, 'un entier de 0 à 3');
     }
-    for (const n of ['rocher_mer', 'epave', 'eboulis', 'paroi', 'paroi_herbe', 'paroi_neige']) if (!noms.has(n)) err('ROCHES.SORTES', `« ${n} » manque (monde-roches.js le pose)`);
-    for (const [b, parSol] of Object.entries(R.DENSITES || {})) {
-      if (!BI.includes(b)) err('ROCHES.DENSITES', `« ${b} » n'est pas un biome (BIOMES)`);
-      for (const [sol, parts] of Object.entries(parSol)) {
-        if (!sols.includes(sol)) err(`ROCHES.DENSITES.${b}`, `« ${sol} » n'est pas un sol`);
-        let total = 0;
-        for (const [nom, p] of Object.entries(parts)) {
-          const so = (R.SORTES || []).find((x) => x.nom === nom);
-          if (!so || !['bloc', 'basse'].includes(so.genre)) err(`ROCHES.DENSITES.${b}.${sol}`, `« ${nom} » n'est pas une sorte posée par les tables (bloc ou basse)`);
-          if (!(typeof p === 'number' && p > 0)) err(`ROCHES.DENSITES.${b}.${sol}.${nom}`, 'une part positive');
-          total += p;
-        }
-        if (total > 1) err(`ROCHES.DENSITES.${b}.${sol}`, `des parts qui font plus que 1 (${total})`);
-      }
-    }
-    const paire = (v) => Array.isArray(v) && v.length === 2 && v[0] <= v[1];
-    if (!(typeof R.HAUT === 'number' && R.HAUT > 0 && R.HAUT < 1)) err('ROCHES.HAUT', 'un relief de 0 à 1');
-    if (!(isInt(R.SOMMET) && R.SOMMET >= 3)) err('ROCHES.SOMMET', 'un entier, 3 au moins (la face des falaises a 3 cases)');
-    if (!(R.EBOULIS && paire(R.EBOULIS.PENTE) && R.EBOULIS.PENTE[0] < R.EBOULIS.PENTE[1])) err('ROCHES.EBOULIS.PENTE', '[de, à]');
-    if (!(R.MER && paire(R.MER.DISTANCE) && R.MER.DISTANCE[1] <= 4 && paire(R.MER.TACHES))) err('ROCHES.MER', 'DISTANCE [au moins, au plus 4], TACHES [de, à]');
-    if (!(R.PAROIS && isInt(R.PAROIS.EAU) && isInt(R.PAROIS.TERRE) && R.PAROIS.EAU >= 0 && R.PAROIS.TERRE <= 16)) err('ROCHES.PAROIS', 'EAU, TERRE : des px de 0 à 16');
-    for (const [b, bornes] of Object.entries(R.BORNES || {})) {
-      if (!BI.includes(b)) err('ROCHES.BORNES', `« ${b} » n'est pas un biome (BIOMES)`);
-      for (const q of ['images', 'basses']) if (!paire(bornes[q])) err(`ROCHES.BORNES.${b}.${q}`, '[au moins, au plus]');
-    }
+    for (const n of ['rocher_mer', 'epave', 'eboulis', 'paroi', 'paroi_herbe', 'paroi_neige']) if (!noms.has(n)) err('ROCHES.SORTES', `« ${n} » manque (son code reste)`);
   }
 
   /* s'orienter : le vu, le rayon de vue, la boussole (data/monde.json, lus par js/engine/monde-vu.js : fiche 8) */
@@ -576,8 +523,7 @@ export function validateData(data) {
     if (!(isInt(D.CELLULE) && D.CELLULE >= 2 && 64 % D.CELLULE === 0)) err('DECOUVERTE.CELLULE', 'un entier qui divise 64 (la taille des régions)');
     for (const cle of ['MARGE_FERME', 'ARRIVEE']) if (!(isInt(D[cle]) && D[cle] >= 0)) err(`DECOUVERTE.${cle}`, 'un entier positif ou nul');
     for (const cle of ['RAYON', 'RAYON_MIN']) if (!(typeof D[cle] === 'number' && D[cle] > 0 && D[cle] <= 40)) err(`DECOUVERTE.${cle}`, 'un nombre de cases, de 0 à 40');
-    // (les biomes du générateur, et ceux de BIOMES)
-    const connus = new Set(['mer', 'plage', 'falaise', 'prairie', 'foret', 'marais', 'lande', 'montagne', 'sommet', 'lac', 'riviere'].concat(Array.isArray(BI) ? BI : []));
+    const connus = new Set(Array.isArray(BI) ? BI : []);
     for (const [b, r] of Object.entries(D.RAYONS || {})) {
       if (!connus.has(b)) err('DECOUVERTE.RAYONS', `« ${b} » n'est pas un biome (BIOMES)`);
       if (!(typeof r === 'number' && r >= D.RAYON_MIN && r <= 40)) err(`DECOUVERTE.RAYONS.${b}`, 'un nombre de cases, de RAYON_MIN à 40');
@@ -635,13 +581,8 @@ export function validateData(data) {
     for (const k of ['REMISE', 'DELAI']) if (!(Array.isArray(AM[k]) && AM[k].length === paliers && AM[k].every((n) => isInt(n) && n >= 0))) err(`AMITIE.${k}`, `un entier positif par palier (${paliers})`);
   }
   if (data.HABITANTS) {
-    const HB = data.HABITANTS, paire = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => isInt(n) && n >= 0) && v[0] <= v[1];
-    for (const cle of ['ADULTES', 'ENFANTS']) if (!paire(HB[cle])) err(`HABITANTS.${cle}`, '[au moins, au plus] : deux entiers positifs dans l\'ordre');
-    if (paire(HB.ADULTES) && (HB.ADULTES[0] < 1 || HB.ADULTES[1] > 2)) err('HABITANTS.ADULTES', 'un ou deux adultes par foyer');
-    for (const cle of ['ARGENT', 'JOURNAL', 'RATTRAPAGE', 'GARDE', 'RESERVE_MAX']) if (!(isInt(HB[cle]) && HB[cle] >= 0)) err(`HABITANTS.${cle}`, 'un entier positif');
-    for (const cle of ['SEUL', 'TRISTE', 'HEUREUX']) if (!(typeof HB[cle] === 'number' && HB[cle] >= 0 && HB[cle] <= 100)) err(`HABITANTS.${cle}`, 'de 0 à 100');
-    const S = HB.SECOND || {};
-    if (!(S.MEME >= 0 && S.AUTRE >= 0 && S.MEME + S.AUTRE <= 100)) err('HABITANTS.SECOND', 'MEME et AUTRE : des % dont la somme ne passe pas 100');
+    const HB = data.HABITANTS;
+    for (const cle of ['TRISTE', 'HEUREUX']) if (!(typeof HB[cle] === 'number' && HB[cle] >= 0 && HB[cle] <= 100)) err(`HABITANTS.${cle}`, 'de 0 à 100');
     for (const g of ['f', 'm']) {
       const L = (HB.PRENOMS || {})[g] || [];
       if (L.length < 20 || new Set(L).size !== L.length || L.some((n) => typeof n !== 'string' || !n || n.length > 12)) err(`HABITANTS.PRENOMS.${g}`, 'au moins 20 prénoms différents, de 12 lettres au plus');
@@ -650,35 +591,11 @@ export function validateData(data) {
         if (!P.length || P.some((n) => !isInt(n) || n < 1 || n > max) || new Set(P).size !== P.length) err(`HABITANTS.PERSOS.${age}.${g}`, `des personnages de 1 à ${max}, chacun une fois`);
       }
     }
-    const gestes = ['couper', 'pecher', 'piocher', 'traire', 'cueillir'];
-    for (const [mt, M] of Object.entries(HB.METIERS || {})) {
-      const ou = `HABITANTS.METIERS.${mt}`;
-      if (!M.nom || !M.nom.f || !M.nom.m) err(`${ou}.nom`, '{ f, m }');
-      if (!gestes.includes(M.geste)) err(`${ou}.geste`, `l'un de ${gestes.join(', ')}`);
-      if (!(isInt(M.ACTIONS) && M.ACTIONS >= 1)) err(`${ou}.ACTIONS`, 'un entier positif');
-      for (const [item, q] of Object.entries(M.donne || {})) { needItem(`${ou}.donne`, item); if (!paire(q) || q[0] < 1) err(`${ou}.donne.${item}`, '[au moins, au plus], 1 au moins'); }
-      for (const [eau, t] of Object.entries(M.une_de || {})) {
-        if (!['*', 'mer', 'lac', 'riviere'].includes(eau)) err(`${ou}.une_de`, `« ${eau} » : *, mer, lac ou riviere`);
-        for (const [item, w] of Object.entries(t || {})) { needItem(`${ou}.une_de.${eau}`, item); if (!(w > 0)) err(`${ou}.une_de.${eau}.${item}`, 'un poids positif'); }
-      }
-      if (M.une_de && !paire(M.nombre)) err(`${ou}.nombre`, '[au moins, au plus]');
-      if (!M.donne && !M.une_de) err(ou, 'ce que donne une action : donne ou une_de');
-      for (const [item, p] of Object.entries(M.chance || {})) { needItem(`${ou}.chance`, item); if (!(p > 0 && p <= 100)) err(`${ou}.chance.${item}`, 'un % de 0 à 100'); }
-      for (const r of M.RECETTES || []) if (!(data.RECETTES || {})[r]) err(`${ou}.RECETTES`, `« ${r} » n'est pas une recette`);
-    }
-    for (const r of (HB.JARDINIER && HB.JARDINIER.RECETTES) || []) if (!(data.RECETTES || {})[r]) err('HABITANTS.JARDINIER.RECETTES', `« ${r} » n'est pas une recette`);
-    const J = HB.JARDIN || {};
-    for (const cle of ['FOYER', 'JARDINIER', 'POTAGER', 'VERGER', 'OEUFS']) if (!paire(J[cle])) err(`HABITANTS.JARDIN.${cle}`, '[au moins, au plus]');
-    for (const cle of ['LEGUMES', 'FRUITS']) for (const [item, w] of Object.entries(J[cle] || {})) { needItem(`HABITANTS.JARDIN.${cle}`, item); if (!(w > 0) || !(data.OBJETS[item] || {}).mangeable) err(`HABITANTS.JARDIN.${cle}.${item}`, 'un aliment, un poids positif'); }
-    const HO = HB.HORAIRE || {}, ordre = ['LEVER', 'TRAVAIL', 'MIDI', 'REPRISE', 'RENTREE', 'COUCHER'];
-    if (!ordre.every((k, i) => typeof HO[k] === 'number' && (!i || HO[k] > HO[ordre[i - 1]]))) err('HABITANTS.HORAIRE', `${ordre.join(' < ')}, en heures`);
-    const P = HB.PHRASES || {};
-    for (const [cle, liste] of [['salut', ['matin', 'jour', 'soir', 'nuit']], ['activite', ['dort', 'maison', 'chemin', 'joue', 'repas', 'rentre', 'soir']], ['travail', [...Object.keys(HB.METIERS || {}), 'jardinier']], ['humeur', ['heureux', 'content', 'triste', 'faim']]]) {
-      for (const k of liste) if (!(Array.isArray((P[cle] || {})[k]) && P[cle][k].length && P[cle][k].every((t) => typeof t === 'string' && t))) err(`HABITANTS.PHRASES.${cle}.${k}`, 'des phrases');
-    }
+    const S = (HB.PHRASES || {}).salut || {};
+    for (const k of ['matin', 'jour', 'soir', 'nuit']) if (!(Array.isArray(S[k]) && S[k].length && S[k].every((t) => typeof t === 'string' && t))) err(`HABITANTS.PHRASES.salut.${k}`, 'des phrases');
   }
 
-  /* ce que donne chaque pièce du grand monde (data/monde.json, lu par js/engine/monde-recolte.js) */
+  /* ce que donne chaque pièce de l'île (data/monde.json, lu par js/engine/monde-recolte.js) */
   if (data.RECOLTE) {
     const RC = data.RECOLTE, gestes = ['couper', 'casser', 'faucher', 'cueillir', 'ramasser'];
     const toutes = [...((data.VEGETATION && data.VEGETATION.SORTES) || []), ...((data.ROCHES && data.ROCHES.SORTES) || [])];
