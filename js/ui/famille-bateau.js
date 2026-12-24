@@ -253,7 +253,7 @@ function action(quoi, k) {
     notify(
       r.manque
         ? `✉️ Ta famille viendra quand ta maison aura ${lits(r.lits)} : encore ${lits(r.manque)} à poser.`
-        : '⛵ Ta famille arrive demain matin par le bateau !',
+        : '⛴️ Ta famille arrive demain matin par le bateau !',
       { kind: 'info' },
     );
   }
@@ -269,7 +269,7 @@ function arriver() {
   persistState();
   refresh();
   const noms = avant.map(nomDe);
-  notify(`⛵ ${liste(noms)} ${noms.length > 1 ? 'sont arrivés' : 'est arrivé'} par le bateau !`, { kind: 'succes' });
+  notify(`⛴️ ${liste(noms)} ${noms.length > 1 ? 'sont arrivés' : 'est arrivé'} par le bateau !`, { kind: 'succes' });
   if (modalOpen()) closeModal();
   ouvrir(noms, r.bateau);
   return true;
@@ -282,7 +282,7 @@ export function familleBouton() {
   const sans = lettreFamille(state),
     manque = sans ? null : litsManquants(state);
   if (!sans && manque == null) return '';
-  const badge = sans ? '!' : manque ? `${manque}🛏️` : '⛵';
+  const badge = sans ? '!' : manque ? `${manque}🛏️` : '⛴️';
   const label = sans
     ? 'Une lettre de ta famille'
     : manque
@@ -310,7 +310,7 @@ export function watchFamilleBateau() {
   const note = noterLits(state);
   if (note) persistState();
   if (note === 'annonce')
-    notify('⛵ Tout est prêt : ta famille arrive demain matin par le bateau !', { kind: 'succes' });
+    notify('⛴️ Tout est prêt : ta famille arrive demain matin par le bateau !', { kind: 'succes' });
   else if (note === 'annule')
     notify('🛏️ Il manque de nouveau un lit : le bateau de ta famille attend.', { kind: 'info' });
   if (manque === 0 && !modalOpen() && arriver()) return;

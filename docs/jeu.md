@@ -174,7 +174,7 @@ Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; 
     bâti, sinon une barque sur la plage ; la famille débarque et entre au foyer. Un lit repris avant le matin : le
     bateau attend de nouveau ;
   - « Plus tard » garde la lettre : l'entrée ✉️ Famille du menu latéral la rouvre (une pastille : « ! », puis les lits
-    qui manquent, puis ⛵) ;
+    qui manquent, puis ⛴️) ;
   - une île en ligne ne la montre pas : la famille est celle de la partie solo.
 - **Le repas du soir** : la famille mange ce qui est rangé (la boîte à nourriture, le réfrigérateur), les aliments frais
   avant ce qui se garde (conserves, bocaux), et commence par un exemplaire de chacun des **3 meilleurs plats** disponibles.
