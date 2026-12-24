@@ -10,10 +10,10 @@ import { test as nodeTest } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { addItem, allDevices, countItem, createNewGame, DATA, empreintePartie, executerCommande, farmTerrain, findPlot, GAME_VERSION, buildAtelier, morceauxDe, poserBloc, ramassables, testFillBatteries, testSetLevel, poseStatus, refusDuRole, roleDemande, runNight, sensible, testBatir, testFarmMap, testFermeConstruite } from '../js/engine/index.js';
 import { clockHours, dureeDuPas, gestesDuCompte, nightActive, pasDe } from '../js/engine/index.js';
-import { STATE_VERSION } from '../js/engine/index.js';
+import { caseVue, STATE_VERSION, toutVoir } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import { atelier, construireFrigo, remplir, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
-import { ACTEUR_MONDE, COMMANDES_MONDE, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
+import { ACTEUR_MONDE, COMMANDES_MONDE, elaguer, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
 
 const test = (name, fn) => nodeTest(name, () => fn());
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion fausse'); }
@@ -64,6 +64,14 @@ test('monde : créé par la copie d\'une partie (F.4) ; la partie locale n\'est 
   assert(empreintePartie(s) === avant, 'la partie locale reste intacte');
   assert(!COMMANDES_MONDE.has('nuit.dormir') && COMMANDES_MONDE.has('bloc.poser') && COMMANDES_MONDE.has('potager.recolter'));
   eq(r.creer({ proprietaire: A, partie: s }).ok, false, 'une seule fois');
+});
+
+test('la copie d\'une île en ligne garde son brouillard : le cercle de vue autour du point d\'apparition, pas l\'île entière (C17 : sa ferme est toute la carte)', () => {
+  const s = createNewGame('29', { nom: 'Île' });
+  toutVoir(s);   // (le propriétaire a tout vu en solo : son brouillard reste dans son navigateur)
+  const t = elaguer(JSON.parse(JSON.stringify(s)));
+  const W = farmTerrain(t).LARGEUR, ici = t.monde.ici;
+  assert(caseVue(t, ici) && !caseVue(t, ici + 40 * W) && !caseVue(t, 0), 'autour du point d\'apparition seulement');
 });
 
 test('axe E 1 : deux joueurs posent sur la même case : le premier arrivé l\'a, le second est refusé par le moteur', () => {

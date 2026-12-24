@@ -113,7 +113,7 @@ export function compteHtml() {
 }
 // E-2 : ses mondes en ligne (GET /mondes, lus à l'ouverture des Options), et mettre sa ferme en ligne (F.4 :
 // une copie de la partie solo, qui reste sur l'appareil). I9f : une île part en ligne tout entière (la ferme, ce qui est
-// pris dehors, les chemins, le port, les villageois, les commerces, la chronique) ; la fenêtre dit que la partie solo et
+// pris sur l'île, les chemins, le port, les villageois, les commerces, la chronique) ; la fenêtre dit que la partie solo et
 // l'île en ligne sont deux îles qui vivent chacune leur vie, et le propriétaire peut remettre la copie à jour depuis sa
 // partie solo (avec confirmation : elle remplace l'île en ligne pour tous ; le monde se sauvegarde d'abord). Son
 // brouillard part avec elle, dans ce navigateur (le monde ne le garde pas : js/ui/en-ligne.js, ferme-brouillard-<monde>).
@@ -124,7 +124,7 @@ function poidsCopieKo() {
   try { const vu = (state.monde && state.monde.vu) || ''; return Math.max(1, Math.round((JSON.stringify(state).length - String(vu).length) / 1024)); } catch (e) { return null; }
 }
 function mondesHtml() {
-  // (le jeu en ligne est suspendu, docs/jeu.md C19 : ILE.PARTIE.EN_LIGNE)
+  // (le jeu en ligne peut se fermer d'un réglage, docs/jeu.md C19 : ILE.PARTIE.EN_LIGNE)
   if (!enLigneOuvert()) return '<p class="muted">🌐 Le jeu en ligne est suspendu pour l\'instant.</p>';
   if (!mondesLus) { mondesLus = true; lireMondes(); }
   const ile = ileSolo();
@@ -136,7 +136,7 @@ function mondesHtml() {
   const ko = ile ? poidsCopieKo() : null;
   const deux = ile ? `<p class="muted" id="monde-deux-iles">🏝️ Ta partie solo et ton île en ligne sont deux îles : après la copie, chacune vit sa vie. Ce que vous faites en ligne ne revient pas dans ta partie solo, et ce que tu fais en solo ne part pas en ligne, sauf si tu remets la copie à jour (🔄).</p>` : '';
   const creer = enLigneIci ? '' : `<div class="row"><button class="btn primary" type="button" data-action="monde-creer"${miseEnLigne ? ' disabled' : ''}>${miseEnLigne ? 'Mise en ligne…' : ile ? '🌐 Mettre mon île en ligne' : '🌐 Mettre ma ferme en ligne'}</button></div>
-        <p class="muted">${ile ? `Une copie de ton île part en ligne : la ferme, ce que tu as pris et posé dehors, le port, les villageois et leurs liens, les commerces, la chronique${ko ? ` (≈ ${ko} Ko ; un monde en porte 256 au plus)` : ''}. Tes amis y viennent par invitation ; ta partie solo reste sur cet appareil, telle quelle.` : 'Une copie de ta ferme part en ligne, pour y construire à plusieurs ; ta partie solo reste sur cet appareil, telle quelle.'}</p>
+        <p class="muted">${ile ? `Une copie de ton île part en ligne : la ferme, ce que tu as bâti, pris et posé sur l'île, le port, les villageois et leurs liens, les commerces, la chronique${ko ? ` (≈ ${ko} Ko ; un monde en porte 256 au plus)` : ''}. Tes amis y viennent par invitation ; ta partie solo reste sur cet appareil, telle quelle.` : 'Une copie de ta ferme part en ligne, pour y construire à plusieurs ; ta partie solo reste sur cet appareil, telle quelle.'}</p>
         ${deux}`;
   // (I9f : sur une île, la mise en ligne et les deux îles d'abord, puis ses mondes ; une ferme d'avant, comme avant)
   const listeHtml = mondes === null ? '<p class="muted">Tes mondes en ligne…</p>' : liste || '<p class="muted">Pas encore de monde en ligne.</p>';

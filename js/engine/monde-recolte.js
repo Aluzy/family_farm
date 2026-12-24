@@ -396,7 +396,7 @@ export function recolterMonde(state, id, o = {}) {
 /* ---------- I9b : le geste d'un joueur d'une île partagée (la commande monde.recolter) ---------- */
 
 // Le contrôle d'une pièce sans le sol de sa région (docs/jeu.md, I9b : le choix du contrôle) : son identifiant se lit
-// (une sorte du monde qui se prend), son pied est sur la carte, hors du rectangle de la ferme. Que la pièce soit
+// (une sorte du monde qui se prend), son pied est sur la carte (hors du rectangle de la ferme, sauf sur l'île). Que la pièce soit
 // vraiment là (la région tirée de la graine) n'est pas revu : le joueur ne touche que ce que sa carte dessine, et
 // une pièce prise (ou cueillie) est refusée par le geste même (preparer : un doublon, un second joueur sur le même
 // arbre). Le même contrôle chez le monde et chez chaque joueur : la même réponse. → null, ou la raison.
@@ -405,7 +405,10 @@ export function refusPieceMonde(state, id) {
   if (!o || !o.regle) return 'Il n\'y a rien à prendre ici.';
   const T = farmTerrain(state), F = T.FERME;
   if (o.X < 0 || o.Y < 0 || o.X >= T.LARGEUR || o.Y >= T.HAUTEUR) return 'Il n\'y a rien à prendre ici.';
-  if (F && o.X >= F.X && o.Y >= F.Y && o.X < F.X + F.LARGEUR && o.Y < F.Y + F.HAUTEUR) return 'Il n\'y a rien à prendre ici.';
+  // (l'île est une seule grille, C17 : sa « ferme » couvre toute la carte, et ses pièces sont partout ; le rectangle
+  // ne compte que pour une ferme posée dans un monde plus grand)
+  const ileEntiere = F && F.LARGEUR >= T.LARGEUR && F.HAUTEUR >= T.HAUTEUR;
+  if (F && !ileEntiere && o.X >= F.X && o.Y >= F.Y && o.X < F.X + F.LARGEUR && o.Y < F.Y + F.HAUTEUR) return 'Il n\'y a rien à prendre ici.';
   return null;
 }
 
