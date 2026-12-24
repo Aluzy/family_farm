@@ -30,31 +30,36 @@
   --liane: url('assets/chargement_liane.png');
 }
 .chargement.fini { opacity: 0; pointer-events: none; }
+.chargement[hidden] { display: none; }
+.chargement.tout-de-suite { transition: none; }
 .chargement-fond { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 /* le logo (assets/logo.png, 90 × 45) agrandi sans lissage */
 .chargement-titre { position: relative; isolation: isolate; margin: 0; }
 .chargement-titre img { display: block; width: 270px; max-width: 80vw; height: auto; image-rendering: pixelated; }
 /* les lettres du logo et le plein de la jauge, irisés : le dégradé nacré qui défile, posé sur leurs seuls pixels
    (un masque : assets/chargement_lettres.png pour les lettres, le calque du plein de assets/chargement_liane.png
-   pour la jauge) en mode « color » : il change leur teinte et garde leur lumière. */
-.chargement-titre::after, .liane-plein::after {
-  content: ''; position: absolute; inset: 0;
-  background: var(--irise) 0 0 / 180px 100% repeat-x;
-  mix-blend-mode: color;
+   pour la jauge) en mode « color » : il change leur teinte et garde leur lumière. Le masque est fixe (.nacre), le
+   dégradé glisse dessous en transform : le navigateur l'anime sans la page, même quand le jeu se charge. */
+.nacre {
+  position: absolute; inset: 0; overflow: hidden; mix-blend-mode: color; pointer-events: none;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  animation: chargement-nacre 3s linear infinite;
 }
-.chargement-titre::after {
+.nacre > span {
+  position: absolute; top: 0; bottom: 0; left: -180px; width: calc(100% + 360px);
+  background: var(--irise) 0 0 / 180px 100% repeat-x;
+  animation: chargement-nacre 3s linear infinite; will-change: transform;
+}
+.chargement-titre .nacre {
   -webkit-mask-image: var(--lettres); mask-image: var(--lettres);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
 }
-.liane-plein::after {
+.liane-plein .nacre {
   -webkit-mask-image: var(--liane); mask-image: var(--liane);
   -webkit-mask-size: calc(450 * var(--u)) calc(30 * var(--u)); mask-size: calc(450 * var(--u)) calc(30 * var(--u));
   -webkit-mask-position: calc(-90 * var(--u)) 0; mask-position: calc(-90 * var(--u)) 0;
-  animation-direction: reverse;
 }
-@keyframes chargement-nacre { to { background-position: 180px 0; } }
+.liane-plein .nacre > span { animation-direction: reverse; }
+@keyframes chargement-nacre { from { transform: translateX(0); } to { transform: translateX(180px); } }
 /* Sous le logo, la liane fleurie (assets/chargement_liane.png, scripts/chargement/liane.py : 5 calques de 90 × 30) :
    le fond, le plein (montré de gauche à droite jusqu'à --plein pixels du dessin), les feuilles, et cinq cases de
    8 × 8 où un bouton s'ouvre en fleur quand la jauge l'atteint. --u : un pixel du dessin (3 px, moins sur un
@@ -80,7 +85,7 @@
 @keyframes liane-eclot { from { transform: scale(0.5); } 60% { transform: scale(1.2); } }
 /* le texte : la pervenche des lettres du logo, détachée de la houle */
 .chargement-texte { font-size: 20px; color: #b2bfff; text-shadow: 0 2px 0 #1b1030; }
-@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .chargement-titre::after, .liane-plein::after, .chargement-liane b[data-ouverte] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chargement { transition: none; } .nacre > span, .chargement-liane b[data-ouverte] { animation: none; } }
 </style>
 </head>
 <body>
@@ -91,23 +96,25 @@
      js/farm-stage.js ; l'image : scripts/chargement/liane.py). -->
 <div class="chargement" id="chargement" role="status" aria-live="polite">
   <canvas class="chargement-fond" aria-hidden="true"></canvas>
-  <div class="chargement-titre"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
+  <div class="chargement-titre"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"><span class="nacre"><span></span></span></div>
   <div class="chargement-liane" aria-hidden="true">
-    <i class="liane-fond"></i><i class="liane-plein"></i><i class="liane-feuilles"></i>
+    <i class="liane-fond"></i><i class="liane-plein"><span class="nacre"><span></span></span></i><i class="liane-feuilles"></i>
     <b style="--x:9"></b><b style="--x:26"></b><b style="--x:43"></b><b style="--x:60"></b><b style="--x:77"></b>
   </div>
   <div class="chargement-texte">Les fleurs s'ouvrent… <span id="chargement-pct">0 %</span></div>
 </div>
 <script>
 // Le chargement : avance(p) remplit la liane (elle ne recule jamais) et ouvre les fleurs qu'elle a
-// dépassées, fini() la remplit et efface l'écran. Sans fin au bout de 30 s (une erreur, une autre
-// carte), l'écran s'efface seul.
+// dépassées, fini() la remplit et efface l'écran ; montre() le remet, vide (le retour d'une absence : js/ui/loop.js
+// y rattrape le temps passé) ; retiens() le garde ouvert jusqu'à ce qu'on appelle la fonction rendue (le rattrapage
+// d'une absence au démarrage : la carte dessinée attend qu'il finisse). Sans fin au bout de 30 s (une erreur, une
+// autre carte), le premier s'efface seul, sauf s'il est retenu.
 (function () {
   var el = document.getElementById('chargement'), pct = document.getElementById('chargement-pct');
-  var liane = el.querySelector('.chargement-liane'), fleurs = liane.querySelectorAll('b'), fait = 0, parti = false;
+  var liane = el.querySelector('.chargement-liane'), fleurs = liane.querySelectorAll('b'), fait = 0, parti = false, minuterie = 0, retenu = 0, finVoulue = false;
   var PLEIN = 82;   // la jauge, en pixels du dessin (scripts/chargement/liane.py)
   function avance(p) {
-    p = Math.max(fait, Math.min(1, Number(p) || 0));
+    p = Math.max(fait, Math.min(retenu ? 0.95 : 1, Number(p) || 0));
     fait = p;
     var n = Math.round(p * PLEIN);
     liane.style.setProperty('--plein', n);
@@ -120,23 +127,40 @@
   }
   function fini() {
     if (parti) return;
-    parti = true;
+    if (retenu) { finVoulue = true; return; }
+    parti = true; finVoulue = false;
     avance(1);
-    setTimeout(function () {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(function () {
       el.classList.add('fini');
-      setTimeout(function () { fond.arrete(); el.remove(); }, 450);
+      minuterie = setTimeout(function () { el.hidden = true; fond.marche(false); }, 450);
     }, 100);
+  }
+  function montre() {
+    clearTimeout(minuterie);
+    parti = false; fait = 0; finVoulue = false;
+    for (var i = 0; i < fleurs.length; i++) fleurs[i].removeAttribute('data-ouverte');
+    avance(0);
+    // (tout de suite, sans fondu : la carte d'avant l'absence ne se voit pas)
+    el.classList.add('tout-de-suite');
+    el.hidden = false;
+    el.classList.remove('fini');
+    void el.offsetWidth;
+    el.classList.remove('tout-de-suite');
+    fond.marche(true);
   }
   // Le fond : une houle irisée, de longues vagues en biais qui traversent l'écran, calculée sur un canevas au
   // tiers de l'écran (un pixel du fond = 3 px, celui du dessin du logo) puis agrandie sans lissage. Par pixel,
   // ce qui ne bouge pas (la phase de départ, la teinte de départ, le voile des bords, la trame) est calculé une
   // fois ; à chaque image, trois sinus lus dans une table et la palette (8 teintes × 6 lumières, du soir prune
   // au reflet clair) en trame ordonnée 4 × 4. Environ 30 images par seconde, arrêté avec le chargement, figé si
-  // on réduit les animations.
-  var fond = (function () {
-    var cv = el.querySelector('.chargement-fond'), cx = cv && cv.getContext('2d');
-    if (!cx) return { arrete: function () {} };
-    var PX = 3, NH = 8, NL = 6, BASE = [43, 28, 71];
+  // on réduit les animations. Elle se dessine dans un Worker (OffscreenCanvas) quand le navigateur le permet : le
+  // jeu qui se charge (ses scripts, sa carte, le rattrapage d'une absence) occupe la page des secondes entières
+  // sur un téléphone, et la houle s'y figeait ; sinon dans la page, comme avant.
+  function houle(cv, calme) {
+    var cx = cv.getContext('2d');
+    if (!cx) return { taille: function () {}, marche: function () {} };
+    var NH = 8, NL = 6, BASE = [43, 28, 71];
     var ANNEAU = [[122, 60, 176], [165, 76, 192], [192, 90, 168], [255, 156, 230], [214, 162, 255], [169, 180, 255], [143, 220, 255], [90, 79, 200]];
     var PAL = new Uint32Array(NH * NL), h, l, i;
     for (h = 0; h < NH; h++) for (l = 0; l < NL; l++) {
@@ -149,10 +173,9 @@
     for (i = 0; i < SN; i++) SIN[i] = Math.sin(i / SN * 2 * Math.PI);
     var K = SN / (2 * Math.PI);
     function sin(a) { return SIN[(Math.floor(a * K) % SN + SN) % SN]; }
-    var W = 0, H = 0, img, pix, A, B, H0, V, D, raf = 0, prochain = 0, t0 = performance.now();
-    var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function prepare() {
-      W = Math.max(8, Math.ceil(innerWidth / PX)); H = Math.max(8, Math.ceil(innerHeight / PX));
+    var W = 0, H = 0, img, pix, A, B, H0, V, D, minute = 0, enMarche = false, t0 = performance.now();
+    function prepare(w, hh) {
+      W = w; H = hh;
       cv.width = W; cv.height = H;
       img = cx.createImageData(W, H); pix = new Uint32Array(img.data.buffer);
       var n = W * H;
@@ -181,21 +204,75 @@
       }
       cx.putImageData(img, 0, 0);
     }
-    function boucle(now) {
-      raf = requestAnimationFrame(boucle);
-      if (now < prochain) return;
-      prochain = now + 33;
-      dessine((now - t0) / 1000);
+    function boucle() {
+      if (!enMarche) return;
+      minute = setTimeout(boucle, 33);
+      dessine((performance.now() - t0) / 1000);
     }
-    prepare(); dessine(0);
-    if (!calme) raf = requestAnimationFrame(boucle);
-    function retaille() { prepare(); dessine((performance.now() - t0) / 1000); }
-    addEventListener('resize', retaille);
-    return { arrete: function () { cancelAnimationFrame(raf); removeEventListener('resize', retaille); } };
+    return {
+      taille: function (w, hh) { prepare(w, hh); dessine((performance.now() - t0) / 1000); },
+      marche: function (oui) {
+        clearTimeout(minute);
+        enMarche = !!oui && !calme;
+        if (enMarche) boucle();
+      },
+    };
+  }
+  // L'écran à l'écran : sa première image peinte, fond compris (celui du Worker ne s'accroche à la page qu'à une
+  // image de la page qui suit la sienne). pret(f) appelle f à ce moment : scripts/build-site.mjs n'y lance les
+  // scripts du jeu qu'alors, sinon leur premier long calcul figeait la houle avant même qu'elle paraisse.
+  var attendent = [], affichee = false;
+  function affiche() {
+    if (affichee) return;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (affichee) return;
+      affichee = true;
+      for (var i = 0; i < attendent.length; i++) setTimeout(attendent[i], 0);
+      attendent = [];
+    }); });
+  }
+  function pret(f) { if (affichee) setTimeout(f, 0); else attendent.push(f); }
+  setTimeout(function () { if (!affichee) { affichee = true; for (var i = 0; i < attendent.length; i++) attendent[i](); attendent = []; } }, 400);
+  var fond = (function () {
+    var cv = el.querySelector('.chargement-fond'), PX = 3;
+    var calme = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var taille = function () { return [Math.max(8, Math.ceil(innerWidth / PX)), Math.max(8, Math.ceil(innerHeight / PX))]; };
+    var envoie = null;
+    try {
+      if (cv.transferControlToOffscreen && typeof Worker === 'function' && typeof Blob === 'function' && window.URL && URL.createObjectURL) {
+        var code = 'var houle = ' + houle.toString() + ';\nvar h = null, dit = false;\nonmessage = function (e) { var d = e.data; if (!d || typeof d !== \'object\') return;' +
+          ' if (d.cv) h = houle(d.cv, d.calme); if (!h) return; if (d.w) h.taille(d.w, d.h); if (\'marche\' in d) h.marche(d.marche);' +
+          ' if (d.w && !dit) { dit = true; postMessage(\'pret\'); } };';
+        var w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        w.onmessage = function (e) { if (e.data === 'pret') affiche(); };
+        var off = cv.transferControlToOffscreen();
+        w.postMessage({ cv: off, calme: calme }, [off]);
+        envoie = function (m) { w.postMessage(m); };
+      }
+    } catch (e) { envoie = null; }
+    if (!envoie) {
+      var h = houle(cv, calme);
+      envoie = function (m) { if (m.w) h.taille(m.w, m.h); if ('marche' in m) h.marche(m.marche); };
+      affiche();
+    }
+    var t = taille();
+    envoie({ w: t[0], h: t[1], marche: true });
+    addEventListener('resize', function () { if (!el.hidden) { var u = taille(); envoie({ w: u[0], h: u[1] }); } });
+    return { marche: function (oui) { if (oui) { var u = taille(); envoie({ w: u[0], h: u[1], marche: true }); } else envoie({ marche: false }); } };
   })();
-  window.Chargement = { avance: avance, fini: fini };
+  function retiens() {
+    var fait1 = false;
+    retenu++;
+    return function () {
+      if (fait1) return;
+      fait1 = true;
+      retenu--;
+      if (!retenu && finVoulue) fini();
+    };
+  }
+  window.Chargement = { avance: avance, fini: fini, montre: montre, retiens: retiens, pret: pret, ouvert: function () { return !el.hidden && !parti; } };
   avance(0.04);
-  setTimeout(fini, 30000);
+  minuterie = setTimeout(fini, 30000);
 })();
 </script>
 <!-- La feuille du jeu, demandée seulement maintenant : l'écran de chargement, au-dessus, s'affiche sans

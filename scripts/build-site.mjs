@@ -225,6 +225,28 @@ const stamp = (page, src) => src.replace(/(<(?:script[^>]*\bsrc|link[^>]*\bhref)
   return `${before}${ref}?v=${fingerprint(file)}${after}`;
 });
 html = stamp('jeu.html', html);
+/* les scripts du jeu (le suivi, Phaser, la table des empreintes, la carte, le jeu) : demandés tout de suite
+   (<link rel="preload">), mais lancés après la première image de l'écran de chargement (window.Chargement.pret,
+   jeu.html). En balises <script> au bas
+   de la page, le navigateur les exécutait avant de rien peindre : sur un téléphone, une seconde d'écran blanc ou
+   figé. Insérés un par un (async = false), ils gardent leur ordre. */
+const SCRIPTS_DU_JEU = /(?:<script src="[^"]+"><\/script>\s*)+(?=<\/body>)/;
+const blocDuJeu = html.match(SCRIPTS_DU_JEU);
+if (!blocDuJeu) errors.push('jeu.html : les balises <script src="…"> du jeu sont attendues à la fin de la page');
+else {
+  const srcs = [...blocDuJeu[0].matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+  html = html.replace(SCRIPTS_DU_JEU, `${srcs.map((s) => `<link rel="preload" as="script" href="${s}">`).join('\n')}
+<script>
+// (scripts/build-site.mjs : les scripts du jeu après la première image de l'écran de chargement, dans l'ordre)
+(function () {
+  var l = ${JSON.stringify(srcs)};
+  function lance() { for (var i = 0; i < l.length; i++) { var e = document.createElement('script'); e.src = l[i]; e.async = false; document.body.appendChild(e); } }
+  if (window.Chargement && window.Chargement.pret) window.Chargement.pret(lance);
+  else requestAnimationFrame(function () { setTimeout(lance, 0); });
+})();
+</script>
+`);
+}
 if (/type="module"/.test(html)) errors.push('jeu.html : il reste un <script type="module"> après le regroupement');
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));

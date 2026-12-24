@@ -152,9 +152,8 @@ function direCompagnon(d) {
 }
 
 export function frame(now) {
-  // (une longue absence se rattrape par tranches, une par image, derrière son écran : rien d'autre ne tourne)
+  // (une longue absence se rattrape par tranches, derrière l'écran de chargement : rien d'autre ne tourne)
   if (rattrapage) {
-    avancerRattrapage();
     lastFrameTime = null;
     accumulatorMs = 0;
     return;
@@ -220,19 +219,25 @@ function veiller(ticked) {
   watchLevels(); // version 1.7 : après l'écran de fin de chapitre
 }
 
-/* ---------- Lot 11 : rattrapage hors-ligne et écran « Pendant ton absence… » ---------- */
+/* ---------- Lot 11 : rattrapage hors-ligne, derrière l'écran de chargement ---------- */
 
 // Simule le temps écoulé depuis simulatedAt (plafonné par le moteur), garde le
 // bilan pour l'écran d'absence s'il dépasse HORS_LIGNE.ECRAN_S, puis sauvegarde.
 // Une horloge qui recule (réglage de l'appareil) ne rattrape rien.
-// Au-delà de RATTRAPAGE_D_UN_COUP_S secondes d'absence, le rattrapage se fait par tranches de RATTRAPAGE_TRANCHE_MS,
-// une par image (le perf, niveau 2 : huit heures, ≈ 0,4 s sur un ordinateur, figeaient la page bien plus longtemps
-// sur un téléphone) ; en dessous, d'un coup, comme avant.
+// Au-delà de RATTRAPAGE_D_UN_COUP_S secondes d'absence, le rattrapage se fait par tranches de RATTRAPAGE_TRANCHE_MS
+// (le perf, niveau 2 : huit heures, ≈ 0,4 s sur un ordinateur, figeaient la page bien plus longtemps sur un
+// téléphone), derrière l'écran de chargement du jeu (jeu.html, window.Chargement) : au démarrage il est déjà là et
+// attend la fin du rattrapage ; au retour sur un onglet resté caché, il revient, vide, et sa liane se remplit avec
+// l'absence simulée. Son fond et ses reflets s'animent hors de la page (un Worker, le compositeur) : les tranches
+// peuvent être longues, et elles s'enchaînent sans attendre les images (un MessageChannel : la page dessine entre
+// deux s'il le faut, sans régler leur cadence). En dessous, d'un coup, comme avant (quelques millisecondes : pas
+// d'écran).
 const RATTRAPAGE_D_UN_COUP_S = 300;
-const RATTRAPAGE_TRANCHE_MS = 8;
+const RATTRAPAGE_TRANCHE_MS = 150;
 let rattrapage = null;
 /** Une longue absence est-elle en train d'être rattrapée (les gestes et le clavier attendent) ? */
 export const rattrapageEnCours = () => !!rattrapage;
+const ecranDeChargement = () => (typeof window !== 'undefined' && window.Chargement) || null;
 
 export function catchUp(wall = Date.now()) {
   if (enLigne) { simulatedAt = wall; return null; }   // (E-2 : en ligne, pas de rattrapage : le monde est figé)
@@ -245,46 +250,59 @@ export function catchUp(wall = Date.now()) {
     absence.avancer();
     return finirRattrapage(absence.bilan());
   }
+  // L'écran de chargement : encore ouvert (le démarrage), il attend la fin du rattrapage ; parti (un retour), il
+  // revient et c'est le rattrapage qui le remplit puis le retire.
+  const C = ecranDeChargement();
+  let retour = false, liberer = null;
+  if (C) {
+    retour = !C.ouvert();
+    if (retour) C.montre();
+    liberer = C.retiens();
+  }
   // (sauvegardée en route, la partie garde l'heure jusqu'où elle est simulée : relue, elle rattrape le reste)
-  rattrapage = { absence, fin: wall, total: Math.max(1, absence.resteMs()) };
+  rattrapage = { absence, fin: wall, total: Math.max(1, absence.resteMs()), retour, liberer };
   simulatedAt = wall - absence.resteMs();
-  montrerRattrapage();
+  trancheSuivante();
   return null;
+}
+// (une tranche par message : sans attendre l'image suivante, après ce que la page a d'autre à faire)
+const canalDesTranches = typeof MessageChannel === 'function' ? new MessageChannel() : null;
+if (canalDesTranches) canalDesTranches.port1.onmessage = () => { if (rattrapage) avancerRattrapage(); };
+function trancheSuivante() {
+  if (canalDesTranches) canalDesTranches.port2.postMessage(0);
+  else setTimeout(() => { if (rattrapage) avancerRattrapage(); }, 0);
 }
 
 function avancerRattrapage() {
-  const { absence, fin, total } = rattrapage;
+  const { absence, fin, total, retour, liberer } = rattrapage;
   const limite = performance.now() + RATTRAPAGE_TRANCHE_MS;
   const fini = absence.avancer(() => performance.now() < limite);
   simulatedAt = fin - absence.resteMs();
-  if (!fini) { montrerRattrapage(1 - absence.resteMs() / total); return; }
+  const C = ecranDeChargement();
+  if (!fini) {
+    if (C && retour) C.avance(0.9 * (1 - absence.resteMs() / total));
+    trancheSuivante();
+    return;
+  }
   rattrapage = null;
-  // (simulée jusqu'au début du rattrapage : le temps passé depuis, devant son écran ou page cachée, se rattrape à
+  // (simulée jusqu'au début du rattrapage : le temps passé depuis, derrière l'écran ou page cachée, se rattrape à
   // l'image suivante, comme une absence)
   simulatedAt = fin;
-  cacherRattrapage();
   finirRattrapage(absence.bilan());
+  if (liberer) liberer();
+  // (au retour, l'écran part quand la carte a pris l'heure d'après l'absence : une image plus tard)
+  if (C && retour) requestAnimationFrame(() => requestAnimationFrame(() => C.fini()));
 }
 
-// L'écran du rattrapage : par-dessus tout, il prend les appuis ; sa barre avance avec l'absence simulée.
-function montrerRattrapage(part = 0) {
-  let el = document.getElementById('rattrapage');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'rattrapage';
-    el.className = 'rattrapage';
-    el.setAttribute('role', 'status');
-    el.innerHTML = '<p>⏳ Pendant ton absence…</p><div class="rattrapage-barre"><span></span></div>';
-    document.body.appendChild(el);
-  }
-  el.querySelector('.rattrapage-barre span').style.width = `${Math.round(part * 100)}%`;
-}
-function cacherRattrapage() {
-  const el = document.getElementById('rattrapage');
-  if (el) el.remove();
-}
-// (le clavier attend aussi : Échap, la carte, le livre)
+// (le clavier attend aussi : Échap, la carte, le livre ; les appuis, l'écran de chargement les prend)
 window.addEventListener('keydown', (e) => { if (rattrapage) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+// Au retour sur l'onglet, l'écran de chargement vient avant la première image : la carte d'avant l'absence ne se
+// montre pas.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || enLigne || rattrapage) return;
+  const wall = Date.now();
+  if (wall - simulatedAt > RATTRAPAGE_D_UN_COUP_S * 1000) catchUp(wall);
+});
 
 function finirRattrapage(report) {
   // Les préparations terminées et les alertes sont dans le bilan : pas de notification en rafale.

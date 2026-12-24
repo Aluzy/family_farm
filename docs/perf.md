@@ -680,18 +680,42 @@ chacune refaisant les postes des autres. Le cache des postes (`postesDe`) a une 
 y est comptée, pas désignée, et un cache plus grand change le jeu (vérifié) ; il reste à 64 entrées tant que sa clé
 n'est pas exacte.
 
-## Le moteur, niveau 2 de l'audit : l'absence par tranches, les postes par partie (2026-12-24)
+## Le moteur, niveau 2 de l'audit : l'absence derrière l'écran de chargement, les postes par partie (2026-12-24)
 
-**L'absence par tranches.** Au retour sur la page, le temps passé (jusqu'à 8 h) se rattrapait d'un bloc : ≈ 0,45 s
-avec 15 villageois sur un ordinateur, la page figée bien plus longtemps sur un téléphone. Au-delà de 5 minutes
-d'absence (`RATTRAPAGE_D_UN_COUP_S`, `js/ui/loop.js`), il se fait par tranches de 8 ms, une par image
-(`absenceParTranches`, `js/engine/offline.js`), derrière un écran « Pendant ton absence… » et sa barre. Pendant ce
-temps, ni le pas de la page, ni les veilleurs, ni les gestes (l'écran prend les appuis), ni le clavier. Sauvegardée en
-route, la partie garde l'heure jusqu'où elle est simulée. Les mêmes pas dans le même ordre : la même partie et le même
-bilan qu'en une fois (tests/engine/village-lots.test.mjs).
+**L'absence par tranches, derrière l'écran de chargement.** Au retour sur la page, le temps passé (jusqu'à 8 h) se
+rattrapait d'un bloc : ≈ 0,45 s avec 15 villageois sur un ordinateur, la page figée bien plus longtemps sur un
+téléphone. Au-delà de 5 minutes d'absence (`RATTRAPAGE_D_UN_COUP_S`, `js/ui/loop.js`), il se fait par tranches de
+150 ms (`absenceParTranches`, `js/engine/offline.js`), enchaînées par un `MessageChannel` sans attendre les images,
+derrière l'écran de chargement du jeu (`window.Chargement`, jeu.html), pas d'écran à part :
 
-**La mesure** (Node, 15 villageois, 8 h) : une page qui tournait, 43 tranches de 8,2 ms au plus, au lieu d'un bloc de
-≈ 480 ms. Au chargement, le premier pas, les calculs gardés encore vides, prend ≈ 120 ms ; les suivants, 8 ms.
+- au démarrage, l'écran est déjà là ; le rattrapage le retient (`retiens()`) : la carte dessinée attend qu'il finisse ;
+- au retour sur un onglet resté caché, il revient tout de suite (`montre()`, au `visibilitychange`, avant la première
+  image : la carte d'avant l'absence ne se montre pas), sa liane se remplit avec l'absence simulée, et il part une
+  image après la fin.
+
+Pendant ce temps, ni le pas de la page, ni les veilleurs, ni les gestes (l'écran prend les appuis), ni le clavier.
+Sauvegardée en route, la partie garde l'heure jusqu'où elle est simulée. Les mêmes pas dans le même ordre : la même
+partie et le même bilan qu'en une fois (tests/engine/village-lots.test.mjs). Des tranches de 8 ms, une par image,
+redessinaient la carte derrière l'écran entre chacune : au démarrage avec 8 h d'absence (CPU ×4), 16,8 s au lieu de
+11,4 s ; à 150 ms, 11,5 s, comme d'un bloc.
+
+**L'écran de chargement ne se fige plus.** Il s'animait sur la page : chaque long calcul du chargement (les scripts,
+la création de la carte, le rattrapage) l'arrêtait. Au démarrage (CPU ×4, 15 villageois, 8 h d'absence), la houle
+restait figée jusqu'à 2,4 s d'un coup. Maintenant :
+
+- la houle se dessine dans un Worker (`OffscreenCanvas`, le même code ; dans la page si le navigateur ne le permet
+  pas) ;
+- les reflets nacrés du logo et de la liane glissent en `transform` (le compositeur les anime seul) ;
+- le site construit (`scripts/build-site.mjs`) ne lance les scripts du jeu (Phaser, la carte, le jeu) qu'après la
+  première image de l'écran, fond compris (`Chargement.pret`). Ils sont demandés dès le début
+  (`<link rel="preload">`). Avant, le navigateur les exécutait avant de rien peindre, et le Worker n'accroche son
+  image à la page qu'à une image de la page.
+
+Mesure : de la première image au départ de l'écran, la houle ne s'arrête jamais plus de 43 ms (30 images par
+seconde), même pendant des calculs de 1,4 s. La liane, elle, avance entre deux calculs.
+
+**La mesure du rattrapage seul** (Node, 15 villageois, 8 h) : ≈ 480 ms en tout, soit quatre tranches sur un
+ordinateur, une vingtaine sur un téléphone. Le premier pas, les calculs gardés encore vides, prend ≈ 120 ms.
 
 **Les postes par partie.** Le cache des postes (`postesDe`, `js/engine/taches.js`) était partagé entre toutes les parties
 en mémoire : deux parties aux mêmes blocs (en ligne, la confirmée et la locale ; une partie d'essai) se prêtaient leurs
