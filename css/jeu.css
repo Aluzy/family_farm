@@ -1701,7 +1701,6 @@ body .didac-bulle:not(.haut):not(.reduite) { bottom: calc(76px + env(safe-area-i
 @keyframes ile-fleche { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 -9px; } }
 @keyframes ile-fleche-haut { 0%, 100% { translate: 0 2px; } 50% { translate: 0 9px; } }
 @media (prefers-reduced-motion: reduce) { .ile-fleche { animation: none; } }
-.accueil-depart .btn { min-width: 130px; min-height: 48px; font-size: 18px; }
 .didac-lueur { /* ce que le didacticiel montre sans le faire toucher (les graines offertes) : la même lueur */
   border-radius: 10px;
   animation: didac-ring 2s ease-in-out infinite;
@@ -2307,23 +2306,12 @@ main .ancre { scroll-margin-top: 150px; }
 
 .setup-graine { margin-top: 4px; }
 .story-modal p { line-height: 1.5; }
-/* L'accueil d'une nouvelle partie (js/ui/depart.js) : une fenêtre de dialogue, une question
-   par écran ; la flèche en bas à droite passe à l'écran suivant. */
+/* L'accueil d'une nouvelle partie (js/ui/depart.js) : ses écrans, dans leurs cadres (plus bas, .accueil-cadre) ; la
+   flèche en bas à droite passe à l'écran suivant. */
 .accueil-modal { position: relative; max-width: 380px; padding-bottom: 60px; }
 .modal .accueil-texte { margin: 4px 0 12px; line-height: 1.5; }
-.accueil-reglage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .accueil-choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .accueil-choix .btn { min-width: 96px; }
-.accueil-champ { width: 100%; }
-/* un champ et sa flèche sur une ligne (js/ui/depart.js, ligne) : le clavier d'un téléphone ne la cache pas */
-/* Le choix du personnage : tous visibles d'un coup, dessinés deux fois plus gros (64 px) ; la case
-   ne garde que la largeur du personnage (les marges transparentes de .perso-px la débordent). */
-/* Un écran de choix du personnage : la fenêtre ne défile pas (la flèche, posée en bas d'elle, défilerait avec la grille
-   et finirait sur les personnages), elle tient dans l'écran ; la grille prend la place qui reste et défile seule. Un
-   texte agrandi (la taille du texte d'Android, que suit le navigateur intégré de Messenger) lui prend de la place,
-   sans rien cacher. */
-.accueil-portrait .perso-px { --s: 128px; } /* en grand, vivant (js/ui/depart.js) */
-/* L'écran « Personnaliser » (chantier « couches ») : le portrait reste en vue, les choix défilent sous lui. */
 /* La fenêtre « Modifier » d'un membre : l'aperçu reste en haut quand on descend dans « Personnaliser » (et le bouton
    « 🎨 Apparence » de la fiche y amène, sous l'aperçu). */
 .member-modal .member-preview { position: sticky; top: -20px; z-index: 1; }
@@ -2360,44 +2348,71 @@ main .ancre { scroll-margin-top: 150px; }
 }
 .accueil-retour:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .accueil-suite span { animation: none; } }
-/* La bienvenue : le logo (assets/logo.png, 90 × 45) en pixels triplés, le mot d'accueil. */
-.accueil-logo { display: flex; justify-content: center; margin: 4px 0 6px; }
-.accueil-logo img { width: 270px; max-width: 100%; height: auto; image-rendering: pixelated; }
-.modal .accueil-bienvenue-texte { text-align: center; font-size: 24px; }
-.accueil-bienvenue .accueil-reglage { min-height: 8px; }
-.accueil-nom { margin: 0; text-align: center; }
-/* « Personnaliser » : le cadre de l'armoire ouverte (css de .stage-window.cadre-armoire, js/ui/armoire.js) — la
-   corniche et son titre, le fond de noyer qui s'allonge sous les étagères (il défile), le tiroir et les pieds. */
-.modal.accueil-armoire {
+/* L'accueil d'une nouvelle partie dans ses cadres dessinés (scripts/ui/accueil.py, js/ui/depart.js), comme les fenêtres
+   des blocs : le haut (le titre s'y pose), le corps qui s'allonge sous le contenu (il défile), le bas. La bienvenue :
+   la façade de l'armoire ; l'armoire ouverte ; le bateau : le cadre de la barre. */
+.modal.accueil-cadre {
   display: flex; flex-direction: column; width: 344px; max-width: 100%; max-height: min(92vh, 860px); max-height: min(92dvh, 860px);
   padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none;
   filter: drop-shadow(0 6px 6px rgba(20, 10, 4, 0.5)); image-rendering: pixelated;
   --text: #f8ead0; --text-muted: #e0c8a0; --ombre-texte: #1c0d06; color: var(--text);
 }
-.modal-backdrop:has(.accueil-armoire) .modal { border-radius: 0; }
-.accueil-armoire-haut {
-  flex: none; height: 100px; box-sizing: border-box; padding: 14px 14px 0 20px;
-  background: url('../assets/ui/armoire_haut.png') 0 0 / 344px 100px no-repeat;
+.modal-backdrop:has(.accueil-cadre) .modal { border-radius: 0; }
+.accueil-cadre-haut {
+  position: relative; flex: none; height: var(--haut-h); box-sizing: border-box; padding: 14px 14px 0 20px;
+  background: var(--haut) 0 0 / 344px var(--haut-h) no-repeat;
 }
-.modal .accueil-armoire-haut h2 { margin: 0; color: var(--text); text-shadow: 0 2px 0 var(--ombre-texte), 1px 0 0 var(--ombre-texte); }
-.accueil-armoire-corps {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-  padding: 4px 18px 6px; background: url('../assets/ui/armoire_corps.png') 0 100% / 344px 48px repeat-y;
+.accueil-cadre-corps {
+  position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: 4px var(--marge, 18px) 6px; background: var(--corps) 0 100% / 344px 48px repeat-y;
   text-shadow: 0 1px 0 var(--ombre-texte);
 }
-.accueil-armoire-corps::-webkit-scrollbar { display: none; }
-.accueil-armoire-bas { flex: none; height: 88px; background: url('../assets/ui/armoire_bas.png') 0 0 / 344px 88px no-repeat; }
-.accueil-armoire :is(.muted, .hint) { color: var(--text-muted); }
-.accueil-armoire .btn {
+.accueil-cadre-corps::-webkit-scrollbar { display: none; }
+.accueil-cadre-bas { flex: none; height: var(--bas-h); background: var(--bas) 0 0 / 344px var(--bas-h) no-repeat; }
+.modal.accueil-cadre h2 { margin: 0; color: var(--text); text-shadow: 0 2px 0 var(--ombre-texte), 1px 0 0 var(--ombre-texte); }
+.accueil-cadre :is(.muted, .hint) { color: var(--text-muted); }
+.accueil-cadre .btn {
   min-height: 40px; padding: 0 12px; border: 2px solid #1c0d06; border-radius: 6px;
   background: #d6a84a; color: #2a1608; text-shadow: none; box-shadow: inset 2px 2px 0 #f4d488, inset -2px -2px 0 #8a5a1c;
 }
-.accueil-armoire .btn.primary { background: #f0c85a; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #9a6a1c; }
-.accueil-armoire .apparence-hasard { display: block; margin: 2px auto 0; }
+.accueil-cadre .btn.primary { background: #f0c85a; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #9a6a1c; }
+.accueil-cadre .alert { margin: 6px 0 0; }
+.accueil-cadre .accueil-suite span { border-left-color: #f0c85a; }
+.accueil-cadre .accueil-retour span { border-right-color: #f0c85a; }
+.accueil-cadre .accueil-cadre-corps .accueil-suite { right: 20px; }
+.accueil-cadre .accueil-cadre-corps .accueil-retour { left: 20px; }
+.cadre-bienvenue {
+  --haut: url('../assets/ui/accueil_haut.png'); --haut-h: 68px;
+  --corps: url('../assets/ui/accueil_corps.png'); --bas: url('../assets/ui/accueil_bas.png'); --bas-h: 44px; --marge: 26px;
+}
+.cadre-bienvenue .accueil-cadre-corps { padding-bottom: 48px; text-align: center; }
+.accueil-logo { display: flex; justify-content: center; margin: 0 0 6px; }
+.accueil-logo img { width: 270px; max-width: 100%; height: auto; image-rendering: pixelated; }
+.modal .accueil-bienvenue-texte { margin: 0; text-align: center; font-size: 24px; }
+.cadre-armoire {
+  --haut: url('../assets/ui/armoire_haut.png'); --haut-h: 100px;
+  --corps: url('../assets/ui/armoire_corps.png'); --bas: url('../assets/ui/armoire_bas.png'); --bas-h: 88px;
+}
+.cadre-armoire .apparence-hasard { display: block; margin: 2px auto 0; }
+.cadre-armoire .accueil-actions { margin: 8px 0 2px; }
+.cadre-bateau {
+  --haut: url('../assets/ui/bateau_haut.png'); --haut-h: 124px;
+  --corps: url('../assets/ui/bateau_corps.png'); --bas: url('../assets/ui/bateau_bas.png'); --bas-h: 60px; --marge: 26px;
+}
+.cadre-bateau .accueil-cadre-corps { padding-bottom: 52px; text-align: center; }
+.cadre-bateau .accueil-texte { margin: 8px 0 14px; }
+.accueil-lancer { min-height: 48px; font-size: 18px; }
 .accueil-prenom { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
 .accueil-prenom input { flex: 1; min-width: 0; color: #2a1608; background: #f8ead0; border: 2px solid #1c0d06; text-shadow: none; }
-.accueil-armoire-actions { margin: 8px 0 2px; }
-.accueil-armoire .alert { margin: 6px 0 0; }
+/* L'armoire fermée, seule au milieu de l'écran (sans cadre) : un appui l'ouvre ; elle se soulève sous le doigt. */
+.modal.cadre-nu { align-items: center; text-align: center; }
+.cadre-nu .accueil-texte { margin: 0 0 12px; text-shadow: 0 2px 0 var(--ombre-texte), 1px 0 0 var(--ombre-texte); }
+.accueil-armoire-fermee { padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.15s ease-out; }
+.accueil-armoire-fermee img { display: block; width: 192px; height: 300px; image-rendering: pixelated; }
+.accueil-armoire-fermee:hover, .accueil-armoire-fermee:focus-visible { transform: translateY(-3px); outline: none; filter: brightness(1.08); }
+.accueil-armoire-fermee:active { transform: translateY(0); }
+.accueil-nu-bas { position: relative; width: 100%; height: 52px; }
+@media (prefers-reduced-motion: reduce) { .accueil-armoire-fermee { transition: none; } }
 
 .starter-row {
   display: flex;

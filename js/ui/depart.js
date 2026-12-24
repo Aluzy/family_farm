@@ -11,7 +11,7 @@ import { escapeHtml } from '../engine/format.js';
 import { state } from './store.js';
 import { persistState } from './storage.js';
 import { applyResult } from './game-actions.js';
-import { apparenceAuHasard, apparenceChoixHtml, appliquerChoixApparence, persoHtml } from './famille.js';
+import { apparenceAuHasard, apparenceChoixHtml, appliquerChoixApparence } from './famille.js';
 import { apparenceDuCatalogue, apparencesPretes, chargerApparences, donneesApparence, plancheApparence } from './apparence.js';
 import { VUES, figureHtml } from './armoire.js';
 import { notify } from './toasts.js';
@@ -68,16 +68,16 @@ export function renderStarterCards() {
     </div>`;
 }
 
-/* -- l'accueil d'une nouvelle partie : trois écrans -- */
+/* -- l'accueil d'une nouvelle partie : quatre écrans -- */
 
 // Une nouvelle partie commence toujours seule (docs/jeu.md, « Le départ ») : la famille arrivera plus tard par le
-// bateau. L'accueil a trois écrans :
-//   1. « bienvenue » : le logo, le mot de bienvenue (VILLAGE.DEPART.PHRASE), « Suivant » ;
-//   2. « avatar » : le personnage (tiré de la graine, js/engine/depart-ile.js familleSeule), « Personnaliser » et
-//      « Lancer l'aventure » ;
-//   3. « personnaliser » : dans le cadre de l'armoire (js/ui/armoire.js, css/jeu.css .accueil-armoire), le miroir où il
-//      marche, son prénom, puis chaque attribut (la peau, les yeux, la coiffure, la tenue…) ; « C'est moi ! » revient à
-//      l'avatar.
+// bateau. L'accueil a quatre écrans, chacun dans un cadre dessiné (scripts/ui/accueil.py, css/jeu.css .accueil-cadre) :
+//   1. « bienvenue » : la façade de l'armoire, le logo, le mot de bienvenue (VILLAGE.DEPART.PHRASE), la flèche ;
+//   2. « armoire » : l'armoire fermée ; on la touche, elle s'ouvre ;
+//   3. « personnaliser » : l'armoire ouverte (js/ui/armoire.js) : le miroir où le personnage (tiré de la graine,
+//      js/engine/depart-ile.js familleSeule) marche, son prénom, chaque attribut (la peau, les yeux, la coiffure, la
+//      tenue…) ; « Valider » ;
+//   4. « bateau » : le cadre de la barre, « Lancer l'aventure ».
 // Le nom de l'île est celui que la partie a reçu (nomIlePropose, au départ : commencerNouveauDepart). Le prénom tapé
 // reste dans `accueil` (et passe par escapeHtml()) : jamais dans un attribut data-* ni dans tel().
 const accueil = {
@@ -98,18 +98,15 @@ function joueur() {
 }
 
 // La flèche en bas à droite : l'écran suivant ; la flèche ◀ en bas à gauche : l'écran d'avant.
-const fleche = (libelle = 'Suivant') => `<button type="button" class="accueil-suite" data-action="accueil-suite" aria-label="${libelle}" title="${libelle}"><span aria-hidden="true"></span></button>`;
+const fleche = () => '<button type="button" class="accueil-suite" data-action="accueil-suite" aria-label="Suivant" title="Suivant"><span aria-hidden="true"></span></button>';
 const retour = () => '<button type="button" class="accueil-retour" data-action="accueil-retour" aria-label="Retour" title="Retour"><span aria-hidden="true"></span></button>';
-// Le portrait en grand, vivant (il respire et cligne des yeux : css/jeu.css .accueil-portrait).
-const portrait = (j) => `<div class="accueil-portrait">${persoHtml(j.perso, false, '', 'accueil-joueur', j.apparence ? plancheApparence(j.apparence, false) : null)}</div>`;
 
-// L'écran « Personnaliser », dans le cadre de l'armoire : le miroir (la marche de face, de profil, de dos), le prénom,
-// les attributs sur les étagères.
+// L'armoire ouverte : le miroir (la marche de face, de profil, de dos), le prénom, les attributs sur les étagères.
 function personnaliserHtml() {
   const j = joueur(), P = DATA.FAMILLE.PROFIL;
   if (!apparencesPretes()) {
     chargerApparences(() => { if (accueil.etape === 'personnaliser') openSetupModal(); });
-    return '<p class="muted accueil-armoire-attente">Un instant…</p>';
+    return '<p class="muted">Un instant…</p>';
   }
   const d = { perso: j.perso, enfant: false, apparence: j.apparence || apparenceDuCatalogue(j.perso, false) };
   const planche = d.apparence ? plancheApparence(d.apparence, false) : null;
@@ -120,8 +117,14 @@ function personnaliserHtml() {
     <div class="armoire-miroir">${figures}</div>
     <label class="accueil-prenom"><span>Prénom</span><input type="text" id="accueil-champ" class="member-input accueil-champ" maxlength="${P.PRENOM_MAX}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${escapeHtml(accueil.prenom)}"></label>
     <div class="armoire-choix">${apparenceChoixHtml({ perso: d.perso, enfant: false, apparence: j.apparence }, 'accueil-apparence')}</div>
-    <div class="accueil-choix accueil-armoire-actions">${rendre}<button type="button" class="btn primary" data-action="accueil-suite">✨ C'est moi !</button></div>`;
+    <div class="accueil-choix accueil-actions">${rendre}<button type="button" class="btn primary" data-action="accueil-suite">✓ Valider</button></div>`;
 }
+
+// Un cadre dessiné : son haut (le titre s'y pose), son corps qui s'allonge sous le contenu, son bas.
+const cadre = (haut, corps, bas = '') => `
+  <div class="accueil-cadre-haut">${haut}</div>
+  <div class="accueil-cadre-corps">${corps}</div>
+  <div class="accueil-cadre-bas">${bas}</div>`;
 
 // Un écran tactile (un téléphone, une tablette) : le curseur n'y va pas tout seul dans un champ, ce qui ouvrirait le
 // clavier par-dessus l'écran ; le joueur touche le champ quand il veut écrire.
@@ -131,33 +134,30 @@ export function openSetupModal() {
   const A = accueil;
   if (A.etape === 'bienvenue') tel('modal', 'setup');
   const erreur = `<p class="alert" id="setup-error" role="alert"${A.erreur ? '' : ' hidden'}>${escapeHtml(A.erreur)}</p>`;
-  if (A.etape === 'personnaliser') {
-    // (le cadre de l'armoire : la corniche et son titre, le fond de noyer qui s'allonge, le tiroir et les pieds)
-    openModal(`
-      <div class="accueil-armoire-haut"><h2 id="accueil-texte">Ton avatar</h2></div>
-      <div class="accueil-armoire-corps">${personnaliserHtml()}${erreur}</div>
-      <div class="accueil-armoire-bas"></div>`,
-    { labelledBy: 'accueil-texte', className: 'modal accueil-modal accueil-armoire', id: 'setup-modal', dismiss: false, focus: '.accueil-armoire-actions .btn.primary', preventScroll: true });
-  } else if (A.etape === 'avatar') {
-    const j = joueur();
-    openModal(`
-      <p class="accueil-texte" id="accueil-texte">Personnalise ton avatar et lance l'aventure !</p>
-      <div class="accueil-reglage">${portrait(j)}<p class="accueil-nom"><strong>${escapeHtml(j.prenom)}</strong></p>
-        <div class="accueil-choix accueil-depart"><button type="button" class="btn" data-action="accueil-modifier" data-qui="joueur">🎨 Personnaliser</button><button type="button" class="btn primary" data-action="setup-start">🏝️ Lancer l'aventure</button></div>
-        ${retour()}</div>${erreur}`,
-    { labelledBy: 'accueil-texte', className: 'modal bois accueil-modal accueil-avatar', id: 'setup-modal', dismiss: false, focus: '[data-action="setup-start"]' });
+  const ouvrir = (sorte, html, focus) => openModal(html, {
+    labelledBy: 'accueil-texte', className: `modal accueil-modal accueil-cadre cadre-${sorte}`, id: 'setup-modal', dismiss: false, focus, preventScroll: true,
+  });
+  if (A.etape === 'armoire') {
+    // (l'armoire fermée, seule au milieu de l'écran : un appui l'ouvre)
+    ouvrir('nu', `
+      <p class="accueil-texte" id="accueil-texte">Touche l'armoire pour choisir ton avatar</p>
+      <button type="button" class="accueil-armoire-fermee" data-action="accueil-modifier" aria-label="Ouvrir l'armoire"><img src="assets/ui/armoire_fermee.png" alt="" width="96" height="150"></button>
+      <div class="accueil-nu-bas">${retour()}</div>`, '.accueil-armoire-fermee');
+  } else if (A.etape === 'personnaliser') {
+    ouvrir('armoire', cadre('<h2 id="accueil-texte">Ton avatar</h2>', personnaliserHtml() + erreur), '.accueil-actions .btn.primary');
+  } else if (A.etape === 'bateau') {
+    ouvrir('bateau', cadre('', `<h2 id="accueil-texte">À la barre</h2>
+      <p class="accueil-texte">Ton bateau t'attend au port. Cap sur l'île, ${escapeHtml(joueur().prenom)} !</p>
+      <div class="accueil-choix"><button type="button" class="btn primary accueil-lancer" data-action="setup-start">🏝️ Lancer l'aventure</button></div>${erreur}${retour()}`), '[data-action="setup-start"]');
   } else {
-    openModal(`
+    ouvrir('bienvenue', cadre('', `
       <div class="accueil-logo"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
-      <p class="accueil-texte accueil-bienvenue-texte" id="accueil-texte">${escapeHtml(DATA.VILLAGE.DEPART.PHRASE)}</p>
-      <div class="accueil-reglage">${fleche()}</div>`,
-    { labelledBy: 'accueil-texte', className: 'modal bois accueil-modal accueil-bienvenue', id: 'setup-modal', dismiss: false, focus: '.accueil-suite' });
+      <p class="accueil-texte accueil-bienvenue-texte" id="accueil-texte">${escapeHtml(DATA.VILLAGE.DEPART.PHRASE)}</p>${fleche()}`), '.accueil-suite');
   }
   const input = document.getElementById('accueil-champ');
   if (input) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
     input.addEventListener('input', () => { accueil.prenom = input.value; });
-    if (!tactile() && A.etape === 'personnaliser' && A.focusPrenom) { A.focusPrenom = false; input.focus(); }
   }
 }
 
@@ -173,22 +173,22 @@ function refus(texte) {
   openSetupModal();
 }
 
-// « Suivant » (la bienvenue), « C'est moi ! » (le prénom vérifié, puis l'avatar).
+// La flèche (la bienvenue), « Valider » (l'armoire ouverte : le prénom vérifié, puis le bateau).
 function suiteAccueil() {
   const A = accueil;
-  if (A.etape === 'bienvenue') return allerA('avatar');
+  if (A.etape === 'bienvenue') return allerA('armoire');
   if (A.etape === 'personnaliser') {
     A.prenom = cleanFirstName(A.prenom);
     if (!validFirstName(A.prenom)) return refus(`Un prénom de 1 à ${DATA.FAMILLE.PROFIL.PRENOM_MAX} signes.`);
-    return allerA('avatar');
+    return allerA('bateau');
   }
   return undefined;
 }
 
 // La flèche ◀ : l'écran d'avant.
 function retourAccueil() {
-  if (accueil.etape === 'avatar') allerA('bienvenue');
-  else if (accueil.etape === 'personnaliser') suiteAccueil();
+  if (accueil.etape === 'armoire') allerA('bienvenue');
+  else if (accueil.etape === 'bateau') allerA('personnaliser');
 }
 
 // Appelée à chaque image : l'accueil revient tant que la famille n'est pas installée.
@@ -211,7 +211,7 @@ registerActions({
   },
   'accueil-suite': () => suiteAccueil(),
   'accueil-retour': () => retourAccueil(),
-  // « Personnaliser » : l'écran dans le cadre de l'armoire
+  // l'armoire fermée, touchée : elle s'ouvre
   'accueil-modifier': () => allerA('personnaliser'),
   'accueil-apparence': (target) => {
     const j = joueur();
@@ -237,10 +237,10 @@ registerActions({
 
 // (un choix de l'apparence refait la fenêtre : elle reste à l'étagère où était le joueur)
 function garderDefilement(f) {
-  const avant = document.querySelector('#setup-modal .accueil-armoire-corps');
+  const avant = document.querySelector('#setup-modal .accueil-cadre-corps');
   const y = avant ? avant.scrollTop : 0;
   f();
-  const apres = document.querySelector('#setup-modal .accueil-armoire-corps');
+  const apres = document.querySelector('#setup-modal .accueil-cadre-corps');
   if (apres) apres.scrollTop = y;
 }
 

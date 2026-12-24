@@ -91,8 +91,8 @@ try {
   const clic = async (sel) => { const b = page.locator(sel).first(); await b.waitFor({ state: 'visible', timeout: 15000 }); await b.click(); };
     // l'écran d'accueil du jeu (js/ui/ecran-titre.js) : Nouvelle partie
   await clic('#ecran-titre [data-titre="nouvelle"]');
-  // (l'accueil, toujours seul : la bienvenue, l'avatar, puis « Personnaliser » dans le cadre de l'armoire — une autre
-  // peau, le retour au début, le hasard, un autre haut, un prénom — et « Lancer l'aventure »)
+  // (l'accueil, toujours seul : la bienvenue, l'armoire fermée qu'on touche, l'armoire ouverte — une autre peau, le
+  // retour au début, le hasard, un autre haut, un prénom — puis « Valider » et le bateau : « Lancer l'aventure »)
   await clic('[data-action="accueil-suite"]');
   await clic('[data-action="accueil-modifier"]');
   await clic('[data-action="accueil-apparence"][data-champ="identite.peau"]:not(.active)');
@@ -100,7 +100,7 @@ try {
   await clic('[data-action="accueil-apparence-hasard"]');
   await clic('[data-action="accueil-apparence"][data-champ="tenue.haut.tissu"]:not(.active)');
   await page.locator('#accueil-champ').fill('Fumée');
-  await clic('.accueil-armoire-actions [data-action="accueil-suite"]');
+  await clic('.accueil-actions [data-action="accueil-suite"]');
   const depart = page.locator('[data-action="setup-start"]');
   await depart.waitFor({ state: 'visible', timeout: 15000 });
   await depart.click();

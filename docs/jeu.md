@@ -150,11 +150,12 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; les réglages : `FAMILLE`, `BONHEUR`.
 
 - **Le départ** (`js/ui/depart.js`, `js/engine/depart-ile.js`) : **toujours seul**, un adulte tiré de la graine.
-  L'accueil a trois écrans :
-  1. le logo et « Bienvenue sur Moon Bloom Village ! » (`VILLAGE.DEPART.PHRASE`), « Suivant » ;
-  2. son avatar, « 🎨 Personnaliser » et « 🏝️ Lancer l'aventure » ;
-  3. « Personnaliser » ouvre une fenêtre dans le cadre de l'armoire : le miroir où il marche, son prénom, son
-     apparence (la peau, les yeux, les cheveux, la tenue…) ; « C'est moi ! » revient à l'avatar.
+  L'accueil a quatre écrans, dans des cadres dessinés (`scripts/ui/accueil.py`) :
+  1. la façade de l'armoire : le logo, « Bienvenue sur Moon Bloom Village ! » (`VILLAGE.DEPART.PHRASE`), la flèche ;
+  2. l'armoire fermée : on la touche, elle s'ouvre ;
+  3. l'armoire ouverte : le miroir où il marche, son prénom, son apparence (la peau, les yeux, les cheveux, la
+     tenue…) ; « Valider » ;
+  4. le bateau (le cadre de la barre) : « 🏝️ Lancer l'aventure ».
 
   L'île garde le nom tiré de la graine. **La famille arrive plus tard, par le bateau, au niveau 5** du joueur (la
   mécanique reste à définir). On part avec **450 pièces** (`VILLAGE.DEPART.PIECES`), une tente (`ILE.PARTIE.INVENTAIRE`), sans nourriture :
