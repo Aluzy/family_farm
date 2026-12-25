@@ -124,9 +124,11 @@
     "//PLAGES": [
       "Les plages (plages) : la terre basse du rivage. LARGEUR : sa largeur (cases depuis la mer), qui varie le long",
       "  de la côte entre les deux bornes (0 : l'herbe ou la forêt descendent jusqu'à l'eau), selon un bruit",
-      "  (echelle). HAUTEUR_MAX : une case plus haute n'est jamais une plage."
+      "  (echelle). HAUTEUR_MAX : une case plus haute n'est jamais une plage. MIN : la plage fait tout le tour de l'île,",
+      "  au moins MIN cases de large (plageDuTour, après la végétation : elle n'en change pas les tirages). Une",
+      "  partie d'avant (une île sauvée sans « plage ») reçoit ce tour au chargement, sur la terre libre (plage.js)."
     ],
-    "PLAGES": { "LARGEUR": [0, 5], "echelle": 35, "HAUTEUR_MAX": 0.15 },
+    "PLAGES": { "LARGEUR": [0, 5], "MIN": 2, "echelle": 35, "HAUTEUR_MAX": 0.15 },
     "//POUSSE": [
       "Ce qui pousse sur l'île (vegetation, roches, quotasEspeces), d'après le catalogue (ESPECES). Chaque case tire au",
       "  plus une espèce, d'après les densités de son biome, de son sol et de ses conditions ; les cases sont tirées dans",

@@ -10,7 +10,7 @@
      grille.js     les outils de la grille (voisines, distances, flous, limiteur de pente, file de priorité) ;
      forme.js      la terre et la mer, le relief, l'humidité ;
      lacs.js       les lacs (creux naturels, lacs dessinés) ;
-     biomes.js     les biomes et les sols, les plages, la prairie du départ ;
+     biomes.js     les biomes et les sols, les plages, la prairie du départ, le tour de plage ;
      pousse.js     la végétation, les roches, les quotas d'espèces.
      vie.js        l'île en jeu (plate) : sa lecture, ses modifications (le sol, les plantes, la récolte), ses
                    nuits (la pousse, la repousse), les régions à repeindre ;
@@ -22,7 +22,7 @@
    fonctions appelées dans les boucles sur les cases (bruit2D, fbm, les tables du catalogue) n'allouent rien.
    ========================================================================== */
 
-import { biomes, plages, pointApparition } from './ile/biomes.js';
+import { biomes, plageDuTour, plages, pointApparition } from './ile/biomes.js';
 import { formeIle, humidite, relief } from './ile/forme.js';
 import { lacs } from './ile/lacs.js';
 import { quotasEspeces, roches, vegetation } from './ile/pousse.js';
@@ -91,6 +91,7 @@ export const ETAPES = Object.freeze([
   'pointApparition',
   'roches',
   'vegetation',
+  'plageDuTour',
   'quotasEspeces',
 ]);
 
@@ -105,6 +106,7 @@ const FAIRE = {
   vegetation,
   roches,
   quotasEspeces,
+  plageDuTour,
 };
 
 /**

@@ -14,6 +14,7 @@ import { DATA } from '../catalog.js';
 import { BIOMES, ILE, SOL_BIOME } from './reglages.js';
 import { depuisSauvegarde, versSauvegarde } from './sauvegarde.js';
 import { auLarge, casesChangeesDepuis, estEau, indice, noterCaseChangee, retirerObjet, retirerSemis } from './vie.js';
+import { poserPlageDuTour } from './plage.js';
 import { herbesParCase, toutesLesTouffes, touffesVisibles } from './herbes.js';
 
 const P = () => DATA.ILE.PARTIE;
@@ -41,6 +42,11 @@ export function ileDeLaPartie(state) {
   if (!ile) {
     ile = depuisSauvegarde(state.ile);
     vivantes.set(state.ile, ile);
+    // (une île d'avant le tour de plage : il est posé une fois, data/ile.json PLAGES)
+    if (!ile.plageTour) {
+      poserPlageDuTour(ile, state);
+      ile.plageTour = true;
+    }
   }
   return ile;
 }

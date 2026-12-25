@@ -131,8 +131,11 @@ test('la lande, la forêt et la prairie : chacune une bonne part de la terre', (
       compte.set(ch.biome[i], (compte.get(ch.biome[i]) ?? 0) + 1);
     }
     const part = (b) => (compte.get(BIOME[b]) ?? 0) / terre;
-    assert.ok(Math.abs(part('lande') - R.REPARTITION.lande) < 0.06, `${g} : lande ${part('lande').toFixed(2)}`);
-    assert.ok(Math.abs(part('foret') - R.REPARTITION.foret) < 0.06, `${g} : forêt ${part('foret').toFixed(2)}`);
+    // (la lande et la forêt : leur part de la terre hors plage, que le tour de plage prend sur la côte)
+    const interieur = terre - (compte.get(BIOME.plage) ?? 0);
+    const dedans = (b) => (compte.get(BIOME[b]) ?? 0) / interieur;
+    assert.ok(Math.abs(dedans('lande') - R.REPARTITION.lande) < 0.06, `${g} : lande ${dedans('lande').toFixed(2)}`);
+    assert.ok(Math.abs(dedans('foret') - R.REPARTITION.foret) < 0.06, `${g} : forêt ${dedans('foret').toFixed(2)}`);
     assert.ok(part('prairie') > 0.25, `${g} : prairie ${part('prairie').toFixed(2)}`);
     assert.ok(part('plage') > 0.01, `${g} : plage ${part('plage').toFixed(2)}`);
   }
