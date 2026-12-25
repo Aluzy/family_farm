@@ -101,7 +101,7 @@ def fruitiers():
 PLANCHES = {
     'nature_arbres': (6, 420, lambda: (veg('feuillu') + veg('bouleau') + hd('sapin', 'pin_hd.png', 42, 100 / 102) + veg('saule')
                                        + veg('pin_tordu') + veg('sapin_nain') + veg('arbre_pre')
-                                       + hd('arbre_clair', 'chene_hd.png', 96, 61 / 64) + veg('chataignier') + fruitiers())),
+                                       + hd('arbre_clair', 'chene_hd.png', 96, 99 / 102) + veg('chataignier') + fruitiers())),
     'nature_champignons': (16, 150, lambda: (veg('champignons') + veg('champignons_lumineux') + veg('champignon_blanc')
                                              + veg('champignon_jaune') + veg('champignon_bleu'))),
     'nature_sauvages': (10, 240, lambda: (hd('buisson_pre', 'buisson_hd.png', 44, 24 / 27) + veg('ronces') + veg('ajonc')

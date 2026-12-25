@@ -5,6 +5,7 @@
                coco), et la planche de référence du style (des cultures de la carte, des plats de l'inventaire) ;
   poissons/    les poissons du jeu (leurs icônes de 32 × 32) et des cases vides, chacune au nom d'une espèce à
                dessiner (l'étang, la mer, le fond) ;
+  chene/       le gabarit du grand chêne (le chêne clair) et ses références à la même échelle ;
   a_refaire/   les dessins de la carte qui ne viennent pas d'une planche générée (dessinés par les scripts de
                scripts/carte et scripts/batiments), par thème, chacun dans sa case avec son nom.
 
@@ -201,6 +202,7 @@ SEULS = [('puits.png', (0, 0, 50, 50), 'puits'), ('tente.png', None, 'tente'),
          ('tronc_creux.png', None, 'tronc_creux'), ('asperseur.png', (0, 0, 32, 28), 'asperseur'),
          ('poule.png', (0, 0, 16, 16), 'poule')]
 PAR_PAGE = 24
+COLONNES = 6
 K_REFAIRE = 3   # (3 px d'image pour 1 px du jeu, pour tous les dessins)
 
 
@@ -211,7 +213,9 @@ def theme_de(nom):
     return 'Dehors'
 
 
-def planches_a_refaire():
+def pages_a_refaire():
+    """Les pages des dessins à refaire : [(fichier, titre, [(nom, image)], largeur et hauteur d'une case)] ; la mise en
+    page que lit aussi le retour (retour_a_refaire.py)."""
     par = {t: [] for t, _ in THEMES}
     for n in A_REFAIRE:
         src = Image.open(os.path.join(ASSETS, f'meuble_{n}.png')).convert('RGBA')
@@ -224,27 +228,68 @@ def planches_a_refaire():
         objets = par[t]
         for k in range(0, len(objets), PAR_PAGE):
             lot = objets[k:k + PAR_PAGE]
-            cases = []
             # (une seule échelle pour toute la page : les tailles relatives du jeu restent)
             cw = max(200, max(src.width for _, src in lot) * K_REFAIRE + 30)
             ch = max(src.height for _, src in lot) * K_REFAIRE + 70
-            for n, src in lot:
-                def c(im, d, x, y, w, h, n=n, src=src):
-                    coller(im, src, x + 15, y + 12, w - 30, h - 62, k=K_REFAIRE)
-                    ecrire(d, x, y + h - 42, w, f'{n}\n{src.width} × {src.height} px', 13)
-                cases.append(c)
             suite = f' ({k // PAR_PAGE + 1})' if len(objets) > PAR_PAGE else ''
-            pages.append((f'{t.lower().replace("ê", "e")}{suite and "_" + str(k // PAR_PAGE + 1)}',
-                          grille(cases, 6, cw, ch, f'À refaire — {t}{suite} (×{K_REFAIRE}, la même échelle pour tous)')))
+            fichier = t.lower().replace('ê', 'e') + (f'_{k // PAR_PAGE + 1}' if suite else '')
+            pages.append((fichier, f'À refaire — {t}{suite} (×{K_REFAIRE}, la même échelle pour tous)', lot, cw, ch))
     return pages
 
 
+def planches_a_refaire():
+    out = []
+    for fichier, titre, lot, cw, ch in pages_a_refaire():
+        cases = []
+        for n, src in lot:
+            def c(im, d, x, y, w, h, n=n, src=src):
+                coller(im, src, x + 15, y + 12, w - 30, h - 62, k=K_REFAIRE)
+                ecrire(d, x, y + h - 42, w, f'{n}\n{src.width} × {src.height} px', 13)
+            cases.append(c)
+        out.append((fichier, grille(cases, COLONNES, cw, ch, titre)))
+    return out
+
+
+# ---------- le grand chêne ----------
+def planche_chene():
+    """Le gabarit du grand chêne (96 × 102 px du jeu, à l'échelle T) et ses références, à la même échelle : l'ancien
+    dessin, celui du script (scripts/carte/chene.py), un feuillu de la forêt."""
+    import sys
+    sys.path.insert(0, os.path.join(RACINE, 'scripts', 'carte'))
+    import planches_nature as P
+    nouveau = Image.open(os.path.join(ASSETS, 'chene_hd.png')).convert('RGBA')       # (définition double)
+    feuillus = [im for (_, _, im, _, _, _) in P.veg('feuillu')][:2]
+    cw, ch = 96 * T + 120, 102 * T + 90
+
+    def gabarit(im, d, x, y, w, h):
+        bw, bh = 96 * T, 102 * T
+        bx, by = x + (w - bw) // 2, y + 20
+        for k in range(1, 6):
+            d.line((bx + k * 16 * T, by, bx + k * 16 * T, by + bh), fill=(232, 232, 232, 255))
+        for k in range(1, 7):
+            d.line((bx, by + bh - k * 16 * T, bx + bw, by + bh - k * 16 * T), fill=(232, 232, 232, 255))
+        pointilles(d, bx, by, bx + bw, by + bh)
+        d.line((bx + bw // 2 - 30, by + bh - 3 * T, bx + bw // 2 + 30, by + bh - 3 * T), fill=(220, 120, 120, 255))
+        ecrire(d, x, y + h - 60, w, 'À DESSINER : le grand chêne, 96 × 102 px du jeu\n(6 cases de large) ; le pied sur le trait rouge')
+
+    def ref(src, k, nom):
+        def f(im, d, x, y, w, h):
+            coller(im, src, x + 30, y + 20, w - 60, 102 * T, k=k)
+            ecrire(d, x, y + h - 60, w, nom)
+        return f
+    cases = [gabarit, ref(nouveau, T // 2, 'Le dessin actuel (script)\nmême taille')]
+    for f in feuillus:
+        cases.append(ref(f, T, 'Un feuillu de la forêt\n(le style de la carte, même échelle)'))
+    return grille(cases, 2, cw, ch, f'Le grand chêne — à remplir (×{T} : 4 px d\'image pour 1 px du jeu)')
+
+
 def main():
-    for dossier in ('cocotier', 'poissons', 'a_refaire'):
+    for dossier in ('cocotier', 'poissons', 'a_refaire', 'chene'):
         os.makedirs(os.path.join(ICI, dossier), exist_ok=True)
     gabarit_cocotier().save(os.path.join(ICI, 'cocotier', 'gabarit.png'))
     references_cocotier().save(os.path.join(ICI, 'cocotier', 'references.png'))
     planche_poissons().save(os.path.join(ICI, 'poissons', 'gabarit.png'))
+    planche_chene().save(os.path.join(ICI, 'chene', 'gabarit.png'))
     for f in glob.glob(os.path.join(ICI, 'a_refaire', '*.png')):
         os.remove(f)
     pages = planches_a_refaire()
