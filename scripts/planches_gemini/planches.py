@@ -41,9 +41,11 @@ def pointilles(d, x0, y0, x1, y1, c=TRAIT, pas=6):
         d.line((x1, y, x1, min(y + pas, y1)), fill=c)
 
 
-def coller(im, src, x, y, w, h):
-    """`src` agrandi d'un facteur entier (pixels nets), centré en bas de la boîte (x, y, w, h)."""
-    k = max(1, min(w // src.width, h // src.height))
+def coller(im, src, x, y, w, h, k=None):
+    """`src` agrandi d'un facteur entier `k` (pixels nets ; par défaut, le plus grand qui tient), centré en bas de la
+    boîte (x, y, w, h). Sur une même planche, le même `k` pour tous : un petit objet n'est pas grossi plus qu'un grand
+    (il ne paraît pas plus détaillé qu'en jeu)."""
+    k = k or max(1, min(w // src.width, h // src.height))
     g = src.resize((src.width * k, src.height * k), Image.NEAREST)
     im.alpha_composite(g, (x + (w - g.width) // 2, y + h - g.height))
     return k
@@ -58,7 +60,7 @@ def ecrire(d, x, y, w, texte, t=15, c=ENCRE):
 
 def grille(cases, colonnes, cw, ch, titre=None):
     lignes = (len(cases) + colonnes - 1) // colonnes
-    haut = 40 if titre else 0
+    haut = (16 + 24 * len(titre.split('\n'))) if titre else 0
     im = Image.new('RGBA', (colonnes * cw + 1, lignes * ch + 1 + haut), FOND)
     d = ImageDraw.Draw(im)
     if titre:
@@ -99,6 +101,7 @@ def gabarit_cocotier():
 
 
 # (la planche du style : des cultures de la carte, à leur dernier stade, et des plats de l'inventaire)
+FIN = 4   # (assets/crops_hd.png est dessinée 4 fois plus fin que la case du jeu : à l'échelle T, elle reste telle quelle)
 CULTURES = [(0, 'Carottes'), (2, 'Tomates'), (4, 'Aubergines'), (5, 'Poivrons'), (9, 'Fraises'), (10, 'Blé'),
             (11, 'Tournesol'), (14, 'Cacao')]
 PLATS = ['burger', 'pizza', 'tarte_pommes', 'ratatouille', 'quiche_epinards', 'soupe_legumes', 'poulet_roti_ail',
@@ -121,18 +124,18 @@ def references_cocotier():
     for ligne, nom in CULTURES:
         src = derniere_case(planche, ligne, cw, ch)
         def c(im, d, x, y, w, h, src=src, nom=nom):
-            coller(im, src, x + 10, y + 10, w - 20, h - 50)
+            coller(im, src, x + 10, y + 10, w - 20, h - 50, k=T // FIN)
             ecrire(d, x, y + h - 32, w, nom)
         cases.append(c)
-    haut = grille(cases, 4, 260, 260, 'Le style du jeu — des cultures sur la carte (vue de haut à 45°)')
+    haut = grille(cases, 4, 240, 240, f'Le style du jeu, à la même échelle que le gabarit ({T} px d\'image pour 1 px du jeu) —\ndes cultures sur la carte (vue de haut à 45°)')
     cases = []
     for p in PLATS:
         src = Image.open(os.path.join(ASSETS, 'icones', f'hd_{p}.png')).convert('RGBA')
         def c(im, d, x, y, w, h, src=src, p=p):
-            coller(im, src, x + 20, y + 15, w - 40, h - 55)
+            coller(im, src, x + 20, y + 15, w - 40, h - 55, k=T)
             ecrire(d, x, y + h - 32, w, p.replace('_', ' '))
         cases.append(c)
-    bas = grille(cases, 6, 174, 200, 'Des plats de l\'inventaire (icônes 32 × 32)')
+    bas = grille(cases, 6, 170, 190, 'Des plats de l\'inventaire (icônes 32 × 32)')
     im = Image.new('RGBA', (max(haut.width, bas.width), haut.height + bas.height + 20), FOND)
     im.alpha_composite(haut, ((im.width - haut.width) // 2, 0))
     im.alpha_composite(bas, ((im.width - bas.width) // 2, haut.height + 20))
@@ -153,15 +156,15 @@ def planche_poissons():
     for p in POISSONS:
         src = Image.open(os.path.join(ASSETS, 'icones', f'hd_{p}.png')).convert('RGBA')
         def c(im, d, x, y, w, h, src=src, p=p):
-            coller(im, src, x + 20, y + 15, w - 40, h - 70)
+            coller(im, src, x + 20, y + 15, w - 40, h - 70, k=T)
             ecrire(d, x, y + h - 45, w, f'{NOMS[p]}\n(existe)', 14)
         cases.append(c)
     for nom, eau in NOUVEAUX:
         def c(im, d, x, y, w, h, nom=nom, eau=eau):
-            pointilles(d, x + (w - 160) // 2, y + 15, x + (w + 160) // 2, y + 175)
+            pointilles(d, x + (w - 32 * T) // 2, y + h - 70 - 32 * T, x + (w + 32 * T) // 2, y + h - 70)
             ecrire(d, x, y + h - 45, w, f'{nom}\n({eau})', 14)
         cases.append(c)
-    return grille(cases, 7, 220, 240, 'Les poissons — icônes 32 × 32 ; remplir les cases vides')
+    return grille(cases, 7, 220, 240, f'Les poissons — icônes 32 × 32 (×{T}, la même échelle pour tous) ; remplir les cases vides')
 
 
 # ---------- les dessins à refaire ----------
@@ -198,6 +201,7 @@ SEULS = [('puits.png', (0, 0, 50, 50), 'puits'), ('tente.png', None, 'tente'),
          ('tronc_creux.png', None, 'tronc_creux'), ('asperseur.png', (0, 0, 32, 28), 'asperseur'),
          ('poule.png', (0, 0, 16, 16), 'poule')]
 PAR_PAGE = 24
+K_REFAIRE = 3   # (3 px d'image pour 1 px du jeu, pour tous les dessins)
 
 
 def theme_de(nom):
@@ -221,14 +225,17 @@ def planches_a_refaire():
         for k in range(0, len(objets), PAR_PAGE):
             lot = objets[k:k + PAR_PAGE]
             cases = []
+            # (une seule échelle pour toute la page : les tailles relatives du jeu restent)
+            cw = max(200, max(src.width for _, src in lot) * K_REFAIRE + 30)
+            ch = max(src.height for _, src in lot) * K_REFAIRE + 70
             for n, src in lot:
                 def c(im, d, x, y, w, h, n=n, src=src):
-                    coller(im, src, x + 15, y + 12, w - 30, h - 62)
+                    coller(im, src, x + 15, y + 12, w - 30, h - 62, k=K_REFAIRE)
                     ecrire(d, x, y + h - 42, w, f'{n}\n{src.width} × {src.height} px', 13)
                 cases.append(c)
             suite = f' ({k // PAR_PAGE + 1})' if len(objets) > PAR_PAGE else ''
             pages.append((f'{t.lower().replace("ê", "e")}{suite and "_" + str(k // PAR_PAGE + 1)}',
-                          grille(cases, 6, 240, 260, f'À refaire — {t}{suite}')))
+                          grille(cases, 6, cw, ch, f'À refaire — {t}{suite} (×{K_REFAIRE}, la même échelle pour tous)')))
     return pages
 
 
