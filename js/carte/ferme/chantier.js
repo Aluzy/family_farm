@@ -105,7 +105,13 @@
   }
 
   // Le meuble `key` (meuble_<dessin>) a-t-il un dessin fin ?
-  const estFin = (key) => !!global.CarteAtlas.cases[key.replace('meuble_', 'meublehd_') + '.png'];
+  // (les bacs à fleurs aussi : BACS, js/carte/ferme/config.js)
+  const estFin = (key) => key.startsWith('meuble_bac_') && F.BACS_FINS.has(key) || !!global.CarteAtlas.cases[key.replace('meuble_', 'meublehd_') + '.png'];
+  F.BACS_FINS = new Set(F.C.BACS.noms.map(([nom]) => 'meuble_' + nom));
+  // L'échelle où se montre l'image d'un bloc prise dans la planche `key` (BLOCS_CARTE.hd : les planches fines).
+  const FINES = new Set([BLOCS_CARTE.hd.key, ...BLOCS_CARTE.hd.planches]);
+  const echelleBloc = (key) => (FINES.has(key) ? BLOCS_CARTE.hd.echelle : 1);
+  F.echelleBloc = echelleBloc;
 
   // Les couleurs d'une variante ([[#dessin, #variante]…], une rampe après l'autre, chacune du sombre au clair) : les
   // segments entre deux tons voisins, pour les dessins fins (scripts/planches_gemini/retour_hd.py sur_la_rampe).
@@ -144,7 +150,7 @@
     // Poser l'image `f` de blocs.png (ou sa version fine) sur l'image `img` d'un bloc : sa texture et son échelle.
     peindreBloc(img, sorte, f) {
       const [key, g] = this.blocHd(sorte, BLOCS_CARTE.key, f);
-      if (img.frame.name !== g || img.texture.key !== key) img.setTexture(key, g).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1);
+      if (img.frame.name !== g || img.texture.key !== key) img.setTexture(key, g).setScale(echelleBloc(key));
     },
     // Le dessin de meuble `key` (meuble_<dessin>) et son échelle : celle des dessins fins si l'atlas a sa version fine
     // (assets/meublehd_<dessin>.png, chargée à la même clé : js/farm-stage.js chargerTard).
@@ -209,11 +215,11 @@
           let [key, f] = this.blocImage({ case: b.case, sorte: at.get(b.case), pleine: b.pleine, mur: b.mur, niveau: b.niveau }, at, cols);
           // (la tente de l'île, docs/jeu.md C18 : son dessin, tente.png, celui du bivouac d'avant)
           if (b.sorte === 'tente' && this.textures.exists('tente')) { key = 'tente'; f = '__BASE'; }
-          // (une machine, le panneau, la batterie : en définition double, BLOCS_CARTE.hd)
-          [key, f] = this.blocHd(b.sorte, key, f);
           // (le mobilier de jardin tourné : son image dans ce sens, BLOCS_CARTE.sens ; en miroir vers la gauche)
           const S = BLOCS_CARTE.sens && BLOCS_CARTE.sens[b.sorte], miroir = !!(S && S.miroir[b.sens || 0]);
           if (S) f = S.images[b.sens || 0];
+          // (une machine, le panneau, un banc, le coffre… : en définition fine, BLOCS_CARTE.hd)
+          [key, f] = this.blocHd(b.sorte, key, f);
           const modele = H.modelesPortes[b.sorte];
           if (verre.has(b.case) && key === H.key && (f === H.porte || f === modele)) f = H.porteSerre;
           // (la porte d'un mur horizontal : le haut de son image est celui du mur voisin)
@@ -227,7 +233,7 @@
             // (les flammes du four, la meule qui moud, la lanterne allumée : stepFires, stepLanterns choisissent leur image)
             // (la botteleuse qui travaille, sa bande qui tourne : botteleuse.js)
             const anime = b.sorte === BLOCS_CARTE.feu.sorte || b.sorte === BLOCS_CARTE.meule.sorte || LUMIERES.includes(b.sorte) || (this.botteCycles && this.botteCycles.size && ['botteleuse', 'convoyeur'].includes(b.sorte));
-            if ((e.img.frame.name !== f || e.img.texture.key !== key) && !anime) { e.img.setTexture(key, f).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1); changed = true; }
+            if ((e.img.frame.name !== f || e.img.texture.key !== key) && !anime) { e.img.setTexture(key, f).setScale(echelleBloc(key)); changed = true; }
             if (e.img.flipX !== miroir) { e.img.setFlipX(miroir); changed = true; }
             e.sens = b.sens || 0;
             const li = linteau(b);
@@ -244,8 +250,7 @@
           // (le portail : son image dépasse de sa case, posée par le milieu du bas de la case ; devant les barrières
           // de sa rangée, sur lesquelles il se rabat ouvert)
           if (key === BLOCS_CARTE.portails.key) img.setOrigin(...BLOCS_CARTE.portails.origine).setDepth(y + 0.5);
-          if (key === BLOCS_CARTE.hd.key) img.setScale(BLOCS_CARTE.hd.echelle);
-          img.setFlipX(miroir);
+          img.setScale(echelleBloc(key)).setFlipX(miroir);
           const ne = { case: b.case, sorte: b.sorte, x, y, img, sens: b.sens || 0, actif: !!b.actif };
           B.set(b.case, ne);
           (this.sonPoses || (this.sonPoses = [])).push(ne);
@@ -786,7 +791,6 @@
       out.length = 0;
       const nuit = V.nuit, on = nuit > BLOCS_CARTE.soir.allume, calme = global.CarteKit.reduit();
       const Ph = global.Phaser, webgl = this.sys.renderer.type === (Ph && Ph.WEBGL);
-      const haut = this.has(BLOCS_CARTE.hauts.key);
       // les lanternes et le phare du port de l'île (port-ile.js) : une lueur chaude le soir ; le phare, plus large,
       // respire lentement
       if (on && this.portIleVu && this.portIleVu.lumieres) {
@@ -808,7 +812,7 @@
       for (const e of list) {
         const L = BLOCS_CARTE[e.sorte];
         // (son image éteinte)
-        const eteinte = haut ? BLOCS_CARTE.hauts.candelabre : null;
+        const eteinte = e.img.texture.key === L.key ? L.eteinte : null;
         if (e.phase == null) { e.phase = Math.random() * 7; e.flip = 0; e.k = 1; }
         if (!on) {
           if (eteinte !== null && e.img.frame.name !== eteinte) e.img.setFrame(eteinte);
@@ -1120,9 +1124,8 @@
         const m = masqueCloture(b, at, cols, true), vertical = (m & 5) && !(m & 10), ouvert = b.sorte === 'portail_ouvert';
         return [PO.key, vertical ? (ouvert ? PO.verticalOuvert : PO.vertical) : (ouvert ? PO.ouvert : PO.ferme)];
       }
-      // (le réverbère, deux blocs de haut : son image dans la planche des murs hauts, éteint ;
-      // sans elle, la lanterne éteinte)
-      if (b.sorte === 'candelabre') return [H.key, H.candelabre];
+      // (le réverbère, deux blocs de haut : sa planche à lui, éteint)
+      if (b.sorte === 'candelabre') return [BLOCS_CARTE.candelabre.key, BLOCS_CARTE.candelabre.eteinte];
       const f = this.wallFrame(b, at, cols);
       // (une fenêtre, une paroi vitrée : prolongée par sa voisine de même sorte, à gauche, à
       // droite, si leurs faces se voient toutes deux)
@@ -1556,7 +1559,7 @@
     // La couverture de la paillasse posée en (x, y) (sa version fine, si elle est chargée : blocHd).
     drapPaillasse(x, y) {
       const [key, frame] = this.blocHd('paillasse', BLOCS_CARTE.key, BLOCS_CARTE.frames.drap);
-      return { key, frame, ech: key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1, x, y };
+      return { key, frame, ech: echelleBloc(key), x, y };
     },
 
     bedSpotOf(c) {

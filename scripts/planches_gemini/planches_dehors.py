@@ -13,7 +13,9 @@ Le fond est magenta (#FF00FF) : aucun dessin n'a cette couleur, le détourage du
 
     python3 scripts/planches_gemini/planches_dehors.py
 
-Rien ici n'entre dans le jeu (voir planches.py, dont viennent les outils)."""
+Rien ici n'entre dans le jeu (voir planches.py, dont viennent les outils). Les planches revenues : retour_mobilier.py et
+retour_nature.py les y mettent. (Ce script lit les
+images d'avant leur retour : pour refaire un gabarit, partir de la version du dépôt qui l'a dessiné.)"""
 import json
 import os
 

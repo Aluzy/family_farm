@@ -49,15 +49,12 @@
   // place de toutes les variantes de sa sorte, affichée à la largeur de la plus grande (`largeur`, px
   // de jeu) ; son pied à `pied` de sa hauteur (comme cette variante). w : la largeur du dessin.
   //   (le buisson du pré, buisson_hd.png, n'est plus posé sur l'île : décembre 2026)
-  //   sapin : le dessin du pin (pin_hd.png, 64 × 102), à la largeur du plus grand sapin (42 px ; le pied au bas du
-  //     tronc, 100 / 102)
-  //   arbre_clair (le chêne clair, celui d'un gland planté) : 192 × 204, dessiné en définition double par
-  //     scripts/carte/chene.py (96 px de jeu ; le pied au bas du tronc, sous l'herbe, 99 / 102)
+  //   arbre_clair (le grand chêne, celui d'un gland planté) : le dessin de Gemini, en définition double
+  //     (scripts/planches_gemini/retour_nature.py ; le pied au bas du tronc, entre ses racines, 96 / 100)
   //   pin_clair (le pin, celui d'une pomme de pin plantée) : 64 × 102, à la largeur de l'ancien (48 px ; le pied
   //     au bas du tronc, 100 / 102)
   const PLANTES_HD = {
-    sapin: { cle: 'pin_hd', fichier: 'pin_hd.png', w: 64, largeur: 42, pied: 100 / 102 },
-    arbre_clair: { cle: 'chene_hd', fichier: 'chene_hd.png', w: 192, largeur: 96, pied: 99 / 102 },
+    arbre_clair: { cle: 'chene_hd', fichier: 'chene_hd.png', w: 201, largeur: 100.5, pied: 96 / 100 },
     pin_clair: { cle: 'pin_hd', fichier: 'pin_hd.png', w: 64, largeur: 48, pied: 100 / 102 },
   };
   global.FermeCarte.PLANTES_HD = PLANTES_HD;
@@ -73,13 +70,14 @@
     // l'île de 300 × 300 (docs/jeu.md) : ses cultures sauvages (crops.png) et ses fruitiers (verger.png), une image
     // par stade, découpées d'après la table que donne ctx.monde (js/engine/ile/scene.js planchesDeLIle)
     { cle: 'ile_cultures', table: 'culturesTable', donnees: 'cultures', sortes: 'cultures', ile: true, hd: 'ile_cultures_hd' },
-    { cle: 'ile_fruitiers', table: 'fruitiersTable', donnees: 'fruitiers', sortes: 'fruitiers', ile: true },
+    { cle: 'ile_fruitiers', table: 'fruitiersTable', donnees: 'fruitiers', sortes: 'fruitiers', ile: true, hd: 'verger_hd', fin: 2 },
     // (les graines plantées et les pousses : js/engine/ile/scene.js SEMIS)
     { cle: 'ile_semis', table: 'semisTable', donnees: 'semis', sortes: 'semisSortes', ile: true },
   ];
   // (PRES et LOIN : 96 et 384 px, ou 32 et 192 en qualité « économie » : CarteKit.reglages, fiche 9a)
   const BLOC = 16, MASQUE = 4, ECUME = 240;
-  // (les planches en haute définition, P.hd : HD_K px d'image par px de jeu, scripts/carte/village_hd.py K)
+  // (les planches en haute définition, P.hd : HD_K px d'image par px de jeu, scripts/carte/village_hd.py K ; ou P.fin, les
+  // fruitiers : scripts/verger/arbres.py FIN)
   const HD_K = 4;
   const CORPS = { l: 5, h: 26, pied: 2 };
 
@@ -111,12 +109,13 @@
         // (la planche en haute définition, si elle est chargée : les mêmes images, HD_K fois plus fines,
         // scripts/carte/village_hd.py)
         const hd = P.hd && this.has(P.hd) ? this.textures.get(P.hd) : null;
-        if (hd) hd.source[0].resolution = HD_K;   // (le rendu : la découpe K fois plus grande dessinée sur w × h)
+        const kd = P.fin || HD_K;
+        if (hd) hd.source[0].resolution = kd;   // (le rendu : la découpe K fois plus grande dessinée sur w × h)
         let n = 0;
         const decoupe = (liste, x, y, w, h, px, py) => {
           tex.add(n, 0, x, y, w, h);
           // (montrée à la taille du jeu : son cadre « rogné » à w × h, l'image prise sur 2w × 2h)
-          if (hd) hd.add(n, 0, x * HD_K, y * HD_K, w * HD_K, h * HD_K).setTrim(w, h, 0, 0, w, h);
+          if (hd) hd.add(n, 0, x * kd, y * kd, w * kd, h * kd).setTrim(w, h, 0, 0, w, h);
           let mask = null;
           if (d) {
             const mw = Math.ceil(w / MASQUE), mh = Math.ceil(h / MASQUE), c = new Uint16Array(mw * mh);
@@ -135,7 +134,7 @@
         for (const [x, y, w, h, px, py] of table.ecume || []) decoupe(ecume, x, y, w, h, px, py);
         // (ce que donne chaque sorte, par son code : RECOLTE.SORTES, ou rien, du décor)
         const regles = M[P.sortes].map((s) => (M.regles && M.regles[s.nom]) || null);
-        planches.push({ cle: P.cle, ile: !!P.ile, hd: hd ? P.hd : null, donnees: P.donnees, sortes: M[P.sortes], images, cadres, ecume, regles });
+        planches.push({ cle: P.cle, ile: !!P.ile, hd: hd ? P.hd : null, kd: hd ? kd : 1, donnees: P.donnees, sortes: M[P.sortes], images, cadres, ecume, regles });
       }
       this.veg = { planches };
       this.vegListe = [];        // les arbres, les buissons, les rochers qui ont leur image
@@ -161,7 +160,7 @@
       const pris = this.mondeEtat && this.mondeEtat.pris.size ? this.mondeEtat.pris : null, M = this.ctx.monde;
       for (const P of V.planches) {
         if (!reg[P.donnees]) continue;
-        const b = reg[P.donnees].basses, tex = this.textures.get(P.hd || P.cle), src = tex.getSourceImage(), kd = P.hd ? HD_K : 1;
+        const b = reg[P.donnees].basses, tex = this.textures.get(P.hd || P.cle), src = tex.getSourceImage(), kd = P.kd;
         for (let k = 0; k < b.length; k += 4) {
           if (P.sortes[b[k]].penche) continue;       // (une petite plante qui penche : son image, vegBlocOn)
           const x = b[k + 1], y = b[k + 2];

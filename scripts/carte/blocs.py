@@ -3,7 +3,7 @@
 # la face avant (tournée vers le bas de l'écran). Des images de 16 × 24 côte à côte ; le bas de
 # chaque image est le bas de sa case, le haut dépasse sur la case du dessus.
 #
-#   python3 scripts/carte/blocs.py            écrit assets/blocs.png, assets/murs_hauts.png et assets/clotures.png
+#   python3 scripts/carte/blocs.py            écrit assets/blocs.png et assets/murs_hauts.png
 #                                             (les murs une case plus hauts des maisons de la
 #                                             carte de transition, voir murs_hauts() ; puis le
 #                                             réverbère, deux blocs de haut : reverbere())
@@ -1262,7 +1262,8 @@ def barriere(m, P=None, var=0):
     return im
 
 
-# Les détails qui distinguent une barrière de ses voisines (assets/clotures.png, BLOCS_CARTE.clotures) :
+# Les détails qui distinguent une barrière de ses voisines (assets/clotures.png, BLOCS_CARTE.clotures ; sa planche et
+# celle du portail viennent du dessin de Gemini, scripts/planches_gemini/retour_mobilier.py, qui reprend ces listes) :
 # le bois patiné (une planche sombre, une neuve clouée, un nœud, un poteau fendu), l'usure et les réparations (une
 # planche tombée, une cassée qui pend, une rapiécée), la nature au pied (une touffe d'herbe, des fleurs, du lierre,
 # un oiseau). La carte en tire un pour chaque case, d'après sa place (js/carte/ferme/chantier.js, varianteBarriere).
@@ -1303,96 +1304,9 @@ def icones_barrieres():
             continue   # (dessinée en 32 × 32 : scripts/icones/hd32.py)
         barriere(10, P).crop((0, H - 16, W, H)).save(os.path.join(dossier, f'{sorte}.png'))
         table['🚧\u200d' + ICONES_BARRIERES[sorte]] = f'{sorte}.png'
-    cx, cy = PORTAIL_CASE
-    portails()[0].crop((cx - 8, cy - 9, cx + 24, cy + 23)).save(os.path.join(dossier, 'portail.png'))   # (32 × 32, le vantail fermé)
-    table['🚧\u200d🚪'] = 'portail.png'
+    table['🚧\u200d🚪'] = 'portail.png'                    # (dessinée par planches_gemini/retour_mobilier.py)
     with open(chemin, 'w', encoding='utf8') as f:
         f.write(json.dumps(table, ensure_ascii=False, indent=1))
-
-
-# Le portail (proposition A) : une barrière de ferme calée entre les poteaux de ses deux voisines (elles n'ont pas de
-# lisse vers lui, js/carte/ferme/chantier.js masqueCloture). Son image dépasse de sa case : une planche à part,
-# assets/portails.png, des images de PORTAIL_L × PORTAIL_H ; la case du portail y est en PORTAIL_CASE (son coin haut
-# gauche, en px), l'image posée par le milieu du bas de la case (BLOCS_CARTE.portails.origine).
-PORTAIL_L, PORTAIL_H = 96, 64
-PORTAIL_CASE = (38, 40)
-
-
-def portails():
-    """Les 4 images du portail : dans une barrière horizontale, fermé (le vantail d'un poteau voisin à l'autre :
-    un cadre, trois traverses, une écharpe, le loquet, les gonds sur le poteau de gauche) puis ouvert (rabattu à plat
-    contre la barrière de gauche) ; dans une barrière verticale, fermé (vu par la tranche, entre le poteau du dessus et
-    celui du dessous) puis ouvert (rabattu contre la barrière du dessus, le long d'elle, vu par la tranche : ses gonds
-    sur le poteau du dessus, au bout du vantail)."""
-    cx, cy = PORTAIL_CASE
-    y0 = cy - 8                                   # le haut d'une image de 16 × 24 de la case (comme les barrières)
-
-    def toile():
-        t = Toile()
-        t.im = Image.new('RGBA', (PORTAIL_L, PORTAIL_H), (0, 0, 0, 0))
-        t.px = t.im.load()
-        return t
-
-    def put(t, x, y, c):
-        if 0 <= x < PORTAIL_L and 0 <= y < PORTAIL_H:
-            t.px[x, y] = c + (255,)
-
-    def vantail(t, x0):
-        """Le vantail de face, de x0 à x0 + 27 : trois traverses, deux montants, une écharpe du bas du gond au haut
-        du loquet."""
-        x1 = x0 + 27
-        for yy in (11, 15, 19):
-            y = y0 + yy
-            for x in range(x0 + 1, x1):
-                put(t, x, y, BOIS[4]); put(t, x, y + 1, BOIS[2] if x % 7 else BOIS[1]); put(t, x, y + 2, BOIS[1])
-        for x in (x0, x1 - 1):
-            for y in range(y0 + 10, y0 + 23):
-                put(t, x, y, BOIS[3]); put(t, x + 1, y, BOIS[1])
-        n = (x1 - 3) - (x0 + 2)
-        for k in range(n + 1):
-            y = round(y0 + 20 - k * 9 / n)
-            put(t, x0 + 2 + k, y, BOIS[3]); put(t, x0 + 2 + k, y + 1, BOIS[1])
-
-    out = []
-    # horizontal, fermé : de x -6 à 21 de la case (entre le poteau de gauche, en -10..-7, et celui de droite, en 22..25)
-    t = toile()
-    vantail(t, cx - 6)
-    put(t, cx + 18, y0 + 16, FER[3]); put(t, cx + 18, y0 + 17, FER[1])          # le loquet
-    for y in (12, 20):
-        put(t, cx - 6, y0 + y, FER[2])                                           # les gonds
-    out.append(t.fini())
-    # horizontal, ouvert : rabattu contre la barrière de gauche, de x -34 à -7 (les gonds restent en -6)
-    t = toile()
-    vantail(t, cx - 34)
-    for y in (12, 20):
-        put(t, cx - 6, y0 + y, FER[2])
-    out.append(t.fini())
-    # vertical, fermé : vu par la tranche, une planche épaisse entre le poteau du dessus (son pied en y -1 de la
-    # case) et celui du dessous (son haut en y 17), au milieu de la case comme les lisses verticales
-    t = toile()
-    for y in range(cy, cy + 17):
-        put(t, cx + 6, y, BOIS[4]); put(t, cx + 7, y, BOIS[3]); put(t, cx + 8, y, BOIS[2]); put(t, cx + 9, y, BOIS[1])
-    for y in (cy + 2, cy + 13):
-        put(t, cx + 10, y, FER[2])
-    put(t, cx + 5, cy + 9, FER[3])
-    out.append(t.fini())
-    # vertical, ouvert : rabattu contre la barrière du dessus (de y -29 à -2 de la case), le long d'elle, juste à
-    # droite de ses lisses (on le voit par la tranche, comme fermé) ; ses gonds en bas, contre le poteau du dessus
-    t = toile()
-    for y in range(cy - 29, cy - 1):
-        put(t, cx + 9, y, BOIS[4]); put(t, cx + 10, y, BOIS[3]); put(t, cx + 11, y, BOIS[2]); put(t, cx + 12, y, BOIS[1])
-    for y in (cy - 28, cy - 16):
-        put(t, cx + 10, y, BOIS[1]); put(t, cx + 11, y, BOIS[1])                 # les traverses, vues par le bout
-    for y in (cy - 4, cy - 12):
-        put(t, cx + 8, y, FER[2])                                                # les gonds, côté poteau
-    out.append(t.fini())
-    return out
-
-
-def barrieres():
-    """assets/clotures.png : pour chaque couleur (BARRIERE_COULEURS), chaque détail (BARRIERE_VARIANTES), une
-    rangée des 16 barrières raccordées : l'image ((couleur × détails + détail) × 16 + masque)."""
-    return [barriere(m, P, k) for P in BARRIERE_COULEURS.values() for k in range(len(BARRIERE_VARIANTES)) for m in range(16)]
 
 
 # ---------- les objets ----------
@@ -3215,10 +3129,8 @@ def main():
     hauts, h = murs_hauts()
     fen = fenetres_hautes()
     grille(hauts + fen + REVERBERE, W, h, COLONNES_HAUTS).save(os.path.join(ASSETS, 'murs_hauts.png'))
-    grille(barrieres(), W, H, 16).save(os.path.join(ASSETS, 'clotures.png'))
+    # (clotures.png et portails.png viennent maintenant du dessin de Gemini : scripts/planches_gemini/retour_mobilier.py)
     icones_barrieres()
-    grille(portails(), PORTAIL_L, PORTAIL_H, 4).save(os.path.join(ASSETS, 'portails.png'))
-    print(f'assets/clotures.png : {len(BARRIERE_COULEURS)} couleurs × {len(BARRIERE_VARIANTES)} détails × 16 barrières raccordées')
     print(f'assets/murs_hauts.png : {len(hauts)} murs puis {len(fen)} fenêtres (à partir de {len(hauts)}), '
           f'puis le réverbère (à partir de {len(hauts) + len(fen)}), images de {W} × {h}')
     if '--apercu' in sys.argv:

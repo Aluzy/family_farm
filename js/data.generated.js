@@ -7425,7 +7425,7 @@ export const RAW_DATA = {
     "tissu_rouge": ["#3f1418", "#5c1e24", "#75282d", "#8e3236", "#a74442", "#c0564e", "#ce7b75", "#da9d98", "#e7bfbc"],
     "tissu_bleu": ["#142341", "#1e3460", "#294577", "#34568e", "#4f72a9", "#6a8ec4", "#8ba7d1", "#a9bddd", "#c6d4e9"],
     "tissu_moutarde": ["#533910", "#7a5418", "#956c20", "#b08428", "#c69e3c", "#dcb850", "#e4c876", "#ebd69a", "#f2e4bc"],
-    "bac_bandeau": ["#706042", "#96825d", "#bca37b"],
+    "bac_bandeau": ["#40434f", "#656b78", "#969da8"],
     "bac_cerclage": ["#3e4451", "#626a77", "#929aa5"],
     "bac_bandeau_rouge": ["#ba2424", "#e2483c", "#fa9682"],
     "bac_cerclage_rouge": ["#ba2424", "#e2483c", "#fa9682"],

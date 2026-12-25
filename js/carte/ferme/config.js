@@ -186,9 +186,13 @@ const CULTURE_MONTE = 0;
     // cuisinière (et son four qui rougeoie), l'entonnoir, le convoyeur. `images` : pour une image de blocs.png, la
     // sienne dans blocs_hd.png (chantier.js blocHd). Un meuble qui a sa version fine
     // (assets/meublehd_<dessin>.png, machines_hd.py et planches_gemini/retour_hd.py) la montre à la place de
-    // l'autre (chantier.js meubleHd))
+    // l'autre (chantier.js meubleHd)) ; puis le mobilier du dehors refait par Gemini (les bancs de face, de dos, de
+    // profil, le coffre, le nichoir, la mangeoire : scripts/planches_gemini/retour_mobilier.py). `planches` : les autres
+    // planches à cette définition (les barrières, le portail, le réverbère ; chantier.js echelleBloc)
     hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 30, frameHeight: 45 }, echelle: 1 / 1.5,
-      images: { 3: 29, 4: 30, 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 } },
+      images: { 3: 29, 4: 30, 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24,
+        228: 31, 231: 32, 232: 33, 233: 34, 243: 35, 244: 36, 239: 37, 247: 38, 248: 39, 322: 40, 9: 41, 10: 42 },
+      planches: ['clotures', 'portails', 'reverbere'] },
     frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)
@@ -286,37 +290,35 @@ const CULTURE_MONTE = 0;
       // murs (scripts/carte/blocs.py fenetres_hautes) : depuis leur image `modeles`, la fenêtre
       // à carreaux dans chaque matière, seule puis prolongée à gauche, à droite, des deux côtés
       // (`prolonge` : 4 × 16 images par matière) ; les autres modèles, 16 images par matière
-      fenetres: { modeles: { mur_fenetre: 441, fenetre_ronde: 889, fenetre_cintree: 1001, fenetre_volets: 1113, fenetre_vitrail: 1225 }, prolonge: ['mur_fenetre'] },
-      // le réverbère (la sorte « candelabre », fiche 15 : deux blocs de haut, scripts/carte/blocs.py
-      // reverbere), rangé après les fenêtres : éteint, puis allumé (BLOCS_CARTE.candelabre.allumee)
-      candelabre: 1337 },
+      fenetres: { modeles: { mur_fenetre: 441, fenetre_ronde: 889, fenetre_cintree: 1001, fenetre_volets: 1113, fenetre_vitrail: 1225 }, prolonge: ['mur_fenetre'] } },
     // la barrière : 16 images raccordées aux barrières voisines (barrieres + masque, comme les murs)
     barrieres: 50,
-    // les barrières de couleur et leurs détails (assets/clotures.png, scripts/carte/blocs.py barrieres) : pour
+    // les barrières de couleur et leurs détails (assets/clotures.png, scripts/planches_gemini/retour_mobilier.py) : pour
     // chaque couleur (couleurs : son rang), chaque détail (details : combien ; js/carte/ferme/chantier.js en tire
     // un pour chaque case, d'après sa place), les 16 barrières raccordées : ((couleur × details + détail) × 16 + masque)
-    clotures: { key: 'clotures', file: 'clotures.png', frame: { frameWidth: 16, frameHeight: 24 }, details: 12,
+    clotures: { key: 'clotures', file: 'clotures.png', frame: { frameWidth: 24, frameHeight: 36 }, details: 12,
       couleurs: { barriere: 0, barriere_blanche: 1, barriere_rouge: 2, barriere_grise: 3, barriere_chene: 4, barriere_verte: 5, barriere_lavande: 6 },
     },
-    // le portail (assets/portails.png, scripts/carte/blocs.py portails) : calé entre les poteaux de ses deux
+    // le portail (assets/portails.png, scripts/planches_gemini/retour_mobilier.py) : calé entre les poteaux de ses deux
     // voisines, son image dépasse de sa case (posée par `origine` : le milieu du bas de la case) ; fermé, ouvert
     // (rabattu contre la barrière de gauche) ; dans une barrière verticale, fermé, ouvert (rabattu contre celle du
     // dessus). Un appui l'ouvre ou le
     // ferme (chantier.js portailAt) ; fermé, il bloque (bloquent)
-    portails: { key: 'portails', file: 'portails.png', frame: { frameWidth: 96, frameHeight: 64 }, origine: [46 / 96, 56 / 64],
+    portails: { key: 'portails', file: 'portails.png', frame: { frameWidth: 144, frameHeight: 96 }, origine: [46 / 96, 56 / 64],
       ferme: 0, ouvert: 1, vertical: 2, verticalOuvert: 3, sortes: ['portail', 'portail_ouvert'] },
     // le soir : ce qui éclaire (les réverbères, les lampions, les fenêtres…) s'allume quand le voile de l'heure est plus
     // sombre que `allume`
     soir: { allume: 0.12 },
     // le réverbère (la sorte « candelabre », qui a remplacé le candélabre ; fiche 15 : un bloc
-    // `lumiere`, chantier.js stepLanterns), deux blocs de haut : son image dans la planche des murs hauts
-    // (hauts.candelabre), allumé le soir (soir.allume) ; sa lueur (les images `allumee`) vacille, sa lumière est
-    // chaude : une large flaque `sol` au pied, la lueur de sa lanterne `vitre` (en haut, dy px au-dessus du pied de la
+    // `lumiere`, chantier.js stepLanterns), deux blocs de haut : ses images dans sa planche (`eteinte`,
+    // puis `allumee` ; scripts/planches_gemini/retour_mobilier.py), allumé le soir (soir.allume) ; sa lueur (les
+    // images `allumee`) vacille, sa lumière est chaude : une large flaque `sol` au pied, la lueur de sa lanterne `vitre` (en haut, dy px au-dessus du pied de la
     // case), un halo. Son image est remontée de `pied` px dans sa case (chantier.js, etage.js) : son
-    // socle se pose dans la case, avec de l'herbe devant, et non sur son bord (la case du dessous) ;
+    // socle se pose dans la case, et non sur son bord (la case du dessous) ;
     // sa lumière avec lui. Son ombre est celle de sa silhouette, pas d'un mur (soleil.js).
     candelabre: {
-      allumee: [1338, 1339], fps: 5, vacille: 0.1, pied: 6,
+      key: 'reverbere', file: 'reverbere_hd.png', frame: { frameWidth: 24, frameHeight: 60 }, eteinte: 0,
+      allumee: [1, 2], fps: 5, vacille: 0.1, pied: 6,
       sol: { rayon: 62, aplati: 0.7, teinte: 0xffc070, alpha: 0.95, dx: 0, dy: -12 },
       vitre: { rayon: 16, teinte: 0xffe2a8, alpha: 0.95, dx: 0, dy: -39 },
       halo: { couleur: 0xffb050, rayon: 22, intensite: 0.1, attenuation: 0.08 },
@@ -724,10 +726,11 @@ const CULTURE_MONTE = 0;
   // _cote_drap.png)
   const LITS_SENS = ['lit_adulte', 'lit_enfant', 'chalet_lit', 'cottage_lit', 'mer_lit', 'fee_lit'];
   // Les bacs à fleurs (js/engine/bacs.js, dessinBac ; scripts/carte/bacs.py) : une planche, une image de
-  // cellule[0] × cellule[1] par état (le bac rond et le carré : `largeur` px à gauche), découpée en images
+  // cellule[0] × cellule[1] par état, à la définition fine des meubles (le bac rond et le carré : `largeur` px à gauche ;
+  // scripts/planches_gemini/retour_mobilier.py), découpée en images
   // « meuble_<nom> » (js/farm-stage.js, chargerTard), dessinées comme un meuble (et repeintes de même).
   const BAC_ETATS = ['vide', 'semis', ...['coquelicot', 'pavot', 'myosotis', 'lavande', 'lupin'].flatMap((f) => [f + '_1', f + '_2', f])];
-  const BACS = { key: 'bacs', file: 'bacs.png', cellule: [32, 24], largeur: { rond: 16, carre: 16, long: 32 },
+  const BACS = { key: 'bacs', file: 'bacs.png', cellule: [48, 36], largeur: { rond: 24, carre: 24, long: 48 },
     noms: ['rond', 'carre', 'long'].flatMap((forme) => BAC_ETATS.map((e) => ['bac_' + forme + '_' + e, forme])) };
 
   // l'appui et le double appui (sur l'herbe ou un chemin : le personnage y va), comme sur les

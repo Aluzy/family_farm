@@ -223,8 +223,9 @@
             // (le mobilier de jardin tourné : son image dans ce sens, en miroir vers la gauche, comme en bas)
             const S = BLOCS_CARTE.sens && BLOCS_CARTE.sens[b.sorte], miroir = !!(S && S.miroir[b.sens || 0]);
             if (S) f = S.images[b.sens || 0];
+            [key, f] = this.blocHd(b.sorte, key, f);
             const plat = BLOCS_CARTE.plats.includes(b.sorte);
-            const img = add(this.add.image(p.x, p.y - dy - F.piedBloc(b.sorte), key, f).setOrigin(0.5, 1).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1).setDepth(p.y + (plat ? 0.7 : 1)).setFlipX(miroir));
+            const img = add(this.add.image(p.x, p.y - dy - F.piedBloc(b.sorte), key, f).setOrigin(0.5, 1).setScale(F.echelleBloc(key)).setDepth(p.y + (plat ? 0.7 : 1)).setFlipX(miroir));
             if (b.sorte === 'paillasse') lits.set(b.case, { img, x: p.x, y: p.y - dy, paillasse: true });
             // (un réverbère : il s'allume la nuit comme en bas, à la hauteur de l'étage)
             if ([BLOCS_CARTE.feu.sorte, BLOCS_CARTE.meule.sorte, BLOCS_CARTE.cuisine.sorte].includes(b.sorte)) this.etageStations.push({ sorte: b.sorte, img });

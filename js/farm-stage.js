@@ -119,6 +119,7 @@
         L.spritesheet(F.C.BLOCS_CARTE.hd.key, v(F.C.BLOCS_CARTE.hd.file), F.C.BLOCS_CARTE.hd.frame);   // (les machines, le panneau, la batterie en définition double)
         A.feuille(this, F.C.BLOCS_CARTE.pasJaponais.key, F.C.BLOCS_CARTE.pasJaponais.file, F.C.BLOCS_CARTE.pasJaponais.frame, v);
         L.spritesheet(F.C.BLOCS_CARTE.hauts.key, v(F.C.BLOCS_CARTE.hauts.file), F.C.BLOCS_CARTE.hauts.frame);
+        L.spritesheet(F.C.BLOCS_CARTE.candelabre.key, v(F.C.BLOCS_CARTE.candelabre.file), F.C.BLOCS_CARTE.candelabre.frame);   // (le réverbère)
         L.spritesheet(F.C.BLOCS_CARTE.papiers.key, v(F.C.BLOCS_CARTE.papiers.file), F.C.BLOCS_CARTE.papiers.frame);
         L.spritesheet(F.C.BLOCS_CARTE.guirlandes.key, v(F.C.BLOCS_CARTE.guirlandes.file), F.C.BLOCS_CARTE.guirlandes.frame);
         L.spritesheet(F.C.BLOCS_CARTE.cheminee.key, v(F.C.BLOCS_CARTE.cheminee.file), F.C.BLOCS_CARTE.cheminee.frame);
@@ -178,7 +179,7 @@
           L.spritesheet(F.VOILIER.key, v(F.VOILIER.file), F.VOILIER.frame);
           L.spritesheet(F.DEPOT.key, v(F.DEPOT.file), F.DEPOT.frame);
           // l'île de 300 × 300 : ses cultures sauvages et ses fruitiers (js/carte/ferme/vegetation.js)
-          if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_hd', v('crops_hd.png')); L.image('ile_fruitiers', v('verger.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
+          if (this.ctx.monde.ile300) { L.image('ile_cultures', v('crops.png')); L.image('ile_cultures_hd', v('crops_hd.png')); L.image('ile_fruitiers', v('verger.png')); L.image('verger_hd', v('verger_hd.png')); L.image('ile_semis', v('graines_ile.png')); const GI = global.CarteKit.GRAINES_ILE; A.feuille(this, GI.key, GI.file, GI.frame, v); }
         }
       }
 
@@ -213,12 +214,12 @@
       // La planche des bacs à fleurs (BACS) découpée : une image « meuble_<nom> » par état, comme celle d'un meuble.
       decouperBacs() {
         if (!this.textures.exists(BACS.key)) return;
-        const D = K.atlas.decoupe(this.textures, BACS.key), [cw, ch] = BACS.cellule;
+        const D = K.atlas.decoupe(this.textures, BACS.key), [cw, ch] = BACS.cellule, parRang = Math.floor(D.w / cw);
         BACS.noms.forEach(([nom, forme], k) => {
           const key = 'meuble_' + nom, w = BACS.largeur[forme];
           if (this.textures.exists(key)) return;
           const cv = this.textures.createCanvas(key, w, ch);
-          cv.context.drawImage(D.img, D.x + k * cw, D.y, w, ch, 0, 0, w, ch);
+          cv.context.drawImage(D.img, D.x + (k % parRang) * cw, D.y + Math.floor(k / parRang) * ch, w, ch, 0, 0, w, ch);
           cv.refresh();
         });
       }
@@ -1181,7 +1182,7 @@
         // planter ; un autre arbre ouvre la fenêtre du Verger.
         for (const e of this.trees.values()) {
           const s = e.sprite, w = s.displayWidth * TREE_BODY;
-          const b = e.key === 'verger' ? this.orchardBox(e) : { w, h: s.displayHeight };
+          const b = e.key.indexOf('verger') === 0 ? this.orchardBox(e) : { w, h: s.displayHeight };
           const before = best;
           test(s.x - b.w / 2, s.y, b.w, b.h, s.depth, 'verger');
           if (best !== before) best.tree = e.a;

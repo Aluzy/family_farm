@@ -10,6 +10,9 @@
 #
 # Relancer le script redonne la même image (tout le hasard est tiré de clés fixes).
 #
+# Les arbres et les herbes refaits par Gemini (scripts/planches_gemini/retour_nature.py) ne sont pas dessinés ici : leurs
+# images sont dans originaux/vegetation (et originaux/vegetation_hd, la version fine), prises par originaux().
+#
 # Les sortes et leur nombre de variantes sont ceux de data/monde.json (VEGETATION.SORTES) : le jeu
 # y lit où les poser (js/engine/monde-vegetation.js) ; ce script dessine chaque variante. La planche
 # n'est pas une grille : chaque dessin a sa taille, rangé par rangées de même hauteur ; le fichier
@@ -30,6 +33,7 @@ import os
 import random
 import sys
 
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/pixel.py
@@ -51,20 +55,16 @@ LUMIERE = (-0.55, -0.75, 0.9)       # en haut à gauche, comme les buissons de l
 # Les rampes : du plus sombre (le contour, les creux) au plus clair (les reflets). Celle de la
 # prairie est celle de l'arbre de la ferme (scripts/carte/originaux/arbre_feuillu.png : ses tons
 # rangés par luminosité) ; les autres en sont des voisines, plus sombres et plus froides en forêt,
-# plus jaunes pour le bouleau, bleutées pour le saule, celles du pin de la ferme pour les conifères.
+# celles du pin de la ferme pour les conifères.
 
 RAMPE_PRE = [(7, 25, 6), (12, 41, 9), (19, 61, 15), (27, 85, 21), (45, 99, 39), (52, 140, 42), (59, 181, 45), (96, 190, 84)]
 RAMPE_FORET = [(5, 21, 9), (9, 35, 13), (15, 53, 19), (23, 73, 25), (34, 94, 32), (44, 124, 38), (58, 152, 46), (98, 178, 84)]
-RAMPE_OLIVE = [(12, 24, 6), (21, 39, 9), (33, 57, 13), (48, 78, 18), (66, 102, 25), (88, 130, 32), (116, 158, 42), (160, 188, 80)]
-RAMPE_BOULEAU = [(16, 40, 8), (30, 64, 12), (50, 94, 16), (76, 126, 22), (104, 156, 32), (136, 184, 48), (170, 208, 74), (206, 230, 120)]
-RAMPE_SAULE = [(8, 32, 24), (16, 52, 34), (28, 74, 44), (44, 98, 56), (66, 124, 70), (94, 150, 88), (128, 178, 112), (170, 206, 148)]
 RAMPE_PIN = [(4, 30, 16), (8, 50, 26), (14, 74, 34), (26, 102, 40), (46, 130, 46), (76, 160, 56), (112, 192, 76), (152, 220, 112)]
 RAMPE_SAPIN = [(3, 22, 16), (6, 38, 24), (10, 58, 32), (18, 80, 38), (32, 104, 44), (54, 132, 52), (86, 162, 70), (128, 196, 104)]
 RAMPE_MONT = [(10, 30, 22), (18, 46, 30), (28, 66, 38), (42, 86, 44), (60, 108, 52), (84, 134, 62), (116, 162, 84), (156, 192, 118)]
 RAMPE_LANDE = [(22, 30, 8), (36, 48, 12), (52, 68, 16), (70, 90, 22), (92, 114, 30), (118, 140, 40), (148, 166, 56), (186, 196, 92)]
 ECORCE = [(30, 20, 12), (52, 36, 20), (76, 54, 30), (100, 72, 42), (126, 92, 56), (156, 118, 74), (186, 146, 98)]
 ECORCE_GRISE = [(34, 30, 28), (58, 52, 48), (84, 76, 70), (112, 104, 96), (142, 134, 124), (176, 168, 156), (210, 204, 192)]
-BOULEAU = [(34, 32, 30), (90, 86, 80), (176, 172, 160), (214, 210, 198), (238, 236, 226)]
 
 
 def sur(rampe, t):
@@ -238,44 +238,6 @@ def tronc(t, x0, y0, y1, l0, l1, ecorce=ECORCE, graine=0, racines=2, penche=0.0)
 
 # ---------- les arbres ----------
 
-# La marge au-dessus des houppiers (px) : leurs bosses du haut et leur contour montent jusque-là ;
-# sans elle, la toile coupait le haut de la cime (une cime plate, en jeu).
-MARGE_CIME = 7
-
-
-def feuillu(forme, rampe, graine, ecorce=ECORCE, touffe=True):
-    """Un feuillu : un houppier de bosses (forme : 'rond', 'large', 'haut'), un tronc dessous."""
-    r = random.Random(graine)
-    if forme == 'rond':
-        w, h, fx = 50, 64, 25
-        bosses = [(25, 22, 21), (14, 26, 12), (36, 26, 12), (25, 12, 13), (18, 34, 10), (32, 35, 10)]
-        tr = (25, 36, 60, 7, 9)
-    elif forme == 'large':
-        w, h, fx = 64, 62, 32
-        bosses = [(32, 20, 17), (16, 26, 13), (48, 25, 14), (24, 13, 11), (42, 12, 12), (9, 32, 8), (55, 32, 8), (32, 32, 13)]
-        tr = (32, 34, 58, 9, 11)
-    else:
-        w, h, fx = 40, 70, 20
-        bosses = [(20, 30, 15), (20, 16, 12), (13, 38, 10), (27, 38, 10), (20, 8, 8), (20, 44, 9)]
-        tr = (20, 46, 66, 6, 8)
-    m = MARGE_CIME
-    bosses = [(cx + r.uniform(-1.5, 1.5), cy + m + r.uniform(-1.5, 1.5), rr * r.uniform(0.94, 1.06)) for cx, cy, rr in bosses]
-    tr = (tr[0], tr[1] + m, tr[2] + m, tr[3], tr[4])
-    h += m
-    t = Toile(w, h)
-    tronc(t, tr[0], tr[1], tr[2], tr[3], tr[4], ecorce, graine)
-    if touffe:
-        herbe_pied(t, tr[0], tr[2], graine, largeur=tr[4] + 6)
-    hb = champ_bosses(bosses, graine)
-    bas = max(cy + rr for cx, cy, rr in bosses)
-    cime = Toile(w, h)
-    feuillage(cime, hb, rampe, graine + 1, pied=(bas - 14, bas))
-    contour(cime, rampe[0])
-    for k, c in cime.px.items():
-        t.px[k] = c
-    contour(t, assombrir(rampe[0], 0.8))
-    return t, fx, tr[2] - 1
-
 
 def herbe_pied(t, cx, y, graine, largeur=14, rampe=None):
     """Une touffe d'herbe au pied d'un tronc : un coussin arrondi (une demi-ellipse posée sur le sol, qui
@@ -391,96 +353,6 @@ def sapin(w, h, rampe, graine, etages=5, asym=0.0, sec=False, tronc_h=6):
             t.pose(int(cx) - d, y - d // 3, ECORCE_GRISE[2 + (d % 2)])
     contour(t, assombrir(rampe[0], 0.85))
     return t, int(cx), pied - 1
-
-
-def bouleau(graine, variante):
-    """Un bouleau : un tronc fin et blanc, marqué de noir, un houppier léger, clair, en trois ou
-    quatre touffes."""
-    r = random.Random(graine)
-    w, h = 38, 64
-    t = Toile(w, h)
-    cx = 19 + r.randint(-1, 1)
-    pied = h - 3
-    # le tronc blanc
-    for y in range(26, pied + 1):
-        l = 3 + (1 if y > pied - 6 else 0) + (1 if y > pied - 2 else 0)
-        xa = cx - l // 2 + (1 if y < 40 and variante == 1 else 0)
-        for x in range(xa, xa + l):
-            u = (x - xa + 0.5) / l
-            k = 3.6 - 2.4 * u
-            t.pose(x, y, sur(BOULEAU, k))
-        if r.random() < 0.28:
-            for x in range(xa, xa + r.randint(1, l)):
-                t.pose(x, y, BOULEAU[0])
-    # une branche
-    for k in range(6):
-        t.pose(cx + 2 + k, 40 - k // 2, BOULEAU[1])
-    formes = [
-        [(19, 22, 12), (11, 30, 8), (27, 28, 9), (19, 36, 8), (14, 16, 7)],
-        [(18, 24, 11), (27, 20, 8), (10, 28, 9), (22, 34, 9), (19, 13, 7)],
-        [(19, 20, 10), (19, 32, 10), (11, 24, 7), (27, 26, 8), (24, 38, 6)],
-    ][variante % 3]
-    hb = champ_bosses([(a + r.uniform(-1, 1), b, c) for a, b, c in formes], graine, bosse=0.14)
-    cime = Toile(w, h)
-    feuillage(cime, hb, RAMPE_BOULEAU, graine + 5, pas=3, base=2.0, etendue=4.0, pied=(32, 44))
-    # des trous dans le feuillage (on voit le ciel à travers : un houppier léger)
-    for (x, y) in list(cime.px):
-        if hasard(x * 0.37, y * 0.71, graine) < 0.035 and hb(x + 0.5, y + 0.5) > 3:
-            del cime.px[(x, y)]
-    contour(cime, RAMPE_BOULEAU[0])
-    for k, c in cime.px.items():
-        t.px[k] = c
-    herbe_pied(t, cx + 1, pied, graine, 10)
-    contour(t, assombrir(RAMPE_BOULEAU[0], 0.7))
-    return t, cx + 1, pied - 1
-
-
-def saule(graine, variante):
-    """Un saule pleureur : un dôme bleuté d'où retombent des rameaux en mèches jusqu'au sol (des
-    rubans de feuilles, chacun éclairé à gauche, effilé au bout), le tronc entrevu entre eux."""
-    r = random.Random(graine)
-    m = MARGE_CIME
-    w, h = 58, 60 + m
-    t = Toile(w, h)
-    cx, pied = 29, h - 3
-    tronc(t, cx, 24 + m, pied, 6, 8, ECORCE_GRISE, graine)
-    dome = [(29, 20 + m, 18, 0.7), (16, 23 + m, 11, 0.7), (42, 23 + m, 11, 0.7), (29, 11 + m, 12, 0.7)]
-    hb = champ_bosses(dome, graine)
-    cime = Toile(w, h)
-    lum = feuillage(cime, hb, RAMPE_SAULE, graine + 2, pas=3, base=2.4, etendue=4.0)
-    bord = {}
-    for (x, y) in lum:
-        bord[x] = max(bord.get(x, 0), y)
-    # les mèches : de l'arrière (le milieu, derrière le tronc pour la première variante) vers
-    # l'avant ; chacune 3 px de large, qui s'écarte un peu en tombant
-    n = 15
-    meches = []
-    for i in range(n):
-        u = (i + 0.5) / n * 2 - 1                       # de -1 (gauche) à 1 (droite)
-        x0 = cx + u * 25 + r.uniform(-1, 1)
-        milieu = abs(u) < 0.3
-        y0 = bord.get(int(x0), 24 + m) - 4 - r.randint(0, 3)
-        if milieu and variante == 0:
-            fin = y0 + 8 + r.randint(0, 4)              # on voit le tronc
-        else:
-            fin = pied - 1 - r.randint(0, 7) - (3 if milieu else 0)
-        meches.append((0 if milieu else 1, r.random(), x0, y0, fin, u))
-    meches.sort()
-    for _, _, x0, y0, fin, u in meches:
-        for y in range(int(y0), int(fin)):
-            f = (y - y0) / max(1, fin - y0)
-            xc = x0 + u * 3.5 * f + math.sin(y * 0.45 + x0) * 0.6
-            larg = 3 if f < 0.75 else 2 if f < 0.92 else 1
-            for d in range(larg):
-                x = int(round(xc - larg / 2 + d))
-                l = 0.4 - 0.7 * u - 0.6 * f + (0.8 if d == 0 else -0.6 if d == larg - 1 else 0)
-                k = 3.0 + 2.2 * l + (0.9 if (y + int(x0)) % 3 == 0 and d == 0 else 0)
-                cime.pose(x, y, sur(RAMPE_SAULE, k))
-    contour(cime, RAMPE_SAULE[0])
-    for k, c in cime.px.items():
-        t.px[k] = c
-    contour(t, assombrir(RAMPE_SAULE[0], 0.8))
-    return t, cx, pied - 1
 
 
 def pin_tordu(graine, variante):
@@ -771,92 +643,6 @@ def rhododendron(graine, variante):
 PENTES = [0, 1, 3, -1, -3]       # de combien penche le haut (px), pour chaque image (herbe_haute.py)
 
 
-def penchees(dessine, w, h, pied):
-    """Les cinq images d'une plante qui penche : dessine(pente) → Toile ; le haut se décale de
-    pente px, d'autant moins qu'on est près du pied."""
-    out = []
-    for p in PENTES:
-        t = dessine(p)
-        out.append((t.image(), w // 2, pied))
-    return out
-
-
-def roseaux(graine, variante):
-    """Une touffe de roseaux : beaucoup de tiges fines, serrées, vert-jaune, de longues feuilles en
-    biais, de petits plumeaux clairs qui retombent au bout."""
-    w, h, pied = 24, 36, 33
-    r0 = random.Random(graine)
-    tiges = sorted([(r0.uniform(-10, 10), r0.uniform(18, 31), r0.random()) for _ in range(8 + variante * 2)], key=lambda q: q[2])
-    feuilles = [(r0.uniform(-4, 4), r0.uniform(4, 16), r0.choice((-1, 1)), r0.uniform(6, 10)) for _ in range(8)]
-    vert = [(36, 50, 14), (58, 76, 22), (84, 104, 32), (112, 132, 44), (142, 158, 62), (172, 182, 90), (200, 204, 124)]
-
-    def dessine(pente):
-        t = Toile(w, h)
-        ombre_pied(t, w / 2, pied + 0.5, 7, 2, (20, 34, 20), 80)
-        dec = lambda y: pente * ((pied - y) / 30) ** 1.6  # noqa: E731
-        for x0, L, v in tiges:
-            for d in range(int(L)):
-                y = pied - d
-                x = 12 + x0 * (0.1 + 0.9 * d / L) + dec(y)
-                t.pose(int(round(x)), y, sur(vert, 1.2 + v * 2.2 + (d / L) * 1.6))
-                if d < L * 0.6 and not t.a(int(round(x)) + 1, y):
-                    t.pose(int(round(x)) + 1, y, vert[0])        # son ombre : la tige se détache
-            ytop = pied - int(L)
-            xt = 12 + x0 + dec(ytop)
-            # le plumeau : un petit panache qui penche d'un côté
-            cote = 1 if x0 > 0 else -1
-            for k in range(5):
-                c = (196, 174, 130) if k < 2 else (160, 132, 96) if k < 4 else (116, 92, 70)
-                t.pose(int(round(xt + cote * (k // 2) + pente * 0.2)), ytop + k - 1, c)
-                if k in (1, 2):
-                    t.pose(int(round(xt + cote * (k // 2) + pente * 0.2)) + cote, ytop + k - 1, (136, 110, 80))
-        for x0, L, s_, long in feuilles:
-            for d in range(int(long)):
-                f = d / long
-                y = pied - L - d * 0.7 + f * f * 5
-                x = 12 + x0 + s_ * d * 0.75 + dec(y)
-                t.pose(int(round(x)), int(round(y)), sur(vert, 3.6 - f * 2.0))
-        return t
-
-    return penchees(dessine, w, h, pied)
-
-
-def massette(graine, variante):
-    """Des massettes : de longues feuilles en lanières, deux ou trois tiges et leurs épis bruns en
-    cylindre, une pointe fine au-dessus."""
-    w, h, pied = 18, 32, 29
-    r0 = random.Random(graine)
-    tiges = [(r0.uniform(-4, 4), r0.uniform(18, 25)) for _ in range(2 + variante)]
-    feuilles = [(r0.uniform(-4, 4), r0.uniform(12, 20), r0.uniform(-0.5, 0.5)) for _ in range(6)]
-
-    def dessine(pente):
-        t = Toile(w, h)
-        ombre_pied(t, w / 2, pied + 0.5, 5, 2, (20, 34, 20), 80)
-        dec = lambda y: pente * ((pied - y) / 24) ** 1.6  # noqa: E731
-        for x0, L, a in feuilles:
-            for d in range(int(L)):
-                y = pied - d
-                x = 9 + x0 * 0.4 + a * d + dec(y)
-                for dx in (0, 1):
-                    t.pose(int(round(x)) + dx, y, sur(RAMPE_PIN, 4.2 - dx * 1.6 - d / L))
-        for x0, L in tiges:
-            for d in range(int(L)):
-                y = pied - d
-                t.pose(int(round(9 + x0 * (d / L) + dec(y))), y, (96, 120, 50))
-            ytop = pied - int(L)
-            xt = int(round(9 + x0 + dec(ytop)))
-            for k in range(7):
-                t.pose(xt - 1, ytop + 2 + k, (150, 92, 48))
-                t.pose(xt, ytop + 2 + k, (110, 62, 30))
-                t.pose(xt + 1, ytop + 2 + k, (74, 40, 20))
-            for k in range(3):
-                t.pose(xt, ytop - k + 1, (120, 120, 70))
-        contour(t, (18, 30, 10))
-        return t
-
-    return penchees(dessine, w, h, pied)
-
-
 # ---------- les petites plantes (peintes dans le sol) ----------
 
 def petite(w, h, pied, ombre=(5, 1.6)):
@@ -869,27 +655,6 @@ def petite(w, h, pied, ombre=(5, 1.6)):
 def fini(t, fx, fy, couleur):
     contour(t, couleur)
     return (t.image(), fx, fy)
-
-
-def fougere(graine, variante):
-    """Une fougère : des frondes qui s'arquent depuis le cœur, chacune une nervure et ses folioles."""
-    r = random.Random(graine)
-    w, h = 22, 16
-    t = petite(w, h, 13, (7, 2))
-    rampe = RAMPE_FORET if variante < 3 else RAMPE_OLIVE
-    angles = sorted([(-1.25 + 2.5 * k / 6 + r.uniform(-0.12, 0.12)) for k in range(7)], key=lambda a: -abs(a))
-    for a in angles:
-        L = r.uniform(7, 10) * (1 - 0.15 * abs(a))
-        for d in range(int(L * 1.4)):
-            f = d / (L * 1.4)
-            x = 11 + math.sin(a) * L * f * 1.2
-            y = 13 - math.cos(a) * L * f * 0.9 + 4 * f * f * (abs(a) + 0.3)
-            n = 5.2 - 2.6 * f - 1.0 * (a > 0)
-            t.pose(int(round(x)), int(round(y)), sur(rampe, n - 1))
-            if d % 2 == 0 and f < 0.85:
-                for s_ in (-1, 1):
-                    t.pose(int(round(x + s_ * math.cos(a))), int(round(y + s_ * math.sin(a) * 0.6)) - 1 * (s_ < 0), sur(rampe, n + (0.8 if s_ < 0 else -0.6)))
-    return fini(t, 11, 13, assombrir(rampe[0], 0.8))
 
 
 def champignons(graine, variante):
@@ -919,88 +684,6 @@ def champignons(graine, variante):
     return fini(t, 7, 10, (40, 24, 16))
 
 
-def touffe(graine, w, h, rampe, brins, haut, large, clair=0):
-    """Une touffe d'herbe : des brins en éventail, plus clairs au bout, contour sombre."""
-    r = random.Random(graine)
-    t = petite(w, h, h - 3, (w * 0.32, 1.6))
-    pied = h - 3
-    for k in range(brins):
-        a = (k / max(1, brins - 1) - 0.5) * large + r.uniform(-0.15, 0.15)
-        L = haut * r.uniform(0.6, 1.0) * (1 - 0.25 * abs(a))
-        for d in range(int(L)):
-            f = d / L
-            x = w / 2 + math.sin(a) * L * f + math.sin(a) * 2 * f * f
-            y = pied - math.cos(a) * L * f
-            t.pose(int(round(x)), int(round(y)), sur(rampe, 2.2 + 3.6 * f + clair + (0.8 if a < 0 else 0)))
-    return t, w // 2, pied
-
-
-def bruyere(graine, variante):
-    """De la bruyère : un coussin bas de rameaux sombres, en fleur (rose, mauve) ou non."""
-    r = random.Random(graine)
-    w, h = 16, 11
-    t = petite(w, h, 8, (6.5, 1.8))
-    bosses = [(8, 8, 5.5, 0.6), (4.5, 9, 3.5, 0.6), (11.5, 9, 3.8, 0.6)]
-    hb = champ_bosses([(a + r.uniform(-0.6, 0.6), b, c, d) for a, b, c, d in bosses], graine, bosse=0.2)
-    rampe = [(26, 30, 12), (38, 44, 16), (52, 62, 22), (70, 82, 30), (92, 104, 40), (118, 124, 52), (146, 146, 70), (176, 170, 96)]
-    if variante == 5:
-        rampe = [(32, 30, 18), (48, 46, 26), (66, 64, 36), (86, 84, 48), (106, 104, 62), (128, 124, 78), (150, 144, 96), (174, 166, 118)]
-    sub = Toile(w, h)
-    lum = feuillage(sub, hb, rampe, graine, pas=2, base=1.8, etendue=4.0, creux=1.6)
-    for k, c in sub.px.items():
-        t.px[k] = c
-    if variante < 3:
-        fl = [[(110, 40, 100), (176, 82, 168), (226, 146, 214)], [(120, 50, 110), (196, 100, 176), (240, 170, 220)], [(90, 40, 110), (150, 84, 170), (200, 150, 220)]][variante]
-        fleurit(t, lum, fl, graine + 7, 0.4, haut=0.3)
-    return fini(t, 8, 8, (18, 20, 8))
-
-
-def jonc(graine, variante):
-    """Des joncs : une touffe serrée de tiges droites, vert sombre, un bouquet brun sur le côté."""
-    t, fx, fy = touffe(graine, 16, 18, RAMPE_SAPIN, 14 + variante * 2, 14, 1.0, clair=-0.4)
-    r = random.Random(graine)
-    for k in range(2):
-        x, y = r.randint(4, 9), r.randint(5, 8)
-        t.pose(x, y, (120, 82, 44))
-        t.pose(x + 1, y, (90, 60, 30))
-    return fini(t, fx, fy, (10, 30, 14))
-
-
-def herbe_seche(graine, variante):
-    rampe = [(54, 44, 14), (84, 70, 22), (116, 98, 36), (146, 126, 50), (176, 152, 70), (200, 178, 96), (222, 204, 130), (240, 228, 170)]
-    t, fx, fy = touffe(graine, 16, 16, rampe, 9 + variante * 2, 11 + variante, 1.6)
-    return fini(t, fx, fy, (46, 36, 12))
-
-
-def oyat(graine, variante):
-    """Des oyats : une touffe de longues feuilles fines et arquées, vert pâle bleuté, couleur paille
-    au bout."""
-    rampe = [(56, 70, 44), (80, 98, 62), (106, 126, 82), (134, 154, 104), (164, 178, 126), (192, 198, 146), (216, 214, 166), (236, 230, 190)]
-    t, fx, fy = touffe(graine, 18, 18, rampe, 10 + variante, 13 + variante % 2 * 2, 2.2)
-    return fini(t, fx, fy, (58, 64, 36))
-
-
-def chardon(graine, variante):
-    """Un chardon bleu des dunes : des feuilles épineuses gris-bleu, deux ou trois têtes bleues."""
-    r = random.Random(graine)
-    w, h = 14, 14
-    t = petite(w, h, 11, (5, 1.6))
-    for k in range(9):
-        a = (k / 8 - 0.5) * 2.6
-        L = r.uniform(3, 5.5)
-        for d in range(int(L * 1.5)):
-            f = d / (L * 1.5)
-            x, y = 7 + math.sin(a) * L * f, 11 - math.cos(a) * L * f * 0.8
-            t.pose(int(round(x)), int(round(y)), (124, 152, 160) if a < 0 else (92, 120, 134))
-            if d == int(L * 1.5) - 1:
-                t.pose(int(round(x + math.sin(a))), int(round(y)) - 1, (170, 196, 204))
-    for x, y in [(5, 4), (9, 3), (7, 6)][:2 + variante]:
-        for dx, dy in [(0, 0), (1, 0), (0, 1), (1, 1)]:
-            t.pose(x + dx, y + dy, (88, 104, 186) if dx else (134, 150, 222))
-        t.pose(x, y - 1, (180, 196, 236))
-    return fini(t, 7, 11, (36, 52, 64))
-
-
 def bois_flotte(graine, variante):
     """Du bois flotté : une branche blanchie par la mer, couchée sur le sable, une fourche."""
     w, h = 20, 9
@@ -1016,48 +699,6 @@ def bois_flotte(graine, variante):
     for d in range(4):
         t.pose(fx + d, fy - 1 - d, (210, 200, 178))
     return fini(t, 10, 6, (96, 86, 70))
-
-
-def touffe_mont(graine, variante):
-    t, fx, fy = touffe(graine, 14, 14, RAMPE_MONT, 8 + variante, 9, 1.5, clair=0.5)
-    fl = [(240, 240, 236), (250, 214, 60), (70, 100, 220)][variante]
-    r = random.Random(graine)
-    for k in range(2):
-        x, y = r.randint(3, 10), r.randint(3, 7)
-        t.pose(x, y, fl)
-    return fini(t, fx, fy, (16, 36, 26))
-
-
-def nenuphar(graine, variante):
-    """Des nénuphars sur l'eau basse : des feuilles rondes (vues de biais : des ovales), échancrées,
-    claires au bord éclairé ; une fleur blanche ou rose sur les deux dernières variantes."""
-    r = random.Random(graine)
-    w, h = 18, 11
-    t = Toile(w, h)
-    feuilles = [[(9, 6, 5)], [(6, 6, 4), (12, 5, 3.5)], [(8, 6, 4.5), (13, 7, 3)], [(7, 5, 4), (12, 7, 3.5)]][variante]
-    for cx, cy, rr in feuilles:
-        enc = r.uniform(0, 2 * math.pi)
-        for y in range(h):
-            for x in range(w):
-                dx, dy = (x + 0.5 - cx) / rr, (y + 0.5 - cy) / (rr * 0.6)
-                d = dx * dx + dy * dy
-                if d > 1:
-                    continue
-                a = math.atan2(dy, dx)
-                if abs(((a - enc + math.pi) % (2 * math.pi)) - math.pi) < 0.28 and d > 0.05:
-                    continue                                   # l'échancrure
-                k = 3.4 - 1.6 * (dx + dy) * 0.6 + (1.0 if d > 0.6 and dx + dy < 0 else 0)
-                t.pose(x, y, sur(RAMPE_FORET, k + 0.6))
-        # les nervures
-        for d in range(int(rr) - 1):
-            t.pose(int(cx) + d, int(cy), sur(RAMPE_FORET, 3))
-    if variante >= 2:
-        cx, cy = feuilles[0][0], feuilles[0][1] - 1
-        pet = [(236, 236, 226), (255, 255, 250)] if variante == 2 else [(226, 140, 176), (250, 196, 216)]
-        for dx, dy in [(-1, 0), (1, 0), (0, -1), (-1, -1), (1, -1), (0, 1)]:
-            t.pose(cx + dx, cy + dy, pet[0] if dy >= 0 else pet[1])
-        t.pose(cx, cy, (240, 200, 40))
-    return fini(t, 9, 7, (14, 46, 30))
 
 
 # ---------- les fleurs sauvages (on les cueille pour le mortier : data/monde.json RECOLTE.SORTES) ----------
@@ -1230,37 +871,19 @@ def lupin(graine, variante):
 
 
 # ---------- le châtaignier (le lot 4 des évolutions du crafting) ----------
-# L'arbre de la ferme (originaux/arbre_feuillu.png), foncé (le vert du feuillage, luminosité × 0,66, saturation × 0,9,
-# un peu bleuté ; le tronc × 0,85) ; prêt, l'icône de la châtaigne posée sur son feuillage, comme les fruitiers
-# (scripts/verger/arbres.py avec_fruits ; variantes 0 et 1) ; cueilli, sans elle (variante 2 : data/monde.json RECOLTE.SORTES.chataignier.aussi.apres).
-
-
-def _vert(c):
-    return c[1] > c[0] + 8 and c[1] > c[2]
-
-
-def fonce(im, k=0.66, sat=0.9, teinte=0.035, tronc=0.85):
-    import colorsys
-    out = im.copy()
-    px = out.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            if not a:
-                continue
-            h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-            if _vert((r, g, b)):
-                h, l, s = (h + teinte) % 1, l * k, min(1, s * sat)
-            else:
-                l *= tronc
-            r2, g2, b2 = colorsys.hls_to_rgb(h, l, s)
-            px[x, y] = (round(r2 * 255), round(g2 * 255), round(b2 * 255), a)
-    return out
-
-
-def chataignier(variante):
-    base = fonce(Image.open(os.path.join(ORIG, 'arbre_feuillu.png')).convert('RGBA'))
-    return base if variante == 2 else avec_fruits(base, 'chataigne'), 24, 61
+# Le châtaignier (originaux/vegetation) : prêt, ses châtaignes posées sur son feuillage, comme les fruitiers
+# (scripts/verger/arbres.py avec_fruits ; variantes 0 et 1) ; cueilli, sans elles (variante 2 : data/monde.json
+# RECOLTE.SORTES.chataignier.aussi.apres).
+def chataignier(im, hd):
+    """Le châtaignier prêt : son dessin et sa version fine, l'icône de la châtaigne posée sur le feuillage."""
+    z = 2                          # (ses châtaignes au grain de l'arbre : 2 px d'image par px de jeu)
+    fin = avec_fruits(hd.resize((im.width * z, im.height * z), Image.NEAREST), 'chataigne', z)
+    a = np.asarray(fin).reshape(im.height, z, im.width, z, 4).transpose(0, 2, 1, 3, 4).reshape(im.height, im.width, z * z, 4)
+    jeu = np.asarray(im).copy()
+    neuf = (np.asarray(fin) != np.asarray(hd.resize(fin.size, Image.NEAREST))).any(axis=2)
+    neuf = neuf.reshape(im.height, z, im.width, z).any(axis=(1, 3))
+    jeu[neuf, :3] = np.round(a[neuf][..., :3].astype(float).mean(axis=1))
+    return Image.fromarray(jeu, 'RGBA'), fin.resize(hd.size, Image.NEAREST)
 
 
 def deco_ferme(rangee, colonnes, assombri=1.0):
@@ -1281,43 +904,6 @@ def deco_ferme(rangee, colonnes, assombri=1.0):
     return out
 
 
-def herbe_haute_pre():
-    """Les touffes du pré (touffe_pre) : les dessins de l'herbe haute (assets/herbe_haute.png, scripts/carte/
-    herbe_haute.py : ses rangées vertes sans fleurs, petite, moyenne, grande, et la moyenne retournée), avec leurs cinq
-    images penchées (les mêmes PENTES), assombries comme l'herbe de chaque teinte par rapport à la plus claire (le jeu
-    teint l'herbe haute d'après l'herbe sous son pied, js/carte/ferme/decor.js) : 4 teintes × 4 dessins × 5 images,
-    le pied au milieu du bas."""
-    L, H, NUANCE = 22, 20, 0.94
-    hh = Image.open(os.path.join(ASSETS, 'herbe_haute.png')).convert('RGBA')
-    herbe = Image.open(os.path.join(ASSETS, 'herbe_chemin.png')).convert('RGBA')
-
-    def moyenne(r):
-        a = herbe.crop((0, r * 16, 256, r * 16 + 16))
-        px = [a.getpixel((x, y)) for y in range(16) for x in range(256)]
-        px = [p for p in px if p[3]]
-        return [sum(p[i] for p in px) / len(px) for i in range(3)]
-    teintes = [moyenne(r) for r in range(3)]
-    clair = teintes[0]
-    out = []
-    for te in range(4):
-        c = teintes[min(te, 2)]
-        f = [NUANCE * min(1.0, c[i] / clair[i]) for i in range(3)]
-        for rang, miroir in ((0, False), (1, False), (2, False), (1, True)):
-            images = [hh.crop((k * L, rang * H, k * L + L, rang * H + H)) for k in range(5)]
-            if miroir:
-                # (retournée : l'image qui penche de p est celle qui penchait de -p)
-                images = [images[k].transpose(Image.FLIP_LEFT_RIGHT) for k in (0, 3, 4, 1, 2)]
-            for im in images:
-                px = im.load()
-                for y in range(H):
-                    for x in range(L):
-                        q = px[x, y]
-                        if q[3]:
-                            px[x, y] = (round(q[0] * f[0]), round(q[1] * f[1]), round(q[2] * f[2]), q[3])
-                out.append((im, L // 2, H - 1))
-    return out
-
-
 # ---------- la planche ----------
 
 def charge_sortes():
@@ -1330,27 +916,14 @@ def dessins():
     """{ sorte: [(image, px, py)…] } (pour une plante qui penche : cinq images par variante)."""
     out = {}
     g = 11
-    out['feuillu'] = []
-    for k, (forme, rampe) in enumerate([('rond', RAMPE_FORET), ('large', RAMPE_FORET), ('haut', RAMPE_FORET),
-                                        ('rond', RAMPE_OLIVE), ('large', RAMPE_OLIVE), ('haut', RAMPE_OLIVE)]):
-        t, fx, fy = feuillu(forme, rampe, g + k * 13)
-        out['feuillu'].append((t.image(), fx, fy))
-    out['bouleau'] = [(lambda t: (t[0].image(), t[1], t[2]))(bouleau(200 + k * 7, k)) for k in range(3)]
-    out['sapin'] = []
-    for k, (w, h, rampe) in enumerate([(40, 66, RAMPE_SAPIN), (36, 58, RAMPE_SAPIN), (42, 70, RAMPE_PIN), (34, 54, RAMPE_PIN)]):
-        t, fx, fy = sapin(w, h, rampe, 300 + k * 5, etages=7 if h > 60 else 6)
-        out['sapin'].append((t.image(), fx, fy))
-    out['saule'] = [(lambda t: (t[0].image(), t[1], t[2]))(saule(400 + k * 3, k)) for k in range(2)]
+    # les arbres et les herbes de Gemini (originaux/vegetation, scripts/planches_gemini/retour_nature.py) : pas de version
+    # générée
+    for nom, n in (('feuillu', 6), ('bouleau', 3), ('sapin', 4), ('saule', 2), ('sapin_nain', 3), ('arbre_pre', 3),
+                   ('roseaux', 3), ('massette', 2), ('fougere', 4), ('touffe_foret', 3), ('bruyere', 6),
+                   ('herbe_seche', 3), ('jonc', 3), ('nenuphar', 4), ('oyat', 4), ('chardon', 2), ('touffe_mont', 3),
+                   ('touffe_pre', 16), ('chataignier', 3), ('ail_ours_sauvage', 2), ('salicorne_sauvage', 2)):
+        out[nom] = [None] * n
     out['pin_tordu'] = [(lambda t: (t[0].image(), t[1], t[2]))(pin_tordu(500 + k * 9, k)) for k in range(2)]
-    out['sapin_nain'] = []
-    for k, (w, h, a) in enumerate([(26, 38, 0.15), (22, 32, -0.2), (28, 42, 0.3)]):
-        t, fx, fy = sapin(w, h, RAMPE_MONT, 600 + k * 5, etages=5 if h > 36 else 4, asym=a, sec=True, tronc_h=4)
-        out['sapin_nain'].append((t.image(), fx, fy))
-    pre = [(Image.open(os.path.join(ORIG, 'arbre_feuillu.png')).convert('RGBA'), 24, 61)]
-    for k, forme in enumerate(['large', 'haut']):
-        t, fx, fy = feuillu(forme, RAMPE_PRE, 700 + k * 11)
-        pre.append((t.image(), fx, fy))
-    out['arbre_pre'] = pre
     out['buisson_pre'] = buissons_ferme()
     out.update(arbres_ferme())
     une = lambda f, g0, n: [(lambda t: (t[0].image(), t[1], t[2]))(f(g0 + k * 17, k)) for k in range(n)]  # noqa: E731
@@ -1360,22 +933,10 @@ def dessins():
     out['ajonc'] = une(ajonc, 860, 3)
     out['genet'] = une(genet, 880, 2)
     out['rhododendron'] = une(rhododendron, 900, 2)
-    out['roseaux'] = [im for k in range(3) for im in roseaux(920 + k * 7, k)]
-    out['massette'] = [im for k in range(2) for im in massette(940 + k * 7, k)]
-    out['fougere'] = [fougere(960 + k * 5, k) for k in range(4)]
     out['champignons'] = [champignons(980 + k * 5, k) for k in range(4)]
-    out['touffe_foret'] = deco_ferme(3, (0, 3, 13), 0.78)
-    out['bruyere'] = [bruyere(1000 + k * 5, k) for k in range(6)]
-    out['herbe_seche'] = [herbe_seche(1040 + k * 5, k) for k in range(3)]
-    out['jonc'] = [jonc(1060 + k * 5, k) for k in range(3)]
-    out['nenuphar'] = [nenuphar(1080 + k * 5, k) for k in range(4)]
-    out['oyat'] = [oyat(1100 + k * 5, k) for k in range(4)]
-    out['chardon'] = [chardon(1120 + k * 5, k) for k in range(2)]
     out['bois_flotte'] = [bois_flotte(1140 + k * 5, k) for k in range(2)]
-    out['touffe_mont'] = [touffe_mont(1160 + k * 5, k) for k in range(3)]
     # (les décors de l'herbe de la ferme : une rangée par teinte de l'herbe)
     out['fleurs'] = [im for te in range(4) for im in deco_ferme(4 + te, (1, 5, 9, 14))]
-    out['touffe_pre'] = herbe_haute_pre()
     # les fleurs sauvages
     out['coquelicot'] = [coquelicot(1200 + k * 5, k) for k in range(3)]
     out['pavot_californie'] = [pavot_californie(1220 + k * 5, k) for k in range(3)]
@@ -1383,8 +944,6 @@ def dessins():
     out['myosotis'] = [myosotis(1260 + k * 5, k) for k in range(3)]
     out['lavande'] = [lavande(1280 + k * 5, k) for k in range(3)]
     out['lupin'] = [lupin(1300 + k * 5, k) for k in range(2)]
-    # le châtaignier : avec ses bogues (deux dessins), puis cueilli
-    out['chataignier'] = [chataignier(k) for k in range(3)]
     # les champignons lumineux des forêts (scripts/carte/lumineux.py : ils brillent la nuit)
     from lumineux import champignons_lumineux
     out['champignons_lumineux'] = [champignons_lumineux(k) for k in range(3)]
@@ -1397,10 +956,6 @@ def dessins():
     out['cocotier'] = [None] * 2
     out['noix_coco'] = [None]
     originaux(out)
-    # les plants sauvages de l'île (le chantier « l'île à bâtir », fiche I7e : scripts/carte/sauvages.py), à la fin
-    from sauvages import ail_ours_monde, salicorne_monde
-    out['ail_ours_sauvage'] = [ail_ours_monde(k) for k in range(2)]
-    out['salicorne_sauvage'] = [salicorne_monde(k) for k in range(2)]
     return out
 
 
@@ -1415,9 +970,12 @@ HD_K = 4
 HD = {}   # (sorte, variante) → l'image HD_K ×
 # (décembre 2026) les buissons et les fleurs sauvages restent à la définition du jeu : leur dessin HD n'est pas pris,
 # la planche HD les montre agrandis (comme les rosiers et l'herbe haute fleurie)
-SANS_HD = {'ronces', 'ajonc', 'genet', 'rhododendron', 'bruyere', 'fleurs', 'coquelicot', 'pavot_californie',
+SANS_HD = {'ronces', 'ajonc', 'genet', 'rhododendron', 'fleurs', 'coquelicot', 'pavot_californie',
            'tournesol_sauvage', 'myosotis', 'lavande', 'lupin', 'fleur_rouge', 'fleur_mauve'}
-OMBRES = {'coquelicot': (5, 1.6), 'tournesol_sauvage': (6, 1.6), 'lavande': (5, 1.6), 'lupin': (5, 1.6), 'touffe_foret': (5, 1.6)}
+OMBRES = {'coquelicot': (5, 1.6), 'tournesol_sauvage': (6, 1.6), 'lavande': (5, 1.6), 'lupin': (5, 1.6), 'touffe_foret': (6, 1.8),
+          'fougere': (7, 2), 'touffe_pre': (5, 1.6), 'herbe_seche': (6, 1.8), 'touffe_mont': (5, 1.6), 'bruyere': (8, 2),
+          'jonc': (5, 1.6), 'oyat': (7, 1.8), 'chardon': (5, 1.5), 'roseaux': (6, 1.8), 'massette': (5, 1.6),
+          'ail_ours_sauvage': (5, 1.6), 'salicorne_sauvage': (6, 1.6)}
 
 
 def originaux(out):
@@ -1441,6 +999,8 @@ def originaux(out):
                 hd = grand
             fond.alpha_composite(im)
             im = fond
+        if sorte == 'chataignier' and int(k) < 2:
+            im, hd = chataignier(im, hd)
         out[sorte][int(k)] = (im, px, py)
         if hd and sorte not in SANS_HD:
             HD[(sorte, int(k))] = hd
@@ -1482,7 +1042,7 @@ def planche(sortes, d):
     for s in sortes:
         nom, n = s['nom'], s['variantes'] * (5 if s.get('penche') else 1)
         imgs = d.get(nom, [])
-        if s.get('penche') and s.get('genre') == 'basse' and len(imgs) == s['variantes']:
+        if s.get('penche') and len(imgs) == s['variantes']:
             tout = []
             for v, (im, px, py) in enumerate(imgs):
                 if (nom, v) in HD:

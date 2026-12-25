@@ -165,12 +165,13 @@ if (opt('meubles', null)) {
   s.teintes = { ...(s.teintes || {}) };
   s.sens = { ...(s.sens || {}) };
   for (const m of opt('meubles').split(' ')) {
-    const [nom, ou, teinte, sens] = m.split(':');
+    const [nom, ou, teinte, sens, fleur] = m.split(':'); // (fleur : ce qui fleurit dans un bac)
     const [dx, dy] = ou.split(',').map(Number),
       c = s.monde.ici + dy * n + dx;
     s.blocs[c] = E.DATA.ATELIER.BLOCS[nom] ? nom : 'meuble_' + nom;
     if (teinte) s.teintes[c] = teinte;
     if (sens) s.sens[c] = Number(sens);
+    if (fleur) s.bacs = { ...(s.bacs || {}), [c]: { fleur, nuits: 99 } };
   }
   // (--verger dx,dy : à partir de là, un arbre de chaque espèce, prêt à être cueilli, tous les trois pas)
   if (opt('verger', null)) {
@@ -188,6 +189,22 @@ if (opt('meubles', null)) {
     E.addItem(s, 'papier_peint_' + motif, 1);
     console.log('papier', JSON.stringify(E.tapisserPiece(s, s.monde.ici + dy * n + dx, motif)));
   }
+}
+// (--plantes "fiche:dx,dy:stade …" : des plantes de l'île autour du personnage, le reste dégagé)
+if (opt('plantes', null)) {
+  const { ileDeLaPartie, garderIle } = await import('../../js/engine/ile/jeu.js');
+  const { degagerCase, poserObjet } = await import('../../js/engine/ile/vie.js');
+  const { catalogue } = await import('../../js/engine/ile/catalogue.js');
+  const n = E.farmTerrain(s).LARGEUR,
+    ile = ileDeLaPartie(s);
+  for (let dy = -13; dy <= 13; dy++) for (let dx = -8; dx <= 8; dx++) degagerCase(ile, s.monde.ici + dy * n + dx);
+  for (const p of opt('plantes').split(' ')) {
+    const [id, ou, stade] = p.split(':'),
+      [dx, dy] = ou.split(',').map(Number),
+      f = catalogue().parId.get(id);
+    poserObjet(ile, s.monde.ici + dy * n + dx, f.numero, Number(stade || 0));
+  }
+  garderIle(s);
 }
 if (args.includes('--tente')) console.log('tente', JSON.stringify(E.poserBloc(s, 'tente', s.monde.ici + 3)));
 // (--poser <sorte> : un bloc de plus, trois cases à gauche du point d'apparition : l'atelier…)
