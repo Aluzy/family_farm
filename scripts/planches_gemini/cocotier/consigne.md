@@ -3,12 +3,13 @@
 Joindre, dans cet ordre :
 1. `gabarit.png` : le gabarit à remplir (6 cases ; les pointillés sont la place de chaque dessin, 4 px d'image pour
    1 px du jeu, une case de la carte = 16 px du jeu) ;
-2. `references.png` : le style du jeu (des arbres de la carte, des icônes de l'inventaire).
+2. `references.png` : le style du jeu (des cultures de la carte, à leur dernier stade, et des plats de l'inventaire).
 
 ## Prompt (en anglais, mieux suivi par le modèle)
 
 Fill the 6 cells of the first image (white background, dashed boxes) in the exact pixel-art style of the second image
-(a cozy farming game, crisp pixel art, dark 1-pixel outline, light from the top-left, rich shading with warm
+(top: crops of the map, the style for the palm and the nut; bottom: dishes of the inventory, the style for the
+icons) (a cozy farming game, crisp pixel art, dark 1-pixel outline, light from the top-left, rich shading with warm
 highlights and cool shadows, no anti-aliasing, no blur).
 
 Top row — objects of the map, seen from above at 45° (the game's top-down 3/4 view: we see the top AND the front of

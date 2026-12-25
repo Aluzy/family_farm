@@ -2,7 +2,7 @@
 """Les planches à faire dessiner par Gemini (nano banana), chacune avec sa consigne (consigne_*.md, à côté) :
 
   cocotier/    le gabarit du cocotier, de sa noix tombée au sol et des icônes (noix de coco, lait de coco, gâteau
-               coco), et la planche de référence du style (un arbre, des icônes du jeu) ;
+               coco), et la planche de référence du style (des cultures de la carte, des plats de l'inventaire) ;
   poissons/    les poissons du jeu (leurs icônes de 32 × 32) et des cases vides, chacune au nom d'une espèce à
                dessiner (l'étang, la mer, le fond) ;
   a_refaire/   les dessins de la carte qui ne viennent pas d'une planche générée (dessinés par les scripts de
@@ -98,23 +98,45 @@ def gabarit_cocotier():
     return grille([case(*c) for c in cases], 3, cw, ch, 'Cocotier et noix de coco — à remplir')
 
 
+# (la planche du style : des cultures de la carte, à leur dernier stade, et des plats de l'inventaire)
+CULTURES = [(0, 'Carottes'), (2, 'Tomates'), (4, 'Aubergines'), (5, 'Poivrons'), (9, 'Fraises'), (10, 'Blé'),
+            (11, 'Tournesol'), (14, 'Cacao')]
+PLATS = ['burger', 'pizza', 'tarte_pommes', 'ratatouille', 'quiche_epinards', 'soupe_legumes', 'poulet_roti_ail',
+         'croissant', 'gratin_patates', 'salade_tomates', 'confiture_fraises', 'raclette']
+
+
+def derniere_case(planche, ligne, cw, ch):
+    """La case la plus avancée (la dernière qui n'est pas vide) d'une ligne de la planche des cultures."""
+    for k in range(planche.width // cw - 1, -1, -1):
+        case = planche.crop((k * cw, ligne * ch, (k + 1) * cw, (ligne + 1) * ch))
+        if case.getbbox():
+            return case.crop(case.getbbox())
+    return None
+
+
 def references_cocotier():
-    srcs = [('chene_hd.png', 'Arbre du jeu (chêne)'), ('arbre_clair.png', 'Arbres du jeu'),
-            ('icones/hd_pomme.png', 'Icône : pomme'), ('icones/hd_tarte_pommes.png', 'Icône : un plat'),
-            ('icones/hd_lait.png', 'Icône : lait'), ('icones/hd_papier.png', 'Icône : papier')]
+    planche = Image.open(os.path.join(ASSETS, 'crops_hd.png')).convert('RGBA')
+    cw, ch = planche.width // 5, planche.height // 20
     cases = []
-    for f, nom in srcs:
-        p = os.path.join(ASSETS, f)
-        if not os.path.exists(p):
-            continue
-        src = Image.open(p).convert('RGBA')
-        if src.width > 200:
-            src = src.crop((0, 0, min(src.width, 200), src.height))
+    for ligne, nom in CULTURES:
+        src = derniere_case(planche, ligne, cw, ch)
         def c(im, d, x, y, w, h, src=src, nom=nom):
             coller(im, src, x + 10, y + 10, w - 20, h - 50)
             ecrire(d, x, y + h - 32, w, nom)
         cases.append(c)
-    return grille(cases, 3, 300, 300, 'Le style du jeu (références)')
+    haut = grille(cases, 4, 260, 260, 'Le style du jeu — des cultures sur la carte (vue de haut à 45°)')
+    cases = []
+    for p in PLATS:
+        src = Image.open(os.path.join(ASSETS, 'icones', f'hd_{p}.png')).convert('RGBA')
+        def c(im, d, x, y, w, h, src=src, p=p):
+            coller(im, src, x + 20, y + 15, w - 40, h - 55)
+            ecrire(d, x, y + h - 32, w, p.replace('_', ' '))
+        cases.append(c)
+    bas = grille(cases, 6, 174, 200, 'Des plats de l\'inventaire (icônes 32 × 32)')
+    im = Image.new('RGBA', (max(haut.width, bas.width), haut.height + bas.height + 20), FOND)
+    im.alpha_composite(haut, ((im.width - haut.width) // 2, 0))
+    im.alpha_composite(bas, ((im.width - bas.width) // 2, haut.height + 20))
+    return im
 
 
 # ---------- les poissons ----------
