@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Le grand chêne de l'île (le chêne clair, celui d'un gland planté) : assets/chene_hd.png.
+"""Le premier dessin du grand chêne de l'île (le chêne clair, celui d'un gland planté). Le jeu montre maintenant celui de
+Gemini (scripts/planches_gemini/retour_nature.py, qui écrit assets/chene_hd.png) : ce script n'écrit qu'un aperçu.
 
 Dessiné en définition double (D px d'image pour 1 px du jeu : 96 px de jeu de large, js/carte/ferme/vegetation.js
 PLANTES_HD), vu de haut à 45° comme le reste de la carte :
@@ -20,7 +21,7 @@ from PIL import Image
 from nuances import bruit, rampe, ton
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-SORTIE = os.path.join(ICI, '..', '..', 'assets', 'chene_hd.png')
+SORTIE = os.path.join(ICI, '..', '..', 'apercu_chene.png')
 D = 2                     # (la définition : 2 px d'image pour 1 px du jeu)
 L, H = 96 * D, 102 * D    # (l'image ; le pied, au bas du tronc, à la rangée PIED)
 PIED = 99 * D
@@ -161,4 +162,4 @@ def dessiner():
 if __name__ == '__main__':
     im = dessiner()
     im.save(SORTIE)
-    print(f'chene_hd.png : {im.width} × {im.height}, {len({c for c in im.getdata() if c[3]})} couleurs')
+    print(f'apercu_chene.png : {im.width} × {im.height}, {len({c for c in im.getdata() if c[3]})} couleurs')

@@ -2,8 +2,7 @@
  *
  * Là où un mur, un poteau de barrière, un sol posé dehors, le puits ou le silo touche l'herbe, la ligne était
  * nette. Les murs et les sols : ceux posés sur la ferme (chantier.js). De petites touffes en éventail (HERBES) l'adoucissent : le long du bas des murs (pas
- * devant les portes : on y passe), une petite sous chaque poteau, deux au pied du réverbère (aux
- * bouts de son socle), au bas d'un sol posé dehors, le long du contour arrondi du pied du puits et du silo
+ * devant les portes : on y passe), une petite sous chaque poteau, au bas d'un sol posé dehors, le long du contour arrondi du pied du puits et du silo
  * (avec quelques fleurs : piedHerbe),
  * et quelques brins penchés sur ses côtés. Pas sur le haut d'un sol : vue de dessus, l'herbe
  * de derrière ne passe pas devant lui.
@@ -86,11 +85,10 @@
       const pris = (c) => B.has(c) || S.has(c);
 
       // Le pied d'une image debout : son image (clé, numéro), son coin haut gauche (x0, y0), le bas
-      // de sa case (pied), sa case ; un poteau (une petite touffe par poteau), un réverbère (`lampe` : une
-      // petite touffe de chaque côté de son socle) ou un mur.
-      const debout = (key, frame, x0, y0, pied, c, poteau, lampe) => {
+      // de sa case (pied), sa case ; un poteau (une petite touffe par poteau) ou un mur.
+      const debout = (key, frame, ech, x0, y0, pied, c, poteau) => {
         const out = { k: 'd' + Math.floor(c / cols), profondeur: pied + HERBES.dessus, pixels: [], rect: null };
-        const p = this.profilHerbe(key, frame);
+        const p = this.profilHerbe(key, frame, ech);
         if (!p) return out;
         const y = y0 + p.bas + 1;
         out.rect = { x: Math.round(x0 - HERBES.fenetre), y: Math.round(y), w: p.w + 2 * HERBES.fenetre, h: HERBES.fenetre + 2 };
@@ -98,10 +96,7 @@
         if (!fond) return out;
         const pieds = p.colonnes.map((k) => x0 + k).filter((x) => fond.vert(x, y));
         const rng = hasard(c * 7919 + 13);
-        if (lampe) {
-          // (au pied du réverbère, remonté dans sa case : une petite touffe sur chaque coin de son socle)
-          if (pieds.length) for (const x of [pieds[0] + 1, pieds[pieds.length - 1] - 1]) touffe(out.pixels, x, y, fond.teintes, HERBES.petite, rng);
-        } else if (poteau) {
+        if (poteau) {
           // (une petite touffe au milieu de chaque poteau : ses colonnes qui se suivent)
           for (const g of groupes(pieds)) touffe(out.pixels, g[g.length >> 1], y, fond.teintes, HERBES.petite, rng);
         } else {
@@ -114,11 +109,9 @@
       for (const e of B.values()) {
         const poteau = BLOCS_CARTE.clotures.couleurs[e.sorte] !== undefined;   // (une barrière, de toute couleur)
         if (!e.img || !e.img.active || (!poteau && (e.img.texture.key !== H.key || estPorte(e.sorte)))) continue;
-        // (un bloc remonté dans sa case, le réverbère : son pied est dans sa case, la case du dessous n'y fait rien)
-        const lampe = e.img.y < e.y;
-        if (!lampe && pris(e.case + cols)) continue;
-        const f = e.img.frame, x0 = e.x - f.cutWidth / 2, y0 = e.img.y - f.cutHeight;
-        source(`b${e.case}/${e.img.texture.key}/${f.name}/${x0},${y0}/${poteau ? 1 : 0}`, () => debout(e.img.texture.key, f.name, x0, y0, e.y, e.case, poteau, lampe));
+        if (pris(e.case + cols)) continue;
+        const f = e.img.frame, ech = F.echelleBloc(e.img.texture.key), x0 = e.x - (f.cutWidth * ech) / 2, y0 = e.img.y - f.cutHeight * ech;
+        source(`b${e.case}/${e.img.texture.key}/${f.name}/${x0},${y0}/${poteau ? 1 : 0}`, () => debout(e.img.texture.key, f.name, ech, x0, y0, e.y, e.case, poteau));
       }
 
       // le pied du puits et du silo (leurs propres images : modele.js syncWell, silo.js) : touffes et fleurs
@@ -229,16 +222,17 @@
     // Le bas d'une image (clé, image) : sa largeur `w`, sa hauteur `h`, sa rangée la plus basse
     // `bas`, et les colonnes qui y descendent (tout le mur ; les poteaux d'une barrière, plus
     // bas que ses lisses). Calculé une fois par image.
-    profilHerbe(key, frame) {
+    profilHerbe(key, frame, ech = 1) {
       const cache = this.herbesProfils || (this.herbesProfils = new Map()), k = key + '/' + frame;
       if (cache.has(k)) return cache.get(k);
       const f = this.textures.getFrame(key, frame);
       let p = null;
       if (f && f.source && f.source.image) {
-        const w = f.cutWidth, h = f.cutHeight, cv = document.createElement('canvas');
+        const w = Math.round(f.cutWidth * ech), h = Math.round(f.cutHeight * ech), cv = document.createElement('canvas');
         cv.width = w; cv.height = h;
         const g = cv.getContext('2d');
-        g.drawImage(f.source.image, f.cutX, f.cutY, w, h, 0, 0, w, h);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h);
         const d = g.getImageData(0, 0, w, h).data, bas = [];
         for (let x = 0; x < w; x++) {
           let b = -1;

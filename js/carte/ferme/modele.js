@@ -11,7 +11,7 @@
 
   const K = global.CarteKit;
   const F = global.FermeCarte;
-  const { T, SFX, TREE_OBJECT, ORCHARD_ADULT, TREE_BODY, DEFAULT_OBJECTS, WELL, FERMIER_FRAME, ZONE_LABEL_UP, BLOCS_CARTE, SOLEIL } = F.C;
+  const { T, SFX, TREE_OBJECT, TREE_FRAME, ORCHARD_ADULT, TREE_BODY, DEFAULT_OBJECTS, WELL, FERMIER_FRAME, ZONE_LABEL_UP, BLOCS_CARTE, SOLEIL } = F.C;
   const { clamp, reducedMotion, v } = F;
   // Le personnage en essai du mode test (syncPerso ; la planche : scripts/personnage/essai_marche.py ou le Studio de
   // personnages de worker/src/sprites.html, qui écrivent sa taille de case et son échelle dans assets/personnages/essai_hd.json).
@@ -254,23 +254,35 @@
     syncTrees(arbres, rebuild) {
       const seen = new Set();
       const own = this.has('verger');
+      // (la planche fine, assets/verger_hd.png, scripts/verger/arbres.py : les mêmes cases, montrées à la taille du jeu ;
+      // vegetation.js y découpe aussi les fruitiers sauvages, par numéro)
+      const fin = own && this.has('verger_hd') ? this.textures.get('verger_hd') : null;
+      const image = (n) => {
+        if (!fin) return n;
+        const nom = 'arbre:' + n, L = TREE_FRAME.frameWidth, H = TREE_FRAME.frameHeight, z = fin.source[0].height / H;
+        if (!fin.has(nom)) {
+          fin.source[0].resolution = z;
+          fin.add(nom, 0, n * L * z, 0, L * z, H * z).setTrim(L, H, 0, 0, L, H);
+        }
+        return nom;
+      };
       for (const a of arbres) {
         const o = a.sol ? this.treeRect(a.case) : this.objects[TREE_OBJECT + (a.case + 1)];
         if (!o) continue;
         seen.add(a.case);
-        const key = own ? 'verger' : a.libre ? null : this.tex('tree_' + SFX, 'ph_arbre');
+        const key = own ? (fin ? 'verger_hd' : 'verger') : a.libre ? null : this.tex('tree_' + SFX, 'ph_arbre');
         let e = this.trees.get(a.case);
         if (e && (rebuild || e.key !== key)) { e.sprite.destroy(); this.trees.delete(a.case); e = null; this.sunDirty = true; }
         if (!key) continue;
         if (!e) {
-          const sprite = this.add.image(0, 0, key, key.indexOf('ph_') !== 0 ? 0 : undefined);
+          const sprite = this.add.image(0, 0, key, key.indexOf('ph_') !== 0 ? image(0) : undefined);
           sprite.setOrigin(0.5, 1);
           e = { sprite, key, a };
           this.trees.set(a.case, e);
           this.sunDirty = true;
         }
         e.a = a;
-        if (own && e.sprite.frame.name !== a.dessin) { e.sprite.setFrame(a.dessin); this.sunDirty = true; }
+        if (own && e.sprite.frame.name !== image(a.dessin)) { e.sprite.setFrame(image(a.dessin)); this.sunDirty = true; }
         const x = Math.round(o.x + o.width / 2), y = Math.round(o.y + o.height);
         e.sprite.setPosition(x, y).setDepth(y);
       }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Les bacs à fleurs (le lot 2 des évolutions du crafting ; js/engine/bacs.js) : assets/bacs.png, et leurs icônes
-(celles des trois bacs et des graines de fleurs, dans assets/icones/ ; icones.json reçoit leur emoji). Puis :
+"""Les bacs à fleurs (le lot 2 des évolutions du crafting ; js/engine/bacs.js) : la liste de leurs images (NOMS) et leurs
+premières icônes (celles des trois bacs et des graines de fleurs, dans assets/icones/ ; icones.json reçoit leur emoji).
+Leur planche, assets/bacs.png, vient maintenant du dessin de Gemini : scripts/planches_gemini/retour_mobilier.py. Puis :
 python3 scripts/icones/build.py (la planche des icônes).
 
   - trois formes, en bois naturel (les outils des blocs, scripts/carte/blocs.py) : le bac rond (un demi-tonneau,
@@ -188,19 +189,6 @@ def bac_long(etat):
 DESSIN = {'rond': bac_rond, 'carre': bac_carre, 'long': bac_long}
 
 
-def planche():
-    im = Image.new('RGBA', (CW * len(NOMS), CH), (0, 0, 0, 0))
-    k = 0
-    for forme in FORMES:
-        for e in ETATS:
-            im.alpha_composite(DESSIN[forme](e), (k * CW, 0))
-            k += 1
-    # (la peinture ne touche que le bandeau et les cerclages : ses rampes ne servent nulle part ailleurs)
-    ailleurs = set(map(tuple, B.BOIS + B.TERRE + B.VERT + B.FER + [B.OUT] + [c for r in P.values() for c in r]))
-    assert not ailleurs & (set(BANDEAU) | set(CERCLAGE))
-    return im
-
-
 # ---------- les icônes ----------
 
 ICONES = os.path.join(ASSETS, 'icones')
@@ -233,7 +221,6 @@ def icone_graine(nom):
 
 
 def main():
-    planche().save(os.path.join(ASSETS, 'bacs.png'))
     chemin = os.path.join(ICONES, 'icones.json')
     with open(chemin, encoding='utf8') as f:
         table = json.load(f)
@@ -249,7 +236,7 @@ def main():
         table[emoji] = f'graine_{nom}.png'
     with open(chemin, 'w', encoding='utf8') as f:
         json.dump(table, f, ensure_ascii=False, indent=1)
-    print(f'assets/bacs.png ({len(NOMS)} images) ; {len(EMOJIS_BACS) + len(EMOJIS_GRAINES)} icônes ; puis : python3 scripts/icones/build.py')
+    print(f'{len(EMOJIS_BACS) + len(EMOJIS_GRAINES)} icônes ; puis : python3 scripts/icones/build.py')
 
 
 if __name__ == '__main__':

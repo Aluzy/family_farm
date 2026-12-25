@@ -32,7 +32,7 @@
           if (e) e.img.destroy();
           const x = (f.case % cols) * T + T / 2, y = (Math.floor(f.case / cols) + 1) * T;
           const img = this.add.image(x, y - F.piedBloc(f.sorte), key, fr).setOrigin(0.5, 1).setDepth(y).setAlpha(S.alpha).setTint(S.teinte);
-          if (key === BLOCS_CARTE.hd.key) img.setScale(BLOCS_CARTE.hd.echelle);
+          img.setScale(F.echelleBloc(key));
           G.set(f.case, { case: f.case, sorte: f.sorte, key, fr, img });
         }
       }
