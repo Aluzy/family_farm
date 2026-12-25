@@ -89,6 +89,8 @@ export function passer(p) {
 
 // Le temps d'une partie ensemble (mode « coop »), en ms.
 export const tempsCoop = (niveau) => (MEMO().TEMPS_COOP[niveau] || 0) * 1000;
+// Le temps limite d'une partie en mode `mode` (ensemble seulement), en ms ; 0 : pas de limite.
+export const tempsLimite = (niveau, mode) => (mode === 'coop' ? tempsCoop(niveau) : 0);
 
 // Ce que voient les joueurs : pour chaque carte, son dessin si elle est retournée ou trouvée (et qui l'a trouvée),
 // sinon rien.

@@ -1,5 +1,5 @@
 /* ---------- Les mini-jeux de la boîte de jeux (docs/jeu.md « les mini-jeux ») ----------
-   La salle (salle.js : seul ou à plusieurs, les tours, les délais, la fin), les jeux (memo.js), ce qu'ils rapportent
+   La salle (salle.js : seul ou à plusieurs, les tours, les délais, la fin), les jeux (memo.js, puzzle.js), ce qu'ils rapportent
    (gains.js : la commande minijeu.fin). */
 
 import { DATA } from '../catalog.js';
@@ -20,6 +20,7 @@ export {
 } from './salle.js';
 export { finirMinijeu, recordMinijeu, resteDuJour } from './gains.js';
 export { hasard as hasardMj } from './memo.js';
+export { plateauDe as plateauPuzzle, posees as poseesPuzzle } from './puzzle.js';
 
 // Une boîte de jeux est-elle posée (sa fenêtre s'ouvre d'un appui sur elle) ?
 export function boiteJeuxPosee(state) {

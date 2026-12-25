@@ -5263,3 +5263,20 @@ span.famille-portrait { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .mj-face { animation: none; } .mj-dos { transition: none; } }
 .mj-fin { align-items: center; text-align: center; }
 .mj-titre { margin: 0; font-size: 1.1rem; }
+/* (le Défi puzzle : les pièces, chacune sa part de la vue dans assets/puzzles.webp) */
+.mj-puzzle-tete { display: flex; gap: 8px; align-items: center; }
+.mj-modele, .mj-piece { background-image: url('../assets/puzzles.webp'); background-repeat: no-repeat; image-rendering: pixelated; }
+.mj-modele { flex: none; width: 56px; height: 56px; border: 2px solid #3c2408; border-radius: 3px; box-shadow: 0 2px 0 #3c2408; }
+.mj-modele.grand { width: 160px; height: 160px; }
+.mj-puzzle {
+  display: grid; grid-template-columns: repeat(var(--mj-cote, 4), 1fr); gap: 2px; width: min(100%, 360px); margin: 0 auto;
+  padding: 3px; background: #3c2408; border-radius: 4px; touch-action: manipulation;
+}
+.mj-piece {
+  aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 1px; cursor: pointer;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset -1px -1px 0 rgba(0, 0, 0, 0.35); transition: transform 0.12s;
+}
+.mj-piece.prise { outline: 3px solid #ffd860; outline-offset: -3px; transform: scale(0.92); box-shadow: 0 0 0 2px #3c2408; }
+.mj-piece.posee { cursor: default; box-shadow: none; animation: mj-posee 0.35s ease-out; }
+@keyframes mj-posee { from { filter: brightness(1.6); } to { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mj-piece { transition: none; } .mj-piece.posee { animation: none; } }

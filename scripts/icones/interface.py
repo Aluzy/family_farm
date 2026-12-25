@@ -266,6 +266,9 @@ G2 = {
           '.....yYYYYYYYy..', '......zzzzzzzz..'],
     '💼': ['......ssss......', '.....s....s.....', '..tttttttttttt..', '..tTTTTTTTTTTt..', '..tTTTTyyTTTTt..',
           '..tttttttttttt..', '..tTTTTTTTTTTt..', '..tTTTTTTTTTTt..', '..tttttttttttt..'],
+    '🧩': ['................', '....gggg........', '....gGGGh.......', '.....gGh........', '.ggggGGGgggh....',
+          '.gGGGGGGGGGh....', '.gGGGGGGGGGh....', '....gGGGGGGhgg..', '...gGGGGGGGGGGh.', '....gGGGGGGhhh..',
+          '.gGGGGGGGGGh....', '.gGGGGGGGGGh....', '.hhhhhhhhhhh....'],
 }
 LISTE.update({e: (lambda g=g: grille(g)) for e, g in G2.items()})
 
@@ -320,7 +323,7 @@ NOMS.update({
     '🌟': 'etoile_brillante', '🗓': 'calendrier', '💤': 'sommeil', '📤': 'envoyer', '📥': 'recevoir', '🎯': 'cible',
     '🖋': 'plume', '🎄': 'sapin_noel', '🗜': 'serre_joint', '🖼': 'tableau', '🔓': 'ouvert', '🐎': 'cheval',
     '🔊': 'son', '🔇': 'muet', '🎵': 'musique', '🎼': 'partition', '🧈': 'beurre', '🚚': 'camion', '🏷': 'etiquette',
-    '💼': 'mallette', '🥰': 'visage_amoureux', '🤢': 'visage_malade', '😔': 'visage_triste', '🙄': 'visage_agace',
+    '💼': 'mallette', '🧩': 'puzzle', '🥰': 'visage_amoureux', '🤢': 'visage_malade', '😔': 'visage_triste', '🙄': 'visage_agace',
     '😜': 'visage_farceur', '😮': 'visage_surpris', '☺': 'visage_doux', '🤫': 'visage_chut', '😠': 'visage_fache',
     '😨': 'visage_peur', '😢': 'visage_larme'})
 

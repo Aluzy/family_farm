@@ -1215,6 +1215,44 @@ try {
       `17b. la page de B ne tient aucune carte cachée (${JSON.stringify(vueB8)}) : la donne reste au monde`);
     verifie(auTourDeB8 !== null && finA8 !== null && finB8 !== null && !!fin8 && fin8.resultat.joueurs.map((j) => j.issue).join() === 'joue,fini' && reg8.charger().pieces - piecesAvant8 === G8.joue + G8.fini && (await memePas(pa, reg8)) && (await memePas(pb, reg8)),
       `17c. A se trompe, le tour passe à B, qui trouve toutes les paires : la fin chez les deux, B gagne ; les pièces jouées par le monde (+${G8.joue} et +${G8.fini} : ${fin8 && JSON.stringify(fin8.gains)}) ; les parties confirmées sont celle du monde`);
+    // 17d. le Défi puzzle en course : A l'ouvre, B la rejoint ; tous les deux en même temps, chacun son puzzle (le même
+    // mélange) ; B finit le premier et gagne
+    for (const p of [pa, pb]) await jeu8(p, '[data-jeu="mj-retour"]');
+    await attendre(pa, () => !!document.querySelector('[data-jeu="mj-choisir"][data-mj="puzzle"]'), null, 4000);
+    await jeu8(pa, '[data-jeu="mj-choisir"][data-mj="puzzle"]');
+    await jeu8(pa, '[data-jeu="mj-mode"][data-mode="duel"]');
+    await jeu8(pa, '[data-jeu="mj-commencer"]');
+    const vuPz = await attendre(pb, () => !!document.querySelector('[data-jeu="mj-rejoindre"]') && /Défi puzzle, facile, course/.test(document.querySelector('.mj-ouvertes').innerText), null, 8000);
+    await jeu8(pb, '[data-jeu="mj-rejoindre"]');
+    await attendre(pa, () => !!document.querySelector('[data-jeu="mj-lancer"]:not([disabled])'), null, 8000);
+    await jeu8(pa, '[data-jeu="mj-lancer"]');
+    const pz = () => reg8.tous('SELECT json FROM minijeux').map((x) => JSON.parse(x.json)).find((x) => x.jeu === 'puzzle') || null;
+    const prets = (await attendre(pa, () => document.querySelectorAll('.mj-puzzle > .mj-piece').length === 9, null, 8000)) !== null && (await attendre(pb, () => document.querySelectorAll('.mj-puzzle > .mj-piece').length === 9, null, 8000)) !== null;
+    // (un échange par les appuis de la page : la pièce prise, puis celle avec qui l'échanger ; attendu chez le monde)
+    const echange = async (p, rang) => {
+      const s = pz();
+      const pl = s.partie.plateaux[rang];
+      const i = pl.pieces.findIndex((x, k) => x !== k);
+      if (i < 0 || s.etat !== 'en-cours') return false;
+      const avant = s.partie.coupsDe[rang];
+      await jeu8(p, `.mj-puzzle > .mj-piece[data-i="${i}"]`);
+      await jeu8(p, `.mj-puzzle > .mj-piece[data-i="${pl.pieces[i]}"]`);
+      const t0 = Date.now();
+      while (Date.now() - t0 < 4000 && pz().partie.coupsDe[rang] === avant) await p.waitForTimeout(25);
+      return pz().partie.coupsDe[rang] > avant;
+    };
+    const unA = await echange(pa, 0);
+    const melangesPz = new Set(pz().partie.plateaux.map((pl) => pl.pieces.join())).size;
+    if (process.env.CAPTURES) { await pb.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pb.screenshot({ path: process.env.CAPTURES + '/pz-course-b.png' }); }
+    const piecesAvantPz = reg8.charger().pieces;
+    for (let k = 0; k < 9 && pz().etat === 'en-cours'; k++) await echange(pb, 1);
+    const finPzA = await attendre(pa, () => !!document.querySelector('.mj-fin') && /Course finie/.test(document.querySelector('.mj-fin').innerText), null, 8000);
+    const finPzB = await attendre(pb, () => !!document.querySelector('.mj-fin') && /\+\d+/.test(document.querySelector('.mj-fin').innerText), null, 8000);
+    const finPz = pz();
+    if (process.env.CAPTURES) { await pa.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pa.screenshot({ path: process.env.CAPTURES + '/pz-fin-a.png' }); }
+    const GP = DATA.MINIJEUX.GAINS.facile;
+    verifie(vuPz !== null && prets && unA && melangesPz === 2 && !!finPz && finPz.etat === 'finie' && finPz.resultat.joueurs.map((j) => j.issue).join() === 'joue,fini' && finPzA !== null && finPzB !== null && reg8.charger().pieces - piecesAvantPz === GP.joue + GP.fini,
+      `17d. le Défi puzzle en course : B voit la partie de A (${vuPz} ms) et la rejoint ; chacun son puzzle, joué en même temps ; B finit le premier : la fin chez les deux, les pièces du monde (${finPz && JSON.stringify(finPz.gains)})`);
   }
 } finally {
   await navigateur.close();

@@ -9,14 +9,17 @@
    plusieurs, ensemble : tout finir à temps). À plusieurs, on joue chacun son tour ; un tour qui dure plus de TOUR_MS
    passe au suivant (un joueur parti, ou qui ne joue plus) ; un joueur qui quitte la partie ne joue plus et ne gagne
    rien. La salle s'ouvre (« attente »), l'hôte la lance (« en-cours »), elle finit (« finie ») ou ferme (« fermee »,
-   l'hôte parti avant de la lancer). */
+   l'hôte parti avant de la lancer). Un jeu où l'on joue tous en même temps (son module dit `simultane` : le Défi
+   puzzle) n'a pas de tours ; un jeu dit son temps limite par mode (tempsLimite : le Mémo ensemble, le puzzle à
+   plusieurs). */
 
 import { DATA } from '../catalog.js';
 import * as memo from './memo.js';
+import * as puzzle from './puzzle.js';
 
-export const JEUX_MJ = { memo };
+export const JEUX_MJ = { memo, puzzle };
 export const MODES_MJ = ['solo', 'duel', 'coop'];
-export const NOMS_MJ = { memo: 'Mémo du village' };
+export const NOMS_MJ = { memo: 'Mémo du village', puzzle: 'Défi puzzle' };
 const M = () => DATA.MINIJEUX;
 
 const erreur = (error) => ({ ok: false, error });
@@ -48,7 +51,7 @@ export function nouvelleSalle({ id, jeu, mode, niveau, hote, nom, graine, t }) {
 }
 
 function lancerPartie(salle, t) {
-  salle.partie = JEUX_MJ[salle.jeu].nouvelle(salle.graine, salle.niveau, salle.joueurs.length);
+  salle.partie = JEUX_MJ[salle.jeu].nouvelle(salle.graine, salle.niveau, salle.joueurs.length, salle.mode);
   salle.etat = 'en-cours';
   salle.debut = t;
   salle.tourDepuis = t;
@@ -90,8 +93,9 @@ function suivant(salle, t) {
   salle.tourDepuis = t;
 }
 
-// La partie finit : `reussi` (coop : tout fini à temps). Le résultat : chaque joueur, ses points, son issue (« fini » :
-// seul mené au bout, gagné à plusieurs, ou réussi ensemble ; « joue » : mené au bout sans gagner ; « parti »).
+// La partie finit : `reussi` (tout fini : seul, ensemble à temps, ou le premier en course). Le résultat : chaque
+// joueur, ses points, son issue (« fini » : seul mené au bout, gagné à plusieurs, ou réussi ensemble ; « joue » : mené
+// au bout sans gagner ; « parti »). Chacun pour soi, le plus de points gagne (le temps écoulé : s'il en a).
 function finir(salle, t, reussi) {
   salle.etat = 'finie';
   salle.fin = t;
@@ -101,7 +105,7 @@ function finir(salle, t, reussi) {
     if (j.parti) return 'parti';
     if (salle.mode === 'solo') return reussi ? 'fini' : 'joue';
     if (salle.mode === 'coop') return reussi ? 'fini' : 'joue';
-    return j.points === meilleur ? 'fini' : 'joue';
+    return j.points === meilleur && (reussi || meilleur > 0) ? 'fini' : 'joue';
   };
   const p = salle.partie || {};
   salle.resultat = {
@@ -124,22 +128,27 @@ export function jouer(salle, compte, geste, t) {
   if (salle.etat !== 'en-cours') return erreur("La partie n'est pas en cours.");
   const r = rangDe(salle, compte);
   if (r < 0 || salle.joueurs[r].parti) return erreur('Tu ne joues pas à cette partie.');
-  if (r !== salle.tour) return erreur(`C'est au tour de ${salle.joueurs[salle.tour].nom}.`);
   const jeu = JEUX_MJ[salle.jeu];
+  if (!jeu.simultane && r !== salle.tour) return erreur(`C'est au tour de ${salle.joueurs[salle.tour].nom}.`);
   const res = jeu.jouer(salle.partie, geste, r, t);
   if (!res.ok) return res;
   const j = salle.joueurs[r];
-  if (res.paire) {
-    j.points += res.points;
-    j.paires += 1;
-  }
+  j.points += res.points || 0;
+  j.paires += res.paires ?? (res.paire ? 1 : 0);
   salle.tourDepuis = t;
   if (res.fini) finir(salle, t, true);
-  return { ok: true, paire: !!res.paire, points: res.points || 0, fini: salle.etat === 'finie' };
+  return {
+    ok: true,
+    paire: !!res.paire,
+    paires: res.paires || 0,
+    points: res.points || 0,
+    fini: salle.etat === 'finie',
+  };
 }
 
 // L'heure passe (à chaque message, et à la demande d'un joueur qui attend) : les cartes qui se retournent, le tour qui
-// passe, le temps d'une partie ensemble écoulé, une salle restée ouverte trop longtemps. → true si la salle a changé.
+// passe, le temps d'une partie écoulé (ensemble, en course), une salle restée ouverte trop longtemps. → true si la
+// salle a changé.
 export function avancer(salle, t) {
   if (salle.etat === 'attente') {
     if (t - salle.cree > M().ATTENTE_MS) {
@@ -151,7 +160,8 @@ export function avancer(salle, t) {
   }
   if (salle.etat !== 'en-cours') return false;
   const jeu = JEUX_MJ[salle.jeu];
-  if (salle.mode === 'coop' && t - salle.debut > jeu.tempsCoop(salle.niveau)) {
+  const limite = jeu.tempsLimite(salle.niveau, salle.mode);
+  if (limite > 0 && t - salle.debut > limite) {
     finir(salle, t, false);
     return true;
   }
@@ -160,7 +170,7 @@ export function avancer(salle, t) {
     suivant(salle, t);
     change = true;
   }
-  if (salle.mode !== 'solo' && t - salle.tourDepuis > M().TOUR_MS) {
+  if (salle.mode !== 'solo' && !jeu.simultane && t - salle.tourDepuis > M().TOUR_MS) {
     suivant(salle, t);
     change = true;
   }
@@ -212,7 +222,9 @@ export function vueSalle(salle) {
     partie: salle.partie ? jeu.vue(salle.partie) : null,
     resultat: salle.resultat,
     gains: salle.gains || null,
-    ...(salle.mode === 'coop' && salle.debut != null ? { finA: salle.debut + jeu.tempsCoop(salle.niveau) } : {}),
+    ...(jeu.tempsLimite(salle.niveau, salle.mode) > 0 && salle.debut != null
+      ? { finA: salle.debut + jeu.tempsLimite(salle.niveau, salle.mode) }
+      : {}),
   };
 }
 

@@ -1016,3 +1016,59 @@ test('mini-jeux : à quatre par le monde ; un cinquième refusé ; celui qui par
   }
   eq(total, MJ.PLAFOND_JOUR);
 });
+
+// (le Défi puzzle : l'échange qui met la pièce d'une place à sa place, sur le puzzle de `rang`)
+const echangePz = (s, rang) => {
+  const pl = s.partie.plateaux[s.partie.course ? rang : 0];
+  const i = pl.pieces.findIndex((x, k) => x !== k);
+  return i < 0 ? null : { a: i, b: pl.pieces[i] };
+};
+
+test('Défi puzzle : en course par le monde, tous en même temps, chacun son puzzle ; le premier qui finit gagne ; ensemble, le même puzzle', () => {
+  const { r, h } = ileEnLigne();
+  r.ajouterMembre(C, 'Lou', 'batisseur');
+  const o = r.minijeu(A, { a: 'creer', jeu: 'puzzle', mode: 'duel', niveau: 'facile' });
+  for (const x of [B, C]) assert(r.minijeu(x, { a: 'rejoindre', id: o.salle.id }).ok);
+  const l = r.minijeu(A, { a: 'lancer', id: o.salle.id });
+  eq([l.salle.partie.plateaux.length, l.salle.finA - l.salle.debut], [3, MJ.PUZZLE.TEMPS.facile * 1000]);
+  eq(new Set(l.salle.partie.plateaux.map((pl) => pl.pieces.join())).size, 1, 'le même mélange pour tous');
+  // B et C jouent sans attendre leur tour ; un échange de B ne touche pas le puzzle de C
+  const b1 = r.minijeu(B, { a: 'jouer', id: o.salle.id, geste: echangePz(r.salleMj(o.salle.id), 1) });
+  const c1 = r.minijeu(C, { a: 'jouer', id: o.salle.id, geste: echangePz(r.salleMj(o.salle.id), 2) });
+  eq([b1.ok, c1.ok], [true, true]);
+  eq(c1.salle.partie.coupsDe, [0, 1, 1]);
+  assert(c1.salle.partie.plateaux[1].pieces.join() !== c1.salle.partie.plateaux[0].pieces.join(), 'chacun son puzzle');
+  eq(r.minijeu(A, { a: 'jouer', id: o.salle.id, geste: { a: 0, b: 'x' } }).ok, false, 'un geste mal formé refusé');
+  // pas de tour qui passe : TOUR_MS plus tard, rien n'a bougé ; puis C finit le premier
+  h.t += MJ.TOUR_MS + 1;
+  eq(r.minijeu(A, { a: 'tic', id: o.salle.id }).salle.etat, 'en-cours');
+  let v;
+  for (let g = echangePz(r.salleMj(o.salle.id), 2); g; g = echangePz(r.salleMj(o.salle.id), 2)) {
+    v = r.minijeu(C, { a: 'jouer', id: o.salle.id, geste: g });
+    if (v.salle.etat === 'finie') break;
+  }
+  eq(v.salle.resultat.joueurs.map((j) => j.issue), ['joue', 'joue', 'fini']);
+  eq(v.salle.resultat.joueurs[2].points, MJ.PUZZLE.COTES.facile ** 2 * MJ.PUZZLE.POINTS + MJ.PUZZLE.BONUS);
+  eq(v.salle.gains.map((g) => g.pieces), [MJ.GAINS.facile.joue, MJ.GAINS.facile.joue, MJ.GAINS.facile.fini]);
+  eq(v.evts.length, 1, 'les gains joués par le monde, une fois');
+  // ensemble : un seul puzzle ; A et B y mettent chacun des pièces ; tout fini à temps, les deux gagnent
+  const e = r.minijeu(A, { a: 'creer', jeu: 'puzzle', mode: 'coop', niveau: 'normal' });
+  r.minijeu(B, { a: 'rejoindre', id: e.salle.id });
+  r.minijeu(A, { a: 'lancer', id: e.salle.id });
+  let w, k = 0;
+  for (let g = echangePz(r.salleMj(e.salle.id), 0); g; g = echangePz(r.salleMj(e.salle.id), 0)) {
+    h.t += 500;
+    w = r.minijeu(k++ % 2 ? B : A, { a: 'jouer', id: e.salle.id, geste: g });
+    assert(w.ok, w.erreur);
+    if (w.salle.etat === 'finie') break;
+  }
+  eq(w.salle.partie.plateaux.length, 1);
+  eq([w.salle.resultat.reussi, ...w.salle.resultat.joueurs.map((j) => j.issue)], [true, 'fini', 'fini']);
+  assert(w.salle.resultat.joueurs.every((j) => j.paires > 0), 'chacun a mis des pièces');
+  // une pièce à sa place ne bouge plus, même envoyée par le client
+  const s2 = r.minijeu(A, { a: 'creer', jeu: 'puzzle', mode: 'solo', niveau: 'facile' });
+  const g2 = echangePz(r.salleMj(s2.salle.id), 0);
+  r.minijeu(A, { a: 'jouer', id: s2.salle.id, geste: g2 });
+  const autre = r.salleMj(s2.salle.id).partie.plateaux[0].pieces.findIndex((x, i) => x !== i);
+  eq(r.minijeu(A, { a: 'jouer', id: s2.salle.id, geste: { a: g2.b, b: autre } }).erreur, 'Cette pièce est déjà à sa place.');
+});

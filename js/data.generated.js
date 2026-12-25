@@ -12864,6 +12864,26 @@ export const RAW_DATA = {
       "expert": { "fini": 12, "joue": 4 }
     },
     "NIVEAUX": ["facile", "normal", "difficile", "expert"],
+    "PUZZLE": {
+      "COTES": { "facile": 3, "normal": 4, "difficile": 5, "expert": 6 },
+      "TEMPS": { "facile": 75, "normal": 150, "difficile": 240, "expert": 360 },
+      "POINTS": 10,
+      "BONUS": 30,
+      "TAILLE": 240,
+      "COUPE": 480,
+      "IMAGES": [
+        { "nom": "Les ruches", "source": "accueil/fond.webp", "x": 1000, "y": 250 },
+        { "nom": "La serre", "source": "accueil/fond.webp", "x": 1600, "y": 0 },
+        { "nom": "Les silos", "source": "accueil/fond.webp", "x": 1380, "y": 380 },
+        { "nom": "L'étang", "source": "accueil/fond.webp", "x": 1520, "y": 520 },
+        { "nom": "La ferme", "source": "accueil/fond.webp", "x": 1100, "y": 0 },
+        { "nom": "Le kiosque", "source": "accueil_ferme.webp", "x": 1360, "y": 0 },
+        { "nom": "Le moulin", "source": "accueil_ferme.webp", "x": 1760, "y": 200 },
+        { "nom": "Le puits", "source": "accueil_ferme.webp", "x": 1560, "y": 420 },
+        { "nom": "La rue aux lanternes", "source": "accueil_ferme.webp", "x": 480, "y": 150 },
+        { "nom": "Les champs du soir", "source": "accueil_ferme.webp", "x": 1950, "y": 520 }
+      ]
+    },
     "MEMO": {
       "CARTES": { "facile": 12, "normal": 20, "difficile": 30, "expert": 40 },
       "TEMPS_COOP": { "facile": 90, "normal": 150, "difficile": 240, "expert": 330 },
