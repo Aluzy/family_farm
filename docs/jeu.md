@@ -74,6 +74,7 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
   se mange, donne le **lait de coco** (2 noix, à la cuisine) et le **gâteau coco** (au four : farine, lait de coco,
   œuf, sucre ou miel). Une partie d'avant les reçoit au chargement, une fois, sur son sable libre
   (`plage.js semerAjoutsDeLaPlage`). Les dessins viennent de Gemini (`scripts/planches_gemini/retour_cocotier.py`).
+- **Le saule** a le dessin du saule d'ornement de la boutique (`scripts/planches_gemini/retour_hd.py`).
 - **Six biomes** : mer, plage, prairie, forêt, lande, lac (`ILE.BIOMES`). Pas de rivière (C13) : l'eau douce, ce sont
   3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
   replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).

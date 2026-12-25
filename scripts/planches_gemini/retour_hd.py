@@ -13,7 +13,7 @@
   BLOCS_CARTE.hd.images 3 et 4 : la paillasse de départ est un bloc, pas un meuble).
 
     python3 scripts/planches_gemini/retour_hd.py [--apercu]
-puis python3 scripts/carte/atlas.py. À relancer après scripts/carte/machines_hd.py (il réécrit blocs_hd.png).
+puis python3 scripts/carte/atlas.py et scripts/carte/vegetation.py (le saule de l'île). À relancer après scripts/carte/machines_hd.py (il réécrit blocs_hd.png).
 """
 import colorsys
 import json
@@ -28,6 +28,7 @@ RACINE = os.path.dirname(os.path.dirname(ICI))
 sys.path.insert(0, ICI)
 import planches as P             # noqa: E402
 import retour_a_refaire as R     # noqa: E402
+from retour_cocotier import depuis_le_bord   # noqa: E402
 
 ASSETS = os.path.join(RACINE, 'assets')
 K = 1.5
@@ -38,7 +39,7 @@ DRAP = 13                        # (px de jeu depuis le haut de l'image : sous l
 SANS = {'four', 'four_boulanger', 'enclume_foyer', 'rouet_metier', 'fee_tapis', 'fontaine_marbre', 'boite_aux_lettres'}
 AGRANDIS = {'coffre_construction': 1.15}
 JOURS = {'enseigne_bois', 'enseigne_email', 'enseigne_fer', 'ornement_cerisier_japon', 'ornement_erable_rouge',
-         'ornement_magnolia', 'ornement_saule_pleureur', 'plante_monstera', 'plante_bonsai'}   # (ajourés : on voit à travers)
+         'ornement_saule_pleureur', 'plante_monstera', 'plante_bonsai'}   # (ajourés : on voit à travers)
 
 
 def vert(h, s, v):
@@ -115,6 +116,32 @@ def cases():
             yield nom, ancien, img, R.boite_du_dessin(img, *case)
 
 
+def petales(img, boite, part=0.56):
+    """Le magnolia : ses pétales blancs, enclos dans les feuilles, passeraient pour des jours ; ceux de la ramure
+    (`part` de la hauteur, depuis le haut) prennent un blanc rosé, sous le seuil du fond."""
+    a = np.asarray(img).copy()
+    x0, y0, x1, y1 = boite
+    c = a[y0:y0 + round((y1 - y0) * part), x0:x1]
+    clair = c.min(axis=2) >= 205
+    dehors = depuis_le_bord(clair)
+    c[clair & ~dehors] = np.minimum(c[clair & ~dehors], (244, 214, 220))
+    return Image.fromarray(a, 'RGB')
+
+
+def sans_blanc(im, seuil=222):
+    """Un feuillage sans le blanc du fond vu au travers (les pixels presque blancs, et ceux, pâles et gris, qui les
+    touchent)."""
+    a = np.asarray(im).copy()
+    mn, mx = a[..., :3].min(axis=2).astype(int), a[..., :3].max(axis=2).astype(int)
+    blanc = (mn >= seuil) & (a[..., 3] > 0)
+    a[blanc] = 0
+    for _ in range(2):
+        vide = np.pad(a[..., 3] == 0, 1, constant_values=True)
+        bord = vide[:-2, 1:-1] | vide[2:, 1:-1] | vide[1:-1, :-2] | vide[1:-1, 2:]
+        a[bord & (mn >= 135) & (mx - mn < 45)] = 0
+    return Image.fromarray(a, 'RGBA')
+
+
 def drap(im, px=DRAP):
     a = np.asarray(im).copy()
     a[:round(px * K)] = 0
@@ -137,13 +164,38 @@ def paillasse_du_sol(img, boite):
     out.save(chemin, optimize=True)
 
 
+def saule_de_l_ile(img, boite, nom):
+    """Le saule de l'île prend le dessin du saule d'ornement (64 × 80 px de jeu), et le même retourné : les originaux
+    de scripts/carte/vegetation.py, à la définition du jeu et HD_K = 4 fois plus fins (l'image revenue de Gemini a deux
+    pixels par pixel du jeu : chacun en fait 2 × 2)."""
+    ici = os.path.join(RACINE, 'scripts', 'carte', 'originaux')
+    jeu = sans_blanc(R.reduit(img, boite, 64, 80, nom))
+    fin = sans_blanc(R.reduit(img, boite, 128, 160, nom))
+    fin = fin.resize((256, 320), Image.NEAREST)
+    pied = np.nonzero(np.asarray(jeu)[-3, :, 3])[0]
+    x = int(round(pied.mean()))
+    for k, sens in enumerate((False, True)):
+        for im, d in ((jeu, 'vegetation'), (fin, 'vegetation_hd')):
+            (im.transpose(Image.FLIP_LEFT_RIGHT) if sens else im).save(os.path.join(ici, d, f'saule_{k}.png'), optimize=True)
+    chemin = os.path.join(ici, 'vegetation', 'pieds.json')
+    with open(chemin, encoding='utf-8') as f:
+        pieds = json.load(f)
+    pieds['saule_0'], pieds['saule_1'] = [x, 77], [63 - x, 77]
+    with open(chemin, 'w', encoding='utf-8') as f:
+        json.dump(pieds, f, ensure_ascii=False, indent=1)
+
+
 def main():
     R.JOURS |= JOURS
     faits = []
     for nom, ancien, img, boite in cases():
         z = K * AGRANDIS.get(nom, 1)
         w, h = round(ancien.width * z), round(ancien.height * z)
+        if nom == 'ornement_magnolia':
+            img = petales(img, boite)
         neuf = R.reduit(img, boite, w, h, nom)
+        if nom in ('ornement_magnolia', 'ornement_saule_pleureur'):
+            neuf = sans_blanc(neuf)
         if nom in REPEINTS:
             neuf = sur_la_rampe(neuf, *REPEINTS[nom])
         neuf.save(os.path.join(ASSETS, f'meublehd_{nom}.png'), optimize=True)
@@ -151,6 +203,8 @@ def main():
             drap(neuf).save(os.path.join(ASSETS, f'meublehd_{nom}_drap.png'), optimize=True)
         if nom == 'paillasse':
             paillasse_du_sol(img, boite)
+        if nom == 'ornement_saule_pleureur':
+            saule_de_l_ile(img, boite, nom)
         faits.append((nom, ancien, neuf))
     if '--apercu' in sys.argv:
         dest = sys.argv[sys.argv.index('--apercu') + 1]

@@ -11,6 +11,8 @@
 
     python3 scripts/planches_gemini/planches.py
 
+(Le mobilier du dehors, les arbres, les herbes : planches_dehors.py.)
+
 Rien ici n'entre dans le jeu : quand les dessins reviennent, ils sont découpés par le script de leur sorte (comme
 scripts/batiments/decor_salon.py pour une planche de meubles)."""
 import glob
