@@ -29,7 +29,6 @@ import { persistState } from './storage.js';
 import { refresh } from './render.js';
 import { notify } from './toasts.js';
 import { direAvisLien, liensFicheHtml } from './liens.js';
-import { arriveeEnfantRefus, arriverEnfant } from '../engine/liens.js';
 import { goutTache, nomTrait, noterIndice, observerTraits, traitDef, traitsPourFiche } from '../engine/traits.js';
 import { maisonNomHtml } from './chronique-html.js';
 import { commerceFicheHtml, watchCommerces } from './commerce.js';
@@ -118,8 +117,6 @@ export function watchVillageois() {
     change = r.perdues.length > 0 || r.installes.length > 0;
   }
   if (vivant) { /* (le pas du monde) */ } else if (arriveeDue(state) && arriverVillageois(state).ok) change = true;
-  // (I6b : sinon, l'enfant qu'un foyer attend débarque de ce bac)
-  else if (!nightActive(state) && arriveeEnfantRefus(state) === null && arriverEnfant(state).ok) change = true;
   // (en route depuis le matin, sans que la carte l'ait vu arriver — elle était fermée, le personnage ailleurs — : à
   // la fin de l'heure d'arrivée, il est chez lui)
   if (!vivant && hourOfDay(state) >= DATA.PORT.BAC.HEURES[1]) for (const v of villageoisDe(state)) if (v.accueil === 'en_route' && accueillirVillageois(state, v.id)) change = true;
@@ -449,7 +446,7 @@ function amitieHtml(id, f) {
       ${present ? `<dt>🎁 Présent</dt><dd>${present}</dd>` : ''}
       ${A.demande ? `<dt>📜 Demande</dt><dd>${demandeCourteHtml(id)}</dd>` : ''}
       <dt></dt><dd class="villageois-amitie-gestes"><button type="button" class="btn small" data-action="ami-offrir-open" data-hameau="${HAMEAU_VILLAGE}" data-id="${e}" id="villageois-offrir">🎁 Offrir</button>
-        <button type="button" class="btn small" data-action="evt-open" data-jour="${state.day + 1}" data-qui="${HAMEAU_VILLAGE}|${e}" title="L'inviter à un repas">🍽️ Inviter</button></dd>`;
+        ${f.bebe ? '' : `<button type="button" class="btn small" data-action="evt-open" data-jour="${state.day + 1}" data-qui="${HAMEAU_VILLAGE}|${e}" title="L'inviter à un repas">🍽️ Inviter</button>`}</dd>`;
 }
 
 // (lot C : sa journée en pastilles dans l'en-tête — le repos, le repas de la nuit, celui de midi ; rien quand tout va)
@@ -486,10 +483,10 @@ function traitsHtml(id) {
 function enTeteHtml(id, f) {
   const v = trouverVillageois(state, id), A = amitieVillageois(state, id);
   const q = quiFaitQuoi(state).find((x) => x.id === id), def = q && tacheDef(q.tache);
-  const metier = f.enfant ? ['🪁', 'joue sur la place'] : q && q.etat === 'ecole' ? ['🏫', "à l'école"] : q && q.etat === 'chantier' ? ['🏗️', 'au chantier du village'] : def ? [def.icone, def.nom.toLowerCase()] : null;
+  const metier = f.bebe ? ['🍼', 'un bébé, au lit'] : f.enfant ? ['🪁', 'joue sur la place'] : q && q.etat === 'ecole' ? ['🏫', "à l'école"] : q && q.etat === 'chantier' ? ['🏗️', 'au chantier du village'] : def ? [def.icone, def.nom.toLowerCase()] : null;
   const humeur = `${f.humeurTexte} · bonheur ${Math.round(f.bonheur)} / ${DATA.BONHEUR.MAX}`;
   const coeurs = A ? `<span class="bulle-coeurs fiche-coeurs" title="Amitié : ${escapeHtml(A.nom)} (${A.pts}/${A.max})">${[1, 2, 3, 4].map((k) => `<span class="bulle-coeur${k <= A.palier ? '' : ' vide'}" aria-hidden="true">💛</span>`).join('')}<span class="visually-hidden">Amitié : ${escapeHtml(A.nom)}</span></span>` : '';
-  const qui = `${f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.`;
+  const qui = `${f.bebe ? 'Bébé' : f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.`;
   const maison = `🏠 ${escapeHtml(f.maison)}${maisonNomHtml(state, v, { nommer: gestePermis('nom.donner', { quoi: 'maison', texte: 'x' }) })}`;
   return `<div class="fiche-tete">
       <h2 id="villageois-title"><span class="villageois-portrait">${portrait(f)}</span> ${escapeHtml(f.prenom)}</h2>
@@ -514,7 +511,7 @@ export function ouvrirFicheVillageois(id) {
       ${traitsHtml(id)}
       ${amitieHtml(id, f)}
       ${liensFicheHtml(id)}
-      ${f.enfant ? `<dt>🪁 Journée</dt><dd>Les enfants ne travaillent pas : ${f.genre === 'm' ? 'il' : 'elle'} joue sur la place.</dd>` : tacheHtml(id)}
+      ${f.bebe ? `<dt>🍼 Journée</dt><dd>Un bébé dort beaucoup : ${f.genre === 'm' ? 'il' : 'elle'} ira jouer sur la place dans ${f.bebe} jour${f.bebe > 1 ? 's' : ''}.</dd>` : f.enfant ? `<dt>🪁 Journée</dt><dd>Les enfants ne travaillent pas : ${f.genre === 'm' ? 'il' : 'elle'} joue sur la place.</dd>` : tacheHtml(id)}
       ${f.enfant ? '' : commerceFicheHtml(id)}
       ${f.enfant ? '' : bourseFicheHtml(id)}
     </dl>

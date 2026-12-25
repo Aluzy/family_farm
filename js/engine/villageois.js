@@ -15,7 +15,7 @@ import { platsBonheur, varieteBonheur, versCible } from './bonheur.js';
 import { cleDiversite, tirerApparence } from './apparence.js';
 import { ajouterAmitie, amitieDe, goutsTires } from './amitie.js';
 import { validApparence } from './family.js';
-import { bonheurDesLiens, foyerDe, poserAffinite } from './liens.js';
+import { bonheurDesLiens, estBebe, foyerDe, poserAffinite } from './liens.js';
 import { deposerSurplusAuCommun, mangerSesProvisions, mangerSonPanier, partDue, plaisirDuJour, prendrePart, ventesEntreVillageois } from './bourse.js';
 import { bonheurDesTraits, traitsTires } from './traits.js';
 import { chroniqueArrivee } from './chronique.js';
@@ -611,7 +611,8 @@ export function ficheVillageois(state, id) {
     id: v.id, prenom: v.prenom, genre: v.genre, perso: v.perso, apparence: validApparence(v.apparence, !!v.enfant),
     maison: ou, chezLui, humeur, humeurTexte: HUMEURS[humeur][v.genre === 'm' ? 1 : 0], bonheur: v.bonheur, depuis: v.arrive,
     jours: Math.max(0, jourDe(state) - v.arrive), repos: !!v.repos, ecole: aLEcole(state, v), cadence: v.repos ? 0 : Number(v.cadence) || 0, midi: repasDeMidi(state, v), bourse: v.bourse, accueil: v.accueil || null,
-    enfant: !!v.enfant, foyer: (foyerDe(state, v.id) || {}).id || null,
+    // (bebe : dans combien de jours il ira jouer dehors ; 0 : ce n'est plus, ou pas, un bébé)
+    enfant: !!v.enfant, bebe: estBebe(state, v) ? v.bebe - jourDe(state) + 1 : 0, foyer: (foyerDe(state, v.id) || {}).id || null,
   };
 }
 

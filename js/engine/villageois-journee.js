@@ -12,7 +12,7 @@ import { noterObjectif } from './objectifs-compte.js';
 import { humeurVillageois, trouverVillageois, villageoisDe } from './villageois.js';
 import { connaissance } from './villageois-liens.js';
 import { manqueDit, postesDe, signatureTaches, tacheDef, travailleAujourdhui } from './taches.js';
-import { entraidesDuJour, foyerDe, liensSignature } from './liens.js';
+import { conjointDe, entraidesDuJour, estBebe, foyerDe, liensSignature } from './liens.js';
 import { achatsDuJour, achatsSignature, caseCommun, devantCommun, phraseCommun } from './bourse.js';
 import { achatsCommercesDuJour, commerceDe, commercesSignature, devantComptoir, localDe, phraseComptoir } from './artisans.js';
 import { brefDesTraits, butsDesTraits, horaireDesTraits, soirDesTraits, traitsDe } from './traits.js';
@@ -298,7 +298,7 @@ export function journeeDuVillage(state, jour = jourDe(state)) {
   const avecTache = V.some((v) => v.tache);
   // (I6b : les liens, gardés dans la partie, et les repas apportés)
   const base = JSON.stringify([graineDe(state), jour, H(), SB(), (DATA.VILLAGE.SOCIAL || {}).CONNAISSANCE, (DATA.VILLAGE || {}).LIENS, liensSignature(state), lp ? [lp.case, lp.chemin] : 0,
-    V.map((v) => [v.id, v.maison, v.lit, !!v.repos, v.accueil || 0, v.arrive, v.tache || 0, v.outil || 0, v.enfant ? 1 : 0, traitsDe(v).join('+'), v.chantier || 0]),
+    V.map((v) => [v.id, v.maison, v.lit, !!v.repos, v.accueil || 0, v.arrive, v.tache || 0, v.outil || 0, v.enfant ? (estBebe(state, v, jour) ? 2 : 1) : 0, traitsDe(v).join('+'), v.chantier || 0]),
     // (I4 : les achats du jour ; I6c : les traits ; I8a : la fête du jour, le chantier du village)
     achatsSignature(state, jour), DATA.TRAITS ? 1 : 0, signatureFetes(state, jour), signatureProjets(state), commercesSignature(state, jour),
     // (I3e : la cuisine du village, la tablée)
@@ -372,9 +372,14 @@ function calculerJournee(state, jour, V, L) {
   const pris = new Map();                 // (créneau ou repas → Set des sièges, cases pris)
   const prendre = (k, t) => { let s = pris.get(k); if (!s) pris.set(k, (s = new Set())); if (s.has(t)) return false; s.add(t); return true; };
   const tries = [...V].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  // 1. le squelette de chacun
-  const gens = [];
+  // 1. le squelette de chacun (un bébé n'en a pas : il dort dans son lit toute la journée)
+  const gens = [], out = new Map();
   for (const v of tries) {
+    if (estBebe(state, v, jour)) {
+      const m = L.maisons.get(v.maison), t = m && Number.isInteger(v.lit) ? v.lit : (m && m.cases.length ? m.cases : L.abri || L.place)[0];
+      out.set(v.id, [{ de: 0, a: 24, etat: 'dormir', lieu: Number.isInteger(t) ? { genre: t === v.lit ? 'lit' : 'maison', case: t } : null }]);
+      continue;
+    }
     const rnd = rngDe(`${g}:vie:${v.id}:${jour}`);
     const d = rnd() * (Number(h.DECALE) || 0);
     // (I6c : les décalages de ses traits ; 0 sans trait)
@@ -420,7 +425,7 @@ function calculerJournee(state, jour, V, L) {
   // (I8a : la fête du village, s'il y en a une aujourd'hui)
   const fete = planDeFete(state, jour, gens, L);
   // 3. les segments
-  const out = new Map(), assis = new Map();
+  const assis = new Map();
   for (const x of gens) {
     const segs = [];
     const pousse = (de, a, etat, lieu, but) => {
@@ -684,7 +689,9 @@ function planDesCreneaux(state, jour, gens, L, prendre) {
       // (au poids du score, et des voisins plutôt que ceux qui habitent loin ; celui qu'il vient de quitter, au
       // créneau d'avant, beaucoup moins : on varie)
       const avant = x.plan.get(k - 1), quitte = new Set(avant && avant.but ? avant.but.avec : []);
-      const poidsDe = ([y, c]) => ((c.score + 1) / (1 + ecart(x, y) / 10)) * (quitte.has(y.v.id) ? 0.15 : 1);
+      // (son amoureux d'abord : LIENS.COUPLE.ENSEMBLE fois plus, et on ne varie pas)
+      const amour = conjointDe(state, v.id), ensemble = Number(((DATA.VILLAGE.LIENS || {}).COUPLE || {}).ENSEMBLE) || 1;
+      const poidsDe = ([y, c]) => ((c.score + 1) / (1 + ecart(x, y) / 10)) * (y.v.id === amour ? ensemble : quitte.has(y.v.id) ? 0.15 : 1);
       const tire = (l) => {
         const tot = l.reduce((s, e) => s + poidsDe(e), 0);
         let r = rnd() * tot;
@@ -994,7 +1001,7 @@ export function paroleVillageois(state, id, o = {}) {
   const def = tacheDef(v.tache), manque = etat !== 'dormir' && etat !== 'repas' && !fete && !chantier ? manqueDit(state, v) : '';
   // (I3e : le cuisinier de la cuisine du village a ses phrases, GARDE_MANGER.CUISINE.PHRASES)
   const phrases = v.tache === 'cuisine' && cuisineDuVillage(state) ? ((DATA.VILLAGE.GARDE_MANGER || {}).CUISINE || {}).PHRASES || (def && def.PHRASES) : def && def.PHRASES;
-  const texte = chantier ? un(A.chantier) : etat === 'travail' && def ? un(phrases) : manque ? un((P().ACTIVITE || {}).attend).replace('{raison}', manque) : un(but ? A[but] : (P().ACTIVITE || {})[etat]);
+  const texte = chantier ? un(A.chantier) : etat === 'travail' && def ? un(phrases) : estBebe(state, v) ? un((P().ACTIVITE || {}).bebe) : manque ? un((P().ACTIVITE || {}).attend).replace('{raison}', manque) : un(but ? A[but] : (P().ACTIVITE || {})[etat]);
   return {
     // (I6c : un réservé ne dit ni le salut de l'heure ni son humeur ; les tirages sont faits quand même, le reste ne
     // change pas)

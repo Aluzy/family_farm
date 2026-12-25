@@ -13,7 +13,7 @@ import { accueillirVillageois, jourDeBac, trouverVillageois, villageoisDe } from
 import { paroleVillageois } from './villageois-journee.js';
 import { clockHours } from './clock.js';
 import { connaissance } from './villageois-liens.js';
-import { evenementsVillageois, foyerDe, liensVillageois, voisinDe } from './liens.js';
+import { conjointDe, enfantsDuFoyer, estBebe, evenementsVillageois, foyerDe, liensVillageois, voisinDe } from './liens.js';
 import { goutTache, noterIndice, partDesTraits, phraseTrait, sujetsDesTraits, traitsDe } from './traits.js';
 import { figurants, souvenirsDe } from './chronique.js';
 import { ileEnPhrase } from './noms.js';
@@ -121,6 +121,7 @@ export function amitieVillageoisNuit(state) {
   if (!V.length) return null;
   const R = AMITIE.RETOUR, jour = jourDe(state), out = { presents: [] };
   for (const v of V) {
+    if (estBebe(state, v)) continue;
     const rang = palierAmitie(state, v.id);
     if (rang < R.PALIER) continue;
     const p = fiche(state, v.id);
@@ -140,6 +141,12 @@ export function amitieVillageoisNuit(state) {
 
 // Les sujets du moment d'un villageois (VILLAGE.PROPOS) : ceux des habitants qu'il garde (GARDES) ou réécrit (les
 // mêmes conditions, propos.js), et ceux de l'île.
+// L'enfant dont `v` est un parent (`bebe` : encore un bébé, ou déjà grand), ou null.
+function enfantDeParent(state, v, bebe) {
+  const f = v.enfant ? null : foyerDe(state, v.id);
+  return (f && enfantsDuFoyer(f).map((id) => trouverVillageois(state, id)).find((e) => e && estBebe(state, e) === bebe)) || null;
+}
+
 const SUJETS_ILE = [
   ['village_ami', ({ state, v }) => {
     const L = villageoisDe(state).filter((o) => o.id !== v.id).map((o) => ({ o, c: connaissance(state, v.id, o.id) })).filter((x) => x.c && x.c.degre >= 2);
@@ -155,12 +162,12 @@ const SUJETS_ILE = [
     return o ? { collegue: o.prenom } : null;
   }],
   ['village_nouveau', ({ state, v }) => {
-    const o = villageoisDe(state).find((x) => x.id !== v.id && jourDe(state) - (Number(x.arrive) || 0) <= 3 && (Number(x.arrive) || 0) > (Number(v.arrive) || 0));
+    const o = villageoisDe(state).find((x) => x.id !== v.id && !x.enfant && jourDe(state) - (Number(x.arrive) || 0) <= 3 && (Number(x.arrive) || 0) > (Number(v.arrive) || 0));
     return o ? { qui: o.prenom } : null;
   }],
   ['village_depuis', ({ state, v }) => {
     const j = jourDe(state) - (Number(v.arrive) || 0);
-    return j >= 5 ? { jours: j } : null;
+    return j >= 5 && !v.enfant ? { jours: j } : null;
   }],
   ['port_bac', ({ state }) => (jourDeBac(state, jourDe(state) + 1) ? {} : null)],
   // I6b (liens.js) : ses liens et ce qui s'est passé entre villageois (les sujets des habitants, sur les liens de l'île)
@@ -188,26 +195,39 @@ const SUJETS_ILE = [
     const e = evenementsVillageois(state, v.id).filter((x) => x.sorte === 'entraide' && x.qui === v.id).pop();
     return e ? { aide: e.a } : null;
   }],
+  // (amoureux, pas encore de maison à eux)
+  ['couple', ({ state, v }) => {
+    const c = foyerDe(state, v.id) ? null : trouverVillageois(state, conjointDe(state, v.id));
+    return c ? { conjoint: c.prenom } : null;
+  }],
+  ['attend_enfant', ({ state, v }) => {
+    const f = foyerDe(state, v.id);
+    return f && f.attend && !v.enfant ? { conjoint: (trouverVillageois(state, conjointDe(state, v.id)) || {}).prenom } : null;
+  }],
   ['foyer', ({ state, v }) => {
     const f = foyerDe(state, v.id), o = f && !v.enfant && f.membres.find((x) => x !== v.id);
     const c = o && trouverVillageois(state, o);
     return c ? { conjoint: c.prenom } : null;
   }],
   ['enfant', ({ state, v }) => {
-    const f = foyerDe(state, v.id), e = f && !v.enfant && f.enfant && trouverVillageois(state, f.enfant);
+    const e = enfantDeParent(state, v, false);
     return e ? { enfant: e.prenom, il_enfant: e.genre === 'm' ? 'Il' : 'Elle' } : null;
+  }],
+  ['bebe', ({ state, v }) => {
+    const e = enfantDeParent(state, v, true);
+    return e ? { enfant: e.prenom } : null;
   }],
 ];
 // I7g (chronique.js) : un souvenir, une ligne de la chronique où il figure (souvenir_<type> : son arrivée, un lien devenu
 // proche, un foyer, un commerce ouvert, le dixième villageois, une fête ou un projet du village où il était), la plus
 // récente de ce type, vieille de CHRONIQUE.SOUVENIR.DEPUIS à JUSQUA jours. Les noms : ceux du jour de la ligne.
-for (const type of ['villageois', 'proche', 'foyer', 'commerce', 'dixieme', 'fete', 'projet']) {
+for (const type of ['villageois', 'proche', 'couple', 'foyer', 'commerce', 'dixieme', 'fete', 'projet']) {
   SUJETS_ILE.push([`souvenir_${type}`, ({ state, v }) => {
     const l = souvenirsDe(state, v.id).find((x) => x.type === type);
     if (!l) return null;
     const d = l.d || {}, autreId = figurants(l).find((x) => x !== v.id);
     const autre = autreId ? (autreId === d.a ? d.pa : autreId === d.b ? d.pb : null) || (trouverVillageois(state, autreId) || {}).prenom : null;
-    if ((type === 'proche' || type === 'foyer') && !autre) return null;
+    if (['proche', 'couple', 'foyer'].includes(type) && !autre) return null;
     const mots = { jours: jourDe(state) - l.jour, jour: l.jour, village: d.village || ileEnPhrase(d.ile) || 'l\'île' };
     if (autre) mots.autre = autre;
     if (d.commerce) mots.commerce = d.commerce;

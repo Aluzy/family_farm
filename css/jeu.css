@@ -3842,6 +3842,8 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
   width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid #6a4a28; border-radius: 2px; background: #f8ecd0; color: #3a2010;
   font: inherit; text-align: left; text-shadow: none; cursor: pointer; box-shadow: inset 0 -6px 0 -3px #e0c898;
 }
+.boite-amour { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.boite-amour:empty { display: none; }
 .boite-gestes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 /* Le tableau des évènements (js/ui/invitations.js openEvenement) : du liège, des papiers punaisés (le nom de l'étape,

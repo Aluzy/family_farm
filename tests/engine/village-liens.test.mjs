@@ -7,14 +7,14 @@
    - ce que les liens changent : le bonheur, le travail à deux (une action de plus à eux deux), l'entraide (un repas
      apporté le lendemain midi à qui se repose), les habitudes (le banc à deux, à table à côté d'un ami, la visite du
      soir) ;
-   - le foyer à deux (proposé, dans une maison à deux lits ; chacun son lit ; leur ancienne maison se libère) ;
-     l'enfant (un lit d'enfant, le prochain bac ; il ne travaille pas, il joue sur la place) ;
+   - le couple (une nuit, d'eux-mêmes ; jamais deux parents) ; le foyer (proposé, dans une maison à deux lits ; chacun son
+     lit ; leur ancienne maison se libère) ; l'enfant (un lit d'enfant ; il naît, dort, puis joue sur la place) ;
    - les propos (voisin, lien_ami, visite_*, entraide_*, foyer) ; la fiche (liensVillageois, quiEstLie) ;
    - le déterminisme ; la sauvegarde (v91 → v92, réparée) ; les commandes.
    Lancer seul : node tests/run-tests.mjs village-liens.
    ========================================================================== */
 
-import { accueillirEnfant, addItem, affiniteGardee, arriveeEnfantRefus, arriverEnfant, arriverVillageois, attribuer, awakeMsAtHour, bonheurDesLiens, connaissance, DATA, entraidesDuJour, farmTerrain, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, jourDeBac, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe, testCoinLibre } from '../../js/engine/index.js';
+import { attendreEnfant, addItem, affiniteGardee, arriverVillageois, attribuer, bonheurDesLiens, conjointDe, connaissance, coupleRefus, couplesDe, DATA, echangeVillageois, enfantRefus, entraidesDuJour, estBebe, farmTerrain, formerCouple, foyerDe, foyerRefus, formerFoyer, journeeDuVillage, liensFinDeNuit, liensNuit, liensVillageois, lieuxDuVillage, maisonsLibres, maisonsMarquees, meteoDuJour, palierLien, poserAffinite, poserBloc, quiEstLie, reprendreBloc, runNight, sujetsVillageois, actionsDuJour, testMaisonVillageois, verifierMaisons, villageoisNuit, voisinsDe, testCoinLibre } from '../../js/engine/index.js';
 import { assert, assertEqual, boite, partie, test } from './aide.mjs';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
@@ -278,13 +278,57 @@ test('les habitudes : deux amis côte à côte sur deux bancs, à table à côt�
 
 /* ---------- les foyers ---------- */
 
-test('le foyer à deux : proposé à deux proches, dans une maison à deux lits ; chacun son lit ; l\'autre maison se libère', () => {
-  const { s, V: [a, b, c], M } = ile(8, 3, { lits: 2 });
-  poserAffinite(s, a.id, b.id, P.ami);
-  assert(/proche/.test(foyerRefus(s, a.id, b.id)), 'pas avant d\'être proches');
-  assert(!formerFoyer(s, a.id, b.id).ok, 'refusé');
+// Un couple installé dans la maison de b, avec `n` lits d'enfant.
+function famille(seed, n = 1) {
+  const { s, V: [a, b], M } = ile(seed, 2, { lits: 2 });
   poserAffinite(s, a.id, b.id, P.proche);
-  assertEqual(foyerRefus(s, a.id, b.id), null, 'proches, une maison à deux lits');
+  assert(formerCouple(s, a.id, b.id).ok, 'le couple');
+  assert(formerFoyer(s, a.id, b.id, b.maison).ok, 'le foyer');
+  for (let k = 0; k < n; k++) litEnfant(s, a.maison);
+  return { s, a, b, f: foyerDe(s, a.id), M };
+}
+
+// Un lit d'enfant dans la maison `boite` (il prend deux cases, vers le haut).
+function litEnfant(s, boite) {
+  const m = maisonsMarquees(s).find((x) => x.boite === boite), W = farmTerrain(s).LARGEUR;
+  poser(s, 'meuble_lit_enfant', m.piece.cases.find((t) => !s.blocs[t] && !s.blocs[t - W] && m.piece.cases.includes(t - W)));
+}
+
+test('le couple : deux proches s\'aiment d\'eux-mêmes, une nuit ; ni deux amis, ni deux parents, ni qui est déjà pris', () => {
+  const { s, V: [a, b, c] } = ile(8, 3);
+  poserAffinite(s, a.id, b.id, P.ami);
+  assert(/proche/.test(coupleRefus(s, a.id, b.id)), 'pas des amis');
+  for (let k = 0; k < 20; k++) { liensFinDeNuit(s); s.day += 1; }
+  assertEqual(couplesDe(s).length, 0, 'des amis ne font pas un couple');
+  poserAffinite(s, a.id, b.id, P.proche);
+  // (de la même famille : jamais)
+  b.lienArrivee = { id: a.id, sorte: 'parent' };
+  assert(/famille/.test(coupleRefus(s, a.id, b.id)), 'pas deux parents');
+  delete b.lienArrivee;
+  let nuits = 0;
+  while (!couplesDe(s).length && nuits < 30) { liensFinDeNuit(s); s.day += 1; nuits++; }
+  assert(nuits < 30, `ils s'aiment (${nuits} nuits)`);
+  assertEqual([conjointDe(s, a.id), conjointDe(s, b.id), conjointDe(s, c.id)], [b.id, a.id, null]);
+  assert(a.avis.includes(`couple:${b.id}`), 'le joueur l\'apprend');
+  assert(s.chronique.lignes.some((l) => l.type === 'couple'), 'la chronique');
+  poserAffinite(s, a.id, c.id, 100);
+  assert(coupleRefus(s, a.id, c.id), 'un seul amour');
+  assertEqual(bonheurDesLiens(s, a), LI.BONHEUR.COUPLE, 'plus heureux');
+  assertEqual(echangeVillageois(s, a.id, b.id, {}).degre, 3);
+  let coeur = false;
+  for (let n = 0; n < 40; n++) coeur = coeur || echangeVillageois(s, a.id, b.id, { n, sorte: 'x' }).sujet === 'couple';
+  assert(coeur, 'leurs mots');
+  assert(sujetsVillageois(s, a).some((x) => x.id === 'couple'), 'il en parle');
+  assertEqual(quiEstLie(s).couples.length, 1, 'la vue d\'ensemble');
+});
+
+test('le foyer : proposé à un couple, dans une maison à deux lits ; chacun son lit ; l\'autre maison se libère', () => {
+  const { s, V: [a, b, c] } = ile(8, 3, { lits: 2 });
+  poserAffinite(s, a.id, b.id, P.proche);
+  assert(/couple/.test(foyerRefus(s, a.id, b.id)), 'pas avant d\'être en couple');
+  assert(!formerFoyer(s, a.id, b.id).ok, 'refusé');
+  assert(formerCouple(s, a.id, b.id).ok);
+  assertEqual(foyerRefus(s, a.id, b.id), null, 'en couple, une maison à deux lits');
   const libresAvant = maisonsLibres(s).length;
   const r = formerFoyer(s, a.id, b.id, a.maison);
   assert(r.ok, r.error);
@@ -305,46 +349,75 @@ test('le foyer à deux : proposé à deux proches, dans une maison à deux lits 
   liensNuit(s);
   assert(affiniteGardee(s, a.id, b.id) > av, 'FOYER');
   assert(sujetsVillageois(s, a).some((x) => x.id === 'foyer'), 'il en parle');
-  assertEqual(quiEstLie(s).foyers.length, 1, 'la vue d\'ensemble');
+  assertEqual([quiEstLie(s).foyers.length, quiEstLie(s).couples.length], [1, 0], 'la vue d\'ensemble');
   assertEqual(liensVillageois(s, a.id)[0].id, b.id, 'le plus lié d\'abord');
-  void M;
 });
 
-test('l\'enfant : un lit d\'enfant chez un foyer, le joueur le propose, il vient par le bac ; il ne travaille pas, il joue', () => {
-  const { s, V: [a, b] } = ile(9, 2, { lits: 2 });
-  poserAffinite(s, a.id, b.id, P.proche);
-  // (dans la maison de b : la boîte à nourriture a pris un coin de la première)
-  assert(formerFoyer(s, a.id, b.id, b.maison).ok, 'le foyer');
-  const f = foyerDe(s, a.id);
-  assert(/lit d'enfant/.test(accueillirEnfant(s, f.id).error || ''), 'il faut un lit d\'enfant');
-  // un lit d'enfant dans leur maison
-  const m = maisonsMarquees(s).find((x) => x.boite === a.maison);
-  const W = farmTerrain(s).LARGEUR;
-  // (il prend deux cases, vers le haut)
-  const libre = m.piece.cases.find((t) => !s.blocs[t] && !s.blocs[t - W] && m.piece.cases.includes(t - W));
-  poser(s, 'meuble_lit_enfant', libre);
-  assert(accueillirEnfant(s, f.id).ok, 'proposé');
-  // (le bac du jour, à quai)
-  for (let d = s.day + 1; d < s.day + 20; d++) if (jourDeBac(s, d)) { s.day = d; break; }
-  s.awakeMs = awakeMsAtHour(DATA.PORT.BAC.HEURES[0] + 1);
-  assertEqual(arriveeEnfantRefus(s), null, 'il peut venir');
-  const r = arriverEnfant(s);
-  assert(r.ok, r.error);
-  const e = r.villageois;
+test('la naissance : un lit d\'enfant, le joueur le propose, il naît chez ses parents et leur ressemble ; un bébé dort, un enfant joue', () => {
+  const { s, a, b, f } = famille(9, 0);
+  assert(/lit d'enfant/.test(attendreEnfant(s, f.id).error || ''), 'il faut un lit d\'enfant');
+  litEnfant(s, a.maison);
+  assert(attendreEnfant(s, f.id).ok, 'proposé');
+  assert(!attendreEnfant(s, f.id).ok, 'un à la fois');
+  assert(sujetsVillageois(s, a).some((x) => x.id === 'attend_enfant'), 'ils l\'attendent');
+  for (let k = 1; k < LI.ENFANT.ATTENTE; k++) { liensFinDeNuit(s); s.day += 1; assertEqual(f.enfants, [], 'pas encore'); }
+  const ne = liensFinDeNuit(s).naissances;
+  s.day += 1;
+  assertEqual([ne.length, f.enfants, f.attend], [1, ne, null], 'il est né');
+  const e = s.villageois.find((v) => v.id === ne[0]);
   assert(e.enfant && e.foyer === f.id && e.maison === a.maison, 'chez ses parents');
   assert(DATA.ATELIER.BLOCS[s.blocs[e.lit]].meuble === 'lit_enfant', 'dans le lit d\'enfant');
-  assertEqual(f.enfant, e.id);
   assert(DATA.HABITANTS.PERSOS.enfant[e.genre].includes(e.perso), 'un personnage d\'enfant');
-  assert(arriveeEnfantRefus(s), 'un seul par bac');
+  for (const k of ['peau', 'yeux']) assert([a, b].some((p) => p.apparence.identite[k] === e.apparence.identite[k]), `${k} d'un parent`);
+  assert([a, b].some((p) => p.avis.includes(`naissance:${e.id}`)), 'le joueur l\'apprend');
   assert(!attribuer(s, e.id, 'bois').ok, 'il ne travaille pas');
   assertEqual(connaissance(s, e.id, a.id).nom, 'proche', 'proche de ses parents');
-  // (sa journée : il joue sur la place)
-  e.accueil = null;
+  // (bébé : au lit toute la journée)
+  assert(estBebe(s, e), 'un bébé');
+  assertEqual(journeeDuVillage(s).get(e.id), [{ de: 0, a: 24, etat: 'dormir', lieu: { genre: 'lit', case: e.lit } }], 'il dort');
+  assert(sujetsVillageois(s, a).some((x) => x.id === 'bebe'), 'les parents en parlent');
+  // (une vraie nuit, un bébé au village)
+  runNight(s);
+  // (puis il joue sur la place)
+  s.day = e.bebe + 1;
   jourSec(s);
+  assert(!estBebe(s, e), 'il a grandi');
   const J = journeeDuVillage(s).get(e.id);
   assert(J.some((x) => x.but && x.but.sorte === 'jeu'), 'il joue');
   assert(!J.some((x) => x.etat === 'travail'), 'pas de travail');
   assert(sujetsVillageois(s, a).some((x) => x.id === 'enfant'), 'les parents en parlent');
+});
+
+test('la fratrie : deux enfants au plus ; une naissance ne retarde pas un nouveau venu ; sans lit, ils attendent encore', () => {
+  const { s, a, f } = famille(11, 1);
+  const naissance = () => { assert(attendreEnfant(s, f.id).ok, 'proposé'); for (let k = 0; k < LI.ENFANT.ATTENTE; k++) { liensFinDeNuit(s); s.day += 1; } };
+  naissance();
+  assertEqual(f.enfants.length, 1);
+  assert(!attendreEnfant(s, f.id).ok, 'un lit chacun');
+  // (le second lit d'enfant à la place d'une paillasse : la maison d'essai est petite)
+  const t = a.lit;
+  a.lit = null;
+  assert(reprendreBloc(s, t).ok, 'la place');
+  litEnfant(s, a.maison);
+  naissance();
+  assertEqual(f.enfants.length, LI.ENFANT.MAX, 'deux');
+  assertEqual(connaissance(s, f.enfants[0], f.enfants[1]).nom, 'proche', 'frères et sœurs');
+  assert(/déjà/.test(enfantRefus(s, f.id)), 'pas plus');
+  assert(!couplesDe(s).some((c) => c.membres.some((id) => f.enfants.includes(id))), 'des enfants');
+});
+
+test('une partie d\'avant : le foyer et son enfant du bac deviennent une famille ; l\'enfant attendu naît', () => {
+  const { s, a, b, f } = famille(12, 1);
+  delete s.liens.couples;
+  f.enfant = null; f.attend = true;
+  delete f.enfants;
+  assertEqual(conjointDe(s, a.id), b.id, 'un foyer est un couple');
+  assertEqual(liensFinDeNuit(s).naissances.length, 1, 'il naît');
+  const id = f.enfants[0];
+  delete f.enfants; f.enfant = id;
+  assertEqual(foyerDe(s, id), f, 'l\'ancienne forme se lit');
+  liensNuit(s);
+  assertEqual([f.enfants, 'enfant' in f], [[id], false], 'et se répare');
 });
 
 /* ---------- le déterminisme, la sauvegarde, les commandes ---------- */

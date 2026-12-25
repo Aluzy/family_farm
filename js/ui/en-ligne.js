@@ -758,7 +758,7 @@ function villageEnMots(type, b) {
     case 'villageois.attribuer': return `a confié à ${quiV(b)} : ${nomTache(b.apres)} (avant : ${nomTache(b.avant)})`;
     case 'villageois.outil': return b.repris ? `a repris son outil à ${quiV(b)}` : `a confié un outil à ${quiV(b)}`;
     case 'villageois.foyer': return `a proposé un foyer à ${echapper(b.a || '?')} et ${echapper(b.b || '?')}`;
-    case 'villageois.enfant': return 'a proposé à un foyer d\'accueillir un enfant';
+    case 'villageois.enfant': return 'a proposé à un foyer d\'avoir un enfant';
     case 'commerce.ouvrir': return `a décidé : ${quiV(b)} ouvre ${echapper(b.nom || nomSorte(b.sorte))}`;
     case 'commerce.rejoindre': return `a décidé : ${quiV(b)} rejoint un commerce`;
     case 'commerce.suggerer': return `suggère que ${quiV(b)} ouvre ${echapper(nomSorte(b.sorte))}`;

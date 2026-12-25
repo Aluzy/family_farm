@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 1016 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 1018 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -254,6 +254,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_biere_artisanale.png" width="48" height="48" alt=""> | 🍺 | [`hd_biere_artisanale.png`](hd_biere_artisanale.png) |
 | <img src="apercu/hd_mout_houblon.png" width="48" height="48" alt=""> | 🍺‍🟤 | [`hd_mout_houblon.png`](hd_mout_houblon.png) |
 | <img src="apercu/objet_meuble_chopes_biere.png" width="48" height="48" alt=""> | 🍻‍🟥 | [`objet_meuble_chopes_biere.png`](objet_meuble_chopes_biere.png) |
+| <img src="apercu/ui_biberon.png" width="48" height="48" alt=""> | 🍼 | [`ui_biberon.png`](ui_biberon.png) |
 | <img src="apercu/objet_meuble_bidons_lait.png" width="48" height="48" alt=""> | 🍼‍🟥 | [`objet_meuble_bidons_lait.png`](objet_meuble_bidons_lait.png) |
 | <img src="apercu/fork_and_knife_with_plate.png" width="48" height="48" alt=""> | 🍽 | [`fork_and_knife_with_plate.png`](fork_and_knife_with_plate.png) |
 | <img src="apercu/objet_meuble_vaisselier.png" width="48" height="48" alt=""> | 🍽‍⬛ | [`objet_meuble_vaisselier.png`](objet_meuble_vaisselier.png) |
@@ -523,6 +524,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_amethyste.png" width="48" height="48" alt=""> | 💎‍🟣 | [`hd_amethyste.png`](hd_amethyste.png) |
 | <img src="apercu/hd_quartz.png" width="48" height="48" alt=""> | 💎‍🟥 | [`hd_quartz.png`](hd_quartz.png) |
 | <img src="apercu/objet_meuble_tableau_2.png" width="48" height="48" alt=""> | 💐‍🟥 | [`objet_meuble_tableau_2.png`](objet_meuble_tableau_2.png) |
+| <img src="apercu/ui_amoureux.png" width="48" height="48" alt=""> | 💕 | [`ui_amoureux.png`](ui_amoureux.png) |
 | <img src="apercu/objet_guirlande_coeurs.png" width="48" height="48" alt=""> | 💖‍🟥 | [`objet_guirlande_coeurs.png`](objet_guirlande_coeurs.png) |
 | <img src="apercu/ui_coeur_vert.png" width="48" height="48" alt=""> | 💚 | [`ui_coeur_vert.png`](ui_coeur_vert.png) |
 | <img src="apercu/ui_coeur_jaune.png" width="48" height="48" alt=""> | 💛 | [`ui_coeur_jaune.png`](ui_coeur_jaune.png) |

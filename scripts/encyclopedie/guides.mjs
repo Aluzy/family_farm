@@ -201,6 +201,41 @@ function guideVillageois() {
   };
 }
 
+// Les couples et les enfants du village (js/engine/liens.js, VILLAGE.LIENS).
+function guideCouples() {
+  const L = DATA.VILLAGE.LIENS;
+  return {
+    id: 'guide_couples',
+    terme: 'Les couples et les enfants du village',
+    decouverte: ['depart'],
+    liens: [],
+    description: "Deux villageois très liés finissent par s'aimer. À toi de leur donner un toit.",
+    etapes: [
+      [
+        'Devenir proches',
+        'Les villageois se lient en vivant ensemble : voisins, au même poste, à la même table, à la même fête.',
+      ],
+      [
+        "S'aimer",
+        "Une nuit, deux proches forment un couple, d'eux-mêmes : une notification le dit, 💕 sur leur fiche.",
+      ],
+      [
+        'Leur maison',
+        "Une maison à deux lits d'adulte, où personne d'autre n'habite ; puis « 🏡 Vivre ensemble », sur leur fiche ou leur boîte aux lettres.",
+      ],
+      [
+        'Un enfant',
+        `Un lit d'enfant libre dans leur maison${atelier('meuble_lit_enfant')}, puis « 👶 Un enfant ? » : il naît ${L.ENFANT.ATTENTE} nuits plus tard et leur ressemble. ${L.ENFANT.MAX} enfants au plus, un lit chacun.`,
+      ],
+      [
+        'Il grandit',
+        `Un bébé dort dans son lit ${L.ENFANT.BEBE} jours, puis joue sur la place. Un enfant ne travaille pas et ne compte pas dans la place du village.`,
+      ],
+    ],
+    objets: ['meuble_lit_enfant'].filter((o) => O()[o]),
+  };
+}
+
 /* ---------- les bâtiments de la ferme ---------- */
 
 // Le niveau du joueur qui débloque `id` (NIVEAUX.liste), ou 0.
@@ -483,7 +518,7 @@ function guideFamille() {
 
 // Les pages « Comment… » : [{ categorie, entree }].
 export function guidesGeneres() {
-  const out = [guideVillageois()];
+  const out = [guideVillageois(), guideCouples()];
   for (const id of Object.keys(DATA.ARTISANS.COMMERCES)) out.push(guideCommerce(id));
   for (const id of Object.keys(DATA.ILE.PROJETS)) out.push(guideProjet(id));
   for (const id of Object.keys(BATIMENTS)) out.push(guideBatiment(id));

@@ -4,11 +4,10 @@ import { fail } from './devices.js';
 import { hache } from './hache.js';
 import { farmSeed, farmTerrain } from './terrain.js';
 import { prenomsDuJeu } from './village.js';
-import { hourOfDay, nightActive } from './clock.js';
 import { maisonsMarquees, litsDeLaFamille } from './blocs.js';
-import { jourDeBac } from './bac.js';
 import { amitieDe, ajouterAmitie, goutsTires } from './amitie.js';
-import { cleDiversite, tirerApparence } from './apparence.js';
+import { tirerApparence } from './apparence.js';
+import { validApparence } from './family.js';
 import { evenementsDe, noterEvenement } from './voisins.js';
 import { trouverVillageois, villageoisDe } from './villageois.js';
 import { journeeDuVillage, lieuxDuVillage } from './villageois-journee.js';
@@ -43,17 +42,23 @@ import { presentsALaFete } from './fetes-village.js';
        ami), se rendent visite le soir (visitesDuSoir), flânent ensemble (la promenade d'I3b+) ;
      - l'entraide (planifierEntraide, liensFinDeNuit) : un villageois en repos reçoit le lendemain midi la visite d'un
        ami qui lui apporte un repas (entraidesDuJour : la journée le montre) ;
-     - les foyers (formerFoyer) : deux proches s'installent ensemble dans une maison à deux lits que le joueur leur a
-       bâtie, s'il le leur propose ; un foyer dont la maison a un lit d'enfant peut accueillir un enfant venu par le
-       bac (accueillirEnfant, puis arriverEnfant) ; personne ne se sépare.
+     - les couples (couplesDeLaNuit) : chaque nuit, deux proches libres peuvent tomber amoureux (COUPLE.CHANCE), d'eux-mêmes ;
+       ni un enfant, ni deux parents (lienArrivee « parent »), ni qui est déjà en couple ;
+     - les foyers (formerFoyer) : un couple s'installe dans une maison à deux lits que le joueur lui a bâtie, s'il le lui
+       propose ;
+     - les enfants (attendreEnfant, puis naitre) : un foyer dont la maison a un lit d'enfant libre peut attendre un enfant, si
+       le joueur le propose ; il naît chez ses parents ENFANT.ATTENTE nuits plus tard, leur ressemble, et reste au lit
+       ENFANT.BEBE jours (v.bebe : son dernier jour de bébé) avant de jouer sur la place ; ENFANT.MAX par foyer.
+     Personne ne se sépare.
    Ce qui se passe (une visite du soir, un repas apporté) rejoint les événements entre voisins (voisins.js,
    noterEvenement, hameau « village ») : les villageois en parlent (villageois-amitie.js, les sujets de PROPOS).
 
    state.liens = {
      ordre: [ids] (l'ordre de la demi-matrice : celui des villageois, à leur première nuit),
      aff: '…' (la demi-matrice : pour i < j, deux chiffres en base 36 au rang j (j − 1) / 2 + i de la paire),
-     foyers: [{ id ('fy-1'…), membres: [a, b], maison (la boîte aux lettres), jour, enfant (son id, ou null),
-       attend (true : il viendra par le prochain bac) }],
+     couples: [{ membres: [a, b], jour }] (les amoureux ; un foyer d'avant les couples en est un, sans y être),
+     foyers: [{ id ('fy-1'…), membres: [a, b], maison (la boîte aux lettres), jour, enfants: [ids],
+       attend (null, ou le jour où l'enfant sera là) }] (une partie d'avant : `enfant`, un seul, et attend: true),
      entraide: [{ jour, de, a }] (un repas que `de` apportera à `a` ce jour-là) }.
    Il ne naît qu'avec les villageois. Les tests : tests/engine/village-liens.test.mjs. */
 
@@ -75,12 +80,19 @@ const enc = (n) => borne(n).toString(36).padStart(2, '0');
 
 // Les liens de la partie (créés au besoin, réparés s'ils sont abîmés).
 export function liensEtat(state) {
-  if (!objet(state.liens)) state.liens = { ordre: [], aff: '', foyers: [], entraide: [] };
+  if (!objet(state.liens)) state.liens = { ordre: [], aff: '', foyers: [], entraide: [], couples: [] };
   const L = state.liens;
   if (!Array.isArray(L.ordre)) L.ordre = [];
   if (typeof L.aff !== 'string') L.aff = '';
   if (!Array.isArray(L.foyers)) L.foyers = [];
   if (!Array.isArray(L.entraide)) L.entraide = [];
+  if (!Array.isArray(L.couples)) L.couples = [];
+  // (une partie d'avant les naissances : un seul enfant par foyer, `enfant`, et attend: true)
+  for (const f of L.foyers) {
+    if (!objet(f) || Array.isArray(f.enfants)) continue;
+    f.enfants = enfantsDuFoyer(f);
+    delete f.enfant;
+  }
   return L;
 }
 
@@ -88,9 +100,10 @@ export function liensEtat(state) {
 export function liensSignature(state) {
   const L = state && objet(state.liens) ? state.liens : null;
   if (!L) return '';
-  const f = (L.foyers || []).map((x) => `${(x.membres || []).join('+')}@${x.maison}${x.enfant ? `+${x.enfant}` : ''}`).join(',');
+  const f = (L.foyers || []).map((x) => `${(x.membres || []).join('+')}@${x.maison}+${enfantsDuFoyer(x).join('+')}`).join(',');
+  const c = (L.couples || []).map((x) => (x.membres || []).join('+')).join(',');
   const e = (L.entraide || []).map((x) => `${x.jour}:${x.de}>${x.a}`).join(',');
-  return `${(L.ordre || []).length}|${L.aff || ''}|${f}|${e}`;
+  return `${(L.ordre || []).length}|${L.aff || ''}|${f}|${c}|${e}`;
 }
 
 // L'affinité gardée de `a` et `b`, ou null (la paire n'a pas encore passé de nuit ensemble).
@@ -168,9 +181,9 @@ function estimation(state, va, vb, L, W) {
   const ta = L ? tableDe(L, va) : null;
   if (ta !== null && ta === tableDe(L, vb)) parJour += Number(c.TABLE) || 0;
   if (va.tache && va.tache === vb.tache) parJour += Number(c.COLLEGUE) || 0;
-  // (la famille d'un enfant : ses parents et lui sont proches dès son arrivée)
-  const parentDe = (e, p) => { const f = e.enfant ? foyerDe(state, e.id) : null; return !!(f && f.membres.includes(p.id)); };
-  const parents = parentDe(va, vb) || parentDe(vb, va);
+  // (la famille d'un enfant : ses parents, sa fratrie et lui sont proches dès sa naissance)
+  const fe = va.enfant || vb.enfant ? foyerDe(state, va.enfant ? va.id : vb.id) : null;
+  const parents = !!fe && [...fe.membres, ...enfantsDuFoyer(fe)].includes(va.enfant ? vb.id : va.id);
   const s = borne(jours * parJour + tiree(state, va.id, vb.id) * (Number(LI().AFFINITE ?? c.AFFINITE) || 0));
   return parents ? Math.max(s, Number((LI().ENFANT || {}).PARENTS) || 85) : s;
 }
@@ -230,7 +243,7 @@ export function liensNuit(state) {
   }
   const aides = new Set(L.entraide.filter((e) => e.jour === jour).map((e) => paire(e.de, e.a)));
   const foyerDe = new Map();
-  for (const f of L.foyers) for (const id of [...f.membres, f.enfant].filter(Boolean)) foyerDe.set(id, f.id);
+  for (const f of L.foyers) for (const id of [...f.membres, ...enfantsDuFoyer(f)]) foyerDe.set(id, f.id);
   const lent = Number(LI().LENT) || 100, out = { gains: 0, paliers: [], evenements: [] };
   const n = L.ordre.length;
   const vus = new Map(V.map((v) => [v.id, v]));
@@ -293,20 +306,15 @@ export function liensNuit(state) {
   return out;
 }
 
-// Après la nuit des villageois (leur repos de demain est tiré) : les repas apportés de demain (planifierEntraide), et
-// l'enfant d'un foyer qui n'est pas venu par le bac du jour (la journée finie avant l'heure) est là d'un coup.
-// → { entraide: [{ de, a }], enfant (son id, ou null) } ; null sans villageois.
+// Après la nuit des villageois (leur repos de demain est tiré) : les repas apportés de demain (planifierEntraide), les
+// amoureux de la nuit (couplesDeLaNuit) et les naissances (naissancesDeLaNuit).
+// → { entraide: [{ de, a }], couples: [[a, b]], naissances: [ids] } ; null sans villageois.
 export function liensFinDeNuit(state) {
   if (!villageoisDe(state).length) return null;
   const L = liensEtat(state), jour = jourDe(state);
   L.entraide = L.entraide.filter((e) => e && e.jour > jour);
   const entraide = planifierEntraide(state, jour + 1);
-  let enfant = null;
-  if (arriveeEnfantRefus(state, { heure: false }) === null) {
-    const r = arriverEnfant(state, { direct: true });
-    if (r.ok) enfant = r.villageois.id;
-  }
-  return { entraide, enfant };
+  return { entraide, couples: couplesDeLaNuit(state), naissances: naissancesDeLaNuit(state) };
 }
 
 // L'entraide (reprise de voisins.js : un foyer qui a eu faim reçoit à manger d'un ami) : chaque villageois en repos
@@ -350,43 +358,104 @@ function avis(v, quoi) {
 /* ---------- ce que les liens changent ---------- */
 
 // Ce que ses liens ajoutent à sa cible de bonheur (villageois.js nuitDe) : BONHEUR.AMI s'il a un ami au village,
-// BONHEUR.PROCHE un proche (le plus grand des deux), ENTRAIDE.BONHEUR s'il a reçu un repas aujourd'hui.
+// BONHEUR.PROCHE un proche, BONHEUR.COUPLE en couple (le plus grand des trois), ENTRAIDE.BONHEUR s'il a reçu un repas
+// aujourd'hui.
 export function bonheurDesLiens(state, v) {
   if (!v) return 0;
   const B = LI().BONHEUR || {};
   let meilleur = 0;
   for (const o of villageoisDe(state)) if (o !== v) meilleur = Math.max(meilleur, palierLien(scoreAvec(state, v, o)));
-  let b = meilleur >= 4 ? Number(B.PROCHE) || 0 : meilleur >= 3 ? Number(B.AMI) || 0 : 0;
+  let b = conjointDe(state, v.id) ? Number(B.COUPLE) || 0 : meilleur >= 4 ? Number(B.PROCHE) || 0 : meilleur >= 3 ? Number(B.AMI) || 0 : 0;
   if (entraidesDuJour(state).some((e) => e.a === v.id && villageoisDe(state).some((o) => o.id === e.de && !o.repos))) b += Number((LI().ENTRAIDE || {}).BONHEUR) || 0;
   return b;
 }
 
 // Les liens du villageois `id`, du plus fort au plus faible : [{ id, prenom, genre, perso, apparence, enfant,
-// score, palier, nom, prochain, foyer (sous le même toit) }] ; ceux qu'il ne connaît pas encore compris.
+// score, palier, nom, prochain, foyer (sous le même toit), couple (son amoureux) }] ; ceux qu'il ne connaît pas encore compris.
 export function liensVillageois(state, id) {
   const v = trouverVillageois(state, id);
   if (!v) return [];
-  const f = foyerDe(state, id);
+  const f = foyerDe(state, id), c = conjointDe(state, id);
   return villageoisDe(state).filter((o) => o !== v).map((o) => {
     const s = scoreAvec(state, v, o), l = lienDe(s);
-    return { id: o.id, prenom: o.prenom, genre: o.genre, perso: o.perso, apparence: o.apparence, enfant: !!o.enfant, ...l, foyer: !!(f && [...f.membres, f.enfant].includes(o.id)) };
+    return { id: o.id, prenom: o.prenom, genre: o.genre, perso: o.perso, apparence: o.apparence, enfant: !!o.enfant, ...l, foyer: !!(f && [...f.membres, ...enfantsDuFoyer(f)].includes(o.id)), couple: o.id === c };
   }).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
 }
 
-// Qui est lié à qui (la vue d'ensemble du village) : { foyers: [{ id, membres: [prénoms], enfant, maison }], paires:
-// [{ a, b, score, palier, nom }] (camarade ou plus, du plus fort au plus faible) }.
+// Qui est lié à qui (la vue d'ensemble du village) : { foyers: [{ id, membres: [{ id, prenom }], enfants: [les mêmes],
+// attend }], couples: [[{ id, prenom }, le même]] (ceux qui n'ont pas encore leur maison), paires: [{ a, b, score, palier,
+// nom }] (camarade ou plus, du plus fort au plus faible) }.
 export function quiEstLie(state) {
-  const V = villageoisDe(state), out = { foyers: [], paires: [] };
+  const V = villageoisDe(state), out = { foyers: [], couples: [], paires: [] };
+  const qui = (ids) => ids.map((x) => trouverVillageois(state, x)).filter(Boolean).map((x) => ({ id: x.id, prenom: x.prenom }));
   for (const f of foyersDe(state)) {
-    const m = f.membres.map((x) => trouverVillageois(state, x)).filter(Boolean);
-    const e = f.enfant ? trouverVillageois(state, f.enfant) : null;
-    out.foyers.push({ id: f.id, membres: m.map((x) => ({ id: x.id, prenom: x.prenom })), enfant: e ? { id: e.id, prenom: e.prenom } : null, attend: !!f.attend });
+    out.foyers.push({ id: f.id, membres: qui(f.membres), enfants: qui(enfantsDuFoyer(f)), attend: !!f.attend });
   }
+  for (const c of couplesDe(state)) if (!foyerDe(state, c.membres[0])) out.couples.push(qui(c.membres));
   for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) {
     const s = scoreAvec(state, V[i], V[j]), p = palierLien(s);
     if (p >= 2) out.paires.push({ a: { id: V[i].id, prenom: V[i].prenom }, b: { id: V[j].id, prenom: V[j].prenom }, score: s, palier: p, nom: NOMS_LIENS[p] });
   }
   out.paires.sort((x, y) => y.score - x.score || (x.a.id < y.a.id ? -1 : 1));
+  return out;
+}
+
+/* ---------- les couples ---------- */
+
+// Les couples déclarés : [{ membres: [a, b], jour }] (un foyer d'une partie d'avant n'y est pas : conjointDe le lit).
+export function couplesDe(state) {
+  const L = objet(state.liens) ? state.liens : null;
+  return L && Array.isArray(L.couples) ? L.couples.filter((c) => c && Array.isArray(c.membres) && c.membres.length === 2) : [];
+}
+
+// L'id de l'amoureux du villageois `id`, ou null.
+export function conjointDe(state, id) {
+  const c = couplesDe(state).find((x) => x.membres.includes(id)) || foyersDe(state).find((x) => x.membres.includes(id));
+  return c ? c.membres.find((x) => x !== id) || null : null;
+}
+
+// Pourquoi `a` et `b` ne peuvent pas (encore) être en couple, ou null.
+export function coupleRefus(state, a, b) {
+  const va = trouverVillageois(state, a), vb = trouverVillageois(state, b);
+  if (!va || !vb || va === vb) return 'Villageois inconnu.';
+  if (va.enfant || vb.enfant) return 'Un enfant ne forme pas de couple.';
+  if (conjointDe(state, a) || conjointDe(state, b)) return 'L\'un des deux est déjà en couple.';
+  // (vocation-village.js lienArrivee : le nouveau venu est de la famille de l'autre)
+  const parent = (x, y) => !!x.lienArrivee && x.lienArrivee.sorte === 'parent' && x.lienArrivee.id === y.id;
+  if (parent(va, vb) || parent(vb, va)) return 'Ils sont de la même famille.';
+  const P = Number((LI().COUPLE || {}).PALIER) || 4;
+  if (palierLien(scoreAvec(state, va, vb)) < P) return `Il faut qu'ils soient ${NOMS_LIENS[P]}s.`;
+  return null;
+}
+
+// `a` et `b` forment un couple : l'avis, la chronique. → { ok, couple } ou un refus.
+export function formerCouple(state, a, b) {
+  const r = coupleRefus(state, a, b);
+  if (r) return fail(r);
+  const membres = [a, b].sort(), [x, y] = membres.map((id) => trouverVillageois(state, id));
+  const c = { membres, jour: jourDe(state) };
+  liensEtat(state).couples.push(c);
+  avis(x, `couple:${y.id}`);
+  noterChronique(state, 'couple', { a: x.id, b: y.id, pa: x.prenom, pb: y.prenom });
+  return { ok: true, couple: c };
+}
+
+// La nuit : chaque paire de proches qui le peut (les plus liés d'abord) tombe amoureuse avec COUPLE.CHANCE (tirée de la
+// graine, du jour et de la paire). → [[a, b]].
+function couplesDeLaNuit(state) {
+  const chance = Number((LI().COUPLE || {}).CHANCE) || 0, P = Number((LI().COUPLE || {}).PALIER) || 4;
+  const libres = villageoisDe(state).filter((v) => !v.enfant && !v.accueil && !conjointDe(state, v.id));
+  const paires = [], out = [];
+  for (let i = 0; i < libres.length; i++) for (let j = i + 1; j < libres.length; j++) {
+    const s = scoreAvec(state, libres[i], libres[j]);
+    if (palierLien(s) >= P) paires.push({ s, k: paire(libres[i].id, libres[j].id) });
+  }
+  paires.sort((x, y) => y.s - x.s || (x.k < y.k ? -1 : 1));
+  for (const { k } of paires) {
+    if (rngDe(`${graineDe(state)}:couple:${k}:${jourDe(state)}`)() >= chance) continue;
+    const [a, b] = k.split('|');
+    if (formerCouple(state, a, b).ok) out.push([a, b]);
+  }
   return out;
 }
 
@@ -397,9 +466,12 @@ export function foyersDe(state) {
   return L && Array.isArray(L.foyers) ? L.foyers.filter((f) => f && Array.isArray(f.membres)) : [];
 }
 
-// Le foyer du villageois `id` (un membre ou l'enfant), ou null.
+// Les enfants du foyer `f` (leurs ids ; une partie d'avant : `enfant`, un seul).
+export const enfantsDuFoyer = (f) => (Array.isArray(f.enfants) ? f.enfants : f.enfant ? [f.enfant] : []);
+
+// Le foyer du villageois `id` (un membre ou un enfant), ou null.
 export function foyerDe(state, id) {
-  return foyersDe(state).find((f) => f.membres.includes(id) || f.enfant === id) || null;
+  return foyersDe(state).find((f) => f.membres.includes(id) || enfantsDuFoyer(f).includes(id)) || null;
 }
 
 // Un lit d'enfant (la case d'un couchage : un meuble « lit_enfant ») ?
@@ -431,13 +503,12 @@ export function foyerRefus(state, a, b, o = {}) {
   if (!va || !vb || va === vb) return 'Villageois inconnu.';
   if (va.enfant || vb.enfant) return 'Un enfant ne fonde pas de foyer.';
   if (foyerDe(state, a) || foyerDe(state, b)) return 'L\'un des deux a déjà un foyer.';
-  const P = Number((LI().FOYER || {}).PALIER) || 4;
-  if (palierLien(scoreAvec(state, va, vb)) < P) return `Il faut qu'ils soient ${NOMS_LIENS[P]}s.`;
+  if (conjointDe(state, a) !== b) return 'Il faut qu\'ils soient en couple : deux proches le deviennent d\'eux-mêmes, une nuit.';
   if (o.maison !== false && !maisonsPourFoyer(state, a, b).length) return 'Il leur faut une maison à deux lits : une pièce close avec deux lits d\'adulte libres et une boîte aux lettres contre sa porte, où personne d\'autre n\'habite.';
   return null;
 }
 
-// Le joueur propose à `a` et `b` (deux proches) de vivre ensemble dans la maison `boite` (sinon la première qui
+// Le joueur propose à `a` et `b` (un couple) de vivre ensemble dans la maison `boite` (sinon la première qui
 // convient) : ils s'y installent (chacun son lit), leurs autres maisons se libèrent. → { ok, foyer } ou un refus.
 export function formerFoyer(state, a, b, boite = null) {
   const r = foyerRefus(state, a, b);
@@ -450,7 +521,7 @@ export function formerFoyer(state, a, b, boite = null) {
   vb.maison = m.boite; vb.lit = m.lits[1];
   va.sansMaison = vb.sansMaison = null;
   const n = L.foyers.reduce((x, f) => Math.max(x, Number(String(f.id).replace('fy-', '')) || 0), 0) + 1;
-  const f = { id: `fy-${n}`, membres: [a, b].sort(), maison: m.boite, jour: jourDe(state), enfant: null, attend: false };
+  const f = { id: `fy-${n}`, membres: [a, b].sort(), maison: m.boite, jour: jourDe(state), enfants: [], attend: null };
   L.foyers.push(f);
   avis(va, `foyer:${b}`);
   // (fiche I7g : le foyer formé, dans la chronique)
@@ -467,48 +538,52 @@ function litEnfantLibre(state, f) {
   return m.piece.paillasses.find((c) => !famille.has(c) && !pris.has(c) && litEnfant(state, c)) ?? null;
 }
 
-// Pourquoi le foyer `fid` ne peut pas accueillir d'enfant, ou null.
+// Le villageois `v` est-il encore un bébé (au lit toute la journée) le jour `jour` ?
+export const estBebe = (state, v, jour = jourDe(state)) => !!v && !!v.enfant && Number.isInteger(v.bebe) && jour <= v.bebe;
+
+// Pourquoi le foyer `fid` ne peut pas attendre un enfant, ou null.
 export function enfantRefus(state, fid) {
   const f = foyersDe(state).find((x) => x.id === fid);
   if (!f) return 'Foyer inconnu.';
-  if (f.enfant) return 'Ce foyer a déjà un enfant.';
+  const max = Number((LI().ENFANT || {}).MAX) || 1;
+  if (enfantsDuFoyer(f).length >= max) return `Ce foyer a déjà ${max === 1 ? 'un enfant' : `${max} enfants`}.`;
   if (!f.membres.every((id) => { const v = trouverVillageois(state, id); return v && v.maison === f.maison; })) return 'Ils doivent d\'abord vivre ensemble dans leur maison.';
   if (litEnfantLibre(state, f) === null) return 'Il faut un lit d\'enfant libre dans leur maison (l\'Atelier en fabrique).';
   return null;
 }
 
-// Le joueur propose au foyer `fid` d'accueillir un enfant : il viendra par le prochain bac (attend). → { ok } ou un refus.
-export function accueillirEnfant(state, fid) {
+// Le joueur propose au foyer `fid` d'avoir un enfant : il naîtra dans ENFANT.ATTENTE nuits. → { ok, foyer } ou un refus.
+export function attendreEnfant(state, fid) {
   const r = enfantRefus(state, fid);
   if (r) return fail(r);
-  const f = foyersDe(state).find((x) => x.id === fid);
-  f.attend = true;
+  const f = liensEtat(state).foyers.find((x) => x.id === fid);
+  if (f.attend) return fail('Ils attendent déjà un enfant.');
+  f.attend = jourDe(state) + Math.max(1, Number((LI().ENFANT || {}).ATTENTE) || 1);
   return { ok: true, foyer: f };
 }
 
-// Le foyer dont l'enfant viendrait par ce bac, ou la raison qu'il ne vienne pas (un texte) : `o.heure` false pour ne
-// pas regarder l'heure du bac (la nuit) ; un seul nouveau venu par passage.
-export function arriveeEnfantRefus(state, o = {}) {
-  const jour = jourDe(state);
-  if (!jourDeBac(state, jour)) return 'Le bac ne passe pas aujourd\'hui.';
-  if (villageoisDe(state).some((v) => v.arrive === jour)) return 'Un seul nouveau venu par passage du bac.';
-  if (o.heure !== false) {
-    if (nightActive(state)) return 'La nuit, le bac ne débarque personne.';
-    const h = hourOfDay(state), [debut, fin] = DATA.PORT.BAC.HEURES;
-    if (h < debut || h >= fin) return 'Le bac n\'est pas à quai.';
-  }
-  const f = foyersDe(state).find((x) => x.attend && !x.enfant && enfantRefus(state, x.id) === null);
-  return f ? null : 'Aucun foyer n\'attend d\'enfant.';
+// La nuit qui mène au jour attendu : l'enfant de chaque foyer qui l'attend naît (si son lit est toujours là ; sinon il
+// attend encore). → [ids].
+function naissancesDeLaNuit(state) {
+  const demain = jourDe(state) + 1, out = [];
+  // (attend: true, une partie d'avant : l'enfant que le bac devait amener)
+  for (const f of foyersDe(state)) if (f.attend && (f.attend === true || demain >= f.attend) && enfantRefus(state, f.id) === null) out.push(naitre(state, f).id);
+  return out;
 }
 
-// L'enfant du premier foyer qui l'attend débarque (le bac) : un villageois enfant (v.enfant, v.foyer), chez ses
-// parents, dans le lit d'enfant ; il marche du port à sa maison (`o.direct` : il y est d'un coup). → { ok, villageois }.
-export function arriverEnfant(state, o = {}) {
-  const r = arriveeEnfantRefus(state, { heure: !o.direct && o.heure !== false });
-  if (r) return fail(r);
-  const f = foyersDe(state).find((x) => x.attend && !x.enfant && enfantRefus(state, x.id) === null);
-  const lit = litEnfantLibre(state, f);
-  if (!Array.isArray(state.villageois)) state.villageois = [];
+// L'enfant tient de ses parents : la peau de l'un, les yeux de l'un, les cheveux de l'un (pas des cheveux gris ou blancs).
+function ressembler(a, parents, rnd) {
+  const P = parents.map((p) => validApparence(p.apparence, false)).filter(Boolean);
+  if (!P.length) return a;
+  const de = (k) => P[Math.floor(rnd() * P.length)].identite[k];
+  const cheveux = de('cheveux');
+  return { ...a, identite: { ...a.identite, peau: de('peau'), yeux: de('yeux'), cheveux: ['gris', 'blancs'].includes(cheveux) ? a.identite.cheveux : cheveux } };
+}
+
+// L'enfant du foyer `f` naît cette nuit : un villageois enfant (v.enfant, v.foyer, v.bebe), chez ses parents, dans le lit
+// d'enfant. → lui.
+function naitre(state, f) {
+  const lit = litEnfantLibre(state, f), parents = f.membres.map((id) => trouverVillageois(state, id)).filter(Boolean);
   const rangV = state.villageois.length + 1, g = graineDe(state);
   const rnd = rngDe(`${g}:villageois:${rangV}:enfant`);
   const V = villageoisDe(state), F = (state.famille && state.famille.membres) || [];
@@ -521,21 +596,23 @@ export function arriverEnfant(state, o = {}) {
   const persosPris = new Set(V.filter((v) => v.enfant).map((v) => v.perso));
   const persos = ((H.PERSOS.enfant || {})[genre] || []).filter((p) => !persosPris.has(p));
   const perso = persos.length ? un(persos) : un(H.PERSOS.enfant[genre]);
-  const deja = new Set(V.filter((v) => objet(v.apparence)).map((v) => cleDiversite(v.apparence)));
-  const apparence = tirerApparence(rngDe(`${g}:villageois:apparence:${rangV}:enfant`), { enfant: true, genre }, deja);
+  const tirage = rngDe(`${g}:villageois:apparence:${rangV}:enfant`);
+  const apparence = ressembler(tirerApparence(tirage, { enfant: true, genre }), parents, tirage);
+  const jour = jourDe(state);
   const v = {
     id: `vg-${rangV}`, prenom, genre, perso, apparence, gouts: goutsTires(`${g}:villageois:${rangV}`), maison: f.maison, lit,
-    bourse: 0, bonheur: DATA.BONHEUR.DEPART, faim: 0, arrive: jourDe(state), repos: false, enfant: true, foyer: f.id,
-    accueil: o.direct ? null : 'en_route', sansMaison: null, avis: o.direct ? ['arrive'] : [], journal: [],
+    bourse: 0, bonheur: DATA.BONHEUR.DEPART, faim: 0, arrive: jour, repos: false, enfant: true, foyer: f.id,
+    bebe: jour + Math.max(0, Number((LI().ENFANT || {}).BEBE) || 0),
+    accueil: null, sansMaison: null, avis: [], journal: [],
     tache: null, outil: null, vendre: [], semis: {}, travail: null,
   };
   state.villageois.push(v);
-  f.enfant = v.id;
-  f.attend = false;
+  f.enfants = [...enfantsDuFoyer(f), v.id];
+  f.attend = null;
   if (!amitieDe(state).pnj[v.id]) ajouterAmitie(state, v.id, Number((DATA.VILLAGE.AMITIE || {}).ACCUEIL) || 0);
-  for (const id of f.membres) { const p = trouverVillageois(state, id); if (p) avis(p, `enfant:${v.id}`); }
-  chroniqueArrivee(state, v, f.membres.map((id) => trouverVillageois(state, id)).filter(Boolean));   // (fiche I7g)
-  return { ok: true, villageois: v };
+  if (parents[0]) avis(parents[0], `naissance:${v.id}`);
+  chroniqueArrivee(state, v, parents);   // (fiche I7g)
+  return v;
 }
 
 /* ---------- ce qu'on en dit (les propos) ---------- */

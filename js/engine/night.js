@@ -37,7 +37,7 @@ import { tachesNuit } from './taches.js';
 import { partiesDuSoir } from './jeux.js';
 import { productionNuit } from './production.js';
 import './vocation-production.js';   // (fiche I8b : le calcul de la ferme productive s'enregistre au socle des vocations)
-import { liensFinDeNuit, liensNuit } from './liens.js';
+import { estBebe, liensFinDeNuit, liensNuit } from './liens.js';
 import { avancerBac } from './bac.js';
 import { achatsNuit } from './bourse.js';
 import { touristesNuit } from './touristes.js';
@@ -332,7 +332,7 @@ function nuitEnLot(state) {
   if (fete) state.nuit.feteVillage = fete;
   const vocations = vocationsNuit(state);
   if (vocations && vocations.length) state.nuit.vocations = vocations;
-  // (I6b : un ami apportera demain un repas à qui se repose ; l'enfant d'un foyer, s'il n'est pas venu par le bac)
+  // (I6b : un ami apportera demain un repas à qui se repose ; les nouveaux couples, les naissances)
   const liensFin = liensFinDeNuit(state);
   if (liensFin) state.nuit.liensFin = liensFin;
   // (I6a, villageois-amitie.js : un ami proche prépare parfois un présent, qu'il te donnera en main propre)
@@ -379,7 +379,7 @@ function nuitEnLot(state) {
   pousserMassifs(state); // les fleurs semées dans l'herbe aussi (massifs.js)
   if (!state.mondePartage) state.nuit.demande = demandesNuit(state); // V-2 : les demandes passées s'oublient (demandes.js)
   // (I6a : celles des villageois)
-  const demandeIle = villageoisDe(state).length ? demandesVillageoisNuit(state, villageoisDe(state)) : null;
+  const demandeIle = villageoisDe(state).length ? demandesVillageoisNuit(state, villageoisDe(state).filter((v) => !estBebe(state, v))) : null;
   if (demandeIle) state.nuit.demandeVillageois = demandeIle;
   majDidacticielIle(state); // (fiche I7b : le didacticiel de l'île suit aussi ce qui s'est fait sans la page)
   updateChapters(state); // Lot 9 : un chapitre peut se terminer avec le réveil

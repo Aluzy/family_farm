@@ -570,8 +570,8 @@ Le code : `js/engine/ile/village.js`, `js/engine/villageois.js` ; les réglages 
   un tous les `ILE.VILLAGE.ARRIVEE.PERIODE` (2) jours, de 9 h à 17 h.
 - **Le village est fondé** quand la place est posée et qu'un villageois au moins y vit.
 - Chaque villageois est **tiré de la graine** : prénom, personnage, apparence, goûts, 2 ou 3 traits ; jamais deux
-  pareils. Il arrive avec `ARRIVEE.BOURSE` (20) pièces. Deux villageois proches peuvent former un **foyer** (une maison
-  bâtie pour eux), et avoir un enfant.
+  pareils. Il arrive avec `ARRIVEE.BOURSE` (20) pièces. Deux villageois peuvent s'aimer, vivre
+  ensemble et avoir des enfants (§ 8.4).
 
 ### 8.2 Les tâches, la journée, le tableau
 
@@ -649,7 +649,7 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 - **La boîte aux lettres d'une maison du village** (`js/ui/foyer-village.js`, `js/engine/foyer-village.js`) : un appui
   dessus, ou « 📬 Sa maison » sur la fiche d'un villageois, ouvre son foyer (« Maison de Gaston », « Chez Gaston et
   Adèle », ou le nom choisi) : les portraits de ceux qui y vivent (un appui : la fiche), les lits libres, leur courrier
-  (un présent, une demande), nommer la maison, inviter tout le foyer à un repas. Personne : ce qui manque.
+  (un présent, une demande), vivre ensemble ou avoir un enfant pour un couple, nommer la maison, inviter tout le foyer à un repas. Personne : ce qui manque.
 - **Créer un évènement** (`js/ui/invitations.js`, un jour du calendrier) : un tableau de liège, quoi (un repas, la fête
   du village), quand, avec qui (4 au plus), et la phrase qui dit ce qui va se passer ou ce qui manque.
 - **Sa bulle, quand on le touche** (`js/carte/ferme/villageois.js` villageoisParle ; la refonte des bulles, lot A :
@@ -687,7 +687,19 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   🍽️ −2 ou 🍲 +1 selon son repas, 🍽️ 😴 sans repas à midi).
 - **Les liens entre villageois** (`js/engine/liens.js`, `VILLAGE.LIENS`) : une affinité qui monte chaque nuit de ce
   qu'ils vivent ensemble (voisins, même table, même poste, fêtes, entraide), lue en paliers (connaissance, camarade,
-  ami, proche). Des amis se rendent visite le soir, s'entraident ; deux proches peuvent former un foyer.
+  ami, proche). Des amis se rendent visite le soir, s'entraident.
+- **Les couples et les enfants** (`js/engine/liens.js`, `VILLAGE.LIENS` `COUPLE` et `ENFANT`) :
+  - **un couple se forme de lui-même** : chaque nuit, deux « proches » libres s'aiment avec une chance de `CHANCE` (35 %) ;
+    jamais deux parents, jamais un enfant. Vers la vingtième nuit pour les premiers. Le joueur l'apprend au réveil
+    (💕), la chronique le note. Ils se cherchent pour leurs sorties, ont leurs mots et leurs cœurs quand ils se croisent,
+    et sont plus heureux (+9). Personne ne se sépare ;
+  - **un foyer** : le joueur leur propose de « vivre ensemble » (leur fiche, leur boîte aux lettres, la fenêtre des liens)
+    dans une maison à deux lits d'adulte où personne d'autre n'habite ;
+  - **un enfant** : si leur maison a un lit d'enfant libre, le joueur le leur propose ; il **naît chez eux** `ATTENTE` (3)
+    nuits plus tard, tient de ses parents (la peau, les yeux, les cheveux), dort dans son lit `BEBE` (4) jours, puis joue
+    sur la place. `MAX` (2) enfants par foyer, un lit chacun. Il ne travaille pas, mange comme un enfant, et ne compte pas
+    dans la place du village ;
+  - en ligne, ces deux gestes sont au propriétaire de l'île. Un foyer d'avant les couples en est un.
 - **Les traits** (`js/engine/traits.js`, `TRAITS`) : 2 ou 3 par villageois, jamais opposés, sans mimiques (D6). Ils
   décalent l'horaire, colorent la parole, font aimer ou bouder un poste, accordent des affinités. Ils se **découvrent**
   en le voyant faire ou en l'entendant parler ; ce qu'on en sait est commun à tous les joueurs (D18).

@@ -7,6 +7,7 @@ import { validApparence } from './family.js';
 import { countItem, takeItem } from './inventory.js';
 import { rassasierFamille, repasJour } from './repas.js';
 import { ajouterAmitie, amitieDe, fiche, goutPour, HAMEAU_VILLAGE, palierAmitie, styleHabitant, trouverPnj } from './amitie.js';
+import { estBebe } from './liens.js';
 import { porteVillageois, trouverVillageois } from './villageois.js';
 import { noterRepasPartage } from './vocation-village.js';
 import { tacheDef } from './taches.js';
@@ -55,7 +56,8 @@ export function relationsInvitables(state) {
   const out = [];
   if (Array.isArray(state.villageois)) {
     for (const v of state.villageois) {
-      if (!v || typeof v.id !== 'string') continue;
+      // (un bébé reste dans son lit)
+      if (!v || typeof v.id !== 'string' || estBebe(state, v)) continue;
       const palier = palierAmitie(state, v.id), def = tacheDef(v.tache);
       out.push({ hameau: HAMEAU_VILLAGE, hameauNom: 'le village', id: v.id, cle: v.id, prenom: v.prenom, enfant: false, villageois: true, metier: def ? def.nom : (v.genre === 'm' ? 'villageois' : 'villageoise'), palier, nomPalier: DATA.AMITIE.ECHELLE.NOMS[palier] });
     }

@@ -113,15 +113,17 @@ function habitantsHtml() {
   const libres = maisonsLibres(state).length;
   const lignes = V.map(([v, f]) => {
     const q = Q.get(v.id);
-    const tache = f.enfant
-      ? ['🪁', 'joue sur la place']
-      : q && q.etat === 'ecole'
-        ? ['🏫', "à l'école"]
-        : q && q.etat === 'chantier'
-          ? ['🏗️', 'au chantier du village']
-          : q && q.tache
-            ? [q.icone, `${q.nom}${q.etat === 'travail' ? '' : q.etat === 'repos' ? ' (au repos)' : ' (attend)'}`]
-            : ['—', 'sans tâche'];
+    const tache = f.bebe
+      ? ['🍼', 'un bébé, au lit']
+      : f.enfant
+        ? ['🪁', 'joue sur la place']
+        : q && q.etat === 'ecole'
+          ? ['🏫', "à l'école"]
+          : q && q.etat === 'chantier'
+            ? ['🏗️', 'au chantier du village']
+            : q && q.tache
+              ? [q.icone, `${q.nom}${q.etat === 'travail' ? '' : q.etat === 'repos' ? ' (au repos)' : ' (attend)'}`]
+              : ['—', 'sans tâche'];
     const statut = f.enfant ? null : v.compte ? ['🏷️', 'à son compte'] : ['🤝', `employé${f.genre === 'm' ? '' : 'e'}`];
     const dit = [f.humeurTexte, tache[1], statut && statut[1], f.chezLui ? '' : 'attend une maison']
       .filter(Boolean)

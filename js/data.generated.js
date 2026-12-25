@@ -8980,6 +8980,7 @@ export const RAW_DATA = {
         "flaner": ["Je prends le temps de souffler.", "On est bien, sur ce banc.", "Je regarde pousser tes cultures."],
         "rentrer": ["Je rentre à la maison.", "La journée s'achève, je rentre.", "Une veillée au chaud, et au lit."],
         "dormir": ["(ça dort à poings fermés)", "(un ronflement tranquille)"],
+        "bebe": ["(un bébé dort, le pouce dans la bouche)", "(chut… un tout petit souffle)", "(un sourire, dans son sommeil)"],
         "repos": ["Je me repose aujourd'hui.", "Une journée tranquille à la maison.", "Je reprends des forces."],
         "abri": ["Quelle averse ! Je reste à l'abri.", "J'attends que la pluie passe.", "Il pleut des cordes."],
         "recoit": ["J'attends une visite.", "Un ami doit passer me voir.", "Je guette la porte : on vient me voir !"],
@@ -8998,6 +8999,7 @@ export const RAW_DATA = {
         "connaissance": "👋",
         "ami": "😊",
         "proche": "🤝",
+        "couple": "💕",
         "intime": "🥰",
         "retrouvailles": "😄",
         "present": "🎁",
@@ -9085,6 +9087,7 @@ export const RAW_DATA = {
         "connaissance": ["👋", "😊"],
         "ami": ["😄", "❤️", "😊", "👋"],
         "proche": ["😄", "❤️", "🥰"],
+        "couple": ["💕", "🥰", "❤️"],
         "intime": ["❤️", "🥰", "😄"],
         "retrouvailles": ["😄", "🥰"],
         "present": ["🎁"],
@@ -9142,6 +9145,15 @@ export const RAW_DATA = {
           ["Qu'est-ce que je ferais sans toi, {prenom} ?", "Tu t'ennuierais, voilà tout !"],
           ["On est bien, tous les deux.", "Comme toujours."],
           ["Tu as bien dormi, mon ami{e} ?", "Oui ! J'ai rêvé de l'île."]
+        ],
+        "couple": [
+          ["Te voilà, mon cœur !", "Je te cherchais, justement !"],
+          ["Donne-moi la main, {prenom}.", "Elle ne te quitte jamais."],
+          ["On regarde la lune, ce soir ?", "Avec toi, tous les soirs."],
+          ["Tu m'as manqué, ce matin.", "Et toi donc !"],
+          ["Je t'ai cueilli une fleur.", "Oh ! Je la garde sur moi."],
+          ["Tu es mon plus beau voyage, {prenom}.", "Et dire que j'ai failli ne pas venir ici !"],
+          ["On rentre ensemble ?", "Toujours ensemble."]
         ],
         "soir": [
           ["Bonne soirée, {prenom} !", "Bonne soirée ! Dors bien !"],
@@ -9466,6 +9478,25 @@ export const RAW_DATA = {
         "Le soir, avec {conjoint}, on regarde la lune depuis la porte."
       ],
       "enfant": ["{enfant} a encore joué toute la journée sur la place !", "Tu as vu {enfant} ? {il_enfant} grandit si vite !"],
+      "couple": [
+        "{conjoint} et moi… oui, c'est du sérieux ! On rêve d'une maison à deux lits.",
+        "Je suis avec {conjoint}, maintenant. Si seulement on avait une maison à nous !",
+        "Chaque matin, je pense d'abord à {conjoint}."
+      ],
+      "attend_enfant": [
+        "On attend un enfant ! Le petit lit est prêt.",
+        "Bientôt, on sera un de plus à la maison !",
+        "{conjoint} n'en dort plus : un enfant arrive chez nous !"
+      ],
+      "bebe": [
+        "Chut… {enfant} dort, à la maison.",
+        "{enfant} a souri, ce matin ! J'en suis encore tout chose.",
+        "On dort peu, avec {enfant}, mais quel bonheur !"
+      ],
+      "souvenir_couple": [
+        "Il y a {jours} jours, {autre} et moi, on s'est dit qu'on s'aimait.",
+        "Le jour {jour}, {autre} m'a pris la main. Je n'ai rien oublié."
+      ],
       "port_bac": [
         "Le bac passe demain. Qui sait qui il amènera ?",
         "Demain, c'est jour de bac. J'irai voir le port !",
@@ -9497,12 +9528,12 @@ export const RAW_DATA = {
       "PALIERS": { "connaissance": 10, "camarade": 25, "ami": 45, "proche": 75 },
       "GAINS": { "ILE": 1, "VOISIN": 1, "VOISINE": 14, "POSTE": 4, "TABLE": 1, "SORTIE": 1, "FETE": 4, "FOYER": 3, "ENTRAIDE": 5 },
       "LENT": 45,
-      "BONHEUR": { "AMI": 4, "PROCHE": 6 },
+      "BONHEUR": { "AMI": 4, "PROCHE": 6, "COUPLE": 9 },
       "TRAVAIL": { "PALIER": 3, "ACTIONS": 1 },
       "SOIR": { "CHANCE": 0.35, "DUREE": 1, "PAR": 3 },
       "ENTRAIDE": { "BONHEUR": 6 },
-      "FOYER": { "PALIER": 4 },
-      "ENFANT": { "PARENTS": 85 },
+      "COUPLE": { "PALIER": 4, "CHANCE": 0.35, "ENSEMBLE": 4 },
+      "ENFANT": { "PARENTS": 85, "MAX": 2, "ATTENTE": 3, "BEBE": 4 },
       "AVIS": [3, 4]
     },
     "NOMS": {
@@ -9589,7 +9620,7 @@ export const RAW_DATA = {
         "recolte": { "icone": "🌱", "texte": "Première récolte de l'île : {culture}.", "cle": "recolte" },
         "vente": { "icone": "⚓", "texte": "Première vente au port : {objet}.", "cle": "vente" },
         "villageois": { "icone": "🧳", "texte": "{prenom} débarque du bac et s'installe sur l'île.", "cle": "villageois:{qui}" },
-        "enfant": { "icone": "👶", "texte": "{prenom} arrive par le bac chez {pa} et {pb}.", "cle": "villageois:{qui}" },
+        "enfant": { "icone": "👶", "texte": "{prenom} naît chez {pa} et {pb}.", "cle": "villageois:{qui}" },
         "village": { "icone": "🏘️", "texte": "Le village prend un nom : {village}.", "cle": "village" },
         "village_nom": { "icone": "🏘️", "texte": "Le village s'appelle désormais {village}.", "cle": "village_nom:{jour}" },
         "ile_nom": { "icone": "🏝️", "texte": "L'île s'appelle désormais {ile}.", "cle": "ile_nom:{jour}" },
@@ -9599,6 +9630,7 @@ export const RAW_DATA = {
         "commerce": { "icone": "🛠️", "texte": "{prenom} ouvre {commerce}.", "cle": "commerce:{id}" },
         "envie": { "icone": "💭", "texte": "{prenom} rêve d'ouvrir {quoi}.", "cle": "envie:{qui}:{sorte}" },
         "proche": { "icone": "💞", "texte": "{pa} et {pb} deviennent proches.", "cle": "proche:{a}|{b}" },
+        "couple": { "icone": "💕", "texte": "{pa} et {pb} sont en couple.", "cle": "couple:{a}|{b}" },
         "foyer": { "icone": "🏡", "texte": "{pa} et {pb} s'installent ensemble.", "cle": "foyer:{id}" },
         "fete": { "icone": "🎊", "texte": "{Nom} {lieu}.", "cle": "fete:{id}:{jour}" },
         "projet": { "icone": "🧱", "texte": "{Lieu} achève son projet : {nom}.", "cle": "projet:{id}" },
@@ -9606,7 +9638,8 @@ export const RAW_DATA = {
       },
       "RESUME": {
         "villageois": ["un villageois arrivé", "{n} villageois arrivés"],
-        "enfant": ["un enfant arrivé", "{n} enfants arrivés"],
+        "enfant": ["une naissance", "{n} naissances"],
+        "couple": ["un couple formé", "{n} couples formés"],
         "palier": ["un palier franchi", "{n} paliers franchis"],
         "port": ["le port agrandi", "le port agrandi {n} fois"],
         "commerce": ["un commerce ouvert", "{n} commerces ouverts"],
