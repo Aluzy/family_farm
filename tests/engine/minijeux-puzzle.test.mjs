@@ -224,6 +224,9 @@ test('puzzle : en course, chacun son puzzle ; le premier qui finit gagne ; le te
 test('puzzle : chaque vue du village est dans la planche assets/puzzles.webp', async () => {
   const { existsSync } = await import('node:fs');
   assert(existsSync(new URL('../../assets/puzzles.webp', import.meta.url)), 'la planche des vues');
-  assert(P.IMAGES.length >= 8 && P.IMAGES.every((v) => v.nom && v.source), 'des vues nommées');
+  assert(
+    P.IMAGES.length >= 8 && P.IMAGES.every((v) => v.nom && Number.isFinite(v.x) && Number.isFinite(v.y)),
+    'des vues nommées',
+  );
   for (const n of MJ.NIVEAUX) assert(P.TAILLE % P.COTES[n] === 0, `une pièce entière au niveau ${n}`);
 });

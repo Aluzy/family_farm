@@ -33,26 +33,27 @@
         "Le Défi puzzle : une vue du village découpée en COTES × COTES pièces mélangées ; on échange deux pièces, une",
         "pièce à sa place y reste. TEMPS : le temps d'une partie à plusieurs, ensemble ou en course (en secondes).",
         "POINTS : une pièce mise à sa place ; BONUS : en plus, au premier qui finit son puzzle en course. IMAGES : les",
-        "vues (assets/puzzles.webp, TAILLE px de côté chacune, dans cet ordre), coupées par scripts/ui/puzzles.py dans",
-        "les grandes images de l'accueil (source, x, y : le carré de COUPE px pris dans la source)."
+        "vues (assets/puzzles.webp, TAILLE px de côté chacune, dans cet ordre) ; x, y : le centre de la vue sur la",
+        "carte de l'île de la partie où elles ont été prises (en px du monde), un carré de COUPE px pris au zoom 1 par",
+        "scripts/ui/puzzles-captures.mjs, réduit à TAILLE par scripts/ui/puzzles.py."
       ],
       "COTES": { "facile": 3, "normal": 4, "difficile": 5, "expert": 6 },
       "TEMPS": { "facile": 75, "normal": 150, "difficile": 240, "expert": 360 },
       "POINTS": 10,
       "BONUS": 30,
       "TAILLE": 240,
-      "COUPE": 480,
+      "COUPE": 360,
       "IMAGES": [
-        { "nom": "Les ruches", "source": "accueil/fond.webp", "x": 1000, "y": 250 },
-        { "nom": "La serre", "source": "accueil/fond.webp", "x": 1600, "y": 0 },
-        { "nom": "Les silos", "source": "accueil/fond.webp", "x": 1380, "y": 380 },
-        { "nom": "L'étang", "source": "accueil/fond.webp", "x": 1520, "y": 520 },
-        { "nom": "La ferme", "source": "accueil/fond.webp", "x": 1100, "y": 0 },
-        { "nom": "Le kiosque", "source": "accueil_ferme.webp", "x": 1360, "y": 0 },
-        { "nom": "Le moulin", "source": "accueil_ferme.webp", "x": 1760, "y": 200 },
-        { "nom": "Le puits", "source": "accueil_ferme.webp", "x": 1560, "y": 420 },
-        { "nom": "La rue aux lanternes", "source": "accueil_ferme.webp", "x": 480, "y": 150 },
-        { "nom": "Les champs du soir", "source": "accueil_ferme.webp", "x": 1950, "y": 520 }
+        { "nom": "La place du kiosque", "x": 2240, "y": 2120 },
+        { "nom": "Le moulin et la serre", "x": 2480, "y": 2330 },
+        { "nom": "Le silo et les potagers", "x": 2560, "y": 2400 },
+        { "nom": "Les ruches et les cerisiers", "x": 2560, "y": 2760 },
+        { "nom": "L'enclos", "x": 2120, "y": 2800 },
+        { "nom": "Le poulailler", "x": 2330, "y": 2700 },
+        { "nom": "L'érable rouge", "x": 1920, "y": 2250 },
+        { "nom": "Le puits", "x": 2290, "y": 2420 },
+        { "nom": "Le port et le phare", "x": 4230, "y": 2720 },
+        { "nom": "L'étang aux saules", "x": 1340, "y": 1880 }
       ]
     },
     "MEMO": {

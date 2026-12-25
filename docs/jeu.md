@@ -740,10 +740,11 @@ au trésor** (à venir ; elle se jouera au ponton, à part du lancer de ligne de
   40 cartes (facile, normal, difficile, expert). À son tour, on en retourne deux : la même, la paire est à soi et on
   rejoue ; deux différentes restent visibles un instant (`CACHE_MS`), puis se retournent, et le tour passe. Une paire
   vaut `POINTS`, et `SERIE` de plus par paire d'affilée (dès la deuxième). Le chronomètre et les coups sont affichés.
-- **Le Défi puzzle** (`js/engine/minijeux/puzzle.js`, `MINIJEUX.PUZZLE`) : une vue du village (les ruches, la serre,
-  le moulin, la rue aux lanternes…, `IMAGES`, coupées par `scripts/ui/puzzles.py` dans les deux grandes images de
-  l'accueil, dans `assets/puzzles.webp`) découpée en 3 × 3, 4 × 4, 5 × 5 ou 6 × 6 pièces mélangées (aucune à sa
-  place). On touche une pièce, puis celle avec qui l'échanger ; **une pièce à sa place y reste**. Une pièce mise à sa
+- **Le Défi puzzle** (`js/engine/minijeux/puzzle.js`, `MINIJEUX.PUZZLE`) : une vue du village (la place du
+  kiosque, le moulin, les ruches, le port et son phare…, `IMAGES` : prises dans une partie, à midi, par
+  `scripts/ui/puzzles-captures.mjs`, réunies par `scripts/ui/puzzles.py` dans `assets/puzzles.webp`) découpée en
+  3 × 3, 4 × 4, 5 × 5 ou 6 × 6 pièces mélangées (aucune à sa place). On touche une pièce, puis celle
+  avec qui l'échanger ; **une pièce à sa place y reste**. Une pièce mise à sa
   place vaut `POINTS` à qui l'y a mise (une fois). La vue entière est montrée en petit. **On joue tous en même temps**
   (pas chacun son tour) : **ensemble**, sur un même puzzle, avant la fin du temps (`TEMPS`) ; **en course** (« chacun
   pour soi »), chacun le sien, le même mélange : le premier qui finit gagne (`BONUS` en plus) ; le temps écoulé, le
