@@ -1,7 +1,7 @@
 {
   "//": [
-    "Les mini-jeux de la boîte de jeux (docs/jeu.md « les mini-jeux ») : le Mémo du village (et, à venir, le Défi",
-    "puzzle et la Pêche au trésor). Seul, sur sa partie ; à plusieurs (2 à JOUEURS_MAX), sur l'île en ligne, où le",
+    "Les mini-jeux de la boîte de jeux (docs/jeu.md « les mini-jeux ») : le Mémo du village et le Défi puzzle (et, à",
+    "venir, la Pêche au trésor). Seul, sur sa partie ; à plusieurs (2 à JOUEURS_MAX), sur l'île en ligne, où le",
     "monde tient la partie (worker/src/monde.mjs). Les règles sont dans js/engine/minijeux/."
   ],
   "MINIJEUX": {
@@ -28,6 +28,34 @@
       "expert": { "fini": 12, "joue": 4 }
     },
     "NIVEAUX": ["facile", "normal", "difficile", "expert"],
+    "PUZZLE": {
+      "//": [
+        "Le Défi puzzle : une vue du village découpée en COTES × COTES pièces mélangées ; on échange deux pièces, une",
+        "pièce à sa place y reste. TEMPS : le temps d'une partie à plusieurs, ensemble ou en course (en secondes).",
+        "POINTS : une pièce mise à sa place ; BONUS : en plus, au premier qui finit son puzzle en course. IMAGES : les",
+        "vues (assets/puzzles.webp, TAILLE px de côté chacune, dans cet ordre) ; x, y : le centre de la vue sur la",
+        "carte de l'île de la partie où elles ont été prises (en px du monde), un carré de COUPE px pris au zoom 1 par",
+        "scripts/ui/puzzles-captures.mjs, réduit à TAILLE par scripts/ui/puzzles.py."
+      ],
+      "COTES": { "facile": 3, "normal": 4, "difficile": 5, "expert": 6 },
+      "TEMPS": { "facile": 75, "normal": 150, "difficile": 240, "expert": 360 },
+      "POINTS": 10,
+      "BONUS": 30,
+      "TAILLE": 240,
+      "COUPE": 360,
+      "IMAGES": [
+        { "nom": "La place du kiosque", "x": 2240, "y": 2120 },
+        { "nom": "Le moulin et la serre", "x": 2480, "y": 2330 },
+        { "nom": "Le silo et les potagers", "x": 2560, "y": 2400 },
+        { "nom": "Les ruches et les cerisiers", "x": 2560, "y": 2760 },
+        { "nom": "L'enclos", "x": 2120, "y": 2800 },
+        { "nom": "Le poulailler", "x": 2330, "y": 2700 },
+        { "nom": "L'érable rouge", "x": 1920, "y": 2250 },
+        { "nom": "Le puits", "x": 2290, "y": 2420 },
+        { "nom": "Le port et le phare", "x": 4230, "y": 2720 },
+        { "nom": "L'étang aux saules", "x": 1340, "y": 1880 }
+      ]
+    },
     "MEMO": {
       "//": [
         "Le Mémo du village : des cartes face cachée, deux par deux, à retrouver par paires. CARTES : le nombre de",

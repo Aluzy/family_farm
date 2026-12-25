@@ -12864,6 +12864,26 @@ export const RAW_DATA = {
       "expert": { "fini": 12, "joue": 4 }
     },
     "NIVEAUX": ["facile", "normal", "difficile", "expert"],
+    "PUZZLE": {
+      "COTES": { "facile": 3, "normal": 4, "difficile": 5, "expert": 6 },
+      "TEMPS": { "facile": 75, "normal": 150, "difficile": 240, "expert": 360 },
+      "POINTS": 10,
+      "BONUS": 30,
+      "TAILLE": 240,
+      "COUPE": 360,
+      "IMAGES": [
+        { "nom": "La place du kiosque", "x": 2240, "y": 2120 },
+        { "nom": "Le moulin et la serre", "x": 2480, "y": 2330 },
+        { "nom": "Le silo et les potagers", "x": 2560, "y": 2400 },
+        { "nom": "Les ruches et les cerisiers", "x": 2560, "y": 2760 },
+        { "nom": "L'enclos", "x": 2120, "y": 2800 },
+        { "nom": "Le poulailler", "x": 2330, "y": 2700 },
+        { "nom": "L'érable rouge", "x": 1920, "y": 2250 },
+        { "nom": "Le puits", "x": 2290, "y": 2420 },
+        { "nom": "Le port et le phare", "x": 4230, "y": 2720 },
+        { "nom": "L'étang aux saules", "x": 1340, "y": 1880 }
+      ]
+    },
     "MEMO": {
       "CARTES": { "facile": 12, "normal": 20, "difficile": 30, "expert": 40 },
       "TEMPS_COOP": { "facile": 90, "normal": 150, "difficile": 240, "expert": 330 },

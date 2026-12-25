@@ -732,24 +732,33 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
 doublé de feutre levé, dedans les cartes du Mémo, des pièces de puzzle et un dé. Elle se fabrique à l'Atelier
 (6 planches, 4 fibres, 1 lingot de cuivre), se pose dans une pièce close (le salon, le café…) ; un appui
 sur elle ouvre **sa fenêtre** (`js/ui/minijeux.js`, dans le coffret de bois des échecs) : le jeu, son niveau, et
-**seul** ou **à plusieurs**. Trois jeux sont prévus : **le Mémo du village** (là), **le Défi puzzle** et **la Pêche
-au trésor** (à venir ; la pêche se jouera au ponton, à part du lancer de ligne de la carte, qui ne change pas).
+**seul** ou **à plusieurs**. Trois jeux sont prévus : **le Mémo du village** et **le Défi puzzle** (là), **la Pêche
+au trésor** (à venir ; elle se jouera au ponton, à part du lancer de ligne de la carte, qui ne change pas).
 
 - **Le Mémo du village** (`js/engine/minijeux/memo.js`, `MINIJEUX.MEMO`) : des cartes face cachée, chacune un dessin du
   village (des bêtes, des fleurs, des fruits, du miel, de la laine, un croissant…), deux fois chacun : 12, 20, 30 ou
   40 cartes (facile, normal, difficile, expert). À son tour, on en retourne deux : la même, la paire est à soi et on
   rejoue ; deux différentes restent visibles un instant (`CACHE_MS`), puis se retournent, et le tour passe. Une paire
   vaut `POINTS`, et `SERIE` de plus par paire d'affilée (dès la deuxième). Le chronomètre et les coups sont affichés.
-- **Les modes** : **seul** ; **chacun pour soi** (2 à 4 joueurs, chacun son tour, le plus de points gagne) ;
-  **ensemble** (2 à 4, chacun son tour, toutes les paires avant la fin du temps, `TEMPS_COOP`, que tous gagnent ou
-  perdent). À plusieurs, un tour qui dure plus de `TOUR_MS` passe au suivant (un joueur parti, ou qui ne joue plus) ;
+- **Le Défi puzzle** (`js/engine/minijeux/puzzle.js`, `MINIJEUX.PUZZLE`) : une vue du village (la place du
+  kiosque, le moulin, les ruches, le port et son phare…, `IMAGES` : prises dans une partie, à midi, par
+  `scripts/ui/puzzles-captures.mjs`, réunies par `scripts/ui/puzzles.py` dans `assets/puzzles.webp`) découpée en
+  3 × 3, 4 × 4, 5 × 5 ou 6 × 6 pièces mélangées (aucune à sa place). On touche une pièce, puis celle
+  avec qui l'échanger ; **une pièce à sa place y reste**. Une pièce mise à sa
+  place vaut `POINTS` à qui l'y a mise (une fois). La vue entière est montrée en petit. **On joue tous en même temps**
+  (pas chacun son tour) : **ensemble**, sur un même puzzle, avant la fin du temps (`TEMPS`) ; **en course** (« chacun
+  pour soi »), chacun le sien, le même mélange : le premier qui finit gagne (`BONUS` en plus) ; le temps écoulé, le
+  plus de points gagne (s'il en a). La pièce prise reste dans la page : le monde ne reçoit que l'échange.
+- **Les modes** : **seul** ; **chacun pour soi** (2 à 4 joueurs, au Mémo chacun son tour, le plus de points gagne) ;
+  **ensemble** (2 à 4, au Mémo chacun son tour, toutes les paires avant la fin du temps, `TEMPS_COOP`, que tous
+  gagnent ou perdent). À plusieurs, au Mémo, un tour qui dure plus de `TOUR_MS` passe au suivant (un joueur parti, ou qui ne joue plus) ;
   celui qui quitte ne joue plus et ne gagne rien ; chacun pour soi, le dernier resté gagne. Une partie ouverte qu'on
   ne lance pas ferme au bout d'`ATTENTE_MS` ; l'hôte qui part avant de la lancer la ferme.
 - **À plusieurs, c'est sur l'île en ligne** (§ 11), entre ses membres : l'un ouvre une partie, les autres la voient
   dans leur boîte de jeux et la rejoignent, l'hôte la lance. **Le monde tient la partie** (`worker/src/monde.mjs`, la
-  table `minijeux`) : la donne (les cartes cachées ne quittent jamais le monde : chacun ne reçoit que les cartes
-  retournées), les tours, les délais, la fin. Les gestes sont des messages (`{ t: 'mj', a: creer | rejoindre |
-  lancer | jouer | quitter | tic }`) ; à chaque changement, le monde envoie la salle à tous. L'heure qui passe (deux
+  table `minijeux`) : la donne (les cartes cachées du Mémo ne quittent jamais le monde : chacun ne reçoit que les
+  cartes retournées ; les puzzles de chacun), les tours, les délais, la fin. Les gestes sont des messages
+  (`{ t: 'mj', a: creer | rejoindre | lancer | jouer | quitter | tic }`) ; à chaque changement, le monde envoie la salle à tous. L'heure qui passe (deux
   cartes qui se retournent, un tour trop long, le temps écoulé) se voit au message suivant, ou au « tic » qu'envoie
   une page qui attend : le monde peut s'endormir au milieu d'une partie, qu'il relit de sa base. En ligne, même seul,
   on joue par le monde. Une partie à la fois : en ouvrir une autre quitte la précédente.
