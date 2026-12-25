@@ -15,6 +15,8 @@ import globals from 'globals';
 const NOUVEAUX = [
   'eslint.config.js',
   'js/engine/potelets.js',
+  'js/ui/accueil-vivant.js',
+  'scripts/accueil/ile.mjs',
   'tests/engine/potelets.test.mjs',
   'js/ui/qr.js',
   'tests/engine/qr.test.mjs',

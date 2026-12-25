@@ -1,6 +1,6 @@
 /* ---------- l'écran d'accueil du jeu (avant la partie) ----------
-   La grande ferme (la capture de la page de présentation, assets/accueil_ferme.webp), vivante
-   (js/ui/accueil-vivant.js : le moulin tourne, les tournesols se balancent, le chat se promène…) ; en haut, l'enseigne de bois (le titre, le slogan) ; en bas, deux boutons :
+   L'île du jeu qui défile d'une mer à l'autre (js/ui/accueil-vivant.js : le chat se promène, les papillons volent…) ;
+   en haut, l'enseigne de bois pendue à ses cordes (le logo, le slogan) ; en bas, deux boutons :
      - Nouvelle partie : l'écran de départ (js/ui/depart.js) ; si une partie est déjà commencée sur
        l'appareil, l'écran demande d'abord de confirmer qu'elle sera remplacée ;
      - Charger une partie : la partie enregistrée sur l'appareil (sa ligne : la famille, le jour, le
@@ -16,7 +16,7 @@ import { familyName, setupPending } from '../engine/depart.js';
 import { levelReached } from '../engine/levels.js';
 import { SAVE_KEY } from './store.js';
 import { safeStorageGet } from './storage.js';
-import { animerFerme } from './accueil-vivant.js';
+import { animerIle } from './accueil-vivant.js';
 import { adopterTransfert, garderIci, lienPont, pontPossible } from './transfert.js';
 
 const SLOGAN = 'Construis, jardine, partage !';
@@ -93,12 +93,12 @@ export function ecranTitre(transfert = null) {
   el.id = 'ecran-titre';
   el.setAttribute('aria-label', 'Moon Bloom Village : accueil');
   document.body.appendChild(el);
-  // la grande ferme vivante (js/ui/accueil-vivant.js), sous l'enseigne et les boutons
+  // l'île qui défile (js/ui/accueil-vivant.js), sous l'enseigne et les boutons
   const ferme = document.createElement('canvas');
   ferme.className = 'titre-ferme';
   ferme.setAttribute('aria-hidden', 'true');
   el.appendChild(ferme);
-  const arreter = animerFerme(ferme);
+  const arreter = animerIle(ferme);
   const contenu = document.createElement('div');
   el.appendChild(contenu);
   const dessiner = (confirmer) => {

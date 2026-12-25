@@ -1,169 +1,234 @@
-/* ---------- la grande ferme vivante de l'écran d'accueil (js/ui/ecran-titre.js) ----------
-   La capture de la grande ferme, préparée par scripts/accueil/vivant.py : son fond, sans ce qui bouge
-   (assets/accueil/fond.webp), et ce qui bouge, redessiné à chaque image dans un canvas, en pixels nets
-   (un pixel du jeu : S pixels de l'écran, S entier) :
-     - la voilure du Moulin, celle du jeu (FermeCarte.voilure, js/carte/ferme/moulin.js), qui tourne ;
-     - les têtes des tournesols (assets/accueil/tetes.png), qui se balancent au vent, en vagues ;
-     - le chat de la famille (assets/chat.png, les images du jeu) : il marche le long de la clôture, s'assoit,
-       fait sa toilette, se couche, repart ;
-     - des papillons autour des fleurs, l'ombre des nuages qui glisse sur la ferme, de temps en temps un vol
-       d'oiseaux.
-   La vue glisse lentement de gauche à droite et revient. Sans animation (prefers-reduced-motion) : une image
-   fixe. animerFerme(canvas) → arrêter(). */
-import { VIVANT } from './accueil-vivant.generated.js';
+/* ---------- l'île qui défile derrière l'accueil (js/ui/ecran-titre.js, index.html) ----------
+   Une bande de l'île du jeu, d'une mer à l'autre (la forêt, le campement, le village et sa place, les champs, le verger,
+   le port), captée dans le jeu par scripts/accueil/ile.mjs et rangée en TRANCHES images (assets/accueil/ile_<k>.webp,
+   FIN px d'image par px du jeu). Elle glisse lentement vers la gauche, sans fin : la mer des deux bouts se rejoint. La
+   première tranche chargée est celle du village ; les autres viennent ensuite, pendant que la vue y arrive.
+   Par-dessus, redessinés à chaque image : le chat de la famille sur la route (assets/chat.png), des papillons, l'ombre
+   des nuages, de temps en temps un vol d'oiseaux. Sans animation (prefers-reduced-motion) : une image fixe.
+   animerIle(canvas) → arrêter(). */
 
-const RAPPORT = 2.4;              // la hauteur de l'écran montre 1000 / RAPPORT px de la capture (environ)
-const CENTRE = { x: 1730, y: 490 };   // le milieu de la vue : le Moulin, ses tournesols, le chat
-const BALADE = { ampleur: 110, periode: 60 };   // la vue glisse de ± ampleur px en `periode` s
+const TRANCHES = 4,
+  FIN = 2,
+  LARGE = 608, // (une tranche, en px du jeu)
+  HAUT = 560;
+const LONG = TRANCHES * LARGE;
+const RANGS = 420; // la hauteur de l'écran montre environ tant de px du jeu
+const VILLAGE = 1380; // le milieu de la vue, au départ : la place du village
+const VITESSE = 11; // px du jeu par seconde
 
-// Le chat : une boucle de gestes, le long de la clôture (y : le haut de sa case de 16 px), de gauche à droite
-// puis retour. marche : jusqu'à x, à `vitesse` px/s ; les autres : `duree` s. Ses images : assets/chat.png.
+// Le chat : une boucle de gestes le long de la route (y : le haut de sa case de 16 px), de gauche à droite puis retour.
+// marche : jusqu'à x, à `vitesse` px/s ; les autres : `duree` s. Ses images : assets/chat.png.
+const CHAT = { x: 1230, y: 281 };
 const CHAT_IMAGES = { idle: 0, marche0: 1, marche1: 2, assis: 3, leche: 4, couche: 5, boule0: 6, boule1: 7 };
 const CHAT_VITESSE = 14;
 const CHAT_GESTES = [
-  { quoi: 'marche', x: 1846 }, { quoi: 'idle', duree: 1.2 }, { quoi: 'assis', duree: 2.5 }, { quoi: 'toilette', duree: 3.5 },
-  { quoi: 'assis', duree: 1.5 }, { quoi: 'marche', x: 1784 }, { quoi: 'idle', duree: 1 }, { quoi: 'couche', duree: 3 },
-  { quoi: 'dort', duree: 5 }, { quoi: 'couche', duree: 1 }, { quoi: 'idle', duree: 0.8 },
+  { quoi: 'marche', x: 1330 },
+  { quoi: 'assis', duree: 2.5 },
+  { quoi: 'toilette', duree: 3.5 },
+  { quoi: 'marche', x: 1620 },
+  { quoi: 'idle', duree: 1.2 },
+  { quoi: 'assis', duree: 2 },
+  { quoi: 'marche', x: 1470 },
+  { quoi: 'couche', duree: 2 },
+  { quoi: 'dort', duree: 6 },
+  { quoi: 'couche', duree: 1 },
+  { quoi: 'marche', x: CHAT.x },
+  { quoi: 'idle', duree: 2 },
 ];
 
-const charger = (src) => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; });
-const versionne = (f) => { const v = window.FERME_ASSET_VERSIONS && window.FERME_ASSET_VERSIONS[f]; return `assets/${f}${v ? `?v=${v}` : ''}`; };
+// Les papillons : chacun sa boucle autour des fleurs (centre, rayons, vitesse, couleur).
+const PAPILLONS = [
+  { cx: 1545, cy: 205, rx: 26, ry: 14, v: 0.21, c: '#ffd0e4' },
+  { cx: 1900, cy: 92, rx: 34, ry: 12, v: 0.17, c: '#fff6d8' },
+  { cx: 1960, cy: 118, rx: 30, ry: 12, v: 0.19, c: '#f6c94a' },
+  { cx: 1610, cy: 320, rx: 28, ry: 10, v: 0.18, c: '#ffffff' },
+  { cx: 760, cy: 70, rx: 40, ry: 16, v: 0.15, c: '#ff9a7a' },
+  { cx: 1180, cy: 160, rx: 26, ry: 12, v: 0.2, c: '#cfd8ff' },
+];
+// Les nuages : leur ombre, de grandes taches douces, un peu plus vite que l'île.
+const NUAGES = [
+  { y: 150, r: 150, v: 9, d: 0 },
+  { y: 430, r: 190, v: 6, d: 900 },
+  { y: 290, r: 120, v: 8, d: 1700 },
+];
+
+const charger = (src) =>
+  new Promise((ok, non) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = non;
+    i.src = src;
+  });
+const versionne = (f) => {
+  const v = window.FERME_ASSET_VERSIONS && window.FERME_ASSET_VERSIONS[f];
+  return `assets/${f}${v ? `?v=${v}` : ''}`;
+};
 const reduit = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Le chat au temps t (s) : { x, y, image, gauche }.
-function chatA(t) {
-  const y = VIVANT.chat.y;
-  // la durée de chaque geste (la marche : la distance depuis la position d'avant)
-  let x = VIVANT.chat.x, total = 0;
-  const etapes = CHAT_GESTES.map((g) => {
-    const d = g.quoi === 'marche' ? Math.abs(g.x - x) / CHAT_VITESSE : g.duree;
-    const e = { ...g, de: x, debut: total, duree: d };
-    if (g.quoi === 'marche') x = g.x;
-    total += d;
-    return e;
-  });
-  // (la boucle revient au départ : la dernière marche ramène à VIVANT.chat.x)
-  const u = t % total;
-  const e = etapes.find((k) => u < k.debut + k.duree) || etapes[etapes.length - 1];
-  const dt = u - e.debut;
-  if (e.quoi === 'marche') {
-    const sens = Math.sign(e.x - e.de) || 1;
-    return { x: Math.round(e.de + sens * Math.min(Math.abs(e.x - e.de), dt * CHAT_VITESSE)), y, image: Math.floor(dt / 0.16) % 2 ? 'marche1' : 'marche0', gauche: sens < 0 };
-  }
-  const avant = etapes[(etapes.indexOf(e) + etapes.length - 1) % etapes.length];
-  const gauche = !!(avant && avant.quoi === 'marche' && avant.x < avant.de);
-  const ici = etapes.slice(0, etapes.indexOf(e)).reduce((p, k) => (k.quoi === 'marche' ? k.x : p), VIVANT.chat.x);
-  const image = e.quoi === 'toilette' ? (Math.floor(dt / 0.45) % 2 ? 'leche' : 'assis')
-    : e.quoi === 'dort' ? (Math.floor(dt / 1.2) % 2 ? 'boule1' : 'boule0') : e.quoi;
-  return { x: ici, y, image, gauche };
+// Les gestes du chat, chacun son début, sa durée, d'où il part.
+const ETAPES = [];
+let DUREE_CHAT = 0;
+for (const g of CHAT_GESTES) {
+  const de = ETAPES.length ? ETAPES[ETAPES.length - 1].a : CHAT.x,
+    a = g.quoi === 'marche' ? g.x : de,
+    duree = g.quoi === 'marche' ? Math.abs(a - de) / CHAT_VITESSE : g.duree;
+  const avant = ETAPES[ETAPES.length - 1];
+  const gauche = g.quoi === 'marche' ? a < de : !!avant && avant.gauche;
+  ETAPES.push({ quoi: g.quoi, de, a, debut: DUREE_CHAT, duree, gauche });
+  DUREE_CHAT += duree;
 }
 
-// Les papillons : autour des tournesols, chacun sa boucle (centre, rayons, vitesse, couleur).
-const PAPILLONS = [
-  { cx: 1500, cy: 470, rx: 26, ry: 14, v: 0.31, c: '#fff6d8' },
-  { cx: 1626, cy: 462, rx: 30, ry: 12, v: 0.27, c: '#f6c94a' },
-  { cx: 1820, cy: 505, rx: 34, ry: 10, v: 0.22, c: '#ffffff' },
-];
-// Les nuages : leur ombre, de grandes taches douces qui glissent vers la droite.
-const NUAGES = [
-  { y: 380, r: 150, v: 9, d: 0 }, { y: 600, r: 190, v: 7, d: 900 }, { y: 470, r: 120, v: 11, d: 1700 },
-];
+// Le chat au temps t (s) : { x, image, gauche }.
+function chatA(t) {
+  const u = t % DUREE_CHAT,
+    e = ETAPES.find((k) => u < k.debut + k.duree) || ETAPES[ETAPES.length - 1],
+    dt = u - e.debut;
+  const alterne = (pas, a, b) => (Math.floor(dt / pas) % 2 ? a : b);
+  if (e.quoi === 'marche') {
+    const x = Math.round(e.de + Math.sign(e.a - e.de) * Math.min(Math.abs(e.a - e.de), dt * CHAT_VITESSE));
+    return { x, image: alterne(0.16, 'marche1', 'marche0'), gauche: e.gauche };
+  }
+  const image =
+    e.quoi === 'toilette'
+      ? alterne(0.45, 'leche', 'assis')
+      : e.quoi === 'dort'
+        ? alterne(1.2, 'boule1', 'boule0')
+        : e.quoi;
+  return { x: e.a, image, gauche: e.gauche };
+}
 
-export function animerFerme(canvas) {
-  const g = canvas.getContext('2d');
-  let fini = false, raf = 0;
-  const debut = performance.now();
-  const voilure = window.FermeCarte && window.FermeCarte.voilure;
-  const planche = voilure ? voilure.planche() : null;
-  Promise.all([charger(versionne('accueil/fond.webp')), charger(versionne('accueil/tetes.png')), charger(versionne('chat.png'))])
-    .then(([fond, tetes, chat]) => {
+export function animerIle(canvas) {
+  const g = canvas.getContext('2d'),
+    im = { tranches: [], chat: null };
+  let fini = false,
+    raf = 0,
+    debut = 0;
+  const image = (now) => {
+    if (fini) return;
+    if (!debut) debut = now;
+    dessiner(g, canvas, im, reduit() ? 0 : (now - debut) / 1000);
+    if (!reduit()) raf = requestAnimationFrame(image);
+  };
+  const redessiner = () => {
+    if (reduit() && !fini) requestAnimationFrame(image);
+  };
+  const tranche = async (k) => {
+    im.tranches[k] = await charger(versionne(`accueil/ile_${k}.webp`));
+    redessiner();
+  };
+  const premiere = Math.floor(VILLAGE / LARGE);
+  tranche(premiere)
+    .then(async () => {
       if (fini) return;
       canvas.classList.add('pret');
-      const image = (now) => {
-        if (fini) return;
-        dessiner(g, canvas, { fond, tetes, chat, planche, voilure }, reduit() ? 0 : (now - debut) / 1000);
-        if (!reduit()) raf = requestAnimationFrame(image);
-      };
       raf = requestAnimationFrame(image);
-      window.addEventListener('resize', () => { if (reduit() && !fini) requestAnimationFrame(image); });
+      window.addEventListener('resize', redessiner);
+      charger(versionne('chat.png')).then(
+        (c) => {
+          im.chat = c;
+          redessiner();
+        },
+        () => {},
+      );
+      // (les voisines d'abord, puis les autres : une seule à la fois, sans gêner le chargement du jeu)
+      for (const d of [-1, 1, 2]) if (!fini) await tranche((premiere + d + TRANCHES) % TRANCHES);
     })
-    .catch(() => { /* sans les images : le fond vert de l'écran */ });
-  return () => { fini = true; cancelAnimationFrame(raf); };
+    .catch(() => {
+      /* sans les images : le fond uni de l'écran */
+    });
+  return () => {
+    fini = true;
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', redessiner);
+  };
+}
+
+// Les px de l'écran par px du jeu : un multiple de FIN, tel que la bande couvre la hauteur.
+function echelle(H) {
+  let S = Math.max(FIN, FIN * Math.round(H / RANGS / FIN));
+  while (H / S > HAUT) S += FIN;
+  return S;
 }
 
 function dessiner(g, canvas, im, t) {
   const dpr = window.devicePixelRatio || 1;
-  const L = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
-  if (canvas.width !== L || canvas.height !== H) { canvas.width = L; canvas.height = H; }
-  const S = Math.max(1, Math.round((H * RAPPORT) / 1000));          // px de l'écran par px du jeu
-  const [W0, H0] = VIVANT.taille;
-  // le coin haut-gauche de la vue, en px du jeu (fractionnaire : la vue glisse d'un pixel de l'écran à la fois)
-  const vx = Math.min(W0 - L / S, Math.max(0, CENTRE.x + BALADE.ampleur * Math.sin((t * 2 * Math.PI) / BALADE.periode) - L / S / 2));
-  const vy = Math.min(H0 - H / S, Math.max(0, CENTRE.y - H / S / 2));
-  const ox = Math.floor(vx), oy = Math.floor(vy);
-  const dx = -Math.round((vx - ox) * S), dy = -Math.round((vy - oy) * S);
-  const ecran = (x, y) => [dx + (x - ox) * S, dy + (y - oy) * S];
+  const L = Math.round(canvas.clientWidth * dpr),
+    H = Math.round(canvas.clientHeight * dpr);
+  if (!L || !H) return;
+  if (canvas.width !== L || canvas.height !== H) {
+    canvas.width = L;
+    canvas.height = H;
+  }
+  const S = echelle(H),
+    l = L / S;
+  // le coin haut-gauche de la vue, en px du jeu (la vue glisse d'un px de l'écran à la fois)
+  const vx = Math.round((((VILLAGE - l / 2 + t * VITESSE) % LONG) + LONG) * S) / S;
+  const vy = Math.round(((HAUT - H / S) / 2) * S) / S;
+  // un point de la bande, à l'écran : au tour où il est le plus près de la vue (`marge` : ce qui dépasse à gauche)
+  const X = (x, marge = 0) => Math.round((((((x + marge - vx) % LONG) + LONG) % LONG) - marge) * S),
+    Y = (y) => Math.round((y - vy) * S);
   g.imageSmoothingEnabled = false;
-  g.drawImage(im.fond, ox, oy, Math.ceil(L / S) + 2, Math.ceil(H / S) + 2, dx, dy, (Math.ceil(L / S) + 2) * S, (Math.ceil(H / S) + 2) * S);
-
-  // les têtes des tournesols : d'un pixel, à gauche ou à droite, en vagues (le vent passe d'ouest en est)
-  for (const h of VIVANT.tetes) {
-    const vent = Math.sin(t * 1.7 - h.x * 0.045) + 0.35 * Math.sin(t * 0.6 + h.y * 0.1);
-    const d = vent > 0.55 ? 1 : vent < -0.75 ? -1 : 0;
-    const [X, Y] = ecran(h.x + d, h.y);
-    g.drawImage(im.tetes, h.sx, 0, h.l, h.h, X, Y, h.l * S, h.h * S);
+  g.fillStyle = '#5f9a3c';
+  g.fillRect(0, 0, L, H);
+  for (let k = Math.floor(vx / LARGE); k * LARGE < vx + l; k++) {
+    const i = im.tranches[k % TRANCHES];
+    if (i) g.drawImage(i, Math.round((k * LARGE - vx) * S), Y(0), LARGE * S, HAUT * S);
   }
+  if (im.chat) chat(g, im.chat, chatA(t), X, Y, S);
+  for (const p of PAPILLONS) papillon(g, p, t, X, Y, S);
+  oiseaux(g, t, L, H, S);
+  for (const n of NUAGES) nuage(g, n, t, X, Y, S);
+}
 
-  // la voilure du Moulin, qui tourne (le sens inverse des aiguilles d'une montre, comme dans le jeu)
-  if (im.planche && im.voilure) {
-    const n = im.voilure.taille, f = Math.floor(t * im.voilure.vitesse * 4 * im.voilure.images) % im.voilure.images;
-    const [X, Y] = ecran(VIVANT.moulin[0] - (n - 1) / 2, VIVANT.moulin[1] - (n - 1) / 2);
-    g.drawImage(im.planche, f * n, 0, n, n, X, Y, n * S, n * S);
-  }
+function chat(g, img, c, X, Y, S) {
+  const x = X(c.x, 16),
+    y = Y(CHAT.y),
+    k = CHAT_IMAGES[c.image];
+  g.save();
+  g.translate(c.gauche ? x + 16 * S : x, y);
+  if (c.gauche) g.scale(-1, 1);
+  g.drawImage(img, k * 16, 0, 16, 16, 0, 0, 16 * S, 16 * S);
+  g.restore();
+}
 
-  // le chat
-  const c = chatA(t), k = CHAT_IMAGES[c.image];
-  const [cx, cy] = ecran(c.x, c.y);
-  if (c.gauche) {
-    g.save(); g.translate(cx + 16 * S, cy); g.scale(-1, 1);
-    g.drawImage(im.chat, k * 16, 0, 16, 16, 0, 0, 16 * S, 16 * S);
-    g.restore();
-  } else g.drawImage(im.chat, k * 16, 0, 16, 16, cx, cy, 16 * S, 16 * S);
+// Deux ailes d'un px qui battent, une boucle en huit.
+function papillon(g, p, t, X, Y, S) {
+  const a = t * p.v * 2 * Math.PI;
+  const x = X(Math.round(p.cx + p.rx * Math.sin(a)), 4),
+    y = Y(Math.round(p.cy + p.ry * Math.sin(2 * a) - 2 * Math.abs(Math.sin(t * 5 + p.cx))));
+  g.fillStyle = p.c;
+  if (Math.floor(t * 9 + p.cx) % 2 === 0) {
+    g.fillRect(x - S, y, S, S);
+    g.fillRect(x + S, y, S, S);
+  } else g.fillRect(x, y - S, S, S);
+  g.fillStyle = '#3a2414';
+  g.fillRect(x, y, S, S);
+}
 
-  // les papillons : deux ailes de 1 px qui battent, une boucle en huit
-  for (const p of PAPILLONS) {
-    const a = t * p.v * 2 * Math.PI;
-    const x = Math.round(p.cx + p.rx * Math.sin(a)), y = Math.round(p.cy + p.ry * Math.sin(2 * a) - 2 * Math.abs(Math.sin(t * 5 + p.cx)));
-    const ouvert = Math.floor(t * 9 + p.cx) % 2 === 0;
-    const [X, Y] = ecran(x, y);
-    g.fillStyle = p.c;
-    if (ouvert) { g.fillRect(X - S, Y, S, S); g.fillRect(X + S, Y, S, S); } else { g.fillRect(X, Y - S, S, S); }
-    g.fillStyle = '#3a2414';
-    g.fillRect(X, Y, S, S);
-  }
-
-  // un vol d'oiseaux, toutes les 25 s : un V de petites silhouettes qui battent des ailes
+// Un vol d'oiseaux, toutes les 25 s : un V de petites silhouettes qui battent des ailes.
+function oiseaux(g, t, L, H, S) {
   const vol = t % 25;
-  if (vol < 9) {
-    for (let i = 0; i < 5; i++) {
-      const x = Math.round(vx - 20 + vol * ((L / S + 60) / 9) - Math.abs(i - 2) * 7), y = Math.round(vy + H / S * 0.3 + Math.abs(i - 2) * 5 + Math.sin(t * 2 + i) * 1.5);
-      const [X, Y] = ecran(x, y), haut = Math.floor(t * 6 + i) % 2;
-      g.fillStyle = '#2b2118';
-      g.fillRect(X, Y, S, S);
-      g.fillRect(X - S, Y - (haut ? S : 0), S, S);
-      g.fillRect(X + S, Y - (haut ? S : 0), S, S);
-    }
+  if (vol >= 9) return;
+  g.fillStyle = '#2b2118';
+  for (let i = 0; i < 5; i++) {
+    const x = Math.round((-20 + (vol * (L / S + 60)) / 9 - Math.abs(i - 2) * 7) * S),
+      y = Math.round(H * 0.3 + (Math.abs(i - 2) * 5 + Math.sin(t * 2 + i) * 1.5) * S),
+      aile = Math.floor(t * 6 + i) % 2 ? S : 0;
+    g.fillRect(x, y, S, S);
+    g.fillRect(x - S, y - aile, S, S);
+    g.fillRect(x + S, y - aile, S, S);
   }
+}
 
-  // l'ombre des nuages
-  for (const n of NUAGES) {
-    const x = ((n.d + t * n.v) % (W0 + 2 * n.r)) - n.r;
-    const [X, Y] = ecran(x, n.y);
-    const r = n.r * S;
-    const grad = g.createRadialGradient(X, Y, 0, X, Y, r);
-    grad.addColorStop(0, 'rgba(20, 30, 40, 0.16)');
-    grad.addColorStop(1, 'rgba(20, 30, 40, 0)');
-    g.fillStyle = grad;
-    g.beginPath(); g.ellipse(X, Y, r, r * 0.55, 0, 0, 2 * Math.PI); g.fill();
-  }
+function nuage(g, n, t, X, Y, S) {
+  const x = X(n.d + t * n.v, n.r),
+    y = Y(n.y),
+    r = n.r * S;
+  const d = g.createRadialGradient(x, y, 0, x, y, r);
+  d.addColorStop(0, 'rgba(20, 30, 40, 0.16)');
+  d.addColorStop(1, 'rgba(20, 30, 40, 0)');
+  g.fillStyle = d;
+  g.beginPath();
+  g.ellipse(x, y, r, r * 0.55, 0, 0, 2 * Math.PI);
+  g.fill();
 }
