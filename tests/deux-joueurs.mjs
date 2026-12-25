@@ -1208,13 +1208,16 @@ try {
     const finB8 = await attendre(pb, () => !!document.querySelector('.mj-fin') && /\+\d+/.test(document.querySelector('.mj-fin').innerText), null, 8000);
     const fin8 = reg8.tous('SELECT json FROM minijeux').map((x) => JSON.parse(x.json)).find((x) => x.etat === 'finie');
     const G8 = DATA.MINIJEUX.GAINS.facile;
+    // (finir un Mémo remplit le défi du jour « Finis un Mémo » s'il est en cours : sa récompense s'ajoute, une fois, aux
+    // gains de la partie — js/engine/minijeux/defis.js)
+    const defis8 = fin8 ? fin8.gains.reduce((n, g) => n + (g.defis || []).reduce((k, d) => k + d.pieces, 0), 0) : 0;
     if (process.env.CAPTURES) { await pb.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pb.screenshot({ path: process.env.CAPTURES + '/mj-fin-b.png' }); }
     verifie(boite8.ok && cree8.ok && entre8.ok && dedans8 && boites8 && vuB8 !== null && deux8 !== null && lance8,
       `17a. la boîte de jeux de l'île en ligne : A ouvre un Mémo chacun pour soi ; B le voit dans sa boîte (en ${vuB8} ms) et le rejoint ; A le lance`);
     verifie(!!vueB8 && vueB8.cachees === vueB8.cartes && vueB8.cartes === DATA.MINIJEUX.MEMO.CARTES.facile && !vueB8.graine,
       `17b. la page de B ne tient aucune carte cachée (${JSON.stringify(vueB8)}) : la donne reste au monde`);
-    verifie(auTourDeB8 !== null && finA8 !== null && finB8 !== null && !!fin8 && fin8.resultat.joueurs.map((j) => j.issue).join() === 'joue,fini' && reg8.charger().pieces - piecesAvant8 === G8.joue + G8.fini && (await memePas(pa, reg8)) && (await memePas(pb, reg8)),
-      `17c. A se trompe, le tour passe à B, qui trouve toutes les paires : la fin chez les deux, B gagne ; les pièces jouées par le monde (+${G8.joue} et +${G8.fini} : ${fin8 && JSON.stringify(fin8.gains)}) ; les parties confirmées sont celle du monde`);
+    verifie(auTourDeB8 !== null && finA8 !== null && finB8 !== null && !!fin8 && fin8.resultat.joueurs.map((j) => j.issue).join() === 'joue,fini' && reg8.charger().pieces - piecesAvant8 === G8.joue + G8.fini + defis8 && (await memePas(pa, reg8)) && (await memePas(pb, reg8)),
+      `17c. A se trompe, le tour passe à B, qui trouve toutes les paires : la fin chez les deux, B gagne ; les pièces jouées par le monde (+${G8.joue} et +${G8.fini}, et +${defis8} de défis : ${fin8 && JSON.stringify(fin8.gains)}) ; les parties confirmées sont celle du monde`);
     // 17d. le Défi puzzle en course : A l'ouvre, B la rejoint ; tous les deux en même temps, chacun son puzzle (le même
     // mélange) ; B finit le premier et gagne
     for (const p of [pa, pb]) await jeu8(p, '[data-jeu="mj-retour"]');
