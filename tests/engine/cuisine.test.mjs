@@ -234,7 +234,7 @@ const TEMPS_PLATS_AVANT_LOT_14 = {
   chocolat_chaud: 20, cafe_boisson: 10, creme_vanille: 45, biere_artisanale: 60,
   bocal_legumes: 60,
   // version 1.5 (ville.json) : recettes des denrées de la ville
-  omelette_champignons: 15, poisson_grille: 15, raclette: 20, creme_marrons: 25, tarte_myrtilles: 30, pain_epices: 30,
+  omelette_champignons: 15, poisson_grille: 15, raclette: 20, creme_marrons: 25, lait_coco: 10, gateau_coco: 35, tarte_myrtilles: 30, pain_epices: 30,
   // recettes des œufs et des poissons de la ferme
   mayonnaise: 10, quenelle_poisson: 20,
 };

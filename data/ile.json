@@ -205,7 +205,7 @@
       "CHANCE": 50,
       "NUITS": [2, 3],
       "SANS_POUSSE": { "champignon": 1, "herbe": 2 },
-      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage"],
+      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage", "cocotier", "noix_coco"],
       "ARBRES": {
         "feuillu": "gland", "arbre_clair": "gland", "sapin": "pomme_de_pin", "pin_tordu": "pomme_de_pin", "sapin_nain": "pomme_de_pin",
         "pin_clair": "pomme_de_pin"
@@ -347,10 +347,10 @@
         "gisement_fer", "gisement_cuivre", "gisement_or", "gisement_platine", "cristaux_quartz", "cristaux_amethyste"
       ],
       "CLASSEMENT": {
-        "decor": ["souche", "tronc_couche", "pierre", "bois_flotte"],
+        "decor": ["souche", "tronc_couche", "pierre", "bois_flotte", "noix_coco"],
         "champignon": ["champignons", "champignons_lumineux", "champignon_blanc", "champignon_jaune", "champignon_bleu"],
         "fleur": ["fleurs", "fleur_rouge", "fleur_mauve"],
-        "fruitier": ["chataignier"]
+        "fruitier": ["chataignier", "cocotier"]
       },
       "CULTURES_DEJA_SAUVAGES": {},
       "EXCLUES": ["tournesol_sauvage", "buisson_pre"],
@@ -409,7 +409,7 @@
           },
           "plage": {
             "sable": {
-              "oyat": 0.12, "chardon": 0.025, "bois_flotte": 0.02, "salicorne_sauvage": 0.004,
+              "oyat": 0.12, "chardon": 0.025, "bois_flotte": 0.02, "salicorne_sauvage": 0.004, "cocotier": 0.008, "noix_coco": 0.004,
               "rocher": 0.002, "galets": 0.01, "coquillages": 0.05, "etoile_mer": 0.012, "algues": 0.04
             },
             "galets": { "bois_flotte": 0.015, "oyat": 0.01, "rocher": 0.012, "galets": 0.16, "coquillages": 0.02, "algues": 0.03 }
@@ -472,6 +472,8 @@
         "pin_clair": { "groupe": [3, 7], "min": 20, "loinDuDepart": 6 },
         "salicorne_sauvage": { "groupe": [3, 8] },
         "chataignier": { "min": 10 },
+        "cocotier": { "min": 36, "loinDuDepart": 0 },
+        "noix_coco": { "min": 16 },
         "pin_tordu": { "min": 15 },
         "sapin_nain": { "min": 15 },
         "saule": { "min": 12 },

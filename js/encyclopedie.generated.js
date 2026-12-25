@@ -1124,6 +1124,13 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
+     "id": "o_noix_coco",
+     "terme": "Noix de coco",
+     "decouverte": [
+      "objet:noix_coco"
+     ]
+    },
+    {
      "id": "o_fleur_coquelicot",
      "terme": "Coquelicot",
      "decouverte": [
@@ -1760,6 +1767,20 @@ export const ENCYCLOPEDIE = {
      "terme": "Jus de fruits",
      "decouverte": [
       "objet:jus_fruits"
+     ]
+    },
+    {
+     "id": "o_lait_coco",
+     "terme": "Lait de coco",
+     "decouverte": [
+      "objet:lait_coco"
+     ]
+    },
+    {
+     "id": "o_gateau_coco",
+     "terme": "Gâteau coco",
+     "decouverte": [
+      "objet:gateau_coco"
      ]
     }
    ]

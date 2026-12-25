@@ -35,6 +35,7 @@ import { ILE, REGLAGES, SOL_EAU, SOLS } from './reglages.js';
  * @property {{ i: number, numero: number, jour: number }[]} repousse   les plantes à remettre, et quel jour
  * @property {Set<number>} modifiees        les régions changées depuis que la scène les a lues
  * @property {boolean} [plageTour]       la plage du tour de l'île est posée (plage.js)
+ * @property {boolean} [cocotiers]       le cocotier et ses noix sont semés sur la plage (plage.js)
  * @property {Set<number>} aSauver          les régions changées depuis la dernière sauvegarde
  */
 
@@ -85,6 +86,7 @@ export function ileDuChantier(ch) {
     semis: new Map(),
     touffesSemees: new Map(),
     plageTour: true,
+    cocotiers: true,
     modifiees: new Set(),
     aSauver: new Set(),
   };

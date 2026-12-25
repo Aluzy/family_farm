@@ -1336,6 +1336,20 @@
       "temps": 25,
       "ingredients": [{ "item": "chataigne", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }]
     },
+    "lait_coco": {
+      "nom": "Lait de coco",
+      "icone": "🥥‍🥛",
+      "station": "cuisine",
+      "temps": 10,
+      "ingredients": [{ "item": "noix_coco", "qte": 2 }]
+    },
+    "gateau_coco": {
+      "nom": "Gâteau coco",
+      "icone": "🍰‍🥥",
+      "station": "four",
+      "temps": 35,
+      "ingredients": [{ "item": "farine", "qte": 2 }, { "item": "lait_coco", "qte": 1 }, { "item": "oeuf", "qte": 1 }, { "ou": ["sucre", "miel"], "qte": 1 }]
+    },
     "tarte_myrtilles": {
       "nom": "Tarte aux myrtilles",
       "icone": "🥧‍🫐",

@@ -3122,6 +3122,16 @@ export const RAW_DATA = {
       "rachetable": false,
       "trouvaille": "foret"
     },
+    "noix_coco": {
+      "nom": "Noix de coco",
+      "icone": "🥥",
+      "energie": 16,
+      "prix": 4,
+      "mangeable": true,
+      "categorie": "fruit",
+      "rachetable": false,
+      "trouvaille": "plage"
+    },
     "mures": { "nom": "Mûres", "icone": "🫐‍⚫", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "rachetable": false },
     "fleur_coquelicot": { "nom": "Coquelicot", "icone": "🌺", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fleur_pavot": { "nom": "Pavot de Californie", "icone": "🏵", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false },
@@ -6516,6 +6526,19 @@ export const RAW_DATA = {
       "temps": 25,
       "ingredients": [{ "item": "chataigne", "qte": 4 }, { "ou": ["sucre", "miel"], "qte": 1 }]
     },
+    "lait_coco": { "nom": "Lait de coco", "icone": "🥥‍🥛", "station": "cuisine", "temps": 10, "ingredients": [{ "item": "noix_coco", "qte": 2 }] },
+    "gateau_coco": {
+      "nom": "Gâteau coco",
+      "icone": "🍰‍🥥",
+      "station": "four",
+      "temps": 35,
+      "ingredients": [
+        { "item": "farine", "qte": 2 },
+        { "item": "lait_coco", "qte": 1 },
+        { "item": "oeuf", "qte": 1 },
+        { "ou": ["sucre", "miel"], "qte": 1 }
+      ]
+    },
     "tarte_myrtilles": {
       "nom": "Tarte aux myrtilles",
       "icone": "🥧‍🫐",
@@ -7950,7 +7973,9 @@ export const RAW_DATA = {
       { "nom": "ail_ours_sauvage", "genre": "basse", "variantes": 2, "penche": true },
       { "nom": "salicorne_sauvage", "genre": "basse", "variantes": 2, "penche": true },
       { "nom": "arbre_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 },
-      { "nom": "pin_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 }
+      { "nom": "pin_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 },
+      { "nom": "cocotier", "genre": "arbre", "variantes": 3, "bloque": [[0, 0]], "ecart": 2 },
+      { "nom": "noix_coco", "genre": "basse", "variantes": 1 }
     ]
   },
   "ROCHES": {
@@ -8044,6 +8069,15 @@ export const RAW_DATA = {
         "retour": [5, 8],
         "aussi": { "geste": "cueillir", "variantes": [0, 1], "apres": 2, "fin": { "chataigne": [3, 5] }, "retour": [4, 7] }
       },
+      "cocotier": {
+        "geste": "couper",
+        "coups": 3,
+        "coup": { "bois": 1 },
+        "fin": { "bois": [2, 3] },
+        "retour": [6, 9],
+        "aussi": { "geste": "cueillir", "variantes": [0, 1], "apres": 2, "fin": { "noix_coco": [1, 2] }, "retour": [4, 7] }
+      },
+      "noix_coco": { "geste": "ramasser", "fin": { "noix_coco": [1, 1] }, "retour": [5, 9] },
       "champignons": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
       "champignon_blanc": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
       "champignon_jaune": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
@@ -12447,7 +12481,7 @@ export const RAW_DATA = {
       "CHANCE": 50,
       "NUITS": [2, 3],
       "SANS_POUSSE": { "champignon": 1, "herbe": 2 },
-      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage"],
+      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage", "cocotier", "noix_coco"],
       "ARBRES": {
         "feuillu": "gland",
         "arbre_clair": "gland",
@@ -12613,10 +12647,10 @@ export const RAW_DATA = {
         "cristaux_amethyste"
       ],
       "CLASSEMENT": {
-        "decor": ["souche", "tronc_couche", "pierre", "bois_flotte"],
+        "decor": ["souche", "tronc_couche", "pierre", "bois_flotte", "noix_coco"],
         "champignon": ["champignons", "champignons_lumineux", "champignon_blanc", "champignon_jaune", "champignon_bleu"],
         "fleur": ["fleurs", "fleur_rouge", "fleur_mauve"],
-        "fruitier": ["chataignier"]
+        "fruitier": ["chataignier", "cocotier"]
       },
       "CULTURES_DEJA_SAUVAGES": {},
       "EXCLUES": ["tournesol_sauvage", "buisson_pre"],
@@ -12754,6 +12788,8 @@ export const RAW_DATA = {
               "chardon": 0.025,
               "bois_flotte": 0.02,
               "salicorne_sauvage": 0.004,
+              "cocotier": 0.008,
+              "noix_coco": 0.004,
               "rocher": 0.002,
               "galets": 0.01,
               "coquillages": 0.05,
@@ -12807,6 +12843,8 @@ export const RAW_DATA = {
         "pin_clair": { "groupe": [3, 7], "min": 20, "loinDuDepart": 6 },
         "salicorne_sauvage": { "groupe": [3, 8] },
         "chataignier": { "min": 10 },
+        "cocotier": { "min": 36, "loinDuDepart": 0 },
+        "noix_coco": { "min": 16 },
         "pin_tordu": { "min": 15 },
         "sapin_nain": { "min": 15 },
         "saule": { "min": 12 },
@@ -13212,6 +13250,7 @@ export const RAW_DATA = {
     "myrtille": true,
     "baies": true,
     "chataigne": true,
+    "noix_coco": true,
     "mures": true,
     "pain": true,
     "fromage_frais": true,
