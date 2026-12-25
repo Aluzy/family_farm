@@ -13,6 +13,7 @@ from PIL import Image
 
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(RACINE, 'scripts', 'planches_gemini'))
+from planches_rochers import assise  # noqa: E402
 from retour_mobilier import BOITES, dessin, img, planche  # noqa: E402
 
 ICONES = os.path.join(RACINE, 'assets', 'icones')
@@ -24,14 +25,14 @@ def icone(rgb, masque, nom):
     x0, y0, x1, y1 = BOITES[nom]
     k = N / max(x1 - x0, y1 - y0)
     while True:                                 # (le plus grand qui tient dans la case)
-        im = img(dessin(rgb, masque, nom, k))
+        im = assise(img(dessin(rgb, masque, nom, k)), nom)
         im = im.crop(im.getbbox())
         if max(im.size) >= N:
             break
         k *= 1.01
     while max(im.size) > N:
         k *= 0.995
-        im = img(dessin(rgb, masque, nom, k))
+        im = assise(img(dessin(rgb, masque, nom, k)), nom)
         im = im.crop(im.getbbox())
     # (moins de tons que le dessin de la carte, comme les autres icônes)
     a = im.getchannel('A').point(lambda v: 255 if v >= 128 else 0)

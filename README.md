@@ -293,12 +293,12 @@ Les quatre pages partagent le design du jeu (`css/jeu.css`) : sa police en pixel
 clair intérieur), ses boutons vert ou papier, le médaillon, et les icônes en pixel art à la place
 des emojis (`js/icones-page.js`). Thème sombre et téléphone compris.
 
-- **`index.html`, l'accueil** : son style est dans la page. En tête, une vraie ferme du jeu vue de
-  loin, `assets/accueil_ferme.webp` (3600 × 1000, WebP sans perte) : une capture au zoom 1 (un
-  pixel du jeu par pixel), jamais redimensionnée sur ordinateur, à moitié taille sur téléphone,
-  affichée sans lissage (`image-rendering: pixelated`). Pour la refaire : ouvrir une partie
-  dans Chromium, zoom de la carte à 1 (`zoomK` de la scène, `js/carte/ferme/camera.js`),
-  interface et brouillard masqués, et recadrer la capture autour de la ferme.
+- **`index.html`, l'accueil** : son style est dans la page. Ses parties sont des fenêtres de bois
+  (`assets/ui/page_*.png`, dessinées par `scripts/ui/page_bois.py`), et derrière elles **l'île du jeu
+  défile** (`js/ui/accueil-vivant.js`, la même que sur l'écran-titre) : le panorama
+  `assets/accueil/ile_0..3.webp`, une île bâtie et photographiée dans le jeu. Pour le refaire :
+  `node scripts/accueil/ile.mjs`, puis `python3 scripts/accueil/ile.py`. (Les autres pages gardent
+  `assets/accueil_ferme.webp`, une capture de la ferme.)
 - **`jeu.html`, le jeu** : un écran de chargement le couvre dès la première image
   (`#chargement`, son style en fin de `css/jeu.css`) : quatre carottes du potager
   (`assets/crops.png`) poussent avec le chargement, puis l'écran s'efface en fondu.
