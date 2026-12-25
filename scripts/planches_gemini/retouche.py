@@ -5,7 +5,7 @@ le découpage, un contour à reprendre…), puis repris dans le jeu.
     python3 scripts/planches_gemini/retouche.py --faire      les planches : scripts/planches_gemini/retouche/*.png
     python3 scripts/planches_gemini/retouche.py --reprendre  les planches retouchées → les dessins du jeu
 
-Chaque planche montre les dessins à leur taille en jeu agrandie K fois (un pixel du jeu = un carré de K × K), sur un
+Chaque planche montre les dessins à leur taille en jeu (K = 1 : un pixel de la planche est un pixel du jeu), sur un
 fond magenta (#ff00ff) qui fait ressortir les pixels blancs ou clairs du bord. On retouche dans la case : le magenta
 est le vide (le transparent du jeu), toute autre couleur est un pixel du dessin. Le nom est sous la case, hors de
 ce qui est repris. La planche peut revenir agrandie ou réduite d'un facteur entier ou non : la reprise lit le
@@ -30,11 +30,12 @@ sys.path.insert(0, ICI)
 import planches as P   # noqa: E402
 
 DOSSIER = os.path.join(ICI, 'retouche')
-K = 4                       # (un pixel du jeu : K × K px de la planche)
+K = 1                       # (un pixel du jeu : K × K px de la planche ; 1 : les vrais pixels du jeu)
 MAGENTA = (255, 0, 255)
 COLONNES = 6
 MARGE = 2                   # (pixels du jeu autour du dessin, dans la case)
-ETIQUETTE = 22              # (la bande du nom sous la case, en px de la planche)
+ETIQUETTE = 24              # (la bande du nom sous la case, en px de la planche)
+TEXTE = 9                   # (la taille du nom)
 COMMIT_IMPORT = 'a8a59da1'  # (le commit des dessins de la carte repris de Gemini)
 POISSONS = ['carpe', 'tanche', 'perche', 'gardon', 'anguille', 'maquereau', 'rouget', 'sole', 'merlan', 'thon',
             'lotte', 'congre']
@@ -71,15 +72,20 @@ def faire():
     os.makedirs(DOSSIER, exist_ok=True)
     for fichier, titre, lot in pages():
         images = [(nom, chemin, Image.open(os.path.join(RACINE, chemin)).convert('RGBA')) for nom, chemin in lot]
-        cw = (max(im.width for _, _, im in images) + 2 * MARGE) * K
+        d = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+        f = P.police(TEXTE)
+        noms = max(d.textlength(nom, font=f) for nom, _, _ in images)
+        # (la case : le plus grand dessin, et assez large pour le nom dessous)
+        cw = max((max(im.width for _, _, im in images) + 2 * MARGE) * K, int(noms) + 6)
+        cw += (cw // K * K != cw) * (K - cw % K)
         ch = (max(im.height for _, _, im in images) + 2 * MARGE) * K
         lignes = -(-len(images) // COLONNES)
-        haut = 16 + 24 * 2
-        W = COLONNES * (cw + 8) + 8
+        haut = 40
+        W = max(COLONNES * (cw + 8) + 8, 300)
         H = haut + lignes * (ch + ETIQUETTE + 8) + 8
         planche = Image.new('RGB', (W, H), (250, 248, 242))
         d = ImageDraw.Draw(planche)
-        P.ecrire(d, 0, 14, W, f'{titre} — à retoucher : le magenta est le vide ; un pixel du jeu = {K} × {K}', 17)
+        P.ecrire(d, 0, 6, W, f'{titre} — à retoucher\nle magenta est le vide' + (f' ; un pixel du jeu = {K} × {K}' if K > 1 else ' ; les vrais pixels du jeu'), 11)
         cases = []
         for i, (nom, chemin, im) in enumerate(images):
             x0 = 8 + (i % COLONNES) * (cw + 8)
@@ -92,7 +98,7 @@ def faire():
             grand = Image.fromarray(a[..., :3]).resize((im.width * K, im.height * K), Image.NEAREST)
             masque = Image.fromarray(np.where(a[..., 3] > 0, 255, 0).astype(np.uint8)).resize(grand.size, Image.NEAREST)
             planche.paste(grand, (dx, dy), masque)
-            P.ecrire(d, x0, y0 + ch + 4, cw, f'{nom} ({im.width}×{im.height})', 11)
+            P.ecrire(d, x0, y0 + ch + 3, cw, f'{nom}\n{im.width}×{im.height}', TEXTE)
             cases.append({'nom': nom, 'vers': chemin, 'x': dx, 'y': dy, 'w': im.width, 'h': im.height})
         planche.save(os.path.join(DOSSIER, fichier + '.png'), optimize=True)
         json.dump({'k': K, 'largeur': W, 'hauteur': H, 'cases': cases},
@@ -119,7 +125,7 @@ def reprendre():
                 for i in range(c['w']):
                     px = int((c['x'] + (i + 0.5) * k) * ex)
                     py = int((c['y'] + (j + 0.5) * k) * ey)
-                    r = max(1, int(k * min(ex, ey) * 0.25))
+                    r = int(k * min(ex, ey) * 0.25)   # (0 aux vrais pixels : le pixel seul)
                     bloc = img[max(0, py - r):py + r + 1, max(0, px - r):px + r + 1].reshape(-1, 3)
                     v = np.median(bloc, axis=0)
                     # (le magenta, même un peu altéré par une compression : le vide)

@@ -1,165 +1,165 @@
 {
- "k": 4,
- "largeur": 920,
- "hauteur": 1056,
+ "k": 1,
+ "largeur": 596,
+ "hauteur": 392,
  "cases": [
   {
    "nom": "cuisine_porte",
    "vers": "assets/meuble_cuisine_porte.png",
-   "x": 48,
-   "y": 176,
+   "x": 45,
+   "y": 68,
    "w": 16,
    "h": 24
   },
   {
    "nom": "cuisine_sauge",
    "vers": "assets/meuble_cuisine_sauge.png",
-   "x": 200,
-   "y": 176,
+   "x": 143,
+   "y": 68,
    "w": 16,
    "h": 24
   },
   {
    "nom": "cuisine_tiroirs",
    "vers": "assets/meuble_cuisine_tiroirs.png",
-   "x": 352,
-   "y": 176,
+   "x": 241,
+   "y": 68,
    "w": 16,
    "h": 24
   },
   {
    "nom": "evier",
    "vers": "assets/meuble_evier.png",
-   "x": 472,
-   "y": 168,
+   "x": 331,
+   "y": 66,
    "w": 32,
    "h": 26
   },
   {
    "nom": "four_commun",
    "vers": "assets/meuble_four_commun.png",
-   "x": 624,
-   "y": 72,
+   "x": 429,
+   "y": 42,
    "w": 32,
    "h": 50
   },
   {
    "nom": "frigo",
    "vers": "assets/meuble_frigo.png",
-   "x": 800,
-   "y": 112,
+   "x": 533,
+   "y": 52,
    "w": 20,
    "h": 40
   },
   {
    "nom": "plan",
    "vers": "assets/meuble_plan.png",
-   "x": 16,
-   "y": 422,
+   "x": 37,
+   "y": 154,
    "w": 32,
    "h": 24
   },
   {
    "nom": "plante",
    "vers": "assets/meuble_plante.png",
-   "x": 196,
-   "y": 422,
+   "x": 142,
+   "y": 154,
    "w": 18,
    "h": 24
   },
   {
    "nom": "plante_aloe",
    "vers": "assets/meuble_plante_aloe.png",
-   "x": 352,
-   "y": 414,
+   "x": 241,
+   "y": 152,
    "w": 16,
    "h": 26
   },
   {
    "nom": "plante_bonsai",
    "vers": "assets/meuble_plante_bonsai.png",
-   "x": 472,
-   "y": 406,
+   "x": 331,
+   "y": 150,
    "w": 32,
    "h": 28
   },
   {
    "nom": "plante_cactus",
    "vers": "assets/meuble_plante_cactus.png",
-   "x": 656,
-   "y": 374,
+   "x": 437,
+   "y": 142,
    "w": 16,
    "h": 36
   },
   {
    "nom": "plante_citronnier",
    "vers": "assets/meuble_plante_citronnier.png",
-   "x": 776,
-   "y": 334,
+   "x": 527,
+   "y": 132,
    "w": 32,
    "h": 46
   },
   {
    "nom": "plante_ficus",
    "vers": "assets/meuble_plante_ficus.png",
-   "x": 16,
-   "y": 580,
+   "x": 37,
+   "y": 218,
    "w": 32,
    "h": 46
   },
   {
    "nom": "plante_fougere",
    "vers": "assets/meuble_plante_fougere.png",
-   "x": 168,
-   "y": 644,
+   "x": 135,
+   "y": 234,
    "w": 32,
    "h": 30
   },
   {
    "nom": "plante_monstera",
    "vers": "assets/meuble_plante_monstera.png",
-   "x": 320,
-   "y": 628,
+   "x": 233,
+   "y": 230,
    "w": 32,
    "h": 34
   },
   {
    "nom": "plante_orchidee",
    "vers": "assets/meuble_plante_orchidee.png",
-   "x": 504,
-   "y": 636,
+   "x": 339,
+   "y": 232,
    "w": 16,
    "h": 32
   },
   {
    "nom": "plante_palmier",
    "vers": "assets/meuble_plante_palmier.png",
-   "x": 624,
-   "y": 580,
+   "x": 429,
+   "y": 218,
    "w": 32,
    "h": 46
   },
   {
    "nom": "plante_sansevieria",
    "vers": "assets/meuble_plante_sansevieria.png",
-   "x": 808,
-   "y": 628,
+   "x": 535,
+   "y": 230,
    "w": 16,
    "h": 34
   },
   {
    "nom": "poubelle",
    "vers": "assets/meuble_poubelle.png",
-   "x": 48,
-   "y": 914,
+   "x": 45,
+   "y": 326,
    "w": 16,
    "h": 24
   },
   {
    "nom": "refrigerateur",
    "vers": "assets/meuble_refrigerateur.png",
-   "x": 200,
-   "y": 874,
+   "x": 143,
+   "y": 316,
    "w": 16,
    "h": 34
   }
