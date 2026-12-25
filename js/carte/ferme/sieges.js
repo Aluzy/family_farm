@@ -39,14 +39,17 @@
       const pied = (k) => ({ x: (k % cols) * T + T / 2, y: (Math.floor(k / cols) + 1) * T - 3 });
       const vide = (k) => !pris.has(k) && libre(pied(k).x, pied(k).y);
       // (assis, il regarde où regarde son siège : de face, vers la droite, de dos, vers la gauche ;
-      // js/engine/blocs.js sensBloc ; toujours dessiné devant lui, même de dos : on le voit assis)
-      const sens = Array.isArray(S.vers) ? S.vers[i] : S.vers !== undefined ? S.vers : e.sens || 0, V = [[0, 1], [1, 0], [0, -1], [-1, 0]][sens];
+      // js/engine/blocs.js sensBloc ; `fixe` : un dessin qui ne tourne pas, toujours de face)
+      const sens = Array.isArray(S.vers) ? S.vers[i] : S.vers !== undefined ? S.vers : S.fixe ? 0 : e.sens || 0, V = [[0, 1], [1, 0], [0, -1], [-1, 0]][sens];
       const vers = K.regard(V[0], V[1]);
       const assis = S.dy || BLOCS_CARTE.assisDy || 3, prof = e.img ? e.img.depth : e.y;
       // (plusieurs places : côte à côte, de gauche à droite ; de profil, l'une derrière l'autre, de l'avant vers le fond)
       const profil = sens % 2 === 1 && S.cote;
       const x = profil ? e.x + V[0] * S.cote.dx : e.x + (i - (S.places - 1) / 2) * (S.pas || 0);
-      const y = profil ? e.y - S.cote.dy - i * S.cote.pas : e.y - assis;
+      // (le siège tourné vers nous ou de profil : il est dessiné devant ; de dos, l'assise est derrière le dossier (`dossier` :
+      // de combien de px plus au fond) : il est dessiné derrière lui, sa tête et ses épaules dépassent)
+      const derriere = sens === 2 && !!S.dossier;
+      const y = profil ? e.y - S.cote.dy - i * S.cote.pas : e.y - assis - (derriere ? S.dossier : 0);
       // (d'où il s'y assoit : une case libre contre le siège, la plus près de la place, devant lui de préférence ; une table à bancs :
       // de n'importe quel côté)
       const siennes = e.cases || [e.case];
@@ -59,7 +62,8 @@
         });
       }
       if (!mieux) return null;
-      return { x: Math.round(x), y, face: vers.face, flip: vers.flip, depth: prof + (e.niveau ? 0 : 0.1 + (profil ? (S.places - i) * 0.01 : 0)), pied: mieux.p, siege: e.niveau ? `${e.niveau}:${e.case}` : e.case, place: i };
+      const depth = derriere ? (e.niveau ? this.niveauZ(e.niveau, e.y + 0.8) : prof - 0.1) : prof + (e.niveau ? 0 : 0.1 + (profil ? (S.places - i) * 0.01 : 0));
+      return { x: Math.round(x), y, face: vers.face, flip: vers.flip, depth, pied: mieux.p, siege: e.niveau ? `${e.niveau}:${e.case}` : e.case, place: i };
     },
 
     // La place libre du siège `e` la plus près de (wx, wy) — sans eux : la première —, ou null. `moi` : celui qui cherche

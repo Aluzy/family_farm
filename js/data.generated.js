@@ -1607,7 +1607,6 @@ export const RAW_DATA = {
       "invendable": true
     },
     "ruche": { "nom": "Ruche", "icone": "🐝‍🟥", "prix": 200, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
-    "lanterne": { "nom": "Lanterne scintillante", "icone": "🏮‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "candelabre": { "nom": "Réverbère", "icone": "🏮‍🔩", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte": { "nom": "Porte", "icone": "🚪", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte_chene": { "nom": "Porte en chêne", "icone": "🚪‍🟤", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -3452,7 +3451,6 @@ export const RAW_DATA = {
       "sol_pas_ardoise": { "entrees": { "pierre": 2 }, "sortie": { "sol_pas_ardoise": 2 }, "coefPrix": 135 },
       "sol_pas_pierre": { "entrees": { "pierre": 2 }, "sortie": { "sol_pas_pierre": 2 }, "coefPrix": 135 },
       "sol_pas_bois": { "entrees": { "bois": 2 }, "sortie": { "sol_pas_bois": 2 }, "coefPrix": 135 },
-      "lanterne": { "entrees": { "champignon_lumineux": 1, "bois": 2 }, "sortie": { "lanterne": 1 }, "coefPrix": 145 },
       "candelabre": { "entrees": { "lingot_fer": 2, "pierre": 1, "huile": 1, "fibre": 1 }, "sortie": { "candelabre": 1 }, "coefPrix": 150 },
       "potion_peau_rouge": { "entrees": { "champignon_lumineux": 30, "colorant_rouge": 1 }, "sortie": { "potion_peau_rouge": 1 } },
       "potion_peau_orange": { "entrees": { "champignon_lumineux": 30, "colorant_orange": 1 }, "sortie": { "potion_peau_orange": 1 } },
@@ -4005,7 +4003,6 @@ export const RAW_DATA = {
       "barriere_lavande": { "nom": "Barrière lavande", "objet": "barriere_lavande", "bloque": true, "cloture": true },
       "portail": { "nom": "Portail", "objet": "portail", "bloque": true, "cloture": true, "portail": true },
       "portail_ouvert": { "nom": "Portail ouvert", "objet": "portail", "cloture": true, "portail": true, "ouvert": true },
-      "lanterne": { "nom": "Lanterne scintillante", "objet": "lanterne", "bloque": true, "lumiere": true },
       "tente": { "nom": "Tente", "objet": "tente", "bloque": true, "tente": true },
       "candelabre": { "nom": "Réverbère", "objet": "candelabre", "bloque": true, "lumiere": true },
       "four": { "nom": "Four", "objet": "four_pierre", "dedans": true, "bloque": true, "station": "four", "dessin": "four", "largeur": 2 },
@@ -6206,7 +6203,6 @@ export const RAW_DATA = {
           "four",
           "cuisiniere",
           "mortier",
-          "lanterne",
           "candelabre"
         ]
       },
@@ -8784,7 +8780,6 @@ export const RAW_DATA = {
           "meuble_coffre_jouets",
           "table_jardin",
           "chaise_jardin",
-          "lanterne",
           "banc_pierre",
           "jardiniere_pierre"
         ]
@@ -9627,7 +9622,7 @@ export const RAW_DATA = {
       {
         "titre": "S'installer",
         "icone": "🏕️",
-        "recompense": { "objets": { "bac_carre": 2, "lanterne": 2 } },
+        "recompense": { "objets": { "bac_carre": 2, "candelabre": 1 } },
         "objectifs": [
           { "type": "maison", "cible": 1, "libelle": "Bâtir le foyer (une pièce close, une paillasse)", "unite": "" },
           { "type": "houe", "cible": 1, "libelle": "Fabriquer une houe à l'Atelier", "unite": "" },
@@ -9693,7 +9688,7 @@ export const RAW_DATA = {
       {
         "titre": "Un village de dix",
         "icone": "🏘️",
-        "recompense": { "plans": ["banc_pierre"], "objets": { "lanterne": 3 } },
+        "recompense": { "plans": ["banc_pierre"], "objets": { "candelabre": 2 } },
         "objectifs": [
           { "type": "villageois", "cible": 10, "libelle": "Installer 10 villageois", "unite": "" },
           { "type": "commerces", "cible": 2, "libelle": "Ouvrir 2 commerces", "unite": "" },
@@ -9889,7 +9884,6 @@ export const RAW_DATA = {
       "sol_pas_ardoise",
       "sol_pas_pierre",
       "sol_pas_bois",
-      "lanterne",
       "candelabre",
       "pont_planches",
       "barriere",
@@ -11551,8 +11545,7 @@ export const RAW_DATA = {
           "meuble_tapis_2",
           "meuble_tapis_3",
           "meuble_commode",
-          "meuble_bibliotheque",
-          "lanterne"
+          "meuble_bibliotheque"
         ],
         "lit": ["meuble_lit_adulte"]
       },
@@ -12474,7 +12467,6 @@ export const RAW_DATA = {
           "chaise_": 1,
           "table_jardin": 1,
           "table_rondins": 1,
-          "lanterne": 2,
           "lanterne_papier": 2,
           "candelabre": 2,
           "bac_": 1,
@@ -12519,9 +12511,9 @@ export const RAW_DATA = {
             "nom": "Aménager la place",
             "icone": "🪑",
             "journees": 2,
-            "texte": "Des bancs, des bacs de fleurs, une table et une lanterne, pour se retrouver le soir sur la place.",
+            "texte": "Des bancs, des bacs de fleurs, une table et un réverbère, pour se retrouver le soir sur la place.",
             "besoin": { "bois": 20, "pierre": 15, "fibre": 10 },
-            "donne": { "banc_jardin": 2, "bac_rond": 2, "table_jardin": 1, "chaise_jardin": 4, "lanterne": 1 }
+            "donne": { "banc_jardin": 2, "bac_rond": 2, "table_jardin": 1, "chaise_jardin": 4, "candelabre": 1 }
           },
           "jardin": {
             "nom": "Un jardin partagé",

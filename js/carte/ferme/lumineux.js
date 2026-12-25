@@ -3,7 +3,7 @@
  * Les champignons lumineux des forêts et les cristaux de quartz et d'améthyste des montagnes (data/monde.json :
  * VEGETATION champignons_lumineux, ROCHES cristaux_quartz, cristaux_amethyste ; dessins : scripts/carte/lumineux.py ;
  * docs/jeu.md) ne brillent que la nuit : quand le voile de la nuit tombe (au même seuil que les
- * lanternes, BLOCS_CARTE.lanterne.allume), chacun de ceux qui ont leur image près de la vue (vegetation.js,
+ * lanternes, BLOCS_CARTE.soir.allume), chacun de ceux qui ont leur image près de la vue (vegetation.js,
  * vegListe ; pas ceux qui sont pris) pose dans le voile une lueur de sa couleur : une large, au sol, et une petite,
  * vive, sur lui. Elle respire lentement, chacun à son rythme (rien avec « animations réduites »). Le jour, rien.
  *
@@ -34,7 +34,7 @@
 
     // Les lueurs de la nuit (à ajouter à `out`, les lumières du voile ; stepLanterns).
     stepLumineux(out, nuit, time) {
-      const on = nuit > BLOCS_CARTE.lanterne.allume ? Math.min(1, (nuit - BLOCS_CARTE.lanterne.allume) / 0.3) : 0;
+      const on = nuit > BLOCS_CARTE.soir.allume ? Math.min(1, (nuit - BLOCS_CARTE.soir.allume) / 0.3) : 0;
       if (on <= 0 || !this.vegListe) return;
       const v = this.cameras.main.worldView, calme = global.CarteKit.reduit();
       for (const o of this.vegListe) {

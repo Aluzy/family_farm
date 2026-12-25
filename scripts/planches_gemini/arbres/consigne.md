@@ -1,14 +1,10 @@
 # Consigne pour nano banana — les arbres
 
-Deux images à faire, l'une après l'autre dans la même conversation (pour garder le même style).
-
 Le saule n'y est pas : l'île prend le dessin du saule d'ornement.
-
-## 1. Les arbres, sans aucun fruit
 
 Joindre, dans cet ordre : `gabarit_arbres.png` (les arbres à refaire), puis `references.png` (le style à suivre).
 
-### Prompt (en anglais, mieux suivi par le modèle)
+## Prompt (en anglais, mieux suivi par le modèle)
 
 The first image is a sheet of trees from a cozy farming game; each cell shows one tree, scaled up, with its French name
 and its size in the game under it. All trees are at the same scale (each game pixel is a 4 × 4 block). Redraw EVERY
@@ -32,20 +28,11 @@ Each species must be recognisable by its shape, its leaves and its bark, not onl
 IMPORTANT: no fruits, no flowers and no chestnuts on any tree, only leaves: the game adds them.
 
 Draw nothing outside the objects (no ground, no shadow on the ground); keep the grid, the cell borders and the labels
-exactly where they are; plain pure white background (#FFFFFF). Nothing touches the cell borders.
-
-## 2. Les fruits et les fleurs, seuls
-
-Joindre `gabarit_fruits.png` et l'image des arbres obtenue juste avant.
-
-### Prompt
-
-The first image is an empty grid; each cell has the French name of a fruit or a blossom and its size in the game. Draw
-in each dashed box ONE item as very small pixel art: each square of the faint grid is exactly one pixel, one flat
-color per square, no smaller detail. Same light (top-left), same outline and same palette as the trees of the second
-image, so the fruits can be placed on their leaves: a light pixel at the top-left, a darker side at the bottom right, a
-dark thin outline, a tiny stalk or leaf when there is room. Remove the faint grid and the dashed boxes; keep the cell
-borders and the labels; plain pure white background (#FFFFFF).
+exactly where they are; the background is plain pure magenta
+(#FF00FF), one flat color, no gradient and no glow: keep it everywhere around the objects AND in every gap seen through
+them (between two branches, two legs, two planks), with a sharp edge. Never use that magenta, nor a magenta reflection,
+in a drawing. Nothing touches the cell borders.
 
 ## Après la génération
-Déposer les images ici sous les noms `retour_arbres.jpg` et `retour_fruits.jpg` (ou `.png`).
+Déposer l'image ici sous le nom `retour_arbres.jpg` (ou `.png`, mieux : aucun pixel mêlé au bord). Les fruits ne sont
+pas à dessiner : quand un fruitier est prêt, le jeu pose sur lui l'icône du fruit.

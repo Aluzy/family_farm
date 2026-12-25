@@ -189,7 +189,7 @@ const CULTURE_MONTE = 0;
     // l'autre (chantier.js meubleHd))
     hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 30, frameHeight: 45 }, echelle: 1 / 1.5,
       images: { 3: 29, 4: 30, 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 } },
-    frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
+    frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)
       reservoir: 209, pressoir: 214, centrifugeuse: 216, mixeur: 218, chaudron: 220, tonneau: 222, ensacheuse: 224,
@@ -305,23 +305,13 @@ const CULTURE_MONTE = 0;
     // ferme (chantier.js portailAt) ; fermé, il bloque (bloquent)
     portails: { key: 'portails', file: 'portails.png', frame: { frameWidth: 96, frameHeight: 64 }, origine: [46 / 96, 56 / 64],
       ferme: 0, ouvert: 1, vertical: 2, verticalOuvert: 3, sortes: ['portail', 'portail_ouvert'] },
-    // la lanterne scintillante (un bloc `lumiere`, chantier.js stepLanterns) : éteinte le jour
-    // (frames.lanterne) ; allumée quand la nuit tombe (le voile de l'heure plus sombre que
-    // `allume`), ses deux images `allumee` alternent au hasard (elle scintille, `fps` au plus).
-    // Sa lumière dans le voile : une flaque `sol` sur l'herbe (rayon px, aplatie, teinte, alpha,
-    // dx/dy depuis le pied de la case), la vitre `vitre` ; elle vacille de ± `vacille` ; un petit
-    // halo par-dessus la nuit (WebGL).
-    lanterne: {
-      allumee: [67, 68], fps: 6, allume: 0.12, vacille: 0.12,
-      sol: { rayon: 54, aplati: 0.72, teinte: 0x8ff5e0, alpha: 0.95, dx: 2, dy: -5 },
-      vitre: { rayon: 11, teinte: 0xd8fff6, alpha: 0.9, dx: 4, dy: -11 },
-      halo: { couleur: 0x4ff0d2, rayon: 20, intensite: 0.09, attenuation: 0.08 },
-    },
+    // le soir : ce qui éclaire (les réverbères, les lampions, les fenêtres…) s'allume quand le voile de l'heure est plus
+    // sombre que `allume`
+    soir: { allume: 0.12 },
     // le réverbère (la sorte « candelabre », qui a remplacé le candélabre ; fiche 15 : un bloc
-    // `lumiere` comme la lanterne, chantier.js stepLanterns), deux blocs de haut : son image dans la
-    // planche des murs hauts (hauts.candelabre ; sans elle, celle de la lanterne éteinte), allumé
-    // avec la lanterne ; sa lueur (les images `allumee`) vacille, sa lumière est chaude : une large
-    // flaque `sol` au pied, la lueur de sa lanterne `vitre` (en haut, dy px au-dessus du pied de la
+    // `lumiere`, chantier.js stepLanterns), deux blocs de haut : son image dans la planche des murs hauts
+    // (hauts.candelabre), allumé le soir (soir.allume) ; sa lueur (les images `allumee`) vacille, sa lumière est
+    // chaude : une large flaque `sol` au pied, la lueur de sa lanterne `vitre` (en haut, dy px au-dessus du pied de la
     // case), un halo. Son image est remontée de `pied` px dans sa case (chantier.js, etage.js) : son
     // socle se pose dans la case, avec de l'herbe devant, et non sur son bord (la case du dessous) ;
     // sa lumière avec lui. Son ombre est celle de sa silhouette, pas d'un mur (soleil.js).
@@ -365,6 +355,8 @@ const CULTURE_MONTE = 0;
     fontaine: {
       key: 'fontaine_eau', file: 'fontaine_eau.png', frame: { frameWidth: 32, frameHeight: 47 }, images: 4, fps: 6,
       modeles: ['pierre', 'marbre', 'grenouille', 'angelot'], prefixe: 'fontaine_',
+      // (un modèle au dessin fin a son eau à lui, à l'échelle hd.echelle : scripts/planches_gemini/animes_hd.py)
+      fins: { fontaine_marbre: { key: 'fontaine_marbre_eau', file: 'fontaine_marbre_eau.png', frame: { frameWidth: 48, frameHeight: 70 } } },
     },
     // les guirlandes du sapin de Noël (le meuble sapin_noel ; scripts/batiments/noel.py) : leurs ampoules clignotent
     // jour et nuit, ses `images` défilent par-dessus lui ; fixe en mode réduit
@@ -405,7 +397,7 @@ const CULTURE_MONTE = 0;
         lueur: {
           allume: 0.12, vacille: 0.18,
           sol: { rayon: 54, aplati: 0.7, teinte: 0xff8c40, alpha: 0.9, dx: -6, dy: 2 },
-          foyer: { rayon: 15, teinte: 0xffb060, alpha: 0.95, dx: -8, dy: -12 },
+          foyer: { rayon: 15, teinte: 0xffb060, alpha: 0.95, dx: -7, dy: -13 },
           halo: { couleur: 0xff7a30, rayon: 20, intensite: 0.1, attenuation: 0.08 },
         },
       },
@@ -414,7 +406,7 @@ const CULTURE_MONTE = 0;
         lueur: {
           allume: 0.12, vacille: 0.14,
           sol: { rayon: 50, aplati: 0.7, teinte: 0xff9a48, alpha: 0.85, dx: -6, dy: 4 },
-          foyer: { rayon: 13, teinte: 0xffc070, alpha: 0.95, dx: -7, dy: -9 },
+          foyer: { rayon: 13, teinte: 0xffc070, alpha: 0.95, dx: -4, dy: -16 },
           halo: { couleur: 0xff8a3a, rayon: 18, intensite: 0.1, attenuation: 0.08 },
         },
       },
@@ -444,7 +436,7 @@ const CULTURE_MONTE = 0;
     // la meule qui moud (le Moulin en marche) : sa pierre et sa manivelle tournent (`fps` images
     // par seconde, un tour en 8 images ; chantier.js stepFires)
     meule: { sorte: 'meule', frames: [81, 82, 83, 84, 85, 86, 87, 88], fps: 8 },
-    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_construction', 'gestionnaire_coffres', 'pupitre_chef', 'station_arrosage', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
+    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_construction', 'gestionnaire_coffres', 'pupitre_chef', 'station_arrosage', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
     // dessinés par la scène avec leurs propres images (puits.png ; l'asperseur : asperseur.png, machines.js ; la
     // les blocs de silo : silo.js)
     ailleurs: ['puits', 'asperseur', 'bloc_silo', 'bassin'],
@@ -466,12 +458,14 @@ const CULTURE_MONTE = 0;
     // les sièges (js/carte/ferme/sieges.js ; les mêmes que data/recipes.json ATELIER.BLOCS[].siege, tests/engine/
     // sieges.test.mjs) : `places` côte à côte, à `pas` px l'une de l'autre ; `dy` : les pieds au-dessus du bas du siège
     // (assisDy sinon) ; `cote` : de profil, les pieds de la place de devant, les suivantes `pas` px plus haut, et `dx` px
-    // vers l'avant ; `vers` : assis, il regarde là (la table à bancs, la table ronde : leur table ; une liste : un sens par place), quel que soit le sens
+    // vers l'avant ; `vers` : assis, il regarde là (la table à bancs, la table ronde : leur table ; une liste : un sens par place), quel que soit le sens ; `dossier` :
+    // de dos, il est assis derrière son dossier, tant de px plus au fond ; `fixe` : un dessin qui ne tourne pas, on y est
+    // toujours assis de face
     sieges: {
-      chaise_jardin: { places: 1 }, banc_jardin: { places: 1 }, banc_rondins: { places: 1 }, chaise_peinte: { places: 1 }, banc_pierre: { places: 1 },
-      meuble_chaise: { places: 1 }, meuble_tabouret: { places: 1, dy: 6 }, meuble_tabouret_traite: { places: 1, dy: 4 }, meuble_chaise_artisan: { places: 1 }, meuble_fauteuil_maire: { places: 1, dy: 4 },
-      meuble_banc_attente: { places: 2, pas: 12 }, meuble_banc_bois: { places: 2, pas: 12 }, meuble_banc_degustation: { places: 2, pas: 12, dy: 5 }, meuble_banc_public: { places: 2, pas: 12 },
-      meuble_canape: { places: 3, pas: 12, cote: { dy: 14, pas: 10, dx: 2 } }, meuble_canape_coussins: { places: 2, pas: 16 }, meuble_table_bancs: { places: 3, pas: 13, vers: 2 }, meuble_table_ronde: { places: 2, pas: 31, dy: 5, vers: [1, 3] },
+      chaise_jardin: { places: 1, dossier: 9 }, banc_jardin: { places: 1, dossier: 9 }, banc_rondins: { places: 1, dossier: 9 }, chaise_peinte: { places: 1, dossier: 9 }, banc_pierre: { places: 1, dossier: 9 },
+      meuble_chaise: { places: 1, dossier: 9 }, meuble_tabouret: { places: 1, dy: 6 }, meuble_tabouret_traite: { places: 1, dy: 4 }, meuble_chaise_artisan: { places: 1, fixe: true }, meuble_fauteuil_maire: { places: 1, fixe: true, dy: 4 },
+      meuble_banc_attente: { places: 2, fixe: true, pas: 12 }, meuble_banc_bois: { places: 2, fixe: true, pas: 12 }, meuble_banc_degustation: { places: 2, fixe: true, pas: 12, dy: 5 }, meuble_banc_public: { places: 2, fixe: true, pas: 12 },
+      meuble_canape: { places: 3, dossier: 12, pas: 12, cote: { dy: 14, pas: 10, dx: 2 } }, meuble_canape_coussins: { places: 2, fixe: true, pas: 16 }, meuble_table_bancs: { places: 3, pas: 13, vers: 2 }, meuble_table_ronde: { places: 2, pas: 31, dy: 5, vers: [1, 3] },
       meuble_table_echecs: { places: 2, pas: 35, dy: 4, vers: [1, 3] },
     },
     // ce qui est posé sur une table (syncSurTables) : son dessus monte de `fond` px par rangée vers le fond (10/16 de 16)

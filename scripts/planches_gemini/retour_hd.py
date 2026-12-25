@@ -28,18 +28,23 @@ RACINE = os.path.dirname(os.path.dirname(ICI))
 sys.path.insert(0, ICI)
 import planches as P             # noqa: E402
 import retour_a_refaire as R     # noqa: E402
-from retour_cocotier import depuis_le_bord   # noqa: E402
+import detourage as D            # noqa: E402
 
 ASSETS = os.path.join(RACINE, 'assets')
 K = 1.5
 LITS = {'chalet_lit', 'cottage_lit', 'fee_lit', 'lit_adulte', 'lit_double', 'lit_enfant', 'mer_lit', 'paillasse'}
 DRAP = 13                        # (px de jeu depuis le haut de l'image : sous l'oreiller)
-# (pas de version fine : les dessins animés, dont les images du feu ou du travail sont celles de l'ancien ; les ratés ;
-# ce qui a déjà la sienne, machines_hd.py ; ce qui n'est pas un meuble)
-SANS = {'four', 'four_boulanger', 'enclume_foyer', 'rouet_metier', 'fee_tapis', 'fontaine_marbre', 'boite_aux_lettres'}
+# (découpés à part, pour leur feu, leur roue ou leur eau qui bougent : animes_hd.py)
+ANIMES = {'four_boulanger', 'enclume_foyer', 'rouet_metier', 'fee_tapis', 'fontaine_marbre'}
+# (pas faits ici : ceux-là, et ce qui a déjà sa version fine, machines_hd.py)
+SANS = {'four', 'boite_aux_lettres'} | ANIMES
+FLEURS = {'ornement_magnolia': 0.585}    # (la part du haut de l'arbre où le blanc est celui des fleurs)
+# (dans ces feuillages, un pixel aussi clair et aussi gris que ça est du fond mêlé : le seuil, la teinte, le bleu, la taille ; detourage.py)
+PALES = {'ornement_erable_rouge': (150, 75), 'ornement_saule_pleureur': (150, 75), 'ornement_cerisier_japon': (198, 62, 232, 4)}
+# (un jour à la hauteur des fleurs : la fourche du magnolia, une feuille à gauche, en parts de sa boîte)
+TROUS = {'ornement_magnolia': [(0.506, 0.557)] + [(0.15 + i / 130, 0.17 + j / 165) for i in range(4) for j in range(5)]}
 AGRANDIS = {'coffre_construction': 1.15}
-JOURS = {'enseigne_bois', 'enseigne_email', 'enseigne_fer', 'ornement_cerisier_japon', 'ornement_erable_rouge',
-         'ornement_saule_pleureur', 'plante_monstera', 'plante_bonsai'}   # (ajourés : on voit à travers)
+JOURS = {'enseigne_bois', 'enseigne_email', 'enseigne_fer', 'plante_monstera', 'plante_bonsai'}   # (ajourés : on voit à travers)
 
 
 def vert(h, s, v):
@@ -116,32 +121,6 @@ def cases():
             yield nom, ancien, img, R.boite_du_dessin(img, *case)
 
 
-def petales(img, boite, part=0.56):
-    """Le magnolia : ses pétales blancs, enclos dans les feuilles, passeraient pour des jours ; ceux de la ramure
-    (`part` de la hauteur, depuis le haut) prennent un blanc rosé, sous le seuil du fond."""
-    a = np.asarray(img).copy()
-    x0, y0, x1, y1 = boite
-    c = a[y0:y0 + round((y1 - y0) * part), x0:x1]
-    clair = c.min(axis=2) >= 205
-    dehors = depuis_le_bord(clair)
-    c[clair & ~dehors] = np.minimum(c[clair & ~dehors], (244, 214, 220))
-    return Image.fromarray(a, 'RGB')
-
-
-def sans_blanc(im, seuil=222):
-    """Un feuillage sans le blanc du fond vu au travers (les pixels presque blancs, et ceux, pâles et gris, qui les
-    touchent)."""
-    a = np.asarray(im).copy()
-    mn, mx = a[..., :3].min(axis=2).astype(int), a[..., :3].max(axis=2).astype(int)
-    blanc = (mn >= seuil) & (a[..., 3] > 0)
-    a[blanc] = 0
-    for _ in range(2):
-        vide = np.pad(a[..., 3] == 0, 1, constant_values=True)
-        bord = vide[:-2, 1:-1] | vide[2:, 1:-1] | vide[1:-1, :-2] | vide[1:-1, 2:]
-        a[bord & (mn >= 135) & (mx - mn < 45)] = 0
-    return Image.fromarray(a, 'RGBA')
-
-
 def dessus_du_frigo(im):
     """Le réfrigérateur : son dessus, blanc sur le fond blanc de Gemini, est parti avec le fond ; il est repeint."""
     a = np.asarray(im).copy()
@@ -179,13 +158,12 @@ def paillasse_du_sol(img, boite):
     out.save(chemin, optimize=True)
 
 
-def saule_de_l_ile(img, boite, nom):
+def saule_de_l_ile(saule):
     """Le saule de l'île prend le dessin du saule d'ornement (64 × 80 px de jeu), et le même retourné : les originaux
     de scripts/carte/vegetation.py, à la définition du jeu et HD_K = 4 fois plus fins (l'image revenue de Gemini a deux
     pixels par pixel du jeu : chacun en fait 2 × 2)."""
     ici = os.path.join(RACINE, 'scripts', 'carte', 'originaux')
-    jeu = sans_blanc(R.reduit(img, boite, 64, 80, nom))
-    fin = sans_blanc(R.reduit(img, boite, 128, 160, nom))
+    jeu, fin = D.reduit(*saule, 64, 80), D.reduit(*saule, 128, 160)
     fin = fin.resize((256, 320), Image.NEAREST)
     pied = np.nonzero(np.asarray(jeu)[-3, :, 3])[0]
     x = int(round(pied.mean()))
@@ -206,11 +184,9 @@ def main():
     for nom, ancien, img, boite in cases():
         z = K * AGRANDIS.get(nom, 1)
         w, h = round(ancien.width * z), round(ancien.height * z)
-        if nom == 'ornement_magnolia':
-            img = petales(img, boite)
-        neuf = R.reduit(img, boite, w, h, nom)
-        if nom in ('ornement_magnolia', 'ornement_saule_pleureur'):
-            neuf = sans_blanc(neuf)
+        # (les arbres : détourés au pixel, detourage.py ; les fleurs du magnolia, en haut, sont blanches)
+        arbre = D.arbre(img, boite, FLEURS.get(nom, 0), PALES.get(nom, ()), TROUS.get(nom, ())) if nom.startswith('ornement_') else None
+        neuf = D.reduit(*arbre, w, h) if arbre else R.reduit(img, boite, w, h, nom)
         if nom == 'refrigerateur':
             neuf = dessus_du_frigo(neuf)
         if nom in REPEINTS:
@@ -221,7 +197,7 @@ def main():
         if nom == 'paillasse':
             paillasse_du_sol(img, boite)
         if nom == 'ornement_saule_pleureur':
-            saule_de_l_ile(img, boite, nom)
+            saule_de_l_ile(arbre)
         faits.append((nom, ancien, neuf))
     if '--apercu' in sys.argv:
         dest = sys.argv[sys.argv.index('--apercu') + 1]

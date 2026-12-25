@@ -472,6 +472,26 @@ function etalEnCoffreCommun(state) {
   }
 }
 
+// La lanterne scintillante a quitté le jeu : celles d'une partie d'avant, posées (en bas, à l'étage, en plan), rangées,
+// commandées ou promises, deviennent des réverbères, l'autre bloc qui éclaire la nuit. L'île et le monde (des tableaux
+// de cases, sans objets) ne se parcourent pas.
+const LANTERNE = 'lanterne', REVERBERE = 'candelabre';
+export function lanternesEnReverberes(state) {
+  const voir = (o) => {
+    for (const k of Object.keys(o)) {
+      if (o === state && (k === 'carte' || k === 'monde')) continue;
+      if (o[k] === LANTERNE) o[k] = REVERBERE;
+      else if (o[k] && typeof o[k] === 'object' && !ArrayBuffer.isView(o[k])) voir(o[k]);
+    }
+    if (!Array.isArray(o) && LANTERNE in o) {
+      const a = o[LANTERNE], b = o[REVERBERE];
+      o[REVERBERE] = Array.isArray(a) && Array.isArray(b) ? [...b, ...a] : typeof a === 'number' && typeof b === 'number' ? a + b : b === undefined ? a : b;
+      delete o[LANTERNE];
+    }
+  };
+  voir(state);
+}
+
 export function reparerPartie(old) {
   const state = old && typeof old === 'object' && !Array.isArray(old) ? old : {};
   const seed = Number.isInteger(state.rngSeed) && state.rngSeed >= 0 ? state.rngSeed : 1;
@@ -480,6 +500,7 @@ export function reparerPartie(old) {
   // copiées, jamais prêtées)
   const depart = modeleDepart || (modeleDepart = createInitialState(seed, { sansFerme: true }));
   if (!state.carte || typeof state.carte !== 'object' || Array.isArray(state.carte)) state.carte = { graine: graineDeLaPartie({ rngSeed: seed }) };
+  lanternesEnReverberes(state);
   // (le manteau chaud, retiré avant que la réparation n'oublie les objets inconnus ; son tissu rendu à la fin)
   const manteaux = retirerManteaux(state);
   const remis = new Set();

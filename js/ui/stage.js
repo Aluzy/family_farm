@@ -79,7 +79,7 @@ import { countWithSilo } from '../engine/animals.js';
 import { countItem } from '../engine/inventory.js';
 import { ramassables } from '../engine/atelier.js';
 import { papiersVisibles } from '../engine/papiers.js';
-import { blocAt, blocsPoses, blocsDessusPoses, conseilsPieces, couchages, enLot, etatEcurie, etatEtable, etatMoulin, etatPoulailler, fenetresPosees, genrePiece, hauteurPile, hauteursPosees, mesuresMeuble, piecesCloses, rehaussesPosees, sensBloc, serreMurs, serrePlaces, solsPoses, tableSous, couleursVariante, varianteBloc } from '../engine/blocs.js';
+import { blocAt, blocsPoses, blocsDessusPoses, conseilsPieces, couchages, enLot, etatEcurie, etatEtable, etatMoulin, etatPoulailler, fenetresPosees, genrePiece, hauteurPile, hauteursPosees, mesuresMeuble, piecesCloses, rehaussesPosees, sensBloc, serreMurs, serrePlaces, solsPoses, tableSous, couleursVariante, varianteBloc, nomVariante, variantesBloc } from '../engine/blocs.js';
 import { buildChipHtml, meubleModele, niveauBati, niveauRang, deplacable, deplacePossible, pipetteSorte, traceInfo, tracePosable, vueLibre, vueMeuble } from './chantier.js';
 import {
   dessusEtage, escaliers, escaliersEtage, etage2Emprise, etageBlocs, etageEmprise, fenetresEtage, fenetresHautes,
@@ -968,6 +968,19 @@ export function lieuDuPerso() {
 // null, la scène le fait comme avant. Rien à faire : le texte de la petite bulle qu'elle pose
 // au-dessus de la case, à la place de l'ancienne fenêtre de la zone (qui s'ouvre maintenant d'un
 // appui long, des notifications et de la puce d'objectif).
+// Le nom d'un meuble touché (js/carte/ferme/bulle-meuble.js) : celui du bloc `sorte` (ou de l'image de ce qui est posé sur
+// une table, au mur) de la case `c`, au niveau `n`, et sa couleur s'il est repeint ; '' : un mur, un sol, une porte, une
+// barrière, un escalier.
+function nomMeuble(sorte, c, n = 0) {
+  const B = DATA.ATELIER.BLOCS, dessin = sorte.replace(/^meuble(hd)?_/, '');
+  const k = B[sorte] ? sorte : Object.keys(B).find((x) => B[x].meuble === dessin), b = k && B[k];
+  if (!b || b.mur || b.porte || b.sol || b.ferme || b.pavage || b.pasJaponais || b.cloture || b.portail || b.escalier || b.pont || b.semis || b.arbre || b.massif) return '';
+  const v = variantesBloc(k).length ? (n ? varianteEtage(state, c, n) : varianteBloc(state, c)) : null;
+  // (« Canapé rouge », « Chaise peinte en bleu », « Table en noyer »)
+  const couleur = v ? nomVariante(k, v) : '';
+  return couleur ? `${b.nom} ${/^(noyer|bois)/.test(couleur) ? 'en ' : ''}${couleur}` : b.nom;
+}
+
 function stageParcelle(id) {
   const p = findPlot(state, id);
   if (!p) return null;
@@ -1145,7 +1158,7 @@ export function renderStage(etale = false) {
     el.hidden = false;
     // Ne pas laisser un plantage de Phaser empêcher de jouer : repli sur la liste classique.
     try {
-      if (!FarmStage.mount(el, enLigneSurLaFerme({ act: stageAct, onView: stageOnView, pickup: stagePickup, collect: stageCollect, aide: stageAide, marche: stageMarche, region: stageRegion, ici: stageIci, parcelle: stageParcelle, trace: { info: traceInfo, posable: tracePosable, lot: (f) => enLot(state, f), pipette: pipetteSorte, deplacable, deplacePossible }, portComptoir: portComptoirDepuisCarte, compagnonTouche, villageois: villageoisDepuisCarte, positionGardee, positionNoter, ileDepart, invites: invitesDepuisCarte, regionTuiles: MONDE.REGION, chop: chopFromStage, recolte: mondeFromStage, mine: mineFromStage, caillou: caillouFromStage, semer: semerFromStage, recolter: recolterFromStage, gestePossible: gesteFromStage, scythe: scytheFromStage, scytheAround: scytheAroundFromStage, fish: fishFromStage, ramasser: ramasserFromStage, morceau: morceauFromStage, verser: verserFromStage, puiser: puiserFromStage, verserGrain: verserGrainFromStage, verserChaine: verserChaineFromStage, chaineAide: ouvrirDiagnosticChaine, bacTouche, bacRecolter, galop: galopDepuisCarte, massifTouche, massifCueillir, botte: botteFromStage, asleep: asleepFromStage, icone: (item) => (DATA.OBJETS[item] ? DATA.OBJETS[item].icone : item === 'arrose' ? '💧' : ''), base: 'assets/', crops: cropSprites(), carte: farmMap(state), monde: mondeDeLaCarte() }))) { stageBroken = true; if (window.Chargement) window.Chargement.fini(); }
+      if (!FarmStage.mount(el, enLigneSurLaFerme({ act: stageAct, onView: stageOnView, pickup: stagePickup, collect: stageCollect, aide: stageAide, marche: stageMarche, region: stageRegion, ici: stageIci, parcelle: stageParcelle, nomMeuble, trace: { info: traceInfo, posable: tracePosable, lot: (f) => enLot(state, f), pipette: pipetteSorte, deplacable, deplacePossible }, portComptoir: portComptoirDepuisCarte, compagnonTouche, villageois: villageoisDepuisCarte, positionGardee, positionNoter, ileDepart, invites: invitesDepuisCarte, regionTuiles: MONDE.REGION, chop: chopFromStage, recolte: mondeFromStage, mine: mineFromStage, caillou: caillouFromStage, semer: semerFromStage, recolter: recolterFromStage, gestePossible: gesteFromStage, scythe: scytheFromStage, scytheAround: scytheAroundFromStage, fish: fishFromStage, ramasser: ramasserFromStage, morceau: morceauFromStage, verser: verserFromStage, puiser: puiserFromStage, verserGrain: verserGrainFromStage, verserChaine: verserChaineFromStage, chaineAide: ouvrirDiagnosticChaine, bacTouche, bacRecolter, galop: galopDepuisCarte, massifTouche, massifCueillir, botte: botteFromStage, asleep: asleepFromStage, icone: (item) => (DATA.OBJETS[item] ? DATA.OBJETS[item].icone : item === 'arrose' ? '💧' : ''), base: 'assets/', crops: cropSprites(), carte: farmMap(state), monde: mondeDeLaCarte() }))) { stageBroken = true; if (window.Chargement) window.Chargement.fini(); }
     } catch (err) {
       stageBroken = true;
       if (window.Chargement) window.Chargement.fini();

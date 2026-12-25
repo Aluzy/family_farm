@@ -145,7 +145,7 @@ export function tableauGestes(state) {
 }
 
 /**
- * Les gestes de l'outil en main (le médaillon du bandeau) : { outil, nom, icone, reste, max } ; la houe si l'outil en
+ * Les gestes de l'outil en main (la jauge rouge du HUD) : { outil, nom, icone, reste, max } ; la houe si l'outil en
  * main n'a pas de compteur.
  * @param {object} state
  */

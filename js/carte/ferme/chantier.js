@@ -63,14 +63,14 @@
   }
 
   // les blocs qui éclairent la nuit (stepLanterns) : leurs réglages sont BLOCS_CARTE[sorte]
-  const LUMIERES = ['lanterne', 'candelabre'];
+  const LUMIERES = ['candelabre'];
   // De combien de px l'image d'un bloc est remontée dans sa case (le réverbère : BLOCS_CARTE.candelabre.pied).
   const piedBloc = (sorte) => (BLOCS_CARTE[sorte] && BLOCS_CARTE[sorte].pied) || 0;
   F.piedBloc = piedBloc;
 
   // la matière d'un bloc, pour le bruit de sa pose (js/son.js : pose_bois, pose_pierre, pose_metal)
   function matiereBloc(sorte) {
-    if (/lanterne|candelabre|panneau|batterie|fer|station|botteleuse|entonnoir|cuisiniere|vitr|convoyeur/.test(sorte)) return 'metal';
+    if (/candelabre|panneau|batterie|fer|station|botteleuse|entonnoir|cuisiniere|vitr|convoyeur/.test(sorte)) return 'metal';
     if (/pierre|brique|four|meule|puits|silo|dalle|paves|carrelage|marbre|mosaique|tomettes/.test(sorte)) return 'pierre';
     return 'bois';
   }
@@ -706,10 +706,9 @@
       }
     },
 
-    // Les lanternes scintillantes (BLOCS_CARTE.lanterne) et les réverbères (BLOCS_CARTE.candelabre,
-    // fiche 15) : éteints le jour ; quand la nuit tombe, ils s'allument, leurs deux images alternent
-    // au hasard (la lanterne scintille, la lueur du réverbère vacille) et chacun pose sa lumière
-    // dans le voile de l'heure (CarteKit.voile, eclaire : une flaque sur l'herbe, cyan ou chaude, et
+    // Les réverbères (BLOCS_CARTE.candelabre, fiche 15) : éteints le jour ; quand la nuit tombe, ils s'allument, leurs
+    // deux images alternent au hasard (leur lueur vacille) et chacun pose sa lumière
+    // dans le voile de l'heure (CarteKit.voile, eclaire : une flaque sur l'herbe, chaude, et
     // la lueur de la vitre), qui vacille un peu ; un petit halo par-dessus (WebGL).
     // Les surcouches animées d'un décor (C : BLOCS_CARTE.fontaine, l'eau qui coule ; BLOCS_CARTE.ornement, les
     // pétales qui tombent ; BLOCS_CARTE.sapin, ses guirlandes ; BLOCS_CARTE.citrouilles, la bougie ; BLOCS_CARTE.bulles, les bulles de la machine ; C.dessins, ou
@@ -723,12 +722,15 @@
         if (rang < 0) continue;
         if (!e.eau || !e.eau.active || e.eau.x !== e.img.x || e.eau.y !== e.img.y) {
           if (e.eau) e.eau.destroy();
-          e.eau = this.add.image(e.img.x, e.img.y, C.key, rang * C.images).setOrigin(0.5, 1).setDepth(e.img.depth + 0.01);
+          // (`fins` : un modèle au dessin fin, sa planche à lui, d'une seule rangée)
+          const f = C.fins && C.fins[e.dessin], fin = f && this.textures.exists(f.key) ? f : null;
+          e.eauRang = fin ? 0 : rang;
+          e.eau = this.add.image(e.img.x, e.img.y, (fin || C).key, e.eauRang * C.images).setScale(fin ? BLOCS_CARTE.hd.echelle : 1).setOrigin(0.5, 1).setDepth(e.img.depth + 0.01);
           e.eauT = Math.random() / C.fps; e.eauF = Math.floor(Math.random() * C.images);
           e.img.once('destroy', () => { if (e.eau) { e.eau.destroy(); e.eau = null; } });
         }
         if (!calme && (e.eauT -= dt) <= 0) { e.eauT = 1 / C.fps; e.eauF = (e.eauF + 1) % C.images; }
-        e.eau.setVisible(e.img.visible).setAlpha(e.img.alpha).setFrame(rang * C.images + (calme ? 0 : e.eauF));
+        e.eau.setVisible(e.img.visible).setAlpha(e.img.alpha).setFrame(e.eauRang * C.images + (calme ? 0 : e.eauF));
       }
     },
 
@@ -782,7 +784,7 @@
       }
       const out = this.lanternLights;
       out.length = 0;
-      const nuit = V.nuit, on = nuit > BLOCS_CARTE.lanterne.allume, calme = global.CarteKit.reduit();
+      const nuit = V.nuit, on = nuit > BLOCS_CARTE.soir.allume, calme = global.CarteKit.reduit();
       const Ph = global.Phaser, webgl = this.sys.renderer.type === (Ph && Ph.WEBGL);
       const haut = this.has(BLOCS_CARTE.hauts.key);
       // les lanternes et le phare du port de l'île (port-ile.js) : une lueur chaude le soir ; le phare, plus large,
@@ -805,9 +807,8 @@
       } else if (this.portIleVu && this.portIleVu.lumieres) for (const l of this.portIleVu.lumieres) if (l.phare) this.faisceauPhare(l, 0);   // (le jour : éteint)
       for (const e of list) {
         const L = BLOCS_CARTE[e.sorte];
-        // (son image éteinte ; le réverbère sans la planche des murs hauts : la lanterne éteinte,
-        // sans flammes, qui ne change pas d'image)
-        const eteinte = e.sorte === 'lanterne' ? BLOCS_CARTE.frames.lanterne : haut ? BLOCS_CARTE.hauts.candelabre : null;
+        // (son image éteinte)
+        const eteinte = haut ? BLOCS_CARTE.hauts.candelabre : null;
         if (e.phase == null) { e.phase = Math.random() * 7; e.flip = 0; e.k = 1; }
         if (!on) {
           if (eteinte !== null && e.img.frame.name !== eteinte) e.img.setFrame(eteinte);
@@ -1121,7 +1122,7 @@
       }
       // (le réverbère, deux blocs de haut : son image dans la planche des murs hauts, éteint ;
       // sans elle, la lanterne éteinte)
-      if (b.sorte === 'candelabre') return this.has(H.key) ? [H.key, H.candelabre] : [BLOCS_CARTE.key, BLOCS_CARTE.frames.lanterne];
+      if (b.sorte === 'candelabre') return [H.key, H.candelabre];
       const f = this.wallFrame(b, at, cols);
       // (une fenêtre, une paroi vitrée : prolongée par sa voisine de même sorte, à gauche, à
       // droite, si leurs faces se voient toutes deux)

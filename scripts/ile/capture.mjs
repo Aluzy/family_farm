@@ -172,6 +172,15 @@ if (opt('meubles', null)) {
     if (teinte) s.teintes[c] = teinte;
     if (sens) s.sens[c] = Number(sens);
   }
+  // (--verger dx,dy : à partir de là, un arbre de chaque espèce, prêt à être cueilli, tous les trois pas)
+  if (opt('verger', null)) {
+    const [dx, dy] = opt('verger').split(',').map(Number);
+    Object.keys(E.DATA.VERGER.ARBRES).forEach((espece, k) => {
+      const t = E.planterArbre(s, espece, s.monde.ici + (dy + 4 * Math.floor(k / 3)) * n + dx + 4 * (k % 3));
+      t.plantee = s.day - 30;
+      t.fruits = true;
+    });
+  }
   // (--papier dx,dy:motif : la pièce close de cette case, tapissée)
   if (opt('papier', null)) {
     const [ou, motif] = opt('papier').split(':');

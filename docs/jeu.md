@@ -156,7 +156,7 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 - **De plus** : l'équipement
   (`EQUIPEMENT.PIECES[].gestes`, `tous`) et les compétences (niveaux 3 et 7 : une action de plus aux outils de la
   compétence, § 16 F20). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
-- L'anneau des jauges, autour du médaillon (§ 12, l'écran), montre les gestes de l'outil en main ; le détail (« ✋ Les gestes
+- La jauge rouge de l'enseigne du joueur (§ 12, l'écran) montre les gestes de l'outil en main ; le détail (« ✋ Les gestes
   du jour ») les montre tous.
 
 ### 3.3 La famille, le repas, le bonheur
@@ -361,6 +361,8 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 - **Le verger** (`js/engine/orchard.js`, `VERGER`) : pommier, poirier, cerisier, abricotier, pêcher, plantés sur des
   emplacements ; 4 stades (`NUITS_STADE` = 5 nuits chacun), premiers fruits à la 15ᵉ nuit (`MATURITE`), puis
   `FRUITS` (6) toutes les `PERIODE` (3) nuits. Les fruits attendent sur l'arbre ; on les cueille.
+  **L'arbre prêt porte l'icône de son fruit** (celle de l'inventaire, réduite ; `scripts/verger/arbres.py`), six par arbre,
+  les fruitiers de l'île et le châtaignier aussi : on voit de loin ce qui se cueille.
 - **Les bacs à fleurs** (`js/engine/bacs.js`, `BACS`, `data/meubles.json`) : rond, carré, long ; une fleur des
   colorants y fleurit en 3 nuits, sans arrosage, se fauche (2 à 3 fleurs) et refleurit.
 - **Les ruches** (`js/engine/ruches.js`) : les abeilles butinent les fleurs proches ; du miel à ramasser.
@@ -641,7 +643,8 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 - **S'asseoir** (`js/engine/sieges.js`, `js/carte/ferme/sieges.js`) : sur tout ce qui est fait pour (chaises, tabourets,
   fauteuil, bancs, canapés, tables vendues avec leurs sièges ; data/recipes.json `siege` : combien de places), dehors,
   dedans et à l'étage. Un appui : le personnage va à la place libre la plus proche du doigt et y reste jusqu'au prochain
-  appui ailleurs. Un banc du commerce tient deux personnes, un canapé deux ou trois, côte à côte. Les villageois passent
+  appui ailleurs. Assis, il regarde où regarde le siège : tourné vers nous ou de profil, il est dessiné devant ; de dos, il
+  est derrière le dossier, sa tête et ses épaules dépassent. Un banc du commerce tient deux personnes, un canapé deux ou trois, côte à côte. Les villageois passent
   la soirée assis chez eux s'il y a une place (le canapé d'abord, les chaises de la table en dernier), sinon debout.
 - **La boîte aux lettres d'une maison du village** (`js/ui/foyer-village.js`, `js/engine/foyer-village.js`) : un appui
   dessus, ou « 📬 Sa maison » sur la fiche d'un villageois, ouvre son foyer (« Maison de Gaston », « Chez Gaston et
@@ -1374,14 +1377,21 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
 - **ESLint et Prettier** (C11) : le code neuf les passe (`npm run lint`, `npm run format`) ; un fichier qui rejoint la
   vérification s'ajoute à `NOUVEAUX` d'`eslint.config.js` et à `.prettierignore`.
 - **Le dessin** : la vue de haut à 45° et ses règles (`CLAUDE.md`).
-- **L'écran** (`js/ui/stage-windows.js`, `css/jeu.css`, `scripts/icones/hud.py`) :
-  - en haut à gauche, le médaillon du joueur (son portrait, l'anneau doré de l'XP, l'étoile du niveau) dans **un
-    deuxième anneau qui porte les trois jauges**, chacune sur son arc : ❤️ les gestes de l'outil en main (rouge), ⚡ les
-    gestes que le niveau ajoute (bleu), 😊 le bonheur de la famille (vert) ; à côté, les pièces. La carte est un quart
-    plus petite que le hublot (`--hud-px-carte`) ;
-  - en haut à droite, le hublot de l'heure, le jour et le mois ;
-  - **les notifications en pastilles** (`js/ui/toasts.js`) : chaque notification paraît en pastille ronde sous l'anneau des
-    jauges (le disque des notifications, son icône, un point de la couleur de sa sorte : vert réussite, bleu info, rouge
+- **L'écran** (`js/ui/stage-windows.js`, `css/jeu.css` ; `scripts/ui/hud_bois.py`, `scripts/icones/hud.py`) : des
+  enseignes de bois pendues en haut de l'écran, à la même taille des deux côtés (`--hud-px`) :
+  - en haut à gauche, l'enseigne du joueur : son portrait en buste dans sa fenêtre, l'étoile du niveau et la barre dorée
+    de l'XP, **les trois jauges** : ❤️ les gestes de l'outil en main (rouge), ⚡ les gestes que le niveau ajoute (bleu),
+    😊 le bonheur de la famille (vert) ; dessous, pendue à l'enseigne, la planchette des pièces ;
+  - en haut à droite, **la lune, au centre du jeu** : un grand hublot de laiton, la lune du jour dans sa phase (une
+    image par jour de la lunaison ; sa part dans l'ombre reste visible en plein jour) sur le ciel de l'heure ; quatorze
+    clous sur le cercle, un par jour de la lunaison (aujourd'hui allumé, les deux de la pleine lune cernés de blanc) ;
+    dessous, l'heure, le jour et le mois. Un appui ouvre le calendrier ;
+  - **la bulle d'un meuble** (`js/carte/ferme/bulle-meuble.js`) : un appui sur un meuble ou un objet posé (au sol, sur
+    une table, au mur, à l'étage) écrit son nom au-dessus de lui, sans cadre, avec une petite flèche, et sa couleur s'il
+    est repeint (« Canapé rouge ») ; il s'efface seul en deux secondes. Un siège : on s'y assoit aussi. Ce qui ouvre sa
+    fenêtre ou dit déjà sa phrase (un four, un coffre, un bac à fleurs) n'en a pas ;
+  - **les notifications en pastilles** (`js/ui/toasts.js`) : chaque notification paraît en pastille ronde sous l'enseigne
+    du joueur (le disque des notifications, son icône, un point de la couleur de sa sorte : vert réussite, bleu info, rouge
     alerte, or repas et lettre), au plus trois, et reste 3 secondes. Un appui l'ouvre : son texte, dans l'étiquette
     d'avant, sous la rangée (au moins 6 secondes) ; un autre la referme. Si elle mène à un menu, un appui sur son texte y
     va. Les lecteurs d'écran lisent le texte dès qu'elle paraît ;

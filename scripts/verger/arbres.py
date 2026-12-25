@@ -13,7 +13,7 @@
 #   3 + 4i     arbre      le feuillu, feuillage de l'espèce
 #   4 + 4i     en fleur   le même, semé de fleurs de la couleur de l'espèce ; le cerisier est
 #                         tout rose (son feuillage passe sur une rampe de roses), sauf le tronc
-#   5 + 4i     en fruits  le même, de petits fruits sur le feuillage
+#   5 + 4i     en fruits  le même, prêt à être cueilli : l'icône de son fruit dans l'inventaire, posée sur le feuillage
 # js/carte/ferme/config.js (ORCHARD_FRAMES, ORCHARD_ESPECES) suit cet ordre.
 # Les pixels restent à l'échelle de la carte : aucun dessin n'est agrandi.
 import colorsys
@@ -28,34 +28,38 @@ from pixel import ASSETS, ROOT, apercu, hasard  # noqa: E402
 CASE = 80
 ARBRE = os.path.join(ROOT, 'scripts', 'carte', 'originaux', 'arbre_feuillu.png')
 CONTOUR = (7, 25, 6)
+# les fruits de l'arbre prêt : l'icône de l'inventaire, à HAUT_FRUIT px de haut ; leurs places, en parts de la largeur de
+# l'arbre et de la hauteur de son houppier (HOUPPIER px) : six, le compte d'une récolte (data/crops.json VERGER.FRUITS)
+HAUT_FRUIT, HOUPPIER = 11, 46
+FRUITS = [(0.5, 0.17), (0.22, 0.36), (0.78, 0.38), (0.5, 0.5), (0.26, 0.7), (0.74, 0.74)]
 
 # Chaque espèce : le feuillage (dteinte en degrés, facteurs de saturation et de luminosité), ses
-# fleurs (couleurs : pétale clair, pétale, cœur) et ses fruits (petit dessin : lettres → couleurs).
+# fleurs (couleurs : pétale clair, pétale, cœur) et son fruit (son icône dans l'inventaire).
 ESPECES = {
     'pommier': {
+        'fruit': 'pomme',
         'feuilles': (0, 1.0, 1.0),
         'fleurs': [(255, 246, 248), (246, 196, 210), (236, 214, 92)],
-        'fruit': ['.r.', 'rhR', 'RRd'], 'couleurs': {'r': (214, 40, 40), 'h': (255, 150, 140), 'R': (168, 24, 30), 'd': (110, 14, 20)},
     },
     'poirier': {
+        'fruit': 'poire',
         'feuilles': (-8, 0.92, 1.06),
         'fleurs': [(255, 255, 250), (238, 240, 232), (196, 70, 90)],
-        'fruit': ['.y.', 'yhY', 'yYY', 'dd.'], 'couleurs': {'y': (246, 222, 64), 'h': (255, 250, 180), 'Y': (214, 176, 36), 'd': (128, 92, 20)},
     },
     'cerisier': {
+        'fruit': 'cerise',
         'feuilles': (10, 1.05, 0.9),
         'rose': [(92, 30, 58), (150, 52, 92), (204, 92, 136), (234, 140, 176), (250, 186, 210), (255, 222, 236)],
-        'fruit': ['r.r', 'hRR', 'Rd.'], 'couleurs': {'r': (190, 20, 40), 'h': (255, 120, 120), 'R': (140, 10, 30), 'd': (80, 6, 18)},
     },
     'abricotier': {
+        'fruit': 'abricot',
         'feuilles': (-14, 1.0, 1.04),
         'fleurs': [(255, 248, 240), (250, 222, 214), (220, 120, 60)],
-        'fruit': ['.o.', 'ohO', 'OOd'], 'couleurs': {'o': (244, 150, 40), 'h': (255, 214, 120), 'O': (214, 112, 24), 'd': (150, 70, 14)},
     },
     'pecher': {
+        'fruit': 'peche',
         'feuilles': (16, 0.88, 0.98),
         'fleurs': [(255, 178, 214), (232, 92, 156), (150, 30, 80)],
-        'fruit': ['.p.', 'phP', 'PRd'], 'couleurs': {'p': (250, 170, 110), 'h': (255, 220, 170), 'P': (226, 104, 86), 'R': (196, 52, 60), 'd': (140, 40, 40)},
     },
 }
 
@@ -139,14 +143,28 @@ def avec_fleurs(im, esp, graine):
     return out
 
 
-def avec_fruits(im, esp, graine):
-    out = im.copy()
-    px = out.load()
-    for x, y in places(im, 11, graine, marge=1, ecart=7):
-        for dy, rang in enumerate(esp['fruit']):
-            for dx, ch in enumerate(rang):
-                if ch != '.':
-                    px[x + dx, y + dy] = esp['couleurs'][ch] + (255,)
+def icone_fruit(nom, h=HAUT_FRUIT):
+    """L'icône du fruit dans l'inventaire (assets/icones/hd_<fruit>.png), réduite à `h` px de haut par moyenne ; un liseré
+    sombre la détache des feuilles."""
+    im = Image.open(os.path.join(ASSETS, 'icones', f'hd_{nom}.png')).convert('RGBA')
+    im = im.crop(im.getbbox())
+    # (les couleurs prémultipliées : la moyenne ne tire pas vers le vide)
+    im = im.convert('RGBa').resize((max(1, round(im.width * h / im.height)), h), Image.BOX).convert('RGBA')
+    plein = im.getchannel('A').point(lambda a: 255 if a >= 128 else 0)
+    im.putalpha(plein)
+    out = Image.new('RGBA', (im.width + 2, im.height + 2), (0, 0, 0, 0))
+    for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
+        out.paste(CONTOUR + (255,), (dx, dy), plein)
+    out.alpha_composite(im, (1, 1))
+    return out
+
+
+def avec_fruits(im, fruit):
+    """L'arbre prêt : l'icône de son fruit, à chaque place de FRUITS (le milieu, en parts du houppier)."""
+    out, ic = im.copy(), icone_fruit(fruit)
+    x0, y0, x1, _ = im.getbbox()
+    for u, v in FRUITS:
+        out.alpha_composite(ic, (round(x0 + u * (x1 - x0) - ic.width / 2), round(y0 + v * HOUPPIER - ic.height / 2)))
     return out
 
 
@@ -186,7 +204,7 @@ def planche():
         if 'rose' in esp:
             # des fleurs plus claires semées sur le rose, pour qu'il pétille
             fleur = avec_fleurs(fleur, {'fleurs': [esp['rose'][-1], esp['rose'][-2], (236, 214, 92)]}, 11 + i)
-        cases += [foot(arbuste(arbre)), foot(arbre), foot(fleur), foot(avec_fruits(arbre, esp, 31 + i))]
+        cases += [foot(arbuste(arbre)), foot(arbre), foot(fleur), foot(avec_fruits(arbre, esp['fruit']))]
     sheet = Image.new('RGBA', (CASE * len(cases), CASE), (0, 0, 0, 0))
     for i, im in enumerate(cases):
         sheet.alpha_composite(im, (i * CASE, 0))

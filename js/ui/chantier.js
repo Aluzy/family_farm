@@ -616,7 +616,7 @@ export function pipetteSorte(c) {
   return s && SORTES().includes(s) ? s : null;
 }
 // Déplacer un bloc posé (js/farm-stage.js) : un glissement parti d'un meuble ou d'un bloc seul (la
-// lanterne, le four, la ruche… : pas un mur, une porte, un sol, une barrière, le silo, qui se
+// ruche, le four, un réverbère… : pas un mur, une porte, un sol, une barrière, le silo, qui se
 // tracent et se gomment) l'emporte jusqu'où on le lâche. Au sol et sur l'étage. Pour la carte :
 // { sorte, ancre (sa case d'ancrage) } ou null.
 export function deplacable(c) {

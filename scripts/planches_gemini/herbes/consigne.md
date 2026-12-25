@@ -26,7 +26,10 @@ The species, so that each one is recognisable at a glance:
 - Salicorne: samphire, jointed green stems with red tips.
 
 Draw nothing outside the objects (no ground, no shadow on the ground); keep the grid, the cell borders and the labels
-exactly where they are; plain pure white background (#FFFFFF). Nothing touches the cell borders.
+exactly where they are; the background is plain pure magenta
+(#FF00FF), one flat color, no gradient and no glow: keep it everywhere around the objects AND in every gap seen through
+them (between two branches, two legs, two planks), with a sharp edge. Never use that magenta, nor a magenta reflection,
+in a drawing. Nothing touches the cell borders.
 
 ## Après la génération
 Déposer l'image ici sous le nom `retour.jpg` (ou `.png`).

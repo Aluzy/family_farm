@@ -32,9 +32,9 @@ ecouterJournal((type, donnees) => tel('game', type, donnees));
 
 // F0-7 : les gestes de la création (Telemetry.creation), d'après les commandes réussies (js/ui/commandes.js).
 // Un objet : un bloc posé (en bas ou à l'étage) qui n'est ni un mur, ni une porte, ni un sol (l'onglet
-// Bâtir) ; une décoration : un meuble, un bloc du Jardin, une lanterne ou un candélabre ; un meuble tourné :
+// Bâtir) ; une décoration : un meuble, un bloc du Jardin, un réverbère ; un meuble tourné :
 // l'outil ↻ sur un meuble.
-const LUMIERES = new Set(['lanterne', 'candelabre']);
+const LUMIERES = new Set(['candelabre']);
 export function telCommande(type, args, r) {
   if (!r || !r.ok) return;
   const A = DATA.ATELIER.BLOCS;

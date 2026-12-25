@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Trois planches de plus à faire dessiner par Gemini (nano banana), chacune avec sa consigne (consigne.md, à côté) :
 
-  mobilier/   le mobilier du dehors : les lampadaires, les bacs à plantes, les bancs publics, les coffres (celui de la
+  mobilier/   le mobilier du dehors : le réverbère, les bacs à plantes, les bancs du jardin, les coffres (celui de la
               maison, le coffre commun), les barrières et leur portail, le nichoir (le bloc du poulailler) et la
-              mangeoire (le bloc de l'étable) ;
-  arbres/     les arbres de l'île, sans aucun fruit (les fruitiers aussi) ; sur une seconde page, les fruits et les
-              fleurs, seuls, que le jeu posera sur leur feuillage ;
+              mangeoire (le bloc de l'étable) ; pas ce que Gemini a déjà dessiné (le lampadaire de la maison, le banc
+              public) ;
+  arbres/     les arbres de l'île, sans aucun fruit (les fruitiers aussi : le jeu pose l'icône du fruit sur l'arbre
+              prêt, js/carte/ferme) ;
   herbes/     les herbes qui se récoltent (à la faux, à la main).
+
+Le fond est magenta (#FF00FF) : aucun dessin n'a cette couleur, le détourage du retour est exact (detourage.py).
 
     python3 scripts/planches_gemini/planches_dehors.py
 
@@ -16,7 +19,15 @@ import os
 
 from PIL import Image
 
-from planches import ASSETS, ICI, coller, ecrire, grille, pointilles
+import numpy as np
+
+import detourage
+import retour_hd
+from planches import ASSETS, ICI, MAGENTA, coller, ecrire, grille as grille_blanche, pointilles
+
+
+def grille(*a, **k):
+    return grille_blanche(*a, **{'fond': MAGENTA, **k})
 
 
 def ouvrir(f):
@@ -75,23 +86,20 @@ def planche_mobilier():
     bac = lambda i, l: serre(bacs.crop((i * 32, 0, i * 32 + l, 24)))   # noqa: E731
     n = bacs.width // 32 // 3
     cases = [
-        ('Lampadaire de la maison', ouvrir('meuble_lampadaire.png')),
         ('Réverbère de la ville', bloc(1337, 'murs_hauts.png', 16, 40)),
-        ('Lanterne sur son poteau', bloc(66)),
         ('Bac à plantes rond', bac(0, 16)),
         ('Bac à plantes carré', bac(n, 16)),
         ('Bac à plantes long', bac(2 * n, 32)),
         ('Banc de jardin', bloc(228)),
         ('Banc en rondins', bloc(233)),
         ('Banc de pierre', bloc(239)),
-        ('Banc public', ouvrir('meuble_banc_public.png')),
         ('Coffre de la maison', bloc(322)),
         ('Coffre commun du village, vide', ouvrir('meuble_coffre_commun_vide.png')),
         ('Coffre commun, garni', ouvrir('meuble_coffre_commun_garni.png')),
         ('Nichoir (bloc du poulailler)', bloc(9)),
         ('Mangeoire (bloc de l\'étable)', bloc(10)),
     ]
-    cases = [(nom, serre(im)) for nom, im in cases]
+    cases = [(nom, serre(sans_ombre(im))) for nom, im in cases]
     ch = max(im.height for _, im in cases) * K + 90
     haut = grille([a_dessiner(nom, im, K) for nom, im in cases], 5, 290, ch,
                   f'Le mobilier du dehors — à refaire (×{K} : {K} px d\'image pour 1 px du jeu, la même échelle pour tous)')
@@ -99,7 +107,7 @@ def planche_mobilier():
     bas = grille([a_dessiner('Barrières : un enclos (un côté, un angle, un poteau : les mêmes partout)', enc, K),
                   a_dessiner('Le même, un côté ouvert : la place du portail', serre(enclos(True)), K)],
                  2, haut.width // 2, enc.height * K + 90)
-    im = Image.new('RGBA', (haut.width, haut.height + bas.height), (255, 255, 255, 255))
+    im = Image.new('RGBA', (haut.width, haut.height + bas.height), MAGENTA)
     im.alpha_composite(haut)
     im.alpha_composite(bas, (0, haut.height))
     return im
@@ -127,51 +135,32 @@ def planche_arbres():
     grand = chene.resize((chene.width // 2, chene.height // 2), Image.NEAREST)
     cases = [
         ('Chêne', plante('feuillu')), ('Grand chêne', grand), ('Hêtre', plante('arbre_pre', 1)),
-        ('Bouleau', plante('bouleau')), ('Sapin', plante('sapin', 2)), ('Petit sapin', plante('sapin_nain', 2)),
+        ('Bouleau', plante('bouleau')), ('Sapin', plante('sapin', 2)), ('Petit sapin', plante('sapin_nain', 1)),
         ('Châtaignier (sans châtaignes)', plante('chataignier', 2)),
         ('Pommier (sans fruits)', fruitier(0)), ('Poirier (sans fruits)', fruitier(1)),
         ('Cerisier (sans fruits)', fruitier(2)), ('Abricotier (sans fruits)', fruitier(3)),
         ('Pêcher (sans fruits)', fruitier(4)),
     ]
-    return grille([a_dessiner(nom, serre(im), K) for nom, im in cases], 4, 420, 102 * K + 85,
+    return grille([a_dessiner(nom, serre(sans_ombre(im)), K) for nom, im in cases], 4, 420, 102 * K + 85,
                   f'Les arbres — à refaire, sans aucun fruit (×{K} : {K} px d\'image pour 1 px du jeu, la même échelle pour tous)')
 
 
-def planche_fruits():
-    """Les fruits et les fleurs, seuls, à poser sur le feuillage : vides, à remplir."""
-    K = 24
-    noms = [('Pomme rouge', 7, 7), ('Poire jaune', 6, 8), ('Deux cerises', 7, 7), ('Abricot', 6, 6), ('Pêche', 7, 7),
-            ('Bogue de châtaigne\nouverte', 8, 7),
-            ('Fleur de pommier\n(blanche et rose)', 6, 6), ('Fleur de poirier\n(blanche)', 6, 6),
-            ('Fleur de cerisier\n(rose)', 6, 6), ('Fleur d\'abricotier\n(blanc rosé)', 6, 6),
-            ('Fleur de pêcher\n(rose vif)', 6, 6)]
-    cases = []
-    for nom, w, h in noms:
-        def f(im, d, x, y, cw, ch, nom=nom, w=w, h=h):
-            bx, by = x + (cw - w * K) // 2, y + 16 + (8 - h) * K
-            for i in range(1, w):
-                d.line((bx + i * K, by, bx + i * K, by + h * K), fill=(236, 236, 236, 255))
-            for j in range(1, h):
-                d.line((bx, by + j * K, bx + w * K, by + j * K), fill=(236, 236, 236, 255))
-            pointilles(d, bx, by, bx + w * K, by + h * K)
-            ecrire(d, x, y + ch - 68, cw, f'{nom}\n{w} × {h} px', 15)
-        cases.append(f)
-    return grille(cases, 6, 230, 8 * K + 95, 'Les fruits et les fleurs des arbres, seuls — à remplir (chaque carreau : 1 px du jeu)')
-
-
 def references_arbres():
-    """Le style à suivre : les arbres d'ornement du jeu (le saule d'ornement deviendra le saule de l'île)."""
-    K = 6
-    noms = [('ornement_saule_pleureur', 'Saule d\'ornement'), ('ornement_erable_rouge', 'Érable rouge'),
-            ('ornement_magnolia', 'Magnolia'), ('ornement_cerisier_japon', 'Cerisier du Japon')]
+    """Le style à suivre : les arbres d'ornement, tels que Gemini les a rendus (a_refaire/retour_dehors_1.jpg), au pixel
+    près : le fond blanc seul est parti (detourage.py). Le saule d'ornement est déjà le saule de l'île."""
+    noms = {'ornement_saule_pleureur': "Saule d'ornement", 'ornement_erable_rouge': 'Érable rouge',
+            'ornement_magnolia': 'Magnolia', 'ornement_cerisier_japon': 'Cerisier du Japon'}
     cases = []
-    for n, nom in noms:
-        src = serre(ouvrir(f'meublehd_{n}.png'))
-        def f(im, d, x, y, w, h, src=src, nom=nom):
-            coller(im, src, x + 10, y + 10, w - 20, h - 55, k=K // 2)
+    for n, _ancien, img, boite in retour_hd.cases():
+        if n not in noms:
+            continue
+        rgb, masque = detourage.arbre(img, boite, retour_hd.FLEURS.get(n, 0), retour_hd.PALES.get(n, ()), retour_hd.TROUS.get(n, ()))
+        src = serre(Image.fromarray(np.dstack([rgb, masque * 255]).astype(np.uint8), 'RGBA'))
+        def f(im, d, x, y, w, h, src=src, nom=noms[n]):
+            coller(im, src, x + 10, y + 10, w - 20, h - 55, k=3)
             ecrire(d, x, y + h - 34, w, nom)
         cases.append(f)
-    return grille(cases, 4, 340, 430, 'Le style à suivre (des arbres du jeu : ne pas les redessiner)')
+    return grille(cases, 4, 500, 590, 'Le style à suivre (des arbres du jeu : ne pas les redessiner)')
 
 
 # ---------- les herbes qui se récoltent ----------
@@ -199,7 +188,7 @@ def planche_herbes():
 
 def main():
     for dossier, fichiers in (('mobilier', {'gabarit': planche_mobilier}),
-                              ('arbres', {'gabarit_arbres': planche_arbres, 'gabarit_fruits': planche_fruits, 'references': references_arbres}),
+                              ('arbres', {'gabarit_arbres': planche_arbres, 'references': references_arbres}),
                               ('herbes', {'gabarit': planche_herbes})):
         os.makedirs(os.path.join(ICI, dossier), exist_ok=True)
         for nom, f in fichiers.items():

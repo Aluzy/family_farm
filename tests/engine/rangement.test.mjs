@@ -428,3 +428,29 @@ test('la poche à graines : les graines ont leurs cases à elles, un sac plein e
   addItem(s, 'graine_carotte', 48);
   assertEqual(countSac(s, 'graine_carotte'), 198, 'sa dernière pile se complète');
 });
+
+test('une ancienne partie : la lanterne scintillante, retirée du jeu, devient un réverbère partout', () => {
+  assert(
+    !DATA.OBJETS.lanterne && !DATA.ATELIER.BLOCS.lanterne && !DATA.ATELIER.RECETTES.lanterne,
+    'ni objet, ni bloc, ni recette',
+  );
+  const s = createNewGame(5, { nom: 'Essai' });
+  addItem(s, 'candelabre', 1);
+  s.inventaire.lanterne = [{ qty: 2, origin: 'produit' }];
+  s.blocs[1234] = 'lanterne';
+  s.etage = { ...(s.etage || {}), 1500: 'lanterne' };
+  s.niveauxHauts = { 2: { blocs: { 1600: 'lanterne' } } };
+  s.commun = { lots: { lanterne: [{ par: 'joueur', n: 3 }] }, avis: [] };
+  reparerPartie(s);
+  assertEqual(
+    [s.blocs[1234], s.etage[1500], s.niveauxHauts[2].blocs[1600]],
+    ['candelabre', 'candelabre', 'candelabre'],
+    'posées, à chaque niveau',
+  );
+  assertEqual(
+    [countItem(s, 'candelabre'), 'lanterne' in s.inventaire],
+    [3, false],
+    'dans le sac, avec les réverbères déjà là',
+  );
+  assertEqual([s.commun.lots.candelabre[0].n, 'lanterne' in s.commun.lots], [3, false], 'au coffre commun');
+});

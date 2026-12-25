@@ -147,8 +147,8 @@ test('la convivialité : chacune de ses causes, plafonnée', () => {
   assertEqual(D.blocs.map((b) => b.sorte).sort(), ['banc_jardin', 'banc_jardin', 'chaise_jardin', 'chaise_jardin', 'chaise_jardin', 'chaise_jardin', 'table_jardin']);
   assertEqual(cause(s, 'decor'), D.points * C.decor.POINTS);
   const d0 = cause(s, 'decor');
-  poser(s, 'lanterne', P.at(1, 3));
-  assertEqual(cause(s, 'decor'), d0 + VV.DECOR.SORTES.lanterne, 'une lanterne de plus');
+  poser(s, 'candelabre', P.at(1, 3));
+  assertEqual(cause(s, 'decor'), d0 + VV.DECOR.SORTES.candelabre, 'un réverbère de plus');
   // le score : la somme
   const r = reputationVocation(s, 'village');
   assertEqual(r.score, r.causes.reduce((t, c) => t + c.valeur, 0));

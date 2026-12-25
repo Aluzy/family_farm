@@ -37,6 +37,7 @@ const NOUVEAUX = [
   'scripts/labo-village/labo.mjs',
   'tests/engine/pavage.test.mjs',
   'js/carte/ferme/pavage.js',
+  'js/carte/ferme/bulle-meuble.js',
   'js/engine/echecs.js',
   'js/engine/billard.js',
   'js/engine/musique.js',

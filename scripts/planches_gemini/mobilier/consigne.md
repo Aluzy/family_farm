@@ -1,5 +1,7 @@
 # Consigne pour nano banana — le mobilier du dehors
 
+Le lampadaire de la maison et le banc public n'y sont pas : ils sont déjà des dessins de Gemini.
+
 Joindre, dans cet ordre :
 1. `gabarit.png` : les dessins à refaire, un par case ;
 2. le modèle de style : `scripts/carte/planches/commerces_mobilier.png` (ou `restaurant_decor.png`, au même endroit).
@@ -26,7 +28,10 @@ identical and every vertical section is identical, so that the pieces can be cut
 exactly where it is and the rails aligned with them. In the last cell, leave the opening empty.
 
 Draw nothing outside the objects (no ground, no shadow on the ground); keep the grid, the cell borders and the labels
-exactly where they are; plain pure white background (#FFFFFF). Nothing touches the cell borders.
+exactly where they are; the background is plain pure magenta
+(#FF00FF), one flat color, no gradient and no glow: keep it everywhere around the objects AND in every gap seen through
+them (between two branches, two legs, two planks), with a sharp edge. Never use that magenta, nor a magenta reflection,
+in a drawing. Nothing touches the cell borders.
 
 ## Après la génération
 Déposer l'image ici sous le nom `retour.jpg` (ou `.png`). Les vues de dos et de profil des bancs, les autres couleurs

@@ -602,7 +602,7 @@
       {
         "titre": "S'installer",
         "icone": "🏕️",
-        "recompense": { "objets": { "bac_carre": 2, "lanterne": 2 } },
+        "recompense": { "objets": { "bac_carre": 2, "candelabre": 1 } },
         "objectifs": [
           { "type": "maison", "cible": 1, "libelle": "Bâtir le foyer (une pièce close, une paillasse)", "unite": "" },
           { "type": "houe", "cible": 1, "libelle": "Fabriquer une houe à l'Atelier", "unite": "" },
@@ -668,7 +668,7 @@
       {
         "titre": "Un village de dix",
         "icone": "🏘️",
-        "recompense": { "plans": ["banc_pierre"], "objets": { "lanterne": 3 } },
+        "recompense": { "plans": ["banc_pierre"], "objets": { "candelabre": 2 } },
         "objectifs": [
           { "type": "villageois", "cible": 10, "libelle": "Installer 10 villageois", "unite": "" },
           { "type": "commerces", "cible": 2, "libelle": "Ouvrir 2 commerces", "unite": "" },
@@ -741,7 +741,7 @@
       "cassé, sa case se libère), ni dans l'emprise du port (le port, ses abords et une marge : la halle, le quai, la",
       "cale) ou d'un hameau (son cadre), ni sur une région de l'île que la page n'a pas encore dessinée."
     ],
-    "DEHORS": ["chemin", "sol_pas_ardoise", "sol_pas_pierre", "sol_pas_bois", "lanterne", "candelabre", "pont_planches",
+    "DEHORS": ["chemin", "sol_pas_ardoise", "sol_pas_pierre", "sol_pas_bois", "candelabre", "pont_planches",
       "barriere", "barriere_blanche", "barriere_rouge", "barriere_grise", "barriere_chene", "barriere_verte", "barriere_lavande",
       "banc_jardin", "banc_rondins", "banc_pierre"],
     "//CHEMIN": [
@@ -1020,7 +1020,7 @@
       "BONHEUR": { "adore": 6, "aime": 3, "besoin": 4 },
       "BESOINS": {
         "vetement": ["gants_travail", "salopette", "chapeau_paille", "tablier", "bottes"],
-        "meuble": ["meuble_chaise", "meuble_chevet", "meuble_table_basse", "meuble_tapis_1", "meuble_tapis_2", "meuble_tapis_3", "meuble_commode", "meuble_bibliotheque", "lanterne"],
+        "meuble": ["meuble_chaise", "meuble_chevet", "meuble_table_basse", "meuble_tapis_1", "meuble_tapis_2", "meuble_tapis_3", "meuble_commode", "meuble_bibliotheque"],
         "lit": ["meuble_lit_adulte"]
       },
       "PHRASES": [
@@ -1951,7 +1951,7 @@
         "RAYON": 7,
         "CENTRES": ["panneau_village", "puits"],
         "SORTES": {
-          "banc_": 1, "chaise_": 1, "table_jardin": 1, "table_rondins": 1, "lanterne": 2, "lanterne_papier": 2, "candelabre": 2,
+          "banc_": 1, "chaise_": 1, "table_jardin": 1, "table_rondins": 1, "lanterne_papier": 2, "candelabre": 2,
           "bac_": 1, "massif_": 1, "rosier_": 1, "guirlande_": 1, "pergola": 2, "jardiniere_pierre": 1, "jarre_coquillages": 1,
           "bassin": 2, "fontaine_": 3, "ornement_": 2, "lavoir": 4, "kiosque": 4, "four_commun": 4
         }
@@ -1984,9 +1984,9 @@
         "SORTES": {
           "place": {
             "nom": "Aménager la place", "icone": "🪑", "journees": 2,
-            "texte": "Des bancs, des bacs de fleurs, une table et une lanterne, pour se retrouver le soir sur la place.",
+            "texte": "Des bancs, des bacs de fleurs, une table et un réverbère, pour se retrouver le soir sur la place.",
             "besoin": { "bois": 20, "pierre": 15, "fibre": 10 },
-            "donne": { "banc_jardin": 2, "bac_rond": 2, "table_jardin": 1, "chaise_jardin": 4, "lanterne": 1 }
+            "donne": { "banc_jardin": 2, "bac_rond": 2, "table_jardin": 1, "chaise_jardin": 4, "candelabre": 1 }
           },
           "jardin": {
             "nom": "Un jardin partagé", "icone": "🌷", "journees": 2,

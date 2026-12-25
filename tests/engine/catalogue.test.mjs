@@ -83,11 +83,11 @@ test('l\'onglet 🔎 : les blocs dont le nom contient les mots tapés, sans acce
   assertEqual(chercherBlocs('', tout), [], 'rien tapé : rien');
   assertEqual(chercherBlocs('   ', tout), []);
   const l = chercherBlocs('LANTERNE', tout);
-  assert(l.includes('lanterne') && l.includes('lanterne_papier'), 'les lanternes');
+  assert(l.includes('lanterne_papier'), 'la lanterne de papier');
   assert(l.every((x) => /lanterne/i.test(B[x].nom) || /lanterne/.test(x)), 'rien d\'autre');
   assertEqual(chercherBlocs('fenetre', tout), chercherBlocs('Fenêtre', tout), 'sans accents');
   assert(chercherBlocs('fontaine village', tout).includes('fontaine_village'), 'tous les mots');
   assertEqual(chercherBlocs('zzz', tout), [], 'aucun');
   assert(chercherBlocs('mur', tout)[0].startsWith('mur'), 'ceux qui commencent par le mot d\'abord');
-  assert(chercherBlocs('table', tout, (x) => (x === 'lanterne' ? 'table' : '')).includes('lanterne'), 'le nom de son groupe compte');
+  assert(chercherBlocs('table', tout, (x) => (x === 'candelabre' ? 'table' : '')).includes('candelabre'), 'le nom de son groupe compte');
 });

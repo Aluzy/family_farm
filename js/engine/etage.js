@@ -3,7 +3,7 @@
 // L'escalier (BLOCS escalier, fabriqué à l'Atelier) se pose dans une pièce close. Au-dessus de
 // cette pièce et de ses murs (l'emprise : etageEmprise), il y a un étage : un plancher sur toute
 // l'emprise, où l'on monte par l'escalier (la carte : js/carte/ferme/etage.js) et où l'on pose
-// d'autres blocs (ETAGE_BLOCS : des murs, des portes, une paillasse, une lanterne, une
+// d'autres blocs (ETAGE_BLOCS : des murs, des portes, une paillasse, un réverbère, une
 // barrière, des meubles ; ils n'ont pas d'autre effet que d'être là et d'arrêter le passage). Une case de
 // l'emprise est libre : celle de l'escalier (on y redescend).
 //
@@ -30,7 +30,7 @@ import { viderBoite } from './repas.js';
 import { closeFridge, openFridge } from './fridge.js';
 import { cleJson } from './cles.js';
 
-// Les blocs qui se posent à l'étage : un escalier (vers le niveau 2), des murs, des portes, une paillasse, une lanterne, un
+// Les blocs qui se posent à l'étage : un escalier (vers le niveau 2), des murs, des portes, une paillasse, un réverbère, un
 // réverbère, une barrière, les meubles qui se posent au sol, les tableaux (sur un mur de l'étage :
 // state.dessusEtage) et la décoration du jardin (des bancs, des tables, des bacs, des jarres… : DECOR_ETAGE).
 // Les stations aussi (le créateur, novembre 2026 : « le joueur peut poser les stations à n'importe quel
@@ -39,7 +39,7 @@ import { cleJson } from './cles.js';
 // ruche, le puits, le silo).
 export const DECOR_ETAGE = ['bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'pergola', 'bac_lavande'];
 export const STATIONS_ETAGE = ['refrigerateur', 'boite_nourriture', 'four', 'cuisiniere', 'mortier', 'meule'];
-export const ETAGE_BLOCS = ['escalier', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'porte', 'porte_chene', 'porte_vitree', 'porte_grange', 'porte_bleue', 'porte_fer', 'porte_ecurie', 'porte_blanche', 'paillasse', 'lanterne', 'candelabre', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande']
+export const ETAGE_BLOCS = ['escalier', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'porte', 'porte_chene', 'porte_vitree', 'porte_grange', 'porte_bleue', 'porte_fer', 'porte_ecurie', 'porte_blanche', 'paillasse', 'candelabre', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande']
   .concat(Object.keys(DATA.ATELIER.BLOCS).filter((k) => DATA.ATELIER.BLOCS[k].meuble && !DATA.ATELIER.BLOCS[k].frigo && !DATA.ATELIER.BLOCS[k].pupitre && DATA.ATELIER.BLOCS[k].sur !== 'table')) // (le pupitre du chef : dans la salle du restaurant, en bas ; ce qui se pose sur une table : en bas)
   .concat(DECOR_ETAGE.filter((k) => DATA.ATELIER.BLOCS[k]))
   .concat(STATIONS_ETAGE.filter((k) => DATA.ATELIER.BLOCS[k]));

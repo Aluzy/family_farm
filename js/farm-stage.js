@@ -123,6 +123,7 @@
         L.spritesheet(F.C.BLOCS_CARTE.guirlandes.key, v(F.C.BLOCS_CARTE.guirlandes.file), F.C.BLOCS_CARTE.guirlandes.frame);
         L.spritesheet(F.C.BLOCS_CARTE.cheminee.key, v(F.C.BLOCS_CARTE.cheminee.file), F.C.BLOCS_CARTE.cheminee.frame);
         L.spritesheet(F.C.BLOCS_CARTE.fontaine.key, v(F.C.BLOCS_CARTE.fontaine.file), F.C.BLOCS_CARTE.fontaine.frame);
+        for (const f of Object.values(F.C.BLOCS_CARTE.fontaine.fins)) L.spritesheet(f.key, v(f.file), f.frame);
         L.spritesheet(F.C.BLOCS_CARTE.ornement.key, v(F.C.BLOCS_CARTE.ornement.file), F.C.BLOCS_CARTE.ornement.frame);
         L.spritesheet(F.C.BLOCS_CARTE.sapin.key, v(F.C.BLOCS_CARTE.sapin.file), F.C.BLOCS_CARTE.sapin.frame);
         L.spritesheet(F.C.BLOCS_CARTE.citrouilles.key, v(F.C.BLOCS_CARTE.citrouilles.file), F.C.BLOCS_CARTE.citrouilles.frame);
@@ -711,7 +712,7 @@
           { nom: 'brouillard', cadence: img, actif: () => !!this.stepBrouillard, pas: (I) => this.stepBrouillard(I.time, I.delta) },   // (le brouillard du grand monde : brouillard.js)
           { nom: 'boussole', cadence: img, actif: () => !!this.stepBoussole, pas: () => this.stepBoussole() },   // (la boussole : boussole.js)
           { nom: 'bulleDidacticiel', cadence: 10, pas: () => this.stepBulleDidacticiel() },     // (la bulle du didacticiel sur le personnage : camera.js)
-          { nom: 'etiquettes', cadence: img, pas: () => { this.placeLabels(); this.placePiles(); this.placeGain(); this.placeGainAide(); this.stepAide(); } },
+          { nom: 'etiquettes', cadence: img, pas: () => { this.placeLabels(); this.placePiles(); this.placeGain(); this.placeGainAide(); this.stepAide(); this.placeMeuble(); } },
           { nom: 'vuePage', cadence: 10, pas: () => this.reportView() },                        // (ce que la page affiche selon la vue : camera.js)
           // La cadence (fiche 25, js/carte/jeu.js) : le plafond d'images par seconde, revu à chaque image (60 sur un
           // écran rapide, 30 en économie).
@@ -1284,6 +1285,7 @@
         // assis (js/carte/ferme/sieges.js) : un appui ailleurs le relève (pas sur un siège, la table du repas,
         // un invité : il reste à table)
         if (this.fermier && this.fermier.assis && this.fermier.assis() && !(hit && (hit.siege || hit.tableRepas || hit.invite))) this.fermier.lever();
+        this.direMeuble(wx, wy, hit);   // (un meuble : son nom, bulle-meuble.js)
         if (hit && hit.dormeur) { this.ctx.bridge.act('lit-reveil', {}); return; }
         if (hit && hit.siege) { this.asseoirSur(hit.siege, wx, wy); return; }
         if (hit && hit.tableRepas) {
