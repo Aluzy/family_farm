@@ -638,6 +638,12 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   lue en paliers (inconnu, poli, cordial, proche, intime). Elle monte à la première conversation du jour et avec un
   cadeau par jour (selon ses goûts : adoré, aimé, neutre, détesté). **Elle ne baisse jamais** avec l'absence. Le
   villageois fait des demandes, invite à un repas, se confie, se souvient de la chronique.
+- **La boîte aux lettres d'une maison du village** (`js/ui/foyer-village.js`, `js/engine/foyer-village.js`) : un appui
+  dessus, ou « 📬 Sa maison » sur la fiche d'un villageois, ouvre son foyer (« Maison de Gaston », « Chez Gaston et
+  Adèle », ou le nom choisi) : les portraits de ceux qui y vivent (un appui : la fiche), les lits libres, leur courrier
+  (un présent, une demande), nommer la maison, inviter tout le foyer à un repas. Personne : ce qui manque.
+- **Créer un évènement** (`js/ui/invitations.js`, un jour du calendrier) : un tableau de liège, quoi (un repas, la fête
+  du village), quand, avec qui (4 au plus), et la phrase qui dit ce qui va se passer ou ce qui manque.
 - **Sa bulle, quand on le touche** (`js/carte/ferme/villageois.js` villageoisParle ; la refonte des bulles, lot A :
   moins de texte, des icônes) : son prénom, une tête pour son humeur (😄 🙂 😔 🍽️ ; aucune pour un réservé, 💤
   endormi) et l'icône de son métier ; **une seule phrase** (ce qu'il fait, sinon le salut de l'heure) ; l'amitié en

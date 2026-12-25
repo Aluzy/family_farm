@@ -1,5 +1,8 @@
 import { DATA } from '../engine/catalog.js';
-import { escapeHtml, formatDay } from '../engine/format.js';
+import { escapeHtml, formatDay, weekdayName } from '../engine/format.js';
+import { dayOfMonth, moonPhase } from '../engine/lune.js';
+import { validApparence } from '../engine/family.js';
+import { trouverVillageois } from '../engine/villageois.js';
 import { asleep } from '../engine/night.js';
 import { countItem } from '../engine/inventory.js';
 import { setupPending } from '../engine/depart.js';
@@ -18,13 +21,14 @@ import { notify } from './toasts.js';
 import { tel } from './consent.js';
 import { feteRefus, heuresFete, platsPourLaFete } from '../engine/fetes-village.js';
 import { fixerFeteDuJour } from './vocations.js';
+import { persoHtml } from './famille.js';
+import { plancheAvecChargement } from './apparence.js';
 
 /* ---------- les invitations à un repas, côté page (js/engine/invitations.js) ----------
 
    - le calendrier (js/ui/calendrier.js) : un jour à venir se touche (« Créer un évènement ») ; ses
      évènements sont marqués 🍽️, et listés dessous (annulables) ;
-   - la fenêtre « Créer un évènement » : inviter à un repas, le jour, le moment, les personnes (celles à qui
-     l'on a déjà parlé) ;
+   - la fenêtre « Créer un évènement » : un repas (le jour, le moment, les personnes) ou la fête du village ;
    - au matin, les réponses (watchInvitations) ; le jour dit, l'annonce des invités en route ;
    - la carte (js/carte/ferme/invites.js) : le modèle (invitesPourLaCarte), le pont (invitesDepuisCarte) : le
      personnage vient à table, la fenêtre « Servir le repas » s'ouvre.
@@ -79,33 +83,68 @@ export function renderEvenements() {
 
 /* -- la fenêtre « Créer un évènement » -- */
 
+// Un tableau d'affichage en liège (scripts/ui/fenetres_foyer.py, css/jeu.css « le tableau des évènements ») : quatre
+// papiers punaisés — quoi (un repas, la fête du village), quand (les jours à venir, en frise), à quelle heure, avec qui
+// (les portraits) —, puis ce qui va se passer et le bouton qui envoie. `coche` : « hameau|id », déjà coché (plusieurs,
+// séparés par des virgules : tout un foyer).
 function openEvenement(jour, coche = null) {
   const j = jourInvitable(jour) ? jour : state.day + 1;
-  const R = relationsInvitables(state);
+  const R = relationsInvitables(state), deja = new Set(String(coche || '').split(',')), evts = evenementsParJour();
   const jours = Array.from({ length: INVITATION.DELAI[1] - INVITATION.DELAI[0] + 1 }, (_, k) => state.day + INVITATION.DELAI[0] + k)
-    .map((d) => `<option value="${d}"${d === j ? ' selected' : ''}>${escapeHtml(formatDay(d))}${d === state.day + 1 ? ' (demain)' : ''}</option>`).join('');
-  const moments = Object.entries(MOMENTS).map(([id, M], k) => `<label class="evt-choix"><input type="radio" name="evt-moment" value="${id}"${k === 0 ? ' checked' : ''}> ${M.icone} ${M.nom[0].toUpperCase() + M.nom.slice(1)} (${M.heure} h)</label>`).join('');
-  const gens = R.map((r) => `<label class="evt-choix evt-invite"><input type="checkbox" name="evt-qui" value="${escapeHtml(r.hameau)}|${escapeHtml(r.id)}"${coche === `${r.hameau}|${r.id}` ? ' checked' : ''}> <strong>${escapeHtml(r.prenom)}</strong> <span class="muted">${escapeHtml(r.metier)} · ${escapeHtml(r.hameauNom)} · 💛 ${escapeHtml(r.nomPalier)}</span></label>`).join('');
-  openModal(`
-    <h2 id="evt-titre">📅 Créer un évènement</h2>
-    <form class="evt-form" data-evt-form>
-      <fieldset class="evt-groupe"><legend>L'évènement</legend>
-        <label class="evt-choix"><input type="radio" name="evt-sorte" value="repas" checked> 🍽️ Inviter à un repas</label>
+    .map((d) => `<label class="evt-jour${evts[d] ? ' pris' : ''}" title="${escapeHtml(formatDay(d))}${evts[d] ? ' : un repas est déjà prévu' : ''}"><input type="radio" name="evt-jour" value="${d}"${d === j ? ' checked' : ''}>
+      <span aria-hidden="true">${escapeHtml(weekdayName(d).slice(0, 3))}.</span><strong class="num" aria-hidden="true">${dayOfMonth(d)}</strong><span aria-hidden="true">${evts[d] ? '🍽️' : moonPhase(d).icone}</span><span class="visually-hidden">${escapeHtml(formatDay(d))}</span></label>`).join('');
+  const moments = Object.entries(MOMENTS).map(([id, M], k) => `<label class="evt-carte"><input type="radio" name="evt-moment" value="${id}"${k === 0 ? ' checked' : ''}><span aria-hidden="true">${M.icone}</span> <strong>${M.nom.replace(/^le /, '').replace(/^./, (c) => c.toUpperCase())}</strong> <span class="num">${M.heure} h</span></label>`).join('');
+  const gens = R.map((r) => {
+    const v = trouverVillageois(state, r.id), t = `${r.prenom}, ${r.metier.toLowerCase()} (${r.nomPalier})`;
+    return `<label class="evt-invite" title="${escapeHtml(t)}"><input type="checkbox" name="evt-qui" value="${escapeHtml(r.hameau)}|${escapeHtml(r.id)}" aria-label="${escapeHtml(t)}"${deja.has(`${r.hameau}|${r.id}`) ? ' checked' : ''}>
+      ${v ? `<span class="villageois-portrait evt-portrait">${persoHtml(v.perso, !!v.enfant, '', '', v.apparence ? plancheAvecChargement(validApparence(v.apparence, !!v.enfant), !!v.enfant) : null)}</span>` : ''}
+      <strong>${escapeHtml(r.prenom)}</strong><span class="evt-coeurs" aria-hidden="true">${'💛'.repeat(Math.max(0, Math.min(4, r.palier))) || '·'}</span></label>`;
+  }).join('');
+  const dlg = openModal(`
+    <div class="accueil-cadre-haut"><h2 id="evt-titre">Créer un évènement</h2>
+      <button type="button" class="cadre-fermer" data-action="close-modal" aria-label="Fermer" title="Fermer">✕</button></div>
+    <form class="accueil-cadre-corps evt-form" data-evt-form>
+      <fieldset class="evt-papier"><legend>Quoi ?</legend><div class="evt-cartes">
+        <label class="evt-carte"><input type="radio" name="evt-sorte" value="repas" checked><span aria-hidden="true">🍽️</span> <strong>Un repas</strong></label>
+        <label class="evt-carte"><input type="radio" name="evt-sorte" value="fete"><span aria-hidden="true">🎉</span> <strong>La fête du village</strong></label></div>
       </fieldset>
-      <label class="evt-groupe">Le jour <select name="evt-jour">${jours}</select></label>
-      <fieldset class="evt-groupe"><legend>Le moment</legend>${moments}</fieldset>
-      <fieldset class="evt-groupe"><legend>Qui inviter ? (${INVITATION.INVITES_MAX} au plus)</legend>
-        ${gens || `<p class="muted">Tu ne connais encore personne : un villageois viendra par le bac.</p>`}
+      <fieldset class="evt-papier"><legend>Quand ?</legend><div class="evt-jours">${jours}</div>
+        <div class="evt-cartes evt-pour-repas">${moments}</div>
       </fieldset>
-      <p class="muted">Ton message passera de porte en porte : les réponses arriveront demain matin. Le jour dit, tes invités viendront s'asseoir à ta table (une table de jardin et ses chaises, ou celle de la maison) : touche la table pour servir le repas, et une chaise pour t'asseoir avec eux.</p>
-      <div class="evt-boutons">
-        <button type="button" class="btn primary" data-action="evt-inviter"${R.length ? '' : ' disabled'}>✉️ Inviter</button>
-        <button type="button" class="btn" data-action="close-modal">Fermer</button>
-      </div>
-      ${`<fieldset class="evt-groupe evt-fete"><legend>🎉 Ou la fête du village, ce jour-là</legend>
-        <p class="muted">Tout le village se retrouve sur la place, de ${heuresFete('mois')[0]} h à ${heuresFete('mois')[1]} h : il faut ${platsPourLaFete(state)} plats cuisinés.${feteRefus(state, j) ? ` ${escapeHtml(feteRefus(state, j))}` : ''}</p>
-        <button type="button" class="btn" data-action="evt-fete">🎉 Fixer la fête du village</button></fieldset>`}
-    </form>`, { labelledBy: 'evt-titre', className: 'modal bois evt-modal' });
+      <fieldset class="evt-papier evt-pour-repas"><legend>Avec qui ? <span class="num" id="evt-compte"></span></legend>
+        ${gens ? `<div class="evt-gens">${gens}</div>` : '<p>Tu ne connais encore personne : un villageois viendra par le bac.</p>'}
+      </fieldset>
+      <p class="evt-papier evt-resume" id="evt-resume" aria-live="polite"></p>
+      <button type="button" class="btn primary evt-envoyer evt-pour-repas" data-action="evt-inviter">✉️ Envoyer l'invitation</button>
+      <button type="button" class="btn primary evt-envoyer evt-pour-fete" data-action="evt-fete">🎉 Fixer la fête</button>
+    </form>
+    <div class="accueil-cadre-bas"></div>`, { labelledBy: 'evt-titre', className: 'modal accueil-cadre cadre-evenement', focus: '[name="evt-sorte"]:checked', preventScroll: true });
+  const f = dlg.querySelector('[data-evt-form]');
+  f.addEventListener('change', () => majEvenement(f));
+  majEvenement(f);
+  const choisi = f.querySelector('.evt-jour:has(input:checked)'), frise = f.querySelector('.evt-jours');
+  if (choisi && frise) frise.scrollLeft = choisi.offsetLeft - (frise.clientWidth - choisi.offsetWidth) / 2;
+}
+
+// Ce que le tableau dit des choix faits : les papiers du repas ou de la fête, le compte des invités (au plus
+// INVITES_MAX : les autres portraits se ferment), la phrase du bas, ce qui manque (le bouton se ferme).
+function majEvenement(f) {
+  const fete = f.querySelector('[name="evt-sorte"]:checked').value === 'fete';
+  const jour = Number(f.querySelector('[name="evt-jour"]:checked').value);
+  const M = MOMENTS[f.querySelector('[name="evt-moment"]:checked').value];
+  const cases = [...f.querySelectorAll('[name="evt-qui"]')], qui = cases.filter((x) => x.checked);
+  f.classList.toggle('fete', fete);
+  for (const x of cases) x.disabled = !x.checked && qui.length >= INVITATION.INVITES_MAX;
+  f.querySelector('#evt-compte').textContent = `${qui.length} / ${INVITATION.INVITES_MAX}`;
+  const noms = qui.map((x) => escapeHtml((trouverVillageois(state, x.value.split('|')[1]) || {}).prenom || ''));
+  const [H0, H1] = heuresFete('mois'), refus = fete ? feteRefus(state, jour) : null;
+  f.querySelector('#evt-resume').innerHTML = fete
+    ? refus ? `<span aria-hidden="true">⚠️</span> ${escapeHtml(refus)}`
+      : `Tout le village sur la place, ${leJour(jour)}, de ${H0} h à ${H1} h. Il faut <strong>${platsPourLaFete(state)} plats cuisinés</strong>.`
+    : qui.length ? `Un repas avec <strong>${liste(noms)}</strong>, ${leJour(jour)} à ${M.heure} h. Les réponses arrivent demain matin ; le jour dit, touche la table pour servir.`
+      : 'Choisis au moins une personne.';
+  f.querySelector('[data-action="evt-inviter"]').disabled = !qui.length;
+  f.querySelector('[data-action="evt-fete"]').disabled = !!refus;
 }
 
 /* -- au matin, le jour dit -- */
@@ -193,7 +232,7 @@ registerActions({
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
     const f = formDe(target);
     if (!f) return;
-    const jour = Number(f.querySelector('[name="evt-jour"]').value);
+    const jour = Number(f.querySelector('[name="evt-jour"]:checked').value);
     const moment = (f.querySelector('[name="evt-moment"]:checked') || {}).value;
     const qui = [...f.querySelectorAll('[name="evt-qui"]:checked')].map((x) => { const [hameau, id] = x.value.split('|'); return { hameau, id }; });
     const r = inviter(state, jour, moment, qui);
@@ -210,7 +249,7 @@ registerActions({
   'evt-fete': (target) => {
     const f = formDe(target);
     if (!f) return;
-    if (fixerFeteDuJour(Number(f.querySelector('[name="evt-jour"]').value))) closeModal();
+    if (fixerFeteDuJour(Number(f.querySelector('[name="evt-jour"]:checked').value))) closeModal();
   },
   'evt-annuler': (target) => {
     if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }

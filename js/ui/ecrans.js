@@ -45,6 +45,7 @@ import './famille-bateau.js';
 import './famille.js';
 import './ferme.js';
 import './fiche-membre.js';
+import './foyer-village.js';
 import './frigo.js';
 import './galop.js';
 import './game-actions.js';

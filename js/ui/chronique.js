@@ -11,6 +11,7 @@ import { modalOpen } from './calme.js';
 import { registerActions } from './actions.js';
 import { escapeHtml } from '../engine/format.js';
 import { ouvrirFicheVillageois } from './villageois.js';
+import { ouvrirFoyerVillage } from './foyer-village.js';
 import { executer } from './commandes.js';
 import { gestePermis, nomDuMembre } from './en-ligne.js';
 
@@ -112,7 +113,9 @@ registerActions({
     persistState();
     refresh();
     if (r.avant !== r.nom) notify(`${quoi === 'ile' ? '🏝️ L\'île' : quoi === 'maison' ? '🏠 La maison' : '🏘️ Le village'} s'appelle ${r.nom}.`, { kind: 'info' });
-    if (o.retour) ouvrirFicheVillageois(o.retour);
+    // (nommée depuis sa boîte aux lettres : on y revient)
+    if (o.retour === 'boite') ouvrirFoyerVillage(o.id);
+    else if (o.retour) ouvrirFicheVillageois(o.retour);
     else ouvrirChronique();
   },
 });

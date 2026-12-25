@@ -117,6 +117,7 @@ import { plantationModele } from './plantation.js';
 import { runAction } from './events.js';
 import { portComptoirDepuisCarte } from './port.js';
 import { ouvrirCommande } from './commande-voilier.js';
+import { ouvrirFoyerVillage } from './foyer-village.js';
 import { mesurer } from './chrono.js';
 import { ouvrirOngletMairie } from './mairie.js';
 
@@ -1287,6 +1288,8 @@ registerActions({
     }
     // (la caisse de dépôt du ponton : le parchemin de la commande du voilier, js/ui/commande-voilier.js)
     if (target.dataset.window === 'commande') { ouvrirCommande(); return; }
+    // (la boîte aux lettres d'une maison du village : son foyer, js/ui/foyer-village.js)
+    if (target.dataset.window === 'foyer-village') { ouvrirFoyerVillage(Number(target.dataset.bloc)); return; }
     // (fiche I3e : le bloc touché sur la carte — quelle cuisinière, quel four —, pour la cuisine du village)
     choisirBloc(target.dataset.bloc !== undefined ? Number(target.dataset.bloc) : null);
     // (le lien vers un commerce : la fenêtre s'ouvre sur son onglet ; un comptoir touché : celui de son commerce, ou le

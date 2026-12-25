@@ -327,23 +327,23 @@ function watchAbsence() {
   openAbsenceModal(report);
 }
 
-// Une petite fenêtre du jeu (cadre bois, en-tête et ✕ comme les fenêtres de la carte) : la date,
-// l'argent, et les biens produits pendant l'absence (ce que les ateliers ont ajouté aux stocks).
+// Un panneau de bois pendu à deux cordes (scripts/ui/fenetres_foyer.py, css/jeu.css « le panneau du retour ») : la
+// date, l'argent, et les biens produits pendant l'absence (ce que les ateliers ont ajouté aux stocks), chacun dans son
+// casier.
 function openAbsenceModal(r) {
   son('retour', { delai: 0.2 });
   const biens = Object.entries(r.terminees || {}).filter(([item, n]) => DATA.OBJETS[item] && n > 0)
-    .map(([item, n]) => `<li><span aria-hidden="true">${DATA.OBJETS[item].icone}</span> ${DATA.OBJETS[item].nom}<strong class="num">+${formatNumber(n)}</strong></li>`);
+    .map(([item, n]) => `<li title="${DATA.OBJETS[item].nom}"><span class="retour-icone" aria-hidden="true">${DATA.OBJETS[item].icone}</span><strong class="num">+${formatNumber(n)}</strong><span class="retour-nom">${DATA.OBJETS[item].nom}</span></li>`);
   openModal(`
-    <header class="window-head">
-      <h2 id="absence-title"><span aria-hidden="true">❤️</span> Ravi de te revoir !</h2>
-      <button type="button" class="icon-btn" id="absence-close" data-action="close-modal" aria-label="Fermer" title="Fermer">✕</button>
-    </header>
-    <div class="absence-body">
-      <p class="absence-ligne"><span aria-hidden="true">📅</span> ${formatDay(state.day)}</p>
-      <p class="absence-ligne"><span aria-hidden="true">💰</span> <strong class="num">${formatCoins(state.pieces)}</strong> pièces</p>
-      <h3>Biens produits</h3>
-      ${biens.length ? `<ul class="absence-biens">${biens.join('')}</ul>` : '<p class="muted">Rien de nouveau.</p>'}
-    </div>`, { labelledBy: 'absence-title', focus: '#absence-close', className: 'modal bois item-modal absence-modal' });
+    <div class="accueil-cadre-haut"><h2 id="absence-title">Ravi de te revoir !</h2></div>
+    <div class="accueil-cadre-corps">
+      <p class="retour-faits"><span class="retour-fait"><span aria-hidden="true">📅</span> ${formatDay(state.day)}</span>
+        <span class="retour-fait"><span aria-hidden="true">💰</span> <strong class="num">${formatCoins(state.pieces)}</strong><span class="visually-hidden"> pièces</span></span></p>
+      <h3>Pendant ton absence</h3>
+      ${biens.length ? `<ul class="retour-biens">${biens.join('')}</ul>` : '<p class="retour-rien">Tout est resté tel quel.</p>'}
+      <button type="button" class="btn primary retour-ok" id="absence-close" data-action="close-modal">C'est reparti !</button>
+    </div>
+    <div class="accueil-cadre-bas"></div>`, { labelledBy: 'absence-title', focus: '#absence-close', className: 'modal accueil-cadre cadre-retour' });
 }
 
 export function scheduleRender() {

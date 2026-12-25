@@ -217,7 +217,7 @@ export const INTERFACE_ACTIONS = new Set([
   // (fiche I3d : le tableau des villageois : js/ui/tableau.js)
   'tableau-ouvrir', 'tableau-periode', 'tableau-tri', 'tableau-detail',
   // (fiche I6b : la vue d'ensemble des liens, proposer un foyer)
-  'liens-village', 'liens-foyer',
+  'liens-village', 'liens-foyer', 'foyer-village',
   // (fiche I7g : la chronique, ses notes, nommer)
   'chronique-open', 'chronique-note', 'noms-renommer', 'noms-autre',
   // (fiche I5a : la fenêtre d'un commerce, un autre nom proposé)

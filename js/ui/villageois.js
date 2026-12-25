@@ -500,7 +500,7 @@ function enTeteHtml(id, f) {
         ${metier ? `<span class="fiche-metier" title="${escapeHtml(metier[1])}"><span aria-hidden="true">${metier[0]}</span><span class="visually-hidden">${escapeHtml(metier[1])}</span></span>` : ''}
       </div>
       <div class="commerce-volets"><details class="commerce-volet" id="villageois-info"><summary title="Sa maison, son arrivée">ℹ️<span class="visually-hidden"> Sa maison, son arrivée</span></summary><div>
-        <p>${maison}</p><p class="muted">${qui}</p></div></details></div>
+        <p>${maison}${f.chezLui ? ` <button type="button" class="btn small" data-action="foyer-village" data-boite="${v.maison}">📬 Sa maison</button>` : ''}</p><p class="muted">${qui}</p></div></details></div>
     </div>`;
 }
 

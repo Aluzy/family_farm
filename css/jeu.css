@@ -2625,7 +2625,7 @@ button.cal-day:hover, button.cal-day:focus-visible { background: #dbc5e7; box-sh
 .evt-groupe { display: flex; flex-direction: column; gap: 4px; border: 0; margin: 0; padding: 0; }
 .evt-groupe legend { font-weight: 700; padding: 0; margin-bottom: 2px; }
 .evt-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; }
-.evt-invite .muted, .repas-gouts { font-size: 0.85rem; }
+.repas-gouts { font-size: 0.85rem; }
 .evt-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .repas-plats { display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
 .cal-phases { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -3816,18 +3816,125 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
 .pose-meuble-tourne { position: relative; background: #f0d4f2; box-shadow: inset 0 0 0 3px var(--color-earth); color: var(--color-earth); font-weight: 700; }
 .pose-meuble-sens { position: absolute; right: 2px; bottom: 1px; font-size: 0.85rem; }
 
-/* « Ravi de te revoir ! » (js/ui/loop.js openAbsenceModal) : une petite fenêtre du jeu, cadre
-   bois, en-tête et ✕ comme les fenêtres de la carte ; la date, l'argent, les biens produits. */
-.absence-modal { --bg-header: rgba(193, 158, 214, 0.6); max-width: 320px; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.absence-modal .window-head { min-height: 0; padding: 6px 8px 6px 14px; border-bottom: 3px solid var(--color-earth); }
-.absence-modal .window-head h2 { font-size: 1.05rem; }
-.absence-body { padding: 12px 14px 16px; overflow-y: auto; }
-.absence-ligne { margin: 0 0 6px; font-size: 1.02rem; }
-.absence-body h3 { margin: 12px 0 6px; font-size: 0.95rem; }
-.absence-body .muted { margin: 0; }
-.absence-biens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.absence-biens li { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-elevated); }
-.absence-biens strong { margin-left: auto; }
+/* Le panneau du retour (js/ui/loop.js openAbsenceModal ; scripts/ui/fenetres_foyer.py) : des planches claires pendues à
+   deux cordes, le cœur au milieu ; le titre et le texte gravés (une ombre claire dessous) ; ce qui a été produit, un
+   casier par objet. */
+.cadre-retour {
+  --haut: url('../assets/ui/retour_haut.png'); --haut-h: 116px;
+  --corps: url('../assets/ui/retour_corps.png'); --bas: url('../assets/ui/retour_bas.png'); --bas-h: 52px; --marge: 26px;
+}
+.modal.cadre-retour, .modal.cadre-evenement { --text: #3a2010; --text-muted: #6a4422; --ombre-texte: rgba(255, 236, 196, 0.75); }
+.cadre-retour .accueil-cadre-haut { padding: 74px 20px 0; text-align: center; }
+.modal.cadre-retour h2 { font-size: 1.5rem; }
+.modal.cadre-retour :is(h2, h3) { color: #fff0cc; text-shadow: 0 2px 0 #2a1408, 1px 0 0 #2a1408, -1px 0 0 #2a1408, 0 -1px 0 #2a1408, 1px 2px 0 #2a1408, -1px 2px 0 #2a1408; }
+.cadre-retour .accueil-cadre-corps { padding-top: 2px; padding-bottom: 14px; text-align: center; }
+.cadre-retour h3 { margin: 14px 0 8px; font-size: 1rem; }
+.cadre-retour h3::before, .cadre-retour h3::after { content: '—'; margin: 0 8px; opacity: 0.5; }
+.retour-faits { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0; }
+.retour-fait {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 2px solid #3a2010; border-radius: 6px;
+  background: #f6e6c4; box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 #c8a878; text-shadow: none;
+}
+.retour-biens {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, 88px); justify-content: center; gap: 6px;
+  max-height: 260px; overflow-y: auto;
+}
+.retour-biens li {
+  display: grid; justify-items: center; gap: 1px; padding: 6px 4px 5px; border: 2px solid #3a2010; border-radius: 4px;
+  background: #7a4a28; color: #fbe8c4; text-shadow: 0 1px 0 #1c0d06; box-shadow: inset 2px 2px 0 #4a2a16, inset -2px -2px 0 #a86c3c;
+}
+.retour-icone { font-size: 28px; line-height: 32px; }
+.retour-icone .px { --pxs: 32px; }
+.retour-biens strong { color: #ffe08a; }
+.retour-nom { font-size: 0.78rem; line-height: 1.1; }
+.retour-rien { margin: 0; }
+.cadre-retour .retour-ok { display: block; margin: 16px auto 0; min-height: 44px; min-width: 168px; font-size: 1.05rem; }
+
+/* ✕ d'un cadre dessiné, sur ses planches : un bouton rond de bois */
+.cadre-fermer {
+  position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border: 0; background: none;
+  color: #f6e6c4; font-size: 0.95rem; line-height: 1; cursor: pointer; text-shadow: none;
+}
+.cadre-fermer::before { content: ''; position: absolute; inset: 7px; z-index: -1; border: 2px solid #2a1608; border-radius: 50%; background: #7a4e2a; box-shadow: inset 2px 2px 0 #a8743e, inset -2px -2px 0 #4e2e16; }
+.cadre-fermer:focus-visible { outline: 3px solid var(--color-sun); outline-offset: -4px; border-radius: 50%; }
+
+/* La boîte aux lettres d'une maison du village (js/ui/foyer-village.js) : le nom sur la façade, sous le toit ; dedans,
+   ceux qui y vivent, chacun dans son cadre ; leurs lettres ; les gestes. */
+.cadre-boite {
+  --haut: url('../assets/ui/boite_haut.png'); --haut-h: 124px;
+  --corps: url('../assets/ui/boite_corps.png'); --bas: url('../assets/ui/boite_bas.png'); --bas-h: 80px; --marge: 26px;
+}
+.cadre-boite .accueil-cadre-haut { display: flex; align-items: center; justify-content: center; padding: 40px 42px 50px 18px; }
+.modal.cadre-boite h2 {
+  max-width: 100%; box-sizing: border-box; padding: 1px 12px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.92rem; line-height: 1.4; color: #3a2408; text-shadow: 0 1px 0 #fff0b8; border: 2px solid #3c2814; border-radius: 4px;
+  background: linear-gradient(#f0cf78, #d0a040); box-shadow: inset 1px 1px 0 #fff4c4, inset -1px -1px 0 #92662a, 0 2px 0 rgba(40, 20, 8, 0.45);
+}
+.cadre-boite .accueil-cadre-corps { min-height: 96px; padding-top: 14px; padding-bottom: 14px; text-align: center; }
+.cadre-boite .cadre-fermer { top: 0; right: 14px; }
+.boite-habitants { list-style: none; margin: 0 30px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.boite-habitant {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 104px; padding: 8px 4px 6px; font: inherit; cursor: pointer;
+  border: 2px solid #1c0d06; border-radius: 6px; background: linear-gradient(#f6e6c4, #e2c896); color: #3a2010; text-shadow: none;
+  box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 #b89060;
+}
+.boite-habitant:hover, .boite-habitant:focus-visible { filter: brightness(1.06); outline: none; border-color: #f0c85a; }
+.boite-habitant strong { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.boite-etat { font-size: 0.8rem; line-height: 1.2; }
+.boite-lits, .boite-vide { margin: 10px 0 0; }
+.boite-vide { margin: 6px 40px 0; }
+.boite-courrier { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.boite-lettre {
+  width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid #6a4a28; border-radius: 2px; background: #f8ecd0; color: #3a2010;
+  font: inherit; text-align: left; text-shadow: none; cursor: pointer; box-shadow: inset 0 -6px 0 -3px #e0c898;
+}
+.boite-gestes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* Le tableau des évènements (js/ui/invitations.js openEvenement) : du liège, des papiers punaisés (le nom de l'étape,
+   ses choix), la phrase qui résume, le bouton. Un choix se touche en entier ; choisi, il est doré. */
+.cadre-evenement {
+  --haut: url('../assets/ui/evenement_haut.png'); --haut-h: 108px;
+  --corps: url('../assets/ui/evenement_corps.png'); --bas: url('../assets/ui/evenement_bas.png'); --bas-h: 68px; --marge: 24px;
+}
+.cadre-evenement .accueil-cadre-haut { padding: 14px 56px 0 20px; }
+.cadre-evenement .cadre-fermer { top: 6px; right: 8px; }
+.modal.cadre-evenement h2 { font-size: 1.15rem; line-height: 1.7; white-space: nowrap; color: #f8ead0; text-shadow: 0 2px 0 #1c0d06, 1px 0 0 #1c0d06; }
+.cadre-evenement .evt-form { gap: 14px; padding-top: 6px; }
+.evt-papier {
+  position: relative; min-width: 0; margin: 0; padding: 20px 10px 10px; border: 0; background: #f8ecd0; color: #3a2010; text-shadow: none;
+  box-shadow: inset 0 0 0 1px #e0c898, 2px 3px 0 rgba(60, 30, 10, 0.35);
+}
+.evt-papier::before {                       /* la punaise */
+  content: ''; position: absolute; top: -5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffc0a0 0 2px, #d8482e 3px 5px, #8a2018 6px); box-shadow: 1px 3px 0 rgba(60, 30, 10, 0.4);
+}
+.evt-papier:nth-of-type(even) { background: #f2e2ee; box-shadow: inset 0 0 0 1px #d4b8d0, 2px 3px 0 rgba(60, 30, 10, 0.35); }
+.evt-papier legend { float: left; width: 100%; margin: -10px 0 6px; padding: 0; font-weight: 700; }
+.evt-papier legend + * { clear: both; }
+.evt-papier legend .num { float: right; font-weight: 400; }
+.evt-papier p { margin: 0; }
+.evt-cartes { display: flex; gap: 6px; }
+.evt-carte, .evt-jour, .evt-invite {
+  position: relative; display: flex; align-items: center; justify-content: center; border: 2px solid #a08050; border-radius: 6px;
+  background: #fffaf0; cursor: pointer; text-align: center;
+}
+.evt-carte { flex: 1 1 0; flex-wrap: wrap; gap: 2px 6px; min-height: 44px; padding: 4px 6px; line-height: 1.15; }
+.evt-papier input[type='radio'], .evt-papier input[type='checkbox'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+:is(.evt-carte, .evt-jour, .evt-invite):has(input:checked) { border-color: #3a2010; background: #f6cc62; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #c08a2c; }
+:is(.evt-carte, .evt-jour, .evt-invite):has(input:focus-visible) { outline: 3px solid #b0563a; outline-offset: 1px; }
+.evt-invite:has(input:disabled) { opacity: 0.45; cursor: default; }
+.evt-jours { display: flex; gap: 4px; margin: 0 -4px 8px; padding: 2px 4px 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #b89060 transparent; }
+.evt-jour { flex: none; flex-direction: column; width: 46px; padding: 4px 0; font-size: 0.78rem; line-height: 1.2; }
+.evt-jour strong { font-size: 1.1rem; }
+.evt-gens { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; max-height: 236px; overflow-y: auto; }
+.evt-invite { flex-direction: column; min-width: 0; padding: 6px 2px 4px; }
+.evt-invite strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+.evt-portrait .perso-px { --s: var(--portrait-48, 48px); }
+.evt-coeurs { font-size: 0.62rem; line-height: 1.2; letter-spacing: -1px; }
+.evt-form:not(.fete) .evt-pour-fete, .evt-form.fete .evt-pour-repas { display: none; }
+.evt-form .evt-resume { padding: 12px 10px 8px; margin: 0; }
+.cadre-evenement .evt-envoyer { position: sticky; bottom: 4px; z-index: 2; flex: none; min-height: 48px; margin-bottom: 8px; font-size: 1.05rem; }
+.cadre-evenement .evt-envoyer:disabled { opacity: 1; background: #cdb68a; color: #7a6440; box-shadow: inset 2px 2px 0 #e4d4b0, inset -2px -2px 0 #a08a60; cursor: default; }
 
 /* ---------- Planter un arbre depuis l'Inventaire (js/ui/plantation.js) ----------
    Un bandeau en bas de l'écran (quoi faire, « Annuler ») ; la question, au milieu. */

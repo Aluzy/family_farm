@@ -380,7 +380,26 @@ if (args.includes('--commande')) {
     console.log('commande', h.lignes.map((l) => `${l.objet} ${l.depose}/${l.quantite}`).join(', '));
   }
 }
-const SAUVEGARDE = JSON.stringify({ v: s.version, t: Date.now(), s });
+// (--foyer : une maison de village au nord du personnage, deux adultes et un enfant dedans, un présent, une demande :
+// sa boîte aux lettres, js/ui/foyer-village.js ; --foyer vide : la maison, sans personne)
+if (args.includes('--foyer')) {
+  const { fonderVillage } = await import('../../tests/engine/aide.mjs');
+  fonderVillage(s);
+  s.villageois = [];
+  const m = E.testMaisonVillageois(s, 3);
+  if (opt('foyer', '') !== 'vide') {
+    const v = E.arriverVillageois(s, { direct: true }).villageois;
+    // (les autres : tirés comme lui, sans attendre que le village grandisse)
+    for (let k = 2; k <= 7; k++)
+      s.villageois.push({ ...structuredClone(v), id: `vg-${k}`, ...E.tirerVillageois(s, k) });
+  }
+  s.villageois.slice(0, 3).forEach((v, k) => Object.assign(v, { maison: m.boite, lit: m.lits[k], accueil: null }));
+  if (s.villageois[2]) s.villageois[2].enfant = true;
+  s.monde.ici = m.boite + 2 * E.farmTerrain(s).LARGEUR;
+  console.log('foyer', JSON.stringify(m), s.villageois.map((v) => v.prenom).join(', '));
+}
+// (--absence <s> : la partie reprise après tant de secondes : « Ravi de te revoir », js/ui/loop.js)
+const SAUVEGARDE = JSON.stringify({ v: s.version, t: Date.now() - Number(opt('absence', 0)) * 1000, s });
 // (--foret : le personnage repart du cœur de la forêt la plus dense, le carré de 16 × 16 qui a le plus d'objets)
 let POSITION = null;
 // (--position x,y : une place gardée, en cases, une case dans l'eau par exemple)
@@ -578,6 +597,19 @@ if (opt('ouvrir', null)) {
   }, opt('ouvrir'));
   await page.waitForTimeout(1200);
 }
+// (--agir "<action> cle=valeur …" : une action de la page, comme d'un bouton : « foyer-village boite=1234 »,
+// « evt-open jour=2 »)
+if (opt('agir', null)) {
+  await page.evaluate((t) => {
+    const [action, ...reste] = t.split(' ');
+    const b = document.createElement('button');
+    Object.assign(b.dataset, { action, ...Object.fromEntries(reste.map((x) => x.split('='))) });
+    document.body.append(b);
+    b.click();
+    b.remove();
+  }, opt('agir'));
+  await page.waitForTimeout(1200);
+}
 // (--parchemin : le parchemin de la commande du voilier ouvert, comme d'un appui sur la caisse du ponton)
 if (args.includes('--parchemin')) {
   await page.evaluate(() => {
@@ -594,6 +626,12 @@ if (opt('cacher', null))
   await page
     .addStyleTag({ content: `${opt('cacher')} { display: none !important; }` })
     .catch((e) => erreurs.push('cacher : ' + e.message));
+// (--appui x,y : un appui sur la carte, en px de l'écran)
+if (opt('appui', null)) {
+  const [ax, ay] = opt('appui').split(',').map(Number);
+  await page.mouse.click(ax, ay);
+  await page.waitForTimeout(1500);
+}
 // (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple ; --clic2 : un second, après)
 for (const k of ['clic', 'clic2']) {
   if (!opt(k, null)) continue;
