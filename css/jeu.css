@@ -5332,6 +5332,8 @@ span.famille-portrait { cursor: default; }
   --carte: #3a1610; --carte-doux: #7a4a34; --trait: rgba(120, 20, 28, 0.2);
   --btn: #e2b44c; --btn-clair: #fff0a8; --btn-sombre: #8a5a18; --btn-texte: #2a1608; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #2a1608;
 }
+/* (leur toit, leur couvercle : le HUD pâli passe dessous) */
+body:has(.cadre-lieu-place, .cadre-lieu-commun) :is(.hud, .player-card) { z-index: calc(var(--z-window) - 1); }
 .stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .window-body { display: block; padding: 8px 22px 6px; }
 .stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .card { min-width: 0; }
 /* (le titre : une planchette clouée sur le toit, une plaque de laiton sur le couvercle) */

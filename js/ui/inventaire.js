@@ -156,7 +156,7 @@ function itemBodyHtml(o) {
   const massif = aPlanter && DATA.ATELIER.BLOCS[aPlanter].massif;
   if (aPlanter) lines.push(massif ? `🌻 Se sème dehors, sur une case d'herbe libre : en fleurs dans ${DATA.MASSIFS.NUITS} nuits, à cueillir à la main ; elles refleurissent ensuite. Aussi dans un bac à fleurs.` : '🌳 Se plante dehors, sur une case d\'herbe libre, loin des autres arbres.');
   // fiche 11 : une pièce d'équipement
-  if (estEquipement(o.item)) lines.push(`🧰 ${effetTexte(o.item)} Elle se porte : Famille, la fiche d'un membre, une case vide.`);
+  if (estEquipement(o.item)) lines.push(`👢‍🟫 ${effetTexte(o.item)} Elle se porte : Famille, la fiche d'un membre, une case vide.`);
   let actions = '';
   if (o.lieu === 'frigo') {
     actions = `

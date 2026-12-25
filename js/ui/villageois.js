@@ -354,7 +354,7 @@ function tacheHtml(id) {
     : tachePermise ? `<button type="button" class="btn small" data-action="villageois-taches" data-id="${e}" id="villageois-tache">Tâche</button>`
     : '<span class="muted villageois-droit" id="villageois-tache-droit">🔒 Le propriétaire de l\'île attribue les tâches.</span>';
   return `<dt>🧺 Tâche</dt><dd class="fiche-tache">${etat} ${bouton}</dd>
-      <dt>🧰 Outil</dt><dd>${outil || donner ? `<span class="inv-slots fiche-outils">${outil}${donner}</span>` : ''}${outil ? '' : '<span class="muted">aucun</span>'}</dd>${statutHtml(v)}`;
+      <dt>🔨 Outil</dt><dd>${outil || donner ? `<span class="inv-slots fiche-outils">${outil}${donner}</span>` : ''}${outil ? '' : '<span class="muted">aucun</span>'}</dd>${statutHtml(v)}`;
 }
 
 // La liste des tâches pour le villageois `id` : celles qu'il peut faire, ce qui manque aux autres.

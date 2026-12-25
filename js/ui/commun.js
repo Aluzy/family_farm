@@ -114,7 +114,7 @@ export function direAvisCommun() {
     const v = trouverVillageois(state, a.id);
     if (!v || !OBJ(a.objet) || a.par !== 'joueur') continue;
     const coeur = a.envie === 'adore' ? ' ❤️' : a.envie === 'besoin' ? ' (il lui en fallait un)' : '';
-    notify(`🧰 ${v.prenom} a acheté ${OBJ(a.objet).icone} ${OBJ(a.objet).nom.toLowerCase()} au coffre commun${coeur} : +${formatCoins(a.prix)} 💰`, { kind: 'info' });
+    notify(`🧰‍🟥 ${v.prenom} a acheté ${OBJ(a.objet).icone} ${OBJ(a.objet).nom.toLowerCase()} au coffre commun${coeur} : +${formatCoins(a.prix)} 💰`, { kind: 'info' });
   }
   return l.length > 0;
 }

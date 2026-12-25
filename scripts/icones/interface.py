@@ -199,8 +199,6 @@ G2 = {
           '..PPPPPPPPPPPP..', '..PPPPPPPPPPPQ..', '..QPPPPPPPPPQ...', '...QQQQQQQQQ....'],
     '🙋': ['.............P..', '....ttttt...PP..', '...tttttt...P...', '...PPPPPP..PP...', '...PkPPkP..P....',
           '...PPPPPP.PP....', '....PrrP..P.....', '.uuuuuuuuuu.....', 'uUUUUUUUUUu.....', 'uUUUUUUUUUu.....'],
-    '✋': ['....P.P.P.......', '....P.P.P.P.....', '....P.P.P.P.....', '....PPPPPPP.....', '.P..PPPPPPP.....',
-          '.PP.PPPPPPP.....', '..PPPPPPPPP.....', '...PPPPPPPQ.....', '....PPPPPQ......', '.....QQQQ.......'],
     '👆': ['......PP........', '......PP........', '......PP........', '......PPPPPP....', '....PPPPPPPPP...',
           '....PPPPPPPPP...', '....PPPPPPPPQ...', '.....PPPPPPQ....', '......QQQQQ.....'],
     '🧍': ['......tt........', '.....tttt.......', '.....PPPP.......', '.....PPPP.......', '....uuuuuu......',
@@ -338,7 +336,7 @@ def visage2(yeux, bouche, joues, teinte, autour):
 
 LISTE.update({e: (lambda v=v: visage2(*v)) for e, v in VISAGES.items()})
 NOMS.update({
-    '👀': 'yeux', '💪': 'biceps', '🙋': 'main_levee', '✋': 'main', '👆': 'index', '🧍': 'debout', '👪': 'famille',
+    '👀': 'yeux', '💪': 'biceps', '🙋': 'main_levee', '👆': 'index', '🧍': 'debout', '👪': 'famille',
     '🗣': 'parole', '🔄': 'recommencer', '🍴': 'couverts', '🌹': 'rose', '🏛': 'monument', '🪁': 'cerf_volant',
     '🎊': 'confettis', '☁': 'nuage', '🚩': 'drapeau', '🧽': 'eponge', '🏫': 'ecole', '🎹': 'clavier', '🪷': 'lotus',
     '⛰': 'montagne', '🥪': 'sandwich', '🧳': 'valise', '🏕': 'camping', '💦': 'gouttes', '🧹': 'balai',
