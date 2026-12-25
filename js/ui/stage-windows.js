@@ -367,6 +367,11 @@ export const STAGE_WINDOWS = {
     nom: 'Boîte de jeux', icone: DATA.OBJETS.meuble_boite_jeux.icone, ok: () => boiteJeuxPosee(state), flottante: true, cadre: 'echecs',
     corps: () => renderMinijeux(),
   },
+  // La Pêche au trésor (au port : le bouton de sa fenêtre ; js/ui/minijeux.js) : seul ou à plusieurs sur l'île en ligne.
+  peche: {
+    nom: 'Pêche au trésor', icone: '🎣', ok: () => tabAvailable('comptoir'), flottante: true, cadre: 'echecs',
+    corps: () => renderMinijeux('port'),
+  },
   // La lunette astronomique (un appui sur elle, posée dehors ; js/ui/lunette.js) : le ciel de la nuit dans la lunette.
   lunette: {
     nom: 'Lunette astronomique', icone: DATA.OBJETS.lunette_astro.icone, ok: () => sortePosee(state, 'lunette_astro'), flottante: true,
@@ -555,7 +560,8 @@ export function openStageWindow(id) {
   if (id === 'billard') reprendreBillard();
   if (id === 'guitare' || id === 'piano') ouvrirInstrument(id);
   if (id === 'ardoise') ouvrirArdoise();
-  if (id === 'minijeux') ouvrirMinijeux();
+  if (id === 'minijeux') ouvrirMinijeux('boite');
+  if (id === 'peche') ouvrirMinijeux('port');
   if (stageWindow !== id) son(stageWindow ? 'onglet' : 'ouvre');
   stageWindow = id;
   stageReturn = null;

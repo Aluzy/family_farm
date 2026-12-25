@@ -732,8 +732,9 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
 doublé de feutre levé, dedans les cartes du Mémo, des pièces de puzzle et un dé. Elle se fabrique à l'Atelier
 (6 planches, 4 fibres, 1 lingot de cuivre), se pose dans une pièce close (le salon, le café…) ; un appui
 sur elle ouvre **sa fenêtre** (`js/ui/minijeux.js`, dans le coffret de bois des échecs) : le jeu, son niveau, et
-**seul** ou **à plusieurs**. Trois jeux sont prévus : **le Mémo du village** et **le Défi puzzle** (là), **la Pêche
-au trésor** (à venir ; elle se jouera au ponton, à part du lancer de ligne de la carte, qui ne change pas).
+**seul** ou **à plusieurs** : **le Mémo du village** et **le Défi puzzle**. Le troisième, **la Pêche au trésor**, se
+joue au port (un bouton de sa fenêtre ouvre la sienne, `STAGE_WINDOWS.peche`), à part du lancer de ligne de la carte,
+qui ne change pas.
 
 - **Le Mémo du village** (`js/engine/minijeux/memo.js`, `MINIJEUX.MEMO`) : des cartes face cachée, chacune un dessin du
   village (des bêtes, des fleurs, des fruits, du miel, de la laine, un croissant…), deux fois chacun : 12, 20, 30 ou
@@ -749,7 +750,24 @@ au trésor** (à venir ; elle se jouera au ponton, à part du lancer de ligne de
   (pas chacun son tour) : **ensemble**, sur un même puzzle, avant la fin du temps (`TEMPS`) ; **en course** (« chacun
   pour soi »), chacun le sien, le même mélange : le premier qui finit gagne (`BONUS` en plus) ; le temps écoulé, le
   plus de points gagne (s'il en a). La pièce prise reste dans la page : le monde ne reçoit que l'échange.
-- **Les modes** : **seul** ; **chacun pour soi** (2 à 4 joueurs, au Mémo chacun son tour, le plus de points gagne) ;
+- **La Pêche au trésor** (`js/engine/minijeux/peche.js`, `MINIJEUX.PECHE`) : **un duel à deux contre la montre**
+  (`JOUEURS`, `TEMPS` : 1 min 30 à 3 min selon le niveau) ; à la fin du temps, **les plus belles prises gagnent** (le
+  plus de points). Des coins d'eau (`PLACES` : 3 à 6), chacun une zone (le bord, le large, le fond : `ZONES`, leurs
+  poids) où dorment des prises cachées (`PAR_PLACE`) et, au large ou au fond, des coffres (`TRESORS`). On touche un
+  coin pour y lancer sa ligne ; le bouchon plonge au bout d'un moment (`ATTENTE_MS`) : on **ferre** à temps
+  (`FENETRE_MS`, plus courte aux niveaux durs ; trop tôt, le poisson fuit) ; puis **le combat** : un curseur va et
+  vient sur une jauge, on **tire** quand il est dans la zone verte ; assez de bons coups (`TIRAGES`, selon le rang :
+  babiole, commun, rare, légendaire, trésor) remontent la prise, `ECHAPPE` ratés ou `COMBAT_MS` la laissent filer
+  (elle retourne dans son coin). Chacun sa ligne, dans les mêmes coins, en même temps. Les prises (`PRISES`) : les
+  neuf poissons de la canne, des babioles (seau rouillé, coquillage), des objets anciens (message en bouteille, urne,
+  boussole, carte), des perles, du corail, la gemme de lune et le coffre au trésor ; chacune vaut ses points. Seul,
+  c'est l'entraînement (`OBJECTIF` points au bout du temps ; partir, c'est rentrer : la pêche compte). **Le codex**
+  garde chaque prise remontée (son nombre) ; une prise inconnue y est un « ? » de son rang. Les pièces : les
+  `PARTIES_JOUR` premières pêches du jour seulement (puis des points et le codex). Le combat se joue à l'heure du
+  monde : un geste porte l'heure que voyait la page (`vu`), qui compte si elle n'a pas plus de `TOLERANCE_MS` de
+  retard (le trajet sur le réseau) ; la vue ne dit jamais ce qui dort dans un coin, ni ce qu'on a au bout de la ligne
+  (son rang seulement).
+- **Les modes** : **seul** ; **chacun pour soi** (2 à 4 joueurs ; à la pêche, à deux, au Mémo chacun son tour, le plus de points gagne) ;
   **ensemble** (2 à 4, au Mémo chacun son tour, toutes les paires avant la fin du temps, `TEMPS_COOP`, que tous
   gagnent ou perdent). À plusieurs, au Mémo, un tour qui dure plus de `TOUR_MS` passe au suivant (un joueur parti, ou qui ne joue plus) ;
   celui qui quitte ne joue plus et ne gagne rien ; chacun pour soi, le dernier resté gagne. Une partie ouverte qu'on
@@ -765,7 +783,7 @@ au trésor** (à venir ; elle se jouera au ponton, à part du lancer de ligne de
 - **Ce qu'ils rapportent** (`js/engine/minijeux/gains.js`, la commande `minijeu.fin`, `MINIJEUX.GAINS`) : des points
   (le score de la partie) et **quelques pièces**, selon le niveau et l'issue (« fini » : menée au bout seul, gagnée
   chacun pour soi, réussie ensemble ; « joue » : jouée sans gagner) ; **au plus `PLAFOND_JOUR` pièces par jour et par
-  joueur**, tous les mini-jeux ensemble. **La meilleure partie** (le moins de coups, puis le plus court) se garde par
+  joueur**, tous les mini-jeux ensemble. **La meilleure partie** (le moins de coups, puis le plus court ; à la pêche, le plus de points) se garde par
   jeu et par niveau, seul. En ligne, seul le monde joue `minijeu.fin` (une page ne peut pas l'envoyer :
   `COMMANDES_MONDE`) : les points et les pièces ne viennent jamais de la page d'un joueur ; les pièces vont à la
   bourse commune de l'île, comme le reste.

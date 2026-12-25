@@ -78,7 +78,9 @@ function vendreHtml(p) {
 // La fenêtre (`fenetre` : dans la fenêtre flottante de la carte, les onglets sont dans son en-tête).
 export function renderPort(fenetre = false) {
   const p = presence();
-  const html = `${bandeauHtml(p)}${vendreHtml(p)}`;
+  // (la Pêche au trésor, le mini-jeu du port : sa fenêtre, js/ui/minijeux.js)
+  const peche = `<div class="row port-peche"><button type="button" class="btn" data-action="stage-open" data-window="peche"><span aria-hidden="true">🎣</span> Pêche au trésor</button></div>`;
+  const html = `${bandeauHtml(p)}${vendreHtml(p)}${peche}`;
   return fenetre ? html : `<h2>${PORT.ICONE} ${PORT.NOM}</h2>${portTabsHtml()}${html}`;
 }
 

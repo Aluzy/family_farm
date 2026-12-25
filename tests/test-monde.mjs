@@ -12,6 +12,7 @@ import { addItem, allDevices, countItem, createNewGame, DATA, empreintePartie, e
 import { clockHours, dureeDuPas, gestesDuCompte, nightActive, pasDe } from '../js/engine/index.js';
 import { caseVue, STATE_VERSION, toutVoir } from '../js/engine/index.js';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
+import { curseurPeche } from '../js/engine/index.js';
 import { atelier, construireFrigo, remplir, fillSheep, garden, partie, pature, plantRipe, reach, setInv, setStraw, tireless } from './engine/aide.mjs';
 import { ACTEUR_MONDE, AVANT_ILE, COMMANDES_MONDE, elaguer, etatDesLits, Monde, MONDE, MondeRegistre, SAUVEGARDES, SauvegardesMonde, traiterMessage } from '../worker/src/monde.mjs';
 
@@ -1071,4 +1072,51 @@ test('Défi puzzle : en course par le monde, tous en même temps, chacun son puz
   r.minijeu(A, { a: 'jouer', id: s2.salle.id, geste: g2 });
   const autre = r.salleMj(s2.salle.id).partie.plateaux[0].pieces.findIndex((x, i) => x !== i);
   eq(r.minijeu(A, { a: 'jouer', id: s2.salle.id, geste: { a: g2.b, b: autre } }).erreur, 'Cette pièce est déjà à sa place.');
+});
+
+test('Pêche au trésor : en concours par le monde, chacun sa ligne ; le fond caché ; l’heure vue bornée ; les prises au résultat', () => {
+  const { r, h } = ileEnLigne();
+  const P = MJ.PECHE;
+  const o = r.minijeu(A, { a: 'creer', jeu: 'peche', mode: 'duel', niveau: 'facile' });
+  assert(r.minijeu(B, { a: 'rejoindre', id: o.salle.id }).ok);
+  const l = r.minijeu(A, { a: 'lancer', id: o.salle.id });
+  eq([l.salle.partie.lignes.length, l.salle.finA - l.salle.debut], [2, P.TEMPS.facile * 1000]);
+  assert(!JSON.stringify(l.salle).includes('"fond":'), 'la vue envoyée ne dit pas le fond des coins');
+  const id = o.salle.id;
+  // A et B lancent en même temps, dans le même coin ; un geste mal formé est refusé
+  eq(r.minijeu(A, { a: 'jouer', id, geste: { a: 'lancer', place: 99 } }).ok, false);
+  eq(r.minijeu(A, { a: 'jouer', id, geste: { a: 'lancer', place: 0 } }).ok, true);
+  eq(r.minijeu(B, { a: 'jouer', id, geste: { a: 'lancer', place: 0 } }).salle.partie.lignes.map((x) => x.etat), ['attente', 'attente']);
+  // A ferre à temps (l'heure vue par sa page, juste après la touche, arrivée un peu plus tard)
+  const la = r.salleMj(id).partie.lignes[0];
+  h.t = la.touche + 200;
+  eq(r.minijeu(A, { a: 'jouer', id, geste: { a: 'ferrer', vu: la.touche + 50 } }).salle.partie.lignes[0].etat, 'combat');
+  // B triche sur l'heure vue (bien avant le message) : elle ne compte pas — trop tard pour lui
+  const lb = r.salleMj(id).partie.lignes[1];
+  h.t = lb.touche + P.FENETRE_MS.facile + P.TOLERANCE_MS + 300;
+  r.minijeu(B, { a: 'jouer', id, geste: { a: 'ferrer', vu: lb.touche + 10 } });
+  eq(r.salleMj(id).partie.lignes[1].dernier.quoi, 'tard', 'une heure vue trop ancienne ne compte pas');
+  // A remonte sa prise : le curseur dans le vert, à l'heure du monde
+  let v;
+  for (let n = 0; n < 10 && r.salleMj(id).partie.lignes[0].etat === 'combat'; n++) {
+    const x = r.salleMj(id).partie.lignes[0];
+    let k = h.t + 10;
+    while (true) {
+      const c = curseurPeche(x, k);
+      if (c >= x.zone[0] + 0.01 && c <= x.zone[0] + x.zone[1] - 0.01) break;
+      k += 10;
+    }
+    h.t = k;
+    v = r.minijeu(A, { a: 'jouer', id, geste: { a: 'tirer' } });
+    assert(v.ok, v.erreur);
+  }
+  const prise = v.salle.partie.prises[0][0];
+  assert(prise && v.salle.joueurs[0].points > 0, 'A a une prise et ses points, comptés par le monde');
+  // le temps écoulé : A gagne le concours ; le résultat garde ses prises ; les gains, joués une fois par le monde
+  h.t = l.salle.finA + 1;
+  const f = r.minijeu(B, { a: 'tic', id });
+  eq(f.salle.resultat.joueurs.map((j) => j.issue), ['fini', 'joue']);
+  eq(f.salle.resultat.joueurs[0].prises, [prise]);
+  eq(f.salle.gains.map((g) => g.pieces), [MJ.GAINS.facile.fini, MJ.GAINS.facile.joue]);
+  eq(f.evts.length, 1, 'minijeu.fin, une fois');
 });
