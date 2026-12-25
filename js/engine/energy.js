@@ -77,7 +77,8 @@ export function drawNightEnergy(state, energy) {
 
 // Consommateurs d'énergie, exécutés dans l'ordre à chaque tick. Les lots
 // suivants y ajouteront le moulin, la presse et le réfrigérateur.
-// `run(state, dtMs)` prélève son énergie avec drawEnergy().
+// `run(state, dtMs)` prélève son énergie avec drawEnergy() ; il rend vrai s'il a livré ou
+// pris un objet.
 export const CONSUMERS = [
   // Lot 8 : le frigo est une charge permanente, servie avant les autres pour que
   // la nourriture passe avant les transformations.
@@ -122,30 +123,46 @@ function tickEnLot(state, dtMs, horlogeArretee) {
 // Un pas de jour de la ferme, le même pour tick, simulateOffline et advanceHours : flux, puis, si l'heure avance (`horloge`), le temps d'éveil
 // (plafonné à `eveilMax`) et ce qui suit l'horloge : pousse, asperseurs.
 // Enfin le record d'énergie stockée (Lot 9). Ni nuit, ni repas : chaque appelant s'en charge.
+// `repos` (l'absence, offline.js : un objet gardé d'un pas à l'autre) : l'heure arrêtée à `eveilMax`, ce qui la suit
+// n'est rejoué que s'il peut encore changer quelque chose (son dernier passage a eu un effet, ou les flux viennent de
+// livrer ou de prendre un objet) ; la même partie, sans refaire des milliers de fois le même calcul.
 export function farmStep(state, dtMs, opts) {
   // (I9g : ce qui parcourt les blocs, en lot : aucun bloc ne change pendant un pas, blocs.js enLot)
   enLot(state, () => pasDeFerme(state, dtMs, opts));
 }
-function pasDeFerme(state, dtMs, { horloge = true, eveilMax = Infinity } = {}) {
-  flowStep(state, dtMs);
+function pasDeFerme(state, dtMs, { horloge = true, eveilMax = Infinity, repos = null } = {}) {
+  const mouvement = flowStep(state, dtMs);
 
   // e. temps d'éveil (l'heure s'en déduit) ; les plantes suivent l'horloge
-  if (horloge) {
-    state.awakeMs = Math.min(eveilMax, state.awakeMs + dtMs);
-    growDue(state);
-    irrigate(state);
-    distribuerGrain(state); // le distributeur de grain nourrit les poules (distributeur.js)
-    pluieSurLaFerme(state); // G-1 : l'averse arrose les cultures de la ferme (meteo.js)
-    repasStep(state); // la famille mange à la boîte quand elle a faim (repas.js)
-    avancerTaches(state); // I3c : les villageois font les actions que l'heure leur doit (taches.js)
-    avancerAchats(state); // I4 : qui est à l'étal y achète (bourse.js)
-    avancerCommerces(state); // I5a : qui est au comptoir d'un commerce y achète (artisans.js)
-    avancerTouristes(state); // les touristes du voilier achètent aux commerces (touristes.js)
-  }
+  if (!horloge) return;
+  const avant = state.awakeMs;
+  state.awakeMs = Math.min(eveilMax, avant + dtMs);
+  const arretee = state.awakeMs === avant;
+  if (repos && repos.calme && arretee && !mouvement) return;
+  const effet = suivreLHorloge(state);
+  if (repos) repos.calme = arretee && !effet;
+}
+
+// Ce qui suit l'horloge, à l'heure de la partie. → vrai si quelque chose a changé (chaque étape rend ce qu'elle a fait :
+// une étape de plus ici doit le rendre aussi, `repos` compte dessus).
+function suivreLHorloge(state) {
+  const faits = [
+    growDue(state),
+    irrigate(state),
+    distribuerGrain(state), // le distributeur de grain nourrit les poules (distributeur.js)
+    pluieSurLaFerme(state), // G-1 : l'averse arrose les cultures de la ferme (meteo.js)
+    repasStep(state), // la famille mange à la boîte quand elle a faim (repas.js)
+    avancerTaches(state), // I3c : les villageois font les actions que l'heure leur doit (taches.js)
+    avancerAchats(state), // I4 : qui est à l'étal y achète (bourse.js)
+    avancerCommerces(state), // I5a : qui est au comptoir d'un commerce y achète (artisans.js)
+    avancerTouristes(state), // les touristes du voilier achètent aux commerces (touristes.js)
+  ];
+  return faits.some(Boolean);
 }
 
 // Phases a à c de tick : production, stockage, consommateurs, Four et Cuisine.
-// Les quantités du pas (mWh) deviennent des puissances (mWh/s) pour l'affichage.
+// Les quantités du pas (mWh) deviennent des puissances (mWh/s) pour l'affichage. → vrai si une machine ou une
+// station a livré ou pris un objet.
 function flowStep(state, dtMs) {
   for (const b of state.batteries) {
     b.entree = 0;
@@ -171,20 +188,22 @@ function flowStep(state, dtMs) {
   state.jour.produite += produced;
 
   // c. consommation : chaque consommateur tire sur ce reste, puis sur les batteries
-  for (const c of CONSUMERS) c.run(state, dtMs);
+  let mouvement = false;
+  for (const c of CONSUMERS) if (c.run(state, dtMs)) mouvement = true;
   const lost = Math.max(0, state.flux.direct);
   state.flux.direct = 0;
   state.jour.perdue += lost;
   state.flux.perdue = perSecond(lost, dtMs);
 
   // c bis. Lot 5 : le Four et la Cuisine n'ont pas besoin d'électricité
-  runCooking(state, dtMs);
+  if (runCooking(state, dtMs)) mouvement = true;
 
   // les quantités du tick deviennent des puissances (mWh/s)
   for (const b of state.batteries) {
     b.entree = perSecond(b.entree, dtMs);
     b.sortie = perSecond(b.sortie, dtMs);
   }
+  return mouvement;
 }
 
 /* ---------- synthèses pour l'interface (fonctions pures) ---------- */

@@ -528,6 +528,16 @@ joueur, réglages) avec le moteur du jeu et écrit dans `labo-village/` (ignoré
 l'argent des villageois, où il va, les bourses au fil des jours, les commerces, la chronique et les constats
 d'équilibre), `jours.csv` et `resume.json`. Voir `docs/jeu.md`.
 
+### Mesure de la reprise (après une absence)
+
+```sh
+npm run build && node scripts/mesure-reprise.mjs --site _site
+```
+
+Rouvre le jeu dans Chromium (Playwright, écran de téléphone, processeur ralenti) après 8 h d'absence, par la page puis
+par un onglet resté ouvert, et affiche le temps de chaque étape. `--site a,b` compare deux versions en alternance.
+Voir `docs/perf.md`, « La reprise après une absence ».
+
 ### Mesure des touches (fluidité)
 
 ```sh

@@ -2,6 +2,7 @@
 // l'alimente, un coffre posé au bout de son convoyeur reçoit ce qui en sort ; le faucheur dépose ses fibres au coffre
 // de la botteleuse, le villageois des bêtes porte la paille du coffre du bout à la mangeoire de l'Étable.
 import {
+  absenceParTranches,
   addItem,
   buildAtelier,
   chainesDeLaJournee,
@@ -14,6 +15,7 @@ import {
   diagnosticChaine,
   etatBotteleuse,
   etatChaine,
+  farmStep,
   farmTerrain,
   feedLivestock,
   fibresDans,
@@ -276,4 +278,41 @@ test('coffres des machines : celui du début ne prend que les ingrédients, celu
   const k = rangee(s, 3);
   poser(s, k + 1, ['coffre']);
   assertEqual(objetsDuCoffre(s, k + 1), null);
+});
+
+test('coffres des machines : pendant une absence, un objet pris ou livré fait rejouer ce qui suit l’horloge', () => {
+  const s = usine('coffres-absence');
+  const t = rangee(s, 6);
+  poser(s, t, ['coffre', 'entonnoir', 'pressoir', 'convoyeur', 'coffre']);
+  setInv(s, {});
+  rangerAuCoffre(s, t, 'graine_tournesol', 7);
+  // (l'heure arrêtée : au repos, sauf aux pas où la chaîne prend au coffre ou livre)
+  const p = JSON.parse(JSON.stringify(s)),
+    repos = { calme: false },
+    pas = () => farmStep(p, 200, { eveilMax: p.awakeMs, repos });
+  const graines = () => dansLeCoffre(p, t, 'graine_tournesol');
+  pas();
+  pas();
+  assertEqual(graines(), 1, 'une recette en cours, la suivante prête');
+  for (let k = 0; k < 5; k++) pas();
+  assert(repos.calme, 'au repos pendant que la presse tourne');
+  // (une plante arrivée à terme : regardée seulement si ce qui suit l'horloge est rejoué)
+  const plante = p.potager.parcelles[0];
+  Object.assign(plante, { culture: 'carotte', stade: 0, arrose: true, arroseH: -1000 });
+  pas();
+  assertEqual(plante.stade, 0, 'rien de rejoué');
+  for (let k = 0; k < 600 && graines(); k++) pas();
+  assertEqual(graines(), 0, 'la dernière graine prise au coffre');
+  assert(plante.stade > 0, 'ce qui suit l’horloge rejoué');
+  // la même partie qu'en rejouant tout à chaque pas
+  const jouer = (o) => {
+    const q = JSON.parse(JSON.stringify(s)),
+      a = absenceParTranches(q, 3600, o);
+    a.avancer();
+    return [dansLeCoffre(q, t + 4, 'huile'), JSON.stringify(a.bilan()), JSON.stringify(q)];
+  };
+  const vite = jouer(),
+    tout = jouer({ sansRepos: true });
+  assertEqual(vite[0], 2, 'deux huiles rangées');
+  assert(vite[1] === tout[1] && vite[2] === tout[2], 'octet pour octet');
 });

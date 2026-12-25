@@ -325,16 +325,22 @@ function verser(state, c, a, prendre) {
 
 // Le pas des chaînes (un consommateur du courant, js/engine/energy.js) : chacune qui a de quoi
 // faire sa recette et de la place sur son tas la commence ; celle qui travaille avance tant que le
-// courant le permet ; finie, son produit tombe sur le tas. `etat.conso` (mWh/s) pour l'affichage.
+// courant le permet ; finie, son produit tombe sur le tas. `etat.conso` (mWh/s) pour l'affichage. → le nombre
+// de mouvements d'objets : un produit livré, des ingrédients pris dans un coffre (energy.js, `repos`).
 export function runChaines(state, dtMs) {
+  let mouvements = 0;
   const entrees = entreesDesCoffres(state);
   // (les botteleuses qu'un coffre alimente : leurs fibres ; la carte sort la botte d'une machine pleine)
-  if (entrees.length) alimenterBotteleuses(state, entrees);
-  if ((!state.chaines || !Object.keys(state.chaines).length) && !entrees.length) return;
+  if (entrees.length) {
+    const avant = fibresEnMachine(state);
+    alimenterBotteleuses(state, entrees);
+    if (fibresEnMachine(state) !== avant) mouvements += 1;
+  }
+  if ((!state.chaines || !Object.keys(state.chaines).length) && !entrees.length) return mouvements;
   for (const k of [...new Set([...Object.keys(state.chaines || {}).map(Number), ...entrees])]) {
     const c = etatChaine(state, k);
     if (!c || !c.ok) { if (state.chaines && state.chaines[k]) state.chaines[k].conso = 0; continue; }
-    alimenter(state, c);
+    if (alimenter(state, c)) mouvements += 1;
     const st = state.chaines && state.chaines[k];
     if (!st) continue;
     st.conso = 0;
@@ -342,7 +348,7 @@ export function runChaines(state, dtMs) {
     while (left > 0) {
       if (!st.cycle) {
         if (c.plein) break;
-        if (!prelevement(st.stock, c.recette)) alimenter(state, c);
+        if (!prelevement(st.stock, c.recette) && alimenter(state, c)) mouvements += 1;
         const pris = prelevement(st.stock, c.recette);
         if (!pris) break;
         for (const [it, n] of Object.entries(pris)) { st.stock[it] -= n; if (st.stock[it] <= 0) delete st.stock[it]; }
@@ -355,13 +361,17 @@ export function runChaines(state, dtMs) {
       left -= runMs;
       if (st.cycle.resteMs > 0) break;
       sortirProduit(state, c, st.cycle.recette);
+      mouvements += 1;
       st.cycle = null;
       c.tas += c.coffre === null ? 1 : 0;
       c.plein = pleinDe(state, c);
     }
     st.conso = perSecond(got, dtMs);
   }
+  return mouvements;
 }
+// Les fibres dans toutes les botteleuses.
+const fibresEnMachine = (state) => Object.values(state.botteleuses || {}).reduce((n, b) => n + ((b && b.fibres) | 0), 0);
 
 // E-13 : la journée des chaînes d'un monde en ligne, jouée à sa nuit partagée (son horloge est figée le
 // jour) : chacune fait d'un coup ce que son stock et une journée (de HEURE_REVEIL à HEURE_NUIT) lui

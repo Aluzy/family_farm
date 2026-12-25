@@ -72,6 +72,8 @@
     if (!global.Phaser || !el) return null;
     zone = el;
     shadersArrondis();
+    const WebGL = global.Phaser.Renderer && global.Phaser.Renderer.WebGL;
+    filtreSansRenvoi(WebGL && WebGL.WebGLRenderer && WebGL.WebGLRenderer.prototype);
     const r = K.ratio();
     game = new global.Phaser.Game({
       type: global.Phaser.AUTO,
@@ -108,6 +110,27 @@
     global.addEventListener('resize', taille);
     suit(el);
     return game;
+  }
+
+  // Une image envoyée une seule fois à la carte graphique (docs/perf.md, « La reprise après une absence »). Sans lissage
+  // (antialias: false), Phaser 4 envoie chaque image, puis règle son filtre (TextureSource.init → setFilter), et son
+  // setTextureFilter renvoie toute l'image pour changer deux paramètres. Ici, il ne change que ces paramètres, et rien
+  // s'ils sont déjà les bons (toujours, au chargement). `P` : le prototype de WebGLRenderer.
+  function filtreSansRenvoi(P) {
+    if (!P || !P.setTextureFilter || P.setTextureFilter.fermeSansRenvoi) return;
+    const sansRenvoi = function (texture, mode) {
+      const gl = this.gl, filtre = mode === 0 ? gl.LINEAR : gl.NEAREST;   // (Phaser.ScaleModes.LINEAR : 0)
+      if (texture.minFilter === filtre && texture.magFilter === filtre) return this;
+      const U = this.glTextureUnits, avant = U.units[0];
+      U.bind(texture, 0);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtre);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtre);
+      texture.minFilter = texture.magFilter = filtre;   // (gardés : une image renvoyée plus tard les reprend)
+      if (avant) U.bind(avant, 0);
+      return this;
+    };
+    sansRenvoi.fermeSansRenvoi = true;
+    P.setTextureFilter = sansRenvoi;
   }
 
   // Fiche 9a : sous un rendu WebGL logiciel (SwiftShader, llvmpipe : un ordinateur sans carte graphique
@@ -389,5 +412,5 @@
     return Math.max(1, Math.round(css * r));
   }
 
-  global.CarteJeu = { jeu, montre, prepare, cache, affichee, taille, suitTaille, zoomEntier, cadence, tourne, surPas, surVeille, pasLimite, CADENCE, prechauffe, tachesLots, game: () => game };
+  global.CarteJeu = { jeu, montre, prepare, cache, affichee, taille, suitTaille, zoomEntier, cadence, tourne, surPas, surVeille, pasLimite, filtreSansRenvoi, CADENCE, prechauffe, tachesLots, game: () => game };
 })(window);

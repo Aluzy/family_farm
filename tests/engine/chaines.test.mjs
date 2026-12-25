@@ -1,7 +1,7 @@
 // Les chaînes de production (js/engine/chaines.js) : un entonnoir, un réservoir (facultatif), des
 // outils et des convoyeurs posés à la suite ; la suite des outils fait la recette, le courant les
 // fait tourner, les produits tombent en tas au bout.
-import { addItem, BOUT, buildAtelier, chaineDe, chaines, COURANT, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
+import { absenceParTranches, addItem, BOUT, buildAtelier, chaineDe, chaines, COURANT, chainesSansCarte, countItem, craft, DATA, etatChaine, farmTerrain, morceauxDe, poserBloc, ramasserMorceau, recetteDesOutils, reprendreBloc, startRecipe, TAS_PLACES, testFarmMap, testFillBatteries, testSetLevel, verserChaine, diagnosticChaine, piecesCloses, blocAt, poseStatus, testBatir, serrePlaces } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, runFor, setInv, test, tireless } from './aide.mjs';
 
 const C = DATA.CHAINES;
@@ -247,4 +247,22 @@ test('chaînes : la cuisine ne fait plus ces recettes ; le joueur automatique le
   assertEqual(startRecipe(s, 'huile').ok, false);
   assertEqual(chainesSansCarte(s, ['huile']), 2);
   assertEqual([countItem(s, 'huile'), countItem(s, 'graine_tournesol')], [2, 1]);
+});
+
+test('chaînes : elles travaillent pendant une absence comme si tout était rejoué à chaque pas (js/engine/energy.js, repos)', () => {
+  const s = usine('huile-absence');
+  const t = rangeeLibre(s, 5);
+  poser(s, t, ['entonnoir', 'pressoir', 'convoyeur']);
+  setInv(s, { graine_tournesol: 3 });
+  assert(verserChaine(s, t).ok);
+  s.panneaux.forEach((p) => { p.allume = true; });
+  const texte = (v) => JSON.stringify(v), jouer = (o) => {
+    const p = JSON.parse(texte(s)), a = absenceParTranches(p, 3600, o);
+    a.avancer();
+    return [texte(a.bilan()), texte(p), morceauxDe(p, 'ferme').length];
+  };
+  const [bilan, partie, tas] = jouer(), [bilan0, partie0] = jouer({ sansRepos: true });
+  assertEqual(tas, 1, 'une huile au bout');
+  assertEqual(bilan, bilan0, 'le même bilan');
+  assert(partie === partie0, 'la même partie, octet pour octet');
 });
