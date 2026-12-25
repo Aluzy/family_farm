@@ -148,6 +148,20 @@ function envoyer(m) {
   return false;
 }
 
+// Les mini-jeux (js/ui/minijeux.js) : un geste envoyé au monde, qui tient la partie (t: 'mj') ; ce que le monde en dit
+// (« mj » : une salle, « mj-salles » : toutes, à l'arrivée, « mj-refus » : un geste refusé), à qui l'écoute.
+let ecouteMj = null;
+export function envoyerMj(m) {
+  return envoyer({ ...m, t: 'mj' });
+}
+export function ecouterMj(fn) {
+  ecouteMj = fn;
+}
+// Son compte dans le monde où l'on joue (null en solo, ou pas encore accueilli).
+export function compteEnLigne() {
+  return lien && lien.etat !== 'refuse' && lien.moi ? lien.moi : null;
+}
+
 // Ses commandes en attente, renvoyées (à la reconnexion : le monde ne joue pas deux fois la même).
 function renvoyer() {
   if (!lien || !lien.synchro) return;
@@ -161,6 +175,10 @@ function recevoir(ws, data) {
   const o = typeof data === 'string' ? octets(data) : (data.byteLength || 0);
   RESEAU.recus++; RESEAU.octetsRecus += o;
   if (m.t === 'pos') { RESEAU.posRecus++; RESEAU.octetsPosRecus += o; }
+  if (m.t === 'mj' || m.t === 'mj-salles' || m.t === 'mj-refus') {
+    if (ecouteMj) ecouteMj(m);
+    return;
+  }
   if (m.t === 'refus') {
     lien.refuse = true;
     notify(`🌐 ${m.erreur || 'Entrée refusée.'}`);

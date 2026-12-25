@@ -57,6 +57,7 @@ import './liens.js';
 import './livre.js';
 import './mairie.js';
 import './mesures.js';
+import './minijeux.js';
 import './modal.js';
 import './musique.js';
 import './niveaux.js';

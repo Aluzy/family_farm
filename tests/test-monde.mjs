@@ -897,3 +897,122 @@ test('I9e : la grille d\'une île (fabriquer : l\'ami jardinier)', () => {
 
 /* ---------- I9f : mettre son île en ligne, migrer les mondes d'avant ---------- */
 
+
+/* -- les mini-jeux (la boîte de jeux, js/engine/minijeux/ ; docs/jeu.md « les mini-jeux ») -- */
+const MJ = DATA.MINIJEUX;
+// (les deux cartes de chaque dessin, d'après la donne que seul le monde connaît)
+const pairesMj = (s) => [...new Set(s.partie.cartes)].map((k) => s.partie.cartes.flatMap((x, i) => (x === k ? [i] : [])));
+
+test('mini-jeux : à deux par le monde : ouvrir, rejoindre, lancer, jouer chacun son tour ; les cartes cachées ne quittent jamais le monde ; les gains joués par le monde', () => {
+  const { r, h, msgs, dire, entrer } = ileServie();
+  entrer(A); entrer(B);
+  eq(msgs.filter(([, m]) => m.t === 'mj-salles').map(([c, m]) => [c, m.salles]), [[A, []], [B, []]], 'à l\'arrivée : les parties du monde');
+  const avant = r.charger().pieces;
+  dire(A, { t: 'mj', a: 'creer', jeu: 'memo', mode: 'duel', niveau: 'facile' });
+  const vu = () => msgs.filter(([, m]) => m.t === 'mj');
+  eq(vu().map(([c, m]) => [c, m.salle.etat]), [[A, 'attente'], [B, 'attente']], 'à tous');
+  const id = vu()[0][1].salle.id;
+  dire(B, { t: 'mj', a: 'lancer', id });
+  eq(msgs.at(-1), [B, { t: 'mj-refus', a: 'lancer', erreur: 'Seul celui qui a ouvert la partie la lance.' }]);
+  dire(B, { t: 'mj', a: 'rejoindre', id });
+  dire(A, { t: 'mj', a: 'lancer', id });
+  eq(vu().at(-1)[1].salle.etat, 'en-cours');
+  const donne = r.salleMj(id);
+  // A se trompe ; les cartes se retournent à leur heure (au « tic » de qui attend) ; le tour passe à B
+  const [p0, p1] = pairesMj(donne);
+  dire(A, { t: 'mj', a: 'jouer', id, geste: { carte: p0[0] } });
+  dire(A, { t: 'mj', a: 'jouer', id, geste: { carte: p1[0] } });
+  dire(B, { t: 'mj', a: 'jouer', id, geste: { carte: p0[1] } });
+  eq(msgs.at(-1)[1].t, 'mj-refus', 'pas encore à B');
+  h.t += MJ.MEMO.CACHE_MS;
+  dire(B, { t: 'mj', a: 'tic', id });
+  eq(vu().at(-1)[1].salle.tour, 1);
+  // B trouve toutes les paires
+  for (const [a, b] of pairesMj(donne)) {
+    h.t += 300;
+    dire(B, { t: 'mj', a: 'jouer', id, geste: { carte: a } });
+    dire(B, { t: 'mj', a: 'jouer', id, geste: { carte: b } });
+  }
+  const fin = vu().at(-1)[1].salle;
+  eq([fin.etat, fin.resultat.joueurs.map((j) => j.issue)], ['finie', ['joue', 'fini']]);
+  eq(fin.gains, [{ compte: A, nom: 'Alex', pieces: MJ.GAINS.facile.joue }, { compte: B, nom: 'Sam', pieces: MJ.GAINS.facile.fini }]);
+  eq(r.charger().pieces - avant, MJ.GAINS.facile.joue + MJ.GAINS.facile.fini, 'les pièces, dans la partie du monde');
+  const evts = msgs.filter(([, m]) => m.t === 'evt' && m.cmd.type === 'minijeu.fin');
+  eq(evts.map(([c]) => c), [A, B], 'l\'événement des gains, à tous (une fois)');
+  // jamais la donne : aucune carte cachée dans ce qu'a reçu un joueur, ni la graine
+  for (const [, m] of vu()) {
+    assert(!('graine' in m.salle), 'pas de graine');
+    const cachees = m.salle.partie ? m.salle.partie.cartes.filter((c) => c === null).length : 0;
+    const montrees = m.salle.partie ? m.salle.partie.cartes.filter(Boolean).length : 0;
+    if (m.salle.partie) eq(cachees + montrees, MJ.MEMO.CARTES.facile);
+  }
+  assert(vu().some(([, m]) => m.salle.partie && m.salle.partie.cartes.every((c) => c === null)), 'au début, tout est caché');
+  // rejouée par la suite (un tic de plus) : pas de nouveaux gains
+  dire(A, { t: 'mj', a: 'tic', id });
+  eq(msgs.filter(([, m]) => m.t === 'evt' && m.cmd.type === 'minijeu.fin').length, 2);
+});
+
+test('mini-jeux : un client ne peut pas envoyer minijeu.fin ; un non-membre ne joue pas ; une salle survit au réveil à froid', () => {
+  const { r, sql, h } = ileEnLigne();
+  const res = { reussi: true, ms: 1, coups: 1, joueurs: [{ compte: A, nom: 'Alex', points: 999, paires: 1, issue: 'fini' }] };
+  assert(!COMMANDES_MONDE.has('minijeu.fin'), 'pas parmi les commandes des clients');
+  eq(r.commande(A, { id: id(), type: 'minijeu.fin', args: { jeu: 'memo', niveau: 'expert', mode: 'solo', resultat: res } }).ok, false);
+  eq(r.minijeu('c-inconnu', { a: 'creer', jeu: 'memo', mode: 'solo', niveau: 'facile' }).ok, false);
+  eq(r.minijeu(A, { a: 'creer', jeu: 'memo', mode: 'solo', niveau: 'facile' }).salle.etat, 'en-cours', 'seul : tout de suite');
+  const c = r.minijeu(A, { a: 'creer', jeu: 'memo', mode: 'coop', niveau: 'normal' });
+  eq(c.aussi.map((s) => s.etat), ['finie'], 'ouvrir une autre partie quitte la première (et le dit)');
+  eq(r.minijeu(A, { a: 'creer', jeu: 'dames', mode: 'solo', niveau: 'facile' }).ok, false);
+  eq(r.minijeu(A, { a: 'sauter', id: c.salle.id }).ok, false);
+  const rj = r.minijeu(B, { a: 'rejoindre', id: c.salle.id });
+  const la = r.minijeu(A, { a: 'lancer', id: c.salle.id });
+  eq([rj.ok, la.ok], [true, true], 'un geste refusé ne ferme pas la partie en cours');
+  const froid = new MondeRegistre(sql, () => h.t);
+  eq(froid.salleMj(c.salle.id).partie.cartes, r.salleMj(c.salle.id).partie.cartes, 'la même donne, relue de la base');
+  // le temps d'une partie ensemble écoulé : la partie finit au message suivant (le barème de « joue »)
+  h.t += MJ.MEMO.TEMPS_COOP.normal * 1000 + 1;
+  const t = froid.minijeu(B, { a: 'tic', id: c.salle.id });
+  eq([t.salle.etat, t.salle.resultat.reussi], ['finie', false]);
+  eq(t.salle.gains.map((g) => g.pieces), [MJ.GAINS.normal.joue, MJ.GAINS.normal.joue]);
+  // une salle finie depuis longtemps est effacée
+  h.t += MJ.FIN_MS + 1;
+  eq(froid.resumeMj().length, 0);
+});
+
+test('mini-jeux : à quatre par le monde ; un cinquième refusé ; celui qui part ne gagne rien ; le plafond du jour par joueur', () => {
+  const { r, h } = ileEnLigne();
+  r.ajouterMembre(C, 'Lou', 'batisseur');
+  r.ajouterMembre('c-quatre', 'Mia', 'batisseur');
+  r.ajouterMembre('c-cinq', 'Noé', 'batisseur');
+  const o = r.minijeu(A, { a: 'creer', jeu: 'memo', mode: 'duel', niveau: 'facile' });
+  for (const x of [B, C, 'c-quatre']) assert(r.minijeu(x, { a: 'rejoindre', id: o.salle.id }).ok);
+  eq(r.minijeu('c-cinq', { a: 'rejoindre', id: o.salle.id }).erreur, `Cette partie est pleine (${MJ.JOUEURS_MAX} joueurs).`);
+  r.minijeu(A, { a: 'lancer', id: o.salle.id });
+  r.minijeu(C, { a: 'quitter', id: o.salle.id });
+  // chacun son tour, dans l'ordre (C sauté) : A se trompe, puis B, puis le quatrième finit tout
+  const donne = r.salleMj(o.salle.id);
+  const [p0, p1] = pairesMj(donne);
+  for (const x of [A, B]) {
+    r.minijeu(x, { a: 'jouer', id: o.salle.id, geste: { carte: p0[0] } });
+    r.minijeu(x, { a: 'jouer', id: o.salle.id, geste: { carte: p1[0] } });
+    h.t += MJ.MEMO.CACHE_MS;
+  }
+  let v;
+  for (const [a, b] of pairesMj(donne)) {
+    r.minijeu('c-quatre', { a: 'jouer', id: o.salle.id, geste: { carte: a } });
+    v = r.minijeu('c-quatre', { a: 'jouer', id: o.salle.id, geste: { carte: b } });
+  }
+  eq(v.salle.resultat.joueurs.map((j) => j.issue), ['joue', 'joue', 'parti', 'fini']);
+  eq(v.salle.gains.map((g) => [g.compte, g.pieces]), [[A, MJ.GAINS.facile.joue], [B, MJ.GAINS.facile.joue], ['c-quatre', MJ.GAINS.facile.fini]]);
+  // le plafond : le quatrième gagne seul jusqu'à PLAFOND_JOUR, pas plus
+  let total = MJ.GAINS.facile.fini;
+  for (let k = 0; k < 10; k++) {
+    const s = r.minijeu('c-quatre', { a: 'creer', jeu: 'memo', mode: 'solo', niveau: 'expert' });
+    let w;
+    for (const [a, b] of pairesMj(r.salleMj(s.salle.id))) {
+      r.minijeu('c-quatre', { a: 'jouer', id: s.salle.id, geste: { carte: a } });
+      w = r.minijeu('c-quatre', { a: 'jouer', id: s.salle.id, geste: { carte: b } });
+    }
+    total += w.salle.gains[0].pieces;
+  }
+  eq(total, MJ.PLAFOND_JOUR);
+});

@@ -118,3 +118,4 @@ export * from './frontiere.js';
 export * from './temps-monde.js';
 export * from './touristes.js';
 export * from './jeux.js';
+export * from './minijeux/index.js';

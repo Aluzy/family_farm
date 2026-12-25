@@ -1,0 +1,80 @@
+{
+  "//": [
+    "Les mini-jeux de la boîte de jeux (docs/jeu.md « les mini-jeux ») : le Mémo du village (et, à venir, le Défi",
+    "puzzle et la Pêche au trésor). Seul, sur sa partie ; à plusieurs (2 à JOUEURS_MAX), sur l'île en ligne, où le",
+    "monde tient la partie (worker/src/monde.mjs). Les règles sont dans js/engine/minijeux/."
+  ],
+  "MINIJEUX": {
+    "//": [
+      "MEUBLES : les meubles qui ouvrent la boîte de jeux. JOUEURS_MAX : le plus de joueurs d'une salle. TOUR_MS : le",
+      "temps d'un tour à plusieurs ; passé, le tour passe au suivant (un joueur parti, ou qui ne joue pas). ATTENTE_MS :",
+      "une salle qui n'a pas commencé ferme au bout de ce temps. FIN_MS : une salle finie se garde ce temps (pour lire",
+      "son résultat), puis s'efface.",
+      "GAINS : les pièces d'une partie, par niveau (« fini » : une partie seul menée au bout, ou une partie à",
+      "plusieurs gagnée, ou réussie ensemble ; « joue » : une partie à plusieurs menée au bout sans la gagner) ; au",
+      "plus PLAFOND_JOUR pièces par joueur et par jour, tous les mini-jeux ensemble : jouer ne vaut pas le travail du",
+      "village (une carotte se vend 1 pièce, une truite 4)."
+    ],
+    "MEUBLES": ["meuble_boite_jeux"],
+    "JOUEURS_MAX": 4,
+    "TOUR_MS": 30000,
+    "ATTENTE_MS": 600000,
+    "FIN_MS": 120000,
+    "PLAFOND_JOUR": 20,
+    "GAINS": {
+      "facile": { "fini": 3, "joue": 1 },
+      "normal": { "fini": 5, "joue": 2 },
+      "difficile": { "fini": 8, "joue": 3 },
+      "expert": { "fini": 12, "joue": 4 }
+    },
+    "NIVEAUX": ["facile", "normal", "difficile", "expert"],
+    "MEMO": {
+      "//": [
+        "Le Mémo du village : des cartes face cachée, deux par deux, à retrouver par paires. CARTES : le nombre de",
+        "cartes par niveau ; TEMPS_COOP : le temps pour tout retrouver ensemble (en secondes). CACHE_MS : le temps où",
+        "deux cartes différentes restent visibles avant de se retourner. POINTS : une paire ; SERIE : en plus, par",
+        "paire trouvée d'affilée par le même joueur (à partir de la deuxième). DESSINS : les cartes possibles (un",
+        "dessin du jeu et son nom), tirées au hasard pour chaque partie."
+      ],
+      "CARTES": { "facile": 12, "normal": 20, "difficile": 30, "expert": 40 },
+      "TEMPS_COOP": { "facile": 90, "normal": 150, "difficile": 240, "expert": 330 },
+      "CACHE_MS": 1100,
+      "POINTS": 10,
+      "SERIE": 5,
+      "DESSINS": [
+        { "e": "🐄", "nom": "Vache" },
+        { "e": "🐑", "nom": "Mouton" },
+        { "e": "🐔", "nom": "Poule" },
+        { "e": "🐝", "nom": "Abeille" },
+        { "e": "🐱", "nom": "Chat" },
+        { "e": "🐶", "nom": "Chien" },
+        { "e": "🐴", "nom": "Cheval" },
+        { "e": "🐌", "nom": "Escargot" },
+        { "e": "🌻", "nom": "Tournesol" },
+        { "e": "🌺", "nom": "Coquelicot" },
+        { "e": "🪻", "nom": "Lavande" },
+        { "e": "🌷", "nom": "Tulipe" },
+        { "e": "🌹", "nom": "Rose" },
+        { "e": "🥕", "nom": "Carotte" },
+        { "e": "🍎", "nom": "Pomme" },
+        { "e": "🍓", "nom": "Fraise" },
+        { "e": "🍇", "nom": "Raisin" },
+        { "e": "🍅", "nom": "Tomate" },
+        { "e": "🍄", "nom": "Champignon" },
+        { "e": "🌰", "nom": "Châtaigne" },
+        { "e": "🪵", "nom": "Bois" },
+        { "e": "🪨", "nom": "Pierre" },
+        { "e": "🍯", "nom": "Miel" },
+        { "e": "🧶", "nom": "Laine" },
+        { "e": "🥚", "nom": "Œuf" },
+        { "e": "🥛", "nom": "Lait" },
+        { "e": "🐟", "nom": "Poisson" },
+        { "e": "⭐‍🌊", "nom": "Étoile de mer" },
+        { "e": "🦪", "nom": "Perle" },
+        { "e": "🪸", "nom": "Corail" },
+        { "e": "🏡", "nom": "Maison" },
+        { "e": "🥐", "nom": "Croissant" }
+      ]
+    }
+  }
+}

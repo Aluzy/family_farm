@@ -43,6 +43,8 @@ import { renderBillard, reprendreBillard } from './billard.js';
 import { ouvrirInstrument, renderGuitare, renderPiano } from './musique.js';
 import { ouvrirArdoise, renderArdoise } from './ardoise.js';
 import { ardoisePosee, billardPose, echiquierPose, instrumentPose } from '../engine/jeux.js';
+import { boiteJeuxPosee } from '../engine/minijeux/index.js';
+import { ouvrirMinijeux, renderMinijeux } from './minijeux.js';
 import { renderNotifications } from './notifications.js';
 import { inventoryTabsHtml, renderInventaire, subtabsHtml } from './inventaire.js';
 import { fermerSac, sacBarHtml } from './sac.js';
@@ -360,6 +362,11 @@ export const STAGE_WINDOWS = {
     nom: 'Ardoise des scores', icone: DATA.OBJETS.meuble_ardoise_scores.icone, ok: () => ardoisePosee(state), flottante: true, cadre: 'ardoise',
     corps: () => renderArdoise(),
   },
+  // La boîte de jeux (un appui sur elle ; js/ui/minijeux.js) : les mini-jeux, seul ou à plusieurs sur l'île en ligne.
+  minijeux: {
+    nom: 'Boîte de jeux', icone: DATA.OBJETS.meuble_boite_jeux.icone, ok: () => boiteJeuxPosee(state), flottante: true, cadre: 'echecs',
+    corps: () => renderMinijeux(),
+  },
   // La lunette astronomique (un appui sur elle, posée dehors ; js/ui/lunette.js) : le ciel de la nuit dans la lunette.
   lunette: {
     nom: 'Lunette astronomique', icone: DATA.OBJETS.lunette_astro.icone, ok: () => sortePosee(state, 'lunette_astro'), flottante: true,
@@ -548,6 +555,7 @@ export function openStageWindow(id) {
   if (id === 'billard') reprendreBillard();
   if (id === 'guitare' || id === 'piano') ouvrirInstrument(id);
   if (id === 'ardoise') ouvrirArdoise();
+  if (id === 'minijeux') ouvrirMinijeux();
   if (stageWindow !== id) son(stageWindow ? 'onglet' : 'ouvre');
   stageWindow = id;
   stageReturn = null;

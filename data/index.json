@@ -23,6 +23,6 @@
     "meteo.json",
     "village.json",
     "ile.json",
-    "jeux.json"
+    "jeux.json", "minijeux.json"
   ]
 }
