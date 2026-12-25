@@ -1,0 +1,103 @@
+{
+ "k": 4,
+ "largeur": 920,
+ "hauteur": 532,
+ "cases": [
+  {
+   "nom": "cave_affinage",
+   "vers": "assets/meuble_cave_affinage.png",
+   "x": 16,
+   "y": 72,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "comptoir",
+   "vers": "assets/meuble_comptoir.png",
+   "x": 168,
+   "y": 152,
+   "w": 32,
+   "h": 26
+  },
+  {
+   "nom": "enseigne_boulangerie",
+   "vers": "assets/meuble_enseigne_boulangerie.png",
+   "x": 320,
+   "y": 72,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "enseigne_epicerie",
+   "vers": "assets/meuble_enseigne_epicerie.png",
+   "x": 472,
+   "y": 72,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "enseigne_forge",
+   "vers": "assets/meuble_enseigne_forge.png",
+   "x": 624,
+   "y": 72,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "enseigne_fromagerie",
+   "vers": "assets/meuble_enseigne_fromagerie.png",
+   "x": 776,
+   "y": 72,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "enseigne_mercerie",
+   "vers": "assets/meuble_enseigne_mercerie.png",
+   "x": 16,
+   "y": 302,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "enseigne_scierie",
+   "vers": "assets/meuble_enseigne_scierie.png",
+   "x": 168,
+   "y": 302,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "etabli_epicerie",
+   "vers": "assets/meuble_etabli_epicerie.png",
+   "x": 320,
+   "y": 302,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "grainetier",
+   "vers": "assets/meuble_grainetier.png",
+   "x": 504,
+   "y": 382,
+   "w": 16,
+   "h": 26
+  },
+  {
+   "nom": "quai_chargement",
+   "vers": "assets/meuble_quai_chargement.png",
+   "x": 624,
+   "y": 310,
+   "w": 32,
+   "h": 44
+  },
+  {
+   "nom": "scie_long",
+   "vers": "assets/meuble_scie_long.png",
+   "x": 776,
+   "y": 326,
+   "w": 32,
+   "h": 40
+  }
+ ]
+}

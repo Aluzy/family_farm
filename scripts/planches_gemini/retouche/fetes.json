@@ -1,0 +1,63 @@
+{
+ "k": 4,
+ "largeur": 920,
+ "hauteur": 532,
+ "cases": [
+  {
+   "nom": "bonhomme_neige",
+   "vers": "assets/meuble_bonhomme_neige.png",
+   "x": 36,
+   "y": 128,
+   "w": 22,
+   "h": 32
+  },
+  {
+   "nom": "citrouille_halloween",
+   "vers": "assets/meuble_citrouille_halloween.png",
+   "x": 196,
+   "y": 184,
+   "w": 18,
+   "h": 18
+  },
+  {
+   "nom": "couronne_noel",
+   "vers": "assets/meuble_couronne_noel.png",
+   "x": 348,
+   "y": 184,
+   "w": 18,
+   "h": 18
+  },
+  {
+   "nom": "oeuf_geant",
+   "vers": "assets/meuble_oeuf_geant.png",
+   "x": 496,
+   "y": 144,
+   "w": 20,
+   "h": 28
+  },
+  {
+   "nom": "panier_oeufs",
+   "vers": "assets/meuble_panier_oeufs.png",
+   "x": 644,
+   "y": 168,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "nom": "sapin_noel",
+   "vers": "assets/meuble_sapin_noel.png",
+   "x": 788,
+   "y": 72,
+   "w": 26,
+   "h": 46
+  },
+  {
+   "nom": "tas_citrouilles",
+   "vers": "assets/meuble_tas_citrouilles.png",
+   "x": 16,
+   "y": 390,
+   "w": 32,
+   "h": 24
+  }
+ ]
+}

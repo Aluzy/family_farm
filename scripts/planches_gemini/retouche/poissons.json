@@ -1,0 +1,103 @@
+{
+ "k": 4,
+ "largeur": 920,
+ "hauteur": 420,
+ "cases": [
+  {
+   "nom": "carpe",
+   "vers": "scripts/icones/reference/carpe.png",
+   "x": 16,
+   "y": 72,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "tanche",
+   "vers": "scripts/icones/reference/tanche.png",
+   "x": 168,
+   "y": 72,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "perche",
+   "vers": "scripts/icones/reference/perche.png",
+   "x": 320,
+   "y": 72,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "gardon",
+   "vers": "scripts/icones/reference/gardon.png",
+   "x": 472,
+   "y": 72,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "anguille",
+   "vers": "scripts/icones/reference/anguille.png",
+   "x": 624,
+   "y": 72,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "maquereau",
+   "vers": "scripts/icones/reference/maquereau.png",
+   "x": 776,
+   "y": 72,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "rouget",
+   "vers": "scripts/icones/reference/rouget.png",
+   "x": 16,
+   "y": 246,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "sole",
+   "vers": "scripts/icones/reference/sole.png",
+   "x": 168,
+   "y": 246,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "merlan",
+   "vers": "scripts/icones/reference/merlan.png",
+   "x": 320,
+   "y": 246,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "thon",
+   "vers": "scripts/icones/reference/thon.png",
+   "x": 472,
+   "y": 246,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "lotte",
+   "vers": "scripts/icones/reference/lotte.png",
+   "x": 624,
+   "y": 246,
+   "w": 32,
+   "h": 32
+  },
+  {
+   "nom": "congre",
+   "vers": "scripts/icones/reference/congre.png",
+   "x": 776,
+   "y": 246,
+   "w": 32,
+   "h": 32
+  }
+ ]
+}
