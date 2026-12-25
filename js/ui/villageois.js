@@ -21,7 +21,7 @@ import { amitieVillageois, donnerPresent, parlerVillageois } from '../engine/vil
 import { demandeCourteHtml } from './demandes.js';
 import { itemsText } from './common.js';
 import { persoHtml } from './famille.js';
-import { plancheAvecChargement } from './apparence.js';
+import { apparencesPretes, chargerApparences, plancheAvecChargement } from './apparence.js';
 import { openModal } from './modal.js';
 import { registerActions } from './actions.js';
 import { buildMode, enLigne, state } from './store.js';
@@ -502,7 +502,14 @@ function enTeteHtml(id, f) {
 }
 
 // La fiche du villageois `id`.
+// Une fenêtre ouverte avant que les visages soient chargés montre des portraits d'attente : elle est refaite une fois
+// qu'ils sont là, si elle est encore ouverte (`titre` : son titre ; refresh ne redessine pas les fenêtres).
+function visagesAttendus(titre, refaire) {
+  if (!apparencesPretes()) chargerApparences(() => { if (document.getElementById(titre)) refaire(); });
+}
+
 export function ouvrirFicheVillageois(id) {
+  visagesAttendus('villageois-title', () => ouvrirFicheVillageois(id));
   const f = ficheVillageois(state, id);
   if (!f) return;
   openModal(`
@@ -527,6 +534,7 @@ function amiMini(id) {
 
 // La liste des villageois (un appui sur le compte de la carte du joueur).
 export function ouvrirListeVillageois() {
+  visagesAttendus('villageois-liste-title', ouvrirListeVillageois);
   const V = villageoisDe(state).map((v) => ficheVillageois(state, v.id)).filter(Boolean);
   // (I3c : qui fait quoi, sur chaque ligne)
   const Q = new Map(quiFaitQuoi(state).map((q) => [q.id, q]));
