@@ -463,6 +463,17 @@ const CULTURE_MONTE = 0;
     // membre de la famille assis sur une chaise (js/famille-ferme.js) : ses pieds à `assisDy` px
     // au-dessus du bas de la case de la chaise
     litPieds: 27, tableau: { dy: 10 }, assisDy: 3,
+    // les sièges (js/carte/ferme/sieges.js ; les mêmes que data/recipes.json ATELIER.BLOCS[].siege, tests/engine/
+    // sieges.test.mjs) : `places` côte à côte, à `pas` px l'une de l'autre ; `dy` : les pieds au-dessus du bas du siège
+    // (assisDy sinon) ; `cote` : de profil, les pieds de la place de devant, les suivantes `pas` px plus haut, et `dx` px
+    // vers l'avant ; `vers` : assis, il regarde là (la table à bancs, la table ronde : leur table ; une liste : un sens par place), quel que soit le sens
+    sieges: {
+      chaise_jardin: { places: 1 }, banc_jardin: { places: 1 }, banc_rondins: { places: 1 }, chaise_peinte: { places: 1 }, banc_pierre: { places: 1 },
+      meuble_chaise: { places: 1 }, meuble_tabouret: { places: 1, dy: 6 }, meuble_tabouret_traite: { places: 1, dy: 4 }, meuble_chaise_artisan: { places: 1 }, meuble_fauteuil_maire: { places: 1, dy: 4 },
+      meuble_banc_attente: { places: 2, pas: 12 }, meuble_banc_bois: { places: 2, pas: 12 }, meuble_banc_degustation: { places: 2, pas: 12, dy: 5 }, meuble_banc_public: { places: 2, pas: 12 },
+      meuble_canape: { places: 3, pas: 12, cote: { dy: 14, pas: 10, dx: 2 } }, meuble_canape_coussins: { places: 2, pas: 16 }, meuble_table_bancs: { places: 3, pas: 13, vers: 2 }, meuble_table_ronde: { places: 2, pas: 31, dy: 5, vers: [1, 3] },
+      meuble_table_echecs: { places: 2, pas: 35, dy: 4, vers: [1, 3] },
+    },
     // ce qui est posé sur une table (syncSurTables) : son dessus monte de `fond` px par rangée vers le fond (10/16 de 16)
     plateau: { fond: 10 },
     // les papiers peints (js/engine/papiers.js ; scripts/carte/papiers_peints.py) : une image de 16 × 30 par

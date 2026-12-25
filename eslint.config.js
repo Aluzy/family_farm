@@ -74,6 +74,8 @@ const NOUVEAUX = [
   'js/ui/commande-voilier.js',
   'js/ui/foyer-village.js',
   'js/engine/foyer-village.js',
+  'js/engine/sieges.js',
+  'tests/engine/sieges.test.mjs',
   'tests/engine/foyer-village.test.mjs',
   'js/engine/touristes.js',
   'js/ui/lunette.js',

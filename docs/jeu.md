@@ -638,6 +638,11 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   lue en paliers (inconnu, poli, cordial, proche, intime). Elle monte à la première conversation du jour et avec un
   cadeau par jour (selon ses goûts : adoré, aimé, neutre, détesté). **Elle ne baisse jamais** avec l'absence. Le
   villageois fait des demandes, invite à un repas, se confie, se souvient de la chronique.
+- **S'asseoir** (`js/engine/sieges.js`, `js/carte/ferme/sieges.js`) : sur tout ce qui est fait pour (chaises, tabourets,
+  fauteuil, bancs, canapés, tables vendues avec leurs sièges ; data/recipes.json `siege` : combien de places), dehors,
+  dedans et à l'étage. Un appui : le personnage va à la place libre la plus proche du doigt et y reste jusqu'au prochain
+  appui ailleurs. Un banc du commerce tient deux personnes, un canapé deux ou trois, côte à côte. Les villageois passent
+  la soirée assis chez eux s'il y a une place (le canapé d'abord, les chaises de la table en dernier), sinon debout.
 - **La boîte aux lettres d'une maison du village** (`js/ui/foyer-village.js`, `js/engine/foyer-village.js`) : un appui
   dessus, ou « 📬 Sa maison » sur la fiche d'un villageois, ouvre son foyer (« Maison de Gaston », « Chez Gaston et
   Adèle », ou le nom choisi) : les portraits de ceux qui y vivent (un appui : la fiche), les lits libres, leur courrier

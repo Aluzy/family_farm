@@ -626,6 +626,29 @@ if (opt('cacher', null))
   await page
     .addStyleTag({ content: `${opt('cacher')} { display: none !important; }` })
     .catch((e) => erreurs.push('cacher : ' + e.message));
+// (--asseoir : quelqu'un d'assis à chaque place de chaque siège de la carte, avec --meubles : js/carte/ferme/sieges.js)
+if (args.includes('--asseoir')) {
+  const n = await page.evaluate(() => {
+    const sc = window.FarmStage.scene(),
+      moi = sc.children.list.find((o) => o.type === 'Sprite' && String(o.texture.key).startsWith('perso')),
+      cases = sc.casesPerso();
+    let k = 0;
+    for (const e of sc.blocks.values()) {
+      for (let i = 0; i < 8; i++) {
+        const q = window.FermeCarte.SIEGES.has(e.sorte) && sc.placeSiege(e, i);
+        if (!q) continue;
+        sc.add
+          .sprite(q.x, q.y, moi.texture.key, cases(`assis_${q.face}_0`))
+          .setOrigin(moi.originX, moi.originY)
+          .setFlipX(q.flip)
+          .setDepth(q.depth);
+        k++;
+      }
+    }
+    return k;
+  });
+  console.log('assis', n);
+}
 // (--appui x,y : un appui sur la carte, en px de l'écran)
 if (opt('appui', null)) {
   const [ax, ay] = opt('appui').split(',').map(Number);

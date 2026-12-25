@@ -4082,16 +4082,16 @@ export const RAW_DATA = {
         "peinture": "bandeau"
       },
       "table_jardin": { "nom": "Table de jardin", "objet": "table_jardin", "bloque": true, "terrasse": "table", "tourne": "symetrique" },
-      "chaise_jardin": { "nom": "Chaise de jardin", "objet": "chaise_jardin", "bloque": true, "terrasse": "siege", "tourne": true },
-      "banc_jardin": { "nom": "Banc de jardin", "objet": "banc_jardin", "bloque": true, "terrasse": "siege", "tourne": true },
-      "banc_rondins": { "nom": "Banc en rondins", "objet": "banc_rondins", "bloque": true, "terrasse": "siege", "tourne": true },
+      "chaise_jardin": { "nom": "Chaise de jardin", "objet": "chaise_jardin", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
+      "banc_jardin": { "nom": "Banc de jardin", "objet": "banc_jardin", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
+      "banc_rondins": { "nom": "Banc en rondins", "objet": "banc_rondins", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
       "table_rondins": { "nom": "Table en rondins", "objet": "table_rondins", "bloque": true, "terrasse": "table", "tourne": "symetrique" },
-      "chaise_peinte": { "nom": "Chaise peinte", "objet": "chaise_peinte", "bloque": true, "terrasse": "siege", "tourne": true },
+      "chaise_peinte": { "nom": "Chaise peinte", "objet": "chaise_peinte", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
       "jarre_coquillages": { "nom": "Jarre aux coquillages", "objet": "jarre_coquillages", "bloque": true, "tourne": "symetrique" },
       "lanterne_papier": { "nom": "Lanterne de papier", "objet": "lanterne_papier", "bloque": true, "tourne": "symetrique" },
       "bassin_nenuphars": { "nom": "Bassin aux nénuphars (ancien)", "objet": "bassin_nenuphars", "bloque": true, "tourne": "symetrique" },
       "bassin": { "nom": "Bassin", "objet": "bassin", "dehors": true, "bloque": true, "bassin": true },
-      "banc_pierre": { "nom": "Banc de pierre", "objet": "banc_pierre", "bloque": true, "terrasse": "siege", "tourne": true },
+      "banc_pierre": { "nom": "Banc de pierre", "objet": "banc_pierre", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
       "jardiniere_pierre": { "nom": "Jardinière de pierre", "objet": "jardiniere_pierre", "bloque": true, "tourne": "symetrique" },
       "rosier_multicolore": { "nom": "Rosier grimpant multicolore", "objet": "rosier_multicolore", "sur": "mur", "grimpant": "multicolore" },
       "rosier_rouge": { "nom": "Rosier grimpant rouge", "objet": "rosier_rouge", "sur": "mur", "grimpant": "rouge" },
@@ -4538,7 +4538,7 @@ export const RAW_DATA = {
         "dessin": "mangeoire_grain",
         "largeur": 2
       },
-      "meuble_chaise": { "nom": "Chaise", "objet": "meuble_chaise", "meuble": "chaise", "dedans": true, "bloque": true, "tourne": true },
+      "meuble_chaise": { "nom": "Chaise", "objet": "meuble_chaise", "meuble": "chaise", "dedans": true, "bloque": true, "siege": 1, "tourne": true },
       "meuble_table": {
         "nom": "Table",
         "objet": "meuble_table",
@@ -4599,7 +4599,16 @@ export const RAW_DATA = {
         "tourne": true
       },
       "meuble_chevet": { "nom": "Table de chevet", "objet": "meuble_chevet", "meuble": "chevet", "dedans": true, "bloque": true, "tourne": true },
-      "meuble_canape": { "nom": "Canapé", "objet": "meuble_canape", "meuble": "canape", "dedans": true, "bloque": true, "largeur": 3, "tourne": true },
+      "meuble_canape": {
+        "nom": "Canapé",
+        "objet": "meuble_canape",
+        "meuble": "canape",
+        "dedans": true,
+        "bloque": true,
+        "siege": 3,
+        "largeur": 3,
+        "tourne": true
+      },
       "meuble_table_basse": {
         "nom": "Table basse",
         "objet": "meuble_table_basse",
@@ -4846,6 +4855,7 @@ export const RAW_DATA = {
         "meuble": "tabouret",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "salle": true,
         "tourne": "symetrique"
       },
@@ -4855,6 +4865,7 @@ export const RAW_DATA = {
         "meuble": "table_bancs",
         "dedans": true,
         "bloque": true,
+        "siege": 3,
         "salle": true,
         "largeur": 3,
         "tourne": "symetrique",
@@ -4877,6 +4888,7 @@ export const RAW_DATA = {
         "meuble": "table_ronde",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "salle": true,
         "largeur": 3,
         "tourne": "symetrique",
@@ -5136,6 +5148,7 @@ export const RAW_DATA = {
         "meuble": "canape_coussins",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 3,
         "tourne": "symetrique"
       },
@@ -5170,6 +5183,7 @@ export const RAW_DATA = {
         "meuble": "table_echecs",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 3,
         "tourne": "symetrique"
       },
@@ -5305,6 +5319,7 @@ export const RAW_DATA = {
         "meuble": "tabouret_traite",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "batiments": ["poulailler", "paturage", "ecurie"],
         "tourne": "symetrique"
       },
@@ -5478,6 +5493,7 @@ export const RAW_DATA = {
         "meuble": "banc_attente",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique",
         "commerces": ["boulangerie"]
@@ -5643,6 +5659,7 @@ export const RAW_DATA = {
         "meuble": "chaise_artisan",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "tourne": "symetrique",
         "commerces": ["scierie"]
       },
@@ -5789,6 +5806,7 @@ export const RAW_DATA = {
         "meuble": "banc_bois",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique"
       },
@@ -6024,6 +6042,7 @@ export const RAW_DATA = {
         "meuble": "banc_degustation",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique",
         "commerces": ["fromagerie"]
@@ -6043,6 +6062,7 @@ export const RAW_DATA = {
         "meuble": "fauteuil_maire",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "tourne": "symetrique"
       },
       "meuble_table_conseil": {
@@ -6104,6 +6124,7 @@ export const RAW_DATA = {
         "meuble": "banc_public",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique"
       },

@@ -88,6 +88,7 @@ export * from './repas.js';
 export * from './equipement.js';
 export * from './amitie.js';
 export * from './invitations.js';
+export * from './sieges.js';
 export * from './styles.js';
 export * from './plans.js';
 export * from './village.js';

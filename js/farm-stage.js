@@ -1076,7 +1076,12 @@
           if (lit !== null) return { lit };
         }
         // (à l'étage : une station posée là, sa fenêtre, js/carte/ferme/etage.js)
-        if (this.niveau) { const st = !hoeing && this.stationEtageAt ? this.stationEtageAt(wx, wy) : null; return st ? { window: st } : null; }
+        if (this.niveau) {
+          const siege = !hoeing && this.siegeAt && !(this.ctx.lastModel && this.ctx.lastModel.bati) ? this.siegeAt(wx, wy) : null;
+          if (siege) return { siege };
+          const st = !hoeing && this.stationEtageAt ? this.stationEtageAt(wx, wy) : null;
+          return st ? { window: st } : null;
+        }
         // pendant un repas avec des invités : la table, pour servir ; une chaise, un banc : s'y asseoir
         // (js/carte/ferme/sieges.js ; pas en mode Construire)
         if (!hoeing && !(this.ctx.lastModel && this.ctx.lastModel.bati)) {
@@ -1280,7 +1285,7 @@
         // un invité : il reste à table)
         if (this.fermier && this.fermier.assis && this.fermier.assis() && !(hit && (hit.siege || hit.tableRepas || hit.invite))) this.fermier.lever();
         if (hit && hit.dormeur) { this.ctx.bridge.act('lit-reveil', {}); return; }
-        if (hit && hit.siege) { this.asseoirSur(hit.siege); return; }
+        if (hit && hit.siege) { this.asseoirSur(hit.siege, wx, wy); return; }
         if (hit && hit.tableRepas) {
           const G = this.invitesVus;
           if (this.ctx.bridge.invites) this.ctx.bridge.invites('table', { terrasse: !!(G && G.table && G.table.terrasse) });
