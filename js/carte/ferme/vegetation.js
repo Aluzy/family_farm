@@ -51,13 +51,13 @@
   //   (le buisson du pré, buisson_hd.png, n'est plus posé sur l'île : décembre 2026)
   //   sapin : le dessin du pin (pin_hd.png, 64 × 102), à la largeur du plus grand sapin (42 px ; le pied au bas du
   //     tronc, 100 / 102)
-  //   arbre_clair (le chêne clair, celui d'un gland planté) : 64 × 68, deux fois la largeur de l'ancien (96 px ;
-  //     pied 61 / 64)
+  //   arbre_clair (le chêne clair, celui d'un gland planté) : 192 × 204, dessiné en définition double par
+  //     scripts/carte/chene.py (96 px de jeu ; le pied au bas du tronc, sous l'herbe, 99 / 102)
   //   pin_clair (le pin, celui d'une pomme de pin plantée) : 64 × 102, à la largeur de l'ancien (48 px ; le pied
   //     au bas du tronc, 100 / 102)
   const PLANTES_HD = {
     sapin: { cle: 'pin_hd', fichier: 'pin_hd.png', w: 64, largeur: 42, pied: 100 / 102 },
-    arbre_clair: { cle: 'chene_hd', fichier: 'chene_hd.png', w: 64, largeur: 96, pied: 61 / 64 },
+    arbre_clair: { cle: 'chene_hd', fichier: 'chene_hd.png', w: 192, largeur: 96, pied: 99 / 102 },
     pin_clair: { cle: 'pin_hd', fichier: 'pin_hd.png', w: 64, largeur: 48, pied: 100 / 102 },
   };
   global.FermeCarte.PLANTES_HD = PLANTES_HD;
