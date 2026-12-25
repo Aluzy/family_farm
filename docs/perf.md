@@ -824,15 +824,28 @@ extrêmes entre parenthèses) :
 | | avant | après |
 |---|---|---|
 | Retour sur un onglet resté ouvert : l'écran de chargement | 3,1 s (3,0 à 3,6) | 0,6 s (0,3 à 0,6) |
-| Page rouverte, de « Charger une partie » à la carte (4G simulée, cache périmé) | 8,4 s (8,3 à 10,6) | 7,0 s (6,2 à 8,3) |
-| … dont les images reçues | 3,5 s (3,3 à 3,7) | 2,4 s (2,3 à 2,8) |
-| … dont l'absence rattrapée | 3,6 s (3,5 à 9,4) | 1,2 s (1,2 à 1,4) |
-| … le plus long blocage une fois la carte affichée | 1,2 s (1,2 à 1,8) | 1,9 s (1,2 à 1,9) |
+| Page rouverte, de « Charger une partie » à la carte (4G simulée, cache périmé) | 8,0 s (7,9 à 8,3) | 6,5 s (6,2 à 7,8) |
+| … dont les images reçues | 5,6 s (5,4 à 6,1) | 4,0 s (3,8 à 4,2) |
+| … dont l'absence rattrapée | 2,9 s (2,7 à 3,0) | 1,1 s (1,0 à 1,2) |
+| … le plus long blocage une fois la carte affichée | 1,1 s (0,5 à 1,2) | 1,5 s (1,3 à 1,5) |
 | Images envoyées à la carte graphique | 118 (45,7 Mpx) | 59 (22,9 Mpx) |
 
-Le dernier blocage ne s'améliore pas (les extrêmes se recouvrent : trois essais ne disent pas s'il s'allonge) : le reste
-des images et l'herbe teintée, chargés après le fondu. Chromium n'a ici pas de carte graphique : ces chiffres comparent
+Le dernier blocage semble s'allonger (deux séries de trois essais sur deux) : c'est le reste des images et l'herbe
+teintée, chargés après le fondu ; la carte est déjà à l'écran. Le script sert le jeu comme en ligne, en HTTP/2, à un
+navigateur qui se dit Android (Phaser n'y charge que 6 images à la fois, contre 32 ailleurs).
+
+Chromium n'a ici pas de carte graphique : ces chiffres comparent
 deux versions, ils ne disent pas le temps d'un téléphone. **À mesurer sur le téléphone de référence.**
 
-**Ce qui reste.** Au retour, chaque fichier est revérifié auprès du serveur, un par un (≈ 130 requêtes : GitHub Pages ne
-garde le cache que 10 minutes). Dans le rattrapage, `versionDesBlocs` (`js/engine/blocs.js`) prend la plus grande part.
+**Garder les fichiers sur l'appareil : essayé, pas retenu.** Au retour, chaque fichier est revérifié auprès du serveur
+(≈ 120 requêtes : GitHub Pages ne laisse le navigateur le garder que 10 minutes). Un Service Worker qui les garde ramène
+ces requêtes à 2, sans gain visible en 4G. Charger 32 images à la fois sur Android (`loader.maxParallelDownloads`)
+fait aussi bien sur un réseau lent, en une ligne. De « Charger une partie » à la carte, médiane de 3 essais :
+
+| | ce qui est fait ci-dessus | Service Worker | 32 images à la fois |
+|---|---|---|---|
+| Retour, 4G | 5,9 s (5,8 à 6,9) | 6,2 s (6,1 à 6,8) | 6,6 s (5,0 à 7,1) |
+| Retour, réseau lent (`--reseau lent`) | 8,4 s (8,0 à 8,8) | 7,3 s (6,1 à 7,8) | 6,6 s (6,0 à 7,3) |
+| Première visite, 4G (`--cache vide`) | 8,7 s (8,3 à 9,0) | pas mesuré | 9,7 s (8,4 à 9,8) |
+
+**Ce qui reste.** Dans le rattrapage, `versionDesBlocs` (`js/engine/blocs.js`) prend la plus grande part.

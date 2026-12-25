@@ -13,13 +13,13 @@
 // ils varient de 20 à 30 % d'un essai à l'autre : comparer des médianes, les deux versions en alternance.
 //
 // Usage : node scripts/mesure-reprise.mjs [--site _site[,autre/_site]] [--scenario page,onglet] [--essais 3]
-//           [--absence 8 (heures)] [--cpu 4] [--reseau 4g|aucun] [--cache perime|vide|garde] [--partie <fichier>]
+//           [--absence 8 (heures)] [--cpu 4] [--reseau 4g|lent|aucun] [--cache perime|vide|garde] [--partie <fichier>]
 
-import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createSecureServer } from 'node:http2';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { execFileSync, execSync } from 'node:child_process';
+import { createHash, X509Certificate } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -41,6 +41,10 @@ const CPU = Number(opt('cpu', 4));
 const RESEAU = opt('reseau', '4g');
 const CACHE = opt('cache', 'perime');
 const ATTENTE_MS = 120000;
+const RESEAUX = {
+  '4g': { latency: 80, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 },
+  lent: { latency: 400, downloadThroughput: 1.6e6 / 8, uploadThroughput: 0.7e6 / 8 }, // (la campagne, le train)
+};
 
 for (const site of SITES) {
   if (existsSync(join(site, 'jeu.html')) && existsSync(join(site, 'js', 'jeu.bundle.js'))) continue;
@@ -112,6 +116,37 @@ const TYPES = {
 };
 const COMPRESSES = new Set(['.html', '.js', '.css', '.json', '.svg']);
 
+// HTTP/2 comme en ligne (les demandes partent ensemble, au lieu de 6 à la fois) : il veut un certificat, fait ici pour
+// ce passage (openssl), et reconnu par ce navigateur-là seulement, par son empreinte : avec un certificat simplement
+// toléré (--ignore-certificate-errors), Chromium ne garde rien en cache et la mesure est fausse.
+function certificat() {
+  const d = mkdtempSync(join(tmpdir(), 'ferme-cert-')),
+    cle = join(d, 'cle.pem'),
+    cert = join(d, 'cert.pem');
+  const sujet = ['-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'];
+  const demande = [
+    'req',
+    '-x509',
+    '-newkey',
+    'rsa:2048',
+    '-nodes',
+    '-days',
+    '2',
+    '-keyout',
+    cle,
+    '-out',
+    cert,
+    ...sujet,
+  ];
+  execFileSync('openssl', demande, { stdio: 'ignore' });
+  const paire = { key: readFileSync(cle), cert: readFileSync(cert) };
+  const publique = new X509Certificate(paire.cert).publicKey.export({ type: 'spki', format: 'der' });
+  paire.empreinte = createHash('sha256').update(publique).digest('base64');
+  rmSync(d, { recursive: true });
+  return paire;
+}
+const CERTIFICAT = certificat();
+
 // Un site servi comme en ligne : compressé, une empreinte par fichier (ETag), et le cache voulu. « perime » : gardé mais
 // à revérifier (no-cache : l'état d'un cache de 10 minutes après une absence) ; « garde » : les adresses « ?v=… » gardées
 // pour de bon (ce que donnerait un cache durable). → { base, compte (les requêtes et les octets), fermer }.
@@ -132,7 +167,7 @@ async function servir(site) {
     }
     return prets.get(f);
   };
-  const serveur = createServer((req, res) => {
+  const serveur = createSecureServer({ key: CERTIFICAT.key, cert: CERTIFICAT.cert }, (req, res) => {
     const url = new URL(req.url, 'http://x');
     const f = normalize(join(site, decodeURIComponent(url.pathname)));
     if (!f.startsWith(site + sep) || !existsSync(f) || statSync(f).isDirectory()) {
@@ -151,7 +186,7 @@ async function servir(site) {
     res.writeHead(200, h).end(corps);
   });
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
-  return { base: `http://127.0.0.1:${serveur.address().port}`, compte, fermer: () => serveur.close() };
+  return { base: `https://127.0.0.1:${serveur.address().port}`, compte, fermer: () => serveur.close() };
 }
 
 /* ---------- dans la page ---------- */
@@ -219,11 +254,15 @@ const affichee = () => !!window.__jalons.affiche;
 
 /* ---------- les scénarios ---------- */
 
+const ANDROID =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36';
 async function ouvrir(navigateur, partie, { titre, absence }) {
   const ctx = await navigateur.newContext({
     viewport: { width: 393, height: 873 },
     isMobile: true,
     hasTouch: true,
+    // (un Android : Phaser y règle autrement ses chargements)
+    userAgent: ANDROID,
   });
   const page = await ctx.newPage();
   const erreurs = [];
@@ -235,6 +274,7 @@ async function charger(page, base, titre) {
   await page.goto(`${base}/jeu.html`, { waitUntil: 'commit' });
   if (titre) {
     await page.waitForSelector('[data-titre="charger"]', { timeout: ATTENTE_MS });
+    await page.evaluate(() => (window.__jalons.titre = performance.now()));
     await page.waitForTimeout(2000); // (le joueur lit l'écran)
     await page.click('[data-titre="charger"]');
   }
@@ -250,14 +290,14 @@ async function mesurerPage(navigateur, site, partie) {
     await page.goto(`${site.base}/cookies.html`);
     await page.evaluate(() => localStorage.removeItem('mesure-posee'));
   }
-  if (RESEAU === '4g') {
+  if (RESEAUX[RESEAU]) {
     await cdp.send('Network.enable');
-    const debit = { downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 };
-    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80, ...debit });
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, ...RESEAUX[RESEAU] });
   }
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   Object.assign(site.compte, { requetes: 0, octets: 0 });
   await charger(page, site.base, true);
+  const titre = await page.evaluate(() => window.__jalons.titre);
   const { requetes, octets } = site.compte;
   await page.waitForTimeout(3000);
   const { jalons, longues } = await page.evaluate(() => ({ jalons: window.__jalons, longues: window.__longues }));
@@ -267,6 +307,7 @@ async function mesurerPage(navigateur, site, partie) {
   return {
     erreurs,
     mesures: {
+      'écran-titre (depuis l’ouverture)': titre,
       'images demandées': depuis('demandees'),
       'images reçues': depuis('images'),
       'scène créée': depuis('scene'),
@@ -337,7 +378,10 @@ const mediane = (L) => [...L].sort((a, b) => a - b)[L.length >> 1];
 const partie = lirePartie();
 // (les autres hôtes introuvables, plutôt que des requêtes interceptées : l'interception coupe le cache du navigateur)
 const navigateur = await playwright.chromium.launch({
-  args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'],
+  args: [
+    '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1',
+    `--ignore-certificate-errors-spki-list=${CERTIFICAT.empreinte}`,
+  ],
 });
 const MESURER = { page: mesurerPage, onglet: mesurerOnglet };
 let rates = 0;
