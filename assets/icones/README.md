@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 998 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 1001 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -238,6 +238,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_compote.png" width="48" height="48" alt=""> | 🍮 | [`hd_compote.png`](hd_compote.png) |
 | <img src="apercu/hd_miel.png" width="48" height="48" alt=""> | 🍯 | [`hd_miel.png`](hd_miel.png) |
 | <img src="apercu/hd_tarte_fraises.png" width="48" height="48" alt=""> | 🍰 | [`hd_tarte_fraises.png`](hd_tarte_fraises.png) |
+| <img src="apercu/hd_gateau_coco.png" width="48" height="48" alt=""> | 🍰‍🥥 | [`hd_gateau_coco.png`](hd_gateau_coco.png) |
 | <img src="apercu/hd_ratatouille.png" width="48" height="48" alt=""> | 🍲 | [`hd_ratatouille.png`](hd_ratatouille.png) |
 | <img src="apercu/hd_chaudron.png" width="48" height="48" alt=""> | 🍲‍🟥 | [`hd_chaudron.png`](hd_chaudron.png) |
 | <img src="apercu/hd_soupe_legumes.png" width="48" height="48" alt=""> | 🍲‍🥕 | [`hd_soupe_legumes.png`](hd_soupe_legumes.png) |
@@ -793,7 +794,9 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_mixeur.png" width="48" height="48" alt=""> | 🥤‍🟥 | [`hd_mixeur.png`](hd_mixeur.png) |
 | <img src="apercu/objet_meuble_chope_bois.png" width="48" height="48" alt=""> | 🥤‍🟧 | [`objet_meuble_chope_bois.png`](objet_meuble_chope_bois.png) |
 | <img src="apercu/objet_meuble_gobelet.png" width="48" height="48" alt=""> | 🥤‍🟨 | [`objet_meuble_gobelet.png`](objet_meuble_gobelet.png) |
+| <img src="apercu/hd_noix_coco.png" width="48" height="48" alt=""> | 🥥 | [`hd_noix_coco.png`](hd_noix_coco.png) |
 | <img src="apercu/objet_meuble_mortier.png" width="48" height="48" alt=""> | 🥥‍🟥 | [`objet_meuble_mortier.png`](objet_meuble_mortier.png) |
+| <img src="apercu/hd_lait_coco.png" width="48" height="48" alt=""> | 🥥‍🥛 | [`hd_lait_coco.png`](hd_lait_coco.png) |
 | <img src="apercu/hd_tarte_pommes.png" width="48" height="48" alt=""> | 🥧 | [`hd_tarte_pommes.png`](hd_tarte_pommes.png) |
 | <img src="apercu/hd_quiche_epinards.png" width="48" height="48" alt=""> | 🥧‍🥬 | [`hd_quiche_epinards.png`](hd_quiche_epinards.png) |
 | <img src="apercu/hd_tarte_myrtilles.png" width="48" height="48" alt=""> | 🥧‍🫐 | [`hd_tarte_myrtilles.png`](hd_tarte_myrtilles.png) |

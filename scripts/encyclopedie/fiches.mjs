@@ -63,6 +63,8 @@ export const NOMS_ESPECES = {
   salicorne_sauvage: 'de la salicorne',
   arbre_clair: 'un arbre de clairière',
   pin_clair: 'un pin de clairière',
+  cocotier: 'un cocotier',
+  noix_coco: 'une noix de coco tombée',
   rocher: 'un rocher',
   bloc: 'un gros bloc',
   rocher_moussu: 'un rocher moussu',

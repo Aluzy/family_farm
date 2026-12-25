@@ -745,6 +745,7 @@
     "myrtille": { "nom": "Myrtille", "icone": "🫐", "energie": 5, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false, "trouvaille": "foret" },
     "baies": { "nom": "Baies sauvages", "icone": "🍒", "energie": 5, "prix": 1, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false },
     "chataigne": { "nom": "Châtaigne", "icone": "🌰", "energie": 13, "prix": 2, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false, "trouvaille": "foret" },
+    "noix_coco": { "nom": "Noix de coco", "icone": "🥥", "energie": 16, "prix": 4, "mangeable": true, "categorie": "fruit", "frais": true, "rachetable": false, "trouvaille": "plage" },
     "//mures": [
       "Ce qui se prend dans le grand monde (data/monde.json, RECOLTE ; docs/jeu.md) et",
       "n'existait pas encore : les mûres des ronciers de la forêt (cueillies à la main), l'étoile de mer",

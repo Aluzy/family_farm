@@ -314,7 +314,7 @@ test('mode test Lot 3 : 20 de chaque aliment', () => {
     poisson: 20, miel: 20,
     // les produits des boutiques de la ville (étape 5b ; l'ordinateur ne se mange pas)
     croissant: 20, pizza: 20, burger: 20, frites: 20,
-    fromage_alpage: 20, champignon: 20, myrtille: 20, baies: 20, chataigne: 20,
+    fromage_alpage: 20, champignon: 20, myrtille: 20, baies: 20, chataigne: 20, noix_coco: 20,
     // les mûres des ronciers du grand monde (fiche 6a)
     mures: 20,
     pain: 20, omelette: 20, ratatouille: 20, gratin_patates: 20, compote: 20, jus_fruits: 20, tarte_pommes: 20,
@@ -322,7 +322,7 @@ test('mode test Lot 3 : 20 de chaque aliment', () => {
     pain_ail: 20, tarte_fraises: 20, confiture_fraises: 20,
     chocolat_chaud: 20, cafe_boisson: 20, creme_vanille: 20, biere_artisanale: 20,
     bocal_legumes: 20,
-    omelette_champignons: 20, poisson_grille: 20, raclette: 20, creme_marrons: 20, tarte_myrtilles: 20, pain_epices: 20, mayonnaise: 20, quenelle_poisson: 20,
+    omelette_champignons: 20, poisson_grille: 20, raclette: 20, creme_marrons: 20, lait_coco: 20, gateau_coco: 20, tarte_myrtilles: 20, pain_epices: 20, mayonnaise: 20, quenelle_poisson: 20,
     ragout: 20, poivrons_farcis: 20, roti_boeuf: 20, poulet_roti_ail: 20,
   });
   assertEqual(countItem(s, 'paille'), 0, 'la paille n\'est pas un aliment');

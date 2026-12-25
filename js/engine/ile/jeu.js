@@ -14,7 +14,7 @@ import { DATA } from '../catalog.js';
 import { BIOMES, ILE, SOL_BIOME } from './reglages.js';
 import { depuisSauvegarde, versSauvegarde } from './sauvegarde.js';
 import { auLarge, casesChangeesDepuis, estEau, indice, noterCaseChangee, retirerObjet, retirerSemis } from './vie.js';
-import { poserPlageDuTour } from './plage.js';
+import { poserPlageDuTour, semerAjoutsDeLaPlage } from './plage.js';
 import { herbesParCase, toutesLesTouffes, touffesVisibles } from './herbes.js';
 
 const P = () => DATA.ILE.PARTIE;
@@ -46,6 +46,11 @@ export function ileDeLaPartie(state) {
     if (!ile.plageTour) {
       poserPlageDuTour(ile, state);
       ile.plageTour = true;
+    }
+    // (une île d'avant le cocotier : il est semé une fois sur le sable libre, avec ses noix tombées)
+    if (!ile.cocotiers) {
+      semerAjoutsDeLaPlage(ile, state);
+      ile.cocotiers = true;
     }
   }
   return ile;
