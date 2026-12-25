@@ -5203,6 +5203,7 @@ span.famille-portrait { cursor: default; }
 .mj-jeu-icone .px { --pxs: 40px; }
 .mj-ligne { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .mj-ligne.un { grid-template-columns: 1fr; }
+.mj-ligne.deux { grid-template-columns: repeat(2, 1fr); }
 .mj-ligne.trois { grid-template-columns: repeat(3, 1fr); }
 .mj-choix { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; font-size: 0.92rem; padding: 4px 6px; }
 .mj-choix small { font-size: 0.72rem; opacity: 0.8; }
@@ -5280,3 +5281,87 @@ span.famille-portrait { cursor: default; }
 .mj-piece.posee { cursor: default; box-shadow: none; animation: mj-posee 0.35s ease-out; }
 @keyframes mj-posee { from { filter: brightness(1.6); } to { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .mj-piece { transition: none; } .mj-piece.posee { animation: none; } }
+/* (la Pêche au trésor : les coins d'eau, le bouchon, la jauge du combat, le codex) */
+.mj-eau {
+  display: grid; grid-template-columns: repeat(min(var(--mj-coins, 3), 3), 1fr); gap: 4px; padding: 4px;
+  background: #1c3e58; border: 2px solid #3c2408; border-radius: 4px; touch-action: manipulation;
+}
+.mj-coin {
+  position: relative; min-height: 64px; padding: 4px; border: 0; border-radius: 3px; cursor: pointer; color: #fff;
+  font: inherit; font-size: 0.75rem; text-shadow: 1px 1px 0 #10202e; display: flex; align-items: flex-start;
+  /* (des vaguelettes claires sur l'eau : deux rangées de tirets décalés) */
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 6px, transparent 6px 16px) 0 30% / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(255, 255, 255, 0.2) 8px 14px) 0 70% / 100% 2px no-repeat,
+    var(--eau, #3d8cc4);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset -1px -2px 0 rgba(0, 0, 0, 0.3);
+}
+.mj-coin.z-bord { --eau: linear-gradient(180deg, #e8d49a 0 14%, #5db0d6 14%); }
+.mj-coin.z-large { --eau: linear-gradient(180deg, #4a9fd0, #2f7fb6); }
+.mj-coin.z-fond { --eau: linear-gradient(180deg, #2c5f92, #183a66); }
+.mj-coin.vide { filter: saturate(0.3) brightness(0.8); cursor: default; }
+.mj-coin[aria-disabled='true'] { cursor: default; }
+.mj-coin:not([aria-disabled='true']):active { transform: translateY(1px); }
+.mj-coin-nom { position: relative; z-index: 1; }
+/* (le flotteur d'une ligne dans un coin : rouge et blanc, à la couleur du joueur autour) */
+.mj-flotteur {
+  position: absolute; bottom: 10px; left: 50%; width: 10px; height: 12px; margin-left: -5px; border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(180deg, #e04a3a 0 50%, #fff 50%); box-shadow: 0 0 0 2px var(--j, #3f8a4a);
+  animation: mj-flotte 1.6s ease-in-out infinite;
+}
+.mj-flotteur.mj-j1 { --j: #2f62a8; left: 30%; }
+.mj-flotteur.mj-j2 { --j: #b04030; left: 70%; }
+.mj-flotteur.mj-j3 { --j: #b08a18; left: 40%; bottom: 22px; }
+.mj-ligne-peche { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 120px; text-align: center; }
+.mj-ligne-peche .mj-aide { margin: 0; }
+/* (le bouchon de ma ligne : il flotte, puis plonge quand ça mord) */
+.mj-bouchon {
+  position: relative; width: 100%; max-width: 240px; height: 44px; border-radius: 4px; overflow: hidden;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0 6px, transparent 6px 16px) 0 60% / 100% 2px no-repeat, linear-gradient(180deg, #5db0d6, #2f7fb6);
+  border: 2px solid #3c2408;
+}
+.mj-bouchon span {
+  position: absolute; left: 50%; top: 10px; width: 14px; height: 18px; margin-left: -7px; border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(180deg, #e04a3a 0 50%, #fff 50%); box-shadow: 0 0 0 2px #3c2408; animation: mj-flotte 1.6s ease-in-out infinite;
+}
+.mj-bouchon.touche span { animation: mj-plonge 0.35s ease-in-out infinite alternate; }
+.mj-bouchon.touche::after {
+  content: '!'; position: absolute; left: calc(50% + 12px); top: 2px; color: #ffd860; font-weight: bold; font-size: 1.2rem;
+  text-shadow: 1px 1px 0 #3c2408;
+}
+@keyframes mj-flotte { 50% { transform: translateY(2px); } }
+@keyframes mj-plonge { from { transform: translateY(4px); } to { transform: translateY(14px); } }
+/* (la jauge : la zone verte, le curseur qui va et vient) */
+.mj-jauge {
+  position: relative; width: 100%; max-width: 300px; height: 26px; border: 2px solid #3c2408; border-radius: 4px;
+  background: linear-gradient(180deg, #f6e8c8, #d8c098); box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+.mj-vert { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; background: linear-gradient(180deg, #8fd47a, #3f8a4a); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5); }
+.mj-curseur {
+  position: absolute; top: -5px; bottom: -5px; width: 6px; margin-left: -3px; border-radius: 2px; background: #3c2408;
+  box-shadow: 0 0 0 1px #ffd860;
+}
+.mj-pips { display: flex; gap: 14px; margin: 0; font-size: 0.8rem; }
+.mj-pip { display: inline-block; width: 10px; height: 10px; margin-left: 3px; border-radius: 50%; border: 2px solid #3f8a4a; vertical-align: middle; }
+.mj-pip.plein { background: #3f8a4a; }
+.mj-pip.rate { border-color: #b04030; }
+.mj-pip.rate.plein { background: #b04030; }
+.mj-gros { min-height: 52px; min-width: 60%; font-size: 1.1rem; }
+.mj-prises { margin: 0; text-align: center; line-height: 1.6; }
+.port-peche { justify-content: center; margin-top: 8px; }
+/* (le codex : une case par prise, à la couleur de son rang ; inconnue, grise) */
+.mj-codex { display: flex; flex-direction: column; gap: 6px; }
+.mj-codex-btn { align-self: center; }
+.mj-codex-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mj-codex-case {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border: 2px solid #7a4a1c; border-radius: 4px;
+  background: linear-gradient(160deg, #fffdf4, #efe2c8); font-size: 0.7rem; text-align: center;
+}
+.mj-codex-ico .px { --pxs: 32px; }
+.mj-codex-nom { line-height: 1.1; }
+.mj-codex-case.r-rare { border-color: #2f62a8; }
+.mj-codex-case.r-legende { border-color: #925fa8; background: linear-gradient(160deg, #fbf4ff, #e4d2ee); }
+.mj-codex-case.r-tresor { border-color: #b08a18; background: linear-gradient(160deg, #fffbe8, #f0e2a8); }
+.mj-codex-case.inconnue { border-color: #9a8a78; background: #e4dccc; color: #6a5e50; }
+@media (prefers-reduced-motion: reduce) { .mj-flotteur, .mj-bouchon span, .mj-bouchon.touche span { animation: none; } }
+.mj-inconnu { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; font-weight: bold; font-size: 1.2rem; color: #9a8a78; }

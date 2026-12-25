@@ -12884,6 +12884,83 @@ export const RAW_DATA = {
         { "nom": "L'étang aux saules", "x": 1340, "y": 1880 }
       ]
     },
+    "PECHE": {
+      "JOUEURS": 2,
+      "TEMPS": { "facile": 90, "normal": 120, "difficile": 150, "expert": 180 },
+      "PLACES": { "facile": 3, "normal": 4, "difficile": 5, "expert": 6 },
+      "PAR_PLACE": 8,
+      "TRESORS": { "facile": 1, "normal": 2, "difficile": 3, "expert": 4 },
+      "OBJECTIF": { "facile": 40, "normal": 80, "difficile": 130, "expert": 200 },
+      "FENETRE_MS": { "facile": 1300, "normal": 1100, "difficile": 900, "expert": 750 },
+      "ZONE_NIVEAU": { "facile": 1.15, "normal": 1, "difficile": 0.9, "expert": 0.8 },
+      "ATTENTE_MS": [1500, 4500],
+      "TOLERANCE_MS": 500,
+      "COMBAT_MS": 9000,
+      "ECHAPPE": 2,
+      "PARTIES_JOUR": 5,
+      "RANGS": {
+        "babiole": { "nom": "Babiole", "TIRAGES": 1, "ZONE": 0.45, "PERIODE": 1800 },
+        "commun": { "nom": "Commun", "TIRAGES": 1, "ZONE": 0.36, "PERIODE": 1600 },
+        "rare": { "nom": "Rare", "TIRAGES": 2, "ZONE": 0.3, "PERIODE": 1350 },
+        "legende": { "nom": "Légendaire", "TIRAGES": 3, "ZONE": 0.22, "PERIODE": 1150 },
+        "tresor": { "nom": "Trésor", "TIRAGES": 2, "ZONE": 0.28, "PERIODE": 1500 }
+      },
+      "ZONES": {
+        "bord": { "nom": "Le bord", "POIDS": { "goujon": 30, "truite": 24, "brochet": 8, "seau": 10, "coquillage": 14, "bouteille": 5, "huitre": 3 } },
+        "large": {
+          "nom": "Le large",
+          "POIDS": {
+            "anchois": 24,
+            "sardine": 24,
+            "dorade": 10,
+            "bar": 5,
+            "saumon": 2,
+            "coquillage": 8,
+            "bouteille": 6,
+            "corail": 6,
+            "huitre": 6,
+            "carte": 3
+          }
+        },
+        "fond": {
+          "nom": "Le fond",
+          "POIDS": {
+            "omble": 14,
+            "bar": 12,
+            "brochet": 8,
+            "saumon": 5,
+            "corail": 10,
+            "urne": 7,
+            "boussole": 6,
+            "huitre": 6,
+            "carte": 5,
+            "gemme": 2,
+            "seau": 8
+          }
+        }
+      },
+      "PRISES": [
+        { "id": "goujon", "objet": "goujon", "rang": "commun", "points": 6 },
+        { "id": "truite", "objet": "truite", "rang": "commun", "points": 8 },
+        { "id": "anchois", "objet": "anchois", "rang": "commun", "points": 6 },
+        { "id": "sardine", "objet": "sardine", "rang": "commun", "points": 7 },
+        { "id": "brochet", "objet": "brochet", "rang": "rare", "points": 16 },
+        { "id": "dorade", "objet": "dorade", "rang": "rare", "points": 18 },
+        { "id": "omble", "objet": "omble", "rang": "rare", "points": 20 },
+        { "id": "bar", "objet": "bar", "rang": "rare", "points": 22 },
+        { "id": "saumon", "objet": "saumon", "rang": "legende", "points": 40 },
+        { "id": "seau", "nom": "Seau rouillé", "e": "🪣", "rang": "babiole", "points": 1 },
+        { "id": "coquillage", "nom": "Coquillage nacré", "e": "🐚", "rang": "babiole", "points": 3 },
+        { "id": "bouteille", "nom": "Message dans une bouteille", "e": "📜", "rang": "commun", "points": 12 },
+        { "id": "corail", "nom": "Branche de corail", "e": "🪸", "rang": "commun", "points": 10 },
+        { "id": "huitre", "nom": "Huître perlière", "e": "🦪", "rang": "rare", "points": 24 },
+        { "id": "carte", "nom": "Carte ancienne", "e": "🗺️", "rang": "rare", "points": 26 },
+        { "id": "urne", "nom": "Urne engloutie", "e": "⚱️", "rang": "rare", "points": 30 },
+        { "id": "boussole", "nom": "Boussole du vieux marin", "e": "🧭", "rang": "rare", "points": 30 },
+        { "id": "gemme", "nom": "Gemme de lune", "e": "💎", "rang": "legende", "points": 55 },
+        { "id": "coffre", "nom": "Coffre au trésor", "e": "🧰", "rang": "tresor", "points": 50 }
+      ]
+    },
     "MEMO": {
       "CARTES": { "facile": 12, "normal": 20, "difficile": 30, "expert": 40 },
       "TEMPS_COOP": { "facile": 90, "normal": 150, "difficile": 240, "expert": 330 },

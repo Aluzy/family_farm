@@ -49,6 +49,8 @@ const NOUVEAUX = [
   'js/engine/minijeux/salle.js',
   'js/engine/minijeux/gains.js',
   'js/engine/minijeux/puzzle.js',
+  'js/engine/minijeux/peche.js',
+  'tests/engine/minijeux-peche.test.mjs',
   'scripts/ui/puzzles-captures.mjs',
   'tests/engine/minijeux-puzzle.test.mjs',
   'tests/engine/minijeux.test.mjs',

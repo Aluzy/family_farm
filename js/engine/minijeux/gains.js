@@ -1,17 +1,19 @@
 /* ---------- Ce que rapportent les mini-jeux (docs/jeu.md « les mini-jeux ») ----------
    Une partie finie (la commande minijeu.fin, js/engine/commandes.js) : à chaque joueur, des pièces selon le niveau et
    son issue (MINIJEUX.GAINS : « fini », « joue »), au plus PLAFOND_JOUR par jour tous les mini-jeux ensemble ; et ses
-   meilleures parties (le moins de coups, le plus court, le plus de points), par jeu et par niveau.
+   meilleures parties (le moins de coups, le plus court ; à la pêche, le plus de points), par jeu et par niveau ; à
+   la pêche, ses prises au codex, et des pièces aux PECHE.PARTIES_JOUR premières pêches du jour seulement.
 
    La partie garde (state.minijeux) : jour, gagne (les pièces gagnées ce jour par joueur), records (par joueur, puis
-   « jeu:niveau » : { coups, ms, points }), parties (le nombre de parties finies par joueur). Le joueur : son compte en
+   « jeu:niveau » : { coups, ms, points }), parties (le nombre de parties finies par joueur), peches (les pêches du
+   jour par joueur), codex (par joueur, les prises de la pêche : { [prise]: nombre }). Le joueur : son compte en
    ligne, ou « moi » (seul, hors ligne). En ligne, seul le monde joue cette commande (worker/src/monde.mjs : la page ne
    peut pas l'envoyer) : il a tenu la partie, les points sont les siens. */
 
 import { DATA } from '../catalog.js';
 import { earn } from '../compta.js';
 import { noterRevenu } from '../ile/economie.js';
-import { NOMS_MJ } from './salle.js';
+import { JEUX_MJ, NOMS_MJ } from './salle.js';
 
 const M = () => DATA.MINIJEUX;
 
@@ -22,9 +24,12 @@ function etat(state) {
   if (m.jour !== state.day) {
     m.jour = state.day;
     m.gagne = {};
+    m.peches = {};
   }
   m.records = m.records || {};
   m.parties = m.parties || {};
+  m.peches = m.peches || {};
+  m.codex = m.codex || {};
   return m;
 }
 
@@ -33,6 +38,19 @@ export function resteDuJour(state, qui = 'moi') {
   const m = state.minijeux;
   const deja = m && m.jour === state.day ? (m.gagne || {})[qui] || 0 : 0;
   return Math.max(0, M().PLAFOND_JOUR - deja);
+}
+
+// Les pêches au trésor que `qui` peut encore faire aujourd'hui pour des pièces (les suivantes : des points et le
+// codex seulement).
+export function pechesDuJour(state, qui = 'moi') {
+  const m = state.minijeux;
+  const deja = m && m.jour === state.day ? (m.peches || {})[qui] || 0 : 0;
+  return Math.max(0, M().PECHE.PARTIES_JOUR - deja);
+}
+
+// Le codex de la pêche de `qui` : { [prise]: combien en ont été remontées }.
+export function codexPeche(state, qui = 'moi') {
+  return (state.minijeux && state.minijeux.codex && state.minijeux.codex[qui]) || {};
 }
 
 // La meilleure partie de `qui` au jeu `jeu`, niveau `niveau` : { coups, ms, points } ou null.
@@ -51,19 +69,30 @@ export function finirMinijeu(state, { jeu, niveau, mode, resultat }) {
     if (j.issue === 'parti') continue;
     const qui = j.compte;
     m.parties[qui] = (m.parties[qui] || 0) + 1;
-    // (la meilleure partie : seul, menée au bout ; le moins de coups, puis le plus court)
+    // (la pêche : ses prises au codex ; ses pièces, les PARTIES_JOUR premières pêches du jour)
+    let payee = true;
+    if (jeu === 'peche') {
+      const codex = (m.codex[qui] = m.codex[qui] || {});
+      for (const id of j.prises || []) codex[id] = (codex[id] || 0) + 1;
+      payee = pechesDuJour(state, qui) > 0;
+      m.peches[qui] = (m.peches[qui] || 0) + 1;
+    }
+    // (la meilleure partie : seul, menée au bout ; le moins de coups, puis le plus court — à la pêche, le plus de
+    // points)
     if (mode === 'solo' && j.issue === 'fini') {
       const cle = `${jeu}:${niveau}`;
       const avant = (m.records[qui] || {})[cle];
       const mieux =
-        !avant || resultat.coups < avant.coups || (resultat.coups === avant.coups && resultat.ms < avant.ms);
+        JEUX_MJ[jeu] && JEUX_MJ[jeu].recordParPoints
+          ? !avant || j.points > avant.points
+          : !avant || resultat.coups < avant.coups || (resultat.coups === avant.coups && resultat.ms < avant.ms);
       if (mieux)
         m.records[qui] = {
           ...(m.records[qui] || {}),
           [cle]: { coups: resultat.coups, ms: resultat.ms, points: j.points },
         };
     }
-    const voulu = (bareme && bareme[j.issue]) || 0;
+    const voulu = payee ? (bareme && bareme[j.issue]) || 0 : 0;
     const pieces = Math.min(voulu, resteDuJour(state, qui));
     if (pieces > 0) {
       m.gagne[qui] = (m.gagne[qui] || 0) + pieces;
@@ -91,6 +120,10 @@ export function resultatValide(v) {
       Number.isInteger(j.points) &&
       j.points >= 0 &&
       j.points <= 1e5 &&
-      ['fini', 'joue', 'parti'].includes(j.issue),
+      ['fini', 'joue', 'parti'].includes(j.issue) &&
+      (j.prises === undefined ||
+        (Array.isArray(j.prises) &&
+          j.prises.length <= 500 &&
+          j.prises.every((id) => typeof id === 'string' && M().PECHE.PRISES.some((x) => x.id === id)))),
   );
 }

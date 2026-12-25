@@ -18,12 +18,18 @@ import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import {
   avancerSalle,
+  codexPeche,
+  curseurPeche,
   JEUX_MJ,
+  joueursMaxMj,
   jouerSalle,
   mainCharacter,
+  modesMj,
   NOMS_MJ,
   nouvelleSalle,
+  pechesDuJour,
   plateauPuzzle,
+  prisePeche,
   poseesPuzzle,
   quitterSalle,
   recordMinijeu,
@@ -40,7 +46,8 @@ import { son } from './son.js';
 const M = () => DATA.MINIJEUX;
 const NOM_NIVEAU = { facile: 'Facile', normal: 'Normal', difficile: 'Difficile', expert: 'Expert' };
 const NOM_MODE = { solo: 'Seul', duel: 'Chacun pour soi', coop: 'Ensemble' };
-const nomMode = (jeu, mode) => (jeu === 'puzzle' && mode === 'duel' ? 'Course' : NOM_MODE[mode]);
+const nomMode = (jeu, mode) =>
+  mode === 'duel' && jeu === 'puzzle' ? 'Course' : mode === 'duel' && jeu === 'peche' ? 'À deux' : NOM_MODE[mode];
 const COLONNES = { 12: 4, 20: 5, 30: 6, 40: 8 };
 const JEUX = {
   memo: {
@@ -53,7 +60,15 @@ const JEUX = {
     regle: 'Touche deux pièces pour les échanger. Une pièce à sa place y reste : refais la vue du village.',
     niveau: (n) => `${M().PUZZLE.COTES[n]} × ${M().PUZZLE.COTES[n]}`,
   },
+  peche: {
+    icone: '🎣',
+    regle:
+      'Lance ta ligne dans un coin, ferre quand le bouchon plonge, puis tire quand le curseur est dans le vert : poissons, objets anciens et coffres.',
+    niveau: (n) => `${M().PECHE.PLACES[n]} coins · ${M().PECHE.TEMPS[n]} s`,
+  },
 };
+// (les jeux de chaque fenêtre : la boîte de jeux, le port)
+const LIEUX = { boite: ['memo', 'puzzle'], port: ['peche'] };
 const simultane = (jeu) => !!(JEUX_MJ[jeu] && JEUX_MJ[jeu].simultane);
 
 let choix = { jeu: 'memo', niveau: 'facile', mode: 'solo' };
@@ -62,12 +77,19 @@ let vue = null; // la salle telle qu'on la voit (la locale, ou celle du monde)
 let sallesMonde = []; // les parties du monde (en ligne), en peu de mots
 let minuteur = null;
 let dernierTic = 0;
+let lieu = 'boite'; // la fenêtre ouverte : la boîte de jeux, ou le port (la pêche)
+let codexOuvert = false; // à la pêche : le codex déplié, à l'accueil
+let decalage = null; // en ligne : l'heure de cette page moins celle du monde (estimée), pour le curseur et la touche
+let anim = null; // à la pêche : l'image suivante (le curseur, le bouchon)
+let toucheVue = null; // à la pêche : la touche déjà annoncée (son)
 let pris = null; // au puzzle : la place de la pièce prise (le premier appui d'un échange), dans la salle `prisDe`
 let prisDe = null;
 
 const moi = () => compteEnLigne() || 'moi';
 const enLigne = () => !!compteEnLigne();
 const t = () => Date.now();
+// (l'heure du monde vue d'ici : celle de la page, hors ligne)
+const tMonde = () => t() - (locale || decalage === null ? 0 : decalage);
 
 /* ---------- ce que dit le monde ---------- */
 
@@ -89,13 +111,16 @@ ecouterMj((m) => {
   const s = m.salle;
   if (!s) return;
   noterResume(s);
-  const dedans = s.joueurs.some((j) => j.compte === moi() && !j.parti);
+  // (seul, à la pêche, on est rentré : on voit encore sa pêche finie)
+  const rentre = s.jeu === 'peche' && s.mode === 'solo' && s.etat === 'finie';
+  const dedans = s.joueurs.some((j) => j.compte === moi() && (!j.parti || rentre));
   if (!dedans) {
     if (vue && vue.id === s.id) vue = null;
     refresh();
     return;
   }
   const avant = vue && vue.id === s.id ? vue : null;
+  estimerDecalage(avant, s);
   vue = s;
   sonsDuChangement(avant, s);
   if (s.etat === 'finie' && (!avant || avant.etat !== 'finie')) direFin(s);
@@ -106,6 +131,19 @@ ecouterMj((m) => {
   lancerMinuteur();
   refresh();
 });
+
+// (à la pêche, en ligne : ma ligne vient de changer — le monde l'a datée de son heure, `depuis` — : l'écart avec
+// l'heure de cette page à la réception ; le plus petit vu dans la partie, le trajet le plus court)
+function estimerDecalage(avant, s) {
+  if (s.jeu !== 'peche' || !s.partie) return;
+  if (!avant) decalage = null;
+  const r = s.joueurs.findIndex((j) => j.compte === moi());
+  const l = r >= 0 ? s.partie.lignes[r] : null;
+  const la = avant && avant.partie ? avant.partie.lignes[r] : null;
+  if (!l || l.depuis == null || (la && la.depuis === l.depuis)) return;
+  const d = t() - l.depuis;
+  decalage = decalage === null ? d : Math.min(decalage, d);
+}
 
 function noterResume(s) {
   const r = {
@@ -156,6 +194,12 @@ function commencer() {
   lancerMinuteur();
 }
 
+// À la pêche, un appui sur un coin (lancer), sur « Ferrer », sur « Tirer » : avec l'heure que voyait la page.
+function gestePeche(a, place) {
+  if (!vue || vue.jeu !== 'peche') return;
+  jouerGeste(a === 'lancer' ? { a, place } : { a, vu: Math.round(tMonde()) });
+}
+
 function nomJoueur() {
   const p = mainCharacter(state);
   return (p && p.prenom) || 'Toi';
@@ -202,6 +246,7 @@ const monRang = (v) =>
     v.joueurs.findIndex((j) => j.compte === moi()),
   );
 const monPlateau = (v) => plateauPuzzle(v.partie, monRang(v));
+const maLigne = (v) => (v && v.partie && v.partie.lignes ? v.partie.lignes[monRang(v)] : null);
 
 // Une partie seule finie, hors ligne : ce qu'elle rapporte (minijeu.fin, par le moteur), puis le résultat (sans le
 // dire quand on l'a quittée soi-même).
@@ -218,6 +263,11 @@ function quitterPartie() {
   if (locale) {
     const enCours = locale.etat === 'en-cours';
     quitterSalle(locale, 'moi', t());
+    // (seul, à la pêche, partir c'est rentrer : on voit ce qu'on a pêché)
+    if (enCours && locale.etat === 'finie' && locale.jeu === 'peche') {
+      finirLocale();
+      return;
+    }
     if (enCours && locale.etat === 'finie') finirLocale(false);
     locale = null;
     vue = null;
@@ -236,8 +286,37 @@ function retourAccueil() {
 /* ---------- le temps qui passe ---------- */
 
 function lancerMinuteur() {
+  if (vue && vue.jeu === 'peche') lancerAnim();
   if (minuteur || typeof setInterval === 'undefined') return;
   minuteur = setInterval(pas, 250);
+}
+
+// À la pêche : à chaque image, le curseur de la jauge et le bouchon (sans réécrire la fenêtre).
+function lancerAnim() {
+  if (anim !== null || typeof requestAnimationFrame === 'undefined') return;
+  const image = () => {
+    anim = null;
+    if (!vue || vue.jeu !== 'peche' || vue.etat !== 'en-cours') return;
+    const l = maLigne(vue);
+    const maintenant = tMonde();
+    const curseur = document.getElementById('mj-curseur');
+    if (curseur && l && l.etat === 'combat') curseur.style.left = `${(curseurPeche(l, maintenant) * 100).toFixed(2)}%`;
+    const bouchon = document.getElementById('mj-bouchon');
+    if (bouchon && l && l.etat === 'attente') {
+      const mord = maintenant >= l.touche;
+      if (bouchon.classList.contains('touche') !== mord) {
+        bouchon.classList.toggle('touche', mord);
+        const dit = document.getElementById('mj-ligne-texte');
+        if (dit) dit.textContent = mord ? 'Ça mord ! Ferre vite !' : 'Attends que ça morde…';
+      }
+      if (mord && toucheVue !== l.touche) {
+        toucheVue = l.touche;
+        son('info');
+      }
+    }
+    anim = requestAnimationFrame(image);
+  };
+  anim = requestAnimationFrame(image);
 }
 
 function pas() {
@@ -261,7 +340,8 @@ function pas() {
     const attendu =
       (p && p.cacherA && maintenant >= p.cacherA) ||
       (vue.mode !== 'solo' && !simultane(vue.jeu) && maintenant - vue.tourDepuis > M().TOUR_MS) ||
-      (vue.finA && maintenant >= vue.finA);
+      (vue.finA && maintenant >= vue.finA) ||
+      (p && p.prochainA && tMonde() >= p.prochainA);
     if (attendu && maintenant - dernierTic > 1000) {
       dernierTic = maintenant;
       envoyerMj({ a: 'tic', id: vue.id });
@@ -289,6 +369,17 @@ function chrono(v, maintenant) {
 function sonsDuChangement(avant, apres) {
   if (!apres || !apres.partie) return;
   const pa = avant && avant.partie;
+  if (apres.jeu === 'peche') {
+    const r = monRang(apres);
+    const d = apres.partie.lignes[r] && apres.partie.lignes[r].dernier;
+    const da = pa && pa.lignes[r] ? pa.lignes[r].dernier : null;
+    if (!pa || !d || (da && da.t === d.t && da.quoi === d.quoi)) return;
+    if (d.quoi === 'prise') son(d.id === 'coffre' ? 'reussite' : 'decouverte');
+    else if (d.quoi === 'bon') son('onglet');
+    else son('retour');
+    if (d.quoi === 'prise' && d.id === 'coffre') notify('🧰 Un coffre au trésor !', { kind: 'succes' });
+    return;
+  }
   if (apres.jeu === 'puzzle') {
     const mises = (v) => (v && v.partie ? v.partie.plateaux.reduce((n, pl) => n + poseesPuzzle(pl), 0) : 0);
     const miennes = (v) => (v && v.partie ? poseesPuzzle(monPlateau(v)) : 0);
@@ -309,6 +400,7 @@ function direFin(v) {
   const gain = (v.gains || []).find((g) => g.compte === moi());
   const pieces = gain && gain.pieces ? ` +${gain.pieces} 💰` : '';
   if (v.jeu === 'puzzle') direFinPuzzle(v, r, mien, pieces);
+  else if (v.jeu === 'peche') direFinPeche(v, r, mien, pieces);
   else if (v.mode === 'coop')
     notify(
       r.reussi
@@ -319,6 +411,22 @@ function direFin(v) {
     notify(mien && mien.issue === 'fini' ? `🎲 Tu gagnes la partie !${pieces}` : `🎲 Partie finie.${pieces}`);
   else if (r.reussi) notify(`🎲 Toutes les paires en ${coups(r.coups)}, ${duree(r.ms)}.${pieces}`);
   son(mien && mien.issue === 'fini' ? 'reussite' : 'info');
+}
+
+function direFinPeche(v, r, mien, pieces) {
+  if (v.mode === 'duel') {
+    const gagnant = r.joueurs.find((x) => x.issue === 'fini');
+    notify(
+      mien && mien.issue === 'fini'
+        ? `🎣 Temps écoulé : tu as les plus belles prises !${pieces}`
+        : `🎣 Temps écoulé : ${gagnant ? `${gagnant.nom} a les plus belles prises` : 'personne n’a rien pêché'}.${pieces}`,
+    );
+  } else if (mien)
+    notify(
+      r.reussi
+        ? `🎣 Belle pêche : ${points(mien.points)} !${pieces}`
+        : `🎣 Pêche finie : ${points(mien.points)} (il en fallait ${M().PECHE.OBJECTIF[v.niveau]}).${pieces}`,
+    );
 }
 
 function direFinPuzzle(v, r, mien, pieces) {
@@ -345,8 +453,10 @@ const bouton = (jeu, texte, attrs = '', classe = 'btn') =>
 
 function accueilHtml() {
   const enL = enLigne();
+  if (!LIEUX[lieu].includes(choix.jeu)) choix.jeu = LIEUX[lieu][0];
   const J = JEUX[choix.jeu];
-  const jeux = Object.keys(JEUX)
+  const peche = choix.jeu === 'peche';
+  const jeux = LIEUX[lieu]
     .map((k) =>
       bouton(
         'mj-choisir',
@@ -366,7 +476,8 @@ function accueilHtml() {
       ),
     )
     .join('');
-  const modes = (enL ? ['solo', 'duel', 'coop'] : ['solo'])
+  if (!modesMj(choix.jeu).includes(choix.mode)) choix.mode = 'solo';
+  const modes = (enL ? modesMj(choix.jeu) : ['solo'])
     .map((m) =>
       bouton(
         'mj-mode',
@@ -377,20 +488,27 @@ function accueilHtml() {
     )
     .join('');
   const rec = recordMinijeu(state, moi(), choix.jeu, choix.niveau);
-  const record = rec ? `<p class="mj-record">🏆 Ta meilleure partie : ${coups(rec.coups)}, ${duree(rec.ms)}</p>` : '';
+  const record = rec
+    ? `<p class="mj-record">🏆 Ta meilleure ${peche ? `pêche : ${points(rec.points)}` : `partie : ${coups(rec.coups)}, ${duree(rec.ms)}`}</p>`
+    : '';
   const reste = resteDuJour(state, moi());
   const aRejoindre = enL
     ? sallesMonde.filter((s) => s.etat === 'attente' && !s.joueurs.some((j) => j.compte === moi()))
     : [];
   const ouvertes = aRejoindre.length
-    ? `<div class="mj-ouvertes"><strong>Des parties t'attendent</strong>${aRejoindre.map((s) => `<div class="row mj-ouverte"><span>${escapeHtml(s.joueurs[0] ? s.joueurs[0].nom : '?')} · ${NOMS_MJ[s.jeu]}, ${NOM_NIVEAU[s.niveau].toLowerCase()}, ${nomMode(s.jeu, s.mode).toLowerCase()} (${s.joueurs.length}/${M().JOUEURS_MAX})</span>${bouton('mj-rejoindre', 'Rejoindre', ` data-id="${escapeHtml(s.id)}"`)}</div>`).join('')}</div>`
+    ? `<div class="mj-ouvertes"><strong>Des parties t'attendent</strong>${aRejoindre.map((s) => `<div class="row mj-ouverte"><span>${escapeHtml(s.joueurs[0] ? s.joueurs[0].nom : '?')} · ${NOMS_MJ[s.jeu]}, ${NOM_NIVEAU[s.niveau].toLowerCase()}, ${nomMode(s.jeu, s.mode).toLowerCase()} (${s.joueurs.length}/${joueursMaxMj(s.jeu)})</span>${bouton('mj-rejoindre', 'Rejoindre', ` data-id="${escapeHtml(s.id)}"`)}</div>`).join('')}</div>`
     : '';
   const seulHorsLigne = enL
     ? ''
-    : '<p class="mj-aide">À plusieurs (2 à 4) : sur ton île en ligne, avec tes amis (⚙️ Options › Jeu en ligne).</p>';
+    : `<p class="mj-aide">${peche ? 'À deux' : 'À plusieurs (2 à 4)'} : sur ton île en ligne, avec tes amis (⚙️ Options › Jeu en ligne).</p>`;
   const limite = JEUX_MJ[choix.jeu].tempsLimite(choix.niveau, choix.mode);
-  const texteMode =
-    choix.jeu === 'puzzle'
+  const P = M().PECHE;
+  const texteMode = peche
+    ? {
+        solo: `Seul, pour t'entraîner : ${P.OBJECTIF[choix.niveau]} points en ${duree(limite)}.`,
+        duel: `À deux, contre la montre : ${duree(limite)} pour pêcher les plus belles prises, chacun sa ligne, dans les mêmes coins. Le plus de points gagne.`,
+      }
+    : choix.jeu === 'puzzle'
       ? {
           coop: `Ensemble : un même puzzle, tous en même temps, en ${duree(limite)}.`,
           duel: `Course : chacun son puzzle, le même ; le premier qui le finit gagne (${duree(limite)} au plus).`,
@@ -401,15 +519,44 @@ function accueilHtml() {
         };
   const coop = texteMode[choix.mode] ? `<p class="mj-aide">${texteMode[choix.mode]}</p>` : '';
   return `<div class="mj-accueil">
-    <div class="mj-ligne" role="group" aria-label="Jeu">${jeux}</div>
+    ${LIEUX[lieu].length > 1 ? `<div class="mj-ligne" role="group" aria-label="Jeu">${jeux}</div>` : ''}
     <div class="mj-jeu"><span class="mj-jeu-icone" aria-hidden="true">${J.icone}</span><div><strong>${NOMS_MJ[choix.jeu]}</strong><p>${J.regle}</p></div></div>
     <div class="mj-ligne" role="group" aria-label="Niveau">${niveaux}</div>
-    <div class="mj-ligne ${enL ? 'trois' : 'un'}" role="group" aria-label="Mode">${modes}</div>
+    <div class="mj-ligne ${enL ? ['', 'un', 'deux', 'trois'][modesMj(choix.jeu).length] : 'un'}" role="group" aria-label="Mode">${modes}</div>
     ${coop}${record}
     <div class="row mj-actions">${bouton('mj-commencer', choix.mode === 'solo' ? 'Jouer' : 'Ouvrir une partie', '', 'btn primary')}</div>
-    <p class="mj-aide">💰 Encore ${reste} pièce${reste > 1 ? 's' : ''} à gagner aujourd'hui aux mini-jeux.</p>
-    ${seulHorsLigne}${ouvertes}
+    <p class="mj-aide">💰 Encore ${reste} pièce${reste > 1 ? 's' : ''} à gagner aujourd'hui aux mini-jeux.${peche ? ` 🎣 ${pechesTexte()}` : ''}</p>
+    ${peche ? codexHtml() : ''}${seulHorsLigne}${ouvertes}
   </div>`;
+}
+
+function pechesTexte() {
+  const n = pechesDuJour(state, moi());
+  return n > 0
+    ? `Encore ${n} pêche${n > 1 ? 's' : ''} qui rapporte${n > 1 ? 'nt' : ''} des pièces aujourd'hui.`
+    : "Les pêches d'aujourd'hui ne rapportent plus de pièces (des points et le codex, oui).";
+}
+
+// Le codex de la pêche : chaque prise, remontée (son nombre) ou encore inconnue.
+function codexHtml() {
+  const codex = codexPeche(state, moi());
+  const toutes = M().PECHE.PRISES.map((x) => prisePeche(x.id));
+  const vues = toutes.filter((x) => codex[x.id]).length;
+  const tete = bouton(
+    'mj-codex',
+    `<span aria-hidden="true">📖</span> Codex des prises <span class="num">${vues}/${toutes.length}</span>`,
+    ` aria-expanded="${codexOuvert}"`,
+    'btn mj-codex-btn',
+  );
+  if (!codexOuvert) return `<div class="mj-codex">${tete}</div>`;
+  const cases = toutes
+    .map((x) =>
+      codex[x.id]
+        ? `<li class="mj-codex-case r-${x.rang}" title="${escapeHtml(x.nom)}"><span class="mj-codex-ico" aria-hidden="true">${x.e}</span><span class="mj-codex-nom">${escapeHtml(x.nom)}</span><span class="num">×${codex[x.id]} · ${x.points} pts</span></li>`
+        : `<li class="mj-codex-case inconnue"><span class="mj-codex-ico mj-inconnu" aria-hidden="true">?</span><span class="mj-codex-nom">${M().PECHE.RANGS[x.rang].nom}</span><span class="num">?</span></li>`,
+    )
+    .join('');
+  return `<div class="mj-codex">${tete}<ul class="mj-codex-grille">${cases}</ul></div>`;
 }
 
 function attenteHtml(v) {
@@ -421,7 +568,7 @@ function attenteHtml(v) {
   return `<div class="mj-attente">
     <p><strong>${NOMS_MJ[v.jeu]}</strong> · ${NOM_NIVEAU[v.niveau]} · ${nomMode(v.jeu, v.mode)}</p>
     <ul class="mj-joueurs">${joueurs}</ul>
-    <p class="mj-aide">${hote ? (v.joueurs.length < 2 ? "Les membres de l'île voient ta partie dans leur boîte de jeux : attends qu'un ami entre." : 'Tout le monde est là ? Commence.') : 'Celui qui a ouvert la partie la lance.'}</p>
+    <p class="mj-aide">${hote ? (v.joueurs.length < 2 ? `Les membres de l'île voient ta partie ${v.jeu === 'peche' ? 'au port' : 'dans leur boîte de jeux'} : attends qu'un ami entre.` : 'Tout le monde est là ? Commence.') : 'Celui qui a ouvert la partie la lance.'}</p>
     <div class="row mj-actions">${lancer}${bouton('mj-quitter', 'Quitter')}</div>
   </div>`;
 }
@@ -484,8 +631,84 @@ function puzzleHtml(v) {
   </div>`;
 }
 
+// (ce qui vient d'arriver à ma ligne, dit sous elle)
+function texteDernier(d) {
+  if (!d) return 'Touche un coin pour y lancer ta ligne.';
+  if (d.quoi === 'prise') {
+    const x = prisePeche(d.id);
+    return x ? `Remonté : ${x.e} ${x.nom} (+${x.points}). Relance !` : 'Remonté !';
+  }
+  return (
+    {
+      tot: 'Trop tôt : le poisson a fui. Relance.',
+      tard: "Trop tard : il s'est décroché. Relance.",
+      filee: "Elle s'est échappée ! Relance.",
+      vide: 'Plus rien ici : essaie un autre coin.',
+    }[d.quoi] || 'Touche un coin pour y lancer ta ligne.'
+  );
+}
+
+function pecheHtml(v) {
+  const p = v.partie;
+  const P = M().PECHE;
+  const r = monRang(v);
+  const l = p.lignes[r];
+  const moiJ = v.joueurs[r];
+  const coins = p.places
+    .map((pl, i) => {
+      const lignes = p.lignes
+        .map((x, k) =>
+          x.etat !== 'libre' && x.place === i
+            ? `<span class="mj-flotteur mj-j${k}${k === r ? ' moi' : ''}" aria-hidden="true"></span>`
+            : '',
+        )
+        .join('');
+      const peut = l.etat === 'libre' && pl.reste > 0;
+      return `<button type="button" class="mj-coin z-${pl.zone}${pl.reste ? '' : ' vide'}" data-jeu="mj-coin" data-i="${i}"${peut ? '' : ' aria-disabled="true"'} aria-label="${P.ZONES[pl.zone].nom}, coin ${i + 1}${pl.reste ? '' : ', vide'}"><span class="mj-coin-nom">${P.ZONES[pl.zone].nom}</span>${lignes}</button>`;
+    })
+    .join('');
+  let panneau;
+  if (l.etat === 'attente') {
+    const mord = tMonde() >= l.touche;
+    panneau = `<div class="mj-bouchon${mord ? ' touche' : ''}" id="mj-bouchon" aria-hidden="true"><span></span></div>
+      <p class="mj-aide" id="mj-ligne-texte" aria-live="polite">${mord ? 'Ça mord ! Ferre vite !' : 'Attends que ça morde…'}</p>
+      ${bouton('mj-ferrer', 'Ferrer !', '', 'btn primary mj-gros')}`;
+  } else if (l.etat === 'combat') {
+    const rang = P.RANGS[l.rang] || P.RANGS.commun;
+    const pips = (n, de, cls) =>
+      Array.from({ length: de }, (_, k) => `<span class="${cls}${k < n ? ' plein' : ''}"></span>`).join('');
+    panneau = `<p class="mj-aide" aria-live="polite"><strong>Une prise ${rang.nom.toLowerCase()} !</strong> Tire quand le curseur est dans le vert.</p>
+      <div class="mj-jauge" role="img" aria-label="La jauge : la zone verte et le curseur"><span class="mj-vert" style="left: ${(l.zone[0] * 100).toFixed(1)}%; width: ${(l.zone[1] * 100).toFixed(1)}%"></span><span class="mj-curseur" id="mj-curseur" style="left: ${(curseurPeche(l, tMonde()) * 100).toFixed(2)}%"></span></div>
+      <p class="mj-pips"><span>Remonte ${pips(l.reussites, rang.TIRAGES, 'mj-pip')}</span><span>Ratés ${pips(l.rates, P.ECHAPPE, 'mj-pip rate')}</span></p>
+      ${bouton('mj-tirer', 'Tirer !', '', 'btn primary mj-gros')}`;
+  } else panneau = `<p class="mj-aide" aria-live="polite">${texteDernier(l.dernier)}</p>`;
+  const mesPrises = (p.prises[r] || []).map((id) => (prisePeche(id) || {}).e || '').join(' ');
+  const scores =
+    v.joueurs.length > 1
+      ? `<ol class="mj-scores">${v.joueurs
+          .map((j, k) => {
+            const belle = plusBelle(p.prises[k]);
+            return `<li class="mj-j${k}${j.parti ? ' parti' : ''}">${escapeHtml(j.nom)} <span class="num">${j.points}</span>${belle ? ` ${belle.e}` : ''}</li>`;
+          })
+          .join('')}</ol>`
+      : '';
+  const objectif =
+    v.mode === 'solo'
+      ? `<span class="num">${moiJ.points}/${P.OBJECTIF[v.niveau]} pts</span>`
+      : `<span class="num">${points(moiJ.points)}</span>`;
+  return `<div class="mj-partie mj-peche">
+    <div class="mj-tete"><span id="mj-chrono" class="num">${chrono(v, t())}</span>${objectif}<span class="num">🧰 ${p.trouves}/${p.coffres}</span></div>
+    ${scores}
+    <div class="mj-eau" style="--mj-coins: ${p.places.length}">${coins}</div>
+    <div class="mj-ligne-peche">${panneau}</div>
+    ${mesPrises ? `<p class="mj-prises" aria-label="Tes prises">${mesPrises}</p>` : ''}
+    <div class="row mj-actions">${bouton('mj-quitter', v.mode === 'solo' ? 'Rentrer' : 'Quitter la partie')}</div>
+  </div>`;
+}
+
 function partieHtml(v) {
   if (v.jeu === 'puzzle') return puzzleHtml(v);
+  if (v.jeu === 'peche') return pecheHtml(v);
   const p = v.partie;
   const cols = COLONNES[p.cartes.length] || 6;
   const tour = v.joueurs[v.tour];
@@ -507,16 +730,29 @@ function partieHtml(v) {
   </div>`;
 }
 
+// (la plus belle prise d'une liste : celle qui vaut le plus)
+function plusBelle(ids) {
+  let b = null;
+  for (const id of ids || []) {
+    const x = prisePeche(id);
+    if (x && (!b || x.points > b.points)) b = x;
+  }
+  return b;
+}
+
 function finHtml(v) {
   const r = v.resultat;
   const gains = v.gains || [];
   const ligne = (j) => {
     const g = gains.find((x) => x.compte === j.compte);
     const issue = j.issue === 'parti' ? 'parti' : v.mode === 'duel' && j.issue === 'fini' ? '🏆' : '';
-    return `<li>${escapeHtml(j.nom)} <span class="num">${points(j.points)}</span> ${issue}${g && g.pieces ? ` <span class="num">+${g.pieces} 💰</span>` : ''}</li>`;
+    const belle = v.jeu === 'peche' ? plusBelle(j.prises) : null;
+    const prise = belle ? ` <span title="Sa plus belle prise : ${escapeHtml(belle.nom)}">${belle.e}</span>` : '';
+    return `<li>${escapeHtml(j.nom)} <span class="num">${points(j.points)}</span>${prise} ${issue}${g && g.pieces ? ` <span class="num">+${g.pieces} 💰</span>` : ''}</li>`;
   };
   const classes = [...r.joueurs].sort((a, b) => b.points - a.points);
   const puzzle = v.jeu === 'puzzle';
+  const peche = v.jeu === 'peche';
   const titre =
     v.mode === 'coop'
       ? r.reussi
@@ -527,26 +763,40 @@ function finHtml(v) {
       : v.mode === 'duel'
         ? puzzle
           ? 'Course finie'
-          : 'Partie finie'
+          : peche
+            ? 'Temps écoulé !'
+            : 'Partie finie'
         : r.reussi
-          ? 'Bravo !'
-          : 'Partie arrêtée';
+          ? peche
+            ? 'Belle pêche !'
+            : 'Bravo !'
+          : peche
+            ? 'Pêche finie'
+            : 'Partie arrêtée';
+  const mien = r.joueurs.find((j) => j.compte === moi());
+  const prises =
+    peche && mien && mien.prises && mien.prises.length
+      ? `<p class="mj-prises" aria-label="Tes prises">${mien.prises.map((id) => (prisePeche(id) || {}).e || '').join(' ')}</p>`
+      : '';
   const rec = v.mode === 'solo' ? recordMinijeu(state, moi(), v.jeu, v.niveau) : null;
   const record =
-    rec && rec.coups === r.coups && rec.ms === r.ms
-      ? '<p class="mj-record">🏆 Ta meilleure partie à ce niveau !</p>'
+    rec && rec.coups === r.coups && rec.ms === r.ms && (!peche || (mien && rec.points === mien.points))
+      ? `<p class="mj-record">🏆 Ta meilleure ${peche ? 'pêche' : 'partie'} à ce niveau !</p>`
       : '';
   return `<div class="mj-fin">
     <p class="mj-titre"><strong>${titre}</strong></p>
     ${puzzle && r.reussi && v.partie ? `<span class="mj-modele grand" role="img" aria-label="${escapeHtml((M().PUZZLE.IMAGES[v.partie.image] || {}).nom || '')}" style="background-size: ${M().PUZZLE.IMAGES.length * 100}% 100%; background-position: ${((v.partie.image / (M().PUZZLE.IMAGES.length - 1)) * 100).toFixed(4)}% 0"></span>` : ''}
-    <p class="num">${v.mode === 'duel' && puzzle ? duree(r.ms) : `${coups(r.coups)} · ${duree(r.ms)}`}</p>
+    <p class="num">${v.mode === 'duel' && puzzle ? duree(r.ms) : peche ? `${r.coups} lancer${r.coups > 1 ? 's' : ''} · ${duree(r.ms)}` : `${coups(r.coups)} · ${duree(r.ms)}`}</p>
+    ${prises}
     <ol class="mj-classement">${classes.map(ligne).join('')}</ol>
     ${record}
     <div class="row mj-actions">${bouton('mj-rejouer', 'Rejouer', '', 'btn primary')}${bouton('mj-retour', 'Retour')}</div>
   </div>`;
 }
 
-export function renderMinijeux() {
+// `ou` : la fenêtre, la boîte de jeux (le Mémo, le puzzle) ou le port (la pêche).
+export function renderMinijeux(ou = 'boite') {
+  lieu = LIEUX[ou] ? ou : 'boite';
   if (vue && vue.etat === 'attente') return attenteHtml(vue);
   if (vue && vue.etat === 'en-cours') return partieHtml(vue);
   if (vue && vue.etat === 'finie') return finHtml(vue);
@@ -555,7 +805,8 @@ export function renderMinijeux() {
 
 // À l'ouverture de la boîte : en ligne, la liste des parties est celle que le monde a dite ; une partie en cours reprend
 // son minuteur.
-export function ouvrirMinijeux() {
+export function ouvrirMinijeux(ou = 'boite') {
+  lieu = LIEUX[ou] ? ou : 'boite';
   if (vue && vue.etat === 'en-cours') lancerMinuteur();
 }
 
@@ -584,6 +835,15 @@ const GESTES = new Map([
   ['mj-lancer', () => vue && envoyerMj({ a: 'lancer', id: vue.id })],
   ['mj-carte', (el) => jouerGeste({ carte: Number(el.dataset.i) })],
   ['mj-piece', (el) => toucherPiece(Number(el.dataset.i))],
+  ['mj-coin', (el) => gestePeche('lancer', Number(el.dataset.i))],
+  ['mj-ferrer', () => gestePeche('ferrer')],
+  ['mj-tirer', () => gestePeche('tirer')],
+  [
+    'mj-codex',
+    () => {
+      codexOuvert = !codexOuvert;
+    },
+  ],
   ['mj-quitter', () => quitterPartie()],
   [
     'mj-rejouer',
@@ -600,7 +860,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const el = e.target && e.target.closest ? e.target.closest('[data-jeu]') : null;
     const geste = el && GESTES.get(el.dataset.jeu);
-    if (!geste || el.disabled) return;
+    if (!geste || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
     geste(el);
     refresh();
   });
