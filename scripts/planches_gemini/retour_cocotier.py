@@ -2,14 +2,16 @@
 """Le retour de Gemini du cocotier (cocotier/retour.jpg) : Gemini n'a pas suivi le gabarit (ses cases ne sont pas
 celles de planches.py gabarit_cocotier) ; les boîtes de ses six dessins sont écrites ici, à la main (BOITES).
 
-- le cocotier adulte : trois dessins de la végétation (data/monde.json VEGETATION.SORTES cocotier) : avec ses noix,
-  le même retourné, puis cueilli (sans noix : elles sont effacées et le trou bouché par les pixels voisins) ;
+- le cocotier adulte : deux dessins de la végétation (data/monde.json VEGETATION.SORTES cocotier) : avec ses noix,
+  et le même retourné (il n'a pas de dessin sans noix : ses noix viennent quand on l'abat, et des noix tombées) ;
   scripts/carte/originaux/vegetation/cocotier_<k>.png (à la définition du jeu, LARGE × HAUT) et leur version
   HD_K fois plus fine (originaux/vegetation_hd), le pied dans pieds.json ; le sable sous l'arbre est ôté (l'arbre
   pousse sur la plage, son sable est celui de la case) ;
 - la noix tombée au sol : noix_coco_0.png (VEGETATION.SORTES noix_coco, une petite plante « basse ») ;
 - les trois icônes (noix de coco, lait de coco, gâteau coco) : scripts/icones/reference/<objet>.png, peu de couleurs
-  et un contour tiré de leur couleur (comme les poissons : retour_poissons.py), que hd32.py copie telles quelles.
+  et un contour tiré de leur couleur (comme les poissons : retour_poissons.py), que hd32.py copie telles quelles ;
+  leur fond est le blanc qui touche le bord de la case (sans_le_fond) : le blanc enclos (la chair de la noix ouverte)
+  reste au dessin. `--apercu` les montre aussi sur le fond magenta des planches à retoucher.
 Le jeune cocotier n'est pas repris (il n'a pas d'usage en jeu pour l'instant).
 
     python3 scripts/planches_gemini/retour_cocotier.py [--apercu]
@@ -123,125 +125,20 @@ def lire_arbre(img, boite, sans_sable=True):
     return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-def noix_du_cocotier(a, rayon=1):
-    """Les noix du cocotier (a : RGBA) : brun-roux, foncé, saturé, dans le haut de l'arbre (le tronc, plus bas et plus
-    gris, n'en est pas)."""
-    rgb = a[..., :3].astype(float) / 255
-    out = np.zeros(a.shape[:2], bool)
-    for y in range(int(a.shape[0] * 0.55)):
-        for x in range(a.shape[1]):
-            if a[y, x, 3] == 0:
-                continue
-            h, s, v = colorsys.rgb_to_hsv(*rgb[y, x])
-            out[y, x] = (h <= 0.1 or h >= 0.97) and s >= 0.45 and v <= 0.75
-    # (leur contour sombre avec elles : `rayon` pixels autour, s'ils ne sont pas verts)
-    grand = out.copy()
-    for y, x in zip(*np.nonzero(out)):
-        for dy in range(-rayon, rayon + 1):
-            for dx in range(-rayon, rayon + 1):
-                vy, vx = y + dy, x + dx
-                if 0 <= vy < a.shape[0] and 0 <= vx < a.shape[1] and a[vy, vx, 3]:
-                    h, s, v = colorsys.rgb_to_hsv(*rgb[vy, vx])
-                    if not (0.17 < h < 0.5 and s > 0.25):
-                        grand[vy, vx] = True
-    return grand
-
-
-def boucher(a, trou):
-    """Bouche le trou (les noix effacées) : un pixel du trou qui touche le vide devient vide s'il touche plus de vide
-    que de feuilles ; les autres prennent la moyenne de leurs voisins pleins, de l'extérieur vers l'intérieur."""
-    a = a.copy()
-    trou = trou.copy()
-    h, w = trou.shape
-    # (le bas du trou, sous la couronne : le tronc y monte, il se bouche de ses voisins, quels qu'ils soient)
-    ys = np.nonzero(trou)[0]
-    bas_du_trou = ys.min() + 0.6 * (ys.max() - ys.min()) if len(ys) else h
-    trou_vert = True
-    while trou.any():
-        fait = []
-        for y, x in zip(*np.nonzero(trou)):
-            pleins, vides = [], 0
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    vy, vx = y + dy, x + dx
-                    if (dy or dx) and 0 <= vy < h and 0 <= vx < w and not trou[vy, vx]:
-                        if a[vy, vx, 3]:
-                            pleins.append(a[vy, vx, :3].astype(float))
-                        else:
-                            vides += 1
-            if not pleins and not vides:
-                continue
-            # (les feuilles d'abord : un voisin vert ; le tronc ne bouche pas le trou des noix)
-            verts = [c for c in pleins if colorsys.rgb_to_hsv(*(c / 255))[0] > 0.17 and c[1] > c[0]]
-            if vides > len(pleins):
-                fait.append((y, x, None))
-            elif y >= bas_du_trou and pleins:
-                fait.append((y, x, np.mean(pleins, axis=0)))
-            elif verts or not trou_vert:
-                fait.append((y, x, np.mean(verts or pleins, axis=0)))
-        if not fait:
-            if not trou_vert:
-                break
-            trou_vert = False   # (plus de voisin vert : le reste du trou prend ses voisins, quels qu'ils soient)
-            continue
-        trou_vert = True
-        for y, x, c in fait:
-            a[y, x] = (0, 0, 0, 0) if c is None else (*np.round(c).astype(np.uint8), 255)
-            trou[y, x] = False
-    return a
-
-
-def prolonger_le_tronc(a, trou):
-    """Le tronc, qui montait sous les noix effacées, prolongé jusqu'aux palmes : sa première rangée sous le trou,
-    recopiée vers le haut sur les pixels vides ou bouchés qui ne sont pas des feuilles."""
-    a = a.copy()
-    ys, xs = np.nonzero(trou)
-    if not len(ys):
-        return a
-    x0, x1 = xs.min(), xs.max() + 1
-    vert = lambda c: c[1] > c[0] and colorsys.rgb_to_hsv(*(c[:3] / 255))[0] > 0.17   # noqa: E731
-    for y in range(ys.max() + 1, a.shape[0]):
-        rang = [x for x in range(x0, x1) if a[y, x, 3] and not vert(a[y, x].astype(float))]
-        if len(rang) >= 3:
-            break
-    else:
-        return a
-    modele = {x: a[y, x].copy() for x in range(min(rang), max(rang) + 1) if a[y, x, 3]}
-    for yy in range(y - 1, ys.min() - 1, -1):
-        for x, c in modele.items():
-            if not a[yy, x, 3] or (trou[yy, x] and not vert(a[yy, x].astype(float))):
-                a[yy, x] = c
-            elif vert(a[yy, x].astype(float)) and not trou[yy, x]:
-                continue
-    return a
-
-
 def cocotiers(img):
-    """Les trois dessins du cocotier, à la définition du jeu et HD_K fois plus fins : [(jeu, hd, pied)…]. Le cocotier
-    cueilli : ses noix effacées sur le dessin de Gemini (le trou bouché par les palmes voisines), puis réduit."""
+    """Les deux dessins du cocotier (avec ses noix, et le même retourné), à la définition du jeu et HD_K fois plus
+    fins : [(jeu, hd, pied)…]."""
     a, m = lire_arbre(img, BOITES['adulte'])
-    src = np.dstack([a, np.where(m, 255, 0)]).astype(np.uint8)
-    trou = noix_du_cocotier(src, rayon=4)
-    sans_src = prolonger_le_tronc(boucher(src, trou), trou)
     # (la taille : la hauteur HAUT, la largeur dans LARGE)
     z = min(HAUT / a.shape[0], LARGE / a.shape[1])
     w, h = round(a.shape[1] * z), round(a.shape[0] * z)
-
-    def deux(rgba):
-        rgb, mm = rgba[..., :3].astype(float), rgba[..., 3] > 0
-        return _poser(reduire(rgb, mm, w, h), LARGE, HAUT), _poser(reduire(rgb, mm, w * HD_K, h * HD_K), LARGE * HD_K, HAUT * HD_K)
-
-    jeu, hd = deux(src)
-    sans, sans_hd = deux(sans_src)
+    jeu = _poser(reduire(a, m, w, h), LARGE, HAUT)
+    hd = _poser(reduire(a, m, w * HD_K, h * HD_K), LARGE * HD_K, HAUT * HD_K)
     # (le pied : le bas du tronc, au milieu de ses pixels de la dernière rangée)
     bas = np.nonzero(jeu[..., 3][-1])[0]
     pied = [int(round(bas.mean())) if len(bas) else LARGE // 2, HAUT - 1]
     retourne = lambda im: im[:, ::-1].copy()   # noqa: E731
-    return [
-        (jeu, hd, pied),
-        (retourne(jeu), retourne(hd), [LARGE - 1 - pied[0], pied[1]]),
-        (sans, sans_hd, pied),
-    ]
+    return [(jeu, hd, pied), (retourne(jeu), retourne(hd), [LARGE - 1 - pied[0], pied[1]])]
 
 
 def _poser(im, W, H):
@@ -261,10 +158,17 @@ def noix_tombee(img):
     return jeu, hd, [8, 11]
 
 
+def sans_le_fond(case):
+    """Les pixels d'une icône : tout sauf le fond blanc qui touche le bord de la case ; le blanc enclos (la chair de
+    la noix ouverte, le verre du lait, le glaçage) reste au dessin."""
+    clair = (case.min(axis=2) >= BLANC - 12) & ((case.max(axis=2) - case.min(axis=2)) < 24)
+    return ~depuis_le_bord(clair)
+
+
 def icones(img):
     out = {}
     for nom in ('noix_coco', 'lait_coco', 'gateau_coco'):
-        out[nom] = RP.en_case(RP.lire(img, *BOITES[nom]))
+        out[nom] = RP.en_case(RP.lire(img, *BOITES[nom], dessin=sans_le_fond))
     return out
 
 
@@ -294,6 +198,11 @@ def main():
     if '--apercu' in sys.argv:
         dest = sys.argv[sys.argv.index('--apercu') + 1] if len(sys.argv) > sys.argv.index('--apercu') + 1 else 'apercu.png'
         apercu([a[0] for a in arbres] + [tombee[0]] + [np.asarray(i) for i in ics.values()]).save(dest)
+        # (les icônes sur le fond magenta des planches à retoucher : un trou dans le dessin s'y voit)
+        mag = Image.new('RGBA', (len(ics) * 36 * 8, 36 * 8), (255, 0, 255, 255))
+        for k, im in enumerate(ics.values()):
+            mag.alpha_composite(im.resize((256, 256), Image.NEAREST), (k * 288 + 16, 16))
+        mag.save(dest.replace('.png', '_icones.png'))
         print('aperçu :', dest)
         return
     chemin = os.path.join(ORIG, 'vegetation', 'pieds.json')

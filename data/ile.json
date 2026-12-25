@@ -473,7 +473,7 @@
         "salicorne_sauvage": { "groupe": [3, 8] },
         "chataignier": { "min": 10 },
         "cocotier": { "min": 36, "loinDuDepart": 0 },
-        "noix_coco": { "min": 16 },
+        "noix_coco": { "min": 30 },
         "pin_tordu": { "min": 15 },
         "sapin_nain": { "min": 15 },
         "saule": { "min": 12 },

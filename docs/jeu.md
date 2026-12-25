@@ -65,12 +65,11 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
   terre basse) : la dernière touche de la côte, posée après la végétation (ce qui ne pousse pas sur le sable s'en va).
   Une partie d'avant la reçoit au chargement, une fois, sur la terre libre seulement (ni bloc, ni pavé, ni parcelle,
   ni les abords du port ; ce qui y pousse reste) : `js/engine/ile/plage.js`.
-- **Le cocotier** pousse sur le sable de la plage (36 pieds au moins) : à la hache, du bois ; ses noix se
-  **cueillent** (1 ou 2 **noix de coco**, puis l'arbre se dessine sans noix, et elles reviennent en 4 à 7 jours). Des
-  **noix tombées** se ramassent aussi au pied du sable (16 au moins). La noix se mange, donne le **lait de coco** (2
-  noix, à la cuisine) et le **gâteau coco** (au four : farine, lait de coco, œuf, sucre ou miel). Une partie d'avant
-  les reçoit au chargement, une fois, sur son sable libre (`plage.js semerAjoutsDeLaPlage`). Les dessins viennent de
-  Gemini (`scripts/planches_gemini/retour_cocotier.py`).
+- **Le cocotier** pousse sur le sable de la plage (36 pieds au moins), toujours chargé de ses noix ; à la hache, du
+  bois. Les **noix de coco** se ramassent tombées sur le sable (30 au moins, elles reviennent en 5 à 9 jours). La noix
+  se mange, donne le **lait de coco** (2 noix, à la cuisine) et le **gâteau coco** (au four : farine, lait de coco,
+  œuf, sucre ou miel). Une partie d'avant les reçoit au chargement, une fois, sur son sable libre
+  (`plage.js semerAjoutsDeLaPlage`). Les dessins viennent de Gemini (`scripts/planches_gemini/retour_cocotier.py`).
 - **Six biomes** : mer, plage, prairie, forêt, lande, lac (`ILE.BIOMES`). Pas de rivière (C13) : l'eau douce, ce sont
   3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
   replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).

@@ -7974,7 +7974,7 @@ export const RAW_DATA = {
       { "nom": "salicorne_sauvage", "genre": "basse", "variantes": 2, "penche": true },
       { "nom": "arbre_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 },
       { "nom": "pin_clair", "genre": "arbre", "variantes": 1, "bloque": [[0, 0]], "ecart": 1 },
-      { "nom": "cocotier", "genre": "arbre", "variantes": 3, "bloque": [[0, 0]], "ecart": 2 },
+      { "nom": "cocotier", "genre": "arbre", "variantes": 2, "bloque": [[0, 0]], "ecart": 2 },
       { "nom": "noix_coco", "genre": "basse", "variantes": 1 }
     ]
   },
@@ -8069,14 +8069,7 @@ export const RAW_DATA = {
         "retour": [5, 8],
         "aussi": { "geste": "cueillir", "variantes": [0, 1], "apres": 2, "fin": { "chataigne": [3, 5] }, "retour": [4, 7] }
       },
-      "cocotier": {
-        "geste": "couper",
-        "coups": 3,
-        "coup": { "bois": 1 },
-        "fin": { "bois": [2, 3] },
-        "retour": [6, 9],
-        "aussi": { "geste": "cueillir", "variantes": [0, 1], "apres": 2, "fin": { "noix_coco": [1, 2] }, "retour": [4, 7] }
-      },
+      "cocotier": { "geste": "couper", "coups": 3, "coup": { "bois": 1 }, "fin": { "bois": [2, 3] }, "retour": [6, 9] },
       "noix_coco": { "geste": "ramasser", "fin": { "noix_coco": [1, 1] }, "retour": [5, 9] },
       "champignons": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
       "champignon_blanc": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
@@ -12844,7 +12837,7 @@ export const RAW_DATA = {
         "salicorne_sauvage": { "groupe": [3, 8] },
         "chataignier": { "min": 10 },
         "cocotier": { "min": 36, "loinDuDepart": 0 },
-        "noix_coco": { "min": 16 },
+        "noix_coco": { "min": 30 },
         "pin_tordu": { "min": 15 },
         "sapin_nain": { "min": 15 },
         "saule": { "min": 12 },

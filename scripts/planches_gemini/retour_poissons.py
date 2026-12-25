@@ -35,12 +35,13 @@ N = 32
 SORTIE = os.path.join(RACINE, 'scripts', 'icones', 'reference')
 
 
-def lire(img, x0, y0, x1, y1):
+def lire(img, x0, y0, x1, y1, dessin=None):
     """Le poisson de la boîte (x0, y0, x1, y1) de l'image revenue, réduit par moyenne (ses pixels seuls, pas le fond)
-    dans LARGE × HAUT (sans le contour), peu de couleurs (COULEURS), cerné d'un contour d'un pixel."""
+    dans LARGE × HAUT (sans le contour), peu de couleurs (COULEURS), cerné d'un contour d'un pixel. `dessin` : une
+    fonction (la case → ses pixels) pour un dessin qui a du blanc à l'intérieur (retour_cocotier.py)."""
     a = np.asarray(img.convert('RGB')).astype(float)
     case = a[y0:y1, x0:x1]
-    masque = decor.plus_grande((case < BLANC).any(axis=2))
+    masque = decor.plus_grande(dessin(case) if dessin else (case < BLANC).any(axis=2))
     ys, xs = np.nonzero(masque)
     bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
     z = min(LARGE / (bx1 - bx0), HAUT / (by1 - by0))

@@ -1426,9 +1426,9 @@ def dessins():
     # montagnes, champignons des forêts)
     for nom in ('fleur_rouge', 'fleur_mauve', 'pierre', 'champignon_blanc', 'champignon_jaune', 'champignon_bleu'):
         out[nom] = [None]
-    # le cocotier (avec ses noix, retourné, cueilli) et la noix de coco tombée : les dessins repris de Gemini
+    # le cocotier (avec ses noix, et le même retourné) et la noix de coco tombée : les dessins repris de Gemini
     # (scripts/planches_gemini/retour_cocotier.py), sans version générée
-    out['cocotier'] = [None] * 3
+    out['cocotier'] = [None] * 2
     out['noix_coco'] = [None]
     originaux(out)
     # les plants sauvages de l'île (le chantier « l'île à bâtir », fiche I7e : scripts/carte/sauvages.py), à la fin
