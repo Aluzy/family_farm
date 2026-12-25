@@ -1,0 +1,135 @@
+{
+ "k": 1,
+ "largeur": 524,
+ "hauteur": 294,
+ "cases": [
+  {
+   "nom": "armoire_chene",
+   "vers": "assets/meuble_armoire_chene.png",
+   "x": 31,
+   "y": 42,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "armoire_glace",
+   "vers": "assets/meuble_armoire_glace.png",
+   "x": 125,
+   "y": 42,
+   "w": 16,
+   "h": 46
+  },
+  {
+   "nom": "armoire_peinte",
+   "vers": "assets/meuble_armoire_peinte.png",
+   "x": 203,
+   "y": 42,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "chalet_chevet",
+   "vers": "assets/meuble_chalet_chevet.png",
+   "x": 298,
+   "y": 66,
+   "w": 14,
+   "h": 22
+  },
+  {
+   "nom": "chalet_tableau",
+   "vers": "assets/meuble_chalet_tableau.png",
+   "x": 380,
+   "y": 74,
+   "w": 22,
+   "h": 14
+  },
+  {
+   "nom": "chalet_tapis",
+   "vers": "assets/meuble_chalet_tapis.png",
+   "x": 457,
+   "y": 66,
+   "w": 40,
+   "h": 22
+  },
+  {
+   "nom": "chevet",
+   "vers": "assets/meuble_chevet.png",
+   "x": 40,
+   "y": 148,
+   "w": 14,
+   "h": 22
+  },
+  {
+   "nom": "coffre_jouets",
+   "vers": "assets/meuble_coffre_jouets.png",
+   "x": 117,
+   "y": 140,
+   "w": 32,
+   "h": 30
+  },
+  {
+   "nom": "cottage_chevet",
+   "vers": "assets/meuble_cottage_chevet.png",
+   "x": 212,
+   "y": 148,
+   "w": 14,
+   "h": 22
+  },
+  {
+   "nom": "cottage_tableau",
+   "vers": "assets/meuble_cottage_tableau.png",
+   "x": 294,
+   "y": 156,
+   "w": 22,
+   "h": 14
+  },
+  {
+   "nom": "cottage_tapis",
+   "vers": "assets/meuble_cottage_tapis.png",
+   "x": 371,
+   "y": 148,
+   "w": 40,
+   "h": 22
+  },
+  {
+   "nom": "fee_chevet",
+   "vers": "assets/meuble_fee_chevet.png",
+   "x": 470,
+   "y": 148,
+   "w": 14,
+   "h": 22
+  },
+  {
+   "nom": "fee_tableau",
+   "vers": "assets/meuble_fee_tableau.png",
+   "x": 36,
+   "y": 238,
+   "w": 22,
+   "h": 14
+  },
+  {
+   "nom": "mer_chevet",
+   "vers": "assets/meuble_mer_chevet.png",
+   "x": 126,
+   "y": 230,
+   "w": 14,
+   "h": 22
+  },
+  {
+   "nom": "mer_tableau",
+   "vers": "assets/meuble_mer_tableau.png",
+   "x": 208,
+   "y": 238,
+   "w": 22,
+   "h": 14
+  },
+  {
+   "nom": "mer_tapis",
+   "vers": "assets/meuble_mer_tapis.png",
+   "x": 285,
+   "y": 230,
+   "w": 40,
+   "h": 22
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "k": 1,
+ "largeur": 608,
+ "hauteur": 224,
+ "cases": [
+  {
+   "nom": "bibliotheque",
+   "vers": "assets/meuble_bibliotheque.png",
+   "x": 46,
+   "y": 48,
+   "w": 16,
+   "h": 46
+  },
+  {
+   "nom": "bibliotheque_vitree",
+   "vers": "assets/meuble_bibliotheque_vitree.png",
+   "x": 138,
+   "y": 48,
+   "w": 32,
+   "h": 46
+  },
+  {
+   "nom": "buffet",
+   "vers": "assets/meuble_buffet.png",
+   "x": 238,
+   "y": 52,
+   "w": 32,
+   "h": 42
+  },
+  {
+   "nom": "cheminee_briques",
+   "vers": "assets/meuble_cheminee_briques.png",
+   "x": 338,
+   "y": 42,
+   "w": 32,
+   "h": 52
+  },
+  {
+   "nom": "cheminee_marbre",
+   "vers": "assets/meuble_cheminee_marbre.png",
+   "x": 438,
+   "y": 42,
+   "w": 32,
+   "h": 52
+  },
+  {
+   "nom": "cheminee_pierre",
+   "vers": "assets/meuble_cheminee_pierre.png",
+   "x": 538,
+   "y": 42,
+   "w": 32,
+   "h": 52
+  },
+  {
+   "nom": "fenetre",
+   "vers": "assets/meuble_fenetre.png",
+   "x": 42,
+   "y": 164,
+   "w": 24,
+   "h": 18
+  },
+  {
+   "nom": "lampadaire",
+   "vers": "assets/meuble_lampadaire.png",
+   "x": 146,
+   "y": 136,
+   "w": 16,
+   "h": 46
+  },
+  {
+   "nom": "piano_droit",
+   "vers": "assets/meuble_piano_droit.png",
+   "x": 238,
+   "y": 152,
+   "w": 32,
+   "h": 30
+  },
+  {
+   "nom": "table_basse",
+   "vers": "assets/meuble_table_basse.png",
+   "x": 339,
+   "y": 164,
+   "w": 30,
+   "h": 18
+  },
+  {
+   "nom": "tableau_ardoise",
+   "vers": "assets/meuble_tableau_ardoise.png",
+   "x": 441,
+   "y": 166,
+   "w": 26,
+   "h": 16
+  },
+  {
+   "nom": "tableau_liege",
+   "vers": "assets/meuble_tableau_liege.png",
+   "x": 545,
+   "y": 168,
+   "w": 18,
+   "h": 14
+  }
+ ]
+}

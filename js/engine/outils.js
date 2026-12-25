@@ -689,11 +689,11 @@ function respawn(state, partis, tuiles) {
   return revenus;
 }
 
-/* ---------- la canne à pêche : le lac et la mer de l'île (F11, docs/jeu.md § 16) ---------- */
+/* ---------- la canne à pêche : le lac, la mer et le fond de la mer de l'île (F11, docs/jeu.md § 16) ---------- */
 
-// La carte dit dans quelle eau on pêche (« lac » ou « mer », voir CANNE.PRISES). Chaque eau donne au plus
-// CANNE.JOUR[eau] prises par jour, plus celles du niveau de la canne (CANNE.NIVEAUX prisesJour)
-// (state.outils.peche : { jour, prises: { eau: n } } ; tous les lacs ensemble, la mer).
+// La carte dit dans quelle eau on pêche (« lac », « mer », ou « fond » : la mer pêchée du ponton du port, voir
+// CANNE.PRISES). Chaque eau donne au plus CANNE.JOUR[eau] prises par jour, plus celles du niveau de la canne
+// (CANNE.NIVEAUX prisesJour) (state.outils.peche : { jour, prises: { eau: n } } ; tous les lacs ensemble, la mer, le fond).
 function peche(state) {
   const o = outils(state);
   if (!o.peche || o.peche.jour !== state.day) o.peche = { jour: state.day, prises: {} };
@@ -715,6 +715,7 @@ export function fishLeft(state, eau, coin = null) {
 const RARE = {
   lac: 'dans les lacs aujourd\'hui : essaie la mer, ou reviens demain',
   mer: 'en mer aujourd\'hui : essaie un lac, ou reviens demain',
+  fond: 'au fond de la mer aujourd\'hui : essaie le rivage ou un lac, ou reviens demain',
 };
 
 // Les chances de l'eau `eau` pour la canne du niveau `n` : { poisson: % }, sans les poissons d'un niveau plus haut.
@@ -732,10 +733,12 @@ export function castLine(state, eau, coin = null) {
   if (!hasTool(state, 'canne')) return fail(`Il te faut une canne à pêche (à fabriquer à l'Atelier).`);
   if (!C.PRISES[eau]) return fail('Touche l\'eau pour y pêcher : un lac, la mer.');
   if (fishLeft(state, eau) <= 0) return fail(`Le poisson se fait rare ${RARE[eau] || 'ici aujourd\'hui : reviens demain'}.`);
-  if (!canAfford(state, 'pecher')) return fail(TIRED);
-  spendEnergy(state, 'pecher');
   const n = niveauOutil(state, 'canne');
   const chances = prisesDuNiveau(eau, n);
+  // (le fond de la mer : ses poissons demandent une meilleure canne ; on ne lance pas pour rien)
+  if (!Object.keys(chances).length) return fail('Rien ne mord si profond à la canne en bois : améliore-la à l\'Atelier (la canne en cuivre).');
+  if (!canAfford(state, 'pecher')) return fail(TIRED);
+  spendEnergy(state, 'pecher');
   const total = Object.values(chances).reduce((a, b) => a + b, 0);
   // (une touche au moins : avec la canne en fer, 85 % des lancers prennent un poisson ; en or, tous)
   // (les compétences : un point à chaque lancer ; le maître de la pêche a une touche à chaque fois)

@@ -304,6 +304,8 @@ test('mode test Lot 3 : 20 de chaque aliment', () => {
   assertEqual(inventoryCounts(s), {
     conserve: 25, carotte: 20, patate: 20, tomate: 20, courgette: 20, aubergine: 20, oeuf: 20,
     viande_mouton: 20, pomme: 20, poire: 20, cerise: 20, abricot: 20, peche: 20, truite: 20, brochet: 20, omble: 20, dorade: 20, anchois: 20, sardine: 20, goujon: 20, saumon: 20, bar: 20,
+    // (les poissons ajoutés : lacs, mer, fond de la mer)
+    carpe: 20, gardon: 20, tanche: 20, perche: 20, anguille: 20, maquereau: 20, merlan: 20, rouget: 20, sole: 20, thon: 20, congre: 20, lotte: 20,
     // (l'île à bâtir, I5c : la faisselle et la tomme de cave du fromager)
     faisselle: 20, tomme_cave: 20,
     oignon: 20, ail: 20, poivron: 20, epinard: 20, fraise: 20, raisin: 20, ail_ours: 20, salicorne: 20, riz: 20,

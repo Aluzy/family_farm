@@ -1,0 +1,191 @@
+{
+ "k": 1,
+ "largeur": 776,
+ "hauteur": 512,
+ "cases": [
+  {
+   "nom": "boite_aux_lettres",
+   "vers": "assets/meuble_boite_aux_lettres.png",
+   "x": 60,
+   "y": 94,
+   "w": 16,
+   "h": 28
+  },
+  {
+   "nom": "boite_jeux",
+   "vers": "assets/meuble_boite_jeux.png",
+   "x": 188,
+   "y": 102,
+   "w": 16,
+   "h": 20
+  },
+  {
+   "nom": "boite_lettres_bois",
+   "vers": "assets/meuble_boite_lettres_bois.png",
+   "x": 316,
+   "y": 94,
+   "w": 16,
+   "h": 28
+  },
+  {
+   "nom": "boite_lettres_email",
+   "vers": "assets/meuble_boite_lettres_email.png",
+   "x": 444,
+   "y": 94,
+   "w": 16,
+   "h": 28
+  },
+  {
+   "nom": "boite_lettres_fer",
+   "vers": "assets/meuble_boite_lettres_fer.png",
+   "x": 572,
+   "y": 94,
+   "w": 16,
+   "h": 28
+  },
+  {
+   "nom": "coffre_construction",
+   "vers": "assets/meuble_coffre_construction.png",
+   "x": 700,
+   "y": 98,
+   "w": 16,
+   "h": 24
+  },
+  {
+   "nom": "fontaine_angelot",
+   "vers": "assets/meuble_fontaine_angelot.png",
+   "x": 52,
+   "y": 191,
+   "w": 32,
+   "h": 47
+  },
+  {
+   "nom": "fontaine_grenouille",
+   "vers": "assets/meuble_fontaine_grenouille.png",
+   "x": 180,
+   "y": 191,
+   "w": 32,
+   "h": 47
+  },
+  {
+   "nom": "fontaine_pierre",
+   "vers": "assets/meuble_fontaine_pierre.png",
+   "x": 308,
+   "y": 191,
+   "w": 32,
+   "h": 47
+  },
+  {
+   "nom": "fontaine_village",
+   "vers": "assets/meuble_fontaine_village.png",
+   "x": 436,
+   "y": 188,
+   "w": 32,
+   "h": 50
+  },
+  {
+   "nom": "gestionnaire_coffres",
+   "vers": "assets/meuble_gestionnaire_coffres.png",
+   "x": 572,
+   "y": 214,
+   "w": 16,
+   "h": 24
+  },
+  {
+   "nom": "kiosque",
+   "vers": "assets/meuble_kiosque.png",
+   "x": 684,
+   "y": 174,
+   "w": 48,
+   "h": 64
+  },
+  {
+   "nom": "lavoir",
+   "vers": "assets/meuble_lavoir.png",
+   "x": 44,
+   "y": 300,
+   "w": 48,
+   "h": 54
+  },
+  {
+   "nom": "lunette",
+   "vers": "assets/meuble_lunette.png",
+   "x": 181,
+   "y": 312,
+   "w": 30,
+   "h": 42
+  },
+  {
+   "nom": "machine_bulles",
+   "vers": "assets/meuble_machine_bulles.png",
+   "x": 315,
+   "y": 326,
+   "w": 18,
+   "h": 28
+  },
+  {
+   "nom": "mangeoire_grain_pleine",
+   "vers": "assets/meuble_mangeoire_grain_pleine.png",
+   "x": 436,
+   "y": 330,
+   "w": 32,
+   "h": 24
+  },
+  {
+   "nom": "mangeoire_grain_vide",
+   "vers": "assets/meuble_mangeoire_grain_vide.png",
+   "x": 564,
+   "y": 330,
+   "w": 32,
+   "h": 24
+  },
+  {
+   "nom": "ornement_cerisier_japon",
+   "vers": "assets/meuble_ornement_cerisier_japon.png",
+   "x": 676,
+   "y": 274,
+   "w": 64,
+   "h": 80
+  },
+  {
+   "nom": "ornement_erable_rouge",
+   "vers": "assets/meuble_ornement_erable_rouge.png",
+   "x": 36,
+   "y": 390,
+   "w": 64,
+   "h": 80
+  },
+  {
+   "nom": "ornement_magnolia",
+   "vers": "assets/meuble_ornement_magnolia.png",
+   "x": 164,
+   "y": 390,
+   "w": 64,
+   "h": 80
+  },
+  {
+   "nom": "ornement_saule_pleureur",
+   "vers": "assets/meuble_ornement_saule_pleureur.png",
+   "x": 292,
+   "y": 390,
+   "w": 64,
+   "h": 80
+  },
+  {
+   "nom": "panneau_village",
+   "vers": "assets/meuble_panneau_village.png",
+   "x": 436,
+   "y": 430,
+   "w": 32,
+   "h": 40
+  },
+  {
+   "nom": "pupitre_chef",
+   "vers": "assets/meuble_pupitre_chef.png",
+   "x": 572,
+   "y": 446,
+   "w": 16,
+   "h": 24
+  }
+ ]
+}

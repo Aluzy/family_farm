@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 986 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 998 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -351,13 +351,25 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_poisson.png" width="48" height="48" alt=""> | 🐟 | [`hd_poisson.png`](hd_poisson.png) |
 | <img src="apercu/hd_omble.png" width="48" height="48" alt=""> | 🐟‍❄ | [`hd_omble.png`](hd_omble.png) |
 | <img src="apercu/hd_dorade.png" width="48" height="48" alt=""> | 🐟‍⭐ | [`hd_dorade.png`](hd_dorade.png) |
+| <img src="apercu/hd_anguille.png" width="48" height="48" alt=""> | 🐟‍〰 | [`hd_anguille.png`](hd_anguille.png) |
 | <img src="apercu/hd_bar.png" width="48" height="48" alt=""> | 🐟‍🌀 | [`hd_bar.png`](hd_bar.png) |
 | <img src="apercu/hd_truite.png" width="48" height="48" alt=""> | 🐟‍🌈 | [`hd_truite.png`](hd_truite.png) |
 | <img src="apercu/hd_sardine.png" width="48" height="48" alt=""> | 🐟‍🌊 | [`hd_sardine.png`](hd_sardine.png) |
+| <img src="apercu/hd_congre.png" width="48" height="48" alt=""> | 🐟‍🌑 | [`hd_congre.png`](hd_congre.png) |
+| <img src="apercu/hd_rouget.png" width="48" height="48" alt=""> | 🐟‍🌺 | [`hd_rouget.png`](hd_rouget.png) |
+| <img src="apercu/hd_tanche.png" width="48" height="48" alt=""> | 🐟‍🌿 | [`hd_tanche.png`](hd_tanche.png) |
+| <img src="apercu/hd_carpe.png" width="48" height="48" alt=""> | 🐟‍🍂 | [`hd_carpe.png`](hd_carpe.png) |
+| <img src="apercu/hd_lotte.png" width="48" height="48" alt=""> | 🐟‍👹 | [`hd_lotte.png`](hd_lotte.png) |
 | <img src="apercu/hd_anchois.png" width="48" height="48" alt=""> | 🐟‍💧 | [`hd_anchois.png`](hd_anchois.png) |
 | <img src="apercu/hd_poisson_grille.png" width="48" height="48" alt=""> | 🐟‍🔥 | [`hd_poisson_grille.png`](hd_poisson_grille.png) |
+| <img src="apercu/hd_gardon.png" width="48" height="48" alt=""> | 🐟‍🔴 | [`hd_gardon.png`](hd_gardon.png) |
+| <img src="apercu/hd_thon.png" width="48" height="48" alt=""> | 🐟‍🔵 | [`hd_thon.png`](hd_thon.png) |
 | <img src="apercu/hd_saumon.png" width="48" height="48" alt=""> | 🐟‍🔶 | [`hd_saumon.png`](hd_saumon.png) |
+| <img src="apercu/hd_maquereau.png" width="48" height="48" alt=""> | 🐟‍🔷 | [`hd_maquereau.png`](hd_maquereau.png) |
+| <img src="apercu/hd_merlan.png" width="48" height="48" alt=""> | 🐟‍🥈 | [`hd_merlan.png`](hd_merlan.png) |
+| <img src="apercu/hd_sole.png" width="48" height="48" alt=""> | 🐟‍🥞 | [`hd_sole.png`](hd_sole.png) |
 | <img src="apercu/hd_quenelle_poisson.png" width="48" height="48" alt=""> | 🐟‍🥟 | [`hd_quenelle_poisson.png`](hd_quenelle_poisson.png) |
+| <img src="apercu/hd_perche.png" width="48" height="48" alt=""> | 🐟‍🦓 | [`hd_perche.png`](hd_perche.png) |
 | <img src="apercu/hd_brochet.png" width="48" height="48" alt=""> | 🐟‍🦷 | [`hd_brochet.png`](hd_brochet.png) |
 | <img src="apercu/hd_goujon.png" width="48" height="48" alt=""> | 🐟‍🪨 | [`hd_goujon.png`](hd_goujon.png) |
 | <img src="apercu/objet_meuble_parc_poussins.png" width="48" height="48" alt=""> | 🐣‍🟥 | [`objet_meuble_parc_poussins.png`](objet_meuble_parc_poussins.png) |

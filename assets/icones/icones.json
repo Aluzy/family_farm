@@ -984,5 +984,17 @@
  "🧪‍🟪": "hd_potion_peau_violet.png",
  "🎲‍🟧": "objet_meuble_boite_jeux.png",
  "🧩": "ui_puzzle.png",
- "📄": "hd_papier.png"
+ "📄": "hd_papier.png",
+ "🐟‍〰": "hd_anguille.png",
+ "🐟‍🍂": "hd_carpe.png",
+ "🐟‍🌑": "hd_congre.png",
+ "🐟‍🔴": "hd_gardon.png",
+ "🐟‍👹": "hd_lotte.png",
+ "🐟‍🔷": "hd_maquereau.png",
+ "🐟‍🥈": "hd_merlan.png",
+ "🐟‍🦓": "hd_perche.png",
+ "🐟‍🌺": "hd_rouget.png",
+ "🐟‍🥞": "hd_sole.png",
+ "🐟‍🌿": "hd_tanche.png",
+ "🐟‍🔵": "hd_thon.png"
 }
