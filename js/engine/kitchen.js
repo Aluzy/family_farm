@@ -344,13 +344,15 @@ export function cancelMilling(state) {
 
 // Four et Cuisine : le minuteur avance à la vitesse de la famille, sans énergie.
 export function runCooking(state, dtMs) {
-  if (!state.stations) return;
+  let finies = 0;
+  if (!state.stations) return finies;
   for (const id of Object.keys(DATA.STATIONS)) {
     const st = state.stations[id];
     if (!st || !st.construit || !st.tache) continue;
     st.tache.resteMs -= Math.floor((dtMs * stationSpeed(state, id)) / 100);
-    if (st.tache.resteMs <= 0) completeTask(state, id);
+    if (st.tache.resteMs <= 0) { completeTask(state, id); finies += 1; }
   }
+  return finies;
 }
 
 // Étape nocturne : toute préparation en cours se termine immédiatement, puis

@@ -796,3 +796,56 @@ chiffre plus fin.
 
 **Mesure** (trois départs de chaque, CPU ×6) : l'écran part à 10,7–12,6 s, contre 12,3–12,8 s avant (il y restait
 ensuite 1,7 à 7,5 s à 100 %) ; la houle ne s'arrête jamais plus de 47 ms.
+
+## La reprise après une absence (2026-12-25)
+
+**Où passait le temps.** L'heure s'arrête vite pendant une absence (l'éveil minimal, `eveilMax`), mais chacun des 5 760
+pas de 5 s (8 h) rejouait quand même tout ce qui la suit : la pousse, l'arrosage, le grain, la pluie, les repas, les
+villageois, les achats. Et chaque image de la carte partait deux fois à la carte graphique : sans lissage, Phaser 4
+envoie l'image, puis règle son filtre, et son `setTextureFilter` renvoie toute l'image pour changer deux paramètres.
+
+**Ce qui est fait.**
+- **L'horloge au repos** (`repos`, `js/engine/energy.js` et `offline.js`). Une fois l'heure arrêtée, les flux
+  (l'électricité, les machines, les stations) avancent toujours à chaque pas. Ce qui suit l'horloge n'est rejoué que si
+  son dernier passage a changé quelque chose, ou si un flux vient de livrer ou de prendre un objet (un pain cuit pendant
+  l'absence nourrit celui qui a faim, comme avant). Une étape ajoutée à `suivreLHorloge`, ou un consommateur ajouté à
+  `CONSUMERS`, doit donc dire s'il a changé quelque chose.
+- **Une image, un envoi** (`filtreSansRenvoi`, `js/carte/jeu.js`) : `setTextureFilter` ne règle plus que les deux
+  paramètres. `vendor/phaser.min.js` n'est pas modifié ; un test signale un Phaser mis à jour dont la fonction aurait
+  changé (`tests/engine/carte-textures.test.mjs`).
+
+**La même partie.** Partie et bilan sont identiques octet pour octet à ceux de tous les pas rejoués : 91 cas de 8 h
+(5 graines, jusqu'au jour 261, départs de 6 h à 20 h et la nuit), et les tests (`village-lots`, `chaines`,
+`coffres-machines`). Les 59 textures d'images ont les mêmes pixels et les mêmes filtres sur la carte graphique.
+
+**Mesure** (`node scripts/mesure-reprise.mjs`, 15 villageois, 8 h d'absence, CPU ×4 ; médiane de 3 essais, les
+extrêmes entre parenthèses) :
+
+| | avant | après |
+|---|---|---|
+| Retour sur un onglet resté ouvert : l'écran de chargement | 3,1 s (3,0 à 3,6) | 0,6 s (0,3 à 0,6) |
+| Page rouverte, de « Charger une partie » à la carte (4G simulée, cache périmé) | 8,0 s (7,9 à 8,3) | 6,5 s (6,2 à 7,8) |
+| … dont les images reçues | 5,6 s (5,4 à 6,1) | 4,0 s (3,8 à 4,2) |
+| … dont l'absence rattrapée | 2,9 s (2,7 à 3,0) | 1,1 s (1,0 à 1,2) |
+| … le plus long blocage une fois la carte affichée | 1,1 s (0,5 à 1,2) | 1,5 s (1,3 à 1,5) |
+| Images envoyées à la carte graphique | 118 (45,7 Mpx) | 59 (22,9 Mpx) |
+
+Le dernier blocage semble s'allonger (deux séries de trois essais sur deux) : c'est le reste des images et l'herbe
+teintée, chargés après le fondu ; la carte est déjà à l'écran. Le script sert le jeu comme en ligne, en HTTP/2, à un
+navigateur qui se dit Android (Phaser n'y charge que 6 images à la fois, contre 32 ailleurs).
+
+Chromium n'a ici pas de carte graphique : ces chiffres comparent
+deux versions, ils ne disent pas le temps d'un téléphone. **À mesurer sur le téléphone de référence.**
+
+**Garder les fichiers sur l'appareil : essayé, pas retenu.** Au retour, chaque fichier est revérifié auprès du serveur
+(≈ 120 requêtes : GitHub Pages ne laisse le navigateur le garder que 10 minutes). Un Service Worker qui les garde ramène
+ces requêtes à 2, sans gain visible en 4G. Charger 32 images à la fois sur Android (`loader.maxParallelDownloads`)
+fait aussi bien sur un réseau lent, en une ligne. De « Charger une partie » à la carte, médiane de 3 essais :
+
+| | ce qui est fait ci-dessus | Service Worker | 32 images à la fois |
+|---|---|---|---|
+| Retour, 4G | 5,9 s (5,8 à 6,9) | 6,2 s (6,1 à 6,8) | 6,6 s (5,0 à 7,1) |
+| Retour, réseau lent (`--reseau lent`) | 8,4 s (8,0 à 8,8) | 7,3 s (6,1 à 7,8) | 6,6 s (6,0 à 7,3) |
+| Première visite, 4G (`--cache vide`) | 8,7 s (8,3 à 9,0) | pas mesuré | 9,7 s (8,4 à 9,8) |
+
+**Ce qui reste.** Dans le rattrapage, `versionDesBlocs` (`js/engine/blocs.js`) prend la plus grande part.

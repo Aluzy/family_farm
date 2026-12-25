@@ -10,7 +10,7 @@
    Lancer seul : node tests/run-tests.mjs village-lots.
    ========================================================================== */
 
-import { absenceParTranches, arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, simulateOffline, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
+import { absenceParTranches, arriverVillageois, attribuer, avancerJusqua, bedtimeDue, blocsPoses, commencerObjectifs, createNewGame, DATA, donnerOutil, farmStep, horlogeDe, maisonDeBoite, maisonsMarquees, nightActive, pasDuMonde, piecesCloses, roleDemande, simulatePlay, startNight, simulateOffline, testMaisonVillageois, tick, villageoisDe } from '../../js/engine/index.js';
 import { reglerLots } from '../../js/engine/blocs.js';
 import { reglerPostes } from '../../js/engine/taches.js';
 import { assert, assertEqual, boite, partie, test, poserPortEssai } from './aide.mjs';
@@ -137,6 +137,49 @@ test('perf, niveau 2 : une absence rattrapée par tranches donne la même partie
     assertEqual(texte(r2), texte(r1), nuit ? 'le bilan, parti la nuit' : 'le bilan');
     assert(texte(a) === texte(b), nuit ? 'la même partie, partie la nuit' : 'la même partie, octet pour octet');
   }
+});
+
+// (l'heure arrêtée à l'éveil minimal, ce qui la suit n'est plus rejoué à chaque pas : js/engine/energy.js, `repos`)
+test('perf, la reprise : une absence donne la même partie et le même bilan qu\'en rejouant tout à chaque pas, partie à toute heure', () => {
+  const s = ile(6, { monde: false });
+  const rejouer = (depart, secondes, o) => {
+    const p = cloner(depart), t = absenceParTranches(p, secondes, o);
+    t.avancer();
+    const bilan = t.bilan();
+    return [texte(bilan), texte(p)];
+  };
+  const comparer = (depart, secondes, quand) => {
+    const [bilan, etat] = rejouer(depart, secondes), [bilan0, etat0] = rejouer(depart, secondes, { sansRepos: true });
+    assertEqual(bilan, bilan0, `le bilan, ${quand}`);
+    assert(etat === etat0, `la même partie, octet pour octet, ${quand}`);
+  };
+  // (le réveil et l'éveil minimal qui avance encore ; en journée ; le soir ; une absence qui finit au milieu d'un pas)
+  for (const h of [6, 6.5, 9, 13, 20.2, 21.9]) {
+    while (6 + s.awakeMs / (DATA.TEMPS.SECONDES_PAR_HEURE * 1000) < h) tick(s, 1);
+    comparer(s, 2 * 3600 + 3, `parti à ${h} h`);
+  }
+  // (la nuit : elle continue, minuit et le réveil compris, puis l'heure s'arrête à l'éveil minimal)
+  while (!nightActive(s)) { tick(s, 1); if (bedtimeDue(s)) startNight(s); }
+  tick(s, 1);
+  comparer(s, 60, 'parti la nuit, revenu avant le matin');
+  comparer(s, 2 * 3600, 'parti la nuit, revenu après le matin');
+});
+
+test('perf, la reprise : ce qui suit l\'horloge se repose quand elle est arrêtée, et se réveille quand une station livre', () => {
+  const s = ile(2, { monde: false });
+  s.awakeMs = 4 * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
+  const repos = { calme: false }, pas = () => farmStep(s, 5000, { eveilMax: s.awakeMs, repos });
+  for (let k = 0; k < 20 && !repos.calme; k++) pas();
+  assert(repos.calme, 'au repos après quelques pas');
+  // (au repos, une plante arrosée arrivée à terme n'est pas regardée ; une préparation finie la fait regarder)
+  const plante = s.potager.parcelles[0] || (s.potager.parcelles[0] = {});
+  Object.assign(plante, { culture: 'carotte', stade: 0, arrose: true, arroseH: -1000 });
+  pas();
+  assertEqual(plante.stade, 0, 'au repos : rien de rejoué');
+  s.stations.four = { ...s.stations.four, construit: true, tache: { recette: 'pain', resteMs: 1 } };
+  pas();
+  assertEqual(s.stations.four.tache, null, 'le pain est prêt');
+  assert(plante.stade > 0, 'la livraison a réveillé ce qui suit l\'horloge');
 });
 
 test('perf, niveau 3 : sur l\'île, les postes du bûcheron, du carrier, du faucheur gardés autour de leur maison donnent la même partie qu\'en les refaisant', () => {

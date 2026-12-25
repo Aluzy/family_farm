@@ -291,18 +291,22 @@ export function mangerMembre(state, m, cible = F().MAX) {
 // s'il n'y a rien, il a faim (m.affame : il perdra du bonheur la nuit). Fiche 16b : à
 // FAMILLE.HORAIRE.COUCHER_ENFANTS (20 h), avant d'aller au lit, les enfants prennent leur dernier
 // repas (repasCoucher) ; la carte les envoie à la boîte ou au frigo, puis au lit.
+// → le nombre de changements (un repas, une faim notée, le dernier repas des enfants).
 export function repasStep(state) {
-  if (!state.famille) return;
+  let n = 0;
+  if (!state.famille) return n;
   repasJour(state);   // (le compte de la journée existe dès le premier pas, même sans repas)
   for (const m of mangeurs(state)) {
     if (jaugeMembre(m) > F().SEUIL) continue;
-    mangerMembre(state, m);
+    if (mangerMembre(state, m).ok) n += 1;
     if (jaugeMembre(m) <= F().SEUIL && !m.affame) {
       m.affame = true;
+      n += 1;
       noter('faim', { id: m.id, source: sourceRepas(state) });
     }
   }
-  if (!nightActive(state) && clockHours(state) >= DATA.FAMILLE.HORAIRE.COUCHER_ENFANTS) repasCoucher(state);
+  if (!nightActive(state) && clockHours(state) >= DATA.FAMILLE.HORAIRE.COUCHER_ENFANTS && repasCoucher(state)) n += 1;
+  return n;
 }
 
 // Au coucher des enfants (20 h, repasStep), ils mangent jusqu'à MAX, une fois par jour : leur
@@ -311,9 +315,10 @@ export function repasStep(state) {
 // finie avant 20 h (le joueur automatique, les essais : sleep), et jamais deux fois.
 export function repasCoucher(state) {
   const R = repasJour(state);
-  if (R.coucher) return;
+  if (R.coucher) return false;
   R.coucher = true;
   for (const m of mangeurs(state)) if (m.enfant) mangerMembre(state, m);
+  return true;
 }
 
 // Ceux qui ont eu faim aujourd'hui (leurs id).

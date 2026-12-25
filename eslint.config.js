@@ -32,6 +32,8 @@ const NOUVEAUX = [
   'tests/engine/labo-village.test.mjs',
   'js/engine/mouvements.js',
   'scripts/labo-village.mjs',
+  'scripts/mesure-reprise.mjs',
+  'tests/engine/carte-textures.test.mjs',
   'scripts/labo-village/labo.mjs',
   'tests/engine/pavage.test.mjs',
   'js/carte/ferme/pavage.js',
@@ -159,7 +161,12 @@ export default [
 
   // Les scripts et les tests écrivent dans la console
   {
-    files: ['scripts/ile/**/*.mjs', 'tests/engine/ile*.test.mjs', 'scripts/labo-village.mjs'],
+    files: [
+      'scripts/ile/**/*.mjs',
+      'tests/engine/ile*.test.mjs',
+      'scripts/labo-village.mjs',
+      'scripts/mesure-reprise.mjs',
+    ],
     rules: { 'no-console': 'off' },
   },
 ];

@@ -89,7 +89,10 @@ export function simulateOffline(state, seconds) {
 // `continuer` : jusqu'au bout) et dit si l'absence est finie ; `resteMs()`, ce qu'il reste à simuler ; `bilan()`, une
 // fois fini, la suite de simulateOffline et le bilan. Les mêmes pas, dans le même ordre : la partie est la même qu'en une
 // fois. Rien d'autre ne doit changer la partie entre deux tranches.
-export function absenceParTranches(state, seconds) {
+// L'heure s'arrête vite (l'éveil minimal) : ensuite, seuls les flux avancent à chaque pas ; ce qui suit l'horloge n'est
+// rejoué que s'il peut encore changer quelque chose (energy.js, `repos`). `sansRepos` : tout rejoué à chaque pas, pour
+// les tests seulement (la même partie, tests/engine/village-lots.test.mjs).
+export function absenceParTranches(state, seconds, { sansRepos = false } = {}) {
   const H = DATA.HORS_LIGNE;
   const demande = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
   const simule = Math.min(demande, H.MAX_S);
@@ -112,10 +115,11 @@ export function absenceParTranches(state, seconds) {
     left = Math.max(0, left - reste);
   }
   const eveilMax = Math.max(state.awakeMs, awakeRequired(state) * 1000);
+  const repos = sansRepos ? null : { calme: false };
   const avancer = (continuer = () => true) => {
     while (left > 0) {
       const dtMs = Math.min(H.PAS_S * 1000, left);
-      farmStep(state, dtMs, { eveilMax }); // le même pas que tick
+      farmStep(state, dtMs, { eveilMax, repos }); // le même pas que tick
       left -= dtMs;
       if (left > 0 && !continuer()) return false;
     }

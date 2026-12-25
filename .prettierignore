@@ -60,6 +60,8 @@
 !tests/engine/labo-village.test.mjs
 !js/engine/mouvements.js
 !scripts/labo-village.mjs
+!scripts/mesure-reprise.mjs
+!tests/engine/carte-textures.test.mjs
 !scripts/labo-village/labo.mjs
 !scripts/labo-village/scenarios.json
 !tests/engine/pavage.test.mjs
