@@ -489,7 +489,7 @@ function enTeteHtml(id, f) {
   const qui = `${f.bebe ? 'Bébé' : f.enfant ? 'Enfant' : `Villageois${f.genre === 'm' ? '' : 'e'}`} de l'île, ${escapeHtml(depuisTexte(f))}.`;
   const maison = `🏠 ${escapeHtml(f.maison)}${maisonNomHtml(state, v, { nommer: gestePermis('nom.donner', { quoi: 'maison', texte: 'x' }) })}`;
   return `<div class="fiche-tete">
-      <h2 id="villageois-title"><span class="villageois-portrait">${portrait(f)}</span> ${escapeHtml(f.prenom)}</h2>
+      <h2 id="villageois-title"><span class="villageois-portrait registre-photo">${portrait(f)}</span> ${escapeHtml(f.prenom)}</h2>
       <div class="fiche-etat">
         <span class="fiche-humeur" title="${escapeHtml(humeur)}"><span aria-hidden="true">${HUMEUR_ICONE[f.humeur] || '🙂'}</span><span class="visually-hidden">Humeur : ${escapeHtml(humeur)}</span> ${bonheurHtml(f)}</span>
         ${coeurs}
@@ -532,13 +532,16 @@ export function ouvrirListeVillageois() {
   const Q = new Map(quiFaitQuoi(state).map((q) => [q.id, q]));
   const fait = (q) => (q && q.etat === 'ecole' ? `<span class="villageois-qui">${ETATS_TACHE.ecole}</span>` : q && q.etat === 'chantier' ? `<span class="villageois-qui">${ETATS_TACHE.chantier}</span>` : !q || !q.tache ? `<span class="villageois-qui muted">${ETATS_TACHE.libre}</span>`
     : `<span class="villageois-qui">${q.icone} ${escapeHtml(q.nom)} · ${q.etat === 'travail' ? `${q.actions} / ${q.sur}${produitTexte(q.produit) ? ` : ${produitTexte(q.produit)}` : ''}` : escapeHtml(ETATS_TACHE[q.etat])}</span>`);
-  const lignes = V.map((f) => `<li><button type="button" class="villageois-ligne" data-action="villageois-fiche" data-id="${escapeHtml(f.id)}">
-      <span class="villageois-portrait">${portrait(f)}</span>
-      <span><strong>${escapeHtml(f.prenom)}</strong> <span class="muted">${escapeHtml(f.chezLui ? (f.genre === 'm' ? 'chez lui' : 'chez elle') : 'à l\'abri, attend une maison')} · ${HUMEUR_ICONE[f.humeur] || ''} ${escapeHtml(f.humeurTexte)}</span>${amiMini(f.id)}
+  // (une page du registre : sa photo, son prénom et ses cœurs, son humeur et sa maison, ce qu'il fait)
+  const lignes = V.map((f) => `<li><button type="button" class="villageois-ligne registre-ligne" data-action="villageois-fiche" data-id="${escapeHtml(f.id)}">
+      <span class="villageois-portrait registre-photo">${portrait(f)}</span>
+      <span class="registre-qui"><span class="registre-nom"><strong>${escapeHtml(f.prenom)}</strong>${amiMini(f.id)}</span>
+      <span class="registre-etat"><span title="${escapeHtml(f.humeurTexte)}">${HUMEUR_ICONE[f.humeur] || '🙂'} ${escapeHtml(f.humeurTexte)}</span> <span title="${f.chezLui ? 'Sa maison' : 'À l\'abri, attend une maison libre'}">${f.chezLui ? `🏠 ${f.genre === 'm' ? 'chez lui' : 'chez elle'}` : '🏚️ sans maison'}</span></span>
       ${fait(Q.get(f.id))}</span></button></li>`).join('');
   openModal(`
-    <h2 id="villageois-liste-title">🏝️ Les villageois : qui fait quoi</h2>
-    <p class="muted">${V.length} villageois sur l'île. Un nouveau venu débarque un jour de bac s'il trouve une maison libre : une pièce close avec un lit libre et une boîte aux lettres contre sa porte.</p>
+    <h2 id="villageois-liste-title">Le registre du village</h2>
+    <p class="registre-compte">${V.length} villageois sur l'île</p>
+    <div class="commerce-volets"><details class="commerce-volet" id="villageois-liste-info"><summary title="Les nouveaux venus">ℹ️<span class="visually-hidden"> Les nouveaux venus</span></summary><p>Un nouveau venu débarque un jour de bac s'il trouve une maison libre : une pièce close avec un lit libre et une boîte aux lettres contre sa porte.</p></details></div>
     <ul class="villageois-liste">${lignes}</ul>
     <div class="row"><button type="button" class="btn" data-action="tableau-ouvrir">📊 Le tableau</button>
     <button type="button" class="btn" data-action="liens-village">🤝 Les liens du village</button>

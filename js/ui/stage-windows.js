@@ -296,7 +296,7 @@ export const STAGE_WINDOWS = {
   // Énergie (un appui sur les panneaux solaires du toit) et Eau (sur le puits) : dès qu'ils sont posés.
   // (l'île : la place du village, un appui sur son panneau ; js/ui/place-ile.js)
   place: {
-    nom: 'La place du village', icone: '🪧', ok: () => true, bois: true,
+    nom: 'La place du village', icone: '🪧', ok: () => true, flottante: true, cadre: 'lieu-place',
     corps: () => renderPlaceIle(),
   },
   // (l'île : la mairie, un appui sur son tableau en liège ; js/ui/mairie.js)
@@ -406,7 +406,7 @@ export const STAGE_WINDOWS = {
   },
   // Le coffre commun (F22 lot A, il remplace l'étal ; un appui sur lui) : ce que chacun y a déposé, y déposer, acheter.
   commun: {
-    nom: 'Coffre commun', icone: '🧰', ok: () => caseCommun(state) !== null, bois: true,
+    nom: 'Coffre commun', icone: '🧰‍🟥', ok: () => caseCommun(state) !== null, flottante: true, cadre: 'lieu-commun',
     corps: () => renderCommun(),
   },
   // Un commerce d'artisan (l'île à bâtir, fiche I5a ; un appui sur son établi, son comptoir, son enseigne, ou la fiche
