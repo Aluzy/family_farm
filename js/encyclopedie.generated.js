@@ -1845,6 +1845,13 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
+     "id": "o_papier",
+     "terme": "Papier",
+     "decouverte": [
+      "objet:papier"
+     ]
+    },
+    {
      "id": "o_planche",
      "terme": "Planche",
      "decouverte": [
