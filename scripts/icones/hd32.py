@@ -3095,6 +3095,89 @@ def sac(pal, petit):
     return d
 
 
+P_PEAU = hx('#5e2a22', '#9c4a34', '#d07a52', '#eca274', '#fbc79a', '#ffe2c0')
+
+
+def main_ouverte():
+    """La main (la roue des outils) : la paume ouverte, vue de face ; cinq doigts ronds, un peu écartés, chacun son
+    ombre à droite et sa phalange claire ; le pli de la paume, le revers d'une manche au poignet."""
+    t = Toile()
+    t.peindre(lambda x, y: ((x - 16) / 8 * 0.8, 0.25) if abs(x - 16.5) <= 6.4 and 26.5 <= y <= 31 else None, P_JEAN,
+              base=0.2, pente=0.75, taches=0.08, graine=501)   # (la manche)
+    t.peindre(lambda x, y: ((x - 16) / 8 * 0.8, -0.3) if abs(x - 16.5) <= 7.2 and 25.5 <= y <= 28 else None, P_JEAN,
+              base=0.42, pente=0.6, taches=0.06, graine=502)   # (son revers)
+    # les doigts, du petit doigt au pouce : (racine, bout, largeurs)
+    for k, (ax, ay, bx, by, wa, wb) in enumerate(((23.2, 17, 27.6, 7.4, 2.5, 2.1), (19.8, 15, 21.4, 2.6, 2.7, 2.3),
+                                                  (15.6, 15, 15, 1, 2.8, 2.4), (11.6, 16, 8.8, 3.4, 2.7, 2.3))):
+        t.peindre(fuseau(ax, ay, bx, by, wa, wb), P_PEAU, base=0.3, pente=0.68, taches=0.05, graine=503 + k)
+    t.peindre(boule(16.6, 19.6, 8.6, 7.8), P_PEAU, base=0.34, pente=0.62, taches=0.07, graine=508, lisere=False)   # (la paume)
+    t.peindre(fuseau(12.4, 24, 3.2, 14.6, 3.7, 2.3), P_PEAU, base=0.32, pente=0.68, taches=0.05, graine=509)   # (le pouce)
+    t.peindre(boule(12.6, 22.4, 4.4, 4.2), P_PEAU, base=0.44, pente=0.5, taches=0.04, graine=510, lisere=False)
+    for x, y in ((15.4, 16.8), (16.4, 17.4), (17.4, 17.8), (18.4, 18), (19.4, 17.8), (20.4, 17.2)):   # (le pli de la paume)
+        t.point(x, y, P_PEAU, 0.36)
+    for x, y in ((16.6, 20.4), (16.9, 21.4), (17, 22.4), (16.7, 23.4)):   # (celui du pouce)
+        t.point(x, y, P_PEAU, 0.42)
+    for x, y in ((25.4, 11.6), (20.6, 8), (15.2, 7), (10.2, 9)):   # (les phalanges)
+        t.point(x, y, P_PEAU, 0.42)
+        t.point(x + 1, y, P_PEAU, 0.36)
+    return t.contour()
+
+
+P_TOILE_SAC = hx('#3a1a16', '#6a3220', '#a0562c', '#cc7e3e', '#e8a85c', '#fbd494')
+P_RABAT = hx('#2e100e', '#5e2418', '#8e3e22', '#b85e32', '#dc8a4e')
+P_COUVERTURE = hx('#141838', '#26386a', '#3c60a0', '#6a94c8', '#b0d0ea')
+
+
+def sac_a_dos():
+    """Le sac à dos : sa couverture roulée sanglée sur le dessus, le rabat de cuir et ses deux sangles à boucle, la poche
+    de devant, les poches des côtés, le bout d'une bretelle."""
+    t = Toile()
+    for k in range(0, 181, 5):   # (la poignée, derrière la couverture)
+        a = math.radians(k)
+        t.point(16 + 4.5 * math.cos(a), 5 - 4 * math.sin(a), P_CUIR, 0.75 if k > 90 else 0.45)
+    for x0, x1, g in ((2.6, 8, 521), (24, 29.4, 522)):   # (les poches des côtés)
+        t.peindre(lambda x, y, x0=x0, x1=x1: ((x - (x0 + x1) / 2) / 4 + (0.25 if x0 > 16 else -0.1), 0.15)
+                  if rond_bas(x, y, x0, x1, 17.5, 28, 2.4) else None, P_CUIR, base=0.16, pente=0.8, taches=0.1, graine=g)
+        for x in range(int(x0) + 1, int(x1) + 1):
+            t.point(x, 18, P_CUIR, 0.85 if x0 < 16 else 0.6)
+    t.peindre(lambda x, y: ((x - 16) / 11 * 0.8, max(0.0, (y - 22) / 9) * 0.6) if rond_bas(x, y, 5.6, 26.4, 8, 30, 5) else None,
+              P_TOILE_SAC, base=0.14, pente=0.86, taches=0.12, graine=523)   # (le corps, de grosse toile)
+    t.peindre(lambda x, y: ((x - 16) / 8 * 0.7, max(0.0, (y - 25) / 5) * 0.5) if rond_bas(x, y, 9.4, 22.6, 20.4, 28.4, 3) else None,
+              P_TOILE_SAC, base=0.24, pente=0.76, taches=0.04, graine=524)   # (la poche de devant)
+    for x in range(10, 23):   # (son bord du haut, dans l'ombre du rabat)
+        t.point(x, 20.6, P_TOILE_SAC, 0.05)
+        t.point(x, 21.6, P_TOILE_SAC, 0.95 if x < 18 else 0.7)
+    t.peindre(lambda x, y: ((x - 16) / 12 * 0.75, -0.25 + (y - 9) / 30) if rond_bas(x, y, 5, 27, 7.4, 19.4, 5) else None,
+              P_RABAT, base=0.2, pente=0.78, taches=0.05, graine=525)   # (le rabat de cuir)
+    for x in range(5, 28):   # (son bord : un trait d'ombre dessous ; sa surpiqûre)
+        y = max((q for q in range(8, 20) if rond_bas(x, q, 5, 27, 7.4, 19.4, 5)), default=None)
+        if y:
+            t.point(x, y + 1, P_TOILE_SAC, 0.0)
+            if x % 2 == 0 and 7 < x < 25:
+                t.point(x, y - 1, P_TOILE_SAC, 0.8)
+    t.peindre(lambda x, y: (0.15 * (x - 16) / 13, (y - 6.4) / 4.4) if 3 <= x <= 29 and 2.6 <= y <= 10.4
+              and (4.4 <= x <= 27.6 or 3.8 <= y <= 9.2) else None, P_COUVERTURE, base=0.12, pente=0.92, taches=0.08, graine=526)   # (la couverture)
+    for y in (4, 5.6, 7.2, 8.8):   # (son bout roulé, à droite)
+        t.point(27.4, y, P_COUVERTURE, 0.25)
+    for x in (12.4, 13.4, 19, 20):   # (ses rayures)
+        for y in range(3, 11):
+            if t.plein(x, y):
+                t.point(x, y, P_CREME_SAC, 0.9 - 0.08 * abs(y - 5))
+    for x in (9, 23):   # (les deux sangles : elles serrent la couverture, passent le rabat, leur boucle)
+        t.peindre(lambda x_, y, x=x: ((x_ - x) / 3, (y - 7) / 24) if abs(x_ - x) <= 1.3 and 2.4 <= y <= 23.4 else None, P_ECORCE,
+                  base=0.3, pente=0.6, taches=0.0, graine=527)
+        t.peindre(lambda x_, y, x=x: ((x_ - x) / 4, (y - 19) / 4) if abs(x_ - x) <= 2 and 17 <= y <= 21 else None, P_OR,
+                  base=0.3, pente=0.7, taches=0.0, graine=528)
+        t.point(x - 0.4, 19, P_OR, 0.0)
+        t.point(x - 0.4, 18, P_OR, 0.0)
+    t.peindre(lambda x, y: (0.0, 0.1) if abs(x - 16) <= 1.6 and 23 <= y <= 25.6 else None, P_OR, base=0.35, pente=0.6, graine=529)
+    t.point(15.6, 24.4, P_OR, 0.0)
+    return t.contour()
+
+
+P_CREME_SAC = hx('#7a6a5a', '#b8a68e', '#e2d6c0', '#f8f0e0')
+
+
 def fibre():
     """Une botte de fibres végétales : de longs brins verts, nouée au milieu d'un lien de raphia."""
     t = Toile()
@@ -4723,6 +4806,10 @@ DESSINS.update({f'livre_{c}': livre(col, emb) for c, col, emb in (
     ('famille', '#c06a8a', 'coeur'))})
 
 
+# l'interface : emoji → (fichier, dessin)
+INTERFACE = {'✋': ('hd_main.png', main_ouverte), '🎒': ('hd_sac_a_dos.png', sac_a_dos)}
+
+
 def icones_des_objets():
     """L'emoji de chaque objet du jeu, tel que le moteur le donne (data/items.json, data/crops.json…)."""
     code = "import('./js/engine/index.js').then(({ DATA }) => console.log(JSON.stringify(" \
@@ -4765,6 +4852,12 @@ def main():
         Image.open(os.path.join(REFERENCE, f)).save(os.path.join(ICONES, fichier))
         for k in [k for k in table if k != cle and k.replace('\ufe0f', '') == cle]:   # (la même clé, écrite avec U+FE0F)
             anciens.add(table.pop(k))
+        if table.get(cle) and table[cle] != fichier:
+            anciens.add(table[cle])
+        table[cle] = fichier
+    # (les icônes de l'interface, sans objet : leur emoji)
+    for cle, (fichier, dessin) in INTERFACE.items():
+        dessiner(dessin).save(os.path.join(ICONES, fichier))
         if table.get(cle) and table[cle] != fichier:
             anciens.add(table[cle])
         table[cle] = fichier

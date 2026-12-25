@@ -184,7 +184,7 @@ function openChoix(id, k) {
       </li>`;
   }).join('') : '';
   openModal(`
-    <h2 id="choix-title">🧰 Équiper ${nomHtml(m)}</h2>
+    <h2 id="choix-title">👢‍🟫 Équiper ${nomHtml(m)}</h2>
     ${lignes ? `<ul class="choix-pieces">${lignes}</ul>` : `<p class="muted">Aucune pièce d'équipement dans l'inventaire. Elles se fabriquent à l'Atelier (onglet Équipement) : ${piecesEquipement().map((i) => DATA.OBJETS[i].icone).join(' ')}.</p>`}
     <p class="muted">Une pièce par place (tête, corps, mains, pieds)${m.enfant ? ' ; un enfant porte seulement ce qui existe à sa taille' : ''}.</p>
     <div class="row"><button type="button" class="btn" data-action="close-modal" id="choix-close">Fermer</button></div>`, { labelledBy: 'choix-title', className: 'modal choix-modal', focus: '#choix-close', preventScroll: true });

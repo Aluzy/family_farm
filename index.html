@@ -4,48 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Moon Bloom Village : une île nacrée sous une lune immense. Sème, bâtis ta maison bloc par bloc, fais jaillir des arcs-en-ciel sur tes cultures et allume les lanternes de ton village. Gratuit, dans ton navigateur.">
-  <meta name="theme-color" content="#3a2a55">
+  <meta name="theme-color" content="#a8743e">
   <title>Moon Bloom Village — Une île vierge, une grande lune</title>
   <style>
-    /* La page d'accueil : la police du jeu (assets/police_dialogue.woff), la palette du logo
-       (prune, mauve, pétale, rose, pervenche, lavande ; css/jeu.css), le logo (assets/logo.png,
-       90 × 45, agrandi sans lissage, toujours sur un fond prune où ses lettres se lisent) et une
-       vraie île du jeu vue de loin, au crépuscule, ses lanternes allumées (assets/accueil_ferme.webp) ; la lune du logo a
-       son halo. */
+    /* La page d'accueil : l'île du jeu qui défile derrière (js/ui/accueil-vivant.js, un canvas fixe) et des fenêtres de
+       bois par-dessus (scripts/ui/page_bois.py : des planches de sapin dans des poutres de chêne ferrées, pendues à des
+       cordes), des feuilles de parchemin pour le texte, des planchettes pour les boutons. La police du jeu
+       (assets/police_dialogue.woff). 1 px d'art = 2 px CSS. Le logo (assets/logo.png) sur un fond de nuit prune, où ses
+       lettres irisées se lisent. */
     @font-face {
       font-family: 'Ferme Dialogue';
       src: url('assets/police_dialogue.woff') format('woff');
       font-display: swap;
     }
     :root {
-      --prune: #3a2a55;
-      --prune-nuit: #1e1530;
-      --mauve: #9673a7;
-      --petale: #fbf3ff;
-      --petale-ombre: #f1e3f7;
-      --rose: #d074d6;
-      --rose-pale: #f0b8f3;
-      --pervenche: #444f9f;
-      --pervenche-filet: #7480d6;
-      --lavande: #b2bfff;
-      --lavande-filet: #dfe4ff;
-      --lavande-encre: #2a2f5e;
-      --encre: #2a1f3d;
-      --encre-douce: #6e5a80;
-      --bg: #f8f2fb;
-      --bg-band: #efe4f4;
-      --text: var(--encre);
-      --text-muted: var(--encre-douce);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #19161f; --bg-band: #221c2b; --text: #ece4f2; --text-muted: #b6a6c4; }
+      --encre: #3a2010;
+      --encre-douce: #6a4422;
+      --creme: #fff2d4;
+      --nuit: #2a1f3d;
+      --contour: #1c0d06;
+      --or: #f6cc62;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      color: var(--text);
-      background: var(--bg);
+      color: var(--encre);
+      background: #5f9a3c;
       font-family: 'Ferme Dialogue', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-synthesis: none;
       font-size-adjust: ex-height 0.47;
@@ -54,217 +39,167 @@
     }
     a { color: inherit; text-decoration: none; }
     h1, h2, h3, strong, b { font-weight: normal; }
-    .wrap { width: min(1120px, calc(100% - 32px)); margin: auto; }
+    .wrap { width: min(1080px, calc(100% - 24px)); margin: auto; }
     .pix { display: block; image-rendering: pixelated; }
 
-    /* les cadres des fenêtres du jeu : pétale, cadre prune, filet mauve */
-    .cadre {
-      background: rgba(251, 243, 255, 0.97);
-      color: var(--prune);
-      border: 3px solid var(--prune);
-      border-radius: 8px;
-      box-shadow: inset 0 0 0 2px var(--mauve), 0 4px 0 rgba(30, 21, 48, 0.35);
-    }
-    .cadre p, .cadre span { color: var(--encre-douce); }
-    /* une planche prune (l'en-tête, l'enseigne du logo) */
-    .prune {
-      background: var(--prune);
-      color: var(--petale);
-      border: 3px solid var(--prune-nuit);
-      border-radius: 8px;
-      box-shadow: inset 0 0 0 2px var(--mauve), 0 4px 0 rgba(30, 21, 48, 0.45);
-    }
+    /* l'île : un canvas derrière toute la page, qui paraît en fondu une fois sa première image chargée */
+    .ile { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.6s ease-out; }
+    .ile.pret { opacity: 1; }
 
-    /* les boutons du jeu : pervenche (principal), lavande (secondaire) */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 48px; padding: 0 20px;
-      border: 3px solid var(--prune-nuit); border-radius: 6px;
-      font-size: 18px; cursor: pointer;
-      transition: transform 0.1s;
+    /* une fenêtre de bois : les poutres en bordure, les planches dedans (leur fond passe sous la bordure) */
+    .fenetre {
+      position: relative;
+      border: 24px solid transparent;
+      border-image: url('assets/ui/page_cadre.png') 12 / 24px / 0 round;
+      background: url('assets/ui/page_planches.png') 0 0 / 256px 144px padding-box;
+      image-rendering: pixelated;
+      padding: 14px;
+      filter: drop-shadow(0 6px 0 rgba(20, 12, 8, 0.32));
     }
-    .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(1px); }
-    .btn:focus-visible, .nav a:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
-    .btn-primary { background: var(--pervenche); color: #fff; box-shadow: inset 0 0 0 2px var(--pervenche-filet), 0 3px 0 var(--prune-nuit); }
-    .btn-secondary { background: var(--lavande); color: var(--lavande-encre); box-shadow: inset 0 0 0 2px var(--lavande-filet), 0 3px 0 var(--prune-nuit); }
+    /* ses deux cordes, pendues au-dessus d'elle */
+    .pendue::before, .pendue::after {
+      content: ''; position: absolute; bottom: calc(100% + 20px); width: 12px; height: var(--cordes, 64px);
+      background: url('assets/ui/page_corde.png') 0 100% / 12px 24px repeat-y; image-rendering: pixelated;
+    }
+    .pendue::before { left: 8%; }
+    .pendue::after { right: 8%; }
+    /* une feuille de parchemin sur les planches */
+    .papier {
+      border: 16px solid transparent;
+      border-image: url('assets/ui/page_papier.png') 8 fill / 16px / 0 repeat;
+      image-rendering: pixelated;
+      color: var(--encre);
+    }
+    .papier p { margin: 0; color: var(--encre-douce); }
+
+    /* les boutons : une planchette, peinte en vert pour jouer */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; padding: 0 12px 6px;
+      border: solid transparent; border-width: 4px 10px;
+      border-image: url('assets/ui/page_bouton.png') 8 fill / 16px / 0 repeat;
+      image-rendering: pixelated;
+      color: #2a1408; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.6);
+      font-size: 18px; line-height: 1.2; text-align: center; cursor: pointer;
+      transition: transform 0.1s, filter 0.1s;
+    }
+    .btn:hover { filter: brightness(1.09); }
+    .btn:active { transform: translateY(2px); }
+    :is(.btn, .nav a, footer a):focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+    .btn-primary {
+      border-image-source: url('assets/ui/page_bouton_vert.png');
+      color: #fffbe8; text-shadow: 0 2px 0 #14301c, 1px 0 0 #14301c, -1px 0 0 #14301c, 0 -1px 0 #14301c;
+    }
     .btn .px { --pxs: 24px; }
 
-    /* l'en-tête : une planche prune, le logo à sa taille */
+    /* l'en-tête : une poutre et ses planches, collée en haut */
     .nav { position: sticky; top: 0; z-index: 5; padding: 8px 0; }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 10px; }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-width: 12px; border-image: url('assets/ui/page_cadre.png') 12 / 24px / 6px round; padding: 4px 10px;
+    }
+    .nuit { background-color: var(--nuit); border: 2px solid var(--contour); box-shadow: inset 0 0 0 2px #4a3868, inset 0 6px 0 rgba(10, 6, 20, 0.45); }
+    .brand { padding: 4px 8px; }
     .brand .logo { width: 90px; height: 45px; }
-    .nav-links { display: flex; gap: 22px; font-size: 16px; }
-    .nav-links a:hover { color: var(--rose-pale); }
-    .nav .btn { min-height: 40px; font-size: 16px; padding: 0 16px; }
+    .nav-links { display: flex; gap: 24px; font-size: 17px; }
+    .nav-links a, .titre, .kicker, .section-head p, .fin p, footer { color: var(--creme); text-shadow: 0 2px 0 var(--contour), 1px 0 0 var(--contour), -1px 0 0 var(--contour), 0 -1px 0 var(--contour), 1px 2px 0 var(--contour), -1px 2px 0 var(--contour); }
+    .nav-links a:hover { color: var(--or); }
+    .nav .btn { min-height: 44px; font-size: 17px; }
 
-    /* l'accueil : un ciel de crépuscule, la lune, la ferme en bas ; le logo dans le ciel */
-    .hero {
-      position: relative; margin-top: -80px; padding: 120px 0 110px; overflow: hidden;
-      background: linear-gradient(#1e1530 0%, #3a2a55 42%, #6a4f8a 74%, #c99bc0 100%);
-      border-bottom: 3px solid var(--prune-nuit);
-    }
-    .etoiles {
-      position: absolute; inset: 0;
-      background-image:
-        radial-gradient(2px 2px at 8% 18%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 22% 8%, #f3e6ff 50%, transparent 51%),
-        radial-gradient(2px 2px at 35% 26%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 61% 12%, #fff 50%, transparent 51%),
-        radial-gradient(2px 2px at 74% 30%, #f3e6ff 50%, transparent 51%), radial-gradient(2px 2px at 88% 9%, #fff 50%, transparent 51%),
-        radial-gradient(2px 2px at 95% 40%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 48% 6%, #fff 50%, transparent 51%);
-    }
-    .ferme {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 300px;
-      background: url('assets/accueil_ferme.webp') no-repeat;
-      background-position: calc(50% - 100px) 62%;
-      image-rendering: pixelated;
-      filter: brightness(0.82) saturate(1.05);
-      -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%);
-    }
-    .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 560px) 1fr; }
-    /* le logo, et le halo de sa lune (dans assets/logo.png, la lune est centrée vers 15 % de la
-       largeur et 60 % de la hauteur, et fait environ 23 % de la largeur) */
-    .hero-logo-cadre { position: relative; width: 540px; max-width: 100%; margin: 0 auto 18px; }
-    .hero-logo-cadre::before {
-      content: ''; position: absolute; left: 15%; top: 60%; width: 23%; aspect-ratio: 1;
-      transform: translate(-50%, -50%); border-radius: 50%;
-      box-shadow: 0 0 60px 20px rgba(255, 248, 214, 0.3);
-    }
-    .hero-logo { position: relative; width: 100%; height: auto; aspect-ratio: 2 / 1; }
-    .hero-panel { padding: 26px 30px; text-align: center; }
-    .ruban {
-      display: inline-block; padding: 2px 14px; margin-bottom: 8px;
-      background: var(--petale-ombre); border: 2px solid var(--prune); border-radius: 4px;
-      font-size: 14px; color: var(--prune);
-    }
-    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 4px 0 12px; color: var(--prune-nuit); }
-    h1 em { font-style: normal; color: var(--pervenche); }
-    .lead { font-size: 19px; margin: 0 0 20px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    .micro { font-size: 14px; margin-top: 14px; }
+    /* l'accueil : l'enseigne du logo, pendue ; dessous, le panneau */
+    .hero { padding: 72px 0 90px; }
+    .hero .colonne { width: min(620px, 100%); margin: 0 auto; }
+    .enseigne { width: min(520px, 100%); margin: 0 auto; padding: 8px; }
+    .enseigne.pendue { --cordes: 120px; }
+    .enseigne .nuit { padding: 14px 16px; }
+    .hero-logo { width: 100%; height: auto; aspect-ratio: 2 / 1; }
+    .hero-panel { margin-top: 44px; text-align: center; }
+    .hero-panel .papier { padding: 4px 6px 8px; }
+    .hero-panel.pendue { --cordes: 24px; }
+    .ruban { font-size: 14px; color: #8a4a1c; }
+    h1 { font-size: clamp(27px, 4vw, 38px); line-height: 1.12; margin: 4px 0 10px; }
+    h1 em { font-style: normal; color: #a8461e; }
+    .papier .lead { font-size: 18px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+    .papier .micro { font-size: 14px; margin-top: 10px; color: #8a5a34; }
 
-    section { padding: 76px 0; }
-    .section-head { max-width: 720px; margin-bottom: 30px; }
-    .kicker { display: inline-block; font-size: 15px; color: var(--pervenche); border-bottom: 3px solid var(--rose); }
-    h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; margin: 10px 0 12px; }
-    .section-head p { color: var(--text-muted); font-size: 18px; margin: 0; }
-    @media (prefers-color-scheme: dark) { .kicker { color: var(--lavande); } }
+    section:not(.hero) { padding: 0 0 90px; scroll-margin-top: 90px; }
+    .section-head { max-width: 760px; margin: 0 auto 16px; text-align: center; }
+    /* le texte posé sur les planches : une planche brûlée, sombre, où les lettres crème se lisent */
+    .section-head, .fin .mots { padding: 8px 16px 12px; border: 2px solid var(--contour); background: rgba(38, 18, 8, 0.72); box-shadow: inset 0 0 0 2px rgba(214, 150, 86, 0.28); }
+    .titre { font-size: clamp(25px, 3.4vw, 36px); line-height: 1.15; margin: 4px 0 8px; }
+    .section-head p { margin: 0; font-size: 18px; }
+    .kicker { display: inline-block; font-size: 15px; }
+    .kicker.kicker { color: #ffdc8a; }
 
-    .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .carte { padding: 22px; }
-    .carte .icon { font-size: 34px; line-height: 1; }
-    .carte .icon .px { --pxs: 36px; }
-    .carte h3 { font-size: 21px; margin: 8px 0 6px; color: var(--prune-nuit); }
-    .carte p { margin: 0; }
+    .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .carte { padding: 2px 4px 6px; }
+    .carte .icon, .phase .icon { font-size: 34px; line-height: 1; }
+    .icon .px { --pxs: 40px; }
+    .carte h3 { font-size: 20px; line-height: 1.2; margin: 8px 0 6px; }
+    .deux, .gens, .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .gens .carte { text-align: center; }
+    .gens em { font-style: normal; display: block; margin-top: 8px; font-size: 15px; line-height: 1.4; color: #a8461e; }
 
-    /* la lune : une bande de nuit prune */
-    .nuit { background: linear-gradient(var(--prune), var(--prune-nuit)); color: var(--petale); }
-    .nuit .section-head p { color: #d9c8e8; }
-    .nuit .kicker { color: var(--rose-pale); border-color: var(--rose); }
-    .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .phase { padding: 20px; text-align: center; }
-    .phase .icon { font-size: 40px; line-height: 1; }
-    .phase .icon .px { --pxs: 40px; }
-    .phase strong { display: block; font-size: 19px; margin-top: 6px; color: var(--prune-nuit); }
-    .phase p { margin: 6px 0 0; }
+    /* la lune : quatre hublots de nuit dans les planches, ses vraies phases (assets/hud/bois_lunes.png) */
+    .phase { padding: 14px 14px 16px; text-align: center; color: var(--creme); }
+    .lune { display: block; width: 93px; height: 93px; margin: 2px auto 8px; background: url('assets/hud/bois_lunes.png') calc(var(--p) * -93px) 0 / 1302px 93px no-repeat; image-rendering: pixelated; }
+    .phase strong { display: block; font-size: 19px; color: #ffe9a8; }
+    .phase p { margin: 4px 0 0; color: #dccdf0; }
 
-    .gens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .gens .carte { text-align: center; padding: 18px 14px; }
-    .gens .icon { font-size: 40px; }
-    .gens .icon .px { --pxs: 40px; }
-    .gens em { font-style: normal; display: block; margin-top: 8px; font-size: 15px; color: var(--pervenche); }
-
-    .courrier { background: var(--bg-band); }
-    .courrier-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
-    .postale { padding: 26px 28px; font-size: 20px; line-height: 1.4; transform: rotate(-1.2deg); border-style: dashed; }
-    .postale small { display: block; margin-top: 12px; font-size: 15px; }
-    .timbre { float: right; width: 74px; height: 88px; margin: 0 0 8px 14px; border: 3px dotted var(--prune); display: grid; place-items: center; font-size: 34px; background: #e9eeff; }
+    .courrier .deux { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 20px; }
+    .courrier .section-head { text-align: left; margin: 0; }
+    .postale { padding: 6px 8px 10px; font-size: 20px; line-height: 1.4; transform: rotate(-1.2deg); }
+    .postale small { display: block; margin-top: 10px; font-size: 15px; color: var(--encre-douce); }
+    .timbre { float: right; width: 70px; height: 80px; margin: 0 0 8px 14px; border: 3px dotted #8a5a34; display: grid; place-items: center; font-size: 34px; background: #f0d8a8; }
     .timbre .px { --pxs: 40px; }
 
-    .cta { text-align: center; background: linear-gradient(var(--prune), var(--prune-nuit)); color: var(--petale); border-top: 3px solid var(--prune-nuit); }
-    .cta .logo { width: 360px; max-width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 0 auto 10px; }
-    .cta p { color: #d9c8e8; max-width: 640px; margin: 0 auto 22px; font-size: 18px; }
+    .fin { text-align: center; }
+    .fin .fenetre { width: min(620px, 100%); margin: 0 auto; }
+    .fin .nuit { width: min(330px, 100%); margin: 0 auto 14px; padding: 10px; }
+    .fin .logo { width: 100%; height: auto; aspect-ratio: 2 / 1; }
+    .fin p { margin: 0; font-size: 18px; }
 
-    footer { padding: 26px 0; background: var(--prune-nuit); color: #d9c8e8; font-size: 15px; }
-    .footer-inner { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-    .footer-inner img { width: 90px; height: 45px; }
+    footer { padding: 0 0 20px; font-size: 15px; text-align: center; }
+    footer .fenetre { border-width: 12px; border-image: url('assets/ui/page_cadre.png') 12 / 24px / 6px round; padding: 8px 14px; }
     footer a { text-decoration: underline; }
 
-    @media (max-width: 920px) {
-      .nav-links { display: none; }
-      .hero { padding: 96px 0 200px; }
-      .hero-grid { grid-template-columns: minmax(0, 1fr); }
-      .ferme { height: 260px; background-position: calc(50% - 440px) 75%; }
-      .grille, .gens, .phases { grid-template-columns: 1fr 1fr; }
-      .courrier-grille { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 520px) {
-      body { font-size: 16px; }
-      section { padding: 52px 0; }
-      h1 { font-size: 27px; }
-      .lead { font-size: 17px; }
-      .ruban { font-size: 12px; }
-      .hero-logo-cadre { margin-bottom: 10px; }
-      .hero-panel { padding: 20px 16px; }
-      .grille { grid-template-columns: 1fr; }
-      .btn { width: 100%; }
-      .nav .btn { width: auto; }
-      .postale { font-size: 18px; padding: 22px; }
-      .footer-inner { flex-direction: column; align-items: flex-start; }
-    }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
-
-    /* Le design « Aurore » : toute la page de nuit, sous des rubans d'aurore irisés (violet, turquoise, rose) qui
-           ondulent lentement derrière elle ; des cartes de verre dépoli bordées de lumière, qui s'illuminent au survol ;
-           des titres en arc-en-ciel pastel ; le bouton « Jouer » qui brille. Immobile avec « réduire les animations ». */
-    :root { --bg: #140f22; --bg-band: #1b1430; --text: #f1e9fb; --text-muted: #c6b6dd; }
-    body { background: #140f22; color: var(--text); }
-    body::before { content: ''; position: fixed; inset: -20%; z-index: -1; background: radial-gradient(40% 30% at 20% 20%, rgba(120,90,255,.35), transparent 70%), radial-gradient(35% 25% at 80% 30%, rgba(60,220,200,.25), transparent 70%), radial-gradient(45% 30% at 50% 80%, rgba(255,110,200,.25), transparent 70%); filter: blur(30px); animation: aurore 18s ease-in-out infinite alternate; }
-    @keyframes aurore { to { transform: translate(4%, -3%) rotate(8deg) scale(1.08); } }
-    section:not(.hero):not(.nuit):not(.cta) { background: transparent; }
-    .courrier { background: transparent; }
-    .nuit { background: linear-gradient(rgba(58, 42, 85, 0.55), rgba(30, 21, 48, 0.55)); }
-    .cta { background: linear-gradient(rgba(58, 42, 85, 0.6), rgba(30, 21, 48, 0.85)); }
-    .cadre { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); color: var(--text); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(170,140,255,.25), 0 10px 40px rgba(90,60,200,.35), inset 0 1px 0 rgba(255,255,255,.3); }
-    .cadre p, .cadre span, .section-head p { color: var(--text-muted); }
-    .carte h3, .phase strong, h1 { color: #fff; }
-    h1 em, h2 { background: linear-gradient(90deg, #ffb3e6, #b9a6ff, #8fe9ff, #a8ffcf, #ffe6a3); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
-    .carte:hover, .phase:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 30px rgba(143,233,255,.45), 0 0 60px rgba(255,140,220,.3); }
-    .ruban { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
-    .gens em { color: #b9c4ff; }
-    .timbre { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.4); }
-    .btn-primary { background: linear-gradient(120deg, #7b5cff, #e46bd0); box-shadow: 0 0 24px rgba(228,107,208,.55), inset 0 0 0 2px rgba(255,255,255,.35); border-color: transparent; }
-    .btn-secondary { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); border-color: transparent; }
-    .hero-logo-cadre::before { box-shadow: 0 0 70px 24px rgba(255,248,214,.35), 0 0 0 10px rgba(255,180,230,.08), 0 0 140px 70px rgba(140,200,255,.25); }
-    /* Comme sur l'écran de chargement du jeu (jeu.html, .chargement-titre::after) : les lettres du logo irisées,
-       un dégradé nacré (lilas, rose, pervenche, bleu glacier) qui défile sur leurs seuls pixels (le masque
-       assets/chargement_lettres.png) en mode « color », qui change leur teinte et garde leur lumière. */
-    .logo-irise { --irise: linear-gradient(90deg, #c08cff, #ff9ce6, #a9b4ff, #8fdcff, #d6a2ff, #c08cff); position: relative; display: inline-block; isolation: isolate; line-height: 0; }
-    .hero-logo-cadre.logo-irise { display: block; }
-    .cta-logo { display: block; width: 360px; max-width: 100%; margin: 0 auto 10px; }
-    .cta-logo .logo { margin: 0; }
+    /* Les lettres du logo irisées, comme sur l'écran de chargement du jeu (jeu.html, .chargement-titre::after) : un
+       dégradé nacré qui défile sur leurs seuls pixels (assets/chargement_lettres.png), en mode « color ». */
+    .logo-irise { position: relative; display: block; isolation: isolate; line-height: 0; }
     .logo-irise::after {
       content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: var(--irise) 0 0 / 180px 100% repeat-x; mix-blend-mode: color;
+      background: linear-gradient(90deg, #c08cff, #ff9ce6, #a9b4ff, #8fdcff, #d6a2ff, #c08cff) 0 0 / 180px 100% repeat-x; mix-blend-mode: color;
       -webkit-mask: url('assets/chargement_lettres.png') 0 0 / 100% 100% no-repeat; mask: url('assets/chargement_lettres.png') 0 0 / 100% 100% no-repeat;
       animation: logo-nacre 3s linear infinite;
     }
     @keyframes logo-nacre { to { background-position: 180px 0; } }
-    /* les boutons « Jouer » : leurs couleurs changent sans cesse, du violet au rose, au bleu pervenche et au
-       turquoise, et un reflet nacré les traverse */
-    .btn-primary {
-      background: linear-gradient(100deg, transparent 38%, rgba(255, 240, 255, 0.38) 50%, transparent 62%) 0 0 / 300% 100%,
-        linear-gradient(90deg, #7b5cff, #c04fd0, #e46bd0, #5a7cff, #2fa3c9, #9a5cff, #7b5cff) 0 0 / 300% 100%;
-      animation: jouer-irise 6s linear infinite, jouer-halo 3s ease-in-out infinite alternate;
+
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .grille, .gens, .phases { grid-template-columns: 1fr 1fr; }
+      .courrier .deux { grid-template-columns: 1fr; }
     }
-    @keyframes jouer-irise { from { background-position: 150% 0, 0 0; } to { background-position: -150% 0, 300% 0; } }
-    @keyframes jouer-halo { from { box-shadow: 0 0 18px rgba(228, 107, 208, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.35); } to { box-shadow: 0 0 26px rgba(120, 190, 255, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.45); } }
-    @media (prefers-reduced-motion: reduce) { body::before, .logo-irise::after, .btn-primary { animation: none; } }
+    @media (max-width: 560px) {
+      body { font-size: 16px; }
+      .fenetre { padding: 8px; }
+      .hero { padding: 56px 0 70px; }
+      section:not(.hero) { padding-bottom: 70px; }
+      .grille, .gens { grid-template-columns: 1fr; }
+      .phase { padding: 10px 6px 12px; }
+      .phase strong { font-size: 17px; }
+      .phase p { font-size: 15px; line-height: 1.35; }
+      .actions .btn { width: 100%; }
+      .postale { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } .logo-irise::after { animation: none; } }
   </style>
 </head>
 <body>
+  <canvas class="ile" data-ile role="img" aria-label="Une île du jeu, vue de haut, qui défile : la mer, la forêt, le village et sa place, les champs, le verger, le port"></canvas>
   <header class="nav">
-    <div class="wrap nav-inner prune">
-      <a class="brand" href="#"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></span></a>
+    <div class="wrap fenetre nav-inner">
+      <a class="brand nuit" href="#"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></span></a>
       <nav class="nav-links" aria-label="Sections">
         <a href="#ile">L'île</a>
         <a href="#lune">La lune</a>
@@ -277,108 +212,105 @@
 
   <main>
     <section class="hero">
-      <div class="etoiles" aria-hidden="true"></div>
-      <div class="ferme" role="img" aria-label="Une île du jeu au crépuscule : les maisons, la Serre, le silo, les potagers et les bois autour"></div>
-      <div class="wrap hero-grid">
-        <div>
-          <div class="hero-logo-cadre logo-irise"><img class="pix hero-logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
-          <div class="hero-panel cadre">
-            <div class="ruban">Jeu cosy · Île · Ferme · Village · Pixel art</div>
-            <h1>Une île nacrée <em>sous une lune immense.</em></h1>
-            <p class="lead">Tu poses ta tente sur une île vierge où tout reste à rêver. Sème sous la lune montante, fais jaillir des jets arc-en-ciel sur tes cultures, élève ta maison bloc par bloc, puis allume les lanternes d'un village qui n'existait pas hier.</p>
+      <div class="wrap">
+        <div class="colonne">
+          <div class="fenetre pendue enseigne"><div class="nuit"><span class="logo-irise"><img class="pix hero-logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></span></div></div>
+          <div class="fenetre pendue hero-panel">
+            <div class="papier">
+              <div class="ruban">Jeu cosy · Île · Ferme · Village · Pixel art</div>
+              <h1>Une île nacrée <em>sous une lune immense.</em></h1>
+              <p class="lead">Tu poses ta tente sur une île vierge où tout reste à rêver. Sème sous la lune montante, fais jaillir des jets arc-en-ciel sur tes cultures, élève ta maison bloc par bloc, puis allume les lanternes d'un village qui n'existait pas hier.</p>
+              <p class="micro">Sans installation · Dans ton navigateur, sur ordinateur ou téléphone · À ton rythme</p>
+            </div>
             <div class="actions">
               <a class="btn btn-primary" href="jeu.html">🌙 Jouer gratuitement</a>
-              <a class="btn btn-secondary" href="encyclopedie.html">📖 Découvrir l'île</a>
+              <a class="btn" href="encyclopedie.html">📖 Découvrir l'île</a>
             </div>
-            <div class="micro">Sans installation · Dans ton navigateur, sur ordinateur ou téléphone · À ton rythme</div>
           </div>
         </div>
       </div>
     </section>
 
     <section id="ile">
-      <div class="wrap">
+      <div class="wrap fenetre pendue">
         <div class="section-head">
           <div class="kicker">L'île à bâtir</div>
-          <h2>Ici, tout est à bâtir.</h2>
+          <h2 class="titre">Ici, tout est à bâtir.</h2>
           <p>Pas d'urgence, pas de perte, pas de reproche : une île de 300 × 300 cases à faire chatoyer, à ton rythme, de la première graine à la dernière lanterne.</p>
         </div>
         <div class="grille">
-          <article class="carte cadre"><div class="icon">🌷</div><h3>Fais chatoyer ta terre</h3><p>Graines cueillies dans les plantes sauvages, Serre de verre, bacs à fleurs bourdonnants d'abeilles. Une dose d'engrais, et tes asperseurs pleuvent en arc-en-ciel.</p></article>
-          <article class="carte cadre"><div class="icon">🏡</div><h3>Bâtis ton nid, couleur par couleur</h3><p>Mur après mur, tu bâtis où tu veux. Papiers peints, meubles repeints, guirlandes : chaque pièce a sa lumière.</p></article>
-          <article class="carte cadre"><div class="icon">⚓</div><h3>Fais briller ton port</h3><p>Bâtis-le sur la rive et portes-y tes récoltes étoilées : plus elles brillent, mieux elles se vendent. La taxe remplit la bourse du village.</p></article>
-          <article class="carte cadre"><div class="icon">🧑‍🌾</div><h3>Accueille tes voisins</h3><p>Une maison qui attend, et quelqu'un s'y installe. Chacun a son caractère, sa tâche, ses amitiés.</p></article>
-          <article class="carte cadre"><div class="icon">🎉</div><h3>Fais flamboyer ton village</h3><p>Forge, boulangerie, fromagerie, mercerie, épicerie, scierie. Des fêtes sur la place, des veillées sous la pleine lune.</p></article>
-          <article class="carte cadre"><div class="icon">🌈</div><h3>Choisis l'âme de ton île</h3><p>Un village où l'on partage les repas, ou une ferme qui ronronne de machines. Ton île prend ta couleur.</p></article>
+          <article class="carte papier"><div class="icon">🌷</div><h3>Fais chatoyer ta terre</h3><p>Graines cueillies dans les plantes sauvages, Serre de verre, bacs à fleurs bourdonnants d'abeilles. Une dose d'engrais, et tes asperseurs pleuvent en arc-en-ciel.</p></article>
+          <article class="carte papier"><div class="icon">🏡</div><h3>Bâtis ton nid, couleur par couleur</h3><p>Mur après mur, tu bâtis où tu veux. Papiers peints, meubles repeints, guirlandes : chaque pièce a sa lumière.</p></article>
+          <article class="carte papier"><div class="icon">⚓</div><h3>Fais briller ton port</h3><p>Bâtis-le sur la rive et portes-y tes récoltes étoilées : plus elles brillent, mieux elles se vendent. La taxe remplit la bourse du village.</p></article>
+          <article class="carte papier"><div class="icon">🧑‍🌾</div><h3>Accueille tes voisins</h3><p>Une maison qui attend, et quelqu'un s'y installe. Chacun a son caractère, sa tâche, ses amitiés.</p></article>
+          <article class="carte papier"><div class="icon">🎉</div><h3>Fais flamboyer ton village</h3><p>Forge, boulangerie, fromagerie, mercerie, épicerie, scierie. Des fêtes sur la place, des veillées sous la pleine lune.</p></article>
+          <article class="carte papier"><div class="icon">🌈</div><h3>Choisis l'âme de ton île</h3><p>Un village où l'on partage les repas, ou une ferme qui ronronne de machines. Ton île prend ta couleur.</p></article>
         </div>
       </div>
     </section>
 
-    <section class="nuit" id="lune">
-      <div class="wrap">
+    <section id="lune">
+      <div class="wrap fenetre pendue">
         <div class="section-head">
           <div class="kicker">Le calendrier de lune</div>
-          <h2>L'île vit au rythme de la lune.</h2>
+          <h2 class="titre">L'île vit au rythme de la lune.</h2>
           <p>L'île respire au rythme d'une lune immense : douze mois de quatorze jours, de Solaria à Silentia.</p>
         </div>
         <div class="phases">
-          <div class="phase cadre"><div class="icon">🌒</div><strong>Lune croissante</strong><p>Ce qui monte avec la lune pousse avec elle : tes cultures ont une chance de grandir plus vite.</p></div>
-          <div class="phase cadre"><div class="icon">🌕</div><strong>Pleine lune</strong><p>Les paniers débordent, une fois et demie plus, et le village se retrouve à la veillée.</p></div>
-          <div class="phase cadre"><div class="icon">🌘</div><strong>Lune décroissante</strong><p>L'arrosoir se fait léger : un geste sur deux est offert.</p></div>
-          <div class="phase cadre"><div class="icon">🌑</div><strong>Nouvelle lune</strong><p>La terre rêve. On se raconte la journée à la lueur des lanternes.</p></div>
+          <div class="phase nuit"><span class="lune" style="--p: 3" aria-hidden="true"></span><strong>Lune croissante</strong><p>Ce qui monte avec la lune pousse avec elle : tes cultures ont une chance de grandir plus vite.</p></div>
+          <div class="phase nuit"><span class="lune" style="--p: 6" aria-hidden="true"></span><strong>Pleine lune</strong><p>Les paniers débordent, une fois et demie plus, et le village se retrouve à la veillée.</p></div>
+          <div class="phase nuit"><span class="lune" style="--p: 10" aria-hidden="true"></span><strong>Lune décroissante</strong><p>L'arrosoir se fait léger : un geste sur deux est offert.</p></div>
+          <div class="phase nuit"><span class="lune" style="--p: 13" aria-hidden="true"></span><strong>Nouvelle lune</strong><p>La terre rêve. On se raconte la journée à la lueur des lanternes.</p></div>
         </div>
       </div>
     </section>
 
     <section id="habitants">
-      <div class="wrap">
+      <div class="wrap fenetre pendue">
         <div class="section-head">
           <div class="kicker">Les villageois</div>
-          <h2>Des voisins qui deviennent des amis.</h2>
+          <h2 class="titre">Des voisins qui deviennent des amis.</h2>
           <p>Matinal ou couche-tard, bavarde ou rêveuse, gourmand ou taquin : chacun apporte sa nuance au village. À toi de leur trouver la tâche qui leur va.</p>
         </div>
         <div class="gens">
-          <div class="carte cadre"><div class="icon">🌅</div><h3>Le matinal</h3><p>Debout avant le soleil</p><em>« Le bac est passé ? J'ai tout vu, j'étais déjà dehors. »</em></div>
-          <div class="carte cadre"><div class="icon">💬</div><h3>La bavarde</h3><p>Elle connaît tout le monde</p><em>« Tu savais qu'ils sont devenus inséparables, ces deux-là ? »</em></div>
-          <div class="carte cadre"><div class="icon">💪</div><h3>Le travailleur</h3><p>Aux champs avant l'heure</p><em>« Encore un rang et j'ai fini. Enfin… encore deux. »</em></div>
-          <div class="carte cadre"><div class="icon">☁️</div><h3>La rêveuse</h3><p>Les yeux dans les nuages</p><em>« Tu as vu la lune, hier soir ? On aurait dit une lanterne. »</em></div>
+          <div class="carte papier"><div class="icon">🌅</div><h3>Le matinal</h3><p>Debout avant le soleil</p><em>« Le bac est passé ? J'ai tout vu, j'étais déjà dehors. »</em></div>
+          <div class="carte papier"><div class="icon">💬</div><h3>La bavarde</h3><p>Elle connaît tout le monde</p><em>« Tu savais qu'ils sont devenus inséparables, ces deux-là ? »</em></div>
+          <div class="carte papier"><div class="icon">💪</div><h3>Le travailleur</h3><p>Aux champs avant l'heure</p><em>« Encore un rang et j'ai fini. Enfin… encore deux. »</em></div>
+          <div class="carte papier"><div class="icon">☁️</div><h3>La rêveuse</h3><p>Les yeux dans les nuages</p><em>« Tu as vu la lune, hier soir ? On aurait dit une lanterne. »</em></div>
         </div>
       </div>
     </section>
 
     <section class="courrier">
-      <div class="wrap courrier-grille">
-        <div class="section-head" style="margin:0">
+      <div class="wrap fenetre pendue"><div class="deux">
+        <div class="section-head">
           <div class="kicker">La chronique</div>
-          <h2>L'histoire, c'est toi qui l'écris.</h2>
+          <h2 class="titre">L'histoire, c'est toi qui l'écris.</h2>
           <p>Ton île, ton village, tes commerces : tu leur donnes un nom. La chronique garde les jours qui scintillent : la première récolte, le premier voisin, la première fête.</p>
         </div>
-        <div class="postale cadre">
+        <div class="postale papier">
           <div class="timbre">📜</div>
           « Jour 33 — Le village a un nom : Clair-la-Lune. »
           <small>— La chronique de l'île</small>
         </div>
-      </div>
+      </div></div>
     </section>
 
-    <section class="cta">
-      <div class="wrap">
-        <div class="logo-irise cta-logo"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
-        <h2>La lune est levée. Ton île t'attend.</h2>
-        <p>Gratuit, dans ton navigateur, à ton rythme. Rien ne se perd quand tu t'absentes.</p>
+    <section class="fin">
+      <div class="wrap"><div class="fenetre pendue">
+        <div class="nuit"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="" width="90" height="45"></span></div>
+        <div class="mots"><h2 class="titre">La lune est levée. Ton île t'attend.</h2>
+        <p>Gratuit, dans ton navigateur, à ton rythme. Rien ne se perd quand tu t'absentes.</p></div>
         <div class="actions">
           <a class="btn btn-primary" href="jeu.html">🌙 Commencer ma partie</a>
-          <a class="btn btn-secondary" href="encyclopedie.html">📖 Consulter l'encyclopédie</a>
+          <a class="btn" href="encyclopedie.html">📖 Consulter l'encyclopédie</a>
         </div>
-      </div>
+      </div></div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap footer-inner">
-      <img class="pix" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45">
-      <div>Moon Bloom Village — un jeu cosy en pixel art · <a href="cookies.html">Cookies et confidentialité</a></div>
-    </div>
+    <div class="wrap fenetre">Moon Bloom Village, un jeu cosy en pixel art · <a href="cookies.html">Cookies et confidentialité</a></div>
   </footer>
 <script type="module" src="js/icones-page.js"></script>
 </body>

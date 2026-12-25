@@ -165,7 +165,7 @@ function economieHtml() {
   }).join('');
   const pastilles = [
     commun
-      ? `<button type="button" class="fiche-pastille mairie-lien" data-action="stage-open" data-window="commun" title="Le coffre commun : ${casesPrisesCommun(state)} cases prises sur ${casesDuCommun()}">🧰 <span class="num">${casesPrisesCommun(state)}/${casesDuCommun()}</span><span class="visually-hidden"> : le coffre commun, cases prises</span></button>`
+      ? `<button type="button" class="fiche-pastille mairie-lien" data-action="stage-open" data-window="commun" title="Le coffre commun : ${casesPrisesCommun(state)} cases prises sur ${casesDuCommun()}">🧰‍🟥 <span class="num">${casesPrisesCommun(state)}/${casesDuCommun()}</span><span class="visually-hidden"> : le coffre commun, cases prises</span></button>`
       : '',
     port
       ? pastille(
@@ -177,7 +177,7 @@ function economieHtml() {
       : '',
   ].join('');
   const info =
-    "<p>Les commerces ouverts : qui les tient, leurs lots par jour, ce qu'ils ont vendu les 7 jours d'avant (à toi, aux villageois, au bac, à façon). Un appui : sa fenêtre. Le détail est au 📊 tableau.</p><p>🧰 le coffre commun : les cases prises. ⚓ le niveau du port, qu'un projet de la place développe.</p>";
+    "<p>Les commerces ouverts : qui les tient, leurs lots par jour, ce qu'ils ont vendu les 7 jours d'avant (à toi, aux villageois, au bac, à façon). Un appui : sa fenêtre. Le détail est au 📊 tableau.</p><p>🧰‍🟥 le coffre commun : les cases prises. ⚓ le niveau du port, qu'un projet de la place développe.</p>";
   return `<div class="card commerce-tete">
       <span class="card-title"><span>🏪 L'économie</span></span>
       <div class="commerce-volets">${volet("L'économie", info)}</div>

@@ -615,6 +615,46 @@
       for (const [c, e] of M) if (!seen.has(c)) { e.img.destroy(); M.delete(c); }
     },
 
+    // Les potelets (modèle.potelets : par niveau, [{ case du mur, demi, sorte, g, d }], js/engine/potelets.js) : un poteau
+    // de bois et ses jambes de force sur la face du mur du fond d'une pièce, posés comme les papiers peints, juste
+    // devant eux ; ils s'effacent avec leur mur (stepMurs : img.potelets) et suivent sa profondeur (etage.js).
+    poteletZ(mur) {
+      return this.papierZ(mur) + (this.papierZ(mur) - mur.depth) * (BLOCS_CARTE.potelets.dz / BLOCS_CARTE.papiers.dz - 1);
+    },
+    syncPotelets(niveaux) {
+      const P = BLOCS_CARTE.potelets, dy = BLOCS_CARTE.etage.dy;
+      if (!this.potelets) this.potelets = new Map();
+      const M = this.potelets, seen = new Set();
+      if (!this.textures.exists(P.key)) return;
+      const pose = (cle, mur, x, y, p) => {
+        if (!mur || !mur.active || mur.texture.key !== BLOCS_CARTE.hauts.key) return;
+        const S = P.sortes[p.sorte], frame = S.image + (p.g ? S.g : 0) + (p.d ? S.d : 0);
+        seen.add(cle);
+        let e = M.get(cle);
+        if (e && (e.mur !== mur || e.frame !== frame || e.y !== y)) { this.oteDuMur(e); e = null; }
+        if (!e) {
+          const img = this.add.image(x - T / 2 + (p.demi * T) / 2, y, P.key, frame).setOrigin(S.ancre, 1).setScale(BLOCS_CARTE.hd.echelle).setAlpha(mur.alpha);
+          M.set(cle, (e = { mur, frame, y, img }));
+          (mur.potelets = mur.potelets || []).push(img);
+        }
+        e.img.setDepth(this.poteletZ(mur)).setVisible(mur.visible);
+      };
+      (niveaux || []).forEach((liste, n) => {
+        const murs = n === 1 ? this.etageMurs : n === 2 ? this.etageMurs2 : null;
+        for (const p of liste) {
+          const cle = n + ':' + p.case + ':' + p.demi, e = this.blocks && this.blocks.get(p.case), em = murs && murs.get(p.case);
+          if (!n) { if (e) pose(cle, e.img, e.x, e.y, p); }
+          else if (em) pose(cle, em.img, em.x, em.img.y, p);
+          else if (e && e.hauts && e.hauts[n - 1]) pose(cle, e.hauts[n - 1], e.x, e.y - n * dy, p);
+        }
+      });
+      for (const [c, e] of M) if (!seen.has(c)) { this.oteDuMur(e); M.delete(c); }
+    },
+    oteDuMur(e) {
+      if (e.mur.potelets) e.mur.potelets = e.mur.potelets.filter((i) => i !== e.img);
+      e.img.destroy();
+    },
+
     // Les guirlandes lumineuses (modèle.guirlandes : [{ case, coloris }], la case de leur mur) : un segment en
     // haut de la face extérieure du mur, au bloc le plus haut (BLOCS_CARTE.guirlandes.dy px sous le haut de sa
     // face), juste devant lui ; il s'efface avec ce bloc (stepMurs : img.tableau). Le soir, stepLanterns les
@@ -1203,6 +1243,7 @@
         i.setAlpha(a);
         if (i.tableau && i.tableau.active) i.tableau.setAlpha(a);
         if (i.papier && i.papier.active) i.papier.setAlpha(a);
+        for (const q of i.potelets || []) if (q.active) q.setAlpha(a);
         if (a === base && !but.has(i)) this.mursEfface.delete(i);
       }
     },

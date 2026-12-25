@@ -79,6 +79,7 @@ import { countWithSilo } from '../engine/animals.js';
 import { countItem } from '../engine/inventory.js';
 import { ramassables } from '../engine/atelier.js';
 import { papiersVisibles } from '../engine/papiers.js';
+import { poteletsVisibles } from '../engine/potelets.js';
 import { blocAt, blocsPoses, blocsDessusPoses, conseilsPieces, couchages, enLot, etatEcurie, etatEtable, etatMoulin, etatPoulailler, fenetresPosees, genrePiece, hauteurPile, hauteursPosees, mesuresMeuble, piecesCloses, rehaussesPosees, sensBloc, serreMurs, serrePlaces, solsPoses, tableSous, couleursVariante, varianteBloc, nomVariante, variantesBloc } from '../engine/blocs.js';
 import { buildChipHtml, meubleModele, niveauBati, niveauRang, deplacable, deplacePossible, pipetteSorte, traceInfo, tracePosable, vueLibre, vueMeuble } from './chantier.js';
 import {
@@ -597,6 +598,8 @@ export function stageModel() {
     papiers: papiersVisibles(state, 0),
     papiersEtage: papiersVisibles(state, 1),
     papiersNiveau2: papiersVisibles(state, 2),
+    // les potelets de bois des pièces aux murs de bois et de pierre (js/engine/potelets.js), à chaque niveau
+    potelets: [0, 1, 2].map((n) => poteletsVisibles(state, n)),
     // les sols posés (le plancher, les dalles… : [{ case, sorte }] ; le chemin change les tuiles du sol, ci-dessous)
     sols: Object.entries(solsPoses(state)).filter(([, k]) => k !== 'chemin' && !estPavage(k)).map(([c, sorte]) => ({ case: Number(c), sorte })),
     // (les sols posés au niveau 1 : sur l'étage, ou dans une pièce dont les murs y montent)

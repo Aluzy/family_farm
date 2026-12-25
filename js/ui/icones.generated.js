@@ -1,7 +1,7 @@
 // Fichier produit par scripts/icones/build.py : ne pas modifier à la main.
 // emoji (sans U+FE0F) → rang dans assets/icones.png (COLS cases par rangée).
 // VERSION : empreinte de la planche, ajoutée à son adresse (pas de vieille planche en cache).
-export const VERSION = '007742a6e0';
+export const VERSION = '61c9bfdf7f';
 export const COLS = 16;
 export const ROWS = 64;
 export const ICONES = {

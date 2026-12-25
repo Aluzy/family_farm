@@ -41,7 +41,7 @@ export const ONGLETS_SAC = [
   { id: 'cuisine', nom: 'Cuisine', icone: '🍞' },
   { id: 'graines', nom: 'Graines', icone: '🌱' },
   { id: 'materiaux', nom: 'Matériaux', icone: '🪵' },
-  { id: 'equipement', nom: 'Équipement', icone: '🧰' },
+  { id: 'equipement', nom: 'Équipement', icone: '👢‍🟫' },
 ];
 const ONGLET_DE_CATEGORIE = {
   légume: 'recoltes',

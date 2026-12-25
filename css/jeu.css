@@ -4407,47 +4407,67 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
   .en-ligne-bandeau .btn .en-ligne-mot { display: none; }
 }
 
-/* L'écran d'accueil (js/ui/ecran-titre.js) : la grande ferme vivante en plein écran (js/ui/accueil-vivant.js),
-   l'enseigne de bois en haut, les deux boutons en bas. */
+/* L'écran d'accueil (js/ui/ecran-titre.js) : l'île du jeu qui défile, en plein écran (js/ui/accueil-vivant.js) ; par-dessus,
+   les fenêtres de bois de la page d'accueil (index.html, scripts/ui/page_bois.py) : l'enseigne du logo, pendue en haut
+   à deux cordes, et le panneau des boutons, en bas. 1 px d'art = 2 px CSS. */
 #ecran-titre {
   position: fixed; inset: 0; z-index: 1001;   /* au-dessus de l'écran de chargement (#chargement, 1000) */
-  overflow: hidden; background: #3c6b2c; color: var(--wood-ink);
+  overflow: hidden; background: #5f9a3c; color: #3a2010;
 }
-/* la ferme vivante : un canvas (js/ui/accueil-vivant.js), qui paraît en fondu une fois ses images chargées */
+/* l'île : un canvas, qui paraît en fondu une fois sa première image chargée */
 .titre-ferme { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.6s ease-out; }
 .titre-ferme.pret { opacity: 1; }
 .titre-enseigne, .titre-boutons {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  background: rgba(var(--wood-bg-rgb), 0.96);
-  border: 3px solid var(--color-earth); border-radius: 8px;
-  box-shadow: inset 0 0 0 2px var(--wood-glow), 0 4px 0 rgba(42, 28, 50, 0.35);
+  position: absolute; left: 50%; transform: translateX(-50%); box-sizing: border-box;
+  border: 24px solid transparent; border-image: url('../assets/ui/page_cadre.png') 12 / 24px / 0 round;
+  background: url('../assets/ui/page_planches.png') 0 0 / 256px 144px padding-box; image-rendering: pixelated;
+  filter: drop-shadow(0 6px 0 rgba(20, 12, 8, 0.32));
 }
-.titre-enseigne { top: max(8%, calc(16px + env(safe-area-inset-top))); width: min(86%, 460px); padding: 14px 20px 12px; text-align: center; }
-/* l'enseigne : la prune du logo, sur laquelle ses lettres lavande se lisent */
-.titre-enseigne { background: var(--prune); border-color: var(--wood-dark); box-shadow: inset 0 0 0 2px var(--wood-light), 0 4px 0 rgba(30, 21, 48, 0.45); }
-.titre-nom { margin: 0; font-size: clamp(32px, 9vw, 48px); font-weight: normal; line-height: 1; }
+.titre-enseigne { top: max(7%, calc(28px + env(safe-area-inset-top))); width: min(92%, 460px); padding: 6px; text-align: center; }
+.titre-enseigne::before, .titre-enseigne::after {
+  content: ''; position: absolute; bottom: calc(100% + 20px); width: 12px; height: 50vh;
+  background: url('../assets/ui/page_corde.png') 0 100% / 12px 24px repeat-y; image-rendering: pixelated;
+}
+.titre-enseigne::before { left: 8%; }
+.titre-enseigne::after { right: 8%; }
+/* le logo dans une fenêtre de nuit prune, où ses lettres lavande se lisent */
+.titre-nom { margin: 0; padding: 10px 12px; font-weight: normal; line-height: 1; border: 2px solid #1c0d06; background: #2a1f3d; box-shadow: inset 0 0 0 2px #4a3868, inset 0 6px 0 rgba(10, 6, 20, 0.45); }
 .titre-nom img { display: block; width: 360px; max-width: 100%; height: auto; margin: 0 auto; image-rendering: pixelated; }
-.titre-slogan { margin: 8px 0 0; font-size: 1.05rem; color: #f0b8f3; }
+.titre-slogan {
+  margin: 6px 0 2px; font-size: 1.1rem; color: #fff2d4;
+  text-shadow: 0 2px 0 #1c0d06, 1px 0 0 #1c0d06, -1px 0 0 #1c0d06, 0 -1px 0 #1c0d06, 1px 2px 0 #1c0d06, -1px 2px 0 #1c0d06;
+}
 .titre-boutons {
-  bottom: max(7%, calc(16px + env(safe-area-inset-bottom))); width: min(88%, 400px);
-  display: grid; gap: 12px; padding: 14px;
+  bottom: max(5%, calc(16px + env(safe-area-inset-bottom))); width: min(92%, 420px);
+  display: grid; gap: 8px; padding: 6px;
 }
 .titre-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 56px; padding: 6px 16px; width: 100%;
-  border: 3px solid var(--color-earth); border-radius: 7px;
+  min-height: 60px; padding: 2px 4px 8px; width: 100%; box-sizing: border-box;
+  border: solid transparent; border-width: 4px 10px; border-radius: 0;
+  border-image: url('../assets/ui/page_bouton.png') 8 fill / 16px / 0 repeat; background: none; box-shadow: none; image-rendering: pixelated;
   font: inherit; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; cursor: pointer;
-  background: #ecdaf7; color: var(--wood-ink);
-  box-shadow: inset 0 0 0 2px var(--wood-glow), 0 3px 0 #2a1c32;
+  color: #2a1408; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.6);
 }
-.titre-btn.primary { background: #444f9f; color: #fff; box-shadow: inset 0 0 0 2px #7480d6, 0 3px 0 #2a1c32; }
-.titre-btn:active { transform: translateY(2px); box-shadow: none; }
-.titre-btn:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
-.titre-info { font-size: 0.8rem; opacity: 0.8; white-space: normal; }
-.titre-question { margin: 0; text-align: center; }
+.titre-btn.primary {
+  border-image-source: url('../assets/ui/page_bouton_vert.png'); background: none; box-shadow: none;
+  color: #fffbe8; text-shadow: 0 2px 0 #14301c, 1px 0 0 #14301c, -1px 0 0 #14301c, 0 -1px 0 #14301c;
+}
+.titre-btn:hover { filter: brightness(1.09); }
+.titre-btn:active { transform: translateY(2px); }
+.titre-btn:focus-visible { outline: 3px solid #f6cc62; outline-offset: 0; }
+/* le téléphone couché : l'enseigne à gauche, les boutons à droite */
+@media (orientation: landscape) and (max-height: 620px) {
+  .titre-enseigne, .titre-boutons { top: auto; bottom: auto; width: min(46%, 420px); }
+  .titre-enseigne { left: 26%; top: 14%; }
+  .titre-boutons { left: 74%; top: 50%; transform: translate(-50%, -50%); }
+  .titre-btn { min-height: 52px; }
+}
+.titre-info { font-size: 0.82rem; white-space: normal; }
+.titre-question { margin: 0; padding: 4px 6px; text-align: center; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.65); }
 /* la partie d'avant (js/ui/transfert.js) : le bouton, plus discret, et le message au retour de l'ancienne adresse */
-.titre-btn.titre-pont { min-height: 44px; font-size: 1rem; }
-.titre-message { margin: 0; padding: 6px 8px; border-radius: 6px; background: #f6efc8; text-align: center; font-size: 0.95rem; line-height: 1.35; }
+.titre-btn.titre-pont { min-height: 50px; font-size: 1rem; }
+.titre-message { margin: 0; padding: 6px 8px; border: 2px solid #8a5a34; background: #fff2d4; text-align: center; font-size: 0.95rem; line-height: 1.35; }
 .titre-erreur { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); margin: 0; padding: 4px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.6); color: #fff; }
 
 /* Les chaînes de production : le mode d'emploi illustré et le diagnostic (js/ui/chaines-aide.js). La rangée : les
@@ -5294,6 +5314,121 @@ span.famille-portrait { cursor: default; }
   --carte: #1a2a6a; --carte-doux: #4a5a8a; --trait: rgba(26, 42, 106, 0.2);
   --btn: #4a78c0; --btn-clair: #9cc0f0; --btn-sombre: #1c3468; --btn-texte: #f4f8ff; --onglet: rgba(255, 255, 255, 0.85); --onglet-texte: #1a2a6a;
 }
+
+/* ---------- Les fenêtres du village (scripts/ui/fenetres_village.py) ----------
+   La place : le panneau du village, son toit de bardeaux, des papiers punaisés sur ses planches. Le coffre commun : la
+   malle rouge ouverte. Les deux suivent les cadres des lieux, ci-dessus. */
+.stage-window.cadre.cadre-lieu-place {
+  --haut: url('../assets/ui/lieu_place_haut.png'); --haut-h: 92px; --corps: url('../assets/ui/lieu_place_corps.png'); --corps-h: 48px;
+  --bas: url('../assets/ui/lieu_place_bas.png'); --bas-h: 88px; --case: url('../assets/ui/lieu_place_case.png'); --panneau: url('../assets/ui/lieu_place_panneau.png');
+  --tete: 14px 14px 0 18px; --text: #2a1608; --text-muted: #5a3a1a; --ombre-texte: rgba(255, 236, 200, 0.5);
+  --carte: #3a2010; --carte-doux: #7a5430; --trait: rgba(60, 30, 10, 0.2);
+  --btn: #c9793a; --btn-clair: #f0b070; --btn-sombre: #7a3a16; --btn-texte: #2a1206; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #2a1608;
+}
+.stage-window.cadre.cadre-lieu-commun {
+  --haut: url('../assets/ui/lieu_commun_haut.png'); --haut-h: 88px; --corps: url('../assets/ui/lieu_commun_corps.png'); --corps-h: 48px;
+  --bas: url('../assets/ui/lieu_commun_bas.png'); --bas-h: 112px; --case: url('../assets/ui/lieu_commun_case.png'); --panneau: url('../assets/ui/lieu_commun_panneau.png');
+  --tete: 12px 12px 0 18px; --text: #fbe6cc; --text-muted: #e4c0a4; --ombre-texte: #14080a;
+  --carte: #3a1610; --carte-doux: #7a4a34; --trait: rgba(120, 20, 28, 0.2);
+  --btn: #e2b44c; --btn-clair: #fff0a8; --btn-sombre: #8a5a18; --btn-texte: #2a1608; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #2a1608;
+}
+/* (leur toit, leur couvercle : le HUD pâli passe dessous) */
+body:has(.cadre-lieu-place, .cadre-lieu-commun) :is(.hud, .player-card) { z-index: calc(var(--z-window) - 1); }
+.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .window-body { display: block; padding: 8px 22px 6px; }
+.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .card { min-width: 0; }
+/* (le titre : une planchette clouée sur le toit, une plaque de laiton sur le couvercle) */
+.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .window-head h2 {
+  align-self: flex-start; margin: 2px 8px 0 0; padding: 3px 12px 4px; border: 2px solid #1c0d06; border-radius: 4px; background: #f0d6a2;
+  box-shadow: inset 2px 2px 0 #fff2d0, inset -2px -2px 0 #b98a4e, 0 3px 0 rgba(20, 8, 6, 0.4); color: #3a1e0c; text-shadow: none;
+}
+.stage-window.cadre.cadre-lieu-commun .window-head h2 { margin-left: 2px; background: linear-gradient(#f6da84, #dcae4a); box-shadow: inset 2px 2px 0 #fff6c8, inset -2px -2px 0 #92662a, 0 3px 0 rgba(20, 8, 6, 0.4); }
+/* un papier : sa punaise, au milieu du haut (rouge, bleue, verte) */
+.cadre-lieu-place .cards { padding-top: 6px; }
+.stage-window.cadre.cadre-lieu-place .card { position: relative; padding-top: 4px; }
+.cadre-lieu-place .card::before {
+  content: ''; position: absolute; z-index: 1; top: -18px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd0b8 0 2px, #d8482e 3px 5px, #8a2018 6px); box-shadow: 0 0 0 1px #3a0c08, 2px 4px 0 1px rgba(40, 18, 6, 0.4);
+}
+.cadre-lieu-place .card:nth-child(even)::before { background: radial-gradient(circle at 35% 30%, #d8ecff 0 2px, #3f78c8 3px 5px, #1c3a78 6px); box-shadow: 0 0 0 1px #0c1a3a, 2px 4px 0 1px rgba(40, 18, 6, 0.4); }
+.cadre-lieu-place .place-tete .card-title { justify-content: center; padding: 0 36px; font-size: 1.15rem; }
+.cadre-lieu-place .place-tete > .place-jauge { max-width: none; }
+.cadre-lieu-place .place-etat { justify-content: center; }
+.cadre-lieu-place .place-bourse { padding: 6px 0; border: dashed rgba(90, 50, 20, 0.35); border-width: 2px 0; text-align: center; }
+.cadre-lieu-place .place-bourse .num { font-size: 1.6rem; }
+.cadre-lieu-place .place-dons .btn { flex: 1; }
+.cadre-lieu-place .card .muted { margin: 4px 0; }
+/* les projets : de petits papiers épinglés, un peu de travers ; fait : tamponné ; pas encore : fané */
+.stage-window.cadre.cadre-lieu-place .inv-slots.place-projets { grid-template-columns: repeat(auto-fill, 60px); justify-content: center; gap: 10px 6px; padding: 8px 0 4px; }
+.stage-window.cadre.cadre-lieu-place .place-projet { position: relative; width: 60px; height: 64px; overflow: visible; background: var(--case) 0 0 / 60px 64px no-repeat; color: #3a2010; transform: rotate(-1.5deg); }
+.stage-window.cadre.cadre-lieu-place .place-projet:nth-child(3n) { transform: rotate(1.8deg); }
+.stage-window.cadre.cadre-lieu-place .place-projet:nth-child(4n + 2) { transform: rotate(0.6deg); }
+.stage-window.cadre.cadre-lieu-place .place-projet::before {
+  content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #d8a43c;
+  box-shadow: inset 2px 2px 0 #fff0b0, 0 0 0 1px #4a2a0c, 1px 3px 0 1px rgba(40, 18, 6, 0.35);
+}
+.stage-window.cadre.cadre-lieu-place button.place-projet:is(:hover, :focus-visible) { transform: translateY(-2px); filter: brightness(1.05); }
+.stage-window.cadre-lieu-place .place-projet.ferme { opacity: 0.62; }
+.stage-window.cadre.cadre-lieu-place .window-head h2 { padding: 4px 8px 5px; font-size: 1rem; }
+.cadre-lieu-place .place-projet.en-cours { filter: drop-shadow(0 0 0 #f6cc62) drop-shadow(0 0 5px #f6b030); }
+.cadre-lieu-place .place-projet .commerce-prix { font-size: 0.78rem; }
+/* la malle : un lot par ligne, sa quantité au coin de sa case */
+.commun-liste { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 6px; }
+.commun-lot { display: flex; align-items: center; gap: 8px; }
+.commun-lot + .commun-lot { padding-top: 6px; border-top: 2px dotted var(--trait); }
+.commun-lot .item-icon { position: relative; flex: none; font-size: 1.7rem; }
+.commun-lot .item-icon .inv-slot-n { position: absolute; right: 3px; bottom: 1px; font-size: 0.95rem; line-height: 1; color: #fff6dc; text-shadow: 0 2px 0 #14080a, 1px 0 0 #14080a, -1px 0 0 #14080a, 0 -1px 0 #14080a; }
+.commun-nom { flex: 1; min-width: 0; line-height: 1.25; }
+.commun-prix { white-space: nowrap; color: #a05a1c; }
+.commun-qui { display: block; font-size: 0.85em; }
+.commun-gestes { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 108px; }
+.stage-window.cadre.cadre-lieu-commun .commun-gestes .btn { min-width: 40px; min-height: 36px; padding: 0 8px; font-size: 0.9rem; }
+.commun-bourses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+/* Les villageois (js/ui/villageois.js, liens.js, tableau.js) : le registre du village, relié de cuir vert, sur ses pages ;
+   chacun a sa photo collée. */
+.modal.bois:is(.villageois-modal, .tableau-modal) {
+  --text: #3a2010; --text-muted: #7a5430; --border: rgba(110, 66, 30, 0.35); --bg-card: rgba(255, 252, 240, 0.7); --warn: #a8461e;
+  box-sizing: border-box; padding: 12px 12px 14px; border: 20px solid transparent; border-radius: 0; color: var(--text);
+  border-image: url('../assets/ui/registre_cadre.png') 10 / 20px / 0 round;
+  background: url('../assets/ui/registre_page.png') 0 0 / 128px 128px padding-box; image-rendering: pixelated; scrollbar-width: thin; scrollbar-color: #b08a58 transparent;
+  box-shadow: none; filter: drop-shadow(0 6px 6px rgba(20, 10, 4, 0.5));
+}
+.modal-backdrop:has(> .villageois-modal, > .tableau-modal) { padding: 6px; }
+:is(.villageois-modal, .tableau-modal) { position: relative; }
+:is(.villageois-modal, .tableau-modal) h2 { margin: 0 0 8px; padding: 0 44px 6px 0; border-bottom: 6px double rgba(110, 66, 30, 0.45); color: #2c4a34; }
+:is(.villageois-modal, .tableau-modal) h3 { color: #2c4a34; border-bottom: 2px dotted rgba(110, 66, 30, 0.35); }
+:is(.villageois-modal, .tableau-modal) .muted { color: var(--text-muted); }
+:is(.villageois-modal, .tableau-modal).bois .btn:not(.primary):not(.danger) {
+  border: 2px solid #3a2010; border-radius: 4px; background: #ecd2a0; color: #3a2010; box-shadow: inset 2px 2px 0 #fff2d0, inset -2px -2px 0 #b98a4e;
+}
+:is(.villageois-modal, .tableau-modal).bois .btn.primary {
+  border: 2px solid #0e1e1a; border-radius: 4px; background: #3a7250; color: #fff6dc; box-shadow: inset 2px 2px 0 #7ab488, inset -2px -2px 0 #1c4030; text-shadow: 0 2px 0 #0e1e1a;
+}
+:is(.villageois-modal, .tableau-modal) .bar { border: 2px solid #3a2010; border-radius: 3px; background: #d8bc8c; }
+:is(.villageois-modal, .tableau-modal) > .commerce-volets { top: 10px; right: 10px; left: 10px; }
+:is(.villageois-modal, .tableau-modal) .commerce-volet > summary { border-color: #3a2010; border-radius: 4px; background: #ecd2a0; }
+/* une photo : son papier blanc, le ciel et l'herbe derrière, un coin de ruban adhésif */
+.registre-photo {
+  position: relative; box-sizing: border-box; width: 60px; height: 68px; align-items: flex-end; justify-content: center; overflow: hidden; border: 4px solid #fffaf0; border-bottom-width: 8px;
+  background: linear-gradient(#a8d4ec 0 34px, #d6ecf0 34px 40px, #86b45a 40px 44px, #6c9c48 44px); box-shadow: 0 0 0 2px #6a4422, 3px 4px 0 1px rgba(60, 30, 10, 0.28); transform: rotate(-1.5deg);
+}
+li:nth-child(even) .registre-photo { transform: rotate(1.5deg); }
+.registre-photo.villageois-portrait .perso-px { --s: 64px; flex: none; margin-bottom: -2px; }
+.registre-compte { margin: 0 0 4px; color: var(--text-muted); }
+.registre-ligne { min-height: 84px; padding: 6px 8px 8px; gap: 12px; border: 0; border-bottom: 2px dotted rgba(110, 66, 30, 0.4); border-radius: 0; background: none; }
+.registre-ligne:is(:hover, :focus-visible) { background: rgba(255, 252, 240, 0.8); outline: none; box-shadow: inset 4px 0 0 #3a7250; }
+.registre-qui { display: grid; flex: 1; min-width: 0; gap: 2px; line-height: 1.3; }
+.registre-nom { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+.modal .registre-nom strong { font-size: 20px; color: #2c4a34; }
+.registre-etat { display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--text-muted); }
+.villageois-modal .villageois-ligne.villageois-tache.choisie { border-color: #3a7250; box-shadow: 0 0 0 2px #3a7250 inset; }
+.villageois-modal .villageois-tache { border: 2px solid #a08050; border-radius: 4px; background: #fffaf0; }
+.villageois-modal .fiche-tete h2 { gap: 14px; padding: 2px 44px 12px 4px; }
+.villageois-modal .villageois-fiche > dt, .villageois-modal .villageois-fiche > dd { padding-bottom: 6px; border-bottom: 2px dotted rgba(110, 66, 30, 0.28); }
+.villageois-modal .villageois-fiche { gap: 6px 0; }
+.villageois-modal .villageois-fiche > dt { padding-right: 12px; color: #6a4422; }
+.villageois-modal .fiche-competences summary { cursor: pointer; padding: 6px 0; }
+.villageois-modal .fiche-outil { border: 2px solid #3a2010; border-radius: 4px; background: #e2c896; box-shadow: inset 2px 2px 0 #b08a58, inset -2px -2px 0 #fff2d0; }
 
 /* La lunette astronomique : le ciel vu dans la lunette (js/ui/lunette.js) */
 .lunette-vue { display: grid; justify-items: center; gap: 8px; padding: 4px 0 6px; }

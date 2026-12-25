@@ -30,52 +30,59 @@ function amateurs(o) {
   return l.length ? `<span class="muted">${l.map((v) => `${escapeHtml(v.prenom)}${envieDe(v, o) === 'adore' ? ' ❤️' : ''}`).join(', ')}</span>` : '';
 }
 
+// Un lot : son objet dans une case (sa quantité au coin), son nom et son prix, qui l'a mis et qui l'aime, ses gestes.
 function ligne(o, n, boutons, extra = '') {
   const it = OBJ(o);
-  return `<li class="boite-ligne">
-      <span class="item-icon" aria-hidden="true">${it.icone}</span>
-      <span class="boite-nom">${escapeHtml(it.nom)} <span class="muted">(${formatCoins(prixIle(o))} 💰)</span>${extra ? `<br>${extra}` : ''}</span>
-      <span class="num">${n}</span>
-      <span class="row">${boutons}</span>
+  return `<li class="commun-lot">
+      <span class="item-icon" aria-hidden="true">${it.icone}<span class="inv-slot-n num">${n}</span></span>
+      <span class="commun-nom"><span class="visually-hidden">${n} </span>${escapeHtml(it.nom)} <span class="commun-prix"><span class="num">${formatCoins(prixIle(o))}</span> 💰</span>${extra ? `<span class="commun-qui">${extra}</span>` : ''}</span>
+      <span class="commun-gestes">${boutons}</span>
     </li>`;
 }
 
+// La fenêtre : la malle rouge ouverte (scripts/ui/fenetres_village.py) ; ce qu'elle contient, puis ce que le joueur peut
+// y mettre de son sac, et les bourses des villageois. Les règles sont dans le ℹ️.
 export function renderCommun() {
   const E = enVenteAuCommun(state), cases = casesDuCommun(), prises = casesPrisesCommun(state);
-  const bouton = (action, o, n, texte, ok) => `<button type="button" class="btn" data-action="${action}" data-item="${o}" data-n="${n}"${ok ? '' : ' disabled'}>${texte}</button>`;
+  const bouton = (action, o, n, texte, ok, dit) => `<button type="button" class="btn small" data-action="${action}" data-item="${o}" data-n="${n}" title="${escapeHtml(dit)}" aria-label="${escapeHtml(dit)}"${ok ? '' : ' disabled'}>${texte}</button>`;
+  const nom = (o) => OBJ(o).nom.toLowerCase();
   const pose = caseCommun(state) !== null;
   const contenu = E.length
-    ? `<ul class="boite-liste etal-liste">${E.map((x) => {
-      const autres = x.n - x.joueur;
-      const b = (x.joueur ? bouton('commun-reprendre', x.objet, 1, '−1', true) + bouton('commun-reprendre', x.objet, x.joueur, 'Reprendre', true) : '')
-        + (autres ? bouton('commun-acheter', x.objet, 1, `Acheter (${formatCoins(x.prix)} 💰)`, state.pieces >= x.prix) : '');
+    ? `<ul class="commun-liste etal-liste">${E.map((x) => {
+      const autres = x.n - x.joueur, o = x.objet;
+      const b = (x.joueur ? bouton('commun-reprendre', o, 1, '−1', true, `Reprendre 1 : ${nom(o)}`) + bouton('commun-reprendre', o, x.joueur, 'Tout', true, `Reprendre tout : ${x.joueur} × ${nom(o)}`) : '')
+        + (autres ? bouton('commun-acheter', o, 1, 'Acheter', state.pieces >= x.prix, `Acheter 1 : ${nom(o)}, ${x.prix} pièces`) : '');
       // (F23 lot D : qui l'y a déposé, par son prénom)
-      const D = deposantsDe(state, x.objet);
+      const D = deposantsDe(state, o);
       const noms = Object.entries(D).filter(([p]) => p !== 'joueur').map(([p, n]) => `${escapeHtml((trouverVillageois(state, p) || { prenom: 'un villageois' }).prenom)} : ${n}`).join(', ');
       const qui = [x.joueur ? `à toi : ${x.joueur}` : '', noms].filter(Boolean).join(', ');
-      return ligne(x.objet, x.n, b, `<span class="muted">${qui}</span>${amateurs(x.objet) ? ` · ${amateurs(x.objet)}` : ''}`);
+      const pour = amateurs(o);
+      return ligne(o, x.n, b, `<span class="muted">${qui}</span>${pour ? ` · ${pour}` : ''}`);
     }).join('')}</ul>`
     : '<p class="muted">Le coffre commun est vide : les villageois passent sans rien acheter.</p>';
   const sac = Object.keys(inventoryCounts(state)).filter((o) => vendableAuCommun(o)).sort((a, b) => OBJ(a).nom.localeCompare(OBJ(b).nom, 'fr'));
   const ajout = !pose ? '<p class="muted">Pose d\'abord le coffre commun près de la place du village (le mode Construire, l\'onglet Maison).</p>'
-    : sac.length ? `<ul class="boite-liste">${sac.map((o) => {
-      const n = Math.floor(stockCount(state, o)), ok = n > 0 && prises <= cases;
-      return ligne(o, n, bouton('commun-deposer', o, 1, '+1', ok) + bouton('commun-deposer', o, Math.min(5, n), `+${Math.min(5, n)}`, ok && n > 1), amateurs(o));
+    : sac.length ? `<ul class="commun-liste">${sac.map((o) => {
+      const n = Math.floor(stockCount(state, o)), ok = n > 0 && prises <= cases, k = Math.min(5, n);
+      return ligne(o, n, bouton('commun-deposer', o, 1, '+1', ok, `Déposer 1 : ${nom(o)}`) + (k > 1 ? bouton('commun-deposer', o, k, `+${k}`, ok, `Déposer ${k} : ${nom(o)}`) : ''), amateurs(o));
     }).join('')}</ul>`
     : '<p class="muted">Rien à déposer dans ton sac.</p>';
-  const bourses = villageoisDe(state).filter((v) => !v.enfant).map((v) => `${escapeHtml(v.prenom)} <span class="num">${formatCoins(Math.max(0, Math.round(v.bourse || 0)))}</span> 💰`).join(' · ');
+  const bourses = villageoisDe(state).filter((v) => !v.enfant).map((v) => `<span class="fiche-pastille">${escapeHtml(v.prenom)} <span class="num">${formatCoins(Math.max(0, Math.round(v.bourse || 0)))}</span> 💰</span>`).join('');
   return `
     <div class="cards">
-      <div class="card">
-        <span class="card-title"><span>🧰 Au coffre commun · <span class="num">${prises} / ${cases}</span> cases</span></span>
-        <span class="muted">Chacun y dépose ; chaque lot garde son déposant. Qui en prend paie le déposant au prix de vente de l'île : après le travail, un villageois qui a de quoi vient y acheter ce qu'il aime ou ce qui lui manque (un vêtement, un meuble). Tu reprends ce que tu y as mis ; ce que les villageois y ont mis, tu l'achètes.</span>
+      <div class="card commerce-tete commun-dedans">
+        <span class="card-title"><span>Dedans · <span class="num">${prises} / ${cases}</span> cases</span></span>
+        <div class="commerce-volets"><details class="commerce-volet" id="commun-info"><summary title="Comment il marche">ℹ️<span class="visually-hidden"> Comment il marche</span></summary><div>
+          <p>Chacun y dépose ; chaque lot garde son déposant. Qui en prend paie le déposant au prix de vente de l'île.</p>
+          <p>Après le travail, un villageois qui a de quoi vient y acheter ce qu'il aime ou ce qui lui manque (un vêtement, un meuble).</p>
+          <p>Tu reprends ce que tu y as mis ; ce que les villageois y ont mis, tu l'achètes.</p></div></details></div>
         ${contenu}
-        ${bourses ? `<span class="muted">Les bourses : ${bourses}</span>` : ''}
       </div>
       <div class="card">
         <span class="card-title"><span>🎒 Depuis ton sac</span></span>
         ${ajout}
       </div>
+      ${bourses ? `<div class="card"><span class="card-title"><span>👛 Les bourses du village</span></span><div class="commun-bourses">${bourses}</div></div>` : ''}
     </div>`;
 }
 
@@ -107,7 +114,7 @@ export function direAvisCommun() {
     const v = trouverVillageois(state, a.id);
     if (!v || !OBJ(a.objet) || a.par !== 'joueur') continue;
     const coeur = a.envie === 'adore' ? ' ❤️' : a.envie === 'besoin' ? ' (il lui en fallait un)' : '';
-    notify(`🧰 ${v.prenom} a acheté ${OBJ(a.objet).icone} ${OBJ(a.objet).nom.toLowerCase()} au coffre commun${coeur} : +${formatCoins(a.prix)} 💰`, { kind: 'info' });
+    notify(`🧰‍🟥 ${v.prenom} a acheté ${OBJ(a.objet).icone} ${OBJ(a.objet).nom.toLowerCase()} au coffre commun${coeur} : +${formatCoins(a.prix)} 💰`, { kind: 'info' });
   }
   return l.length > 0;
 }

@@ -163,6 +163,10 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 
 Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; les réglages : `FAMILLE`, `BONHEUR`.
 
+- **La page d'accueil et l'écran-titre** (`index.html`, `js/ui/ecran-titre.js`) : des fenêtres de bois
+  (`scripts/ui/page_bois.py`) devant **l'île du jeu qui défile** sans fin, avec ses ombres de nuages, ses papillons, ses
+  oiseaux et son chat (`js/ui/accueil-vivant.js`). Le panorama est une vraie île, bâtie et photographiée dans le jeu
+  (`scripts/accueil/ile.mjs`, puis `ile.py` : `assets/accueil/ile_*.webp`). Mouvement réduit demandé : l'image reste fixe.
 - **Le départ** (`js/ui/depart.js`, `js/engine/depart-ile.js`) : **toujours seul**, un adulte tiré de la graine.
   L'accueil a quatre écrans, dans des cadres dessinés (`scripts/ui/accueil.py`) :
   1. la façade de l'armoire : le logo, « Bienvenue sur Moon Bloom Village ! » (`VILLAGE.DEPART.PHRASE`), la flèche ;
@@ -242,6 +246,10 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
   le cachent (`js/ui/lunette.js` ; le dessin : `scripts/batiments/lunette.py`, d'après un visuel en pixel art).
 - **Tout se fabrique** : il n'y a ni maison ni bâtiment tout faits. Une **pièce close** (des murs, une porte) devient
   une maison, une cuisine, un commerce selon ce qu'on y pose ; les murs se rehaussent, une pièce peut avoir un étage.
+- **Les potelets** (`js/engine/potelets.js`, `scripts/carte/potelets.py`) : dans une pièce close aux murs de bois ou de
+  pierre, des poteaux de bois et leurs jambes de force se posent **seuls** contre le mur du fond, un à chaque bout, les
+  autres tous les trois ou quatre blocs, en bas comme à l'étage ; jamais devant une porte, une fenêtre ou un tableau.
+  Un décor : ils ne coûtent rien, ne prennent pas de case et ne sont pas gardés dans la partie. Ni brique, ni verre.
 - **Les plans** : certains blocs demandent leur plan (gagné aux paliers, aux vocations, aux collections). Chaque
   collection de plans a son pays de l'île (`data/plans.json` : la plage, les lacs, la lande, la prairie, la forêt) :
   le parcourir ou le longer (la mer, les lacs) fait trouver un plan, puis le suivant `PLANS.ATTENTE` jours plus tard.
@@ -488,6 +496,11 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   tomates, de pommes vertes, d'œufs), **la banque de graines** dans son meuble à tiroirs (sa plaque de laiton), **la mairie** sur son pupitre
   d'acajou (le ruban scellé, les papiers, l'encrier et le tampon) et **l'école** sur un cahier à lignes Seyès (la règle et le crayon en bas). La fenêtre
   d'un commerce prend la matière du commerce montré (`cadreCommerce`).
+  **Les fenêtres du village** (`scripts/ui/fenetres_village.py` ; css/jeu.css « Les fenêtres du village ») : **la place**
+  sur son panneau d'affichage (le toit de bardeaux, les planches entre deux poteaux, l'herbe au pied ; chaque partie est
+  un papier punaisé), **le coffre commun** dans la malle rouge ouverte (le couvercle ferré, les récoltes, la serrure en
+  bas) et **les villageois** dans le registre du village relié de cuir vert (la liste : une ligne par habitant, sa
+  photo, son métier ; la fiche : la photo collée en haut).
   **L'armoire est la garde-robe du personnage principal** : un appui sur une armoire posée (l'armoire de chêne,
   l'armoire peinte ou l'armoire à glace, vendues par la menuiserie) ouvre **l'armoire ouverte** (`js/ui/armoire.js`,
   `assets/ui/armoire_*.png` : la corniche et son fronton en coquille, la tringle de laiton et ses cintres, le fond de

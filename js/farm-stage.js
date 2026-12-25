@@ -121,6 +121,7 @@
         L.spritesheet(F.C.BLOCS_CARTE.hauts.key, v(F.C.BLOCS_CARTE.hauts.file), F.C.BLOCS_CARTE.hauts.frame);
         L.spritesheet(F.C.BLOCS_CARTE.candelabre.key, v(F.C.BLOCS_CARTE.candelabre.file), F.C.BLOCS_CARTE.candelabre.frame);   // (le réverbère)
         L.spritesheet(F.C.BLOCS_CARTE.papiers.key, v(F.C.BLOCS_CARTE.papiers.file), F.C.BLOCS_CARTE.papiers.frame);
+        L.spritesheet(F.C.BLOCS_CARTE.potelets.key, v(F.C.BLOCS_CARTE.potelets.file), F.C.BLOCS_CARTE.potelets.frame);
         L.spritesheet(F.C.BLOCS_CARTE.guirlandes.key, v(F.C.BLOCS_CARTE.guirlandes.file), F.C.BLOCS_CARTE.guirlandes.frame);
         L.spritesheet(F.C.BLOCS_CARTE.cheminee.key, v(F.C.BLOCS_CARTE.cheminee.file), F.C.BLOCS_CARTE.cheminee.frame);
         L.spritesheet(F.C.BLOCS_CARTE.fontaine.key, v(F.C.BLOCS_CARTE.fontaine.file), F.C.BLOCS_CARTE.fontaine.frame);

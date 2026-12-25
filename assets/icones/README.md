@@ -80,7 +80,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/white_heavy_check_mark.png" width="48" height="48" alt=""> | ✅ | [`white_heavy_check_mark.png`](white_heavy_check_mark.png) |
 | <img src="apercu/envelope.png" width="48" height="48" alt=""> | ✉ | [`envelope.png`](envelope.png) |
 | <img src="apercu/objet_meuble_lettres.png" width="48" height="48" alt=""> | ✉‍🟥 | [`objet_meuble_lettres.png`](objet_meuble_lettres.png) |
-| <img src="apercu/ui_main.png" width="48" height="48" alt=""> | ✋ | [`ui_main.png`](ui_main.png) |
+| <img src="apercu/hd_main.png" width="48" height="48" alt=""> | ✋ | [`hd_main.png`](hd_main.png) |
 | <img src="apercu/pencil.png" width="48" height="48" alt=""> | ✏ | [`pencil.png`](pencil.png) |
 | <img src="apercu/objet_meuble_tableau_noir.png" width="48" height="48" alt=""> | ✏‍🟥 | [`objet_meuble_tableau_noir.png`](objet_meuble_tableau_noir.png) |
 | <img src="apercu/objet_meuble_pupitre_ecolier.png" width="48" height="48" alt=""> | ✏‍🟧 | [`objet_meuble_pupitre_ecolier.png`](objet_meuble_pupitre_ecolier.png) |
@@ -280,7 +280,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_meuble_fanions.png" width="48" height="48" alt=""> | 🎏‍🟥 | [`objet_meuble_fanions.png`](objet_meuble_fanions.png) |
 | <img src="apercu/objet_meuble_fanions_bleus.png" width="48" height="48" alt=""> | 🎏‍🟧 | [`objet_meuble_fanions_bleus.png`](objet_meuble_fanions_bleus.png) |
 | <img src="apercu/objet_meuble_fanions_couleurs.png" width="48" height="48" alt=""> | 🎏‍🟨 | [`objet_meuble_fanions_couleurs.png`](objet_meuble_fanions_couleurs.png) |
-| <img src="apercu/school_satchel.png" width="48" height="48" alt=""> | 🎒 | [`school_satchel.png`](school_satchel.png) |
+| <img src="apercu/hd_sac_a_dos.png" width="48" height="48" alt=""> | 🎒 | [`hd_sac_a_dos.png`](hd_sac_a_dos.png) |
 | <img src="apercu/hd_sac_petit.png" width="48" height="48" alt=""> | 🎒‍🌿 | [`hd_sac_petit.png`](hd_sac_petit.png) |
 | <img src="apercu/hd_sac_grand.png" width="48" height="48" alt=""> | 🎒‍🧶 | [`hd_sac_grand.png`](hd_sac_grand.png) |
 | <img src="apercu/control_knobs.png" width="48" height="48" alt=""> | 🎛 | [`control_knobs.png`](control_knobs.png) |
@@ -867,7 +867,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_potion_peau_vert.png" width="48" height="48" alt=""> | 🧪‍🟩 | [`hd_potion_peau_vert.png`](hd_potion_peau_vert.png) |
 | <img src="apercu/hd_potion_peau_violet.png" width="48" height="48" alt=""> | 🧪‍🟪 | [`hd_potion_peau_violet.png`](hd_potion_peau_violet.png) |
 | <img src="apercu/compass.png" width="48" height="48" alt=""> | 🧭 | [`compass.png`](compass.png) |
-| <img src="apercu/toolbox.png" width="48" height="48" alt=""> | 🧰 | [`toolbox.png`](toolbox.png) |
+| <img src="apercu/objet_coffre.png" width="48" height="48" alt=""> | 🧰 | [`objet_coffre.png`](objet_coffre.png) |
 | <img src="apercu/objet_coffre_commun.png" width="48" height="48" alt=""> | 🧰‍🟥 | [`objet_coffre_commun.png`](objet_coffre_commun.png) |
 | <img src="apercu/objet_coffre_construction.png" width="48" height="48" alt=""> | 🧰‍🟧 | [`objet_coffre_construction.png`](objet_coffre_construction.png) |
 | <img src="apercu/objet_meuble_coffre_chantier.png" width="48" height="48" alt=""> | 🧰‍🟨 | [`objet_meuble_coffre_chantier.png`](objet_meuble_coffre_chantier.png) |

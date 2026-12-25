@@ -101,6 +101,7 @@
       this.syncGuirlandes(model.guirlandes);                                     // (les guirlandes lumineuses : en haut des façades)
       this.syncEtage(model.etage, model.niveau, model.vueNiveau);                // (après les blocs : ceux sous l'étage se cachent)
       this.syncPapiers(model.papiers, model.papiersEtage, model.papiersNiveau2);                     // (les papiers peints : sur les murs, en bas et à l'étage)
+      this.syncPotelets(model.potelets);                                         // (les potelets : devant les papiers peints)
       this.syncToits(model.toits);
       this.syncVoilure(model.moulinTour);
       this.syncWell();
