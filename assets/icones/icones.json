@@ -999,5 +999,21 @@
  "🐟‍🔵": "hd_thon.png",
  "🍰‍🥥": "hd_gateau_coco.png",
  "🥥‍🥛": "hd_lait_coco.png",
- "🥥": "hd_noix_coco.png"
+ "🥥": "hd_noix_coco.png",
+ "📕‍🧭": "hd_livre_guides.png",
+ "📕‍⚓": "hd_livre_port.png",
+ "📕‍🏝": "hd_livre_village.png",
+ "📕‍🏗": "hd_livre_batiments.png",
+ "📕‍🔨": "hd_livre_construction.png",
+ "📕‍🌾": "hd_livre_cultures.png",
+ "📕‍🐄": "hd_livre_animaux.png",
+ "📕‍📦": "hd_livre_ressources.png",
+ "📕‍🍲": "hd_livre_recettes.png",
+ "📕‍🛠": "hd_livre_outils.png",
+ "📕‍⛏": "hd_livre_mine.png",
+ "📕‍🔎": "hd_livre_trouvailles.png",
+ "📕‍🐟": "hd_livre_poissons.png",
+ "📕‍🗺": "hd_livre_biomes.png",
+ "📕‍⚙": "hd_livre_mecaniques.png",
+ "📕‍👪": "hd_livre_famille.png"
 }

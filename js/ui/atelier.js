@@ -125,6 +125,8 @@ const GROUPES = [
   { id: 'portes', nom: 'Portes', de: (b) => !!b.porte },
   { id: 'sols', nom: 'Sols', de: (b) => !!b.sol && !b.dehors },
   { id: 'barrieres', nom: 'Barrières', de: (b) => !!b.cloture },
+  // (les livres de la bibliothèque, js/engine/bibliotheque.js : des objets, pas des blocs)
+  { id: 'livres', nom: 'Livres', de: () => false, livre: true },
 ];
 const ONGLETS = () => [
   { id: 'outils', nom: 'Outils', icone: '⛏️' },
@@ -141,7 +143,12 @@ function blocDe(id) {
   const o = sortieDe(id);
   return o ? Object.keys(DATA.ATELIER.BLOCS).find((s) => DATA.ATELIER.BLOCS[s].objet === o) || null : null;
 }
-const groupeDe = (id) => { const b = blocDe(id); return b ? GROUPES.find((g) => g.de(DATA.ATELIER.BLOCS[b])) || null : null; };
+const groupeDe = (id) => {
+  const o = sortieDe(id);
+  if (o && DATA.OBJETS[o] && DATA.OBJETS[o].livre) return GROUPES.find((g) => g.livre);
+  const b = blocDe(id);
+  return b ? GROUPES.find((g) => g.de(DATA.ATELIER.BLOCS[b])) || null : null;
+};
 
 // L'onglet de la recette `id` (le didacticiel montre l'onglet avant la recette).
 export function ongletRecette(id) {

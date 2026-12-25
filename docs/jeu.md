@@ -1275,6 +1275,17 @@ fait la réputation de l'île, qui fixe le nombre de touristes que le voilier am
   vus du bord). **Les collections du naturaliste** ne demandent que des pages qui se trouvent sur l'île : Cristaux et
   gisements (quartz, améthyste, gisements), Trésors de la plage (coquille, bulot, laisse de mer), Cueillette des
   sous-bois (champignon, mûres, châtaigne, herbes de montagne), Poissons d'ici, Les paysages de l'île (les six).
+- **Les livres et la bibliothèque** (`js/engine/bibliotheque.js`, `data/items.json` BIBLIOTHEQUE ; la fenêtre :
+  `js/ui/bibliotheque.js`) : l'encyclopédie n'a plus de bouton dans le menu ; elle se lit dans les livres. Chaque
+  catégorie est un livre (`livre_<catégorie>`, 16 livres, chacun sa reliure), fabriqué à l'Atelier (la bulle « Livres »
+  de l'onglet Matériaux) avec 3 📄 papiers. Un appui sur une bibliothèque posée (l'étroite, qui se fabrique aussi à
+  l'Atelier avec 6 planches, ou la vitrée) ouvre ses étagères : la commande `bibliotheque.ranger` y range un exemplaire
+  de chaque livre du sac et des coffres à portée (un second reste où il est ; jouée aussi dans un monde en ligne, où la
+  bibliothèque est celle de l'île, au rôle d'ami jardinier) ; le dos d'un livre rangé ouvre l'encyclopédie à sa
+  catégorie ; une place vide dit comment faire le livre qui manque. Le livre ne montre que les catégories rangées (le
+  sommaire, les liens « Voir aussi », la recherche, les nouvelles pages et leur message) ; les pages des autres se
+  découvrent quand même et paraissent dès que leur livre est rangé. `state.bibliotheque = { livres: [catégorie…] }` ;
+  une partie d'avant n'a rien de rangé.
 
 ---
 
@@ -1359,7 +1370,7 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
   - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
     Construire, la carte de l'île, 🗺️ L'île (la fenêtre des paliers et des vocations : les fêtes, les projets du
     village) ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
-    🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ; l'Encyclopédie, 📜 la chronique,
+    🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ; 📜 la chronique,
     📋 les demandes (tant qu'il y en a), les Options : une icône par entrée. Ni « Carte de la ferme » (fermer une
     fenêtre y ramène), ni l'Inventaire (le sac 🎒 ouvre la sacoche ; le gestionnaire de coffres, tous les
     coffres), ni le port (on ne vend qu'à son comptoir, à 3 cases au plus : il se touche sur la carte), ni pastille

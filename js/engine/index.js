@@ -81,6 +81,7 @@ export * from './meteo.js';
 export * from './voisins.js';
 export * from './decouverte.js';
 export * from './encyclopedie.js';
+export * from './bibliotheque.js';
 export * from './plantation.js';
 export * from './journal.js';
 export * from './repas.js';

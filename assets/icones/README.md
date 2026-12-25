@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 1001 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 1017 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -565,6 +565,22 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/ui_regle.png" width="48" height="48" alt=""> | 📏 | [`ui_regle.png`](ui_regle.png) |
 | <img src="apercu/objet_meuble_comptoir_mesurer.png" width="48" height="48" alt=""> | 📏‍🟥 | [`objet_meuble_comptoir_mesurer.png`](objet_meuble_comptoir_mesurer.png) |
 | <img src="apercu/notebook.png" width="48" height="48" alt=""> | 📓 | [`notebook.png`](notebook.png) |
+| <img src="apercu/hd_livre_port.png" width="48" height="48" alt=""> | 📕‍⚓ | [`hd_livre_port.png`](hd_livre_port.png) |
+| <img src="apercu/hd_livre_mecaniques.png" width="48" height="48" alt=""> | 📕‍⚙ | [`hd_livre_mecaniques.png`](hd_livre_mecaniques.png) |
+| <img src="apercu/hd_livre_mine.png" width="48" height="48" alt=""> | 📕‍⛏ | [`hd_livre_mine.png`](hd_livre_mine.png) |
+| <img src="apercu/hd_livre_cultures.png" width="48" height="48" alt=""> | 📕‍🌾 | [`hd_livre_cultures.png`](hd_livre_cultures.png) |
+| <img src="apercu/hd_livre_recettes.png" width="48" height="48" alt=""> | 📕‍🍲 | [`hd_livre_recettes.png`](hd_livre_recettes.png) |
+| <img src="apercu/hd_livre_batiments.png" width="48" height="48" alt=""> | 📕‍🏗 | [`hd_livre_batiments.png`](hd_livre_batiments.png) |
+| <img src="apercu/hd_livre_village.png" width="48" height="48" alt=""> | 📕‍🏝 | [`hd_livre_village.png`](hd_livre_village.png) |
+| <img src="apercu/hd_livre_animaux.png" width="48" height="48" alt=""> | 📕‍🐄 | [`hd_livre_animaux.png`](hd_livre_animaux.png) |
+| <img src="apercu/hd_livre_poissons.png" width="48" height="48" alt=""> | 📕‍🐟 | [`hd_livre_poissons.png`](hd_livre_poissons.png) |
+| <img src="apercu/hd_livre_famille.png" width="48" height="48" alt=""> | 📕‍👪 | [`hd_livre_famille.png`](hd_livre_famille.png) |
+| <img src="apercu/hd_livre_ressources.png" width="48" height="48" alt=""> | 📕‍📦 | [`hd_livre_ressources.png`](hd_livre_ressources.png) |
+| <img src="apercu/hd_livre_trouvailles.png" width="48" height="48" alt=""> | 📕‍🔎 | [`hd_livre_trouvailles.png`](hd_livre_trouvailles.png) |
+| <img src="apercu/hd_livre_construction.png" width="48" height="48" alt=""> | 📕‍🔨 | [`hd_livre_construction.png`](hd_livre_construction.png) |
+| <img src="apercu/hd_livre_biomes.png" width="48" height="48" alt=""> | 📕‍🗺 | [`hd_livre_biomes.png`](hd_livre_biomes.png) |
+| <img src="apercu/hd_livre_outils.png" width="48" height="48" alt=""> | 📕‍🛠 | [`hd_livre_outils.png`](hd_livre_outils.png) |
+| <img src="apercu/hd_livre_guides.png" width="48" height="48" alt=""> | 📕‍🧭 | [`hd_livre_guides.png`](hd_livre_guides.png) |
 | <img src="apercu/open_book.png" width="48" height="48" alt=""> | 📖 | [`open_book.png`](open_book.png) |
 | <img src="apercu/objet_meuble_table_lecture.png" width="48" height="48" alt=""> | 📖‍🟥 | [`objet_meuble_table_lecture.png`](objet_meuble_table_lecture.png) |
 | <img src="apercu/objet_pupitre_chef.png" width="48" height="48" alt=""> | 📖‍🟧 | [`objet_pupitre_chef.png`](objet_pupitre_chef.png) |

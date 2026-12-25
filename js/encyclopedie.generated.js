@@ -1873,6 +1873,118 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
+     "id": "o_livre_guides",
+     "terme": "Livre « Comment faire »",
+     "decouverte": [
+      "objet:livre_guides"
+     ]
+    },
+    {
+     "id": "o_livre_port",
+     "terme": "Livre « Le port »",
+     "decouverte": [
+      "objet:livre_port"
+     ]
+    },
+    {
+     "id": "o_livre_village",
+     "terme": "Livre « L'île et son village »",
+     "decouverte": [
+      "objet:livre_village"
+     ]
+    },
+    {
+     "id": "o_livre_batiments",
+     "terme": "Livre « Bâtiments & infrastructures »",
+     "decouverte": [
+      "objet:livre_batiments"
+     ]
+    },
+    {
+     "id": "o_livre_construction",
+     "terme": "Livre « Ramassage & construction »",
+     "decouverte": [
+      "objet:livre_construction"
+     ]
+    },
+    {
+     "id": "o_livre_cultures",
+     "terme": "Livre « Cultures & plantes »",
+     "decouverte": [
+      "objet:livre_cultures"
+     ]
+    },
+    {
+     "id": "o_livre_animaux",
+     "terme": "Livre « Animaux & produits animaux »",
+     "decouverte": [
+      "objet:livre_animaux"
+     ]
+    },
+    {
+     "id": "o_livre_ressources",
+     "terme": "Livre « Ressources, ingrédients & stockage »",
+     "decouverte": [
+      "objet:livre_ressources"
+     ]
+    },
+    {
+     "id": "o_livre_recettes",
+     "terme": "Livre « Recettes & plats »",
+     "decouverte": [
+      "objet:livre_recettes"
+     ]
+    },
+    {
+     "id": "o_livre_outils",
+     "terme": "Livre « Outils & matériaux »",
+     "decouverte": [
+      "objet:livre_outils"
+     ]
+    },
+    {
+     "id": "o_livre_mine",
+     "terme": "Livre « Minerais & pêche »",
+     "decouverte": [
+      "objet:livre_mine"
+     ]
+    },
+    {
+     "id": "o_livre_trouvailles",
+     "terme": "Livre « Les trouvailles du naturaliste »",
+     "decouverte": [
+      "objet:livre_trouvailles"
+     ]
+    },
+    {
+     "id": "o_livre_poissons",
+     "terme": "Livre « Les poissons »",
+     "decouverte": [
+      "objet:livre_poissons"
+     ]
+    },
+    {
+     "id": "o_livre_biomes",
+     "terme": "Livre « Les paysages de l'île »",
+     "decouverte": [
+      "objet:livre_biomes"
+     ]
+    },
+    {
+     "id": "o_livre_mecaniques",
+     "terme": "Livre « Mécaniques de jeu »",
+     "decouverte": [
+      "objet:livre_mecaniques"
+     ]
+    },
+    {
+     "id": "o_livre_famille",
+     "terme": "Livre « Famille »",
+     "decouverte": [
+      "objet:livre_famille"
+     ]
+    },
+    {
      "id": "o_planche",
      "terme": "Planche",
      "decouverte": [

@@ -10,6 +10,7 @@ import { persistState } from './storage.js';
 import { showToast } from './toasts.js';
 import { registerActions } from './actions.js';
 import { livre } from './livre.js';
+import { livreRange, livresDuJeu, livresRanges } from '../engine/bibliotheque.js';
 import { familyLabelHtml } from './depart.js';
 
 /* ---------- l'Encyclopédie, un livre qui se remplit au fil de la partie ----------
@@ -18,15 +19,20 @@ import { familyLabelHtml } from './depart.js';
    pour chaque catégorie sa page (la liste de ses entrées, « ? ? ? » pour celles qui restent à
    découvrir) suivie d'une page par entrée découverte, avec ses liens « Voir aussi », comme un
    wiki. Une page se découvre quand une de ses conditions est remplie (js/engine/encyclopedie.js) :
-   un message le dit, et elle reste « Nouveau » tant qu'elle n'a pas été lue. */
+   un message le dit, et elle reste « Nouveau » tant qu'elle n'a pas été lue.
+   Les livres (docs/jeu.md § 10, js/ui/bibliotheque.js) : chaque catégorie est un livre, fabriqué à l'Atelier et rangé
+   dans une bibliothèque ; l'encyclopédie s'ouvre par le dos d'un livre rangé et ne montre que les livres rangés (le
+   sommaire, les liens, la recherche). Les pages se découvrent quand même : un livre rangé plus tard les montre. */
 
 const MAJ_MS = 500; // au plus une mise à jour des découvertes par demi-seconde
 let derniereMaj = 0;
 
 // Les pages du livre : { sorte: 'sommaire' | 'categorie' | 'entree', id }.
+const categoriesLues = () => categoriesDe(state).filter((c) => livreRange(state, c.id));
+const lisible = (id) => { const e = entreeEncyclopedie(id, state); return !!e && livreRange(state, e.categorie); };
 function pagesLivre() {
   const out = [{ sorte: 'sommaire' }];
-  for (const c of categoriesDe(state)) {
+  for (const c of categoriesLues()) {
     out.push({ sorte: 'categorie', id: c.id });
     for (const id of pagesConnues(state, c.id)) out.push({ sorte: 'entree', id });
   }
@@ -39,6 +45,10 @@ const numero = (sorte, id) => pagesLivre().findIndex((p) => p.sorte === sorte &&
 function lien(id, classe = 'chip') {
   const e = entreeEncyclopedie(id, state);
   if (!e) return '';
+  if (!livreRange(state, e.categorie)) {
+    const L = DATA.BIBLIOTHEQUE.LIVRES[e.categorie], o = L && DATA.OBJETS[L.objet];
+    return `<span class="${classe} encyclo-inconnue" title="${escapeHtml(o ? `Dans le ${o.nom.replace(/^Livre/, 'livre')}, pas encore rangé dans la bibliothèque` : 'Pas encore rangé')}">${o ? o.icone : ''} ${escapeHtml(e.terme)}</span>`;
+  }
   if (!pageConnue(state, id)) return `<span class="${classe} encyclo-inconnue" title="Pas encore découvert">? ? ?</span>`;
   const neuf = pageNouvelle(state, id) ? ' <span class="encyclo-neuf">Nouveau</span>' : '';
   return `<button type="button" class="${classe} encyclo-lien" data-action="encyclo-page" data-entree="${id}">${escapeHtml(e.terme)}${neuf}</button>`;
@@ -47,8 +57,8 @@ function lien(id, classe = 'chip') {
 function sommaireHtml() {
   const total = nombreEntrees(state);
   const connues = pagesConnues(state).length;
-  const nouvelles = nouveautesEncyclopedie(state);
-  const cats = categoriesDe(state).map((c) => {
+  const nouvelles = nouveautesEncyclopedie(state).filter(lisible);
+  const cats = categoriesLues().map((c) => {
     const n = pagesConnues(state, c.id).length;
     return `<li><button type="button" class="book-toc-link" data-action="book-goto" data-page="${numero('categorie', c.id)}"><span>${c.icone} ${escapeHtml(c.nom)}</span><span class="book-toc-dots" aria-hidden="true"></span><span class="num">${n} / ${c.entrees.length}</span></button></li>`;
   }).join('');
@@ -60,6 +70,7 @@ function sommaireHtml() {
     <label class="encyclo-recherche">🔎 <input type="search" data-encyclo-recherche value="${escapeHtml(recherche)}" placeholder="Chercher (ex. « gestes », « forge », « lingot »)" aria-label="Chercher dans l'encyclopédie" autocomplete="off"></label>
     <div class="encyclo-resultats" aria-live="polite">${resultatsHtml()}</div>
     <h3 class="book-h3">Sommaire</h3>
+    <p class="encyclo-astuce num">📚 ${livresRanges(state).length} / ${livresDuJeu().length} livres rangés dans la bibliothèque</p>
     <ul class="book-toc">${cats}</ul>
     ${collectionsHtml()}
     ${nouvelles.length ? `<h3 class="book-h3">✨ Nouvelles pages</h3><div class="encyclo-liens">${nouvelles.map((id) => lien(id)).join('')}</div>` : ''}
@@ -150,6 +161,7 @@ export function rechercheEncyclopedie(texte) {
   if (!mots.length || !state) return [];
   const out = [];
   for (const id of pagesConnues(state)) {
+    if (!lisible(id)) continue;
     const e = entreeEncyclopedie(id, state);
     const t = texteCherche(e);
     if (!mots.every((m) => t.includes(m))) continue;
@@ -162,7 +174,7 @@ let recherche = '';
 function resultatsHtml() {
   if (!recherche.trim()) return '';
   const ids = rechercheEncyclopedie(recherche);
-  return ids.length ? `<div class="encyclo-liens">${ids.map((id) => lien(id)).join('')}</div>` : '<p class="encyclo-astuce">Rien parmi les pages découvertes.</p>';
+  return ids.length ? `<div class="encyclo-liens">${ids.map((id) => lien(id)).join('')}</div>` : '<p class="encyclo-astuce">Rien parmi les pages découvertes des livres rangés.</p>';
 }
 
 // Fiche 14 : le dessin d'une bête, celui de la carte (une case de sa planche : e.visuels, tirés des
@@ -241,11 +253,12 @@ const encyclo = () => livreEncyclo || (livreEncyclo = livre({
   },
 }));
 
-export function openEncyclopedie(id = null) {
+// `categorie` : le livre touché sur les étagères (sa page de catégorie) ; sinon le sommaire.
+export function openEncyclopedie(categorie = null) {
   tel('modal', 'encyclopedie');
   chargerTextes();
   majDecouvertes(true);
-  encyclo().ouvrir(id ? Math.max(0, numero('entree', id)) : 0);
+  encyclo().ouvrir(categorie ? Math.max(0, numero('categorie', categorie)) : 0);
 }
 
 // Les nouvelles découvertes : un message, la sauvegarde. Pas pendant l'écran d'accueil d'une
@@ -266,15 +279,13 @@ function majDecouvertes(force = false) {
   if (faites.length) persistState();
   if (!neuves.length) return;
   persistState();
-  const noms = neuves.map((id) => entreeEncyclopedie(id, state).terme);
-  showToast(neuves.length === 1
-    ? `📖 Nouvelle page dans l'Encyclopédie : ${noms[0]}`
-    : `📖 ${neuves.length} nouvelles pages dans l'Encyclopédie : ${noms.slice(0, 3).join(', ')}${neuves.length > 3 ? '…' : ''}`, { son: 'decouverte' });
-}
-
-// Le nombre de pages pas encore lues (le badge du menu).
-export function encyclopedieNouveautes() {
-  return state ? nouveautesEncyclopedie(state).length : 0;
+  // (une page d'un livre pas rangé se découvre sans message : il la montrera une fois rangé)
+  const lues = neuves.filter(lisible);
+  if (!lues.length) return;
+  const noms = lues.map((id) => entreeEncyclopedie(id, state).terme);
+  showToast(lues.length === 1
+    ? `📖 Nouvelle page dans un livre de la bibliothèque : ${noms[0]}`
+    : `📖 ${lues.length} nouvelles pages dans les livres de la bibliothèque : ${noms.slice(0, 3).join(', ')}${lues.length > 3 ? '…' : ''}`, { son: 'decouverte' });
 }
 
 // Appelé à chaque rendu : les découvertes, puis la page ouverte.
@@ -296,8 +307,10 @@ if (typeof document !== 'undefined') {
 }
 
 registerActions({
-  'encyclo-open': () => {
-    openEncyclopedie();
+  // (le dos d'un livre rangé, js/ui/bibliotheque.js : sa catégorie)
+  'encyclo-open': (target) => {
+    const c = target && target.dataset ? target.dataset.categorie : null;
+    openEncyclopedie(c && livreRange(state, c) ? c : null);
   },
   'encyclo-page': (target) => {
     const n = numero('entree', target.dataset.entree);

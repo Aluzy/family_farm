@@ -52,6 +52,7 @@ const PAR_FAMILLE = {
 const PAR_TYPE = {
   'etable.tondre': 'jardinier', 'etable.herbes': 'jardinier', 'etable.place': 'batisseur',
   'frigo.ranger': 'jardinier', 'frigo.sortir': 'jardinier', 'frigo.toutRanger': 'jardinier',
+  'bibliotheque.ranger': 'jardinier',
   'frigo.acheter': 'batisseur', 'frigo.agrandir': 'batisseur',
   // I9c, le port (la grille d'I9e pour lui) : vendre au comptoir, l'ami jardinier. Le visiteur ne vend pas.
   'port.vendre': 'jardinier',
@@ -63,6 +64,7 @@ const PAR_TYPE = {
 export const GRILLE_ILE = Object.freeze({
   // (l'ami jardinier : il produit, vend, se lie, outille ; il fabrique à l'Atelier — un outil à confier, un meuble)
   'atelier.fabriquer': 'jardinier',
+  'bibliotheque.ranger': 'jardinier',
   'villageois.outil': 'jardinier', 'commerce.suggerer': 'jardinier',
   'commun.deposer': 'jardinier', 'commun.reprendre': 'jardinier', 'commun.acheter': 'jardinier',
   'chronique.epingler': 'jardinier', 'chronique.noter': 'jardinier',
