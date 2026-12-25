@@ -126,6 +126,8 @@ export function ileEnDonnees(ile, cat = catalogue()) {
     repousse: ile.repousse.map((r) => [r.i, r.numero, r.jour]),
     semis: [...ile.semis].map(([i, s]) => [i, s.numero, s.stade, s.jour, s.objet]),
     touffes: [...ile.touffesSemees],
+    // (la plage du tour de l'île est posée : plage.js ; absente d'une île d'avant)
+    plage: ile.plageTour ? 1 : 0,
     ...coderTableaux(ile),
   };
 }
@@ -164,6 +166,7 @@ export function depuisSauvegarde(s, cat = catalogue()) {
     ),
     // (l'herbe haute née des graines d'herbe)
     touffesSemees: new Map(s.touffes || []),
+    plageTour: s.plage === 1,
     modifiees: new Set(),
     aSauver: new Set(),
   };

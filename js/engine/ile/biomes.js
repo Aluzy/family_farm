@@ -5,6 +5,7 @@
    ========================================================================== */
 
 import { limiterLaPente, seuilDeLaPart } from './grille.js';
+import { catalogue } from './catalogue.js';
 import { bruit2D, hacher } from './hasard.js';
 import { BIOME, REGLAGES, SOL } from './reglages.js';
 
@@ -113,6 +114,28 @@ export function plages(ch) {
       if (ch.cote[i] > largeur) continue;
       ch.biome[i] = BIOME.plage;
       ch.sol[i] = tache(ch, i, REGLAGES.REPARTITION.SOLS.galets, 'galets') ? SOL.galets : SOL.sable;
+    }
+  }
+}
+
+/**
+ * Le tour de plage (après la végétation, avant les minimums des espèces) : la terre à moins de PLAGES.MIN cases de la mer, hors lac, devient du sable,
+ * là où les plages du relief (plages) n'en ont pas mis. Posé après la végétation, il ne change pas ses tirages (la
+ * végétation reste la même) ; ce qui ne pousse pas sur le sable quitte ces cases. Une île d'avant le reçoit au chargement (plage.js).
+ * @param {Chantier} ch
+ */
+export function plageDuTour(ch) {
+  const n = ch.n;
+  const cat = catalogue();
+  for (let i = 0; i < n * n; i++) {
+    if (!ch.terre[i] || ch.lac[i] || ch.biome[i] === BIOME.plage || ch.cote[i] > REGLAGES.PLAGES.MIN) continue;
+    ch.biome[i] = BIOME.plage;
+    ch.sol[i] = SOL.sable;
+    // (ce qui ne pousse pas sur le sable s'en va : un arbre de la forêt n'a pas son pied sur la plage)
+    const o = ch.objet ? ch.objet[i] : 0;
+    if (o && !cat.fiches[o - 1].ou.some((p) => p.sol === 'sable')) {
+      ch.objet[i] = 0;
+      ch.etat[i] = 0;
     }
   }
 }

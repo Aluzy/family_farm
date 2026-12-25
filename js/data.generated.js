@@ -12431,7 +12431,7 @@ export const RAW_DATA = {
         "galets": { "echelle": 26, "seuil": 0.68 }
       }
     },
-    "PLAGES": { "LARGEUR": [0, 5], "echelle": 35, "HAUTEUR_MAX": 0.15 },
+    "PLAGES": { "LARGEUR": [0, 5], "MIN": 2, "echelle": 35, "HAUTEUR_MAX": 0.15 },
     "POUSSE": {
       "TOUFFES": { "pas": 9, "min": 0.3, "max": 1.8 },
       "BOSQUET": { "rayon": 2 },

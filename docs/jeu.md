@@ -61,6 +61,10 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
 
 ### 2.2 Les biomes et les espèces
 
+- **La plage fait tout le tour de l'île** (`PLAGES.MIN` = 2 cases de large au moins, plus large par endroits sur la
+  terre basse) : la dernière touche de la côte, posée après la végétation (ce qui ne pousse pas sur le sable s'en va).
+  Une partie d'avant la reçoit au chargement, une fois, sur la terre libre seulement (ni bloc, ni pavé, ni parcelle,
+  ni les abords du port ; ce qui y pousse reste) : `js/engine/ile/plage.js`.
 - **Six biomes** : mer, plage, prairie, forêt, lande, lac (`ILE.BIOMES`). Pas de rivière (C13) : l'eau douce, ce sont
   3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
   replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).
