@@ -69,6 +69,10 @@ import {
 } from '../../js/engine/index.js';
 import { estPartieIle, garderIle } from '../../js/engine/ile/jeu.js';
 import { vuInitial } from '../../js/engine/monde-vu.js';
+import {
+  avancer as avancerSalle, jouer as jouerSalle, lancer as lancerSalle, nouvelleSalle, quitter as quitterSalle,
+  rejoindre as rejoindreSalle, resumeSalle, vueSalle,
+} from '../../js/engine/minijeux/salle.js';
 
 export const MONDE = {
   JOURNAL_GARDE: 500,       // révisions gardées dans le journal avant le dernier instantané (le rattrapage)
@@ -99,7 +103,8 @@ limiterSolDirect(MONDE.REGIONS_SOL);
 // Les commandes que le monde partagé accepte d'un joueur. La nuit ne se demande pas : nuit.dormir (la nuit qui défile, en
 // solo) n'a pas cours ; temps.sommeil (I9a2) non plus : le monde la joue quand tous sont couchés, ou plus ; nuit.partagee
 // (E-5, la nuit d'un coup d'avant la bascule) ne se rejoue que dans le journal d'un monde d'avant, à son réveil.
-export const COMMANDES_MONDE = new Set(Object.keys(COMMANDES).filter((t) => t !== 'nuit.dormir' && t !== 'nuit.partagee' && t !== 'temps.sommeil'));
+// (minijeu.fin : seul le monde la joue, à la fin d'une partie qu'il a tenue ; la page ne l'envoie pas)
+export const COMMANDES_MONDE = new Set(Object.keys(COMMANDES).filter((t) => t !== 'nuit.dormir' && t !== 'nuit.partagee' && t !== 'temps.sommeil' && t !== 'minijeu.fin'));
 export const ACTEUR_MONDE = 'monde';
 
 // E-5 : les lits. `sockets` : [{ compte, couche }] (les connexions des membres) → qui est là, qui est
@@ -149,6 +154,8 @@ export function creerTablesMonde(sql) {
   try { lignes(sql.exec('ALTER TABLE journal ADD COLUMN bilan TEXT')); } catch (e) { /* (déjà là) */ }
   // (I9f : la partie d'avant la dernière mise à jour du monde, gardée ici aussi : la sauvegarde du monde peut manquer)
   sql.exec('CREATE TABLE IF NOT EXISTS avant_migration (t INTEGER PRIMARY KEY, de TEXT NOT NULL, rev INTEGER NOT NULL, json TEXT NOT NULL)');
+  // (les mini-jeux : les salles ouvertes, en cours ou juste finies ; le monde peut s'endormir pendant une partie)
+  sql.exec('CREATE TABLE IF NOT EXISTS minijeux (id TEXT PRIMARY KEY, json TEXT NOT NULL, maj INTEGER NOT NULL)');
 }
 
 // I9c : les gestes du port (leur case est vérifiée : refusDeLaCase).
@@ -721,8 +728,89 @@ export class MondeRegistre {
     this.faire('INSERT INTO journal (rev, id, acteur, cmd, ts, bilan) VALUES (?, ?, ?, ?, ?, ?)', this.rev, c.id, acteur, JSON.stringify(c), t, bilan ? JSON.stringify(bilan) : null);
     this.gestes += 1;
     if (this.gestes >= MONDE.INSTANTANE_GESTES) this.instantane();
-    return { ok: true, rev: this.rev, evt: { t: 'evt', rev: this.rev, acteur, cmd: c, reel: this.reel, ...(bilan ? { bilan } : {}) } };
+    return { ok: true, rev: this.rev, evt: { t: 'evt', rev: this.rev, acteur, cmd: c, reel: this.reel, ...(bilan ? { bilan } : {}) }, retour: r };
   }
+
+  /* -- les mini-jeux (la boîte de jeux, js/engine/minijeux/ ; docs/jeu.md « les mini-jeux ») --
+     Le monde tient les parties de ses membres : la donne (les cartes cachées ne quittent jamais le monde), les tours,
+     les délais, la fin, et les gains (minijeu.fin, qu'il est seul à jouer). Une salle est écrite à chaque changement
+     (le monde peut s'endormir au milieu d'une partie) ; l'heure qui passe (deux cartes qui se retournent, un tour trop
+     long) se voit au message suivant, ou au « tic » qu'envoie un joueur qui attend. */
+  salleMj(id) {
+    const l = typeof id === 'string' && id.length <= 40 ? this.un('SELECT json FROM minijeux WHERE id = ?', id) : null;
+    return l ? JSON.parse(l.json) : null;
+  }
+  garderSalle(s, t) { this.faire('INSERT OR REPLACE INTO minijeux (id, json, maj) VALUES (?, ?, ?)', s.id, JSON.stringify(s), t); }
+  graineMj() { return crypto.getRandomValues(new Uint32Array(1))[0]; }
+  // Les salles du monde (ouvertes, en cours, juste finies), l'heure passée sur chacune ; les vieilles effacées. → les
+  // salles et les événements de leurs gains (une partie ensemble finie, faute de temps).
+  sallesMj(t = this.maintenant(), payer = true) {
+    const out = [], evts = [];
+    for (const l of this.tous('SELECT json FROM minijeux')) {
+      const s = JSON.parse(l.json);
+      if (avancerSalle(s, t)) this.garderSalle(s, t);
+      if ((s.etat === 'finie' || s.etat === 'fermee') && t - (s.fin || 0) > DATA.MINIJEUX.FIN_MS) {
+        this.faire('DELETE FROM minijeux WHERE id = ?', s.id);
+        continue;
+      }
+      const e = payer ? this.payerSalle(s, t) : null;
+      if (e) evts.push(e);
+      out.push(s);
+    }
+    return { salles: out, evts };
+  }
+  // Une partie qui vient de finir : minijeu.fin, une fois (les pièces de chacun, plafonnées, ses records).
+  payerSalle(s, t) {
+    if (s.etat !== 'finie' || s.paye) return null;
+    s.paye = true;
+    const r = this.jouer(ACTEUR_MONDE, { id: `mj-${s.id}`, type: 'minijeu.fin', args: { jeu: s.jeu, niveau: s.niveau, mode: s.mode, resultat: s.resultat } }, t);
+    if (r.ok) s.gains = r.retour.gains;
+    this.garderSalle(s, t);
+    return r.ok ? r.evt : null;
+  }
+  // Un geste de `compte` à un mini-jeu (m.a : creer, rejoindre, lancer, jouer, quitter, tic). → { ok, salle (ce que
+  // voient les joueurs), evts (les gains, s'il y en a) } ou { ok: false, erreur }.
+  minijeu(compte, m) {
+    const membre = this.membre(compte);
+    if (!membre) return { ok: false, erreur: 'Tu n\'es pas membre de ce monde.' };
+    const t = this.maintenant();
+    const { salles, evts } = this.sallesMj(t);
+    let s, r;
+    const aussi = []; // (les autres salles changées : celle qu'on quitte en en ouvrant une autre)
+    if (m.a === 'creer') {
+      const id = 'mj' + this.graineMj().toString(36) + t.toString(36);
+      r = nouvelleSalle({ id, jeu: m.jeu, mode: m.mode, niveau: m.niveau, hote: compte, nom: membre.nom, graine: this.graineMj(), t });
+      if (!r.ok) return { ok: false, erreur: r.error };
+      // (une partie à la fois : celle où l'on était encore, quittée ; une fois la nouvelle acceptée)
+      for (const x of salles) {
+        if ((x.etat === 'attente' || x.etat === 'en-cours') && x.joueurs.some((j) => j.compte === compte && !j.parti)) {
+          quitterSalle(x, compte, t);
+          this.garderSalle(x, t);
+          const e = this.payerSalle(x, t);
+          if (e) evts.push(e);
+          aussi.push(vueSalle(x));
+        }
+      }
+      s = r.salle;
+    } else {
+      s = salles.find((x) => x.id === m.id) || null;
+      if (!s) return { ok: false, erreur: 'Cette partie n\'existe plus.' };
+      if (m.a === 'rejoindre') r = rejoindreSalle(s, compte, membre.nom);
+      else if (m.a === 'lancer') r = lancerSalle(s, compte, t);
+      else if (m.a === 'jouer') r = jouerSalle(s, compte, m.geste && typeof m.geste === 'object' ? m.geste : {}, t);
+      else if (m.a === 'quitter') r = quitterSalle(s, compte, t);
+      else if (m.a === 'tic') r = { ok: true };
+      else return { ok: false, erreur: 'Ce geste n\'existe pas.' };
+      if (!r.ok) return { ok: false, erreur: r.error };
+    }
+    this.garderSalle(s, t);
+    const e = this.payerSalle(s, t);
+    if (e) evts.push(e);
+    return { ok: true, salle: vueSalle(s), aussi, evts };
+  }
+  // Les salles du monde en peu de mots (à l'arrivée d'un joueur : les parties qu'il peut rejoindre, la sienne).
+  // (sans les gains d'une partie finie entre-temps : ils viendront au geste suivant, avec leur événement à tous)
+  resumeMj() { return this.sallesMj(this.maintenant(), false).salles.map((s) => resumeSalle(s)); }
 
   // Un instantané de la partie à la révision courante ; le journal plus ancien que JOURNAL_GARDE
   // révisions avant lui, et les instantanés d'avant, retirés. I9a2 : avec son pas et son heure (l'ancre).
@@ -1197,7 +1285,18 @@ export function traiterMessage(registre, compte, message, repondre, diffuser, di
     repondre({ t: 'bienvenue', rev: a.rev, role: a.role, titre: a.titre, proprietaire: a.proprietaire, moi: compte, membres: a.membres, reglages: a.reglages, ...(a.horloge ? { horloge: a.horloge } : {}) });
     if (a.partie) repondre({ t: 'instantane', rev: a.rev, partie: a.partie });
     else repondre({ t: 'rattrape', evts: a.evts });
+    // (les mini-jeux du monde : les parties ouvertes, en cours, juste finies)
+    repondre({ t: 'mj-salles', salles: registre.resumeMj() });
     if (lits) lits.accueilli();
+    return;
+  }
+  if (m.t === 'mj') {
+    // (un geste à un mini-jeu : le monde tient la partie ; à tous, la salle telle qu'on la voit, puis les gains)
+    const r = registre.minijeu(compte, m);
+    if (!r.ok) { repondre({ t: 'mj-refus', a: m.a, erreur: r.erreur }); return; }
+    for (const x of r.aussi) diffuser({ t: 'mj', salle: x });
+    diffuser({ t: 'mj', salle: r.salle });
+    for (const e of r.evts) diffuser(e);
     return;
   }
   if (m.t === 'reglages') {

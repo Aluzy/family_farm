@@ -1,0 +1,27 @@
+/* ---------- Les mini-jeux de la boîte de jeux (docs/jeu.md « les mini-jeux ») ----------
+   La salle (salle.js : seul ou à plusieurs, les tours, les délais, la fin), les jeux (memo.js), ce qu'ils rapportent
+   (gains.js : la commande minijeu.fin). */
+
+import { DATA } from '../catalog.js';
+import { sortePosee } from '../etage.js';
+
+export {
+  avancer as avancerSalle,
+  jouer as jouerSalle,
+  JEUX_MJ,
+  lancer as lancerSalle,
+  MODES_MJ,
+  NOMS_MJ,
+  nouvelleSalle,
+  quitter as quitterSalle,
+  rejoindre as rejoindreSalle,
+  resumeSalle,
+  vueSalle,
+} from './salle.js';
+export { finirMinijeu, recordMinijeu, resteDuJour } from './gains.js';
+export { hasard as hasardMj } from './memo.js';
+
+// Une boîte de jeux est-elle posée (sa fenêtre s'ouvre d'un appui sur elle) ?
+export function boiteJeuxPosee(state) {
+  return ((DATA.MINIJEUX || {}).MEUBLES || []).some((m) => sortePosee(state, m));
+}

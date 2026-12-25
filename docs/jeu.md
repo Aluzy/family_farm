@@ -665,7 +665,7 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
 
 Quatre meubles du salon deviennent des jeux, chacun dans une fenêtre à sa matière (comme les fenêtres des blocs) :
 **les échecs**, **le billard**, **la guitare** et **le piano**. **Ils ne rapportent rien d'autre que des
-points** : un classement par jeu (échecs, billard), que montre **l'ardoise des scores** (son podium, puis la
+points** (les mini-jeux de la boîte de jeux, § 8.6, rapportent en plus quelques pièces, plafonnées par jour) : un classement par jeu (échecs, billard), que montre **l'ardoise des scores** (son podium, puis la
 liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
 
 - **Les échecs** (`js/engine/echecs.js`, `js/engine/jeux.js`, `js/ui/echecs.js`, `data/jeux.json`) : un appui sur
@@ -725,6 +725,42 @@ liste), où figurent le joueur, les villageois et, en ligne, les autres joueurs.
   Seuls les points sont partagés.
 - Les appuis de l'échiquier, du billard, des instruments et de l'ardoise sont des gestes de jeu (`data-jeu`), pas des actions de l'interface : ils ne passent
   pas par le registre des actions ni par le rapport quotidien.
+
+### 8.6 Les mini-jeux de la boîte de jeux
+
+**La boîte de jeux** (`meuble_boite_jeux`, `scripts/batiments/boite_jeux.py`) : un coffret de noyer, son couvercle
+doublé de feutre levé, dedans les cartes du Mémo, des pièces de puzzle et un dé. Elle se fabrique à l'Atelier
+(6 planches, 4 fibres, 1 lingot de cuivre), se pose dans une pièce close (le salon, le café…) ; un appui
+sur elle ouvre **sa fenêtre** (`js/ui/minijeux.js`, dans le coffret de bois des échecs) : le jeu, son niveau, et
+**seul** ou **à plusieurs**. Trois jeux sont prévus : **le Mémo du village** (là), **le Défi puzzle** et **la Pêche
+au trésor** (à venir ; la pêche se jouera au ponton, à part du lancer de ligne de la carte, qui ne change pas).
+
+- **Le Mémo du village** (`js/engine/minijeux/memo.js`, `MINIJEUX.MEMO`) : des cartes face cachée, chacune un dessin du
+  village (des bêtes, des fleurs, des fruits, du miel, de la laine, un croissant…), deux fois chacun : 12, 20, 30 ou
+  40 cartes (facile, normal, difficile, expert). À son tour, on en retourne deux : la même, la paire est à soi et on
+  rejoue ; deux différentes restent visibles un instant (`CACHE_MS`), puis se retournent, et le tour passe. Une paire
+  vaut `POINTS`, et `SERIE` de plus par paire d'affilée (dès la deuxième). Le chronomètre et les coups sont affichés.
+- **Les modes** : **seul** ; **chacun pour soi** (2 à 4 joueurs, chacun son tour, le plus de points gagne) ;
+  **ensemble** (2 à 4, chacun son tour, toutes les paires avant la fin du temps, `TEMPS_COOP`, que tous gagnent ou
+  perdent). À plusieurs, un tour qui dure plus de `TOUR_MS` passe au suivant (un joueur parti, ou qui ne joue plus) ;
+  celui qui quitte ne joue plus et ne gagne rien ; chacun pour soi, le dernier resté gagne. Une partie ouverte qu'on
+  ne lance pas ferme au bout d'`ATTENTE_MS` ; l'hôte qui part avant de la lancer la ferme.
+- **À plusieurs, c'est sur l'île en ligne** (§ 11), entre ses membres : l'un ouvre une partie, les autres la voient
+  dans leur boîte de jeux et la rejoignent, l'hôte la lance. **Le monde tient la partie** (`worker/src/monde.mjs`, la
+  table `minijeux`) : la donne (les cartes cachées ne quittent jamais le monde : chacun ne reçoit que les cartes
+  retournées), les tours, les délais, la fin. Les gestes sont des messages (`{ t: 'mj', a: creer | rejoindre |
+  lancer | jouer | quitter | tic }`) ; à chaque changement, le monde envoie la salle à tous. L'heure qui passe (deux
+  cartes qui se retournent, un tour trop long, le temps écoulé) se voit au message suivant, ou au « tic » qu'envoie
+  une page qui attend : le monde peut s'endormir au milieu d'une partie, qu'il relit de sa base. En ligne, même seul,
+  on joue par le monde. Une partie à la fois : en ouvrir une autre quitte la précédente.
+- **Ce qu'ils rapportent** (`js/engine/minijeux/gains.js`, la commande `minijeu.fin`, `MINIJEUX.GAINS`) : des points
+  (le score de la partie) et **quelques pièces**, selon le niveau et l'issue (« fini » : menée au bout seul, gagnée
+  chacun pour soi, réussie ensemble ; « joue » : jouée sans gagner) ; **au plus `PLAFOND_JOUR` pièces par jour et par
+  joueur**, tous les mini-jeux ensemble. **La meilleure partie** (le moins de coups, puis le plus court) se garde par
+  jeu et par niveau, seul. En ligne, seul le monde joue `minijeu.fin` (une page ne peut pas l'envoyer :
+  `COMMANDES_MONDE`) : les points et les pièces ne viennent jamais de la page d'un joueur ; les pièces vont à la
+  bourse commune de l'île, comme le reste.
+- Les appuis de la boîte de jeux sont des gestes de jeu (`data-jeu`), comme ceux des jeux du salon.
 
 ## 9. L'économie et le port
 

@@ -72,7 +72,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { arriverVillageois, attribuer, donnerOutil, testMaisonVillageois, villageoisDe } from '../js/engine/index.js';
 import {
-  lireIdMonde, objetsDeRegion, poseStatus, voirAutour,
+  lireIdMonde, objetsDeRegion, poseStatus, poserBloc, testCoinLibre, voirAutour,
 } from '../js/engine/index.js';
 import {
   addItem, avancerJusqua, caseVue, comptoirDuPort, etatBac, countItem, createNewGame, DATA, empreintePartie, farmTerrain, pasDe, testBatir, testFarmMap, testFermeConstruite, testSetLevel,
@@ -1149,6 +1149,72 @@ try {
     const restants7 = await (await W.fetch(new Request('http://127.0.0.1:8787/mondes', { headers: { Authorization: `Bearer ${B.session}`, origin: 'https://aluzy.github.io' } }), env)).json();
     verifie(parti7 !== null && restants7.ok && !restants7.mondes.some((m) => m.monde === id7),
       '16c. B retire la ferme d\'avant l\'île de ses mondes');
+  }
+  // 17. les mini-jeux en ligne (docs/jeu.md § 8.6) : une boîte de jeux posée dans l'île ; A ouvre un Mémo « chacun pour
+  // soi », B le voit dans sa boîte et le rejoint, A le lance ; chacun son tour (A se trompe, les cartes se retournent, B
+  // trouve tout) ; les cartes cachées ne sont jamais dans les pages ; les pièces de la fin, jouées par le monde
+  {
+    const ile8 = createNewGame('41', { nom: 'Île' });
+    testSetLevel(ile8, 5);
+    ile8.awakeMs = (9 - DATA.TEMPS.HEURE_REVEIL) * DATA.TEMPS.SECONDES_PAR_HEURE * 1000;
+    Object.assign(ile8.famille.membres.find((m) => m.id === ile8.famille.principal) || ile8.famille.membres[0], { prenom: 'Alex' });
+    const W8 = DATA.ILE.TAILLE, c8 = testCoinLibre(ile8, 9, 8), at8 = (x, y) => c8 + W8 + 1 + y * W8 + x;
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) if (y === 0 || x === 0 || y === 5 || x === 6) ile8.blocs[at8(x, y)] = 'mur_pierre';
+    ile8.blocs[at8(3, 5)] = 'porte';
+    addItem(ile8, 'meuble_boite_jeux', 1);
+    const boite8 = poserBloc(ile8, 'meuble_boite_jeux', at8(3, 2));
+    const cree8 = await appel(A, '/mondes', { partie: { v: ile8.version, t: Date.now(), s: JSON.parse(JSON.stringify(ile8)) }, titre: 'L\'île aux jeux' });
+    const inv8 = cree8.ok ? await appel(A, `/mondes/${cree8.monde}/invitations`, { role: 'batisseur' }) : {};
+    const entre8 = inv8.ok ? await appel(B, '/rejoindre', { code: inv8.code }) : {};
+    const id8 = cree8.monde, reg8 = id8 && mondes.get(id8).registre;
+    const pos8 = (dx) => { const t = at8(3 + dx, 3); return { graine: '41', x: (t % W8) * 16 + 8, y: Math.floor(t / W8) * 16 + 15 }; };
+    await pa.evaluate((v) => localStorage.setItem('ferme-position-' + v.id, JSON.stringify(v.p)), { id: id8, p: pos8(-1) });
+    await pb.evaluate((v) => localStorage.setItem('ferme-position-' + v.id, JSON.stringify(v.p)), { id: id8, p: pos8(1) });
+    for (const p of [pa, pb]) await p.goto(`${BASE}/jeu.html?monde=${id8}`);
+    const dedans8 = (await attendre(pa, pret, null, 30000)) !== null && (await attendre(pb, pret, null, 30000)) !== null;
+    const ouvrir8 = (p) => action(p, 'stage-open', { window: 'minijeux' });
+    const jeu8 = (p, sel) => p.evaluate((q) => { const e = document.querySelector(q); if (!e || e.disabled) return false; e.click(); return true; }, sel);
+    for (const p of [pa, pb]) await ouvrir8(p);
+    const boites8 = (await attendre(pa, () => !!document.querySelector('[data-jeu="mj-commencer"]'), null, 8000)) !== null && (await attendre(pb, () => !!document.querySelector('[data-jeu="mj-commencer"]'), null, 8000)) !== null;
+    await jeu8(pa, '[data-jeu="mj-mode"][data-mode="duel"]');
+    await jeu8(pa, '[data-jeu="mj-commencer"]');
+    const vuB8 = await attendre(pb, () => !!document.querySelector('[data-jeu="mj-rejoindre"]') && /Alex/.test(document.querySelector('.mj-ouvertes').innerText), null, 8000);
+    await jeu8(pb, '[data-jeu="mj-rejoindre"]');
+    const deux8 = await attendre(pa, () => !!document.querySelector('[data-jeu="mj-lancer"]:not([disabled])') && document.querySelectorAll('.mj-joueurs li').length === 2, null, 8000);
+    if (process.env.CAPTURES) { await pa.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pa.screenshot({ path: process.env.CAPTURES + '/mj-salle-attente.png' }); }
+    await jeu8(pa, '[data-jeu="mj-lancer"]');
+    const salle8 = () => { const l = reg8.tous('SELECT json FROM minijeux').map((x) => JSON.parse(x.json)).find((x) => x.etat === 'en-cours' || x.etat === 'finie'); return l || null; };
+    const lance8 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 8000) { if (salle8()) return true; await pa.waitForTimeout(25); } return false; })();
+    const s8 = salle8();
+    const paires8 = s8 ? [...new Set(s8.partie.cartes)].map((k) => s8.partie.cartes.flatMap((x, i) => (x === k ? [i] : []))) : [];
+    // (ce que la page de B tient de la partie : jamais le dessin d'une carte cachée, ni la graine)
+    const vueB8 = await pb.evaluate(async () => { const M = await import('/js/ui/minijeux.js'); const v = M._minijeux.vue(); return v && { cachees: v.partie.cartes.filter((c) => c === null).length, graine: 'graine' in v, cartes: v.partie.cartes.length }; });
+    // une carte retournée par `p` : attendue chez le monde (ses coups ou ses paires) avant la suivante
+    const retourne8 = async (p, i) => {
+      await attendre(p, (k) => !!document.querySelector(`[data-jeu="mj-carte"][data-i="${k}"]`), i, 4000);
+      const avant = JSON.stringify(salle8().partie.ouvertes) + salle8().partie.coups;
+      await jeu8(p, `[data-jeu="mj-carte"][data-i="${i}"]`);
+      const t0 = Date.now();
+      while (Date.now() - t0 < 4000 && JSON.stringify(salle8().partie.ouvertes) + salle8().partie.coups === avant) await p.waitForTimeout(25);
+    };
+    // A se trompe ; les cartes se retournent (les pages demandent au monde de faire passer l'heure), le tour passe à B
+    await retourne8(pa, paires8[0][0]);
+    await retourne8(pa, paires8[1][0]);
+    const auTourDeB8 = await attendre(pb, () => /À toi de jouer/.test((document.querySelector('.mj-tour') || {}).innerText || ''), null, 8000);
+    if (process.env.CAPTURES) { await pb.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pb.screenshot({ path: process.env.CAPTURES + '/mj-tour-de-b.png' }); }
+    const piecesAvant8 = reg8.charger().pieces;
+    for (const [a, b] of paires8) { await retourne8(pb, a); await retourne8(pb, b); }
+    const finA8 = await attendre(pa, () => !!document.querySelector('.mj-fin'), null, 8000);
+    const finB8 = await attendre(pb, () => !!document.querySelector('.mj-fin') && /\+\d+/.test(document.querySelector('.mj-fin').innerText), null, 8000);
+    const fin8 = reg8.tous('SELECT json FROM minijeux').map((x) => JSON.parse(x.json)).find((x) => x.etat === 'finie');
+    const G8 = DATA.MINIJEUX.GAINS.facile;
+    if (process.env.CAPTURES) { await pb.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove())); await pb.screenshot({ path: process.env.CAPTURES + '/mj-fin-b.png' }); }
+    verifie(boite8.ok && cree8.ok && entre8.ok && dedans8 && boites8 && vuB8 !== null && deux8 !== null && lance8,
+      `17a. la boîte de jeux de l'île en ligne : A ouvre un Mémo chacun pour soi ; B le voit dans sa boîte (en ${vuB8} ms) et le rejoint ; A le lance`);
+    verifie(!!vueB8 && vueB8.cachees === vueB8.cartes && vueB8.cartes === DATA.MINIJEUX.MEMO.CARTES.facile && !vueB8.graine,
+      `17b. la page de B ne tient aucune carte cachée (${JSON.stringify(vueB8)}) : la donne reste au monde`);
+    verifie(auTourDeB8 !== null && finA8 !== null && finB8 !== null && !!fin8 && fin8.resultat.joueurs.map((j) => j.issue).join() === 'joue,fini' && reg8.charger().pieces - piecesAvant8 === G8.joue + G8.fini && (await memePas(pa, reg8)) && (await memePas(pb, reg8)),
+      `17c. A se trompe, le tour passe à B, qui trouve toutes les paires : la fin chez les deux, B gagne ; les pièces jouées par le monde (+${G8.joue} et +${G8.fini} : ${fin8 && JSON.stringify(fin8.gains)}) ; les parties confirmées sont celle du monde`);
   }
 } finally {
   await navigateur.close();

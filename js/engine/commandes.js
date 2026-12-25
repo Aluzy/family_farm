@@ -99,6 +99,10 @@
      outil.faucherAutour { touffes }            le coup fort de la faux : les touffes autour (au plus 60)
      outil.pecher     { eau, coin? }            un lancer (etang, mare ; lac, riviere, mer : le grand monde)
      verger.cueillir  { arbre }                 cueillir les fruits d'un arbre du verger (son id)
+   Les mini-jeux (la boîte de jeux, js/engine/minijeux/ ; sans inverse) :
+     minijeu.fin      { jeu, niveau, mode, resultat } une partie finie : les pièces (plafonnées par jour) et les
+                                                records de chacun ; en ligne, seul le monde la joue (il a tenu la
+                                                partie : worker/src/monde.mjs, COMMANDES_MONDE)
    Les changements de l'île (I9b : une île partagée ; sans inverse, ce qui est pris revient seul, au jour dit) :
      monde.recolter   { piece, geste?, fort?, variante?, depuis? } couper, casser, faucher, cueillir ou ramasser la
                                                 pièce « sorte:x,y » du grand monde (monde-recolte.js) ; ce qu'elle
@@ -219,6 +223,8 @@ import { accueillirAuVillage, offrirVillageois, parlerAuVillageois } from './vil
 import { designerCuisine, designerGardeManger, reglerReserve } from './garde-manger.js';
 import { ileDeLaPartie } from './ile/jeu.js';
 import { ileEnDonnees } from './ile/sauvegarde.js';
+import { JEUX_MJ, MODES_MJ } from './minijeux/salle.js';
+import { finirMinijeu, resultatValide } from './minijeux/gains.js';
 import { monterPlace } from './ile/village.js';
 import { donnerAuVillage, reglerTaux } from './ile/economie.js';
 import { abandonnerProjet, avancerProjet, choisirProjet } from './ile/projets.js';
@@ -278,6 +284,11 @@ const CONTROLES = {
   nomme: (v) => v === 'ile' || v === 'village' || v === 'maison' || v === 'commerce',
   ecrit: (v) => typeof v === 'string' && v.length <= 400,
   rang: (v) => Number.isInteger(v) && v >= 0 && v <= 1e9,
+  // (les mini-jeux : le jeu, son niveau, son mode ; le résultat d'une partie, js/engine/minijeux/gains.js)
+  jeuMj: (v) => typeof v === 'string' && !!JEUX_MJ[v],
+  niveauMj: (v) => typeof v === 'string' && DATA.MINIJEUX.NIVEAUX.includes(v),
+  modeMj: (v) => typeof v === 'string' && MODES_MJ.includes(v),
+  resultatMj: (v) => resultatValide(v),
   // les papiers peints (js/engine/papiers.js) : un motif, ou « aucun » ; le niveau 0 (en bas) ou 1 (l'étage) ;
   // des murs et leur motif (l'annulation : { [case du mur]: motif | aucun }, 400 au plus)
   motif: (v) => v === AUCUN || (typeof v === 'string' && !!(DATA.PAPIERS_PEINTS || {})[v]),
@@ -668,6 +679,10 @@ export const COMMANDES = {
   'outil.caillou': { args: { rocher: 'coord' }, executer: (state, { rocher }) => ramasserCaillou(state, rocher) },
   'outil.faucher': { args: { touffe: 'coord' }, executer: (state, { touffe }) => scytheGrass(state, touffe, null) },
   'outil.faucherAutour': { args: { touffes: 'coords' }, executer: (state, { touffes }) => scytheAround(state, touffes, null) },
+  'minijeu.fin': {
+    args: { jeu: 'jeuMj', niveau: 'niveauMj', mode: 'modeMj', resultat: 'resultatMj' },
+    executer: (state, a) => finirMinijeu(state, a),
+  },
   'outil.pecher': { args: { eau: 'eau', coin: 'texte?' }, executer: (state, { eau, coin = null }) => castLine(state, eau, coin) },
   'verger.cueillir': { args: { arbre: 'texte' }, executer: (state, { arbre }) => harvestTree(state, arbre) },
   // (I9b : une pièce du grand monde, sur une île partagée : son geste, ce qu'elle lâche au coffre commun)

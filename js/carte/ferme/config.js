@@ -446,7 +446,7 @@ const CULTURE_MONTE = 0;
     // un appui sur le four ou la cuisinière ouvre la fenêtre de sa station ; sur le panneau, la
     // batterie, le puits, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
-    fenetres: { lavoir: 'chapitres', kiosque: 'chapitres', fontaine_village: 'chapitres', four_commun: 'chapitres', panneau_village: 'place', tableau_liege: 'mairie', tableau_ardoise: 'ecole', grainetier: 'banque', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_construction: 'coffre', gestionnaire_coffres: 'gestionnaire', pupitre_chef: 'restaurant', station_arrosage: 'arrosage', meuble_armoire_chene: 'armoire', meuble_armoire_peinte: 'armoire', meuble_armoire_glace: 'armoire', meuble_table_echecs: 'echecs', meuble_billard: 'billard', meuble_guitare: 'guitare', piano_droit: 'piano', ardoise_scores: 'ardoise', lunette_astro: 'lunette', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
+    fenetres: { lavoir: 'chapitres', kiosque: 'chapitres', fontaine_village: 'chapitres', four_commun: 'chapitres', panneau_village: 'place', tableau_liege: 'mairie', tableau_ardoise: 'ecole', grainetier: 'banque', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_construction: 'coffre', gestionnaire_coffres: 'gestionnaire', pupitre_chef: 'restaurant', station_arrosage: 'arrosage', meuble_armoire_chene: 'armoire', meuble_armoire_peinte: 'armoire', meuble_armoire_glace: 'armoire', meuble_table_echecs: 'echecs', meuble_boite_jeux: 'minijeux', meuble_billard: 'billard', meuble_guitare: 'guitare', piano_droit: 'piano', ardoise_scores: 'ardoise', lunette_astro: 'lunette', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
       rouet_metier: 'commerce', enseigne_mercerie: 'commerce', etabli_epicerie: 'commerce', enseigne_epicerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
@@ -589,6 +589,8 @@ const CULTURE_MONTE = 0;
     'gestionnaire_coffres',
     // (le pupitre du chef, dans la salle du restaurant : scripts/batiments/pupitre_chef.py)
     'pupitre_chef',
+    // (la boîte de jeux, les mini-jeux : scripts/batiments/boite_jeux.py)
+    'boite_jeux',
     // (la station d'arrosage, qui commande les asperseurs : scripts/batiments/station_arrosage.py)
     'station_arrosage',
     // (les cheminées de la boutique de gemmes : scripts/batiments/cheminees.py ; leur feu, BLOCS_CARTE.cheminee)

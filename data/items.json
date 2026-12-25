@@ -410,6 +410,7 @@
     "meuble_panneau_liege": { "nom": "Panneau de liège", "icone": "📌‍🟩", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_guirlande_ampoules": { "nom": "Guirlande d'ampoules", "icone": "💡‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_etagere_jeux": { "nom": "Étagère de livres et de jeux", "icone": "📚‍🟩", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "meuble_boite_jeux": { "nom": "Boîte de jeux", "icone": "🎲‍🟧", "prix": 20, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
     "meuble_table_echecs": { "nom": "Table d'échecs et ses chaises", "icone": "♟‍🟧", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_cible_flechettes": { "nom": "Cible de fléchettes", "icone": "🎯‍🟥", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "meuble_ardoise_scores": { "nom": "Ardoise des scores", "icone": "📋‍🟨", "prix": 5, "mangeable": false, "categorie": "matériau", "rachetable": false },

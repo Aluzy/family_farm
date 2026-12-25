@@ -1,0 +1,230 @@
+/* ---------- La salle d'un mini-jeu (docs/jeu.md « les mini-jeux ») ----------
+   Une partie d'un mini-jeu, seul ou à plusieurs (2 à MINIJEUX.JOUEURS_MAX) : qui y joue, à qui le tour, depuis quand,
+   et la fin. Les règles du jeu lui-même sont dans son module (JEUX : memo.js). Tout est une donnée pure (en JSON), et
+   l'heure (`t`, en ms) est donnée par qui tient la salle : la page, seul, hors ligne ; le monde de l'île en ligne
+   (worker/src/monde.mjs), à plusieurs, et seul quand on est en ligne — les points et les gains ne viennent jamais
+   de la page d'un joueur.
+
+   Les modes : « solo » (seul), « duel » (à plusieurs, chacun pour soi : le plus de points gagne), « coop » (à
+   plusieurs, ensemble : tout finir à temps). À plusieurs, on joue chacun son tour ; un tour qui dure plus de TOUR_MS
+   passe au suivant (un joueur parti, ou qui ne joue plus) ; un joueur qui quitte la partie ne joue plus et ne gagne
+   rien. La salle s'ouvre (« attente »), l'hôte la lance (« en-cours »), elle finit (« finie ») ou ferme (« fermee »,
+   l'hôte parti avant de la lancer). */
+
+import { DATA } from '../catalog.js';
+import * as memo from './memo.js';
+
+export const JEUX_MJ = { memo };
+export const MODES_MJ = ['solo', 'duel', 'coop'];
+export const NOMS_MJ = { memo: 'Mémo du village' };
+const M = () => DATA.MINIJEUX;
+
+const erreur = (error) => ({ ok: false, error });
+
+// Une salle neuve, ouverte par `hote` (son compte, son nom) ; `graine` : la donne. Seul, elle se lance tout de suite.
+export function nouvelleSalle({ id, jeu, mode, niveau, hote, nom, graine, t }) {
+  if (!JEUX_MJ[jeu]) return erreur("Ce jeu n'existe pas.");
+  if (!MODES_MJ.includes(mode)) return erreur("Ce mode n'existe pas.");
+  if (!M().NIVEAUX.includes(niveau)) return erreur("Ce niveau n'existe pas.");
+  const salle = {
+    id: String(id),
+    jeu,
+    mode,
+    niveau,
+    hote,
+    graine: graine >>> 0,
+    etat: 'attente',
+    cree: t,
+    debut: null,
+    fin: null,
+    tour: 0,
+    tourDepuis: null,
+    joueurs: [{ compte: hote, nom: String(nom || 'Joueur').slice(0, 20), points: 0, paires: 0, parti: false }],
+    partie: null,
+    resultat: null,
+  };
+  if (mode === 'solo') lancerPartie(salle, t);
+  return { ok: true, salle };
+}
+
+function lancerPartie(salle, t) {
+  salle.partie = JEUX_MJ[salle.jeu].nouvelle(salle.graine, salle.niveau, salle.joueurs.length);
+  salle.etat = 'en-cours';
+  salle.debut = t;
+  salle.tourDepuis = t;
+  salle.tour = 0;
+}
+
+const rangDe = (salle, compte) => salle.joueurs.findIndex((j) => j.compte === compte);
+const actifs = (salle) => salle.joueurs.filter((j) => !j.parti);
+
+// `compte` entre dans la salle (pas encore lancée, pas pleine).
+export function rejoindre(salle, compte, nom) {
+  if (salle.etat !== 'attente') return erreur('Cette partie a déjà commencé.');
+  if (rangDe(salle, compte) >= 0) return { ok: true };
+  if (salle.joueurs.length >= M().JOUEURS_MAX) return erreur(`Cette partie est pleine (${M().JOUEURS_MAX} joueurs).`);
+  salle.joueurs.push({ compte, nom: String(nom || 'Joueur').slice(0, 20), points: 0, paires: 0, parti: false });
+  return { ok: true };
+}
+
+// L'hôte lance la partie (à plusieurs : deux joueurs au moins).
+export function lancer(salle, compte, t) {
+  if (salle.hote !== compte) return erreur('Seul celui qui a ouvert la partie la lance.');
+  if (salle.etat !== 'attente') return erreur('Cette partie a déjà commencé.');
+  if (salle.joueurs.length < 2) return erreur("Il faut au moins deux joueurs : attends qu'un ami entre.");
+  lancerPartie(salle, t);
+  return { ok: true };
+}
+
+// Le tour passe au joueur suivant encore là.
+function suivant(salle, t) {
+  JEUX_MJ[salle.jeu].passer(salle.partie);
+  const n = salle.joueurs.length;
+  for (let k = 1; k <= n; k++) {
+    const r = (salle.tour + k) % n;
+    if (!salle.joueurs[r].parti) {
+      salle.tour = r;
+      break;
+    }
+  }
+  salle.tourDepuis = t;
+}
+
+// La partie finit : `reussi` (coop : tout fini à temps). Le résultat : chaque joueur, ses points, son issue (« fini » :
+// seul mené au bout, gagné à plusieurs, ou réussi ensemble ; « joue » : mené au bout sans gagner ; « parti »).
+function finir(salle, t, reussi) {
+  salle.etat = 'finie';
+  salle.fin = t;
+  const restants = actifs(salle);
+  const meilleur = Math.max(0, ...restants.map((j) => j.points));
+  const issue = (j) => {
+    if (j.parti) return 'parti';
+    if (salle.mode === 'solo') return reussi ? 'fini' : 'joue';
+    if (salle.mode === 'coop') return reussi ? 'fini' : 'joue';
+    return j.points === meilleur ? 'fini' : 'joue';
+  };
+  const p = salle.partie || {};
+  salle.resultat = {
+    reussi: !!reussi,
+    ms: t - (salle.debut ?? t),
+    coups: p.coups || 0,
+    joueurs: salle.joueurs.map((j) => ({
+      compte: j.compte,
+      nom: j.nom,
+      points: j.points,
+      paires: j.paires,
+      issue: issue(j),
+    })),
+  };
+}
+
+// `compte` joue `geste` à l'heure `t` (à son tour).
+export function jouer(salle, compte, geste, t) {
+  avancer(salle, t);
+  if (salle.etat !== 'en-cours') return erreur("La partie n'est pas en cours.");
+  const r = rangDe(salle, compte);
+  if (r < 0 || salle.joueurs[r].parti) return erreur('Tu ne joues pas à cette partie.');
+  if (r !== salle.tour) return erreur(`C'est au tour de ${salle.joueurs[salle.tour].nom}.`);
+  const jeu = JEUX_MJ[salle.jeu];
+  const res = jeu.jouer(salle.partie, geste, r, t);
+  if (!res.ok) return res;
+  const j = salle.joueurs[r];
+  if (res.paire) {
+    j.points += res.points;
+    j.paires += 1;
+  }
+  salle.tourDepuis = t;
+  if (res.fini) finir(salle, t, true);
+  return { ok: true, paire: !!res.paire, points: res.points || 0, fini: salle.etat === 'finie' };
+}
+
+// L'heure passe (à chaque message, et à la demande d'un joueur qui attend) : les cartes qui se retournent, le tour qui
+// passe, le temps d'une partie ensemble écoulé, une salle restée ouverte trop longtemps. → true si la salle a changé.
+export function avancer(salle, t) {
+  if (salle.etat === 'attente') {
+    if (t - salle.cree > M().ATTENTE_MS) {
+      salle.etat = 'fermee';
+      salle.fin = t;
+      return true;
+    }
+    return false;
+  }
+  if (salle.etat !== 'en-cours') return false;
+  const jeu = JEUX_MJ[salle.jeu];
+  if (salle.mode === 'coop' && t - salle.debut > jeu.tempsCoop(salle.niveau)) {
+    finir(salle, t, false);
+    return true;
+  }
+  let change = false;
+  if (jeu.avancer(salle.partie, t)) {
+    suivant(salle, t);
+    change = true;
+  }
+  if (salle.mode !== 'solo' && t - salle.tourDepuis > M().TOUR_MS) {
+    suivant(salle, t);
+    change = true;
+  }
+  return change;
+}
+
+// `compte` quitte la salle : avant qu'elle commence, il en sort (l'hôte la ferme) ; en cours, il ne joue plus (seul,
+// la partie finit ; à plusieurs, le dernier resté chacun-pour-soi gagne).
+export function quitter(salle, compte, t) {
+  const r = rangDe(salle, compte);
+  if (r < 0) return { ok: true };
+  if (salle.etat === 'attente') {
+    if (salle.hote === compte) {
+      salle.etat = 'fermee';
+      salle.fin = t;
+    } else salle.joueurs.splice(r, 1);
+    return { ok: true };
+  }
+  if (salle.etat !== 'en-cours') return { ok: true };
+  salle.joueurs[r].parti = true;
+  const restants = actifs(salle);
+  if (salle.mode === 'solo' || restants.length === 0) finir(salle, t, false);
+  else if (salle.mode === 'duel' && restants.length === 1) finir(salle, t, true);
+  else if (salle.tour === r) suivant(salle, t);
+  return { ok: true };
+}
+
+// Ce que voient les joueurs de la salle (jamais une carte cachée).
+export function vueSalle(salle) {
+  const jeu = JEUX_MJ[salle.jeu];
+  return {
+    id: salle.id,
+    jeu: salle.jeu,
+    mode: salle.mode,
+    niveau: salle.niveau,
+    hote: salle.hote,
+    etat: salle.etat,
+    debut: salle.debut,
+    fin: salle.fin,
+    tour: salle.tour,
+    tourDepuis: salle.tourDepuis,
+    joueurs: salle.joueurs.map((j) => ({
+      compte: j.compte,
+      nom: j.nom,
+      points: j.points,
+      paires: j.paires,
+      parti: j.parti,
+    })),
+    partie: salle.partie ? jeu.vue(salle.partie) : null,
+    resultat: salle.resultat,
+    gains: salle.gains || null,
+    ...(salle.mode === 'coop' && salle.debut != null ? { finA: salle.debut + jeu.tempsCoop(salle.niveau) } : {}),
+  };
+}
+
+// La salle en peu de mots, pour la liste des parties ouvertes du monde.
+export function resumeSalle(salle) {
+  return {
+    id: salle.id,
+    jeu: salle.jeu,
+    mode: salle.mode,
+    niveau: salle.niveau,
+    hote: salle.hote,
+    etat: salle.etat,
+    joueurs: salle.joueurs.map((j) => ({ compte: j.compte, nom: j.nom })),
+  };
+}

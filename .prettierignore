@@ -72,6 +72,12 @@
 !tests/engine/billard.test.mjs
 !js/engine/jeux.js
 !js/ui/echecs.js
+!js/ui/minijeux.js
+!js/engine/minijeux/index.js
+!js/engine/minijeux/memo.js
+!js/engine/minijeux/salle.js
+!js/engine/minijeux/gains.js
+!tests/engine/minijeux.test.mjs
 !tests/engine/echecs.test.mjs
 !tests/engine/jeux.test.mjs
 !tests/engine/coffres-machines.test.mjs

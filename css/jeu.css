@@ -5193,3 +5193,73 @@ span.famille-portrait { cursor: default; }
   background: #fff8ea; color: #3b2a1a; border: 2px solid #8a5a2b; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
   font-size: 15px; line-height: 1.4; text-align: center;
 }
+
+/* La boîte de jeux (js/ui/minijeux.js) : le choix du jeu, de son niveau et du mode ; la salle d'attente ; le plateau du
+   Mémo du village (les cartes vues de face, leur dos crème à la fleur de lune, qui se retournent) ; le résultat. Dans le
+   coffret de bois (le cadre des échecs). Des cibles d'au moins 44 px sous le doigt. */
+.mj-accueil, .mj-attente, .mj-partie, .mj-fin { display: flex; flex-direction: column; gap: 8px; color: #3c2408; }
+.mj-jeu { display: flex; gap: 10px; align-items: center; background: #f3e2bc; border: 2px solid #7a4a1c; border-radius: 4px; padding: 6px 8px; }
+.mj-jeu p { margin: 2px 0 0; font-size: 0.86rem; }
+.mj-jeu-icone .px { --pxs: 40px; }
+.mj-ligne { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.mj-ligne.un { grid-template-columns: 1fr; }
+.mj-ligne.trois { grid-template-columns: repeat(3, 1fr); }
+.mj-choix { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; font-size: 0.92rem; padding: 4px 6px; }
+.mj-choix small { font-size: 0.72rem; opacity: 0.8; }
+.mj-choix[aria-pressed='true'] { box-shadow: inset 0 0 0 3px #3c2408; }
+.mj-aide, .mj-record { margin: 0; font-size: 0.84rem; }
+.mj-record { font-weight: bold; }
+.mj-actions { justify-content: center; gap: 8px; }
+.mj-actions .btn { min-height: 44px; min-width: 110px; }
+.mj-ouvertes { display: flex; flex-direction: column; gap: 4px; border-top: 1px dashed #7a4a1c; padding-top: 6px; }
+.mj-ouverte { justify-content: space-between; gap: 6px; font-size: 0.86rem; }
+.mj-joueurs, .mj-classement { margin: 0; padding-left: 1.4em; }
+.mj-classement li { margin: 2px 0; }
+.mj-tete { display: flex; justify-content: space-between; gap: 6px; font-weight: bold; }
+.mj-tour { margin: 0; text-align: center; font-weight: bold; }
+.mj-scores { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; justify-content: center; }
+.mj-scores li { padding: 2px 8px; border-radius: 10px; background: #f3e2bc; border: 2px solid transparent; font-size: 0.86rem; }
+.mj-scores li.tour { border-color: #7a4a1c; }
+.mj-scores li.parti { opacity: 0.5; text-decoration: line-through; }
+.mj-plateau { display: grid; grid-template-columns: repeat(var(--mj-cols, 6), 1fr); gap: 4px; touch-action: manipulation; }
+.mj-carte {
+  position: relative; aspect-ratio: 3 / 4; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  perspective: 400px; -webkit-tap-highlight-color: transparent;
+}
+.mj-carte[aria-disabled='true'] { cursor: default; }
+.mj-dos, .mj-face {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px;
+  backface-visibility: hidden; transition: transform 0.28s ease-out;
+}
+/* le dos : un carton crème bordé de mauve, la fleur de lune au milieu (un losange et son cœur) */
+.mj-dos {
+  background:
+    radial-gradient(circle at 50% 50%, #c69cd6 0 12%, transparent 13%),
+    linear-gradient(45deg, transparent 38%, #925fa8 38% 62%, transparent 62%),
+    linear-gradient(-45deg, transparent 38%, #925fa8 38% 62%, transparent 62%),
+    linear-gradient(160deg, #fcf8ec, #e6d8c4);
+  background-size: 100% 100%, 46% 34%, 46% 34%, 100% 100%;
+  background-position: center, center, center, center;
+  background-repeat: no-repeat;
+  border: 2px solid #5c3470; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #b89cb0, 0 2px 0 #2a1a2e;
+}
+.mj-carte:not([aria-disabled='true']):active .mj-dos { transform: translateY(1px) scale(0.97); }
+/* la face : le dessin du jeu sur un carton clair ; trouvée, à la couleur du joueur */
+.mj-face {
+  background: linear-gradient(160deg, #fffdf4, #efe2c8); border: 2px solid #7a4a1c;
+  box-shadow: inset 1px 1px 0 #fff, 0 2px 0 #3c2408; animation: mj-retourne 0.28s ease-out;
+}
+.mj-face .px { --pxs: 32px; }
+.mj-plateau.serre .mj-face .px { --pxs: 24px; }
+.mj-carte.trouvee .mj-face { border-color: #3f8a4a; background: linear-gradient(160deg, #f4fff0, #d6ecc8); }
+.mj-carte.trouvee.mj-j1 .mj-face { border-color: #2f62a8; background: linear-gradient(160deg, #f0f6ff, #cadcf2); }
+.mj-carte.trouvee.mj-j2 .mj-face { border-color: #b04030; background: linear-gradient(160deg, #fff4f0, #f2d0c6); }
+.mj-carte.trouvee.mj-j3 .mj-face { border-color: #b08a18; background: linear-gradient(160deg, #fffbe8, #f0e2a8); }
+.mj-scores li.mj-j0 { background: #d6ecc8; }
+.mj-scores li.mj-j1 { background: #cadcf2; }
+.mj-scores li.mj-j2 { background: #f2d0c6; }
+.mj-scores li.mj-j3 { background: #f0e2a8; }
+@keyframes mj-retourne { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .mj-face { animation: none; } .mj-dos { transition: none; } }
+.mj-fin { align-items: center; text-align: center; }
+.mj-titre { margin: 0; font-size: 1.1rem; }

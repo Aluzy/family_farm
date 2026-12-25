@@ -2160,6 +2160,15 @@ export const RAW_DATA = {
       "categorie": "matériau",
       "rachetable": false
     },
+    "meuble_boite_jeux": {
+      "nom": "Boîte de jeux",
+      "icone": "🎲‍🟧",
+      "prix": 20,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "invendable": true
+    },
     "meuble_table_echecs": {
       "nom": "Table d'échecs et ses chaises",
       "icone": "♟‍🟧",
@@ -3421,6 +3430,12 @@ export const RAW_DATA = {
         "coefPrix": 135
       },
       "pupitre_chef": { "nom": "Pupitre du chef", "entrees": { "planche": 10, "lingot_fer": 2 }, "sortie": { "pupitre_chef": 1 }, "coefPrix": 135 },
+      "meuble_boite_jeux": {
+        "nom": "Boîte de jeux",
+        "entrees": { "planche": 6, "fibre": 4, "lingot_cuivre": 1 },
+        "sortie": { "meuble_boite_jeux": 1 },
+        "coefPrix": 135
+      },
       "coffre_2": { "nom": "Coffre (niveau 2)", "entrees": { "planche": 10, "lingot_fer": 1 }, "rangement": "coffre", "niveau": 2 },
       "coffre_3": { "nom": "Coffre (niveau 3)", "entrees": { "planche": 20, "lingot_fer": 3 }, "rangement": "coffre", "niveau": 3 },
       "coffre_4": { "nom": "Coffre (niveau 4)", "entrees": { "planche": 30, "lingot_fer": 6, "lingot_or": 1 }, "rangement": "coffre", "niveau": 4 },
@@ -4952,6 +4967,15 @@ export const RAW_DATA = {
         "largeur": 3,
         "tourne": "symetrique"
       },
+      "meuble_boite_jeux": {
+        "nom": "Boîte de jeux",
+        "objet": "meuble_boite_jeux",
+        "meuble": "boite_jeux",
+        "dedans": true,
+        "bloque": true,
+        "piece": "salon",
+        "tourne": "symetrique"
+      },
       "meuble_cible_flechettes": { "nom": "Cible de fléchettes", "objet": "meuble_cible_flechettes", "meuble": "cible_flechettes", "sur": "mur" },
       "meuble_ardoise_scores": { "nom": "Ardoise des scores", "objet": "meuble_ardoise_scores", "meuble": "ardoise_scores", "sur": "mur" },
       "meuble_bar_cafe": {
@@ -5951,6 +5975,7 @@ export const RAW_DATA = {
           "coffre_commun",
           "refrigerateur",
           "pupitre_chef",
+          "meuble_boite_jeux",
           "four",
           "cuisiniere",
           "mortier",
@@ -12824,6 +12849,62 @@ export const RAW_DATA = {
     },
     "SOIREE": { "PARTIES": 2, "ECART": 1.4, "NULLE": 0.12, "GARDER": 8 },
     "CLASSEMENT": { "MEUBLES": ["meuble_ardoise_scores"], "DEPART": 1000, "K": 32, "ECHELLE": 400 }
+  },
+  "MINIJEUX": {
+    "MEUBLES": ["meuble_boite_jeux"],
+    "JOUEURS_MAX": 4,
+    "TOUR_MS": 30000,
+    "ATTENTE_MS": 600000,
+    "FIN_MS": 120000,
+    "PLAFOND_JOUR": 20,
+    "GAINS": {
+      "facile": { "fini": 3, "joue": 1 },
+      "normal": { "fini": 5, "joue": 2 },
+      "difficile": { "fini": 8, "joue": 3 },
+      "expert": { "fini": 12, "joue": 4 }
+    },
+    "NIVEAUX": ["facile", "normal", "difficile", "expert"],
+    "MEMO": {
+      "CARTES": { "facile": 12, "normal": 20, "difficile": 30, "expert": 40 },
+      "TEMPS_COOP": { "facile": 90, "normal": 150, "difficile": 240, "expert": 330 },
+      "CACHE_MS": 1100,
+      "POINTS": 10,
+      "SERIE": 5,
+      "DESSINS": [
+        { "e": "🐄", "nom": "Vache" },
+        { "e": "🐑", "nom": "Mouton" },
+        { "e": "🐔", "nom": "Poule" },
+        { "e": "🐝", "nom": "Abeille" },
+        { "e": "🐱", "nom": "Chat" },
+        { "e": "🐶", "nom": "Chien" },
+        { "e": "🐴", "nom": "Cheval" },
+        { "e": "🐌", "nom": "Escargot" },
+        { "e": "🌻", "nom": "Tournesol" },
+        { "e": "🌺", "nom": "Coquelicot" },
+        { "e": "🪻", "nom": "Lavande" },
+        { "e": "🌷", "nom": "Tulipe" },
+        { "e": "🌹", "nom": "Rose" },
+        { "e": "🥕", "nom": "Carotte" },
+        { "e": "🍎", "nom": "Pomme" },
+        { "e": "🍓", "nom": "Fraise" },
+        { "e": "🍇", "nom": "Raisin" },
+        { "e": "🍅", "nom": "Tomate" },
+        { "e": "🍄", "nom": "Champignon" },
+        { "e": "🌰", "nom": "Châtaigne" },
+        { "e": "🪵", "nom": "Bois" },
+        { "e": "🪨", "nom": "Pierre" },
+        { "e": "🍯", "nom": "Miel" },
+        { "e": "🧶", "nom": "Laine" },
+        { "e": "🥚", "nom": "Œuf" },
+        { "e": "🥛", "nom": "Lait" },
+        { "e": "🐟", "nom": "Poisson" },
+        { "e": "⭐‍🌊", "nom": "Étoile de mer" },
+        { "e": "🦪", "nom": "Perle" },
+        { "e": "🪸", "nom": "Corail" },
+        { "e": "🏡", "nom": "Maison" },
+        { "e": "🥐", "nom": "Croissant" }
+      ]
+    }
   },
   "FRAIS": {
     "carotte": true,
