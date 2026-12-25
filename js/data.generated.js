@@ -476,6 +476,150 @@ export const RAW_DATA = {
     "pierre": { "nom": "Pierre", "icone": "🪨", "prix": 3, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fibre": { "nom": "Fibre", "icone": "🪢", "prix": 1, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "papier": { "nom": "Papier", "icone": "📄", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "livre_guides": {
+      "nom": "Livre « Comment faire »",
+      "icone": "📕‍🧭",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "guides"
+    },
+    "livre_port": {
+      "nom": "Livre « Le port »",
+      "icone": "📕‍⚓",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "port"
+    },
+    "livre_village": {
+      "nom": "Livre « L'île et son village »",
+      "icone": "📕‍🏝️",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "village"
+    },
+    "livre_batiments": {
+      "nom": "Livre « Bâtiments & infrastructures »",
+      "icone": "📕‍🏗️",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "batiments"
+    },
+    "livre_construction": {
+      "nom": "Livre « Ramassage & construction »",
+      "icone": "📕‍🔨",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "construction"
+    },
+    "livre_cultures": {
+      "nom": "Livre « Cultures & plantes »",
+      "icone": "📕‍🌾",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "cultures"
+    },
+    "livre_animaux": {
+      "nom": "Livre « Animaux & produits animaux »",
+      "icone": "📕‍🐄",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "animaux"
+    },
+    "livre_ressources": {
+      "nom": "Livre « Ressources, ingrédients & stockage »",
+      "icone": "📕‍📦",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "ressources"
+    },
+    "livre_recettes": {
+      "nom": "Livre « Recettes & plats »",
+      "icone": "📕‍🍲",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "recettes"
+    },
+    "livre_outils": {
+      "nom": "Livre « Outils & matériaux »",
+      "icone": "📕‍🛠️",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "outils"
+    },
+    "livre_mine": {
+      "nom": "Livre « Minerais & pêche »",
+      "icone": "📕‍⛏️",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "mine"
+    },
+    "livre_trouvailles": {
+      "nom": "Livre « Les trouvailles du naturaliste »",
+      "icone": "📕‍🔎",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "trouvailles"
+    },
+    "livre_poissons": {
+      "nom": "Livre « Les poissons »",
+      "icone": "📕‍🐟",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "poissons"
+    },
+    "livre_biomes": {
+      "nom": "Livre « Les paysages de l'île »",
+      "icone": "📕‍🗺️",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "biomes"
+    },
+    "livre_mecaniques": {
+      "nom": "Livre « Mécaniques de jeu »",
+      "icone": "📕‍⚙️",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "mecaniques"
+    },
+    "livre_famille": {
+      "nom": "Livre « Famille »",
+      "icone": "📕‍👪",
+      "prix": 18,
+      "mangeable": false,
+      "categorie": "matériau",
+      "rachetable": false,
+      "livre": "famille"
+    },
     "planche": { "nom": "Planche", "icone": "🪚‍🟧", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_pierre": { "nom": "Mur en pierre", "icone": "🧱‍🪨", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_fenetre": { "nom": "Fenêtre", "icone": "🪟", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -3203,6 +3347,27 @@ export const RAW_DATA = {
     "etoile_mer": { "nom": "Étoile de mer", "icone": "⭐‍🌊", "prix": 4, "mangeable": false, "categorie": "produit", "rachetable": false },
     "algues": { "nom": "Algues", "icone": "🌿‍🌊", "prix": 1, "mangeable": false, "categorie": "produit", "rachetable": false }
   },
+  "BIBLIOTHEQUE": {
+    "MEUBLES": ["meuble_bibliotheque", "meuble_bibliotheque_vitree"],
+    "LIVRES": {
+      "guides": { "objet": "livre_guides", "couleur": "#c8a040", "dos": "Guide" },
+      "port": { "objet": "livre_port", "couleur": "#2f5f8f", "dos": "Port" },
+      "village": { "objet": "livre_village", "couleur": "#3f8a5a", "dos": "Village" },
+      "batiments": { "objet": "livre_batiments", "couleur": "#8a4a2a", "dos": "Bâtir" },
+      "construction": { "objet": "livre_construction", "couleur": "#7a6a4a", "dos": "Chantier" },
+      "cultures": { "objet": "livre_cultures", "couleur": "#5a9a3a", "dos": "Cultures" },
+      "animaux": { "objet": "livre_animaux", "couleur": "#b07a40", "dos": "Bêtes" },
+      "ressources": { "objet": "livre_ressources", "couleur": "#9a8a5a", "dos": "Réserves" },
+      "recettes": { "objet": "livre_recettes", "couleur": "#b8402a", "dos": "Recettes" },
+      "outils": { "objet": "livre_outils", "couleur": "#5a5a6a", "dos": "Outils" },
+      "mine": { "objet": "livre_mine", "couleur": "#4a4a7a", "dos": "Mine" },
+      "trouvailles": { "objet": "livre_trouvailles", "couleur": "#6a8a7a", "dos": "Nature" },
+      "poissons": { "objet": "livre_poissons", "couleur": "#3a7aa0", "dos": "Poissons" },
+      "biomes": { "objet": "livre_biomes", "couleur": "#7a9a4a", "dos": "Paysages" },
+      "mecaniques": { "objet": "livre_mecaniques", "couleur": "#6a4a8a", "dos": "Règles" },
+      "famille": { "objet": "livre_famille", "couleur": "#c06a8a", "dos": "Famille" }
+    }
+  },
   "PLATS_RETIRES": {
     "ragout": { "nom": "Ragoût", "icone": "🍖‍🟥", "energie": 144, "prix": 36 },
     "poivrons_farcis": { "nom": "Poivrons farcis", "icone": "🫑‍🟥", "energie": 81, "prix": 26 },
@@ -3219,6 +3384,23 @@ export const RAW_DATA = {
     "RECETTES": {
       "planche": { "entrees": { "bois": 2 }, "sortie": { "planche": 1 }, "coefPrix": 145 },
       "papier": { "entrees": { "fibre": 3 }, "sortie": { "papier": 1 }, "coefPrix": 145 },
+      "livre_guides": { "entrees": { "papier": 3 }, "sortie": { "livre_guides": 1 }, "coefPrix": 145 },
+      "livre_port": { "entrees": { "papier": 3 }, "sortie": { "livre_port": 1 }, "coefPrix": 145 },
+      "livre_village": { "entrees": { "papier": 3 }, "sortie": { "livre_village": 1 }, "coefPrix": 145 },
+      "livre_batiments": { "entrees": { "papier": 3 }, "sortie": { "livre_batiments": 1 }, "coefPrix": 145 },
+      "livre_construction": { "entrees": { "papier": 3 }, "sortie": { "livre_construction": 1 }, "coefPrix": 145 },
+      "livre_cultures": { "entrees": { "papier": 3 }, "sortie": { "livre_cultures": 1 }, "coefPrix": 145 },
+      "livre_animaux": { "entrees": { "papier": 3 }, "sortie": { "livre_animaux": 1 }, "coefPrix": 145 },
+      "livre_ressources": { "entrees": { "papier": 3 }, "sortie": { "livre_ressources": 1 }, "coefPrix": 145 },
+      "livre_recettes": { "entrees": { "papier": 3 }, "sortie": { "livre_recettes": 1 }, "coefPrix": 145 },
+      "livre_outils": { "entrees": { "papier": 3 }, "sortie": { "livre_outils": 1 }, "coefPrix": 145 },
+      "livre_mine": { "entrees": { "papier": 3 }, "sortie": { "livre_mine": 1 }, "coefPrix": 145 },
+      "livre_trouvailles": { "entrees": { "papier": 3 }, "sortie": { "livre_trouvailles": 1 }, "coefPrix": 145 },
+      "livre_poissons": { "entrees": { "papier": 3 }, "sortie": { "livre_poissons": 1 }, "coefPrix": 145 },
+      "livre_biomes": { "entrees": { "papier": 3 }, "sortie": { "livre_biomes": 1 }, "coefPrix": 145 },
+      "livre_mecaniques": { "entrees": { "papier": 3 }, "sortie": { "livre_mecaniques": 1 }, "coefPrix": 145 },
+      "livre_famille": { "entrees": { "papier": 3 }, "sortie": { "livre_famille": 1 }, "coefPrix": 145 },
+      "meuble_bibliotheque": { "nom": "Bibliothèque étroite", "entrees": { "planche": 6 }, "sortie": { "meuble_bibliotheque": 1 }, "coefPrix": 145 },
       "mur_pierre": { "entrees": { "pierre": 4 }, "sortie": { "mur_pierre": 1 }, "coefPrix": 135 },
       "mur_fenetre": { "entrees": { "pierre": 3, "planche": 1 }, "sortie": { "mur_fenetre": 1 }, "coefPrix": 145 },
       "fenetre_ronde": { "entrees": { "pierre": 2, "planche": 1 }, "sortie": { "fenetre_ronde": 1 }, "coefPrix": 145 },

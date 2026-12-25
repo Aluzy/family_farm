@@ -4650,6 +4650,79 @@ DESSINS.update({
 })
 
 
+# ---------- les livres de la bibliothèque (data/items.json BIBLIOTHEQUE) ----------
+# Un livre par catégorie de l'encyclopédie : le même livre couché, vu de haut à 45° (le plat du dessus dans sa reliure
+# de cuir, le dos arrondi à gauche, la tranche des pages devant), un filet doré et l'emblème de sa catégorie au milieu
+# du plat (un petit motif d'or de 5 × 5).
+EMBLEMES = {
+    'rond': ('.###.', '#...#', '#.#.#', '#...#', '.###.'), 'ancre': ('..#..', '.###.', '..#..', '#.#.#', '.###.'),
+    'vague': ('.....', '.#..#', '#.##.', '.....', '#####'), 'maison': ('..#..', '.###.', '#####', '.#.#.', '.###.'),
+    'marteau': ('####.', '####.', '..#..', '..#..', '..#..'), 'epi': ('..#..', '.#.#.', '..#..', '.#.#.', '..#..'),
+    'fer': ('#...#', '#...#', '#...#', '.#.#.', '..#..'), 'caisse': ('#####', '#.#.#', '#####', '#.#.#', '#####'),
+    'bol': ('.#.#.', '.....', '#####', '.###.', '..#..'), 'cle': ('.##..', '#..#.', '.##..', '..#..', '..##.'),
+    'gemme': ('.###.', '#####', '.###.', '..#..', '.....'), 'loupe': ('.##..', '#..#.', '#..#.', '.##..', '....#'),
+    'poisson': ('.....', '.##.#', '#####', '.##.#', '.....'), 'mont': ('.....', '..#..', '.###.', '##.##', '#####'),
+    'roue': ('#.#.#', '.###.', '##.##', '.###.', '#.#.#'), 'coeur': ('.#.#.', '#####', '#####', '.###.', '..#..'),
+}
+
+
+def livre(couleur, embleme):
+    def d():
+        r, g, b = (int(couleur[i:i + 2], 16) for i in (1, 3, 5))
+        mix = lambda k, c: '#%02x%02x%02x' % tuple(round(v + (c[j] - v) * k) for j, v in enumerate((r, g, b)))  # noqa: E731
+        pal = rampe(mix(0.6, (20, 16, 40)), mix(0.38, (40, 24, 46)), mix(0.16, (40, 24, 46)), couleur,
+                    mix(0.22, (255, 220, 160)), mix(0.45, (255, 236, 190)), n=10)
+        t = Toile()
+        A, B, C, D = (4.5, 11.5), (21.5, 6.5), (27.5, 18.5), (10.5, 23.5)
+        e = 5.0
+        bas = lambda p: (p[0], p[1] + e)   # noqa: E731
+        # (le dos, à gauche : arrondi, la lumière sur son bord)
+        t.peindre(lambda x, y: ((-0.9 + 0.5 * ((y - A[1] - (x - A[0]) * (D[1] - A[1]) / (D[0] - A[0])) / e), 0.1)
+                               if dans_poly(x, y, [A, D, bas(D), bas(A)]) else None), pal, base=0.08, pente=0.95,
+                  taches=0.08, graine=700, lisere=False)
+        # (la tranche des pages, devant : crème, des lignes fines ; le plat de dessous, un liseré de cuir)
+        Dp, Cp = (D[0] + 0.6, D[1] + 0.8), (C[0] - 0.4, C[1] + 0.8)
+        t.peindre(lambda x, y: (0.15, 0.55) if dans_poly(x, y, [Dp, Cp, (Cp[0], Cp[1] + e - 1.8), (Dp[0], Dp[1] + e - 1.8)])
+                  else None, P_PAPIER, base=0.5, pente=0.5, taches=0.12, graine=701, lisere=False)
+        for k in range(1, 3):
+            for i in range(int(Cp[0] - Dp[0])):
+                x = Dp[0] + i + 0.5
+                y = Dp[1] + (x - Dp[0]) * (Cp[1] - Dp[1]) / (Cp[0] - Dp[0]) + k * 1.1
+                t.point(x, y, P_PAPIER, 0.45)
+        t.peindre(lambda x, y: (0.1, 0.7) if dans_poly(x, y, [(D[0], D[1] + e - 1.2), (C[0], C[1] + e - 1.2), bas(C), bas(D)])
+                  else None, pal, base=0.0, pente=0.6, taches=0.05, graine=702, lisere=False)
+        # (le plat du dessus)
+        t.peindre(lambda x, y: (-0.25 + 0.3 * (x - 16) / 12, -0.85 + 0.25 * (y - 15) / 9) if dans_poly(x, y, [A, B, C, D])
+                  else None, pal, base=-0.12, pente=0.8, taches=0.2, graine=703, lisere=False)
+        # (le filet doré, en retrait du bord du plat)
+        def vers(p, q, k):
+            return (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
+        cx, cy = (A[0] + B[0] + C[0] + D[0]) / 4, (A[1] + B[1] + C[1] + D[1]) / 4
+        coins = [vers(p, (cx, cy), 0.26) for p in (A, B, C, D)]
+        for (x1, y1), (x2, y2) in zip(coins, coins[1:] + coins[:1]):
+            n = int(max(abs(x2 - x1), abs(y2 - y1)) * 1.4) + 1
+            for i in range(n):
+                k = i / n
+                t.point(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, P_OR, 0.55)
+        # (l'emblème, au milieu du plat, un peu penché avec lui)
+        for j, ligne in enumerate(EMBLEMES[embleme]):
+            for i, c in enumerate(ligne):
+                if c == '#':
+                    x, y = cx - 2 + i + (j - 2) * 0.25, cy - 2 + j - (i - 2) * 0.28
+                    t.point(x, y, P_OR, 0.85 if i + j < 4 else 0.62)
+        return t.contour()
+    return d
+
+
+DESSINS.update({f'livre_{c}': livre(col, emb) for c, col, emb in (
+    ('guides', '#c8a040', 'rond'), ('port', '#2f5f8f', 'ancre'), ('village', '#3f8a5a', 'vague'),
+    ('batiments', '#8a4a2a', 'maison'), ('construction', '#7a6a4a', 'marteau'), ('cultures', '#5a9a3a', 'epi'),
+    ('animaux', '#b07a40', 'fer'), ('ressources', '#9a8a5a', 'caisse'), ('recettes', '#b8402a', 'bol'),
+    ('outils', '#5a5a6a', 'cle'), ('mine', '#4a4a7a', 'gemme'), ('trouvailles', '#6a8a7a', 'loupe'),
+    ('poissons', '#3a7aa0', 'poisson'), ('biomes', '#7a9a4a', 'mont'), ('mecaniques', '#6a4a8a', 'roue'),
+    ('famille', '#c06a8a', 'coeur'))})
+
+
 def icones_des_objets():
     """L'emoji de chaque objet du jeu, tel que le moteur le donne (data/items.json, data/crops.json…)."""
     code = "import('./js/engine/index.js').then(({ DATA }) => console.log(JSON.stringify(" \

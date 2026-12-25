@@ -4849,6 +4849,41 @@ span.famille-portrait { cursor: default; }
 .famille-actions { display: flex; justify-content: center; gap: 10px; margin: 8px 0 0; }
 .famille-lettre .alert { margin: 6px 0; text-align: center; }
 
+/* La bibliothèque (js/ui/bibliotheque.js ; scripts/ui/fenetres.py « la bibliothèque ») : la corniche (le titre), le
+   fond de noyer entre les montants, une étagère par rangée de quatre livres, la plinthe et ses pieds. Chaque dos est une
+   case de bibliotheque_livres.png (22 × 42, doublée) ; une place vide montre la poussière et, pâlie, l'icône du livre
+   qui manque. */
+.stage-window.cadre-bibliotheque {
+  --haut: url('../assets/ui/bibliotheque_haut.png'); --haut-h: 80px; --tete: 10px 14px 0 20px;
+  --corps: url('../assets/ui/bibliotheque_corps.png'); --corps-h: 48px;
+  --bas: url('../assets/ui/bibliotheque_bas.png'); --bas-h: 52px;
+}
+.stage-window.cadre-bibliotheque .window-head h2 { align-self: flex-start; margin-top: 4px; }
+.biblio-compte, .biblio-aide { margin: 0 6px 6px; text-align: center; color: #f4e4c4; text-shadow: 0 1px 0 #1a0e08; }
+.biblio-aide { margin: 6px 6px 0; font-size: 0.85rem; }
+.biblio-etageres { width: 304px; margin: 0 auto; }
+.biblio-etagere {
+  display: flex; align-items: flex-end; justify-content: space-evenly; height: 102px; box-sizing: border-box; padding: 0 6px 18px;
+  background: url('../assets/ui/bibliotheque_etagere.png') 0 100% / 304px 18px no-repeat; image-rendering: pixelated;
+}
+.biblio-dos, .biblio-place {
+  position: relative; flex: none; width: 44px; height: 84px; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: url('../assets/ui/bibliotheque_livres.png') calc(var(--i) * -44px) 0 / 748px 84px no-repeat; image-rendering: pixelated;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; padding-top: 18px;
+  transform: rotate(var(--penche, 0deg)); transform-origin: 50% 100%; cursor: pointer;
+}
+.biblio-place { background-position: -704px 0; cursor: default; }
+.biblio-dos:hover, .biblio-dos:focus-visible { transform: translateY(-6px) rotate(var(--penche, 0deg)); outline: none; filter: brightness(1.12); }
+.biblio-dos-icone, .biblio-place-icone { font-size: 14px; line-height: 16px; }
+.biblio-place-icone { opacity: 0.5; filter: grayscale(0.7); margin-top: 18px; }
+.biblio-dos-nom {
+  writing-mode: vertical-rl; transform: rotate(180deg); max-height: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 8px; line-height: 11px; letter-spacing: -0.3px; font-weight: 700; color: #ffeec4; text-shadow: 0 1px 0 #1a0e08, 1px 0 0 #1a0e08;
+}
+@media (prefers-reduced-motion: reduce) {
+  .biblio-dos:hover, .biblio-dos:focus-visible { transform: rotate(var(--penche, 0deg)); }
+}
+
 /* Le coffret d'échecs (js/ui/echecs.js ; scripts/ui/fenetres.py « le coffret d'échecs ») : le haut du couvercle et
    sa plaque de laiton (le titre), le velours du couvercle et ses alvéoles (les pièces prises), la charnière,
    l'échiquier de marqueterie dans le coffret d'acajou, la face du coffret et son fermoir. */

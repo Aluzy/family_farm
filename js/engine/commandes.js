@@ -225,6 +225,7 @@ import { ileDeLaPartie } from './ile/jeu.js';
 import { ileEnDonnees } from './ile/sauvegarde.js';
 import { JEUX_MJ, MODES_MJ } from './minijeux/salle.js';
 import { finirMinijeu, resultatValide } from './minijeux/gains.js';
+import { bibliothequePosee, rangerLivres } from './bibliotheque.js';
 import { monterPlace } from './ile/village.js';
 import { donnerAuVillage, reglerTaux } from './ile/economie.js';
 import { abandonnerProjet, avancerProjet, choisirProjet } from './ile/projets.js';
@@ -654,6 +655,11 @@ export const COMMANDES = {
   'frigo.ranger': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => moveToFridge(state, objet, quantite) },
   'frigo.sortir': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => moveFromFridge(state, objet, quantite) },
   'frigo.toutRanger': { args: {}, executer: (state) => moveAllToFridge(state) },
+  // (les livres de l'encyclopédie, docs/jeu.md § 10 : bibliotheque.js ; sans inverse, comme la fabrication)
+  'bibliotheque.ranger': {
+    args: {},
+    executer: (state) => (bibliothequePosee(state) ? { ok: true, livres: rangerLivres(state) } : fail('Pose d\'abord une bibliothèque.')),
+  },
   'frigo.acheter': { args: {}, executer: (state) => buildFridge(state) },
   'frigo.agrandir': { args: {}, executer: (state) => upgradeFridge(state) },
   'boite.deposer': { args: { objet: 'objet', quantite: 'quantite' }, executer: (state, { objet, quantite }) => deposerBoite(state, objet, quantite) },

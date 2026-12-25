@@ -38,6 +38,8 @@ import { renderFridgeCard, renderSerre, renderVerger } from './serre-verger-frig
 import { renderAteliers, renderMoulin, renderRecettes, renderStationFenetre } from './cuisine.js';
 import { membrePortraitHtml, persoHtml, renderFamille } from './famille.js';
 import { ARMOIRES, nouvelEssayage, renderArmoire } from './armoire.js';
+import { ouvrirBibliotheque, renderBibliotheque } from './bibliotheque.js';
+import { bibliothequePosee } from '../engine/bibliotheque.js';
 import { renderEchecs, reprendreEchecs } from './echecs.js';
 import { renderBillard, reprendreBillard } from './billard.js';
 import { ouvrirInstrument, renderGuitare, renderPiano } from './musique.js';
@@ -53,7 +55,6 @@ import { ouvrirGestionnaire, renderGestionnaire } from './gestionnaire.js';
 import { sortePosee } from '../engine/etage.js';
 import { renderAtelier } from './atelier.js';
 import { atelierConstruit } from '../engine/atelier.js';
-import { encyclopedieNouveautes } from './encyclopedie.js';
 import { couchages } from '../engine/blocs.js';
 import { farmTerrain } from '../engine/terrain.js';
 import { comptoirTabAOuvrir } from './comptoir.js';
@@ -344,6 +345,12 @@ export const STAGE_WINDOWS = {
     nom: 'Armoire', icone: DATA.OBJETS.meuble_armoire_chene.icone, ok: () => ARMOIRES.some((b) => sortePosee(state, b)), flottante: true, cadre: 'armoire',
     corps: () => renderArmoire(),
   },
+  // La bibliothèque (un appui sur une bibliothèque posée ; js/ui/bibliotheque.js) : ses étagères, un livre par
+  // catégorie de l'encyclopédie ; l'ouvrir y range les livres du sac.
+  bibliotheque: {
+    nom: 'Bibliothèque', icone: DATA.OBJETS.meuble_bibliotheque.icone, ok: () => bibliothequePosee(state), flottante: true, cadre: 'bibliotheque',
+    corps: () => renderBibliotheque(),
+  },
   // Les échecs (un appui sur une table d'échecs posée ; js/ui/echecs.js) : le coffret ouvert, une partie contre un
   // villageois.
   echecs: {
@@ -556,6 +563,7 @@ export function openStageWindow(id) {
   if (id === 'maison') id = maisonOuInstallations();
   if (id === 'maison') maisonTab = maisonTabChoisi;
   if (id === 'armoire' && stageWindow !== id) nouvelEssayage();
+  if (id === 'bibliotheque') ouvrirBibliotheque();
   if (id === 'echecs') reprendreEchecs();
   if (id === 'billard') reprendreBillard();
   if (id === 'guitare' || id === 'piano') ouvrirInstrument(id);
@@ -753,13 +761,6 @@ let menuClickBound = false;
 const MENU_ARROW = '<svg class="side-tab-arrow" viewBox="0 0 5 9" width="10" height="18" aria-hidden="true" shape-rendering="crispEdges">' +
   '<rect x="0" y="0" width="1" height="9"/><rect x="1" y="1" width="1" height="7"/><rect x="2" y="2" width="1" height="5"/><rect x="3" y="3" width="1" height="3"/><rect x="4" y="4" width="1" height="1"/></svg>';
 
-function encyclopedieBouton() {
-  const n = encyclopedieNouveautes();
-  const badge = n > 0 ? `<span class="nav-badge" aria-hidden="true">${n > 9 ? '9+' : n}</span>` : '';
-  const label = n > 0 ? `Encyclopédie (${n > 1 ? `${n} nouvelles pages` : '1 nouvelle page'})` : 'Encyclopédie';
-  return `<button type="button" class="nav-btn" data-action="encyclo-open" title="Encyclopédie" aria-label="${label}"><span class="nav-icon" aria-hidden="true">📖${badge}</span><span class="nav-label">Encyclopédie</span></button>`;
-}
-
 // Fiche 8 : la carte du monde (js/ui/carte-monde.js ; aussi la touche M et la boussole), avec la carte de
 // la ferme et son grand monde.
 function carteMondeBouton() {
@@ -840,8 +841,7 @@ export function renderTabbar() {
       villageoisBouton() +
       // (les amis, js/ui/amis.js : plus d'enveloppe sur l'écran)
       amisBouton() +
-      // L'Encyclopédie, un livre qui se remplit au fil de la partie (js/ui/encyclopedie.js)
-      encyclopedieBouton() +
+      // (l'Encyclopédie n'a plus de bouton : on lit les livres rangés dans une bibliothèque, js/ui/bibliotheque.js)
       // (fiche I7g : la chronique, à la place du carnet du récit d'avant)
       chroniqueBouton() +
       demandesBouton() +

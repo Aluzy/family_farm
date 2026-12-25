@@ -2625,6 +2625,203 @@ def ardoise_pictos():
     return t.save('ardoise_pictos.png')
 
 
+
+# ---------------------------------------------------------------- la bibliothèque (L1, « les étagères », js/ui/bibliotheque.js)
+BI_P = 24                 # la période du corps (le fond de lattes)
+BI_M = 10                 # les montants, de chaque côté (vus de face : leur chant)
+BI_LIVRE = (22, 42)       # une case de la planche des livres (le dos le plus haut : 42 rangées)
+# la reliure de chaque livre (data/items.json BIBLIOTHEQUE.LIVRES, dans l'ordre des catégories) : une rampe par cuir
+BI_CUIRS = ['#c8a040', '#2f5f8f', '#3f8a5a', '#8a4a2a', '#7a6a4a', '#5a9a3a', '#b07a40', '#9a8a5a',
+            '#b8402a', '#5a5a6a', '#4a4a7a', '#6a8a7a', '#3a7aa0', '#7a9a4a', '#6a4a8a', '#c06a8a']
+
+
+def hexa(c):
+    return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def cuir(c, s):
+    """La rampe d'un cuir de reliure : l'ombre glisse vers le froid, la lumière vers le chaud."""
+    r, g, b = hexa(c)
+    return rampe([(max(0, r // 5 - 4), max(0, g // 5 - 2), min(255, b // 4 + 10)),
+                  (r * 55 // 100, g * 55 // 100, b * 62 // 100), (r, g, b),
+                  (min(255, r + (255 - r) * 45 // 100 + 8), min(255, g + (255 - g) * 40 // 100), min(255, b + (255 - b) * 30 // 100)),
+                  (min(255, r + (255 - r) * 75 // 100 + 10), min(255, g + (255 - g) * 70 // 100), min(255, b + (255 - b) * 55 // 100))],
+                 110 + s % 7)
+
+
+def biblio_fond(t, y0, y1, oy, haut=0):
+    """Le dedans des étagères : le fond de noyer en lattes verticales, sombre, l'occlusion contre les montants (plus
+    forte à droite) ; les montants de chêne (le gauche dans la lumière, le droit dans l'ombre) ; périodique (BI_P)."""
+    lattes_v(t, BI_M, W - BI_M, y0, y1, NOYER, 13, 61, py=BI_P)
+    for y in range(y0, y1):
+        for x in range(BI_M, W - BI_M):
+            e = min(x - BI_M, (W - BI_M - 1 - x) * 0.6)
+            k = 0.3 + max(0, 1 - e / 14) * 0.36
+            if haut:
+                k += max(0, 1 - (y - y0) / haut) * 0.4
+            t.assombrit(x, y, min(0.85, k))
+        yy = (y - y0 + oy) % BI_P
+        for u in range(BI_M):
+            for gauche in (True, False):
+                x = u if gauche else W - 1 - u
+                v = u                                     # 0 : le bord extérieur
+                g = (0.66 if gauche else 0.42) + 0.04 * math.sin(yy * 2 * math.pi / BI_P + v * 0.8)
+                g += 0.04 * doux(v * 3, yy, 63 + gauche, 4, BI_P // 4) + 0.02 * bruit(x, yy, 64)
+                if v == 0:
+                    g += 0.14 if gauche else 0.04
+                elif v == 1:
+                    g -= 0.05
+                elif v in (4, 5):                         # une rainure dans le chant du montant
+                    g += -0.16 if v == 4 else 0.08
+                elif v == BI_M - 1:
+                    g -= 0.26                             # contre le fond
+                t.put(x, y, ton(CHENE[(v // 4 + (0 if gauche else 2)) % 4], g))
+                if not gauche:
+                    t.assombrit(x, y, 0.1)
+
+
+def bibliotheque_haut():
+    """La corniche (le titre s'y pose), le linteau, puis le haut du dedans ; l'ombre de la corniche."""
+    H, Y = 40, 28
+    t = Toile(W, H)
+    biblio_fond(t, Y, H, (Y - H) % BI_P, haut=9)
+    corniche(t, 0, 6, 18)
+    for y in range(24, Y):
+        for x in range(W):
+            g = 0.5 - 0.06 * (y - 24) + 0.03 * math.sin(x * 0.3 + 2 * doux(x, y, 65, 9)) + 0.02 * bruit(x, y, 66)
+            t.put(x, y, ton(CHENE[(x // 51) % 4], g))
+    for x in range(BI_M, W - BI_M):
+        t.assombrit(x, Y, 0.55)
+        t.assombrit(x, Y + 1, 0.3)
+    t.contour(cotes='hgd')
+    return t.save('bibliotheque_haut.png')
+
+
+def bibliotheque_corps():
+    t = Toile(W, BI_P)
+    biblio_fond(t, 0, BI_P, 0)
+    return t.save('bibliotheque_corps.png')
+
+
+def bibliotheque_bas():
+    """Le bas : la traverse de chêne sous la dernière étagère, la plinthe moulurée, les pieds à volute."""
+    H = 26
+    t = Toile(W, H)
+    biblio_fond(t, 0, 2, 0)
+    for y in range(2, 16):
+        for x in range(W):
+            g = 0.54 - 0.01 * (y - 2) + 0.04 * math.sin(x * 0.18 + 3 * doux(x, y, 67, 10)) + 0.02 * bruit(x, y, 68)
+            g += 0.05 * (1 - x / W)
+            if y == 2:
+                g = 0.84
+            elif y == 3:
+                g += 0.1
+            t.put(x, y, ton(CHENE[(x // 29) % 4], g))
+    # un panneau en léger creux au milieu de la traverse (l'ombre en haut et à gauche, la lumière en bas et à droite)
+    x0, x1, y0, y1 = 14, W - 14, 5, 14
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            g = 0.46 + 0.04 * math.sin(x * 0.12 + 3 * doux(x, y, 69, 12)) + 0.02 * bruit(x, y, 70)
+            if y == y0 or x == x0:
+                g = 0.24
+            elif y == y1 - 1 or x == x1 - 1:
+                g = 0.74
+            t.put(x, y, ton(CHENE[(x // 41) % 4], g))
+    profil = [0.86, 0.7, 0.5, 0.34, 0.46, 0.4, 0.2]
+    for i, g0 in enumerate(profil):
+        for x in range(W):
+            t.put(x, 16 + i, ton(CHENE[(x // 33) % 4], g0 + 0.03 * bruit(x, i, 71) + 0.04 * (1 - x / W)))
+    for cx in (9, W - 10):                               # les pieds : une volute courte sous la plinthe
+        for y in range(23, H):
+            for x in range(cx - 6, cx + 7):
+                dx, dy = x - cx, y - 23
+                if abs(dx) <= 6 - dy * 2:
+                    g = 0.6 - 0.07 * dx / 6 - 0.12 * dy
+                    t.put(x, y, ton(CHENE[1], g + 0.02 * bruit(x, y, 72)))
+    t.contour(cotes='bgd')
+    return t.save('bibliotheque_bas.png')
+
+
+def bibliotheque_etagere():
+    """Une étagère (sous chaque rangée de livres) : 152 × 9, son dessus raccourci (4 rangées, plus clair vers
+    l'avant), son chant (3 rangées), son ombre sur le fond (un voile)."""
+    w = 152
+    t = Toile(w, 9)
+    for y in range(7):
+        for x in range(w):
+            g = [0.42, 0.56, 0.66, 0.74, 0.86, 0.6, 0.34][y]
+            g += 0.03 * math.sin(x * 0.3 + 2 * doux(x, y, 73, 8)) + 0.02 * bruit(x, y, 74) + 0.06 * (1 - x / w)
+            t.put(x, y, ton(CHENE_CLAIR[(x // 39) % 4], g))
+            if y < 3:                                    # (le fond de l'étagère, dans l'ombre des livres)
+                t.assombrit(x, y, 0.3 - 0.1 * y)
+    for x in range(w):
+        t.put(x, 7, (10, 12, 30), 120)
+        t.put(x, 8, (10, 12, 30), 50)
+    return t.save('bibliotheque_etagere.png')
+
+
+def bibliotheque_livres():
+    """La planche des dos (une case de BI_LIVRE par livre, dans l'ordre de BI_CUIRS) : le dos arrondi (la gauche
+    éclairée, la droite dans l'ombre), sa coiffe et le haut des pages vus d'en haut, deux nerfs et deux filets dorés,
+    une pièce de titre plus sombre (le nom s'y écrit) ; chacun sa hauteur. Puis une case de plus : la place vide (la
+    poussière où le livre manque)."""
+    cw, ch = BI_LIVRE
+    t = Toile(cw * (len(BI_CUIRS) + 1), ch)
+    for i, c in enumerate(BI_CUIRS):
+        R = cuir(c, i)
+        h = ch - (0, 3, 1, 5, 2, 0, 4, 1, 3, 2, 0, 5, 1, 4, 2, 3)[i]
+        l = cw - 2 - (0, 2, 1, 0, 3, 1, 2, 0)[i % 8]
+        x0, y0 = i * cw + (cw - l) // 2, ch - h
+        for y in range(y0, ch):
+            v = y - y0
+            for u in range(l):
+                x = x0 + u
+                a = (u + 0.5) / l * 2 - 1                    # -1 : le bord gauche, 1 : le droit
+                if v < 3:                                    # la coiffe et le haut des pages, vus d'en haut
+                    if 1 <= u < l - 1 and v >= 1:
+                        g = 0.92 - 0.12 * (u / l) - 0.08 * (v - 1) + 0.03 * bruit(x, v, 75)
+                        t.put(x, y, ton(PAPIER, g))
+                        if u % 2 == 0:
+                            t.assombrit(x, y, 0.06)
+                    else:
+                        t.put(x, y, ton(R, 0.72 - 0.25 * max(0, a)))
+                    continue
+                g = 0.6 - 0.32 * a * abs(a) ** 0.3 + 0.03 * doux(u, v, 76 + i, 4) + 0.025 * bruit(x, v, 77)
+                if a < -0.55:
+                    g += 0.08
+                yb = ch - 1 - y
+                for n in (5, h - 9):                         # deux nerfs (un relief : le haut clair, le bas sombre)
+                    if v == n:
+                        g += 0.14
+                    elif v == n + 1:
+                        g -= 0.16
+                gold = v in (3, 4) or yb in (1, 2)
+                titre = 8 <= v <= h - 12 and 2 <= u < l - 2
+                if titre:                                    # la pièce de titre, un cuir plus sombre et son filet
+                    g -= 0.2
+                    if v in (8, h - 12) or u in (2, l - 3):
+                        gold = True
+                if gold:
+                    t.put(x, y, ton(LAITON, 0.78 - 0.34 * a + 0.04 * bruit(x, v, 78)))
+                else:
+                    t.put(x, y, ton(R, g))
+                if yb == 0:
+                    t.assombrit(x, y, 0.35)                  # le pied, contre l'étagère
+        # le contour d'un pixel, sombre, autour du livre
+        for y in range(y0, ch):
+            for x in (x0 - 1, x0 + l):
+                t.put(x, y, CONTOUR)
+        for x in range(x0, x0 + l):
+            t.put(x, y0 - 1, CONTOUR)
+    # la place vide : un voile de poussière sur l'étagère et la trace laissée sur le fond
+    x0 = len(BI_CUIRS) * cw
+    for y in range(4, ch):
+        for x in range(x0 + 2, x0 + cw - 2):
+            k = 0.10 + 0.06 * bruit(x, y, 79) + (0.08 if y > ch - 4 else 0)
+            t.put(x, y, (226, 214, 186), round(255 * k))
+    return t.save('bibliotheque_livres.png')
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     pieces = [
@@ -2658,6 +2855,9 @@ def main():
         ('ardoise_medailles', ardoise_medailles), ('ardoise_pictos', ardoise_pictos),
         ('piano_haut', piano_haut), ('piano_corps', piano_corps), ('piano_bas', piano_bas),
         ('piano_table', piano_table), ('piano_enfonce', lambda: piano_table(True)),
+        ('bibliotheque_haut', bibliotheque_haut), ('bibliotheque_corps', bibliotheque_corps),
+        ('bibliotheque_bas', bibliotheque_bas), ('bibliotheque_etagere', bibliotheque_etagere),
+        ('bibliotheque_livres', bibliotheque_livres),
     ]
     for nom, f in pieces:
         print(f'{nom} : {f()} couleurs')
