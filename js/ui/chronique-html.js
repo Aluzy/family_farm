@@ -84,6 +84,7 @@ export function renommerHtml(state, quoi, valeur, rang = 0, o = {}) {
       <button type="button" class="btn" data-action="noms-autre" data-quoi="${escapeHtml(quoi)}" data-rang="${escapeHtml(String(rang + 1))}"${id}${retour}${o.bapteme ? ' data-bapteme="1"' : ''}>🎲 Un autre nom</button>
       <button type="button" class="btn primary" data-action="noms-ok" data-quoi="${escapeHtml(quoi)}"${id}${retour} id="noms-ok">${o.bapteme ? 'Garder ce nom' : 'Nommer'}</button>
       ${o.bapteme ? '<button type="button" class="btn" data-action="close-modal" id="noms-retour">Plus tard</button>'
+    : o.retour === 'boite' ? `<button type="button" class="btn" data-action="foyer-village" data-boite="${escapeHtml(String(o.id))}" id="noms-retour">Retour</button>`
     : o.retour ? `<button type="button" class="btn" data-action="villageois-fiche" data-id="${escapeHtml(o.retour)}" id="noms-retour">Retour</button>`
       : '<button type="button" class="btn" data-action="chronique-open" id="noms-retour">Retour</button>'}
     </div>`;

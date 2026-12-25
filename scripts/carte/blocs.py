@@ -36,7 +36,7 @@
 #   47 à 49 : le four qui cuit (BLOCS_CARTE.feu) : ses flammes bougent, une image après
 #            l'autre (FLAMMES) ;
 #   50 à 65 : la barrière raccordée à ses voisines (BLOCS_CARTE.barrieres + masque) ;
-#   66 à 68 : la lanterne scintillante (BLOCS_CARTE.lanterne) : éteinte, puis allumée (deux
+#   66 à 68 : la lanterne scintillante (retirée du jeu ; ses cases restent, les suivantes gardent leur rang) : éteinte, puis allumée (deux
 #            images qui alternent, la nuit) ;
 #   69 et 70 : l'escalier, puis son haut vu de l'étage (BLOCS_CARTE.escalier, un essai).
 #   71 et 72 : la ruche, vide puis pleine (le miel se devine : BLOCS_CARTE.frames.ruche,

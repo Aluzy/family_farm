@@ -4,8 +4,7 @@
 # deux pans (le pan arrière raccourci, le faîte, le pan avant au soleil, le rebord et sa tranche), la planche du nom
 # (deux planches clouées : le dessus de la planche du haut vu d'en haut, chaque face son ton et son biseau, le joint, les
 # clous), un pied de pierres sèches autour de chaque poteau (chaque pierre son ton, son dessus clair) et des fleurs des
-# champs dans l'herbe. La planche est claire : la carte y écrit le nom du village en brun (js/carte/ferme/chantier.js
-# stepEnseignes ; BLOCS_CARTE.enseigne « village » : où, et sur quelle largeur) ; le nom n'est pas dessiné. Pas d'ombre
+# champs dans l'herbe. La planche est claire ; rien n'y est écrit. Pas d'ombre
 # portée (un bloc de la ferme : la scène peint celle du soleil).
 #
 #   python3 scripts/batiments/panneau_village.py                   écrit assets/meuble_panneau_village.png

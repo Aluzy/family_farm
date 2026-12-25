@@ -1,4 +1,4 @@
-# Tuiles d'eau animées : un fond peu profond (on y voit des cailloux, des rochers, des herbes),
+# Tuiles d'eau animées : un fond peu profond (on y voit des cailloux, des rochers, des rides de sable ; pas d'herbes),
 # un fond profond (sombre), les raccords en dégradé entre les deux, et l'écume qui bouge.
 #
 #   python3 scripts/carte/eau.py            écrit assets/eau.png et assets/eau.tsx
@@ -7,7 +7,7 @@
 #
 # La planche : 16 tuiles par rangée, IMAGES images d'animation l'une sous l'autre ; chaque image
 # fait deux rangées :
-#   rangée 0   le fond peu profond (8 variantes : nu, cailloux, rocher, herbes…), puis le fond
+#   rangée 0   le fond peu profond (8 variantes : nu, cailloux, rocher, sable…), puis le fond
 #              profond (8 variantes : nu, remous sombres) ;
 #   rangée 1   les raccords peu profond / profond, une tuile par combinaison de coins (« coins de
 #              Wang ») : la tuile n a du profond au coin haut-gauche si n & 8, haut-droit si n & 4,
@@ -35,7 +35,7 @@ DERIVE = T // IMAGES          # pixels de dérive de l'écume par image (un tour
 # Les tons, du peu profond au profond (le dégradé passe par les deux du milieu).
 TONS = [(76, 172, 214), (60, 146, 200), (46, 120, 184), (34, 96, 170)]
 GRAIN = {0: [(68, 162, 208), (86, 182, 220)], 3: [(28, 86, 158), (40, 104, 178)]}
-REMOUS = (24, 74, 142)
+REMOUS = (29, 85, 156)          # à peine plus sombre que le fond : une tache nette passerait pour des algues
 ECUME = (255, 255, 255)
 
 
@@ -79,17 +79,19 @@ def rocher(tuile, cx, cy, r):
                 sous_l_eau(tuile, x, y, (20, 60, 90), 0.3)         # ombre sous le rocher
 
 
-def herbes(tuile, x0, y0, rng):
-    for k in range(rng.randint(3, 4)):
-        x = x0 + k * 2 - 2 + rng.randint(0, 1)
-        h = rng.randint(4, 7)
-        for t in range(h):
-            xx = x + (1 if t > h // 2 and k % 2 else 0) - (1 if t > h // 2 and not k % 2 else 0)
-            sous_l_eau(tuile, xx, y0 - t, (60, 150, 80) if t < h - 1 else (110, 190, 100), 0.38)
+def rides_de_sable(tuile, x0, y0):
+    """Des rides de sable vues à travers l'eau : trois traits clairs, leur creux dessous."""
+    for k in range(3):
+        long = (6, 7, 5)[k]
+        x, y = x0 - 3 + (0, 2, -1)[k], y0 - 3 + k * 3
+        for t in range(long):
+            yy = y - (1 if 0 < t < long - 1 else 0)
+            sous_l_eau(tuile, x + t, yy, (196, 226, 230), 0.34 if 0 < t < long - 1 else 0.2)
+            sous_l_eau(tuile, x + t, yy + 1, (40, 110, 160), 0.14)
 
 
 def peu_profond(n):
-    """Variante n du fond peu profond : nue, cailloux, rocher, herbes, ou un peu de tout."""
+    """Variante n du fond peu profond : nue, cailloux, rocher, rides de sable, ou un peu de tout."""
     rng = random.Random(100 + n)
     tuile = fond(0, 200 + n)
     if n in (1, 5, 7):
@@ -98,10 +100,9 @@ def peu_profond(n):
     if n in (2, 6):
         rocher(tuile, rng.uniform(6, 10), rng.uniform(6, 9), rng.uniform(2.6, 3.6))
     if n in (3, 6, 7):
-        herbes(tuile, rng.randint(4, 11), rng.randint(10, 13), rng)
+        rides_de_sable(tuile, rng.randint(6, 9), rng.randint(6, 10))
     if n == 4:
-        herbes(tuile, 4, 12, rng)
-        herbes(tuile, 11, 9, rng)
+        rides_de_sable(tuile, 7, 8)
     return tuile
 
 

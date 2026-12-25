@@ -659,14 +659,6 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
-     "id": "lanterne",
-     "terme": "Lanterne scintillante",
-     "decouverte": [
-      "objet:lanterne",
-      "objet:champignon_lumineux"
-     ]
-    },
-    {
      "id": "candelabre",
      "terme": "Réverbère",
      "decouverte": [

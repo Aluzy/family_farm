@@ -123,6 +123,7 @@
         L.spritesheet(F.C.BLOCS_CARTE.guirlandes.key, v(F.C.BLOCS_CARTE.guirlandes.file), F.C.BLOCS_CARTE.guirlandes.frame);
         L.spritesheet(F.C.BLOCS_CARTE.cheminee.key, v(F.C.BLOCS_CARTE.cheminee.file), F.C.BLOCS_CARTE.cheminee.frame);
         L.spritesheet(F.C.BLOCS_CARTE.fontaine.key, v(F.C.BLOCS_CARTE.fontaine.file), F.C.BLOCS_CARTE.fontaine.frame);
+        for (const f of Object.values(F.C.BLOCS_CARTE.fontaine.fins)) L.spritesheet(f.key, v(f.file), f.frame);
         L.spritesheet(F.C.BLOCS_CARTE.ornement.key, v(F.C.BLOCS_CARTE.ornement.file), F.C.BLOCS_CARTE.ornement.frame);
         L.spritesheet(F.C.BLOCS_CARTE.sapin.key, v(F.C.BLOCS_CARTE.sapin.file), F.C.BLOCS_CARTE.sapin.frame);
         L.spritesheet(F.C.BLOCS_CARTE.citrouilles.key, v(F.C.BLOCS_CARTE.citrouilles.file), F.C.BLOCS_CARTE.citrouilles.frame);
@@ -190,13 +191,14 @@
         if (this.tardLance) return;
         this.tardLance = true;
         const L = this.load;
-        const A = K.atlas;
-        for (const name of MEUBLES) A.image(this, 'meuble_' + name, 'meuble_' + name + '.png', v);
-        for (const name of F.C.BLOCS_CARTE.hd.meubles) L.image('meuble_' + name + '_hd', v('meublehd_' + name + '.png'));   // (leurs versions fines, hors des atlas)
+        // (`meuble` : sa version fine, si l'atlas l'a : meublehd_<dessin>.png, à la même clé ; chantier.js meubleHd)
+        const A = K.atlas, fins = global.CarteAtlas.cases;
+        const meuble = (nom) => A.image(this, 'meuble_' + nom, (fins[`meublehd_${nom}.png`] ? 'meublehd_' : 'meuble_') + nom + '.png', v);
+        for (const name of MEUBLES) meuble(name);
         // (les meubles tournés : de dos, de profil)
-        for (const name of MEUBLES_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue, 'meuble_' + name + vue + '.png', v);
-        for (const name of LITS) A.image(this, 'meuble_' + name + '_drap', 'meuble_' + name + '_drap.png', v);
-        for (const name of LITS_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue + '_drap', 'meuble_' + name + vue + '_drap.png', v);
+        for (const name of MEUBLES_SENS) for (const vue of ['_dos', '_cote']) meuble(name + vue);
+        for (const name of LITS) meuble(name + '_drap');
+        for (const name of LITS_SENS) for (const vue of ['_dos', '_cote']) meuble(name + vue + '_drap');
         // (les bacs à fleurs : une planche, découpée en une image par état, BACS)
         A.image(this, BACS.key, BACS.file, v);
         L.once('complete', () => {
@@ -423,18 +425,6 @@
               this.ctx.bridge.act('bloc-pipette', { case: hb.bati });
             }, LONG_PRESS_MS);
           }
-        }
-        // Appui maintenu sur le silo (hors du mode Construire) : le mode Construire, un bloc de
-        // silo en main, pour l'agrandir (js/ui/chantier.js).
-        if (!this.drag.labour && !this.drag.fort && !(this.ctx.lastModel && this.ctx.lastModel.bati) && this.siloAt(wp.x, wp.y)) {
-          const d = this.drag;
-          d.holdTimer = setTimeout(() => {
-            if (this.drag !== d || d.moved) return;
-            d.held = true;
-            this.setHover(null);
-            K.vibre('houe');
-            this.ctx.bridge.act('silo-agrandir', {});
-          }, LONG_PRESS_MS);
         }
         // Fiche 21 : appui maintenu sur une parcelle (sans outil en main) : la fenêtre de sa zone,
         // à la ligne de cette parcelle (toutes les parcelles, Planter partout, Arroser tout,
@@ -722,7 +712,7 @@
           { nom: 'brouillard', cadence: img, actif: () => !!this.stepBrouillard, pas: (I) => this.stepBrouillard(I.time, I.delta) },   // (le brouillard du grand monde : brouillard.js)
           { nom: 'boussole', cadence: img, actif: () => !!this.stepBoussole, pas: () => this.stepBoussole() },   // (la boussole : boussole.js)
           { nom: 'bulleDidacticiel', cadence: 10, pas: () => this.stepBulleDidacticiel() },     // (la bulle du didacticiel sur le personnage : camera.js)
-          { nom: 'etiquettes', cadence: img, pas: () => { this.placeLabels(); this.placePiles(); this.placeGain(); this.placeGainAide(); this.stepAide(); } },
+          { nom: 'etiquettes', cadence: img, pas: () => { this.placeLabels(); this.placePiles(); this.placeGain(); this.placeGainAide(); this.stepAide(); this.placeMeuble(); } },
           { nom: 'vuePage', cadence: 10, pas: () => this.reportView() },                        // (ce que la page affiche selon la vue : camera.js)
           // La cadence (fiche 25, js/carte/jeu.js) : le plafond d'images par seconde, revu à chaque image (60 sur un
           // écran rapide, 30 en économie).
@@ -1087,7 +1077,12 @@
           if (lit !== null) return { lit };
         }
         // (à l'étage : une station posée là, sa fenêtre, js/carte/ferme/etage.js)
-        if (this.niveau) { const st = !hoeing && this.stationEtageAt ? this.stationEtageAt(wx, wy) : null; return st ? { window: st } : null; }
+        if (this.niveau) {
+          const siege = !hoeing && this.siegeAt && !(this.ctx.lastModel && this.ctx.lastModel.bati) ? this.siegeAt(wx, wy) : null;
+          if (siege) return { siege };
+          const st = !hoeing && this.stationEtageAt ? this.stationEtageAt(wx, wy) : null;
+          return st ? { window: st } : null;
+        }
         // pendant un repas avec des invités : la table, pour servir ; une chaise, un banc : s'y asseoir
         // (js/carte/ferme/sieges.js ; pas en mode Construire)
         if (!hoeing && !(this.ctx.lastModel && this.ctx.lastModel.bati)) {
@@ -1290,8 +1285,9 @@
         // assis (js/carte/ferme/sieges.js) : un appui ailleurs le relève (pas sur un siège, la table du repas,
         // un invité : il reste à table)
         if (this.fermier && this.fermier.assis && this.fermier.assis() && !(hit && (hit.siege || hit.tableRepas || hit.invite))) this.fermier.lever();
+        this.direMeuble(wx, wy, hit);   // (un meuble : son nom, bulle-meuble.js)
         if (hit && hit.dormeur) { this.ctx.bridge.act('lit-reveil', {}); return; }
-        if (hit && hit.siege) { this.asseoirSur(hit.siege); return; }
+        if (hit && hit.siege) { this.asseoirSur(hit.siege, wx, wy); return; }
         if (hit && hit.tableRepas) {
           const G = this.invitesVus;
           if (this.ctx.bridge.invites) this.ctx.bridge.invites('table', { terrasse: !!(G && G.table && G.table.terrasse) });

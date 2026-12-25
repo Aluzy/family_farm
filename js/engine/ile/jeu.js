@@ -15,6 +15,7 @@ import { BIOMES, ILE, SOL_BIOME } from './reglages.js';
 import { depuisSauvegarde, versSauvegarde } from './sauvegarde.js';
 import { auLarge, casesChangeesDepuis, estEau, indice, noterCaseChangee, retirerObjet, retirerSemis } from './vie.js';
 import { poserPlageDuTour, semerAjoutsDeLaPlage } from './plage.js';
+import { degagerLeRivage } from './rivage.js';
 import { herbesParCase, toutesLesTouffes, touffesVisibles } from './herbes.js';
 
 const P = () => DATA.ILE.PARTIE;
@@ -51,6 +52,11 @@ export function ileDeLaPartie(state) {
     if (!ile.cocotiers) {
       semerAjoutsDeLaPlage(ile, state);
       ile.cocotiers = true;
+    }
+    // (une île d'avant le rivage dégagé : ses arbres de la plage et ses plantes au bord de la mer s'en vont, une fois)
+    if (!ile.rivage) {
+      degagerLeRivage(ile);
+      ile.rivage = true;
     }
   }
   return ile;

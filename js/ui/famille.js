@@ -54,10 +54,10 @@ function helpToggleHtml(id, label) {
 function taillesPortraits() {
   const r = window.devicePixelRatio || 1, root = document.documentElement.style;
   for (const t of [40, 48, 64]) root.setProperty(`--portrait-${t}`, `${(Math.max(1, Math.round((t * r) / 32)) * 32) / r}px`);
-  // la taille d'un pixel des dessins de la carte du joueur (assets/hud) : environ 2 px CSS
-  root.setProperty('--hud-px', `${Math.max(1, Math.round(2 * r)) / r}px`);
-  // (la carte du joueur, en haut à gauche, un quart plus petite : environ 1,5 px CSS)
-  root.setProperty('--hud-px-carte', `${Math.max(1, Math.round(1.5 * r)) / r}px`);
+  // la taille d'un pixel des dessins des enseignes du haut (assets/hud) : environ 2 px CSS, un peu moins sur un écran
+  // trop étroit pour les deux (112 et 66 pixels d'art, leurs marges)
+  const hud = window.innerWidth < 376 ? Math.floor((window.innerWidth * r) / 188) : Math.round(2 * r);
+  root.setProperty('--hud-px', `${Math.max(1, hud) / r}px`);
   // (fiche 11 : le membre en pied de sa fiche, environ 4 px CSS par pixel du dessin, 3 sur un petit écran)
   const k = window.innerWidth < 380 ? 3 : 4;
   root.setProperty('--fiche-px', `${Math.max(1, Math.round(k * r)) / r}px`);

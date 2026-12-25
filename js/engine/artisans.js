@@ -1366,15 +1366,15 @@ export function artisansNuit(state) {
 
 /* ---------- l'enseigne : ses lettres ---------- */
 
-// Les lettres de l'enseigne du commerce `c` : la couleur choisie (I8a : couleursEnseigne, que le palier « Un village où il
-// fait bon vivre » débloque), ou null (celle de l'enseigne). → '#rrggbb' ou null.
+// Les lettres du nom du commerce `c`, dans sa fenêtre : la couleur choisie (I8a : couleursEnseigne, que le palier « Un village où il
+// fait bon vivre » débloque), ou null (celle du titre). → '#rrggbb' ou null.
 export function lettresCommerce(state, c) {
   if (!c || typeof c.lettres !== 'string') return null;
   const L = couleursEnseigne(state).find((x) => x.id === c.lettres);
   return L ? L.texte : null;
 }
 
-// Le joueur choisit les lettres de l'enseigne du commerce `id` (`lettres` : l'id d'une couleur débloquée, ou null :
+// Le joueur choisit les lettres du nom du commerce `id` (`lettres` : l'id d'une couleur débloquée, ou null :
 // celles d'origine). → { ok, lettres } ou un refus.
 export function choisirLettres(state, id, lettres = null) {
   const c = commerceDe(state, id);

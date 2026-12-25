@@ -27,6 +27,7 @@ import { formeIle, humidite, relief } from './ile/forme.js';
 import { lacs } from './ile/lacs.js';
 import { quotasEspeces, roches, vegetation } from './ile/pousse.js';
 import { REGLAGES } from './ile/reglages.js';
+import { rivageDegage } from './ile/rivage.js';
 import { ileDuChantier } from './ile/vie.js';
 
 export { BIOME, BIOMES, GENRES, ILE, SOL, SOL_BIOME, SOL_EAU, SOLS } from './ile/reglages.js';
@@ -92,6 +93,7 @@ export const ETAPES = Object.freeze([
   'roches',
   'vegetation',
   'plageDuTour',
+  'rivageDegage',
   'quotasEspeces',
 ]);
 
@@ -107,6 +109,7 @@ const FAIRE = {
   roches,
   quotasEspeces,
   plageDuTour,
+  rivageDegage,
 };
 
 /**

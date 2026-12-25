@@ -154,7 +154,7 @@ main {
 }
 
 /* Menu latéral rabattable, à gauche (il remplace le menu du bas) : les icônes les unes
-   au-dessus des autres, dans le cadre bois des cartes flottantes. Fermé, il glisse hors de
+   au-dessus des autres, sur des planches, comme les enseignes du haut (scripts/ui/hud_bois.py). Fermé, il glisse hors de
    l'écran et n'en dépasse que sa languette (triangle en pixel art pointé vers la droite). */
 
 .side-menu {
@@ -175,11 +175,12 @@ main {
   flex-direction: column;
   gap: 2px;
   padding: 6px 6px 6px calc(6px + env(safe-area-inset-left));
-  background: rgba(var(--wood-bg-rgb), 0.82);
-  border: 3px solid var(--color-earth);
+  background: url('../assets/hud/bois_menu.png') repeat-y 100% 0 / 68px 126px;
+  image-rendering: pixelated;
+  border: 2px solid #140a06;
   border-left: 0;
-  border-radius: 0 8px 8px 0;
-  box-shadow: inset 0 0 0 2px var(--wood-glow), 0 2px 6px rgba(0, 0, 0, 0.3);
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 0 2px 0 rgba(255, 236, 190, 0.35), inset 0 -4px 0 rgba(10, 12, 30, 0.35), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .side-menu:not(.open) .bottom-nav { visibility: hidden; transition: visibility 0s 0.2s; }
 
@@ -198,7 +199,7 @@ main {
   font: inherit;
   cursor: pointer;
 }
-.nav-btn.active { background: rgba(var(--color-earth-rgb), 0.22); border-color: var(--color-earth); }
+.nav-btn.active { background: rgba(255, 240, 208, 0.35); border-color: #3e241a; }
 .nav-btn:active { transform: translateY(1px); }
 .nav-icon { position: relative; font-size: 1.6rem; line-height: 1; }
 .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* icônes seules : le nom est dans l'infobulle */
@@ -207,20 +208,19 @@ main {
 .side-tab {
   position: relative;
   width: var(--menu-tab);
-  height: 56px;
+  height: 60px;
   margin-left: -3px; /* recouvre la bordure du menu : un seul cadre */
   padding: 0;
+  border: 0;
   display: grid;
   place-items: center;
-  background: rgba(var(--wood-bg-rgb), 0.88);
-  border: 3px solid var(--color-earth);
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
-  box-shadow: inset -2px 0 0 var(--wood-glow), 2px 2px 4px rgba(0, 0, 0, 0.3);
+  background: url('../assets/hud/bois_languette.png') no-repeat 100% 0 / 26px 60px;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.3));
   cursor: pointer;
 }
 .side-tab::after { content: ""; position: absolute; inset: -6px -16px -6px 0; } /* zone d'appui de 44 px environ */
-.side-tab-arrow { fill: #4a2c5b; transition: transform 0.2s; }
+.side-tab-arrow { fill: #fff0d0; filter: drop-shadow(1px 0 #3e241a) drop-shadow(-1px 0 #3e241a) drop-shadow(0 1px #3e241a) drop-shadow(0 -1px #3e241a); transition: transform 0.2s; }
 .side-menu.open .side-tab-arrow { transform: scaleX(-1); } /* ouvert : le triangle montre le sens de la fermeture */
 .side-tab:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
 .side-tab-badge {
@@ -1605,7 +1605,7 @@ body .didac-bulle:not(.haut):not(.reduite) { bottom: calc(76px + env(safe-area-i
 .didac-chevron { flex: none; color: var(--color-earth); }
 .didac-compteurs {
   position: fixed;
-  top: calc(140px + env(safe-area-inset-top));
+  top: calc(8px + 62 * var(--hud-px, 2px) + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   z-index: var(--z-hud);
   display: flex;
@@ -1631,7 +1631,7 @@ body .didac-bulle:not(.haut):not(.reduite) { bottom: calc(76px + env(safe-area-i
    latéral), et la bulle de « Montre-moi » (celle du didacticiel : .didac-bulle) */
 .obj-carnet {
   position: fixed;
-  top: calc(140px + env(safe-area-inset-top));
+  top: calc(8px + 62 * var(--hud-px, 2px) + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   z-index: var(--z-hud);
   width: min(360px, calc(100vw - 16px));
@@ -2473,115 +2473,94 @@ main .ancre { scroll-margin-top: 150px; }
 /* FLU-11 : ce qui manque pour une action groupée, écrit sous les boutons */
 .group-note { flex: 1 0 100%; color: var(--danger); font-weight: 600; }
 
-/* ---------- Carte flottante en haut à droite : la lune, le jour, l'heure ----------
-   Sur tous les écrans, au-dessus de la carte de la ferme et sous les fenêtres (window-layer,
-   modal-root). En pixel art (assets/hud), à la taille --hp de la carte du joueur : le hublot
-   (40 × 40 : son anneau de bois, sur le ciel de l'heure, --ciel1 à --ciel3 ses trois bandes, et
-   les étoiles, à --etoiles d'opacité) et la lune dedans (21 × 21, 14 cases de lunes.png, --lf sa
-   case) ; dessous, le bandeau beige du jour et du mois (ruban.png : ses bouts entaillés, le
-   milieu qui s'étire), à cheval sur le bas du hublot ; la plaque de l'heure en haut à gauche. */
+/* ---------- Carte flottante en haut à droite : la lune, l'heure, le jour ----------
+   Sur tous les écrans, au-dessus de la carte de la ferme et sous les fenêtres (window-layer, modal-root). Une enseigne
+   de bois pendue en haut de l'écran (assets/hud/bois_*.png, scripts/ui/hud_bois.py), 66 × 62 pixels d'art de --hp : le
+   grand hublot (43 × 43) au milieu, sur le ciel de l'heure (--ciel1 à --ciel3 ses trois bandes, les étoiles à --etoiles
+   d'opacité), la lune du jour dedans (31 × 31 ; 14 cases, --lf la sienne) et son cercle de laiton (14 cases : les jours
+   de la lunaison) ; dessous, l'heure, puis le jour et le mois, à même le bois. */
 .hud {
   --hp: var(--hud-px, 2px);
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top));
-  right: calc(8px + env(safe-area-inset-right));
+  top: env(safe-area-inset-top);
+  right: calc(3 * var(--hp) + env(safe-area-inset-right));
   z-index: var(--z-hud);
   pointer-events: none;
   transition: opacity 0.2s;
 }
 .hud-cadran {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: relative;
+  display: block;
+  width: calc(66 * var(--hp));
+  height: calc(62 * var(--hp));
   padding: 0;
   border: 0;
-  background: none;
-  font: inherit;
-  color: var(--wood-ink);
+  background: url('../assets/hud/bois_lune.png') no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
   cursor: pointer;
   pointer-events: auto;
 }
 .hud-cadran:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; border-radius: 6px; }
 .hud-hublot {
-  position: relative;
-  display: block;
-  width: calc(40 * var(--hp));
-  height: calc(40 * var(--hp));
+  position: absolute;
+  left: calc(12 * var(--hp));
+  top: 0;
+  width: calc(43 * var(--hp));
+  height: calc(43 * var(--hp));
   image-rendering: pixelated;
 }
-/* l'anneau par-dessus le ciel et la lune ; le ciel déborde un peu sous l'anneau (son bord
-   arrondi n'est pas en pixels) */
-.hud-hublot::after,
+/* (le ciel déborde un peu sous le cercle : son bord arrondi n'est pas en pixels) */
 .hud-ciel,
-.hud-etoiles {
-  content: '';
+.hud-etoiles,
+.hud-cercle {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.hud-hublot::after { background: url('../assets/hud/hublot.png') no-repeat 0 0 / 100% 100%; }
+.hud-cercle { background: url('../assets/hud/bois_hublot.png') no-repeat calc(var(--lf) * -43 * var(--hp)) 0 / calc(602 * var(--hp)) 100%; }
 .hud-ciel {
-  clip-path: circle(calc(17 * var(--hp)) at 50% 50%);
-  background: linear-gradient(var(--ciel1) calc(13 * var(--hp)), var(--ciel2) 0 calc(26 * var(--hp)), var(--ciel3) 0);
+  clip-path: circle(calc(19 * var(--hp)) at 50% 50%);
+  background: linear-gradient(var(--ciel1) calc(14 * var(--hp)), var(--ciel2) 0 calc(28 * var(--hp)), var(--ciel3) 0);
 }
 .hud-etoiles {
-  background: url('../assets/hud/etoiles.png') no-repeat 0 0 / 100% 100%;
+  background: url('../assets/hud/etoiles.png') no-repeat 50% 50% / calc(40 * var(--hp)) calc(40 * var(--hp));
   opacity: var(--etoiles, 1);
   transition: opacity 1s;
 }
 .hud-lune {
   position: absolute;
-  left: calc(10 * var(--hp));
-  top: calc(10 * var(--hp));
-  width: calc(21 * var(--hp));
-  height: calc(21 * var(--hp));
-  background: url('../assets/hud/lunes.png') no-repeat;
-  background-size: calc(294 * var(--hp)) 100%;
-  background-position: calc(var(--lf) * -21 * var(--hp)) 0;
-  image-rendering: pixelated;
+  left: calc(6 * var(--hp));
+  top: calc(6 * var(--hp));
+  width: calc(31 * var(--hp));
+  height: calc(31 * var(--hp));
+  background: url('../assets/hud/bois_lunes.png') no-repeat calc(var(--lf) * -31 * var(--hp)) 0 / calc(434 * var(--hp)) 100%;
 }
-/* le bandeau : 12 px de haut, ses bouts de 5 px ; il ne s'étire qu'en largeur */
-.hud-ruban {
-  position: relative;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: calc(12 * var(--hp));
-  margin-top: calc(-5 * var(--hp));
-  padding: 0 var(--hp) var(--hp);
-  border-style: solid;
-  border-width: 0 calc(5 * var(--hp));
-  border-color: transparent;
-  border-image: url('../assets/hud/ruban.png') 0 5 fill / 0 calc(5 * var(--hp)) stretch;
-  image-rendering: pixelated;
-  gap: 0.3em;
+/* l'écriture sur le bois : crème, cernée de brun */
+.hud-heure,
+.hud-ruban,
+.hud-montant {
+  color: #fff0d0;
+  font-family: 'Ferme Dialogue', var(--font-body, sans-serif);
+  font-size-adjust: none;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   white-space: nowrap;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #331f3f;
-  font-variant-numeric: tabular-nums;
+  --b: 1px;
+  text-shadow: var(--b) 0 #3e241a, calc(-1 * var(--b)) 0 #3e241a, 0 var(--b) #3e241a, 0 calc(-1 * var(--b)) #3e241a,
+    var(--b) var(--b) #3e241a, calc(-1 * var(--b)) var(--b) #3e241a, var(--b) calc(-1 * var(--b)) #3e241a, calc(-1 * var(--b)) calc(-1 * var(--b)) #3e241a;
 }
-.hud-day { white-space: nowrap; }
-.hud-month { font-weight: 600; }
-/* l'heure : sa plaque à liseré de bois, en haut à gauche du hublot (un peu sur son anneau), dans la
-   police de la date, à distance du bord */
-.hud-heure {
+.hud-heure,
+.hud-ruban {
   position: absolute;
-  right: calc(26 * var(--hp));
-  top: calc(1 * var(--hp));
-  z-index: 1;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  padding: 0 calc(3 * var(--hp));
-  border: calc(3 * var(--hp)) solid transparent;
-  border-image: url('../assets/hud/heure.png') 3 fill / calc(3 * var(--hp)) stretch;
-  image-rendering: pixelated;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #331f3f;
-  font-variant-numeric: tabular-nums;
+  justify-content: center;
 }
+.hud-heure { top: calc(42 * var(--hp)); height: calc(9 * var(--hp)); font-size: calc(8 * var(--hp)); }
+.hud-ruban { top: calc(51 * var(--hp)); height: calc(8 * var(--hp)); font-size: calc(5.5 * var(--hp)); gap: 0.3em; }
 
 /* ---------- Calendrier lunaire (fenêtre) ---------- */
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 4px 0; }
@@ -2625,7 +2604,7 @@ button.cal-day:hover, button.cal-day:focus-visible { background: #dbc5e7; box-sh
 .evt-groupe { display: flex; flex-direction: column; gap: 4px; border: 0; margin: 0; padding: 0; }
 .evt-groupe legend { font-weight: 700; padding: 0; margin-bottom: 2px; }
 .evt-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; }
-.evt-invite .muted, .repas-gouts { font-size: 0.85rem; }
+.repas-gouts { font-size: 0.85rem; }
 .evt-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .repas-plats { display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow-y: auto; }
 .cal-phases { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -2703,25 +2682,17 @@ body:not(.has-stage) main { padding-top: calc(var(--player-h, 110px) + 16px + en
 @media (prefers-reduced-motion: reduce) { .stage-gain.fade { transition-duration: 0.4s; } }
 
 /* ---------- Carte du joueur, en haut à gauche (remplace le bandeau du haut) ----------
-   En pixel art (assets/hud, scripts/icones/hud.py) : --hp est la taille d'un pixel des dessins,
-   un nombre entier de pixels de l'écran (--hud-px, réglé par js/ui/famille.js). Le portrait dans
-   son médaillon rond (l'anneau doré de l'XP : une case de portrait.png), la grande étoile du
-   niveau en bas à gauche ; autour, le deuxième anneau des trois jauges ; à droite, l'argent. La
-   carte est un quart plus petite que le hublot (--hud-px-carte, environ 1,5 px). La pastille est
-   découpée en 9 (border-image). */
+   Une enseigne de bois pendue en haut de l'écran (assets/hud/bois_*.png, scripts/ui/hud_bois.py), à la même taille que
+   celle de droite : --hp, un pixel des dessins, un nombre entier de pixels de l'écran (--hud-px, réglé par js/ui/famille.js).
+   112 × 51 pixels d'art : la fenêtre du portrait, l'étoile du niveau et la barre de l'XP, les trois jauges ; dessous,
+   pendue à l'enseigne, la planchette de l'argent. */
 .player-card {
-  --hp: var(--hud-px-carte, 1.5px);
+  --hp: var(--hud-px, 2px);
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top));
-  left: calc(8px + env(safe-area-inset-left));
+  top: env(safe-area-inset-top);
+  left: calc(3 * var(--hp) + env(safe-area-inset-left));
   z-index: var(--z-hud);
-  display: flex;
-  align-items: flex-start;
-  gap: calc(9 * var(--hp));
   color: var(--wood-ink);
-  font-weight: 700;
-  font-size: 0.78rem;
-  line-height: 1.1;
   transition: opacity 0.2s;
 }
 .player-card button {
@@ -2735,47 +2706,34 @@ body:not(.has-stage) main { padding-top: calc(var(--player-h, 110px) + 16px + en
 .player-card button:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 1px; border-radius: 4px; }
 body:has(.window-layer) .player-card,
 body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.2; pointer-events: none; }
-/* Le médaillon (42 × 42) ; l'étoile et l'anneau de l'autonomie débordent sous lui. */
-.player-medaillon { position: relative; flex: none; width: calc(58 * var(--hp)); height: calc(58 * var(--hp)); margin-bottom: calc(2 * var(--hp)); }
 /* Tous les éléments de la carte sont des boutons : « .player-card .x » l'emporte sur la
    remise à zéro ci-dessus (.player-card button), sans !important. */
-.player-card .player-head { position: absolute; left: calc(8 * var(--hp)); top: calc(8 * var(--hp)); width: calc(42 * var(--hp)); height: calc(42 * var(--hp)); border-radius: 50%; }
-.hud-portrait {
-  position: absolute;
-  inset: 0;
-  background: url('../assets/hud/portrait.png') no-repeat;
-  background-size: calc(882 * var(--hp)) 100%;
-  background-position: calc(var(--f) * -42 * var(--hp)) 0;
+.player-enseigne {
+  position: relative;
+  display: block;
+  width: calc(112 * var(--hp));
+  height: calc(51 * var(--hp));
+  background: url('../assets/hud/bois_joueur.png') no-repeat 0 0 / 100% 100%;
   image-rendering: pixelated;
 }
-/* le personnage debout, de face (16 × 32), dans le disque crème du médaillon (rayon 16) */
-.player-portrait {
-  position: absolute;
-  left: calc(5 * var(--hp));
-  top: calc(5 * var(--hp));
-  width: calc(32 * var(--hp));
-  height: calc(32 * var(--hp));
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  padding-top: calc(3 * var(--hp));
-  box-sizing: border-box;
-}
-.player-portrait .perso-px { --s: calc(32 * var(--hp)); width: calc(16 * var(--hp)); padding: 0; }
-/* la grande étoile du niveau (19 × 18), en bas à gauche, dans le coin que l'anneau des jauges lui laisse */
+/* le personnage de face (16 × 32), deux fois plus gros, coupé au buste par le bas de sa fenêtre (32 × 31) */
+.player-card .player-head { position: absolute; left: calc(11 * var(--hp)); top: calc(12 * var(--hp)); width: calc(32 * var(--hp)); height: calc(31 * var(--hp)); }
+.player-portrait { display: block; width: 100%; height: 100%; overflow: hidden; }
+.player-portrait .perso-px { --s: calc(64 * var(--hp)); width: calc(32 * var(--hp)); padding: 0; margin-top: calc(-14 * var(--hp)); }
+/* la grande étoile du niveau (19 × 18), en bas à gauche, et la barre dorée de l'XP à sa droite */
 .player-card .player-level {
   position: absolute;
-  left: calc(-2 * var(--hp));
-  bottom: calc(-2 * var(--hp));
-  width: calc(19 * var(--hp));
+  left: calc(3 * var(--hp));
+  top: calc(33 * var(--hp));
+  width: calc(41 * var(--hp));
   height: calc(18 * var(--hp));
 }
 .hud-niveau {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: calc(19 * var(--hp));
   height: 100%;
   padding-top: calc(2 * var(--hp));
   box-sizing: border-box;
@@ -2783,54 +2741,50 @@ body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.
   image-rendering: pixelated;
 }
 .hud-niveau .pxt { --p: var(--hp); --row: 0; } /* chiffres sombres dans l'étoile, même en mode sombre */
-/* l'anneau de l'autonomie, en bas à droite du médaillon, la pousse en haut à gauche de l'anneau */
-.hud-anneau {
+/* le plein des jauges (bois_barres.png, 44 × 16 : quatre rangées de 4), --f de 0 à 20, au pixel d'art près */
+.hud-xp,
+.hud-jauge {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: calc(15 * var(--hp));
-  height: calc(15 * var(--hp));
-  background: url('../assets/hud/anneau.png') no-repeat;
-  background-size: calc(315 * var(--hp)) 100%;
-  background-position: calc(var(--f) * -15 * var(--hp)) 0;
+  height: calc(4 * var(--hp));
+  background: url('../assets/hud/bois_barres.png') no-repeat 0 calc(var(--rang) * -4 * var(--hp)) / calc(44 * var(--hp)) calc(16 * var(--hp));
   image-rendering: pixelated;
 }
-/* À droite du médaillon : l'argent (et les gemmes, en ligne). */
-.player-cote { display: flex; flex-direction: column; align-items: flex-start; gap: calc(3 * var(--hp)); padding-top: calc(6 * var(--hp)); }
-/* Le deuxième anneau (58 × 58, le médaillon au milieu) : le bois et les creux, le plein de chaque arc (21 cases de
-   0 à 100 %, --f), puis les icônes par-dessus. */
-.player-card .player-gauges { position: absolute; inset: 0; border-radius: 50%; }
-.hud-jauges,
-.hud-jauge,
-.hud-jauges-icones { position: absolute; inset: 0; background: no-repeat; image-rendering: pixelated; }
-.hud-jauges { background-image: url('../assets/hud/jauges.png'); background-size: calc(116 * var(--hp)) 100%; }
-.hud-jauges-icones { background-image: url('../assets/hud/jauges.png'); background-size: calc(116 * var(--hp)) 100%; background-position: calc(-58 * var(--hp)) 0; }
-.hud-jauge { background-size: calc(1218 * var(--hp)) 100%; background-position: calc(var(--f) * -58 * var(--hp)) 0; }
-.hud-jauge.coeur { background-image: url('../assets/hud/jauge-coeur.png'); }
-.hud-jauge.eclair { background-image: url('../assets/hud/jauge-eclair.png'); }
-.hud-jauge.smiley { background-image: url('../assets/hud/jauge-smiley.png'); }
-/* Les dessins : coeur 9 × 8, éclair 8 × 10, smiley 9 × 9, étoile 11 × 10, pousse 7 × 7, pièce 10 × 10. */
+.hud-xp { --rang: 3; left: calc(20 * var(--hp)); top: calc(11 * var(--hp)); width: calc(var(--f) * var(--hp)); height: calc(3 * var(--hp)); }
+.player-card .player-gauges { position: absolute; left: calc(47 * var(--hp)); top: calc(8 * var(--hp)); width: calc(62 * var(--hp)); height: calc(40 * var(--hp)); }
+.hud-jauge { left: calc(15 * var(--hp)); width: calc(var(--f) * 2.2 * var(--hp)); }
+.hud-jauge.coeur { --rang: 0; top: calc(5 * var(--hp)); }
+.hud-jauge.eclair { --rang: 1; top: calc(16 * var(--hp)); }
+.hud-jauge.smiley { --rang: 2; top: calc(27 * var(--hp)); }
+/* Sous l'enseigne : l'argent (et les gemmes, en ligne). */
+.player-cote { position: relative; display: flex; align-items: flex-end; gap: calc(3 * var(--hp)); margin-top: calc(-1 * var(--hp)); padding-left: calc(3 * var(--hp)); }
+/* La pièce (10 × 10). */
 .hud-ico { display: block; flex: none; background: no-repeat 0 0 / 100% 100%; image-rendering: pixelated; }
-.hud-ico.coeur { width: calc(9 * var(--hp)); height: calc(8 * var(--hp)); background-image: url('../assets/hud/coeur.png'); }
-.hud-ico.eclair { width: calc(8 * var(--hp)); height: calc(10 * var(--hp)); background-image: url('../assets/hud/eclair.png'); }
-.hud-ico.smiley { width: calc(9 * var(--hp)); height: calc(9 * var(--hp)); background-image: url('../assets/hud/smiley.png'); }
-.hud-ico.etoile { width: calc(11 * var(--hp)); height: calc(10 * var(--hp)); background-image: url('../assets/hud/etoile.png'); }
 .hud-ico.piece { width: calc(10 * var(--hp)); height: calc(10 * var(--hp)); background-image: url('../assets/hud/piece.png'); }
-/* L'argent : la pièce sur le bout gauche de sa pastille, le montant en police pixel. */
-.player-card .player-money { position: relative; display: flex; align-items: center; padding-left: calc(5 * var(--hp)); }
-.hud-pastille {
+/* L'argent : une planchette pendue à l'enseigne par deux bouts de corde, la pièce, le montant. */
+.player-card .player-money {
+  position: relative;
   display: flex;
   align-items: center;
+  gap: calc(3 * var(--hp));
   box-sizing: border-box;
-  height: calc(13 * var(--hp));
-  padding: 0 calc(2 * var(--hp)) 0 calc(5 * var(--hp));
-  border: calc(3 * var(--hp)) solid transparent;
-  border-image: url('../assets/hud/pastille.png') 3 fill / calc(3 * var(--hp)) stretch;
+  height: calc(20 * var(--hp));
+  border: solid transparent;
+  border-width: calc(7 * var(--hp)) calc(5 * var(--hp)) calc(3 * var(--hp));
+  border-image: url('../assets/hud/bois_plaque.png') 9 5 5 fill / calc(9 * var(--hp)) calc(5 * var(--hp)) calc(5 * var(--hp)) stretch;
   image-rendering: pixelated;
-  color: #8a2e22;
 }
-.hud-pastille .pxt { --p: var(--hp); --row: 0; } /* chiffres sombres sur la pastille, même en mode sombre */
-.player-money .piece { position: absolute; left: 0; top: 50%; margin-top: calc(-5 * var(--hp)); }
+.player-card .player-money::before,
+.player-card .player-money::after {
+  content: '';
+  position: absolute;
+  top: calc(-7 * var(--hp));
+  left: calc(3 * var(--hp));
+  width: calc(4 * var(--hp));
+  height: calc(7 * var(--hp));
+  background: url('../assets/hud/bois_joueur.png') no-repeat calc(-12 * var(--hp)) 0 / calc(112 * var(--hp)) calc(51 * var(--hp));
+}
+.player-card .player-money::after { left: auto; right: calc(3 * var(--hp)); }
+.hud-montant { font-size: calc(8 * var(--hp)); }
 /* Les gemmes (jeu en ligne, js/ui/gemmes.js) : sous l'argent, une pastille qui ouvre leurs achats. */
 .player-card .player-gemmes {
   display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; padding: 1px 7px 1px 4px;
@@ -3030,7 +2984,7 @@ body:has(#modal-root > *) .player-card { z-index: var(--z-hud-over); opacity: 0.
 .encyclo-collections { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .encyclo-collection { line-height: 1.35; }
 /* G-1 : le temps au cadran */
-.hud-meteo { margin-left: 4px; }
+.hud-meteo { margin-left: 3px; font-size: 0.85em; text-shadow: none; }
 .encyclo-collection.faite strong { color: var(--vert-fonce, #2f6b2f); }
 .encyclo-item { display: block; width: 100%; min-height: 32px; padding: 4px 2px; border: 0; border-bottom: 1px dotted rgba(var(--color-earth-rgb), 0.45); background: none; color: var(--wood-ink); font: inherit; text-align: left; }
 button.encyclo-item { cursor: pointer; }
@@ -3816,18 +3770,125 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
 .pose-meuble-tourne { position: relative; background: #f0d4f2; box-shadow: inset 0 0 0 3px var(--color-earth); color: var(--color-earth); font-weight: 700; }
 .pose-meuble-sens { position: absolute; right: 2px; bottom: 1px; font-size: 0.85rem; }
 
-/* « Ravi de te revoir ! » (js/ui/loop.js openAbsenceModal) : une petite fenêtre du jeu, cadre
-   bois, en-tête et ✕ comme les fenêtres de la carte ; la date, l'argent, les biens produits. */
-.absence-modal { --bg-header: rgba(193, 158, 214, 0.6); max-width: 320px; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.absence-modal .window-head { min-height: 0; padding: 6px 8px 6px 14px; border-bottom: 3px solid var(--color-earth); }
-.absence-modal .window-head h2 { font-size: 1.05rem; }
-.absence-body { padding: 12px 14px 16px; overflow-y: auto; }
-.absence-ligne { margin: 0 0 6px; font-size: 1.02rem; }
-.absence-body h3 { margin: 12px 0 6px; font-size: 0.95rem; }
-.absence-body .muted { margin: 0; }
-.absence-biens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.absence-biens li { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-elevated); }
-.absence-biens strong { margin-left: auto; }
+/* Le panneau du retour (js/ui/loop.js openAbsenceModal ; scripts/ui/fenetres_foyer.py) : des planches claires pendues à
+   deux cordes, le cœur au milieu ; le titre et le texte gravés (une ombre claire dessous) ; ce qui a été produit, un
+   casier par objet. */
+.cadre-retour {
+  --haut: url('../assets/ui/retour_haut.png'); --haut-h: 116px;
+  --corps: url('../assets/ui/retour_corps.png'); --bas: url('../assets/ui/retour_bas.png'); --bas-h: 52px; --marge: 26px;
+}
+.modal.cadre-retour, .modal.cadre-evenement { --text: #3a2010; --text-muted: #6a4422; --ombre-texte: rgba(255, 236, 196, 0.75); }
+.cadre-retour .accueil-cadre-haut { padding: 74px 20px 0; text-align: center; }
+.modal.cadre-retour h2 { font-size: 1.5rem; }
+.modal.cadre-retour :is(h2, h3) { color: #fff0cc; text-shadow: 0 2px 0 #2a1408, 1px 0 0 #2a1408, -1px 0 0 #2a1408, 0 -1px 0 #2a1408, 1px 2px 0 #2a1408, -1px 2px 0 #2a1408; }
+.cadre-retour .accueil-cadre-corps { padding-top: 2px; padding-bottom: 14px; text-align: center; }
+.cadre-retour h3 { margin: 14px 0 8px; font-size: 1rem; }
+.cadre-retour h3::before, .cadre-retour h3::after { content: '—'; margin: 0 8px; opacity: 0.5; }
+.retour-faits { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0; }
+.retour-fait {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 2px solid #3a2010; border-radius: 6px;
+  background: #f6e6c4; box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 #c8a878; text-shadow: none;
+}
+.retour-biens {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, 88px); justify-content: center; gap: 6px;
+  max-height: 260px; overflow-y: auto;
+}
+.retour-biens li {
+  display: grid; justify-items: center; gap: 1px; padding: 6px 4px 5px; border: 2px solid #3a2010; border-radius: 4px;
+  background: #7a4a28; color: #fbe8c4; text-shadow: 0 1px 0 #1c0d06; box-shadow: inset 2px 2px 0 #4a2a16, inset -2px -2px 0 #a86c3c;
+}
+.retour-icone { font-size: 28px; line-height: 32px; }
+.retour-icone .px { --pxs: 32px; }
+.retour-biens strong { color: #ffe08a; }
+.retour-nom { font-size: 0.78rem; line-height: 1.1; }
+.retour-rien { margin: 0; }
+.cadre-retour .retour-ok { display: block; margin: 16px auto 0; min-height: 44px; min-width: 168px; font-size: 1.05rem; }
+
+/* ✕ d'un cadre dessiné, sur ses planches : un bouton rond de bois */
+.cadre-fermer {
+  position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border: 0; background: none;
+  color: #f6e6c4; font-size: 0.95rem; line-height: 1; cursor: pointer; text-shadow: none;
+}
+.cadre-fermer::before { content: ''; position: absolute; inset: 7px; z-index: -1; border: 2px solid #2a1608; border-radius: 50%; background: #7a4e2a; box-shadow: inset 2px 2px 0 #a8743e, inset -2px -2px 0 #4e2e16; }
+.cadre-fermer:focus-visible { outline: 3px solid var(--color-sun); outline-offset: -4px; border-radius: 50%; }
+
+/* La boîte aux lettres d'une maison du village (js/ui/foyer-village.js) : le nom sur la façade, sous le toit ; dedans,
+   ceux qui y vivent, chacun dans son cadre ; leurs lettres ; les gestes. */
+.cadre-boite {
+  --haut: url('../assets/ui/boite_haut.png'); --haut-h: 124px;
+  --corps: url('../assets/ui/boite_corps.png'); --bas: url('../assets/ui/boite_bas.png'); --bas-h: 80px; --marge: 26px;
+}
+.cadre-boite .accueil-cadre-haut { display: flex; align-items: center; justify-content: center; padding: 40px 42px 50px 18px; }
+.modal.cadre-boite h2 {
+  max-width: 100%; box-sizing: border-box; padding: 1px 12px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.92rem; line-height: 1.4; color: #3a2408; text-shadow: 0 1px 0 #fff0b8; border: 2px solid #3c2814; border-radius: 4px;
+  background: linear-gradient(#f0cf78, #d0a040); box-shadow: inset 1px 1px 0 #fff4c4, inset -1px -1px 0 #92662a, 0 2px 0 rgba(40, 20, 8, 0.45);
+}
+.cadre-boite .accueil-cadre-corps { min-height: 96px; padding-top: 14px; padding-bottom: 14px; text-align: center; }
+.cadre-boite .cadre-fermer { top: 0; right: 14px; }
+.boite-habitants { list-style: none; margin: 0 30px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.boite-habitant {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 104px; padding: 8px 4px 6px; font: inherit; cursor: pointer;
+  border: 2px solid #1c0d06; border-radius: 6px; background: linear-gradient(#f6e6c4, #e2c896); color: #3a2010; text-shadow: none;
+  box-shadow: inset 2px 2px 0 #fffaf0, inset -2px -2px 0 #b89060;
+}
+.boite-habitant:hover, .boite-habitant:focus-visible { filter: brightness(1.06); outline: none; border-color: #f0c85a; }
+.boite-habitant strong { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.boite-etat { font-size: 0.8rem; line-height: 1.2; }
+.boite-lits, .boite-vide { margin: 10px 0 0; }
+.boite-vide { margin: 6px 40px 0; }
+.boite-courrier { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.boite-lettre {
+  width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid #6a4a28; border-radius: 2px; background: #f8ecd0; color: #3a2010;
+  font: inherit; text-align: left; text-shadow: none; cursor: pointer; box-shadow: inset 0 -6px 0 -3px #e0c898;
+}
+.boite-gestes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* Le tableau des évènements (js/ui/invitations.js openEvenement) : du liège, des papiers punaisés (le nom de l'étape,
+   ses choix), la phrase qui résume, le bouton. Un choix se touche en entier ; choisi, il est doré. */
+.cadre-evenement {
+  --haut: url('../assets/ui/evenement_haut.png'); --haut-h: 108px;
+  --corps: url('../assets/ui/evenement_corps.png'); --bas: url('../assets/ui/evenement_bas.png'); --bas-h: 68px; --marge: 24px;
+}
+.cadre-evenement .accueil-cadre-haut { padding: 14px 56px 0 20px; }
+.cadre-evenement .cadre-fermer { top: 6px; right: 8px; }
+.modal.cadre-evenement h2 { font-size: 1.15rem; line-height: 1.7; white-space: nowrap; color: #f8ead0; text-shadow: 0 2px 0 #1c0d06, 1px 0 0 #1c0d06; }
+.cadre-evenement .evt-form { gap: 14px; padding-top: 6px; }
+.evt-papier {
+  position: relative; min-width: 0; margin: 0; padding: 20px 10px 10px; border: 0; background: #f8ecd0; color: #3a2010; text-shadow: none;
+  box-shadow: inset 0 0 0 1px #e0c898, 2px 3px 0 rgba(60, 30, 10, 0.35);
+}
+.evt-papier::before {                       /* la punaise */
+  content: ''; position: absolute; top: -5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffc0a0 0 2px, #d8482e 3px 5px, #8a2018 6px); box-shadow: 1px 3px 0 rgba(60, 30, 10, 0.4);
+}
+.evt-papier:nth-of-type(even) { background: #f2e2ee; box-shadow: inset 0 0 0 1px #d4b8d0, 2px 3px 0 rgba(60, 30, 10, 0.35); }
+.evt-papier legend { float: left; width: 100%; margin: -10px 0 6px; padding: 0; font-weight: 700; }
+.evt-papier legend + * { clear: both; }
+.evt-papier legend .num { float: right; font-weight: 400; }
+.evt-papier p { margin: 0; }
+.evt-cartes { display: flex; gap: 6px; }
+.evt-carte, .evt-jour, .evt-invite {
+  position: relative; display: flex; align-items: center; justify-content: center; border: 2px solid #a08050; border-radius: 6px;
+  background: #fffaf0; cursor: pointer; text-align: center;
+}
+.evt-carte { flex: 1 1 0; flex-wrap: wrap; gap: 2px 6px; min-height: 44px; padding: 4px 6px; line-height: 1.15; }
+.evt-papier input[type='radio'], .evt-papier input[type='checkbox'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+:is(.evt-carte, .evt-jour, .evt-invite):has(input:checked) { border-color: #3a2010; background: #f6cc62; box-shadow: inset 2px 2px 0 #fff0b0, inset -2px -2px 0 #c08a2c; }
+:is(.evt-carte, .evt-jour, .evt-invite):has(input:focus-visible) { outline: 3px solid #b0563a; outline-offset: 1px; }
+.evt-invite:has(input:disabled) { opacity: 0.45; cursor: default; }
+.evt-jours { display: flex; gap: 4px; margin: 0 -4px 8px; padding: 2px 4px 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #b89060 transparent; }
+.evt-jour { flex: none; flex-direction: column; width: 46px; padding: 4px 0; font-size: 0.78rem; line-height: 1.2; }
+.evt-jour strong { font-size: 1.1rem; }
+.evt-gens { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; max-height: 236px; overflow-y: auto; }
+.evt-invite { flex-direction: column; min-width: 0; padding: 6px 2px 4px; }
+.evt-invite strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+.evt-portrait .perso-px { --s: var(--portrait-48, 48px); }
+.evt-coeurs { font-size: 0.62rem; line-height: 1.2; letter-spacing: -1px; }
+.evt-form:not(.fete) .evt-pour-fete, .evt-form.fete .evt-pour-repas { display: none; }
+.evt-form .evt-resume { padding: 12px 10px 8px; margin: 0; }
+.cadre-evenement .evt-envoyer { position: sticky; bottom: 4px; z-index: 2; flex: none; min-height: 48px; margin-bottom: 8px; font-size: 1.05rem; }
+.cadre-evenement .evt-envoyer:disabled { opacity: 1; background: #cdb68a; color: #7a6440; box-shadow: inset 2px 2px 0 #e4d4b0, inset -2px -2px 0 #a08a60; cursor: default; }
 
 /* ---------- Planter un arbre depuis l'Inventaire (js/ui/plantation.js) ----------
    Un bandeau en bas de l'écran (quoi faire, « Annuler ») ; la question, au milieu. */
@@ -3881,6 +3942,30 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
 .tonnelet-titre { font-weight: bold; }
 .tonnelet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .tonnelet-actions .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; }
+
+/* Le nom d'un meuble qu'on touche (js/carte/ferme/bulle-meuble.js) : écrit sur la carte, crème cerné de brun, sans cadre,
+   une petite flèche dessous ; il s'efface seul. */
+.meuble-bulle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 2px 10px;
+  color: #fff0d0;
+  font-family: 'Ferme Dialogue', sans-serif;
+  font-size-adjust: none;
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 2px 0 #3e241a, -2px 0 #3e241a, 0 2px #3e241a, 0 -2px #3e241a, 1px 1px #3e241a, -1px 1px #3e241a, 1px -1px #3e241a, -1px -1px #3e241a,
+    2px 1px #3e241a, -2px 1px #3e241a, 2px -1px #3e241a, -2px -1px #3e241a, 1px 2px #3e241a, -1px 2px #3e241a, 1px -2px #3e241a, -1px -2px #3e241a;
+  pointer-events: none;
+  will-change: transform;
+}
+.meuble-bulle[hidden] { display: none; }
+.meuble-bulle.part { opacity: 0; transition: opacity 0.45s ease-in; }
+.meuble-bulle::before,
+.meuble-bulle::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 14px; height: 8px; margin-left: -7px; background: #3e241a; clip-path: polygon(0 0, 100% 0, 100% 2px, 12px 2px, 12px 4px, 10px 4px, 10px 6px, 8px 6px, 8px 100%, 6px 100%, 6px 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px); }
+.meuble-bulle::after { bottom: 2px; width: 6px; height: 4px; margin-left: -3px; background: #fff0d0; clip-path: polygon(0 0, 100% 0, 100% 2px, 4px 2px, 4px 100%, 2px 100%, 2px 2px, 0 2px); }
 
 /* La bulle d'un personnage qu'on touche (js/carte/ferme/personnages.js, le moteur des personnages que reprennent les
    villageois) : au-dessus de sa tête (son prénom, sa phrase), dans le calque des étiquettes. */
@@ -4043,11 +4128,11 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 .port-bandeau .port-texte { flex: 1 1 180px; }
 /* S'orienter (fiche 8). La boussole (js/carte/ferme/boussole.js) : sous l'horloge, à droite de la carte ;
    son cadran en gros pixels (un canevas de 30 px agrandi deux fois, sans lissage), dessous le but et sa
-   distance sur une plaque de bois. Un appui ouvre la carte du monde. Son haut suit le bas de l'horloge (.hud :
-   8 px, le hublot de 40 pixels du jeu, le bandeau de 12 qui en chevauche 5, soit 47 × --hud-px), plus 6 px. */
+   distance sur une plaque de bois. Un appui ouvre la carte du monde. Son haut suit le bas de l'enseigne de la lune
+   (.hud : 62 × --hud-px), plus 6 px. */
 .boussole {
   position: absolute;
-  top: calc(max(118px, 14px + 47 * var(--hud-px, 2px)) + env(safe-area-inset-top, 0px) - var(--header-h, 0px));
+  top: calc(6px + 62 * var(--hud-px, 2px) + env(safe-area-inset-top, 0px) - var(--header-h, 0px));
   right: calc(12px + env(safe-area-inset-right, 0px));
   z-index: 3;
   display: flex;
@@ -4088,7 +4173,7 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 .boussole-nom { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 116px; }
 .boussole-distance { color: #4f375d; }
 @media (max-width: 560px) {
-  .boussole { top: calc(14px + 47 * var(--hud-px, 2px) + env(safe-area-inset-top, 0px) - var(--header-h, 0px)); right: 8px; }
+  .boussole { top: calc(6px + 62 * var(--hud-px, 2px) + env(safe-area-inset-top, 0px) - var(--header-h, 0px)); right: 8px; }
   #farm-stage .boussole canvas.boussole-cadran { width: 48px !important; height: 48px !important; }
   .boussole-legende { font-size: 0.66rem; max-width: 104px; }
 }
@@ -4301,11 +4386,11 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
 .en-ligne-bandeau.replie .en-ligne-pastille { min-height: 28px; padding: 2px 10px; border: 0; background: transparent; box-shadow: none; }
 /* I9a : hors de la ferme, sur l'île partagée : une seconde ligne dit que rien d'autre n'est encore synchronisé */
 /* Sur un écran étroit, la carte du joueur (en haut à gauche), la lune et la boussole (à droite) occupent
-   le haut : le bandeau passe sous la carte du joueur (≈ 50 pixels du jeu, --hud-px), à gauche de la
+   le haut : le bandeau passe sous la carte du joueur (70 pixels du jeu, --hud-px), à gauche de la
    boussole, sur deux lignes (l'état, puis les boutons), « Ma ferme solo » dit « solo ». */
 @media (max-width: 820px) {
   .en-ligne-bandeau {
-    top: calc(env(safe-area-inset-top, 0px) + 12px + 50 * var(--hud-px, 2px));
+    top: calc(env(safe-area-inset-top, 0px) + 6px + 70 * var(--hud-px, 2px));
     left: calc(8px + env(safe-area-inset-left, 0px));
     transform: none;
     max-width: calc(100vw - 16px - 50 * var(--hud-px, 2px));
@@ -4670,6 +4755,8 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .place-projet-marque { position: absolute; top: 2px; right: 3px; font-size: 0.75rem; font-weight: 700; }
 
 .commerce-tete .card-title { padding-right: 76px; }
+/* le nom du commerce dans la couleur choisie : un contour sombre, lisible sur tous les cadres */
+.commerce-lettres { text-shadow: 0 1px 0 #2a170c, 0 -1px 0 #2a170c, 1px 0 0 #2a170c, -1px 0 0 #2a170c; }
 .commerce-volets { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; justify-content: flex-end; gap: 4px; pointer-events: none; }
 .commerce-volet { pointer-events: auto; }
 .commerce-volet > summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--color-earth, #6b4f2a); border-radius: 8px; background: #fff8ea; font-size: 1rem; }

@@ -66,6 +66,7 @@
 !scripts/labo-village/scenarios.json
 !tests/engine/pavage.test.mjs
 !js/carte/ferme/pavage.js
+!js/carte/ferme/bulle-meuble.js
 !js/engine/echecs.js
 !js/engine/billard.js
 !js/engine/musique.js
@@ -96,6 +97,11 @@
 !js/engine/commande-voilier.js
 !tests/engine/commande-voilier.test.mjs
 !js/ui/commande-voilier.js
+!js/ui/foyer-village.js
+!js/engine/foyer-village.js
+!js/engine/sieges.js
+!tests/engine/sieges.test.mjs
+!tests/engine/foyer-village.test.mjs
 !js/engine/touristes.js
 !tests/engine/touristes.test.mjs
 !tests/engine/audit-correctifs.test.mjs

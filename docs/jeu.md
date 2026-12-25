@@ -65,11 +65,16 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
   terre basse) : la dernière touche de la côte, posée après la végétation (ce qui ne pousse pas sur le sable s'en va).
   Une partie d'avant la reçoit au chargement, une fois, sur la terre libre seulement (ni bloc, ni pavé, ni parcelle,
   ni les abords du port ; ce qui y pousse reste) : `js/engine/ile/plage.js`.
+- **Le rivage est dégagé** (`js/engine/ile/rivage.js`) : rien ne pousse dans la mer ni sur la case de sable
+  qu'elle touche, et le seul arbre de la plage est le cocotier (`PLAGES.ARBRES_DE_PLAGE`) ; les autres s'arrêtent à plus
+  de `PLAGES.SANS_ARBRES` = 2 cases du sable. Ni semis ni plant sur la plage. Une partie d'avant est dégagée au
+  chargement, une fois ; un arbre fruitier au bord de la plage y reste, seuls ceux du sable s'en vont.
 - **Le cocotier** pousse sur le sable de la plage (36 pieds au moins), toujours chargé de ses noix ; à la hache, du
   bois. Les **noix de coco** se ramassent tombées sur le sable (30 au moins, elles reviennent en 5 à 9 jours). La noix
   se mange, donne le **lait de coco** (2 noix, à la cuisine) et le **gâteau coco** (au four : farine, lait de coco,
   œuf, sucre ou miel). Une partie d'avant les reçoit au chargement, une fois, sur son sable libre
   (`plage.js semerAjoutsDeLaPlage`). Les dessins viennent de Gemini (`scripts/planches_gemini/retour_cocotier.py`).
+- **Le saule** a le dessin du saule d'ornement de la boutique (`scripts/planches_gemini/retour_hd.py`).
 - **Six biomes** : mer, plage, prairie, forêt, lande, lac (`ILE.BIOMES`). Pas de rivière (C13) : l'eau douce, ce sont
   3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
   replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).
@@ -151,7 +156,7 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 - **De plus** : l'équipement
   (`EQUIPEMENT.PIECES[].gestes`, `tous`) et les compétences (niveaux 3 et 7 : une action de plus aux outils de la
   compétence, § 16 F20). La partie : `state.gestes` ; en ligne, `state.gestesDes[compte]`.
-- L'anneau des jauges, autour du médaillon (§ 12, l'écran), montre les gestes de l'outil en main ; le détail (« ✋ Les gestes
+- La jauge rouge de l'enseigne du joueur (§ 12, l'écran) montre les gestes de l'outil en main ; le détail (« ✋ Les gestes
   du jour ») les montre tous.
 
 ### 3.3 La famille, le repas, le bonheur
@@ -356,6 +361,8 @@ Le code : `js/engine/crops.js`, `js/engine/plantation.js`, `js/engine/arrosoir.j
 - **Le verger** (`js/engine/orchard.js`, `VERGER`) : pommier, poirier, cerisier, abricotier, pêcher, plantés sur des
   emplacements ; 4 stades (`NUITS_STADE` = 5 nuits chacun), premiers fruits à la 15ᵉ nuit (`MATURITE`), puis
   `FRUITS` (6) toutes les `PERIODE` (3) nuits. Les fruits attendent sur l'arbre ; on les cueille.
+  **L'arbre prêt porte l'icône de son fruit** (celle de l'inventaire, réduite ; `scripts/verger/arbres.py`), six par arbre,
+  les fruitiers de l'île et le châtaignier aussi : on voit de loin ce qui se cueille.
 - **Les bacs à fleurs** (`js/engine/bacs.js`, `BACS`, `data/meubles.json`) : rond, carré, long ; une fleur des
   colorants y fleurit en 3 nuits, sans arrosage, se fauche (2 à 3 fleurs) et refleurit.
 - **Les ruches** (`js/engine/ruches.js`) : les abeilles butinent les fleurs proches ; du miel à ramasser.
@@ -536,13 +543,14 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   courant par unité rangée (un plat à effet qui en sort frais dure plus longtemps : `FRIGO.FRAICHEUR`).
 - **Le Silo** (niveau 3), des blocs de silo empilés, est le **grenier de tous les grains** (`js/engine/animals.js`,
   `SILO.GRAINS` : le blé, le riz, les graines de tournesol, le houblon) : la récolte y va d'elle-même, dans une même place
-  (`ATELIER.SILO.BLES_PAR_BLOC` grains par bloc), sans pile de 99 ; le surplus va au sac, et la nuit le Silo reprend ce
+  (celle de son niveau, `SILO.CAPACITE`), sans pile de 99 ; le surplus va au sac, et la nuit le Silo reprend ce
   qu'il peut. La cuisine, les semis et les poules y puisent (le sac d'abord) ; la fenêtre du Silo (le cadre `lieu-silo`)
   en reprend dans le sac. **Les commerces** y achètent : pour un artisan, les grains du Silo comptent au coffre commun
   comme un dépôt du joueur, pris après le coffre, payés au joueur au prix de l'île (`bourse.js` prendreAuCommun).
   **Le Silo plein, le voilier achète en gros** (`port.js` vendreEnGros) : `SILO.GROS.LOT` grains d'une sorte,
-  `SILO.GROS.BONUS` fois le prix du port, le port ouvert (sans s'y rendre) ; la vente compte pour les paliers. Un Silo
-  rapetissé rend au sac ce qui ne tient plus (le dernier grain d'abord).
+  `SILO.GROS.BONUS` fois le prix du port, le port ouvert (sans s'y rendre) ; la vente compte pour les paliers. **Il s'agrandit en payant**
+  (`SILO.PRIX_NIVEAUX`, dans sa fenêtre) : une fois bâti, plus un bloc à rajouter. Un silo agrandi de blocs avant cette
+  règle les garde et a pris le niveau qui garde au moins autant (`blocs.js` passerLeSiloAuxNiveaux).
 
 ---
 
@@ -580,7 +588,7 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
   et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, bâtir (les plans fantômes, § 4.1). Une
   tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
   qu'il aime ou qu'il boude (ses traits).
-- **Aux champs**, le villageois récolte ce qui est mûr et **ressème la même culture dans le même geste** (la graine
+- **Aux champs** (le potager et la Serre), le villageois récolte ce qui est mûr et **ressème la même culture dans le même geste** (la graine
   que la récolte lui donne, sinon celle de son sac ou du coffre) : il ne laisse pas de trou derrière lui. Sans graine,
   il revient semer la case quand il en a. Puis il arrose ce qui a soif (un puits posé).
 - **Sur l'île**, le bûcheron, le mineur et le faucheur prennent les arbres, buissons, rochers et l'herbe haute à
@@ -632,6 +640,18 @@ sans lit se repose toute la journée. Sa fiche dit sa cadence.
   lue en paliers (inconnu, poli, cordial, proche, intime). Elle monte à la première conversation du jour et avec un
   cadeau par jour (selon ses goûts : adoré, aimé, neutre, détesté). **Elle ne baisse jamais** avec l'absence. Le
   villageois fait des demandes, invite à un repas, se confie, se souvient de la chronique.
+- **S'asseoir** (`js/engine/sieges.js`, `js/carte/ferme/sieges.js`) : sur tout ce qui est fait pour (chaises, tabourets,
+  fauteuil, bancs, canapés, tables vendues avec leurs sièges ; data/recipes.json `siege` : combien de places), dehors,
+  dedans et à l'étage. Un appui : le personnage va à la place libre la plus proche du doigt et y reste jusqu'au prochain
+  appui ailleurs. Assis, il regarde où regarde le siège : tourné vers nous ou de profil, il est dessiné devant ; de dos, il
+  est derrière le dossier, sa tête et ses épaules dépassent. Un banc du commerce tient deux personnes, un canapé deux ou trois, côte à côte. Les villageois passent
+  la soirée assis chez eux s'il y a une place (le canapé d'abord, les chaises de la table en dernier), sinon debout.
+- **La boîte aux lettres d'une maison du village** (`js/ui/foyer-village.js`, `js/engine/foyer-village.js`) : un appui
+  dessus, ou « 📬 Sa maison » sur la fiche d'un villageois, ouvre son foyer (« Maison de Gaston », « Chez Gaston et
+  Adèle », ou le nom choisi) : les portraits de ceux qui y vivent (un appui : la fiche), les lits libres, leur courrier
+  (un présent, une demande), nommer la maison, inviter tout le foyer à un repas. Personne : ce qui manque.
+- **Créer un évènement** (`js/ui/invitations.js`, un jour du calendrier) : un tableau de liège, quoi (un repas, la fête
+  du village), quand, avec qui (4 au plus), et la phrase qui dit ce qui va se passer ou ce qui manque.
 - **Sa bulle, quand on le touche** (`js/carte/ferme/villageois.js` villageoisParle ; la refonte des bulles, lot A :
   moins de texte, des icônes) : son prénom, une tête pour son humeur (😄 🙂 😔 🍽️ ; aucune pour un réservé, 💤
   endormi) et l'icône de son métier ; **une seule phrase** (ce qu'il fait, sinon le salut de l'heure) ; l'amitié en
@@ -976,7 +996,8 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   droite : 📊 **les comptes du commerce** (aujourd'hui et les 7 jours d'avant : ce que l'artisan a dépensé pour lui — les
   matières au coffre commun, ce qu'il prend à l'étal d'un autre commerce (`payeEtal` du journal) —, ce qu'il a rapporté —
   ses ventes à toi, aux villageois, au bac, le travail à façon — et le solde ; `bilanCommerce`), ✏️ (le nom, les
-  lettres de l'enseigne) et ℹ️ (depuis quand il est ouvert, l'artisanat sans machine). Ce qu'il a produit dans la
+  couleur de ses lettres, dans le titre de la fenêtre : rien n'est écrit sur les enseignes ni sur le panneau du
+  village) et ℹ️ (depuis quand il est ouvert, l'artisanat sans machine). Ce qu'il a produit dans la
   journée ne s'affiche pas : la jauge et ce qui est en vente suffisent.
   **En vente** (lot B) : une grille comme le sac et le coffre — le dessin, combien (∞ : ce que son étal a toujours),
   le prix ; un appui achète une pièce ; une pièce teinte (un point de couleur) est pour les villageois. **Commander** :
@@ -1356,14 +1377,21 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
 - **ESLint et Prettier** (C11) : le code neuf les passe (`npm run lint`, `npm run format`) ; un fichier qui rejoint la
   vérification s'ajoute à `NOUVEAUX` d'`eslint.config.js` et à `.prettierignore`.
 - **Le dessin** : la vue de haut à 45° et ses règles (`CLAUDE.md`).
-- **L'écran** (`js/ui/stage-windows.js`, `css/jeu.css`, `scripts/icones/hud.py`) :
-  - en haut à gauche, le médaillon du joueur (son portrait, l'anneau doré de l'XP, l'étoile du niveau) dans **un
-    deuxième anneau qui porte les trois jauges**, chacune sur son arc : ❤️ les gestes de l'outil en main (rouge), ⚡ les
-    gestes que le niveau ajoute (bleu), 😊 le bonheur de la famille (vert) ; à côté, les pièces. La carte est un quart
-    plus petite que le hublot (`--hud-px-carte`) ;
-  - en haut à droite, le hublot de l'heure, le jour et le mois ;
-  - **les notifications en pastilles** (`js/ui/toasts.js`) : chaque notification paraît en pastille ronde sous l'anneau des
-    jauges (le disque des notifications, son icône, un point de la couleur de sa sorte : vert réussite, bleu info, rouge
+- **L'écran** (`js/ui/stage-windows.js`, `css/jeu.css` ; `scripts/ui/hud_bois.py`, `scripts/icones/hud.py`) : des
+  enseignes de bois pendues en haut de l'écran, à la même taille des deux côtés (`--hud-px`) :
+  - en haut à gauche, l'enseigne du joueur : son portrait en buste dans sa fenêtre, l'étoile du niveau et la barre dorée
+    de l'XP, **les trois jauges** : ❤️ les gestes de l'outil en main (rouge), ⚡ les gestes que le niveau ajoute (bleu),
+    😊 le bonheur de la famille (vert) ; dessous, pendue à l'enseigne, la planchette des pièces ;
+  - en haut à droite, **la lune, au centre du jeu** : un grand hublot de laiton, la lune du jour dans sa phase (une
+    image par jour de la lunaison ; sa part dans l'ombre reste visible en plein jour) sur le ciel de l'heure ; quatorze
+    clous sur le cercle, un par jour de la lunaison (aujourd'hui allumé, les deux de la pleine lune cernés de blanc) ;
+    dessous, l'heure, le jour et le mois. Un appui ouvre le calendrier ;
+  - **la bulle d'un meuble** (`js/carte/ferme/bulle-meuble.js`) : un appui sur un meuble ou un objet posé (au sol, sur
+    une table, au mur, à l'étage) écrit son nom au-dessus de lui, sans cadre, avec une petite flèche, et sa couleur s'il
+    est repeint (« Canapé rouge ») ; il s'efface seul en deux secondes. Un siège : on s'y assoit aussi. Ce qui ouvre sa
+    fenêtre ou dit déjà sa phrase (un four, un coffre, un bac à fleurs) n'en a pas ;
+  - **les notifications en pastilles** (`js/ui/toasts.js`) : chaque notification paraît en pastille ronde sous l'enseigne
+    du joueur (le disque des notifications, son icône, un point de la couleur de sa sorte : vert réussite, bleu info, rouge
     alerte, or repas et lettre), au plus trois, et reste 3 secondes. Un appui l'ouvre : son texte, dans l'étiquette
     d'avant, sous la rangée (au moins 6 secondes) ; un autre la referme. Si elle mène à un menu, un appui sur son texte y
     va. Les lecteurs d'écran lisent le texte dès qu'elle paraît ;

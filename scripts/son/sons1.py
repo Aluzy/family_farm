@@ -290,6 +290,20 @@ def step(surface, r):
         exc = noise(n) * env_exp(n, 0.003)
         x = resonator(exc, r.uniform(1100, 1400), 9) * 0.6 + resonator(exc, r.uniform(2400, 2900), 12) * 0.4
         x += highpass(noise(n), 2500) * env_exp(n, 0.02) * 0.3 + lowpass(noise(n), 150) * env_exp(n, 0.02)
+    elif surface == 'cobble':
+        # les pavés du village : une semelle de cuir sur la pierre, le talon (un « toc » mat, sans sifflement), la
+        # pointe 45 à 65 ms après, plus légère, et un peu de sable qui crisse entre les deux
+        n = int(0.24 * SR)
+        x = np.zeros(n)
+        for debut, fort, haut in ((0, 1.0, 1.0), (int(r.uniform(0.045, 0.065) * SR), r.uniform(0.35, 0.5), 1.25)):
+            m = n - debut
+            exc = r.standard_normal(m) * env_exp(m, 0.0022)
+            t = resonator(exc, r.uniform(470, 560) * haut, 5) * 1.1 + resonator(exc, r.uniform(1050, 1300) * haut, 6) * 1.0
+            t += resonator(exc, r.uniform(2100, 2500) * haut, 7) * 0.4
+            t += lowpass(r.standard_normal(m), 170) * env_exp(m, 0.014) * 0.45
+            x[debut:] += t * fort
+        sable = r.standard_normal(n) * ((r.random(n) < 0.03) * 1.0 + 0.12)
+        x += bandpass(sable, 1800, 5200) * env_exp(n, 0.05) * 0.14
     elif surface == 'wood':
         n = int(0.2 * SR)
         exc = noise(n) * env_exp(n, 0.004)
@@ -456,6 +470,9 @@ if __name__ == '__main__':
         r = np.random.default_rng({'grass':1,'dirt':2,'stone':3,'wood':4}[surf] * 37)
         for v in range(4):
             save(f'sfx/footsteps/{surf}_{v+1:02d}.ogg', peak_to(step(surf, r), -6), 'sfx', False, 0.5, group=f'step_{surf}')
+    r = np.random.default_rng(5 * 37)
+    for v in range(6):
+        save(f'sfx/footsteps/cobble_{v+1:02d}.ogg', peak_to(step('cobble', r), -6), 'sfx', False, 0.5, group='step_cobble')
     # ---- outils
     for v in range(3):
         y, hit = axe_impact(np.random.default_rng(10 + v))

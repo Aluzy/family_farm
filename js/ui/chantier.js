@@ -616,7 +616,7 @@ export function pipetteSorte(c) {
   return s && SORTES().includes(s) ? s : null;
 }
 // Déplacer un bloc posé (js/farm-stage.js) : un glissement parti d'un meuble ou d'un bloc seul (la
-// lanterne, le four, la ruche… : pas un mur, une porte, un sol, une barrière, le silo, qui se
+// ruche, le four, un réverbère… : pas un mur, une porte, un sol, une barrière, le silo, qui se
 // tracent et se gomment) l'emporte jusqu'où on le lâche. Au sol et sur l'étage. Pour la carte :
 // { sorte, ancre (sa case d'ancrage) } ou null.
 export function deplacable(c) {
@@ -728,26 +728,6 @@ registerActions({
     notify(`${DATA.ATELIER.ICONE} Touche une case pour poser, un bloc pour le reprendre ; glisse pour poser toute une ligne.`, { duree: CONSEIL_MS });
     tel('creation', 'catalogue');   // (F0-7 : le catalogue ouvert)
     refresh();
-  },
-  // Un appui long sur le silo (js/carte/ferme/silo.js) : le mode Construire, un bloc de silo
-  // en main, pour l'agrandir (une colonne de plus à côté, ou plus haute).
-  'silo-agrandir': () => {
-    if (!chantierOuvert() || !atelierConstruit(state)) return;
-    if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    if (stageWindow) setStageWindow(null);
-    poseMeuble = null;
-    niveauListe = false;
-    setBuildLevel(0);
-    setBuildMode('bloc_silo');
-    notify(blocsEnMain(state, 'bloc_silo')
-      ? '🌾 Touche une colonne du silo pour la rehausser, une case juste à côté pour l\'élargir.'
-      : `🌾 Plus de bloc de silo : fabrique-en à l'Atelier (${DATA.ATELIER.ICONE}).`, { duree: CONSEIL_MS * 2 });
-    refresh();
-    // (sa case, dans le menu qui défile : en vue)
-    setTimeout(() => {
-      const slot = document.querySelector('.build-slot.active');
-      if (slot && slot.scrollIntoView) slot.scrollIntoView({ block: 'nearest' });
-    }, 50);
   },
   // L'escalier (un essai, js/engine/etage.js) : monter à l'étage, ou en redescendre.
   // (la carte dit où mène l'escalier touché : data-niveau ; sans lui, en bas ↔ l'étage)

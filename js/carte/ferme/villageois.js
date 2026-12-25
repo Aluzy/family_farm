@@ -309,10 +309,14 @@
       }
       if (lieu.genre === 'siege') {
         const e = this.blocks && this.blocks.get(lieu.case);
-        const q = e && this.placeSiege ? this.placeSiege(e) : null;
-        // (le siège pris : le personnage y est assis, ou un invité : debout à côté, tourné vers la table)
-        const moi = this.fermier && this.fermier.assis ? this.fermier.assis() : null;
-        const pris = (moi && moi.siege === lieu.case) || (this.siegePris && this.siegePris(lieu.case));
+        // (sa place, sur un banc ou un canapé à plusieurs : lieu.place ; prise : une autre du même siège)
+        let q = e && this.placeSiege ? this.placeSiege(e, lieu.place || 0) : null;
+        // (le siège pris : le personnage y est assis, un autre villageois ou un invité : debout à côté, tourné vers la table)
+        let pris = !!q && this.villageoisSiegePris(m, q);
+        if (pris) {
+          const autre = this.villageoisAutrePlace(m, e);
+          if (autre) { q = autre; pris = false; }
+        }
         if (q && !pris) return { x: q.pied.x, y: q.pied.y, pose: { genre: 'assis', q } };
         const p = q ? q.pied : this.pres ? this.pres(lieu.case, 2) : null;
         if (!p) return null;
@@ -406,8 +410,7 @@
       if (P.genre === 'lit') { this.villageoisCouche(m, P.L); return; }
       if (P.genre === 'assis') {
         // (le siège pris entre-temps : debout à côté)
-        const moi = this.fermier && this.fermier.assis ? this.fermier.assis() : null;
-        if ((moi && moi.siege === P.q.siege) || (this.siegePris && this.siegePris(P.q.siege))) return;
+        if (this.villageoisSiegePris(m, P.q)) return;
         m.assis = P.q;
         m.x = P.q.x; m.y = P.q.y; m.face = P.q.face; m.flip = P.q.flip;
         return;
@@ -415,6 +418,20 @@
       if (P.face) { m.face = P.face; m.flip = !!P.flip; }
       // (I3b+ : ce qu'il fait à son but : villageois-social.js)
       if (this.villageoisAuBut) this.villageoisAuBut(m);
+    },
+
+    // La place `q` est-elle prise (le personnage, un invité, un autre villageois) ?
+    villageoisSiegePris(m, q) {
+      const moi = this.fermier && this.fermier.assis ? this.fermier.assis() : null;
+      return (!!moi && moi.siege === q.siege && (moi.place || 0) === (q.place || 0)) || !!(this.siegePris && this.siegePris(q.siege, q.place, m));
+    },
+    // Une autre place libre du siège `e`, ou null.
+    villageoisAutrePlace(m, e) {
+      for (let i = 0; ; i++) {
+        const q = i < 8 ? this.placeSiege(e, i) : null;
+        if (!q) return null;
+        if (!this.villageoisSiegePris(m, q)) return q;
+      }
     },
 
     // Il se relève de son siège : sur la case libre d'où il s'y est assis.
@@ -542,7 +559,7 @@
       m.dortDepuis = performance.now();
       m.s.setAngle(L.angle || 0).setAlpha(1).setFlipX(false).setPosition(Math.round(L.x), Math.round(L.y)).setDepth(L.depth + 0.1);
       if (!m.drap) m.drap = this.add.image(0, 0, L.drap.key, L.drap.frame).setOrigin(0.5, 1);
-      m.drap.setTexture(L.drap.key, L.drap.frame).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2);
+      m.drap.setTexture(L.drap.key, L.drap.frame).setScale(L.drap.ech || 1).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2);
       m.drap.personnage = true;
     },
 

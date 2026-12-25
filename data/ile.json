@@ -126,9 +126,12 @@
       "  de la côte entre les deux bornes (0 : l'herbe ou la forêt descendent jusqu'à l'eau), selon un bruit",
       "  (echelle). HAUTEUR_MAX : une case plus haute n'est jamais une plage. MIN : la plage fait tout le tour de l'île,",
       "  au moins MIN cases de large (plageDuTour, après la végétation : elle n'en change pas les tirages). Une",
-      "  partie d'avant (une île sauvée sans « plage ») reçoit ce tour au chargement, sur la terre libre (plage.js)."
+      "  partie d'avant (une île sauvée sans « plage ») reçoit ce tour au chargement, sur la terre libre (plage.js).",
+      "SANS_ARBRES : aucun arbre sur la plage ni à ce nombre de cases d'elle (rivage.js), sauf ARBRES_DE_PLAGE.",
+      "  LAISSE_DE_MER : ces roches et ce décor suivent la règle RIVAGE des plantes (POUSSE)."
     ],
-    "PLAGES": { "LARGEUR": [0, 5], "MIN": 2, "echelle": 35, "HAUTEUR_MAX": 0.15 },
+    "PLAGES": { "LARGEUR": [0, 5], "MIN": 2, "echelle": 35, "HAUTEUR_MAX": 0.15,
+      "SANS_ARBRES": 2, "ARBRES_DE_PLAGE": ["cocotier"], "LAISSE_DE_MER": ["algues", "noix_coco"] },
     "//POUSSE": [
       "Ce qui pousse sur l'île (vegetation, roches, quotasEspeces), d'après le catalogue (ESPECES). Chaque case tire au",
       "  plus une espèce, d'après les densités de son biome, de son sol et de ses conditions ; les cases sont tirées dans",
@@ -140,7 +143,7 @@
       "  encore mûrs (un stade tiré au hasard ; les autres au dernier). QUOTAS : pour une espèce sous son minimum, le",
       "  nombre d'essais pour planter un bosquet de plus. DEPART : ce qu'on ramasse en arrivant, posé entre",
       "  « distance » cases du point d'apparition (le reste de la prairie du départ est dégagé).",
-      "RIVAGE : sur une plage, les plantes (pas les roches : coquillages, étoiles de mer, algues ; ni le bois flotté) ne",
+      "RIVAGE : sur une plage, les plantes (et PLAGES.LAISSE_DE_MER ; pas les coquillages, les étoiles de mer, le bois flotté) ne",
       "  pousse pas à RIVAGE cases de la mer ou moins (1 : sur les cases qui touchent la mer, même en diagonale ; le",
       "  rivage dessiné avance sur elles : elle y serait dans l'eau)."
     ],

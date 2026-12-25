@@ -1,7 +1,7 @@
 /* carte/ferme/fenetres.js — la scène de la ferme : la lumière des maisons, la nuit.
  *
  * Quand la nuit tombe (comme les lanternes : le voile de l'heure plus sombre que
- * BLOCS_CARTE.lanterne.allume), les pièces de la maison (les toits marqués `maison`, js/engine/
+ * BLOCS_CARTE.soir.allume), les pièces de la maison (les toits marqués `maison`, js/engine/
  * etage.js toits) s'allument : une lumière chaude, unie, sur leur plancher (ce qu'on en voit : pas
  * sur le dessus ni la face des murs devant) et la face du mur du fond (vus quand leur toit s'efface,
  * le personnage dedans), leurs vitres (BLOCS_CARTE.lumiereMaison.sortes) éclairées, et des rayons qui
@@ -102,12 +102,12 @@
       // allumées la nuit, sauf quand tout le foyer dort
       const m = this.ctx.lastModel || {};
       const dort = !!m.dort && (!this.family || this.family.info().every((f) => f.lit));
-      const but = nuit > BLOCS_CARTE.lanterne.allume && !dort ? Math.min(1, nuit / 0.4) : 0;
+      const but = nuit > BLOCS_CARTE.soir.allume && !dort ? Math.min(1, nuit / 0.4) : 0;
       const k0 = this.fenK || 0, pas = L.vitesse * dt, reduit = global.CarteKit.reduit();
       const kFoyer = this.fenK = reduit ? but : k0 < but ? Math.min(but, k0 + pas) : Math.max(but, k0 - pas);
       // (fiche I3b : la maison d'un villageois a sa lumière à elle, allumée tant qu'il y est éveillé, le soir :
       // villageois.js villageoisLumiere ; chaque toit garde la sienne, t.fenK)
-      const allume = nuit > BLOCS_CARTE.lanterne.allume ? Math.min(1, nuit / 0.4) : 0;
+      const allume = nuit > BLOCS_CARTE.soir.allume ? Math.min(1, nuit / 0.4) : 0;
       const kDe = (t) => {
         const vg = this.villageoisLumiere ? this.villageoisLumiere(t) : null;
         if (vg === null) return kFoyer;

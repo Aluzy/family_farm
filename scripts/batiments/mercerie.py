@@ -21,8 +21,7 @@
 #   - l'enseigne de la mercerie (dehors, près de la porte, deux cases de large, 32 × 46) : le poteau de chêne sur son
 #       socle de pierre (le dessus de chacun), la potence de fer forgé et sa volute (celles de l'enseigne du forgeron), la
 #       pelote de laine découpée, piquée de deux aiguilles, qui la coiffe ; la planche pendue à ses chaînes (sa tranche du
-#       dessus raccourcie, sa face claire où la scène écrit le nom du commerce : chantier.js stepEnseignes,
-#       BLOCS_CARTE.enseigne « commerce », au même endroit que sur celle du forgeron), une bobine et son aiguille peintes
+#       dessus raccourcie, sa face claire, où rien n'est écrit), une bobine et son aiguille peintes
 #       sous le nom.
 #
 #   python3 scripts/batiments/mercerie.py            écrit assets/meuble_rouet_metier.png, _0 à _3,

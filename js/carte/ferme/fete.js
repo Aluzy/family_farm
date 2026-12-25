@@ -5,7 +5,7 @@
  * s'attable, les groupes debout (leurs cases). Ici, ce qu'on en voit :
  *   - une guirlande de lampions (assets/fete_lampions.png, scripts/batiments/projets_village.py : deux mâts, six
  *     lampions de papier), derrière chaque table de la fête, de peu avant le début jusqu'à peu après la fin ;
- *   - le soir (le voile de la nuit plus sombre que BLOCS_CARTE.lanterne.allume), les lampions s'allument (leur image
+ *   - le soir (le voile de la nuit plus sombre que BLOCS_CARTE.soir.allume), les lampions s'allument (leur image
  *     allumée) et posent dans le voile leur lueur chaude, qui respire doucement ; une flaque de lumière dorée sur
  *     chaque table et chaque groupe (LUMIERES : la teinte, l'intensité, le rayon).
  * Les villageois eux-mêmes (attablés, assis, debout, qui causent) sont ceux de leur scène (villageois.js,
@@ -53,8 +53,8 @@
           if (!this.load.isLoading()) this.load.start();
         }
       }
-      const cols = this.grid.cols, allumee = nuit > BLOCS_CARTE.lanterne.allume, calme = global.CarteKit.reduit();
-      const k = Math.min(1, Math.max(0, (nuit - BLOCS_CARTE.lanterne.allume) / 0.3));
+      const cols = this.grid.cols, allumee = nuit > BLOCS_CARTE.soir.allume, calme = global.CarteKit.reduit();
+      const k = Math.min(1, Math.max(0, (nuit - BLOCS_CARTE.soir.allume) / 0.3));
       for (const c of f.tables) {
         const x = (c % cols) * T + T / 2, y = Math.floor(c / cols) * T;
         let img = S.get(c);

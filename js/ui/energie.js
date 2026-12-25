@@ -99,7 +99,7 @@ export function notifierRepas(r) {
   if (typeof window !== 'undefined' && window.FarmStage && window.FarmStage.repas) window.FarmStage.repas(def.icone || '🍴');
 }
 
-// Les gestes de l'outil en main (la jauge du médaillon) : { outil, nom, icone, reste, max } ; la houe si l'outil en
+// Les gestes de l'outil en main (la jauge rouge du HUD) : { outil, nom, icone, reste, max } ; la houe si l'outil en
 // main n'a pas de compteur.
 export function gestesEnMain() {
   return gestesEnMainDe(state);

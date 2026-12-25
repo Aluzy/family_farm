@@ -4,7 +4,8 @@
 # droite, éclairée d'en haut à gauche ; sous la corniche, une ombre ; en bas, la plinthe de bois. Les motifs
 # ont une période qui divise 16 : posés côte à côte, les murs s'enchaînent sans couture.
 #
-#   python3 scripts/carte/papiers_peints.py            écrit assets/papiers_peints.png (6 images côte à côte)
+#   python3 scripts/carte/papiers_peints.py            écrit assets/papiers_peints.png (les motifs côte à côte, puis les
+#                                                      mêmes autour d'une porte)
 #   python3 scripts/carte/papiers_peints.py --apercu   écrit aussi apercu_papiers_peints.png (agrandi, en mur)
 import json
 import os
@@ -19,6 +20,8 @@ from pixel import ASSETS, ROOT  # noqa: E402
 from nuances import bruit, rampe, ton  # noqa: E402
 
 W, H = 16, 30
+# la porte dans la face d'un mur (scripts/carte/blocs.py porte_haute) : ses colonnes, sa première rangée ici
+PORTE_X0, PORTE_X1, PORTE_Y = 1, 14, 6
 PLINTHE = 3                                       # les rangées de la plinthe, en bas
 BOIS = rampe([(54, 26, 18), (96, 54, 32), (134, 82, 46), (170, 112, 64), (204, 150, 92), (232, 196, 140)])
 
@@ -279,16 +282,33 @@ def nuages():
 DESSINS = {'fleurettes': fleurettes, 'rayures': rayures, 'vichy': vichy, 'damas': damas, 'feuillages': feuillages, 'etoiles': etoiles, 'lambris': lambris, 'roses': roses, 'vagues': vagues, 'nuages': nuages}
 
 
+def autour_porte(im):
+    """Le papier du bloc d'une porte : troué à la place de la porte, une ombre fine le long de son cadre."""
+    im = im.copy()
+    px = im.load()
+    for y in range(PORTE_Y, H):
+        for x in range(PORTE_X0, PORTE_X1 + 1):
+            px[x, y] = (0, 0, 0, 0)
+    ombre = [(x, PORTE_Y - 1, 0.8) for x in range(PORTE_X0, PORTE_X1 + 1)]
+    ombre += [(x, y, 0.88 if x < PORTE_X0 else 0.76) for y in range(PORTE_Y, H) for x in (PORTE_X0 - 1, PORTE_X1 + 1)]
+    for x, y, k in ombre:
+        r, g, b, a = px[x, y]
+        px[x, y] = (round(r * k), round(g * k), round(b * k), a)
+    return im
+
+
 def main():
     motifs = list(json.load(open(os.path.join(ROOT, 'data', 'meubles.json'), encoding='utf-8'))['PAPIERS_PEINTS'])
     manque = [m for m in motifs if m not in DESSINS]
     if manque:
         raise SystemExit(f'pas de dessin pour : {", ".join(manque)} (data/meubles.json PAPIERS_PEINTS)')
-    planche = Image.new('RGBA', (W * len(motifs), H), (0, 0, 0, 0))
+    planche = Image.new('RGBA', (2 * W * len(motifs), H), (0, 0, 0, 0))
     for k, m in enumerate(motifs):
-        planche.alpha_composite(DESSINS[m](), (k * W, 0))
+        im = DESSINS[m]()
+        planche.alpha_composite(im, (k * W, 0))
+        planche.alpha_composite(autour_porte(im), ((len(motifs) + k) * W, 0))
     planche.save(os.path.join(ASSETS, 'papiers_peints.png'))
-    print(f'assets/papiers_peints.png : {len(motifs)} motifs de {W} × {H}')
+    print(f'assets/papiers_peints.png : {len(motifs)} motifs de {W} × {H}, et autour d\'une porte')
     if '--apercu' in sys.argv:
         ap = Image.new('RGBA', (len(motifs) * (W * 3 + 4), H), (40, 30, 20, 255))
         for k, m in enumerate(motifs):

@@ -11,6 +11,8 @@
 
     python3 scripts/planches_gemini/planches.py
 
+(Le mobilier du dehors, les arbres, les herbes : planches_dehors.py.)
+
 Rien ici n'entre dans le jeu : quand les dessins reviennent, ils sont découpés par le script de leur sorte (comme
 scripts/batiments/decor_salon.py pour une planche de meubles)."""
 import glob
@@ -24,6 +26,7 @@ ASSETS = os.path.join(RACINE, 'assets')
 FOND = (255, 255, 255, 255)
 TRAIT = (150, 150, 150, 255)
 ENCRE = (40, 40, 40, 255)
+MAGENTA = (255, 0, 255, 255)   # (le fond des nouvelles planches : aucun dessin n'a cette couleur, le détourage est exact)
 
 
 def police(t):
@@ -59,10 +62,10 @@ def ecrire(d, x, y, w, texte, t=15, c=ENCRE):
         d.text((x + (w - lg) / 2, y + k * (t + 3)), ligne, font=f, fill=c)
 
 
-def grille(cases, colonnes, cw, ch, titre=None):
+def grille(cases, colonnes, cw, ch, titre=None, fond=FOND):
     lignes = (len(cases) + colonnes - 1) // colonnes
     haut = (16 + 24 * len(titre.split('\n'))) if titre else 0
-    im = Image.new('RGBA', (colonnes * cw + 1, lignes * ch + 1 + haut), FOND)
+    im = Image.new('RGBA', (colonnes * cw + 1, lignes * ch + 1 + haut), fond)
     d = ImageDraw.Draw(im)
     if titre:
         ecrire(d, 0, 10, im.width, titre, 20)

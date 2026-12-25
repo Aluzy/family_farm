@@ -116,3 +116,49 @@ test('une partie d’avant le cocotier : il est semé sur son sable libre au cha
   const ile3 = ileDeLaPartie(JSON.parse(JSON.stringify(sauvee)));
   assert.deepEqual(compterCoco(ile3), c, 'relue, rien n’est semé de plus');
 });
+
+// Le rivage dégagé (js/engine/ile/rivage.js) : ni arbre sur la plage (sauf le cocotier), ni plante au bord de la mer.
+function malPlaces(ile) {
+  const cat = catalogue();
+  const biomeDe = (i) => SOL_BIOME[ile.sol[i]];
+  const autour = (i, r, b) => {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (biomeDe(i + dy * N + dx) === b) return true;
+    return false;
+  };
+  const mal = [];
+  for (let i = 3 * N; i < N * N - 3 * N; i++) {
+    const f = ile.objet[i] ? cat.fiches[ile.objet[i] - 1] : null;
+    if (!f) continue;
+    if (['arbre', 'fruitier'].includes(f.famille) && f.id !== 'cocotier' && biomeDe(i) === BIOME.plage) mal.push(f.id);
+    if (['roche', 'decor'].includes(f.famille) && !['algues', 'noix_coco'].includes(f.id)) continue;
+    if (biomeDe(i) === BIOME.mer || (biomeDe(i) === BIOME.plage && autour(i, 1, BIOME.mer))) mal.push(f.id);
+  }
+  return mal;
+}
+
+test('le rivage : une île neuve n’a ni arbre sur la plage (sauf le cocotier), ni plante au bord de la mer', () => {
+  for (const g of ['29', 'lune']) assert.deepEqual(malPlaces(ileDeLaPartie(createNewGame(g, { nom: 'Île' }))), []);
+});
+
+test('le rivage : une partie d’avant est nettoyée au chargement, une fois', () => {
+  const s = createNewGame('29', { nom: 'Île' });
+  const ile = ileDeLaPartie(s);
+  const cat = catalogue();
+  const libres = [];
+  for (let i = 3 * N; i < N * N - 3 * N && libres.length < 2; i++) {
+    if (SOL_BIOME[ile.sol[i]] !== BIOME.plage || ile.objet[i] || ile.bloque[i]) continue;
+    if (SOL_BIOME[ile.sol[i - 1]] === BIOME.mer) libres.push(i);
+  }
+  ile.objet[libres[0]] = cat.parId.get('feuillu').numero;
+  ile.objet[libres[1]] = cat.parId.get('oyat').numero;
+  ile.rivage = false;
+  ile.version = (ile.version ?? 0) + 1;
+  garderIle(s);
+  const sauvee = JSON.parse(JSON.stringify(s));
+  delete sauvee.ile.rivage;
+  const ile2 = ileDeLaPartie(sauvee);
+  assert.deepEqual(malPlaces(ile2), []);
+  assert.ok(ile2.aSauver.size > 0, 'ses régions sont à sauver');
+  garderIle(sauvee);
+  assert.equal(sauvee.ile.rivage, 1, 'l’île sauvée le note');
+});

@@ -18,6 +18,7 @@ import { distanceAux } from './grille.js';
 import { prng } from './hasard.js';
 import { auLarge, noterCaseChangee, poserObjet } from './vie.js';
 import { BIOME, REGLAGES, SOL, SOL_BIOME } from './reglages.js';
+import { interditAuRivage } from './rivage.js';
 
 // (les espèces de la plage venues après les premières îles)
 const AJOUTS = ['cocotier', 'noix_coco'];
@@ -116,6 +117,7 @@ export function semerAjoutsDeLaPlage(ile, state, cat = catalogue()) {
     for (const [, i] of ordre) {
       if (k >= voulus) break;
       if (ile.objet[i] || !placeLibre(ile, i, f, cat)) continue;
+      if (interditAuRivage(f, i, n, (j) => SOL_BIOME[ile.sol[j]])) continue;
       if (poserObjet(ile, i, f.numero, f.stades - 1, 0, cat).ok) k++;
     }
     poses[id] = k;

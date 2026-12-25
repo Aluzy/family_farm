@@ -18,6 +18,7 @@
 //   toujours, posé et retiré à volonté avec l'outil 🧻 de 🔨 Construire, dans les pièces closes (js/engine/papiers.js).
 // - Mode test (une clé de test de Stripe) : un bandeau le dit, avec la carte de test de Stripe.
 
+import { meubleSrc } from './comptoir.js';
 import { addItem, countItem } from '../engine/index.js';
 import { DATA } from '../engine/catalog.js';
 import { registerActions } from './actions.js';
@@ -85,7 +86,7 @@ async function livrer() {
         : DATA.OBJETS[l.article].papier
         ? `🧻 ${DATA.OBJETS[l.article].nom} : débloqué. Pose-le avec 🔨 Construire, outil 🧻, en touchant une pièce close.`
         : String(l.article).startsWith('enseigne_')
-        ? `🪧 ${DATA.OBJETS[l.article].nom} et sa boîte aux lettres : dans ton inventaire. Pose-les dehors avec 🔨 Construire (onglet Jardin) : le nom de ta famille s'écrit sur l'enseigne. 🎨 change leur couleur.`
+        ? `🪧 ${DATA.OBJETS[l.article].nom} et sa boîte aux lettres : dans ton inventaire. Pose-les dehors avec 🔨 Construire (onglet Jardin) ; 🎨 change leur couleur.`
         : String(l.article).startsWith('ornement_')
         ? `🌳 ${DATA.OBJETS[l.article].nom} : dans ton inventaire. Plante-le dehors avec 🔨 Construire (onglet Jardin) : il prend deux cases sur deux.`
         : String(l.article).startsWith('fontaine_')
@@ -169,7 +170,7 @@ function decorationsHtml() {
   return `<div class="gemmes-papiers">${Object.entries(A).filter(([id]) => id.startsWith('guirlande_') || id.startsWith('cheminee_') || id.startsWith('fontaine_') || id.startsWith('ornement_') || id.startsWith('enseigne_') || vue.articles[id].fete).map(([id, a]) => {
     const ok = vue.solde >= a.prix;
     const img = id.startsWith('cheminee_') || id.startsWith('fontaine_') || id.startsWith('ornement_') || id.startsWith('enseigne_') || a.fete
-      ? `<img class="gemmes-${id.startsWith('fontaine_') ? 'fontaine' : id.startsWith('ornement_') ? 'ornement' : id.startsWith('enseigne_') ? 'enseigne' : a.fete ? 'ensemble' : 'cheminee'}-img" src="assets/meuble_${id}.png" alt="" draggable="false">`
+      ? `<img class="gemmes-${id.startsWith('fontaine_') ? 'fontaine' : id.startsWith('ornement_') ? 'ornement' : id.startsWith('enseigne_') ? 'enseigne' : a.fete ? 'ensemble' : 'cheminee'}-img" src="${meubleSrc(id)}" alt="" draggable="false">`
       : `<span class="gemmes-deco-img" style="--r:${Math.max(0, rangs.indexOf(id.replace('guirlande_', '')))}" aria-hidden="true"></span>`;
     return `<div class="gemmes-papier">
       ${img}
@@ -187,7 +188,7 @@ function ensemblesHtml() {
     const ok = vue.solde >= a.prix;
     return `<button type="button" class="btn${ok ? ' primary' : ''}" data-action="gemmes-acheter" data-article="${id}"${!ok || occupe ? ' disabled' : ''}>💎 ${a.prix}</button>`;
   };
-  const image = (k) => (DATA.ATELIER.BLOCS[k] && DATA.ATELIER.BLOCS[k].meuble ? `<img class="gemmes-ensemble-img" src="assets/meuble_${k}.png" alt="" draggable="false">` : `<span class="gemmes-ensemble-icone" aria-hidden="true">${(DATA.OBJETS[k] || {}).icone || '🎁'}</span>`);
+  const image = (k) => (DATA.ATELIER.BLOCS[k] && DATA.ATELIER.BLOCS[k].meuble ? `<img class="gemmes-ensemble-img" src="${meubleSrc(k)}" alt="" draggable="false">` : `<span class="gemmes-ensemble-icone" aria-hidden="true">${(DATA.OBJETS[k] || {}).icone || '🎁'}</span>`);
   return Object.entries(A).filter(([id]) => id.startsWith('ensemble_')).map(([id, a]) => {
     const C = (DATA.OBJETS[id] || {}).contenu || {};
     const seuls = Object.keys(C).filter((k) => A[k]);

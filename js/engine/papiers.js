@@ -7,7 +7,8 @@
    Ce qui se voit d'un mur, vu de haut à 45°, depuis une pièce : la face de son mur du fond (le mur
    juste au-dessus d'une case de la pièce, dont la face est tournée vers elle). Le papier se pose donc
    sur ces faces-là ; les murs de côté ne montrent que leur dessus, le mur du bas sa face extérieure.
-   Une fenêtre, une porte, la paroi vitrée gardent leur image : pas de papier dessus.
+   Une fenêtre, la paroi vitrée gardent leur image : pas de papier dessus. Le bloc d'une porte en prend
+   aussi, autour d'elle (la carte y pose le même motif troué à la place de la porte).
 
    state.papiers = { [case du mur]: motif } (en bas) ; state.papiersEtage = { [case du mur]: motif }
    (à l'étage : la face du mur rehaussé, ou du mur de l'étage, au-dessus d'une case d'une pièce de
@@ -60,12 +61,14 @@ function setPapier(state, niveau, tile, motif) {
   }
 }
 
-// Un mur du bas qui montre sa face pleine : un mur, pas une fenêtre, pas la paroi vitrée (une porte
-// n'est pas un mur).
+// Un mur qui montre sa face pleine : un mur, pas une fenêtre, pas la paroi vitrée (une porte n'est pas un mur).
 function murPleinBas(sorte) {
   const b = DATA.ATELIER.BLOCS[sorte];
   return !!b && !!b.mur && !b.fenetre && sorte !== 'paroi_vitree';
 }
+
+// Une porte percée dans un mur : le papier passe autour d'elle.
+const porte = (sorte) => !!(DATA.ATELIER.BLOCS[sorte] && DATA.ATELIER.BLOCS[sorte].porte);
 
 // La pièce close (au niveau `niveau`) qui contient la case `tile`, ou null.
 export function pieceTapissable(state, tile, niveau = 0) {
@@ -73,7 +76,7 @@ export function pieceTapissable(state, tile, niveau = 0) {
   return liste.find((p) => p.cases.includes(tile)) || null;
 }
 
-// Les murs dont on voit la face depuis la pièce `piece` (au niveau `niveau`) : [case du mur], triés.
+// Les murs (et les portes) dont on voit la face depuis la pièce `piece` (au niveau `niveau`) : [case du mur], triés.
 export function facesPiece(state, piece, niveau = 0) {
   if (!piece) return [];
   const W = farmTerrain(state).LARGEUR, B = blocsPoses(state), E = etageBlocs(state, niveau || 1), F = fenetresEtage(state, niveau || 1);
@@ -82,8 +85,9 @@ export function facesPiece(state, piece, niveau = 0) {
     const m = c - W;
     if (m < 0 || dedans.has(m)) continue;
     if (!niveau) {
-      if (murPleinBas(B[m])) out.add(m);
-    } else if (murEtage(state, m, niveau) && !F[m] && !(E[m] && !murPleinBas(E[m])) && (E[m] || hauteurPile(state, m) >= niveau + 1)) out.add(m);
+      if (murPleinBas(B[m]) || porte(B[m])) out.add(m);
+    } else if (porte(E[m])) out.add(m);
+    else if (murEtage(state, m, niveau) && !F[m] && !(E[m] && !murPleinBas(E[m])) && (E[m] || hauteurPile(state, m) >= niveau + 1)) out.add(m);
   }
   return [...out].sort((a, b) => a - b);
 }
@@ -98,7 +102,7 @@ export function tapisserPiece(state, tile, motif, niveau = 0) {
   const piece = pieceTapissable(state, tile, niveau);
   if (!piece) return fail(niveau ? `Touche une case d'une pièce close ${niveau === 1 ? 'de l\'étage' : `du niveau ${niveau}`}.` : 'Touche une case d\'une pièce close : une pièce fermée de murs, avec une porte.');
   const murs = facesPiece(state, piece, niveau);
-  if (!murs.length) return fail('Cette pièce n\'a pas de mur plein au fond où poser le papier.');
+  if (!murs.some((m) => !porteIci(state, m, niveau))) return fail('Cette pièce n\'a pas de mur plein au fond où poser le papier.');
   const P = papiersPoses(state, niveau), avant = {};
   for (const m of murs) avant[m] = P[m] || AUCUN;
   if (murs.every((m) => (P[m] || AUCUN) === motif)) return fail(retire ? 'Il n\'y a pas de papier peint dans cette pièce.' : 'Cette pièce a déjà ce papier peint.');
@@ -121,17 +125,31 @@ export function tapisserMurs(state, murs, niveau = 0) {
   return { ok: true, niveau, avant };
 }
 
-// Pour la carte (js/ui/stage.js) : les papiers qui se voient, [{ case, motif, frame }], au niveau
-// `niveau` (les murs qui n'ont plus de face pleine vers une pièce sont passés).
+// La case `m` porte-t-elle une porte, au niveau `niveau` ?
+const porteIci = (state, m, niveau) => porte((niveau ? etageBlocs(state, niveau) : blocsPoses(state))[m]);
+
+// Pour la carte (js/ui/stage.js) : les papiers qui se voient, [{ case, motif, frame, porte? }], au niveau
+// `niveau` (les murs qui n'ont plus de face pleine vers une pièce sont passés). `porte` : le motif autour d'une
+// porte. Une porte sans papier noté (une pièce tapissée avant, une porte percée depuis) prend celui du mur voisin.
 export function papiersVisibles(state, niveau = 0) {
   const P = papiersPoses(state, niveau), M = motifsPapier(), out = [];
   const keys = Object.keys(P);
   if (!keys.length) return out;
-  const ok = new Set();
-  for (const p of niveau ? piecesNiveau(state, niveau) : piecesCloses(state)) for (const m of facesPiece(state, p, niveau)) ok.add(m);
-  for (const k of keys) {
-    const c = Number(k), frame = M.indexOf(P[k]);
-    if (ok.has(c) && frame >= 0) out.push({ case: c, motif: P[k], frame });
+  const ajoute = (c, motif) => {
+    const frame = M.indexOf(motif);
+    if (frame >= 0) out.push({ case: c, motif, frame, ...(porteIci(state, c, niveau) ? { porte: true } : {}) });
+  };
+  const vus = new Set();
+  for (const p of niveau ? piecesNiveau(state, niveau) : piecesCloses(state)) {
+    const faces = facesPiece(state, p, niveau), ici = new Set(faces);
+    for (const c of faces) {
+      if (vus.has(c)) continue;
+      vus.add(c);
+      let motif = P[c];
+      // (de proche en proche, par-delà une porte double)
+      for (const d of [-1, 1]) for (let k = c; !motif && ici.has(k) && porteIci(state, k, niveau);) motif = P[(k += d)] && ici.has(k) ? P[k] : null;
+      if (motif) ajoute(c, motif);
+    }
   }
   return out.sort((a, b) => a.case - b.case);
 }

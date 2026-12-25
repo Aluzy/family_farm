@@ -7,13 +7,13 @@ import { newNightStats } from './family.js';
 import { bumpCounter } from './campaign.js';
 import { gainActionXp } from './levels.js';
 import { canAfford, spendEnergy, TIRED } from './stamina.js';
-import { etatEtable, etatPoulailler, etatSilo } from './blocs.js';
+import { etatEtable, etatPoulailler, etatSilo, niveauSilo } from './blocs.js';
 
 /* ---------- Lot 4 : Silo et blé ; le grenier de tous les grains ---------- */
 
 // Le Silo est le grenier des grains (DATA.SILO.GRAINS : le blé, le riz, les graines de tournesol, le houblon) : le blé
 // y est un nombre à part (state.silo.ble), les autres dans state.silo.grains ; tous partagent sa place (etatSilo,
-// blocs.js : tant de grains par bloc de silo posé), sans pile de 99. Le surplus vit dans l'inventaire. Un grain se prend
+// blocs.js : celle de son niveau, qu'on paie), sans pile de 99. Le surplus vit dans l'inventaire. Un grain se prend
 // d'abord dans l'inventaire, puis au Silo, et le Silo se remplit dès qu'il a de la place (fillSilo, la nuit).
 // Les quantités sont entières : 1 blé nourrit 2 poules (voir feedHen).
 
@@ -49,9 +49,22 @@ export function siloTotal(state) {
   return grainsAuSilo(state).reduce((t, x) => t + x.n, 0);
 }
 
-// Tant de grains par bloc de silo posé (etatSilo, blocs.js).
+// Les grains que garde son niveau (etatSilo, blocs.js).
 export function siloCapacity(state) {
   return state.silo.construit ? etatSilo(state).capacite : 0;
+}
+// Le prix du niveau suivant du Silo (null au dernier), et le payer : il garde plus de grains, sans un bloc de plus ;
+// le grain du sac y entre aussitôt.
+export function siloUpgradeCost(state) {
+  return nextLevelCost(DATA.SILO.PRIX_NIVEAUX, niveauSilo(state), DATA.SILO.CAPACITE.length);
+}
+export function upgradeSilo(state) {
+  if (!state.silo.construit) return fail('Construis d\'abord le Silo.');
+  return upgradeWith(state, siloUpgradeCost(state), 'Silo agrandi', () => {
+    state.silo.niveau = niveauSilo(state) + 1;
+    fillSilo(state);
+    return { niveau: state.silo.niveau, capacite: siloCapacity(state) };
+  });
 }
 export function siloPlace(state) {
   return Math.max(0, siloCapacity(state) - siloTotal(state));

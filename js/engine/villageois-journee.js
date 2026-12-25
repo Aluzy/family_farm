@@ -1,3 +1,4 @@
+import { placesAssises, SIEGES } from './sieges.js';
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
@@ -87,7 +88,6 @@ import { cuisineDuVillage, signatureGardeManger } from './garde-manger.js';
 const H = () => (DATA.VILLAGE && DATA.VILLAGE.HORAIRE) || {};
 const P = () => (DATA.VILLAGE && DATA.VILLAGE.PHRASES) || {};
 const SB = () => (DATA.VILLAGE && DATA.VILLAGE.SOCIAL && DATA.VILLAGE.SOCIAL.BUTS) || {};
-const SIEGES = new Set(['chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre']);
 const TABLES_DEHORS = new Set(['table_jardin', 'table_rondins']);
 const TABLES = new Set([...TABLES_DEHORS, 'meuble_table']);
 export const ETATS_VILLAGEOIS = ['lever', 'dehors', 'repas', 'flaner', 'rentrer', 'dormir', 'repos', 'abri', 'recoit', 'travail'];
@@ -147,7 +147,12 @@ function calculerLieux(state, pieces, sols) {
   for (const m of maisonsMarquees(state)) {
     const cases = m.piece.cases.filter((t) => libreDedans(t) && !m.piece.paillasses.includes(t));
     const tb = [...tables.values()].find((x) => !x.dehors && m.piece.cases.includes(x.table) && x.sieges.length) || null;
-    maisons.set(m.boite, { cases, table: tb, porte: m.piece.portes[0] });
+    // (ses sièges, une entrée par place, ceux de la table en dernier : la soirée, on s'y assoit ; un siège d'où l'on peut
+    // se lever)
+    const assises = m.piece.cases.filter((t) => SIEGES.has(B[t]) && [t, ...[...couvertes].filter(([, o]) => o === t).map(([j]) => j)].some((c) => voisins(c).some((q) => m.piece.cases.includes(q) && libreDedans(q))))
+      .sort((p, q) => Number(!!tb && tb.sieges.includes(p)) - Number(!!tb && tb.sieges.includes(q)) || placesAssises(B[q]) - placesAssises(B[p]) || p - q)
+      .flatMap((t) => Array.from({ length: placesAssises(B[t]) }, (_, place) => ({ case: t, place })));
+    maisons.set(m.boite, { cases, table: tb, assises, porte: m.piece.portes[0] });
   }
   // la table commune : dehors, celle qui a le plus de sièges (à égalité : la première)
   let commune = null;
@@ -470,14 +475,20 @@ function calculerJournee(state, jour, V, L) {
     creneaux(x.apres);
     repas(x.souper, x.veillee, 'souper');
     // (I6b : la visite du soir, après le souper : il va chez un ami, qui sort à sa porte ; puis chacun rentre)
+    // (chez lui, la soirée se passe assis, dans le canapé, un fauteuil, sur une chaise, s'il en reste une place)
+    const veillee = () => {
+      const lieu = x.enMaison(), M = x.maison;
+      const s = M && lieu && lieu.genre === 'maison' ? M.assises.find((a) => prendre(`soiree:${x.v.maison}`, `${a.case}:${a.place}`)) : null;
+      return s ? { genre: 'siege', case: s.case, place: s.place, dehors: false } : lieu;
+    };
     const so = soirees.get(x.v.id);
     if (so) {
       const de = Math.max(x.veillee, so.de);
       pousse(x.veillee, de, 'rentrer', x.enMaison());
       if (so.avant) { const fin = Math.min(so.a, de + so.avant.duree); pousse(de, fin, so.avant.etat, so.avant.lieu); pousse(fin, so.a, 'dehors', so.lieu, so.but); }
       else pousse(de, so.a, 'dehors', so.lieu, so.but);
-      pousse(so.a, x.coucher, 'rentrer', x.enMaison());
-    } else pousse(x.veillee, x.coucher, 'rentrer', x.enMaison());
+      pousse(so.a, x.coucher, 'rentrer', veillee());
+    } else pousse(x.veillee, x.coucher, 'rentrer', veillee());
     pousse(x.coucher, 24, 'dormir', nuit);
     const f = fete && fete.get(x.v.id);
     const avecFete = f ? insererFete(segs, f) : segs;

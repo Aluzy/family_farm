@@ -620,14 +620,12 @@ export function applyAnchor() {
   if (el) el.scrollIntoView({ block: 'start' });
 }
 
-// Carte du joueur, en haut à gauche (elle remplace le bandeau du haut), en pixel art
-// (assets/hud, scripts/icones/hud.py ; css/jeu.css .player-card) : le personnage principal
-// dans un médaillon rond (comme le hublot de droite), cerclé de l'anneau doré de l'XP vers le
-// niveau suivant (FLU-30) ; autour, un deuxième anneau porte les trois jauges : les gestes de l'outil en main (❤️),
-// les gestes que le niveau ajoute (⚡ ; F20) et le bonheur de la famille (😊), chacune sur son arc ; en bas à gauche,
-// la grande étoile du niveau, son numéro dedans (ouvre les niveaux). À droite, l'argent (ouvre les comptes). Les
-// valeurs ne sont pas écrites : elles sont dans les infobulles et les libellés. (Les villageois et leur tableau sont
-// au menu latéral.)
+// Carte du joueur, en haut à gauche (elle remplace le bandeau du haut) : une enseigne de bois pendue à ses cordes
+// (assets/hud/bois_*.png, scripts/ui/hud_bois.py ; css/jeu.css .player-card). Le personnage principal en buste dans sa
+// fenêtre (ouvre la Famille), l'étoile du niveau et la barre dorée de l'XP vers le suivant (ouvre les niveaux), trois
+// jauges : les gestes de l'outil en main (❤️), les gestes que le niveau ajoute (⚡ ; F20) et le bonheur de la famille
+// (😊) ; dessous, pendue à l'enseigne, la planchette de l'argent (ouvre les comptes). Les valeurs ne sont pas écrites :
+// elles sont dans les infobulles et les libellés. (Les villageois et leur tableau sont au menu latéral.)
 let playerHeight = 0;
 let playerHtml = null; // dernier contenu de la carte du joueur
 let playerMeasure = true; // à mesurer : contenu changé, fenêtre redimensionnée, police chargée
@@ -642,20 +640,20 @@ export function renderIndicators() {
   const el = document.getElementById('player-card');
   const argent = `${formatCoins(state.pieces)} pièces. Voir les comptes`;
   const html =
-    `<span class="player-medaillon">` +
+    `<span class="player-enseigne">` +
       playerGaugesHtml() +
-      `<button type="button" class="player-head" ${famille} title="Ouvrir la Famille">` +
-        // le personnage du joueur (version 1.17 : celui choisi dans sa fiche ; le personnage
-        // principal est toujours un adulte), dans le disque du médaillon ; l'anneau : l'XP
-        `<span class="hud-portrait" style="--f:${Math.round(Math.max(0, Math.min(100, p.pct)) / 5)}" aria-hidden="true"></span>` +
+      // le personnage du joueur (version 1.17 : celui choisi dans sa fiche ; le personnage principal est toujours un
+      // adulte), en buste dans sa fenêtre
+      `<button type="button" class="player-head" ${famille} title="Ouvrir la Famille" aria-label="Ouvrir la Famille">` +
         `<span class="player-portrait">${m ? membrePortraitHtml(m) : persoHtml(0)}</span></button>` +
       `<button type="button" class="player-level" data-action="open-levels" title="${niveau}" aria-label="${niveau}">` +
+        `<span class="hud-xp" style="--f:${Math.round(Math.max(0, Math.min(100, p.pct)) / 5)}" aria-hidden="true"></span>` +
         `<span class="hud-niveau" aria-hidden="true">${pxText(String(p.niveau))}</span></button>` +
     `</span>` +
     `<span class="player-cote">` +
       `<button type="button" class="player-money" data-action="open-compta" title="Voir les comptes" aria-label="${argent}">` +
-        `<span class="hud-pastille" aria-hidden="true">${state.pieces >= 0 ? pxText(Math.round(state.pieces).toLocaleString('fr-FR').replace(/\s/g, ' ')) : `<span class="num">${formatCoins(state.pieces)}</span>`}</span>` +
-        `<i class="hud-ico piece" aria-hidden="true"></i></button>` +
+        `<i class="hud-ico piece" aria-hidden="true"></i>` +
+        `<span class="hud-montant" aria-hidden="true">${state.pieces >= 0 ? Math.round(state.pieces).toLocaleString('fr-FR') : formatCoins(state.pieces)}</span></button>` +
       // (connecté au jeu en ligne : le solde de gemmes, qui ouvre ses achats : js/ui/gemmes.js)
       gemmesHtml() +
     `</span>`;
@@ -676,9 +674,8 @@ export function renderIndicators() {
   renderHud();
 }
 
-// Le deuxième anneau, autour du médaillon (assets/hud/jauges.png, jauge-<nom>.png : 21 cases de 0 à 100 %) : les
-// gestes de l'outil en main (F20), les gestes que le niveau ajoute et le bonheur de la famille, chacun sur son arc.
-// Il ouvre la Famille.
+// Les trois jauges de l'enseigne (assets/hud/bois_barres.png, --f : de 0 à 20, un vingtième par cran) : les gestes de
+// l'outil en main (F20), les gestes que le niveau ajoute et le bonheur de la famille. Elles ouvrent la Famille.
 function playerGaugesHtml() {
   const G = DATA.PERSONNAGE.GESTES;
   const m = gestesEnMain();
@@ -688,9 +685,9 @@ function playerGaugesHtml() {
   const bonheur = Math.max(0, Math.min(100, Math.round(averageHappiness(state))));
   const autres = tableauGestes(state).filter((x) => x.outil !== m.outil).map((x) => `${x.nom} ${x.reste}`).join(', ');
   const titre = `Gestes avec ${m.nom} : ${m.reste} / ${m.max} (${autres}). Ton niveau : +${plus} par outil. Bonheur de la famille : ${bonheur} %. Ouvrir la Famille`;
-  const arc = (nom, pct) => `<span class="hud-jauge ${nom}" style="--f:${Math.round(pct / 5)}"></span>`;
+  const barre = (nom, pct) => `<span class="hud-jauge ${nom}" style="--f:${Math.round(pct / 5)}"></span>`;
   return `<button type="button" class="player-gauges" data-action="stage-goto" data-window="famille" title="${titre}" aria-label="${titre}">` +
-    `<span class="hud-jauges" aria-hidden="true">${arc('coeur', ePct)}${arc('eclair', dPct)}${arc('smiley', bonheur)}<span class="hud-jauges-icones"></span></span></button>`;
+    `<span class="hud-jauges" aria-hidden="true">${barre('coeur', ePct)}${barre('eclair', dPct)}${barre('smiley', bonheur)}</span></button>`;
 }
 
 // Le ciel du hublot à l'heure h (0 à 24) : ses trois bandes, du haut vers le bas, et l'éclat des
@@ -714,11 +711,11 @@ function cielDuHublot(h) {
   return { bandes: [1, 2, 3].map((k) => mix(a[k], b[k])), etoiles: +(a[4] + (b[4] - a[4]) * t).toFixed(2) };
 }
 
-// Carte flottante en haut à droite, en pixel art (assets/hud, scripts/icones/hud.py) : un hublot
-// rond sur le ciel de l'heure (cielDuHublot), la lune dedans dans sa phase du jour (data/crops.json LUNE, 14 jours,
-// une image par jour) ; l'heure sur sa plaque, en haut à gauche du hublot ; dessous, le jour et le
-// mois (« Lun. 1 · Solaria ») sur un bandeau beige. Un appui ouvre le Calendrier. L'heure avance par tranches de 10
-// minutes.
+// Carte flottante en haut à droite : une enseigne de bois (assets/hud/bois_*.png, scripts/ui/hud_bois.py), un grand
+// hublot de laiton au milieu : la lune du jour en grand (data/crops.json LUNE, 14 jours, une image par jour) sur le
+// ciel de l'heure (cielDuHublot), quatorze clous autour pour les jours de la lunaison (aujourd'hui allumé, la pleine
+// lune cernée de blanc) ; dessous, l'heure, puis le jour et le mois. Un appui ouvre le Calendrier. L'heure avance par
+// tranches de 10 minutes.
 function renderHud() {
   const h = heureDuJour();
   const heure = Math.floor(h);
@@ -728,13 +725,13 @@ function renderHud() {
   const jour = dayOfMonth(state.day);
   const label = `${formatDay(state.day)}, ${lune.nom.toLowerCase()}, ${horaire}. Ouvrir le calendrier`;
   const ciel = cielDuHublot(heure + minutes / 60);
-  const fond = `--ciel1:${ciel.bandes[0]};--ciel2:${ciel.bandes[1]};--ciel3:${ciel.bandes[2]};--etoiles:${ciel.etoiles}`;
+  const fond = `--ciel1:${ciel.bandes[0]};--ciel2:${ciel.bandes[1]};--ciel3:${ciel.bandes[2]};--etoiles:${ciel.etoiles};--lf:${jour - 1}`;
   morph(document.getElementById('hud'),
-    `<button type="button" class="hud-cadran" data-action="stage-goto" data-window="calendrier" title="Calendrier" aria-label="${label}">` +
-      `<span class="hud-hublot" aria-hidden="true" style="${fond}"><span class="hud-ciel"></span><span class="hud-etoiles"></span><span class="hud-lune" style="--lf:${jour - 1}"></span>` +
-        `<span class="hud-heure">${heure}h${String(minutes).padStart(2, '0')}</span></span>` +
+    `<button type="button" class="hud-cadran" data-action="stage-goto" data-window="calendrier" title="${lune.nom} : ouvrir le calendrier" aria-label="${label}">` +
+      `<span class="hud-hublot" aria-hidden="true" style="${fond}"><span class="hud-ciel"></span><span class="hud-etoiles"></span><span class="hud-lune"></span><span class="hud-cercle"></span></span>` +
+      `<span class="hud-heure" aria-hidden="true">${heure}h${String(minutes).padStart(2, '0')}${meteoIcone(heure + minutes / 60)}</span>` +
       `<span class="hud-ruban" aria-hidden="true"><span class="hud-day">${weekdayShort(state.day)} <span class="num">${jour}</span></span><span>·</span>` +
-      `<span class="hud-month">${monthName(state.day)}</span>${meteoIcone(heure + minutes / 60)}</span></button>`
+      `<span class="hud-month">${monthName(state.day)}</span></span></button>`
   );
 }
 

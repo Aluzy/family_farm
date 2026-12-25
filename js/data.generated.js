@@ -1607,7 +1607,6 @@ export const RAW_DATA = {
       "invendable": true
     },
     "ruche": { "nom": "Ruche", "icone": "🐝‍🟥", "prix": 200, "mangeable": false, "categorie": "matériau", "rachetable": false, "invendable": true },
-    "lanterne": { "nom": "Lanterne scintillante", "icone": "🏮‍🟥", "prix": 10, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "candelabre": { "nom": "Réverbère", "icone": "🏮‍🔩", "prix": 30, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte": { "nom": "Porte", "icone": "🚪", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "porte_chene": { "nom": "Porte en chêne", "icone": "🚪‍🟤", "prix": 16, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -3452,7 +3451,6 @@ export const RAW_DATA = {
       "sol_pas_ardoise": { "entrees": { "pierre": 2 }, "sortie": { "sol_pas_ardoise": 2 }, "coefPrix": 135 },
       "sol_pas_pierre": { "entrees": { "pierre": 2 }, "sortie": { "sol_pas_pierre": 2 }, "coefPrix": 135 },
       "sol_pas_bois": { "entrees": { "bois": 2 }, "sortie": { "sol_pas_bois": 2 }, "coefPrix": 135 },
-      "lanterne": { "entrees": { "champignon_lumineux": 1, "bois": 2 }, "sortie": { "lanterne": 1 }, "coefPrix": 145 },
       "candelabre": { "entrees": { "lingot_fer": 2, "pierre": 1, "huile": 1, "fibre": 1 }, "sortie": { "candelabre": 1 }, "coefPrix": 150 },
       "potion_peau_rouge": { "entrees": { "champignon_lumineux": 30, "colorant_rouge": 1 }, "sortie": { "potion_peau_rouge": 1 } },
       "potion_peau_orange": { "entrees": { "champignon_lumineux": 30, "colorant_orange": 1 }, "sortie": { "potion_peau_orange": 1 } },
@@ -4005,7 +4003,6 @@ export const RAW_DATA = {
       "barriere_lavande": { "nom": "Barrière lavande", "objet": "barriere_lavande", "bloque": true, "cloture": true },
       "portail": { "nom": "Portail", "objet": "portail", "bloque": true, "cloture": true, "portail": true },
       "portail_ouvert": { "nom": "Portail ouvert", "objet": "portail", "cloture": true, "portail": true, "ouvert": true },
-      "lanterne": { "nom": "Lanterne scintillante", "objet": "lanterne", "bloque": true, "lumiere": true },
       "tente": { "nom": "Tente", "objet": "tente", "bloque": true, "tente": true },
       "candelabre": { "nom": "Réverbère", "objet": "candelabre", "bloque": true, "lumiere": true },
       "four": { "nom": "Four", "objet": "four_pierre", "dedans": true, "bloque": true, "station": "four", "dessin": "four", "largeur": 2 },
@@ -4082,16 +4079,16 @@ export const RAW_DATA = {
         "peinture": "bandeau"
       },
       "table_jardin": { "nom": "Table de jardin", "objet": "table_jardin", "bloque": true, "terrasse": "table", "tourne": "symetrique" },
-      "chaise_jardin": { "nom": "Chaise de jardin", "objet": "chaise_jardin", "bloque": true, "terrasse": "siege", "tourne": true },
-      "banc_jardin": { "nom": "Banc de jardin", "objet": "banc_jardin", "bloque": true, "terrasse": "siege", "tourne": true },
-      "banc_rondins": { "nom": "Banc en rondins", "objet": "banc_rondins", "bloque": true, "terrasse": "siege", "tourne": true },
+      "chaise_jardin": { "nom": "Chaise de jardin", "objet": "chaise_jardin", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
+      "banc_jardin": { "nom": "Banc de jardin", "objet": "banc_jardin", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
+      "banc_rondins": { "nom": "Banc en rondins", "objet": "banc_rondins", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
       "table_rondins": { "nom": "Table en rondins", "objet": "table_rondins", "bloque": true, "terrasse": "table", "tourne": "symetrique" },
-      "chaise_peinte": { "nom": "Chaise peinte", "objet": "chaise_peinte", "bloque": true, "terrasse": "siege", "tourne": true },
+      "chaise_peinte": { "nom": "Chaise peinte", "objet": "chaise_peinte", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
       "jarre_coquillages": { "nom": "Jarre aux coquillages", "objet": "jarre_coquillages", "bloque": true, "tourne": "symetrique" },
       "lanterne_papier": { "nom": "Lanterne de papier", "objet": "lanterne_papier", "bloque": true, "tourne": "symetrique" },
       "bassin_nenuphars": { "nom": "Bassin aux nénuphars (ancien)", "objet": "bassin_nenuphars", "bloque": true, "tourne": "symetrique" },
       "bassin": { "nom": "Bassin", "objet": "bassin", "dehors": true, "bloque": true, "bassin": true },
-      "banc_pierre": { "nom": "Banc de pierre", "objet": "banc_pierre", "bloque": true, "terrasse": "siege", "tourne": true },
+      "banc_pierre": { "nom": "Banc de pierre", "objet": "banc_pierre", "bloque": true, "siege": 1, "terrasse": "siege", "tourne": true },
       "jardiniere_pierre": { "nom": "Jardinière de pierre", "objet": "jardiniere_pierre", "bloque": true, "tourne": "symetrique" },
       "rosier_multicolore": { "nom": "Rosier grimpant multicolore", "objet": "rosier_multicolore", "sur": "mur", "grimpant": "multicolore" },
       "rosier_rouge": { "nom": "Rosier grimpant rouge", "objet": "rosier_rouge", "sur": "mur", "grimpant": "rouge" },
@@ -4538,7 +4535,7 @@ export const RAW_DATA = {
         "dessin": "mangeoire_grain",
         "largeur": 2
       },
-      "meuble_chaise": { "nom": "Chaise", "objet": "meuble_chaise", "meuble": "chaise", "dedans": true, "bloque": true, "tourne": true },
+      "meuble_chaise": { "nom": "Chaise", "objet": "meuble_chaise", "meuble": "chaise", "dedans": true, "bloque": true, "siege": 1, "tourne": true },
       "meuble_table": {
         "nom": "Table",
         "objet": "meuble_table",
@@ -4599,7 +4596,16 @@ export const RAW_DATA = {
         "tourne": true
       },
       "meuble_chevet": { "nom": "Table de chevet", "objet": "meuble_chevet", "meuble": "chevet", "dedans": true, "bloque": true, "tourne": true },
-      "meuble_canape": { "nom": "Canapé", "objet": "meuble_canape", "meuble": "canape", "dedans": true, "bloque": true, "largeur": 3, "tourne": true },
+      "meuble_canape": {
+        "nom": "Canapé",
+        "objet": "meuble_canape",
+        "meuble": "canape",
+        "dedans": true,
+        "bloque": true,
+        "siege": 3,
+        "largeur": 3,
+        "tourne": true
+      },
       "meuble_table_basse": {
         "nom": "Table basse",
         "objet": "meuble_table_basse",
@@ -4846,6 +4852,7 @@ export const RAW_DATA = {
         "meuble": "tabouret",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "salle": true,
         "tourne": "symetrique"
       },
@@ -4855,6 +4862,7 @@ export const RAW_DATA = {
         "meuble": "table_bancs",
         "dedans": true,
         "bloque": true,
+        "siege": 3,
         "salle": true,
         "largeur": 3,
         "tourne": "symetrique",
@@ -4877,6 +4885,7 @@ export const RAW_DATA = {
         "meuble": "table_ronde",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "salle": true,
         "largeur": 3,
         "tourne": "symetrique",
@@ -5136,6 +5145,7 @@ export const RAW_DATA = {
         "meuble": "canape_coussins",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 3,
         "tourne": "symetrique"
       },
@@ -5170,6 +5180,7 @@ export const RAW_DATA = {
         "meuble": "table_echecs",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 3,
         "tourne": "symetrique"
       },
@@ -5305,6 +5316,7 @@ export const RAW_DATA = {
         "meuble": "tabouret_traite",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "batiments": ["poulailler", "paturage", "ecurie"],
         "tourne": "symetrique"
       },
@@ -5478,6 +5490,7 @@ export const RAW_DATA = {
         "meuble": "banc_attente",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique",
         "commerces": ["boulangerie"]
@@ -5643,6 +5656,7 @@ export const RAW_DATA = {
         "meuble": "chaise_artisan",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "tourne": "symetrique",
         "commerces": ["scierie"]
       },
@@ -5789,6 +5803,7 @@ export const RAW_DATA = {
         "meuble": "banc_bois",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique"
       },
@@ -6024,6 +6039,7 @@ export const RAW_DATA = {
         "meuble": "banc_degustation",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique",
         "commerces": ["fromagerie"]
@@ -6043,6 +6059,7 @@ export const RAW_DATA = {
         "meuble": "fauteuil_maire",
         "dedans": true,
         "bloque": true,
+        "siege": 1,
         "tourne": "symetrique"
       },
       "meuble_table_conseil": {
@@ -6104,6 +6121,7 @@ export const RAW_DATA = {
         "meuble": "banc_public",
         "dedans": true,
         "bloque": true,
+        "siege": 2,
         "largeur": 2,
         "tourne": "symetrique"
       },
@@ -6185,7 +6203,6 @@ export const RAW_DATA = {
           "four",
           "cuisiniere",
           "mortier",
-          "lanterne",
           "candelabre"
         ]
       },
@@ -7134,8 +7151,8 @@ export const RAW_DATA = {
   "SILO": {
     "ITEM": "ble",
     "PRIX_CONSTRUCTION": 0,
-    "CAPACITE": [20, 50, 100, 200, 400],
-    "PRIX_NIVEAUX": [0, 30, 80, 180, 400],
+    "CAPACITE": [60, 120, 200, 320, 500],
+    "PRIX_NIVEAUX": [0, 250, 600, 1300, 2600],
     "GRAINS": ["ble", "riz", "graine_tournesol", "houblon"],
     "GROS": { "LOT": 50, "BONUS": 1.5 }
   },
@@ -7458,25 +7475,25 @@ export const RAW_DATA = {
       { "id": "violet", "nom": "peint en violet", "remplace": { "bac_cerclage": "bac_cerclage_violet" } }
     ],
     "enseigne_bois": [
-      { "id": "naturel", "nom": "bois naturel", "texte": "#2a170c" },
-      { "id": "rouge", "nom": "peint en rouge", "remplace": { "enseigne_bois": "enseigne_bois_rouge" }, "texte": "#f2dcb0" },
-      { "id": "vert", "nom": "peint en vert", "remplace": { "enseigne_bois": "enseigne_bois_vert" }, "texte": "#f2dcb0" },
-      { "id": "bleu", "nom": "peint en bleu", "remplace": { "enseigne_bois": "enseigne_bois_bleu" }, "texte": "#f2dcb0" },
-      { "id": "blanc", "nom": "peint en blanc", "remplace": { "enseigne_bois": "enseigne_bois_blanc" }, "texte": "#4a3826" }
+      { "id": "naturel", "nom": "bois naturel" },
+      { "id": "rouge", "nom": "peint en rouge", "remplace": { "enseigne_bois": "enseigne_bois_rouge" } },
+      { "id": "vert", "nom": "peint en vert", "remplace": { "enseigne_bois": "enseigne_bois_vert" } },
+      { "id": "bleu", "nom": "peint en bleu", "remplace": { "enseigne_bois": "enseigne_bois_bleu" } },
+      { "id": "blanc", "nom": "peint en blanc", "remplace": { "enseigne_bois": "enseigne_bois_blanc" } }
     ],
     "enseigne_email": [
-      { "id": "bleu", "nom": "émail bleu", "texte": "#f6f2e6" },
-      { "id": "vert", "nom": "émail vert", "remplace": { "enseigne_email": "enseigne_email_vert" }, "texte": "#f6f2e6" },
-      { "id": "rouge", "nom": "émail rouge", "remplace": { "enseigne_email": "enseigne_email_rouge" }, "texte": "#f6f2e6" },
-      { "id": "noir", "nom": "émail noir", "remplace": { "enseigne_email": "enseigne_email_noir" }, "texte": "#f6f2e6" },
-      { "id": "creme", "nom": "émail crème", "remplace": { "enseigne_email": "enseigne_email_creme" }, "texte": "#1e3888" }
+      { "id": "bleu", "nom": "émail bleu" },
+      { "id": "vert", "nom": "émail vert", "remplace": { "enseigne_email": "enseigne_email_vert" } },
+      { "id": "rouge", "nom": "émail rouge", "remplace": { "enseigne_email": "enseigne_email_rouge" } },
+      { "id": "noir", "nom": "émail noir", "remplace": { "enseigne_email": "enseigne_email_noir" } },
+      { "id": "creme", "nom": "émail crème", "remplace": { "enseigne_email": "enseigne_email_creme" } }
     ],
     "enseigne_fer": [
-      { "id": "noir", "nom": "fer noir", "texte": "#e6c068" },
-      { "id": "vert", "nom": "vert anglais", "remplace": { "enseigne_fer": "enseigne_fer_vert" }, "texte": "#e6c068" },
-      { "id": "bleu", "nom": "bleu nuit", "remplace": { "enseigne_fer": "enseigne_fer_bleu" }, "texte": "#e6c068" },
-      { "id": "rouge", "nom": "bordeaux", "remplace": { "enseigne_fer": "enseigne_fer_rouge" }, "texte": "#e6c068" },
-      { "id": "blanc", "nom": "fer blanc", "remplace": { "enseigne_fer": "enseigne_fer_blanc" }, "texte": "#3a3428" }
+      { "id": "noir", "nom": "fer noir" },
+      { "id": "vert", "nom": "vert anglais", "remplace": { "enseigne_fer": "enseigne_fer_vert" } },
+      { "id": "bleu", "nom": "bleu nuit", "remplace": { "enseigne_fer": "enseigne_fer_bleu" } },
+      { "id": "rouge", "nom": "bordeaux", "remplace": { "enseigne_fer": "enseigne_fer_rouge" } },
+      { "id": "blanc", "nom": "fer blanc", "remplace": { "enseigne_fer": "enseigne_fer_blanc" } }
     ]
   },
   "BACS": {
@@ -8763,7 +8780,6 @@ export const RAW_DATA = {
           "meuble_coffre_jouets",
           "table_jardin",
           "chaise_jardin",
-          "lanterne",
           "banc_pierre",
           "jardiniere_pierre"
         ]
@@ -9606,7 +9622,7 @@ export const RAW_DATA = {
       {
         "titre": "S'installer",
         "icone": "🏕️",
-        "recompense": { "objets": { "bac_carre": 2, "lanterne": 2 } },
+        "recompense": { "objets": { "bac_carre": 2, "candelabre": 1 } },
         "objectifs": [
           { "type": "maison", "cible": 1, "libelle": "Bâtir le foyer (une pièce close, une paillasse)", "unite": "" },
           { "type": "houe", "cible": 1, "libelle": "Fabriquer une houe à l'Atelier", "unite": "" },
@@ -9672,7 +9688,7 @@ export const RAW_DATA = {
       {
         "titre": "Un village de dix",
         "icone": "🏘️",
-        "recompense": { "plans": ["banc_pierre"], "objets": { "lanterne": 3 } },
+        "recompense": { "plans": ["banc_pierre"], "objets": { "candelabre": 2 } },
         "objectifs": [
           { "type": "villageois", "cible": 10, "libelle": "Installer 10 villageois", "unite": "" },
           { "type": "commerces", "cible": 2, "libelle": "Ouvrir 2 commerces", "unite": "" },
@@ -9868,7 +9884,6 @@ export const RAW_DATA = {
       "sol_pas_ardoise",
       "sol_pas_pierre",
       "sol_pas_bois",
-      "lanterne",
       "candelabre",
       "pont_planches",
       "barriere",
@@ -11530,8 +11545,7 @@ export const RAW_DATA = {
           "meuble_tapis_2",
           "meuble_tapis_3",
           "meuble_commode",
-          "meuble_bibliotheque",
-          "lanterne"
+          "meuble_bibliotheque"
         ],
         "lit": ["meuble_lit_adulte"]
       },
@@ -11708,8 +11722,8 @@ export const RAW_DATA = {
         "lieu": "champs",
         "geste": "arrose",
         "emoji": "🌱",
-        "donne": "une parcelle récoltée, arrosée ou ressemée",
-        "SANS": "Il n'y a pas de parcelle labourée sur la ferme.",
+        "donne": "une parcelle récoltée, arrosée ou ressemée, au potager et dans la Serre",
+        "SANS": "Il n'y a pas de parcelle labourée sur la ferme ni dans la Serre.",
         "PHRASES": ["Je m'occupe des champs.", "Ça pousse bien, cette année !", "Encore une rangée et je fais une pause."]
       },
       "betes": {
@@ -12453,7 +12467,6 @@ export const RAW_DATA = {
           "chaise_": 1,
           "table_jardin": 1,
           "table_rondins": 1,
-          "lanterne": 2,
           "lanterne_papier": 2,
           "candelabre": 2,
           "bac_": 1,
@@ -12498,9 +12511,9 @@ export const RAW_DATA = {
             "nom": "Aménager la place",
             "icone": "🪑",
             "journees": 2,
-            "texte": "Des bancs, des bacs de fleurs, une table et une lanterne, pour se retrouver le soir sur la place.",
+            "texte": "Des bancs, des bacs de fleurs, une table et un réverbère, pour se retrouver le soir sur la place.",
             "besoin": { "bois": 20, "pierre": 15, "fibre": 10 },
-            "donne": { "banc_jardin": 2, "bac_rond": 2, "table_jardin": 1, "chaise_jardin": 4, "lanterne": 1 }
+            "donne": { "banc_jardin": 2, "bac_rond": 2, "table_jardin": 1, "chaise_jardin": 4, "candelabre": 1 }
           },
           "jardin": {
             "nom": "Un jardin partagé",
@@ -12640,7 +12653,15 @@ export const RAW_DATA = {
         "galets": { "echelle": 26, "seuil": 0.68 }
       }
     },
-    "PLAGES": { "LARGEUR": [0, 5], "MIN": 2, "echelle": 35, "HAUTEUR_MAX": 0.15 },
+    "PLAGES": {
+      "LARGEUR": [0, 5],
+      "MIN": 2,
+      "echelle": 35,
+      "HAUTEUR_MAX": 0.15,
+      "SANS_ARBRES": 2,
+      "ARBRES_DE_PLAGE": ["cocotier"],
+      "LAISSE_DE_MER": ["algues", "noix_coco"]
+    },
     "POUSSE": {
       "TOUFFES": { "pas": 9, "min": 0.3, "max": 1.8 },
       "BOSQUET": { "rayon": 2 },

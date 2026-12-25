@@ -544,7 +544,7 @@ export function testFermeConstruite(state) {
   for (const id of ['foyer', 'four', 'cuisine', 'boite', 'poulailler', 'etable', 'serre', 'moulin', 'silo', 'puits', 'panneau', 'batterie']) testBatir(state, id);
   const B = DATA.ATELIER.BLOCS;
   const meubles = Object.keys(B).filter((k) => B[k].meuble);
-  const jardin = ['lanterne', 'bac_fleurs', 'banc_jardin', 'table_jardin', 'chaise_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'lanterne_papier', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande', 'pergola'].filter((k) => B[k]);
+  const jardin = ['bac_fleurs', 'banc_jardin', 'table_jardin', 'chaise_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'lanterne_papier', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande', 'pergola'].filter((k) => B[k]);
   for (let maison = 0; maison < 2; maison++) {
     const w = 16, h = 12, z = coinLibre(state, w, h + 6);
     if (!z) break;

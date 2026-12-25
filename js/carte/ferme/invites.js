@@ -51,7 +51,7 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const un = (L) => (L && L.length ? L[Math.floor(Math.random() * L.length)] : '');
   const TABLES = new Set(['table_jardin', 'table_rondins', 'meuble_table']);   // (les mêmes que sieges.js)
-  const SIEGES = new Set(['chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre']);
+  const { sieges: PLACES } = F.C.BLOCS_CARTE, SIEGES = new Set(Object.keys(PLACES));
 
   F.partie({
 
@@ -71,8 +71,7 @@
             if (!s || !SIEGES.has(s.sorte) || vus.has(s.case) || cases.includes(k)) continue;
             vus.add(s.case);
             // (où l'on s'assoit : sieges.js placeSiege)
-            const q = this.placeSiege(s);
-            if (q) places.push(q);
+            for (let i = 0; i < PLACES[s.sorte].places; i++) { const q = this.placeSiege(s, i); if (q) places.push(q); }
           }
         }
         const xs = cases.map((k) => (k % cols) * T + T / 2), y = (Math.floor(cases[0] / cols) + 1) * T - T / 2;
@@ -182,7 +181,7 @@
         const la = !fini && G.table && L.some((g) => g.phase === 'table') && L.every((g) => g.phase !== 'merci' && g.phase !== 'repart');
         // (pas la place où le personnage est assis)
         const moi = this.fermier && this.fermier.assis ? this.fermier.assis() : null;
-        const libres = la ? G.table.places.filter((q) => !L.some((g) => g.place === q) && !(moi && q.siege === moi.siege)) : null;
+        const libres = la ? G.table.places.filter((q) => !L.some((g) => g.place === q) && !(moi && q.siege === moi.siege && q.place === moi.place)) : null;
         this.family.attabler(libres, !!G.servi);
       }
       // le personnage assis à l'une des places de la table : il mange avec eux, le repas servi (la fenêtre
@@ -203,7 +202,7 @@
       const now = performance.now();
       // (pas la chaise où le personnage est déjà assis)
       const moi = this.fermier.assis ? this.fermier.assis() : null;
-      const places = table ? table.places.filter((q) => !(moi && q.siege === moi.siege)) : [];
+      const places = table ? table.places.filter((q) => !(moi && q.siege === moi.siege && q.place === moi.place)) : [];
       const autour = table || porte;
       V.invites.forEach((q, k) => {
         const d = { perso: q.perso, enfant: !!q.enfant, apparence: q.apparence || null };

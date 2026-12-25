@@ -100,7 +100,7 @@ function detailCause(id, c) {
   const n = Number(c.detail) || 0, s = n > 1 ? 's' : '';
   switch (c.id) {
     case 'bonheur': return `bonheur moyen ${n}`;
-    case 'decor': return n ? `${n} objet${s} autour de la place` : 'pose bancs, lanternes et fleurs autour du puits';
+    case 'decor': return n ? `${n} objet${s} autour de la place` : 'pose bancs, réverbères et fleurs autour du puits';
     default: break;
   }
   if (!n) return '';

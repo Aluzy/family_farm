@@ -50,6 +50,11 @@ if (args.includes('--competences')) {
     suites: {},
   };
 }
+// (--ici <case> : le personnage sur cette case, ses abords découverts)
+if (opt('ici', null)) {
+  s.monde.ici = Number(opt('ici'));
+  (await import('../../js/engine/monde-vu.js')).montrerLieu(s, s.monde.ici, 24);
+}
 // (--palier <n> : la hache, la pioche, la houe et la faux à ce palier, docs/jeu.md § 16, F12 ; avec --outils)
 if (opt('palier', null)) {
   const n = Number(opt('palier', 1));
@@ -146,6 +151,42 @@ if (args.includes('--chemin')) {
     E.addItem(s, 'chemin', 1);
     const r = E.poserBloc(s, 'chemin', s.monde.ici - 3 * W + dx);
     console.log('chemin', s.monde.ici - 3 * W + dx, r.ok ? 'posé' : r.error || r.raison);
+  }
+}
+// (--meubles canape:-3,2:rouge:1,… : des meubles posés tels quels (sorte:dx,dy depuis le personnage, sa couleur, son
+// sens), sans les règles de la pose, pour en voir les dessins ; la terre dégagée autour)
+if (opt('meubles', null)) {
+  const { ileDeLaPartie } = await import('../../js/engine/ile/jeu.js');
+  const { degagerCase } = await import('../../js/engine/ile/vie.js');
+  const n = E.farmTerrain(s).LARGEUR,
+    ile = ileDeLaPartie(s);
+  for (let dy = -9; dy <= 9; dy++) for (let dx = -7; dx <= 7; dx++) degagerCase(ile, s.monde.ici + dy * n + dx);
+  s.blocs = { ...(s.blocs || {}) };
+  s.teintes = { ...(s.teintes || {}) };
+  s.sens = { ...(s.sens || {}) };
+  for (const m of opt('meubles').split(' ')) {
+    const [nom, ou, teinte, sens] = m.split(':');
+    const [dx, dy] = ou.split(',').map(Number),
+      c = s.monde.ici + dy * n + dx;
+    s.blocs[c] = E.DATA.ATELIER.BLOCS[nom] ? nom : 'meuble_' + nom;
+    if (teinte) s.teintes[c] = teinte;
+    if (sens) s.sens[c] = Number(sens);
+  }
+  // (--verger dx,dy : à partir de là, un arbre de chaque espèce, prêt à être cueilli, tous les trois pas)
+  if (opt('verger', null)) {
+    const [dx, dy] = opt('verger').split(',').map(Number);
+    Object.keys(E.DATA.VERGER.ARBRES).forEach((espece, k) => {
+      const t = E.planterArbre(s, espece, s.monde.ici + (dy + 4 * Math.floor(k / 3)) * n + dx + 4 * (k % 3));
+      t.plantee = s.day - 30;
+      t.fruits = true;
+    });
+  }
+  // (--papier dx,dy:motif : la pièce close de cette case, tapissée)
+  if (opt('papier', null)) {
+    const [ou, motif] = opt('papier').split(':');
+    const [dx, dy] = ou.split(',').map(Number);
+    E.addItem(s, 'papier_peint_' + motif, 1);
+    console.log('papier', JSON.stringify(E.tapisserPiece(s, s.monde.ici + dy * n + dx, motif)));
   }
 }
 if (args.includes('--tente')) console.log('tente', JSON.stringify(E.poserBloc(s, 'tente', s.monde.ici + 3)));
@@ -348,7 +389,26 @@ if (args.includes('--commande')) {
     console.log('commande', h.lignes.map((l) => `${l.objet} ${l.depose}/${l.quantite}`).join(', '));
   }
 }
-const SAUVEGARDE = JSON.stringify({ v: s.version, t: Date.now(), s });
+// (--foyer : une maison de village au nord du personnage, deux adultes et un enfant dedans, un présent, une demande :
+// sa boîte aux lettres, js/ui/foyer-village.js ; --foyer vide : la maison, sans personne)
+if (args.includes('--foyer')) {
+  const { fonderVillage } = await import('../../tests/engine/aide.mjs');
+  fonderVillage(s);
+  s.villageois = [];
+  const m = E.testMaisonVillageois(s, 3);
+  if (opt('foyer', '') !== 'vide') {
+    const v = E.arriverVillageois(s, { direct: true }).villageois;
+    // (les autres : tirés comme lui, sans attendre que le village grandisse)
+    for (let k = 2; k <= 7; k++)
+      s.villageois.push({ ...structuredClone(v), id: `vg-${k}`, ...E.tirerVillageois(s, k) });
+  }
+  s.villageois.slice(0, 3).forEach((v, k) => Object.assign(v, { maison: m.boite, lit: m.lits[k], accueil: null }));
+  if (s.villageois[2]) s.villageois[2].enfant = true;
+  s.monde.ici = m.boite + 2 * E.farmTerrain(s).LARGEUR;
+  console.log('foyer', JSON.stringify(m), s.villageois.map((v) => v.prenom).join(', '));
+}
+// (--absence <s> : la partie reprise après tant de secondes : « Ravi de te revoir », js/ui/loop.js)
+const SAUVEGARDE = JSON.stringify({ v: s.version, t: Date.now() - Number(opt('absence', 0)) * 1000, s });
 // (--foret : le personnage repart du cœur de la forêt la plus dense, le carré de 16 × 16 qui a le plus d'objets)
 let POSITION = null;
 // (--position x,y : une place gardée, en cases, une case dans l'eau par exemple)
@@ -546,6 +606,19 @@ if (opt('ouvrir', null)) {
   }, opt('ouvrir'));
   await page.waitForTimeout(1200);
 }
+// (--agir "<action> cle=valeur …" : une action de la page, comme d'un bouton : « foyer-village boite=1234 »,
+// « evt-open jour=2 »)
+if (opt('agir', null)) {
+  await page.evaluate((t) => {
+    const [action, ...reste] = t.split(' ');
+    const b = document.createElement('button');
+    Object.assign(b.dataset, { action, ...Object.fromEntries(reste.map((x) => x.split('='))) });
+    document.body.append(b);
+    b.click();
+    b.remove();
+  }, opt('agir'));
+  await page.waitForTimeout(1200);
+}
 // (--parchemin : le parchemin de la commande du voilier ouvert, comme d'un appui sur la caisse du ponton)
 if (args.includes('--parchemin')) {
   await page.evaluate(() => {
@@ -562,6 +635,35 @@ if (opt('cacher', null))
   await page
     .addStyleTag({ content: `${opt('cacher')} { display: none !important; }` })
     .catch((e) => erreurs.push('cacher : ' + e.message));
+// (--asseoir : quelqu'un d'assis à chaque place de chaque siège de la carte, avec --meubles : js/carte/ferme/sieges.js)
+if (args.includes('--asseoir')) {
+  const n = await page.evaluate(() => {
+    const sc = window.FarmStage.scene(),
+      moi = sc.children.list.find((o) => o.type === 'Sprite' && String(o.texture.key).startsWith('perso')),
+      cases = sc.casesPerso();
+    let k = 0;
+    for (const e of sc.blocks.values()) {
+      for (let i = 0; i < 8; i++) {
+        const q = window.FermeCarte.SIEGES.has(e.sorte) && sc.placeSiege(e, i);
+        if (!q) continue;
+        sc.add
+          .sprite(q.x, q.y, moi.texture.key, cases(`assis_${q.face}_0`))
+          .setOrigin(moi.originX, moi.originY)
+          .setFlipX(q.flip)
+          .setDepth(q.depth);
+        k++;
+      }
+    }
+    return k;
+  });
+  console.log('assis', n);
+}
+// (--appui x,y : un appui sur la carte, en px de l'écran)
+if (opt('appui', null)) {
+  const [ax, ay] = opt('appui').split(',').map(Number);
+  await page.mouse.click(ax, ay);
+  await page.waitForTimeout(1500);
+}
 // (--clic <sélecteur> : un bouton touché avant la capture, la carte du monde par exemple ; --clic2 : un second, après)
 for (const k of ['clic', 'clic2']) {
   if (!opt(k, null)) continue;

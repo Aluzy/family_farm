@@ -97,6 +97,7 @@
     pas_herbe: ["pas/pas_herbe_1", "pas/pas_herbe_2", "pas/pas_herbe_3", "pas/pas_herbe_4"],
     pas_terre: ["pas/pas_terre_1", "pas/pas_terre_2", "pas/pas_terre_3", "pas/pas_terre_4"],
     pas_pierre: ["pas/pas_pierre_1", "pas/pas_pierre_2", "pas/pas_pierre_3", "pas/pas_pierre_4"],
+    pas_paves: ["pas/pas_paves_1", "pas/pas_paves_2", "pas/pas_paves_3", "pas/pas_paves_4", "pas/pas_paves_5", "pas/pas_paves_6"],
     pas_bois: ["pas/pas_bois_1", "pas/pas_bois_2", "pas/pas_bois_3", "pas/pas_bois_4"],
     pas_sable: ["pas/pas_sable_1", "pas/pas_sable_2", "pas/pas_sable_3", "pas/pas_sable_4"],
     pas_eau: ["pas/pas_eau_1", "pas/pas_eau_2", "pas/pas_eau_3", "pas/pas_eau_4"],
@@ -468,6 +469,9 @@
     const t = FS.tileAtPoint ? FS.tileAtPoint(x, y - 1) : -1;
     if (t >= 0) {
       if (FS.floors && FS.floors.has(t)) return 'bois';
+      // (les pavés et les trottoirs du village : pavage.js)
+      const pave = FS.paveGenres && FS.paveGenres.get(t);
+      if (pave === 1 || pave === 2) return 'paves';
       if (FS.pathCells && FS.pathCells.has(t)) return 'terre';
       if (FS.dirt && FS.dirt.has(t)) return 'terre';
     }

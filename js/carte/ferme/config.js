@@ -184,12 +184,12 @@ const CULTURE_MONTE = 0;
     // `echelle`), tirés des planches générées (scripts/carte/machines_hd.py, sa constante K) : le réservoir et sa jauge, les machines
     // des chaînes (la presse allongée, l'ensacheuse et le réservoir agrandis), le panneau solaire, la batterie, la
     // cuisinière (et son four qui rougeoie), l'entonnoir, le convoyeur. `images` : pour une image de blocs.png, la
-    // sienne dans blocs_hd.png (chantier.js blocHd). `meubles` : les dessins de meuble qui ont leur version fine,
-    // assets/meublehd_<dessin>.png, chargée à la clé meuble_<dessin>_hd (le four, la boîte aux lettres ; chantier.js meubleHd))
+    // sienne dans blocs_hd.png (chantier.js blocHd). Un meuble qui a sa version fine
+    // (assets/meublehd_<dessin>.png, machines_hd.py et planches_gemini/retour_hd.py) la montre à la place de
+    // l'autre (chantier.js meubleHd))
     hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 30, frameHeight: 45 }, echelle: 1 / 1.5,
-      images: { 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 },
-      meubles: ['four', 'four_feu_0', 'four_feu_1', 'four_feu_2', 'four_feu_3', 'four_feu_4', 'four_feu_5', 'four_feu_6', 'four_feu_7', 'boite_aux_lettres'] },
-    frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
+      images: { 3: 29, 4: 30, 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 } },
+    frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)
       reservoir: 209, pressoir: 214, centrifugeuse: 216, mixeur: 218, chaudron: 220, tonneau: 222, ensacheuse: 224,
@@ -305,23 +305,13 @@ const CULTURE_MONTE = 0;
     // ferme (chantier.js portailAt) ; fermé, il bloque (bloquent)
     portails: { key: 'portails', file: 'portails.png', frame: { frameWidth: 96, frameHeight: 64 }, origine: [46 / 96, 56 / 64],
       ferme: 0, ouvert: 1, vertical: 2, verticalOuvert: 3, sortes: ['portail', 'portail_ouvert'] },
-    // la lanterne scintillante (un bloc `lumiere`, chantier.js stepLanterns) : éteinte le jour
-    // (frames.lanterne) ; allumée quand la nuit tombe (le voile de l'heure plus sombre que
-    // `allume`), ses deux images `allumee` alternent au hasard (elle scintille, `fps` au plus).
-    // Sa lumière dans le voile : une flaque `sol` sur l'herbe (rayon px, aplatie, teinte, alpha,
-    // dx/dy depuis le pied de la case), la vitre `vitre` ; elle vacille de ± `vacille` ; un petit
-    // halo par-dessus la nuit (WebGL).
-    lanterne: {
-      allumee: [67, 68], fps: 6, allume: 0.12, vacille: 0.12,
-      sol: { rayon: 54, aplati: 0.72, teinte: 0x8ff5e0, alpha: 0.95, dx: 2, dy: -5 },
-      vitre: { rayon: 11, teinte: 0xd8fff6, alpha: 0.9, dx: 4, dy: -11 },
-      halo: { couleur: 0x4ff0d2, rayon: 20, intensite: 0.09, attenuation: 0.08 },
-    },
+    // le soir : ce qui éclaire (les réverbères, les lampions, les fenêtres…) s'allume quand le voile de l'heure est plus
+    // sombre que `allume`
+    soir: { allume: 0.12 },
     // le réverbère (la sorte « candelabre », qui a remplacé le candélabre ; fiche 15 : un bloc
-    // `lumiere` comme la lanterne, chantier.js stepLanterns), deux blocs de haut : son image dans la
-    // planche des murs hauts (hauts.candelabre ; sans elle, celle de la lanterne éteinte), allumé
-    // avec la lanterne ; sa lueur (les images `allumee`) vacille, sa lumière est chaude : une large
-    // flaque `sol` au pied, la lueur de sa lanterne `vitre` (en haut, dy px au-dessus du pied de la
+    // `lumiere`, chantier.js stepLanterns), deux blocs de haut : son image dans la planche des murs hauts
+    // (hauts.candelabre), allumé le soir (soir.allume) ; sa lueur (les images `allumee`) vacille, sa lumière est
+    // chaude : une large flaque `sol` au pied, la lueur de sa lanterne `vitre` (en haut, dy px au-dessus du pied de la
     // case), un halo. Son image est remontée de `pied` px dans sa case (chantier.js, etage.js) : son
     // socle se pose dans la case, avec de l'herbe devant, et non sur son bord (la case du dessous) ;
     // sa lumière avec lui. Son ombre est celle de sa silhouette, pas d'un mur (soleil.js).
@@ -365,6 +355,8 @@ const CULTURE_MONTE = 0;
     fontaine: {
       key: 'fontaine_eau', file: 'fontaine_eau.png', frame: { frameWidth: 32, frameHeight: 47 }, images: 4, fps: 6,
       modeles: ['pierre', 'marbre', 'grenouille', 'angelot'], prefixe: 'fontaine_',
+      // (un modèle au dessin fin a son eau à lui, à l'échelle hd.echelle : scripts/planches_gemini/animes_hd.py)
+      fins: { fontaine_marbre: { key: 'fontaine_marbre_eau', file: 'fontaine_marbre_eau.png', frame: { frameWidth: 48, frameHeight: 70 } } },
     },
     // les guirlandes du sapin de Noël (le meuble sapin_noel ; scripts/batiments/noel.py) : leurs ampoules clignotent
     // jour et nuit, ses `images` défilent par-dessus lui ; fixe en mode réduit
@@ -405,7 +397,7 @@ const CULTURE_MONTE = 0;
         lueur: {
           allume: 0.12, vacille: 0.18,
           sol: { rayon: 54, aplati: 0.7, teinte: 0xff8c40, alpha: 0.9, dx: -6, dy: 2 },
-          foyer: { rayon: 15, teinte: 0xffb060, alpha: 0.95, dx: -8, dy: -12 },
+          foyer: { rayon: 15, teinte: 0xffb060, alpha: 0.95, dx: -7, dy: -13 },
           halo: { couleur: 0xff7a30, rayon: 20, intensite: 0.1, attenuation: 0.08 },
         },
       },
@@ -414,19 +406,11 @@ const CULTURE_MONTE = 0;
         lueur: {
           allume: 0.12, vacille: 0.14,
           sol: { rayon: 50, aplati: 0.7, teinte: 0xff9a48, alpha: 0.85, dx: -6, dy: 4 },
-          foyer: { rayon: 13, teinte: 0xffc070, alpha: 0.95, dx: -7, dy: -9 },
+          foyer: { rayon: 13, teinte: 0xffc070, alpha: 0.95, dx: -4, dy: -16 },
           halo: { couleur: 0xff8a3a, rayon: 18, intensite: 0.1, attenuation: 0.08 },
         },
       },
       rouet_metier: { images: ['rouet_metier_0', 'rouet_metier_1', 'rouet_metier_2', 'rouet_metier_3'], fps: 6, suite: true },
-    },
-    // le nom de la famille sur les enseignes de ferme (le bloc enseigne_<matière> ; chantier.js stepEnseignes) : écrit
-    // sur la plaque, son milieu `dy` px au-dessus du bas de l'image, rapetissé s'il dépasse `largeur` px (sur deux
-    // lignes s'il devait l'être plus que `deuxLignes` et qu'il a un espace ou un trait d'union) ; sa couleur
-    // suit la peinture (data/meubles.json PEINTURES enseigne_<matière>, `texte`)
-    enseigne: {
-      taille: 7, ombre: 'rgba(0,0,0,0.35)', deuxLignes: 0.7,
-      dy: { bois: 17.5, email: 17, fer: 16.5, village: 18.5, commerce: 26 }, largeur: { bois: 19, email: 19, fer: 15, village: 23, commerce: 22 },
     },
     // la lumière des maisons, la nuit (js/carte/ferme/fenetres.js) : une `teinte` chaude ; sur
     // le plancher des pièces (`piece` : unie, sur ce qu'on voit de chaque case) ; sur les vitres des
@@ -452,14 +436,14 @@ const CULTURE_MONTE = 0;
     // la meule qui moud (le Moulin en marche) : sa pierre et sa manivelle tournent (`fps` images
     // par seconde, un tour en 8 images ; chantier.js stepFires)
     meule: { sorte: 'meule', frames: [81, 82, 83, 84, 85, 86, 87, 88], fps: 8 },
-    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'lanterne', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_construction', 'gestionnaire_coffres', 'pupitre_chef', 'station_arrosage', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
+    plats: ['paillasse', 'escalier'], bloquent: ['tente', 'bassin', 'mur_pierre', 'mur_fenetre', 'fenetre_ronde', 'fenetre_cintree', 'fenetre_volets', 'fenetre_vitrail', 'pierre_angle', 'paroi_vitree', 'mur_brique_rouge', 'mur_brique_orange', 'mur_brique_ocre', 'mur_brique_bleue', 'mur_pierre_taille', 'mur_bois', 'barriere', 'barriere_blanche', 'barriere_rouge', 'barriere_grise', 'barriere_chene', 'barriere_verte', 'barriere_lavande', 'portail', 'atelier', 'four', 'cuisiniere', 'mortier', 'puits', 'asperseur', 'panneau', 'batterie', 'nichoir', 'mangeoire', 'bac_semis', 'bloc_silo', 'meule', 'candelabre', 'entonnoir', 'botteleuse', 'convoyeur', 'reservoir', 'pressoir', 'centrifugeuse', 'mixeur', 'chaudron', 'tonneau', 'ensacheuse', 'boite_nourriture', 'coffre', 'coffre_construction', 'gestionnaire_coffres', 'pupitre_chef', 'station_arrosage', 'ruche', 'tonnelet', 'compost', 'bac_fleurs', 'table_jardin', 'chaise_jardin', 'banc_jardin', 'banc_rondins', 'table_rondins', 'chaise_peinte', 'jarre_coquillages', 'lanterne_papier', 'bassin_nenuphars', 'banc_pierre', 'jardiniere_pierre', 'bac_lavande'],
     // dessinés par la scène avec leurs propres images (puits.png ; l'asperseur : asperseur.png, machines.js ; la
     // les blocs de silo : silo.js)
     ailleurs: ['puits', 'asperseur', 'bloc_silo', 'bassin'],
     // un appui sur le four ou la cuisinière ouvre la fenêtre de sa station ; sur le panneau, la
     // batterie, le puits, l'énergie ou l'eau ; sur le nichoir, le Poulailler ; sur la mangeoire, l'Étable ; sur le bac à semis, la Serre ;
     // sur la meule, le Moulin ; sur la boîte à nourriture, ce qu'elle contient (le silo : silo.js, siloAt)
-    fenetres: { lavoir: 'chapitres', kiosque: 'chapitres', fontaine_village: 'chapitres', four_commun: 'chapitres', panneau_village: 'place', tableau_liege: 'mairie', tableau_ardoise: 'ecole', grainetier: 'banque', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_construction: 'coffre', gestionnaire_coffres: 'gestionnaire', pupitre_chef: 'restaurant', station_arrosage: 'arrosage', meuble_armoire_chene: 'armoire', meuble_bibliotheque: 'bibliotheque', meuble_bibliotheque_vitree: 'bibliotheque', meuble_armoire_peinte: 'armoire', meuble_armoire_glace: 'armoire', meuble_table_echecs: 'echecs', meuble_boite_jeux: 'minijeux', meuble_billard: 'billard', meuble_guitare: 'guitare', piano_droit: 'piano', ardoise_scores: 'ardoise', lunette_astro: 'lunette', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
+    fenetres: { lavoir: 'chapitres', kiosque: 'chapitres', fontaine_village: 'chapitres', four_commun: 'chapitres', panneau_village: 'place', boite_aux_lettres: 'foyer-village', tableau_liege: 'mairie', tableau_ardoise: 'ecole', grainetier: 'banque', atelier: 'atelier', four: 'four', cuisiniere: 'cuisine', mortier: 'mortier', panneau: 'energie', batterie: 'energie', puits: 'eau', nichoir: 'poulailler', mangeoire: 'etable', bac_semis: 'serre', meule: 'moulin', boite_nourriture: 'boite', coffre: 'coffre', coffre_construction: 'coffre', gestionnaire_coffres: 'gestionnaire', pupitre_chef: 'restaurant', station_arrosage: 'arrosage', meuble_armoire_chene: 'armoire', meuble_bibliotheque: 'bibliotheque', meuble_bibliotheque_vitree: 'bibliotheque', meuble_armoire_peinte: 'armoire', meuble_armoire_glace: 'armoire', meuble_table_echecs: 'echecs', meuble_boite_jeux: 'minijeux', meuble_billard: 'billard', meuble_guitare: 'guitare', piano_droit: 'piano', ardoise_scores: 'ardoise', lunette_astro: 'lunette', coffre_commun: 'commun', refrigerateur: 'frigo', tonnelet: 'tonnelet', compost: 'compost', enclume_foyer: 'commerce', comptoir: 'commerce', enseigne_forge: 'commerce',
       scie_long: 'commerce', four_boulanger: 'commerce', cave_affinage: 'commerce', enseigne_scierie: 'commerce', enseigne_boulangerie: 'commerce', enseigne_fromagerie: 'commerce',
       rouet_metier: 'commerce', enseigne_mercerie: 'commerce', etabli_epicerie: 'commerce', enseigne_epicerie: 'commerce' },
     // le bloc clé de chaque bâtiment (étape 5b) : là où l'on ramasse ce qu'il donne (le silo :
@@ -471,6 +455,19 @@ const CULTURE_MONTE = 0;
     // membre de la famille assis sur une chaise (js/famille-ferme.js) : ses pieds à `assisDy` px
     // au-dessus du bas de la case de la chaise
     litPieds: 27, tableau: { dy: 10 }, assisDy: 3,
+    // les sièges (js/carte/ferme/sieges.js ; les mêmes que data/recipes.json ATELIER.BLOCS[].siege, tests/engine/
+    // sieges.test.mjs) : `places` côte à côte, à `pas` px l'une de l'autre ; `dy` : les pieds au-dessus du bas du siège
+    // (assisDy sinon) ; `cote` : de profil, les pieds de la place de devant, les suivantes `pas` px plus haut, et `dx` px
+    // vers l'avant ; `vers` : assis, il regarde là (la table à bancs, la table ronde : leur table ; une liste : un sens par place), quel que soit le sens ; `dossier` :
+    // de dos, il est assis derrière son dossier, tant de px plus au fond ; `fixe` : un dessin qui ne tourne pas, on y est
+    // toujours assis de face
+    sieges: {
+      chaise_jardin: { places: 1, dossier: 9 }, banc_jardin: { places: 1, dossier: 9 }, banc_rondins: { places: 1, dossier: 9 }, chaise_peinte: { places: 1, dossier: 9 }, banc_pierre: { places: 1, dossier: 9 },
+      meuble_chaise: { places: 1, dossier: 9 }, meuble_tabouret: { places: 1, dy: 6 }, meuble_tabouret_traite: { places: 1, dy: 4 }, meuble_chaise_artisan: { places: 1, fixe: true }, meuble_fauteuil_maire: { places: 1, fixe: true, dy: 4 },
+      meuble_banc_attente: { places: 2, fixe: true, pas: 12 }, meuble_banc_bois: { places: 2, fixe: true, pas: 12 }, meuble_banc_degustation: { places: 2, fixe: true, pas: 12, dy: 5 }, meuble_banc_public: { places: 2, fixe: true, pas: 12 },
+      meuble_canape: { places: 3, dossier: 12, pas: 12, cote: { dy: 14, pas: 10, dx: 2 } }, meuble_canape_coussins: { places: 2, fixe: true, pas: 16 }, meuble_table_bancs: { places: 3, pas: 13, vers: 2 }, meuble_table_ronde: { places: 2, pas: 31, dy: 5, vers: [1, 3] },
+      meuble_table_echecs: { places: 2, pas: 35, dy: 4, vers: [1, 3] },
+    },
     // ce qui est posé sur une table (syncSurTables) : son dessus monte de `fond` px par rangée vers le fond (10/16 de 16)
     plateau: { fond: 10 },
     // les papiers peints (js/engine/papiers.js ; scripts/carte/papiers_peints.py) : une image de 16 × 30 par
@@ -612,11 +609,11 @@ const CULTURE_MONTE = 0;
     'fontaine_pierre', 'fontaine_marbre', 'fontaine_grenouille', 'fontaine_angelot',
     // (les arbres d'ornement : scripts/batiments/ornements.py ; ce qui en tombe, BLOCS_CARTE.ornement)
     'ornement_cerisier_japon', 'ornement_erable_rouge', 'ornement_magnolia', 'ornement_saule_pleureur',
-    // (les enseignes de ferme et leurs boîtes aux lettres : scripts/batiments/enseignes.py ; le nom, BLOCS_CARTE.enseigne)
+    // (les enseignes de ferme et leurs boîtes aux lettres : scripts/batiments/enseignes.py)
     'enseigne_bois', 'enseigne_email', 'enseigne_fer', 'boite_lettres_bois', 'boite_lettres_email', 'boite_lettres_fer',
     // (la boîte aux lettres d'un villageois, l'île à bâtir : scripts/batiments/boite_villageois.py)
     'boite_aux_lettres',
-    // (le panneau du village, l'île à bâtir : scripts/batiments/panneau_village.py ; son nom, BLOCS_CARTE.enseigne « village »)
+    // (le panneau du village, l'île à bâtir : scripts/batiments/panneau_village.py)
     'panneau_village',
     // (les bâtiments des projets du village, l'île à bâtir, fiche I8a : scripts/batiments/projets_village.py ; en
     // chantier, puis achevés : js/engine/projets-village.js dessinProjet)

@@ -36,6 +36,7 @@ from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studio_sprite as studio  # noqa: E402
+from contour_rochers import adoucir  # noqa: E402
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
@@ -208,9 +209,9 @@ def objets():
             ancien = roches.crop((x, y, x + w, y + h))
             d = Dessin(a, sans_legende(a, b))
             grand.paste(Image.new('RGBA', (w * K, h * K)), (x * K, y * K))
-            grand.alpha_composite(pose(d, ancien, K), (x * K, y * K))
+            grand.alpha_composite(adoucir(pose(d, ancien, K), 2 * K), (x * K, y * K))   # (sans trait noir : contour_rochers.py)
             roches.paste(Image.new('RGBA', (w, h)), (x, y))
-            roches.alpha_composite(pose(d, ancien, 1), (x, y))
+            roches.alpha_composite(adoucir(pose(d, ancien, 1), 2), (x, y))
     # (les coquillages, les étoiles de mer, les gisements et les cristaux redessinés : scripts/carte/nature_hd.py)
     from nature_hd import ramassables_nature, roches_nature
     roches_nature(roches, grand)

@@ -1,3 +1,4 @@
+import { SIEGES } from './sieges.js';
 import { DATA } from './catalog.js';
 import { mulberry32 } from './base.js';
 import { hache } from './hache.js';
@@ -104,7 +105,6 @@ export function phraseAdmire(style, n = 0) {
 
 // Les tables et les sièges (js/carte/ferme/invites.js placesTable fait de même pour la carte).
 const TABLES = new Set(['table_jardin', 'table_rondins', 'meuble_table']);
-const SIEGES = new Set(['chaise_jardin', 'banc_jardin', 'meuble_chaise', 'banc_rondins', 'chaise_peinte', 'banc_pierre']);
 
 // La table d'un repas avec des invités : une table de jardin qui a au moins un siège qui la touche (la
 // terrasse) d'abord, sinon celle qui en a le plus. → { case (sa case d'ancrage), terrasse } ou null.

@@ -9,8 +9,8 @@
  * caisses (en construction). Le tout est une seule image, dessinée ici (pas de planche), refaite
  * quand les colonnes changent.
  *
- * Un appui sur le silo (ou ses caisses) ouvre la fenêtre du Silo (siloAt) ; un appui long, le mode
- * Construire avec un bloc de silo en main (js/farm-stage.js) ; en mode Construire, un appui sur
+ * Un appui sur le silo (ou ses caisses) ouvre la fenêtre du Silo (siloAt), où il s'agrandit en
+ * payant son niveau suivant ; en mode Construire, un appui sur
  * l'image vise la case du pied de sa colonne (siloCaseAt). Le personnage qui passe derrière le
  * voit à travers (stepSilo). Il porte une ombre au soleil (js/carte/ferme/soleil.js, sunCasters).
  *
