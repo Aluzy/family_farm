@@ -142,6 +142,21 @@ def sans_blanc(im, seuil=222):
     return Image.fromarray(a, 'RGBA')
 
 
+def dessus_du_frigo(im):
+    """Le réfrigérateur : son dessus, blanc sur le fond blanc de Gemini, est parti avec le fond ; il est repeint."""
+    a = np.asarray(im).copy()
+    L, sombre = a.shape[1], (104, 112, 126, 255)
+    a[:14] = 0
+    for y in range(4, 13):
+        for x in range(1, L - 1):
+            c = 250 - (y - 4) - (16 if x == L - 2 else 0) - (x + y) % 3
+            a[y, x] = (c - 4, c - 1, min(255, c + 2), 255)
+    a[13, 1:L - 1] = (178, 186, 198, 255)
+    a[3, 1:L - 1] = sombre
+    a[4:14, 0] = a[4:14, L - 1] = sombre
+    return Image.fromarray(a, 'RGBA')
+
+
 def drap(im, px=DRAP):
     a = np.asarray(im).copy()
     a[:round(px * K)] = 0
@@ -196,6 +211,8 @@ def main():
         neuf = R.reduit(img, boite, w, h, nom)
         if nom in ('ornement_magnolia', 'ornement_saule_pleureur'):
             neuf = sans_blanc(neuf)
+        if nom == 'refrigerateur':
+            neuf = dessus_du_frigo(neuf)
         if nom in REPEINTS:
             neuf = sur_la_rampe(neuf, *REPEINTS[nom])
         neuf.save(os.path.join(ASSETS, f'meublehd_{nom}.png'), optimize=True)
