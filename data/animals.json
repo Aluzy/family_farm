@@ -3,19 +3,19 @@
     "Lot 4 : Silo, Poulailler",
     "(Le Champ du Lot 4 a disparu en version 1.0 : ses cultures poussent dans la",
     "Zone de culture, voir DATA.POTAGER et MIGRATIONS[14].)",
-    "Silo (section 8.5) : stock de blé. Construction offerte (validée) ; COUT[n]",
-    "est le prix pour atteindre le niveau n + 1. Le blé récolté y va d'abord ;",
-    "les poules y mangent d'abord. ITEM : l'objet stocké."
+    "Silo (section 8.5) : bâti de blocs de silo (recipes.json, ATELIER.SILO), au niveau 1. CAPACITE[n] : les grains",
+    "qu'il garde au niveau n + 1 ; PRIX_NIVEAUX[n] : le prix, en pièces, pour l'atteindre (upgradeSilo, animals.js) :",
+    "on l'agrandit en payant, sans rajouter de blocs. Le grain récolté y va d'abord. ITEM : l'objet stocké."
   ],
   "//SILO_GRENIER": [
     "Le Silo est le grenier de tous les grains (js/engine/animals.js) : GRAINS se rangent au Silo dès la récolte, dans",
-    "une même place (les blés par bloc de silo, ATELIER.SILO), sans pile de 99 ; la cuisine, les semis et les commerces",
+    "une même place (celle de son niveau, CAPACITE), sans pile de 99 ; la cuisine, les semis et les commerces",
     "(au coffre commun : le Silo y compte comme un dépôt du joueur, payé au prix de l'île) y puisent. Le Silo plein, le",
     "voilier achète en gros : GROS.LOT grains d'une sorte, GROS.BONUS fois le prix du port (le port ouvert, sans s'y",
     "rendre)."
   ],
   "SILO": {
-    "ITEM": "ble", "PRIX_CONSTRUCTION": 0, "CAPACITE": [20, 50, 100, 200, 400], "PRIX_NIVEAUX": [0, 30, 80, 180, 400],
+    "ITEM": "ble", "PRIX_CONSTRUCTION": 0, "CAPACITE": [60, 120, 200, 320, 500], "PRIX_NIVEAUX": [0, 250, 600, 1300, 2600],
     "GRAINS": ["ble", "riz", "graine_tournesol", "houblon"],
     "GROS": { "LOT": 50, "BONUS": 1.5 }
   },

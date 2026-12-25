@@ -6,7 +6,7 @@ import { absoluteHours, clockHours, nightActive } from './clock.js';
 import { farmTerrain } from './terrain.js';
 import { casesPrises, countSac, inventoryCounts, listeCoffres, viderAuCoffre } from './inventory.js';
 import { canFeedHen, feedAllHens, hensToFeed, remplirMangeoire, wheatTotal, woolReady, shear } from './animals.js';
-import { harvestPlot, isMature, plantPlot, rockGone, seedStock, treeGone, waterPlot } from './crops.js';
+import { harvestPlot, isMature, plantPlot, rockGone, seedStock, serrePlots, treeGone, waterPlot } from './crops.js';
 import { puitsPose } from './arrosoir.js';
 import { harvestTree, ripeTrees } from './orchard.js';
 import { castLine, chopTree, chopsLeft, fishLeft, foretArbres, foretGrand, grassCut, hasTool, mineRock, scytheGrass, toolDef } from './outils.js';
@@ -342,7 +342,7 @@ export function signatureTaches(state, lieu = null) {
   const ile = () => (estPartieIle(state) ? `${(state.monde && state.monde.pris && Object.keys(state.monde.pris).length) || 0}/${versionDeLIle(ileDeLaPartie(state))}` : 0);
   const base = () => [jourDe(state), ((state.verger && state.verger.arbres) || []).length, memoEnLot(state, 'nombreDeBlocs', () => n(state.blocs)), !!(S.cuisine && S.cuisine.construit), !!(S.four && S.four.construit),
     P ? P.poules : 0, E ? (E.moutons || []).length + (E.vaches || []).length : 0,
-    ((state.potager && state.potager.parcelles) || []).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state), Object.keys(state.fantomes || {}).join(',')];
+    ((state.potager && state.potager.parcelles) || []).length, serrePlots(state).length, !!(S.moulin && S.moulin.construit), signatureGardeManger(state), Object.keys(state.fantomes || {}).join(',')];
   // Le perf, lot A : une tâche n'est relue que si ce qui la touche change (un arbre abattu ne refait plus les postes
   // des champs, de la cuisine, des bêtes, des machines). `lieu` : le lieu de la tâche (TACHES[id].lieu) ; sans lieu,
   // tout (la journée du village).
@@ -492,12 +492,34 @@ export function machinesDeLaFerme(state) {
   return out;
 }
 
+// Les parcelles dont s'occupe un villageois aux champs : celles du potager et celles de la Serre bâtie.
+function parcellesDesChamps(state) {
+  return [...((state.potager && state.potager.parcelles) || []), ...serrePlots(state)].filter((p) => Number.isInteger(p.case));
+}
+
+// Les postes de la Serre : au plus quatre cases libres de sa pièce, chacune à côté d'une parcelle (tourné vers elle) ;
+// toute labourée, il se tient dans le passage, derrière la porte.
+function postesDeLaSerre(state, W) {
+  const terres = new Set(parcellesDesChamps(state).map((p) => p.case)), siennes = serrePlots(state).map((p) => p.case);
+  const piece = siennes.length ? piecesCloses(state).find((p) => p.cases.includes(siennes[0])) : null;
+  if (!piece) return [];
+  const B = state.blocs || {}, couvertes = casesCouvertes(state), l = [];
+  for (const t of piece.cases) {
+    if (l.length >= 4) break;
+    if (terres.has(t) || B[t] !== undefined || couvertes.has(t)) continue;
+    const c = [t - W, t - 1, t + 1, t + W].find((q) => siennes.includes(q));
+    if (c !== undefined) l.push({ case: t, vers: c, dedans: true });
+  }
+  return l;
+}
+
 function calculerPostes(state, id, v, def, L) {
   const W = L.W, o = origineDe(state, v, L);
   const proche = (l) => l.sort((a, b) => distance(W, a.case, o) - distance(W, b.case, o) || a.case - b.case);
   const vers = (l) => proche(l.map((q) => ({ case: q.case, vers: q.vers })));
   switch (def.lieu) {
-    case 'champs': return vers(L.voir.jardin);
+    // (les parcelles du potager, puis celles de la Serre)
+    case 'champs': return [...vers(L.voir.jardin), ...proche(postesDeLaSerre(state, W))];
     case 'betes': return (state.poulailler && state.poulailler.poules > 0) || (state.paturage && (state.paturage.moutons || []).length + (state.paturage.vaches || []).length > 0) ? vers(L.voir.betes) : [];
     case 'verger': {
       const l = [];
@@ -938,7 +960,7 @@ function uneAction(state, v, pres) {
   const outil = def.outil || null;
   switch (id) {
     case 'champs': {
-      const P = ((state.potager && state.potager.parcelles) || []).filter((p) => Number.isInteger(p.case));
+      const P = parcellesDesChamps(state);   // (le potager et la Serre)
       const mures = P.filter((p) => p.culture && isMature(p)), soif = puitsPose(state) ? P.filter((p) => p.culture && !p.arrose && !isMature(p)) : [];   // (F6 : il arrose dès qu'un puits existe)
       const semis = objet(v.semis) ? v.semis : (v.semis = {});
       const vides = P.filter((p) => !p.culture && semis[p.case] && seedStock(state, semis[p.case]) > 0);

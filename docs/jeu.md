@@ -65,6 +65,10 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
   terre basse) : la dernière touche de la côte, posée après la végétation (ce qui ne pousse pas sur le sable s'en va).
   Une partie d'avant la reçoit au chargement, une fois, sur la terre libre seulement (ni bloc, ni pavé, ni parcelle,
   ni les abords du port ; ce qui y pousse reste) : `js/engine/ile/plage.js`.
+- **Le rivage est dégagé** (`js/engine/ile/rivage.js`) : rien ne pousse dans la mer ni sur la case de sable
+  qu'elle touche, et le seul arbre de la plage est le cocotier (`PLAGES.ARBRES_DE_PLAGE`) ; les autres s'arrêtent à plus
+  de `PLAGES.SANS_ARBRES` = 2 cases du sable. Ni semis ni plant sur la plage. Une partie d'avant est dégagée au
+  chargement, une fois ; un arbre fruitier au bord de la plage y reste, seuls ceux du sable s'en vont.
 - **Le cocotier** pousse sur le sable de la plage (36 pieds au moins), toujours chargé de ses noix ; à la hache, du
   bois. Les **noix de coco** se ramassent tombées sur le sable (30 au moins, elles reviennent en 5 à 9 jours). La noix
   se mange, donne le **lait de coco** (2 noix, à la cuisine) et le **gâteau coco** (au four : farine, lait de coco,
@@ -536,13 +540,14 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   courant par unité rangée (un plat à effet qui en sort frais dure plus longtemps : `FRIGO.FRAICHEUR`).
 - **Le Silo** (niveau 3), des blocs de silo empilés, est le **grenier de tous les grains** (`js/engine/animals.js`,
   `SILO.GRAINS` : le blé, le riz, les graines de tournesol, le houblon) : la récolte y va d'elle-même, dans une même place
-  (`ATELIER.SILO.BLES_PAR_BLOC` grains par bloc), sans pile de 99 ; le surplus va au sac, et la nuit le Silo reprend ce
+  (celle de son niveau, `SILO.CAPACITE`), sans pile de 99 ; le surplus va au sac, et la nuit le Silo reprend ce
   qu'il peut. La cuisine, les semis et les poules y puisent (le sac d'abord) ; la fenêtre du Silo (le cadre `lieu-silo`)
   en reprend dans le sac. **Les commerces** y achètent : pour un artisan, les grains du Silo comptent au coffre commun
   comme un dépôt du joueur, pris après le coffre, payés au joueur au prix de l'île (`bourse.js` prendreAuCommun).
   **Le Silo plein, le voilier achète en gros** (`port.js` vendreEnGros) : `SILO.GROS.LOT` grains d'une sorte,
-  `SILO.GROS.BONUS` fois le prix du port, le port ouvert (sans s'y rendre) ; la vente compte pour les paliers. Un Silo
-  rapetissé rend au sac ce qui ne tient plus (le dernier grain d'abord).
+  `SILO.GROS.BONUS` fois le prix du port, le port ouvert (sans s'y rendre) ; la vente compte pour les paliers. **Il s'agrandit en payant**
+  (`SILO.PRIX_NIVEAUX`, dans sa fenêtre) : une fois bâti, plus un bloc à rajouter. Un silo agrandi de blocs avant cette
+  règle les garde et a pris le niveau qui garde au moins autant (`blocs.js` passerLeSiloAuxNiveaux).
 
 ---
 
@@ -580,7 +585,7 @@ champs, seuls labourer et arroser comptent ; récolter et semer sont libres. Un 
   et le minerai, la pêche, la cueillette, le fauchage et la paille, la cuisine, conduire les machines, bâtir (les plans fantômes, § 4.1). Une
   tâche demande **son outil**, que le joueur fabrique et lui donne (D12). Chaque villageois a des postes
   qu'il aime ou qu'il boude (ses traits).
-- **Aux champs**, le villageois récolte ce qui est mûr et **ressème la même culture dans le même geste** (la graine
+- **Aux champs** (le potager et la Serre), le villageois récolte ce qui est mûr et **ressème la même culture dans le même geste** (la graine
   que la récolte lui donne, sinon celle de son sac ou du coffre) : il ne laisse pas de trou derrière lui. Sans graine,
   il revient semer la case quand il en a. Puis il arrose ce qui a soif (un puits posé).
 - **Sur l'île**, le bûcheron, le mineur et le faucheur prennent les arbres, buissons, rochers et l'herbe haute à
@@ -976,7 +981,8 @@ Le code : `js/engine/artisans.js` ; les réglages : `ARTISANS`, `VILLAGE.PRIX` (
   droite : 📊 **les comptes du commerce** (aujourd'hui et les 7 jours d'avant : ce que l'artisan a dépensé pour lui — les
   matières au coffre commun, ce qu'il prend à l'étal d'un autre commerce (`payeEtal` du journal) —, ce qu'il a rapporté —
   ses ventes à toi, aux villageois, au bac, le travail à façon — et le solde ; `bilanCommerce`), ✏️ (le nom, les
-  lettres de l'enseigne) et ℹ️ (depuis quand il est ouvert, l'artisanat sans machine). Ce qu'il a produit dans la
+  couleur de ses lettres, dans le titre de la fenêtre : rien n'est écrit sur les enseignes ni sur le panneau du
+  village) et ℹ️ (depuis quand il est ouvert, l'artisanat sans machine). Ce qu'il a produit dans la
   journée ne s'affiche pas : la jauge et ce qui est en vente suffisent.
   **En vente** (lot B) : une grille comme le sac et le coffre — le dessin, combien (∞ : ce que son étal a toujours),
   le prix ; un appui achète une pièce ; une pièce teinte (un point de couleur) est pour les villageois. **Commander** :

@@ -1,6 +1,5 @@
 // Les enseignes de ferme de la boutique de gemmes : pour chaque matière, un panneau de deux cases et sa boîte aux
-// lettres (livrée avec lui : DATA.OBJETS[].avec), posés dehors ; cinq couleurs à la peinture (🎨, bloc.peindre),
-// chacune avec la couleur du nom que la carte écrit sur la plaque (PEINTURES[].texte).
+// lettres (livrée avec lui : DATA.OBJETS[].avec), posés dehors ; cinq couleurs à la peinture (🎨, bloc.peindre). Rien n'y est écrit.
 import { addItem, blocsPoses, buildAtelier, casesCouvertes, countItem, DATA, empriseMeuble, executerCommande, farmTerrain, poserBloc, poseStatus, reprendreBloc, testFarmMap, varianteBloc, variantesBloc } from '../../js/engine/index.js';
 import { assert, assertEqual, garden, setInv, test, tireless } from './aide.mjs';
 
@@ -34,7 +33,6 @@ test('enseignes : trois matières, chacune son panneau de deux cases et sa boît
     assert(o && o.boutique && o.invendable && o.avec === 'boite_lettres_' + m && DATA.OBJETS[o.avec], `${m} : l'objet, livré avec la boîte`);
     const V = variantesBloc('enseigne_' + m);
     assertEqual(V.length, 5, `${m} : cinq couleurs`);
-    for (const v of V) assert(/^#[0-9a-f]{6}$/.test(v.texte), `${m} ${v.id} : la couleur du nom`);
     for (const v of V.slice(1)) for (const [de, vers] of Object.entries(v.remplace)) assertEqual(DATA.PALETTES[de].length, DATA.PALETTES[vers].length, `${vers} : autant de tons`);
     assert(DATA.ATELIER.CATEGORIES.jardin.blocs.includes('enseigne_' + m) && DATA.ATELIER.CATEGORIES.jardin.blocs.includes('boite_lettres_' + m), `${m} : dans l'onglet Jardin`);
   }

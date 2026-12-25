@@ -76,6 +76,9 @@
     filtreSansRenvoi(WebGL && WebGL.WebGLRenderer && WebGL.WebGLRenderer.prototype);
     const r = K.ratio();
     game = new global.Phaser.Game({
+      // 32 images à la fois (Phaser n'en demande que 6 sur Android) : au retour sur le jeu, chacune ne fait que
+      // confirmer sa copie en cache ; la carte s'affiche environ une seconde plus tôt sur un téléphone.
+      loader: { maxParallelDownloads: 32 },
       type: global.Phaser.AUTO,
       parent: el,
       // Pixels nets sans arrondi des positions pour la ferme (zoom non entier : des sommets

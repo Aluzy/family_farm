@@ -191,7 +191,7 @@ import { deplacerEtage, dessusEtage, etageBlocs, etageCouvertes, fenetresHautes,
 import { arroserGeste, harvest, hoe, plant } from './crops.js';
 import { harvestAll, plantAll, waterAll } from './automation.js';
 import { remplirArrosoir } from './arrosoir.js';
-import { buyPasture, feedAllHens, feedHen, remplirMangeoireJoueur, reprendreDuSilo, setCowHerbs, shear, upgradePoulailler } from './animals.js';
+import { buyPasture, feedAllHens, feedHen, remplirMangeoireJoueur, reprendreDuSilo, setCowHerbs, shear, upgradePoulailler, upgradeSilo } from './animals.js';
 import { pickUp } from './ramassage.js';
 import { recolterBac, semerBac } from './bacs.js';
 import { cueillirMassif } from './massifs.js';
@@ -625,6 +625,8 @@ export const COMMANDES = {
     args: { objet: 'objet', quantite: 'quantite' },
     executer: (state, { objet, quantite }) => reprendreDuSilo(state, objet, quantite),
   },
+  // (payer son niveau suivant : plus de place, sans blocs de plus)
+  'silo.agrandir': { args: {}, executer: (state) => upgradeSilo(state) },
   'silo.gros': { args: { objet: 'objet' }, executer: (state, { objet }) => vendreEnGros(state, objet) },
   'etable.tondre': {
     args: { mouton: 'texte' },

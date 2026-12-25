@@ -50,6 +50,11 @@ if (args.includes('--competences')) {
     suites: {},
   };
 }
+// (--ici <case> : le personnage sur cette case, ses abords découverts)
+if (opt('ici', null)) {
+  s.monde.ici = Number(opt('ici'));
+  (await import('../../js/engine/monde-vu.js')).montrerLieu(s, s.monde.ici, 24);
+}
 // (--palier <n> : la hache, la pioche, la houe et la faux à ce palier, docs/jeu.md § 16, F12 ; avec --outils)
 if (opt('palier', null)) {
   const n = Number(opt('palier', 1));
@@ -146,6 +151,33 @@ if (args.includes('--chemin')) {
     E.addItem(s, 'chemin', 1);
     const r = E.poserBloc(s, 'chemin', s.monde.ici - 3 * W + dx);
     console.log('chemin', s.monde.ici - 3 * W + dx, r.ok ? 'posé' : r.error || r.raison);
+  }
+}
+// (--meubles canape:-3,2:rouge:1,… : des meubles posés tels quels (sorte:dx,dy depuis le personnage, sa couleur, son
+// sens), sans les règles de la pose, pour en voir les dessins ; la terre dégagée autour)
+if (opt('meubles', null)) {
+  const { ileDeLaPartie } = await import('../../js/engine/ile/jeu.js');
+  const { degagerCase } = await import('../../js/engine/ile/vie.js');
+  const n = E.farmTerrain(s).LARGEUR,
+    ile = ileDeLaPartie(s);
+  for (let dy = -9; dy <= 9; dy++) for (let dx = -7; dx <= 7; dx++) degagerCase(ile, s.monde.ici + dy * n + dx);
+  s.blocs = { ...(s.blocs || {}) };
+  s.teintes = { ...(s.teintes || {}) };
+  s.sens = { ...(s.sens || {}) };
+  for (const m of opt('meubles').split(' ')) {
+    const [nom, ou, teinte, sens] = m.split(':');
+    const [dx, dy] = ou.split(',').map(Number),
+      c = s.monde.ici + dy * n + dx;
+    s.blocs[c] = E.DATA.ATELIER.BLOCS[nom] ? nom : 'meuble_' + nom;
+    if (teinte) s.teintes[c] = teinte;
+    if (sens) s.sens[c] = Number(sens);
+  }
+  // (--papier dx,dy:motif : la pièce close de cette case, tapissée)
+  if (opt('papier', null)) {
+    const [ou, motif] = opt('papier').split(':');
+    const [dx, dy] = ou.split(',').map(Number);
+    E.addItem(s, 'papier_peint_' + motif, 1);
+    console.log('papier', JSON.stringify(E.tapisserPiece(s, s.monde.ici + dy * n + dx, motif)));
   }
 }
 if (args.includes('--tente')) console.log('tente', JSON.stringify(E.poserBloc(s, 'tente', s.monde.ici + 3)));

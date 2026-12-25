@@ -16,6 +16,7 @@ import { vuDesRegions, vuInitial } from './monde-vu.js';
 import { nouvelEquipement } from './equipement.js';
 import { rangerSurplus } from './rangement.js';
 import { sortePosee } from './etage.js';
+import { passerLeSiloAuxNiveaux } from './blocs.js';
 import { nouveauCompagnon } from './compagnon.js';
 import { estPartieIle, installerIle } from './ile/jeu.js';
 import { creerIle } from './ile.js';
@@ -51,7 +52,7 @@ export function startHousehold() {
 // la Zone de culture en version 15).
 export function startLot4() {
   return {
-    silo: { construit: false, niveau: 1, ble: 0, grains: {} },
+    silo: { construit: false, niveau: 1, ble: 0, grains: {}, parNiveau: true },
     poulailler: { construit: false, niveau: 1, poules: 0, nourries: 0, restes: 0 },
   };
 }
@@ -580,6 +581,8 @@ export function reparerPartie(old) {
   oublierPeremption(state);
   defaireCharrettes(state);
   if (manteaux > 0) addItem(state, 'tissu', manteaux * MANTEAU_TISSU);
+  // (le Silo d'avant les niveaux payés : sa place comptée en blocs devient un niveau)
+  if (remis.has('silo.parNiveau')) passerLeSiloAuxNiveaux(state);
   // (le coffre de la maison, un objet à poser : une partie de l'île d'avant le coffre le reçoit, une fois, si elle ne
   // l'a ni posé ni en main ; une partie neuve est notée l'avoir reçu, installerIle)
   if (estPartieIle(state) && state.coffreRecu !== true) {

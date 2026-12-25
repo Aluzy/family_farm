@@ -542,7 +542,7 @@
       m.dortDepuis = performance.now();
       m.s.setAngle(L.angle || 0).setAlpha(1).setFlipX(false).setPosition(Math.round(L.x), Math.round(L.y)).setDepth(L.depth + 0.1);
       if (!m.drap) m.drap = this.add.image(0, 0, L.drap.key, L.drap.frame).setOrigin(0.5, 1);
-      m.drap.setTexture(L.drap.key, L.drap.frame).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2);
+      m.drap.setTexture(L.drap.key, L.drap.frame).setScale(L.drap.ech || 1).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2);
       m.drap.personnage = true;
     },
 

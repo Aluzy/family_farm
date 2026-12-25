@@ -729,26 +729,6 @@ registerActions({
     tel('creation', 'catalogue');   // (F0-7 : le catalogue ouvert)
     refresh();
   },
-  // Un appui long sur le silo (js/carte/ferme/silo.js) : le mode Construire, un bloc de silo
-  // en main, pour l'agrandir (une colonne de plus à côté, ou plus haute).
-  'silo-agrandir': () => {
-    if (!chantierOuvert() || !atelierConstruit(state)) return;
-    if (asleep(state)) { notify(SOMMEIL_MESSAGE); return; }
-    if (stageWindow) setStageWindow(null);
-    poseMeuble = null;
-    niveauListe = false;
-    setBuildLevel(0);
-    setBuildMode('bloc_silo');
-    notify(blocsEnMain(state, 'bloc_silo')
-      ? '🌾 Touche une colonne du silo pour la rehausser, une case juste à côté pour l\'élargir.'
-      : `🌾 Plus de bloc de silo : fabrique-en à l'Atelier (${DATA.ATELIER.ICONE}).`, { duree: CONSEIL_MS * 2 });
-    refresh();
-    // (sa case, dans le menu qui défile : en vue)
-    setTimeout(() => {
-      const slot = document.querySelector('.build-slot.active');
-      if (slot && slot.scrollIntoView) slot.scrollIntoView({ block: 'nearest' });
-    }, 50);
-  },
   // L'escalier (un essai, js/engine/etage.js) : monter à l'étage, ou en redescendre.
   // (la carte dit où mène l'escalier touché : data-niveau ; sans lui, en bas ↔ l'étage)
   'etage-toggle': (target) => {

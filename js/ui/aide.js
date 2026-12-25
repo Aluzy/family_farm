@@ -132,8 +132,8 @@ const HELP = {
       nom: 'Silo',
       role: `Le grenier de tous les grains (${DATA.SILO.GRAINS.map((g) => DATA.OBJETS[g].nom.toLowerCase()).join(', ')}) : la récolte y va d'elle-même, sans pile de 99 ; la cuisine, les semis et les poules y puisent ; les commerces du village y achètent au prix de l'île quand le coffre commun n'en a pas (c'est toi qu'ils paient). Plein, le voilier achète en gros : ${DATA.SILO.GROS.LOT} grains d'une sorte, ${String(DATA.SILO.GROS.BONUS).replace('.', ',')} fois le prix du port (le port ouvert). Le surplus va dans l'inventaire.`,
       conso: 'Aucune.',
-      prod: `${S.BLES_PAR_BLOC} grains par bloc de silo : ${S.LARGEUR * S.HAUTEUR * S.BLES_PAR_BLOC} grains pour le silo de départ (${S.LARGEUR} colonnes de ${S.HAUTEUR} blocs), tous grains confondus.`,
-      note: `Un bloc de silo se fabrique à l'Atelier (${Object.entries(R.entrees).map(([o, n]) => `${n} ${DATA.OBJETS[o].nom.toLowerCase()}`).join(' et ')}) et se pose dehors, sur l'herbe ; un bloc posé sur un autre rehausse sa colonne (jusqu'à ${S.HAUTEUR_MAX} blocs). ${S.LARGEUR} colonnes côte à côte, hautes de ${S.HAUTEUR} blocs : les blocs deviennent un silo en bois. Un seul silo : pour l'agrandir, un appui long dessus, puis une colonne de plus à côté (elle compte une fois haute de ${S.HAUTEUR} blocs) ou un bloc de plus sur une colonne. Repris, ses blocs reviennent dans l'inventaire (le grain qui ne tient plus aussi).`,
+      prod: `Selon son niveau : ${listNum(DATA.SILO.CAPACITE, 'grains')}, tous grains confondus.`,
+      note: `Un bloc de silo se fabrique à l'Atelier (${Object.entries(R.entrees).map(([o, n]) => `${n} ${DATA.OBJETS[o].nom.toLowerCase()}`).join(' et ')}) et se pose dehors, sur l'herbe ; un bloc posé sur un autre rehausse sa colonne. ${S.LARGEUR} colonnes côte à côte, hautes de ${S.HAUTEUR} blocs : les blocs deviennent un silo en bois. Un seul silo : pour l'agrandir, paie son niveau suivant dans sa fenêtre (${listNum(DATA.SILO.PRIX_NIVEAUX.slice(1), 'pièces')}), sans rajouter de blocs. Repris puis reposé, il garde son niveau.`,
     };
   },
   poulailler: () => ({

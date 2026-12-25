@@ -44,7 +44,9 @@ FERME = [
 
 
 def meubles():
-    noms = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ASSETS, 'meuble_*.png')))
+    # (une version fine, meublehd_ : machines_hd.py, planches_gemini/retour_hd.py, prend la place de l'autre)
+    noms = {os.path.basename(f) for g in ('meuble_*.png', 'meublehd_*.png') for f in glob.glob(os.path.join(ASSETS, g))}
+    noms = sorted(n for n in noms if n.replace('meuble_', 'meublehd_') == n or n.replace('meuble_', 'meublehd_') not in noms)
     return noms + ['bacs.png']
 
 

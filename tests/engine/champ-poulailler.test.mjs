@@ -3,7 +3,7 @@
    Lancer seul : node --test tests/engine/champ-poulailler.test.mjs (ou node tests/run-tests.mjs champ-poulailler).
    ========================================================================== */
 
-import { addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, countWithSilo, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isPerishable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
+import { reparerPartie, executerCommande, upgradeSilo, addItem, allPlots, animalPrice, buyAnimal, buyCow, buyItem, buyPasture, coopCapacity, coopUpgradeCost, countItem, countWithSilo, createInitialState, cropProduct, DATA, depenserMembre, etatSilo, farmTerrain, feedAllHens, feedHen, fillSilo, findPlot, formatQty, freeCowPlaces, fridgeCount, harvest, inventoryCounts, isFridgeable, isPerishable, isGraineComptoir, isMature, isUnlocked, layEggs, lotsOf, mangerMembre, mangeurs, marketFloor, moveAllToFridge, moveToFridge, plant, plantableCrops, poserBloc, readyCrops, scaleEnergie, seedStock, sellItem, siloCapacity, sleep, stableFree, storeWheat, testAddHens, testAddSeeds, testAddWheat, testBatir, testRipenAll, testSetLevel, unlockLevel, upgradePoulailler, water, wheatForHens, wheatTotal, zoneTile } from '../../js/engine/index.js';
 import {
   affamer, assert, assertEqual, construireFrigo, boite, fillCows, fillSheep, garden, growZone, ml, pature, ranch, reach, setInv, test,
   remplir,
@@ -12,7 +12,7 @@ import {
 /* ---------- Lot 4 : cultures de plein champ, Silo, Poulailler ---------- */
 
 test('DATA Lot 4 : Silo, Poulailler, poule, blé, tournesol et œuf (plus de Champ)', () => {
-  assertEqual([DATA.SILO.CAPACITE, DATA.SILO.PRIX_CONSTRUCTION, DATA.SILO.PRIX_NIVEAUX], [[20, 50, 100, 200, 400], 0, [0, 30, 80, 180, 400]]);
+  assertEqual([DATA.SILO.CAPACITE, DATA.SILO.PRIX_CONSTRUCTION, DATA.SILO.PRIX_NIVEAUX], [[60, 120, 200, 320, 500], 0, [0, 250, 600, 1300, 2600]]);
   assertEqual([DATA.POULAILLER.PRIX_CONSTRUCTION, DATA.POULAILLER.CAPACITE, DATA.POULAILLER.PRIX_NIVEAUX], [40, [4, 8, 12, 16, 24], [0, 100, 220, 450, 900]]);
   assertEqual([DATA.ANIMAUX.poule.prix, DATA.ANIMAUX.poule.poulesParBle, DATA.ANIMAUX.poule.oeufsParNuit], [15, 2, 1]);
   const c = DATA.CULTURES;
@@ -83,7 +83,7 @@ test('Marché – onglet Graines : les 10 nouvelles cultures', () => {
 test('état initial Lot 4 : rien n\'est construit', () => {
   const s = createInitialState(1);
   assertEqual('champ' in s, false, 'une partie neuve n\'a pas de state.champ');
-  assertEqual(s.silo, { construit: false, niveau: 1, ble: 0, grains: {} });
+  assertEqual(s.silo, { construit: false, niveau: 1, ble: 0, grains: {}, parNiveau: true });
   assertEqual(s.poulailler, { construit: false, niveau: 1, poules: 0, nourries: 0, restes: 0 });
   assertEqual([siloCapacity(s), coopCapacity(s)], [0, 0]);
   assertEqual(s.jour.ble, 0);
@@ -130,23 +130,52 @@ test('cultures de plein champ : la Zone de culture les fait pousser comme les l�
   assertEqual(countWithSilo(s, 'graine_tournesol'), 9 + 1, 'la graine plantée est consommée : 2 − 1 + 9');
 });
 
-test('Silo : bâti de blocs de silo, sa capacité suit ses blocs ; il ne s\'achète pas', () => {
-  const S = DATA.ATELIER.SILO;
+test('Silo : bâti de blocs de silo ; il s\'agrandit en payant son niveau, sans blocs de plus', () => {
+  const S = DATA.ATELIER.SILO, C = DATA.SILO.CAPACITE;
   const s = garden();
   s.pieces = 0;
   testSetLevel(s, 1);
   assertEqual(testBatir(s, 'silo').error, `Disponible au niveau ${unlockLevel('silo')}.`);
   assertEqual(testBatir(reach(s, 'silo'), 'silo').ok, true);
-  assertEqual([s.pieces, s.silo.construit, siloCapacity(s)], [0, true, S.LARGEUR * S.HAUTEUR * S.BLES_PAR_BLOC]);
-  // un bloc de plus sur une colonne : BLES_PAR_BLOC de plus
-  rehausser(s);
-  assertEqual(siloCapacity(s), (S.LARGEUR * S.HAUTEUR + 1) * S.BLES_PAR_BLOC);
+  assertEqual([s.pieces, s.silo.construit, siloCapacity(s)], [0, true, C[0]]);
+  assertEqual(etatSilo(s).blocs, S.LARGEUR * S.HAUTEUR);
+  // (bâti : un bloc de plus est refusé, sur une colonne comme à côté)
+  addItem(s, 'bloc_silo', 2);
+  const cases = etatSilo(s).cases;
+  for (const c of [cases[0], cases[cases.length - 1] + 1]) assert(poserBloc(s, 'bloc_silo', c).error.includes('niveau suivant'), 'pas un bloc de plus');
+  // (sans pièces, rien ; chaque niveau se paie son prix, jusqu'au dernier)
+  assert(!upgradeSilo(s).ok, 'pas assez de pièces');
+  for (let n = 1; n < C.length; n++) {
+    s.pieces = DATA.SILO.PRIX_NIVEAUX[n] + 1;
+    const r = executerCommande(s, { id: `silo${n}`, type: 'silo.agrandir', args: {} });
+    assertEqual([r.ok, s.pieces, siloCapacity(s)], [true, 1, C[n]], `niveau ${n + 1}`);
+  }
+  s.pieces = 100000;
+  assertEqual(upgradeSilo(s).error, 'Niveau maximum atteint.');
+  // (il se recharge à son niveau)
+  assertEqual(siloCapacity(reparerPartie(JSON.parse(JSON.stringify(s)))), C[C.length - 1]);
 });
 
-// Un bloc de silo de plus sur la première colonne du Silo (BLES_PAR_BLOC blés de plus).
-function rehausser(s) {
-  addItem(s, 'bloc_silo', 1);
-  assert(poserBloc(s, 'bloc_silo', etatSilo(s).cases[0]).ok, 'rehausser le Silo');
+test('Silo : un silo agrandi de blocs, d\'avant les niveaux, ne perd pas un grain', () => {
+  const C = DATA.SILO.CAPACITE;
+  for (const [hauteurs, attendu] of [[[3, 3], C[0]], [[3, 4], C[1]], [[6, 6], C[1]], [[6, 6, 3], C[2]], [[6, 6, 6, 6, 6, 6, 6, 6, 6], 540]]) {
+    const s = garden();
+    testBatir(reach(s, 'silo'), 'silo');
+    const c0 = etatSilo(s).cases[0];
+    if (!s.hauteurs) s.hauteurs = {};
+    hauteurs.forEach((h, i) => { s.blocs[c0 + i] = 'bloc_silo'; s.hauteurs[c0 + i] = h; });
+    delete s.silo.parNiveau;
+    s.silo.ble = 10 * hauteurs.reduce((a, b) => a + b, 0);
+    const t = reparerPartie(JSON.parse(JSON.stringify(s)));
+    assertEqual([siloCapacity(t), t.silo.ble], [attendu, s.silo.ble], `colonnes de ${hauteurs}`);
+    assertEqual(siloCapacity(reparerPartie(JSON.parse(JSON.stringify(t)))), attendu, 'une fois');
+  }
+});
+
+// Le niveau suivant du Silo, payé.
+function agrandir(s) {
+  s.pieces += DATA.SILO.PRIX_NIVEAUX[s.silo.niveau];
+  assert(upgradeSilo(s).ok, 'agrandir le Silo');
 }
 
 test('Silo : le blé récolté va d\'abord au Silo, le surplus déborde dans l\'inventaire', () => {
@@ -173,9 +202,9 @@ test('Silo : le blé récolté va d\'abord au Silo, le surplus déborde dans l\'
   setInv(t, {});
   assertEqual(storeWheat(t, 8), { silo: 0, inventaire: 8 });
   assertEqual([t.silo.ble, countItem(t, 'ble')], [0, 8]);
-  // un bloc de plus (BLES_PAR_BLOC de place) : le surplus de l'inventaire rejoint aussitôt le Silo
-  rehausser(s);
-  const place = DATA.ATELIER.SILO.BLES_PAR_BLOC - 4;
+  // le niveau suivant : le surplus de l'inventaire rejoint aussitôt le Silo
+  agrandir(s);
+  const place = siloCapacity(s) - C - 4;
   assertEqual([s.silo.ble, countItem(s, 'ble')], [C + 4, 0]);
   assertEqual(storeWheat(s, 100), { silo: place, inventaire: 100 - place });
   assertEqual(s.silo.ble, siloCapacity(s));
@@ -494,25 +523,25 @@ test('rapport de réveil Lot 4 : œufs pondus et blé consommé', () => {
 
 test('blé : le Silo se remplit avec le blé de l\'inventaire (la nuit, à l\'amélioration, à l\'achat)', () => {
   const s = ranch();
-  const C = siloCapacity(s), B = DATA.ATELIER.SILO.BLES_PAR_BLOC;
+  const C = siloCapacity(s);
   setInv(s, { conserve: 500, ble: 30 });
   s.silo.ble = C - 15;
   assertEqual(fillSilo(s), 15, '15 places');
   assertEqual([s.silo.ble, countItem(s, 'ble')], [C, 15]);
-  rehausser(s);
-  rehausser(s);
-  assertEqual([s.silo.ble, countItem(s, 'ble')], [C + 15, 0], 'deux blocs de plus : tout rentre');
+  agrandir(s);
+  const P = siloCapacity(s);
+  assertEqual([s.silo.ble, countItem(s, 'ble')], [C + 15, 0], 'un niveau de plus : tout rentre');
   // la nuit : ce qui a été pris dans le Silo laisse de la place
-  s.silo.ble = C + 2 * B - 5;
+  s.silo.ble = P - 5;
   addItem(s, 'ble', 8);
   s.awakeMs = 30000;
   sleep(s);
-  assertEqual([s.silo.ble, countItem(s, 'ble')], [C + 2 * B, 3]);
+  assertEqual([s.silo.ble, countItem(s, 'ble')], [P, 3]);
   // le blé acheté au Marché va au Silo s'il y a de la place
-  s.silo.ble = C + 2 * B - 2;
+  s.silo.ble = P - 2;
   setInv(s, { conserve: 500 });
   const r = buyItem(s, 'ble', 5);
-  assertEqual([r.bought, s.silo.ble, countItem(s, 'ble')], [5, C + 2 * B, 3]);
+  assertEqual([r.bought, s.silo.ble, countItem(s, 'ble')], [5, P, 3]);
 });
 
 test('blé : il ne va pas au frigo (sa place est au Silo)', () => {

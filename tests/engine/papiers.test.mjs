@@ -65,6 +65,26 @@ test('papiers peints : changer de motif, le retirer ; Annuler remet ceux d\'avan
   assert(Object.values(papiersPoses(s, 0)).every((v) => v === 'vichy'), 'Annuler le retrait');
 });
 
+test('papiers peints : le bloc d\'une porte prend le papier autour d\'elle ; une pièce tapissée avant aussi', () => {
+  const s = maison(), p = premiere(s);
+  addItem(s, 'papier_peint_vagues', 1);
+  // (une porte percée dans un mur du fond, à côté d'un mur plein)
+  const faces = facesPiece(s, p, 0), c = faces.find((k) => faces.includes(k + 1));
+  assert(c !== undefined, 'deux murs voisins au fond');
+  s.blocs[c] = 'porte_bleue';
+  const q = piecesCloses(s).find((x) => facesPiece(s, x, 0).includes(c));
+  assert(q, 'la porte est une face de la pièce');
+  const r = tapisser(s, q.cases[0], 'vagues');
+  assert(r.ok && r.murs.includes(c), 'la porte est tapissée avec les murs');
+  const vu = () => papiersVisibles(s, 0).find((v) => v.case === c);
+  assert(vu().porte && !papiersVisibles(s, 0).find((v) => v.case === c + 1).porte, 'la carte sait que c\'est une porte');
+  // (une partie d'avant : rien de noté pour la porte ; elle prend le papier du mur voisin)
+  delete s.papiers[c];
+  assertEqual(vu(), { case: c, motif: 'vagues', frame: 8, porte: true });
+  assert(tapisser(s, q.cases[0], AUCUN).ok);
+  assertEqual(papiersVisibles(s, 0).filter((v) => q.cases.includes(v.case + farmTerrain(s).LARGEUR)), [], 'retiré partout');
+});
+
 test('papiers peints : hors d\'une pièce close, refusé ; un mur repris ne se voit plus tapissé, Annuler le retrouve', () => {
   const s = maison(), p = premiere(s);
   addItem(s, 'papier_peint_rayures', 1);

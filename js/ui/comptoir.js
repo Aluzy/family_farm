@@ -5,9 +5,11 @@
 import { pxText } from './pixel-art.js';
 
 // Dessin d'un meuble (assets/meuble_<id>.png), avec l'empreinte du fichier sur le site en ligne
-// (le mode Construire en a besoin : js/ui/chantier.js).
+// (le mode Construire en a besoin : js/ui/chantier.js) ; le dessin que la carte montre : sa version fine
+// (meublehd_<id>.png), s'il en a une.
 export function meubleSrc(id) {
-  const file = `meuble_${id}.png`;
+  const fin = `meublehd_${id}.png`, A = window.CarteAtlas;
+  const file = A && A.cases[fin] ? fin : `meuble_${id}.png`;
   const versions = window.FERME_ASSET_VERSIONS;
   return `assets/${file}${versions && versions[file] ? `?v=${versions[file]}` : ''}`;
 }

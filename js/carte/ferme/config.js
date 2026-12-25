@@ -184,11 +184,11 @@ const CULTURE_MONTE = 0;
     // `echelle`), tirés des planches générées (scripts/carte/machines_hd.py, sa constante K) : le réservoir et sa jauge, les machines
     // des chaînes (la presse allongée, l'ensacheuse et le réservoir agrandis), le panneau solaire, la batterie, la
     // cuisinière (et son four qui rougeoie), l'entonnoir, le convoyeur. `images` : pour une image de blocs.png, la
-    // sienne dans blocs_hd.png (chantier.js blocHd). `meubles` : les dessins de meuble qui ont leur version fine,
-    // assets/meublehd_<dessin>.png, chargée à la clé meuble_<dessin>_hd (le four, la boîte aux lettres ; chantier.js meubleHd))
+    // sienne dans blocs_hd.png (chantier.js blocHd). Un meuble qui a sa version fine
+    // (assets/meublehd_<dessin>.png, machines_hd.py et planches_gemini/retour_hd.py) la montre à la place de
+    // l'autre (chantier.js meubleHd))
     hd: { key: 'blocs_hd', file: 'blocs_hd.png', frame: { frameWidth: 30, frameHeight: 45 }, echelle: 1 / 1.5,
-      images: { 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 },
-      meubles: ['four', 'four_feu_0', 'four_feu_1', 'four_feu_2', 'four_feu_3', 'four_feu_4', 'four_feu_5', 'four_feu_6', 'four_feu_7', 'boite_aux_lettres'] },
+      images: { 3: 29, 4: 30, 6: 20, 7: 17, 8: 18, 74: 19, 77: 25, 78: 26, 79: 27, 80: 28, 209: 0, 210: 1, 211: 2, 212: 3, 213: 4, 214: 5, 215: 6, 216: 7, 217: 8, 218: 9, 219: 10, 220: 11, 221: 12, 222: 13, 223: 14, 224: 15, 225: 16, 249: 21, 250: 22, 251: 23, 252: 24 } },
     frames: { mur_pierre: 0, porte: 1, atelier: 2, paillasse: 3, drap: 4, four: 5, cuisiniere: 6, panneau: 7, batterie: 8, nichoir: 9, mangeoire: 10, bac_semis: 11, bloc_silo: 12, meule: 13, lanterne: 66, escalier: 69, ruche: 71, ruche_pleine: 72, bac_fleurs: 73, entonnoir: 74, botteleuse: 75, botteleuse_marche: 76, convoyeur: 77, convoyeur_bout: 79, boite_nourriture: 89,
       // les chaînes de production (js/carte/ferme/chaines.js) : le réservoir, sa jauge du vide au plein
       // (CHAINE_NIVEAUX images), puis chaque outil à l'arrêt, puis en marche (l'image suivante)
@@ -420,14 +420,6 @@ const CULTURE_MONTE = 0;
       },
       rouet_metier: { images: ['rouet_metier_0', 'rouet_metier_1', 'rouet_metier_2', 'rouet_metier_3'], fps: 6, suite: true },
     },
-    // le nom de la famille sur les enseignes de ferme (le bloc enseigne_<matière> ; chantier.js stepEnseignes) : écrit
-    // sur la plaque, son milieu `dy` px au-dessus du bas de l'image, rapetissé s'il dépasse `largeur` px (sur deux
-    // lignes s'il devait l'être plus que `deuxLignes` et qu'il a un espace ou un trait d'union) ; sa couleur
-    // suit la peinture (data/meubles.json PEINTURES enseigne_<matière>, `texte`)
-    enseigne: {
-      taille: 7, ombre: 'rgba(0,0,0,0.35)', deuxLignes: 0.7,
-      dy: { bois: 17.5, email: 17, fer: 16.5, village: 18.5, commerce: 26 }, largeur: { bois: 19, email: 19, fer: 15, village: 23, commerce: 22 },
-    },
     // la lumière des maisons, la nuit (js/carte/ferme/fenetres.js) : une `teinte` chaude ; sur
     // le plancher des pièces (`piece` : unie, sur ce qu'on voit de chaque case) ; sur les vitres des
     // murs `sortes` (`vitre` : `dy` px au-dessus du pied du mur) ; sur la face du mur du fond,
@@ -612,11 +604,11 @@ const CULTURE_MONTE = 0;
     'fontaine_pierre', 'fontaine_marbre', 'fontaine_grenouille', 'fontaine_angelot',
     // (les arbres d'ornement : scripts/batiments/ornements.py ; ce qui en tombe, BLOCS_CARTE.ornement)
     'ornement_cerisier_japon', 'ornement_erable_rouge', 'ornement_magnolia', 'ornement_saule_pleureur',
-    // (les enseignes de ferme et leurs boîtes aux lettres : scripts/batiments/enseignes.py ; le nom, BLOCS_CARTE.enseigne)
+    // (les enseignes de ferme et leurs boîtes aux lettres : scripts/batiments/enseignes.py)
     'enseigne_bois', 'enseigne_email', 'enseigne_fer', 'boite_lettres_bois', 'boite_lettres_email', 'boite_lettres_fer',
     // (la boîte aux lettres d'un villageois, l'île à bâtir : scripts/batiments/boite_villageois.py)
     'boite_aux_lettres',
-    // (le panneau du village, l'île à bâtir : scripts/batiments/panneau_village.py ; son nom, BLOCS_CARTE.enseigne « village »)
+    // (le panneau du village, l'île à bâtir : scripts/batiments/panneau_village.py)
     'panneau_village',
     // (les bâtiments des projets du village, l'île à bâtir, fiche I8a : scripts/batiments/projets_village.py ; en
     // chantier, puis achevés : js/engine/projets-village.js dessinProjet)

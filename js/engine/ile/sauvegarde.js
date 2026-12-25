@@ -130,6 +130,8 @@ export function ileEnDonnees(ile, cat = catalogue()) {
     plage: ile.plageTour ? 1 : 0,
     // (le cocotier et ses noix sont semés sur la plage : plage.js ; absent d'une île d'avant)
     cocotiers: ile.cocotiers ? 1 : 0,
+    // (le rivage dégagé : rivage.js ; absent d'une île d'avant)
+    rivage: ile.rivage ? 1 : 0,
     ...coderTableaux(ile),
   };
 }
@@ -170,6 +172,7 @@ export function depuisSauvegarde(s, cat = catalogue()) {
     touffesSemees: new Map(s.touffes || []),
     plageTour: s.plage === 1,
     cocotiers: s.cocotiers === 1,
+    rivage: s.rivage === 1,
     modifiees: new Set(),
     aSauver: new Set(),
   };

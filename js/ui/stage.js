@@ -6,8 +6,7 @@ import { ICONES } from './icones.generated.js';
 import { positionGardee, positionNoter } from './position.js';
 import { clockHours, nightActive } from '../engine/clock.js';
 import { arcEnCiel, arroseesParLaPluie, brume as brumeDuMoment, pleut } from '../engine/meteo.js';
-import { familyName, mainCharacter, setupPending } from '../engine/depart.js';
-import { nomAffiche } from '../engine/noms.js';
+import { mainCharacter, setupPending } from '../engine/depart.js';
 import { isOwned, starterOf } from '../engine/devices.js';
 import { asperseursPoses, casesDeLAsperseur, sousAsperseur } from '../engine/ile/asperseur.js';
 import { furnitureCount } from '../engine/meubles.js';
@@ -70,7 +69,7 @@ import { ouvrirDiagnosticChaine } from './chaines-aide.js';
 import { botteleuses } from '../engine/botteleuse.js';
 import { choisirCommerce, choisirLocal } from './commerce.js';
 import { comptoirDuRestaurant } from './restaurant.js';
-import { commerceDuComptoir, commercesOuverts, localDuComptoir, defCommerce, lettresCommerce, localDe, nomCommerce } from '../engine/artisans.js';
+import { commerceDuComptoir, commercesOuverts, localDuComptoir } from '../engine/artisans.js';
 import { communGarni } from '../engine/bourse.js';
 import { chaines } from '../engine/chaines.js';
 import { distributeurDe, distributeurs, grainDans } from '../engine/distributeur.js';
@@ -654,13 +653,7 @@ function meubleDe(sorte, tile, etage = false) {
     // (un bac à fleurs : ce qui y pousse, sa peinture ; js/engine/bacs.js)
     const teinte = b.peinture && Number.isInteger(tile) && !etage ? varianteBloc(state, tile) : null;
     const couleurs = teinte ? couleursVariante(sorte, teinte) : null;
-    // (une enseigne de ferme : le nom de la famille, dans la couleur que sa peinture donne au texte ; fiche I7g, le
-    // panneau du village : le nom du village, sinon celui de l'île, js/engine/noms.js nomAffiche)
-    const enseigne = b.enseigne ? { matiere: b.enseigne, nom: familyName(state), texte: texteEnseigne(b, teinte) }
-      : b.panneau === 'village' ? { matiere: 'village', nom: nomAffiche(state), texte: texteEnseigne(b, teinte) }
-      // (fiche I5a : l'enseigne d'un commerce, son nom ; I7g, noms.js ; sans commerce ouvert, le nom de sa sorte)
-        : b.enseigneCommerce ? { matiere: 'commerce', nom: nomEnseigne(b, tile), texte: lettresEnseigne(tile) || texteEnseigne(b, teinte) } : null;
-    return { meuble: { dessin: dessinBloc(b, tile, sorte), largeur: b.largeur || 1, hauteur: b.hauteur || 1, bloque: !!b.bloque, plat: !!b.plat, lit: false, ...(couleurs ? { variante: teinte, couleurs } : {}), ...(enseigne ? { enseigne } : {}) } };
+    return { meuble: { dessin: dessinBloc(b, tile, sorte), largeur: b.largeur || 1, hauteur: b.hauteur || 1, bloque: !!b.bloque, plat: !!b.plat, lit: false, ...(couleurs ? { variante: teinte, couleurs } : {}) } };
   }
   const sens = b && b.tourne && Number.isInteger(tile) ? (niv ? sensEtage(state, tile, niv) : sensBloc(state, tile)) : 0;
   if (!b || !b.meuble) return sens ? { sens } : {};
@@ -669,27 +662,6 @@ function meubleDe(sorte, tile, etage = false) {
   const teinte = Number.isInteger(tile) ? (niv ? varianteEtage(state, tile, niv) : varianteBloc(state, tile)) : null;
   const couleurs = teinte ? couleursVariante(sorte, teinte) : null;
   return { meuble: { dessin: b.meuble, largeur: mes.largeur, hauteur: mes.hauteur, bloque: !!b.bloque, plat: !!b.plat, lit: !!b.lit, ...(sens ? { sens, vue: v.vue, miroir: v.miroir } : {}), ...(couleurs ? { variante: teinte, couleurs } : {}) } };
-}
-
-// Le nom écrit sur l'enseigne d'un commerce (fiche I5a) : celui du commerce dont c'est l'enseigne, sinon le nom de sa
-// sorte (« La forge »).
-function nomEnseigne(b, tile) {
-  const c = Number.isInteger(tile) ? commercesOuverts(state).find((x) => { const l = localDe(state, x); return l && l.enseigne === tile; }) : null;
-  return c ? nomCommerce(state, c) : ((defCommerce(b.enseigneCommerce) || {}).nom || '');
-}
-
-// Les lettres de l'enseigne d'un commerce (I8a : une couleur débloquée, choisie dans sa fenêtre), ou null.
-function lettresEnseigne(tile) {
-  if (!Number.isInteger(tile)) return null;
-  const c = commercesOuverts(state).find((x) => { const l = localDe(state, x); return l && l.enseigne === tile; });
-  return c ? lettresCommerce(state, c) : null;
-}
-
-// La couleur du nom sur une enseigne de ferme : celle que donne sa peinture (data/meubles.json PEINTURES, `texte`).
-function texteEnseigne(b, teinte) {
-  const L = (DATA.PEINTURES || {})[b.peinture] || [];
-  const v = L.find((x) => x.id === teinte) || L[0];
-  return (v && v.texte) || b.texte || '#2a170c';
 }
 
 // Le pont de planches (fiche I2) : son image selon son sens (0 et 2 : on le traverse du nord au sud ; 1 et 3 : d'ouest

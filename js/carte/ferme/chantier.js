@@ -104,6 +104,33 @@
     return r < 32 ? 0 : DETAILS[r - 32];
   }
 
+  // Le meuble `key` (meuble_<dessin>) a-t-il un dessin fin ?
+  const estFin = (key) => !!global.CarteAtlas.cases[key.replace('meuble_', 'meublehd_') + '.png'];
+
+  // Les couleurs d'une variante ([[#dessin, #variante]…], une rampe après l'autre, chacune du sombre au clair) : les
+  // segments entre deux tons voisins, pour les dessins fins (scripts/planches_gemini/retour_hd.py sur_la_rampe).
+  function segmentsDesRampes(couleurs) {
+    const rvb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), clarte = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+    const out = [];
+    for (let i = 1; i < couleurs.length; i++) {
+      const a = rvb(couleurs[i - 1][0]), b = rvb(couleurs[i][0]);
+      if (clarte(b) <= clarte(a)) continue;   // (le début d'une autre rampe)
+      out.push({ a, ab: b.map((v, k) => v - a[k]), va: rvb(couleurs[i - 1][1]), vb: rvb(couleurs[i][1]) });
+    }
+    return out;
+  }
+  // Le ton (r, v, b) posé sur un de ces segments (à un arrondi près) → sa couleur dans la variante, ou null.
+  function entreDeuxTons(segments, r, v, b) {
+    for (const S of segments) {
+      const q = [r - S.a[0], v - S.a[1], b - S.a[2]], l2 = S.ab[0] ** 2 + S.ab[1] ** 2 + S.ab[2] ** 2;
+      const t = Math.max(0, Math.min(1, (q[0] * S.ab[0] + q[1] * S.ab[1] + q[2] * S.ab[2]) / l2));
+      if (q.some((x, k) => Math.abs(x - t * S.ab[k]) > 1)) continue;
+      const c = S.va.map((x, k) => Math.round(x + (S.vb[k] - x) * t));
+      return (c[0] << 16) | (c[1] << 8) | c[2];
+    }
+    return null;
+  }
+
   F.partie({
 
     // L'image d'un bloc en définition double (BLOCS_CARTE.hd), si la planche est chargée : [clé, image] ; sinon
@@ -119,10 +146,15 @@
       const [key, g] = this.blocHd(sorte, BLOCS_CARTE.key, f);
       if (img.frame.name !== g || img.texture.key !== key) img.setTexture(key, g).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1);
     },
-    // Le dessin de meuble `key` (meuble_<dessin>) en définition double, s'il est chargé (meuble_<dessin>_hd) :
-    // [clé, échelle].
+    // Le dessin de meuble `key` (meuble_<dessin>) et son échelle : celle des dessins fins si l'atlas a sa version fine
+    // (assets/meublehd_<dessin>.png, chargée à la même clé : js/farm-stage.js chargerTard).
     meubleHd(key) {
-      return this.textures.exists(key + '_hd') ? [key + '_hd', BLOCS_CARTE.hd.echelle] : [key, 1];
+      return [key, estFin(key) ? BLOCS_CARTE.hd.echelle : 1];
+    },
+    // Le même, dans sa couleur (imageTeinte) : [clé, échelle].
+    imageMeuble(key, variante, couleurs) {
+      const [k, ech] = this.meubleHd(key);
+      return [this.imageTeinte(k, variante, couleurs), ech];
     },
 
     // Les images des blocs : celles du modèle, créées, changées ou ôtées. Les murs et la porte
@@ -268,9 +300,9 @@
       }
       let change = false;
       for (const e of lits) {
-        const teinte = (k) => this.imageTeinte(k, e.variante, e.couleurs);
-        const [key, x, vu] = !e.paire ? [teinte('meuble_' + D.seul), e.x, true] : e.paire.gauche ? [teinte('meuble_' + D.double), e.x + T / 2, true] : [teinte('meuble_' + D.seul), e.x, false];
-        if (e.img.texture.key !== key || e.img.x !== x || e.img.visible !== vu) { e.img.setTexture(key).setX(x).setVisible(vu); change = true; }
+        const teinte = (k) => this.imageMeuble(k, e.variante, e.couleurs);
+        const [[key, ech], x, vu] = !e.paire ? [teinte('meuble_' + D.seul), e.x, true] : e.paire.gauche ? [teinte('meuble_' + D.double), e.x + T / 2, true] : [teinte('meuble_' + D.seul), e.x, false];
+        if (e.img.texture.key !== key || e.img.x !== x || e.img.visible !== vu) { e.img.setTexture(key).setScale(ech).setX(x).setVisible(vu); change = true; }
       }
       if (change) this.sunDirty = true;
     },
@@ -301,9 +333,9 @@
       cadre.fillStyle(couleur, P.fond).fillRect(x0, y1 - h, w, h);
       cadre.lineStyle(1, couleur, 1).strokeRect(x0 + 0.5, y1 - h + 0.5, w - 1, h - 1);
       // (tourné : sa vue de dos ou de profil, en miroir vers la gauche)
-      const vu = 'meuble_' + a.dessin + (a.vue || ''), key = this.imageTeinte(this.textures.exists(vu) ? vu : 'meuble_' + a.dessin, a.variante, a.couleurs);
+      const vu = 'meuble_' + a.dessin + (a.vue || ''), [key, ech] = this.imageMeuble(this.textures.exists(vu) ? vu : 'meuble_' + a.dessin, a.variante, a.couleurs);
       const img = this.textures.exists(key)
-        ? this.add.image(Math.round((col + a.largeur / 2) * T), y1 - 1, key).setOrigin(0.5, 1).setAlpha(P.alpha).setTint(a.ok ? 0xffffff : P.non).setDepth(this.etageZ(9998.5)).setFlipX(!!a.miroir)
+        ? this.add.image(Math.round((col + a.largeur / 2) * T), y1 - 1, key).setOrigin(0.5, 1).setScale(ech).setAlpha(P.alpha).setTint(a.ok ? 0xffffff : P.non).setDepth(this.etageZ(9998.5)).setFlipX(!!a.miroir)
         : null;
       // (ce que le doigt attrape pour le faire glisser : ses cases et son dessin, meubleSous)
       const b = img ? img.getBounds() : null;
@@ -461,22 +493,20 @@
     syncMeuble(b) {
       const B = this.blocks, M = b.meuble, e = B.get(b.case);
       // (tourné : sa vue de dos ou de profil, en miroir vers la gauche ; js/ui/stage.js meubleDe)
-      // (A-3 : dans sa couleur, l'image recolorée au premier besoin : imageTeinte)
-      const tourne = 'meuble_' + M.dessin + (M.vue || ''), key = this.imageTeinte(this.textures.exists(tourne) ? tourne : 'meuble_' + M.dessin, M.variante, M.couleurs);
+      // (A-3 : dans sa couleur, l'image recolorée au premier besoin : imageTeinte ; sa version fine, s'il en a une)
+      const tourne = 'meuble_' + M.dessin + (M.vue || ''), [key, ech] = this.imageMeuble(this.textures.exists(tourne) ? tourne : 'meuble_' + M.dessin, M.variante, M.couleurs);
       const sens = M.sens || 0, variante = M.variante || null;
-      if (e && e.sorte === b.sorte && e.dessin === M.dessin && (e.sens || 0) === sens && (e.variante || null) === variante) { e.enseigne = M.enseigne || null; return false; }   // (l'image suit son contenu ; le nom de l'enseigne, stepEnseignes)
+      if (e && e.sorte === b.sorte && e.dessin === M.dessin && (e.sens || 0) === sens && (e.variante || null) === variante) return false;   // (l'image suit son contenu)
       if (e) e.img.destroy();
       B.delete(b.case);
       if (!this.textures.exists(key)) return !!e;
       const cols = this.grid.cols, col = b.case % cols, row = Math.floor(b.case / cols);
       const x = Math.round((col + M.largeur / 2) * T), y = (row + 1) * T;
       const depth = M.plat ? y - T * (M.hauteur + 1) - 0.5 : M.lit ? y - T / 2 : y;
-      // (un dessin qui a sa version fine, BLOCS_CARTE.hd.meubles : celle-ci, à l'échelle ; pas un meuble recoloré)
-      const [kf, ech] = key === tourne || key === 'meuble_' + M.dessin ? this.meubleHd(key) : [key, 1];
-      const img = this.add.image(x, y - 1, kf).setOrigin(0.5, 1).setDepth(depth).setFlipX(!!M.miroir).setScale(ech);
+      const img = this.add.image(x, y - 1, key).setOrigin(0.5, 1).setDepth(depth).setFlipX(!!M.miroir).setScale(ech);
       const cases = [];
       for (let dy = 0; dy < M.hauteur; dy++) for (let dx = 0; dx < M.largeur; dx++) cases.push(b.case - dy * cols + dx);
-      B.set(b.case, { case: b.case, sorte: b.sorte, x, y, img, cases, bloque: M.bloque, plat: M.plat, lit: M.lit, dessin: M.dessin, sens, variante, couleurs: M.couleurs || null, enseigne: M.enseigne || null });
+      B.set(b.case, { case: b.case, sorte: b.sorte, x, y, img, cases, bloque: M.bloque, plat: M.plat, lit: M.lit, dessin: M.dessin, sens, variante, couleurs: M.couleurs || null });
       return true;
     },
 
@@ -487,14 +517,14 @@
       if (!this.tableaux) this.tableaux = new Map();
       const M = this.tableaux, cols = this.grid.cols, seen = new Set();
       for (const t of list || []) {
-        const key = 'meuble_' + t.dessin;
+        const [key, ech] = this.meubleHd('meuble_' + t.dessin);
         if (!this.textures.exists(key)) continue;
         seen.add(t.case);
         let e = M.get(t.case);
         if (e && e.key !== key) { e.img.destroy(); e = null; }
         if (!e) {
           const x = (t.case % cols) * T + T / 2, y = (Math.floor(t.case / cols) + 1) * T;
-          e = { key, img: this.add.image(x, y - BLOCS_CARTE.tableau.dy, key).setOrigin(0.5, 1).setDepth(y + 0.5) };
+          e = { key, img: this.add.image(x, y - BLOCS_CARTE.tableau.dy, key).setOrigin(0.5, 1).setScale(ech).setDepth(y + 0.5) };
           M.set(t.case, e);
         }
         const mur = this.blocks && this.blocks.get(t.case);
@@ -510,7 +540,7 @@
       if (!this.surTables) this.surTables = new Map();
       const M = this.surTables, cols = this.grid.cols, seen = new Set();
       for (const t of list || []) {
-        const key = 'meuble_' + t.dessin;
+        const [key, ech] = this.meubleHd('meuble_' + t.dessin);
         if (!this.textures.exists(key)) continue;
         seen.add(t.case);
         const table = this.blocks && this.blocks.get(t.table);
@@ -521,7 +551,7 @@
         let e = M.get(t.case);
         if (e && (e.key !== key || e.y !== y || e.z !== z)) { e.img.destroy(); e = null; }
         if (!e) {
-          e = { key, y, z, img: this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(z) };
+          e = { key, y, z, img: this.add.image(x, y, key).setOrigin(0.5, 1).setScale(ech).setDepth(z) };
           M.set(t.case, e);
         }
       }
@@ -548,8 +578,12 @@
       if (!this.papiers) this.papiers = new Map();
       const M = this.papiers, seen = new Set(), dy = BLOCS_CARTE.etage.dy;
       if (!this.textures.exists(P.key)) return;
-      const pose = (cle, mur, x, y, frame) => {
+      // (une porte : le motif troué autour d'elle, rangé après les motifs pleins ; une porte vue de chant, rien)
+      const portes = this.imagesDePortes(), motifs = (this.textures.get(P.key).frameTotal - 1) / 2;
+      const pose = (cle, mur, x, y, p) => {
         if (!mur || !mur.active) return;
+        if (p.porte && !portes.has(mur.texture.key + ':' + mur.frame.name)) return;
+        const frame = p.frame + (p.porte ? motifs : 0);
         seen.add(cle);
         let e = M.get(cle);
         if (e && (e.mur !== mur || e.frame !== frame || e.y !== y)) { e.img.destroy(); e = null; }
@@ -562,15 +596,15 @@
       };
       for (const p of bas || []) {
         const e = this.blocks && this.blocks.get(p.case);
-        if (e && e.img.texture.key === BLOCS_CARTE.hauts.key) pose('0:' + p.case, e.img, e.x, e.y, p.frame);
+        if (e && e.img.texture.key === BLOCS_CARTE.hauts.key) pose('0:' + p.case, e.img, e.x, e.y, p);
       }
       // (à l'étage et au niveau 2 : le mur posé à ce niveau, sinon le bloc de ce rang du mur rehaussé)
       [haut, haut2].forEach((liste, i) => {
         const n = i + 1, murs = n === 1 ? this.etageMurs : this.etageMurs2;
         for (const p of liste || []) {
           const e = this.blocks && this.blocks.get(p.case), em = murs && murs.get(p.case);
-          if (em) pose(n + ':' + p.case, em.img, em.x, em.img.y, p.frame);
-          else if (e && e.hauts && e.hauts[n - 1]) pose(n + ':' + p.case, e.hauts[n - 1], e.x, e.y - n * dy, p.frame);
+          if (em) pose(n + ':' + p.case, em.img, em.x, em.img.y, p);
+          else if (e && e.hauts && e.hauts[n - 1]) pose(n + ':' + p.case, e.hauts[n - 1], e.x, e.y - n * dy, p);
         }
       });
       for (const [c, e] of M) if (!seen.has(c)) { e.img.destroy(); M.delete(c); }
@@ -698,41 +732,6 @@
       }
     },
 
-    // Les enseignes de ferme (BLOCS_CARTE.enseigne ; e.enseigne = { matiere, nom, texte } : js/ui/stage.js meubleDe) :
-    // le nom de la famille écrit sur la plaque, dans la couleur de sa peinture, rapetissé s'il est trop long ; il
-    // suit l'image (visible, transparente, détruite avec elle).
-    stepEnseignes() {
-      const C = BLOCS_CARTE.enseigne;
-      for (const e of (this.blocks || new Map()).values()) {
-        const E = e.enseigne;
-        if (!E || !e.img || !e.img.active) { if (e.nomTxt && (!E || !e.img || !e.img.active)) { e.nomTxt.destroy(); e.nomTxt = null; } continue; }
-        if (!e.nomTxt || !e.nomTxt.active) {
-          e.nomTxt = this.add.text(0, 0, '', { fontFamily: global.CarteKit.TEXTE.fontFamily, fontSize: C.taille + 'px', color: E.texte })
-            .setOrigin(0.5, 0.5).setResolution(global.CarteKit.TEXTE.resolution).setShadow(0.5, 0.5, C.ombre, 0, false, true);
-          e.nomVu = null;
-          e.img.once('destroy', () => { if (e.nomTxt) { e.nomTxt.destroy(); e.nomTxt = null; } });
-        }
-        const cle = E.nom + '|' + E.texte;
-        if (e.nomVu !== cle) {
-          e.nomVu = cle;
-          const L = C.largeur[E.matiere] || 16;
-          e.nomTxt.setText(E.nom).setColor(E.texte).setScale(1);
-          if (E.matiere === 'village' || E.matiere === 'commerce') e.nomTxt.setAlign('center');   // (fiche I7g : le panneau du village, deux lignes centrées ; I5a : l'enseigne d'un commerce)
-          // (trop long : sur deux lignes, coupé à l'espace ou au trait d'union le plus près du milieu, s'il y en a)
-          if (e.nomTxt.width > L / C.deuxLignes) {
-            const coupes = [...E.nom].map((c, i) => (c === ' ' || c === '-' ? i : -1)).filter((i) => i > 0);
-            if (coupes.length) {
-              const i = coupes.reduce((a, b) => (Math.abs(b - E.nom.length / 2) < Math.abs(a - E.nom.length / 2) ? b : a));
-              e.nomTxt.setText(E.nom.slice(0, i + (E.nom[i] === '-' ? 1 : 0)) + '\n' + E.nom.slice(i + 1)).setLineSpacing(-2);
-            }
-          }
-          if (e.nomTxt.width > L) e.nomTxt.setScale(L / e.nomTxt.width);
-        }
-        e.nomTxt.setPosition(e.img.x, Math.round(e.img.y - (C.dy[E.matiere] || 16))).setDepth(e.img.depth + 0.02)
-          .setVisible(e.img.visible && !!E.nom).setAlpha(e.img.alpha);
-      }
-    },
-
     stepLanterns(time, dt) {
       const V = this.lumiere;
       // (les lumières posées : relevées parmi tous les blocs quand ils changent (blocsN), pas à chaque image)
@@ -772,7 +771,6 @@
       for (const e of this.etageLampes || []) if (vu(e)) lampes.push({ img: e.img, x: e.x, y: e.y, e });
       for (const e of this.etageCheminees || []) if (vu(e)) cheminees.push({ img: e.img, x: e.x, y: e.y, e });
       SURC.forEach((C, k) => this.stepSurcouches(surc[k], C, dt));
-      this.stepEnseignes();
       // (et la lumière des maisons, js/carte/ferme/fenetres.js ; les reflets dans l'eau, eau.js)
       const luit = this.ctx.lastModel && this.ctx.lastModel.fermeLuit;
       const guirlandes = this.guirlandes && this.guirlandes.size ? [...this.guirlandes.values()] : [];
@@ -1460,7 +1458,7 @@
       for (const [c, e] of this.tableaux || new Map()) {
         const win = BLOCS_CARTE.fenetres[e.key.replace(/^meuble_/, '')], img = e.img;
         if (!win || !img.visible || img.alpha < 0.5) continue;
-        if (Math.abs(wx - img.x) <= img.width / 2 + 3 && wy <= img.y + 3 && wy >= img.y - img.height - 3) { this.blocTouche = c; return win; }
+        if (Math.abs(wx - img.x) <= img.displayWidth / 2 + 3 && wy <= img.y + 3 && wy >= img.y - img.displayHeight - 3) { this.blocTouche = c; return win; }
       }
       return null;
     },
@@ -1516,12 +1514,12 @@
     litDormeur(sens, img, dessin, depth, extra = {}, teinte = null) {
       const vue = sens === 2 ? '_dos' : '_cote', brut = 'meuble_' + dessin + vue + '_drap';
       if (!this.has(brut)) return null;
-      const drap = teinte ? this.imageTeinte(brut, teinte.variante, teinte.couleurs) : brut;
-      const S = BLOCS_CARTE.litSens, top = img.y - img.height, gauche = img.x - img.width / 2;
-      const base = { depth, drap: { key: drap, frame: undefined, x: img.x, y: img.y, flip: sens === 3 }, ...extra };
+      const [drap, ech] = teinte ? this.imageMeuble(brut, teinte.variante, teinte.couleurs) : this.meubleHd(brut);
+      const S = BLOCS_CARTE.litSens, top = img.y - img.displayHeight, gauche = img.x - img.displayWidth / 2;
+      const base = { depth, drap: { key: drap, frame: undefined, ech, x: img.x, y: img.y, flip: sens === 3 }, ...extra };
       if (sens === 2) return { ...base, x: img.x, y: top + S.dos, angle: 180 };
-      const y = top + S.coteHaut + (img.height - S.coteHaut - S.coteBas) / 2;
-      return sens === 1 ? { ...base, x: gauche + S.cote, y, angle: -90 } : { ...base, x: gauche + img.width - S.cote, y, angle: 90 };
+      const y = top + S.coteHaut + (img.displayHeight - S.coteHaut - S.coteBas) / 2;
+      return sens === 1 ? { ...base, x: gauche + S.cote, y, angle: -90 } : { ...base, x: gauche + img.displayWidth - S.cote, y, angle: 90 };
     },
 
     // A-3 : l'image `key` dans la variante de couleur `variante` (`couleurs` : [[#rrggbb du dessin, #rrggbb de la
@@ -1539,15 +1537,25 @@
       g.drawImage(D.img, D.x, D.y, w, h, 0, 0, w, h);
       const px = g.getImageData(0, 0, w, h), d = px.data;
       const hex = (c) => parseInt(c.slice(1), 16), table = new Map(couleurs.map(([de, vers]) => [hex(de), hex(vers)]));
+      const rampes = estFin(key) ? segmentsDesRampes(couleurs) : null;
       for (let i = 0; i < d.length; i += 4) {
         if (!d[i + 3]) continue;
-        const v = table.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
-        if (v === undefined) continue;
+        const rvb = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+        let v = table.get(rvb);
+        // (un dessin fin : ses tons sont aussi entre ceux de la rampe)
+        if (v === undefined && rampes) { v = entreDeuxTons(rampes, d[i], d[i + 1], d[i + 2]); table.set(rvb, v); }
+        if (v === undefined || v === null) continue;
         d[i] = v >> 16; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255;
       }
       g.putImageData(px, 0, 0);
       cv.refresh();
       return k;
+    },
+
+    // La couverture de la paillasse posée en (x, y) (sa version fine, si elle est chargée : blocHd).
+    drapPaillasse(x, y) {
+      const [key, frame] = this.blocHd('paillasse', BLOCS_CARTE.key, BLOCS_CARTE.frames.drap);
+      return { key, frame, ech: key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1, x, y };
     },
 
     bedSpotOf(c) {
@@ -1560,17 +1568,18 @@
       }
       {
         const e = this.blocks && this.blocks.get(c);
-        if (e && e.sorte === 'paillasse') return { x: e.x, y: e.y - BLOCS_CARTE.coucheY, depth: e.img.depth, drap: { key: BLOCS_CARTE.key, frame: BLOCS_CARTE.frames.drap, x: e.x, y: e.y } };
+        if (e && e.sorte === 'paillasse') return { x: e.x, y: e.y - BLOCS_CARTE.coucheY, depth: e.img.depth, drap: this.drapPaillasse(e.x, e.y) };
         // (la tente de l'île : on y dort dessous, elle couvre le dormeur comme une couverture)
         if (e && e.sorte === 'tente' && this.has('tente')) return { x: e.x, y: e.y - 2, depth: e.img.depth, drap: { key: 'tente', frame: undefined, x: e.x, y: e.y + 3 } };
         // un lit tourné (A-1) : le dormeur pivote avec lui, sous la couverture de cette vue
         if (e && e.lit && e.sens) return this.litDormeur(e.sens, e.img, e.dessin, e.img.depth, {}, e);
         // un lit de la maison : les pieds sous la couverture, la tête sur l'oreiller
         if (e && e.lit && this.has('meuble_' + e.dessin + '_drap')) {
-          const top = e.img.y - e.img.height;
+          const top = e.img.y - e.img.displayHeight;
           // (un lit double, syncLitsDoubles : sa moitié, sous la couverture des deux places ; dans sa couleur, A-3)
           const g = e.paire ? (e.paire.gauche ? e : e.paire.autre) : null, dd = 'meuble_' + BLOCS_CARTE.litDouble.double + '_drap';
-          const drap = g && this.has(dd) ? { key: this.imageTeinte(dd, e.variante, e.couleurs), frame: undefined, x: g.img.x, y: g.img.y } : { key: this.imageTeinte('meuble_' + e.dessin + '_drap', e.variante, e.couleurs), frame: undefined, x: e.x, y: e.img.y };
+          const deux = g && this.has(dd), [key, ech] = this.imageMeuble(deux ? dd : 'meuble_' + e.dessin + '_drap', e.variante, e.couleurs);
+          const drap = { key, frame: undefined, ech, x: deux ? g.img.x : e.x, y: deux ? g.img.y : e.img.y };
           return { x: e.x, y: Math.min(top + BLOCS_CARTE.litPieds, e.img.y - 1), depth: e.img.depth, drap };
         }
       }

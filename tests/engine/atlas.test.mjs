@@ -30,7 +30,9 @@ test('atlas : à jour avec leurs images (sinon : python3 scripts/carte/atlas.py)
 
 test('atlas : chaque meuble et les bacs y sont ; au plus 2 048 px de côté', () => {
   const attendus = readdirSync(ASSETS).filter((f) => /^meuble_.*\.png$/.test(f)).concat('bacs.png');
-  assertEqual(attendus.filter((f) => !A.cases[f]), []);
+  // (un meuble qui a une version fine, meublehd_ : elle seule y est, chargée à sa place)
+  const fin = (f) => f.replace(/^meuble_/, 'meublehd_');
+  assertEqual(attendus.filter((f) => !A.cases[f] === (f === fin(f) || !A.cases[fin(f)])), []);
   for (const [cle, a] of Object.entries(A.atlas)) {
     assertEqual(taillePng(a.fichier), [a.w, a.h], cle);
     assert(a.w <= 2048 && a.h <= 2048, `${cle} : ${a.w} × ${a.h}`);
@@ -116,16 +118,16 @@ test('K.atlas : une image seule hors des atlas est chargée comme avant ; un atl
   const TX = faux(), S = scene(TX), v = (f) => 'assets/' + f + '?v=1';
   assert(!K.atlas.image(S, 'crops', 'crops.png', v));
   assertEqual(S.charges, [['image', 'crops', 'assets/crops.png?v=1']]);
-  K.atlas.image(S, 'meuble_table', 'meuble_table.png', v);
-  K.atlas.image(S, 'meuble_chaise', 'meuble_chaise.png', v);
+  K.atlas.image(S, 'meuble_table', 'meublehd_table.png', v);
+  K.atlas.image(S, 'meuble_chaise', 'meublehd_chaise.png', v);
   S.emettre('loaderror', { key: 'atlas_meubles' });
   assertEqual([...S.missing].sort(), ['meuble_chaise', 'meuble_table']);
 });
 
 test('K.atlas.decoupe : l\'image source et la case d\'une clé', () => {
-  const TX = faux(), S = scene(TX), [cle, x, y, w, h] = A.cases['meuble_table.png'];
+  const TX = faux(), S = scene(TX), [cle, x, y, w, h] = A.cases['meublehd_table.png'];
   TX.ajouterAtlas(cle);
-  K.atlas.image(S, 'meuble_table', 'meuble_table.png');
+  K.atlas.image(S, 'meuble_table', 'meublehd_table.png');
   const t = TX.get('meuble_table');
   t.has = (n) => n in t.frames;
   t.get = (n) => { const f = t.frames[n || t.firstFrame]; return { source: t.source[0], cutX: f.x, cutY: f.y, cutWidth: f.w, cutHeight: f.h }; };

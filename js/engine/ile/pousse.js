@@ -7,7 +7,8 @@
 import { catalogue } from './catalogue.js';
 import { distanceAux, voisinesDe } from './grille.js';
 import { bruit2D, entre, hacher, prng } from './hasard.js';
-import { BIOME, REGLAGES, SOL, SOLS } from './reglages.js';
+import { REGLAGES, SOL, SOLS } from './reglages.js';
+import { interditAuRivage } from './rivage.js';
 
 // Les conditions d'une case (data/ile.json ESPECES.CONDITIONS), en bits : 1 la berge d'un lac, 2 la lisière d'un
 // biome, 4 les hauts de l'île.
@@ -90,11 +91,6 @@ function terrainDePousse(ch) {
     blocs: new Uint8Array(n * n), // le pied d'un bloc
     garde: new Uint8Array(n * n), // l'écart d'un bloc : pas d'autre bloc ici
     degage,
-    // la distance à la mer, en cases (une voisine en diagonale : 4 / 3 ; grille.js distanceAux), pour le rivage des plages
-    versMer: distanceAux(
-      Uint8Array.from(ch.terre, (t) => (t ? 0 : 1)),
-      n,
-    ),
   };
   return ch.pousse;
 }
@@ -115,14 +111,9 @@ function caseLibre(ch, P, i) {
 function peutPousser(ch, P, f, i) {
   const n = ch.n;
   if (!caseLibre(ch, P, i) || auDepart(i, n) < f.loinDuDepart) return false;
-  // (sur une plage, pas de plante au bord de l'eau : REGLAGES.POUSSE.RIVAGE ; le bois flotté, si)
-  if (
-    f.famille !== 'roche' &&
-    f.famille !== 'decor' &&
-    ch.biome[i] === BIOME.plage &&
-    P.versMer[i] < REGLAGES.POUSSE.RIVAGE + 0.5
-  )
-    return false;
+  // (sur une plage, pas de plante au bord de l'eau : REGLAGES.POUSSE.RIVAGE ; le bois flotté, si ;
+  // et pas d'arbre sur la plage, ni tout près, sauf le cocotier : rivage.js)
+  if (interditAuRivage(f, i, n, (j) => ch.biome[j])) return false;
   if (!f.bloque) return true;
   const x = i % n;
   const y = (i - x) / n;

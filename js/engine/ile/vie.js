@@ -36,6 +36,7 @@ import { ILE, REGLAGES, SOL_EAU, SOLS } from './reglages.js';
  * @property {Set<number>} modifiees        les régions changées depuis que la scène les a lues
  * @property {boolean} [plageTour]       la plage du tour de l'île est posée (plage.js)
  * @property {boolean} [cocotiers]       le cocotier et ses noix sont semés sur la plage (plage.js)
+ * @property {boolean} [rivage]          ses arbres de la plage et ses plantes au bord de la mer sont ôtés (rivage.js)
  * @property {Set<number>} aSauver          les régions changées depuis la dernière sauvegarde
  */
 
@@ -87,6 +88,7 @@ export function ileDuChantier(ch) {
     touffesSemees: new Map(),
     plageTour: true,
     cocotiers: true,
+    rivage: true,
     modifiees: new Set(),
     aSauver: new Set(),
   };
@@ -400,7 +402,7 @@ export function recolter(ile, i, jour, outil = 'main', cat = catalogue()) {
 export function refusSemis(ile, i) {
   if (!(i >= 0 && i < ile.n * ile.n) || auLarge(i)) return 'hors de l’île';
   if (estEau(ile, i)) return 'pas sur l’eau';
-  if (SOLS[ile.sol[i]].nom === 'sable') return 'pas sur le sable';
+  if (['sable', 'galets'].includes(SOLS[ile.sol[i]].nom)) return 'pas sur la plage';
   if (ile.objet[i] || ile.bloque[i] || ile.semis.has(i)) return 'la place est prise';
   return null;
 }

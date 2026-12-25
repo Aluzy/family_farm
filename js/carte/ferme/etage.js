@@ -178,20 +178,20 @@
               // (tourné, A-1 : sa vue de dos ou de profil, en miroir vers la gauche ; js/ui/stage.js meubleDe)
               const vu = 'meuble_' + M.dessin + (M.vue || '');
               // (A-3 : dans sa couleur, js/carte/ferme/chantier.js imageTeinte)
-              const k = this.imageTeinte(pr ? 'meuble_' + LD.double : this.textures.exists(vu) ? vu : 'meuble_' + M.dessin, M.variante, M.couleurs);
+              const [k, ech] = this.imageMeuble(pr ? 'meuble_' + LD.double : this.textures.exists(vu) ? vu : 'meuble_' + M.dessin, M.variante, M.couleurs);
               if (!this.textures.exists(k)) { this.etageManque.push(k); continue; }
               const x0 = Math.round(((b.case % cols) + M.largeur / 2) * T), x = pr ? x0 + T / 2 : x0;
               // (la moitié droite d'un lit deux places : rien à dessiner, sa place seulement)
               if (pr && !pr.gauche) {
                 const g = pos(pr.autre);
-                lits.set(b.case, { img: null, gauche: pr.autre, x: x0, y: g.y - dy - 1, haut: this.textures.getFrame(k).height, dessin: LD.double, double: true });
+                lits.set(b.case, { img: null, gauche: pr.autre, x: x0, y: g.y - dy - 1, haut: this.textures.getFrame(k).height * ech, dessin: LD.double, double: true });
                 continue;
               }
               // (un meuble qui bloque : devant le personnage de sa rangée, derrière ses murs ; un
               // tapis, un lit, où l'on marche : une tranche par rangée, sur le plancher de sa rangée,
               // sous le personnage qui y est, etageDepth)
               if (M.bloque || (M.hauteur < 2 && !M.plat)) {
-                const img = add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setDepth(p.y + (M.bloque ? 0.9 : M.lit ? 0.75 : 0.6)).setFlipX(!!M.miroir));
+                const img = add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setScale(ech).setDepth(p.y + (M.bloque ? 0.9 : M.lit ? 0.75 : 0.6)).setFlipX(!!M.miroir));
                 // (le four dessiné comme un meuble : ses flammes, comme en bas)
                 if (b.sorte === BLOCS_CARTE.feu.sorte) this.etageStations.push({ sorte: b.sorte, img, dessin: M.dessin });
                 // (une table de chevet : sa lampe s'allume le soir, comme en bas)
@@ -199,19 +199,20 @@
                 // (une cheminée : son feu s'allume le soir, comme en bas)
                 if (String(M.dessin).startsWith('cheminee_')) this.etageCheminees.push({ img, x, y: p.y - dy - 1, niveau: niv });
                 // (un lit de profil, sur une rangée : on y dort aussi)
-                if (M.lit) lits.set(b.case, { img, x, y: p.y - dy - 1, haut: this.textures.getFrame(k).height, dessin: M.dessin, sens: M.sens || 0, variante: M.variante || null, couleurs: M.couleurs || null });
+                if (M.lit) lits.set(b.case, { img, x, y: p.y - dy - 1, haut: this.textures.getFrame(k).height * ech, dessin: M.dessin, sens: M.sens || 0, variante: M.variante || null, couleurs: M.couleurs || null });
               } else {
-                const H = this.textures.getFrame(k).height;
+                // (en px de jeu ; setCrop compte en px de l'image : / ech)
+                const H = this.textures.getFrame(k).height * ech;
                 // (un tapis : ce qui dépasse de ses cases vers le haut est une tranche à part, sur le plancher de la
                 // rangée du dessus, sous la paillasse ou l'escalier qui y sont posés)
                 const deb = M.plat ? Math.max(0, H - M.hauteur * T) : 0;
                 let bas = null;
                 for (let j = 0; j < M.hauteur; j++) {
                   const y1 = H - j * T, y0 = j === M.hauteur - 1 ? deb : y1 - T;
-                  const img = add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setCrop(0, y0, 9999, y1 - y0).setDepth(p.y - j * T + (M.lit ? 0.75 : 0.6)).setFlipX(!!M.miroir));
+                  const img = add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setScale(ech).setCrop(0, y0 / ech, 9999, (y1 - y0) / ech).setDepth(p.y - j * T + (M.lit ? 0.75 : 0.6)).setFlipX(!!M.miroir));
                   if (!j) bas = img;
                 }
-                if (deb) add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setCrop(0, 0, 9999, deb).setDepth(p.y - M.hauteur * T + 0.65).setFlipX(!!M.miroir));
+                if (deb) add(this.add.image(x, p.y - dy - 1, k).setOrigin(0.5, 1).setScale(ech).setCrop(0, 0, 9999, deb / ech).setDepth(p.y - M.hauteur * T + 0.65).setFlipX(!!M.miroir));
                 if (M.lit) lits.set(b.case, pr ? { img: bas, x: x0, xd: x, y: p.y - dy - 1, haut: H, dessin: LD.double, double: true, variante: M.variante || null, couleurs: M.couleurs || null } : { img: bas, x, y: p.y - dy - 1, haut: H, dessin: M.dessin, sens: M.sens || 0, variante: M.variante || null, couleurs: M.couleurs || null });
               }
               if (M.bloque) for (let j = 0; j < M.hauteur; j++) for (let i = 0; i < M.largeur; i++) bloque.add(b.case - j * cols + i);
@@ -223,7 +224,7 @@
             const S = BLOCS_CARTE.sens && BLOCS_CARTE.sens[b.sorte], miroir = !!(S && S.miroir[b.sens || 0]);
             if (S) f = S.images[b.sens || 0];
             const plat = BLOCS_CARTE.plats.includes(b.sorte);
-            const img = add(this.add.image(p.x, p.y - dy - F.piedBloc(b.sorte), key, f).setOrigin(0.5, 1).setDepth(p.y + (plat ? 0.7 : 1)).setFlipX(miroir));
+            const img = add(this.add.image(p.x, p.y - dy - F.piedBloc(b.sorte), key, f).setOrigin(0.5, 1).setScale(key === BLOCS_CARTE.hd.key ? BLOCS_CARTE.hd.echelle : 1).setDepth(p.y + (plat ? 0.7 : 1)).setFlipX(miroir));
             if (b.sorte === 'paillasse') lits.set(b.case, { img, x: p.x, y: p.y - dy, paillasse: true });
             // (une lanterne, un réverbère : ils s'allument la nuit comme en bas, à la hauteur de l'étage)
             if ([BLOCS_CARTE.feu.sorte, BLOCS_CARTE.meule.sorte, BLOCS_CARTE.cuisine.sorte].includes(b.sorte)) this.etageStations.push({ sorte: b.sorte, img });
@@ -234,10 +235,10 @@
           // les tableaux accrochés aux murs de l'étage (modèle : etage.tableaux), sur la face du mur, comme en
           // bas (js/carte/ferme/chantier.js syncTableaux), juste devant lui
           for (const t of tableaux || []) {
-            const key = 'meuble_' + t.dessin;
+            const [key, ech] = this.meubleHd('meuble_' + t.dessin);
             if (!this.textures.exists(key)) { this.etageManque.push(key); continue; }
             const p = pos(t.case);
-            add(this.add.image(p.x, p.y - dy - BLOCS_CARTE.tableau.dy, key).setOrigin(0.5, 1).setDepth(p.y + 1.05));
+            add(this.add.image(p.x, p.y - dy - BLOCS_CARTE.tableau.dy, key).setOrigin(0.5, 1).setScale(ech).setDepth(p.y + 1.05));
           }
           };
           dessine(etage.blocs, etage.tableaux, 1, add, this.etageBloque);
@@ -399,7 +400,7 @@
       const base = () => (img.etageZ !== undefined ? img.etageZ : img.depth);
       const z = (k) => (img.etageZ !== undefined && img.depth !== img.etageZ ? this.niveauZ(n, base() + k) : base() + k);
       if (e.paillasse) {
-        return { x: e.x, y: e.y - BLOCS_CARTE.coucheY, get depth() { return img.depth; }, z, drap: { key: BLOCS_CARTE.key, frame: BLOCS_CARTE.frames.drap, x: e.x, y: e.y }, via, etage: cell, niveau: n };
+        return { x: e.x, y: e.y - BLOCS_CARTE.coucheY, get depth() { return img.depth; }, z, drap: this.drapPaillasse(e.x, e.y), via, etage: cell, niveau: n };
       }
       // (un lit tourné, A-1 : le dormeur pivote avec lui ; js/carte/ferme/chantier.js litDormeur)
       if (e.sens) {
@@ -408,8 +409,8 @@
         return Ld;
       }
       if (!this.has('meuble_' + e.dessin + '_drap')) return null;
-      const drap = this.imageTeinte('meuble_' + e.dessin + '_drap', g.variante, g.couleurs);
-      return { x: e.x, y: Math.min(e.y - e.haut + BLOCS_CARTE.litPieds, e.y - 1), get depth() { return img.depth; }, z, drap: { key: drap, frame: undefined, x: g.xd || g.x, y: g.y }, via, etage: cell, niveau: n };
+      const [drap, ech] = this.imageMeuble('meuble_' + e.dessin + '_drap', g.variante, g.couleurs);
+      return { x: e.x, y: Math.min(e.y - e.haut + BLOCS_CARTE.litPieds, e.y - 1), get depth() { return img.depth; }, z, drap: { key: drap, frame: undefined, ech, x: g.xd || g.x, y: g.y }, via, etage: cell, niveau: n };
     },
 
     // À l'étage, le personnage est dessiné remonté (ETAGE.dy), un peu devant le plancher.

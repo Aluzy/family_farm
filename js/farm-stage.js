@@ -190,13 +190,14 @@
         if (this.tardLance) return;
         this.tardLance = true;
         const L = this.load;
-        const A = K.atlas;
-        for (const name of MEUBLES) A.image(this, 'meuble_' + name, 'meuble_' + name + '.png', v);
-        for (const name of F.C.BLOCS_CARTE.hd.meubles) L.image('meuble_' + name + '_hd', v('meublehd_' + name + '.png'));   // (leurs versions fines, hors des atlas)
+        // (`meuble` : sa version fine, si l'atlas l'a : meublehd_<dessin>.png, à la même clé ; chantier.js meubleHd)
+        const A = K.atlas, fins = global.CarteAtlas.cases;
+        const meuble = (nom) => A.image(this, 'meuble_' + nom, (fins[`meublehd_${nom}.png`] ? 'meublehd_' : 'meuble_') + nom + '.png', v);
+        for (const name of MEUBLES) meuble(name);
         // (les meubles tournés : de dos, de profil)
-        for (const name of MEUBLES_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue, 'meuble_' + name + vue + '.png', v);
-        for (const name of LITS) A.image(this, 'meuble_' + name + '_drap', 'meuble_' + name + '_drap.png', v);
-        for (const name of LITS_SENS) for (const vue of ['_dos', '_cote']) A.image(this, 'meuble_' + name + vue + '_drap', 'meuble_' + name + vue + '_drap.png', v);
+        for (const name of MEUBLES_SENS) for (const vue of ['_dos', '_cote']) meuble(name + vue);
+        for (const name of LITS) meuble(name + '_drap');
+        for (const name of LITS_SENS) for (const vue of ['_dos', '_cote']) meuble(name + vue + '_drap');
         // (les bacs à fleurs : une planche, découpée en une image par état, BACS)
         A.image(this, BACS.key, BACS.file, v);
         L.once('complete', () => {
@@ -423,18 +424,6 @@
               this.ctx.bridge.act('bloc-pipette', { case: hb.bati });
             }, LONG_PRESS_MS);
           }
-        }
-        // Appui maintenu sur le silo (hors du mode Construire) : le mode Construire, un bloc de
-        // silo en main, pour l'agrandir (js/ui/chantier.js).
-        if (!this.drag.labour && !this.drag.fort && !(this.ctx.lastModel && this.ctx.lastModel.bati) && this.siloAt(wp.x, wp.y)) {
-          const d = this.drag;
-          d.holdTimer = setTimeout(() => {
-            if (this.drag !== d || d.moved) return;
-            d.held = true;
-            this.setHover(null);
-            K.vibre('houe');
-            this.ctx.bridge.act('silo-agrandir', {});
-          }, LONG_PRESS_MS);
         }
         // Fiche 21 : appui maintenu sur une parcelle (sans outil en main) : la fenêtre de sa zone,
         // à la ligne de cette parcelle (toutes les parcelles, Planter partout, Arroser tout,

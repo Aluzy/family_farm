@@ -12,7 +12,7 @@
    Lancer seul : node tests/run-tests.mjs village-taches.
    ========================================================================== */
 
-import { actionsDues, besoinsDesVillageois, repasDuJour, servicesDuJour, addItem, postesDe, reparerPartie, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
+import { actionsDues, besoinsDesVillageois, repasDuJour, servicesDuJour, addItem, postesDe, reparerPartie, tachesDuPoste, arriverVillageois, attribuer, avancerTaches, botVillageois, clockHours, countItem, DATA, donnerOutil, executerCommande, farmTerrain, harvestAll, isMature, journeeDuVillage, listeTaches, maxStage, paroleVillageois, quiFaitQuoi, reprendreOutil, runNight, tacheAttente, tacheDef, tacheManque, tachesNuit, tachesPour, testBatir, testMaisonVillageois, testSetLevel, unlockLevel, plantableCrops, cropProduct, tick, travailPourLaCarte, villageoisDe, waterPlot } from '../../js/engine/index.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
 import { contexteIle, pieceDeLaCase, regionDeLIle } from '../../js/engine/ile/scene.js';
 import { idObjetMonde, lireIdMonde, objetsDeRegion } from '../../js/engine/monde-recolte.js';
@@ -102,6 +102,26 @@ test('les champs : récolter ce qui est mûr, arroser ce qui a soif, ressemer ; 
   journee(s);
   assertEqual(P[1].culture, 'carotte', 'ressemée de sa culture');
   assert(countItem(s, 'graine_carotte') <= g + 5, 'les graines de l\'inventaire');
+});
+
+test('les champs : la Serre aussi (récolter, ressemer, arroser), même sans parcelle au potager', () => {
+  const { s, V: [v] } = ile();
+  avecPuits(s);
+  testSetLevel(s, unlockLevel('serre'));
+  const b = testBatir(s, 'serre');
+  assert(b.ok, b.error);
+  s.potager.parcelles = [];
+  attribuer(s, v.id, 'champs');
+  const G = s.serre.parcelles, culture = plantableCrops('serre')[0], produit = cropProduct(culture);
+  assert(G.length >= 4, 'des parcelles dans la Serre');
+  G[0].culture = culture; G[0].stade = maxStage(G[0]);
+  G[1].culture = culture; G[1].stade = 0; G[1].arrose = false;
+  const P = postesDe(s, 'champs', v);
+  assert(P.length >= 1 && P.every((p) => p.dedans && G.some((g) => g.case === p.vers)), 'un poste dans la Serre, devant une parcelle');
+  const avant = countItem(s, produit);
+  journee(s);
+  assert(countItem(s, produit) > avant, 'récoltée');
+  assertEqual([G[0].culture, isMature(G[0]), G[1].arrose], [culture, false, true], 'ressemée ; arrosée');
 });
 
 test('les champs : il ressème dans le même geste que la récolte (pas de trou derrière lui)', () => {

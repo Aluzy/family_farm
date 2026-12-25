@@ -21,8 +21,7 @@
 #       registre ouvert, la sébile de pièces ;
 #   - l'enseigne du forgeron (dehors, près de la porte, deux cases de large, 32 × 46) : le poteau de chêne sur son socle
 #       de pierre (le dessus de chacun), la potence de fer forgé, l'enclume de fer découpée qui la coiffe, la planche
-#       pendue à ses chaînes (sa tranche du dessus raccourcie, sa face claire où la scène écrit le nom du commerce,
-#       chantier.js stepEnseignes : BLOCS_CARTE.enseigne « commerce »), une enclume peinte sous le nom.
+#       pendue à ses chaînes (sa tranche du dessus raccourcie, sa face claire, où rien n'est écrit), une enclume peinte.
 #
 #   python3 scripts/batiments/forge.py            écrit assets/meuble_enclume_foyer.png, _braise_0, _braise_1,
 #                                                 meuble_comptoir.png, meuble_enseigne_forge.png (et compte leurs couleurs)
@@ -469,7 +468,7 @@ def embleme_enclume(t):
 
 
 def enseigne(coiffe=coiffe_enclume, embleme=embleme_enclume, peinture=None):
-    """L'enseigne d'un commerce (le poteau, la potence, la planche où s'écrit le nom) : `coiffe` dessine ce qui coiffe
+    """L'enseigne d'un commerce (le poteau, la potence, la planche claire) : `coiffe` dessine ce qui coiffe
     la potence, `embleme` ce qui est peint sous le nom, `peinture` la rampe du fond de la planche (I5c :
     scripts/batiments/commerces.py, la scierie, la boulangerie, la fromagerie)."""
     peinture = peinture or PEINTURE

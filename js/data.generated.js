@@ -7134,8 +7134,8 @@ export const RAW_DATA = {
   "SILO": {
     "ITEM": "ble",
     "PRIX_CONSTRUCTION": 0,
-    "CAPACITE": [20, 50, 100, 200, 400],
-    "PRIX_NIVEAUX": [0, 30, 80, 180, 400],
+    "CAPACITE": [60, 120, 200, 320, 500],
+    "PRIX_NIVEAUX": [0, 250, 600, 1300, 2600],
     "GRAINS": ["ble", "riz", "graine_tournesol", "houblon"],
     "GROS": { "LOT": 50, "BONUS": 1.5 }
   },
@@ -7458,25 +7458,25 @@ export const RAW_DATA = {
       { "id": "violet", "nom": "peint en violet", "remplace": { "bac_cerclage": "bac_cerclage_violet" } }
     ],
     "enseigne_bois": [
-      { "id": "naturel", "nom": "bois naturel", "texte": "#2a170c" },
-      { "id": "rouge", "nom": "peint en rouge", "remplace": { "enseigne_bois": "enseigne_bois_rouge" }, "texte": "#f2dcb0" },
-      { "id": "vert", "nom": "peint en vert", "remplace": { "enseigne_bois": "enseigne_bois_vert" }, "texte": "#f2dcb0" },
-      { "id": "bleu", "nom": "peint en bleu", "remplace": { "enseigne_bois": "enseigne_bois_bleu" }, "texte": "#f2dcb0" },
-      { "id": "blanc", "nom": "peint en blanc", "remplace": { "enseigne_bois": "enseigne_bois_blanc" }, "texte": "#4a3826" }
+      { "id": "naturel", "nom": "bois naturel" },
+      { "id": "rouge", "nom": "peint en rouge", "remplace": { "enseigne_bois": "enseigne_bois_rouge" } },
+      { "id": "vert", "nom": "peint en vert", "remplace": { "enseigne_bois": "enseigne_bois_vert" } },
+      { "id": "bleu", "nom": "peint en bleu", "remplace": { "enseigne_bois": "enseigne_bois_bleu" } },
+      { "id": "blanc", "nom": "peint en blanc", "remplace": { "enseigne_bois": "enseigne_bois_blanc" } }
     ],
     "enseigne_email": [
-      { "id": "bleu", "nom": "émail bleu", "texte": "#f6f2e6" },
-      { "id": "vert", "nom": "émail vert", "remplace": { "enseigne_email": "enseigne_email_vert" }, "texte": "#f6f2e6" },
-      { "id": "rouge", "nom": "émail rouge", "remplace": { "enseigne_email": "enseigne_email_rouge" }, "texte": "#f6f2e6" },
-      { "id": "noir", "nom": "émail noir", "remplace": { "enseigne_email": "enseigne_email_noir" }, "texte": "#f6f2e6" },
-      { "id": "creme", "nom": "émail crème", "remplace": { "enseigne_email": "enseigne_email_creme" }, "texte": "#1e3888" }
+      { "id": "bleu", "nom": "émail bleu" },
+      { "id": "vert", "nom": "émail vert", "remplace": { "enseigne_email": "enseigne_email_vert" } },
+      { "id": "rouge", "nom": "émail rouge", "remplace": { "enseigne_email": "enseigne_email_rouge" } },
+      { "id": "noir", "nom": "émail noir", "remplace": { "enseigne_email": "enseigne_email_noir" } },
+      { "id": "creme", "nom": "émail crème", "remplace": { "enseigne_email": "enseigne_email_creme" } }
     ],
     "enseigne_fer": [
-      { "id": "noir", "nom": "fer noir", "texte": "#e6c068" },
-      { "id": "vert", "nom": "vert anglais", "remplace": { "enseigne_fer": "enseigne_fer_vert" }, "texte": "#e6c068" },
-      { "id": "bleu", "nom": "bleu nuit", "remplace": { "enseigne_fer": "enseigne_fer_bleu" }, "texte": "#e6c068" },
-      { "id": "rouge", "nom": "bordeaux", "remplace": { "enseigne_fer": "enseigne_fer_rouge" }, "texte": "#e6c068" },
-      { "id": "blanc", "nom": "fer blanc", "remplace": { "enseigne_fer": "enseigne_fer_blanc" }, "texte": "#3a3428" }
+      { "id": "noir", "nom": "fer noir" },
+      { "id": "vert", "nom": "vert anglais", "remplace": { "enseigne_fer": "enseigne_fer_vert" } },
+      { "id": "bleu", "nom": "bleu nuit", "remplace": { "enseigne_fer": "enseigne_fer_bleu" } },
+      { "id": "rouge", "nom": "bordeaux", "remplace": { "enseigne_fer": "enseigne_fer_rouge" } },
+      { "id": "blanc", "nom": "fer blanc", "remplace": { "enseigne_fer": "enseigne_fer_blanc" } }
     ]
   },
   "BACS": {
@@ -11708,8 +11708,8 @@ export const RAW_DATA = {
         "lieu": "champs",
         "geste": "arrose",
         "emoji": "🌱",
-        "donne": "une parcelle récoltée, arrosée ou ressemée",
-        "SANS": "Il n'y a pas de parcelle labourée sur la ferme.",
+        "donne": "une parcelle récoltée, arrosée ou ressemée, au potager et dans la Serre",
+        "SANS": "Il n'y a pas de parcelle labourée sur la ferme ni dans la Serre.",
         "PHRASES": ["Je m'occupe des champs.", "Ça pousse bien, cette année !", "Encore une rangée et je fais une pause."]
       },
       "betes": {
@@ -12640,7 +12640,15 @@ export const RAW_DATA = {
         "galets": { "echelle": 26, "seuil": 0.68 }
       }
     },
-    "PLAGES": { "LARGEUR": [0, 5], "MIN": 2, "echelle": 35, "HAUTEUR_MAX": 0.15 },
+    "PLAGES": {
+      "LARGEUR": [0, 5],
+      "MIN": 2,
+      "echelle": 35,
+      "HAUTEUR_MAX": 0.15,
+      "SANS_ARBRES": 2,
+      "ARBRES_DE_PLAGE": ["cocotier"],
+      "LAISSE_DE_MER": ["algues", "noix_coco"]
+    },
     "POUSSE": {
       "TOUFFES": { "pas": 9, "min": 0.3, "max": 1.8 },
       "BOSQUET": { "rayon": 2 },

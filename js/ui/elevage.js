@@ -10,10 +10,10 @@ import { executer } from './commandes.js';
 import {
   canFeedHen, coopCapacity, coopUpgradeCost,
   cowCount, cowsOnHerbs, freeSheepPlaces, hensToFeed, herbStock, herbsOn, pastureCost,
-  sheepCount, sheepToShear, siloCapacity, stableOccupied, strawMissing, auSilo, siloPlein, siloTotal,
+  sheepCount, sheepToShear, siloCapacity, siloUpgradeCost, stableOccupied, strawMissing, auSilo, siloPlein, siloTotal,
   mangeoireCapacite, mangeoireStock, strawNeed, strawStock, wheatTotal, woolReady, coopUpgradeRefus, pastureRefus, stablePlaces,
 } from '../engine/animals.js';
-import { etatEtable, etatPoulailler, etatSilo } from '../engine/blocs.js';
+import { etatEtable, etatPoulailler, etatSilo, niveauSilo } from '../engine/blocs.js';
 import { GROUPE_MIN } from '../engine/automation.js';
 import { plantableCropsFor } from '../engine/campaign.js';
 import { formatCoins, formatNumber, formatQty } from '../engine/format.js';
@@ -38,10 +38,10 @@ import { prixEnGros, refusEnGros } from '../engine/port.js';
 
 // Le Silo en blocs de silo (etatSilo, blocs.js), le grenier de tous les grains (animals.js) : ce qu'il faut pour le
 // bâtir, ou ce qu'il garde (chaque grain, la place qui reste), reprendre au sac, vendre en gros au voilier s'il est
-// plein (port.js) ; il s'agrandit par un appui long (le mode Construire). Dans le cadre du Silo (lieu-silo).
+// plein (port.js) ; il s'agrandit en payant son niveau suivant (upgradeSilo). Dans le cadre du Silo (lieu-silo).
 function renderSiloBlocs() {
-  const s = state.silo, e = etatSilo(state), S = DATA.ATELIER.SILO, o = DATA.OBJETS.bloc_silo, G = DATA.SILO.GROS;
-  const enMain = countItem(state, 'bloc_silo');
+  const s = state.silo, e = etatSilo(state), o = DATA.OBJETS.bloc_silo, G = DATA.SILO.GROS;
+  const enMain = countItem(state, 'bloc_silo'), niveau = niveauSilo(state), up = siloUpgradeCost(state);
   const stock = `<span class="muted">${o.icone} ${o.nom} : ${enMain} dans l'inventaire${enMain ? '' : ' (à fabriquer à l\'Atelier, onglet Matériaux)'}.</span>`;
   const nomsGrains = DATA.SILO.GRAINS.map((g) => DATA.OBJETS[g].nom.toLowerCase()).join(', ');
   if (!s.construit) {
@@ -50,14 +50,12 @@ function renderSiloBlocs() {
       <div class="card">
         <span class="card-title">Pour bâtir le Silo ${helpBtn('silo')}</span>
         <ul class="ingredients">${lignes}</ul>
-        <span class="muted">Des blocs de silo posés dehors, côte à côte ; un bloc posé sur un autre rehausse sa colonne. Formé, il garde ${S.BLES_PAR_BLOC} grains par bloc : ${nomsGrains}.</span>
+        <span class="muted">Des blocs de silo posés dehors, côte à côte ; un bloc posé sur un autre rehausse sa colonne. Bâti, il garde ${formatNumber(DATA.SILO.CAPACITE[niveau - 1])} grains (${nomsGrains}) ; il s'agrandit ensuite avec des pièces.</span>
         ${stock}
       </div>`;
   }
   const cap = siloCapacity(state), total = siloTotal(state), plein = siloPlein(state), bonus = String(G.BONUS).replace('.', ',');
   const pct = cap > 0 ? Math.min(100, Math.round((total / cap) * 100)) : 0;
-  const enCours = e.largeur - e.pleines.length;
-  const hp = e.hauteurs.filter((h) => h >= S.HAUTEUR), h0 = Math.min(...hp), h1 = Math.max(...hp);
   const lignes = DATA.SILO.GRAINS.map((g) => {
     const d = DATA.OBJETS[g], n = auSilo(state, g), sac = countItem(state, g);
     const refus = refusEnGros(state, g);
@@ -88,10 +86,11 @@ function renderSiloBlocs() {
       <span class="muted">La récolte des grains y va d'elle-même. La cuisine et les semis y puisent, et les commerces du village y achètent au prix de l'île quand le coffre commun n'en a pas : c'est toi qu'ils paient.</span>
     </div>
     <div class="card">
-      <span class="card-title">${e.blocs} blocs de silo</span>
-      <span class="muted">${e.pleines.length} colonne${e.pleines.length > 1 ? 's' : ''} de ${h0 === h1 ? h0 : `${h0} à ${h1}`} blocs${enCours ? `, ${enCours} en construction (moins de ${S.HAUTEUR} blocs : elle${enCours > 1 ? 's' : ''} ne compte${enCours > 1 ? 'nt' : ''} pas encore)` : ''}. ${S.BLES_PAR_BLOC} grains par bloc. Pour l'agrandir : un appui long sur le silo, puis touche une colonne pour la rehausser (jusqu'à ${S.HAUTEUR_MAX} blocs) ou une case juste à côté pour l'élargir.</span>
-      ${stock}
-      <button type="button" class="btn" data-action="silo-agrandir">🔨 Agrandir le silo</button>
+      <span class="card-title">Niveau ${niveau} sur ${DATA.SILO.CAPACITE.length}</span>
+      ${up === null
+    ? '<span class="muted">Ton Silo est au niveau maximum.</span>'
+    : `<span class="muted">Au niveau ${niveau + 1}, il garde ${formatNumber(DATA.SILO.CAPACITE[niveau])} grains. Pas de bloc à rajouter.</span>
+      <button type="button" class="btn" data-action="silo-agrandir"${canPay(up) ? '' : ' disabled'}>Agrandir : niveau ${niveau + 1} (${costLabel(up)})</button>`}
     </div>`;
 }
 
@@ -604,6 +603,10 @@ registerActions({
   'silo-prendre': (target) => {
     const r = applyResult(executer('silo.reprendre', { objet: target.dataset.objet, quantite: Number(target.dataset.q) || 10 }));
     if (r.ok) notify(`🎒 ${formatQty(r.n)} ${DATA.OBJETS[target.dataset.objet].nom.toLowerCase()} repris du Silo.`);
+  },
+  'silo-agrandir': () => {
+    const r = applyResult(executer('silo.agrandir', {}));
+    if (r.ok) notify(`🌾 Le Silo passe au niveau ${r.niveau} : ${formatNumber(r.capacite)} grains.`);
   },
   'silo-gros': (target) => {
     const r = applyResult(executer('silo.gros', { objet: target.dataset.objet }));

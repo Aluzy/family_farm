@@ -1144,7 +1144,7 @@
       s.setVisible(true).setAlpha(alpha).setFlipX(false).setPosition(L.x, L.y).setAngle(a).setDepth(z(0.1));
       if (!drapDehors) drapDehors = scene.add.image(0, 0, L.drap.key, L.drap.frame).setOrigin(0.5, 1);
       if (drapDehors.texture.key !== L.drap.key) drapDehors.setTexture(L.drap.key, L.drap.frame);
-      drapDehors.setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(z(0.2)).setVisible(true);
+      drapDehors.setScale(L.drap.ech || 1).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(z(0.2)).setVisible(true);
       // (les « Z » au-dessus de sa tête, où qu'elle soit)
       stepZ(L.x + 27 * Math.sin(rad), L.y - 27 * Math.cos(rad), couche.t);
       if (!couche.slept && couche.t >= (reduced() ? 0.8 : ASLEEP_S)) {

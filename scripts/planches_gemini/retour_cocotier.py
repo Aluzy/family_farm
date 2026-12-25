@@ -42,7 +42,7 @@ BOITES = {
 BLANC = 232
 LARGE, HAUT = 56, 74          # (le cocotier en jeu : un peu plus grand qu'un feuillu de 48 × 64)
 HD_K = 4                      # (la version fine : scripts/carte/vegetation.py HD_K)
-NOIX = (14, 11)               # (la noix tombée : dans sa case de 16)
+NOIX = (11, 9)                # (la noix tombée : dans sa case de 16 ; 20 % plus petite que le dessin d'origine, 14 × 11)
 ORIG = os.path.join(RACINE, 'scripts', 'carte', 'originaux')
 
 

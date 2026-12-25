@@ -235,7 +235,7 @@
       montrer(m);
       m.s.setAngle(L.angle || 0);
       if (!m.drap) m.drap = scene.add.image(0, 0, L.drap.key, L.drap.frame).setOrigin(0.5, 1);
-      m.drap.setTexture(L.drap.key, L.drap.frame).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2).setVisible(true);
+      m.drap.setTexture(L.drap.key, L.drap.frame).setScale(L.drap.ech || 1).setPosition(L.drap.x, L.drap.y).setFlipX(!!L.drap.flip).setDepth(L.depth + 0.2).setVisible(true);
     }
     // Il se lève : à côté du lit, sans couverture ; il repart de là.
     function lever(m) {

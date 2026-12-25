@@ -1259,8 +1259,8 @@
     "LISTE": {
       "champs": {
         "nom": "Les champs", "icone": "🌱", "outil": null, "PALIERS": { "outil": "houe" }, "lieu": "champs", "geste": "arrose", "emoji": "🌱",
-        "donne": "une parcelle récoltée, arrosée ou ressemée",
-        "SANS": "Il n'y a pas de parcelle labourée sur la ferme.",
+        "donne": "une parcelle récoltée, arrosée ou ressemée, au potager et dans la Serre",
+        "SANS": "Il n'y a pas de parcelle labourée sur la ferme ni dans la Serre.",
         "PHRASES": ["Je m'occupe des champs.", "Ça pousse bien, cette année !", "Encore une rangée et je fais une pause."]
       },
       "betes": {
@@ -1905,7 +1905,7 @@
     "qu'aucune ne suffise seule. Ce que débloquent les PALIERS : « plan:<recette> » (un meuble de jardin qui se",
     "fabrique désormais à l'Atelier, comme si son plan était trouvé), « projet:<sorte> » (un projet du village),",
     "« fete:seconde » (une seconde fête par mois de lune), « arrivee:lien » (un nouveau venu a déjà un lien avec un",
-    "villageois : un ami, un parent ; ARRIVEE_LIEN), « enseigne:couleurs » (des couleurs d'enseigne pour les commerces,",
+    "villageois : un ami, un parent ; ARRIVEE_LIEN), « enseigne:couleurs » (des couleurs pour le nom des commerces,",
     "ENSEIGNES ; lues par les commerces d'I5a). Rien qui produise plus.",
     "FETES (js/engine/fetes-village.js) : la fête du village, que le joueur fixe au calendrier (PAR_MOIS par mois de",
     "lune, une de plus avec « fete:seconde » ; d'ici à JOURS_MAX jours, pas aujourd'hui) en fournissant les plats (un",

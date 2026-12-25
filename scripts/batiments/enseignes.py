@@ -6,8 +6,7 @@
 # La partie peinte (la plaque, le panneau, le fer forgé, le coffre de la boîte) est dessinée dans les tons exacts de
 # sa palette (data/meubles.json PALETTES enseigne_<matière>, sept tons) : l'outil 🎨 de Construire la repeint dans les
 # cinq couleurs (PEINTURES enseigne_<matière>). Le reste (les poteaux de bois, le fer des poteaux de l'émail, les
-# chaînes, la visserie, l'herbe) a ses rampes fines. Le nom de la famille n'est pas dessiné : la carte l'écrit sur la
-# plaque (js/carte/ferme/chantier.js stepEnseignes ; BLOCS_CARTE.enseigne : où, et sur quelle largeur).
+# chaînes, la visserie, l'herbe) a ses rampes fines. Rien n'est écrit sur la plaque.
 #
 #   python3 scripts/batiments/enseignes.py            écrit assets/meuble_enseigne_<matière>.png, meuble_boite_lettres_<matière>.png
 #   python3 scripts/batiments/enseignes.py --apercu   écrit aussi apercu_enseignes.png (agrandi, sur l'herbe, les cinq couleurs)

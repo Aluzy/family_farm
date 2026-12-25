@@ -95,7 +95,7 @@ T = {
  'dodo': ('monde', g(f'{M2}/sfx/world/sleep_*.wav')),
  # pas
  **{f'pas_{fr}': ('pas', g(f'{src}/sfx/footsteps/{en}_*.wav')) for fr, en, src in (
-     ('herbe', 'grass', M1), ('terre', 'dirt', M1), ('pierre', 'stone', M1), ('bois', 'wood', M1),
+     ('herbe', 'grass', M1), ('terre', 'dirt', M1), ('pierre', 'stone', M1), ('paves', 'cobble', M1), ('bois', 'wood', M1),
      ('sable', 'sand', M2), ('eau', 'water', M2), ('feuilles', 'leaves', M2))},
  # interface
  'ouvre': ('interface', g(f'{M2}/sfx/ui/open_*.wav')),

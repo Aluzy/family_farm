@@ -7,7 +7,7 @@ import { trouverVillageois, villageoisDe } from '../engine/villageois.js';
 import { clockHours } from '../engine/clock.js';
 import { avanceeDuLot } from '../engine/taches.js';
 import {
-  auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, conditionsCommerce, defCommerce, entreesDuLot, etatCommerce, localDe, locaux, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
+  auCoffreDuCommerce, aUnCoffre, commerceDuVillageois, commercesOuverts, commercesPourLaFiche, conditionsCommerce, defCommerce, entreesDuLot, etatCommerce, lettresCommerce, localDe, locaux, nomCommerce, prendreAvisCommerces, recettesDe, toujoursDe,
 } from '../engine/artisans.js';
 import { nomRefus, proposerNom, renommer } from '../engine/noms.js';
 import { commerceEnPhrase } from '../engine/noms.js';
@@ -107,7 +107,10 @@ export function titreCommerce() {
   const l = localTouche(), c = l ? null : commerceVu();
   if (!l && !c) return '<span aria-hidden="true">🏪</span> Commerce';
   const d = defCommerce(l ? l.sorte : c.sorte);
-  return `<span aria-hidden="true">${d.icone}</span> ${escapeHtml(l ? d.nom : nomCommerce(state, c))}`;
+  // (la couleur de ses lettres, si le joueur en a choisi une : le palier « Un village où il fait bon vivre »)
+  const lettres = c && lettresCommerce(state, c);
+  const nom = escapeHtml(l ? d.nom : nomCommerce(state, c));
+  return `<span aria-hidden="true">${d.icone}</span> ${lettres ? `<span class="commerce-lettres" style="color:${escapeHtml(lettres)}">${nom}</span>` : nom}`;
 }
 
 // Le cadre de la fenêtre : la matière du métier du commerce montré (ou du local sans artisan) ; js/ui/stage-windows.js.
@@ -174,7 +177,7 @@ export function renderCommerce() {
         ${jaugeLot(E, v)}
         ${local}
         <div class="commerce-volets">
-          ${peutNommer || lettres ? `<details class="commerce-volet" id="commerce-renommer"><summary title="Le nom et l'enseigne">✏️<span class="visually-hidden"> Le nom et l'enseigne</span></summary><div>
+          ${peutNommer || lettres ? `<details class="commerce-volet" id="commerce-renommer"><summary title="Le nom du commerce">✏️<span class="visually-hidden"> Le nom du commerce</span></summary><div>
             ${peutNommer ? `<div class="row commerce-nom"><label for="commerce-nom-champ" class="sr-only">Le nom du commerce</label>
               <input type="text" id="commerce-nom-champ" class="member-input" maxlength="${DATA.DEPART.NOM_MAX}" autocomplete="off" spellcheck="false" value="${escapeHtml(nom)}">
               <button type="button" class="btn small" data-action="commerce-nom-autre" data-commerce="${e}" aria-label="Un autre nom" title="Un autre nom">🎲</button>
@@ -252,13 +255,13 @@ function jaugeLot(E, v) {
     </div>`;
 }
 
-// Les lettres de son enseigne (I8a : les couleurs que le village convivial débloque, couleursEnseigne) ; rien tant
+// Les lettres de son nom, dans sa fenêtre (I8a : les couleurs que le village convivial débloque, couleursEnseigne) ; rien tant
 // qu'aucune ne l'est.
 function lettresHtml(c) {
   const L = couleursEnseigne(state);
   if (!L.length) return '';
   const e = escapeHtml(c.id), choix = (id, nom, couleur) => `<button type="button" class="btn small${(c.lettres || null) === id ? ' primary' : ''}" data-action="commerce-lettres" data-commerce="${e}"${id ? ` data-lettres="${escapeHtml(id)}"` : ''}>${couleur ? `<span style="color:${escapeHtml(couleur)}">●</span> ` : ''}${escapeHtml(nom)}</button>`;
-  return `<div class="row commerce-lettres"><span class="muted">🎨 Les lettres de l'enseigne :</span> ${choix(null, 'd\'origine', null)} ${L.map((x) => choix(x.id, x.nom, x.texte)).join(' ')}</div>`;
+  return `<div class="row commerce-lettres"><span class="muted">🎨 Les lettres de son nom :</span> ${choix(null, 'd\'origine', null)} ${L.map((x) => choix(x.id, x.nom, x.texte)).join(' ')}</div>`;
 }
 
 /* -- la fiche du villageois -- */

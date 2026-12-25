@@ -82,7 +82,7 @@ n'entrent pas dans la sauvegarde.
 
 | Moment | Clé | Où |
 |---|---|---|
-| un pas (images 0 et 2 de la marche) ; le sol : plancher, chemin, terre labourée, eau, biome | `pas_herbe`, `pas_terre`, `pas_pierre`, `pas_bois`, `pas_sable`, `pas_eau`, `pas_feuilles` | `js/fermier.js` (`bruitPas`), `js/grotte.js` (la roche) |
+| un pas (images 0 et 2 de la marche) ; le sol : plancher, pavés et trottoirs du village, chemin, terre labourée, eau, biome | `pas_herbe`, `pas_terre`, `pas_pierre`, `pas_paves`, `pas_bois`, `pas_sable`, `pas_eau`, `pas_feuilles` | `js/fermier.js` (`bruitPas`), `js/grotte.js` (la roche) |
 | à cheval | `galop` (une boucle), `ebrouement` | `FermeSon.pas` |
 | houe, semis, arrosage, récolte (au coup) | `houe`, `semis`, `arrosage`, `recolte` | `js/fermier.js` (`GESTE_SON`) |
 | hache, arbre qui tombe, buisson | `hache`, `arbre_tombe`, `recolte`, `arracher` | `hache.js`, `recolte-monde.js`, `habitants.js` (le bûcheron) |

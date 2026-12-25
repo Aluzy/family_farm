@@ -740,10 +740,11 @@
     "//SILO": [
       "Le Silo de la ferme générée (js/engine/blocs.js, etatSilo) : des blocs de silo (fabriqués à l'Atelier",
       "une fois le Silo débloqué) posés dehors, en colonnes jointives sur une même rangée de la carte ; un bloc",
-      "posé sur un autre rehausse sa colonne (jusqu'à HAUTEUR_MAX). Au moins LARGEUR colonnes hautes d'au moins",
-      "HAUTEUR blocs : leurs blocs deviennent un silo en bois, qu'un appui ouvre (un appui long : le mode Construire,",
-      "pour l'agrandir). Un seul silo. Sa capacité : BLES_PAR_BLOC blés par bloc de ces colonnes (une colonne plus",
-      "basse est en construction)."
+      "posé sur un autre rehausse sa colonne (jusqu'à HAUTEUR). LARGEUR colonnes hautes de HAUTEUR blocs :",
+      "leurs blocs deviennent un silo en bois, qu'un appui ouvre. Un seul silo ; il s'agrandit en payant son niveau",
+      "suivant (animals.json, SILO.CAPACITE et PRIX_NIVEAUX), sans blocs de plus. Un silo agrandi de blocs, d'avant les",
+      "niveaux (BLES_PAR_BLOC grains par bloc, jusqu'à HAUTEUR_MAX blocs), garde ses blocs et prend au chargement le",
+      "niveau qui garde au moins autant (blocs.js, passerLeSiloAuxNiveaux)."
     ],
     "SILO": { "LARGEUR": 2, "HAUTEUR": 3, "HAUTEUR_MAX": 6, "BLES_PAR_BLOC": 10 },
     "ARBRE_ECART": 3,

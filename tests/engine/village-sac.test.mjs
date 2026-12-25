@@ -4,6 +4,7 @@
 // tombe au pied du coffre.
 
 import { addItem, etatRangement, tasAuSol, arriverVillageois, attribuer, testBatir, avancerTaches, awakeMsAtHour, casesPrises, countCoffre, countSac, DATA, donnerOutil, journeeDuVillage, sacDuVillageois, deposerSonSac, tachesNuit, testMaisonVillageois } from '../../js/engine/index.js';
+import { graineAReplanter } from '../../js/engine/taches.js';
 import { assert, assertEqual, auCoffre, boite, CASE_COFFRE_TEST, coffreTest, partie, test, poserPortEssai } from './aide.mjs';
 
 function bucheron() {
@@ -41,7 +42,9 @@ test('ce qu\'il coupe entre dans son sac ; ses actions faites, la nuit, il le vi
   assert(porte > 0, 'le bois coupé dans son sac');
   assertEqual([countSac(s, 'bois'), countCoffre(s, 'bois')], [0, 0], 'ni dans le sac du joueur, ni encore au coffre');
   tachesNuit(s);
-  assertEqual(Object.keys(v.sac.items).length, 0, 'la nuit, son sac vidé');
+  // (il garde les graines de l'arbre qu'il replantera : graineAReplanter)
+  const reste = Object.keys(v.sac.items).filter((k) => !graineAReplanter('bois', k));
+  assertEqual(reste, [], 'la nuit, son sac vidé');
   assert(countCoffre(s, 'bois') > 0, 'le bois au coffre');
 });
 

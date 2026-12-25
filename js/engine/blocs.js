@@ -1116,10 +1116,12 @@ export function poseStatus(state, sorte, tile, sens = 0, { sansStock = false } =
   if (s.mur && blocAt(state, tile) === sorte) {
     return hauteurMur(state, tile) < DATA.ATELIER.HAUTEUR_MAX ? { ok: true } : { ok: false, raison: `Ce mur est déjà haut de ${DATA.ATELIER.HAUTEUR_MAX} blocs.` };
   }
-  // un bloc de silo posé sur une colonne du silo : elle se rehausse d'un bloc (jusqu'à SILO.HAUTEUR_MAX)
+  // un bloc de silo posé sur une colonne du silo : elle se rehausse d'un bloc (jusqu'à SILO.HAUTEUR ; le silo bâti
+  // s'agrandit en payant)
   if (s.silo && blocAt(state, tile) === sorte) {
-    const max = DATA.ATELIER.SILO.HAUTEUR_MAX;
-    return hauteurSilo(state, tile) < max ? { ok: true } : { ok: false, raison: `Cette colonne du silo est déjà haute de ${max} blocs.` };
+    if (etatSilo(state).ok) return { ok: false, raison: SILO_BATI };
+    const max = DATA.ATELIER.SILO.HAUTEUR;
+    return hauteurSilo(state, tile) < max ? { ok: true } : { ok: false, raison: `Cette colonne du silo est déjà haute de ${max} blocs : rehausse l'autre.` };
   }
   // un mur posé : une fenêtre (ou une pierre d'angle, une porte) le remplace, la pièce reste close
   if (changeMur(blocAt(state, tile), sorte)) {
@@ -1769,10 +1771,11 @@ export function majMoulin(state) {
 
 // Les blocs de silo (fabriqués à l'Atelier une fois le Silo débloqué) se posent dehors, en
 // colonnes jointives sur une même rangée de la carte : un bloc posé sur un autre rehausse sa
-// colonne (jusqu'à SILO.HAUTEUR_MAX). Le Silo est là quand au moins SILO.LARGEUR colonnes
+// colonne (jusqu'à SILO.HAUTEUR). Le Silo est là quand au moins SILO.LARGEUR colonnes
 // sont hautes d'au moins SILO.HAUTEUR blocs : leurs blocs deviennent un silo en bois
-// (js/carte/ferme/silo.js). Un seul silo ; sa capacité : SILO.BLES_PAR_BLOC blés par bloc de ces
-// colonnes.
+// (js/carte/ferme/silo.js). Un seul silo ; sa capacité est celle de son niveau (DATA.SILO.CAPACITE), qu'on
+// monte en payant (animals.js, upgradeSilo) : plus un bloc à rajouter. Repris puis reposé, il garde son niveau.
+const SILO_BATI = 'Le Silo est bâti : pour l\'agrandir, paie son niveau suivant dans sa fenêtre (un appui sur lui).';
 
 const estSilo = (sorte) => !!(sorteDe(sorte) && sorteDe(sorte).silo);
 
@@ -1797,6 +1800,7 @@ const hauteurEmpilee = (state, tile) => hauteurPile(state, tile) || hauteurSilo(
 function refusSilo(state, tile) {
   const cases = casesSilo(state);
   if (!cases.length) return '';
+  if (etatSilo(state).ok) return SILO_BATI;
   const W = farmTerrain(state).LARGEUR, r = Math.floor(tile / W);
   const voisin = (k) => cases.includes(k) && Math.floor(k / W) === r;
   return voisin(tile - 1) || voisin(tile + 1) ? '' : 'Un seul silo sur l\'île : pose ce bloc juste à côté de ses colonnes (sur la même rangée), ou sur l\'une d\'elles pour la rehausser.';
@@ -1806,8 +1810,8 @@ function refusSilo(state, tile) {
 // SILO.HAUTEUR blocs est « pleine » : elle fait partie du silo ; plus basse, elle est en
 // construction (ses blocs ne comptent pas encore). etatSilo(state) → { ok, conditions: [{ id,
 // texte, ok }], cases (les colonnes, de gauche à droite), hauteurs, pleines (les cases des
-// colonnes pleines), largeur, blocs (ceux des colonnes pleines), capacite (blés, 0 tant qu'il
-// n'est pas là) }.
+// colonnes pleines), largeur, blocs (ceux des colonnes pleines), capacite (les grains de son niveau, 0 tant
+// qu'il n'est pas là) }.
 export function etatSilo(state) {
   const S = DATA.ATELIER.SILO, cases = casesSilo(state);
   const hauteurs = cases.map((t) => hauteurSilo(state, t));
@@ -1818,7 +1822,30 @@ export function etatSilo(state) {
     { id: 'hauteur', texte: `Au moins ${S.LARGEUR} colonnes hautes de ${S.HAUTEUR} blocs : pose un bloc sur une colonne pour la rehausser (${Math.min(pleines.length, S.LARGEUR)} / ${S.LARGEUR})`, ok: pleines.length >= S.LARGEUR },
   ];
   const ok = conditions.every((c) => c.ok);
-  return { ok, conditions, cases, hauteurs, pleines, largeur: cases.length, blocs, capacite: ok ? blocs * S.BLES_PAR_BLOC : 0 };
+  return { ok, conditions, cases, hauteurs, pleines, largeur: cases.length, blocs, capacite: ok ? capaciteDuNiveau(state) : 0 };
+}
+
+// Le niveau du Silo (1 à SILO.CAPACITE.length), et les grains qu'il garde à ce niveau (`acquis` : la place d'un silo
+// de blocs d'avant les niveaux, plus grand que le dernier).
+export function niveauSilo(state) {
+  return Math.max(1, Math.min(DATA.SILO.CAPACITE.length, Math.floor(Number(state.silo && state.silo.niveau)) || 1));
+}
+function capaciteDuNiveau(state) {
+  return Math.max(DATA.SILO.CAPACITE[niveauSilo(state) - 1], Number(state.silo && state.silo.acquis) || 0);
+}
+
+// Une partie d'avant les niveaux payés (au chargement, une fois : silo.parNiveau y manque) : la place du Silo se comptait en
+// blocs ; il prend le premier niveau qui garde au moins autant, et ne perd pas un grain.
+export function passerLeSiloAuxNiveaux(state) {
+  const s = state.silo;
+  if (!s || typeof s !== 'object') return;
+  s.parNiveau = true;
+  s.niveau = 1;
+  const e = etatSilo(state), C = DATA.SILO.CAPACITE;
+  if (!e.ok) return;
+  const avant = e.blocs * DATA.ATELIER.SILO.BLES_PAR_BLOC, k = C.findIndex((c) => c >= avant);
+  s.niveau = k < 0 ? C.length : k + 1;
+  if (k < 0) s.acquis = avant;
 }
 
 // Le Silo existe quand ses blocs le forment (etatSilo) ; son blé reste quand il ne l'est plus.

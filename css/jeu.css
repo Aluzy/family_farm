@@ -4670,6 +4670,8 @@ button.fiche-pastille.mairie-lien { border: 1px solid var(--border); cursor: poi
 .place-projet-marque { position: absolute; top: 2px; right: 3px; font-size: 0.75rem; font-weight: 700; }
 
 .commerce-tete .card-title { padding-right: 76px; }
+/* le nom du commerce dans la couleur choisie : un contour sombre, lisible sur tous les cadres */
+.commerce-lettres { text-shadow: 0 1px 0 #2a170c, 0 -1px 0 #2a170c, 1px 0 0 #2a170c, -1px 0 0 #2a170c; }
 .commerce-volets { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; justify-content: flex-end; gap: 4px; pointer-events: none; }
 .commerce-volet { pointer-events: auto; }
 .commerce-volet > summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--color-earth, #6b4f2a); border-radius: 8px; background: #fff8ea; font-size: 1rem; }
