@@ -12,6 +12,9 @@ import { foyerDeLaBoite } from '../engine/foyer-village.js';
 import { ficheVillageois } from '../engine/villageois.js';
 import { registerActions } from './actions.js';
 import { gestePermis } from './en-ligne.js';
+import { conjointDe, foyerDe, foyersDe } from '../engine/liens.js';
+import { trouverVillageois } from '../engine/villageois.js';
+import { enfantHtml, vivreEnsembleHtml } from './liens.js';
 import { openModal } from './modal.js';
 import { state } from './store.js';
 import { HUMEUR_ICONE, portrait } from './villageois.js';
@@ -20,11 +23,22 @@ function habitantHtml(v) {
   const f = ficheVillageois(state, v.id);
   const A = amitieVillageois(state, v.id);
   const coeurs = A && A.palier > 0 ? '💛'.repeat(Math.min(4, A.palier)) : '';
-  const dit = `${f.prenom}${f.enfant ? ', enfant' : ''}, ${f.humeurTexte}${A ? ` ; amitié : ${A.nom}` : ''}`;
+  const dit = `${f.prenom}${f.bebe ? ', bébé' : f.enfant ? ', enfant' : ''}, ${f.humeurTexte}${A ? ` ; amitié : ${A.nom}` : ''}`;
   return `<li><button type="button" class="boite-habitant" data-action="villageois-fiche" data-id="${esc(v.id)}" title="${esc(dit)}" aria-label="${esc(dit)}">
       <span class="villageois-portrait">${portrait(f)}</span>
       <strong>${esc(f.prenom)}</strong>
-      <span class="boite-etat" aria-hidden="true">${HUMEUR_ICONE[f.humeur] || '🙂'} ${coeurs}</span></button></li>`;
+      <span class="boite-etat" aria-hidden="true">${f.bebe ? '🍼' : HUMEUR_ICONE[f.humeur] || '🙂'} ${coeurs}</span></button></li>`;
+}
+
+// L'amour, ici : le couple qui y vit (un enfant ?), ou celui dont l'un des deux y vit encore seul (vivre ensemble).
+function amourHtml(boite, adultes) {
+  const f = foyersDe(state).find((x) => x.maison === boite);
+  if (f) return `<div class="boite-amour">${enfantHtml(f, `data-boite="${boite}"`)}</div>`;
+  const v = adultes.find((x) => conjointDe(state, x.id) && !foyerDe(state, x.id));
+  const c = v && trouverVillageois(state, conjointDe(state, v.id));
+  return c
+    ? `<div class="boite-amour"><span>💕 ${esc(v.prenom)} et ${esc(c.prenom)} s'aiment</span> ${vivreEnsembleHtml(v.id, c.id)}</div>`
+    : '';
 }
 
 // Le courrier : ce que chacun garde pour le joueur, ou lui demande.
@@ -72,6 +86,7 @@ export function ouvrirFoyerVillage(boite) {
     <div class="accueil-cadre-corps">
       <button type="button" class="cadre-fermer" data-action="close-modal" id="boite-fermer" aria-label="Fermer" title="Fermer">✕</button>
       ${F.habitants.length ? `<ul class="boite-habitants">${F.habitants.map(habitantHtml).join('')}</ul><p class="boite-lits">${lits}</p>` : `<p class="boite-vide">${vide}</p>`}
+      ${amourHtml(boite, adultes)}
       ${courrierHtml(F.habitants)}
       ${nommer || inviter ? `<div class="boite-gestes">${nommer}${inviter}</div>` : ''}
     </div>

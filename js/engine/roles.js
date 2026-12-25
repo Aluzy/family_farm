@@ -152,7 +152,7 @@ const AU_PROPRIETAIRE = {
   'commerce.rejoindre': 'Seul le propriétaire de l\'île décide qu\'un villageois rejoint un commerce : suggère-le-lui (💡).',
   'commerce.lettres': 'Seul le propriétaire de l\'île choisit l\'enseigne d\'un commerce.',
   'villageois.foyer': 'Seul le propriétaire de l\'île propose à deux villageois de former un foyer.',
-  'villageois.enfant': 'Seul le propriétaire de l\'île propose à un foyer d\'accueillir un enfant.',
+  'villageois.enfant': 'Seul le propriétaire de l\'île propose à un foyer d\'avoir un enfant.',
   'nom.donner': 'Seul le propriétaire de l\'île nomme l\'île, le village, les maisons et les commerces.',
   'projetVillage.lancer': 'Seul le propriétaire de l\'île lance un projet du village ; tu peux y apporter des matériaux.',
   'projetVillage.envoyer': 'Seul le propriétaire de l\'île envoie les villageois au chantier du village.',

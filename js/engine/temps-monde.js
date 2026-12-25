@@ -5,7 +5,6 @@ import { bedtimeDue, hourOfDay, nightActive } from './clock.js';
 import { advanceNight, startNight } from './night.js';
 import { avancerBac } from './bac.js';
 import { accueillirVillageois, arriveeDue, arriverVillageois, verifierMaisons, villageoisDe } from './villageois.js';
-import { arriveeEnfantRefus, arriverEnfant } from './liens.js';
 import { assurerArrivee } from './chronique.js';
 import { enLot } from './blocs.js';
 
@@ -110,7 +109,6 @@ function pasDeJour(state, h, dt, ev) {
   // changent qu'avec les blocs, et les revoir coûte autant que le reste du pas : 5 ms sur l'île avancée)
   if (h.pas % MAISONS_TOUS === 0) verifierMaisons(state);
   if (arriveeDue(state) && arriverVillageois(state).ok) ev.arrivee = true;
-  else if (arriveeEnfantRefus(state) === null && arriverEnfant(state).ok) ev.arrivee = true;
   if (hourOfDay(state) >= DATA.PORT.BAC.HEURES[1]) for (const v of villageoisDe(state)) if (v.accueil === 'en_route') accueillirVillageois(state, v.id);
   assurerArrivee(state);
   // (la nuit vient seule à 22 h : js/ui/loop.js watchDay, en solo)

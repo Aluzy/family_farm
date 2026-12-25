@@ -390,12 +390,19 @@ if (args.includes('--commande')) {
   }
 }
 // (--foyer : une maison de village au nord du personnage, deux adultes et un enfant dedans, un présent, une demande :
-// sa boîte aux lettres, js/ui/foyer-village.js ; --foyer vide : la maison, sans personne)
+// sa boîte aux lettres, js/ui/foyer-village.js ; --foyer vide : la maison, sans personne ; --foyer couple, attend, bebe,
+// enfant : deux amoureux, pas encore installés, puis leur famille, js/engine/liens.js)
 if (args.includes('--foyer')) {
   const { fonderVillage } = await import('../../tests/engine/aide.mjs');
   fonderVillage(s);
   s.villageois = [];
-  const m = E.testMaisonVillageois(s, 3);
+  const amour = ['couple', 'attend', 'bebe', 'enfant'].indexOf(opt('foyer', ''));
+  const m = E.testMaisonVillageois(s, amour >= 0 ? 2 : 3);
+  if (amour >= 0) {
+    // (le joueur dort chez lui, dans une autre pièce : les lits de la maison sont aux villageois)
+    s.famille.membres = s.famille.membres.filter((x) => x.id === s.famille.principal);
+    s.litPrincipal = E.testMaisonVillageois(s, 1).lits[0];
+  }
   if (opt('foyer', '') !== 'vide') {
     const v = E.arriverVillageois(s, { direct: true }).villageois;
     // (les autres : tirés comme lui, sans attendre que le village grandisse)
@@ -403,7 +410,26 @@ if (args.includes('--foyer')) {
       s.villageois.push({ ...structuredClone(v), id: `vg-${k}`, ...E.tirerVillageois(s, k) });
   }
   s.villageois.slice(0, 3).forEach((v, k) => Object.assign(v, { maison: m.boite, lit: m.lits[k], accueil: null }));
-  if (s.villageois[2]) s.villageois[2].enfant = true;
+  if (amour >= 0) {
+    s.villageois.length = 2;
+    const [a, b] = s.villageois;
+    if (!amour) Object.assign(b, { maison: null, lit: null });
+    E.poserAffinite(s, a.id, b.id, 90);
+    console.log('couple', E.formerCouple(s, a.id, b.id).ok, m.boite);
+    if (amour > 0) {
+      E.addItem(s, 'meuble_lit_enfant', 1);
+      console.log('lit', E.poserBloc(s, 'meuble_lit_enfant', m.lits[1] + E.farmTerrain(s).LARGEUR + 1).ok);
+      const r = E.formerFoyer(s, a.id, b.id),
+        f = r.foyer;
+      if (!r.ok) console.log('foyer', r.error);
+      console.log('enfant', E.attendreEnfant(s, f.id).ok);
+      if (amour > 1) {
+        f.attend = 1;
+        E.liensFinDeNuit(s);
+        s.day += amour === 2 ? 1 : 6;
+      }
+    }
+  } else if (s.villageois[2]) s.villageois[2].enfant = true;
   s.monde.ici = m.boite + 2 * E.farmTerrain(s).LARGEUR;
   console.log('foyer', JSON.stringify(m), s.villageois.map((v) => v.prenom).join(', '));
 }

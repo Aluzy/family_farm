@@ -151,7 +151,7 @@ export function chroniqueVente(state, item) {
   return noterChronique(state, 'vente', { objet: o ? o.nom.toLowerCase() : String(item) });
 }
 
-// Un villageois s'installe (villageois.js arriverVillageois ; un enfant : liens.js arriverEnfant) : sa ligne, puis le
+// Un villageois s'installe (villageois.js arriverVillageois ; un enfant : liens.js naitre) : sa ligne, puis le
 // village prend un nom (le NOMS.VILLAGE_A-ième adulte), puis le dixième villageois. → les lignes écrites.
 export function chroniqueArrivee(state, v, parents = null) {
   if (!objet(v)) return [];

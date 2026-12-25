@@ -89,6 +89,7 @@
         "flaner": ["Je prends le temps de souffler.", "On est bien, sur ce banc.", "Je regarde pousser tes cultures."],
         "rentrer": ["Je rentre à la maison.", "La journée s'achève, je rentre.", "Une veillée au chaud, et au lit."],
         "dormir": ["(ça dort à poings fermés)", "(un ronflement tranquille)"],
+        "bebe": ["(un bébé dort, le pouce dans la bouche)", "(chut… un tout petit souffle)", "(un sourire, dans son sommeil)"],
         "repos": ["Je me repose aujourd'hui.", "Une journée tranquille à la maison.", "Je reprends des forces."],
         "abri": ["Quelle averse ! Je reste à l'abri.", "J'attends que la pluie passe.", "Il pleut des cordes."],
         "recoit": ["J'attends une visite.", "Un ami doit passer me voir.", "Je guette la porte : on vient me voir !"],
@@ -145,7 +146,7 @@
     ],
     "SOCIAL": {
       "SUJETS": {
-        "connaissance": "👋", "ami": "😊", "proche": "🤝", "intime": "🥰", "retrouvailles": "😄", "present": "🎁",
+        "connaissance": "👋", "ami": "😊", "proche": "🤝", "couple": "💕", "intime": "🥰", "retrouvailles": "😄", "present": "🎁",
         "matin": "🌅", "jour": "☀️", "soir": "🌙", "pluie": "🌧️", "clair": "☀️", "triste": "😔", "visite": "🏠",
         "groupe": "💬", "repas": "🍲", "soiree": "🌙", "apporte": "🧺", "banc": "🪑", "promenade": "🌿", "travail": "🔨",
         "fete": "🎉", "chantier": "🏗️", "trait": "💬", "achat": "🛒", "toc": "🚪"
@@ -161,7 +162,7 @@
         "EMOJI": { "eau": "💧", "jardin": "🌱", "betes": "🐑", "ouvrage": "👀", "port": "⚓", "promenade": "🌿", "banc": "☺️", "soir": "🌙", "apporte": "🍲", "jeu": "🪁", "fete": "🎉", "chantier": "🔨" }
       },
       "CROISE": { "RAYON": 24, "ATTENTE": 40, "DUREE": [1.6, 2.5], "SIGNE": 0.5, "ENSEMBLE": 0.35, "BOUT": 12, "REGARD": 48, "JOUEUR": 28, "JOUEUR_AMI": 56, "JOUEUR_ATTENTE": 60, "TOUR": 3.2 },
-      "EMOJI": { "connaissance": ["👋", "😊"], "ami": ["😄", "❤️", "😊", "👋"], "proche": ["😄", "❤️", "🥰"], "intime": ["❤️", "🥰", "😄"], "retrouvailles": ["😄", "🥰"], "present": ["🎁"], "triste": ["🙂"] },
+      "EMOJI": { "connaissance": ["👋", "😊"], "ami": ["😄", "❤️", "😊", "👋"], "proche": ["😄", "❤️", "🥰"], "couple": ["💕", "🥰", "❤️"], "intime": ["❤️", "🥰", "😄"], "retrouvailles": ["😄", "🥰"], "present": ["🎁"], "triste": ["🙂"] },
       "REPLIQUES": {
         "connaissance": [
           ["Bonjour, {prenom} !", "Bonjour ! Ça va bien ?"],
@@ -214,6 +215,15 @@
           ["Qu'est-ce que je ferais sans toi, {prenom} ?", "Tu t'ennuierais, voilà tout !"],
           ["On est bien, tous les deux.", "Comme toujours."],
           ["Tu as bien dormi, mon ami{e} ?", "Oui ! J'ai rêvé de l'île."]
+        ],
+        "couple": [
+          ["Te voilà, mon cœur !", "Je te cherchais, justement !"],
+          ["Donne-moi la main, {prenom}.", "Elle ne te quitte jamais."],
+          ["On regarde la lune, ce soir ?", "Avec toi, tous les soirs."],
+          ["Tu m'as manqué, ce matin.", "Et toi donc !"],
+          ["Je t'ai cueilli une fleur.", "Oh ! Je la garde sur moi."],
+          ["Tu es mon plus beau voyage, {prenom}.", "Et dire que j'ai failli ne pas venir ici !"],
+          ["On rentre ensemble ?", "Toujours ensemble."]
         ],
         "soir": [
           ["Bonne soirée, {prenom} !", "Bonne soirée ! Dors bien !"],
@@ -453,6 +463,10 @@
       "entraide_donnee": ["J'ai porté un repas à {aide} : entre amis, c'est normal.", "{aide} se reposait : je lui ai apporté de la soupe."],
       "foyer": ["Avec {conjoint}, on a notre maison à nous. Merci pour tout !", "Vivre avec {conjoint}, c'est le bonheur tout simple.", "Le soir, avec {conjoint}, on regarde la lune depuis la porte."],
       "enfant": ["{enfant} a encore joué toute la journée sur la place !", "Tu as vu {enfant} ? {il_enfant} grandit si vite !"],
+      "couple": ["{conjoint} et moi… oui, c'est du sérieux ! On rêve d'une maison à deux lits.", "Je suis avec {conjoint}, maintenant. Si seulement on avait une maison à nous !", "Chaque matin, je pense d'abord à {conjoint}."],
+      "attend_enfant": ["On attend un enfant ! Le petit lit est prêt.", "Bientôt, on sera un de plus à la maison !", "{conjoint} n'en dort plus : un enfant arrive chez nous !"],
+      "bebe": ["Chut… {enfant} dort, à la maison.", "{enfant} a souri, ce matin ! J'en suis encore tout chose.", "On dort peu, avec {enfant}, mais quel bonheur !"],
+      "souvenir_couple": ["Il y a {jours} jours, {autre} et moi, on s'est dit qu'on s'aimait.", "Le jour {jour}, {autre} m'a pris la main. Je n'ai rien oublié."],
       "port_bac": ["Le bac passe demain. Qui sait qui il amènera ?", "Demain, c'est jour de bac. J'irai voir le port !", "Le bac arrive demain : l'île va avoir de la visite."],
       "souvenir_villageois": ["Tu te souviens du jour où j'ai débarqué du bac ? Il y a déjà {jours} jours !", "Il y a {jours} jours, je posais ma valise ici. Je m'en souviens comme d'hier.", "Le jour {jour}, je découvrais {village}. Quel souvenir !"],
       "souvenir_proche": ["Tu te souviens ? Il y a {jours} jours, {autre} et moi, on est devenus inséparables.", "{autre}, c'est devenu quelqu'un de cher. Depuis le jour {jour}, on ne se quitte plus."],
@@ -476,19 +490,20 @@
       "I6b) part de l'estimation d'I3b+ (SOCIAL.CONNAISSANCE : les jours passés ensemble et une affinité tirée de la",
       "graine), la même que la partie montrait ; un nouveau venu, de cette affinité tirée seule.",
       "PALIERS : connaissance, camarade, ami, proche (le score d'où l'on y est). Ce qu'ils changent : un ami au village",
-      "monte la cible de bonheur de BONHEUR.AMI, un proche de BONHEUR.PROCHE (le plus grand des deux) ; deux amis",
+      "monte la cible de bonheur de BONHEUR.AMI, un proche de BONHEUR.PROCHE, un amoureux de BONHEUR.COUPLE (le plus grand) ; deux amis",
       "(TRAVAIL.PALIER ou plus) au même poste gagnent TRAVAIL.ACTIONS action par jour à eux deux ; des amis s'assoient",
       "côte à côte (deux bancs voisins, SOCIAL.BUTS.POIDS.banc ; à table, à côté d'un ami déjà assis), se rendent visite",
       "le soir (SOIR : après le souper, CHANCE pour chacun, DUREE h au plus, MAX visites par soir pour un village de",
       "PAR villageois), et l'entraide (ENTRAIDE) : un villageois en repos (mal nourri ou sans lit) reçoit, au repas de",
       "midi, la visite d'un ami qui lui apporte à manger (🍲) ; sa cible de bonheur monte de ENTRAIDE.BONHEUR cette",
       "nuit-là (ni la boîte commune ni le coffre ne paient ce repas : il le partage de bon cœur).",
-      "FOYER : deux proches (PALIER) peuvent former un foyer si le joueur le leur propose et leur a bâti une maison à",
-      "deux lits (une maison de villageois avec deux lits d'adulte libres, où personne d'autre n'habite) : ils s'y",
-      "installent, mangent et dorment sous le même toit ; personne ne se sépare. ENFANT : un foyer dont la maison a un",
-      "lit d'enfant libre peut accueillir un enfant, si le joueur le propose : il vient par le bac (le prochain",
-      "passage, comme un nouveau venu, le seul de ce passage), vit avec eux, ne travaille pas et joue sur la place",
-      "(SOCIAL.BUTS.EMOJI.jeu) ; ses parents et lui sont proches dès son arrivée (PARENTS). Les enfants ne comptent pas",
+      "COUPLE : chaque nuit, deux proches (PALIER) libres, qui ne sont pas parents, tombent amoureux avec CHANCE, d'eux-mêmes ;",
+      "ils se cherchent ENSEMBLE fois plus que les autres pour leurs sorties. FOYER (GAINS) : un couple s'installe sous le même",
+      "toit si le joueur le lui propose et lui a bâti une maison à deux lits (une maison de villageois avec deux lits d'adulte",
+      "libres, où personne d'autre n'habite) ; personne ne se sépare. ENFANT : un foyer dont la maison a un lit d'enfant libre",
+      "peut attendre un enfant, si le joueur le propose : il naît chez ses parents ATTENTE nuits plus tard et leur ressemble ;",
+      "un bébé dort dans son lit BEBE jours, puis il joue sur la place (SOCIAL.BUTS.EMOJI.jeu) sans travailler ; MAX par foyer ;",
+      "ses parents, sa fratrie et lui sont proches dès sa naissance (PARENTS). Les enfants ne comptent pas",
       "dans le plafond du port. Ce qui se passe (une visite du soir, un repas apporté) est gardé avec les événements",
       "entre voisins (js/engine/voisins.js, VOISINS.EVENEMENTS, RECENT) : les villageois en parlent (PROPOS). AVIS : les",
       "paliers qu'une notification annonce au joueur."
@@ -498,12 +513,12 @@
       "PALIERS": { "connaissance": 10, "camarade": 25, "ami": 45, "proche": 75 },
       "GAINS": { "ILE": 1, "VOISIN": 1, "VOISINE": 14, "POSTE": 4, "TABLE": 1, "SORTIE": 1, "FETE": 4, "FOYER": 3, "ENTRAIDE": 5 },
       "LENT": 45,
-      "BONHEUR": { "AMI": 4, "PROCHE": 6 },
+      "BONHEUR": { "AMI": 4, "PROCHE": 6, "COUPLE": 9 },
       "TRAVAIL": { "PALIER": 3, "ACTIONS": 1 },
       "SOIR": { "CHANCE": 0.35, "DUREE": 1, "PAR": 3 },
       "ENTRAIDE": { "BONHEUR": 6 },
-      "FOYER": { "PALIER": 4 },
-      "ENFANT": { "PARENTS": 85 },
+      "COUPLE": { "PALIER": 4, "CHANCE": 0.35, "ENSEMBLE": 4 },
+      "ENFANT": { "PARENTS": 85, "MAX": 2, "ATTENTE": 3, "BEBE": 4 },
       "AVIS": [3, 4]
     },
     "//NOMS": [
@@ -557,7 +572,7 @@
         "recolte": { "icone": "🌱", "texte": "Première récolte de l'île : {culture}.", "cle": "recolte" },
         "vente": { "icone": "⚓", "texte": "Première vente au port : {objet}.", "cle": "vente" },
         "villageois": { "icone": "🧳", "texte": "{prenom} débarque du bac et s'installe sur l'île.", "cle": "villageois:{qui}" },
-        "enfant": { "icone": "👶", "texte": "{prenom} arrive par le bac chez {pa} et {pb}.", "cle": "villageois:{qui}" },
+        "enfant": { "icone": "👶", "texte": "{prenom} naît chez {pa} et {pb}.", "cle": "villageois:{qui}" },
         "village": { "icone": "🏘️", "texte": "Le village prend un nom : {village}.", "cle": "village" },
         "village_nom": { "icone": "🏘️", "texte": "Le village s'appelle désormais {village}.", "cle": "village_nom:{jour}" },
         "ile_nom": { "icone": "🏝️", "texte": "L'île s'appelle désormais {ile}.", "cle": "ile_nom:{jour}" },
@@ -567,6 +582,7 @@
         "commerce": { "icone": "🛠️", "texte": "{prenom} ouvre {commerce}.", "cle": "commerce:{id}" },
         "envie": { "icone": "💭", "texte": "{prenom} rêve d'ouvrir {quoi}.", "cle": "envie:{qui}:{sorte}" },
         "proche": { "icone": "💞", "texte": "{pa} et {pb} deviennent proches.", "cle": "proche:{a}|{b}" },
+        "couple": { "icone": "💕", "texte": "{pa} et {pb} sont en couple.", "cle": "couple:{a}|{b}" },
         "foyer": { "icone": "🏡", "texte": "{pa} et {pb} s'installent ensemble.", "cle": "foyer:{id}" },
         "fete": { "icone": "🎊", "texte": "{Nom} {lieu}.", "cle": "fete:{id}:{jour}" },
         "projet": { "icone": "🧱", "texte": "{Lieu} achève son projet : {nom}.", "cle": "projet:{id}" },
@@ -574,7 +590,8 @@
       },
       "RESUME": {
         "villageois": ["un villageois arrivé", "{n} villageois arrivés"],
-        "enfant": ["un enfant arrivé", "{n} enfants arrivés"],
+        "enfant": ["une naissance", "{n} naissances"],
+        "couple": ["un couple formé", "{n} couples formés"],
         "palier": ["un palier franchi", "{n} paliers franchis"],
         "port": ["le port agrandi", "le port agrandi {n} fois"],
         "commerce": ["un commerce ouvert", "{n} commerces ouverts"],

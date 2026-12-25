@@ -17,6 +17,13 @@ export const ENCYCLOPEDIE = {
      ]
     },
     {
+     "id": "guide_couples",
+     "terme": "Les couples et les enfants du village",
+     "decouverte": [
+      "depart"
+     ]
+    },
+    {
      "id": "guide_forge",
      "terme": "Ouvrir la forge",
      "decouverte": [

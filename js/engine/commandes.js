@@ -138,8 +138,8 @@
      villageois.attribuer { id, tache }        confier une tâche (TACHES.LISTE) au villageois `id` ; « aucune » : plus de tâche
      villageois.outil     { id, outil }        lui donner son outil (hache, pioche, faux, canne) ; « reprendre » : le reprendre
    Les liens entre villageois (l'île à bâtir, fiche I6b ; js/engine/liens.js, sans inverse) :
-     villageois.foyer     { a, b, maison? }     proposer à deux proches de vivre ensemble (la maison : sa boîte aux lettres)
-     villageois.enfant    { foyer }             proposer à un foyer d'accueillir un enfant (il viendra par le prochain bac)
+     villageois.foyer     { a, b, maison? }     proposer à un couple de vivre ensemble (la maison : sa boîte aux lettres)
+     villageois.enfant    { foyer }             proposer à un foyer d'avoir un enfant (il naîtra quelques nuits plus tard)
    L'amitié avec les villageois (fiche I9d, en ligne ; js/engine/villageois-amitie.js, sans inverse ; dans un monde de
    l'île, avec l'amitié de l'acteur : temps-monde.js) :
      villageois.parler    { id, n?, activite?, but? } lui parler (sa bulle ; n : le rang de l'appui, activite : ce que la
@@ -218,7 +218,7 @@ import { goToSleep, nuitPartagee, seLever } from './night.js';
 import { avecActeur, poserSommeil } from './temps-monde.js';
 import { vendreAuPort, vendreEnGros } from './port.js';
 import { attribuer, donnerOutil, reprendreOutil } from './taches.js';
-import { accueillirEnfant, formerFoyer } from './liens.js';
+import { attendreEnfant, formerFoyer } from './liens.js';
 import { accueillirAuVillage, offrirVillageois, parlerAuVillageois } from './villageois-amitie.js';
 import { designerCuisine, designerGardeManger, reglerReserve } from './garde-manger.js';
 import { ileDeLaPartie } from './ile/jeu.js';
@@ -770,7 +770,7 @@ export const COMMANDES = {
   },
   'villageois.enfant': {
     args: { foyer: 'texte' },
-    executer: (state, { foyer }) => accueillirEnfant(state, foyer),
+    executer: (state, { foyer }) => attendreEnfant(state, foyer),
   },
   'village.commun': {
     args: { oui: 'drapeau', sorte: 'texte?' },

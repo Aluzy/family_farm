@@ -120,6 +120,26 @@ def deux_coeurs():
     return graines.contour(im)
 
 
+ROSES = ({'L': (255, 226, 232, 255), 'X': (240, 92, 130, 255), 'D': (188, 48, 96, 255)},
+         {'L': (255, 240, 244, 255), 'X': (255, 150, 176, 255), 'D': (222, 92, 132, 255)})
+PETIT_COEUR = ['.XX.XX.', 'XLXXXXX', 'XXXXXXD', '.XXXXD.', '..XXD..', '...D...']
+BIBERON = ['................', '.......oo.......', '......oOOo......', '......oOOo......', '.....uUUUUu.....',
+           '.....uuuuuu.....', '....WWWWWWWw....', '....WWWWuuWw....', '....WWWWWWWw....', '....WWWWuuWw....',
+           '....WWWWWWWw....', '....WWWWuuWw....', '....WWWWWWww....', '.....wwwwww.....']
+
+
+def amoureux():
+    """Un grand cœur et un petit, roses tous les deux."""
+    im = Image.new('RGBA', (16, 16))
+    for lignes, dx, dy, tons in ((COEUR, 0, 6, ROSES[0]), (PETIT_COEUR, 8, 1, ROSES[1])):
+        px = im.load()
+        for y, l in enumerate(lignes):
+            for x, ch in enumerate(l):
+                if ch in tons:
+                    px[x + dx, y + dy] = tons[ch]
+    return graines.contour(im)
+
+
 def arc_en_ciel():
     im = Image.new('RGBA', (16, 16))
     px = im.load()
@@ -155,6 +175,8 @@ def retourne(im):
 LISTE = {e: (lambda g=g: grille(g)) for e, g in G.items()}
 LISTE.update({e: (lambda c=c: graines.contour(coeur(*c))) for e, c in COEURS.items()})
 LISTE['💞'] = deux_coeurs
+LISTE['💕'] = amoureux
+LISTE['🍼'] = lambda: grille(BIBERON)
 LISTE['🌈'] = arc_en_ciel
 LISTE['👎'] = lambda: retourne(grille(G['👍']))
 LISTE['😄'] = lambda: visage([(5, 6, 'k'), (10, 6, 'k'), (5, 7, 'k'), (10, 7, 'k')],
@@ -166,7 +188,7 @@ NOMS = {'🌐': 'globe', '⚓': 'ancre', '🏝': 'ile', '🎁': 'cadeau', '👥'
         '📌': 'punaise', '👶': 'bebe', '🛞': 'roue', '🟫': 'carre_brun', '📊': 'graphique', '🎲': 'de',
         '🌫': 'brouillard', '🏭': 'usine', '💭': 'pensee', '🧑': 'personne', '🪧': 'pancarte', '💡': 'ampoule',
         '👍': 'pouce_haut', '👎': 'pouce_bas', '🛋': 'canape', '👛': 'porte_monnaie', '💛': 'coeur_jaune',
-        '💚': 'coeur_vert', '💞': 'coeurs', '🌈': 'arc_en_ciel', '😄': 'visage_rieur'}
+        '💚': 'coeur_vert', '💞': 'coeurs', '💕': 'amoureux', '🍼': 'biberon', '🌈': 'arc_en_ciel', '😄': 'visage_rieur'}
 
 
 # Le second lot : gestes, visages, objets de l'interface.

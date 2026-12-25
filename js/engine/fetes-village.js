@@ -192,10 +192,10 @@ export function fixerFeteOuverture(state, commerce, nom = '') {
 }
 
 // Ceux qui sont à la fête du jour `jour` : les ids des villageois là ce jour-là (arrivés, chez eux : pas celui qui
-// marche encore du port), enfants compris. [] sans fête.
+// marche encore du port), enfants compris (un bébé dort dans son lit). [] sans fête.
 export function presentsALaFete(state, jour = jourDe(state)) {
   if (!feteDuJourVillage(state, jour)) return [];
-  return villageoisDe(state).filter((v) => v.accueil !== 'en_route' && (Number(v.arrive) || 0) <= jour).map((v) => v.id);
+  return villageoisDe(state).filter((v) => v.accueil !== 'en_route' && (Number(v.arrive) || 0) <= jour && !(Number(v.bebe) >= jour)).map((v) => v.id);
 }
 
 // Le villageois `id` était-il à la fête du jour `jour` ? (liens.js : la même fête, l'affinité monte)

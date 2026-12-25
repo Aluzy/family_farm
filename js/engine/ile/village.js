@@ -100,7 +100,8 @@ export function refusArriveeIle(state, jour, voirJour = true) {
   if (A.length >= capacitePlace(state))
     return `La place n'accueille que ${capacitePlace(state)} villageois à son niveau : monte-la de niveau (la bourse du village).`;
   if (voirJour) {
-    const dernier = Math.max(0, ...(state.villageois || []).map((v) => Number(v.arrive) || 0));
+    // (une naissance ne retarde personne)
+    const dernier = Math.max(0, ...A.map((v) => Number(v.arrive) || 0));
     if (dernier && jour - dernier < V().ARRIVEE.PERIODE)
       return `Un nouveau venu au plus toutes les ${V().ARRIVEE.PERIODE} journées (prochain : jour ${dernier + V().ARRIVEE.PERIODE}).`;
   }
