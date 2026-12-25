@@ -269,9 +269,12 @@ le choix en cours a un jonc doré. La jauge d'eau de l'arrosoir est dans son mé
   des lingots, et des lames dès le fer.
 - **La canne monte de niveau** (`CANNE.NIVEAUX`, F11) : bois → cuivre (+2 prises par
   jour) → fer (+4, un poisson à 85 % des lancers au moins) → or (+6, jamais bredouille) ; des lingots et des
-  cordes, sur la canne d'avant. Deux eaux, le lac (6 prises par jour) et la mer (8) ; chaque poisson demande son
-  niveau (`CANNE.POISSONS`) : bois goujon, truite, anchois, sardine ; cuivre brochet, dorade ; fer omble, bar ; or
-  saumon. Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
+  cordes, sur la canne d'avant. Trois eaux : le lac (6 prises par jour), la mer (8) et **le fond de la mer** (4),
+  pêché depuis le ponton du port. **21 poissons** ; chacun demande son niveau (`CANNE.POISSONS`) : bois goujon,
+  truite, gardon, carpe (lac), anchois, sardine, maquereau, merlan (mer) ; cuivre brochet, tanche, perche (lac),
+  dorade, rouget (mer), congre (fond) ; fer omble, anguille (lac), bar, sole (mer et fond), lotte (fond) ; or saumon
+  (partout), thon (mer et fond). Au fond, rien ne mord à la canne en bois (le lancer est refusé, sans geste).
+  Les 12 derniers venus sont dessinés par Gemini (`scripts/planches_gemini/retour_poissons.py`). Le niveau d'un outil se garde dans `state.outils.niveau<Outil>` (`js/engine/ile/niveaux-outils.js`).
 - **L'arrosoir** (3 bois, puis cinq niveaux jusqu'au platine, F8) et **le puits** (8 pierres, 2 planches) : l'eau
   d'arrosage à la main (§ 5.1).
 
@@ -1528,8 +1531,8 @@ lot n'est pas fait, les paragraphes d'en haut disent le jeu d'aujourd'hui. Ident
 
 - **F11 — La canne a quatre niveaux** (bois, cuivre, fer, or ; des cordes, pas du fil, pour ne pas attendre la
   mercerie) : plus de prises par jour (+0, +2, +4, +6), une touche minimale (85 %
-  au fer, 100 % à l'or). **Les 9 poissons se pêchent au lac et en mer** selon le niveau : bois goujon, truite, anchois,
-  sardine ; cuivre brochet, dorade ; fer omble, bar ; or saumon (au lac et en mer).
+  au fer, 100 % à l'or). **Les poissons se pêchent au lac, en mer et au fond de la mer** (du ponton du port) selon le
+  niveau : 21 espèces depuis les 12 poissons ajoutés (§ 4.2, `CANNE.PRISES`).
 - **F12 — Hache, pioche, houe, faux ont cinq paliers** (pierre, cuivre, fer, or, platine) : un coup de moins, une
   ressource garantie de plus, plus de cases d'un coup fort, un rayon de faux plus grand (F20 : plus de coût d'énergie). Dès le fer,
   l'amélioration demande des lames (Atelier, puis la forge seule une fois ouverte). L'outil donné à un villageois

@@ -65,6 +65,7 @@
       if (!reg) return null;
       const k = (r - reg.cy0) * reg.cl + c - reg.cx0;
       if (k < 0 || k >= reg.biome.length || reg.marche[k] === 1) return null;
+      if (M.ouvertes && M.n && M.ouvertes().has(r * M.n + c)) return null;   // (le ponton du port, posé sur la mer)
       const b = M.biomes[reg.biome[k]];
       return b === 'lac' || b === 'riviere' || b === 'mer' ? b : null;
     },
@@ -113,6 +114,15 @@
       };
     },
 
+    // L'eau où tombe le lancer : la mer pêchée du ponton du port (le personnage s'y tient) est « le fond », la mer
+    // profonde et ses poissons (CANNE.PRISES.fond) ; sinon l'eau touchée.
+    eauDuLancer(w, rive) {
+      const M = this.ctx.monde;
+      if (w.eau !== 'mer' || !rive || !M || !M.ouvertes || !M.n) return w.eau;
+      const t = Math.floor(rive.spot.y / T) * M.n + Math.floor(rive.spot.x / T);
+      return M.ouvertes().has(t) ? 'fond' : w.eau;
+    },
+
     // Pêcher dans l'eau `w` vers (wx, wy) : le jeu tire la prise tout de suite (this.ctx.bridge.fish) ;
     // le personnage va sur la rive, lance, le bouchon flotte ; à la touche il plonge, le
     // personnage ferre et le poisson saute jusqu'à lui (« +1 »).
@@ -120,7 +130,7 @@
       if (this.fishing) return;                    // une ligne à la fois
       const rive = this.shoreFor(w, wx, wy);
       if (!rive && this.fermier) return;
-      const got = this.ctx.bridge && this.ctx.bridge.fish ? this.ctx.bridge.fish(w.eau, rive && rive.coin ? rive.coin.id : null) : null;
+      const got = this.ctx.bridge && this.ctx.bridge.fish ? this.ctx.bridge.fish(this.eauDuLancer(w, rive), rive && rive.coin ? rive.coin.id : null) : null;
       if (!got) return;
       const F = { got, target: rive ? rive.target : { x: wx, y: wy }, face: rive ? rive.face : 'bas', bob: null, line: null, t: 0, phase: 'go', reeled: 0 };
       this.fishing = F;

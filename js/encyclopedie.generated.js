@@ -2208,6 +2208,90 @@ export const ENCYCLOPEDIE = {
      "decouverte": [
       "objet:bar"
      ]
+    },
+    {
+     "id": "o_carpe",
+     "terme": "Carpe",
+     "decouverte": [
+      "objet:carpe"
+     ]
+    },
+    {
+     "id": "o_gardon",
+     "terme": "Gardon",
+     "decouverte": [
+      "objet:gardon"
+     ]
+    },
+    {
+     "id": "o_tanche",
+     "terme": "Tanche",
+     "decouverte": [
+      "objet:tanche"
+     ]
+    },
+    {
+     "id": "o_perche",
+     "terme": "Perche",
+     "decouverte": [
+      "objet:perche"
+     ]
+    },
+    {
+     "id": "o_anguille",
+     "terme": "Anguille",
+     "decouverte": [
+      "objet:anguille"
+     ]
+    },
+    {
+     "id": "o_maquereau",
+     "terme": "Maquereau",
+     "decouverte": [
+      "objet:maquereau"
+     ]
+    },
+    {
+     "id": "o_merlan",
+     "terme": "Merlan",
+     "decouverte": [
+      "objet:merlan"
+     ]
+    },
+    {
+     "id": "o_rouget",
+     "terme": "Rouget",
+     "decouverte": [
+      "objet:rouget"
+     ]
+    },
+    {
+     "id": "o_sole",
+     "terme": "Sole",
+     "decouverte": [
+      "objet:sole"
+     ]
+    },
+    {
+     "id": "o_thon",
+     "terme": "Thon",
+     "decouverte": [
+      "objet:thon"
+     ]
+    },
+    {
+     "id": "o_congre",
+     "terme": "Congre",
+     "decouverte": [
+      "objet:congre"
+     ]
+    },
+    {
+     "id": "o_lotte",
+     "terme": "Lotte",
+     "decouverte": [
+      "objet:lotte"
+     ]
     }
    ]
   },

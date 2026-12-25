@@ -102,6 +102,19 @@ const CULTURE_MONTE = 0;
       goujon: ['.kkkkk..', 'knbnbnkk', 'kccccck.', '.kkkkkk.'],
       saumon: ['..kkkkkk...', '.kbsbsbsk.k', 'kksssssskkk', '.kppppppk.k', '..kkkkkk...'],
       bar: ['..kkkkkk...', '.kbbbbbbk.k', 'kksssssskkk', '.kwwwwwwk.k', '..kkkkkk...'],
+      // (les poissons ajoutés : les lacs, la mer, le fond de la mer)
+      carpe: ['..kkkkk...', '.kanaank.k', 'kkaaaaakkk', '.kccccck.k', '..kkkkk...'],
+      gardon: ['..kkkk...', '.kbsbsk.k', 'kssssssrk', '.kwwwwk.k', '..kkkk...'],
+      tanche: ['..kkkkk...', '.kGgGgGk.k', 'kkgggggkkk', '.kllllk..k', '..kkkkk...'],
+      perche: ['..kkkkk...', '.kgGgGgk.k', 'kkgGgGgkkk', '.korooork.', '..kkkkk...'],
+      anguille: ['.kkkkkkkkkk.', 'knnnnnnnnnnk', '.kccccccccck', '..kkkkkkkkk.'],
+      maquereau: ['..kkkkkk...', '.kdbdbdbk.k', 'kksssssskkk', '..kkkkkk...'],
+      merlan: ['.kkkkkk..', 'kssbssskk', 'kwwwwwwk.', '.kkkkkkkk'],
+      rouget: ['..kkkkk....', '.kppppppk.k', 'kkpyypppkkk', '.kwwwwwk.k', '..kkkkk...'],
+      sole: ['..kkkkkk...', '.knnannnk..', 'knannnnankk', '.knnnannk..', '..kkkkkk...'],
+      thon: ['...kkkkkk...', '.kkddddddk.k', 'kddbbbbbbkkk', '.kssssssak.k', '...kkkkkk...'],
+      congre: ['.kkkkkkkkkk.', 'kddddddddddk', 'kbbbbbbbbbk.', '.kkkkkkkkkk.'],
+      lotte: ['..kkkk.k...', '.knnnnnnk.k', 'kwnnnnnnkkk', 'knnnnnnnk.k', '.kkkkkkk...'],
     },
   };
   // Les rochers de la carte (couche ZONE_TILES.plantes), qui se cassent à la pioche : un rocher

@@ -398,7 +398,8 @@
     "niveau de canne qu'il faut pour prendre chaque poisson. PRISES[eau] : ses chances (en %) à un lancer ; un poisson",
     "d'un niveau trop haut ne mord pas (le reste : rien ne mord, sauf la touche au moins : un poisson pris parmi ceux",
     "du niveau, selon leurs chances). JOUR[eau] : prises au plus par jour dans chaque eau (tous les lacs ensemble, la",
-    "mer), plus prisesJour du niveau."
+    "mer, le fond), plus prisesJour du niveau. Le fond (la mer profonde) se pêche du ponton du port ; ses poissons",
+    "demandent la canne en cuivre au moins (rien n'y mord à la canne en bois)."
   ],
   "CANNE": {
     "NOM": "Canne à pêche", "ICONE": "🎣", "PRIX": 60,
@@ -408,12 +409,18 @@
       { "nom": "fer", "icone": "🎣‍⚙", "prisesJour": 4, "toucheMin": 85 },
       { "nom": "or", "icone": "🎣‍🟡", "prisesJour": 6, "toucheMin": 100 }
     ],
-    "POISSONS": { "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "brochet": 2, "dorade": 2, "omble": 3, "bar": 3, "saumon": 4 },
-    "PRISES": {
-      "lac": { "goujon": 30, "truite": 30, "brochet": 18, "omble": 14, "saumon": 8 },
-      "mer": { "anchois": 28, "sardine": 28, "dorade": 18, "bar": 14, "saumon": 8 }
+    "POISSONS": {
+      "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "carpe": 1, "gardon": 1, "maquereau": 1, "merlan": 1,
+      "brochet": 2, "dorade": 2, "tanche": 2, "perche": 2, "rouget": 2, "congre": 2,
+      "omble": 3, "bar": 3, "anguille": 3, "sole": 3, "lotte": 3,
+      "saumon": 4, "thon": 4
     },
-    "JOUR": { "lac": 6, "mer": 8 }
+    "PRISES": {
+      "lac": { "goujon": 16, "truite": 16, "gardon": 14, "carpe": 12, "brochet": 10, "tanche": 8, "perche": 8, "omble": 7, "anguille": 5, "saumon": 4 },
+      "mer": { "anchois": 18, "sardine": 18, "maquereau": 14, "merlan": 12, "dorade": 10, "rouget": 9, "bar": 8, "sole": 6, "saumon": 3, "thon": 2 },
+      "fond": { "congre": 30, "lotte": 22, "bar": 18, "sole": 12, "thon": 10, "saumon": 8 }
+    },
+    "JOUR": { "lac": 6, "mer": 8, "fond": 4 }
   },
   "//SERRE": [
     "Serre (sections 1.4 et 8.3) : mêmes parcelles que la Zone de culture. Toutes les cases libres de sa pièce",

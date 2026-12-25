@@ -176,6 +176,7 @@ function client(ile, graine, taille) {
   const sol = {
     ile: true,
     ile300: true,
+    n: N,
     graine,
     ferme: ctx.cadre.FERME,
     tuiles: SOLS_MONDE,

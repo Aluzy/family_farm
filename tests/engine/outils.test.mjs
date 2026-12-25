@@ -156,7 +156,7 @@ test('canne à pêche : un lancer coûte un geste ; une prise donne le poisson e
     assertEqual(gestesFaits(s, 'canne'), 1, 'un geste à chaque lancer');
     if (r.poisson) { vus.add(r.poisson); assertEqual(s.progression.xp - xp, DATA.NIVEAUX.XP.pecher); } else { rien += 1; assertEqual(s.progression.xp, xp, 'pas d\'XP sans prise'); }
   }
-  assertEqual(countItem(s, 'truite') + countItem(s, 'goujon'), J, `${J} prises au lac`);
+  assertEqual(['truite', 'goujon', 'gardon', 'carpe'].reduce((t, p) => t + countItem(s, p), 0), J, `${J} prises au lac`);
   assert(vus.size > 0 && lancers === J + rien, 'des poissons ; les lancers vides ne comptent pas');
   assertEqual(castLine(s, 'lac').ok, false, 'le lac ne donne plus aujourd\'hui');
   assertEqual(fishLeft(s, 'mer'), DATA.CANNE.JOUR.mer, 'la mer, si');

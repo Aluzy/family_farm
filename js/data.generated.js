@@ -461,6 +461,18 @@ export const RAW_DATA = {
     "goujon": { "nom": "Goujon", "icone": "🐟‍🪨", "energie": 12, "prix": 2, "mangeable": true, "categorie": "produit", "rachetable": false },
     "saumon": { "nom": "Saumon", "icone": "🐟‍🔶", "energie": 42, "prix": 13, "mangeable": true, "categorie": "produit", "rachetable": false },
     "bar": { "nom": "Bar", "icone": "🐟‍🌀", "energie": 38, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "carpe": { "nom": "Carpe", "icone": "🐟‍🍂", "energie": 24, "prix": 4, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "gardon": { "nom": "Gardon", "icone": "🐟‍🔴", "energie": 16, "prix": 3, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "tanche": { "nom": "Tanche", "icone": "🐟‍🌿", "energie": 30, "prix": 6, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "perche": { "nom": "Perche", "icone": "🐟‍🦓", "energie": 32, "prix": 7, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "anguille": { "nom": "Anguille", "icone": "🐟‍〰", "energie": 40, "prix": 11, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "maquereau": { "nom": "Maquereau", "icone": "🐟‍🔷", "energie": 22, "prix": 4, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "merlan": { "nom": "Merlan", "icone": "🐟‍🥈", "energie": 18, "prix": 3, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "rouget": { "nom": "Rouget", "icone": "🐟‍🌺", "energie": 30, "prix": 9, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "sole": { "nom": "Sole", "icone": "🐟‍🥞", "energie": 34, "prix": 12, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "thon": { "nom": "Thon", "icone": "🐟‍🔵", "energie": 50, "prix": 16, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "congre": { "nom": "Congre", "icone": "🐟‍🌑", "energie": 36, "prix": 8, "mangeable": true, "categorie": "produit", "rachetable": false },
+    "lotte": { "nom": "Lotte", "icone": "🐟‍👹", "energie": 44, "prix": 14, "mangeable": true, "categorie": "produit", "rachetable": false },
     "pierre": { "nom": "Pierre", "icone": "🪨", "prix": 3, "mangeable": false, "categorie": "produit", "rachetable": false },
     "fibre": { "nom": "Fibre", "icone": "🪢", "prix": 1, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "papier": { "nom": "Papier", "icone": "📄", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
@@ -6484,7 +6496,10 @@ export const RAW_DATA = {
       "icone": "🐟‍🔥",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "ou": ["poisson", "truite", "sardine", "anchois", "goujon"], "qte": 1 }, { "ou": ["ail", "ail_ours"], "qte": 1 }]
+      "ingredients": [
+        { "ou": ["poisson", "truite", "sardine", "anchois", "goujon", "gardon", "maquereau", "merlan", "carpe"], "qte": 1 },
+        { "ou": ["ail", "ail_ours"], "qte": 1 }
+      ]
     },
     "raclette": {
       "nom": "Raclette",
@@ -6525,7 +6540,33 @@ export const RAW_DATA = {
       "temps": 20,
       "ingredients": [
         { "item": "farine", "qte": 1 },
-        { "ou": ["truite", "brochet", "omble", "dorade", "sardine", "anchois", "goujon", "bar", "saumon", "poisson"], "qte": 1 }
+        {
+          "ou": [
+            "truite",
+            "brochet",
+            "omble",
+            "dorade",
+            "sardine",
+            "anchois",
+            "goujon",
+            "bar",
+            "saumon",
+            "carpe",
+            "gardon",
+            "tanche",
+            "perche",
+            "anguille",
+            "maquereau",
+            "rouget",
+            "sole",
+            "merlan",
+            "thon",
+            "congre",
+            "lotte",
+            "poisson"
+          ],
+          "qte": 1
+        }
       ]
     }
   },
@@ -6801,12 +6842,46 @@ export const RAW_DATA = {
       { "nom": "fer", "icone": "🎣‍⚙", "prisesJour": 4, "toucheMin": 85 },
       { "nom": "or", "icone": "🎣‍🟡", "prisesJour": 6, "toucheMin": 100 }
     ],
-    "POISSONS": { "goujon": 1, "truite": 1, "anchois": 1, "sardine": 1, "brochet": 2, "dorade": 2, "omble": 3, "bar": 3, "saumon": 4 },
-    "PRISES": {
-      "lac": { "goujon": 30, "truite": 30, "brochet": 18, "omble": 14, "saumon": 8 },
-      "mer": { "anchois": 28, "sardine": 28, "dorade": 18, "bar": 14, "saumon": 8 }
+    "POISSONS": {
+      "goujon": 1,
+      "truite": 1,
+      "anchois": 1,
+      "sardine": 1,
+      "carpe": 1,
+      "gardon": 1,
+      "maquereau": 1,
+      "merlan": 1,
+      "brochet": 2,
+      "dorade": 2,
+      "tanche": 2,
+      "perche": 2,
+      "rouget": 2,
+      "congre": 2,
+      "omble": 3,
+      "bar": 3,
+      "anguille": 3,
+      "sole": 3,
+      "lotte": 3,
+      "saumon": 4,
+      "thon": 4
     },
-    "JOUR": { "lac": 6, "mer": 8 }
+    "PRISES": {
+      "lac": {
+        "goujon": 16,
+        "truite": 16,
+        "gardon": 14,
+        "carpe": 12,
+        "brochet": 10,
+        "tanche": 8,
+        "perche": 8,
+        "omble": 7,
+        "anguille": 5,
+        "saumon": 4
+      },
+      "mer": { "anchois": 18, "sardine": 18, "maquereau": 14, "merlan": 12, "dorade": 10, "rouget": 9, "bar": 8, "sole": 6, "saumon": 3, "thon": 2 },
+      "fond": { "congre": 30, "lotte": 22, "bar": 18, "sole": 12, "thon": 10, "saumon": 8 }
+    },
+    "JOUR": { "lac": 6, "mer": 8, "fond": 4 }
   },
   "SERRE": { "LIEU": "serre", "PRIX_CONSTRUCTION": 1000 },
   "VERGER": {
@@ -12945,15 +13020,33 @@ export const RAW_DATA = {
         "tresor": { "nom": "Trésor", "TIRAGES": 2, "ZONE": 0.28, "PERIODE": 1500 }
       },
       "ZONES": {
-        "bord": { "nom": "Le bord", "POIDS": { "goujon": 30, "truite": 24, "brochet": 8, "seau": 10, "coquillage": 14, "bouteille": 5, "huitre": 3 } },
+        "bord": {
+          "nom": "Le bord",
+          "POIDS": {
+            "goujon": 24,
+            "truite": 20,
+            "gardon": 12,
+            "carpe": 10,
+            "brochet": 8,
+            "perche": 6,
+            "seau": 10,
+            "coquillage": 14,
+            "bouteille": 5,
+            "huitre": 3
+          }
+        },
         "large": {
           "nom": "Le large",
           "POIDS": {
-            "anchois": 24,
-            "sardine": 24,
+            "anchois": 20,
+            "sardine": 20,
+            "maquereau": 12,
+            "merlan": 10,
             "dorade": 10,
+            "rouget": 6,
             "bar": 5,
             "saumon": 2,
+            "thon": 2,
             "coquillage": 8,
             "bouteille": 6,
             "corail": 6,
@@ -12964,10 +13057,14 @@ export const RAW_DATA = {
         "fond": {
           "nom": "Le fond",
           "POIDS": {
-            "omble": 14,
-            "bar": 12,
-            "brochet": 8,
-            "saumon": 5,
+            "congre": 12,
+            "lotte": 10,
+            "omble": 10,
+            "bar": 10,
+            "anguille": 6,
+            "sole": 6,
+            "brochet": 6,
+            "saumon": 4,
             "corail": 10,
             "urne": 7,
             "boussole": 6,
@@ -12988,6 +13085,17 @@ export const RAW_DATA = {
         { "id": "omble", "objet": "omble", "rang": "rare", "points": 20 },
         { "id": "bar", "objet": "bar", "rang": "rare", "points": 22 },
         { "id": "saumon", "objet": "saumon", "rang": "legende", "points": 40 },
+        { "id": "gardon", "objet": "gardon", "rang": "commun", "points": 6 },
+        { "id": "carpe", "objet": "carpe", "rang": "commun", "points": 8 },
+        { "id": "maquereau", "objet": "maquereau", "rang": "commun", "points": 7 },
+        { "id": "merlan", "objet": "merlan", "rang": "commun", "points": 6 },
+        { "id": "perche", "objet": "perche", "rang": "rare", "points": 16 },
+        { "id": "rouget", "objet": "rouget", "rang": "rare", "points": 18 },
+        { "id": "congre", "objet": "congre", "rang": "rare", "points": 18 },
+        { "id": "anguille", "objet": "anguille", "rang": "rare", "points": 22 },
+        { "id": "sole", "objet": "sole", "rang": "rare", "points": 22 },
+        { "id": "lotte", "objet": "lotte", "rang": "rare", "points": 26 },
+        { "id": "thon", "objet": "thon", "rang": "legende", "points": 45 },
         { "id": "seau", "nom": "Seau rouillé", "e": "🪣", "rang": "babiole", "points": 1 },
         { "id": "coquillage", "nom": "Coquillage nacré", "e": "🐚", "rang": "babiole", "points": 3 },
         { "id": "bouteille", "nom": "Message dans une bouteille", "e": "📜", "rang": "commun", "points": 12 },
@@ -13065,6 +13173,18 @@ export const RAW_DATA = {
     "goujon": true,
     "saumon": true,
     "bar": true,
+    "carpe": true,
+    "gardon": true,
+    "tanche": true,
+    "perche": true,
+    "anguille": true,
+    "maquereau": true,
+    "merlan": true,
+    "rouget": true,
+    "sole": true,
+    "thon": true,
+    "congre": true,
+    "lotte": true,
     "faisselle": true,
     "tomme_cave": true,
     "herbes_montagne": true,

@@ -140,15 +140,15 @@
       "ZONES": {
         "bord": {
           "nom": "Le bord",
-          "POIDS": { "goujon": 30, "truite": 24, "brochet": 8, "seau": 10, "coquillage": 14, "bouteille": 5, "huitre": 3 }
+          "POIDS": { "goujon": 24, "truite": 20, "gardon": 12, "carpe": 10, "brochet": 8, "perche": 6, "seau": 10, "coquillage": 14, "bouteille": 5, "huitre": 3 }
         },
         "large": {
           "nom": "Le large",
-          "POIDS": { "anchois": 24, "sardine": 24, "dorade": 10, "bar": 5, "saumon": 2, "coquillage": 8, "bouteille": 6, "corail": 6, "huitre": 6, "carte": 3 }
+          "POIDS": { "anchois": 20, "sardine": 20, "maquereau": 12, "merlan": 10, "dorade": 10, "rouget": 6, "bar": 5, "saumon": 2, "thon": 2, "coquillage": 8, "bouteille": 6, "corail": 6, "huitre": 6, "carte": 3 }
         },
         "fond": {
           "nom": "Le fond",
-          "POIDS": { "omble": 14, "bar": 12, "brochet": 8, "saumon": 5, "corail": 10, "urne": 7, "boussole": 6, "huitre": 6, "carte": 5, "gemme": 2, "seau": 8 }
+          "POIDS": { "congre": 12, "lotte": 10, "omble": 10, "bar": 10, "anguille": 6, "sole": 6, "brochet": 6, "saumon": 4, "corail": 10, "urne": 7, "boussole": 6, "huitre": 6, "carte": 5, "gemme": 2, "seau": 8 }
         }
       },
       "PRISES": [
@@ -161,6 +161,17 @@
         { "id": "omble", "objet": "omble", "rang": "rare", "points": 20 },
         { "id": "bar", "objet": "bar", "rang": "rare", "points": 22 },
         { "id": "saumon", "objet": "saumon", "rang": "legende", "points": 40 },
+        { "id": "gardon", "objet": "gardon", "rang": "commun", "points": 6 },
+        { "id": "carpe", "objet": "carpe", "rang": "commun", "points": 8 },
+        { "id": "maquereau", "objet": "maquereau", "rang": "commun", "points": 7 },
+        { "id": "merlan", "objet": "merlan", "rang": "commun", "points": 6 },
+        { "id": "perche", "objet": "perche", "rang": "rare", "points": 16 },
+        { "id": "rouget", "objet": "rouget", "rang": "rare", "points": 18 },
+        { "id": "congre", "objet": "congre", "rang": "rare", "points": 18 },
+        { "id": "anguille", "objet": "anguille", "rang": "rare", "points": 22 },
+        { "id": "sole", "objet": "sole", "rang": "rare", "points": 22 },
+        { "id": "lotte", "objet": "lotte", "rang": "rare", "points": 26 },
+        { "id": "thon", "objet": "thon", "rang": "legende", "points": 45 },
         { "id": "seau", "nom": "Seau rouillé", "e": "🪣", "rang": "babiole", "points": 1 },
         { "id": "coquillage", "nom": "Coquillage nacré", "e": "🐚", "rang": "babiole", "points": 3 },
         { "id": "bouteille", "nom": "Message dans une bouteille", "e": "📜", "rang": "commun", "points": 12 },

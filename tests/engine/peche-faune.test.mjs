@@ -5,7 +5,7 @@
    Lancer seul : node --test tests/engine/peche-faune.test.mjs (ou node tests/run-tests.mjs peche-faune).
    ========================================================================== */
 
-import { actionCost, addItem, buildAtelier, castLine, craft, craftStatus, DATA, fishLeft, STATE_VERSION } from '../../js/engine/index.js';
+import { actionCost, actionsLeft, addItem, buildAtelier, castLine, craft, craftStatus, DATA, fishLeft, STATE_VERSION } from '../../js/engine/index.js';
 import { niveauOutil } from '../../js/engine/ile/niveaux-outils.js';
 import { prisesDuNiveau } from '../../js/engine/outils.js';
 import { assert, assertEqual, atelier, garden, setInv, sleepOnce, test, tireless } from './aide.mjs';
@@ -19,14 +19,47 @@ const avecCanne = (niveau = 1) => {
   return s;
 };
 
-test('F11 : les données de la canne (4 niveaux, les 9 poissons, deux eaux)', () => {
+test('F11 : les données de la canne (4 niveaux, les 21 poissons, trois eaux)', () => {
   assertEqual(C.NIVEAUX.map((n) => [n.nom, n.prisesJour, n.toucheMin]), [['bois', 0, 0], ['cuivre', 2, 0], ['fer', 4, 85], ['or', 6, 100]]);
-  assertEqual(Object.keys(C.PRISES), ['lac', 'mer']);
-  assertEqual(Object.keys(C.POISSONS).sort(), ['anchois', 'bar', 'brochet', 'dorade', 'goujon', 'omble', 'sardine', 'saumon', 'truite']);
-  for (const p of Object.keys(C.POISSONS)) assert(Object.values(C.PRISES).some((e) => p in e), `${p} se pêche quelque part`);
-  assertEqual(Object.keys(prisesDuNiveau('lac', 1)), ['goujon', 'truite']);
-  assertEqual(Object.keys(prisesDuNiveau('mer', 2)), ['anchois', 'sardine', 'dorade']);
-  assertEqual(Object.keys(prisesDuNiveau('lac', 4)), ['goujon', 'truite', 'brochet', 'omble', 'saumon']);
+  assertEqual(Object.keys(C.PRISES), ['lac', 'mer', 'fond']);
+  assertEqual(Object.keys(C.POISSONS).length, 21);
+  for (const p of Object.keys(C.POISSONS)) {
+    assert(Object.values(C.PRISES).some((e) => p in e), `${p} se pêche quelque part`);
+    const o = DATA.OBJETS[p];
+    assert(o && o.mangeable && o.prix > 0 && !o.rachetable, `${p} : un poisson qui se mange et se vend`);
+  }
+  for (const [eau, t] of Object.entries(C.PRISES)) assertEqual(Object.values(t).reduce((a, b) => a + b, 0), 100, `${eau} : 100 %`);
+  assertEqual(Object.keys(prisesDuNiveau('lac', 1)), ['goujon', 'truite', 'gardon', 'carpe']);
+  assertEqual(Object.keys(prisesDuNiveau('mer', 2)), ['anchois', 'sardine', 'maquereau', 'merlan', 'dorade', 'rouget']);
+  assertEqual(Object.keys(prisesDuNiveau('fond', 1)), []);
+  assertEqual(Object.keys(prisesDuNiveau('fond', 2)), ['congre']);
+  assertEqual(Object.keys(prisesDuNiveau('fond', 4)), ['congre', 'lotte', 'bar', 'sole', 'thon', 'saumon']);
+});
+
+test('le fond de la mer (le ponton du port) : rien à la canne en bois, sans dépense ; congre et lotte plus haut', () => {
+  const bois = avecCanne(1);
+  const gestes = actionsLeft(bois, 'pecher');
+  assertEqual(castLine(bois, 'fond').error, 'Rien ne mord si profond à la canne en bois : améliore-la à l\'Atelier (la canne en cuivre).');
+  assertEqual(actionsLeft(bois, 'pecher'), gestes, 'pas de geste pour rien');
+  const or = avecCanne(4);
+  assertEqual(fishLeft(or, 'fond'), C.JOUR.fond + C.NIVEAUX[3].prisesJour);
+  const vus = new Set();
+  for (let k = 0; k < 200; k++) {
+    or.day = k;
+    tireless(or);
+    const r = castLine(or, 'fond');
+    assert(r.ok && r.poisson, 'la canne en or prend toujours');
+    vus.add(r.poisson);
+  }
+  assert(vus.has('congre') && vus.has('lotte'), [...vus].join(', '));
+  assert([...vus].every((p) => p in C.PRISES.fond), 'seulement les poissons du fond');
+  // (la limite du jour)
+  const j = avecCanne(4);
+  for (let i = 0; i < 20 && fishLeft(j, 'fond') > 0; i++) {
+    tireless(j);
+    castLine(j, 'fond');
+  }
+  assertEqual(castLine(j, 'fond').error, 'Le poisson se fait rare au fond de la mer aujourd\'hui : essaie le rivage ou un lac, ou reviens demain.');
 });
 
 test('F11 : chaque niveau ajoute des prises par jour ; un lancer, un geste de canne', () => {

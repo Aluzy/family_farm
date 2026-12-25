@@ -71,7 +71,7 @@ test('version 1.1.1 : hors-ligne, l\'horloge s\'arrête à l\'éveil minimal (pa
   assertEqual([t.awakeMs, hourOfDay(t), bedtimeDue(t), t.day], [awakeMsAtHour(20), 20, false, 1]);
 });
 
-test('F11 : le lac de l\'île, à la canne en bois : goujon et truite, JOUR.lac prises par jour', () => {
+test('F11 : le lac de l\'île, à la canne en bois : goujon, truite, gardon, carpe ; JOUR.lac prises par jour', () => {
   assertEqual(DATA.OBJETS.omble.nom, 'Omble chevalier');
   const s = garden();
   s.outils = { hache: false, pioche: false, canne: true, choisi: 'canne' };
@@ -84,12 +84,13 @@ test('F11 : le lac de l\'île, à la canne en bois : goujon et truite, JOUR.lac 
     if (r.poisson) prises.add(r.poisson);
   }
   assertEqual(fishLeft(s, 'lac'), 0, 'six prises au plus par jour');
-  assert([...prises].every((p) => p === 'goujon' || p === 'truite'), 'goujon ou truite à la canne en bois');
-  assertEqual(countItem(s, 'goujon') + countItem(s, 'truite'), DATA.CANNE.JOUR.lac);
+  const lac1 = ['goujon', 'truite', 'gardon', 'carpe'];
+  assert([...prises].every((p) => lac1.includes(p)), 'les poissons du lac du premier niveau à la canne en bois');
+  assertEqual(lac1.reduce((t, p) => t + countItem(s, p), 0), DATA.CANNE.JOUR.lac);
   assertEqual(castLine(s, 'lac').error, 'Le poisson se fait rare dans les lacs aujourd\'hui : essaie la mer, ou reviens demain.');
 });
 
-test('F11 : la mer de l\'île, à la canne en bois : anchois et sardine', () => {
+test('F11 : la mer de l\'île, à la canne en bois : anchois, sardine, maquereau, merlan', () => {
   assertEqual(['dorade', 'anchois', 'sardine'].map((i) => DATA.OBJETS[i].nom), ['Dorade', 'Anchois', 'Sardine']);
   const s = garden();
   s.outils = { hache: false, pioche: false, canne: true, choisi: 'canne' };
@@ -102,7 +103,7 @@ test('F11 : la mer de l\'île, à la canne en bois : anchois et sardine', () => 
     if (r.poisson) prises.add(r.poisson);
   }
   assertEqual(fishLeft(s, 'mer'), 0);
-  assert([...prises].every((p) => ['sardine', 'anchois'].includes(p)), 'des poissons de mer du premier niveau');
+  assert([...prises].every((p) => ['sardine', 'anchois', 'maquereau', 'merlan'].includes(p)), 'des poissons de mer du premier niveau');
   assertEqual(castLine(s, 'mer').error, 'Le poisson se fait rare en mer aujourd\'hui : essaie un lac, ou reviens demain.');
 });
 
