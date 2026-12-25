@@ -780,6 +780,16 @@ qui ne change pas.
   cartes qui se retournent, un tour trop long, le temps écoulé) se voit au message suivant, ou au « tic » qu'envoie
   une page qui attend : le monde peut s'endormir au milieu d'une partie, qu'il relit de sa base. En ligne, même seul,
   on joue par le monde. Une partie à la fois : en ouvrir une autre quitte la précédente.
+- **Les défis, les trophées, les classements** (`js/engine/minijeux/defis.js`, `MINIJEUX.DEFIS`, `MINIJEUX.TROPHEES`) :
+  chaque jour un **défi du jour** et chaque semaine (7 jours) un **défi de la semaine**, tirés à tour de rôle par le
+  jour de l'île : les mêmes pour tous ses joueurs (finir un Mémo, remonter 5 prises, gagner 3 parties à plusieurs, une
+  partie de chaque jeu…). Chacun y avance par ses parties finies (pas celles qu'il a quittées) ; fait, un défi rapporte
+  `RECOMPENSE` pièces (8 le jour, 25 la semaine), une fois, en plus du plafond du jour. **Les trophées** (12) se gagnent
+  une fois pour toutes (première partie, un Mémo en expert, un puzzle 6 × 6, le codex complet, 10 victoires…) et ne
+  rapportent rien. **Les classements** : entre les joueurs de l'île, les points marqués, les victoires à plusieurs, les
+  trophées (hors ligne, on y est seul). Tout se joue avec les gains, dans la commande `minijeu.fin` : en ligne, par le
+  monde seul. L'accueil de la boîte de jeux et du port montre les deux défis et où on en est, les trophées et les
+  classements ; la fin d'une partie dit les défis faits et les trophées gagnés.
 - **Ce qu'ils rapportent** (`js/engine/minijeux/gains.js`, la commande `minijeu.fin`, `MINIJEUX.GAINS`) : des points
   (le score de la partie) et **quelques pièces**, selon le niveau et l'issue (« fini » : menée au bout seul, gagnée
   chacun pour soi, réussie ensemble ; « joue » : jouée sans gagner) ; **au plus `PLAFOND_JOUR` pièces par jour et par

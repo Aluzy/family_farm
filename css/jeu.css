@@ -5365,3 +5365,26 @@ span.famille-portrait { cursor: default; }
 .mj-codex-case.inconnue { border-color: #9a8a78; background: #e4dccc; color: #6a5e50; }
 @media (prefers-reduced-motion: reduce) { .mj-flotteur, .mj-bouchon span, .mj-bouchon.touche span { animation: none; } }
 .mj-inconnu { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; font-weight: bold; font-size: 1.2rem; color: #9a8a78; }
+
+/* Les défis, les trophées, les classements des mini-jeux */
+.mj-defis { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mj-defi {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 5px 7px;
+  border: 2px solid #8a6a44; border-radius: 6px; background: #fbf3e2; font-size: 0.86em; line-height: 1.2;
+}
+.mj-defi.fait { border-color: #4f8a3c; background: #eaf5df; }
+.mj-panneaux { display: flex; flex-flow: row wrap; justify-content: center; gap: 6px; }
+.mj-panneaux .btn { flex: 0 1 auto; width: auto; }
+.mj-trophees { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mj-trophee {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; padding: 5px; border: 2px solid #b08a18;
+  border-radius: 6px; background: linear-gradient(160deg, #fffbe8, #f0e2a8); font-size: 0.8em; line-height: 1.15;
+}
+.mj-trophee .num { grid-column: 2; color: #6a5e50; }
+.mj-trophee.cache { border-color: #9a8a78; background: #e4dccc; color: #6a5e50; }
+.mj-trophee-ico { font-size: 1.5em; align-self: center; }
+.mj-classements { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+.mj-rangs { padding: 5px 7px; border: 2px solid #8a6a44; border-radius: 6px; background: #fbf3e2; font-size: 0.85em; }
+.mj-rangs ol { margin: 4px 0 0; padding: 0; list-style: none; }
+.mj-rangs li.moi { font-weight: bold; color: #2f62a8; }
+.mj-gagnes { margin: 0; padding: 0; list-style: none; font-size: 0.9em; }

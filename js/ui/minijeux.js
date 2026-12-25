@@ -18,8 +18,10 @@ import { DATA } from '../engine/catalog.js';
 import { escapeHtml } from '../engine/format.js';
 import {
   avancerSalle,
+  classementsMinijeux,
   codexPeche,
   curseurPeche,
+  defisEnCours,
   JEUX_MJ,
   joueursMaxMj,
   jouerSalle,
@@ -30,10 +32,12 @@ import {
   pechesDuJour,
   plateauPuzzle,
   prisePeche,
+  progresDefi,
   poseesPuzzle,
   quitterSalle,
   recordMinijeu,
   resteDuJour,
+  tropheesMinijeux,
   vueSalle,
 } from '../engine/index.js';
 import { state } from './store.js';
@@ -79,6 +83,7 @@ let minuteur = null;
 let dernierTic = 0;
 let lieu = 'boite'; // la fenêtre ouverte : la boîte de jeux, ou le port (la pêche)
 let codexOuvert = false; // à la pêche : le codex déplié, à l'accueil
+let panneauOuvert = null; // à l'accueil : « trophees » ou « classements » déplié
 let decalage = null; // en ligne : l'heure de cette page moins celle du monde (estimée), pour le curseur et la touche
 let anim = null; // à la pêche : l'image suivante (le curseur, le bouchon)
 let toucheVue = null; // à la pêche : la touche déjà annoncée (son)
@@ -410,6 +415,9 @@ function direFin(v) {
   else if (v.mode === 'duel')
     notify(mien && mien.issue === 'fini' ? `🎲 Tu gagnes la partie !${pieces}` : `🎲 Partie finie.${pieces}`);
   else if (r.reussi) notify(`🎲 Toutes les paires en ${coups(r.coups)}, ${duree(r.ms)}.${pieces}`);
+  for (const d of (gain && gain.defis) || [])
+    notify(`✅ Défi ${d.sorte === 'jour' ? 'du jour' : 'de la semaine'} fait : ${d.texte} (+${d.pieces} 💰)`);
+  for (const x of (gain && gain.trophees) || []) notify(`🏆 Trophée gagné : ${x.e} ${x.nom}`);
   son(mien && mien.issue === 'fini' ? 'reussite' : 'info');
 }
 
@@ -526,7 +534,8 @@ function accueilHtml() {
     ${coop}${record}
     <div class="row mj-actions">${bouton('mj-commencer', choix.mode === 'solo' ? 'Jouer' : 'Ouvrir une partie', '', 'btn primary')}</div>
     <p class="mj-aide">💰 Encore ${reste} pièce${reste > 1 ? 's' : ''} à gagner aujourd'hui aux mini-jeux.${peche ? ` 🎣 ${pechesTexte()}` : ''}</p>
-    ${peche ? codexHtml() : ''}${seulHorsLigne}${ouvertes}
+    ${defisHtml()}
+    ${peche ? codexHtml() : ''}${panneauxHtml(enL)}${seulHorsLigne}${ouvertes}
   </div>`;
 }
 
@@ -535,6 +544,56 @@ function pechesTexte() {
   return n > 0
     ? `Encore ${n} pêche${n > 1 ? 's' : ''} qui rapporte${n > 1 ? 'nt' : ''} des pièces aujourd'hui.`
     : "Les pêches d'aujourd'hui ne rapportent plus de pièces (des points et le codex, oui).";
+}
+
+// Les défis du jour et de la semaine (les mêmes pour tous les joueurs de l'île), où j'en suis.
+function defisHtml() {
+  const R = M().DEFIS.RECOMPENSE;
+  const lignes = Object.values(defisEnCours(state))
+    .map((d) => {
+      const { n, fait } = progresDefi(state, moi(), d);
+      const quand = d.sorte === 'jour' ? 'Défi du jour' : 'Défi de la semaine';
+      return `<li class="mj-defi${fait ? ' fait' : ''}"><span aria-hidden="true">${fait ? '✅' : d.sorte === 'jour' ? '🎯' : '📅'}</span><span><strong>${quand}</strong><br>${escapeHtml(d.texte)}</span><span class="num">${fait ? 'fait' : `${n}/${d.n} · ${R[d.sorte]} 💰`}</span></li>`;
+    })
+    .join('');
+  return `<ul class="mj-defis" aria-label="Défis">${lignes}</ul>`;
+}
+
+// Les trophées (gagnés une fois pour toutes) et les classements entre les joueurs de l'île.
+function panneauxHtml(enL) {
+  const liste = M().TROPHEES.LISTE;
+  const miens = tropheesMinijeux(state, moi());
+  const n = liste.filter((tr) => miens[tr.id] !== undefined).length;
+  const tete = `<div class="row mj-panneaux">${bouton('mj-panneau', `<span aria-hidden="true">🏆</span> Trophées <span class="num">${n}/${liste.length}</span>`, ` data-panneau="trophees" aria-expanded="${panneauOuvert === 'trophees'}"`)}${bouton('mj-panneau', '<span aria-hidden="true">📊</span> Classements', ` data-panneau="classements" aria-expanded="${panneauOuvert === 'classements'}"`)}</div>`;
+  if (panneauOuvert === 'trophees') {
+    const cases = liste
+      .map((tr) => {
+        const a = miens[tr.id] !== undefined;
+        return `<li class="mj-trophee${a ? '' : ' cache'}"><span class="mj-trophee-ico" aria-hidden="true">${a ? tr.e : '?'}</span><span><strong>${escapeHtml(tr.nom)}</strong><br>${escapeHtml(tr.texte)}</span>${a ? `<span class="num">jour ${miens[tr.id]}</span>` : ''}</li>`;
+      })
+      .join('');
+    return `${tete}<ul class="mj-trophees">${cases}</ul>`;
+  }
+  if (panneauOuvert === 'classements') {
+    const c = classementsMinijeux(state);
+    const table = (titre, rangs, unite) => {
+      const lignes = rangs.length
+        ? rangs
+            .slice(0, 10)
+            .map(
+              (x, k) =>
+                `<li class="${x.compte === moi() ? 'moi' : ''}"><span class="num">${k + 1}.</span> ${escapeHtml(x.nom)} <span class="num">${x.valeur} ${unite}</span></li>`,
+            )
+            .join('')
+        : '<li class="mj-aide">Personne n’a encore joué.</li>';
+      return `<div class="mj-rangs"><strong>${titre}</strong><ol>${lignes}</ol></div>`;
+    };
+    const aide = enL
+      ? '<p class="mj-aide">Les joueurs de ton île, toutes leurs parties de mini-jeux.</p>'
+      : '<p class="mj-aide">Hors ligne, tu es seul au classement : sur ton île en ligne, tes amis y entrent.</p>';
+    return `${tete}${aide}<div class="mj-classements">${table('Points marqués', c.points, 'pts')}${table('Victoires à plusieurs', c.victoires, '')}${table('Trophées', c.trophees, '🏆')}</div>`;
+  }
+  return tete;
 }
 
 // Le codex de la pêche : chaque prise, remontée (son nombre) ou encore inconnue.
@@ -789,9 +848,21 @@ function finHtml(v) {
     <p class="num">${v.mode === 'duel' && puzzle ? duree(r.ms) : peche ? `${r.coups} lancer${r.coups > 1 ? 's' : ''} · ${duree(r.ms)}` : `${coups(r.coups)} · ${duree(r.ms)}`}</p>
     ${prises}
     <ol class="mj-classement">${classes.map(ligne).join('')}</ol>
-    ${record}
+    ${record}${gagnesHtml(v)}
     <div class="row mj-actions">${bouton('mj-rejouer', 'Rejouer', '', 'btn primary')}${bouton('mj-retour', 'Retour')}</div>
   </div>`;
+}
+
+// Ce que la partie m'a fait gagner en plus : des défis faits, des trophées.
+function gagnesHtml(v) {
+  const g = (v.gains || []).find((x) => x.compte === moi());
+  if (!g) return '';
+  const defis = (g.defis || []).map(
+    (d) =>
+      `<li>✅ Défi ${d.sorte === 'jour' ? 'du jour' : 'de la semaine'} fait : ${escapeHtml(d.texte)} <span class="num">+${d.pieces} 💰</span></li>`,
+  );
+  const tr = (g.trophees || []).map((x) => `<li>${x.e} Trophée : <strong>${escapeHtml(x.nom)}</strong></li>`);
+  return defis.length || tr.length ? `<ul class="mj-gagnes">${[...defis, ...tr].join('')}</ul>` : '';
 }
 
 // `ou` : la fenêtre, la boîte de jeux (le Mémo, le puzzle) ou le port (la pêche).
@@ -842,6 +913,12 @@ const GESTES = new Map([
     'mj-codex',
     () => {
       codexOuvert = !codexOuvert;
+    },
+  ],
+  [
+    'mj-panneau',
+    (el) => {
+      panneauOuvert = panneauOuvert === el.dataset.panneau ? null : el.dataset.panneau;
     },
   ],
   ['mj-quitter', () => quitterPartie()],
