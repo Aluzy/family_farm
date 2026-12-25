@@ -120,6 +120,7 @@
     "pierre": { "nom": "Pierre", "icone": "🪨", "prix": 3, "mangeable": false, "categorie": "produit", "rachetable": false },
     "//fibre": ["La ferme générée (docs/jeu.md) : les touffes d'herbe haute fauchées donnent de la", "fibre (FAUX.FIBRE) ; la botteleuse en fait de la paille (BOTTELEUSE). Les matériaux de l'Atelier (ATELIER.RECETTES) : planche, mur en", "pierre, porte, paillasse. Ni périssables ni comestibles ; ils se vendent peu et ne se rachètent pas."],
     "fibre": { "nom": "Fibre", "icone": "🪢", "prix": 1, "mangeable": false, "categorie": "matériau", "rachetable": false },
+    "papier": { "nom": "Papier", "icone": "📄", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "planche": { "nom": "Planche", "icone": "🪚‍🟧", "prix": 4, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_pierre": { "nom": "Mur en pierre", "icone": "🧱‍🪨", "prix": 12, "mangeable": false, "categorie": "matériau", "rachetable": false },
     "mur_fenetre": { "nom": "Fenêtre", "icone": "🪟", "prix": 14, "mangeable": false, "categorie": "matériau", "rachetable": false },

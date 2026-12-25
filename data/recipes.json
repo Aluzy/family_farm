@@ -108,6 +108,7 @@
     "CONSTRUCTION": { "bois": 3, "pierre": 3 },
     "RECETTES": {
       "planche": { "entrees": { "bois": 2 }, "sortie": { "planche": 1 }, "coefPrix": 145 },
+      "papier": { "entrees": { "fibre": 3 }, "sortie": { "papier": 1 }, "coefPrix": 145 },
       "mur_pierre": { "entrees": { "pierre": 4 }, "sortie": { "mur_pierre": 1 }, "coefPrix": 135 },
       "mur_fenetre": { "entrees": { "pierre": 3, "planche": 1 }, "sortie": { "mur_fenetre": 1 }, "coefPrix": 145 },
       "fenetre_ronde": { "entrees": { "pierre": 2, "planche": 1 }, "sortie": { "fenetre_ronde": 1 }, "coefPrix": 145 },

@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Les planches à faire dessiner par Gemini (nano banana), chacune avec sa consigne (consigne_*.md, à côté) :
+
+  cocotier/    le gabarit du cocotier, de sa noix tombée au sol et des icônes (noix de coco, lait de coco, gâteau
+               coco), et la planche de référence du style (un arbre, des icônes du jeu) ;
+  poissons/    les poissons du jeu (leurs icônes de 32 × 32) et des cases vides, chacune au nom d'une espèce à
+               dessiner (l'étang, la mer, le fond) ;
+  a_refaire/   les dessins de la carte qui ne viennent pas d'une planche générée (dessinés par les scripts de
+               scripts/carte et scripts/batiments), par thème, chacun dans sa case avec son nom.
+
+    python3 scripts/planches_gemini/planches.py
+
+Rien ici n'entre dans le jeu : quand les dessins reviennent, ils sont découpés par le script de leur sorte (comme
+scripts/batiments/decor_salon.py pour une planche de meubles)."""
+import glob
+import os
+
+from PIL import Image, ImageDraw, ImageFont
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+RACINE = os.path.dirname(os.path.dirname(ICI))
+ASSETS = os.path.join(RACINE, 'assets')
+FOND = (255, 255, 255, 255)
+TRAIT = (150, 150, 150, 255)
+ENCRE = (40, 40, 40, 255)
+
+
+def police(t):
+    for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'):
+        if os.path.exists(f):
+            return ImageFont.truetype(f, t)
+    return ImageFont.load_default()
+
+
+def pointilles(d, x0, y0, x1, y1, c=TRAIT, pas=6):
+    for x in range(x0, x1, pas * 2):
+        d.line((x, y0, min(x + pas, x1), y0), fill=c)
+        d.line((x, y1, min(x + pas, x1), y1), fill=c)
+    for y in range(y0, y1, pas * 2):
+        d.line((x0, y, x0, min(y + pas, y1)), fill=c)
+        d.line((x1, y, x1, min(y + pas, y1)), fill=c)
+
+
+def coller(im, src, x, y, w, h):
+    """`src` agrandi d'un facteur entier (pixels nets), centré en bas de la boîte (x, y, w, h)."""
+    k = max(1, min(w // src.width, h // src.height))
+    g = src.resize((src.width * k, src.height * k), Image.NEAREST)
+    im.alpha_composite(g, (x + (w - g.width) // 2, y + h - g.height))
+    return k
+
+
+def ecrire(d, x, y, w, texte, t=15, c=ENCRE):
+    f = police(t)
+    for k, ligne in enumerate(texte.split('\n')):
+        lg = d.textlength(ligne, font=f)
+        d.text((x + (w - lg) / 2, y + k * (t + 3)), ligne, font=f, fill=c)
+
+
+def grille(cases, colonnes, cw, ch, titre=None):
+    lignes = (len(cases) + colonnes - 1) // colonnes
+    haut = 40 if titre else 0
+    im = Image.new('RGBA', (colonnes * cw + 1, lignes * ch + 1 + haut), FOND)
+    d = ImageDraw.Draw(im)
+    if titre:
+        ecrire(d, 0, 10, im.width, titre, 20)
+    for i, case in enumerate(cases):
+        x, y = (i % colonnes) * cw, haut + (i // colonnes) * ch
+        d.rectangle((x, y, x + cw, y + ch), outline=TRAIT)
+        case(im, d, x, y, cw, ch)
+    return im
+
+
+# ---------- le cocotier ----------
+T = 4   # (le gabarit : 4 px d'image pour 1 px du jeu ; une case de la carte = 16 px du jeu)
+
+
+def gabarit_cocotier():
+    cases = [
+        ('Cocotier adulte\n3 × 5 cases (48 × 80 px)', 3, 5),
+        ('Jeune cocotier\n2 × 3 cases (32 × 48 px)', 2, 3),
+        ('Noix de coco tombée\nau sol, 1 case (16 px)', 1, 1),
+        ('Icône : noix de coco\n32 × 32', 2, 2),
+        ('Icône : lait de coco\n32 × 32', 2, 2),
+        ('Icône : gâteau coco\n32 × 32', 2, 2),
+    ]
+    cw, ch = 3 * 16 * T + 40, 5 * 16 * T + 90
+    def case(nom, l, h):
+        def f(im, d, x, y, w, hh):
+            bw, bh = l * 16 * T, h * 16 * T
+            bx, by = x + (w - bw) // 2, y + 20 + (5 * 16 * T - bh)
+            for k in range(1, l):   # (les cases de la carte, en léger)
+                d.line((bx + k * 16 * T, by, bx + k * 16 * T, by + bh), fill=(225, 225, 225, 255))
+            for k in range(1, h):
+                d.line((bx, by + k * 16 * T, bx + bw, by + k * 16 * T), fill=(225, 225, 225, 255))
+            pointilles(d, bx, by, bx + bw, by + bh)
+            ecrire(d, x, y + hh - 55, w, nom)
+        return f
+    return grille([case(*c) for c in cases], 3, cw, ch, 'Cocotier et noix de coco — à remplir')
+
+
+def references_cocotier():
+    srcs = [('chene_hd.png', 'Arbre du jeu (chêne)'), ('arbre_clair.png', 'Arbres du jeu'),
+            ('icones/hd_pomme.png', 'Icône : pomme'), ('icones/hd_tarte_pommes.png', 'Icône : un plat'),
+            ('icones/hd_lait.png', 'Icône : lait'), ('icones/hd_papier.png', 'Icône : papier')]
+    cases = []
+    for f, nom in srcs:
+        p = os.path.join(ASSETS, f)
+        if not os.path.exists(p):
+            continue
+        src = Image.open(p).convert('RGBA')
+        if src.width > 200:
+            src = src.crop((0, 0, min(src.width, 200), src.height))
+        def c(im, d, x, y, w, h, src=src, nom=nom):
+            coller(im, src, x + 10, y + 10, w - 20, h - 50)
+            ecrire(d, x, y + h - 32, w, nom)
+        cases.append(c)
+    return grille(cases, 3, 300, 300, 'Le style du jeu (références)')
+
+
+# ---------- les poissons ----------
+POISSONS = ['goujon', 'truite', 'anchois', 'sardine', 'brochet', 'dorade', 'omble', 'bar', 'saumon']
+NOMS = {'goujon': 'Goujon', 'truite': 'Truite', 'anchois': 'Anchois', 'sardine': 'Sardine', 'brochet': 'Brochet',
+        'dorade': 'Dorade', 'omble': 'Omble chevalier', 'bar': 'Bar', 'saumon': 'Saumon'}
+NOUVEAUX = [('Carpe', 'étang'), ('Tanche', 'étang'), ('Perche', 'étang'), ('Gardon', 'étang'), ('Anguille', 'étang'),
+            ('Maquereau', 'mer'), ('Rouget', 'mer'), ('Sole', 'mer'), ('Merlan', 'mer'), ('Thon', 'mer'),
+            ('Lotte', 'fond de la mer'), ('Congre', 'fond de la mer')]
+
+
+def planche_poissons():
+    cases = []
+    for p in POISSONS:
+        src = Image.open(os.path.join(ASSETS, 'icones', f'hd_{p}.png')).convert('RGBA')
+        def c(im, d, x, y, w, h, src=src, p=p):
+            coller(im, src, x + 20, y + 15, w - 40, h - 70)
+            ecrire(d, x, y + h - 45, w, f'{NOMS[p]}\n(existe)', 14)
+        cases.append(c)
+    for nom, eau in NOUVEAUX:
+        def c(im, d, x, y, w, h, nom=nom, eau=eau):
+            pointilles(d, x + (w - 160) // 2, y + 15, x + (w + 160) // 2, y + 175)
+            ecrire(d, x, y + h - 45, w, f'{nom}\n({eau})', 14)
+        cases.append(c)
+    return grille(cases, 7, 220, 240, 'Les poissons — icônes 32 × 32 ; remplir les cases vides')
+
+
+# ---------- les dessins à refaire ----------
+THEMES = [
+    ('Cuisine', ('cuisine', 'frigo', 'refrigerateur', 'evier', 'plan', 'four', 'poubelle')),
+    ('Chambres', ('lit', 'chevet', 'paillasse', 'chalet_', 'cottage_', 'fee_', 'mer_', 'armoire', 'commode',
+                  'coffre_jouets')),
+    ('Salon', ('canape', 'table', 'chaise', 'buffet', 'bibliotheque', 'piano', 'cheminee', 'lampadaire', 'fenetre',
+               'plante')),
+    ('Commerces', ('enseigne', 'comptoir', 'enclume', 'scie', 'rouet', 'etabli', 'grainetier', 'cave', 'quai')),
+    ('Fêtes', ('sapin', 'couronne', 'bonhomme', 'citrouille', 'tas_citrouilles', 'oeuf', 'panier_oeufs')),
+    ('Dehors', ('',)),
+]
+# (les meubles et objets dessinés par un script, sans planche générée : la sortie des scripts de scripts/carte et
+# scripts/batiments qui ne lisent pas scripts/carte/planches ; leurs vues de dos, de profil et leurs images
+# animées suivront le dessin de face)
+A_REFAIRE = '''armoire_chene armoire_glace armoire_peinte bibliotheque bibliotheque_vitree boite_aux_lettres boite_jeux
+boite_lettres_bois boite_lettres_email boite_lettres_fer bonhomme_neige buffet canape cave_affinage chaise
+chalet_chevet chalet_lit chalet_tableau chalet_tapis cheminee_briques cheminee_marbre cheminee_pierre chevet
+citrouille_halloween coffre_construction coffre_jouets commode comptoir cottage_chevet cottage_lit cottage_tableau
+cottage_tapis couronne_noel cuisine cuisine_porte cuisine_sauge cuisine_tiroirs enclume_foyer enseigne_bois
+enseigne_boulangerie enseigne_email enseigne_epicerie enseigne_fer enseigne_forge enseigne_fromagerie
+enseigne_mercerie enseigne_scierie etabli_epicerie evier fee_chevet fee_lit fee_tableau fee_tapis fenetre
+fontaine_angelot fontaine_grenouille fontaine_marbre fontaine_pierre fontaine_village four four_boulanger
+four_commun frigo gestionnaire_coffres grainetier kiosque lampadaire lavoir lit_adulte lit_double lit_enfant lunette
+machine_bulles mangeoire_grain_pleine mangeoire_grain_vide mer_chevet mer_lit mer_tableau mer_tapis oeuf_geant
+ornement_cerisier_japon ornement_erable_rouge ornement_magnolia ornement_saule_pleureur paillasse panier_oeufs
+panneau_village piano_droit plan plante plante_aloe plante_bonsai plante_cactus plante_citronnier plante_ficus
+plante_fougere plante_monstera plante_orchidee plante_palmier plante_sansevieria poubelle pupitre_chef
+quai_chargement refrigerateur rouet_metier sapin_noel scie_long station_arrosage table table_basse tableau_ardoise
+tableau_liege tas_citrouilles'''.split()
+# (les objets seuls, hors meubles : l'image, sa boîte dans le fichier, son nom)
+SEULS = [('puits.png', (0, 0, 50, 50), 'puits'), ('tente.png', None, 'tente'),
+         ('tronc_creux.png', None, 'tronc_creux'), ('asperseur.png', (0, 0, 32, 28), 'asperseur'),
+         ('poule.png', (0, 0, 16, 16), 'poule')]
+PAR_PAGE = 24
+
+
+def theme_de(nom):
+    for t, prefixes in THEMES:
+        if any(nom.startswith(p) for p in prefixes):
+            return t
+    return 'Dehors'
+
+
+def planches_a_refaire():
+    par = {t: [] for t, _ in THEMES}
+    for n in A_REFAIRE:
+        src = Image.open(os.path.join(ASSETS, f'meuble_{n}.png')).convert('RGBA')
+        par[theme_de(n)].append((n, src))
+    for f, boite, n in SEULS:
+        src = Image.open(os.path.join(ASSETS, f)).convert('RGBA')
+        par['Dehors'].append((n, src.crop(boite) if boite else src))
+    pages = []
+    for t, _ in THEMES:
+        objets = par[t]
+        for k in range(0, len(objets), PAR_PAGE):
+            lot = objets[k:k + PAR_PAGE]
+            cases = []
+            for n, src in lot:
+                def c(im, d, x, y, w, h, n=n, src=src):
+                    coller(im, src, x + 15, y + 12, w - 30, h - 62)
+                    ecrire(d, x, y + h - 42, w, f'{n}\n{src.width} × {src.height} px', 13)
+                cases.append(c)
+            suite = f' ({k // PAR_PAGE + 1})' if len(objets) > PAR_PAGE else ''
+            pages.append((f'{t.lower().replace("ê", "e")}{suite and "_" + str(k // PAR_PAGE + 1)}',
+                          grille(cases, 6, 240, 260, f'À refaire — {t}{suite}')))
+    return pages
+
+
+def main():
+    for dossier in ('cocotier', 'poissons', 'a_refaire'):
+        os.makedirs(os.path.join(ICI, dossier), exist_ok=True)
+    gabarit_cocotier().save(os.path.join(ICI, 'cocotier', 'gabarit.png'))
+    references_cocotier().save(os.path.join(ICI, 'cocotier', 'references.png'))
+    planche_poissons().save(os.path.join(ICI, 'poissons', 'gabarit.png'))
+    for f in glob.glob(os.path.join(ICI, 'a_refaire', '*.png')):
+        os.remove(f)
+    pages = planches_a_refaire()
+    for nom, im in pages:
+        im.save(os.path.join(ICI, 'a_refaire', f'{nom}.png'))
+    print(f'cocotier, poissons, {len(pages)} pages à refaire ({len(A_REFAIRE) + len(SEULS)} dessins)')
+
+
+if __name__ == '__main__':
+    main()
