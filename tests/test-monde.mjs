@@ -936,8 +936,12 @@ test('mini-jeux : à deux par le monde : ouvrir, rejoindre, lancer, jouer chacun
   }
   const fin = vu().at(-1)[1].salle;
   eq([fin.etat, fin.resultat.joueurs.map((j) => j.issue)], ['finie', ['joue', 'fini']]);
-  eq(fin.gains, [{ compte: A, nom: 'Alex', pieces: MJ.GAINS.facile.joue }, { compte: B, nom: 'Sam', pieces: MJ.GAINS.facile.fini }]);
-  eq(r.charger().pieces - avant, MJ.GAINS.facile.joue + MJ.GAINS.facile.fini, 'les pièces, dans la partie du monde');
+  eq(fin.gains.map(({ compte, nom, pieces }) => ({ compte, nom, pieces })), [{ compte: A, nom: 'Alex', pieces: MJ.GAINS.facile.joue }, { compte: B, nom: 'Sam', pieces: MJ.GAINS.facile.fini }]);
+  // (les défis et les trophées, joués par le monde avec les gains : la première partie de chacun)
+  eq(fin.gains.map((g) => g.trophees.map((t) => t.id)), [['premiere'], ['premiere']], 'un trophée chacun');
+  const desDefis = fin.gains.flatMap((g) => g.defis).reduce((n, d) => n + d.pieces, 0);
+  eq(r.charger().pieces - avant, MJ.GAINS.facile.joue + MJ.GAINS.facile.fini + desDefis, 'les pièces, dans la partie du monde');
+  eq(Object.keys(r.charger().minijeux.stats).sort(), [A, B].sort(), 'les classements de l\'île : les deux joueurs');
   const evts = msgs.filter(([, m]) => m.t === 'evt' && m.cmd.type === 'minijeu.fin');
   eq(evts.map(([c]) => c), [A, B], 'l\'événement des gains, à tous (une fois)');
   // jamais la donne : aucune carte cachée dans ce qu'a reçu un joueur, ni la graine

@@ -6,13 +6,15 @@
 
    La partie garde (state.minijeux) : jour, gagne (les pièces gagnées ce jour par joueur), records (par joueur, puis
    « jeu:niveau » : { coups, ms, points }), parties (le nombre de parties finies par joueur), peches (les pêches du
-   jour par joueur), codex (par joueur, les prises de la pêche : { [prise]: nombre }). Le joueur : son compte en
+   jour par joueur), codex (par joueur, les prises de la pêche : { [prise]: nombre }) ; et, par defis.js, noms, stats,
+   defis (où en est chacun au défi du jour et de la semaine), trophees. Le joueur : son compte en
    ligne, ou « moi » (seul, hors ligne). En ligne, seul le monde joue cette commande (worker/src/monde.mjs : la page ne
    peut pas l'envoyer) : il a tenu la partie, les points sont les siens. */
 
 import { DATA } from '../catalog.js';
 import { earn } from '../compta.js';
 import { noterRevenu } from '../ile/economie.js';
+import { noterPartieMinijeu } from './defis.js';
 import { JEUX_MJ, NOMS_MJ } from './salle.js';
 
 const M = () => DATA.MINIJEUX;
@@ -99,7 +101,13 @@ export function finirMinijeu(state, { jeu, niveau, mode, resultat }) {
       earn(state, pieces, `${NOMS_MJ[jeu] || 'Mini-jeu'}${resultat.joueurs.length > 1 ? ` : ${j.nom}` : ''}`);
       noterRevenu(state, 'joueur', pieces);
     }
-    gains.push({ compte: qui, nom: j.nom, pieces });
+    // (les défis et les trophées : defis.js)
+    const { defis, trophees } = noterPartieMinijeu(
+      state,
+      { jeu, niveau, mode, plusieurs: resultat.joueurs.length > 1 },
+      j,
+    );
+    gains.push({ compte: qui, nom: j.nom, pieces, defis, trophees });
   }
   return { ok: true, gains };
 }

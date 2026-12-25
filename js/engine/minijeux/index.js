@@ -22,6 +22,13 @@ export {
 } from './salle.js';
 export { codexPeche, finirMinijeu, pechesDuJour, recordMinijeu, resteDuJour } from './gains.js';
 export { curseurPeche, prisePeche } from './peche.js';
+export {
+  classementsMinijeux,
+  defisEnCours,
+  progresDefi,
+  statsMinijeux,
+  trophees as tropheesMinijeux,
+} from './defis.js';
 export { hasard as hasardMj } from './memo.js';
 export { plateauDe as plateauPuzzle, posees as poseesPuzzle } from './puzzle.js';
 

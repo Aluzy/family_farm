@@ -56,6 +56,55 @@
         { "nom": "L'étang aux saules", "x": 1340, "y": 1880 }
       ]
     },
+    "DEFIS": {
+      "//": [
+        "Les défis : un du jour (JOUR, tiré par le jour de l'île) et un de la semaine (SEMAINE, par la semaine : 7 jours),",
+        "les mêmes pour tous les joueurs de l'île. Chacun avance par ses parties finies (sauf celles qu'il a quittées) :",
+        "jeu (ce jeu seulement), niveau (ce niveau ou plus dur), mode (multi : à plusieurs), issue (fini : menée au bout,",
+        "gagnée, réussie) ; compte : parties (par défaut), points, prises (pêche), rares (prises rares ou mieux), coffres,",
+        "jeux (des jeux différents). Fait : RECOMPENSE pièces, une fois (en plus du plafond du jour des mini-jeux)."
+      ],
+      "RECOMPENSE": { "jour": 8, "semaine": 25 },
+      "JOUR": [
+        { "id": "j_memo", "texte": "Finis un Mémo du village", "jeu": "memo", "issue": "fini", "n": 1 },
+        { "id": "j_peche", "texte": "Remonte 5 prises à la Pêche au trésor", "jeu": "peche", "compte": "prises", "n": 5 },
+        { "id": "j_puzzle", "texte": "Finis un Défi puzzle", "jeu": "puzzle", "issue": "fini", "n": 1 },
+        { "id": "j_points", "texte": "Marque 100 points aux mini-jeux", "compte": "points", "n": 100 },
+        { "id": "j_memo_normal", "texte": "Finis un Mémo en normal ou plus dur", "jeu": "memo", "niveau": "normal", "issue": "fini", "n": 1 },
+        { "id": "j_coffre", "texte": "Remonte un coffre au trésor", "jeu": "peche", "compte": "coffres", "n": 1 },
+        { "id": "j_puzzle_normal", "texte": "Finis un puzzle 4 × 4 ou plus grand", "jeu": "puzzle", "niveau": "normal", "issue": "fini", "n": 1 },
+        { "id": "j_trois", "texte": "Joue 3 parties de mini-jeux", "n": 3 }
+      ],
+      "SEMAINE": [
+        { "id": "s_parties", "texte": "Joue 15 parties de mini-jeux", "n": 15 },
+        { "id": "s_rares", "texte": "Remonte 5 prises rares ou mieux", "jeu": "peche", "compte": "rares", "n": 5 },
+        { "id": "s_expert", "texte": "Finis une partie en expert", "niveau": "expert", "issue": "fini", "n": 1 },
+        { "id": "s_victoires", "texte": "Gagne 3 parties à plusieurs", "mode": "multi", "issue": "fini", "n": 3 },
+        { "id": "s_points", "texte": "Marque 600 points aux mini-jeux", "compte": "points", "n": 600 },
+        { "id": "s_jeux", "texte": "Finis une partie de chaque mini-jeu", "issue": "fini", "compte": "jeux", "n": 3 }
+      ]
+    },
+    "TROPHEES": {
+      "//": [
+        "Les trophées : gagnés une fois pour toutes, à la fin d'une partie. parties, finies, victoires (à plusieurs),",
+        "points, prises, coffres, defis : au moins n ; fini : une partie « jeu:niveau » menée au bout ; codex : cette",
+        "prise remontée ; codexComplet : toutes ; tousLesJeux : une partie finie à chaque jeu. Ils ne rapportent rien."
+      ],
+      "LISTE": [
+        { "id": "premiere", "nom": "Première partie", "e": "🎉", "texte": "Finir une partie de mini-jeu.", "parties": 1 },
+        { "id": "habitue", "nom": "Habitué de la boîte", "e": "🏅", "texte": "Jouer 25 parties.", "parties": 25 },
+        { "id": "elephant", "nom": "Mémoire d'éléphant", "e": "🎲", "texte": "Finir un Mémo du village en expert.", "fini": "memo:expert" },
+        { "id": "puzzle_maitre", "nom": "Maître du puzzle", "e": "🧩", "texte": "Finir un puzzle 6 × 6.", "fini": "puzzle:expert" },
+        { "id": "pecheur", "nom": "Pêcheur confirmé", "e": "🎣", "texte": "Réussir une pêche en difficile.", "fini": "peche:difficile" },
+        { "id": "tresor", "nom": "Chercheur de trésor", "e": "🧰", "texte": "Remonter un coffre au trésor.", "coffres": 1 },
+        { "id": "gemme", "nom": "La gemme de lune", "e": "💎", "texte": "Pêcher la gemme de lune.", "codex": "gemme" },
+        { "id": "codex", "nom": "Codex complet", "e": "📖", "texte": "Remonter chaque prise du codex.", "codexComplet": true },
+        { "id": "champion", "nom": "Champion", "e": "🏆", "texte": "Gagner 10 parties à plusieurs.", "victoires": 10 },
+        { "id": "assidu", "nom": "Assidu", "e": "📅", "texte": "Faire 7 défis.", "defis": 7 },
+        { "id": "mille", "nom": "Mille points", "e": "🔥", "texte": "Marquer 1 000 points aux mini-jeux.", "points": 1000 },
+        { "id": "touche_a_tout", "nom": "Touche-à-tout", "e": "⭐", "texte": "Finir une partie de chaque mini-jeu.", "tousLesJeux": true }
+      ]
+    },
     "PECHE": {
       "//": [
         "La Pêche au trésor (au port) : des coins d'eau (PLACES, par niveau), chacun une zone (ZONES : le bord, le large,",

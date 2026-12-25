@@ -281,6 +281,7 @@ test('mini-jeux : ensemble, le temps écoulé finit la partie ; à temps, tous o
 
 test("mini-jeux : les gains selon le niveau et l'issue, plafonnés par jour et par joueur ; les records", () => {
   const state = createInitialState();
+  state.day = 3; // (le défi du jour est au puzzle : les pièces ici sont celles des parties seules)
   const avant = state.pieces;
   const res = (issue, coups, ms) => ({
     reussi: true,
@@ -289,7 +290,10 @@ test("mini-jeux : les gains selon le niveau et l'issue, plafonnés par jour et p
     joueurs: [{ compte: 'moi', nom: 'Ana', points: 50, paires: 6, issue }],
   });
   const r = finirMinijeu(state, { jeu: 'memo', niveau: 'expert', mode: 'solo', resultat: res('fini', 30, 90000) });
-  assertEqual(r.gains, [{ compte: 'moi', nom: 'Ana', pieces: MJ.GAINS.expert.fini }]);
+  assertEqual(
+    r.gains.map(({ compte, nom, pieces }) => ({ compte, nom, pieces })),
+    [{ compte: 'moi', nom: 'Ana', pieces: MJ.GAINS.expert.fini }],
+  );
   assertEqual(state.pieces - avant, MJ.GAINS.expert.fini);
   assertEqual(recordMinijeu(state, 'moi', 'memo', 'expert'), { coups: 30, ms: 90000, points: 50 });
   // une moins bonne partie ne change pas le record, une meilleure le remplace
