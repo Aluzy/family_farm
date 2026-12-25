@@ -3135,6 +3135,40 @@ def planche():
     return t.contour()
 
 
+
+P_PAPIER = hx('#3e2e36', '#6e5a58', '#9c8670', '#c2ae92', '#dccaa8', '#ece0c4', '#f8f0dc', '#fffbf0')
+P_PAPIER_FROID = hx('#2e3040', '#5a5c6a', '#8a8a90', '#b4b0a8', '#d4cec0', '#e8e4d8', '#f6f4ec')
+P_ENCRE = hx('#1e2a4a', '#375b81', '#8eacc7')
+
+
+def papier():
+    """Une petite pile de feuilles de papier, vue de haut à 45° : trois feuilles décalées (la tranche de la pile dans
+    l'ombre), le dessus de la feuille du haut un peu bombé, quelques lignes d'écriture, une ficelle en travers."""
+    t = Toile()
+
+    def feuille(cx, cy, a, epais):
+        ca, sa = math.cos(a), math.sin(a)
+        def f(x, y):
+            u = (x - cx) * ca + (y - cy) * sa
+            v = -(x - cx) * sa + (y - cy) * ca
+            if abs(u) <= 10 and -7.5 <= v <= 7.5:
+                return (u / 10 * 0.85 + 0.15 * math.sin(v * 0.6), -0.45 + v / 7.5 * 0.55)
+            if abs(u) <= 10 and 7.5 < v <= 7.5 + epais:   # (la tranche, dans l'ombre)
+                return (u / 10 * 0.5, 0.85)
+            return None
+        return f
+    for k, (cx, cy, a) in enumerate(((18, 20, 0.34), (15, 17.5, -0.22), (16, 14, 0.06))):
+        t.peindre(feuille(cx, cy, a, 2.4 if k == 0 else 1.4), P_PAPIER_FROID if k == 1 else P_PAPIER, base=0.12 + 0.1 * k,
+                  pente=0.95, taches=0.22, graine=640 + k, pas=3)
+    for j in range(4):   # (les lignes d'écriture)
+        y = 10 + j * 2.7
+        for x in range(8, 23 - (6 if j == 3 else 0)):
+            if (x * 7 + j * 3) % 11 < 8:
+                t.point(x + 0.5, y + (x - 16) * 0.06, P_ENCRE, 0.2 + 0.4 * ((x + j) % 3 == 0))
+    # (la ficelle qui tient la pile, en travers)
+    t.peindre(fuseau(4.5, 24, 27.5, 8.5, 0.9, 0.9), P_CORDE, base=0.2, pente=0.8, taches=0.2, graine=651)
+    return t.contour()
+
 def conserve():
     """Une boîte de conserve : le cylindre, le couvercle vu de haut et son anneau, l'étiquette rayée."""
     t = Toile()
@@ -3327,7 +3361,7 @@ DESSINS.update({
     'casque_lampe': casque_lampe, 'chapeau_paille': chapeau_paille, 'bottes': bottes,
     'gants_travail': gants_travail, 'tablier': tablier, 'salopette': salopette,
     'tente': tente, 'lanterne_tempete': lanterne_tempete, 'sac_petit': sac(P_TOILE, True),
-    'sac_grand': sac(P_SAC, False), 'fibre': fibre, 'planche': planche, 'conserve': conserve,
+    'sac_grand': sac(P_SAC, False), 'fibre': fibre, 'planche': planche, 'papier': papier, 'conserve': conserve,
     'clous': clous, 'charniere': charniere, 'lame': lame, 'fil': fil, 'tissu': tissu, 'corde': corde,
     'colorant_rouge': colorant(P_PIMENT), 'colorant_orange': colorant(P_ORANGE), 'colorant_jaune': colorant(P_OR),
     'colorant_vert': colorant(P_VERT), 'colorant_bleu': colorant(P_SARDINE), 'colorant_violet': colorant(P_SAC),

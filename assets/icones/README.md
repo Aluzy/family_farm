@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 985 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 986 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -534,6 +534,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/hd_ordinateur.png" width="48" height="48" alt=""> | 💻 | [`hd_ordinateur.png`](hd_ordinateur.png) |
 | <img src="apercu/ui_mallette.png" width="48" height="48" alt=""> | 💼 | [`ui_mallette.png`](ui_mallette.png) |
 | <img src="apercu/ui_enregistrer.png" width="48" height="48" alt=""> | 💾 | [`ui_enregistrer.png`](ui_enregistrer.png) |
+| <img src="apercu/hd_papier.png" width="48" height="48" alt=""> | 📄 | [`hd_papier.png`](hd_papier.png) |
 | <img src="apercu/objet_meuble_papiers.png" width="48" height="48" alt=""> | 📄‍🟥 | [`objet_meuble_papiers.png`](objet_meuble_papiers.png) |
 | <img src="apercu/calendar.png" width="48" height="48" alt=""> | 📅 | [`calendar.png`](calendar.png) |
 | <img src="apercu/ui_graphique.png" width="48" height="48" alt=""> | 📊 | [`ui_graphique.png`](ui_graphique.png) |

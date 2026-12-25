@@ -211,6 +211,7 @@ Le code : `js/engine/atelier.js`, `js/engine/blocs.js`, `js/engine/etage.js`, `j
 - **L'Atelier** se bâtit d'abord (`ATELIER.CONSTRUCTION` : 3 bois, 3 pierres). Il fabrique les outils, les meubles,
   les machines et **224 sortes de blocs** (`ATELIER.RECETTES`, `ATELIER.BLOCS`), rangés par catégories dans le mode
   Construire (Bâtir, Jardin, Élevage, Machines…).
+- **Les matériaux** : la planche (2 bois), **le papier** (3 fibres ; une petite pile de feuilles ficelée).
 - **La machine à bulles** (Jardin ; 2 planches, 1 lingot de cuivre, 1 huile) : un décor posé dehors ; jour et nuit,
   son anneau trempé dans le savon souffle des bulles irisées qui montent, dérivent et éclatent
   (`scripts/batiments/machine_bulles.py` ; la carte : `BLOCS_CARTE.bulles`, `stepSurcouches`).
