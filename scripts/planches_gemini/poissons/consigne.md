@@ -9,7 +9,8 @@ This is a sheet of fish icons from a cozy farming game (32 × 32 pixel icons, sc
 with the fish named under it, in exactly the same style as the existing fish of the sheet: same size and same
 orientation (the fish swims to the left, seen from the side), a dark 1-pixel outline (black on the shadow side),
 few colors (10 to 30) painted in patches, light from the top-left, warm highlights and cool shadows, a small bright
-eye, no ground shadow, the fish filling the width of its cell. Make each species easy to recognise by its real
+eye, no ground shadow, the fish filling the width of its cell. All fish are at the same scale (each icon pixel is a
+4 × 4 block): keep that pixel size exactly, no finer detail than the existing fish. Make each species easy to recognise by its real
 silhouette and colors:
 - Carpe (common carp): deep golden-bronze body, large scales, barbels at the mouth.
 - Tanche (tench): olive-green, thick body, small red eye, rounded fins.

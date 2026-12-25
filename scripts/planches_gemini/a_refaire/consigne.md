@@ -11,7 +11,8 @@ Joindre, pour chaque page : la page, puis une planche générée du jeu comme mo
 ## Prompt (en anglais, mieux suivi par le modèle)
 
 The first image is a sheet of pixel-art objects from a cozy farming game; each cell shows one object, scaled up, with
-its name and its size in the game under it. Redraw EVERY object in its own cell, in the style of the second image
+its name and its size in the game under it. All objects are at the same scale (each game pixel is a 3 × 3 block):
+keep that pixel size, so small objects stay as simple as they are in the game. Redraw EVERY object in its own cell, in the style of the second image
 (rich, polished pixel art: dark 1-pixel outline, light from the top-left, many shades per material with warm
 highlights and cool shadows, every plank, stone, tile or leaf with its own slightly different tone, darker corners
 and contact shadows), keeping for each object:

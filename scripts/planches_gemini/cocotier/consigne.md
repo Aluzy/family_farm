@@ -10,7 +10,8 @@ Joindre, dans cet ordre :
 Fill the 6 cells of the first image (white background, dashed boxes) in the exact pixel-art style of the second image
 (top: crops of the map, the style for the palm and the nut; bottom: dishes of the inventory, the style for the
 icons) (a cozy farming game, crisp pixel art, dark 1-pixel outline, light from the top-left, rich shading with warm
-highlights and cool shadows, no anti-aliasing, no blur).
+highlights and cool shadows, no anti-aliasing, no blur). Both images use the same scale (4 image pixels for 1 game
+pixel): keep that pixel size exactly, so the new drawings have the same level of detail as the references, no finer.
 
 Top row — objects of the map, seen from above at 45° (the game's top-down 3/4 view: we see the top AND the front of
 things; depths are foreshortened; never a pure side view, never a pure top view). Each drawing stands inside its
