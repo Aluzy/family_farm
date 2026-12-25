@@ -4,8 +4,8 @@
 scripts/icones/hd32.py copie telles quelles (assets/icones/hd_<poisson>.png).
 
 Gemini a peint plus fin que demandé (des pixels de 2 px, pas de 4) : chaque poisson est réduit par moyenne de ses
-pixels (le fond blanc ne compte pas) à 28 px au plus, ramené à peu de couleurs (le style des icônes), cerné du
-contour des icônes (noir côté ombre) et posé au milieu de sa case de 32 × 32, un peu sous le milieu comme les autres.
+pixels (le fond blanc ne compte pas) à 28 px au plus, ramené à peu de couleurs (le style des icônes), cerné d'un
+contour tiré de sa couleur, foncée (plus côté ombre) et posé au milieu de sa case de 32 × 32, un peu sous le milieu comme les autres.
 
     python3 scripts/planches_gemini/retour_poissons.py [--apercu]
 """
@@ -28,7 +28,8 @@ DEJA = 9
 COLONNES, CW, CH, TITRE = 7, 220, 240, 40   # (la grille de la planche d'origine : planches.py grille)
 LARGEUR = 1541                              # (la largeur de la planche d'origine)
 LARGE, HAUT = 28, 28                        # (la place du poisson, sans son contour : 30 de large au plus)
-COULEURS = 22                               # (les icônes : 10 à 30 couleurs)
+COULEURS = 22                               # (le poisson, sans son contour)
+TOTAL = 30                                  # (avec le contour : les icônes ont 10 à 30 couleurs)
 BLANC = 228
 N = 32
 SORTIE = os.path.join(RACINE, 'scripts', 'icones', 'reference')
@@ -62,8 +63,8 @@ def lire(img, x0, y0, x1, y1):
 
 
 def contour(a):
-    """Le contour d'un pixel des icônes (scripts/icones/hd32.py) : noir côté ombre (à droite, en bas), le ton le plus
-    sombre du voisin côté lumière (à gauche, en haut)."""
+    """Le contour d'un pixel, comme les poissons du jeu : la couleur du poisson qu'il borde, foncée (plus côté ombre,
+    à droite et en bas ; moins côté lumière, à gauche et en haut), un peu refroidie ; jamais un noir commun à tous."""
     h, w = a.shape[:2]
     out = np.zeros((h + 2, w + 2, 4), np.uint8)
     out[1:-1, 1:-1] = a
@@ -73,16 +74,20 @@ def contour(a):
         for x in range(w + 2):
             if plein[y, x]:
                 continue
-            # (le voisin plein : à gauche ou au-dessus, ce bord est côté ombre ; à droite ou en dessous, côté lumière)
-            ombre = (x > 0 and plein[y, x - 1]) or (y > 0 and plein[y - 1, x])
-            lumiere = (x < w + 1 and plein[y, x + 1]) or (y < h + 1 and plein[y + 1, x])
-            if ombre:
-                res[y, x] = (14, 10, 14, 255)
-            elif lumiere:
-                v = out[y, x + 1] if x < w + 1 and plein[y, x + 1] else out[y + 1, x]
-                r, g, b = (int(c) for c in v[:3])
-                res[y, x] = (round(r * 0.35), round(g * 0.3), round(b * 0.35 + 6), 255)
-    return Image.fromarray(res, 'RGBA')
+            # (les voisins pleins : à gauche ou au-dessus, ce bord est côté ombre ; à droite ou en dessous, côté lumière)
+            ombre = [out[y, x - 1]] if x > 0 and plein[y, x - 1] else []
+            ombre += [out[y - 1, x]] if y > 0 and plein[y - 1, x] else []
+            lumiere = [out[y, x + 1]] if x < w + 1 and plein[y, x + 1] else []
+            lumiere += [out[y + 1, x]] if y < h + 1 and plein[y + 1, x] else []
+            voisins, k = (ombre, 0.46) if ombre else (lumiere, 0.62)
+            if not voisins:
+                continue
+            r, g, b = np.mean([v[:3] for v in voisins], axis=0)
+            res[y, x] = (round(r * k), round(g * k * 0.97), round(b * k * 1.05 + 4), 255)
+    # (le dessin entier, contour compris, ramené à TOTAL couleurs : le style des icônes)
+    plein = res[..., 3] > 0
+    q = np.asarray(Image.fromarray(res[..., :3]).quantize(TOTAL, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert('RGB'))
+    return Image.fromarray(np.dstack([q, np.where(plein, 255, 0).astype(np.uint8)]), 'RGBA')
 
 
 def en_case(im):
