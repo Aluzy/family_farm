@@ -164,6 +164,24 @@ if (opt('meubles', null)) {
   s.blocs = { ...(s.blocs || {}) };
   s.teintes = { ...(s.teintes || {}) };
   s.sens = { ...(s.sens || {}) };
+  // (--pieces "mur:dx,dy:LxH:fond …" : avec --meubles, des pièces closes posées telles quelles, leur porte au milieu du bas ;
+  // fond : le mur du haut case par case, m un mur, f une fenêtre, p une porte)
+  for (const p of (opt('pieces', '') || '').split(' ').filter(Boolean)) {
+    const [mur, ou, taille, fond = ''] = p.split(':'),
+      [dx, dy] = ou.split(',').map(Number),
+      [L, H] = taille.split('x').map(Number);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < L; x++) {
+        const c = s.monde.ici + (dy + y) * n + dx + x;
+        if (y && y < H - 1 && x && x < L - 1) {
+          s.sols = { ...(s.sols || {}), [c]: 'plancher' };
+          continue;
+        }
+        const f = !y ? fond[x] : y === H - 1 && x === L >> 1 ? 'p' : 'm';
+        s.blocs[c] = f === 'p' ? 'porte' : f === 'f' ? 'mur_fenetre' : mur;
+        if (f === 'f') s.fenetres = { ...(s.fenetres || {}), [c]: mur };
+      }
+  }
   for (const m of opt('meubles').split(' ')) {
     const [nom, ou, teinte, sens, fleur] = m.split(':'); // (fleur : ce qui fleurit dans un bac)
     const [dx, dy] = ou.split(',').map(Number),

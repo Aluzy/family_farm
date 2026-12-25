@@ -3,6 +3,8 @@
 *
 !*/
 !eslint.config.js
+!js/engine/potelets.js
+!tests/engine/potelets.test.mjs
 !js/ui/qr.js
 !tests/engine/qr.test.mjs
 !js/engine/bibliotheque.js

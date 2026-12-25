@@ -338,6 +338,7 @@
       if (this.papiers && this.etageVuePapiers !== this.etageVue + ':' + this.etageRangVu + ':' + this.etageBlocsN) {
         this.etageVuePapiers = this.etageVue + ':' + this.etageRangVu + ':' + this.etageBlocsN;
         for (const e of this.papiers.values()) if (e.mur && e.mur.active && e.img.active) e.img.setDepth(this.papierZ(e.mur)).setVisible(e.mur.visible);
+        for (const e of (this.potelets || new Map()).values()) if (e.mur && e.mur.active && e.img.active) e.img.setDepth(this.poteletZ(e.mur)).setVisible(e.mur.visible);
       }
       // à l'étage (au niveau 2) : un mur de ce niveau devant lui (une ou deux cases plus bas)
       // s'efface, un mur de l'étage ou le bloc du dessus d'un mur du bas qui y monte

@@ -476,6 +476,11 @@ const CULTURE_MONTE = 0;
     // motif, sur la face du mur du fond d'une pièce (les 30 px du bas de l'image du mur), `dz` devant lui
     // (derrière un tableau accroché, BLOCS_CARTE.tableau : y + 0.5) ; ils s'effacent avec lui (stepMurs)
     papiers: { key: 'papiers_peints', file: 'papiers_peints.png', frame: { frameWidth: 16, frameHeight: 30 }, dz: 0.3 },
+    // les potelets de bois et leurs jambes de force (js/engine/potelets.js ; scripts/carte/potelets.py) : sur la face du
+    // mur du fond d'une pièce, devant le papier peint, derrière un tableau (`dz`) ; en définition fine (hd.echelle). Par
+    // sorte, sa première image ; + `g` avec une jambe à gauche, + `d` à droite ; `ancre` : le bord de l'image posé à sa place
+    potelets: { key: 'potelets', file: 'potelets.png', frame: { frameWidth: 48, frameHeight: 45 }, dz: 0.35,
+      sortes: { gauche: { image: 0, g: 0, d: 1, ancre: 0 }, droite: { image: 2, g: 1, d: 0, ancre: 1 }, milieu: { image: 4, g: 1, d: 2, ancre: 0.5 } } },
     // les rosiers grimpants (la boutique ; scripts/carte/rosiers.py : 4 coloris de 20 × 40 px, la hauteur de
     // l'image d'un mur) : sur la face extérieure d'un mur, une image par bloc de sa hauteur, `dy` px plus haut à
     // chaque bloc (comme le mur rehaussé : BLOCS_CARTE.etage.dy)
