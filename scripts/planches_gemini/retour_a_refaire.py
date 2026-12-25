@@ -2,8 +2,8 @@
 """Le retour de Gemini des dessins de la carte à refaire (a_refaire/retour_<page>.jpg) : chaque dessin découpé dans
 sa case (la mise en page de planches.py pages_a_refaire, à l'échelle de l'image revenue), détouré sur le fond blanc et
 réduit par moyenne à la taille de l'ancien dessin (scripts/batiments/decor_restaurant.py element), posé au bas de
-l'image, centré, et cerné d'un contour sombre d'un pixel (la réduction l'efface) : assets/meuble_<nom>.png, le dessin
-de face.
+l'image, centré, sans la frange claire du fond blanc (frange : le contour naturel du dessin reste le bord ; pas de
+contour ajouté) : assets/meuble_<nom>.png, le dessin de face.
 
 Pas repris (GARDES) : les lits (leur drap se repeint par-dessus, meuble_<lit>_drap.png, aux pixels de l'ancien
 dessin), les meubles dont les variantes changent des tons exacts (data/meubles.json « remplace »), les dessins animés
@@ -44,6 +44,11 @@ JOURS = {'couronne_noel', 'enseigne_boulangerie', 'enseigne_epicerie', 'enseigne
          'enseigne_mercerie', 'enseigne_scierie', 'lunette', 'kiosque', 'lavoir', 'panier_oeufs', 'quai_chargement',
          'scie_long', 'lampadaire', 'machine_bulles'}
 BLANC = 232     # (un pixel plus clair que ça sur les trois canaux : le fond)
+FRANGE_CLAIR = 150    # (un pixel du bord plus clair que ça peut être de la frange)
+FRANGE_ECART = 35     # (… s'il est plus clair que son voisin intérieur d'au moins ça)
+FRANGE_PASSES = 3
+BLANC_TACHE = 200     # (presque blanc : les trois canaux au moins à ça)
+TACHE = 14            # (une tache blanche plus petite qui touche le vide : le fond vu par un trou)
 ETIQUETTE = 50  # (le bas de la case, en px de la planche d'origine : le nom et la taille)
 
 
@@ -70,33 +75,70 @@ def reduit(img, boite, w, h, nom):
     im = im.crop((0, max(0, im.height - ih), min(im.width, iw), im.height))
     out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     out.alpha_composite(im, ((w - im.width) // 2, h - im.height))
-    return contour(out)
+    return frange(out)
 
 
-def contour(im):
-    """Le contour sombre d'un pixel (la règle du dessin) : chaque pixel vide qui touche le dessin (4 voisins) prend la
-    teinte très assombrie de son voisin ; pas sous le pied."""
+def frange(im, passes=FRANGE_PASSES):
+    """La frange claire du fond blanc de Gemini, autour du contour naturel du dessin : un pixel du bord (qui touche
+    le vide, 4 voisins) s'en va s'il est clair et nettement plus clair que son voisin vers l'intérieur (le contour
+    du dessin, plus sombre) ; plusieurs passes, de l'extérieur vers l'intérieur. Le blanc franc d'un dessin (la neige,
+    le marbre) reste : son voisin intérieur est aussi clair que lui."""
     a = np.asarray(im).copy()
+    h, w = a.shape[:2]
+    for _ in range(passes):
+        plein = a[..., 3] > 0
+        lum = a[..., :3].astype(int).mean(axis=2)
+        retire = []
+        for y in range(h):
+            for x in range(w):
+                if not plein[y, x] or lum[y, x] < FRANGE_CLAIR:
+                    continue
+                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    vy, vx = y + dy, x + dx
+                    vide = not (0 <= vy < h and 0 <= vx < w) or not plein[vy, vx]
+                    if not vide or vy >= h:   # (le bas de l'image est le pied, pas un bord)
+                        continue
+                    iy, ix = y - dy, x - dx
+                    if 0 <= iy < h and 0 <= ix < w and plein[iy, ix] and lum[y, x] - lum[iy, ix] >= FRANGE_ECART:
+                        retire.append((y, x))
+                        break
+        if not retire:
+            break
+        for y, x in retire:
+            a[y, x] = 0
+    return Image.fromarray(taches_blanches(a), 'RGBA')
+
+
+def taches_blanches(a):
+    """Le fond blanc vu à travers un trou du dessin (sous un feuillage, entre les branches) : une petite tache presque
+    blanche (au plus TACHE pixels) qui touche le vide s'en va ; une grande (la neige, le marbre) reste."""
+    from collections import deque
+    h, w = a.shape[:2]
     plein = a[..., 3] > 0
-    h, w = plein.shape
-    # (d'abord la frange claire du JPEG : un pixel presque blanc au bord du dessin s'en va)
-    vide = np.pad(~plein, 1, constant_values=True)
-    bord = plein & (vide[:-2, 1:-1] | vide[2:, 1:-1] | vide[1:-1, :-2] | vide[1:-1, 2:])
-    frange = bord & (a[..., :3] > 222).all(axis=2)
-    a[frange] = 0
-    plein &= ~frange
-    out = a.copy()
-    for y in range(h - 1):
-        for x in range(w):
-            if plein[y, x]:
-                continue
-            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                yy, xx = y + dy, x + dx
-                if 0 <= yy < h and 0 <= xx < w and plein[yy, xx]:
-                    r, g, b = (int(c) for c in a[yy, xx, :3])
-                    out[y, x] = (round(r * 0.30 + 6), round(g * 0.28 + 6), round(b * 0.32 + 10), 255)
-                    break
-    return Image.fromarray(out, 'RGBA')
+    rgb = a[..., :3].astype(int)
+    blanc = plein & (rgb.min(axis=2) >= BLANC_TACHE) & (rgb.max(axis=2) - rgb.min(axis=2) <= 28)
+    vu = np.zeros_like(blanc)
+    for y0, x0 in zip(*np.nonzero(blanc)):
+        if vu[y0, x0]:
+            continue
+        pile, pts, touche = deque([(y0, x0)]), [], False
+        vu[y0, x0] = True
+        while pile:
+            y, x = pile.popleft()
+            pts.append((y, x))
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if not (0 <= ny < h and 0 <= nx < w):
+                    touche = touche or ny < 0 or nx < 0 or nx >= w
+                    continue
+                if not plein[ny, nx]:
+                    touche = True
+                elif blanc[ny, nx] and not vu[ny, nx]:
+                    vu[ny, nx] = True
+                    pile.append((ny, nx))
+        if touche and len(pts) <= TACHE:
+            for y, x in pts:
+                a[y, x] = 0
+    return a
 
 
 def apercu(apercus, z=3, colonnes=6):
