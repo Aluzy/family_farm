@@ -1016,5 +1016,12 @@
  "📕‍⚙": "hd_livre_mecaniques.png",
  "📕‍👪": "hd_livre_famille.png",
  "💕": "ui_amoureux.png",
- "🍼": "ui_biberon.png"
+ "🍼": "ui_biberon.png",
+ "🍄‍⚪": "hd_champignon_paris.png",
+ "🍄‍🟤": "hd_cepe.png",
+ "🍄‍🟠": "hd_mousseron.png",
+ "🍄‍🟡": "hd_girolle.png",
+ "🍄‍🔴": "hd_amanite.png",
+ "🍄‍⚫": "hd_mycene.png",
+ "🍄‍🔵": "hd_entolome.png"
 }

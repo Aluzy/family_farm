@@ -4098,21 +4098,6 @@ def caisse(t, pal, x0=5, x1=27, yd=11, yf=17, yb=29, interieur=None, planches=4,
     pixels(t, dessus, x0, yd, x1, yf)
 
 
-def champignon_lumineux():
-    t = Toile()
-    t.peindre(fuseau(16, 17, 16.5, 29, 3.6, 4.4), P_AIL, base=0.25, pente=0.8, graine=400)
-    t.peindre(lambda x, y: boule(16, 18, 13, 11.5)(x, y) if y <= 18.5 else None, P_LUMIERE, base=0.2, pente=0.85,
-              taches=0.15, graine=401)
-    for x in range(4, 29):   # (le dessous du chapeau)
-        if t.plein(x, 18):
-            t.point(x, 18, P_LUMIERE, 0.15)
-    for x, y in ((10, 11), (17, 9), (21, 13), (13, 15)):   # (les taches qui luisent)
-        t.peindre(boule(x, y, 1.5, 1.2), P_LUMIERE, base=0.85, pente=0.2, graine=402, lisere=False)
-    for x, y in ((3, 6), (28, 8), (5, 24), (27, 22)):   # (les spores lumineuses)
-        t.couleur(x, y, P_LUMIERE[5])
-    return t.contour()
-
-
 def bois_infra():
     """Un rondin de bois enchanté : l'écorce sombre, le bout coupé aux cernes en arc-en-ciel."""
     t = Toile()
@@ -4559,7 +4544,8 @@ def cuisiniere():
 
 
 DESSINS.update({
-    'champignon_lumineux': champignon_lumineux, 'bois_infra': bois_infra,
+    # (le champignon lumineux et les autres : scripts/icones/champignons.py)
+    'bois_infra': bois_infra,
     'bac_fleurs': bac_fleurs(P_PIMENT, forme='long'), 'bassin': bassin_,
     'guirlande_blanche': guirlande(False), 'guirlande_etoiles': guirlande(True),
     'bac_carre': bac_fleurs(P_SARDINE, forme='carre'), 'bac_rond': bac_fleurs(P_SAC, forme='rond'),

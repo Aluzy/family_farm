@@ -1,26 +1,16 @@
-# L'herbe haute de la carte : les trois herbes dessinées à la main de
-# scripts/carte/originaux/herbes_hautes.png, telles quelles, avec cinq images d'oscillation
-# chacune (le jeu les joue quand le personnage la traverse, voir TALL_GRASS dans
-# js/farm-stage.js ; il les teinte d'après l'herbe sous leur pied).
-#
-#   python3 scripts/carte/herbe_haute.py            écrit assets/herbe_haute.png et
-#                                                   assets/herbe_haute_fleurs.png
-#   python3 scripts/carte/herbe_haute.py --apercu   écrit aussi apercu_herbe_haute.png
-#
-# assets/herbe_haute.png : des cases de L × H px, pied au milieu du bas ; une rangée par variante,
-# une colonne par image : 0 droite, 1 et 2 penchée à
-# droite (un peu, plus), 3 et 4 penchée à gauche. Les brins penchent d'autant plus qu'ils sont
-# hauts (le pied ne bouge pas).
-#
-# Les variantes : les trois herbes du modèle (de gauche à droite), dans chaque TEINTE (le vert du
-# modèle, puis ses tons rapportés à une autre gamme, luminosité gardée), sans puis avec des
-# fleurs (une tige d'un pixel qui dépasse du bout d'un brin, une petite fleur au bout). Rangée
-# r = herbe + 3 × (2 × teinte + fleurs) : les rangées 0..2 restent les herbes du modèle.
-# assets/herbe_haute_fleurs.png (même découpe) : les fleurs seules ; le jeu les pose par-dessus
-# la touffe sans la teinte du sol, qui les ternirait.
-#
-# Les zones d'herbe haute étaient posées sur la carte de Tiled par l'ancien scripts/carte/carte_v2.py (couche
-# d'objets « herbe_haute » : un point par touffe, type = rangée de l'herbe).
+#!/usr/bin/env python3
+"""L'herbe haute des prés (assets/herbe_haute.png), qu'on fauche et qui penche quand on la traverse : trois herbes
+mêlées, le jeu en tire une par touffe (js/carte/nature.js melange, js/carte/ferme/decor.js) :
+  graminees  des brins fins et souples, des épis blonds qui dépassent ;
+  drue       des lames larges et arrondies, en dôme, dans l'esprit des touffes de Gemini ;
+  fleuri     une herbe plus basse et claire, marguerites, bleuets, trèfles et boutons d'or.
+
+La planche : des cases de 44 × 40 px (le jeu les pose à moitié, comme les plantes autour), le pied au milieu du bas. Les
+trois herbes côte à côte, cinq colonnes chacune (droite, deux penchées à droite, deux à gauche ; le pied ne bouge pas) ;
+24 rangées, une par variante de js/engine/ile/herbes.js : grosseur (3) + 3 × (2 × teinte (4) + fleurie).
+Le jeu teinte un peu chaque touffe d'après le sol sous son pied.
+
+    python3 scripts/carte/herbe_haute.py [--apercu <png>]"""
 import math
 import os
 import random
@@ -28,224 +18,192 @@ import sys
 
 from PIL import Image
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/pixel.py
-from pixel import ASSETS, ROOT, T, apercu  # noqa: E402
-HERBES = os.path.join(ROOT, 'scripts', 'carte', 'originaux', 'herbes_hautes.png')
-SORTIE = os.path.join(ASSETS, 'herbe_haute.png')
-SORTIE_FLEURS = os.path.join(ASSETS, 'herbe_haute_fleurs.png')
-L, H = 22, 20                    # (le haut : la place des tiges fleuries)
-H0 = 16                          # la hauteur des herbes du modèle
-VARIANTES = (0, 1, 2)            # les herbes tirées pour les touffes, en alternance
-PENTES = [0, 1, 3, -1, -3]       # décalage (px) du haut des brins, pour chaque image
+from nuances import bruit, rampe, ton
 
-
-# Les zones d'herbe haute (en tuiles) : (centre x, centre y, rayon). Chaque zone est une tache
-# aux bords irréguliers ; seules ses cases d'herbe libres (rien posé dessus, hors des
-# rectangles de la carte) reçoivent des touffes.
-ZONES = [(7, 12, 3.0), (6, 21, 2.6), (24, 12, 2.4), (41, 9, 3.0), (54, 12, 3.2), (66, 20, 2.8), (45, 34, 2.8),
-         (62, 33, 3.2), (36, 44, 3.4), (51, 48, 3.0), (29, 52, 2.6)]
-
-
-def touffes(libre):
-    """Les touffes des ZONES : [(x, y, variante)] en px (pied), libre(tx, ty) dit si une case
-    peut en porter. Une herbe sur la plupart des cases (parfois deux, parfois aucune), un peu
-    décalée (toujours la même)."""
-    out = []
-    for k, (cx, cy, r) in enumerate(ZONES):
-        n0 = len(out)
-        hasard = random.Random(k)
-        bosses = [hasard.uniform(-0.35, 0.35) for _ in range(5)]
-        for ty in range(int(cy - r - 2), int(cy + r + 3)):
-            for tx in range(int(cx - r - 2), int(cx + r + 3)):
-                a = math.atan2(ty - cy, tx - cx)
-                bord = r * (1 + sum(b * math.sin((n + 2) * a + n) for n, b in enumerate(bosses)) / 2)
-                if math.hypot(tx - cx, (ty - cy) * 1.2) > bord or not libre(tx, ty):
-                    continue
-                for _ in range(0 if hasard.random() < 0.15 else 1 if hasard.random() < 0.85 else 2):
-                    out.append((tx * T + 8 + hasard.randint(-4, 4), ty * T + 12 + hasard.randint(-3, 3), hasard.choice(VARIANTES)))
-        if len(out) == n0:
-            print(f'  herbe haute : la zone {k} ({cx}, {cy}) ne porte aucune touffe')
-    return sorted(out, key=lambda t: (t[1], t[0]))
-
-
-# Les teintes : (sombre, moyen, clair) ; chaque couleur du modèle prend la couleur de la gamme
-# à sa luminosité (relative au vert le plus sombre et au plus clair du modèle).
-TEINTES = [
-    None,                                                      # le vert du modèle
-    ((34, 62, 6), (88, 112, 30), (160, 178, 60)),               # vert roussi
-    ((62, 42, 14), (124, 92, 40), (190, 154, 84)),              # brun léger
-    ((40, 18, 44), (84, 44, 88), (140, 94, 132)),               # mauve foncé
+K = 2
+L, H = 22 * K, 20 * K
+PENTES = (0, 2.5, 6, -2.5, -6)      # (px fins : de combien le haut d'un brin de 30 px part)
+# quatre verts de pré (les ombres froides, les lumières chaudes) : vif, tendre, blond, bleuté
+VERTS = [
+    [(16, 52, 34), (36, 92, 38), (78, 138, 44), (134, 182, 62), (204, 224, 116)],
+    [(30, 62, 28), (62, 106, 38), (112, 152, 52), (166, 192, 78), (224, 230, 140)],
+    [(58, 62, 26), (104, 104, 42), (158, 146, 64), (206, 186, 98), (244, 228, 160)],
+    [(18, 54, 40), (36, 92, 50), (74, 136, 64), (126, 178, 86), (194, 218, 134)],
 ]
-# Les fleurs : (pétale, cœur), une par tige.
-FLEURS = [((238, 236, 222), (236, 200, 60)), ((236, 196, 70), (196, 120, 30)),
-          ((222, 132, 170), (250, 214, 226)), ((150, 170, 232), (236, 236, 250)),
-          ((196, 140, 220), (240, 220, 250))]
+EPI = rampe([(112, 78, 34), (176, 134, 62), (222, 186, 104), (250, 230, 168)], 120)
+ROSE = rampe([(120, 60, 70), (190, 112, 116), (232, 172, 160), (252, 222, 206)], 120)
+FLEURS = {                          # (pétales, cœur)
+    'marguerite': (rampe([(176, 172, 190), (236, 234, 238), (255, 255, 250)], 60), (240, 186, 44)),
+    'bouton': (rampe([(196, 130, 20), (246, 200, 50), (255, 238, 130)], 60), (214, 140, 24)),
+    'bleuet': (rampe([(44, 62, 150), (90, 126, 222), (168, 196, 255)], 60), (50, 44, 110)),
+    'trefle': (rampe([(150, 60, 110), (218, 122, 166), (252, 200, 220)], 60), (200, 96, 146)),
+}
 
 
-def lum(c):
-    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
-
-
-def teinter(img, gamme):
-    if gamme is None:
-        return img.copy()
-    px = img.load()
-    cs = [px[x, y][:3] for y in range(img.height) for x in range(img.width) if px[x, y][3]]
-    l0, l1 = min(map(lum, cs)), max(map(lum, cs))
-    out = img.copy()
-    po = out.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            if not px[x, y][3]:
-                continue
-            t = (lum(px[x, y]) - l0) / max(1, l1 - l0)
-            a, b, k = (gamme[0], gamme[1], t * 2) if t < 0.5 else (gamme[1], gamme[2], t * 2 - 1)
-            po[x, y] = tuple(round(a[i] + (b[i] - a[i]) * k) for i in range(3)) + (255,)
+def rampes(t):
+    """Le vert `t` en cinq rampes voisines : chaque brin la sienne."""
+    base, out = VERTS[t], []
+    for i in range(5):
+        dr, dv, db = (i - 2) * 5, (i % 2) * 5 - 2, (2 - i) * 4
+        out.append(rampe([tuple(max(0, min(255, c + d)) for c, d in zip(k, (dr, dv, db))) for k in base], 160))
     return out
 
 
-def fleurir(img, graine):
-    """Une à deux tiges d'un pixel, du ton moyen de l'herbe, qui partent du bout d'un brin et
-    dépassent de 2 à 3 px ; au bout, une petite fleur (le cœur, un pétale à côté et un dessus).
-    Renvoie la touffe fleurie et ses fleurs seules."""
-    hasard = random.Random(graine)
-    out = img.copy()
-    seules = Image.new('RGBA', img.size)
-    ps = seules.load()
-    po = out.load()
-    w, h = out.size
-    cs = sorted((po[x, y][:3] for y in range(h) for x in range(w) if po[x, y][3]), key=lum)
-    tige = cs[len(cs) // 2]
-    # les bouts des brins : un pixel sans rien au-dessus, haut dans la touffe
-    bouts = [(x, y) for x in range(1, w - 1) for y in range(h) if po[x, y][3] and (y == 0 or not po[x, y - 1][3])
-             and all(not po[x, yy][3] for yy in range(y))]
-    bouts.sort(key=lambda q: q[1])
-    bouts = [q for q in bouts if q[1] <= bouts[0][1] + 4]
-    hasard.shuffle(bouts)
-    pris = []
-    for (x, y) in bouts:
-        if len(pris) == (1 if hasard.random() < 0.5 else 2):
-            break
-        if any(abs(x - px_) < 4 for px_ in pris):
-            continue
-        n = hasard.choice((2, 3))
-        if y - n - 1 < 1:
-            continue
-        for k in range(1, n + 1):
-            po[x, y - k] = tige + (255,)
-        petale, coeur = hasard.choice(FLEURS)
-        fy = y - n - 1
-        cote = hasard.choice((-1, 1))
-        for q, c in (((x, fy), coeur), ((x, fy - 1), petale), ((x + cote, fy), petale)):
-            po[q] = ps[q] = c + (255,)
-        pris.append(x)
-    return out, seules
+class Touffe:
+    def __init__(self, pente):
+        self.im = Image.new('RGBA', (L, H))
+        self.px = self.im.load()
+        self.pente = pente
+
+    def put(self, x, y, c, a=255):
+        x, y = round(x), round(y)
+        if 0 <= x < L and 0 <= y < H:
+            self.px[x, y] = tuple(c) + (a,)
+
+    def courbe(self, x0, y0, dx, h, courbure):
+        """Les points d'un brin, du pied au bout : il part droit, se couche vers le bout, penche avec le vent."""
+        n = max(6, int(h * 1.6))
+        for i in range(n + 1):
+            f = i / n
+            x = x0 + dx * f ** 1.4 + self.pente * (h / 30) * f ** 1.7
+            y = y0 - h * (f - courbure * f ** 3)
+            yield f, x, y
+
+    def brin(self, x0, y0, dx, h, R, large, courbure=0.12, clair=0.0, s=0):
+        for f, x, y in self.courbe(x0, y0, dx, h, courbure):
+            w = max(1, round(large * (1 - f ** 2.2)))
+            for u in range(w):
+                g = 0.16 + 0.66 * f ** 0.8 + clair + 0.03 * bruit(x, y, s)
+                g += 0.12 if u == 0 and w > 1 else -0.13 if u == w - 1 and w > 1 else 0
+                g += -0.05 if dx > 3 else 0.04 if dx < -3 else 0
+                self.put(x - w // 2 + u, y, ton(R, max(0.02, min(1, g))))
+
+    def pied(self, cx, cy, l, R, s):
+        """Le cœur sombre de la touffe, son ombre douce au sol."""
+        for dy in range(-3, 3):
+            for dx in range(-l - 2, l + 3):
+                d = (dx / (l + 2)) ** 2 + (dy / 3) ** 2
+                if d < 1 and not self.px[max(0, min(L - 1, cx + dx)), min(H - 1, cy + dy)][3]:
+                    self.put(cx + dx, cy + dy, (22, 44, 26), round(110 * (1 - d)))
+
+    def bords(self, R):
+        """Le liseré : d'un ton sombre du même vert, à droite et en bas (la touffe se détache sans trait noir)."""
+        im = self.im.copy()
+        p = im.load()
+        for y in range(H):
+            for x in range(1, L):
+                if p[x, y][3] < 200 and p[x - 1, y][3] == 255 and y > H * 0.45:
+                    self.put(x, y, ton(R, 0.08), 170)
 
 
-def herbes_dessinees():
-    """Les herbes de herbes_hautes.png : chaque groupe de pixels voisins (8 voisins) à part."""
-    im = Image.open(HERBES).convert('RGBA')
-    px = im.load()
-    w, h = im.size
-    vu = set()
-    out = []
-    for x0 in range(w):
-        for y0 in range(h):
-            if (x0, y0) in vu or not px[x0, y0][3]:
-                continue
-            pile, groupe = [(x0, y0)], []
-            vu.add((x0, y0))
-            while pile:
-                x, y = pile.pop()
-                groupe.append((x, y))
-                for dx in (-1, 0, 1):
-                    for dy in (-1, 0, 1):
-                        q = (x + dx, y + dy)
-                        if 0 <= q[0] < w and 0 <= q[1] < h and q not in vu and px[q][3]:
-                            vu.add(q)
-                            pile.append(q)
-            if len(groupe) < 12:                     # un brin isolé : avec le groupe le plus proche (plus bas)
-                continue
-            xs, ys = [p[0] for p in groupe], [p[1] for p in groupe]
-            out.append((min(xs), max(xs) + 1, groupe))
-    out.sort()
-    images = []
-    for x0, x1, groupe in out:
-        img = Image.new('RGBA', (x1 - x0, h))
-        for (x, y) in groupe:
-            img.putpixel((x - x0, y), px[x, y])
-        images.append(img)
-    # les brins isolés : rendus à l'herbe dont ils sont le plus près
-    for x in range(w):
-        for y in range(h):
-            if px[x, y][3] and (x, y) not in {(gx, gy) for _, _, g in out for (gx, gy) in g}:
-                k = min(range(len(out)), key=lambda i: 0 if out[i][0] <= x < out[i][1] else min(abs(x - out[i][0]), abs(x - out[i][1] + 1)))
-                images[k].putpixel((max(0, min(images[k].width - 1, x - out[k][0])), y), px[x, y])
-    return images
+def fleur(t, x, y, nom, s):
+    R, coeur = FLEURS[nom]
+    if nom == 'trefle':
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                if dx * dx + dy * dy < 6:
+                    t.put(x + dx, y + dy, ton(R, 0.62 - 0.12 * dx - 0.14 * dy + 0.2 * bruit(dx, dy, s)))
+        return
+    for dx, dy, g in ((0, -2, 0.95), (-1, -2, 0.85), (1, -2, 0.8), (-2, -1, 0.95), (2, -1, 0.6), (-2, 0, 0.8), (2, 0, 0.45), (-1, 1, 0.55),
+                      (0, 1, 0.5), (1, 1, 0.3), (-1, -1, 1), (1, -1, 0.75), (-1, 0, 0.8), (1, 0, 0.6)):
+        t.put(x + dx, y + dy, ton(R, g))
+    t.put(x, y, coeur)
+    t.put(x, y - 1, tuple(min(255, c + 30) for c in coeur))
 
 
-def contour(img):
-    """Un contour d'un pixel, du vert le plus sombre de la touffe, sur les côtés et le haut :
-    deux touffes qui se chevauchent restent deux touffes."""
-    px = img.load()
-    w, h = img.size
-    sombre = min((px[x, y][:3] for y in range(h) for x in range(w) if px[x, y][3]), key=sum)
-    sombre = tuple(round(v * 0.75) for v in sombre)
-    out = Image.new('RGBA', (w + 2, h + 1))
-    out.alpha_composite(img, (1, 1))
-    po = out.load()
-    ajout = [(x, y) for y in range(h + 1) for x in range(w + 2) if not po[x, y][3]
-             and any(0 <= x + dx < w + 2 and 0 <= y + dy < h + 1 and po[x + dx, y + dy][3] for dx, dy in ((-1, 0), (1, 0), (0, 1)))]
-    for q in ajout:
-        po[q] = sombre + (255,)
-    return out
+def epi(t, x, y, R, s, n=7, sens=1):
+    for i in range(n):
+        w = 1 if i in (0, n - 1) else 2
+        for u in range(w + (i % 2)):
+            t.put(x + sens * i * 0.35 + u - w / 2, y - i, ton(R, 0.45 + 0.07 * i - 0.2 * u + 0.1 * bruit(i, u, s)))
+    t.put(x + sens * n * 0.35, y - n, ton(R, 0.95))
 
 
-def cadre(img):
-    c = Image.new('RGBA', (L, H))
-    bb = img.getbbox()
-    img = img.crop(bb)
-    c.alpha_composite(img, ((L - img.width) // 2, H - img.height))
-    return c
+def bout(t, x0, y0, dx, h, courbure=0.12):
+    return list(t.courbe(x0, y0, dx, h, courbure))[-1][1:]
 
 
-def pencher(img, d):
-    """Les brins penchés : chaque rangée glisse de d × (hauteur au-dessus du pied) / H."""
-    out = Image.new('RGBA', img.size)
-    for y in range(img.height):
-        k = round(d * (img.height - 1 - y) / (H0 - 1))
-        out.alpha_composite(img.crop((0, y, img.width, y + 1)), (k, y))
-    return out
+def graminees(herbe, teinte, fleurie, pente):
+    r, t, R = random.Random(100 + herbe), Touffe(pente), rampes(teinte)
+    n, larg, haut = ((13, 7, 22), (17, 9, 25), (21, 11, 28))[herbe]
+    cx, cy = L // 2, H - 4
+    t.pied(cx, cy, larg, R[0], 1)
+    B = []
+    for i in range(n):
+        u = (i + 0.5) / n * 2 - 1 + r.uniform(-0.12, 0.12)
+        B.append((r.uniform(0, 1), cx + u * larg * 0.75, cy - r.uniform(0, 2), u * larg * r.uniform(0.7, 1.35), haut * (1 - 0.42 * u * u) * r.uniform(0.66, 0.92), r.randrange(5)))
+    for i, (z, x, y, dx, h, k) in enumerate(sorted(B)):
+        t.brin(x, y + 2 * z, dx, h, R[k], 2, 0.16, -0.14 + 0.2 * z, i)
+    for i in range(2 + herbe):
+        u = (i + 0.5) / (2 + herbe) * 2 - 1 + r.uniform(-0.2, 0.2)
+        x, y, dx, h = cx + u * larg * 0.5, cy, u * larg * 1.1, haut * r.uniform(0.9, 1.1)
+        t.brin(x, y, dx, h, R[2], 1, 0.08, 0.1, 40 + i)
+        X, Y = bout(t, x, y, dx, h, 0.08)
+        epi(t, X, Y + 2, ROSE if fleurie and i % 2 else EPI, 50 + i, 6 + (i + herbe) % 3, 1 if dx + pente > 0 else -1)
+    t.bords(R[0])
+    return t.im
 
 
-def double(t, dx):
-    """Une touffe haute : une deuxième touffe derrière, plus haut, décalée de dx px."""
-    out = Image.new('RGBA', (t.width + abs(dx), t.height + 5))
-    out.alpha_composite(t, (max(0, dx), 0))
-    out.alpha_composite(t.transpose(Image.FLIP_LEFT_RIGHT), (max(0, -dx), 5))
-    return out
+def drue(herbe, teinte, fleurie, pente):
+    r, t, R = random.Random(200 + herbe), Touffe(pente), rampes(teinte)
+    n, larg, haut = ((15, 9, 17), (20, 11, 20), (26, 13, 22))[herbe]
+    cx, cy = L // 2, H - 4
+    t.pied(cx, cy, larg, R[0], 1)
+    B = []
+    for i in range(n):                      # trois rangs : derrière (haut, sombre), au milieu, devant (bas, clair)
+        rang = i % 3
+        u = ((i // 3) + 0.5) / (n / 3) * 2 - 1 + r.uniform(-0.14, 0.14)
+        B.append((rang, u, cx + u * larg * 0.62, cy - 3 + rang * 2, u * larg * 0.85, haut * (1.02 - 0.2 * rang) * (1 - 0.34 * u * u) * r.uniform(0.86, 1.06), r.randrange(5)))
+    for i, (rang, u, x, y, dx, h, k) in enumerate(B[0::3] + B[1::3] + B[2::3]):
+        t.brin(x, y, dx, h, R[k], 4 if rang else 3, 0.24, -0.17 + 0.1 * rang, i)
+    if fleurie:
+        for i in range(1 + herbe % 2 + (herbe == 2)):
+            x, dx, h = cx + r.uniform(-0.6, 0.6) * larg, r.uniform(-5, 5), haut * r.uniform(1.05, 1.2)
+            t.brin(x, cy, dx, h, R[1], 1, 0.08, 0, 60 + i)
+            X, Y = bout(t, x, cy, dx, h, 0.08)
+            fleur(t, X, Y, ('marguerite', 'bouton', 'trefle')[(i + herbe + teinte) % 3], 70 + i)
+    t.bords(R[0])
+    return t.im
+
+
+def fleuri(herbe, teinte, fleurie, pente):
+    r, t, R = random.Random(300 + herbe), Touffe(pente), rampes(teinte)
+    n, larg, haut = ((16, 9, 14), (21, 12, 16), (26, 14, 18))[herbe]
+    cx, cy = L // 2, H - 4
+    t.pied(cx, cy, larg, R[0], 1)
+    B = []
+    for i in range(n):
+        u = (i + 0.5) / n * 2 - 1 + r.uniform(-0.12, 0.12)
+        B.append((r.uniform(0, 1), cx + u * larg * 0.85, cy, u * larg * r.uniform(0.3, 0.9), haut * (1 - 0.3 * u * u) * r.uniform(0.6, 1.0), r.randrange(5)))
+    for i, (z, x, y, dx, h, k) in enumerate(sorted(B)):
+        t.brin(x, y - 2 + 4 * z, dx, h, R[k], 2 + (i % 3 == 0), 0.14, -0.06 + 0.16 * z, i)
+    noms = list(FLEURS)
+    for i in range((3 + 2 * herbe) if fleurie else 1 + herbe // 2):
+        x = cx + ((i + 0.5) / (3 + 2 * herbe) * 2 - 1 if fleurie else r.uniform(-0.5, 0.5)) * larg * 0.9
+        dx, h = r.uniform(-3, 3), haut * r.uniform(0.8, 1.35)
+        t.brin(x, cy, dx, h, R[1], 1, 0.06, -0.05, 60 + i)
+        X, Y = bout(t, x, cy, dx, h, 0.06)
+        fleur(t, X, Y, noms[(i * (1 + herbe % 2) + herbe + teinte) % 4], 80 + i)
+    t.bords(R[0])
+    return t.im
+
+
+HERBES = (graminees, drue, fleuri)          # (l'ordre des colonnes : js/carte/nature.js melange)
+SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'herbe_haute.png')
 
 
 def main():
-    herbes = [cadre(h) for h in herbes_dessinees()]
-    variantes, fleurs = [], []
-    for t, gamme in enumerate(TEINTES):
-        for fleuri in (False, True):
-            for n, h in enumerate(herbes):
-                v, f = fleurir(teinter(h, gamme), 10 * t + n) if fleuri else (teinter(h, gamme), Image.new('RGBA', h.size))
-                variantes.append(v)
-                fleurs.append(f)
-    planche = Image.new('RGBA', (L * len(PENTES), H * len(variantes)))
-    planche_fleurs = Image.new('RGBA', planche.size)
-    for r, (v, f) in enumerate(zip(variantes, fleurs)):
-        for c, d in enumerate(PENTES):
-            planche.alpha_composite(pencher(v, d), (c * L, r * H))
-            planche_fleurs.alpha_composite(pencher(f, d), (c * L, r * H))
-    planche.save(SORTIE)
-    planche_fleurs.save(SORTIE_FLEURS)
-    print(f'assets/herbe_haute.png : {len(variantes)} variantes × {len(PENTES)} images de {L} × {H}')
+    out = Image.new('RGBA', (L * 5 * len(HERBES), H * 24))
+    for k, dessin in enumerate(HERBES):
+        for rang in range(24):
+            for i, p in enumerate(PENTES):
+                out.paste(dessin(rang % 3, rang // 6, bool(rang // 3 % 2), p), ((5 * k + i) * L, rang * H))
+    out.save(SORTIE)
+    print('assets/herbe_haute.png', out.size, len({p for p in out.get_flattened_data() if p[3] == 255}), 'couleurs')
     if '--apercu' in sys.argv:
-        apercu(planche, 'apercu_herbe_haute.png', 8, (120, 170, 70))
+        fond = Image.new('RGBA', out.size, (126, 168, 58, 255))
+        fond.alpha_composite(out)
+        fond.resize((out.width * 2, out.height * 2), 0).save(sys.argv[sys.argv.index('--apercu') + 1])
 
 
 if __name__ == '__main__':

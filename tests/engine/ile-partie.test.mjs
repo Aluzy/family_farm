@@ -127,7 +127,7 @@ test('en ligne, une pièce de l’île se prend partout : sa « ferme » couvre 
   assert.ok(T.FERME.LARGEUR >= T.LARGEUR && T.FERME.HAUTEUR >= T.HAUTEUR, 'la ferme est l’île entière');
   s.outils = { ...(s.outils || {}), hache: true };
   // (un ajonc de l'île de 29 ; à deux, en ligne : tests/deux-joueurs.mjs, 10b)
-  const id = 'ajonc:2248,2175';
+  const id = 'ajonc:2279,2189';
   assert.equal(refusPieceMonde(s, id), null);
   const r = recolterPieceMonde(s, id, { geste: 'couper' });
   assert.ok(r.ok && r.tombe, r.error || 'l’ajonc tombe');
@@ -141,11 +141,11 @@ test('en ligne, la partie refaite d’une copie : l’île vivante d’avant (ce
   const avant = ileDeLaPartie(s);
   garderIle(s);
   const copie = JSON.parse(JSON.stringify(s));
-  const id = 'ajonc:2248,2175';
+  const id = 'ajonc:2279,2189';
   assert.ok(recolterPieceMonde(copie, id, { geste: 'couper' }).tombe, 'coupé dans la copie');
   garderIle(copie);
   const refaite = JSON.parse(JSON.stringify(copie));
-  const i = Math.floor(2174 / 16) * N + Math.floor(2248 / 16);
+  const i = Math.floor(2188 / 16) * N + Math.floor(2279 / 16);
   const objet0 = avant.objet[i],
     v0 = avant.version ?? 0;
   avant.casesTouchees?.clear();

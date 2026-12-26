@@ -302,7 +302,7 @@ export const STAGE_WINDOWS = {
   // (l'île : la mairie, un appui sur son tableau en liège ; js/ui/mairie.js)
   // L'école et le restaurant (un appui sur le tableau noir ; sur un comptoir hors des commerces ouverts, stage.js)
   ecole: { nom: "L'école", icone: '🏫', ok: () => true, flottante: true, cadre: 'lieu-ecole', corps: () => renderEcole() },
-  restaurant: { nom: 'Le restaurant', icone: '🍲', ok: () => true, bois: true, corps: () => renderRestaurant() },
+  restaurant: { nom: 'Le restaurant', icone: '🍲', ok: () => true, flottante: true, cadre: 'lieu-restaurant', corps: () => renderRestaurant() },
   // (la banque de graines : un appui sur son grainetier ; js/ui/banque.js)
   banque: { nom: 'La banque de graines', icone: '🌱', ok: () => true, flottante: true, cadre: 'lieu-banque', corps: () => renderBanque() },
   mairie: {
@@ -822,6 +822,8 @@ export function renderTabbar() {
       // (le port fermé : pas d'entrée, son comptoir se touche sur la carte)
       // (les notifications : plus bas, avec le jour, les villageois et les amis)
       .filter((t) => tabAvailable(t.id) && t.id !== 'notifications')
+      // (Construire : l'entrée du menu ne sert qu'à poser l'Atelier ; ensuite, il est dans la roue des outils)
+      .filter((t) => !(t.id === 'atelier' && atelierConstruit(state) && stageUsable()))
       .map((t) => {
         // la ferme générée : 🔨 Construire ouvre le menu Construire (l'Atelier, lui, se touche sur la carte)
         if (t.id === 'atelier') return `<button type="button" class="nav-btn${buildMode ? ' active' : ''}" data-action="build-toggle" data-tab="atelier" title="Construire" aria-label="Construire" aria-pressed="${!!buildMode}"><span class="nav-icon" aria-hidden="true">${t.icon}</span><span class="nav-label">Construire</span></button>`;

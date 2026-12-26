@@ -353,7 +353,7 @@ function erreursDePlacement(f, p, conditions) {
 function erreursDeRecolte(f, objets) {
   const r = f.recolte;
   if (!r) return [];
-  const blocs = [r.fin, r.coup, r.chance, r.aussi?.fin, r.aussi?.chance, r.faux?.fin];
+  const blocs = [r.fin, ...(r.parVariante ?? []), r.coup, r.chance, r.aussi?.fin, r.aussi?.chance, r.faux?.fin];
   return blocs
     .flatMap((bloc) => Object.keys(bloc ?? {}))
     .filter((objet) => !objets[objet])

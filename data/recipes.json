@@ -1327,7 +1327,7 @@
       "icone": "🍳‍🍄",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "item": "oeuf", "qte": 2 }, { "item": "champignon", "qte": 2 }],
+      "ingredients": [{ "item": "oeuf", "qte": 2 }, { "ou": ["champignon", "cepe", "girolle", "mousseron"], "qte": 2 }],
       "effet": { "heures": 8, "recolte": { "mures": 1, "champignon": 1, "chataigne": 1 } }
     },
     "poisson_grille": {

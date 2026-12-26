@@ -19,7 +19,7 @@
 
   const K = global.CarteKit;
   const F = global.FermeCarte;
-  const { T, COUP_FORT } = F.C;
+  const { T, COUP_FORT, TALL_GRASS } = F.C;
   const { pixelRatio, reducedMotion } = F;
   const C = COUP_FORT;
 
@@ -137,10 +137,10 @@
         K.secousse(this, 'fort');
         if (global.FermeSon) global.FermeSon.joue('faux', { gain: 1.3, vitesse: 0.85, ecart: 0 });
         this.swoosh(p, rayon);
-        const imgs = touffes.flatMap((g) => [g.img, g.fleurs]).filter(Boolean);
+        const imgs = touffes.map((g) => g.img).filter(Boolean);
         if (!imgs.length || reducedMotion()) { fin(); return; }
-        this.tweens.add({ targets: imgs, scaleY: 0.2, alpha: 0, duration: 220, ease: 'Quad.easeIn',
-          onComplete: () => { for (const i of imgs) i.setScale(1).setAlpha(1); fin(); } });
+        this.tweens.add({ targets: imgs, scaleY: 0.2 * TALL_GRASS.echelle, alpha: 0, duration: 220, ease: 'Quad.easeIn',
+          onComplete: () => { for (const i of imgs) i.setScale(TALL_GRASS.echelle).setAlpha(1); fin(); } });
       };
       this.fermier.spin(hit);
     },

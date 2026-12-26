@@ -253,6 +253,18 @@ def retour_haut():
     return t.save('retour_haut.png')
 
 
+def retour_corde():
+    """La corde seule, qui se répète au-dessus du panneau jusqu'en haut de l'écran (trois torsades en 14 px)."""
+    t = Toile(6, 14)
+    for y in range(14):
+        t.put(0, y, (20, 10, 6))
+        t.put(5, y, (20, 10, 6))
+        for u in range(-2, 2):
+            g = 0.62 + 0.24 * math.sin(y * 3 * 2 * math.pi / 14 + u * 1.5 * 1.35) - 0.12 * (u + 2) / 3
+            t.put(3 + u, y, ton(CORDE, g))
+    return t.save('retour_corde.png')
+
+
 def retour_corps():
     t = Toile(W, P)
     retour_fond(t, 0, P, 0)
@@ -362,5 +374,5 @@ def evenement_bas():
 
 
 if __name__ == '__main__':
-    for f in (boite_haut, boite_corps, boite_bas, retour_haut, retour_corps, retour_bas, evenement_haut, evenement_corps, evenement_bas):
+    for f in (boite_haut, boite_corps, boite_bas, retour_haut, retour_corde, retour_corps, retour_bas, evenement_haut, evenement_corps, evenement_bas):
         print(f'{f.__name__} : {f()} couleurs')

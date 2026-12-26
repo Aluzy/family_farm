@@ -14,6 +14,7 @@ import { SORTES_ROCHES } from './monde-roches.js';
 import { noterObjectif } from './objectifs-compte.js';
 import { estPartieIle, ileDeLaPartie } from './ile/jeu.js';
 import { reglesDeLIle } from './ile/recoltes.js';
+import { varianteDeLaCase } from './ile/scene.js';
 import { catalogue } from './ile/catalogue.js';
 import { recolter as recolterIle, refusRecolte } from './ile/vie.js';
 import { ficheDeLaPiece, semenceDe } from './ile/graines.js';
@@ -131,6 +132,11 @@ function resteCueillie(id) {
   return !!o && !reglesDeLIle()[o.nom];
 }
 
+// Le dessin de la pièce `o` (lireIdMonde), d'après sa case : le même que sur la carte.
+function varianteDeLaPiece(state, o) {
+  return varianteDeLaCase(state.carte && state.carte.graine, o.Y * farmTerrain(state).LARGEUR + o.X, o.def.variantes || 1);
+}
+
 // La pièce `o` (lireIdMonde) est-elle sur l'île de la partie, sur sa case, prête au geste ?
 let FICHES = null;
 function surLIle(state, o, geste) {
@@ -246,7 +252,7 @@ function preparer(state, id, geste, depuis) {
   if (estPartieIle(state) && !surLIle(state, o, geste)) return { refus: fail('Ce n\'est pas encore mûr, ou il n\'y a plus rien ici.') };
   const regle = regleGeste(o.regle, geste);
   if (!regle) return { refus: fail(refusGeste(o.regle.geste)) };
-  o.regle = regle;
+  o.regle = regle.parVariante ? { ...regle, fin: regle.parVariante[varianteDeLaPiece(state, o)] || regle.fin } : regle;
   const G = GESTES[geste];
   if (G.outil && !hasTool(state, G.outil)) {
     const def = toolDef(G.outil);

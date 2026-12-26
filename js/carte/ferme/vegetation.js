@@ -337,7 +337,7 @@
           : this.add.image(x, y, pl.hd || pl.cle, n).setOrigin(c.px / c.w, c.py / c.h).setDepth(ponton ? 0.3 : y);
         // (pas d'ombre : les plantes hautes ; les falaises, dont la face regarde le soleil ; le ponton)
         const o = { img, x: hd ? x - img.displayWidth / 2 : x - c.px, y: hd ? y - img.displayHeight * hd.pied : y - c.py, w: hd ? img.displayWidth : c.w, h: hd ? img.displayHeight : c.h, foot: ponton ? -Infinity : y, mask: c.mask, alpha: 1, ombre: s.genre !== 'haute' && s.genre !== 'basse' && s.genre !== 'paroi' && !ponton };
-        if (penche) o.herbe = { img, fleurs: null, x, y, base: n, t: -1, dir: 1, inside: false };
+        if (penche) o.herbe = { img, x, y, base: n, t: -1, dir: 1, inside: false };
         if (s.genre === 'mer' && pl.ecume.length) {
           // l'écume autour, sur l'eau (sous le rocher), chaque rocher à son moment
           const e = pl.ecume[0], ce = pl.cadres[e];

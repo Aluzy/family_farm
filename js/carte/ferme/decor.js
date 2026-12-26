@@ -240,11 +240,9 @@
       const raw = this.mapRaw;
       if (!raw || !this.has(TALL_GRASS.key)) return;
       const layer = raw.layers.find((l) => l.type === 'objectgroup' && l.name === 'herbe_haute');
-      const rows = Math.floor(this.textures.get(TALL_GRASS.key).frameTotal / TALL_GRASS.frames) || 1;
-      const fleurs = this.has(TALL_GRASS.fleurs.key);
       for (const o of (layer && layer.objects) || []) {
-        const base = (Math.max(0, Number(o.type) | 0) % rows) * TALL_GRASS.frames;
-        const g = { id: Math.round(o.x) + ',' + Math.round(o.y), img: null, fleurs: null, x: Math.round(o.x), y: o.y, base, fleurie: fleurs && Math.floor(base / TALL_GRASS.frames / 3) % 2 === 1,
+        const x = Math.round(o.x), y = Math.round(o.y);
+        const g = { id: x + ',' + y, img: null, x, y: o.y, ...K.herbeHaute(x, y, o.type),
           tint: 0xffffff, cell: Math.floor(o.y / T - 0.01) * raw.width + Math.floor(o.x / T), t: -1, dir: 1, inside: false };
         this.grassAll.push(g);
         const k = Math.floor(g.x / HERBE_MORCEAU) + ',' + Math.floor(g.y / HERBE_MORCEAU);
@@ -351,8 +349,7 @@
         if (!ch.on && !loin(C)) {
           ch.on = change = true;
           for (const g of ch.list) {
-            g.img = this.add.image(g.x, g.y, TALL_GRASS.key, g.base).setOrigin(0.5, 1).setDepth(g.y).setTint(g.tint);
-            if (g.fleurie) g.fleurs = this.add.image(g.x, g.y, TALL_GRASS.fleurs.key, g.base).setOrigin(0.5, 1).setDepth(g.y + 0.01);
+            g.img = this.imageHerbe(g);
             g.t = -1;
             this.showGrass(g);
           }
@@ -368,6 +365,10 @@
       }
     },
 
+    imageHerbe(g) {
+      return this.add.image(g.x, g.y, TALL_GRASS.key, g.base).setOrigin(0.5, 1).setScale(TALL_GRASS.echelle).setDepth(g.y).setTint(g.tint);
+    },
+
     // Une touffe se voit sauf sur une case labourée ou fauchée (elle repousse : modèle.fauchees), ou sous le port.
     // Fauchée par le jeu mais pas encore par le personnage (g.tombe : il lève la faux), elle reste
     // debout jusqu'à son coup.
@@ -376,7 +377,6 @@
       // (ni sous le port de l'île : sa halle, sa pièce, sa cabane, port-ile.js sousPort)
       const v = g.tombe || (!g.cut && !(this.dirt && this.dirt.has(g.cell)) && !(this.sousPort && this.sousPort.has(g.cell)));
       g.img.setVisible(v);
-      if (g.fleurs) g.fleurs.setVisible(v);
     },
 
     // L'île de 300 × 300 (docs/jeu.md) : l'herbe haute née d'une graine d'herbe (modèle.touffesSemees : [« x,y »,
@@ -387,19 +387,18 @@
       if (cle === this.touffesSemeesCle) return;
       this.touffesSemeesCle = cle;
       const deja = new Set(this.grassAll.map((g) => g.id)), raw = this.mapRaw;
-      const rows = Math.floor(this.textures.get(TALL_GRASS.key).frameTotal / TALL_GRASS.frames) || 1;
       for (const [id, v] of list) {
         if (deja.has(id)) continue;
-        const [x, y] = id.split(',').map(Number), base = (Math.max(0, Number(v) | 0) % rows) * TALL_GRASS.frames;
+        const [x, y] = id.split(',').map(Number);
         const voisine = this.grassAll.find((h) => Math.abs(h.x - x) < 64 && Math.abs(h.y - y) < 64);
-        const g = { id, img: null, fleurs: null, x, y, base, fleurie: false, tint: voisine ? voisine.tint : 0xffffff, cell: Math.floor(y / T - 0.01) * raw.width + Math.floor(x / T), t: -1, dir: 1, inside: false };
+        const g = { id, img: null, x, y, ...K.herbeHaute(x, y, v), tint: voisine ? voisine.tint : 0xffffff, cell: Math.floor(y / T - 0.01) * raw.width + Math.floor(x / T), t: -1, dir: 1, inside: false };
         this.grassAll.push(g);
         const k = Math.floor(x / HERBE_MORCEAU) + ',' + Math.floor(y / HERBE_MORCEAU);
         if (!this.grassChunks.has(k)) this.grassChunks.set(k, { list: [], on: false });
         const ch = this.grassChunks.get(k);
         ch.list.push(g);
         if (ch.on) {
-          g.img = this.add.image(g.x, g.y, TALL_GRASS.key, g.base).setOrigin(0.5, 1).setDepth(g.y).setTint(g.tint);
+          g.img = this.imageHerbe(g);
           this.showGrass(g);
         }
       }
@@ -421,7 +420,8 @@
         g.cut = c;
         this.showGrass(g);
         if (!c && !first && g.img && !reducedMotion()) {
-          for (const i of [g.img, g.fleurs]) if (i) { i.setAlpha(0); this.tweens.add({ targets: i, alpha: 1, duration: 600 }); }
+          g.img.setAlpha(0);
+          this.tweens.add({ targets: g.img, alpha: 1, duration: 600 });
         }
       }
     },
@@ -460,10 +460,10 @@
         if (!M2) return;
         K.vibre('pioche');
         if (global.FermeSon) global.FermeSon.joue('faux', { x: pied.x, y: pied.y, ecart: 0 });
-        const imgs = [g.img, g.fleurs].filter(Boolean);
-        if (!imgs.length || reducedMotion()) { fin(); return; }
-        this.tweens.add({ targets: imgs, scaleY: 0.2, alpha: 0, duration: 220, ease: 'Quad.easeIn',
-          onComplete: () => { for (const i of imgs) i.setScale(1).setAlpha(1); fin(); } });
+        const img = g.img;
+        if (!img || reducedMotion()) { fin(); return; }
+        this.tweens.add({ targets: img, scaleY: 0.2 * TALL_GRASS.echelle, alpha: 0, duration: 220, ease: 'Quad.easeIn',
+          onComplete: () => { img.setScale(TALL_GRASS.echelle).setAlpha(1); fin(); } });
         this.revealPieces(M2.coup);
       };
       const faire = () => {
@@ -478,7 +478,7 @@
         return true;
       };
       this.geste({
-        cle: 'herbe:' + g.id, seul: true, action: 'faucher', images: () => [g.img, g.fleurs],
+        cle: 'herbe:' + g.id, seul: true, action: 'faucher', images: () => [g.img],
         valide: () => !g.cut && !g.tombe, faire, coup: hit,
         lance: (opts) => !!this.fermier.scythe && this.fermier.scythe(pied, hit, opts),
       });
@@ -486,8 +486,7 @@
 
     dropGrass(g) {
       if (g.img) g.img.destroy();
-      if (g.fleurs) g.fleurs.destroy();
-      g.img = g.fleurs = null;
+      g.img = null;
       g.inside = false;
     },
 
@@ -539,7 +538,7 @@
       };
       for (const o of this.occluders || []) { marque(o.img); marque(o.shake); }
       for (const o of this.rocks || []) marque(o.img);
-      for (const g of this.tallGrass || []) { marque(g.img); marque(g.fleurs); }
+      for (const g of this.tallGrass || []) marque(g.img);
       for (const g of (this.gatherables || new Map()).values()) g.imgs.forEach(marque);
       for (const e of (this.blocks || new Map()).values()) marque(e.img);
       // (les arbres, les plantes hautes et les rochers du grand monde qui ont leur image : vegetation.js)

@@ -116,7 +116,10 @@ export function vitesseDuPlat(state) {
  */
 export function recolteDuPlat(state, item) {
   const e = effetEnCours(state);
-  return e && e.recolte ? Number(e.recolte[item]) || 0 : 0;
+  if (!e || !e.recolte) return 0;
+  // (« champignon » : tous ceux de la famille, OBJETS.<item>.champignon)
+  const o = DATA.OBJETS[item];
+  return Number(e.recolte[o && o.champignon ? 'champignon' : item]) || 0;
 }
 
 /**
@@ -155,7 +158,9 @@ function morceaux(e) {
   if (e.vitesse && e.vitesse !== 100)
     l.push(`${e.vitesse > 100 ? '+' : '−'}${Math.abs(e.vitesse - 100)} % de vitesse à pied`);
   if (e.recolte) {
-    const noms = Object.keys(e.recolte).map((k) => (DATA.OBJETS[k] ? DATA.OBJETS[k].nom.toLowerCase() : k));
+    const noms = Object.keys(e.recolte).map((k) =>
+      k === 'champignon' ? 'champignons' : DATA.OBJETS[k] ? DATA.OBJETS[k].nom.toLowerCase() : k,
+    );
     l.push(`+1 à chaque cueillette (${noms.join(', ')})`);
   }
   if (e.graines) l.push(`+${e.graines} graine à chaque récolte au potager`);

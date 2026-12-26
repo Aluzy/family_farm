@@ -2252,9 +2252,15 @@ export const ENCYCLOPEDIE = {
     },
     {
      "id": "champignon",
-     "terme": "Champignon",
+     "terme": "Les champignons",
      "decouverte": [
-      "objet:champignon"
+      "objet:champignon",
+      "objet:cepe",
+      "objet:mousseron",
+      "objet:girolle",
+      "objet:amanite",
+      "objet:mycene",
+      "objet:entolome"
      ]
     },
     {

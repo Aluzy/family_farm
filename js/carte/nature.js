@@ -12,12 +12,15 @@
   const K = global.CarteKit;
 
   const NATURE = {
-    // L'herbe haute (scripts/carte/herbe_haute.py, assets/herbe_haute.png : 5 images de 22×20
-    // par rangée, une rangée par variante : herbe + 3 × (2 × teinte + fleurs)). Quand le personnage la traverse, la touffe penche
+    // L'herbe haute (scripts/carte/herbe_haute.py, assets/herbe_haute.png : une rangée par variante,
+    // herbe + 3 × (2 × teinte + fleurs) ; dans la rangée, trois herbes de 5 images : les graminées, l'herbe
+    // drue, le pré fleuri), dessinée `echelle` fois plus fin. `melange` : laquelle prend chaque touffe (sa
+    // base dans la planche) ; par taches de `tache` px où l'une domine, une fois sur `seule`, une autre. Quand le personnage la traverse, la touffe penche
     // dans le sens de sa marche puis revient (images de `swing`, `step` ms chacune : 0 droite,
     // 1 et 2 à droite, 3 et 4 à gauche). On est dans la touffe à moins de `reach` px de son pied.
     // Chaque touffe a sa nuance (± `shade`) : deux touffes voisines ne se confondent pas.
-    herbe: { key: 'herbe_haute', file: 'herbe_haute.png', frame: { frameWidth: 22, frameHeight: 20 }, frames: 5,
+    herbe: { key: 'herbe_haute', file: 'herbe_haute.png', frame: { frameWidth: 44, frameHeight: 40 }, frames: 5, variantes: 24, herbes: 3, echelle: 0.5,
+      tache: 88, seule: 0.5,
       swing: [2, 1, 0, 3, 0, 1, 0], step: 75, reach: { x: 9, up: 6, down: 4 }, shade: 0.12 },
     // Un arbre devant le personnage, qui le cache : son opacité.
     devant: 0.6,
@@ -47,9 +50,23 @@
     bouchon: { haut: 0xd8483a, bas: 0xf4efe6, fil: 0xe8e4dc },
   };
 
+  // (un tirage de 0 à 1, toujours le même pour deux nombres)
+  const tirage = (a, b) => { const n = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return n - Math.floor(n); };
+
+  // L'herbe haute dont le pied est en (x, y), variante `v` (js/engine/ile/herbes.js) : { base, fleurie }, sa première
+  // image dans la planche, et si elle a des fleurs (les abeilles y vont).
+  function herbeHaute(x, y, v) {
+    const G = NATURE.herbe, rang = Math.max(0, Number(v) | 0) % G.variantes;
+    // (la tache : un quadrillage dont les bords ondulent, pour qu'il ne se voie pas)
+    const cx = Math.floor((x + 26 * Math.sin(y / 31)) / G.tache), cy = Math.floor((y + 26 * Math.sin(x / 37)) / G.tache);
+    const u = tirage(x, y) < G.seule ? tirage(y + 0.5, x) : tirage(cx + 3, cy + 7);
+    const herbe = Math.min(G.herbes - 1, Math.floor(u * G.herbes));
+    return { base: (rang * G.herbes + herbe) * G.frames, fleurie: herbe === 2 || (herbe === 1 && Math.floor(rang / 3) % 2 === 1) };
+  }
+
   // Chaque image : l'herbe haute (et ce qui penche comme elle) que quelqu'un traverse penche dans le sens de sa
-  // marche (vers la droite s'il va à droite) et revient en se balançant. `list` : les touffes ({ img, fleurs (ses
-  // fleurs, ou rien), x, y, base (première image de sa rangée), t, dir, inside }) ; `W` : ceux qui marchent
+  // marche (vers la droite s'il va à droite) et revient en se balançant. `list` : les touffes ({ img, x, y,
+  // base (sa première image : herbeHaute), t, dir, inside }) ; `W` : ceux qui marchent
   // ([{ x, y, dx, bouge }] : leurs pieds, de combien ils ont avancé vers la droite, s'ils ont avancé :
   // carte/ferme/marcheurs.js) ; `dt` en ms.
   function herbes(list, W, dt) {
@@ -80,11 +97,10 @@
       if (g.t < 0) continue;
       g.t += dt;
       const k = Math.floor(g.t / G.step);
-      if (k >= G.swing.length) { g.t = -1; g.img.setFrame(g.base); if (g.fleurs) g.fleurs.setFrame(g.base); continue; }
+      if (k >= G.swing.length) { g.t = -1; g.img.setFrame(g.base); continue; }
       let f = G.swing[k];
       if (g.dir < 0) f = f === 1 ? 3 : f === 2 ? 4 : f === 3 ? 1 : f === 4 ? 2 : 0;
       g.img.setFrame(g.base + f);
-      if (g.fleurs) g.fleurs.setFrame(g.base + f);
     }
   }
 
@@ -146,5 +162,5 @@
     return { coup, fin };
   }
 
-  Object.assign(K, { NATURE, PECHE, MORCEAUX, GRAINES_ILE, herbes, fondu, pointsMorceaux });
+  Object.assign(K, { NATURE, PECHE, MORCEAUX, GRAINES_ILE, herbes, herbeHaute, fondu, pointsMorceaux });
 })(window);
