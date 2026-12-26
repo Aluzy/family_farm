@@ -87,7 +87,9 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
   quartz et d'améthyste (les minerais précieux sur les hauts de la lande).
 - Une culture sauvage **garde le dessin de la culture** (C12) ; il n'y a **qu'un tournesol**, la culture (C16).
 - **L'herbe haute** (`js/engine/ile/herbes.js`) : des touffes sur la prairie, la clairière et la lande, que la faux
-  fauche (de la fibre).
+  fauche (de la fibre). Trois herbes s'y mêlent par taches (`scripts/carte/herbe_haute.py`, `js/carte/nature.js`
+  herbeHaute) : les graminées à épis blonds, l'herbe drue, le pré fleuri (les abeilles y butinent). Le dessin seul
+  change : toutes donnent la même fibre.
 - **Pas d'animaux sauvages** : ne vivent sur l'île que les bêtes de la ferme et la vie d'ambiance
   (`js/ambient-life.js` : oiseaux, papillons…).
 

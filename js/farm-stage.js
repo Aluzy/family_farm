@@ -146,7 +146,6 @@
         if (global.CartePlanches && global.CartePlanches.actif()) L.json('couches', v('personnages/couches.json'));
         for (const [kind, [file, size]] of Object.entries(HERD_SHEETS)) A.feuille(this, kind, file, size, v);
         A.feuille(this, TALL_GRASS.key, TALL_GRASS.file, TALL_GRASS.frame, v);
-        A.feuille(this, TALL_GRASS.fleurs.key, TALL_GRASS.fleurs.file, TALL_GRASS.frame, v);
         A.feuille(this, WELL.key, WELL.file, WELL.frame, v);
         L.image(WELL.hd.key, v(WELL.hd.file));   // (essai : le puits en définition double, modele.js syncWell)
         L.image('silo_hd', v('silo_hd.png'));

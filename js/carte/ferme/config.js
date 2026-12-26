@@ -535,10 +535,8 @@ const CULTURE_MONTE = 0;
   // L'herbe haute (CarteKit.NATURE.herbe) : la couche d'objets « herbe_haute » de la carte, un
   // point par touffe (type = variante, une rangée de la planche). Une touffe sur une case
   // labourée disparaît. Sa teinte suit l'herbe sur laquelle elle pousse : la couleur du fond
-  // sous son pied, rapportée à l'herbe la plus claire des touffes, écart accentué (`contrast` :
+  // sous son pied, rapportée à l'herbe la plus claire des touffes, écart adouci (`contrast` :
   // exposant) ; chaque touffe a en plus sa nuance (± `shade`).
-  // Les touffes fleuries (rangées dont floor(r / 3) est impaire) portent en plus leurs fleurs
-  // (`fleurs`, même découpe), sans teinte : la teinte du sol les ternirait.
   // Le coup fort (js/carte/ferme/coupfort.js, version 1.24) : un appui maintenu sur le
   // personnage qui tient la houe, la hache, la pioche ou la faux. Il se charge à partir de `arme`
   // ms (il tremble), est plein à `plein` ms ; relâché plein, il frappe fort. La zone d'appui :
@@ -547,7 +545,7 @@ const CULTURE_MONTE = 0;
   // de `rayonFaux` px ; la houe laboure les tuiles à `rayonHoue` tuile(s) autour de la sienne.
   const COUP_FORT = { arme: 250, plein: 850, doigt: 36, portee: 30, rayonFaux: 16, rayonHoue: 1,
     poses: { houe: 'houe_{vue}_1', hache: 'hache_cote_1', pioche: 'pioche_cote_1', faux: 'faux_cote_1' } };
-  const TALL_GRASS = Object.assign({ contrast: 2.2, fleurs: { key: 'herbe_haute_fleurs', file: 'herbe_haute_fleurs.png' } }, K.NATURE.herbe);
+  const TALL_GRASS = Object.assign({ contrast: 0.7 }, K.NATURE.herbe);
   // Sans carte : mêmes dimensions et mêmes rectangles que carte_printemps.json. Avec une
   // carte, ses dimensions et ses rectangles nommés prennent leur place (bakeGround).
   const DEFAULT_W = 72 * T;
