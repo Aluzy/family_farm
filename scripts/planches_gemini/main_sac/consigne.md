@@ -4,8 +4,8 @@ Les deux boutons du bas de l'écran : la **main** (le centre de la roue d'outils
 Joindre `gabarit.png` (à remplir : quatre cases vides, deux par dessin, le dessin actuel à gauche) et `references.png`
 (des icônes du jeu, à la même échelle). Le fond est magenta (#FF00FF).
 
-Au retour, un dessin de chaque est choisi, détouré, réduit à 32 × 32 et remplace `assets/icones/hd_main.png` et
-`assets/icones/hd_sac_a_dos.png` (puis `python3 scripts/icones/build.py`).
+Revenue : `retour.jpg`, mise en jeu par `scripts/planches_gemini/retour_main_sac.py` (la main 1, le sac 1 fermé, le sac 2
+quand la sacoche est ouverte).
 
 ## Prompt (en anglais, mieux suivi par le modèle)
 

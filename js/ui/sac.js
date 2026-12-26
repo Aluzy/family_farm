@@ -18,7 +18,8 @@ import { coffresAPortee, rayonRanger } from './coffre.js';
 import { son } from './son.js';
 
 /* ---------- le sac, en bas à gauche de la carte (docs/jeu.md F21) ----------
-   Le dessin du sac 🎒, posé à même l'écran (sans rond), avec les cases prises. Un appui ouvre directement la sacoche
+   Le dessin du sac 🎒 (ouvert, 🎒‍📂, quand la sacoche l'est), posé à même l'écran (sans rond), avec les cases prises.
+   Un appui ouvre directement la sacoche
    de cuir (assets/ui/sacoche_*.png, scripts/ui/sacoche.py) ; un second la referme. Sur son rabat, les onglets
    (ONGLETS_SAC : tout, ou une famille d'objets) ; ses cases enfoncées, les objets épinglés en tête ; en bas, l'objet
    choisi (un appui sur une case le choisit, un second ouvre sa fiche : manger, semer, ranger au frigo…), son geste
@@ -90,7 +91,7 @@ export function sacBarHtml() {
   if (!state) return '';
   const R = etatRangement(state).sac;
   const label = sacOuvert ? 'Refermer le sac' : `Le sac : ${R.prises} cases prises sur ${R.cases}`;
-  const hub = `<button type="button" class="sac-centre" data-action="sac-centre" aria-expanded="${!!sacOuvert}" aria-label="${label}" title="${label}">🎒<span class="sac-cases" aria-hidden="true">${R.prises}/${R.cases}</span></button>`;
+  const hub = `<button type="button" class="sac-centre" data-action="sac-centre" aria-expanded="${!!sacOuvert}" aria-label="${label}" title="${label}">${sacOuvert ? '🎒‍📂' : '🎒'}<span class="sac-cases" aria-hidden="true">${R.prises}/${R.cases}</span></button>`;
   // (la poche à graines, RANGEMENT.POCHE : sa grille à elle, un appui sur 🌱 dans l'en-tête du sac ; 🎒 y revient)
   const P = etatRangement(state).poche;
   const graines = sacOuvert === 'graines' && !!P;

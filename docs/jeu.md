@@ -470,7 +470,7 @@ Le code : `js/engine/kitchen.js`, `js/engine/chaines.js`, `js/engine/tonnelets.j
   sort de son sac (la fiche d'un objet : « Poser 1 au sol », « Tout poser au sol » ; la commande `sac.poser`, `rangement.js`
   poserDuSac) : de quoi faire de la place dans un sac plein ; ce tas posé ne se ramasse qu'une fois que le personnage
   s'en est éloigné, puis y revient. Un objet sans image au sol s'y montre par son
-  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre en bas à gauche : **son dessin 🎒 posé
+  icône. La fenêtre du coffre dit ce qui attend au sol. Le sac se montre en bas à gauche : **son dessin 🎒 (ouvert, la fane d'une carotte dépassant, quand la sacoche l'est) posé
   à même l'écran** (sans rond, 96 px, ses cases prises), qu'un appui ouvre directement en sacoche (F22 ; `js/ui/sac.js`) ; les coffres ne s'y montrent pas. Le sac n'est limité qu'en jeu (la carte a son personnage).
   **Le sac ouvert est une sacoche de cuir** (un dessin en pixels doublés, `scripts/ui/sacoche.py`,
   `assets/ui/sacoche_*.png`) : sur le rabat, **six onglets** (Tout, Récoltes, Cuisine, Graines, Matériaux, Équipement ;
