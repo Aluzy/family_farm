@@ -16,6 +16,7 @@ import { CODES_SOLS, SOLS_MONDE, solDeRegion } from '../monde-sol.js';
 import { SORTES as SORTES_VEG } from '../monde-vegetation.js';
 import { SORTE_ROCHE } from '../monde-roches.js';
 import { catalogue } from './catalogue.js';
+import { EAU, MARGE, verts } from './lisieres.js';
 import { BIOMES, ILE, SOL_BIOME, SOLS } from './reglages.js';
 import { marchable } from './vie.js';
 
@@ -146,6 +147,20 @@ export function contexteIle(ile, graine, taille, cat = catalogue()) {
     mesures: { elements: 0 },
     solCase: (i) => CODE_SOL[ile.sol[i]],
   };
+  // (l'herbe plus foncée près de la forêt, plus claire près de la lande et du sable : lisieres.js ; refait si un sol
+  // de l'île change)
+  const libre = ctx.teinte,
+    noms = SOLS.map((q) => q.nom),
+    { X, Y } = cadre.FERME;
+  let vert = null,
+    vertDe = -1;
+  ctx.teinte = (x, y) => {
+    if (vertDe !== (ile.solVersion ?? 0)) {
+      vertDe = ile.solVersion ?? 0;
+      vert = verts(ile.sol, noms, N, (a, b2) => libre(a - X, b2 - Y), ctx.bords);
+    }
+    return vert(x + X, y + Y);
+  };
   ctx.finRegion = (r, t0) => finRegion(ctx, r, t0);
   return ctx;
 }
@@ -210,6 +225,24 @@ export function pieceDeLaCase(ile, graine, i, cat = catalogue()) {
   return { nom, x, y };
 }
 let FICHES_PAR_NUMERO = null;
+
+// Le sol de chaque case de la région `r` et de MARGE cases de plus autour, pour ses lisières (lisieres.js) : EAU, le vert
+// de l'herbe (0 à 2), ou 3 et plus.
+function codesDeRegion(ctx, r) {
+  const l = r.l + 2 * MARGE,
+    h = r.h + 2 * MARGE,
+    codes = new Uint8Array(l * h),
+    { X, Y } = ctx.cadre.FERME;
+  for (let y = 0; y < h; y++) {
+    const wy = Math.min(N - 1, Math.max(0, r.y0 - MARGE + y));
+    for (let x = 0; x < l; x++) {
+      const wx = Math.min(N - 1, Math.max(0, r.x0 - MARGE + x)),
+        s = ctx.solCase(wy * N + wx);
+      codes[y * l + x] = s === 0 ? EAU : s === CODES_SOLS.herbe ? ctx.teinte(wx - X, wy - Y) : s + 1;
+    }
+  }
+  return codes;
+}
 
 // La fin d'une région : sa marche, ses biomes, ses objets rangés par planche.
 function finRegion(ctx, r, t0) {
@@ -288,6 +321,7 @@ function finRegion(ctx, r, t0) {
   const sortie = (c) => ({ images: Int32Array.from(listes[c][0]), basses: Int32Array.from(listes[c][1]) });
   return {
     ...r,
+    codes: r.codes || codesDeRegion(ctx, r),
     biome,
     marche,
     vegetation: sortie('vegetation'),

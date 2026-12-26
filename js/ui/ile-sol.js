@@ -14,23 +14,26 @@ import { ILE, regionsModifiees } from '../engine/ile.js';
 import { BIOMES as BIOMES_ILE, SOL_BIOME, SOLS } from '../engine/ile/reglages.js';
 import { reglesDeLIle } from '../engine/ile/recoltes.js';
 import { SEMIS } from '../engine/ile/scene.js';
+import { enLisiere, MARGE, peindreLisiere } from '../engine/ile/lisieres.js';
 import { contexteIle, planchesDeLIle, regionDeLIle, regionsDeLaScene } from '../engine/ile/scene.js';
 
 const N = ILE.TAILLE;
 let courant = null;
+// jusqu'où une case dont le sol change touche le dessin de ses voisines (ses lisières, le bord peint d'une région)
+const PORTEE = MARGE + 1;
 
 // les couleurs des sols de l'île, dans l'ordre de SOLS (la couleur moyenne de leurs tuiles)
 const COULEURS_SOLS = {
   eau_profonde: [36, 97, 170],
-  sable: [223, 193, 136],
-  galets: [176, 166, 150],
+  sable: [219, 194, 138],
+  galets: [178, 168, 144],
   herbe: [132, 169, 60],
-  feuilles: [104, 120, 52],
-  aiguilles: [120, 98, 60],
-  mousse: [76, 120, 50],
+  feuilles: [92, 101, 40],
+  aiguilles: [112, 97, 50],
+  mousse: [62, 105, 35],
   clairiere: [140, 176, 70],
-  lande: [160, 160, 72],
-  terre: [150, 118, 78],
+  lande: [146, 156, 62],
+  terre: [157, 121, 74],
   eau_basse: [98, 186, 214],
   eau: [79, 172, 211],
 };
@@ -148,6 +151,18 @@ function client(ile, graine, taille) {
         if (sols.has(i)) solParRegion.add(k);
       }
     }
+    // (un sol change aussi les lisières des régions voisines, à quelques cases de lui)
+    for (const i of sols) {
+      const X = i % N,
+        Y = (i - X) / N;
+      for (let dy = -PORTEE; dy <= PORTEE; dy += PORTEE)
+        for (let dx = -PORTEE; dx <= PORTEE; dx += PORTEE) {
+          const k = cleDe(Math.max(0, Math.min(N - 1, X + dx)), Math.max(0, Math.min(N - 1, Y + dy)));
+          if (!parRegion.has(k)) parRegion.set(k, new Set());
+          parRegion.get(k).add(i);
+          solParRegion.add(k);
+        }
+    }
     // (les régions de l'île modifiées : seulement pour un changement sans ses cases, une partie chargée par exemple)
     const deLIle = regionsDeLaScene(regionsModifiees(ile), taille);
     const touchees = cases.length ? new Set(parRegion.keys()) : new Set(deLIle);
@@ -206,6 +221,12 @@ function client(ile, graine, taille) {
     },
     quandRegion(f) {
       abonnes.push(f);
+    },
+    // les lisières (js/engine/ile/lisieres.js) : la case (x, y) du rectangle de la région en est-elle une ? la peindre
+    lisieres: {
+      est: (r, x, y) => enLisiere(r.codes, r.l + 2 * MARGE, x + MARGE, y + MARGE),
+      peindre: (r, x, y, tuile, sortie, ls, sx, sy) =>
+        peindreLisiere(r.codes, r.l + 2 * MARGE, x + MARGE, y + MARGE, r.x0 + x, r.y0 + y, tuile, sortie, ls, sx, sy),
     },
     apercu: () => ({ apercu, couleurs }),
     // la carte du monde (js/ui/carte-monde.js) : une image de l'île, un point par case (la couleur de son sol, plus

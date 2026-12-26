@@ -78,6 +78,12 @@ réglages : `data/ile.json` (`ILE`). La scène : `js/ui/ile-sol.js`, `js/engine/
 - **Six biomes** : mer, plage, prairie, forêt, lande, lac (`ILE.BIOMES`). Pas de rivière (C13) : l'eau douce, ce sont
   3 à 6 lacs nés des creux du relief. Pas de marais, de falaise, de montagne ni de sommet (C7) : leurs espèces sont
   replacées (berges des lacs, clairières, lande, hauts de la lande pour les minerais).
+- **Le sol et ses lisières** : tous les sols sont peints dans des tons et des contrastes voisins
+  (`scripts/carte/harmonie_sols.py`), pour que l'île se lise comme un seul paysage. L'herbe suit ses voisins : foncée
+  près de la forêt, claire près de la lande et du sable, claire ou moyenne ailleurs. Là où deux sols se touchent, la
+  frontière est calculée au pixel, irrégulière, avec des touffes de l'un chez l'autre (`js/engine/ile/lisieres.js`) ;
+  l'eau et ses rives gardent leurs tuiles. C'est un dessin : le sol de chaque case (ce qui y pousse, ce qu'on y
+  fait) ne change pas.
 - **Toutes les espèces végétales** poussent à l'état sauvage (C4), chacune avec un nombre de pieds minimal : les
   arbres, buissons, fleurs, herbes, champignons, les **18 cultures** et les **5 fruitiers** (plus le châtaignier et le cocotier),
   l'ail des ours et la salicorne (sauvages seulement : F15).
