@@ -1,6 +1,6 @@
 # Les icônes d'emoji
 
-Les 1025 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
+Les 1026 icônes (16×16, ou 32×32 pour les plus fines) qui remplacent les emojis à l'affichage. Une nouvelle icône :
 déposer son PNG ici, l'ajouter à `icones.json` (emoji → fichier), puis lancer le script.
 
 ## Télécharger
@@ -289,6 +289,7 @@ noir pur), lumière en haut à gauche, 3 à 4 teintes par matière, pas d'anticr
 | <img src="apercu/objet_meuble_fanions_couleurs.png" width="48" height="48" alt=""> | 🎏‍🟨 | [`objet_meuble_fanions_couleurs.png`](objet_meuble_fanions_couleurs.png) |
 | <img src="apercu/hd_sac_a_dos.png" width="48" height="48" alt=""> | 🎒 | [`hd_sac_a_dos.png`](hd_sac_a_dos.png) |
 | <img src="apercu/hd_sac_petit.png" width="48" height="48" alt=""> | 🎒‍🌿 | [`hd_sac_petit.png`](hd_sac_petit.png) |
+| <img src="apercu/hd_sac_a_dos_ouvert.png" width="48" height="48" alt=""> | 🎒‍📂 | [`hd_sac_a_dos_ouvert.png`](hd_sac_a_dos_ouvert.png) |
 | <img src="apercu/hd_sac_grand.png" width="48" height="48" alt=""> | 🎒‍🧶 | [`hd_sac_grand.png`](hd_sac_grand.png) |
 | <img src="apercu/control_knobs.png" width="48" height="48" alt=""> | 🎛 | [`control_knobs.png`](control_knobs.png) |
 | <img src="apercu/fishing_pole_and_fish.png" width="48" height="48" alt=""> | 🎣 | [`fishing_pole_and_fish.png`](fishing_pole_and_fish.png) |
