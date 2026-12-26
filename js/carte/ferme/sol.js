@@ -16,6 +16,9 @@
   const { T, MAP, ZONE_TILES, ZONE_OBJECTS } = F.C;
   const REGION = K.REGION;
   const FOND = '#6a8157';            // le vert de l'herbe, sous les tuiles
+  // dans la planche de la carte (js/engine/planche.js BLOCS) : l'eau (colonne, rangée, largeur, hauteur en tuiles), la
+  // première rangée de l'herbe (ses trois verts)
+  const EAU_PLANCHE = [32, 45, 16, 16], HERBE_RANGEE = 45;
   // Le sol d'une région se peint par morceaux de MORCEAU px de côté (docs/perf.md, le chargement) : ceux
   // sous la vue d'un coup, ceux de la marge MORCEAUX_PAR_IMAGE par image ; chacun avec un anneau de
   // ANNEAU cases autour (ce qui en déborde sur lui).
@@ -506,10 +509,13 @@
         for (const i of cells) ctx.rect((i % W) * T, ((i / W) | 0) * T, T, T);
         ctx.clip();
       }
+      // (la frontière de deux sols, sur l'île : au pixel, peintLisieres ; l'eau et ses rives gardent leurs tuiles)
+      const lisieres = sols && M.lisieres ? [] : null;
       for (const i of cells) {
         const c = i % W, y = (i / W) | 0, x = c - reg.x0, yy = y - reg.y0;
         if (x < 0 || yy < 0 || x >= reg.l || yy >= reg.h) continue;
         const o = (yy * reg.l + x) * K, dx = c * T, dy = y * T;
+        if (lisieres && this.solSansEau(couches[o], D, set) && M.lisieres.est(reg, x, yy)) { lisieres.push(x, yy); continue; }
         for (let k = 0; k < K; k++) {
           const v = couches[o + k];
           if (!v) break;
@@ -523,6 +529,7 @@
           }
         }
       }
+      if (lisieres && lisieres.length) this.peintLisieres(ctx, reg, lisieres, S, sols, set, img);
       // (les chemins posés : sur l'île, pas de tuiles de la carte d'avant, syncPaths ; ceux de la planche des sols)
       if (sols && this.pathCells && this.pathCells.size) this.peintCheminsPoses(ctx, cells, S, sols);
       // (les pavés et les trottoirs du village : pavage.js)
@@ -532,6 +539,54 @@
       this.peintGravier(ctx, cells, reg);
       this.peintVegetation(ctx, reg, partie ? new Set(cells) : null);
       if (partie) ctx.restore();
+    },
+
+    // La première couche d'une case du monde est-elle autre chose que de l'eau (planche.js, bloc « eau ») ?
+    solSansEau(v, D, set) {
+      if (v >= D) return true;
+      const n = v - set.firstgid, col = n % set.columns, rg = (n / set.columns) | 0, [c, r, l, h] = EAU_PLANCHE;
+      return !(col >= c && col < c + l && rg >= r && rg < r + h);
+    },
+
+    // Les pixels des tuiles pleines de chaque sol, lus une fois dans les planches (peintLisieres).
+    tuilesDesSols(S, sols, set, img) {
+      const G = this.solsLus;
+      if (G && G.sols === sols && G.img === img) return G.tuile;
+      const lire = (source, sy, h) => {
+        const cv = global.document.createElement('canvas');
+        cv.width = 16 * T; cv.height = h;
+        const c = cv.getContext('2d', { willReadFrequently: true });
+        c.drawImage(source, 0, sy, 16 * T, h, 0, 0, 16 * T, h);
+        return c.getImageData(0, 0, 16 * T, h).data;
+      };
+      const l = 16 * T, RS = 1 + S.BORDS + S.RIVES;
+      const herbe = lire(img, HERBE_RANGEE * T, 3 * T), autres = lire(sols, 0, RS * S.sols.length * T);
+      const tuile = (code, r) => {
+        // (les verts : seize variantes ; les autres sols : les douze courantes, une avec un détail une fois sur six)
+        const v = code < 3 || r % 100 >= 84 ? (code < 3 ? r % 16 : 12 + ((r >>> 12) % 4)) : (r >>> 8) % 12;
+        return { px: code < 3 ? herbe : autres, l, o: ((code < 3 ? code : (code - 3) * RS) * T * l + v * T) * 4 };
+      };
+      this.solsLus = { sols, img, tuile };
+      return tuile;
+    },
+
+    // Les cases de lisière (`cases` : x, y dans la région, l'une après l'autre), calculées au pixel dans un canevas à part
+    // (js/engine/ile/lisieres.js), puis posées d'un coup.
+    peintLisieres(ctx, reg, cases, S, sols, set, img) {
+      const tuile = this.tuilesDesSols(S, sols, set, img), L = this.ctx.monde.lisieres;
+      let x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
+      for (let k = 0; k < cases.length; k += 2) {
+        x0 = Math.min(x0, cases[k]); x1 = Math.max(x1, cases[k] + 1);
+        y0 = Math.min(y0, cases[k + 1]); y1 = Math.max(y1, cases[k + 1] + 1);
+      }
+      const cv = this.lisieresCv || (this.lisieresCv = global.document.createElement('canvas'));
+      const w = (x1 - x0) * T, h = (y1 - y0) * T;
+      cv.width = w; cv.height = h;
+      const c = cv.getContext('2d'), d = c.createImageData(w, h);
+      for (let k = 0; k < cases.length; k += 2) L.peindre(reg, cases[k], cases[k + 1], tuile, d.data, w, (cases[k] - x0) * T, (cases[k + 1] - y0) * T);
+      c.putImageData(d, 0, 0);
+      ctx.drawImage(cv, (reg.x0 + x0) * T, (reg.y0 + y0) * T);
+      cv.width = cv.height = 1;   // (sa mémoire rendue)
     },
 
     // Le sol repeint partout (au démarrage, quand le navigateur a vidé les images) : les régions

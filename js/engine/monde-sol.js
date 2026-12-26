@@ -25,13 +25,14 @@ import { blocGid } from './planche.js';
 //   - une case toute d'herbe (la prairie) : exactement comme la prairie d'avant (monde.js, étape 3) :
 //     l'herbe de herbe_chemin, ses trois teintes et leurs raccords ; ses chemins, aux abords de la
 //     ferme par les raccords de herbe_chemin, ailleurs le chemin posé sur l'herbe ;
-//   - une case où se touchent des sols différents : le sol le plus bas (SOLS, dans l'ordre :
+//   - (sur l'île, la scène peint au pixel les cases près d'une frontière : js/engine/ile/lisieres.js ; ces tuiles de bord
+//     n'y servent plus que de repli) une case où se touchent des sols différents : le sol le plus bas (SOLS, dans l'ordre :
 //     l'herbe, le sable… la neige) en entier, puis chaque sol plus haut posé sur ses coins (les
 //     tuiles « bord » de assets/sols_monde.png) ;
 //   - une case qui touche l'eau : l'eau de la planche de la ferme (ses tuiles animées : la scène
 //     les anime, js/carte/ferme/eau-monde.js), l'eau profonde sur ses coins, puis la terre posée sur
 //     ses coins par une rive (rive_herbe pour l'herbe, rive_sable au bout d'un chemin, les tuiles
-//     « rive » des autres sols) ;
+//     « rive » des autres sols), d'un seul sol ;
 //   - un chemin hors de l'herbe : le chemin de la ferme posé sur ses coins ; sur une rivière, un
 //     gué (des pierres plates : on y passe à pied).
 //
@@ -94,8 +95,8 @@ export const CODES_SOLS = Object.assign({ herbe: HERBE }, SOL);
 // que donne scripts/carte/sols_monde.py ; le marais, sa vase et un peu d'eau basse ; l'eau et
 // l'herbe, celles des tuiles de la ferme).
 export const COULEURS_BIOMES = {
-  mer: '#2461aa', plage: '#dfc188', falaise: '#736960', prairie: '#84a93c', foret: '#4c6329', marais: '#596a46',
-  lande: '#a0a048', montagne: '#8a8278', sommet: '#eaf0f9', lac: '#4facd3', riviere: '#4facd3',
+  mer: '#2461aa', plage: '#dbc28a', falaise: '#736960', prairie: '#84a93c', foret: '#5c6528', marais: '#596a46',
+  lande: '#929c3e', montagne: '#8a8278', sommet: '#eaf0f9', lac: '#4facd3', riviere: '#4facd3',
 };
 
 // Un nombre au hasard pour la case i (toujours le même pour une même graine) : la variante de ses tuiles.
@@ -252,15 +253,19 @@ export function solDeRegion(ctx, rx, ry) {
         const f = nd === 15 ? 8 + (((r >>> 4) % 100) < 70 ? ((r >>> 12) & 1 ? 2 : 0) : (r >>> 16) % 8) : nd === 0 && (r % 100) >= 70 ? 1 + ((r >>> 8) % 7) : 0;
         pose(blocGid('eau', f));
         if (nd && nd !== 15) pose(profond(nd));
-        let premier = true;
-        for (let c = HERBE; c < 2 + NS; c++) {
-          if (!ks.some((q) => cSol[q] === c)) continue;
-          const m = masque((q) => terre(q) && cSol[q] >= c, k);
-          if (premier) {
-            if (c === HERBE) pose(ks.every((q) => !terre(q) || cCh[q]) ? blocGid('rive_sable', m) : blocGid('rive_herbe', hh * 16 + m));
-            else pose(rive(c - 2, m, vr(r)));
-            premier = false;
-          } else pose(bord(c - 2, m, vb(r)));
+        // (une rive n'a qu'un sol, celui de la plupart de ses coins de terre, le sable avant l'herbe : la frontière de
+        // deux sols s'arrête à la case d'avant, js/engine/ile/lisieres.js)
+        let seul = EAU, voix = 0;
+        for (const q of ks) {
+          const c = cSol[q];
+          if (c === EAU) continue;
+          const v = ks.filter((p) => cSol[p] === c).length + (c === SOL.sable ? 0.5 : 0);
+          if (v > voix) { voix = v; seul = c; }
+        }
+        if (seul !== EAU) {
+          const m = masque(terre, k);
+          if (seul === HERBE) pose(ks.every((q) => !terre(q) || cCh[q]) ? blocGid('rive_sable', m) : blocGid('rive_herbe', hh * 16 + m));
+          else pose(rive(seul - 2, m, vr(r)));
         }
         if (nCh) pose(cheminSur(nCh, vc(r)));
         if (ctx.chemins[i] === 2) pose(gue(r % 8));
