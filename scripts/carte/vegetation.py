@@ -968,14 +968,36 @@ ORIG_VEG = os.path.join(ORIG, 'vegetation')
 ORIG_VEG_HD = os.path.join(ORIG, 'vegetation_hd')
 HD_K = 4
 HD = {}   # (sorte, variante) → l'image HD_K ×
-# (décembre 2026) les buissons et les fleurs sauvages restent à la définition du jeu : leur dessin HD n'est pas pris,
-# la planche HD les montre agrandis (comme les rosiers et l'herbe haute fleurie)
-SANS_HD = {'ronces', 'ajonc', 'genet', 'rhododendron', 'fleurs', 'coquelicot', 'pavot_californie',
-           'tournesol_sauvage', 'myosotis', 'lavande', 'lupin', 'fleur_rouge', 'fleur_mauve'}
+# (décembre 2026) les buissons et les fleurs sauvages sont montrés DEMI fois moins fins que leur dessin HD : deux pixels
+# d'image par px de jeu, comme l'herbe haute (scripts/carte/herbe_haute.py)
+DEMI = 2
+A_DEMI = {'ronces', 'ajonc', 'genet', 'rhododendron', 'fleurs', 'coquelicot', 'pavot_californie',
+          'myosotis', 'lavande', 'lupin', 'fleur_rouge', 'fleur_mauve'}
 OMBRES = {'coquelicot': (5, 1.6), 'tournesol_sauvage': (6, 1.6), 'lavande': (5, 1.6), 'lupin': (5, 1.6), 'touffe_foret': (6, 1.8),
           'fougere': (7, 2), 'touffe_pre': (5, 1.6), 'herbe_seche': (6, 1.8), 'touffe_mont': (5, 1.6), 'bruyere': (8, 2),
           'jonc': (5, 1.6), 'oyat': (7, 1.8), 'chardon': (5, 1.5), 'roseaux': (6, 1.8), 'massette': (5, 1.6),
           'ail_ours_sauvage': (5, 1.6), 'salicorne_sauvage': (6, 1.6)}
+
+
+def a_demi(im, k=DEMI):
+    """Le dessin `k` fois moins fin, à la même taille : chaque carré de k × k prend celle de ses couleurs qui est la plus
+    proche des autres (une vraie couleur du dessin : une petite fleur ne se mélange pas à son feuillage)."""
+    out = im.copy()
+    src, px = im.load(), out.load()
+    for y in range(0, im.height, k):
+        for x in range(0, im.width, k):
+            carre = [(x + i, y + j) for j in range(k) for i in range(k) if x + i < im.width and y + j < im.height]
+            pleins = [src[p][:3] for p in carre if src[p][3] > 128]
+            c = (0, 0, 0, 0)
+            if 2 * len(pleins) >= len(carre):
+                c = (*min(pleins, key=lambda a: sum(abs(u - v) for b in pleins for u, v in zip(a, b))), 255)
+            else:                                                 # (l'ombre au sol, translucide)
+                ombre = [src[p] for p in carre if 0 < src[p][3] <= 128]
+                if 2 * len(ombre) >= len(carre):
+                    c = ombre[0]
+            for p in carre:
+                px[p] = c
+    return out
 
 
 def originaux(out):
@@ -989,6 +1011,8 @@ def originaux(out):
         im = Image.open(os.path.join(ORIG_VEG, nom + '.png')).convert('RGBA')
         hd = os.path.join(ORIG_VEG_HD, nom + '.png')
         hd = Image.open(hd).convert('RGBA') if os.path.exists(hd) else None
+        if hd and sorte in A_DEMI:
+            hd = a_demi(hd)
         if sorte in OMBRES:
             t = Toile(im.width, im.height)
             ombre_pied(t, px + 0.5, py + 0.5, *OMBRES[sorte])
@@ -1002,11 +1026,12 @@ def originaux(out):
         if sorte == 'chataignier' and int(k) < 2:
             im, hd = chataignier(im, hd)
         out[sorte][int(k)] = (im, px, py)
-        if hd and sorte not in SANS_HD:
+        if hd:
             HD[(sorte, int(k))] = hd
     # (décembre 2026) le roncier sec (la première variante) est retiré : elle prend le dessin du roncier aux mûres
     # (le code de la variante reste : data/monde.json RECOLTE.ronces)
     out['ronces'][0] = out['ronces'][1]
+    HD[('ronces', 0)] = HD[('ronces', 1)]
 
 
 # Une petite plante (genre « basse ») qui penche quand on la traverse (data/monde.json : penche) : ses cinq images
