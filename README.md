@@ -296,7 +296,7 @@ des emojis (`js/icones-page.js`). Thème sombre et téléphone compris.
 - **`index.html`, l'accueil** : son style est dans la page. Ses parties sont des fenêtres de bois
   (`assets/ui/page_*.png`, dessinées par `scripts/ui/page_bois.py`), et derrière elles **l'île du jeu
   défile** (`js/ui/accueil-vivant.js`, la même que sur l'écran-titre) : le panorama
-  `assets/accueil/ile_0..3.webp`, une île bâtie et photographiée dans le jeu. Pour le refaire :
+  `assets/accueil/ile_0..3.webp`, une île vierge photographiée dans le jeu. Pour le refaire :
   `node scripts/accueil/ile.mjs`, puis `python3 scripts/accueil/ile.py`. (Les autres pages gardent
   `assets/accueil_ferme.webp`, une capture de la ferme.)
 - **`jeu.html`, le jeu** : un écran de chargement le couvre dès la première image

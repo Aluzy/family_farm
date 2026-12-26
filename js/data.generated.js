@@ -3235,14 +3235,72 @@ export const RAW_DATA = {
     "sucre": { "nom": "Sucre", "icone": "🍬", "energie": 10, "prix": 2, "mangeable": false, "categorie": "ingrédient" },
     "epices": { "nom": "Épices", "icone": "🌶", "energie": 0, "prix": 3, "mangeable": false, "categorie": "ingrédient" },
     "champignon": {
-      "nom": "Champignon",
-      "icone": "🍄",
+      "nom": "Champignon de Paris",
+      "icone": "🍄‍⚪",
       "energie": 6,
       "prix": 2,
       "mangeable": true,
       "categorie": "légume",
       "rachetable": false,
-      "trouvaille": "foret"
+      "trouvaille": "foret",
+      "champignon": true
+    },
+    "cepe": {
+      "nom": "Cèpe",
+      "icone": "🍄‍🟤",
+      "energie": 9,
+      "prix": 4,
+      "mangeable": true,
+      "categorie": "légume",
+      "rachetable": false,
+      "champignon": true
+    },
+    "mousseron": {
+      "nom": "Mousseron",
+      "icone": "🍄‍🟠",
+      "energie": 6,
+      "prix": 2,
+      "mangeable": true,
+      "categorie": "légume",
+      "rachetable": false,
+      "champignon": true
+    },
+    "girolle": {
+      "nom": "Girolle",
+      "icone": "🍄‍🟡",
+      "energie": 7,
+      "prix": 3,
+      "mangeable": true,
+      "categorie": "légume",
+      "rachetable": false,
+      "champignon": true
+    },
+    "amanite": {
+      "nom": "Amanite tue-mouches",
+      "icone": "🍄‍🔴",
+      "prix": 3,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "champignon": true
+    },
+    "mycene": {
+      "nom": "Mycène argentée",
+      "icone": "🍄‍⚫",
+      "prix": 2,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "champignon": true
+    },
+    "entolome": {
+      "nom": "Entolome bleu",
+      "icone": "🍄‍🔵",
+      "prix": 3,
+      "mangeable": false,
+      "categorie": "produit",
+      "rachetable": false,
+      "champignon": true
     },
     "myrtille": {
       "nom": "Myrtille",
@@ -6697,7 +6755,7 @@ export const RAW_DATA = {
       "icone": "🍳‍🍄",
       "station": "cuisine",
       "temps": 15,
-      "ingredients": [{ "item": "oeuf", "qte": 2 }, { "item": "champignon", "qte": 2 }],
+      "ingredients": [{ "item": "oeuf", "qte": 2 }, { "ou": ["champignon", "cepe", "girolle", "mousseron"], "qte": 2 }],
       "effet": { "heures": 8, "recolte": { "mures": 1, "champignon": 1, "chataigne": 1 } }
     },
     "poisson_grille": {
@@ -8270,10 +8328,15 @@ export const RAW_DATA = {
       },
       "cocotier": { "geste": "couper", "coups": 3, "coup": { "bois": 1 }, "fin": { "bois": [2, 3] }, "retour": [6, 9] },
       "noix_coco": { "geste": "ramasser", "fin": { "noix_coco": [1, 1] }, "retour": [5, 9] },
-      "champignons": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
-      "champignon_blanc": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
-      "champignon_jaune": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
-      "champignon_bleu": { "geste": "ramasser", "fin": { "champignon": [1, 2] }, "retour": [3, 6] },
+      "champignons": {
+        "geste": "ramasser",
+        "fin": { "champignon": [1, 2] },
+        "parVariante": [{ "amanite": [1, 2] }, { "cepe": [1, 2] }, { "mousseron": [1, 2] }, { "champignon": [1, 2] }],
+        "retour": [3, 6]
+      },
+      "champignon_blanc": { "geste": "ramasser", "fin": { "mycene": [1, 2] }, "retour": [3, 6] },
+      "champignon_jaune": { "geste": "ramasser", "fin": { "girolle": [1, 2] }, "retour": [3, 6] },
+      "champignon_bleu": { "geste": "ramasser", "fin": { "entolome": [1, 2] }, "retour": [3, 6] },
       "touffe_mont": { "geste": "ramasser", "fin": { "herbes_montagne": [1, 1] }, "retour": [4, 6] },
       "fleur_rouge": { "geste": "ramasser", "fin": { "hibiscus": [1, 1] }, "retour": [4, 7] },
       "fleur_mauve": { "geste": "ramasser", "fin": { "hibiscus": [1, 1] }, "retour": [4, 7] },
@@ -8618,7 +8681,7 @@ export const RAW_DATA = {
       },
       "cueilleur": {
         "adore": ["tarte_myrtilles", "confiture_fraises", "creme_marrons"],
-        "aime": ["miel", "mures", "champignon", "chataigne"],
+        "aime": ["miel", "mures", "champignon", "cepe", "girolle", "mousseron", "chataigne"],
         "deteste": ["burger", "frites", "sardine"]
       },
       "jardinier": {
@@ -8646,7 +8709,7 @@ export const RAW_DATA = {
         "pecheur": { "truite": [1, 2], "sardine": [2, 3], "saumon": [1, 1] },
         "mineur": { "pierre": [3, 6], "minerai_fer": [1, 2], "quartz": [1, 1] },
         "berger": { "laine": [1, 3], "lait": [1, 2], "fromage_alpage": [1, 1] },
-        "cueilleur": { "baies": [2, 4], "champignon": [1, 3], "myrtille": [2, 3] },
+        "cueilleur": { "baies": [2, 4], "champignon": [1, 3], "cepe": [1, 2], "girolle": [1, 2], "myrtille": [2, 3] },
         "jardinier": { "carotte": [2, 4], "tomate": [2, 3], "oeuf": [1, 3] },
         "enfant": { "baies": [1, 3], "pomme": [1, 2], "fraise": [1, 2] }
       }
@@ -12710,7 +12773,7 @@ export const RAW_DATA = {
       "CHANCE": 50,
       "NUITS": [2, 3],
       "SANS_POUSSE": { "champignon": 1, "herbe": 2 },
-      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage", "cocotier", "noix_coco"],
+      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "ail_ours_sauvage", "salicorne_sauvage", "cocotier", "noix_coco"],
       "ARBRES": {
         "feuillu": "gland",
         "arbre_clair": "gland",
@@ -12876,13 +12939,13 @@ export const RAW_DATA = {
         "cristaux_amethyste"
       ],
       "CLASSEMENT": {
-        "decor": ["souche", "tronc_couche", "pierre", "bois_flotte", "noix_coco"],
+        "decor": ["souche", "tronc_couche", "bois_flotte", "noix_coco"],
         "champignon": ["champignons", "champignons_lumineux", "champignon_blanc", "champignon_jaune", "champignon_bleu"],
         "fleur": ["fleurs", "fleur_rouge", "fleur_mauve"],
         "fruitier": ["chataignier", "cocotier"]
       },
       "CULTURES_DEJA_SAUVAGES": {},
-      "EXCLUES": ["tournesol_sauvage", "buisson_pre"],
+      "EXCLUES": ["tournesol_sauvage", "buisson_pre", "pierre"],
       "CONDITIONS": { "berge": { "rayon": 2 }, "lisiere": { "rayon": 3 }, "haut": { "hauteur": 0.62 } },
       "PLACEMENTS": {
         "partout": {
@@ -12899,7 +12962,6 @@ export const RAW_DATA = {
               "myosotis": 0.002,
               "fleur_rouge": 0.012,
               "fleur_mauve": 0.012,
-              "pierre": 0.002,
               "champignon_blanc": 0.001,
               "rocher": 0.002,
               "pierres": 0.006,
@@ -12990,7 +13052,6 @@ export const RAW_DATA = {
               "pavot_californie": 0.004,
               "lupin": 0.004,
               "fleur_mauve": 0.002,
-              "pierre": 0.006,
               "rocher": 0.006,
               "bloc": 0.002,
               "pierres": 0.02,
@@ -13002,7 +13063,6 @@ export const RAW_DATA = {
               "bruyere": 0.03,
               "ajonc": 0.004,
               "pavot_californie": 0.006,
-              "pierre": 0.01,
               "rocher": 0.01,
               "bloc": 0.004,
               "pierres": 0.06,
@@ -13476,6 +13536,9 @@ export const RAW_DATA = {
     "mout_houblon": true,
     "fromage_alpage": true,
     "champignon": true,
+    "cepe": true,
+    "mousseron": true,
+    "girolle": true,
     "myrtille": true,
     "baies": true,
     "chataigne": true,

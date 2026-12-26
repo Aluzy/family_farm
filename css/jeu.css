@@ -3778,6 +3778,12 @@ body:has(#tool-bar.roue-ouverte) #toast-root { visibility: hidden; }
   --corps: url('../assets/ui/retour_corps.png'); --bas: url('../assets/ui/retour_bas.png'); --bas-h: 52px; --marge: 26px;
 }
 .modal.cadre-retour, .modal.cadre-evenement { --text: #3a2010; --text-muted: #6a4422; --ombre-texte: rgba(255, 236, 196, 0.75); }
+/* (ses deux cordes, attachées en haut de l'écran : elles prolongent celles du dessin) */
+.modal.cadre-retour::before, .modal.cadre-retour::after {
+  content: ''; position: absolute; bottom: 100%; left: 46px; width: 12px; height: 100vh; pointer-events: none;
+  background: url('../assets/ui/retour_corde.png') 0 100% / 12px 28px repeat-y; image-rendering: pixelated;
+}
+.modal.cadre-retour::after { left: 284px; }
 .cadre-retour .accueil-cadre-haut { padding: 74px 20px 0; text-align: center; }
 .modal.cadre-retour h2 { font-size: 1.5rem; }
 .modal.cadre-retour :is(h2, h3) { color: #fff0cc; text-shadow: 0 2px 0 #2a1408, 1px 0 0 #2a1408, -1px 0 0 #2a1408, 0 -1px 0 #2a1408, 1px 2px 0 #2a1408, -1px 2px 0 #2a1408; }
@@ -4447,11 +4453,11 @@ body.construction .habitant-emo, body.construction .presents-porte { display: no
   border: solid transparent; border-width: 4px 10px; border-radius: 0;
   border-image: url('../assets/ui/page_bouton.png') 8 fill / 16px / 0 repeat; background: none; box-shadow: none; image-rendering: pixelated;
   font: inherit; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; cursor: pointer;
-  color: #2a1408; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.6);
+  color: #fff; text-shadow: 0 2px 0 #1c0d06, 1px 0 0 #1c0d06, -1px 0 0 #1c0d06, 0 -1px 0 #1c0d06, 1px 2px 0 #1c0d06, -1px 2px 0 #1c0d06;
 }
 .titre-btn.primary {
   border-image-source: url('../assets/ui/page_bouton_vert.png'); background: none; box-shadow: none;
-  color: #fffbe8; text-shadow: 0 2px 0 #14301c, 1px 0 0 #14301c, -1px 0 0 #14301c, 0 -1px 0 #14301c;
+  text-shadow: 0 2px 0 #14301c, 1px 0 0 #14301c, -1px 0 0 #14301c, 0 -1px 0 #14301c, 1px 2px 0 #14301c, -1px 2px 0 #14301c;
 }
 .titre-btn:hover { filter: brightness(1.09); }
 .titre-btn:active { transform: translateY(2px); }
@@ -5333,11 +5339,11 @@ span.famille-portrait { cursor: default; }
   --btn: #e2b44c; --btn-clair: #fff0a8; --btn-sombre: #8a5a18; --btn-texte: #2a1608; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #2a1608;
 }
 /* (leur toit, leur couvercle : le HUD pâli passe dessous) */
-body:has(.cadre-lieu-place, .cadre-lieu-commun) :is(.hud, .player-card) { z-index: calc(var(--z-window) - 1); }
-.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .window-body { display: block; padding: 8px 22px 6px; }
-.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .card { min-width: 0; }
+body:has(.cadre-lieu-place, .cadre-lieu-commun, .cadre-lieu-restaurant) :is(.hud, .player-card) { z-index: calc(var(--z-window) - 1); }
+.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun, .cadre-lieu-restaurant) .window-body { display: block; padding: 8px 22px 6px; }
+.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun, .cadre-lieu-restaurant) .card { min-width: 0; }
 /* (le titre : une planchette clouée sur le toit, une plaque de laiton sur le couvercle) */
-.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun) .window-head h2 {
+.stage-window.cadre:is(.cadre-lieu-place, .cadre-lieu-commun, .cadre-lieu-restaurant) .window-head h2 {
   align-self: flex-start; margin: 2px 8px 0 0; padding: 3px 12px 4px; border: 2px solid #1c0d06; border-radius: 4px; background: #f0d6a2;
   box-shadow: inset 2px 2px 0 #fff2d0, inset -2px -2px 0 #b98a4e, 0 3px 0 rgba(20, 8, 6, 0.4); color: #3a1e0c; text-shadow: none;
 }
@@ -5383,6 +5389,29 @@ body:has(.cadre-lieu-place, .cadre-lieu-commun) :is(.hud, .player-card) { z-inde
 .commun-gestes { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 108px; }
 .stage-window.cadre.cadre-lieu-commun .commun-gestes .btn { min-width: 40px; min-height: 36px; padding: 0 8px; font-size: 0.9rem; }
 .commun-bourses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+/* ---------- La fenêtre du restaurant (scripts/ui/fenetre_restaurant.py, js/ui/restaurant.js) ----------
+   Le store rayé, la salle, le comptoir et sa marmite ; les cartes sont des menus, chaque plat est servi dans son assiette. */
+.stage-window.cadre.cadre-lieu-restaurant {
+  --haut: url('../assets/ui/lieu_restaurant_haut.png'); --haut-h: 92px; --corps: url('../assets/ui/lieu_restaurant_corps.png'); --corps-h: 48px;
+  --bas: url('../assets/ui/lieu_restaurant_bas.png'); --bas-h: 132px; --case: url('../assets/ui/lieu_restaurant_case.png'); --panneau: url('../assets/ui/lieu_restaurant_panneau.png');
+  --tete: 16px 14px 0 18px; --text: #fbe6cc; --text-muted: #e4c0a4; --ombre-texte: #14080a;
+  --carte: #3a1a10; --carte-doux: #7a4a34; --trait: rgba(150, 30, 32, 0.25);
+  --btn: #c8483a; --btn-clair: #f09080; --btn-sombre: #6a1810; --btn-texte: #fff4ec; --onglet: rgba(255, 240, 210, 0.6); --onglet-texte: #3a1a10;
+}
+.stage-window.cadre.cadre-lieu-restaurant .cards { padding-top: 4px; }
+.stage-window.cadre.cadre-lieu-restaurant .card-title { justify-content: center; font-size: 1.1rem; }
+.stage-window.cadre.cadre-lieu-restaurant .card-title::before, .stage-window.cadre.cadre-lieu-restaurant .card-title::after { content: '❧'; margin: 0 8px; color: #b83a34; font-size: 0.9em; }
+.stage-window.cadre.cadre-lieu-restaurant .card-title::before { transform: scaleX(-1); }
+.restaurant-tete { position: relative; text-align: center; }
+.restaurant-tete .commerce-volets { position: absolute; top: 0; right: 0; }
+.restaurant-tete .commerce-volet[open] { position: static; text-align: left; }
+.restaurant-tete .place-etat { justify-content: center; }
+.restaurant-tete .row { justify-content: center; }
+.stage-window.cadre.cadre-lieu-restaurant .inv-slots.restaurant-grille { grid-template-columns: repeat(auto-fill, 60px); justify-content: center; gap: 6px; }
+.stage-window.cadre.cadre-lieu-restaurant .restaurant-grille .inv-slot { width: 60px; height: 60px; min-height: 0; aspect-ratio: auto; background-size: 60px 60px; }
+.stage-window.cadre.cadre-lieu-restaurant .restaurant-grille .inv-slot-icon { margin: 0 0 4px; font-size: 1.7rem; filter: drop-shadow(0 2px 0 rgba(60, 50, 80, 0.35)); }
+.cadre-lieu-restaurant .restaurant-grille .commerce-qte { top: auto; right: 3px; bottom: 1px; padding: 0 4px; border: 0; background: none; color: #fff6dc; text-shadow: 0 2px 0 #14080a, 1px 0 0 #14080a, -1px 0 0 #14080a, 0 -1px 0 #14080a; }
 
 /* Les villageois (js/ui/villageois.js, liens.js, tableau.js) : le registre du village, relié de cuir vert, sur ses pages ;
    chacun a sa photo collée. */

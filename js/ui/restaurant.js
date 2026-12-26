@@ -60,8 +60,8 @@ export function renderRestaurant() {
     pupitreDuChef(state) !== null
       ? '<p class="muted">📖‍🟧 Le pupitre du chef est dans la salle : le cuisinier prend ses ingrédients dans tous les coffres.</p>'
       : '<p class="muted">📖‍🟧 Sans pupitre du chef, le cuisinier ne prend ses aliments qu\'au garde-manger ou dans les coffres proches.</p>';
-  const tete = `<div class="card commerce-tete">
-      <span class="card-title"><span>🍲 Le restaurant</span></span>
+  const tete = `<div class="card commerce-tete restaurant-tete">
+      <span class="card-title"><span>Bienvenue</span></span>
       <div class="commerce-volets">${volet('Le restaurant', info)}</div>
       <div class="place-etat"><span class="fiche-pastille" title="Un plat au restaurant : ${plus} actions de plus par outil">🍽️ +${plus}<span class="visually-hidden"> : un plat, ${plus} actions de plus par outil</span></span></div>
       ${source ? `<div class="row">${source}</div>` : ''}
@@ -89,10 +89,10 @@ export function renderRestaurant() {
   return `<div class="cards">
     ${tete}
     <div class="card">
-      <span class="card-title"><span>🍲 Les plats · <span class="num">${nPlats}</span></span></span>
+      <span class="card-title"><span>Au menu · <span class="num">${nPlats}</span></span></span>
       ${cases(plats) || '<p class="muted">Pas de plat : les villageois mangeront ce qu\'il y a, sans le bonus du restaurant.</p>'}
       ${Object.keys(reste).length ? `<details class="mairie-qui"><summary>🥕 Le reste (${Object.values(reste).reduce((t, n) => t + n, 0)})</summary>${cases(reste, ' petite')}</details>` : ''}
     </div>
-    ${jour ? `<div class="card"><span class="card-title"><span>📅 Aujourd'hui</span></span>${jour}</div>` : ''}
+    ${jour ? `<div class="card"><span class="card-title"><span>Aujourd'hui</span></span>${jour}</div>` : ''}
   </div>`;
 }

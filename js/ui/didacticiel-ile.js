@@ -31,7 +31,7 @@ import { registerActions } from './actions.js';
 import { notify } from './toasts.js';
 import { son } from './son.js';
 import {
-  affichable, atelierOuvertFenetre, construire, element, ETAPES_UI, fabricable, fabriquer, menu, outil, tenu, visibleSel,
+  affichable, atelierOuvertFenetre, construire, direConstruire, element, ETAPES_UI, fabricable, fabriquer, menu, outil, ouvrirConstruire, tenu, visibleSel,
 } from './didacticiel.js';
 
 // Prendre l'outil `id` (son nom `nom`) : la ligne et la cible.
@@ -52,7 +52,7 @@ function aLAtelier(ids, nom) {
 function poser(id, nom, ligne, donne = false) {
   if (!donne && countItem(state, id) < 1 && buildMode !== id) return aLAtelier([id], nom);
   return {
-    texte: buildMode === id ? ligne : buildMode ? `Choisis ${nom}.` : stageWindow ? 'Ferme la fenêtre (✕).' : menuOpen ? 'Touche 🔨 Construire.' : 'Ouvre le menu (la flèche).',
+    texte: buildMode === id ? ligne : buildMode ? `Choisis ${nom}.` : stageWindow ? 'Ferme la fenêtre (✕).' : direConstruire(),
     cible: stageWindow && !buildMode ? '#stage-window-close' : construire(id),
   };
 }
@@ -75,7 +75,7 @@ const UI = {
       : { texte: 'Ramasse le bois qui brille.', carte: { ramassables: 'morceau_bois' }, compteur: compte('🪵', countItem(state, 'bois'), C.bois) };
   },
   atelier: () => ({
-    texte: buildMode === 'atelier' ? 'Pose l\'Atelier sur l\'herbe.' : buildMode ? 'Choisis l\'Atelier.' : menuOpen ? 'Touche 🔨 Construire.' : 'Ouvre le menu (la flèche).',
+    texte: buildMode === 'atelier' ? 'Pose l\'Atelier sur l\'herbe.' : buildMode ? 'Choisis l\'Atelier.' : direConstruire(),
     cible: construire('atelier'),
   }),
   houe: () => aLAtelier(['houe'], 'la houe'),
@@ -105,8 +105,8 @@ const UI = {
   murs: () => {
     if (countItem(state, 'mur_bois') < 1 && countItem(state, 'porte') < 1 && !buildMode) return aLAtelier(['mur_bois', 'porte'], 'murs et porte');
     return {
-      texte: buildMode === 'porte' ? 'Mets la porte au mur.' : buildMode ? 'Murs tout autour, une porte.' : menuOpen ? 'Touche 🔨 Construire.' : 'Ouvre le menu (la flèche).',
-      cible: buildMode ? null : menu('atelier'),
+      texte: buildMode === 'porte' ? 'Mets la porte au mur.' : buildMode ? 'Murs tout autour, une porte.' : direConstruire(),
+      cible: buildMode ? null : ouvrirConstruire(),
     };
   },
   lit: () => {

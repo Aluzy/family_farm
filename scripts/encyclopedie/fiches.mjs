@@ -56,9 +56,9 @@ export const NOMS_ESPECES = {
   fleur_rouge: 'une fleur rouge',
   fleur_mauve: 'une fleur mauve',
   pierre: 'une pierre',
-  champignon_blanc: 'un champignon blanc',
-  champignon_jaune: 'un champignon jaune',
-  champignon_bleu: 'un champignon bleu',
+  champignon_blanc: 'une mycène argentée',
+  champignon_jaune: 'une girolle',
+  champignon_bleu: 'un entolome bleu',
   ail_ours_sauvage: "de l'ail des ours",
   salicorne_sauvage: 'de la salicorne',
   arbre_clair: 'un arbre de clairière',
@@ -170,7 +170,8 @@ function nomEspece(f) {
 function rendDe(f) {
   const r = f.recolte || {};
   const out = [];
-  for (const [o, q] of Object.entries(r.fin || {})) out.push({ objet: o, comment: 'fin', q });
+  for (const [o, q] of (r.parVariante || [r.fin || {}]).flatMap(Object.entries))
+    out.push({ objet: o, comment: 'fin', q });
   for (const [o, q] of Object.entries(r.coup || {})) out.push({ objet: o, comment: 'coup', q });
   for (const [o, p] of Object.entries(r.chance || {})) out.push({ objet: o, comment: 'chance', q: p });
   // (ce qu'elle porte et qui se cueille sans l'abattre : les mûres d'un roncier, les châtaignes)

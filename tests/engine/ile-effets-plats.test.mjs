@@ -34,7 +34,7 @@ import {
 import { harvestPlot } from '../../js/engine/crops.js';
 import { pointsAmitie } from '../../js/engine/amitie.js';
 import { ileDeLaPartie } from '../../js/engine/ile/jeu.js';
-import { pieceDeLaCase } from '../../js/engine/ile/scene.js';
+import { pieceDeLaCase, varianteDeLaCase } from '../../js/engine/ile/scene.js';
 import { cueillirMonde, idObjetMonde, ramasserMonde } from '../../js/engine/monde-recolte.js';
 import { assert, assertEqual, boite, construireFrigo, garden, partie, plantRipe, reach, test } from './aide.mjs';
 
@@ -176,7 +176,8 @@ test('les plats des bois : +1 mûre, champignon, châtaigne à chaque cueillette
     return r.items;
   };
   for (const [nom, geste, item] of [
-    ['champignons', 'ramasser', 'champignon'],
+    ['champignon_jaune', 'ramasser', 'girolle'],
+    ['champignon_bleu', 'ramasser', 'entolome'],
     ['ronces', 'cueillir', 'mures'],
     ['chataignier', 'cueillir', 'chataigne'],
   ]) {
@@ -193,7 +194,27 @@ test('les plats des bois : +1 mûre, champignon, châtaigne à chaque cueillette
   boire(s, 'pain_epices', 10);
   boire(s, 'cafe_boisson', 11);
   assertEqual(effetEnCours(s).recolte, null, "le café a remplacé le pain d'épices");
-  assertEqual(texteEffet('pain_epices'), '+1 à chaque cueillette (mûres, champignon, châtaigne) pendant 8 h');
+  assertEqual(texteEffet('pain_epices'), '+1 à chaque cueillette (mûres, champignons, châtaigne) pendant 8 h');
+});
+
+test('les champignons : chaque dessin de la carte donne son espèce, un seul pied, le bon champignon', () => {
+  const s = partie(1),
+    ile = ileDeLaPartie(s),
+    vus = new Set();
+  const especes = DATA.RECOLTE.SORTES.champignons.parVariante.map((v) => Object.keys(v)[0]);
+  assertEqual(especes, ['amanite', 'cepe', 'mousseron', 'champignon']);
+  for (let i = 0; i < ile.n * ile.n && vus.size < 4; i++) {
+    const p = pieceDeLaCase(ile, s.carte.graine, i);
+    if (!p || p.nom !== 'champignons') continue;
+    const espece = especes[varianteDeLaCase(s.carte.graine, i, 4)];
+    if (vus.has(espece)) continue;
+    const r = ramasserMonde(s, idObjetMonde(p.nom, p.x, p.y));
+    assert(r.ok, r.error);
+    const pris = Object.keys(r.items).filter((o) => DATA.OBJETS[o].champignon);
+    assertEqual(pris, [espece]);
+    vus.add(espece);
+  }
+  assertEqual(vus.size, 4, 'les quatre espèces sont sur l’île');
 });
 
 test("les plats du four et les fromages riches : des gestes de plus par outil jusqu'à 22 h", () => {

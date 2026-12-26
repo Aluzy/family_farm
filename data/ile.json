@@ -208,7 +208,7 @@
       "CHANCE": 50,
       "NUITS": [2, 3],
       "SANS_POUSSE": { "champignon": 1, "herbe": 2 },
-      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "pierre", "ail_ours_sauvage", "salicorne_sauvage", "cocotier", "noix_coco"],
+      "EXCLUES": ["souche", "tronc_couche", "bois_flotte", "ail_ours_sauvage", "salicorne_sauvage", "cocotier", "noix_coco"],
       "ARBRES": {
         "feuillu": "gland", "arbre_clair": "gland", "sapin": "pomme_de_pin", "pin_tordu": "pomme_de_pin", "sapin_nain": "pomme_de_pin",
         "pin_clair": "pomme_de_pin"
@@ -326,7 +326,8 @@
       "  prennent la forme <culture>_sauvage, avec le dessin de la culture (crops.png, tous ses stades : C12).",
       "EXCLUES : les plantes sauvages de monde.json qui ne vont pas sur l'île : le tournesol sauvage des fleurs (le seul",
       "  tournesol du jeu est la culture, C16 : son tournesol_sauvage prend le dessin de crops.png) ; le buisson du pré,",
-      "  retiré (décembre 2026 : ses pieds d'une partie en cours disparaissent à la renumérotation).",
+      "  retiré (décembre 2026 : ses pieds d'une partie en cours disparaissent à la renumérotation) ; la pierre gris",
+      "  clair, retirée de même (un décor sans récolte ni bloc, qui dénotait des autres pierres).",
       "CONDITIONS : berge (à au plus « rayon » cases d'un lac), lisiere (à au plus « rayon » cases d'un autre",
       "  biome que le sien), haut (à « hauteur » ou plus : les hauts de l'île, où vont les minerais de l'ancienne",
       "  montagne).",
@@ -350,13 +351,13 @@
         "gisement_fer", "gisement_cuivre", "gisement_or", "gisement_platine", "cristaux_quartz", "cristaux_amethyste"
       ],
       "CLASSEMENT": {
-        "decor": ["souche", "tronc_couche", "pierre", "bois_flotte", "noix_coco"],
+        "decor": ["souche", "tronc_couche", "bois_flotte", "noix_coco"],
         "champignon": ["champignons", "champignons_lumineux", "champignon_blanc", "champignon_jaune", "champignon_bleu"],
         "fleur": ["fleurs", "fleur_rouge", "fleur_mauve"],
         "fruitier": ["chataignier", "cocotier"]
       },
       "CULTURES_DEJA_SAUVAGES": {},
-      "EXCLUES": ["tournesol_sauvage", "buisson_pre"],
+      "EXCLUES": ["tournesol_sauvage", "buisson_pre", "pierre"],
       "CONDITIONS": {
         "berge": { "rayon": 2 },
         "lisiere": { "rayon": 3 },
@@ -368,7 +369,7 @@
             "herbe": {
               "arbre_pre": 0.004, "arbre_clair": 0.0015, "pin_clair": 0.0008, "fleurs": 0.03, "touffe_pre": 0.05, "coquelicot": 0.006,
               "pavot_californie": 0.002, "lupin": 0.002, "myosotis": 0.002,
-              "fleur_rouge": 0.012, "fleur_mauve": 0.012, "pierre": 0.002, "champignon_blanc": 0.001,
+              "fleur_rouge": 0.012, "fleur_mauve": 0.012, "champignon_blanc": 0.001,
               "rocher": 0.002, "pierres": 0.006, "gisement_fer": 0.0005
             }
           },
@@ -402,11 +403,11 @@
             "lande": {
               "ajonc": 0.022, "genet": 0.012, "pin_tordu": 0.006, "sapin_nain": 0.01, "rhododendron": 0.008,
               "bruyere": 0.18, "herbe_seche": 0.05, "touffe_mont": 0.04, "lavande": 0.012, "pavot_californie": 0.004,
-              "lupin": 0.004, "fleur_mauve": 0.002, "pierre": 0.006,
+              "lupin": 0.004, "fleur_mauve": 0.002,
               "rocher": 0.006, "bloc": 0.002, "pierres": 0.02, "gisement_fer": 0.002, "gisement_cuivre": 0.0015
             },
             "terre": {
-              "herbe_seche": 0.05, "bruyere": 0.03, "ajonc": 0.004, "pavot_californie": 0.006, "pierre": 0.01,
+              "herbe_seche": 0.05, "bruyere": 0.03, "ajonc": 0.004, "pavot_californie": 0.006,
               "rocher": 0.01, "bloc": 0.004, "pierres": 0.06, "galets": 0.02, "gisement_fer": 0.003, "gisement_cuivre": 0.002
             }
           },

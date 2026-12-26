@@ -7,7 +7,7 @@
 // (Le didacticiel d'avant, sur la ferme générée, avec son abri et le grand monde, est retiré : docs/jeu.md § 10.1.)
 
 import { countItem } from '../engine/inventory.js';
-import { craftStatus } from '../engine/atelier.js';
+import { atelierConstruit, craftStatus } from '../engine/atelier.js';
 import { cibleRecette } from './atelier.js';
 import { cibleBloc } from './chantier.js';
 import { chargesArrosoir, aArrosoir } from '../engine/arrosoir.js';
@@ -30,10 +30,14 @@ function recette(ids) {
 // L'entrée `tab` du menu latéral (d'abord la flèche, s'il est fermé).
 export const menu = (tab) => (menuOpen ? `.nav-btn[data-tab="${tab}"]` : '#side-tab');
 
-// Le menu Construire, ouvert sur le bloc `sorte` : d'abord l'entrée 🔨 du menu, puis la case du
+// Ouvrir Construire : l'entrée 🔨 du menu tant que l'Atelier n'est pas posé, ensuite sa case de la roue des outils.
+export const ouvrirConstruire = () => (atelierConstruit(state) ? outil('bati') : menu('atelier'));
+export const direConstruire = () => (atelierConstruit(state) ? (roueOuverte ? 'Touche 🔨 Construire.' : 'Touche deux fois le rond.') : menuOpen ? 'Touche 🔨 Construire.' : 'Ouvre le menu (la flèche).');
+
+// Le menu Construire, ouvert sur le bloc `sorte` : d'abord 🔨 Construire, puis la case du
 // bloc ; null quand il est en main (on touche alors la carte).
 export function construire(sorte) {
-  if (!buildMode) return menu('atelier');
+  if (!buildMode) return ouvrirConstruire();
   return buildMode === sorte ? null : cibleBloc(sorte);
 }
 

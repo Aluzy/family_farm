@@ -100,6 +100,12 @@ Les gestes et ce qu'ils donnent : `data/monde.json` (`RECOLTE.SORTES`), `js/engi
   arbres et buissons (du bois) ; **la pioche** casse les roches (pierre, minerai) ; **la faux** fauche herbes et
   herbe haute (de la fibre) ; **la canne** pêche dans les lacs et la mer (§ 4.2). **L'ail des ours** (sous-bois) et
   **la salicorne** (sable) se ramassent 2 ou 3 à la fois et repoussent en 4 à 6 nuits ; ils ne donnent pas de graine.
+- **Les champignons** : chaque dessin de la carte est une espèce et donne son objet, dont l'icône est ce dessin
+  (`scripts/icones/champignons.py`). Quatre se mangent : le **champignon de Paris** (l'identifiant `champignon` d'avant),
+  le **cèpe** (le plus nourrissant), le **mousseron**, la **girolle** ; trois se vendent seulement : l'**amanite
+  tue-mouches**, la **mycène argentée**, l'**entolome bleu** ; le champignon lumineux fait les potions. La sorte
+  `champignons` a quatre dessins : `RECOLTE.SORTES.champignons.parVariante`, dans leur ordre. L'omelette prend n'importe
+  lequel des quatre qui se mangent ; les plats des bois comptent pour tous (`OBJETS.<item>.champignon`).
 - **Ce qui est coupé ne repousse pas tout seul** : arbre abattu, buisson coupé, fleur ou herbe ramassée, herbe
   fauchée s'en vont pour de bon. Une **culture sauvage** récoltée ne repousse pas (C15). Une **roche cassée** revient
   à sa place (si rien n'est bâti dessus). Un **fruitier sauvage** cueilli garde sa taille et refait ses fruits au rythme
@@ -164,8 +170,8 @@ Le code : `js/engine/ile/gestes.js` (et `js/engine/stamina.js`, la porte de tous
 Le code : `js/engine/family.js`, `js/engine/repas.js`, `js/engine/bonheur.js` ; les réglages : `FAMILLE`, `BONHEUR`.
 
 - **La page d'accueil et l'écran-titre** (`index.html`, `js/ui/ecran-titre.js`) : des fenêtres de bois
-  (`scripts/ui/page_bois.py`) devant **l'île du jeu qui défile** sans fin, avec ses ombres de nuages, ses papillons, ses
-  oiseaux et son chat (`js/ui/accueil-vivant.js`). Le panorama est une vraie île, bâtie et photographiée dans le jeu
+  (`scripts/ui/page_bois.py`) devant **une île vierge qui défile** sans fin, avec ses ombres de nuages, ses papillons et ses
+  oiseaux (`js/ui/accueil-vivant.js`). Le panorama est une vraie île, sans rien de bâti, photographiée dans le jeu
   (`scripts/accueil/ile.mjs`, puis `ile.py` : `assets/accueil/ile_*.webp`). Mouvement réduit demandé : l'image reste fixe.
 - **Le départ** (`js/ui/depart.js`, `js/engine/depart-ile.js`) : **toujours seul**, un adulte tiré de la graine.
   L'accueil a quatre écrans, dans des cadres dessinés (`scripts/ui/accueil.py`) :
@@ -1170,7 +1176,9 @@ ou un four qui n'est pas celui du village (`kitchen.js` `porteeCuisine`), les co
 ouvert (celui d'un commerce ouvre la fenêtre de ce commerce), le restaurant bâti ou en chantier. Le restaurant n'a pas
 de réserve à lui : les villageois y mangent au garde-manger commun (la boîte ou le réfrigérateur rendu commun). Sa
 fenêtre montre ce qu'il a à servir : **les plats** en cases (le dessin, combien), le reste qui se mange dans un volet,
-ce que la cuisine du village a fait et ce qu'on a mangé aujourd'hui ; un lien vers la boîte ou le réfrigérateur.
+ce que la cuisine du village a fait et ce qu'on a mangé aujourd'hui ; un lien vers la boîte ou le réfrigérateur. Son
+cadre (`scripts/ui/fenetre_restaurant.py`) : le store rayé rouge et crème, la salle lambrissée, le comptoir et sa nappe à
+carreaux (la marmite, les assiettes, le pain) ; les cartes sont des menus, chaque plat est servi dans une assiette.
 
 Un projet à la fois, choisi par le joueur (E17) ; la bourse du village le paie dès qu'elle a la somme. Il s'annule à la
 place (« Renoncer » avant le paiement ; « Annuler le projet » une fois le chantier ouvert, après une question : la bourse
@@ -1421,7 +1429,7 @@ Les noms que le serveur importe restent exportés par `js/engine/index.js` ; vé
     d'avant, sous la rangée (au moins 6 secondes) ; un autre la referme. Si elle mène à un menu, un appui sur son texte y
     va. Les lecteurs d'écran lisent le texte dès qu'elle paraît ;
   - **le menu latéral** (la languette à gauche ; son badge compte les notifications et les nouvelles des amis) :
-    Construire, la carte de l'île, 🗺️ L'île (la fenêtre des paliers et des vocations : les fêtes, les projets du
+    Construire (seulement tant que l'Atelier n'est pas posé : il est ensuite dans la roue d'outils), la carte de l'île, 🗺️ L'île (la fenêtre des paliers et des vocations : les fêtes, les projets du
     village) ; 🎯 Jour N (le carnet des objectifs, les faits en pastille), les notifications,
     🏝️ les villageois (leur nombre ; leur liste ouvre le tableau), 💌 les amis ; 📜 la chronique,
     📋 les demandes (tant qu'il y en a), les Options : une icône par entrée. Ni « Carte de la ferme » (fermer une

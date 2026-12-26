@@ -103,7 +103,7 @@ export function sourcesOf(data, id) {
   if (it.trouvaille) out.push(`trouvaille du grand monde (${it.trouvaille})`);
   // (la boutique du jeu en ligne, achetée avec des gemmes : worker/src/boutique.mjs ARTICLES)
   if (it.boutique === true) out.push('boutique (gemmes)');
-  for (const [nom, r0] of Object.entries((data.RECOLTE && data.RECOLTE.SORTES) || {})) for (const r of [r0, r0.aussi].filter(Boolean)) if (id in (r.fin || {}) || id in (r.coup || {}) || id in (r.chance || {})) out.push(`récolte du grand monde (${nom})`);
+  for (const [nom, r0] of Object.entries((data.RECOLTE && data.RECOLTE.SORTES) || {})) for (const r of [r0, r0.aussi].filter(Boolean)) if (id in (r.fin || {}) || (r.parVariante || []).some((v) => id in v) || id in (r.coup || {}) || id in (r.chance || {})) out.push(`récolte du grand monde (${nom})`);
   if (it.cueillette) out.push(`cueillette (${it.cueillette})`);
   if (data.DEPART && id in data.DEPART.INVENTAIRE) out.push('DEPART.INVENTAIRE');
   if (data.ILE && data.ILE.PARTIE && id in (data.ILE.PARTIE.INVENTAIRE || {})) out.push('ILE.PARTIE.INVENTAIRE');
@@ -619,7 +619,8 @@ export function validateData(data) {
       if (r.coup !== undefined && !frappe) err(`${ou}.coup`, 'seulement pour couper ou casser');
       for (const [item, n] of Object.entries(r.coup || {})) { needItem(`${ou}.coup`, item); if (!(isInt(n) && n >= 1)) err(`${ou}.coup.${item}`, 'un entier positif'); }
       if (!(r.fin && Object.keys(r.fin).length)) err(`${ou}.fin`, 'ce qu\'elle donne : { objet: [au moins, au plus] }');
-      for (const [item, q] of Object.entries(r.fin || {})) { needItem(`${ou}.fin`, item); if (!(Array.isArray(q) && q.length === 2 && isInt(q[0]) && isInt(q[1]) && q[0] >= 1 && q[0] <= q[1])) err(`${ou}.fin.${item}`, '[au moins, au plus], des entiers positifs'); }
+      if (r.parVariante !== undefined && !(r.geste === 'ramasser' && Array.isArray(r.parVariante) && r.parVariante.length === so.variantes)) err(`${ou}.parVariante`, `ramasser : ce que donne chacun des ${so.variantes} dessins de la sorte`);
+      for (const [item, q] of [r.fin, ...(Array.isArray(r.parVariante) ? r.parVariante : [])].flatMap((f) => Object.entries(f || {}))) { needItem(`${ou}.fin`, item); if (!(Array.isArray(q) && q.length === 2 && isInt(q[0]) && isInt(q[1]) && q[0] >= 1 && q[0] <= q[1])) err(`${ou}.fin.${item}`, '[au moins, au plus], des entiers positifs'); }
       for (const [item, p] of Object.entries(r.chance || {})) { needItem(`${ou}.chance`, item); if (!(typeof p === 'number' && p > 0 && p <= 100)) err(`${ou}.chance.${item}`, 'un % de 0 à 100'); }
       if (!(Array.isArray(r.retour) && r.retour.length === 2 && isInt(r.retour[0]) && r.retour[0] >= 1 && r.retour[0] <= r.retour[1])) err(`${ou}.retour`, '[au moins, au plus] jours, 1 au moins');
       // (au sol, la scène dessine le bois, la pierre, la fibre, les graines d'arbre et les minerais : js/carte/nature.js, MORCEAUX)

@@ -170,6 +170,16 @@ function piedDe(q, X, Y, basse) {
 }
 
 /**
+ * Le dessin (la variante) de la plante ou du rocher de la case `i`, parmi `variantes` : celui que peint la scène.
+ * @param {string|number} graine la graine de la carte (state.carte.graine)
+ * @param {number} i
+ * @param {number} variantes
+ */
+export function varianteDeLaCase(graine, i, variantes) {
+  return hasard(hache(String(graine) + ':ile:vegetation'), i) % variantes;
+}
+
+/**
  * La pièce de la case `i` de l'île telle que la scène la dessine : { nom (sa sorte, ou sa fiche pour une culture et un
  * fruitier), x, y (son pied, en px) }, de quoi faire son identifiant (js/engine/monde-recolte.js idObjetMonde), le même
  * que celui des gestes du joueur ; null sans pièce.

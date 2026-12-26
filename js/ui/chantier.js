@@ -174,7 +174,7 @@ const APPUI_LONG_MS = 350;
 const CONSEIL_MS = 2000;   // le rappel à l'ouverture du mode
 
 // Le mode Construire est-il possible ? Toujours : on y pose d'abord l'Atelier, qui se construit
-// en le posant ; l'entrée 🔨 du menu latéral l'ouvre.
+// en le posant (l'entrée 🔨 du menu latéral l'ouvre) ; ensuite, sa case de la roue des outils.
 export function chantierOuvert() {
   return true;
 }

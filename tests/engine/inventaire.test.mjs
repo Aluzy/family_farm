@@ -314,7 +314,7 @@ test('mode test Lot 3 : 20 de chaque aliment', () => {
     poisson: 20, miel: 20,
     // les produits des boutiques de la ville (étape 5b ; l'ordinateur ne se mange pas)
     croissant: 20, pizza: 20, burger: 20, frites: 20,
-    fromage_alpage: 20, champignon: 20, myrtille: 20, baies: 20, chataigne: 20, noix_coco: 20,
+    fromage_alpage: 20, champignon: 20, cepe: 20, mousseron: 20, girolle: 20, myrtille: 20, baies: 20, chataigne: 20, noix_coco: 20,
     // les mûres des ronciers du grand monde (fiche 6a)
     mures: 20,
     pain: 20, omelette: 20, ratatouille: 20, gratin_patates: 20, compote: 20, jus_fruits: 20, tarte_pommes: 20,
