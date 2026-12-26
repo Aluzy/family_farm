@@ -52,7 +52,7 @@ export function partieEnregistree(raw = safeStorageGet(SAVE_KEY)) {
 const message = (texte) => (texte ? `<p class="titre-message" role="status">${texte}</p>` : '');
 // La partie d'avant est retrouvée, une partie est déjà commencée ici : laquelle garder ?
 function htmlChoix(avant, ici) {
-  return `<div class="titre-enseigne"><h1 class="titre-nom"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></h1><p class="titre-slogan">${SLOGAN}</p></div>
+  return `<div class="titre-enseigne"><h1 class="titre-nom"><img src="assets/logo.png" alt="Moon Bloom Village" width="180" height="90"></h1><p class="titre-slogan">${SLOGAN}</p></div>
     <div class="titre-boutons" role="group" aria-label="Ta partie d'avant">
       <p class="titre-question">Ta partie d'avant est retrouvée ! Laquelle veux-tu garder ? (l'autre reste enregistrée sur l'appareil)</p>
       <button type="button" class="btn primary titre-btn" data-titre="garder-avant"><span>📦 Ma partie d'avant</span><span class="titre-info">${avant.ligne}</span></button>
@@ -69,7 +69,7 @@ function html(partie, confirmer, info = '') {
        <button type="button" class="btn primary titre-btn" data-titre="nouvelle-oui"><span>🌱 Oui, nouvelle partie</span></button>
        <button type="button" class="btn titre-btn" data-titre="retour"><span>Non, revenir</span></button>`
     : `${message(info)}<button type="button" class="btn primary titre-btn" data-titre="nouvelle"><span>🌱 Nouvelle partie</span></button>${charger}${pontPossible() ? '<button type="button" class="btn titre-btn titre-pont" data-titre="pont"><span>🔎 Retrouver ma partie d\'avant</span><span class="titre-info">jouée à l\'ancienne adresse du jeu</span></button>' : ''}`;
-  return `<div class="titre-enseigne"><h1 class="titre-nom"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></h1><p class="titre-slogan">${SLOGAN}</p></div>
+  return `<div class="titre-enseigne"><h1 class="titre-nom"><img src="assets/logo.png" alt="Moon Bloom Village" width="180" height="90"></h1><p class="titre-slogan">${SLOGAN}</p></div>
     <div class="titre-boutons" role="group" aria-label="Commencer">${boutons}</div>
     <p class="titre-erreur" role="alert" hidden></p>
     <input type="file" class="titre-fichier" accept=".json,application/json,text/plain" hidden>`;

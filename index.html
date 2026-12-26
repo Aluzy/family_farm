@@ -100,7 +100,7 @@
     }
     .nuit { background-color: var(--nuit); border: 2px solid var(--contour); box-shadow: inset 0 0 0 2px #4a3868, inset 0 6px 0 rgba(10, 6, 20, 0.45); }
     .brand { padding: 4px 8px; }
-    .brand .logo { width: 90px; height: 45px; }
+    .brand .logo { width: 90px; height: 45px; image-rendering: auto; }   /* (la moitié de sa taille : lissé) */
     .nav-links { display: flex; gap: 24px; font-size: 17px; }
     .nav-links a, .titre, .kicker, .section-head p, .fin p, footer { color: var(--creme); text-shadow: 0 2px 0 var(--contour), 1px 0 0 var(--contour), -1px 0 0 var(--contour), 0 -1px 0 var(--contour), 1px 2px 0 var(--contour), -1px 2px 0 var(--contour); }
     .nav-links a:hover { color: var(--or); }
@@ -109,7 +109,7 @@
     /* l'accueil : l'enseigne du logo, pendue ; dessous, le panneau */
     .hero { padding: 72px 0 90px; }
     .hero .colonne { width: min(620px, 100%); margin: 0 auto; }
-    .enseigne { width: min(520px, 100%); margin: 0 auto; padding: 8px; }
+    .enseigne { width: min(460px, 100%); margin: 0 auto; padding: 8px; }
     .enseigne.pendue { --cordes: 120px; }
     .enseigne .nuit { padding: 14px 16px; }
     .hero-logo { width: 100%; height: auto; aspect-ratio: 2 / 1; }
@@ -156,7 +156,7 @@
 
     .fin { text-align: center; }
     .fin .fenetre { width: min(620px, 100%); margin: 0 auto; }
-    .fin .nuit { width: min(330px, 100%); margin: 0 auto 14px; padding: 10px; }
+    .fin .nuit { width: min(384px, 100%); margin: 0 auto 14px; padding: 10px; }
     .fin .logo { width: 100%; height: auto; aspect-ratio: 2 / 1; }
     .fin p { margin: 0; font-size: 18px; }
 
@@ -199,7 +199,7 @@
   <canvas class="ile" data-ile role="img" aria-label="Une île du jeu, vue de haut, qui défile : la mer, la forêt, le village et sa place, les champs, le verger, le port"></canvas>
   <header class="nav">
     <div class="wrap fenetre nav-inner">
-      <a class="brand nuit" href="#"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></span></a>
+      <a class="brand nuit" href="#"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="Moon Bloom Village" width="180" height="90"></span></a>
       <nav class="nav-links" aria-label="Sections">
         <a href="#ile">L'île</a>
         <a href="#lune">La lune</a>
@@ -214,7 +214,7 @@
     <section class="hero">
       <div class="wrap">
         <div class="colonne">
-          <div class="fenetre pendue enseigne"><div class="nuit"><span class="logo-irise"><img class="pix hero-logo" src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></span></div></div>
+          <div class="fenetre pendue enseigne"><div class="nuit"><span class="logo-irise"><img class="pix hero-logo" src="assets/logo.png" alt="Moon Bloom Village" width="180" height="90"></span></div></div>
           <div class="fenetre pendue hero-panel">
             <div class="papier">
               <div class="ruban">Jeu cosy · Île · Ferme · Village · Pixel art</div>
@@ -298,7 +298,7 @@
 
     <section class="fin">
       <div class="wrap"><div class="fenetre pendue">
-        <div class="nuit"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="" width="90" height="45"></span></div>
+        <div class="nuit"><span class="logo-irise"><img class="pix logo" src="assets/logo.png" alt="" width="180" height="90"></span></div>
         <div class="mots"><h2 class="titre">La lune est levée. Ton île t'attend.</h2>
         <p>Gratuit, dans ton navigateur, à ton rythme. Rien ne se perd quand tu t'absentes.</p></div>
         <div class="actions">
