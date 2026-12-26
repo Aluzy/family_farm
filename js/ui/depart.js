@@ -151,7 +151,7 @@ export function openSetupModal() {
       <div class="accueil-choix"><button type="button" class="btn primary accueil-lancer" data-action="setup-start">🏝️ Lancer l'aventure</button></div>${erreur}${retour()}`), '[data-action="setup-start"]');
   } else {
     ouvrir('bienvenue', cadre('', `
-      <div class="accueil-logo"><img src="assets/logo.png" alt="Moon Bloom Village" width="90" height="45"></div>
+      <div class="accueil-logo"><img src="assets/logo.png" alt="Moon Bloom Village" width="180" height="90"></div>
       <p class="accueil-texte accueil-bienvenue-texte" id="accueil-texte">${escapeHtml(DATA.VILLAGE.DEPART.PHRASE)}</p>${fleche()}`), '.accueil-suite');
   }
   const input = document.getElementById('accueil-champ');

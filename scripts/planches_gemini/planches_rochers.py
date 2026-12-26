@@ -4,7 +4,7 @@
   rochers/gabarit_rochers.png     les rochers, les blocs, les rochers moussus, les galets et les pierres à ramasser ;
   rochers/gabarit_gisements.png   les gisements (fer, cuivre, or, platine) et les cristaux (quartz, améthyste) ;
   rochers/references.png          le style à suivre : des dessins de Gemini déjà en jeu, à leur pleine finesse ;
-  logo/gabarit.png                le logo d'aujourd'hui (assets/logo.png), agrandi ;
+  logo/gabarit.png                le logo d'avant (assets/logo.png en 90 × 45), agrandi ; le nouveau : retour_logo.py ;
   logo/style.png                  le village de l'île : le style à suivre.
 
 Le fond est magenta (#FF00FF : detourage.py). Rien ici n'entre dans le jeu (voir planches.py, dont viennent les outils).

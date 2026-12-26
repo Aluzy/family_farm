@@ -2387,7 +2387,7 @@ main .ancre { scroll-margin-top: 150px; }
 }
 .cadre-bienvenue .accueil-cadre-corps { padding-bottom: 48px; text-align: center; }
 .accueil-logo { display: flex; justify-content: center; margin: 0 0 6px; }
-.accueil-logo img { width: 270px; max-width: 100%; height: auto; image-rendering: pixelated; }
+.accueil-logo img { width: 360px; max-width: 100%; height: auto; image-rendering: pixelated; }
 .modal .accueil-bienvenue-texte { margin: 0; text-align: center; font-size: 24px; }
 .cadre-armoire {
   --haut: url('../assets/ui/armoire_haut.png'); --haut-h: 100px;
